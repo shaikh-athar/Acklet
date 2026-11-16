@@ -196,8 +196,6 @@ import {
   LucideUndo,
   LucideRedo,
   LucideHand,
-  LucideMove
-  LucidePipette,
   LucideMonitorSmartphone
 } from '@lucide/angular';
 
@@ -1204,9 +1202,5 @@ export const TS_ICON_MAP: Record<string, IconDefinition> = {
   hand: {
     lucide: LucideHand,
     notes: 'Hand/Pan tool'
-  },
-  move: {
-    lucide: LucideMove,
-    notes: 'Move/Pan tool'
   }
 };
