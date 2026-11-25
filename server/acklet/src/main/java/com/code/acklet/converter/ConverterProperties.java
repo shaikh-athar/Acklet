@@ -84,6 +84,47 @@ public class ConverterProperties {
     private double betaSimilarityThreshold = 0.85;
 
     /**
+     * Online platform integration credentials & endpoints (Google Drive, Microsoft OneDrive).
+     */
+    private PlatformsProperties platforms = new PlatformsProperties();
+
+    @Data
+    public static class PlatformsProperties {
+        private GooglePlatformProperties google = new GooglePlatformProperties();
+        private MicrosoftPlatformProperties microsoft = new MicrosoftPlatformProperties();
+    }
+
+    @Data
+    public static class GooglePlatformProperties {
+        private String clientId = "";
+        private String clientSecret = "";
+        private String redirectUri = "http://localhost:8080/api/file-converter/platforms/google/callback";
+        private String authBaseUrl = "https://accounts.google.com/o/oauth2/v2/auth";
+        private String tokenUrl = "https://oauth2.googleapis.com/token";
+        private String driveApiBaseUrl = "https://www.googleapis.com";
+
+        public boolean isConfigured() {
+            return clientId != null && !clientId.isBlank()
+                    && clientSecret != null && !clientSecret.isBlank();
+        }
+    }
+
+    @Data
+    public static class MicrosoftPlatformProperties {
+        private String clientId = "";
+        private String clientSecret = "";
+        private String tenantId = "common";
+        private String redirectUri = "http://localhost:8080/api/file-converter/platforms/microsoft/callback";
+        private String authBaseUrl = "https://login.microsoftonline.com";
+        private String graphApiBaseUrl = "https://graph.microsoft.com/v1.0";
+
+        public boolean isConfigured() {
+            return clientId != null && !clientId.isBlank()
+                    && clientSecret != null && !clientSecret.isBlank();
+        }
+    }
+
+    /**
      * Resolves the effective working directory path.
      */
     public Path resolveTempDirectory() {

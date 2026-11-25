@@ -1,0 +1,4 @@
+Acklet Document Transformation
+
+This is a sample document used for automated verification of file conversion pipelines.
+It contains multiple lines of plain text, numbers 12345, and summary benchmarks.

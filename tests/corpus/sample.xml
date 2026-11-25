@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<root>
+  <item>
+    <id>1</id>
+    <name>Acklet Platform</name>
+    <role>admin</role>
+  </item>
+  <item>
+    <id>2</id>
+    <name>File Converter</name>
+    <role>worker</role>
+  </item>
+</root>

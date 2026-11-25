@@ -1,5 +1,9 @@
+// @vitest-environment jsdom
 // apps/tool-file-converter/src/converter.component.spec.ts
+import '@angular/compiler';
 import { describe, it, expect, beforeEach } from 'vitest';
+import { createEnvironmentInjector, runInInjectionContext } from '@angular/core';
+import { TsNavbarOpenInService } from '../../../packages/tool-shell/src';
 import { TOOL_REGISTRY, CONVERTER_MANIFEST } from '../../../packages/tool-registry/src';
 import { DOCUMENT_CONVERTER_CONFIG, computeCommonTestedTargets, computeRecommendedTarget, getTargetFormatMeta } from './converter.config';
 import { FileListComponent } from './components/document-converter/file-list.component';
@@ -345,31 +349,709 @@ describe('Popular Conversions Block Rules (Part A3)', () => {
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 
-describe('Customize Removal Verification (Part A1)', () => {
-  it('FileCardComponent source has no customize button or settings icon button', () => {
+describe('Customize System Verification (Prompt 10)', () => {
+  it('FileCardComponent has customize button with sliders-horizontal icon', () => {
     const cardSrc = fs.readFileSync(path.resolve(__dirname, 'components/document-converter/file-card.component.ts'), 'utf-8');
-    expect(cardSrc).not.toContain('btn-customize');
-    expect(cardSrc).not.toContain('settings-icon-btn');
-    expect(cardSrc).not.toContain('customize = output');
+    expect(cardSrc).toContain('card-btn-customize');
+    expect(cardSrc).toContain('sliders-horizontal');
+    expect(cardSrc).toContain('customize = output');
   });
 
-  it('FileListComponent source has no customize output or binding', () => {
+  it('FileListComponent forwards customize output', () => {
     const listSrc = fs.readFileSync(path.resolve(__dirname, 'components/document-converter/file-list.component.ts'), 'utf-8');
-    expect(listSrc).not.toContain('(customize)');
-    expect(listSrc).not.toContain('customize = output');
+    expect(listSrc).toContain('(customize)');
+    expect(listSrc).toContain('customize = output');
   });
 
-  it('ConversionSettingsComponent applies globally to all files with no editingItem input or customize close', () => {
+  it('ConversionSettingsComponent renders per-file conversion list', () => {
     const settingsSrc = fs.readFileSync(path.resolve(__dirname, 'components/document-converter/conversion-settings.component.ts'), 'utf-8');
-    expect(settingsSrc).not.toContain('editingItem = input');
-    expect(settingsSrc).not.toContain('closeCustomize = output');
-    expect(settingsSrc).toContain('Applies to all files');
+    expect(settingsSrc).toContain('CONVERT EACH FILE');
+    expect(settingsSrc).toContain('file-targets-scroll-list');
   });
 
-  it('Converter template has no customize handlers or per-file panel state', () => {
+  it('Converter template includes customize modal', () => {
     const htmlSrc = fs.readFileSync(path.resolve(__dirname, 'converter.component.html'), 'utf-8');
-    expect(htmlSrc).not.toContain('onCustomize');
-    expect(htmlSrc).not.toContain('closeCustomize');
-    expect(htmlSrc).not.toContain('[editingItem]');
+    expect(htmlSrc).toContain('app-customize-modal');
+  });
+});
+
+import { FileConverterComponent as DocumentConverterComponent } from './converter.component';
+import { ConverterApiService } from './converter.service';
+import { BrowserConverterService } from './services/browser-converter.service';
+import { of } from 'rxjs';
+
+describe('Landing Page Harmonization & Source Dropdown Specs', () => {
+  function createDocComponent(): DocumentConverterComponent {
+    const dummyApi = {
+      getCapabilities: () => of([]),
+      validatePageRange: () => ({ valid: true }),
+      createBatchJob: () => of({}),
+      getBatchJobStatus: () => of({})
+    };
+    const dummyBrowser = {
+      isFormatSupportedInBrowser: () => false
+    };
+
+    const providerMap = new Map<any, any>([
+      [ConverterApiService, dummyApi],
+      [BrowserConverterService, dummyBrowser],
+      [TsNavbarOpenInService, new TsNavbarOpenInService()]
+    ]);
+
+    const rootInjector = {
+      get: (token: any, notFound?: any) => providerMap.get(token) ?? notFound
+    } as any;
+
+    const envInjector = createEnvironmentInjector([], rootInjector);
+    return runInInjectionContext(envInjector, () => new DocumentConverterComponent());
+  }
+
+  it('headline lines match the 5 specified value-driven statements', () => {
+    const comp = createDocComponent();
+    expect(comp.heroLines.length).toBe(5);
+    expect(comp.heroLines[0].text).toBe('Convert Word to PDF in one click.');
+    expect(comp.heroLines[1].text).toBe('Turn Excel sheets into CSV.');
+    expect(comp.heroLines[2].text).toBe('Make PDFs editable in Word.');
+    expect(comp.heroLines[3].text).toBe('Turn slides into PDF.');
+    expect(comp.heroLines[4].text).toBe('Convert images to PDF.');
+  });
+
+  it('available sources list has 5 items in the exact required order', () => {
+    const comp = createDocComponent();
+    expect(comp.availableSources.length).toBe(5);
+    expect(comp.availableSources[0].label).toBe('This device');
+    expect(comp.availableSources[1].label).toBe('Google Drive');
+    expect(comp.availableSources[2].label).toBe('Dropbox');
+    expect(comp.availableSources[3].label).toBe('OneDrive');
+    expect(comp.availableSources[4].label).toBe('Clipboard');
+
+    // Only 'This device' is configured/enabled
+    expect(comp.availableSources[0].isConfigured).toBe(true);
+    expect(comp.availableSources[1].isConfigured).toBe(false);
+    expect(comp.availableSources[2].isConfigured).toBe(false);
+    expect(comp.availableSources[3].isConfigured).toBe(false);
+    expect(comp.availableSources[4].isConfigured).toBe(false);
+
+    expect(comp.availableSources[1].tooltip).toBe('Coming soon');
+    expect(comp.availableSources[2].tooltip).toBe('Coming soon');
+    expect(comp.availableSources[3].tooltip).toBe('Coming soon');
+    expect(comp.availableSources[4].tooltip).toBe('Coming soon');
+  });
+
+  it('source menu toggle, open, and close behavior works correctly', () => {
+    const comp = createDocComponent();
+    expect(comp.isMenuOpen()).toBe(false);
+
+    const dummyEvent = {
+      stopPropagation: () => {},
+      preventDefault: () => {}
+    } as any;
+
+    comp.toggleMenuFromChevron(dummyEvent);
+    expect(comp.isMenuOpen()).toBe(true);
+
+    comp.closeMenu(true);
+    expect(comp.isMenuOpen()).toBe(false);
+
+    comp.openMenu();
+    expect(comp.isMenuOpen()).toBe(true);
+
+    comp.onEscape(dummyEvent);
+    expect(comp.isMenuOpen()).toBe(false);
+  });
+
+  it('clicking a popular chip sets options.targetFormat and activePickerAccept', () => {
+    const comp = createDocComponent();
+    const testPair = { source: 'docx', target: 'pdf', label: 'Word → PDF' };
+
+    let pickerClicked = false;
+    comp.emptyFilePicker = {
+      nativeElement: {
+        click: () => { pickerClicked = true; }
+      }
+    } as any;
+
+    comp.onSelectPopularPair(testPair);
+    expect(comp.options().targetFormat).toBe('pdf');
+    expect(comp.activePickerAccept()).toBe('.docx');
+    expect(pickerClicked).toBe(true);
+  });
+
+  it('clicking This device opens file picker and closes menu', () => {
+    const comp = createDocComponent();
+    comp.openMenu();
+    expect(comp.isMenuOpen()).toBe(true);
+
+    let pickerClicked = false;
+    comp.emptyFilePicker = {
+      nativeElement: {
+        click: () => { pickerClicked = true; }
+      }
+    } as any;
+
+    const dummyMouse = {
+      stopPropagation: () => {},
+      preventDefault: () => {}
+    } as any;
+
+    comp.onSourceClick(comp.availableSources[0], dummyMouse);
+    expect(pickerClicked).toBe(true);
+    expect(comp.isMenuOpen()).toBe(false);
+  });
+
+  it('clicking unconfigured source does not open file picker', () => {
+    const comp = createDocComponent();
+    let pickerClicked = false;
+    comp.emptyFilePicker = {
+      nativeElement: {
+        click: () => { pickerClicked = true; }
+      }
+    } as any;
+
+    const dummyMouse = {
+      stopPropagation: () => {},
+      preventDefault: () => {}
+    } as any;
+
+    comp.onSourceClick(comp.availableSources[1], dummyMouse);
+    expect(pickerClicked).toBe(false);
+  });
+
+  it('template contains the combined Select files pill, chevron, and vertical menu', () => {
+    const htmlSrc = fs.readFileSync(path.resolve(__dirname, 'converter.component.html'), 'utf-8');
+    expect(htmlSrc).toContain('hero-select-control-group');
+    expect(htmlSrc).toContain('hero-select-btn');
+    expect(htmlSrc).toContain('hero-select-chevron-btn');
+    expect(htmlSrc).toContain('file-source-vertical-menu');
+    expect(htmlSrc).toContain('[interval]="5000"');
+    expect(htmlSrc).toContain('popular-chip-btn');
+    expect(htmlSrc).toContain('popular-chip-name');
+    expect(htmlSrc).toContain('POPULAR CONVERSIONS');
+  });
+
+  it('preview modal opens, closes in 240ms, and handles Escape', async () => {
+    const comp = createDocComponent();
+    const testFile = {
+      fileId: 'preview-file-1',
+      originalFileName: 'doc.html',
+      sourceFormat: 'docx',
+      targetFormat: 'html',
+      status: 'ready' as const,
+      progress: 100,
+      downloadUrl: '/api/file-converter/jobs/123/files/preview-file-1'
+    };
+    (comp.files as any).set([testFile]);
+
+    // Open preview
+    comp.openPreview('preview-file-1');
+    expect(comp.previewingFile()).toEqual(testFile);
+    expect(comp.isClosingPreview()).toBe(false);
+
+    // Escape closes preview with 240ms transition and remains in DOM until end
+    const escEvent = { preventDefault: () => {}, stopPropagation: () => {} } as any;
+    comp.onEscapeKey(escEvent);
+    expect(comp.isClosingPreview()).toBe(true);
+    expect(comp.previewingFile()).not.toBeNull();
+
+    await new Promise(resolve => setTimeout(resolve, 120));
+    expect(comp.isClosingPreview()).toBe(true);
+    expect(comp.previewingFile()).not.toBeNull();
+
+    await new Promise(resolve => setTimeout(resolve, 150));
+    expect(comp.previewingFile()).toBeNull();
+    expect(comp.isClosingPreview()).toBe(false);
+  });
+
+  it('HTML preview has sandbox attribute and markdown escapes script execution', () => {
+    const comp = createDocComponent();
+    const htmlSrc = fs.readFileSync(path.resolve(__dirname, 'converter.component.html'), 'utf-8');
+
+    // HTML iframe has sandbox attribute with NO allow-scripts
+    expect(htmlSrc).toContain('<iframe');
+    expect(htmlSrc).toContain('[srcdoc]="previewHtmlContent()"');
+    expect(htmlSrc).toContain('sandbox');
+    expect(htmlSrc).not.toContain('allow-scripts');
+
+    // Markdown safely escapes script tags
+    const rendered = comp.renderMarkdownSafely('<script>alert("hack")</script>');
+    expect(rendered).not.toContain('<script>');
+    expect(rendered).toContain('&lt;script&gt;');
+  });
+});
+
+describe('Phase 1-5 Output Tile Preview Popup & Platform Open Flows', () => {
+  function createDocComponentWithApi(apiOverrides: Record<string, any> = {}): DocumentConverterComponent {
+    const dummyApi = {
+      getCapabilities: () => of([]),
+      validatePageRange: () => ({ valid: true }),
+      createBatchJob: () => of({}),
+      getBatchJobStatus: () => of({}),
+      getPlatformStatus: () => of({ google: { configured: false, connected: false }, microsoft: { configured: false, connected: false } }),
+      openInPlatform: () => of({}),
+      formatBytes: (b: number) => `${b} B`,
+      ...apiOverrides
+    };
+    const dummyBrowser = {
+      isFormatSupportedInBrowser: () => false,
+      isBrowserPair: () => false
+    };
+
+    const providerMap = new Map<any, any>([
+      [ConverterApiService, dummyApi],
+      [BrowserConverterService, dummyBrowser],
+      [TsNavbarOpenInService, new TsNavbarOpenInService()]
+    ]);
+
+    const rootInjector = {
+      get: (token: any, notFound?: any) => providerMap.get(token) ?? notFound
+    } as any;
+
+    const envInjector = createEnvironmentInjector([], rootInjector);
+    return runInInjectionContext(envInjector, () => new DocumentConverterComponent());
+  }
+
+  it('opens preview popup immediately (<0.5s) for PDF, DOCX, PNG, TXT and uses outputFileId over input fileId', () => {
+    const comp = createDocComponentWithApi();
+    const formats = ['pdf', 'docx', 'png', 'txt'] as const;
+
+    for (const fmt of formats) {
+      const item: FileJobItem = {
+        fileId: `input-temp-${fmt}`,
+        outputFileId: `out-${fmt}-real`,
+        batchJobId: 'job-999',
+        originalFileName: `sample.src`,
+        sanitizedFileName: `sample.${fmt}`,
+        sourceFormat: 'src',
+        targetFormat: fmt,
+        sizeBytes: 1200,
+        convertedSizeBytes: 2400,
+        status: 'ready',
+        progress: 100
+      };
+      (comp.files as any).set([item]);
+
+      const start = performance.now();
+      comp.openPreview(item.fileId);
+      const elapsed = performance.now() - start;
+
+      expect(elapsed).toBeLessThan(500);
+      expect(comp.previewingFile()?.fileId).toBe(item.fileId);
+      expect(comp.resolveOutputFileId(item)).toBe(`out-${fmt}-real`);
+      expect(comp.resolveOutputDownloadUrl(item)).toBe(`/api/file-converter/jobs/job-999/files/out-${fmt}-real`);
+      expect(comp.getOutputDisplayName(item)).toBe(`sample.${fmt}`);
+      expect(comp.getOutputDisplayName(item)).not.toContain('input-temp');
+      expect(comp.getOutputDisplayName(item)).not.toContain('out-');
+
+      comp.previewingFile.set(null);
+      comp.isClosingPreview.set(false);
+    }
+  });
+
+  it('reads compatible platforms from single-source-of-truth registry and shows all buttons', () => {
+    const comp = createDocComponentWithApi();
+
+    const makeFile = (targetFormat: string): FileJobItem => ({
+      fileId: '1',
+      originalFileName: 'test.' + targetFormat,
+      sanitizedFileName: 'test.' + targetFormat,
+      sourceFormat: 'src',
+      targetFormat,
+      sizeBytes: 100,
+      status: 'ready',
+      progress: 100
+    });
+
+    // Documents: Open in Google Docs + Open in Word Online
+    for (const docFmt of ['docx', 'doc', 'odt', 'rtf']) {
+      const opts = comp.getOpenInOptions(makeFile(docFmt));
+      expect(opts.map(o => o.label)).toEqual(['Open in Google Docs', 'Open in Word Online']);
+      expect(opts.map(o => o.iconName)).toEqual(['google-docs', 'microsoft-word']);
+    }
+
+    // PDF: Google Docs only
+    const pdfOpts = comp.getOpenInOptions(makeFile('pdf'));
+    expect(pdfOpts.map(o => o.label)).toEqual(['Open in Google Docs']);
+
+    // Spreadsheets: Open in Google Sheets + Open in Excel Online
+    for (const sheetFmt of ['xlsx', 'xls', 'ods', 'csv', 'tsv']) {
+      const opts = comp.getOpenInOptions(makeFile(sheetFmt));
+      expect(opts.map(o => o.label)).toEqual(['Open in Google Sheets', 'Open in Excel Online']);
+      expect(opts.map(o => o.iconName)).toEqual(['google-sheet', 'microsoft-excel']);
+    }
+
+    // Presentations: Open in Google Slides + Open in PowerPoint Online
+    for (const presFmt of ['pptx', 'ppt', 'odp']) {
+      const opts = comp.getOpenInOptions(makeFile(presFmt));
+      expect(opts.map(o => o.label)).toEqual(['Open in Google Slides', 'Open in PowerPoint Online']);
+      expect(opts.map(o => o.iconName)).toEqual(['google-slides', 'microsoft-powerpoint']);
+    }
+
+    // Images, text, HTML, Markdown, and data/subtitle/contact/geo/EPUB: NO platform buttons
+    for (const noOpenFmt of [
+      'png', 'jpg', 'webp', 'bmp', 'gif', 'tiff', 'ico', 'avif', 'svg',
+      'txt', 'html', 'md', 'json', 'yaml', 'xml', 'srt', 'vtt', 'vcf', 'ics', 'gpx', 'kml', 'geojson', 'epub'
+    ]) {
+      expect(comp.getOpenInOptions(makeFile(noOpenFmt))).toEqual([]);
+      expect(comp.hasOpenInOptions(makeFile(noOpenFmt))).toBe(false);
+    }
+  });
+
+  it('Download appears once in header, Setup needed is shown when unconfigured, and removed messages are absent', () => {
+    const comp = createDocComponentWithApi();
+    const htmlSrc = fs.readFileSync(path.resolve(__dirname, 'converter.component.html'), 'utf-8');
+    const modalSlice = htmlSrc.slice(htmlSrc.indexOf('<!-- IN-APP PREVIEW MODAL -->'));
+
+    const dlMatches = modalSlice.match(/downloadSingleFile\(pFile\.fileId\)/g) || [];
+    expect(dlMatches.length).toBe(1);
+    expect(modalSlice).toContain('[src]="imgBlobUrl"');
+    expect(modalSlice).not.toContain("Online opening isn't available yet");
+    expect(htmlSrc).not.toContain("Online opening isn't available yet");
+    expect(modalSlice).not.toContain("Preview isn't available");
+    expect(modalSlice).toContain('Setup needed');
+    expect(modalSlice).toContain('This format opens only on your device. Use Download.');
+
+    const docxFile: FileJobItem = {
+      fileId: 'f1',
+      originalFileName: 'report.docx',
+      sanitizedFileName: 'report.docx',
+      sourceFormat: 'pdf',
+      targetFormat: 'docx',
+      sizeBytes: 1000,
+      status: 'ready',
+      progress: 100
+    };
+
+    const opts = comp.getOpenInOptions(docxFile);
+    expect(opts.length).toBe(2);
+    expect(opts.every(o => !o.configured)).toBe(true);
+  });
+
+  it('requires consent on first Open In click, uploads same outputFileId + SHA-256, opens webUrl, and returns button to Idle', async () => {
+    let uploadArgs: any = null;
+    const comp = createDocComponentWithApi({
+      openInPlatform: (platform: string, jobId: string, fileId: string, app: string, consentAccepted: boolean) => {
+        uploadArgs = { platform, jobId, fileId, app, consentAccepted };
+        return of({
+          type: 4, // HttpEventType.Response
+          body: { needsAuth: false, url: 'https://onedrive.live.com/edit.aspx?resid=TEST123', outputSha256: 'abc123sha' }
+        });
+      }
+    });
+
+    comp.platformStatus.set({
+      google: { configured: false, connected: false },
+      microsoft: { configured: true, connected: true }
+    });
+
+    const docxFile: FileJobItem = {
+      fileId: 'client-input-id',
+      outputFileId: 'server-out-99',
+      batchJobId: 'batch-42',
+      originalFileName: 'contract.pdf',
+      sanitizedFileName: 'contract.docx',
+      sourceFormat: 'pdf',
+      targetFormat: 'docx',
+      sizeBytes: 2048,
+      outputSha256: 'abc123sha',
+      status: 'ready',
+      progress: 100
+    };
+
+    const openedUrls: string[] = [];
+    const origOpen = window.open;
+    (window as any).open = (url: string) => {
+      openedUrls.push(url);
+      return null;
+    };
+
+    try {
+      // First click asks for consent, does NOT upload yet
+      comp.openInOnlineApp('msword', docxFile);
+      expect(comp.pendingConsentAction()).not.toBeNull();
+      expect(uploadArgs).toBeNull();
+
+      // Accept consent -> uploads with outputFileId and opens returned webUrl
+      comp.acceptPlatformConsent();
+      expect(comp.pendingConsentAction()).toBeNull();
+      expect(uploadArgs).toEqual({
+        platform: 'microsoft',
+        jobId: 'batch-42',
+        fileId: 'server-out-99',
+        app: 'msword',
+        consentAccepted: true
+      });
+      expect(openedUrls).toEqual(['https://onedrive.live.com/edit.aspx?resid=TEST123']);
+      expect(comp.getPlatformButtonState('msword').state).toBe('opened');
+
+      // Returns to Idle after Opened
+      await new Promise(r => setTimeout(r, 650));
+      expect(comp.getPlatformButtonState('msword').state).toBe('idle');
+    } finally {
+      window.open = origOpen;
+    }
+  });
+
+  it('Markdown renderer supports headings, lists, links, and code blocks while preventing script/XSS injection', () => {
+    const comp = createDocComponentWithApi();
+    const md = '# Title\n- item 1\n- [bad](javascript:alert(1))\n- [ok](https://example.com)\n```js\nconst x = "<script>";\n```\n<img src=x onerror=alert(1)>';
+    const html = comp.renderMarkdownSafely(md);
+    expect(html).toContain('<h1');
+    expect(html).toContain('<ul');
+    expect(html).toContain('<li>item 1</li>');
+    expect(html).toContain('href="https://example.com"');
+    expect(html).toContain('<pre class="md-code-block"><code>const x = &quot;&lt;script&gt;&quot;;</code></pre>');
+    expect(html).not.toContain('javascript:');
+    expect(html).not.toContain('<img');
+    expect(html).toContain('&lt;img');
+  });
+
+  it('closePreview returns focus to the output tile after 240ms close transition and Escape/backdrop close', async () => {
+    const comp = createDocComponentWithApi();
+    const tileBtn = document.createElement('article');
+    tileBtn.setAttribute('data-file-id', 'tile-focus-1');
+    tileBtn.setAttribute('tabindex', '0');
+    document.body.appendChild(tileBtn);
+
+    let focusedBack = false;
+    tileBtn.focus = () => { focusedBack = true; };
+
+    const txtFile: FileJobItem = {
+      fileId: 'tile-focus-1',
+      originalFileName: 'notes.txt',
+      sanitizedFileName: 'notes.txt',
+      sourceFormat: 'md',
+      targetFormat: 'txt',
+      sizeBytes: 50,
+      status: 'ready',
+      progress: 100
+    };
+    (comp.files as any).set([txtFile]);
+
+    comp.openPreview('tile-focus-1');
+    expect(comp.previewingFile()?.fileId).toBe('tile-focus-1');
+
+    comp.closePreview();
+    expect(comp.isClosingPreview()).toBe(true);
+    await new Promise(r => setTimeout(r, 270));
+    expect(comp.previewingFile()).toBeNull();
+    expect(focusedBack).toBe(true);
+
+    tileBtn.remove();
+  });
+
+  it('regression: rename, convertAgain, and downloadSingleFile continue to function properly', () => {
+    const comp = createDocComponentWithApi();
+    const item: FileJobItem = {
+      fileId: 'reg-1',
+      outputFileId: 'out-reg-1',
+      batchJobId: 'job-reg-1',
+      originalFileName: 'old.pdf',
+      sanitizedFileName: 'old.docx',
+      sourceFormat: 'pdf',
+      targetFormat: 'docx',
+      sizeBytes: 1200,
+      status: 'ready',
+      progress: 100,
+      downloadUrl: '/api/file-converter/jobs/job-reg-1/files/out-reg-1'
+    };
+    (comp.files as any).set([item]);
+    comp.currentScreen.set('output');
+
+    // Rename
+    comp.onRenameFile({ fileId: 'reg-1', newBaseName: 'renamed-doc' });
+    expect(comp.files()[0].sanitizedFileName).toBe('renamed-doc');
+    expect(comp.getOutputDisplayName(comp.files()[0])).toBe('renamed-doc.docx');
+
+    // Download creates anchor with output URL and clean display name
+    const clicks: Array<{ href: string; download: string }> = [];
+    const origCreate = document.createElement.bind(document);
+    document.createElement = ((tag: string) => {
+      const el = origCreate(tag);
+      if (tag === 'a') {
+        el.click = () => clicks.push({ href: el.getAttribute('href') || '', download: el.getAttribute('download') || '' });
+      }
+      return el;
+    }) as any;
+    try {
+      comp.downloadSingleFile('reg-1');
+      expect(clicks.length).toBe(1);
+      expect(clicks[0].href).toBe('/api/file-converter/jobs/job-reg-1/files/out-reg-1');
+      expect(clicks[0].download).toBe('renamed-doc.docx');
+    } finally {
+      document.createElement = origCreate;
+    }
+
+    // Convert again resets to working screen and queued status
+    comp.onConvertAgain('reg-1');
+    expect(comp.currentScreen()).toBe('working');
+    expect(comp.files()[0].status).toBe('queued');
+  });
+
+  it('navbar Open in reflects no selection initially, follows card focus and modal selection, and clears on clear/convertAgain', () => {
+    const createBatchSpy = vi.fn(() => of({}));
+    const openCalls: Array<any> = [];
+    const comp = createDocComponentWithApi({
+      createBatchJob: createBatchSpy,
+      getPlatformStatus: () => of({ google: { configured: true, connected: false }, microsoft: { configured: true, connected: false } }),
+      openInPlatform: (provider: string, jobId: string, fileId: string, app: string, consentAccepted: boolean) => {
+        openCalls.push({ provider, jobId, fileId, app, consentAccepted });
+        return of({ type: 4, body: { url: 'https://docs.google.com/doc/123', outputSha256: 'sha-docx-1' } });
+      }
+    });
+
+    const pngOut: FileJobItem = {
+      fileId: 'in-png',
+      outputFileId: 'out-png',
+      batchJobId: 'job-multi',
+      originalFileName: 'chart.pdf',
+      sanitizedFileName: 'chart.png',
+      sourceFormat: 'pdf',
+      targetFormat: 'png',
+      sizeBytes: 4200,
+      status: 'ready',
+      progress: 100,
+      outputSha256: 'sha-png-1',
+      downloadUrl: '/api/file-converter/jobs/job-multi/files/out-png'
+    };
+    const docxOut: FileJobItem = {
+      fileId: 'in-docx',
+      outputFileId: 'out-docx',
+      batchJobId: 'job-multi',
+      originalFileName: 'report.pdf',
+      sanitizedFileName: 'report.docx',
+      sourceFormat: 'pdf',
+      targetFormat: 'docx',
+      sizeBytes: 2865,
+      status: 'ready',
+      progress: 100,
+      outputSha256: 'sha-docx-1',
+      downloadUrl: '/api/file-converter/jobs/job-multi/files/out-docx'
+    };
+    const jsonOut: FileJobItem = {
+      fileId: 'in-json',
+      outputFileId: 'out-json',
+      batchJobId: 'job-multi',
+      originalFileName: 'data.yaml',
+      sanitizedFileName: 'data.json',
+      sourceFormat: 'yaml',
+      targetFormat: 'json',
+      sizeBytes: 512,
+      status: 'ready',
+      progress: 100,
+      outputSha256: 'sha-json-1',
+      downloadUrl: '/api/file-converter/jobs/job-multi/files/out-json'
+    };
+
+    (comp.files as any).set([pngOut, docxOut, jsonOut]);
+    comp.currentScreen.set('output');
+
+    // No card selected yet -> disabled context with "Select a file first"
+    expect(comp.navbarOpenInContext().selectedFileName).toBeNull();
+    expect(comp.navbarOpenInContext().emptyNote).toBe('Select a file first');
+
+    // Focus/click PNG card -> 0 platforms + local-only note
+    comp.onOutputCardSelected('in-png');
+    expect(comp.navbarOpenInContext().selectedFileName).toBe('chart.png');
+    expect(comp.navbarOpenInContext().platforms).toEqual([]);
+    expect(comp.navbarOpenInContext().emptyNote).toBe('This format opens only on your device. Use Download.');
+
+    // Focus/click JSON card -> 0 platforms + local-only note
+    comp.onOutputCardSelected('in-json');
+    expect(comp.navbarOpenInContext().selectedFileName).toBe('data.json');
+    expect(comp.navbarOpenInContext().platforms).toEqual([]);
+    expect(comp.navbarOpenInContext().emptyNote).toBe('This format opens only on your device. Use Download.');
+
+    // Focus/open DOCX -> same compatible platforms from single source of truth
+    try { window.sessionStorage?.removeItem('acklet_fc_platform_consent'); } catch {}
+    comp.hasPlatformConsent.set(false);
+    comp.ngOnInit();
+
+    const xlsxOut: FileJobItem = {
+      fileId: 'in-xlsx',
+      outputFileId: 'out-xlsx',
+      batchJobId: 'job-multi',
+      originalFileName: 'sheet.csv',
+      sanitizedFileName: 'sheet.xlsx',
+      sourceFormat: 'csv',
+      targetFormat: 'xlsx',
+      sizeBytes: 3486,
+      status: 'ready',
+      progress: 100
+    };
+    const pptxOut: FileJobItem = {
+      fileId: 'in-pptx',
+      outputFileId: 'out-pptx',
+      batchJobId: 'job-multi',
+      originalFileName: 'deck.odp',
+      sanitizedFileName: 'deck.pptx',
+      sourceFormat: 'odp',
+      targetFormat: 'pptx',
+      sizeBytes: 5120,
+      status: 'ready',
+      progress: 100
+    };
+    (comp.files as any).set([pngOut, docxOut, xlsxOut, pptxOut, jsonOut]);
+
+    comp.onOutputCardSelected('in-xlsx');
+    expect(comp.navbarOpenInContext().platforms.map(p => p.id)).toEqual(['gsheets', 'msexcel']);
+    comp.onOutputCardSelected('in-pptx');
+    expect(comp.navbarOpenInContext().platforms.map(p => p.id)).toEqual(['gslides', 'msppt']);
+
+    comp.openPreview('in-docx');
+    const ctxDocx = comp.navbarOpenInContext();
+    expect(ctxDocx.selectedFileName).toBe('report.docx');
+    expect(ctxDocx.platforms.map(p => p.id)).toEqual(['gdocs', 'msword']);
+    expect(ctxDocx.platforms.map(p => p.iconKey)).toEqual(['google-docs', 'microsoft-word']);
+
+    // Selecting platform from navbar triggers consent then uses exact same stored outputFileId + SHA-256, never re-converting
+    const origOpen = window.open;
+    const openedTabs: string[] = [];
+    window.open = ((u: string) => { openedTabs.push(u); return null; }) as any;
+    try {
+      ctxDocx.onSelectPlatform('gdocs');
+      expect(comp.navbarOpenInContext().pendingConsentAppId).toBe('gdocs');
+      comp.navbarOpenInContext().onConfirmConsent();
+      expect(createBatchSpy).not.toHaveBeenCalled();
+      expect(openCalls.length).toBe(1);
+      expect(openCalls[0]).toEqual({
+        provider: 'google',
+        jobId: 'job-multi',
+        fileId: 'out-docx',
+        app: 'gdocs',
+        consentAccepted: true
+      });
+      expect(openedTabs).toEqual(['https://docs.google.com/doc/123']);
+    } finally {
+      window.open = origOpen;
+    }
+
+    // Close preview keeps last selected card on output screen until Convert Again or Clear
+    comp.previewingFile.set(null);
+    expect(comp.navbarOpenInContext().selectedFileName).toBe('report.docx');
+
+    comp.onConvertAgain();
+    expect(comp.navbarOpenInContext().selectedFileName).toBeNull();
+
+    comp.currentScreen.set('output');
+    (comp.files as any).set([docxOut]);
+    comp.onOutputCardSelected('in-docx');
+    expect(comp.navbarOpenInContext().selectedFileName).toBe('report.docx');
+
+    comp.clearAll();
+    expect(comp.navbarOpenInContext().selectedFileName).toBeNull();
+  });
+
+  it('download dropdown no longer duplicates platform buttons for PNG or JSON outputs', () => {
+    const htmlSrc = fs.readFileSync(path.resolve(__dirname, 'converter.component.html'), 'utf-8');
+    const menuMatch = htmlSrc.match(/id="output-download-save-menu"[\s\S]*?<\/div>\s*\}\s*<\/div>/);
+    expect(menuMatch).toBeTruthy();
+    const menuHtml = menuMatch![0];
+    expect(menuHtml).not.toContain('Online Apps');
+    expect(menuHtml).not.toContain('Google Docs');
+    expect(menuHtml).not.toContain('Word Online');
+    expect(menuHtml).not.toContain('Google Sheets');
+    expect(menuHtml).not.toContain('Excel Online');
+    expect(menuHtml).not.toContain('Google Slides');
+    expect(menuHtml).not.toContain('PowerPoint Online');
   });
 });

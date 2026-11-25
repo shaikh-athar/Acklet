@@ -66,6 +66,7 @@ import {
   LucideLink,
   LucideFlag,
   LucideArchive,
+  LucideFolderArchive,
   LucideCircleAlert,
   LucideLayers,
   LucideCpu,
@@ -196,8 +197,13 @@ import {
   LucideUndo,
   LucideRedo,
   LucideHand,
-  LucideMonitorSmartphone
+  LucideMonitorSmartphone,
+  LucideFileBraces,
+  LucideCodeXml,
+  LucideFileSliders,
+  LucideFileSpreadsheet
 } from '@lucide/angular';
+import { FORMAT_ICONS_DATA } from '../icons/format-icons.data';
 
 import {
   CopyIcon,
@@ -257,7 +263,8 @@ export const LucideLayoutGridCircles = {
 export interface IconDefinition {
   lordicon?: any;             // Local lordicon JSON asset or path
   animated?: Type<any>;       // ng-animated-icons component
-  lucide: any;                // Lucide fallback component
+  lucide?: any;               // Lucide fallback component
+  customSrc?: string;         // Custom image or SVG data URI / URL
   category?: string;
   notes?: string;
 }
@@ -278,9 +285,20 @@ export const LUCIDE_MOTION_MAP: Record<string, string> = {
   settings: 'motion-rotate-45',
   'settings-2': 'motion-rotate-45',
   copy: 'motion-scale-up',
+  archive: 'motion-scale-up',
+  'folder-archive': 'motion-scale-up',
+  'file-archive': 'motion-scale-up',
+  zip: 'motion-scale-up',
   file: 'motion-scale-up',
   'file-text': 'motion-scale-up',
   'file-code': 'motion-scale-up',
+  'file-spreadsheet': 'motion-scale-up',
+  'file-braces': 'motion-scale-up',
+  'code-xml': 'motion-scale-up',
+  'file-sliders': 'motion-scale-up',
+  json: 'motion-scale-up',
+  html: 'motion-scale-up',
+  yaml: 'motion-scale-up',
   clipboard: 'motion-scale-up',
   star: 'motion-star-pop',
   search: 'motion-scale-up',
@@ -456,8 +474,16 @@ export const TS_ICON_MAP: Record<string, IconDefinition> = {
     lucide: LucideFlag
   },
   archive: {
-    animated: ArchiveIcon,
-    lucide: LucideArchive
+    lucide: LucideFolderArchive
+  },
+  'folder-archive': {
+    lucide: LucideFolderArchive
+  },
+  'file-archive': {
+    lucide: LucideFolderArchive
+  },
+  zip: {
+    lucide: LucideFolderArchive
   },
   alert: {
     animated: CircleAlertIcon,
@@ -505,6 +531,147 @@ export const TS_ICON_MAP: Record<string, IconDefinition> = {
   },
   'file-code': {
     lucide: LucideFileCode
+  },
+  'file-spreadsheet': {
+    lucide: LucideFileSpreadsheet
+  },
+  'file-braces': {
+    lucide: LucideFileBraces
+  },
+  'code-xml': {
+    lucide: LucideCodeXml
+  },
+  'file-sliders': {
+    lucide: LucideFileSliders
+  },
+  json: {
+    lucide: LucideFileBraces
+  },
+  html: {
+    lucide: LucideCodeXml
+  },
+  yaml: {
+    lucide: LucideFileSliders
+  },
+  yml: {
+    lucide: LucideFileSliders
+  },
+  doc: {
+    lucide: LucideFileText
+  },
+  docs: {
+    lucide: LucideFileText
+  },
+  docx: {
+    lucide: LucideFileText
+  },
+  csv: {
+    customSrc: FORMAT_ICONS_DATA.csv,
+    lucide: LucideTable
+  },
+  tsv: {
+    customSrc: FORMAT_ICONS_DATA.csv,
+    lucide: LucideTable
+  },
+  excel: {
+    customSrc: FORMAT_ICONS_DATA.excel,
+    lucide: LucideTable
+  },
+  xlsx: {
+    customSrc: FORMAT_ICONS_DATA.excel,
+    lucide: LucideTable
+  },
+  xls: {
+    customSrc: FORMAT_ICONS_DATA.excel,
+    lucide: LucideTable
+  },
+  powerpoint: {
+    customSrc: FORMAT_ICONS_DATA.powerpoint,
+    lucide: LucidePresentation
+  },
+  pptx: {
+    customSrc: FORMAT_ICONS_DATA.powerpoint,
+    lucide: LucidePresentation
+  },
+  ppt: {
+    customSrc: FORMAT_ICONS_DATA.powerpoint,
+    lucide: LucidePresentation
+  },
+  markdown: {
+    customSrc: FORMAT_ICONS_DATA.markdown,
+    lucide: LucideFileText
+  },
+  md: {
+    customSrc: FORMAT_ICONS_DATA.markdown,
+    lucide: LucideFileText
+  },
+  odp: {
+    customSrc: FORMAT_ICONS_DATA.odp,
+    lucide: LucidePresentation
+  },
+  ods: {
+    customSrc: FORMAT_ICONS_DATA.ods,
+    lucide: LucideTable
+  },
+  rtf: {
+    customSrc: FORMAT_ICONS_DATA.rtf,
+    lucide: LucideFileText
+  },
+  srt: {
+    customSrc: FORMAT_ICONS_DATA.srt,
+    lucide: LucideFileText
+  },
+  vcf: {
+    customSrc: FORMAT_ICONS_DATA.vcf,
+    lucide: LucideFileText
+  },
+  vtt: {
+    customSrc: FORMAT_ICONS_DATA.vtt,
+    lucide: LucideFileText
+  },
+  xml: {
+    customSrc: FORMAT_ICONS_DATA.xml,
+    lucide: LucideCodeXml
+  },
+  gif: {
+    customSrc: FORMAT_ICONS_DATA.gif,
+    lucide: LucideImage
+  },
+  word: {
+    customSrc: FORMAT_ICONS_DATA.word,
+    lucide: LucideFileText
+  },
+  'google-docs': {
+    customSrc: (FORMAT_ICONS_DATA as any)['google-docs'],
+    lucide: LucideFileText
+  },
+  'google-sheet': {
+    customSrc: (FORMAT_ICONS_DATA as any)['google-sheet'],
+    lucide: LucideFileSpreadsheet
+  },
+  'google-sheets': {
+    customSrc: (FORMAT_ICONS_DATA as any)['google-sheet'],
+    lucide: LucideFileSpreadsheet
+  },
+  'google-slides': {
+    customSrc: (FORMAT_ICONS_DATA as any)['google-slides'],
+    lucide: LucidePresentation
+  },
+  'microsoft-word': {
+    customSrc: (FORMAT_ICONS_DATA as any)['microsoft-word'],
+    lucide: LucideFileText
+  },
+  'microsoft-excel': {
+    customSrc: (FORMAT_ICONS_DATA as any)['microsoft-excel'],
+    lucide: LucideFileSpreadsheet
+  },
+  'microsoft-powerpoint': {
+    customSrc: (FORMAT_ICONS_DATA as any)['microsoft-powerpoint'],
+    lucide: LucidePresentation
+  },
+  notion: {
+    customSrc: (FORMAT_ICONS_DATA as any)['notion'],
+    lucide: LucideFileText
   },
   image: {
     lucide: LucideImage

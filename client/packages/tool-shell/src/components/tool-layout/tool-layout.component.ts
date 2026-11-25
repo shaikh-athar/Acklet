@@ -670,18 +670,34 @@ export type ToolViewTab = 'tool' | 'about' | 'how-it-works' | 'faq' | 'related';
     }
 
     .slide-fade-up {
-      animation: tabSlideFadeUp 180ms cubic-bezier(0.16, 1, 0.3, 1);
+      animation: tabSlideFadeUp var(--ts-motion-open-dur, 320ms) var(--ts-motion-open-ease, cubic-bezier(0.2, 0.8, 0.2, 1));
     }
 
     @keyframes tabSlideFadeUp {
       from {
         opacity: 0;
-        transform: translateY(4px);
+        transform: translateX(8px);
       }
       to {
         opacity: 1;
-        transform: translateY(0);
+        transform: translateX(0);
       }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .slide-fade-up {
+        animation: tabSlideReducedOpacity var(--ts-motion-reduced-dur, 80ms) linear forwards !important;
+        transform: none !important;
+      }
+      .tool-tab-btn,
+      .suggested-card-link {
+        transition-duration: var(--ts-motion-reduced-dur, 80ms) !important;
+      }
+    }
+
+    @keyframes tabSlideReducedOpacity {
+      from { opacity: 0; }
+      to { opacity: 1; }
     }
 
     /* Phone specific layout: full-bleed main card with 12-16px gutters, no nested card borders */
@@ -699,12 +715,9 @@ export type ToolViewTab = 'tool' | 'about' | 'how-it-works' | 'faq' | 'related';
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .slide-fade-up {
-        animation: none !important;
-      }
       .tool-tab-btn,
       .suggested-card-link {
-        transition: none !important;
+        transition-duration: var(--ts-motion-reduced-dur, 80ms) !important;
       }
     }
   `]

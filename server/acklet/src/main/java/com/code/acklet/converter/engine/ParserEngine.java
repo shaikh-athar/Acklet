@@ -30,7 +30,7 @@ public class ParserEngine implements ConversionEngine {
         String out = outputType.toLowerCase().trim();
 
         return ("srt".equals(in) && ("vtt".equals(out) || "txt".equals(out)))
-                || ("vtt".equals(in) && "srt".equals(out))
+                || ("vtt".equals(in) && ("srt".equals(out) || "txt".equals(out)))
                 || ("vcf".equals(in) && "csv".equals(out));
     }
 
@@ -47,6 +47,8 @@ public class ParserEngine implements ConversionEngine {
             convertVttToSrt(source, target);
         } else if ("srt".equals(in) && "txt".equals(out)) {
             convertSrtToTxt(source, target);
+        } else if ("vtt".equals(in) && "txt".equals(out)) {
+            convertVttToTxt(source, target);
         } else if ("vcf".equals(in) && "csv".equals(out)) {
             convertVcfToCsv(source, target);
         } else {
@@ -122,30 +124,46 @@ public class ParserEngine implements ConversionEngine {
         }
     }
 
+    private void convertVttToTxt(Path source, Path target) throws IOException {
+        List<String> lines = Files.readAllLines(source, StandardCharsets.UTF_8);
+        try (BufferedWriter writer = Files.newBufferedWriter(target, StandardCharsets.UTF_8)) {
+            for (String line : lines) {
+                String trimmed = line.trim();
+                if (trimmed.isEmpty() || trimmed.startsWith("WEBVTT") || trimmed.startsWith("NOTE") || trimmed.matches("^\\d+$") || trimmed.contains("-->")) {
+                    continue;
+                }
+                writer.write(trimmed);
+                writer.newLine();
+            }
+        }
+    }
+
     private void convertVcfToCsv(Path source, Path target) throws IOException {
         List<String> lines = Files.readAllLines(source, StandardCharsets.UTF_8);
         try (BufferedWriter writer = Files.newBufferedWriter(target, StandardCharsets.UTF_8)) {
-            writer.write("FullName,Name,Email,Phone,Organization");
+            writer.write("Name,Email,Phone,Organization,Notes");
             writer.newLine();
 
-            String fn = "", n = "", email = "", phone = "", org = "";
+            String name = "", email = "", phone = "", org = "", notes = "";
             for (String line : lines) {
                 String trimmed = line.trim();
                 if (trimmed.startsWith("BEGIN:VCARD")) {
-                    fn = ""; n = ""; email = ""; phone = ""; org = "";
+                    name = ""; email = ""; phone = ""; org = ""; notes = "";
                 } else if (trimmed.startsWith("FN:")) {
-                    fn = trimmed.substring(3).trim();
-                } else if (trimmed.startsWith("N:")) {
-                    n = trimmed.substring(2).trim();
-                } else if (trimmed.startsWith("EMAIL") && trimmed.contains(":")) {
+                    name = trimmed.substring(3).trim();
+                } else if (name.isEmpty() && trimmed.startsWith("N:")) {
+                    name = trimmed.substring(2).trim();
+                } else if (trimmed.toUpperCase().startsWith("EMAIL") && trimmed.contains(":")) {
                     email = trimmed.substring(trimmed.indexOf(':') + 1).trim();
-                } else if (trimmed.startsWith("TEL") && trimmed.contains(":")) {
+                } else if (trimmed.toUpperCase().startsWith("TEL") && trimmed.contains(":")) {
                     phone = trimmed.substring(trimmed.indexOf(':') + 1).trim();
                 } else if (trimmed.startsWith("ORG:")) {
                     org = trimmed.substring(4).trim();
+                } else if (trimmed.startsWith("NOTE:")) {
+                    notes = trimmed.substring(5).trim();
                 } else if (trimmed.startsWith("END:VCARD")) {
                     writer.write(String.format("\"%s\",\"%s\",\"%s\",\"%s\",\"%s\"",
-                            escapeCsv(fn), escapeCsv(n), escapeCsv(email), escapeCsv(phone), escapeCsv(org)));
+                            escapeCsv(name), escapeCsv(email), escapeCsv(phone), escapeCsv(org), escapeCsv(notes)));
                     writer.newLine();
                 }
             }

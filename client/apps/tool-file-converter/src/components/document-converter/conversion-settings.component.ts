@@ -1,9 +1,10 @@
 // apps/tool-file-converter/src/components/document-converter/conversion-settings.component.ts
-import { Component, ChangeDetectionStrategy, input, output, computed, signal } from '@angular/core';
+import { Component, ChangeDetectionStrategy, input, output, computed, signal, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TsIconComponent } from '@acklet/tool-shell';
 import { ConversionCapability, ConversionOptions, FileJobItem, ConversionTransforms } from '../../converter.models';
+import { isLossyConversion, getInaccuracyHelp, InaccuracyHelpInfo } from '../../config/inaccuracy-help.config';
 import {
   TargetFormatOption,
   computeCommonTestedTargets,
@@ -12,7 +13,9 @@ import {
   PopularConversionItem,
   getTargetFormatMeta,
   formatDisplayLabel,
-  DOCUMENT_CONVERTER_CONFIG
+  DOCUMENT_CONVERTER_CONFIG,
+  TARGET_FORMAT_METADATA,
+  FALLBACK_TESTED_TARGETS
 } from '../../converter.config';
 
 interface QualityPreset {
@@ -41,368 +44,122 @@ const EMBEDDED_IMAGE_OUTPUTS = new Set(['docx', 'md', 'html', 'pptx']);
       <!-- Sidebar Header (Matches Image Compressor) -->
       <div class="sidebar-header">
         <h3 class="sidebar-title">Conversion Settings</h3>
-        <span class="sidebar-subtitle">Applies to all files</span>
       </div>
 
       <!-- Scrollable Settings Body -->
       <div class="sidebar-scrollable-body">
 
-        <!-- SECTION 1: CONVERT TO (Segmented chips + Recommended Badge + More Dropdown) -->
+        <!-- SECTION 1: CONVERT EACH FILE (One row per file + Apply to all) -->
         @if (files().length > 0) {
-          <div class="sidebar-section" id="section-convert-to">
+          <div class="sidebar-section" id="section-convert-each-file">
             <div class="sidebar-section-header">
-              <label class="sidebar-section-label">CONVERT TO</label>
-              @if (recommendedTargetFormat(); as rec) {
-                <span class="format-badge-recommended font-mono">
-                  {{ rec | uppercase }} (RECOMMENDED)
-                </span>
-              }
+              <label class="sidebar-section-label">CONVERT EACH FILE</label>
             </div>
 
-            @if (availableTargetFormats().length === 0) {
-              <div class="empty-formats-msg" role="status">
-                No common format for these files. Remove a file or convert in groups.
-              </div>
-            } @else {
-              <!-- Segmented format chip grid of top tested targets -->
-              <div class="format-chips-grid font-mono" role="radiogroup" aria-label="Target format">
-                @for (fmt of topTargetFormats(); track fmt.format) {
+            <!-- Single "Apply to all" control above list when all selected files share one type -->
+            @if (allFilesShareType() && sharedTypeTargets().length > 0) {
+              <div class="apply-all-control">
+                <div class="apply-all-header">
+                  <span class="apply-all-label">Apply to all ({{ sharedSourceType() | uppercase }})</span>
+                </div>
+                <div class="custom-dropdown-container" (click)="$event.stopPropagation()">
                   <button
                     type="button"
-                    class="format-chip-btn"
-                    [class.is-active]="currentTarget().toLowerCase() === fmt.format"
-                    (click)="setTargetFormat(fmt.format)"
-                    [title]="fmt.description"
-                    role="radio"
-                    [attr.aria-checked]="currentTarget().toLowerCase() === fmt.format"
+                    class="custom-dropdown-trigger"
+                    [class.is-open]="openDropdownId() === 'apply-all'"
+                    (click)="toggleDropdown('apply-all', $event)"
+                    aria-haspopup="listbox"
+                    [attr.aria-expanded]="openDropdownId() === 'apply-all'"
                   >
-                    <span>{{ fmt.format | uppercase }}</span>
-                    @if (fmt.isBeta) {
-                      <span class="beta-badge font-mono">BETA</span>
-                    }
+                    <span class="trigger-label">{{ getApplyAllDisplayLabel() }}</span>
+                    <ts-icon name="chevron-down" [size]="14" class="trigger-chevron" [class.is-rotated]="openDropdownId() === 'apply-all'" />
                   </button>
-                }
-              </div>
 
-              <!-- Beta limit explanatory notice banner -->
-              @if (currentBetaLimit(); as betaLimit) {
-                <div class="beta-notice-banner" role="status">
-                  <span class="beta-tag font-mono">BETA</span>
-                  <span class="beta-limit-text">{{ betaLimit }}</span>
-                </div>
-              }
-
-              <!-- More dropdown for extra tested targets -->
-              @if (extraTargetFormats().length > 0) {
-                <div class="select-wrapper extra-format-wrap">
-                  <select
-                    class="custom-select font-mono"
-                    [value]="isExtraTargetSelected() ? currentTarget().toLowerCase() : ''"
-                    (change)="onExtraFormatChange($event)"
-                    aria-label="More target formats"
-                  >
-                    <option value="" disabled [selected]="!isExtraTargetSelected()">More formats...</option>
-                    @for (fmt of extraTargetFormats(); track fmt.format) {
-                      <option [value]="fmt.format">{{ fmt.label }}</option>
-                    }
-                  </select>
-                  <ts-icon name="chevron-down" [size]="14" class="select-arrow-icon" />
-                </div>
-              }
-            }
-          </div>
-        }
-
-        <!-- SECTION 2: POPULAR CONVERSIONS (Quick Chips in Row) -->
-        @if (validPopularConversions().length > 0) {
-          <div class="sidebar-section" id="section-popular-conversions">
-            <div class="sidebar-section-header">
-              <label class="sidebar-section-label">POPULAR CONVERSIONS</label>
-            </div>
-            <div class="target-presets-row">
-              @for (pair of validPopularConversions(); track pair.label) {
-                <button
-                  type="button"
-                  class="target-pill-btn"
-                  [class.is-active]="currentTarget().toLowerCase() === pair.target.toLowerCase()"
-                  (click)="setTargetFormat(pair.target)"
-                  [title]="'Set target format to ' + (pair.target | uppercase)"
-                >
-                  {{ pair.label }}
-                </button>
-              }
-            </div>
-          </div>
-        }
-
-        <!-- SECTION 3: QUALITY (Image outputs only: JPG, WebP) -->
-        @if (showQualityControl()) {
-          <div class="sidebar-section" id="section-quality">
-            <div class="sidebar-section-header">
-              <label class="sidebar-section-label">QUALITY</label>
-              <div class="header-right-group">
-                @if (isQualityModified()) {
-                  <button type="button" class="reset-link-btn" (click)="resetQuality()">Reset to defaults</button>
-                }
-                <span class="selected-quality-badge font-mono">{{ currentQuality() }}%</span>
-              </div>
-            </div>
-
-            <div class="slider-wrapper">
-              <input
-                type="range"
-                min="10"
-                max="100"
-                step="1"
-                [ngModel]="currentQuality()"
-                (ngModelChange)="onQualityChange($event)"
-                class="quality-slider"
-                aria-label="Quality level"
-              />
-            </div>
-
-            <div class="preset-pill-group">
-              @for (preset of qualityPresets; track preset.value) {
-                <button
-                  type="button"
-                  class="preset-pill-btn"
-                  [class.is-active]="currentQuality() === preset.value"
-                  (click)="onQualityChange(preset.value)"
-                >
-                  {{ preset.label }}
-                </button>
-              }
-            </div>
-          </div>
-        }
-
-        <!-- SECTION 4: RESIZE (Image outputs only) -->
-        @if (showResizeControl()) {
-          <div class="sidebar-section" id="section-resize">
-            <div class="sidebar-section-header">
-              <label class="sidebar-section-label">RESIZE</label>
-              @if (isResizeModified()) {
-                <button type="button" class="reset-link-btn" (click)="resetResize()">Reset to defaults</button>
-              }
-            </div>
-
-            <div class="select-wrapper">
-              <select
-                class="custom-select"
-                [ngModel]="currentResizeMode()"
-                (ngModelChange)="onResizeModeChange($event)"
-                aria-label="Resize mode"
-              >
-                <option value="none">Original (no resize)</option>
-                <option value="maxWidth">Max width (1920px)</option>
-                <option value="maxHeight">Max height (1080px)</option>
-                <option value="custom">Custom</option>
-              </select>
-              <ts-icon name="chevron-down" [size]="14" class="select-arrow-icon" />
-            </div>
-
-            @if (currentResizeMode() === 'custom') {
-              <div class="custom-dims-row">
-                <div class="dim-input-wrap">
-                  <span class="dim-prefix">W</span>
-                  <input
-                    type="number"
-                    min="1"
-                    max="10000"
-                    placeholder="Width"
-                    class="dim-input font-mono"
-                    [ngModel]="options().resizeWidth || 1920"
-                    (ngModelChange)="onCustomWidthChange($event)"
-                  />
-                  <span class="dim-unit font-mono">px</span>
-                </div>
-                <span class="dim-sep">&times;</span>
-                <div class="dim-input-wrap">
-                  <span class="dim-prefix">H</span>
-                  <input
-                    type="number"
-                    min="1"
-                    max="10000"
-                    placeholder="Height"
-                    class="dim-input font-mono"
-                    [ngModel]="options().resizeHeight || 1080"
-                    (ngModelChange)="onCustomHeightChange($event)"
-                  />
-                  <span class="dim-unit font-mono">px</span>
+                  @if (openDropdownId() === 'apply-all' || closingDropdownId() === 'apply-all') {
+                    <div class="custom-dropdown-panel" [class.is-closing]="closingDropdownId() === 'apply-all'" role="listbox">
+                      @for (opt of sharedTypeTargets(); track opt.format; let idx = $index) {
+                        <button
+                          type="button"
+                          role="option"
+                          class="custom-dropdown-item"
+                          [style.--item-index]="idx < 8 ? idx : 7"
+                          (click)="selectApplyAllTarget(opt.format)"
+                        >
+                          <span class="item-format-name">{{ opt.label }}</span>
+                          <span class="item-badges-group">
+                            @if (opt.isRecommended) {
+                              <span class="item-recommended-badge font-mono">Recommended</span>
+                            }
+                          </span>
+                        </button>
+                      }
+                    </div>
+                  }
                 </div>
               </div>
             }
-          </div>
-        }
 
-        <!-- SECTION 5: DPI (PDF or Presentation to Image only) -->
-        @if (showDpiControl()) {
-          <div class="sidebar-section" id="section-dpi">
-            <div class="sidebar-section-header">
-              <label class="sidebar-section-label">DPI</label>
-              @if (isDpiModified()) {
-                <button type="button" class="reset-link-btn" (click)="resetDpi()">Reset to defaults</button>
+            <!-- Scrollable list of file rows (expands to fill available sidebar height) -->
+            <div class="file-targets-scroll-list" role="list" aria-label="Target format for each file">
+              @for (f of files(); track f.fileId) {
+                <div class="file-target-row" [class.has-open-dropdown]="openDropdownId() === f.fileId" role="listitem">
+                  <div class="file-target-row-header">
+                    <div class="file-name-with-icon">
+                      <span class="file-row-format-icon" [ngClass]="getFormatColorClass(f.sourceFormat)" aria-hidden="true">
+                        <ts-icon [name]="getFileFormatIconName(f.sourceFormat)" [size]="14" />
+                      </span>
+                      <span class="file-target-name" [title]="f.originalFileName">{{ f.originalFileName }}</span>
+                    </div>
+                    <span class="file-target-pill font-mono">{{ (f.sourceFormat || 'FILE') | uppercase }}</span>
+                  </div>
+
+                  <div class="file-target-select-wrap">
+                    <label class="file-target-label" [id]="'label-target-' + f.fileId">Convert to</label>
+                    <div [id]="'dropdown-wrap-' + f.fileId" class="custom-dropdown-container" (click)="$event.stopPropagation()">
+                      <button
+                        type="button"
+                        class="custom-dropdown-trigger"
+                        [class.is-open]="openDropdownId() === f.fileId"
+                        (click)="toggleDropdown(f.fileId, $event)"
+                        [attr.aria-labelledby]="'label-target-' + f.fileId"
+                        aria-haspopup="listbox"
+                        [attr.aria-expanded]="openDropdownId() === f.fileId"
+                      >
+                        <span class="trigger-label" [class.is-placeholder]="!getFileTarget(f)">
+                          {{ getTargetDisplayLabel(f) }}
+                        </span>
+                        <ts-icon name="chevron-down" [size]="14" class="trigger-chevron" [class.is-rotated]="openDropdownId() === f.fileId" />
+                      </button>
+
+                      @if (openDropdownId() === f.fileId || closingDropdownId() === f.fileId) {
+                        <div class="custom-dropdown-panel" [class.is-closing]="closingDropdownId() === f.fileId" [class.opens-upward]="isDropdownOpeningUpwards(f.fileId)" role="listbox">
+                          @for (opt of getTestedTargetsForFile(f); track opt.format; let idx = $index) {
+                            <button
+                              type="button"
+                              role="option"
+                              class="custom-dropdown-item"
+                              [style.--item-index]="idx < 8 ? idx : 7"
+                              [class.is-selected]="getFileTarget(f) === opt.format"
+                              (click)="selectFileTarget(f.fileId, opt.format)"
+                            >
+                              <span class="item-format-name">{{ opt.label }}</span>
+                              <span class="item-badges-group">
+                                @if (opt.isRecommended) {
+                                  <span class="item-recommended-badge font-mono">Recommended</span>
+                                }
+                              </span>
+                            </button>
+                          }
+                        </div>
+                      }
+                    </div>
+                  </div>
+
+                  @if (!getFileTarget(f)) {
+                    <div class="file-target-missing-hint">Choose a format for this file.</div>
+                  }
+                </div>
               }
-            </div>
-            <div class="target-presets-row font-mono">
-              @for (dpiVal of [150, 200, 300]; track dpiVal) {
-                <button
-                  type="button"
-                  class="target-pill-btn"
-                  [class.is-active]="currentDpi() === dpiVal"
-                  (click)="onDpiChange(dpiVal)"
-                >
-                  {{ dpiVal }} DPI
-                </button>
-              }
-            </div>
-          </div>
-        }
-
-        <!-- SECTION 6: LAYOUT FIDELITY (DOCX, DOC, PPTX outputs only) -->
-        @if (showFidelityControl()) {
-          <div class="sidebar-section" id="section-fidelity">
-            <div class="sidebar-section-header">
-              <label class="sidebar-section-label">LAYOUT FIDELITY</label>
-              @if (isFidelityModified()) {
-                <button type="button" class="reset-link-btn" (click)="resetFidelity()">Reset to defaults</button>
-              }
-            </div>
-
-            <div class="mode-segmented-control" role="radiogroup" aria-label="Layout fidelity">
-              @for (fid of fidelityOptions; track fid.id) {
-                <button
-                  type="button"
-                  class="mode-segment-btn"
-                  [class.is-active]="options().fidelity === fid.id"
-                  (click)="onFidelityChange(fid.id)"
-                  [title]="fid.helperText"
-                >
-                  {{ fid.label }}
-                </button>
-              }
-            </div>
-          </div>
-        }
-
-        <!-- SECTION 7: OPTIONS (Checkboxes & Page range) -->
-        @if (showOptionsSection()) {
-          <div class="sidebar-section" id="section-options">
-            <div class="sidebar-section-header">
-              <label class="sidebar-section-label">OPTIONS</label>
-              @if (isOptionsModified()) {
-                <button type="button" class="reset-link-btn" (click)="resetOptions()">Reset to defaults</button>
-              }
-            </div>
-
-            <div class="checkboxes-stack">
-              @if (showKeepImagesControl()) {
-                <label class="checkbox-row">
-                  <input
-                    type="checkbox"
-                    class="native-checkbox"
-                    [checked]="options().keepImages"
-                    (change)="toggleKeepImages($event)"
-                  />
-                  <span class="checkbox-text">Keep embedded images</span>
-                </label>
-              }
-
-              @if (showOcrControl()) {
-                <label class="checkbox-row">
-                  <input
-                    type="checkbox"
-                    class="native-checkbox"
-                    [checked]="options().ocr"
-                    (change)="toggleOcr($event)"
-                  />
-                  <span class="checkbox-text">OCR for scanned pages</span>
-                </label>
-              }
-            </div>
-
-            @if (showPageRangeControl()) {
-              <div class="page-range-wrap">
-                <label class="field-sub-label" for="pageRangeInput">Page range</label>
-                <input
-                  id="pageRangeInput"
-                  type="text"
-                  placeholder="e.g. 1-5, 8, 11-14"
-                  [ngModel]="options().pageRange"
-                  (ngModelChange)="onPageRangeChange($event)"
-                  class="custom-text-input font-mono"
-                  [class.has-error]="!!pageRangeError()"
-                  aria-label="Page range selection"
-                />
-                @if (pageRangeError()) {
-                  <span class="field-error-msg">{{ pageRangeError() }}</span>
-                }
-              </div>
-            }
-          </div>
-        }
-
-        <!-- SECTION 8: TRANSFORMS (Image input to Image output only) -->
-        @if (showTransformsControl()) {
-          <div class="sidebar-section" id="section-transforms">
-            <div class="sidebar-section-header">
-              <label class="sidebar-section-label">TRANSFORMS</label>
-              @if (isTransformsModified()) {
-                <button type="button" class="reset-link-btn" (click)="resetTransforms()">Reset to defaults</button>
-              }
-            </div>
-            <div class="tool-btn-group">
-              <button
-                type="button"
-                class="transform-btn"
-                (click)="rotate90Left()"
-                title="Rotate 90 degrees counter-clockwise"
-              >
-                <ts-icon name="rotate-ccw" [size]="12" />
-                <span>90&deg; Left</span>
-              </button>
-
-              <button
-                type="button"
-                class="transform-btn"
-                (click)="rotate90Right()"
-                title="Rotate 90 degrees clockwise"
-              >
-                <ts-icon name="rotate-cw" [size]="12" />
-                <span>90&deg; Right</span>
-              </button>
-
-              <button
-                type="button"
-                class="transform-btn"
-                [class.is-active]="isFlipHorizontalActive()"
-                (click)="toggleFlipH()"
-                title="Flip horizontally"
-              >
-                <ts-icon name="flip-horizontal" [size]="12" />
-                <span>Flip H</span>
-              </button>
-            </div>
-          </div>
-        }
-
-        <!-- SECTION 9: DELIVERY (Only when files().length > 1) -->
-        @if (showDeliveryControl()) {
-          <div class="sidebar-section" id="section-delivery">
-            <div class="sidebar-section-header">
-              <label class="sidebar-section-label">DELIVERY</label>
-            </div>
-            <div class="select-wrapper">
-              <select
-                class="custom-select"
-                [ngModel]="options().deliveryMode"
-                (ngModelChange)="onDeliveryChange($event)"
-                aria-label="Delivery mode"
-              >
-                <option value="individual">Download each file</option>
-                <option value="zip">Download as ZIP</option>
-              </select>
-              <ts-icon name="chevron-down" [size]="14" class="select-arrow-icon" />
             </div>
           </div>
         }
@@ -416,9 +173,9 @@ const EMBEDDED_IMAGE_OUTPUTS = new Set(['docx', 'md', 'html', 'pptx']);
             type="button"
             class="sidebar-primary-cta"
             (click)="convert.emit()"
-            [disabled]="!hasValidTarget()"
+            [disabled]="!allFilesHaveValidTarget()"
           >
-            <span>Convert {{ readyCount() }} {{ readyCount() === 1 ? 'File' : 'Files' }} &rarr;</span>
+            <span>Convert {{ files().length }} {{ files().length === 1 ? 'file' : 'files' }} &rarr;</span>
           </button>
         } @else if (isConverting()) {
           <button type="button" class="sidebar-primary-cta is-converting" disabled>
@@ -431,19 +188,67 @@ const EMBEDDED_IMAGE_OUTPUTS = new Set(['docx', 'md', 'html', 'pptx']);
             class="sidebar-primary-cta"
             disabled
           >
-            <span>Convert 0 Files &rarr;</span>
+            <span>Convert 0 files &rarr;</span>
           </button>
         }
 
-        <!-- Short reason under button if target is invalid -->
-        @if (!hasValidTarget() && files().length > 0) {
-          <p class="disabled-reason-text">Choose a format that works for all files</p>
+        <!-- Inaccuracy Helper row when lossy conversion is detected -->
+        @if (hasLossyConversion()) {
+          <div class="inaccuracy-notice-row">
+            <span class="inaccuracy-notice-text">This format may not keep the exact layout.</span>
+            <button
+              type="button"
+              class="inaccuracy-help-btn"
+              (click)="toggleInaccuracyHelp($event)"
+              aria-label="Format layout information"
+              title="Learn what may change"
+            >?</button>
+          </div>
         }
-
-        <!-- Trust notice: 12px, muted -->
-        <p class="trust-notice-line">Files are deleted automatically after 1 hour.</p>
       </div>
     </aside>
+
+    <!-- Inaccuracy Help Modal Dialog -->
+    @if ((isInaccuracyHelpOpen() || isInaccuracyHelpClosing()) && currentLossyHelp(); as help) {
+      <div class="inaccuracy-help-backdrop" [class.is-closing]="isInaccuracyHelpClosing()" (click)="closeInaccuracyHelp()">
+        <div class="inaccuracy-help-dialog" [class.is-closing]="isInaccuracyHelpClosing()" (click)="$event.stopPropagation()" role="dialog" aria-modal="true" [attr.aria-label]="help.title">
+          <div class="inaccuracy-dialog-header">
+            <h4 class="inaccuracy-dialog-title">{{ help.title }}</h4>
+            <button type="button" class="inaccuracy-dialog-close" (click)="closeInaccuracyHelp()" aria-label="Close dialog">
+              <ts-icon name="x" [size]="16" />
+            </button>
+          </div>
+          <div class="inaccuracy-dialog-body">
+            <p class="inaccuracy-summary">{{ help.summary }}</p>
+
+            @if (help.whatMayChange.length > 0) {
+              <div class="inaccuracy-section">
+                <span class="inaccuracy-section-title">What may change:</span>
+                <ul class="inaccuracy-list">
+                  @for (item of help.whatMayChange; track item) {
+                    <li>{{ item }}</li>
+                  }
+                </ul>
+              </div>
+            }
+
+            @if (help.recommendations.length > 0) {
+              <div class="inaccuracy-section">
+                <span class="inaccuracy-section-title">Recommendations:</span>
+                <ul class="inaccuracy-list">
+                  @for (item of help.recommendations; track item) {
+                    <li>{{ item }}</li>
+                  }
+                </ul>
+              </div>
+            }
+          </div>
+          <div class="inaccuracy-dialog-footer">
+            <button type="button" class="inaccuracy-done-btn" (click)="closeInaccuracyHelp()">Got it</button>
+          </div>
+        </div>
+      </div>
+    }
   `,
   styles: [`
     :host {
@@ -455,16 +260,15 @@ const EMBEDDED_IMAGE_OUTPUTS = new Set(['docx', 'md', 'html', 'pptx']);
 
     .sidebar-inner-card {
       height: 100%;
-      max-height: calc(100vh - 110px);
-      min-height: 480px;
+      max-height: 100%;
+      min-height: 520px;
       background: #FFFFFF;
       border: 1px solid #E2E8F0;
       border-radius: var(--ts-radius-card, 18px);
-      padding: 14px 16px;
+      padding: 16px 18px;
       display: flex;
       flex-direction: column;
       box-shadow: 0 1px 4px rgba(15, 23, 42, 0.06);
-      overflow: hidden;
       box-sizing: border-box;
       position: relative;
     }
@@ -553,7 +357,7 @@ const EMBEDDED_IMAGE_OUTPUTS = new Set(['docx', 'md', 'html', 'pptx']);
       color: #94A3B8;
     }
 
-    /* ── Scrollable Body ── */
+    /* ── Scrollable Body (Single Unified Smooth Scroll) ── */
     .sidebar-scrollable-body {
       flex: 1 1 auto;
       min-height: 0;
@@ -562,15 +366,20 @@ const EMBEDDED_IMAGE_OUTPUTS = new Set(['docx', 'md', 'html', 'pptx']);
       display: flex;
       flex-direction: column;
       gap: 14px;
-      padding-right: 2px;
-      scrollbar-width: none;
-      -ms-overflow-style: none;
+      padding-right: 4px;
+      padding-bottom: 32px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(148, 163, 184, 0.3) transparent;
       overscroll-behavior: contain;
     }
 
     .sidebar-scrollable-body::-webkit-scrollbar {
-      display: none;
-      width: 0;
+      width: 4px;
+    }
+
+    .sidebar-scrollable-body::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.3);
+      border-radius: 4px;
     }
 
     /* ── Sections ── */
@@ -598,6 +407,368 @@ const EMBEDDED_IMAGE_OUTPUTS = new Set(['docx', 'md', 'html', 'pptx']);
     :host-context([data-theme="dark"]) .sidebar-section-label,
     [data-theme="dark"] .sidebar-section-label {
       color: #94A3B8;
+    }
+
+    /* ── Convert Each File List (Fills height naturally, no nested scrollbar clipping) ── */
+    .file-targets-scroll-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-right: 2px;
+      flex: 1 1 auto;
+    }
+
+    .file-target-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 10px 12px;
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 8px;
+      box-sizing: border-box;
+      position: relative;
+      transition: border-color 0.15s ease;
+    }
+
+    .file-target-row.has-open-dropdown {
+      z-index: 50;
+      border-color: var(--tool-accent, #2563EB);
+    }
+
+    :host-context([data-theme="dark"]) .file-target-row,
+    [data-theme="dark"] .file-target-row {
+      background: #12141A;
+      border-color: rgba(255, 255, 255, 0.08);
+    }
+
+    .file-target-row-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .file-target-name {
+      font-size: 12px;
+      font-weight: 500;
+      color: #0F172A;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex: 1;
+    }
+
+    :host-context([data-theme="dark"]) .file-target-name,
+    [data-theme="dark"] .file-target-name {
+      color: #F8FAFC;
+    }
+
+    .file-target-pill {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: rgba(0, 0, 0, 0.06);
+      color: #64748B;
+      flex-shrink: 0;
+      line-height: 1.2;
+    }
+
+    :host-context([data-theme="dark"]) .file-target-pill,
+    [data-theme="dark"] .file-target-pill {
+      background: rgba(255, 255, 255, 0.1);
+      color: #94A3B8;
+    }
+
+    .file-name-with-icon {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .file-row-format-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    .file-row-format-icon.is-pdf { color: #EF4444; }
+    .file-row-format-icon.is-sheet { color: #10B981; }
+    .file-row-format-icon.is-presentation { color: #F97316; }
+    .file-row-format-icon.is-doc { color: #2563EB; }
+    .file-row-format-icon.is-markdown { color: #0284C7; }
+    .file-row-format-icon.is-json { color: #D97706; }
+    .file-row-format-icon.is-html { color: #EA580C; }
+    .file-row-format-icon.is-yaml { color: #7C3AED; }
+    .file-row-format-icon.is-xml { color: #0284C7; }
+    .file-row-format-icon.is-image { color: #8B5CF6; }
+    .file-row-format-icon.is-neutral { color: #64748B; }
+
+    .file-target-select-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .file-target-label {
+      font-size: 11px;
+      font-weight: 500;
+      color: #64748B;
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+
+    :host-context([data-theme="dark"]) .file-target-label,
+    [data-theme="dark"] .file-target-label {
+      color: #94A3B8;
+    }
+
+    /* Custom Dropdown Trigger & Panel */
+    .custom-dropdown-container {
+      position: relative;
+      flex: 1;
+      width: 100%;
+    }
+
+    .custom-dropdown-trigger {
+      width: 100%;
+      height: 32px;
+      border-radius: 6px;
+      background: #FFFFFF;
+      border: 1px solid #CBD5E1;
+      color: #0F172A;
+      padding: 0 8px;
+      font-size: 11.5px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      box-sizing: border-box;
+      text-align: left;
+    }
+
+    :host-context([data-theme="dark"]) .custom-dropdown-trigger,
+    [data-theme="dark"] .custom-dropdown-trigger {
+      background: #111318;
+      border-color: rgba(255, 255, 255, 0.12);
+      color: #F8FAFC;
+    }
+
+    .custom-dropdown-trigger:hover,
+    .custom-dropdown-trigger.is-open {
+      border-color: var(--tool-accent, #2563EB);
+    }
+
+    :host-context([data-theme="dark"]) .custom-dropdown-trigger:hover,
+    :host-context([data-theme="dark"]) .custom-dropdown-trigger.is-open,
+    [data-theme="dark"] .custom-dropdown-trigger:hover,
+    [data-theme="dark"] .custom-dropdown-trigger.is-open {
+      border-color: #60A5FA;
+    }
+
+    .trigger-label {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex: 1;
+    }
+
+    .trigger-label.is-placeholder {
+      color: #94A3B8;
+    }
+
+    .trigger-chevron {
+      color: #94A3B8;
+      transition: transform var(--ts-motion-chevron-dur, 240ms) var(--ts-motion-close-ease, cubic-bezier(0.4, 0, 0.2, 1));
+      flex-shrink: 0;
+      margin-left: 6px;
+    }
+
+    .trigger-chevron.is-rotated {
+      transform: rotate(180deg);
+    }
+
+    .custom-dropdown-panel {
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0;
+      right: 0;
+      z-index: 70;
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 8px;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.12), 0 4px 10px -2px rgba(0, 0, 0, 0.04);
+      max-height: 320px;
+      overflow-y: auto;
+      padding: 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      box-sizing: border-box;
+      transform-origin: top center;
+      animation: csDropdownOpen var(--ts-motion-open-dur, 320ms) var(--ts-motion-open-ease, cubic-bezier(0.2, 0.8, 0.2, 1)) forwards;
+    }
+
+    .custom-dropdown-panel.opens-upward {
+      top: auto;
+      bottom: calc(100% + 4px);
+      transform-origin: bottom center;
+      box-shadow: 0 -10px 25px -5px rgba(0, 0, 0, 0.12), 0 -4px 10px -2px rgba(0, 0, 0, 0.04);
+    }
+
+    .custom-dropdown-panel.is-closing {
+      animation: csDropdownClose var(--ts-motion-close-dur, 240ms) var(--ts-motion-close-ease, cubic-bezier(0.4, 0, 0.2, 1)) forwards;
+      pointer-events: none;
+    }
+
+    .custom-dropdown-panel .custom-dropdown-item {
+      animation: csDropdownOpen var(--ts-motion-open-dur, 320ms) var(--ts-motion-open-ease, cubic-bezier(0.2, 0.8, 0.2, 1)) backwards;
+      animation-delay: calc(var(--item-index, 0) * var(--ts-motion-stagger, 20ms));
+    }
+
+    .custom-dropdown-panel.is-closing .custom-dropdown-item {
+      animation: none;
+    }
+
+    :host-context([data-theme="dark"]) .custom-dropdown-panel,
+    [data-theme="dark"] .custom-dropdown-panel {
+      background: #18181B;
+      border-color: rgba(255, 255, 255, 0.12);
+      box-shadow: 0 12px 30px -4px rgba(0, 0, 0, 0.6);
+    }
+
+    .custom-dropdown-item {
+      width: 100%;
+      padding: 6px 8px;
+      border-radius: 5px;
+      border: none;
+      background: transparent;
+      color: #0F172A;
+      font-size: 11.5px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.12s ease, color 0.12s ease;
+      box-sizing: border-box;
+    }
+
+    :host-context([data-theme="dark"]) .custom-dropdown-item,
+    [data-theme="dark"] .custom-dropdown-item {
+      color: #F8FAFC;
+    }
+
+    .custom-dropdown-item:hover {
+      background: #F1F5F9;
+      color: var(--tool-accent, #2563EB);
+    }
+
+    :host-context([data-theme="dark"]) .custom-dropdown-item:hover,
+    [data-theme="dark"] .custom-dropdown-item:hover {
+      background: #27272A;
+      color: #60A5FA;
+    }
+
+    .custom-dropdown-item.is-selected {
+      background: var(--tool-accent-soft, #EFF6FF);
+      color: var(--tool-accent, #2563EB);
+      font-weight: 600;
+    }
+
+    :host-context([data-theme="dark"]) .custom-dropdown-item.is-selected,
+    [data-theme="dark"] .custom-dropdown-item.is-selected {
+      background: rgba(59, 130, 246, 0.15);
+      color: #60A5FA;
+    }
+
+    .item-format-name {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex: 1;
+    }
+
+    .item-badges-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .item-recommended-badge {
+      font-size: 9.5px;
+      font-weight: 600;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: rgba(37, 99, 235, 0.1);
+      color: var(--tool-accent, #2563EB);
+      border: 1px solid rgba(37, 99, 235, 0.2);
+      flex-shrink: 0;
+      line-height: 1.2;
+    }
+
+    :host-context([data-theme="dark"]) .item-recommended-badge,
+    [data-theme="dark"] .item-recommended-badge {
+      background: rgba(59, 130, 246, 0.18);
+      color: #60A5FA;
+      border-color: rgba(96, 165, 250, 0.35);
+    }
+
+    .file-target-missing-hint {
+      font-size: 11px;
+      color: #D97706;
+      margin-top: 2px;
+    }
+
+    :host-context([data-theme="dark"]) .file-target-missing-hint,
+    [data-theme="dark"] .file-target-missing-hint {
+      color: #FBBF24;
+    }
+
+    /* Apply to all control */
+    .apply-all-control {
+      margin-bottom: 8px;
+      padding: 8px 10px;
+      background: rgba(37, 99, 235, 0.04);
+      border: 1px dashed rgba(37, 99, 235, 0.3);
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    :host-context([data-theme="dark"]) .apply-all-control,
+    [data-theme="dark"] .apply-all-control {
+      background: rgba(59, 130, 246, 0.06);
+      border-color: rgba(96, 165, 250, 0.3);
+    }
+
+    .apply-all-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--tool-accent, #2563EB);
+    }
+
+    :host-context([data-theme="dark"]) .apply-all-label,
+    [data-theme="dark"] .apply-all-label {
+      color: #60A5FA;
+    }
+
+    .apply-all-control .custom-select {
+      height: 32px;
+      font-size: 11.5px;
+      padding: 0 28px 0 8px;
     }
 
     .header-right-group {
@@ -1229,11 +1400,327 @@ const EMBEDDED_IMAGE_OUTPUTS = new Set(['docx', 'md', 'html', 'pptx']);
       margin: 0;
     }
 
-    .trust-notice-line {
-      font-size: 12px;
-      color: #94A3B8;
+    /* ── Inaccuracy Notice Row & Dialog ── */
+    .inaccuracy-notice-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: rgba(245, 158, 11, 0.08);
+      border: 1px solid rgba(245, 158, 11, 0.2);
+      box-sizing: border-box;
+      margin-top: 4px;
+    }
+
+    :host-context([data-theme="dark"]) .inaccuracy-notice-row,
+    [data-theme="dark"] .inaccuracy-notice-row {
+      background: rgba(245, 158, 11, 0.12);
+      border-color: rgba(245, 158, 11, 0.25);
+    }
+
+    .inaccuracy-notice-text {
+      font-size: 11.5px;
+      color: #B45309;
+      line-height: 1.3;
       text-align: center;
+    }
+
+    :host-context([data-theme="dark"]) .inaccuracy-notice-text,
+    [data-theme="dark"] .inaccuracy-notice-text {
+      color: #FBBF24;
+    }
+
+    .inaccuracy-help-btn {
+      width: 17px;
+      height: 17px;
+      min-width: 17px;
+      border-radius: 50%;
+      border: 1px solid rgba(180, 83, 9, 0.4);
+      background: transparent;
+      color: #B45309;
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      line-height: 1;
+      transition: all 0.15s ease;
+      flex-shrink: 0;
+    }
+
+    :host-context([data-theme="dark"]) .inaccuracy-help-btn,
+    [data-theme="dark"] .inaccuracy-help-btn {
+      border-color: rgba(251, 191, 36, 0.4);
+      color: #FBBF24;
+    }
+
+    .inaccuracy-help-btn:hover {
+      background: #B45309;
+      color: #FFFFFF;
+    }
+
+    :host-context([data-theme="dark"]) .inaccuracy-help-btn:hover,
+    [data-theme="dark"] .inaccuracy-help-btn:hover {
+      background: #FBBF24;
+      color: #18181B;
+    }
+
+    .inaccuracy-help-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: rgba(15, 23, 42, 0.5);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      box-sizing: border-box;
+      animation: csModalFadeIn var(--ts-motion-open-dur, 320ms) var(--ts-motion-open-ease, cubic-bezier(0.2, 0.8, 0.2, 1)) forwards;
+    }
+
+    .inaccuracy-help-backdrop.is-closing {
+      animation: csModalFadeOut var(--ts-motion-close-dur, 240ms) var(--ts-motion-close-ease, cubic-bezier(0.4, 0, 0.2, 1)) forwards;
+      pointer-events: none;
+    }
+
+    .inaccuracy-help-dialog {
+      width: 100%;
+      max-width: 440px;
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 16px;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      animation: csModalSlideIn var(--ts-motion-open-dur, 320ms) var(--ts-motion-open-ease, cubic-bezier(0.2, 0.8, 0.2, 1)) forwards;
+    }
+
+    .inaccuracy-help-dialog.is-closing {
+      animation: csModalSlideOut var(--ts-motion-close-dur, 240ms) var(--ts-motion-close-ease, cubic-bezier(0.4, 0, 0.2, 1)) forwards;
+    }
+
+    :host-context([data-theme="dark"]) .inaccuracy-help-dialog,
+    [data-theme="dark"] .inaccuracy-help-dialog {
+      background: #18181B;
+      border-color: rgba(255, 255, 255, 0.12);
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6);
+    }
+
+    .inaccuracy-dialog-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 20px 12px;
+      border-bottom: 1px solid #F1F5F9;
+    }
+
+    :host-context([data-theme="dark"]) .inaccuracy-dialog-header,
+    [data-theme="dark"] .inaccuracy-dialog-header {
+      border-bottom-color: rgba(255, 255, 255, 0.08);
+    }
+
+    .inaccuracy-dialog-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: #0F172A;
       margin: 0;
+    }
+
+    :host-context([data-theme="dark"]) .inaccuracy-dialog-title,
+    [data-theme="dark"] .inaccuracy-dialog-title {
+      color: #FFFFFF;
+    }
+
+    .inaccuracy-dialog-close {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      border: none;
+      background: transparent;
+      color: #64748B;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    :host-context([data-theme="dark"]) .inaccuracy-dialog-close,
+    [data-theme="dark"] .inaccuracy-dialog-close {
+      color: #94A3B8;
+    }
+
+    .inaccuracy-dialog-close:hover {
+      background: #F1F5F9;
+      color: #0F172A;
+    }
+
+    :host-context([data-theme="dark"]) .inaccuracy-dialog-close:hover,
+    [data-theme="dark"] .inaccuracy-dialog-close:hover {
+      background: #27272A;
+      color: #FFFFFF;
+    }
+
+    .inaccuracy-dialog-body {
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 60vh;
+      overflow-y: auto;
+    }
+
+    .inaccuracy-summary {
+      font-size: 13px;
+      color: #475569;
+      line-height: 1.5;
+      margin: 0;
+    }
+
+    :host-context([data-theme="dark"]) .inaccuracy-summary,
+    [data-theme="dark"] .inaccuracy-summary {
+      color: #CBD5E1;
+    }
+
+    .inaccuracy-section {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .inaccuracy-section-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: #0F172A;
+    }
+
+    :host-context([data-theme="dark"]) .inaccuracy-section-title,
+    [data-theme="dark"] .inaccuracy-section-title {
+      color: #F8FAFC;
+    }
+
+    .inaccuracy-list {
+      margin: 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .inaccuracy-list li {
+      font-size: 12.5px;
+      color: #64748B;
+      line-height: 1.4;
+    }
+
+    :host-context([data-theme="dark"]) .inaccuracy-list li,
+    [data-theme="dark"] .inaccuracy-list li {
+      color: #94A3B8;
+    }
+
+    .inaccuracy-dialog-footer {
+      padding: 12px 20px 16px;
+      display: flex;
+      justify-content: flex-end;
+      border-top: 1px solid #F1F5F9;
+    }
+
+    :host-context([data-theme="dark"]) .inaccuracy-dialog-footer,
+    [data-theme="dark"] .inaccuracy-dialog-footer {
+      border-top-color: rgba(255, 255, 255, 0.08);
+    }
+
+    .inaccuracy-done-btn {
+      padding: 7px 16px;
+      border-radius: 8px;
+      background: var(--tool-accent, #2563EB);
+      color: #FFFFFF;
+      font-size: 12.5px;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      transition: filter 0.15s ease;
+    }
+
+    .inaccuracy-done-btn:hover {
+      filter: brightness(1.08);
+    }
+
+    @keyframes csDropdownOpen {
+      from {
+        opacity: 0;
+        transform: scale(0.96) translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    @keyframes csDropdownClose {
+      from {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+      to {
+        opacity: 0;
+        transform: scale(0.96) translateY(6px);
+      }
+    }
+
+    @keyframes csModalFadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes csModalFadeOut {
+      from { opacity: 1; }
+      to { opacity: 0; }
+    }
+
+    @keyframes csModalSlideIn {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes csModalSlideOut {
+      from { opacity: 1; transform: translateY(0); }
+      to { opacity: 0; transform: translateY(16px); }
+    }
+
+    @keyframes csReducedFadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes csReducedFadeOut {
+      from { opacity: 1; }
+      to { opacity: 0; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .custom-dropdown-panel,
+      .custom-dropdown-panel .custom-dropdown-item,
+      .inaccuracy-help-backdrop,
+      .inaccuracy-help-dialog {
+        animation: csReducedFadeIn var(--ts-motion-reduced-dur, 80ms) linear forwards !important;
+        transform: none !important;
+      }
+      .custom-dropdown-panel.is-closing,
+      .inaccuracy-help-backdrop.is-closing,
+      .inaccuracy-help-dialog.is-closing {
+        animation: csReducedFadeOut var(--ts-motion-reduced-dur, 80ms) linear forwards !important;
+        transform: none !important;
+      }
+      .trigger-chevron {
+        transition-duration: 0ms !important;
+      }
     }
   `]
 })
@@ -1247,9 +1734,68 @@ export class ConversionSettingsComponent {
 
   readonly optionsChange = output<ConversionOptions>();
   readonly convert = output<void>();
+  readonly fileTargetChange = output<{ fileId: string; targetFormat: string }>();
+  readonly applyTargetToAll = output<{ sourceFormat: string; targetFormat: string }>();
 
   readonly qualityPresets = QUALITY_PRESETS;
   readonly fidelityOptions = DOCUMENT_CONVERTER_CONFIG.fidelityOptions;
+
+  readonly isInaccuracyHelpOpen = signal<boolean>(false);
+  readonly isInaccuracyHelpClosing = signal<boolean>(false);
+  private inaccuracyCloseTimer: ReturnType<typeof setTimeout> | null = null;
+
+  private isReducedMotion(): boolean {
+    return typeof window !== 'undefined' && Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+  }
+
+  readonly hasLossyConversion = computed<boolean>(() => {
+    return this.files().some(f => isLossyConversion(f.sourceFormat, this.getFileTarget(f), f.structureReport?.hasScannedPages));
+  });
+
+  readonly currentLossyHelp = computed<InaccuracyHelpInfo | null>(() => {
+    const f = this.files().find(item => isLossyConversion(item.sourceFormat, this.getFileTarget(item), item.structureReport?.hasScannedPages));
+    return f ? getInaccuracyHelp(f.sourceFormat, this.getFileTarget(f), f.structureReport?.hasScannedPages) : null;
+  });
+
+  toggleInaccuracyHelp(event?: Event): void {
+    event?.stopPropagation();
+    if (this.isInaccuracyHelpOpen()) {
+      this.closeInaccuracyHelp();
+    } else {
+      if (this.inaccuracyCloseTimer) clearTimeout(this.inaccuracyCloseTimer);
+      this.inaccuracyCloseTimer = null;
+      this.isInaccuracyHelpClosing.set(false);
+      this.isInaccuracyHelpOpen.set(true);
+    }
+  }
+
+  closeInaccuracyHelp(immediate = false): void {
+    if (!this.isInaccuracyHelpOpen() && !this.isInaccuracyHelpClosing()) return;
+    if (immediate) {
+      if (this.inaccuracyCloseTimer) clearTimeout(this.inaccuracyCloseTimer);
+      this.inaccuracyCloseTimer = null;
+      this.isInaccuracyHelpClosing.set(false);
+      this.isInaccuracyHelpOpen.set(false);
+      return;
+    }
+    this.isInaccuracyHelpOpen.set(false);
+    this.isInaccuracyHelpClosing.set(true);
+    if (this.inaccuracyCloseTimer) clearTimeout(this.inaccuracyCloseTimer);
+    this.inaccuracyCloseTimer = setTimeout(() => {
+      this.isInaccuracyHelpClosing.set(false);
+      this.inaccuracyCloseTimer = null;
+    }, this.isReducedMotion() ? 80 : 240);
+  }
+
+  getFileTarget(f: FileJobItem): string {
+    return (f.customOptions?.targetFormat || f.targetFormat || '').toLowerCase();
+  }
+
+  readonly allFilesHaveValidTarget = computed<boolean>(() => {
+    const list = this.files();
+    if (list.length === 0) return false;
+    return list.every(f => Boolean(this.getFileTarget(f)));
+  });
 
   // Active target format (reads from global options)
   readonly currentTarget = computed<string>(() => {
@@ -1366,36 +1912,37 @@ export class ConversionSettingsComponent {
     });
   });
 
-  // Section visibility conditions
+  // Section visibility conditions (shown only when at least one selected file needs that setting)
   readonly showQualityControl = computed<boolean>(() => {
-    return LOSSY_IMAGE_FORMATS.has(this.currentTarget().toLowerCase());
+    return this.files().some(f => LOSSY_IMAGE_FORMATS.has(this.getFileTarget(f)));
   });
 
   readonly showResizeControl = computed<boolean>(() => {
-    return IMAGE_OUTPUT_FORMATS.has(this.currentTarget().toLowerCase());
+    return this.files().some(f => IMAGE_OUTPUT_FORMATS.has(this.getFileTarget(f)));
   });
 
   readonly showDpiControl = computed<boolean>(() => {
-    const out = this.currentTarget().toLowerCase();
-    const isImageOutput = out === 'png' || out === 'jpg' || out === 'jpeg';
-    const isPdfOrPresentation = this.sourceFormats().some(s => s === 'pdf' || s === 'pptx' || s === 'ppt' || s === 'odp');
-    return isImageOutput && isPdfOrPresentation;
+    return this.files().some(f => {
+      const src = (f.sourceFormat || '').toLowerCase();
+      const out = this.getFileTarget(f);
+      return ['pdf', 'pptx', 'ppt', 'odp'].includes(src) && IMAGE_OUTPUT_FORMATS.has(out);
+    });
   });
 
   readonly showFidelityControl = computed<boolean>(() => {
-    return DOCX_FAMILY_OUTPUTS.has(this.currentTarget().toLowerCase());
+    return this.files().some(f => DOCX_FAMILY_OUTPUTS.has(this.getFileTarget(f)));
   });
 
   readonly showKeepImagesControl = computed<boolean>(() => {
-    return EMBEDDED_IMAGE_OUTPUTS.has(this.currentTarget().toLowerCase());
+    return this.files().some(f => EMBEDDED_IMAGE_OUTPUTS.has(this.getFileTarget(f)));
   });
 
   readonly showOcrControl = computed<boolean>(() => {
-    return this.files().some(f => f.structureReport?.hasScannedPages);
+    return this.files().some(f => Boolean(f.structureReport?.hasScannedPages) || ['pdf', 'png', 'jpg', 'jpeg'].includes((f.sourceFormat || '').toLowerCase()));
   });
 
   readonly showPageRangeControl = computed<boolean>(() => {
-    return this.sourceFormats().some(s => s === 'pdf' || s === 'pptx');
+    return this.files().some(f => ['pdf', 'docx', 'doc', 'pptx', 'ppt', 'odt'].includes((f.sourceFormat || '').toLowerCase()));
   });
 
   readonly showOptionsSection = computed<boolean>(() => {
@@ -1404,13 +1951,249 @@ export class ConversionSettingsComponent {
 
   readonly showTransformsControl = computed<boolean>(() => {
     const allInputsImages = this.sourceFormats().every(s => IMAGE_OUTPUT_FORMATS.has(s));
-    const outputIsImage = IMAGE_OUTPUT_FORMATS.has(this.currentTarget().toLowerCase());
-    return allInputsImages && outputIsImage;
+    return allInputsImages && this.files().some(f => IMAGE_OUTPUT_FORMATS.has(this.getFileTarget(f)));
   });
 
   readonly showDeliveryControl = computed<boolean>(() => {
     return this.files().length > 1;
   });
+
+  readonly testedTargetsBySource = computed<Record<string, { format: string; label: string; isRecommended: boolean; isBeta: boolean }[]>>(() => {
+    const caps = this.capabilities();
+    const map: Record<string, { format: string; label: string; isRecommended: boolean; isBeta: boolean }[]> = {};
+    const sources = Array.from(new Set(this.files().map(f => (f.sourceFormat || '').toLowerCase())));
+
+    for (const src of sources) {
+      const matching = caps.filter(c => c.inputType.toLowerCase() === src && (c.status === 'tested' || c.status === 'stable'));
+      let targetFormats: string[] = [];
+      if (matching.length > 0) {
+        targetFormats = Array.from(new Set(matching.map(c => c.outputType.toLowerCase())));
+      } else if (FALLBACK_TESTED_TARGETS[src]) {
+        targetFormats = FALLBACK_TESTED_TARGETS[src];
+      }
+      targetFormats = targetFormats.filter(t => t !== src);
+
+      const recTarget = computeRecommendedTarget([src], targetFormats, caps) || targetFormats[0];
+
+      map[src] = targetFormats.map(fmt => {
+        const meta = TARGET_FORMAT_METADATA[fmt];
+        const label = meta ? meta.label : `${fmt.toUpperCase()} (.${fmt})`;
+        const cap = matching.find(c => c.outputType.toLowerCase() === fmt);
+        const isBeta = Boolean(cap?.tier === 'beta' || cap?.status === 'beta' || this.isKnownBetaPair(src, fmt));
+        return {
+          format: fmt,
+          label,
+          isRecommended: fmt === recTarget,
+          isBeta
+        };
+      });
+    }
+    return map;
+  });
+
+  getTestedTargetsForFile(file: FileJobItem): { format: string; label: string; isRecommended: boolean; isBeta: boolean }[] {
+    const src = (file.sourceFormat || '').toLowerCase();
+    const cached = this.testedTargetsBySource()[src];
+    if (cached) return cached;
+
+    const caps = this.capabilities();
+    const matching = caps.filter(c => c.inputType.toLowerCase() === src && (c.status === 'tested' || c.status === 'stable'));
+    let targetFormats: string[] = [];
+    if (matching.length > 0) {
+      targetFormats = Array.from(new Set(matching.map(c => c.outputType.toLowerCase())));
+    } else if (FALLBACK_TESTED_TARGETS[src]) {
+      targetFormats = FALLBACK_TESTED_TARGETS[src];
+    }
+    targetFormats = targetFormats.filter(t => t !== src);
+
+    const recTarget = computeRecommendedTarget([src], targetFormats, caps) || targetFormats[0];
+
+    return targetFormats.map(fmt => {
+      const meta = TARGET_FORMAT_METADATA[fmt];
+      const label = meta ? meta.label : `${fmt.toUpperCase()} (.${fmt})`;
+      const cap = matching.find(c => c.outputType.toLowerCase() === fmt);
+      const isBeta = Boolean(cap?.tier === 'beta' || cap?.status === 'beta' || this.isKnownBetaPair(src, fmt));
+      return {
+        format: fmt,
+        label,
+        isRecommended: fmt === recTarget,
+        isBeta
+      };
+    });
+  }
+
+  isBetaTargetSelected(file: FileJobItem): boolean {
+    const tgt = this.getFileTarget(file);
+    if (!tgt) return false;
+    const list = this.getTestedTargetsForFile(file);
+    return Boolean(list.find(o => o.format === tgt)?.isBeta);
+  }
+
+  private isKnownBetaPair(src: string, tgt: string): boolean {
+    const betaPairs = new Set([
+      'pdf->docx', 'pdf->xlsx', 'pdf->doc', 'pdf->odt', 'pdf->html', 'pdf->rtf',
+      'docx->md', 'doc->md', 'odt->md', 'rtf->md'
+    ]);
+    return betaPairs.has(`${src.toLowerCase()}->${tgt.toLowerCase()}`);
+  }
+
+  readonly allFilesShareType = computed<boolean>(() => {
+    const list = this.files();
+    if (list.length <= 1) return false;
+    const first = (list[0].sourceFormat || '').toLowerCase();
+    return list.every(f => (f.sourceFormat || '').toLowerCase() === first);
+  });
+
+  readonly sharedSourceType = computed<string>(() => {
+    const list = this.files();
+    return list.length > 0 ? (list[0].sourceFormat || '').toLowerCase() : '';
+  });
+
+  readonly sharedTypeTargets = computed<{ format: string; label: string; isRecommended: boolean; isBeta: boolean }[]>(() => {
+    const list = this.files();
+    if (list.length === 0) return [];
+    return this.getTestedTargetsForFile(list[0]);
+  });
+
+  readonly openDropdownId = signal<string | null>(null);
+  readonly closingDropdownId = signal<string | null>(null);
+  private dropdownCloseTimer: ReturnType<typeof setTimeout> | null = null;
+
+  isDropdownOpeningUpwards(fileId: string): boolean {
+    if (typeof window !== 'undefined') {
+      const el = document.getElementById('dropdown-wrap-' + fileId);
+      if (el) {
+        const rect = el.getBoundingClientRect();
+        const spaceBelow = window.innerHeight - rect.bottom;
+        if (spaceBelow < 260) {
+          return true;
+        }
+      }
+    }
+    const list = this.files();
+    if (list.length < 2) return false;
+    const idx = list.findIndex(f => f.fileId === fileId);
+    return idx >= 2;
+  }
+
+  toggleDropdown(id: string, event: Event): void {
+    event.stopPropagation();
+    if (this.openDropdownId() === id) {
+      this.closeDropdown();
+    } else {
+      if (this.dropdownCloseTimer) {
+        clearTimeout(this.dropdownCloseTimer);
+        this.dropdownCloseTimer = null;
+      }
+      this.closingDropdownId.set(null);
+      this.openDropdownId.set(id);
+    }
+  }
+
+  closeDropdown(immediate = false): void {
+    const current = this.openDropdownId();
+    if (!current && !this.closingDropdownId()) return;
+    if (immediate) {
+      if (this.dropdownCloseTimer) clearTimeout(this.dropdownCloseTimer);
+      this.dropdownCloseTimer = null;
+      this.closingDropdownId.set(null);
+      this.openDropdownId.set(null);
+      return;
+    }
+    const targetToClose = current || this.closingDropdownId();
+    this.openDropdownId.set(null);
+    if (!targetToClose) return;
+    this.closingDropdownId.set(targetToClose);
+    if (this.dropdownCloseTimer) clearTimeout(this.dropdownCloseTimer);
+    this.dropdownCloseTimer = setTimeout(() => {
+      this.closingDropdownId.set(null);
+      this.dropdownCloseTimer = null;
+    }, this.isReducedMotion() ? 80 : 240);
+  }
+
+  selectFileTarget(fileId: string, targetFormat: string): void {
+    this.fileTargetChange.emit({ fileId, targetFormat });
+    this.closeDropdown();
+  }
+
+  selectApplyAllTarget(targetFormat: string): void {
+    const src = this.sharedSourceType();
+    this.applyTargetToAll.emit({ sourceFormat: src, targetFormat });
+    this.closeDropdown();
+  }
+
+  getTargetDisplayLabel(file: FileJobItem): string {
+    const tgt = this.getFileTarget(file);
+    if (!tgt) return 'Select target...';
+    const meta = TARGET_FORMAT_METADATA[tgt];
+    return meta ? meta.label : `${tgt.toUpperCase()} (.${tgt})`;
+  }
+
+  getApplyAllDisplayLabel(): string {
+    return 'Choose a format for all...';
+  }
+
+  getFileFormatIconName(format?: string): string {
+    const fmt = (format || 'file').trim().toLowerCase();
+    if (fmt === 'json') return 'file-braces';
+    if (fmt === 'html' || fmt === 'htm') return 'code-xml';
+    if (fmt === 'yaml' || fmt === 'yml') return 'file-sliders';
+    if (['doc', 'docs', 'docx'].includes(fmt)) return 'file-text';
+    if (['xlsx', 'xls', 'ods', 'csv', 'tsv', 'excel'].includes(fmt)) return 'file-spreadsheet';
+    if (['pptx', 'ppt', 'odp', 'powerpoint'].includes(fmt)) return 'presentation';
+    if (['pdf', 'txt', 'odt', 'rtf', 'md', 'markdown'].includes(fmt)) return 'file-text';
+    if (['png', 'jpg', 'jpeg', 'webp', 'bmp', 'tiff', 'svg', 'avif', 'heic', 'ico', 'gif'].includes(fmt)) return 'image';
+    if (fmt === 'xml') return 'file-code';
+    return 'file';
+  }
+
+  getFormatColorClass(format?: string): string {
+    const fmt = (format || 'file').trim().toLowerCase();
+    if (fmt === 'pdf') return 'is-pdf';
+    if (['xlsx', 'xls', 'ods', 'csv', 'tsv', 'excel'].includes(fmt)) return 'is-sheet';
+    if (['pptx', 'ppt', 'odp', 'powerpoint'].includes(fmt)) return 'is-presentation';
+    if (['docx', 'doc', 'odt', 'rtf', 'txt', 'word'].includes(fmt)) return 'is-doc';
+    if (['md', 'markdown'].includes(fmt)) return 'is-markdown';
+    if (fmt === 'json') return 'is-json';
+    if (fmt === 'html' || fmt === 'htm') return 'is-html';
+    if (fmt === 'yaml' || fmt === 'yml') return 'is-yaml';
+    if (fmt === 'xml') return 'is-xml';
+    if (['png', 'jpg', 'jpeg', 'webp', 'bmp', 'gif', 'tiff', 'svg', 'avif', 'heic'].includes(fmt)) return 'is-image';
+    return 'is-neutral';
+  }
+
+  @HostListener('document:click')
+  onDocumentClick(): void {
+    if (this.openDropdownId()) {
+      this.closeDropdown();
+    }
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscape(): void {
+    if (this.isInaccuracyHelpOpen()) {
+      this.closeInaccuracyHelp();
+      return;
+    }
+    if (this.openDropdownId()) {
+      this.closeDropdown();
+    }
+  }
+
+  onApplyAllChange(event: Event): void {
+    const select = event.target as HTMLSelectElement;
+    const targetFormat = select.value;
+    if (!targetFormat) return;
+    const src = this.sharedSourceType();
+    this.applyTargetToAll.emit({ sourceFormat: src, targetFormat });
+  }
+
+  onFileTargetSelect(fileId: string, event: Event): void {
+    const select = event.target as HTMLSelectElement;
+    const targetFormat = select.value;
+    if (!targetFormat) return;
+    this.fileTargetChange.emit({ fileId, targetFormat });
+  }
 
   readonly hasValidTarget = computed<boolean>(() => {
     const cur = this.currentTarget().toLowerCase();
@@ -1443,7 +2226,7 @@ export class ConversionSettingsComponent {
   }
 
   isOptionsModified(): boolean {
-    return this.options().keepImages !== true || this.options().ocr !== false || (this.options().pageRange || '') !== '';
+    return this.options().keepImages !== true || this.options().ocr !== true || (this.options().pageRange || '') !== '';
   }
 
   isTransformsModified(): boolean {
@@ -1563,7 +2346,7 @@ export class ConversionSettingsComponent {
     this.optionsChange.emit({
       ...this.options(),
       keepImages: true,
-      ocr: false,
+      ocr: true,
       pageRange: ''
     });
   }

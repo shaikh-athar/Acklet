@@ -1,4 +1,6 @@
 // apps/tool-file-converter/src/converter.config.ts
+import { FORMAT_ALIASES, normalizeTargetFormat } from './config/format-aliases.config';
+export { FORMAT_ALIASES, normalizeTargetFormat };
 
 export interface TargetFormatOption {
   format: string;
@@ -20,22 +22,22 @@ export const TARGET_FORMAT_METADATA: Record<string, { label: string; description
   docx: {
     label: 'Word (.docx)',
     description: 'Editable Microsoft Word document with flowed typography',
-    icon: 'file-edit'
+    icon: 'file-text'
   },
   doc: {
-    label: 'Word 97-2003 (.doc)',
+    label: 'Word (.doc)',
     description: 'Legacy Microsoft Word binary document format',
-    icon: 'file-edit'
+    icon: 'file-text'
   },
   md: {
     label: 'Markdown (.md)',
     description: 'Lightweight formatted text with headings and clean tables',
-    icon: 'file-text'
+    icon: 'markdown'
   },
   xlsx: {
     label: 'Excel (.xlsx)',
     description: 'Structured spreadsheet workbook with formula cells',
-    icon: 'table'
+    icon: 'excel'
   },
   txt: {
     label: 'Plain Text (.txt)',
@@ -70,72 +72,72 @@ export const TARGET_FORMAT_METADATA: Record<string, { label: string; description
   rtf: {
     label: 'Rich Text (.rtf)',
     description: 'Cross-platform rich text formatting standard',
-    icon: 'file-text'
+    icon: 'rtf'
   },
   ods: {
     label: 'OpenDocument Sheet (.ods)',
     description: 'Open standard spreadsheet workbook format',
-    icon: 'table'
+    icon: 'ods'
   },
   csv: {
     label: 'CSV Data (.csv)',
     description: 'Universal comma-delimited tabular text format',
-    icon: 'table'
+    icon: 'csv'
   },
   tsv: {
     label: 'TSV Data (.tsv)',
     description: 'Tab-delimited tabular data format',
-    icon: 'table'
+    icon: 'csv'
   },
   pptx: {
     label: 'PowerPoint (.pptx)',
     description: 'Editable Microsoft PowerPoint presentation slides',
-    icon: 'presentation'
+    icon: 'powerpoint'
   },
   odp: {
     label: 'OpenDocument Slides (.odp)',
     description: 'Open standard presentation document format',
-    icon: 'presentation'
+    icon: 'odp'
   },
   html: {
     label: 'HTML Document (.html)',
     description: 'Web-standard markup with structured styling',
-    icon: 'code'
+    icon: 'code-xml'
   },
   json: {
     label: 'JSON (.json)',
     description: 'Standard JavaScript Object Notation data structure',
-    icon: 'code'
+    icon: 'file-braces'
   },
   yaml: {
     label: 'YAML (.yaml)',
     description: 'Human-readable structured data serialization',
-    icon: 'code'
+    icon: 'file-sliders'
   },
   xml: {
     label: 'XML (.xml)',
     description: 'Extensible markup language structured hierarchy',
-    icon: 'code'
+    icon: 'xml'
   },
   vtt: {
     label: 'WebVTT Subtitles (.vtt)',
     description: 'Standard Web Video Text Tracks caption format',
-    icon: 'file-text'
+    icon: 'vtt'
   },
   srt: {
     label: 'SubRip Subtitles (.srt)',
     description: 'SubRip subtitle text file format',
-    icon: 'file-text'
+    icon: 'srt'
   },
   vcf: {
     label: 'vCard Contact (.vcf)',
     description: 'Electronic business card contact format',
-    icon: 'file-text'
+    icon: 'vcf'
   }
 };
 
 export const FALLBACK_TESTED_TARGETS: Record<string, string[]> = {
-  pdf: ['docx', 'doc', 'md', 'html', 'xlsx', 'csv', 'pptx', 'txt', 'png', 'jpg'],
+  pdf: ['docx', 'doc', 'md', 'html', 'xlsx', 'csv', 'pptx', 'txt', 'png', 'jpg', 'odt', 'rtf'],
   docx: ['pdf', 'doc', 'md', 'html', 'txt', 'odt', 'rtf'],
   odt: ['pdf', 'docx', 'txt', 'rtf'],
   rtf: ['pdf', 'docx', 'txt'],
@@ -166,7 +168,7 @@ export const FALLBACK_TESTED_TARGETS: Record<string, string[]> = {
 };
 
 export function formatDisplayLabel(fmt: string): string {
-  const lower = fmt.toLowerCase();
+  const lower = normalizeTargetFormat(fmt);
   switch (lower) {
     case 'pdf': return 'PDF';
     case 'docx':
@@ -202,7 +204,7 @@ export function getTargetFormatMeta(
   ext: string,
   capabilities: Array<{ inputType: string; outputType: string; tier?: string; limitDescription?: string; recommendationScore?: number }> = []
 ): TargetFormatOption {
-  const lower = ext.toLowerCase();
+  const lower = normalizeTargetFormat(ext);
   const meta = TARGET_FORMAT_METADATA[lower];
   const cap = capabilities.find(c => c.outputType.toLowerCase() === lower);
   const isBeta = cap?.tier === 'beta';
@@ -410,14 +412,14 @@ export const DOCUMENT_CONVERTER_CONFIG: DocumentConverterConfig = {
       format: 'docx',
       label: 'Word (.docx)',
       description: 'Editable Microsoft Word document with flowed typography',
-      icon: 'file-edit',
+      icon: 'file-text',
       applicableSourceCategories: ['DOCUMENT']
     },
     {
       format: 'xlsx',
       label: 'Excel (.xlsx)',
       description: 'Structured spreadsheet workbook with formula cells',
-      icon: 'table',
+      icon: 'excel',
       applicableSourceCategories: ['SPREADSHEET']
     }
   ],

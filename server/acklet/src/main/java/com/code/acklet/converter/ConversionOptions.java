@@ -32,7 +32,7 @@ public class ConversionOptions {
      * Whether to apply OCR for scanned documents.
      */
     @Builder.Default
-    private boolean ocr = false;
+    private boolean ocr = true;
 
     /**
      * Whether to preserve embedded raster and vector images.
@@ -51,5 +51,33 @@ public class ConversionOptions {
      */
     @Builder.Default
     private String deliveryMode = "individual";
+
+    /**
+     * Raster DPI for rendering (e.g. 150, 200, 300).
+     */
+    @Builder.Default
+    private Integer dpi = 150;
+
+    /**
+     * Optional raster width constraint for rendering/resizing.
+     */
+    private Integer resizeWidth;
+
+    /**
+     * Optional raster height constraint for rendering/resizing.
+     */
+    private Integer resizeHeight;
+
+    /**
+     * Whether to flatten structured documents (e.g. JSON to CSV).
+     */
+    @Builder.Default
+    private boolean flatten = false;
+
+    /**
+     * Page-fit setting for spreadsheets (e.g. "fitWidth", "onePage", "auto").
+     */
+    @Builder.Default
+    private String pageFit = "auto";
 }
 

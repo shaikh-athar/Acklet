@@ -175,7 +175,6 @@ import { ConversionJob, FormatDescriptor } from '../../models/converter.models';
         </div>
 
         <div class="card-meta-row font-mono">
-          <span class="original-size-text whitespace-nowrap">{{ formatFileSize((job().status === 'completed' && job().resultSize) ? job().resultSize! : job().file.size) }}</span>
           <span class="verified-dot" title="Status"></span>
         </div>
 
@@ -190,7 +189,6 @@ import { ConversionJob, FormatDescriptor } from '../../models/converter.models';
                 title="Preview full image"
               >
                 <ts-icon name="eye" [size]="12" />
-                <span class="action-btn-text">Preview</span>
               </button>
             }
             <button
@@ -290,33 +288,13 @@ import { ConversionJob, FormatDescriptor } from '../../models/converter.models';
     }
 
     .studio-image-card:hover {
-      border-color: var(--accent, #3B82F6);
       transform: translateY(-2px);
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
     }
 
     :host-context([data-theme="light"]) .studio-image-card:hover,
     [data-theme="light"] .studio-image-card:hover {
-      border-color: #2563EB;
       box-shadow: 0 8px 24px rgba(37, 99, 235, 0.12);
-    }
-
-    .studio-image-card.is-completed {
-      border-color: rgba(16, 185, 129, 0.35);
-    }
-
-    :host-context([data-theme="light"]) .studio-image-card.is-completed,
-    [data-theme="light"] .studio-image-card.is-completed {
-      border-color: #A7F3D0;
-    }
-
-    .studio-image-card.is-error {
-      border-color: rgba(239, 68, 68, 0.35);
-    }
-
-    :host-context([data-theme="light"]) .studio-image-card.is-error,
-    [data-theme="light"] .studio-image-card.is-error {
-      border-color: #FECACA;
     }
 
     /* ─── Top Thumbnail Frame ─── */

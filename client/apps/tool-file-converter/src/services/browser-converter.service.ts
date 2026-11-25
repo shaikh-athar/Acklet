@@ -36,7 +36,7 @@ export class BrowserConverterService {
     if (src === 'docx' && ['md', 'txt', 'html'].includes(tgt)) return true;
     if (src === 'xlsx' && tgt === 'csv') return true;
     if (src === 'csv' && tgt === 'xlsx') return true;
-    if (src === 'pdf' && ['docx', 'xlsx', 'txt'].includes(tgt)) return true;
+    // PDF document & spreadsheet conversions route to server structure engines for high-fidelity POI/PDFBox generation
     if (['png', 'jpg', 'jpeg', 'webp', 'bmp'].includes(src) && ['png', 'jpg', 'jpeg', 'webp', 'bmp', 'pdf'].includes(tgt)) return true;
     return false;
   }
@@ -490,39 +490,85 @@ ${bodyHtml}</body>
   }
 
   private async convertImageToPdf(buffer: ArrayBuffer, mimeType: string): Promise<Blob> {
-    // Generates a valid PDF 1.4 wrapping image bytes
-    const imgBlob = new Blob([buffer], { type: mimeType });
-    const bitmap = typeof createImageBitmap !== 'undefined' ? await createImageBitmap(imgBlob) : { width: 595, height: 842 };
+    // Generates a 100% valid, compliant PDF 1.4 document wrapping JPEG stream
+    let jpegBlob: Blob;
+    const normMime = mimeType?.toLowerCase() || '';
+    if (normMime === 'image/jpeg' || normMime === 'image/jpg') {
+      jpegBlob = new Blob([buffer], { type: 'image/jpeg' });
+    } else {
+      jpegBlob = await this.convertRasterImage(buffer, 'jpeg');
+    }
+
+    const bitmap = typeof createImageBitmap !== 'undefined'
+      ? await createImageBitmap(jpegBlob)
+      : { width: 595, height: 842 };
     const width = bitmap.width || 595;
     const height = bitmap.height || 842;
 
-    const base64 = await this.blobToBase64(imgBlob);
-    const rawData = base64.split(',')[1] || '';
-    const byteChars = atob(rawData);
-    const byteNumbers = new Array(byteChars.length);
-    for (let i = 0; i < byteChars.length; i++) {
-      byteNumbers[i] = byteChars.charCodeAt(i);
-    }
-    const imgBytes = new Uint8Array(byteNumbers);
-
-    const header = `%PDF-1.4\n1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n` +
-      `2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n` +
-      `3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${width} ${height}] /Resources << /XObject << /Im1 4 0 R >> >> /Contents 5 0 R >>\nendobj\n` +
-      `4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${width} /Height ${height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${imgBytes.length} >>\nstream\n`;
-
-    const footer = `\nendstream\nendobj\n` +
-      `5 0 obj\n<< /Length 44 >>\nstream\nq\n${width} 0 0 ${height} 0 0 cm\n/Im1 Do\nQ\nendstream\nendobj\n` +
-      `xref\n0 6\n0000000000 65535 f \n` +
-      `trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n999\n%%EOF`;
+    const jpegBuffer = await jpegBlob.arrayBuffer();
+    const imgBytes = new Uint8Array(jpegBuffer);
 
     const enc = new TextEncoder();
-    const hBytes = enc.encode(header);
-    const fBytes = enc.encode(footer);
+    const pdfHeader = '%PDF-1.4\n%\xE2\xE3\xCF\xD3\n';
 
-    const combined = new Uint8Array(hBytes.length + imgBytes.length + fBytes.length);
-    combined.set(hBytes, 0);
-    combined.set(imgBytes, hBytes.length);
-    combined.set(fBytes, hBytes.length + imgBytes.length);
+    const obj1 = `1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n`;
+    const obj2 = `2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n`;
+    const obj3 = `3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${width} ${height}] /Resources << /XObject << /Im1 4 0 R >> >> /Contents 5 0 R >>\nendobj\n`;
+    const obj4Header = `4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${width} /Height ${height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${imgBytes.length} >>\nstream\n`;
+    const obj4Footer = `\nendstream\nendobj\n`;
+
+    const streamContent = `q\n${width} 0 0 ${height} 0 0 cm\n/Im1 Do\nQ\n`;
+    const streamBytes = enc.encode(streamContent);
+    const obj5 = `5 0 obj\n<< /Length ${streamBytes.length} >>\nstream\n${streamContent}endstream\nendobj\n`;
+
+    const headerBytes = enc.encode(pdfHeader);
+    const obj1Bytes = enc.encode(obj1);
+    const obj2Bytes = enc.encode(obj2);
+    const obj3Bytes = enc.encode(obj3);
+    const obj4HBytes = enc.encode(obj4Header);
+    const obj4FBytes = enc.encode(obj4Footer);
+    const obj5Bytes = enc.encode(obj5);
+
+    const offset1 = headerBytes.length;
+    const offset2 = offset1 + obj1Bytes.length;
+    const offset3 = offset2 + obj2Bytes.length;
+    const offset4 = offset3 + obj3Bytes.length;
+    const offset5 = offset4 + obj4HBytes.length + imgBytes.length + obj4FBytes.length;
+    const xrefOffset = offset5 + obj5Bytes.length;
+
+    const pad10 = (n: number) => n.toString().padStart(10, '0');
+    const xrefTable = `xref\n0 6\n` +
+      `0000000000 65535 f \n` +
+      `${pad10(offset1)} 00000 n \n` +
+      `${pad10(offset2)} 00000 n \n` +
+      `${pad10(offset3)} 00000 n \n` +
+      `${pad10(offset4)} 00000 n \n` +
+      `${pad10(offset5)} 00000 n \n` +
+      `trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF\n`;
+
+    const xrefBytes = enc.encode(xrefTable);
+
+    const totalLength = headerBytes.length +
+      obj1Bytes.length +
+      obj2Bytes.length +
+      obj3Bytes.length +
+      obj4HBytes.length +
+      imgBytes.length +
+      obj4FBytes.length +
+      obj5Bytes.length +
+      xrefBytes.length;
+
+    const combined = new Uint8Array(totalLength);
+    let cur = 0;
+    combined.set(headerBytes, cur); cur += headerBytes.length;
+    combined.set(obj1Bytes, cur); cur += obj1Bytes.length;
+    combined.set(obj2Bytes, cur); cur += obj2Bytes.length;
+    combined.set(obj3Bytes, cur); cur += obj3Bytes.length;
+    combined.set(obj4HBytes, cur); cur += obj4HBytes.length;
+    combined.set(imgBytes, cur); cur += imgBytes.length;
+    combined.set(obj4FBytes, cur); cur += obj4FBytes.length;
+    combined.set(obj5Bytes, cur); cur += obj5Bytes.length;
+    combined.set(xrefBytes, cur);
 
     return new Blob([combined], { type: 'application/pdf' });
   }

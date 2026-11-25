@@ -47,35 +47,23 @@ export const IMAGE_CONVERTER_HERO_LINES: HeroLine[] = [
  */
 export const FILE_CONVERTER_HERO_LINES: HeroLine[] = [
   {
-    text: 'Hi there, what do you want to convert today?',
-    highlight: 'convert today?'
-  },
-  {
-    text: 'Your files, converted in seconds.',
-    highlight: 'in seconds.'
-  },
-  {
-    text: 'Convert PDFs to Word with clean layout.',
-    highlight: 'Word'
-  },
-  {
     text: 'Convert Word to PDF in one click.',
-    highlight: 'PDF'
+    highlight: 'PDF in one click.'
   },
   {
-    text: 'Convert Excel spreadsheets to clean CSV.',
-    highlight: 'CSV'
+    text: 'Turn Excel sheets into CSV.',
+    highlight: 'CSV.'
   },
   {
-    text: 'Convert PowerPoint slides to crisp PDF.',
-    highlight: 'crisp PDF.'
+    text: 'Make PDFs editable in Word.',
+    highlight: 'Word.'
   },
   {
-    text: 'Any file. Any format. Zero data loss.',
-    highlight: 'Zero data loss.'
+    text: 'Turn slides into PDF.',
+    highlight: 'PDF.'
   },
   {
-    text: 'Faster work starts with the right format.',
-    highlight: 'right format.'
+    text: 'Convert images to PDF.',
+    highlight: 'PDF.'
   }
 ];

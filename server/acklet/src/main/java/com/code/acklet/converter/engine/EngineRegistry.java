@@ -40,6 +40,7 @@ public class EngineRegistry {
     public List<ConversionEntry> getTestedEntries() {
         return allEntries.stream()
                 .filter(e -> "tested".equalsIgnoreCase(e.getStatus()))
+                .filter(this::isEntryAvailable)
                 .collect(Collectors.toList());
     }
 
@@ -49,7 +50,17 @@ public class EngineRegistry {
         return allEntries.stream()
                 .filter(e -> "tested".equalsIgnoreCase(e.getStatus()))
                 .filter(e -> norm.equalsIgnoreCase(e.getInputType()))
+                .filter(this::isEntryAvailable)
                 .collect(Collectors.toList());
+    }
+
+    private boolean isEntryAvailable(ConversionEntry e) {
+        if (e == null || e.getEngine() == null) return true;
+        ConversionEngine engine = getEngine(e.getEngine());
+        if (engine != null) {
+            return engine.isAvailable();
+        }
+        return true;
     }
 
     public Optional<ConversionEntry> findEntry(String inputType, String outputType) {

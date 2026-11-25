@@ -21,10 +21,13 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 import java.io.File;
+import java.io.InputStream;
 import java.io.IOException;
 import java.net.MalformedURLException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.*;
@@ -86,6 +89,10 @@ public class FileConverterJobService {
         }
     }
 
+    public boolean isOfficeReady() {
+        return converterEngine != null && converterEngine.isOfficeReady();
+    }
+
     /**
      * Creates and enqueues a new multi-file batch conversion job.
      */
@@ -100,7 +107,7 @@ public class FileConverterJobService {
 
         ConversionOptions effectiveOptions = options != null ? options : new ConversionOptions();
         String globalTarget = (effectiveOptions.getTargetFormat() != null && !effectiveOptions.getTargetFormat().isBlank())
-                ? effectiveOptions.getTargetFormat().toLowerCase().trim()
+                ? ConversionFormat.normalizeExtension(effectiveOptions.getTargetFormat())
                 : "pdf";
 
         // Validate page range format if provided
@@ -112,7 +119,9 @@ public class FileConverterJobService {
 
         // Validate all input file pairs against tested entries in registry before staging
         for (MultipartFile file : files) {
-            if (file == null || file.isEmpty()) continue;
+            if (file == null || file.isEmpty() || file.getSize() == 0) {
+                throw new InvalidFileException("We couldn't read this file. Check that it opens on your device.");
+            }
             String rawName = file.getOriginalFilename() != null ? file.getOriginalFilename() : "document";
             String sanitized = validator.sanitizeFilename(rawName);
             String ext = validator.extractExtension(sanitized);
@@ -124,7 +133,14 @@ public class FileConverterJobService {
                     .toList();
 
             if (!testedTargets.contains(globalTarget)) {
-                throw new UnsupportedFormatException(ext, globalTarget, null, testedTargets);
+                java.util.Optional<com.code.acklet.converter.engine.ConversionEntry> entryOpt = engineRegistry.findEntry(ext, globalTarget);
+                if (entryOpt.isPresent()) {
+                    String eng = entryOpt.get().getEngine();
+                    if ("jodconverter".equalsIgnoreCase(eng) || "office-to-pdf".equalsIgnoreCase(eng) || "office-doc".equalsIgnoreCase(eng)) {
+                        throw new UnsupportedFormatException(ext, globalTarget, "This format is not available right now. Try again soon.", testedTargets);
+                    }
+                }
+                throw new UnsupportedFormatException(ext, globalTarget, "This conversion is not available right now. Choose another format.", testedTargets);
             }
         }
 
@@ -138,8 +154,8 @@ public class FileConverterJobService {
 
         List<FileJobItem> jobFiles = new ArrayList<>();
         for (MultipartFile file : files) {
-            if (file == null || file.isEmpty()) {
-                continue;
+            if (file == null || file.isEmpty() || file.getSize() == 0) {
+                throw new InvalidFileException("We couldn't read this file. Check that it opens on your device.");
             }
 
             ConversionFormat sourceFormat = validator.validateRequest(file, globalTarget);
@@ -161,8 +177,20 @@ public class FileConverterJobService {
             } catch (IOException e) {
                 previewBytes = new byte[0];
             }
+            if (previewBytes.length == 0) {
+                throw new InvalidFileException("We couldn't read this file. Check that it opens on your device.");
+            }
+
             // Perform signature and security check
             validator.validateSignatureAndEncryption(previewBytes, sourceFormat.getExtension());
+
+            String inputSha256;
+            try {
+                MessageDigest md = MessageDigest.getInstance("SHA-256");
+                inputSha256 = HexFormat.of().formatHex(md.digest(previewBytes));
+            } catch (NoSuchAlgorithmException e) {
+                inputSha256 = "";
+            }
 
             StructureReport report = structureAnalyzer.analyze(previewBytes, sanitized, sourceFormat.getExtension());
 
@@ -181,6 +209,7 @@ public class FileConverterJobService {
                     .sourceFormat(sourceFormat.getExtension())
                     .targetFormat(globalTarget)
                     .sizeBytes(file.getSize())
+                    .inputSha256(inputSha256)
                     .status(ConversionStatus.PENDING)
                     .progress(0)
                     .attempts(1)
@@ -305,14 +334,52 @@ public class FileConverterJobService {
 
                 if (Files.exists(item.getOutputPath())) {
                     item.setConvertedSizeBytes(Files.size(item.getOutputPath()));
+                    // Multi-page image output is packaged into a ZIP archive
+                    byte[] sig = new byte[4];
+                    try (InputStream is = Files.newInputStream(item.getOutputPath())) {
+                        int read = is.read(sig);
+                        if (read == 4 && sig[0] == 0x50 && sig[1] == 0x4B && sig[2] == 0x03 && sig[3] == 0x04 && ("jpg".equals(item.getTargetFormat()) || "png".equals(item.getTargetFormat()))) {
+                            String base = item.getOriginalFileName();
+                            if (base != null && base.contains(".")) base = base.substring(0, base.lastIndexOf('.'));
+                            if (base == null || base.isBlank()) base = "document";
+                            item.setSanitizedFileName(base + ".zip");
+                        }
+                    } catch (Exception ignored) {}
                 }
+                validator.validateOutputWithContent(item.getSourcePath(), item.getOutputPath(), item.getTargetFormat());
+                if ("pdf".equalsIgnoreCase(item.getTargetFormat())) {
+                    item.setOutputPageCount(resolvePdfPageCount(item.getOutputPath()));
+                }
+                try {
+                    MessageDigest md = MessageDigest.getInstance("SHA-256");
+                    item.setOutputSha256(HexFormat.of().formatHex(md.digest(Files.readAllBytes(item.getOutputPath()))));
+                } catch (Exception ignored) {}
                 item.setProgress(100);
-                item.setStatus(ConversionStatus.COMPLETED);
+                item.setStatus(ConversionStatus.DONE);
                 completed++;
             } catch (Exception e) {
                 log.error("Conversion failed for file in batch {}: {}", batchJob.getJobId(), e.getMessage());
+                try {
+                    if (item.getOutputPath() != null) {
+                        Files.deleteIfExists(item.getOutputPath());
+                    }
+                } catch (IOException ignored) {}
+                item.setConvertedSizeBytes(0);
+                item.setOutputSha256(null);
                 item.setStatus(ConversionStatus.FAILED);
-                item.setErrorMessage("Conversion failed: " + e.getMessage());
+                String userMsg = "We couldn't finish this file. Try again.";
+                if (e.getMessage() != null && e.getMessage().contains("no selectable text")) {
+                    userMsg = "This file has no selectable text, so this format can't be produced.";
+                } else if (e.getMessage() != null && e.getMessage().contains("UNSUPPORTED_PAIR")) {
+                    userMsg = "This format isn't available for this file yet. Choose another format.";
+                } else if (e.getMessage() != null && e.getMessage().startsWith("We couldn't")) {
+                    userMsg = e.getMessage();
+                } else if (e instanceof ConversionFailedException || e instanceof InvalidFileException) {
+                    if (e.getMessage() != null && !e.getMessage().isBlank()) {
+                        userMsg = e.getMessage();
+                    }
+                }
+                item.setErrorMessage(userMsg);
             }
 
             int overallProgress = (int) (((double) (i + 1) / total) * 100);
@@ -351,7 +418,10 @@ public class FileConverterJobService {
                 .findFirst()
                 .orElseThrow(() -> new JobNotFoundException("File not found in job: " + fileId));
 
-        if ((item.getStatus() != ConversionStatus.COMPLETED && item.getStatus() != ConversionStatus.DONE) || item.getOutputPath() == null) {
+        if ((item.getStatus() != ConversionStatus.COMPLETED && item.getStatus() != ConversionStatus.DONE)
+                || item.getOutputPath() == null
+                || !Files.exists(item.getOutputPath())
+                || item.getConvertedSizeBytes() == 0) {
             throw new ConversionFailedException("File is not ready for download. Status: " + item.getStatus());
         }
 
@@ -450,6 +520,35 @@ public class FileConverterJobService {
                 .findFirst()
                 .orElseThrow(() -> new JobNotFoundException("File not found in job: " + fileId));
 
+        if (!Files.exists(item.getSourcePath()) || Files.size(item.getSourcePath()) == 0) {
+            item.setStatus(ConversionStatus.FAILED);
+            item.setErrorMessage("We couldn't read this file. Check that it opens on your device.");
+            broadcastJobUpdate(batchJob);
+            throw new ConversionFailedException("We couldn't read this file. Check that it opens on your device.");
+        }
+
+        long inputBytes = Files.size(item.getSourcePath());
+        String currentInputSha;
+        try {
+            MessageDigest md = MessageDigest.getInstance("SHA-256");
+            currentInputSha = HexFormat.of().formatHex(md.digest(Files.readAllBytes(item.getSourcePath())));
+        } catch (Exception e) {
+            currentInputSha = "";
+        }
+
+        if (item.getInputSha256() != null && !item.getInputSha256().isBlank() && !currentInputSha.equalsIgnoreCase(item.getInputSha256())) {
+            log.error("Input SHA-256 mismatch for file {} in job {}: expected={}, actual={}",
+                    fileId, jobId, item.getInputSha256(), currentInputSha);
+            item.setStatus(ConversionStatus.FAILED);
+            item.setErrorMessage("We couldn't read this file. Check that it opens on your device.");
+            broadcastJobUpdate(batchJob);
+            throw new ConversionFailedException("We couldn't read this file. Check that it opens on your device.");
+        }
+
+        log.info("Starting conversion task: job={}, file={}, inputBytes={}, inputSha256={}, target={}",
+                jobId, fileId, inputBytes, currentInputSha, item.getTargetFormat());
+
+        long startMs = System.currentTimeMillis();
         item.setStatus(ConversionStatus.PROCESSING);
         item.setProgress(30);
         broadcastJobUpdate(batchJob);
@@ -480,11 +579,65 @@ public class FileConverterJobService {
             );
         }
 
-        if (Files.exists(item.getOutputPath())) {
-            item.setConvertedSizeBytes(Files.size(item.getOutputPath()));
+        try {
+            if (Files.exists(item.getOutputPath())) {
+                byte[] sig = new byte[4];
+                try (InputStream is = Files.newInputStream(item.getOutputPath())) {
+                    int read = is.read(sig);
+                    if (read == 4 && sig[0] == 0x50 && sig[1] == 0x4B && sig[2] == 0x03 && sig[3] == 0x04 && ("jpg".equals(item.getTargetFormat()) || "png".equals(item.getTargetFormat()))) {
+                        String base = item.getOriginalFileName();
+                        if (base != null && base.contains(".")) base = base.substring(0, base.lastIndexOf('.'));
+                        if (base == null || base.isBlank()) base = "document";
+                        item.setSanitizedFileName(base + ".zip");
+                    }
+                } catch (Exception ignored) {}
+            }
+            validator.validateOutputWithContent(item.getSourcePath(), item.getOutputPath(), item.getTargetFormat());
+            if ("pdf".equalsIgnoreCase(item.getTargetFormat())) {
+                item.setOutputPageCount(resolvePdfPageCount(item.getOutputPath()));
+            }
+            long outSize = Files.exists(item.getOutputPath()) ? Files.size(item.getOutputPath()) : 0;
+            item.setConvertedSizeBytes(outSize);
+
+            String outSha256;
+            try {
+                MessageDigest md = MessageDigest.getInstance("SHA-256");
+                outSha256 = HexFormat.of().formatHex(md.digest(Files.readAllBytes(item.getOutputPath())));
+            } catch (Exception e) {
+                outSha256 = "";
+            }
+            item.setOutputSha256(outSha256);
+
+            long duration = System.currentTimeMillis() - startMs;
+            item.setProgress(100);
+            item.setStatus(ConversionStatus.DONE);
+            log.info("Finished conversion task: job={}, file={}, outputBytes={}, outputSha256={}, duration={}ms",
+                    jobId, fileId, outSize, outSha256, duration);
+        } catch (Exception e) {
+            log.warn("Output validation failed for file {} in job {}: {}", fileId, jobId, e.getMessage());
+            try {
+                if (item.getOutputPath() != null) {
+                    Files.deleteIfExists(item.getOutputPath());
+                }
+            } catch (IOException ignored) {}
+            item.setConvertedSizeBytes(0);
+            item.setOutputSha256(null);
+            item.setStatus(ConversionStatus.FAILED);
+            String userMsg = "We couldn't finish this file. Try again.";
+            if (e.getMessage() != null && e.getMessage().contains("no selectable text")) {
+                userMsg = "This file has no selectable text, so this format can't be produced.";
+            } else if (e.getMessage() != null && e.getMessage().contains("UNSUPPORTED_PAIR")) {
+                userMsg = "This format isn't available for this file yet. Choose another format.";
+            } else if (e.getMessage() != null && e.getMessage().startsWith("We couldn't")) {
+                userMsg = e.getMessage();
+            } else if (e instanceof ConversionFailedException || e instanceof InvalidFileException) {
+                if (e.getMessage() != null && !e.getMessage().isBlank()) {
+                    userMsg = e.getMessage();
+                }
+            }
+            item.setErrorMessage(userMsg);
+            log.info("Status FAILED written: job={}, file={}", jobId, fileId);
         }
-        item.setProgress(100);
-        item.setStatus(ConversionStatus.DONE);
 
         // Update overall batch progress
         long completedCount = batchJob.getFiles().stream()
@@ -606,14 +759,34 @@ public class FileConverterJobService {
         }
     }
 
-    private void broadcastJobUpdate(BatchJob job) {
-        List<SseEmitter> emitters = sseEmitters.get(job.getJobId());
-        if (emitters != null) {
-            for (SseEmitter emitter : emitters) {
+    public void broadcastJobUpdate(BatchJob job) {
+        if (job != null) {
+            job.setVersion(job.getVersion() + 1);
+            List<SseEmitter> emitters = sseEmitters.get(job.getJobId());
+            if (emitters != null) {
+                for (SseEmitter emitter : emitters) {
+                    try {
+                        emitter.send(SseEmitter.event().name("status").data(job));
+                        emitter.send(SseEmitter.event().name("progress").data(job));
+                    } catch (Exception e) {
+                        removeEmitter(job.getJobId(), emitter);
+                    }
+                }
+            }
+        }
+    }
+
+    /**
+     * Sends periodic heartbeats every 15 seconds to keep SSE connections alive.
+     */
+    @Scheduled(fixedRate = 15000)
+    public void sendSseHeartbeats() {
+        for (Map.Entry<String, List<SseEmitter>> entry : sseEmitters.entrySet()) {
+            for (SseEmitter emitter : entry.getValue()) {
                 try {
-                    emitter.send(SseEmitter.event().name("progress").data(job));
+                    emitter.send(SseEmitter.event().comment("heartbeat"));
                 } catch (Exception e) {
-                    removeEmitter(job.getJobId(), emitter);
+                    removeEmitter(entry.getKey(), emitter);
                 }
             }
         }
@@ -651,6 +824,15 @@ public class FileConverterJobService {
                     }
                 }
             }
+        }
+    }
+
+    private Integer resolvePdfPageCount(Path pdfPath) {
+        if (pdfPath == null || !Files.exists(pdfPath)) return null;
+        try (org.apache.pdfbox.pdmodel.PDDocument doc = org.apache.pdfbox.Loader.loadPDF(pdfPath.toFile())) {
+            return doc.getNumberOfPages();
+        } catch (Exception ignored) {
+            return null;
         }
     }
 

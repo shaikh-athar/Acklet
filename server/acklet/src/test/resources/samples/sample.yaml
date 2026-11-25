@@ -1,0 +1,16 @@
+- id: 1
+  name: Acklet Platform
+  user:
+    role: admin
+    team: Engineering
+  tags:
+    - core
+    - verified
+- id: 2
+  name: File Converter
+  user:
+    role: worker
+    team: Operations
+  tags:
+    - queue
+    - active

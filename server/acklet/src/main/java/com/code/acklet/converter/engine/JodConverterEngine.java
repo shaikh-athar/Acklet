@@ -30,16 +30,17 @@ public class JodConverterEngine implements ConversionEngine {
         if (inputType == null || outputType == null) return false;
         String in = inputType.toLowerCase().trim();
         String out = outputType.toLowerCase().trim();
-        return ("pdf".equals(out) && ("docx".equals(in) || "odt".equals(in) || "rtf".equals(in)
-                || "txt".equals(in) || "html".equals(in) || "xlsx".equals(in) || "xls".equals(in)
-                || "ods".equals(in) || "csv".equals(in) || "tsv".equals(in) || "pptx".equals(in) || "odp".equals(in)))
-                || ("docx".equals(in) && ("odt".equals(out) || "rtf".equals(out) || "txt".equals(out)))
-                || ("odt".equals(in) && "docx".equals(out))
+        return ("pdf".equals(out) && ("docx".equals(in) || "doc".equals(in) || "odt".equals(in) || "rtf".equals(in)
+                || "xlsx".equals(in) || "xls".equals(in)
+                || "ods".equals(in) || "csv".equals(in) || "tsv".equals(in) || "pptx".equals(in) || "ppt".equals(in) || "odp".equals(in)))
+                || (("docx".equals(in) || "doc".equals(in)) && ("pdf".equals(out) || "docx".equals(out) || "odt".equals(out) || "rtf".equals(out)))
+                || ("odt".equals(in) && ("pdf".equals(out) || "docx".equals(out) || "doc".equals(out) || "rtf".equals(out) || "html".equals(out)))
+                || ("rtf".equals(in) && ("pdf".equals(out) || "docx".equals(out) || "odt".equals(out) || "html".equals(out)))
                 || ("xls".equals(in) && "xlsx".equals(out))
                 || ("xlsx".equals(in) && "ods".equals(out))
-                || ("ods".equals(in) && "xlsx".equals(out))
-                || ("pptx".equals(in) && "odp".equals(out))
-                || ("odp".equals(in) && "pptx".equals(out))
+                || ("ods".equals(in) && ("xlsx".equals(out) || "csv".equals(out) || "pdf".equals(out)))
+                || (("pptx".equals(in) || "ppt".equals(in)) && ("pdf".equals(out) || "odp".equals(out) || "pptx".equals(out)))
+                || ("odp".equals(in) && ("pptx".equals(out) || "pdf".equals(out)))
                 || ("pdf".equals(in) && "docx".equals(out));
     }
 
@@ -66,7 +67,7 @@ public class JodConverterEngine implements ConversionEngine {
 
     @Override
     public boolean isAvailable() {
-        return jodConverterService.isAvailable();
+        return jodConverterService.isOfficeReady();
     }
 }
 

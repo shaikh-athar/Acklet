@@ -1,9 +1,10 @@
 // apps/tool-file-converter/src/components/document-converter/file-list.component.ts
-import { Component, ChangeDetectionStrategy, input, output, computed, signal, ElementRef, ViewChild, HostListener } from '@angular/core';
+import { Component, ChangeDetectionStrategy, input, output, computed, signal, ElementRef, ViewChild, HostListener, inject, NgZone, ChangeDetectorRef, AfterViewInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TsIconComponent } from '@acklet/tool-shell';
 import { FileJobItem } from '../../converter.models';
 import { DOCUMENT_CONVERTER_CONFIG } from '../../converter.config';
+import { SOURCE_ICONS } from '../../config/source-icons.config';
 import { FileCardComponent } from './file-card.component';
 
 @Component({
@@ -13,81 +14,91 @@ import { FileCardComponent } from './file-card.component';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="workspace-stage" aria-label="Selected files to convert">
-      <!-- Stage Header Bar (Matches Image Compressor / Converter Reference) -->
-      @if (files().length > 0) {
-        <div class="stage-header-bar">
+      <!-- Stage Header Bar (Matches Image Compressor Reference with Frosted Sticky Support) -->
+      @if (files().length > 0 && !isOutputScreen()) {
+        <div class="stage-header-bar" [class.is-scrolled]="isHeaderScrolled()">
           <div class="stage-title-group">
             <h2 class="stage-title" id="file-converter-stage-heading">{{ headingTitle() }}</h2>
             <span class="stage-count-badge font-mono">{{ files().length }} / {{ maxFiles }}</span>
           </div>
 
-          <!-- Right-aligned actions in strict order: Add Files, More dropdown, Clear -->
+          <!-- Right-aligned actions in strict order: Add Files split button, Clear -->
           <div class="stage-actions-group">
-            <!-- 1. Add Files (Neutral, outlined, with plus icon - NO accent fill) -->
-            <button
-              type="button"
-              class="add-more-header-btn"
-              (click)="openPicker()"
-              [disabled]="files().length >= maxFiles || isConverting()"
-              title="Add more files to this batch"
-              aria-label="Add Files"
-            >
-              <ts-icon name="plus" [size]="14" />
-              <span class="btn-text">
-                <span class="text-desktop">Add Files</span>
-                <span class="text-mobile">Add</span>
-              </span>
-            </button>
-
-            <!-- 2. More Dropdown Menu -->
-            <div class="more-menu-wrapper">
-              <button
-                type="button"
-                class="more-header-btn"
-                (click)="toggleMoreMenu($event)"
-                [attr.aria-expanded]="isMoreMenuOpen()"
-                title="More options"
-                aria-label="More options"
+            <!-- 1. Add Files Split Button with Source Menu Dropdown -->
+            <div class="add-images-split-wrapper">
+              <div
+                class="add-files-btn-group"
+                [class.is-disabled]="files().length >= maxFiles || isConverting()"
               >
-                <span>More</span>
-                <ts-icon [name]="isMoreMenuOpen() ? 'chevron-up' : 'chevron-down'" [size]="12" />
-              </button>
+                <button
+                  type="button"
+                  class="add-files-label-btn"
+                  (click)="openPicker()"
+                  [disabled]="files().length >= maxFiles || isConverting()"
+                  title="Add files from this device"
+                  aria-label="Add files"
+                >
+                  <ts-icon name="plus" [size]="14" />
+                  <span class="btn-text">
+                    <span class="text-desktop">Add Files</span>
+                    <span class="text-mobile">Add</span>
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  class="add-files-chevron-btn"
+                  (click)="toggleAddMenu($event)"
+                  [disabled]="files().length >= maxFiles || isConverting()"
+                  aria-haspopup="menu"
+                  [attr.aria-expanded]="isAddMenuOpen()"
+                  aria-controls="workspace-add-source-menu"
+                  aria-label="Choose file source"
+                  title="Choose file source"
+                >
+                  <ts-icon name="chevron-down" [size]="14" class="add-files-chevron" [class.is-rotated]="isAddMenuOpen()" />
+                </button>
+              </div>
 
-              @if (isMoreMenuOpen()) {
-                <div class="more-dropdown-panel animate-scale-up" (click)="$event.stopPropagation()">
-                  <button
-                    type="button"
-                    class="more-menu-item"
-                    (click)="onSelectAllClick()"
-                  >
-                    <ts-icon name="check-square" [size]="14" />
-                    <span>Select all</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    class="more-menu-item"
-                    (click)="onRemoveFailedClick()"
-                    [disabled]="!hasFailedFiles()"
-                  >
-                    <ts-icon name="trash" [size]="14" />
-                    <span>Remove failed</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    class="more-menu-item"
-                    (click)="onDownloadAllZipClick()"
-                    [disabled]="!hasCompletedFiles()"
-                  >
-                    <ts-icon name="download" [size]="14" />
-                    <span>Download all ZIP</span>
-                  </button>
+              @if (isAddMenuOpen() || isAddMenuClosing()) {
+                <div
+                  id="workspace-add-source-menu"
+                  class="source-vertical-menu working-source-menu"
+                  [class.is-closing]="isAddMenuClosing()"
+                  role="menu"
+                  aria-label="Add file sources"
+                  (click)="$event.stopPropagation()"
+                >
+                  @for (src of sourceOptions; track src.id; let idx = $index) {
+                    <div class="menu-item-row" [style.--item-index]="idx < 8 ? idx : 7">
+                      <button
+                        type="button"
+                        class="menu-item-btn"
+                        role="menuitem"
+                        [attr.aria-label]="src.ariaLabel"
+                        [title]="src.isConfigured ? src.tooltip : 'Coming soon'"
+                        [class.is-unconfigured]="!src.isConfigured"
+                        [disabled]="!src.isConfigured"
+                        (click)="onSourceClick(src, $event)"
+                      >
+                        <span class="item-icon-circle">
+                          @if (src.logo) {
+                            <img [src]="src.logo" [alt]="src.label + ' logo'" class="item-brand-logo" />
+                          } @else {
+                            <ts-icon [name]="src.icon" [size]="16" />
+                          }
+                        </span>
+                        <span class="item-label">{{ src.label }}</span>
+                        @if (!src.isConfigured) {
+                          <span class="item-badge-coming-soon">Coming soon</span>
+                        }
+                      </button>
+                    </div>
+                  }
                 </div>
               }
             </div>
 
-            <!-- 3. Clear (Ghost button, trash icon) -->
+            <!-- 2. Clear (Ghost button, trash icon) -->
             <button
               type="button"
               class="clear-all-header-btn"
@@ -101,8 +112,6 @@ import { FileCardComponent } from './file-card.component';
             </button>
           </div>
         </div>
-
-        <p class="stage-instruction-text">Choose a format on the right, then convert. Your files are deleted after 1 hour.</p>
       }
 
       <!-- Gallery Grid of File Cards -->
@@ -110,30 +119,35 @@ import { FileCardComponent } from './file-card.component';
         @for (file of files(); track file.fileId) {
           <app-file-card
             [file]="file"
+            [isOutputScreen]="isOutputScreen()"
             (remove)="remove.emit($event)"
             (retry)="retry.emit($event)"
             (changeFormat)="changeFormat.emit($event)"
             (convert)="convertSingle.emit($event)"
+            (customize)="customize.emit($event)"
+            (rename)="rename.emit($event)"
+            (preview)="preview.emit($event)"
+            (save)="save.emit($event)"
+            (share)="share.emit($event)"
+            (convertAgain)="convertAgain.emit($event)"
           />
         }
 
         <!-- Dashed Add More Card in Grid with (n slots available) -->
-        @if (files().length < maxFiles && !isConverting()) {
+        @if (files().length < maxFiles && !isConverting() && !isOutputScreen()) {
           <button
             type="button"
             class="add-tile-card"
             (click)="openPicker()"
+            (keydown.enter)="openPicker()"
+            (keydown.space)="openPicker(); $event.preventDefault()"
             title="Add more files"
             aria-label="Add more files"
           >
             <div class="add-circle-icon">
               <ts-icon name="plus" [size]="24" />
             </div>
-            <span class="add-tile-text">
-              <span class="add-text-full">Add More</span>
-              <span class="add-text-short">Add</span>
-            </span>
-            <span class="add-tile-subtext">({{ availableSlots() }} slots available)</span>
+            <span class="add-tile-text">Add More</span>
           </button>
         }
       </div>
@@ -155,6 +169,9 @@ import { FileCardComponent } from './file-card.component';
     :host {
       display: block;
       width: 100%;
+      contain: style;
+      --image-tile-width: 236px;
+      --image-tile-height: var(--tool-thumb-height, 180px);
     }
 
     .workspace-stage {
@@ -162,230 +179,392 @@ import { FileCardComponent } from './file-card.component';
       flex-direction: column;
       gap: 0;
       min-width: 0;
+      width: 100%;
+      position: relative;
     }
 
-    /* ─── Stage Header Bar ─── */
+    /* ── Stage Header Bar ── */
     .stage-header-bar {
       position: sticky;
-      top: 0;
+      top: 8px;
       z-index: 40;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 16px;
-      padding: 4px 0 16px 0;
-      margin: 0;
+      padding: 8px 0;
+      margin: 6px 0 16px 0;
+      box-sizing: border-box;
+      width: 100%;
+      border-radius: 14px;
       background: transparent;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      border: 1px solid transparent;
+      box-shadow: none;
+      transition: background-color 200ms cubic-bezier(0.16, 1, 0.3, 1),
+                  border-color 200ms cubic-bezier(0.16, 1, 0.3, 1),
+                  box-shadow 200ms cubic-bezier(0.16, 1, 0.3, 1),
+                  backdrop-filter 200ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .stage-header-bar.is-scrolled {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(16px) saturate(160%);
+      -webkit-backdrop-filter: blur(16px) saturate(160%);
+      border: 1px solid rgba(226, 232, 240, 0.9);
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+      padding: 10px 14px;
+      margin: 6px 0 16px 0;
+    }
+
+    :host-context([data-theme="dark"]) .stage-header-bar.is-scrolled,
+    [data-theme="dark"] .stage-header-bar.is-scrolled {
+      background: rgba(24, 24, 27, 0.88);
+      backdrop-filter: blur(16px) saturate(160%);
+      -webkit-backdrop-filter: blur(16px) saturate(160%);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
     }
 
     .stage-title-group {
       display: flex;
       align-items: center;
       gap: 10px;
-      min-width: 0;
     }
 
     .stage-title {
-      font-size: 18px;
-      font-weight: 700;
+      font-size: 24px;
+      line-height: 32px;
+      font-weight: 600;
       color: #0F172A;
-      letter-spacing: -0.015em;
       margin: 0;
-      line-height: 1.25;
+      letter-spacing: -0.015em;
+      outline: none;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     :host-context([data-theme="dark"]) .stage-title,
     [data-theme="dark"] .stage-title {
-      color: #F8FAFC;
-    }
-
-    .stage-instruction-text {
-      font-size: 14px;
-      color: #64748B;
-      margin: -6px 0 16px 0;
-      line-height: 1.4;
-    }
-
-    :host-context([data-theme="dark"]) .stage-instruction-text,
-    [data-theme="dark"] .stage-instruction-text {
-      color: #94A3B8;
+      color: #FFFFFF;
     }
 
     .stage-count-badge {
+      font-size: 12px;
+      line-height: 24px;
+      height: 24px;
+      font-weight: 600;
+      color: var(--tool-accent, #2563EB);
+      padding: 0 10px;
+      min-width: max-content;
+      white-space: nowrap;
+      flex-shrink: 0;
+      border-radius: 999px;
+      background: rgba(37, 99, 235, 0.08);
+      border: 1px solid rgba(37, 99, 235, 0.22);
       display: inline-flex;
       align-items: center;
-      padding: 2px 7px;
-      font-size: 11px;
-      font-weight: 700;
-      border-radius: 6px;
-      background: #F1F5F9;
-      color: #64748B;
-      border: 1px solid #E2E8F0;
-      letter-spacing: 0.02em;
+      justify-content: center;
     }
 
     :host-context([data-theme="dark"]) .stage-count-badge,
     [data-theme="dark"] .stage-count-badge {
-      background: #18181B;
-      color: #94A3B8;
-      border-color: rgba(255, 255, 255, 0.1);
+      background: rgba(59, 130, 246, 0.14);
+      border-color: rgba(59, 130, 246, 0.28);
+      color: #60A5FA;
     }
 
     .stage-actions-group {
       display: flex;
       align-items: center;
       gap: 8px;
-      flex-shrink: 0;
     }
 
-    /* 1. Add Files Button (Neutral, outlined, plus icon - NO accent fill) */
-    .add-more-header-btn {
-      height: 34px;
-      padding: 0 14px;
+    .add-images-split-wrapper {
+      position: relative;
+      display: inline-flex;
+    }
+
+    .add-files-btn-group {
+      display: inline-flex;
+      align-items: center;
+      height: 36px;
       border-radius: 8px;
       background: #FFFFFF;
       border: 1px solid #CBD5E1;
       color: #0F172A;
-      font-size: 12.5px;
-      font-weight: 600;
+      box-sizing: border-box;
+      overflow: hidden;
+      transition: all 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    :host-context([data-theme="dark"]) .add-files-btn-group,
+    [data-theme="dark"] .add-files-btn-group {
+      background: #1E293B;
+      border-color: #334155;
+      color: #F8FAFC;
+    }
+
+    .add-files-btn-group:hover:not(.is-disabled) {
+      border-color: #94A3B8;
+    }
+
+    :host-context([data-theme="dark"]) .add-files-btn-group:hover:not(.is-disabled),
+    [data-theme="dark"] .add-files-btn-group:hover:not(.is-disabled) {
+      border-color: #475569;
+    }
+
+    .add-files-label-btn {
       display: inline-flex;
       align-items: center;
       gap: 6px;
+      height: 100%;
+      padding: 0 10px 0 12px;
+      background: transparent;
+      border: none;
+      color: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
-      transition: all 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+      outline: none;
       box-sizing: border-box;
     }
 
-    :host-context([data-theme="dark"]) .add-more-header-btn,
-    [data-theme="dark"] .add-more-header-btn {
-      background: #18181B;
-      border-color: rgba(255, 255, 255, 0.12);
-      color: #FFFFFF;
+    .text-desktop {
+      display: inline;
     }
 
-    .add-more-header-btn:hover:not(:disabled) {
-      border-color: var(--tool-accent, #2563EB);
-      color: var(--tool-accent, #2563EB);
-      transform: translateY(-1px);
+    .text-mobile {
+      display: none;
     }
 
-    :host-context([data-theme="dark"]) .add-more-header-btn:hover:not(:disabled),
-    [data-theme="dark"] .add-more-header-btn:hover:not(:disabled) {
-      border-color: var(--tool-accent, #3B82F6);
-      color: var(--tool-accent, #3B82F6);
+    @media (max-width: 480px) {
+      .text-desktop {
+        display: none;
+      }
+      .text-mobile {
+        display: inline;
+      }
     }
 
-    .add-more-header-btn:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
-
-    /* 2. More Menu Dropdown */
-    .more-menu-wrapper {
-      position: relative;
-    }
-
-    .more-header-btn {
-      height: 34px;
-      padding: 0 12px;
-      border-radius: 8px;
-      background: #FFFFFF;
-      border: 1px solid #E2E8F0;
-      color: #475569;
-      font-size: 12.5px;
-      font-weight: 500;
+    .add-files-chevron-btn {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      justify-content: center;
+      height: 100%;
+      padding: 0 8px;
+      border: none;
+      border-left: 1px solid rgba(0, 0, 0, 0.08);
+      background: transparent;
+      color: inherit;
       cursor: pointer;
-      transition: all 0.15s;
+      outline: none;
+      transition: background 0.15s ease;
+      box-sizing: border-box;
     }
 
-    :host-context([data-theme="dark"]) .more-header-btn,
-    [data-theme="dark"] .more-header-btn {
-      background: #18181B;
-      border-color: rgba(255, 255, 255, 0.12);
-      color: #CBD5E1;
+    :host-context([data-theme="dark"]) .add-files-chevron-btn,
+    [data-theme="dark"] .add-files-chevron-btn {
+      border-left-color: rgba(255, 255, 255, 0.1);
     }
 
-    .more-header-btn:hover {
-      border-color: #CBD5E1;
-      color: #0F172A;
+    .add-files-chevron-btn:hover {
+      background: rgba(0, 0, 0, 0.04);
     }
 
-    :host-context([data-theme="dark"]) .more-header-btn:hover,
-    [data-theme="dark"] .more-header-btn:hover {
-      border-color: rgba(255, 255, 255, 0.25);
-      color: #FFFFFF;
+    :host-context([data-theme="dark"]) .add-files-chevron-btn:hover,
+    [data-theme="dark"] .add-files-chevron-btn:hover {
+      background: rgba(255, 255, 255, 0.06);
     }
 
-    .more-dropdown-panel {
+    .working-source-menu {
       position: absolute;
       top: calc(100% + 6px);
-      right: 0;
-      width: 190px;
+      left: 0;
+      min-width: 230px;
       background: #FFFFFF;
       border: 1px solid #E2E8F0;
       border-radius: 12px;
-      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.15);
-      padding: 4px;
-      z-index: 100;
+      padding: 6px;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+      z-index: 60;
       display: flex;
       flex-direction: column;
       gap: 2px;
+      transform-origin: top left;
+      animation: fcAddMenuOpen var(--ts-motion-open-dur, 320ms) var(--ts-motion-open-ease, cubic-bezier(0.2, 0.8, 0.2, 1)) forwards;
     }
 
-    :host-context([data-theme="dark"]) .more-dropdown-panel,
-    [data-theme="dark"] .more-dropdown-panel {
-      background: #18181B;
-      border-color: rgba(255, 255, 255, 0.12);
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+    .working-source-menu.is-closing {
+      animation: fcAddMenuClose var(--ts-motion-close-dur, 240ms) var(--ts-motion-close-ease, cubic-bezier(0.4, 0, 0.2, 1)) forwards;
+      pointer-events: none;
     }
 
-    .more-menu-item {
-      height: 32px;
-      padding: 0 10px;
-      border-radius: 7px;
-      background: transparent;
-      border: none;
-      color: #334155;
-      font-size: 12px;
-      font-weight: 500;
+    .add-files-chevron {
+      transition: transform var(--ts-motion-chevron-dur, 240ms) var(--ts-motion-close-ease, cubic-bezier(0.4, 0, 0.2, 1));
+    }
+
+    .add-files-chevron.is-rotated {
+      transform: rotate(180deg);
+    }
+
+    @keyframes fcAddMenuOpen {
+      from {
+        opacity: 0;
+        transform: scale(0.96) translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    @keyframes fcAddMenuClose {
+      from {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+      to {
+        opacity: 0;
+        transform: scale(0.96) translateY(6px);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .working-source-menu,
+      .working-source-menu .menu-item-row {
+        animation: fcAddMenuReducedIn var(--ts-motion-reduced-dur, 80ms) linear forwards !important;
+        transform: none !important;
+      }
+      .working-source-menu.is-closing {
+        animation: fcAddMenuReducedOut var(--ts-motion-reduced-dur, 80ms) linear forwards !important;
+        transform: none !important;
+      }
+      .add-files-chevron {
+        transition-duration: 0ms !important;
+      }
+    }
+
+    @keyframes fcAddMenuReducedIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes fcAddMenuReducedOut {
+      from { opacity: 1; }
+      to { opacity: 0; }
+    }
+
+    :host-context([data-theme="dark"]) .working-source-menu,
+    [data-theme="dark"] .working-source-menu {
+      background: #1E293B;
+      border-color: #334155;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
+    }
+
+    .working-source-menu .menu-item-row {
+      position: relative;
       display: flex;
       align-items: center;
-      gap: 8px;
-      cursor: pointer;
-      text-align: left;
-      transition: all 0.12s ease;
       width: 100%;
+      animation: fcAddMenuOpen var(--ts-motion-open-dur, 320ms) var(--ts-motion-open-ease, cubic-bezier(0.2, 0.8, 0.2, 1)) backwards;
+      animation-delay: calc(var(--item-index, 0) * var(--ts-motion-stagger, 20ms));
     }
 
-    :host-context([data-theme="dark"]) .more-menu-item,
-    [data-theme="dark"] .more-menu-item {
-      color: #CBD5E1;
+    .working-source-menu.is-closing .menu-item-row {
+      animation: none;
     }
 
-    .more-menu-item:hover:not(:disabled) {
-      background: #F1F5F9;
+    .working-source-menu .menu-item-btn {
+      min-height: 44px;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      padding: 0 12px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
       color: #0F172A;
+      cursor: pointer;
+      gap: 12px;
+      text-align: left;
+      transition: background 0.15s ease, color 0.15s ease;
+      box-sizing: border-box;
     }
 
-    :host-context([data-theme="dark"]) .more-menu-item:hover:not(:disabled),
-    [data-theme="dark"] .more-menu-item:hover:not(:disabled) {
-      background: rgba(255, 255, 255, 0.06);
-      color: #FFFFFF;
+    :host-context([data-theme="dark"]) .working-source-menu .menu-item-btn,
+    [data-theme="dark"] .working-source-menu .menu-item-btn {
+      color: #F8FAFC;
     }
 
-    .more-menu-item:disabled {
-      opacity: 0.4;
+    .working-source-menu .menu-item-btn:hover:not(:disabled) {
+      background: #F1F5F9;
+    }
+
+    :host-context([data-theme="dark"]) .working-source-menu .menu-item-btn:hover:not(:disabled),
+    [data-theme="dark"] .working-source-menu .menu-item-btn:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .working-source-menu .menu-item-btn:disabled {
       cursor: not-allowed;
+      opacity: 0.65;
     }
 
-    /* 3. Clear Button (Ghost) */
+    .working-source-menu .item-icon-circle {
+      width: 32px;
+      height: 32px;
+      border-radius: 9999px;
+      background: #F8FAFC;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--tool-accent, #2563EB);
+      flex-shrink: 0;
+      transition: transform 0.15s ease;
+    }
+
+    :host-context([data-theme="dark"]) .working-source-menu .item-icon-circle,
+    [data-theme="dark"] .working-source-menu .item-icon-circle {
+      background: #0F172A;
+      color: #60A5FA;
+    }
+
+    .working-source-menu .item-brand-logo {
+      width: 18px;
+      height: 18px;
+      object-fit: contain;
+      display: block;
+    }
+
+    .working-source-menu .item-label {
+      font-size: 13px;
+      font-weight: 500;
+      flex: 1;
+    }
+
+    .item-badge-coming-soon {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: rgba(148, 163, 184, 0.2);
+      color: #64748B;
+      white-space: nowrap;
+      margin-left: auto;
+    }
+
+    :host-context([data-theme="dark"]) .item-badge-coming-soon,
+    [data-theme="dark"] .item-badge-coming-soon {
+      background: rgba(148, 163, 184, 0.15);
+      color: #94A3B8;
+    }
+
     .clear-all-header-btn {
       height: 34px;
-      padding: 0 10px;
+      padding: 0 12px;
       border-radius: 8px;
       background: transparent;
       border: 1px solid transparent;
@@ -396,6 +575,7 @@ import { FileCardComponent } from './file-card.component';
       align-items: center;
       gap: 5px;
       cursor: pointer;
+      white-space: nowrap;
       transition: all 0.15s;
     }
 
@@ -407,157 +587,133 @@ import { FileCardComponent } from './file-card.component';
     .clear-all-header-btn:hover:not(:disabled) {
       color: #EF4444;
       background: rgba(239, 68, 68, 0.08);
-      border-color: rgba(239, 68, 68, 0.2);
     }
 
-    .clear-all-header-btn:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
-
-    .text-mobile {
-      display: none;
-    }
-
-    .text-desktop {
-      display: inline;
-    }
-
-    /* ─── Gallery Grid ─── */
+    /* ── Gallery Grid of File Cards (4 in a row desktop, responsive) ── */
     .image-gallery-grid {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 20px;
+      gap: 16px;
+      width: 100%;
+      box-sizing: border-box;
+      contain: layout;
     }
 
-    @media (max-width: 1279px) and (min-width: 900px) {
+    @media (min-width: 1024px) {
       .image-gallery-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 18px;
-      }
-    }
-
-    @media (max-width: 899px) and (min-width: 600px) {
-      .image-gallery-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-columns: repeat(4, minmax(0, 1fr));
         gap: 16px;
       }
     }
 
-    @media (max-width: 599px) {
-      .stage-header-bar {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 12px;
-      }
-
-      .stage-title-group {
-        width: 100%;
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        flex-wrap: wrap;
-      }
-
+    @media (min-width: 640px) and (max-width: 1023px) {
       .image-gallery-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 12px;
-      }
-
-      .text-desktop {
-        display: none;
-      }
-
-      .text-mobile {
-        display: inline;
-      }
-
-      .stage-title {
-        font-size: 16px;
-        line-height: 1.25;
-        word-break: break-word;
-      }
-
-      .stage-actions-group {
-        width: 100%;
-        justify-content: flex-end;
+        gap: 14px;
       }
     }
 
-    @media (max-width: 350px) {
+    @media (max-width: 639px) {
       .image-gallery-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: 100% !important;
+        gap: 12px !important;
       }
     }
 
-    /* ─── Add Tile Card ─── */
+    /* ── Dashed Add More Tile in Grid (Matches Image Compressor) ── */
     .add-tile-card {
       position: relative;
-      height: 100%;
-      min-height: 180px;
-      background: transparent;
-      border: 2px dashed #E2E8F0;
+      width: 100%;
+      min-height: 250px;
+      border: 2px dashed #CBD5E1;
       border-radius: var(--ts-radius-card, 16px);
+      background: #FFFFFF;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       gap: 8px;
       cursor: pointer;
-      color: #64748B;
-      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      overflow: hidden;
+      transition: background-color 150ms ease, border-color 150ms ease;
+      outline: none;
       padding: 16px;
       box-sizing: border-box;
     }
 
     :host-context([data-theme="dark"]) .add-tile-card,
     [data-theme="dark"] .add-tile-card {
+      background: #18181B;
       border-color: rgba(255, 255, 255, 0.16);
-      color: #94A3B8;
     }
 
     .add-tile-card:hover {
       border-color: var(--tool-accent, #2563EB);
-      color: var(--tool-accent, #2563EB);
-      transform: translateY(-2px);
+      background-color: rgba(37, 99, 235, 0.04);
     }
 
     :host-context([data-theme="dark"]) .add-tile-card:hover,
     [data-theme="dark"] .add-tile-card:hover {
       border-color: var(--tool-accent, #3B82F6);
-      color: var(--tool-accent, #3B82F6);
+      background-color: rgba(59, 130, 246, 0.06);
+    }
+
+    .add-tile-card:focus-visible {
+      outline: 2px solid var(--tool-accent, #2563EB);
+      outline-offset: 2px;
+    }
+
+    :host-context([data-theme="dark"]) .add-tile-card:focus-visible,
+    [data-theme="dark"] .add-tile-card:focus-visible {
+      outline-color: var(--tool-accent, #3B82F6);
     }
 
     .add-circle-icon {
-      width: 44px;
-      height: 44px;
+      width: 46px;
+      height: 46px;
       border-radius: 50%;
-      background: #F1F5F9;
+      background: rgba(37, 99, 235, 0.08);
+      border: 1px solid rgba(37, 99, 235, 0.22);
+      color: var(--tool-accent, #2563EB);
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: all 0.2s ease;
-      color: inherit;
+      transition: background-color 150ms ease, color 150ms ease;
     }
 
     :host-context([data-theme="dark"]) .add-circle-icon,
     [data-theme="dark"] .add-circle-icon {
-      background: rgba(255, 255, 255, 0.08);
+      background: rgba(59, 130, 246, 0.14);
+      border-color: rgba(59, 130, 246, 0.28);
+      color: #60A5FA;
+    }
+
+    .add-tile-card:hover .add-circle-icon {
+      background: var(--tool-accent, #2563EB);
+      color: #FFFFFF;
+    }
+
+    :host-context([data-theme="dark"]) .add-tile-card:hover .add-circle-icon,
+    [data-theme="dark"] .add-tile-card:hover .add-circle-icon {
+      background: var(--tool-accent, #3B82F6);
+      color: #FFFFFF;
     }
 
     .add-tile-text {
       font-size: 13.5px;
       font-weight: 700;
+      color: #0F172A;
     }
 
-    .add-text-short {
-      display: none;
+    :host-context([data-theme="dark"]) .add-tile-text,
+    [data-theme="dark"] .add-tile-text {
+      color: #FFFFFF;
     }
 
     .add-tile-subtext {
       font-size: 11px;
-      opacity: 0.75;
       color: #64748B;
+      text-align: center;
     }
 
     :host-context([data-theme="dark"]) .add-tile-subtext,
@@ -566,72 +722,191 @@ import { FileCardComponent } from './file-card.component';
     }
 
     .hidden-file-input {
-      position: absolute;
-      width: 0;
-      height: 0;
-      opacity: 0;
-      pointer-events: none;
+      display: none;
     }
   `]
 })
-export class FileListComponent {
+export class FileListComponent implements AfterViewInit, OnDestroy {
+  private readonly ngZone = inject(NgZone);
+  private readonly cdr = inject(ChangeDetectorRef);
+
   readonly files = input.required<FileJobItem[]>();
   readonly isConverting = input<boolean>(false);
+  readonly isOutputScreen = input<boolean>(false);
 
   readonly addFiles = output<File[]>();
   readonly remove = output<string>();
   readonly retry = output<string>();
   readonly changeFormat = output<string>();
   readonly convertSingle = output<string>();
-  readonly selectAll = output<void>();
-  readonly removeFailed = output<void>();
-  readonly downloadAllZip = output<void>();
+  readonly customize = output<string>();
   readonly clear = output<void>();
+  readonly rename = output<{ fileId: string; newBaseName: string }>();
+  readonly preview = output<string>();
+  readonly save = output<string>();
+  readonly share = output<string>();
+  readonly convertAgain = output<string>();
 
   @ViewChild('filePicker') filePicker?: ElementRef<HTMLInputElement>;
 
   readonly maxFiles = DOCUMENT_CONVERTER_CONFIG.maxBatchFiles;
-  readonly acceptedMimes = DOCUMENT_CONVERTER_CONFIG.acceptedInputMimeTypes;
+  readonly acceptedMimes = DOCUMENT_CONVERTER_CONFIG.supportedInputExtensions.map(e => `.${e}`).join(',');
 
-  readonly isMoreMenuOpen = signal<boolean>(false);
+  readonly isAddMenuOpen = signal<boolean>(false);
+  readonly isHeaderScrolled = signal<boolean>(false);
+  private scrollCleanups: (() => void)[] = [];
+
+  ngAfterViewInit(): void {
+    this.ngZone.runOutsideAngular(() => {
+      const onScroll = () => {
+        const sc = document.querySelector('.ts-main-scroll-container');
+        const st = sc ? sc.scrollTop : (typeof window !== 'undefined' ? (window.scrollY || document.documentElement.scrollTop || 0) : 0);
+        const scrolled = st > 12;
+        if (this.isHeaderScrolled() !== scrolled) {
+          this.ngZone.run(() => {
+            this.isHeaderScrolled.set(scrolled);
+            this.cdr.markForCheck();
+          });
+        }
+      };
+
+      const sc = document.querySelector('.ts-main-scroll-container');
+      if (sc) {
+        sc.addEventListener('scroll', onScroll, { passive: true });
+        this.scrollCleanups.push(() => sc.removeEventListener('scroll', onScroll));
+        onScroll();
+      }
+      if (typeof window !== 'undefined') {
+        window.addEventListener('scroll', onScroll, { passive: true });
+        this.scrollCleanups.push(() => window.removeEventListener('scroll', onScroll));
+      }
+    });
+  }
+
+  ngOnDestroy(): void {
+    for (const cleanup of this.scrollCleanups) {
+      cleanup();
+    }
+    this.scrollCleanups = [];
+  }
+
+  readonly sourceOptions = [
+    {
+      id: 'device',
+      label: 'This device',
+      ariaLabel: 'Upload from this device',
+      tooltip: 'Choose files from this device',
+      icon: 'monitor-smartphone',
+      isConfigured: true
+    },
+    {
+      id: 'drive',
+      label: 'Google Drive',
+      ariaLabel: 'Add from Google Drive',
+      tooltip: 'Coming soon',
+      logo: SOURCE_ICONS.googleDrive,
+      icon: 'hard-drive',
+      isConfigured: false
+    },
+    {
+      id: 'dropbox',
+      label: 'Dropbox',
+      ariaLabel: 'Add from Dropbox',
+      tooltip: 'Coming soon',
+      logo: SOURCE_ICONS.dropbox,
+      icon: 'folder-up',
+      isConfigured: false
+    },
+    {
+      id: 'onedrive',
+      label: 'OneDrive',
+      ariaLabel: 'Add from OneDrive',
+      tooltip: 'Coming soon',
+      logo: SOURCE_ICONS.oneDrive,
+      icon: 'cloud',
+      isConfigured: false
+    },
+    {
+      id: 'clipboard',
+      label: 'Clipboard',
+      ariaLabel: 'Paste from clipboard',
+      tooltip: 'Coming soon',
+      icon: 'clipboard-paste',
+      isConfigured: false
+    }
+  ];
 
   readonly availableSlots = computed<number>(() => {
     return Math.max(0, this.maxFiles - this.files().length);
   });
 
-  readonly hasFailedFiles = computed<boolean>(() => {
-    return this.files().some(f => f.status === 'failed');
-  });
-
-  readonly hasCompletedFiles = computed<boolean>(() => {
-    return this.files().some(f => f.downloadUrl || f.convertedSizeBytes);
-  });
-
   readonly headingTitle = computed<string>(() => {
     const list = this.files();
-    if (list.length === 0) return '';
+    if (list.length === 0) return 'Files to Convert';
 
-    const exts = list.map(f => f.sourceFormat?.toLowerCase() || '');
+    const exts = list.map(f => (f.sourceFormat || '').toLowerCase());
+    const isImage = (e: string) => ['png', 'jpg', 'jpeg', 'webp', 'avif', 'gif', 'heic', 'svg', 'bmp', 'tiff', 'heif'].includes(e);
+    const isDoc = (e: string) => ['doc', 'docx', 'odt', 'rtf', 'txt', 'pages', 'epub'].includes(e);
+    const isSheet = (e: string) => ['xls', 'xlsx', 'csv', 'tsv', 'ods', 'numbers'].includes(e);
+    const isPres = (e: string) => ['ppt', 'pptx', 'odp', 'key'].includes(e);
 
-    const isAllPdf = exts.every(e => e === 'pdf');
-    if (isAllPdf) return 'PDFs to Convert';
-
-    const isAllDocuments = exts.every(e => ['docx', 'doc', 'odt', 'rtf', 'txt', 'html'].includes(e));
-    if (isAllDocuments) return 'Documents to Convert';
-
-    const isAllSpreadsheets = exts.every(e => ['xlsx', 'xls', 'ods', 'csv', 'tsv'].includes(e));
-    if (isAllSpreadsheets) return 'Spreadsheets to Convert';
-
-    const isAllPresentations = exts.every(e => ['pptx', 'ppt', 'odp'].includes(e));
-    if (isAllPresentations) return 'Presentations to Convert';
-
-    const isAllImages = exts.every(e => ['png', 'jpg', 'jpeg', 'webp', 'bmp', 'gif', 'tiff', 'svg', 'avif'].includes(e));
-    if (isAllImages) return 'Images to Convert';
+    if (exts.every(e => e === 'pdf')) return 'PDFs to Convert';
+    if (exts.every(isDoc)) return 'Documents to Convert';
+    if (exts.every(isSheet)) return 'Spreadsheets to Convert';
+    if (exts.every(isPres)) return 'Presentations to Convert';
+    if (exts.every(isImage)) return 'Images to Convert';
 
     return 'Files to Convert';
   });
 
+  readonly isAddMenuClosing = signal<boolean>(false);
+  private addMenuCloseTimer: ReturnType<typeof setTimeout> | null = null;
+
+  private isReducedMotion(): boolean {
+    return typeof window !== 'undefined' && Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+  }
+
+  toggleAddMenu(event: Event): void {
+    event.stopPropagation();
+    if (this.isAddMenuOpen()) {
+      this.closeAddMenu();
+    } else {
+      if (this.addMenuCloseTimer) {
+        clearTimeout(this.addMenuCloseTimer);
+        this.addMenuCloseTimer = null;
+      }
+      this.isAddMenuClosing.set(false);
+      this.isAddMenuOpen.set(true);
+    }
+  }
+
+  closeAddMenu(immediate = false): void {
+    if (!this.isAddMenuOpen() && !this.isAddMenuClosing()) return;
+    if (immediate) {
+      if (this.addMenuCloseTimer) clearTimeout(this.addMenuCloseTimer);
+      this.addMenuCloseTimer = null;
+      this.isAddMenuClosing.set(false);
+      this.isAddMenuOpen.set(false);
+      return;
+    }
+    this.isAddMenuOpen.set(false);
+    this.isAddMenuClosing.set(true);
+    if (this.addMenuCloseTimer) clearTimeout(this.addMenuCloseTimer);
+    this.addMenuCloseTimer = setTimeout(() => {
+      this.isAddMenuClosing.set(false);
+      this.addMenuCloseTimer = null;
+    }, this.isReducedMotion() ? 80 : 240);
+  }
+
+  onSourceClick(src: any, event: Event): void {
+    event.stopPropagation();
+    if (!src.isConfigured) return;
+    this.closeAddMenu(true);
+    this.openPicker();
+  }
+
   openPicker(): void {
+    this.closeAddMenu(true);
     this.filePicker?.nativeElement.click();
   }
 
@@ -643,34 +918,17 @@ export class FileListComponent {
     }
   }
 
-  toggleMoreMenu(event: Event): void {
-    event.stopPropagation();
-    this.isMoreMenuOpen.update(v => !v);
-  }
-
-  closeMoreMenu(): void {
-    this.isMoreMenuOpen.set(false);
-  }
-
-  onSelectAllClick(): void {
-    this.selectAll.emit();
-    this.closeMoreMenu();
-  }
-
-  onRemoveFailedClick(): void {
-    this.removeFailed.emit();
-    this.closeMoreMenu();
-  }
-
-  onDownloadAllZipClick(): void {
-    this.downloadAllZip.emit();
-    this.closeMoreMenu();
+  @HostListener('document:keydown.escape')
+  onEscapeKey(): void {
+    if (this.isAddMenuOpen()) {
+      this.closeAddMenu();
+    }
   }
 
   @HostListener('document:click')
   onDocumentClick(): void {
-    if (this.isMoreMenuOpen()) {
-      this.closeMoreMenu();
+    if (this.isAddMenuOpen()) {
+      this.closeAddMenu();
     }
   }
 }

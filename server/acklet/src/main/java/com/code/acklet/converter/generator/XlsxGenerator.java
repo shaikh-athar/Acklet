@@ -1,5 +1,6 @@
 package com.code.acklet.converter.generator;
 
+import com.code.acklet.converter.exception.ConversionFailedException;
 import com.code.acklet.converter.generator.model.PdfDocumentModel;
 import org.apache.poi.ss.usermodel.*;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
@@ -14,6 +15,16 @@ import java.util.List;
 public class XlsxGenerator {
 
     public GenerationResult generate(PdfDocumentModel model) throws IOException {
+        List<PdfDocumentModel.BlockModel> tableBlocks = model.getBlocks().stream()
+                .filter(b -> "table".equalsIgnoreCase(b.getType()) && b.getRows() != null && !b.getRows().isEmpty())
+                .toList();
+
+        // Require at least one table with at least one data row (header + at least 1 data row, i.e. >= 2 rows)
+        boolean hasDataRow = tableBlocks.stream().anyMatch(b -> b.getRows() != null && b.getRows().size() >= 2);
+        if (tableBlocks.isEmpty() || !hasDataRow) {
+            throw new ConversionFailedException("We couldn't find a table in this file, so there is nothing to put in a spreadsheet.");
+        }
+
         try (Workbook workbook = new XSSFWorkbook();
              ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
 
@@ -34,67 +45,32 @@ public class XlsxGenerator {
             dataStyle.setBorderLeft(BorderStyle.THIN);
             dataStyle.setBorderRight(BorderStyle.THIN);
 
-            List<PdfDocumentModel.BlockModel> tableBlocks = model.getBlocks().stream()
-                    .filter(b -> "table".equalsIgnoreCase(b.getType()) && b.getRows() != null && !b.getRows().isEmpty())
-                    .toList();
+            int tableIdx = 1;
+            for (PdfDocumentModel.BlockModel tblBlock : tableBlocks) {
+                String sheetName = "Table " + tableIdx++;
+                Sheet sheet = workbook.createSheet(sheetName);
+                List<List<String>> rows = tblBlock.getRows();
 
-            if (!tableBlocks.isEmpty()) {
-                int tableIdx = 1;
-                for (PdfDocumentModel.BlockModel tblBlock : tableBlocks) {
-                    String sheetName = "Table " + tableIdx++;
-                    Sheet sheet = workbook.createSheet(sheetName);
-                    List<List<String>> rows = tblBlock.getRows();
+                int rIdx = 0;
+                for (List<String> rowData : rows) {
+                    Row row = sheet.createRow(rIdx);
+                    boolean isHeader = (rIdx == 0);
 
-                    int rIdx = 0;
-                    for (List<String> rowData : rows) {
-                        Row row = sheet.createRow(rIdx);
-                        boolean isHeader = (rIdx == 0);
-
-                        for (int cIdx = 0; cIdx < rowData.size(); cIdx++) {
-                            Cell cell = row.createCell(cIdx);
-                            String raw = rowData.get(cIdx);
-                            writeParsedCellValue(cell, raw, isHeader ? headerStyle : dataStyle);
-                        }
-                        rIdx++;
+                    for (int cIdx = 0; cIdx < rowData.size(); cIdx++) {
+                        Cell cell = row.createCell(cIdx);
+                        String raw = rowData.get(cIdx);
+                        writeParsedCellValue(cell, raw, isHeader ? headerStyle : dataStyle);
                     }
-
-                    // Auto-size columns up to 30 characters width
-                    int maxCols = rows.stream().mapToInt(List::size).max().orElse(1);
-                    for (int c = 0; c < maxCols; c++) {
-                        sheet.autoSizeColumn(c);
-                        int currentWidth = sheet.getColumnWidth(c);
-                        if (currentWidth < 3000) sheet.setColumnWidth(c, 3500);
-                        if (currentWidth > 12000) sheet.setColumnWidth(c, 12000);
-                    }
+                    rIdx++;
                 }
-            } else {
-                // When no table is found, create one sheet per page
-                int pageCount = model.getPages() != null && !model.getPages().isEmpty() ? model.getPages().size() : 1;
-                for (int p = 1; p <= pageCount; p++) {
-                    Sheet sheet = workbook.createSheet("Page " + p);
-                    int finalP = p;
-                    List<PdfDocumentModel.BlockModel> pageBlocks = model.getBlocks().stream()
-                            .filter(b -> b.getPage() == finalP)
-                            .toList();
 
-                    int rIdx = 0;
-                    for (PdfDocumentModel.BlockModel b : pageBlocks) {
-                        if (b.getText() != null && !b.getText().isBlank()) {
-                            Row row = sheet.createRow(rIdx++);
-                            Cell cell = row.createCell(0);
-                            cell.setCellValue(b.getText().trim());
-                            if ("heading".equalsIgnoreCase(b.getType())) {
-                                cell.setCellStyle(headerStyle);
-                            }
-                        } else if (b.getItems() != null) {
-                            for (String itm : b.getItems()) {
-                                Row row = sheet.createRow(rIdx++);
-                                Cell cell = row.createCell(0);
-                                cell.setCellValue(itm.trim());
-                            }
-                        }
-                    }
-                    sheet.setColumnWidth(0, 15000);
+                // Auto-size columns up to 30 characters width
+                int maxCols = rows.stream().mapToInt(List::size).max().orElse(1);
+                for (int c = 0; c < maxCols; c++) {
+                    sheet.autoSizeColumn(c);
+                    int currentWidth = sheet.getColumnWidth(c);
+                    if (currentWidth < 3000) sheet.setColumnWidth(c, 3500);
+                    if (currentWidth > 12000) sheet.setColumnWidth(c, 12000);
                 }
             }
 

@@ -12,6 +12,37 @@
 - **Requires Backend**: `false` (100% Client-Side)
 - **Accent Color**: `blue` (`#2563EB` light / `#3B82F6` dark, hue: 221)
 
+## Conversion Engine Architecture & Reliability Tiers (Phases 0–9)
+
+### 1. Engine Tiers & Registry Integration
+- **Catalogue Audit**: All 222 conversion pairs categorized and synchronized between backend (`server/acklet/src/main/resources/conversions.json`, `backend/file-converter/registry/conversions.json`) and frontend capabilities API (`/api/file-converter/capabilities`):
+  - **198 Stable Pairs**: Backed by verified engines (JODConverter, PDFBox, POI, Jackson, ImageIO, Batik, custom parser).
+  - **14 Lossy / Layout-Reflow Pairs**: Backed by verified engines with layout differences (e.g., `PDF → DOCX`, `PDF → XLSX`, `PDF → ODT`, `PDF → RTF`, `scanned → OCR`). All visible BETA badges and "Beta:" text removed from UI. Lossy conversions surface an informative notice (`This format may not keep the exact layout.`) with an inline `?` help button that opens a structured inaccuracy guide dialog.
+  - **10 Not Offered Pairs**: Blocked from dropdown targets. If dropped into workspace, card shows: `"We can't convert this format yet."` with a `Remove` button.
+- **Conversion Options & Customization**:
+  - Documents (DOCX, ODT, RTF): Layout fidelity (`editable`, `balanced`, `exact`), Keep embedded images, Page range.
+  - PDF to Images: Resolution DPI (150, 200, 300), Page range.
+  - Spreadsheets (XLSX, XLS, CSV): Page fit (`fit` = Fit all columns, `actual` = Actual size), Worksheet selection (`all`, `first`, `active`).
+  - Data (JSON, YAML, XML to CSV): Data flattening (`flatten` = Nested fields become separate columns).
+  - Audio/Video: Audio bitrate (128, 192, 320 kbps), Video resolution (720p, 1080p).
+  - Delivery: Automatic ZIP delivery selection for >3 files or when converting PDF to raster images.
+
+### 2. Error Experience & Security Standards
+- **Zero Technical Leakage**: No internal library names (POI, JODConverter, PDFBox, Jackson, TwelveMonkeys, Batik, jsoup), daemon ports, or stack traces are ever exposed to the user in UI, API responses, or toast messages.
+- **Card-Only Friendly Messages**:
+  - Temporary Failure: `"We couldn't finish this file. Try again in a moment."` with single `Retry` button (2-second cool-down, disabled during retry). No error toasts.
+  - Engine Unavailable: `"This conversion is not available right now. Choose another format."` with `Change format` button.
+  - File Problem: `"This file is password protected."`, `"This file is corrupted or unreadable."`, or `"This file is empty."` with `Remove` button.
+  - Not Offered: `"We can't convert this format yet."` with `Remove` button.
+- **Card Text Wrap**: Card footer size text enforces `white-space: nowrap; flex-shrink: 0;` while error text uses `min-width: 0; overflow-wrap: break-word;` preventing layout breakage.
+
+### 3. Automated Test Suite (Corpus Integration Tests)
+- `CorpusConversionIntegrationTest.java`: 49 comprehensive integration tests verifying:
+  - Phase 1 & 8: Error handling for corrupted PDF (`CORRUPTED_FILE`) and password-protected PDF (`PASSWORD_REQUIRED`).
+  - Phases 2–5: Stable office documents, spreadsheets, data structures, vector images, subtitles, and contact cards.
+  - Phase 6: Beta conversions verified for >= 85% text similarity and non-zero byte payloads.
+  - Phase 8: Registry validation ensuring every tested pair has an engine declaring support and planned entries remain guarded.
+
 ## UI Alignment with Image Compressor & Image Converter Standard
 The File Converter UI is fully unified with Acklet's studio standard (Image Compressor and Image Converter layout reference):
 1. **Accent Rules**:
@@ -20,40 +51,160 @@ The File Converter UI is fully unified with Acklet's studio standard (Image Comp
    - Secondary buttons (`Add Files`), dropdowns, badges, and header actions use neutral surface and border tokens with no accent fill.
    - Empty state uses a neutral card surface behind the dotted border; accent tint is applied only to the icon tile and the "Select Files" button (olive/green background tint completely removed).
    - Document-only data (such as structure lines and Review pills) is strictly suppressed when the file input is an image.
-2. **Header & Dynamic Heading**:
-   - Header contains `Acklet / File Converter` breadcrumb, Tool / About / How to use / FAQ / Related tabs, Share, Save, and theme toggle.
-   - Dynamic list heading with `n / 20` stage count pill:
-     - 0 files: empty state is shown (no list heading).
-     - Uniform type: plural action form (`PDFs to Convert`, `Documents to Convert`, `Spreadsheets to Convert`, `Presentations to Convert`, `Images to Convert`, `Subtitles to Convert`, `Contacts to Convert`).
-     - Mixed types: `Files to Convert`.
-     - Heading has unique accessible id `file-converter-stage-heading` with `aria-live="polite"`.
-   - Instruction line under heading (when files exist): "Choose a format on the right, then convert. Your files are deleted after 1 hour." (14px, muted color). Hidden when empty.
-   - Right-aligned actions in strict order: primary `Add Files` (neutral, outlined, plus icon), `More` dropdown (Select all, Remove failed, Download all ZIP), `Clear` (ghost, trash icon).
-3. **File Card & Simplified Actions**:
-   - Top-left format badge and top-right round remove button (24px).
-   - 4:3 thumbnail/document preview frame with lazy image loading and format badges.
-   - Footer: single-line truncated filename, formatted size · dimensions (images) or pages (documents), and status dot.
-   - Per-card action bar: direct "Convert" button. The previous per-card "Customize" button and settings icon have been removed in favor of a unified single settings panel.
-   - Structure line (`X headings · Y tables`) with `Review` pill only for document inputs where data exists (never for image inputs).
-   - "Add More" dashed card in grid displaying `(n slots available)`.
-4. **Settings Panel & Popular Conversions**:
-   - Title: "Conversion Settings". Subtitle: "Applies to all files" (applies globally to all queued files).
-   - Section 1 "CONVERT TO": top tested targets segmented chips with "RECOMMENDED" badge and "More" dropdown for overflow formats.
-   - Section 2 "POPULAR CONVERSIONS": small chips ("PDF → Word", "Word → PDF", "PDF → JPG", "Excel → PDF", "PowerPoint → PDF", "JPG → PNG", "Image → PDF"). Only pairs with status `tested` in the registry and valid for EVERY selected input file are displayed; clicking a chip sets the target format with accent outline; hidden when no pair is valid.
-   - Section 3 "QUALITY": slider + presets (Balanced 85%, Best Quality 95%, Smallest Size 65%) for lossy image outputs.
-   - Section 4 "RESIZE": dropdown ("Original (no resize)", "Max width", "Max height", "Custom" with W/H inputs) for image outputs.
-   - Section 5 "DPI": chips (150, 200, 300) for PDF/presentation to image outputs.
-   - Section 6 "LAYOUT FIDELITY": segmented control (Editable text, Balanced, Exact layout) for DOCX/DOC/PPTX.
-   - Section 7 "OPTIONS": checkboxes for "Keep embedded images", "OCR for scanned pages", and validated "Page range" input.
-   - Section 8 "TRANSFORMS": "90° Left", "90° Right", "Flip H" buttons for image-to-image conversions.
-   - Section 9 "DELIVERY": dropdown ("Download each file" or "Download as ZIP") when file count > 1.
-   - Primary CTA: full-width "Convert 1 File →" / "Convert N Files →" with trust notice "Files are deleted automatically after 1 hour." (12px, muted).
-5. **Minimal Hero Dropzone & Rotating Headline**:
-   - Seamless landing canvas floating against the ambient background (matching Image Compressor reference):
-     - **Rotating Headline**: Dynamically rotates conversational phrases (e.g. "Hi there, what do you want to **convert today?**", "Your files, **converted in seconds.**", "Convert PDFs to **Word** with clean layout.", "Convert Word to **PDF** in one click.", "Convert Excel spreadsheets to clean **CSV.**") using `RotatingHeadingComponent` on a 3-second interval with an under-200ms fade transition.
-     - **Primary Action**: Pill-shaped `+ Select Files` button with soft accent drop shadow, followed by subtitle "PDF, Word, Excel, PowerPoint, Images, and other supported formats".
-     - **Popular Conversions Stage**: Section label `POPULAR CONVERSIONS` followed by a 6-pill crossfading grid cycling between tested conversion groups ranked by usage (e.g. `PDF → Word`, `Word → PDF`, `Excel → CSV`, `PowerPoint → PDF`, `PDF → JPG`, `Image → PDF`). Pauses on hover and keyboard focus.
-   - **Page Drag-and-Drop**: Dragging files anywhere over the page activates a subtle accent border on `.converter-page-wrapper.is-drag-over` without jarring modal overlays.
+2. **Workspace Header (Harmonized with Image Compressor Standard)**:
+   - Header contains `Acklet / File Converter` breadcrumb, Tool / About / How to use / FAQ / Related tabs, Share, Save, and theme toggle. Top navbar remains permanently visible and pinned during workspace scrolling.
+   - Pinned Action Header (`.stage-header-bar`):
+     - Remains sticky during gallery scrolling with a frosted glass blur backdrop (`backdrop-filter: blur(16px) saturate(160%)`), light (`rgba(255, 255, 255, 0.88)`) and dark (`rgba(24, 24, 27, 0.88)`), border, and soft shadow (`.stage-header-bar.is-scrolled`).
+     - Dynamic list heading with `n / 20` stage count pill directly beside the heading:
+       - 0 files: empty landing hero is shown.
+       - Uniform type: plural action form (`PDFs to Convert`, `Documents to Convert`, `Spreadsheets to Convert`, `Presentations to Convert`, `Images to Convert`, `Subtitles to Convert`, `Contacts to Convert`). Never uses "Images" if files are not images.
+       - Mixed types: `Files to Convert`.
+       - Heading has unique accessible id `file-converter-stage-heading` with `aria-live="polite"`.
+     - Right-aligned actions in strict order:
+       - `Add Files` split button with chevron dropdown listing sources in order: `This device` (enabled, icon `monitor-smartphone`), `Google Drive`, `Dropbox`, `OneDrive`, and `Clipboard` (disabled with `Coming soon` badges).
+       - `Clear` ghost button (neutral text and `trash-2` icon).
+   - Removed the "More" dropdown and instruction line under the heading completely, matching Image Compressor.
+
+3. **File Cards & Format Icon Typography (Lucide Primitives & Custom Format Assets)**:
+   - Unified Card Surface:
+     - Header row (`.card-top-header`), thumbnail frame (`.card-thumb-frame`), and card body (`.card-body`) share the exact same background color (`#FFFFFF` in light mode, `#18181B` in dark mode, or `transparent` inheriting directly from `.studio-image-card`), establishing a continuous, seamless, ChatGPT-inspired card surface without disjointed color splits or inner gray boxes.
+     - Top-right close button ('X'): hidden by default (`opacity: 0; pointer-events: none;`) and smoothly revealed only on card hover (`opacity: 1; pointer-events: auto;`).
+     - Single-line truncated filename with inline pencil edit button. In rename mode: inline input, check, and cancel buttons.
+     - "Custom" badge pill (`.custom-pill`) appears when custom conversion options are set for this file.
+   - Format Icon Resolution:
+     - **Lucide format icons**:
+       - `json` → `file-braces` (`LucideFileBraces`) with gold/amber accent (`#D97706`)
+       - `html` → `code-xml` (`LucideCodeXml`) with orange accent (`#EA580C`)
+       - `yaml`, `yml` → `file-sliders` (`LucideFileSliders`) with violet accent (`#7C3AED`)
+       - `doc`, `docs`, `docx` → `file-text` (`LucideFileText`) with blue accent (`#2563EB`)
+     - **Custom format assets** (integrated into `tool-shell/src/components/icons/` and `public/assets/icons/formats/`):
+       - `excel` (`xlsx`, `xls`) → `excel.png` / `file-spreadsheet`
+       - `csv` (`csv`, `tsv`) → `csv.png` / `file-spreadsheet`
+       - `powerpoint` (`pptx`, `ppt`) → `powerpoint.png` / `presentation`
+       - `markdown` (`md`, `markdown`) → `markdown.png`
+       - Fallback document / PDF → `file-text` (`LucideFileText`)
+       - Images → `image` (`LucideImage`)
+       - Fallback generic format → `file` (`LucideFile`)
+   - Thumbnail / Document Preview Frame (`.card-thumb-frame`):
+     - Clean, solid background unified with card surface; transparency checkerboard is strictly reserved for image files with alpha transparency.
+     - Center Document Icon: High-resolution format icon with bold format label underneath (e.g. bold "CSV", "XLSX", "PDF", "JSON", "YAML"), without circular gray badges.
+     - Center preview badge overlay is completely removed; hovering the thumbnail frame subtly translates Y (`-2px`) with icon scaling (`1.08`).
+     - Clicking the thumbnail on the output screen opens the in-app document preview modal with 500ms smooth transition.
+   - Card Body / Action Area:
+     - Workspace Screen (Pre-conversion):
+       - Formatted file size on left, conversion trajectory `{Source} → {Target}` with accent color on right.
+       - Action row:
+         - `[Customize icon]` button (`sliders-horizontal`, 40x40px, visible on hover/focus, opens per-file Customize modal).
+         - `[Convert]` button (primary button, 40px height, full remaining width).
+     - Output Screen (Result Page):
+       - Cluttered size/page metrics text line (`32 KB → 32.6 KB · 1 page`) is completely removed.
+       - **Result Card Action Row (3 Buttons)**:
+         - **Successful Conversions**:
+           1. `[Convert again]` (`btn-secondary btn-convert-again`, icon `rotate-ccw` 14px, flexible remaining width; resets file to queued and navigates to workspace).
+           2. `[Save]` (`card-btn-save`, primary blue square button 36x36px, icon `download` 16px only, without text label; downloads converted file).
+           3. `[Share]` (`card-btn-share`, square outline button 36x36px, icon `share-2` 15px; native share or clipboard feedback).
+         - **Failed Conversions**:
+           - File name with format icon.
+           - Specific 1-2 lines user message (e.g., `"We couldn't find a table in this file, so there is nothing to put in a spreadsheet."`, `"We couldn't read enough text from this file to convert it."`, `"This file is password protected."`).
+           - Single action: `"Choose another format"` (`btn-change-format`, icon `refresh-cw`). Zero download or save buttons.
+   - Gallery Grid & "Add More" Tile (4 in a row desktop, responsive):
+     - Both workspace gallery grid and output gallery grid enforce a clean 4-column responsive layout (`repeat(4, minmax(0, 1fr))` on desktop >=1024px/1280px, 3 on tablet, 2 on landscape mobile, 1 on small mobile). When only 1 or 2 cards exist, they remain standard size (~240px wide) without stretching to giant widths.
+     - "Add More" dashed card in grid displaying `(n slots available)` with 46px circle icon and matching 250px height.
+
+4. **Output Screen (Result Page)**:
+   - Header row:
+     - Headline `<h2>Your files are converted.</h2>` matching typography `22px, font-weight: 700, letter-spacing: -0.02em`.
+     - Privacy caption: `Files are deleted automatically after 1 hour.`
+     - Combined `Download` primary control pill with chevron dropdown:
+       - Left button: `Download` / `Download all` with download icon.
+       - Right button: chevron trigger with thin divider border opening destination dropdown.
+       - Custom Acklet dropdown panel (`.save-to-dropdown-panel`) listing destinations:
+         1. `Download to device` (icon `monitor-smartphone`, downloads all files as ZIP or single file)
+         2. `Download all as ZIP` (icon `archive`, visible when `completedFilesCount > 1`)
+         3. `Download each file` (icon `download`, visible when `completedFilesCount > 1`)
+         4. `Google Drive` (brand logo, "Not set up yet" tag, disabled)
+         5. `Dropbox` (brand logo, "Not set up yet" tag, disabled)
+         6. `OneDrive` (brand logo, "Not set up yet" tag, disabled)
+         7. `Copy to clipboard` (copies converted asset/name, toggles checkmark icon for 2 seconds)
+     - Navigation: `Back` text link with left arrow that redirects directly to the main landing screen (clearing session) rather than the customize workspace.
+   - **In-App Document Preview Modal (Output Screen Only)**:
+     - Preview is restricted to the output screen. Clicking any completed output tile (or pressing Enter / Space on the tile, which exposes `role="button"` and `tabindex="0"`) opens the preview modal within 0.5 seconds using the completed job's `outputFileId` (never the input file ID). Inner tile actions (Download, Share, Convert again, Rename, Remove) stop event propagation and never open the popup.
+     - Uses shared modal motion tokens (`--ts-modal-dur`, 0.5s opacity and transform on open/close). Escape key, Close ('X') button, or outside backdrop click closes the modal; keyboard focus is trapped inside the dialog while open and returns to the originating tile upon close.
+     - Header: format badge tag, clean output display name (no internal IDs), formatted size, actual PDF page count indicator (`1 page`, `N pages`) when output is PDF, Download button, and Close button.
+     - Stage viewer support:
+       - **Images** (`PNG`, `JPG`, `WebP`, `BMP`, `GIF`, `TIFF`, `ICO`, `SVG`, `AVIF`): Centered image fetched as a `Blob` from the job's output endpoint and scaled to fit within viewport.
+       - **PDF**: Embedded viewer via same-origin blob/inline stream with actual page count indicator.
+       - **HTML**: Sandboxed iframe (`sandbox=""` with no scripts, no forms, and no same-origin access).
+       - **Markdown (MD)**: Rendered headings, ordered/unordered lists, fenced code blocks, inline formatting, and safe HTTP(S)/mailto links with all HTML tags escaped.
+       - **TXT**: Monospace viewer showing up to the first 200 KB, displaying `"Showing the first part of the file."` when truncated.
+       - **Other formats without compatible platforms**: Icon, display name, format, size, and `"This format opens only on your device. Use Download."`.
+     - **Online Platform Footer Row (`Open in ...`, single Download button in header)**:
+       - Single-source-of-truth registry (`config/platform-registry.config.ts`) maps compatible platforms:
+         - Documents (`DOCX`, `DOC`, `ODT`, `RTF`): `Open in Google Docs`, `Open in Word Online`.
+         - `PDF`: `Open in Google Docs` (alongside embedded PDF viewer).
+         - Spreadsheets (`XLSX`, `XLS`, `ODS`, `CSV`, `TSV`): `Open in Google Sheets`, `Open in Excel Online`.
+         - Presentations (`PPTX`, `PPT`, `ODP`): `Open in Google Slides`, `Open in PowerPoint Online`.
+         - Images, `TXT`, `MD`, `HTML`, and data/subtitle/contact/geo/`EPUB` formats: No footer row (Download once in modal header).
+       - Unconfigured platforms: Buttons stay visible, disabled, with a compact `"Setup needed"` badge beside the label (no `"Online opening isn't available yet"` footer text).
+       - Configured platform flow (`/api/file-converter/platforms/*`): Prompts consent (`"This copy is stored in your Google or Microsoft account. Acklet deletes its own copy after 1 hour."`) before first upload, verifies output SHA-256 parity against the downloaded converted file, obtains scoped OAuth token (`drive.file` for Google Drive, `Files.ReadWrite` for OneDrive), stores session tokens encrypted via AES-GCM without logging, transitions button states (`Uploading` with thin progress bar → `Opening…` → `Opened` → `Idle`, or `Failed`), opens returned `webViewLink` / `webUrl` in a new tab, and purges Acklet copies after 1 hour (`jobTtlMinutes=60`).
+   - Zero completion popups or toasts when conversion finishes.
+
+5. **Output Content Validation (No Empty Output Files)**:
+   - Every conversion validates real output content before marking a job as `DONE`:
+     - **Spreadsheets** (`XLSX`, `CSV`, `ODS`): Requires at least one table with at least one data row (header + >= 1 data row). If no table exists, fails with `"We couldn't find a table in this file, so there is nothing to put in a spreadsheet."`.
+     - **Documents** (`DOCX`, `DOC`, `ODT`, `RTF`, `HTML`, `MD`, `TXT`, `PDF`): Extracted text cannot be empty and must retain >= 80% of source words. If not, fails with `"We couldn't read enough text from this file to convert it."`.
+     - **Presentations** (`PPTX`, `ODP`): Must contain at least one slide with text or an image.
+     - **Images**: Decodes successfully and has non-zero width and height.
+   - Zero-byte or header-only files are deleted immediately (`Files.deleteIfExists(outputPath)`); failed conversions never produce a downloadable file.
+
+6. **Settings Panel & Per-File Customization**:
+   - Title: "Conversion Settings". Subtitle: "Applies to all files".
+   - Full-height sidebar container (`calc(100dvh - var(--header-height, 64px) - 2 * var(--shell-padding, 12px) - var(--shell-gap, 12px) - 36px)`, min-height 520px) matching the Image Compressor workspace layout. The inner card stretches to the bottom CTA and trust caption (`height: 100%`) without leaving awkward empty gaps.
+   - Section "CONVERT EACH FILE":
+     - Single "Apply to all ({TYPE})" custom Acklet dropdown above the list when all selected files share one type.
+     - Unified smooth-scrolling body (`.sidebar-scrollable-body`) accommodating any number of files with smooth custom scrollbar.
+     - Per-file target row:
+       - Displays format icon before the file name.
+       - File name and source format pill.
+       - "Convert to" custom Acklet dropdown (not system `<select>`), showing tested target formats with a "Recommended" badge on the right side of the recommended target.
+       - Smart upward opening (`.opens-upward`) for dropdowns positioned near the bottom of the viewport to prevent overflow clipping.
+       - Duplicate controls (Layout Fidelity, Options, Page Range, Delivery, etc.) are removed from the sidebar to eliminate clutter since each file is customized via its own modal.
+   - Primary CTA: full-width "Convert 1 file →" / "Convert N files →" with trust notice "Files are deleted automatically after 1 hour." (12px, muted).
+   - **Per-File Customize Modal**:
+     - Opened via the `sliders-horizontal` button on each card (always visible, 36x36px with 15px icon).
+     - Header: Displays source format icon, "Customize {fileName}", and prominent highlighted trajectory pill (`PDF → DOCX`).
+     - Body: Clean, compact single-line segmented controls without accordion or collapsible wrappers:
+       - **Layout Fidelity**: 3-segment single row (`Editable text` | `Balanced` | `Exact layout`).
+       - **Options**: Compact checkbox rows for "Keep embedded images" and "OCR for scanned pages".
+       - **Page Range**: Clean single-line input field.
+       - **Worksheets / Indentation / DPI / Quality / Resize**: Clean single-line segmented controls or sliders appearing only when applicable.
+       - Body is fully scrollable (`max-height: calc(85vh - 130px); overflow-y: auto;`) with smooth custom scrollbar.
+     - Footer: "Reset" (ghost) and "Done" (primary) buttons with 0.5s modal transition.
+5. **Minimal Hero Dropzone & Rotating Headline (Harmonized with Image Compressor)**:
+   - Seamless landing canvas floating against the ambient background matching Image Compressor's pixel geometry, spacing tokens, and typography:
+     - **Rotating Headline**: Dynamically rotates conversational value statements using `RotatingHeadingComponent` on a 5000ms interval with a 700ms `cubic-bezier(0.2, 0.6, 0.2, 1)` slide and 6px blur transition (pauses on hover and keyboard focus, statically displays first line under `prefers-reduced-motion`):
+       1. "Convert Word to PDF in one click."
+       2. "Turn Excel sheets into CSV."
+       3. "Make PDFs editable in Word."
+       4. "Turn slides into PDF."
+       5. "Convert images to PDF."
+     - **Combined Select Files Button Pill & Source Dropdown**:
+       - Continuous pill control (`.hero-select-control-group`) with height `48px`, border-radius `999px`, and unified hover/focus states.
+       - Left trigger: `.hero-select-btn` (icon `plus`, label `Select files`, opens file picker with registry accept list).
+       - Right trigger: `.hero-select-chevron-btn` (width `44px`, thin divider border, toggles vertical source menu).
+       - Vertical source menu (`#file-source-vertical-menu`) listing 5 sources in exact order:
+         1. `This device` (enabled, icon `monitor-smartphone`, launches file picker).
+         2. `Google Drive` (disabled, "Coming soon", official brand logo).
+         3. `Dropbox` (disabled, "Coming soon", official brand logo).
+         4. `OneDrive` (disabled, "Coming soon", official brand logo).
+         5. `Clipboard` (disabled, "Coming soon", icon `clipboard-paste`).
+     - **Helper Subtitle Line**: Positioned 12px below the button pill with typography `13.5px`, color `#64748B` (dark `#94A3B8`): `"Works with PDF, Word, Excel, PowerPoint, Images, and other formats."`.
+     - **Popular Conversions Stage**:
+       - Section label `POPULAR CONVERSIONS` (12px, 600 weight, 0.06em tracking, uppercase) positioned 32px below the helper line.
+       - 6-chip crossfade stage (`.popular-crossfade-stage`, 114px height desktop, 160px mobile) arranged in 2 rows of 3 on desktop (`repeat(3, 1fr)`, gap 12px) and 2 columns on mobile (`repeat(2, 1fr)`, gap 10px).
+       - Chip format strictly `{Source} → {Target}` (e.g., `PDF → Word`, `Word → PDF`, `Excel → CSV`, `PowerPoint → PDF`, `PDF → JPG`, `Markdown → PDF`) using registry-backed tested pairs.
+       - Synchronized 3000ms crossfade cycle with 1000ms soft fade, pausing on hover and focus.
+   - **Page Drag-and-Drop**: The entire page wrapper (`.converter-page-wrapper`) acts as the drop target with subtle accent borders on dragover; zero dashed drop cards on the landing page.
    - **Capabilities Integration**: Queries `/api/file-converter/capabilities` to determine tested targets dynamically, filtering out `not_offered` formats and displaying beta warnings with limit text for beta pairs.
    - **Multi-file handling**: Validates each file against registry capabilities; unsupported files show card-level errors while valid files proceed.
    - **Folders**: Detected and flagged with card-level message: *"Folders are not supported yet. Add the files inside."*
@@ -272,9 +423,23 @@ Every internal error is translated to a clean, helpful message before reaching t
 
 ## 5. UI/UX Specifications
 
-* **Accent Presets**: Olive dual-theme palette (`#5B7A1E` in light mode, `#A3C75A` in dark mode).
-* **Two-Panel Layout**: Left panel houses the file list and card states (Queued, Converting, Done, Failed); right panel houses conversion settings.
-* **Queued State**: Shows a "Queued" badge. When the office queue is congested, displays "Waiting for a free converter."
-* **On-Device Privacy Note**: Browser-converted files display an inline shield icon with "Processed on your device" alongside the download button.
-* **Beta Badging**: Displays a compact "Beta" pill next to experimental formats with hover/focus tooltips explaining extraction constraints in plain terms.
-* **Progress Percentage**: Progress bars track real-time progress via Server-Sent Events (`GET /api/file-converter/jobs/{id}/events`).
+* **Accent Presets**: Unified Acklet Blue (`#2563EB` light, `#3B82F6` dark) palette defined in [converter.config.ts](../client/apps/tool-file-converter/src/converter.config.ts).
+* **Two-Panel Layout**: Left panel houses the file list and card states (Queued, Converting, Done, Failed); right panel houses conversion settings (`100dvh` bounded sidebar).
+* **Preview Modal & Single-Source-of-Truth Platform Buttons**:
+  * Clicking any output tile in [file-card.component.ts](../client/apps/tool-file-converter/src/components/document-converter/file-card.component.ts) opens the preview modal within 0.5s with `Download` once in the header and compatible platforms in the footer from [platform-registry.config.ts](../client/apps/tool-file-converter/src/config/platform-registry.config.ts).
+  * Unconfigured providers display a disabled button with a `"Setup needed"` pill; images show preview + Download only; data/subtitle/contact/geo/EPUB formats display `"This format opens only on your device. Use Download."`.
+* **Scoped Navbar "Open in" Control**:
+  * Provided via [TsNavbarOpenInService](../client/packages/tool-shell/src/services/navbar-open-in.service.ts) and rendered in [ts-topbar.component.ts](../client/packages/tool-shell/src/components/topbar/ts-topbar.component.ts) ONLY for File Converter (zero markup/layout impact on Image Converter, Image Compressor, or other tools).
+  * Placed left of `Share` and `Save` in the desktop right zone (`>=900px`) without shifting Share, Save, or Theme Toggle; moves inside `.ts-nav-panel` under `<900px`.
+  * Disabled with `"Select a file first"` when no modal is open and no output card is focused/clicked; clears on `Clear`, `Remove`, `Back`, or `Convert again`.
+  * Reads stored output bytes, display name, and SHA-256 directly without re-converting or touching the original input file, guarded by once-per-session consent.
+* **Unified Motion Token**:
+  * Shared in [motion.css](../client/packages/tool-shell/src/styles/motion.css) and [tokens.css](../client/packages/tool-shell/src/styles/tokens.css) across every File Converter dropdown (`Add Files`, `Apply to all`, `Convert to`, `Download ▾`, navbar `Open in`), popover (`.ts-nav-panel`), modal (`Preview`, `Customize`, `Inaccuracy Help`), chevron (`240ms`, `rotate(180deg)`), and header tab switch (`320ms cubic-bezier(0.2, 0.8, 0.2, 1)`, `8px` horizontal slide + opacity).
+  * Open: `320ms cubic-bezier(0.2, 0.8, 0.2, 1)` (`scale(0.96) translateY(6px) → scale(1) translateY(0)` for dropdowns/popovers; `translateY(16px) → 0` for modals).
+  * Close: `240ms cubic-bezier(0.4, 0, 0.2, 1)` reverse, keeping element in the DOM until close completes (`240ms`).
+  * List stagger: `20ms` per item, capped at first 8 items.
+  * Reduced motion (`prefers-reduced-motion: reduce`): zero movement (`transform: none`), opacity transitions complete in `80ms` (`< 100ms`).
+* **Related Implementation Files**:
+  * [converter.component.ts](../client/apps/tool-file-converter/src/converter.component.ts), [converter.component.html](../client/apps/tool-file-converter/src/converter.component.html), [converter.component.css](../client/apps/tool-file-converter/src/converter.component.css)
+  * [file-list.component.ts](../client/apps/tool-file-converter/src/components/document-converter/file-list.component.ts), [conversion-settings.component.ts](../client/apps/tool-file-converter/src/components/document-converter/conversion-settings.component.ts), [customize-modal.component.ts](../client/apps/tool-file-converter/src/components/document-converter/customize-modal.component.ts)
+  * [motion-token-timing.spec.ts](../client/apps/tool-file-converter/src/motion-token-timing.spec.ts)

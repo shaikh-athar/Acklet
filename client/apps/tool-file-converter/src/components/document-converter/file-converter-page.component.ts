@@ -236,7 +236,7 @@ export class FileConverterPageComponent implements OnDestroy {
   readonly options = signal<ConversionOptions>({
     targetFormat: this.config.defaultTargetFormat,
     fidelity: this.config.defaultFidelity,
-    ocr: false,
+    ocr: true,
     keepImages: true,
     pageRange: '',
     deliveryMode: 'individual'

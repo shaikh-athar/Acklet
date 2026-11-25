@@ -1,6 +1,6 @@
 // apps/tool-file-converter/src/converter.models.ts
 
-export type ConversionStatus = 'PENDING' | 'PROCESSING' | 'COMPLETED' | 'FAILED' | 'TIMED_OUT';
+export type ConversionStatus = 'PENDING' | 'QUEUED' | 'PROCESSING' | 'COMPLETED' | 'DONE' | 'FAILED' | 'TIMED_OUT';
 
 export type FileItemStatus = 'queued' | 'uploading' | 'converting' | 'ready' | 'failed';
 
@@ -37,12 +37,15 @@ export interface StructureReport {
 
 export interface FileJobItem {
   fileId: string;
+  outputFileId?: string;
+  batchJobId?: string;
   originalFileName: string;
   sanitizedFileName: string;
   sourceFormat: string;
   targetFormat: string;
   sizeBytes: number;
   convertedSizeBytes?: number;
+  outputSha256?: string;
   status: FileItemStatus;
   progress: number;
   errorCode?: string;
@@ -79,6 +82,12 @@ export interface ConversionOptions {
   resizeHeight?: number;
   transforms?: ConversionTransforms;
   deliveryMode: 'individual' | 'zip';
+  sheetSelection?: string;
+  indentation?: string;
+  flatten?: boolean;
+  pageFit?: 'fit' | 'actual';
+  audioBitrate?: '128' | '192' | '320';
+  videoResolution?: '720p' | '1080p';
 }
 
 export interface RemoteFileJobItem {
@@ -93,6 +102,8 @@ export interface RemoteFileJobItem {
   progress: number;
   errorMessage?: string;
   downloadUrl?: string;
+  outputPageCount?: number;
+  outputSha256?: string;
   structureReport?: StructureReport;
   runtime?: 'server' | 'browser';
   tier?: 'stable' | 'beta';
@@ -100,8 +111,18 @@ export interface RemoteFileJobItem {
   queueMessage?: string;
 }
 
+export type PlatformProvider = 'google' | 'microsoft';
+export type PlatformAppId = 'msword' | 'msexcel' | 'msppt' | 'gdocs' | 'gsheets' | 'gslides';
+export type PlatformButtonState = 'idle' | 'uploading' | 'opening' | 'opened' | 'failed';
+
+export interface PlatformStatusResponse {
+  google: { configured: boolean; connected: boolean };
+  microsoft: { configured: boolean; connected: boolean };
+}
+
 export interface BatchJob {
   jobId: string;
+  version?: number;
   status: ConversionStatus;
   progress: number;
   files: RemoteFileJobItem[];

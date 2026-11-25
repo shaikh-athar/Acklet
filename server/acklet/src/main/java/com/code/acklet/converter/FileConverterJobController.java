@@ -30,6 +30,16 @@ public class FileConverterJobController {
     private final FileConverterJobService jobService;
     private final ObjectMapper objectMapper;
 
+    @Operation(summary = "Get engine health status", description = "Reports whether the document conversion engines are ready.")
+    @GetMapping(value = "/health", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<Map<String, Object>> getHealth() {
+        boolean ready = jobService.isOfficeReady();
+        return ResponseEntity.ok(Map.of(
+                "status", ready ? "ready" : "not ready",
+                "ready", ready
+        ));
+    }
+
     @Operation(summary = "Create batch conversion job", description = "Uploads up to 20 documents and initiates asynchronous conversion.")
     @PostMapping(value = "/jobs", consumes = MediaType.MULTIPART_FORM_DATA_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<BatchJob> createJob(
@@ -59,8 +69,11 @@ public class FileConverterJobController {
             }
         }
 
-        // Apply parameter overrides if supplied
-        if (targetFormat != null && !targetFormat.isBlank()) options.setTargetFormat(targetFormat);
+        // Apply parameter overrides if supplied and normalize format alias
+        if (targetFormat != null && !targetFormat.isBlank()) options.setTargetFormat(ConversionFormat.normalizeExtension(targetFormat));
+        if (options.getTargetFormat() != null && !options.getTargetFormat().isBlank()) {
+            options.setTargetFormat(ConversionFormat.normalizeExtension(options.getTargetFormat()));
+        }
         if (fidelity != null && !fidelity.isBlank()) options.setFidelity(fidelity);
         if (ocr != null) options.setOcr(ocr);
         if (keepImages != null) options.setKeepImages(keepImages);
@@ -80,7 +93,11 @@ public class FileConverterJobController {
             @Parameter(description = "Unique batch job identifier")
             @PathVariable("id") String jobId) {
         BatchJob job = jobService.getJob(jobId);
-        return ResponseEntity.ok(job);
+        return ResponseEntity.ok()
+                .cacheControl(org.springframework.http.CacheControl.noStore().mustRevalidate())
+                .header(HttpHeaders.CACHE_CONTROL, "no-store, no-cache, must-revalidate, max-age=0")
+                .header(HttpHeaders.PRAGMA, "no-cache")
+                .body(job);
     }
 
     @Operation(summary = "Download individual converted file", description = "Downloads a specific converted document from a batch job.")
@@ -89,26 +106,67 @@ public class FileConverterJobController {
             @Parameter(description = "Unique batch job identifier")
             @PathVariable("id") String jobId,
             @Parameter(description = "Unique file identifier within the job")
-            @PathVariable("fileId") String fileId) {
+            @PathVariable("fileId") String fileId,
+            @RequestParam(value = "inline", required = false, defaultValue = "false") boolean inline) {
 
         Resource resource = jobService.getConvertedFile(jobId, fileId);
-        String filename = resource.getFilename() != null ? resource.getFilename() : "converted-document";
         FileJobItem fileItem = jobService.getFileItem(jobId, fileId);
 
+        String filename;
+        if (fileItem != null && fileItem.getSanitizedFileName() != null && !fileItem.getSanitizedFileName().isBlank()) {
+            filename = fileItem.getSanitizedFileName().replaceFirst("^(out|in)-[a-zA-Z0-9]+-", "");
+        } else if (resource.getFilename() != null) {
+            filename = resource.getFilename().replaceFirst("^(out|in)-[a-zA-Z0-9]+-", "");
+        } else {
+            filename = "converted-document";
+        }
+
+        MediaType contentType = inline ? resolvePreviewMediaType(filename) : MediaType.APPLICATION_OCTET_STREAM;
+        String dispositionType = inline ? "inline" : "attachment";
+
         var responseBuilder = ResponseEntity.ok()
-                .contentType(MediaType.APPLICATION_OCTET_STREAM)
-                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + filename + "\"");
+                .contentType(contentType)
+                .header(HttpHeaders.CONTENT_DISPOSITION, dispositionType + "; filename=\"" + filename + "\"");
+
+        if (inline) {
+            responseBuilder.header("X-Frame-Options", "SAMEORIGIN");
+        }
 
         if (fileItem != null) {
+            if (fileItem.getOutputSha256() != null && !fileItem.getOutputSha256().isBlank()) {
+                responseBuilder.header("X-File-Checksum", fileItem.getOutputSha256());
+            }
             if (fileItem.getFidelityLevel() != null) {
                 responseBuilder.header("X-Fidelity-Level", fileItem.getFidelityLevel());
             }
             if (fileItem.getFidelityReasons() != null && !fileItem.getFidelityReasons().isEmpty()) {
                 responseBuilder.header("X-Fidelity-Reasons", String.join("; ", fileItem.getFidelityReasons()));
             }
+            if (fileItem.getOutputPageCount() != null) {
+                responseBuilder.header("X-Page-Count", String.valueOf(fileItem.getOutputPageCount()));
+            }
         }
 
         return responseBuilder.body(resource);
+    }
+
+    private MediaType resolvePreviewMediaType(String filename) {
+        if (filename == null) return MediaType.APPLICATION_OCTET_STREAM;
+        String lower = filename.toLowerCase();
+        if (lower.endsWith(".pdf")) return MediaType.APPLICATION_PDF;
+        if (lower.endsWith(".png")) return MediaType.IMAGE_PNG;
+        if (lower.endsWith(".jpg") || lower.endsWith(".jpeg")) return MediaType.IMAGE_JPEG;
+        if (lower.endsWith(".webp")) return MediaType.parseMediaType("image/webp");
+        if (lower.endsWith(".gif")) return MediaType.IMAGE_GIF;
+        if (lower.endsWith(".bmp")) return MediaType.parseMediaType("image/bmp");
+        if (lower.endsWith(".tiff") || lower.endsWith(".tif")) return MediaType.parseMediaType("image/tiff");
+        if (lower.endsWith(".ico")) return MediaType.parseMediaType("image/x-icon");
+        if (lower.endsWith(".svg")) return MediaType.parseMediaType("image/svg+xml");
+        if (lower.endsWith(".html") || lower.endsWith(".htm")) return MediaType.parseMediaType("text/html; charset=UTF-8");
+        if (lower.endsWith(".txt") || lower.endsWith(".md") || lower.endsWith(".markdown")) {
+            return MediaType.parseMediaType("text/plain; charset=UTF-8");
+        }
+        return MediaType.APPLICATION_OCTET_STREAM;
     }
 
     @Operation(summary = "Get document structure model", description = "Returns the versioned document model for the structure and review panel.")

@@ -66,24 +66,29 @@ export interface LineSegments {
       align-items: center;
       justify-content: center;
       width: 100%;
-      max-width: 860px;
+      max-width: 900px;
       margin: 0 auto;
       text-align: center;
-      font-size: 38px;
-      font-weight: 800;
-      letter-spacing: -0.03em;
-      line-height: 1.2;
+      font-size: var(--tool-type-display-size, 48px);
+      font-weight: var(--tool-type-display-weight, 700);
+      letter-spacing: var(--tool-type-display-tracking, -0.02em);
+      line-height: var(--tool-type-display-lh, 56px);
       color: #0F172A;
-      min-height: 52px;
+      min-height: 1.3em;
       overflow: hidden;
       cursor: default;
-      outline: none;
+      outline: none !important;
+      border: none !important;
+      box-shadow: none !important;
+      -webkit-tap-highlight-color: transparent;
     }
 
-    .rotating-heading-root:focus-visible {
-      border-radius: 8px;
-      outline: 2px solid var(--tool-accent, var(--accent, #2563EB));
-      outline-offset: 4px;
+    .rotating-heading-root:focus,
+    .rotating-heading-root:focus-visible,
+    .rotating-heading-root:active {
+      outline: none !important;
+      border: none !important;
+      box-shadow: none !important;
     }
 
     :host-context([data-theme="dark"]) .rotating-heading-root,
@@ -126,16 +131,16 @@ export interface LineSegments {
     }
 
     .heading-layer.is-entering {
-      animation: headingFadeIn 180ms ease-out forwards;
+      animation: headingSoftSlideIn 700ms cubic-bezier(0.2, 0.6, 0.2, 1) forwards;
     }
 
     .heading-layer.is-exiting {
-      animation: headingFadeOut 180ms ease-in forwards;
+      animation: headingSoftSlideOut 700ms cubic-bezier(0.2, 0.6, 0.2, 1) forwards;
     }
 
     .heading-accent {
       color: var(--tool-accent, var(--accent, #2563EB));
-      padding: 0 2px;
+      padding: 0 4px;
       display: inline;
     }
 
@@ -146,11 +151,11 @@ export interface LineSegments {
       color: var(--tool-accent, var(--accent, #3B82F6));
     }
 
-    @keyframes headingFadeIn {
+    @keyframes headingSoftSlideIn {
       from {
         opacity: 0;
-        transform: translateY(6px);
-        filter: blur(2px);
+        transform: translateY(12px);
+        filter: blur(6px);
       }
       to {
         opacity: 1;
@@ -159,7 +164,7 @@ export interface LineSegments {
       }
     }
 
-    @keyframes headingFadeOut {
+    @keyframes headingSoftSlideOut {
       from {
         opacity: 1;
         transform: translateY(0);
@@ -167,8 +172,8 @@ export interface LineSegments {
       }
       to {
         opacity: 0;
-        transform: translateY(-6px);
-        filter: blur(2px);
+        transform: translateY(-12px);
+        filter: blur(6px);
       }
     }
 
@@ -183,10 +188,12 @@ export interface LineSegments {
 
     @media (max-width: 640px) {
       .rotating-heading-root {
-        font-size: 26px;
+        font-size: clamp(19px, 5.8vw, 24px);
         line-height: 1.25;
-        min-height: 68px;
-        max-width: 320px;
+        letter-spacing: -0.02em;
+        min-height: 2.5em;
+        max-width: 340px;
+        word-break: break-word;
       }
     }
   `]
@@ -194,7 +201,7 @@ export interface LineSegments {
 export class RotatingHeadingComponent implements OnInit, OnDestroy {
   readonly headingId = input<string>('tool-hero-heading');
   readonly lines = input<HeroLine[]>(FILE_CONVERTER_HERO_LINES);
-  readonly interval = input<number>(3000);
+  readonly interval = input<number>(5000);
   readonly paused = input<boolean>(false);
 
   readonly linesList = computed<HeroLine[]>(() => {
@@ -309,7 +316,7 @@ export class RotatingHeadingComponent implements OnInit, OnDestroy {
       if (this.animTimerId) clearTimeout(this.animTimerId);
       this.animTimerId = setTimeout(() => {
         this.previousIndex.set(null);
-      }, 180);
+      }, 700);
     }, this.interval());
   }
 

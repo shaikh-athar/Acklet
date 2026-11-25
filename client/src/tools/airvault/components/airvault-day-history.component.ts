@@ -512,7 +512,7 @@ export interface SearchMatchLocation {
                 class="popover-item"
                 [class.active]="selectedCategoryFilter() === 'archive'"
                 (click)="setCategoryFilter('archive')">
-                <app-icon name="archive" class="icon-xs text-cyan"></app-icon>
+                <app-icon name="folder-archive" class="icon-xs text-cyan"></app-icon>
                 <span>Archives (.zip)</span>
               </button>
             </div>

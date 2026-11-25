@@ -1,9 +1,9 @@
 // apps/tool-file-converter/src/converter.service.ts
 import { Injectable, inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpEvent } from '@angular/common/http';
 import { Observable, timer, throwError, of } from 'rxjs';
 import { switchMap, takeWhile, catchError } from 'rxjs/operators';
-import { BatchJob, ConversionCapability, ConversionOptions, ConversionResult, StructureReport, SupportedFormatItem } from './converter.models';
+import { BatchJob, ConversionCapability, ConversionOptions, ConversionResult, PlatformAppId, PlatformProvider, PlatformStatusResponse, StructureReport, SupportedFormatItem } from './converter.models';
 
 @Injectable({
   providedIn: 'root'
@@ -78,18 +78,23 @@ export class ConverterApiService {
 
       const eventSource = new EventSource(`${this.batchBaseUrl}/jobs/${encodeURIComponent(jobId)}/events`);
 
-      eventSource.addEventListener('job-update', (event: MessageEvent) => {
+      const handleEvent = (event: MessageEvent) => {
         try {
           const job: BatchJob = JSON.parse(event.data);
           observer.next(job);
-          if (job.status === 'COMPLETED' || job.status === 'FAILED') {
+          if (job.status === 'COMPLETED' || job.status === 'DONE' || job.status === 'FAILED') {
             eventSource.close();
             observer.complete();
           }
-        } catch (err) {
+        } catch {
           // parse error
         }
-      });
+      };
+
+      eventSource.addEventListener('status', handleEvent);
+      eventSource.addEventListener('progress', handleEvent);
+      eventSource.addEventListener('job-update', handleEvent);
+      eventSource.onmessage = handleEvent;
 
       eventSource.onerror = () => {
         eventSource.close();
@@ -186,6 +191,35 @@ export class ConverterApiService {
       }
     }
     return { valid: true };
+  }
+
+  /**
+   * Checks whether online office platforms (Google Workspace, Microsoft Office Online) are configured.
+   */
+  getPlatformStatus(): Observable<PlatformStatusResponse> {
+    return this.http.get<PlatformStatusResponse>(`${this.batchBaseUrl}/platforms/status`, { withCredentials: true }).pipe(
+      catchError(() => of({
+        google: { configured: false, connected: false },
+        microsoft: { configured: false, connected: false }
+      }))
+    );
+  }
+
+  /**
+   * Uploads a converted output file to Google Drive or Microsoft OneDrive and returns an online viewer URL.
+   */
+  openInPlatform(
+    platform: PlatformProvider,
+    jobId: string,
+    fileId: string,
+    app: PlatformAppId,
+    consentAccepted: boolean
+  ): Observable<HttpEvent<{ needsAuth: boolean; authUrl?: string; url?: string; outputSha256?: string; fileName?: string; sizeBytes?: number; message?: string }>> {
+    return this.http.post<{ needsAuth: boolean; authUrl?: string; url?: string; outputSha256?: string; fileName?: string; sizeBytes?: number; message?: string }>(
+      `${this.batchBaseUrl}/platforms/${encodeURIComponent(platform)}/open`,
+      { jobId, fileId, app, consentAccepted },
+      { withCredentials: true, reportProgress: true, observe: 'events' }
+    );
   }
 
   /**

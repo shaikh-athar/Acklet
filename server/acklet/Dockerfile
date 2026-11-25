@@ -15,13 +15,16 @@ RUN sh ./mvnw package -DskipTests
 FROM eclipse-temurin:21-jre-jammy
 WORKDIR /app
 
-# Install headless LibreOffice, writer/calc/impress packages, and core typography fonts
+# Install headless LibreOffice, OCR engine (English + Hindi), and core typography fonts
 RUN apt-get update && apt-get install -y --no-install-recommends \
     libreoffice-core \
     libreoffice-writer \
     libreoffice-calc \
     libreoffice-impress \
     libreoffice-draw \
+    tesseract-ocr \
+    tesseract-ocr-eng \
+    tesseract-ocr-hin \
     fonts-dejavu-core \
     fonts-liberation \
     fonts-noto-core \

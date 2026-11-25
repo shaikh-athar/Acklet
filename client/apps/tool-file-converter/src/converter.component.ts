@@ -1,16 +1,38 @@
 // apps/tool-file-converter/src/converter.component.ts
-import { Component, ChangeDetectionStrategy, signal, computed, inject, OnInit, OnDestroy, ViewChild, ElementRef } from '@angular/core';
+import { Component, ChangeDetectionStrategy, signal, computed, inject, OnInit, OnDestroy, ViewChild, ElementRef, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { HttpEventType } from '@angular/common/http';
+import { DomSanitizer, SafeResourceUrl, SafeHtml } from '@angular/platform-browser';
 import { Subscription } from 'rxjs';
-import { TsIconComponent } from '@acklet/tool-shell';
+import { TsIconComponent, TS_ICON_MAP, TsNavbarOpenInService, NavbarOpenInContext } from '@acklet/tool-shell';
 import { RotatingHeadingComponent } from './components/rotating-heading/rotating-heading.component';
 import { FILE_CONVERTER_HERO_LINES } from './config/converter-hero-lines.config';
-import { FileJobItem, FileItemStatus, ConversionOptions, BatchJob, ConversionCapability } from './converter.models';
+import { SOURCE_ICONS, PLATFORM_ICONS } from './config/source-icons.config';
+import { getCompatiblePlatformApps, PLATFORM_APP_CATALOG, resolvePlatformIconKey } from './config/platform-registry.config';
+import {
+  FileJobItem,
+  FileItemStatus,
+  ConversionOptions,
+  BatchJob,
+  ConversionCapability,
+  PlatformAppId,
+  PlatformButtonState,
+  PlatformProvider,
+  PlatformStatusResponse
+} from './converter.models';
 import { ConverterApiService } from './converter.service';
 import { BrowserConverterService } from './services/browser-converter.service';
-import { DOCUMENT_CONVERTER_CONFIG, computeCommonTestedTargets, computeRecommendedTarget, formatDisplayLabel } from './converter.config';
+import {
+  DOCUMENT_CONVERTER_CONFIG,
+  computeCommonTestedTargets,
+  computeRecommendedTarget,
+  formatDisplayLabel,
+  FALLBACK_TESTED_TARGETS
+} from './converter.config';
 import { FileListComponent } from './components/document-converter/file-list.component';
 import { ConversionSettingsComponent } from './components/document-converter/conversion-settings.component';
+import { FileCardComponent } from './components/document-converter/file-card.component';
+import { CustomizeModalComponent } from './components/document-converter/customize-modal.component';
 
 export interface ConverterToast {
   type: 'success' | 'error' | 'warning' | 'info';
@@ -26,7 +48,9 @@ export interface ConverterToast {
     TsIconComponent,
     RotatingHeadingComponent,
     FileListComponent,
-    ConversionSettingsComponent
+    ConversionSettingsComponent,
+    FileCardComponent,
+    CustomizeModalComponent
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './converter.component.html',
@@ -39,8 +63,61 @@ export class FileConverterComponent implements OnInit, OnDestroy {
 
   @ViewChild('emptyFilePicker') emptyFilePicker?: ElementRef<HTMLInputElement>;
   @ViewChild('workspaceFilePicker') workspaceFilePicker?: ElementRef<HTMLInputElement>;
+  @ViewChild('interactiveArea') interactiveArea?: ElementRef<HTMLElement>;
+  @ViewChild('sourceMenu') sourceMenu?: ElementRef<HTMLElement>;
+  @ViewChild('selectBtn') selectBtn?: ElementRef<HTMLButtonElement>;
 
   readonly heroLines = FILE_CONVERTER_HERO_LINES;
+
+  readonly isMenuOpen = signal<boolean>(false);
+  readonly isMenuClosing = signal<boolean>(false);
+  private closeMenuTimer: any = null;
+
+  readonly availableSources = [
+    {
+      id: 'device',
+      label: 'This device',
+      ariaLabel: 'Upload from this device',
+      tooltip: 'Choose files from this device',
+      icon: 'monitor-smartphone',
+      isConfigured: true
+    },
+    {
+      id: 'drive',
+      label: 'Google Drive',
+      ariaLabel: 'Add from Google Drive',
+      tooltip: 'Coming soon',
+      logo: SOURCE_ICONS.googleDrive,
+      icon: 'hard-drive',
+      isConfigured: false
+    },
+    {
+      id: 'dropbox',
+      label: 'Dropbox',
+      ariaLabel: 'Add from Dropbox',
+      tooltip: 'Coming soon',
+      logo: SOURCE_ICONS.dropbox,
+      icon: 'folder-up',
+      isConfigured: false
+    },
+    {
+      id: 'onedrive',
+      label: 'OneDrive',
+      ariaLabel: 'Add from OneDrive',
+      tooltip: 'Coming soon',
+      logo: SOURCE_ICONS.oneDrive,
+      icon: 'cloud',
+      isConfigured: false
+    },
+    {
+      id: 'clipboard',
+      label: 'Clipboard',
+      ariaLabel: 'Paste from clipboard',
+      tooltip: 'Coming soon',
+      icon: 'clipboard-paste',
+      isConfigured: false
+    }
+  ];
 
   readonly activePickerAccept = signal<string>('');
 
@@ -67,7 +144,7 @@ export class FileConverterComponent implements OnInit, OnDestroy {
     let sourcePairs: { source: string; target: string; usage: number }[] = [];
     if (caps && caps.length > 0) {
       sourcePairs = caps
-        .filter(c => (c.status === 'tested' || c.status === 'stable') && c.tier !== 'not_offered' && c.inputType.toLowerCase() !== c.outputType.toLowerCase())
+        .filter(c => (c.status === 'tested' || c.status === 'stable') && (c.tier === 'stable' || (c.inputType.toLowerCase() === 'pdf' && c.outputType.toLowerCase() === 'docx')) && c.inputType.toLowerCase() !== c.outputType.toLowerCase())
         .map(c => ({
           source: c.inputType.toLowerCase(),
           target: c.outputType.toLowerCase(),
@@ -79,16 +156,16 @@ export class FileConverterComponent implements OnInit, OnDestroy {
     const fallbackDefaults: { source: string; target: string; usage: number }[] = [
       { source: 'pdf', target: 'docx', usage: 100 },
       { source: 'docx', target: 'pdf', usage: 99 },
-      { source: 'pdf', target: 'jpg', usage: 98 },
-      { source: 'xlsx', target: 'csv', usage: 97 },
-      { source: 'pptx', target: 'pdf', usage: 96 },
+      { source: 'xlsx', target: 'csv', usage: 98 },
+      { source: 'pptx', target: 'pdf', usage: 97 },
+      { source: 'pdf', target: 'jpg', usage: 96 },
       { source: 'md', target: 'pdf', usage: 95 },
       { source: 'json', target: 'csv', usage: 94 },
-      { source: 'srt', target: 'vtt', usage: 93 },
+      { source: 'csv', target: 'xlsx', usage: 93 },
       { source: 'xlsx', target: 'pdf', usage: 92 },
-      { source: 'csv', target: 'xlsx', usage: 91 },
-      { source: 'vcf', target: 'csv', usage: 90 },
-      { source: 'txt', target: 'pdf', usage: 85 }
+      { source: 'vcf', target: 'csv', usage: 91 },
+      { source: 'srt', target: 'vtt', usage: 90 },
+      { source: 'png', target: 'pdf', usage: 89 }
     ];
 
     const pairs = sourcePairs.length > 0 ? sourcePairs : fallbackDefaults;
@@ -122,13 +199,263 @@ export class FileConverterComponent implements OnInit, OnDestroy {
   readonly options = signal<ConversionOptions>({
     targetFormat: this.config.defaultTargetFormat,
     fidelity: this.config.defaultFidelity,
-    ocr: false,
+    ocr: true,
     keepImages: true,
     pageRange: '',
     deliveryMode: 'individual'
   });
 
   readonly isConverting = signal<boolean>(false);
+  readonly currentScreen = signal<'home' | 'working' | 'output'>('home');
+  readonly isDownloadSaveDropdownOpen = signal<boolean>(false);
+  readonly isDownloadSaveDropdownClosing = signal<boolean>(false);
+  readonly selectedOutputFileId = signal<string | null>(null);
+  private downloadMenuCloseTimer: any = null;
+
+  private readonly sanitizer = inject(DomSanitizer);
+  private readonly navbarOpenIn = inject(TsNavbarOpenInService);
+  readonly sourceIcons = SOURCE_ICONS;
+  readonly platformIcons = PLATFORM_ICONS;
+  readonly platformStatus = signal<PlatformStatusResponse>({
+    google: { configured: false, connected: false },
+    microsoft: { configured: false, connected: false }
+  });
+  readonly isGoogleDriveConfigured = false;
+  readonly isDropboxConfigured = false;
+  readonly isOneDriveConfigured = false;
+  get isGoogleDocsConfigured(): boolean { return this.platformStatus().google.configured; }
+  get isGoogleSheetsConfigured(): boolean { return this.platformStatus().google.configured; }
+  get isGoogleSlidesConfigured(): boolean { return this.platformStatus().google.configured; }
+  get isMicrosoftWordConfigured(): boolean { return this.platformStatus().microsoft.configured; }
+  get isMicrosoftExcelConfigured(): boolean { return this.platformStatus().microsoft.configured; }
+  get isMicrosoftPowerpointConfigured(): boolean { return this.platformStatus().microsoft.configured; }
+  readonly isNotionConfigured = false;
+
+  readonly hasPlatformConsent = signal<boolean>(false);
+  readonly pendingConsentAction = signal<{
+    app: PlatformAppId;
+    provider: PlatformProvider;
+    file: FileJobItem;
+    label: string;
+  } | null>(null);
+  readonly platformButtonStates = signal<Record<string, {
+    state: PlatformButtonState;
+    progress: number;
+    errorMessage?: string;
+  }>>({});
+
+  readonly selectedOutputFile = computed<FileJobItem | null>(() => {
+    const modalFile = this.previewingFile();
+    if (modalFile) {
+      return modalFile;
+    }
+    if (this.currentScreen() !== 'output') {
+      return null;
+    }
+    const selId = this.selectedOutputFileId();
+    if (!selId) {
+      return null;
+    }
+    const found = this.files().find(f => f.fileId === selId && f.status === 'ready');
+    return found ?? null;
+  });
+
+  readonly navbarOpenInContext = computed<NavbarOpenInContext>(() => {
+    const sel = this.selectedOutputFile();
+    this.platformStatus();
+    const btnStates = this.platformButtonStates();
+    const pending = this.pendingConsentAction();
+    const consentMessage =
+      'This copy is stored in your Google or Microsoft account. Acklet deletes its own copy after 1 hour.';
+
+    if (!sel) {
+      return {
+        selectedFileName: null,
+        selectedFormat: null,
+        platforms: [],
+        emptyNote: 'Select a file first',
+        pendingConsentAppId: null,
+        consentMessage,
+        onSelectPlatform: () => {},
+        onConfirmConsent: () => {},
+        onCancelConsent: () => {},
+        onDownloadSelected: () => {}
+      };
+    }
+
+    const fmt = this.getEffectiveOutputFormat(sel);
+    const opts = this.getOpenInOptions(sel);
+    const platforms = opts.map(o => {
+      const st = btnStates[o.id] || { state: 'idle' as PlatformButtonState, progress: 0 };
+      return {
+        id: o.id,
+        provider: o.provider,
+        label: o.label,
+        iconKey: PLATFORM_APP_CATALOG[o.id].iconKey,
+        configured: o.configured,
+        state: st.state,
+        progress: st.progress,
+        errorMessage: st.errorMessage
+      };
+    });
+
+    return {
+      selectedFileName: this.getOutputDisplayName(sel),
+      selectedFormat: fmt,
+      platforms,
+      emptyNote: opts.length === 0 ? 'This format opens only on your device. Use Download.' : null,
+      pendingConsentAppId: pending && pending.file.fileId === sel.fileId ? pending.app : null,
+      consentMessage,
+      onSelectPlatform: (appId: string) => this.openInOnlineApp(appId, sel),
+      onConfirmConsent: () => this.acceptPlatformConsent(),
+      onCancelConsent: () => this.cancelPlatformConsent(),
+      onDownloadSelected: () => this.downloadSingleFile(sel.fileId)
+    };
+  });
+
+  readonly hasDocumentOutput = computed<boolean>(() => {
+    return this.files().some(f => ['docx', 'doc', 'odt', 'rtf'].includes(this.getEffectiveOutputFormat(f)));
+  });
+
+  readonly hasSpreadsheetOutput = computed<boolean>(() => {
+    return this.files().some(f => ['xlsx', 'xls', 'ods', 'csv', 'tsv'].includes(this.getEffectiveOutputFormat(f)));
+  });
+
+  readonly hasPresentationOutput = computed<boolean>(() => {
+    return this.files().some(f => ['pptx', 'ppt', 'odp'].includes(this.getEffectiveOutputFormat(f)));
+  });
+
+  readonly hasTextOrMarkdownOutput = computed<boolean>(() => {
+    return this.files().some(f => ['md', 'markdown', 'txt'].includes(this.getEffectiveOutputFormat(f)));
+  });
+  readonly isOutputCopiedToClipboard = signal<boolean>(false);
+  readonly previewingFile = signal<FileJobItem | null>(null);
+  readonly isClosingPreview = signal<boolean>(false);
+  readonly isPreviewOpenInOpen = signal<boolean>(false);
+  readonly isPreviewOpenInClosing = signal<boolean>(false);
+  private previewOpenInCloseTimer: ReturnType<typeof setTimeout> | null = null;
+  readonly previewHtmlContent = signal<string>('');
+  readonly previewMarkdownContent = signal<SafeHtml>('');
+  readonly previewTextContent = signal<string>('');
+  readonly isTxtTruncated = signal<boolean>(false);
+  readonly isPreviewLoading = signal<boolean>(false);
+  readonly previewPdfPageCount = signal<number | null>(null);
+  readonly previewPdfBlobUrl = signal<string | null>(null);
+  readonly previewImageBlobUrl = signal<string | null>(null);
+  private previewReturnFocusEl: HTMLElement | null = null;
+  private closePreviewTimer: any = null;
+
+  readonly customizingFileId = signal<string | null>(null);
+  readonly customizingFile = computed<FileJobItem | null>(() => {
+    const id = this.customizingFileId();
+    return id ? this.files().find(f => f.fileId === id) || null : null;
+  });
+  readonly isCustomizeOpen = computed<boolean>(() => Boolean(this.customizingFileId()));
+
+  readonly safePreviewUrl = computed<SafeResourceUrl | null>(() => {
+    const blobUrl = this.previewPdfBlobUrl();
+    if (blobUrl) {
+      return this.sanitizer.bypassSecurityTrustResourceUrl(blobUrl);
+    }
+    const file = this.previewingFile();
+    if (!file) return null;
+    const url = this.resolveOutputDownloadUrl(file);
+    if (!url) return null;
+    return this.sanitizer.bypassSecurityTrustResourceUrl(url);
+  });
+
+  readonly completedFilesCount = computed<number>(() => {
+    return this.files().filter(f => f.status === 'ready' && Boolean(f.convertedSizeBytes || f.downloadUrl)).length;
+  });
+
+  readonly outputSearchQuery = signal<string>('');
+
+  readonly filteredOutputFiles = computed<FileJobItem[]>(() => {
+    const q = this.outputSearchQuery().toLowerCase().trim();
+    const all = this.files();
+    if (!q) return all;
+    return all.filter(f => {
+      const name = (f.originalFileName || '').toLowerCase();
+      const target = (f.customOptions?.targetFormat || f.targetFormat || '').toLowerCase();
+      const source = (f.sourceFormat || '').toLowerCase();
+      return name.includes(q) || target.includes(q) || source.includes(q);
+    });
+  });
+
+  readonly outputGroups = computed<{ name: string; files: FileJobItem[] }[]>(() => {
+    const list = this.filteredOutputFiles();
+    const docExts = new Set(['docx', 'doc', 'pdf', 'odt', 'rtf', 'txt', 'html', 'htm', 'md', 'markdown']);
+    const imgExts = new Set(['png', 'jpg', 'jpeg', 'webp', 'bmp', 'gif', 'tiff', 'svg', 'avif', 'ico']);
+    const dataExts = new Set(['xlsx', 'xls', 'csv', 'ods', 'tsv', 'json', 'yaml', 'yml', 'xml', 'vcf', 'srt', 'vtt']);
+    const presExts = new Set(['pptx', 'ppt', 'odp']);
+
+    const docs: FileJobItem[] = [];
+    const imgs: FileJobItem[] = [];
+    const data: FileJobItem[] = [];
+    const pres: FileJobItem[] = [];
+
+    for (const f of list) {
+      const target = (f.customOptions?.targetFormat || f.targetFormat || '').toLowerCase();
+      if (docExts.has(target)) docs.push(f);
+      else if (imgExts.has(target)) imgs.push(f);
+      else if (dataExts.has(target)) data.push(f);
+      else if (presExts.has(target)) pres.push(f);
+      else docs.push(f);
+    }
+
+    const groups: { name: string; files: FileJobItem[] }[] = [];
+    if (docs.length > 0) groups.push({ name: 'Documents', files: docs });
+    if (imgs.length > 0) groups.push({ name: 'Images', files: imgs });
+    if (data.length > 0) groups.push({ name: 'Data & Spreadsheets', files: data });
+    if (pres.length > 0) groups.push({ name: 'Presentations', files: pres });
+    return groups;
+  });
+
+  onOutputSearchInput(event: Event): void {
+    const val = (event.target as HTMLInputElement).value || '';
+    this.outputSearchQuery.set(val);
+  }
+
+  clearOutputSearch(): void {
+    this.outputSearchQuery.set('');
+  }
+
+  onOutputCardKeydown(event: KeyboardEvent, fileId: string): void {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      this.openPreview(fileId);
+    }
+  }
+
+  getFileFormatIconName(format?: string): string {
+    const fmt = (format || 'file').trim().toLowerCase();
+    if (fmt === 'json') return 'file-braces';
+    if (fmt === 'html' || fmt === 'htm') return 'code-xml';
+    if (fmt === 'yaml' || fmt === 'yml') return 'file-sliders';
+    if (['doc', 'docs', 'docx'].includes(fmt)) return 'file-text';
+    if (['xlsx', 'xls', 'ods', 'csv', 'tsv', 'excel'].includes(fmt)) return 'file-spreadsheet';
+    if (['pptx', 'ppt', 'odp', 'powerpoint'].includes(fmt)) return 'presentation';
+    if (['pdf', 'txt', 'odt', 'rtf', 'md', 'markdown'].includes(fmt)) return 'file-text';
+    if (['png', 'jpg', 'jpeg', 'webp', 'bmp', 'tiff', 'svg', 'avif', 'heic', 'ico', 'gif'].includes(fmt)) return 'image';
+    if (fmt === 'xml') return 'file-code';
+    return 'file';
+  }
+
+  getFormatColorClass(format?: string): string {
+    const fmt = (format || 'file').trim().toLowerCase();
+    if (fmt === 'pdf') return 'is-pdf';
+    if (['xlsx', 'xls', 'ods', 'csv', 'tsv', 'excel'].includes(fmt)) return 'is-sheet';
+    if (['pptx', 'ppt', 'odp', 'powerpoint'].includes(fmt)) return 'is-presentation';
+    if (['docx', 'doc', 'odt', 'rtf', 'txt', 'word'].includes(fmt)) return 'is-doc';
+    if (['md', 'markdown'].includes(fmt)) return 'is-markdown';
+    if (fmt === 'json') return 'is-json';
+    if (fmt === 'html' || fmt === 'htm') return 'is-html';
+    if (fmt === 'yaml' || fmt === 'yml') return 'is-yaml';
+    if (fmt === 'xml') return 'is-xml';
+    if (['png', 'jpg', 'jpeg', 'webp', 'bmp', 'gif', 'tiff', 'svg', 'avif', 'heic'].includes(fmt)) return 'is-image';
+    return 'is-neutral';
+  }
+
   readonly toast = signal<ConverterToast | null>(null);
   readonly currentBatchJobId = signal<string | null>(null);
   readonly zipDownloadUrl = signal<string | null>(null);
@@ -136,12 +463,136 @@ export class FileConverterComponent implements OnInit, OnDestroy {
   readonly isMobileSettingsOpen = signal<boolean>(false);
 
   private pollSub?: Subscription;
+  private pollTimeoutId?: any;
   private toastTimer?: any;
 
   constructor() {
     if (typeof window !== 'undefined') {
       const params = new URLSearchParams(window.location.search);
-      if (params.get('demo') === 'beta') {
+      if (params.get('demo')) {
+        this.currentScreen.set(params.get('demo') === 'output' ? 'output' : 'working');
+      }
+      if (params.get('demo') === 'output') {
+        this.files.set([
+          {
+            fileId: 'out-1',
+            originalFileName: 'Quarterly_Financial_Report_2026.docx',
+            sanitizedFileName: 'Quarterly_Financial_Report_2026',
+            sourceFormat: 'docx',
+            targetFormat: 'pdf',
+            sizeBytes: 2450000,
+            convertedSizeBytes: 2150000,
+            status: 'ready',
+            progress: 100,
+            downloadUrl: '/api/file-converter/jobs/demo/files/out-1',
+            structureReport: {
+              headingsCount: 14,
+              tablesCount: 6,
+              columnsCount: 2,
+              imagesCount: 8,
+              hasLowConfidence: false,
+              summary: '14 headings, 6 tables detected'
+            }
+          }
+        ]);
+        this.options.update(o => ({ ...o, targetFormat: 'pdf' }));
+      } else if (params.get('demo') === 'part5-png') {
+        this.currentScreen.set('output');
+        this.files.set([
+          {
+            fileId: 'png-1',
+            originalFileName: 'Project_Schematic.pdf',
+            sanitizedFileName: 'Project_Schematic',
+            sourceFormat: 'pdf',
+            targetFormat: 'png',
+            sizeBytes: 1850000,
+            convertedSizeBytes: 420000,
+            status: 'ready',
+            progress: 100,
+            downloadUrl: 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400" viewBox="0 0 600 400"><rect width="600" height="400" fill="%232563EB" rx="16"/><text x="300" y="200" fill="%23ffffff" font-size="28" font-family="sans-serif" font-weight="bold" text-anchor="middle">Project Schematic Preview</text></svg>'
+          }
+        ]);
+        this.options.update(o => ({ ...o, targetFormat: 'png' }));
+      } else if (params.get('demo') === 'part5-modal') {
+        this.currentScreen.set('output');
+        const modalPngFile: FileJobItem = {
+          fileId: 'png-1',
+          originalFileName: 'Project_Schematic.png',
+          sanitizedFileName: 'Project_Schematic',
+          sourceFormat: 'pdf',
+          targetFormat: 'png',
+          sizeBytes: 1850000,
+          convertedSizeBytes: 420000,
+          status: 'ready',
+          progress: 100,
+          downloadUrl: 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400" viewBox="0 0 600 400"><rect width="600" height="400" fill="%232563EB" rx="16"/><text x="300" y="200" fill="%23ffffff" font-size="28" font-family="sans-serif" font-weight="bold" text-anchor="middle">Project Schematic Preview</text></svg>'
+        };
+        this.files.set([modalPngFile]);
+        this.options.update(o => ({ ...o, targetFormat: 'png' }));
+        this.previewingFile.set(modalPngFile);
+      } else if (params.get('demo') === 'part5-docx') {
+        this.currentScreen.set('output');
+        this.files.set([
+          {
+            fileId: 'docx-1',
+            originalFileName: 'Employment_Agreement.pdf',
+            sanitizedFileName: 'Employment_Agreement',
+            sourceFormat: 'pdf',
+            targetFormat: 'docx',
+            sizeBytes: 1540000,
+            convertedSizeBytes: 1420000,
+            status: 'ready',
+            progress: 100,
+            downloadUrl: '/api/file-converter/jobs/demo/files/docx-1'
+          }
+        ]);
+        this.options.update(o => ({ ...o, targetFormat: 'docx' }));
+      } else if (params.get('demo') === 'part5-docx-modal') {
+        this.currentScreen.set('output');
+        const modalDocxFile: FileJobItem = {
+          fileId: 'docx-1',
+          originalFileName: 'Employment_Agreement.docx',
+          sanitizedFileName: 'Employment_Agreement',
+          sourceFormat: 'pdf',
+          targetFormat: 'docx',
+          sizeBytes: 1540000,
+          convertedSizeBytes: 1420000,
+          status: 'ready',
+          progress: 100,
+          downloadUrl: '/api/file-converter/jobs/demo/files/docx-1'
+        };
+        this.files.set([modalDocxFile]);
+        this.options.update(o => ({ ...o, targetFormat: 'docx' }));
+        this.previewingFile.set(modalDocxFile);
+      } else if (params.get('demo') === 'part5-multi') {
+        this.currentScreen.set('output');
+        this.files.set([
+          { fileId: 'm1', originalFileName: 'Financial_Report.pdf', sanitizedFileName: 'Financial_Report', sourceFormat: 'docx', targetFormat: 'pdf', sizeBytes: 2450000, convertedSizeBytes: 2150000, status: 'ready', progress: 100 },
+          { fileId: 'm2', originalFileName: 'Employment_Contract.docx', sanitizedFileName: 'Employment_Contract', sourceFormat: 'pdf', targetFormat: 'docx', sizeBytes: 1200000, convertedSizeBytes: 980000, status: 'ready', progress: 100 },
+          { fileId: 'm3', originalFileName: 'Meeting_Notes.txt', sanitizedFileName: 'Meeting_Notes', sourceFormat: 'md', targetFormat: 'txt', sizeBytes: 45000, convertedSizeBytes: 42000, status: 'ready', progress: 100 },
+          { fileId: 'm4', originalFileName: 'Architecture_Diagram.png', sanitizedFileName: 'Architecture_Diagram', sourceFormat: 'pdf', targetFormat: 'png', sizeBytes: 850000, convertedSizeBytes: 620000, status: 'ready', progress: 100 },
+          { fileId: 'm5', originalFileName: 'App_Logo.webp', sanitizedFileName: 'App_Logo', sourceFormat: 'png', targetFormat: 'webp', sizeBytes: 310000, convertedSizeBytes: 145000, status: 'ready', progress: 100 },
+          { fileId: 'm6', originalFileName: 'Product_Inventory.xlsx', sanitizedFileName: 'Product_Inventory', sourceFormat: 'csv', targetFormat: 'xlsx', sizeBytes: 420000, convertedSizeBytes: 380000, status: 'ready', progress: 100 },
+          { fileId: 'm7', originalFileName: 'Customer_Data.csv', sanitizedFileName: 'Customer_Data', sourceFormat: 'json', targetFormat: 'csv', sizeBytes: 125000, convertedSizeBytes: 89000, status: 'ready', progress: 100 },
+          { fileId: 'm8', originalFileName: 'Investor_Deck.pptx', sanitizedFileName: 'Investor_Deck', sourceFormat: 'pdf', targetFormat: 'pptx', sizeBytes: 4800000, convertedSizeBytes: 4200000, status: 'ready', progress: 100 }
+        ]);
+      } else if (params.get('demo') === 'part5-failed') {
+        this.currentScreen.set('output');
+        this.files.set([
+          {
+            fileId: 'empty-pdf-1',
+            originalFileName: 'Empty_Document.pdf',
+            sanitizedFileName: 'Empty_Document',
+            sourceFormat: 'pdf',
+            targetFormat: 'xlsx',
+            sizeBytes: 42000,
+            status: 'failed',
+            progress: 0,
+            errorMessage: "We couldn't find a table in this file, so there is nothing to put in a spreadsheet."
+          }
+        ]);
+        this.options.update(o => ({ ...o, targetFormat: 'xlsx' }));
+      } else if (params.get('demo') === 'beta') {
         this.files.set([
           {
             fileId: 'f1',
@@ -242,6 +693,41 @@ export class FileConverterComponent implements OnInit, OnDestroy {
         if (params.get('demo') === 'beta') {
           this.options.update(o => ({ ...o, targetFormat: 'md' }));
         }
+      } else if (params.get('demo') === 'phase8-zip') {
+        this.currentScreen.set('output');
+        this.files.set([
+          {
+            fileId: 'pdf-zip-1',
+            originalFileName: 'sample.pdf',
+            sanitizedFileName: 'sample.zip',
+            sourceFormat: 'pdf',
+            targetFormat: 'jpg',
+            sizeBytes: 4284,
+            convertedSizeBytes: 120032,
+            status: 'ready',
+            progress: 100,
+            downloadUrl: '/api/file-converter/jobs/demo/files/pdf-zip-1'
+          }
+        ]);
+        this.options.update(o => ({ ...o, targetFormat: 'jpg' }));
+      } else if (params.get('demo') === 'phase8-scanned') {
+        this.currentScreen.set('output');
+        this.files.set([
+          {
+            fileId: 'scanned-pdf-1',
+            originalFileName: 'scanned_sample.pdf',
+            sanitizedFileName: 'scanned_sample.rtf',
+            sourceFormat: 'pdf',
+            targetFormat: 'rtf',
+            sizeBytes: 6715,
+            convertedSizeBytes: 0,
+            status: 'failed',
+            progress: 0,
+            errorCode: 'NO_SELECTABLE_TEXT',
+            errorMessage: "This file has no selectable text, so this format can't be produced."
+          }
+        ]);
+        this.options.update(o => ({ ...o, targetFormat: 'rtf' }));
       } else if (params.get('demo') === 'pdf') {
         this.files.set([
           {
@@ -371,6 +857,23 @@ export class FileConverterComponent implements OnInit, OnDestroy {
       error: () => {}
     });
 
+    this.api.getPlatformStatus?.().subscribe({
+      next: status => {
+        if (status) {
+          this.platformStatus.set(status);
+        }
+      },
+      error: () => {}
+    });
+
+    if (typeof window !== 'undefined') {
+      try {
+        if (window.sessionStorage?.getItem('acklet_fc_platform_consent') === '1') {
+          this.hasPlatformConsent.set(true);
+        }
+      } catch {}
+    }
+
     if (typeof window !== 'undefined' && window.matchMedia) {
       const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
       this.isReducedMotion.set(mediaQuery.matches);
@@ -392,8 +895,135 @@ export class FileConverterComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.stopPopularCycle();
     this.pollSub?.unsubscribe();
+    if (this.pollTimeoutId) {
+      clearTimeout(this.pollTimeoutId);
+      this.pollTimeoutId = undefined;
+    }
     if (this.toastTimer) {
       clearTimeout(this.toastTimer);
+    }
+    if (this.closeMenuTimer) {
+      clearTimeout(this.closeMenuTimer);
+    }
+    if (this.downloadMenuCloseTimer) {
+      clearTimeout(this.downloadMenuCloseTimer);
+    }
+    if (this.closePreviewTimer) {
+      clearTimeout(this.closePreviewTimer);
+    }
+    this.navbarOpenIn.clear();
+    this.revokePdfBlobUrl();
+  }
+
+  toggleMenuFromChevron(event: Event): void {
+    event.stopPropagation();
+    event.preventDefault();
+    if (this.isMenuOpen()) {
+      this.closeMenu();
+    } else {
+      this.openMenu();
+    }
+  }
+
+  openMenu(): void {
+    if (this.closeMenuTimer) clearTimeout(this.closeMenuTimer);
+    this.isMenuClosing.set(false);
+    this.isMenuOpen.set(true);
+  }
+
+  closeMenu(immediate = false): void {
+    if (!this.isMenuOpen() && !this.isMenuClosing()) return;
+    if (immediate) {
+      if (this.closeMenuTimer) clearTimeout(this.closeMenuTimer);
+      this.isMenuClosing.set(false);
+      this.isMenuOpen.set(false);
+      return;
+    }
+    this.isMenuOpen.set(false);
+    this.isMenuClosing.set(true);
+    if (this.closeMenuTimer) clearTimeout(this.closeMenuTimer);
+    this.closeMenuTimer = setTimeout(() => {
+      this.isMenuClosing.set(false);
+      this.closeMenuTimer = null;
+    }, this.isReducedMotion() ? 80 : 240);
+  }
+
+  onSourceClick(src: typeof this.availableSources[0], event: MouseEvent): void {
+    event.stopPropagation();
+    if (!src.isConfigured) {
+      event.preventDefault();
+      return;
+    }
+    if (src.id === 'device') {
+      this.closeMenu(true);
+      this.openSelectFiles();
+    }
+  }
+
+  onPointerEnter(event: MouseEvent): void {}
+  onPointerLeave(): void {}
+  onFocusIn(): void {}
+
+  onFocusOut(event: FocusEvent): void {
+    const related = event.relatedTarget as HTMLElement | null;
+    if (related && this.interactiveArea?.nativeElement.contains(related)) {
+      return;
+    }
+    this.closeMenu();
+  }
+
+  onEscape(event: Event): void {
+    event.stopPropagation();
+    this.closeMenu(true);
+    this.selectBtn?.nativeElement.focus();
+  }
+
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event?: MouseEvent): void {
+    if (this.isMenuOpen()) {
+      const target = event?.target as HTMLElement | null;
+      const interactiveEl = this.interactiveArea?.nativeElement;
+      if (!target || !interactiveEl || !interactiveEl.contains(target)) {
+        this.closeMenu();
+      }
+    }
+
+    if (this.isDownloadSaveDropdownOpen()) {
+      const target = event?.target as HTMLElement | null;
+      if (typeof document !== 'undefined') {
+        const anchor = document.querySelector('.output-download-anchor-wrapper');
+        if (!anchor || !anchor.contains(target)) {
+          this.closeDownloadSaveDropdown();
+        }
+      }
+    }
+  }
+
+  onMenuKeydown(event: KeyboardEvent): void {
+    if (event.key === 'Escape') {
+      this.onEscape(event);
+      return;
+    }
+    const buttons = Array.from(
+      (this.sourceMenu?.nativeElement as HTMLElement)?.querySelectorAll<HTMLButtonElement>('.menu-item-btn') || []
+    );
+    if (buttons.length === 0) return;
+    const currentIndex = buttons.indexOf(document.activeElement as HTMLButtonElement);
+
+    if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      const nextIndex = currentIndex < buttons.length - 1 ? currentIndex + 1 : 0;
+      buttons[nextIndex]?.focus();
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      const prevIndex = currentIndex > 0 ? currentIndex - 1 : buttons.length - 1;
+      buttons[prevIndex]?.focus();
+    } else if (event.key === 'Home') {
+      event.preventDefault();
+      buttons[0]?.focus();
+    } else if (event.key === 'End') {
+      event.preventDefault();
+      buttons[buttons.length - 1]?.focus();
     }
   }
 
@@ -401,8 +1031,10 @@ export class FileConverterComponent implements OnInit, OnDestroy {
     this.stopPopularCycle();
     this.popularTimer = setInterval(() => {
       if (this.isPopularPaused() || this.isReducedMotion()) return;
+      const groups = this.popularGroups();
+      if (!groups || groups.length === 0) return;
       const prev = this.currentGroupIndex();
-      const next = (prev + 1) % this.popularGroups.length;
+      const next = (prev + 1) % groups.length;
       this.previousGroupIndex.set(prev);
       this.currentGroupIndex.set(next);
 
@@ -410,7 +1042,7 @@ export class FileConverterComponent implements OnInit, OnDestroy {
       this.popularAnimTimer = setTimeout(() => {
         this.previousGroupIndex.set(null);
       }, 1000);
-    }, 4000);
+    }, 3000);
   }
 
   stopPopularCycle(): void {
@@ -429,7 +1061,7 @@ export class FileConverterComponent implements OnInit, OnDestroy {
   onPopularFocusIn(): void { this.isPopularPaused.set(true); }
   onPopularFocusOut(): void { this.isPopularPaused.set(false); }
 
-  onSelectPopularPair(pair: { source: string; target: string }): void {
+  onSelectPopularPair(pair: { source: string; target: string; label: string }): void {
     this.options.update(opt => ({ ...opt, targetFormat: pair.target }));
     this.activePickerAccept.set('.' + pair.source.toLowerCase());
     this.openFilePicker();
@@ -574,19 +1206,24 @@ export class FileConverterComponent implements OnInit, OnDestroy {
           progress: 0,
           nativeFile: file,
           isExpanded: false,
-          errorCode: 'UNSUPPORTED_PAIR',
-          errorMessage: `No valid conversion target for this file format (${ext ? ext.toUpperCase() : 'Unknown'}).`
+          errorCode: 'NOT_OFFERED',
+          errorMessage: "We can't convert this format yet."
         };
         accepted.push(item);
         continue;
       }
+
+      const fileTargets = caps.filter(c => c.inputType.toLowerCase() === ext && (c.status === 'tested' || c.status === 'stable')).map(c => c.outputType.toLowerCase());
+      const availableTargets = fileTargets.length > 0 ? Array.from(new Set(fileTargets)) : (FALLBACK_TESTED_TARGETS[ext] || []);
+      const rec = computeRecommendedTarget([ext], availableTargets, caps) || (availableTargets.length > 0 ? availableTargets[0] : this.options().targetFormat);
+      const initialTarget = (rec && rec !== ext) ? rec : this.options().targetFormat;
 
       const item: FileJobItem = {
         fileId,
         originalFileName: file.name,
         sanitizedFileName: file.name,
         sourceFormat: ext,
-        targetFormat: this.options().targetFormat,
+        targetFormat: initialTarget,
         sizeBytes: file.size,
         status: 'queued',
         progress: 0,
@@ -612,27 +1249,45 @@ export class FileConverterComponent implements OnInit, OnDestroy {
       this.files.update(list => [...list, ...accepted]);
       this.screenReaderStatus.set(`${accepted.length} files added. Total: ${this.files().length} files.`);
       this.ensureValidTargetFormat();
+      if (this.currentScreen() === 'home') {
+        this.currentScreen.set('working');
+      }
     }
   }
 
   removeFile(fileId: string): void {
     this.files.update(list => list.filter(f => f.fileId !== fileId));
+    if (this.selectedOutputFileId() === fileId) {
+      this.selectedOutputFileId.set(null);
+    }
     this.screenReaderStatus.set('File removed.');
     this.ensureValidTargetFormat();
+    if (this.files().length === 0) {
+      this.currentScreen.set('home');
+    }
   }
 
   clearAll(): void {
     this.pollSub?.unsubscribe();
+    if (this.pollTimeoutId) {
+      clearTimeout(this.pollTimeoutId);
+      this.pollTimeoutId = undefined;
+    }
     this.files.set([]);
+    this.selectedOutputFileId.set(null);
+    this.previewingFile.set(null);
+    this.pendingConsentAction.set(null);
     this.isConverting.set(false);
     this.currentBatchJobId.set(null);
     this.zipDownloadUrl.set(null);
     this.screenReaderStatus.set('All files cleared.');
+    this.currentScreen.set('home');
   }
 
   retryFile(fileId: string): void {
+    if (this.isConverting()) return;
     this.files.update(list => list.map(f => f.fileId === fileId ? { ...f, status: 'queued', progress: 0, errorCode: undefined, errorMessage: undefined } : f));
-    this.startBatchConversion();
+    this.convertSingle(fileId);
   }
 
   selectAll(): void {
@@ -646,10 +1301,6 @@ export class FileConverterComponent implements OnInit, OnDestroy {
       this.showToast('info', `Removed ${failedCount} failed ${failedCount === 1 ? 'file' : 'files'}.`);
       this.ensureValidTargetFormat();
     }
-  }
-
-  downloadAllZip(): void {
-    this.startBatchConversion();
   }
 
   convertSingle(fileId: string): void {
@@ -686,23 +1337,144 @@ export class FileConverterComponent implements OnInit, OnDestroy {
             }
             return f;
           }));
+          if (prog.status === 'ready') {
+            this.currentScreen.set('output');
+          }
+        }
+      });
+    } else if (item.nativeFile) {
+      this.isConverting.set(true);
+      const opts = { ...this.options(), ...item.customOptions, targetFormat };
+      this.api.createBatchJob([item.nativeFile], opts).subscribe({
+        next: batchJob => {
+          this.currentBatchJobId.set(batchJob.jobId);
+          if (batchJob.zipDownloadUrl) {
+            this.zipDownloadUrl.set(batchJob.zipDownloadUrl);
+          }
+          this.pollServerBatchJob(batchJob.jobId);
+        },
+        error: err => {
+          this.isConverting.set(false);
+          const isUnsupported = err.status === 422 || err.error?.code === 'UNSUPPORTED_PAIR';
+          const errorCode = isUnsupported ? 'UNSUPPORTED_PAIR' : (err.error?.code || 'TEMPORARY_FAILURE');
+          const msg = isUnsupported
+            ? "This format isn't available for this file yet. Choose another format."
+            : "We couldn't finish this file. Try again in a moment.";
+          this.files.update(list => list.map(f => {
+            if (f.fileId === fileId) {
+              return {
+                ...f,
+                status: 'failed',
+                progress: 0,
+                errorCode: errorCode,
+                errorMessage: msg
+              };
+            }
+            return f;
+          }));
         }
       });
     } else {
       setTimeout(() => {
         this.files.update(list => list.map(f => f.fileId === fileId ? { ...f, status: 'ready', progress: 100 } : f));
-        this.showToast('success', `${item.originalFileName} converted.`);
+        this.currentScreen.set('output');
       }, 700);
     }
   }
 
   onChangeFormat(fileId?: string): void {
     if (typeof document !== 'undefined') {
-      const el = document.getElementById('section-convert-to');
+      const el = document.getElementById('section-convert-each-file');
       if (el) {
         el.scrollIntoView({ behavior: 'smooth', block: 'center' });
       }
     }
+  }
+
+  onOpenCustomize(fileId: string): void {
+    this.customizingFileId.set(fileId);
+  }
+
+  onCloseCustomize(): void {
+    this.customizingFileId.set(null);
+  }
+
+  onSaveFileOptions(event: { fileId: string; options: Partial<ConversionOptions> }): void {
+    this.files.update(list => list.map(f => {
+      if (f.fileId === event.fileId) {
+        return {
+          ...f,
+          customOptions: {
+            ...(f.customOptions || {}),
+            ...event.options
+          }
+        };
+      }
+      return f;
+    }));
+  }
+
+  onResetFileOptions(fileId: string): void {
+    this.files.update(list => list.map(f => {
+      if (f.fileId === fileId) {
+        return {
+          ...f,
+          customOptions: undefined
+        };
+      }
+      return f;
+    }));
+  }
+
+  onFileTargetChange(event: { fileId: string; targetFormat: string }): void {
+    const tgt = event.targetFormat.toLowerCase();
+    if (this.files().length === 1) {
+      this.options.update(o => ({ ...o, targetFormat: tgt }));
+    }
+    this.files.update(list => list.map(f => {
+      if (f.fileId === event.fileId) {
+        let custom = f.customOptions;
+        if (custom) {
+          const updated: Partial<ConversionOptions> = { ...custom, targetFormat: tgt };
+          if (!['jpg', 'jpeg', 'webp'].includes(tgt)) delete updated.quality;
+          if (!['png', 'jpg', 'jpeg', 'webp', 'bmp', 'gif', 'tiff', 'svg', 'avif'].includes(tgt)) {
+            delete updated.resizeMode;
+            delete updated.resizeDimension;
+            delete updated.resizeWidth;
+            delete updated.resizeHeight;
+            delete updated.dpi;
+          }
+          if (!['docx', 'doc', 'odt', 'rtf'].includes(tgt)) delete updated.fidelity;
+          custom = Object.keys(updated).length > 0 ? updated : undefined;
+        }
+        return {
+          ...f,
+          targetFormat: tgt,
+          customOptions: custom,
+          status: f.status === 'failed' && f.errorCode === 'UNSUPPORTED_PAIR' ? 'queued' : f.status,
+          errorCode: f.errorCode === 'UNSUPPORTED_PAIR' ? undefined : f.errorCode,
+          errorMessage: f.errorCode === 'UNSUPPORTED_PAIR' ? undefined : f.errorMessage
+        };
+      }
+      return f;
+    }));
+  }
+
+  onApplyTargetToAll(event: { sourceFormat: string; targetFormat: string }): void {
+    const src = event.sourceFormat.toLowerCase();
+    const tgt = event.targetFormat.toLowerCase();
+    this.files.update(list => list.map(f => {
+      if ((f.sourceFormat || '').toLowerCase() === src || src === '') {
+        return {
+          ...f,
+          targetFormat: tgt,
+          status: f.status === 'failed' && f.errorCode === 'UNSUPPORTED_PAIR' ? 'queued' : f.status,
+          errorCode: f.errorCode === 'UNSUPPORTED_PAIR' ? undefined : f.errorCode,
+          errorMessage: f.errorCode === 'UNSUPPORTED_PAIR' ? undefined : f.errorMessage
+        };
+      }
+      return f;
+    }));
   }
 
   private ensureValidTargetFormat(): void {
@@ -744,16 +1516,31 @@ export class FileConverterComponent implements OnInit, OnDestroy {
     if (this.files().length === 0) return;
 
     this.pollSub?.unsubscribe();
+    if (this.pollTimeoutId) {
+      clearTimeout(this.pollTimeoutId);
+      this.pollTimeoutId = undefined;
+    }
     this.isConverting.set(true);
 
     const targetFormat = this.options().targetFormat.toLowerCase();
     const pending = this.files().filter(f => f.status === 'queued' || f.status === 'failed');
 
+    const isImageOutputFromDoc = pending.some(f => {
+      const src = (f.sourceFormat || '').toLowerCase();
+      const tgt = (f.customOptions?.targetFormat || f.targetFormat || targetFormat).toLowerCase();
+      return (src === 'pdf' || src === 'docx' || src === 'pptx') && ['png', 'jpg', 'jpeg', 'webp', 'bmp', 'avif', 'tiff'].includes(tgt);
+    });
+    if (pending.length > 3 || isImageOutputFromDoc) {
+      if (this.options().deliveryMode !== 'zip') {
+        this.options.update(o => ({ ...o, deliveryMode: 'zip' }));
+      }
+    }
+
     const browserItems: FileJobItem[] = [];
     const serverItems: FileJobItem[] = [];
 
     for (const item of pending) {
-      const itemTarget = item.customOptions?.targetFormat || targetFormat;
+      const itemTarget = item.customOptions?.targetFormat || item.targetFormat || targetFormat;
       if (item.nativeFile && this.browserConverter.isBrowserPair(item.sourceFormat, itemTarget)) {
         browserItems.push(item);
       } else {
@@ -764,6 +1551,7 @@ export class FileConverterComponent implements OnInit, OnDestroy {
     if (browserItems.length === 0 && serverItems.length === 0) {
       this.files.update(list => list.map(f => ({ ...f, status: 'ready', progress: 100 })));
       this.isConverting.set(false);
+      this.currentScreen.set('output');
       return;
     }
 
@@ -773,7 +1561,7 @@ export class FileConverterComponent implements OnInit, OnDestroy {
     for (const bItem of browserItems) {
       if (!bItem.nativeFile) continue;
       this.files.update(list => list.map(f => f.fileId === bItem.fileId ? { ...f, status: 'converting', progress: 15 } : f));
-      const itemTarget = bItem.customOptions?.targetFormat || targetFormat;
+      const itemTarget = bItem.customOptions?.targetFormat || bItem.targetFormat || targetFormat;
       this.browserConverter.convertInBrowser(bItem.nativeFile, itemTarget, { ...this.options(), ...bItem.customOptions }).subscribe({
         next: prog => {
           this.files.update(list => list.map(f => {
@@ -810,7 +1598,9 @@ export class FileConverterComponent implements OnInit, OnDestroy {
           if (serverItems.length === 0 && this.files().every(f => f.status === 'ready' || f.status === 'failed')) {
             this.isConverting.set(false);
             this.screenReaderStatus.set('Conversion completed.');
-            this.showToast('success', 'Conversion completed successfully.');
+            if (this.files().some(f => f.status === 'ready')) {
+              this.currentScreen.set('output');
+            }
           }
         }
       });
@@ -824,7 +1614,7 @@ export class FileConverterComponent implements OnInit, OnDestroy {
           setTimeout(() => {
             this.files.update(list => list.map(f => ({ ...f, status: 'ready', progress: 100 })));
             this.isConverting.set(false);
-            this.showToast('success', 'Conversion completed successfully.');
+            this.currentScreen.set('output');
           }, 800);
         }
         return;
@@ -837,7 +1627,14 @@ export class FileConverterComponent implements OnInit, OnDestroy {
         return f;
       }));
 
-      this.api.createBatchJob(uploadFiles, this.options()).subscribe({
+      const effectiveBatchOptions: ConversionOptions = {
+        ...this.options(),
+        targetFormat: serverItems.length === 1 && serverItems[0].targetFormat
+          ? serverItems[0].targetFormat
+          : this.options().targetFormat
+      };
+
+      this.api.createBatchJob(uploadFiles, effectiveBatchOptions).subscribe({
         next: batchJob => {
           this.currentBatchJobId.set(batchJob.jobId);
           if (batchJob.zipDownloadUrl) {
@@ -847,15 +1644,19 @@ export class FileConverterComponent implements OnInit, OnDestroy {
         },
         error: err => {
           this.isConverting.set(false);
-          const msg = err.error?.message || 'Server conversion pipeline is currently unavailable. Retrying...';
-          this.showToast('error', msg);
+          const isUnsupported = err.status === 422 || err.error?.code === 'UNSUPPORTED_PAIR';
+          const errorCode = isUnsupported ? 'UNSUPPORTED_PAIR' : (err.error?.code || 'TEMPORARY_FAILURE');
+          const msg = isUnsupported
+            ? "This format isn't available for this file yet. Choose another format."
+            : "We couldn't finish this file. Try again in a moment.";
+          // Note: toast removed per Phase 1 specification. Error displayed on the card only.
           this.files.update(list => list.map(f => {
             if (serverItems.some(s => s.fileId === f.fileId)) {
               return {
                 ...f,
                 status: 'failed',
                 progress: 0,
-                errorCode: 'QUEUE_UNAVAILABLE',
+                errorCode: errorCode,
                 errorMessage: msg
               };
             }
@@ -868,49 +1669,932 @@ export class FileConverterComponent implements OnInit, OnDestroy {
 
   private pollServerBatchJob(jobId: string): void {
     let attempts = 0;
-    const interval = setInterval(() => {
+    let latestVersion = 0;
+
+    const stopPolling = () => {
+      if (this.pollTimeoutId) {
+        clearTimeout(this.pollTimeoutId);
+        this.pollTimeoutId = undefined;
+      }
+    };
+
+    stopPolling();
+
+    const executePoll = () => {
       attempts++;
       this.api.getBatchJob(jobId).subscribe({
         next: (job: BatchJob) => {
+          // Version check: ignore older or out-of-order responses
+          if (job.version !== undefined && job.version < latestVersion) {
+            scheduleNext();
+            return;
+          }
+          if (job.version !== undefined) {
+            latestVersion = Math.max(latestVersion, job.version);
+          }
+
           if (job.zipDownloadUrl) {
             this.zipDownloadUrl.set(job.zipDownloadUrl);
           }
 
           if (job.files && job.files.length > 0) {
-            this.files.update(list => list.map(f => {
-              const remote = job.files.find((rf: any) => rf.originalFileName === f.originalFileName);
+            this.files.update(list => list.map((f, idx) => {
+              const remote = job.files.find((rf: any) => rf.originalFileName === f.originalFileName) ||
+                             (job.files.length === 1 && list.length === 1 ? job.files[0] : (job.files[idx] || undefined));
               if (remote) {
+                const remoteStatus = (remote.status || '').toUpperCase();
                 let mappedStatus: FileItemStatus = f.status;
-                if (remote.status === 'COMPLETED') mappedStatus = 'ready';
-                else if (remote.status === 'PROCESSING') mappedStatus = 'converting';
-                else if (remote.status === 'FAILED') mappedStatus = 'failed';
+                if (remoteStatus === 'COMPLETED' || remoteStatus === 'DONE') {
+                  mappedStatus = 'ready';
+                } else if (remoteStatus === 'PROCESSING' || remoteStatus === 'PENDING' || remoteStatus === 'QUEUED') {
+                  mappedStatus = 'converting';
+                } else if (remoteStatus === 'FAILED' || remoteStatus === 'TIMED_OUT') {
+                  mappedStatus = 'failed';
+                }
+
+                // Warn user if processing exceeds typical job timeout threshold (> 15 attempts / ~20s)
+                let errorMsg = remote.errorMessage;
+                if (mappedStatus === 'converting' && attempts >= 15) {
+                  errorMsg = "This is taking longer than usual. We're still working on it.";
+                }
 
                 return {
                   ...f,
+                  outputFileId: remote.fileId || f.outputFileId,
+                  batchJobId: job.jobId || f.batchJobId,
+                  sanitizedFileName: remote.sanitizedFileName || f.sanitizedFileName,
                   status: mappedStatus,
-                  progress: remote.progress,
+                  progress: mappedStatus === 'ready' ? 100 : Math.min(remote.progress || 0, 95),
                   downloadUrl: remote.downloadUrl || f.downloadUrl,
-                  convertedSizeBytes: remote.convertedSizeBytes,
-                  errorMessage: remote.errorMessage
+                  convertedSizeBytes: remote.convertedSizeBytes || f.convertedSizeBytes,
+                  outputSha256: remote.outputSha256 ?? f.outputSha256,
+                  pageCount: remote.outputPageCount ?? f.pageCount,
+                  errorMessage: errorMsg
                 };
               }
               return f;
             }));
           }
 
-          if (job.status === 'COMPLETED' || job.status === 'FAILED' || attempts > 60) {
-            clearInterval(interval);
+          const isJobFinished = job.status === 'COMPLETED' || job.status === 'DONE' || job.status === 'FAILED';
+          const allFilesDone = this.files().length > 0 && this.files().every(f => f.status === 'ready' || f.status === 'failed');
+
+          if (isJobFinished || allFilesDone || attempts > 60) {
+            stopPolling();
             this.isConverting.set(false);
-            if (job.status === 'COMPLETED') {
-              this.showToast('success', 'Conversion completed successfully.');
+            if (this.files().some(f => f.status === 'ready')) {
+              this.currentScreen.set('output');
             }
+          } else {
+            scheduleNext();
           }
         },
         error: () => {
-          clearInterval(interval);
+          stopPolling();
           this.isConverting.set(false);
         }
       });
-    }, 1500);
+    };
+
+    const scheduleNext = () => {
+      stopPolling();
+      // Polling cadence: every 1s for the first 10 attempts (10s), then every 2s
+      const delayMs = attempts <= 10 ? 1000 : 2000;
+      this.pollTimeoutId = setTimeout(executePoll, delayMs);
+    };
+
+    scheduleNext();
+  }
+
+  toggleDownloadSaveDropdown(event: Event): void {
+    event.stopPropagation();
+    event.preventDefault();
+    if (this.isDownloadSaveDropdownOpen()) {
+      this.closeDownloadSaveDropdown();
+    } else {
+      if (this.downloadMenuCloseTimer) {
+        clearTimeout(this.downloadMenuCloseTimer);
+        this.downloadMenuCloseTimer = null;
+      }
+      this.isDownloadSaveDropdownClosing.set(false);
+      this.isDownloadSaveDropdownOpen.set(true);
+    }
+  }
+
+  closeDownloadSaveDropdown(immediate = false): void {
+    if (!this.isDownloadSaveDropdownOpen() && !this.isDownloadSaveDropdownClosing()) return;
+    if (immediate) {
+      if (this.downloadMenuCloseTimer) clearTimeout(this.downloadMenuCloseTimer);
+      this.downloadMenuCloseTimer = null;
+      this.isDownloadSaveDropdownClosing.set(false);
+      this.isDownloadSaveDropdownOpen.set(false);
+      return;
+    }
+    this.isDownloadSaveDropdownOpen.set(false);
+    this.isDownloadSaveDropdownClosing.set(true);
+    if (this.downloadMenuCloseTimer) clearTimeout(this.downloadMenuCloseTimer);
+    this.downloadMenuCloseTimer = setTimeout(() => {
+      this.isDownloadSaveDropdownClosing.set(false);
+      this.downloadMenuCloseTimer = null;
+    }, this.isReducedMotion() ? 80 : 240);
+  }
+
+  downloadAllToDevice(): void {
+    const ready = this.files().filter(f => f.status === 'ready');
+    if (ready.length === 0) return;
+    if (ready.length === 1) {
+      this.downloadSingleFile(ready[0].fileId);
+    } else {
+      this.downloadAllZip();
+    }
+  }
+
+  downloadAllZip(): void {
+    this.closeDownloadSaveDropdown(true);
+    if (this.zipDownloadUrl()) {
+      if (typeof window !== 'undefined') {
+        window.open(this.zipDownloadUrl()!, '_blank');
+      }
+      return;
+    }
+    this.downloadEachFile();
+  }
+
+  downloadEachFile(): void {
+    this.closeDownloadSaveDropdown(true);
+    const ready = this.files().filter(f => f.status === 'ready');
+    ready.forEach((file, index) => {
+      setTimeout(() => {
+        this.downloadSingleFile(file.fileId);
+      }, index * 200);
+    });
+  }
+
+  resolveOutputFileId(file: FileJobItem): string {
+    return file.outputFileId || file.fileId;
+  }
+
+  resolveOutputDownloadUrl(file: FileJobItem): string {
+    if (file.downloadUrl) {
+      return file.downloadUrl;
+    }
+    const jobId = file.batchJobId || this.currentBatchJobId();
+    if (jobId && file.outputFileId) {
+      return `/api/file-converter/jobs/${encodeURIComponent(jobId)}/files/${encodeURIComponent(file.outputFileId)}`;
+    }
+    return '';
+  }
+
+  downloadSingleFile(fileId: string): void {
+    const file = this.files().find(f => f.fileId === fileId);
+    if (!file) return;
+    const filename = this.getOutputDisplayName(file);
+    const url = this.resolveOutputDownloadUrl(file);
+    if (!url) return;
+
+    if (typeof document !== 'undefined') {
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }
+  }
+
+  onRenameFile(event: { fileId: string; newBaseName: string }): void {
+    const trimmed = event.newBaseName.trim();
+    if (!trimmed) return;
+    this.files.update(list => list.map(f => {
+      if (f.fileId === event.fileId) {
+        const ext = f.originalFileName.includes('.') ? f.originalFileName.substring(f.originalFileName.lastIndexOf('.')) : '';
+        return {
+          ...f,
+          sanitizedFileName: trimmed,
+          originalFileName: `${trimmed}${ext}`
+        };
+      }
+      return f;
+    }));
+    this.screenReaderStatus.set(`File renamed to ${trimmed}`);
+  }
+
+  goBackToWorkspace(): void {
+    this.customizingFileId.set(null);
+    this.previewingFile.set(null);
+    this.selectedOutputFileId.set(null);
+    this.pendingConsentAction.set(null);
+    this.closeDownloadSaveDropdown(true);
+    this.outputSearchQuery.set('');
+    this.files.update(list => list.map(f => ({
+      ...f,
+      status: f.status === 'ready' || f.status === 'converting' ? 'queued' : f.status,
+      progress: 0
+    })));
+    this.currentScreen.set(this.files().length > 0 ? 'working' : 'home');
+  }
+
+  goBackToMain(): void {
+    this.clearAll();
+  }
+
+  onConvertAgain(fileId?: string): void {
+    this.previewingFile.set(null);
+    this.selectedOutputFileId.set(null);
+    this.pendingConsentAction.set(null);
+    if (fileId) {
+      this.files.update(list => list.map(f => f.fileId === fileId ? { ...f, status: 'queued', progress: 0 } : f));
+    } else {
+      this.files.update(list => list.map(f => ({ ...f, status: 'queued', progress: 0 })));
+    }
+    this.currentScreen.set('working');
+  }
+
+  formatBytes(bytes?: number): string {
+    return this.api.formatBytes(bytes || 0);
+  }
+
+  private revokePdfBlobUrl(): void {
+    for (const prev of [this.previewPdfBlobUrl(), this.previewImageBlobUrl()]) {
+      if (prev && typeof URL !== 'undefined' && typeof URL.revokeObjectURL === 'function') {
+        try {
+          URL.revokeObjectURL(prev);
+        } catch {}
+      }
+    }
+    this.previewPdfBlobUrl.set(null);
+    this.previewImageBlobUrl.set(null);
+  }
+
+  private extractPdfPageCountFromBytes(buf: ArrayBuffer): number | null {
+    try {
+      const text = new TextDecoder('latin1').decode(new Uint8Array(buf));
+      const countMatches = [...text.matchAll(/\/Type\s*\/Pages\b[\s\S]{0,200}?\/Count\s+(\d+)/g)];
+      if (countMatches.length > 0) {
+        const counts = countMatches.map(m => parseInt(m[1], 10)).filter(n => !isNaN(n) && n > 0);
+        if (counts.length > 0) return Math.max(...counts);
+      }
+      const pageLeafMatches = text.match(/\/Type\s*\/Page\b(?!s)/g);
+      if (pageLeafMatches && pageLeafMatches.length > 0) {
+        return pageLeafMatches.length;
+      }
+    } catch {}
+    return null;
+  }
+
+  openPreview(fileId: string): void {
+    const file = this.files().find(f => f.fileId === fileId);
+    if (!file) return;
+    if (this.closePreviewTimer) {
+      clearTimeout(this.closePreviewTimer);
+      this.closePreviewTimer = null;
+    }
+    if (typeof document !== 'undefined') {
+      const tileEl = document.querySelector(`[data-file-id="${file.fileId}"]`) as HTMLElement | null;
+      this.previewReturnFocusEl = tileEl || (document.activeElement as HTMLElement | null);
+    }
+
+    this.revokePdfBlobUrl();
+    this.isClosingPreview.set(false);
+    this.pendingConsentAction.set(null);
+    this.platformButtonStates.set({});
+    this.previewHtmlContent.set('');
+    this.previewMarkdownContent.set('');
+    this.previewTextContent.set('');
+    this.isTxtTruncated.set(false);
+    this.previewPdfPageCount.set(file.pageCount || null);
+    this.selectedOutputFileId.set(file.fileId);
+    this.previewingFile.set(file);
+
+    if (typeof window !== 'undefined' && typeof document !== 'undefined') {
+      setTimeout(() => {
+        const closeBtn = document.querySelector('.inapp-preview-dialog .preview-close-btn') as HTMLElement | null;
+        const dialog = document.querySelector('.inapp-preview-dialog') as HTMLElement | null;
+        (closeBtn || dialog)?.focus?.();
+      }, 0);
+    }
+
+    const targetExt = this.getEffectiveOutputFormat(file);
+    const downloadEndpoint = this.resolveOutputDownloadUrl(file);
+    if (!downloadEndpoint) return;
+
+    if (targetExt === 'pdf') {
+      this.isPreviewLoading.set(true);
+      const inlineUrl = downloadEndpoint.startsWith('blob:') || downloadEndpoint.startsWith('data:')
+        ? downloadEndpoint
+        : downloadEndpoint + (downloadEndpoint.includes('?') ? '&' : '?') + 'inline=true';
+      fetch(inlineUrl)
+        .then(async res => {
+          const headerPages = res.headers?.get?.('X-Page-Count');
+          const buf = await res.arrayBuffer();
+          const parsedCount = headerPages ? parseInt(headerPages, 10) : this.extractPdfPageCountFromBytes(buf);
+          if (parsedCount && !isNaN(parsedCount)) {
+            this.previewPdfPageCount.set(parsedCount);
+          }
+          if (typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function') {
+            const pdfBlob = new Blob([buf], { type: 'application/pdf' });
+            this.previewPdfBlobUrl.set(URL.createObjectURL(pdfBlob));
+          }
+          this.isPreviewLoading.set(false);
+        })
+        .catch(() => {
+          this.isPreviewLoading.set(false);
+        });
+    } else if (['png', 'jpg', 'jpeg', 'webp', 'gif', 'bmp', 'tiff', 'ico', 'avif', 'svg'].includes(targetExt)) {
+      this.isPreviewLoading.set(true);
+      const inlineUrl = downloadEndpoint.startsWith('blob:') || downloadEndpoint.startsWith('data:')
+        ? downloadEndpoint
+        : downloadEndpoint + (downloadEndpoint.includes('?') ? '&' : '?') + 'inline=true';
+      fetch(inlineUrl)
+        .then(res => res.blob())
+        .then(blob => {
+          if (typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function') {
+            this.previewImageBlobUrl.set(URL.createObjectURL(blob));
+          }
+          this.isPreviewLoading.set(false);
+        })
+        .catch(() => {
+          this.previewImageBlobUrl.set(null);
+          this.isPreviewLoading.set(false);
+        });
+    } else if (['html', 'htm'].includes(targetExt)) {
+      this.isPreviewLoading.set(true);
+      fetch(downloadEndpoint)
+        .then(res => res.text())
+        .then(text => {
+          this.previewHtmlContent.set(text);
+          this.isPreviewLoading.set(false);
+        })
+        .catch(() => {
+          this.previewHtmlContent.set('<p>Unable to load preview.</p>');
+          this.isPreviewLoading.set(false);
+        });
+    } else if (['md', 'markdown'].includes(targetExt)) {
+      this.isPreviewLoading.set(true);
+      fetch(downloadEndpoint)
+        .then(res => res.text())
+        .then(text => {
+          const rendered = this.renderMarkdownSafely(text);
+          this.previewMarkdownContent.set(this.sanitizer.bypassSecurityTrustHtml(rendered));
+          this.isPreviewLoading.set(false);
+        })
+        .catch(() => {
+          this.previewMarkdownContent.set('');
+          this.isPreviewLoading.set(false);
+        });
+    } else if (targetExt === 'txt') {
+      this.isPreviewLoading.set(true);
+      fetch(downloadEndpoint)
+        .then(async res => {
+          const MAX_BYTES = 200 * 1024;
+          const buf = await res.arrayBuffer();
+          if (buf.byteLength > MAX_BYTES) {
+            const sliced = new TextDecoder('utf-8', { fatal: false }).decode(buf.slice(0, MAX_BYTES));
+            this.previewTextContent.set(sliced);
+            this.isTxtTruncated.set(true);
+          } else {
+            const fullText = new TextDecoder('utf-8', { fatal: false }).decode(buf);
+            this.previewTextContent.set(fullText);
+            this.isTxtTruncated.set(false);
+          }
+          this.isPreviewLoading.set(false);
+        })
+        .catch(() => {
+          this.previewTextContent.set('');
+          this.isTxtTruncated.set(false);
+          this.isPreviewLoading.set(false);
+        });
+    }
+  }
+
+  renderMarkdownSafely(raw: string): string {
+    if (!raw) return '';
+    const escapeHtml = (str: string) => str
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+
+    const formatInline = (line: string): string => {
+      let s = escapeHtml(line);
+      s = s.replace(/`([^`]+)`/g, '<code>$1</code>');
+      s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+      s = s.replace(/\*([^*]+)\*/g, '<em>$1</em>');
+      s = s.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_m, label, href) => {
+        const trimmedHref = String(href).trim();
+        if (/^(https?:\/\/|mailto:)/i.test(trimmedHref)) {
+          return `<a href="${trimmedHref}" target="_blank" rel="noopener noreferrer" style="color: var(--tool-accent, #2563EB); text-decoration: underline;">${label}</a>`;
+        }
+        return label;
+      });
+      return s;
+    };
+
+    const lines = raw.replace(/\r\n/g, '\n').split('\n');
+    const out: string[] = [];
+    let listType: 'ul' | 'ol' | null = null;
+    let inCodeBlock = false;
+    let codeLines: string[] = [];
+
+    const closeList = () => {
+      if (listType) {
+        out.push(`</${listType}>`);
+        listType = null;
+      }
+    };
+
+    for (const line of lines) {
+      if (line.trim().startsWith('```')) {
+        closeList();
+        if (!inCodeBlock) {
+          inCodeBlock = true;
+          codeLines = [];
+        } else {
+          out.push(`<pre class="md-code-block"><code>${escapeHtml(codeLines.join('\n'))}</code></pre>`);
+          inCodeBlock = false;
+          codeLines = [];
+        }
+        continue;
+      }
+
+      if (inCodeBlock) {
+        codeLines.push(line);
+        continue;
+      }
+
+      const trimmed = line.trim();
+      if (!trimmed) {
+        closeList();
+        continue;
+      }
+
+      const hMatch = /^(#{1,4})\s+(.+)$/.exec(trimmed);
+      if (hMatch) {
+        closeList();
+        const lvl = hMatch[1].length;
+        const sizes = ['1.5rem', '1.3rem', '1.12rem', '1rem'];
+        out.push(`<h${lvl} style="font-size: ${sizes[lvl - 1]}; font-weight: 600; margin: 1em 0 0.45em;">${formatInline(hMatch[2])}</h${lvl}>`);
+        continue;
+      }
+
+      const ulMatch = /^[-*]\s+(.+)$/.exec(trimmed);
+      if (ulMatch) {
+        if (listType !== 'ul') {
+          closeList();
+          listType = 'ul';
+          out.push('<ul style="margin: 0.5em 0 0.75em 1.5em; list-style-type: disc;">');
+        }
+        out.push(`<li>${formatInline(ulMatch[1])}</li>`);
+        continue;
+      }
+
+      const olMatch = /^\d+\.\s+(.+)$/.exec(trimmed);
+      if (olMatch) {
+        if (listType !== 'ol') {
+          closeList();
+          listType = 'ol';
+          out.push('<ol style="margin: 0.5em 0 0.75em 1.5em; list-style-type: decimal;">');
+        }
+        out.push(`<li>${formatInline(olMatch[1])}</li>`);
+        continue;
+      }
+
+      closeList();
+      out.push(`<p style="margin: 0.45em 0;">${formatInline(trimmed)}</p>`);
+    }
+
+    if (inCodeBlock && codeLines.length > 0) {
+      out.push(`<pre class="md-code-block"><code>${escapeHtml(codeLines.join('\n'))}</code></pre>`);
+    }
+    closeList();
+    return out.join('\n');
+  }
+
+  togglePreviewOpenIn(event?: Event): void {
+    event?.stopPropagation();
+    if (this.isPreviewOpenInOpen()) {
+      this.closePreviewOpenIn();
+    } else {
+      if (this.previewOpenInCloseTimer) clearTimeout(this.previewOpenInCloseTimer);
+      this.isPreviewOpenInClosing.set(false);
+      this.isPreviewOpenInOpen.set(true);
+    }
+  }
+
+  closePreviewOpenIn(): void {
+    if (!this.isPreviewOpenInOpen() && !this.isPreviewOpenInClosing()) return;
+    this.isPreviewOpenInOpen.set(false);
+    this.isPreviewOpenInClosing.set(true);
+    if (this.previewOpenInCloseTimer) clearTimeout(this.previewOpenInCloseTimer);
+    this.previewOpenInCloseTimer = setTimeout(() => {
+      this.isPreviewOpenInClosing.set(false);
+      this.previewOpenInCloseTimer = null;
+    }, 180);
+  }
+
+  selectPreviewOpenInOption(appId: PlatformAppId | string, configured: boolean, file: FileJobItem): void {
+    if (!configured) return;
+    this.openInOnlineApp(appId, file);
+    this.closePreviewOpenIn();
+  }
+
+  closePreview(): void {
+    this.closePreviewOpenIn();
+    if (this.isClosingPreview() || !this.previewingFile()) return;
+    const returnEl = this.previewReturnFocusEl;
+    const finishClose = () => {
+      this.revokePdfBlobUrl();
+      this.previewingFile.set(null);
+      this.pendingConsentAction.set(null);
+      this.isClosingPreview.set(false);
+      this.closePreviewTimer = null;
+      if (returnEl && typeof returnEl.focus === 'function') {
+        try {
+          returnEl.focus();
+        } catch {}
+      }
+      this.previewReturnFocusEl = null;
+    };
+
+    this.isClosingPreview.set(true);
+    this.closePreviewTimer = setTimeout(finishClose, this.isReducedMotion() ? 80 : 240);
+  }
+
+  onPreviewKeydown(event: KeyboardEvent): void {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      event.stopPropagation();
+      this.closePreview();
+      return;
+    }
+    if (event.key !== 'Tab' || typeof document === 'undefined') return;
+    const dialog = event.currentTarget as HTMLElement | null;
+    if (!dialog) return;
+    const focusables = Array.from(
+      dialog.querySelectorAll<HTMLElement>(
+        'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+      )
+    ).filter(el => el.offsetParent !== null || el === document.activeElement);
+    if (focusables.length === 0) return;
+
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+    const active = document.activeElement as HTMLElement | null;
+
+    if (event.shiftKey) {
+      if (!active || active === first || !dialog.contains(active)) {
+        event.preventDefault();
+        last.focus();
+      }
+    } else {
+      if (!active || active === last || !dialog.contains(active)) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+  }
+
+  onPreviewRequested(fileId: string): void {
+    this.openPreview(fileId);
+  }
+
+  onOutputCardSelected(fileId: string): void {
+    const file = this.files().find(f => f.fileId === fileId && f.status === 'ready');
+    if (file) {
+      this.selectedOutputFileId.set(file.fileId);
+    }
+  }
+
+  onShareCardItem(fileId: string): void {
+    const file = this.files().find(f => f.fileId === fileId);
+    if (!file) return;
+    this.showToast('success', 'File ready to share');
+  }
+
+  @HostListener('window:keydown.escape', ['$event'])
+  onEscapeKey(event?: Event): void {
+    if (this.previewingFile()) {
+      event?.preventDefault();
+      event?.stopPropagation();
+      this.closePreview();
+      return;
+    }
+    if (this.isDownloadSaveDropdownOpen()) {
+      event?.preventDefault();
+      event?.stopPropagation();
+      this.closeDownloadSaveDropdown();
+      return;
+    }
+  }
+
+  async onDownloadSaveItemClick(destination: 'device' | 'zip' | 'each' | 'drive' | 'dropbox' | 'onedrive' | 'clipboard'): Promise<void> {
+    if (destination === 'device') {
+      this.closeDownloadSaveDropdown(true);
+      this.downloadAllToDevice();
+      return;
+    }
+    if (destination === 'zip') {
+      this.closeDownloadSaveDropdown(true);
+      this.downloadAllZip();
+      return;
+    }
+    if (destination === 'each') {
+      this.closeDownloadSaveDropdown(true);
+      this.downloadEachFile();
+      return;
+    }
+    if (destination === 'drive') {
+      if (!this.isGoogleDriveConfigured) return;
+      this.closeDownloadSaveDropdown(true);
+      this.showToast('info', 'Connecting to Google Drive...');
+      return;
+    }
+    if (destination === 'dropbox') {
+      if (!this.isDropboxConfigured) return;
+      this.closeDownloadSaveDropdown(true);
+      this.showToast('info', 'Connecting to Dropbox...');
+      return;
+    }
+    if (destination === 'onedrive') {
+      if (!this.isOneDriveConfigured) return;
+      this.closeDownloadSaveDropdown(true);
+      this.showToast('info', 'Connecting to OneDrive...');
+      return;
+    }
+    if (destination === 'clipboard') {
+      this.closeDownloadSaveDropdown(true);
+      await this.copyOutputToClipboard();
+      return;
+    }
+  }
+
+  getEffectiveOutputFormat(file: FileJobItem): string {
+    if (file.sanitizedFileName?.toLowerCase().endsWith('.zip')) {
+      return 'zip';
+    }
+    return (file.customOptions?.targetFormat || file.targetFormat || file.sourceFormat || 'file').toLowerCase().trim();
+  }
+
+  getOutputDisplayName(file: FileJobItem): string {
+    const ext = this.getEffectiveOutputFormat(file);
+    const raw = (file.sanitizedFileName || file.originalFileName || 'document').replace(/^(out|in)-[a-zA-Z0-9]+-/, '');
+    const base = raw.replace(/\.[^/.]+$/, '');
+    return ext ? `${base}.${ext}` : base;
+  }
+
+  isDocFormat(file: FileJobItem): boolean {
+    const ext = this.getEffectiveOutputFormat(file);
+    return ['docx', 'doc', 'odt', 'rtf'].includes(ext);
+  }
+
+  isSpreadsheetFormat(file: FileJobItem): boolean {
+    const ext = this.getEffectiveOutputFormat(file);
+    return ['xlsx', 'xls', 'ods', 'csv', 'tsv'].includes(ext);
+  }
+
+  isPresentationFormat(file: FileJobItem): boolean {
+    const ext = this.getEffectiveOutputFormat(file);
+    return ['pptx', 'ppt', 'odp'].includes(ext);
+  }
+
+  isTextOrMarkdownFormat(file: FileJobItem): boolean {
+    const ext = this.getEffectiveOutputFormat(file);
+    return ['md', 'markdown', 'txt'].includes(ext);
+  }
+
+  private isPlatformAppConfigured(provider: PlatformProvider): boolean {
+    return provider === 'google'
+      ? this.platformStatus().google.configured
+      : this.platformStatus().microsoft.configured;
+  }
+
+  getOpenInOptions(file: FileJobItem): Array<{
+    id: PlatformAppId;
+    provider: PlatformProvider;
+    label: string;
+    iconName: string;
+    configured: boolean;
+  }> {
+    const ext = this.getEffectiveOutputFormat(file);
+    return getCompatiblePlatformApps(ext).map(spec => ({
+      id: spec.id,
+      provider: spec.provider,
+      label: spec.label,
+      iconName: resolvePlatformIconKey(spec.iconKey),
+      configured: this.isPlatformAppConfigured(spec.provider)
+    }));
+  }
+
+  hasOpenInOptions(file: FileJobItem): boolean {
+    return this.getOpenInOptions(file).length > 0;
+  }
+
+  hasAnyConfiguredOpenInOption(file: FileJobItem): boolean {
+    return this.getOpenInOptions(file).some(o => o.configured);
+  }
+
+  getPlatformButtonState(app: PlatformAppId): { state: PlatformButtonState; progress: number; errorMessage?: string } {
+    return this.platformButtonStates()[app] || { state: 'idle', progress: 0 };
+  }
+
+  private setPlatformButtonState(app: PlatformAppId, state: PlatformButtonState, progress = 0, errorMessage?: string): void {
+    this.platformButtonStates.update(curr => ({
+      ...curr,
+      [app]: { state, progress, errorMessage }
+    }));
+  }
+
+  getPlatformButtonLabel(opt: { id: PlatformAppId; label: string }): string {
+    const st = this.getPlatformButtonState(opt.id);
+    if (st.state === 'uploading') {
+      return st.progress > 0 ? `Uploading (${st.progress}%)…` : 'Uploading…';
+    }
+    if (st.state === 'opening') return 'Opening…';
+    if (st.state === 'opened') return 'Opened';
+    return opt.label;
+  }
+
+  openInOnlineApp(app: PlatformAppId | string, file: FileJobItem): void {
+    const appId = app as PlatformAppId;
+    const spec = PLATFORM_APP_CATALOG[appId];
+    if (!spec) {
+      return;
+    }
+    const provider: PlatformProvider = spec.provider;
+    if (!this.isPlatformAppConfigured(provider)) {
+      return;
+    }
+
+    if (!this.hasPlatformConsent()) {
+      this.pendingConsentAction.set({
+        app: appId,
+        provider,
+        file,
+        label: spec.label
+      });
+      return;
+    }
+
+    this.executePlatformOpen(appId, provider, file);
+  }
+
+  acceptPlatformConsent(): void {
+    const pending = this.pendingConsentAction();
+    this.hasPlatformConsent.set(true);
+    if (typeof window !== 'undefined') {
+      try {
+        window.sessionStorage?.setItem('acklet_fc_platform_consent', '1');
+      } catch {}
+    }
+    this.pendingConsentAction.set(null);
+    if (pending) {
+      this.executePlatformOpen(pending.app, pending.provider, pending.file);
+    }
+  }
+
+  cancelPlatformConsent(): void {
+    this.pendingConsentAction.set(null);
+  }
+
+  private executePlatformOpen(app: PlatformAppId, provider: PlatformProvider, file: FileJobItem, isRetryAfterAuth = false): void {
+    const jobId = file.batchJobId || this.currentBatchJobId() || '';
+    const outputFileId = this.resolveOutputFileId(file);
+    if (!jobId || !outputFileId) {
+      this.setPlatformButtonState(app, 'failed', 0, "We couldn't open this file on that service. You can still download it.");
+      return;
+    }
+
+    this.setPlatformButtonState(app, 'uploading', 5);
+    this.api.openInPlatform(provider, jobId, outputFileId, app, true).subscribe({
+      next: event => {
+        if (event.type === HttpEventType.UploadProgress && event.total) {
+          const pct = Math.min(95, Math.round((event.loaded / event.total) * 100));
+          this.setPlatformButtonState(app, 'uploading', pct);
+        } else if (event.type === HttpEventType.Response) {
+          const body = event.body;
+          if (body?.needsAuth && body.authUrl && !isRetryAfterAuth) {
+            this.launchOAuthPopup(provider, body.authUrl, () => {
+              this.executePlatformOpen(app, provider, file, true);
+            }, () => {
+              this.setPlatformButtonState(app, 'failed', 0, "We couldn't open this file on that service. You can still download it.");
+            });
+            return;
+          }
+          if (body?.url) {
+            if (file.outputSha256 && body.outputSha256 && file.outputSha256.toLowerCase() !== body.outputSha256.toLowerCase()) {
+              this.setPlatformButtonState(app, 'failed', 0, "We couldn't open this file on that service. You can still download it.");
+              return;
+            }
+            this.setPlatformButtonState(app, 'opening', 100);
+            if (typeof window !== 'undefined') {
+              window.open(body.url, '_blank', 'noopener,noreferrer');
+            }
+            this.setPlatformButtonState(app, 'opened', 100);
+            setTimeout(() => {
+              if (this.getPlatformButtonState(app).state === 'opened') {
+                this.setPlatformButtonState(app, 'idle', 0);
+              }
+            }, 600);
+            return;
+          }
+          this.setPlatformButtonState(app, 'failed', 0, "We couldn't open this file on that service. You can still download it.");
+        }
+      },
+      error: () => {
+        this.setPlatformButtonState(app, 'failed', 0, "We couldn't open this file on that service. You can still download it.");
+      }
+    });
+  }
+
+  private launchOAuthPopup(provider: PlatformProvider, authUrl: string, onSuccess: () => void, onFail: () => void): void {
+    if (typeof window === 'undefined') {
+      onFail();
+      return;
+    }
+    const popup = window.open(authUrl, 'acklet-platform-auth', 'width=540,height=680,noopener=no');
+    if (!popup) {
+      onFail();
+      return;
+    }
+
+    let settled = false;
+    const cleanup = () => {
+      window.removeEventListener('message', onMsg);
+      clearInterval(pollClosed);
+    };
+
+    const onMsg = (ev: MessageEvent) => {
+      if (ev.data?.type === 'acklet-platform-auth' && ev.data?.platform === provider) {
+        settled = true;
+        cleanup();
+        if (ev.data.ok) {
+          this.api.getPlatformStatus?.().subscribe(s => this.platformStatus.set(s));
+          onSuccess();
+        } else {
+          onFail();
+        }
+      }
+    };
+
+    const pollClosed = setInterval(() => {
+      if (popup.closed && !settled) {
+        settled = true;
+        cleanup();
+        onFail();
+      }
+    }, 400);
+
+    window.addEventListener('message', onMsg);
+  }
+
+  async copyOutputToClipboard(): Promise<void> {
+    const ready = this.files().filter(f => f.status === 'ready' && f.downloadUrl);
+    if (ready.length === 0) return;
+
+    if (ready.length === 1) {
+      const file = ready[0];
+      try {
+        const res = await fetch(file.downloadUrl!);
+        const blob = await res.blob();
+        if (blob.type === 'image/png' && typeof ClipboardItem !== 'undefined' && navigator.clipboard?.write) {
+          await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+          this.isOutputCopiedToClipboard.set(true);
+          this.showToast('success', 'Image copied to clipboard');
+          setTimeout(() => this.isOutputCopiedToClipboard.set(false), 2000);
+          return;
+        } else if (blob.type.startsWith('text/') || ['txt', 'md', 'csv', 'json'].includes(file.targetFormat?.toLowerCase() || '')) {
+          const text = await blob.text();
+          await navigator.clipboard.writeText(text);
+          this.isOutputCopiedToClipboard.set(true);
+          this.showToast('success', 'Content copied to clipboard');
+          setTimeout(() => this.isOutputCopiedToClipboard.set(false), 2000);
+          return;
+        } else {
+          const ext = file.customOptions?.targetFormat || file.targetFormat || 'bin';
+          const name = `${file.originalFileName.replace(/\.[^/.]+$/, '')}.${ext}`;
+          await navigator.clipboard.writeText(name);
+          this.isOutputCopiedToClipboard.set(true);
+          this.showToast('success', 'File name copied to clipboard');
+          setTimeout(() => this.isOutputCopiedToClipboard.set(false), 2000);
+          return;
+        }
+      } catch {
+        this.showToast('info', 'Unable to copy binary file to clipboard. Use Download.');
+      }
+    } else {
+      const names = ready.map(f => {
+        const ext = f.customOptions?.targetFormat || f.targetFormat || 'bin';
+        return `${f.originalFileName.replace(/\.[^/.]+$/, '')}.${ext}`;
+      }).join(', ');
+      try {
+        await navigator.clipboard.writeText(names);
+        this.isOutputCopiedToClipboard.set(true);
+        this.showToast('success', 'File list copied to clipboard');
+        setTimeout(() => this.isOutputCopiedToClipboard.set(false), 2000);
+      } catch {
+        this.showToast('info', 'Clipboard unavailable');
+      }
+    }
   }
 }

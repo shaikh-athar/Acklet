@@ -229,7 +229,7 @@ import {
                 <span class="spinner-sm"></span>
                 <span>Compressing ZIP ({{ zipPercent() }}%)...</span>
               } @else {
-                <ts-icon name="archive" [size]="16" />
+                <ts-icon name="folder-archive" [size]="16" />
                 <span>Download ZIP ({{ batchService.selectedCompletedItems().length }})</span>
               }
             </button>

@@ -2,12 +2,13 @@
   class="converter-page-wrapper"
   [class.is-active-workspace]="files().length > 0"
   [class.is-drag-over]="isDragOver()"
+  [class.is-output-screen]="currentScreen() === 'output'"
   (dragover)="onDragOver($event)"
   (dragleave)="onDragLeave($event)"
   (drop)="onDrop($event)"
 >
 
-  <!-- Lightweight Bottom-Center Toast Notification (Compact Pill Style matching Image Converter) -->
+  <!-- Lightweight Bottom-Center Toast Notification (for alerts and errors; no completion toasts) -->
   @if (toast(); as t) {
     <div
       class="acklet-toast"
@@ -28,29 +29,106 @@
     </div>
   }
 
-  <!-- STATE 1: MINIMAL HERO LANDING DROPZONE (When idle / files().length === 0) -->
-  @if (files().length === 0) {
+  <!-- SCREEN 1: MINIMAL HERO LANDING DROPZONE (When idle / files().length === 0) -->
+  @if (files().length === 0 || currentScreen() === 'home') {
     <div class="landing-hero-area" role="region" aria-label="File Converter landing">
       <!-- 1. Single Rotating Hero Headline -->
       <app-rotating-heading
         [headingId]="'file-converter-hero-heading'"
         [lines]="heroLines"
-        [interval]="3000"
+        [interval]="5000"
+        [paused]="files().length > 0"
         class="hero-rotating-heading"
       ></app-rotating-heading>
 
       <!-- 2. Primary Select Button & Tagline -->
       <div class="hero-action-group">
-        <button
-          type="button"
-          class="hero-select-btn"
-          (click)="openFilePicker()"
-          aria-label="Select files to convert"
+        <div
+          #interactiveArea
+          class="select-interactive-area"
+          (mouseenter)="onPointerEnter($event)"
+          (mouseleave)="onPointerLeave()"
+          (focusin)="onFocusIn()"
+          (focusout)="onFocusOut($event)"
+          (keydown.escape)="onEscape($event)"
         >
-          <ts-icon name="plus" [size]="16" class="btn-icon" />
-          <span>Select Files</span>
-        </button>
-        <p class="hero-subtitle">PDF, Word, Excel, PowerPoint, Images, and other supported formats</p>
+          <div class="select-row-container">
+            <!-- Anchor wrapper for Select files button and chevron dropdown -->
+            <div class="select-btn-anchor-wrapper">
+              <div class="hero-select-control-group">
+                <button
+                  #selectBtn
+                  type="button"
+                  class="hero-select-btn"
+                  (click)="openFilePicker()"
+                  aria-label="Select files to convert"
+                >
+                  <ts-icon name="plus" [size]="16" class="btn-icon" />
+                  <span class="btn-label-text">Select files</span>
+                </button>
+
+                <button
+                  type="button"
+                  class="hero-select-chevron-btn"
+                  (click)="toggleMenuFromChevron($event)"
+                  (keydown.enter)="toggleMenuFromChevron($event)"
+                  (keydown.space)="toggleMenuFromChevron($event); $event.preventDefault()"
+                  aria-haspopup="menu"
+                  [attr.aria-expanded]="isMenuOpen()"
+                  aria-controls="file-source-vertical-menu"
+                  aria-label="More upload options"
+                  title="More sources"
+                >
+                  <ts-icon name="chevron-down" [size]="14" class="hero-select-chevron" [class.is-rotated]="isMenuOpen()" />
+                </button>
+              </div>
+
+              <!-- Vertical Source Menu (5 options: This device, Google Drive, Dropbox, OneDrive, Clipboard) -->
+              @if (isMenuOpen() || isMenuClosing()) {
+                <div
+                  #sourceMenu
+                  id="file-source-vertical-menu"
+                  class="source-vertical-menu"
+                  [class.is-closing]="isMenuClosing()"
+                  [class.reduced-motion]="isReducedMotion()"
+                  role="menu"
+                  aria-label="File source options"
+                  (click)="$event.stopPropagation()"
+                  (keydown)="onMenuKeydown($event)"
+                >
+                  @for (src of availableSources; track src.id; let idx = $index) {
+                    <div class="menu-item-row" [style.--item-index]="idx < 8 ? idx : 7" role="none">
+                      <button
+                        type="button"
+                        class="menu-item-btn"
+                        role="menuitem"
+                        [attr.aria-label]="src.ariaLabel"
+                        [title]="src.isConfigured ? src.tooltip : 'Coming soon'"
+                        [class.is-unconfigured]="!src.isConfigured"
+                        [attr.aria-disabled]="!src.isConfigured"
+                        (click)="onSourceClick(src, $event)"
+                      >
+                        <span class="item-icon-circle">
+                          @if (src.logo) {
+                            <img [src]="src.logo" [alt]="" aria-hidden="true" class="item-brand-logo" />
+                          } @else {
+                            <ts-icon [name]="src.icon" [size]="16" />
+                          }
+                        </span>
+                        <span class="item-label">{{ src.label }}</span>
+                        @if (!src.isConfigured) {
+                          <span class="item-badge-coming-soon">Coming soon</span>
+                        }
+                      </button>
+                    </div>
+                  }
+                </div>
+              }
+            </div>
+          </div>
+        </div>
+
+        <p class="hero-subtitle">Works with PDF, Word, Excel, PowerPoint, Images, and other formats.</p>
       </div>
 
       <!-- 3. Popular Conversions Crossfade Stage (Synchronized Cycling Groups) -->
@@ -70,11 +148,9 @@
                 <button
                   type="button"
                   tabindex="-1"
-                  class="popular-pair-pill"
+                  class="popular-chip-btn"
                 >
-                  <span class="pair-source font-mono">{{ pair.source | uppercase }}</span>
-                  <span class="pair-arrow">&rarr;</span>
-                  <span class="pair-target font-mono">{{ pair.target | uppercase }}</span>
+                  <span class="popular-chip-name">{{ pair.label }}</span>
                 </button>
               }
             </div>
@@ -88,21 +164,22 @@
             @for (pair of popularGroups()[currentGroupIndex()]; track pair.source + '-' + pair.target) {
               <button
                 type="button"
-                class="popular-pair-pill"
+                class="popular-chip-btn"
                 (click)="onSelectPopularPair(pair)"
-                [title]="'Convert ' + (pair.source | uppercase) + ' to ' + (pair.target | uppercase)"
+                [title]="'Apply ' + pair.label + ' conversion preset and choose files'"
+                [attr.aria-label]="pair.label + ' conversion preset'"
               >
-                <span class="pair-source font-mono">{{ pair.source | uppercase }}</span>
-                <span class="pair-arrow">&rarr;</span>
-                <span class="pair-target font-mono">{{ pair.target | uppercase }}</span>
+                <span class="popular-chip-name">{{ pair.label }}</span>
               </button>
             }
           </div>
         </div>
       </div>
     </div>
-  } @else {
-    <!-- STATE 2: ACTIVE 2-Column Responsive Workspace Layout -->
+  }
+
+  <!-- SCREEN 2: ACTIVE 2-Column Responsive Workspace Layout -->
+  @else if (currentScreen() === 'working') {
     <div class="workspace-layout animate-fade-slide-up">
 
       <!-- LEFT COLUMN: Main Gallery Stage -->
@@ -110,15 +187,15 @@
         <app-file-list
           [files]="files()"
           [isConverting]="isConverting()"
+          [isOutputScreen]="false"
           (addFiles)="onFilesDropped($event)"
           (remove)="removeFile($event)"
           (retry)="retryFile($event)"
           (changeFormat)="onChangeFormat($event)"
           (convertSingle)="convertSingle($event)"
-          (selectAll)="selectAll()"
-          (removeFailed)="removeFailed()"
-          (downloadAllZip)="downloadAllZip()"
+          (customize)="onOpenCustomize($event)"
           (clear)="clearAll()"
+          (rename)="onRenameFile($event)"
         />
       </main>
 
@@ -132,10 +209,525 @@
           [pageRangeError]="pageRangeError()"
           [zipDownloadUrl]="zipDownloadUrl()"
           (optionsChange)="onOptionsChange($event)"
+          (fileTargetChange)="onFileTargetChange($event)"
+          (applyTargetToAll)="onApplyTargetToAll($event)"
           (convert)="startBatchConversion()"
         />
       </aside>
 
+    </div>
+  }
+
+  <!-- SCREEN 3: RESULT / OUTPUT SCREEN (After conversion, matches Image Compressor) -->
+  @else if (currentScreen() === 'output') {
+    <div class="output-screen-wrapper animate-fade-slide-up">
+      <!-- Output Header Bar -->
+      <header class="output-header-bar">
+        <div class="output-title-group">
+          <h2 class="output-title">Your files are converted.</h2>
+        </div>
+
+        <div class="output-actions-group">
+          <div class="output-primary-actions">
+            <!-- Combined Download Control Group with Chevron Dropdown -->
+            <div class="output-download-anchor-wrapper">
+              <div class="output-download-control-group">
+                <button
+                  type="button"
+                  class="output-download-main-btn"
+                  (click)="downloadAllToDevice()"
+                  aria-label="Download converted files"
+                  title="Download files"
+                >
+                  <ts-icon name="download" [size]="16" class="btn-icon" />
+                  <span class="btn-label-text">{{ completedFilesCount() > 1 ? 'Download all' : 'Download' }}</span>
+                </button>
+                <button
+                  type="button"
+                  class="output-download-chevron-btn"
+                  (click)="toggleDownloadSaveDropdown($event)"
+                  aria-haspopup="menu"
+                  [attr.aria-expanded]="isDownloadSaveDropdownOpen()"
+                  aria-controls="output-download-save-menu"
+                  aria-label="More download options"
+                  title="More download options"
+                >
+                  <ts-icon name="chevron-down" [size]="14" class="output-download-chevron-icon" [class.is-rotated]="isDownloadSaveDropdownOpen()" />
+                </button>
+              </div>
+
+              @if (isDownloadSaveDropdownOpen() || isDownloadSaveDropdownClosing()) {
+                <div
+                  id="output-download-save-menu"
+                  class="save-to-dropdown-panel"
+                  [class.is-closing]="isDownloadSaveDropdownClosing()"
+                  role="menu"
+                  aria-label="Save destinations"
+                  (click)="$event.stopPropagation()"
+                >
+                  <!-- 1. Download to device -->
+                  <button
+                    type="button"
+                    role="menuitem"
+                    class="save-dropdown-item"
+                    style="--item-index: 0"
+                    tabindex="0"
+                    (click)="onDownloadSaveItemClick('device')"
+                  >
+                    <span class="item-icon-circle">
+                      <ts-icon name="monitor-smartphone" [size]="16" />
+                    </span>
+                    <span class="item-label">Download to device</span>
+                  </button>
+
+                  <!-- 2. Download all as ZIP (Only show when there is more than 1 output!) -->
+                  @if (completedFilesCount() > 1) {
+                    <button
+                      type="button"
+                      role="menuitem"
+                      class="save-dropdown-item"
+                      style="--item-index: 1"
+                      tabindex="0"
+                      (click)="onDownloadSaveItemClick('zip')"
+                    >
+                      <span class="item-icon-circle">
+                        <ts-icon name="folder-archive" [size]="16" />
+                      </span>
+                      <span class="item-label">Download all as ZIP</span>
+                    </button>
+                  }
+
+                  <!-- 3. Download each file -->
+                  @if (completedFilesCount() > 1) {
+                    <button
+                      type="button"
+                      role="menuitem"
+                      class="save-dropdown-item"
+                      style="--item-index: 2"
+                      tabindex="0"
+                      (click)="onDownloadSaveItemClick('each')"
+                    >
+                      <span class="item-icon-circle">
+                        <ts-icon name="download" [size]="16" />
+                      </span>
+                      <span class="item-label">Download each file</span>
+                    </button>
+                  }
+
+                  <!-- 4. Google Drive -->
+                  <button
+                    type="button"
+                    role="menuitem"
+                    class="save-dropdown-item"
+                    style="--item-index: 3"
+                    [class.is-disabled]="!isGoogleDriveConfigured"
+                    [title]="!isGoogleDriveConfigured ? 'Not set up yet' : 'Save to Google Drive'"
+                    [attr.aria-disabled]="!isGoogleDriveConfigured"
+                    tabindex="0"
+                    (click)="onDownloadSaveItemClick('drive')"
+                  >
+                    <span class="item-icon-circle">
+                      <img [src]="sourceIcons.googleDrive" alt="" aria-hidden="true" class="item-brand-logo" />
+                    </span>
+                    <span class="item-label">Google Drive</span>
+                    @if (!isGoogleDriveConfigured) {
+                      <span class="not-set-up-tag">Not set up yet</span>
+                    }
+                  </button>
+
+                  <!-- 5. Dropbox -->
+                  <button
+                    type="button"
+                    role="menuitem"
+                    class="save-dropdown-item"
+                    style="--item-index: 4"
+                    [class.is-disabled]="!isDropboxConfigured"
+                    [title]="!isDropboxConfigured ? 'Not set up yet' : 'Save to Dropbox'"
+                    [attr.aria-disabled]="!isDropboxConfigured"
+                    tabindex="0"
+                    (click)="onDownloadSaveItemClick('dropbox')"
+                  >
+                    <span class="item-icon-circle">
+                      <img [src]="sourceIcons.dropbox" alt="" aria-hidden="true" class="item-brand-logo" />
+                    </span>
+                    <span class="item-label">Dropbox</span>
+                    @if (!isDropboxConfigured) {
+                      <span class="not-set-up-tag">Not set up yet</span>
+                    }
+                  </button>
+
+                  <!-- 6. OneDrive -->
+                  <button
+                    type="button"
+                    role="menuitem"
+                    class="save-dropdown-item"
+                    style="--item-index: 5"
+                    [class.is-disabled]="!isOneDriveConfigured"
+                    [title]="!isOneDriveConfigured ? 'Not set up yet' : 'Save to OneDrive'"
+                    [attr.aria-disabled]="!isOneDriveConfigured"
+                    tabindex="0"
+                    (click)="onDownloadSaveItemClick('onedrive')"
+                  >
+                    <span class="item-icon-circle">
+                      <img [src]="sourceIcons.oneDrive" alt="" aria-hidden="true" class="item-brand-logo" />
+                    </span>
+                    <span class="item-label">OneDrive</span>
+                    @if (!isOneDriveConfigured) {
+                      <span class="not-set-up-tag">Not set up yet</span>
+                    }
+                  </button>
+
+                  <div class="save-dropdown-divider" role="separator"></div>
+
+                  <!-- 7. Copy to clipboard -->
+                  <button
+                    type="button"
+                    role="menuitem"
+                    class="save-dropdown-item"
+                    style="--item-index: 6"
+                    tabindex="0"
+                    (click)="onDownloadSaveItemClick('clipboard')"
+                  >
+                    <span class="item-icon-circle">
+                      <ts-icon [name]="isOutputCopiedToClipboard() ? 'check' : 'copy'" [size]="16" />
+                    </span>
+                    <span class="item-label">{{ isOutputCopiedToClipboard() ? 'Copied to clipboard' : 'Copy to clipboard' }}</span>
+                  </button>
+                </div>
+              }
+            </div>
+          </div>
+
+          <div class="output-nav-links">
+            <button
+              type="button"
+              class="nav-text-btn"
+              (click)="goBackToMain()"
+              title="Return to main screen"
+            >
+              <ts-icon name="arrow-left" [size]="13" />
+              <span>Back</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Output Results Toolbar: Results count & Search filter (>6 items) -->
+      @if (files().length > 6) {
+        <div class="output-toolbar">
+          <div class="output-results-count font-mono">
+            <span>Showing {{ filteredOutputFiles().length }} of {{ files().length }} results</span>
+            @if (outputSearchQuery()) {
+              <button
+                type="button"
+                class="output-clear-search-btn"
+                (click)="clearOutputSearch()"
+              >
+                Show all
+              </button>
+            }
+          </div>
+
+          <div class="output-search-box">
+            <ts-icon name="search" [size]="14" class="output-search-icon" />
+            <input
+              type="text"
+              class="output-search-input"
+              [value]="outputSearchQuery()"
+              (input)="onOutputSearchInput($event)"
+              placeholder="Search converted files..."
+              aria-label="Search converted files"
+            />
+            @if (outputSearchQuery()) {
+              <button
+                type="button"
+                class="output-search-clear"
+                (click)="clearOutputSearch()"
+                aria-label="Clear search"
+              >
+                <ts-icon name="x" [size]="12" />
+              </button>
+            }
+          </div>
+        </div>
+      }
+
+      <!-- Output Gallery Grid of Result Cards (Grouped if >6 files, otherwise Flat Grid) -->
+      @if (files().length > 6) {
+        <div class="output-cards-scroll-container">
+          @for (group of outputGroups(); track group.name) {
+            <section class="output-category-group" [attr.aria-label]="group.name + ' conversions'">
+              <div class="output-category-header">
+                <h3 class="output-category-title">{{ group.name }}</h3>
+                <span class="output-category-count font-mono">{{ group.files.length }}</span>
+              </div>
+              <div class="image-gallery-grid output-cards-grid" role="list">
+                @for (file of group.files; track file.fileId) {
+                  <app-file-card
+                    [file]="file"
+                    [isOutputScreen]="true"
+                    (remove)="removeFile($event)"
+                    (retry)="retryFile($event)"
+                    (changeFormat)="onChangeFormat($event)"
+                    (rename)="onRenameFile($event)"
+                    (preview)="onPreviewRequested($event)"
+                    (tileSelect)="onOutputCardSelected($event)"
+                    (save)="downloadSingleFile($event)"
+                    (share)="onShareCardItem($event)"
+                    (convertAgain)="onConvertAgain($event)"
+                  />
+                }
+              </div>
+            </section>
+          }
+          @if (filteredOutputFiles().length === 0) {
+            <div class="output-empty-search">
+              <p>No converted files match "{{ outputSearchQuery() }}".</p>
+              <button type="button" class="nav-text-btn" (click)="clearOutputSearch()">Clear search</button>
+            </div>
+          }
+          <div class="output-cards-fade-cue" aria-hidden="true"></div>
+        </div>
+      } @else {
+        <div class="image-gallery-grid output-cards-grid" role="list" aria-label="Converted files list">
+          @for (file of filteredOutputFiles(); track file.fileId) {
+            <app-file-card
+              [file]="file"
+              [isOutputScreen]="true"
+              (remove)="removeFile($event)"
+              (retry)="retryFile($event)"
+              (changeFormat)="onChangeFormat($event)"
+              (rename)="onRenameFile($event)"
+              (preview)="onPreviewRequested($event)"
+              (tileSelect)="onOutputCardSelected($event)"
+              (save)="downloadSingleFile($event)"
+              (share)="onShareCardItem($event)"
+              (convertAgain)="onConvertAgain($event)"
+            />
+          }
+        </div>
+      }
+    </div>
+  }
+
+  <!-- IN-APP PREVIEW MODAL -->
+  @if (previewingFile(); as pFile) {
+    <div
+      class="inapp-preview-backdrop"
+      [class.is-closing]="isClosingPreview()"
+      (click)="closePreview()"
+      role="dialog"
+      aria-modal="true"
+      [attr.aria-label]="'Preview ' + getOutputDisplayName(pFile)"
+    >
+      <div
+        class="inapp-preview-dialog"
+        [class.is-closing]="isClosingPreview()"
+        (click)="$event.stopPropagation()"
+        (keydown)="onPreviewKeydown($event)"
+        tabindex="-1"
+      >
+        <!-- Modal Top Bar -->
+        <div class="inapp-preview-header">
+          <div class="preview-header-left">
+            <span class="preview-format-tag font-mono">{{ getEffectiveOutputFormat(pFile) | uppercase }}</span>
+            <span class="preview-file-title" [title]="getOutputDisplayName(pFile)">{{ getOutputDisplayName(pFile) }}</span>
+            <span class="preview-file-size font-mono">({{ formatBytes(pFile.convertedSizeBytes || pFile.sizeBytes) }})</span>
+            @if (getEffectiveOutputFormat(pFile) === 'pdf' && previewPdfPageCount(); as pageCount) {
+              <span class="preview-page-indicator font-mono">{{ pageCount }} {{ pageCount === 1 ? 'page' : 'pages' }}</span>
+            }
+          </div>
+
+          <div class="preview-header-right">
+            <!-- Open in Button side of Download in Preview -->
+            @if (hasOpenInOptions(pFile)) {
+              <div class="preview-openin-wrapper">
+                <button
+                  type="button"
+                  class="preview-action-btn preview-openin-btn"
+                  [class.is-open]="isPreviewOpenInOpen()"
+                  (click)="togglePreviewOpenIn($event)"
+                  aria-haspopup="menu"
+                  [attr.aria-expanded]="isPreviewOpenInOpen()"
+                  title="Open in compatible web app"
+                >
+                  <ts-icon name="external-link" [size]="14" />
+                  <span>Open in</span>
+                  <ts-icon name="chevron-down" [size]="12" class="preview-openin-chevron" [class.is-rotated]="isPreviewOpenInOpen()" />
+                </button>
+
+                @if (isPreviewOpenInOpen() || isPreviewOpenInClosing()) {
+                  <div
+                    class="preview-openin-dropdown"
+                    [class.is-closing]="isPreviewOpenInClosing()"
+                    role="menu"
+                    (click)="$event.stopPropagation()"
+                  >
+                    @for (opt of getOpenInOptions(pFile); track opt.id) {
+                      <button
+                        type="button"
+                        role="menuitem"
+                        class="preview-openin-item"
+                        [class.is-unconfigured]="!opt.configured"
+                        [disabled]="!opt.configured || getPlatformButtonState(opt.id).state === 'uploading' || getPlatformButtonState(opt.id).state === 'opening'"
+                        (click)="selectPreviewOpenInOption(opt.id, opt.configured, pFile)"
+                      >
+                        <ts-icon [name]="opt.iconName" [size]="18" class="preview-openin-item-icon" />
+                        <span class="preview-openin-item-label">{{ opt.label }}</span>
+                        @if (!opt.configured) {
+                          <span class="preview-setup-badge">Setup needed</span>
+                        }
+                      </button>
+                    }
+                  </div>
+                }
+              </div>
+            }
+
+            <!-- Download button -->
+            <button
+              type="button"
+              class="preview-action-btn preview-dl-btn"
+              (click)="downloadSingleFile(pFile.fileId)"
+              title="Download this file"
+            >
+              <ts-icon name="download" [size]="14" />
+              <span>Download</span>
+            </button>
+
+            <!-- Close button -->
+            <button
+              type="button"
+              class="preview-close-btn"
+              (click)="closePreview()"
+              aria-label="Close preview modal"
+              title="Close (Esc)"
+            >
+              <ts-icon name="x" [size]="18" />
+            </button>
+          </div>
+        </div>
+
+        <!-- Modal Viewer Stage -->
+        <div class="inapp-preview-stage">
+          @if (isPreviewLoading()) {
+            <div class="preview-loading-spinner font-mono">
+              <span class="spinner-circle-sm"></span>
+              <span>Loading preview...</span>
+            </div>
+          } @else if (getEffectiveOutputFormat(pFile) === 'pdf' && safePreviewUrl()) {
+            <iframe
+              [src]="safePreviewUrl()!"
+              class="preview-doc-frame"
+              title="PDF Document Preview"
+            ></iframe>
+          } @else if (['png', 'jpg', 'jpeg', 'webp', 'gif', 'svg', 'avif', 'bmp', 'ico', 'tiff'].includes(getEffectiveOutputFormat(pFile))) {
+            <div class="preview-image-container">
+              @if (previewImageBlobUrl(); as imgBlobUrl) {
+                <img
+                  [src]="imgBlobUrl"
+                  [alt]="getOutputDisplayName(pFile)"
+                  class="preview-stage-img"
+                />
+              }
+            </div>
+          } @else if (['html', 'htm'].includes(getEffectiveOutputFormat(pFile))) {
+            <iframe
+              [srcdoc]="previewHtmlContent()"
+              sandbox=""
+              class="preview-doc-frame"
+              title="HTML Document Preview"
+            ></iframe>
+          } @else if (['md', 'markdown'].includes(getEffectiveOutputFormat(pFile))) {
+            <div class="preview-markdown-container">
+              <div class="preview-markdown-content" [innerHTML]="previewMarkdownContent()"></div>
+            </div>
+          } @else if (getEffectiveOutputFormat(pFile) === 'txt') {
+            <div class="preview-txt-container font-mono">
+              <pre class="preview-txt-pre">{{ previewTextContent() }}</pre>
+              @if (isTxtTruncated()) {
+                <div class="preview-notice-banner font-mono">Showing the first part of the file.</div>
+              }
+            </div>
+          } @else {
+            <div class="preview-doc-fallback">
+              <div class="fallback-icon-wrap" [ngClass]="getFormatColorClass(getEffectiveOutputFormat(pFile))">
+                <ts-icon [name]="getFileFormatIconName(getEffectiveOutputFormat(pFile))" [size]="36" />
+              </div>
+              <h3 class="fallback-title">{{ getOutputDisplayName(pFile) }}</h3>
+              <p class="fallback-subtitle font-mono">
+                {{ formatBytes(pFile.convertedSizeBytes || pFile.sizeBytes) }} &bull; {{ getEffectiveOutputFormat(pFile) | uppercase }}
+              </p>
+              @if (!hasOpenInOptions(pFile)) {
+                <p class="preview-unsupported-message">
+                  This format opens only on your device. Use Download.
+                </p>
+              }
+            </div>
+          }
+        </div>
+
+        <!-- Consent Confirmation Banner (shown on first platform open click) -->
+        @if (pendingConsentAction(); as consent) {
+          <div class="preview-consent-bar" role="alertdialog" aria-label="Confirm online copy">
+            <p class="preview-consent-text">
+              This copy is stored in your Google or Microsoft account. Acklet deletes its own copy after 1 hour.
+            </p>
+            <div class="preview-consent-actions">
+              <button type="button" class="preview-action-btn preview-new-tab-btn" (click)="cancelPlatformConsent()">
+                Cancel
+              </button>
+              <button type="button" class="preview-action-btn preview-dl-btn" (click)="acceptPlatformConsent()">
+                Accept &amp; Continue
+              </button>
+            </div>
+          </div>
+        }
+
+        <!-- Modal Footer: Compatible platform buttons row ONLY when applicable. No Download button, no extra message. -->
+        @if (hasOpenInOptions(pFile)) {
+          <div class="inapp-preview-footer">
+            <div class="preview-openin-section" role="group" aria-label="Open in compatible platforms">
+              <div class="preview-openin-buttons">
+                @for (opt of getOpenInOptions(pFile); track opt.id) {
+                  <button
+                    type="button"
+                    class="preview-action-btn preview-app-btn"
+                    [class.is-unconfigured]="!opt.configured"
+                    [class.is-uploading]="opt.configured && getPlatformButtonState(opt.id).state === 'uploading'"
+                    [class.is-opening]="opt.configured && getPlatformButtonState(opt.id).state === 'opening'"
+                    [class.is-opened]="opt.configured && getPlatformButtonState(opt.id).state === 'opened'"
+                    [class.is-failed]="opt.configured && getPlatformButtonState(opt.id).state === 'failed'"
+                    [disabled]="!opt.configured || getPlatformButtonState(opt.id).state === 'uploading' || getPlatformButtonState(opt.id).state === 'opening'"
+                    [attr.title]="opt.label"
+                    (click)="opt.configured ? openInOnlineApp(opt.id, pFile) : null"
+                  >
+                    @if (opt.configured && (getPlatformButtonState(opt.id).state === 'uploading' || getPlatformButtonState(opt.id).state === 'opening')) {
+                      <span class="preview-btn-spinner" aria-hidden="true"></span>
+                    } @else {
+                      <ts-icon [name]="opt.iconName" [size]="20" class="preview-btn-icon" />
+                    }
+                    <span>{{ getPlatformButtonLabel(opt) }}</span>
+                    @if (!opt.configured) {
+                      <span class="platform-setup-pill">Setup needed</span>
+                    }
+                    @if (opt.configured && getPlatformButtonState(opt.id).state === 'uploading') {
+                      <span class="preview-btn-progress-track" aria-hidden="true">
+                        <span class="preview-btn-progress-fill" [style.width.%]="getPlatformButtonState(opt.id).progress"></span>
+                      </span>
+                    }
+                  </button>
+                }
+              </div>
+              @for (opt of getOpenInOptions(pFile); track opt.id) {
+                @if (getPlatformButtonState(opt.id).state === 'failed' && getPlatformButtonState(opt.id).errorMessage; as errMsg) {
+                  <span class="preview-platform-error" role="status">{{ errMsg }}</span>
+                }
+              }
+            </div>
+          </div>
+        }
+      </div>
     </div>
   }
 
@@ -158,19 +750,9 @@
 
 </div>
 
-<!-- MOBILE FIXED BOTTOM ACTION BAR (Shown when files exist on narrow screens < 600px) -->
-@if (files().length > 0) {
+<!-- MOBILE FIXED BOTTOM ACTION BAR (Shown when files exist on narrow screens < 600px, on working screen) -->
+@if (files().length > 0 && currentScreen() === 'working') {
   <div class="mobile-bottom-bar" role="toolbar" aria-label="Conversion actions">
-    <button
-      type="button"
-      class="mobile-settings-btn"
-      (click)="onChangeFormat()"
-      aria-label="Format options"
-    >
-      <ts-icon name="sliders" [size]="16" />
-      <span class="mobile-settings-label font-mono">{{ options().targetFormat | uppercase }}</span>
-    </button>
-
     <div class="mobile-primary-action-wrap">
       @if (files().length > 0 && !isConverting()) {
         <button
@@ -189,4 +771,15 @@
       }
     </div>
   </div>
+}
+
+<!-- PER-FILE CUSTOMIZE MODAL -->
+@if (customizingFile(); as file) {
+  <app-customize-modal
+    [file]="file"
+    [isOpen]="isCustomizeOpen()"
+    (saveOptions)="onSaveFileOptions($event)"
+    (resetOptions)="onResetFileOptions($event)"
+    (close)="onCloseCustomize()"
+  />
 }

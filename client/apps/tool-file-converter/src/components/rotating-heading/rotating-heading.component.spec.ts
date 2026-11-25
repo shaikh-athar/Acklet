@@ -48,13 +48,31 @@ describe('RotatingHeadingComponent Unit Tests', () => {
   it('should support FILE_CONVERTER_HERO_LINES', () => {
     const comp = createComponent(FILE_CONVERTER_HERO_LINES);
     expect(comp.linesList().length).toBe(FILE_CONVERTER_HERO_LINES.length);
-    expect(comp.currentLine().text).toContain('convert today?');
+    expect(comp.currentLine().text).toContain('Convert Word to PDF');
   });
 
   it('should support IMAGE_CONVERTER_HERO_LINES', () => {
     const comp = createComponent(IMAGE_CONVERTER_HERO_LINES);
     expect(comp.linesList().length).toBe(IMAGE_CONVERTER_HERO_LINES.length);
     expect(comp.currentLine().text).toContain('convert today?');
+  });
+
+  it('should pause rotation on mouseenter and resume on mouseleave', () => {
+    const comp = createComponent();
+    expect(comp.isInteractionPaused()).toBe(false);
+    comp.onMouseEnter();
+    expect(comp.isInteractionPaused()).toBe(true);
+    comp.onMouseLeave();
+    expect(comp.isInteractionPaused()).toBe(false);
+  });
+
+  it('should pause rotation on focusin and resume on focusout', () => {
+    const comp = createComponent();
+    expect(comp.isInteractionPaused()).toBe(false);
+    comp.onFocusIn();
+    expect(comp.isInteractionPaused()).toBe(true);
+    comp.onFocusOut();
+    expect(comp.isInteractionPaused()).toBe(false);
   });
 });
 

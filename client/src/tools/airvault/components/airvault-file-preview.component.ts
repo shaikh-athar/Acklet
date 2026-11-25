@@ -218,7 +218,7 @@ export interface ArchiveFileEntry {
             </div>
           } @else {
             <div class="generic-meta-card" [style.transform]="'scale(' + zoomLevel() + ')'">
-              <div class="meta-icon-box archive-accent"><app-icon name="archive" class="icon-lg"></app-icon></div>
+              <div class="meta-icon-box archive-accent"><app-icon name="folder-archive" class="icon-lg"></app-icon></div>
               <span class="meta-file-title">@for (part of getHighlightParts(item().content.filename || 'Compressed Archive', searchHighlightQuery()); track $index) {@if (part.isMatch) {<mark class="av-search-match" [class.current-match]="part.isCurrent">{{ part.text }}</mark>} @else {{{ part.text }}}}</span>
               <span class="meta-file-details">{{ formatBytes(item().content.byteSize) }} · Compressed Archive</span>
               <p class="meta-desc">Encrypted archive package. Click Download to extract on your machine.</p>

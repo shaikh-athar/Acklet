@@ -1,0 +1,21 @@
+# Acklet File Converter Specification
+
+The Acklet File Converter is a high-performance, privacy-focused transformation service designed to convert documents, spreadsheets, data structures, and media assets between formats seamlessly.
+
+## Key Principles
+- Precision fidelity: preserving layout, formatting, fonts, and data integrity across document formats.
+- Complete privacy: files are processed locally and purged immediately after the session lifecycle.
+- Zero synthetic fallbacks: all converted outputs are produced directly from real user content.
+- Strict format compliance: every generated document matches its official specification and magic bytes.
+
+## Supported Feature Highlights
+1. Multi-format office document transformation (DOCX, PDF, RTF, ODT, HTML, Markdown).
+2. Data interchange normalization (JSON, YAML, XML, CSV, TSV).
+3. Subtitle timing alignment and conversion (SRT, VTT).
+4. Vector graphic and high-resolution rasterization (SVG, PNG, JPEG, WEBP).
+5. Comprehensive text extraction and semantic paragraph restructuring.
+
+## Architectural Architecture Overview
+The platform utilizes an asynchronous distributed pipeline orchestrated by Spring Boot and RabbitMQ messaging channels. Documents uploaded via the client application undergo structural inspection, integrity checksumming, and dispatch to dedicated worker pools. The rendering subsystem ensures that every paragraph, table cell, heading hierarchy, and list structure from the source document is accurately reflected in the destination file format.
+
+Acklet File Converter delivers uncompromising quality for developers and enterprise teams worldwide. Ensure that every output is fully readable, properly encoded, and preserves the semantic integrity of the original source document without any synthetic boilerplate or truncated content.
