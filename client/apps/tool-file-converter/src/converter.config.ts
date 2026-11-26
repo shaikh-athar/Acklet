@@ -138,7 +138,8 @@ export const TARGET_FORMAT_METADATA: Record<string, { label: string; description
 
 export const FALLBACK_TESTED_TARGETS: Record<string, string[]> = {
   pdf: ['docx', 'doc', 'md', 'html', 'xlsx', 'csv', 'pptx', 'txt', 'png', 'jpg', 'odt', 'rtf'],
-  docx: ['pdf', 'doc', 'md', 'html', 'txt', 'odt', 'rtf'],
+  docx: ['pdf', 'odt', 'rtf', 'txt', 'md', 'html'],
+  doc: ['pdf', 'docx', 'odt', 'rtf', 'txt', 'html'],
   odt: ['pdf', 'docx', 'txt', 'rtf'],
   rtf: ['pdf', 'docx', 'txt'],
   txt: ['pdf'],
@@ -148,7 +149,7 @@ export const FALLBACK_TESTED_TARGETS: Record<string, string[]> = {
   ods: ['pdf', 'xlsx'],
   csv: ['pdf', 'xlsx'],
   tsv: ['pdf', 'xlsx'],
-  pptx: ['pdf', 'txt', 'png', 'jpg', 'odp'],
+  pptx: ['pdf', 'png', 'jpg', 'txt', 'odt', 'odp'],
   odp: ['pdf', 'pptx', 'png', 'jpg'],
   png: ['pdf', 'jpg', 'webp', 'bmp'],
   jpg: ['pdf', 'png', 'webp', 'bmp'],

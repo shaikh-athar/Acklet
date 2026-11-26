@@ -358,12 +358,89 @@ public class PdfBoxEngine implements ConversionEngine {
     }
 
     private void convertPptxToImage(Path sourcePptx, Path targetImg, String format, ConversionOptions options) throws Exception {
-        Path tempPdf = Files.createTempFile("pptx-to-pdf-", ".pdf");
-        try {
-            jodConverterService.convert(sourcePptx, tempPdf, "pdf", options);
-            convertPdfToImage(tempPdf, targetImg, format, options);
-        } finally {
-            Files.deleteIfExists(tempPdf);
+        if (jodConverterService != null && jodConverterService.isOfficeReady()) {
+            Path tempPdf = Files.createTempFile("pptx-to-pdf-", ".pdf");
+            try {
+                jodConverterService.convert(sourcePptx, tempPdf, "pdf", options);
+                convertPdfToImage(tempPdf, targetImg, format, options);
+                return;
+            } finally {
+                Files.deleteIfExists(tempPdf);
+            }
         }
+
+        String imgFmt = ("jpg".equalsIgnoreCase(format) || "jpeg".equalsIgnoreCase(format)) ? "jpg" : "png";
+        double dpi = 150.0;
+        if (options != null && options.getDpi() != null && (options.getDpi() == 150 || options.getDpi() == 200 || options.getDpi() == 300)) {
+            dpi = options.getDpi();
+        } else if (options != null && "exact".equalsIgnoreCase(options.getFidelity())) {
+            dpi = 200.0;
+        }
+        double scale = Math.max(1.5, dpi / 72.0);
+
+        String fileName = sourcePptx.getFileName().toString();
+        String base = fileName.replaceFirst("^(in|out)-[a-zA-Z0-9]+-", "");
+        if (base.contains(".")) base = base.substring(0, base.lastIndexOf('.'));
+        if (base.isBlank()) base = "presentation";
+
+        try (var is = Files.newInputStream(sourcePptx);
+             var ppt = new org.apache.poi.xslf.usermodel.XMLSlideShow(is)) {
+            var allSlides = ppt.getSlides();
+            if (allSlides.isEmpty()) {
+                throw new ConversionException("INSUFFICIENT_CONTENT: This presentation has no slides to convert.");
+            }
+
+            List<Integer> selectedNums;
+            if (options != null && options.getPageRange() != null && !options.getPageRange().isBlank()) {
+                selectedNums = PageRangeParser.parse(options.getPageRange(), allSlides.size());
+                if (selectedNums.isEmpty()) {
+                    selectedNums = new java.util.ArrayList<>();
+                    for (int i = 1; i <= allSlides.size(); i++) selectedNums.add(i);
+                }
+            } else {
+                selectedNums = new java.util.ArrayList<>();
+                for (int i = 1; i <= allSlides.size(); i++) selectedNums.add(i);
+            }
+
+            var pgSize = ppt.getPageSize();
+            int imgW = Math.max(1, (int) Math.round(((pgSize != null && pgSize.getWidth() > 0) ? pgSize.getWidth() : 960.0) * scale));
+            int imgH = Math.max(1, (int) Math.round(((pgSize != null && pgSize.getHeight() > 0) ? pgSize.getHeight() : 540.0) * scale));
+            int bufType = "jpg".equals(imgFmt) ? BufferedImage.TYPE_INT_RGB : BufferedImage.TYPE_INT_ARGB;
+
+            if (selectedNums.size() == 1) {
+                int slideIdx = Math.max(0, Math.min(allSlides.size() - 1, selectedNums.get(0) - 1));
+                BufferedImage bim = renderSlideImage(allSlides.get(slideIdx), imgW, imgH, scale, bufType);
+                ImageIO.write(bim, imgFmt, targetImg.toFile());
+            } else {
+                try (ZipOutputStream zos = new ZipOutputStream(Files.newOutputStream(targetImg))) {
+                    for (int slideNum : selectedNums) {
+                        int slideIdx = Math.max(0, Math.min(allSlides.size() - 1, slideNum - 1));
+                        BufferedImage bim = renderSlideImage(allSlides.get(slideIdx), imgW, imgH, scale, bufType);
+                        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+                        ImageIO.write(bim, imgFmt, baos);
+                        zos.putNextEntry(new ZipEntry(String.format("%s-slide-%d.%s", base, slideNum, imgFmt)));
+                        zos.write(baos.toByteArray());
+                        zos.closeEntry();
+                    }
+                }
+            }
+        }
+    }
+
+    private BufferedImage renderSlideImage(org.apache.poi.xslf.usermodel.XSLFSlide slide, int width, int height, double scale, int bufType) {
+        BufferedImage bim = new BufferedImage(width, height, bufType);
+        java.awt.Graphics2D g = bim.createGraphics();
+        try {
+            g.setRenderingHint(java.awt.RenderingHints.KEY_ANTIALIASING, java.awt.RenderingHints.VALUE_ANTIALIAS_ON);
+            g.setRenderingHint(java.awt.RenderingHints.KEY_TEXT_ANTIALIASING, java.awt.RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+            g.setRenderingHint(java.awt.RenderingHints.KEY_RENDERING, java.awt.RenderingHints.VALUE_RENDER_QUALITY);
+            g.setColor(java.awt.Color.WHITE);
+            g.fillRect(0, 0, width, height);
+            g.scale(scale, scale);
+            slide.draw(g);
+        } finally {
+            g.dispose();
+        }
+        return bim;
     }
 }

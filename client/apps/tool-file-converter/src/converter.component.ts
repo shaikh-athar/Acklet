@@ -15,6 +15,7 @@ import {
   ConversionOptions,
   BatchJob,
   ConversionCapability,
+  PlatformActionAppId,
   PlatformAppId,
   PlatformButtonState,
   PlatformProvider,
@@ -220,7 +221,7 @@ export class FileConverterComponent implements OnInit, OnDestroy {
     google: { configured: false, connected: false },
     microsoft: { configured: false, connected: false }
   });
-  readonly isGoogleDriveConfigured = false;
+  get isGoogleDriveConfigured(): boolean { return this.platformStatus().google.configured; }
   readonly isDropboxConfigured = false;
   readonly isOneDriveConfigured = false;
   get isGoogleDocsConfigured(): boolean { return this.platformStatus().google.configured; }
@@ -233,7 +234,7 @@ export class FileConverterComponent implements OnInit, OnDestroy {
 
   readonly hasPlatformConsent = signal<boolean>(false);
   readonly pendingConsentAction = signal<{
-    app: PlatformAppId;
+    app: PlatformActionAppId;
     provider: PlatformProvider;
     file: FileJobItem;
     label: string;
@@ -334,6 +335,13 @@ export class FileConverterComponent implements OnInit, OnDestroy {
   readonly isPreviewOpenInOpen = signal<boolean>(false);
   readonly isPreviewOpenInClosing = signal<boolean>(false);
   private previewOpenInCloseTimer: ReturnType<typeof setTimeout> | null = null;
+  readonly isPreviewSaveDropdownOpen = signal<boolean>(false);
+  readonly isPreviewSaveDropdownClosing = signal<boolean>(false);
+  private previewSaveMenuCloseTimer: ReturnType<typeof setTimeout> | null = null;
+  readonly failurePopupFiles = signal<FileJobItem[]>([]);
+  readonly isClosingFailurePopup = signal<boolean>(false);
+  private closeFailurePopupTimer: any = null;
+  private failureReturnFocusEl: HTMLElement | null = null;
   readonly previewHtmlContent = signal<string>('');
   readonly previewMarkdownContent = signal<SafeHtml>('');
   readonly previewTextContent = signal<string>('');
@@ -429,6 +437,7 @@ export class FileConverterComponent implements OnInit, OnDestroy {
 
   getFileFormatIconName(format?: string): string {
     const fmt = (format || 'file').trim().toLowerCase();
+    if (['zip', 'rar', '7z', 'tar', 'gz'].includes(fmt)) return 'file-archive';
     if (fmt === 'json') return 'file-braces';
     if (fmt === 'html' || fmt === 'htm') return 'code-xml';
     if (fmt === 'yaml' || fmt === 'yml') return 'file-sliders';
@@ -443,6 +452,7 @@ export class FileConverterComponent implements OnInit, OnDestroy {
 
   getFormatColorClass(format?: string): string {
     const fmt = (format || 'file').trim().toLowerCase();
+    if (['zip', 'rar', '7z', 'tar', 'gz'].includes(fmt)) return 'is-archive';
     if (fmt === 'pdf') return 'is-pdf';
     if (['xlsx', 'xls', 'ods', 'csv', 'tsv', 'excel'].includes(fmt)) return 'is-sheet';
     if (['pptx', 'ppt', 'odp', 'powerpoint'].includes(fmt)) return 'is-presentation';
@@ -464,6 +474,11 @@ export class FileConverterComponent implements OnInit, OnDestroy {
 
   private pollSub?: Subscription;
   private pollTimeoutId?: any;
+  private finishAnimationTimer: ReturnType<typeof setTimeout> | null = null;
+  private readonly pendingReadyIds = new Set<string>();
+  private activeBatchCreateSub?: Subscription;
+  private readonly activeFileSubs = new Map<string, Subscription>();
+  private readonly cancelledFileIds = new Set<string>();
   private toastTimer?: any;
 
   constructor() {
@@ -895,6 +910,8 @@ export class FileConverterComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.stopPopularCycle();
     this.pollSub?.unsubscribe();
+    this.activeBatchCreateSub?.unsubscribe();
+    this.cancelAllActiveFileSubscriptions();
     if (this.pollTimeoutId) {
       clearTimeout(this.pollTimeoutId);
       this.pollTimeoutId = undefined;
@@ -908,8 +925,17 @@ export class FileConverterComponent implements OnInit, OnDestroy {
     if (this.downloadMenuCloseTimer) {
       clearTimeout(this.downloadMenuCloseTimer);
     }
+    if (this.previewSaveMenuCloseTimer) {
+      clearTimeout(this.previewSaveMenuCloseTimer);
+    }
+    if (this.previewOpenInCloseTimer) {
+      clearTimeout(this.previewOpenInCloseTimer);
+    }
     if (this.closePreviewTimer) {
       clearTimeout(this.closePreviewTimer);
+    }
+    if (this.closeFailurePopupTimer) {
+      clearTimeout(this.closeFailurePopupTimer);
     }
     this.navbarOpenIn.clear();
     this.revokePdfBlobUrl();
@@ -991,9 +1017,29 @@ export class FileConverterComponent implements OnInit, OnDestroy {
     if (this.isDownloadSaveDropdownOpen()) {
       const target = event?.target as HTMLElement | null;
       if (typeof document !== 'undefined') {
-        const anchor = document.querySelector('.output-download-anchor-wrapper');
+        const anchor = document.querySelector('.output-download-anchor-wrapper:not(.preview-download-anchor-wrapper)');
         if (!anchor || !anchor.contains(target)) {
           this.closeDownloadSaveDropdown();
+        }
+      }
+    }
+
+    if (this.isPreviewSaveDropdownOpen()) {
+      const target = event?.target as HTMLElement | null;
+      if (typeof document !== 'undefined') {
+        const anchor = document.querySelector('.preview-download-anchor-wrapper');
+        if (!anchor || !anchor.contains(target)) {
+          this.closePreviewSaveDropdown();
+        }
+      }
+    }
+
+    if (this.isPreviewOpenInOpen()) {
+      const target = event?.target as HTMLElement | null;
+      if (typeof document !== 'undefined') {
+        const anchor = document.querySelector('.preview-openin-wrapper');
+        if (!anchor || !anchor.contains(target)) {
+          this.closePreviewOpenIn();
         }
       }
     }
@@ -1255,27 +1301,99 @@ export class FileConverterComponent implements OnInit, OnDestroy {
     }
   }
 
-  removeFile(fileId: string): void {
-    this.files.update(list => list.filter(f => f.fileId !== fileId));
-    if (this.selectedOutputFileId() === fileId) {
-      this.selectedOutputFileId.set(null);
+  private cancelAllActiveFileSubscriptions(): void {
+    for (const sub of this.activeFileSubs.values()) {
+      sub.unsubscribe();
     }
-    this.screenReaderStatus.set('File removed.');
-    this.ensureValidTargetFormat();
-    if (this.files().length === 0) {
-      this.currentScreen.set('home');
-    }
+    this.activeFileSubs.clear();
   }
 
-  clearAll(): void {
+  private cancelActivePolling(): void {
     this.pollSub?.unsubscribe();
+    this.pollSub = undefined;
     if (this.pollTimeoutId) {
       clearTimeout(this.pollTimeoutId);
       this.pollTimeoutId = undefined;
     }
+  }
+
+  removeFile(fileId: string): void {
+    const existing = this.files().find(f => f.fileId === fileId);
+    const wasConverting = existing?.status === 'converting';
+
+    const activeSub = this.activeFileSubs.get(fileId);
+    if (activeSub) {
+      activeSub.unsubscribe();
+      this.activeFileSubs.delete(fileId);
+    }
+
+    if (wasConverting) {
+      this.cancelledFileIds.add(fileId);
+    }
+    this.pendingReadyIds.delete(fileId);
+
+    this.files.update(list => list.filter(f => f.fileId !== fileId));
+    this.failurePopupFiles.update(list => list.filter(f => f.fileId !== fileId));
+
+    const remaining = this.files();
+    const hasConvertingLeft = remaining.some(f => f.status === 'converting');
+
+    if (wasConverting && existing) {
+      const targetBatchId = existing.batchJobId || this.currentBatchJobId();
+      if (targetBatchId) {
+        if (!hasConvertingLeft) {
+          this.api.deleteBatchJob?.(targetBatchId)?.subscribe?.({ error: () => {} });
+        } else {
+          const remoteFileId = existing.outputFileId || existing.fileId;
+          this.api.cancelBatchFile?.(targetBatchId, remoteFileId)?.subscribe?.({ error: () => {} });
+        }
+      }
+      if (!hasConvertingLeft) {
+        this.activeBatchCreateSub?.unsubscribe();
+        this.activeBatchCreateSub = undefined;
+        this.cancelActivePolling();
+        this.isConverting.set(false);
+        this.currentBatchJobId.set(null);
+      }
+    }
+
+    if (this.selectedOutputFileId() === fileId) {
+      this.selectedOutputFileId.set(null);
+    }
+    if (this.previewingFile()?.fileId === fileId) {
+      this.closePreview();
+    }
+
+    this.screenReaderStatus.set(wasConverting ? 'Conversion stopped and file removed.' : 'File removed.');
+    this.ensureValidTargetFormat();
+    if (remaining.length === 0) {
+      this.isConverting.set(false);
+      this.currentScreen.set('home');
+    } else if (wasConverting && !hasConvertingLeft && remaining.every(f => f.status === 'ready')) {
+      this.currentScreen.set('output');
+    }
+  }
+
+  clearAll(): void {
+    const batchIdToDelete = this.isConverting() ? this.currentBatchJobId() : null;
+    this.cancelActivePolling();
+    this.activeBatchCreateSub?.unsubscribe();
+    this.activeBatchCreateSub = undefined;
+    this.cancelAllActiveFileSubscriptions();
+    this.cancelledFileIds.clear();
+    this.pendingReadyIds.clear();
+    if (this.finishAnimationTimer) {
+      clearTimeout(this.finishAnimationTimer);
+      this.finishAnimationTimer = null;
+    }
+    if (batchIdToDelete) {
+      this.api.deleteBatchJob?.(batchIdToDelete)?.subscribe?.({ error: () => {} });
+    }
     this.files.set([]);
     this.selectedOutputFileId.set(null);
     this.previewingFile.set(null);
+    this.failurePopupFiles.set([]);
+    this.isClosingFailurePopup.set(false);
     this.pendingConsentAction.set(null);
     this.isConverting.set(false);
     this.currentBatchJobId.set(null);
@@ -1286,6 +1404,7 @@ export class FileConverterComponent implements OnInit, OnDestroy {
 
   retryFile(fileId: string): void {
     if (this.isConverting()) return;
+    this.closeFailurePopup(true);
     this.files.update(list => list.map(f => f.fileId === fileId ? { ...f, status: 'queued', progress: 0, errorCode: undefined, errorMessage: undefined } : f));
     this.convertSingle(fileId);
   }
@@ -1307,12 +1426,21 @@ export class FileConverterComponent implements OnInit, OnDestroy {
     const item = this.files().find(f => f.fileId === fileId);
     if (!item || this.isConverting()) return;
 
-    this.files.update(list => list.map(f => f.fileId === fileId ? { ...f, status: 'converting', progress: 25 } : f));
+    this.cancelledFileIds.delete(fileId);
+    this.pendingReadyIds.clear();
+    if (this.finishAnimationTimer) {
+      clearTimeout(this.finishAnimationTimer);
+      this.finishAnimationTimer = null;
+    }
+    this.files.update(list => list.map(f => f.fileId === fileId ? { ...f, status: 'converting', progress: 1 } : f));
     const targetFormat = item.customOptions?.targetFormat || this.options().targetFormat;
 
     if (item.nativeFile && this.browserConverter.isBrowserPair(item.sourceFormat, targetFormat)) {
-      this.browserConverter.convertInBrowser(item.nativeFile, targetFormat, { ...this.options(), ...item.customOptions }).subscribe({
+      const browserSub = this.browserConverter.convertInBrowser(item.nativeFile, targetFormat, { ...this.options(), ...item.customOptions }).subscribe({
         next: prog => {
+          if (this.cancelledFileIds.has(fileId) || !this.files().some(f => f.fileId === fileId)) {
+            return;
+          }
           this.files.update(list => list.map(f => {
             if (f.fileId === fileId) {
               if (prog.status === 'ready' && prog.result) {
@@ -1338,15 +1466,36 @@ export class FileConverterComponent implements OnInit, OnDestroy {
             return f;
           }));
           if (prog.status === 'ready') {
+            this.activeFileSubs.delete(fileId);
             this.currentScreen.set('output');
+          } else if (prog.status === 'failed') {
+            this.activeFileSubs.delete(fileId);
+            const failed = this.files().find(f => f.fileId === fileId);
+            if (failed) {
+              this.openFailurePopup([failed]);
+            }
           }
+        },
+        complete: () => {
+          this.activeFileSubs.delete(fileId);
         }
       });
+      this.activeFileSubs.set(fileId, browserSub);
     } else if (item.nativeFile) {
       this.isConverting.set(true);
       const opts = { ...this.options(), ...item.customOptions, targetFormat };
-      this.api.createBatchJob([item.nativeFile], opts).subscribe({
+      const createSub = this.api.createBatchJob([item.nativeFile], opts).subscribe({
         next: batchJob => {
+          this.activeFileSubs.delete(fileId);
+          if (this.cancelledFileIds.has(fileId) || !this.files().some(f => f.fileId === fileId)) {
+            this.isConverting.set(false);
+            this.api.deleteBatchJob?.(batchJob.jobId)?.subscribe?.({ error: () => {} });
+            return;
+          }
+          const remoteFileId = batchJob.files?.[0]?.fileId;
+          this.files.update(list => list.map(f => f.fileId === fileId
+            ? { ...f, batchJobId: batchJob.jobId, outputFileId: remoteFileId || f.outputFileId }
+            : f));
           this.currentBatchJobId.set(batchJob.jobId);
           if (batchJob.zipDownloadUrl) {
             this.zipDownloadUrl.set(batchJob.zipDownloadUrl);
@@ -1354,12 +1503,14 @@ export class FileConverterComponent implements OnInit, OnDestroy {
           this.pollServerBatchJob(batchJob.jobId);
         },
         error: err => {
+          this.activeFileSubs.delete(fileId);
           this.isConverting.set(false);
+          if (this.cancelledFileIds.has(fileId) || !this.files().some(f => f.fileId === fileId)) {
+            return;
+          }
           const isUnsupported = err.status === 422 || err.error?.code === 'UNSUPPORTED_PAIR';
           const errorCode = isUnsupported ? 'UNSUPPORTED_PAIR' : (err.error?.code || 'TEMPORARY_FAILURE');
-          const msg = isUnsupported
-            ? "This format isn't available for this file yet. Choose another format."
-            : "We couldn't finish this file. Try again in a moment.";
+          const msg = this.resolveHttpFailureMessage(err, isUnsupported);
           this.files.update(list => list.map(f => {
             if (f.fileId === fileId) {
               return {
@@ -1372,8 +1523,13 @@ export class FileConverterComponent implements OnInit, OnDestroy {
             }
             return f;
           }));
+          const failed = this.files().find(f => f.fileId === fileId);
+          if (failed) {
+            this.openFailurePopup([failed]);
+          }
         }
       });
+      this.activeFileSubs.set(fileId, createSub);
     } else {
       setTimeout(() => {
         this.files.update(list => list.map(f => f.fileId === fileId ? { ...f, status: 'ready', progress: 100 } : f));
@@ -1520,6 +1676,11 @@ export class FileConverterComponent implements OnInit, OnDestroy {
       clearTimeout(this.pollTimeoutId);
       this.pollTimeoutId = undefined;
     }
+    if (this.finishAnimationTimer) {
+      clearTimeout(this.finishAnimationTimer);
+      this.finishAnimationTimer = null;
+    }
+    this.pendingReadyIds.clear();
     this.isConverting.set(true);
 
     const targetFormat = this.options().targetFormat.toLowerCase();
@@ -1560,16 +1721,23 @@ export class FileConverterComponent implements OnInit, OnDestroy {
     // 1. Browser-runtime items
     for (const bItem of browserItems) {
       if (!bItem.nativeFile) continue;
+      this.cancelledFileIds.delete(bItem.fileId);
       this.files.update(list => list.map(f => f.fileId === bItem.fileId ? { ...f, status: 'converting', progress: 15 } : f));
       const itemTarget = bItem.customOptions?.targetFormat || bItem.targetFormat || targetFormat;
-      this.browserConverter.convertInBrowser(bItem.nativeFile, itemTarget, { ...this.options(), ...bItem.customOptions }).subscribe({
+      const bSub = this.browserConverter.convertInBrowser(bItem.nativeFile, itemTarget, { ...this.options(), ...bItem.customOptions }).subscribe({
         next: prog => {
+          if (this.cancelledFileIds.has(bItem.fileId) || !this.files().some(f => f.fileId === bItem.fileId)) {
+            return;
+          }
+          if (prog.status === 'ready' && prog.result) {
+            this.pendingReadyIds.add(bItem.fileId);
+          }
           this.files.update(list => list.map(f => {
             if (f.fileId === bItem.fileId) {
               if (prog.status === 'ready' && prog.result) {
                 return {
                   ...f,
-                  status: 'ready',
+                  status: 'converting',
                   progress: 100,
                   downloadUrl: prog.result.downloadUrl,
                   convertedSizeBytes: prog.result.sizeBytes,
@@ -1578,6 +1746,7 @@ export class FileConverterComponent implements OnInit, OnDestroy {
                 };
               }
               if (prog.status === 'failed') {
+                this.pendingReadyIds.delete(bItem.fileId);
                 return {
                   ...f,
                   status: 'failed',
@@ -1595,15 +1764,18 @@ export class FileConverterComponent implements OnInit, OnDestroy {
             return f;
           }));
 
-          if (serverItems.length === 0 && this.files().every(f => f.status === 'ready' || f.status === 'failed')) {
-            this.isConverting.set(false);
-            this.screenReaderStatus.set('Conversion completed.');
-            if (this.files().some(f => f.status === 'ready')) {
-              this.currentScreen.set('output');
-            }
+          if (prog.status === 'ready' || prog.status === 'failed') {
+            this.activeFileSubs.delete(bItem.fileId);
           }
+          if (serverItems.length === 0 && this.files().length > 0 && this.files().every(f => f.status === 'ready' || f.status === 'failed' || this.pendingReadyIds.has(f.fileId))) {
+            this.finalizeWithSmoothProgress(false);
+          }
+        },
+        complete: () => {
+          this.activeFileSubs.delete(bItem.fileId);
         }
       });
+      this.activeFileSubs.set(bItem.fileId, bSub);
     }
 
     // 2. Server-runtime items
@@ -1620,9 +1792,10 @@ export class FileConverterComponent implements OnInit, OnDestroy {
         return;
       }
 
+      serverItems.forEach(s => this.cancelledFileIds.delete(s.fileId));
       this.files.update(list => list.map(f => {
         if (serverItems.some(s => s.fileId === f.fileId)) {
-          return { ...f, status: 'converting', progress: 10 };
+          return { ...f, status: 'converting', progress: 1 };
         }
         return f;
       }));
@@ -1634,8 +1807,35 @@ export class FileConverterComponent implements OnInit, OnDestroy {
           : this.options().targetFormat
       };
 
-      this.api.createBatchJob(uploadFiles, effectiveBatchOptions).subscribe({
+      this.activeBatchCreateSub?.unsubscribe();
+      this.activeBatchCreateSub = this.api.createBatchJob(uploadFiles, effectiveBatchOptions).subscribe({
         next: batchJob => {
+          const currentFiles = this.files();
+          const activeRemaining = currentFiles.filter(f => serverItems.some(s => s.fileId === f.fileId));
+          if (activeRemaining.length === 0) {
+            this.api.deleteBatchJob?.(batchJob.jobId)?.subscribe?.({ error: () => {} });
+            if (!currentFiles.some(f => f.status === 'converting')) {
+              this.isConverting.set(false);
+            }
+            return;
+          }
+
+          // Cancel any item removed while POST /jobs was in flight
+          for (const remote of batchJob.files || []) {
+            const stillPresent = activeRemaining.some(f => f.originalFileName === remote.originalFileName);
+            if (!stillPresent) {
+              this.api.cancelBatchFile?.(batchJob.jobId, remote.fileId)?.subscribe?.({ error: () => {} });
+            }
+          }
+
+          this.files.update(list => list.map(f => {
+            const remote = (batchJob.files || []).find(rf => rf.originalFileName === f.originalFileName);
+            if (serverItems.some(s => s.fileId === f.fileId)) {
+              return { ...f, batchJobId: batchJob.jobId, outputFileId: remote?.fileId || f.outputFileId };
+            }
+            return f;
+          }));
+
           this.currentBatchJobId.set(batchJob.jobId);
           if (batchJob.zipDownloadUrl) {
             this.zipDownloadUrl.set(batchJob.zipDownloadUrl);
@@ -1646,10 +1846,7 @@ export class FileConverterComponent implements OnInit, OnDestroy {
           this.isConverting.set(false);
           const isUnsupported = err.status === 422 || err.error?.code === 'UNSUPPORTED_PAIR';
           const errorCode = isUnsupported ? 'UNSUPPORTED_PAIR' : (err.error?.code || 'TEMPORARY_FAILURE');
-          const msg = isUnsupported
-            ? "This format isn't available for this file yet. Choose another format."
-            : "We couldn't finish this file. Try again in a moment.";
-          // Note: toast removed per Phase 1 specification. Error displayed on the card only.
+          const msg = this.resolveHttpFailureMessage(err, isUnsupported);
           this.files.update(list => list.map(f => {
             if (serverItems.some(s => s.fileId === f.fileId)) {
               return {
@@ -1662,6 +1859,10 @@ export class FileConverterComponent implements OnInit, OnDestroy {
             }
             return f;
           }));
+          const failedList = this.files().filter(f => serverItems.some(s => s.fileId === f.fileId) && f.status === 'failed');
+          if (failedList.length > 0) {
+            this.openFailurePopup(failedList);
+          }
         }
       });
     }
@@ -1672,6 +1873,8 @@ export class FileConverterComponent implements OnInit, OnDestroy {
     let latestVersion = 0;
 
     const stopPolling = () => {
+      this.pollSub?.unsubscribe();
+      this.pollSub = undefined;
       if (this.pollTimeoutId) {
         clearTimeout(this.pollTimeoutId);
         this.pollTimeoutId = undefined;
@@ -1681,8 +1884,13 @@ export class FileConverterComponent implements OnInit, OnDestroy {
     stopPolling();
 
     const executePoll = () => {
+      if (this.files().filter(f => f.status === 'converting').length === 0) {
+        stopPolling();
+        this.isConverting.set(false);
+        return;
+      }
       attempts++;
-      this.api.getBatchJob(jobId).subscribe({
+      this.pollSub = this.api.getBatchJob(jobId).subscribe({
         next: (job: BatchJob) => {
           // Version check: ignore older or out-of-order responses
           if (job.version !== undefined && job.version < latestVersion) {
@@ -1703,18 +1911,23 @@ export class FileConverterComponent implements OnInit, OnDestroy {
                              (job.files.length === 1 && list.length === 1 ? job.files[0] : (job.files[idx] || undefined));
               if (remote) {
                 const remoteStatus = (remote.status || '').toUpperCase();
+                if (remoteStatus === 'CANCELLED') {
+                  return f;
+                }
                 let mappedStatus: FileItemStatus = f.status;
                 if (remoteStatus === 'COMPLETED' || remoteStatus === 'DONE') {
-                  mappedStatus = 'ready';
+                  this.pendingReadyIds.add(f.fileId);
+                  mappedStatus = 'converting';
                 } else if (remoteStatus === 'PROCESSING' || remoteStatus === 'PENDING' || remoteStatus === 'QUEUED') {
                   mappedStatus = 'converting';
                 } else if (remoteStatus === 'FAILED' || remoteStatus === 'TIMED_OUT') {
+                  this.pendingReadyIds.delete(f.fileId);
                   mappedStatus = 'failed';
                 }
 
                 // Warn user if processing exceeds typical job timeout threshold (> 15 attempts / ~20s)
                 let errorMsg = remote.errorMessage;
-                if (mappedStatus === 'converting' && attempts >= 15) {
+                if (mappedStatus === 'converting' && !this.pendingReadyIds.has(f.fileId) && attempts >= 15) {
                   errorMsg = "This is taking longer than usual. We're still working on it.";
                 }
 
@@ -1724,11 +1937,12 @@ export class FileConverterComponent implements OnInit, OnDestroy {
                   batchJobId: job.jobId || f.batchJobId,
                   sanitizedFileName: remote.sanitizedFileName || f.sanitizedFileName,
                   status: mappedStatus,
-                  progress: mappedStatus === 'ready' ? 100 : Math.min(remote.progress || 0, 95),
+                  progress: this.pendingReadyIds.has(f.fileId) ? 100 : Math.min(remote.progress || 0, 95),
                   downloadUrl: remote.downloadUrl || f.downloadUrl,
                   convertedSizeBytes: remote.convertedSizeBytes || f.convertedSizeBytes,
                   outputSha256: remote.outputSha256 ?? f.outputSha256,
                   pageCount: remote.outputPageCount ?? f.pageCount,
+                  errorCode: remote.errorCode ?? f.errorCode,
                   errorMessage: errorMsg
                 };
               }
@@ -1736,15 +1950,12 @@ export class FileConverterComponent implements OnInit, OnDestroy {
             }));
           }
 
-          const isJobFinished = job.status === 'COMPLETED' || job.status === 'DONE' || job.status === 'FAILED';
-          const allFilesDone = this.files().length > 0 && this.files().every(f => f.status === 'ready' || f.status === 'failed');
+          const isJobFinished = job.status === 'COMPLETED' || job.status === 'DONE' || job.status === 'FAILED' || job.status === 'CANCELLED';
+          const allFilesDone = this.files().length > 0 && this.files().every(f => f.status === 'ready' || f.status === 'failed' || this.pendingReadyIds.has(f.fileId));
 
           if (isJobFinished || allFilesDone || attempts > 60) {
             stopPolling();
-            this.isConverting.set(false);
-            if (this.files().some(f => f.status === 'ready')) {
-              this.currentScreen.set('output');
-            }
+            this.finalizeWithSmoothProgress(job.status === 'CANCELLED');
           } else {
             scheduleNext();
           }
@@ -1758,12 +1969,44 @@ export class FileConverterComponent implements OnInit, OnDestroy {
 
     const scheduleNext = () => {
       stopPolling();
-      // Polling cadence: every 1s for the first 10 attempts (10s), then every 2s
-      const delayMs = attempts <= 10 ? 1000 : 2000;
+      // Polling cadence: every 450ms for the first 15 attempts (~7s) for smooth progress flow, then 1.5s
+      const delayMs = attempts <= 15 ? 450 : 1500;
       this.pollTimeoutId = setTimeout(executePoll, delayMs);
     };
 
     scheduleNext();
+  }
+
+  private finalizeWithSmoothProgress(batchCancelled: boolean): void {
+    const commitFinalState = () => {
+      this.finishAnimationTimer = null;
+      if (this.pendingReadyIds.size > 0) {
+        const readySet = new Set(this.pendingReadyIds);
+        this.pendingReadyIds.clear();
+        this.files.update(list => list.map(f =>
+          readySet.has(f.fileId) ? { ...f, status: 'ready', progress: 100 } : f
+        ));
+      }
+      this.isConverting.set(false);
+      this.screenReaderStatus.set('Conversion completed.');
+      const failedItems = this.files().filter(f => f.status === 'failed');
+      if (this.files().some(f => f.status === 'ready')) {
+        this.currentScreen.set('output');
+      }
+      if (failedItems.length > 0 && !batchCancelled) {
+        this.openFailurePopup(failedItems);
+      }
+    };
+
+    if (this.pendingReadyIds.size === 0) {
+      commitFinalState();
+      return;
+    }
+    if (this.finishAnimationTimer) {
+      clearTimeout(this.finishAnimationTimer);
+    }
+    // Allow card progress tickers to fast-forward through 34 -> 100% before transitioning to output screen
+    this.finishAnimationTimer = setTimeout(commitFinalState, 680);
   }
 
   toggleDownloadSaveDropdown(event: Event): void {
@@ -1882,6 +2125,8 @@ export class FileConverterComponent implements OnInit, OnDestroy {
   goBackToWorkspace(): void {
     this.customizingFileId.set(null);
     this.previewingFile.set(null);
+    this.failurePopupFiles.set([]);
+    this.isClosingFailurePopup.set(false);
     this.selectedOutputFileId.set(null);
     this.pendingConsentAction.set(null);
     this.closeDownloadSaveDropdown(true);
@@ -1900,6 +2145,8 @@ export class FileConverterComponent implements OnInit, OnDestroy {
 
   onConvertAgain(fileId?: string): void {
     this.previewingFile.set(null);
+    this.failurePopupFiles.set([]);
+    this.isClosingFailurePopup.set(false);
     this.selectedOutputFileId.set(null);
     this.pendingConsentAction.set(null);
     if (fileId) {
@@ -1969,8 +2216,7 @@ export class FileConverterComponent implements OnInit, OnDestroy {
     if (typeof window !== 'undefined' && typeof document !== 'undefined') {
       setTimeout(() => {
         const closeBtn = document.querySelector('.inapp-preview-dialog .preview-close-btn') as HTMLElement | null;
-        const dialog = document.querySelector('.inapp-preview-dialog') as HTMLElement | null;
-        (closeBtn || dialog)?.focus?.();
+        closeBtn?.focus?.();
       }, 0);
     }
 
@@ -2176,6 +2422,7 @@ export class FileConverterComponent implements OnInit, OnDestroy {
     if (this.isPreviewOpenInOpen()) {
       this.closePreviewOpenIn();
     } else {
+      this.closePreviewSaveDropdown(true);
       if (this.previewOpenInCloseTimer) clearTimeout(this.previewOpenInCloseTimer);
       this.isPreviewOpenInClosing.set(false);
       this.isPreviewOpenInOpen.set(true);
@@ -2190,7 +2437,41 @@ export class FileConverterComponent implements OnInit, OnDestroy {
     this.previewOpenInCloseTimer = setTimeout(() => {
       this.isPreviewOpenInClosing.set(false);
       this.previewOpenInCloseTimer = null;
-    }, 180);
+    }, this.isReducedMotion() ? 80 : 180);
+  }
+
+  togglePreviewSaveDropdown(event: Event): void {
+    event.stopPropagation();
+    event.preventDefault();
+    if (this.isPreviewSaveDropdownOpen()) {
+      this.closePreviewSaveDropdown();
+    } else {
+      this.closePreviewOpenIn();
+      if (this.previewSaveMenuCloseTimer) {
+        clearTimeout(this.previewSaveMenuCloseTimer);
+        this.previewSaveMenuCloseTimer = null;
+      }
+      this.isPreviewSaveDropdownClosing.set(false);
+      this.isPreviewSaveDropdownOpen.set(true);
+    }
+  }
+
+  closePreviewSaveDropdown(immediate = false): void {
+    if (!this.isPreviewSaveDropdownOpen() && !this.isPreviewSaveDropdownClosing()) return;
+    if (immediate) {
+      if (this.previewSaveMenuCloseTimer) clearTimeout(this.previewSaveMenuCloseTimer);
+      this.previewSaveMenuCloseTimer = null;
+      this.isPreviewSaveDropdownClosing.set(false);
+      this.isPreviewSaveDropdownOpen.set(false);
+      return;
+    }
+    this.isPreviewSaveDropdownOpen.set(false);
+    this.isPreviewSaveDropdownClosing.set(true);
+    if (this.previewSaveMenuCloseTimer) clearTimeout(this.previewSaveMenuCloseTimer);
+    this.previewSaveMenuCloseTimer = setTimeout(() => {
+      this.isPreviewSaveDropdownClosing.set(false);
+      this.previewSaveMenuCloseTimer = null;
+    }, this.isReducedMotion() ? 80 : 240);
   }
 
   selectPreviewOpenInOption(appId: PlatformAppId | string, configured: boolean, file: FileJobItem): void {
@@ -2201,6 +2482,7 @@ export class FileConverterComponent implements OnInit, OnDestroy {
 
   closePreview(): void {
     this.closePreviewOpenIn();
+    this.closePreviewSaveDropdown(true);
     if (this.isClosingPreview() || !this.previewingFile()) return;
     const returnEl = this.previewReturnFocusEl;
     const finishClose = () => {
@@ -2225,6 +2507,14 @@ export class FileConverterComponent implements OnInit, OnDestroy {
     if (event.key === 'Escape') {
       event.preventDefault();
       event.stopPropagation();
+      if (this.isPreviewSaveDropdownOpen()) {
+        this.closePreviewSaveDropdown();
+        return;
+      }
+      if (this.isPreviewOpenInOpen()) {
+        this.closePreviewOpenIn();
+        return;
+      }
       this.closePreview();
       return;
     }
@@ -2255,6 +2545,234 @@ export class FileConverterComponent implements OnInit, OnDestroy {
     }
   }
 
+  private resolveHttpFailureMessage(err: any, isUnsupported: boolean): string {
+    if (isUnsupported) {
+      return "This format isn't available for this file yet. Choose another format.";
+    }
+    const serverMsg = typeof err?.error?.message === 'string' ? err.error.message.trim() : '';
+    if (
+      serverMsg &&
+      !serverMsg.includes('Exception') &&
+      !serverMsg.includes('java.') &&
+      !/\berror\b/i.test(serverMsg)
+    ) {
+      return serverMsg;
+    }
+    return "We couldn't finish this file. Try again in a moment.";
+  }
+
+  readonly hasRetryableFailure = computed<boolean>(() => {
+    return this.failurePopupFiles().some(f => this.isFailureRetryable(f));
+  });
+
+  openFailurePopup(failedItems: FileJobItem[]): void {
+    if (!failedItems || failedItems.length === 0) return;
+    if (this.closeFailurePopupTimer) {
+      clearTimeout(this.closeFailurePopupTimer);
+      this.closeFailurePopupTimer = null;
+    }
+    if (typeof document !== 'undefined') {
+      this.failureReturnFocusEl = document.activeElement as HTMLElement | null;
+    }
+    this.isClosingFailurePopup.set(false);
+    this.failurePopupFiles.set(failedItems);
+    this.screenReaderStatus.set(
+      failedItems.length === 1
+        ? `Can't convert ${failedItems[0].originalFileName}. ${this.getFailurePopupReason(failedItems[0])}`
+        : `Couldn't convert ${failedItems.length} files.`
+    );
+    if (typeof window !== 'undefined' && typeof document !== 'undefined') {
+      setTimeout(() => {
+        const closeBtn = document.querySelector('.inapp-failure-dialog .failure-close-btn') as HTMLElement | null;
+        closeBtn?.focus?.();
+      }, 0);
+    }
+  }
+
+  closeFailurePopup(immediate = false): void {
+    if (this.isClosingFailurePopup() || this.failurePopupFiles().length === 0) return;
+    const returnEl = this.failureReturnFocusEl;
+    const finishClose = () => {
+      this.failurePopupFiles.set([]);
+      this.isClosingFailurePopup.set(false);
+      this.closeFailurePopupTimer = null;
+      if (returnEl && typeof returnEl.focus === 'function') {
+        try {
+          returnEl.focus();
+        } catch {}
+      }
+      this.failureReturnFocusEl = null;
+    };
+
+    if (immediate) {
+      if (this.closeFailurePopupTimer) clearTimeout(this.closeFailurePopupTimer);
+      finishClose();
+      return;
+    }
+
+    this.isClosingFailurePopup.set(true);
+    this.closeFailurePopupTimer = setTimeout(finishClose, this.isReducedMotion() ? 80 : 240);
+  }
+
+  onFailureKeydown(event: KeyboardEvent): void {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      event.stopPropagation();
+      this.closeFailurePopup();
+      return;
+    }
+    if (event.key !== 'Tab' || typeof document === 'undefined') return;
+    const dialog = event.currentTarget as HTMLElement | null;
+    if (!dialog) return;
+    const focusables = Array.from(
+      dialog.querySelectorAll<HTMLElement>('button:not([disabled]), [href], [tabindex]:not([tabindex="-1"])')
+    ).filter(el => el.offsetParent !== null || el === document.activeElement);
+    if (focusables.length === 0) return;
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+    const active = document.activeElement as HTMLElement | null;
+    if (event.shiftKey) {
+      if (!active || active === first || !dialog.contains(active)) {
+        event.preventDefault();
+        last.focus();
+      }
+    } else if (!active || active === last || !dialog.contains(active)) {
+      event.preventDefault();
+      first.focus();
+    }
+  }
+
+  getFailurePopupReason(file: FileJobItem): string {
+    const code = (file.errorCode || '').toUpperCase();
+    const raw = (file.errorMessage || '').trim();
+    const lower = raw.toLowerCase();
+
+    if (code === 'NO_TABLE_FOUND' || lower.includes('find a table') || lower.includes('put in a spreadsheet')) {
+      return "We couldn't find a table in this file, so there is nothing to put in a spreadsheet.";
+    }
+    if (code === 'NO_SELECTABLE_TEXT' || code === 'NO_TEXT_FOUND' || lower.includes('no selectable text')) {
+      return "This file has no selectable text, so this format can't be produced.";
+    }
+    if (code === 'UNSUPPORTED_PAIR' || code === 'NOT_OFFERED' || lower.includes("format isn't available") || lower.includes('format is not available')) {
+      return "This format isn't available for this file yet. Choose another format.";
+    }
+    if (code === 'PASSWORD_PROTECTED' || code === 'PASSWORD_REQUIRED' || code === 'ENCRYPTED' || code === 'ENCRYPTED_FILE' || lower.includes('password')) {
+      return 'This file is password protected.';
+    }
+    if (code === 'CORRUPT_FILE' || code === 'CORRUPTED_FILE' || lower.includes('corrupt') || lower.includes('damaged')) {
+      return 'This file is corrupted or unreadable.';
+    }
+    if (code === 'EMPTY_FILE' || lower.includes('is empty')) {
+      return 'This file is empty.';
+    }
+    if (code === 'INSUFFICIENT_CONTENT' || lower.includes('read enough text') || lower.includes('read enough content') || lower.includes('at least one slide')) {
+      return raw || "We couldn't read enough content from this file to convert it.";
+    }
+    if (code === 'TOO_LARGE') {
+      return 'This file exceeds the allowed size limit.';
+    }
+    if (raw && !raw.includes('Exception') && !raw.includes('java.') && !/\berror\b/i.test(raw)) {
+      return raw;
+    }
+    return "We couldn't convert this file right now.";
+  }
+
+  getFailurePopupTip(file: FileJobItem): string {
+    const code = (file.errorCode || '').toUpperCase();
+    const lower = (file.errorMessage || '').toLowerCase();
+    const target = (file.customOptions?.targetFormat || file.targetFormat || '').toLowerCase();
+
+    if (code === 'NO_TABLE_FOUND' || lower.includes('find a table') || lower.includes('put in a spreadsheet')) {
+      return 'Spreadsheets need tables, rows, or columns. Try converting to Word (.docx), Text (.txt), or Markdown (.md) instead.';
+    }
+    if (code === 'NO_SELECTABLE_TEXT' || code === 'NO_TEXT_FOUND' || lower.includes('no selectable text')) {
+      return 'Turn on OCR for scanned pages in Customize, or convert this file to PNG or JPG images instead.';
+    }
+    if (code === 'UNSUPPORTED_PAIR' || code === 'NOT_OFFERED') {
+      return 'Pick a compatible target format in Conversion Settings.';
+    }
+    if (code === 'PASSWORD_PROTECTED' || code === 'PASSWORD_REQUIRED' || code === 'ENCRYPTED' || code === 'ENCRYPTED_FILE') {
+      return 'Remove password protection from the source file and upload it again.';
+    }
+    if (code === 'INSUFFICIENT_CONTENT' || lower.includes('read enough text') || lower.includes('read enough content')) {
+      return target ? `This file does not contain enough extractable content for ${target.toUpperCase()}.` : 'Try converting a file with more readable content.';
+    }
+    if (!this.isFailureRetryable(file)) {
+      return 'Choose another output format in Conversion Settings.';
+    }
+    return 'You can try again or choose another output format.';
+  }
+
+  isFailureRetryable(file: FileJobItem): boolean {
+    const code = (file.errorCode || '').toUpperCase();
+    const lower = (file.errorMessage || '').toLowerCase();
+    if (
+      code === 'NO_TABLE_FOUND' ||
+      code === 'NO_SELECTABLE_TEXT' ||
+      code === 'NO_TEXT_FOUND' ||
+      code === 'INSUFFICIENT_CONTENT' ||
+      code === 'UNSUPPORTED_PAIR' ||
+      code === 'NOT_OFFERED' ||
+      code === 'UNSUPPORTED_FORMAT' ||
+      code === 'UNSUPPORTED_FILE' ||
+      code === 'CORRUPT_FILE' ||
+      code === 'CORRUPTED_FILE' ||
+      code === 'PASSWORD_PROTECTED' ||
+      code === 'PASSWORD_REQUIRED' ||
+      code === 'ENCRYPTED' ||
+      code === 'ENCRYPTED_FILE' ||
+      code === 'EMPTY_FILE' ||
+      code === 'TOO_LARGE' ||
+      code === 'SIGNATURE_MISMATCH' ||
+      code === 'OCR_FAILED' ||
+      lower.includes('find a table') ||
+      lower.includes('no selectable text') ||
+      lower.includes('read enough text') ||
+      lower.includes('read enough content') ||
+      lower.includes('password') ||
+      lower.includes('corrupt') ||
+      lower.includes('is empty') ||
+      lower.includes("format isn't available")
+    ) {
+      return false;
+    }
+    return true;
+  }
+
+  chooseAnotherFormatFromFailurePopup(): void {
+    const firstFailed = this.failurePopupFiles()[0];
+    this.closeFailurePopup(true);
+    if (this.currentScreen() === 'output') {
+      this.files.update(list =>
+        list.map(f =>
+          f.status === 'failed' ? { ...f, status: 'queued', progress: 0 } : f
+        )
+      );
+      this.currentScreen.set('working');
+    }
+    if (firstFailed) {
+      setTimeout(() => {
+        if (typeof document !== 'undefined') {
+          const trigger = document.querySelector(`#dropdown-wrap-${firstFailed.fileId} .custom-dropdown-trigger`) as HTMLElement | null;
+          if (trigger) {
+            trigger.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            trigger.focus();
+            return;
+          }
+        }
+        this.onChangeFormat(firstFailed.fileId);
+      }, 40);
+    }
+  }
+
+  retryFailedFromPopup(): void {
+    const retryables = this.failurePopupFiles().filter(f => this.isFailureRetryable(f));
+    this.closeFailurePopup(true);
+    if (retryables.length > 0) {
+      this.retryFile(retryables[0].fileId);
+    }
+  }
+
   onPreviewRequested(fileId: string): void {
     this.openPreview(fileId);
   }
@@ -2274,9 +2792,23 @@ export class FileConverterComponent implements OnInit, OnDestroy {
 
   @HostListener('window:keydown.escape', ['$event'])
   onEscapeKey(event?: Event): void {
+    if (this.failurePopupFiles().length > 0) {
+      event?.preventDefault();
+      event?.stopPropagation();
+      this.closeFailurePopup();
+      return;
+    }
     if (this.previewingFile()) {
       event?.preventDefault();
       event?.stopPropagation();
+      if (this.isPreviewSaveDropdownOpen()) {
+        this.closePreviewSaveDropdown();
+        return;
+      }
+      if (this.isPreviewOpenInOpen()) {
+        this.closePreviewOpenIn();
+        return;
+      }
       this.closePreview();
       return;
     }
@@ -2286,6 +2818,20 @@ export class FileConverterComponent implements OnInit, OnDestroy {
       this.closeDownloadSaveDropdown();
       return;
     }
+  }
+
+  async onPreviewSaveItemClick(destination: 'device' | 'drive' | 'dropbox' | 'onedrive' | 'clipboard', file: FileJobItem): Promise<void> {
+    if (destination === 'device') {
+      this.closePreviewSaveDropdown(true);
+      this.downloadSingleFile(file.fileId);
+      return;
+    }
+    if (destination === 'clipboard') {
+      this.closePreviewSaveDropdown(true);
+      await this.copyOutputToClipboard(file);
+      return;
+    }
+    await this.handleCloudSaveDestination(destination, () => this.closePreviewSaveDropdown(true), file);
   }
 
   async onDownloadSaveItemClick(destination: 'device' | 'zip' | 'each' | 'drive' | 'dropbox' | 'onedrive' | 'clipboard'): Promise<void> {
@@ -2304,28 +2850,51 @@ export class FileConverterComponent implements OnInit, OnDestroy {
       this.downloadEachFile();
       return;
     }
+    if (destination === 'clipboard') {
+      this.closeDownloadSaveDropdown(true);
+      await this.copyOutputToClipboard();
+      return;
+    }
+    await this.handleCloudSaveDestination(destination, () => this.closeDownloadSaveDropdown(true));
+  }
+
+  private async handleCloudSaveDestination(
+    destination: 'drive' | 'dropbox' | 'onedrive',
+    closeMenu: () => void,
+    targetFile?: FileJobItem
+  ): Promise<void> {
     if (destination === 'drive') {
       if (!this.isGoogleDriveConfigured) return;
-      this.closeDownloadSaveDropdown(true);
-      this.showToast('info', 'Connecting to Google Drive...');
+      closeMenu();
+      const resolvedFile = targetFile
+        || this.selectedOutputFile()
+        || this.files().find(f => f.status === 'ready');
+      if (!resolvedFile) {
+        this.showToast('info', 'No converted file available to save.');
+        return;
+      }
+      if (!this.hasPlatformConsent()) {
+        this.pendingConsentAction.set({
+          app: 'gdrive',
+          provider: 'google',
+          file: resolvedFile,
+          label: 'Save to Google Drive'
+        });
+        return;
+      }
+      this.executePlatformOpen('gdrive', 'google', resolvedFile);
       return;
     }
     if (destination === 'dropbox') {
       if (!this.isDropboxConfigured) return;
-      this.closeDownloadSaveDropdown(true);
+      closeMenu();
       this.showToast('info', 'Connecting to Dropbox...');
       return;
     }
     if (destination === 'onedrive') {
       if (!this.isOneDriveConfigured) return;
-      this.closeDownloadSaveDropdown(true);
+      closeMenu();
       this.showToast('info', 'Connecting to OneDrive...');
-      return;
-    }
-    if (destination === 'clipboard') {
-      this.closeDownloadSaveDropdown(true);
-      await this.copyOutputToClipboard();
-      return;
     }
   }
 
@@ -2394,25 +2963,77 @@ export class FileConverterComponent implements OnInit, OnDestroy {
     return this.getOpenInOptions(file).some(o => o.configured);
   }
 
-  getPlatformButtonState(app: PlatformAppId): { state: PlatformButtonState; progress: number; errorMessage?: string } {
+  private platformStageTimers = new Map<PlatformActionAppId, ReturnType<typeof setTimeout>>();
+
+  private clearPlatformStageTimer(app: PlatformActionAppId): void {
+    const t = this.platformStageTimers.get(app);
+    if (t) {
+      clearTimeout(t);
+      this.platformStageTimers.delete(app);
+    }
+  }
+
+  isPlatformStateBusy(state: PlatformButtonState): boolean {
+    return state === 'preparing' || state === 'uploading' || state === 'ready_to_launch' || state === 'opening';
+  }
+
+  getPlatformButtonState(app: PlatformActionAppId): { state: PlatformButtonState; progress: number; errorMessage?: string } {
     return this.platformButtonStates()[app] || { state: 'idle', progress: 0 };
   }
 
-  private setPlatformButtonState(app: PlatformAppId, state: PlatformButtonState, progress = 0, errorMessage?: string): void {
+  private setPlatformButtonState(app: PlatformActionAppId, state: PlatformButtonState, progress = 0, errorMessage?: string): void {
     this.platformButtonStates.update(curr => ({
       ...curr,
       [app]: { state, progress, errorMessage }
     }));
   }
 
+  private getShortPlatformTargetName(app: PlatformActionAppId): string {
+    if (app === 'gdrive') return 'Google Drive';
+    const spec = PLATFORM_APP_CATALOG[app];
+    return spec ? spec.label.replace(/^Open in\s+/i, '') : 'workspace';
+  }
+
   getPlatformButtonLabel(opt: { id: PlatformAppId; label: string }): string {
     const st = this.getPlatformButtonState(opt.id);
-    if (st.state === 'uploading') {
-      return st.progress > 0 ? `Uploading (${st.progress}%)…` : 'Uploading…';
-    }
-    if (st.state === 'opening') return 'Opening…';
-    if (st.state === 'opened') return 'Opened';
+    const targetName = this.getShortPlatformTargetName(opt.id);
+    if (st.state === 'preparing') return 'Getting ready…';
+    if (st.state === 'uploading') return `Preparing in ${targetName}…`;
+    if (st.state === 'ready_to_launch' || st.state === 'opening') return 'Ready to launch!';
+    if (st.state === 'opened') return 'Launched';
     return opt.label;
+  }
+
+  getActivePreviewOpenInState(file: FileJobItem): { label: string; isBusy: boolean; isReadyToLaunch: boolean; isDone: boolean } | null {
+    const opts = this.getOpenInOptions(file);
+    for (const opt of opts) {
+      const st = this.getPlatformButtonState(opt.id);
+      if (st.state !== 'idle' && st.state !== 'failed') {
+        const targetName = this.getShortPlatformTargetName(opt.id);
+        if (st.state === 'preparing') {
+          return { label: `Getting ${targetName} ready…`, isBusy: true, isReadyToLaunch: false, isDone: false };
+        }
+        if (st.state === 'uploading') {
+          return { label: `Preparing in ${targetName}…`, isBusy: true, isReadyToLaunch: false, isDone: false };
+        }
+        if (st.state === 'ready_to_launch' || st.state === 'opening') {
+          return { label: 'Ready to launch!', isBusy: true, isReadyToLaunch: true, isDone: false };
+        }
+        if (st.state === 'opened') {
+          return { label: 'Launched', isBusy: false, isReadyToLaunch: false, isDone: true };
+        }
+      }
+    }
+    return null;
+  }
+
+  getGoogleDriveActionStatus(): { label: string; isBusy: boolean; isDone: boolean } | null {
+    const st = this.getPlatformButtonState('gdrive');
+    if (st.state === 'preparing') return { label: 'Getting Drive ready…', isBusy: true, isDone: false };
+    if (st.state === 'uploading') return { label: 'Saving to Drive…', isBusy: true, isDone: false };
+    if (st.state === 'ready_to_launch' || st.state === 'opening') return { label: 'Ready to launch!', isBusy: true, isDone: false };
+    if (st.state === 'opened') return { label: 'Saved to Drive', isBusy: false, isDone: true };
+    return null;
   }
 
   openInOnlineApp(app: PlatformAppId | string, file: FileJobItem): void {
@@ -2457,7 +3078,7 @@ export class FileConverterComponent implements OnInit, OnDestroy {
     this.pendingConsentAction.set(null);
   }
 
-  private executePlatformOpen(app: PlatformAppId, provider: PlatformProvider, file: FileJobItem, isRetryAfterAuth = false): void {
+  private executePlatformOpen(app: PlatformActionAppId, provider: PlatformProvider, file: FileJobItem, isRetryAfterAuth = false): void {
     const jobId = file.batchJobId || this.currentBatchJobId() || '';
     const outputFileId = this.resolveOutputFileId(file);
     if (!jobId || !outputFileId) {
@@ -2465,44 +3086,81 @@ export class FileConverterComponent implements OnInit, OnDestroy {
       return;
     }
 
-    this.setPlatformButtonState(app, 'uploading', 5);
+    this.clearPlatformStageTimer(app);
+    this.setPlatformButtonState(app, 'preparing', 10);
+    this.platformStageTimers.set(app, setTimeout(() => {
+      if (this.getPlatformButtonState(app).state === 'preparing') {
+        this.setPlatformButtonState(app, 'uploading', 50);
+        this.platformStageTimers.set(app, setTimeout(() => {
+          if (this.getPlatformButtonState(app).state === 'uploading') {
+            this.setPlatformButtonState(app, 'ready_to_launch', 90);
+          }
+        }, 1000));
+      }
+    }, 400));
+
     this.api.openInPlatform(provider, jobId, outputFileId, app, true).subscribe({
       next: event => {
         if (event.type === HttpEventType.UploadProgress && event.total) {
-          const pct = Math.min(95, Math.round((event.loaded / event.total) * 100));
-          this.setPlatformButtonState(app, 'uploading', pct);
+          const pct = Math.max(25, Math.min(85, Math.round((event.loaded / event.total) * 85)));
+          if (this.getPlatformButtonState(app).state === 'uploading') {
+            this.setPlatformButtonState(app, 'uploading', pct);
+          }
         } else if (event.type === HttpEventType.Response) {
+          this.clearPlatformStageTimer(app);
           const body = event.body;
           if (body?.needsAuth && body.authUrl && !isRetryAfterAuth) {
+            this.setPlatformButtonState(app, 'preparing', 15);
             this.launchOAuthPopup(provider, body.authUrl, () => {
               this.executePlatformOpen(app, provider, file, true);
             }, () => {
-              this.setPlatformButtonState(app, 'failed', 0, "We couldn't open this file on that service. You can still download it.");
+              this.clearPlatformStageTimer(app);
+              const msg = "We couldn't open this file on that service. You can still download it.";
+              this.setPlatformButtonState(app, 'failed', 0, msg);
+              if (app === 'gdrive') {
+                this.showToast('error', msg);
+              }
             });
             return;
           }
           if (body?.url) {
             if (file.outputSha256 && body.outputSha256 && file.outputSha256.toLowerCase() !== body.outputSha256.toLowerCase()) {
-              this.setPlatformButtonState(app, 'failed', 0, "We couldn't open this file on that service. You can still download it.");
+              const msg = "We couldn't open this file on that service. You can still download it.";
+              this.setPlatformButtonState(app, 'failed', 0, msg);
+              if (app === 'gdrive') {
+                this.showToast('error', msg);
+              }
               return;
             }
             this.setPlatformButtonState(app, 'opening', 100);
             if (typeof window !== 'undefined') {
               window.open(body.url, '_blank', 'noopener,noreferrer');
             }
+            if (app === 'gdrive') {
+              this.showToast('success', 'Saved to Google Drive');
+            }
             this.setPlatformButtonState(app, 'opened', 100);
-            setTimeout(() => {
+            this.platformStageTimers.set(app, setTimeout(() => {
               if (this.getPlatformButtonState(app).state === 'opened') {
                 this.setPlatformButtonState(app, 'idle', 0);
               }
-            }, 600);
+            }, 600));
             return;
           }
-          this.setPlatformButtonState(app, 'failed', 0, "We couldn't open this file on that service. You can still download it.");
+          const msg = "We couldn't open this file on that service. You can still download it.";
+          this.setPlatformButtonState(app, 'failed', 0, msg);
+          if (app === 'gdrive') {
+            this.showToast('error', msg);
+          }
         }
       },
       error: () => {
-        this.setPlatformButtonState(app, 'failed', 0, "We couldn't open this file on that service. You can still download it.");
+        this.clearPlatformStageTimer(app);
+        const msg = "We couldn't open this file on that service. You can still download it.";
+        this.setPlatformButtonState(app, 'failed', 0, msg);
+        if (app === 'gdrive') {
+          this.showToast('error', msg);
+        }
       }
     });
   }
@@ -2548,14 +3206,17 @@ export class FileConverterComponent implements OnInit, OnDestroy {
     window.addEventListener('message', onMsg);
   }
 
-  async copyOutputToClipboard(): Promise<void> {
-    const ready = this.files().filter(f => f.status === 'ready' && f.downloadUrl);
+  async copyOutputToClipboard(targetFile?: FileJobItem): Promise<void> {
+    const ready = targetFile
+      ? (targetFile.downloadUrl ? [targetFile] : [])
+      : this.files().filter(f => f.status === 'ready' && f.downloadUrl);
     if (ready.length === 0) return;
 
     if (ready.length === 1) {
       const file = ready[0];
+      const url = targetFile ? (this.resolveOutputDownloadUrl(file) || file.downloadUrl!) : file.downloadUrl!;
       try {
-        const res = await fetch(file.downloadUrl!);
+        const res = await fetch(url);
         const blob = await res.blob();
         if (blob.type === 'image/png' && typeof ClipboardItem !== 'undefined' && navigator.clipboard?.write) {
           await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);

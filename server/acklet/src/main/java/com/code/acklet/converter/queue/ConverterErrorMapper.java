@@ -31,6 +31,10 @@ public final class ConverterErrorMapper {
             Map.entry("QUEUE_UNAVAILABLE", "We couldn't finish this file. Try again."),
             Map.entry("TEMPORARY_FAILURE", "We couldn't finish this file. Try again."),
             Map.entry("OCR_FAILED", "Text could not be extracted from this scanned document."),
+            Map.entry("NO_TABLE_FOUND", "We couldn't find a table in this file, so there is nothing to put in a spreadsheet."),
+            Map.entry("INSUFFICIENT_CONTENT", "We couldn't read enough content from this file to convert it."),
+            Map.entry("NOT_OFFERED", "This format isn't available for this file yet. Choose another format."),
+            Map.entry("UNSUPPORTED_FORMAT", "This file format is not supported."),
             Map.entry("NO_TEXT_FOUND", "This file has no selectable text, so this format can't be produced."),
             Map.entry("NO_SELECTABLE_TEXT", "This file has no selectable text, so this format can't be produced.")
     );
@@ -44,7 +48,7 @@ public final class ConverterErrorMapper {
     public static boolean isPermanent(String errorCode) {
         if (errorCode == null) return false;
         return switch (errorCode.toUpperCase()) {
-            case "UNSUPPORTED_PAIR", "ENGINE_NOT_READY", "CORRUPTED_FILE", "CORRUPT_FILE", "PASSWORD_PROTECTED", "PASSWORD_REQUIRED", "ENCRYPTED", "ENCRYPTED_FILE", "EMPTY_FILE", "UNSUPPORTED_FILE", "TOO_LARGE", "SIGNATURE_MISMATCH", "OCR_FAILED", "NO_SELECTABLE_TEXT", "NO_TEXT_FOUND" -> true;
+            case "UNSUPPORTED_PAIR", "NOT_OFFERED", "UNSUPPORTED_FORMAT", "ENGINE_NOT_READY", "ENGINE_UNAVAILABLE", "CORRUPTED_FILE", "CORRUPT_FILE", "PASSWORD_PROTECTED", "PASSWORD_REQUIRED", "ENCRYPTED", "ENCRYPTED_FILE", "EMPTY_FILE", "UNSUPPORTED_FILE", "TOO_LARGE", "SIGNATURE_MISMATCH", "OCR_FAILED", "NO_SELECTABLE_TEXT", "NO_TEXT_FOUND", "NO_TABLE_FOUND", "INSUFFICIENT_CONTENT" -> true;
             default -> false;
         };
     }

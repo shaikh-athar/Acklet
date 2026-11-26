@@ -27,10 +27,12 @@ public class BaseConversionWorker {
         log.info("Worker received conversion task: job={}, file={}, attempt={}, queue={}",
                 jobId, fileId, message.getAttempt(), message.getQueue());
 
-        // 1. Idempotency Check: if item is already DONE, ack and skip
+        // 1. Idempotency Check: if item is already DONE or CANCELLED, ack and skip
         FileJobItem item = jobService.getFileItem(jobId, fileId);
-        if (item != null && (item.getStatus() == ConversionStatus.DONE || item.getStatus() == ConversionStatus.COMPLETED)) {
-            log.info("Idempotent skip: task for file {} in job {} is already complete.", fileId, jobId);
+        if (item != null && (item.getStatus() == ConversionStatus.DONE
+                || item.getStatus() == ConversionStatus.COMPLETED
+                || item.getStatus() == ConversionStatus.CANCELLED)) {
+            log.info("Skipping task for file {} in job {} (status={}).", fileId, jobId, item.getStatus());
             channel.basicAck(deliveryTag, false);
             return;
         }
@@ -44,15 +46,22 @@ public class BaseConversionWorker {
             log.info("Message acked: job={}, file={}", jobId, fileId);
 
         } catch (Exception e) {
+            FileJobItem latest = jobService.getFileItem(jobId, fileId);
+            if (latest != null && latest.getStatus() == ConversionStatus.CANCELLED) {
+                log.info("Conversion cancelled cleanly for file {} in job {}; acknowledging without retry.", fileId, jobId);
+                channel.basicAck(deliveryTag, false);
+                return;
+            }
             String errorCode = resolveErrorCode(e);
-            log.error("Conversion failed for file {} (job {}) with code {}: {}", fileId, jobId, errorCode, e.getMessage());
 
             if (ConverterErrorMapper.isPermanent(errorCode)) {
+                log.warn("Conversion stopped cleanly for file {} (job {}) with permanent code {}: {}", fileId, jobId, errorCode, e.getMessage());
                 // Permanent failure: no retry, send to DLQ
                 jobService.markFileFailed(jobId, fileId, errorCode, ConverterErrorMapper.toUserMessage(errorCode));
                 producer.routeToDlq(message);
                 channel.basicAck(deliveryTag, false);
             } else {
+                log.error("Conversion failed for file {} (job {}) with code {}: {}", fileId, jobId, errorCode, e.getMessage());
                 // Retryable error: retry with exponential backoff up to 3 times
                 if (message.getAttempt() < ConverterQueueConstants.MAX_RETRIES) {
                     String retryQueue = selectRetryQueue(message.getAttempt());
@@ -82,8 +91,20 @@ public class BaseConversionWorker {
 
     private String resolveErrorCode(Exception e) {
         String msg = e.getMessage() != null ? e.getMessage().toUpperCase() : "";
-        if (msg.contains("NO_SELECTABLE_TEXT") || msg.contains("NO SELECTABLE TEXT")) {
+        if (msg.contains("FIND A TABLE") || msg.contains("NO_TABLE_FOUND") || msg.contains("PUT IN A SPREADSHEET")) {
+            return "NO_TABLE_FOUND";
+        }
+        if (msg.contains("NO_SELECTABLE_TEXT") || msg.contains("NO SELECTABLE TEXT") || msg.contains("NO TEXT FOUND")) {
             return "NO_SELECTABLE_TEXT";
+        }
+        if (msg.contains("ENOUGH TEXT") || msg.contains("ENOUGH CONTENT") || msg.contains("AT LEAST ONE SLIDE") || msg.contains("INSUFFICIENT_CONTENT")) {
+            return "INSUFFICIENT_CONTENT";
+        }
+        if (msg.contains("OCR_FAILED") || msg.contains("EXTRACTED FROM THIS SCANNED")) {
+            return "OCR_FAILED";
+        }
+        if (msg.contains("EMPTY_FILE") || msg.contains("IS EMPTY")) {
+            return "EMPTY_FILE";
         }
         if (msg.contains("UNSUPPORTED") || e.getClass().getSimpleName().contains("Unsupported")) {
             return "UNSUPPORTED_PAIR";
@@ -109,7 +130,10 @@ public class BaseConversionWorker {
         if (msg.contains("CRASH") || msg.contains("EXITED")) {
             return "ENGINE_CRASHED";
         }
-        if (msg.contains("IO") || msg.contains("STORAGE")) {
+        if (msg.contains("ENGINE_UNAVAILABLE") || msg.contains("NOT AVAILABLE") || msg.contains("ENGINE_NOT_READY") || msg.contains("NOT RUNNING")) {
+            return "ENGINE_UNAVAILABLE";
+        }
+        if (msg.matches(".*\\b(IO|I/O|IOEXCEPTION)\\b.*") || msg.contains("STORAGE")) {
             return "TEMP_IO";
         }
         return "ENGINE_CRASHED";

@@ -514,7 +514,7 @@ export class LoginComponent implements OnInit, AfterViewInit, OnDestroy {
       this.isVerifying.set(true);
 
       const client = google.accounts.oauth2.initCodeClient({
-        client_id: '520922697605-i1g6rcrmvmps6joiej93b4aa73jv2cf1.apps.googleusercontent.com',
+        client_id: '520922697605-2tv7jmaqd57ru0ug6fdpsrbfvmqora3q.apps.googleusercontent.com',
         scope: 'openid profile email',
         ux_mode: 'popup',
         callback: (response: any) => {
@@ -609,7 +609,7 @@ export class LoginComponent implements OnInit, AfterViewInit, OnDestroy {
     if (!google?.accounts?.id) return;
 
     google.accounts.id.initialize({
-      client_id: '520922697605-i1g6rcrmvmps6joiej93b4aa73jv2cf1.apps.googleusercontent.com',
+      client_id: '520922697605-2tv7jmaqd57ru0ug6fdpsrbfvmqora3q.apps.googleusercontent.com',
       callback: (response: any) => {
         this.handleGoogleCredential(response.credential);
       },

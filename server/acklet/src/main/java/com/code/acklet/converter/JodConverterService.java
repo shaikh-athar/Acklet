@@ -394,6 +394,15 @@ public class JodConverterService implements ConverterService, FileConverterEngin
         String targetExt = job.getTargetFormat().getExtension().toLowerCase();
         String srcExt = job.getSourceFormat() != null ? job.getSourceFormat().getExtension().toLowerCase() : "";
 
+        if (("pptx".equals(srcExt) || "docx".equals(srcExt) || "odt".equals(srcExt) || "rtf".equals(srcExt))
+                && ("pdf".equals(targetExt) || "odt".equals(targetExt) || "rtf".equals(targetExt) || "txt".equals(targetExt))) {
+            com.code.acklet.converter.engine.TextDocumentEngine textEngine = new com.code.acklet.converter.engine.TextDocumentEngine();
+            if (textEngine.supports(srcExt, targetExt)) {
+                textEngine.convert(job.getSourcePath(), job.getTargetPath(), srcExt, targetExt, null, null);
+                return;
+            }
+        }
+
         String textContent = extractTextFromDocument(job.getSourcePath(), srcExt);
         if (textContent == null || textContent.isBlank()) {
             throw new ConversionFailedException("We couldn't read enough text from this file to convert it.");

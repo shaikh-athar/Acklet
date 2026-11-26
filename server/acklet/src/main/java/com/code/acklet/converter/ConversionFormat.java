@@ -13,7 +13,7 @@ public enum ConversionFormat {
 
     // ── Word Processing Documents ──────────────────────────────
     DOCX("docx", "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "Microsoft Word (.docx)", FormatFamily.DOCUMENT,
-            Set.of("pdf", "doc", "odt", "rtf", "txt", "html", "md")),
+            Set.of("pdf", "odt", "rtf", "txt", "html", "md")),
     DOC("doc", "application/msword", "Microsoft Word 97-2004 (.doc)", FormatFamily.DOCUMENT,
             Set.of("pdf", "docx", "odt", "rtf", "txt", "html")),
     ODT("odt", "application/vnd.oasis.opendocument.text", "OpenDocument Text (.odt)", FormatFamily.DOCUMENT,
@@ -41,7 +41,7 @@ public enum ConversionFormat {
 
     // ── Presentations ─────────────────────────────────────────
     PPTX("pptx", "application/vnd.openxmlformats-officedocument.presentationml.presentation", "Microsoft PowerPoint (.pptx)", FormatFamily.PRESENTATION,
-            Set.of("pdf", "ppt", "odp")),
+            Set.of("pdf", "png", "jpg", "txt", "odt", "ppt", "odp")),
     PPT("ppt", "application/vnd.ms-powerpoint", "Microsoft PowerPoint 97-2004 (.ppt)", FormatFamily.PRESENTATION,
             Set.of("pdf", "pptx", "odp")),
     ODP("odp", "application/vnd.oasis.opendocument.presentation", "OpenDocument Presentation (.odp)", FormatFamily.PRESENTATION,

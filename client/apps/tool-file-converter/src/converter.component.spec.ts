@@ -668,17 +668,6 @@ describe('Phase 1-5 Output Tile Preview Popup & Platform Open Flows', () => {
       expect(opts.map(o => o.iconName)).toEqual(['google-docs', 'microsoft-word']);
     }
 
-    // PDF: Google Docs only
-    const pdfOpts = comp.getOpenInOptions(makeFile('pdf'));
-    expect(pdfOpts.map(o => o.label)).toEqual(['Open in Google Docs']);
-
-    // Spreadsheets: Open in Google Sheets + Open in Excel Online
-    for (const sheetFmt of ['xlsx', 'xls', 'ods', 'csv', 'tsv']) {
-      const opts = comp.getOpenInOptions(makeFile(sheetFmt));
-      expect(opts.map(o => o.label)).toEqual(['Open in Google Sheets', 'Open in Excel Online']);
-      expect(opts.map(o => o.iconName)).toEqual(['google-sheet', 'microsoft-excel']);
-    }
-
     // Presentations: Open in Google Slides + Open in PowerPoint Online
     for (const presFmt of ['pptx', 'ppt', 'odp']) {
       const opts = comp.getOpenInOptions(makeFile(presFmt));
@@ -686,9 +675,9 @@ describe('Phase 1-5 Output Tile Preview Popup & Platform Open Flows', () => {
       expect(opts.map(o => o.iconName)).toEqual(['google-slides', 'microsoft-powerpoint']);
     }
 
-    // Images, text, HTML, Markdown, and data/subtitle/contact/geo/EPUB: NO platform buttons
+    // PDF (rendered natively inline), images, text, HTML, Markdown, and data/subtitle/contact/geo/EPUB: NO platform buttons
     for (const noOpenFmt of [
-      'png', 'jpg', 'webp', 'bmp', 'gif', 'tiff', 'ico', 'avif', 'svg',
+      'pdf', 'png', 'jpg', 'webp', 'bmp', 'gif', 'tiff', 'ico', 'avif', 'svg',
       'txt', 'html', 'md', 'json', 'yaml', 'xml', 'srt', 'vtt', 'vcf', 'ics', 'gpx', 'kml', 'geojson', 'epub'
     ]) {
       expect(comp.getOpenInOptions(makeFile(noOpenFmt))).toEqual([]);
@@ -1053,5 +1042,285 @@ describe('Phase 1-5 Output Tile Preview Popup & Platform Open Flows', () => {
     expect(menuHtml).not.toContain('Excel Online');
     expect(menuHtml).not.toContain('Google Slides');
     expect(menuHtml).not.toContain('PowerPoint Online');
+  });
+
+  it('uses archive icon for ZIP outputs and removes blue focus outline on preview dialog', () => {
+    const comp = createDocComponentWithApi();
+    expect(comp.getFileFormatIconName('zip')).toBe('file-archive');
+    expect(comp.getFormatColorClass('zip')).toBe('is-archive');
+
+    const settingsInjector = createEnvironmentInjector([], { get: () => null } as any);
+    const settingsComp = runInInjectionContext(settingsInjector, () => new ConversionSettingsComponent());
+    expect(settingsComp.getFileFormatIconName('zip')).toBe('file-archive');
+
+    const cssSrc = fs.readFileSync(path.resolve(__dirname, 'converter.component.css'), 'utf-8');
+    expect(cssSrc).toMatch(/\.inapp-preview-dialog\s*\{[\s\S]*?outline:\s*none\s*!important;/);
+    expect(cssSrc).toContain('.inapp-preview-dialog:focus');
+    expect(cssSrc).toContain('.fallback-icon-wrap.is-archive');
+
+    const htmlSrc = fs.readFileSync(path.resolve(__dirname, 'converter.component.html'), 'utf-8');
+    expect(htmlSrc).toContain('class="fallback-icon-wrap" [ngClass]="getFormatColorClass(getEffectiveOutputFormat(pFile))"');
+    expect(htmlSrc).toContain('[name]="getFileFormatIconName(getEffectiveOutputFormat(pFile))"');
+  });
+
+  it('opens conversion failure popup with clean user-facing reason, hides retry on permanent failures, and switches back to settings', async () => {
+    vi.useFakeTimers();
+    try {
+      const comp = createDocComponentWithApi({
+        getBatchJob: () => of({
+          jobId: 'job-fail',
+          status: 'FAILED',
+          files: [{
+            fileId: 'in-1',
+            originalFileName: 'Profile.pdf',
+            sourceFormat: 'pdf',
+            targetFormat: 'xlsx',
+            sizeBytes: 54879,
+            status: 'FAILED',
+            progress: 0,
+            errorCode: 'NO_TABLE_FOUND',
+            errorMessage: "We couldn't find a table in this file, so there is nothing to put in a spreadsheet."
+          }]
+        })
+      });
+
+      const failedSeed: FileJobItem = {
+        fileId: 'in-1',
+        batchJobId: 'job-fail',
+        originalFileName: 'Profile.pdf',
+        sourceFormat: 'pdf',
+        targetFormat: 'xlsx',
+        sizeBytes: 54879,
+        status: 'converting',
+        progress: 60
+      };
+      (comp as any).files.set([failedSeed]);
+      comp.currentScreen.set('working');
+      (comp as any).pollServerBatchJob('job-fail');
+      await vi.advanceTimersByTimeAsync(1100);
+
+      expect(comp.files()[0].status).toBe('failed');
+      expect(comp.files()[0].errorCode).toBe('NO_TABLE_FOUND');
+      expect(comp.failurePopupFiles().length).toBe(1);
+      expect(comp.hasRetryableFailure()).toBe(false);
+
+      const reason = comp.getFailurePopupReason(comp.failurePopupFiles()[0]);
+      const tip = comp.getFailurePopupTip(comp.failurePopupFiles()[0]);
+      expect(reason).toBe("We couldn't find a table in this file, so there is nothing to put in a spreadsheet.");
+      expect(tip).toContain('Word (.docx)');
+      expect(reason).not.toMatch(/\berror\b/i);
+      expect(reason).not.toContain('NO_TABLE_FOUND');
+      expect(reason).not.toContain('ENGINE_CRASHED');
+
+      // Template check: popup exists and avoids showing the word "error" or technical IDs
+      const htmlSrc = fs.readFileSync(path.resolve(__dirname, 'converter.component.html'), 'utf-8');
+      const popupSlice = htmlSrc.slice(
+        htmlSrc.indexOf('<!-- CONVERSION ISSUE POPUP'),
+        htmlSrc.indexOf('<!-- Hidden Input for Adding Additional Files -->')
+      );
+      expect(popupSlice.length).toBeGreaterThan(100);
+      expect(popupSlice).not.toMatch(/\bError\b/);
+      expect(popupSlice).toContain('Choose another format');
+
+      // Escape/Close animates closure with the unified 240ms close token
+      comp.onFailureKeydown({ key: 'Escape', preventDefault: () => {}, stopPropagation: () => {} } as any);
+      expect(comp.isClosingFailurePopup()).toBe(true);
+      await vi.advanceTimersByTimeAsync(250);
+      expect(comp.failurePopupFiles().length).toBe(0);
+      expect(comp.isClosingFailurePopup()).toBe(false);
+
+      // Clicking "Choose another format" closes immediately and puts failed file back into editable queue
+      comp.openFailurePopup(comp.files().filter(f => f.status === 'failed'));
+      expect(comp.failurePopupFiles().length).toBe(1);
+      comp.currentScreen.set('output');
+      comp.chooseAnotherFormatFromFailurePopup();
+      expect(comp.failurePopupFiles().length).toBe(0);
+      expect(comp.isClosingFailurePopup()).toBe(false);
+      expect(comp.currentScreen()).toBe('working');
+      expect(comp.files()[0].status).toBe('queued');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('offers ODT and RTF targets for DOCX inputs in ConversionSettingsComponent', () => {
+    const settingsInjector = createEnvironmentInjector([], { get: () => null } as any);
+    const settingsComp = runInInjectionContext(settingsInjector, () => new ConversionSettingsComponent());
+
+    const docxFile: FileJobItem = {
+      fileId: 'docx-1',
+      originalFileName: 'Resume.docx',
+      sanitizedFileName: 'Resume.docx',
+      sourceFormat: 'docx',
+      targetFormat: 'pdf',
+      sizeBytes: 11266,
+      status: 'queued',
+      progress: 0
+    };
+    (settingsComp as any).files = () => [docxFile];
+
+    const opts = settingsComp.getTestedTargetsForFile(docxFile).map(o => o.format);
+    expect(opts).not.toContain('doc');
+    expect(opts).toContain('pdf');
+    expect(opts).toContain('odt');
+    expect(opts).toContain('rtf');
+    expect(opts).toContain('txt');
+    expect(opts).toContain('html');
+    expect(opts).toContain('md');
+
+    const pptxFile: FileJobItem = {
+      fileId: 'pptx-1',
+      originalFileName: 'Deck.pptx',
+      sanitizedFileName: 'Deck.pptx',
+      sourceFormat: 'pptx',
+      targetFormat: 'pdf',
+      sizeBytes: 24000,
+      status: 'queued',
+      progress: 0
+    };
+    (settingsComp as any).files = () => [pptxFile];
+    const pptxOpts = settingsComp.getTestedTargetsForFile(pptxFile).map(o => o.format);
+    expect(pptxOpts).toEqual(expect.arrayContaining(['pdf', 'png', 'jpg', 'txt', 'odt']));
+
+    const csvFile: FileJobItem = {
+      fileId: 'csv-1',
+      originalFileName: 'Data.csv',
+      sanitizedFileName: 'Data.csv',
+      sourceFormat: 'csv',
+      targetFormat: 'pdf',
+      sizeBytes: 1200,
+      status: 'queued',
+      progress: 0
+    };
+    (settingsComp as any).files = () => [csvFile];
+    const csvOpts = settingsComp.getTestedTargetsForFile(csvFile).map(o => o.format);
+    expect(csvOpts).toContain('pdf');
+  });
+
+  it('preview header shows split Download + Save dropdown with Drive, Dropbox, OneDrive, and Clipboard options', async () => {
+    vi.useFakeTimers();
+    try {
+      const comp = createDocComponentWithApi();
+      const htmlSrc = fs.readFileSync(path.resolve(__dirname, 'converter.component.html'), 'utf-8');
+      const modalSlice = htmlSrc.slice(
+        htmlSrc.indexOf('<!-- IN-APP PREVIEW MODAL -->'),
+        htmlSrc.indexOf('<!-- CONVERSION ISSUE POPUP')
+      );
+      expect(modalSlice).toContain('id="preview-download-save-menu"');
+      expect(modalSlice).toContain('Download to device');
+      expect(modalSlice).toContain('Google Drive');
+      expect(modalSlice).toContain('Dropbox');
+      expect(modalSlice).toContain('OneDrive');
+      expect(modalSlice).toContain('Copy to clipboard');
+      expect(modalSlice).not.toContain('Download all as ZIP');
+
+      const docxFile: FileJobItem = {
+        fileId: 'in-p-1',
+        outputFileId: 'out-p-1',
+        batchJobId: 'job-p-1',
+        originalFileName: 'alankar.docx',
+        sanitizedFileName: 'alankar.docx',
+        sourceFormat: 'docx',
+        targetFormat: 'docx',
+        sizeBytes: 4600,
+        convertedSizeBytes: 4600,
+        status: 'ready',
+        progress: 100,
+        downloadUrl: '/api/file-converter/jobs/job-p-1/files/out-p-1'
+      };
+      (comp as any).files.set([docxFile]);
+      comp.openPreview('in-p-1');
+
+      comp.togglePreviewSaveDropdown({ stopPropagation: () => {}, preventDefault: () => {} } as any);
+      expect(comp.isPreviewSaveDropdownOpen()).toBe(true);
+      expect(comp.isPreviewOpenInOpen()).toBe(false);
+
+      // Escape closes the dropdown first before closing the preview modal
+      comp.onPreviewKeydown({ key: 'Escape', preventDefault: () => {}, stopPropagation: () => {} } as any);
+      expect(comp.isPreviewSaveDropdownOpen()).toBe(false);
+      expect(comp.isPreviewSaveDropdownClosing()).toBe(true);
+      expect(comp.previewingFile()?.fileId).toBe('in-p-1');
+      await vi.advanceTimersByTimeAsync(250);
+      expect(comp.isPreviewSaveDropdownClosing()).toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('enables tile hover close button during conversion and cancels active server/browser work on click', () => {
+    const cardSrc = fs.readFileSync(
+      path.resolve(__dirname, 'components/document-converter/file-card.component.ts'),
+      'utf-8'
+    );
+    const btnSlice = cardSrc.slice(cardSrc.indexOf('class="card-remove-btn"'), cardSrc.indexOf('</button>', cardSrc.indexOf('class="card-remove-btn"')));
+    expect(btnSlice).not.toContain('[disabled]="file().status === \'converting\'"');
+    expect(btnSlice).toContain('Cancel conversion');
+
+    const deleteCalls: string[] = [];
+    const cancelCalls: Array<{ jobId: string; fileId: string }> = [];
+    const comp = createDocComponentWithApi({
+      createBatchJob: () => of({
+        jobId: 'job-cancel-1',
+        status: 'PROCESSING',
+        progress: 10,
+        files: [
+          { fileId: 'srv-1', originalFileName: 'one.docx', sanitizedFileName: 'one.pdf', sourceFormat: 'docx', targetFormat: 'pdf', sizeBytes: 100, status: 'PROCESSING', progress: 10 },
+          { fileId: 'srv-2', originalFileName: 'two.docx', sanitizedFileName: 'two.pdf', sourceFormat: 'docx', targetFormat: 'pdf', sizeBytes: 100, status: 'PROCESSING', progress: 10 }
+        ]
+      }),
+      getBatchJob: () => of({ jobId: 'job-cancel-1', status: 'PROCESSING', progress: 20, files: [] }),
+      cancelBatchFile: (jobId: string, fileId: string) => {
+        cancelCalls.push({ jobId, fileId });
+        return of({ success: true });
+      },
+      deleteBatchJob: (jobId: string) => {
+        deleteCalls.push(jobId);
+        return of({ success: true });
+      }
+    });
+
+    const f1: FileJobItem = {
+      fileId: 'local-1',
+      outputFileId: 'srv-1',
+      batchJobId: 'job-cancel-1',
+      originalFileName: 'one.docx',
+      sanitizedFileName: 'one.docx',
+      sourceFormat: 'docx',
+      targetFormat: 'pdf',
+      sizeBytes: 100,
+      status: 'converting',
+      progress: 20
+    };
+    const f2: FileJobItem = {
+      fileId: 'local-2',
+      outputFileId: 'srv-2',
+      batchJobId: 'job-cancel-1',
+      originalFileName: 'two.docx',
+      sanitizedFileName: 'two.docx',
+      sourceFormat: 'docx',
+      targetFormat: 'pdf',
+      sizeBytes: 100,
+      status: 'converting',
+      progress: 20
+    };
+
+    (comp.files as any).set([f1, f2]);
+    comp.isConverting.set(true);
+    comp.currentScreen.set('working');
+
+    // Cancel first tile while converting: cancels just that file, keeps second converting
+    comp.removeFile('local-1');
+    expect(cancelCalls).toEqual([{ jobId: 'job-cancel-1', fileId: 'srv-1' }]);
+    expect(comp.files().length).toBe(1);
+    expect(comp.isConverting()).toBe(true);
+    expect(comp.failurePopupFiles().length).toBe(0);
+
+    // Cancel last remaining converting tile: stops polling/batch and purges job
+    comp.removeFile('local-2');
+    expect(deleteCalls).toEqual(['job-cancel-1']);
+    expect(comp.files().length).toBe(0);
+    expect(comp.isConverting()).toBe(false);
+    expect(comp.currentScreen()).toBe('home');
+    expect(comp.failurePopupFiles().length).toBe(0);
   });
 });

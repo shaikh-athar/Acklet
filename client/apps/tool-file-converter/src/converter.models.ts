@@ -1,6 +1,6 @@
 // apps/tool-file-converter/src/converter.models.ts
 
-export type ConversionStatus = 'PENDING' | 'QUEUED' | 'PROCESSING' | 'COMPLETED' | 'DONE' | 'FAILED' | 'TIMED_OUT';
+export type ConversionStatus = 'PENDING' | 'QUEUED' | 'PROCESSING' | 'COMPLETED' | 'DONE' | 'FAILED' | 'TIMED_OUT' | 'CANCELLED';
 
 export type FileItemStatus = 'queued' | 'uploading' | 'converting' | 'ready' | 'failed';
 
@@ -100,6 +100,7 @@ export interface RemoteFileJobItem {
   convertedSizeBytes?: number;
   status: ConversionStatus;
   progress: number;
+  errorCode?: string;
   errorMessage?: string;
   downloadUrl?: string;
   outputPageCount?: number;
@@ -113,7 +114,8 @@ export interface RemoteFileJobItem {
 
 export type PlatformProvider = 'google' | 'microsoft';
 export type PlatformAppId = 'msword' | 'msexcel' | 'msppt' | 'gdocs' | 'gsheets' | 'gslides';
-export type PlatformButtonState = 'idle' | 'uploading' | 'opening' | 'opened' | 'failed';
+export type PlatformActionAppId = PlatformAppId | 'gdrive';
+export type PlatformButtonState = 'idle' | 'preparing' | 'uploading' | 'ready_to_launch' | 'opening' | 'opened' | 'failed';
 
 export interface PlatformStatusResponse {
   google: { configured: boolean; connected: boolean };

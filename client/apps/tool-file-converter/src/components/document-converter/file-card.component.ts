@@ -1,16 +1,20 @@
 // apps/tool-file-converter/src/components/document-converter/file-card.component.ts
-import { Component, ChangeDetectionStrategy, input, output, computed, signal, OnInit, OnDestroy } from '@angular/core';
+import { Component, ChangeDetectionStrategy, input, output, computed, signal, OnInit, OnChanges, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TsIconComponent } from '@acklet/tool-shell';
 import { FileJobItem } from '../../converter.models';
 
 const PERMANENT_ERROR_CODES = new Set([
   'CORRUPT_FILE',
+  'CORRUPTED_FILE',
   'EMPTY_FILE',
   'PASSWORD_PROTECTED',
   'INVALID_SIGNATURE',
   'UNSUPPORTED_FILE',
-  'UNSUPPORTED_PAIR'
+  'UNSUPPORTED_PAIR',
+  'NO_TABLE_FOUND',
+  'NO_SELECTABLE_TEXT',
+  'INSUFFICIENT_CONTENT'
 ]);
 
 @Component({
@@ -91,16 +95,15 @@ const PERMANENT_ERROR_CODES = new Set([
           }
         </div>
 
-        <!-- Top-Right Close Button: Visible only on hover of the card -->
+        <!-- Top-Right Close / Cancel Button: Visible on hover or focus of the card -->
         <button
           type="button"
           class="card-remove-btn"
           (click)="$event.stopPropagation(); remove.emit(file().fileId)"
           (keydown.enter)="$event.stopPropagation()"
           (keydown.space)="$event.stopPropagation()"
-          [disabled]="file().status === 'converting'"
-          [attr.aria-label]="'Remove ' + file().originalFileName"
-          title="Remove file"
+          [attr.aria-label]="file().status === 'converting' ? 'Cancel converting ' + file().originalFileName : 'Remove ' + file().originalFileName"
+          [title]="file().status === 'converting' ? 'Cancel conversion' : 'Remove file'"
         >
           <ts-icon name="x" [size]="13" />
         </button>
@@ -638,6 +641,9 @@ const PERMANENT_ERROR_CODES = new Set([
       font-size: 11px;
       font-weight: 700;
       color: #FFFFFF;
+      font-variant-numeric: tabular-nums;
+      min-width: 28px;
+      text-align: center;
     }
 
     @keyframes spin {
@@ -1019,7 +1025,7 @@ const PERMANENT_ERROR_CODES = new Set([
     }
   `]
 })
-export class FileCardComponent implements OnInit, OnDestroy {
+export class FileCardComponent implements OnInit, OnChanges, OnDestroy {
   readonly file = input.required<FileJobItem>();
   readonly isOutputScreen = input<boolean>(false);
 
@@ -1044,9 +1050,74 @@ export class FileCardComponent implements OnInit, OnDestroy {
   readonly nameError = signal<string>('');
   readonly isShareSuccess = signal<boolean>(false);
   readonly isRetrying = signal<boolean>(false);
+  readonly displayProgressPct = signal<number>(0);
   private retryCooldownTimer: any = null;
+  private progressTickTimer: ReturnType<typeof setInterval> | null = null;
+  private targetProgress = 0;
+  private trickleTicks = 0;
+
+  ngOnChanges(): void {
+    this.syncProgressFromFile();
+  }
+
+  private syncProgressFromFile(): void {
+    const f = this.file();
+    const status = f.status;
+    const raw = Math.max(0, Math.min(f.progress || 0, 100));
+
+    if (status === 'ready') {
+      this.stopProgressTicker();
+      this.displayProgressPct.set(100);
+      return;
+    }
+    if (status !== 'converting') {
+      this.stopProgressTicker();
+      this.displayProgressPct.set(0);
+      return;
+    }
+    this.startOrUpdateProgressTicker(raw);
+  }
+
+  private startOrUpdateProgressTicker(backendPct: number): void {
+    this.targetProgress = Math.max(this.targetProgress, backendPct > 0 ? backendPct : 1);
+    if (this.displayProgressPct() === 0) {
+      this.displayProgressPct.set(1);
+    }
+    if (this.progressTickTimer) return;
+
+    this.progressTickTimer = setInterval(() => {
+      const current = this.displayProgressPct();
+      if (this.targetProgress >= 100) {
+        if (current < 100) {
+          const step = (100 - current) > 55 ? 2 : 1;
+          this.displayProgressPct.set(Math.min(100, current + step));
+        }
+        return;
+      }
+      if (current < this.targetProgress) {
+        this.trickleTicks = 0;
+        this.displayProgressPct.set(Math.min(99, current + 1));
+      } else if (current < 90) {
+        this.trickleTicks++;
+        if (this.trickleTicks >= 18) {
+          this.trickleTicks = 0;
+          this.displayProgressPct.set(current + 1);
+        }
+      }
+    }, 12);
+  }
+
+  private stopProgressTicker(): void {
+    if (this.progressTickTimer) {
+      clearInterval(this.progressTickTimer);
+      this.progressTickTimer = null;
+    }
+    this.targetProgress = 0;
+    this.trickleTicks = 0;
+  }
 
   ngOnInit(): void {
+    this.syncProgressFromFile();
     const f = this.file();
     if (f.nativeFile && this.isImageInput()) {
       try {
@@ -1068,6 +1139,7 @@ export class FileCardComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.stopProgressTicker();
     if (this.retryCooldownTimer) {
       clearTimeout(this.retryCooldownTimer);
       this.retryCooldownTimer = null;
@@ -1091,14 +1163,6 @@ export class FileCardComponent implements OnInit, OnDestroy {
   readonly isCompleted = computed<boolean>(() => {
     const f = this.file();
     return f.status === 'ready' && Boolean(f.convertedSizeBytes || f.downloadUrl);
-  });
-
-  readonly displayProgressPct = computed<number>(() => {
-    const p = this.file().progress || 0;
-    if (this.file().status === 'converting' && p >= 100) {
-      return 95;
-    }
-    return Math.max(0, Math.min(p, 99));
   });
 
   readonly isImageInput = computed<boolean>(() => {
@@ -1490,6 +1554,7 @@ export class FileCardComponent implements OnInit, OnDestroy {
       code === 'PASSWORD_PROTECTED' || code === 'PASSWORD_REQUIRED' || code === 'ENCRYPTED' || code === 'ENCRYPTED_FILE' ||
       code === 'CORRUPT_FILE' || code === 'CORRUPTED_FILE' ||
       code === 'EMPTY_FILE' ||
+      code === 'NO_TABLE_FOUND' || code === 'NO_SELECTABLE_TEXT' || code === 'NO_TEXT_FOUND' || code === 'INSUFFICIENT_CONTENT' ||
       code === 'UNSUPPORTED_FILE' || code === 'NOT_OFFERED' || code === 'UNSUPPORTED_FORMAT' ||
       msg.includes('table') || msg.includes('read enough text') || msg.includes('password') || msg.includes('corrupt') || msg.includes('damaged') || msg.includes("can't convert")
     ) {

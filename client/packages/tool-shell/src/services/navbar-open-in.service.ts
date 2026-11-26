@@ -1,7 +1,7 @@
 // packages/tool-shell/src/services/navbar-open-in.service.ts
 import { Injectable, Signal, computed, signal } from '@angular/core';
 
-export type NavbarOpenInActionState = 'idle' | 'uploading' | 'opening' | 'opened' | 'failed';
+export type NavbarOpenInActionState = 'idle' | 'preparing' | 'uploading' | 'ready_to_launch' | 'opening' | 'opened' | 'failed';
 
 export interface NavbarOpenInPlatformItem {
   id: string;

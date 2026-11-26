@@ -235,12 +235,22 @@
                 <button
                   type="button"
                   class="output-download-main-btn"
+                  [disabled]="getGoogleDriveActionStatus()?.isBusy"
                   (click)="downloadAllToDevice()"
                   aria-label="Download converted files"
                   title="Download files"
                 >
-                  <ts-icon name="download" [size]="16" class="btn-icon" />
-                  <span class="btn-label-text">{{ completedFilesCount() > 1 ? 'Download all' : 'Download' }}</span>
+                  @if (getGoogleDriveActionStatus(); as gDriveSt) {
+                    @if (gDriveSt.isBusy) {
+                      <span class="preview-spinner-xs" aria-hidden="true"></span>
+                    } @else {
+                      <ts-icon name="check" [size]="16" class="btn-icon" />
+                    }
+                    <span class="btn-label-text">{{ gDriveSt.label }}</span>
+                  } @else {
+                    <ts-icon name="download" [size]="16" class="btn-icon" />
+                    <span class="btn-label-text">{{ completedFilesCount() > 1 ? 'Download all' : 'Download' }}</span>
+                  }
                 </button>
                 <button
                   type="button"
@@ -412,6 +422,23 @@
         </div>
       </header>
 
+      <!-- Consent Confirmation Banner when triggered from main output screen -->
+      @if (pendingConsentAction() && !previewingFile()) {
+        <div class="preview-consent-bar" role="alertdialog" aria-label="Confirm online copy">
+          <p class="preview-consent-text">
+            This copy is stored in your Google or Microsoft account. Acklet deletes its own copy after 1 hour.
+          </p>
+          <div class="preview-consent-actions">
+            <button type="button" class="preview-action-btn preview-new-tab-btn" (click)="cancelPlatformConsent()">
+              Cancel
+            </button>
+            <button type="button" class="preview-action-btn preview-dl-btn" (click)="acceptPlatformConsent()">
+              Accept &amp; Continue
+            </button>
+          </div>
+        </div>
+      }
+
       <!-- Output Results Toolbar: Results count & Search filter (>6 items) -->
       @if (files().length > 6) {
         <div class="output-toolbar">
@@ -542,18 +569,30 @@
             <!-- Open in Button side of Download in Preview -->
             @if (hasOpenInOptions(pFile)) {
               <div class="preview-openin-wrapper">
+                @let activeOpen = getActivePreviewOpenInState(pFile);
                 <button
                   type="button"
                   class="preview-action-btn preview-openin-btn"
                   [class.is-open]="isPreviewOpenInOpen()"
+                  [class.is-busy]="activeOpen?.isBusy"
+                  [class.is-ready-to-launch]="activeOpen?.isReadyToLaunch || activeOpen?.isDone"
+                  [disabled]="activeOpen?.isBusy"
                   (click)="togglePreviewOpenIn($event)"
                   aria-haspopup="menu"
                   [attr.aria-expanded]="isPreviewOpenInOpen()"
                   title="Open in compatible web app"
                 >
-                  <ts-icon name="external-link" [size]="14" />
-                  <span>Open in</span>
-                  <ts-icon name="chevron-down" [size]="12" class="preview-openin-chevron" [class.is-rotated]="isPreviewOpenInOpen()" />
+                  @if (activeOpen?.isBusy) {
+                    <span class="preview-spinner-xs" aria-hidden="true"></span>
+                    <span>{{ activeOpen?.label }}</span>
+                  } @else if (activeOpen?.isDone) {
+                    <ts-icon name="check" [size]="14" />
+                    <span>{{ activeOpen?.label }}</span>
+                  } @else {
+                    <ts-icon name="external-link" [size]="14" />
+                    <span>Open in</span>
+                    <ts-icon name="chevron-down" [size]="12" class="preview-openin-chevron" [class.is-rotated]="isPreviewOpenInOpen()" />
+                  }
                 </button>
 
                 @if (isPreviewOpenInOpen() || isPreviewOpenInClosing()) {
@@ -564,19 +603,21 @@
                     (click)="$event.stopPropagation()"
                   >
                     @for (opt of getOpenInOptions(pFile); track opt.id) {
+                      @let st = getPlatformButtonState(opt.id);
                       <button
                         type="button"
                         role="menuitem"
                         class="preview-openin-item"
                         [class.is-unconfigured]="!opt.configured"
-                        [disabled]="!opt.configured || getPlatformButtonState(opt.id).state === 'uploading' || getPlatformButtonState(opt.id).state === 'opening'"
+                        [disabled]="!opt.configured || isPlatformStateBusy(st.state)"
                         (click)="selectPreviewOpenInOption(opt.id, opt.configured, pFile)"
                       >
-                        <ts-icon [name]="opt.iconName" [size]="18" class="preview-openin-item-icon" />
-                        <span class="preview-openin-item-label">{{ opt.label }}</span>
-                        @if (!opt.configured) {
-                          <span class="preview-setup-badge">Setup needed</span>
+                        @if (isPlatformStateBusy(st.state)) {
+                          <span class="preview-spinner-xs" aria-hidden="true"></span>
+                        } @else {
+                          <ts-icon [name]="opt.iconName" [size]="18" class="preview-openin-item-icon" />
                         }
+                        <span class="preview-openin-item-label">{{ getPlatformButtonLabel(opt) }}</span>
                       </button>
                     }
                   </div>
@@ -584,16 +625,143 @@
               </div>
             }
 
-            <!-- Download button -->
-            <button
-              type="button"
-              class="preview-action-btn preview-dl-btn"
-              (click)="downloadSingleFile(pFile.fileId)"
-              title="Download this file"
-            >
-              <ts-icon name="download" [size]="14" />
-              <span>Download</span>
-            </button>
+            <!-- Download split button with Save to Drive / Dropbox / OneDrive / Clipboard dropdown -->
+            <div class="output-download-anchor-wrapper preview-download-anchor-wrapper">
+              <div class="output-download-control-group is-preview">
+                <button
+                  type="button"
+                  class="output-download-main-btn"
+                  [disabled]="getGoogleDriveActionStatus()?.isBusy"
+                  (click)="downloadSingleFile(pFile.fileId)"
+                  title="Download this file"
+                >
+                  @if (getGoogleDriveActionStatus(); as gDriveSt) {
+                    @if (gDriveSt.isBusy) {
+                      <span class="preview-spinner-xs" aria-hidden="true"></span>
+                    } @else {
+                      <ts-icon name="check" [size]="14" />
+                    }
+                    <span>{{ gDriveSt.label }}</span>
+                  } @else {
+                    <ts-icon name="download" [size]="14" />
+                    <span>Download</span>
+                  }
+                </button>
+                <button
+                  type="button"
+                  class="output-download-chevron-btn"
+                  (click)="togglePreviewSaveDropdown($event)"
+                  aria-haspopup="menu"
+                  [attr.aria-expanded]="isPreviewSaveDropdownOpen()"
+                  aria-controls="preview-download-save-menu"
+                  aria-label="More download options"
+                  title="More download options"
+                >
+                  <ts-icon name="chevron-down" [size]="12" class="output-download-chevron-icon" [class.is-rotated]="isPreviewSaveDropdownOpen()" />
+                </button>
+              </div>
+
+              @if (isPreviewSaveDropdownOpen() || isPreviewSaveDropdownClosing()) {
+                <div
+                  id="preview-download-save-menu"
+                  class="save-to-dropdown-panel"
+                  [class.is-closing]="isPreviewSaveDropdownClosing()"
+                  role="menu"
+                  aria-label="Save destinations"
+                  (click)="$event.stopPropagation()"
+                >
+                  <button
+                    type="button"
+                    role="menuitem"
+                    class="save-dropdown-item"
+                    style="--item-index: 0"
+                    tabindex="0"
+                    (click)="onPreviewSaveItemClick('device', pFile)"
+                  >
+                    <span class="item-icon-circle">
+                      <ts-icon name="monitor-smartphone" [size]="16" />
+                    </span>
+                    <span class="item-label">Download to device</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    role="menuitem"
+                    class="save-dropdown-item"
+                    style="--item-index: 1"
+                    [class.is-disabled]="!isGoogleDriveConfigured"
+                    [title]="!isGoogleDriveConfigured ? 'Not set up yet' : 'Save to Google Drive'"
+                    [attr.aria-disabled]="!isGoogleDriveConfigured"
+                    tabindex="0"
+                    (click)="onPreviewSaveItemClick('drive', pFile)"
+                  >
+                    <span class="item-icon-circle">
+                      <img [src]="sourceIcons.googleDrive" alt="" aria-hidden="true" class="item-brand-logo" />
+                    </span>
+                    <span class="item-label">Google Drive</span>
+                    @if (!isGoogleDriveConfigured) {
+                      <span class="not-set-up-tag">Not set up yet</span>
+                    }
+                  </button>
+
+                  <button
+                    type="button"
+                    role="menuitem"
+                    class="save-dropdown-item"
+                    style="--item-index: 2"
+                    [class.is-disabled]="!isDropboxConfigured"
+                    [title]="!isDropboxConfigured ? 'Not set up yet' : 'Save to Dropbox'"
+                    [attr.aria-disabled]="!isDropboxConfigured"
+                    tabindex="0"
+                    (click)="onPreviewSaveItemClick('dropbox', pFile)"
+                  >
+                    <span class="item-icon-circle">
+                      <img [src]="sourceIcons.dropbox" alt="" aria-hidden="true" class="item-brand-logo" />
+                    </span>
+                    <span class="item-label">Dropbox</span>
+                    @if (!isDropboxConfigured) {
+                      <span class="not-set-up-tag">Not set up yet</span>
+                    }
+                  </button>
+
+                  <button
+                    type="button"
+                    role="menuitem"
+                    class="save-dropdown-item"
+                    style="--item-index: 3"
+                    [class.is-disabled]="!isOneDriveConfigured"
+                    [title]="!isOneDriveConfigured ? 'Not set up yet' : 'Save to OneDrive'"
+                    [attr.aria-disabled]="!isOneDriveConfigured"
+                    tabindex="0"
+                    (click)="onPreviewSaveItemClick('onedrive', pFile)"
+                  >
+                    <span class="item-icon-circle">
+                      <img [src]="sourceIcons.oneDrive" alt="" aria-hidden="true" class="item-brand-logo" />
+                    </span>
+                    <span class="item-label">OneDrive</span>
+                    @if (!isOneDriveConfigured) {
+                      <span class="not-set-up-tag">Not set up yet</span>
+                    }
+                  </button>
+
+                  <div class="save-dropdown-divider" role="separator"></div>
+
+                  <button
+                    type="button"
+                    role="menuitem"
+                    class="save-dropdown-item"
+                    style="--item-index: 4"
+                    tabindex="0"
+                    (click)="onPreviewSaveItemClick('clipboard', pFile)"
+                  >
+                    <span class="item-icon-circle">
+                      <ts-icon [name]="isOutputCopiedToClipboard() ? 'check' : 'copy'" [size]="16" />
+                    </span>
+                    <span class="item-label">{{ isOutputCopiedToClipboard() ? 'Copied to clipboard' : 'Copy to clipboard' }}</span>
+                  </button>
+                </div>
+              }
+            </div>
 
             <!-- Close button -->
             <button
@@ -683,50 +851,101 @@
             </div>
           </div>
         }
+      </div>
+    </div>
+  }
 
-        <!-- Modal Footer: Compatible platform buttons row ONLY when applicable. No Download button, no extra message. -->
-        @if (hasOpenInOptions(pFile)) {
-          <div class="inapp-preview-footer">
-            <div class="preview-openin-section" role="group" aria-label="Open in compatible platforms">
-              <div class="preview-openin-buttons">
-                @for (opt of getOpenInOptions(pFile); track opt.id) {
-                  <button
-                    type="button"
-                    class="preview-action-btn preview-app-btn"
-                    [class.is-unconfigured]="!opt.configured"
-                    [class.is-uploading]="opt.configured && getPlatformButtonState(opt.id).state === 'uploading'"
-                    [class.is-opening]="opt.configured && getPlatformButtonState(opt.id).state === 'opening'"
-                    [class.is-opened]="opt.configured && getPlatformButtonState(opt.id).state === 'opened'"
-                    [class.is-failed]="opt.configured && getPlatformButtonState(opt.id).state === 'failed'"
-                    [disabled]="!opt.configured || getPlatformButtonState(opt.id).state === 'uploading' || getPlatformButtonState(opt.id).state === 'opening'"
-                    [attr.title]="opt.label"
-                    (click)="opt.configured ? openInOnlineApp(opt.id, pFile) : null"
-                  >
-                    @if (opt.configured && (getPlatformButtonState(opt.id).state === 'uploading' || getPlatformButtonState(opt.id).state === 'opening')) {
-                      <span class="preview-btn-spinner" aria-hidden="true"></span>
-                    } @else {
-                      <ts-icon [name]="opt.iconName" [size]="20" class="preview-btn-icon" />
-                    }
-                    <span>{{ getPlatformButtonLabel(opt) }}</span>
-                    @if (!opt.configured) {
-                      <span class="platform-setup-pill">Setup needed</span>
-                    }
-                    @if (opt.configured && getPlatformButtonState(opt.id).state === 'uploading') {
-                      <span class="preview-btn-progress-track" aria-hidden="true">
-                        <span class="preview-btn-progress-fill" [style.width.%]="getPlatformButtonState(opt.id).progress"></span>
-                      </span>
-                    }
-                  </button>
+  <!-- CONVERSION ISSUE POPUP (Shown when conversion can't complete for one or more files) -->
+  @if (failurePopupFiles().length > 0) {
+    <div
+      class="inapp-failure-backdrop"
+      [class.is-closing]="isClosingFailurePopup()"
+      (click)="closeFailurePopup()"
+      role="presentation"
+    >
+      <div
+        class="inapp-failure-dialog"
+        [class.is-closing]="isClosingFailurePopup()"
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby="conversion-failure-title"
+        (click)="$event.stopPropagation()"
+        (keydown)="onFailureKeydown($event)"
+        tabindex="-1"
+      >
+        <header class="inapp-failure-header">
+          <div class="failure-header-title-wrap">
+            <span class="failure-badge-icon" aria-hidden="true">
+              <ts-icon name="alert-triangle" [size]="20" />
+            </span>
+            <div>
+              <h3 id="conversion-failure-title" class="failure-dialog-title">
+                @if (failurePopupFiles().length === 1) {
+                  Can't convert {{ failurePopupFiles()[0].originalFileName }}
+                } @else {
+                  Couldn't convert {{ failurePopupFiles().length }} files
                 }
-              </div>
-              @for (opt of getOpenInOptions(pFile); track opt.id) {
-                @if (getPlatformButtonState(opt.id).state === 'failed' && getPlatformButtonState(opt.id).errorMessage; as errMsg) {
-                  <span class="preview-platform-error" role="status">{{ errMsg }}</span>
+              </h3>
+              <p class="failure-dialog-subtitle">
+                @if (failurePopupFiles().length === 1) {
+                  This file couldn't be converted to {{ (failurePopupFiles()[0].customOptions?.targetFormat || failurePopupFiles()[0].targetFormat || 'target') | uppercase }}.
+                } @else {
+                  Check why these files couldn't be converted and choose another format.
                 }
-              }
+              </p>
             </div>
           </div>
-        }
+          <button
+            type="button"
+            class="failure-close-btn"
+            (click)="closeFailurePopup()"
+            aria-label="Close message"
+            title="Close (Esc)"
+          >
+            <ts-icon name="x" [size]="18" />
+          </button>
+        </header>
+
+        <div class="inapp-failure-body">
+          @for (f of failurePopupFiles(); track f.fileId) {
+            <div class="failure-file-card">
+              <div class="failure-file-meta">
+                <span class="failure-file-name" [title]="f.originalFileName">{{ f.originalFileName }}</span>
+                <span class="failure-pair-pill font-mono">
+                  {{ (f.sourceFormat || 'FILE') | uppercase }} &rarr; {{ (f.customOptions?.targetFormat || f.targetFormat || '') | uppercase }}
+                </span>
+              </div>
+              <p class="failure-reason-text">{{ getFailurePopupReason(f) }}</p>
+              <p class="failure-tip-text">{{ getFailurePopupTip(f) }}</p>
+            </div>
+          }
+        </div>
+
+        <footer class="inapp-failure-footer">
+          <button
+            type="button"
+            class="failure-btn-secondary"
+            (click)="closeFailurePopup()"
+          >
+            Close
+          </button>
+          @if (hasRetryableFailure()) {
+            <button
+              type="button"
+              class="failure-btn-secondary"
+              (click)="retryFailedFromPopup()"
+            >
+              Try again
+            </button>
+          }
+          <button
+            type="button"
+            class="failure-btn-primary"
+            (click)="chooseAnotherFormatFromFailurePopup()"
+          >
+            Choose another format
+          </button>
+        </footer>
       </div>
     </div>
   }

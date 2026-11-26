@@ -460,11 +460,13 @@ public class ConverterValidator {
 
         // 4. Document output verification (DOCX, DOC, ODT, RTF, HTML, MD, TXT, PDF)
         String outText = "";
+        boolean hasPdfVisual = false;
         if ("pdf".equals(ext)) {
             try (PDDocument doc = Loader.loadPDF(outputPath.toFile())) {
                 if (doc.getNumberOfPages() < 1) {
                     throw new ConversionFailedException("We couldn't read enough text from this file to convert it.");
                 }
+                hasPdfVisual = hasPdfVisualContent(doc);
                 PDFTextStripper stripper = new PDFTextStripper();
                 outText = stripper.getText(doc);
             } catch (ConversionFailedException e) {
@@ -513,16 +515,17 @@ public class ConverterValidator {
             } catch (Exception ignored) {}
         }
 
-        if (outText == null || outText.trim().isEmpty()) {
+        if ((outText == null || outText.trim().isEmpty()) && !("pdf".equals(ext) && hasPdfVisual)) {
             throw new ConversionFailedException("We couldn't read enough text from this file to convert it.");
         }
 
-        if (outText.contains("Local Development Mode") || outText.contains("Standard conversion pipelines active")) {
+        if (outText != null && (outText.contains("Local Development Mode") || outText.contains("Standard conversion pipelines active"))) {
             throw new ConversionFailedException("Synthetic placeholder detected in output.");
         }
 
-        // Compare word retention against source (>= 80% required)
-        if (sourcePath != null && Files.exists(sourcePath) && Files.size(sourcePath) > 0) {
+        // Compare word retention against source (>= 80% required; visual presentation PDFs validated by slide rendering)
+        if (sourcePath != null && Files.exists(sourcePath) && Files.size(sourcePath) > 0
+                && !("pdf".equals(ext) && hasPdfVisual && isPresentationFile(sourcePath))) {
             String srcText = extractSourceText(sourcePath);
             List<String> srcWords = extractWords(srcText);
 
@@ -541,6 +544,48 @@ public class ConverterValidator {
         }
     }
 
+    private boolean isPresentationFile(Path path) {
+        if (path == null || path.getFileName() == null) return false;
+        String name = path.getFileName().toString().toLowerCase(Locale.ROOT);
+        return name.endsWith(".pptx") || name.endsWith(".ppt") || name.endsWith(".odp");
+    }
+
+    private boolean hasPdfVisualContent(PDDocument doc) {
+        try {
+            for (var page : doc.getPages()) {
+                var resources = page.getResources();
+                if (resources != null && resources.getXObjectNames().iterator().hasNext()) {
+                    return true;
+                }
+                if (page.hasContents()) {
+                    try (InputStream is = page.getContents()) {
+                        byte[] buf = is.readNBytes(64);
+                        if (buf.length > 24) {
+                            return true;
+                        }
+                    }
+                }
+            }
+        } catch (Exception ignored) {}
+        return false;
+    }
+
+    private void appendPptxShapeText(org.apache.poi.xslf.usermodel.XSLFShape shape, StringBuilder sb) {
+        if (shape instanceof XSLFTextShape ts && ts.getText() != null) {
+            sb.append(ts.getText()).append(" ");
+        } else if (shape instanceof org.apache.poi.xslf.usermodel.XSLFTable table) {
+            for (var row : table.getRows()) {
+                for (var cell : row.getCells()) {
+                    if (cell.getText() != null) sb.append(cell.getText()).append(" ");
+                }
+            }
+        } else if (shape instanceof org.apache.poi.xslf.usermodel.XSLFGroupShape group) {
+            for (var child : group.getShapes()) {
+                appendPptxShapeText(child, sb);
+            }
+        }
+    }
+
     private String extractSourceText(Path sourcePath) {
         String name = sourcePath.getFileName().toString().toLowerCase(Locale.ROOT);
         try {
@@ -552,6 +597,34 @@ public class ConverterValidator {
                 try (XWPFDocument docx = new XWPFDocument(Files.newInputStream(sourcePath));
                      XWPFWordExtractor extractor = new XWPFWordExtractor(docx)) {
                     return extractor.getText();
+                }
+            } else if (name.endsWith(".doc")) {
+                byte[] bytes = Files.readAllBytes(sourcePath);
+                if (bytes.length >= 4 && bytes[0] == 0x50 && bytes[1] == 0x4B) {
+                    try (XWPFDocument docx = new XWPFDocument(new ByteArrayInputStream(bytes));
+                         XWPFWordExtractor extractor = new XWPFWordExtractor(docx)) {
+                        return extractor.getText();
+                    }
+                }
+                Path textutil = Path.of("/usr/bin/textutil");
+                if (Files.isExecutable(textutil)) {
+                    Process proc = new ProcessBuilder(textutil.toString(), "-convert", "txt", "-stdout", sourcePath.toAbsolutePath().toString())
+                            .redirectErrorStream(true).start();
+                    if (proc.waitFor(10, java.util.concurrent.TimeUnit.SECONDS) && proc.exitValue() == 0) {
+                        String txt = new String(proc.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
+                        if (!txt.isBlank()) return txt;
+                    }
+                }
+                return "";
+            } else if (name.endsWith(".pptx")) {
+                try (XMLSlideShow ppt = new XMLSlideShow(Files.newInputStream(sourcePath))) {
+                    StringBuilder sb = new StringBuilder();
+                    for (var slide : ppt.getSlides()) {
+                        for (var shape : slide.getShapes()) {
+                            appendPptxShapeText(shape, sb);
+                        }
+                    }
+                    return sb.toString().trim();
                 }
             } else if (name.endsWith(".odt")) {
                 try (ZipInputStream zis = new ZipInputStream(Files.newInputStream(sourcePath))) {
@@ -567,6 +640,14 @@ public class ConverterValidator {
             } else if (name.endsWith(".html") || name.endsWith(".htm")) {
                 String raw = Files.readString(sourcePath, StandardCharsets.UTF_8);
                 return raw.replaceAll("<[^>]+>", " ");
+            } else if (name.endsWith(".rtf")) {
+                String rawRtf = Files.readString(sourcePath, StandardCharsets.ISO_8859_1);
+                return rawRtf
+                        .replaceAll("(?s)\\{\\\\\\*(?:\\\\.|[^{}])*\\}", " ")
+                        .replaceAll("(?s)\\{\\\\(?:fonttbl|colortbl|stylesheet|info)(?:\\\\.|[^{}]|\\{[^{}]*\\})*\\}", " ")
+                        .replaceAll("\\\\[a-zA-Z]+(-?\\d+)? ?", " ")
+                        .replace("{", " ")
+                        .replace("}", " ");
             } else {
                 return Files.readString(sourcePath, StandardCharsets.UTF_8);
             }

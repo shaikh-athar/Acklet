@@ -252,6 +252,14 @@ class PlatformOpenIntegrationTest {
         assertFalse(result.needsAuth());
         assertEquals("https://docs.google.com/document/d/SANDBOX_GDOC_1/edit", result.url());
         assertTrue(uploadedGoogleDriveBody.get().contains("application/vnd.google-apps.document"));
+
+        PlatformOpenService.OpenResult rawDriveResult = platformOpenService.openConvertedFile(
+                "google", "sess-gd-1", job.getJobId(), outFileId, "gdrive", true);
+        assertFalse(rawDriveResult.needsAuth());
+        assertEquals("https://docs.google.com/document/d/SANDBOX_GDOC_1/edit", rawDriveResult.url());
+        assertTrue(uploadedGoogleDriveBody.get().contains("sheet.docx"));
+        assertTrue(uploadedGoogleDriveBody.get().contains("application/vnd.openxmlformats-officedocument.wordprocessingml.document"));
+        assertFalse(uploadedGoogleDriveBody.get().contains("application/vnd.google-apps.document"));
     }
 
     @Test

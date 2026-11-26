@@ -230,12 +230,14 @@ public class PlatformOpenService {
     private String uploadToGoogleDrive(String accessToken, String filename, String targetFormat, String app, byte[] content) {
         try {
             var g = properties.getPlatforms().getGoogle();
-            String googleTargetMime = resolveGoogleTargetMime(app, targetFormat);
+            boolean isRawDriveSave = "gdrive".equalsIgnoreCase(app);
             String sourceMime = resolveSourceMime(targetFormat);
+            String googleTargetMime = isRawDriveSave ? sourceMime : resolveGoogleTargetMime(app, targetFormat);
+            String driveFileName = isRawDriveSave ? filename : stripExtension(filename);
             String boundary = "acklet_boundary_" + UUID.randomUUID().toString().replace("-", "");
 
             Map<String, String> metadataMap = new LinkedHashMap<>();
-            metadataMap.put("name", stripExtension(filename));
+            metadataMap.put("name", driveFileName);
             metadataMap.put("mimeType", googleTargetMime);
             String metadataJson = objectMapper.writeValueAsString(metadataMap);
 
@@ -336,6 +338,20 @@ public class PlatformOpenService {
             case "pptx" -> "application/vnd.openxmlformats-officedocument.presentationml.presentation";
             case "ppt" -> "application/vnd.ms-powerpoint";
             case "odp" -> "application/vnd.oasis.opendocument.presentation";
+            case "txt" -> "text/plain";
+            case "md", "markdown" -> "text/markdown";
+            case "html", "htm" -> "text/html";
+            case "json" -> "application/json";
+            case "xml" -> "application/xml";
+            case "yaml", "yml" -> "application/x-yaml";
+            case "png" -> "image/png";
+            case "jpg", "jpeg" -> "image/jpeg";
+            case "webp" -> "image/webp";
+            case "gif" -> "image/gif";
+            case "svg" -> "image/svg+xml";
+            case "zip" -> "application/zip";
+            case "epub" -> "application/epub+zip";
+            case "srt", "vtt" -> "text/plain";
             default -> "application/octet-stream";
         };
     }

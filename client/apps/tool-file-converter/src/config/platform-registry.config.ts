@@ -63,8 +63,7 @@ export const FORMAT_COMPATIBLE_PLATFORMS: Readonly<Record<string, readonly Platf
   tsv: ['gsheets', 'msexcel'],
   pptx: ['gslides', 'msppt'],
   ppt: ['gslides', 'msppt'],
-  odp: ['gslides', 'msppt'],
-  pdf: ['gdocs']
+  odp: ['gslides', 'msppt']
 };
 
 export function resolvePlatformIconKey(iconKey: string): string {

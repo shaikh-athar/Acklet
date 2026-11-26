@@ -3,7 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpEvent } from '@angular/common/http';
 import { Observable, timer, throwError, of } from 'rxjs';
 import { switchMap, takeWhile, catchError } from 'rxjs/operators';
-import { BatchJob, ConversionCapability, ConversionOptions, ConversionResult, PlatformAppId, PlatformProvider, PlatformStatusResponse, StructureReport, SupportedFormatItem } from './converter.models';
+import { BatchJob, ConversionCapability, ConversionOptions, ConversionResult, PlatformActionAppId, PlatformProvider, PlatformStatusResponse, StructureReport, SupportedFormatItem } from './converter.models';
 
 @Injectable({
   providedIn: 'root'
@@ -114,6 +114,13 @@ export class ConverterApiService {
   }
 
   /**
+   * Cancels an in-flight file conversion within a batch job.
+   */
+  cancelBatchFile(jobId: string, fileId: string): Observable<unknown> {
+    return this.http.post(`${this.batchBaseUrl}/jobs/${encodeURIComponent(jobId)}/files/${encodeURIComponent(fileId)}/cancel`, {});
+  }
+
+  /**
    * Performs real-time structure inspection on a single file.
    */
   analyzeDocument(file: File): Observable<StructureReport> {
@@ -212,7 +219,7 @@ export class ConverterApiService {
     platform: PlatformProvider,
     jobId: string,
     fileId: string,
-    app: PlatformAppId,
+    app: PlatformActionAppId,
     consentAccepted: boolean
   ): Observable<HttpEvent<{ needsAuth: boolean; authUrl?: string; url?: string; outputSha256?: string; fileName?: string; sizeBytes?: number; message?: string }>> {
     return this.http.post<{ needsAuth: boolean; authUrl?: string; url?: string; outputSha256?: string; fileName?: string; sizeBytes?: number; message?: string }>(

@@ -1971,7 +1971,7 @@ export class ConversionSettingsComponent {
       } else if (FALLBACK_TESTED_TARGETS[src]) {
         targetFormats = FALLBACK_TESTED_TARGETS[src];
       }
-      targetFormats = targetFormats.filter(t => t !== src);
+      targetFormats = targetFormats.filter(t => t !== src && !(src === 'docx' && t === 'doc'));
 
       const recTarget = computeRecommendedTarget([src], targetFormats, caps) || targetFormats[0];
 
@@ -2004,7 +2004,7 @@ export class ConversionSettingsComponent {
     } else if (FALLBACK_TESTED_TARGETS[src]) {
       targetFormats = FALLBACK_TESTED_TARGETS[src];
     }
-    targetFormats = targetFormats.filter(t => t !== src);
+    targetFormats = targetFormats.filter(t => t !== src && !(src === 'docx' && t === 'doc'));
 
     const recTarget = computeRecommendedTarget([src], targetFormats, caps) || targetFormats[0];
 
@@ -2135,6 +2135,7 @@ export class ConversionSettingsComponent {
 
   getFileFormatIconName(format?: string): string {
     const fmt = (format || 'file').trim().toLowerCase();
+    if (['zip', 'rar', '7z', 'tar', 'gz'].includes(fmt)) return 'file-archive';
     if (fmt === 'json') return 'file-braces';
     if (fmt === 'html' || fmt === 'htm') return 'code-xml';
     if (fmt === 'yaml' || fmt === 'yml') return 'file-sliders';

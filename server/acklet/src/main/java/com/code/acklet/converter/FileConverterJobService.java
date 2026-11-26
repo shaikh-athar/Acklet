@@ -54,6 +54,7 @@ public class FileConverterJobService {
 
     private final Map<String, BatchJob> activeJobs = new ConcurrentHashMap<>();
     private final Map<String, List<SseEmitter>> sseEmitters = new ConcurrentHashMap<>();
+    private final Map<String, Thread> runningTaskThreads = new ConcurrentHashMap<>();
     private ExecutorService jobExecutor;
 
     @PostConstruct
@@ -302,11 +303,18 @@ public class FileConverterJobService {
 
         int total = batchJob.getFiles().size();
         int completed = 0;
+        int cancelled = 0;
 
         for (int i = 0; i < total; i++) {
             FileJobItem item = batchJob.getFiles().get(i);
+            if (item.getStatus() == ConversionStatus.CANCELLED) {
+                cancelled++;
+                continue;
+            }
             item.setStatus(ConversionStatus.PROCESSING);
             item.setProgress(20);
+            String taskKey = batchJob.getJobId() + ":" + item.getFileId();
+            runningTaskThreads.put(taskKey, Thread.currentThread());
 
             try {
                 ConversionEngine engine = engineRegistry != null
@@ -320,7 +328,11 @@ public class FileConverterJobService {
                             item.getSourceFormat(),
                             item.getTargetFormat(),
                             batchJob.getOptions(),
-                            percent -> item.setProgress(percent)
+                            percent -> {
+                                if (item.getStatus() != ConversionStatus.CANCELLED) {
+                                    item.setProgress(percent);
+                                }
+                            }
                     );
                 } else {
                     item.setProgress(50);
@@ -330,6 +342,13 @@ public class FileConverterJobService {
                             item.getTargetFormat(),
                             batchJob.getOptions()
                     );
+                }
+
+                if (item.getStatus() == ConversionStatus.CANCELLED || Thread.currentThread().isInterrupted()) {
+                    Thread.interrupted();
+                    cleanupItemOutput(item);
+                    cancelled++;
+                    continue;
                 }
 
                 if (Files.exists(item.getOutputPath())) {
@@ -354,42 +373,38 @@ public class FileConverterJobService {
                     MessageDigest md = MessageDigest.getInstance("SHA-256");
                     item.setOutputSha256(HexFormat.of().formatHex(md.digest(Files.readAllBytes(item.getOutputPath()))));
                 } catch (Exception ignored) {}
+                if (item.getStatus() == ConversionStatus.CANCELLED) {
+                    cleanupItemOutput(item);
+                    cancelled++;
+                    continue;
+                }
                 item.setProgress(100);
                 item.setStatus(ConversionStatus.DONE);
                 completed++;
             } catch (Exception e) {
+                if (item.getStatus() == ConversionStatus.CANCELLED) {
+                    Thread.interrupted();
+                    cleanupItemOutput(item);
+                    cancelled++;
+                    continue;
+                }
                 log.error("Conversion failed for file in batch {}: {}", batchJob.getJobId(), e.getMessage());
-                try {
-                    if (item.getOutputPath() != null) {
-                        Files.deleteIfExists(item.getOutputPath());
-                    }
-                } catch (IOException ignored) {}
+                cleanupItemOutput(item);
                 item.setConvertedSizeBytes(0);
                 item.setOutputSha256(null);
-                item.setStatus(ConversionStatus.FAILED);
-                String userMsg = "We couldn't finish this file. Try again.";
-                if (e.getMessage() != null && e.getMessage().contains("no selectable text")) {
-                    userMsg = "This file has no selectable text, so this format can't be produced.";
-                } else if (e.getMessage() != null && e.getMessage().contains("UNSUPPORTED_PAIR")) {
-                    userMsg = "This format isn't available for this file yet. Choose another format.";
-                } else if (e.getMessage() != null && e.getMessage().startsWith("We couldn't")) {
-                    userMsg = e.getMessage();
-                } else if (e instanceof ConversionFailedException || e instanceof InvalidFileException) {
-                    if (e.getMessage() != null && !e.getMessage().isBlank()) {
-                        userMsg = e.getMessage();
-                    }
-                }
-                item.setErrorMessage(userMsg);
+                applyFailureDetails(item, e);
+            } finally {
+                runningTaskThreads.remove(taskKey);
             }
 
             int overallProgress = (int) (((double) (i + 1) / total) * 100);
             batchJob.setProgress(overallProgress);
         }
 
-        if (completed == total) {
-            batchJob.setStatus(ConversionStatus.COMPLETED);
+        if (cancelled == total) {
+            batchJob.setStatus(ConversionStatus.CANCELLED);
         } else if (completed > 0) {
-            batchJob.setStatus(ConversionStatus.COMPLETED); // partially completed
+            batchJob.setStatus(ConversionStatus.COMPLETED);
         } else {
             batchJob.setStatus(ConversionStatus.FAILED);
         }
@@ -480,13 +495,98 @@ public class FileConverterJobService {
     }
 
     /**
-     * Immediately purges job files and metadata.
+     * Immediately purges job files and metadata, interrupting any running workers for this job.
      */
     public void deleteJob(String jobId) {
         BatchJob job = activeJobs.remove(jobId);
-        if (job != null && job.getDirectoryPath() != null) {
-            deleteDirectoryQuietly(job.getDirectoryPath().toFile());
+        if (job != null) {
+            for (FileJobItem item : job.getFiles()) {
+                item.setStatus(ConversionStatus.CANCELLED);
+                Thread t = runningTaskThreads.remove(jobId + ":" + item.getFileId());
+                if (t != null) {
+                    t.interrupt();
+                }
+            }
+            if (job.getDirectoryPath() != null) {
+                deleteDirectoryQuietly(job.getDirectoryPath().toFile());
+            }
             log.info("Deleted batch conversion job {} on request", jobId);
+        }
+    }
+
+    /**
+     * Cancels conversion of an individual file inside a batch job and interrupts its active worker if running.
+     */
+    public void cancelFile(String jobId, String fileId) {
+        BatchJob batchJob = activeJobs.get(jobId);
+        if (batchJob == null) return;
+
+        FileJobItem target = batchJob.getFiles().stream()
+                .filter(f -> f.getFileId().equals(fileId))
+                .findFirst()
+                .orElse(null);
+
+        if (target == null) return;
+
+        target.setStatus(ConversionStatus.CANCELLED);
+        target.setProgress(0);
+        target.setConvertedSizeBytes(0);
+        target.setOutputSha256(null);
+
+        Thread activeThread = runningTaskThreads.remove(jobId + ":" + fileId);
+        if (activeThread != null) {
+            activeThread.interrupt();
+        }
+        cleanupItemOutput(target);
+
+        boolean allCancelled = batchJob.getFiles().stream()
+                .allMatch(f -> f.getStatus() == ConversionStatus.CANCELLED);
+        if (allCancelled) {
+            batchJob.setStatus(ConversionStatus.CANCELLED);
+            batchJob.setCompletedAt(Instant.now());
+            broadcastJobUpdate(batchJob);
+            activeJobs.remove(jobId);
+            if (batchJob.getDirectoryPath() != null) {
+                deleteDirectoryQuietly(batchJob.getDirectoryPath().toFile());
+            }
+            log.info("Cancelled last file {} in job {}; job purged.", fileId, jobId);
+            return;
+        }
+
+        updateBatchTerminalState(batchJob);
+        broadcastJobUpdate(batchJob);
+        log.info("Cancelled file {} in job {}.", fileId, jobId);
+    }
+
+    private void cleanupItemOutput(FileJobItem item) {
+        try {
+            if (item != null && item.getOutputPath() != null) {
+                Files.deleteIfExists(item.getOutputPath());
+            }
+        } catch (IOException ignored) {}
+    }
+
+    private void updateBatchTerminalState(BatchJob batchJob) {
+        long completedCount = batchJob.getFiles().stream()
+                .filter(f -> f.getStatus() == ConversionStatus.DONE || f.getStatus() == ConversionStatus.COMPLETED)
+                .count();
+        long failedCount = batchJob.getFiles().stream()
+                .filter(f -> f.getStatus() == ConversionStatus.FAILED)
+                .count();
+        long cancelledCount = batchJob.getFiles().stream()
+                .filter(f -> f.getStatus() == ConversionStatus.CANCELLED)
+                .count();
+        int total = batchJob.getFiles().size();
+        long finishedCount = completedCount + failedCount + cancelledCount;
+
+        batchJob.setProgress((int) (((double) finishedCount / Math.max(1, total)) * 100));
+        if (finishedCount >= total) {
+            if (cancelledCount == total) {
+                batchJob.setStatus(ConversionStatus.CANCELLED);
+            } else {
+                batchJob.setStatus(completedCount > 0 ? ConversionStatus.COMPLETED : ConversionStatus.FAILED);
+            }
+            batchJob.setCompletedAt(Instant.now());
         }
     }
 
@@ -545,6 +645,11 @@ public class FileConverterJobService {
             throw new ConversionFailedException("We couldn't read this file. Check that it opens on your device.");
         }
 
+        if (item.getStatus() == ConversionStatus.CANCELLED) {
+            cleanupItemOutput(item);
+            return;
+        }
+
         log.info("Starting conversion task: job={}, file={}, inputBytes={}, inputSha256={}, target={}",
                 jobId, fileId, inputBytes, currentInputSha, item.getTargetFormat());
 
@@ -553,30 +658,46 @@ public class FileConverterJobService {
         item.setProgress(30);
         broadcastJobUpdate(batchJob);
 
-        ConversionEngine engine = engineRegistry != null
-                ? engineRegistry.findEngineFor(item.getSourceFormat(), item.getTargetFormat())
-                : null;
+        String taskKey = jobId + ":" + fileId;
+        runningTaskThreads.put(taskKey, Thread.currentThread());
+        try {
+            ConversionEngine engine = engineRegistry != null
+                    ? engineRegistry.findEngineFor(item.getSourceFormat(), item.getTargetFormat())
+                    : null;
 
-        if (engine != null) {
-            engine.convert(
-                    item.getSourcePath(),
-                    item.getOutputPath(),
-                    item.getSourceFormat(),
-                    item.getTargetFormat(),
-                    options != null ? options : batchJob.getOptions(),
-                    percent -> {
-                        item.setProgress(percent);
-                        broadcastJobUpdate(batchJob);
-                    }
-            );
-        } else {
-            item.setProgress(50);
-            converterEngine.convert(
-                    item.getSourcePath(),
-                    item.getOutputPath(),
-                    item.getTargetFormat(),
-                    options != null ? options : batchJob.getOptions()
-            );
+            if (engine != null) {
+                engine.convert(
+                        item.getSourcePath(),
+                        item.getOutputPath(),
+                        item.getSourceFormat(),
+                        item.getTargetFormat(),
+                        options != null ? options : batchJob.getOptions(),
+                        percent -> {
+                            if (item.getStatus() != ConversionStatus.CANCELLED) {
+                                item.setProgress(percent);
+                                broadcastJobUpdate(batchJob);
+                            }
+                        }
+                );
+            } else {
+                item.setProgress(50);
+                converterEngine.convert(
+                        item.getSourcePath(),
+                        item.getOutputPath(),
+                        item.getTargetFormat(),
+                        options != null ? options : batchJob.getOptions()
+                );
+            }
+
+            if (item.getStatus() == ConversionStatus.CANCELLED || Thread.currentThread().isInterrupted()) {
+                Thread.interrupted();
+                cleanupItemOutput(item);
+                updateBatchTerminalState(batchJob);
+                broadcastJobUpdate(batchJob);
+                return;
+            }
+        } finally {
+            runningTaskThreads.remove(taskKey);
         }
 
         try {
@@ -608,55 +729,71 @@ public class FileConverterJobService {
             }
             item.setOutputSha256(outSha256);
 
+            if (item.getStatus() == ConversionStatus.CANCELLED) {
+                cleanupItemOutput(item);
+                updateBatchTerminalState(batchJob);
+                broadcastJobUpdate(batchJob);
+                return;
+            }
+
             long duration = System.currentTimeMillis() - startMs;
             item.setProgress(100);
             item.setStatus(ConversionStatus.DONE);
             log.info("Finished conversion task: job={}, file={}, outputBytes={}, outputSha256={}, duration={}ms",
                     jobId, fileId, outSize, outSha256, duration);
         } catch (Exception e) {
+            if (item.getStatus() == ConversionStatus.CANCELLED) {
+                Thread.interrupted();
+                cleanupItemOutput(item);
+                updateBatchTerminalState(batchJob);
+                broadcastJobUpdate(batchJob);
+                return;
+            }
             log.warn("Output validation failed for file {} in job {}: {}", fileId, jobId, e.getMessage());
-            try {
-                if (item.getOutputPath() != null) {
-                    Files.deleteIfExists(item.getOutputPath());
-                }
-            } catch (IOException ignored) {}
+            cleanupItemOutput(item);
             item.setConvertedSizeBytes(0);
             item.setOutputSha256(null);
-            item.setStatus(ConversionStatus.FAILED);
-            String userMsg = "We couldn't finish this file. Try again.";
-            if (e.getMessage() != null && e.getMessage().contains("no selectable text")) {
-                userMsg = "This file has no selectable text, so this format can't be produced.";
-            } else if (e.getMessage() != null && e.getMessage().contains("UNSUPPORTED_PAIR")) {
-                userMsg = "This format isn't available for this file yet. Choose another format.";
-            } else if (e.getMessage() != null && e.getMessage().startsWith("We couldn't")) {
-                userMsg = e.getMessage();
-            } else if (e instanceof ConversionFailedException || e instanceof InvalidFileException) {
-                if (e.getMessage() != null && !e.getMessage().isBlank()) {
-                    userMsg = e.getMessage();
-                }
-            }
-            item.setErrorMessage(userMsg);
+            applyFailureDetails(item, e);
             log.info("Status FAILED written: job={}, file={}", jobId, fileId);
         }
 
-        // Update overall batch progress
-        long completedCount = batchJob.getFiles().stream()
-                .filter(f -> f.getStatus() == ConversionStatus.DONE || f.getStatus() == ConversionStatus.COMPLETED)
-                .count();
-        long failedCount = batchJob.getFiles().stream()
-                .filter(f -> f.getStatus() == ConversionStatus.FAILED)
-                .count();
-        int total = batchJob.getFiles().size();
-
-        int overall = (int) (((double) (completedCount + failedCount) / total) * 100);
-        batchJob.setProgress(overall);
-
-        if (completedCount + failedCount >= total) {
-            batchJob.setStatus(completedCount > 0 ? ConversionStatus.COMPLETED : ConversionStatus.FAILED);
-            batchJob.setCompletedAt(Instant.now());
-        }
-
+        updateBatchTerminalState(batchJob);
         broadcastJobUpdate(batchJob);
+    }
+
+    private void applyFailureDetails(FileJobItem item, Exception e) {
+        item.setStatus(ConversionStatus.FAILED);
+        String rawMsg = e.getMessage() != null ? e.getMessage() : "";
+        String lower = rawMsg.toLowerCase(Locale.ROOT);
+        String errCode = "TEMPORARY_FAILURE";
+        String userMsg = "We couldn't finish this file. Try again.";
+        if (lower.contains("find a table") || lower.contains("put in a spreadsheet")) {
+            errCode = "NO_TABLE_FOUND";
+            userMsg = "We couldn't find a table in this file, so there is nothing to put in a spreadsheet.";
+        } else if (lower.contains("no selectable text")) {
+            errCode = "NO_SELECTABLE_TEXT";
+            userMsg = "This file has no selectable text, so this format can't be produced.";
+        } else if (rawMsg.contains("UNSUPPORTED_PAIR")) {
+            errCode = "UNSUPPORTED_PAIR";
+            userMsg = "This format isn't available for this file yet. Choose another format.";
+        } else if (lower.contains("enough text") || lower.contains("enough content") || lower.contains("at least one slide")) {
+            errCode = "INSUFFICIENT_CONTENT";
+            userMsg = rawMsg;
+        } else if (lower.contains("password") || lower.contains("encrypt")) {
+            errCode = "PASSWORD_PROTECTED";
+            userMsg = "This file is password protected.";
+        } else if (lower.contains("corrupt") || lower.contains("damaged")) {
+            errCode = "CORRUPTED_FILE";
+            userMsg = "This file is corrupted or unreadable.";
+        } else if (rawMsg.startsWith("We couldn't")) {
+            userMsg = rawMsg;
+        } else if (e instanceof ConversionFailedException || e instanceof InvalidFileException) {
+            if (!rawMsg.isBlank()) {
+                userMsg = rawMsg;
+            }
+        }
+        item.setErrorCode(errCode);
+        item.setErrorMessage(userMsg);
     }
 
     public void recordFileAttempt(String jobId, String fileId, int attempt, String errorCode) {
@@ -666,6 +803,7 @@ public class FileConverterJobService {
                     .filter(f -> f.getFileId().equals(fileId))
                     .findFirst()
                     .ifPresent(item -> {
+                        if (item.getStatus() == ConversionStatus.CANCELLED) return;
                         item.setAttempts(attempt);
                         item.setErrorCode(errorCode);
                         item.setErrorMessage(ConverterErrorMapper.toUserMessage(errorCode));
@@ -682,24 +820,13 @@ public class FileConverterJobService {
                     .filter(f -> f.getFileId().equals(fileId))
                     .findFirst()
                     .ifPresent(item -> {
+                        if (item.getStatus() == ConversionStatus.CANCELLED) return;
                         item.setStatus(ConversionStatus.FAILED);
                         item.setErrorCode(errorCode);
                         item.setErrorMessage(userMessage);
                     });
 
-            long completed = batchJob.getFiles().stream()
-                    .filter(f -> f.getStatus() == ConversionStatus.DONE || f.getStatus() == ConversionStatus.COMPLETED)
-                    .count();
-            long failed = batchJob.getFiles().stream()
-                    .filter(f -> f.getStatus() == ConversionStatus.FAILED)
-                    .count();
-            int total = batchJob.getFiles().size();
-
-            if (completed + failed >= total) {
-                batchJob.setStatus(completed > 0 ? ConversionStatus.COMPLETED : ConversionStatus.FAILED);
-                batchJob.setCompletedAt(Instant.now());
-                batchJob.setProgress(100);
-            }
+            updateBatchTerminalState(batchJob);
             broadcastJobUpdate(batchJob);
         }
     }

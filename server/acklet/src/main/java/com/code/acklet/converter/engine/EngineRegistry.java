@@ -58,7 +58,10 @@ public class EngineRegistry {
         if (e == null || e.getEngine() == null) return true;
         ConversionEngine engine = getEngine(e.getEngine());
         if (engine != null) {
-            return engine.isAvailable();
+            if (engine.isAvailable()) {
+                return true;
+            }
+            return engines.stream().anyMatch(other -> other.isAvailable() && other.supports(e.getInputType(), e.getOutputType()));
         }
         return true;
     }
@@ -84,8 +87,26 @@ public class EngineRegistry {
         Optional<ConversionEntry> entry = findEntry(inputType, outputType);
         if (entry.isPresent()) {
             ConversionEngine byName = getEngine(entry.get().getEngine());
-            if (byName != null) return byName;
+            if (byName != null && byName.isAvailable()) {
+                return byName;
+            }
         }
+
+        // Prefer LibreOffice (JodConverterEngine) when the daemon is actually ready for maximum office layout fidelity
+        ConversionEngine jodEngine = getEngine("jodconverter");
+        if (jodEngine != null && jodEngine.isAvailable() && jodEngine.supports(inputType, outputType)) {
+            return jodEngine;
+        }
+
+        // Otherwise select the first available pure-Java / active engine that supports this pair
+        Optional<ConversionEngine> availableEngine = engines.stream()
+                .filter(ConversionEngine::isAvailable)
+                .filter(eng -> eng.supports(inputType, outputType))
+                .findFirst();
+        if (availableEngine.isPresent()) {
+            return availableEngine.get();
+        }
+
         return engines.stream()
                 .filter(eng -> eng.supports(inputType, outputType))
                 .findFirst()

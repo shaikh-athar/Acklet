@@ -203,6 +203,17 @@ public class FileConverterJobController {
         return ResponseEntity.ok(Map.of("success", true, "message", "Job deleted successfully"));
     }
 
+    @Operation(summary = "Cancel file conversion", description = "Stops conversion for a specific file inside a batch job.")
+    @PostMapping(value = "/jobs/{id}/files/{fileId}/cancel", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<Map<String, Object>> cancelFile(
+            @Parameter(description = "Unique batch job identifier")
+            @PathVariable("id") String jobId,
+            @Parameter(description = "Unique file identifier within the job")
+            @PathVariable("fileId") String fileId) {
+        jobService.cancelFile(jobId, fileId);
+        return ResponseEntity.ok(Map.of("success", true, "status", "CANCELLED"));
+    }
+
     @Operation(summary = "Inspect document structure", description = "Analyzes document structure and detects headings, tables, columns, and images.")
     @PostMapping(value = "/analyze", consumes = MediaType.MULTIPART_FORM_DATA_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<StructureReport> analyze(
