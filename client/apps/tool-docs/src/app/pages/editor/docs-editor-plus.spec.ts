@@ -3,6 +3,7 @@
 import '@angular/compiler';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { Injector, runInInjectionContext } from '@angular/core';
+import { DomSanitizer } from '@angular/platform-browser';
 import { ActivatedRoute, Router } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { of, throwError } from 'rxjs';
@@ -52,6 +53,7 @@ describe('DocsEditorComponent — Round Controls, Click-to-Open Menu, Close Butt
         { provide: ActivatedRoute, useValue: mockRoute },
         { provide: Router, useValue: mockRouter },
         { provide: DocsToastService, useValue: mockToast },
+        { provide: DomSanitizer, useValue: { bypassSecurityTrustHtml: (v: string) => v } },
         DocService
       ]
     });
@@ -107,7 +109,7 @@ describe('DocsEditorComponent — Round Controls, Click-to-Open Menu, Close Butt
       component.togglePlusMenu('block-1', mockEvent);
 
       expect(component.isPlusClosing()).toBe(true);
-      vi.advanceTimersByTime(500);
+      vi.advanceTimersByTime(540);
       expect(component.activePlusBlockId()).toBeNull();
     });
 
@@ -153,7 +155,7 @@ describe('DocsEditorComponent — Round Controls, Click-to-Open Menu, Close Butt
     it('Path 1: close button triggers close animation and closes menu returning focus', () => {
       component.closePlusMenuAndFocusBtn('block-1');
       expect(component.isPlusClosing()).toBe(true);
-      vi.advanceTimersByTime(240);
+      vi.advanceTimersByTime(540);
       expect(component.activePlusBlockId()).toBeNull();
     });
 
@@ -174,7 +176,7 @@ describe('DocsEditorComponent — Round Controls, Click-to-Open Menu, Close Butt
 
       expect(preventDefault).toHaveBeenCalled();
       expect(component.isPlusClosing()).toBe(true);
-      vi.advanceTimersByTime(240);
+      vi.advanceTimersByTime(540);
       expect(component.activePlusBlockId()).toBeNull();
     });
 
@@ -209,23 +211,37 @@ describe('DocsEditorComponent — Round Controls, Click-to-Open Menu, Close Butt
       expect(component.isPlusVisible('block-1')).toBe(true);
     });
 
-    it('shouldShowPlusRow is true ONLY on the last block and never between components', () => {
-      // Single block in document: shows trailing plus row
-      expect(component.shouldShowPlusRow('block-1', 0)).toBe(true);
+    it('sticky bottom-center "+" tracks active cursor block via plusAnchorBlockId instead of inline rows', () => {
+      expect(component.shouldShowPlusRow('block-1', 0)).toBe(false);
+      expect(component.plusAnchorBlockId()).toBe('block-1');
 
-      // Multiple blocks: only the last block shows trailing plus row
       component.blocks.set([
         { id: 'h2-1', type: 'heading2', text: 'Section Title' },
         { id: 'p-mid', type: 'paragraph', text: 'Middle paragraph text' },
         { id: 'p-trailing', type: 'paragraph', text: '' }
       ]);
-      expect(component.shouldShowPlusRow('h2-1', 0)).toBe(false);
-      expect(component.shouldShowPlusRow('p-mid', 1)).toBe(false);
-      expect(component.shouldShowPlusRow('p-trailing', 2)).toBe(true);
+      component.lastCaret.set({ blockId: 'p-mid', start: 6, end: 6 });
+      expect(component.plusAnchorBlockId()).toBe('p-mid');
 
-      // Middle block never gets a plus row even if activePlusBlockId references it
-      component.activePlusBlockId.set('p-mid');
-      expect(component.shouldShowPlusRow('p-mid', 1)).toBe(false);
+      // Inserts divider cleanly at caret inside p-mid
+      component.convertBlockAndClose('p-mid', 'divider');
+      const types = component.blocks().map(b => b.type);
+      expect(types).toEqual(['heading2', 'paragraph', 'divider', 'paragraph', 'paragraph']);
+      expect(component.blocks()[1].text).toBe('Middle');
+      expect(component.blocks()[3].text).toBe(' paragraph text');
+    });
+
+    it('confirmEmbedVideo inserts video at captured cursor offset mid-text', () => {
+      component.blocks.set([{ id: 'p1', type: 'paragraph', text: 'Before\nAfter' }]);
+      component.lastCaret.set({ blockId: 'p1', start: 6, end: 6 });
+      component.openPlusEmbedInput('p1');
+      component.embedUrl.set('https://www.youtube.com/watch?v=dQw4w9WgXcQ');
+      component.confirmEmbedVideo();
+
+      const blocks = component.blocks();
+      expect(blocks.map(b => b.type)).toEqual(['paragraph', 'video', 'paragraph']);
+      expect(blocks[0].text).toBe('Before');
+      expect(blocks[2].text).toBe('After');
     });
 
     it('openPlusEmbedInput + confirmEmbedVideo inserts a new block after filled last block instead of overwriting it', () => {
@@ -376,36 +392,6 @@ describe('DocsEditorComponent — Round Controls, Click-to-Open Menu, Close Butt
     });
   });
 
-  describe('Problem 5 / Fix 5: Contextual Bottom Dock Categories & Active Style', () => {
-    it('reflects active block type in bottom dock', () => {
-      const block = component.blocks().find(b => b.id === 'block-1')!;
-      block.type = 'heading1';
-      block.text = 'A Title';
-      component.focusedBlockId.set('block-1');
-
-      expect(component.activeContext()).toBe('block');
-      expect(component.isCurrentBlockType('heading1')).toBe(true);
-      expect(component.isCurrentBlockType('heading2')).toBe(false);
-    });
-
-    it('switches to format context on text selection', () => {
-      component.hasTextSelection.set(true);
-      expect(component.activeContext()).toBe('format');
-      expect(component.selectedCategory()).toBe('format');
-    });
-
-    it('allows user to click and switch category tabs on demand', () => {
-      component.selectCategory('code');
-      expect(component.selectedCategory()).toBe('code');
-
-      component.selectCategory('layout');
-      expect(component.selectedCategory()).toBe('layout');
-
-      component.selectCategory('format');
-      expect(component.selectedCategory()).toBe('format');
-    });
-  });
-
   describe('Fix 1: Tooltips Render Label Text Only (Zero Shortcut Keycaps)', () => {
     it('DocsTooltipComponent has only text input and no shortcut input or element', () => {
       runInInjectionContext(injector, () => {
@@ -413,105 +399,6 @@ describe('DocsEditorComponent — Round Controls, Click-to-Open Menu, Close Butt
         expect((tooltip as any).shortcut).toBeUndefined();
         expect(tooltip.text).toBeDefined();
       });
-    });
-  });
-
-  describe('Fix 2: Category Click Opens Dedicated Compact Category Prompt', () => {
-    it('clicking category opens its prompt, and only that category is active', () => {
-      component.toggleCategoryPrompt('format');
-      expect(component.activeCategoryPrompt()).toBe('format');
-
-      component.toggleCategoryPrompt('block');
-      expect(component.activeCategoryPrompt()).toBe('block');
-
-      component.toggleCategoryPrompt('insert');
-      expect(component.activeCategoryPrompt()).toBe('insert');
-
-      component.toggleCategoryPrompt('layout');
-      expect(component.activeCategoryPrompt()).toBe('layout');
-
-      component.toggleCategoryPrompt('code');
-      expect(component.activeCategoryPrompt()).toBe('code');
-    });
-
-    it('clicking another category switches to that prompt immediately', () => {
-      component.openCategoryPrompt('format');
-      expect(component.activeCategoryPrompt()).toBe('format');
-
-      component.toggleCategoryPrompt('block');
-      expect(component.activeCategoryPrompt()).toBe('block');
-    });
-
-    it('clicking the active category closes the prompt immediately without delay', () => {
-      component.openCategoryPrompt('format');
-      expect(component.activeCategoryPrompt()).toBe('format');
-
-      component.toggleCategoryPrompt('format');
-      expect(component.activeCategoryPrompt()).toBeNull();
-    });
-
-    it('Escape key on category prompt closes prompt and returns focus immediately', () => {
-      component.openCategoryPrompt('block');
-      expect(component.activeCategoryPrompt()).toBe('block');
-
-      const preventDefault = vi.fn();
-      const stopPropagation = vi.fn();
-      const mockContainer = {
-        querySelectorAll: vi.fn().mockReturnValue([])
-      };
-      const event = {
-        key: 'Escape',
-        currentTarget: mockContainer,
-        preventDefault,
-        stopPropagation
-      } as unknown as KeyboardEvent;
-
-      component.onCategoryPromptKeyDown(event);
-
-      expect(preventDefault).toHaveBeenCalled();
-      expect(stopPropagation).toHaveBeenCalled();
-      expect(component.activeCategoryPrompt()).toBeNull();
-    });
-
-    it('selecting an item invokes the action, closes prompt immediately without delay', () => {
-      component.openCategoryPrompt('block');
-      expect(component.activeCategoryPrompt()).toBe('block');
-
-      const actionSpy = vi.fn();
-      component.selectPromptItem(actionSpy);
-
-      expect(actionSpy).toHaveBeenCalledTimes(1);
-      expect(component.activeCategoryPrompt()).toBeNull();
-    });
-
-    it('mutually exclusive: opening category prompt closes plus menu', () => {
-      component.openPlusMenu('block-1');
-      expect(component.activePlusBlockId()).toBe('block-1');
-
-      component.openCategoryPrompt('format');
-      expect(component.activePlusBlockId()).toBeNull();
-      expect(component.activeCategoryPrompt()).toBe('format');
-    });
-
-    it('mutually exclusive: opening plus menu closes category prompt immediately', () => {
-      component.openCategoryPrompt('format');
-      expect(component.activeCategoryPrompt()).toBe('format');
-
-      component.openPlusMenu('block-1');
-      expect(component.activeCategoryPrompt()).toBeNull();
-      expect(component.activePlusBlockId()).toBe('block-1');
-    });
-
-    it('detects active media block correctly for layout prompt', () => {
-      const block = component.blocks().find(b => b.id === 'block-1')!;
-      block.type = 'paragraph';
-      expect(component.hasActiveMediaBlock()).toBe(false);
-
-      block.type = 'image';
-      expect(component.hasActiveMediaBlock()).toBe(true);
-
-      block.type = 'video';
-      expect(component.hasActiveMediaBlock()).toBe(true);
     });
   });
 
@@ -602,6 +489,43 @@ describe('DocsEditorComponent — Round Controls, Click-to-Open Menu, Close Butt
       expect(component.blocks()[0].formats?.some(f => f.type === 'bold' && f.start === 6 && f.end === 15)).toBe(true);
       expect(component.hasTextSelection()).toBe(false);
       expect(component.showSelectionToolbar()).toBe(false);
+
+      // Re-selecting and applying italic stacks without corrupting overlapping HTML tags; re-clicking bold toggles off
+      component.onTextSelect(mockEvent, 'b-1');
+      expect(component.isSelectionFormatActive('bold')).toBe(true);
+      expect(component.isSelectionFormatActive('italic')).toBe(false);
+      expect(component.isSelectionBlockType('paragraph')).toBe(true);
+
+      component.applyFormat('italic');
+      expect(component.blocks()[0].formats?.length).toBe(2);
+      const renderedHtml = String(component.formatBlockInlineHtml(component.blocks()[0]));
+      expect(renderedHtml).toContain('<em><strong>wonderful</strong></em>');
+
+      component.onTextSelect(mockEvent, 'b-1');
+      expect(component.isSelectionFormatActive('bold')).toBe(true);
+      expect(component.isSelectionFormatActive('italic')).toBe(true);
+      component.applyFormat('bold');
+      expect(component.blocks()[0].formats?.some(f => f.type === 'bold')).toBe(false);
+      expect(component.blocks()[0].formats?.some(f => f.type === 'italic')).toBe(true);
+    });
+
+    it('cycleImageRadius cycles image border curve presets and right sidebar displays image context name', () => {
+      component.blocks.set([
+        { id: 'img-1', type: 'image', url: 'https://cdn.example.com/uploads/sunset.png' }
+      ]);
+      component.selectBlock('img-1');
+
+      expect(component.rightSidebarShortLabel()).toBe('sunset.png');
+      expect(component.rightSidebarFullLabel()).toBe('Image · sunset.png');
+
+      component.cycleImageRadius('img-1');
+      expect(component.blocks()[0].radius).toBe('rounded');
+      component.cycleImageRadius('img-1');
+      expect(component.blocks()[0].radius).toBe('pill');
+      component.cycleImageRadius('img-1');
+      expect(component.blocks()[0].radius).toBe('sharp');
+      component.cycleImageRadius('img-1');
+      expect(component.blocks()[0].radius).toBe('soft');
     });
 
     it('table operations: add row/column and toggle header', () => {
@@ -928,25 +852,25 @@ describe('DocsEditorComponent — Round Controls, Click-to-Open Menu, Close Butt
   });
 
   describe('Part 4: Single Trailing Plus & Explicit Section Insertion', () => {
-    it('does not auto-append trailing paragraphs when the last block is a heading or has text, keeping "+" on the trailing block', () => {
+    it('does not auto-append trailing paragraphs when the last block is a heading or has text, keeping bottom-center "+" active', () => {
       component.blocks.set([
         { id: 'h2', type: 'heading2', text: 'My Heading' }
       ]);
+      component.focusedBlockId.set('h2');
 
       component.ensureTrailingParagraph();
 
       const list = component.blocks();
       expect(list.length).toBe(1);
       expect(list[0].type).toBe('heading2');
-      expect(component.shouldShowPlusRow(list[0].id, 0)).toBe(true);
+      expect(component.isPlusVisible()).toBe(true);
+      expect(component.plusAnchorBlockId()).toBe('h2');
 
-      // Adding another block happens explicitly via "+" menu action
-      component.convertBlockAndClose('h2', 'paragraph');
+      // Adding a component happens explicitly via bottom-center "+" action
+      component.convertBlockAndClose('h2', 'code');
       const updated = component.blocks();
       expect(updated.length).toBe(2);
-      expect(updated[1].type).toBe('paragraph');
-      expect(component.shouldShowPlusRow(updated[1].id, 1)).toBe(true);
-      expect(component.shouldShowPlusRow(updated[0].id, 0)).toBe(false);
+      expect(updated[1].type).toBe('code');
     });
 
     it('initializes one empty paragraph when document blocks are empty', () => {
@@ -1241,15 +1165,23 @@ describe('DocsEditorComponent — Round Controls, Click-to-Open Menu, Close Butt
       expect(list[1].layout).toBe('wide');
     });
 
-    it('deleteBlockWithUndo removes block and shows action toast', () => {
+    it('deleteBlockWithUndo removes block without showing a delete toast and supports undo', () => {
       component.blocks.set([
         { id: 'p1', type: 'paragraph', text: 'One' },
         { id: 'p2', type: 'paragraph', text: 'Two' }
       ]);
 
+      const toastService = (component as unknown as { toast: { showWithAction: ReturnType<typeof vi.fn> } }).toast;
+      toastService.showWithAction = vi.fn();
+
       component.deleteBlockWithUndo('p1');
       expect(component.blocks().length).toBe(1);
       expect(component.blocks()[0].id).toBe('p2');
+      expect(toastService.showWithAction).not.toHaveBeenCalled();
+
+      component.undo();
+      expect(component.blocks().length).toBe(2);
+      expect(component.blocks()[0].id).toBe('p1');
     });
   });
 
@@ -1887,6 +1819,635 @@ describe('DocsEditorComponent — Round Controls, Click-to-Open Menu, Close Butt
       // Undo restores 2 blocks
       component.undo();
       expect(component.blocks().length).toBe(2);
+    });
+  });
+
+  describe('Multi-Block Markdown Paste, Multi-Row Wrapping & Selection Turn-Into Paragraph', () => {
+    it('parsePastedContentToBlocks splits headings, paragraphs, lists, quotes, code, dividers, and inline styles cleanly', () => {
+      const sample = [
+        '# Acklet Content Architecture',
+        '',
+        '## Objective',
+        '',
+        'Paragraph with **bold** and `inline` text.',
+        'Second line in same paragraph.',
+        '',
+        '### Sub-section',
+        '- Stories',
+        '- Tools',
+        '  - Nested utility',
+        '',
+        '1. First step',
+        '2. Second step',
+        '',
+        '---',
+        '',
+        '> Important editorial quote',
+        '',
+        '```ts',
+        'const x = 1;',
+        '```'
+      ].join('\n');
+
+      const parsed = component.parsePastedContentToBlocks(sample);
+      expect(parsed.map(b => b.type)).toEqual([
+        'heading1',
+        'heading2',
+        'paragraph',
+        'heading3',
+        'bullet_list',
+        'numbered_list',
+        'divider',
+        'quote',
+        'code'
+      ]);
+      expect(parsed[0].text).toBe('Acklet Content Architecture');
+      expect(parsed[1].text).toBe('Objective');
+      expect(parsed[2].text).toBe('Paragraph with bold and inline text.\nSecond line in same paragraph.');
+      expect(parsed[2].formats).toEqual([
+        { start: 15, end: 19, type: 'bold' },
+        { start: 24, end: 30, type: 'code' }
+      ]);
+      expect(parsed[4].items).toEqual(['Stories', 'Tools', 'Nested utility']);
+      expect(parsed[4].itemLevels).toEqual([0, 0, 1]);
+      expect(parsed[5].items).toEqual(['First step', 'Second step']);
+      expect(parsed[7].text).toBe('Important editorial quote');
+      expect(parsed[8].codeLanguage).toBe('ts');
+      expect(parsed[8].text).toBe('const x = 1;');
+    });
+
+    it('onTextBlockPaste into an empty heading1 or paragraph creates multiple typed blocks instead of forcing one format', () => {
+      component.blocks.set([{ id: 'h1-empty', type: 'heading1', text: '' }]);
+      const preventDefault = vi.fn();
+      const pasteEvent = {
+        preventDefault,
+        clipboardData: {
+          files: [],
+          getData: (t: string) => t === 'text/plain' ? '# Main Title\n\nBody paragraph\n- Bullet one' : ''
+        },
+        target: { selectionStart: 0, selectionEnd: 0 }
+      } as unknown as ClipboardEvent;
+
+      component.onTextBlockPaste(pasteEvent, 'h1-empty', 0);
+      expect(preventDefault).toHaveBeenCalled();
+      expect(component.blocks().map(b => b.type)).toEqual(['heading1', 'paragraph', 'bullet_list']);
+      expect(component.blocks()[0].text).toBe('Main Title');
+      expect(component.blocks()[1].text).toBe('Body paragraph');
+      expect(component.blocks()[2].items).toEqual(['Bullet one']);
+
+      component.undo();
+      expect(component.blocks().length).toBe(1);
+      expect(component.blocks()[0].text).toBe('');
+    });
+
+    it('onTextBlockPaste mid-block starts pasted content on new subsequent blocks without flattening existing text', () => {
+      component.blocks.set([{ id: 'p-1', type: 'paragraph', text: 'Intro words after' }]);
+      const preventDefault = vi.fn();
+      const pasteEvent = {
+        preventDefault,
+        clipboardData: {
+          files: [],
+          getData: (t: string) => t === 'text/plain' ? '## Section\nDetails here' : ''
+        },
+        target: { selectionStart: 11, selectionEnd: 12 }
+      } as unknown as ClipboardEvent;
+
+      component.onTextBlockPaste(pasteEvent, 'p-1', 0);
+      expect(preventDefault).toHaveBeenCalled();
+      expect(component.blocks().map(b => b.type)).toEqual(['paragraph', 'heading2', 'paragraph', 'paragraph']);
+      expect(component.blocks()[0].text).toBe('Intro words');
+      expect(component.blocks()[1].text).toBe('Section');
+      expect(component.blocks()[2].text).toBe('Details here');
+      expect(component.blocks()[3].text).toBe('after');
+    });
+
+    it('onParagraphChange does not flatten multi-line # markdown text into a single heading1 block', () => {
+      component.blocks.set([{ id: 'p-multi', type: 'paragraph', text: '# Line 1\nLine 2' }]);
+      component.onParagraphChange('p-multi', '# Line 1\nLine 2');
+      expect(component.blocks()[0].type).toBe('paragraph');
+    });
+
+    it('convertSelectedBlock turns only the selected line(s) into H1 without altering above lines and supports Ctrl+Z / Ctrl+Y / Cmd+Shift+Z', () => {
+      const fullText = 'At the end, report.\n\nnothing here\n\nhello wold how are you there';
+      component.blocks.set([{ id: 'p-wrap', type: 'paragraph', text: fullText }]);
+      component.focusedBlockId.set('p-wrap');
+
+      const selStart = fullText.indexOf('hello wold');
+      const selEnd = fullText.length;
+      component.onTextSelect({
+        target: {
+          selectionStart: selStart,
+          selectionEnd: selEnd,
+          getBoundingClientRect: () => ({ top: 100, bottom: 130, left: 40, width: 200 })
+        }
+      } as unknown as Event, 'p-wrap');
+
+      component.convertSelectedBlock('heading1');
+
+      expect(component.blocks().map(b => b.type)).toEqual(['paragraph', 'heading1']);
+      expect(component.blocks()[0].text).toBe('At the end, report.\n\nnothing here');
+      expect(component.blocks()[1].text).toBe('hello wold how are you there');
+
+      // Ctrl+Z undoes H1 split cleanly back to original multi-line paragraph
+      const ctrlZ = { key: 'z', ctrlKey: true, metaKey: false, shiftKey: false, altKey: false, preventDefault: vi.fn() } as unknown as KeyboardEvent;
+      component.handleGlobalShortcuts(ctrlZ);
+      expect(ctrlZ.preventDefault).toHaveBeenCalled();
+      expect(component.blocks().length).toBe(1);
+      expect(component.blocks()[0].type).toBe('paragraph');
+      expect(component.blocks()[0].text).toBe(fullText);
+
+      // Ctrl+Y redoes H1 conversion
+      const ctrlY = { key: 'y', ctrlKey: true, metaKey: false, shiftKey: false, altKey: false, preventDefault: vi.fn() } as unknown as KeyboardEvent;
+      component.handleGlobalShortcuts(ctrlY);
+      expect(ctrlY.preventDefault).toHaveBeenCalled();
+      expect(component.blocks().map(b => b.type)).toEqual(['paragraph', 'heading1']);
+
+      // Undo again then Cmd+Shift+Z redoes H1 conversion
+      component.handleGlobalShortcuts(ctrlZ);
+      expect(component.blocks().length).toBe(1);
+      const cmdShiftZ = { key: 'Z', ctrlKey: false, metaKey: true, shiftKey: true, altKey: false, preventDefault: vi.fn() } as unknown as KeyboardEvent;
+      component.handleGlobalShortcuts(cmdShiftZ);
+      expect(cmdShiftZ.preventDefault).toHaveBeenCalled();
+      expect(component.blocks().map(b => b.type)).toEqual(['paragraph', 'heading1']);
+    });
+
+    it('keyboard Undo and Redo revert and reapply inline styling and typing bursts cleanly', () => {
+      component.blocks.set([{ id: 'p-style', type: 'paragraph', text: 'Initial' }]);
+      component.focusedBlockId.set('p-style');
+
+      // Simulate typing burst then format bold
+      component.onBlockKeyDown('p-style', 0, {
+        key: '!',
+        ctrlKey: false,
+        metaKey: false,
+        altKey: false,
+        shiftKey: false,
+        preventDefault: vi.fn()
+      } as unknown as KeyboardEvent);
+      component.blocks()[0].text = 'Initial!';
+
+      component.onTextSelect({
+        target: {
+          selectionStart: 0,
+          selectionEnd: 7,
+          getBoundingClientRect: () => ({ top: 100, bottom: 130, left: 40, width: 120 })
+        }
+      } as unknown as Event, 'p-style');
+      component.applyFormat('bold');
+      expect(component.blocks()[0].formats?.length).toBe(1);
+
+      const ctrlZ = { key: 'z', ctrlKey: true, metaKey: false, shiftKey: false, altKey: false, preventDefault: vi.fn() } as unknown as KeyboardEvent;
+      component.handleGlobalShortcuts(ctrlZ);
+      expect(component.blocks()[0].formats || []).toEqual([]);
+      expect(component.blocks()[0].text).toBe('Initial!');
+
+      component.handleGlobalShortcuts(ctrlZ);
+      expect(component.blocks()[0].text).toBe('Initial');
+
+      const ctrlY = { key: 'y', ctrlKey: true, metaKey: false, shiftKey: false, altKey: false, preventDefault: vi.fn() } as unknown as KeyboardEvent;
+      component.handleGlobalShortcuts(ctrlY);
+      expect(component.blocks()[0].text).toBe('Initial!');
+      component.handleGlobalShortcuts(ctrlY);
+      expect(component.blocks()[0].formats?.length).toBe(1);
+    });
+
+    it('tracks rotated media aspect ratio buckets cleanly from natural dimensions', () => {
+      component.blocks.set([{ id: 'img-rot', type: 'image', url: 'https://example.com/screen.png', rotation: 90 }]);
+      expect(component.getMediaRotatedAspectRatioBucket('img-rot')).toBe('1');
+
+      component.onMediaImageLoad('img-rot', {
+        target: { naturalWidth: 1366, naturalHeight: 768 }
+      } as unknown as Event);
+      expect(component.getMediaRotatedAspectRatioBucket('img-rot')).toBe('0.55');
+
+      component.onMediaImageLoad('img-rot', {
+        target: { naturalWidth: 400, naturalHeight: 720 }
+      } as unknown as Event);
+      expect(component.getMediaRotatedAspectRatioBucket('img-rot')).toBe('1.8');
+    });
+
+    it('targets the active element or text selection block for the right sidebar and flips upward above the zoom bar near bottom', () => {
+      component.blocks.set([
+        { id: 'b1', type: 'paragraph', text: 'First block' },
+        { id: 'b2', type: 'image', url: 'https://example.com/pic.png' }
+      ]);
+
+      component.selectBlock('b2');
+      expect(component.activeRightSidebar()).toBe('element');
+      expect(component.inspectorTargetBlockId()).toBe('b2');
+
+      const prevDoc = (globalThis as unknown as { document?: unknown }).document;
+      try {
+        (globalThis as unknown as { document?: unknown }).document = {
+          querySelector: (sel: string) => {
+            if (sel === '.docs-editor__viewport') {
+              return { getBoundingClientRect: () => ({ top: 0, bottom: 800, height: 800 }) };
+            }
+            if (sel === '[data-block-id="b2"]') {
+              return { getBoundingClientRect: () => ({ top: 620, bottom: 760, height: 140 }) };
+            }
+            return null;
+          }
+        };
+
+        component.updateRightSidebarEdge();
+        expect(component.rightSidebarAnchorEdge()).toBe('bottom-up');
+
+        (globalThis as unknown as { document?: unknown }).document = {
+          querySelector: (sel: string) => {
+            if (sel === '.docs-editor__viewport') {
+              return { getBoundingClientRect: () => ({ top: 0, bottom: 800, height: 800 }) };
+            }
+            if (sel === '[data-block-id="b2"]') {
+              return { getBoundingClientRect: () => ({ top: 120, bottom: 320, height: 200 }) };
+            }
+            return null;
+          }
+        };
+        component.updateRightSidebarEdge();
+        expect(component.rightSidebarAnchorEdge()).toBe('top-down');
+
+        // Scrolled past top of viewport: keep top-down so sidebar stays pinned at top of viewport
+        (globalThis as unknown as { document?: unknown }).document = {
+          querySelector: (sel: string) => {
+            if (sel === '.docs-editor__viewport') {
+              return { getBoundingClientRect: () => ({ top: 0, bottom: 800, height: 800 }) };
+            }
+            if (sel === '[data-block-id="b2"]') {
+              return { getBoundingClientRect: () => ({ top: -180, bottom: 320, height: 500 }) };
+            }
+            return null;
+          }
+        };
+        component.updateRightSidebarEdge();
+        expect(component.rightSidebarAnchorEdge()).toBe('top-down');
+      } finally {
+        (globalThis as unknown as { document?: unknown }).document = prevDoc;
+      }
+
+      component.onTextSelect({
+        target: {
+          selectionStart: 0,
+          selectionEnd: 5,
+          getBoundingClientRect: () => ({ top: 80, bottom: 110, left: 40, width: 100 })
+        }
+      } as unknown as Event, 'b1');
+      expect(component.activeRightSidebar()).toBe('selection');
+      expect(component.inspectorTargetBlockId()).toBe('b1');
+    });
+
+    it('tracks canvas scroll-to-top visibility and jumps back to targeted component on header click', () => {
+      component.blocks.set([
+        { id: 'b1', type: 'paragraph', text: 'First block' },
+        { id: 'b2', type: 'image', url: 'https://example.com/pic.png', radius: 'sharp' }
+      ]);
+      component.selectBlock('b2');
+
+      expect(component.isCanvasScrolledDown()).toBe(false);
+      expect(component.renderScrollTopBtn()).toBe(false);
+      component.onCanvasScroll({ target: { scrollTop: 320 } } as unknown as Event);
+      expect(component.isCanvasScrolledDown()).toBe(true);
+      expect(component.renderScrollTopBtn()).toBe(true);
+      expect(component.isScrollTopClosing()).toBe(false);
+
+      const scrollToMock = vi.fn();
+      const scrollIntoViewMock = vi.fn();
+      const focusMock = vi.fn();
+      const prevDoc = (globalThis as unknown as { document?: unknown }).document;
+      try {
+        (globalThis as unknown as { document?: unknown }).document = {
+          querySelector: (sel: string) => {
+            if (sel === '.docs-editor__canvas') {
+              return { scrollTo: scrollToMock, scrollTop: 320 };
+            }
+            if (sel === '[data-block-id="b2"]') {
+              return { scrollIntoView: scrollIntoViewMock, focus: focusMock };
+            }
+            return null;
+          }
+        };
+
+        component.scrollToInspectorTarget();
+        expect(scrollIntoViewMock).toHaveBeenCalledWith({ behavior: 'smooth', block: 'center' });
+        expect(focusMock).toHaveBeenCalled();
+
+        component.scrollCanvasToTop();
+        expect(scrollToMock).toHaveBeenCalledWith({ top: 0, behavior: 'smooth' });
+        expect(component.isCanvasScrolledDown()).toBe(false);
+        expect(component.isScrollTopClosing()).toBe(true);
+        component.onScrollTopAnimationEnd({ animationName: 'docsScrollTopExit' } as unknown as AnimationEvent);
+        expect(component.renderScrollTopBtn()).toBe(false);
+        expect(component.isScrollTopClosing()).toBe(false);
+      } finally {
+        (globalThis as unknown as { document?: unknown }).document = prevDoc;
+      }
+    });
+
+    it('auto-detects code languages, supports manual dropdown override, wrap toggle, and syntax color tokens', async () => {
+      const { detectCodeLanguage, highlightCodeHtml } = await import('../../utils/syntax-highlight.util');
+
+      const jsonCode = '{\n  "version": 1,\n  "skills": {\n    "source": "github"\n  }\n}';
+      const javaCode = 'private int gcd(int a, int b) {\n  while (b != 0) {\n    int temp = b;\n    b = a % b;\n  }\n  return a;\n}';
+
+      expect(detectCodeLanguage(jsonCode)).toBe('json');
+      expect(detectCodeLanguage(javaCode)).toBe('java');
+
+      const highlightedJson = highlightCodeHtml(jsonCode, 'auto');
+      expect(highlightedJson).toContain('docs-syntax-property');
+      expect(highlightedJson).toContain('docs-syntax-number');
+      expect(highlightedJson).toContain('docs-syntax-string');
+
+      const highlightedJava = highlightCodeHtml(javaCode, 'auto');
+      expect(highlightedJava).toContain('docs-syntax-keyword');
+      expect(highlightedJava).toContain('docs-syntax-function');
+
+      component.blocks.set([
+        { id: 'c1', type: 'code', text: jsonCode, codeLanguage: 'auto', codeWrap: false }
+      ]);
+      expect(component.getDetectedCodeLanguageLabel(jsonCode)).toBe('JSON');
+      expect(component.getCodeLanguageSelection(component.blocks()[0])).toBe('auto');
+
+      component.onCodeLanguageChange('c1', 'java');
+      expect(component.blocks()[0].codeLanguage).toBe('java');
+
+      component.toggleCodeWrap('c1');
+      expect(component.blocks()[0].codeWrap).toBe(true);
+      component.toggleCodeWrap('c1');
+      expect(component.blocks()[0].codeWrap).toBe(false);
+    });
+
+    it('preserves caret & selection, inserts Tab indentation without moving focus, syncs scroll, and auto-selects detected language cleanly', async () => {
+      const { highlightCodeIncremental, createCodeLineHighlightCache } = await import('../../utils/syntax-highlight.util');
+
+      const cache = createCodeLineHighlightCache();
+      const first = highlightCodeIncremental(cache, 'c-inc', '{"a": 1}\n{"b": 2}', 'auto');
+      const second = highlightCodeIncremental(cache, 'c-inc', '{"a": 1}\n{"b": 3}', 'auto');
+      expect(first).toContain('docs-syntax-property');
+      expect(second).toContain('3');
+
+      const jsonBody = '{"version": 1, "active": true}';
+      component.blocks.set([
+        { id: 'c2', type: 'code', text: jsonBody, codeLanguage: 'typescript', codeLanguageManual: true, codeWrap: false },
+        { id: 'c2-auto', type: 'code', text: jsonBody, codeLanguage: 'auto', codeWrap: false },
+        { id: 'c2-empty', type: 'code', text: '', codeLanguage: 'auto', codeWrap: false }
+      ]);
+
+      // Explicit manual choice stays locked
+      expect(component.blocks()[0].codeLanguage).toBe('typescript');
+      expect(component.getCodeTriggerLabel(component.blocks()[0])).toBe('TypeScript');
+      expect(component.isCodeLanguageOptionSelected(component.blocks()[0], 'typescript')).toBe(true);
+
+      // Auto mode directly shows and selects the detected language (JSON), or Auto when empty
+      expect(component.getCodeTriggerLabel(component.blocks()[1])).toBe('JSON');
+      expect(component.isCodeLanguageOptionSelected(component.blocks()[1], 'json')).toBe(true);
+      expect(component.isCodeLanguageOptionSelected(component.blocks()[1], 'auto')).toBe(false);
+      expect(component.getCodeTriggerLabel(component.blocks()[2])).toBe('Auto');
+      expect(component.isCodeLanguageOptionSelected(component.blocks()[2], 'auto')).toBe(true);
+
+      // Tab inserts 2 spaces at caret inside code block instead of changing focus
+      const setSelectionRangeMock = vi.fn();
+      const tabEvent = {
+        key: 'Tab',
+        shiftKey: false,
+        ctrlKey: false,
+        metaKey: false,
+        altKey: false,
+        target: {
+          selectionStart: 1,
+          selectionEnd: 1,
+          value: jsonBody,
+          setSelectionRange: setSelectionRangeMock
+        },
+        preventDefault: vi.fn(),
+        stopPropagation: vi.fn()
+      } as unknown as KeyboardEvent;
+      component.onBlockKeyDown('c2', 0, tabEvent);
+      expect(tabEvent.preventDefault).toHaveBeenCalled();
+      expect(component.blocks()[0].text).toBe('{  "version": 1, "active": true}');
+      expect(setSelectionRangeMock).toHaveBeenCalledWith(3, 3);
+
+      // Ctrl+A stays scoped inside code textarea
+      const ctrlA = {
+        key: 'a',
+        ctrlKey: true,
+        metaKey: false,
+        shiftKey: false,
+        altKey: false,
+        preventDefault: vi.fn(),
+        stopPropagation: vi.fn()
+      } as unknown as KeyboardEvent;
+      component.onBlockKeyDown('c2', 0, ctrlA);
+      expect(ctrlA.stopPropagation).toHaveBeenCalled();
+
+      // Mouse / keyboard selection updates active selection cleanly inside code block
+      component.onTextSelect({
+        target: {
+          selectionStart: 3,
+          selectionEnd: 12,
+          getBoundingClientRect: () => ({ top: 100, bottom: 130, left: 40, width: 120 })
+        }
+      } as unknown as Event, 'c2');
+      expect(component.activeSelectionRange()).toEqual({ start: 3, end: 12, blockId: 'c2' });
+
+      // Scroll sync keeps highlight pre aligned with textarea both vertically and horizontally
+      const preMock = { scrollTop: 0, scrollLeft: 0 } as unknown as HTMLElement;
+      component.onCodeScroll({ target: { scrollTop: 48, scrollLeft: 64 } } as unknown as Event, preMock);
+      expect(preMock.scrollTop).toBe(48);
+      expect(preMock.scrollLeft).toBe(64);
+    });
+
+    it('supports multi-line Tab/Shift+Tab, smart Enter auto-indent, bracket pairing, and red wavy syntax checking with toggle', async () => {
+      const { highlightCodeHtml, validateCodeSyntax } = await import('../../utils/syntax-highlight.util');
+
+      // 1. Multi-line Tab & Shift+Tab
+      component.blocks.set([
+        { id: 'c4', type: 'code', text: '"a": 1,\n"b": 2', codeLanguage: 'json' }
+      ]);
+      const setRange = vi.fn();
+      const target4 = { selectionStart: 0, selectionEnd: 14, value: '"a": 1,\n"b": 2', setSelectionRange: setRange };
+      component.onBlockKeyDown('c4', 0, {
+        key: 'Tab', shiftKey: false, ctrlKey: false, metaKey: false, altKey: false,
+        target: target4, preventDefault: vi.fn(), stopPropagation: vi.fn()
+      } as unknown as KeyboardEvent);
+      expect(component.blocks()[0].text).toBe('  "a": 1,\n  "b": 2');
+      expect(setRange).toHaveBeenCalledWith(2, 18);
+
+      target4.selectionStart = 2;
+      target4.selectionEnd = 18;
+      target4.value = component.blocks()[0].text!;
+      component.onBlockKeyDown('c4', 0, {
+        key: 'Tab', shiftKey: true, ctrlKey: false, metaKey: false, altKey: false,
+        target: target4, preventDefault: vi.fn(), stopPropagation: vi.fn()
+      } as unknown as KeyboardEvent);
+      expect(component.blocks()[0].text).toBe('"a": 1,\n"b": 2');
+      expect(setRange).toHaveBeenLastCalledWith(0, 14);
+
+      // 2. Smart Enter auto-indent & bracket split ({|})
+      component.blocks.set([{ id: 'c5', type: 'code', text: '{\n  "k": {}', codeLanguage: 'json' }]);
+      const ta5 = { selectionStart: 10, selectionEnd: 10, value: '{\n  "k": {}', setSelectionRange: vi.fn() };
+      component.onBlockKeyDown('c5', 0, {
+        key: 'Enter', shiftKey: false, ctrlKey: false, metaKey: false, altKey: false,
+        target: ta5, preventDefault: vi.fn(), stopPropagation: vi.fn()
+      } as unknown as KeyboardEvent);
+      expect(component.blocks()[0].text).toBe('{\n  "k": {\n    \n  }');
+      expect(ta5.setSelectionRange).toHaveBeenCalledWith(15, 15);
+
+      // 3. Auto-pair { and empty pair Backspace removal
+      component.blocks.set([{ id: 'c6', type: 'code', text: '', codeLanguage: 'json' }]);
+      const ta6 = { selectionStart: 0, selectionEnd: 0, value: '', setSelectionRange: vi.fn() };
+      component.onBlockKeyDown('c6', 0, {
+        key: '{', shiftKey: true, ctrlKey: false, metaKey: false, altKey: false,
+        target: ta6, preventDefault: vi.fn(), stopPropagation: vi.fn()
+      } as unknown as KeyboardEvent);
+      expect(component.blocks()[0].text).toBe('{}');
+      expect(ta6.setSelectionRange).toHaveBeenCalledWith(1, 1);
+
+      ta6.selectionStart = 1;
+      ta6.selectionEnd = 1;
+      ta6.value = '{}';
+      component.onBlockKeyDown('c6', 0, {
+        key: 'Backspace', shiftKey: false, ctrlKey: false, metaKey: false, altKey: false,
+        target: ta6, preventDefault: vi.fn(), stopPropagation: vi.fn()
+      } as unknown as KeyboardEvent);
+      expect(component.blocks()[0].text).toBe('');
+
+      // 4. Syntax-only red underline highlighting + toggle button
+      const brokenJson = '{\n  "version": 1,\n  "skills": {not\n}';
+      const errors = validateCodeSyntax(brokenJson, 'json');
+      expect(errors.length).toBeGreaterThan(0);
+
+      const htmlOn = highlightCodeHtml(brokenJson, 'auto', true);
+      expect(htmlOn).toContain('docs-syntax-error');
+
+      const htmlOff = highlightCodeHtml(brokenJson, 'auto', false);
+      expect(htmlOff).not.toContain('docs-syntax-error');
+
+      component.blocks.set([
+        { id: 'c7', type: 'code', text: brokenJson, codeLanguage: 'auto' }
+      ]);
+      expect(component.isCodeSyntaxCheckEnabled(component.blocks()[0])).toBe(true);
+      expect(component.hasCodeSyntaxErrors(component.blocks()[0])).toBe(true);
+
+      component.toggleCodeSyntaxCheck('c7');
+      expect(component.isCodeSyntaxCheckEnabled(component.blocks()[0])).toBe(false);
+      expect(component.hasCodeSyntaxErrors(component.blocks()[0])).toBe(false);
+      const renderedDisabled = String(component.formatHighlightedCodeHtml(component.blocks()[0]));
+      expect(renderedDisabled).not.toContain('docs-syntax-error');
+
+      component.toggleCodeSyntaxCheck('c7');
+      expect(component.isCodeSyntaxCheckEnabled(component.blocks()[0])).toBe(true);
+      const renderedEnabled = String(component.formatHighlightedCodeHtml(component.blocks()[0]));
+      expect(renderedEnabled).toContain('docs-syntax-error');
+    });
+
+    it('opens custom language dropdown on click, supports Arrow/Enter/type-ahead navigation, and returns focus on Escape', () => {
+      component.blocks.set([
+        { id: 'c3', type: 'code', text: 'print("hi")', codeLanguage: 'auto' }
+      ]);
+
+      const triggerFocus = vi.fn();
+      const menuFocus = vi.fn();
+      const prevDoc = (globalThis as unknown as { document?: unknown }).document;
+      try {
+        (globalThis as unknown as { document?: unknown }).document = {
+          querySelector: (sel: string) => {
+            if (sel === '.docs-editor__viewport') {
+              return { getBoundingClientRect: () => ({ top: 0, bottom: 800, height: 800 }) };
+            }
+            if (sel === '[data-code-lang-trigger="c3"]') {
+              return { getBoundingClientRect: () => ({ top: 120, bottom: 150 }), focus: triggerFocus };
+            }
+            if (sel === '[data-code-lang-menu="c3"]') {
+              return { focus: menuFocus };
+            }
+            return null;
+          }
+        };
+
+        component.toggleCodeLanguageMenu('c3');
+        expect(component.openCodeLangBlockId()).toBe('c3');
+
+        // Type-ahead 'py' jumps to Python
+        component.onCodeLangMenuKeyDown('c3', { key: 'p', preventDefault: vi.fn(), stopPropagation: vi.fn(), ctrlKey: false, metaKey: false, altKey: false } as unknown as KeyboardEvent);
+        component.onCodeLangMenuKeyDown('c3', { key: 'y', preventDefault: vi.fn(), stopPropagation: vi.fn(), ctrlKey: false, metaKey: false, altKey: false } as unknown as KeyboardEvent);
+        expect(component.codeLanguageOptions[component.codeLangActiveIndex()].value).toBe('python');
+
+        // ArrowDown moves to next option, ArrowUp returns to python, Enter selects
+        component.onCodeLangMenuKeyDown('c3', { key: 'ArrowDown', preventDefault: vi.fn(), stopPropagation: vi.fn() } as unknown as KeyboardEvent);
+        component.onCodeLangMenuKeyDown('c3', { key: 'ArrowUp', preventDefault: vi.fn(), stopPropagation: vi.fn() } as unknown as KeyboardEvent);
+        component.onCodeLangMenuKeyDown('c3', { key: 'Enter', preventDefault: vi.fn(), stopPropagation: vi.fn() } as unknown as KeyboardEvent);
+        expect(component.blocks()[0].codeLanguage).toBe('python');
+        expect(component.openCodeLangBlockId()).toBeNull();
+
+        // Re-open and close on Escape -> closes menu and restores trigger focus
+        component.toggleCodeLanguageMenu('c3');
+        expect(component.openCodeLangBlockId()).toBe('c3');
+        component.onCodeLangMenuKeyDown('c3', { key: 'Escape', preventDefault: vi.fn(), stopPropagation: vi.fn() } as unknown as KeyboardEvent);
+        expect(component.openCodeLangBlockId()).toBeNull();
+        vi.runAllTimers();
+        expect(triggerFocus).toHaveBeenCalled();
+      } finally {
+        (globalThis as unknown as { document?: unknown }).document = prevDoc;
+      }
+    });
+
+    it('opens Section Templates library from + dock and inserts Overview, FAQ, and Pros & Cons blocks', async () => {
+      const { TOOL_SECTION_TEMPLATES } = await import('../../utils/tool-doc-templates.util');
+
+      component.blocks.set([{ id: 'p1', type: 'paragraph', text: '' }]);
+      component.openSectionLibrary('p1');
+      expect(component.showTemplateLibrary()).toBe(true);
+
+      const overviewTpl = TOOL_SECTION_TEMPLATES.find(t => t.sectionType === 'overview')!;
+      component.onSectionTemplatePicked(overviewTpl);
+      expect(component.showTemplateLibrary()).toBe(false);
+      expect(component.blocks()[0].type).toBe('tool_section');
+      expect(component.blocks()[0].toolSection?.type).toBe('overview');
+
+      const faqTpl = TOOL_SECTION_TEMPLATES.find(t => t.sectionType === 'faq')!;
+      const prosConsTpl = TOOL_SECTION_TEMPLATES.find(t => t.sectionType === 'pros_cons')!;
+      component.openSectionLibrary(component.blocks()[0].id);
+      component.onSectionTemplatePicked(faqTpl);
+      component.openSectionLibrary(component.blocks()[1].id);
+      component.onSectionTemplatePicked(prosConsTpl);
+
+      const types = component.blocks().filter(b => b.type === 'tool_section').map(b => b.toolSection?.type);
+      expect(types).toEqual(['overview', 'faq', 'pros_cons']);
+    });
+
+    it('shows and animates scroll-to-top and scroll-to-bottom buttons in edit and preview modes', () => {
+      component.setMode('preview');
+      expect(component.mode()).toBe('preview');
+
+      const previewCanvas = {
+        scrollTop: 320,
+        scrollHeight: 2000,
+        clientHeight: 700,
+        scrollTo: vi.fn()
+      } as unknown as HTMLElement;
+      const prevDoc = (globalThis as unknown as { document?: unknown }).document;
+      (globalThis as unknown as { document?: unknown }).document = {
+        querySelector: vi.fn((sel: string) => (sel === '.docs-editor__preview-canvas' ? previewCanvas : null))
+      };
+
+      try {
+        component.onCanvasScroll({ target: previewCanvas } as unknown as Event);
+        expect(component.isCanvasScrolledDown()).toBe(true);
+        expect(component.renderScrollTopBtn()).toBe(true);
+        expect(component.renderScrollBottomBtn()).toBe(true);
+        expect(component.isScrollTopClosing()).toBe(false);
+        expect(component.isScrollBottomClosing()).toBe(false);
+
+        component.scrollCanvasToTop();
+        expect(component.isCanvasScrolledDown()).toBe(false);
+        expect(component.isScrollTopClosing()).toBe(true);
+
+        component.scrollCanvasToBottom();
+        expect(component.isCanvasScrolledDown()).toBe(true);
+        expect(component.isScrollBottomClosing()).toBe(true);
+      } finally {
+        (globalThis as unknown as { document?: unknown }).document = prevDoc;
+      }
     });
   });
 });

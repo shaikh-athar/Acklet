@@ -75,6 +75,7 @@
     --docs-radius-lg: 8px;
     --docs-radius-xl: 12px;
     --docs-radius-2xl: 16px;
+    --docs-radius-panel: 20px;
     --docs-radius-full: 9999px;
 
     --radius-sm: var(--docs-radius-sm);
@@ -93,6 +94,10 @@
     --docs-right-sidebar-radius: var(--docs-radius-xl);
     --docs-zoom-bar-height: 36px;
     --docs-content-zoom: 1;
+    --docs-media-rotated-box: min(520px, 68vh);
+    --docs-media-inset-width: 520px;
+    --docs-media-wide-width: 620px;
+    --docs-media-full-width: 100%;
     --docs-max-width-canvas: 720px;
     --docs-max-width-wide: 1160px;
     --docs-max-width-full: 1440px;
@@ -145,6 +150,7 @@
     --docs-duration-fast: var(--motion-duration-quick);
     --docs-duration-normal: var(--motion-duration-base);
     --docs-duration-slow: var(--motion-duration-long);
+    --docs-duration-plus-menu: 540ms;
 
     /* --- Z-Index Hierarchy --- */
     --docs-z-base: 1;
@@ -164,6 +170,9 @@
     --docs-color-bg-muted: rgba(244, 244, 245, 1);          /* Light Neutral #F4F4F5 */
     --docs-color-card: rgba(255, 255, 255, 1);              /* Card White #FFFFFF */
     --docs-color-card-hover: rgba(250, 250, 250, 1);
+    --docs-color-glass-bg: rgba(255, 255, 255, 0.78);
+    --docs-color-glass-border: rgba(24, 24, 27, 0.12);
+    --docs-glass-blur: blur(14px) saturate(1.25);
 
     --docs-color-border: rgba(228, 228, 231, 1);            /* Crisp Light Border #E4E4E7 */
     --docs-color-border-subtle: rgba(238, 238, 240, 1);     /* Ultra-subtle Divider #EEEEF0 */
@@ -193,6 +202,16 @@
     --docs-color-block-active-bg: var(--color-block-active-bg);
     --docs-color-block-active-rule: var(--color-block-active-rule);
     --docs-color-selection-bg: rgba(24, 24, 27, 0.11);
+    --docs-color-highlight-bg: rgba(24, 24, 27, 0.13);
+
+    /* --- Dual-Theme Code Syntax Highlighting (Light Mode, >= 4.5:1 on #FFFFFF) --- */
+    --docs-syntax-keyword: #9D174D;
+    --docs-syntax-string: #0F766E;
+    --docs-syntax-number: #B45309;
+    --docs-syntax-comment: #6B7280;
+    --docs-syntax-function: #4338CA;
+    --docs-syntax-property: #0369A1;
+    --docs-syntax-error: #DC2626;
 
     /* Token aliases */
     --color-bg: var(--docs-color-bg);
@@ -214,6 +233,8 @@
     --docs-color-bg-muted: rgba(28, 28, 30, 1);             /* Dark Surface #1C1C1E */
     --docs-color-card: rgba(14, 14, 16, 1);                 /* Card Black #0E0E10 */
     --docs-color-card-hover: rgba(24, 24, 28, 1);
+    --docs-color-glass-bg: rgba(14, 14, 16, 0.76);
+    --docs-color-glass-border: rgba(255, 255, 255, 0.14);
 
     --docs-color-border: rgba(48, 48, 52, 1);               /* Subtle Dark Border #303034 */
     --docs-color-border-subtle: rgba(34, 34, 38, 1);        /* Ultra-subtle Divider #222226 */
@@ -243,5 +264,15 @@
     --docs-color-block-active-bg: var(--color-block-active-bg);
     --docs-color-block-active-rule: var(--color-block-active-rule);
     --docs-color-selection-bg: rgba(244, 244, 246, 0.20);
+    --docs-color-highlight-bg: rgba(244, 244, 246, 0.22);
+
+    /* --- Dual-Theme Code Syntax Highlighting (Dark Mode, >= 4.5:1 on #0E0E10) --- */
+    --docs-syntax-keyword: #E879F9;
+    --docs-syntax-string: #4ADE80;
+    --docs-syntax-number: #FDBA74;
+    --docs-syntax-comment: #9CA3AF;
+    --docs-syntax-function: #A5B4FC;
+    --docs-syntax-property: #7DD3FC;
+    --docs-syntax-error: #F87171;
   }
 }

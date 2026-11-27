@@ -12,6 +12,7 @@ import com.code.acklet.tool.service.ToolService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
+import org.springframework.core.io.Resource;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
@@ -92,10 +93,16 @@ public class ToolController {
     }
 
     @GetMapping("/tools/{slug}")
-    @Operation(summary = "Get tool details", description = "Retrieves a tool's details by its URL slug")
+    @Operation(summary = "Get public tool details", description = "Retrieves a published active tool and its public documentation snapshot by URL slug")
     public ResponseEntity<ApiResponse<ToolResponse>> getToolBySlug(@PathVariable String slug) {
-        Tool tool = toolService.getToolBySlug(slug);
-        return ResponseEntity.ok(ApiResponse.success(toolMapper.toToolResponse(tool), "Tool retrieved successfully"));
+        ToolResponse tool = toolService.getPublicToolDetail(slug);
+        return ResponseEntity.ok(ApiResponse.success(tool, "Tool retrieved successfully"));
+    }
+
+    @GetMapping("/tools/media/{filename}")
+    @Operation(summary = "Serve tool documentation media", description = "Serves uploaded tool imagery or demo media with CSP sandboxing headers")
+    public ResponseEntity<Resource> serveToolMedia(@PathVariable String filename) {
+        return toolService.serveToolMedia(filename);
     }
 
     @GetMapping("/tools/featured")

@@ -2,6 +2,7 @@ package com.code.acklet.docs.controller;
 
 import com.code.acklet.docs.dto.*;
 import com.code.acklet.docs.service.DocService;
+import com.code.acklet.docs.service.UrlPreviewService;
 import com.code.acklet.shared.dto.ApiResponse;
 import com.code.acklet.user.entity.User;
 import io.swagger.v3.oas.annotations.Operation;
@@ -27,6 +28,7 @@ import java.util.UUID;
 public class DocController {
 
     private final DocService docService;
+    private final UrlPreviewService urlPreviewService;
 
     // ── Tools Available for Documentation ───────────────────────────────────────
 
@@ -227,5 +229,14 @@ public class DocController {
     @Operation(summary = "Serve media asset", description = "Serves uploaded story media asset with strict security headers")
     public ResponseEntity<Resource> serveMedia(@PathVariable String filename) {
         return docService.serveMedia(filename);
+    }
+
+    @GetMapping("/url-preview")
+    @Operation(summary = "Resolve webpage preview", description = "Fetches OpenGraph image and metadata for external URLs added to documentation screenshots")
+    public ResponseEntity<ApiResponse<UrlPreviewResponse>> resolveUrlPreview(
+            @RequestParam("url") String url,
+            @AuthenticationPrincipal User user) {
+        UrlPreviewResponse resolved = urlPreviewService.resolve(url);
+        return ResponseEntity.ok(ApiResponse.success(resolved, "URL preview resolved"));
     }
 }

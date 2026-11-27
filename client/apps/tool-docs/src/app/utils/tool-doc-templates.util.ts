@@ -1,0 +1,385 @@
+// client/apps/tool-docs/src/app/utils/tool-doc-templates.util.ts
+
+import {
+  ToolDocSection,
+  ToolDocSectionType,
+  ToolTemplateCategory,
+  ToolTemplateDefinition
+} from '../models/tool-doc.model';
+
+export const TOOL_TEMPLATE_CATEGORIES: Array<{ id: ToolTemplateCategory; label: string }> = [
+  { id: 'all', label: 'All Sections' },
+  { id: 'essentials', label: 'Overview & Features' },
+  { id: 'media', label: 'Visuals & Video' },
+  { id: 'guides', label: 'Setup & Usage' },
+  { id: 'evaluation', label: 'Pros, Pricing & Compare' },
+  { id: 'conversion', label: 'Call to Action & FAQ' },
+  { id: 'content', label: 'Rich Content Blocks' }
+];
+
+export const TOOL_PLATFORM_OPTIONS: string[] = [
+  'Web',
+  'macOS',
+  'Windows',
+  'Linux',
+  'iOS',
+  'Android',
+  'CLI',
+  'API / SDK',
+  'Chrome Extension',
+  'VS Code',
+  'Self-Hosted'
+];
+
+export const TOOL_SECTION_TEMPLATES: ToolTemplateDefinition[] = [
+  {
+    id: 'tpl-overview',
+    sectionType: 'overview',
+    category: 'essentials',
+    name: 'Product Overview',
+    shortLabel: 'Overview',
+    description: 'Explain clearly what this tool does, the problem it solves, and who it is built for.',
+    guidance: 'Describe the core purpose in plain language so a first-time reader immediately understands what the product does.',
+    previewStyle: 'prose',
+    build: (uid) => ({
+      id: uid(),
+      type: 'overview',
+      title: 'Overview',
+      body: '',
+      audience: ''
+    })
+  },
+  {
+    id: 'tpl-feature-grid',
+    sectionType: 'features',
+    category: 'essentials',
+    name: 'Feature Grid',
+    shortLabel: 'Key Features',
+    description: 'Showcase standout capabilities in clean scannable cards with icons and explanations.',
+    guidance: 'Explain what makes this feature useful to your users.',
+    previewStyle: 'grid',
+    build: (uid) => ({
+      id: uid(),
+      type: 'features',
+      title: 'Key Features',
+      featureLayout: 'grid',
+      features: [
+        { id: uid(), title: '', description: '', icon: 'sparkles' },
+        { id: uid(), title: '', description: '', icon: 'zap' }
+      ]
+    })
+  },
+  {
+    id: 'tpl-feature-list',
+    sectionType: 'features',
+    category: 'essentials',
+    name: 'Feature List',
+    shortLabel: 'Feature List',
+    description: 'Structured stacked feature breakdown ideal for detailed technical capabilities.',
+    guidance: 'Focus on concrete capabilities and outcomes rather than marketing slogans.',
+    previewStyle: 'list',
+    build: (uid) => ({
+      id: uid(),
+      type: 'features',
+      title: 'Capabilities & Features',
+      featureLayout: 'list',
+      features: [
+        { id: uid(), title: '', description: '', icon: 'check' }
+      ]
+    })
+  },
+  {
+    id: 'tpl-use-cases',
+    sectionType: 'use_cases',
+    category: 'essentials',
+    name: 'Use Case Cards',
+    shortLabel: 'Use Cases',
+    description: 'Highlight real workflows and practical scenarios where teams rely on this tool.',
+    guidance: 'Show specific tasks or roles (for example, debugging webhooks or cleaning CSV exports).',
+    previewStyle: 'grid',
+    build: (uid) => ({
+      id: uid(),
+      type: 'use_cases',
+      title: 'Practical Use Cases',
+      useCases: [
+        { id: uid(), title: '', audience: '', description: '' }
+      ]
+    })
+  },
+  {
+    id: 'tpl-screenshots',
+    sectionType: 'screenshots',
+    category: 'media',
+    name: 'Screenshot Gallery',
+    shortLabel: 'Screenshots',
+    description: 'Upload product screenshots with descriptive captions and accessible alt text.',
+    guidance: 'Add alt text describing what appears on screen so screen readers and search engines understand the visual.',
+    previewStyle: 'gallery',
+    build: (uid) => ({
+      id: uid(),
+      type: 'screenshots',
+      title: 'Screenshots & Interface Preview',
+      galleryLayout: 'grid',
+      screenshots: []
+    })
+  },
+  {
+    id: 'tpl-video-demo',
+    sectionType: 'video_demo',
+    category: 'media',
+    name: 'Video Demo',
+    shortLabel: 'Video Demo',
+    description: 'Embed a YouTube, Vimeo, or uploaded product walkthrough directly in your documentation.',
+    guidance: 'Paste a direct YouTube or Vimeo link, or upload a short MP4/WebM demo recording.',
+    previewStyle: 'video',
+    build: (uid) => ({
+      id: uid(),
+      type: 'video_demo',
+      title: 'Video Walkthrough',
+      videoUrl: '',
+      videoTitle: '',
+      videoDescription: ''
+    })
+  },
+  {
+    id: 'tpl-getting-started',
+    sectionType: 'getting_started',
+    category: 'guides',
+    name: 'Step-by-Step Guide',
+    shortLabel: 'Getting Started',
+    description: 'Walk readers through setup or first usage in clear numbered steps with optional commands.',
+    guidance: 'Keep each step focused on one action so readers can follow from start to finish without guessing.',
+    previewStyle: 'steps',
+    build: (uid) => ({
+      id: uid(),
+      type: 'getting_started',
+      title: 'Getting Started',
+      steps: [
+        { id: uid(), title: '', description: '', code: '', codeLanguage: 'bash' },
+        { id: uid(), title: '', description: '', code: '', codeLanguage: 'json' }
+      ]
+    })
+  },
+  {
+    id: 'tpl-advantages',
+    sectionType: 'advantages',
+    category: 'evaluation',
+    name: 'Advantages',
+    shortLabel: 'Advantages',
+    description: 'Summarize the core benefits and reasons readers choose this product.',
+    guidance: 'List measurable or architectural advantages (speed, offline support, open standard, etc.).',
+    previewStyle: 'list',
+    build: (uid) => ({
+      id: uid(),
+      type: 'advantages',
+      title: 'Key Advantages',
+      bullets: ['']
+    })
+  },
+  {
+    id: 'tpl-limitations',
+    sectionType: 'limitations',
+    category: 'evaluation',
+    name: 'Limitations List',
+    shortLabel: 'Limitations',
+    description: 'Document known constraints, missing features, or file/platform limits honestly.',
+    guidance: 'Set clear expectations about what is unsupported or restricted so users avoid surprises.',
+    previewStyle: 'list',
+    build: (uid) => ({
+      id: uid(),
+      type: 'limitations',
+      title: 'Known Limitations',
+      limitations: [
+        { id: uid(), title: '', category: '', explanation: '' }
+      ]
+    })
+  },
+  {
+    id: 'tpl-pricing',
+    sectionType: 'pricing',
+    category: 'evaluation',
+    name: 'Pricing Cards',
+    shortLabel: 'Pricing',
+    description: 'Present free tiers, paid plans, billing cadence, or "Contact for pricing" transparently.',
+    guidance: 'If exact pricing is unavailable or custom, choose "Contact for pricing" or "Not specified" instead of guessing.',
+    previewStyle: 'pricing',
+    build: (uid) => ({
+      id: uid(),
+      type: 'pricing',
+      title: 'Pricing & Plans',
+      plans: [
+        {
+          id: uid(),
+          name: '',
+          pricingMode: 'free',
+          priceLabel: '',
+          billingPeriod: '',
+          description: '',
+          features: [''],
+          recommended: false
+        }
+      ]
+    })
+  },
+  {
+    id: 'tpl-pros-cons',
+    sectionType: 'pros_cons',
+    category: 'evaluation',
+    name: 'Pros & Cons',
+    shortLabel: 'Pros & Cons',
+    description: 'Balanced two-column breakdown of product strengths and trade-offs.',
+    guidance: 'Keep points factual and concise so readers can evaluate fit quickly.',
+    previewStyle: 'split',
+    build: (uid) => ({
+      id: uid(),
+      type: 'pros_cons',
+      title: 'Pros & Cons',
+      pros: [''],
+      cons: ['']
+    })
+  },
+  {
+    id: 'tpl-alternatives',
+    sectionType: 'alternatives',
+    category: 'evaluation',
+    name: 'Alternatives Grid',
+    shortLabel: 'Alternatives',
+    description: 'Link readers to comparable tools or complementary software.',
+    guidance: 'Mention comparable tools and briefly note when a reader might pick one over the other.',
+    previewStyle: 'grid',
+    build: (uid) => ({
+      id: uid(),
+      type: 'alternatives',
+      title: 'Similar Tools & Alternatives',
+      alternatives: [
+        { id: uid(), name: '', description: '', url: '', pricingLabel: '' }
+      ]
+    })
+  },
+  {
+    id: 'tpl-comparison-table',
+    sectionType: 'comparison_table',
+    category: 'evaluation',
+    name: 'Comparison Table',
+    shortLabel: 'Comparison Table',
+    description: 'Compare tools or plans side by side across concrete attributes.',
+    guidance: 'Leave unavailable cells blank to display "Not specified" cleanly instead of inventing data.',
+    previewStyle: 'table',
+    build: (uid) => ({
+      id: uid(),
+      type: 'comparison_table',
+      title: 'Feature & Plan Comparison',
+      comparisonColumns: ['This Tool', 'Alternative'],
+      comparisonRows: [
+        { id: uid(), attribute: '', values: ['', ''] }
+      ]
+    })
+  },
+  {
+    id: 'tpl-faq',
+    sectionType: 'faq',
+    category: 'conversion',
+    name: 'FAQ Accordion',
+    shortLabel: 'FAQ',
+    description: 'Answer common questions in an interactive collapsible Q&A layout.',
+    guidance: 'Write real questions users ask before adopting the tool.',
+    previewStyle: 'accordion',
+    build: (uid) => ({
+      id: uid(),
+      type: 'faq',
+      title: 'Frequently Asked Questions',
+      faqs: [
+        { id: uid(), question: '', answer: '' }
+      ]
+    })
+  },
+  {
+    id: 'tpl-cta',
+    sectionType: 'cta',
+    category: 'conversion',
+    name: 'CTA Banner',
+    shortLabel: 'Call to Action',
+    description: 'Add a clear action button taking readers to the official website, launch URL, or download page.',
+    guidance: 'Add a button that takes readers to the official website or opens the live tool.',
+    previewStyle: 'banner',
+    build: (uid) => ({
+      id: uid(),
+      type: 'cta',
+      title: 'Get Started',
+      ctaHeadline: '',
+      ctaDescription: '',
+      ctaPrimaryLabel: 'Visit Official Website',
+      ctaPrimaryUrl: '',
+      ctaPrimaryStyle: 'primary',
+      ctaSecondaryLabel: '',
+      ctaSecondaryUrl: ''
+    })
+  },
+  {
+    id: 'tpl-custom-blocks',
+    sectionType: 'custom',
+    category: 'content',
+    name: 'Custom Rich Content',
+    shortLabel: 'Rich Content',
+    description: 'Combine headings, prose, code snippets, callouts, diagrams, tables, links, buttons, or slide embeds.',
+    guidance: 'Add modular content blocks such as diagrams, presentations, code blocks, callouts, or tables.',
+    previewStyle: 'blocks',
+    build: (uid) => ({
+      id: uid(),
+      type: 'custom',
+      title: 'Additional Documentation',
+      blocks: [
+        { id: uid(), type: 'paragraph', text: '' }
+      ]
+    })
+  }
+];
+
+export function getSectionTemplateMeta(type: ToolDocSectionType): ToolTemplateDefinition | undefined {
+  return TOOL_SECTION_TEMPLATES.find(t => t.sectionType === type);
+}
+
+export function getSectionTypeLabel(type: ToolDocSectionType): string {
+  return getSectionTemplateMeta(type)?.shortLabel || 'Section';
+}
+
+export function isSectionEmpty(section: ToolDocSection): boolean {
+  switch (section.type) {
+    case 'overview':
+      return !(section.body?.trim() || section.audience?.trim());
+    case 'features':
+      return !(section.features || []).some(f => f.title.trim() || f.description.trim());
+    case 'use_cases':
+      return !(section.useCases || []).some(u => u.title.trim() || u.description.trim());
+    case 'screenshots':
+      return !(section.screenshots || []).some(s => s.url.trim());
+    case 'video_demo':
+      return !(section.videoUrl?.trim());
+    case 'getting_started':
+      return !(section.steps || []).some(s => s.title.trim() || s.description.trim() || s.code?.trim());
+    case 'advantages':
+      return !(section.bullets || []).some(b => b.trim());
+    case 'limitations':
+      return !(section.limitations || []).some(l => l.title.trim() || l.explanation.trim());
+    case 'pricing':
+      return !(section.plans || []).some(p => p.name.trim() || p.priceLabel?.trim() || p.description?.trim() || p.features.some(f => f.trim()));
+    case 'pros_cons':
+      return !(section.pros || []).some(p => p.trim()) && !(section.cons || []).some(c => c.trim());
+    case 'alternatives':
+      return !(section.alternatives || []).some(a => a.name.trim() || a.description.trim());
+    case 'comparison_table':
+      return !(section.comparisonRows || []).some(r => r.attribute.trim() || r.values.some(v => v.trim()));
+    case 'faq':
+      return !(section.faqs || []).some(q => q.question.trim() || q.answer.trim());
+    case 'cta':
+      return !(section.ctaHeadline?.trim() || section.ctaPrimaryUrl?.trim());
+    case 'custom':
+      return !(section.blocks || []).some(b => {
+        if (b.text?.trim() || b.url?.trim() || b.fileUrl?.trim() || b.toggleTitle?.trim()) return true;
+        if (b.items?.some(i => i.trim())) return true;
+        if (b.tableData?.rows?.some(r => r.some(c => c.trim()))) return true;
+        if (b.images?.some(img => img.url.trim())) return true;
+        return false;
+      });
+  }
+}

@@ -11,6 +11,7 @@ import { DocsNotificationsComponent } from './pages/notifications/docs-notificat
 import { DocsProfileComponent } from './pages/profile/docs-profile.component';
 import { DocsSettingsComponent } from './pages/settings/docs-settings.component';
 import { DocsPublicViewComponent } from './pages/public-view/docs-public-view.component';
+import { DocsPublicToolViewComponent } from './pages/public-tool-view/docs-public-tool-view.component';
 import { DocsPublishPageComponent } from './pages/publish/docs-publish.component';
 import { DocsNotFoundComponent } from './pages/not-found/docs-not-found.component';
 import { DocsOverviewComponent } from './pages/overview/docs-overview.component';
@@ -98,13 +99,15 @@ export const DOCS_CHILD_ROUTES: Routes = [
     path: 'tools-admin/new',
     component: DocsToolEditorComponent,
     canActivate: [docsAuthGuard],
-    title: 'Add Tool — Acklet Docs',
+    canDeactivate: [pendingChangesGuard],
+    title: 'New Tool Documentation — Acklet Docs',
   },
   {
     path: 'tools-admin/:slug',
     component: DocsToolEditorComponent,
     canActivate: [docsAuthGuard],
-    title: 'Edit Tool — Acklet Docs',
+    canDeactivate: [pendingChangesGuard],
+    title: 'Tool Documentation Builder — Acklet Docs',
   },
 
   // Collections Management
@@ -236,6 +239,32 @@ export const DOCS_ROUTES: Routes = [
     path: 'docs/p/:toolSlug/:docSlug',
     component: DocsPublicViewComponent,
     title: 'Acklet Docs',
+  },
+
+  // ── Standalone Public & Author Draft-Preview Tool Documentation Routes ──────
+  {
+    path: 't/:slug/preview',
+    component: DocsPublicToolViewComponent,
+    canActivate: [docsAuthGuard],
+    data: { preview: true },
+    title: 'Tool Documentation Preview — Acklet Docs',
+  },
+  {
+    path: 'docs/t/:slug/preview',
+    component: DocsPublicToolViewComponent,
+    canActivate: [docsAuthGuard],
+    data: { preview: true },
+    title: 'Tool Documentation Preview — Acklet Docs',
+  },
+  {
+    path: 't/:slug',
+    component: DocsPublicToolViewComponent,
+    title: 'Tool Documentation — Acklet Docs',
+  },
+  {
+    path: 'docs/t/:slug',
+    component: DocsPublicToolViewComponent,
+    title: 'Tool Documentation — Acklet Docs',
   },
 
   // ── Shell at Root (docs.localhost:4200 / docs.acklet.com) ──────────────────

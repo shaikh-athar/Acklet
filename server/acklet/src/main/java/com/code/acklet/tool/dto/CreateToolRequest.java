@@ -26,6 +26,12 @@ public class CreateToolRequest {
     private String categorySlug;
 
     private String websiteUrl;
+    private String launchUrl;
+
+    @Size(max = 150)
+    private String developer;
+
+    private String documentationUrl;
     private String githubUrl;
     private String logoUrl;
     private String coverUrl;
@@ -33,5 +39,14 @@ public class CreateToolRequest {
     private String pricingType = "FREE";
     private boolean isOpenSource = false;
 
+    private List<String> platforms;
+
+    @Size(max = 255)
+    private String seoTitle;
+
+    @Size(max = 500)
+    private String seoDescription;
+
+    private List<com.fasterxml.jackson.databind.JsonNode> docSections;
     private List<String> tags;
 }

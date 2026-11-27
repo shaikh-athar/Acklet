@@ -1,5 +1,7 @@
 // client/apps/tool-docs/src/app/models/doc.model.ts
 
+import type { ToolDocSection } from './tool-doc.model';
+
 export type DocStatus = 'DRAFT' | 'PUBLISHED';
 
 export type DocBlockType =
@@ -19,9 +21,15 @@ export type DocBlockType =
   | 'file'
   | 'image'
   | 'video'
-  | 'embed';
+  | 'embed'
+  | 'link_card'
+  | 'button_cta'
+  | 'diagram'
+  | 'presentation'
+  | 'tool_section';
 
 export type MediaLayout = 'inset' | 'wide' | 'full' | 'two_up' | 'three_up' | 'gallery';
+export type MediaRadius = 'sharp' | 'soft' | 'rounded' | 'pill';
 
 export interface GalleryImageItem {
   url: string;
@@ -59,7 +67,9 @@ export interface DocBlock {
   checklistItems?: ChecklistItem[];
   tableData?: TableData;
   codeLanguage?: string;
+  codeLanguageManual?: boolean;
   codeWrap?: boolean;
+  codeSyntaxCheck?: boolean;
   codeLineNumbers?: boolean;
   calloutType?: 'info' | 'warning' | 'tip' | 'danger';
   toggleTitle?: string;
@@ -72,11 +82,16 @@ export interface DocBlock {
   alt?: string;
   caption?: string;
   layout?: MediaLayout;
+  radius?: MediaRadius;
   rotation?: number;
   cropAspectRatio?: string;
   images?: GalleryImageItem[];
   embedType?: 'youtube' | 'vimeo' | 'upload';
   embedId?: string;
+  linkTitle?: string;
+  linkDescription?: string;
+  buttonStyle?: 'primary' | 'secondary' | 'outline';
+  toolSection?: ToolDocSection;
   align?: 'left' | 'center' | 'right';
   posterUrl?: string;
 }
