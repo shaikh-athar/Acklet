@@ -14,15 +14,57 @@ import {
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { DomSanitizer, SafeHtml, SafeResourceUrl } from '@angular/platform-browser';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { Subject, Subscription, Observable, of } from 'rxjs';
+import { Subject, ReplaySubject, Subscription, Observable, of } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
 import { DocService } from '../../services/doc.service';
-import { DocsToastService } from '../../services/docs-toast.service';
+import { DocsToastService, formatDocsErrorMessage } from '../../services/docs-toast.service';
 import { ComponentCanDeactivate } from '../../guards/pending-changes.guard';
-import { DocBlock, DocBlockType, MediaLayout, ChecklistItem, TableData, BlockTextFormat } from '../../models/doc.model';
-import { DocBlockRendererComponent } from '../../components/doc-block-renderer/doc-block-renderer.component';
+import {
+  DocBlock,
+  DocBlockType,
+  DocBlockFontFamily,
+  DocBlockFontOption,
+  DOC_BLOCK_FONT_OPTIONS,
+  MediaLayout,
+  MediaRadius,
+  MediaFitMode,
+  MediaCropRect,
+  CropAspectPreset,
+  ChecklistItem,
+  TableData,
+  BlockTextFormat
+} from '../../models/doc.model';
+import { getSectionTypeLabel } from '../../utils/tool-doc-templates.util';
+import { renderInlineHtml } from '../../utils/inline-format.util';
+import {
+  CODE_LANGUAGE_OPTIONS,
+  CodeHighlightBlockCache,
+  createCodeLineHighlightCache,
+  detectCodeLanguage,
+  getCodeLanguageLabel,
+  highlightCodeIncremental,
+  isExplicitCodeLanguage,
+  normalizeCodeLanguage,
+  resolveCodeLanguage,
+  validateCodeSyntax
+} from '../../utils/syntax-highlight.util';
+import {
+  DocBlockRendererComponent,
+  quantizeRotatedAspectRatio,
+  hasActiveCrop,
+  getMediaCropFrameStyle,
+  getMediaCropImgStyle,
+  getMediaRotationFlipTransform
+} from '../../components/doc-block-renderer/doc-block-renderer.component';
 import { DocsTooltipComponent } from '../../components/docs-tooltip/docs-tooltip.component';
+import { ToolTemplateLibraryComponent } from '../tools-management/tool-template-library.component';
+import { ToolSectionEditorComponent } from '../tools-management/tool-section-editor.component';
+import { PreviewViewportMode, ToolTemplateDefinition } from '../../models/tool-doc.model';
+import { animateVerticalScroll, measureScrollVisibility } from '../../utils/docs-scroll.util';
+import { runAnimatedDelete, runFlipReorder, startLivePointerDrag } from '../../utils/docs-reorder-animation.util';
+import { execCommandCopyFallback, serializeDocBlocksToText, writeTextToClipboard } from '../../utils/docs-clipboard.util';
 
 export const AUTOSAVE_DEBOUNCE_MS = 1500;
 export const AUTOSAVE_MAX_INTERVAL_MS = 5000;
@@ -41,7 +83,7 @@ interface ActionPaletteItem {
 @Component({
   selector: 'app-docs-editor',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, DocBlockRendererComponent, DocsTooltipComponent],
+  imports: [CommonModule, FormsModule, RouterLink, DocBlockRendererComponent, DocsTooltipComponent, ToolTemplateLibraryComponent, ToolSectionEditorComponent],
   template: `
     <div
       class="docs-app docs-editor"
@@ -55,13 +97,14 @@ interface ActionPaletteItem {
             <a
               routerLink="/stories"
               (click)="onNavigateBack($event)"
-              class="docs-editor__back-link"
-              title="Return to Stories"
+              class="docs-editor__back-link docs-tooltip-below"
+              aria-label="Return to Stories"
             >
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="m15 18-6-6 6-6" />
               </svg>
               <span>Stories</span>
+              <docs-tooltip text="Return to Stories" />
             </a>
             <span class="docs-editor__divider">/</span>
             <span
@@ -138,61 +181,30 @@ interface ActionPaletteItem {
             <button
               type="button"
               class="docs-button docs-button--primary docs-button--sm docs-editor__publish-btn"
+              [disabled]="isPreparingPublish() || isInitialLoading()"
               (click)="goToPublish()"
             >
-              Publish
+              {{ isPreparingPublish() ? 'Saving…' : 'Publish' }}
             </button>
 
             <!-- Overflow Action Menu -->
             <div class="docs-editor__menu-wrapper">
               <button
                 type="button"
-                class="docs-icon-button docs-icon-button--sm docs-icon-button--subtle"
+                class="docs-icon-button docs-icon-button--sm docs-icon-button--subtle docs-tooltip-below"
                 (click)="toggleMenu($event)"
                 aria-label="Story Options"
-                title="Story Options"
               >
                 <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <circle cx="12" cy="12" r="1.5" />
                   <circle cx="19" cy="12" r="1.5" />
                   <circle cx="5" cy="12" r="1.5" />
                 </svg>
+                <docs-tooltip text="Story Options" />
               </button>
 
               @if (isMenuOpen()) {
                 <div class="docs-menu docs-editor__dropdown" (click)="$event.stopPropagation()">
-                  <!-- Font Family Switcher -->
-                  <div class="docs-menu__section-title">Font Family</div>
-                  <button type="button" class="docs-menu__item" [class.docs-menu__item--active]="fontFamily() === 'serif'" (click)="setFontFamily('serif')">
-                    <span style="font-family: serif; font-size: 15px; width: 16px;">S</span>
-                    <span>Serif</span>
-                    <span class="docs-menu__shortcut">(Charter)</span>
-                  </button>
-                  <button type="button" class="docs-menu__item" [class.docs-menu__item--active]="fontFamily() === 'sans'" (click)="setFontFamily('sans')">
-                    <span style="font-family: sans-serif; font-size: 13px; font-weight: 600; width: 16px;">A</span>
-                    <span>Sans</span>
-                    <span class="docs-menu__shortcut">(Host Grotesk)</span>
-                  </button>
-                  <button type="button" class="docs-menu__item" [class.docs-menu__item--active]="fontFamily() === 'mono'" (click)="setFontFamily('mono')">
-                    <span style="font-family: monospace; font-size: 13px; width: 16px;">M</span>
-                    <span>Mono</span>
-                    <span class="docs-menu__shortcut">(JetBrains)</span>
-                  </button>
-                  <div class="docs-menu__divider"></div>
-
-                  <!-- Insert Menu Style -->
-                  <div class="docs-menu__section-title">Insert Menu</div>
-                  <button type="button" class="docs-menu__item" (click)="toggleInsertMenuStyle()">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                      <circle cx="12" cy="12" r="10" />
-                      <line x1="12" y1="8" x2="12" y2="16" />
-                      <line x1="8" y1="12" x2="16" y2="12" />
-                    </svg>
-                    <span>Insert Layout</span>
-                    <span class="docs-menu__shortcut">({{ insertMenuStyle() === 'radial' ? 'Radial' : 'Standard' }})</span>
-                  </button>
-                  <div class="docs-menu__divider"></div>
-
                   <button type="button" class="docs-menu__item" (click)="openShortcutsModal()">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                       <circle cx="12" cy="12" r="10" />
@@ -208,6 +220,23 @@ interface ActionPaletteItem {
                     </svg>
                     <span>Command Palette</span>
                     <span class="docs-menu__shortcut">(Ctrl+Shift+K)</span>
+                  </button>
+                  <div class="docs-menu__divider"></div>
+                  <a routerLink="/tools-admin" class="docs-menu__item" (click)="isMenuOpen.set(false)">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <rect width="18" height="18" x="3" y="3" rx="2" />
+                      <path d="M3 9h18M9 21V9" />
+                    </svg>
+                    <span>Tool Documentation Builder</span>
+                  </a>
+                  <button type="button" class="docs-menu__item" (click)="openSectionLibrary(plusAnchorBlockId())">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <rect width="7" height="7" x="3" y="3" rx="1" />
+                      <rect width="7" height="7" x="14" y="3" rx="1" />
+                      <rect width="7" height="7" x="3" y="14" rx="1" />
+                      <path d="M14 17.5h7M17.5 14v7" />
+                    </svg>
+                    <span>Insert Section Template…</span>
                   </button>
                   <div class="docs-menu__divider"></div>
                   <button type="button" class="docs-menu__item" (click)="duplicateStory()">
@@ -246,42 +275,125 @@ interface ActionPaletteItem {
 
       <!-- ── Main Canvas Viewports (Cross-fade between Edit & Preview) ────── -->
       <div class="docs-editor__viewport" [attr.data-font-theme]="fontFamily()">
-        <!-- ── Left Document Outline (Table of Contents) ──────────────── -->
-        <aside class="docs-editor__outline" aria-label="Document Outline">
-          <div class="docs-editor__outline-header">
-            <span class="docs-editor__outline-title">Outline</span>
-          </div>
-          <nav class="docs-editor__outline-nav">
-            @if (outlineHeadings().length === 0) {
-              <p class="docs-editor__outline-empty">No headings yet</p>
-            } @else {
-              <ul class="docs-editor__outline-tree">
-                @for (h of outlineHeadings(); track h.id) {
-                  <li
-                    class="docs-editor__outline-item"
-                    [class.docs-editor__outline-item--h1]="h.type === 'heading1'"
-                    [class.docs-editor__outline-item--h2]="h.type === 'heading2'"
-                    [class.docs-editor__outline-item--h3]="h.type === 'heading3'"
-                    [class.docs-editor__outline-item--active]="activeOutlineId() === h.id"
-                  >
-                    <button
-                      type="button"
-                      class="docs-editor__outline-btn"
-                      (click)="scrollToBlock(h.id)"
-                    >
-                      {{ h.text }}
-                    </button>
-                  </li>
+        <!-- ── Left Outline & Sections Toggle Button (Tree closed by default) -->
+        <button
+          type="button"
+          class="docs-editor__outline-trigger docs-tooltip-right"
+          [class.docs-editor__outline-trigger--hidden]="outlineOpen() && !isOutlineClosing()"
+          [attr.tabindex]="outlineOpen() && !isOutlineClosing() ? -1 : 0"
+          (click)="openOutline()"
+          aria-label="Open outline and sections"
+          [attr.aria-expanded]="outlineOpen() && !isOutlineClosing()"
+        >
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12h-8" />
+            <path d="M21 6H8" />
+            <path d="M21 18h-8" />
+            <path d="M3 6v4c0 1.1.9 2 2 2h3" />
+            <path d="M3 10v6c0 1.1.9 2 2 2h3" />
+          </svg>
+          <docs-tooltip text="Outline & sections" />
+        </button>
+
+        <!-- ── Left Document Outline (On-Demand Animated Drawer) ──────────── -->
+        @if (outlineOpen()) {
+          <aside
+            class="docs-editor__outline"
+            [class.docs-editor__outline--closing]="isOutlineClosing()"
+            (animationend)="onOutlineAnimationEnd($event)"
+            aria-label="Document Outline"
+          >
+            <div class="docs-editor__outline-header">
+              <div class="docs-editor__outline-header-left">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" class="docs-editor__outline-header-icon" aria-hidden="true">
+                  <path d="M21 12h-8" />
+                  <path d="M21 6H8" />
+                  <path d="M21 18h-8" />
+                  <path d="M3 6v4c0 1.1.9 2 2 2h3" />
+                  <path d="M3 10v6c0 1.1.9 2 2 2h3" />
+                </svg>
+                <span class="docs-editor__outline-title">Outline</span>
+                @if (outlineHeadings().length > 0) {
+                  <span class="docs-editor__outline-count">{{ outlineHeadings().length }}</span>
                 }
-              </ul>
-            }
-          </nav>
-        </aside>
+              </div>
+              <button
+                type="button"
+                class="docs-editor__outline-close"
+                (click)="closeOutline()"
+                aria-label="Close outline"
+              >
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="18" y1="6" x2="6" y2="18" />
+                  <line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
+              </button>
+            </div>
+
+            <button
+              type="button"
+              class="docs-editor__outline-doc-title"
+              [class.docs-editor__outline-doc-title--active]="!activeOutlineId()"
+              (click)="scrollOutlineToTop()"
+              [title]="title().trim() || 'Untitled Story'"
+            >
+              {{ title().trim() || 'Untitled Story' }}
+            </button>
+
+            <nav class="docs-editor__outline-nav">
+              @if (outlineHeadings().length === 0) {
+                <p class="docs-editor__outline-empty">Add headings or sections to build a live outline.</p>
+              } @else {
+                <ul class="docs-editor__outline-tree">
+                  @for (h of outlineHeadings(); track h.id; let hi = $index) {
+                    @let sectionTypeName = h.type === 'tool_section' ? outlineSectionTypeLabel(h.id) : '';
+                    <li
+                      class="docs-editor__outline-item"
+                      [style.--outline-item-idx]="hi > 12 ? 12 : hi"
+                      [class.docs-editor__outline-item--h1]="h.type === 'heading1' || h.type === 'tool_section'"
+                      [class.docs-editor__outline-item--h2]="h.type === 'heading2'"
+                      [class.docs-editor__outline-item--h3]="h.type === 'heading3'"
+                      [class.docs-editor__outline-item--section]="h.type === 'tool_section'"
+                      [class.docs-editor__outline-item--active]="activeOutlineId() === h.id"
+                    >
+                      <button
+                        type="button"
+                        class="docs-editor__outline-btn"
+                        (click)="scrollToBlock(h.id)"
+                        [title]="sectionTypeName ? h.text + ' (' + sectionTypeName + ')' : h.text"
+                      >
+                        <span class="docs-editor__outline-badge">
+                          {{ h.type === 'tool_section' ? 'Sec' : (h.type === 'heading1' ? 'H1' : (h.type === 'heading2' ? 'H2' : 'H3')) }}
+                        </span>
+                        <span class="docs-editor__outline-text">{{ h.text }}</span>
+                      </button>
+                    </li>
+                  }
+                </ul>
+              }
+            </nav>
+          </aside>
+        }
 
         <!-- ── PREVIEW MODE (Reader View) ────────────────────────────────── -->
         @if (mode() === 'preview') {
-          <div class="docs-editor__preview-canvas" (click)="onPreviewCanvasClick($event)">
-            <div class="docs-editor__canvas-inner" [attr.data-content-zoom]="zoomPercent()">
+          <div class="docs-editor__preview-canvas" (click)="onPreviewCanvasClick($event)" (scroll)="onCanvasScroll($event)">
+            <div class="docs-editor__preview-bar" (click)="$event.stopPropagation()">
+              <div class="tdb-pill-group" role="group" aria-label="Preview viewport size">
+                <button type="button" class="tdb-cat-pill" [class.tdb-cat-pill--active]="editorPreviewViewport() === 'desktop'" (click)="setEditorPreviewViewport('desktop')">Desktop</button>
+                <button type="button" class="tdb-cat-pill" [class.tdb-cat-pill--active]="editorPreviewViewport() === 'tablet'" (click)="setEditorPreviewViewport('tablet')">Tablet (768px)</button>
+                <button type="button" class="tdb-cat-pill" [class.tdb-cat-pill--active]="editorPreviewViewport() === 'mobile'" (click)="setEditorPreviewViewport('mobile')">Mobile (390px)</button>
+              </div>
+              <button type="button" class="docs-button docs-button--secondary docs-button--xs" (click)="setMode('edit')">
+                ← Return to Edit
+              </button>
+            </div>
+            <div
+              class="docs-editor__canvas-inner"
+              [class.docs-editor__preview-frame--tablet]="editorPreviewViewport() === 'tablet'"
+              [class.docs-editor__preview-frame--mobile]="editorPreviewViewport() === 'mobile'"
+              [attr.data-content-zoom]="zoomPercent()"
+            >
               <h1 class="docs-editor__preview-title">{{ title() || 'Untitled Story' }}</h1>
               <app-doc-block-renderer
                 [blocks]="blocks()"
@@ -294,351 +406,264 @@ interface ActionPaletteItem {
 
         <!-- ── EDIT MODE (Writing Canvas) ────────────────────────────────── -->
         @if (mode() === 'edit') {
-          <div class="docs-editor__canvas" (click)="onCanvasBackgroundClick($event)">
+          <div
+            class="docs-editor__canvas"
+            [class.docs-editor__canvas--drag-active]="dropInsertIndex() !== null"
+            (click)="onCanvasBackgroundClick($event)"
+            (scroll)="onCanvasScroll($event)"
+            (dragenter)="onCanvasDragEnter($event)"
+            (dragover)="onCanvasDragOver($event)"
+            (dragleave)="onCanvasDragLeave($event)"
+            (drop)="onCanvasDrop($event)"
+          >
             <div class="docs-editor__canvas-inner" [attr.data-content-zoom]="zoomPercent()">
-              <!-- Title Block -->
-              <div class="docs-editor__title-container">
-                <textarea
-                  #titleTextarea
-                  class="docs-editor__title-input"
-                  rows="1"
-                  maxlength="150"
-                  [(ngModel)]="title"
-                  (ngModelChange)="onTitleChange()"
-                  (focus)="onTitleFocus()"
-                  (keydown.enter)="onTitleEnter($event)"
-                  (keydown)="onTitleKeyDown($event)"
-                  placeholder="Title"
-                  aria-label="Story Title"
-                ></textarea>
-                @if (title().length >= 120) {
-                  <span class="docs-editor__char-counter">{{ title().length }}/150</span>
-                }
-              </div>
+              @if (isInitialLoading()) {
+                <div class="docs-editor__skeleton" aria-busy="true" aria-label="Loading story">
+                  <div class="docs-skeleton docs-skeleton__line docs-skeleton__line--title"></div>
+                  <div class="docs-skeleton docs-skeleton__line"></div>
+                  <div class="docs-skeleton docs-skeleton__line docs-skeleton__line--lg"></div>
+                  <div class="docs-skeleton docs-skeleton__line"></div>
+                  <div class="docs-skeleton docs-skeleton__line docs-skeleton__line--sm"></div>
+                </div>
+              } @else if (loadError()) {
+                <div class="docs-load-error" role="alert">
+                  <h2 class="docs-load-error__title">Could not load story</h2>
+                  <p class="docs-load-error__desc">{{ loadError() }}</p>
+                  <div class="docs-load-error__actions">
+                    <button
+                      type="button"
+                      class="docs-button docs-button--primary docs-button--sm"
+                      (click)="retryLoadDocument()"
+                    >
+                      Retry
+                    </button>
+                    <a
+                      routerLink="/stories"
+                      class="docs-button docs-button--secondary docs-button--sm"
+                    >
+                      Back to Stories
+                    </a>
+                  </div>
+                </div>
+              } @else {
+                <!-- Title Block -->
+                <div class="docs-editor__title-container">
+                  <textarea
+                    #titleTextarea
+                    class="docs-editor__title-input"
+                    rows="1"
+                    maxlength="150"
+                    [(ngModel)]="title"
+                    (ngModelChange)="onTitleChange()"
+                    (focus)="onTitleFocus()"
+                    (keydown.enter)="onTitleEnter($event)"
+                    (keydown)="onTitleKeyDown($event)"
+                    placeholder="Title"
+                    aria-label="Story Title"
+                  ></textarea>
+                  @if (title().length >= 120) {
+                    <span class="docs-editor__char-counter">{{ title().length }}/150</span>
+                  }
+                </div>
 
-              <!-- Ordered Block Canvas -->
-              <div class="docs-editor__blocks-list">
+                <!-- Ordered Block Canvas -->
+                <div class="docs-editor__blocks-list" (mouseleave)="hoveredBlockId.set(null)">
                 @for (block of blocks(); track block.id; let idx = $index) {
                   <div
                     class="docs-editor-block"
                     [attr.data-block-id]="block.id"
-                    [class.docs-editor-block--focused]="focusedBlockId() === block.id"
+                    [attr.data-block-font]="block.fontFamily && block.fontFamily !== 'default' ? block.fontFamily : null"
+                    [class.docs-editor-block--inspector-target]="inspectorTargetBlockId() === block.id"
+                    [class.docs-editor-block--focused]="isNonTextBlock(block.type) && focusedBlockId() === block.id"
+                    [class.docs-editor-block--working]="focusedBlockId() === block.id"
+                    [class.docs-editor-block--hovered]="hoveredBlockId() === block.id"
+                    [class.docs-editor-block--entering]="lastInsertedEditorBlockId() === block.id"
                     [class.docs-editor-block--selected]="isBlockSelected(block.id)"
+                    [class.docs-editor-block--layout-inset]="isMediaBlockType(block.type) && (!block.layout || block.layout === 'inset')"
+                    [class.docs-editor-block--layout-wide]="isMediaBlockType(block.type) && block.layout === 'wide'"
+                    [class.docs-editor-block--layout-full]="isMediaBlockType(block.type) && block.layout === 'full'"
+                    [class.docs-editor-block--layout-two_up]="isMediaBlockType(block.type) && block.layout === 'two_up'"
+                    [class.docs-editor-block--layout-three_up]="isMediaBlockType(block.type) && block.layout === 'three_up'"
+                    [class.docs-editor-block--layout-gallery]="isMediaBlockType(block.type) && block.layout === 'gallery'"
                     [attr.tabindex]="isNonTextBlock(block.type) ? 0 : null"
                     (mouseenter)="hoveredBlockId.set(block.id)"
-                    (mouseleave)="hoveredBlockId.set(null)"
+                    (focusin)="onBlockWorkFocusIn(block.id)"
                     (click)="onBlockClick($event, block)"
                     (focus)="onBlockFocus(block.id)"
                     (keydown)="onBlockContainerKeyDown($event, block, idx)"
                   >
-                    <!-- Gutter Side Toolbar (0px text layout shift) -->
-                    @if (hoveredBlockId() === block.id || focusedBlockId() === block.id || isBlockSelected(block.id)) {
-                      <div
-                        class="docs-editor-block__side-toolbar"
-                        role="toolbar"
-                        [attr.aria-label]="block.type + ' actions'"
-                        (click)="$event.stopPropagation()"
-                      >
+                    @if (dropInsertIndex() === idx) {
+                      <div class="docs-editor__drop-indicator docs-editor__drop-indicator--top" aria-hidden="true">
+                        <span class="docs-editor__drop-dot"></span>
+                        <span class="docs-editor__drop-line"></span>
+                        <span class="docs-editor__drop-badge">{{ dropHintLabel() }}</span>
+                        <span class="docs-editor__drop-line"></span>
+                        <span class="docs-editor__drop-dot"></span>
+                      </div>
+                    }
+                    @if (shouldShowBetweenPrompt(idx, 'top')) {
+                      <div class="docs-editor__between-slot docs-editor__between-slot--top" (click)="$event.stopPropagation()">
+                        <span class="docs-editor__between-line docs-editor__between-line--left" aria-hidden="true"></span>
                         <button
                           type="button"
-                          class="docs-side-tool__btn"
-                          [disabled]="idx === 0"
-                          (click)="moveBlockUp(block.id)"
-                          aria-label="Move up"
+                          class="docs-editor__between-prompt"
+                          (mousedown)="$event.preventDefault(); $event.stopPropagation()"
+                          (click)="insertEditorBlockAt(0, $event)"
+                          aria-label="Click to add content here"
                         >
-                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <polyline points="18 15 12 9 6 15" />
-                          </svg>
-                          <docs-tooltip text="Move up" />
+                          Click to add content here
                         </button>
-                        <button
-                          type="button"
-                          class="docs-side-tool__btn"
-                          [disabled]="idx === blocks().length - 1"
-                          (click)="moveBlockDown(block.id)"
-                          aria-label="Move down"
-                        >
-                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <polyline points="6 9 12 15 18 9" />
-                          </svg>
-                          <docs-tooltip text="Move down" />
-                        </button>
-                        <button
-                          type="button"
-                          class="docs-side-tool__btn"
-                          (click)="duplicateBlock(block.id)"
-                          aria-label="Duplicate"
-                        >
-                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
-                            <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
-                          </svg>
-                          <docs-tooltip text="Duplicate" />
-                        </button>
-                        <button
-                          type="button"
-                          class="docs-side-tool__btn docs-side-tool__btn--danger"
-                          (click)="deleteBlockWithUndo(block.id)"
-                          aria-label="Erase block"
-                        >
-                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21" />
-                            <path d="M22 21H7" />
-                            <path d="m5 11 9 9" />
-                          </svg>
-                          <docs-tooltip text="Erase block" />
-                        </button>
-
-                        @if (block.type === 'image') {
-                          <span class="docs-side-tool__divider" aria-hidden="true"></span>
-                          <label class="docs-side-tool__btn docs-side-tool__btn--file" tabindex="0" aria-label="Replace">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                              <polyline points="17 8 12 3 7 8" />
-                              <line x1="12" y1="3" x2="12" y2="15" />
-                            </svg>
-                            <docs-tooltip text="Replace" />
-                            <input type="file" accept="image/*" (change)="onReplaceImageFile(block.id, $event)" hidden />
-                          </label>
-                          <button
-                            type="button"
-                            class="docs-side-tool__btn"
-                            (click)="openAltTextModal(block.id)"
-                            aria-label="Alt text"
-                          >
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                              <circle cx="12" cy="12" r="10" />
-                              <path d="M12 16v-4" />
-                              <path d="M12 8h.01" />
-                            </svg>
-                            <docs-tooltip text="Alt text" />
-                          </button>
-                          <button
-                            type="button"
-                            class="docs-side-tool__btn"
-                            (click)="rotateImage(block.id)"
-                            aria-label="Rotate"
-                          >
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                              <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.85.83 6.72 2.24L21 8" />
-                              <polyline points="21 3 21 8 16 8" />
-                            </svg>
-                            <docs-tooltip text="Rotate" />
-                          </button>
-                          <button
-                            type="button"
-                            class="docs-side-tool__btn"
-                            (click)="cycleBlockAlign(block.id)"
-                            aria-label="Align"
-                          >
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                              <line x1="21" y1="6" x2="3" y2="6" /><line x1="17" y1="12" x2="7" y2="12" /><line x1="19" y1="18" x2="5" y2="18" />
-                            </svg>
-                            <docs-tooltip text="Align" />
-                          </button>
-                          <button
-                            type="button"
-                            class="docs-side-tool__btn"
-                            (click)="cycleBlockLayout(block.id)"
-                            aria-label="Width"
-                          >
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                              <rect width="18" height="14" x="3" y="5" rx="2" />
-                            </svg>
-                            <docs-tooltip text="Width" />
-                          </button>
-                          <button
-                            type="button"
-                            class="docs-side-tool__btn"
-                            (click)="downloadMedia(block)"
-                            aria-label="Download"
-                          >
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                              <polyline points="7 10 12 15 17 10" />
-                              <line x1="12" y1="15" x2="12" y2="3" />
-                            </svg>
-                            <docs-tooltip text="Download" />
-                          </button>
-                          <button
-                            type="button"
-                            class="docs-side-tool__btn"
-                            (click)="openMediaOriginal(block)"
-                            aria-label="Open original"
-                          >
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
-                              <polyline points="15 3 21 3 21 9" />
-                              <line x1="10" y1="14" x2="21" y2="3" />
-                            </svg>
-                            <docs-tooltip text="Open original" />
-                          </button>
-                        }
-
-                        @if (block.type === 'video') {
-                          <span class="docs-side-tool__divider" aria-hidden="true"></span>
-                          <label class="docs-side-tool__btn docs-side-tool__btn--file" tabindex="0" aria-label="Replace">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                              <polyline points="17 8 12 3 7 8" />
-                              <line x1="12" y1="3" x2="12" y2="15" />
-                            </svg>
-                            <docs-tooltip text="Replace" />
-                            <input type="file" accept="video/*" (change)="onReplaceVideoFile(block.id, $event)" hidden />
-                          </label>
-                          <button
-                            type="button"
-                            class="docs-side-tool__btn"
-                            (click)="openPosterModal(block.id)"
-                            aria-label="Poster image"
-                          >
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                              <rect width="18" height="18" x="3" y="3" rx="2" ry="2" />
-                              <circle cx="9" cy="9" r="2" />
-                            </svg>
-                            <docs-tooltip text="Poster image" />
-                          </button>
-                          <button
-                            type="button"
-                            class="docs-side-tool__btn"
-                            (click)="cycleBlockAlign(block.id)"
-                            aria-label="Align"
-                          >
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                              <line x1="21" y1="6" x2="3" y2="6" /><line x1="17" y1="12" x2="7" y2="12" /><line x1="19" y1="18" x2="5" y2="18" />
-                            </svg>
-                            <docs-tooltip text="Align" />
-                          </button>
-                          <button
-                            type="button"
-                            class="docs-side-tool__btn"
-                            (click)="cycleBlockLayout(block.id)"
-                            aria-label="Width"
-                          >
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                              <rect width="18" height="14" x="3" y="5" rx="2" />
-                            </svg>
-                            <docs-tooltip text="Width" />
-                          </button>
-                        }
-
-                        @if (block.type === 'table') {
-                          <span class="docs-side-tool__divider" aria-hidden="true"></span>
-                          <button type="button" class="docs-side-tool__btn" (click)="insertTableRowBelow(block.id)" aria-label="Add row">
-                            <span class="docs-side-tool__text">+R</span>
-                            <docs-tooltip text="Add row below" />
-                          </button>
-                          <button type="button" class="docs-side-tool__btn" (click)="insertTableColumnRight(block.id)" aria-label="Add column">
-                            <span class="docs-side-tool__text">+C</span>
-                            <docs-tooltip text="Add column right" />
-                          </button>
-                          <button type="button" class="docs-side-tool__btn" (click)="deleteActiveTableRow(block.id)" aria-label="Delete row">
-                            <span class="docs-side-tool__text">-R</span>
-                            <docs-tooltip text="Delete row" />
-                          </button>
-                          <button type="button" class="docs-side-tool__btn" (click)="deleteActiveTableColumn(block.id)" aria-label="Delete column">
-                            <span class="docs-side-tool__text">-C</span>
-                            <docs-tooltip text="Delete column" />
-                          </button>
-                          <button type="button" class="docs-side-tool__btn" (click)="toggleTableHeader(block.id)" aria-label="Header row">
-                            <span class="docs-side-tool__text">HDR</span>
-                            <docs-tooltip text="Toggle header" />
-                          </button>
-                          <button type="button" class="docs-side-tool__btn" (click)="cycleTableCellAlignment(block.id)" aria-label="Align cells">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                              <line x1="21" y1="6" x2="3" y2="6" /><line x1="17" y1="12" x2="7" y2="12" /><line x1="19" y1="18" x2="5" y2="18" />
-                            </svg>
-                            <docs-tooltip text="Cycle alignment" />
-                          </button>
-                        }
+                        <span class="docs-editor__between-line docs-editor__between-line--right" aria-hidden="true"></span>
                       </div>
                     }
                     <!-- ── BLOCK TYPE: HEADING 1 ───────────────────────── -->
                     @if (block.type === 'heading1') {
-                      <input
-                        type="text"
-                        class="docs-editor__input docs-editor__input--h1"
-                        maxlength="200"
-                        [(ngModel)]="block.text"
-                        (ngModelChange)="onBlockContentChange()"
-                        (focus)="setFocusedBlock(block.id)"
-                        (select)="onTextSelect($event, block.id)"
-                        (mouseup)="onTextSelect($event, block.id)"
-                        (keyup)="onTextSelect($event, block.id)"
-                        (keydown)="onBlockKeyDown(block.id, idx, $event)"
-                        placeholder="Heading 1"
-                      />
+                      <div class="docs-editor__rich-field docs-editor__rich-field--h1">
+                        @if (block.formats?.length) {
+                          <div
+                            class="docs-editor__formatted-layer docs-editor__textarea docs-editor__input docs-editor__input--h1"
+                            [innerHTML]="formatBlockInlineHtml(block)"
+                            aria-hidden="true"
+                          ></div>
+                        }
+                        <textarea
+                          rows="1"
+                          class="docs-editor__textarea docs-editor__input docs-editor__input--h1"
+                          [class.docs-editor__textarea--rich]="!!block.formats?.length"
+                          [class.docs-editor__input--rich]="!!block.formats?.length"
+                          [(ngModel)]="block.text"
+                          (ngModelChange)="onBlockContentChange()"
+                          (focus)="setFocusedBlock(block.id); captureCaret($event, block.id)"
+                          (click)="captureCaret($event, block.id)"
+                          (input)="captureCaret($event, block.id)"
+                          (select)="onTextSelect($event, block.id); captureCaret($event, block.id)"
+                          (mouseup)="onTextSelect($event, block.id); captureCaret($event, block.id)"
+                          (keyup)="onTextSelect($event, block.id); captureCaret($event, block.id)"
+                          (keydown)="onBlockKeyDown(block.id, idx, $event)"
+                          (paste)="onTextBlockPaste($event, block.id, idx)"
+                          placeholder="Heading 1"
+                        ></textarea>
+                      </div>
                     }
 
                     <!-- ── BLOCK TYPE: HEADING 2 ───────────────────────── -->
                     @else if (block.type === 'heading2') {
-                      <input
-                        type="text"
-                        class="docs-editor__input docs-editor__input--h2"
-                        maxlength="200"
-                        [(ngModel)]="block.text"
-                        (ngModelChange)="onBlockContentChange()"
-                        (focus)="setFocusedBlock(block.id)"
-                        (select)="onTextSelect($event, block.id)"
-                        (mouseup)="onTextSelect($event, block.id)"
-                        (keyup)="onTextSelect($event, block.id)"
-                        (keydown)="onBlockKeyDown(block.id, idx, $event)"
-                        placeholder="Heading 2"
-                      />
+                      <div class="docs-editor__rich-field docs-editor__rich-field--h2">
+                        @if (block.formats?.length) {
+                          <div
+                            class="docs-editor__formatted-layer docs-editor__textarea docs-editor__input docs-editor__input--h2"
+                            [innerHTML]="formatBlockInlineHtml(block)"
+                            aria-hidden="true"
+                          ></div>
+                        }
+                        <textarea
+                          rows="1"
+                          class="docs-editor__textarea docs-editor__input docs-editor__input--h2"
+                          [class.docs-editor__textarea--rich]="!!block.formats?.length"
+                          [class.docs-editor__input--rich]="!!block.formats?.length"
+                          [(ngModel)]="block.text"
+                          (ngModelChange)="onBlockContentChange()"
+                          (focus)="setFocusedBlock(block.id); captureCaret($event, block.id)"
+                          (click)="captureCaret($event, block.id)"
+                          (input)="captureCaret($event, block.id)"
+                          (select)="onTextSelect($event, block.id); captureCaret($event, block.id)"
+                          (mouseup)="onTextSelect($event, block.id); captureCaret($event, block.id)"
+                          (keyup)="onTextSelect($event, block.id); captureCaret($event, block.id)"
+                          (keydown)="onBlockKeyDown(block.id, idx, $event)"
+                          (paste)="onTextBlockPaste($event, block.id, idx)"
+                          placeholder="Heading 2"
+                        ></textarea>
+                      </div>
                     }
 
                     <!-- ── BLOCK TYPE: HEADING 3 ───────────────────────── -->
                     @else if (block.type === 'heading3') {
-                      <input
-                        type="text"
-                        class="docs-editor__input docs-editor__input--h3"
-                        maxlength="200"
-                        [(ngModel)]="block.text"
-                        (ngModelChange)="onBlockContentChange()"
-                        (focus)="setFocusedBlock(block.id)"
-                        (select)="onTextSelect($event, block.id)"
-                        (mouseup)="onTextSelect($event, block.id)"
-                        (keyup)="onTextSelect($event, block.id)"
-                        (keydown)="onBlockKeyDown(block.id, idx, $event)"
-                        placeholder="Heading 3"
-                      />
+                      <div class="docs-editor__rich-field docs-editor__rich-field--h3">
+                        @if (block.formats?.length) {
+                          <div
+                            class="docs-editor__formatted-layer docs-editor__textarea docs-editor__input docs-editor__input--h3"
+                            [innerHTML]="formatBlockInlineHtml(block)"
+                            aria-hidden="true"
+                          ></div>
+                        }
+                        <textarea
+                          rows="1"
+                          class="docs-editor__textarea docs-editor__input docs-editor__input--h3"
+                          [class.docs-editor__textarea--rich]="!!block.formats?.length"
+                          [class.docs-editor__input--rich]="!!block.formats?.length"
+                          [(ngModel)]="block.text"
+                          (ngModelChange)="onBlockContentChange()"
+                          (focus)="setFocusedBlock(block.id); captureCaret($event, block.id)"
+                          (click)="captureCaret($event, block.id)"
+                          (input)="captureCaret($event, block.id)"
+                          (select)="onTextSelect($event, block.id); captureCaret($event, block.id)"
+                          (mouseup)="onTextSelect($event, block.id); captureCaret($event, block.id)"
+                          (keyup)="onTextSelect($event, block.id); captureCaret($event, block.id)"
+                          (keydown)="onBlockKeyDown(block.id, idx, $event)"
+                          (paste)="onTextBlockPaste($event, block.id, idx)"
+                          placeholder="Heading 3"
+                        ></textarea>
+                      </div>
                     }
 
                     <!-- ── BLOCK TYPE: PARAGRAPH ───────────────────────── -->
                     @else if (block.type === 'paragraph') {
-                      <textarea
-                        #blockTextarea
-                        class="docs-editor__textarea docs-editor__textarea--paragraph"
-                        rows="1"
-                        [(ngModel)]="block.text"
-                        (ngModelChange)="onParagraphChange(block.id, $event)"
-                        (focus)="setFocusedBlock(block.id)"
-                        (select)="onTextSelect($event, block.id)"
-                        (mouseup)="onTextSelect($event, block.id)"
-                        (keyup)="onTextSelect($event, block.id)"
-                        (keydown)="onBlockKeyDown(block.id, idx, $event)"
-                        [placeholder]="getParagraphPlaceholder(block, idx)"
-                      ></textarea>
-
-                      <!-- Separate Row for "+" on Empty Paragraph (directly below empty paragraph line, centered in column) -->
-                      
+                      <div class="docs-editor__rich-field">
+                        @if (block.formats?.length) {
+                          <div
+                            class="docs-editor__formatted-layer docs-editor__textarea docs-editor__textarea--paragraph"
+                            [innerHTML]="formatBlockInlineHtml(block)"
+                            aria-hidden="true"
+                          ></div>
+                        }
+                        <textarea
+                          #blockTextarea
+                          class="docs-editor__textarea docs-editor__textarea--paragraph"
+                          [class.docs-editor__textarea--rich]="!!block.formats?.length"
+                          rows="1"
+                          [(ngModel)]="block.text"
+                          (ngModelChange)="onParagraphChange(block.id, $event)"
+                          (focus)="setFocusedBlock(block.id); captureCaret($event, block.id)"
+                          (click)="captureCaret($event, block.id)"
+                          (input)="captureCaret($event, block.id)"
+                          (select)="onTextSelect($event, block.id); captureCaret($event, block.id)"
+                          (mouseup)="onTextSelect($event, block.id); captureCaret($event, block.id)"
+                          (keyup)="onTextSelect($event, block.id); captureCaret($event, block.id)"
+                          (keydown)="onBlockKeyDown(block.id, idx, $event)"
+                          (paste)="onTextBlockPaste($event, block.id, idx)"
+                          [placeholder]="getParagraphPlaceholder(block, idx)"
+                        ></textarea>
+                      </div>
                     }
 
                     <!-- ── BLOCK TYPE: QUOTE ───────────────────────────── -->
                     @else if (block.type === 'quote') {
                       <div class="docs-editor__quote-wrap">
-                        <textarea
-                          class="docs-editor__textarea docs-editor__textarea--quote"
-                          rows="1"
-                          [(ngModel)]="block.text"
-                          (ngModelChange)="onBlockContentChange()"
-                          (focus)="setFocusedBlock(block.id)"
-                          (select)="onTextSelect($event, block.id)"
-                          (mouseup)="onTextSelect($event, block.id)"
-                          (keyup)="onTextSelect($event, block.id)"
-                          (keydown)="onBlockKeyDown(block.id, idx, $event)"
-                          placeholder="Type quote..."
-                        ></textarea>
+                        <div class="docs-editor__rich-field">
+                          @if (block.formats?.length) {
+                            <div
+                              class="docs-editor__formatted-layer docs-editor__textarea docs-editor__textarea--quote"
+                              [innerHTML]="formatBlockInlineHtml(block)"
+                              aria-hidden="true"
+                            ></div>
+                          }
+                          <textarea
+                            class="docs-editor__textarea docs-editor__textarea--quote"
+                            [class.docs-editor__textarea--rich]="!!block.formats?.length"
+                            rows="1"
+                            [(ngModel)]="block.text"
+                            (ngModelChange)="onBlockContentChange()"
+                            (focus)="setFocusedBlock(block.id); captureCaret($event, block.id)"
+                            (click)="captureCaret($event, block.id)"
+                            (input)="captureCaret($event, block.id)"
+                            (select)="onTextSelect($event, block.id); captureCaret($event, block.id)"
+                            (mouseup)="onTextSelect($event, block.id); captureCaret($event, block.id)"
+                            (keyup)="onTextSelect($event, block.id); captureCaret($event, block.id)"
+                            (keydown)="onBlockKeyDown(block.id, idx, $event)"
+                            (paste)="onTextBlockPaste($event, block.id, idx)"
+                            placeholder="Type quote..."
+                          ></textarea>
+                        </div>
                       </div>
                     }
 
@@ -651,15 +676,19 @@ interface ActionPaletteItem {
                             [attr.data-level]="block.itemLevels?.[lIdx] || 0"
                           >
                             <span class="docs-editor__bullet">•</span>
-                            <input
-                              type="text"
-                              class="docs-editor__list-input"
+                            <textarea
+                              rows="1"
+                              class="docs-editor__textarea docs-editor__list-input"
                               [ngModel]="item"
                               (ngModelChange)="updateListItem(block.id, lIdx, $event)"
-                              (focus)="setFocusedBlock(block.id)"
+                              (focus)="setFocusedBlock(block.id); captureCaret($event, block.id, lIdx)"
+                              (click)="captureCaret($event, block.id, lIdx)"
+                              (input)="captureCaret($event, block.id, lIdx)"
+                              (keyup)="captureCaret($event, block.id, lIdx)"
                               (keydown)="onListKeyDown(block.id, lIdx, $event, 'bullet')"
+                              (paste)="onTextBlockPaste($event, block.id, idx, lIdx)"
                               placeholder="List item..."
-                            />
+                            ></textarea>
                           </div>
                         }
                       </div>
@@ -674,15 +703,19 @@ interface ActionPaletteItem {
                             [attr.data-level]="block.itemLevels?.[lIdx] || 0"
                           >
                             <span class="docs-editor__number">{{ lIdx + 1 }}.</span>
-                            <input
-                              type="text"
-                              class="docs-editor__list-input"
+                            <textarea
+                              rows="1"
+                              class="docs-editor__textarea docs-editor__list-input"
                               [ngModel]="item"
                               (ngModelChange)="updateListItem(block.id, lIdx, $event)"
-                              (focus)="setFocusedBlock(block.id)"
+                              (focus)="setFocusedBlock(block.id); captureCaret($event, block.id, lIdx)"
+                              (click)="captureCaret($event, block.id, lIdx)"
+                              (input)="captureCaret($event, block.id, lIdx)"
+                              (keyup)="captureCaret($event, block.id, lIdx)"
                               (keydown)="onListKeyDown(block.id, lIdx, $event, 'numbered')"
+                              (paste)="onTextBlockPaste($event, block.id, idx, lIdx)"
                               placeholder="List item..."
-                            />
+                            ></textarea>
                           </div>
                         }
                       </div>
@@ -692,55 +725,147 @@ interface ActionPaletteItem {
                     @else if (block.type === 'code') {
                       <div class="docs-editor__code-box">
                         <div class="docs-editor__code-header">
-                          <input
-                            type="text"
-                            class="docs-editor__code-lang-input"
-                            [(ngModel)]="block.codeLanguage"
-                            (ngModelChange)="onBlockContentChange()"
-                            (focus)="setFocusedBlock(block.id)"
-                            placeholder="language (e.g. typescript, python, css)"
-                          />
+                          <div class="docs-editor__code-lang-dropdown" (click)="$event.stopPropagation()">
+                            <button
+                              type="button"
+                              class="docs-editor__code-lang-trigger"
+                              [class.docs-editor__code-lang-trigger--open]="openCodeLangBlockId() === block.id"
+                              [attr.data-code-lang-trigger]="block.id"
+                              aria-haspopup="listbox"
+                              [attr.aria-expanded]="openCodeLangBlockId() === block.id"
+                              aria-label="Select code language"
+                              (click)="toggleCodeLanguageMenu(block.id, $event)"
+                              (keydown)="onCodeLangTriggerKeyDown(block.id, $event)"
+                            >
+                              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <polyline points="16 18 22 12 16 6" />
+                                <polyline points="8 6 2 12 8 18" />
+                              </svg>
+                              <span>{{ getCodeTriggerLabel(block) }}</span>
+                              <svg class="docs-editor__code-lang-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <polyline points="6 9 12 15 18 9" />
+                              </svg>
+                              @if (openCodeLangBlockId() !== block.id) {
+                                <docs-tooltip text="Change language" />
+                              }
+                            </button>
+
+                            @if (openCodeLangBlockId() === block.id) {
+                              <div
+                                class="docs-editor__code-lang-menu"
+                                [class.docs-editor__code-lang-menu--upward]="codeLangMenuUpward()"
+                                role="listbox"
+                                tabindex="-1"
+                                [attr.data-code-lang-menu]="block.id"
+                                aria-label="Code language options"
+                                (keydown)="onCodeLangMenuKeyDown(block.id, $event)"
+                              >
+                                @for (opt of codeLanguageOptions; track opt.value; let optIdx = $index) {
+                                  <button
+                                    type="button"
+                                    role="option"
+                                    class="docs-editor__code-lang-option"
+                                    [class.docs-editor__code-lang-option--active]="codeLangActiveIndex() === optIdx"
+                                    [class.docs-editor__code-lang-option--selected]="isCodeLanguageOptionSelected(block, opt.value)"
+                                    [attr.aria-selected]="isCodeLanguageOptionSelected(block, opt.value)"
+                                    (click)="selectCodeLanguage(block.id, opt.value)"
+                                  >
+                                    <span>{{ opt.label }}</span>
+                                    @if (isCodeLanguageOptionSelected(block, opt.value)) {
+                                      <svg class="docs-editor__code-lang-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <polyline points="20 6 9 17 4 12" />
+                                      </svg>
+                                    }
+                                  </button>
+                                }
+                              </div>
+                            }
+                          </div>
                           <div class="docs-editor__code-actions">
+                            <button
+                              type="button"
+                              class="docs-editor__code-action-btn"
+                              [class.docs-editor__code-action-btn--active]="isCodeSyntaxCheckEnabled(block)"
+                              [class.docs-editor__code-action-btn--error]="hasCodeSyntaxErrors(block)"
+                              (click)="toggleCodeSyntaxCheck(block.id, $event)"
+                              [attr.aria-label]="isCodeSyntaxCheckEnabled(block) ? 'Ignore syntax errors' : 'Check syntax errors'"
+                              [attr.aria-pressed]="isCodeSyntaxCheckEnabled(block)"
+                            >
+                              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z" />
+                                <path d="m9 12 2 2 4-4" />
+                              </svg>
+                              <docs-tooltip [text]="isCodeSyntaxCheckEnabled(block) ? 'Syntax check on' : 'Syntax check off'" />
+                            </button>
+                            <button
+                              type="button"
+                              class="docs-editor__code-action-btn"
+                              [class.docs-editor__code-action-btn--active]="!!block.codeWrap"
+                              (click)="toggleCodeWrap(block.id, $event)"
+                              [attr.aria-label]="block.codeWrap ? 'Disable line wrap' : 'Wrap lines'"
+                              [attr.aria-pressed]="!!block.codeWrap"
+                            >
+                              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <line x1="3" y1="6" x2="21" y2="6" />
+                                <path d="M3 12h15a3 3 0 1 1 0 6h-4" />
+                                <polyline points="16 16 14 18 16 20" />
+                                <line x1="3" y1="18" x2="10" y2="18" />
+                              </svg>
+                              <docs-tooltip [text]="block.codeWrap ? 'Disable line wrap' : 'Wrap lines'" />
+                            </button>
                             <button
                               type="button"
                               class="docs-block__code-copy"
                               (click)="copyCode(block.text || '', block.id, $event)"
-                              [title]="copiedBlockId() === block.id ? 'Copied to clipboard' : 'Copy code to clipboard'"
                               aria-label="Copy code"
                             >
                               @if (copiedBlockId() === block.id) {
-                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                   <polyline points="20 6 9 17 4 12" />
                                 </svg>
-                                <span>Copied!</span>
                               } @else {
-                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                   <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
                                   <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
                                 </svg>
-                                <span>Copy</span>
                               }
+                              <docs-tooltip [text]="copiedBlockId() === block.id ? 'Copied' : 'Copy code'" />
                             </button>
                           </div>
                         </div>
-                        <div class="docs-editor__code-body">
-                          <div class="docs-editor__code-gutter" aria-hidden="true">
-                            @for (_ of getCodeLineNumbers(block.text); track $index) {
-                              <span class="docs-editor__code-line-num">{{ $index + 1 }}</span>
-                            }
+                        <div
+                          class="docs-editor__code-viewport"
+                          [class.docs-editor__code-viewport--wrap]="!!block.codeWrap"
+                          (scroll)="onCodeScroll($event, codeHighlight)"
+                        >
+                          <div class="docs-editor__code-stage">
+                            <pre
+                              #codeHighlight
+                              class="docs-editor__code-highlight"
+                              [class.docs-editor__code-highlight--wrap]="!!block.codeWrap"
+                              contenteditable="false"
+                              aria-hidden="true"
+                            ><code [innerHTML]="formatHighlightedCodeHtml(block)"></code></pre>
+                            <textarea
+                              class="docs-editor__textarea docs-editor__textarea--code"
+                              [class.docs-editor__textarea--code-wrap]="!!block.codeWrap"
+                              rows="3"
+                              spellcheck="false"
+                              autocomplete="off"
+                              autocorrect="off"
+                              autocapitalize="off"
+                              [(ngModel)]="block.text"
+                              (ngModelChange)="onBlockContentChange()"
+                              (input)="onCodeTextInput($event)"
+                              (scroll)="onCodeScroll($event, codeHighlight)"
+                              (focus)="setFocusedBlock(block.id)"
+                              (select)="onTextSelect($event, block.id)"
+                              (mouseup)="onTextSelect($event, block.id)"
+                              (keyup)="onTextSelect($event, block.id)"
+                              (keydown)="onBlockKeyDown(block.id, idx, $event)"
+                              placeholder="// Code goes here..."
+                            ></textarea>
                           </div>
-                          <textarea
-                            class="docs-editor__textarea docs-editor__textarea--code"
-                            rows="3"
-                            [(ngModel)]="block.text"
-                            (ngModelChange)="onBlockContentChange()"
-                            (focus)="setFocusedBlock(block.id)"
-                            (select)="onTextSelect($event, block.id)"
-                            (mouseup)="onTextSelect($event, block.id)"
-                            (keyup)="onTextSelect($event, block.id)"
-                            (keydown)="onBlockKeyDown(block.id, idx, $event)"
-                            placeholder="// Code goes here..."
-                          ></textarea>
                         </div>
                       </div>
                     }
@@ -761,18 +886,29 @@ interface ActionPaletteItem {
                     <!-- ── BLOCK TYPE: CALLOUT ─────────────────────────── -->
                     @else if (block.type === 'callout') {
                       <div class="docs-editor__callout-box" [attr.data-callout-type]="block.calloutType || 'info'">
-                        <textarea
-                          class="docs-editor__textarea docs-editor__textarea--callout"
-                          rows="2"
-                          [(ngModel)]="block.text"
-                          (ngModelChange)="onBlockContentChange()"
-                          (focus)="setFocusedBlock(block.id)"
-                          (select)="onTextSelect($event, block.id)"
-                          (mouseup)="onTextSelect($event, block.id)"
-                          (keyup)="onTextSelect($event, block.id)"
-                          (keydown)="onBlockKeyDown(block.id, idx, $event)"
-                          placeholder="Informational callout note..."
-                        ></textarea>
+                        <div class="docs-editor__rich-field">
+                          @if (block.formats?.length) {
+                            <div
+                              class="docs-editor__formatted-layer docs-editor__textarea docs-editor__textarea--callout"
+                              [innerHTML]="formatBlockInlineHtml(block)"
+                              aria-hidden="true"
+                            ></div>
+                          }
+                          <textarea
+                            class="docs-editor__textarea docs-editor__textarea--callout"
+                            [class.docs-editor__textarea--rich]="!!block.formats?.length"
+                            rows="2"
+                            [(ngModel)]="block.text"
+                            (ngModelChange)="onBlockContentChange()"
+                            (focus)="setFocusedBlock(block.id)"
+                            (select)="onTextSelect($event, block.id)"
+                            (mouseup)="onTextSelect($event, block.id)"
+                            (keyup)="onTextSelect($event, block.id)"
+                            (keydown)="onBlockKeyDown(block.id, idx, $event)"
+                            (paste)="onTextBlockPaste($event, block.id, idx)"
+                            placeholder="Informational callout note..."
+                          ></textarea>
+                        </div>
                       </div>
                     }
 
@@ -906,30 +1042,162 @@ interface ActionPaletteItem {
                       <div
                         class="docs-editor__media-box"
                         [attr.data-layout]="block.layout || 'inset'"
+                        [class.docs-editor__media-box--inset]="!block.layout || block.layout === 'inset'"
+                        [class.docs-editor__media-box--wide]="block.layout === 'wide'"
+                        [class.docs-editor__media-box--full]="block.layout === 'full'"
+                        [class.docs-editor__media-box--two_up]="block.layout === 'two_up'"
+                        [class.docs-editor__media-box--three_up]="block.layout === 'three_up'"
+                        [class.docs-editor__media-box--gallery]="block.layout === 'gallery'"
                         [class.docs-editor__media-box--align-left]="block.align === 'left'"
                         [class.docs-editor__media-box--align-center]="!block.align || block.align === 'center'"
                         [class.docs-editor__media-box--align-right]="block.align === 'right'"
-                        (click)="setFocusedBlock(block.id)"
+                        [class.docs-editor__media-box--radius-sharp]="block.radius === 'sharp'"
+                        [class.docs-editor__media-box--radius-soft]="!block.radius || block.radius === 'soft'"
+                        [class.docs-editor__media-box--radius-rounded]="block.radius === 'rounded'"
+                        [class.docs-editor__media-box--radius-pill]="block.radius === 'pill'"
+                        [style.maxWidth.px]="croppingBlockId() === block.id ? null : (block.widthPx || null)"
                       >
-                        @if (block.url) {
-                          <div class="docs-editor__media-wrapper">
-                            <img
-                              [src]="block.url"
-                              [alt]="block.alt || 'Story visual'"
-                              class="docs-editor__media-img"
-                              [class.docs-editor__media-img--rot-90]="block.rotation === 90"
-                              [class.docs-editor__media-img--rot-180]="block.rotation === 180"
-                              [class.docs-editor__media-img--rot-270]="block.rotation === 270"
-                            />
-                            <label class="docs-editor__media-replace-btn docs-button docs-button--secondary docs-button--xs">
-                              Replace
-                              <input type="file" accept="image/*" (change)="onReplaceImageFile(block.id, $event)" hidden />
-                            </label>
-                          </div>
+                        @if (block.url || uploadingPreviewUrl(block.id)) {
+                          @if (croppingBlockId() === block.id && block.url) {
+                            <div class="docs-editor__crop-shell" (click)="$event.stopPropagation()">
+                              <div class="docs-editor__crop-stage" [attr.data-crop-block]="block.id">
+                                <img
+                                  [src]="block.url"
+                                  [alt]="block.alt || 'Crop preview'"
+                                  (load)="onMediaImageLoad(block.id, $event)"
+                                  class="docs-editor__crop-stage-img"
+                                  draggable="false"
+                                />
+                                @let c = cropDraftRect();
+                                <div
+                                  class="docs-editor__crop-box"
+                                  [style.left.%]="c.x"
+                                  [style.top.%]="c.y"
+                                  [style.width.%]="c.width"
+                                  [style.height.%]="c.height"
+                                  (pointerdown)="startCropDrag('move', $event)"
+                                >
+                                  <span class="docs-editor__crop-grid" aria-hidden="true"></span>
+                                  <span class="docs-editor__crop-handle docs-editor__crop-handle--nw" (pointerdown)="startCropDrag('nw', $event)"></span>
+                                  <span class="docs-editor__crop-handle docs-editor__crop-handle--n" (pointerdown)="startCropDrag('n', $event)"></span>
+                                  <span class="docs-editor__crop-handle docs-editor__crop-handle--ne" (pointerdown)="startCropDrag('ne', $event)"></span>
+                                  <span class="docs-editor__crop-handle docs-editor__crop-handle--e" (pointerdown)="startCropDrag('e', $event)"></span>
+                                  <span class="docs-editor__crop-handle docs-editor__crop-handle--se" (pointerdown)="startCropDrag('se', $event)"></span>
+                                  <span class="docs-editor__crop-handle docs-editor__crop-handle--s" (pointerdown)="startCropDrag('s', $event)"></span>
+                                  <span class="docs-editor__crop-handle docs-editor__crop-handle--sw" (pointerdown)="startCropDrag('sw', $event)"></span>
+                                  <span class="docs-editor__crop-handle docs-editor__crop-handle--w" (pointerdown)="startCropDrag('w', $event)"></span>
+                                </div>
+                              </div>
+                              <div class="docs-editor__crop-bar">
+                                <div class="docs-editor__crop-presets" role="group" aria-label="Crop aspect ratios">
+                                  @for (preset of ['free', '16:9', '4:3', '1:1', '3:4']; track preset) {
+                                    <button
+                                      type="button"
+                                      class="docs-editor__crop-preset-btn"
+                                      [class.docs-editor__crop-preset-btn--active]="cropAspectPreset() === preset"
+                                      (click)="setCropAspectPreset($any(preset))"
+                                    >
+                                      {{ preset === 'free' ? 'Free' : preset }}
+                                    </button>
+                                  }
+                                </div>
+                                <div class="docs-editor__crop-actions">
+                                  <button type="button" class="docs-button docs-button--ghost docs-button--xs" (click)="resetCropDraft()">Reset</button>
+                                  <button type="button" class="docs-button docs-button--secondary docs-button--xs" (click)="discardImageCrop()">Discard</button>
+                                  <button type="button" class="docs-button docs-button--primary docs-button--xs" (click)="saveImageCrop()">Save</button>
+                                </div>
+                              </div>
+                            </div>
+                          } @else {
+                            <div class="docs-editor__media-stage" [attr.data-media-stage]="block.id">
+                              @if (hasCrop(block)) {
+                                <div
+                                  class="docs-editor__crop-frame"
+                                  [class.docs-editor__media-img--radius-sharp]="block.radius === 'sharp'"
+                                  [class.docs-editor__media-img--radius-soft]="!block.radius || block.radius === 'soft'"
+                                  [class.docs-editor__media-img--radius-rounded]="block.radius === 'rounded'"
+                                  [class.docs-editor__media-img--radius-pill]="block.radius === 'pill'"
+                                  [ngStyle]="cropFrameStyle(block)"
+                                  [style.transform]="mediaTransform(block)"
+                                >
+                                  <img
+                                    [src]="block.url || uploadingPreviewUrl(block.id)!"
+                                    [alt]="block.alt || block.fileName || 'Story visual'"
+                                    (load)="onMediaImageLoad(block.id, $event)"
+                                    class="docs-editor__crop-img"
+                                    [ngStyle]="cropImgStyle(block)"
+                                  />
+                                </div>
+                              } @else {
+                                <div
+                                  class="docs-editor__media-wrapper"
+                                  [class.docs-editor__media-wrapper--quarter]="block.rotation === 90 || block.rotation === 270"
+                                  [attr.data-rot-ratio]="(block.rotation === 90 || block.rotation === 270) ? getMediaRotatedAspectRatioBucket(block.id) : null"
+                                >
+                                  <img
+                                    [src]="block.url || uploadingPreviewUrl(block.id)!"
+                                    [alt]="block.alt || block.fileName || 'Story visual'"
+                                    (load)="onMediaImageLoad(block.id, $event)"
+                                    class="docs-editor__media-img"
+                                    [class.docs-editor__media-img--rot-90]="block.rotation === 90"
+                                    [class.docs-editor__media-img--rot-180]="block.rotation === 180"
+                                    [class.docs-editor__media-img--rot-270]="block.rotation === 270"
+                                    [class.docs-editor__media-img--radius-sharp]="block.radius === 'sharp'"
+                                    [class.docs-editor__media-img--radius-soft]="!block.radius || block.radius === 'soft'"
+                                    [class.docs-editor__media-img--radius-rounded]="block.radius === 'rounded'"
+                                    [class.docs-editor__media-img--radius-pill]="block.radius === 'pill'"
+                                    [style.height.px]="block.heightPx || null"
+                                    [style.objectFit]="block.heightPx ? (block.mediaFit || 'cover') : null"
+                                    [style.transform]="mediaTransform(block)"
+                                  />
+                                  @if (!block.url && uploadingPreviewUrl(block.id)) {
+                                    <span class="docs-editor__uploading-badge">Uploading image…</span>
+                                  }
+                                </div>
+                              }
+
+                              @if (isBlockSelected(block.id) && block.url) {
+                                <span
+                                  class="docs-media-handle docs-media-handle--left"
+                                  (pointerdown)="startMediaResize(block.id, 'left', $event)"
+                                  (dblclick)="resetMediaSize(block.id, 'width'); $event.stopPropagation()"
+                                  (click)="$event.stopPropagation()"
+                                  aria-label="Resize image width"
+                                ></span>
+                                <span
+                                  class="docs-media-handle docs-media-handle--right"
+                                  (pointerdown)="startMediaResize(block.id, 'right', $event)"
+                                  (dblclick)="resetMediaSize(block.id, 'width'); $event.stopPropagation()"
+                                  (click)="$event.stopPropagation()"
+                                  aria-label="Resize image width"
+                                ></span>
+                                <span
+                                  class="docs-media-handle docs-media-handle--bottom"
+                                  (pointerdown)="startMediaResize(block.id, 'bottom', $event)"
+                                  (dblclick)="resetMediaSize(block.id, 'height'); $event.stopPropagation()"
+                                  (click)="$event.stopPropagation()"
+                                  aria-label="Resize image height"
+                                ></span>
+                                <span
+                                  class="docs-media-handle docs-media-handle--corner"
+                                  (pointerdown)="startMediaResize(block.id, 'corner', $event)"
+                                  (dblclick)="resetMediaSize(block.id, 'all'); $event.stopPropagation()"
+                                  (click)="$event.stopPropagation()"
+                                  aria-label="Resize image width and height"
+                                ></span>
+                              }
+                              @if (resizingMediaId() === block.id && resizingDimensions(); as dims) {
+                                <span class="docs-media-size-hud">
+                                  {{ dims.width ?? 'Auto' }} × {{ dims.height ?? 'Auto' }} px
+                                </span>
+                              }
+                            </div>
+                          }
                           <input
                             type="text"
                             class="docs-editor__caption-input"
                             [(ngModel)]="block.caption"
+                            (focus)="setFocusedBlock(block.id)"
                             (ngModelChange)="onBlockContentChange()"
                             placeholder="Type caption for image (optional)"
                           />
@@ -950,33 +1218,107 @@ interface ActionPaletteItem {
                       </div>
                     }
 
-                    <!-- ── BLOCK TYPE: VIDEO ───────────────────────────── -->
-                    @else if (block.type === 'video') {
+                    <!-- ── BLOCK TYPE: VIDEO / EMBED ────────────────────── -->
+                    @else if (block.type === 'video' || block.type === 'embed') {
                       <div
                         class="docs-editor__media-box"
                         [attr.data-layout]="block.layout || 'inset'"
+                        [class.docs-editor__media-box--inset]="!block.layout || block.layout === 'inset'"
+                        [class.docs-editor__media-box--wide]="block.layout === 'wide'"
+                        [class.docs-editor__media-box--full]="block.layout === 'full'"
+                        [class.docs-editor__media-box--two_up]="block.layout === 'two_up'"
+                        [class.docs-editor__media-box--three_up]="block.layout === 'three_up'"
+                        [class.docs-editor__media-box--gallery]="block.layout === 'gallery'"
                         [class.docs-editor__media-box--align-left]="block.align === 'left'"
                         [class.docs-editor__media-box--align-center]="!block.align || block.align === 'center'"
                         [class.docs-editor__media-box--align-right]="block.align === 'right'"
-                        (click)="setFocusedBlock(block.id)"
+                        [class.docs-editor__media-box--radius-sharp]="block.radius === 'sharp'"
+                        [class.docs-editor__media-box--radius-soft]="!block.radius || block.radius === 'soft'"
+                        [class.docs-editor__media-box--radius-rounded]="block.radius === 'rounded'"
+                        [class.docs-editor__media-box--radius-pill]="block.radius === 'pill'"
+                        [style.maxWidth.px]="block.widthPx || null"
                       >
-                        @if (block.url) {
-                          <div class="docs-editor__video-wrapper">
-                            @if (block.embedType === 'upload') {
-                              <video [src]="block.url" [poster]="block.posterUrl || null" controls class="docs-editor__video-elem"></video>
-                            } @else {
-                              <iframe
-                                [src]="block.url"
-                                frameborder="0"
-                                allowfullscreen
-                                class="docs-editor__video-iframe"
-                              ></iframe>
+                        @if (block.url || uploadingPreviewUrl(block.id)) {
+                          <div class="docs-editor__media-stage" [attr.data-media-stage]="block.id">
+                            <div
+                              class="docs-editor__video-wrapper"
+                              [class.docs-editor__video-wrapper--resizing]="resizingMediaId() === block.id"
+                              [class.docs-editor__video-wrapper--custom-height]="!!block.heightPx"
+                              [class.docs-editor__media-img--radius-sharp]="block.radius === 'sharp'"
+                              [class.docs-editor__media-img--radius-soft]="!block.radius || block.radius === 'soft'"
+                              [class.docs-editor__media-img--radius-rounded]="block.radius === 'rounded'"
+                              [class.docs-editor__media-img--radius-pill]="block.radius === 'pill'"
+                              [style.height.px]="block.heightPx || null"
+                            >
+                              @if (!block.url && uploadingPreviewUrl(block.id)) {
+                                <video
+                                  [src]="uploadingPreviewUrl(block.id)!"
+                                  controls
+                                  class="docs-editor__video-elem"
+                                  [style.height.px]="block.heightPx || null"
+                                  [style.objectFit]="block.heightPx ? (block.mediaFit || 'contain') : null"
+                                ></video>
+                                <span class="docs-editor__uploading-badge">Uploading video…</span>
+                              } @else if (block.type === 'video' && block.embedType === 'upload') {
+                                <video
+                                  [src]="block.url"
+                                  [poster]="block.posterUrl || null"
+                                  controls
+                                  class="docs-editor__video-elem"
+                                  [style.height.px]="block.heightPx || null"
+                                  [style.objectFit]="block.heightPx ? (block.mediaFit || 'contain') : null"
+                                ></video>
+                              } @else {
+                                <iframe
+                                  [src]="getVideoEmbedSrc(block)"
+                                  frameborder="0"
+                                  allowfullscreen
+                                  class="docs-editor__video-iframe"
+                                  [style.height.px]="block.heightPx || null"
+                                ></iframe>
+                              }
+                            </div>
+                            @if (isBlockSelected(block.id) && block.url) {
+                              <span
+                                class="docs-media-handle docs-media-handle--left"
+                                (pointerdown)="startMediaResize(block.id, 'left', $event)"
+                                (dblclick)="resetMediaSize(block.id, 'width'); $event.stopPropagation()"
+                                (click)="$event.stopPropagation()"
+                                aria-label="Resize video width"
+                              ></span>
+                              <span
+                                class="docs-media-handle docs-media-handle--right"
+                                (pointerdown)="startMediaResize(block.id, 'right', $event)"
+                                (dblclick)="resetMediaSize(block.id, 'width'); $event.stopPropagation()"
+                                (click)="$event.stopPropagation()"
+                                aria-label="Resize video width"
+                              ></span>
+                              <span
+                                class="docs-media-handle docs-media-handle--bottom"
+                                (pointerdown)="startMediaResize(block.id, 'bottom', $event)"
+                                (dblclick)="resetMediaSize(block.id, 'height'); $event.stopPropagation()"
+                                (click)="$event.stopPropagation()"
+                                aria-label="Resize video height"
+                              ></span>
+                              <span
+                                class="docs-media-handle docs-media-handle--corner"
+                                (pointerdown)="startMediaResize(block.id, 'corner', $event)"
+                                (dblclick)="resetMediaSize(block.id, 'all'); $event.stopPropagation()"
+                                (click)="$event.stopPropagation()"
+                                aria-label="Resize video width and height"
+                              ></span>
+                            }
+                            @if (resizingMediaId() === block.id && resizingDimensions(); as dims) {
+                              <span class="docs-media-size-hud">
+                                {{ dims.width ?? 'Auto' }} × {{ dims.height ?? 'Auto' }} px
+                              </span>
                             }
                           </div>
                           <input
                             type="text"
                             class="docs-editor__caption-input"
                             [(ngModel)]="block.caption"
+                            (focus)="setFocusedBlock(block.id)"
                             (ngModelChange)="onBlockContentChange()"
                             placeholder="Type caption for video (optional)"
                           />
@@ -993,220 +1335,366 @@ interface ActionPaletteItem {
                         }
                       </div>
                     }
-                  </div>
-                }
-              </div>
 
-              <!-- Standalone "+" Row Strictly After Last Block (Never Inside or Between Blocks) -->
-              @if (blocks()[blocks().length - 1]; as lastBlock) {
-                @if (shouldShowPlusRow(lastBlock.id, blocks().length - 1)) {
-                  <div class="docs-editor__plus-row">
-                    <button
-                      type="button"
-                      class="docs-editor__plus-btn"
-                      [class.docs-editor__plus-btn--visible]="isPlusVisible(lastBlock.id)"
-                      [class.docs-editor__plus-btn--hidden]="activePlusBlockId() === lastBlock.id"
-                      [class.docs-editor__plus-btn--active]="activePlusBlockId() === lastBlock.id"
-                      (click)="togglePlusMenu(lastBlock.id, $event)"
-                      (mouseenter)="onPlusMouseEnter(lastBlock.id)"
-                      (mouseleave)="onPlusMouseLeave()"
-                      (keydown)="onPlusKeyDown($event, lastBlock.id)"
-                      aria-label="Insert block"
-                      [attr.aria-expanded]="activePlusBlockId() === lastBlock.id"
-                    >
-                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
-                        <line x1="12" y1="5" x2="12" y2="19" />
-                        <line x1="5" y1="12" x2="19" y2="12" />
-                      </svg>
-                    </button>
+                    <!-- ── BLOCK TYPE: LINK / RESOURCE CARD ─────────────── -->
+                    @else if (block.type === 'link_card') {
+                      <div class="docs-editor__link-card" (click)="selectBlock(block.id, $event)">
+                        <div class="docs-editor__link-card-body">
+                          <input
+                            type="text"
+                            class="docs-editor__link-card-title-input"
+                            [(ngModel)]="block.linkTitle"
+                            (click)="$event.stopPropagation()"
+                            (focus)="setFocusedBlock(block.id)"
+                            (ngModelChange)="onBlockContentChange()"
+                            placeholder="Resource title"
+                            aria-label="Resource title"
+                          />
+                          @if (block.linkDescription) {
+                            <p class="docs-editor__link-card-desc">{{ block.linkDescription }}</p>
+                          }
+                          <span class="docs-editor__link-card-url">{{ block.url }}</span>
+                        </div>
+                        @if (block.posterUrl) {
+                          <img [src]="block.posterUrl" [alt]="block.linkTitle || 'Link preview'" class="docs-editor__link-card-thumb" />
+                        }
+                        @if (block.url) {
+                          <a
+                            [href]="block.url"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="docs-button docs-button--secondary docs-button--xs"
+                            (click)="$event.stopPropagation()"
+                          >
+                            Open ↗
+                          </a>
+                        }
+                      </div>
+                    }
 
-                    <!-- Frequent Operations Quick Bar Centered inside "+" Row -->
-                    @if (activePlusBlockId() === lastBlock.id) {
-                      <div
-                        class="docs-editor__quick-toolbar"
-                        [class.docs-editor__quick-toolbar--radial]="insertMenuStyle() === 'radial'"
-                        [class.docs-editor__quick-toolbar--closing]="isPlusClosing()"
-                        (keydown)="onQuickToolbarKeyDown($event, lastBlock.id)"
-                        (click)="$event.stopPropagation()"
-                        role="toolbar"
-                        aria-label="Insert options"
-                      >
-                        <!-- 1. Close Button (First Item on the Left) -->
-                        <button
-                          type="button"
-                          class="docs-quick-tool__btn docs-quick-tool__btn--close"
-                          (click)="closePlusMenuAndFocusBtn(lastBlock.id)"
-                          aria-label="Close insert menu"
-                        >
-                          <span class="docs-quick-tool__icon">✕</span>
-                          <docs-tooltip text="Close menu" />
-                        </button>
+                    <!-- ── BLOCK TYPE: MODULAR SECTION (Overview, FAQ, Pros & Cons, Pricing, etc.) ── -->
+                    @else if (block.type === 'tool_section' && block.toolSection) {
+                      <div class="docs-editor__tool-section-wrap" (click)="$event.stopPropagation()">
+                        <app-tool-section-editor
+                          [section]="block.toolSection"
+                          [index]="idx"
+                          [total]="blocks().length"
+                          [docId]="docId()"
+                          [ensureDocReady]="ensureSectionDocReady"
+                          (willMutate)="pushHistorySnapshot()"
+                          (willMutateTyping)="onToolSectionTyping($event)"
+                          (changed)="onBlockContentChange()"
+                          (moveUp)="moveBlockUp(block.id)"
+                          (moveDown)="moveBlockDown(block.id)"
+                          (duplicate)="duplicateBlock(block.id)"
+                          (remove)="deleteBlockWithUndo(block.id)"
+                          (dragHandlePointerDown)="onSectionHandlePointerDown(block.id, $event)"
+                          (dragHandleKeyDown)="onSectionHandleKeyDown(block.id, $event)"
+                        />
+                      </div>
+                    }
 
-                        <span class="docs-dock__divider" aria-hidden="true"></span>
-
-                        <!-- Category 1: TEXT -->
+                    @if (shouldShowBetweenPrompt(idx, 'bottom')) {
+                      <div class="docs-editor__between-slot docs-editor__between-slot--bottom" (click)="$event.stopPropagation()">
+                        <span class="docs-editor__between-line docs-editor__between-line--left" aria-hidden="true"></span>
                         <button
                           type="button"
-                          class="docs-quick-tool__btn"
-                          (click)="convertBlockAndClose(lastBlock.id, 'paragraph')"
-                          aria-label="Text"
+                          class="docs-editor__between-prompt"
+                          (mousedown)="$event.preventDefault(); $event.stopPropagation()"
+                          (click)="insertEditorBlockAt(idx + 1, $event)"
+                          aria-label="Click to add content here"
                         >
-                          <span class="docs-quick-tool__icon docs-quick-tool__icon--label">TEXT</span>
-                          <docs-tooltip text="Paragraph" />
+                          Click to add content here
                         </button>
-                        <button
-                          type="button"
-                          class="docs-quick-tool__btn"
-                          (click)="convertBlockAndClose(lastBlock.id, 'heading1')"
-                          aria-label="Heading 1"
-                        >
-                          <span class="docs-quick-tool__icon">H1</span>
-                          <docs-tooltip text="Heading 1" />
-                        </button>
-                        <button
-                          type="button"
-                          class="docs-quick-tool__btn"
-                          (click)="convertBlockAndClose(lastBlock.id, 'heading2')"
-                          aria-label="Heading 2"
-                        >
-                          <span class="docs-quick-tool__icon">H2</span>
-                          <docs-tooltip text="Heading 2" />
-                        </button>
-                        <button
-                          type="button"
-                          class="docs-quick-tool__btn"
-                          (click)="convertBlockAndClose(lastBlock.id, 'quote')"
-                          aria-label="Quote"
-                        >
-                          <span class="docs-quick-tool__icon">”</span>
-                          <docs-tooltip text="Quote" />
-                        </button>
-                        <button
-                          type="button"
-                          class="docs-quick-tool__btn"
-                          (click)="convertBlockAndClose(lastBlock.id, 'bullet_list')"
-                          aria-label="Bulleted list"
-                        >
-                          <span class="docs-quick-tool__icon">•</span>
-                          <docs-tooltip text="Bulleted list" />
-                        </button>
-                        <button
-                          type="button"
-                          class="docs-quick-tool__btn"
-                          (click)="convertBlockAndClose(lastBlock.id, 'numbered_list')"
-                          aria-label="Numbered list"
-                        >
-                          <span class="docs-quick-tool__icon">1.</span>
-                          <docs-tooltip text="Numbered list" />
-                        </button>
-                        <button
-                          type="button"
-                          class="docs-quick-tool__btn"
-                          (click)="convertBlockAndClose(lastBlock.id, 'code')"
-                          aria-label="Code block"
-                        >
-                          <span class="docs-quick-tool__icon">&lt;/&gt;</span>
-                          <docs-tooltip text="Code block" />
-                        </button>
-                        <button
-                          type="button"
-                          class="docs-quick-tool__btn"
-                          (click)="convertBlockAndClose(lastBlock.id, 'divider')"
-                          aria-label="Divider"
-                        >
-                          <span class="docs-quick-tool__icon">—</span>
-                          <docs-tooltip text="Divider" />
-                        </button>
-                        <button
-                          type="button"
-                          class="docs-quick-tool__btn"
-                          (click)="openTablePicker(lastBlock.id)"
-                          aria-label="Table"
-                        >
-                          <span class="docs-quick-tool__icon">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                              <rect width="18" height="18" x="3" y="3" rx="2" />
-                              <path d="M3 9h18M3 15h18M9 3v18M15 3v18" />
-                            </svg>
-                          </span>
-                          <docs-tooltip text="Table" />
-                        </button>
-
-                        <span class="docs-dock__divider" aria-hidden="true"></span>
-
-                        <!-- Media Options -->
-                        <label
-                          class="docs-quick-tool__btn docs-quick-tool__btn--upload"
-                          tabindex="0"
-                          (keydown.enter)="triggerPromptUpload($event)"
-                          (keydown.space)="triggerPromptUpload($event)"
-                          aria-label="Image"
-                        >
-                          <span class="docs-quick-tool__icon">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                              <rect width="18" height="18" x="3" y="3" rx="2" ry="2" />
-                              <circle cx="9" cy="9" r="2" />
-                              <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />
-                            </svg>
-                          </span>
-                          <docs-tooltip text="Add image" />
-                          <input type="file" accept="image/*" (change)="onPlusMediaSelected(lastBlock.id, 'image', $event)" hidden />
-                        </label>
-
-                        <label
-                          class="docs-quick-tool__btn docs-quick-tool__btn--upload"
-                          tabindex="0"
-                          (keydown.enter)="triggerPromptUpload($event)"
-                          (keydown.space)="triggerPromptUpload($event)"
-                          aria-label="Video"
-                        >
-                          <span class="docs-quick-tool__icon">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                              <polygon points="23 7 16 12 23 17 23 7" />
-                              <rect width="14" height="14" x="1" y="5" rx="2" ry="2" />
-                            </svg>
-                          </span>
-                          <docs-tooltip text="Upload video" />
-                          <input type="file" accept="video/*" (change)="onPlusMediaSelected(lastBlock.id, 'video', $event)" hidden />
-                        </label>
-
-                        <button
-                          type="button"
-                          class="docs-quick-tool__btn"
-                          (click)="openPlusEmbedInput(lastBlock.id)"
-                          aria-label="Embed"
-                        >
-                          <span class="docs-quick-tool__icon">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                              <circle cx="12" cy="12" r="10" />
-                              <polygon points="10 8 16 12 10 16 10 8" />
-                            </svg>
-                          </span>
-                          <docs-tooltip text="YouTube or Vimeo" />
-                        </button>
+                        <span class="docs-editor__between-line docs-editor__between-line--right" aria-hidden="true"></span>
                       </div>
                     }
                   </div>
                 }
+                @if (dropInsertIndex() === blocks().length) {
+                  <div class="docs-editor__drop-indicator docs-editor__drop-indicator--bottom" aria-hidden="true">
+                    <span class="docs-editor__drop-dot"></span>
+                    <span class="docs-editor__drop-line"></span>
+                    <span class="docs-editor__drop-badge">{{ dropHintLabel() }}</span>
+                    <span class="docs-editor__drop-line"></span>
+                    <span class="docs-editor__drop-dot"></span>
+                  </div>
+                }
+              </div>
+
+              <!-- Open Tail Writing Surface: click anywhere below sections/blocks to type immediately -->
+              <div
+                class="docs-editor__canvas-tail"
+                (click)="onCanvasTailClick($event)"
+              >
+                @if (!isTrailingBlockFocusedEmptyParagraph()) {
+                  <span class="docs-editor__canvas-tail-hint" aria-hidden="true">
+                    Click anywhere to write...
+                  </span>
+                }
+              </div>
               }
             </div>
           </div>
+
+          <!-- Fixed Bottom-Center Sticky Glassy Dock ("+", Quick Tools in Edit Mode & Scroll-Top / Scroll-Bottom in Edit + Preview Modes) -->
+          @if (!isModalOpen() && (mode() === 'edit' || renderScrollTopBtn() || renderScrollBottomBtn())) {
+            <div
+              class="docs-editor__plus-dock"
+              (mousedown)="$event.preventDefault(); $event.stopPropagation()"
+              (click)="$event.stopPropagation()"
+            >
+              @if (isPlusVisible(plusAnchorBlockId())) {
+                <button
+                  type="button"
+                  class="docs-editor__plus-btn"
+                  [class.docs-editor__plus-btn--visible]="isPlusVisible(plusAnchorBlockId())"
+                [class.docs-editor__plus-btn--hidden]="!!activePlusBlockId()"
+                [class.docs-editor__plus-btn--active]="!!activePlusBlockId()"
+                (click)="togglePlusMenu(plusAnchorBlockId(), $event)"
+                (mouseenter)="onPlusMouseEnter(plusAnchorBlockId())"
+                (mouseleave)="onPlusMouseLeave()"
+                (keydown)="onPlusKeyDown($event, plusAnchorBlockId())"
+                aria-label="Insert block"
+                [attr.aria-expanded]="!!activePlusBlockId()"
+              >
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                  <line x1="12" y1="5" x2="12" y2="19" />
+                  <line x1="5" y1="12" x2="19" y2="12" />
+                </svg>
+              </button>
+
+              @if (activePlusBlockId(); as targetBlockId) {
+                <div
+                  class="docs-editor__quick-toolbar"
+                  [class.docs-editor__quick-toolbar--closing]="isPlusClosing()"
+                  (animationend)="onQuickToolbarAnimationEnd($event)"
+                  (keydown)="onQuickToolbarKeyDown($event, targetBlockId)"
+                  (click)="$event.stopPropagation()"
+                  role="toolbar"
+                  aria-label="Insert options"
+                >
+                  <!-- 1. Close Button (First Item on the Left) -->
+                  <button
+                    type="button"
+                    class="docs-quick-tool__btn docs-quick-tool__btn--close"
+                    (click)="closePlusMenuAndFocusBtn(targetBlockId)"
+                    aria-label="Close insert menu"
+                  >
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <line x1="18" y1="6" x2="6" y2="18" />
+                      <line x1="6" y1="6" x2="18" y2="18" />
+                    </svg>
+                    <docs-tooltip text="Close menu" />
+                  </button>
+
+                  <!-- Text Block Insert (Places cursor in new editor line) -->
+                  <button
+                    type="button"
+                    class="docs-quick-tool__btn"
+                    (click)="insertTextBlockFromQuickToolbar(targetBlockId)"
+                    aria-label="Add text block"
+                  >
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M4 7V4h16v3" />
+                      <path d="M9 20h6" />
+                      <path d="M12 4v16" />
+                    </svg>
+                    <docs-tooltip text="Add text" />
+                  </button>
+
+                  <!-- Media & Section Inserts (Inserted at cursor position) -->
+                  <label
+                    class="docs-quick-tool__btn docs-quick-tool__btn--upload"
+                    tabindex="0"
+                    (keydown.enter)="triggerPromptUpload($event)"
+                    (keydown.space)="triggerPromptUpload($event)"
+                    aria-label="Add image"
+                  >
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect width="18" height="18" x="3" y="3" rx="2" ry="2" />
+                      <circle cx="9" cy="9" r="2" />
+                      <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />
+                    </svg>
+                    <docs-tooltip text="Add an image" />
+                    <input type="file" accept="image/*" (change)="onPlusMediaSelected(targetBlockId, 'image', $event)" hidden />
+                  </label>
+
+                  <label
+                    class="docs-quick-tool__btn docs-quick-tool__btn--upload"
+                    tabindex="0"
+                    (keydown.enter)="triggerPromptUpload($event)"
+                    (keydown.space)="triggerPromptUpload($event)"
+                    aria-label="Add video"
+                  >
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect width="18" height="14" x="3" y="5" rx="2" />
+                      <polygon points="10 9 15 12 10 15 10 9" />
+                    </svg>
+                    <docs-tooltip text="Add a video" />
+                    <input type="file" accept="video/*" (change)="onPlusMediaSelected(targetBlockId, 'video', $event)" hidden />
+                  </label>
+
+                  <button
+                    type="button"
+                    class="docs-quick-tool__btn"
+                    (click)="openPlusEmbedInput(targetBlockId)"
+                    aria-label="Add embed"
+                  >
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <polyline points="8 16 4 12 8 8" />
+                      <polyline points="16 8 20 12 16 16" />
+                    </svg>
+                    <docs-tooltip text="Add an embed" />
+                  </button>
+
+                  <button
+                    type="button"
+                    class="docs-quick-tool__btn"
+                    (click)="convertBlockAndClose(targetBlockId, 'code')"
+                    aria-label="Add code block"
+                  >
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M8 5a2 2 0 0 0-2 2v3a2 2 0 0 1-2 2 2 2 0 0 1 2 2v3a2 2 0 0 0 2 2" />
+                      <path d="M16 5a2 2 0 0 1 2 2v3a2 2 0 0 0 2 2 2 2 0 0 0-2 2v3a2 2 0 0 1-2 2" />
+                    </svg>
+                    <docs-tooltip text="Add a code block" />
+                  </button>
+
+                  <button
+                    type="button"
+                    class="docs-quick-tool__btn"
+                    (click)="openTablePicker(targetBlockId)"
+                    aria-label="Add table"
+                  >
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect width="18" height="18" x="3" y="3" rx="2" />
+                      <path d="M3 9h18M3 15h18M9 3v18M15 3v18" />
+                    </svg>
+                    <docs-tooltip text="Add a table" />
+                  </button>
+
+                  <button
+                    type="button"
+                    class="docs-quick-tool__btn"
+                    (click)="convertBlockAndClose(targetBlockId, 'divider')"
+                    aria-label="Add divider"
+                  >
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <line x1="4" y1="6" x2="20" y2="6" />
+                      <circle cx="8" cy="12" r="1" fill="currentColor" stroke="none" />
+                      <circle cx="12" cy="12" r="1" fill="currentColor" stroke="none" />
+                      <circle cx="16" cy="12" r="1" fill="currentColor" stroke="none" />
+                      <line x1="4" y1="18" x2="20" y2="18" />
+                    </svg>
+                    <docs-tooltip text="Add a new part" />
+                  </button>
+
+                  <button
+                    type="button"
+                    class="docs-quick-tool__btn"
+                    (click)="openSectionLibrary(targetBlockId)"
+                    aria-label="Add modular section template"
+                  >
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect width="7" height="7" x="3" y="3" rx="1" />
+                      <rect width="7" height="7" x="14" y="3" rx="1" />
+                      <rect width="7" height="7" x="3" y="14" rx="1" />
+                      <path d="M14 17.5h7M17.5 14v7" />
+                    </svg>
+                    <docs-tooltip text="Sections (Overview, FAQ, Pros & Cons…)" />
+                  </button>
+                </div>
+                }
+
+                @if (!activePlusBlockId()) {
+                  <button
+                    type="button"
+                    class="docs-editor__dock-sections-btn"
+                    (click)="openSectionLibrary(plusAnchorBlockId())"
+                    aria-label="Add modular section template"
+                  >
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect width="7" height="7" x="3" y="3" rx="1" />
+                      <rect width="7" height="7" x="14" y="3" rx="1" />
+                      <rect width="7" height="7" x="3" y="14" rx="1" />
+                      <path d="M14 17.5h7M17.5 14v7" />
+                    </svg>
+                    <docs-tooltip text="Add section (Overview, FAQ, Pros & Cons…)" />
+                  </button>
+                }
+              }
+
+              @if (renderScrollTopBtn() || renderScrollBottomBtn()) {
+                @if (mode() === 'edit') {
+                  <span class="docs-editor__dock-divider" aria-hidden="true"></span>
+                }
+                @if (renderScrollTopBtn()) {
+                  <button
+                    type="button"
+                    class="docs-editor__scroll-top-btn"
+                    [class.docs-editor__scroll-top-btn--closing]="isScrollTopClosing()"
+                    (animationend)="onScrollBtnAnimationEnd('top', $event)"
+                    (click)="scrollCanvasToTop()"
+                    aria-label="Scroll to top"
+                  >
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="m5 9 7-7 7 7" />
+                      <path d="M12 16V2" />
+                      <circle cx="12" cy="21" r="1" />
+                    </svg>
+                    <docs-tooltip text="Scroll to top" />
+                  </button>
+                }
+                @if (renderScrollBottomBtn()) {
+                  <button
+                    type="button"
+                    class="docs-editor__scroll-bottom-btn"
+                    [class.docs-editor__scroll-bottom-btn--closing]="isScrollBottomClosing()"
+                    (animationend)="onScrollBtnAnimationEnd('bottom', $event)"
+                    (click)="scrollCanvasToBottom()"
+                    aria-label="Scroll to bottom"
+                  >
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M12 2v14" />
+                      <path d="m19 9-7 7-7-7" />
+                      <circle cx="12" cy="21" r="1" />
+                    </svg>
+                    <docs-tooltip text="Scroll to bottom" />
+                  </button>
+                }
+              }
+            </div>
+          }
         }
 
-        <!-- ── Right Inspector Sidebar (Selected Text or Element Controls) ── -->
+        <!-- ── Right Inspector Rail (Strictly within navbar-to-zoom viewport band) ── -->
         @if (mode() === 'edit' && activeRightSidebar()) {
-          <aside
-            class="docs-editor__right-sidebar"
+          <div class="docs-editor__right-rail">
+            <aside
+              class="docs-editor__right-sidebar"
             [class.docs-editor__right-sidebar--closing]="isSelectionToolbarClosing()"
-            [class.docs-editor__right-sidebar--expanded]="showLinkPrompt()"
+            [class.docs-editor__right-sidebar--expanded]="showLinkPrompt() || showFontMenu() || (!!croppingBlockId() && croppingBlockId() === displayElementBlock()?.id)"
+            [attr.data-sidebar-edge]="rightSidebarAnchorEdge()"
             (animationend)="onSelectionToolbarAnimationEnd($event)"
             (mousedown)="onRightSidebarMouseDown($event)"
             [attr.aria-label]="activeRightSidebar() === 'selection' ? 'Text Formatting' : 'Element Properties'"
           >
             <div class="docs-right-sidebar__header">
-              <span class="docs-right-sidebar__title">
-                {{ activeRightSidebar() === 'selection' ? 'Formatting' : (displayElementBlock()?.type || 'Element') }}
-              </span>
+              <button
+                type="button"
+                class="docs-right-sidebar__target-btn"
+                (click)="scrollToInspectorTarget()"
+                [title]="'Jump to ' + rightSidebarFullLabel()"
+                aria-label="Jump to selected component"
+              >
+                <span class="docs-right-sidebar__context-badge">
+                  {{ rightSidebarShortLabel() }}
+                </span>
+                <span class="docs-right-sidebar__title">
+                  {{ rightSidebarFullLabel() }}
+                </span>
+              </button>
               <button
                 type="button"
                 class="docs-right-sidebar__close"
@@ -1230,37 +1718,79 @@ interface ActionPaletteItem {
                 <div class="docs-right-sidebar__section">
                   <span class="docs-right-sidebar__section-title">Style</span>
                   <div class="docs-right-sidebar__grid">
-                    <button type="button" class="docs-selection-toolbar__btn" (click)="applyFormat('bold')" aria-label="Bold">
+                    <button
+                      type="button"
+                      class="docs-selection-toolbar__btn"
+                      [class.docs-selection-toolbar__btn--active]="isSelectionFormatActive('bold')"
+                      (click)="applyFormat('bold')"
+                      aria-label="Bold"
+                    >
                       <span class="docs-selection-toolbar__glyph docs-selection-toolbar__glyph--bold">B</span>
                       <span class="docs-selection-toolbar__label">Bold</span>
                     </button>
 
-                    <button type="button" class="docs-selection-toolbar__btn" (click)="applyFormat('italic')" aria-label="Italic">
+                    <button
+                      type="button"
+                      class="docs-selection-toolbar__btn"
+                      [class.docs-selection-toolbar__btn--active]="isSelectionFormatActive('italic')"
+                      (click)="applyFormat('italic')"
+                      aria-label="Italic"
+                    >
                       <span class="docs-selection-toolbar__glyph docs-selection-toolbar__glyph--italic">i</span>
                       <span class="docs-selection-toolbar__label">Italic</span>
                     </button>
 
-                    <button type="button" class="docs-selection-toolbar__btn" (click)="applyFormat('underline')" aria-label="Underline">
+                    <button
+                      type="button"
+                      class="docs-selection-toolbar__btn"
+                      [class.docs-selection-toolbar__btn--active]="isSelectionFormatActive('underline')"
+                      (click)="applyFormat('underline')"
+                      aria-label="Underline"
+                    >
                       <span class="docs-selection-toolbar__glyph docs-selection-toolbar__glyph--underline">U</span>
                       <span class="docs-selection-toolbar__label">Underline</span>
                     </button>
 
-                    <button type="button" class="docs-selection-toolbar__btn" (click)="applyFormat('strikethrough')" aria-label="Strikethrough">
+                    <button
+                      type="button"
+                      class="docs-selection-toolbar__btn"
+                      [class.docs-selection-toolbar__btn--active]="isSelectionFormatActive('strikethrough')"
+                      (click)="applyFormat('strikethrough')"
+                      aria-label="Strikethrough"
+                    >
                       <span class="docs-selection-toolbar__glyph docs-selection-toolbar__glyph--strike">S</span>
                       <span class="docs-selection-toolbar__label">Strike</span>
                     </button>
 
-                    <button type="button" class="docs-selection-toolbar__btn" (click)="applyFormat('code')" aria-label="Inline code">
+                    <button
+                      type="button"
+                      class="docs-selection-toolbar__btn"
+                      [class.docs-selection-toolbar__btn--active]="isSelectionFormatActive('code')"
+                      (click)="applyFormat('code')"
+                      aria-label="Inline code"
+                    >
                       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
                       <span class="docs-selection-toolbar__label">Code</span>
                     </button>
 
-                    <button type="button" class="docs-selection-toolbar__btn" (click)="applyFormat('highlight')" aria-label="Highlight">
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 11-6 6v3h3l6-6"/><path d="m22 2-5 5-4-4 5-5z"/></svg>
+                    <button
+                      type="button"
+                      class="docs-selection-toolbar__btn"
+                      [class.docs-selection-toolbar__btn--active]="isSelectionFormatActive('highlight')"
+                      (click)="applyFormat('highlight')"
+                      aria-label="Highlight"
+                    >
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 11-6 6v3h4l6-6"/><path d="m15 4-5 5a1.5 1.5 0 0 0 0 2.1l3.9 3.9a1.5 1.5 0 0 0 2.1 0l5-5"/></svg>
                       <span class="docs-selection-toolbar__label">Highlight</span>
                     </button>
 
-                    <button type="button" class="docs-selection-toolbar__btn" (click)="toggleLinkPrompt()" aria-label="Link">
+                    <button
+                      type="button"
+                      class="docs-selection-toolbar__btn"
+                      [class.docs-selection-toolbar__btn--active]="isSelectionFormatActive('link')"
+                      (click)="toggleLinkPrompt()"
+                      aria-label="Link"
+                    >
                       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
                       <span class="docs-selection-toolbar__label">Link</span>
                     </button>
@@ -1270,7 +1800,8 @@ interface ActionPaletteItem {
                 @if (showLinkPrompt()) {
                   <div class="docs-right-sidebar__link-box">
                     <input
-                      type="url"
+                      type="text"
+                      inputmode="url"
                       class="docs-right-sidebar__link-input"
                       [(ngModel)]="linkUrl"
                       (keydown.enter)="applyLink()"
@@ -1285,35 +1816,174 @@ interface ActionPaletteItem {
                   </div>
                 }
 
+                @if (canCustomizeSelectionFont()) {
+                  @let activeFontOpt = selectedBlockFontOption();
+                  <div class="docs-right-sidebar__section">
+                    <span class="docs-right-sidebar__section-title">Font Style</span>
+                    <div class="docs-font-dropdown">
+                      <button
+                        type="button"
+                        class="docs-font-dropdown__trigger"
+                        [class.docs-font-dropdown__trigger--open]="showFontMenu()"
+                        (click)="toggleFontMenu()"
+                        aria-haspopup="listbox"
+                        [attr.aria-expanded]="showFontMenu()"
+                        aria-label="Font style"
+                      >
+                        <span class="docs-font-dropdown__trigger-main">
+                          <span
+                            class="docs-font-dropdown__glyph"
+                            [style.font-family]="activeFontOpt.sampleCss"
+                            aria-hidden="true"
+                          >Aa</span>
+                          <span class="docs-font-dropdown__label">{{ activeFontOpt.label }}</span>
+                        </span>
+                        <svg
+                          width="14"
+                          height="14"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="1.75"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          class="docs-font-dropdown__chevron"
+                          [class.docs-font-dropdown__chevron--open]="showFontMenu()"
+                          aria-hidden="true"
+                        >
+                          <polyline points="6 9 12 15 18 9" />
+                        </svg>
+                      </button>
+
+                      @if (showFontMenu() || isFontMenuClosing()) {
+                        <div
+                          class="docs-font-dropdown__menu"
+                          [class.docs-font-dropdown__menu--closing]="isFontMenuClosing()"
+                          role="listbox"
+                          aria-label="Suggested font styles"
+                        >
+                          @for (opt of fontStyleOptions; track opt.value) {
+                            @let isSelected = activeFontOpt.value === opt.value;
+                            <button
+                              type="button"
+                              role="option"
+                              class="docs-font-dropdown__option"
+                              [class.docs-font-dropdown__option--selected]="isSelected"
+                              [attr.aria-selected]="isSelected"
+                              (click)="applySelectedBlockFont(opt.value)"
+                            >
+                              <span
+                                class="docs-font-dropdown__option-preview"
+                                [style.font-family]="opt.sampleCss"
+                                aria-hidden="true"
+                              >Ag</span>
+                              <span class="docs-font-dropdown__option-copy">
+                                <span
+                                  class="docs-font-dropdown__option-name"
+                                  [style.font-family]="opt.sampleCss"
+                                >{{ opt.label }}</span>
+                                <span class="docs-font-dropdown__option-hint">{{ opt.hint }}</span>
+                              </span>
+                              @if (isSelected) {
+                                <svg
+                                  width="13"
+                                  height="13"
+                                  viewBox="0 0 24 24"
+                                  fill="none"
+                                  stroke="currentColor"
+                                  stroke-width="2.2"
+                                  stroke-linecap="round"
+                                  stroke-linejoin="round"
+                                  class="docs-font-dropdown__option-check"
+                                  aria-hidden="true"
+                                >
+                                  <polyline points="20 6 9 17 4 12" />
+                                </svg>
+                              }
+                            </button>
+                          }
+                        </div>
+                      }
+                    </div>
+                  </div>
+                }
+
                 <div class="docs-right-sidebar__section">
                   <span class="docs-right-sidebar__section-title">Turn into</span>
                   <div class="docs-right-sidebar__grid">
-                    <button type="button" class="docs-selection-toolbar__btn" (click)="convertSelectedBlock('heading1')" aria-label="Heading 1">
+                    <button
+                      type="button"
+                      class="docs-selection-toolbar__btn"
+                      [class.docs-selection-toolbar__btn--active]="isSelectionBlockType('paragraph')"
+                      (click)="convertSelectedBlock('paragraph')"
+                      aria-label="Paragraph"
+                    >
+                      <span class="docs-selection-toolbar__glyph">¶</span>
+                      <span class="docs-selection-toolbar__label">Text</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      class="docs-selection-toolbar__btn"
+                      [class.docs-selection-toolbar__btn--active]="isSelectionBlockType('heading1')"
+                      (click)="convertSelectedBlock('heading1')"
+                      aria-label="Heading 1"
+                    >
                       <span class="docs-selection-toolbar__glyph">H1</span>
                       <span class="docs-selection-toolbar__label">Heading 1</span>
                     </button>
 
-                    <button type="button" class="docs-selection-toolbar__btn" (click)="convertSelectedBlock('heading2')" aria-label="Heading 2">
+                    <button
+                      type="button"
+                      class="docs-selection-toolbar__btn"
+                      [class.docs-selection-toolbar__btn--active]="isSelectionBlockType('heading2')"
+                      (click)="convertSelectedBlock('heading2')"
+                      aria-label="Heading 2"
+                    >
                       <span class="docs-selection-toolbar__glyph">H2</span>
                       <span class="docs-selection-toolbar__label">Heading 2</span>
                     </button>
 
-                    <button type="button" class="docs-selection-toolbar__btn" (click)="convertSelectedBlock('heading3')" aria-label="Heading 3">
+                    <button
+                      type="button"
+                      class="docs-selection-toolbar__btn"
+                      [class.docs-selection-toolbar__btn--active]="isSelectionBlockType('heading3')"
+                      (click)="convertSelectedBlock('heading3')"
+                      aria-label="Heading 3"
+                    >
                       <span class="docs-selection-toolbar__glyph">H3</span>
                       <span class="docs-selection-toolbar__label">Heading 3</span>
                     </button>
 
-                    <button type="button" class="docs-selection-toolbar__btn" (click)="convertSelectedBlock('quote')" aria-label="Quote">
+                    <button
+                      type="button"
+                      class="docs-selection-toolbar__btn"
+                      [class.docs-selection-toolbar__btn--active]="isSelectionBlockType('quote')"
+                      (click)="convertSelectedBlock('quote')"
+                      aria-label="Quote"
+                    >
                       <span class="docs-selection-toolbar__glyph">”</span>
                       <span class="docs-selection-toolbar__label">Quote</span>
                     </button>
 
-                    <button type="button" class="docs-selection-toolbar__btn" (click)="convertSelectedBlock('bullet_list')" aria-label="Bullet list">
+                    <button
+                      type="button"
+                      class="docs-selection-toolbar__btn"
+                      [class.docs-selection-toolbar__btn--active]="isSelectionBlockType('bullet_list')"
+                      (click)="convertSelectedBlock('bullet_list')"
+                      aria-label="Bullet list"
+                    >
                       <span class="docs-selection-toolbar__glyph">•</span>
                       <span class="docs-selection-toolbar__label">Bulleted</span>
                     </button>
 
-                    <button type="button" class="docs-selection-toolbar__btn" (click)="convertSelectedBlock('numbered_list')" aria-label="Numbered list">
+                    <button
+                      type="button"
+                      class="docs-selection-toolbar__btn"
+                      [class.docs-selection-toolbar__btn--active]="isSelectionBlockType('numbered_list')"
+                      (click)="convertSelectedBlock('numbered_list')"
+                      aria-label="Numbered list"
+                    >
                       <span class="docs-selection-toolbar__glyph">1.</span>
                       <span class="docs-selection-toolbar__label">Numbered</span>
                     </button>
@@ -1336,6 +2006,17 @@ interface ActionPaletteItem {
                         <span class="docs-selection-toolbar__label">Replace</span>
                         <input type="file" accept="image/*" (change)="onReplaceImageFile(selBlock.id, $event)" hidden />
                       </label>
+                      <button
+                        type="button"
+                        class="docs-selection-toolbar__btn"
+                        [class.docs-selection-toolbar__btn--active]="croppingBlockId() === selBlock.id"
+                        [disabled]="!selBlock.url"
+                        (click)="croppingBlockId() === selBlock.id ? discardImageCrop() : startImageCrop(selBlock.id)"
+                        aria-label="Crop image"
+                      >
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M18 22V8a2 2 0 0 0-2-2H2"/></svg>
+                        <span class="docs-selection-toolbar__label">Crop</span>
+                      </button>
                       <button type="button" class="docs-selection-toolbar__btn" (click)="openAltTextModal(selBlock.id)" aria-label="Alt text">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
                         <span class="docs-selection-toolbar__label">Alt text</span>
@@ -1344,6 +2025,16 @@ interface ActionPaletteItem {
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.85.83 6.72 2.24L21 8"/><polyline points="21 3 21 8 16 8"/></svg>
                         <span class="docs-selection-toolbar__label">Rotate</span>
                       </button>
+                      <button
+                        type="button"
+                        class="docs-selection-toolbar__btn"
+                        [class.docs-selection-toolbar__btn--active]="!!selBlock.flipH"
+                        (click)="flipImageHorizontal(selBlock.id)"
+                        aria-label="Flip horizontal"
+                      >
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v14c0 1.1.9 2 2 2h3"/><path d="M16 3h3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-3"/><path d="M12 20v2"/><path d="M12 14v2"/><path d="M12 8v2"/><path d="M12 2v2"/></svg>
+                        <span class="docs-selection-toolbar__label">Flip</span>
+                      </button>
                       <button type="button" class="docs-selection-toolbar__btn" (click)="cycleBlockAlign(selBlock.id)" aria-label="Align">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="21" y1="6" x2="3" y2="6"/><line x1="17" y1="12" x2="7" y2="12"/><line x1="19" y1="18" x2="5" y2="18"/></svg>
                         <span class="docs-selection-toolbar__label">Align</span>
@@ -1351,6 +2042,29 @@ interface ActionPaletteItem {
                       <button type="button" class="docs-selection-toolbar__btn" (click)="cycleBlockLayout(selBlock.id)" aria-label="Width">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="14" x="3" y="5" rx="2"/></svg>
                         <span class="docs-selection-toolbar__label">Width</span>
+                      </button>
+                      <button
+                        type="button"
+                        class="docs-selection-toolbar__btn"
+                        [class.docs-selection-toolbar__btn--active]="!!selBlock.heightPx"
+                        (click)="cycleMediaHeight(selBlock.id)"
+                        aria-label="Height"
+                      >
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><polyline points="8 7 12 3 16 7"/><polyline points="8 17 12 21 16 17"/></svg>
+                        <span class="docs-selection-toolbar__label">{{ selBlock.heightPx ? 'H · ' + selBlock.heightPx : 'Height' }}</span>
+                      </button>
+                      <button type="button" class="docs-selection-toolbar__btn" (click)="cycleImageRadius(selBlock.id)" aria-label="Border curve">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12V7a4 4 0 0 1 4-4h5"/><path d="M21 12v5a4 4 0 0 1-4 4h-5"/><path d="M12 3h5a4 4 0 0 1 4 4v5"/><path d="M3 12v5a4 4 0 0 0 4 4h5"/></svg>
+                        <span class="docs-selection-toolbar__label">Curve</span>
+                      </button>
+                      <button
+                        type="button"
+                        class="docs-selection-toolbar__btn"
+                        (click)="cycleMediaFit(selBlock.id)"
+                        aria-label="Frame fit"
+                      >
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M9 21H3v-6"/><path d="m21 3-7 7"/><path d="m3 21 7-7"/></svg>
+                        <span class="docs-selection-toolbar__label">{{ (selBlock.mediaFit || 'cover') === 'cover' ? 'Fill' : 'Contain' }}</span>
                       </button>
                       <button type="button" class="docs-selection-toolbar__btn" (click)="downloadMedia(selBlock)" aria-label="Download">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
@@ -1362,6 +2076,29 @@ interface ActionPaletteItem {
                       </button>
                     </div>
                   </div>
+
+                  @if (croppingBlockId() === selBlock.id) {
+                    <div class="docs-right-sidebar__section docs-right-sidebar__crop-panel">
+                      <span class="docs-right-sidebar__section-title">Crop Frame</span>
+                      <div class="docs-editor__crop-presets">
+                        @for (preset of ['free', '16:9', '4:3', '1:1', '3:4']; track preset) {
+                          <button
+                            type="button"
+                            class="docs-editor__crop-preset-btn"
+                            [class.docs-editor__crop-preset-btn--active]="cropAspectPreset() === preset"
+                            (click)="setCropAspectPreset($any(preset))"
+                          >
+                            {{ preset === 'free' ? 'Free' : preset }}
+                          </button>
+                        }
+                      </div>
+                      <div class="docs-right-sidebar__crop-actions">
+                        <button type="button" class="docs-button docs-button--ghost docs-button--xs" (click)="resetCropDraft()">Reset</button>
+                        <button type="button" class="docs-button docs-button--secondary docs-button--xs" (click)="discardImageCrop()">Discard</button>
+                        <button type="button" class="docs-button docs-button--primary docs-button--xs" (click)="saveImageCrop()">Save</button>
+                      </div>
+                    </div>
+                  }
                 } @else if (selBlock.type === 'video') {
                   <div class="docs-right-sidebar__section">
                     <span class="docs-right-sidebar__section-title">Video</span>
@@ -1379,9 +2116,42 @@ interface ActionPaletteItem {
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="21" y1="6" x2="3" y2="6"/><line x1="17" y1="12" x2="7" y2="12"/><line x1="19" y1="18" x2="5" y2="18"/></svg>
                         <span class="docs-selection-toolbar__label">Align</span>
                       </button>
+                      <button type="button" class="docs-selection-toolbar__btn" (click)="cycleImageRadius(selBlock.id)" aria-label="Border curve">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12V7a4 4 0 0 1 4-4h5"/><path d="M21 12v5a4 4 0 0 1-4 4h-5"/><path d="M12 3h5a4 4 0 0 1 4 4v5"/><path d="M3 12v5a4 4 0 0 0 4 4h5"/></svg>
+                        <span class="docs-selection-toolbar__label">Curve</span>
+                      </button>
                       <button type="button" class="docs-selection-toolbar__btn" (click)="cycleBlockLayout(selBlock.id)" aria-label="Width">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="14" x="3" y="5" rx="2"/></svg>
                         <span class="docs-selection-toolbar__label">Width</span>
+                      </button>
+                      <button
+                        type="button"
+                        class="docs-selection-toolbar__btn"
+                        [class.docs-selection-toolbar__btn--active]="!!selBlock.heightPx"
+                        (click)="cycleMediaHeight(selBlock.id)"
+                        aria-label="Height"
+                      >
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><polyline points="8 7 12 3 16 7"/><polyline points="8 17 12 21 16 17"/></svg>
+                        <span class="docs-selection-toolbar__label">{{ selBlock.heightPx ? 'H · ' + selBlock.heightPx : 'Height' }}</span>
+                      </button>
+                      @if (selBlock.embedType === 'upload') {
+                        <button type="button" class="docs-selection-toolbar__btn" (click)="cycleMediaFit(selBlock.id)" aria-label="Frame fit">
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M9 21H3v-6"/><path d="m21 3-7 7"/><path d="m3 21 7-7"/></svg>
+                          <span class="docs-selection-toolbar__label">{{ (selBlock.mediaFit || 'contain') === 'cover' ? 'Fill' : 'Contain' }}</span>
+                        </button>
+                      } @else if (selBlock.embedType === 'youtube' || selBlock.embedType === 'vimeo') {
+                        <button type="button" class="docs-selection-toolbar__btn" (click)="openEmbedInput(selBlock.id)" aria-label="Edit video URL">
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>
+                          <span class="docs-selection-toolbar__label">Edit URL</span>
+                        </button>
+                      }
+                      <button type="button" class="docs-selection-toolbar__btn" (click)="downloadMedia(selBlock)" aria-label="Download">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                        <span class="docs-selection-toolbar__label">Download</span>
+                      </button>
+                      <button type="button" class="docs-selection-toolbar__btn" (click)="openMediaOriginal(selBlock)" aria-label="Open original">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                        <span class="docs-selection-toolbar__label">Open</span>
                       </button>
                     </div>
                   </div>
@@ -1465,15 +2235,16 @@ interface ActionPaletteItem {
                       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
                       <span class="docs-selection-toolbar__label">Duplicate</span>
                     </button>
-                    <button type="button" class="docs-selection-toolbar__btn" (click)="deleteBlockWithUndo(selBlock.id)" aria-label="Erase block">
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg>
-                      <span class="docs-selection-toolbar__label">Erase</span>
+                    <button type="button" class="docs-selection-toolbar__btn" (click)="deleteBlockWithUndo(selBlock.id)" aria-label="Delete block">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>
+                      <span class="docs-selection-toolbar__label">Delete</span>
                     </button>
                   </div>
                 </div>
               </div>
             }
-          </aside>
+            </aside>
+          </div>
         }
 
         <!-- ── Bottom-Right Content Zoom Controls ── -->
@@ -1490,20 +2261,20 @@ interface ActionPaletteItem {
             (click)="zoomOut()"
             [disabled]="zoomPercent() <= 50"
             aria-label="Zoom out"
-            title="Zoom out"
           >
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <line x1="5" y1="12" x2="19" y2="12" />
             </svg>
+            <docs-tooltip text="Zoom out" />
           </button>
           <button
             type="button"
             class="docs-zoom-bar__reset"
             (click)="resetZoom()"
             aria-label="Reset zoom to actual size"
-            title="Actual size (100%)"
           >
             {{ zoomPercent() }}%
+            <docs-tooltip text="Actual size (100%)" />
           </button>
           <button
             type="button"
@@ -1511,472 +2282,23 @@ interface ActionPaletteItem {
             (click)="zoomIn()"
             [disabled]="zoomPercent() >= 200"
             aria-label="Zoom in"
-            title="Zoom in"
           >
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <line x1="12" y1="5" x2="12" y2="19" />
               <line x1="5" y1="12" x2="19" y2="12" />
             </svg>
+            <docs-tooltip text="Zoom in" />
           </button>
         </div>
       </div>
-
-      <!-- ── Category-Based Floating Bottom Dock & Prompts ── -->
-      @if (mode() === 'edit') {
-        <div class="docs-editor__bottom-dock-container" (mousedown)="$event.stopPropagation()">
-          <!-- Category Prompt Popover Anchored Above Dock -->
-          @if (activeCategoryPrompt()) {
-            <div
-              class="docs-category-prompt"
-              [class.docs-category-prompt--closing]="isCategoryPromptClosing()"
-              (keydown)="onCategoryPromptKeyDown($event)"
-              role="dialog"
-              [attr.aria-label]="activeCategoryPrompt() + ' options'"
-            >
-              <div class="docs-category-prompt__header">
-                <span class="docs-category-prompt__title">{{ activeCategoryPrompt() }}</span>
-                <button
-                  type="button"
-                  class="docs-category-prompt__close"
-                  (click)="closeCategoryPrompt(true)"
-                  aria-label="Close prompt"
-                >
-                  ✕
-                </button>
-              </div>
-
-              <div class="docs-category-prompt__items" role="toolbar">
-                <!-- 1. FORMAT PROMPT -->
-                @if (activeCategoryPrompt() === 'format') {
-                  <button
-                    type="button"
-                    class="docs-category-prompt__item"
-                    (click)="selectPromptItem(applyBold)"
-                    aria-label="Bold"
-                  >
-                    <span class="docs-category-prompt__icon"><strong>B</strong></span>
-                    <span class="docs-category-prompt__label">Bold</span>
-                  </button>
-                  <button
-                    type="button"
-                    class="docs-category-prompt__item"
-                    (click)="selectPromptItem(applyItalic)"
-                    aria-label="Italic"
-                  >
-                    <span class="docs-category-prompt__icon"><em>I</em></span>
-                    <span class="docs-category-prompt__label">Italic</span>
-                  </button>
-                  <button
-                    type="button"
-                    class="docs-category-prompt__item"
-                    (click)="selectPromptItem(applyInlineCode)"
-                    aria-label="Inline code"
-                  >
-                    <span class="docs-category-prompt__icon">&lt;/&gt;</span>
-                    <span class="docs-category-prompt__label">Inline code</span>
-                  </button>
-                  <button
-                    type="button"
-                    class="docs-category-prompt__item"
-                    (click)="selectPromptItem(triggerLinkPrompt)"
-                    aria-label="Link"
-                  >
-                    <span class="docs-category-prompt__icon">
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
-                        <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
-                      </svg>
-                    </span>
-                    <span class="docs-category-prompt__label">Link</span>
-                  </button>
-                }
-
-                <!-- 2. BLOCK PROMPT -->
-                @if (activeCategoryPrompt() === 'block') {
-                  <button
-                    type="button"
-                    class="docs-category-prompt__item"
-                    [class.docs-category-prompt__item--active]="isCurrentBlockType('heading1')"
-                    (click)="selectPromptItem(turnIntoHeading1)"
-                    aria-label="Heading 1"
-                  >
-                    <span class="docs-category-prompt__icon"><strong>H1</strong></span>
-                    <span class="docs-category-prompt__label">Heading 1</span>
-                  </button>
-                  <button
-                    type="button"
-                    class="docs-category-prompt__item"
-                    [class.docs-category-prompt__item--active]="isCurrentBlockType('heading2')"
-                    (click)="selectPromptItem(turnIntoHeading2)"
-                    aria-label="Heading 2"
-                  >
-                    <span class="docs-category-prompt__icon"><strong>H2</strong></span>
-                    <span class="docs-category-prompt__label">Heading 2</span>
-                  </button>
-                  <button
-                    type="button"
-                    class="docs-category-prompt__item"
-                    [class.docs-category-prompt__item--active]="isCurrentBlockType('quote')"
-                    (click)="selectPromptItem(turnIntoQuote)"
-                    aria-label="Quote"
-                  >
-                    <span class="docs-category-prompt__icon">
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M3 21c3 0 7-1 7-8V5c0-1.25-.756-2.017-2-2H4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2 1 0 1 0 1 1v1c0 1-1 2-2 2s-1 .008-1 1.031V20c0 1 0 1 1 1z" />
-                        <path d="M15 21c3 0 7-1 7-8V5c0-1.25-.757-2.017-2-2h-4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2 1 0 1 0 1 1v1c0 1-1 2-2 2s-1 .008-1 1.031V20c0 1 0 1 1 1z" />
-                      </svg>
-                    </span>
-                    <span class="docs-category-prompt__label">Quote</span>
-                  </button>
-                  <button
-                    type="button"
-                    class="docs-category-prompt__item"
-                    [class.docs-category-prompt__item--active]="isCurrentBlockType('bullet_list')"
-                    (click)="selectPromptItem(turnIntoBulletList)"
-                    aria-label="Bulleted list"
-                  >
-                    <span class="docs-category-prompt__icon">
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <line x1="8" y1="6" x2="21" y2="6" /><line x1="8" y1="12" x2="21" y2="12" /><line x1="8" y1="18" x2="21" y2="18" />
-                        <circle cx="4" cy="6" r="1.5" fill="currentColor" stroke="none" /><circle cx="4" cy="12" r="1.5" fill="currentColor" stroke="none" /><circle cx="4" cy="18" r="1.5" fill="currentColor" stroke="none" />
-                      </svg>
-                    </span>
-                    <span class="docs-category-prompt__label">Bulleted list</span>
-                  </button>
-                  <button
-                    type="button"
-                    class="docs-category-prompt__item"
-                    [class.docs-category-prompt__item--active]="isCurrentBlockType('numbered_list')"
-                    (click)="selectPromptItem(turnIntoNumberedList)"
-                    aria-label="Numbered list"
-                  >
-                    <span class="docs-category-prompt__icon">
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <line x1="10" y1="6" x2="21" y2="6" /><line x1="10" y1="12" x2="21" y2="12" /><line x1="10" y1="18" x2="21" y2="18" />
-                        <path d="M4 6h1v4m-1 0h2m-1 8h2m-2 0c0-1 1-1 1-2s-1-1-1-2h1" />
-                      </svg>
-                    </span>
-                    <span class="docs-category-prompt__label">Numbered list</span>
-                  </button>
-                  <button
-                    type="button"
-                    class="docs-category-prompt__item"
-                    [class.docs-category-prompt__item--active]="isCurrentBlockType('code')"
-                    (click)="selectPromptItem(turnIntoCodeBlock)"
-                    aria-label="Code block"
-                  >
-                    <span class="docs-category-prompt__icon">&lt;/&gt;</span>
-                    <span class="docs-category-prompt__label">Code block</span>
-                  </button>
-                }
-
-                <!-- 3. INSERT PROMPT -->
-                @if (activeCategoryPrompt() === 'insert') {
-                  <button
-                    type="button"
-                    class="docs-category-prompt__item"
-                    (click)="selectPromptItem(insertDivider)"
-                    aria-label="Divider"
-                  >
-                    <span class="docs-category-prompt__icon">—</span>
-                    <span class="docs-category-prompt__label">Divider</span>
-                  </button>
-                  <button
-                    type="button"
-                    class="docs-category-prompt__item"
-                    (click)="selectPromptItem(triggerTableInsertPrompt)"
-                    aria-label="Table"
-                  >
-                    <span class="docs-category-prompt__icon">
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <rect width="18" height="18" x="3" y="3" rx="2" />
-                        <path d="M3 9h18M3 15h18M9 3v18M15 3v18" />
-                      </svg>
-                    </span>
-                    <span class="docs-category-prompt__label">Table</span>
-                  </button>
-                  <label
-                    class="docs-category-prompt__item docs-category-prompt__item--upload"
-                    tabindex="0"
-                    (keydown.enter)="triggerPromptUpload($event)"
-                    (keydown.space)="triggerPromptUpload($event)"
-                    aria-label="Image"
-                  >
-                    <span class="docs-category-prompt__icon">
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <rect width="18" height="18" x="3" y="3" rx="2" ry="2" />
-                        <circle cx="9" cy="9" r="2" />
-                        <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />
-                      </svg>
-                    </span>
-                    <span class="docs-category-prompt__label">Image</span>
-                    <input type="file" accept="image/*" (change)="onPromptImageFile($event)" hidden />
-                  </label>
-                  <label
-                    class="docs-category-prompt__item docs-category-prompt__item--upload"
-                    tabindex="0"
-                    (keydown.enter)="triggerPromptUpload($event)"
-                    (keydown.space)="triggerPromptUpload($event)"
-                    aria-label="Video"
-                  >
-                    <span class="docs-category-prompt__icon">
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <polygon points="23 7 16 12 23 17 23 7" />
-                        <rect width="14" height="14" x="1" y="5" rx="2" ry="2" />
-                      </svg>
-                    </span>
-                    <span class="docs-category-prompt__label">Video</span>
-                    <input type="file" accept="video/*" (change)="onPromptVideoFile($event)" hidden />
-                  </label>
-                  <button
-                    type="button"
-                    class="docs-category-prompt__item"
-                    (click)="selectPromptItem(triggerEmbedInput)"
-                    aria-label="Embed"
-                  >
-                    <span class="docs-category-prompt__icon">
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <circle cx="12" cy="12" r="10" />
-                        <polygon points="10 8 16 12 10 16 10 8" />
-                      </svg>
-                    </span>
-                    <span class="docs-category-prompt__label">Embed</span>
-                  </button>
-                }
-
-                <!-- 4. LAYOUT PROMPT (Media block selected) -->
-                @if (activeCategoryPrompt() === 'layout') {
-                  @if (!hasActiveMediaBlock()) {
-                    <div class="docs-category-prompt__hint">
-                      <span>Select an image or video block to adjust layout</span>
-                    </div>
-                  }
-                  <button
-                    type="button"
-                    class="docs-category-prompt__item"
-                    [class.docs-category-prompt__item--active]="getActiveMediaLayout() === 'inset'"
-                    [disabled]="!hasActiveMediaBlock()"
-                    (click)="selectPromptItem(setInsetMediaLayout)"
-                    aria-label="Inset"
-                  >
-                    <span class="docs-category-prompt__icon">
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <rect width="14" height="14" x="5" y="5" rx="2" />
-                        <path d="M2 5v14M22 5v14" />
-                      </svg>
-                    </span>
-                    <span class="docs-category-prompt__label">Inset</span>
-                  </button>
-                  <button
-                    type="button"
-                    class="docs-category-prompt__item"
-                    [class.docs-category-prompt__item--active]="getActiveMediaLayout() === 'wide'"
-                    [disabled]="!hasActiveMediaBlock()"
-                    (click)="selectPromptItem(setWideMediaLayout)"
-                    aria-label="Wide"
-                  >
-                    <span class="docs-category-prompt__icon">
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <rect width="20" height="14" x="2" y="5" rx="2" />
-                      </svg>
-                    </span>
-                    <span class="docs-category-prompt__label">Wide</span>
-                  </button>
-                  <button
-                    type="button"
-                    class="docs-category-prompt__item"
-                    [class.docs-category-prompt__item--active]="getActiveMediaLayout() === 'full'"
-                    [disabled]="!hasActiveMediaBlock()"
-                    (click)="selectPromptItem(setFullMediaLayout)"
-                    aria-label="Full"
-                  >
-                    <span class="docs-category-prompt__icon">
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <polyline points="15 3 21 3 21 9" />
-                        <polyline points="9 21 3 21 3 15" />
-                        <line x1="21" y1="3" x2="14" y2="10" />
-                        <line x1="3" y1="21" x2="10" y2="14" />
-                      </svg>
-                    </span>
-                    <span class="docs-category-prompt__label">Full</span>
-                  </button>
-                  <button
-                    type="button"
-                    class="docs-category-prompt__item"
-                    [class.docs-category-prompt__item--active]="getActiveMediaLayout() === 'two_up'"
-                    [disabled]="!hasActiveMediaBlock()"
-                    (click)="selectPromptItem(setTwoUpMediaLayout)"
-                    aria-label="Two-up"
-                  >
-                    <span class="docs-category-prompt__icon">
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <rect width="8" height="14" x="3" y="5" rx="1" />
-                        <rect width="8" height="14" x="13" y="5" rx="1" />
-                      </svg>
-                    </span>
-                    <span class="docs-category-prompt__label">Two-up</span>
-                  </button>
-                  <button
-                    type="button"
-                    class="docs-category-prompt__item"
-                    [class.docs-category-prompt__item--active]="getActiveMediaLayout() === 'three_up'"
-                    [disabled]="!hasActiveMediaBlock()"
-                    (click)="selectPromptItem(setThreeUpMediaLayout)"
-                    aria-label="Three-up"
-                  >
-                    <span class="docs-category-prompt__icon">
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <rect width="4.5" height="14" x="2.5" y="5" rx="1" />
-                        <rect width="4.5" height="14" x="9.5" y="5" rx="1" />
-                        <rect width="4.5" height="14" x="16.5" y="5" rx="1" />
-                      </svg>
-                    </span>
-                    <span class="docs-category-prompt__label">Three-up</span>
-                  </button>
-                  <button
-                    type="button"
-                    class="docs-category-prompt__item"
-                    [class.docs-category-prompt__item--active]="getActiveMediaLayout() === 'gallery'"
-                    [disabled]="!hasActiveMediaBlock()"
-                    (click)="selectPromptItem(setGalleryMediaLayout)"
-                    aria-label="Gallery"
-                  >
-                    <span class="docs-category-prompt__icon">
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <rect width="7" height="7" x="3" y="3" rx="1" />
-                        <rect width="7" height="7" x="14" y="3" rx="1" />
-                        <rect width="7" height="7" x="3" y="14" rx="1" />
-                        <rect width="7" height="7" x="14" y="14" rx="1" />
-                      </svg>
-                    </span>
-                    <span class="docs-category-prompt__label">Gallery</span>
-                  </button>
-                }
-
-                <!-- 5. CODE PROMPT (Inside a code block) -->
-                @if (activeCategoryPrompt() === 'code') {
-                  @if (!isCurrentBlockType('code')) {
-                    <div class="docs-category-prompt__hint">
-                      <span>Focus a code block to configure language or copy code</span>
-                    </div>
-                  }
-                  <div class="docs-category-prompt__code-row">
-                    <label class="docs-category-prompt__select-wrap">
-                      <span class="docs-category-prompt__select-label">Language:</span>
-                      <select
-                        class="docs-category-prompt__select"
-                        [ngModel]="getActiveCodeLanguage()"
-                        (ngModelChange)="onCodeLanguageChange($event)"
-                        [disabled]="!isCurrentBlockType('code')"
-                        aria-label="Select programming language"
-                      >
-                        <option value="typescript">TypeScript</option>
-                        <option value="javascript">JavaScript</option>
-                        <option value="python">Python</option>
-                        <option value="html">HTML</option>
-                        <option value="css">CSS</option>
-                        <option value="bash">Bash</option>
-                        <option value="json">JSON</option>
-                        <option value="sql">SQL</option>
-                        <option value="markdown">Markdown</option>
-                      </select>
-                    </label>
-
-                    <button
-                      type="button"
-                      class="docs-category-prompt__item docs-category-prompt__item--code-copy"
-                      [disabled]="!isCurrentBlockType('code')"
-                      (click)="selectPromptItem(copyCodeBlock)"
-                      aria-label="Copy Code"
-                    >
-                      <span class="docs-category-prompt__icon">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                          <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
-                          <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
-                        </svg>
-                      </span>
-                      <span class="docs-category-prompt__label">Copy Code</span>
-                    </button>
-                  </div>
-                }
-              </div>
-            </div>
-          }
-
-          <!-- Bottom Center Dock with Category Buttons -->
-          <div class="docs-editor__bottom-dock" role="toolbar" aria-label="Contextual editing controls">
-            <div class="docs-dock__categories" role="tablist" aria-label="Formatting categories">
-              <button
-                type="button"
-                class="docs-dock__category-tab"
-                [class.docs-dock__category-tab--active]="activeCategoryPrompt() === 'format'"
-                (click)="toggleCategoryPrompt('format')"
-                role="tab"
-                data-category="format"
-                [attr.aria-selected]="activeCategoryPrompt() === 'format'"
-                [attr.aria-expanded]="activeCategoryPrompt() === 'format'"
-              >
-                Format
-              </button>
-              <button
-                type="button"
-                class="docs-dock__category-tab"
-                [class.docs-dock__category-tab--active]="activeCategoryPrompt() === 'block'"
-                (click)="toggleCategoryPrompt('block')"
-                role="tab"
-                data-category="block"
-                [attr.aria-selected]="activeCategoryPrompt() === 'block'"
-                [attr.aria-expanded]="activeCategoryPrompt() === 'block'"
-              >
-                Block
-              </button>
-              <button
-                type="button"
-                class="docs-dock__category-tab"
-                [class.docs-dock__category-tab--active]="activeCategoryPrompt() === 'insert'"
-                (click)="toggleCategoryPrompt('insert')"
-                role="tab"
-                data-category="insert"
-                [attr.aria-selected]="activeCategoryPrompt() === 'insert'"
-                [attr.aria-expanded]="activeCategoryPrompt() === 'insert'"
-              >
-                Insert
-              </button>
-              <button
-                type="button"
-                class="docs-dock__category-tab"
-                [class.docs-dock__category-tab--active]="activeCategoryPrompt() === 'layout'"
-                (click)="toggleCategoryPrompt('layout')"
-                role="tab"
-                data-category="layout"
-                [attr.aria-selected]="activeCategoryPrompt() === 'layout'"
-                [attr.aria-expanded]="activeCategoryPrompt() === 'layout'"
-              >
-                Layout
-              </button>
-              <button
-                type="button"
-                class="docs-dock__category-tab"
-                [class.docs-dock__category-tab--active]="activeCategoryPrompt() === 'code'"
-                (click)="toggleCategoryPrompt('code')"
-                role="tab"
-                data-category="code"
-                [attr.aria-selected]="activeCategoryPrompt() === 'code'"
-                [attr.aria-expanded]="activeCategoryPrompt() === 'code'"
-              >
-                Code
-              </button>
-            </div>
-          </div>
-        </div>
-      }
 
       <!-- ── Fallback Link Prompt Popover (when right sidebar closed) ────── -->
       @if (showLinkPrompt() && !activeRightSidebar()) {
         <div class="docs-editor__link-popover" (mousedown)="$event.stopPropagation()">
           <input
             #linkInputElem
-            type="url"
+            type="text"
+            inputmode="url"
             class="docs-editor__link-input"
             [(ngModel)]="linkUrl"
             (keydown.enter)="applyLink()"
@@ -2139,14 +2461,15 @@ interface ActionPaletteItem {
             <button type="button" class="docs-icon-button docs-icon-button--xs" (click)="showEmbedModal.set(false)">✕</button>
           </header>
           <div class="docs-modal__body">
-            <p class="docs-form-helper">Paste a YouTube or Vimeo URL to embed into your story.</p>
+            <p class="docs-form-helper">Supported: YouTube or Vimeo links.</p>
             <div class="docs-form-group">
               <input
-                type="url"
+                type="text"
+                inputmode="url"
                 class="docs-input"
                 [(ngModel)]="embedUrl"
                 (keydown.enter)="confirmEmbedVideo()"
-                placeholder="https://www.youtube.com/watch?v=... or https://vimeo.com/..."
+                placeholder="https://www.youtube.com/watch?v=..."
               />
             </div>
           </div>
@@ -2160,20 +2483,20 @@ interface ActionPaletteItem {
       <!-- ── Image Alt Text Modal ────────────────────────────────────────── -->
       @if (showAltTextModal()) {
         <div class="docs-modal__backdrop" (click)="showAltTextModal.set(false)"></div>
-        <div class="docs-modal__box" role="dialog" aria-label="Edit Alt Text">
+        <div class="docs-modal__box" role="dialog" aria-label="Edit Image Description">
           <header class="docs-modal__header">
-            <h3 class="docs-modal__title">Image Alt Text</h3>
+            <h3 class="docs-modal__title">Alt Text</h3>
             <button type="button" class="docs-icon-button docs-icon-button--xs" (click)="showAltTextModal.set(false)">✕</button>
           </header>
           <div class="docs-modal__body">
-            <p class="docs-form-helper">Describe the image for screen readers and search engines.</p>
+            <p class="docs-form-helper">Describe this image for screen readers and image fallbacks.</p>
             <div class="docs-form-group">
               <input
                 type="text"
                 class="docs-input"
                 [(ngModel)]="altTextInput"
                 (keydown.enter)="saveAltText()"
-                placeholder="Descriptive image summary..."
+                placeholder="e.g., Upload flow diagram"
                 autofocus
               />
             </div>
@@ -2194,10 +2517,11 @@ interface ActionPaletteItem {
             <button type="button" class="docs-icon-button docs-icon-button--xs" (click)="showPosterModal.set(false)">✕</button>
           </header>
           <div class="docs-modal__body">
-            <p class="docs-form-helper">Enter an image URL to display before the video plays.</p>
+            <p class="docs-form-helper">Preview thumbnail shown before playback.</p>
             <div class="docs-form-group">
               <input
-                type="url"
+                type="text"
+                inputmode="url"
                 class="docs-input"
                 [(ngModel)]="posterUrlInput"
                 (keydown.enter)="savePosterUrl()"
@@ -2255,6 +2579,13 @@ interface ActionPaletteItem {
         </div>
       }
 
+      <!-- ── Section Templates Library Modal (Overview, FAQ, Pros & Cons, Pricing…) ── -->
+      <app-tool-template-library
+        [open]="showTemplateLibrary()"
+        (closed)="showTemplateLibrary.set(false)"
+        (templateSelected)="onSectionTemplatePicked($event)"
+      />
+
       <!-- ── Delete Story Confirmation Modal ─────────────────────────────── -->
       @if (showDeleteModal()) {
         <div class="docs-modal__backdrop" (click)="showDeleteModal.set(false)"></div>
@@ -2272,24 +2603,6 @@ interface ActionPaletteItem {
           </footer>
         </div>
       }
-
-      <!-- ── Toast Notifications Container ──────────────────────────────── -->
-      <div class="docs-toast-container" aria-live="polite">
-        @for (t of toast.toasts(); track t.id) {
-          <div
-            class="docs-toast"
-            [class.docs-toast--error]="t.type === 'error'"
-            [class.docs-toast--info]="t.type === 'info'"
-            role="status"
-          >
-            <span class="docs-toast__msg">{{ t.message }}</span>
-            @if (t.action) {
-              <button type="button" class="docs-toast__action" (click)="t.action.run()">{{ t.action.label }}</button>
-            }
-            <button type="button" class="docs-toast__close" (click)="toast.dismiss(t.id)" aria-label="Close notification">✕</button>
-          </div>
-        }
-      </div>
     </div>
   `
 })
@@ -2298,6 +2611,8 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
   readonly toast = inject(DocsToastService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly sanitizer = inject(DomSanitizer, { optional: true });
+  private readonly hostEl = inject(ElementRef<HTMLElement>, { optional: true });
 
   readonly mode = signal<'edit' | 'preview'>('edit');
   readonly docId = signal<string>('');
@@ -2315,20 +2630,36 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
   private retryTimer: ReturnType<typeof setTimeout> | null = null;
   private minIndicatorTimer: ReturnType<typeof setTimeout> | null = null;
 
+  readonly isInitialLoading = signal<boolean>(false);
+  readonly loadError = signal<string | null>(null);
+  readonly isPreparingPublish = signal<boolean>(false);
   readonly isMenuOpen = signal<boolean>(false);
   readonly showDeleteModal = signal<boolean>(false);
   readonly showEmbedModal = signal<boolean>(false);
   readonly embedUrl = signal<string>('');
   private embedTargetBlockId: string | null = null;
   private embedInsertAfter = false;
+  private embedCaretSnapshot: { blockId: string; start: number; end: number; listItemIdx?: number } | null = null;
 
   readonly activePlusBlockId = signal<string | null>(null);
   readonly hoveredPlusBlockId = signal<string | null>(null);
   readonly showPlusTooltip = signal<boolean>(false);
   readonly isPlusClosing = signal<boolean>(false);
   private plusCloseTimer: ReturnType<typeof setTimeout> | null = null;
+  readonly lastCaret = signal<{ blockId: string; start: number; end: number; listItemIdx?: number } | null>(null);
   readonly focusedBlockId = signal<string | null>(null);
   readonly hoveredBlockId = signal<string | null>(null);
+  readonly lastInsertedEditorBlockId = signal<string | null>(null);
+  private lastInsertedEditorBlockTimer: ReturnType<typeof setTimeout> | null = null;
+  readonly dropInsertIndex = signal<number | null>(null);
+  readonly dropHintLabel = signal<string>('Drop resource here');
+  readonly uploadingPreviews = signal<Record<string, string>>({});
+  readonly resizingMediaId = signal<string | null>(null);
+  readonly resizingDimensions = signal<{ width?: number; height?: number } | null>(null);
+  readonly croppingBlockId = signal<string | null>(null);
+  readonly cropDraftRect = signal<MediaCropRect>({ x: 0, y: 0, width: 100, height: 100, aspect: 'free' });
+  readonly cropAspectPreset = signal<CropAspectPreset>('free');
+  private activeMediaPointerCleanup: (() => void) | null = null;
   readonly selectedBlockId = signal<string | null>(null);
   readonly selectedBlockIds = signal<string[]>([]);
   readonly activeTableCell = signal<{ blockId: string; rowIdx: number; colIdx: number } | null>(null);
@@ -2346,6 +2677,12 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
   readonly tablePickerRows = signal<number>(3);
   readonly tablePickerCols = signal<number>(3);
   private tablePickerTargetBlockId: string | null = null;
+  private tablePickerCaretSnapshot: { blockId: string; start: number; end: number; listItemIdx?: number } | null = null;
+
+  readonly showTemplateLibrary = signal<boolean>(false);
+  readonly editorPreviewViewport = signal<PreviewViewportMode>('desktop');
+  private sectionLibraryTargetBlockId: string | null = null;
+  private sectionLibraryCaretSnapshot: { blockId: string; start: number; end: number; listItemIdx?: number } | null = null;
 
   private clipboardBlocks: DocBlock[] = [];
 
@@ -2353,6 +2690,9 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
   private undoStack: Array<{ title: string; blocks: DocBlock[]; focusedBlockId: string | null }> = [];
   private redoStack: Array<{ title: string; blocks: DocBlock[]; focusedBlockId: string | null }> = [];
   private isPerformingUndoRedo = false;
+  private typingBurstActive = false;
+  private typingBurstTarget: EventTarget | null = null;
+  private typingBurstTimer: ReturnType<typeof setTimeout> | null = null;
 
   readonly fontFamily = signal<'serif' | 'sans' | 'mono'>((typeof localStorage !== 'undefined' && typeof localStorage.getItem === 'function' ? localStorage.getItem('acklet_docs_font') as any : null) || 'serif');
   readonly insertMenuStyle = signal<'standard' | 'radial'>((typeof localStorage !== 'undefined' && typeof localStorage.getItem === 'function' ? localStorage.getItem('acklet_docs_insert_style') as any : null) || 'standard');
@@ -2369,18 +2709,37 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
     (this.showLinkPrompt() && !this.activeRightSidebar()) ||
     this.showAltTextModal() ||
     this.showPosterModal() ||
-    this.showTablePickerModal()
+    this.showTablePickerModal() ||
+    this.showTemplateLibrary()
   );
 
   // Text selection & right inspector sidebar tracking
   readonly hasTextSelection = signal<boolean>(false);
   readonly showLinkPrompt = signal<boolean>(false);
   readonly linkUrl = signal<string>('');
+  readonly fontStyleOptions = DOC_BLOCK_FONT_OPTIONS;
+  readonly showFontMenu = signal<boolean>(false);
+  readonly isFontMenuClosing = signal<boolean>(false);
+  private fontMenuCloseTimer: ReturnType<typeof setTimeout> | null = null;
   private selectedRange: { start: number; end: number; blockId: string } | null = null;
+  readonly activeSelectionRange = signal<{ start: number; end: number; blockId: string } | null>(null);
   readonly selectionToolbarPos = signal<{ x: number; y: number; placement: 'top' | 'bottom' } | null>(null);
   readonly isSelectionToolbarClosing = signal<boolean>(false);
   readonly activeSelectionToolbar = signal<{ x: number; y: number; placement: 'top' | 'bottom' } | null>(null);
   readonly activeRightSidebar = signal<'selection' | 'element' | null>(null);
+  readonly rightSidebarAnchorEdge = signal<'top-down' | 'bottom-up'>('top-down');
+  private readonly mediaRotRatioBuckets = signal<Record<string, string>>({});
+  private mediaNaturalRatios: Record<string, number> = {};
+  readonly inspectorTargetBlockId = computed<string | null>(() => {
+    const mode = this.activeRightSidebar();
+    if (mode === 'selection') {
+      return this.activeSelectionRange()?.blockId || this.focusedBlockId() || null;
+    }
+    if (mode === 'element') {
+      return this.selectedBlockId() || this.selectedBlockIds()[0] || this.lastElementBlockSnapshot()?.id || null;
+    }
+    return null;
+  });
   private readonly lastElementBlockSnapshot = signal<DocBlock | null>(null);
   readonly displayElementBlock = computed(() => {
     const id = this.selectedBlockId() || this.selectedBlockIds()[0];
@@ -2390,6 +2749,208 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
     }
     return this.lastElementBlockSnapshot();
   });
+
+  onMediaImageLoad(blockId: string, event: Event): void {
+    const img = event.target as HTMLImageElement | null;
+    if (!img || !img.naturalWidth || !img.naturalHeight) return;
+    this.mediaNaturalRatios[blockId] = img.naturalWidth / img.naturalHeight;
+    const bucket = quantizeRotatedAspectRatio(img.naturalWidth, img.naturalHeight);
+    if (this.mediaRotRatioBuckets()[blockId] === bucket) return;
+    this.mediaRotRatioBuckets.update(prev => ({ ...prev, [blockId]: bucket }));
+  }
+
+  hasCrop(block: DocBlock): boolean {
+    return hasActiveCrop(block.cropRect);
+  }
+
+  cropFrameStyle(block: DocBlock): Record<string, string | null> {
+    return getMediaCropFrameStyle(block);
+  }
+
+  cropImgStyle(block: DocBlock): Record<string, string | null> {
+    return getMediaCropImgStyle(block);
+  }
+
+  mediaTransform(block: DocBlock): string | null {
+    return getMediaRotationFlipTransform(block);
+  }
+
+  getMediaRotatedAspectRatioBucket(blockId: string): string {
+    return this.mediaRotRatioBuckets()[blockId] || '1';
+  }
+
+  readonly isCanvasScrolledDown = signal<boolean>(false);
+  readonly renderScrollTopBtn = signal<boolean>(false);
+  readonly isScrollTopClosing = signal<boolean>(false);
+  readonly renderScrollBottomBtn = signal<boolean>(false);
+  readonly isScrollBottomClosing = signal<boolean>(false);
+  private scrollTopCloseTimer: ReturnType<typeof setTimeout> | null = null;
+  private scrollBottomCloseTimer: ReturnType<typeof setTimeout> | null = null;
+
+  private clearScrollCloseTimers(): void {
+    if (this.scrollTopCloseTimer) {
+      clearTimeout(this.scrollTopCloseTimer);
+      this.scrollTopCloseTimer = null;
+    }
+    if (this.scrollBottomCloseTimer) {
+      clearTimeout(this.scrollBottomCloseTimer);
+      this.scrollBottomCloseTimer = null;
+    }
+  }
+
+  private setScrollBtnVisibility(which: 'top' | 'bottom', show: boolean): void {
+    const renderSig = which === 'top' ? this.renderScrollTopBtn : this.renderScrollBottomBtn;
+    const closingSig = which === 'top' ? this.isScrollTopClosing : this.isScrollBottomClosing;
+    const clearTimer = () => {
+      if (which === 'top' && this.scrollTopCloseTimer) {
+        clearTimeout(this.scrollTopCloseTimer);
+        this.scrollTopCloseTimer = null;
+      } else if (which === 'bottom' && this.scrollBottomCloseTimer) {
+        clearTimeout(this.scrollBottomCloseTimer);
+        this.scrollBottomCloseTimer = null;
+      }
+    };
+
+    if (show) {
+      clearTimer();
+      closingSig.set(false);
+      renderSig.set(true);
+      return;
+    }
+
+    if (!renderSig() || closingSig()) return;
+    closingSig.set(true);
+    clearTimer();
+    const timer = setTimeout(() => {
+      renderSig.set(false);
+      closingSig.set(false);
+      clearTimer();
+    }, 240);
+    if (which === 'top') this.scrollTopCloseTimer = timer;
+    else this.scrollBottomCloseTimer = timer;
+  }
+
+  onScrollTopAnimationEnd(event: AnimationEvent): void {
+    this.onScrollBtnAnimationEnd('top', event);
+  }
+
+  onScrollBtnAnimationEnd(which: 'top' | 'bottom', event: AnimationEvent): void {
+    if (event.animationName === 'docsScrollTopExit' || event.animationName === 'docsFadeOut') {
+      if (which === 'top') {
+        if (this.scrollTopCloseTimer) {
+          clearTimeout(this.scrollTopCloseTimer);
+          this.scrollTopCloseTimer = null;
+        }
+        this.renderScrollTopBtn.set(false);
+        this.isScrollTopClosing.set(false);
+      } else {
+        if (this.scrollBottomCloseTimer) {
+          clearTimeout(this.scrollBottomCloseTimer);
+          this.scrollBottomCloseTimer = null;
+        }
+        this.renderScrollBottomBtn.set(false);
+        this.isScrollBottomClosing.set(false);
+      }
+    }
+  }
+
+  private getActiveScrollCanvas(): HTMLElement | null {
+    if (typeof document === 'undefined' || typeof document.querySelector !== 'function') return null;
+    const selector = this.mode() === 'preview' ? '.docs-editor__preview-canvas' : '.docs-editor__canvas';
+    return document.querySelector(selector) as HTMLElement | null;
+  }
+
+  onCanvasScroll(event?: Event): void {
+    const canvas = (event?.target as HTMLElement | null) || this.getActiveScrollCanvas();
+    const { canScrollTop, canScrollBottom } = measureScrollVisibility(canvas, 160);
+
+    this.isCanvasScrolledDown.set(canScrollTop);
+    this.setScrollBtnVisibility('top', canScrollTop);
+    this.setScrollBtnVisibility('bottom', canScrollBottom);
+
+    if (this.activeRightSidebar()) {
+      this.updateRightSidebarEdge();
+    }
+    if (this.outlineOpen() && !this.isOutlineClosing()) {
+      this.syncActiveOutlineFromScroll(canvas);
+    }
+  }
+
+  private animateCanvasScrollTo(canvas: HTMLElement, targetTop: number): void {
+    animateVerticalScroll(canvas, targetTop, 380);
+  }
+
+  scrollCanvasToTop(): void {
+    const canvas = this.getActiveScrollCanvas();
+    if (canvas) {
+      this.animateCanvasScrollTo(canvas, 0);
+      const maxScroll = Math.max(0, (canvas.scrollHeight || 0) - (canvas.clientHeight || 0));
+      if (maxScroll > 160) {
+        this.setScrollBtnVisibility('bottom', true);
+      }
+    }
+    this.isCanvasScrolledDown.set(false);
+    this.setScrollBtnVisibility('top', false);
+    setTimeout(() => this.updateRightSidebarEdge(), 120);
+  }
+
+  scrollCanvasToBottom(): void {
+    const canvas = this.getActiveScrollCanvas();
+    if (canvas) {
+      const targetTop = Math.max(0, (canvas.scrollHeight || 0) - (canvas.clientHeight || 0));
+      this.animateCanvasScrollTo(canvas, targetTop);
+      if (targetTop > 160) {
+        this.isCanvasScrolledDown.set(true);
+        this.setScrollBtnVisibility('top', true);
+      }
+    }
+    this.setScrollBtnVisibility('bottom', false);
+    setTimeout(() => this.updateRightSidebarEdge(), 120);
+  }
+
+  scrollToInspectorTarget(): void {
+    const targetId = this.inspectorTargetBlockId();
+    if (!targetId || typeof document === 'undefined' || typeof document.querySelector !== 'function') return;
+    const el = document.querySelector(`[data-block-id="${targetId}"]`) as HTMLElement | null;
+    if (!el) return;
+    el.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
+    const blk = this.blocks().find(b => b.id === targetId);
+    if (blk && !this.isNonTextBlock(blk.type)) {
+      this.focusFirstInputInBlock(targetId);
+    } else {
+      el.focus?.();
+    }
+    setTimeout(() => this.updateRightSidebarEdge(), 120);
+  }
+
+  updateRightSidebarEdge(): void {
+    if (typeof document === 'undefined' || typeof document.querySelector !== 'function') return;
+    const targetId = this.inspectorTargetBlockId();
+    if (!targetId) {
+      this.rightSidebarAnchorEdge.set('top-down');
+      return;
+    }
+    const viewportEl = document.querySelector('.docs-editor__viewport');
+    const targetEl = document.querySelector(`[data-block-id="${targetId}"]`);
+    if (!viewportEl || !targetEl) {
+      this.rightSidebarAnchorEdge.set('top-down');
+      return;
+    }
+    const vRect = viewportEl.getBoundingClientRect();
+    const tRect = targetEl.getBoundingClientRect();
+    if (vRect.height <= 0) {
+      this.rightSidebarAnchorEdge.set('top-down');
+      return;
+    }
+    if (tRect.top < vRect.top + 12) {
+      this.rightSidebarAnchorEdge.set('top-down');
+      return;
+    }
+    const sidebarEl = document.querySelector('.docs-editor__right-sidebar');
+    const sidebarHeight = Math.min(sidebarEl?.getBoundingClientRect?.().height || 340, Math.max(180, vRect.height - 84));
+    const nearBottom = tRect.top + sidebarHeight > vRect.bottom - 60;
+    this.rightSidebarAnchorEdge.set(nearBottom ? 'bottom-up' : 'top-down');
+  }
   private selectionToolbarCloseTimer: ReturnType<typeof setTimeout> | null = null;
   readonly showSelectionToolbar = computed(() => this.hasTextSelection() && !this.isSelectionToolbarClosing());
 
@@ -2409,247 +2970,209 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
     this.contentZoom.set(1);
   }
 
+  readonly rightSidebarShortLabel = computed<string>(() => {
+    const mode = this.activeRightSidebar();
+    if (mode === 'selection') {
+      const blkId = this.selectedRange?.blockId || this.focusedBlockId();
+      const blk = blkId ? this.blocks().find(b => b.id === blkId) : undefined;
+      switch (blk?.type) {
+        case 'heading1': return 'H1';
+        case 'heading2': return 'H2';
+        case 'heading3': return 'H3';
+        case 'quote': return 'Quote';
+        case 'callout': return 'Callout';
+        default: return 'Text';
+      }
+    }
+    const sel = this.displayElementBlock();
+    if (!sel) return 'Block';
+    if (sel.type === 'image') {
+      return this.extractMediaLabel(sel) || 'Image';
+    }
+    if (sel.type === 'file') {
+      return sel.fileName?.trim() || 'File';
+    }
+    switch (sel.type) {
+      case 'video': return 'Video';
+      case 'embed': return 'Embed';
+      case 'link_card': return 'Resource Link';
+      case 'table': return 'Table';
+      case 'divider': return 'Divider';
+      default: return sel.type;
+    }
+  });
+
+  readonly rightSidebarFullLabel = computed<string>(() => {
+    const mode = this.activeRightSidebar();
+    if (mode === 'selection') {
+      const blkId = this.selectedRange?.blockId || this.focusedBlockId();
+      const blk = blkId ? this.blocks().find(b => b.id === blkId) : undefined;
+      switch (blk?.type) {
+        case 'heading1': return 'Heading 1 · Style';
+        case 'heading2': return 'Heading 2 · Style';
+        case 'heading3': return 'Heading 3 · Style';
+        case 'quote': return 'Quote · Style';
+        case 'callout': return 'Callout · Style';
+        default: return 'Text · Formatting';
+      }
+    }
+    const sel = this.displayElementBlock();
+    if (!sel) return 'Element';
+    if (sel.type === 'image') {
+      const name = this.extractMediaLabel(sel);
+      return name ? `Image · ${name}` : 'Image';
+    }
+    if (sel.type === 'file') {
+      return sel.fileName?.trim() ? `File · ${sel.fileName.trim()}` : 'File Attachment';
+    }
+    if (sel.type === 'table') {
+      const rows = sel.tableData?.rows?.length || 0;
+      const cols = sel.tableData?.rows?.[0]?.length || 0;
+      return rows && cols ? `Table · ${rows}×${cols}` : 'Table';
+    }
+    switch (sel.type) {
+      case 'video': return 'Video';
+      case 'embed': return 'Embed';
+      case 'link_card': return sel.linkTitle?.trim() ? `Link · ${sel.linkTitle.trim()}` : 'Resource Link';
+      case 'divider': return 'Divider';
+      default: return sel.type;
+    }
+  });
+
+  private extractMediaLabel(block: DocBlock): string {
+    if (block.fileName?.trim()) return block.fileName.trim();
+    if (block.alt?.trim()) return block.alt.trim();
+    if (block.caption?.trim()) return block.caption.trim();
+    if (block.url && !block.url.startsWith('data:') && !block.url.startsWith('blob:')) {
+      const seg = block.url.split('/').pop()?.split('?')[0]?.trim();
+      if (seg && seg.length <= 40) return seg;
+    }
+    return '';
+  }
+
+  formatBlockInlineHtml(block: DocBlock): SafeHtml {
+    const rawText = block.text || '';
+    const html = renderInlineHtml(rawText, block.formats);
+    const synced = rawText.endsWith('\n') ? `${html}\u200b` : html;
+    return this.sanitizer ? this.sanitizer.bypassSecurityTrustHtml(synced) : (synced as unknown as SafeHtml);
+  }
+
   // Find & Replace
   readonly showFindModal = signal<boolean>(false);
   readonly findQuery = signal<string>('');
   readonly replaceQuery = signal<string>('');
 
   // Outline (Table of Contents)
+  private readonly outlineRevision = signal<number>(0);
   readonly outlineHeadings = computed(() => {
+    this.outlineRevision();
     const list = this.blocks();
-    const result: Array<{ id: string; type: 'heading1' | 'heading2' | 'heading3'; text: string; depth: number }> = [];
+    const result: Array<{ id: string; type: 'heading1' | 'heading2' | 'heading3' | 'tool_section'; text: string; depth: number }> = [];
     for (const b of list) {
       if (b.type === 'heading1' || b.type === 'heading2' || b.type === 'heading3') {
         const depth = b.type === 'heading1' ? 1 : b.type === 'heading2' ? 2 : 3;
         result.push({ id: b.id, type: b.type, text: b.text || 'Untitled', depth });
+      } else if (b.type === 'tool_section' && b.toolSection) {
+        const title =
+          (b.toolSection.title || '').trim() ||
+          getSectionTypeLabel(b.toolSection.type) ||
+          'Untitled section';
+        result.push({ id: b.id, type: 'tool_section', text: title, depth: 1 });
       }
     }
     return result;
   });
   readonly activeOutlineId = signal<string | null>(null);
+  readonly outlineOpen = signal<boolean>(false);
+  readonly isOutlineClosing = signal<boolean>(false);
   readonly showMobileOutline = signal<boolean>(false);
+  private outlineCloseTimer: ReturnType<typeof setTimeout> | null = null;
 
-  // Single Contextual Dock computation (Only category matching current context; hidden on empty line)
-  readonly activeContext = computed<'format' | 'block' | 'layout' | 'code' | null>(() => {
-    if (this.mode() === 'preview') return null;
-    if (this.hasTextSelection()) return 'format';
-
-    const focusedId = this.focusedBlockId();
-    if (!focusedId) return null;
-
-    const block = this.blocks().find(b => b.id === focusedId);
-    if (!block) return null;
-
-    if (block.type === 'code') return 'code';
-    if (block.type === 'image' || block.type === 'video') return 'layout';
-
-    // Caret in paragraph, heading, quote, or list item with no selection -> Block category
-    if (
-      block.type === 'paragraph' ||
-      block.type === 'heading1' ||
-      block.type === 'heading2' ||
-      block.type === 'quote' ||
-      block.type === 'bullet_list' ||
-      block.type === 'numbered_list'
-    ) {
-      return 'block';
+  openOutline(): void {
+    if (this.outlineCloseTimer) {
+      clearTimeout(this.outlineCloseTimer);
+      this.outlineCloseTimer = null;
     }
-
-    return null;
-  });
-
-  // User explicitly selected category prompt in the bottom dock
-  readonly activeCategoryPrompt = signal<'format' | 'block' | 'insert' | 'layout' | 'code' | null>(null);
-  readonly isCategoryPromptClosing = signal<boolean>(false);
-  private categoryPromptCloseTimer: ReturnType<typeof setTimeout> | null = null;
-  readonly userSelectedCategory = signal<'format' | 'block' | 'insert' | 'layout' | 'code' | null>(null);
-
-  readonly selectedCategory = computed<'format' | 'block' | 'insert' | 'layout' | 'code'>(() => {
-    const prompt = this.activeCategoryPrompt();
-    if (prompt) return prompt;
-    const userChoice = this.userSelectedCategory();
-    if (userChoice) return userChoice;
-    const ctx = this.activeContext();
-    return ctx ?? 'block';
-  });
-
-  selectCategory(cat: 'format' | 'block' | 'insert' | 'layout' | 'code'): void {
-    this.toggleCategoryPrompt(cat);
+    this.isOutlineClosing.set(false);
+    this.outlineOpen.set(true);
+    this.syncActiveOutlineFromScroll(this.getActiveScrollCanvas());
   }
 
-  toggleCategoryPrompt(category: 'format' | 'block' | 'insert' | 'layout' | 'code'): void {
-    if (this.activeCategoryPrompt() === category) {
-      this.closeCategoryPrompt(true);
-    } else {
-      this.openCategoryPrompt(category);
+  closeOutline(immediate = false): void {
+    if (this.outlineCloseTimer) {
+      clearTimeout(this.outlineCloseTimer);
+      this.outlineCloseTimer = null;
     }
-  }
-
-  openCategoryPrompt(category: 'format' | 'block' | 'insert' | 'layout' | 'code'): void {
-    this.closePlusMenuImmediately();
-    this.clearCategoryPromptCloseTimer();
-    this.isCategoryPromptClosing.set(false);
-    this.userSelectedCategory.set(category);
-    this.activeCategoryPrompt.set(category);
-
-    if (typeof document !== 'undefined') {
-      setTimeout(() => {
-        const promptElem = document.querySelector('.docs-category-prompt');
-        if (promptElem) {
-          const activeItem = promptElem.querySelector<HTMLElement>('.docs-category-prompt__item--active');
-          if (activeItem) {
-            activeItem.focus();
-          } else {
-            const firstFocusable = promptElem.querySelector<HTMLElement>('button, select, label[tabindex="0"]');
-            firstFocusable?.focus();
-          }
-        }
-      }, 40);
-    }
-  }
-
-  closeCategoryPrompt(returnFocus: boolean = true): void {
-    const currentCat = this.activeCategoryPrompt();
-    if (!currentCat) return;
-
-    this.clearCategoryPromptCloseTimer();
-    this.isCategoryPromptClosing.set(false);
-    this.activeCategoryPrompt.set(null);
-    if (returnFocus && typeof document !== 'undefined') {
-      const tab = document.querySelector<HTMLButtonElement>(
-        `.docs-dock__category-tab[data-category="${currentCat}"]`
-      );
-      tab?.focus();
-    }
-  }
-
-  closeCategoryPromptImmediately(): void {
-    this.clearCategoryPromptCloseTimer();
-    this.isCategoryPromptClosing.set(false);
-    this.activeCategoryPrompt.set(null);
-  }
-
-  private clearCategoryPromptCloseTimer(): void {
-    if (this.categoryPromptCloseTimer) {
-      clearTimeout(this.categoryPromptCloseTimer);
-      this.categoryPromptCloseTimer = null;
-    }
-  }
-
-  selectPromptItem(action: () => void): void {
-    action();
-    this.closeCategoryPrompt(true);
-  }
-
-  onCategoryPromptKeyDown(event: KeyboardEvent): void {
-    const container = event.currentTarget as HTMLElement;
-    if (!container) return;
-    const focusable = Array.from(
-      container.querySelectorAll<HTMLElement>('.docs-category-prompt__item, select, .docs-category-prompt__close')
-    );
-    const currentIndex = typeof document !== 'undefined' ? focusable.indexOf(document.activeElement as HTMLElement) : -1;
-
-    if (event.key === 'Escape') {
-      event.preventDefault();
-      event.stopPropagation();
-      this.closeCategoryPrompt(true);
+    if (immediate) {
+      this.outlineOpen.set(false);
+      this.isOutlineClosing.set(false);
       return;
     }
+    if (!this.outlineOpen() || this.isOutlineClosing()) return;
+    this.isOutlineClosing.set(true);
+    this.outlineCloseTimer = setTimeout(() => {
+      this.outlineCloseTimer = null;
+      this.outlineOpen.set(false);
+      this.isOutlineClosing.set(false);
+    }, 260);
+  }
 
-    if (event.key === 'ArrowDown' || event.key === 'ArrowRight') {
-      event.preventDefault();
-      const nextIdx = (currentIndex + 1) % focusable.length;
-      focusable[nextIdx]?.focus();
-    } else if (event.key === 'ArrowUp' || event.key === 'ArrowLeft') {
-      event.preventDefault();
-      const prevIdx = (currentIndex - 1 + focusable.length) % focusable.length;
-      focusable[prevIdx]?.focus();
-    } else if (event.key === 'Home') {
-      event.preventDefault();
-      focusable[0]?.focus();
-    } else if (event.key === 'End') {
-      event.preventDefault();
-      focusable[focusable.length - 1]?.focus();
+  onOutlineAnimationEnd(event?: AnimationEvent): void {
+    if (event?.target && event?.currentTarget && event.target !== event.currentTarget) {
+      return;
+    }
+    if (this.isOutlineClosing()) {
+      if (this.outlineCloseTimer) {
+        clearTimeout(this.outlineCloseTimer);
+        this.outlineCloseTimer = null;
+      }
+      this.outlineOpen.set(false);
+      this.isOutlineClosing.set(false);
     }
   }
 
-  // Bound Action Handlers for Prompts
-  readonly applyBold = () => this.applyFormat('bold');
-  readonly applyItalic = () => this.applyFormat('italic');
-  readonly applyInlineCode = () => this.applyFormat('code');
-  readonly triggerLinkPrompt = () => this.toggleLinkPrompt();
-
-  readonly turnIntoHeading1 = () => this.turnActiveBlockInto('heading1');
-  readonly turnIntoHeading2 = () => this.turnActiveBlockInto('heading2');
-  readonly turnIntoQuote = () => this.turnActiveBlockInto('quote');
-  readonly turnIntoBulletList = () => this.turnActiveBlockInto('bullet_list');
-  readonly turnIntoNumberedList = () => this.turnActiveBlockInto('numbered_list');
-  readonly turnIntoCodeBlock = () => this.turnActiveBlockInto('code');
-
-  readonly insertDivider = () => this.insertDividerBlock();
-  readonly triggerEmbedInput = () => this.openEmbedModalFromDock();
-
-  readonly setInsetMediaLayout = () => this.setActiveMediaLayout('inset');
-  readonly setWideMediaLayout = () => this.setActiveMediaLayout('wide');
-  readonly setFullMediaLayout = () => this.setActiveMediaLayout('full');
-  readonly setTwoUpMediaLayout = () => this.setActiveMediaLayout('two_up');
-  readonly setThreeUpMediaLayout = () => this.setActiveMediaLayout('three_up');
-  readonly setGalleryMediaLayout = () => this.setActiveMediaLayout('gallery');
-
-  readonly copyCodeBlock = () => this.copyActiveCodeBlock();
-
-  hasActiveMediaBlock(): boolean {
-    const focusedId = this.focusedBlockId();
-    if (!focusedId) return false;
-    const block = this.blocks().find(b => b.id === focusedId);
-    return block?.type === 'image' || block?.type === 'video';
-  }
-
-  insertDividerBlock(): void {
-    this.insertBlockAtCursor('divider');
-  }
-
-  onCodeLanguageChange(lang: string): void {
-    this.setActiveCodeLanguage(lang);
-  }
-
-  onPromptImageFile(event: Event): void {
-    const focusedId = this.focusedBlockId();
-    if (focusedId) {
-      this.onImageFileSelected(focusedId, event);
-    } else {
-      const newBlock: DocBlock = {
-        id: this.uid(),
-        type: 'image',
-        url: '',
-        caption: '',
-        alt: '',
-        layout: 'inset'
-      };
-      this.blocks.update(list => [...list, newBlock]);
-      this.focusedBlockId.set(newBlock.id);
-      this.onImageFileSelected(newBlock.id, event);
+  scrollOutlineToTop(): void {
+    this.activeOutlineId.set(null);
+    const canvas = this.getActiveScrollCanvas();
+    if (canvas) {
+      this.animateCanvasScrollTo(canvas, 0);
     }
-    this.closeCategoryPrompt(true);
   }
 
-  onPromptVideoFile(event: Event): void {
-    const focusedId = this.focusedBlockId();
-    if (focusedId) {
-      this.onVideoFileSelected(focusedId, event);
-    } else {
-      const newBlock: DocBlock = {
-        id: this.uid(),
-        type: 'video',
-        url: '',
-        caption: '',
-        layout: 'inset'
-      };
-      this.blocks.update(list => [...list, newBlock]);
-      this.focusedBlockId.set(newBlock.id);
-      this.onVideoFileSelected(newBlock.id, event);
+  outlineSectionTypeLabel(blockId: string): string {
+    const blk = this.blocks().find(b => b.id === blockId);
+    if (!blk?.toolSection?.type) return '';
+    return getSectionTypeLabel(blk.toolSection.type) || '';
+  }
+
+  private syncActiveOutlineFromScroll(canvas: HTMLElement | null): void {
+    const headings = this.outlineHeadings();
+    if (!canvas || headings.length === 0 || typeof document === 'undefined' || typeof document.querySelector !== 'function') {
+      return;
     }
-    this.closeCategoryPrompt(true);
+    if ((canvas.scrollTop || 0) < 64) {
+      this.activeOutlineId.set(null);
+      return;
+    }
+    const canvasTop = canvas.getBoundingClientRect().top;
+    let activeId: string | null = null;
+    for (const h of headings) {
+      const el = document.querySelector(`[data-block-id="${h.id}"]`);
+      if (!el) continue;
+      const offsetTop = el.getBoundingClientRect().top - canvasTop;
+      if (offsetTop <= 140) {
+        activeId = h.id;
+      } else {
+        break;
+      }
+    }
+    this.activeOutlineId.set(activeId);
+  }
+
+  private isShiftPointerDown = false;
+
+  isMediaBlockType(type: DocBlockType): boolean {
+    return type === 'image' || type === 'video' || type === 'embed';
   }
 
   triggerPromptUpload(event: Event): void {
@@ -2657,17 +3180,6 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
     const target = event.currentTarget as HTMLElement;
     const input = target.querySelector<HTMLInputElement>('input[type="file"]');
     input?.click();
-  }
-
-  triggerUploadFromKeyboard(event: Event): void {
-    this.triggerPromptUpload(event);
-  }
-
-  isCurrentBlockType(type: DocBlockType): boolean {
-    const focusedId = this.focusedBlockId();
-    if (!focusedId) return false;
-    const block = this.blocks().find(b => b.id === focusedId);
-    return block?.type === type;
   }
 
   // Shortcuts Dialog state
@@ -2685,27 +3197,31 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
       ]
     },
     {
-      category: 'Block Conversion',
+      category: 'Blocks & Media',
       items: [
         { label: 'Heading 1', keys: 'Ctrl+Alt+1' },
         { label: 'Heading 2', keys: 'Ctrl+Alt+2' },
+        { label: 'Heading 3', keys: 'Ctrl+Alt+3' },
         { label: 'Paragraph', keys: 'Ctrl+Alt+0' },
         { label: 'Quote', keys: 'Ctrl+Shift+Q' },
         { label: 'Bulleted List', keys: 'Ctrl+Shift+8' },
         { label: 'Numbered List', keys: 'Ctrl+Shift+7' },
-        { label: 'Code Block', keys: 'Ctrl+Shift+C' }
+        { label: 'Code Block', keys: 'Ctrl+Shift+C' },
+        { label: 'Insert Image', keys: 'Ctrl+Alt+I' },
+        { label: 'Insert Video', keys: 'Ctrl+Alt+V' },
+        { label: 'Move Block Up / Down', keys: 'Alt+↑ / ↓' },
+        { label: 'Duplicate Block', keys: 'Ctrl+Shift+D' }
       ]
     },
     {
       category: 'Navigation & Editor',
       items: [
         { label: 'Toggle Edit / Preview', keys: 'Ctrl+Shift+P' },
+        { label: 'Find & Replace', keys: 'Ctrl+F' },
         { label: 'Undo', keys: 'Ctrl+Z' },
         { label: 'Redo', keys: 'Ctrl+Y' },
         { label: 'Command Palette', keys: 'Ctrl+Shift+K' },
         { label: 'Save Draft', keys: 'Ctrl+S' },
-        { label: 'Slash Commands', keys: '/' },
-        { label: 'Emoji Picker', keys: ':' },
         { label: 'Close Popup / Cancel', keys: 'Esc' }
       ]
     }
@@ -2731,6 +3247,13 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
   readonly actionPaletteIndex = signal<number>(0);
 
   readonly actionPaletteItems: ActionPaletteItem[] = [
+    {
+      id: 'insert-section-template',
+      icon: 'layers',
+      label: 'Insert Section Template',
+      desc: 'Add Overview, Key Features, FAQ, Pros & Cons, Pricing, or Comparison Table',
+      action: () => { this.showActionPalette.set(false); this.openSectionLibrary(this.plusAnchorBlockId()); }
+    },
     {
       id: 'publish',
       icon: 'publish',
@@ -2855,11 +3378,31 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
     this.clearAutosaveMaxIntervalTimer();
     this.clearRetryTimer();
     this.clearMinIndicatorTimer();
+    this.clearTypingBurstTimer();
     if (this.hintTimeout) {
       clearTimeout(this.hintTimeout);
     }
     this.clearPlusCloseTimer();
-    this.clearCategoryPromptCloseTimer();
+    this.clearScrollCloseTimers();
+    if (this.codeLangTypeaheadTimer) {
+      clearTimeout(this.codeLangTypeaheadTimer);
+      this.codeLangTypeaheadTimer = null;
+    }
+    if (this.fontMenuCloseTimer) {
+      clearTimeout(this.fontMenuCloseTimer);
+      this.fontMenuCloseTimer = null;
+    }
+    if (this.outlineCloseTimer) {
+      clearTimeout(this.outlineCloseTimer);
+      this.outlineCloseTimer = null;
+    }
+    if (this.lastInsertedEditorBlockTimer) {
+      clearTimeout(this.lastInsertedEditorBlockTimer);
+      this.lastInsertedEditorBlockTimer = null;
+    }
+    this.activeMediaPointerCleanup?.();
+    this.activeMediaPointerCleanup = null;
+    this.clearAllUploadingPreviews();
     if (typeof document !== 'undefined') {
       document.removeEventListener('selectionchange', this.handleDocumentSelectionChange);
       document.removeEventListener('visibilitychange', this.handleVisibilityChange);
@@ -2912,9 +3455,20 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
       if (activeEl.classList?.contains('docs-right-sidebar__link-input')) {
         return;
       }
-      const hasInputSel = (activeEl.selectionStart ?? 0) !== (activeEl.selectionEnd ?? 0);
+      const start = activeEl.selectionStart ?? 0;
+      const end = activeEl.selectionEnd ?? 0;
+      const hasInputSel = start !== end;
+      if (hasInputSel) {
+        const blockEl = activeEl.closest?.('[data-block-id]');
+        const blockId = blockEl?.getAttribute?.('data-block-id') || this.focusedBlockId();
+        if (blockId) {
+          const range = { start, end, blockId };
+          this.selectedRange = range;
+          this.activeSelectionRange.set(range);
+        }
+      }
       this.hasTextSelection.set(hasInputSel);
-      if (!hasInputSel && !this.showLinkPrompt() && this.activeRightSidebar() === 'selection') {
+      if (!hasInputSel && !this.showLinkPrompt() && !this.showFontMenu() && this.activeRightSidebar() === 'selection') {
         this.dismissSelectionToolbar();
       }
       return;
@@ -2922,7 +3476,7 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
     const sel = window.getSelection();
     const hasSelection = !!sel && sel.toString().trim().length > 0;
     this.hasTextSelection.set(hasSelection);
-    if (!hasSelection && !this.showLinkPrompt() && this.activeRightSidebar() === 'selection') {
+    if (!hasSelection && !this.showLinkPrompt() && !this.showFontMenu() && this.activeRightSidebar() === 'selection') {
       this.dismissSelectionToolbar();
     }
   };
@@ -2942,7 +3496,7 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
       return this.draftCreatedSubject.asObservable();
     }
     this.isCreatingDraft = true;
-    const subject = new Subject<string>();
+    const subject = new ReplaySubject<string>(1);
     this.draftCreatedSubject = subject;
 
     this.docService.createDocument({ title: this.title() || 'Untitled story' }).subscribe({
@@ -3009,15 +3563,36 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
     }
   }
 
+  retryLoadDocument(): void {
+    const id = this.docId();
+    if (id) {
+      this.loadDocument(id);
+    }
+  }
+
   private loadDocument(id: string): void {
+    this.isInitialLoading.set(true);
+    this.loadError.set(null);
+
     this.docService.getDocument(id).subscribe({
       next: (doc) => {
+        this.isInitialLoading.set(false);
         this.title.set(doc.title || '');
         this.docStatus.set(doc.status || 'DRAFT');
         this.version.set(doc.version || 1);
 
         if (doc.blocks && doc.blocks.length > 0) {
-          this.blocks.set(doc.blocks);
+          this.blocks.set(
+            doc.blocks.map(b => {
+              if (b.type === 'code' && b.codeLanguage === 'typescript' && b.codeLanguageManual !== true) {
+                const detected = detectCodeLanguage(b.text);
+                if (detected !== 'typescript') {
+                  return { ...b, codeLanguage: 'auto' };
+                }
+              }
+              return b;
+            })
+          );
         } else if (doc.sections && doc.sections.length > 0) {
           const converted: DocBlock[] = [];
           for (const s of doc.sections) {
@@ -3034,15 +3609,39 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
         }
         this.ensureTrailingParagraph();
         this.saveState.set('saved');
+        setTimeout(() => this.onCanvasScroll(), 60);
       },
-      error: () => {
-        this.toast.error('Failed to load story');
+      error: (err) => {
+        this.isInitialLoading.set(false);
+        const msg = formatDocsErrorMessage(err, 'Could not load this story. Check your connection and try again.');
+        this.loadError.set(msg);
+        this.toast.error('Failed to load story', msg);
       }
     });
   }
 
+  readonly ensureSectionDocReady = (): Promise<string | null> => {
+    if (this.docId()) {
+      return Promise.resolve(this.docId());
+    }
+    return new Promise(resolve => {
+      this.ensureDraftCreated().subscribe({
+        next: id => resolve(id || null),
+        error: () => resolve(null)
+      });
+    });
+  };
+
+  setEditorPreviewViewport(vp: 'desktop' | 'tablet' | 'mobile'): void {
+    this.editorPreviewViewport.set(vp);
+    setTimeout(() => this.onCanvasScroll(), 60);
+  }
+
   setMode(newMode: 'edit' | 'preview'): void {
     if (this.mode() === newMode) return;
+    if (newMode === 'preview') {
+      this.discardImageCrop();
+    }
     this.mode.set(newMode);
     this.closePlusMenuImmediately();
     this.showLinkPrompt.set(false);
@@ -3053,6 +3652,8 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
     } else {
       this.ariaAnnouncement.set('Switched to preview mode');
     }
+    setTimeout(() => this.onCanvasScroll(), 0);
+    setTimeout(() => this.onCanvasScroll(), 100);
   }
 
   onPreviewCanvasClick(event: MouseEvent): void {
@@ -3087,6 +3688,12 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
   }
 
   onTitleKeyDown(event: KeyboardEvent): void {
+    const isTextEditKey =
+      (event.key.length === 1 || event.key === 'Enter' || event.key === 'Backspace' || event.key === 'Delete') &&
+      !event.ctrlKey && !event.metaKey && !event.altKey;
+    if (isTextEditKey) {
+      this.ensureTypingSnapshot();
+    }
     if (event.key === 'ArrowDown' && !event.shiftKey && !event.altKey && !event.ctrlKey && !event.metaKey) {
       const target = event.target as HTMLTextAreaElement | null;
       if (this.isCaretAtVerticalBoundary(target, 'down') && this.blocks().length > 0) {
@@ -3097,8 +3704,12 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
   }
 
   onBlockContentChange(): void {
+    this.outlineRevision.update(n => n + 1);
     this.ensureTrailingParagraph();
     this.triggerAutosave();
+    if (typeof requestAnimationFrame === 'function') {
+      requestAnimationFrame(() => this.onCanvasScroll());
+    }
   }
 
   onTitleFocus(): void {
@@ -3169,13 +3780,36 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
     }
   }
 
-  shouldShowPlusRow(blockId: string, idx: number): boolean {
-    if (this.mode() !== 'edit') return false;
-    const list = this.blocks();
-    return list.length > 0 && idx === list.length - 1 && list[idx]?.id === blockId;
+  shouldShowPlusRow(_blockId: string, _idx: number): boolean {
+    return false;
   }
 
-  isPlusVisible(blockId: string): boolean {
+  plusAnchorBlockId(): string {
+    const caretBlockId = this.lastCaret()?.blockId;
+    if (caretBlockId && this.blocks().some(b => b.id === caretBlockId)) {
+      return caretBlockId;
+    }
+    const focused = this.focusedBlockId();
+    if (focused && this.blocks().some(b => b.id === focused)) {
+      return focused;
+    }
+    const selected = this.selectedBlockId() || this.selectedBlockIds()[0];
+    if (selected && this.blocks().some(b => b.id === selected)) {
+      return selected;
+    }
+    return this.blocks()[this.blocks().length - 1]?.id || 'canvas';
+  }
+
+  captureCaret(event: Event, blockId: string, listItemIdx?: number): void {
+    const el = event.target as HTMLInputElement | HTMLTextAreaElement | null;
+    if (!el) return;
+    const val = el.value ?? '';
+    const start = el.selectionStart ?? val.length;
+    const end = el.selectionEnd ?? start;
+    this.lastCaret.set({ blockId, start, end, listItemIdx });
+  }
+
+  isPlusVisible(_blockId?: string): boolean {
     if (this.mode() !== 'edit') return false;
     if (this.isModalOpen()) return false;
     return true;
@@ -3204,33 +3838,44 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
     // Hover does not open or delay close
   }
 
-  openPlusMenu(blockId: string): void {
+  openPlusMenu(blockId?: string): void {
     this.clearPlusCloseTimer();
     this.isPlusClosing.set(false);
-    this.activePlusBlockId.set(blockId);
-    this.closeCategoryPromptImmediately();
+    this.activePlusBlockId.set(blockId || this.plusAnchorBlockId());
   }
 
   closePlusMenu(focusBtnId?: string): void {
-    if (!this.activePlusBlockId()) return;
+    if (!this.activePlusBlockId() || this.isPlusClosing()) return;
 
-    if (focusBtnId) {
+    if (focusBtnId && focusBtnId !== 'canvas') {
       this.focusedBlockId.set(focusBtnId);
     }
     this.isPlusClosing.set(true);
     this.clearPlusCloseTimer();
     this.plusCloseTimer = setTimeout(() => {
-      this.activePlusBlockId.set(null);
-      this.isPlusClosing.set(false);
-      if (focusBtnId && typeof document !== 'undefined') {
-        setTimeout(() => {
-          const plusBtn = document.querySelector<HTMLButtonElement>(
-            `.docs-editor-block[data-block-id="${focusBtnId}"] .docs-editor__plus-btn`
-          );
-          plusBtn?.focus();
-        }, 30);
-      }
-    }, 240);
+      this.finishPlusMenuClose(focusBtnId);
+    }, 540);
+  }
+
+  onQuickToolbarAnimationEnd(event: AnimationEvent): void {
+    if (event?.target && event?.currentTarget && event.target !== event.currentTarget) {
+      return;
+    }
+    if (this.isPlusClosing()) {
+      this.clearPlusCloseTimer();
+      this.finishPlusMenuClose();
+    }
+  }
+
+  private finishPlusMenuClose(focusBtnId?: string): void {
+    this.activePlusBlockId.set(null);
+    this.isPlusClosing.set(false);
+    if (focusBtnId && typeof document !== 'undefined') {
+      setTimeout(() => {
+        const plusBtn = document.querySelector<HTMLButtonElement>('.docs-editor__plus-dock .docs-editor__plus-btn');
+        plusBtn?.focus();
+      }, 20);
+    }
   }
 
   closePlusMenuImmediately(): void {
@@ -3243,40 +3888,227 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
     this.closePlusMenu(blockId);
   }
 
+  private createEmptyBlockOfType(type: DocBlockType): DocBlock {
+    return {
+      id: this.uid(),
+      type,
+      text: '',
+      items: type === 'bullet_list' || type === 'numbered_list' ? [''] : undefined,
+      codeLanguage: type === 'code' ? 'auto' : undefined,
+      calloutType: type === 'callout' ? 'info' : undefined,
+      layout: this.isMediaBlockType(type) ? 'full' : undefined,
+      tableData: type === 'table' ? {
+        headerRow: true,
+        rows: [['', '', ''], ['', '', ''], ['', '', '']],
+        alignments: ['left', 'left', 'left']
+      } : undefined
+    };
+  }
+
+  /**
+   * Inserts a block at the exact active text caret (splitting the surrounding text block
+   * if the cursor sits in the middle, or replacing an empty paragraph).
+   */
+  insertComponentAtCaret(
+    buildBlock: () => DocBlock,
+    anchorBlockId?: string,
+    caretSnapshot?: { blockId: string; start: number; end: number; listItemIdx?: number } | null
+  ): DocBlock {
+    this.pushHistorySnapshot();
+    const list = this.blocks();
+    const caret = caretSnapshot ?? this.lastCaret();
+    const effectiveAnchorId = caret?.blockId || anchorBlockId || this.focusedBlockId() || this.selectedBlockId();
+    const anchorIdx = effectiveAnchorId ? list.findIndex(b => b.id === effectiveAnchorId) : (list.length - 1);
+    const newBlock = buildBlock();
+
+    if (anchorIdx < 0 || list.length === 0) {
+      this.blocks.update(b => [...b, newBlock]);
+      return newBlock;
+    }
+
+    const anchor = list[anchorIdx];
+    const updatedList = [...list];
+
+    if (anchor.type === 'paragraph' && (!anchor.text || !anchor.text.trim())) {
+      updatedList.splice(anchorIdx, 1, newBlock);
+    } else if (
+      anchor.type === 'paragraph' ||
+      anchor.type === 'heading1' ||
+      anchor.type === 'heading2' ||
+      anchor.type === 'heading3' ||
+      anchor.type === 'quote' ||
+      anchor.type === 'callout'
+    ) {
+      const raw = anchor.text || '';
+      const hasCaretOnAnchor = caret?.blockId === anchor.id;
+      const start = hasCaretOnAnchor ? Math.max(0, Math.min(caret!.start, raw.length)) : raw.length;
+      const end = hasCaretOnAnchor ? Math.max(start, Math.min(caret!.end, raw.length)) : start;
+      const beforeRaw = raw.slice(0, start);
+      const afterRaw = raw.slice(end);
+      const before = beforeRaw.replace(/\n+$/, '');
+      const after = afterRaw.replace(/^\n+/, '');
+      const trimmedLead = afterRaw.length - after.length;
+
+      const beforeFormats = anchor.formats
+        ?.filter(f => f.start < before.length)
+        .map(f => ({ ...f, end: Math.min(f.end, before.length) }));
+      const afterShift = end + trimmedLead;
+      const afterFormats = anchor.formats
+        ?.filter(f => f.end > afterShift)
+        .map(f => ({
+          ...f,
+          start: Math.max(0, f.start - afterShift),
+          end: Math.max(0, f.end - afterShift)
+        }))
+        .filter(f => f.end > f.start);
+
+      const pieces: DocBlock[] = [];
+      if (before.length > 0) {
+        pieces.push({
+          ...anchor,
+          text: before,
+          formats: beforeFormats && beforeFormats.length > 0 ? beforeFormats : undefined
+        });
+      }
+      pieces.push(newBlock);
+      if (after.length > 0) {
+        pieces.push({
+          id: before.length === 0 ? anchor.id : this.uid(),
+          type: anchor.type === 'quote' || anchor.type === 'callout' ? anchor.type : 'paragraph',
+          text: after,
+          formats: afterFormats && afterFormats.length > 0 ? afterFormats : undefined
+        });
+      }
+      updatedList.splice(anchorIdx, 1, ...pieces);
+    } else {
+      updatedList.splice(anchorIdx + 1, 0, newBlock);
+    }
+
+    this.blocks.set(updatedList);
+    return newBlock;
+  }
+
   convertBlockAndClose(blockId: string, type: DocBlockType): void {
+    const caret = this.lastCaret();
     const block = this.blocks().find(b => b.id === blockId);
+
+    // Preserve single-line empty-paragraph replacement; split mid-text when caret is captured inside text
     if (block && block.type === 'paragraph' && (!block.text || !block.text.trim()) && type !== 'paragraph') {
       this.convertBlock(blockId, type);
       this.focusedBlockId.set(blockId);
     } else {
-      const idx = this.blocks().findIndex(b => b.id === blockId);
-      const newBlock: DocBlock = {
-        id: this.uid(),
-        type: type,
-        text: '',
-        items: type === 'bullet_list' || type === 'numbered_list' ? [''] : undefined,
-        codeLanguage: type === 'code' ? 'typescript' : undefined,
-        calloutType: type === 'callout' ? 'info' : undefined,
-        tableData: type === 'table' ? {
-          headerRow: true,
-          rows: [['', '', ''], ['', '', ''], ['', '', '']],
-          alignments: ['left', 'left', 'left']
-        } : undefined
-      };
-      if (idx >= 0) {
-        this.insertBlockAfter(idx, newBlock);
+      const inserted = this.insertComponentAtCaret(
+        () => this.createEmptyBlockOfType(type),
+        blockId,
+        caret?.blockId === blockId ? caret : null
+      );
+      if (this.isNonTextBlock(inserted.type)) {
+        this.selectBlock(inserted.id);
+        this.focusBlockElement(inserted.id);
       } else {
-        this.blocks.update(list => [...list, newBlock]);
+        this.focusedBlockId.set(inserted.id);
+        this.focusFirstInputInBlock(inserted.id);
       }
-      this.focusedBlockId.set(newBlock.id);
     }
     this.closePlusMenuImmediately();
     this.triggerAutosave();
   }
 
+  private isEmptyParagraphBlock(block: DocBlock | undefined): boolean {
+    return !!block && block.type === 'paragraph' && !(block.text || '').trim();
+  }
+
+  shouldShowBetweenPrompt(idx: number, position: 'top' | 'bottom'): boolean {
+    const list = this.blocks();
+    const block = list[idx];
+    if (!block) return false;
+    if (position === 'top') {
+      return idx === 0 && !this.isEmptyParagraphBlock(block);
+    }
+    if (idx >= list.length - 1) return false;
+    if (this.isMediaBlockType(block.type) && (block.layout === 'two_up' || block.layout === 'three_up' || block.layout === 'gallery')) {
+      return false;
+    }
+    return !this.isEmptyParagraphBlock(block) && !this.isEmptyParagraphBlock(list[idx + 1]);
+  }
+
+  isTrailingBlockFocusedEmptyParagraph(): boolean {
+    const list = this.blocks();
+    const last = list[list.length - 1];
+    return this.isEmptyParagraphBlock(last) && this.focusedBlockId() === last.id;
+  }
+
+  onCanvasTailClick(event?: MouseEvent): void {
+    event?.stopPropagation();
+    this.closePlusMenuImmediately();
+    this.isMenuOpen.set(false);
+    this.showLinkPrompt.set(false);
+    if (this.activeRightSidebar()) {
+      this.closeRightSidebar();
+    }
+    this.activateTailEditorCursor();
+  }
+
+  private activateTailEditorCursor(): void {
+    this.selectedBlockId.set(null);
+    this.selectedBlockIds.set([]);
+    const list = this.blocks();
+    const last = list[list.length - 1];
+
+    if (this.isEmptyParagraphBlock(last)) {
+      this.focusedBlockId.set(last.id);
+      this.lastCaret.set({ blockId: last.id, start: 0, end: 0 });
+      this.focusEditableBlockEdge(last.id, 'end');
+      return;
+    }
+
+    const p = this.createEmptyParagraph();
+    this.blocks.update(b => [...b, p]);
+    this.focusedBlockId.set(p.id);
+    this.lastCaret.set({ blockId: p.id, start: 0, end: 0 });
+    this.focusEditableBlockEdge(p.id, 'start');
+  }
+
+  private focusHorizontallyAlignedBlock(clientX: number, clientY: number): boolean {
+    if (typeof document === 'undefined' || !Number.isFinite(clientY)) return false;
+
+    const titleEl = document.querySelector('.docs-editor__title-container') as HTMLElement | null;
+    if (titleEl && typeof titleEl.getBoundingClientRect === 'function') {
+      const tRect = titleEl.getBoundingClientRect();
+      if (tRect.height > 0 && clientY >= tRect.top && clientY <= tRect.bottom) {
+        this.selectedBlockId.set(null);
+        this.selectedBlockIds.set([]);
+        this.focusTitleAtEnd();
+        return true;
+      }
+    }
+
+    const list = this.blocks();
+    const blockEls = Array.from(document.querySelectorAll('.docs-editor-block')) as HTMLElement[];
+    for (const el of blockEls) {
+      if (typeof el.getBoundingClientRect !== 'function') continue;
+      const rect = el.getBoundingClientRect();
+      if (rect.height > 0 && clientY >= rect.top && clientY <= rect.bottom) {
+        const blockId = el.getAttribute('data-block-id');
+        const block = blockId ? list.find(b => b.id === blockId) : undefined;
+        if (block && !this.isNonTextBlock(block.type)) {
+          const edge: 'start' | 'end' = Number.isFinite(clientX) && clientX < rect.left ? 'start' : 'end';
+          const textLen = (block.text || '').length;
+          const pos = edge === 'start' ? 0 : textLen;
+          this.selectedBlockId.set(null);
+          this.selectedBlockIds.set([]);
+          this.focusedBlockId.set(block.id);
+          this.lastCaret.set({ blockId: block.id, start: pos, end: pos });
+          this.focusEditableBlockEdge(block.id, edge);
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
   onCanvasBackgroundClick(event: MouseEvent): void {
     this.closePlusMenuImmediately();
-    this.closeCategoryPrompt(false);
     this.isMenuOpen.set(false);
     const target = event.target as HTMLElement | null;
     const inBlockOrSidebar = target?.closest?.('.docs-editor-block') || target?.closest?.('.docs-editor__right-sidebar');
@@ -3285,6 +4117,26 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
     } else {
       this.showLinkPrompt.set(false);
     }
+
+    if (
+      !target ||
+      target.closest?.('.docs-editor-block') ||
+      target.closest?.('.docs-editor__title-container') ||
+      target.closest?.('.docs-editor__right-sidebar') ||
+      target.closest?.('.docs-editor__plus-dock') ||
+      target.closest?.('.docs-editor__outline-panel') ||
+      target.closest?.('.docs-editor__zoom-bar') ||
+      target.closest?.('.docs-editor__between-slot')
+    ) {
+      return;
+    }
+
+    if (this.focusHorizontallyAlignedBlock(event.clientX, event.clientY)) {
+      return;
+    }
+
+    // Anywhere in the empty canvas below sections/blocks acts immediately as an editor
+    this.activateTailEditorCursor();
   }
 
   togglePlusMenu(blockId: string, event?: Event): void {
@@ -3356,55 +4208,65 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
     const block = this.blocks().find(b => b.id === blockId);
     if (!block) return;
 
-    // 1. Block prefix markdown conversions
-    if (text.startsWith('# ')) {
-      block.type = 'heading1';
-      block.text = text.slice(2);
-      this.onBlockContentChange();
-      return;
-    }
-    if (text.startsWith('## ')) {
-      block.type = 'heading2';
-      block.text = text.slice(3);
-      this.onBlockContentChange();
-      return;
-    }
-    if (text.startsWith('### ')) {
-      block.type = 'heading3';
-      block.text = text.slice(4);
-      this.onBlockContentChange();
-      return;
-    }
-    if (text.startsWith('> ')) {
-      block.type = 'quote';
-      block.text = text.slice(2);
-      this.onBlockContentChange();
-      return;
-    }
-    if (text.startsWith('- ') || text.startsWith('* ')) {
-      block.type = 'bullet_list';
-      block.text = '';
-      block.items = [text.slice(2)];
-      this.onBlockContentChange();
-      return;
-    }
-    if (/^1\.\s/.test(text)) {
-      block.type = 'numbered_list';
-      block.text = '';
-      block.items = [text.replace(/^1\.\s/, '')];
-      this.onBlockContentChange();
-      return;
-    }
-    if (text.startsWith('```')) {
-      block.type = 'code';
-      block.text = text.replace(/^```\w*\s*/, '');
-      this.onBlockContentChange();
-      return;
+    // 1. Single-line block prefix markdown conversions only (multi-line pastes are split by onTextBlockPaste)
+    if (!text.includes('\n')) {
+      if (text.startsWith('# ')) {
+        this.pushHistorySnapshot();
+        block.type = 'heading1';
+        block.text = text.slice(2);
+        this.onBlockContentChange();
+        return;
+      }
+      if (text.startsWith('## ')) {
+        this.pushHistorySnapshot();
+        block.type = 'heading2';
+        block.text = text.slice(3);
+        this.onBlockContentChange();
+        return;
+      }
+      if (text.startsWith('### ')) {
+        this.pushHistorySnapshot();
+        block.type = 'heading3';
+        block.text = text.slice(4);
+        this.onBlockContentChange();
+        return;
+      }
+      if (text.startsWith('> ')) {
+        this.pushHistorySnapshot();
+        block.type = 'quote';
+        block.text = text.slice(2);
+        this.onBlockContentChange();
+        return;
+      }
+      if (text.startsWith('- ') || text.startsWith('* ')) {
+        this.pushHistorySnapshot();
+        block.type = 'bullet_list';
+        block.text = '';
+        block.items = [text.slice(2)];
+        this.onBlockContentChange();
+        return;
+      }
+      if (/^1\.\s/.test(text)) {
+        this.pushHistorySnapshot();
+        block.type = 'numbered_list';
+        block.text = '';
+        block.items = [text.replace(/^1\.\s/, '')];
+        this.onBlockContentChange();
+        return;
+      }
+      if (text.startsWith('```')) {
+        this.pushHistorySnapshot();
+        block.type = 'code';
+        block.text = text.replace(/^```\w*\s*/, '');
+        this.onBlockContentChange();
+        return;
+      }
     }
 
     // 2. Inline Markdown conversions without literal markers
     const boldMatch = text.match(/\*\*([^*]+)\*\*/);
     if (boldMatch && boldMatch.index !== undefined) {
+      this.pushHistorySnapshot();
       const start = boldMatch.index;
       const inner = boldMatch[1];
       const end = start + inner.length;
@@ -3417,6 +4279,7 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
 
     const italicMatch = text.match(/\*([^*]+)\*/);
     if (italicMatch && italicMatch.index !== undefined && !text.includes('**')) {
+      this.pushHistorySnapshot();
       const start = italicMatch.index;
       const inner = italicMatch[1];
       const end = start + inner.length;
@@ -3429,6 +4292,7 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
 
     const codeMatch = text.match(/`([^`]+)`/);
     if (codeMatch && codeMatch.index !== undefined) {
+      this.pushHistorySnapshot();
       const start = codeMatch.index;
       const inner = codeMatch[1];
       const end = start + inner.length;
@@ -3442,7 +4306,296 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
     this.onBlockContentChange();
   }
 
-  convertBlock(blockId: string, newType: DocBlockType): void {
+  private extractInlineFormats(raw: string): { text: string; formats?: BlockTextFormat[] } {
+    const formats: BlockTextFormat[] = [];
+    let out = '';
+    let i = 0;
+    const tokenPattern = /(`[^`\n]+`|\*\*[^*\n]+\*\*|~~[^~\n]+~~|==[^=\n]+==|\[[^\]\n]+\]\((?:https?:\/\/|mailto:)[^)\s\n]+\)|\*[^*\s\n](?:[^*\n]*[^*\s\n])?\*)/g;
+
+    let match: RegExpExecArray | null;
+    while ((match = tokenPattern.exec(raw)) !== null) {
+      if (match.index > i) {
+        out += raw.slice(i, match.index);
+      }
+      const token = match[0];
+      const start = out.length;
+      if (token.startsWith('`')) {
+        const inner = token.slice(1, -1);
+        out += inner;
+        formats.push({ start, end: out.length, type: 'code' });
+      } else if (token.startsWith('**')) {
+        const inner = token.slice(2, -2);
+        out += inner;
+        formats.push({ start, end: out.length, type: 'bold' });
+      } else if (token.startsWith('~~')) {
+        const inner = token.slice(2, -2);
+        out += inner;
+        formats.push({ start, end: out.length, type: 'strikethrough' });
+      } else if (token.startsWith('==')) {
+        const inner = token.slice(2, -2);
+        out += inner;
+        formats.push({ start, end: out.length, type: 'highlight' });
+      } else if (token.startsWith('[')) {
+        const linkMatch = token.match(/^\[([^\]\n]+)\]\(([^)\s\n]+)\)$/);
+        if (linkMatch) {
+          out += linkMatch[1];
+          formats.push({ start, end: out.length, type: 'link', url: linkMatch[2] });
+        } else {
+          out += token;
+        }
+      } else if (token.startsWith('*')) {
+        const inner = token.slice(1, -1);
+        out += inner;
+        formats.push({ start, end: out.length, type: 'italic' });
+      }
+      i = match.index + token.length;
+    }
+
+    if (i < raw.length) {
+      out += raw.slice(i);
+    }
+
+    return formats.length > 0 ? { text: out, formats } : { text: out };
+  }
+
+  parsePastedContentToBlocks(rawText: string): DocBlock[] {
+    const normalized = rawText.replace(/\r\n?/g, '\n');
+    const lines = normalized.split('\n');
+    const result: DocBlock[] = [];
+    let i = 0;
+
+    const isBlockStarter = (line: string): boolean => {
+      return (
+        /^\s*```/.test(line) ||
+        /^\s*(?:-{3,}|\*{3,}|_{3,})\s*$/.test(line) ||
+        /^#{1,6}\s+/.test(line) ||
+        /^>\s?/.test(line) ||
+        /^\s*[-*+]\s+/.test(line) ||
+        /^\s*\d+[.)]\s+/.test(line)
+      );
+    };
+
+    while (i < lines.length) {
+      const line = lines[i];
+      if (!line.trim()) {
+        i++;
+        continue;
+      }
+
+      const fenceMatch = line.match(/^\s*```(.*)$/);
+      if (fenceMatch) {
+        const lang = fenceMatch[1].trim() || 'text';
+        i++;
+        const codeLines: string[] = [];
+        while (i < lines.length && !/^\s*```\s*$/.test(lines[i])) {
+          codeLines.push(lines[i]);
+          i++;
+        }
+        if (i < lines.length && /^\s*```\s*$/.test(lines[i])) {
+          i++;
+        }
+        result.push({
+          id: this.uid(),
+          type: 'code',
+          codeLanguage: lang,
+          text: codeLines.join('\n')
+        });
+        continue;
+      }
+
+      if (/^\s*(?:-{3,}|\*{3,}|_{3,})\s*$/.test(line)) {
+        result.push({ id: this.uid(), type: 'divider' });
+        i++;
+        continue;
+      }
+
+      const headingMatch = line.match(/^(#{1,6})\s+(.+)$/);
+      if (headingMatch) {
+        const level = headingMatch[1].length;
+        const type: DocBlockType = level === 1 ? 'heading1' : level === 2 ? 'heading2' : 'heading3';
+        const parsed = this.extractInlineFormats(headingMatch[2].trimEnd());
+        result.push({ id: this.uid(), type, text: parsed.text, formats: parsed.formats });
+        i++;
+        continue;
+      }
+
+      if (/^>\s?/.test(line)) {
+        const quoteLines: string[] = [];
+        while (i < lines.length && /^>\s?/.test(lines[i])) {
+          quoteLines.push(lines[i].replace(/^>\s?/, ''));
+          i++;
+        }
+        const parsed = this.extractInlineFormats(quoteLines.join('\n'));
+        result.push({ id: this.uid(), type: 'quote', text: parsed.text, formats: parsed.formats });
+        continue;
+      }
+
+      const bulletMatch = line.match(/^(\s*)[-*+]\s+(.*)$/);
+      if (bulletMatch) {
+        const items: string[] = [];
+        const itemLevels: number[] = [];
+        while (i < lines.length) {
+          const m = lines[i].match(/^(\s*)[-*+]\s+(.*)$/);
+          if (!m) break;
+          items.push(this.extractInlineFormats(m[2]).text);
+          itemLevels.push(Math.min(5, Math.floor(m[1].length / 2)));
+          i++;
+        }
+        result.push({ id: this.uid(), type: 'bullet_list', items, itemLevels });
+        continue;
+      }
+
+      const numberedMatch = line.match(/^(\s*)\d+[.)]\s+(.*)$/);
+      if (numberedMatch) {
+        const items: string[] = [];
+        const itemLevels: number[] = [];
+        while (i < lines.length) {
+          const m = lines[i].match(/^(\s*)\d+[.)]\s+(.*)$/);
+          if (!m) break;
+          items.push(this.extractInlineFormats(m[2]).text);
+          itemLevels.push(Math.min(5, Math.floor(m[1].length / 2)));
+          i++;
+        }
+        result.push({ id: this.uid(), type: 'numbered_list', items, itemLevels });
+        continue;
+      }
+
+      const paraLines: string[] = [];
+      while (i < lines.length && lines[i].trim() !== '' && !isBlockStarter(lines[i])) {
+        paraLines.push(lines[i]);
+        i++;
+      }
+      const parsed = this.extractInlineFormats(paraLines.join('\n'));
+      result.push({ id: this.uid(), type: 'paragraph', text: parsed.text, formats: parsed.formats });
+    }
+
+    return result;
+  }
+
+  onTextBlockPaste(event: ClipboardEvent, blockId: string, blockIndex: number, listItemIdx?: number): void {
+    const clipboard = event.clipboardData;
+    if (!clipboard) return;
+    if (clipboard.files && Array.from(clipboard.files).some(f => f.type.startsWith('image/'))) {
+      return;
+    }
+
+    const rawText = clipboard.getData('text/plain') || '';
+    if (!rawText) return;
+
+    const currentBlock = this.blocks().find(b => b.id === blockId);
+    if (!currentBlock || currentBlock.type === 'code') return;
+
+    const parsedBlocks = this.parsePastedContentToBlocks(rawText);
+    if (parsedBlocks.length === 0) return;
+
+    const isMultiLine = rawText.includes('\n');
+    const isDifferentSingleBlock = parsedBlocks.length === 1 && parsedBlocks[0].type !== 'paragraph' && parsedBlocks[0].type !== currentBlock.type;
+    if (!isMultiLine && parsedBlocks.length === 1 && !isDifferentSingleBlock) {
+      return;
+    }
+
+    event.preventDefault();
+    this.pushHistorySnapshot();
+
+    const target = event.target as HTMLTextAreaElement | HTMLInputElement | null;
+    const isListBlock = (currentBlock.type === 'bullet_list' || currentBlock.type === 'numbered_list') && listItemIdx !== undefined;
+    const currentValue = isListBlock
+      ? (currentBlock.items?.[listItemIdx!] ?? '')
+      : (currentBlock.text ?? '');
+    const start = target?.selectionStart ?? currentValue.length;
+    const end = target?.selectionEnd ?? start;
+    const before = currentValue.slice(0, start);
+    const after = currentValue.slice(end);
+
+    const list = this.blocks();
+    const safeIdx = blockIndex >= 0 && list[blockIndex]?.id === blockId ? blockIndex : list.findIndex(b => b.id === blockId);
+    if (safeIdx < 0) return;
+
+    const updatedList = [...list];
+    let replaceCount = 0;
+    const toInsert: DocBlock[] = [];
+
+    if (isListBlock) {
+      const items = [...(currentBlock.items || [''])];
+      const levels = [...(currentBlock.itemLevels || items.map(() => 0))];
+      const idxInList = listItemIdx!;
+      const hasBeforeItems = idxInList > 0 || before.trim().length > 0;
+      const hasAfterItems = idxInList < items.length - 1 || after.trim().length > 0;
+
+      if (hasBeforeItems) {
+        const beforeItems = items.slice(0, idxInList + (before.trim().length > 0 ? 1 : 0));
+        if (before.trim().length > 0) beforeItems[idxInList] = before;
+        const beforeLevels = levels.slice(0, beforeItems.length);
+        toInsert.push({ ...currentBlock, items: beforeItems, itemLevels: beforeLevels });
+      }
+
+      toInsert.push(...parsedBlocks);
+
+      if (hasAfterItems) {
+        const afterStart = after.trim().length > 0 ? idxInList : idxInList + 1;
+        const afterItems = items.slice(afterStart);
+        if (after.trim().length > 0) afterItems[0] = after.replace(/^\n+/, '');
+        const afterLevels = levels.slice(afterStart);
+        toInsert.push({
+          ...currentBlock,
+          id: hasBeforeItems ? this.uid() : currentBlock.id,
+          items: afterItems,
+          itemLevels: afterLevels
+        });
+      }
+      replaceCount = 1;
+    } else {
+      const trimmedBefore = before.replace(/\n+$/, '');
+      const trimmedAfter = after.replace(/^\n+/, '');
+
+      if (!trimmedBefore && !trimmedAfter) {
+        toInsert.push(...parsedBlocks);
+        replaceCount = 1;
+      } else {
+        replaceCount = 1;
+        if (trimmedBefore) {
+          const keptFormats = currentBlock.formats?.filter(f => f.start < trimmedBefore.length).map(f => ({
+            ...f,
+            end: Math.min(f.end, trimmedBefore.length)
+          }));
+          toInsert.push({
+            ...currentBlock,
+            text: trimmedBefore,
+            formats: keptFormats && keptFormats.length > 0 ? keptFormats : undefined
+          });
+        }
+        toInsert.push(...parsedBlocks);
+        if (trimmedAfter) {
+          toInsert.push({
+            id: this.uid(),
+            type: !trimmedBefore ? currentBlock.type : 'paragraph',
+            text: trimmedAfter
+          });
+        }
+      }
+    }
+
+    updatedList.splice(safeIdx, replaceCount, ...toInsert);
+    this.blocks.set(updatedList);
+
+    const lastInserted = parsedBlocks[parsedBlocks.length - 1];
+    if (lastInserted) {
+      if (!this.isNonTextBlock(lastInserted.type)) {
+        this.focusedBlockId.set(lastInserted.id);
+        this.focusEditableBlockEdge(lastInserted.id, 'end');
+      } else {
+        this.selectBlock(lastInserted.id);
+        this.focusBlockElement(lastInserted.id);
+      }
+    }
+
+    this.triggerAutosave();
+  }
+
+  convertBlock(blockId: string, newType: DocBlockType, recordHistory = true): void {
+    if (recordHistory) {
+      this.pushHistorySnapshot();
+    }
     this.blocks.update(list =>
       list.map(b => {
         if (b.id !== blockId) return b;
@@ -3451,7 +4604,7 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
           type: newType,
           items: newType === 'bullet_list' || newType === 'numbered_list' ? (b.items || ['']) : undefined,
           calloutType: newType === 'callout' ? 'info' : undefined,
-          codeLanguage: newType === 'code' ? 'typescript' : undefined,
+          codeLanguage: newType === 'code' ? 'auto' : undefined,
           tableData: newType === 'table' ? (b.tableData || {
             headerRow: true,
             rows: [['', '', ''], ['', '', ''], ['', '', '']],
@@ -3487,6 +4640,22 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
   onBlockKeyDown(blockId: string, index: number, event: KeyboardEvent): void {
     const block = this.blocks()[index];
     if (!block) return;
+
+    if (block.type === 'code') {
+      const isMod = event.ctrlKey || event.metaKey;
+      if (isMod && event.key.toLowerCase() === 'a') {
+        event.stopPropagation();
+        return;
+      }
+      if (this.handleCodeBlockKeyDown(block, event)) {
+        return;
+      }
+    }
+
+    // Record pre-typing burst snapshot for printable / Enter edits so Ctrl+Z / Ctrl+Y integrates cleanly
+    if ((event.key.length === 1 || event.key === 'Enter') && !event.ctrlKey && !event.metaKey && !event.altKey) {
+      this.ensureTypingSnapshot();
+    }
 
     // Markdown shortcut check on space key
     if (event.key === ' ' && block.type === 'paragraph' && block.text) {
@@ -3848,16 +5017,123 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
     });
   }
 
-  moveBlock(index: number, direction: -1 | 1): void {
-    const targetIdx = index + direction;
-    if (targetIdx < 0 || targetIdx >= this.blocks().length) return;
-    this.blocks.update(list => {
-      const copy = [...list];
-      const item = copy.splice(index, 1)[0];
-      copy.splice(targetIdx, 0, item);
+  onBlockWorkFocusIn(blockId: string): void {
+    if (this.isShiftPointerDown) return;
+    if (this.focusedBlockId() !== blockId) {
+      this.focusedBlockId.set(blockId);
+    }
+  }
+
+  insertEditorBlockAt(insertIndex: number, event?: Event): void {
+    event?.stopPropagation();
+    const list = this.blocks();
+    const clampedIndex = Math.max(0, Math.min(insertIndex, list.length));
+
+    this.pushHistorySnapshot();
+    const newBlock = this.createEmptyParagraph();
+    this.blocks.update(prev => {
+      const copy = [...prev];
+      copy.splice(clampedIndex, 0, newBlock);
       return copy;
     });
-    this.triggerAutosave();
+
+    if (this.lastInsertedEditorBlockTimer) {
+      clearTimeout(this.lastInsertedEditorBlockTimer);
+    }
+    this.lastInsertedEditorBlockId.set(newBlock.id);
+    this.lastInsertedEditorBlockTimer = setTimeout(() => {
+      this.lastInsertedEditorBlockTimer = null;
+      if (this.lastInsertedEditorBlockId() === newBlock.id) {
+        this.lastInsertedEditorBlockId.set(null);
+      }
+    }, 340);
+
+    this.selectedBlockId.set(null);
+    this.selectedBlockIds.set([]);
+    this.closePlusMenuImmediately();
+    if (this.activeRightSidebar() === 'element') {
+      this.triggerRightSidebarClose(true);
+    }
+
+    this.focusedBlockId.set(newBlock.id);
+    this.lastCaret.set({ blockId: newBlock.id, start: 0, end: 0 });
+    this.focusEditableBlockEdge(newBlock.id, 'start');
+    this.onBlockContentChange();
+  }
+
+  insertTextBlockFromQuickToolbar(anchorBlockId: string): void {
+    const list = this.blocks();
+    const targetId = anchorBlockId && list.some(b => b.id === anchorBlockId)
+      ? anchorBlockId
+      : (this.lastCaret()?.blockId || anchorBlockId);
+    const anchorIdx = list.findIndex(b => b.id === targetId);
+    const insertIdx = anchorIdx >= 0 ? anchorIdx + 1 : list.length;
+    this.insertEditorBlockAt(insertIdx);
+  }
+
+  private getBlocksContainer(): HTMLElement | null {
+    if (typeof document === 'undefined') return null;
+    const root = this.hostEl?.nativeElement;
+    return (root?.querySelector('.docs-editor__blocks-list') ?? document.querySelector('.docs-editor__blocks-list')) as HTMLElement | null;
+  }
+
+  onSectionHandlePointerDown(blockId: string, event: PointerEvent): void {
+    const container = this.getBlocksContainer();
+    const draggedEl = container?.querySelector(`[data-block-id="${blockId}"]`) as HTMLElement | null;
+    if (!container || !draggedEl) return;
+
+    startLivePointerDrag({
+      event,
+      container,
+      itemSelector: '.docs-editor-block',
+      draggedEl,
+      getIndex: () => this.blocks().findIndex(b => b.id === blockId),
+      onBeforeFirstMove: () => this.pushHistorySnapshot(),
+      onMove: (fromIndex, toIndex) => {
+        this.blocks.update(list => {
+          const copy = [...list];
+          const [moved] = copy.splice(fromIndex, 1);
+          if (!moved) return list;
+          copy.splice(toIndex, 0, moved);
+          return copy;
+        });
+        this.triggerAutosave();
+      }
+    });
+  }
+
+  onSectionHandleKeyDown(blockId: string, event: KeyboardEvent): void {
+    if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
+    event.preventDefault();
+    if (event.key === 'ArrowUp') this.moveBlockUp(blockId);
+    else this.moveBlockDown(blockId);
+    if (typeof requestAnimationFrame === 'function') {
+      requestAnimationFrame(() => {
+        const handle = this.getBlocksContainer()?.querySelector(`[data-block-id="${blockId}"] .tdb-drag-handle`) as HTMLElement | null;
+        handle?.focus();
+      });
+    }
+  }
+
+  moveBlock(index: number, direction: -1 | 1): void {
+    const targetIdx = index + direction;
+    const list = this.blocks();
+    if (targetIdx < 0 || targetIdx >= list.length) return;
+    const movedId = list[index].id;
+    runFlipReorder(
+      this.getBlocksContainer(),
+      '.docs-editor-block',
+      () => {
+        this.blocks.update(cur => {
+          const copy = [...cur];
+          const item = copy.splice(index, 1)[0];
+          copy.splice(targetIdx, 0, item);
+          return copy;
+        });
+        this.triggerAutosave();
+      },
+      { movedSelector: `[data-block-id="${movedId}"]` }
+    );
   }
 
   cycleLayout(blockId: string): void {
@@ -3873,22 +5149,6 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
     this.triggerAutosave();
   }
 
-  getActiveMediaLayout(): MediaLayout {
-    const focusedId = this.focusedBlockId();
-    if (!focusedId) return 'inset';
-    const block = this.blocks().find(b => b.id === focusedId);
-    return block?.layout || 'inset';
-  }
-
-  setActiveMediaLayout(layout: MediaLayout): void {
-    const focusedId = this.focusedBlockId();
-    if (!focusedId) return;
-    this.blocks.update(list =>
-      list.map(b => b.id === focusedId ? { ...b, layout } : b)
-    );
-    this.triggerAutosave();
-  }
-
   cycleActiveMediaLayout(): void {
     const focusedId = this.focusedBlockId();
     if (focusedId) {
@@ -3896,37 +5156,21 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
     }
   }
 
-  getActiveCodeLanguage(): string {
-    const focusedId = this.focusedBlockId();
-    if (!focusedId) return 'typescript';
-    const block = this.blocks().find(b => b.id === focusedId);
-    return block?.codeLanguage || 'typescript';
-  }
-
-  setActiveCodeLanguage(lang: string): void {
-    const focusedId = this.focusedBlockId();
-    if (!focusedId) return;
-    this.blocks.update(list =>
-      list.map(b => b.id === focusedId ? { ...b, codeLanguage: lang } : b)
-    );
-    this.triggerAutosave();
-  }
-
   copyActiveCodeBlock(): void {
     const focusedId = this.focusedBlockId();
     if (!focusedId) return;
     const block = this.blocks().find(b => b.id === focusedId);
     if (block && block.text) {
-      navigator.clipboard.writeText(block.text).then(() => {
-        this.toast.success('Code copied to clipboard');
+      void writeTextToClipboard(block.text).then((ok) => {
+        if (ok) this.toast.success('Code copied to clipboard');
       });
     }
   }
 
   copyCode(code: string, blockId: string, event: MouseEvent): void {
-    event.stopPropagation();
+    event.stopPropagation?.();
     if (!code) return;
-    navigator.clipboard.writeText(code).then(() => {
+    const markCopied = () => {
       this.copiedBlockId.set(blockId);
       this.toast.success('Code copied to clipboard');
       setTimeout(() => {
@@ -3934,7 +5178,407 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
           this.copiedBlockId.set(null);
         }
       }, 2000);
+    };
+    const isInsecureOrigin = typeof window !== 'undefined' && window.isSecureContext === false;
+    if (!isInsecureOrigin && typeof navigator !== 'undefined' && typeof navigator.clipboard?.writeText === 'function') {
+      navigator.clipboard.writeText(code).then(markCopied, () => {
+        if (execCommandCopyFallback(code)) markCopied();
+      });
+    } else if (execCommandCopyFallback(code)) {
+      markCopied();
+    }
+  }
+
+  readonly codeLanguageOptions = CODE_LANGUAGE_OPTIONS;
+  readonly openCodeLangBlockId = signal<string | null>(null);
+  readonly codeLangActiveIndex = signal<number>(0);
+  readonly codeLangMenuUpward = signal<boolean>(false);
+  private readonly codeHighlightCache: Map<string, CodeHighlightBlockCache> = createCodeLineHighlightCache();
+  private codeLangTypeahead = '';
+  private codeLangTypeaheadTimer: ReturnType<typeof setTimeout> | null = null;
+
+  getCodeLanguageSelection(block: DocBlock): string {
+    return normalizeCodeLanguage(block.codeLanguage);
+  }
+
+  getDetectedCodeLanguageLabel(text?: string): string {
+    return getCodeLanguageLabel(detectCodeLanguage(text));
+  }
+
+  getCodeLanguageLabelValue(lang?: string): string {
+    return getCodeLanguageLabel(lang);
+  }
+
+  getCodeTriggerLabel(block: DocBlock): string {
+    if (!isExplicitCodeLanguage(block.codeLanguage)) {
+      const detected = detectCodeLanguage(block.text);
+      return detected === 'plaintext' ? 'Auto' : getCodeLanguageLabel(detected);
+    }
+    return getCodeLanguageLabel(block.codeLanguage);
+  }
+
+  isCodeLanguageOptionSelected(block: DocBlock, optionValue: string): boolean {
+    if (isExplicitCodeLanguage(block.codeLanguage)) {
+      return normalizeCodeLanguage(block.codeLanguage) === optionValue;
+    }
+    const detected = detectCodeLanguage(block.text);
+    return detected && detected !== 'plaintext' ? optionValue === detected : optionValue === 'auto';
+  }
+
+  toggleCodeLanguageMenu(blockId: string, event?: MouseEvent): void {
+    event?.stopPropagation();
+    if (this.openCodeLangBlockId() === blockId) {
+      this.closeCodeLanguageMenu(false);
+      return;
+    }
+    const blk = this.blocks().find(b => b.id === blockId);
+    const curVal = blk
+      ? (isExplicitCodeLanguage(blk.codeLanguage)
+          ? normalizeCodeLanguage(blk.codeLanguage)
+          : (detectCodeLanguage(blk.text) !== 'plaintext' ? detectCodeLanguage(blk.text) : 'auto'))
+      : 'auto';
+    const idx = Math.max(0, this.codeLanguageOptions.findIndex(o => o.value === curVal));
+    this.codeLangActiveIndex.set(idx);
+    this.updateCodeLangMenuPlacement(blockId);
+    this.openCodeLangBlockId.set(blockId);
+
+    if (typeof document !== 'undefined' && typeof document.querySelector === 'function') {
+      setTimeout(() => {
+        const menu = document.querySelector<HTMLElement>(`[data-code-lang-menu="${blockId}"]`);
+        menu?.focus?.();
+      }, 0);
+    }
+  }
+
+  closeCodeLanguageMenu(restoreTriggerFocus = false): void {
+    const prevId = this.openCodeLangBlockId();
+    this.openCodeLangBlockId.set(null);
+    this.codeLangMenuUpward.set(false);
+    this.codeLangTypeahead = '';
+    if (this.codeLangTypeaheadTimer) {
+      clearTimeout(this.codeLangTypeaheadTimer);
+      this.codeLangTypeaheadTimer = null;
+    }
+    if (restoreTriggerFocus && prevId && typeof document !== 'undefined' && typeof document.querySelector === 'function') {
+      setTimeout(() => {
+        const trigger = document.querySelector<HTMLElement>(`[data-code-lang-trigger="${prevId}"]`);
+        trigger?.focus?.();
+      }, 0);
+    }
+  }
+
+  private updateCodeLangMenuPlacement(blockId: string): void {
+    if (typeof document === 'undefined' || typeof document.querySelector !== 'function') return;
+    const trigger = document.querySelector(`[data-code-lang-trigger="${blockId}"]`);
+    const viewport = document.querySelector('.docs-editor__viewport');
+    if (!trigger || !viewport) {
+      this.codeLangMenuUpward.set(false);
+      return;
+    }
+    const tRect = trigger.getBoundingClientRect();
+    const vRect = viewport.getBoundingClientRect();
+    this.codeLangMenuUpward.set(tRect.bottom + 252 > vRect.bottom && tRect.top - 252 >= vRect.top);
+  }
+
+  selectCodeLanguage(blockId: string, language: string): void {
+    this.onCodeLanguageChange(blockId, language);
+    this.closeCodeLanguageMenu(true);
+  }
+
+  onCodeLangTriggerKeyDown(blockId: string, event: KeyboardEvent): void {
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp' || event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      event.stopPropagation();
+      if (this.openCodeLangBlockId() !== blockId) {
+        this.toggleCodeLanguageMenu(blockId);
+      }
+    }
+  }
+
+  onCodeLangMenuKeyDown(blockId: string, event: KeyboardEvent): void {
+    const len = this.codeLanguageOptions.length;
+    if (!len) return;
+
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      event.stopPropagation();
+      this.closeCodeLanguageMenu(true);
+      return;
+    }
+    if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      event.stopPropagation();
+      this.codeLangActiveIndex.update(i => (i + 1) % len);
+      return;
+    }
+    if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      event.stopPropagation();
+      this.codeLangActiveIndex.update(i => (i - 1 + len) % len);
+      return;
+    }
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      event.stopPropagation();
+      const opt = this.codeLanguageOptions[this.codeLangActiveIndex()];
+      if (opt) {
+        this.selectCodeLanguage(blockId, opt.value);
+      }
+      return;
+    }
+    if (event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey) {
+      event.preventDefault();
+      event.stopPropagation();
+      this.codeLangTypeahead += event.key.toLowerCase();
+      if (this.codeLangTypeaheadTimer) {
+        clearTimeout(this.codeLangTypeaheadTimer);
+      }
+      this.codeLangTypeaheadTimer = setTimeout(() => {
+        this.codeLangTypeahead = '';
+      }, 600);
+
+      const matchIdx = this.codeLanguageOptions.findIndex(o =>
+        o.label.toLowerCase().startsWith(this.codeLangTypeahead) ||
+        o.value.toLowerCase().startsWith(this.codeLangTypeahead)
+      );
+      if (matchIdx >= 0) {
+        this.codeLangActiveIndex.set(matchIdx);
+      }
+    }
+  }
+
+  onCodeScroll(event: Event, codeHighlightEl: HTMLElement): void {
+    const target = event.target as HTMLElement | null;
+    if (!target || !codeHighlightEl) return;
+    if (codeHighlightEl.scrollTop !== target.scrollTop) {
+      codeHighlightEl.scrollTop = target.scrollTop;
+    }
+    if (codeHighlightEl.scrollLeft !== target.scrollLeft) {
+      codeHighlightEl.scrollLeft = target.scrollLeft;
+    }
+  }
+
+  onCodeTextInput(event: Event): void {
+    const target = event.target as HTMLTextAreaElement | null;
+    if (!target || typeof document === 'undefined' || document.activeElement !== target) return;
+    const start = target.selectionStart;
+    const end = target.selectionEnd;
+    if (start === null || end === null) return;
+    Promise.resolve().then(() => {
+      if (document.activeElement === target && (target.selectionStart !== start || target.selectionEnd !== end)) {
+        target.setSelectionRange?.(start, end);
+      }
     });
+  }
+
+  private updateCodeTextAndCaret(
+    block: DocBlock,
+    ta: HTMLTextAreaElement | null,
+    nextText: string,
+    nextStart: number,
+    nextEnd: number
+  ): void {
+    block.text = nextText;
+    if (ta) {
+      ta.value = nextText;
+      ta.setSelectionRange?.(nextStart, nextEnd);
+      if (typeof document !== 'undefined' && document.activeElement === ta) {
+        Promise.resolve().then(() => {
+          if (document.activeElement === ta) {
+            ta.setSelectionRange?.(nextStart, nextEnd);
+          }
+        });
+      }
+    }
+    this.onBlockContentChange();
+  }
+
+  private handleCodeBlockKeyDown(block: DocBlock, event: KeyboardEvent): boolean {
+    const ta = event.target as HTMLTextAreaElement | null;
+    const val = block.text || '';
+    const start = ta?.selectionStart ?? val.length;
+    const end = ta?.selectionEnd ?? val.length;
+    const hasMod = event.ctrlKey || event.metaKey || event.altKey;
+
+    if (event.key === 'Tab') {
+      event.preventDefault();
+      event.stopPropagation();
+      this.pushHistorySnapshot();
+
+      if (!event.shiftKey && start === end) {
+        this.updateCodeTextAndCaret(block, ta, val.slice(0, start) + '  ' + val.slice(end), start + 2, start + 2);
+        return true;
+      }
+
+      const blockStart = val.lastIndexOf('\n', Math.max(0, start - 1)) + 1;
+      const effectiveEnd = end > start && val[end - 1] === '\n' ? end - 1 : end;
+      const lineEndIdx = val.indexOf('\n', effectiveEnd);
+      const blockEnd = lineEndIdx === -1 ? val.length : lineEndIdx;
+      const lines = val.slice(blockStart, blockEnd).split('\n');
+
+      if (event.shiftKey) {
+        let totalRemoved = 0;
+        let firstRemoved = 0;
+        const outdented = lines.map((line, i) => {
+          const removeLen = line.startsWith('  ') ? 2 : (line.startsWith(' ') || line.startsWith('\t') ? 1 : 0);
+          if (i === 0) firstRemoved = removeLen;
+          totalRemoved += removeLen;
+          return line.slice(removeLen);
+        });
+        if (totalRemoved > 0) {
+          const next = val.slice(0, blockStart) + outdented.join('\n') + val.slice(blockEnd);
+          const nextStart = Math.max(blockStart, start - firstRemoved);
+          const nextEnd = Math.max(nextStart, end - totalRemoved);
+          this.updateCodeTextAndCaret(block, ta, next, nextStart, nextEnd);
+        }
+        return true;
+      }
+
+      const indented = lines.map(line => '  ' + line);
+      const next = val.slice(0, blockStart) + indented.join('\n') + val.slice(blockEnd);
+      const nextStart = start + 2;
+      const nextEnd = end + lines.length * 2;
+      this.updateCodeTextAndCaret(block, ta, next, nextStart, nextEnd);
+      return true;
+    }
+
+    if (hasMod) {
+      return false;
+    }
+
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      event.stopPropagation();
+      this.ensureTypingSnapshot();
+      const lineStart = val.lastIndexOf('\n', Math.max(0, start - 1)) + 1;
+      const indent = (val.slice(lineStart, start).match(/^[ \t]*/) || [''])[0];
+      const beforeChar = val.slice(0, start).trimEnd().slice(-1);
+      const nextChar = val[end];
+      const isPairSplit =
+        (beforeChar === '{' && nextChar === '}') ||
+        (beforeChar === '[' && nextChar === ']') ||
+        (beforeChar === '(' && nextChar === ')');
+
+      if (isPairSplit) {
+        const insert = `\n${indent}  \n${indent}`;
+        const next = val.slice(0, start) + insert + val.slice(end);
+        const caret = start + 1 + indent.length + 2;
+        this.updateCodeTextAndCaret(block, ta, next, caret, caret);
+        return true;
+      }
+
+      const extraIndent = beforeChar === '{' || beforeChar === '[' || beforeChar === '(' ? '  ' : '';
+      const insert = `\n${indent}${extraIndent}`;
+      const next = val.slice(0, start) + insert + val.slice(end);
+      const caret = start + insert.length;
+      this.updateCodeTextAndCaret(block, ta, next, caret, caret);
+      return true;
+    }
+
+    const pairs: Record<string, string> = { '(': ')', '[': ']', '{': '}', '"': '"', "'": "'" };
+
+    if (event.key === 'Backspace' && start === end && start > 0) {
+      const prevChar = val[start - 1];
+      const nextChar = val[start];
+      if (pairs[prevChar] && pairs[prevChar] === nextChar) {
+        event.preventDefault();
+        event.stopPropagation();
+        this.ensureTypingSnapshot();
+        const next = val.slice(0, start - 1) + val.slice(start + 1);
+        this.updateCodeTextAndCaret(block, ta, next, start - 1, start - 1);
+        return true;
+      }
+      return false;
+    }
+
+    const closeChar = pairs[event.key];
+    if (closeChar) {
+      if (start !== end) {
+        event.preventDefault();
+        event.stopPropagation();
+        this.ensureTypingSnapshot();
+        const next = val.slice(0, start) + event.key + val.slice(start, end) + closeChar + val.slice(end);
+        this.updateCodeTextAndCaret(block, ta, next, start + 1, end + 1);
+        return true;
+      }
+      if ((event.key === '"' || event.key === "'") && val[start] === event.key) {
+        event.preventDefault();
+        event.stopPropagation();
+        ta?.setSelectionRange?.(start + 1, start + 1);
+        return true;
+      }
+      const nextChar = val[start];
+      const prevChar = start > 0 ? val[start - 1] : '';
+      const canPairNext = !nextChar || /[\s)\]},;:]/.test(nextChar);
+      const canPairQuote = (event.key !== '"' && event.key !== "'") || (prevChar !== '\\' && !/[A-Za-z0-9_]/.test(prevChar));
+      if (canPairNext && canPairQuote) {
+        event.preventDefault();
+        event.stopPropagation();
+        this.ensureTypingSnapshot();
+        const next = val.slice(0, start) + event.key + closeChar + val.slice(end);
+        this.updateCodeTextAndCaret(block, ta, next, start + 1, start + 1);
+        return true;
+      }
+    }
+
+    if ((event.key === ')' || event.key === ']' || event.key === '}') && start === end && val[start] === event.key) {
+      event.preventDefault();
+      event.stopPropagation();
+      ta?.setSelectionRange?.(start + 1, start + 1);
+      return true;
+    }
+
+    return false;
+  }
+
+  onCodeLanguageChange(blockId: string, language: string): void {
+    this.pushHistorySnapshot();
+    const normalized = normalizeCodeLanguage(language);
+    this.blocks.update(list =>
+      list.map(b =>
+        b.id === blockId
+          ? { ...b, codeLanguage: normalized, codeLanguageManual: normalized !== 'auto' }
+          : b
+      )
+    );
+    this.triggerAutosave();
+  }
+
+  isCodeSyntaxCheckEnabled(block: DocBlock): boolean {
+    return block.codeSyntaxCheck !== false;
+  }
+
+  hasCodeSyntaxErrors(block: DocBlock): boolean {
+    if (!this.isCodeSyntaxCheckEnabled(block)) return false;
+    const resolved = resolveCodeLanguage(block.text, block.codeLanguage);
+    return validateCodeSyntax(block.text || '', resolved).length > 0;
+  }
+
+  toggleCodeSyntaxCheck(blockId: string, event?: MouseEvent): void {
+    event?.stopPropagation();
+    this.pushHistorySnapshot();
+    this.blocks.update(list =>
+      list.map(b => (b.id === blockId ? { ...b, codeSyntaxCheck: b.codeSyntaxCheck === false } : b))
+    );
+    this.triggerAutosave();
+  }
+
+  toggleCodeWrap(blockId: string, event?: MouseEvent): void {
+    event?.stopPropagation();
+    this.pushHistorySnapshot();
+    this.blocks.update(list => list.map(b => (b.id === blockId ? { ...b, codeWrap: !b.codeWrap } : b)));
+    this.triggerAutosave();
+  }
+
+  formatHighlightedCodeHtml(block: DocBlock): SafeHtml {
+    const html = highlightCodeIncremental(
+      this.codeHighlightCache,
+      block.id,
+      block.text || '',
+      block.codeLanguage,
+      block.codeSyntaxCheck !== false
+    );
+    return this.sanitizer ? this.sanitizer.bypassSecurityTrustHtml(html) : (html as unknown as SafeHtml);
   }
 
   getCodeLineNumbers(text?: string): number[] {
@@ -3942,8 +5586,39 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
     return new Array(Math.max(1, lineCount)).fill(0);
   }
 
+  private clearTypingBurstTimer(): void {
+    if (this.typingBurstTimer) {
+      clearTimeout(this.typingBurstTimer);
+      this.typingBurstTimer = null;
+    }
+  }
+
+  onToolSectionTyping(target: EventTarget | null): void {
+    if (target && target !== this.typingBurstTarget) {
+      this.typingBurstActive = false;
+      this.typingBurstTarget = target;
+    }
+    this.ensureTypingSnapshot();
+  }
+
+  private ensureTypingSnapshot(): void {
+    if (this.isPerformingUndoRedo) return;
+    if (!this.typingBurstActive) {
+      this.pushHistorySnapshot();
+      this.typingBurstActive = true;
+    }
+    this.clearTypingBurstTimer();
+    this.typingBurstTimer = setTimeout(() => {
+      this.typingBurstActive = false;
+      this.typingBurstTarget = null;
+      this.typingBurstTimer = null;
+    }, 600);
+  }
+
   pushHistorySnapshot(): void {
     if (this.isPerformingUndoRedo) return;
+    this.clearTypingBurstTimer();
+    this.typingBurstActive = false;
     const snapshot = {
       title: this.title(),
       blocks: JSON.parse(JSON.stringify(this.blocks())),
@@ -3958,6 +5633,8 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
 
   undo(): void {
     if (this.undoStack.length === 0) return;
+    this.clearTypingBurstTimer();
+    this.typingBurstActive = false;
     const current = {
       title: this.title(),
       blocks: JSON.parse(JSON.stringify(this.blocks())),
@@ -3968,8 +5645,14 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
     this.isPerformingUndoRedo = true;
     this.title.set(previous.title);
     this.blocks.set(previous.blocks);
-    if (previous.focusedBlockId) {
-      this.focusedBlockId.set(previous.focusedBlockId);
+    this.dismissSelectionToolbar(true);
+    const targetId = previous.focusedBlockId || previous.blocks[0]?.id || null;
+    if (targetId) {
+      this.focusedBlockId.set(targetId);
+      const restoredBlock = previous.blocks.find(b => b.id === targetId);
+      if (restoredBlock && !this.isNonTextBlock(restoredBlock.type)) {
+        this.focusEditableBlockEdge(targetId, 'end');
+      }
     }
     this.isPerformingUndoRedo = false;
     this.triggerAutosave();
@@ -3977,6 +5660,8 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
 
   redo(): void {
     if (this.redoStack.length === 0) return;
+    this.clearTypingBurstTimer();
+    this.typingBurstActive = false;
     const current = {
       title: this.title(),
       blocks: JSON.parse(JSON.stringify(this.blocks())),
@@ -3987,8 +5672,14 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
     this.isPerformingUndoRedo = true;
     this.title.set(next.title);
     this.blocks.set(next.blocks);
-    if (next.focusedBlockId) {
-      this.focusedBlockId.set(next.focusedBlockId);
+    this.dismissSelectionToolbar(true);
+    const targetId = next.focusedBlockId || next.blocks[0]?.id || null;
+    if (targetId) {
+      this.focusedBlockId.set(targetId);
+      const restoredBlock = next.blocks.find(b => b.id === targetId);
+      if (restoredBlock && !this.isNonTextBlock(restoredBlock.type)) {
+        this.focusEditableBlockEdge(targetId, 'end');
+      }
     }
     this.isPerformingUndoRedo = false;
     this.triggerAutosave();
@@ -4012,17 +5703,20 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
   deleteBlock(blockId: string): void {
     const block = this.blocks().find(b => b.id === blockId);
     if (!block) return;
-    const hasMedia = block.type === 'image' || block.type === 'video' || block.type === 'file';
-    const hasLongText = (block.text || '').length > 200;
-    if (hasMedia || hasLongText) {
-      this.pushHistorySnapshot();
-      this.toast.showWithAction('Block deleted', { label: 'Undo', run: () => this.undo() }, 6000, 'info');
-    }
-    this.blocks.update(list => list.filter(b => b.id !== blockId));
-    if (this.blocks().length === 0) {
-      this.blocks.set([this.createEmptyParagraph()]);
-    }
-    this.triggerAutosave();
+    const container = this.getBlocksContainer();
+    const targetEl = container?.querySelector(`[data-block-id="${blockId}"]`) as HTMLElement | null;
+    runAnimatedDelete(container, targetEl, '.docs-editor-block', () => {
+      const hasMedia = block.type === 'image' || block.type === 'video' || block.type === 'file';
+      const hasLongText = (block.text || '').length > 200;
+      if (hasMedia || hasLongText) {
+        this.pushHistorySnapshot();
+      }
+      this.blocks.update(list => list.filter(b => b.id !== blockId));
+      if (this.blocks().length === 0) {
+        this.blocks.set([this.createEmptyParagraph()]);
+      }
+      this.triggerAutosave();
+    });
   }
 
   // Media Uploads
@@ -4048,8 +5742,10 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
 
   executeImageUpload(blockId: string, file: File, docId: string): void {
     this.closePlusMenuImmediately();
+    this.setUploadingPreview(blockId, file);
     this.docService.uploadImage(docId, file).subscribe({
       next: (res) => {
+        this.clearUploadingPreview(blockId);
         this.blocks.update(list =>
           list.map(b => {
             if (b.id !== blockId) return b;
@@ -4057,16 +5753,19 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
               ...b,
               type: 'image',
               url: res.url,
-              alt: '',
-              caption: '',
-              layout: 'inset'
+              fileName: res.originalFilename || file.name,
+              alt: b.alt || '',
+              caption: b.caption || '',
+              layout: b.layout || 'full',
+              radius: b.radius || 'soft'
             };
           })
         );
         this.triggerAutosave();
       },
       error: (err) => {
-        this.toast.error(err.error?.message || 'Failed to upload image');
+        this.clearUploadingPreview(blockId);
+        this.toast.error('Upload failed', formatDocsErrorMessage(err, 'Failed to upload image'));
       }
     });
   }
@@ -4099,8 +5798,10 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
 
   executeVideoUpload(blockId: string, file: File, docId: string): void {
     this.closePlusMenuImmediately();
+    this.setUploadingPreview(blockId, file);
     this.docService.uploadVideo(docId, file).subscribe({
       next: (res) => {
+        this.clearUploadingPreview(blockId);
         this.blocks.update(list =>
           list.map(b => {
             if (b.id !== blockId) return b;
@@ -4108,8 +5809,9 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
               ...b,
               type: 'video',
               url: res.url,
-              caption: '',
-              layout: 'inset',
+              fileName: res.originalFilename || file.name,
+              caption: b.caption || '',
+              layout: b.layout || 'full',
               embedType: 'upload'
             };
           })
@@ -4117,7 +5819,8 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
         this.triggerAutosave();
       },
       error: (err) => {
-        this.toast.error(err.error?.message || 'Failed to upload video');
+        this.clearUploadingPreview(blockId);
+        this.toast.error('Upload failed', formatDocsErrorMessage(err, 'Failed to upload video'));
       }
     });
   }
@@ -4135,7 +5838,7 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
       url: '',
       caption: '',
       alt: '',
-      layout: 'inset'
+      layout: 'full'
     };
     this.blocks.update(list => [...list, newBlock]);
     this.focusedBlockId.set(newBlock.id);
@@ -4147,7 +5850,7 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
       type: 'video',
       url: '',
       caption: '',
-      layout: 'inset'
+      layout: 'full'
     };
     this.blocks.update(list => [...list, newBlock]);
     this.focusedBlockId.set(newBlock.id);
@@ -4158,39 +5861,51 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
     const input = event.target as HTMLInputElement;
     if (!input.files || !input.files[0]) return;
 
-    const list = this.blocks();
-    const anchorIdx = list.findIndex(b => b.id === anchorBlockId);
-    const anchor = anchorIdx >= 0 ? list[anchorIdx] : undefined;
-
-    let targetId = anchorBlockId;
-    if (!anchor || anchor.type !== 'paragraph' || (anchor.text && anchor.text.trim().length > 0)) {
-      const newBlock: DocBlock = {
-        id: this.uid(),
-        type: mediaType,
-        url: '',
-        caption: '',
-        layout: 'inset'
-      };
-      if (anchorIdx >= 0) {
-        this.insertBlockAfter(anchorIdx, newBlock);
-      } else {
-        this.blocks.update(b => [...b, newBlock]);
-      }
-      targetId = newBlock.id;
-      this.focusedBlockId.set(targetId);
-    }
+    const caret = this.lastCaret();
+    const inserted = this.insertComponentAtCaret(
+      () => this.createEmptyBlockOfType(mediaType),
+      anchorBlockId,
+      caret
+    );
+    this.focusedBlockId.set(inserted.id);
 
     if (mediaType === 'image') {
-      this.onImageFileSelected(targetId, event);
+      this.onImageFileSelected(inserted.id, event);
     } else {
-      this.onVideoFileSelected(targetId, event);
+      this.onVideoFileSelected(inserted.id, event);
     }
   }
 
+  openSectionLibrary(anchorBlockId: string): void {
+    this.sectionLibraryCaretSnapshot = this.lastCaret();
+    this.sectionLibraryTargetBlockId = anchorBlockId;
+    this.isMenuOpen.set(false);
+    this.closePlusMenuImmediately();
+    this.showTemplateLibrary.set(true);
+  }
+
+  onSectionTemplatePicked(tpl: ToolTemplateDefinition): void {
+    this.showTemplateLibrary.set(false);
+    const section = tpl.build(() => this.uid());
+    const anchorId = this.sectionLibraryTargetBlockId || this.plusAnchorBlockId();
+    this.insertComponentAtCaret(
+      () => ({
+        id: this.uid(),
+        type: 'tool_section',
+        toolSection: section
+      }),
+      anchorId,
+      this.sectionLibraryCaretSnapshot
+    );
+    this.sectionLibraryTargetBlockId = null;
+    this.sectionLibraryCaretSnapshot = null;
+  }
+
   openPlusEmbedInput(anchorBlockId: string): void {
-    const anchor = this.blocks().find(b => b.id === anchorBlockId);
+    this.embedCaretSnapshot = this.lastCaret();
+    const anchor = this.blocks().find(b => b.id === (this.embedCaretSnapshot?.blockId || anchorBlockId));
     const replaceEmptyParagraph = !!(anchor && anchor.type === 'paragraph' && (!anchor.text || !anchor.text.trim()));
-    this.openEmbedInput(anchorBlockId, !replaceEmptyParagraph);
+    this.openEmbedInput(anchor?.id || anchorBlockId, !replaceEmptyParagraph);
   }
 
   openEmbedInput(blockId: string, insertAfter = false): void {
@@ -4215,22 +5930,19 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
 
     if (this.embedTargetBlockId) {
       if (this.embedInsertAfter) {
-        const list = this.blocks();
-        const idx = list.findIndex(b => b.id === this.embedTargetBlockId);
-        const newBlock: DocBlock = {
-          id: this.uid(),
-          type: 'video',
-          url: url,
-          embedType: embedType,
-          layout: 'inset',
-          caption: ''
-        };
-        if (idx >= 0) {
-          this.insertBlockAfter(idx, newBlock);
-        } else {
-          this.blocks.update(b => [...b, newBlock]);
-        }
-        this.focusedBlockId.set(newBlock.id);
+        const inserted = this.insertComponentAtCaret(
+          () => ({
+            id: this.uid(),
+            type: 'video',
+            url,
+            embedType,
+            layout: 'full',
+            caption: ''
+          }),
+          this.embedTargetBlockId,
+          this.embedCaretSnapshot
+        );
+        this.focusedBlockId.set(inserted.id);
       } else {
         this.blocks.update(list =>
           list.map(b => {
@@ -4240,7 +5952,7 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
               type: 'video',
               url: url,
               embedType: embedType,
-              layout: 'inset',
+              layout: 'full',
               caption: ''
             };
           })
@@ -4248,22 +5960,9 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
       }
       this.triggerAutosave();
     }
+    this.embedCaretSnapshot = null;
     this.embedInsertAfter = false;
     this.showEmbedModal.set(false);
-  }
-
-  openEmbedModalFromDock(): void {
-    const newBlock: DocBlock = {
-      id: this.uid(),
-      type: 'video',
-      url: '',
-      caption: '',
-      layout: 'inset'
-    };
-    this.blocks.update(list => [...list, newBlock]);
-    this.embedTargetBlockId = newBlock.id;
-    this.embedUrl.set('');
-    this.showEmbedModal.set(true);
   }
 
   // Shortcuts & Action Palette modal triggers
@@ -4303,7 +6002,7 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
       type: type,
       text: '',
       items: type === 'bullet_list' || type === 'numbered_list' ? [''] : undefined,
-      codeLanguage: type === 'code' ? 'typescript' : undefined,
+      codeLanguage: type === 'code' ? 'auto' : undefined,
       calloutType: type === 'callout' ? 'info' : undefined,
       tableData: type === 'table' ? {
         headerRow: true,
@@ -4339,23 +6038,26 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
     this.triggerAutosave();
   }
 
+  @HostListener('document:mousedown', ['$event'])
+  onDocumentMouseDown(event: MouseEvent): void {
+    this.isShiftPointerDown = !!event.shiftKey;
+  }
+
   @HostListener('document:click', ['$event'])
   onDocumentClick(event: MouseEvent): void {
+    this.isShiftPointerDown = false;
     const target = event.target as HTMLElement | null;
     if (!target) return;
-
-    if (this.activeCategoryPrompt()) {
-      const dockContainer = document.querySelector('.docs-editor__bottom-dock-container');
-      if (dockContainer && !dockContainer.contains(target)) {
-        this.closeCategoryPrompt(false);
-      }
-    }
 
     const blockEl = target.closest?.('.docs-editor-block');
     const sideToolbar = target.closest?.('.docs-editor-block__side-toolbar');
     const rightSidebar = target.closest?.('.docs-editor__right-sidebar');
     const modal = target.closest?.('.docs-modal__box');
     const isOutsideEditorSelection = !blockEl && !sideToolbar && !rightSidebar && !modal;
+
+    if (this.openCodeLangBlockId() && !target.closest?.('.docs-editor__code-lang-dropdown')) {
+      this.closeCodeLanguageMenu(false);
+    }
 
     if (isOutsideEditorSelection && (this.selectedBlockId() || this.selectedBlockIds().length > 0)) {
       const curSel = this.selectedElementBlockSnapshot();
@@ -4389,16 +6091,18 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
 
     // Escape closes any open modal / popup
     if (event.key === 'Escape') {
-      if (this.activeCategoryPrompt()) { this.closeCategoryPrompt(true); return; }
       if (this.showShortcutsModal()) { this.showShortcutsModal.set(false); return; }
       if (this.showActionPalette()) { this.showActionPalette.set(false); return; }
       if (this.showEmbedModal()) { this.showEmbedModal.set(false); return; }
       if (this.showDeleteModal()) { this.showDeleteModal.set(false); return; }
       if (this.showLinkPrompt()) { this.showLinkPrompt.set(false); return; }
+      if (this.showFontMenu()) { this.closeFontMenu(); return; }
+      if (this.croppingBlockId()) { this.discardImageCrop(); return; }
       if (this.showAltTextModal()) { this.showAltTextModal.set(false); return; }
       if (this.showPosterModal()) { this.showPosterModal.set(false); return; }
       if (this.showTablePickerModal()) { this.showTablePickerModal.set(false); return; }
       if (this.activePlusBlockId()) { this.closePlusMenuImmediately(); return; }
+      if (this.openCodeLangBlockId()) { this.closeCodeLanguageMenu(true); return; }
       if (this.isMenuOpen()) { this.isMenuOpen.set(false); return; }
       if (this.selectedBlockId() || this.selectedBlockIds().length > 0) {
         const selId = this.selectedBlockId() || this.selectedBlockIds()[0];
@@ -4417,6 +6121,17 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
         this.dismissSelectionToolbar();
         return;
       }
+      if (this.outlineOpen() && !this.isOutlineClosing()) {
+        this.closeOutline();
+        return;
+      }
+      return;
+    }
+
+    // Enter confirms active image crop when focus is not inside a text field
+    if (event.key === 'Enter' && this.croppingBlockId() && !this.isFocusedInInput()) {
+      event.preventDefault();
+      this.saveImageCrop();
       return;
     }
 
@@ -4474,12 +6189,14 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
       return;
     }
 
-    // Undo: Ctrl+Z / Cmd+Z
+    // Undo: Ctrl+Z / Cmd+Z (or Cmd+Shift+Z for Redo)
     if (isCtrl && !event.altKey && event.key.toLowerCase() === 'z') {
       if (event.shiftKey) {
-        event.preventDefault();
-        this.redo();
-      } else {
+        if (this.redoStack.length > 0) {
+          event.preventDefault();
+          this.redo();
+        }
+      } else if (this.undoStack.length > 0) {
         event.preventDefault();
         this.undo();
       }
@@ -4488,8 +6205,10 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
 
     // Redo: Ctrl+Y / Cmd+Y
     if (isCtrl && !event.shiftKey && !event.altKey && event.key.toLowerCase() === 'y') {
-      event.preventDefault();
-      this.redo();
+      if (this.redoStack.length > 0) {
+        event.preventDefault();
+        this.redo();
+      }
       return;
     }
 
@@ -4578,12 +6297,56 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
         return;
       }
     }
+
+    // Whole-block clipboard keyboard shortcuts when not editing input text or selecting text
+    if (isCtrl && !event.shiftKey && !event.altKey && !this.isFocusedInInput() && !this.hasActiveTextSelection(event.target)) {
+      const k = event.key.toLowerCase();
+      if (k === 'c' && (this.selectedBlockIds().length > 0 || this.selectedBlockId() || this.focusedBlockId())) {
+        event.preventDefault();
+        this.copySelectedBlocks(true);
+        return;
+      } else if (k === 'x' && (this.selectedBlockIds().length > 0 || this.selectedBlockId())) {
+        event.preventDefault();
+        this.cutSelectedBlocks();
+        return;
+      } else if (k === 'v' && this.clipboardBlocks.length > 0) {
+        event.preventDefault();
+        this.pasteClipboardBlocks();
+        return;
+      }
+    }
+  }
+
+  private isInputElementNode(node: unknown): node is HTMLInputElement | HTMLTextAreaElement {
+    return (
+      (typeof HTMLInputElement !== 'undefined' && node instanceof HTMLInputElement) ||
+      (typeof HTMLTextAreaElement !== 'undefined' && node instanceof HTMLTextAreaElement)
+    );
+  }
+
+  private hasActiveTextSelection(target?: EventTarget | null): boolean {
+    if (this.isInputElementNode(target)) {
+      return (target.selectionStart ?? 0) !== (target.selectionEnd ?? 0);
+    }
+    if (typeof document !== 'undefined') {
+      const active = document.activeElement;
+      if (this.isInputElementNode(active) && (active.selectionStart ?? 0) !== (active.selectionEnd ?? 0)) {
+        return true;
+      }
+    }
+    if (typeof window !== 'undefined' && typeof window.getSelection === 'function') {
+      const sel = window.getSelection();
+      if (sel && !sel.isCollapsed && sel.toString().length > 0) {
+        return true;
+      }
+    }
+    return false;
   }
 
   private isFocusedInInput(): boolean {
     if (typeof document === 'undefined') return false;
     const active = document.activeElement;
-    return active instanceof HTMLInputElement || active instanceof HTMLTextAreaElement;
+    return this.isInputElementNode(active) || Boolean((active as HTMLElement | null)?.isContentEditable);
   }
 
   triggerAutosave(): void {
@@ -4796,7 +6559,72 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
   }
 
   goToPublish(): void {
-    this.router.navigate(['/write', this.docId(), 'publish']);
+    if (this.isPreparingPublish()) return;
+    const id = this.docId();
+
+    const saveAndNavigate = (targetId: string) => {
+      this.clearAutosaveDebounceTimer();
+      this.clearAutosaveMaxIntervalTimer();
+      this.saveState.set('saving');
+      this.isPreparingPublish.set(true);
+
+      const saveObs = this.docService.saveBlocks(targetId, {
+        title: this.title(),
+        blocks: this.blocks(),
+        version: this.version(),
+      });
+
+      if (!saveObs || typeof saveObs.subscribe !== 'function') {
+        this.isPreparingPublish.set(false);
+        this.saveState.set('saved');
+        this.router.navigate(['/write', targetId, 'publish']);
+        return;
+      }
+
+      saveObs.subscribe({
+        next: (updated) => {
+          this.isPreparingPublish.set(false);
+          this.clearOfflineBackup(targetId);
+          if (updated?.version) {
+            this.version.set(updated.version);
+          } else {
+            this.version.update((v) => v + 1);
+          }
+          this.saveState.set('saved');
+          this.router.navigate(['/write', targetId, 'publish']);
+        },
+        error: (err) => {
+          this.isPreparingPublish.set(false);
+          this.saveState.set('error');
+          this.toast.error(
+            'Could not save changes',
+            formatDocsErrorMessage(err, 'Save your latest edits before opening Publish.'),
+          );
+        },
+      });
+    };
+
+    if (!id) {
+      this.isPreparingPublish.set(true);
+      this.ensureDraftCreated().subscribe({
+        next: (createdId) => saveAndNavigate(createdId),
+        error: (err) => {
+          this.isPreparingPublish.set(false);
+          this.toast.error(
+            'Could not create draft',
+            formatDocsErrorMessage(err, 'Unable to prepare story for publishing.'),
+          );
+        },
+      });
+      return;
+    }
+
+    if (this.saveState() === 'dirty' || this.saveState() === 'error') {
+      saveAndNavigate(id);
+      return;
+    }
+
+    this.router.navigate(['/write', id, 'publish']);
   }
 
   toggleMenu(event: MouseEvent): void {
@@ -4849,6 +6677,7 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
     this.selectionToolbarPos.set(pos);
     this.activeSelectionToolbar.set(pos);
     this.activeRightSidebar.set('selection');
+    this.updateRightSidebarEdge();
   }
 
   private triggerRightSidebarClose(immediate = false): void {
@@ -4872,6 +6701,7 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
       this.selectionToolbarCloseTimer = setTimeout(() => {
         this.activeSelectionToolbar.set(null);
         this.activeRightSidebar.set(null);
+        this.activeSelectionRange.set(null);
         this.lastElementBlockSnapshot.set(null);
         this.isSelectionToolbarClosing.set(false);
         this.selectionToolbarCloseTimer = null;
@@ -4883,7 +6713,9 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
     this.hasTextSelection.set(false);
     this.selectionToolbarPos.set(null);
     this.selectedRange = null;
+    this.activeSelectionRange.set(null);
     this.showLinkPrompt.set(false);
+    this.closeFontMenu(true);
 
     if (this.activeRightSidebar() === 'element' && (this.selectedBlockId() || this.selectedBlockIds().length > 0)) {
       this.activeSelectionToolbar.set(null);
@@ -4896,10 +6728,13 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
   }
 
   closeRightSidebar(immediate = false): void {
+    this.discardImageCrop();
     this.hasTextSelection.set(false);
     this.selectionToolbarPos.set(null);
     this.selectedRange = null;
+    this.activeSelectionRange.set(null);
     this.showLinkPrompt.set(false);
+    this.closeFontMenu(true);
 
     const curSel = this.selectedElementBlockSnapshot();
     if (curSel) {
@@ -4939,7 +6774,9 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
     const start = target.selectionStart ?? 0;
     const end = target.selectionEnd ?? 0;
     if (start !== end) {
-      this.selectedRange = { start, end, blockId };
+      const range = { start, end, blockId };
+      this.selectedRange = range;
+      this.activeSelectionRange.set(range);
       this.hasTextSelection.set(true);
 
       const rect = target.getBoundingClientRect();
@@ -4958,24 +6795,241 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
     }
   }
 
+  isSelectionFormatActive(fmt: BlockTextFormat['type']): boolean {
+    const sel = this.activeSelectionRange() || this.selectedRange;
+    if (!sel) return false;
+    const block = this.blocks().find(b => b.id === sel.blockId);
+    if (!block?.formats?.length) return false;
+    return block.formats.some(f => f.type === fmt && f.start < sel.end && f.end > sel.start);
+  }
+
+  isSelectionBlockType(type: DocBlockType): boolean {
+    const sel = this.activeSelectionRange() || this.selectedRange;
+    const blockId = sel?.blockId || this.focusedBlockId();
+    if (!blockId) return false;
+    const block = this.blocks().find(b => b.id === blockId);
+    return block?.type === type;
+  }
+
+  private resolveSelectionBlockId(): string | null {
+    const sel = this.activeSelectionRange() || this.selectedRange;
+    return sel?.blockId || this.focusedBlockId() || null;
+  }
+
+  canCustomizeSelectionFont(): boolean {
+    const blockId = this.resolveSelectionBlockId();
+    if (!blockId) return false;
+    const block = this.blocks().find(b => b.id === blockId);
+    return !!block && block.type !== 'code';
+  }
+
+  selectedBlockFont(): DocBlockFontFamily {
+    const blockId = this.resolveSelectionBlockId();
+    if (!blockId) return 'default';
+    const block = this.blocks().find(b => b.id === blockId);
+    return block?.fontFamily || 'default';
+  }
+
+  selectedBlockFontOption(): DocBlockFontOption {
+    const current = this.selectedBlockFont();
+    return this.fontStyleOptions.find(o => o.value === current) || this.fontStyleOptions[0];
+  }
+
+  toggleFontMenu(): void {
+    if (this.showFontMenu()) {
+      this.closeFontMenu();
+      return;
+    }
+    if (this.fontMenuCloseTimer) {
+      clearTimeout(this.fontMenuCloseTimer);
+      this.fontMenuCloseTimer = null;
+    }
+    this.isFontMenuClosing.set(false);
+    this.showFontMenu.set(true);
+  }
+
+  closeFontMenu(immediate = false): void {
+    if (this.fontMenuCloseTimer) {
+      clearTimeout(this.fontMenuCloseTimer);
+      this.fontMenuCloseTimer = null;
+    }
+    if (immediate) {
+      this.showFontMenu.set(false);
+      this.isFontMenuClosing.set(false);
+      return;
+    }
+    if (!this.showFontMenu() || this.isFontMenuClosing()) return;
+    this.isFontMenuClosing.set(true);
+    this.fontMenuCloseTimer = setTimeout(() => {
+      this.fontMenuCloseTimer = null;
+      this.showFontMenu.set(false);
+      this.isFontMenuClosing.set(false);
+    }, 165);
+  }
+
+  applySelectedBlockFont(font: DocBlockFontFamily): void {
+    const blockId = this.resolveSelectionBlockId();
+    if (!blockId) return;
+    const block = this.blocks().find(b => b.id === blockId);
+    if (!block || block.type === 'code') return;
+
+    const normalized = font === 'default' ? undefined : font;
+    if (block.fontFamily !== normalized) {
+      this.pushHistorySnapshot();
+      this.blocks.update(list =>
+        list.map(b => (b.id === blockId ? { ...b, fontFamily: normalized } : b))
+      );
+      this.onBlockContentChange();
+    }
+    this.closeFontMenu();
+  }
+
   applyFormat(fmt: 'bold' | 'italic' | 'underline' | 'strikethrough' | 'code' | 'highlight'): void {
-    if (!this.selectedRange) return;
-    const { start, end, blockId } = this.selectedRange;
+    let sel = this.selectedRange || this.activeSelectionRange();
+    if (!sel && typeof document !== 'undefined') {
+      const active = document.activeElement as HTMLInputElement | HTMLTextAreaElement | null;
+      const blkId = active?.closest?.('.docs-editor-block')?.getAttribute?.('data-block-id') || this.focusedBlockId();
+      if (active && blkId && typeof active.selectionStart === 'number' && typeof active.selectionEnd === 'number' && active.selectionStart !== active.selectionEnd) {
+        sel = { blockId: blkId, start: active.selectionStart, end: active.selectionEnd };
+      }
+    }
+    if (!sel) return;
+    const { blockId } = sel;
     const block = this.blocks().find(b => b.id === blockId);
     if (!block || !block.text) return;
 
+    const start = Math.max(0, Math.min(sel.start, block.text.length));
+    const end = Math.max(start, Math.min(sel.end, block.text.length));
+    if (start === end) return;
+
     this.pushHistorySnapshot();
-    block.formats = block.formats || [];
-    block.formats.push({ start, end, type: fmt });
+    const existing = block.formats || [];
+    const hasOverlap = existing.some(f => f.type === fmt && f.start < end && f.end > start);
+    let nextFormats: BlockTextFormat[];
+
+    if (hasOverlap) {
+      // Remove/split overlapping spans of fmt so clicking an active style turns it off cleanly
+      nextFormats = [];
+      for (const f of existing) {
+        if (f.type !== fmt || f.end <= start || f.start >= end) {
+          nextFormats.push(f);
+        } else {
+          if (f.start < start) nextFormats.push({ ...f, end: start });
+          if (f.end > end) nextFormats.push({ ...f, start: end });
+        }
+      }
+    } else {
+      nextFormats = [...existing, { start, end, type: fmt }];
+    }
+
+    this.blocks.update(list =>
+      list.map(b => (b.id === blockId ? { ...b, formats: nextFormats } : b))
+    );
 
     this.onBlockContentChange();
     this.dismissSelectionToolbar();
   }
 
   convertSelectedBlock(type: DocBlockType): void {
-    const blockId = this.selectedRange?.blockId || this.focusedBlockId();
+    const sel = this.activeSelectionRange() || this.selectedRange;
+    const blockId = sel?.blockId || this.focusedBlockId();
     if (!blockId) return;
+
+    const list = this.blocks();
+    const idx = list.findIndex(b => b.id === blockId);
+    const block = idx >= 0 ? list[idx] : undefined;
+    if (!block) return;
+
+    // Split multi-line text blocks at the selected line(s) so surrounding lines keep their own format
+    if (
+      sel &&
+      block.text &&
+      (block.type === 'paragraph' ||
+        block.type === 'heading1' ||
+        block.type === 'heading2' ||
+        block.type === 'heading3' ||
+        block.type === 'quote' ||
+        block.type === 'callout')
+    ) {
+      const raw = block.text;
+      const start = Math.max(0, Math.min(sel.start, raw.length));
+      const end = Math.max(start, Math.min(sel.end, raw.length));
+      const lineStart = start === 0 ? 0 : raw.lastIndexOf('\n', start - 1) + 1;
+      const effEnd = end > start && raw[end - 1] === '\n' ? end - 1 : end;
+      const nextNl = raw.indexOf('\n', effEnd);
+      const lineEnd = nextNl === -1 ? raw.length : nextNl;
+
+      const beforeRaw = raw.slice(0, lineStart);
+      const targetText = raw.slice(lineStart, lineEnd);
+      const afterRaw = raw.slice(lineEnd);
+      const before = beforeRaw.replace(/\n+$/, '');
+      const after = afterRaw.replace(/^\n+/, '');
+      const leadTrim = afterRaw.length - after.length;
+
+      if (before.length > 0 || after.length > 0) {
+        this.pushHistorySnapshot();
+
+        const sliceFormats = (offset: number, len: number): BlockTextFormat[] | undefined => {
+          const sliced = block.formats
+            ?.filter(f => f.end > offset && f.start < offset + len)
+            .map(f => ({
+              ...f,
+              start: Math.max(0, f.start - offset),
+              end: Math.min(len, f.end - offset)
+            }))
+            .filter(f => f.end > f.start);
+          return sliced && sliced.length > 0 ? sliced : undefined;
+        };
+
+        const isListTarget = type === 'bullet_list' || type === 'numbered_list';
+        const targetId = before.length === 0 ? block.id : this.uid();
+        const convertedBlock: DocBlock = {
+          id: targetId,
+          type,
+          text: isListTarget ? '' : targetText,
+          fontFamily: type === 'code' ? undefined : block.fontFamily,
+          items: isListTarget ? targetText.split('\n') : undefined,
+          itemLevels: isListTarget ? targetText.split('\n').map(() => 0) : undefined,
+          calloutType: type === 'callout' ? 'info' : undefined,
+          codeLanguage: type === 'code' ? 'auto' : undefined,
+          formats: isListTarget ? undefined : sliceFormats(lineStart, targetText.length)
+        };
+
+        const replacement: DocBlock[] = [];
+        if (before.length > 0) {
+          replacement.push({
+            ...block,
+            text: before,
+            formats: sliceFormats(0, before.length)
+          });
+        }
+        replacement.push(convertedBlock);
+        if (after.length > 0) {
+          replacement.push({
+            id: this.uid(),
+            type: block.type,
+            text: after,
+            fontFamily: block.fontFamily,
+            formats: sliceFormats(lineEnd + leadTrim, after.length)
+          });
+        }
+
+        const nextList = [...list];
+        nextList.splice(idx, 1, ...replacement);
+        this.blocks.set(nextList);
+        this.focusedBlockId.set(targetId);
+        this.lastCaret.set({ blockId: targetId, start: convertedBlock.text?.length ?? 0, end: convertedBlock.text?.length ?? 0 });
+        this.triggerAutosave();
+        this.dismissSelectionToolbar();
+        if (!isListTarget) {
+          this.focusEditableBlockEdge(targetId, 'end');
+        }
+        return;
+      }
+    }
+
     this.convertBlock(blockId, type);
+    this.focusedBlockId.set(blockId);
     this.dismissSelectionToolbar();
   }
 
@@ -5344,10 +7398,17 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
   // ── Outline Navigation ──────────────────────────────────
   scrollToBlock(blockId: string): void {
     this.activeOutlineId.set(blockId);
+    const targetBlock = this.blocks().find(b => b.id === blockId);
+    if (targetBlock?.type === 'tool_section') {
+      this.focusedBlockId.set(blockId);
+    }
     if (typeof document !== 'undefined') {
       const elem = document.querySelector(`[data-block-id="${blockId}"]`);
       if (elem) {
-        elem.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        elem.scrollIntoView({
+          behavior: 'smooth',
+          block: targetBlock?.type === 'tool_section' ? 'start' : 'center'
+        });
       }
     }
   }
@@ -5394,7 +7455,7 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
 
   // ── Block Selection & Multi-Block Keyboard Handling ──────
   isNonTextBlock(type: DocBlockType): boolean {
-    return type === 'divider' || type === 'image' || type === 'video' || type === 'table' || type === 'file' || type === 'embed';
+    return type === 'divider' || type === 'image' || type === 'video' || type === 'table' || type === 'file' || type === 'embed' || type === 'link_card' || type === 'tool_section';
   }
 
   isBlockSelected(blockId: string): boolean {
@@ -5402,11 +7463,16 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
   }
 
   selectBlock(blockId: string, event?: MouseEvent): void {
+    if (this.croppingBlockId() && this.croppingBlockId() !== blockId) {
+      this.discardImageCrop();
+    }
     if (event?.shiftKey) {
       const current = this.selectedBlockIds();
-      if (!current.includes(blockId)) {
-        this.selectedBlockIds.set([...current, blockId]);
-      }
+      const next = current.includes(blockId)
+        ? (current.length > 1 ? current.filter(id => id !== blockId) : current)
+        : [...current, blockId];
+      this.selectedBlockIds.set(next);
+      this.selectedBlockId.set(next[0] ?? null);
     } else {
       this.selectedBlockId.set(blockId);
       this.selectedBlockIds.set([blockId]);
@@ -5414,7 +7480,7 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
     }
 
     const blk = this.blocks().find(b => b.id === blockId);
-    if (blk && this.isNonTextBlock(blk.type)) {
+    if (blk && this.isNonTextBlock(blk.type) && blk.type !== 'tool_section') {
       if (this.selectionToolbarCloseTimer) {
         clearTimeout(this.selectionToolbarCloseTimer);
         this.selectionToolbarCloseTimer = null;
@@ -5425,18 +7491,31 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
       this.lastElementBlockSnapshot.set(blk);
       this.isSelectionToolbarClosing.set(false);
       this.activeRightSidebar.set('element');
+      this.updateRightSidebarEdge();
     }
   }
 
   onBlockClick(event: MouseEvent, block: DocBlock): void {
-    const targetTag = (event.target as HTMLElement)?.tagName?.toLowerCase();
+    const target = event.target as HTMLElement | null;
+    const targetTag = target?.tagName?.toLowerCase();
     const isInteractive = targetTag === 'input' || targetTag === 'textarea' || targetTag === 'button' || targetTag === 'a' || targetTag === 'label';
     if (this.isNonTextBlock(block.type) && !isInteractive) {
       this.selectBlock(block.id, event);
+      return;
+    }
+    if (!this.isNonTextBlock(block.type) && !isInteractive) {
+      const container = event.currentTarget as HTMLElement | null;
+      const rect = container?.getBoundingClientRect?.();
+      const edge: 'start' | 'end' = rect && Number.isFinite(event.clientX) && event.clientX < rect.left + 20 ? 'start' : 'end';
+      const pos = edge === 'start' ? 0 : (block.text || '').length;
+      this.focusedBlockId.set(block.id);
+      this.lastCaret.set({ blockId: block.id, start: pos, end: pos });
+      this.focusEditableBlockEdge(block.id, edge);
     }
   }
 
   onBlockFocus(blockId: string): void {
+    if (this.isShiftPointerDown) return;
     const block = this.blocks().find(b => b.id === blockId);
     if (block && this.isNonTextBlock(block.type) && !this.isBlockSelected(blockId)) {
       this.selectBlock(blockId);
@@ -5444,12 +7523,14 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
   }
 
   onBlockContainerKeyDown(event: KeyboardEvent, block: DocBlock, index: number): void {
-    const targetTag = (event.target as HTMLElement)?.tagName?.toLowerCase();
-    const isInputOrTextarea = targetTag === 'input' || targetTag === 'textarea';
+    const targetEl = event.target as HTMLElement | null;
+    const targetTag = targetEl?.tagName?.toLowerCase();
+    const isInputOrTextarea = targetTag === 'input' || targetTag === 'textarea' || Boolean(targetEl?.isContentEditable);
 
     // Alt+ArrowUp / Down to move blocks
     if (event.altKey && (event.key === 'ArrowUp' || event.key === 'ArrowDown')) {
       event.preventDefault();
+      event.stopPropagation?.();
       if (event.key === 'ArrowUp') {
         this.moveBlockUp(block.id);
       } else {
@@ -5462,23 +7543,33 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
       return;
     }
 
-    // Whole-block clipboard: Ctrl/Cmd + C
-    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'c' && !isInputOrTextarea) {
+    // Whole-block clipboard: Ctrl/Cmd + C (preserve native copy whenever text is highlighted or input is active)
+    if ((event.ctrlKey || event.metaKey) && !event.shiftKey && !event.altKey && event.key.toLowerCase() === 'c') {
+      if (isInputOrTextarea || this.hasActiveTextSelection(event.target)) {
+        return;
+      }
       event.preventDefault();
-      this.copySelectedBlocks();
+      event.stopPropagation?.();
+      this.copySelectedBlocks(true);
       return;
     }
 
     // Whole-block clipboard: Ctrl/Cmd + X
-    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'x' && !isInputOrTextarea) {
+    if ((event.ctrlKey || event.metaKey) && !event.shiftKey && !event.altKey && event.key.toLowerCase() === 'x') {
+      if (isInputOrTextarea || this.hasActiveTextSelection(event.target)) {
+        return;
+      }
       event.preventDefault();
+      event.stopPropagation?.();
       this.cutSelectedBlocks();
       return;
     }
 
     // Whole-block clipboard: Ctrl/Cmd + V
-    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'v' && !isInputOrTextarea) {
+    if ((event.ctrlKey || event.metaKey) && !event.shiftKey && !event.altKey && event.key.toLowerCase() === 'v' && !isInputOrTextarea) {
+      if (this.clipboardBlocks.length === 0) return;
       event.preventDefault();
+      event.stopPropagation?.();
       this.pasteClipboardBlocks();
       return;
     }
@@ -5662,60 +7753,80 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
     this.triggerRightSidebarClose(false);
     this.focusNearestTextBlock(firstIdx);
     this.triggerAutosave();
-    this.toast.showWithAction('Block deleted', { label: 'Undo', run: () => this.undo() }, 6000, 'info');
   }
 
   deleteBlockWithUndo(blockId: string): void {
-    this.pushHistorySnapshot();
-    const idx = this.blocks().findIndex(b => b.id === blockId);
-    const targetBlock = idx >= 0 ? this.blocks()[idx] : null;
-    if (targetBlock && this.isNonTextBlock(targetBlock.type) && (this.selectedBlockId() === blockId || this.activeRightSidebar() === 'element')) {
-      this.lastElementBlockSnapshot.set(targetBlock);
-    }
-    if (this.blocks().length <= 1) {
-      const p = this.createEmptyParagraph();
-      this.blocks.set([p]);
-      this.focusedBlockId.set(p.id);
-      this.focusFirstInputInBlock(p.id);
-    } else {
-      this.blocks.update(list => list.filter(b => b.id !== blockId));
-      this.focusNearestTextBlock(idx >= 0 ? idx : 0);
-    }
-    this.selectedBlockId.set(null);
-    this.selectedBlockIds.set([]);
-    if (this.activeRightSidebar() === 'element') {
-      this.triggerRightSidebarClose(false);
-    }
-    this.triggerAutosave();
-    this.toast.showWithAction('Block deleted', { label: 'Undo', run: () => this.undo() }, 6000, 'info');
+    const container = this.getBlocksContainer();
+    const targetEl = container?.querySelector(`[data-block-id="${blockId}"]`) as HTMLElement | null;
+    runAnimatedDelete(container, targetEl, '.docs-editor-block', () => {
+      this.pushHistorySnapshot();
+      const idx = this.blocks().findIndex(b => b.id === blockId);
+      const targetBlock = idx >= 0 ? this.blocks()[idx] : null;
+      if (targetBlock && this.isNonTextBlock(targetBlock.type) && (this.selectedBlockId() === blockId || this.activeRightSidebar() === 'element')) {
+        this.lastElementBlockSnapshot.set(targetBlock);
+      }
+      if (this.blocks().length <= 1) {
+        const p = this.createEmptyParagraph();
+        this.blocks.set([p]);
+        this.focusedBlockId.set(p.id);
+        this.focusFirstInputInBlock(p.id);
+      } else {
+        this.blocks.update(list => list.filter(b => b.id !== blockId));
+        this.focusNearestTextBlock(idx >= 0 ? idx : 0);
+      }
+      this.selectedBlockId.set(null);
+      this.selectedBlockIds.set([]);
+      if (this.activeRightSidebar() === 'element') {
+        this.triggerRightSidebarClose(false);
+      }
+      this.triggerAutosave();
+    });
   }
 
   moveBlockUp(blockId: string): void {
     const list = this.blocks();
     const idx = list.findIndex(b => b.id === blockId);
     if (idx <= 0) return;
-    this.pushHistorySnapshot();
-    const copy = [...list];
-    const temp = copy[idx];
-    copy[idx] = copy[idx - 1];
-    copy[idx - 1] = temp;
-    this.blocks.set(copy);
-    this.triggerAutosave();
-    this.focusBlockElement(blockId);
+    runFlipReorder(
+      this.getBlocksContainer(),
+      '.docs-editor-block',
+      () => {
+        this.pushHistorySnapshot();
+        const copy = [...this.blocks()];
+        const curIdx = copy.findIndex(b => b.id === blockId);
+        if (curIdx <= 0) return;
+        const temp = copy[curIdx];
+        copy[curIdx] = copy[curIdx - 1];
+        copy[curIdx - 1] = temp;
+        this.blocks.set(copy);
+        this.triggerAutosave();
+        this.focusBlockElement(blockId);
+      },
+      { movedSelector: `[data-block-id="${blockId}"]` }
+    );
   }
 
   moveBlockDown(blockId: string): void {
     const list = this.blocks();
     const idx = list.findIndex(b => b.id === blockId);
     if (idx < 0 || idx >= list.length - 1) return;
-    this.pushHistorySnapshot();
-    const copy = [...list];
-    const temp = copy[idx];
-    copy[idx] = copy[idx + 1];
-    copy[idx + 1] = temp;
-    this.blocks.set(copy);
-    this.triggerAutosave();
-    this.focusBlockElement(blockId);
+    runFlipReorder(
+      this.getBlocksContainer(),
+      '.docs-editor-block',
+      () => {
+        this.pushHistorySnapshot();
+        const copy = [...this.blocks()];
+        const curIdx = copy.findIndex(b => b.id === blockId);
+        if (curIdx < 0 || curIdx >= copy.length - 1) return;
+        const temp = copy[curIdx];
+        copy[curIdx] = copy[curIdx + 1];
+        copy[curIdx + 1] = temp;
+        this.blocks.set(copy);
+        this.triggerAutosave();
+        this.focusBlockElement(blockId);
+      },
+      { movedSelector: `[data-block-id="${blockId}"]` }
+    );
   }
 
   duplicateBlock(blockId: string): void {
@@ -5735,16 +7846,19 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
     this.toast.info('Block duplicated');
   }
 
-  copySelectedBlocks(): void {
-    const ids = this.selectedBlockIds().length > 0 ? this.selectedBlockIds() : (this.selectedBlockId() ? [this.selectedBlockId()!] : []);
+  copySelectedBlocks(allowFocusedFallback = false): void {
+    const ids = this.selectedBlockIds().length > 0
+      ? this.selectedBlockIds()
+      : (this.selectedBlockId() ? [this.selectedBlockId()!] : (allowFocusedFallback && this.focusedBlockId() ? [this.focusedBlockId()!] : []));
     if (ids.length === 0) return;
     const selected = this.blocks().filter(b => ids.includes(b.id));
+    if (selected.length === 0) return;
     this.clipboardBlocks = selected.map(b => JSON.parse(JSON.stringify(b)));
-    if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
-      const textRepr = selected.map(b => b.text || b.caption || b.type).join('\n');
-      navigator.clipboard.writeText(textRepr).catch(() => {});
+    const textRepr = serializeDocBlocksToText(selected);
+    if (textRepr) {
+      void writeTextToClipboard(textRepr);
     }
-    this.toast.info(ids.length > 1 ? `${ids.length} blocks copied` : 'Block copied');
+    this.toast.info(selected.length > 1 ? `${selected.length} blocks copied` : 'Block copied');
   }
 
   cutSelectedBlocks(): void {
@@ -5798,14 +7912,15 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
           if (b.id !== blockId) return b;
           return {
             ...b,
-            url: res.url
+            url: res.url,
+            fileName: res.originalFilename || file.name
           };
         }));
         this.triggerAutosave();
         this.toast.success('Image replaced');
       },
       error: (err) => {
-        this.toast.error(err.error?.message || 'Failed to replace image');
+        this.toast.error('Upload failed', formatDocsErrorMessage(err, 'Failed to replace image'));
       }
     });
   }
@@ -5844,6 +7959,18 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
     this.triggerAutosave();
   }
 
+  cycleImageRadius(blockId: string): void {
+    const order: MediaRadius[] = ['soft', 'rounded', 'pill', 'sharp'];
+    this.pushHistorySnapshot();
+    this.blocks.update(list => list.map(b => {
+      if (b.id !== blockId) return b;
+      const current = b.radius || 'soft';
+      const next = order[(order.indexOf(current) + 1) % order.length];
+      return { ...b, radius: next };
+    }));
+    this.triggerAutosave();
+  }
+
   cycleBlockAlign(blockId: string): void {
     this.pushHistorySnapshot();
     this.blocks.update(list => list.map(b => {
@@ -5861,9 +7988,337 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
       if (b.id !== blockId) return b;
       const current = b.layout || 'inset';
       const next: MediaLayout = current === 'inset' ? 'wide' : (current === 'wide' ? 'full' : 'inset');
-      return { ...b, layout: next };
+      return { ...b, layout: next, widthPx: undefined };
     }));
     this.triggerAutosave();
+  }
+
+  flipImageHorizontal(blockId: string): void {
+    this.pushHistorySnapshot();
+    this.blocks.update(list => list.map(b => (
+      b.id === blockId ? { ...b, flipH: !b.flipH } : b
+    )));
+    this.triggerAutosave();
+  }
+
+  cycleMediaFit(blockId: string): void {
+    this.pushHistorySnapshot();
+    this.blocks.update(list => list.map(b => {
+      if (b.id !== blockId) return b;
+      const fallback: MediaFitMode = b.type === 'video' ? 'contain' : 'cover';
+      const current = b.mediaFit || fallback;
+      const next: MediaFitMode = current === 'cover' ? 'contain' : 'cover';
+      return { ...b, mediaFit: next };
+    }));
+    this.triggerAutosave();
+  }
+
+  cycleMediaHeight(blockId: string): void {
+    const presets: Array<number | undefined> = [undefined, 240, 360, 480, 600];
+    this.pushHistorySnapshot();
+    this.blocks.update(list => list.map(b => {
+      if (b.id !== blockId) return b;
+      const cur = b.heightPx;
+      const exactIdx = presets.indexOf(cur);
+      let next: number | undefined;
+      if (exactIdx >= 0) {
+        next = presets[(exactIdx + 1) % presets.length];
+      } else if (cur && cur > 0) {
+        next = presets.find((p): p is number => typeof p === 'number' && p > cur);
+      } else {
+        next = presets[1];
+      }
+      return { ...b, heightPx: next };
+    }));
+    this.triggerAutosave();
+  }
+
+  resetMediaSize(blockId: string, scope: 'width' | 'height' | 'all' = 'all'): void {
+    this.pushHistorySnapshot();
+    this.blocks.update(list => list.map(b => {
+      if (b.id !== blockId) return b;
+      return {
+        ...b,
+        widthPx: scope === 'width' || scope === 'all' ? undefined : b.widthPx,
+        heightPx: scope === 'height' || scope === 'all' ? undefined : b.heightPx
+      };
+    }));
+    this.triggerAutosave();
+  }
+
+  startMediaResize(blockId: string, edge: 'left' | 'right' | 'bottom' | 'corner', event: PointerEvent): void {
+    const block = this.blocks().find(b => b.id === blockId);
+    if (!block || (block.type !== 'image' && block.type !== 'video' && block.type !== 'embed')) return;
+    if (typeof window === 'undefined' || typeof document === 'undefined') return;
+
+    event.preventDefault();
+    event.stopPropagation();
+    this.activeMediaPointerCleanup?.();
+
+    const stageEl = (event.currentTarget as HTMLElement | null)?.closest('.docs-editor__media-stage') as HTMLElement | null;
+    const listEl = this.getBlocksContainer();
+    const startRect = stageEl?.getBoundingClientRect?.();
+    const startW = block.widthPx || startRect?.width || 520;
+    const startH = block.heightPx || startRect?.height || 300;
+    const maxW = Math.max(320, Math.min(listEl?.getBoundingClientRect?.().width || 740, 960));
+    const startX = event.clientX;
+    const startY = event.clientY;
+    const align = block.align || 'center';
+
+    let historyCaptured = false;
+    this.resizingMediaId.set(blockId);
+    this.resizingDimensions.set({
+      width: block.widthPx ?? Math.round(startW),
+      height: block.heightPx
+    });
+
+    const onMove = (moveEvt: PointerEvent) => {
+      const dx = moveEvt.clientX - startX;
+      const dy = moveEvt.clientY - startY;
+      if (!historyCaptured && (Math.abs(dx) > 1 || Math.abs(dy) > 1)) {
+        this.pushHistorySnapshot();
+        historyCaptured = true;
+      }
+
+      let nextWidth: number | undefined = block.widthPx;
+      let nextHeight: number | undefined = block.heightPx;
+
+      if (edge === 'left' || edge === 'right' || edge === 'corner') {
+        let deltaW = 0;
+        if (edge === 'right' || edge === 'corner') {
+          deltaW = align === 'center' && edge === 'right' ? dx * 2 : dx;
+        } else {
+          deltaW = align === 'center' ? -dx * 2 : -dx;
+        }
+        nextWidth = Math.round(Math.max(160, Math.min(maxW, startW + deltaW)));
+      }
+
+      if (edge === 'bottom' || edge === 'corner') {
+        nextHeight = Math.round(Math.max(120, Math.min(1200, startH + dy)));
+      }
+
+      this.resizingDimensions.set({
+        width: nextWidth ?? Math.round(startW),
+        height: nextHeight
+      });
+
+      this.blocks.update(list => list.map(b => {
+        if (b.id !== blockId) return b;
+        return {
+          ...b,
+          widthPx: nextWidth ?? b.widthPx,
+          heightPx: nextHeight ?? b.heightPx
+        };
+      }));
+    };
+
+    const cleanup = () => {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onUp);
+      this.resizingMediaId.set(null);
+      this.resizingDimensions.set(null);
+      if (this.activeMediaPointerCleanup === cleanup) {
+        this.activeMediaPointerCleanup = null;
+      }
+    };
+
+    const onUp = () => {
+      cleanup();
+      if (historyCaptured) {
+        this.triggerAutosave();
+      }
+    };
+
+    this.activeMediaPointerCleanup = cleanup;
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onUp);
+  }
+
+  // ── Image Crop Operations (Strictly Image Only; Never Video) ──
+  startImageCrop(blockId: string): void {
+    const block = this.blocks().find(b => b.id === blockId);
+    if (!block || block.type !== 'image' || !block.url) return;
+
+    this.selectBlock(blockId);
+    const existing = block.cropRect;
+    const natRatio = existing?.naturalRatio || this.mediaNaturalRatios[blockId] || 1.5;
+    this.cropAspectPreset.set(existing?.aspect || 'free');
+    this.cropDraftRect.set(
+      existing
+        ? { ...existing, naturalRatio: natRatio }
+        : { x: 0, y: 0, width: 100, height: 100, naturalRatio: natRatio, aspect: 'free' }
+    );
+    this.croppingBlockId.set(blockId);
+  }
+
+  setCropAspectPreset(preset: CropAspectPreset): void {
+    this.cropAspectPreset.set(preset);
+    const cur = this.cropDraftRect();
+    const ratioMap: Record<Exclude<CropAspectPreset, 'free'>, number> = {
+      '16:9': 16 / 9,
+      '4:3': 4 / 3,
+      '1:1': 1,
+      '3:4': 3 / 4
+    };
+    if (preset === 'free') {
+      this.cropDraftRect.set({ ...cur, aspect: 'free' });
+      return;
+    }
+
+    const blockId = this.croppingBlockId();
+    const natRatio = cur.naturalRatio || (blockId ? this.mediaNaturalRatios[blockId] : 0) || 1.5;
+    const targetPxRatio = ratioMap[preset];
+    // In display coordinates: (natRatio * w%) / h% = targetPxRatio
+    let wPct = Math.max(20, Math.min(100, cur.width < 99 ? cur.width : 85));
+    let hPct = (natRatio * wPct) / targetPxRatio;
+    if (hPct > 100) {
+      hPct = 90;
+      wPct = Math.min(100, (hPct * targetPxRatio) / natRatio);
+    }
+    const xPct = Math.max(0, Math.min(100 - wPct, cur.x + (cur.width - wPct) / 2));
+    const yPct = Math.max(0, Math.min(100 - hPct, cur.y + (cur.height - hPct) / 2));
+
+    this.cropDraftRect.set({
+      x: Math.round(xPct * 100) / 100,
+      y: Math.round(yPct * 100) / 100,
+      width: Math.round(wPct * 100) / 100,
+      height: Math.round(hPct * 100) / 100,
+      naturalRatio: natRatio,
+      aspect: preset
+    });
+  }
+
+  resetCropDraft(): void {
+    const blockId = this.croppingBlockId();
+    const natRatio = this.cropDraftRect().naturalRatio || (blockId ? this.mediaNaturalRatios[blockId] : 0) || 1.5;
+    this.cropAspectPreset.set('free');
+    this.cropDraftRect.set({ x: 0, y: 0, width: 100, height: 100, naturalRatio: natRatio, aspect: 'free' });
+  }
+
+  saveImageCrop(): void {
+    const blockId = this.croppingBlockId();
+    if (!blockId) return;
+    const draft = this.cropDraftRect();
+    const isFullReset = draft.x <= 0.2 && draft.y <= 0.2 && draft.width >= 99.8 && draft.height >= 99.8;
+
+    this.pushHistorySnapshot();
+    this.blocks.update(list => list.map(b => {
+      if (b.id !== blockId) return b;
+      return {
+        ...b,
+        cropRect: isFullReset ? undefined : { ...draft, aspect: this.cropAspectPreset() }
+      };
+    }));
+    this.croppingBlockId.set(null);
+    this.triggerAutosave();
+    this.toast.success(isFullReset ? 'Image crop reset' : 'Image cropped');
+  }
+
+  discardImageCrop(): void {
+    if (this.croppingBlockId() !== null) {
+      this.croppingBlockId.set(null);
+    }
+  }
+
+  startCropDrag(mode: 'move' | 'nw' | 'n' | 'ne' | 'e' | 'se' | 's' | 'sw' | 'w', event: PointerEvent): void {
+    if (typeof window === 'undefined' || typeof document === 'undefined') return;
+    event.preventDefault();
+    event.stopPropagation();
+    this.activeMediaPointerCleanup?.();
+
+    const blockId = this.croppingBlockId();
+    const stageEl = (blockId
+      ? document.querySelector(`[data-crop-block="${blockId}"]`)
+      : (event.currentTarget as HTMLElement | null)?.closest('.docs-editor__crop-stage')) as HTMLElement | null;
+    const stageRect = stageEl?.getBoundingClientRect?.();
+    const stageW = Math.max(100, stageRect?.width || 400);
+    const stageH = Math.max(100, stageRect?.height || 300);
+
+    const startRect = { ...this.cropDraftRect() };
+    const startX = event.clientX;
+    const startY = event.clientY;
+    const minSize = 10;
+
+    const onMove = (moveEvt: PointerEvent) => {
+      const dxPct = ((moveEvt.clientX - startX) / stageW) * 100;
+      const dyPct = ((moveEvt.clientY - startY) / stageH) * 100;
+
+      if (mode === 'move') {
+        const nextX = Math.max(0, Math.min(100 - startRect.width, startRect.x + dxPct));
+        const nextY = Math.max(0, Math.min(100 - startRect.height, startRect.y + dyPct));
+        this.cropDraftRect.set({
+          ...startRect,
+          x: Math.round(nextX * 100) / 100,
+          y: Math.round(nextY * 100) / 100
+        });
+        return;
+      }
+
+      let left = startRect.x;
+      let top = startRect.y;
+      let right = startRect.x + startRect.width;
+      let bottom = startRect.y + startRect.height;
+
+      if (mode.includes('w')) {
+        left = Math.max(0, Math.min(right - minSize, startRect.x + dxPct));
+      }
+      if (mode.includes('e')) {
+        right = Math.min(100, Math.max(left + minSize, startRect.x + startRect.width + dxPct));
+      }
+      if (mode.includes('n')) {
+        top = Math.max(0, Math.min(bottom - minSize, startRect.y + dyPct));
+      }
+      if (mode.includes('s')) {
+        bottom = Math.min(100, Math.max(top + minSize, startRect.y + startRect.height + dyPct));
+      }
+
+      let nextW = right - left;
+      let nextH = bottom - top;
+      const preset = this.cropAspectPreset();
+      if (preset !== 'free') {
+        const ratioMap: Record<Exclude<CropAspectPreset, 'free'>, number> = {
+          '16:9': 16 / 9,
+          '4:3': 4 / 3,
+          '1:1': 1,
+          '3:4': 3 / 4
+        };
+        const natRatio = startRect.naturalRatio || (blockId ? this.mediaNaturalRatios[blockId] : 0) || 1.5;
+        const targetPxRatio = ratioMap[preset];
+        nextH = (natRatio * nextW) / targetPxRatio;
+        if (top + nextH > 100) {
+          nextH = 100 - top;
+          nextW = (nextH * targetPxRatio) / natRatio;
+        }
+        if (left + nextW > 100) {
+          nextW = 100 - left;
+          nextH = (natRatio * nextW) / targetPxRatio;
+        }
+      }
+
+      this.cropDraftRect.set({
+        ...startRect,
+        x: Math.round(left * 100) / 100,
+        y: Math.round(top * 100) / 100,
+        width: Math.round(Math.max(minSize, nextW) * 100) / 100,
+        height: Math.round(Math.max(minSize, nextH) * 100) / 100
+      });
+    };
+
+    const cleanup = () => {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', cleanup);
+      window.removeEventListener('pointercancel', cleanup);
+      if (this.activeMediaPointerCleanup === cleanup) {
+        this.activeMediaPointerCleanup = null;
+      }
+    };
+
+    this.activeMediaPointerCleanup = cleanup;
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', cleanup);
+    window.addEventListener('pointercancel', cleanup);
   }
 
   downloadMedia(block: DocBlock): void {
@@ -5913,7 +8368,7 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
         this.toast.success('Video replaced');
       },
       error: (err) => {
-        this.toast.error(err.error?.message || 'Failed to replace video');
+        this.toast.error('Upload failed', formatDocsErrorMessage(err, 'Failed to replace video'));
       }
     });
   }
@@ -5943,8 +8398,9 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
 
   // ── Table Size Picker Modal Operations ───────────────────
   openTablePicker(targetBlockId?: string): void {
+    this.tablePickerCaretSnapshot = this.lastCaret();
     this.closePlusMenuImmediately();
-    this.tablePickerTargetBlockId = targetBlockId || null;
+    this.tablePickerTargetBlockId = this.tablePickerCaretSnapshot?.blockId || targetBlockId || null;
     this.tablePickerRows.set(3);
     this.tablePickerCols.set(3);
     this.showTablePickerModal.set(true);
@@ -5955,39 +8411,20 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
     const cols = Math.max(1, Math.min(12, this.tablePickerCols() || 3));
     this.showTablePickerModal.set(false);
 
-    const newTableBlock: DocBlock = {
-      id: this.uid(),
-      type: 'table',
-      tableData: {
-        headerRow: true,
-        rows: Array.from({ length: rows }, () => new Array(cols).fill('')),
-        alignments: new Array(cols).fill('left')
-      }
-    };
-
-    const targetId = this.tablePickerTargetBlockId || this.focusedBlockId();
-    const currentBlocks = this.blocks();
-    const targetIdx = targetId ? currentBlocks.findIndex(b => b.id === targetId) : -1;
-
-    this.pushHistorySnapshot();
-    if (targetIdx >= 0) {
-      const current = currentBlocks[targetIdx];
-      if (current.type === 'paragraph' && (!current.text || !current.text.trim())) {
-        this.blocks.update(list => {
-          const copy = [...list];
-          copy[targetIdx] = newTableBlock;
-          return copy;
-        });
-      } else {
-        this.blocks.update(list => {
-          const copy = [...list];
-          copy.splice(targetIdx + 1, 0, newTableBlock);
-          return copy;
-        });
-      }
-    } else {
-      this.blocks.update(list => [...list, newTableBlock]);
-    }
+    const newTableBlock = this.insertComponentAtCaret(
+      () => ({
+        id: this.uid(),
+        type: 'table',
+        tableData: {
+          headerRow: true,
+          rows: Array.from({ length: rows }, () => new Array(cols).fill('')),
+          alignments: new Array(cols).fill('left')
+        }
+      }),
+      this.tablePickerTargetBlockId || this.focusedBlockId() || undefined,
+      this.tablePickerCaretSnapshot
+    );
+    this.tablePickerCaretSnapshot = null;
 
     this.ensureTrailingParagraph();
     this.focusedBlockId.set(newTableBlock.id);
@@ -6024,7 +8461,7 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
         id: this.uid(),
         type: 'image',
         url: '',
-        layout: 'inset'
+        layout: 'full'
       };
 
       const focusedId = this.focusedBlockId();
@@ -6061,6 +8498,564 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
         this.executeImageUpload(newImgBlock.id, file, this.docId());
       }
     }
+  }
+
+  // ── External & Resource Drag-and-Drop Support ────────────
+  @HostListener('window:dragend')
+  onWindowDragEnd(): void {
+    this.clearDropIndicator();
+  }
+
+  @HostListener('window:drop')
+  onWindowDrop(): void {
+    this.clearDropIndicator();
+  }
+
+  uploadingPreviewUrl(blockId: string): string | null {
+    return this.uploadingPreviews()[blockId] ?? null;
+  }
+
+  private setUploadingPreview(blockId: string, file: File): void {
+    if (typeof URL === 'undefined' || typeof URL.createObjectURL !== 'function') return;
+    try {
+      const previewUrl = URL.createObjectURL(file);
+      this.uploadingPreviews.update(prev => ({ ...prev, [blockId]: previewUrl }));
+    } catch {
+      /* ignore mock environments */
+    }
+  }
+
+  private clearUploadingPreview(blockId: string): void {
+    const existing = this.uploadingPreviews()[blockId];
+    if (!existing) return;
+    if (typeof URL !== 'undefined' && typeof URL.revokeObjectURL === 'function') {
+      try {
+        URL.revokeObjectURL(existing);
+      } catch {
+        /* ignore */
+      }
+    }
+    this.uploadingPreviews.update(prev => {
+      const copy = { ...prev };
+      delete copy[blockId];
+      return copy;
+    });
+  }
+
+  private clearAllUploadingPreviews(): void {
+    const current = this.uploadingPreviews();
+    for (const url of Object.values(current)) {
+      if (typeof URL !== 'undefined' && typeof URL.revokeObjectURL === 'function') {
+        try {
+          URL.revokeObjectURL(url);
+        } catch {
+          /* ignore */
+        }
+      }
+    }
+    this.uploadingPreviews.set({});
+  }
+
+  getVideoEmbedSrc(block: DocBlock): SafeResourceUrl {
+    const raw = (block.url || '').trim();
+    let targetUrl = 'about:blank';
+    if (block.embedType === 'youtube') {
+      const id = block.embedId || raw.match(/(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|watch\?v=|watch\?.+&v=))([\w-]{11})/)?.[1] || '';
+      if (id) targetUrl = `https://www.youtube-nocookie.com/embed/${id}?rel=0`;
+    } else if (block.embedType === 'vimeo') {
+      const id = block.embedId || raw.match(/vimeo\.com\/(?:video\/)?(\d+)/)?.[1] || '';
+      if (id) targetUrl = `https://player.vimeo.com/video/${id}?dnt=1`;
+    } else if (/^https?:\/\//i.test(raw)) {
+      targetUrl = raw;
+    }
+    return typeof this.sanitizer?.bypassSecurityTrustResourceUrl === 'function'
+      ? this.sanitizer.bypassSecurityTrustResourceUrl(targetUrl)
+      : (targetUrl as unknown as SafeResourceUrl);
+  }
+
+  onCanvasDragEnter(event: DragEvent): void {
+    if (this.mode() !== 'edit') return;
+    const dt = event.dataTransfer;
+    if (!this.hasDroppablePayload(dt)) return;
+    event.preventDefault();
+    this.dropHintLabel.set(this.resolveDropHintLabel(dt));
+    this.dropInsertIndex.set(this.computeDropInsertIndex(event.clientY));
+  }
+
+  onCanvasDragOver(event: DragEvent): void {
+    if (this.mode() !== 'edit') return;
+    const dt = event.dataTransfer;
+    if (!this.hasDroppablePayload(dt)) return;
+    event.preventDefault();
+    if (dt) {
+      dt.dropEffect = 'copy';
+    }
+    this.dropHintLabel.set(this.resolveDropHintLabel(dt));
+    const nextIdx = this.computeDropInsertIndex(event.clientY);
+    if (this.dropInsertIndex() !== nextIdx) {
+      this.dropInsertIndex.set(nextIdx);
+    }
+  }
+
+  onCanvasDragLeave(event: DragEvent): void {
+    const canvas = event.currentTarget as HTMLElement | null;
+    const related = event.relatedTarget as Node | null;
+    if (!canvas || !related || !canvas.contains(related)) {
+      this.clearDropIndicator();
+    }
+  }
+
+  async onCanvasDrop(event: DragEvent): Promise<void> {
+    if (this.mode() !== 'edit') return;
+    const dt = event.dataTransfer;
+    if (!this.hasDroppablePayload(dt)) {
+      this.clearDropIndicator();
+      return;
+    }
+    event.preventDefault();
+    event.stopPropagation();
+
+    const insertIndex = this.computeDropInsertIndex(event.clientY);
+    this.clearDropIndicator();
+    await this.handleDroppedDataTransfer(dt!, insertIndex);
+  }
+
+  private clearDropIndicator(): void {
+    if (this.dropInsertIndex() !== null) {
+      this.dropInsertIndex.set(null);
+    }
+  }
+
+  hasDroppablePayload(dt: DataTransfer | null | undefined): boolean {
+    if (!dt) return false;
+    if (dt.files && dt.files.length > 0) return true;
+    const types = Array.from(dt.types || []);
+    return types.includes('Files') || types.includes('text/uri-list') || types.includes('text/plain') || types.includes('text/html');
+  }
+
+  resolveDropHintLabel(dt: DataTransfer | null | undefined): string {
+    if (!dt) return 'Drop resource here';
+    const items = dt.items ? Array.from(dt.items) : [];
+    const fileItems = items.filter(i => i.kind === 'file');
+    if (fileItems.length > 0) {
+      const allImages = fileItems.every(i => i.type.startsWith('image/'));
+      if (allImages) {
+        return fileItems.length > 1 ? `Drop ${fileItems.length} images here` : 'Drop image here';
+      }
+      const allVideos = fileItems.every(i => i.type.startsWith('video/'));
+      if (allVideos) {
+        return fileItems.length > 1 ? `Drop ${fileItems.length} videos here` : 'Drop video here';
+      }
+      return fileItems.length > 1 ? `Drop ${fileItems.length} files here` : 'Drop file resource here';
+    }
+    if (dt.files && dt.files.length > 0) {
+      const files = Array.from(dt.files);
+      if (files.every(f => this.isImageResourceFile(f))) {
+        return files.length > 1 ? `Drop ${files.length} images here` : 'Drop image here';
+      }
+      if (files.every(f => this.isVideoResourceFile(f))) {
+        return files.length > 1 ? `Drop ${files.length} videos here` : 'Drop video here';
+      }
+      return files.length > 1 ? `Drop ${files.length} files here` : 'Drop file resource here';
+    }
+    const types = Array.from(dt.types || []);
+    if (types.includes('text/uri-list')) return 'Drop link or media here';
+    if (types.includes('Files')) return 'Drop file or media here';
+    return 'Drop content here';
+  }
+
+  computeDropInsertIndex(clientY: number): number {
+    const list = this.blocks();
+    if (list.length === 0) return 0;
+
+    const container = this.getBlocksContainer();
+    const blockEls = container
+      ? (Array.from(container.querySelectorAll('.docs-editor-block')) as HTMLElement[])
+      : [];
+
+    if (blockEls.length > 0 && Number.isFinite(clientY)) {
+      for (let i = 0; i < blockEls.length; i++) {
+        const rect = blockEls[i].getBoundingClientRect?.();
+        if (!rect || rect.height === 0) continue;
+        const midY = rect.top + rect.height / 2;
+        if (clientY < midY) {
+          return Math.min(i, list.length);
+        }
+      }
+    }
+
+    const last = list[list.length - 1];
+    return this.isEmptyParagraphBlock(last) ? list.length - 1 : list.length;
+  }
+
+  async handleDroppedDataTransfer(dt: DataTransfer, insertIndex: number): Promise<void> {
+    const files = dt.files ? Array.from(dt.files) : [];
+    if (files.length > 0) {
+      await this.handleDroppedFiles(files, insertIndex);
+      return;
+    }
+
+    const droppedUrls = this.extractDroppedUrls(dt);
+    if (droppedUrls.length > 0) {
+      const urlBlocks: DocBlock[] = [];
+      for (const url of droppedUrls) {
+        urlBlocks.push(this.buildBlockFromDroppedUrl(url));
+      }
+      this.insertBlocksAtIndex(insertIndex, urlBlocks);
+      return;
+    }
+
+    const plain = (dt.getData('text/plain') || '').trim();
+    if (plain) {
+      const parsed = this.parsePastedContentToBlocks(plain);
+      const toInsert = parsed.length > 0
+        ? parsed
+        : [{ id: this.uid(), type: 'paragraph' as const, text: plain }];
+      this.insertBlocksAtIndex(insertIndex, toInsert);
+    }
+  }
+
+  private async handleDroppedFiles(files: File[], insertIndex: number): Promise<void> {
+    const createdBlocks: DocBlock[] = [];
+    const pendingUploads: Array<{ blockId: string; file: File; kind: 'image' | 'video' }> = [];
+
+    for (const file of files) {
+      if (this.isImageResourceFile(file)) {
+        if (file.size > 10 * 1024 * 1024) {
+          this.toast.error(`${file.name} exceeds the 10 MB image limit`);
+          continue;
+        }
+        const blockId = this.uid();
+        createdBlocks.push({
+          id: blockId,
+          type: 'image',
+          url: '',
+          fileName: file.name,
+          alt: file.name.replace(/\.[^/.]+$/, ''),
+          caption: '',
+          layout: 'full',
+          radius: 'soft'
+        });
+        this.setUploadingPreview(blockId, file);
+        pendingUploads.push({ blockId, file, kind: 'image' });
+        continue;
+      }
+
+      if (this.isVideoResourceFile(file)) {
+        if (file.size > 100 * 1024 * 1024) {
+          this.toast.error(`${file.name} exceeds the 100 MB video limit`);
+          continue;
+        }
+        const blockId = this.uid();
+        createdBlocks.push({
+          id: blockId,
+          type: 'video',
+          url: '',
+          fileName: file.name,
+          caption: '',
+          layout: 'full',
+          embedType: 'upload'
+        });
+        this.setUploadingPreview(blockId, file);
+        pendingUploads.push({ blockId, file, kind: 'video' });
+        continue;
+      }
+
+      const codeLang = this.resolveDroppedCodeLanguage(file);
+      if (codeLang || this.isMarkdownOrTextFile(file)) {
+        if (file.size > 2 * 1024 * 1024) {
+          this.toast.error(`${file.name} exceeds the 2 MB text preview limit`);
+          continue;
+        }
+        try {
+          const textContent = await file.text();
+          if (codeLang) {
+            createdBlocks.push({
+              id: this.uid(),
+              type: 'code',
+              codeLanguage: codeLang,
+              codeLanguageManual: true,
+              fileName: file.name,
+              text: textContent
+            });
+          } else {
+            const parsed = this.parsePastedContentToBlocks(textContent);
+            if (parsed.length > 0) {
+              createdBlocks.push(...parsed);
+            } else {
+              createdBlocks.push({ id: this.uid(), type: 'paragraph', text: textContent });
+            }
+          }
+          continue;
+        } catch {
+          /* fall through to file attachment card if unreadable as text */
+        }
+      }
+
+      const objectUrl = (typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function')
+        ? URL.createObjectURL(file)
+        : '';
+      createdBlocks.push({
+        id: this.uid(),
+        type: 'file',
+        fileName: file.name,
+        fileSize: file.size,
+        fileUrl: objectUrl,
+        url: objectUrl
+      });
+    }
+
+    if (createdBlocks.length === 0) return;
+
+    this.insertBlocksAtIndex(insertIndex, createdBlocks);
+
+    if (pendingUploads.length > 0) {
+      const currentDocId = this.docId();
+      if (!currentDocId) {
+        this.toast.info('Saving your draft first…');
+        for (const item of pendingUploads) {
+          this.pendingUploadQueue.push({ file: item.file, type: item.kind, blockId: item.blockId });
+        }
+        this.ensureDraftCreated().subscribe();
+      } else {
+        for (const item of pendingUploads) {
+          if (item.kind === 'image') {
+            this.executeImageUpload(item.blockId, item.file, currentDocId);
+          } else {
+            this.executeVideoUpload(item.blockId, item.file, currentDocId);
+          }
+        }
+      }
+    }
+  }
+
+  private getFileExtension(fileName: string): string {
+    const idx = fileName.lastIndexOf('.');
+    return idx >= 0 ? fileName.slice(idx + 1).trim().toLowerCase() : '';
+  }
+
+  private isImageResourceFile(file: File): boolean {
+    if (file.type?.startsWith('image/')) return true;
+    const ext = this.getFileExtension(file.name);
+    return ['png', 'jpg', 'jpeg', 'webp', 'gif', 'svg', 'avif', 'bmp', 'ico'].includes(ext);
+  }
+
+  private isVideoResourceFile(file: File): boolean {
+    if (file.type?.startsWith('video/')) return true;
+    const ext = this.getFileExtension(file.name);
+    return ['mp4', 'webm', 'mov', 'm4v', 'ogg', 'ogv'].includes(ext);
+  }
+
+  private isMarkdownOrTextFile(file: File): boolean {
+    const ext = this.getFileExtension(file.name);
+    if (['md', 'markdown', 'mdx', 'txt', 'log'].includes(ext)) return true;
+    return file.type === 'text/plain' || file.type === 'text/markdown';
+  }
+
+  private resolveDroppedCodeLanguage(file: File): string | null {
+    const ext = this.getFileExtension(file.name);
+    const extMap: Record<string, string> = {
+      json: 'json',
+      json5: 'json5',
+      jsonc: 'json5',
+      ts: 'typescript',
+      tsx: 'tsx',
+      js: 'javascript',
+      mjs: 'javascript',
+      cjs: 'javascript',
+      jsx: 'jsx',
+      py: 'python',
+      java: 'java',
+      kt: 'kotlin',
+      kts: 'kotlin',
+      go: 'go',
+      rs: 'rust',
+      cpp: 'cpp',
+      cc: 'cpp',
+      hpp: 'cpp',
+      c: 'c',
+      h: 'c',
+      cs: 'csharp',
+      sql: 'sql',
+      graphql: 'graphql',
+      gql: 'graphql',
+      html: 'html',
+      htm: 'html',
+      xml: 'xml',
+      css: 'css',
+      scss: 'scss',
+      sass: 'scss',
+      yaml: 'yaml',
+      yml: 'yaml',
+      toml: 'toml',
+      sh: 'bash',
+      bash: 'bash',
+      zsh: 'zsh',
+      ps1: 'powershell',
+      bat: 'cmd',
+      cmd: 'cmd',
+      php: 'php',
+      rb: 'ruby',
+      swift: 'swift',
+      dart: 'dart',
+      csv: 'csv',
+      tsv: 'csv'
+    };
+    return extMap[ext] ?? null;
+  }
+
+  private extractDroppedUrls(dt: DataTransfer): string[] {
+    const uriList = dt.getData('text/uri-list') || '';
+    if (uriList.trim()) {
+      const urls = uriList
+        .split(/\r?\n/)
+        .map(l => l.trim())
+        .filter(l => l.length > 0 && !l.startsWith('#') && /^https?:\/\//i.test(l));
+      if (urls.length > 0) return urls;
+    }
+
+    const plain = (dt.getData('text/plain') || '').trim();
+    if (!plain) return [];
+    const lines = plain.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    if (lines.length > 0 && lines.every(l => /^https?:\/\/\S+$/i.test(l))) {
+      return lines;
+    }
+    return [];
+  }
+
+  private buildBlockFromDroppedUrl(url: string): DocBlock {
+    const trimmed = url.trim();
+    const ytMatch = trimmed.match(/(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|watch\?v=|watch\?.+&v=))([\w-]{11})/);
+    if (ytMatch) {
+      return {
+        id: this.uid(),
+        type: 'video',
+        url: trimmed,
+        embedType: 'youtube',
+        embedId: ytMatch[1],
+        layout: 'full',
+        caption: ''
+      };
+    }
+
+    const vimeoMatch = trimmed.match(/vimeo\.com\/(?:video\/)?(\d+)/);
+    if (vimeoMatch) {
+      return {
+        id: this.uid(),
+        type: 'video',
+        url: trimmed,
+        embedType: 'vimeo',
+        embedId: vimeoMatch[1],
+        layout: 'full',
+        caption: ''
+      };
+    }
+
+    if (/\.(mp4|webm|mov|m4v|ogv?)(\?.*)?$/i.test(trimmed)) {
+      return {
+        id: this.uid(),
+        type: 'video',
+        url: trimmed,
+        embedType: 'upload',
+        layout: 'full',
+        caption: ''
+      };
+    }
+
+    if (/\.(png|jpe?g|webp|gif|svg|avif|bmp|ico)(\?.*)?$/i.test(trimmed) || /^data:image\//i.test(trimmed)) {
+      return {
+        id: this.uid(),
+        type: 'image',
+        url: trimmed,
+        alt: this.deriveLabelFromUrl(trimmed),
+        caption: '',
+        layout: 'full',
+        radius: 'soft'
+      };
+    }
+
+    const blockId = this.uid();
+    const linkBlock: DocBlock = {
+      id: blockId,
+      type: 'link_card',
+      url: trimmed,
+      linkTitle: this.deriveLabelFromUrl(trimmed),
+      linkDescription: ''
+    };
+
+    if (typeof this.docService.resolveUrlPreview === 'function') {
+      this.docService.resolveUrlPreview(trimmed).subscribe({
+        next: (preview) => {
+          if (!preview || preview.blockedLocal) return;
+          if (preview.directImage) {
+            linkBlock.type = 'image';
+            linkBlock.url = preview.url || trimmed;
+            linkBlock.alt = preview.title || linkBlock.linkTitle || '';
+            linkBlock.caption = '';
+            linkBlock.layout = 'full';
+            linkBlock.radius = 'soft';
+          } else {
+            linkBlock.linkTitle = preview.title?.trim() || linkBlock.linkTitle;
+            linkBlock.linkDescription = preview.description?.trim() || linkBlock.linkDescription;
+            linkBlock.posterUrl = preview.previewImageUrl || preview.faviconUrl || linkBlock.posterUrl;
+          }
+          if (this.blocks().some(b => b.id === blockId)) {
+            this.blocks.update(list => list.map(b => (b.id === blockId ? { ...linkBlock } : b)));
+            this.triggerAutosave();
+          }
+        },
+        error: () => { /* Keep valid fallback link_card */ }
+      });
+    }
+
+    return linkBlock;
+  }
+
+  private deriveLabelFromUrl(url: string): string {
+    try {
+      const parsed = new URL(url);
+      const lastSeg = parsed.pathname.split('/').filter(Boolean).pop();
+      return lastSeg ? decodeURIComponent(lastSeg) : parsed.hostname;
+    } catch {
+      return url;
+    }
+  }
+
+  insertBlocksAtIndex(insertIndex: number, newBlocks: DocBlock[]): void {
+    if (newBlocks.length === 0) return;
+    const list = this.blocks();
+    const clampedIndex = Math.max(0, Math.min(insertIndex, list.length));
+
+    this.pushHistorySnapshot();
+    this.blocks.update(prev => {
+      const copy = [...prev];
+      copy.splice(clampedIndex, 0, ...newBlocks);
+      return copy;
+    });
+    this.ensureTrailingParagraph();
+
+    const first = newBlocks[0];
+    if (this.lastInsertedEditorBlockTimer) {
+      clearTimeout(this.lastInsertedEditorBlockTimer);
+    }
+    this.lastInsertedEditorBlockId.set(first.id);
+    this.lastInsertedEditorBlockTimer = setTimeout(() => {
+      this.lastInsertedEditorBlockTimer = null;
+      if (this.lastInsertedEditorBlockId() === first.id) {
+        this.lastInsertedEditorBlockId.set(null);
+      }
+    }, 340);
+
+    this.selectedBlockId.set(null);
+    this.selectedBlockIds.set([]);
+    this.closePlusMenuImmediately();
+    this.focusedBlockId.set(first.id);
+    if (!this.isNonTextBlock(first.type)) {
+      const len = (first.text || '').length;
+      this.lastCaret.set({ blockId: first.id, start: len, end: len });
+      this.focusEditableBlockEdge(first.id, 'end');
+    }
+    this.onBlockContentChange();
   }
 
   private uid(): string {

@@ -3,12 +3,64 @@
 import { Component, Input, Output, EventEmitter, ChangeDetectionStrategy, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { DomSanitizer, SafeHtml, SafeResourceUrl } from '@angular/platform-browser';
-import { DocBlock, MediaLayout, BlockTextFormat } from '../../models/doc.model';
+import { DocBlock, MediaCropRect, MediaLayout, BlockTextFormat } from '../../models/doc.model';
+import { renderInlineHtml } from '../../utils/inline-format.util';
+import { getCodeLanguageLabel, highlightCodeHtml, resolveCodeLanguage } from '../../utils/syntax-highlight.util';
+import { DocsTooltipComponent } from '../docs-tooltip/docs-tooltip.component';
+import { ToolSectionPreviewComponent } from '../tool-section-preview/tool-section-preview.component';
+
+export function quantizeRotatedAspectRatio(naturalWidth: number, naturalHeight: number): string {
+  if (!naturalWidth || !naturalHeight) return '1';
+  const clamped = Math.max(0.4, Math.min(2.5, Math.round((naturalHeight / naturalWidth) * 20) / 20));
+  return Number(clamped.toFixed(2)).toString();
+}
+
+export function hasActiveCrop(cropRect: MediaCropRect | undefined | null): cropRect is MediaCropRect {
+  if (!cropRect) return false;
+  return (
+    cropRect.width > 0 &&
+    cropRect.height > 0 &&
+    (cropRect.x > 0.2 || cropRect.y > 0.2 || cropRect.width < 99.8 || cropRect.height < 99.8)
+  );
+}
+
+export function getMediaCropFrameStyle(block: DocBlock): Record<string, string | null> {
+  const c = block.cropRect;
+  if (!hasActiveCrop(c)) return {};
+  const natRatio = c.naturalRatio && c.naturalRatio > 0 ? c.naturalRatio : 1.5;
+  const croppedRatio = (natRatio * c.width) / c.height;
+  return {
+    aspectRatio: croppedRatio.toFixed(4),
+    height: block.heightPx ? `${block.heightPx}px` : null,
+    width: block.heightPx ? 'auto' : '100%',
+    maxWidth: '100%'
+  };
+}
+
+export function getMediaCropImgStyle(block: DocBlock): Record<string, string | null> {
+  const c = block.cropRect;
+  if (!hasActiveCrop(c)) return {};
+  const safeW = Math.max(5, c.width);
+  const safeH = Math.max(5, c.height);
+  return {
+    width: `${(10000 / safeW).toFixed(4)}%`,
+    height: `${(10000 / safeH).toFixed(4)}%`,
+    left: `${(-(c.x * 100) / safeW).toFixed(4)}%`,
+    top: `${(-(c.y * 100) / safeH).toFixed(4)}%`
+  };
+}
+
+export function getMediaRotationFlipTransform(block: DocBlock): string | null {
+  const parts: string[] = [];
+  if (block.rotation) parts.push(`rotate(${block.rotation}deg)`);
+  if (block.flipH) parts.push('scaleX(-1)');
+  return parts.length > 0 ? parts.join(' ') : null;
+}
 
 @Component({
   selector: 'app-doc-block-renderer',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, DocsTooltipComponent, ToolSectionPreviewComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <article class="docs-blocks-container" [class.docs-blocks-container--interactive]="interactive">
@@ -17,22 +69,23 @@ import { DocBlock, MediaLayout, BlockTextFormat } from '../../models/doc.model';
           class="docs-block-wrapper"
           [attr.data-block-id]="block.id"
           [attr.data-block-type]="block.type"
+          [attr.data-block-font]="block.fontFamily && block.fontFamily !== 'default' ? block.fontFamily : null"
           [class.docs-block-wrapper--clickable]="interactive"
           (click)="onBlockClick(block.id, $event)"
         >
           <!-- ── HEADING 1 ─────────────────────────────────────────────── -->
           @if (block.type === 'heading1') {
-            <h2 class="docs-block__heading1">{{ block.text }}</h2>
+            <h2 class="docs-block__heading1" [innerHTML]="formatInline(block.text || '', block.formats)"></h2>
           }
 
           <!-- ── HEADING 2 ─────────────────────────────────────────────── -->
           @else if (block.type === 'heading2') {
-            <h3 class="docs-block__heading2">{{ block.text }}</h3>
+            <h3 class="docs-block__heading2" [innerHTML]="formatInline(block.text || '', block.formats)"></h3>
           }
 
           <!-- ── HEADING 3 ─────────────────────────────────────────────── -->
           @else if (block.type === 'heading3') {
-            <h4 class="docs-block__heading3">{{ block.text }}</h4>
+            <h4 class="docs-block__heading3" [innerHTML]="formatInline(block.text || '', block.formats)"></h4>
           }
 
           <!-- ── PARAGRAPH ─────────────────────────────────────────────── -->
@@ -166,28 +219,54 @@ import { DocBlock, MediaLayout, BlockTextFormat } from '../../models/doc.model';
           @else if (block.type === 'code') {
             <div class="docs-block__code-box">
               <div class="docs-block__code-header">
-                <span class="docs-block__code-lang">{{ block.codeLanguage || 'text' }}</span>
-                <button
-                  type="button"
-                  class="docs-block__code-copy"
-                  (click)="copyCode(block.text || '', block.id, $event)"
-                  [title]="copiedBlockId() === block.id ? 'Copied to clipboard' : 'Copy code to clipboard'"
-                >
-                  @if (copiedBlockId() === block.id) {
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                      <polyline points="20 6 9 17 4 12" />
+                <div class="docs-block__code-lang-wrap">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="16 18 22 12 16 6" />
+                    <polyline points="8 6 2 12 8 18" />
+                  </svg>
+                  <span class="docs-block__code-lang">{{ getDisplayCodeLanguage(block) }}</span>
+                </div>
+                <div class="docs-block__code-actions">
+                  <button
+                    type="button"
+                    class="docs-editor__code-action-btn"
+                    [class.docs-editor__code-action-btn--active]="isCodeBlockWrapped(block)"
+                    (click)="toggleCodeWrap(block, $event)"
+                    [attr.aria-label]="isCodeBlockWrapped(block) ? 'Disable line wrap' : 'Wrap lines'"
+                    [attr.aria-pressed]="isCodeBlockWrapped(block)"
+                  >
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <line x1="3" y1="6" x2="21" y2="6" />
+                      <path d="M3 12h15a3 3 0 1 1 0 6h-4" />
+                      <polyline points="16 16 14 18 16 20" />
+                      <line x1="3" y1="18" x2="10" y2="18" />
                     </svg>
-                    <span>Copied!</span>
-                  } @else {
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                      <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
-                      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-                    </svg>
-                    <span>Copy</span>
-                  }
-                </button>
+                    <docs-tooltip [text]="isCodeBlockWrapped(block) ? 'Disable line wrap' : 'Wrap lines'" />
+                  </button>
+                  <button
+                    type="button"
+                    class="docs-block__code-copy"
+                    (click)="copyCode(block.text || '', block.id, $event)"
+                    aria-label="Copy code"
+                  >
+                    @if (copiedBlockId() === block.id) {
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polyline points="20 6 9 17 4 12" />
+                      </svg>
+                    } @else {
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                      </svg>
+                    }
+                    <docs-tooltip [text]="copiedBlockId() === block.id ? 'Copied' : 'Copy code'" />
+                  </button>
+                </div>
               </div>
-              <pre class="docs-block__code-content"><code>{{ block.text }}</code></pre>
+              <pre
+                class="docs-block__code-content"
+                [class.docs-block__code-content--wrap]="isCodeBlockWrapped(block)"
+              ><code [innerHTML]="formatCodeHtml(block)"></code></pre>
             </div>
           }
 
@@ -243,6 +322,7 @@ import { DocBlock, MediaLayout, BlockTextFormat } from '../../models/doc.model';
               [class.docs-block__media--align-left]="block.align === 'left'"
               [class.docs-block__media--align-center]="!block.align || block.align === 'center'"
               [class.docs-block__media--align-right]="block.align === 'right'"
+              [style.maxWidth.px]="block.widthPx || null"
             >
               @if (block.layout === 'two_up' || block.layout === 'three_up' || block.layout === 'gallery') {
                 <div
@@ -265,16 +345,49 @@ import { DocBlock, MediaLayout, BlockTextFormat } from '../../models/doc.model';
                     </div>
                   }
                 </div>
+              } @else if (hasCrop(block)) {
+                <div
+                  class="docs-block__crop-frame docs-editor__crop-frame"
+                  [class.docs-block__image-elem--radius-sharp]="block.radius === 'sharp'"
+                  [class.docs-block__image-elem--radius-soft]="!block.radius || block.radius === 'soft'"
+                  [class.docs-block__image-elem--radius-rounded]="block.radius === 'rounded'"
+                  [class.docs-block__image-elem--radius-pill]="block.radius === 'pill'"
+                  [ngStyle]="cropFrameStyle(block)"
+                  [style.transform]="mediaTransform(block)"
+                >
+                  <img
+                    [src]="block.url"
+                    [alt]="block.alt || 'Story illustration'"
+                    loading="lazy"
+                    (load)="onMediaImageLoad(block.id, $event)"
+                    class="docs-editor__crop-img"
+                    [ngStyle]="cropImgStyle(block)"
+                  />
+                </div>
               } @else {
-                <img
-                  [src]="block.url"
-                  [alt]="block.alt || 'Story illustration'"
-                  loading="lazy"
-                  class="docs-block__image-elem"
-                  [class.docs-block__image-elem--rot-90]="block.rotation === 90"
-                  [class.docs-block__image-elem--rot-180]="block.rotation === 180"
-                  [class.docs-block__image-elem--rot-270]="block.rotation === 270"
-                />
+                <div
+                  class="docs-block__media-wrapper"
+                  [class.docs-block__media-wrapper--quarter]="block.rotation === 90 || block.rotation === 270"
+                  [attr.data-rot-ratio]="(block.rotation === 90 || block.rotation === 270) ? getMediaRotatedAspectRatioBucket(block.id) : null"
+                >
+                  <img
+                    [src]="block.url"
+                    [alt]="block.alt || 'Story illustration'"
+                    loading="lazy"
+                    (load)="onMediaImageLoad(block.id, $event)"
+                    class="docs-block__image-elem"
+                    [class.docs-block__image-elem--rot-90]="block.rotation === 90"
+                    [class.docs-block__image-elem--rot-180]="block.rotation === 180"
+                    [class.docs-block__image-elem--rot-270]="block.rotation === 270"
+                    [class.docs-block__image-elem--radius-sharp]="block.radius === 'sharp'"
+                    [class.docs-block__image-elem--radius-soft]="!block.radius || block.radius === 'soft'"
+                    [class.docs-block__image-elem--radius-rounded]="block.radius === 'rounded'"
+                    [class.docs-block__image-elem--radius-pill]="block.radius === 'pill'"
+                    [style.height.px]="block.heightPx || null"
+                    [style.objectFit]="block.heightPx ? (block.mediaFit || 'cover') : null"
+                    [style.transform]="mediaTransform(block)"
+                  />
+                </div>
               }
 
               @if (block.caption) {
@@ -293,9 +406,18 @@ import { DocBlock, MediaLayout, BlockTextFormat } from '../../models/doc.model';
               [class.docs-block__media--align-left]="block.align === 'left'"
               [class.docs-block__media--align-center]="!block.align || block.align === 'center'"
               [class.docs-block__media--align-right]="block.align === 'right'"
+              [style.maxWidth.px]="block.widthPx || null"
             >
               @if (block.embedType === 'youtube' || block.embedType === 'vimeo') {
-                <div class="docs-block__video-embed-box">
+                <div
+                  class="docs-block__video-embed-box"
+                  [class.docs-block__image-elem--radius-sharp]="block.radius === 'sharp'"
+                  [class.docs-block__image-elem--radius-soft]="!block.radius || block.radius === 'soft'"
+                  [class.docs-block__image-elem--radius-rounded]="block.radius === 'rounded'"
+                  [class.docs-block__image-elem--radius-pill]="block.radius === 'pill'"
+                  [style.height.px]="block.heightPx || null"
+                  [style.paddingBottom]="block.heightPx ? '0' : null"
+                >
                   <iframe
                     [src]="getEmbedUrl(block)"
                     sandbox="allow-scripts allow-same-origin allow-presentation"
@@ -313,6 +435,12 @@ import { DocBlock, MediaLayout, BlockTextFormat } from '../../models/doc.model';
                   preload="metadata"
                   playsinline
                   class="docs-block__video-elem"
+                  [class.docs-block__image-elem--radius-sharp]="block.radius === 'sharp'"
+                  [class.docs-block__image-elem--radius-soft]="!block.radius || block.radius === 'soft'"
+                  [class.docs-block__image-elem--radius-rounded]="block.radius === 'rounded'"
+                  [class.docs-block__image-elem--radius-pill]="block.radius === 'pill'"
+                  [style.height.px]="block.heightPx || null"
+                  [style.objectFit]="block.heightPx ? (block.mediaFit || 'contain') : null"
                 ></video>
               }
 
@@ -320,6 +448,86 @@ import { DocBlock, MediaLayout, BlockTextFormat } from '../../models/doc.model';
                 <figcaption class="docs-block__caption">{{ block.caption }}</figcaption>
               }
             </figure>
+          }
+
+          <!-- ── EXTERNAL LINK CARD ────────────────────────────────────── -->
+          @else if (block.type === 'link_card') {
+            @if (block.url) {
+              <a [href]="block.url" target="_blank" rel="noopener noreferrer" class="docs-block__link-card">
+                <div class="docs-block__link-card-body">
+                  <strong class="docs-block__link-card-title">{{ block.linkTitle || block.text || block.url }}</strong>
+                  @if (block.linkDescription) {
+                    <span class="docs-block__link-card-desc">{{ block.linkDescription }}</span>
+                  }
+                  <span class="docs-block__link-card-url">{{ block.url }}</span>
+                </div>
+                <span aria-hidden="true">↗</span>
+              </a>
+            }
+          }
+
+          <!-- ── BUTTON CTA ────────────────────────────────────────────── -->
+          @else if (block.type === 'button_cta') {
+            @if (block.url) {
+              <div class="docs-block__button-wrap">
+                <a
+                  [href]="block.url"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="docs-button docs-button--md"
+                  [class.docs-button--primary]="!block.buttonStyle || block.buttonStyle === 'primary'"
+                  [class.docs-button--secondary]="block.buttonStyle === 'secondary'"
+                  [class.docs-button--ghost]="block.buttonStyle === 'outline'"
+                >
+                  {{ block.text || block.linkTitle || 'Open Link' }} ↗
+                </a>
+              </div>
+            }
+          }
+
+          <!-- ── DIAGRAM / WORKFLOW IMAGE ──────────────────────────────── -->
+          @else if (block.type === 'diagram') {
+            @if (block.url) {
+              <figure class="docs-block__media docs-block__media--wide docs-block__diagram">
+                <div class="docs-block__media-wrapper">
+                  <img [src]="block.url" [alt]="block.alt || block.caption || 'Workflow diagram'" loading="lazy" class="docs-block__image-elem" />
+                </div>
+                @if (block.caption) {
+                  <figcaption class="docs-block__caption">{{ block.caption }}</figcaption>
+                }
+              </figure>
+            }
+          }
+
+          <!-- ── PRESENTATION / SLIDES / GENERIC EMBED ─────────────────── -->
+          @else if (block.type === 'presentation' || block.type === 'embed') {
+            @if (block.url) {
+              <figure class="docs-block__media docs-block__media--wide">
+                <div class="docs-block__video-embed-box">
+                  <iframe
+                    [src]="getSafeIframeUrl(block.url)"
+                    sandbox="allow-scripts allow-same-origin allow-presentation"
+                    loading="lazy"
+                    frameborder="0"
+                    allowfullscreen
+                    [title]="block.caption || block.linkTitle || 'Embedded presentation'"
+                    class="docs-block__video-iframe"
+                  ></iframe>
+                </div>
+                @if (block.caption) {
+                  <figcaption class="docs-block__caption">{{ block.caption }}</figcaption>
+                }
+              </figure>
+            }
+          }
+
+          <!-- ── MODULAR SECTION BLOCK (Overview, FAQ, Pros & Cons, Pricing, etc.) ── -->
+          @else if (block.type === 'tool_section' && block.toolSection) {
+            @if (block.toolSection.type === 'custom' && block.toolSection.blocks?.length) {
+              <app-doc-block-renderer [blocks]="block.toolSection.blocks" />
+            } @else {
+              <app-tool-section-preview [section]="block.toolSection" />
+            }
           }
         </div>
       }
@@ -332,8 +540,59 @@ export class DocBlockRendererComponent {
   @Output() blockClick = new EventEmitter<{ blockId: string; offset?: number }>();
 
   readonly copiedBlockId = signal<string | null>(null);
+  private readonly mediaRotRatioBuckets = signal<Record<string, string>>({});
+  private readonly codeWrapOverrides = signal<Record<string, boolean>>({});
 
   constructor(private sanitizer: DomSanitizer) {}
+
+  getDisplayCodeLanguage(block: DocBlock): string {
+    return getCodeLanguageLabel(resolveCodeLanguage(block.text, block.codeLanguage));
+  }
+
+  formatCodeHtml(block: DocBlock): SafeHtml {
+    return this.sanitizer.bypassSecurityTrustHtml(
+      highlightCodeHtml(block.text || '', block.codeLanguage, block.codeSyntaxCheck !== false)
+    );
+  }
+
+  isCodeBlockWrapped(block: DocBlock): boolean {
+    const override = this.codeWrapOverrides()[block.id];
+    return override !== undefined ? override : !!block.codeWrap;
+  }
+
+  toggleCodeWrap(block: DocBlock, event: MouseEvent): void {
+    event.stopPropagation();
+    const next = !this.isCodeBlockWrapped(block);
+    this.codeWrapOverrides.update(prev => ({ ...prev, [block.id]: next }));
+  }
+
+  onMediaImageLoad(blockId: string, event: Event): void {
+    const img = event.target as HTMLImageElement | null;
+    if (!img || !img.naturalWidth || !img.naturalHeight) return;
+    const bucket = quantizeRotatedAspectRatio(img.naturalWidth, img.naturalHeight);
+    if (this.mediaRotRatioBuckets()[blockId] === bucket) return;
+    this.mediaRotRatioBuckets.update(prev => ({ ...prev, [blockId]: bucket }));
+  }
+
+  getMediaRotatedAspectRatioBucket(blockId: string): string {
+    return this.mediaRotRatioBuckets()[blockId] || '1';
+  }
+
+  hasCrop(block: DocBlock): boolean {
+    return hasActiveCrop(block.cropRect);
+  }
+
+  cropFrameStyle(block: DocBlock): Record<string, string | null> {
+    return getMediaCropFrameStyle(block);
+  }
+
+  cropImgStyle(block: DocBlock): Record<string, string | null> {
+    return getMediaCropImgStyle(block);
+  }
+
+  mediaTransform(block: DocBlock): string | null {
+    return getMediaRotationFlipTransform(block);
+  }
 
   onBlockClick(blockId: string, event: MouseEvent): void {
     if (!this.interactive) return;
@@ -355,66 +614,7 @@ export class DocBlockRendererComponent {
 
   formatInline(text: string, formats?: BlockTextFormat[]): SafeHtml {
     if (!text) return '';
-
-    // If explicit clean formats exist on block, render with tags without raw markers
-    if (formats && formats.length > 0) {
-      // Sort formats by start descending so insertions don't invalidate prior indices
-      const sorted = [...formats].sort((a, b) => b.start - a.start);
-      let html = text
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;');
-
-      for (const fmt of sorted) {
-        if (fmt.start >= 0 && fmt.end <= text.length && fmt.start < fmt.end) {
-          const before = html.slice(0, fmt.start);
-          const inner = html.slice(fmt.start, fmt.end);
-          const after = html.slice(fmt.end);
-          let wrapped = inner;
-          switch (fmt.type) {
-            case 'bold': wrapped = `<strong>${inner}</strong>`; break;
-            case 'italic': wrapped = `<em>${inner}</em>`; break;
-            case 'code': wrapped = `<code class="docs-inline-code">${inner}</code>`; break;
-            case 'underline': wrapped = `<u>${inner}</u>`; break;
-            case 'strikethrough': wrapped = `<s>${inner}</s>`; break;
-            case 'highlight': wrapped = `<mark class="docs-highlight">${inner}</mark>`; break;
-            case 'link': wrapped = `<a href="${fmt.url || '#'}" target="_blank" rel="noopener noreferrer" class="docs-story-link">${inner}</a>`; break;
-          }
-          html = before + wrapped + after;
-        }
-      }
-      return this.sanitizer.bypassSecurityTrustHtml(html);
-    }
-
-    // HTML escape first
-    let escaped = text
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;');
-
-    // 1. Inline Code: `code`
-    escaped = escaped.replace(/`([^`]+)`/g, '<code class="docs-inline-code">$1</code>');
-
-    // 2. Bold: **bold**
-    escaped = escaped.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
-
-    // 3. Italic: *italic* or _italic_
-    escaped = escaped.replace(/\*([^*]+)\*/g, '<em>$1</em>');
-    escaped = escaped.replace(/\b_([^_]+)_\b/g, '<em>$1</em>');
-
-    // 4. Strikethrough: ~~strikethrough~~
-    escaped = escaped.replace(/~~([^~]+)~~/g, '<s>$1</s>');
-
-    // 5. Highlight: ==highlight==
-    escaped = escaped.replace(/==([^=]+)==/g, '<mark class="docs-highlight">$1</mark>');
-
-    // 6. Safe links: [text](https://... or mailto:...)
-    escaped = escaped.replace(
-      /\[([^\]]+)\]\((https:\/\/[^)\s]+|mailto:[^)\s]+)\)/gi,
-      '<a href="$2" target="_blank" rel="noopener noreferrer" class="docs-story-link">$1</a>'
-    );
-
-    return this.sanitizer.bypassSecurityTrustHtml(escaped);
+    return this.sanitizer.bypassSecurityTrustHtml(renderInlineHtml(text, formats));
   }
 
   formatFileSize(bytes: number): string {
@@ -434,6 +634,14 @@ export class DocBlockRendererComponent {
       url = `https://player.vimeo.com/video/${id}?dnt=1`;
     }
     return this.sanitizer.bypassSecurityTrustResourceUrl(url);
+  }
+
+  getSafeIframeUrl(rawUrl: string): SafeResourceUrl {
+    const trimmed = (rawUrl || '').trim();
+    if (!/^https?:\/\//i.test(trimmed)) {
+      return this.sanitizer.bypassSecurityTrustResourceUrl('about:blank');
+    }
+    return this.sanitizer.bypassSecurityTrustResourceUrl(trimmed);
   }
 
   private extractYoutubeId(url: string): string {

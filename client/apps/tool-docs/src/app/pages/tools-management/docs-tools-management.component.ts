@@ -7,11 +7,12 @@ import { RouterLink } from '@angular/router';
 import { ToolManagementService } from '../../services/tool-management.service';
 import { ToolItem } from '../../models/content-management.model';
 import { DocsToastService } from '../../services/docs-toast.service';
+import { DocsTooltipComponent } from '../../components/docs-tooltip/docs-tooltip.component';
 
 @Component({
   selector: 'app-docs-tools-management',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, FormsModule, RouterLink, DocsTooltipComponent],
   template: `
     <div class="docs-app docs-page docs-page--tools">
       <div class="docs-workspace">
@@ -201,45 +202,70 @@ import { DocsToastService } from '../../services/docs-toast.service';
                 </div>
 
                 <div class="docs-item-card__actions">
+                  <!-- Public Doc View (when Active) or Draft Preview -->
+                  @if (tool.status === 'ACTIVE') {
+                    <a [routerLink]="['/t', tool.slug]" class="docs-icon-button" aria-label="View public documentation">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+                        <polyline points="15 3 21 3 21 9" />
+                        <line x1="10" y1="14" x2="21" y2="3" />
+                      </svg>
+                      <docs-tooltip text="View public documentation" />
+                    </a>
+                  } @else {
+                    <a [routerLink]="['/t', tool.slug, 'preview']" class="docs-icon-button" aria-label="Preview draft">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                        <circle cx="12" cy="12" r="3" />
+                      </svg>
+                      <docs-tooltip text="Preview draft" />
+                    </a>
+                  }
+
                   <!-- Edit Action -->
-                  <a [routerLink]="['/tools-admin', tool.slug]" class="docs-icon-button" title="Edit Tool">
+                  <a [routerLink]="['/tools-admin', tool.slug]" class="docs-icon-button" aria-label="Edit Tool Documentation">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                       <path d="M12 20h9" />
                       <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
                     </svg>
+                    <docs-tooltip text="Edit Documentation" />
                   </a>
 
                   <!-- Duplicate Action -->
-                  <button type="button" class="docs-icon-button" (click)="duplicateTool(tool)" title="Duplicate Tool">
+                  <button type="button" class="docs-icon-button" (click)="duplicateTool(tool)" aria-label="Duplicate Tool">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                       <rect x="9" y="9" width="13" height="13" rx="2" />
                       <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
                     </svg>
+                    <docs-tooltip text="Duplicate Tool" />
                   </button>
 
                   <!-- Publish / Unpublish Toggle -->
                   @if (tool.status === 'ACTIVE') {
-                    <button type="button" class="docs-icon-button" (click)="unpublishTool(tool)" title="Unpublish Tool">
+                    <button type="button" class="docs-icon-button" (click)="unpublishTool(tool)" aria-label="Unpublish Tool">
                       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <circle cx="12" cy="12" r="10" />
                         <line x1="4.93" y1="4.93" x2="19.07" y2="19.07" />
                       </svg>
+                      <docs-tooltip text="Unpublish to Draft" />
                     </button>
                   } @else {
-                    <button type="button" class="docs-icon-button" (click)="publishTool(tool)" title="Publish / Activate Tool">
+                    <button type="button" class="docs-icon-button" (click)="publishTool(tool)" aria-label="Publish Tool">
                       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
                         <polyline points="22 4 12 14.01 9 11.01" />
                       </svg>
+                      <docs-tooltip text="Publish Tool" />
                     </button>
                   }
 
                   <!-- Delete / Archive Action -->
-                  <button type="button" class="docs-icon-button docs-action-btn--danger" (click)="openDeleteModal(tool)" title="Delete Tool">
+                  <button type="button" class="docs-icon-button docs-action-btn--danger" (click)="openDeleteModal(tool)" aria-label="Delete Tool">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                       <polyline points="3 6 5 6 21 6" />
                       <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
                     </svg>
+                    <docs-tooltip text="Delete Tool" />
                   </button>
                 </div>
               </div>
@@ -314,9 +340,9 @@ export class DocsToolsManagementComponent implements OnInit {
   }
 
   publishTool(tool: ToolItem): void {
-    this.toolService.submitTool(tool.slug).subscribe({
+    this.toolService.publishTool(tool.slug).subscribe({
       next: () => {
-        this.toast.success('Tool Submitted', `${tool.name} submitted / published successfully`);
+        this.toast.success('Tool Published', `${tool.name} is now published`);
         this.loadTools();
       },
       error: (err) => this.toast.error('Failed to publish tool', err?.error?.message)

@@ -6,7 +6,7 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { DocService } from '../../services/doc.service';
 import { DocsAuthService } from '../../services/docs-auth.service';
-import { DocsToastService } from '../../services/docs-toast.service';
+import { DocsToastService, formatDocsErrorMessage } from '../../services/docs-toast.service';
 import { getDocsUrl } from '@acklet/shared';
 import { DocDocumentDetail } from '../../models/doc.model';
 
@@ -38,187 +38,227 @@ import { DocDocumentDetail } from '../../models/doc.model';
           </a>
 
           <div>
-            <span class="docs-badge docs-badge--draft">
-              {{ isPublished() ? 'Published Story' : 'Story Draft' }}
-            </span>
+            @if (!isLoading() && !loadError()) {
+              <span
+                class="docs-badge"
+                [class.docs-badge--published]="isPublished()"
+                [class.docs-badge--draft]="!isPublished()"
+              >
+                {{ isPublished() ? 'Published Story' : 'Story Draft' }}
+              </span>
+            }
           </div>
         </div>
       </header>
 
       <!-- ── Two-Column Publishing Workbench ──────────────────────────── -->
       <div class="docs-publish__container">
-        <main class="docs-publish__layout">
-          <!-- Left Column: Live Story Preview -->
-          <div class="docs-publish__preview">
-            <div>
-              <h2 class="docs-publish__preview-title">Story Preview</h2>
-              <p class="docs-publish__preview-desc">
-                Preview how your story appears in community feeds and search previews.
-              </p>
+        @if (isLoading()) {
+          <div class="docs-publish__layout" aria-busy="true" aria-label="Loading story publish settings">
+            <div class="docs-skeleton--card">
+              <div class="docs-skeleton docs-skeleton__line docs-skeleton__line--lg"></div>
+              <div class="docs-skeleton docs-skeleton__line"></div>
+              <div class="docs-skeleton docs-skeleton__line docs-skeleton__line--sm"></div>
             </div>
-
-            <!-- Feed Card Preview -->
-            <article class="docs-publish__card-preview docs-feed-card">
-              <header class="docs-feed-card__meta">
-                <div class="docs-feed-card__author">
-                  <div class="docs-avatar docs-avatar--sm">
-                    {{ authorInitial() }}
-                  </div>
-                  <span class="docs-feed-card__author-name">{{ authorName() }}</span>
-                  <span>·</span>
-                  <time class="docs-feed-card__date">{{ todayFormatted() }}</time>
-                </div>
-              </header>
-
-              <h3 class="docs-feed-card__title">
-                {{ title().trim() || 'Untitled story' }}
-              </h3>
-              <p class="docs-feed-card__excerpt">
-                {{
-                  summary().trim() ||
-                    'No summary provided. Readers will see the opening excerpt of your story.'
-                }}
-              </p>
-
-              <footer class="docs-feed-card__footer">
-                <div class="docs-feed-card__tags">
-                  <span class="docs-badge docs-badge--topic"> Article </span>
-                  <span class="docs-feed-card__reading-time">1 min read</span>
-                </div>
-                <span class="docs-feed-card__action">
-                  <span>Read story</span>
-                  <svg
-                    width="13"
-                    height="13"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2.2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                  >
-                    <path d="M5 12h14" />
-                    <path d="m12 5 7 7-7 7" />
-                  </svg>
-                </span>
-              </footer>
-            </article>
+            <div class="docs-skeleton--card">
+              <div class="docs-skeleton docs-skeleton__line docs-skeleton__line--lg"></div>
+              <div class="docs-skeleton docs-skeleton__line"></div>
+              <div class="docs-skeleton docs-skeleton__line"></div>
+              <div class="docs-skeleton docs-skeleton__line docs-skeleton__line--sm"></div>
+            </div>
           </div>
-
-          <!-- Right Column: Publishing Details -->
-          <div class="docs-publish__settings">
-            <div>
-              <h2 class="docs-publish__preview-title">
-                {{ isPublished() ? 'Publish settings' : 'Publishing to Acklet Docs' }}
-              </h2>
-              <p class="docs-publish__preview-desc">
-                Configure how your story appears across Acklet Docs and in search previews.
-              </p>
+        } @else if (loadError()) {
+          <div class="docs-load-error" role="alert">
+            <h1 class="docs-load-error__title">Could not load story</h1>
+            <p class="docs-load-error__desc">{{ loadError() }}</p>
+            <div class="docs-load-error__actions">
+              <button
+                type="button"
+                class="docs-button docs-button--primary docs-button--sm"
+                (click)="retryLoad()"
+              >
+                Retry
+              </button>
+              <a
+                routerLink="/stories"
+                class="docs-button docs-button--secondary docs-button--sm"
+              >
+                Back to Stories
+              </a>
             </div>
-
-            <form (ngSubmit)="onPublish()" class="docs-publish__form">
-              <!-- 1. Title (Required) -->
-              <div class="docs-form-group">
-                <label for="publish-title" class="docs-label"> Title * </label>
-                <input
-                  id="publish-title"
-                  type="text"
-                  [(ngModel)]="title"
-                  name="title"
-                  (ngModelChange)="onTitleChange()"
-                  maxlength="255"
-                  placeholder="Give your story a clear title"
-                  class="docs-input"
-                />
-              </div>
-
-              <!-- 2. Summary (Optional, Max 160 Characters) -->
-              <div class="docs-form-group">
-                <div class="docs-label">
-                  <span>Summary</span>
-                  <span class="docs-counter"> {{ summary().length }}/160 </span>
-                </div>
-                <textarea
-                  id="publish-summary"
-                  [(ngModel)]="summary"
-                  name="summary"
-                  maxlength="160"
-                  rows="3"
-                  placeholder="A brief 1-2 sentence description for feed cards and search results..."
-                  class="docs-textarea"
-                ></textarea>
-                <p class="docs-form-helper">
-                  Displayed on your author profile, community feed cards, and search engine results.
+          </div>
+        } @else {
+          <main class="docs-publish__layout">
+            <!-- Left Column: Live Story Preview -->
+            <div class="docs-publish__preview">
+              <div>
+                <h2 class="docs-publish__preview-title">Story Preview</h2>
+                <p class="docs-publish__preview-desc">
+                  How this story appears in feeds and search results.
                 </p>
               </div>
 
-              <!-- 3. URL Slug Preview -->
-              <div class="docs-form-group">
-                <label class="docs-label"> Public Address Preview </label>
-                <input
-                  type="text"
-                  readonly
-                  [value]="publicUrlPreview()"
-                  class="docs-input"
-                  title="Public URL assigned upon publishing"
-                />
-                <p class="docs-form-helper">
-                  Generated automatically from your title to ensure permanent, clean reading links.
-                </p>
-              </div>
-
-              <!-- ── Footer Actions ─────────────────────────────────────────── -->
-              <div class="docs-publish__actions">
-                <a
-                  [routerLink]="['/write', docId()]"
-                  class="docs-button docs-button--secondary docs-button--md"
-                >
-                  Cancel
-                </a>
-
-                @if (isPublished()) {
-                  <button
-                    type="button"
-                    (click)="showUnpublishModal.set(true)"
-                    [disabled]="isSubmitting()"
-                    class="docs-button docs-button--secondary docs-button--md docs-button--danger"
-                  >
-                    Unpublish
-                  </button>
-                }
-
-                <button
-                  type="submit"
-                  [disabled]="isSubmitting()"
-                  class="docs-button docs-button--primary docs-button--md"
-                >
-                  @if (isSubmitting()) {
-                    <span>Publishing...</span>
-                  } @else if (isPublished()) {
-                    <span>Update Story</span>
-                  } @else {
-                    <span>Publish now</span>
-                  }
-                </button>
-              </div>
-
-              @if (validationErrors().length > 0 && hasAttemptedPublish()) {
-                <div class="docs-publish__validation-box">
-                  @for (err of validationErrors(); track err) {
-                    <div class="docs-publish__error-item">
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <circle cx="12" cy="12" r="10" />
-                        <line x1="12" y1="8" x2="12" y2="12" />
-                        <line x1="12" y1="16" x2="12.01" y2="16" />
-                      </svg>
-                      <span>{{ err }}</span>
+              <!-- Feed Card Preview -->
+              <article class="docs-publish__card-preview docs-feed-card">
+                <header class="docs-feed-card__meta">
+                  <div class="docs-feed-card__author">
+                    <div class="docs-avatar docs-avatar--sm">
+                      {{ authorInitial() }}
                     </div>
-                  }
+                    <span class="docs-feed-card__author-name">{{ authorName() }}</span>
+                    <span>·</span>
+                    <time class="docs-feed-card__date">{{ todayFormatted() }}</time>
+                  </div>
+                </header>
+
+                <h3 class="docs-feed-card__title">
+                  {{ title().trim() || 'Untitled story' }}
+                </h3>
+                <p class="docs-feed-card__excerpt">
+                  {{
+                    summary().trim() ||
+                      'Add a summary or readers will see the opening lines of your story.'
+                  }}
+                </p>
+
+                <footer class="docs-feed-card__footer">
+                  <div class="docs-feed-card__tags">
+                    <span class="docs-badge docs-badge--topic">Article</span>
+                    <span class="docs-feed-card__reading-time">{{ estimatedReadTime() }}</span>
+                  </div>
+                  <span class="docs-feed-card__action">
+                    <span>Read story</span>
+                    <svg
+                      width="13"
+                      height="13"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2.2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <path d="M5 12h14" />
+                      <path d="m12 5 7 7-7 7" />
+                    </svg>
+                  </span>
+                </footer>
+              </article>
+            </div>
+
+            <!-- Right Column: Publishing Details -->
+            <div class="docs-publish__settings">
+              <div>
+                <h2 class="docs-publish__preview-title">
+                  {{ isPublished() ? 'Publish settings' : 'Publish story' }}
+                </h2>
+              </div>
+
+              <form (ngSubmit)="onPublish()" class="docs-publish__form">
+                <!-- 1. Title (Required) -->
+                <div class="docs-form-group">
+                  <label for="publish-title" class="docs-label">Title *</label>
+                  <input
+                    id="publish-title"
+                    type="text"
+                    [(ngModel)]="title"
+                    name="title"
+                    (ngModelChange)="onTitleChange()"
+                    maxlength="255"
+                    placeholder="Clear story title"
+                    class="docs-input"
+                  />
                 </div>
-              }
-            </form>
-          </div>
-        </main>
+
+                <!-- 2. Summary (Optional, Max 160 Characters) -->
+                <div class="docs-form-group">
+                  <div class="docs-label">
+                    <label for="publish-summary">Summary</label>
+                    <span class="docs-counter">{{ summary().length }}/160</span>
+                  </div>
+                  <textarea
+                    id="publish-summary"
+                    [(ngModel)]="summary"
+                    name="summary"
+                    maxlength="160"
+                    rows="3"
+                    placeholder="A short summary of what readers will learn..."
+                    class="docs-textarea"
+                  ></textarea>
+                  <p class="docs-form-helper">
+                    Shown below the title in community feeds and search results.
+                  </p>
+                </div>
+
+                <!-- 3. URL Slug Preview -->
+                <div class="docs-form-group">
+                  <label for="publish-url" class="docs-label">Public URL</label>
+                  <input
+                    id="publish-url"
+                    type="text"
+                    readonly
+                    [value]="publicUrlPreview()"
+                    class="docs-input"
+                    title="Permanent URL assigned on publish"
+                  />
+                  <p class="docs-form-helper">
+                    Generated automatically from your title.
+                  </p>
+                </div>
+
+                <!-- ── Footer Actions ─────────────────────────────────────────── -->
+                <div class="docs-publish__actions">
+                  <a
+                    [routerLink]="['/write', docId()]"
+                    class="docs-button docs-button--secondary docs-button--md"
+                  >
+                    Cancel
+                  </a>
+
+                  @if (isPublished()) {
+                    <button
+                      type="button"
+                      (click)="showUnpublishModal.set(true)"
+                      [disabled]="isSubmitting()"
+                      class="docs-button docs-button--secondary docs-button--md docs-button--danger"
+                    >
+                      Unpublish
+                    </button>
+                  }
+
+                  <button
+                    type="submit"
+                    [disabled]="isSubmitting()"
+                    class="docs-button docs-button--primary docs-button--md"
+                  >
+                    @if (isSubmitting()) {
+                      <span>Publishing...</span>
+                    } @else if (isPublished()) {
+                      <span>Update Story</span>
+                    } @else {
+                      <span>Publish now</span>
+                    }
+                  </button>
+                </div>
+
+                @if (validationErrors().length > 0 && hasAttemptedPublish()) {
+                  <div class="docs-publish__validation-box">
+                    @for (err of validationErrors(); track err) {
+                      <div class="docs-publish__error-item">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <circle cx="12" cy="12" r="10" />
+                          <line x1="12" y1="8" x2="12" y2="12" />
+                          <line x1="12" y1="16" x2="12.01" y2="16" />
+                        </svg>
+                        <span>{{ err }}</span>
+                      </div>
+                    }
+                  </div>
+                }
+              </form>
+            </div>
+          </main>
+        }
       </div>
 
       <!-- ── Unpublish Confirmation Modal ──────────────────────────────── -->
@@ -284,11 +324,39 @@ export class DocsPublishPageComponent implements OnInit {
   readonly summary = signal<string>('');
   readonly currentDoc = signal<DocDocumentDetail | null>(null);
 
+  readonly isLoading = signal<boolean>(true);
+  readonly loadError = signal<string | null>(null);
   readonly isSubmitting = signal<boolean>(false);
   readonly hasAttemptedPublish = signal<boolean>(false);
   readonly showUnpublishModal = signal<boolean>(false);
 
   readonly isPublished = computed(() => this.currentDoc()?.status === 'PUBLISHED');
+
+  readonly estimatedReadTime = computed(() => {
+    const doc = this.currentDoc();
+    const parts: string[] = [this.title()];
+    if (doc?.blocks?.length) {
+      for (const b of doc.blocks) {
+        if (b.text) parts.push(b.text);
+        if (b.items?.length) parts.push(b.items.join(' '));
+        if (b.checklistItems?.length) parts.push(b.checklistItems.map((c) => c.text).join(' '));
+        if (b.tableData?.rows?.length) parts.push(b.tableData.rows.map((r) => r.join(' ')).join(' '));
+        if (b.toggleTitle) parts.push(b.toggleTitle);
+      }
+    } else if (doc?.sections?.length) {
+      for (const s of doc.sections) {
+        if (s.heading) parts.push(s.heading);
+        if (s.body) parts.push(s.body);
+      }
+    }
+    const words = parts
+      .join(' ')
+      .trim()
+      .split(/\s+/)
+      .filter(Boolean).length;
+    const mins = Math.max(1, Math.ceil(words / 200));
+    return `${mins} min read`;
+  });
 
   readonly validationErrors = computed<string[]>(() => {
     const errors: string[] = [];
@@ -336,16 +404,32 @@ export class DocsPublishPageComponent implements OnInit {
       return;
     }
     this.docId.set(id);
+    this.loadStoryDetails(id);
+  }
+
+  retryLoad(): void {
+    const id = this.docId();
+    if (id) {
+      this.loadStoryDetails(id);
+    }
+  }
+
+  private loadStoryDetails(id: string): void {
+    this.isLoading.set(true);
+    this.loadError.set(null);
 
     this.docService.getDocument(id).subscribe({
       next: (doc: DocDocumentDetail) => {
         this.currentDoc.set(doc);
         this.title.set(doc.title || '');
         this.summary.set(doc.summary || '');
+        this.isLoading.set(false);
       },
-      error: () => {
-        this.toastService.error('Story Not Found', 'Could not load story details for publishing.');
-        this.router.navigate(['/stories']);
+      error: (err) => {
+        this.isLoading.set(false);
+        const msg = formatDocsErrorMessage(err, 'Could not load story details for publishing.');
+        this.loadError.set(msg);
+        this.toastService.error('Story Not Found', msg);
       },
     });
   }

@@ -7,9 +7,10 @@ import {
   ToolItem,
   CategoryItem,
   CreateToolPayload,
-  UpdateToolPayload
+  UpdateToolPayload,
+  SaveToolDocumentationPayload
 } from '../models/content-management.model';
-import { DocPage } from '../models/doc.model';
+import { DocPage, MediaUploadResult } from '../models/doc.model';
 
 interface ApiResponse<T> {
   success: boolean;
@@ -76,12 +77,36 @@ export class ToolManagementService {
     return this.http.get<ApiResponse<ToolItem>>(`${this.publicToolsUrl}/${slug}`);
   }
 
+  getMyToolBySlug(slug: string): Observable<ApiResponse<ToolItem>> {
+    return this.http.get<ApiResponse<ToolItem>>(`${this.publisherUrl}/${slug}`);
+  }
+
+  checkSlugAvailability(slug: string): Observable<ApiResponse<{ slug: string; available: boolean }>> {
+    const params = new HttpParams().set('slug', slug);
+    return this.http.get<ApiResponse<{ slug: string; available: boolean }>>(`${this.publisherUrl}/check-slug`, { params });
+  }
+
   createTool(payload: CreateToolPayload): Observable<ApiResponse<ToolItem>> {
     return this.http.post<ApiResponse<ToolItem>>(this.publisherUrl, payload);
   }
 
   updateTool(slug: string, payload: UpdateToolPayload): Observable<ApiResponse<ToolItem>> {
     return this.http.put<ApiResponse<ToolItem>>(`${this.publisherUrl}/${slug}`, payload);
+  }
+
+  saveToolDocumentation(slug: string, payload: SaveToolDocumentationPayload): Observable<ApiResponse<ToolItem>> {
+    return this.http.put<ApiResponse<ToolItem>>(`${this.publisherUrl}/${slug}/documentation`, payload);
+  }
+
+  publishTool(slug: string): Observable<ApiResponse<ToolItem>> {
+    return this.http.post<ApiResponse<ToolItem>>(`${this.publisherUrl}/${slug}/publish`, {});
+  }
+
+  uploadToolMedia(slug: string, file: File, mediaType: 'IMAGE' | 'VIDEO' = 'IMAGE'): Observable<ApiResponse<MediaUploadResult>> {
+    const formData = new FormData();
+    formData.append('file', file);
+    formData.append('type', mediaType);
+    return this.http.post<ApiResponse<MediaUploadResult>>(`${this.publisherUrl}/${slug}/media`, formData);
   }
 
   duplicateTool(slug: string): Observable<ApiResponse<ToolItem>> {

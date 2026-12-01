@@ -3,8 +3,11 @@ package com.code.acklet.tool.entity;
 import com.code.acklet.shared.entity.Auditable;
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -64,6 +67,15 @@ public class Tool extends Auditable {
     @Column(name = "website_url")
     private String websiteUrl;
 
+    @Column(name = "launch_url")
+    private String launchUrl;
+
+    @Column(name = "developer")
+    private String developer;
+
+    @Column(name = "documentation_url")
+    private String documentationUrl;
+
     @Column(name = "github_url")
     private String githubUrl;
 
@@ -80,6 +92,33 @@ public class Tool extends Auditable {
     @Column(name = "is_open_source")
     @Builder.Default
     private boolean isOpenSource = false;
+
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(name = "platforms", columnDefinition = "jsonb")
+    @Builder.Default
+    private List<String> platforms = new ArrayList<>();
+
+    @Column(name = "seo_title")
+    private String seoTitle;
+
+    @Column(name = "seo_description")
+    private String seoDescription;
+
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(name = "doc_sections", columnDefinition = "jsonb")
+    @Builder.Default
+    private String docSections = "[]";
+
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(name = "published_doc_snapshot", columnDefinition = "jsonb")
+    private String publishedDocSnapshot;
+
+    @Column(name = "doc_version")
+    @Builder.Default
+    private Long docVersion = 1L;
+
+    @Column(name = "published_at")
+    private Instant publishedAt;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "status")

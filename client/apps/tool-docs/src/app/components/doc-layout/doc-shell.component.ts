@@ -690,19 +690,63 @@ import { getPortalUrl } from '@acklet/shared';
         </main>
       </div>
 
-      <!-- Standard Toast Notification Container (Bug 49) -->
+      <!-- Canonical Toast Notification Container -->
       @if (toastService.toasts().length > 0) {
         <div class="docs-toast-container" role="status" aria-live="polite">
           @for (toast of toastService.toasts(); track toast.id) {
-            <div class="docs-toast">
-              <span>{{ toast.message }}</span>
+            <div
+              class="docs-toast"
+              [class.docs-toast--success]="!toast.type || toast.type === 'success'"
+              [class.docs-toast--error]="toast.type === 'error'"
+              [class.docs-toast--warning]="toast.type === 'warning'"
+              [class.docs-toast--info]="toast.type === 'info'"
+              role="status"
+            >
+              <span class="docs-toast__icon" aria-hidden="true">
+                @if (toast.type === 'error') {
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"/>
+                    <line x1="12" y1="8" x2="12" y2="12"/>
+                    <line x1="12" y1="16" x2="12.01" y2="16"/>
+                  </svg>
+                } @else if (toast.type === 'warning') {
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/>
+                    <line x1="12" y1="9" x2="12" y2="13"/>
+                    <line x1="12" y1="17" x2="12.01" y2="17"/>
+                  </svg>
+                } @else if (toast.type === 'info') {
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"/>
+                    <line x1="12" y1="16" x2="12" y2="12"/>
+                    <line x1="12" y1="8" x2="12.01" y2="8"/>
+                  </svg>
+                } @else {
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20 6 9 17l-5-5"/>
+                  </svg>
+                }
+              </span>
+              <div class="docs-toast__body">
+                @if (toast.title) {
+                  <div class="docs-toast__title">{{ toast.title }}</div>
+                }
+                <div class="docs-toast__msg">{{ toast.message }}</div>
+              </div>
+              @if (toast.action) {
+                <button type="button" class="docs-toast__action" (click)="toast.action.run()">
+                  {{ toast.action.label }}
+                </button>
+              }
               <button
                 type="button"
-                class="docs-toast__dismiss"
+                class="docs-toast__close"
                 (click)="toastService.dismiss(toast.id)"
                 aria-label="Dismiss notification"
               >
-                ✕
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                  <path d="M18 6 6 18M6 6l12 12"/>
+                </svg>
               </button>
             </div>
           }

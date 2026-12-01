@@ -497,6 +497,28 @@ export class DocService {
     );
   }
 
+  resolveUrlPreview(url: string): Observable<{
+    url: string;
+    directImage: boolean;
+    blockedLocal: boolean;
+    title?: string;
+    description?: string;
+    previewImageUrl?: string;
+    faviconUrl?: string;
+  }> {
+    return this.http
+      .get<ApiResponse<{
+        url: string;
+        directImage: boolean;
+        blockedLocal: boolean;
+        title?: string;
+        description?: string;
+        previewImageUrl?: string;
+        faviconUrl?: string;
+      }>>(`${this.baseUrl}/url-preview`, { params: { url } })
+      .pipe(map(res => res.data));
+  }
+
   // ── Community Engagement: Following, Bookmarks, History, Notifications ─────
 
   followAuthor(authorId: string): Observable<FollowStatus> {

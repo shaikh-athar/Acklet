@@ -81,24 +81,10 @@ public class ToolKnowledgeService {
     }
 
     private ToolKnowledgeResponseDto buildDefaultKnowledgeResponse(UUID toolId) {
-        // Fallback fallback DTO when no DB rows are seeded
+        // Return an empty factual scaffold when no tool_knowledge record exists rather than inventing claims
         return ToolKnowledgeResponseDto.builder()
                 .toolId(toolId)
-                .overview("Acklet sandbox utility with local execution and offline capabilities.")
-                .purpose("Provides local data transformations without network dependencies.")
-                .problemsSolved("Network latency, cloud security breaches, and private API leakage.")
-                .whoShouldUse("Developers, database administrators, and security auditing engineers.")
-                .whoShouldAvoid("Users requesting collaborative multi-user live editing features.")
-                .expectedInputs("Minified text, plain strings, or raw payload streams.")
-                .expectedOutputs("Beautified UTF-8 structures, valid schemas, or sorted maps.")
-                .bestPractices("Never input authorization credentials on unverified online sites.")
-                .advantages("100% Client-side sandbox, immediate formatting, offline compatibility.")
-                .limitations("File size constraints up to 100MB in browser memory.")
-                .verifiedBadge(true)
-                .maintainer("Acklet Core Team")
-                .officialWebsite("https://acklet.io")
-                .documentationUrl("https://acklet.io/docs")
-                .githubRepository("https://github.com/acklet/sandbox")
+                .verifiedBadge(false)
                 .technicalDetails(Collections.emptyMap())
                 .compatibility(Collections.emptyMap())
                 .pricingDetails(Collections.emptyMap())

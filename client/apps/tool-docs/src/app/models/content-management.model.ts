@@ -1,7 +1,9 @@
 // client/apps/tool-docs/src/app/models/content-management.model.ts
 
+import { ToolDocSection } from './tool-doc.model';
+
 export type ToolStatus = 'DRAFT' | 'PENDING' | 'ACTIVE' | 'ARCHIVED' | 'REJECTED';
-export type ToolPricingType = 'FREE' | 'FREEMIUM' | 'PAID' | 'SUBSCRIPTION' | 'OPEN_SOURCE';
+export type ToolPricingType = 'FREE' | 'FREEMIUM' | 'PAID' | 'SUBSCRIPTION' | 'OPEN_SOURCE' | 'CUSTOM' | 'CONTACT';
 
 export interface CategoryItem {
   id: string;
@@ -18,15 +20,28 @@ export interface ToolItem {
   tagline?: string;
   description?: string;
   category?: CategoryItem;
+  categoryId?: string;
   categorySlug?: string;
   categoryName?: string;
   publisherId?: string;
+  developer?: string;
   websiteUrl?: string;
+  launchUrl?: string;
+  documentationUrl?: string;
   githubUrl?: string;
   logoUrl?: string;
   coverUrl?: string;
-  pricingType: ToolPricingType;
+  icon?: string;
+  url?: string;
+  pricingType: ToolPricingType | string;
   isOpenSource: boolean;
+  platforms?: string[];
+  seoTitle?: string;
+  seoDescription?: string;
+  docSections?: ToolDocSection[];
+  docVersion?: number;
+  hasUnpublishedChanges?: boolean;
+  publishedAt?: string;
   status: ToolStatus;
   verificationStatus?: string;
   trustScore?: number;
@@ -41,12 +56,19 @@ export interface CreateToolPayload {
   tagline?: string;
   description?: string;
   categorySlug: string;
+  developer?: string;
   websiteUrl?: string;
+  launchUrl?: string;
+  documentationUrl?: string;
   githubUrl?: string;
   logoUrl?: string;
   coverUrl?: string;
   pricingType?: string;
   isOpenSource?: boolean;
+  platforms?: string[];
+  seoTitle?: string;
+  seoDescription?: string;
+  docSections?: ToolDocSection[];
 }
 
 export interface UpdateToolPayload {
@@ -54,12 +76,41 @@ export interface UpdateToolPayload {
   tagline?: string;
   description?: string;
   categorySlug?: string;
+  developer?: string;
   websiteUrl?: string;
+  launchUrl?: string;
+  documentationUrl?: string;
   githubUrl?: string;
   logoUrl?: string;
   coverUrl?: string;
   pricingType?: string;
   isOpenSource?: boolean;
+  platforms?: string[];
+  seoTitle?: string;
+  seoDescription?: string;
+  docSections?: ToolDocSection[];
+  docVersion?: number;
+}
+
+export interface SaveToolDocumentationPayload {
+  name?: string;
+  tagline?: string;
+  description?: string;
+  categorySlug?: string;
+  developer?: string;
+  websiteUrl?: string;
+  launchUrl?: string;
+  documentationUrl?: string;
+  githubUrl?: string;
+  logoUrl?: string;
+  coverUrl?: string;
+  pricingType?: string;
+  isOpenSource?: boolean;
+  platforms?: string[];
+  seoTitle?: string;
+  seoDescription?: string;
+  docSections: ToolDocSection[];
+  docVersion?: number;
 }
 
 export type CollectionStatus = 'DRAFT' | 'PUBLISHED' | 'ARCHIVED';

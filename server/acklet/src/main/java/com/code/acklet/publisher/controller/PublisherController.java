@@ -1,8 +1,10 @@
 package com.code.acklet.publisher.controller;
 
+import com.code.acklet.docs.dto.MediaUploadResponse;
 import com.code.acklet.publisher.service.PublisherService;
 import com.code.acklet.shared.dto.ApiResponse;
 import com.code.acklet.tool.dto.CreateToolRequest;
+import com.code.acklet.tool.dto.SaveToolDocumentationRequest;
 import com.code.acklet.tool.dto.ToolResponse;
 import com.code.acklet.tool.dto.UpdateToolRequest;
 import com.code.acklet.tool.entity.Tool;
@@ -17,10 +19,12 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.Map;
 
@@ -71,6 +75,27 @@ public class PublisherController {
         Page<ToolResponse> tools = toolPublishingService.getMyTools(user.getId(), query, status, pageable)
                 .map(toolMapper::toToolResponse);
         return ResponseEntity.ok(ApiResponse.success(tools, "Tools retrieved"));
+    }
+
+    // ─── Slug availability & single draft retrieval ──────────────────────────
+
+    @GetMapping("/tools/check-slug")
+    @PreAuthorize("hasAnyRole('PUBLISHER', 'ADMIN')")
+    @Operation(summary = "Check tool slug uniqueness")
+    public ResponseEntity<ApiResponse<Map<String, Object>>> checkSlug(
+            @RequestParam("slug") String slug) {
+        return ResponseEntity.ok(ApiResponse.success(
+                toolPublishingService.checkSlugAvailability(slug), "Slug checked"));
+    }
+
+    @GetMapping("/tools/{slug}")
+    @PreAuthorize("hasAnyRole('PUBLISHER', 'ADMIN')")
+    @Operation(summary = "Get owned tool draft and modular documentation")
+    public ResponseEntity<ApiResponse<ToolResponse>> getMyToolBySlug(
+            @AuthenticationPrincipal User user,
+            @PathVariable String slug) {
+        return ResponseEntity.ok(ApiResponse.success(
+                toolPublishingService.getMyToolDetail(user.getId(), slug), "Tool draft retrieved"));
     }
 
     // ─── Duplicate tool ───────────────────────────────────────────────────────
@@ -133,6 +158,46 @@ public class PublisherController {
             @Valid @RequestBody UpdateToolRequest req) {
         Tool tool = toolPublishingService.update(user.getId(), slug, req);
         return ResponseEntity.ok(ApiResponse.success(toolMapper.toToolResponse(tool), "Tool updated"));
+    }
+
+    // ─── Save Modular Tool Documentation Draft ────────────────────────────────
+
+    @PutMapping("/tools/{slug}/documentation")
+    @PreAuthorize("hasAnyRole('PUBLISHER', 'ADMIN')")
+    @Operation(summary = "Save tool info and modular documentation draft")
+    public ResponseEntity<ApiResponse<ToolResponse>> saveToolDocumentation(
+            @AuthenticationPrincipal User user,
+            @PathVariable String slug,
+            @Valid @RequestBody SaveToolDocumentationRequest req) {
+        ToolResponse updated = toolPublishingService.saveDocumentation(user.getId(), slug, req);
+        return ResponseEntity.ok(ApiResponse.success(updated, "Tool documentation draft saved"));
+    }
+
+    // ─── Publish directly (ACTIVE + frozen snapshot) ──────────────────────────
+
+    @PostMapping("/tools/{slug}/publish")
+    @PreAuthorize("hasAnyRole('PUBLISHER', 'ADMIN')")
+    @Operation(summary = "Publish tool and freeze documentation snapshot")
+    public ResponseEntity<ApiResponse<ToolResponse>> publishTool(
+            @AuthenticationPrincipal User user,
+            @PathVariable String slug) {
+        ToolResponse published = toolPublishingService.publish(user.getId(), slug);
+        return ResponseEntity.ok(ApiResponse.success(published, "Tool published successfully"));
+    }
+
+    // ─── Upload tool image/video media ────────────────────────────────────────
+
+    @PostMapping(value = "/tools/{slug}/media", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PreAuthorize("hasAnyRole('PUBLISHER', 'ADMIN')")
+    @Operation(summary = "Upload media image or video for tool documentation")
+    public ResponseEntity<ApiResponse<MediaUploadResponse>> uploadToolMedia(
+            @AuthenticationPrincipal User user,
+            @PathVariable String slug,
+            @RequestParam("file") MultipartFile file,
+            @RequestParam(value = "type", defaultValue = "IMAGE") String mediaType) {
+        MediaUploadResponse uploaded = toolPublishingService.uploadToolMedia(user.getId(), slug, file, mediaType);
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(ApiResponse.success(uploaded, "Tool media uploaded"));
     }
 
     // ─── Submit for review ────────────────────────────────────────────────────
