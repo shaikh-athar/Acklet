@@ -9,14 +9,20 @@ export type ToolDocSectionType =
   | 'screenshots'
   | 'video_demo'
   | 'getting_started'
+  | 'requirements'
+  | 'integrations'
+  | 'shortcuts'
+  | 'troubleshooting'
   | 'advantages'
   | 'limitations'
+  | 'security'
   | 'pricing'
   | 'pros_cons'
   | 'alternatives'
   | 'comparison_table'
   | 'faq'
   | 'cta'
+  | 'changelog'
   | 'custom';
 
 export type ToolTemplateCategory =
@@ -69,6 +75,7 @@ export interface ToolLimitationItem {
   id: string;
   title: string;
   category?: string;
+  categories?: string[];
   explanation: string;
 }
 
@@ -89,6 +96,12 @@ export interface ToolAlternativeItem {
   description: string;
   url?: string;
   pricingLabel?: string;
+  logoUrl?: string;
+  toolId?: string;
+  toolSlug?: string;
+  categoryName?: string;
+  tagline?: string;
+  isCatalogTool?: boolean;
 }
 
 export interface ToolComparisonRow {
@@ -101,6 +114,54 @@ export interface ToolFaqItem {
   id: string;
   question: string;
   answer: string;
+}
+
+export interface ToolRequirementItem {
+  id: string;
+  label: string;
+  value: string;
+  level?: 'required' | 'recommended' | 'optional';
+  note?: string;
+}
+
+export interface ToolIntegrationItem {
+  id: string;
+  name: string;
+  kind?: 'native' | 'api' | 'webhook' | 'plugin' | 'format';
+  description?: string;
+  url?: string;
+}
+
+export interface ToolShortcutItem {
+  id: string;
+  keys: string;
+  action: string;
+  context?: string;
+}
+
+export interface ToolTroubleshootingItem {
+  id: string;
+  issue: string;
+  cause?: string;
+  solution: string;
+  code?: string;
+}
+
+export interface ToolSecurityItem {
+  id: string;
+  title: string;
+  badge?: string;
+  detail: string;
+  url?: string;
+}
+
+export interface ToolReleaseItem {
+  id: string;
+  version: string;
+  date?: string;
+  kind?: 'major' | 'feature' | 'fix' | 'breaking';
+  summary?: string;
+  highlights: string[];
 }
 
 export interface ToolDocSection {
@@ -138,6 +199,24 @@ export interface ToolDocSection {
 
   // Getting Started
   steps?: ToolStepItem[];
+
+  // Requirements & Compatibility
+  requirements?: ToolRequirementItem[];
+
+  // Integrations & Ecosystem
+  integrations?: ToolIntegrationItem[];
+
+  // Shortcuts & Quick Commands
+  shortcuts?: ToolShortcutItem[];
+
+  // Troubleshooting & Common Fixes
+  troubleshooting?: ToolTroubleshootingItem[];
+
+  // Security & Data Privacy
+  securityItems?: ToolSecurityItem[];
+
+  // Changelog & Releases
+  releases?: ToolReleaseItem[];
 
   // Limitations
   limitations?: ToolLimitationItem[];
@@ -187,6 +266,12 @@ export interface ToolTemplateDefinition {
     | 'gallery'
     | 'video'
     | 'steps'
+    | 'specs'
+    | 'integrations'
+    | 'shortcuts'
+    | 'troubleshooting'
+    | 'security'
+    | 'timeline'
     | 'pricing'
     | 'split'
     | 'table'

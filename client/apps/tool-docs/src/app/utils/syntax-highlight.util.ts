@@ -3,6 +3,7 @@
 export interface CodeLanguageOption {
   value: string;
   label: string;
+  keywords?: string;
 }
 
 export interface CodeSyntaxError {
@@ -11,6 +12,59 @@ export interface CodeSyntaxError {
   line: number;
   message: string;
 }
+
+export const SNIPPET_LANGUAGE_OPTIONS: CodeLanguageOption[] = [
+  { value: 'bash', label: 'Bash / Shell', keywords: 'sh terminal cli shell' },
+  { value: 'zsh', label: 'Zsh', keywords: 'shell mac terminal' },
+  { value: 'powershell', label: 'PowerShell', keywords: 'ps1 pwsh windows' },
+  { value: 'cmd', label: 'CMD / Batch', keywords: 'bat windows dos' },
+  { value: 'typescript', label: 'TypeScript', keywords: 'ts' },
+  { value: 'tsx', label: 'TSX (TypeScript JSX)', keywords: 'react typescript' },
+  { value: 'javascript', label: 'JavaScript', keywords: 'js node es6' },
+  { value: 'jsx', label: 'JSX (React)', keywords: 'react javascript' },
+  { value: 'json', label: 'JSON', keywords: 'config object' },
+  { value: 'json5', label: 'JSON5 / JSONC', keywords: 'json comments' },
+  { value: 'yaml', label: 'YAML', keywords: 'yml config ci' },
+  { value: 'toml', label: 'TOML', keywords: 'cargo config' },
+  { value: 'python', label: 'Python', keywords: 'py python3 pip' },
+  { value: 'java', label: 'Java', keywords: 'jvm spring maven gradle' },
+  { value: 'kotlin', label: 'Kotlin', keywords: 'kt kts android jvm' },
+  { value: 'go', label: 'Go', keywords: 'golang' },
+  { value: 'rust', label: 'Rust', keywords: 'rs cargo' },
+  { value: 'cpp', label: 'C++', keywords: 'c++ cpp clang' },
+  { value: 'c', label: 'C', keywords: 'clang gcc' },
+  { value: 'csharp', label: 'C#', keywords: 'dotnet cs c#' },
+  { value: 'sql', label: 'SQL', keywords: 'postgres mysql sqlite query' },
+  { value: 'graphql', label: 'GraphQL', keywords: 'gql query mutation' },
+  { value: 'html', label: 'HTML', keywords: 'markup web' },
+  { value: 'xml', label: 'XML / SVG', keywords: 'markup pom' },
+  { value: 'css', label: 'CSS', keywords: 'styles stylesheet' },
+  { value: 'scss', label: 'SCSS / Sass', keywords: 'css sass' },
+  { value: 'php', label: 'PHP', keywords: 'laravel composer' },
+  { value: 'ruby', label: 'Ruby', keywords: 'rb rails gem' },
+  { value: 'swift', label: 'Swift', keywords: 'ios macos' },
+  { value: 'dart', label: 'Dart / Flutter', keywords: 'flutter' },
+  { value: 'scala', label: 'Scala', keywords: 'sbt jvm' },
+  { value: 'elixir', label: 'Elixir', keywords: 'ex phoenix' },
+  { value: 'lua', label: 'Lua', keywords: 'neovim script' },
+  { value: 'perl', label: 'Perl', keywords: 'pl' },
+  { value: 'r', label: 'R', keywords: 'stats data' },
+  { value: 'groovy', label: 'Groovy', keywords: 'gradle jenkins' },
+  { value: 'haskell', label: 'Haskell', keywords: 'hs' },
+  { value: 'clojure', label: 'Clojure', keywords: 'clj' },
+  { value: 'zig', label: 'Zig', keywords: 'systems' },
+  { value: 'solidity', label: 'Solidity', keywords: 'sol web3' },
+  { value: 'dockerfile', label: 'Dockerfile', keywords: 'docker container' },
+  { value: 'makefile', label: 'Makefile', keywords: 'make build' },
+  { value: 'nginx', label: 'Nginx Config', keywords: 'conf proxy' },
+  { value: 'terraform', label: 'Terraform / HCL', keywords: 'tf iac hcl' },
+  { value: 'prisma', label: 'Prisma Schema', keywords: 'orm db' },
+  { value: 'markdown', label: 'Markdown', keywords: 'md mdx docs' },
+  { value: 'http', label: 'HTTP / cURL', keywords: 'rest api request' },
+  { value: 'csv', label: 'CSV / TSV', keywords: 'table spreadsheet' },
+  { value: 'regex', label: 'RegEx', keywords: 'pattern regexp' },
+  { value: 'plaintext', label: 'Plain Text', keywords: 'txt text output' }
+];
 
 export const CODE_LANGUAGE_OPTIONS: CodeLanguageOption[] = [
   { value: 'auto', label: 'Auto' },

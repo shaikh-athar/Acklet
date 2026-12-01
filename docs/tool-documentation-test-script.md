@@ -10,9 +10,11 @@ Use this end-to-end sample tool (**JSONLens — Offline JSON Formatter, Schema V
 
 ## Flow Checkpoints Before Starting
 
-- **Add Sections via `+` Dock (Document Editor)**: Click `+` -> click the last **Sections** button -> confirm smooth popup open animation, crisp rounded corners with slim 4px scrollbar (no arrow buttons), high-contrast **All Sections** active badge, category filter pills, and smooth close transition (`Esc`, `×`, backdrop click).
-- **Tooltips & Hover Contrast**: Hover every Lucide icon button (Grip handle, Collapse chevron, Up/Down arrows, Duplicate, Delete, Feature icon picker `Sparkles / Zap / Shield / Code / Layers / Check`, `Feature Grid / Feature List`, Upload chips) and confirm custom pill tooltips appear with crisp contrast.
-- **Scroll-to-Top Animation**: Scroll down > 160px in **Edit** mode and switch to **Preview** mode — verify the bottom dock displays the animated `arrow-up-from-dot` button and smoothly glides to the top when clicked.
+- **Add Sections & Animated Filter Grid (Library Modal)**: Click `+ Add Section` -> search by keyword (confirm the `×` clear button sits centered inside the right side of the search bar) and click category filter badges (including **`Updates & Rich Content`**) to verify the sliding active badge indicator, live category counts, and smooth FLIP + staggered grid card transitions. Close and reopen the modal to verify **All Sections** is automatically restored with search cleared.
+- **Custom Dropdowns Everywhere (`<tdb-select>`)**: Verify custom dual-theme popovers (zero browser-default `<select>`) in **Category** (Tool Info), **Connection type** (`Integrations`), **Release type** (`Changelog`), and Dashboard **Sort**.
+- **Workspace Tabs & Scroll-to-Top / Scroll-to-Bottom Dock**: Switch between **1. Tool Info**, **2. Documentation Builder**, and **3. Live Preview** (`Desktop` / `Tablet` / `Mobile` / `Full-Page`) to verify the gliding tab/viewport pill indicators. Scroll in **Preview** mode to confirm both `Scroll to top` and `Scroll to bottom` dock buttons appear and glide smoothly.
+- **Outer & Sub-Section Drag-and-Drop, Move Up/Down & Animated Delete**: Drag the `⋮⋮` grip handle (or press `ArrowUp`/`ArrowDown` while focused on the handle) and click `Move up`/`Move down`/Delete on both **outer sections** and **sub-sections** across **every section type** (including `Advantages`, `Pros & Cons`, collapsed/expanded cards, and `Integrations`).
+- **Tooltips & Hover Contrast**: Hover every Lucide icon button (Grip handle, Collapse chevron, Up/Down arrows, Duplicate, Delete, all **38 Feature preview icons** in 2 rows, `Replace` `image-sparkles` chips, `Upload` chips) and confirm custom pill tooltips appear with crisp Light/Dark contrast.
 
 ---
 
@@ -40,9 +42,9 @@ Use this end-to-end sample tool (**JSONLens — Offline JSON Formatter, Schema V
 
 ---
 
-## Part B: All 16 Modular Documentation Sections (Copy-Paste Data)
+## Part B: All 22 Modular Documentation Templates (Copy-Paste Data)
 
-Add sections in this order so you test every template card and every optional input.
+Add sections in this order so you test every template card (across all 21 section types) and every optional input.
 
 ---
 
@@ -66,28 +68,28 @@ Add sections in this order so you test every template card and every optional in
 
 ### 2. Key Features — Grid Layout (`features`)
 
-- **Section Heading**: `Key Features` *(Notice header hides redundant badge when title equals type; try renaming to `Core Capabilities` to test the quiet right-hand tag!)*
+- **Section Heading**: `Key Features` *(Notice header hides redundant badge when title equals type; try renaming to `Core Capabilities` to test the quiet right-hand tag next to the section identity icon!)*
 - **Section intro (optional)**: `Designed for speed, readability, and zero-trust payload privacy.`
 - **Layout Toggle**: Select **`Feature Grid`** (hover over active pill to verify readable dark-on-light/light-on-dark contrast!)
 
-Add **6 features** covering all **6 Lucide icon buttons**:
+Add **6+ features** testing the **38 capability Lucide preview icons** (e.g., `zap`, `shield`, `braces`, `workflow`, `brain-circuit`, `layout-dashboard`, `sliders-horizontal`, `package-open`, `check-circle`):
 
-1. **Feature 1** — Icon: **Zap (`Fast Performance`)**
+1. **Feature 1** — Icon: **Zap (`Instant Performance`)**
    - **Feature title**: `Web Worker Instant Parsing`
    - **Description**: `Formats and tree-indexes multi-megabyte JSON files without freezing the browser UI thread.`
-2. **Feature 2** — Icon: **Shield (`Security & Privacy`)**
+2. **Feature 2** — Icon: **Shield (`Security & Privacy Guard`)**
    - **Feature title**: `100% Client-Side Privacy`
    - **Description**: `Zero backend uploads, zero telemetry on payload contents, and safe offline support once loaded.`
-3. **Feature 3** — Icon: **Code (`Developer / Code`)**
+3. **Feature 3** — Icon: **Braces (`Structured JSON & Schemas`)**
    - **Feature title**: `Exact Syntax Diagnostics`
    - **Description**: `Pinpoints missing commas, trailing brackets, and invalid escapes with exact line/column highlights.`
-4. **Feature 4** — Icon: **Layers (`Modular Workflow`)**
+4. **Feature 4** — Icon: **Workflow (`Automated Workflows`)**
    - **Feature title**: `Interactive Tree & Path Copy`
    - **Description**: `Expand or collapse nested objects, filter keys live, and copy full JSONPath expressions in one click.`
-5. **Feature 5** — Icon: **Sparkles (`Highlight / Smart`)**
+5. **Feature 5** — Icon: **Brain Circuit (`Neural & ML Automation`)**
    - **Feature title**: `Auto-Detect & Smart Repair`
    - **Description**: `Automatically distinguishes strict JSON, JSON5 comments, and newline-delimited NDJSON logs.`
-6. **Feature 6** — Icon: **Check (`Verified Capability`)**
+6. **Feature 6** — Icon: **Sliders Horizontal (`Fine-Grained Controls`)**
    - **Feature title**: `One-Click Format, Minify & Sort`
    - **Description**: `Switch indentation between 2 spaces, 4 spaces, or tabs, minify for production, or sort keys alphabetically.`
 
@@ -432,9 +434,183 @@ Add these sub-blocks via the bottom chips (`+ Text`, `+ Subheading`, `+ Code`, `
 
 ---
 
+### 17. Integrations & API (`integrations` — *Overview & Features*)
+
+*(Tests custom styled **`<tdb-select>`** dropdown for Connection Type, sub-card drag & move buttons, and external docs links!)*
+
+- **Section Heading**: `Integrations & Ecosystem`
+- **Section intro (optional)**: `Connect JSONLens with repositories, CI pipelines, and structured data formats.`
+
+1. **Integration 1**
+   - **Platform, service, or format**: `GitHub Pull Request Checks`
+   - **Connection type** *(custom `<tdb-select>`)*: `Native Integration`
+   - **How it works with this tool**: `Validate fixture payloads automatically on every PR and link failed line diagnostics back to the diff.`
+   - **Setup or API docs URL (optional)**: `https://docs.acklet.com/jsonlens/github-app`
+2. **Integration 2**
+   - **Platform, service, or format**: `REST & Schema Validation Endpoint`
+   - **Connection type**: `REST / GraphQL API`
+   - **How it works with this tool**: `Self-hosted teams can invoke headless schema checks over HTTP in automated test runners.`
+   - **Setup or API docs URL (optional)**: `https://docs.acklet.com/jsonlens/api`
+3. **Integration 3**
+   - **Platform, service, or format**: `Slack Failure Alerts`
+   - **Connection type**: `Webhook / Events`
+   - **How it works with this tool**: `Push compact webhook notifications when nightly fixture validation detects breaking field regressions.`
+   - **Setup or API docs URL (optional)**: *(Leave blank to test clean omission)*
+4. **Integration 4**
+   - **Platform, service, or format**: `VS Code Quick Open Extension`
+   - **Connection type**: `Plugin / Extension`
+   - **How it works with this tool**: `Right-click any .json file in your workspace to launch JSONLens in a split tree view.`
+   - **Setup or API docs URL (optional)**: `https://docs.acklet.com/jsonlens/vscode`
+5. **Integration 5**
+   - **Platform, service, or format**: `JSON5, NDJSON, CSV & TypeScript`
+   - **Connection type**: `Import / Export Format`
+   - **How it works with this tool**: `Import relaxed JSON5 or line-delimited logs and export clean TypeScript interfaces or spreadsheets.`
+   - **Setup or API docs URL (optional)**: *(Optional)*
+
+---
+
+### 18. System Requirements (`requirements` — *Setup & Usage*)
+
+*(Tests segmented level pills `Required` / `Recommended` / `Optional`, monospace spec badges, and compatibility notes!)*
+
+- **Section Heading**: `Requirements & Compatibility`
+- **Section intro (optional)**: `Verify browser, runtime, and hardware baselines before deploying.`
+
+1. **Requirement 1**
+   - **Environment or spec**: `Desktop Browser`
+   - **Level**: **`Required`**
+   - **Minimum or supported value**: `Chrome 115+, Firefox 115+, Edge 115+, Safari 16+`
+   - **Compatibility note (optional)**: `Works offline once loaded via Web Workers`
+2. **Requirement 2**
+   - **Environment or spec**: `System Memory (RAM)`
+   - **Level**: **`Recommended`**
+   - **Minimum or supported value**: `4 GB+ RAM for >25 MB payloads`
+   - **Compatibility note (optional)**: `Tree virtualization activates automatically above 1 MB`
+3. **Requirement 3**
+   - **Environment or spec**: `Node.js (Companion CLI)`
+   - **Level**: **`Optional`**
+   - **Minimum or supported value**: `Node.js 20 LTS or Docker`
+   - **Compatibility note (optional)**: `Only needed if running CI checks outside the browser`
+
+---
+
+### 19. Shortcuts & Commands (`shortcuts` — *Setup & Usage*)
+
+*(Tests automatic `+`-delimited `<kbd>` keycap rendering and context pills!)*
+
+- **Section Heading**: `Shortcuts & Quick Actions`
+- **Section intro (optional)**: `Power through large payloads with keyboard-first commands.`
+
+1. **Shortcut 1**
+   - **Keys or quick command**: `Ctrl + Shift + K`
+   - **Context / scope (optional)**: `Global`
+   - **Action performed**: `Open Command Palette and filter formatting or export actions`
+2. **Shortcut 2**
+   - **Keys or quick command**: `Ctrl + Shift + F`
+   - **Context / scope (optional)**: `Editor`
+   - **Action performed**: `Pretty-print active document and auto-jump to any syntax error`
+3. **Shortcut 3**
+   - **Keys or quick command**: `Ctrl + Shift + M`
+   - **Context / scope (optional)**: `Editor`
+   - **Action performed**: `Minify JSON onto a single line for clipboard or cURL headers`
+4. **Shortcut 4**
+   - **Keys or quick command**: `Alt + Click`
+   - **Context / scope (optional)**: `Tree View`
+   - **Action performed**: `Recursively expand or collapse all nested sibling objects`
+
+---
+
+### 20. Troubleshooting & Common Fixes (`troubleshooting` — *Setup & Usage*)
+
+*(Tests Symptom -> Cause -> Fix layout + copyable fix command box in Preview!)*
+
+- **Section Heading**: `Troubleshooting & Common Fixes`
+- **Section intro (optional)**: `Quick resolutions for large files, escaped strings, and CI runner edge cases.`
+
+1. **Issue 1**
+   - **Error or symptom**: `Browser tab slows down when opening files above 50 MB`
+   - **Likely cause (optional)**: `Main-thread fallback or synchronous tree expansion was enabled on a low-memory tab.`
+   - **Recommended fix**: `Collapse deep branches automatically and switch to headless CLI streaming validation for oversized log archives.`
+   - **Fix command or setting (optional)**: `npx @acklet/jsonlens check ./huge-logs.ndjson --stream`
+2. **Issue 2**
+   - **Error or symptom**: `"Unexpected token" reported on double-escaped webhook strings`
+   - **Likely cause (optional)**: `Payload was serialized twice (common in structured log forwarders).`
+   - **Recommended fix**: `Run "Unescape JSON String" from the Command Palette once before validating syntax.`
+   - **Fix command or setting (optional)**: `Ctrl+Shift+K -> Unescape String`
+
+---
+
+### 21. Privacy & Security (`security` — *Pros, Pricing & Compare*)
+
+*(Tests lock-badged trust cards, trust badges, and policy link validation!)*
+
+- **Section Heading**: `Security & Data Handling`
+- **Section intro (optional)**: `Built for strict enterprise and regulated debugging environments.`
+
+1. **Control 1**
+   - **Security or privacy control**: `Local Browser Execution`
+   - **Status badge (optional)**: `100% Client-Side`
+   - **How data is protected**: `Every JSON document stays strictly in local Web Worker memory with zero outbound payload transmission.`
+   - **Policy or audit link (optional)**: `https://acklet.com/docs/privacy-guarantee`
+2. **Control 2**
+   - **Security or privacy control**: `Zero Payload Retention`
+   - **Status badge (optional)**: `No Server Logs`
+   - **How data is protected**: `We do not log, cache, index, or train on pasted payloads. Closing the tab clears working memory immediately.`
+   - **Policy or audit link (optional)**: *(Leave blank to test clean omission)*
+3. **Control 3**
+   - **Security or privacy control**: `Self-Hosted Enterprise Airgap`
+   - **Status badge (optional)**: `SOC 2 · SAML`
+   - **How data is protected**: `Run JSONLens inside your own VPC or Docker container with strict CSP headers and zero external network calls.`
+   - **Policy or audit link (optional)**: `https://acklet.com/security`
+
+---
+
+### 22. Changelog & Releases (`changelog` — *Updates & Rich Content*)
+
+*(Tests custom styled **`<tdb-select>`** Release Type dropdown, multi-line highlights, and vertical release timeline!)*
+
+- **Section Heading**: `Changelog & Release Notes`
+- **Section intro (optional)**: `Recent milestones, CLI additions, and breaking syntax fixes.`
+
+1. **Release 1**
+   - **Version**: `v2.4.0`
+   - **Release date (optional)**: `Nov 2026`
+   - **Release type** *(custom `<tdb-select>`)*: `Feature Release`
+   - **Release summary (optional)**: `Added virtualized NDJSON streaming view and instant TypeScript export presets.`
+   - **Highlights (one per line)**:
+     ```text
+     Added virtualized tree inspection for 25 MB+ NDJSON logs
+     Introduced TypeScript interface and CSV flatten exporters
+     Added Command Palette (Ctrl+Shift+K) with fuzzy search
+     ```
+2. **Release 2**
+   - **Version**: `v2.3.2`
+   - **Release date (optional)**: `Oct 2026`
+   - **Release type**: `Bug Fix & Polish`
+   - **Release summary (optional)**: `Fixed edge cases with surrogate pairs in escaped strings and improved Dark theme gutter contrast.`
+   - **Highlights (one per line)**:
+     ```text
+     Fixed UTF-16 surrogate pair offset reporting in syntax diagnostics
+     Improved WCAG AA contrast on collapsed tree count pills
+     ```
+3. **Release 3**
+   - **Version**: `v2.0.0`
+   - **Release date (optional)**: `Sep 2026`
+   - **Release type**: `Breaking Change`
+   - **Release summary (optional)**: `Migrated parser engine to dedicated Web Workers and dropped legacy IE11 polyfills.`
+   - **Highlights (one per line)**:
+     ```text
+     Moved all parsing off the UI thread into sandboxed Web Workers
+     Dropped legacy non-module browser support cleanly
+     ```
+
+---
+
 ## Final QA Verification Checklist
 
-- [ ] **Edit vs Preview Match**: Click **Preview** in `/write/:docId` and test **Desktop**, **Tablet (768px)**, and **Mobile (390px)** frames — confirm all 16 sections render via `<app-tool-section-preview>` cleanly without horizontal overflow.
-- [ ] **Theme Toggle (Light & Dark)**: Switch between Light and Dark themes in Acklet Portal Settings and verify every card, sub-card, input border, label, placeholder, active pill, tooltip, and custom scrollbar remains >= 4.5:1 legible.
-- [ ] **Reorder, Collapse, Duplicate, Undo/Redo**: Move a feature up/down, collapse a section card, duplicate FAQ, click Trash, and verify `Ctrl+Z` / `Ctrl+Y` restores state cleanly.
-- [ ] **Quality Check Modal (Tool Builder)**: Open **Quality Check** in `/tools-admin/:slug` — verify missing image alt text triggers a warning and invalid URLs trigger an error, while omitted optional sections never trigger errors.
+- [ ] **Edit vs Preview Match**: Click **Preview** in `/tools-admin/:slug` or `/write/:docId` and test **Desktop**, **Tablet (768px)**, **Mobile (390px)**, and **Full-Page** modes — confirm all **22 templates (21 section types)** render cleanly without horizontal overflow.
+- [ ] **Library Filtering & Reset**: Open **Add Documentation Section**, filter by category pills and search query (clear button centered inside input), confirm smooth FLIP + stagger card transitions, then close and reopen to verify **All Sections** and empty search are restored.
+- [ ] **Custom Dropdowns (`<tdb-select>`)**: Test **Category**, **Connection type**, **Release type**, and **Sort** — verify custom animated menus render cleanly above sibling cards with zero native `<select>`.
+- [ ] **Outer & Sub-Section Reorder**: Drag grip handles (`⋮⋮`), press `ArrowUp`/`ArrowDown` on handles, click **Move up** / **Move down** buttons, and delete items across **every section** (including `Advantages`, `Pros & Cons`, and collapsed cards) to confirm immediate, smooth reordering and `Ctrl+Z` / `Ctrl+Y` undo/redo.
+- [ ] **Theme Toggle (Light & Dark)**: Switch between Light and Dark themes in Acklet Portal Settings and verify every card, sub-card, `<kbd>` keycap, `<tdb-select>` menu, input border, label, placeholder, active pill slider, tooltip, and custom scrollbar remains >= 4.5:1 legible.
+- [ ] **Quality Check Modal (Tool Builder)**: Open **Quality Check** in `/tools-admin/:slug` — verify missing image alt text triggers a warning and invalid URLs in `Integrations`, `Security`, `Alternatives`, or `CTA` trigger an error, while omitted optional sections never trigger errors.

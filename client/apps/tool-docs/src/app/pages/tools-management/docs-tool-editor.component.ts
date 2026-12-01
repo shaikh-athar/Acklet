@@ -17,7 +17,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Subject, Subscription } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
 import { ToolManagementService } from '../../services/tool-management.service';
-import { DocsToastService } from '../../services/docs-toast.service';
+import { DocsToastService, formatDocsErrorMessage } from '../../services/docs-toast.service';
 import { ComponentCanDeactivate } from '../../guards/pending-changes.guard';
 import {
   CreateToolPayload,
@@ -37,7 +37,7 @@ import {
 } from '../../utils/tool-doc-templates.util';
 import { buildToolQualityChecklist, isValidHttpOrMediaUrl } from '../../utils/tool-doc-quality.util';
 import { animateVerticalScroll, measureScrollVisibility } from '../../utils/docs-scroll.util';
-import { runAnimatedDelete, runFlipReorder, startLivePointerDrag } from '../../utils/docs-reorder-animation.util';
+import { runAnimatedDelete, runFlipReorder, startLivePointerDrag, syncSlidingPillIndicator } from '../../utils/docs-reorder-animation.util';
 import { ToolDocRendererComponent } from '../../components/tool-doc-renderer/tool-doc-renderer.component';
 import { DocsTooltipComponent } from '../../components/docs-tooltip/docs-tooltip.component';
 import { ToolTemplateLibraryComponent } from './tool-template-library.component';
@@ -100,6 +100,7 @@ interface BuilderSnapshot {
 
         <!-- 3 Clear Workspace Areas -->
         <nav class="tdb-area-tabs" role="tablist" aria-label="Tool documentation areas">
+          <span class="tdb-area-tabs__indicator" aria-hidden="true"></span>
           <button
             type="button"
             role="tab"
@@ -108,7 +109,7 @@ interface BuilderSnapshot {
             [attr.aria-selected]="activeArea() === 'info'"
             (click)="setArea('info')"
           >
-            1. Tool Info
+            Tool Info
           </button>
           <button
             type="button"
@@ -118,7 +119,7 @@ interface BuilderSnapshot {
             [attr.aria-selected]="activeArea() === 'builder'"
             (click)="setArea('builder')"
           >
-            2. Documentation Builder ({{ docSections().length }})
+            Builder ({{ docSections().length }})
           </button>
           <button
             type="button"
@@ -128,7 +129,7 @@ interface BuilderSnapshot {
             [attr.aria-selected]="activeArea() === 'preview'"
             (click)="setArea('preview')"
           >
-            3. Live Preview
+            Preview
           </button>
         </nav>
 
@@ -179,8 +180,9 @@ interface BuilderSnapshot {
             type="button"
             class="docs-button docs-button--secondary docs-button--sm"
             (click)="checklistOpen.set(true)"
+            aria-label="Quality checklist"
           >
-            <span>Quality Check</span>
+            <span>Quality</span>
             @if (qualityIssueCount() > 0) {
               <span class="tdb-count-pill">{{ qualityIssueCount() }}</span>
             }
@@ -209,14 +211,39 @@ interface BuilderSnapshot {
       <!-- ══════════════════════════════════════════════════════════════════ -->
       <!-- AREA A: TOOL INFORMATION                                          -->
       <!-- ══════════════════════════════════════════════════════════════════ -->
-      @if (activeArea() === 'info') {
+      @if (isInitialLoading()) {
+        <main class="tdb-info-workspace tdb-workspace-skeleton" aria-busy="true" aria-label="Loading tool documentation">
+          <div class="docs-skeleton--card">
+            <div class="docs-skeleton docs-skeleton__line docs-skeleton__line--lg"></div>
+            <div class="docs-skeleton docs-skeleton__line"></div>
+            <div class="docs-skeleton docs-skeleton__line docs-skeleton__line--sm"></div>
+          </div>
+          <div class="docs-skeleton--card">
+            <div class="docs-skeleton docs-skeleton__line docs-skeleton__line--lg"></div>
+            <div class="docs-skeleton docs-skeleton__line"></div>
+            <div class="docs-skeleton docs-skeleton__line"></div>
+          </div>
+        </main>
+      } @else if (loadError()) {
+        <main class="tdb-info-workspace">
+          <div class="docs-load-error" role="alert">
+            <h1 class="docs-load-error__title">Could not load tool documentation</h1>
+            <p class="docs-load-error__desc">{{ loadError() }}</p>
+            <div class="docs-load-error__actions">
+              <button type="button" class="docs-button docs-button--primary docs-button--sm" (click)="retryLoadTool()">
+                Retry
+              </button>
+              <a routerLink="/tools-admin" class="docs-button docs-button--secondary docs-button--sm">
+                Back to Tools
+              </a>
+            </div>
+          </div>
+        </main>
+      } @else if (activeArea() === 'info') {
         <main class="tdb-info-workspace">
           <section class="tdb-panel">
             <header class="tdb-panel__header">
               <h1 class="tdb-panel__title">Tool Information</h1>
-              <p class="tdb-panel__desc">
-                Add core product details, visual branding, platform support, links, and search appearance.
-              </p>
             </header>
 
             <div class="tdb-form-grid">
@@ -245,7 +272,9 @@ interface BuilderSnapshot {
                   placeholder="datalens"
                   required
                 />
-                @if (!isExisting() && slug.trim()) {
+                @if (isExisting() && slug.trim()) {
+                  <span class="tdb-field-hint">Public path: /t/{{ slug }}</span>
+                } @else if (!isExisting() && slug.trim()) {
                   <span class="tdb-field-hint" [class.tdb-field-error]="slugAvailable() === false">
                     @if (slugAvailable() === false) {
                       Slug "/t/{{ slug }}" is already taken. Choose another unique slug.
@@ -314,7 +343,7 @@ interface BuilderSnapshot {
                 class="docs-input"
                 [(ngModel)]="tagline"
                 (ngModelChange)="markDirty()"
-                placeholder="Summarize what this product helps someone accomplish in one sentence"
+                placeholder="e.g. Fast JSON formatter and schema validator"
               />
             </div>
 
@@ -326,7 +355,7 @@ interface BuilderSnapshot {
                 rows="3"
                 [(ngModel)]="description"
                 (ngModelChange)="markDirty()"
-                placeholder="Introduce the product clearly for directory cards and top-of-page overview..."
+                placeholder="Brief overview for directory cards and the page intro..."
               ></textarea>
             </div>
           </section>
@@ -379,26 +408,54 @@ interface BuilderSnapshot {
                 <div class="tdb-inline-bar">
                   <label class="docs-form-label" for="tdb-logo">Logo URL</label>
                   @if (isExisting() && slug) {
-                    <label class="tdb-link-btn tdb-upload-btn">
-                      <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" class="tdb-visually-hidden" (change)="uploadAsset($event, 'logo')" />
-                      <span>Upload Logo</span>
+                    <label class="tdb-link-btn tdb-upload-btn" [class.tdb-upload-btn--busy]="uploadingAsset() === 'logo'">
+                      <input
+                        type="file"
+                        accept="image/png,image/jpeg,image/webp,image/gif"
+                        class="tdb-visually-hidden"
+                        [disabled]="uploadingAsset() === 'logo'"
+                        (change)="uploadAsset($event, 'logo')"
+                      />
+                      <span>{{ uploadingAsset() === 'logo' ? 'Uploading…' : 'Upload Logo' }}</span>
                     </label>
+                  } @else {
+                    <span class="tdb-upload-hint">Save draft to upload</span>
                   }
                 </div>
                 <input id="tdb-logo" type="text" inputmode="url" class="docs-input" [(ngModel)]="logoUrl" (ngModelChange)="markDirty()" placeholder="https://.../logo.png" />
+                @if (logoUrl.trim() && isSafeUrl(logoUrl)) {
+                  <div class="tdb-brand-preview">
+                    <img [src]="logoUrl.trim()" alt="Tool logo preview" class="tdb-brand-preview__logo" />
+                    <button type="button" class="tdb-link-btn" (click)="clearBrandAsset('logo')">Remove</button>
+                  </div>
+                }
               </div>
 
               <div class="docs-form-group">
                 <div class="tdb-inline-bar">
                   <label class="docs-form-label" for="tdb-cover">Cover Banner URL</label>
                   @if (isExisting() && slug) {
-                    <label class="tdb-link-btn tdb-upload-btn">
-                      <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" class="tdb-visually-hidden" (change)="uploadAsset($event, 'cover')" />
-                      <span>Upload Cover</span>
+                    <label class="tdb-link-btn tdb-upload-btn" [class.tdb-upload-btn--busy]="uploadingAsset() === 'cover'">
+                      <input
+                        type="file"
+                        accept="image/png,image/jpeg,image/webp,image/gif"
+                        class="tdb-visually-hidden"
+                        [disabled]="uploadingAsset() === 'cover'"
+                        (change)="uploadAsset($event, 'cover')"
+                      />
+                      <span>{{ uploadingAsset() === 'cover' ? 'Uploading…' : 'Upload Cover' }}</span>
                     </label>
+                  } @else {
+                    <span class="tdb-upload-hint">Save draft to upload</span>
                   }
                 </div>
                 <input id="tdb-cover" type="text" inputmode="url" class="docs-input" [(ngModel)]="coverUrl" (ngModelChange)="markDirty()" placeholder="https://.../cover.png" />
+                @if (coverUrl.trim() && isSafeUrl(coverUrl)) {
+                  <div class="tdb-brand-preview">
+                    <img [src]="coverUrl.trim()" alt="Cover banner preview" class="tdb-brand-preview__cover" />
+                    <button type="button" class="tdb-link-btn" (click)="clearBrandAsset('cover')">Remove</button>
+                  </div>
+                }
               </div>
             </div>
           </section>
@@ -408,7 +465,7 @@ interface BuilderSnapshot {
             <h2 class="tdb-panel__sub">Product Links</h2>
             <div class="tdb-form-grid">
               <div class="docs-form-group">
-                <label class="docs-form-label" for="tdb-launch">Launch URL (Open App / Try Tool)</label>
+                <label class="docs-form-label" for="tdb-launch">Launch URL</label>
                 <input id="tdb-launch" type="text" inputmode="url" class="docs-input" [(ngModel)]="launchUrl" (ngModelChange)="markDirty()" placeholder="https://app.example.com" />
                 @if (launchUrl.trim() && !isSafeUrl(launchUrl)) {
                   <span class="tdb-field-error">Enter a valid http:// or https:// URL.</span>
@@ -416,7 +473,7 @@ interface BuilderSnapshot {
               </div>
 
               <div class="docs-form-group">
-                <label class="docs-form-label" for="tdb-website">Official Website URL</label>
+                <label class="docs-form-label" for="tdb-website">Official Website</label>
                 <input id="tdb-website" type="text" inputmode="url" class="docs-input" [(ngModel)]="websiteUrl" (ngModelChange)="markDirty()" placeholder="https://example.com" />
                 @if (websiteUrl.trim() && !isSafeUrl(websiteUrl)) {
                   <span class="tdb-field-error">Enter a valid http:// or https:// URL.</span>
@@ -424,12 +481,12 @@ interface BuilderSnapshot {
               </div>
 
               <div class="docs-form-group">
-                <label class="docs-form-label" for="tdb-docs-url">External Reference Docs (Optional)</label>
+                <label class="docs-form-label" for="tdb-docs-url">Reference Docs</label>
                 <input id="tdb-docs-url" type="text" inputmode="url" class="docs-input" [(ngModel)]="documentationUrl" (ngModelChange)="markDirty()" placeholder="https://docs.example.com" />
               </div>
 
               <div class="docs-form-group">
-                <label class="docs-form-label" for="tdb-github">GitHub Repository (Optional)</label>
+                <label class="docs-form-label" for="tdb-github">GitHub Repository</label>
                 <input id="tdb-github" type="text" inputmode="url" class="docs-input" [(ngModel)]="githubUrl" (ngModelChange)="markDirty()" placeholder="https://github.com/org/repo" />
               </div>
             </div>
@@ -443,19 +500,19 @@ interface BuilderSnapshot {
                 <label class="docs-form-label" for="tdb-seo-title">SEO Title</label>
                 <span class="tdb-char-counter">{{ seoTitle.length }}/70</span>
               </div>
-              <input id="tdb-seo-title" type="text" maxlength="255" class="docs-input" [(ngModel)]="seoTitle" (ngModelChange)="markDirty()" placeholder="Defaults to Tool Name — Acklet Docs" />
+              <input id="tdb-seo-title" type="text" maxlength="255" class="docs-input" [(ngModel)]="seoTitle" (ngModelChange)="markDirty()" placeholder="Tool Name — Acklet Docs" />
             </div>
             <div class="docs-form-group">
               <div class="tdb-inline-bar">
                 <label class="docs-form-label" for="tdb-seo-desc">SEO Meta Description</label>
                 <span class="tdb-char-counter">{{ seoDescription.length }}/160</span>
               </div>
-              <textarea id="tdb-seo-desc" class="docs-textarea" maxlength="500" rows="2" [(ngModel)]="seoDescription" (ngModelChange)="markDirty()" placeholder="Concise search snippet summarizing this tool documentation..."></textarea>
+              <textarea id="tdb-seo-desc" class="docs-textarea" maxlength="500" rows="2" [(ngModel)]="seoDescription" (ngModelChange)="markDirty()" placeholder="Search snippet describing this tool..."></textarea>
             </div>
 
             <div class="tdb-step-footer">
               <button type="button" class="docs-button docs-button--primary docs-button--md" (click)="setArea('builder')">
-                Continue to Documentation Builder →
+                Continue to Builder →
               </button>
             </div>
           </section>
@@ -472,9 +529,6 @@ interface BuilderSnapshot {
             <div class="tdb-builder-toolbar">
               <div>
                 <h1 class="tdb-panel__title">Documentation Builder</h1>
-                <p class="tdb-panel__desc">
-                  Add, reorder, customize, or collapse sections. Drag handles reorder sections cleanly.
-                </p>
               </div>
               <div class="tdb-pill-group">
                 <button
@@ -482,7 +536,7 @@ interface BuilderSnapshot {
                   class="docs-button docs-button--secondary docs-button--sm"
                   (click)="splitPreviewEnabled.set(!splitPreviewEnabled())"
                 >
-                  {{ splitPreviewEnabled() ? 'Hide Split Preview' : 'Split Live Preview' }}
+                  {{ splitPreviewEnabled() ? 'Hide Preview' : 'Split Preview' }}
                 </button>
                 <button
                   type="button"
@@ -499,7 +553,7 @@ interface BuilderSnapshot {
               <div class="tdb-empty-builder">
                 <h2 class="tdb-empty-builder__title">Start building your tool documentation</h2>
                 <p class="tdb-empty-builder__desc">
-                  Pick only the sections your product needs—such as Overview, Key Features, Screenshots, Getting Started, or FAQ.
+                  Add a starter section below or browse all templates.
                 </p>
                 <div class="tdb-empty-builder__quick">
                   @for (tpl of quickStartTemplates; track tpl.id) {
@@ -531,6 +585,8 @@ interface BuilderSnapshot {
                       [isExistingTool]="isExisting()"
                       [websiteUrl]="websiteUrl"
                       [launchUrl]="launchUrl"
+                      (willMutate)="pushUndoSnapshot()"
+                      (willMutateTyping)="scheduleTypingSnapshot($event)"
                       (changed)="onSectionsMutated()"
                       (moveUp)="moveSection(idx, -1)"
                       (moveDown)="moveSection(idx, 1)"
@@ -581,7 +637,8 @@ interface BuilderSnapshot {
           (scroll)="syncPreviewScrollButtons($event)"
         >
           <div class="tdb-preview-controls">
-            <div class="tdb-pill-group" role="group" aria-label="Preview device viewport">
+            <div class="tdb-pill-group tdb-preview-pills" role="group" aria-label="Preview device viewport">
+              <span class="tdb-cat-slider" aria-hidden="true"></span>
               <button type="button" class="tdb-cat-pill" [class.tdb-cat-pill--active]="previewViewport() === 'desktop'" (click)="setPreviewViewport('desktop')">Desktop</button>
               <button type="button" class="tdb-cat-pill" [class.tdb-cat-pill--active]="previewViewport() === 'tablet'" (click)="setPreviewViewport('tablet')">Tablet (768px)</button>
               <button type="button" class="tdb-cat-pill" [class.tdb-cat-pill--active]="previewViewport() === 'mobile'" (click)="setPreviewViewport('mobile')">Mobile (390px)</button>
@@ -590,10 +647,10 @@ interface BuilderSnapshot {
 
             <div class="tdb-pill-group">
               <button type="button" class="docs-button docs-button--secondary docs-button--sm" (click)="openInSeparateTab()">
-                Open Preview in New Tab ↗
+                Open in New Tab ↗
               </button>
               <button type="button" class="docs-button docs-button--primary docs-button--sm" (click)="setArea('builder')">
-                ← Return to Editor
+                ← Back to Builder
               </button>
             </div>
           </div>
@@ -673,9 +730,9 @@ interface BuilderSnapshot {
           <div class="tdb-checklist-modal" (click)="$event.stopPropagation()">
             <header class="tdb-library-modal__header">
               <div>
-                <h2 class="tdb-library-modal__title">Documentation Quality Check</h2>
+                <h2 class="tdb-library-modal__title">Quality Check</h2>
                 <p class="tdb-library-modal__subtitle">
-                  Optional sections you did not add never block publishing.
+                  Optional sections never block publishing.
                 </p>
               </div>
               <button type="button" class="docs-icon-button" (click)="checklistOpen.set(false)" aria-label="Close checklist">✕</button>
@@ -732,6 +789,9 @@ export class DocsToolEditorComponent implements OnInit, OnDestroy, ComponentCanD
   private readonly hostEl = inject(ElementRef<HTMLElement>, { optional: true });
 
   readonly isExisting = signal<boolean>(false);
+  readonly isInitialLoading = signal<boolean>(false);
+  readonly loadError = signal<string | null>(null);
+  readonly uploadingAsset = signal<'logo' | 'cover' | null>(null);
   readonly toolStatus = signal<string>('DRAFT');
   readonly docVersion = signal<number>(1);
   readonly hasUnpublishedChanges = signal<boolean>(false);
@@ -789,6 +849,7 @@ export class DocsToolEditorComponent implements OnInit, OnDestroy, ComponentCanD
   private slugSubject = new Subject<string>();
   private autosaveSubject = new Subject<void>();
   private typingHistoryTimer: ReturnType<typeof setTimeout> | null = null;
+  private typingHistoryTarget: EventTarget | null = null;
 
   readonly livePreviewTool = computed<Partial<ToolItem>>(() => {
     this.liveRenderVersion();
@@ -878,6 +939,29 @@ export class DocsToolEditorComponent implements OnInit, OnDestroy, ComponentCanD
       this.loadToolData(paramSlug);
       this.activeArea.set('builder');
     }
+    this.syncTabIndicators(true);
+  }
+
+  private syncTabIndicators(immediate = false): void {
+    const root = this.hostEl?.nativeElement;
+    if (!root || typeof document === 'undefined') return;
+    syncSlidingPillIndicator(
+      root.querySelector('.tdb-area-tabs') as HTMLElement | null,
+      '.tdb-area-tabs__btn--active',
+      '.tdb-area-tabs__indicator',
+      immediate
+    );
+    syncSlidingPillIndicator(
+      root.querySelector('.tdb-preview-pills') as HTMLElement | null,
+      '.tdb-cat-pill--active',
+      '.tdb-cat-slider',
+      immediate
+    );
+  }
+
+  @HostListener('window:resize')
+  onWindowResize(): void {
+    this.syncTabIndicators(true);
   }
 
   readonly renderPreviewScrollTopBtn = signal<boolean>(false);
@@ -995,6 +1079,7 @@ export class DocsToolEditorComponent implements OnInit, OnDestroy, ComponentCanD
 
   setPreviewViewport(vp: PreviewViewportMode): void {
     this.previewViewport.set(vp);
+    this.syncTabIndicators(false);
     setTimeout(() => this.syncPreviewScrollButtons(), 60);
   }
 
@@ -1037,15 +1122,31 @@ export class DocsToolEditorComponent implements OnInit, OnDestroy, ComponentCanD
     return tag === 'input' || tag === 'textarea';
   }
 
+  retryLoadTool(): void {
+    if (this.slug) {
+      this.loadToolData(this.slug);
+    }
+  }
+
   loadToolData(slug: string): void {
+    this.isInitialLoading.set(true);
+    this.loadError.set(null);
+
     this.toolService.getMyToolBySlug(slug).subscribe({
       next: res => {
-        if (!res.data) return;
+        this.isInitialLoading.set(false);
+        if (!res.data) {
+          this.loadError.set('Tool documentation could not be found.');
+          return;
+        }
         this.applyLoadedTool(res.data);
         this.saveState.set('saved');
       },
       error: err => {
-        this.toast.error('Failed to load tool', err?.error?.message);
+        this.isInitialLoading.set(false);
+        const msg = formatDocsErrorMessage(err, 'Could not load tool documentation.');
+        this.loadError.set(msg);
+        this.toast.error('Failed to load tool', msg);
       }
     });
   }
@@ -1086,6 +1187,7 @@ export class DocsToolEditorComponent implements OnInit, OnDestroy, ComponentCanD
   setArea(area: 'info' | 'builder' | 'preview'): void {
     this.activeArea.set(area);
     this.bumpRenderVersion();
+    this.syncTabIndicators(false);
     setTimeout(() => this.syncPreviewScrollButtons(), 60);
   }
 
@@ -1139,12 +1241,21 @@ export class DocsToolEditorComponent implements OnInit, OnDestroy, ComponentCanD
     return isValidHttpOrMediaUrl(url);
   }
 
+  clearBrandAsset(kind: 'logo' | 'cover'): void {
+    this.pushUndoSnapshot();
+    if (kind === 'logo') this.logoUrl = '';
+    else this.coverUrl = '';
+    this.markDirty();
+  }
+
   uploadAsset(event: Event, kind: 'logo' | 'cover'): void {
     const input = event.target as HTMLInputElement;
     const file = input.files?.[0];
     if (!file || !this.isExisting() || !this.slug) return;
+    this.uploadingAsset.set(kind);
     this.toolService.uploadToolMedia(this.slug, file, 'IMAGE').subscribe({
       next: res => {
+        this.uploadingAsset.set(null);
         if (res.data?.url) {
           this.pushUndoSnapshot();
           if (kind === 'logo') this.logoUrl = res.data.url;
@@ -1153,7 +1264,10 @@ export class DocsToolEditorComponent implements OnInit, OnDestroy, ComponentCanD
           this.toast.success('Image uploaded', file.name);
         }
       },
-      error: err => this.toast.error('Upload failed', err?.error?.message)
+      error: err => {
+        this.uploadingAsset.set(null);
+        this.toast.error('Upload failed', formatDocsErrorMessage(err, `Could not upload ${file.name}`));
+      }
     });
     input.value = '';
   }
@@ -1234,6 +1348,14 @@ export class DocsToolEditorComponent implements OnInit, OnDestroy, ComponentCanD
       this.pushUndoSnapshot();
       this.docSections.update(cur => cur.filter((_, i) => i !== index));
       this.markDirty();
+      if (typeof this.toast.showWithAction === 'function') {
+        this.toast.showWithAction(
+          'Section removed',
+          { label: 'Undo', run: () => this.undo() },
+          5000,
+          'info',
+        );
+      }
     });
   }
 
@@ -1361,19 +1483,34 @@ export class DocsToolEditorComponent implements OnInit, OnDestroy, ComponentCanD
   }
 
   pushUndoSnapshot(): void {
+    if (this.typingHistoryTimer) {
+      clearTimeout(this.typingHistoryTimer);
+      this.typingHistoryTimer = null;
+    }
+    this.typingHistoryTarget = null;
     this.undoStack.push(this.captureSnapshot());
     if (this.undoStack.length > 50) this.undoStack.shift();
     this.redoStack = [];
   }
 
-  private scheduleTypingSnapshot(): void {
+  scheduleTypingSnapshot(target: EventTarget | null = null): void {
+    if (target && target !== this.typingHistoryTarget) {
+      this.typingHistoryTarget = target;
+      if (this.typingHistoryTimer) {
+        clearTimeout(this.typingHistoryTimer);
+        this.typingHistoryTimer = null;
+      }
+    }
     if (!this.typingHistoryTimer) {
-      this.pushUndoSnapshot();
+      this.undoStack.push(this.captureSnapshot());
+      if (this.undoStack.length > 50) this.undoStack.shift();
+      this.redoStack = [];
     } else {
       clearTimeout(this.typingHistoryTimer);
     }
     this.typingHistoryTimer = setTimeout(() => {
       this.typingHistoryTimer = null;
+      this.typingHistoryTarget = null;
     }, 650);
   }
 
@@ -1401,6 +1538,7 @@ export class DocsToolEditorComponent implements OnInit, OnDestroy, ComponentCanD
 
   private bumpRenderVersion(): void {
     this.liveRenderVersion.update(v => v + 1);
+    this.syncTabIndicators(false);
   }
 
   saveDraft(onComplete?: (saved: boolean) => void): void {

@@ -30,6 +30,17 @@ export type DocBlockType =
 
 export type MediaLayout = 'inset' | 'wide' | 'full' | 'two_up' | 'three_up' | 'gallery';
 export type MediaRadius = 'sharp' | 'soft' | 'rounded' | 'pill';
+export type MediaFitMode = 'cover' | 'contain';
+export type CropAspectPreset = 'free' | '16:9' | '4:3' | '1:1' | '3:4';
+
+export interface MediaCropRect {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  naturalRatio?: number;
+  aspect?: CropAspectPreset;
+}
 
 export interface GalleryImageItem {
   url: string;
@@ -57,10 +68,39 @@ export interface BlockTextFormat {
   url?: string;
 }
 
+export type DocBlockFontFamily =
+  | 'default'
+  | 'sans'
+  | 'serif'
+  | 'geist'
+  | 'instrument'
+  | 'classic-serif'
+  | 'mono'
+  | 'geist-mono';
+
+export interface DocBlockFontOption {
+  value: DocBlockFontFamily;
+  label: string;
+  hint: string;
+  sampleCss: string;
+}
+
+export const DOC_BLOCK_FONT_OPTIONS: DocBlockFontOption[] = [
+  { value: 'default', label: 'Default', hint: 'Story typography', sampleCss: 'inherit' },
+  { value: 'sans', label: 'Host Grotesk', hint: 'Clean editorial sans', sampleCss: 'var(--docs-font-ui)' },
+  { value: 'serif', label: 'Newsreader', hint: 'Editorial serif', sampleCss: 'var(--docs-font-reading)' },
+  { value: 'geist', label: 'Geist', hint: 'Modern geometric', sampleCss: "'Geist', -apple-system, BlinkMacSystemFont, sans-serif" },
+  { value: 'instrument', label: 'Instrument Sans', hint: 'Crisp display sans', sampleCss: "'Instrument Sans', -apple-system, BlinkMacSystemFont, sans-serif" },
+  { value: 'classic-serif', label: 'Georgia', hint: 'Classic book serif', sampleCss: "Georgia, Cambria, 'Times New Roman', Times, serif" },
+  { value: 'mono', label: 'JetBrains Mono', hint: 'Technical mono', sampleCss: 'var(--docs-font-mono)' },
+  { value: 'geist-mono', label: 'Geist Mono', hint: 'Compact monospace', sampleCss: "'Geist Mono', ui-monospace, SFMono-Regular, monospace" }
+];
+
 export interface DocBlock {
   id: string;
   type: DocBlockType;
   text?: string;
+  fontFamily?: DocBlockFontFamily;
   formats?: BlockTextFormat[];
   items?: string[];
   itemLevels?: number[];
@@ -83,8 +123,13 @@ export interface DocBlock {
   caption?: string;
   layout?: MediaLayout;
   radius?: MediaRadius;
+  widthPx?: number;
+  heightPx?: number;
+  mediaFit?: MediaFitMode;
+  flipH?: boolean;
   rotation?: number;
   cropAspectRatio?: string;
+  cropRect?: MediaCropRect;
   images?: GalleryImageItem[];
   embedType?: 'youtube' | 'vimeo' | 'upload';
   embedId?: string;

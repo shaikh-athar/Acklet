@@ -6,6 +6,8 @@ import { DomSanitizer, SafeHtml, SafeResourceUrl } from '@angular/platform-brows
 import { ToolDocSection, ToolScreenshotItem } from '../../models/tool-doc.model';
 import { highlightCodeHtml } from '../../utils/syntax-highlight.util';
 import { extractHostLabel, isLocalhostWebUrl, isValidHttpOrMediaUrl } from '../../utils/tool-doc-quality.util';
+import { parseLimitationCategories } from '../../utils/tool-doc-templates.util';
+import { writeTextToClipboard } from '../../utils/docs-clipboard.util';
 import { TdbLucideIconComponent, TdbLucideIconName, resolveToolFeatureIcon } from '../tdb-lucide-icon/tdb-lucide-icon.component';
 
 @Component({
@@ -254,8 +256,14 @@ import { TdbLucideIconComponent, TdbLucideIconName, resolveToolFeatureIcon } fro
             <div class="tdr-limitation-card">
               <div class="tdr-limitation-card__head">
                 <h3 class="tdr-limitation-card__title">{{ lim.title || 'Limitation' }}</h3>
-                @if (lim.category) {
-                  <span class="docs-badge docs-badge--draft">{{ lim.category }}</span>
+                @if (limitationCategories(lim); as cats) {
+                  @if (cats.length > 0) {
+                    <div class="tdr-limitation-card__badges">
+                      @for (cat of cats; track cat) {
+                        <span class="docs-badge docs-badge--draft">{{ cat }}</span>
+                      }
+                    </div>
+                  }
                 }
               </div>
               @if (lim.explanation) {
@@ -343,17 +351,38 @@ import { TdbLucideIconComponent, TdbLucideIconName, resolveToolFeatureIcon } fro
           @for (alt of nonEmptyAlternatives(section); track alt.id) {
             <div class="tdr-alt-card">
               <div class="tdr-alt-card__top">
-                <h3 class="tdr-alt-card__name">{{ alt.name }}</h3>
+                <div class="tdr-alt-card__identity">
+                  @if (safeUrl(alt.logoUrl); as altLogo) {
+                    <img [src]="altLogo" [alt]="(alt.name || 'Alternative tool') + ' logo'" class="tdr-alt-card__logo" loading="lazy" />
+                  } @else {
+                    <span class="tdr-alt-card__logo tdr-alt-card__logo--monogram" aria-hidden="true">
+                      {{ (alt.name || 'A').trim().charAt(0).toUpperCase() }}
+                    </span>
+                  }
+                  <div class="tdr-alt-card__title-wrap">
+                    <h3 class="tdr-alt-card__name">{{ alt.name }}</h3>
+                    @if (alt.isCatalogTool || alt.toolSlug || alt.categoryName) {
+                      <div class="tdr-alt-card__meta">
+                        @if (alt.isCatalogTool || alt.toolSlug) {
+                          <span class="tdr-alt-card__acklet-badge">On Acklet</span>
+                        }
+                        @if (alt.categoryName) {
+                          <span class="tdr-alt-card__category">{{ alt.categoryName }}</span>
+                        }
+                      </div>
+                    }
+                  </div>
+                </div>
                 @if (alt.pricingLabel) {
                   <span class="docs-badge docs-badge--topic">{{ alt.pricingLabel }}</span>
                 }
               </div>
-              @if (alt.description) {
-                <p class="tdr-alt-card__desc">{{ alt.description }}</p>
+              @if (alt.description || alt.tagline) {
+                <p class="tdr-alt-card__desc">{{ alt.description || alt.tagline }}</p>
               }
               @if (safeUrl(alt.url); as altHref) {
                 <a [href]="altHref" target="_blank" rel="noopener noreferrer" class="tdr-alt-card__link">
-                  <span>Explore {{ alt.name }}</span>
+                  <span>{{ alt.isCatalogTool || alt.toolSlug || altHref.startsWith('/tools/') ? ('Open ' + (alt.name || 'tool') + ' on Acklet') : ('Explore ' + alt.name) }}</span>
                   <tdb-icon name="arrow-up-right" [size]="13" />
                 </a>
               }
@@ -453,6 +482,177 @@ import { TdbLucideIconComponent, TdbLucideIconName, resolveToolFeatureIcon } fro
               </a>
             }
           </div>
+        </div>
+      }
+
+      <!-- 15. SYSTEM REQUIREMENTS & COMPATIBILITY -->
+      @else if (section.type === 'requirements') {
+        <div class="tdr-reqs">
+          @for (req of nonEmptyRequirements(section); track req.id) {
+            <div class="tdr-req-card">
+              <div class="tdr-req-card__main">
+                <div class="tdr-req-card__top">
+                  <h3 class="tdr-req-card__label">{{ req.label || 'Requirement' }}</h3>
+                  <span
+                    class="tdr-req-badge"
+                    [class.tdr-req-badge--required]="!req.level || req.level === 'required'"
+                    [class.tdr-req-badge--recommended]="req.level === 'recommended'"
+                  >
+                    {{ requirementLevelLabel(req.level) }}
+                  </span>
+                </div>
+                @if (req.note) {
+                  <p class="tdr-req-card__note">{{ req.note }}</p>
+                }
+              </div>
+              @if (req.value) {
+                <code class="tdr-req-card__value">{{ req.value }}</code>
+              }
+            </div>
+          }
+        </div>
+      }
+
+      <!-- 16. INTEGRATIONS & ECOSYSTEM -->
+      @else if (section.type === 'integrations') {
+        <div class="tdr-integrations">
+          @for (item of nonEmptyIntegrations(section); track item.id) {
+            <div class="tdr-integration-card">
+              <div class="tdr-integration-card__head">
+                <h3 class="tdr-integration-card__name">{{ item.name || 'Integration' }}</h3>
+                <span class="docs-badge docs-badge--topic">{{ integrationKindLabel(item.kind) }}</span>
+              </div>
+              @if (item.description) {
+                <p class="tdr-integration-card__desc">{{ item.description }}</p>
+              }
+              @if (safeUrl(item.url); as intHref) {
+                <a [href]="intHref" target="_blank" rel="noopener noreferrer" class="tdr-alt-card__link">
+                  <span>View integration docs</span>
+                  <tdb-icon name="arrow-up-right" [size]="13" />
+                </a>
+              }
+            </div>
+          }
+        </div>
+      }
+
+      <!-- 17. SHORTCUTS & QUICK COMMANDS -->
+      @else if (section.type === 'shortcuts') {
+        <div class="tdr-shortcuts">
+          @for (sc of nonEmptyShortcuts(section); track sc.id) {
+            <div class="tdr-shortcut-row">
+              <div class="tdr-shortcut-row__info">
+                <span class="tdr-shortcut-row__action">{{ sc.action || 'Action' }}</span>
+                @if (sc.context) {
+                  <span class="docs-badge docs-badge--draft">{{ sc.context }}</span>
+                }
+              </div>
+              <div class="tdr-shortcut-row__keys">
+                @for (key of parseShortcutKeys(sc.keys); track $index; let last = $last) {
+                  <kbd class="tdr-kbd">{{ key }}</kbd>
+                  @if (!last) {
+                    <span class="tdr-kbd-sep" aria-hidden="true">+</span>
+                  }
+                }
+              </div>
+            </div>
+          }
+        </div>
+      }
+
+      <!-- 18. TROUBLESHOOTING & COMMON FIXES -->
+      @else if (section.type === 'troubleshooting') {
+        <div class="tdr-troubles">
+          @for (tb of nonEmptyTroubleshooting(section); track tb.id) {
+            <div class="tdr-trouble-card">
+              <h3 class="tdr-trouble-card__issue">{{ tb.issue || 'Issue' }}</h3>
+              @if (tb.cause) {
+                <p class="tdr-trouble-card__cause"><strong>Likely cause:</strong> {{ tb.cause }}</p>
+              }
+              @if (tb.solution) {
+                <p class="tdr-trouble-card__solution">{{ tb.solution }}</p>
+              }
+              @if (tb.code?.trim()) {
+                <div class="docs-block__code-box tdr-step__code">
+                  <div class="docs-block__code-header">
+                    <span class="docs-block__code-lang">fix</span>
+                    <button
+                      type="button"
+                      class="docs-block__code-copy"
+                      (click)="copySnippet(tb.code!, tb.id)"
+                      aria-label="Copy fix command"
+                    >
+                      <tdb-icon [name]="copiedSnippetId() === tb.id ? 'check' : 'copy'" [size]="13" />
+                      <span>{{ copiedSnippetId() === tb.id ? 'Copied' : 'Copy' }}</span>
+                    </button>
+                  </div>
+                  <pre class="docs-block__code-content"><code [innerHTML]="formatStepCode(tb.code!, 'bash')"></code></pre>
+                </div>
+              }
+            </div>
+          }
+        </div>
+      }
+
+      <!-- 19. SECURITY & DATA PRIVACY -->
+      @else if (section.type === 'security') {
+        <div class="tdr-security">
+          @for (item of nonEmptySecurityItems(section); track item.id) {
+            <div class="tdr-security-card">
+              <div class="tdr-security-card__head">
+                <div class="tdr-security-card__title-wrap">
+                  <span class="tdr-security-card__icon" aria-hidden="true">
+                    <tdb-icon name="lock" [size]="14" />
+                  </span>
+                  <h3 class="tdr-security-card__title">{{ item.title || 'Security control' }}</h3>
+                </div>
+                @if (item.badge) {
+                  <span class="docs-badge docs-badge--published">{{ item.badge }}</span>
+                }
+              </div>
+              @if (item.detail) {
+                <p class="tdr-security-card__detail">{{ item.detail }}</p>
+              }
+              @if (safeUrl(item.url); as secHref) {
+                <a [href]="secHref" target="_blank" rel="noopener noreferrer" class="tdr-alt-card__link">
+                  <span>Security details</span>
+                  <tdb-icon name="arrow-up-right" [size]="13" />
+                </a>
+              }
+            </div>
+          }
+        </div>
+      }
+
+      <!-- 20. CHANGELOG & RELEASES -->
+      @else if (section.type === 'changelog') {
+        <div class="tdr-changelog">
+          @for (rel of nonEmptyReleases(section); track rel.id) {
+            <article class="tdr-release-item">
+              <div class="tdr-release-item__meta">
+                <span class="tdr-release-item__version">{{ rel.version || 'Release' }}</span>
+                <span
+                  class="docs-badge"
+                  [ngClass]="rel.kind === 'breaking' ? 'docs-badge--draft' : rel.kind === 'major' ? 'docs-badge--published' : 'docs-badge--topic'"
+                >
+                  {{ releaseKindLabel(rel.kind) }}
+                </span>
+                @if (rel.date) {
+                  <span class="tdr-release-item__date">{{ rel.date }}</span>
+                }
+              </div>
+              @if (rel.summary) {
+                <p class="tdr-release-item__summary">{{ rel.summary }}</p>
+              }
+              @if (nonEmptyStrings(rel.highlights).length > 0) {
+                <ul class="tdr-release-item__list">
+                  @for (h of nonEmptyStrings(rel.highlights); track $index) {
+                    <li>{{ h }}</li>
+                  }
+                </ul>
+              }
+            </article>
+          }
         </div>
       }
 
@@ -556,6 +756,10 @@ export class ToolSectionPreviewComponent {
     return (sec.limitations || []).filter(l => l.title.trim() || l.explanation.trim());
   }
 
+  limitationCategories(lim: NonNullable<ToolDocSection['limitations']>[number]): string[] {
+    return parseLimitationCategories(lim.category, lim.categories);
+  }
+
   nonEmptyPlans(sec: ToolDocSection) {
     return (sec.plans || []).filter(
       p => p.name.trim() || p.priceLabel?.trim() || p.description?.trim() || p.pricingMode === 'contact' || p.pricingMode === 'free'
@@ -568,6 +772,63 @@ export class ToolSectionPreviewComponent {
 
   nonEmptyFaqs(sec: ToolDocSection) {
     return (sec.faqs || []).filter(q => q.question.trim() || q.answer.trim());
+  }
+
+  nonEmptyRequirements(sec: ToolDocSection) {
+    return (sec.requirements || []).filter(r => r.label.trim() || r.value.trim() || r.note?.trim());
+  }
+
+  nonEmptyIntegrations(sec: ToolDocSection) {
+    return (sec.integrations || []).filter(i => i.name.trim() || i.description?.trim());
+  }
+
+  nonEmptyShortcuts(sec: ToolDocSection) {
+    return (sec.shortcuts || []).filter(s => s.keys.trim() || s.action.trim());
+  }
+
+  nonEmptyTroubleshooting(sec: ToolDocSection) {
+    return (sec.troubleshooting || []).filter(t => t.issue.trim() || t.solution.trim() || t.code?.trim());
+  }
+
+  nonEmptySecurityItems(sec: ToolDocSection) {
+    return (sec.securityItems || []).filter(s => s.title.trim() || s.detail.trim());
+  }
+
+  nonEmptyReleases(sec: ToolDocSection) {
+    return (sec.releases || []).filter(r => r.version.trim() || r.summary?.trim() || r.highlights.some(h => h.trim()));
+  }
+
+  requirementLevelLabel(level?: string): string {
+    switch (level) {
+      case 'recommended': return 'Recommended';
+      case 'optional': return 'Optional';
+      default: return 'Required';
+    }
+  }
+
+  integrationKindLabel(kind?: string): string {
+    switch (kind) {
+      case 'api': return 'REST / GraphQL API';
+      case 'webhook': return 'Webhook';
+      case 'plugin': return 'Plugin';
+      case 'format': return 'Import / Export';
+      default: return 'Native';
+    }
+  }
+
+  releaseKindLabel(kind?: string): string {
+    switch (kind) {
+      case 'major': return 'Major';
+      case 'fix': return 'Fix';
+      case 'breaking': return 'Breaking';
+      default: return 'Feature';
+    }
+  }
+
+  parseShortcutKeys(raw?: string): string[] {
+    if (!raw || !raw.trim()) return [];
+    const parts = raw.split(/\s*\+\s*/).map(p => p.trim()).filter(Boolean);
+    return parts.length > 0 ? parts : [raw.trim()];
   }
 
   resolveFeatureIcon(icon?: string): TdbLucideIconName {
@@ -605,13 +866,13 @@ export class ToolSectionPreviewComponent {
   }
 
   copySnippet(code: string, id: string): void {
-    if (typeof navigator === 'undefined' || !navigator.clipboard) return;
-    navigator.clipboard.writeText(code).then(() => {
+    void writeTextToClipboard(code).then((ok) => {
+      if (!ok) return;
       this.copiedSnippetId.set(id);
       setTimeout(() => {
         if (this.copiedSnippetId() === id) this.copiedSnippetId.set(null);
       }, 1800);
-    }).catch(() => {});
+    });
   }
 
   isFaqOpen(sectionId: string, itemId: string, idx: number): boolean {

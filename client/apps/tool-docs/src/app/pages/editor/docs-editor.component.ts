@@ -14,14 +14,29 @@ import {
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
+import { DomSanitizer, SafeHtml, SafeResourceUrl } from '@angular/platform-browser';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { Subject, Subscription, Observable, of } from 'rxjs';
+import { Subject, ReplaySubject, Subscription, Observable, of } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
 import { DocService } from '../../services/doc.service';
-import { DocsToastService } from '../../services/docs-toast.service';
+import { DocsToastService, formatDocsErrorMessage } from '../../services/docs-toast.service';
 import { ComponentCanDeactivate } from '../../guards/pending-changes.guard';
-import { DocBlock, DocBlockType, MediaLayout, MediaRadius, ChecklistItem, TableData, BlockTextFormat } from '../../models/doc.model';
+import {
+  DocBlock,
+  DocBlockType,
+  DocBlockFontFamily,
+  DocBlockFontOption,
+  DOC_BLOCK_FONT_OPTIONS,
+  MediaLayout,
+  MediaRadius,
+  MediaFitMode,
+  MediaCropRect,
+  CropAspectPreset,
+  ChecklistItem,
+  TableData,
+  BlockTextFormat
+} from '../../models/doc.model';
+import { getSectionTypeLabel } from '../../utils/tool-doc-templates.util';
 import { renderInlineHtml } from '../../utils/inline-format.util';
 import {
   CODE_LANGUAGE_OPTIONS,
@@ -35,13 +50,21 @@ import {
   resolveCodeLanguage,
   validateCodeSyntax
 } from '../../utils/syntax-highlight.util';
-import { DocBlockRendererComponent, quantizeRotatedAspectRatio } from '../../components/doc-block-renderer/doc-block-renderer.component';
+import {
+  DocBlockRendererComponent,
+  quantizeRotatedAspectRatio,
+  hasActiveCrop,
+  getMediaCropFrameStyle,
+  getMediaCropImgStyle,
+  getMediaRotationFlipTransform
+} from '../../components/doc-block-renderer/doc-block-renderer.component';
 import { DocsTooltipComponent } from '../../components/docs-tooltip/docs-tooltip.component';
 import { ToolTemplateLibraryComponent } from '../tools-management/tool-template-library.component';
 import { ToolSectionEditorComponent } from '../tools-management/tool-section-editor.component';
 import { PreviewViewportMode, ToolTemplateDefinition } from '../../models/tool-doc.model';
 import { animateVerticalScroll, measureScrollVisibility } from '../../utils/docs-scroll.util';
 import { runAnimatedDelete, runFlipReorder, startLivePointerDrag } from '../../utils/docs-reorder-animation.util';
+import { execCommandCopyFallback, serializeDocBlocksToText, writeTextToClipboard } from '../../utils/docs-clipboard.util';
 
 export const AUTOSAVE_DEBOUNCE_MS = 1500;
 export const AUTOSAVE_MAX_INTERVAL_MS = 5000;
@@ -158,9 +181,10 @@ interface ActionPaletteItem {
             <button
               type="button"
               class="docs-button docs-button--primary docs-button--sm docs-editor__publish-btn"
+              [disabled]="isPreparingPublish() || isInitialLoading()"
               (click)="goToPublish()"
             >
-              Publish
+              {{ isPreparingPublish() ? 'Saving…' : 'Publish' }}
             </button>
 
             <!-- Overflow Action Menu -->
@@ -251,37 +275,105 @@ interface ActionPaletteItem {
 
       <!-- ── Main Canvas Viewports (Cross-fade between Edit & Preview) ────── -->
       <div class="docs-editor__viewport" [attr.data-font-theme]="fontFamily()">
-        <!-- ── Left Document Outline (Table of Contents) ──────────────── -->
-        <aside class="docs-editor__outline" aria-label="Document Outline">
-          <div class="docs-editor__outline-header">
-            <span class="docs-editor__outline-title">Outline</span>
-          </div>
-          <nav class="docs-editor__outline-nav">
-            @if (outlineHeadings().length === 0) {
-              <p class="docs-editor__outline-empty">No headings yet</p>
-            } @else {
-              <ul class="docs-editor__outline-tree">
-                @for (h of outlineHeadings(); track h.id) {
-                  <li
-                    class="docs-editor__outline-item"
-                    [class.docs-editor__outline-item--h1]="h.type === 'heading1'"
-                    [class.docs-editor__outline-item--h2]="h.type === 'heading2'"
-                    [class.docs-editor__outline-item--h3]="h.type === 'heading3'"
-                    [class.docs-editor__outline-item--active]="activeOutlineId() === h.id"
-                  >
-                    <button
-                      type="button"
-                      class="docs-editor__outline-btn"
-                      (click)="scrollToBlock(h.id)"
-                    >
-                      {{ h.text }}
-                    </button>
-                  </li>
+        <!-- ── Left Outline & Sections Toggle Button (Tree closed by default) -->
+        <button
+          type="button"
+          class="docs-editor__outline-trigger docs-tooltip-right"
+          [class.docs-editor__outline-trigger--hidden]="outlineOpen() && !isOutlineClosing()"
+          [attr.tabindex]="outlineOpen() && !isOutlineClosing() ? -1 : 0"
+          (click)="openOutline()"
+          aria-label="Open outline and sections"
+          [attr.aria-expanded]="outlineOpen() && !isOutlineClosing()"
+        >
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12h-8" />
+            <path d="M21 6H8" />
+            <path d="M21 18h-8" />
+            <path d="M3 6v4c0 1.1.9 2 2 2h3" />
+            <path d="M3 10v6c0 1.1.9 2 2 2h3" />
+          </svg>
+          <docs-tooltip text="Outline & sections" />
+        </button>
+
+        <!-- ── Left Document Outline (On-Demand Animated Drawer) ──────────── -->
+        @if (outlineOpen()) {
+          <aside
+            class="docs-editor__outline"
+            [class.docs-editor__outline--closing]="isOutlineClosing()"
+            (animationend)="onOutlineAnimationEnd($event)"
+            aria-label="Document Outline"
+          >
+            <div class="docs-editor__outline-header">
+              <div class="docs-editor__outline-header-left">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" class="docs-editor__outline-header-icon" aria-hidden="true">
+                  <path d="M21 12h-8" />
+                  <path d="M21 6H8" />
+                  <path d="M21 18h-8" />
+                  <path d="M3 6v4c0 1.1.9 2 2 2h3" />
+                  <path d="M3 10v6c0 1.1.9 2 2 2h3" />
+                </svg>
+                <span class="docs-editor__outline-title">Outline</span>
+                @if (outlineHeadings().length > 0) {
+                  <span class="docs-editor__outline-count">{{ outlineHeadings().length }}</span>
                 }
-              </ul>
-            }
-          </nav>
-        </aside>
+              </div>
+              <button
+                type="button"
+                class="docs-editor__outline-close"
+                (click)="closeOutline()"
+                aria-label="Close outline"
+              >
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="18" y1="6" x2="6" y2="18" />
+                  <line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
+              </button>
+            </div>
+
+            <button
+              type="button"
+              class="docs-editor__outline-doc-title"
+              [class.docs-editor__outline-doc-title--active]="!activeOutlineId()"
+              (click)="scrollOutlineToTop()"
+              [title]="title().trim() || 'Untitled Story'"
+            >
+              {{ title().trim() || 'Untitled Story' }}
+            </button>
+
+            <nav class="docs-editor__outline-nav">
+              @if (outlineHeadings().length === 0) {
+                <p class="docs-editor__outline-empty">Add headings or sections to build a live outline.</p>
+              } @else {
+                <ul class="docs-editor__outline-tree">
+                  @for (h of outlineHeadings(); track h.id; let hi = $index) {
+                    @let sectionTypeName = h.type === 'tool_section' ? outlineSectionTypeLabel(h.id) : '';
+                    <li
+                      class="docs-editor__outline-item"
+                      [style.--outline-item-idx]="hi > 12 ? 12 : hi"
+                      [class.docs-editor__outline-item--h1]="h.type === 'heading1' || h.type === 'tool_section'"
+                      [class.docs-editor__outline-item--h2]="h.type === 'heading2'"
+                      [class.docs-editor__outline-item--h3]="h.type === 'heading3'"
+                      [class.docs-editor__outline-item--section]="h.type === 'tool_section'"
+                      [class.docs-editor__outline-item--active]="activeOutlineId() === h.id"
+                    >
+                      <button
+                        type="button"
+                        class="docs-editor__outline-btn"
+                        (click)="scrollToBlock(h.id)"
+                        [title]="sectionTypeName ? h.text + ' (' + sectionTypeName + ')' : h.text"
+                      >
+                        <span class="docs-editor__outline-badge">
+                          {{ h.type === 'tool_section' ? 'Sec' : (h.type === 'heading1' ? 'H1' : (h.type === 'heading2' ? 'H2' : 'H3')) }}
+                        </span>
+                        <span class="docs-editor__outline-text">{{ h.text }}</span>
+                      </button>
+                    </li>
+                  }
+                </ul>
+              }
+            </nav>
+          </aside>
+        }
 
         <!-- ── PREVIEW MODE (Reader View) ────────────────────────────────── -->
         @if (mode() === 'preview') {
@@ -314,36 +406,78 @@ interface ActionPaletteItem {
 
         <!-- ── EDIT MODE (Writing Canvas) ────────────────────────────────── -->
         @if (mode() === 'edit') {
-          <div class="docs-editor__canvas" (click)="onCanvasBackgroundClick($event)" (scroll)="onCanvasScroll($event)">
+          <div
+            class="docs-editor__canvas"
+            [class.docs-editor__canvas--drag-active]="dropInsertIndex() !== null"
+            (click)="onCanvasBackgroundClick($event)"
+            (scroll)="onCanvasScroll($event)"
+            (dragenter)="onCanvasDragEnter($event)"
+            (dragover)="onCanvasDragOver($event)"
+            (dragleave)="onCanvasDragLeave($event)"
+            (drop)="onCanvasDrop($event)"
+          >
             <div class="docs-editor__canvas-inner" [attr.data-content-zoom]="zoomPercent()">
-              <!-- Title Block -->
-              <div class="docs-editor__title-container">
-                <textarea
-                  #titleTextarea
-                  class="docs-editor__title-input"
-                  rows="1"
-                  maxlength="150"
-                  [(ngModel)]="title"
-                  (ngModelChange)="onTitleChange()"
-                  (focus)="onTitleFocus()"
-                  (keydown.enter)="onTitleEnter($event)"
-                  (keydown)="onTitleKeyDown($event)"
-                  placeholder="Title"
-                  aria-label="Story Title"
-                ></textarea>
-                @if (title().length >= 120) {
-                  <span class="docs-editor__char-counter">{{ title().length }}/150</span>
-                }
-              </div>
+              @if (isInitialLoading()) {
+                <div class="docs-editor__skeleton" aria-busy="true" aria-label="Loading story">
+                  <div class="docs-skeleton docs-skeleton__line docs-skeleton__line--title"></div>
+                  <div class="docs-skeleton docs-skeleton__line"></div>
+                  <div class="docs-skeleton docs-skeleton__line docs-skeleton__line--lg"></div>
+                  <div class="docs-skeleton docs-skeleton__line"></div>
+                  <div class="docs-skeleton docs-skeleton__line docs-skeleton__line--sm"></div>
+                </div>
+              } @else if (loadError()) {
+                <div class="docs-load-error" role="alert">
+                  <h2 class="docs-load-error__title">Could not load story</h2>
+                  <p class="docs-load-error__desc">{{ loadError() }}</p>
+                  <div class="docs-load-error__actions">
+                    <button
+                      type="button"
+                      class="docs-button docs-button--primary docs-button--sm"
+                      (click)="retryLoadDocument()"
+                    >
+                      Retry
+                    </button>
+                    <a
+                      routerLink="/stories"
+                      class="docs-button docs-button--secondary docs-button--sm"
+                    >
+                      Back to Stories
+                    </a>
+                  </div>
+                </div>
+              } @else {
+                <!-- Title Block -->
+                <div class="docs-editor__title-container">
+                  <textarea
+                    #titleTextarea
+                    class="docs-editor__title-input"
+                    rows="1"
+                    maxlength="150"
+                    [(ngModel)]="title"
+                    (ngModelChange)="onTitleChange()"
+                    (focus)="onTitleFocus()"
+                    (keydown.enter)="onTitleEnter($event)"
+                    (keydown)="onTitleKeyDown($event)"
+                    placeholder="Title"
+                    aria-label="Story Title"
+                  ></textarea>
+                  @if (title().length >= 120) {
+                    <span class="docs-editor__char-counter">{{ title().length }}/150</span>
+                  }
+                </div>
 
-              <!-- Ordered Block Canvas -->
-              <div class="docs-editor__blocks-list">
+                <!-- Ordered Block Canvas -->
+                <div class="docs-editor__blocks-list" (mouseleave)="hoveredBlockId.set(null)">
                 @for (block of blocks(); track block.id; let idx = $index) {
                   <div
                     class="docs-editor-block"
                     [attr.data-block-id]="block.id"
+                    [attr.data-block-font]="block.fontFamily && block.fontFamily !== 'default' ? block.fontFamily : null"
                     [class.docs-editor-block--inspector-target]="inspectorTargetBlockId() === block.id"
                     [class.docs-editor-block--focused]="isNonTextBlock(block.type) && focusedBlockId() === block.id"
+                    [class.docs-editor-block--working]="focusedBlockId() === block.id"
+                    [class.docs-editor-block--hovered]="hoveredBlockId() === block.id"
+                    [class.docs-editor-block--entering]="lastInsertedEditorBlockId() === block.id"
                     [class.docs-editor-block--selected]="isBlockSelected(block.id)"
                     [class.docs-editor-block--layout-inset]="isMediaBlockType(block.type) && (!block.layout || block.layout === 'inset')"
                     [class.docs-editor-block--layout-wide]="isMediaBlockType(block.type) && block.layout === 'wide'"
@@ -353,11 +487,35 @@ interface ActionPaletteItem {
                     [class.docs-editor-block--layout-gallery]="isMediaBlockType(block.type) && block.layout === 'gallery'"
                     [attr.tabindex]="isNonTextBlock(block.type) ? 0 : null"
                     (mouseenter)="hoveredBlockId.set(block.id)"
-                    (mouseleave)="hoveredBlockId.set(null)"
+                    (focusin)="onBlockWorkFocusIn(block.id)"
                     (click)="onBlockClick($event, block)"
                     (focus)="onBlockFocus(block.id)"
                     (keydown)="onBlockContainerKeyDown($event, block, idx)"
                   >
+                    @if (dropInsertIndex() === idx) {
+                      <div class="docs-editor__drop-indicator docs-editor__drop-indicator--top" aria-hidden="true">
+                        <span class="docs-editor__drop-dot"></span>
+                        <span class="docs-editor__drop-line"></span>
+                        <span class="docs-editor__drop-badge">{{ dropHintLabel() }}</span>
+                        <span class="docs-editor__drop-line"></span>
+                        <span class="docs-editor__drop-dot"></span>
+                      </div>
+                    }
+                    @if (shouldShowBetweenPrompt(idx, 'top')) {
+                      <div class="docs-editor__between-slot docs-editor__between-slot--top" (click)="$event.stopPropagation()">
+                        <span class="docs-editor__between-line docs-editor__between-line--left" aria-hidden="true"></span>
+                        <button
+                          type="button"
+                          class="docs-editor__between-prompt"
+                          (mousedown)="$event.preventDefault(); $event.stopPropagation()"
+                          (click)="insertEditorBlockAt(0, $event)"
+                          aria-label="Click to add content here"
+                        >
+                          Click to add content here
+                        </button>
+                        <span class="docs-editor__between-line docs-editor__between-line--right" aria-hidden="true"></span>
+                      </div>
+                    }
                     <!-- ── BLOCK TYPE: HEADING 1 ───────────────────────── -->
                     @if (block.type === 'heading1') {
                       <div class="docs-editor__rich-field docs-editor__rich-field--h1">
@@ -897,27 +1055,144 @@ interface ActionPaletteItem {
                         [class.docs-editor__media-box--radius-soft]="!block.radius || block.radius === 'soft'"
                         [class.docs-editor__media-box--radius-rounded]="block.radius === 'rounded'"
                         [class.docs-editor__media-box--radius-pill]="block.radius === 'pill'"
+                        [style.maxWidth.px]="croppingBlockId() === block.id ? null : (block.widthPx || null)"
                       >
-                        @if (block.url) {
-                          <div
-                            class="docs-editor__media-wrapper"
-                            [class.docs-editor__media-wrapper--quarter]="block.rotation === 90 || block.rotation === 270"
-                            [attr.data-rot-ratio]="(block.rotation === 90 || block.rotation === 270) ? getMediaRotatedAspectRatioBucket(block.id) : null"
-                          >
-                            <img
-                              [src]="block.url"
-                              [alt]="block.alt || 'Story visual'"
-                              (load)="onMediaImageLoad(block.id, $event)"
-                              class="docs-editor__media-img"
-                              [class.docs-editor__media-img--rot-90]="block.rotation === 90"
-                              [class.docs-editor__media-img--rot-180]="block.rotation === 180"
-                              [class.docs-editor__media-img--rot-270]="block.rotation === 270"
-                              [class.docs-editor__media-img--radius-sharp]="block.radius === 'sharp'"
-                              [class.docs-editor__media-img--radius-soft]="!block.radius || block.radius === 'soft'"
-                              [class.docs-editor__media-img--radius-rounded]="block.radius === 'rounded'"
-                              [class.docs-editor__media-img--radius-pill]="block.radius === 'pill'"
-                            />
-                          </div>
+                        @if (block.url || uploadingPreviewUrl(block.id)) {
+                          @if (croppingBlockId() === block.id && block.url) {
+                            <div class="docs-editor__crop-shell" (click)="$event.stopPropagation()">
+                              <div class="docs-editor__crop-stage" [attr.data-crop-block]="block.id">
+                                <img
+                                  [src]="block.url"
+                                  [alt]="block.alt || 'Crop preview'"
+                                  (load)="onMediaImageLoad(block.id, $event)"
+                                  class="docs-editor__crop-stage-img"
+                                  draggable="false"
+                                />
+                                @let c = cropDraftRect();
+                                <div
+                                  class="docs-editor__crop-box"
+                                  [style.left.%]="c.x"
+                                  [style.top.%]="c.y"
+                                  [style.width.%]="c.width"
+                                  [style.height.%]="c.height"
+                                  (pointerdown)="startCropDrag('move', $event)"
+                                >
+                                  <span class="docs-editor__crop-grid" aria-hidden="true"></span>
+                                  <span class="docs-editor__crop-handle docs-editor__crop-handle--nw" (pointerdown)="startCropDrag('nw', $event)"></span>
+                                  <span class="docs-editor__crop-handle docs-editor__crop-handle--n" (pointerdown)="startCropDrag('n', $event)"></span>
+                                  <span class="docs-editor__crop-handle docs-editor__crop-handle--ne" (pointerdown)="startCropDrag('ne', $event)"></span>
+                                  <span class="docs-editor__crop-handle docs-editor__crop-handle--e" (pointerdown)="startCropDrag('e', $event)"></span>
+                                  <span class="docs-editor__crop-handle docs-editor__crop-handle--se" (pointerdown)="startCropDrag('se', $event)"></span>
+                                  <span class="docs-editor__crop-handle docs-editor__crop-handle--s" (pointerdown)="startCropDrag('s', $event)"></span>
+                                  <span class="docs-editor__crop-handle docs-editor__crop-handle--sw" (pointerdown)="startCropDrag('sw', $event)"></span>
+                                  <span class="docs-editor__crop-handle docs-editor__crop-handle--w" (pointerdown)="startCropDrag('w', $event)"></span>
+                                </div>
+                              </div>
+                              <div class="docs-editor__crop-bar">
+                                <div class="docs-editor__crop-presets" role="group" aria-label="Crop aspect ratios">
+                                  @for (preset of ['free', '16:9', '4:3', '1:1', '3:4']; track preset) {
+                                    <button
+                                      type="button"
+                                      class="docs-editor__crop-preset-btn"
+                                      [class.docs-editor__crop-preset-btn--active]="cropAspectPreset() === preset"
+                                      (click)="setCropAspectPreset($any(preset))"
+                                    >
+                                      {{ preset === 'free' ? 'Free' : preset }}
+                                    </button>
+                                  }
+                                </div>
+                                <div class="docs-editor__crop-actions">
+                                  <button type="button" class="docs-button docs-button--ghost docs-button--xs" (click)="resetCropDraft()">Reset</button>
+                                  <button type="button" class="docs-button docs-button--secondary docs-button--xs" (click)="discardImageCrop()">Discard</button>
+                                  <button type="button" class="docs-button docs-button--primary docs-button--xs" (click)="saveImageCrop()">Save</button>
+                                </div>
+                              </div>
+                            </div>
+                          } @else {
+                            <div class="docs-editor__media-stage" [attr.data-media-stage]="block.id">
+                              @if (hasCrop(block)) {
+                                <div
+                                  class="docs-editor__crop-frame"
+                                  [class.docs-editor__media-img--radius-sharp]="block.radius === 'sharp'"
+                                  [class.docs-editor__media-img--radius-soft]="!block.radius || block.radius === 'soft'"
+                                  [class.docs-editor__media-img--radius-rounded]="block.radius === 'rounded'"
+                                  [class.docs-editor__media-img--radius-pill]="block.radius === 'pill'"
+                                  [ngStyle]="cropFrameStyle(block)"
+                                  [style.transform]="mediaTransform(block)"
+                                >
+                                  <img
+                                    [src]="block.url || uploadingPreviewUrl(block.id)!"
+                                    [alt]="block.alt || block.fileName || 'Story visual'"
+                                    (load)="onMediaImageLoad(block.id, $event)"
+                                    class="docs-editor__crop-img"
+                                    [ngStyle]="cropImgStyle(block)"
+                                  />
+                                </div>
+                              } @else {
+                                <div
+                                  class="docs-editor__media-wrapper"
+                                  [class.docs-editor__media-wrapper--quarter]="block.rotation === 90 || block.rotation === 270"
+                                  [attr.data-rot-ratio]="(block.rotation === 90 || block.rotation === 270) ? getMediaRotatedAspectRatioBucket(block.id) : null"
+                                >
+                                  <img
+                                    [src]="block.url || uploadingPreviewUrl(block.id)!"
+                                    [alt]="block.alt || block.fileName || 'Story visual'"
+                                    (load)="onMediaImageLoad(block.id, $event)"
+                                    class="docs-editor__media-img"
+                                    [class.docs-editor__media-img--rot-90]="block.rotation === 90"
+                                    [class.docs-editor__media-img--rot-180]="block.rotation === 180"
+                                    [class.docs-editor__media-img--rot-270]="block.rotation === 270"
+                                    [class.docs-editor__media-img--radius-sharp]="block.radius === 'sharp'"
+                                    [class.docs-editor__media-img--radius-soft]="!block.radius || block.radius === 'soft'"
+                                    [class.docs-editor__media-img--radius-rounded]="block.radius === 'rounded'"
+                                    [class.docs-editor__media-img--radius-pill]="block.radius === 'pill'"
+                                    [style.height.px]="block.heightPx || null"
+                                    [style.objectFit]="block.heightPx ? (block.mediaFit || 'cover') : null"
+                                    [style.transform]="mediaTransform(block)"
+                                  />
+                                  @if (!block.url && uploadingPreviewUrl(block.id)) {
+                                    <span class="docs-editor__uploading-badge">Uploading image…</span>
+                                  }
+                                </div>
+                              }
+
+                              @if (isBlockSelected(block.id) && block.url) {
+                                <span
+                                  class="docs-media-handle docs-media-handle--left"
+                                  (pointerdown)="startMediaResize(block.id, 'left', $event)"
+                                  (dblclick)="resetMediaSize(block.id, 'width'); $event.stopPropagation()"
+                                  (click)="$event.stopPropagation()"
+                                  aria-label="Resize image width"
+                                ></span>
+                                <span
+                                  class="docs-media-handle docs-media-handle--right"
+                                  (pointerdown)="startMediaResize(block.id, 'right', $event)"
+                                  (dblclick)="resetMediaSize(block.id, 'width'); $event.stopPropagation()"
+                                  (click)="$event.stopPropagation()"
+                                  aria-label="Resize image width"
+                                ></span>
+                                <span
+                                  class="docs-media-handle docs-media-handle--bottom"
+                                  (pointerdown)="startMediaResize(block.id, 'bottom', $event)"
+                                  (dblclick)="resetMediaSize(block.id, 'height'); $event.stopPropagation()"
+                                  (click)="$event.stopPropagation()"
+                                  aria-label="Resize image height"
+                                ></span>
+                                <span
+                                  class="docs-media-handle docs-media-handle--corner"
+                                  (pointerdown)="startMediaResize(block.id, 'corner', $event)"
+                                  (dblclick)="resetMediaSize(block.id, 'all'); $event.stopPropagation()"
+                                  (click)="$event.stopPropagation()"
+                                  aria-label="Resize image width and height"
+                                ></span>
+                              }
+                              @if (resizingMediaId() === block.id && resizingDimensions(); as dims) {
+                                <span class="docs-media-size-hud">
+                                  {{ dims.width ?? 'Auto' }} × {{ dims.height ?? 'Auto' }} px
+                                </span>
+                              }
+                            </div>
+                          }
                           <input
                             type="text"
                             class="docs-editor__caption-input"
@@ -961,18 +1236,82 @@ interface ActionPaletteItem {
                         [class.docs-editor__media-box--radius-soft]="!block.radius || block.radius === 'soft'"
                         [class.docs-editor__media-box--radius-rounded]="block.radius === 'rounded'"
                         [class.docs-editor__media-box--radius-pill]="block.radius === 'pill'"
+                        [style.maxWidth.px]="block.widthPx || null"
                       >
-                        @if (block.url) {
-                          <div class="docs-editor__video-wrapper">
-                            @if (block.type === 'video' && block.embedType === 'upload') {
-                              <video [src]="block.url" [poster]="block.posterUrl || null" controls class="docs-editor__video-elem"></video>
-                            } @else {
-                              <iframe
-                                [src]="block.url"
-                                frameborder="0"
-                                allowfullscreen
-                                class="docs-editor__video-iframe"
-                              ></iframe>
+                        @if (block.url || uploadingPreviewUrl(block.id)) {
+                          <div class="docs-editor__media-stage" [attr.data-media-stage]="block.id">
+                            <div
+                              class="docs-editor__video-wrapper"
+                              [class.docs-editor__video-wrapper--resizing]="resizingMediaId() === block.id"
+                              [class.docs-editor__video-wrapper--custom-height]="!!block.heightPx"
+                              [class.docs-editor__media-img--radius-sharp]="block.radius === 'sharp'"
+                              [class.docs-editor__media-img--radius-soft]="!block.radius || block.radius === 'soft'"
+                              [class.docs-editor__media-img--radius-rounded]="block.radius === 'rounded'"
+                              [class.docs-editor__media-img--radius-pill]="block.radius === 'pill'"
+                              [style.height.px]="block.heightPx || null"
+                            >
+                              @if (!block.url && uploadingPreviewUrl(block.id)) {
+                                <video
+                                  [src]="uploadingPreviewUrl(block.id)!"
+                                  controls
+                                  class="docs-editor__video-elem"
+                                  [style.height.px]="block.heightPx || null"
+                                  [style.objectFit]="block.heightPx ? (block.mediaFit || 'contain') : null"
+                                ></video>
+                                <span class="docs-editor__uploading-badge">Uploading video…</span>
+                              } @else if (block.type === 'video' && block.embedType === 'upload') {
+                                <video
+                                  [src]="block.url"
+                                  [poster]="block.posterUrl || null"
+                                  controls
+                                  class="docs-editor__video-elem"
+                                  [style.height.px]="block.heightPx || null"
+                                  [style.objectFit]="block.heightPx ? (block.mediaFit || 'contain') : null"
+                                ></video>
+                              } @else {
+                                <iframe
+                                  [src]="getVideoEmbedSrc(block)"
+                                  frameborder="0"
+                                  allowfullscreen
+                                  class="docs-editor__video-iframe"
+                                  [style.height.px]="block.heightPx || null"
+                                ></iframe>
+                              }
+                            </div>
+                            @if (isBlockSelected(block.id) && block.url) {
+                              <span
+                                class="docs-media-handle docs-media-handle--left"
+                                (pointerdown)="startMediaResize(block.id, 'left', $event)"
+                                (dblclick)="resetMediaSize(block.id, 'width'); $event.stopPropagation()"
+                                (click)="$event.stopPropagation()"
+                                aria-label="Resize video width"
+                              ></span>
+                              <span
+                                class="docs-media-handle docs-media-handle--right"
+                                (pointerdown)="startMediaResize(block.id, 'right', $event)"
+                                (dblclick)="resetMediaSize(block.id, 'width'); $event.stopPropagation()"
+                                (click)="$event.stopPropagation()"
+                                aria-label="Resize video width"
+                              ></span>
+                              <span
+                                class="docs-media-handle docs-media-handle--bottom"
+                                (pointerdown)="startMediaResize(block.id, 'bottom', $event)"
+                                (dblclick)="resetMediaSize(block.id, 'height'); $event.stopPropagation()"
+                                (click)="$event.stopPropagation()"
+                                aria-label="Resize video height"
+                              ></span>
+                              <span
+                                class="docs-media-handle docs-media-handle--corner"
+                                (pointerdown)="startMediaResize(block.id, 'corner', $event)"
+                                (dblclick)="resetMediaSize(block.id, 'all'); $event.stopPropagation()"
+                                (click)="$event.stopPropagation()"
+                                aria-label="Resize video width and height"
+                              ></span>
+                            }
+                            @if (resizingMediaId() === block.id && resizingDimensions(); as dims) {
+                              <span class="docs-media-size-hud">
+                                {{ dims.width ?? 'Auto' }} × {{ dims.height ?? 'Auto' }} px
+                              </span>
                             }
                           </div>
                           <input
@@ -997,6 +1336,42 @@ interface ActionPaletteItem {
                       </div>
                     }
 
+                    <!-- ── BLOCK TYPE: LINK / RESOURCE CARD ─────────────── -->
+                    @else if (block.type === 'link_card') {
+                      <div class="docs-editor__link-card" (click)="selectBlock(block.id, $event)">
+                        <div class="docs-editor__link-card-body">
+                          <input
+                            type="text"
+                            class="docs-editor__link-card-title-input"
+                            [(ngModel)]="block.linkTitle"
+                            (click)="$event.stopPropagation()"
+                            (focus)="setFocusedBlock(block.id)"
+                            (ngModelChange)="onBlockContentChange()"
+                            placeholder="Resource title"
+                            aria-label="Resource title"
+                          />
+                          @if (block.linkDescription) {
+                            <p class="docs-editor__link-card-desc">{{ block.linkDescription }}</p>
+                          }
+                          <span class="docs-editor__link-card-url">{{ block.url }}</span>
+                        </div>
+                        @if (block.posterUrl) {
+                          <img [src]="block.posterUrl" [alt]="block.linkTitle || 'Link preview'" class="docs-editor__link-card-thumb" />
+                        }
+                        @if (block.url) {
+                          <a
+                            [href]="block.url"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="docs-button docs-button--secondary docs-button--xs"
+                            (click)="$event.stopPropagation()"
+                          >
+                            Open ↗
+                          </a>
+                        }
+                      </div>
+                    }
+
                     <!-- ── BLOCK TYPE: MODULAR SECTION (Overview, FAQ, Pros & Cons, Pricing, etc.) ── -->
                     @else if (block.type === 'tool_section' && block.toolSection) {
                       <div class="docs-editor__tool-section-wrap" (click)="$event.stopPropagation()">
@@ -1006,6 +1381,8 @@ interface ActionPaletteItem {
                           [total]="blocks().length"
                           [docId]="docId()"
                           [ensureDocReady]="ensureSectionDocReady"
+                          (willMutate)="pushHistorySnapshot()"
+                          (willMutateTyping)="onToolSectionTyping($event)"
                           (changed)="onBlockContentChange()"
                           (moveUp)="moveBlockUp(block.id)"
                           (moveDown)="moveBlockDown(block.id)"
@@ -1016,9 +1393,47 @@ interface ActionPaletteItem {
                         />
                       </div>
                     }
+
+                    @if (shouldShowBetweenPrompt(idx, 'bottom')) {
+                      <div class="docs-editor__between-slot docs-editor__between-slot--bottom" (click)="$event.stopPropagation()">
+                        <span class="docs-editor__between-line docs-editor__between-line--left" aria-hidden="true"></span>
+                        <button
+                          type="button"
+                          class="docs-editor__between-prompt"
+                          (mousedown)="$event.preventDefault(); $event.stopPropagation()"
+                          (click)="insertEditorBlockAt(idx + 1, $event)"
+                          aria-label="Click to add content here"
+                        >
+                          Click to add content here
+                        </button>
+                        <span class="docs-editor__between-line docs-editor__between-line--right" aria-hidden="true"></span>
+                      </div>
+                    }
+                  </div>
+                }
+                @if (dropInsertIndex() === blocks().length) {
+                  <div class="docs-editor__drop-indicator docs-editor__drop-indicator--bottom" aria-hidden="true">
+                    <span class="docs-editor__drop-dot"></span>
+                    <span class="docs-editor__drop-line"></span>
+                    <span class="docs-editor__drop-badge">{{ dropHintLabel() }}</span>
+                    <span class="docs-editor__drop-line"></span>
+                    <span class="docs-editor__drop-dot"></span>
                   </div>
                 }
               </div>
+
+              <!-- Open Tail Writing Surface: click anywhere below sections/blocks to type immediately -->
+              <div
+                class="docs-editor__canvas-tail"
+                (click)="onCanvasTailClick($event)"
+              >
+                @if (!isTrailingBlockFocusedEmptyParagraph()) {
+                  <span class="docs-editor__canvas-tail-hint" aria-hidden="true">
+                    Click anywhere to write...
+                  </span>
+                }
+              </div>
+              }
             </div>
           </div>
 
@@ -1071,6 +1486,21 @@ interface ActionPaletteItem {
                       <line x1="6" y1="6" x2="18" y2="18" />
                     </svg>
                     <docs-tooltip text="Close menu" />
+                  </button>
+
+                  <!-- Text Block Insert (Places cursor in new editor line) -->
+                  <button
+                    type="button"
+                    class="docs-quick-tool__btn"
+                    (click)="insertTextBlockFromQuickToolbar(targetBlockId)"
+                    aria-label="Add text block"
+                  >
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M4 7V4h16v3" />
+                      <path d="M9 20h6" />
+                      <path d="M12 4v16" />
+                    </svg>
+                    <docs-tooltip text="Add text" />
                   </button>
 
                   <!-- Media & Section Inserts (Inserted at cursor position) -->
@@ -1244,7 +1674,7 @@ interface ActionPaletteItem {
             <aside
               class="docs-editor__right-sidebar"
             [class.docs-editor__right-sidebar--closing]="isSelectionToolbarClosing()"
-            [class.docs-editor__right-sidebar--expanded]="showLinkPrompt()"
+            [class.docs-editor__right-sidebar--expanded]="showLinkPrompt() || showFontMenu() || (!!croppingBlockId() && croppingBlockId() === displayElementBlock()?.id)"
             [attr.data-sidebar-edge]="rightSidebarAnchorEdge()"
             (animationend)="onSelectionToolbarAnimationEnd($event)"
             (mousedown)="onRightSidebarMouseDown($event)"
@@ -1386,6 +1816,98 @@ interface ActionPaletteItem {
                   </div>
                 }
 
+                @if (canCustomizeSelectionFont()) {
+                  @let activeFontOpt = selectedBlockFontOption();
+                  <div class="docs-right-sidebar__section">
+                    <span class="docs-right-sidebar__section-title">Font Style</span>
+                    <div class="docs-font-dropdown">
+                      <button
+                        type="button"
+                        class="docs-font-dropdown__trigger"
+                        [class.docs-font-dropdown__trigger--open]="showFontMenu()"
+                        (click)="toggleFontMenu()"
+                        aria-haspopup="listbox"
+                        [attr.aria-expanded]="showFontMenu()"
+                        aria-label="Font style"
+                      >
+                        <span class="docs-font-dropdown__trigger-main">
+                          <span
+                            class="docs-font-dropdown__glyph"
+                            [style.font-family]="activeFontOpt.sampleCss"
+                            aria-hidden="true"
+                          >Aa</span>
+                          <span class="docs-font-dropdown__label">{{ activeFontOpt.label }}</span>
+                        </span>
+                        <svg
+                          width="14"
+                          height="14"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="1.75"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          class="docs-font-dropdown__chevron"
+                          [class.docs-font-dropdown__chevron--open]="showFontMenu()"
+                          aria-hidden="true"
+                        >
+                          <polyline points="6 9 12 15 18 9" />
+                        </svg>
+                      </button>
+
+                      @if (showFontMenu() || isFontMenuClosing()) {
+                        <div
+                          class="docs-font-dropdown__menu"
+                          [class.docs-font-dropdown__menu--closing]="isFontMenuClosing()"
+                          role="listbox"
+                          aria-label="Suggested font styles"
+                        >
+                          @for (opt of fontStyleOptions; track opt.value) {
+                            @let isSelected = activeFontOpt.value === opt.value;
+                            <button
+                              type="button"
+                              role="option"
+                              class="docs-font-dropdown__option"
+                              [class.docs-font-dropdown__option--selected]="isSelected"
+                              [attr.aria-selected]="isSelected"
+                              (click)="applySelectedBlockFont(opt.value)"
+                            >
+                              <span
+                                class="docs-font-dropdown__option-preview"
+                                [style.font-family]="opt.sampleCss"
+                                aria-hidden="true"
+                              >Ag</span>
+                              <span class="docs-font-dropdown__option-copy">
+                                <span
+                                  class="docs-font-dropdown__option-name"
+                                  [style.font-family]="opt.sampleCss"
+                                >{{ opt.label }}</span>
+                                <span class="docs-font-dropdown__option-hint">{{ opt.hint }}</span>
+                              </span>
+                              @if (isSelected) {
+                                <svg
+                                  width="13"
+                                  height="13"
+                                  viewBox="0 0 24 24"
+                                  fill="none"
+                                  stroke="currentColor"
+                                  stroke-width="2.2"
+                                  stroke-linecap="round"
+                                  stroke-linejoin="round"
+                                  class="docs-font-dropdown__option-check"
+                                  aria-hidden="true"
+                                >
+                                  <polyline points="20 6 9 17 4 12" />
+                                </svg>
+                              }
+                            </button>
+                          }
+                        </div>
+                      }
+                    </div>
+                  </div>
+                }
+
                 <div class="docs-right-sidebar__section">
                   <span class="docs-right-sidebar__section-title">Turn into</span>
                   <div class="docs-right-sidebar__grid">
@@ -1484,6 +2006,17 @@ interface ActionPaletteItem {
                         <span class="docs-selection-toolbar__label">Replace</span>
                         <input type="file" accept="image/*" (change)="onReplaceImageFile(selBlock.id, $event)" hidden />
                       </label>
+                      <button
+                        type="button"
+                        class="docs-selection-toolbar__btn"
+                        [class.docs-selection-toolbar__btn--active]="croppingBlockId() === selBlock.id"
+                        [disabled]="!selBlock.url"
+                        (click)="croppingBlockId() === selBlock.id ? discardImageCrop() : startImageCrop(selBlock.id)"
+                        aria-label="Crop image"
+                      >
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M18 22V8a2 2 0 0 0-2-2H2"/></svg>
+                        <span class="docs-selection-toolbar__label">Crop</span>
+                      </button>
                       <button type="button" class="docs-selection-toolbar__btn" (click)="openAltTextModal(selBlock.id)" aria-label="Alt text">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
                         <span class="docs-selection-toolbar__label">Alt text</span>
@@ -1491,6 +2024,16 @@ interface ActionPaletteItem {
                       <button type="button" class="docs-selection-toolbar__btn" (click)="rotateImage(selBlock.id)" aria-label="Rotate">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.85.83 6.72 2.24L21 8"/><polyline points="21 3 21 8 16 8"/></svg>
                         <span class="docs-selection-toolbar__label">Rotate</span>
+                      </button>
+                      <button
+                        type="button"
+                        class="docs-selection-toolbar__btn"
+                        [class.docs-selection-toolbar__btn--active]="!!selBlock.flipH"
+                        (click)="flipImageHorizontal(selBlock.id)"
+                        aria-label="Flip horizontal"
+                      >
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v14c0 1.1.9 2 2 2h3"/><path d="M16 3h3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-3"/><path d="M12 20v2"/><path d="M12 14v2"/><path d="M12 8v2"/><path d="M12 2v2"/></svg>
+                        <span class="docs-selection-toolbar__label">Flip</span>
                       </button>
                       <button type="button" class="docs-selection-toolbar__btn" (click)="cycleBlockAlign(selBlock.id)" aria-label="Align">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="21" y1="6" x2="3" y2="6"/><line x1="17" y1="12" x2="7" y2="12"/><line x1="19" y1="18" x2="5" y2="18"/></svg>
@@ -1500,9 +2043,28 @@ interface ActionPaletteItem {
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="14" x="3" y="5" rx="2"/></svg>
                         <span class="docs-selection-toolbar__label">Width</span>
                       </button>
+                      <button
+                        type="button"
+                        class="docs-selection-toolbar__btn"
+                        [class.docs-selection-toolbar__btn--active]="!!selBlock.heightPx"
+                        (click)="cycleMediaHeight(selBlock.id)"
+                        aria-label="Height"
+                      >
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><polyline points="8 7 12 3 16 7"/><polyline points="8 17 12 21 16 17"/></svg>
+                        <span class="docs-selection-toolbar__label">{{ selBlock.heightPx ? 'H · ' + selBlock.heightPx : 'Height' }}</span>
+                      </button>
                       <button type="button" class="docs-selection-toolbar__btn" (click)="cycleImageRadius(selBlock.id)" aria-label="Border curve">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12V7a4 4 0 0 1 4-4h5"/><path d="M21 12v5a4 4 0 0 1-4 4h-5"/><path d="M12 3h5a4 4 0 0 1 4 4v5"/><path d="M3 12v5a4 4 0 0 0 4 4h5"/></svg>
                         <span class="docs-selection-toolbar__label">Curve</span>
+                      </button>
+                      <button
+                        type="button"
+                        class="docs-selection-toolbar__btn"
+                        (click)="cycleMediaFit(selBlock.id)"
+                        aria-label="Frame fit"
+                      >
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M9 21H3v-6"/><path d="m21 3-7 7"/><path d="m3 21 7-7"/></svg>
+                        <span class="docs-selection-toolbar__label">{{ (selBlock.mediaFit || 'cover') === 'cover' ? 'Fill' : 'Contain' }}</span>
                       </button>
                       <button type="button" class="docs-selection-toolbar__btn" (click)="downloadMedia(selBlock)" aria-label="Download">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
@@ -1514,6 +2076,29 @@ interface ActionPaletteItem {
                       </button>
                     </div>
                   </div>
+
+                  @if (croppingBlockId() === selBlock.id) {
+                    <div class="docs-right-sidebar__section docs-right-sidebar__crop-panel">
+                      <span class="docs-right-sidebar__section-title">Crop Frame</span>
+                      <div class="docs-editor__crop-presets">
+                        @for (preset of ['free', '16:9', '4:3', '1:1', '3:4']; track preset) {
+                          <button
+                            type="button"
+                            class="docs-editor__crop-preset-btn"
+                            [class.docs-editor__crop-preset-btn--active]="cropAspectPreset() === preset"
+                            (click)="setCropAspectPreset($any(preset))"
+                          >
+                            {{ preset === 'free' ? 'Free' : preset }}
+                          </button>
+                        }
+                      </div>
+                      <div class="docs-right-sidebar__crop-actions">
+                        <button type="button" class="docs-button docs-button--ghost docs-button--xs" (click)="resetCropDraft()">Reset</button>
+                        <button type="button" class="docs-button docs-button--secondary docs-button--xs" (click)="discardImageCrop()">Discard</button>
+                        <button type="button" class="docs-button docs-button--primary docs-button--xs" (click)="saveImageCrop()">Save</button>
+                      </div>
+                    </div>
+                  }
                 } @else if (selBlock.type === 'video') {
                   <div class="docs-right-sidebar__section">
                     <span class="docs-right-sidebar__section-title">Video</span>
@@ -1531,9 +2116,42 @@ interface ActionPaletteItem {
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="21" y1="6" x2="3" y2="6"/><line x1="17" y1="12" x2="7" y2="12"/><line x1="19" y1="18" x2="5" y2="18"/></svg>
                         <span class="docs-selection-toolbar__label">Align</span>
                       </button>
+                      <button type="button" class="docs-selection-toolbar__btn" (click)="cycleImageRadius(selBlock.id)" aria-label="Border curve">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12V7a4 4 0 0 1 4-4h5"/><path d="M21 12v5a4 4 0 0 1-4 4h-5"/><path d="M12 3h5a4 4 0 0 1 4 4v5"/><path d="M3 12v5a4 4 0 0 0 4 4h5"/></svg>
+                        <span class="docs-selection-toolbar__label">Curve</span>
+                      </button>
                       <button type="button" class="docs-selection-toolbar__btn" (click)="cycleBlockLayout(selBlock.id)" aria-label="Width">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="14" x="3" y="5" rx="2"/></svg>
                         <span class="docs-selection-toolbar__label">Width</span>
+                      </button>
+                      <button
+                        type="button"
+                        class="docs-selection-toolbar__btn"
+                        [class.docs-selection-toolbar__btn--active]="!!selBlock.heightPx"
+                        (click)="cycleMediaHeight(selBlock.id)"
+                        aria-label="Height"
+                      >
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><polyline points="8 7 12 3 16 7"/><polyline points="8 17 12 21 16 17"/></svg>
+                        <span class="docs-selection-toolbar__label">{{ selBlock.heightPx ? 'H · ' + selBlock.heightPx : 'Height' }}</span>
+                      </button>
+                      @if (selBlock.embedType === 'upload') {
+                        <button type="button" class="docs-selection-toolbar__btn" (click)="cycleMediaFit(selBlock.id)" aria-label="Frame fit">
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M9 21H3v-6"/><path d="m21 3-7 7"/><path d="m3 21 7-7"/></svg>
+                          <span class="docs-selection-toolbar__label">{{ (selBlock.mediaFit || 'contain') === 'cover' ? 'Fill' : 'Contain' }}</span>
+                        </button>
+                      } @else if (selBlock.embedType === 'youtube' || selBlock.embedType === 'vimeo') {
+                        <button type="button" class="docs-selection-toolbar__btn" (click)="openEmbedInput(selBlock.id)" aria-label="Edit video URL">
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>
+                          <span class="docs-selection-toolbar__label">Edit URL</span>
+                        </button>
+                      }
+                      <button type="button" class="docs-selection-toolbar__btn" (click)="downloadMedia(selBlock)" aria-label="Download">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                        <span class="docs-selection-toolbar__label">Download</span>
+                      </button>
+                      <button type="button" class="docs-selection-toolbar__btn" (click)="openMediaOriginal(selBlock)" aria-label="Open original">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                        <span class="docs-selection-toolbar__label">Open</span>
                       </button>
                     </div>
                   </div>
@@ -1617,9 +2235,9 @@ interface ActionPaletteItem {
                       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
                       <span class="docs-selection-toolbar__label">Duplicate</span>
                     </button>
-                    <button type="button" class="docs-selection-toolbar__btn" (click)="deleteBlockWithUndo(selBlock.id)" aria-label="Erase block">
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg>
-                      <span class="docs-selection-toolbar__label">Erase</span>
+                    <button type="button" class="docs-selection-toolbar__btn" (click)="deleteBlockWithUndo(selBlock.id)" aria-label="Delete block">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>
+                      <span class="docs-selection-toolbar__label">Delete</span>
                     </button>
                   </div>
                 </div>
@@ -1843,7 +2461,7 @@ interface ActionPaletteItem {
             <button type="button" class="docs-icon-button docs-icon-button--xs" (click)="showEmbedModal.set(false)">✕</button>
           </header>
           <div class="docs-modal__body">
-            <p class="docs-form-helper">Paste a YouTube or Vimeo URL to embed into your story.</p>
+            <p class="docs-form-helper">Supported: YouTube or Vimeo links.</p>
             <div class="docs-form-group">
               <input
                 type="text"
@@ -1851,7 +2469,7 @@ interface ActionPaletteItem {
                 class="docs-input"
                 [(ngModel)]="embedUrl"
                 (keydown.enter)="confirmEmbedVideo()"
-                placeholder="https://www.youtube.com/watch?v=... or https://vimeo.com/..."
+                placeholder="https://www.youtube.com/watch?v=..."
               />
             </div>
           </div>
@@ -1867,18 +2485,18 @@ interface ActionPaletteItem {
         <div class="docs-modal__backdrop" (click)="showAltTextModal.set(false)"></div>
         <div class="docs-modal__box" role="dialog" aria-label="Edit Image Description">
           <header class="docs-modal__header">
-            <h3 class="docs-modal__title">Image Description</h3>
+            <h3 class="docs-modal__title">Alt Text</h3>
             <button type="button" class="docs-icon-button docs-icon-button--xs" (click)="showAltTextModal.set(false)">✕</button>
           </header>
           <div class="docs-modal__body">
-            <p class="docs-form-helper">Add a brief description of what appears in this image so it's clear if it doesn't load.</p>
+            <p class="docs-form-helper">Describe this image for screen readers and image fallbacks.</p>
             <div class="docs-form-group">
               <input
                 type="text"
                 class="docs-input"
                 [(ngModel)]="altTextInput"
                 (keydown.enter)="saveAltText()"
-                placeholder="e.g., Architecture diagram showing the upload flow"
+                placeholder="e.g., Upload flow diagram"
                 autofocus
               />
             </div>
@@ -1899,7 +2517,7 @@ interface ActionPaletteItem {
             <button type="button" class="docs-icon-button docs-icon-button--xs" (click)="showPosterModal.set(false)">✕</button>
           </header>
           <div class="docs-modal__body">
-            <p class="docs-form-helper">Enter an image URL to display before the video plays.</p>
+            <p class="docs-form-helper">Preview thumbnail shown before playback.</p>
             <div class="docs-form-group">
               <input
                 type="text"
@@ -1985,24 +2603,6 @@ interface ActionPaletteItem {
           </footer>
         </div>
       }
-
-      <!-- ── Toast Notifications Container ──────────────────────────────── -->
-      <div class="docs-toast-container" aria-live="polite">
-        @for (t of toast.toasts(); track t.id) {
-          <div
-            class="docs-toast"
-            [class.docs-toast--error]="t.type === 'error'"
-            [class.docs-toast--info]="t.type === 'info'"
-            role="status"
-          >
-            <span class="docs-toast__msg">{{ t.message }}</span>
-            @if (t.action) {
-              <button type="button" class="docs-toast__action" (click)="t.action.run()">{{ t.action.label }}</button>
-            }
-            <button type="button" class="docs-toast__close" (click)="toast.dismiss(t.id)" aria-label="Close notification">✕</button>
-          </div>
-        }
-      </div>
     </div>
   `
 })
@@ -2030,6 +2630,9 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
   private retryTimer: ReturnType<typeof setTimeout> | null = null;
   private minIndicatorTimer: ReturnType<typeof setTimeout> | null = null;
 
+  readonly isInitialLoading = signal<boolean>(false);
+  readonly loadError = signal<string | null>(null);
+  readonly isPreparingPublish = signal<boolean>(false);
   readonly isMenuOpen = signal<boolean>(false);
   readonly showDeleteModal = signal<boolean>(false);
   readonly showEmbedModal = signal<boolean>(false);
@@ -2046,6 +2649,17 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
   readonly lastCaret = signal<{ blockId: string; start: number; end: number; listItemIdx?: number } | null>(null);
   readonly focusedBlockId = signal<string | null>(null);
   readonly hoveredBlockId = signal<string | null>(null);
+  readonly lastInsertedEditorBlockId = signal<string | null>(null);
+  private lastInsertedEditorBlockTimer: ReturnType<typeof setTimeout> | null = null;
+  readonly dropInsertIndex = signal<number | null>(null);
+  readonly dropHintLabel = signal<string>('Drop resource here');
+  readonly uploadingPreviews = signal<Record<string, string>>({});
+  readonly resizingMediaId = signal<string | null>(null);
+  readonly resizingDimensions = signal<{ width?: number; height?: number } | null>(null);
+  readonly croppingBlockId = signal<string | null>(null);
+  readonly cropDraftRect = signal<MediaCropRect>({ x: 0, y: 0, width: 100, height: 100, aspect: 'free' });
+  readonly cropAspectPreset = signal<CropAspectPreset>('free');
+  private activeMediaPointerCleanup: (() => void) | null = null;
   readonly selectedBlockId = signal<string | null>(null);
   readonly selectedBlockIds = signal<string[]>([]);
   readonly activeTableCell = signal<{ blockId: string; rowIdx: number; colIdx: number } | null>(null);
@@ -2077,6 +2691,7 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
   private redoStack: Array<{ title: string; blocks: DocBlock[]; focusedBlockId: string | null }> = [];
   private isPerformingUndoRedo = false;
   private typingBurstActive = false;
+  private typingBurstTarget: EventTarget | null = null;
   private typingBurstTimer: ReturnType<typeof setTimeout> | null = null;
 
   readonly fontFamily = signal<'serif' | 'sans' | 'mono'>((typeof localStorage !== 'undefined' && typeof localStorage.getItem === 'function' ? localStorage.getItem('acklet_docs_font') as any : null) || 'serif');
@@ -2102,6 +2717,10 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
   readonly hasTextSelection = signal<boolean>(false);
   readonly showLinkPrompt = signal<boolean>(false);
   readonly linkUrl = signal<string>('');
+  readonly fontStyleOptions = DOC_BLOCK_FONT_OPTIONS;
+  readonly showFontMenu = signal<boolean>(false);
+  readonly isFontMenuClosing = signal<boolean>(false);
+  private fontMenuCloseTimer: ReturnType<typeof setTimeout> | null = null;
   private selectedRange: { start: number; end: number; blockId: string } | null = null;
   readonly activeSelectionRange = signal<{ start: number; end: number; blockId: string } | null>(null);
   readonly selectionToolbarPos = signal<{ x: number; y: number; placement: 'top' | 'bottom' } | null>(null);
@@ -2110,6 +2729,7 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
   readonly activeRightSidebar = signal<'selection' | 'element' | null>(null);
   readonly rightSidebarAnchorEdge = signal<'top-down' | 'bottom-up'>('top-down');
   private readonly mediaRotRatioBuckets = signal<Record<string, string>>({});
+  private mediaNaturalRatios: Record<string, number> = {};
   readonly inspectorTargetBlockId = computed<string | null>(() => {
     const mode = this.activeRightSidebar();
     if (mode === 'selection') {
@@ -2133,9 +2753,26 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
   onMediaImageLoad(blockId: string, event: Event): void {
     const img = event.target as HTMLImageElement | null;
     if (!img || !img.naturalWidth || !img.naturalHeight) return;
+    this.mediaNaturalRatios[blockId] = img.naturalWidth / img.naturalHeight;
     const bucket = quantizeRotatedAspectRatio(img.naturalWidth, img.naturalHeight);
     if (this.mediaRotRatioBuckets()[blockId] === bucket) return;
     this.mediaRotRatioBuckets.update(prev => ({ ...prev, [blockId]: bucket }));
+  }
+
+  hasCrop(block: DocBlock): boolean {
+    return hasActiveCrop(block.cropRect);
+  }
+
+  cropFrameStyle(block: DocBlock): Record<string, string | null> {
+    return getMediaCropFrameStyle(block);
+  }
+
+  cropImgStyle(block: DocBlock): Record<string, string | null> {
+    return getMediaCropImgStyle(block);
+  }
+
+  mediaTransform(block: DocBlock): string | null {
+    return getMediaRotationFlipTransform(block);
   }
 
   getMediaRotatedAspectRatioBucket(blockId: string): string {
@@ -2233,6 +2870,9 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
 
     if (this.activeRightSidebar()) {
       this.updateRightSidebarEdge();
+    }
+    if (this.outlineOpen() && !this.isOutlineClosing()) {
+      this.syncActiveOutlineFromScroll(canvas);
     }
   }
 
@@ -2355,6 +2995,7 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
     switch (sel.type) {
       case 'video': return 'Video';
       case 'embed': return 'Embed';
+      case 'link_card': return 'Resource Link';
       case 'table': return 'Table';
       case 'divider': return 'Divider';
       default: return sel.type;
@@ -2392,6 +3033,7 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
     switch (sel.type) {
       case 'video': return 'Video';
       case 'embed': return 'Embed';
+      case 'link_card': return sel.linkTitle?.trim() ? `Link · ${sel.linkTitle.trim()}` : 'Resource Link';
       case 'divider': return 'Divider';
       default: return sel.type;
     }
@@ -2421,19 +3063,111 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
   readonly replaceQuery = signal<string>('');
 
   // Outline (Table of Contents)
+  private readonly outlineRevision = signal<number>(0);
   readonly outlineHeadings = computed(() => {
+    this.outlineRevision();
     const list = this.blocks();
-    const result: Array<{ id: string; type: 'heading1' | 'heading2' | 'heading3'; text: string; depth: number }> = [];
+    const result: Array<{ id: string; type: 'heading1' | 'heading2' | 'heading3' | 'tool_section'; text: string; depth: number }> = [];
     for (const b of list) {
       if (b.type === 'heading1' || b.type === 'heading2' || b.type === 'heading3') {
         const depth = b.type === 'heading1' ? 1 : b.type === 'heading2' ? 2 : 3;
         result.push({ id: b.id, type: b.type, text: b.text || 'Untitled', depth });
+      } else if (b.type === 'tool_section' && b.toolSection) {
+        const title =
+          (b.toolSection.title || '').trim() ||
+          getSectionTypeLabel(b.toolSection.type) ||
+          'Untitled section';
+        result.push({ id: b.id, type: 'tool_section', text: title, depth: 1 });
       }
     }
     return result;
   });
   readonly activeOutlineId = signal<string | null>(null);
+  readonly outlineOpen = signal<boolean>(false);
+  readonly isOutlineClosing = signal<boolean>(false);
   readonly showMobileOutline = signal<boolean>(false);
+  private outlineCloseTimer: ReturnType<typeof setTimeout> | null = null;
+
+  openOutline(): void {
+    if (this.outlineCloseTimer) {
+      clearTimeout(this.outlineCloseTimer);
+      this.outlineCloseTimer = null;
+    }
+    this.isOutlineClosing.set(false);
+    this.outlineOpen.set(true);
+    this.syncActiveOutlineFromScroll(this.getActiveScrollCanvas());
+  }
+
+  closeOutline(immediate = false): void {
+    if (this.outlineCloseTimer) {
+      clearTimeout(this.outlineCloseTimer);
+      this.outlineCloseTimer = null;
+    }
+    if (immediate) {
+      this.outlineOpen.set(false);
+      this.isOutlineClosing.set(false);
+      return;
+    }
+    if (!this.outlineOpen() || this.isOutlineClosing()) return;
+    this.isOutlineClosing.set(true);
+    this.outlineCloseTimer = setTimeout(() => {
+      this.outlineCloseTimer = null;
+      this.outlineOpen.set(false);
+      this.isOutlineClosing.set(false);
+    }, 260);
+  }
+
+  onOutlineAnimationEnd(event?: AnimationEvent): void {
+    if (event?.target && event?.currentTarget && event.target !== event.currentTarget) {
+      return;
+    }
+    if (this.isOutlineClosing()) {
+      if (this.outlineCloseTimer) {
+        clearTimeout(this.outlineCloseTimer);
+        this.outlineCloseTimer = null;
+      }
+      this.outlineOpen.set(false);
+      this.isOutlineClosing.set(false);
+    }
+  }
+
+  scrollOutlineToTop(): void {
+    this.activeOutlineId.set(null);
+    const canvas = this.getActiveScrollCanvas();
+    if (canvas) {
+      this.animateCanvasScrollTo(canvas, 0);
+    }
+  }
+
+  outlineSectionTypeLabel(blockId: string): string {
+    const blk = this.blocks().find(b => b.id === blockId);
+    if (!blk?.toolSection?.type) return '';
+    return getSectionTypeLabel(blk.toolSection.type) || '';
+  }
+
+  private syncActiveOutlineFromScroll(canvas: HTMLElement | null): void {
+    const headings = this.outlineHeadings();
+    if (!canvas || headings.length === 0 || typeof document === 'undefined' || typeof document.querySelector !== 'function') {
+      return;
+    }
+    if ((canvas.scrollTop || 0) < 64) {
+      this.activeOutlineId.set(null);
+      return;
+    }
+    const canvasTop = canvas.getBoundingClientRect().top;
+    let activeId: string | null = null;
+    for (const h of headings) {
+      const el = document.querySelector(`[data-block-id="${h.id}"]`);
+      if (!el) continue;
+      const offsetTop = el.getBoundingClientRect().top - canvasTop;
+      if (offsetTop <= 140) {
+        activeId = h.id;
+      } else {
+        break;
+      }
+    }
+    this.activeOutlineId.set(activeId);
+  }
 
   private isShiftPointerDown = false;
 
@@ -2463,27 +3197,31 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
       ]
     },
     {
-      category: 'Block Conversion',
+      category: 'Blocks & Media',
       items: [
         { label: 'Heading 1', keys: 'Ctrl+Alt+1' },
         { label: 'Heading 2', keys: 'Ctrl+Alt+2' },
+        { label: 'Heading 3', keys: 'Ctrl+Alt+3' },
         { label: 'Paragraph', keys: 'Ctrl+Alt+0' },
         { label: 'Quote', keys: 'Ctrl+Shift+Q' },
         { label: 'Bulleted List', keys: 'Ctrl+Shift+8' },
         { label: 'Numbered List', keys: 'Ctrl+Shift+7' },
-        { label: 'Code Block', keys: 'Ctrl+Shift+C' }
+        { label: 'Code Block', keys: 'Ctrl+Shift+C' },
+        { label: 'Insert Image', keys: 'Ctrl+Alt+I' },
+        { label: 'Insert Video', keys: 'Ctrl+Alt+V' },
+        { label: 'Move Block Up / Down', keys: 'Alt+↑ / ↓' },
+        { label: 'Duplicate Block', keys: 'Ctrl+Shift+D' }
       ]
     },
     {
       category: 'Navigation & Editor',
       items: [
         { label: 'Toggle Edit / Preview', keys: 'Ctrl+Shift+P' },
+        { label: 'Find & Replace', keys: 'Ctrl+F' },
         { label: 'Undo', keys: 'Ctrl+Z' },
         { label: 'Redo', keys: 'Ctrl+Y' },
         { label: 'Command Palette', keys: 'Ctrl+Shift+K' },
         { label: 'Save Draft', keys: 'Ctrl+S' },
-        { label: 'Slash Commands', keys: '/' },
-        { label: 'Emoji Picker', keys: ':' },
         { label: 'Close Popup / Cancel', keys: 'Esc' }
       ]
     }
@@ -2650,6 +3388,21 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
       clearTimeout(this.codeLangTypeaheadTimer);
       this.codeLangTypeaheadTimer = null;
     }
+    if (this.fontMenuCloseTimer) {
+      clearTimeout(this.fontMenuCloseTimer);
+      this.fontMenuCloseTimer = null;
+    }
+    if (this.outlineCloseTimer) {
+      clearTimeout(this.outlineCloseTimer);
+      this.outlineCloseTimer = null;
+    }
+    if (this.lastInsertedEditorBlockTimer) {
+      clearTimeout(this.lastInsertedEditorBlockTimer);
+      this.lastInsertedEditorBlockTimer = null;
+    }
+    this.activeMediaPointerCleanup?.();
+    this.activeMediaPointerCleanup = null;
+    this.clearAllUploadingPreviews();
     if (typeof document !== 'undefined') {
       document.removeEventListener('selectionchange', this.handleDocumentSelectionChange);
       document.removeEventListener('visibilitychange', this.handleVisibilityChange);
@@ -2715,7 +3468,7 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
         }
       }
       this.hasTextSelection.set(hasInputSel);
-      if (!hasInputSel && !this.showLinkPrompt() && this.activeRightSidebar() === 'selection') {
+      if (!hasInputSel && !this.showLinkPrompt() && !this.showFontMenu() && this.activeRightSidebar() === 'selection') {
         this.dismissSelectionToolbar();
       }
       return;
@@ -2723,7 +3476,7 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
     const sel = window.getSelection();
     const hasSelection = !!sel && sel.toString().trim().length > 0;
     this.hasTextSelection.set(hasSelection);
-    if (!hasSelection && !this.showLinkPrompt() && this.activeRightSidebar() === 'selection') {
+    if (!hasSelection && !this.showLinkPrompt() && !this.showFontMenu() && this.activeRightSidebar() === 'selection') {
       this.dismissSelectionToolbar();
     }
   };
@@ -2743,7 +3496,7 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
       return this.draftCreatedSubject.asObservable();
     }
     this.isCreatingDraft = true;
-    const subject = new Subject<string>();
+    const subject = new ReplaySubject<string>(1);
     this.draftCreatedSubject = subject;
 
     this.docService.createDocument({ title: this.title() || 'Untitled story' }).subscribe({
@@ -2810,9 +3563,20 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
     }
   }
 
+  retryLoadDocument(): void {
+    const id = this.docId();
+    if (id) {
+      this.loadDocument(id);
+    }
+  }
+
   private loadDocument(id: string): void {
+    this.isInitialLoading.set(true);
+    this.loadError.set(null);
+
     this.docService.getDocument(id).subscribe({
       next: (doc) => {
+        this.isInitialLoading.set(false);
         this.title.set(doc.title || '');
         this.docStatus.set(doc.status || 'DRAFT');
         this.version.set(doc.version || 1);
@@ -2847,8 +3611,11 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
         this.saveState.set('saved');
         setTimeout(() => this.onCanvasScroll(), 60);
       },
-      error: () => {
-        this.toast.error('Failed to load story');
+      error: (err) => {
+        this.isInitialLoading.set(false);
+        const msg = formatDocsErrorMessage(err, 'Could not load this story. Check your connection and try again.');
+        this.loadError.set(msg);
+        this.toast.error('Failed to load story', msg);
       }
     });
   }
@@ -2872,6 +3639,9 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
 
   setMode(newMode: 'edit' | 'preview'): void {
     if (this.mode() === newMode) return;
+    if (newMode === 'preview') {
+      this.discardImageCrop();
+    }
     this.mode.set(newMode);
     this.closePlusMenuImmediately();
     this.showLinkPrompt.set(false);
@@ -2934,6 +3704,7 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
   }
 
   onBlockContentChange(): void {
+    this.outlineRevision.update(n => n + 1);
     this.ensureTrailingParagraph();
     this.triggerAutosave();
     if (typeof requestAnimationFrame === 'function') {
@@ -3243,6 +4014,99 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
     this.triggerAutosave();
   }
 
+  private isEmptyParagraphBlock(block: DocBlock | undefined): boolean {
+    return !!block && block.type === 'paragraph' && !(block.text || '').trim();
+  }
+
+  shouldShowBetweenPrompt(idx: number, position: 'top' | 'bottom'): boolean {
+    const list = this.blocks();
+    const block = list[idx];
+    if (!block) return false;
+    if (position === 'top') {
+      return idx === 0 && !this.isEmptyParagraphBlock(block);
+    }
+    if (idx >= list.length - 1) return false;
+    if (this.isMediaBlockType(block.type) && (block.layout === 'two_up' || block.layout === 'three_up' || block.layout === 'gallery')) {
+      return false;
+    }
+    return !this.isEmptyParagraphBlock(block) && !this.isEmptyParagraphBlock(list[idx + 1]);
+  }
+
+  isTrailingBlockFocusedEmptyParagraph(): boolean {
+    const list = this.blocks();
+    const last = list[list.length - 1];
+    return this.isEmptyParagraphBlock(last) && this.focusedBlockId() === last.id;
+  }
+
+  onCanvasTailClick(event?: MouseEvent): void {
+    event?.stopPropagation();
+    this.closePlusMenuImmediately();
+    this.isMenuOpen.set(false);
+    this.showLinkPrompt.set(false);
+    if (this.activeRightSidebar()) {
+      this.closeRightSidebar();
+    }
+    this.activateTailEditorCursor();
+  }
+
+  private activateTailEditorCursor(): void {
+    this.selectedBlockId.set(null);
+    this.selectedBlockIds.set([]);
+    const list = this.blocks();
+    const last = list[list.length - 1];
+
+    if (this.isEmptyParagraphBlock(last)) {
+      this.focusedBlockId.set(last.id);
+      this.lastCaret.set({ blockId: last.id, start: 0, end: 0 });
+      this.focusEditableBlockEdge(last.id, 'end');
+      return;
+    }
+
+    const p = this.createEmptyParagraph();
+    this.blocks.update(b => [...b, p]);
+    this.focusedBlockId.set(p.id);
+    this.lastCaret.set({ blockId: p.id, start: 0, end: 0 });
+    this.focusEditableBlockEdge(p.id, 'start');
+  }
+
+  private focusHorizontallyAlignedBlock(clientX: number, clientY: number): boolean {
+    if (typeof document === 'undefined' || !Number.isFinite(clientY)) return false;
+
+    const titleEl = document.querySelector('.docs-editor__title-container') as HTMLElement | null;
+    if (titleEl && typeof titleEl.getBoundingClientRect === 'function') {
+      const tRect = titleEl.getBoundingClientRect();
+      if (tRect.height > 0 && clientY >= tRect.top && clientY <= tRect.bottom) {
+        this.selectedBlockId.set(null);
+        this.selectedBlockIds.set([]);
+        this.focusTitleAtEnd();
+        return true;
+      }
+    }
+
+    const list = this.blocks();
+    const blockEls = Array.from(document.querySelectorAll('.docs-editor-block')) as HTMLElement[];
+    for (const el of blockEls) {
+      if (typeof el.getBoundingClientRect !== 'function') continue;
+      const rect = el.getBoundingClientRect();
+      if (rect.height > 0 && clientY >= rect.top && clientY <= rect.bottom) {
+        const blockId = el.getAttribute('data-block-id');
+        const block = blockId ? list.find(b => b.id === blockId) : undefined;
+        if (block && !this.isNonTextBlock(block.type)) {
+          const edge: 'start' | 'end' = Number.isFinite(clientX) && clientX < rect.left ? 'start' : 'end';
+          const textLen = (block.text || '').length;
+          const pos = edge === 'start' ? 0 : textLen;
+          this.selectedBlockId.set(null);
+          this.selectedBlockIds.set([]);
+          this.focusedBlockId.set(block.id);
+          this.lastCaret.set({ blockId: block.id, start: pos, end: pos });
+          this.focusEditableBlockEdge(block.id, edge);
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
   onCanvasBackgroundClick(event: MouseEvent): void {
     this.closePlusMenuImmediately();
     this.isMenuOpen.set(false);
@@ -3254,22 +4118,25 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
       this.showLinkPrompt.set(false);
     }
 
-    // If user clicks empty canvas below a non-text trailing block, provide a clean paragraph to continue typing
-    const list = this.blocks();
-    const last = list[list.length - 1];
     if (
-      target &&
-      !target.closest?.('.docs-editor-block') &&
-      !target.closest?.('.docs-editor__title-container') &&
-      !target.closest?.('.docs-editor__right-sidebar') &&
-      !target.closest?.('.docs-editor__plus-dock') &&
-      (!last || this.isNonTextBlock(last.type))
+      !target ||
+      target.closest?.('.docs-editor-block') ||
+      target.closest?.('.docs-editor__title-container') ||
+      target.closest?.('.docs-editor__right-sidebar') ||
+      target.closest?.('.docs-editor__plus-dock') ||
+      target.closest?.('.docs-editor__outline-panel') ||
+      target.closest?.('.docs-editor__zoom-bar') ||
+      target.closest?.('.docs-editor__between-slot')
     ) {
-      const p = this.createEmptyParagraph();
-      this.blocks.update(b => [...b, p]);
-      this.focusedBlockId.set(p.id);
-      this.focusFirstInputInBlock(p.id);
+      return;
     }
+
+    if (this.focusHorizontallyAlignedBlock(event.clientX, event.clientY)) {
+      return;
+    }
+
+    // Anywhere in the empty canvas below sections/blocks acts immediately as an editor
+    this.activateTailEditorCursor();
   }
 
   togglePlusMenu(blockId: string, event?: Event): void {
@@ -4150,6 +5017,60 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
     });
   }
 
+  onBlockWorkFocusIn(blockId: string): void {
+    if (this.isShiftPointerDown) return;
+    if (this.focusedBlockId() !== blockId) {
+      this.focusedBlockId.set(blockId);
+    }
+  }
+
+  insertEditorBlockAt(insertIndex: number, event?: Event): void {
+    event?.stopPropagation();
+    const list = this.blocks();
+    const clampedIndex = Math.max(0, Math.min(insertIndex, list.length));
+
+    this.pushHistorySnapshot();
+    const newBlock = this.createEmptyParagraph();
+    this.blocks.update(prev => {
+      const copy = [...prev];
+      copy.splice(clampedIndex, 0, newBlock);
+      return copy;
+    });
+
+    if (this.lastInsertedEditorBlockTimer) {
+      clearTimeout(this.lastInsertedEditorBlockTimer);
+    }
+    this.lastInsertedEditorBlockId.set(newBlock.id);
+    this.lastInsertedEditorBlockTimer = setTimeout(() => {
+      this.lastInsertedEditorBlockTimer = null;
+      if (this.lastInsertedEditorBlockId() === newBlock.id) {
+        this.lastInsertedEditorBlockId.set(null);
+      }
+    }, 340);
+
+    this.selectedBlockId.set(null);
+    this.selectedBlockIds.set([]);
+    this.closePlusMenuImmediately();
+    if (this.activeRightSidebar() === 'element') {
+      this.triggerRightSidebarClose(true);
+    }
+
+    this.focusedBlockId.set(newBlock.id);
+    this.lastCaret.set({ blockId: newBlock.id, start: 0, end: 0 });
+    this.focusEditableBlockEdge(newBlock.id, 'start');
+    this.onBlockContentChange();
+  }
+
+  insertTextBlockFromQuickToolbar(anchorBlockId: string): void {
+    const list = this.blocks();
+    const targetId = anchorBlockId && list.some(b => b.id === anchorBlockId)
+      ? anchorBlockId
+      : (this.lastCaret()?.blockId || anchorBlockId);
+    const anchorIdx = list.findIndex(b => b.id === targetId);
+    const insertIdx = anchorIdx >= 0 ? anchorIdx + 1 : list.length;
+    this.insertEditorBlockAt(insertIdx);
+  }
+
   private getBlocksContainer(): HTMLElement | null {
     if (typeof document === 'undefined') return null;
     const root = this.hostEl?.nativeElement;
@@ -4240,16 +5161,16 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
     if (!focusedId) return;
     const block = this.blocks().find(b => b.id === focusedId);
     if (block && block.text) {
-      navigator.clipboard.writeText(block.text).then(() => {
-        this.toast.success('Code copied to clipboard');
+      void writeTextToClipboard(block.text).then((ok) => {
+        if (ok) this.toast.success('Code copied to clipboard');
       });
     }
   }
 
   copyCode(code: string, blockId: string, event: MouseEvent): void {
-    event.stopPropagation();
+    event.stopPropagation?.();
     if (!code) return;
-    navigator.clipboard.writeText(code).then(() => {
+    const markCopied = () => {
       this.copiedBlockId.set(blockId);
       this.toast.success('Code copied to clipboard');
       setTimeout(() => {
@@ -4257,7 +5178,15 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
           this.copiedBlockId.set(null);
         }
       }, 2000);
-    });
+    };
+    const isInsecureOrigin = typeof window !== 'undefined' && window.isSecureContext === false;
+    if (!isInsecureOrigin && typeof navigator !== 'undefined' && typeof navigator.clipboard?.writeText === 'function') {
+      navigator.clipboard.writeText(code).then(markCopied, () => {
+        if (execCommandCopyFallback(code)) markCopied();
+      });
+    } else if (execCommandCopyFallback(code)) {
+      markCopied();
+    }
   }
 
   readonly codeLanguageOptions = CODE_LANGUAGE_OPTIONS;
@@ -4664,6 +5593,14 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
     }
   }
 
+  onToolSectionTyping(target: EventTarget | null): void {
+    if (target && target !== this.typingBurstTarget) {
+      this.typingBurstActive = false;
+      this.typingBurstTarget = target;
+    }
+    this.ensureTypingSnapshot();
+  }
+
   private ensureTypingSnapshot(): void {
     if (this.isPerformingUndoRedo) return;
     if (!this.typingBurstActive) {
@@ -4673,6 +5610,7 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
     this.clearTypingBurstTimer();
     this.typingBurstTimer = setTimeout(() => {
       this.typingBurstActive = false;
+      this.typingBurstTarget = null;
       this.typingBurstTimer = null;
     }, 600);
   }
@@ -4804,8 +5742,10 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
 
   executeImageUpload(blockId: string, file: File, docId: string): void {
     this.closePlusMenuImmediately();
+    this.setUploadingPreview(blockId, file);
     this.docService.uploadImage(docId, file).subscribe({
       next: (res) => {
+        this.clearUploadingPreview(blockId);
         this.blocks.update(list =>
           list.map(b => {
             if (b.id !== blockId) return b;
@@ -4814,9 +5754,9 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
               type: 'image',
               url: res.url,
               fileName: res.originalFilename || file.name,
-              alt: '',
-              caption: '',
-              layout: 'full',
+              alt: b.alt || '',
+              caption: b.caption || '',
+              layout: b.layout || 'full',
               radius: b.radius || 'soft'
             };
           })
@@ -4824,7 +5764,8 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
         this.triggerAutosave();
       },
       error: (err) => {
-        this.toast.error(err.error?.message || 'Failed to upload image');
+        this.clearUploadingPreview(blockId);
+        this.toast.error('Upload failed', formatDocsErrorMessage(err, 'Failed to upload image'));
       }
     });
   }
@@ -4857,8 +5798,10 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
 
   executeVideoUpload(blockId: string, file: File, docId: string): void {
     this.closePlusMenuImmediately();
+    this.setUploadingPreview(blockId, file);
     this.docService.uploadVideo(docId, file).subscribe({
       next: (res) => {
+        this.clearUploadingPreview(blockId);
         this.blocks.update(list =>
           list.map(b => {
             if (b.id !== blockId) return b;
@@ -4866,8 +5809,9 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
               ...b,
               type: 'video',
               url: res.url,
-              caption: '',
-              layout: 'full',
+              fileName: res.originalFilename || file.name,
+              caption: b.caption || '',
+              layout: b.layout || 'full',
               embedType: 'upload'
             };
           })
@@ -4875,7 +5819,8 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
         this.triggerAutosave();
       },
       error: (err) => {
-        this.toast.error(err.error?.message || 'Failed to upload video');
+        this.clearUploadingPreview(blockId);
+        this.toast.error('Upload failed', formatDocsErrorMessage(err, 'Failed to upload video'));
       }
     });
   }
@@ -5151,6 +6096,8 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
       if (this.showEmbedModal()) { this.showEmbedModal.set(false); return; }
       if (this.showDeleteModal()) { this.showDeleteModal.set(false); return; }
       if (this.showLinkPrompt()) { this.showLinkPrompt.set(false); return; }
+      if (this.showFontMenu()) { this.closeFontMenu(); return; }
+      if (this.croppingBlockId()) { this.discardImageCrop(); return; }
       if (this.showAltTextModal()) { this.showAltTextModal.set(false); return; }
       if (this.showPosterModal()) { this.showPosterModal.set(false); return; }
       if (this.showTablePickerModal()) { this.showTablePickerModal.set(false); return; }
@@ -5174,6 +6121,17 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
         this.dismissSelectionToolbar();
         return;
       }
+      if (this.outlineOpen() && !this.isOutlineClosing()) {
+        this.closeOutline();
+        return;
+      }
+      return;
+    }
+
+    // Enter confirms active image crop when focus is not inside a text field
+    if (event.key === 'Enter' && this.croppingBlockId() && !this.isFocusedInInput()) {
+      event.preventDefault();
+      this.saveImageCrop();
       return;
     }
 
@@ -5339,12 +6297,56 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
         return;
       }
     }
+
+    // Whole-block clipboard keyboard shortcuts when not editing input text or selecting text
+    if (isCtrl && !event.shiftKey && !event.altKey && !this.isFocusedInInput() && !this.hasActiveTextSelection(event.target)) {
+      const k = event.key.toLowerCase();
+      if (k === 'c' && (this.selectedBlockIds().length > 0 || this.selectedBlockId() || this.focusedBlockId())) {
+        event.preventDefault();
+        this.copySelectedBlocks(true);
+        return;
+      } else if (k === 'x' && (this.selectedBlockIds().length > 0 || this.selectedBlockId())) {
+        event.preventDefault();
+        this.cutSelectedBlocks();
+        return;
+      } else if (k === 'v' && this.clipboardBlocks.length > 0) {
+        event.preventDefault();
+        this.pasteClipboardBlocks();
+        return;
+      }
+    }
+  }
+
+  private isInputElementNode(node: unknown): node is HTMLInputElement | HTMLTextAreaElement {
+    return (
+      (typeof HTMLInputElement !== 'undefined' && node instanceof HTMLInputElement) ||
+      (typeof HTMLTextAreaElement !== 'undefined' && node instanceof HTMLTextAreaElement)
+    );
+  }
+
+  private hasActiveTextSelection(target?: EventTarget | null): boolean {
+    if (this.isInputElementNode(target)) {
+      return (target.selectionStart ?? 0) !== (target.selectionEnd ?? 0);
+    }
+    if (typeof document !== 'undefined') {
+      const active = document.activeElement;
+      if (this.isInputElementNode(active) && (active.selectionStart ?? 0) !== (active.selectionEnd ?? 0)) {
+        return true;
+      }
+    }
+    if (typeof window !== 'undefined' && typeof window.getSelection === 'function') {
+      const sel = window.getSelection();
+      if (sel && !sel.isCollapsed && sel.toString().length > 0) {
+        return true;
+      }
+    }
+    return false;
   }
 
   private isFocusedInInput(): boolean {
     if (typeof document === 'undefined') return false;
     const active = document.activeElement;
-    return active instanceof HTMLInputElement || active instanceof HTMLTextAreaElement;
+    return this.isInputElementNode(active) || Boolean((active as HTMLElement | null)?.isContentEditable);
   }
 
   triggerAutosave(): void {
@@ -5557,7 +6559,72 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
   }
 
   goToPublish(): void {
-    this.router.navigate(['/write', this.docId(), 'publish']);
+    if (this.isPreparingPublish()) return;
+    const id = this.docId();
+
+    const saveAndNavigate = (targetId: string) => {
+      this.clearAutosaveDebounceTimer();
+      this.clearAutosaveMaxIntervalTimer();
+      this.saveState.set('saving');
+      this.isPreparingPublish.set(true);
+
+      const saveObs = this.docService.saveBlocks(targetId, {
+        title: this.title(),
+        blocks: this.blocks(),
+        version: this.version(),
+      });
+
+      if (!saveObs || typeof saveObs.subscribe !== 'function') {
+        this.isPreparingPublish.set(false);
+        this.saveState.set('saved');
+        this.router.navigate(['/write', targetId, 'publish']);
+        return;
+      }
+
+      saveObs.subscribe({
+        next: (updated) => {
+          this.isPreparingPublish.set(false);
+          this.clearOfflineBackup(targetId);
+          if (updated?.version) {
+            this.version.set(updated.version);
+          } else {
+            this.version.update((v) => v + 1);
+          }
+          this.saveState.set('saved');
+          this.router.navigate(['/write', targetId, 'publish']);
+        },
+        error: (err) => {
+          this.isPreparingPublish.set(false);
+          this.saveState.set('error');
+          this.toast.error(
+            'Could not save changes',
+            formatDocsErrorMessage(err, 'Save your latest edits before opening Publish.'),
+          );
+        },
+      });
+    };
+
+    if (!id) {
+      this.isPreparingPublish.set(true);
+      this.ensureDraftCreated().subscribe({
+        next: (createdId) => saveAndNavigate(createdId),
+        error: (err) => {
+          this.isPreparingPublish.set(false);
+          this.toast.error(
+            'Could not create draft',
+            formatDocsErrorMessage(err, 'Unable to prepare story for publishing.'),
+          );
+        },
+      });
+      return;
+    }
+
+    if (this.saveState() === 'dirty' || this.saveState() === 'error') {
+      saveAndNavigate(id);
+      return;
+    }
+
+    this.router.navigate(['/write', id, 'publish']);
   }
 
   toggleMenu(event: MouseEvent): void {
@@ -5648,6 +6715,7 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
     this.selectedRange = null;
     this.activeSelectionRange.set(null);
     this.showLinkPrompt.set(false);
+    this.closeFontMenu(true);
 
     if (this.activeRightSidebar() === 'element' && (this.selectedBlockId() || this.selectedBlockIds().length > 0)) {
       this.activeSelectionToolbar.set(null);
@@ -5660,11 +6728,13 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
   }
 
   closeRightSidebar(immediate = false): void {
+    this.discardImageCrop();
     this.hasTextSelection.set(false);
     this.selectionToolbarPos.set(null);
     this.selectedRange = null;
     this.activeSelectionRange.set(null);
     this.showLinkPrompt.set(false);
+    this.closeFontMenu(true);
 
     const curSel = this.selectedElementBlockSnapshot();
     if (curSel) {
@@ -5739,6 +6809,79 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
     if (!blockId) return false;
     const block = this.blocks().find(b => b.id === blockId);
     return block?.type === type;
+  }
+
+  private resolveSelectionBlockId(): string | null {
+    const sel = this.activeSelectionRange() || this.selectedRange;
+    return sel?.blockId || this.focusedBlockId() || null;
+  }
+
+  canCustomizeSelectionFont(): boolean {
+    const blockId = this.resolveSelectionBlockId();
+    if (!blockId) return false;
+    const block = this.blocks().find(b => b.id === blockId);
+    return !!block && block.type !== 'code';
+  }
+
+  selectedBlockFont(): DocBlockFontFamily {
+    const blockId = this.resolveSelectionBlockId();
+    if (!blockId) return 'default';
+    const block = this.blocks().find(b => b.id === blockId);
+    return block?.fontFamily || 'default';
+  }
+
+  selectedBlockFontOption(): DocBlockFontOption {
+    const current = this.selectedBlockFont();
+    return this.fontStyleOptions.find(o => o.value === current) || this.fontStyleOptions[0];
+  }
+
+  toggleFontMenu(): void {
+    if (this.showFontMenu()) {
+      this.closeFontMenu();
+      return;
+    }
+    if (this.fontMenuCloseTimer) {
+      clearTimeout(this.fontMenuCloseTimer);
+      this.fontMenuCloseTimer = null;
+    }
+    this.isFontMenuClosing.set(false);
+    this.showFontMenu.set(true);
+  }
+
+  closeFontMenu(immediate = false): void {
+    if (this.fontMenuCloseTimer) {
+      clearTimeout(this.fontMenuCloseTimer);
+      this.fontMenuCloseTimer = null;
+    }
+    if (immediate) {
+      this.showFontMenu.set(false);
+      this.isFontMenuClosing.set(false);
+      return;
+    }
+    if (!this.showFontMenu() || this.isFontMenuClosing()) return;
+    this.isFontMenuClosing.set(true);
+    this.fontMenuCloseTimer = setTimeout(() => {
+      this.fontMenuCloseTimer = null;
+      this.showFontMenu.set(false);
+      this.isFontMenuClosing.set(false);
+    }, 165);
+  }
+
+  applySelectedBlockFont(font: DocBlockFontFamily): void {
+    const blockId = this.resolveSelectionBlockId();
+    if (!blockId) return;
+    const block = this.blocks().find(b => b.id === blockId);
+    if (!block || block.type === 'code') return;
+
+    const normalized = font === 'default' ? undefined : font;
+    if (block.fontFamily !== normalized) {
+      this.pushHistorySnapshot();
+      this.blocks.update(list =>
+        list.map(b => (b.id === blockId ? { ...b, fontFamily: normalized } : b))
+      );
+      this.onBlockContentChange();
+    }
+    this.closeFontMenu();
   }
 
   applyFormat(fmt: 'bold' | 'italic' | 'underline' | 'strikethrough' | 'code' | 'highlight'): void {
@@ -5844,6 +6987,7 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
           id: targetId,
           type,
           text: isListTarget ? '' : targetText,
+          fontFamily: type === 'code' ? undefined : block.fontFamily,
           items: isListTarget ? targetText.split('\n') : undefined,
           itemLevels: isListTarget ? targetText.split('\n').map(() => 0) : undefined,
           calloutType: type === 'callout' ? 'info' : undefined,
@@ -5865,6 +7009,7 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
             id: this.uid(),
             type: block.type,
             text: after,
+            fontFamily: block.fontFamily,
             formats: sliceFormats(lineEnd + leadTrim, after.length)
           });
         }
@@ -6253,10 +7398,17 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
   // ── Outline Navigation ──────────────────────────────────
   scrollToBlock(blockId: string): void {
     this.activeOutlineId.set(blockId);
+    const targetBlock = this.blocks().find(b => b.id === blockId);
+    if (targetBlock?.type === 'tool_section') {
+      this.focusedBlockId.set(blockId);
+    }
     if (typeof document !== 'undefined') {
       const elem = document.querySelector(`[data-block-id="${blockId}"]`);
       if (elem) {
-        elem.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        elem.scrollIntoView({
+          behavior: 'smooth',
+          block: targetBlock?.type === 'tool_section' ? 'start' : 'center'
+        });
       }
     }
   }
@@ -6303,7 +7455,7 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
 
   // ── Block Selection & Multi-Block Keyboard Handling ──────
   isNonTextBlock(type: DocBlockType): boolean {
-    return type === 'divider' || type === 'image' || type === 'video' || type === 'table' || type === 'file' || type === 'embed' || type === 'tool_section';
+    return type === 'divider' || type === 'image' || type === 'video' || type === 'table' || type === 'file' || type === 'embed' || type === 'link_card' || type === 'tool_section';
   }
 
   isBlockSelected(blockId: string): boolean {
@@ -6311,6 +7463,9 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
   }
 
   selectBlock(blockId: string, event?: MouseEvent): void {
+    if (this.croppingBlockId() && this.croppingBlockId() !== blockId) {
+      this.discardImageCrop();
+    }
     if (event?.shiftKey) {
       const current = this.selectedBlockIds();
       const next = current.includes(blockId)
@@ -6341,10 +7496,21 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
   }
 
   onBlockClick(event: MouseEvent, block: DocBlock): void {
-    const targetTag = (event.target as HTMLElement)?.tagName?.toLowerCase();
+    const target = event.target as HTMLElement | null;
+    const targetTag = target?.tagName?.toLowerCase();
     const isInteractive = targetTag === 'input' || targetTag === 'textarea' || targetTag === 'button' || targetTag === 'a' || targetTag === 'label';
     if (this.isNonTextBlock(block.type) && !isInteractive) {
       this.selectBlock(block.id, event);
+      return;
+    }
+    if (!this.isNonTextBlock(block.type) && !isInteractive) {
+      const container = event.currentTarget as HTMLElement | null;
+      const rect = container?.getBoundingClientRect?.();
+      const edge: 'start' | 'end' = rect && Number.isFinite(event.clientX) && event.clientX < rect.left + 20 ? 'start' : 'end';
+      const pos = edge === 'start' ? 0 : (block.text || '').length;
+      this.focusedBlockId.set(block.id);
+      this.lastCaret.set({ blockId: block.id, start: pos, end: pos });
+      this.focusEditableBlockEdge(block.id, edge);
     }
   }
 
@@ -6357,12 +7523,14 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
   }
 
   onBlockContainerKeyDown(event: KeyboardEvent, block: DocBlock, index: number): void {
-    const targetTag = (event.target as HTMLElement)?.tagName?.toLowerCase();
-    const isInputOrTextarea = targetTag === 'input' || targetTag === 'textarea';
+    const targetEl = event.target as HTMLElement | null;
+    const targetTag = targetEl?.tagName?.toLowerCase();
+    const isInputOrTextarea = targetTag === 'input' || targetTag === 'textarea' || Boolean(targetEl?.isContentEditable);
 
     // Alt+ArrowUp / Down to move blocks
     if (event.altKey && (event.key === 'ArrowUp' || event.key === 'ArrowDown')) {
       event.preventDefault();
+      event.stopPropagation?.();
       if (event.key === 'ArrowUp') {
         this.moveBlockUp(block.id);
       } else {
@@ -6375,23 +7543,33 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
       return;
     }
 
-    // Whole-block clipboard: Ctrl/Cmd + C
-    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'c' && !isInputOrTextarea) {
+    // Whole-block clipboard: Ctrl/Cmd + C (preserve native copy whenever text is highlighted or input is active)
+    if ((event.ctrlKey || event.metaKey) && !event.shiftKey && !event.altKey && event.key.toLowerCase() === 'c') {
+      if (isInputOrTextarea || this.hasActiveTextSelection(event.target)) {
+        return;
+      }
       event.preventDefault();
-      this.copySelectedBlocks();
+      event.stopPropagation?.();
+      this.copySelectedBlocks(true);
       return;
     }
 
     // Whole-block clipboard: Ctrl/Cmd + X
-    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'x' && !isInputOrTextarea) {
+    if ((event.ctrlKey || event.metaKey) && !event.shiftKey && !event.altKey && event.key.toLowerCase() === 'x') {
+      if (isInputOrTextarea || this.hasActiveTextSelection(event.target)) {
+        return;
+      }
       event.preventDefault();
+      event.stopPropagation?.();
       this.cutSelectedBlocks();
       return;
     }
 
     // Whole-block clipboard: Ctrl/Cmd + V
-    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'v' && !isInputOrTextarea) {
+    if ((event.ctrlKey || event.metaKey) && !event.shiftKey && !event.altKey && event.key.toLowerCase() === 'v' && !isInputOrTextarea) {
+      if (this.clipboardBlocks.length === 0) return;
       event.preventDefault();
+      event.stopPropagation?.();
       this.pasteClipboardBlocks();
       return;
     }
@@ -6668,16 +7846,19 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
     this.toast.info('Block duplicated');
   }
 
-  copySelectedBlocks(): void {
-    const ids = this.selectedBlockIds().length > 0 ? this.selectedBlockIds() : (this.selectedBlockId() ? [this.selectedBlockId()!] : []);
+  copySelectedBlocks(allowFocusedFallback = false): void {
+    const ids = this.selectedBlockIds().length > 0
+      ? this.selectedBlockIds()
+      : (this.selectedBlockId() ? [this.selectedBlockId()!] : (allowFocusedFallback && this.focusedBlockId() ? [this.focusedBlockId()!] : []));
     if (ids.length === 0) return;
     const selected = this.blocks().filter(b => ids.includes(b.id));
+    if (selected.length === 0) return;
     this.clipboardBlocks = selected.map(b => JSON.parse(JSON.stringify(b)));
-    if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
-      const textRepr = selected.map(b => b.text || b.caption || b.type).join('\n');
-      navigator.clipboard.writeText(textRepr).catch(() => {});
+    const textRepr = serializeDocBlocksToText(selected);
+    if (textRepr) {
+      void writeTextToClipboard(textRepr);
     }
-    this.toast.info(ids.length > 1 ? `${ids.length} blocks copied` : 'Block copied');
+    this.toast.info(selected.length > 1 ? `${selected.length} blocks copied` : 'Block copied');
   }
 
   cutSelectedBlocks(): void {
@@ -6739,7 +7920,7 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
         this.toast.success('Image replaced');
       },
       error: (err) => {
-        this.toast.error(err.error?.message || 'Failed to replace image');
+        this.toast.error('Upload failed', formatDocsErrorMessage(err, 'Failed to replace image'));
       }
     });
   }
@@ -6807,9 +7988,337 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
       if (b.id !== blockId) return b;
       const current = b.layout || 'inset';
       const next: MediaLayout = current === 'inset' ? 'wide' : (current === 'wide' ? 'full' : 'inset');
-      return { ...b, layout: next };
+      return { ...b, layout: next, widthPx: undefined };
     }));
     this.triggerAutosave();
+  }
+
+  flipImageHorizontal(blockId: string): void {
+    this.pushHistorySnapshot();
+    this.blocks.update(list => list.map(b => (
+      b.id === blockId ? { ...b, flipH: !b.flipH } : b
+    )));
+    this.triggerAutosave();
+  }
+
+  cycleMediaFit(blockId: string): void {
+    this.pushHistorySnapshot();
+    this.blocks.update(list => list.map(b => {
+      if (b.id !== blockId) return b;
+      const fallback: MediaFitMode = b.type === 'video' ? 'contain' : 'cover';
+      const current = b.mediaFit || fallback;
+      const next: MediaFitMode = current === 'cover' ? 'contain' : 'cover';
+      return { ...b, mediaFit: next };
+    }));
+    this.triggerAutosave();
+  }
+
+  cycleMediaHeight(blockId: string): void {
+    const presets: Array<number | undefined> = [undefined, 240, 360, 480, 600];
+    this.pushHistorySnapshot();
+    this.blocks.update(list => list.map(b => {
+      if (b.id !== blockId) return b;
+      const cur = b.heightPx;
+      const exactIdx = presets.indexOf(cur);
+      let next: number | undefined;
+      if (exactIdx >= 0) {
+        next = presets[(exactIdx + 1) % presets.length];
+      } else if (cur && cur > 0) {
+        next = presets.find((p): p is number => typeof p === 'number' && p > cur);
+      } else {
+        next = presets[1];
+      }
+      return { ...b, heightPx: next };
+    }));
+    this.triggerAutosave();
+  }
+
+  resetMediaSize(blockId: string, scope: 'width' | 'height' | 'all' = 'all'): void {
+    this.pushHistorySnapshot();
+    this.blocks.update(list => list.map(b => {
+      if (b.id !== blockId) return b;
+      return {
+        ...b,
+        widthPx: scope === 'width' || scope === 'all' ? undefined : b.widthPx,
+        heightPx: scope === 'height' || scope === 'all' ? undefined : b.heightPx
+      };
+    }));
+    this.triggerAutosave();
+  }
+
+  startMediaResize(blockId: string, edge: 'left' | 'right' | 'bottom' | 'corner', event: PointerEvent): void {
+    const block = this.blocks().find(b => b.id === blockId);
+    if (!block || (block.type !== 'image' && block.type !== 'video' && block.type !== 'embed')) return;
+    if (typeof window === 'undefined' || typeof document === 'undefined') return;
+
+    event.preventDefault();
+    event.stopPropagation();
+    this.activeMediaPointerCleanup?.();
+
+    const stageEl = (event.currentTarget as HTMLElement | null)?.closest('.docs-editor__media-stage') as HTMLElement | null;
+    const listEl = this.getBlocksContainer();
+    const startRect = stageEl?.getBoundingClientRect?.();
+    const startW = block.widthPx || startRect?.width || 520;
+    const startH = block.heightPx || startRect?.height || 300;
+    const maxW = Math.max(320, Math.min(listEl?.getBoundingClientRect?.().width || 740, 960));
+    const startX = event.clientX;
+    const startY = event.clientY;
+    const align = block.align || 'center';
+
+    let historyCaptured = false;
+    this.resizingMediaId.set(blockId);
+    this.resizingDimensions.set({
+      width: block.widthPx ?? Math.round(startW),
+      height: block.heightPx
+    });
+
+    const onMove = (moveEvt: PointerEvent) => {
+      const dx = moveEvt.clientX - startX;
+      const dy = moveEvt.clientY - startY;
+      if (!historyCaptured && (Math.abs(dx) > 1 || Math.abs(dy) > 1)) {
+        this.pushHistorySnapshot();
+        historyCaptured = true;
+      }
+
+      let nextWidth: number | undefined = block.widthPx;
+      let nextHeight: number | undefined = block.heightPx;
+
+      if (edge === 'left' || edge === 'right' || edge === 'corner') {
+        let deltaW = 0;
+        if (edge === 'right' || edge === 'corner') {
+          deltaW = align === 'center' && edge === 'right' ? dx * 2 : dx;
+        } else {
+          deltaW = align === 'center' ? -dx * 2 : -dx;
+        }
+        nextWidth = Math.round(Math.max(160, Math.min(maxW, startW + deltaW)));
+      }
+
+      if (edge === 'bottom' || edge === 'corner') {
+        nextHeight = Math.round(Math.max(120, Math.min(1200, startH + dy)));
+      }
+
+      this.resizingDimensions.set({
+        width: nextWidth ?? Math.round(startW),
+        height: nextHeight
+      });
+
+      this.blocks.update(list => list.map(b => {
+        if (b.id !== blockId) return b;
+        return {
+          ...b,
+          widthPx: nextWidth ?? b.widthPx,
+          heightPx: nextHeight ?? b.heightPx
+        };
+      }));
+    };
+
+    const cleanup = () => {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onUp);
+      this.resizingMediaId.set(null);
+      this.resizingDimensions.set(null);
+      if (this.activeMediaPointerCleanup === cleanup) {
+        this.activeMediaPointerCleanup = null;
+      }
+    };
+
+    const onUp = () => {
+      cleanup();
+      if (historyCaptured) {
+        this.triggerAutosave();
+      }
+    };
+
+    this.activeMediaPointerCleanup = cleanup;
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onUp);
+  }
+
+  // ── Image Crop Operations (Strictly Image Only; Never Video) ──
+  startImageCrop(blockId: string): void {
+    const block = this.blocks().find(b => b.id === blockId);
+    if (!block || block.type !== 'image' || !block.url) return;
+
+    this.selectBlock(blockId);
+    const existing = block.cropRect;
+    const natRatio = existing?.naturalRatio || this.mediaNaturalRatios[blockId] || 1.5;
+    this.cropAspectPreset.set(existing?.aspect || 'free');
+    this.cropDraftRect.set(
+      existing
+        ? { ...existing, naturalRatio: natRatio }
+        : { x: 0, y: 0, width: 100, height: 100, naturalRatio: natRatio, aspect: 'free' }
+    );
+    this.croppingBlockId.set(blockId);
+  }
+
+  setCropAspectPreset(preset: CropAspectPreset): void {
+    this.cropAspectPreset.set(preset);
+    const cur = this.cropDraftRect();
+    const ratioMap: Record<Exclude<CropAspectPreset, 'free'>, number> = {
+      '16:9': 16 / 9,
+      '4:3': 4 / 3,
+      '1:1': 1,
+      '3:4': 3 / 4
+    };
+    if (preset === 'free') {
+      this.cropDraftRect.set({ ...cur, aspect: 'free' });
+      return;
+    }
+
+    const blockId = this.croppingBlockId();
+    const natRatio = cur.naturalRatio || (blockId ? this.mediaNaturalRatios[blockId] : 0) || 1.5;
+    const targetPxRatio = ratioMap[preset];
+    // In display coordinates: (natRatio * w%) / h% = targetPxRatio
+    let wPct = Math.max(20, Math.min(100, cur.width < 99 ? cur.width : 85));
+    let hPct = (natRatio * wPct) / targetPxRatio;
+    if (hPct > 100) {
+      hPct = 90;
+      wPct = Math.min(100, (hPct * targetPxRatio) / natRatio);
+    }
+    const xPct = Math.max(0, Math.min(100 - wPct, cur.x + (cur.width - wPct) / 2));
+    const yPct = Math.max(0, Math.min(100 - hPct, cur.y + (cur.height - hPct) / 2));
+
+    this.cropDraftRect.set({
+      x: Math.round(xPct * 100) / 100,
+      y: Math.round(yPct * 100) / 100,
+      width: Math.round(wPct * 100) / 100,
+      height: Math.round(hPct * 100) / 100,
+      naturalRatio: natRatio,
+      aspect: preset
+    });
+  }
+
+  resetCropDraft(): void {
+    const blockId = this.croppingBlockId();
+    const natRatio = this.cropDraftRect().naturalRatio || (blockId ? this.mediaNaturalRatios[blockId] : 0) || 1.5;
+    this.cropAspectPreset.set('free');
+    this.cropDraftRect.set({ x: 0, y: 0, width: 100, height: 100, naturalRatio: natRatio, aspect: 'free' });
+  }
+
+  saveImageCrop(): void {
+    const blockId = this.croppingBlockId();
+    if (!blockId) return;
+    const draft = this.cropDraftRect();
+    const isFullReset = draft.x <= 0.2 && draft.y <= 0.2 && draft.width >= 99.8 && draft.height >= 99.8;
+
+    this.pushHistorySnapshot();
+    this.blocks.update(list => list.map(b => {
+      if (b.id !== blockId) return b;
+      return {
+        ...b,
+        cropRect: isFullReset ? undefined : { ...draft, aspect: this.cropAspectPreset() }
+      };
+    }));
+    this.croppingBlockId.set(null);
+    this.triggerAutosave();
+    this.toast.success(isFullReset ? 'Image crop reset' : 'Image cropped');
+  }
+
+  discardImageCrop(): void {
+    if (this.croppingBlockId() !== null) {
+      this.croppingBlockId.set(null);
+    }
+  }
+
+  startCropDrag(mode: 'move' | 'nw' | 'n' | 'ne' | 'e' | 'se' | 's' | 'sw' | 'w', event: PointerEvent): void {
+    if (typeof window === 'undefined' || typeof document === 'undefined') return;
+    event.preventDefault();
+    event.stopPropagation();
+    this.activeMediaPointerCleanup?.();
+
+    const blockId = this.croppingBlockId();
+    const stageEl = (blockId
+      ? document.querySelector(`[data-crop-block="${blockId}"]`)
+      : (event.currentTarget as HTMLElement | null)?.closest('.docs-editor__crop-stage')) as HTMLElement | null;
+    const stageRect = stageEl?.getBoundingClientRect?.();
+    const stageW = Math.max(100, stageRect?.width || 400);
+    const stageH = Math.max(100, stageRect?.height || 300);
+
+    const startRect = { ...this.cropDraftRect() };
+    const startX = event.clientX;
+    const startY = event.clientY;
+    const minSize = 10;
+
+    const onMove = (moveEvt: PointerEvent) => {
+      const dxPct = ((moveEvt.clientX - startX) / stageW) * 100;
+      const dyPct = ((moveEvt.clientY - startY) / stageH) * 100;
+
+      if (mode === 'move') {
+        const nextX = Math.max(0, Math.min(100 - startRect.width, startRect.x + dxPct));
+        const nextY = Math.max(0, Math.min(100 - startRect.height, startRect.y + dyPct));
+        this.cropDraftRect.set({
+          ...startRect,
+          x: Math.round(nextX * 100) / 100,
+          y: Math.round(nextY * 100) / 100
+        });
+        return;
+      }
+
+      let left = startRect.x;
+      let top = startRect.y;
+      let right = startRect.x + startRect.width;
+      let bottom = startRect.y + startRect.height;
+
+      if (mode.includes('w')) {
+        left = Math.max(0, Math.min(right - minSize, startRect.x + dxPct));
+      }
+      if (mode.includes('e')) {
+        right = Math.min(100, Math.max(left + minSize, startRect.x + startRect.width + dxPct));
+      }
+      if (mode.includes('n')) {
+        top = Math.max(0, Math.min(bottom - minSize, startRect.y + dyPct));
+      }
+      if (mode.includes('s')) {
+        bottom = Math.min(100, Math.max(top + minSize, startRect.y + startRect.height + dyPct));
+      }
+
+      let nextW = right - left;
+      let nextH = bottom - top;
+      const preset = this.cropAspectPreset();
+      if (preset !== 'free') {
+        const ratioMap: Record<Exclude<CropAspectPreset, 'free'>, number> = {
+          '16:9': 16 / 9,
+          '4:3': 4 / 3,
+          '1:1': 1,
+          '3:4': 3 / 4
+        };
+        const natRatio = startRect.naturalRatio || (blockId ? this.mediaNaturalRatios[blockId] : 0) || 1.5;
+        const targetPxRatio = ratioMap[preset];
+        nextH = (natRatio * nextW) / targetPxRatio;
+        if (top + nextH > 100) {
+          nextH = 100 - top;
+          nextW = (nextH * targetPxRatio) / natRatio;
+        }
+        if (left + nextW > 100) {
+          nextW = 100 - left;
+          nextH = (natRatio * nextW) / targetPxRatio;
+        }
+      }
+
+      this.cropDraftRect.set({
+        ...startRect,
+        x: Math.round(left * 100) / 100,
+        y: Math.round(top * 100) / 100,
+        width: Math.round(Math.max(minSize, nextW) * 100) / 100,
+        height: Math.round(Math.max(minSize, nextH) * 100) / 100
+      });
+    };
+
+    const cleanup = () => {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', cleanup);
+      window.removeEventListener('pointercancel', cleanup);
+      if (this.activeMediaPointerCleanup === cleanup) {
+        this.activeMediaPointerCleanup = null;
+      }
+    };
+
+    this.activeMediaPointerCleanup = cleanup;
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', cleanup);
+    window.addEventListener('pointercancel', cleanup);
   }
 
   downloadMedia(block: DocBlock): void {
@@ -6859,7 +8368,7 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
         this.toast.success('Video replaced');
       },
       error: (err) => {
-        this.toast.error(err.error?.message || 'Failed to replace video');
+        this.toast.error('Upload failed', formatDocsErrorMessage(err, 'Failed to replace video'));
       }
     });
   }
@@ -6989,6 +8498,564 @@ export class DocsEditorComponent implements OnInit, OnDestroy, ComponentCanDeact
         this.executeImageUpload(newImgBlock.id, file, this.docId());
       }
     }
+  }
+
+  // ── External & Resource Drag-and-Drop Support ────────────
+  @HostListener('window:dragend')
+  onWindowDragEnd(): void {
+    this.clearDropIndicator();
+  }
+
+  @HostListener('window:drop')
+  onWindowDrop(): void {
+    this.clearDropIndicator();
+  }
+
+  uploadingPreviewUrl(blockId: string): string | null {
+    return this.uploadingPreviews()[blockId] ?? null;
+  }
+
+  private setUploadingPreview(blockId: string, file: File): void {
+    if (typeof URL === 'undefined' || typeof URL.createObjectURL !== 'function') return;
+    try {
+      const previewUrl = URL.createObjectURL(file);
+      this.uploadingPreviews.update(prev => ({ ...prev, [blockId]: previewUrl }));
+    } catch {
+      /* ignore mock environments */
+    }
+  }
+
+  private clearUploadingPreview(blockId: string): void {
+    const existing = this.uploadingPreviews()[blockId];
+    if (!existing) return;
+    if (typeof URL !== 'undefined' && typeof URL.revokeObjectURL === 'function') {
+      try {
+        URL.revokeObjectURL(existing);
+      } catch {
+        /* ignore */
+      }
+    }
+    this.uploadingPreviews.update(prev => {
+      const copy = { ...prev };
+      delete copy[blockId];
+      return copy;
+    });
+  }
+
+  private clearAllUploadingPreviews(): void {
+    const current = this.uploadingPreviews();
+    for (const url of Object.values(current)) {
+      if (typeof URL !== 'undefined' && typeof URL.revokeObjectURL === 'function') {
+        try {
+          URL.revokeObjectURL(url);
+        } catch {
+          /* ignore */
+        }
+      }
+    }
+    this.uploadingPreviews.set({});
+  }
+
+  getVideoEmbedSrc(block: DocBlock): SafeResourceUrl {
+    const raw = (block.url || '').trim();
+    let targetUrl = 'about:blank';
+    if (block.embedType === 'youtube') {
+      const id = block.embedId || raw.match(/(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|watch\?v=|watch\?.+&v=))([\w-]{11})/)?.[1] || '';
+      if (id) targetUrl = `https://www.youtube-nocookie.com/embed/${id}?rel=0`;
+    } else if (block.embedType === 'vimeo') {
+      const id = block.embedId || raw.match(/vimeo\.com\/(?:video\/)?(\d+)/)?.[1] || '';
+      if (id) targetUrl = `https://player.vimeo.com/video/${id}?dnt=1`;
+    } else if (/^https?:\/\//i.test(raw)) {
+      targetUrl = raw;
+    }
+    return typeof this.sanitizer?.bypassSecurityTrustResourceUrl === 'function'
+      ? this.sanitizer.bypassSecurityTrustResourceUrl(targetUrl)
+      : (targetUrl as unknown as SafeResourceUrl);
+  }
+
+  onCanvasDragEnter(event: DragEvent): void {
+    if (this.mode() !== 'edit') return;
+    const dt = event.dataTransfer;
+    if (!this.hasDroppablePayload(dt)) return;
+    event.preventDefault();
+    this.dropHintLabel.set(this.resolveDropHintLabel(dt));
+    this.dropInsertIndex.set(this.computeDropInsertIndex(event.clientY));
+  }
+
+  onCanvasDragOver(event: DragEvent): void {
+    if (this.mode() !== 'edit') return;
+    const dt = event.dataTransfer;
+    if (!this.hasDroppablePayload(dt)) return;
+    event.preventDefault();
+    if (dt) {
+      dt.dropEffect = 'copy';
+    }
+    this.dropHintLabel.set(this.resolveDropHintLabel(dt));
+    const nextIdx = this.computeDropInsertIndex(event.clientY);
+    if (this.dropInsertIndex() !== nextIdx) {
+      this.dropInsertIndex.set(nextIdx);
+    }
+  }
+
+  onCanvasDragLeave(event: DragEvent): void {
+    const canvas = event.currentTarget as HTMLElement | null;
+    const related = event.relatedTarget as Node | null;
+    if (!canvas || !related || !canvas.contains(related)) {
+      this.clearDropIndicator();
+    }
+  }
+
+  async onCanvasDrop(event: DragEvent): Promise<void> {
+    if (this.mode() !== 'edit') return;
+    const dt = event.dataTransfer;
+    if (!this.hasDroppablePayload(dt)) {
+      this.clearDropIndicator();
+      return;
+    }
+    event.preventDefault();
+    event.stopPropagation();
+
+    const insertIndex = this.computeDropInsertIndex(event.clientY);
+    this.clearDropIndicator();
+    await this.handleDroppedDataTransfer(dt!, insertIndex);
+  }
+
+  private clearDropIndicator(): void {
+    if (this.dropInsertIndex() !== null) {
+      this.dropInsertIndex.set(null);
+    }
+  }
+
+  hasDroppablePayload(dt: DataTransfer | null | undefined): boolean {
+    if (!dt) return false;
+    if (dt.files && dt.files.length > 0) return true;
+    const types = Array.from(dt.types || []);
+    return types.includes('Files') || types.includes('text/uri-list') || types.includes('text/plain') || types.includes('text/html');
+  }
+
+  resolveDropHintLabel(dt: DataTransfer | null | undefined): string {
+    if (!dt) return 'Drop resource here';
+    const items = dt.items ? Array.from(dt.items) : [];
+    const fileItems = items.filter(i => i.kind === 'file');
+    if (fileItems.length > 0) {
+      const allImages = fileItems.every(i => i.type.startsWith('image/'));
+      if (allImages) {
+        return fileItems.length > 1 ? `Drop ${fileItems.length} images here` : 'Drop image here';
+      }
+      const allVideos = fileItems.every(i => i.type.startsWith('video/'));
+      if (allVideos) {
+        return fileItems.length > 1 ? `Drop ${fileItems.length} videos here` : 'Drop video here';
+      }
+      return fileItems.length > 1 ? `Drop ${fileItems.length} files here` : 'Drop file resource here';
+    }
+    if (dt.files && dt.files.length > 0) {
+      const files = Array.from(dt.files);
+      if (files.every(f => this.isImageResourceFile(f))) {
+        return files.length > 1 ? `Drop ${files.length} images here` : 'Drop image here';
+      }
+      if (files.every(f => this.isVideoResourceFile(f))) {
+        return files.length > 1 ? `Drop ${files.length} videos here` : 'Drop video here';
+      }
+      return files.length > 1 ? `Drop ${files.length} files here` : 'Drop file resource here';
+    }
+    const types = Array.from(dt.types || []);
+    if (types.includes('text/uri-list')) return 'Drop link or media here';
+    if (types.includes('Files')) return 'Drop file or media here';
+    return 'Drop content here';
+  }
+
+  computeDropInsertIndex(clientY: number): number {
+    const list = this.blocks();
+    if (list.length === 0) return 0;
+
+    const container = this.getBlocksContainer();
+    const blockEls = container
+      ? (Array.from(container.querySelectorAll('.docs-editor-block')) as HTMLElement[])
+      : [];
+
+    if (blockEls.length > 0 && Number.isFinite(clientY)) {
+      for (let i = 0; i < blockEls.length; i++) {
+        const rect = blockEls[i].getBoundingClientRect?.();
+        if (!rect || rect.height === 0) continue;
+        const midY = rect.top + rect.height / 2;
+        if (clientY < midY) {
+          return Math.min(i, list.length);
+        }
+      }
+    }
+
+    const last = list[list.length - 1];
+    return this.isEmptyParagraphBlock(last) ? list.length - 1 : list.length;
+  }
+
+  async handleDroppedDataTransfer(dt: DataTransfer, insertIndex: number): Promise<void> {
+    const files = dt.files ? Array.from(dt.files) : [];
+    if (files.length > 0) {
+      await this.handleDroppedFiles(files, insertIndex);
+      return;
+    }
+
+    const droppedUrls = this.extractDroppedUrls(dt);
+    if (droppedUrls.length > 0) {
+      const urlBlocks: DocBlock[] = [];
+      for (const url of droppedUrls) {
+        urlBlocks.push(this.buildBlockFromDroppedUrl(url));
+      }
+      this.insertBlocksAtIndex(insertIndex, urlBlocks);
+      return;
+    }
+
+    const plain = (dt.getData('text/plain') || '').trim();
+    if (plain) {
+      const parsed = this.parsePastedContentToBlocks(plain);
+      const toInsert = parsed.length > 0
+        ? parsed
+        : [{ id: this.uid(), type: 'paragraph' as const, text: plain }];
+      this.insertBlocksAtIndex(insertIndex, toInsert);
+    }
+  }
+
+  private async handleDroppedFiles(files: File[], insertIndex: number): Promise<void> {
+    const createdBlocks: DocBlock[] = [];
+    const pendingUploads: Array<{ blockId: string; file: File; kind: 'image' | 'video' }> = [];
+
+    for (const file of files) {
+      if (this.isImageResourceFile(file)) {
+        if (file.size > 10 * 1024 * 1024) {
+          this.toast.error(`${file.name} exceeds the 10 MB image limit`);
+          continue;
+        }
+        const blockId = this.uid();
+        createdBlocks.push({
+          id: blockId,
+          type: 'image',
+          url: '',
+          fileName: file.name,
+          alt: file.name.replace(/\.[^/.]+$/, ''),
+          caption: '',
+          layout: 'full',
+          radius: 'soft'
+        });
+        this.setUploadingPreview(blockId, file);
+        pendingUploads.push({ blockId, file, kind: 'image' });
+        continue;
+      }
+
+      if (this.isVideoResourceFile(file)) {
+        if (file.size > 100 * 1024 * 1024) {
+          this.toast.error(`${file.name} exceeds the 100 MB video limit`);
+          continue;
+        }
+        const blockId = this.uid();
+        createdBlocks.push({
+          id: blockId,
+          type: 'video',
+          url: '',
+          fileName: file.name,
+          caption: '',
+          layout: 'full',
+          embedType: 'upload'
+        });
+        this.setUploadingPreview(blockId, file);
+        pendingUploads.push({ blockId, file, kind: 'video' });
+        continue;
+      }
+
+      const codeLang = this.resolveDroppedCodeLanguage(file);
+      if (codeLang || this.isMarkdownOrTextFile(file)) {
+        if (file.size > 2 * 1024 * 1024) {
+          this.toast.error(`${file.name} exceeds the 2 MB text preview limit`);
+          continue;
+        }
+        try {
+          const textContent = await file.text();
+          if (codeLang) {
+            createdBlocks.push({
+              id: this.uid(),
+              type: 'code',
+              codeLanguage: codeLang,
+              codeLanguageManual: true,
+              fileName: file.name,
+              text: textContent
+            });
+          } else {
+            const parsed = this.parsePastedContentToBlocks(textContent);
+            if (parsed.length > 0) {
+              createdBlocks.push(...parsed);
+            } else {
+              createdBlocks.push({ id: this.uid(), type: 'paragraph', text: textContent });
+            }
+          }
+          continue;
+        } catch {
+          /* fall through to file attachment card if unreadable as text */
+        }
+      }
+
+      const objectUrl = (typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function')
+        ? URL.createObjectURL(file)
+        : '';
+      createdBlocks.push({
+        id: this.uid(),
+        type: 'file',
+        fileName: file.name,
+        fileSize: file.size,
+        fileUrl: objectUrl,
+        url: objectUrl
+      });
+    }
+
+    if (createdBlocks.length === 0) return;
+
+    this.insertBlocksAtIndex(insertIndex, createdBlocks);
+
+    if (pendingUploads.length > 0) {
+      const currentDocId = this.docId();
+      if (!currentDocId) {
+        this.toast.info('Saving your draft first…');
+        for (const item of pendingUploads) {
+          this.pendingUploadQueue.push({ file: item.file, type: item.kind, blockId: item.blockId });
+        }
+        this.ensureDraftCreated().subscribe();
+      } else {
+        for (const item of pendingUploads) {
+          if (item.kind === 'image') {
+            this.executeImageUpload(item.blockId, item.file, currentDocId);
+          } else {
+            this.executeVideoUpload(item.blockId, item.file, currentDocId);
+          }
+        }
+      }
+    }
+  }
+
+  private getFileExtension(fileName: string): string {
+    const idx = fileName.lastIndexOf('.');
+    return idx >= 0 ? fileName.slice(idx + 1).trim().toLowerCase() : '';
+  }
+
+  private isImageResourceFile(file: File): boolean {
+    if (file.type?.startsWith('image/')) return true;
+    const ext = this.getFileExtension(file.name);
+    return ['png', 'jpg', 'jpeg', 'webp', 'gif', 'svg', 'avif', 'bmp', 'ico'].includes(ext);
+  }
+
+  private isVideoResourceFile(file: File): boolean {
+    if (file.type?.startsWith('video/')) return true;
+    const ext = this.getFileExtension(file.name);
+    return ['mp4', 'webm', 'mov', 'm4v', 'ogg', 'ogv'].includes(ext);
+  }
+
+  private isMarkdownOrTextFile(file: File): boolean {
+    const ext = this.getFileExtension(file.name);
+    if (['md', 'markdown', 'mdx', 'txt', 'log'].includes(ext)) return true;
+    return file.type === 'text/plain' || file.type === 'text/markdown';
+  }
+
+  private resolveDroppedCodeLanguage(file: File): string | null {
+    const ext = this.getFileExtension(file.name);
+    const extMap: Record<string, string> = {
+      json: 'json',
+      json5: 'json5',
+      jsonc: 'json5',
+      ts: 'typescript',
+      tsx: 'tsx',
+      js: 'javascript',
+      mjs: 'javascript',
+      cjs: 'javascript',
+      jsx: 'jsx',
+      py: 'python',
+      java: 'java',
+      kt: 'kotlin',
+      kts: 'kotlin',
+      go: 'go',
+      rs: 'rust',
+      cpp: 'cpp',
+      cc: 'cpp',
+      hpp: 'cpp',
+      c: 'c',
+      h: 'c',
+      cs: 'csharp',
+      sql: 'sql',
+      graphql: 'graphql',
+      gql: 'graphql',
+      html: 'html',
+      htm: 'html',
+      xml: 'xml',
+      css: 'css',
+      scss: 'scss',
+      sass: 'scss',
+      yaml: 'yaml',
+      yml: 'yaml',
+      toml: 'toml',
+      sh: 'bash',
+      bash: 'bash',
+      zsh: 'zsh',
+      ps1: 'powershell',
+      bat: 'cmd',
+      cmd: 'cmd',
+      php: 'php',
+      rb: 'ruby',
+      swift: 'swift',
+      dart: 'dart',
+      csv: 'csv',
+      tsv: 'csv'
+    };
+    return extMap[ext] ?? null;
+  }
+
+  private extractDroppedUrls(dt: DataTransfer): string[] {
+    const uriList = dt.getData('text/uri-list') || '';
+    if (uriList.trim()) {
+      const urls = uriList
+        .split(/\r?\n/)
+        .map(l => l.trim())
+        .filter(l => l.length > 0 && !l.startsWith('#') && /^https?:\/\//i.test(l));
+      if (urls.length > 0) return urls;
+    }
+
+    const plain = (dt.getData('text/plain') || '').trim();
+    if (!plain) return [];
+    const lines = plain.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    if (lines.length > 0 && lines.every(l => /^https?:\/\/\S+$/i.test(l))) {
+      return lines;
+    }
+    return [];
+  }
+
+  private buildBlockFromDroppedUrl(url: string): DocBlock {
+    const trimmed = url.trim();
+    const ytMatch = trimmed.match(/(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|watch\?v=|watch\?.+&v=))([\w-]{11})/);
+    if (ytMatch) {
+      return {
+        id: this.uid(),
+        type: 'video',
+        url: trimmed,
+        embedType: 'youtube',
+        embedId: ytMatch[1],
+        layout: 'full',
+        caption: ''
+      };
+    }
+
+    const vimeoMatch = trimmed.match(/vimeo\.com\/(?:video\/)?(\d+)/);
+    if (vimeoMatch) {
+      return {
+        id: this.uid(),
+        type: 'video',
+        url: trimmed,
+        embedType: 'vimeo',
+        embedId: vimeoMatch[1],
+        layout: 'full',
+        caption: ''
+      };
+    }
+
+    if (/\.(mp4|webm|mov|m4v|ogv?)(\?.*)?$/i.test(trimmed)) {
+      return {
+        id: this.uid(),
+        type: 'video',
+        url: trimmed,
+        embedType: 'upload',
+        layout: 'full',
+        caption: ''
+      };
+    }
+
+    if (/\.(png|jpe?g|webp|gif|svg|avif|bmp|ico)(\?.*)?$/i.test(trimmed) || /^data:image\//i.test(trimmed)) {
+      return {
+        id: this.uid(),
+        type: 'image',
+        url: trimmed,
+        alt: this.deriveLabelFromUrl(trimmed),
+        caption: '',
+        layout: 'full',
+        radius: 'soft'
+      };
+    }
+
+    const blockId = this.uid();
+    const linkBlock: DocBlock = {
+      id: blockId,
+      type: 'link_card',
+      url: trimmed,
+      linkTitle: this.deriveLabelFromUrl(trimmed),
+      linkDescription: ''
+    };
+
+    if (typeof this.docService.resolveUrlPreview === 'function') {
+      this.docService.resolveUrlPreview(trimmed).subscribe({
+        next: (preview) => {
+          if (!preview || preview.blockedLocal) return;
+          if (preview.directImage) {
+            linkBlock.type = 'image';
+            linkBlock.url = preview.url || trimmed;
+            linkBlock.alt = preview.title || linkBlock.linkTitle || '';
+            linkBlock.caption = '';
+            linkBlock.layout = 'full';
+            linkBlock.radius = 'soft';
+          } else {
+            linkBlock.linkTitle = preview.title?.trim() || linkBlock.linkTitle;
+            linkBlock.linkDescription = preview.description?.trim() || linkBlock.linkDescription;
+            linkBlock.posterUrl = preview.previewImageUrl || preview.faviconUrl || linkBlock.posterUrl;
+          }
+          if (this.blocks().some(b => b.id === blockId)) {
+            this.blocks.update(list => list.map(b => (b.id === blockId ? { ...linkBlock } : b)));
+            this.triggerAutosave();
+          }
+        },
+        error: () => { /* Keep valid fallback link_card */ }
+      });
+    }
+
+    return linkBlock;
+  }
+
+  private deriveLabelFromUrl(url: string): string {
+    try {
+      const parsed = new URL(url);
+      const lastSeg = parsed.pathname.split('/').filter(Boolean).pop();
+      return lastSeg ? decodeURIComponent(lastSeg) : parsed.hostname;
+    } catch {
+      return url;
+    }
+  }
+
+  insertBlocksAtIndex(insertIndex: number, newBlocks: DocBlock[]): void {
+    if (newBlocks.length === 0) return;
+    const list = this.blocks();
+    const clampedIndex = Math.max(0, Math.min(insertIndex, list.length));
+
+    this.pushHistorySnapshot();
+    this.blocks.update(prev => {
+      const copy = [...prev];
+      copy.splice(clampedIndex, 0, ...newBlocks);
+      return copy;
+    });
+    this.ensureTrailingParagraph();
+
+    const first = newBlocks[0];
+    if (this.lastInsertedEditorBlockTimer) {
+      clearTimeout(this.lastInsertedEditorBlockTimer);
+    }
+    this.lastInsertedEditorBlockId.set(first.id);
+    this.lastInsertedEditorBlockTimer = setTimeout(() => {
+      this.lastInsertedEditorBlockTimer = null;
+      if (this.lastInsertedEditorBlockId() === first.id) {
+        this.lastInsertedEditorBlockId.set(null);
+      }
+    }, 340);
+
+    this.selectedBlockId.set(null);
+    this.selectedBlockIds.set([]);
+    this.closePlusMenuImmediately();
+    this.focusedBlockId.set(first.id);
+    if (!this.isNonTextBlock(first.type)) {
+      const len = (first.text || '').length;
+      this.lastCaret.set({ blockId: first.id, start: len, end: len });
+      this.focusEditableBlockEdge(first.id, 'end');
+    }
+    this.onBlockContentChange();
   }
 
   private uid(): string {

@@ -23,7 +23,12 @@ export interface ToolQualityInput {
 export function isValidHttpOrMediaUrl(raw?: string): boolean {
   if (!raw || !raw.trim()) return true;
   const val = raw.trim();
-  if (val.startsWith('/api/v1/tools/media/') || val.startsWith('/api/v1/docs/media/')) {
+  if (
+    val.startsWith('/api/v1/tools/media/') ||
+    val.startsWith('/api/v1/docs/media/') ||
+    val.startsWith('/tools/') ||
+    val.startsWith('/docs/')
+  ) {
     return true;
   }
   try {
@@ -51,7 +56,13 @@ export function isLocalhostWebUrl(raw?: string): boolean {
 export function isLikelyDirectImageUrl(raw?: string): boolean {
   if (!raw || !raw.trim()) return false;
   const val = raw.trim();
-  if (val.startsWith('/api/v1/tools/media/') || val.startsWith('/api/v1/docs/media/') || val.startsWith('data:image/') || val.startsWith('blob:')) {
+  if (
+    val.startsWith('/api/v1/tools/media/') ||
+    val.startsWith('/api/v1/docs/media/') ||
+    val.startsWith('/assets/') ||
+    val.startsWith('data:image/') ||
+    val.startsWith('blob:')
+  ) {
     return true;
   }
   try {
@@ -221,6 +232,20 @@ export function buildToolQualityChecklist(input: ToolQualityInput): ToolQualityC
     if (sec.type === 'alternatives') {
       for (const alt of sec.alternatives || []) {
         if (alt.url?.trim() && !isValidHttpOrMediaUrl(alt.url)) {
+          badLinkSection = badLinkSection || sec.id;
+        }
+      }
+    }
+    if (sec.type === 'integrations') {
+      for (const item of sec.integrations || []) {
+        if (item.url?.trim() && !isValidHttpOrMediaUrl(item.url)) {
+          badLinkSection = badLinkSection || sec.id;
+        }
+      }
+    }
+    if (sec.type === 'security') {
+      for (const item of sec.securityItems || []) {
+        if (item.url?.trim() && !isValidHttpOrMediaUrl(item.url)) {
           badLinkSection = badLinkSection || sec.id;
         }
       }

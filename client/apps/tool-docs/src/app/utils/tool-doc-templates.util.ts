@@ -14,7 +14,7 @@ export const TOOL_TEMPLATE_CATEGORIES: Array<{ id: ToolTemplateCategory; label: 
   { id: 'guides', label: 'Setup & Usage' },
   { id: 'evaluation', label: 'Pros, Pricing & Compare' },
   { id: 'conversion', label: 'Call to Action & FAQ' },
-  { id: 'content', label: 'Rich Content Blocks' }
+  { id: 'content', label: 'Updates & Rich Content' }
 ];
 
 export const TOOL_PLATFORM_OPTIONS: string[] = [
@@ -107,6 +107,24 @@ export const TOOL_SECTION_TEMPLATES: ToolTemplateDefinition[] = [
     })
   },
   {
+    id: 'tpl-integrations',
+    sectionType: 'integrations',
+    category: 'essentials',
+    name: 'Integrations & API',
+    shortLabel: 'Integrations',
+    description: 'Document compatible apps, plugins, webhooks, APIs, or supported import/export formats.',
+    guidance: 'Highlight what platforms connect smoothly with this tool and how data flows between them.',
+    previewStyle: 'integrations',
+    build: (uid) => ({
+      id: uid(),
+      type: 'integrations',
+      title: 'Integrations & Ecosystem',
+      integrations: [
+        { id: uid(), name: '', kind: 'native', description: '', url: '' }
+      ]
+    })
+  },
+  {
     id: 'tpl-screenshots',
     sectionType: 'screenshots',
     category: 'media',
@@ -161,6 +179,60 @@ export const TOOL_SECTION_TEMPLATES: ToolTemplateDefinition[] = [
     })
   },
   {
+    id: 'tpl-requirements',
+    sectionType: 'requirements',
+    category: 'guides',
+    name: 'System Requirements',
+    shortLabel: 'Requirements',
+    description: 'Specify supported browsers, OS versions, runtimes, hardware specs, or permissions.',
+    guidance: 'Help readers verify environment compatibility upfront by separating required specs from optional recommendations.',
+    previewStyle: 'specs',
+    build: (uid) => ({
+      id: uid(),
+      type: 'requirements',
+      title: 'Requirements & Compatibility',
+      requirements: [
+        { id: uid(), label: '', value: '', level: 'required', note: '' }
+      ]
+    })
+  },
+  {
+    id: 'tpl-shortcuts',
+    sectionType: 'shortcuts',
+    category: 'guides',
+    name: 'Shortcuts & Commands',
+    shortLabel: 'Shortcuts',
+    description: 'Share keyboard hotkeys, slash triggers, or quick CLI commands as a scannable cheat sheet.',
+    guidance: 'Separate multi-key chords with "+" (for example "Ctrl + K" or "Cmd + Shift + P") for automatic keycap formatting.',
+    previewStyle: 'shortcuts',
+    build: (uid) => ({
+      id: uid(),
+      type: 'shortcuts',
+      title: 'Shortcuts & Quick Actions',
+      shortcuts: [
+        { id: uid(), keys: '', action: '', context: '' }
+      ]
+    })
+  },
+  {
+    id: 'tpl-troubleshooting',
+    sectionType: 'troubleshooting',
+    category: 'guides',
+    name: 'Troubleshooting & Fixes',
+    shortLabel: 'Troubleshooting',
+    description: 'Pair common errors or symptoms with likely causes and verified resolution steps.',
+    guidance: 'Describe the exact symptom users recognize and lead with the fastest confirmed fix.',
+    previewStyle: 'troubleshooting',
+    build: (uid) => ({
+      id: uid(),
+      type: 'troubleshooting',
+      title: 'Troubleshooting & Common Fixes',
+      troubleshooting: [
+        { id: uid(), issue: '', cause: '', solution: '', code: '' }
+      ]
+    })
+  },
+  {
     id: 'tpl-advantages',
     sectionType: 'advantages',
     category: 'evaluation',
@@ -191,6 +263,24 @@ export const TOOL_SECTION_TEMPLATES: ToolTemplateDefinition[] = [
       title: 'Known Limitations',
       limitations: [
         { id: uid(), title: '', category: '', explanation: '' }
+      ]
+    })
+  },
+  {
+    id: 'tpl-security',
+    sectionType: 'security',
+    category: 'evaluation',
+    name: 'Privacy & Security',
+    shortLabel: 'Security & Privacy',
+    description: 'Clarify local vs. cloud processing, encryption, data retention, telemetry, and compliance.',
+    guidance: 'Be transparent about where user data lives, whether anything is logged, and supported compliance standards.',
+    previewStyle: 'security',
+    build: (uid) => ({
+      id: uid(),
+      type: 'security',
+      title: 'Security & Data Handling',
+      securityItems: [
+        { id: uid(), title: '', badge: '', detail: '', url: '' }
       ]
     })
   },
@@ -332,6 +422,24 @@ export const TOOL_SECTION_TEMPLATES: ToolTemplateDefinition[] = [
         { id: uid(), type: 'paragraph', text: '' }
       ]
     })
+  },
+  {
+    id: 'tpl-changelog',
+    sectionType: 'changelog',
+    category: 'content',
+    name: 'Changelog & Releases',
+    shortLabel: 'Changelog',
+    description: 'Document version milestones, newly shipped features, bug fixes, and breaking changes.',
+    guidance: 'Highlight what changed for users in each release and clearly flag any breaking updates.',
+    previewStyle: 'timeline',
+    build: (uid) => ({
+      id: uid(),
+      type: 'changelog',
+      title: 'Changelog & Release Notes',
+      releases: [
+        { id: uid(), version: '', date: '', kind: 'feature', summary: '', highlights: [''] }
+      ]
+    })
   }
 ];
 
@@ -357,10 +465,20 @@ export function isSectionEmpty(section: ToolDocSection): boolean {
       return !(section.videoUrl?.trim());
     case 'getting_started':
       return !(section.steps || []).some(s => s.title.trim() || s.description.trim() || s.code?.trim());
+    case 'requirements':
+      return !(section.requirements || []).some(r => r.label.trim() || r.value.trim() || r.note?.trim());
+    case 'integrations':
+      return !(section.integrations || []).some(i => i.name.trim() || i.description?.trim());
+    case 'shortcuts':
+      return !(section.shortcuts || []).some(s => s.keys.trim() || s.action.trim());
+    case 'troubleshooting':
+      return !(section.troubleshooting || []).some(t => t.issue.trim() || t.solution.trim() || t.code?.trim());
     case 'advantages':
       return !(section.bullets || []).some(b => b.trim());
     case 'limitations':
       return !(section.limitations || []).some(l => l.title.trim() || l.explanation.trim());
+    case 'security':
+      return !(section.securityItems || []).some(s => s.title.trim() || s.detail.trim());
     case 'pricing':
       return !(section.plans || []).some(p => p.name.trim() || p.priceLabel?.trim() || p.description?.trim() || p.features.some(f => f.trim()));
     case 'pros_cons':
@@ -373,6 +491,8 @@ export function isSectionEmpty(section: ToolDocSection): boolean {
       return !(section.faqs || []).some(q => q.question.trim() || q.answer.trim());
     case 'cta':
       return !(section.ctaHeadline?.trim() || section.ctaPrimaryUrl?.trim());
+    case 'changelog':
+      return !(section.releases || []).some(r => r.version.trim() || r.summary?.trim() || r.highlights.some(h => h.trim()));
     case 'custom':
       return !(section.blocks || []).some(b => {
         if (b.text?.trim() || b.url?.trim() || b.fileUrl?.trim() || b.toggleTitle?.trim()) return true;
@@ -381,5 +501,88 @@ export function isSectionEmpty(section: ToolDocSection): boolean {
         if (b.images?.some(img => img.url.trim())) return true;
         return false;
       });
+  }
+}
+
+export const LIMITATION_CATEGORY_EXAMPLES: readonly string[] = [
+  'Performance',
+  'File Size',
+  'Browser Support',
+  'Authentication',
+  'Offline Mode',
+  'Rate Limits',
+  'Concurrency',
+  'Memory Cap',
+  'Mobile UX',
+  'Security',
+  'Privacy',
+  'CORS / Network',
+  'API Quotas',
+  'Formatting',
+  'Exports',
+  'Imports',
+  'Encoding',
+  'Accessibility',
+  'Localization',
+  'Compatibility',
+  'Permissions',
+  'Pricing / Tier',
+  'Storage',
+  'Latency',
+  'Validation',
+  'CLI / Terminal',
+  'Plugins',
+  'Sync',
+  'Versioning',
+  'Known Bugs'
+];
+
+export function parseLimitationCategories(category?: string, categories?: string[]): string[] {
+  const source = Array.isArray(categories) && categories.length > 0
+    ? categories
+    : (category || '').split(',');
+  const seen = new Set<string>();
+  const result: string[] = [];
+  for (const raw of source) {
+    const clean = (raw || '').trim();
+    if (!clean) continue;
+    const key = clean.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    result.push(clean);
+  }
+  return result;
+}
+
+export const PRICING_TAG_OPTIONS: Array<{ value: string; label: string; keywords?: string }> = [
+  { value: 'Free', label: 'Free', keywords: 'free $0 zero cost public' },
+  { value: 'Freemium', label: 'Freemium', keywords: 'free tier upgrade paid limits' },
+  { value: 'Premium', label: 'Premium', keywords: 'paid pro commercial tier' },
+  { value: 'Paid', label: 'Paid', keywords: 'commercial buy purchase' },
+  { value: 'Subscription', label: 'Subscription', keywords: 'monthly annual recurring saas' },
+  { value: 'Open Source', label: 'Open Source', keywords: 'oss mit apache gpl free self hosted' },
+  { value: 'Enterprise', label: 'Enterprise', keywords: 'team org custom sla sso' },
+  { value: 'One-Time License', label: 'One-Time License', keywords: 'lifetime perpetual single payment' },
+  { value: 'Pay Per Use', label: 'Pay Per Use', keywords: 'metered usage api credits tokens' },
+  { value: 'Trial + Paid', label: 'Trial + Paid', keywords: 'free trial days pro' },
+  { value: 'Self-Hosted Free', label: 'Self-Hosted Free', keywords: 'docker self host community local' },
+  { value: 'Open Core', label: 'Open Core', keywords: 'community plus paid enterprise' },
+  { value: 'BYOK (Bring Your Own Key)', label: 'BYOK (Bring Your Own Key)', keywords: 'api key openai anthropic gemini' },
+  { value: 'Sponsorware', label: 'Sponsorware', keywords: 'github sponsors supporter early access' },
+  { value: 'Ad-Supported', label: 'Ad-Supported', keywords: 'free ads' },
+  { value: 'Beta / Early Access', label: 'Beta / Early Access', keywords: 'preview waitlist free' },
+  { value: 'Contact Sales', label: 'Contact Sales', keywords: 'custom quote' }
+];
+
+export function formatToolPricingLabel(pricing?: string, isOpenSource?: boolean): string {
+  switch ((pricing || '').toUpperCase()) {
+    case 'OPEN_SOURCE': return 'Open Source';
+    case 'FREEMIUM': return 'Freemium';
+    case 'SUBSCRIPTION': return 'Subscription';
+    case 'PAID': return 'Paid';
+    case 'CONTACT': return 'Custom Pricing';
+    case 'CUSTOM': return 'Custom';
+    case 'FREE': return isOpenSource ? 'Open Source' : 'Free';
+    default: return isOpenSource ? 'Open Source' : 'Free';
   }
 }

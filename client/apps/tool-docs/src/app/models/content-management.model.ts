@@ -31,6 +31,8 @@ export interface ToolItem {
   githubUrl?: string;
   logoUrl?: string;
   coverUrl?: string;
+  icon?: string;
+  url?: string;
   pricingType: ToolPricingType | string;
   isOpenSource: boolean;
   platforms?: string[];

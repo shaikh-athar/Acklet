@@ -4,7 +4,7 @@ import { Component, Input, ChangeDetectionStrategy, signal } from '@angular/core
 import { CommonModule } from '@angular/common';
 import { ToolDocSection } from '../../models/tool-doc.model';
 import { ToolItem } from '../../models/content-management.model';
-import { isSectionEmpty } from '../../utils/tool-doc-templates.util';
+import { formatToolPricingLabel, isSectionEmpty } from '../../utils/tool-doc-templates.util';
 import { isValidHttpOrMediaUrl } from '../../utils/tool-doc-quality.util';
 import { DocBlockRendererComponent } from '../doc-block-renderer/doc-block-renderer.component';
 import { ToolSectionPreviewComponent } from '../tool-section-preview/tool-section-preview.component';
@@ -188,15 +188,7 @@ export class ToolDocRendererComponent {
   }
 
   formatPricingLabel(pricing?: string): string {
-    switch ((pricing || '').toUpperCase()) {
-      case 'OPEN_SOURCE': return 'Open Source';
-      case 'FREEMIUM': return 'Freemium';
-      case 'SUBSCRIPTION': return 'Subscription';
-      case 'PAID': return 'Paid';
-      case 'CONTACT': return 'Custom Pricing';
-      case 'CUSTOM': return 'Custom';
-      default: return 'Free';
-    }
+    return formatToolPricingLabel(pricing);
   }
 
   scrollToSection(sectionId: string, event: Event): void {

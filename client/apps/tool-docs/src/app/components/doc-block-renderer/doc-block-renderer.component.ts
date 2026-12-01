@@ -3,7 +3,7 @@
 import { Component, Input, Output, EventEmitter, ChangeDetectionStrategy, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { DomSanitizer, SafeHtml, SafeResourceUrl } from '@angular/platform-browser';
-import { DocBlock, MediaLayout, BlockTextFormat } from '../../models/doc.model';
+import { DocBlock, MediaCropRect, MediaLayout, BlockTextFormat } from '../../models/doc.model';
 import { renderInlineHtml } from '../../utils/inline-format.util';
 import { getCodeLanguageLabel, highlightCodeHtml, resolveCodeLanguage } from '../../utils/syntax-highlight.util';
 import { DocsTooltipComponent } from '../docs-tooltip/docs-tooltip.component';
@@ -13,6 +13,48 @@ export function quantizeRotatedAspectRatio(naturalWidth: number, naturalHeight: 
   if (!naturalWidth || !naturalHeight) return '1';
   const clamped = Math.max(0.4, Math.min(2.5, Math.round((naturalHeight / naturalWidth) * 20) / 20));
   return Number(clamped.toFixed(2)).toString();
+}
+
+export function hasActiveCrop(cropRect: MediaCropRect | undefined | null): cropRect is MediaCropRect {
+  if (!cropRect) return false;
+  return (
+    cropRect.width > 0 &&
+    cropRect.height > 0 &&
+    (cropRect.x > 0.2 || cropRect.y > 0.2 || cropRect.width < 99.8 || cropRect.height < 99.8)
+  );
+}
+
+export function getMediaCropFrameStyle(block: DocBlock): Record<string, string | null> {
+  const c = block.cropRect;
+  if (!hasActiveCrop(c)) return {};
+  const natRatio = c.naturalRatio && c.naturalRatio > 0 ? c.naturalRatio : 1.5;
+  const croppedRatio = (natRatio * c.width) / c.height;
+  return {
+    aspectRatio: croppedRatio.toFixed(4),
+    height: block.heightPx ? `${block.heightPx}px` : null,
+    width: block.heightPx ? 'auto' : '100%',
+    maxWidth: '100%'
+  };
+}
+
+export function getMediaCropImgStyle(block: DocBlock): Record<string, string | null> {
+  const c = block.cropRect;
+  if (!hasActiveCrop(c)) return {};
+  const safeW = Math.max(5, c.width);
+  const safeH = Math.max(5, c.height);
+  return {
+    width: `${(10000 / safeW).toFixed(4)}%`,
+    height: `${(10000 / safeH).toFixed(4)}%`,
+    left: `${(-(c.x * 100) / safeW).toFixed(4)}%`,
+    top: `${(-(c.y * 100) / safeH).toFixed(4)}%`
+  };
+}
+
+export function getMediaRotationFlipTransform(block: DocBlock): string | null {
+  const parts: string[] = [];
+  if (block.rotation) parts.push(`rotate(${block.rotation}deg)`);
+  if (block.flipH) parts.push('scaleX(-1)');
+  return parts.length > 0 ? parts.join(' ') : null;
 }
 
 @Component({
@@ -27,6 +69,7 @@ export function quantizeRotatedAspectRatio(naturalWidth: number, naturalHeight: 
           class="docs-block-wrapper"
           [attr.data-block-id]="block.id"
           [attr.data-block-type]="block.type"
+          [attr.data-block-font]="block.fontFamily && block.fontFamily !== 'default' ? block.fontFamily : null"
           [class.docs-block-wrapper--clickable]="interactive"
           (click)="onBlockClick(block.id, $event)"
         >
@@ -279,6 +322,7 @@ export function quantizeRotatedAspectRatio(naturalWidth: number, naturalHeight: 
               [class.docs-block__media--align-left]="block.align === 'left'"
               [class.docs-block__media--align-center]="!block.align || block.align === 'center'"
               [class.docs-block__media--align-right]="block.align === 'right'"
+              [style.maxWidth.px]="block.widthPx || null"
             >
               @if (block.layout === 'two_up' || block.layout === 'three_up' || block.layout === 'gallery') {
                 <div
@@ -301,6 +345,25 @@ export function quantizeRotatedAspectRatio(naturalWidth: number, naturalHeight: 
                     </div>
                   }
                 </div>
+              } @else if (hasCrop(block)) {
+                <div
+                  class="docs-block__crop-frame docs-editor__crop-frame"
+                  [class.docs-block__image-elem--radius-sharp]="block.radius === 'sharp'"
+                  [class.docs-block__image-elem--radius-soft]="!block.radius || block.radius === 'soft'"
+                  [class.docs-block__image-elem--radius-rounded]="block.radius === 'rounded'"
+                  [class.docs-block__image-elem--radius-pill]="block.radius === 'pill'"
+                  [ngStyle]="cropFrameStyle(block)"
+                  [style.transform]="mediaTransform(block)"
+                >
+                  <img
+                    [src]="block.url"
+                    [alt]="block.alt || 'Story illustration'"
+                    loading="lazy"
+                    (load)="onMediaImageLoad(block.id, $event)"
+                    class="docs-editor__crop-img"
+                    [ngStyle]="cropImgStyle(block)"
+                  />
+                </div>
               } @else {
                 <div
                   class="docs-block__media-wrapper"
@@ -320,6 +383,9 @@ export function quantizeRotatedAspectRatio(naturalWidth: number, naturalHeight: 
                     [class.docs-block__image-elem--radius-soft]="!block.radius || block.radius === 'soft'"
                     [class.docs-block__image-elem--radius-rounded]="block.radius === 'rounded'"
                     [class.docs-block__image-elem--radius-pill]="block.radius === 'pill'"
+                    [style.height.px]="block.heightPx || null"
+                    [style.objectFit]="block.heightPx ? (block.mediaFit || 'cover') : null"
+                    [style.transform]="mediaTransform(block)"
                   />
                 </div>
               }
@@ -340,9 +406,18 @@ export function quantizeRotatedAspectRatio(naturalWidth: number, naturalHeight: 
               [class.docs-block__media--align-left]="block.align === 'left'"
               [class.docs-block__media--align-center]="!block.align || block.align === 'center'"
               [class.docs-block__media--align-right]="block.align === 'right'"
+              [style.maxWidth.px]="block.widthPx || null"
             >
               @if (block.embedType === 'youtube' || block.embedType === 'vimeo') {
-                <div class="docs-block__video-embed-box">
+                <div
+                  class="docs-block__video-embed-box"
+                  [class.docs-block__image-elem--radius-sharp]="block.radius === 'sharp'"
+                  [class.docs-block__image-elem--radius-soft]="!block.radius || block.radius === 'soft'"
+                  [class.docs-block__image-elem--radius-rounded]="block.radius === 'rounded'"
+                  [class.docs-block__image-elem--radius-pill]="block.radius === 'pill'"
+                  [style.height.px]="block.heightPx || null"
+                  [style.paddingBottom]="block.heightPx ? '0' : null"
+                >
                   <iframe
                     [src]="getEmbedUrl(block)"
                     sandbox="allow-scripts allow-same-origin allow-presentation"
@@ -360,6 +435,12 @@ export function quantizeRotatedAspectRatio(naturalWidth: number, naturalHeight: 
                   preload="metadata"
                   playsinline
                   class="docs-block__video-elem"
+                  [class.docs-block__image-elem--radius-sharp]="block.radius === 'sharp'"
+                  [class.docs-block__image-elem--radius-soft]="!block.radius || block.radius === 'soft'"
+                  [class.docs-block__image-elem--radius-rounded]="block.radius === 'rounded'"
+                  [class.docs-block__image-elem--radius-pill]="block.radius === 'pill'"
+                  [style.height.px]="block.heightPx || null"
+                  [style.objectFit]="block.heightPx ? (block.mediaFit || 'contain') : null"
                 ></video>
               }
 
@@ -495,6 +576,22 @@ export class DocBlockRendererComponent {
 
   getMediaRotatedAspectRatioBucket(blockId: string): string {
     return this.mediaRotRatioBuckets()[blockId] || '1';
+  }
+
+  hasCrop(block: DocBlock): boolean {
+    return hasActiveCrop(block.cropRect);
+  }
+
+  cropFrameStyle(block: DocBlock): Record<string, string | null> {
+    return getMediaCropFrameStyle(block);
+  }
+
+  cropImgStyle(block: DocBlock): Record<string, string | null> {
+    return getMediaCropImgStyle(block);
+  }
+
+  mediaTransform(block: DocBlock): string | null {
+    return getMediaRotationFlipTransform(block);
   }
 
   onBlockClick(blockId: string, event: MouseEvent): void {

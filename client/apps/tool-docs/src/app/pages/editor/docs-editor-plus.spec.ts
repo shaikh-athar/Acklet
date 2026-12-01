@@ -6,11 +6,14 @@ import { Injector, runInInjectionContext } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
 import { ActivatedRoute, Router } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
-import { of, throwError } from 'rxjs';
+import { of, throwError, Subject } from 'rxjs';
 import { DocsEditorComponent } from './docs-editor.component';
+import { DocsPublishPageComponent } from '../publish/docs-publish.component';
 import { DocService } from '../../services/doc.service';
+import { DocsAuthService } from '../../services/docs-auth.service';
 import { DocsToastService } from '../../services/docs-toast.service';
 import { DocsTooltipComponent } from '../../components/docs-tooltip/docs-tooltip.component';
+import { getMediaCropFrameStyle, getMediaCropImgStyle, hasActiveCrop } from '../../components/doc-block-renderer/doc-block-renderer.component';
 import { DocBlock } from '../../models/doc.model';
 
 describe('DocsEditorComponent — Round Controls, Click-to-Open Menu, Close Button & Categories', () => {
@@ -601,6 +604,52 @@ describe('DocsEditorComponent — Round Controls, Click-to-Open Menu, Close Butt
       expect(outline[2]).toEqual({ id: 'h-3', type: 'heading3', text: 'Database Details', depth: 3 });
     });
 
+    it('outline includes tool_section blocks using title or fallback type label and redirects cleanly', () => {
+      const secBlock: DocBlock = {
+        id: 'sec-outline-1',
+        type: 'tool_section',
+        toolSection: { id: 'inner-1', type: 'overview', title: 'Tool Overview' }
+      };
+      const untitledSecBlock: DocBlock = {
+        id: 'sec-outline-2',
+        type: 'tool_section',
+        toolSection: { id: 'inner-2', type: 'features', title: '' }
+      };
+      component.blocks.set([
+        secBlock,
+        { id: 'h-sub', type: 'heading2', text: 'Capabilities' },
+        untitledSecBlock
+      ]);
+
+      let outline = component.outlineHeadings();
+      expect(outline).toEqual([
+        { id: 'sec-outline-1', type: 'tool_section', text: 'Tool Overview', depth: 1 },
+        { id: 'h-sub', type: 'heading2', text: 'Capabilities', depth: 2 },
+        { id: 'sec-outline-2', type: 'tool_section', text: 'Key Features', depth: 1 }
+      ]);
+
+      // Renaming a section in-place refreshes outline after onBlockContentChange
+      secBlock.toolSection!.title = 'Architecture Summary';
+      component.onBlockContentChange();
+      outline = component.outlineHeadings();
+      expect(outline[0].text).toBe('Architecture Summary');
+
+      // Clicking outline section focuses and scrolls smoothly to block start
+      const scrollIntoViewMock = vi.fn();
+      const prevDoc = (globalThis as unknown as { document?: unknown }).document;
+      (globalThis as unknown as { document?: unknown }).document = {
+        querySelector: vi.fn((sel: string) => (sel === '[data-block-id="sec-outline-1"]' ? { scrollIntoView: scrollIntoViewMock } : null))
+      };
+      try {
+        component.scrollToBlock('sec-outline-1');
+        expect(component.activeOutlineId()).toBe('sec-outline-1');
+        expect(component.focusedBlockId()).toBe('sec-outline-1');
+        expect(scrollIntoViewMock).toHaveBeenCalledWith({ behavior: 'smooth', block: 'start' });
+      } finally {
+        (globalThis as unknown as { document?: unknown }).document = prevDoc;
+      }
+    });
+
     it('find and replace accurately updates matching block content', () => {
       component.blocks.set([
         { id: 'b-1', type: 'paragraph', text: 'The quick brown fox jumps over the lazy dog' }
@@ -1147,6 +1196,84 @@ describe('DocsEditorComponent — Round Controls, Click-to-Open Menu, Close Butt
       component.cutSelectedBlocks();
       expect(component.blocks().length).toBe(2);
       expect(component.blocks().find(b => b.id === 'b1')).toBeUndefined();
+    });
+
+    it('keyboard Ctrl+C preserves highlighted text copy and copies full block text across list/table/section blocks', async () => {
+      const { serializeDocBlocksToText } = await import('../../utils/docs-clipboard.util');
+
+      const textRepr = serializeDocBlocksToText([
+        { id: 'l1', type: 'bullet_list', items: ['Fast parsing', 'Zero uploads'] },
+        { id: 'c1', type: 'checklist', checklistItems: [{ text: 'Verify schema', checked: true }] },
+        { id: 't1', type: 'table', tableData: { headerRow: true, rows: [['Key', 'Value'], ['Mode', 'Local']] } }
+      ]);
+      expect(textRepr).toContain('- Fast parsing\n- Zero uploads');
+      expect(textRepr).toContain('- [x] Verify schema');
+      expect(textRepr).toContain('Key\tValue\nMode\tLocal');
+
+      const writeTextSpy = vi.fn().mockResolvedValue(undefined);
+      Object.assign(navigator, { clipboard: { writeText: writeTextSpy } });
+
+      component.blocks.set([
+        { id: 'l1', type: 'bullet_list', items: ['Item A', 'Item B'] }
+      ]);
+      component.selectBlock('l1');
+
+      // 1. Highlighted DOM selection must NOT be hijacked by block copy
+      vi.stubGlobal('window', {
+        isSecureContext: true,
+        getSelection: vi.fn(() => ({ isCollapsed: false, toString: () => 'Item A' }))
+      });
+      try {
+        const selCopyEvent = {
+          ctrlKey: true,
+          metaKey: false,
+          shiftKey: false,
+          altKey: false,
+          key: 'c',
+          target: { tagName: 'DIV' },
+          preventDefault: vi.fn(),
+          stopPropagation: vi.fn()
+        } as unknown as KeyboardEvent;
+        component.onBlockContainerKeyDown(selCopyEvent, component.blocks()[0], 0);
+        expect(selCopyEvent.preventDefault).not.toHaveBeenCalled();
+        expect(writeTextSpy).not.toHaveBeenCalled();
+
+        // 2. When no text is highlighted, Ctrl+C copies real list content and Ctrl+V pastes block
+        vi.stubGlobal('window', {
+          isSecureContext: true,
+          getSelection: vi.fn(() => ({ isCollapsed: true, toString: () => '' }))
+        });
+        const copyEvent = {
+          ctrlKey: true,
+          metaKey: false,
+          shiftKey: false,
+          altKey: false,
+          key: 'c',
+          target: { tagName: 'DIV' },
+          preventDefault: vi.fn(),
+          stopPropagation: vi.fn()
+        } as unknown as KeyboardEvent;
+        component.handleGlobalShortcuts(copyEvent);
+        expect(copyEvent.preventDefault).toHaveBeenCalled();
+        expect(writeTextSpy).toHaveBeenCalledWith('- Item A\n- Item B');
+
+        const pasteEvent = {
+          ctrlKey: true,
+          metaKey: false,
+          shiftKey: false,
+          altKey: false,
+          key: 'v',
+          target: { tagName: 'DIV' },
+          preventDefault: vi.fn(),
+          stopPropagation: vi.fn()
+        } as unknown as KeyboardEvent;
+        component.handleGlobalShortcuts(pasteEvent);
+        expect(pasteEvent.preventDefault).toHaveBeenCalled();
+        expect(component.blocks().length).toBe(2);
+        expect(component.blocks()[1].items).toEqual(['Item A', 'Item B']);
+      } finally {
+        vi.unstubAllGlobals();
+      }
     });
   });
 
@@ -2448,6 +2575,648 @@ describe('DocsEditorComponent — Round Controls, Click-to-Open Menu, Close Butt
       } finally {
         (globalThis as unknown as { document?: unknown }).document = prevDoc;
       }
+    });
+
+    it('supports granular undo and redo within modular tool sections without deleting the whole section', () => {
+      component.blocks.set([{ id: 'p0', type: 'paragraph', text: 'Intro' }]);
+      component.undoStack = [];
+      component.redoStack = [];
+
+      // Insert an Overview section block
+      component.pushHistorySnapshot();
+      component.blocks.set([
+        { id: 'p0', type: 'paragraph', text: 'Intro' },
+        {
+          id: 'sec1',
+          type: 'tool_section',
+          sectionData: { id: 'sec1', type: 'overview', title: 'Overview', summary: '' }
+        }
+      ]);
+
+      // Simulate typing summary inside section (field A)
+      const summaryField = { id: 'summary-input' } as unknown as HTMLElement;
+      component.onToolSectionTyping(summaryField);
+      component.blocks()[1].sectionData!.summary = 'First summary';
+
+      // Simulate attaching an uploaded image inside the section (discrete edit)
+      component.pushHistorySnapshot();
+      component.blocks()[1].sectionData!.overviewMediaUrl = '/api/v1/docs/media/shot.png';
+      component.blocks()[1].sectionData!.overviewMediaType = 'image';
+
+      // Undo #1 removes only the attached image while keeping the section & summary
+      component.undo();
+      expect(component.blocks().length).toBe(2);
+      expect(component.blocks()[1].type).toBe('tool_section');
+      expect(component.blocks()[1].sectionData?.summary).toBe('First summary');
+      expect(component.blocks()[1].sectionData?.overviewMediaUrl).toBeUndefined();
+
+      // Undo #2 reverts only the summary edit while still keeping the section block
+      component.undo();
+      expect(component.blocks().length).toBe(2);
+      expect(component.blocks()[1].sectionData?.summary).toBe('');
+
+      // Redo restores summary then attached image step-by-step
+      component.redo();
+      expect(component.blocks()[1].sectionData?.summary).toBe('First summary');
+      expect(component.blocks()[1].sectionData?.overviewMediaUrl).toBeUndefined();
+
+      component.redo();
+      expect(component.blocks()[1].sectionData?.overviewMediaUrl).toBe('/api/v1/docs/media/shot.png');
+    });
+
+    it('exposes Font Style dropdown on text selection, updates block font with undo support, and animates close', () => {
+      const h1: DocBlock = { id: 'h1', type: 'heading1', text: 'Architecture & Technical Appendix' };
+      const codeBlk: DocBlock = { id: 'c1', type: 'code', text: 'const x = 1;', codeLanguage: 'typescript' };
+      component.blocks.set([h1, codeBlk]);
+      component.undoStack = [];
+      component.redoStack = [];
+
+      // Simulate selecting text in Heading 1
+      component.onTextSelect({
+        target: {
+          selectionStart: 0,
+          selectionEnd: 12,
+          getBoundingClientRect: () => ({ top: 180, bottom: 220, left: 200, width: 400 })
+        }
+      } as unknown as Event, 'h1');
+
+      expect(component.activeRightSidebar()).toBe('selection');
+      expect(component.canCustomizeSelectionFont()).toBe(true);
+      expect(component.selectedBlockFont()).toBe('default');
+      expect(component.fontStyleOptions.map(o => o.value)).toEqual([
+        'default',
+        'sans',
+        'serif',
+        'geist',
+        'instrument',
+        'classic-serif',
+        'mono',
+        'geist-mono'
+      ]);
+
+      // Toggle dropdown open -> apply 'geist' -> animates menu close while keeping selection sidebar open
+      component.toggleFontMenu();
+      expect(component.showFontMenu()).toBe(true);
+      expect(component.isFontMenuClosing()).toBe(false);
+
+      component.applySelectedBlockFont('geist');
+      expect(component.blocks()[0].fontFamily).toBe('geist');
+      expect(component.selectedBlockFontOption().label).toBe('Geist');
+      expect(component.isFontMenuClosing()).toBe(true);
+      expect(component.activeRightSidebar()).toBe('selection');
+
+      vi.advanceTimersByTime(175);
+      expect(component.showFontMenu()).toBe(false);
+      expect(component.isFontMenuClosing()).toBe(false);
+
+      // Reset to default removes override; Undo restores 'geist'
+      component.applySelectedBlockFont('default');
+      expect(component.blocks()[0].fontFamily).toBeUndefined();
+      component.undo();
+      expect(component.blocks()[0].fontFamily).toBe('geist');
+
+      // Code blocks do not allow arbitrary non-mono font style overrides
+      component.onTextSelect({
+        target: {
+          selectionStart: 0,
+          selectionEnd: 5,
+          getBoundingClientRect: () => ({ top: 260, bottom: 300, left: 200, width: 400 })
+        }
+      } as unknown as Event, 'c1');
+      expect(component.canCustomizeSelectionFont()).toBe(false);
+    });
+
+    it('keeps left outline tree closed by default and animates open/close with topic & section metadata', () => {
+      component.title.set('JSONLens Deep Dive');
+      component.blocks.set([
+        { id: 'h-intro', type: 'heading1', text: 'Introduction' },
+        {
+          id: 'sec-faq',
+          type: 'tool_section',
+          toolSection: { id: 'inner-faq', type: 'faq', title: 'Common Questions' }
+        }
+      ]);
+
+      // Hidden by default until the list-tree trigger button is clicked
+      expect(component.outlineOpen()).toBe(false);
+      expect(component.isOutlineClosing()).toBe(false);
+      expect(component.outlineSectionTypeLabel('sec-faq')).toBe('FAQ');
+
+      // Open animates in and exposes headings + sections
+      component.openOutline();
+      expect(component.outlineOpen()).toBe(true);
+      expect(component.isOutlineClosing()).toBe(false);
+      expect(component.outlineHeadings().map(h => h.text)).toEqual(['Introduction', 'Common Questions']);
+
+      // Selecting topic root resets active heading
+      component.activeOutlineId.set('sec-faq');
+      component.scrollOutlineToTop();
+      expect(component.activeOutlineId()).toBeNull();
+
+      // Close icon triggers animated slide-out before unmounting
+      component.closeOutline();
+      expect(component.outlineOpen()).toBe(true);
+      expect(component.isOutlineClosing()).toBe(true);
+
+      component.onOutlineAnimationEnd({} as AnimationEvent);
+      expect(component.outlineOpen()).toBe(false);
+      expect(component.isOutlineClosing()).toBe(false);
+    });
+
+    it('shows animated between-section prompt only in valid inter-block gaps and activates full-page tail editor on click', () => {
+      const sec1: DocBlock = {
+        id: 'sec-1',
+        type: 'tool_section',
+        toolSection: { id: 's1', type: 'features', title: 'Capabilities & Features' }
+      };
+      const sec2: DocBlock = {
+        id: 'sec-2',
+        type: 'tool_section',
+        toolSection: { id: 's2', type: 'use_cases', title: 'Use Cases Cards' }
+      };
+      component.blocks.set([sec1, sec2]);
+      component.undoStack = [];
+      component.redoStack = [];
+
+      // Top & between-section prompt shown; bottom after final section is open tail canvas (false)
+      expect(component.shouldShowBetweenPrompt(0, 'top')).toBe(true);
+      expect(component.shouldShowBetweenPrompt(0, 'bottom')).toBe(true);
+      expect(component.shouldShowBetweenPrompt(1, 'bottom')).toBe(false);
+
+      // Clicking "Click to add content here" between sec-1 and sec-2 inserts a live paragraph editor at index 1
+      component.insertEditorBlockAt(1);
+      expect(component.blocks().length).toBe(3);
+      const inserted = component.blocks()[1];
+      expect(inserted.type).toBe('paragraph');
+      expect(component.focusedBlockId()).toBe(inserted.id);
+      expect(component.lastInsertedEditorBlockId()).toBe(inserted.id);
+      expect(component.lastCaret()).toEqual({ blockId: inserted.id, start: 0, end: 0 });
+
+      // While an empty paragraph sits between sections, redundant adjacent between-prompts stay hidden
+      expect(component.shouldShowBetweenPrompt(0, 'bottom')).toBe(false);
+      expect(component.shouldShowBetweenPrompt(1, 'bottom')).toBe(false);
+
+      vi.advanceTimersByTime(350);
+      expect(component.lastInsertedEditorBlockId()).toBeNull();
+
+      // Inserted block supports inline formatting and markdown Space shortcuts identically to any editor block
+      inserted.text = 'Hello world';
+      expect(component.shouldShowBetweenPrompt(0, 'bottom')).toBe(true);
+      expect(component.shouldShowBetweenPrompt(1, 'bottom')).toBe(true);
+
+      component.onTextSelect({
+        target: {
+          selectionStart: 0,
+          selectionEnd: 5,
+          getBoundingClientRect: () => ({ top: 200, bottom: 230, left: 200, width: 300 })
+        }
+      } as unknown as Event, inserted.id);
+      component.applyFormat('bold');
+      expect(component.blocks()[1].formats).toEqual([{ start: 0, end: 5, type: 'bold' }]);
+
+      // Space after '#' converts the inserted paragraph into heading1 cleanly
+      component.blocks()[1].text = '#';
+      component.onBlockKeyDown(inserted.id, 1, {
+        key: ' ',
+        preventDefault: vi.fn(),
+        target: { selectionStart: 1, selectionEnd: 1, value: '#' }
+      } as unknown as KeyboardEvent);
+      expect(component.blocks()[1].type).toBe('heading1');
+      expect(component.blocks()[2].id).toBe('sec-2');
+
+      // Undo reverts back cleanly
+      component.undo();
+      expect(component.blocks()[1].type).toBe('paragraph');
+
+      // Bottom + quick toolbar "Add text" option inserts a new live paragraph line after active section and closes menu
+      component.openPlusMenu('sec-1');
+      expect(component.activePlusBlockId()).toBe('sec-1');
+      component.insertTextBlockFromQuickToolbar('sec-1');
+      expect(component.activePlusBlockId()).toBeNull();
+      expect(component.blocks()[1].type).toBe('paragraph');
+      expect(component.focusedBlockId()).toBe(component.blocks()[1].id);
+
+      // Clicking empty space below the last section creates + focuses a trailing paragraph, and subsequent clicks reuse it
+      component.blocks.set([sec1, sec2]);
+      component.focusedBlockId.set('sec-1');
+      component.onCanvasTailClick();
+      expect(component.blocks().length).toBe(3);
+      const tailBlock = component.blocks()[2];
+      expect(tailBlock.type).toBe('paragraph');
+      expect(component.focusedBlockId()).toBe(tailBlock.id);
+      expect(component.isTrailingBlockFocusedEmptyParagraph()).toBe(true);
+
+      // Clicking tail space again when focus moved away re-focuses the existing trailing empty paragraph without duplicating it
+      component.focusedBlockId.set('sec-2');
+      expect(component.isTrailingBlockFocusedEmptyParagraph()).toBe(false);
+      component.onCanvasTailClick();
+      expect(component.blocks().length).toBe(3);
+      expect(component.focusedBlockId()).toBe(tailBlock.id);
+      expect(component.lastCaret()).toEqual({ blockId: tailBlock.id, start: 0, end: 0 });
+
+      // Clicking empty space below a non-empty paragraph appends a new live paragraph ready to type
+      tailBlock.text = 'Finished line';
+      component.onCanvasTailClick();
+      expect(component.blocks().length).toBe(4);
+      expect(component.blocks()[3].type).toBe('paragraph');
+      expect(component.blocks()[3].text).toBe('');
+      expect(component.focusedBlockId()).toBe(component.blocks()[3].id);
+    });
+  });
+
+  describe('Drag & Drop Resources & Live Drop Target Indicator', () => {
+    it('shows context-aware drop indicator during dragover and clears on dragleave or dragend', () => {
+      const sec1: DocBlock = {
+        id: 'sec-1',
+        type: 'tool_section',
+        toolSection: { id: 's1', type: 'features', title: 'Features' }
+      };
+      const tailEmpty: DocBlock = { id: 'p-tail', type: 'paragraph', text: '' };
+      component.blocks.set([sec1, tailEmpty]);
+
+      const dtImg = {
+        types: ['Files'],
+        items: [{ kind: 'file', type: 'image/png' }],
+        files: [],
+        dropEffect: 'none'
+      } as unknown as DataTransfer;
+
+      const dragOverEvent = {
+        dataTransfer: dtImg,
+        clientY: 400,
+        preventDefault: vi.fn()
+      } as unknown as DragEvent;
+
+      component.onCanvasDragOver(dragOverEvent);
+      expect(dragOverEvent.preventDefault).toHaveBeenCalled();
+      expect(dtImg.dropEffect).toBe('copy');
+      expect(component.dropHintLabel()).toBe('Drop image here');
+      // Clamped right before trailing empty paragraph so order stays clean
+      expect(component.dropInsertIndex()).toBe(1);
+
+      const dtMultiVideo = {
+        types: ['Files'],
+        items: [
+          { kind: 'file', type: 'video/mp4' },
+          { kind: 'file', type: 'video/webm' }
+        ],
+        files: []
+      } as unknown as DataTransfer;
+      expect(component.resolveDropHintLabel(dtMultiVideo)).toBe('Drop 2 videos here');
+      expect(component.resolveDropHintLabel({ types: ['text/uri-list'], items: [], files: [] } as unknown as DataTransfer))
+        .toBe('Drop link or media here');
+
+      component.onWindowDragEnd();
+      expect(component.dropInsertIndex()).toBeNull();
+    });
+
+    it('drops multiple images and video files at exact index and uploads via DocService', async () => {
+      const docService = injector.get(DocService);
+      component.docId.set('doc-123');
+      const uploadImageSpy = vi.spyOn(docService, 'uploadImage').mockReturnValue(of({
+        id: 'img-1',
+        url: 'https://cdn.example.com/shot.png',
+        filename: 'shot.png',
+        originalFilename: 'shot.png',
+        mediaType: 'image/png',
+        sizeBytes: 1200
+      }));
+      const uploadVideoSpy = vi.spyOn(docService, 'uploadVideo').mockReturnValue(of({
+        id: 'vid-1',
+        url: 'https://cdn.example.com/demo.mp4',
+        filename: 'demo.mp4',
+        originalFilename: 'demo.mp4',
+        mediaType: 'video/mp4',
+        sizeBytes: 4200
+      }));
+
+      const sec1: DocBlock = {
+        id: 'sec-1',
+        type: 'tool_section',
+        toolSection: { id: 's1', type: 'features', title: 'Features' }
+      };
+      const sec2: DocBlock = {
+        id: 'sec-2',
+        type: 'tool_section',
+        toolSection: { id: 's2', type: 'use_cases', title: 'Use Cases' }
+      };
+      component.blocks.set([sec1, sec2]);
+
+      const imgFile = new File(['pngbytes'], 'shot.png', { type: 'image/png' });
+      const vidFile = new File(['mp4bytes'], 'demo.mp4', { type: 'video/mp4' });
+      const dt = {
+        types: ['Files'],
+        files: [imgFile, vidFile],
+        getData: vi.fn().mockReturnValue('')
+      } as unknown as DataTransfer;
+
+      await component.handleDroppedDataTransfer(dt, 1);
+
+      const blocks = component.blocks();
+      expect(blocks[0].id).toBe('sec-1');
+      expect(blocks[1].type).toBe('image');
+      expect(blocks[1].url).toBe('https://cdn.example.com/shot.png');
+      expect(blocks[2].type).toBe('video');
+      expect(blocks[2].url).toBe('https://cdn.example.com/demo.mp4');
+      expect(blocks[2].embedType).toBe('upload');
+      expect(blocks[3].id).toBe('sec-2');
+      expect(uploadImageSpy).toHaveBeenCalledTimes(1);
+      expect(uploadVideoSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('drops code, markdown, and binary attachment files accurately', async () => {
+      component.blocks.set([{ id: 'b1', type: 'paragraph', text: 'Intro' }]);
+
+      const jsonFile = new File(['{"ok":true}'], 'config.json', { type: 'application/json' });
+      (jsonFile as unknown as { text: () => Promise<string> }).text = vi.fn().mockResolvedValue('{"ok":true}');
+
+      const mdFile = new File(['# Overview\n\nBody paragraph'], 'notes.md', { type: 'text/markdown' });
+      (mdFile as unknown as { text: () => Promise<string> }).text = vi.fn().mockResolvedValue('# Overview\n\nBody paragraph');
+
+      const pdfFile = new File(['%PDF-1.4'], 'spec.pdf', { type: 'application/pdf' });
+
+      const dt = {
+        types: ['Files'],
+        files: [jsonFile, mdFile, pdfFile],
+        getData: vi.fn().mockReturnValue('')
+      } as unknown as DataTransfer;
+
+      await component.handleDroppedDataTransfer(dt, 1);
+
+      const list = component.blocks();
+      expect(list[1].type).toBe('code');
+      expect(list[1].codeLanguage).toBe('json');
+      expect(list[1].text).toBe('{"ok":true}');
+      expect(list[2].type).toBe('heading1');
+      expect(list[2].text).toBe('Overview');
+      expect(list[3].type).toBe('paragraph');
+      expect(list[3].text).toBe('Body paragraph');
+      expect(list[4].type).toBe('file');
+      expect(list[4].fileName).toBe('spec.pdf');
+    });
+
+    it('drops YouTube video URLs, direct image URLs, and enriches web resource URLs cleanly', async () => {
+      const docService = injector.get(DocService);
+      vi.spyOn(docService, 'resolveUrlPreview').mockReturnValue(of({
+        url: 'https://acklet.com/tools/jsonlens',
+        directImage: false,
+        blockedLocal: false,
+        title: 'JSONLens Workspace',
+        description: 'Inspect and format JSON instantly.'
+      }));
+
+      component.blocks.set([{ id: 'b1', type: 'paragraph', text: 'Start' }]);
+
+      const dt = {
+        types: ['text/uri-list'],
+        files: [],
+        getData: (type: string) =>
+          type === 'text/uri-list'
+            ? [
+                '# comment',
+                'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+                'https://example.com/diagram.webp',
+                'https://acklet.com/tools/jsonlens'
+              ].join('\n')
+            : ''
+      } as unknown as DataTransfer;
+
+      await component.handleDroppedDataTransfer(dt, 1);
+
+      const list = component.blocks();
+      expect(list[1].type).toBe('video');
+      expect(list[1].embedType).toBe('youtube');
+      expect(list[1].embedId).toBe('dQw4w9WgXcQ');
+      expect(list[2].type).toBe('image');
+      expect(list[2].url).toBe('https://example.com/diagram.webp');
+      expect(list[3].type).toBe('link_card');
+      expect(list[3].linkTitle).toBe('JSONLens Workspace');
+      expect(list[3].linkDescription).toBe('Inspect and format JSON instantly.');
+    });
+  });
+
+  describe('Image & Video Sizing, Fit, Flip & Image-Only Crop', () => {
+    it('cycles width and height presets in one button click for both images and videos alongside fit, flip, and reset', () => {
+      const imgBlock: DocBlock = {
+        id: 'img-1',
+        type: 'image',
+        url: 'https://example.com/tall-bridge.jpg',
+        layout: 'full'
+      };
+      const vidBlock: DocBlock = {
+        id: 'vid-1',
+        type: 'video',
+        url: 'https://example.com/demo.mp4',
+        embedType: 'upload',
+        layout: 'inset'
+      };
+      component.blocks.set([imgBlock, vidBlock]);
+      component.undoStack = [];
+      component.redoStack = [];
+
+      // Cycle Height presets repeatedly with a single button handler (Auto -> 240 -> 360 -> 480 -> 600 -> Auto)
+      component.cycleMediaHeight('img-1');
+      expect(component.blocks()[0].heightPx).toBe(240);
+      component.cycleMediaHeight('img-1');
+      expect(component.blocks()[0].heightPx).toBe(360);
+      component.cycleMediaHeight('img-1');
+      expect(component.blocks()[0].heightPx).toBe(480);
+      component.cycleMediaHeight('img-1');
+      expect(component.blocks()[0].heightPx).toBe(600);
+      component.cycleMediaHeight('img-1');
+      expect(component.blocks()[0].heightPx).toBeUndefined();
+
+      // Flip, fit, and Width cycle
+      component.flipImageHorizontal('img-1');
+      component.cycleMediaFit('img-1');
+      component.cycleBlockLayout('img-1');
+      const updatedImg = component.blocks()[0];
+      expect(updatedImg.flipH).toBe(true);
+      expect(updatedImg.mediaFit).toBe('contain');
+      expect(updatedImg.layout).toBe('inset');
+      expect(updatedImg.widthPx).toBeUndefined();
+
+      // Custom dragged height snaps to next larger preset on click
+      component.blocks.update(list => list.map(b => (b.id === 'vid-1' ? { ...b, widthPx: 640, heightPx: 300 } : b)));
+      component.cycleMediaHeight('vid-1');
+      expect(component.blocks()[1].heightPx).toBe(360);
+      component.cycleMediaFit('vid-1');
+      expect(component.blocks()[1].mediaFit).toBe('cover');
+
+      component.resetMediaSize('vid-1', 'all');
+      const updatedVid = component.blocks()[1];
+      expect(updatedVid.widthPx).toBeUndefined();
+      expect(updatedVid.heightPx).toBeUndefined();
+    });
+
+    it('supports interactive image crop with Save, Discard, Aspect presets, Reset, and blocks Crop on video', () => {
+      const imgBlock: DocBlock = {
+        id: 'img-crop',
+        type: 'image',
+        url: 'https://example.com/photo.jpg',
+        layout: 'inset'
+      };
+      const vidBlock: DocBlock = {
+        id: 'vid-nocrop',
+        type: 'video',
+        url: 'https://example.com/clip.mp4',
+        embedType: 'upload',
+        layout: 'inset'
+      };
+      component.blocks.set([imgBlock, vidBlock]);
+
+      // Video must never enter crop mode
+      component.startImageCrop('vid-nocrop');
+      expect(component.croppingBlockId()).toBeNull();
+
+      // Open image crop mode
+      component.startImageCrop('img-crop');
+      expect(component.croppingBlockId()).toBe('img-crop');
+      expect(component.cropDraftRect()).toMatchObject({ x: 0, y: 0, width: 100, height: 100 });
+
+      // Apply 1:1 aspect preset & discard does not mutate block
+      component.setCropAspectPreset('1:1');
+      expect(component.cropAspectPreset()).toBe('1:1');
+      component.discardImageCrop();
+      expect(component.croppingBlockId()).toBeNull();
+      expect(component.blocks()[0].cropRect).toBeUndefined();
+
+      // Re-open, adjust draft crop, and save
+      component.startImageCrop('img-crop');
+      component.cropDraftRect.set({
+        x: 10,
+        y: 25,
+        width: 80,
+        height: 50,
+        naturalRatio: 0.5,
+        aspect: 'free'
+      });
+      component.saveImageCrop();
+      expect(component.croppingBlockId()).toBeNull();
+      const croppedBlock = component.blocks()[0];
+      expect(hasActiveCrop(croppedBlock.cropRect)).toBe(true);
+      expect(getMediaCropFrameStyle(croppedBlock)).toMatchObject({
+        aspectRatio: '0.8000',
+        width: '100%'
+      });
+      expect(getMediaCropImgStyle(croppedBlock)).toEqual({
+        width: '125.0000%',
+        height: '200.0000%',
+        left: '-12.5000%',
+        top: '-50.0000%'
+      });
+
+      // Undo restores pre-crop state cleanly
+      component.undo();
+      expect(component.blocks()[0].cropRect).toBeUndefined();
+
+      // Full reset crop + save removes cropRect cleanly
+      component.startImageCrop('img-crop');
+      component.resetCropDraft();
+      component.saveImageCrop();
+      expect(component.blocks()[0].cropRect).toBeUndefined();
+    });
+  });
+
+  describe('UX Audit Refinements — Loading, Publish Sync, Shortcuts & Publish Workbench', () => {
+    it('tracks initial loading and recoverable load errors in DocsEditorComponent and removes obsolete shortcuts', () => {
+      // Obsolete slash/emoji triggers are absent while real active shortcuts are listed
+      const allLabels = component.shortcutGroups.flatMap(g => g.items.map(i => i.label));
+      const allKeys = component.shortcutGroups.flatMap(g => g.items.map(i => i.keys));
+      expect(allLabels).not.toContain('Slash Commands');
+      expect(allLabels).not.toContain('Emoji Picker');
+      expect(allKeys).not.toContain('/');
+      expect(allKeys).not.toContain(':');
+      expect(allKeys).toContain('Ctrl+F');
+      expect(allLabels).toContain('Move Block Up / Down');
+
+      // Failed document load sets loadError and retryLoadDocument recovers cleanly
+      component.docId.set('doc-retry');
+      const getDocSpy = vi.spyOn((component as any).docService, 'getDocument')
+        .mockReturnValueOnce(throwError(() => ({ error: { message: 'Temporary outage' } })))
+        .mockReturnValueOnce(of({
+          id: 'doc-retry',
+          title: 'Recovered Story',
+          status: 'DRAFT',
+          version: 3,
+          blocks: [{ id: 'b1', type: 'paragraph', text: 'Body text' }]
+        }));
+
+      (component as any).loadDocument('doc-retry');
+      expect(component.isInitialLoading()).toBe(false);
+      expect(component.loadError()).toContain('Temporary outage');
+
+      component.retryLoadDocument();
+      expect(getDocSpy).toHaveBeenCalledTimes(2);
+      expect(component.loadError()).toBeNull();
+      expect(component.title()).toBe('Recovered Story');
+    });
+
+    it('goToPublish creates a draft for unsaved stories and flushes dirty edits before navigating', () => {
+      const routerSpy = vi.spyOn((component as any).router, 'navigate');
+      const createSpy = vi.spyOn((component as any).docService, 'createDocument')
+        .mockReturnValue(of({ id: 'new-doc-77', version: 1 }));
+      const saveSpy = vi.spyOn((component as any).docService, 'saveBlocks')
+        .mockReturnValue(of({ id: 'new-doc-77', version: 2 }));
+
+      // Brand-new unsaved story at /new creates draft + saves before navigating
+      component.docId.set('');
+      component.title.set('Fresh Story');
+      component.blocks.set([{ id: 'b1', type: 'paragraph', text: 'Hello world' }]);
+      component.goToPublish();
+
+      expect(createSpy).toHaveBeenCalled();
+      expect(saveSpy).toHaveBeenCalledWith('new-doc-77', expect.objectContaining({ title: 'Fresh Story' }));
+      expect(routerSpy).toHaveBeenCalledWith(['/write', 'new-doc-77', 'publish']);
+
+      // Existing dirty story flushes save before navigating
+      saveSpy.mockClear();
+      routerSpy.mockClear();
+      component.saveState.set('dirty');
+      component.goToPublish();
+      expect(saveSpy).toHaveBeenCalledTimes(1);
+      expect(component.saveState()).toBe('saved');
+      expect(routerSpy).toHaveBeenCalledWith(['/write', 'new-doc-77', 'publish']);
+    });
+
+    it('DocsPublishPageComponent shows loading/retry recovery, dynamic reading time, and accurate badge state', () => {
+      const doc$ = new Subject<any>();
+      const getDocumentMock = vi.fn().mockReturnValueOnce(doc$.asObservable());
+      const publishInjector = Injector.create({
+        providers: [
+          { provide: ActivatedRoute, useValue: { snapshot: { paramMap: { get: () => 'doc-pub-1' } } } },
+          { provide: Router, useValue: { navigate: vi.fn() } },
+          { provide: DocService, useValue: { getDocument: getDocumentMock } },
+          { provide: DocsAuthService, useValue: { currentUser: () => ({ displayName: 'Atharva' }) } },
+          { provide: DocsToastService, useValue: { error: vi.fn(), success: vi.fn() } }
+        ]
+      });
+
+      const publishCmp = runInInjectionContext(publishInjector, () => new DocsPublishPageComponent());
+      publishCmp.ngOnInit();
+      expect(publishCmp.isLoading()).toBe(true);
+
+      // Network failure sets retryable loadError instead of silently redirecting
+      doc$.error({ error: { message: 'Service unavailable' } });
+      expect(publishCmp.isLoading()).toBe(false);
+      expect(publishCmp.loadError()).toContain('Service unavailable');
+
+      // Retry loads published story and computes realistic reading time (~450 words -> 3 min read)
+      const longBody = Array.from({ length: 450 }, () => 'word').join(' ');
+      getDocumentMock.mockReturnValueOnce(of({
+        id: 'doc-pub-1',
+        slug: 'my-published-story',
+        title: 'Published Guide',
+        summary: 'Short intro',
+        status: 'PUBLISHED',
+        blocks: [{ id: 'p1', type: 'paragraph', text: longBody }]
+      }));
+
+      publishCmp.retryLoad();
+      expect(publishCmp.isLoading()).toBe(false);
+      expect(publishCmp.loadError()).toBeNull();
+      expect(publishCmp.isPublished()).toBe(true);
+      expect(publishCmp.estimatedReadTime()).toBe('3 min read');
     });
   });
 });

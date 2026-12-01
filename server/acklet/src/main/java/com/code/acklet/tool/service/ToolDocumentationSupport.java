@@ -31,14 +31,20 @@ public class ToolDocumentationSupport {
             "screenshots",
             "video_demo",
             "getting_started",
+            "requirements",
+            "integrations",
+            "shortcuts",
+            "troubleshooting",
             "advantages",
             "limitations",
+            "security",
             "pricing",
             "pros_cons",
             "alternatives",
             "comparison_table",
             "faq",
             "cta",
+            "changelog",
             "custom"
     );
 
@@ -102,6 +108,7 @@ public class ToolDocumentationSupport {
                 String key = entry.getKey();
                 JsonNode val = entry.getValue();
                 if (val.isTextual() && (key.equalsIgnoreCase("url")
+                        || key.equalsIgnoreCase("logoUrl")
                         || key.equalsIgnoreCase("videoUrl")
                         || key.equalsIgnoreCase("embedUrl")
                         || key.equalsIgnoreCase("ctaUrl")
@@ -127,7 +134,12 @@ public class ToolDocumentationSupport {
             return "";
         }
         String trimmed = rawUrl.trim();
-        if (trimmed.startsWith("/api/v1/tools/media/") || trimmed.startsWith("/api/v1/docs/media/") || trimmed.startsWith("#")) {
+        if (trimmed.startsWith("/api/v1/tools/media/")
+                || trimmed.startsWith("/api/v1/docs/media/")
+                || trimmed.startsWith("/tools/")
+                || trimmed.startsWith("/docs/")
+                || trimmed.startsWith("/assets/")
+                || trimmed.startsWith("#")) {
             return trimmed;
         }
         try {

@@ -8,11 +8,12 @@ import { Subject } from 'rxjs';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { DocService } from '../../services/doc.service';
 import { DocDocument, DocStatus, DocSort, DocumentQueryParams } from '../../models/doc.model';
+import { TdbSelectComponent, TdbSelectOption } from '../../components/tdb-select/tdb-select.component';
 
 @Component({
   selector: 'app-docs-dashboard',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, FormsModule, RouterLink, TdbSelectComponent],
   template: `
     <div class="docs-app docs-page docs-page--stories">
       <div class="docs-stories-workspace">
@@ -106,17 +107,16 @@ import { DocDocument, DocStatus, DocSort, DocumentQueryParams } from '../../mode
               </button>
             </div>
 
-            <!-- Sort Select Dropdown -->
-            <select
-              class="docs-select docs-select--sort"
-              [ngModel]="sortOption()"
-              (ngModelChange)="onSortChange($event)"
-              aria-label="Sort documents"
-            >
-              <option value="last_modified">Last modified</option>
-              <option value="title_asc">Title A-Z</option>
-              <option value="published_at">Published date</option>
-            </select>
+            <!-- Sort Dropdown -->
+            <div style="min-width: 165px;">
+              <tdb-select
+                [options]="sortOptions"
+                [value]="sortOption()"
+                (valueChange)="onSortChange($any($event))"
+                [compact]="true"
+                ariaLabel="Sort documents"
+              />
+            </div>
           </div>
         </div>
 
@@ -362,6 +362,11 @@ export class DocsDashboardComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
 
   readonly Math = Math;
+  readonly sortOptions: TdbSelectOption[] = [
+    { value: 'last_modified', label: 'Last modified' },
+    { value: 'title_asc', label: 'Title A-Z' },
+    { value: 'published_at', label: 'Published date' }
+  ];
 
   searchQuery = '';
   private searchSubject = new Subject<string>();

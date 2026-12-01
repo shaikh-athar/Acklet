@@ -164,3 +164,27 @@ cd server/acklet
 - Image/video uploads (`uploadToolMedia`) require an existing saved tool draft (`isExisting() === true`), so new unsaved drafts prompt or auto-create a draft on first Save before file upload controls appear.
 - Legacy portal pages (`client/src/app/pages/tool-detail/tool-detail.ts` and `workspace/tools/tool-manage/tool-manage.ts`) live in the frozen `acklet-portal` surface and were left untouched per surface-isolation rules; unifying them onto `/t/:slug` is a future cross-surface cleanup.
 - Tool entity currently uses optimistic `docVersion` concurrency without a separate multi-version rollback table for `docSections` revision history (only draft vs. frozen `published_doc_snapshot` is stored).
+
+---
+
+## 11. UX Audit & Refinement Summary
+
+A full UI/UX audit and staged polish pass was completed across the Modular Tool Documentation Builder (`docs-tool-editor.component.ts`, `tool-section-editor.component.ts`, `tool-template-library.component.ts`), the Stories Editor (`docs-editor.component.ts`), and the Story Publish Workbench (`docs-publish.component.ts`):
+
+### Key Audit Findings & Fixes
+1. **Initial Loading Skeletons & Inline Error Recovery**
+   - Added shared `.docs-load-error` and `.docs-skeleton__line--title` styles (`styles/components/skeleton.css`) alongside `isInitialLoading` / `loadError` signals in `DocsToolEditorComponent`, `DocsEditorComponent`, and `DocsPublishPageComponent`.
+   - Opening `/tools-admin/:slug`, `/write/:docId`, or `/write/:docId/publish` renders structured layout skeletons while fetching instead of flashing empty-state CTAs or blank fields, and exposes inline **Retry** + navigation escape buttons on fetch failure instead of silent failures or abrupt redirects.
+2. **Safe Story Publish Transition & Draft Replay Fix**
+   - Updated `DocsEditorComponent.goToPublish()` to create a draft when `!docId()`, flush unsaved/errored block changes (`saveBlocks`) prior to route transition, and disable duplicate clicks via `isPreparingPublish()`.
+   - Switched `DocsEditorComponent.ensureDraftCreated()` to `ReplaySubject<string>(1)` so callers subscribing when `createDocument` resolves synchronously receive the created `docId` reliably.
+3. **Publish Workbench Visual & Metadata Accuracy**
+   - Fixed `DocsPublishPageComponent` status badge class binding (`docs-badge--published` vs. `docs-badge--draft`) and replaced hardcoded `'1 min read'` with a live `estimatedReadTime` computation across title, blocks, and legacy sections.
+4. **Content Simplification & Contextual Guidance**
+   - Simplified verbose panel descriptions, redundant `(Optional)` labels (preserving `*` on required fields), repetitive feed/SEO explanations, and essay-length placeholders across Tool Info, Story Publish settings, Embed/Alt/Poster modals, and Template Library.
+   - Topbar navigation tabs in `DocsToolEditorComponent` shortened to `Tool Info`, `Builder (n)`, and `Preview` with horizontal overflow scrolling (`tool-builder.css`) so tabs stay single-line on narrower viewports.
+   - Scoped `ToolSectionEditorComponent.guidance()` to syntax/behavior-specific section types (`requirements`, `shortcuts`, `troubleshooting`, `pricing`, `comparison_table`) so prose/list cards remain clutter-free.
+   - Removed deprecated Slash Commands (`/`) and Emoji Picker (`:`) entries from `DocsEditorComponent.shortcutGroups` and replaced them with active shortcuts (`Ctrl+Alt+3`, `Ctrl+Alt+I`, `Ctrl+Alt+V`, `Alt+↑ / ↓`, `Ctrl+Shift+D`, `Ctrl+F`).
+5. **Asset Feedback & Undo Recovery**
+   - Added `uploadingAsset` (`'logo' | 'cover' | null`) busy state, unsaved-draft upload hint, thumbnail previews (`.tdb-brand-preview`), and undoable `clearBrandAsset()` controls in Tool Information.
+   - Wired `removeSection()` in `DocsToolEditorComponent` to surface a guarded 5-second **Undo** toast (`showWithAction`) alongside toolbar/keyboard undo (`Ctrl+Z`).
