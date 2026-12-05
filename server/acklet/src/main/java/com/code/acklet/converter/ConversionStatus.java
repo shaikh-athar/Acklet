@@ -10,5 +10,6 @@ public enum ConversionStatus {
     COMPLETED,
     DONE,
     FAILED,
-    TIMED_OUT
+    TIMED_OUT,
+    CANCELLED
 }

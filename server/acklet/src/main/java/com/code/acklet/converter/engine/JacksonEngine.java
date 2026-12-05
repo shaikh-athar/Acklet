@@ -7,25 +7,31 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.dataformat.csv.CsvMapper;
 import com.fasterxml.jackson.dataformat.csv.CsvSchema;
-import com.fasterxml.jackson.dataformat.xml.XmlMapper;
-import com.fasterxml.jackson.dataformat.yaml.YAMLMapper;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Iterator;
 import java.util.Map;
+import java.util.Set;
 
 @Slf4j
 @Component
 public class JacksonEngine implements ConversionEngine {
 
     private final ObjectMapper jsonMapper = new ObjectMapper().enable(SerializationFeature.INDENT_OUTPUT);
-    private final YAMLMapper yamlMapper = new YAMLMapper();
-    private final XmlMapper xmlMapper = new XmlMapper();
     private final CsvMapper csvMapper = new CsvMapper();
+
+    private static final Set<String> JSON_TARGETS = Set.of(
+            "csv", "tsv", "xlsx", "ods", "yaml", "yml", "xml", "geojson", "ics", "vcf"
+    );
+    private static final Set<String> YAML_TARGETS = Set.of(
+            "json", "csv", "tsv", "xlsx", "ods", "xml", "geojson", "ics", "vcf"
+    );
+    private static final Set<String> XML_TARGETS = Set.of(
+            "json", "yaml", "yml", "csv", "tsv", "xlsx", "ods", "geojson", "ics", "vcf"
+    );
 
     @Override
     public String getName() {
@@ -38,10 +44,10 @@ public class JacksonEngine implements ConversionEngine {
         String in = inputType.toLowerCase().trim();
         String out = outputType.toLowerCase().trim();
 
-        return ("json".equals(in) && ("csv".equals(out) || "yaml".equals(out) || "yml".equals(out) || "xml".equals(out)))
+        return ("json".equals(in) && JSON_TARGETS.contains(out))
                 || ("csv".equals(in) && "json".equals(out))
-                || (("yaml".equals(in) || "yml".equals(in)) && ("json".equals(out) || "csv".equals(out)))
-                || ("xml".equals(in) && ("json".equals(out) || "csv".equals(out)));
+                || (("yaml".equals(in) || "yml".equals(in)) && YAML_TARGETS.contains(out))
+                || ("xml".equals(in) && XML_TARGETS.contains(out));
     }
 
     @Override
@@ -52,111 +58,45 @@ public class JacksonEngine implements ConversionEngine {
         if (listener != null) listener.onProgress(20);
 
         try {
-            if ("json".equals(in) && ("yaml".equals(out) || "yml".equals(out))) {
-                JsonNode tree = jsonMapper.readTree(source.toFile());
-                yamlMapper.writeValue(target.toFile(), tree);
-            } else if (("yaml".equals(in) || "yml".equals(in)) && "json".equals(out)) {
-                JsonNode tree = yamlMapper.readTree(source.toFile());
-                jsonMapper.writeValue(target.toFile(), tree);
-            } else if ("json".equals(in) && "xml".equals(out)) {
-                JsonNode tree = jsonMapper.readTree(source.toFile());
-                if (tree.isArray()) {
-                    com.fasterxml.jackson.databind.node.ObjectNode root = jsonMapper.createObjectNode();
-                    root.set("item", tree);
-                    xmlMapper.writeValue(target.toFile(), root);
-                } else {
-                    xmlMapper.writeValue(target.toFile(), tree);
-                }
-            } else if ("xml".equals(in) && "json".equals(out)) {
-                JsonNode tree = xmlMapper.readTree(source.toFile());
-                jsonMapper.writeValue(target.toFile(), tree);
-            } else if ("json".equals(in) && "csv".equals(out)) {
-                JsonNode tree = jsonMapper.readTree(source.toFile());
-                convertTreeToCsv(tree, target);
-            } else if (("yaml".equals(in) || "yml".equals(in)) && "csv".equals(out)) {
-                JsonNode tree = yamlMapper.readTree(source.toFile());
-                convertTreeToCsv(tree, target);
-            } else if ("xml".equals(in) && "csv".equals(out)) {
-                JsonNode tree = xmlMapper.readTree(source.toFile());
-                convertTreeToCsv(tree, target);
-            } else if ("csv".equals(in) && "json".equals(out)) {
+            if ("csv".equals(in) && "json".equals(out)) {
                 convertCsvToJson(source, target);
+            } else if ("json".equals(in) || "yaml".equals(in) || "yml".equals(in) || "xml".equals(in)) {
+                if (!supports(in, out)) {
+                    throw new ConversionException("UNSUPPORTED_PAIR: Unsupported structured format pair: " + in + " -> " + out);
+                }
+                JsonNode tree = switch (in) {
+                    case "json" -> JsonTargetAdapters.parseJson(source, jsonMapper);
+                    case "yaml", "yml" -> JsonTargetAdapters.parseYaml(source);
+                    case "xml" -> JsonTargetAdapters.parseXml(source, jsonMapper);
+                    default -> throw new ConversionException("UNSUPPORTED_PAIR: Unsupported input format: " + in);
+                };
+                if (listener != null) listener.onProgress(55);
+                writeStructuredTarget(tree, target, out, options);
             } else {
                 throw new ConversionException("UNSUPPORTED_PAIR: Unsupported structured format pair: " + in + " -> " + out);
             }
+        } catch (ConversionException ce) {
+            throw ce;
         } catch (IOException e) {
-            throw new ConversionException("CORRUPTED_FILE: Could not parse input data: " + e.getMessage());
+            throw new ConversionException("CORRUPTED_FILE: Could not process structured file data.");
         }
 
         if (listener != null) listener.onProgress(100);
     }
 
-    private void convertTreeToCsv(JsonNode tree, Path target) throws IOException {
-        java.util.List<Map<String, String>> flattenedRows = new java.util.ArrayList<>();
-        java.util.Set<String> allHeaders = new java.util.LinkedHashSet<>();
-
-        if (tree.isArray()) {
-            for (JsonNode item : tree) {
-                Map<String, String> row = new java.util.LinkedHashMap<>();
-                flattenNode("", item, row);
-                flattenedRows.add(row);
-                allHeaders.addAll(row.keySet());
-            }
-        } else if (tree.isObject()) {
-            Map<String, String> row = new java.util.LinkedHashMap<>();
-            flattenNode("", tree, row);
-            flattenedRows.add(row);
-            allHeaders.addAll(row.keySet());
-        } else {
-            Files.writeString(target, tree.asText());
-            return;
-        }
-
-        try (java.io.BufferedWriter writer = Files.newBufferedWriter(target, java.nio.charset.StandardCharsets.UTF_8)) {
-            java.util.List<String> headersList = new java.util.ArrayList<>(allHeaders);
-            writer.write(String.join(",", headersList));
-            writer.newLine();
-
-            for (Map<String, String> row : flattenedRows) {
-                java.util.List<String> line = new java.util.ArrayList<>();
-                for (String h : headersList) {
-                    String val = row.getOrDefault(h, "");
-                    if (val.contains(",") || val.contains("\"") || val.contains("\n")) {
-                        val = "\"" + val.replace("\"", "\"\"") + "\"";
-                    }
-                    line.add(val);
-                }
-                writer.write(String.join(",", line));
-                writer.newLine();
-            }
-        }
-    }
-
-    private void flattenNode(String prefix, JsonNode node, Map<String, String> outMap) {
-        if (node == null || node.isNull()) {
-            if (!prefix.isEmpty()) outMap.put(prefix, "");
-            return;
-        }
-
-        if (node.isObject()) {
-            Iterator<Map.Entry<String, JsonNode>> fields = node.fields();
-            while (fields.hasNext()) {
-                Map.Entry<String, JsonNode> entry = fields.next();
-                String key = prefix.isEmpty() ? entry.getKey() : prefix + "." + entry.getKey();
-                flattenNode(key, entry.getValue(), outMap);
-            }
-        } else if (node.isArray()) {
-            java.util.List<String> items = new java.util.ArrayList<>();
-            for (JsonNode elem : node) {
-                if (elem.isValueNode()) {
-                    items.add(elem.asText());
-                } else {
-                    items.add(elem.toString());
-                }
-            }
-            outMap.put(prefix, String.join("; ", items));
-        } else {
-            outMap.put(prefix, node.asText());
+    private void writeStructuredTarget(JsonNode tree, Path target, String out, ConversionOptions options) throws IOException {
+        switch (out) {
+            case "json" -> JsonTargetAdapters.writeJson(tree, target, options);
+            case "yaml", "yml" -> JsonTargetAdapters.writeYaml(tree, target, options);
+            case "xml" -> JsonTargetAdapters.writeXml(tree, target, options);
+            case "csv" -> JsonTargetAdapters.writeDelimited(tree, target, ',', options);
+            case "tsv" -> JsonTargetAdapters.writeDelimited(tree, target, '\t', options);
+            case "xlsx" -> JsonTargetAdapters.writeXlsx(tree, target, options);
+            case "ods" -> JsonTargetAdapters.writeOds(tree, target, options);
+            case "geojson" -> JsonTargetAdapters.writeGeoJson(tree, target, jsonMapper, options);
+            case "ics" -> JsonTargetAdapters.writeIcs(tree, target);
+            case "vcf" -> JsonTargetAdapters.writeVcf(tree, target);
+            default -> throw new ConversionException("UNSUPPORTED_PAIR: Unsupported structured target format: " + out);
         }
     }
 

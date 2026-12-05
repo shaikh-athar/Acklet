@@ -417,7 +417,7 @@ export class AirVaultStagingComponent implements OnDestroy, AfterViewInit {
     { id: 'image', label: 'Images & Photos', icon: 'image' },
     { id: 'video', label: 'Videos & Media', icon: 'film' },
     { id: 'file', label: 'Files & Documents', icon: 'file-text' },
-    { id: 'archive', label: 'Archives (.zip)', icon: 'archive' },
+    { id: 'archive', label: 'Archives (.zip)', icon: 'folder-archive' },
   ];
 
   filterTimeRanges = [

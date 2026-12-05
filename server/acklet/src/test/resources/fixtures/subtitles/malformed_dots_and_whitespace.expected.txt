@@ -1,0 +1,3 @@
+Period timestamp & extra whitespace.
+
+Short MM:SS timestamp and italic.

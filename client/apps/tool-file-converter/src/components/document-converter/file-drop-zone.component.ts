@@ -60,9 +60,6 @@ import { DOCUMENT_CONVERTER_CONFIG } from '../../converter.config';
           (change)="onFileInputChange($event)"
         />
       </div>
-
-      <!-- Below card: trust line -->
-      <p class="idle-trust-line">Files are deleted automatically after 1 hour.</p>
     </div>
   `,
   styles: [`

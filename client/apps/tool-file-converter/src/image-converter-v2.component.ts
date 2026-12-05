@@ -106,11 +106,9 @@ export class ImageConverterV2Component implements OnInit, OnDestroy {
       }, 2500);
 
       // Check if files were transferred from another tool
-      if (this.fileTransfer?.hasPendingTransfer()) {
-        const transfer = this.fileTransfer.consumeTransfer();
-        if (transfer && transfer.files && transfer.files.length > 0) {
-          this.state.addFiles(transfer.files);
-        }
+      const pendingFiles = this.fileTransfer?.consumePendingFiles();
+      if (pendingFiles && pendingFiles.length > 0) {
+        this.state.addFiles(pendingFiles);
       }
     }
   }

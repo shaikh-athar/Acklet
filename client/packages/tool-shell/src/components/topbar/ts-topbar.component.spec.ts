@@ -18,16 +18,19 @@ import { TsTopbarComponent } from './ts-topbar.component';
 import { ToolSidebarService } from '../../services/tool-sidebar.service';
 import { SidebarStateService } from '../../services/sidebar-state.service';
 import { ToolSettingsService } from '../../services/tool-settings.service';
+import { TsNavbarOpenInService } from '../../services/navbar-open-in.service';
 
 describe('TsTopbarComponent - Responsive Navigation & Drawer Roles', () => {
   let component: TsTopbarComponent;
   let mockSidebarService: { toggleMobileDrawer: ReturnType<typeof vi.fn>; isMobileDrawerOpen: any };
   let mockSidebarState: any;
   let mockSettingsService: any;
+  let openInService: TsNavbarOpenInService;
   let nativeElement: HTMLElement;
 
   beforeEach(() => {
     nativeElement = document.createElement('div');
+    openInService = new TsNavbarOpenInService();
     mockSidebarService = {
       toggleMobileDrawer: vi.fn(),
       isMobileDrawerOpen: signal(false)
@@ -47,6 +50,7 @@ describe('TsTopbarComponent - Responsive Navigation & Drawer Roles', () => {
         if (token === ToolSidebarService) return mockSidebarService;
         if (token === SidebarStateService) return mockSidebarState;
         if (token === ToolSettingsService) return mockSettingsService;
+        if (token === TsNavbarOpenInService) return openInService;
         if (token === ElementRef) return new ElementRef(nativeElement);
         if (token === NgZone) return { runOutsideAngular: (fn: any) => fn(), run: (fn: any) => fn() };
         return notFound;
@@ -193,6 +197,62 @@ describe('TsTopbarComponent - Responsive Navigation & Drawer Roles', () => {
       expect(styles).toContain('@media (min-width: 768px) and (max-width: 1023px)');
       expect(styles).toContain('.ts-tools-grid-btn');
       expect(styles).toContain('display: none !important');
+    });
+
+    it('keeps navbar Open in scoped to registering tools, moves under 900px, and returns focus on Escape', async () => {
+      // Unregistered tools (e.g. Image Converter / Image Compressor) see null context
+      expect(component.openInCtx()).toBeNull();
+
+      // Registering tool with no selection stays disabled ("Select a file first")
+      openInService.setContext({
+        selectedFileName: null,
+        selectedFormat: null,
+        platforms: [],
+        emptyNote: 'Select a file first',
+        pendingConsentAppId: null,
+        consentMessage: 'msg',
+        onSelectPlatform: vi.fn(),
+        onConfirmConsent: vi.fn(),
+        onCancelConsent: vi.fn(),
+        onDownloadSelected: vi.fn()
+      });
+      expect(component.openInCtx()?.selectedFileName).toBeNull();
+      component.toggleOpenInMenu();
+      expect(component.isOpenInMenuOpen()).toBe(false);
+
+      // Selecting an output enables Open in and Escape returns focus cleanly after close duration
+      openInService.setContext({
+        selectedFileName: 'report.docx',
+        selectedFormat: 'docx',
+        platforms: [
+          { id: 'gdocs', provider: 'google', label: 'Open in Google Docs', iconKey: 'google-docs', configured: false, state: 'idle', progress: 0 }
+        ],
+        emptyNote: null,
+        pendingConsentAppId: null,
+        consentMessage: 'msg',
+        onSelectPlatform: vi.fn(),
+        onConfirmConsent: vi.fn(),
+        onCancelConsent: vi.fn(),
+        onDownloadSelected: vi.fn()
+      });
+      const focusSpy = vi.fn();
+      (component as any).openInTriggerBtn = () => ({ nativeElement: { focus: focusSpy } });
+      component.toggleOpenInMenu();
+      expect(component.isOpenInMenuOpen()).toBe(true);
+      component.onEscape({ stopPropagation: vi.fn() } as any);
+      expect(component.isOpenInMenuOpen()).toBe(false);
+      expect(component.isOpenInMenuClosing()).toBe(true);
+      await new Promise(r => setTimeout(r, 270));
+      expect(component.isOpenInMenuClosing()).toBe(false);
+      expect(focusSpy).toHaveBeenCalledTimes(1);
+
+      const cmp = (TsTopbarComponent as any)['\u0275cmp'];
+      const styles = cmp.styles?.join(' ') || '';
+      expect(styles).toContain('@media (max-width: 899px)');
+      expect(styles).toContain('has-openin');
+      expect(styles).toContain('.ts-openin-wrapper');
+      expect(styles).toContain('320ms');
+      expect(styles).toContain('240ms');
     });
   });
 });

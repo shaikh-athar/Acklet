@@ -76,8 +76,8 @@ app-file-converter {
   display: flex !important;
   flex-direction: column !important;
   width: 100% !important;
-  align-items: center !important;
-  justify-content: center !important;
+  min-height: 0 !important;
+  flex: 1 1 0% !important;
 }
 
 * {

@@ -77,7 +77,12 @@ export class ConverterStateV2Service {
   readonly activePreviewJobId = signal<string | null>(null);
   readonly customizingJobId = signal<string | null>(null);
   readonly isPackagingZip = signal<boolean>(false);
-  readonly isConverting = computed(() => (this.engine && typeof this.engine.isConverting === 'function' ? this.engine.isConverting() : false));
+  readonly isConverting = computed(() => {
+    const eng = this.engine as ConversionEngineService & { isConverting?: () => boolean };
+    if (eng && typeof eng.isConvertingAny === 'function') return eng.isConvertingAny();
+    if (eng && typeof eng.isConverting === 'function') return eng.isConverting();
+    return false;
+  });
   readonly jobs = computed(() => (this.engine && typeof this.engine.jobs === 'function' ? this.engine.jobs() : []));
   readonly hasJobs = computed(() => this.jobs().length > 0);
 
@@ -316,6 +321,9 @@ export class ConverterStateV2Service {
       savedPct = Math.round(((origSize - job.resultSize) / origSize) * 100);
     }
 
+    const targetExt = job.targetFormat?.format || 'webp';
+    const resultSize = job.resultSize || job.resultBlob?.size || 0;
+
     return {
       id: job.id,
       file: job.file,
@@ -332,34 +340,45 @@ export class ConverterStateV2Service {
       selected: true,
       status: job.status === 'completed' ? 'completed' : (job.status === 'error' ? 'corrupted' : 'ready'),
       capabilities: {
-        lossySupported: true,
-        losslessSupported: true,
-        resizeSupported: true,
-        qualitySupported: true,
-        alphaChannelSupported: true,
-        animationSupported: false,
-        metadataPreservationSupported: true,
+        fileAccepted: true,
         previewSupported: true,
-        targetSizeSupported: true,
-        cropSupported: true,
-        rotateSupported: true,
-        flipSupported: true
+        compressionSupported: true,
+        description: job.detectedFormat?.signatureName || job.detectedFormat?.format?.toUpperCase() || ext.toUpperCase()
       },
-      individualSettings: {},
+      individualSettings: {
+        hasCustomSettings: false
+      },
       effectiveSettings: {
-        outputFormat: (job.targetFormat?.format as any) || 'webp',
-        quality: this.quality()
+        mode: 'smart',
+        preset: 'balanced',
+        outputFormat: (targetExt as any) || 'webp',
+        quality: this.quality(),
+        resize: {
+          enabled: false,
+          mode: 'percentage',
+          maintainAspectRatio: true,
+          percentage: 100
+        },
+        metadataPolicy: 'remove'
       },
       result: job.resultBlob ? {
-        outputBlob: job.resultBlob,
-        outputUrl: job.resultUrl || '',
-        outputSize: job.resultSize || job.resultBlob.size,
-        savedBytes: Math.max(0, origSize - (job.resultSize || job.resultBlob.size)),
+        imageId: job.id,
+        originalSize: origSize,
+        compressedSize: resultSize,
+        savedBytes: Math.max(0, origSize - resultSize),
         savedPercentage: savedPct,
-        outputFormat: job.targetFormat?.format || 'webp',
+        originalWidth: origW,
+        originalHeight: origH,
         outputWidth: job.resultDimensions?.width || origW,
         outputHeight: job.resultDimensions?.height || origH,
-        compressionDurationMs: job.durationMs || 0
+        originalFormat: job.detectedFormat?.format || ext,
+        outputFormat: targetExt,
+        outputMimeType: job.targetFormat?.mimeType || job.resultBlob.type || `image/${targetExt}`,
+        outputBlob: job.resultBlob,
+        outputUrl: job.resultUrl || '',
+        outputFilename: `${nameWithoutExt}.${targetExt}`,
+        processingTimeMs: job.durationMs || 0,
+        status: 'completed'
       } : undefined,
       error: job.errorMessage,
       addedAt: job.startTime || Date.now()

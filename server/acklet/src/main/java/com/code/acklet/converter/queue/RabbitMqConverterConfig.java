@@ -157,6 +157,8 @@ public class RabbitMqConverterConfig {
         SimpleRabbitListenerContainerFactory factory = new SimpleRabbitListenerContainerFactory();
         configurer.configure(factory, connectionFactory);
         factory.setMessageConverter(converterJsonMessageConverter);
+        factory.setPrefetchCount(1);
+        factory.setDefaultRequeueRejected(false);
         return factory;
     }
 

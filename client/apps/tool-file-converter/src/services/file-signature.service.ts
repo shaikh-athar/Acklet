@@ -1012,10 +1012,10 @@ export class FileSignatureService {
 
   private matchTextSignature(bytes: Uint8Array, fileExt: string): DetectedFormat | null {
     const textDecoder = new TextDecoder('utf-8', { fatal: false });
-    const text = textDecoder.decode(bytes).trim();
+    const text = textDecoder.decode(bytes).replace(/^\uFEFF+/, '').trim();
 
     // 1. WebVTT subtitle
-    if (text.startsWith('WEBVTT')) {
+    if (/^WEBVTT(?:[ \t\r\n]|$)/.test(text)) {
       return {
         format: 'vtt',
         mimeType: 'text/vtt',
@@ -1049,6 +1049,45 @@ export class FileSignatureService {
         category: 'contact',
         signatureVerified: true,
         signatureName: 'vCard BEGIN:VCARD Header',
+        confidence: 1.0
+      };
+    }
+
+    // 3b. iCalendar: BEGIN:VCALENDAR
+    if (/BEGIN:VCALENDAR/i.test(text)) {
+      return {
+        format: 'ics',
+        mimeType: 'text/calendar',
+        extension: 'ics',
+        category: 'calendar',
+        signatureVerified: true,
+        signatureName: 'iCalendar BEGIN:VCALENDAR Header',
+        confidence: 1.0
+      };
+    }
+
+    // 3c. GPX Track/Waypoint XML
+    if (/<gpx[\s>]/i.test(text)) {
+      return {
+        format: 'gpx',
+        mimeType: 'application/gpx+xml',
+        extension: 'gpx',
+        category: 'geo',
+        signatureVerified: true,
+        signatureName: 'GPX XML Root Element',
+        confidence: 1.0
+      };
+    }
+
+    // 3d. KML Geographic XML
+    if (/<kml[\s>]/i.test(text)) {
+      return {
+        format: 'kml',
+        mimeType: 'application/vnd.google-earth.kml+xml',
+        extension: 'kml',
+        category: 'geo',
+        signatureVerified: true,
+        signatureName: 'KML XML Root Element',
         confidence: 1.0
       };
     }
@@ -1179,6 +1218,9 @@ export class FileSignatureService {
       srt: 'subtitle',
       vtt: 'subtitle',
       vcf: 'contact',
+      ics: 'calendar',
+      gpx: 'geo',
+      kml: 'geo',
       csv: 'contact',
       epub: 'document',
       pdf: 'document',

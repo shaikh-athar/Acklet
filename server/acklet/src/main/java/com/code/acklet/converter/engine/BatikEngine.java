@@ -24,10 +24,8 @@ public class BatikEngine implements ConversionEngine {
 
     @Override
     public boolean supports(String inputType, String outputType) {
-        if (inputType == null || outputType == null) return false;
-        String in = inputType.toLowerCase().trim();
-        String out = outputType.toLowerCase().trim();
-        return "svg".equals(in) && ("png".equals(out) || "jpg".equals(out) || "jpeg".equals(out));
+        // SVG-to-image conversions live exclusively in the dedicated Image Converter tool.
+        return false;
     }
 
     @Override

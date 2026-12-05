@@ -1,9 +1,9 @@
 // apps/tool-file-converter/src/converter.service.ts
 import { Injectable, inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpEvent } from '@angular/common/http';
 import { Observable, timer, throwError, of } from 'rxjs';
 import { switchMap, takeWhile, catchError } from 'rxjs/operators';
-import { BatchJob, ConversionCapability, ConversionOptions, ConversionResult, StructureReport, SupportedFormatItem } from './converter.models';
+import { BatchJob, ConversionCapability, ConversionOptions, ConversionResult, PlatformActionAppId, PlatformProvider, PlatformStatusResponse, SpreadsheetInspection, SpreadsheetPreviewPayload, StructureReport, SupportedFormatItem } from './converter.models';
 
 @Injectable({
   providedIn: 'root'
@@ -25,10 +25,18 @@ export class ConverterApiService {
   /**
    * Dispatches a multi-file batch document conversion job.
    */
-  createBatchJob(files: File[], options: ConversionOptions): Observable<BatchJob> {
+  createBatchJob(
+    files: File[],
+    options: ConversionOptions,
+    fileTargets?: Record<string, string>,
+    customFileNames?: string[]
+  ): Observable<BatchJob> {
     const formData = new FormData();
-    files.forEach(f => formData.append('files', f, f.name));
+    files.forEach((f, idx) => formData.append('files', f, customFileNames?.[idx] || f.name));
     formData.append('options', JSON.stringify(options));
+    if (fileTargets && Object.keys(fileTargets).length > 0) {
+      formData.append('fileTargets', JSON.stringify(fileTargets));
+    }
     formData.append('targetFormat', options.targetFormat);
     formData.append('fidelity', options.fidelity);
     formData.append('ocr', String(options.ocr));
@@ -37,6 +45,12 @@ export class ConverterApiService {
       formData.append('pageRange', options.pageRange);
     }
     formData.append('deliveryMode', options.deliveryMode);
+    if (options.pdfPageSize) {
+      formData.append('pdfPageSize', options.pdfPageSize);
+    }
+    if (options.imageCombineMode) {
+      formData.append('imageCombineMode', options.imageCombineMode);
+    }
 
     return this.http.post<BatchJob>(`${this.batchBaseUrl}/jobs`, formData);
   }
@@ -46,6 +60,27 @@ export class ConverterApiService {
    */
   getBatchJob(jobId: string): Observable<BatchJob> {
     return this.http.get<BatchJob>(`${this.batchBaseUrl}/jobs/${encodeURIComponent(jobId)}`);
+  }
+
+  /**
+   * Loads a paginated interactive preview directly from the converted spreadsheet output file.
+   */
+  getSpreadsheetPreview(
+    jobId: string,
+    fileId: string,
+    sheetIndex?: number,
+    offset = 0,
+    limit = 100
+  ): Observable<SpreadsheetPreviewPayload> {
+    const params = new URLSearchParams();
+    if (sheetIndex !== undefined && sheetIndex !== null) {
+      params.set('sheet', String(sheetIndex));
+    }
+    params.set('offset', String(offset));
+    params.set('limit', String(limit));
+    return this.http.get<SpreadsheetPreviewPayload>(
+      `${this.batchBaseUrl}/jobs/${encodeURIComponent(jobId)}/files/${encodeURIComponent(fileId)}/spreadsheet-preview?${params.toString()}`
+    );
   }
 
   /**
@@ -78,18 +113,23 @@ export class ConverterApiService {
 
       const eventSource = new EventSource(`${this.batchBaseUrl}/jobs/${encodeURIComponent(jobId)}/events`);
 
-      eventSource.addEventListener('job-update', (event: MessageEvent) => {
+      const handleEvent = (event: MessageEvent) => {
         try {
           const job: BatchJob = JSON.parse(event.data);
           observer.next(job);
-          if (job.status === 'COMPLETED' || job.status === 'FAILED') {
+          if (job.status === 'COMPLETED' || job.status === 'DONE' || job.status === 'FAILED') {
             eventSource.close();
             observer.complete();
           }
-        } catch (err) {
+        } catch {
           // parse error
         }
-      });
+      };
+
+      eventSource.addEventListener('status', handleEvent);
+      eventSource.addEventListener('progress', handleEvent);
+      eventSource.addEventListener('job-update', handleEvent);
+      eventSource.onmessage = handleEvent;
 
       eventSource.onerror = () => {
         eventSource.close();
@@ -106,6 +146,23 @@ export class ConverterApiService {
    */
   deleteBatchJob(jobId: string): Observable<unknown> {
     return this.http.delete(`${this.batchBaseUrl}/jobs/${encodeURIComponent(jobId)}`);
+  }
+
+  /**
+   * Persists a renamed filename on the server so downloads, ZIP archives, and cloud saves use the latest name.
+   */
+  renameBatchFile(jobId: string, fileId: string, filename: string): Observable<{ success: boolean; sanitizedFileName: string }> {
+    return this.http.patch<{ success: boolean; sanitizedFileName: string }>(
+      `${this.batchBaseUrl}/jobs/${encodeURIComponent(jobId)}/files/${encodeURIComponent(fileId)}/rename`,
+      { filename }
+    );
+  }
+
+  /**
+   * Cancels an in-flight file conversion within a batch job.
+   */
+  cancelBatchFile(jobId: string, fileId: string): Observable<unknown> {
+    return this.http.post(`${this.batchBaseUrl}/jobs/${encodeURIComponent(jobId)}/files/${encodeURIComponent(fileId)}/cancel`, {});
   }
 
   /**
@@ -132,6 +189,17 @@ export class ConverterApiService {
           summary: 'Structure analyzed with heuristic estimation.'
         });
       })
+    );
+  }
+
+  /**
+   * Inspects spreadsheet metadata (sheet names, headers, sample rows, and suggested vCard mappings).
+   */
+  inspectSpreadsheet(file: File): Observable<SpreadsheetInspection | null> {
+    const formData = new FormData();
+    formData.append('file', file, file.name);
+    return this.http.post<SpreadsheetInspection>(`${this.batchBaseUrl}/inspect-spreadsheet`, formData).pipe(
+      catchError(() => of(null))
     );
   }
 
@@ -186,6 +254,34 @@ export class ConverterApiService {
       }
     }
     return { valid: true };
+  }
+
+  /**
+   * Checks whether online office platforms (Google Workspace) are configured.
+   */
+  getPlatformStatus(): Observable<PlatformStatusResponse> {
+    return this.http.get<PlatformStatusResponse>(`${this.batchBaseUrl}/platforms/status`, { withCredentials: true }).pipe(
+      catchError(() => of({
+        google: { configured: false, connected: false }
+      }))
+    );
+  }
+
+  /**
+   * Uploads a converted output file to Google Drive / supported online platforms and returns an online viewer URL.
+   */
+  openInPlatform(
+    platform: PlatformProvider,
+    jobId: string,
+    fileId: string,
+    app: PlatformActionAppId,
+    consentAccepted: boolean
+  ): Observable<HttpEvent<{ needsAuth: boolean; authUrl?: string; url?: string; outputSha256?: string; fileName?: string; sizeBytes?: number; message?: string }>> {
+    return this.http.post<{ needsAuth: boolean; authUrl?: string; url?: string; outputSha256?: string; fileName?: string; sizeBytes?: number; message?: string }>(
+      `${this.batchBaseUrl}/platforms/${encodeURIComponent(platform)}/open`,
+      { jobId, fileId, app, consentAccepted },
+      { withCredentials: true, reportProgress: true, observe: 'events' }
+    );
   }
 
   /**

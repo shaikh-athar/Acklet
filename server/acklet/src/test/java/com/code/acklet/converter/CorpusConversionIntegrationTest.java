@@ -265,7 +265,7 @@ class CorpusConversionIntegrationTest {
                 new StructureEngines.StructureXlsxEngine(baseStructureEngine),
                 new StructureEngines.StructureCsvEngine(baseStructureEngine),
                 new StructureEngines.StructurePptxEngine(baseStructureEngine),
-                new StructureEngines.OfficeDocEngine(baseStructureEngine)
+                new StructureEngines.OfficeDocEngine(baseStructureEngine, jodService)
         );
 
         engineRegistry = new EngineRegistry(objectMapper, engines);
@@ -952,22 +952,23 @@ class CorpusConversionIntegrationTest {
     }
 
     @Test
-    @DisplayName("SVG -> PNG: Batik rasterization produces valid crisp PNG")
+    @DisplayName("SVG -> PDF supported by File Converter while SVG -> PNG is owned exclusively by Image Converter")
     void testSvgToPngRasterConversion() throws Exception {
-        Path target = tempDir.resolve("out_svg_to_png.png");
-        ConversionOptions options = new ConversionOptions();
-        options.setTargetFormat("png");
+        assertNull(engineRegistry.findEngineFor("svg", "png"),
+                "Image-to-image svg->png must remain excluded from File Converter");
 
-        ConversionEngine engine = engineRegistry.findEngineFor("svg", "png");
+        Path target = tempDir.resolve("out_svg_to_pdf.pdf");
+        ConversionOptions options = new ConversionOptions();
+        options.setTargetFormat("pdf");
+
+        ConversionEngine engine = engineRegistry.findEngineFor("svg", "pdf");
         assertNotNull(engine);
-        engine.convert(sampleSvgPath, target, "svg", "png", options, null);
+        engine.convert(sampleSvgPath, target, "svg", "pdf", options, null);
 
         assertTrue(Files.exists(target) && Files.size(target) > 0);
         byte[] bytes = Files.readAllBytes(target);
-        assertEquals((byte)0x89, bytes[0]);
-        assertEquals((byte)0x50, bytes[1]);
-        assertEquals((byte)0x4E, bytes[2]);
-        assertEquals((byte)0x47, bytes[3]);
+        String header = new String(bytes, 0, Math.min(8, bytes.length), StandardCharsets.ISO_8859_1);
+        assertTrue(header.startsWith("%PDF"));
     }
 
     // ─────────────────────────────────────────────────────────────────────────
@@ -987,7 +988,8 @@ class CorpusConversionIntegrationTest {
 
         assertTrue(Files.exists(target) && Files.size(target) > 0);
         String vtt = Files.readString(target, StandardCharsets.UTF_8);
-        assertTrue(vtt.startsWith("WEBVTT"), "VTT must start with WEBVTT header");
+        assertTrue(vtt.startsWith("WEBVTT\n\n") || vtt.startsWith("WEBVTT\r\n\r\n"),
+                "VTT must start with WEBVTT header followed by a blank line before any cues");
         assertTrue(vtt.contains("-->"));
     }
 
@@ -1056,7 +1058,8 @@ class CorpusConversionIntegrationTest {
 
         assertTrue(Files.exists(target) && Files.size(target) > 0);
         String csv = Files.readString(target, StandardCharsets.UTF_8);
-        assertTrue(csv.contains("Name,Email,Phone,Organization,Notes"), "CSV must contain standard headers");
+        assertTrue(csv.contains("Name,Email,Email Types,Phone,Phone Types,Title,Organization,Address,Birthday,URL,Categories,Notes,Has Photo"),
+                "CSV must contain standard expanded headers");
         assertTrue(csv.contains("support@acklet.com"), "Contact record must be extracted");
     }
 
@@ -1364,5 +1367,343 @@ class CorpusConversionIntegrationTest {
         assertNotNull(model);
         assertEquals("Text read from the file", model.getTextExtractionMode());
         assertFalse(model.isHasScannedPages());
+    }
+
+    @Test
+    @DisplayName("DOCX -> PDF, ODT, RTF: tested in registry and convert cleanly via pure Java without LibreOffice")
+    void testDocxToPdfOdtAndRtfPureJava() throws Exception {
+        List<String> docxTargets = engineRegistry.getTestedEntriesForInput("docx")
+                .stream()
+                .map(ConversionEntry::getOutputType)
+                .toList();
+        assertTrue(docxTargets.containsAll(List.of("pdf", "odt", "rtf", "txt", "md", "html")),
+                "DOCX tested targets must include pdf, odt, rtf, txt, md, html; got " + docxTargets);
+
+        // Build a rich DOCX with heading, styled runs, list item, and table
+        Path richDocx = tempDir.resolve("rich_source.docx");
+        try (var docx = new org.apache.poi.xwpf.usermodel.XWPFDocument();
+             var out = Files.newOutputStream(richDocx)) {
+            var h1 = docx.createParagraph();
+            h1.setStyle("Heading1");
+            var hr = h1.createRun();
+            hr.setText("Quarterly Summary Report");
+            hr.setBold(true);
+
+            var p1 = docx.createParagraph();
+            var r1 = p1.createRun();
+            r1.setText("Revenue grew strongly across every active region this quarter.");
+            var r2 = p1.createRun();
+            r2.setText(" Highlights below.");
+            r2.setItalic(true);
+
+            var tbl = docx.createTable(2, 2);
+            tbl.getRow(0).getCell(0).setText("Region");
+            tbl.getRow(0).getCell(1).setText("Growth");
+            tbl.getRow(1).getCell(0).setText("North");
+            tbl.getRow(1).getCell(1).setText("24 percent");
+            docx.write(out);
+        }
+
+        // Disable devFallback to verify pure-Java TextDocumentEngine runs cleanly even when devFallback=false and LibreOffice is offline
+        properties.setDevFallback(false);
+        try {
+            ConversionEngine pdfEngine = engineRegistry.findEngineFor("docx", "pdf");
+            assertNotNull(pdfEngine, "Engine for docx -> pdf must exist without LibreOffice");
+            assertEquals("text-engine", pdfEngine.getName());
+            Path outPdf = tempDir.resolve("rich_out.pdf");
+            pdfEngine.convert(richDocx, outPdf, "docx", "pdf", new ConversionOptions(), null);
+            validator.validateOutputWithContent(richDocx, outPdf, "pdf");
+
+            ConversionEngine odtEngine = engineRegistry.findEngineFor("docx", "odt");
+            assertNotNull(odtEngine, "Engine for docx -> odt must exist");
+            Path outOdt = tempDir.resolve("rich_out.odt");
+            odtEngine.convert(richDocx, outOdt, "docx", "odt", new ConversionOptions(), null);
+            validator.validateOutputWithContent(richDocx, outOdt, "odt");
+
+            ConversionEngine rtfEngine = engineRegistry.findEngineFor("docx", "rtf");
+            assertNotNull(rtfEngine, "Engine for docx -> rtf must exist");
+            Path outRtf = tempDir.resolve("rich_out.rtf");
+            rtfEngine.convert(richDocx, outRtf, "docx", "rtf", new ConversionOptions(), null);
+            validator.validateOutputWithContent(richDocx, outRtf, "rtf");
+
+            // Also verify ODT -> RTF and RTF -> ODT conversions
+            Path odtToRtf = tempDir.resolve("odt_to_rtf.rtf");
+            engineRegistry.findEngineFor("odt", "rtf").convert(outOdt, odtToRtf, "odt", "rtf", new ConversionOptions(), null);
+            validator.validateOutputWithContent(outOdt, odtToRtf, "rtf");
+
+            Path rtfToOdt = tempDir.resolve("rtf_to_odt.odt");
+            engineRegistry.findEngineFor("rtf", "odt").convert(outRtf, rtfToOdt, "rtf", "odt", new ConversionOptions(), null);
+            validator.validateOutputWithContent(outRtf, rtfToOdt, "odt");
+        } finally {
+            properties.setDevFallback(true);
+        }
+    }
+
+    @Test
+    @DisplayName("Cancelling a file stops conversion and marks job CANCELLED without failing")
+    void testCancelFileStopsJobCleanly() throws Exception {
+        byte[] docxBytes = Files.readAllBytes(sampleDocxPath);
+        MockMultipartFile f1 = new MockMultipartFile("files", "one.docx", "application/vnd.openxmlformats-officedocument.wordprocessingml.document", docxBytes);
+        MockMultipartFile f2 = new MockMultipartFile("files", "two.docx", "application/vnd.openxmlformats-officedocument.wordprocessingml.document", docxBytes);
+
+        ConversionOptions opts = new ConversionOptions();
+        opts.setTargetFormat("pdf");
+        BatchJob job = jobService.createJob(new MultipartFile[]{f1, f2}, opts);
+
+        String cancelId = job.getFiles().get(0).getFileId();
+        jobService.cancelFile(job.getJobId(), cancelId);
+
+        assertEquals(ConversionStatus.CANCELLED, job.getFiles().get(0).getStatus());
+        long start = System.currentTimeMillis();
+        while (job.getStatus() == ConversionStatus.PROCESSING && System.currentTimeMillis() - start < 5000) {
+            Thread.sleep(50);
+        }
+        assertEquals(ConversionStatus.CANCELLED, job.getFiles().get(0).getStatus());
+        assertEquals(ConversionStatus.DONE, job.getFiles().get(1).getStatus());
+        assertEquals(ConversionStatus.COMPLETED, job.getStatus());
+    }
+
+    @Test
+    @DisplayName("DOCX -> DOC removed; PPTX -> PDF/PNG/JPG/TXT/ODT and CSV -> PDF work cleanly via pure Java without LibreOffice")
+    void testDocxDocRemovedAndPptxCsvToPdfPureJava() throws Exception {
+        List<String> docxTargets = engineRegistry.getTestedEntriesForInput("docx")
+                .stream()
+                .map(ConversionEntry::getOutputType)
+                .toList();
+        assertFalse(docxTargets.contains("doc"), "DOCX must not offer deprecated .doc target");
+        assertFalse(ConversionFormat.isConversionSupported(ConversionFormat.DOCX, ConversionFormat.DOC));
+        for (ConversionFormat srcFmt : List.of(ConversionFormat.ODT, ConversionFormat.RTF, ConversionFormat.TXT,
+                ConversionFormat.MD, ConversionFormat.HTML, ConversionFormat.EPUB, ConversionFormat.PDF)) {
+            assertFalse(ConversionFormat.isConversionSupported(srcFmt, ConversionFormat.DOC),
+                    srcFmt.getExtension() + " must not offer deprecated .doc target");
+            assertFalse(engineRegistry.getTestedEntriesForInput(srcFmt.getExtension()).stream()
+                    .map(ConversionEntry::getOutputType).toList().contains("doc"),
+                    "Registry must not expose .doc target for " + srcFmt.getExtension());
+        }
+
+        List<String> pptxTargets = engineRegistry.getTestedEntriesForInput("pptx")
+                .stream()
+                .map(ConversionEntry::getOutputType)
+                .toList();
+        assertTrue(pptxTargets.containsAll(List.of("pdf", "png", "jpg", "txt", "odt")),
+                "PPTX must offer pdf, png, jpg, txt, odt; got " + pptxTargets);
+
+        // Build rich multi-slide PPTX
+        Path richPptx = tempDir.resolve("rich_slides.pptx");
+        try (var ppt = new org.apache.poi.xslf.usermodel.XMLSlideShow();
+             var out = Files.newOutputStream(richPptx)) {
+            var s1 = ppt.createSlide();
+            var titleBox = s1.createTextBox();
+            titleBox.setAnchor(new java.awt.Rectangle(40, 40, 600, 60));
+            titleBox.setText("Acklet Platform Architecture");
+
+            var s2 = ppt.createSlide();
+            var bodyBox = s2.createTextBox();
+            bodyBox.setAnchor(new java.awt.Rectangle(40, 40, 600, 120));
+            bodyBox.setText("Reliable document and presentation pipeline without external daemon");
+            ppt.write(out);
+        }
+
+        properties.setDevFallback(false);
+        try {
+            Path pptxPdf = tempDir.resolve("slides_out.pdf");
+            engineRegistry.findEngineFor("pptx", "pdf").convert(richPptx, pptxPdf, "pptx", "pdf", new ConversionOptions(), null);
+            validator.validateOutputWithContent(richPptx, pptxPdf, "pdf");
+
+            Path pptxPng = tempDir.resolve("slides_out.png");
+            engineRegistry.findEngineFor("pptx", "png").convert(richPptx, pptxPng, "pptx", "png", new ConversionOptions(), null);
+            validator.validateOutputWithContent(richPptx, pptxPng, "png");
+
+            Path pptxJpg = tempDir.resolve("slides_out.jpg");
+            engineRegistry.findEngineFor("pptx", "jpg").convert(richPptx, pptxJpg, "pptx", "jpg", new ConversionOptions(), null);
+            validator.validateOutputWithContent(richPptx, pptxJpg, "jpg");
+
+            Path pptxTxt = tempDir.resolve("slides_out.txt");
+            engineRegistry.findEngineFor("pptx", "txt").convert(richPptx, pptxTxt, "pptx", "txt", new ConversionOptions(), null);
+            validator.validateOutputWithContent(richPptx, pptxTxt, "txt");
+
+            Path pptxOdt = tempDir.resolve("slides_out.odt");
+            engineRegistry.findEngineFor("pptx", "odt").convert(richPptx, pptxOdt, "pptx", "odt", new ConversionOptions(), null);
+            validator.validateOutputWithContent(richPptx, pptxOdt, "odt");
+
+            // CSV -> PDF
+            Path sampleCsv = tempDir.resolve("metrics.csv");
+            Files.writeString(sampleCsv, "Department,Revenue,Growth,Status\nEngineering,125000,18%,Active\nProduct,98000,22%,Active\n", StandardCharsets.UTF_8);
+            Path csvPdf = tempDir.resolve("metrics.pdf");
+            ConversionEngine csvPdfEngine = engineRegistry.findEngineFor("csv", "pdf");
+            assertNotNull(csvPdfEngine, "Engine for csv -> pdf must exist");
+            assertEquals("text-engine", csvPdfEngine.getName());
+            csvPdfEngine.convert(sampleCsv, csvPdf, "csv", "pdf", new ConversionOptions(), null);
+            validator.validateOutputWithContent(sampleCsv, csvPdf, "pdf");
+        } finally {
+            properties.setDevFallback(true);
+        }
+    }
+
+    @Test
+    @DisplayName("PPTX with image-only slides & grouped shapes -> PDF renders visuals and passes validation")
+    void testVisualAndGroupedPptxAndDocxWithImageToPdf() throws Exception {
+        java.awt.image.BufferedImage img = new java.awt.image.BufferedImage(120, 80, java.awt.image.BufferedImage.TYPE_INT_RGB);
+        var g = img.createGraphics();
+        g.setColor(new java.awt.Color(37, 99, 235));
+        g.fillRect(0, 0, 120, 80);
+        g.dispose();
+        java.io.ByteArrayOutputStream pngBaos = new java.io.ByteArrayOutputStream();
+        javax.imageio.ImageIO.write(img, "png", pngBaos);
+        byte[] pngBytes = pngBaos.toByteArray();
+
+        Path visualPptx = tempDir.resolve("visual_only_slides.pptx");
+        try (org.apache.poi.xslf.usermodel.XMLSlideShow ppt = new org.apache.poi.xslf.usermodel.XMLSlideShow();
+             var out = Files.newOutputStream(visualPptx)) {
+            var s1 = ppt.createSlide();
+            var picData = ppt.addPicture(pngBytes, org.apache.poi.sl.usermodel.PictureData.PictureType.PNG);
+            var pic = s1.createPicture(picData);
+            pic.setAnchor(new java.awt.Rectangle(40, 40, 240, 160));
+            var grp = s1.createGroup();
+            grp.setAnchor(new java.awt.Rectangle(300, 40, 260, 140));
+            ppt.write(out);
+        }
+
+        Path docxWithImg = tempDir.resolve("with_embedded_image.docx");
+        try (org.apache.poi.xwpf.usermodel.XWPFDocument docx = new org.apache.poi.xwpf.usermodel.XWPFDocument();
+             var out = Files.newOutputStream(docxWithImg)) {
+            var p = docx.createParagraph();
+            var run = p.createRun();
+            run.setText("Acklet Visual Architecture Document");
+            run.addPicture(new java.io.ByteArrayInputStream(pngBytes),
+                    org.apache.poi.xwpf.usermodel.Document.PICTURE_TYPE_PNG, "arch.png",
+                    org.apache.poi.util.Units.toEMU(120), org.apache.poi.util.Units.toEMU(80));
+            docx.write(out);
+        }
+
+        properties.setDevFallback(false);
+        try {
+            Path visualPdf = tempDir.resolve("visual_slides_out.pdf");
+            engineRegistry.findEngineFor("pptx", "pdf").convert(visualPptx, visualPdf, "pptx", "pdf", new ConversionOptions(), null);
+            validator.validateOutputWithContent(visualPptx, visualPdf, "pdf");
+            try (var pd = org.apache.pdfbox.Loader.loadPDF(visualPdf.toFile())) {
+                assertEquals(1, pd.getNumberOfPages());
+                assertTrue(pd.getPage(0).getResources().getXObjectNames().iterator().hasNext(),
+                        "Rendered visual PPTX slide must embed visual XObject in PDF");
+            }
+
+            Path docxImgPdf = tempDir.resolve("docx_with_image_out.pdf");
+            engineRegistry.findEngineFor("docx", "pdf").convert(docxWithImg, docxImgPdf, "docx", "pdf", new ConversionOptions(), null);
+            validator.validateOutputWithContent(docxWithImg, docxImgPdf, "pdf");
+            try (var pd = org.apache.pdfbox.Loader.loadPDF(docxImgPdf.toFile())) {
+                assertTrue(pd.getPage(0).getResources().getXObjectNames().iterator().hasNext(),
+                        "Converted DOCX -> PDF must preserve embedded image XObject");
+            }
+
+            // Legacy binary / RTF / HTML .doc -> PDF, DOCX, ODT, RTF, HTML, MD, TXT
+            List<String> docTargets = engineRegistry.getTestedEntriesForInput("doc")
+                    .stream()
+                    .map(ConversionEntry::getOutputType)
+                    .toList();
+            assertTrue(docTargets.containsAll(List.of("pdf", "docx", "odt", "rtf", "html", "md", "txt")),
+                    "DOC must expose pdf, docx, odt, rtf, html, md, txt; got " + docTargets);
+            for (ConversionFormat tgt : List.of(ConversionFormat.PDF, ConversionFormat.DOCX, ConversionFormat.ODT,
+                    ConversionFormat.RTF, ConversionFormat.HTML, ConversionFormat.MD, ConversionFormat.TXT)) {
+                assertTrue(ConversionFormat.isConversionSupported(ConversionFormat.DOC, tgt),
+                        "DOC -> " + tgt.getExtension() + " must be supported");
+            }
+
+            // Build rich .doc with heading, bold/italic text, table, and embedded PNG image
+            String pngHex = java.util.HexFormat.of().formatHex(pngBytes);
+            Path richImgDoc = tempDir.resolve("rich_with_image.doc");
+            String rtfDocPayload = "{\\rtf1\\ansi\\deff0\n"
+                    + "{\\fonttbl{\\f0\\fswiss Helvetica;}}\n"
+                    + "\\pard\\b\\fs32 Acklet Quarterly Review\\b0\\fs22\\par\n"
+                    + "\\pard Revenue grew with \\i consistent execution\\i0 across all regions.\\par\n"
+                    + "\\trowd\\trgaph108\\cellx3600\\cellx7200\n"
+                    + "\\pard\\intbl Region\\cell Amount\\cell\\row\n"
+                    + "\\trowd\\trgaph108\\cellx3600\\cellx7200\n"
+                    + "\\pard\\intbl North America\\cell 420000\\cell\\row\n"
+                    + "\\pard\\par\n"
+                    + "\\pard\\qc{\\*\\shppict{\\pict\\pngblip\\picw120\\pich80\\picwgoal1800\\pichgoal1200\n"
+                    + pngHex + "}}\\par\n"
+                    + "}";
+            Files.writeString(richImgDoc, rtfDocPayload, StandardCharsets.ISO_8859_1);
+
+            for (String targetFmt : List.of("pdf", "docx", "odt", "rtf", "html", "md", "txt")) {
+                Path outPath = tempDir.resolve("rich_doc_out." + targetFmt);
+                ConversionEngine eng = engineRegistry.findEngineFor("doc", targetFmt);
+                assertNotNull(eng, "Engine must exist for doc -> " + targetFmt);
+                eng.convert(richImgDoc, outPath, "doc", targetFmt, new ConversionOptions(), null);
+                validator.validateOutputWithContent(richImgDoc, outPath, targetFmt);
+
+                switch (targetFmt) {
+                    case "pdf" -> {
+                        try (var pd = org.apache.pdfbox.Loader.loadPDF(outPath.toFile())) {
+                            assertTrue(pd.getPage(0).getResources().getXObjectNames().iterator().hasNext(),
+                                    "DOC -> PDF must preserve embedded image");
+                        }
+                    }
+                    case "docx" -> {
+                        try (var dx = new org.apache.poi.xwpf.usermodel.XWPFDocument(Files.newInputStream(outPath))) {
+                            assertFalse(dx.getAllPictures().isEmpty(), "DOC -> DOCX must preserve embedded image");
+                            assertFalse(dx.getTables().isEmpty(), "DOC -> DOCX must preserve table");
+                        }
+                    }
+                    case "odt" -> {
+                        boolean hasPic = false;
+                        boolean hasTable = false;
+                        try (var zis = new java.util.zip.ZipInputStream(Files.newInputStream(outPath))) {
+                            java.util.zip.ZipEntry ze;
+                            while ((ze = zis.getNextEntry()) != null) {
+                                if (ze.getName().startsWith("Pictures/")) hasPic = true;
+                                if ("content.xml".equals(ze.getName())) {
+                                    String xml = new String(zis.readAllBytes(), StandardCharsets.UTF_8);
+                                    hasTable = xml.contains("<table:table") && xml.contains("<draw:image");
+                                }
+                            }
+                        }
+                        assertTrue(hasPic && hasTable, "DOC -> ODT must preserve embedded Pictures/ image and table");
+                    }
+                    case "rtf" -> {
+                        String rtfOut = Files.readString(outPath, StandardCharsets.ISO_8859_1);
+                        assertTrue(rtfOut.contains("\\pngblip") && rtfOut.contains("\\trowd"),
+                                "DOC -> RTF must preserve embedded picture and table");
+                    }
+                    case "html" -> {
+                        String htmlOut = Files.readString(outPath, StandardCharsets.UTF_8);
+                        assertTrue(htmlOut.contains("data:image/png;base64,") && htmlOut.contains("<table>"),
+                                "DOC -> HTML must preserve embedded image and table");
+                    }
+                    case "md" -> {
+                        String mdOut = Files.readString(outPath, StandardCharsets.UTF_8);
+                        assertTrue(mdOut.contains("data:image/png;base64,") && mdOut.contains("| Region | Amount |"),
+                                "DOC -> MD must preserve embedded image and Markdown table");
+                    }
+                    case "txt" -> {
+                        String txtOut = Files.readString(outPath, StandardCharsets.UTF_8);
+                        assertTrue(txtOut.contains("Acklet Quarterly Review") && txtOut.contains("North America"),
+                                "DOC -> TXT must preserve paragraphs and table content");
+                    }
+                }
+            }
+
+            Path textutil = Path.of("/usr/bin/textutil");
+            if (Files.isExecutable(textutil)) {
+                Path realBinaryDoc = tempDir.resolve("legacy_word97.doc");
+                Process p = new ProcessBuilder(
+                        textutil.toString(), "-convert", "doc",
+                        "-output", realBinaryDoc.toString(),
+                        sampleDocxPath.toString()
+                ).start();
+                assertEquals(0, p.waitFor());
+                assertTrue(Files.exists(realBinaryDoc) && Files.size(realBinaryDoc) > 0);
+
+                for (String targetFmt : List.of("pdf", "docx", "odt", "rtf", "html", "md", "txt")) {
+                    Path outPath = tempDir.resolve("legacy_doc_out." + targetFmt);
+                    ConversionEngine docEng = engineRegistry.findEngineFor("doc", targetFmt);
+                    assertNotNull(docEng);
+                    docEng.convert(realBinaryDoc, outPath, "doc", targetFmt, new ConversionOptions(), null);
+                    validator.validateOutputWithContent(realBinaryDoc, outPath, targetFmt);
+                }
+            }
+        } finally {
+            properties.setDevFallback(true);
+        }
     }
 }

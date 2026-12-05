@@ -10,6 +10,8 @@ import org.jodconverter.core.office.OfficeManager;
 import org.jodconverter.core.office.OfficeUtils;
 import org.jodconverter.local.LocalConverter;
 import org.jodconverter.local.office.LocalOfficeManager;
+import org.apache.poi.xwpf.usermodel.XWPFDocument;
+import org.apache.poi.xwpf.usermodel.XWPFParagraph;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.Resource;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -39,6 +41,9 @@ public class JodConverterService implements ConverterService, FileConverterEngin
     private OfficeManager officeManager;
     private DocumentConverter customConverter; // For testing or custom converter injection
     private volatile boolean available = false;
+    private volatile boolean officeReady = false;
+    private int restartAttempts = 0;
+    private static final int MAX_RESTARTS = 3;
 
     private final Map<String, ConversionJob> jobs = new ConcurrentHashMap<>();
     private final ExecutorService asyncExecutor = Executors.newFixedThreadPool(
@@ -63,6 +68,7 @@ public class JodConverterService implements ConverterService, FileConverterEngin
     public void setCustomConverter(DocumentConverter customConverter) {
         this.customConverter = customConverter;
         this.available = (customConverter != null);
+        this.officeReady = (customConverter != null);
     }
 
     @PostConstruct
@@ -80,21 +86,125 @@ public class JodConverterService implements ConverterService, FileConverterEngin
                     .portNumbers(properties.getPortNumbers())
                     .processTimeout((long) properties.getTimeoutSeconds() * 1000L);
 
-            if (properties.getLibreofficePath() != null && !properties.getLibreofficePath().isBlank()) {
-                builder.officeHome(properties.getLibreofficePath());
+            String officeHome = resolveOfficeHome();
+            if (officeHome != null && !officeHome.isBlank()) {
+                builder.officeHome(officeHome);
+                log.info("Using configured Office home directory: {}", officeHome);
             }
 
             this.officeManager = builder.install().build();
             this.officeManager.start();
             this.available = true;
-            log.info("JODConverter LocalOfficeManager started successfully.");
+            this.officeReady = runSmokeTest();
+            log.info("JODConverter LocalOfficeManager started successfully (officeReady: {}).", this.officeReady);
         } catch (OfficeException e) {
             this.available = false;
+            this.officeReady = false;
             log.warn("LibreOffice daemon was not started: {}. Local file conversion is offline until LibreOffice is installed. Run within Docker for headless LibreOffice.", e.getMessage());
         } catch (Exception e) {
             this.available = false;
+            this.officeReady = false;
             log.warn("Could not initialize LocalOfficeManager: {}. Running in mock/standby mode.", e.getMessage());
         }
+    }
+
+    private String resolveOfficeHome() {
+        if (properties.getLibreofficePath() != null && !properties.getLibreofficePath().isBlank()) {
+            File f = new File(properties.getLibreofficePath());
+            if (f.exists()) return f.getAbsolutePath();
+        }
+        String envPath = System.getenv("LIBREOFFICE_PATH");
+        if (envPath != null && !envPath.isBlank()) {
+            File f = new File(envPath);
+            if (f.exists()) return f.getAbsolutePath();
+        }
+        // Standard Linux path
+        File linuxPath = new File("/usr/lib/libreoffice");
+        if (linuxPath.exists()) return linuxPath.getAbsolutePath();
+
+        // Standard macOS path
+        File macPath = new File("/Applications/LibreOffice.app/Contents");
+        if (macPath.exists()) return macPath.getAbsolutePath();
+        File macPathMacOS = new File("/Applications/LibreOffice.app/Contents/MacOS");
+        if (macPathMacOS.exists()) return macPathMacOS.getAbsolutePath();
+
+        return null;
+    }
+
+    /**
+     * Executes a 1-line DOCX to PDF conversion smoke test to verify LibreOffice responsiveness.
+     */
+    private boolean runSmokeTest() {
+        if (customConverter != null) return true;
+        if (officeManager == null || !officeManager.isRunning()) return false;
+
+        Path smokeDocx = null;
+        Path smokePdf = null;
+        try {
+            Path tempDir = properties.resolveTempDirectory();
+            smokeDocx = Files.createTempFile(tempDir, "smoke-", ".docx");
+            smokePdf = Files.createTempFile(tempDir, "smoke-", ".pdf");
+
+            try (XWPFDocument doc = new XWPFDocument();
+                 java.io.OutputStream out = Files.newOutputStream(smokeDocx)) {
+                XWPFParagraph p = doc.createParagraph();
+                p.createRun().setText("Smoke test");
+                doc.write(out);
+            }
+
+            DocumentConverter converter = getConverter();
+            converter.convert(smokeDocx.toFile()).to(smokePdf.toFile()).execute();
+            byte[] bytes = Files.readAllBytes(smokePdf);
+            boolean valid = bytes.length >= 4 && bytes[0] == '%' && bytes[1] == 'P' && bytes[2] == 'D' && bytes[3] == 'F';
+            if (valid) {
+                log.info("Office engine startup smoke test passed ({} bytes generated).", bytes.length);
+                return true;
+            } else {
+                log.warn("Office engine startup smoke test produced invalid output (missing %PDF- header).");
+                return false;
+            }
+        } catch (Exception e) {
+            log.warn("Office engine startup smoke test failed: {}", e.getMessage());
+            return false;
+        } finally {
+            try {
+                if (smokeDocx != null) Files.deleteIfExists(smokeDocx);
+                if (smokePdf != null) Files.deleteIfExists(smokePdf);
+            } catch (IOException ignored) {}
+        }
+    }
+
+    /**
+     * Supervisor: attempts to restart office manager with exponential backoff if it crashed.
+     */
+    public synchronized boolean restartOfficeManagerIfNeeded() {
+        if (customConverter != null) return true;
+        if (officeManager != null && officeManager.isRunning() && officeReady) return true;
+        if (restartAttempts >= MAX_RESTARTS) {
+            log.warn("Office manager restart limit ({}) reached. Remaining offline.", MAX_RESTARTS);
+            return false;
+        }
+        restartAttempts++;
+        long backoffMs = (long) Math.pow(2, restartAttempts) * 1000L;
+        log.info("Attempting office manager restart #{} with backoff {}ms...", restartAttempts, backoffMs);
+        try {
+            Thread.sleep(Math.min(backoffMs, 5000L));
+            if (officeManager != null) {
+                OfficeUtils.stopQuietly(officeManager);
+            }
+            initialize();
+            return isOfficeReady();
+        } catch (InterruptedException ie) {
+            Thread.currentThread().interrupt();
+            return false;
+        } catch (Exception e) {
+            log.warn("Failed restarting office manager: {}", e.getMessage());
+            return false;
+        }
+    }
+
+    public boolean isOfficeReady() {
+        return (customConverter != null) || (available && officeReady && officeManager != null && officeManager.isRunning());
     }
 
     @PreDestroy
@@ -117,8 +227,7 @@ public class JodConverterService implements ConverterService, FileConverterEngin
 
     @Override
     public boolean isAvailable() {
-        return (available && (customConverter != null || (officeManager != null && officeManager.isRunning())))
-                || properties.isDevFallback();
+        return isOfficeReady() || properties.isDevFallback();
     }
 
     @Override
@@ -228,6 +337,7 @@ public class JodConverterService implements ConverterService, FileConverterEngin
 
     private void executeConversion(ConversionJob job) {
         log.info("Starting conversion for job {}: {} -> {}", job.getId(), job.getSourceFormat(), job.getTargetFormat());
+        CompletableFuture<Void> conversionTask = null;
         try {
             boolean isPdfToDocx = job.getSourceFormat() == ConversionFormat.PDF
                     && job.getTargetFormat() == ConversionFormat.DOCX;
@@ -237,7 +347,7 @@ public class JodConverterService implements ConverterService, FileConverterEngin
             } else if (customConverter != null || (officeManager != null && officeManager.isRunning())) {
                 DocumentConverter converter = getConverter();
 
-                CompletableFuture<Void> conversionTask = CompletableFuture.runAsync(() -> {
+                conversionTask = CompletableFuture.runAsync(() -> {
                     try {
                         converter.convert(job.getSourcePath().toFile())
                                 .to(job.getTargetPath().toFile())
@@ -268,10 +378,18 @@ public class JodConverterService implements ConverterService, FileConverterEngin
                     job.getId(), job.getDurationMs(), job.getConvertedSizeBytes());
 
         } catch (TimeoutException e) {
+            if (conversionTask != null) conversionTask.cancel(true);
             log.error("Conversion job {} timed out after {}s", job.getId(), properties.getTimeoutSeconds());
             job.setStatus(ConversionStatus.TIMED_OUT);
             job.setCompletedAt(Instant.now());
             job.setErrorMessage(String.format("Conversion timed out after %d seconds.", properties.getTimeoutSeconds()));
+        } catch (InterruptedException e) {
+            if (conversionTask != null) conversionTask.cancel(true);
+            Thread.currentThread().interrupt();
+            log.warn("Conversion job {} was interrupted", job.getId());
+            job.setStatus(ConversionStatus.FAILED);
+            job.setCompletedAt(Instant.now());
+            job.setErrorMessage("Conversion was interrupted.");
         } catch (Exception e) {
             Throwable cause = (e instanceof CompletionException && e.getCause() != null) ? e.getCause() : e;
             log.error("Conversion job {} failed: {}", job.getId(), cause.getMessage());
@@ -284,6 +402,15 @@ public class JodConverterService implements ConverterService, FileConverterEngin
     private void executeDevDocumentConversion(ConversionJob job) throws Exception {
         String targetExt = job.getTargetFormat().getExtension().toLowerCase();
         String srcExt = job.getSourceFormat() != null ? job.getSourceFormat().getExtension().toLowerCase() : "";
+
+        if (("pptx".equals(srcExt) || "docx".equals(srcExt) || "odt".equals(srcExt) || "rtf".equals(srcExt))
+                && ("pdf".equals(targetExt) || "odt".equals(targetExt) || "rtf".equals(targetExt) || "txt".equals(targetExt))) {
+            com.code.acklet.converter.engine.TextDocumentEngine textEngine = new com.code.acklet.converter.engine.TextDocumentEngine();
+            if (textEngine.supports(srcExt, targetExt)) {
+                textEngine.convert(job.getSourcePath(), job.getTargetPath(), srcExt, targetExt, null, null);
+                return;
+            }
+        }
 
         String textContent = extractTextFromDocument(job.getSourcePath(), srcExt);
         if (textContent == null || textContent.isBlank()) {

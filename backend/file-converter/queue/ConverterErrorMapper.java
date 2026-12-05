@@ -44,7 +44,7 @@ public final class ConverterErrorMapper {
     public static boolean isPermanent(String errorCode) {
         if (errorCode == null) return false;
         return switch (errorCode.toUpperCase()) {
-            case "UNSUPPORTED_PAIR", "ENGINE_NOT_READY", "CORRUPTED_FILE", "CORRUPT_FILE", "PASSWORD_PROTECTED", "PASSWORD_REQUIRED", "ENCRYPTED", "ENCRYPTED_FILE", "EMPTY_FILE", "UNSUPPORTED_FILE", "TOO_LARGE", "SIGNATURE_MISMATCH", "OCR_FAILED" -> true;
+            case "UNSUPPORTED_PAIR", "ENGINE_NOT_READY", "CORRUPTED_FILE", "CORRUPT_FILE", "PASSWORD_PROTECTED", "PASSWORD_REQUIRED", "ENCRYPTED", "ENCRYPTED_FILE", "EMPTY_FILE", "UNSUPPORTED_FILE", "TOO_LARGE", "SIGNATURE_MISMATCH", "OCR_FAILED", "NO_SELECTABLE_TEXT", "NO_TEXT_FOUND" -> true;
             default -> false;
         };
     }

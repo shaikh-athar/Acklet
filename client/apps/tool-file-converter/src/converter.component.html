@@ -1,54 +1,208 @@
 <div
   class="converter-page-wrapper"
-  role="region"
-  aria-label="File Converter workspace"
-  (dragover)="onPageDragOver($event)"
-  (dragleave)="onPageDragLeave($event)"
-  (drop)="onPageDrop($event)"
+  [class.is-active-workspace]="files().length > 0"
+  [class.is-drag-over]="isDragOver()"
+  [class.is-output-screen]="currentScreen() === 'output'"
+  (dragover)="onDragOver($event)"
+  (dragleave)="onDragLeave($event)"
+  (drop)="onDrop($event)"
 >
-  <!-- Full-Page Drag Overlay (shown only during page dragover) -->
-  @if (isPageDragOver()) {
-    <div class="fullpage-drag-overlay" aria-hidden="true">
-      <ts-icon name="upload-cloud" [size]="32" class="alert-icon" />
-      <span class="drag-overlay-text">Drop to add files</span>
+
+  <!-- Lightweight Bottom-Center Toast Notification (for alerts and errors; no completion toasts) -->
+  @if (toast(); as t) {
+    <div
+      class="acklet-toast"
+      [class.toast-success]="t.type === 'success'"
+      [class.toast-error]="t.type === 'error'"
+      [class.toast-warning]="t.type === 'warning'"
+      [class.toast-info]="t.type === 'info'"
+      [class.is-leaving]="t.isLeaving"
+      role="status"
+      aria-live="polite"
+    >
+      <ts-icon
+        [name]="t.type === 'success' ? 'check-circle' : (t.type === 'error' ? 'alert-circle' : (t.type === 'warning' ? 'alert-triangle' : 'info'))"
+        [size]="15"
+        class="toast-icon"
+      />
+      <span class="toast-message">{{ t.message }}</span>
     </div>
   }
 
-  <!-- Calm Alert Notification (Validation / Error messages) -->
-  @if (notification(); as note) {
-    <div class="calm-alert-banner" role="alert" aria-live="polite">
-      <ts-icon name="info" [size]="16" class="alert-icon" />
-      <span class="alert-text">{{ note }}</span>
-      <button
-        type="button"
-        class="alert-dismiss-btn"
-        (click)="notification.set(null)"
-        aria-label="Dismiss notification"
+  <!-- SCREEN 1: MINIMAL HERO LANDING DROPZONE (When idle / files().length === 0) -->
+  @if (files().length === 0 || currentScreen() === 'home') {
+    <div class="landing-hero-area" role="region" aria-label="File Converter landing">
+      <!-- 1. Single Rotating Hero Headline -->
+      <app-rotating-heading
+        [headingId]="'file-converter-hero-heading'"
+        [lines]="heroLines"
+        [interval]="5000"
+        [paused]="files().length > 0"
+        class="hero-rotating-heading"
+      ></app-rotating-heading>
+
+      <!-- 2. Primary Select Button & Tagline -->
+      <div class="hero-action-group">
+        <div
+          #interactiveArea
+          class="select-interactive-area"
+          (mouseenter)="onPointerEnter($event)"
+          (mouseleave)="onPointerLeave()"
+          (focusin)="onFocusIn()"
+          (focusout)="onFocusOut($event)"
+          (keydown.escape)="onEscape($event)"
+        >
+          <div class="select-row-container">
+            <!-- Anchor wrapper for Select files button and chevron dropdown -->
+            <div class="select-btn-anchor-wrapper">
+              <div class="hero-select-control-group">
+                <button
+                  #selectBtn
+                  type="button"
+                  class="hero-select-btn"
+                  (click)="openFilePicker()"
+                  aria-label="Select files to convert"
+                >
+                  <ts-icon name="plus" [size]="16" class="btn-icon" />
+                  <span class="btn-label-text">Select files</span>
+                </button>
+
+                <button
+                  type="button"
+                  class="hero-select-chevron-btn"
+                  (click)="toggleMenuFromChevron($event)"
+                  (keydown.enter)="toggleMenuFromChevron($event)"
+                  (keydown.space)="toggleMenuFromChevron($event); $event.preventDefault()"
+                  aria-haspopup="menu"
+                  [attr.aria-expanded]="isMenuOpen()"
+                  aria-controls="file-source-vertical-menu"
+                  aria-label="More upload options"
+                  title="More sources"
+                >
+                  <ts-icon name="chevron-down" [size]="14" class="hero-select-chevron" [class.is-rotated]="isMenuOpen()" />
+                </button>
+              </div>
+
+              <!-- Vertical Source Menu (5 options: This device, Google Drive, Dropbox, OneDrive, Clipboard) -->
+              @if (isMenuOpen() || isMenuClosing()) {
+                <div
+                  #sourceMenu
+                  id="file-source-vertical-menu"
+                  class="source-vertical-menu"
+                  [class.is-closing]="isMenuClosing()"
+                  [class.reduced-motion]="isReducedMotion()"
+                  role="menu"
+                  aria-label="File source options"
+                  (click)="$event.stopPropagation()"
+                  (keydown)="onMenuKeydown($event)"
+                >
+                  @for (src of availableSources; track src.id; let idx = $index) {
+                    <div class="menu-item-row" [style.--item-index]="idx < 8 ? idx : 7" role="none">
+                      <button
+                        type="button"
+                        class="menu-item-btn"
+                        role="menuitem"
+                        [attr.aria-label]="src.ariaLabel"
+                        [title]="src.isConfigured ? src.tooltip : 'Coming soon'"
+                        [class.is-unconfigured]="!src.isConfigured"
+                        [attr.aria-disabled]="!src.isConfigured"
+                        (click)="onSourceClick(src, $event)"
+                      >
+                        <span class="item-icon-circle">
+                          @if (src.logo) {
+                            <img [src]="src.logo" [alt]="" aria-hidden="true" class="item-brand-logo" />
+                          } @else {
+                            <ts-icon [name]="src.icon" [size]="16" />
+                          }
+                        </span>
+                        <span class="item-label">{{ src.label }}</span>
+                        @if (!src.isConfigured) {
+                          <span class="item-badge-coming-soon">Coming soon</span>
+                        }
+                      </button>
+                    </div>
+                  }
+                </div>
+              }
+            </div>
+          </div>
+        </div>
+
+        <p class="hero-subtitle">Works with PDF, Word, Excel, PowerPoint, Images, and other formats.</p>
+      </div>
+
+      <!-- 3. Popular Conversions Crossfade Stage (Synchronized Cycling Groups) -->
+      <div
+        class="popular-conversions-wrapper"
+        (mouseenter)="onPopularMouseEnter()"
+        (mouseleave)="onPopularMouseLeave()"
+        (focusin)="onPopularFocusIn()"
+        (focusout)="onPopularFocusOut()"
       >
-        <ts-icon name="x" [size]="16" />
-      </button>
+        <span class="popular-section-label">POPULAR CONVERSIONS</span>
+        <div class="popular-crossfade-stage" role="region" aria-label="Popular file conversions">
+          <!-- Previous Group (Fading & Drifting Out during transition) -->
+          @if (previousGroupIndex() !== null && !isReducedMotion()) {
+            <div class="popular-grid-group is-exiting" aria-hidden="true">
+              @for (pair of popularGroups()[previousGroupIndex()!]; track pair.source + '-' + pair.target) {
+                <button
+                  type="button"
+                  tabindex="-1"
+                  class="popular-chip-btn"
+                >
+                  <span class="popular-chip-name">{{ pair.label }}</span>
+                </button>
+              }
+            </div>
+          }
+
+          <!-- Current Active Group (Fading & Coming in) -->
+          <div
+            class="popular-grid-group"
+            [class.is-entering]="previousGroupIndex() !== null && !isReducedMotion()"
+          >
+            @for (pair of popularGroups()[currentGroupIndex()]; track pair.source + '-' + pair.target) {
+              <button
+                type="button"
+                class="popular-chip-btn"
+                (click)="onSelectPopularPair(pair)"
+                [title]="'Apply ' + pair.label + ' conversion preset and choose files'"
+                [attr.aria-label]="pair.label + ' conversion preset'"
+              >
+                <span class="popular-chip-name">{{ pair.label }}</span>
+              </button>
+            }
+          </div>
+        </div>
+      </div>
     </div>
   }
 
-  <!-- Screen State Switching -->
-  @if (files().length === 0) {
-    <!-- IDLE STATE -->
-    <app-file-drop-zone (filesDropped)="onFilesDropped($event)" />
-  } @else {
-    <!-- ACTIVE STATE: 2-Column Workspace -->
-    <div class="active-workspace">
-      <div class="workspace-left">
+  <!-- SCREEN 2: ACTIVE 2-Column Responsive Workspace Layout -->
+  @else if (currentScreen() === 'working') {
+    <div class="workspace-layout animate-fade-slide-up">
+
+      <!-- LEFT COLUMN: Main Gallery Stage -->
+      <main class="workspace-stage-col" aria-label="File gallery and queue">
         <app-file-list
           [files]="files()"
+          [isConverting]="isConverting()"
+          [isOutputScreen]="false"
+          [showReorderControls]="showImageReorderControls()"
           (addFiles)="onFilesDropped($event)"
           (remove)="removeFile($event)"
           (retry)="retryFile($event)"
           (changeFormat)="onChangeFormat($event)"
+          (convertSingle)="convertSingle($event)"
+          (customize)="onOpenCustomize($event)"
           (clear)="clearAll()"
+          (rename)="onRenameFile($event)"
+          (reorderFile)="onReorderFile($event)"
         />
-      </div>
+      </main>
 
-      <div class="workspace-right">
+      <!-- RIGHT COLUMN: Conversion Options Sidebar -->
+      <aside class="workspace-sidebar" aria-label="Conversion options">
         <app-conversion-settings
           [files]="files()"
           [options]="options()"
@@ -56,15 +210,1567 @@
           [isConverting]="isConverting()"
           [pageRangeError]="pageRangeError()"
           [zipDownloadUrl]="zipDownloadUrl()"
+          [showImageCombinePrompt]="showImageCombinePrompt()"
           (optionsChange)="onOptionsChange($event)"
+          (fileTargetChange)="onFileTargetChange($event)"
+          (applyTargetToAll)="onApplyTargetToAll($event)"
+          (imageCombineModeChange)="onImageCombineModeChange($event)"
           (convert)="startBatchConversion()"
         />
+      </aside>
+
+    </div>
+  }
+
+  <!-- SCREEN 3: RESULT / OUTPUT SCREEN (After conversion, matches Image Compressor) -->
+  @else if (currentScreen() === 'output') {
+    <div class="output-screen-wrapper animate-fade-slide-up">
+      <!-- Output Header Bar -->
+      <header class="output-header-bar">
+        <div class="output-title-group">
+          <h2 class="output-title">Your files are converted.</h2>
+        </div>
+
+        <div class="output-actions-group">
+          <div class="output-primary-actions">
+            <!-- Combined Download Control Group with Chevron Dropdown -->
+            <div class="output-download-anchor-wrapper">
+              <div class="output-download-control-group">
+                <button
+                  type="button"
+                  class="output-download-main-btn"
+                  [disabled]="getGoogleDriveActionStatus()?.isBusy"
+                  (click)="downloadAllToDevice()"
+                  aria-label="Download converted files"
+                  title="Download files"
+                >
+                  @if (getGoogleDriveActionStatus(); as gDriveSt) {
+                    @if (gDriveSt.isBusy) {
+                      <span class="preview-spinner-xs" aria-hidden="true"></span>
+                    } @else {
+                      <ts-icon name="check" [size]="16" class="btn-icon" />
+                    }
+                    <span class="btn-label-text">{{ gDriveSt.label }}</span>
+                  } @else {
+                    <ts-icon name="download" [size]="16" class="btn-icon" />
+                    <span class="btn-label-text">{{ completedFilesCount() > 1 ? 'Download all' : 'Download' }}</span>
+                  }
+                </button>
+                <button
+                  type="button"
+                  class="output-download-chevron-btn"
+                  (click)="toggleDownloadSaveDropdown($event)"
+                  aria-haspopup="menu"
+                  [attr.aria-expanded]="isDownloadSaveDropdownOpen()"
+                  aria-controls="output-download-save-menu"
+                  aria-label="More download options"
+                  title="More download options"
+                >
+                  <ts-icon name="chevron-down" [size]="14" class="output-download-chevron-icon" [class.is-rotated]="isDownloadSaveDropdownOpen()" />
+                </button>
+              </div>
+
+              @if (isDownloadSaveDropdownOpen() || isDownloadSaveDropdownClosing()) {
+                <div
+                  id="output-download-save-menu"
+                  class="save-to-dropdown-panel"
+                  [class.is-closing]="isDownloadSaveDropdownClosing()"
+                  role="menu"
+                  aria-label="Save destinations"
+                  (click)="$event.stopPropagation()"
+                >
+                  <!-- 1. Download to device -->
+                  <button
+                    type="button"
+                    role="menuitem"
+                    class="save-dropdown-item"
+                    style="--item-index: 0"
+                    tabindex="0"
+                    (click)="onDownloadSaveItemClick('device')"
+                  >
+                    <span class="item-icon-circle">
+                      <ts-icon name="monitor-smartphone" [size]="16" />
+                    </span>
+                    <span class="item-label">Download to device</span>
+                  </button>
+
+                  <!-- 2. Download all as ZIP (Only show when there is more than 1 output!) -->
+                  @if (completedFilesCount() > 1) {
+                    <button
+                      type="button"
+                      role="menuitem"
+                      class="save-dropdown-item"
+                      style="--item-index: 1"
+                      tabindex="0"
+                      (click)="onDownloadSaveItemClick('zip')"
+                    >
+                      <span class="item-icon-circle">
+                        <ts-icon name="folder-archive" [size]="16" />
+                      </span>
+                      <span class="item-label">Download all as ZIP</span>
+                    </button>
+                  }
+
+                  <!-- 3. Download each file -->
+                  @if (completedFilesCount() > 1) {
+                    <button
+                      type="button"
+                      role="menuitem"
+                      class="save-dropdown-item"
+                      style="--item-index: 2"
+                      tabindex="0"
+                      (click)="onDownloadSaveItemClick('each')"
+                    >
+                      <span class="item-icon-circle">
+                        <ts-icon name="download" [size]="16" />
+                      </span>
+                      <span class="item-label">Download each file</span>
+                    </button>
+                  }
+
+                  <!-- 4. Google Drive -->
+                  <button
+                    type="button"
+                    role="menuitem"
+                    class="save-dropdown-item"
+                    style="--item-index: 3"
+                    [class.is-disabled]="!isGoogleDriveConfigured"
+                    [title]="!isGoogleDriveConfigured ? 'Not set up yet' : 'Save to Google Drive'"
+                    [attr.aria-disabled]="!isGoogleDriveConfigured"
+                    tabindex="0"
+                    (click)="onDownloadSaveItemClick('drive')"
+                  >
+                    <span class="item-icon-circle">
+                      <img [src]="sourceIcons.googleDrive" alt="" aria-hidden="true" class="item-brand-logo" />
+                    </span>
+                    <span class="item-label">Google Drive</span>
+                    @if (!isGoogleDriveConfigured) {
+                      <span class="not-set-up-tag">Not set up yet</span>
+                    }
+                  </button>
+
+                  <!-- 5. Dropbox -->
+                  <button
+                    type="button"
+                    role="menuitem"
+                    class="save-dropdown-item"
+                    style="--item-index: 4"
+                    [class.is-disabled]="!isDropboxConfigured"
+                    [title]="!isDropboxConfigured ? 'Not set up yet' : 'Save to Dropbox'"
+                    [attr.aria-disabled]="!isDropboxConfigured"
+                    tabindex="0"
+                    (click)="onDownloadSaveItemClick('dropbox')"
+                  >
+                    <span class="item-icon-circle">
+                      <img [src]="sourceIcons.dropbox" alt="" aria-hidden="true" class="item-brand-logo" />
+                    </span>
+                    <span class="item-label">Dropbox</span>
+                    @if (!isDropboxConfigured) {
+                      <span class="not-set-up-tag">Not set up yet</span>
+                    }
+                  </button>
+
+                  <div class="save-dropdown-divider" role="separator"></div>
+
+                  <!-- 6. Copy to clipboard -->
+                  <button
+                    type="button"
+                    role="menuitem"
+                    class="save-dropdown-item"
+                    style="--item-index: 6"
+                    tabindex="0"
+                    (click)="onDownloadSaveItemClick('clipboard')"
+                  >
+                    <span class="item-icon-circle">
+                      <ts-icon [name]="isOutputCopiedToClipboard() ? 'check' : 'copy'" [size]="16" />
+                    </span>
+                    <span class="item-label">{{ isOutputCopiedToClipboard() ? 'Copied to clipboard' : 'Copy to clipboard' }}</span>
+                  </button>
+                </div>
+              }
+            </div>
+          </div>
+
+          <div class="output-nav-links">
+            <button
+              type="button"
+              class="nav-text-btn"
+              (click)="goBackToMain()"
+              title="Return to main screen"
+            >
+              <ts-icon name="arrow-left" [size]="13" />
+              <span>Back</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Consent Confirmation Banner when triggered from main output screen -->
+      @if (pendingConsentAction() && !previewingFile()) {
+        <div class="preview-consent-bar" role="alertdialog" aria-label="Confirm online copy">
+          <p class="preview-consent-text">
+            This copy is stored in your Google account. Acklet deletes its own copy after 1 hour.
+          </p>
+          <div class="preview-consent-actions">
+            <button type="button" class="preview-action-btn preview-new-tab-btn" (click)="cancelPlatformConsent()">
+              Cancel
+            </button>
+            <button type="button" class="preview-action-btn preview-dl-btn" (click)="acceptPlatformConsent()">
+              Accept &amp; Continue
+            </button>
+          </div>
+        </div>
+      }
+
+      <!-- Output Results Toolbar: Results count & Search filter (>6 items) -->
+      @if (files().length > 6) {
+        <div class="output-toolbar">
+          <div class="output-results-count font-mono">
+            <span>Showing {{ filteredOutputFiles().length }} of {{ files().length }} results</span>
+            @if (outputSearchQuery()) {
+              <button
+                type="button"
+                class="output-clear-search-btn"
+                (click)="clearOutputSearch()"
+              >
+                Show all
+              </button>
+            }
+          </div>
+
+          <div class="output-search-box">
+            <ts-icon name="search" [size]="14" class="output-search-icon" />
+            <input
+              type="text"
+              class="output-search-input"
+              [value]="outputSearchQuery()"
+              (input)="onOutputSearchInput($event)"
+              placeholder="Search converted files..."
+              aria-label="Search converted files"
+            />
+            @if (outputSearchQuery()) {
+              <button
+                type="button"
+                class="output-search-clear"
+                (click)="clearOutputSearch()"
+                aria-label="Clear search"
+              >
+                <ts-icon name="x" [size]="12" />
+              </button>
+            }
+          </div>
+        </div>
+      }
+
+      <!-- Output Gallery Grid of Result Cards (Grouped if >6 files, otherwise Flat Grid) -->
+      @if (files().length > 6) {
+        <div class="output-cards-scroll-container">
+          @for (group of outputGroups(); track group.name) {
+            <section class="output-category-group" [attr.aria-label]="group.name + ' conversions'">
+              <div class="output-category-header">
+                <h3 class="output-category-title">{{ group.name }}</h3>
+                <span class="output-category-count font-mono">{{ group.files.length }}</span>
+              </div>
+              <div class="image-gallery-grid output-cards-grid" role="list">
+                @for (file of group.files; track file.fileId) {
+                  <app-file-card
+                    [file]="file"
+                    [isOutputScreen]="true"
+                    [postInspection]="getPostInspection(file)"
+                    (remove)="removeFile($event)"
+                    (retry)="retryFile($event)"
+                    (changeFormat)="onChangeFormat($event)"
+                    (rename)="onRenameFile($event)"
+                    (preview)="onPreviewRequested($event)"
+                    (tileSelect)="onOutputCardSelected($event)"
+                    (save)="downloadSingleFile($event)"
+                    (share)="onShareCardItem($event)"
+                    (convertAgain)="onConvertAgain($event)"
+                    (postAction)="onPostActionRequested($event)"
+                  />
+                }
+              </div>
+            </section>
+          }
+          @if (filteredOutputFiles().length === 0) {
+            <div class="output-empty-search">
+              <p>No converted files match "{{ outputSearchQuery() }}".</p>
+              <button type="button" class="nav-text-btn" (click)="clearOutputSearch()">Clear search</button>
+            </div>
+          }
+          <div class="output-cards-fade-cue" aria-hidden="true"></div>
+        </div>
+      } @else {
+        <div class="image-gallery-grid output-cards-grid" role="list" aria-label="Converted files list">
+          @for (file of filteredOutputFiles(); track file.fileId) {
+            <app-file-card
+              [file]="file"
+              [isOutputScreen]="true"
+              [postInspection]="getPostInspection(file)"
+              (remove)="removeFile($event)"
+              (retry)="retryFile($event)"
+              (changeFormat)="onChangeFormat($event)"
+              (rename)="onRenameFile($event)"
+              (preview)="onPreviewRequested($event)"
+              (tileSelect)="onOutputCardSelected($event)"
+              (save)="downloadSingleFile($event)"
+              (share)="onShareCardItem($event)"
+              (convertAgain)="onConvertAgain($event)"
+              (postAction)="onPostActionRequested($event)"
+            />
+          }
+        </div>
+      }
+    </div>
+  }
+
+  <!-- IN-APP PREVIEW MODAL -->
+  @if (previewingFile(); as pFile) {
+    <div
+      class="inapp-preview-backdrop"
+      [class.is-closing]="isClosingPreview()"
+      (click)="closePreview()"
+      role="dialog"
+      aria-modal="true"
+      [attr.aria-label]="'Preview ' + getOutputDisplayName(pFile)"
+    >
+      <div
+        class="inapp-preview-dialog"
+        [class.is-closing]="isClosingPreview()"
+        (click)="$event.stopPropagation()"
+        (keydown)="onPreviewKeydown($event)"
+        tabindex="-1"
+      >
+        <!-- Modal Top Bar -->
+        <div class="inapp-preview-header">
+          <div class="preview-header-left">
+            <span
+              class="preview-header-icon"
+              [ngClass]="getFormatColorClass(getEffectiveOutputFormat(pFile))"
+              aria-hidden="true"
+            >
+              <ts-icon [name]="getFileFormatIconName(getEffectiveOutputFormat(pFile))" [size]="16" />
+            </span>
+            <span
+              class="preview-format-tag font-mono"
+              [ngClass]="getFormatColorClass(getEffectiveOutputFormat(pFile))"
+            >{{ getEffectiveOutputFormat(pFile) | uppercase }}</span>
+            @if (isEditingPreviewName()) {
+              <div class="preview-name-edit-wrap">
+                <div class="preview-name-edit">
+                  <input
+                    type="text"
+                    class="preview-name-input"
+                    [value]="previewEditNameValue()"
+                    (input)="onPreviewNameInputChange($event)"
+                    (keydown.enter)="savePreviewName(pFile); $event.preventDefault(); $event.stopPropagation()"
+                    (keydown.escape)="cancelPreviewNameEdit(); $event.preventDefault(); $event.stopPropagation()"
+                    aria-label="Edit preview output file name"
+                  />
+                  @if (getEffectiveOutputFormat(pFile); as ext) {
+                    <span class="preview-name-ext font-mono">.{{ ext }}</span>
+                  }
+                  <button
+                    type="button"
+                    class="preview-name-save-btn"
+                    (click)="savePreviewName(pFile)"
+                    title="Save file name"
+                    aria-label="Save file name"
+                  >
+                    <ts-icon name="check" [size]="13" />
+                  </button>
+                  <button
+                    type="button"
+                    class="preview-name-cancel-btn"
+                    (click)="cancelPreviewNameEdit()"
+                    title="Cancel rename"
+                    aria-label="Cancel rename"
+                  >
+                    <ts-icon name="x" [size]="13" />
+                  </button>
+                </div>
+                @if (previewNameError()) {
+                  <span class="preview-name-error">{{ previewNameError() }}</span>
+                }
+              </div>
+            } @else {
+              <span
+                class="preview-file-title"
+                role="button"
+                tabindex="0"
+                (click)="startPreviewNameEdit(pFile)"
+                (keydown.enter)="startPreviewNameEdit(pFile); $event.preventDefault()"
+                [title]="'Click to rename: ' + getOutputDisplayName(pFile)"
+              >{{ getOutputDisplayName(pFile) }}</span>
+              <button
+                type="button"
+                class="preview-rename-btn"
+                (click)="startPreviewNameEdit(pFile)"
+                title="Rename file"
+                aria-label="Rename file"
+              >
+                <ts-icon name="pencil" [size]="13" />
+              </button>
+            }
+            <span class="preview-file-size font-mono">({{ formatBytes(pFile.convertedSizeBytes || pFile.sizeBytes) }})</span>
+            @if (getEffectiveOutputFormat(pFile) === 'pdf' && previewPdfPageCount(); as pageCount) {
+              <span class="preview-page-indicator font-mono">{{ pageCount }} {{ pageCount === 1 ? 'page' : 'pages' }}</span>
+            }
+            @let pHeaderFmt = getEffectiveOutputFormat(pFile);
+            @if (isPostActionFormat(pHeaderFmt) && pHeaderFmt !== 'geojson' && activePreviewInspection(); as postInsp) {
+              <span
+                class="post-modal-status-pill font-mono"
+                [class.is-valid]="postInsp.status === 'valid'"
+                [class.is-warning]="postInsp.status === 'warning'"
+                [class.is-invalid]="postInsp.status === 'invalid'"
+                [class.is-validating]="postInsp.status === 'validating'"
+                [title]="postInsp.summary"
+              >
+                @if (postInsp.status === 'validating') {
+                  <span class="preview-spinner-xs" aria-hidden="true"></span>
+                  <span>Validating…</span>
+                } @else if (postInsp.valid) {
+                  <ts-icon [name]="postInsp.status === 'warning' ? 'alert-triangle' : 'check-circle'" [size]="12" />
+                  <span>{{ getPostRecordBadge(postInsp) }}</span>
+                } @else {
+                  <ts-icon name="alert-circle" [size]="12" />
+                  <span>{{ getPostRecordBadge(postInsp) }}</span>
+                }
+              </span>
+            }
+          </div>
+
+          <div class="preview-header-right">
+            <!-- Post-conversion format actions for ICS, VCF, GEOJSON (Google-only + geojson.io) -->
+            @let pExt = getEffectiveOutputFormat(pFile);
+            @if (isPostActionFormat(pExt)) {
+              @let postInsp = activePreviewInspection();
+              @if (pExt === 'ics') {
+                <button
+                  type="button"
+                  class="preview-action-btn preview-openin-btn preview-openin-direct"
+                  [disabled]="!postInsp?.valid"
+                  (click)="triggerPostConversionTarget('gcal', pFile)"
+                  [title]="postInsp?.valid ? ((postInsp?.recordCount || 0) > 1 ? 'Download .ics and open Google Calendar Import' : 'Add event to Google Calendar') : (postInsp?.errors?.[0] || 'Validating converted file…')"
+                >
+                  <ts-icon name="google-calendar" [size]="15" />
+                  <span>Add to Google Calendar</span>
+                </button>
+              } @else if (pExt === 'vcf') {
+                <button
+                  type="button"
+                  class="preview-action-btn preview-openin-btn preview-openin-direct"
+                  [disabled]="!postInsp?.valid"
+                  (click)="triggerPostConversionTarget('gcontacts', pFile)"
+                  [title]="postInsp?.valid ? 'Download .vcf and open Google Contacts' : (postInsp?.errors?.[0] || 'Validating converted file…')"
+                >
+                  <ts-icon name="google-contacts" [size]="15" />
+                  <span>Import to Google Contacts</span>
+                </button>
+              } @else if (pExt === 'geojson') {
+                @let selLoc = selectedGeoFeature();
+                <div class="preview-openin-wrapper">
+                  <button
+                    type="button"
+                    class="preview-action-btn preview-openin-btn"
+                    [class.is-open]="isPreviewOpenInOpen()"
+                    [disabled]="!postInsp?.valid"
+                    (click)="togglePreviewOpenIn($event)"
+                    aria-haspopup="menu"
+                    [attr.aria-expanded]="isPreviewOpenInOpen()"
+                    [title]="postInsp?.valid ? 'Open GeoJSON in Google Maps or geojson.io' : (postInsp?.errors?.[0] || 'Validating converted file…')"
+                  >
+                    <ts-icon name="google-maps" [size]="15" />
+                    <span>Open in</span>
+                    <ts-icon name="chevron-down" [size]="12" class="preview-openin-chevron" [class.is-rotated]="isPreviewOpenInOpen()" />
+                  </button>
+
+                  @if (isPreviewOpenInOpen() || isPreviewOpenInClosing()) {
+                    <div
+                      class="preview-openin-dropdown"
+                      [class.is-closing]="isPreviewOpenInClosing()"
+                      role="menu"
+                      (click)="$event.stopPropagation()"
+                    >
+                      <button
+                        type="button"
+                        role="menuitem"
+                        class="preview-openin-item"
+                        [disabled]="!selLoc"
+                        (click)="openSelectedGeoInGoogleMaps(pFile); closePreviewOpenIn()"
+                      >
+                        <ts-icon name="google-maps" [size]="18" class="preview-openin-item-icon" />
+                        <span class="preview-openin-item-label">Open in Google Maps</span>
+                      </button>
+                      <button
+                        type="button"
+                        role="menuitem"
+                        class="preview-openin-item"
+                        (click)="triggerPostConversionTarget('geojson-io', pFile); closePreviewOpenIn()"
+                      >
+                        <ts-icon name="globe" [size]="18" class="preview-openin-item-icon" />
+                        <span class="preview-openin-item-label">Open in geojson.io</span>
+                      </button>
+                    </div>
+                  }
+                </div>
+              }
+            }
+
+            <!-- Open in Button side of Download in Preview -->
+            @let openOpts = getOpenInOptions(pFile);
+            @if (openOpts.length === 1) {
+              @let singleOpt = openOpts[0];
+              @let singleSt = getPlatformButtonState(singleOpt.id);
+              @let activeOpen = getActivePreviewOpenInState(pFile);
+              <button
+                type="button"
+                class="preview-action-btn preview-openin-btn preview-openin-direct"
+                [class.is-busy]="activeOpen?.isBusy || isPlatformStateBusy(singleSt.state)"
+                [class.is-ready-to-launch]="activeOpen?.isReadyToLaunch || activeOpen?.isDone"
+                [class.is-unconfigured]="!singleOpt.configured"
+                [disabled]="!singleOpt.configured || isPlatformStateBusy(singleSt.state)"
+                (click)="selectPreviewOpenInOption(singleOpt.id, singleOpt.configured, pFile)"
+                [title]="singleOpt.configured ? singleOpt.label : 'Setup needed'"
+              >
+                @if (activeOpen?.isBusy) {
+                  <span class="preview-spinner-xs" aria-hidden="true"></span>
+                  <span>{{ activeOpen?.label }}</span>
+                } @else if (activeOpen?.isDone) {
+                  <ts-icon name="check" [size]="14" />
+                  <span>{{ activeOpen?.label }}</span>
+                } @else {
+                  <ts-icon [name]="singleOpt.iconName" [size]="15" />
+                  <span>{{ singleOpt.label }}</span>
+                }
+              </button>
+            } @else if (openOpts.length > 1) {
+              <div class="preview-openin-wrapper">
+                @let activeOpen = getActivePreviewOpenInState(pFile);
+                <button
+                  type="button"
+                  class="preview-action-btn preview-openin-btn"
+                  [class.is-open]="isPreviewOpenInOpen()"
+                  [class.is-busy]="activeOpen?.isBusy"
+                  [class.is-ready-to-launch]="activeOpen?.isReadyToLaunch || activeOpen?.isDone"
+                  [disabled]="activeOpen?.isBusy"
+                  (click)="togglePreviewOpenIn($event)"
+                  aria-haspopup="menu"
+                  [attr.aria-expanded]="isPreviewOpenInOpen()"
+                  title="Open in compatible web app"
+                >
+                  @if (activeOpen?.isBusy) {
+                    <span class="preview-spinner-xs" aria-hidden="true"></span>
+                    <span>{{ activeOpen?.label }}</span>
+                  } @else if (activeOpen?.isDone) {
+                    <ts-icon name="check" [size]="14" />
+                    <span>{{ activeOpen?.label }}</span>
+                  } @else {
+                    <ts-icon name="external-link" [size]="14" />
+                    <span>Open in</span>
+                    <ts-icon name="chevron-down" [size]="12" class="preview-openin-chevron" [class.is-rotated]="isPreviewOpenInOpen()" />
+                  }
+                </button>
+
+                @if (isPreviewOpenInOpen() || isPreviewOpenInClosing()) {
+                  <div
+                    class="preview-openin-dropdown"
+                    [class.is-closing]="isPreviewOpenInClosing()"
+                    role="menu"
+                    (click)="$event.stopPropagation()"
+                  >
+                    @for (opt of openOpts; track opt.id) {
+                      @let st = getPlatformButtonState(opt.id);
+                      <button
+                        type="button"
+                        role="menuitem"
+                        class="preview-openin-item"
+                        [class.is-unconfigured]="!opt.configured"
+                        [disabled]="!opt.configured || isPlatformStateBusy(st.state)"
+                        (click)="selectPreviewOpenInOption(opt.id, opt.configured, pFile)"
+                      >
+                        @if (isPlatformStateBusy(st.state)) {
+                          <span class="preview-spinner-xs" aria-hidden="true"></span>
+                        } @else {
+                          <ts-icon [name]="opt.iconName" [size]="18" class="preview-openin-item-icon" />
+                        }
+                        <span class="preview-openin-item-label">{{ getPlatformButtonLabel(opt) }}</span>
+                      </button>
+                    }
+                  </div>
+                }
+              </div>
+            }
+
+            <!-- Download split button with Save to Drive / Dropbox / Clipboard dropdown -->
+            <div class="output-download-anchor-wrapper preview-download-anchor-wrapper">
+              <div class="output-download-control-group is-preview">
+                <button
+                  type="button"
+                  class="output-download-main-btn"
+                  [disabled]="getGoogleDriveActionStatus()?.isBusy"
+                  (click)="downloadSingleFile(pFile.fileId)"
+                  title="Download this file"
+                >
+                  @if (getGoogleDriveActionStatus(); as gDriveSt) {
+                    @if (gDriveSt.isBusy) {
+                      <span class="preview-spinner-xs" aria-hidden="true"></span>
+                    } @else {
+                      <ts-icon name="check" [size]="14" />
+                    }
+                    <span>{{ gDriveSt.label }}</span>
+                  } @else {
+                    <ts-icon name="download" [size]="14" />
+                    <span>Download</span>
+                  }
+                </button>
+                <button
+                  type="button"
+                  class="output-download-chevron-btn"
+                  (click)="togglePreviewSaveDropdown($event)"
+                  aria-haspopup="menu"
+                  [attr.aria-expanded]="isPreviewSaveDropdownOpen()"
+                  aria-controls="preview-download-save-menu"
+                  aria-label="More download options"
+                  title="More download options"
+                >
+                  <ts-icon name="chevron-down" [size]="12" class="output-download-chevron-icon" [class.is-rotated]="isPreviewSaveDropdownOpen()" />
+                </button>
+              </div>
+
+              @if (isPreviewSaveDropdownOpen() || isPreviewSaveDropdownClosing()) {
+                <div
+                  id="preview-download-save-menu"
+                  class="save-to-dropdown-panel"
+                  [class.is-closing]="isPreviewSaveDropdownClosing()"
+                  role="menu"
+                  aria-label="Save destinations"
+                  (click)="$event.stopPropagation()"
+                >
+                  <button
+                    type="button"
+                    role="menuitem"
+                    class="save-dropdown-item"
+                    style="--item-index: 0"
+                    tabindex="0"
+                    (click)="onPreviewSaveItemClick('device', pFile)"
+                  >
+                    <span class="item-icon-circle">
+                      <ts-icon name="monitor-smartphone" [size]="16" />
+                    </span>
+                    <span class="item-label">Download to device</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    role="menuitem"
+                    class="save-dropdown-item"
+                    style="--item-index: 1"
+                    [class.is-disabled]="!isGoogleDriveConfigured"
+                    [title]="!isGoogleDriveConfigured ? 'Not set up yet' : 'Save to Google Drive'"
+                    [attr.aria-disabled]="!isGoogleDriveConfigured"
+                    tabindex="0"
+                    (click)="onPreviewSaveItemClick('drive', pFile)"
+                  >
+                    <span class="item-icon-circle">
+                      <img [src]="sourceIcons.googleDrive" alt="" aria-hidden="true" class="item-brand-logo" />
+                    </span>
+                    <span class="item-label">Google Drive</span>
+                    @if (!isGoogleDriveConfigured) {
+                      <span class="not-set-up-tag">Not set up yet</span>
+                    }
+                  </button>
+
+                  <button
+                    type="button"
+                    role="menuitem"
+                    class="save-dropdown-item"
+                    style="--item-index: 2"
+                    [class.is-disabled]="!isDropboxConfigured"
+                    [title]="!isDropboxConfigured ? 'Not set up yet' : 'Save to Dropbox'"
+                    [attr.aria-disabled]="!isDropboxConfigured"
+                    tabindex="0"
+                    (click)="onPreviewSaveItemClick('dropbox', pFile)"
+                  >
+                    <span class="item-icon-circle">
+                      <img [src]="sourceIcons.dropbox" alt="" aria-hidden="true" class="item-brand-logo" />
+                    </span>
+                    <span class="item-label">Dropbox</span>
+                    @if (!isDropboxConfigured) {
+                      <span class="not-set-up-tag">Not set up yet</span>
+                    }
+                  </button>
+
+                  <div class="save-dropdown-divider" role="separator"></div>
+
+                  <button
+                    type="button"
+                    role="menuitem"
+                    class="save-dropdown-item"
+                    style="--item-index: 3"
+                    tabindex="0"
+                    (click)="onPreviewSaveItemClick('clipboard', pFile)"
+                  >
+                    <span class="item-icon-circle">
+                      <ts-icon [name]="isOutputCopiedToClipboard() ? 'check' : 'copy'" [size]="16" />
+                    </span>
+                    <span class="item-label">{{ isOutputCopiedToClipboard() ? 'Copied to clipboard' : 'Copy to clipboard' }}</span>
+                  </button>
+                </div>
+              }
+            </div>
+
+            <!-- Close button -->
+            <button
+              type="button"
+              class="preview-close-btn"
+              (click)="closePreview()"
+              aria-label="Close preview modal"
+              title="Close (Esc)"
+            >
+              <ts-icon name="x" [size]="18" />
+            </button>
+          </div>
+        </div>
+
+        <!-- Post-Conversion Action Feedback Banner (Honest status & next-step guidance) -->
+        @if (postActionFeedback(); as fb) {
+          <div
+            class="post-feedback-banner"
+            [class.is-warning]="fb.status === 'warning'"
+            [class.is-error]="fb.status === 'error'"
+            role="status"
+            aria-live="polite"
+          >
+            <ts-icon
+              [name]="fb.status === 'error' ? 'alert-circle' : (fb.status === 'warning' ? 'alert-triangle' : 'check-circle')"
+              [size]="16"
+              class="post-feedback-icon"
+            />
+            <div class="post-feedback-copy">
+              <strong class="post-feedback-provider">{{ fb.providerLabel }}:</strong>
+              <span>{{ fb.message }}</span>
+            </div>
+            <button
+              type="button"
+              class="post-feedback-close"
+              (click)="dismissPostActionFeedback()"
+              aria-label="Dismiss status message"
+            >
+              <ts-icon name="x" [size]="14" />
+            </button>
+          </div>
+        }
+
+        <!-- Modal Viewer Stage -->
+        <div class="inapp-preview-stage">
+          @if (isPreviewLoading()) {
+            <div class="preview-loading-spinner font-mono">
+              <span class="spinner-circle-sm"></span>
+              <span>Loading preview...</span>
+            </div>
+          } @else if (getEffectiveOutputFormat(pFile) === 'pdf' && safePreviewUrl()) {
+            <iframe
+              [src]="safePreviewUrl()!"
+              class="preview-doc-frame"
+              title="PDF Document Preview"
+            ></iframe>
+          } @else if (['png', 'jpg', 'jpeg', 'webp', 'gif', 'svg', 'avif', 'bmp', 'ico', 'tiff'].includes(getEffectiveOutputFormat(pFile))) {
+            <div class="preview-image-container">
+              @if (previewImageBlobUrl(); as imgBlobUrl) {
+                <img
+                  [src]="imgBlobUrl"
+                  [alt]="getOutputDisplayName(pFile)"
+                  class="preview-stage-img"
+                />
+              }
+            </div>
+          } @else if (['html', 'htm'].includes(getEffectiveOutputFormat(pFile))) {
+            <iframe
+              [srcdoc]="previewHtmlContent()"
+              sandbox=""
+              class="preview-doc-frame"
+              title="Document Preview"
+            ></iframe>
+          } @else if (['md', 'markdown'].includes(getEffectiveOutputFormat(pFile))) {
+            <div class="preview-markdown-container">
+              <div class="preview-markdown-content" [innerHTML]="previewMarkdownContent()"></div>
+            </div>
+          } @else if (isEditorPreview(getPreviewEditorFormat(pFile))) {
+            @let modalFmt = getPreviewEditorFormat(pFile);
+            @let archiveSheets = previewArchiveSheets();
+            @let postInsp = isPostActionFormat(modalFmt) ? activePreviewInspection() : null;
+            @let showGeoLocations = modalFmt === 'geojson' && !!postInsp?.valid && previewStageMode() !== 'code';
+            <div class="preview-stage-shell" [class.has-geojson-locations]="showGeoLocations">
+              @if (isPostActionFormat(modalFmt) && modalFmt !== 'geojson') {
+                <div class="post-stage-topbar">
+                  <div class="post-stage-tabs" role="tablist" aria-label="Preview display mode">
+                    <button
+                      type="button"
+                      role="tab"
+                      class="post-stage-tab"
+                      [class.is-active]="previewStageMode() === 'structured'"
+                      [attr.aria-selected]="previewStageMode() === 'structured'"
+                      (click)="setPreviewStageMode('structured')"
+                    >
+                      <ts-icon [name]="modalFmt === 'ics' ? 'google-calendar' : 'google-contacts'" [size]="13" />
+                      <span>{{ modalFmt === 'ics' ? 'Events' : 'Contacts' }}</span>
+                    </button>
+                    <button
+                      type="button"
+                      role="tab"
+                      class="post-stage-tab"
+                      [class.is-active]="previewStageMode() === 'code'"
+                      [attr.aria-selected]="previewStageMode() === 'code'"
+                      (click)="setPreviewStageMode('code')"
+                    >
+                      <ts-icon name="code" [size]="13" />
+                      <span>Code</span>
+                    </button>
+                  </div>
+
+                  <div class="post-stage-quick-bar">
+                    @if (postInsp?.valid) {
+                      @if (modalFmt === 'ics') {
+                        <button type="button" class="post-quick-chip" (click)="triggerPostConversionTarget('gcal', pFile)">
+                          <ts-icon name="google-calendar" [size]="12" />
+                          <span>Google Calendar</span>
+                        </button>
+                      } @else if (modalFmt === 'vcf') {
+                        <button type="button" class="post-quick-chip" (click)="triggerPostConversionTarget('gcontacts', pFile)">
+                          <ts-icon name="google-contacts" [size]="12" />
+                          <span>Google Contacts</span>
+                        </button>
+                      }
+                    }
+                  </div>
+                </div>
+              }
+
+              @if (isPostActionFormat(modalFmt) && previewStageMode() === 'structured' && (!postInsp || !postInsp.valid || modalFmt !== 'geojson')) {
+                @if (!postInsp || postInsp.status === 'validating') {
+                  <div class="preview-loading-spinner font-mono">
+                    <span class="spinner-circle-sm"></span>
+                    <span>Validating converted records…</span>
+                  </div>
+                } @else if (!postInsp.valid) {
+                  <div class="post-validation-error-panel">
+                    <ts-icon name="alert-circle" [size]="32" class="post-val-error-icon" />
+                    <h4 class="post-val-error-title">Output validation failed — external import actions disabled</h4>
+                    <p class="post-val-error-text">{{ postInsp.errors[0] || postInsp.summary }}</p>
+                    <div class="post-val-error-actions">
+                      <button type="button" class="preview-action-btn preview-new-tab-btn" (click)="setPreviewStageMode('code')">
+                        Inspect Code
+                      </button>
+                      <button type="button" class="preview-action-btn preview-dl-btn" (click)="onPreviewSaveItemClick('device', pFile)">
+                        Download File
+                      </button>
+                    </div>
+                  </div>
+                } @else if (postInsp.format === 'ics') {
+                  <div class="post-structured-scroll">
+                    <div class="post-structured-meta-strip">
+                      <span class="post-meta-item font-mono">
+                        <strong>{{ postInsp.recordCount }}</strong> {{ postInsp.recordCount === 1 ? 'event' : 'events' }}
+                      </span>
+                      @if (postInsp.calendarName) {
+                        <span class="post-meta-item">{{ postInsp.calendarName }}</span>
+                      }
+                      @if (postInsp.calendarTimezone) {
+                        <span class="post-meta-pill font-mono">{{ postInsp.calendarTimezone }}</span>
+                      }
+                      @if (postInsp.warnings.length > 0) {
+                        <span class="post-meta-note">{{ postInsp.warnings[0] }}</span>
+                      }
+                    </div>
+
+                    <div class="post-cards-list">
+                      @for (ev of visiblePreviewEvents(); track ev.index) {
+                        <div class="post-record-card">
+                          <div class="post-record-head">
+                            <div class="post-record-title-group">
+                              <span class="post-record-index font-mono">#{{ ev.index + 1 }}</span>
+                              <h4 class="post-record-title">{{ ev.summary }}</h4>
+                              @if (ev.componentType === 'VTODO') {
+                                <span class="post-mini-pill">Task</span>
+                              }
+                            </div>
+                            <div class="post-record-inline-actions">
+                              <button
+                                type="button"
+                                class="post-mini-action-btn"
+                                (click)="triggerPostConversionTarget('gcal-single', pFile, ev.index)"
+                                title="Add just this event to Google Calendar"
+                              >
+                                <ts-icon name="google-calendar" [size]="12" />
+                                <span>Add to Google Calendar</span>
+                              </button>
+                            </div>
+                          </div>
+
+                          <div class="post-record-grid">
+                            <div class="post-record-field">
+                              <span class="post-field-label font-mono">When</span>
+                              <span class="post-field-value">
+                                {{ ev.startDisplay }}
+                                @if (ev.endDisplay) {
+                                  &rarr; {{ ev.endDisplay }}
+                                }
+                              </span>
+                            </div>
+                            @if (ev.location) {
+                              <div class="post-record-field">
+                                <span class="post-field-label font-mono">Where</span>
+                                <span class="post-field-value">{{ ev.location }}</span>
+                              </div>
+                            }
+                            @if (ev.organizerName || ev.organizerEmail) {
+                              <div class="post-record-field">
+                                <span class="post-field-label font-mono">Organizer</span>
+                                <span class="post-field-value">
+                                  {{ ev.organizerName }}{{ ev.organizerName && ev.organizerEmail && !ev.organizerEmail.endsWith('@acklet.invalid') ? ' · ' : '' }}{{ ev.organizerEmail && !ev.organizerEmail.endsWith('@acklet.invalid') ? ev.organizerEmail : '' }}
+                                </span>
+                              </div>
+                            }
+                            @if (ev.description) {
+                              <div class="post-record-field">
+                                <span class="post-field-label font-mono">Notes</span>
+                                <span class="post-field-value">{{ ev.description }}</span>
+                              </div>
+                            }
+                            @if (ev.attendees.length > 0) {
+                              <div class="post-record-field">
+                                <span class="post-field-label font-mono">Attendees ({{ ev.attendees.length }})</span>
+                                <div class="post-chip-list">
+                                  @for (att of ev.attendees; track $index) {
+                                    <span class="post-data-chip font-mono">
+                                      {{ att.name ? att.name + (att.email && !att.email.endsWith('@acklet.invalid') ? ' (' + att.email + ')' : '') : att.email }}
+                                    </span>
+                                  }
+                                </div>
+                              </div>
+                            }
+                          </div>
+                        </div>
+                      }
+                      @if ((postInsp.events?.length || 0) > visiblePreviewEvents().length) {
+                        <button type="button" class="post-load-more-btn" (click)="showMorePreviewEvents()">
+                          Show more events ({{ visiblePreviewEvents().length }} of {{ postInsp.events!.length }})
+                        </button>
+                      }
+                    </div>
+                  </div>
+                } @else if (postInsp.format === 'vcf') {
+                  <div class="post-structured-scroll">
+                    <div class="post-structured-meta-strip">
+                      <span class="post-meta-item font-mono">
+                        <strong>{{ postInsp.recordCount }}</strong> {{ postInsp.recordCount === 1 ? 'contact' : 'contacts' }}
+                      </span>
+                      @if (postInsp.recordCount > 3) {
+                        <div class="post-contacts-search-box">
+                          <ts-icon name="search" [size]="13" />
+                          <input
+                            type="text"
+                            class="post-contacts-search-input"
+                            [value]="previewContactsQuery()"
+                            (input)="onPreviewContactsSearch($event)"
+                            placeholder="Filter contacts by name, email, org..."
+                            aria-label="Filter parsed contacts"
+                          />
+                        </div>
+                      }
+                      @if (postInsp.warnings.length > 0) {
+                        <span class="post-meta-note">{{ postInsp.warnings[0] }}</span>
+                      }
+                    </div>
+
+                    <div class="post-cards-list is-contacts-grid">
+                      @for (c of visiblePreviewContacts(); track c.index) {
+                        <div class="post-record-card">
+                          <div class="post-contact-head">
+                            <span class="post-contact-avatar font-mono">{{ c.fullName.slice(0, 2).toUpperCase() }}</span>
+                            <div class="post-contact-id">
+                              <h4 class="post-record-title">{{ c.fullName }}</h4>
+                              @if (c.title || c.organization) {
+                                <p class="post-contact-sub">
+                                  {{ c.title }}{{ c.title && c.organization ? ' · ' : '' }}{{ c.organization }}
+                                </p>
+                              }
+                            </div>
+                          </div>
+                          <div class="post-record-grid">
+                            @for (em of c.emails; track $index) {
+                              <div class="post-record-field">
+                                <span class="post-field-label font-mono">{{ em.types[0] || 'Email' }}</span>
+                                <a [href]="'mailto:' + em.value" class="post-field-link font-mono">{{ em.value }}</a>
+                              </div>
+                            }
+                            @for (ph of c.phones; track $index) {
+                              <div class="post-record-field">
+                                <span class="post-field-label font-mono">{{ ph.types[0] || 'Phone' }}</span>
+                                <a [href]="'tel:' + ph.value" class="post-field-link font-mono">{{ ph.value }}</a>
+                              </div>
+                            }
+                            @if (c.address) {
+                              <div class="post-record-field">
+                                <span class="post-field-label font-mono">Address</span>
+                                <span class="post-field-value">{{ c.address }}</span>
+                              </div>
+                            }
+                            @if (c.url) {
+                              <div class="post-record-field">
+                                <span class="post-field-label font-mono">URL</span>
+                                <span class="post-field-value font-mono">{{ c.url }}</span>
+                              </div>
+                            }
+                            @if (c.note) {
+                              <div class="post-record-field">
+                                <span class="post-field-label font-mono">Note</span>
+                                <span class="post-field-value">{{ c.note }}</span>
+                              </div>
+                            }
+                          </div>
+                        </div>
+                      }
+                    </div>
+                    @if (filteredPreviewContacts().length > visiblePreviewContacts().length) {
+                      <button type="button" class="post-load-more-btn" (click)="showMorePreviewContacts()">
+                        Show more contacts ({{ visiblePreviewContacts().length }} of {{ filteredPreviewContacts().length }})
+                      </button>
+                    }
+                  </div>
+                }
+              } @else {
+                <div class="preview-code-stage-wrap" [class.geojson-code-locations-shell]="showGeoLocations">
+                  <div class="preview-code-editor font-mono">
+                    <div class="preview-editor-toolbar">
+                      <div class="preview-editor-meta">
+                        <span class="preview-editor-lang-badge">{{ modalFmt | uppercase }}</span>
+                        @if (archiveSheets.length > 1) {
+                          <span class="post-modal-status-pill is-valid font-mono">{{ archiveSheets.length }} sheets</span>
+                        }
+                        <span class="preview-editor-line-count">{{ previewEditorLines().length }} {{ previewEditorLines().length === 1 ? 'line' : 'lines' }}</span>
+                      </div>
+                      <div class="preview-editor-actions">
+                        @if (archiveSheets.length > 0 && selectedArchiveSheet(); as selSheet) {
+                          <button
+                            type="button"
+                            class="preview-editor-btn"
+                            (click)="downloadActiveArchiveSheet(pFile)"
+                            [title]="'Download ' + selSheet.fileName + ' only'"
+                          >
+                            <ts-icon name="download" [size]="14" />
+                            <span>Save sheet</span>
+                          </button>
+                        }
+                        @if (modalFmt === 'geojson' && postInsp) {
+                          <span
+                            class="post-modal-status-pill is-toolbar-badge font-mono"
+                            [class.is-valid]="postInsp.status === 'valid'"
+                            [class.is-warning]="postInsp.status === 'warning'"
+                            [class.is-invalid]="postInsp.status === 'invalid'"
+                            [class.is-validating]="postInsp.status === 'validating'"
+                            [title]="postInsp.summary"
+                          >
+                            @if (postInsp.status === 'validating') {
+                              <span class="preview-spinner-xs" aria-hidden="true"></span>
+                              <span>Validating…</span>
+                            } @else if (postInsp.valid) {
+                              <ts-icon [name]="postInsp.status === 'warning' ? 'alert-triangle' : 'check-circle'" [size]="12" />
+                              <span>{{ getPostRecordBadge(postInsp) }}</span>
+                            } @else {
+                              <ts-icon name="alert-circle" [size]="12" />
+                              <span>{{ getPostRecordBadge(postInsp) }}</span>
+                            }
+                          </span>
+                        }
+                        <button
+                          type="button"
+                          class="preview-editor-btn"
+                          [class.is-active]="previewCodeWrap()"
+                          (click)="togglePreviewCodeWrap()"
+                          [attr.aria-pressed]="previewCodeWrap()"
+                          title="Toggle word wrap"
+                        >
+                          <ts-icon name="wrap-text" [size]="14" />
+                          <span>Wrap</span>
+                        </button>
+                        <button
+                          type="button"
+                          class="preview-editor-btn"
+                          [class.is-copied]="previewCodeCopied()"
+                          (click)="copyPreviewCodeContent()"
+                          title="Copy code"
+                        >
+                          <ts-icon [name]="previewCodeCopied() ? 'check' : 'copy'" [size]="14" />
+                          <span>{{ previewCodeCopied() ? 'Copied' : 'Copy' }}</span>
+                        </button>
+                      </div>
+                    </div>
+                    @if (archiveSheets.length > 1) {
+                      <div class="preview-sheet-tabs" role="tablist" aria-label="Converted worksheets">
+                        @for (sheet of archiveSheets; track sheet.fileName; let sIdx = $index) {
+                          <button
+                            type="button"
+                            role="tab"
+                            class="preview-sheet-tab"
+                            [class.is-active]="activeArchiveSheetIndex() === sIdx"
+                            [attr.aria-selected]="activeArchiveSheetIndex() === sIdx"
+                            (click)="selectPreviewArchiveSheet(sIdx)"
+                            [title]="sheet.fileName"
+                          >
+                            {{ sheet.sheetName }}
+                          </button>
+                        }
+                      </div>
+                    }
+                    <div class="preview-editor-scroll" [class.is-wrapped]="previewCodeWrap()">
+                      <div class="preview-code-lines" role="region" aria-label="Formatted file code view">
+                        @for (lineHtml of previewEditorLines(); track $index) {
+                          <div class="preview-code-row">
+                            <code class="preview-code-line" [innerHTML]="lineHtml"></code>
+                          </div>
+                        }
+                      </div>
+                      @if (isTxtTruncated()) {
+                        <div class="preview-notice-banner font-mono">
+                          Showing preview sample only &mdash; download or open in Google Sheets for the complete file.
+                        </div>
+                      }
+                    </div>
+                  </div>
+
+                  @if (showGeoLocations && postInsp) {
+                    @let selGeo = selectedGeoFeature();
+                    <aside class="geojson-inspector-panel" aria-label="GeoJSON Locations">
+                      <div class="geojson-sidebar-head">
+                        <span class="geojson-sidebar-title">Locations</span>
+                        <span class="geojson-sidebar-count font-mono">{{ postInsp.recordCount }}</span>
+                      </div>
+
+                      @if (postInsp.recordCount > 5) {
+                        <div class="geojson-search-wrap">
+                          <ts-icon name="search" [size]="13" />
+                          <input
+                            type="text"
+                            class="geojson-search-input"
+                            [value]="geoLocationsQuery()"
+                            (input)="onGeoLocationsSearch($event)"
+                            placeholder="Filter locations..."
+                            aria-label="Filter GeoJSON locations"
+                          />
+                        </div>
+                      }
+
+                      <div class="geojson-loc-list" role="listbox" aria-label="Converted GeoJSON features">
+                        @for (feat of visibleGeoFeatures(); track feat.index) {
+                          <button
+                            type="button"
+                            role="option"
+                            class="geojson-loc-item"
+                            [class.is-selected]="selGeo?.index === feat.index"
+                            [attr.aria-selected]="selGeo?.index === feat.index"
+                            (click)="selectGeoFeature(feat.index)"
+                          >
+                            <ts-icon name="google-maps" [size]="15" class="geojson-loc-icon" />
+                            <div class="geojson-loc-meta">
+                              <span class="geojson-loc-label">{{ feat.label }}</span>
+                              <span class="geojson-loc-coords font-mono">
+                                {{ feat.geometryType }} &bull; {{ feat.centroid[1].toFixed(4) }}, {{ feat.centroid[0].toFixed(4) }}
+                              </span>
+                            </div>
+                          </button>
+                        } @empty {
+                          <div class="geojson-empty-list font-mono">No matching locations</div>
+                        }
+                      </div>
+
+                      @if (selGeo) {
+                        <div class="geojson-detail-box">
+                          <div class="geojson-detail-head">
+                            <div class="geojson-detail-name">{{ selGeo.label }}</div>
+                            <div class="geojson-detail-coords font-mono">
+                              Lat {{ selGeo.centroid[1].toFixed(5) }}, Lng {{ selGeo.centroid[0].toFixed(5) }}
+                            </div>
+                            <div class="geojson-detail-actions">
+                              <button
+                                type="button"
+                                class="geojson-detail-action-btn is-primary"
+                                (click)="openSelectedGeoInGoogleMaps(pFile)"
+                                [title]="'Open ' + selGeo.label + ' in Google Maps'"
+                              >
+                                <ts-icon name="google-maps" [size]="13" />
+                                <span>Open {{ selGeo.label }} in Google Maps</span>
+                              </button>
+                              <button
+                                type="button"
+                                class="geojson-detail-action-btn"
+                                (click)="triggerPostConversionTarget('geojson-io', pFile)"
+                                title="Open GeoJSON in geojson.io"
+                              >
+                                <ts-icon name="globe" [size]="13" />
+                                <span>Open in geojson.io</span>
+                              </button>
+                            </div>
+                          </div>
+
+                          @if (selectedGeoPropertyEntries().length > 0) {
+                            <dl class="geojson-prop-list">
+                              @for (entry of selectedGeoPropertyEntries(); track entry.key) {
+                                <div class="geojson-prop-row">
+                                  <dt class="geojson-prop-key font-mono">{{ entry.key }}</dt>
+                                  <dd class="geojson-prop-val">{{ entry.value }}</dd>
+                                </div>
+                              }
+                            </dl>
+                          }
+                        </div>
+                      }
+                    </aside>
+                  }
+                </div>
+              }
+            </div>
+          } @else if (isSpreadsheetWorkbookPreviewFormat(getEffectiveOutputFormat(pFile))) {
+            @if (spreadsheetPreview(); as ssPrev) {
+              <div class="ss-preview-shell">
+                <div class="ss-preview-toolbar">
+                  <div class="ss-formula-bar">
+                    @if (spreadsheetSelectedCell(); as selCell) {
+                      <span class="ss-cell-ref font-mono">{{ selCell.ref }}</span>
+                      <span class="ss-cell-expr font-mono" [title]="selCell.formula || selCell.displayText">
+                        {{ selCell.formula ? selCell.formula : (selCell.displayText || 'Empty cell') }}
+                      </span>
+                      @if (selCell.formula && selCell.displayText) {
+                        <span class="ss-cell-eval font-mono">= {{ selCell.displayText }}</span>
+                      }
+                      @if (selCell.formulaWarning) {
+                        <span class="ss-cell-warn font-mono" [title]="selCell.formulaWarning">{{ selCell.formulaWarning }}</span>
+                      }
+                    } @else {
+                      <span class="ss-cell-ref font-mono">A1</span>
+                      <span class="ss-cell-expr font-mono">Select any cell to inspect formula and value</span>
+                    }
+                  </div>
+                  <div class="ss-toolbar-controls">
+                    <button
+                      type="button"
+                      class="preview-editor-btn"
+                      [class.is-active]="spreadsheetShowFormulas()"
+                      (click)="toggleSpreadsheetFormulaMode()"
+                      title="Toggle calculated values vs formula expressions"
+                    >
+                      <ts-icon name="code" [size]="13" />
+                      <span>{{ spreadsheetShowFormulas() ? 'Formulas' : 'Values' }}</span>
+                    </button>
+                  </div>
+                </div>
+
+                @if (ssPrev.worksheets.length > 0) {
+                  <div class="ss-tabs-bar" role="tablist" aria-label="Converted worksheets">
+                    @for (tab of ssPrev.worksheets; track tab.index) {
+                      <button
+                        type="button"
+                        role="tab"
+                        class="ss-sheet-tab"
+                        [class.is-active]="ssPrev.sheet.index === tab.index"
+                        [attr.aria-selected]="ssPrev.sheet.index === tab.index"
+                        (click)="loadSpreadsheetPreviewWindow(pFile, tab.index, 0)"
+                        [title]="tab.name + ' (' + tab.totalRows + ' rows)'"
+                      >
+                        @if (tab.tabColorHex) {
+                          <span class="ss-tab-dot" [style.background]="tab.tabColorHex" aria-hidden="true"></span>
+                        }
+                        <span>{{ tab.name }}</span>
+                        @if (tab.hidden) {
+                          <span class="ss-tab-hidden font-mono">hidden</span>
+                        }
+                      </button>
+                    }
+                  </div>
+                }
+
+                <div class="ss-grid-scroll" role="region" aria-label="Converted worksheet preview" [attr.dir]="ssPrev.sheet.rightToLeft ? 'rtl' : 'ltr'">
+                  <table class="ss-grid-table">
+                    <thead>
+                      <tr>
+                        <th class="ss-corner-cell font-mono">#</th>
+                        @for (colName of ssPrev.sheet.columnHeaders; track $index) {
+                          @if (!ssPrev.sheet.hiddenColumns[$index]) {
+                            <th
+                              class="ss-col-hdr font-mono"
+                              [style.minWidth.px]="ssPrev.sheet.columnWidthsPx[$index] || 96"
+                            >
+                              {{ colName }}
+                            </th>
+                          }
+                        }
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (row of ssPrev.sheet.rows; track row.rowIndex) {
+                        @if (!row.hidden) {
+                          <tr>
+                            <th class="ss-row-num font-mono">{{ row.rowNumber }}</th>
+                            @for (cell of row.cells; track cell.col) {
+                              @if (!ssPrev.sheet.hiddenColumns[cell.col] && !isSpreadsheetCellHiddenByMerge(row.rowIndex, cell.col)) {
+                                @let mergeSpan = getSpreadsheetCellSpan(row.rowIndex, cell.col);
+                                <td
+                                  class="ss-cell"
+                                  [attr.colspan]="mergeSpan.colspan > 1 ? mergeSpan.colspan : null"
+                                  [attr.rowspan]="mergeSpan.rowspan > 1 ? mergeSpan.rowspan : null"
+                                  [class.is-selected]="spreadsheetSelectedCell()?.ref === cell.ref"
+                                  [class.is-error]="cell.kind === 'ERROR' || !!cell.errorValue"
+                                  [class.is-formula]="!!cell.formula"
+                                  [class.is-bold]="!!cell.bold"
+                                  [class.is-italic]="!!cell.italic"
+                                  [class.is-underline]="!!cell.underline"
+                                  [class.align-right]="cell.hAlign === 'RIGHT' || (!cell.hAlign && (cell.kind === 'INTEGER' || cell.kind === 'DOUBLE' || cell.kind === 'DATE' || cell.kind === 'DATETIME'))"
+                                  [class.align-center]="cell.hAlign === 'CENTER'"
+                                  [style.background-color]="cell.bgColorHex || null"
+                                  [style.color]="cell.fontColorHex || null"
+                                  [title]="cell.commentText ? ('Note: ' + cell.commentText) : (cell.formula || cell.displayText)"
+                                  (click)="selectSpreadsheetPreviewCell(cell)"
+                                >
+                                  @if (cell.hyperlinkTarget && !spreadsheetShowFormulas()) {
+                                    <a
+                                      class="ss-cell-link"
+                                      [href]="cell.hyperlinkTarget"
+                                      [target]="cell.hyperlinkKind === 'DOCUMENT' ? null : '_blank'"
+                                      rel="noopener noreferrer"
+                                      (click)="handleSpreadsheetLinkClick($event, cell, pFile)"
+                                    >
+                                      {{ getSpreadsheetCellText(cell) }}
+                                    </a>
+                                  } @else {
+                                    <span>{{ getSpreadsheetCellText(cell) }}</span>
+                                  }
+                                  @if (cell.commentText) {
+                                    <span class="ss-comment-corner" aria-hidden="true"></span>
+                                  }
+                                </td>
+                              }
+                            }
+                          </tr>
+                        }
+                      }
+                    </tbody>
+                  </table>
+
+                  @if (ssPrev.sheet.totalRows > ssPrev.sheet.rows.length) {
+                    <div class="ss-preview-limit-banner">
+                      <span>
+                        Showing first <strong>{{ ssPrev.sheet.rows.length }}</strong> of
+                        <strong>{{ ssPrev.sheet.totalRows }}</strong> rows in preview. Use <strong>Download</strong> or <strong>Open in Google Sheets</strong> above for the complete file.
+                      </span>
+                    </div>
+                  }
+
+                  @if (ssPrev.sheet.media.length > 0) {
+                    <div class="ss-media-strip">
+                      @for (m of ssPrev.sheet.media; track $index) {
+                        <figure class="ss-media-card">
+                          <img [src]="m.dataUrl" [alt]="m.title" class="ss-media-img" />
+                          <figcaption class="ss-media-caption font-mono">{{ m.title }}</figcaption>
+                        </figure>
+                      }
+                    </div>
+                  }
+                </div>
+              </div>
+            } @else {
+              <div class="preview-doc-fallback">
+                <div class="fallback-icon-wrap" [ngClass]="getFormatColorClass(getEffectiveOutputFormat(pFile))">
+                  <ts-icon [name]="getFileFormatIconName(getEffectiveOutputFormat(pFile))" [size]="36" />
+                </div>
+                <h3 class="fallback-title">{{ getOutputDisplayName(pFile) }}</h3>
+                <p class="preview-unsupported-message">
+                  {{ spreadsheetPreviewError() || 'Loading interactive preview from the converted workbook...' }}
+                </p>
+              </div>
+            }
+          } @else {
+            <div class="preview-doc-fallback">
+              <div class="fallback-icon-wrap" [ngClass]="getFormatColorClass(getEffectiveOutputFormat(pFile))">
+                <ts-icon [name]="getFileFormatIconName(getEffectiveOutputFormat(pFile))" [size]="36" />
+              </div>
+              <h3 class="fallback-title">{{ getOutputDisplayName(pFile) }}</h3>
+              <p class="fallback-subtitle font-mono">
+                {{ formatBytes(pFile.convertedSizeBytes || pFile.sizeBytes) }} &bull; {{ getEffectiveOutputFormat(pFile) | uppercase }}
+              </p>
+              @if (!hasOpenInOptions(pFile)) {
+                <p class="preview-unsupported-message">
+                  This format opens only on your device. Use Download.
+                </p>
+              }
+            </div>
+          }
+        </div>
+
+        <!-- Consent Confirmation Banner (shown on first platform open click) -->
+        @if (pendingConsentAction(); as consent) {
+          <div class="preview-consent-bar" role="alertdialog" aria-label="Confirm online copy">
+            <p class="preview-consent-text">
+              This copy is stored in your Google account. Acklet deletes its own copy after 1 hour.
+            </p>
+            <div class="preview-consent-actions">
+              <button type="button" class="preview-action-btn preview-new-tab-btn" (click)="cancelPlatformConsent()">
+                Cancel
+              </button>
+              <button type="button" class="preview-action-btn preview-dl-btn" (click)="acceptPlatformConsent()">
+                Accept &amp; Continue
+              </button>
+            </div>
+          </div>
+        }
       </div>
     </div>
   }
 
-  <!-- Screen reader status announcements -->
+  <!-- CONVERSION ISSUE POPUP (Shown when conversion can't complete for one or more files) -->
+  @if (failurePopupFiles().length > 0) {
+    <div
+      class="inapp-failure-backdrop"
+      [class.is-closing]="isClosingFailurePopup()"
+      (click)="closeFailurePopup()"
+      role="presentation"
+    >
+      <div
+        class="inapp-failure-dialog"
+        [class.is-closing]="isClosingFailurePopup()"
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby="conversion-failure-title"
+        (click)="$event.stopPropagation()"
+        (keydown)="onFailureKeydown($event)"
+        tabindex="-1"
+      >
+        <header class="inapp-failure-header">
+          <div class="failure-header-title-wrap">
+            <span class="failure-badge-icon" aria-hidden="true">
+              <ts-icon name="alert-triangle" [size]="20" />
+            </span>
+            <div>
+              <h3 id="conversion-failure-title" class="failure-dialog-title">
+                @if (failurePopupFiles().length === 1) {
+                  Can't convert {{ failurePopupFiles()[0].originalFileName }}
+                } @else {
+                  Couldn't convert {{ failurePopupFiles().length }} files
+                }
+              </h3>
+              <p class="failure-dialog-subtitle">
+                @if (failurePopupFiles().length === 1) {
+                  This file couldn't be converted to {{ (failurePopupFiles()[0].customOptions?.targetFormat || failurePopupFiles()[0].targetFormat || 'target') | uppercase }}.
+                } @else {
+                  Check why these files couldn't be converted and choose another format.
+                }
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            class="failure-close-btn"
+            (click)="closeFailurePopup()"
+            aria-label="Close message"
+            title="Close (Esc)"
+          >
+            <ts-icon name="x" [size]="18" />
+          </button>
+        </header>
+
+        <div class="inapp-failure-body">
+          @for (f of failurePopupFiles(); track f.fileId) {
+            <div class="failure-file-card">
+              <div class="failure-file-meta">
+                <span class="failure-file-name" [title]="f.originalFileName">{{ f.originalFileName }}</span>
+                <span class="failure-pair-pill font-mono">
+                  {{ (f.sourceFormat || 'FILE') | uppercase }} &rarr; {{ (f.customOptions?.targetFormat || f.targetFormat || '') | uppercase }}
+                </span>
+              </div>
+              <p class="failure-reason-text">{{ getFailurePopupReason(f) }}</p>
+              <p class="failure-tip-text">{{ getFailurePopupTip(f) }}</p>
+            </div>
+          }
+        </div>
+
+        <footer class="inapp-failure-footer">
+          <button
+            type="button"
+            class="failure-btn-secondary"
+            (click)="closeFailurePopup()"
+          >
+            Close
+          </button>
+          @if (hasRetryableFailure()) {
+            <button
+              type="button"
+              class="failure-btn-secondary"
+              (click)="retryFailedFromPopup()"
+            >
+              Try again
+            </button>
+          }
+          <button
+            type="button"
+            class="failure-btn-primary"
+            (click)="chooseAnotherFormatFromFailurePopup()"
+          >
+            Choose another format
+          </button>
+        </footer>
+      </div>
+    </div>
+  }
+
+  <!-- Hidden File Input for Picker -->
+  <input
+    #emptyFilePicker
+    type="file"
+    multiple
+    [accept]="activePickerAccept() || allSupportedAcceptTypes()"
+    class="hidden-file-input"
+    (change)="onEmptyPickerChange($event)"
+    aria-hidden="true"
+    tabindex="-1"
+  />
+
+  <!-- Screen reader live region announcements -->
   <div class="sr-only" aria-live="polite" aria-atomic="true">
     {{ screenReaderStatus() }}
   </div>
+
 </div>
+
+<!-- MOBILE FIXED BOTTOM ACTION BAR (Shown when files exist on narrow screens < 600px, on working screen) -->
+@if (files().length > 0 && currentScreen() === 'working') {
+  <div class="mobile-bottom-bar" role="toolbar" aria-label="Conversion actions">
+    <div class="mobile-primary-action-wrap">
+      @if (files().length > 0 && !isConverting()) {
+        <button
+          type="button"
+          class="mobile-primary-cta"
+          (click)="startBatchConversion()"
+        >
+          <span class="cta-label">Convert {{ files().length }} {{ files().length === 1 ? 'File' : 'Files' }}</span>
+          <ts-icon name="arrow-right" [size]="16" class="cta-arrow" />
+        </button>
+      } @else if (isConverting()) {
+        <button type="button" class="mobile-primary-cta is-converting" disabled>
+          <span class="spinner-circle-sm"></span>
+          <span class="cta-label">Converting...</span>
+        </button>
+      }
+    </div>
+  </div>
+}
+
+<!-- PER-FILE CUSTOMIZE MODAL -->
+@if (customizingFile(); as file) {
+  <app-customize-modal
+    [file]="file"
+    [isOpen]="isCustomizeOpen()"
+    (saveOptions)="onSaveFileOptions($event)"
+    (resetOptions)="onResetFileOptions($event)"
+    (close)="onCloseCustomize()"
+  />
+}

@@ -83,11 +83,11 @@ export const FILE_TYPE_MAP: Record<string, FileTypeMetadata> = {
   aac: { category: 'audio', label: 'AAC Audio', icon: 'music', color: '#DB2777', bgTint: 'rgba(219, 39, 119, 0.08)' },
 
   // Archives
-  zip: { category: 'archives', label: 'ZIP Archive', icon: 'archive', color: '#D97706', bgTint: 'rgba(217, 119, 6, 0.08)' },
-  rar: { category: 'archives', label: 'RAR Archive', icon: 'archive', color: '#D97706', bgTint: 'rgba(217, 119, 6, 0.08)' },
-  '7z': { category: 'archives', label: '7-Zip Archive', icon: 'archive', color: '#D97706', bgTint: 'rgba(217, 119, 6, 0.08)' },
-  tar: { category: 'archives', label: 'TAR Archive', icon: 'archive', color: '#D97706', bgTint: 'rgba(217, 119, 6, 0.08)' },
-  gz: { category: 'archives', label: 'GZip Archive', icon: 'archive', color: '#D97706', bgTint: 'rgba(217, 119, 6, 0.08)' },
+  zip: { category: 'archives', label: 'ZIP Archive', icon: 'folder-archive', color: '#D97706', bgTint: 'rgba(217, 119, 6, 0.08)' },
+  rar: { category: 'archives', label: 'RAR Archive', icon: 'folder-archive', color: '#D97706', bgTint: 'rgba(217, 119, 6, 0.08)' },
+  '7z': { category: 'archives', label: '7-Zip Archive', icon: 'folder-archive', color: '#D97706', bgTint: 'rgba(217, 119, 6, 0.08)' },
+  tar: { category: 'archives', label: 'TAR Archive', icon: 'folder-archive', color: '#D97706', bgTint: 'rgba(217, 119, 6, 0.08)' },
+  gz: { category: 'archives', label: 'GZip Archive', icon: 'folder-archive', color: '#D97706', bgTint: 'rgba(217, 119, 6, 0.08)' },
 
   // Code & text
   txt: { category: 'code', label: 'Plain Text', icon: 'file-code', color: '#64748B', bgTint: 'rgba(100, 116, 139, 0.08)' },

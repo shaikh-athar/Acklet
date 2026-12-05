@@ -1,10 +1,15 @@
+---
+tool: Image Compressor
+phase: 8
+last-updated: 2026-11-29
+status: Complete
+---
+
 # Acklet Image Compressor — UI & Content Audit Findings & Resolution
 
-This document tracks the UI & content simplification audit across all 7 application screen states (Empty, Uploading, Analyzing, Ready, Compressing, Done, Error) at both desktop (1280×900) and mobile (375×812) viewports.
+This document tracks the UI & content simplification audit across all 7 application screen states (`Empty`, `Uploading`, `Analyzing`, `Ready`, `Compressing`, `Done`, `Error`) at both desktop (`1280×900`) and mobile (`375×812`) viewports.
 
-Baseline ("before") and final ("after") screenshots are archived in:
-- `docs/ui-audit/*.png` (Baseline screenshots before simplification)
-- `docs/ui-audit/after/*.png` (Final screenshots after simplification)
+> **Note**: Temporary visual verification `.png` screenshots captured during inspection were cleaned up from the repository (see [../../../../image-compressor.md](../../../../../image-compressor.md)); this findings matrix retains the verified audit decisions and screen-state summary.
 
 ---
 
@@ -51,56 +56,55 @@ Baseline ("before") and final ("after") screenshots are archived in:
 | **Settings: Advanced Codecs** | Chroma subsampling, effort level, clean transparent pixels, lossless WebP | Developer | Move to Advanced | **Resolved**: Moved to collapsed `"Advanced options"` accordion with plain labels (`"Color detail: Sharp edges 4:4:4"`, `"Clean transparent pixels"`). |
 | **Settings: Variants & Presets** | Multi-variant generators & developer preset cards | Developer | Move to Advanced | **Resolved**: Moved under `"Advanced options"` accordion. |
 | **Summary Bar: Primary Action** | 4 primary-colored buttons fighting for attention | User | Single Action | **Resolved**: Exactly ONE primary filled button: `"Compress all"` (when ready) or `"Download all (ZIP)"` (when done). All others are secondary outline/ghost. |
-| **Summary Bar: Technical Stats**| "Average SSIM 0.982 • PSNR 42 dB • Zero-PII Telemetry Active" | Developer | Remove / Tooltip | **Resolved**: Removed telemetry and raw math from main bar; moved comprehensive statistics into Audit Report modal in `"More"` menu. |
+| **Summary Bar: Technical Stats** | "Average SSIM 0.982 • PSNR 42 dB • Zero-PII Telemetry Active" | Developer | Remove / Tooltip | **Resolved**: Removed telemetry and raw math from main bar; moved comprehensive statistics into Audit Report modal in `"More"` menu. |
 | **Mobile: Summary Bar** | Horizontal row overflowing viewport | Mobile User | Mobile First | **Resolved**: Rendered as a sticky bottom sheet with full-width primary button and zero horizontal scrolling. |
 
 ---
 
 ## 3. Screen State Verification Summary
 
-Verification screenshots were captured across both Desktop (1280×900) and Mobile (375×812) viewports:
+Verification checks were performed across both Desktop (`1280×900`) and Mobile (`375×812`) viewports:
 
-| State | Desktop Screenshot | Mobile Screenshot | Primary Action on Screen | Jargon Present? |
-|---|---|---|---|---|
-| **1. Empty** | `docs/ui-audit/after/empty-desktop.png` | `docs/ui-audit/after/empty-mobile.png` | `"Choose images"` | None |
-| **2. Uploading** | `docs/ui-audit/after/uploading-desktop.png` | `docs/ui-audit/after/uploading-mobile.png` | Progress indicator | None |
-| **3. Analyzing** | `docs/ui-audit/after/analyzing-desktop.png` | `docs/ui-audit/after/analyzing-mobile.png` | Progress indicator | None |
-| **4. Ready** | `docs/ui-audit/after/ready-desktop.png` | `docs/ui-audit/after/ready-mobile.png` | `"Compress all"` | None |
-| **5. Compressing** | `docs/ui-audit/after/compressing-desktop.png` | `docs/ui-audit/after/compressing-mobile.png` | Percentage progress bar | None |
-| **6. Done** | `docs/ui-audit/after/done-desktop.png` | `docs/ui-audit/after/done-mobile.png` | `"Download all (ZIP)"` | None |
-| **7. Error** | `docs/ui-audit/after/error-desktop.png` | `docs/ui-audit/after/error-mobile.png` | `"Choose images"` / Recovery | None |
+| State | Primary Action on Screen | Jargon Present? | Status |
+|---|---|---|---|
+| **1. Empty** | `"Choose images"` | None | Verified |
+| **2. Uploading** | Progress indicator | None | Verified |
+| **3. Analyzing** | Progress indicator | None | Verified |
+| **4. Ready** | `"Compress all"` | None | Verified |
+| **5. Compressing** | Percentage progress bar | None | Verified |
+| **6. Done** | `"Download all (ZIP)"` | None | Verified |
+| **7. Error** | `"Choose images"` / Recovery | None | Verified |
 
 ---
 
 ## 4. Key Improvements Summary
 
-1. **What was removed**:
+1. **Removed**:
    - 4 verbose marketing feature cards on empty landing page.
    - Developer telemetry badges and internal worker debug labels.
    - Internal pipeline stage names (`decoding`, `applying Lanczos3`, `encoding chunks`) on progress bars.
    - Decorative gradient borders, heavy shadows, and decorative rings.
-
-2. **What was moved to "Advanced options" (collapsed accordion)**:
+2. **Moved to "Advanced options" (collapsed accordion)**:
    - Target file size optimizer input (`Aim for a file size`).
    - Image resize controls (`Resize dimensions`).
    - Location info stripper (`Remove location info`).
-   - Advanced codec options (Color detail 4:4:4, Clean transparent pixels, Lossless WebP).
-   - Responsive variant generator (320, 640, 1280, 1920px).
-   - Developer optimization presets (Website, Blog, E-commerce, Social, Thumbnail, Retina).
-
-3. **What was moved to "More" (dropdown menu)**:
-   - Session Profiles manager.
-   - Optimization audit report.
-   - Clear completed files.
-   - User feedback.
-   - Start new session.
-
-4. **What text changed**:
+   - Advanced codec options (`Color detail 4:4:4`, `Clean transparent pixels`, `Lossless WebP`).
+   - Responsive variant generator (`320`, `640`, `1280`, `1920px`).
+   - Developer optimization presets (`Website`, `Blog`, `E-commerce`, `Social`, `Thumbnail`, `Retina`).
+3. **Moved to "More" (dropdown menu)**:
+   - Session Profiles manager, Optimization audit report, Clear completed files, User feedback, Start new session.
+4. **Updated Copy**:
    - `"Drop your images here, or browse"` → `"Drop images here, or click to choose."`
    - `"Select Images from Device"` → `"Choose images"`
    - `"100% Client-Side In-Browser Compression: Your images never leave your computer..."` → `"Your images stay on your device."`
    - `"Supports JPEG, PNG, WebP... Max 50 MB"` → `"Up to 50 files, 50 MB each."`
    - `"SSIM 0.985 (excellent)"` → `"Quality: 99/100"` (inside Details drawer)
-   - Quality slider: Added plain guides `"Smaller file"` and `"Sharper image"`.
-   - Compression completion banner: `"Done. Saved X images, Y% smaller."`
+   - Quality slider: `"Smaller file"` and `"Sharper image"`.
+   - Completion banner: `"Done. Saved X images, Y% smaller."`
    - Confirmation modals: `"Remove X images? This can't be undone."`
+
+---
+
+## Related Documents
+- [../README.md](../../../../../../README.md) — Image Compressor Vault overview.
+- [../../../../image-compressor.md](../../../../../image-compressor.md) — Full Image Compressor architecture documentation.

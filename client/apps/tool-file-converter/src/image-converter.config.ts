@@ -18,7 +18,7 @@ export const IMAGE_CONVERTER_TOOL_CONFIG: ToolConfig = {
   bgPreset: 'radial-gradient(circle at 50% 0%, rgba(13, 148, 136, 0.05) 0%, transparent 70%)',
   headlines: [
     'Convert your images to modern WebP.',
-    'Turn your photos into PDF instantly.',
+    'Compress and convert PNG, JPG, and AVIF effortlessly.',
     'Convert PNG to transparent WebP effortlessly.',
     'Universal image conversion inside your browser.'
   ],
@@ -36,8 +36,7 @@ export const IMAGE_CONVERTER_TOOL_CONFIG: ToolConfig = {
       { value: 'webp', label: 'WEBP', badge: 'RECOMMENDED' },
       { value: 'jpg', label: 'JPG' },
       { value: 'png', label: 'PNG' },
-      { value: 'avif', label: 'AVIF' },
-      { value: 'pdf', label: 'PDF' }
+      { value: 'avif', label: 'AVIF' }
     ]
   },
   settingsSections: ['TARGET', 'POPULAR', 'QUALITY', 'RESIZE', 'DELIVERY']

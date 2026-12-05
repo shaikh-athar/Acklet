@@ -1,0 +1,315 @@
+[
+  {
+    "version": "2.1",
+    "fn": "पटेल Rahul",
+    "n": {
+      "family": "पटेल",
+      "given": "Rahul",
+      "additional": "",
+      "prefix": "",
+      "suffix": ""
+    },
+    "emails": [
+      {
+        "value": "rahul.patel@ahmd.example"
+      }
+    ],
+    "phones": [
+      {
+        "value": "+91-98250-11223"
+      }
+    ],
+    "title": "Lead Architect",
+    "org": {
+      "organization": "Gujarat FinTech",
+      "units": [
+        "Core Banking"
+      ]
+    },
+    "adr": [
+      {
+        "type": "work",
+        "poBox": "",
+        "extended": "",
+        "street": "CG Road, Navrangpura",
+        "city": "Ahmedabad",
+        "region": "Gujarat",
+        "postalCode": "380009",
+        "country": "India"
+      }
+    ],
+    "bday": "1988-04-12",
+    "uid": "urn:uuid:rahul-001",
+    "tz": "+05:30",
+    "note": "Quoted-printable Devanagari FN & N; comma, and backslash\\ check."
+  },
+  {
+    "version": "4.0",
+    "fn": "Priya Nair",
+    "n": {
+      "family": "Nair",
+      "given": "Priya",
+      "additional": "",
+      "prefix": "Ms.",
+      "suffix": ""
+    },
+    "emails": [
+      {
+        "type": "work",
+        "value": "priya@work.example"
+      },
+      {
+        "type": "home",
+        "value": "priya@personal.example"
+      }
+    ],
+    "phones": [
+      {
+        "type": "work",
+        "value": "+91-80-4000-1111"
+      },
+      {
+        "type": "cell",
+        "value": "+91-98450-22334"
+      }
+    ],
+    "title": "Principal Engineer",
+    "org": {
+      "organization": "Acklet Cloud",
+      "units": [
+        "Platform Engineering",
+        "Data Pipelines"
+      ]
+    },
+    "adr": [
+      {
+        "type": "work",
+        "poBox": "",
+        "extended": "",
+        "street": "100 Residency Rd",
+        "city": "Bengaluru",
+        "region": "KA",
+        "postalCode": "560025",
+        "country": "India"
+      }
+    ],
+    "bday": "1991-07-24",
+    "rev": "2026-12-01T09:30:00Z",
+    "anniversary": "2015-01-01",
+    "uid": "uid-priya-002",
+    "urls": [
+      {
+        "value": "https://priya.dev.example"
+      }
+    ],
+    "categories": [
+      "Engineering",
+      "Cloud",
+      "VIP"
+    ],
+    "geo": {
+      "latitude": 12.9716,
+      "longitude": 77.5946
+    },
+    "tz": "Asia/Kolkata",
+    "note": "First line for Priya\nSecond line continued across a real folded continuation line.",
+    "nickname": "Pree",
+    "gender": "F",
+    "role": "Staff Infrastructure Engineer"
+  },
+  {
+    "version": "3.0",
+    "fn": "Kavya Desai",
+    "n": {
+      "family": "Desai",
+      "given": "Kavya",
+      "additional": "",
+      "prefix": "",
+      "suffix": ""
+    },
+    "emails": [
+      {
+        "type": "work",
+        "value": "kavya@studio.example"
+      }
+    ],
+    "phones": [
+      {
+        "type": "cell",
+        "value": "+91-98790-55667"
+      }
+    ],
+    "title": "Product Designer",
+    "org": {
+      "organization": "Studio Surat",
+      "units": []
+    },
+    "photo": {
+      "encoding": "base64",
+      "type": "JPEG",
+      "has_data": true
+    },
+    "nickname": "Kav"
+  },
+  {
+    "version": "3.0",
+    "fn": "આરવ શાહ 🚀",
+    "n": {
+      "family": "શાહ",
+      "given": "આરવ",
+      "additional": "",
+      "prefix": "",
+      "suffix": ""
+    },
+    "emails": [
+      {
+        "value": "aarav@gujarat.example"
+      }
+    ],
+    "phones": [
+      {
+        "type": "Mobile",
+        "value": "+91-99000-33445"
+      }
+    ],
+    "org": {
+      "organization": "અમદાવાદ ટેક",
+      "units": [
+        "डिजिटल विभाग"
+      ]
+    },
+    "note": "નમસ્તે અમદાવાદ 🙏 & नमस्ते दुनिया!"
+  },
+  {
+    "version": "3.0",
+    "fn": "ليلى المنصور 🌙",
+    "n": {
+      "family": "المنصور",
+      "given": "ليلى",
+      "additional": "",
+      "prefix": "",
+      "suffix": ""
+    },
+    "emails": [
+      {
+        "type": "work",
+        "value": "layla@dubai.example"
+      }
+    ],
+    "phones": [
+      {
+        "type": "work",
+        "value": "+971-50-123-4567"
+      }
+    ],
+    "categories": [
+      "Partners",
+      "Middle East"
+    ],
+    "geo": {
+      "latitude": 25.2048,
+      "longitude": 55.2708
+    }
+  },
+  {
+    "version": "4.0",
+    "fn": "张伟 (Wei Zhang)",
+    "n": {
+      "family": "张",
+      "given": "伟",
+      "additional": "",
+      "prefix": "",
+      "suffix": ""
+    },
+    "emails": [
+      {
+        "type": "work",
+        "value": "wei.zhang@shanghai.example"
+      },
+      {
+        "type": "other",
+        "value": "wei@personal.example"
+      }
+    ],
+    "phones": [
+      {
+        "type": "work",
+        "value": "+86-21-5555-8888"
+      },
+      {
+        "type": "home",
+        "value": "+86-138-0000-1111"
+      }
+    ],
+    "org": {
+      "organization": "东方科技, Inc.",
+      "units": [
+        "AI Lab; Vision"
+      ]
+    },
+    "adr": [
+      {
+        "type": "home",
+        "poBox": "",
+        "extended": "",
+        "street": "88 Nanjing Rd, Suite 5",
+        "city": "Shanghai",
+        "region": "",
+        "postalCode": "200001",
+        "country": "China"
+      }
+    ],
+    "rev": "2026-11-15T14:20:00Z",
+    "note": "Multi-team lead in 上海 & Shenzhen.",
+    "role": "Director of Research"
+  },
+  {
+    "version": "2.1",
+    "fn": "Ananya Verma",
+    "n": {
+      "family": "Verma",
+      "given": "Ananya",
+      "additional": "",
+      "prefix": "",
+      "suffix": ""
+    },
+    "phones": [
+      {
+        "type": "home",
+        "value": "555-0199"
+      }
+    ]
+  },
+  {
+    "version": "2.1",
+    "fn": "Folded Line",
+    "n": {
+      "family": "Line",
+      "given": "Folded",
+      "additional": "",
+      "prefix": "",
+      "suffix": ""
+    },
+    "emails": [
+      {
+        "type": "work",
+        "value": "folded@pune.example"
+      }
+    ],
+    "phones": [
+      {
+        "type": "cell",
+        "value": "+91-97654-00999"
+      }
+    ],
+    "bday": "1994-12-03",
+    "urls": [
+      {
+        "type": "work",
+        "value": "https://folded.example/profile"
+      }
+    ],
+    "note": "Part one and tab-folded part two.",
+    "x-department": "Embedded Systems"
+  }
+]

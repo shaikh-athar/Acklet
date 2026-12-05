@@ -1,0 +1,13 @@
+type,name,latitude,longitude,elevation,time,segment,route_name,track_type,desc,sym,heart_rate,cadence
+waypoint,पटेल Trailhead गुजरात 🏔️,23.0225,72.5714,53.2,2026-05-15T06:05:00Z,,,,हिंदी العربية 中文 start point,"Flag, Blue",,
+waypoint,North Pole Check,90,0,,,,,,,,,
+waypoint,Antimeridian Boundary,-12.345,180,0,,,,,,,,
+waypoint,Null Island Origin,0,0,,,,,,,,,
+route,Bridge North,23.025,72.575,55,,,Sabarmati River Route,,,,,
+route,Riverfront Gate,23.03,72.58,58,,,Sabarmati River Route,,,,,
+track,Morning Hill Run,23.04,72.59,60.5,2026-05-15T07:00:00Z,1,,running,,,142,88
+track,Morning Hill Run,23.045,72.595,64,2026-05-15T07:02:00Z,1,,running,,,151,92
+track,Morning Hill Run,23.05,72.6,70,2026-05-15T07:05:00Z,3,,running,,,,
+track,Morning Hill Run,23.055,72.605,72.5,2026-05-15T07:07:00Z,3,,running,,,,
+track,Morning Hill Run,23.06,72.61,75,2026-05-15T07:10:00Z,4,,running,,,,
+track,Empty Trace Only,,,,,1,,,,,,

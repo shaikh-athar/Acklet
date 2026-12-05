@@ -78,6 +78,20 @@ html[data-theme="dark"],
   --ts-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   --ts-ease: cubic-bezier(0.22, 1, 0.36, 1);
 
+  /* ══ MODAL & UNIFIED UI MOTION TOKENS ═════════════════════════════ */
+  --ts-motion-open-dur: 320ms;
+  --ts-motion-open-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ts-motion-close-dur: 240ms;
+  --ts-motion-close-ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --ts-motion-stagger: 20ms;
+  --ts-motion-chevron-dur: 240ms;
+  --ts-motion-reduced-dur: 80ms;
+  --ts-modal-dur: 320ms;
+  --ts-modal-close-dur: 240ms;
+  --ts-modal-ease-in: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ts-modal-ease-out: cubic-bezier(0.4, 0, 0.2, 1);
+  --ts-modal-dur-reduced: 80ms;
+
   /* ══ TYPOGRAPHY (Single Unified Tool Font: Scoutie Sans) ═══════════ */
   --ts-font-sans: 'Scoutie Sans', sans-serif;
   --ts-font-heading: 'Scoutie Sans', sans-serif;

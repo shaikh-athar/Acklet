@@ -1,0 +1,6 @@
+type,name,longitude,latitude,coordinates,holes,description,folder_path,timestamp,timespan_begin,timespan_end,style_url,extended_data
+Point,पटेल Ashram Point ગુજરાત 🏛️,72.5802,23.0605,"72.5802,23.0605,54",,<b>Historic</b> stop — हिंदी தமிழ் العربية 中文,Regions / Gujarat Heritage,2026-05-15T07:30:00Z,,,#trailStyleMap,"{""category"":""landmark"",""rating"":""5""}"
+LineString,Walkway Segment,,,"72.5802,23.0605,54 72.582,23.062,56 72.585,23.064,55",,3D line with TimeSpan,Regions / Gujarat Heritage,,2026-05-15T08:00:00Z,2026-05-15T09:00:00Z,,
+Polygon,Courtyard Polygon with Hole,,,"72.57,23.02,50 72.572,23.02,50 72.572,23.022,50 72.57,23.022,50 72.57,23.02,50","72.5705,23.0205,50 72.5715,23.0205,50 72.5715,23.0215,50 72.5705,23.0215,50 72.5705,23.0205,50",Outer plaza with central fountain cutout,,,,,,
+GeometryCollection,Composite Checkpoint,,,"GEOMETRYCOLLECTION (POINT (72.59 23.05), LINESTRING (72.59 23.05, 72.591 23.051))",,,,,,,,
+,Metadata Only Note,,,,,Placemark without any geometry,,,,,,
