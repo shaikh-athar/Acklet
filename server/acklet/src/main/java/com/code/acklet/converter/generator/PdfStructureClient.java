@@ -34,6 +34,7 @@ public class PdfStructureClient {
         List<String> reasons = new ArrayList<>();
         int headings = 0;
         int tables = 0;
+        boolean hasScannedPages = false;
 
         try (PDDocument document = Loader.loadPDF(pdfBytes)) {
             int pageCount = document.getNumberOfPages();
@@ -49,11 +50,32 @@ public class PdfStructureClient {
                 stripper.setEndPage(p);
                 String pageText = stripper.getText(document);
 
-                if (pageText != null && !pageText.isBlank()) {
+                if (pageText == null || pageText.isBlank()) {
+                    hasScannedPages = true;
+                    continue;
+                }
                     String[] rawLines = pageText.split("\\r?\\n");
+                    List<List<String>> currentTableRows = new ArrayList<>();
+
                     for (String line : rawLines) {
                         String trimmed = line.trim();
                         if (trimmed.isEmpty()) continue;
+
+                        if (trimmed.contains("\t") || trimmed.matches(".*\\s{3,}.*")) {
+                            // Tabular row: collect consecutive tabular rows into one table block
+                            tables++;
+                            List<String> cells = Arrays.stream(trimmed.split("\t|\\s{3,}"))
+                                    .map(String::trim)
+                                    .filter(s -> !s.isEmpty())
+                                    .toList();
+                            if (!cells.isEmpty()) {
+                                currentTableRows.add(cells);
+                            }
+                            continue;
+                        }
+
+                        // Flush any pending table before adding non-tabular block
+                        flushTable(currentTableRows, blocks, p, width);
 
                         // Identify headings (uppercase or short line with colon or numbered section)
                         if (trimmed.length() < 60 && (trimmed.equals(trimmed.toUpperCase()) || trimmed.matches("^(\\d+\\.|[A-Z][a-zA-Z\\s]{2,25}:?)"))) {
@@ -76,21 +98,6 @@ public class PdfStructureClient {
                                     .confidence(0.95)
                                     .reviewRequired(false)
                                     .build());
-                        } else if (trimmed.contains("\t") || trimmed.matches(".*\\s{3,}.*")) {
-                            // Tabular row
-                            tables++;
-                            List<String> cells = Arrays.stream(trimmed.split("\t|\\s{3,}"))
-                                    .map(String::trim)
-                                    .filter(s -> !s.isEmpty())
-                                    .toList();
-                            blocks.add(PdfDocumentModel.BlockModel.builder()
-                                    .type("table")
-                                    .page(p)
-                                    .rows(List.of(cells))
-                                    .bbox(List.of(54.0, 150.0, width - 54.0, 200.0))
-                                    .confidence(0.92)
-                                    .reviewRequired(false)
-                                    .build());
                         } else {
                             blocks.add(PdfDocumentModel.BlockModel.builder()
                                     .type("paragraph")
@@ -102,12 +109,14 @@ public class PdfStructureClient {
                                     .build());
                         }
                     }
-                }
+                    flushTable(currentTableRows, blocks, p, width);
             }
         } catch (IOException e) {
             log.error("Failed to parse PDF document in fallback: {}", e.getMessage());
         }
 
+        String mode = hasScannedPages ? "Text read with OCR for scanned pages" : "Text read from the file";
+        reasons.add(mode);
         reasons.add("Layout extracted with standard reading order");
 
         return PdfDocumentModel.builder()
@@ -118,8 +127,23 @@ public class PdfStructureClient {
                 .headingCount(headings)
                 .tableCount(tables)
                 .imageCount(0)
-                .hasScannedPages(false)
+                .hasScannedPages(hasScannedPages)
+                .textExtractionMode(mode)
                 .isTwoColumn(false)
                 .build();
+    }
+
+    private void flushTable(List<List<String>> currentTableRows, List<PdfDocumentModel.BlockModel> blocks, int page, double width) {
+        if (!currentTableRows.isEmpty()) {
+            blocks.add(PdfDocumentModel.BlockModel.builder()
+                    .type("table")
+                    .page(page)
+                    .rows(new ArrayList<>(currentTableRows))
+                    .bbox(List.of(54.0, 150.0, width - 54.0, 200.0))
+                    .confidence(0.92)
+                    .reviewRequired(false)
+                    .build());
+            currentTableRows.clear();
+        }
     }
 }

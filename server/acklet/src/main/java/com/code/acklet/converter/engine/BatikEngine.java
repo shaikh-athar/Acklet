@@ -25,7 +25,9 @@ public class BatikEngine implements ConversionEngine {
     @Override
     public boolean supports(String inputType, String outputType) {
         if (inputType == null || outputType == null) return false;
-        return "svg".equalsIgnoreCase(inputType.trim()) && "png".equalsIgnoreCase(outputType.trim());
+        String in = inputType.toLowerCase().trim();
+        String out = outputType.toLowerCase().trim();
+        return "svg".equals(in) && ("png".equals(out) || "jpg".equals(out) || "jpeg".equals(out));
     }
 
     @Override
@@ -35,7 +37,25 @@ public class BatikEngine implements ConversionEngine {
         try (InputStream in = Files.newInputStream(source);
              OutputStream out = Files.newOutputStream(target)) {
 
-            PNGTranscoder transcoder = new PNGTranscoder();
+            org.apache.batik.transcoder.SVGAbstractTranscoder transcoder = "jpg".equalsIgnoreCase(outExt) || "jpeg".equalsIgnoreCase(outExt)
+                    ? new org.apache.batik.transcoder.image.JPEGTranscoder()
+                    : new org.apache.batik.transcoder.image.PNGTranscoder();
+
+            if (transcoder instanceof org.apache.batik.transcoder.image.JPEGTranscoder jpegTranscoder) {
+                jpegTranscoder.addTranscodingHint(org.apache.batik.transcoder.image.JPEGTranscoder.KEY_QUALITY, 0.95f);
+            }
+
+            // Default 2x scale for crisp rendering
+            float width = 800f;
+            float height = 600f;
+            if (options != null && options.getResizeWidth() != null && options.getResizeWidth() > 0) {
+                width = options.getResizeWidth().floatValue();
+            }
+            if (options != null && options.getResizeHeight() != null && options.getResizeHeight() > 0) {
+                height = options.getResizeHeight().floatValue();
+            }
+            transcoder.addTranscodingHint(org.apache.batik.transcoder.SVGAbstractTranscoder.KEY_WIDTH, width);
+
             TranscoderInput input = new TranscoderInput(in);
             TranscoderOutput output = new TranscoderOutput(out);
 

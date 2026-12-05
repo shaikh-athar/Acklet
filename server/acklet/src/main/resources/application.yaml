@@ -68,7 +68,7 @@ springdoc:
 app:
   converter:
     enabled: true
-    dev-fallback: true
+    dev-fallback: false
     max-file-size: 50MB
     max-file-count: 20
     temp-dir: ""

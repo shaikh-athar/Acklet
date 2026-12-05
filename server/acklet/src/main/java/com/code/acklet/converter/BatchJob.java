@@ -23,6 +23,9 @@ public class BatchJob {
     private String jobId;
 
     @Builder.Default
+    private long version = 1;
+
+    @Builder.Default
     private ConversionStatus status = ConversionStatus.PENDING;
 
     @Builder.Default

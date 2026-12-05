@@ -59,8 +59,11 @@ public class FileConverterJobController {
             }
         }
 
-        // Apply parameter overrides if supplied
-        if (targetFormat != null && !targetFormat.isBlank()) options.setTargetFormat(targetFormat);
+        // Apply parameter overrides if supplied and normalize format alias
+        if (targetFormat != null && !targetFormat.isBlank()) options.setTargetFormat(ConversionFormat.normalizeExtension(targetFormat));
+        if (options.getTargetFormat() != null && !options.getTargetFormat().isBlank()) {
+            options.setTargetFormat(ConversionFormat.normalizeExtension(options.getTargetFormat()));
+        }
         if (fidelity != null && !fidelity.isBlank()) options.setFidelity(fidelity);
         if (ocr != null) options.setOcr(ocr);
         if (keepImages != null) options.setKeepImages(keepImages);
@@ -80,7 +83,11 @@ public class FileConverterJobController {
             @Parameter(description = "Unique batch job identifier")
             @PathVariable("id") String jobId) {
         BatchJob job = jobService.getJob(jobId);
-        return ResponseEntity.ok(job);
+        return ResponseEntity.ok()
+                .cacheControl(org.springframework.http.CacheControl.noStore().mustRevalidate())
+                .header(HttpHeaders.CACHE_CONTROL, "no-store, no-cache, must-revalidate, max-age=0")
+                .header(HttpHeaders.PRAGMA, "no-cache")
+                .body(job);
     }
 
     @Operation(summary = "Download individual converted file", description = "Downloads a specific converted document from a batch job.")
@@ -92,14 +99,25 @@ public class FileConverterJobController {
             @PathVariable("fileId") String fileId) {
 
         Resource resource = jobService.getConvertedFile(jobId, fileId);
-        String filename = resource.getFilename() != null ? resource.getFilename() : "converted-document";
         FileJobItem fileItem = jobService.getFileItem(jobId, fileId);
+
+        String filename;
+        if (fileItem != null && fileItem.getSanitizedFileName() != null && !fileItem.getSanitizedFileName().isBlank()) {
+            filename = fileItem.getSanitizedFileName().replaceFirst("^(out|in)-[a-zA-Z0-9]+-", "");
+        } else if (resource.getFilename() != null) {
+            filename = resource.getFilename().replaceFirst("^(out|in)-[a-zA-Z0-9]+-", "");
+        } else {
+            filename = "converted-document";
+        }
 
         var responseBuilder = ResponseEntity.ok()
                 .contentType(MediaType.APPLICATION_OCTET_STREAM)
                 .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + filename + "\"");
 
         if (fileItem != null) {
+            if (fileItem.getOutputSha256() != null && !fileItem.getOutputSha256().isBlank()) {
+                responseBuilder.header("X-File-Checksum", fileItem.getOutputSha256());
+            }
             if (fileItem.getFidelityLevel() != null) {
                 responseBuilder.header("X-Fidelity-Level", fileItem.getFidelityLevel());
             }

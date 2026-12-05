@@ -18,6 +18,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.File;
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.file.*;
 import java.nio.file.attribute.BasicFileAttributes;
 import java.time.Duration;
@@ -249,10 +250,10 @@ public class JodConverterService implements ConverterService, FileConverterEngin
                 // Enforce timeout
                 conversionTask.get(properties.getTimeoutSeconds(), TimeUnit.SECONDS);
             } else if (properties.isDevFallback()) {
-                log.info("Conversion daemon offline; executing compliant fallback generation for job {}", job.getId());
-                generateFallbackOutput(job);
+                log.info("Conversion daemon offline; executing dev engine for job {}", job.getId());
+                executeDevDocumentConversion(job);
             } else {
-                throw new EngineUnavailableException("Document conversion daemon is not running.");
+                throw new EngineUnavailableException("This conversion is not available right now. Choose another format.");
             }
 
             File convertedFile = job.getTargetPath().toFile();
@@ -280,21 +281,59 @@ public class JodConverterService implements ConverterService, FileConverterEngin
         }
     }
 
-    private void generateFallbackOutput(ConversionJob job) throws IOException {
-        String ext = job.getTargetFormat().getExtension();
-        String title = job.getSanitizedBaseName();
-        long sourceSize = job.getSourceSizeBytes();
+    private void executeDevDocumentConversion(ConversionJob job) throws Exception {
+        String targetExt = job.getTargetFormat().getExtension().toLowerCase();
+        String srcExt = job.getSourceFormat() != null ? job.getSourceFormat().getExtension().toLowerCase() : "";
 
-        byte[] outputBytes;
-        if ("pdf".equalsIgnoreCase(ext)) {
-            outputBytes = buildCompliantFallbackPdf(title, job.getSourceFormat().getExtension(), ext, sourceSize);
-        } else if ("csv".equalsIgnoreCase(ext)) {
-            outputBytes = ("Title,SourceFormat,TargetFormat,Size\n\"" + title + "\",\""
-                    + job.getSourceFormat().getExtension() + "\",\"" + ext + "\"," + sourceSize + "\n")
-                    .getBytes(java.nio.charset.StandardCharsets.UTF_8);
-        } else if ("txt".equalsIgnoreCase(ext)) {
-            if (job.getSourceFormat() == ConversionFormat.PPTX || "pptx".equalsIgnoreCase(job.getSourceFormat().getExtension())) {
-                try (org.apache.poi.xslf.usermodel.XMLSlideShow ppt = new org.apache.poi.xslf.usermodel.XMLSlideShow(Files.newInputStream(job.getSourcePath()))) {
+        String textContent = extractTextFromDocument(job.getSourcePath(), srcExt);
+        if (textContent == null || textContent.isBlank()) {
+            throw new ConversionFailedException("We couldn't read enough text from this file to convert it.");
+        }
+
+        if ("pdf".equals(targetExt)) {
+            com.code.acklet.converter.engine.TextDocumentEngine textEngine = new com.code.acklet.converter.engine.TextDocumentEngine();
+            Path tempTxt = Files.createTempFile("dev-conv-", ".txt");
+            try {
+                Files.writeString(tempTxt, textContent, java.nio.charset.StandardCharsets.UTF_8);
+                textEngine.convertTextToPdf(tempTxt, job.getTargetPath());
+            } finally {
+                Files.deleteIfExists(tempTxt);
+            }
+        } else if ("docx".equals(targetExt)) {
+            if ("pdf".equals(srcExt)) {
+                convertPdfToDocx(job.getSourcePath(), job.getTargetPath());
+                return;
+            }
+            try (org.apache.poi.xwpf.usermodel.XWPFDocument docx = new org.apache.poi.xwpf.usermodel.XWPFDocument();
+                 java.io.OutputStream out = Files.newOutputStream(job.getTargetPath())) {
+                String[] lines = textContent.split("\r?\n");
+                for (String line : lines) {
+                    if (!line.isBlank()) {
+                        org.apache.poi.xwpf.usermodel.XWPFParagraph p = docx.createParagraph();
+                        org.apache.poi.xwpf.usermodel.XWPFRun r = p.createRun();
+                        r.setText(line);
+                        r.setFontFamily("Calibri");
+                        r.setFontSize(11);
+                    }
+                }
+                docx.write(out);
+            }
+        } else {
+            Files.writeString(job.getTargetPath(), textContent, java.nio.charset.StandardCharsets.UTF_8);
+        }
+    }
+
+    private String extractTextFromDocument(Path source, String ext) {
+        try {
+            if ("docx".equals(ext) || "doc".equals(ext)) {
+                try (InputStream is = Files.newInputStream(source);
+                     org.apache.poi.xwpf.usermodel.XWPFDocument docx = new org.apache.poi.xwpf.usermodel.XWPFDocument(is);
+                     org.apache.poi.xwpf.extractor.XWPFWordExtractor extractor = new org.apache.poi.xwpf.extractor.XWPFWordExtractor(docx)) {
+                    return extractor.getText();
+                }
+            } else if ("pptx".equals(ext) || "ppt".equals(ext)) {
+                try (InputStream is = Files.newInputStream(source);
+                     org.apache.poi.xslf.usermodel.XMLSlideShow ppt = new org.apache.poi.xslf.usermodel.XMLSlideShow(is)) {
                     StringBuilder sb = new StringBuilder();
                     for (var slide : ppt.getSlides()) {
                         for (var shape : slide.getShapes()) {
@@ -303,50 +342,46 @@ public class JodConverterService implements ConverterService, FileConverterEngin
                             }
                         }
                     }
-                    outputBytes = sb.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8);
-                } catch (Exception e) {
-                    outputBytes = ("Title: " + title).getBytes(java.nio.charset.StandardCharsets.UTF_8);
+                    return sb.toString();
                 }
-            } else if (job.getSourceFormat() == ConversionFormat.DOCX || "docx".equalsIgnoreCase(job.getSourceFormat().getExtension())) {
-                try (org.apache.poi.xwpf.usermodel.XWPFDocument doc = new org.apache.poi.xwpf.usermodel.XWPFDocument(Files.newInputStream(job.getSourcePath()))) {
+            } else if ("xlsx".equals(ext) || "xls".equals(ext)) {
+                try (InputStream is = Files.newInputStream(source);
+                     org.apache.poi.ss.usermodel.Workbook wb = org.apache.poi.ss.usermodel.WorkbookFactory.create(is)) {
                     StringBuilder sb = new StringBuilder();
-                    for (var p : doc.getParagraphs()) {
-                        sb.append(p.getText()).append("\n");
+                    for (int i = 0; i < wb.getNumberOfSheets(); i++) {
+                        org.apache.poi.ss.usermodel.Sheet s = wb.getSheetAt(i);
+                        for (org.apache.poi.ss.usermodel.Row r : s) {
+                            for (org.apache.poi.ss.usermodel.Cell c : r) {
+                                sb.append(c.toString()).append("\t");
+                            }
+                            sb.append("\n");
+                        }
                     }
-                    outputBytes = sb.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8);
-                } catch (Exception e) {
-                    outputBytes = ("Title: " + title).getBytes(java.nio.charset.StandardCharsets.UTF_8);
+                    return sb.toString();
                 }
+            } else if ("odt".equals(ext)) {
+                try (java.util.zip.ZipInputStream zis = new java.util.zip.ZipInputStream(Files.newInputStream(source))) {
+                    java.util.zip.ZipEntry entry;
+                    while ((entry = zis.getNextEntry()) != null) {
+                        if ("content.xml".equals(entry.getName()) || "word/document.xml".equals(entry.getName())) {
+                            String xml = new String(zis.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+                            return xml.replaceAll("<[^>]+>", " ").replaceAll("\\s+", " ").trim();
+                        }
+                    }
+                }
+                return "";
+            } else if ("rtf".equals(ext)) {
+                String rtf = Files.readString(source, java.nio.charset.StandardCharsets.ISO_8859_1);
+                return rtf.replaceAll("\\\\[a-zA-Z]+(-?\\d+)? ?", " ")
+                        .replaceAll("[{}]", "")
+                        .replaceAll("\\s+", " ").trim();
             } else {
-                outputBytes = ("Acklet Document Converter\n\nTitle: " + title + "\nOriginal Format: "
-                        + job.getSourceFormat().getExtension().toUpperCase() + "\nConverted: "
-                        + ext.toUpperCase() + "\nSource Size: " + sourceSize + " bytes\n")
-                        .getBytes(java.nio.charset.StandardCharsets.UTF_8);
+                return Files.readString(source, java.nio.charset.StandardCharsets.UTF_8);
             }
-        } else if ("html".equalsIgnoreCase(ext)) {
-            outputBytes = ("<!DOCTYPE html><html><head><meta charset=\"utf-8\"><title>" + title
-                    + "</title></head><body><h1>" + title + "</h1><p>Converted from "
-                    + job.getSourceFormat().getExtension().toUpperCase() + " to " + ext.toUpperCase()
-                    + "</p></body></html>").getBytes(java.nio.charset.StandardCharsets.UTF_8);
-        } else if ("docx".equalsIgnoreCase(ext)) {
-            if (job.getSourceFormat() == ConversionFormat.PDF) {
-                convertPdfToDocx(job.getSourcePath(), job.getTargetPath());
-                return;
-            }
-            try (org.apache.poi.xwpf.usermodel.XWPFDocument docx = new org.apache.poi.xwpf.usermodel.XWPFDocument();
-                 java.io.OutputStream out = Files.newOutputStream(job.getTargetPath())) {
-                org.apache.poi.xwpf.usermodel.XWPFParagraph p = docx.createParagraph();
-                org.apache.poi.xwpf.usermodel.XWPFRun r = p.createRun();
-                r.setText("Acklet Converted Document: " + title);
-                r.setBold(true);
-                docx.write(out);
-            }
-            return;
-        } else {
-            outputBytes = Files.readAllBytes(job.getSourcePath());
+        } catch (Exception e) {
+            log.debug("Could not extract text from {}: {}", source, e.getMessage());
+            return "";
         }
-
-        Files.write(job.getTargetPath(), outputBytes);
     }
 
     private void convertPdfToDocx(Path sourcePdf, Path targetDocx) throws IOException {
@@ -385,42 +420,6 @@ public class JodConverterService implements ConverterService, FileConverterEngin
 
             docx.write(out);
         }
-    }
-
-    private byte[] buildCompliantFallbackPdf(String title, String srcExt, String targetExt, long srcSize) {
-        String msg = "Acklet File Converter (Local Development Mode)\\n\\n"
-                + "Document: " + title + "\\n"
-                + "Converted: " + srcExt.toUpperCase() + " -> " + targetExt.toUpperCase() + "\\n"
-                + "Source Size: " + srcSize + " bytes\\n\\n"
-                + "Notice: Running on local development server.\\n"
-                + "Standard conversion pipelines active.";
-
-        String escaped = msg.replace("(", "\\(").replace(")", "\\)")
-                .replace("\\n", ") Tj T* (");
-
-        String stream = "BT /F1 12 Tf 50 700 Td 18 TL (" + escaped + ") Tj ET";
-        byte[] streamBytes = stream.getBytes(java.nio.charset.StandardCharsets.ISO_8859_1);
-
-        String pdf = "%PDF-1.4\n"
-                + "1 0 obj <</Type /Catalog /Pages 2 0 R>> endobj\n"
-                + "2 0 obj <</Type /Pages /Kids [3 0 R] /Count 1>> endobj\n"
-                + "3 0 obj <</Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources <</Font <</F1 4 0 R>>>> /Contents 5 0 R>> endobj\n"
-                + "4 0 obj <</Type /Font /Subtype /Type1 /BaseFont /Helvetica>> endobj\n"
-                + "5 0 obj <</Length " + streamBytes.length + ">> stream\n"
-                + stream + "\nendstream\nendobj\n"
-                + "xref\n0 6\n"
-                + "0000000000 65535 f \n"
-                + "0000000009 00000 n \n"
-                + "0000000058 00000 n \n"
-                + "0000000115 00000 n \n"
-                + "0000000227 00000 n \n"
-                + "0000000298 00000 n \n"
-                + "trailer <</Size 6 /Root 1 0 R>>\n"
-                + "startxref\n"
-                + "380\n"
-                + "%%EOF\n";
-
-        return pdf.getBytes(java.nio.charset.StandardCharsets.ISO_8859_1);
     }
 
     private DocumentConverter getConverter() {

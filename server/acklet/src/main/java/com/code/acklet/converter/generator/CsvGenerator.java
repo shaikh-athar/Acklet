@@ -1,5 +1,6 @@
 package com.code.acklet.converter.generator;
 
+import com.code.acklet.converter.exception.ConversionFailedException;
 import com.code.acklet.converter.generator.model.PdfDocumentModel;
 import org.springframework.stereotype.Component;
 
@@ -10,34 +11,26 @@ import java.util.List;
 public class CsvGenerator {
 
     public GenerationResult generate(PdfDocumentModel model) {
-        StringBuilder sb = new StringBuilder();
-
         List<PdfDocumentModel.BlockModel> tableBlocks = model.getBlocks().stream()
                 .filter(b -> "table".equalsIgnoreCase(b.getType()) && b.getRows() != null && !b.getRows().isEmpty())
                 .toList();
 
-        if (!tableBlocks.isEmpty()) {
-            for (PdfDocumentModel.BlockModel tbl : tableBlocks) {
-                for (List<String> row : tbl.getRows()) {
-                    for (int c = 0; c < row.size(); c++) {
-                        sb.append(escapeCsv(row.get(c)));
-                        if (c < row.size() - 1) sb.append(",");
-                    }
-                    sb.append("\n");
+        boolean hasDataRow = tableBlocks.stream().anyMatch(b -> b.getRows() != null && b.getRows().size() >= 2);
+        if (tableBlocks.isEmpty() || !hasDataRow) {
+            throw new ConversionFailedException("We couldn't find a table in this file, so there is nothing to put in a spreadsheet.");
+        }
+
+        StringBuilder sb = new StringBuilder();
+
+        for (PdfDocumentModel.BlockModel tbl : tableBlocks) {
+            for (List<String> row : tbl.getRows()) {
+                for (int c = 0; c < row.size(); c++) {
+                    sb.append(escapeCsv(row.get(c)));
+                    if (c < row.size() - 1) sb.append(",");
                 }
-                sb.append("\n"); // Separate tables
+                sb.append("\n");
             }
-        } else {
-            // Fallback: lines as single-column CSV
-            for (PdfDocumentModel.BlockModel b : model.getBlocks()) {
-                if (b.getText() != null && !b.getText().isBlank()) {
-                    sb.append(escapeCsv(b.getText().trim())).append("\n");
-                } else if (b.getItems() != null) {
-                    for (String itm : b.getItems()) {
-                        sb.append(escapeCsv(itm.trim())).append("\n");
-                    }
-                }
-            }
+            sb.append("\n"); // Separate tables
         }
 
         byte[] bytes = sb.toString().trim().getBytes(StandardCharsets.UTF_8);

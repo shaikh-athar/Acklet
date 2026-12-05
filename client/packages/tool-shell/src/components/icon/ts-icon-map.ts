@@ -196,7 +196,7 @@ import {
   LucideUndo,
   LucideRedo,
   LucideHand,
-  LucideMove
+  LucideMove,
   LucidePipette,
   LucideMonitorSmartphone
 } from '@lucide/angular';

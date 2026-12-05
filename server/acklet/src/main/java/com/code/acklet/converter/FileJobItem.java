@@ -49,6 +49,9 @@ public class FileJobItem {
     @Builder.Default
     private List<String> fidelityReasons = new ArrayList<>();
 
+    private String inputSha256;
+    private String outputSha256;
+
     @JsonIgnore
     private PdfDocumentModel documentModel;
 
