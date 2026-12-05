@@ -47,5 +47,11 @@ public class StructureReport {
     private String recommendedTarget; // docx, xlsx, etc.
 
     @Builder.Default
+    private boolean hasScannedPages = false;
+
+    @Builder.Default
+    private String textExtractionMode = "Text read from the file";
+
+    @Builder.Default
     private List<StructureReviewItem> reviewItems = new ArrayList<>();
 }

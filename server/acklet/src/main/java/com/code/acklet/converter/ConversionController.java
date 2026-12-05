@@ -43,7 +43,8 @@ public class ConversionController {
         log.info("Received conversion request: file='{}', targetFormat='{}', forceAsync={}",
                 file.getOriginalFilename(), targetFormat, async);
 
-        ConversionResult result = converterService.convert(file, targetFormat, async);
+        String normalizedTarget = ConversionFormat.normalizeExtension(targetFormat);
+        ConversionResult result = converterService.convert(file, normalizedTarget, async);
 
         if (result.getStatus() == ConversionStatus.PROCESSING || result.getStatus() == ConversionStatus.PENDING) {
             return ResponseEntity.status(HttpStatus.ACCEPTED).body(result);

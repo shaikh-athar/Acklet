@@ -40,8 +40,8 @@ public class JacksonEngine implements ConversionEngine {
 
         return ("json".equals(in) && ("csv".equals(out) || "yaml".equals(out) || "yml".equals(out) || "xml".equals(out)))
                 || ("csv".equals(in) && "json".equals(out))
-                || (("yaml".equals(in) || "yml".equals(in)) && "json".equals(out))
-                || ("xml".equals(in) && "json".equals(out));
+                || (("yaml".equals(in) || "yml".equals(in)) && ("json".equals(out) || "csv".equals(out)))
+                || ("xml".equals(in) && ("json".equals(out) || "csv".equals(out)));
     }
 
     @Override
@@ -60,12 +60,25 @@ public class JacksonEngine implements ConversionEngine {
                 jsonMapper.writeValue(target.toFile(), tree);
             } else if ("json".equals(in) && "xml".equals(out)) {
                 JsonNode tree = jsonMapper.readTree(source.toFile());
-                xmlMapper.writeValue(target.toFile(), tree);
+                if (tree.isArray()) {
+                    com.fasterxml.jackson.databind.node.ObjectNode root = jsonMapper.createObjectNode();
+                    root.set("item", tree);
+                    xmlMapper.writeValue(target.toFile(), root);
+                } else {
+                    xmlMapper.writeValue(target.toFile(), tree);
+                }
             } else if ("xml".equals(in) && "json".equals(out)) {
                 JsonNode tree = xmlMapper.readTree(source.toFile());
                 jsonMapper.writeValue(target.toFile(), tree);
             } else if ("json".equals(in) && "csv".equals(out)) {
-                convertJsonToCsv(source, target);
+                JsonNode tree = jsonMapper.readTree(source.toFile());
+                convertTreeToCsv(tree, target);
+            } else if (("yaml".equals(in) || "yml".equals(in)) && "csv".equals(out)) {
+                JsonNode tree = yamlMapper.readTree(source.toFile());
+                convertTreeToCsv(tree, target);
+            } else if ("xml".equals(in) && "csv".equals(out)) {
+                JsonNode tree = xmlMapper.readTree(source.toFile());
+                convertTreeToCsv(tree, target);
             } else if ("csv".equals(in) && "json".equals(out)) {
                 convertCsvToJson(source, target);
             } else {
@@ -78,27 +91,72 @@ public class JacksonEngine implements ConversionEngine {
         if (listener != null) listener.onProgress(100);
     }
 
-    private void convertJsonToCsv(Path source, Path target) throws IOException {
-        JsonNode tree = jsonMapper.readTree(source.toFile());
-        if (tree.isArray() && tree.size() > 0) {
-            JsonNode first = tree.get(0);
-            CsvSchema.Builder schemaBuilder = CsvSchema.builder();
-            Iterator<String> fieldNames = first.fieldNames();
-            while (fieldNames.hasNext()) {
-                schemaBuilder.addColumn(fieldNames.next());
+    private void convertTreeToCsv(JsonNode tree, Path target) throws IOException {
+        java.util.List<Map<String, String>> flattenedRows = new java.util.ArrayList<>();
+        java.util.Set<String> allHeaders = new java.util.LinkedHashSet<>();
+
+        if (tree.isArray()) {
+            for (JsonNode item : tree) {
+                Map<String, String> row = new java.util.LinkedHashMap<>();
+                flattenNode("", item, row);
+                flattenedRows.add(row);
+                allHeaders.addAll(row.keySet());
             }
-            CsvSchema schema = schemaBuilder.build().withHeader();
-            csvMapper.writer(schema).writeValue(target.toFile(), tree);
         } else if (tree.isObject()) {
-            CsvSchema.Builder schemaBuilder = CsvSchema.builder();
-            Iterator<String> fieldNames = tree.fieldNames();
-            while (fieldNames.hasNext()) {
-                schemaBuilder.addColumn(fieldNames.next());
-            }
-            CsvSchema schema = schemaBuilder.build().withHeader();
-            csvMapper.writer(schema).writeValue(target.toFile(), tree);
+            Map<String, String> row = new java.util.LinkedHashMap<>();
+            flattenNode("", tree, row);
+            flattenedRows.add(row);
+            allHeaders.addAll(row.keySet());
         } else {
             Files.writeString(target, tree.asText());
+            return;
+        }
+
+        try (java.io.BufferedWriter writer = Files.newBufferedWriter(target, java.nio.charset.StandardCharsets.UTF_8)) {
+            java.util.List<String> headersList = new java.util.ArrayList<>(allHeaders);
+            writer.write(String.join(",", headersList));
+            writer.newLine();
+
+            for (Map<String, String> row : flattenedRows) {
+                java.util.List<String> line = new java.util.ArrayList<>();
+                for (String h : headersList) {
+                    String val = row.getOrDefault(h, "");
+                    if (val.contains(",") || val.contains("\"") || val.contains("\n")) {
+                        val = "\"" + val.replace("\"", "\"\"") + "\"";
+                    }
+                    line.add(val);
+                }
+                writer.write(String.join(",", line));
+                writer.newLine();
+            }
+        }
+    }
+
+    private void flattenNode(String prefix, JsonNode node, Map<String, String> outMap) {
+        if (node == null || node.isNull()) {
+            if (!prefix.isEmpty()) outMap.put(prefix, "");
+            return;
+        }
+
+        if (node.isObject()) {
+            Iterator<Map.Entry<String, JsonNode>> fields = node.fields();
+            while (fields.hasNext()) {
+                Map.Entry<String, JsonNode> entry = fields.next();
+                String key = prefix.isEmpty() ? entry.getKey() : prefix + "." + entry.getKey();
+                flattenNode(key, entry.getValue(), outMap);
+            }
+        } else if (node.isArray()) {
+            java.util.List<String> items = new java.util.ArrayList<>();
+            for (JsonNode elem : node) {
+                if (elem.isValueNode()) {
+                    items.add(elem.asText());
+                } else {
+                    items.add(elem.toString());
+                }
+            }
+            outMap.put(prefix, String.join("; ", items));
+        } else {
+            outMap.put(prefix, node.asText());
         }
     }
 

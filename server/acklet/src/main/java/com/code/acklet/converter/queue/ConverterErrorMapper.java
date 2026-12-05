@@ -11,30 +11,40 @@ public final class ConverterErrorMapper {
     private ConverterErrorMapper() {}
 
     private static final Map<String, String> ERROR_MESSAGES = Map.ofEntries(
-            Map.entry("UNSUPPORTED_PAIR", "Conversion from this format to the chosen target is not supported."),
-            Map.entry("CORRUPTED_FILE", "This file appears to be damaged or incomplete. Please check the file and try again."),
-            Map.entry("ENCRYPTED", "This file is password-protected. Please remove the password and re-upload."),
-            Map.entry("ENCRYPTED_FILE", "This file is password-protected. Please remove the password and re-upload."),
-            Map.entry("TOO_LARGE", "This file exceeds the size limit for this format."),
+            Map.entry("UNSUPPORTED_PAIR", "This format isn't available for this file yet. Choose another format."),
+            Map.entry("ENGINE_NOT_READY", "This conversion is not available right now. Choose another format."),
+            Map.entry("ENGINE_UNAVAILABLE", "This conversion is not available right now. Choose another format."),
+            Map.entry("CORRUPTED_FILE", "This file is corrupted or unreadable."),
+            Map.entry("CORRUPT_FILE", "This file is corrupted or unreadable."),
+            Map.entry("PASSWORD_PROTECTED", "This file is password protected."),
+            Map.entry("PASSWORD_REQUIRED", "This file is password protected."),
+            Map.entry("ENCRYPTED", "This file is password protected."),
+            Map.entry("ENCRYPTED_FILE", "This file is password protected."),
+            Map.entry("EMPTY_FILE", "This file is empty."),
+            Map.entry("UNSUPPORTED_FILE", "This file format is not supported."),
+            Map.entry("TOO_LARGE", "This file exceeds the maximum size limit."),
             Map.entry("SIGNATURE_MISMATCH", "File format does not match its file extension."),
-            Map.entry("TIMEOUT", "Conversion took longer than the time limit. Retrying..."),
-            Map.entry("ENGINE_BUSY", "The converter is at capacity. Retrying in a few seconds..."),
-            Map.entry("ENGINE_CRASHED", "The converter encountered an unexpected issue and has restarted. Retrying..."),
-            Map.entry("TEMP_IO", "Storage write failed. Retrying..."),
-            Map.entry("QUEUE_UNAVAILABLE", "Conversion queue is temporarily unavailable. Please try again shortly."),
+            Map.entry("TIMEOUT", "We couldn't finish this file. Try again."),
+            Map.entry("ENGINE_BUSY", "We couldn't finish this file. Try again."),
+            Map.entry("ENGINE_CRASHED", "We couldn't finish this file. Try again."),
+            Map.entry("TEMP_IO", "We couldn't finish this file. Try again."),
+            Map.entry("QUEUE_UNAVAILABLE", "We couldn't finish this file. Try again."),
+            Map.entry("TEMPORARY_FAILURE", "We couldn't finish this file. Try again."),
             Map.entry("OCR_FAILED", "Text could not be extracted from this scanned document."),
-            Map.entry("NO_TEXT_FOUND", "No text found. Scanned pages need OCR.")
+            Map.entry("NO_TEXT_FOUND", "This file has no selectable text, so this format can't be produced."),
+            Map.entry("NO_SELECTABLE_TEXT", "This file has no selectable text, so this format can't be produced.")
     );
 
     public static String toUserMessage(String errorCode) {
-        if (errorCode == null) return "An unexpected error occurred during conversion.";
-        return ERROR_MESSAGES.getOrDefault(errorCode.toUpperCase(), "An unexpected error occurred during conversion.");
+        if (errorCode == null) return "We couldn't finish this file. Try again.";
+        if (errorCode.contains("no selectable text")) return "This file has no selectable text, so this format can't be produced.";
+        return ERROR_MESSAGES.getOrDefault(errorCode.toUpperCase(), "We couldn't finish this file. Try again.");
     }
 
     public static boolean isPermanent(String errorCode) {
         if (errorCode == null) return false;
         return switch (errorCode.toUpperCase()) {
-            case "UNSUPPORTED_PAIR", "CORRUPTED_FILE", "ENCRYPTED", "ENCRYPTED_FILE", "TOO_LARGE", "SIGNATURE_MISMATCH", "OCR_FAILED" -> true;
+            case "UNSUPPORTED_PAIR", "ENGINE_NOT_READY", "CORRUPTED_FILE", "CORRUPT_FILE", "PASSWORD_PROTECTED", "PASSWORD_REQUIRED", "ENCRYPTED", "ENCRYPTED_FILE", "EMPTY_FILE", "UNSUPPORTED_FILE", "TOO_LARGE", "SIGNATURE_MISMATCH", "OCR_FAILED" -> true;
             default -> false;
         };
     }

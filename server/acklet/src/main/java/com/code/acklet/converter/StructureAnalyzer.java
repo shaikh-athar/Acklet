@@ -258,6 +258,8 @@ public class StructureAnalyzer {
                 .columnsCount(columns)
                 .imagesCount(images)
                 .hasLowConfidence(lowConfidence)
+                .hasScannedPages(model.isHasScannedPages())
+                .textExtractionMode(model.getTextExtractionMode() != null ? model.getTextExtractionMode() : (model.isHasScannedPages() ? "Text read with OCR for scanned pages" : "Text read from the file"))
                 .chips(chips)
                 .summary(summary)
                 .fidelityLevel(fidelityLevel)

@@ -32,9 +32,6 @@ public class UnsupportedFormatException extends ConversionException {
     }
 
     public String getUserMessage() {
-        if (inputFormat != null && !inputFormat.isBlank()) {
-            return String.format("This format is not available for %s files yet. Choose another format.", inputFormat.toUpperCase());
-        }
-        return "This format is not available for this file yet. Choose another format.";
+        return "This format isn't available for this file yet. Choose another format.";
     }
 }

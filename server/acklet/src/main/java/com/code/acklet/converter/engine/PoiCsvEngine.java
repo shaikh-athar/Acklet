@@ -29,10 +29,11 @@ public class PoiCsvEngine implements ConversionEngine {
         String in = inputType.toLowerCase().trim();
         String out = outputType.toLowerCase().trim();
 
-        return ("xlsx".equals(in) && "csv".equals(out))
+        return (("xlsx".equals(in) || "xls".equals(in)) && "csv".equals(out))
                 || ("csv".equals(in) && "xlsx".equals(out))
-                || ("tsv".equals(in) && "csv".equals(out))
-                || ("csv".equals(in) && "tsv".equals(out));
+                || ("tsv".equals(in) && ("csv".equals(out) || "xlsx".equals(out)))
+                || ("csv".equals(in) && "tsv".equals(out))
+                || ("xlsx".equals(in) && "xlsx".equals(out));
     }
 
     @Override
@@ -42,14 +43,18 @@ public class PoiCsvEngine implements ConversionEngine {
 
         if (listener != null) listener.onProgress(20);
 
-        if ("xlsx".equals(in) && "csv".equals(out)) {
+        if (("xlsx".equals(in) || "xls".equals(in)) && "csv".equals(out)) {
             convertXlsxToCsv(source, target);
         } else if ("csv".equals(in) && "xlsx".equals(out)) {
             convertCsvToXlsx(source, target, ',');
+        } else if ("tsv".equals(in) && "xlsx".equals(out)) {
+            convertCsvToXlsx(source, target, '\t');
         } else if ("tsv".equals(in) && "csv".equals(out)) {
             translateDelimiters(source, target, '\t', ',');
         } else if ("csv".equals(in) && "tsv".equals(out)) {
             translateDelimiters(source, target, ',', '\t');
+        } else if ("xlsx".equals(in) && "xlsx".equals(out)) {
+            Files.copy(source, target, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
         } else {
             throw new ConversionException("UNSUPPORTED_PAIR: Unsupported tabular pair: " + in + " -> " + out);
         }
