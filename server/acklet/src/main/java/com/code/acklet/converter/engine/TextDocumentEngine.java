@@ -2,6 +2,16 @@ package com.code.acklet.converter.engine;
 
 import com.code.acklet.converter.ConversionOptions;
 import com.code.acklet.converter.PageRangeParser;
+import com.code.acklet.converter.engine.doc.EpubConversionAdapter;
+import com.code.acklet.converter.engine.doc.HtmlConversionAdapter;
+import com.code.acklet.converter.engine.doc.MarkdownConversionAdapter;
+import com.code.acklet.converter.engine.doc.OdtConversionAdapter;
+import com.code.acklet.converter.engine.doc.PresentationConversionAdapter;
+import com.code.acklet.converter.engine.doc.RtfConversionAdapter;
+import com.code.acklet.converter.engine.doc.StructuredDocument;
+import com.code.acklet.converter.engine.doc.StructuredDocumentRenderer;
+import com.code.acklet.converter.engine.doc.TxtConversionAdapter;
+import com.code.acklet.converter.engine.doc.WordDocumentReader;
 import com.code.acklet.converter.exception.ConversionException;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.pdfbox.pdmodel.PDDocument;
@@ -16,6 +26,7 @@ import org.apache.pdfbox.pdmodel.graphics.image.PDImageXObject;
 import org.apache.pdfbox.pdmodel.graphics.state.RenderingMode;
 import org.apache.poi.poifs.filesystem.POIFSFileSystem;
 import org.apache.poi.util.LittleEndian;
+import org.apache.poi.util.Units;
 import org.apache.poi.xslf.usermodel.XMLSlideShow;
 import org.apache.poi.xslf.usermodel.XSLFGroupShape;
 import org.apache.poi.xslf.usermodel.XSLFPictureShape;
@@ -57,6 +68,7 @@ import java.awt.RenderingHints;
 import java.awt.geom.Rectangle2D;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -64,10 +76,16 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.security.MessageDigest;
 import java.util.ArrayList;
 import java.util.Base64;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.HexFormat;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
 import java.util.regex.Matcher;
@@ -81,10 +99,19 @@ import java.util.zip.ZipOutputStream;
 @Component
 public class TextDocumentEngine implements ConversionEngine {
 
-    private static final Set<String> DOCX_FAMILY_TARGETS = Set.of("pdf", "docx", "odt", "rtf", "txt", "md", "html");
+    private static final Set<String> DOCX_FAMILY_TARGETS = Set.of("pdf", "docx", "odt", "rtf", "txt", "md", "html", "pptx", "odp");
+    private static final Set<String> PPTX_TEXT_FAMILY_TARGETS = Set.of("pdf", "txt", "odt", "docx", "rtf", "md", "html", "odp");
+    private static final Set<String> PRESENTATION_FLOW_TARGETS = Set.of("pdf", "pptx", "odp", "docx", "odt", "rtf", "txt", "md", "html");
     private static final float PAGE_MARGIN = 54.0f;
     private static final float BASE_FONT_SIZE = 11.0f;
     private static final float BASE_LEADING = 15.0f;
+
+    private final OdtConversionAdapter odtAdapter = new OdtConversionAdapter();
+    private final RtfConversionAdapter rtfAdapter = new RtfConversionAdapter();
+    private final TxtConversionAdapter txtAdapter = new TxtConversionAdapter();
+    private final MarkdownConversionAdapter markdownAdapter = new MarkdownConversionAdapter();
+    private final HtmlConversionAdapter htmlAdapter = new HtmlConversionAdapter();
+    private final EpubConversionAdapter epubAdapter = new EpubConversionAdapter();
 
     private record StyledRun(String text, boolean bold, boolean italic, boolean underline, float fontSizePt) {}
 
@@ -128,14 +155,20 @@ public class TextDocumentEngine implements ConversionEngine {
         String out = outputType.toLowerCase(Locale.ROOT).trim();
         if (in.equals(out)) return false;
 
-        if ("docx".equals(in) || "doc".equals(in) || "odt".equals(in) || "rtf".equals(in)) {
+        if ("odt".equals(in)) return odtAdapter.supports(in, out);
+        if ("rtf".equals(in)) return rtfAdapter.supports(in, out);
+        if ("txt".equals(in)) return txtAdapter.supports(in, out);
+        if ("md".equals(in)) return markdownAdapter.supports(in, out);
+        if ("html".equals(in)) return htmlAdapter.supports(in, out);
+        if ("epub".equals(in)) return epubAdapter.supports(in, out);
+
+        if ("docx".equals(in) || "doc".equals(in)) {
             return DOCX_FAMILY_TARGETS.contains(out);
         }
-        return ("txt".equals(in) && ("pdf".equals(out) || "docx".equals(out) || "html".equals(out) || "md".equals(out)))
-                || ("md".equals(in) && ("pdf".equals(out) || "docx".equals(out) || "html".equals(out) || "txt".equals(out)))
-                || ("html".equals(in) && ("txt".equals(out) || "md".equals(out) || "pdf".equals(out)))
-                || (("csv".equals(in) || "tsv".equals(in)) && "pdf".equals(out))
-                || ("pptx".equals(in) && ("pdf".equals(out) || "txt".equals(out) || "odt".equals(out)));
+        return (("csv".equals(in) || "tsv".equals(in)) && "pdf".equals(out))
+                || ("pptx".equals(in) && PPTX_TEXT_FAMILY_TARGETS.contains(out))
+                || ("ppt".equals(in) && PRESENTATION_FLOW_TARGETS.contains(out))
+                || ("odp".equals(in) && PRESENTATION_FLOW_TARGETS.contains(out));
     }
 
     @Override
@@ -143,10 +176,20 @@ public class TextDocumentEngine implements ConversionEngine {
         String in = inExt.toLowerCase(Locale.ROOT).trim();
         String out = outExt.toLowerCase(Locale.ROOT).trim();
 
+        switch (in) {
+            case "odt" -> { odtAdapter.convert(source, target, in, out, options, listener); return; }
+            case "rtf" -> { rtfAdapter.convert(source, target, in, out, options, listener); return; }
+            case "txt" -> { txtAdapter.convert(source, target, in, out, options, listener); return; }
+            case "md" -> { markdownAdapter.convert(source, target, in, out, options, listener); return; }
+            case "html" -> { htmlAdapter.convert(source, target, in, out, options, listener); return; }
+            case "epub" -> { epubAdapter.convert(source, target, in, out, options, listener); return; }
+            default -> {}
+        }
+
         if (listener != null) listener.onProgress(20);
 
-        if ("docx".equals(in) || "doc".equals(in) || "odt".equals(in) || "rtf".equals(in)) {
-            convertStructuredOfficeDocument(source, target, in, out, listener);
+        if ("docx".equals(in) || "doc".equals(in)) {
+            convertStructuredOfficeDocument(source, target, in, out, options, listener);
             if (listener != null) listener.onProgress(100);
             return;
         }
@@ -154,17 +197,33 @@ public class TextDocumentEngine implements ConversionEngine {
         if ("pptx".equals(in)) {
             if ("pdf".equals(out)) {
                 convertPptxToPdf(source, target, options);
-            } else if ("odt".equals(out)) {
-                List<DocBlock> blocks = readPptxBlocks(source, options);
-                if (blocks.isEmpty()) {
-                    throw new ConversionException("INSUFFICIENT_CONTENT: We couldn't read enough content from this file to convert it.");
-                }
-                writeBlocksToOdt(blocks, target);
+            } else if ("odp".equals(out)) {
+                PresentationConversionAdapter.convertPptxToOdp(source, target, options);
             } else if ("txt".equals(out)) {
                 convertPptxToTxt(source, target, options);
+            } else if (Set.of("odt", "docx", "rtf", "md", "html").contains(out)) {
+                StructuredDocument doc = readPptxAsStructuredDocument(source, options);
+                if (!doc.hasContent()) {
+                    throw new ConversionException("INSUFFICIENT_CONTENT: We couldn't read enough content from this file to convert it.");
+                }
+                String baseName = source.getFileName() != null ? source.getFileName().toString() : "presentation";
+                if (baseName.contains(".")) baseName = baseName.substring(0, baseName.lastIndexOf('.'));
+                StructuredDocumentRenderer.render(doc, out, target, baseName);
             } else {
                 throw new ConversionException("UNSUPPORTED_PAIR: Unsupported presentation conversion pair: " + in + " -> " + out);
             }
+            if (listener != null) listener.onProgress(100);
+            return;
+        }
+
+        if ("ppt".equals(in)) {
+            PresentationConversionAdapter.convertPpt(source, target, out, options);
+            if (listener != null) listener.onProgress(100);
+            return;
+        }
+
+        if ("odp".equals(in)) {
+            PresentationConversionAdapter.convertOdp(source, target, out, options);
             if (listener != null) listener.onProgress(100);
             return;
         }
@@ -196,28 +255,25 @@ public class TextDocumentEngine implements ConversionEngine {
         if (listener != null) listener.onProgress(100);
     }
 
-    private void convertStructuredOfficeDocument(Path source, Path target, String in, String out, ProgressListener listener) throws Exception {
-        if ("doc".equals(in) && "docx".equals(out)) {
-            byte[] header = readHeaderBytes(source, 8);
-            if (isZipHeader(header)) {
-                Files.copy(source, target, StandardCopyOption.REPLACE_EXISTING);
-                if (listener != null) listener.onProgress(95);
-                return;
-            }
-            if (isOle2Header(header) && convertDocWithNativeTextutil(source, target)) {
-                if (listener != null) listener.onProgress(95);
-                return;
-            }
-        }
-
-        List<DocBlock> blocks = switch (in) {
-            case "docx" -> readDocxBlocks(source);
-            case "doc" -> readDocBlocks(source);
-            case "odt" -> readOdtBlocks(source);
-            case "rtf" -> readRtfBlocks(source);
-            default -> throw new ConversionException("UNSUPPORTED_PAIR: Unsupported input format: " + in);
+    public StructuredDocument parseToStructuredDocument(Path source, String inExt, ConversionOptions options) throws Exception {
+        String in = inExt != null ? inExt.toLowerCase(Locale.ROOT).trim() : "";
+        return switch (in) {
+            case "docx", "doc" -> WordDocumentReader.parse(source, in, rtfAdapter, htmlAdapter, options);
+            case "odt" -> odtAdapter.parse(source, options);
+            case "rtf" -> rtfAdapter.parse(source, options);
+            case "html", "htm" -> htmlAdapter.parse(source, options);
+            case "md", "markdown" -> markdownAdapter.parse(source, options);
+            case "epub" -> epubAdapter.parse(source, options);
+            case "txt" -> txtAdapter.parse(source, options);
+            case "pptx" -> readPptxAsStructuredDocument(source, options);
+            case "odp" -> PresentationConversionAdapter.deckToStructuredDocument(PresentationConversionAdapter.parseOdp(source), options);
+            case "ppt" -> PresentationConversionAdapter.deckToStructuredDocument(PresentationConversionAdapter.parsePpt(source), options);
+            default -> throw new ConversionException("UNSUPPORTED_PAIR: Unsupported preview/document input format: " + inExt);
         };
+    }
 
+    private void convertStructuredOfficeDocument(Path source, Path target, String in, String out, ConversionOptions options, ProgressListener listener) throws Exception {
+        StructuredDocument doc = WordDocumentReader.parse(source, in, rtfAdapter, htmlAdapter, options);
         if (listener != null) listener.onProgress(55);
 
         String baseName = source.getFileName().toString();
@@ -225,16 +281,15 @@ public class TextDocumentEngine implements ConversionEngine {
             baseName = baseName.substring(0, baseName.lastIndexOf('.'));
         }
 
-        switch (out) {
-            case "pdf" -> writeBlocksToPdf(blocks, target);
-            case "odt" -> writeBlocksToOdt(blocks, target);
-            case "rtf" -> writeBlocksToRtf(blocks, target);
-            case "docx" -> writeBlocksToDocx(blocks, target);
-            case "html" -> writeBlocksToHtml(blocks, baseName, target);
-            case "md" -> writeBlocksToMd(blocks, target);
-            case "txt" -> writeBlocksToTxt(blocks, source, in, target);
-            default -> throw new ConversionException("UNSUPPORTED_PAIR: Unsupported target format: " + out);
+        if ("txt".equals(out) && "docx".equals(in)) {
+            try {
+                convertDocxToTxt(source, target);
+                return;
+            } catch (Exception ignored) {
+                // Fall back cleanly to structured TXT renderer
+            }
         }
+        StructuredDocumentRenderer.render(doc, out, target, baseName);
     }
 
     // -------------------------------------------------------------------------
@@ -272,6 +327,7 @@ public class TextDocumentEngine implements ConversionEngine {
                                     sizePt
                             ));
                         }
+                        int beforePicCount = paragraphImages.size();
                         for (XWPFPicture pic : run.getEmbeddedPictures()) {
                             try {
                                 var picData = pic.getPictureData();
@@ -297,6 +353,9 @@ public class TextDocumentEngine implements ConversionEngine {
                                         : "image/png";
                                 paragraphImages.add(new DocImage(picData.getData(), mime, widthPt, heightPt, align));
                             } catch (Exception ignored) {}
+                        }
+                        if (paragraphImages.size() == beforePicCount) {
+                            extractFallbackPicturesFromRunXml(docx, run, align, paragraphImages);
                         }
                     }
 
@@ -363,18 +422,72 @@ public class TextDocumentEngine implements ConversionEngine {
         };
     }
 
+    private void extractFallbackPicturesFromRunXml(XWPFDocument docx, XWPFRun run, String align, List<DocImage> out) {
+        try {
+            String xml = run.getCTR().xmlText();
+            if (xml == null || xml.isEmpty()) return;
+            Matcher m = Pattern.compile("(?:r:embed|r:id)=\"(rId[^\"]+)\"").matcher(xml);
+            while (m.find()) {
+                var picData = docx.getPictureDataByID(m.group(1));
+                if (picData != null && picData.getData() != null && picData.getData().length > 0) {
+                    String mime = picData.getPackagePart() != null && picData.getPackagePart().getContentType() != null
+                            ? picData.getPackagePart().getContentType()
+                            : null;
+                    DocImage img = buildDocImageFromBytes(picData.getData(), mime, 0, 0, align);
+                    if (img != null) {
+                        out.add(img);
+                    }
+                }
+            }
+        } catch (Exception ignored) {}
+    }
+
+    private boolean docxContainsAnyPictures(Path docxPath) {
+        try (InputStream is = Files.newInputStream(docxPath);
+             XWPFDocument docx = new XWPFDocument(is)) {
+            return docx.getAllPictures() != null && !docx.getAllPictures().isEmpty();
+        } catch (Exception ignored) {
+            return false;
+        }
+    }
+
+    private void appendMissingImagesToDocx(Path docxPath, List<DocImage> images) {
+        if (images == null || images.isEmpty()) return;
+        Path tmp = null;
+        try {
+            tmp = Files.createTempFile("acklet-docx-img-", ".docx");
+            try (InputStream is = Files.newInputStream(docxPath);
+                 XWPFDocument docx = new XWPFDocument(is);
+                 OutputStream out = Files.newOutputStream(tmp)) {
+                int idx = 1;
+                for (DocImage img : images) {
+                    addImageParagraphToDocx(docx, img, idx++);
+                }
+                docx.write(out);
+            }
+            Files.move(tmp, docxPath, StandardCopyOption.REPLACE_EXISTING);
+        } catch (Exception e) {
+            log.debug("Failed to append OLE2 images to DOCX: {}", e.getMessage());
+        } finally {
+            if (tmp != null) {
+                try { Files.deleteIfExists(tmp); } catch (IOException ignored) {}
+            }
+        }
+    }
+
     private List<DocBlock> readOdtBlocks(Path source) throws Exception {
         byte[] contentXmlBytes = null;
         boolean hasWordDocXml = false;
+        Map<String, byte[]> mediaFiles = new HashMap<>();
         try (ZipInputStream zis = new ZipInputStream(Files.newInputStream(source))) {
             ZipEntry entry;
             while ((entry = zis.getNextEntry()) != null) {
                 if ("content.xml".equals(entry.getName())) {
                     contentXmlBytes = zis.readAllBytes();
-                    break;
-                }
-                if ("word/document.xml".equals(entry.getName())) {
+                } else if ("word/document.xml".equals(entry.getName())) {
                     hasWordDocXml = true;
+                } else if (!entry.isDirectory() && entry.getName().startsWith("Pictures/")) {
+                    mediaFiles.put(entry.getName(), zis.readAllBytes());
                 }
             }
         }
@@ -406,11 +519,11 @@ public class TextDocumentEngine implements ConversionEngine {
         }
 
         if (officeText == null) return blocks;
-        collectOdtChildren(officeText, blocks, false);
+        collectOdtChildren(officeText, blocks, false, mediaFiles);
         return blocks;
     }
 
-    private void collectOdtChildren(Element container, List<DocBlock> blocks, boolean inList) {
+    private void collectOdtChildren(Element container, List<DocBlock> blocks, boolean inList, Map<String, byte[]> mediaFiles) {
         NodeList children = container.getChildNodes();
         for (int i = 0; i < children.getLength(); i++) {
             Node node = children.item(i);
@@ -433,12 +546,17 @@ public class TextDocumentEngine implements ConversionEngine {
                 }
             } else if ("p".equals(local)) {
                 String txt = normalizeXmlText(el.getTextContent());
-                List<StyledRun> runs = txt.isEmpty()
-                        ? List.of()
-                        : List.of(new StyledRun(txt, false, false, false, BASE_FONT_SIZE));
-                blocks.add(new ParagraphBlock(new DocParagraph(runs, 0, inList, "left", false)));
+                if (!txt.isEmpty()) {
+                    blocks.add(new ParagraphBlock(new DocParagraph(
+                            List.of(new StyledRun(txt, false, false, false, BASE_FONT_SIZE)),
+                            0, inList, "left", false
+                    )));
+                }
+                extractOdtImagesFromElement(el, blocks, mediaFiles);
+            } else if ("frame".equals(local) || "image".equals(local)) {
+                extractOdtImagesFromElement(el, blocks, mediaFiles);
             } else if ("list".equals(local) || "list-item".equals(local)) {
-                collectOdtChildren(el, blocks, true);
+                collectOdtChildren(el, blocks, true, mediaFiles);
             } else if ("table".equals(local)) {
                 List<List<String>> rows = new ArrayList<>();
                 NodeList rowNodes = el.getChildNodes();
@@ -463,6 +581,33 @@ public class TextDocumentEngine implements ConversionEngine {
         }
     }
 
+    private void extractOdtImagesFromElement(Element root, List<DocBlock> blocks, Map<String, byte[]> mediaFiles) {
+        if (mediaFiles == null || mediaFiles.isEmpty()) return;
+        if ("image".equals(root.getLocalName())) {
+            appendOdtImageElement(root, blocks, mediaFiles);
+            return;
+        }
+        NodeList imgs = root.getElementsByTagName("*");
+        for (int i = 0; i < imgs.getLength(); i++) {
+            if (imgs.item(i) instanceof Element imgEl && "image".equals(imgEl.getLocalName())) {
+                appendOdtImageElement(imgEl, blocks, mediaFiles);
+            }
+        }
+    }
+
+    private void appendOdtImageElement(Element imgEl, List<DocBlock> blocks, Map<String, byte[]> mediaFiles) {
+        String href = imgEl.getAttributeNS("http://www.w3.org/1999/xlink", "href");
+        if (href == null || href.isBlank()) {
+            href = imgEl.getAttribute("xlink:href");
+        }
+        if (href != null && mediaFiles.containsKey(href)) {
+            DocImage img = buildDocImageFromBytes(mediaFiles.get(href), null, 0, 0, "center");
+            if (img != null) {
+                blocks.add(new ImageBlock(img));
+            }
+        }
+    }
+
     private String normalizeXmlText(String raw) {
         return raw == null ? "" : raw.replace('\u00A0', ' ').replaceAll("\\s+", " ").trim();
     }
@@ -475,20 +620,30 @@ public class TextDocumentEngine implements ConversionEngine {
         List<List<String>> tableRows = new ArrayList<>();
         boolean inTable = false;
 
-        // Track group depth for header/destination skipping (fonttbl, colortbl, stylesheet, info, pict, \* ...)
+        // Track group depth for header/destination skipping (fonttbl, colortbl, stylesheet, info, object, \*, nonshppict ...)
+        // Capture \pict hex streams to preserve embedded RTF images across conversions.
         int skipDepth = -1;
+        int pictDepth = -1;
         int depth = 0;
+        StringBuilder pictHex = new StringBuilder();
+        String pictMime = "image/png";
         int len = rtf.length();
 
         for (int i = 0; i < len; i++) {
             char ch = rtf.charAt(i);
             if (ch == '{') {
                 depth++;
-                if (skipDepth == -1) {
-                    String ahead = rtf.substring(i + 1, Math.min(len, i + 24));
-                    if (ahead.startsWith("\\*") || ahead.startsWith("\\fonttbl") || ahead.startsWith("\\colortbl")
+                if (skipDepth == -1 && pictDepth == -1) {
+                    String ahead = rtf.substring(i + 1, Math.min(len, i + 28));
+                    if (ahead.startsWith("\\pict")) {
+                        pictDepth = depth;
+                        pictHex.setLength(0);
+                        pictMime = "image/png";
+                    } else if (ahead.startsWith("\\*") && ahead.contains("\\shppict")) {
+                        // Allow entering \shppict so inner \pict is captured
+                    } else if (ahead.startsWith("\\*") || ahead.startsWith("\\fonttbl") || ahead.startsWith("\\colortbl")
                             || ahead.startsWith("\\stylesheet") || ahead.startsWith("\\info")
-                            || ahead.startsWith("\\pict") || ahead.startsWith("\\object")
+                            || ahead.startsWith("\\nonshppict") || ahead.startsWith("\\object")
                             || ahead.startsWith("\\header") || ahead.startsWith("\\footer")) {
                         skipDepth = depth;
                     }
@@ -496,10 +651,38 @@ public class TextDocumentEngine implements ConversionEngine {
                 continue;
             }
             if (ch == '}') {
+                if (depth == pictDepth) {
+                    if (pictHex.length() >= 32) {
+                        try {
+                            byte[] imgBytes = HexFormat.of().parseHex(pictHex.toString());
+                            DocImage img = buildDocImageFromBytes(imgBytes, pictMime, 0, 0, "center");
+                            if (img != null) {
+                                flushRtfParagraph(currentPara, blocks);
+                                blocks.add(new ImageBlock(img));
+                            }
+                        } catch (Exception ignored) {}
+                    }
+                    pictHex.setLength(0);
+                    pictDepth = -1;
+                }
                 if (depth == skipDepth) {
                     skipDepth = -1;
                 }
                 depth = Math.max(0, depth - 1);
+                continue;
+            }
+            if (pictDepth != -1) {
+                if (ch == '\\' && i + 1 < len) {
+                    Matcher pm = Pattern.compile("^\\\\([a-zA-Z]+)(-?\\d+)? ?").matcher(rtf.substring(i));
+                    if (pm.find()) {
+                        String word = pm.group(1);
+                        if ("jpegblip".equals(word)) pictMime = "image/jpeg";
+                        else if ("pngblip".equals(word)) pictMime = "image/png";
+                        i += pm.group(0).length() - 1;
+                    }
+                } else if ((ch >= '0' && ch <= '9') || (ch >= 'a' && ch <= 'f') || (ch >= 'A' && ch <= 'F')) {
+                    pictHex.append(ch);
+                }
                 continue;
             }
             if (skipDepth != -1) {
@@ -746,11 +929,20 @@ public class TextDocumentEngine implements ConversionEngine {
         }
         if (isOle2Header(header)) {
             Path tmpDocx = Files.createTempFile("acklet-doc-conv-", ".docx");
+            List<DocImage> oleImages = extractOle2EmbeddedImages(source);
             try {
                 if (convertDocWithNativeTextutil(source, tmpDocx)) {
                     try {
                         List<DocBlock> blocks = readDocxBlocks(tmpDocx);
                         if (!blocks.isEmpty()) {
+                            boolean hasImages = blocks.stream().anyMatch(ImageBlock.class::isInstance);
+                            if (!hasImages && !oleImages.isEmpty()) {
+                                List<DocBlock> combined = new ArrayList<>(blocks);
+                                for (DocImage img : oleImages) {
+                                    combined.add(new ImageBlock(img));
+                                }
+                                return combined;
+                            }
                             return blocks;
                         }
                     } catch (Exception poiEx) {
@@ -788,13 +980,14 @@ public class TextDocumentEngine implements ConversionEngine {
         String body = html.replaceAll("(?s)<style.*?</style>", "")
                 .replaceAll("(?s)<script.*?</script>", "");
 
-        Pattern blockPat = Pattern.compile("(?is)<(h[1-3]|p|li|tr)[^>]*>(.*?)</\\1>");
+        Pattern blockPat = Pattern.compile("(?is)<(h[1-6]|p|li|tr|img)\\b([^>]*)>(.*?)</\\1>|<img\\b([^>]*?)/?>");
         Matcher m = blockPat.matcher(body);
         List<List<String>> pendingTable = new ArrayList<>();
 
         while (m.find()) {
-            String tag = m.group(1).toLowerCase(Locale.ROOT);
-            String inner = m.group(2);
+            String tag = m.group(1) != null ? m.group(1).toLowerCase(Locale.ROOT) : "img";
+            String attrs = m.group(1) != null ? m.group(2) : m.group(4);
+            String inner = m.group(3) != null ? m.group(3) : "";
             if ("tr".equals(tag)) {
                 List<String> cells = new ArrayList<>();
                 Matcher cm = Pattern.compile("(?is)<(?:td|th)[^>]*>(.*?)</(?:td|th)>").matcher(inner);
@@ -808,10 +1001,25 @@ public class TextDocumentEngine implements ConversionEngine {
                 blocks.add(new TableBlock(new DocTable(new ArrayList<>(pendingTable))));
                 pendingTable.clear();
             }
+            if ("img".equals(tag)) {
+                if (attrs != null) {
+                    Matcher dataSrc = Pattern.compile("(?i)src\\s*=\\s*[\"']data:(image/[a-z0-9+.-]+);base64,([^\"']+)[\"']").matcher(attrs);
+                    if (dataSrc.find()) {
+                        try {
+                            byte[] imgBytes = Base64.getDecoder().decode(dataSrc.group(2).replaceAll("\\s+", ""));
+                            DocImage img = buildDocImageFromBytes(imgBytes, dataSrc.group(1), 0, 0, "center");
+                            if (img != null) {
+                                blocks.add(new ImageBlock(img));
+                            }
+                        } catch (Exception ignored) {}
+                    }
+                }
+                continue;
+            }
             String txt = stripHtmlEntities(inner.replaceAll("(?i)<br\\s*/?>", "\n").replaceAll("<[^>]+>", " "))
                     .replaceAll("[ \\t\\x0B\\f\\r]+", " ").trim();
             if (!txt.isEmpty()) {
-                int heading = tag.startsWith("h") ? Character.getNumericValue(tag.charAt(1)) : 0;
+                int heading = tag.startsWith("h") ? Math.min(3, Character.getNumericValue(tag.charAt(1))) : 0;
                 boolean listItem = "li".equals(tag);
                 float fontSize = defaultSizeForHeading(heading);
                 blocks.add(new ParagraphBlock(new DocParagraph(
@@ -932,14 +1140,17 @@ public class TextDocumentEngine implements ConversionEngine {
 
     private void appendOle2TextAsBlocks(String raw, List<DocBlock> blocks) {
         if (raw == null || raw.isBlank()) return;
-        String[] paragraphs = raw.split("\\r\\n?|\\n");
+        String[] paragraphs = raw.replace("\u0007\u0007", "\u0007\r")
+                .split("\\r\\n?|\\n");
         List<List<String>> pendingTable = new ArrayList<>();
         boolean inFieldCode = false;
+        boolean nextPageBreak = false;
 
         for (String p : paragraphs) {
             StringBuilder clean = new StringBuilder();
             for (int i = 0; i < p.length(); i++) {
                 char c = p.charAt(i);
+                if (c == '\u000C') { nextPageBreak = true; continue; }
                 if (c == '\u0013') { inFieldCode = true; continue; }
                 if (c == '\u0014') { inFieldCode = false; continue; }
                 if (c == '\u0015') { inFieldCode = false; continue; }
@@ -972,8 +1183,9 @@ public class TextDocumentEngine implements ConversionEngine {
                 boolean heading = blocks.isEmpty() && trimmed.length() < 90;
                 blocks.add(new ParagraphBlock(new DocParagraph(
                         List.of(new StyledRun(trimmed, heading, false, false, heading ? 16.0f : BASE_FONT_SIZE)),
-                        heading ? 1 : 0, false, "left", false
+                        heading ? 1 : 0, false, "left", nextPageBreak
                 )));
+                nextPageBreak = false;
             }
         }
         if (!pendingTable.isEmpty()) {
@@ -981,8 +1193,36 @@ public class TextDocumentEngine implements ConversionEngine {
         }
     }
 
+    private List<DocImage> extractOle2EmbeddedImages(Path source) {
+        List<DocBlock> collected = new ArrayList<>();
+        try (InputStream is = Files.newInputStream(source);
+             POIFSFileSystem fs = new POIFSFileSystem(is)) {
+            var root = fs.getRoot();
+            for (String picStream : List.of("Pictures", "Data")) {
+                if (root.hasEntry(picStream)) {
+                    try (InputStream pis = fs.createDocumentInputStream(picStream)) {
+                        extractEmbeddedImagesFromStream(pis.readAllBytes(), collected);
+                    } catch (Exception ignored) {}
+                }
+            }
+        } catch (Exception ignored) {}
+        List<DocImage> imgs = new ArrayList<>();
+        for (DocBlock b : collected) {
+            if (b instanceof ImageBlock ib) {
+                imgs.add(ib.image());
+            }
+        }
+        return imgs;
+    }
+
     private void extractEmbeddedImagesFromStream(byte[] data, List<DocBlock> blocks) {
         if (data == null || data.length < 16) return;
+        Set<String> seenHashes = new HashSet<>();
+        for (DocBlock b : blocks) {
+            if (b instanceof ImageBlock ib) {
+                seenHashes.add(sha256Hex(ib.image().imageBytes()));
+            }
+        }
         for (int i = 0; i < data.length - 8; i++) {
             boolean isPng = (data[i] & 0xFF) == 0x89 && data[i + 1] == 0x50 && data[i + 2] == 0x4E && data[i + 3] == 0x47;
             if (isPng) {
@@ -990,17 +1230,69 @@ public class TextDocumentEngine implements ConversionEngine {
                     if (data[j] == 0x49 && data[j + 1] == 0x45 && data[j + 2] == 0x4E && data[j + 3] == 0x44) {
                         int end = Math.min(data.length, j + 8);
                         byte[] imgBytes = java.util.Arrays.copyOfRange(data, i, end);
-                        try {
-                            BufferedImage bi = ImageIO.read(new ByteArrayInputStream(imgBytes));
-                            if (bi != null && bi.getWidth() > 4 && bi.getHeight() > 4) {
-                                blocks.add(new ImageBlock(new DocImage(imgBytes, "image/png", bi.getWidth() * 0.75, bi.getHeight() * 0.75, "center")));
-                            }
-                        } catch (Exception ignored) {}
+                        DocImage img = buildDocImageFromBytes(imgBytes, "image/png", 0, 0, "center");
+                        if (img != null && seenHashes.add(sha256Hex(imgBytes))) {
+                            blocks.add(new ImageBlock(img));
+                        }
                         i = end;
                         break;
                     }
                 }
+                continue;
             }
+            boolean isJpeg = (data[i] & 0xFF) == 0xFF && (data[i + 1] & 0xFF) == 0xD8 && (data[i + 2] & 0xFF) == 0xFF;
+            if (isJpeg) {
+                int maxEnd = Math.min(data.length, i + 10 * 1024 * 1024);
+                for (int j = i + 16; j < maxEnd - 1; j++) {
+                    if ((data[j] & 0xFF) == 0xFF && (data[j + 1] & 0xFF) == 0xD9) {
+                        int end = j + 2;
+                        byte[] imgBytes = java.util.Arrays.copyOfRange(data, i, end);
+                        DocImage img = buildDocImageFromBytes(imgBytes, "image/jpeg", 0, 0, "center");
+                        if (img != null && seenHashes.add(sha256Hex(imgBytes))) {
+                            blocks.add(new ImageBlock(img));
+                            i = end;
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private DocImage buildDocImageFromBytes(byte[] rawBytes, String mimeHint, double widthPt, double heightPt, String align) {
+        if (rawBytes == null || rawBytes.length < 16) return null;
+        try {
+            BufferedImage bi = ImageIO.read(new ByteArrayInputStream(rawBytes));
+            if (bi == null || bi.getWidth() <= 4 || bi.getHeight() <= 4) {
+                return null;
+            }
+            double w = widthPt > 0 ? widthPt : bi.getWidth() * 0.75;
+            double h = heightPt > 0 ? heightPt : bi.getHeight() * 0.75;
+            boolean isJpeg = (rawBytes[0] & 0xFF) == 0xFF && (rawBytes[1] & 0xFF) == 0xD8;
+            boolean isPng = (rawBytes[0] & 0xFF) == 0x89 && rawBytes[1] == 0x50;
+            String mime = mimeHint;
+            byte[] finalBytes = rawBytes;
+            if (isJpeg) {
+                mime = "image/jpeg";
+            } else if (isPng) {
+                mime = "image/png";
+            } else {
+                ByteArrayOutputStream pngOut = new ByteArrayOutputStream();
+                ImageIO.write(bi, "png", pngOut);
+                finalBytes = pngOut.toByteArray();
+                mime = "image/png";
+            }
+            return new DocImage(finalBytes, mime, w, h, align != null ? align : "center");
+        } catch (Exception ignored) {
+            return null;
+        }
+    }
+
+    private String sha256Hex(byte[] bytes) {
+        try {
+            return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes));
+        } catch (Exception ignored) {
+            return String.valueOf(java.util.Arrays.hashCode(bytes));
         }
     }
 
@@ -1320,24 +1612,37 @@ public class TextDocumentEngine implements ConversionEngine {
     }
 
     private void writeBlocksToOdt(List<DocBlock> blocks, Path target) throws IOException {
+        Map<String, byte[]> mediaFiles = new LinkedHashMap<>();
+        Map<String, String> mediaMimes = new LinkedHashMap<>();
+
         StringBuilder contentXml = new StringBuilder();
         contentXml.append("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n")
                 .append("<office:document-content xmlns:office=\"urn:oasis:names:tc:opendocument:xmlns:office:1.0\" ")
                 .append("xmlns:style=\"urn:oasis:names:tc:opendocument:xmlns:style:1.0\" ")
                 .append("xmlns:text=\"urn:oasis:names:tc:opendocument:xmlns:text:1.0\" ")
                 .append("xmlns:table=\"urn:oasis:names:tc:opendocument:xmlns:table:1.0\" ")
+                .append("xmlns:draw=\"urn:oasis:names:tc:opendocument:xmlns:drawing:1.0\" ")
+                .append("xmlns:xlink=\"http://www.w3.org/1999/xlink\" ")
+                .append("xmlns:svg=\"urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0\" ")
                 .append("xmlns:fo=\"urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0\" ")
                 .append("office:version=\"1.3\">\n")
                 .append("  <office:automatic-styles>\n")
                 .append("    <style:style style:name=\"TBold\" style:family=\"text\"><style:text-properties fo:font-weight=\"bold\"/></style:style>\n")
                 .append("    <style:style style:name=\"TItalic\" style:family=\"text\"><style:text-properties fo:font-style=\"italic\"/></style:style>\n")
                 .append("    <style:style style:name=\"TBoldItalic\" style:family=\"text\"><style:text-properties fo:font-weight=\"bold\" fo:font-style=\"italic\"/></style:style>\n")
+                .append("    <style:style style:name=\"TUnderline\" style:family=\"text\"><style:text-properties style:text-underline-style=\"solid\" style:text-underline-width=\"auto\"/></style:style>\n")
+                .append("    <style:style style:name=\"PCenter\" style:family=\"paragraph\"><style:paragraph-properties fo:text-align=\"center\"/></style:style>\n")
+                .append("    <style:style style:name=\"PRight\" style:family=\"paragraph\"><style:paragraph-properties fo:text-align=\"end\"/></style:style>\n")
+                .append("    <style:style style:name=\"PJustify\" style:family=\"paragraph\"><style:paragraph-properties fo:text-align=\"justify\"/></style:style>\n")
                 .append("    <style:style style:name=\"H1\" style:family=\"paragraph\"><style:text-properties fo:font-size=\"17pt\" fo:font-weight=\"bold\"/></style:style>\n")
                 .append("    <style:style style:name=\"H2\" style:family=\"paragraph\"><style:text-properties fo:font-size=\"14pt\" fo:font-weight=\"bold\"/></style:style>\n")
                 .append("    <style:style style:name=\"H3\" style:family=\"paragraph\"><style:text-properties fo:font-size=\"12pt\" fo:font-weight=\"bold\"/></style:style>\n")
+                .append("    <style:style style:name=\"fr1\" style:family=\"graphic\" style:parent-style-name=\"Graphics\"><style:graphic-properties style:run-through=\"foreground\" style:wrap=\"none\"/></style:style>\n")
+                .append("    <style:style style:name=\"TCell\" style:family=\"table-cell\"><style:table-cell-properties fo:border=\"0.5pt solid #cbd5e1\" fo:padding=\"4pt\"/></style:style>\n")
                 .append("  </office:automatic-styles>\n")
                 .append("  <office:body>\n    <office:text>\n");
 
+        int imageSeq = 1;
         for (DocBlock block : blocks) {
             if (block instanceof ParagraphBlock pb) {
                 DocParagraph para = pb.paragraph();
@@ -1355,6 +1660,8 @@ public class TextDocumentEngine implements ConversionEngine {
                         inner.append("<text:span text:style-name=\"TBold\">").append(esc).append("</text:span>");
                     } else if (sr.italic()) {
                         inner.append("<text:span text:style-name=\"TItalic\">").append(esc).append("</text:span>");
+                    } else if (sr.underline()) {
+                        inner.append("<text:span text:style-name=\"TUnderline\">").append(esc).append("</text:span>");
                     } else {
                         inner.append(esc);
                     }
@@ -1365,7 +1672,13 @@ public class TextDocumentEngine implements ConversionEngine {
                             .append("\" text:outline-level=\"").append(lvl).append("\">")
                             .append(inner).append("</text:h>\n");
                 } else {
-                    contentXml.append("      <text:p>").append(inner).append("</text:p>\n");
+                    String pStyle = switch (para.align()) {
+                        case "center" -> " text:style-name=\"PCenter\"";
+                        case "right" -> " text:style-name=\"PRight\"";
+                        case "justify" -> " text:style-name=\"PJustify\"";
+                        default -> "";
+                    };
+                    contentXml.append("      <text:p").append(pStyle).append(">").append(inner).append("</text:p>\n");
                 }
             } else if (block instanceof TableBlock tb) {
                 List<List<String>> rows = tb.table().rows();
@@ -1376,13 +1689,35 @@ public class TextDocumentEngine implements ConversionEngine {
                     contentXml.append("        <table:table-row>\n");
                     for (int c = 0; c < cols; c++) {
                         String val = c < row.size() ? row.get(c) : "";
-                        contentXml.append("          <table:table-cell office:value-type=\"string\"><text:p>")
+                        contentXml.append("          <table:table-cell table:style-name=\"TCell\" office:value-type=\"string\"><text:p>")
                                 .append(escapeXml(val))
                                 .append("</text:p></table:table-cell>\n");
                     }
                     contentXml.append("        </table:table-row>\n");
                 }
                 contentXml.append("      </table:table>\n");
+            } else if (block instanceof ImageBlock ib) {
+                DocImage norm = buildDocImageFromBytes(ib.image().imageBytes(), ib.image().mimeType(),
+                        ib.image().widthPt(), ib.image().heightPt(), ib.image().align());
+                if (norm == null) continue;
+                boolean isJpeg = "image/jpeg".equalsIgnoreCase(norm.mimeType());
+                String ext = isJpeg ? "jpg" : "png";
+                String relPath = "Pictures/img_" + imageSeq + "." + ext;
+                mediaFiles.put(relPath, norm.imageBytes());
+                mediaMimes.put(relPath, norm.mimeType());
+
+                double scale = Math.min(1.0, 468.0 / Math.max(1.0, norm.widthPt()));
+                double drawWIn = Math.max(0.25, (norm.widthPt() * scale) / 72.0);
+                double drawHIn = Math.max(0.25, (norm.heightPt() * scale) / 72.0);
+                String pStyle = "left".equals(norm.align()) ? "" : " text:style-name=\"PCenter\"";
+                contentXml.append("      <text:p").append(pStyle).append(">")
+                        .append("<draw:frame draw:style-name=\"fr1\" draw:name=\"Image").append(imageSeq)
+                        .append("\" text:anchor-type=\"as-char\" svg:width=\"").append(String.format(Locale.ROOT, "%.3fin", drawWIn))
+                        .append("\" svg:height=\"").append(String.format(Locale.ROOT, "%.3fin", drawHIn)).append("\">")
+                        .append("<draw:image xlink:href=\"").append(relPath)
+                        .append("\" xlink:type=\"simple\" xlink:show=\"embed\" xlink:actuate=\"onLoad\"/>")
+                        .append("</draw:frame></text:p>\n");
+                imageSeq++;
             }
         }
         contentXml.append("    </office:text>\n  </office:body>\n</office:document-content>");
@@ -1393,12 +1728,19 @@ public class TextDocumentEngine implements ConversionEngine {
                 + "  <office:styles><style:style style:name=\"Standard\" style:family=\"paragraph\"/></office:styles>\n"
                 + "</office:document-styles>";
 
-        String manifestXml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
+        StringBuilder manifestXml = new StringBuilder("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
                 + "<manifest:manifest xmlns:manifest=\"urn:oasis:names:tc:opendocument:xmlns:manifest:1.0\" manifest:version=\"1.3\">\n"
                 + "  <manifest:file-entry manifest:full-path=\"/\" manifest:version=\"1.3\" manifest:media-type=\"application/vnd.oasis.opendocument.text\"/>\n"
                 + "  <manifest:file-entry manifest:full-path=\"styles.xml\" manifest:media-type=\"text/xml\"/>\n"
-                + "  <manifest:file-entry manifest:full-path=\"content.xml\" manifest:media-type=\"text/xml\"/>\n"
-                + "</manifest:manifest>";
+                + "  <manifest:file-entry manifest:full-path=\"content.xml\" manifest:media-type=\"text/xml\"/>\n");
+        for (Map.Entry<String, String> me : mediaMimes.entrySet()) {
+            manifestXml.append("  <manifest:file-entry manifest:full-path=\"")
+                    .append(escapeXml(me.getKey()))
+                    .append("\" manifest:media-type=\"")
+                    .append(escapeXml(me.getValue()))
+                    .append("\"/>\n");
+        }
+        manifestXml.append("</manifest:manifest>");
 
         byte[] mimetypeBytes = "application/vnd.oasis.opendocument.text".getBytes(StandardCharsets.US_ASCII);
 
@@ -1414,7 +1756,7 @@ public class TextDocumentEngine implements ConversionEngine {
             zos.closeEntry();
 
             zos.putNextEntry(new ZipEntry("META-INF/manifest.xml"));
-            zos.write(manifestXml.getBytes(StandardCharsets.UTF_8));
+            zos.write(manifestXml.toString().getBytes(StandardCharsets.UTF_8));
             zos.closeEntry();
 
             zos.putNextEntry(new ZipEntry("styles.xml"));
@@ -1424,6 +1766,12 @@ public class TextDocumentEngine implements ConversionEngine {
             zos.putNextEntry(new ZipEntry("content.xml"));
             zos.write(contentXml.toString().getBytes(StandardCharsets.UTF_8));
             zos.closeEntry();
+
+            for (Map.Entry<String, byte[]> mf : mediaFiles.entrySet()) {
+                zos.putNextEntry(new ZipEntry(mf.getKey()));
+                zos.write(mf.getValue());
+                zos.closeEntry();
+            }
         }
     }
 
@@ -1446,13 +1794,16 @@ public class TextDocumentEngine implements ConversionEngine {
                     default -> "\\ql";
                 };
                 rtf.append("\\pard").append(alignCmd);
+                if (para.headingLevel() > 0) {
+                    rtf.append("\\sb120\\sa80 ");
+                }
                 if (para.isListItem()) {
                     rtf.append("\\li360 \\u8226? ");
                 }
                 for (StyledRun sr : para.runs()) {
                     int halfPts = Math.max(14, Math.round(sr.fontSizePt() * 2.0f));
                     rtf.append("{");
-                    if (sr.bold()) rtf.append("\\b");
+                    if (sr.bold() || para.headingLevel() > 0) rtf.append("\\b");
                     if (sr.italic()) rtf.append("\\i");
                     if (sr.underline()) rtf.append("\\ul");
                     rtf.append("\\fs").append(halfPts).append(' ');
@@ -1467,6 +1818,7 @@ public class TextDocumentEngine implements ConversionEngine {
                 for (List<String> row : rows) {
                     rtf.append("\\trowd\\trgaph108");
                     for (int c = 1; c <= cols; c++) {
+                        rtf.append("\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs");
                         rtf.append("\\cellx").append(c * colTwips);
                     }
                     rtf.append("\n");
@@ -1479,6 +1831,24 @@ public class TextDocumentEngine implements ConversionEngine {
                     rtf.append("\\row\n");
                 }
                 rtf.append("\\pard\\par\n");
+            } else if (block instanceof ImageBlock ib) {
+                DocImage norm = buildDocImageFromBytes(ib.image().imageBytes(), ib.image().mimeType(),
+                        ib.image().widthPt(), ib.image().heightPt(), ib.image().align());
+                if (norm == null) continue;
+                BufferedImage bi = ImageIO.read(new ByteArrayInputStream(norm.imageBytes()));
+                if (bi == null) continue;
+                String blip = "image/jpeg".equalsIgnoreCase(norm.mimeType()) ? "\\jpegblip" : "\\pngblip";
+                double scale = Math.min(1.0, 468.0 / Math.max(1.0, norm.widthPt()));
+                int wTwips = Math.max(360, (int) Math.round(norm.widthPt() * scale * 20.0));
+                int hTwips = Math.max(360, (int) Math.round(norm.heightPt() * scale * 20.0));
+                String alignCmd = "right".equals(norm.align()) ? "\\qr" : ("left".equals(norm.align()) ? "\\ql" : "\\qc");
+                rtf.append("\\pard").append(alignCmd).append("{\\*\\shppict{\\pict").append(blip)
+                        .append("\\picw").append(bi.getWidth())
+                        .append("\\pich").append(bi.getHeight())
+                        .append("\\picwgoal").append(wTwips)
+                        .append("\\pichgoal").append(hTwips).append("\n")
+                        .append(HexFormat.of().formatHex(norm.imageBytes()))
+                        .append("}}\\par\n");
             }
         }
         rtf.append("}");
@@ -1510,12 +1880,17 @@ public class TextDocumentEngine implements ConversionEngine {
     private void writeBlocksToDocx(List<DocBlock> blocks, Path target) throws IOException {
         try (XWPFDocument docx = new XWPFDocument();
              OutputStream out = Files.newOutputStream(target)) {
+            int imageIdx = 1;
             for (DocBlock block : blocks) {
                 if (block instanceof ParagraphBlock pb) {
                     DocParagraph para = pb.paragraph();
                     XWPFParagraph p = docx.createParagraph();
                     if (para.pageBreakBefore()) {
                         p.setPageBreak(true);
+                    }
+                    if (para.headingLevel() > 0) {
+                        p.setSpacingBefore(120);
+                        p.setSpacingAfter(80);
                     }
                     if ("center".equals(para.align())) p.setAlignment(ParagraphAlignment.CENTER);
                     else if ("right".equals(para.align())) p.setAlignment(ParagraphAlignment.RIGHT);
@@ -1530,7 +1905,7 @@ public class TextDocumentEngine implements ConversionEngine {
                     for (StyledRun sr : para.runs()) {
                         XWPFRun r = p.createRun();
                         r.setText(sr.text());
-                        r.setBold(sr.bold());
+                        r.setBold(sr.bold() || para.headingLevel() > 0);
                         r.setItalic(sr.italic());
                         if (sr.underline()) r.setUnderline(UnderlinePatterns.SINGLE);
                         r.setFontFamily("Calibri");
@@ -1540,17 +1915,55 @@ public class TextDocumentEngine implements ConversionEngine {
                     List<List<String>> rows = tb.table().rows();
                     int cols = rows.stream().mapToInt(List::size).max().orElse(1);
                     XWPFTable table = docx.createTable(rows.size(), cols);
+                    table.setInsideHBorder(XWPFTable.XWPFBorderType.SINGLE, 4, 0, "CBD5E1");
+                    table.setInsideVBorder(XWPFTable.XWPFBorderType.SINGLE, 4, 0, "CBD5E1");
+                    table.setTopBorder(XWPFTable.XWPFBorderType.SINGLE, 4, 0, "CBD5E1");
+                    table.setBottomBorder(XWPFTable.XWPFBorderType.SINGLE, 4, 0, "CBD5E1");
+                    table.setLeftBorder(XWPFTable.XWPFBorderType.SINGLE, 4, 0, "CBD5E1");
+                    table.setRightBorder(XWPFTable.XWPFBorderType.SINGLE, 4, 0, "CBD5E1");
                     for (int r = 0; r < rows.size(); r++) {
                         List<String> rowVals = rows.get(r);
                         XWPFTableRow tableRow = table.getRow(r);
                         for (int c = 0; c < cols; c++) {
                             String val = c < rowVals.size() ? rowVals.get(c) : "";
-                            tableRow.getCell(c).setText(val);
+                            XWPFTableCell cell = tableRow.getCell(c);
+                            cell.setText(val);
+                            if (r == 0) {
+                                cell.setColor("F1F5F9");
+                            }
                         }
                     }
+                } else if (block instanceof ImageBlock ib) {
+                    addImageParagraphToDocx(docx, ib.image(), imageIdx++);
                 }
             }
             docx.write(out);
+        }
+    }
+
+    private void addImageParagraphToDocx(XWPFDocument docx, DocImage rawImg, int imageIdx) {
+        DocImage norm = buildDocImageFromBytes(rawImg.imageBytes(), rawImg.mimeType(),
+                rawImg.widthPt(), rawImg.heightPt(), rawImg.align());
+        if (norm == null) return;
+        try {
+            XWPFParagraph p = docx.createParagraph();
+            if ("right".equals(norm.align())) p.setAlignment(ParagraphAlignment.RIGHT);
+            else if ("left".equals(norm.align())) p.setAlignment(ParagraphAlignment.LEFT);
+            else p.setAlignment(ParagraphAlignment.CENTER);
+
+            double scale = Math.min(1.0, 468.0 / Math.max(1.0, norm.widthPt()));
+            double drawW = Math.max(18.0, norm.widthPt() * scale);
+            double drawH = Math.max(18.0, norm.heightPt() * scale);
+            boolean isJpeg = "image/jpeg".equalsIgnoreCase(norm.mimeType());
+            int picType = isJpeg
+                    ? org.apache.poi.xwpf.usermodel.Document.PICTURE_TYPE_JPEG
+                    : org.apache.poi.xwpf.usermodel.Document.PICTURE_TYPE_PNG;
+            String ext = isJpeg ? "jpg" : "png";
+            XWPFRun run = p.createRun();
+            run.addPicture(new ByteArrayInputStream(norm.imageBytes()), picType,
+                    "image_" + imageIdx + "." + ext, Units.toEMU(drawW), Units.toEMU(drawH));
+        } catch (Exception e) {
+            log.debug("Failed to embed image into DOCX: {}", e.getMessage());
         }
     }
 
@@ -1558,25 +1971,39 @@ public class TextDocumentEngine implements ConversionEngine {
         StringBuilder html = new StringBuilder();
         html.append("<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n")
                 .append("  <meta charset=\"utf-8\">\n")
+                .append("  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n")
                 .append("  <title>").append(escapeHtml(baseName)).append("</title>\n")
+                .append("  <style>body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;line-height:1.6;max-width:860px;margin:2rem auto;padding:0 1.25rem;color:#0f172a;}h1,h2,h3{margin:1.25em 0 .5em;}table{border-collapse:collapse;width:100%;margin:1rem 0;}th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;}tr:first-child td{background:#f1f5f9;font-weight:600;}img{max-width:100%;height:auto;border-radius:4px;}</style>\n")
                 .append("</head>\n<body>\n");
 
         for (DocBlock block : blocks) {
             if (block instanceof ParagraphBlock pb) {
                 DocParagraph para = pb.paragraph();
-                String text = para.plainText();
-                if (text.isBlank()) continue;
+                if (para.plainText().isBlank()) continue;
+                StringBuilder inner = new StringBuilder();
+                if (para.isListItem()) inner.append("&bull; ");
+                for (StyledRun sr : para.runs()) {
+                    String esc = escapeHtml(sr.text());
+                    if (para.headingLevel() > 0) {
+                        inner.append(esc);
+                    } else {
+                        String wrapped = esc;
+                        if (sr.underline()) wrapped = "<u>" + wrapped + "</u>";
+                        if (sr.italic()) wrapped = "<em>" + wrapped + "</em>";
+                        if (sr.bold()) wrapped = "<strong>" + wrapped + "</strong>";
+                        inner.append(wrapped);
+                    }
+                }
+                String styleAttr = !"left".equals(para.align()) ? " style=\"text-align:" + escapeHtml(para.align()) + ";\"" : "";
                 if (para.headingLevel() > 0) {
                     int lvl = Math.max(1, Math.min(3, para.headingLevel()));
-                    html.append("  <h").append(lvl).append(">").append(escapeHtml(text))
+                    html.append("  <h").append(lvl).append(styleAttr).append(">").append(inner)
                             .append("</h").append(lvl).append(">\n");
-                } else if (para.isListItem()) {
-                    html.append("  <p>&bull; ").append(escapeHtml(text)).append("</p>\n");
                 } else {
-                    html.append("  <p>").append(escapeHtml(text)).append("</p>\n");
+                    html.append("  <p").append(styleAttr).append(">").append(inner).append("</p>\n");
                 }
             } else if (block instanceof TableBlock tb) {
-                html.append("  <table border=\"1\" cellpadding=\"6\" cellspacing=\"0\">\n");
+                html.append("  <table>\n");
                 for (List<String> row : tb.table().rows()) {
                     html.append("    <tr>");
                     for (String cell : row) {
@@ -1586,11 +2013,14 @@ public class TextDocumentEngine implements ConversionEngine {
                 }
                 html.append("  </table>\n");
             } else if (block instanceof ImageBlock ib) {
-                DocImage img = ib.image();
-                String b64 = Base64.getEncoder().encodeToString(img.imageBytes());
-                html.append("  <p><img src=\"data:").append(escapeHtml(img.mimeType()))
+                DocImage norm = buildDocImageFromBytes(ib.image().imageBytes(), ib.image().mimeType(),
+                        ib.image().widthPt(), ib.image().heightPt(), ib.image().align());
+                if (norm == null) continue;
+                String b64 = Base64.getEncoder().encodeToString(norm.imageBytes());
+                String alignCss = "center".equals(norm.align()) ? "text-align:center;" : ("right".equals(norm.align()) ? "text-align:right;" : "");
+                html.append("  <p style=\"").append(alignCss).append("\"><img src=\"data:").append(escapeHtml(norm.mimeType()))
                         .append(";base64,").append(b64)
-                        .append("\" style=\"max-width:100%;height:auto;\" alt=\"Embedded document image\" /></p>\n");
+                        .append("\" alt=\"Embedded document image\" /></p>\n");
             }
         }
         html.append("</body>\n</html>\n");
@@ -1599,17 +2029,25 @@ public class TextDocumentEngine implements ConversionEngine {
 
     private void writeBlocksToMd(List<DocBlock> blocks, Path target) throws IOException {
         StringBuilder sb = new StringBuilder();
+        int imageIdx = 1;
         for (DocBlock block : blocks) {
             if (block instanceof ParagraphBlock pb) {
                 DocParagraph para = pb.paragraph();
-                String text = para.plainText().trim();
-                if (text.isEmpty()) continue;
+                String plain = para.plainText().trim();
+                if (plain.isEmpty()) continue;
                 if (para.headingLevel() > 0) {
-                    sb.append("#".repeat(Math.min(3, para.headingLevel()))).append(' ').append(text).append("\n\n");
-                } else if (para.isListItem()) {
-                    sb.append("- ").append(text).append("\n");
+                    sb.append("#".repeat(Math.min(3, para.headingLevel()))).append(' ').append(plain).append("\n\n");
                 } else {
-                    sb.append(text).append("\n\n");
+                    StringBuilder formatted = new StringBuilder();
+                    for (StyledRun sr : para.runs()) {
+                        formatted.append(formatMarkdownRun(sr));
+                    }
+                    String rendered = formatted.toString().trim();
+                    if (para.isListItem()) {
+                        sb.append("- ").append(rendered).append("\n");
+                    } else {
+                        sb.append(rendered).append("\n\n");
+                    }
                 }
             } else if (block instanceof TableBlock tb) {
                 List<List<String>> rows = tb.table().rows();
@@ -1620,9 +2058,32 @@ public class TextDocumentEngine implements ConversionEngine {
                     }
                 }
                 sb.append("\n");
+            } else if (block instanceof ImageBlock ib) {
+                DocImage norm = buildDocImageFromBytes(ib.image().imageBytes(), ib.image().mimeType(),
+                        ib.image().widthPt(), ib.image().heightPt(), ib.image().align());
+                if (norm == null) continue;
+                String b64 = Base64.getEncoder().encodeToString(norm.imageBytes());
+                sb.append("![Embedded image ").append(imageIdx++).append("](data:")
+                        .append(norm.mimeType()).append(";base64,").append(b64).append(")\n\n");
             }
         }
         Files.writeString(target, sb.toString().trim() + "\n", StandardCharsets.UTF_8);
+    }
+
+    private String formatMarkdownRun(StyledRun sr) {
+        String txt = sr.text();
+        if (txt == null || txt.isBlank() || (!sr.bold() && !sr.italic())) {
+            return txt != null ? txt : "";
+        }
+        int start = 0;
+        while (start < txt.length() && Character.isWhitespace(txt.charAt(start))) start++;
+        int end = txt.length();
+        while (end > start && Character.isWhitespace(txt.charAt(end - 1))) end--;
+        String prefix = txt.substring(0, start);
+        String core = txt.substring(start, end);
+        String suffix = txt.substring(end);
+        String marker = (sr.bold() && sr.italic()) ? "***" : (sr.bold() ? "**" : "*");
+        return prefix + marker + core + marker + suffix;
     }
 
     private void writeBlocksToTxt(List<DocBlock> blocks, Path source, String in, Path target) throws IOException {
@@ -1652,7 +2113,11 @@ public class TextDocumentEngine implements ConversionEngine {
 
     private void convertHtmlToPdf(Path source, Path target) throws IOException {
         String html = Files.readString(source, StandardCharsets.UTF_8);
-        String clean = html.replaceAll("(?s)<style.*?</style>", "")
+        String clean = html.replace("\uFEFF", "")
+                .replaceAll("(?is)<!--.*?-->", "")
+                .replaceAll("(?is)<[!?][^>]*>", "")
+                .replaceAll("(?is)<head\\b[^>]*>.*?</head>", "")
+                .replaceAll("(?s)<style.*?</style>", "")
                 .replaceAll("(?s)<script.*?</script>", "")
                 .replaceAll("(?i)<br\\s*/?>", "\n")
                 .replaceAll("(?i)</p>", "\n")
@@ -2232,12 +2697,131 @@ public class TextDocumentEngine implements ConversionEngine {
         }
     }
 
+    private StructuredDocument readPptxAsStructuredDocument(Path source, ConversionOptions options) throws IOException {
+        List<StructuredDocument.DocBlock> blocks = new ArrayList<>();
+        boolean keepImages = options == null || options.isKeepImages();
+        try (InputStream is = Files.newInputStream(source);
+             XMLSlideShow ppt = new XMLSlideShow(is)) {
+            List<XSLFSlide> slides = resolveSelectedSlides(ppt, options);
+            for (int idx = 0; idx < slides.size(); idx++) {
+                XSLFSlide slide = slides.get(idx);
+                boolean[] state = new boolean[]{idx > 0, false};
+                collectPptxStructuredShapeBlocks(slide.getShapes(), blocks, state, keepImages);
+
+                org.apache.poi.xslf.usermodel.XSLFNotes notes = slide.getNotes();
+                if (notes != null) {
+                    for (XSLFShape nShapeRaw : notes.getShapes()) {
+                        if (!(nShapeRaw instanceof XSLFTextShape nShape)) continue;
+                        for (XSLFTextParagraph np : nShape.getTextParagraphs()) {
+                            String nt = np.getText();
+                            if (nt != null && !nt.isBlank() && !nt.trim().matches("^\\d+$")) {
+                                blocks.add(new StructuredDocument.ParagraphBlock(
+                                        List.of(new StructuredDocument.StyledRun(
+                                                "Speaker Notes: " + nt.trim(), false, true, false, StructuredDocument.BASE_FONT_SIZE
+                                        )),
+                                        0, false, "left", state[0]
+                                ));
+                                state[0] = false;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        return new StructuredDocument(StructuredDocument.Metadata.EMPTY, blocks);
+    }
+
+    private void collectPptxStructuredShapeBlocks(
+            List<XSLFShape> shapes,
+            List<StructuredDocument.DocBlock> blocks,
+            boolean[] state,
+            boolean keepImages
+    ) {
+        if (shapes == null) return;
+        for (XSLFShape shape : shapes) {
+            if (shape instanceof XSLFTextShape ts) {
+                for (XSLFTextParagraph tp : ts.getTextParagraphs()) {
+                    List<StructuredDocument.StyledRun> runs = new ArrayList<>();
+                    for (XSLFTextRun tr : tp.getTextRuns()) {
+                        String txt = tr.getRawText();
+                        if (txt != null && !txt.isEmpty()) {
+                            Double fs = tr.getFontSize();
+                            float sizePt = (fs != null && fs > 0) ? fs.floatValue() : StructuredDocument.BASE_FONT_SIZE;
+                            String fontFam = StructuredDocument.sanitizeFontFamily(tr.getFontFamily());
+                            runs.add(new StructuredDocument.StyledRun(
+                                    txt, tr.isBold(), tr.isItalic(), tr.isUnderlined(), false, false, null,
+                                    Math.min(20f, Math.max(9f, sizePt)), null, fontFam, null
+                            ));
+                        }
+                    }
+                    if (runs.isEmpty()) {
+                        String raw = tp.getText();
+                        if (raw != null && !raw.isBlank()) {
+                            runs.add(new StructuredDocument.StyledRun(
+                                    raw.trim(), !state[1], false, false, !state[1] ? 16.0f : StructuredDocument.BASE_FONT_SIZE
+                            ));
+                        }
+                    }
+                    if (!runs.isEmpty()) {
+                        int headingLevel = (!state[1] && !tp.isBullet()) ? 1 : 0;
+                        state[1] = true;
+                        blocks.add(new StructuredDocument.ParagraphBlock(
+                                runs, headingLevel, tp.isBullet(), false, 0, Math.max(0, tp.getIndentLevel()),
+                                "left", false, state[0]
+                        ));
+                        state[0] = false;
+                    }
+                }
+            } else if (shape instanceof XSLFTable table) {
+                List<List<String>> rows = new ArrayList<>();
+                for (XSLFTableRow row : table.getRows()) {
+                    List<String> cells = new ArrayList<>();
+                    for (XSLFTableCell cell : row.getCells()) {
+                        String t = cell.getText();
+                        cells.add(t != null ? t.trim() : "");
+                    }
+                    if (!cells.isEmpty()) rows.add(cells);
+                }
+                if (!rows.isEmpty()) {
+                    blocks.add(new StructuredDocument.TableBlock(rows));
+                    state[0] = false;
+                }
+            } else if (shape instanceof XSLFGroupShape group) {
+                collectPptxStructuredShapeBlocks(group.getShapes(), blocks, state, keepImages);
+            } else if (keepImages && shape instanceof XSLFPictureShape pic) {
+                try {
+                    var picData = pic.getPictureData();
+                    if (picData != null && picData.getData() != null && picData.getData().length > 0) {
+                        Rectangle2D anchor = pic.getAnchor();
+                        double w = anchor != null && anchor.getWidth() > 0 ? anchor.getWidth() : 320.0;
+                        double h = anchor != null && anchor.getHeight() > 0 ? anchor.getHeight() : 180.0;
+                        String mime = picData.getContentType() != null ? picData.getContentType() : "image/png";
+                        blocks.add(new StructuredDocument.ImageBlock(picData.getData(), mime, w, h, "center"));
+                        state[0] = false;
+                    }
+                } catch (Exception ignored) {}
+            }
+        }
+    }
+
     private void convertPptxToTxt(Path source, Path target, ConversionOptions options) throws IOException {
         try (InputStream is = Files.newInputStream(source);
              XMLSlideShow ppt = new XMLSlideShow(is)) {
             StringBuilder sb = new StringBuilder();
             for (XSLFSlide slide : resolveSelectedSlides(ppt, options)) {
                 appendPptxTxt(slide.getShapes(), sb);
+                org.apache.poi.xslf.usermodel.XSLFNotes notes = slide.getNotes();
+                if (notes != null) {
+                    for (XSLFShape nShapeRaw : notes.getShapes()) {
+                        if (!(nShapeRaw instanceof XSLFTextShape nShape)) continue;
+                        for (XSLFTextParagraph np : nShape.getTextParagraphs()) {
+                            String nt = np.getText();
+                            if (nt != null && !nt.isBlank() && !nt.trim().matches("^\\d+$")) {
+                                sb.append("Notes: ").append(nt.trim()).append("\n");
+                            }
+                        }
+                    }
+                }
                 sb.append("\n");
             }
             Files.writeString(target, sb.toString().trim() + "\n", StandardCharsets.UTF_8);

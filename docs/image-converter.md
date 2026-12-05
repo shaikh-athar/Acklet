@@ -32,13 +32,13 @@ All input files are verified via magic byte inspection (`FileSignatureService`) 
 | **10. Gaming & Textures** | `DDS`, `KTX`, `KTX2`, `PVR` | `DDS `, `\xABKTX 11\xBB`, `\xABKTX 20\xBB`, `PVR3` / `PVR!` | `DdsCodec` (32-bit BGRA), `KtxCodec` (KTX 1.0 & 2.0 level 0 textures), `PvrCodec` (PVR v2/v3) |
 | **11. Scientific & HDR** | `HDR`, `EXR`, `FITS`, `FIT` | `23 3F` (`#?RADIANCE` / `#?RGBE`), `76 2F 31 01` (EXR), `53 49 4D 50 4C 45 20 20 3D` ("SIMPLE  =") | `HdrCodec` (Reinhard tone mapping to sRGB), `ExrCodec` (half-float + tone map), `FitsCodec` |
 | **12. Legacy & Specialized** | `PPM`, `PNM`, `PGM`, `PBM`, `XBM`, `XPM`, `XCF`, `ORA`, `WPG` | `P1`–`P6`, `#define` (XBM), `/* XPM */`, `gimp xcf`, `mergedimage.png` (OpenRaster), `\xFFWPC` | `NetpbmCodec`, `XbmXpmCodec`, `XcfCodec`, `OraCodec` (full-resolution composite), `CorelCodec` |
-| **13. Document Output** | `PDF` | `%PDF-` | `PdfCodec` (encapsulates high-res images in standard PDF 1.4 document) |
+- **Output Targets**: Image-to-image conversions strictly (`PNG`, `JPG`, `WEBP`, `AVIF`, `QOI`, `BMP`, `TIFF`, `GIF`, `TGA`, `ICO`, `ICNS`, `DDS`, `PCX`, `PPM`/`PNM`, and `SVG` for vector inputs). Document outputs (`PDF`, `DOCX`, `PPTX`) are handled exclusively by [docs/file-converter.md](file-converter.md) with zero pair overlap.
 
 ---
 
 ## 3. Output Format Support & Binary Encoders
 
-Outputs are dynamically offered based on real encoder availability (18 verified output format targets):
+Outputs are dynamically offered based on real encoder availability across **17 verified image output format targets** (6 output categories; document conversions live exclusively in [File Converter](file-converter.md)):
 
 | Format | Extension | MIME Type | Encoder Implementation | Lossless / Quality Notes |
 | :--- | :--- | :--- | :--- | :--- |
@@ -834,7 +834,7 @@ When files are selected or dropped, the application transitions into the respons
 ## 20. Dynamic Stage Heading (Standard Tool Heading Pattern)
 - **Zero Files**: No list heading; the minimal hero dropzone landing area is shown.
 - **Queue Populated, Target Not Yet Chosen / Custom**: Displays `"Images to Convert"`.
-- **Target Chosen**: Dynamically displays `"Images to WebP"`, `"Images to PNG"`, `"Images to JPG"`, `"Images to PDF"`, `"Images to BMP"`, etc., resolving the canonical label directly from `ImageCapabilityRegistry`.
+- **Target Chosen**: Dynamically displays `"Images to WebP"`, `"Images to PNG"`, `"Images to JPG"`, `"Images to BMP"`, etc., resolving the canonical label directly from `ImageCapabilityRegistry` (document outputs such as PDF/DOCX/PPTX belong exclusively to [docs/file-converter.md](file-converter.md)).
 - **Plurality Rule**: Always uses plural (`"Images to ..."`, never `"Image to ..."`), regardless of whether 1 file or multiple files are queued.
 - **Stage Count Pill**: `n / 50` count badge remains anchored beside the heading.
 - **Instant Reactive Update**: Heading updates immediately without flicker or layout jump when the target format changes in the settings panel.

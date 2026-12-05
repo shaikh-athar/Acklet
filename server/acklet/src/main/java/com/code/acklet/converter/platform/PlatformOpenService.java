@@ -27,7 +27,7 @@ import java.util.UUID;
 
 /**
  * Orchestrates OAuth 2.0 authorization and real uploads to Google Drive (drive.file)
- * and Microsoft OneDrive (Microsoft Graph) to open converted files online.
+ * to open converted files online in Google Docs, Sheets, and Slides.
  */
 @Slf4j
 @Service
@@ -36,7 +36,6 @@ public class PlatformOpenService {
 
     public static final String FAILURE_MESSAGE = "We couldn't open this file on that service. You can still download it.";
     private static final String GOOGLE_DRIVE_FILE_SCOPE = "https://www.googleapis.com/auth/drive.file";
-    private static final String MS_GRAPH_FILES_SCOPE = "Files.ReadWrite";
 
     private final ConverterProperties properties;
     private final PlatformTokenStore tokenStore;
@@ -52,16 +51,11 @@ public class PlatformOpenService {
     public Map<String, Map<String, Boolean>> getStatus(String sessionId) {
         var platforms = properties.getPlatforms();
         boolean googleConfigured = platforms != null && platforms.getGoogle() != null && platforms.getGoogle().isConfigured();
-        boolean msConfigured = platforms != null && platforms.getMicrosoft() != null && platforms.getMicrosoft().isConfigured();
 
         Map<String, Map<String, Boolean>> status = new LinkedHashMap<>();
         status.put("google", Map.of(
                 "configured", googleConfigured,
                 "connected", googleConfigured && tokenStore.hasValidToken(sessionId, "google")
-        ));
-        status.put("microsoft", Map.of(
-                "configured", msConfigured,
-                "connected", msConfigured && tokenStore.hasValidToken(sessionId, "microsoft")
         ));
         return status;
     }
@@ -72,10 +66,11 @@ public class PlatformOpenService {
         if ("google".equalsIgnoreCase(platform)) {
             return platforms.getGoogle() != null && platforms.getGoogle().isConfigured();
         }
-        if ("microsoft".equalsIgnoreCase(platform)) {
-            return platforms.getMicrosoft() != null && platforms.getMicrosoft().isConfigured();
-        }
         return false;
+    }
+
+    public Duration getSessionCookieTtl() {
+        return tokenStore.getSessionTtl();
     }
 
     public String buildAuthorizationUrl(String platform, String sessionId) {
@@ -90,23 +85,9 @@ public class PlatformOpenService {
                     + "&redirect_uri=" + urlEncode(g.getRedirectUri())
                     + "&response_type=code"
                     + "&scope=" + urlEncode(GOOGLE_DRIVE_FILE_SCOPE)
-                    + "&access_type=online"
+                    + "&access_type=offline"
                     + "&prompt=consent"
-                    + "&state=" + urlEncode(state);
-        }
-        if ("microsoft".equalsIgnoreCase(platform)) {
-            var m = properties.getPlatforms().getMicrosoft();
-            if (!m.isConfigured()) {
-                throw new PlatformOpenException("Setup needed.");
-            }
-            String state = tokenStore.createState(sessionId, "microsoft");
-            String tenant = (m.getTenantId() != null && !m.getTenantId().isBlank()) ? m.getTenantId() : "common";
-            return trimSlash(m.getAuthBaseUrl()) + "/" + urlEncode(tenant) + "/oauth2/v2.0/authorize"
-                    + "?client_id=" + urlEncode(m.getClientId())
-                    + "&redirect_uri=" + urlEncode(m.getRedirectUri())
-                    + "&response_type=code"
-                    + "&scope=" + urlEncode(MS_GRAPH_FILES_SCOPE)
-                    + "&prompt=consent"
+                    + "&include_granted_scopes=true"
                     + "&state=" + urlEncode(state);
         }
         throw new PlatformOpenException("Unsupported platform.");
@@ -129,16 +110,6 @@ public class PlatformOpenService {
                         + "&client_secret=" + urlEncode(g.getClientSecret())
                         + "&redirect_uri=" + urlEncode(g.getRedirectUri())
                         + "&grant_type=authorization_code";
-            } else if ("microsoft".equalsIgnoreCase(platform)) {
-                var m = properties.getPlatforms().getMicrosoft();
-                String tenant = (m.getTenantId() != null && !m.getTenantId().isBlank()) ? m.getTenantId() : "common";
-                tokenUrl = trimSlash(m.getAuthBaseUrl()) + "/" + urlEncode(tenant) + "/oauth2/v2.0/token";
-                formBody = "code=" + urlEncode(code)
-                        + "&client_id=" + urlEncode(m.getClientId())
-                        + "&client_secret=" + urlEncode(m.getClientSecret())
-                        + "&redirect_uri=" + urlEncode(m.getRedirectUri())
-                        + "&scope=" + urlEncode(MS_GRAPH_FILES_SCOPE)
-                        + "&grant_type=authorization_code";
             } else {
                 throw new PlatformOpenException("Unsupported platform.");
             }
@@ -158,12 +129,13 @@ public class PlatformOpenService {
 
             JsonNode json = objectMapper.readTree(resp.body());
             String accessToken = json.path("access_token").asText("");
+            String refreshToken = json.path("refresh_token").asText("");
             long expiresIn = json.path("expires_in").asLong(3600);
             if (accessToken.isBlank()) {
                 throw new PlatformOpenException(FAILURE_MESSAGE);
             }
 
-            tokenStore.storeToken(verifiedState.sessionId(), platform, accessToken, expiresIn);
+            tokenStore.storeToken(verifiedState.sessionId(), platform, accessToken, expiresIn, refreshToken);
             return verifiedState.sessionId();
         } catch (PlatformOpenException e) {
             throw e;
@@ -181,7 +153,7 @@ public class PlatformOpenService {
             throw new PlatformOpenException("Setup needed.");
         }
 
-        String accessToken = tokenStore.getAccessToken(sessionId, platform);
+        String accessToken = resolveUsableAccessToken(platform, sessionId);
         if (accessToken == null || accessToken.isBlank()) {
             return new OpenResult(true, buildAuthorizationUrl(platform, sessionId), null, null, null, 0L);
         }
@@ -207,15 +179,87 @@ public class PlatformOpenService {
             throw new PlatformOpenException(FAILURE_MESSAGE);
         }
 
-        if ("google".equalsIgnoreCase(platform)) {
-            String webViewLink = uploadToGoogleDrive(accessToken, displayName, targetFormat, app, fileBytes);
-            return new OpenResult(false, null, webViewLink, actualSha256, displayName, fileBytes.length);
-        }
-        if ("microsoft".equalsIgnoreCase(platform)) {
-            String webUrl = uploadToOneDrive(accessToken, displayName, targetFormat, fileBytes);
-            return new OpenResult(false, null, webUrl, actualSha256, displayName, fileBytes.length);
+        try {
+            if ("google".equalsIgnoreCase(platform)) {
+                String webViewLink = uploadToGoogleDrive(accessToken, displayName, targetFormat, app, fileBytes);
+                return new OpenResult(false, null, webViewLink, actualSha256, displayName, fileBytes.length);
+            }
+        } catch (UnauthorizedPlatformTokenException unauth) {
+            // Token revoked or expired slightly ahead of local expiry — attempt silent refresh once before re-auth
+            String refreshed = forceSilentRefresh(platform, sessionId);
+            if (refreshed != null && !refreshed.isBlank()) {
+                if ("google".equalsIgnoreCase(platform)) {
+                    String webViewLink = uploadToGoogleDrive(refreshed, displayName, targetFormat, app, fileBytes);
+                    return new OpenResult(false, null, webViewLink, actualSha256, displayName, fileBytes.length);
+                }
+            }
+            tokenStore.clearToken(sessionId, platform);
+            return new OpenResult(true, buildAuthorizationUrl(platform, sessionId), null, null, null, 0L);
         }
         throw new PlatformOpenException("Unsupported platform.");
+    }
+
+    private String resolveUsableAccessToken(String platform, String sessionId) {
+        PlatformTokenStore.TokenRecord rec = tokenStore.getTokenRecord(sessionId, platform);
+        if (rec == null) return null;
+        if (rec.isAccessTokenUsable(java.time.Instant.now())) {
+            return rec.accessToken();
+        }
+        if (rec.hasRefreshToken()) {
+            return forceSilentRefresh(platform, sessionId);
+        }
+        // Preserve tokens just inside the last 30s window if no refresh token exists
+        if (rec.expiresAt() != null && rec.expiresAt().isAfter(java.time.Instant.now())) {
+            return rec.accessToken();
+        }
+        return null;
+    }
+
+    private String forceSilentRefresh(String platform, String sessionId) {
+        PlatformTokenStore.TokenRecord rec = tokenStore.getTokenRecord(sessionId, platform);
+        if (rec == null || !rec.hasRefreshToken()) {
+            return null;
+        }
+        try {
+            String tokenUrl;
+            String formBody;
+            if ("google".equalsIgnoreCase(platform)) {
+                var g = properties.getPlatforms().getGoogle();
+                tokenUrl = g.getTokenUrl();
+                formBody = "client_id=" + urlEncode(g.getClientId())
+                        + "&client_secret=" + urlEncode(g.getClientSecret())
+                        + "&refresh_token=" + urlEncode(rec.refreshToken())
+                        + "&grant_type=refresh_token";
+            } else {
+                return null;
+            }
+
+            HttpRequest req = HttpRequest.newBuilder()
+                    .uri(URI.create(tokenUrl))
+                    .header("Content-Type", "application/x-www-form-urlencoded")
+                    .timeout(Duration.ofSeconds(20))
+                    .POST(HttpRequest.BodyPublishers.ofString(formBody, StandardCharsets.UTF_8))
+                    .build();
+
+            HttpResponse<String> resp = httpClient.send(req, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+            if (resp.statusCode() < 200 || resp.statusCode() >= 300) {
+                log.warn("Silent OAuth token refresh rejected for platform {} with HTTP status {}", platform, resp.statusCode());
+                tokenStore.clearToken(sessionId, platform);
+                return null;
+            }
+            JsonNode json = objectMapper.readTree(resp.body());
+            String newAccess = json.path("access_token").asText("");
+            String newRefresh = json.path("refresh_token").asText("");
+            long expiresIn = json.path("expires_in").asLong(3600);
+            if (newAccess.isBlank()) {
+                return null;
+            }
+            tokenStore.storeToken(sessionId, platform, newAccess, expiresIn, newRefresh);
+            return newAccess;
+        } catch (Exception e) {
+            log.warn("Silent OAuth refresh failed for platform {}", platform);
+            return null;
+        }
     }
 
     private static String sha256Hex(byte[] bytes) {
@@ -231,21 +275,50 @@ public class PlatformOpenService {
         try {
             var g = properties.getPlatforms().getGoogle();
             boolean isRawDriveSave = "gdrive".equalsIgnoreCase(app);
-            String sourceMime = resolveSourceMime(targetFormat);
-            String googleTargetMime = isRawDriveSave ? sourceMime : resolveGoogleTargetMime(app, targetFormat);
+            String cleanTargetFormat = targetFormat;
+            byte[] uploadBytes = content;
+            if (!isRawDriveSave && ("csv".equals(cleanTargetFormat) || "tsv".equals(cleanTargetFormat))) {
+                char delim = "tsv".equals(cleanTargetFormat) ? '\t' : ',';
+                boolean isZip = uploadBytes.length >= 4 && uploadBytes[0] == 0x50 && uploadBytes[1] == 0x4B
+                        && uploadBytes[2] == 0x03 && uploadBytes[3] == 0x04;
+                byte[] rebuiltXlsx = isZip
+                        ? com.code.acklet.converter.engine.sheet.SpreadsheetWriter
+                                .buildXlsxBytesFromDelimitedZip(uploadBytes, delim)
+                        : ("gsheets".equalsIgnoreCase(app)
+                                ? com.code.acklet.converter.engine.sheet.SpreadsheetWriter
+                                        .buildXlsxBytesFromDelimited(uploadBytes, stripExtension(filename), delim)
+                                : null);
+                if (rebuiltXlsx != null && rebuiltXlsx.length > 0) {
+                    uploadBytes = rebuiltXlsx;
+                    cleanTargetFormat = "xlsx";
+                }
+            } else if (!isRawDriveSave && "gsheets".equalsIgnoreCase(app)
+                    && ("ods".equals(cleanTargetFormat) || "xls".equals(cleanTargetFormat))) {
+                byte[] rebuiltXlsx = buildXlsxBytesFromSpreadsheet(uploadBytes, cleanTargetFormat);
+                if (rebuiltXlsx != null && rebuiltXlsx.length > 0) {
+                    uploadBytes = rebuiltXlsx;
+                    cleanTargetFormat = "xlsx";
+                }
+            }
+            String sourceMime = resolveSourceMime(cleanTargetFormat);
+            String googleTargetMime = isRawDriveSave ? sourceMime : resolveGoogleTargetMime(app, cleanTargetFormat);
             String driveFileName = isRawDriveSave ? filename : stripExtension(filename);
             String boundary = "acklet_boundary_" + UUID.randomUUID().toString().replace("-", "");
 
-            Map<String, String> metadataMap = new LinkedHashMap<>();
+            String folderId = resolveOrCreateGoogleDriveFolder(g.getDriveApiBaseUrl(), accessToken, "Acklet");
+            Map<String, Object> metadataMap = new LinkedHashMap<>();
             metadataMap.put("name", driveFileName);
             metadataMap.put("mimeType", googleTargetMime);
+            if (folderId != null && !folderId.isBlank()) {
+                metadataMap.put("parents", java.util.List.of(folderId));
+            }
             String metadataJson = objectMapper.writeValueAsString(metadataMap);
 
             ByteArrayOutputStream baos = new ByteArrayOutputStream();
             baos.write(("--" + boundary + "\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n").getBytes(StandardCharsets.UTF_8));
             baos.write(metadataJson.getBytes(StandardCharsets.UTF_8));
             baos.write(("\r\n--" + boundary + "\r\nContent-Type: " + sourceMime + "\r\n\r\n").getBytes(StandardCharsets.UTF_8));
-            baos.write(content);
+            baos.write(uploadBytes);
             baos.write(("\r\n--" + boundary + "--\r\n").getBytes(StandardCharsets.UTF_8));
 
             String uploadUrl = trimSlash(g.getDriveApiBaseUrl()) + "/upload/drive/v3/files?uploadType=multipart&fields=id,webViewLink";
@@ -258,6 +331,9 @@ public class PlatformOpenService {
                     .build();
 
             HttpResponse<String> resp = httpClient.send(req, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+            if (resp.statusCode() == 401) {
+                throw new UnauthorizedPlatformTokenException();
+            }
             if (resp.statusCode() < 200 || resp.statusCode() >= 300) {
                 log.warn("Google Drive upload failed with HTTP status {}", resp.statusCode());
                 throw new PlatformOpenException(FAILURE_MESSAGE);
@@ -268,6 +344,8 @@ public class PlatformOpenService {
                 throw new PlatformOpenException(FAILURE_MESSAGE);
             }
             return link;
+        } catch (UnauthorizedPlatformTokenException e) {
+            throw e;
         } catch (PlatformOpenException e) {
             throw e;
         } catch (Exception e) {
@@ -276,44 +354,54 @@ public class PlatformOpenService {
         }
     }
 
-    private String uploadToOneDrive(String accessToken, String filename, String targetFormat, byte[] content) {
+    private String resolveOrCreateGoogleDriveFolder(String driveApiBaseUrl, String accessToken, String folderName) {
         try {
-            var m = properties.getPlatforms().getMicrosoft();
-            String safePathName = filename.replaceAll("[^a-zA-Z0-9._-]", "_");
-            String sourceMime = resolveSourceMime(targetFormat);
-            String uploadUrl = trimSlash(m.getGraphApiBaseUrl())
-                    + "/me/drive/root:/Acklet/" + urlEncode(safePathName).replace("+", "%20")
-                    + ":/content?@microsoft.graph.conflictBehavior=rename";
-
-            HttpRequest req = HttpRequest.newBuilder()
-                    .uri(URI.create(uploadUrl))
+            String base = trimSlash(driveApiBaseUrl);
+            String query = "name='" + folderName.replace("'", "\\'") + "' and mimeType='application/vnd.google-apps.folder' and trashed=false";
+            String listUrl = base + "/drive/v3/files?q=" + urlEncode(query) + "&fields=files(id)&pageSize=1";
+            HttpRequest listReq = HttpRequest.newBuilder()
+                    .uri(URI.create(listUrl))
                     .header("Authorization", "Bearer " + accessToken)
-                    .header("Content-Type", sourceMime)
-                    .timeout(Duration.ofSeconds(45))
-                    .PUT(HttpRequest.BodyPublishers.ofByteArray(content))
+                    .timeout(Duration.ofSeconds(15))
+                    .GET()
                     .build();
-
-            HttpResponse<String> resp = httpClient.send(req, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
-            if (resp.statusCode() < 200 || resp.statusCode() >= 300) {
-                log.warn("OneDrive upload failed with HTTP status {}", resp.statusCode());
-                throw new PlatformOpenException(FAILURE_MESSAGE);
+            HttpResponse<String> listResp = httpClient.send(listReq, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+            if (listResp.statusCode() == 401) {
+                throw new UnauthorizedPlatformTokenException();
             }
-            JsonNode node = objectMapper.readTree(resp.body());
-            String webUrl = node.path("webUrl").asText("");
-            if (webUrl.isBlank()) {
-                throw new PlatformOpenException(FAILURE_MESSAGE);
+            if (listResp.statusCode() >= 200 && listResp.statusCode() < 300) {
+                JsonNode files = objectMapper.readTree(listResp.body()).path("files");
+                if (files.isArray() && !files.isEmpty()) {
+                    String existingId = files.get(0).path("id").asText("");
+                    if (!existingId.isBlank()) return existingId;
+                }
+                Map<String, String> folderMeta = new LinkedHashMap<>();
+                folderMeta.put("name", folderName);
+                folderMeta.put("mimeType", "application/vnd.google-apps.folder");
+                HttpRequest createReq = HttpRequest.newBuilder()
+                        .uri(URI.create(base + "/drive/v3/files?fields=id"))
+                        .header("Authorization", "Bearer " + accessToken)
+                        .header("Content-Type", "application/json; charset=UTF-8")
+                        .timeout(Duration.ofSeconds(15))
+                        .POST(HttpRequest.BodyPublishers.ofString(objectMapper.writeValueAsString(folderMeta), StandardCharsets.UTF_8))
+                        .build();
+                HttpResponse<String> createResp = httpClient.send(createReq, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+                if (createResp.statusCode() == 401) {
+                    throw new UnauthorizedPlatformTokenException();
+                }
+                if (createResp.statusCode() >= 200 && createResp.statusCode() < 300) {
+                    String createdId = objectMapper.readTree(createResp.body()).path("id").asText("");
+                    if (!createdId.isBlank()) return createdId;
+                }
             }
-            return webUrl;
-        } catch (PlatformOpenException e) {
+        } catch (UnauthorizedPlatformTokenException e) {
             throw e;
-        } catch (Exception e) {
-            log.warn("OneDrive upload failed");
-            throw new PlatformOpenException(FAILURE_MESSAGE);
-        }
+        } catch (Exception ignored) {}
+        return null;
     }
 
     static String resolveGoogleTargetMime(String app, String targetFormat) {
-        if ("gsheets".equalsIgnoreCase(app) || "xlsx".equals(targetFormat) || "xls".equals(targetFormat) || "ods".equals(targetFormat) || "csv".equals(targetFormat)) {
+        if ("gsheets".equalsIgnoreCase(app) || "xlsx".equals(targetFormat) || "xls".equals(targetFormat) || "ods".equals(targetFormat) || "csv".equals(targetFormat) || "tsv".equals(targetFormat)) {
             return "application/vnd.google-apps.spreadsheet";
         }
         if ("gslides".equalsIgnoreCase(app) || "pptx".equals(targetFormat) || "ppt".equals(targetFormat) || "odp".equals(targetFormat)) {
@@ -342,6 +430,9 @@ public class PlatformOpenService {
             case "md", "markdown" -> "text/markdown";
             case "html", "htm" -> "text/html";
             case "json" -> "application/json";
+            case "geojson" -> "application/geo+json";
+            case "ics" -> "text/calendar";
+            case "vcf" -> "text/vcard";
             case "xml" -> "application/xml";
             case "yaml", "yml" -> "application/x-yaml";
             case "png" -> "image/png";
@@ -376,6 +467,29 @@ public class PlatformOpenService {
         return idx > 0 && idx < filename.length() - 1 ? filename.substring(idx + 1).toLowerCase() : "";
     }
 
+    private static byte[] buildXlsxBytesFromSpreadsheet(byte[] sourceBytes, String sourceFmt) {
+        if (sourceBytes == null || sourceBytes.length == 0) {
+            return null;
+        }
+        java.nio.file.Path tmpIn = null;
+        java.nio.file.Path tmpOut = null;
+        try {
+            tmpIn = java.nio.file.Files.createTempFile("acklet-gs-in-", "." + sourceFmt);
+            tmpOut = java.nio.file.Files.createTempFile("acklet-gs-out-", ".xlsx");
+            java.nio.file.Files.write(tmpIn, sourceBytes);
+            var opts = new com.code.acklet.converter.ConversionOptions();
+            var parsed = com.code.acklet.converter.engine.sheet.SpreadsheetReader.read(tmpIn, sourceFmt, opts);
+            com.code.acklet.converter.engine.sheet.SpreadsheetWriter.write(parsed, tmpOut, "xlsx", opts);
+            return java.nio.file.Files.readAllBytes(tmpOut);
+        } catch (Exception ex) {
+            log.warn("Could not bridge {} output to XLSX for Google Sheets import: {}", sourceFmt, ex.getMessage());
+            return null;
+        } finally {
+            try { if (tmpIn != null) java.nio.file.Files.deleteIfExists(tmpIn); } catch (Exception ignored) {}
+            try { if (tmpOut != null) java.nio.file.Files.deleteIfExists(tmpOut); } catch (Exception ignored) {}
+        }
+    }
+
     private static String urlEncode(String val) {
         return URLEncoder.encode(val == null ? "" : val, StandardCharsets.UTF_8);
     }
@@ -390,4 +504,6 @@ public class PlatformOpenService {
             super(message);
         }
     }
+
+    private static class UnauthorizedPlatformTokenException extends RuntimeException {}
 }

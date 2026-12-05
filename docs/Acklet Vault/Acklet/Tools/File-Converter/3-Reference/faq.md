@@ -1,26 +1,35 @@
-# Universal File Converter — Reference & FAQs
+---
+tool: File Converter
+phase: 9
+last-updated: 2026-11-29
+status: Complete
+---
+
+# File Converter — Reference & FAQs
 
 ## Frequently Asked Questions
 
-### 1. Are my uploaded files sent to any remote server?
-No. For all Phase 1 client-side formats (PNG, JPG, WebP, SVG, AVIF, SRT, VTT, VCF, CSV), conversion runs 100% locally on your computer inside browser memory. Your files never leave your device.
+### 1. Where are files processed, and how long are converted files kept?
+Simple image/text transformations (`PNG`, `JPG`, `WebP`, `SVG`, `AVIF`, `SRT ↔ VTT`, `VCF ↔ CSV`) run locally in your browser. Complex document, PDF, spreadsheet, presentation, and subtitle-from-text conversions run on Acklet's temporary conversion queue and are automatically deleted after **1 hour** (`jobTtlMinutes=60`).
 
-### 2. Is there a file size limit?
-Browser memory easily handles files up to 100 MB. For exceptionally large files, we advise converting them individually to avoid browser tab memory pressure.
+### 2. Why is `.doc` only accepted as an input format and not an output format?
+Binary `.doc` is a legacy Word 97–2003 format that drops modern styling and embedded images inconsistently. File Converter reads `.doc` files accurately via `BinaryDocReader` and outputs `.docx` (plus `PDF`, `ODT`, `RTF`, `HTML`, `MD`, `TXT`) to preserve layout, tables, charts, and embedded images.
 
-### 3. Does converting PNG to JPG support transparency?
-JPEG does not support alpha transparency. When converting a transparent PNG to JPG, transparent pixels are automatically rendered on a crisp white background. If you need transparency preserved with smaller file sizes, convert PNG to WebP instead.
+### 3. Can I convert a plain `.txt` file into `.srt` or `.vtt` subtitles without manual timestamps?
+Yes. If your `.txt` file already includes timecodes (`00:00:01,000 --> 00:00:04,000` or `[00:00:01] text`), `TxtConversionAdapter` preserves them cleanly; otherwise it automatically segments plain prose lines/sentences into sequential timed cues for both `.srt` and `.vtt`. Only empty files are rejected.
 
-### 4. Will subtitle formatting and timing be altered during SRT ↔ VTT conversion?
-No. Our subtitle converter uses a precise millisecond-accurate parser that translates timestamps between SubRip comma syntax (`00:00:01,500`) and WebVTT period syntax (`00:00:01.500`), while strictly preserving cue order, multi-line dialogue, and styling tags (`<b>`, `<i>`, `<u>`).
+### 4. Does renaming a file in the card or Preview modal update downloaded files?
+Yes. Renaming in either the file card header or the Preview modal header updates your display name via `PATCH /rename` and passes the latest filename to single downloads, batch ZIP exports, and Google Drive / Google Workspace uploads.
 
-### 5. How does VCF to CSV conversion organize multiple phone numbers or emails?
-When an individual vCard contains multiple contact channels (e.g. Work, Mobile, Home), the converter flattens them into standard semicolon-delimited CSV entries or separate typed columns for effortless import into Excel, Google Sheets, or Apple Contacts.
+### 5. How does `Open in Google Docs / Sheets / Slides` work?
+With your explicit consent (cached for 7 days via `ACKLET_FC_SESSION`), compatible converted files upload directly into an `Acklet` folder in your Google Drive and open in Docs/Sheets/Slides. Markdown (`MD`) files already render natively in Acklet's Preview modal without sending users to external platforms. When only one platform applies, the Preview header renders a single direct button instead of a dropdown menu.
+
+### 6. Why do PDF conversions sometimes display a layout notice?
+Converting fixed-page PDF documents into flow-based formats (`DOCX`, `XLSX`, `ODT`, `RTF`) may cause multi-column text or complex vector shapes to reflow. File Converter keeps the workspace clean by showing a subtle inline `?` help guide explaining what may differ.
 
 ---
 
 ## Related Documents
-- [../README.md](../README.md) — Tool Overview.
-- [../0-Requirements/requirements.md](../0-Requirements/requirements.md) — Requirements specifications.
-- [../2-Implementation/service-design.md](../2-Implementation/service-design.md) — Service Design.
-
+- [../README.md](../../../../../../README.md) — Tool Overview
+- [links.md](links.md) — Reference links
+- [../0-Requirements/format-matrix.md](../0-Requirements/format-matrix.md) — Format capabilities

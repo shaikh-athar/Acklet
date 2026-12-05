@@ -102,7 +102,7 @@ public class StructureEngines {
         }
 
         @Override public String getName() { return "office-doc"; }
-        @Override public boolean supports(String in, String out) { return "pdf".equalsIgnoreCase(in) && "doc".equalsIgnoreCase(out); }
+        @Override public boolean supports(String in, String out) { return false; }
         @Override public void convert(Path s, Path t, String in, String out, ConversionOptions opt, ProgressListener l) throws Exception {
             base.executeConversion(getName(), s, t, in, out, opt, l);
         }

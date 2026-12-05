@@ -34,10 +34,7 @@ export class BrowserConverterService {
     const src = inputExt.toLowerCase();
     const tgt = targetExt.toLowerCase();
     if (src === 'docx' && ['md', 'txt', 'html'].includes(tgt)) return true;
-    if (src === 'xlsx' && tgt === 'csv') return true;
-    if (src === 'csv' && tgt === 'xlsx') return true;
-    // PDF document & spreadsheet conversions route to server structure engines for high-fidelity POI/PDFBox generation
-    if (['png', 'jpg', 'jpeg', 'webp', 'bmp'].includes(src) && ['png', 'jpg', 'jpeg', 'webp', 'bmp', 'pdf'].includes(tgt)) return true;
+    // PDF, presentation, image-to-document, and spreadsheet conversions route to server structure engines for high-fidelity POI/PDFBox generation
     return false;
   }
 

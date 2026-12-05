@@ -80,6 +80,15 @@ public class HtmlGenerator {
                             .append(HtmlUtils.htmlEscape(block.getText() != null ? block.getText() : ""))
                             .append("</footer>\n");
                 }
+                case "image" -> {
+                    byte[] imgBytes = block.getImageBytes();
+                    if (imgBytes != null && imgBytes.length > 0) {
+                        String mime = block.getImageMime() != null ? block.getImageMime() : "image/png";
+                        String b64 = java.util.Base64.getEncoder().encodeToString(imgBytes);
+                        sb.append("<figure><img src=\"data:").append(mime).append(";base64,").append(b64)
+                                .append("\" alt=\"Embedded image\" style=\"max-width:100%;height:auto;\"></figure>\n");
+                    }
+                }
                 case "paragraph" -> {
                     sb.append("<p>")
                             .append(HtmlUtils.htmlEscape(block.getText() != null ? block.getText() : ""))

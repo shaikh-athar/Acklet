@@ -892,7 +892,7 @@ export const ALL_CAPABILITIES: FormatCapability[] = [
     tested: true
   },
 
-  // ─── 13. Document Output ───
+  // ─── 13. Document Output (Handled exclusively by File Converter) ───
   {
     format: 'pdf',
     label: 'PDF',
@@ -900,10 +900,10 @@ export const ALL_CAPABILITIES: FormatCapability[] = [
     mimeType: 'application/pdf',
     category: 'document',
     canDecode: false,
-    canEncode: true,
+    canEncode: false,
     transparency: false,
-    description: 'Standard single-page PDF document wrapper for print & sharing',
-    tested: true
+    description: 'Standard PDF document (handled by File Converter)',
+    tested: false
   }
 ];
 
@@ -1074,17 +1074,7 @@ export const DEDUPLICATED_TARGET_FORMATS: DeduplicatedTargetFormat[] = [
     transparency: true
   },
 
-  // 6. Document
-  {
-    format: 'pdf',
-    label: 'PDF',
-    extensions: '.pdf',
-    category: 'document',
-    description: 'Standard single-page PDF document wrapper',
-    transparency: false
-  },
-
-  // 7. Specialized & Legacy
+  // 6. Specialized & Legacy (PDF output lives exclusively in File Converter)
   {
     format: 'dds',
     label: 'DDS',
@@ -1242,23 +1232,23 @@ export class ImageCapabilityRegistry {
     heic: ['jpg', 'png', 'webp', 'tiff'],
     heif: ['jpg', 'png', 'webp', 'tiff'],
     dng: ['jpg', 'png', 'tiff'],
-    svg: ['png', 'jpg', 'webp', 'pdf'],
+    svg: ['png', 'jpg', 'webp'],
     apng: ['png', 'gif', 'webp'],
     jxl: ['jpg', 'png', 'webp', 'tiff'],
-    psd: ['png', 'jpg', 'tiff', 'webp', 'pdf'],
-    psb: ['png', 'jpg', 'tiff', 'pdf'],
-    ai: ['svg', 'png', 'pdf', 'jpg'],
-    eps: ['svg', 'png', 'pdf', 'jpg'],
-    cdr: ['svg', 'png', 'pdf', 'jpg'],
-    xcf: ['png', 'jpg', 'tiff', 'pdf'],
-    ora: ['png', 'tiff', 'pdf'],
-    kra: ['png', 'jpg', 'tiff', 'pdf'],
-    idml: ['pdf', 'png', 'jpg'],
-    dxf: ['svg', 'png', 'pdf'],
-    dwg: ['svg', 'png', 'pdf'],
-    wmf: ['svg', 'png', 'pdf'],
-    emf: ['svg', 'png', 'pdf'],
-    cgm: ['svg', 'png', 'pdf']
+    psd: ['png', 'jpg', 'tiff', 'webp'],
+    psb: ['png', 'jpg', 'tiff'],
+    ai: ['svg', 'png', 'jpg'],
+    eps: ['svg', 'png', 'jpg'],
+    cdr: ['svg', 'png', 'jpg'],
+    xcf: ['png', 'jpg', 'tiff'],
+    ora: ['png', 'tiff'],
+    kra: ['png', 'jpg', 'tiff'],
+    idml: ['png', 'jpg'],
+    dxf: ['svg', 'png'],
+    dwg: ['svg', 'png'],
+    wmf: ['svg', 'png'],
+    emf: ['svg', 'png'],
+    cgm: ['svg', 'png']
   };
 
   /**

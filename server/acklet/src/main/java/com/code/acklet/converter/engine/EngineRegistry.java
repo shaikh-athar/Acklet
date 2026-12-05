@@ -46,7 +46,7 @@ public class EngineRegistry {
 
     public List<ConversionEntry> getTestedEntriesForInput(String inputType) {
         if (inputType == null) return Collections.emptyList();
-        String norm = inputType.toLowerCase().trim();
+        String norm = com.code.acklet.converter.ConversionFormat.normalizeExtension(inputType);
         return allEntries.stream()
                 .filter(e -> "tested".equalsIgnoreCase(e.getStatus()))
                 .filter(e -> norm.equalsIgnoreCase(e.getInputType()))
@@ -68,8 +68,8 @@ public class EngineRegistry {
 
     public Optional<ConversionEntry> findEntry(String inputType, String outputType) {
         if (inputType == null || outputType == null) return Optional.empty();
-        String in = inputType.toLowerCase().trim();
-        String out = outputType.toLowerCase().trim();
+        String in = com.code.acklet.converter.ConversionFormat.normalizeExtension(inputType);
+        String out = com.code.acklet.converter.ConversionFormat.normalizeExtension(outputType);
         return allEntries.stream()
                 .filter(e -> in.equalsIgnoreCase(e.getInputType()) && out.equalsIgnoreCase(e.getOutputType()))
                 .findFirst();

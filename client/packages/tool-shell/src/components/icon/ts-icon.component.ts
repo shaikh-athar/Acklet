@@ -85,6 +85,20 @@ const loggedFallbacks = new Set<string>();
         ></lord-icon>
       } @else if (activeMode() === 'animated' && animatedComponent()) {
         <ng-container *ngComponentOutlet="animatedComponent(); inputs: animatedInputs()" />
+      } @else if (activeMode() === 'inlineSvg' && inlineSvg()) {
+        <svg
+          [attr.viewBox]="inlineSvg()!.viewBox"
+          [style.width.px]="size()"
+          [style.height.px]="size()"
+          fill="currentColor"
+          aria-hidden="true"
+          class="ts-icon-svg ts-icon-inline-svg"
+          [ngClass]="lucideMotionClass()"
+        >
+          @for (d of inlineSvg()!.paths; track $index) {
+            <path [attr.d]="d" />
+          }
+        </svg>
       } @else if (activeMode() === 'custom' && customSrc()) {
         <img
           [src]="customSrc()"
@@ -285,19 +299,26 @@ export class TsIconComponent implements OnInit, OnDestroy {
     return entry;
   });
 
+  readonly inlineSvg = computed(() => {
+    return this.def().svgPaths || null;
+  });
+
   readonly customSrc = computed(() => {
     return this.def().customSrc || null;
   });
 
   /**
    * Determine icon presentation mode based on priority:
-   * 0. Custom image/SVG src (format icons, custom branding)
+   * 0. Inline theme-aware SVG paths or custom image/SVG src (format icons, custom branding)
    * 1. Lordicon (only if size >= 20px, lordicon json exists, and not reduced-motion)
    * 2. ng-animated-icons (if component exists)
    * 3. Lucide static fallback
    */
-  readonly activeMode = computed<'lordicon' | 'animated' | 'lucide' | 'custom'>(() => {
+  readonly activeMode = computed<'lordicon' | 'animated' | 'lucide' | 'custom' | 'inlineSvg'>(() => {
     const d = this.def();
+    if (d.svgPaths) {
+      return 'inlineSvg';
+    }
     if (d.customSrc) {
       return 'custom';
     }

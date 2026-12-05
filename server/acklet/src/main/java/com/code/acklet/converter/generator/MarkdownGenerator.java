@@ -66,6 +66,14 @@ public class MarkdownGenerator {
                 case "footer" -> {
                     sb.append("\n---\n*" + cleanMarkdown(block.getText()) + "*\n\n");
                 }
+                case "image" -> {
+                    byte[] imgBytes = block.getImageBytes();
+                    if (imgBytes != null && imgBytes.length > 0) {
+                        String mime = block.getImageMime() != null ? block.getImageMime() : "image/png";
+                        String b64 = java.util.Base64.getEncoder().encodeToString(imgBytes);
+                        sb.append("![Embedded image](data:").append(mime).append(";base64,").append(b64).append(")\n\n");
+                    }
+                }
                 case "paragraph" -> {
                     sb.append(cleanMarkdown(block.getText())).append("\n\n");
                 }

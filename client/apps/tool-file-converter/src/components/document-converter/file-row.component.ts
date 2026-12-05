@@ -356,17 +356,14 @@ export class FileRowComponent {
 
   getDocIconName(): string {
     const ext = this.file().sourceFormat?.toLowerCase() || '';
-    if (['docx', 'doc', 'odt', 'rtf', 'txt'].includes(ext)) {
-      return 'file-text';
+    if (['epub', 'odt', 'rtf', 'txt', 'md', 'markdown', 'pdf', 'docx', 'doc', 'docs', 'word', 'pptx', 'ppt', 'powerpoint', 'vcf', 'geojson', 'ics'].includes(ext)) {
+      return ext;
     }
     if (['xlsx', 'xls', 'ods', 'csv', 'tsv'].includes(ext)) {
       return 'file-spreadsheet';
     }
-    if (['pptx', 'ppt', 'odp'].includes(ext)) {
+    if (ext === 'odp') {
       return 'presentation';
-    }
-    if (ext === 'pdf') {
-      return 'file-type';
     }
     return 'file';
   }

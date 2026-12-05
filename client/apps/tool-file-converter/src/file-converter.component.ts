@@ -808,7 +808,7 @@ export class FileConverterComponent implements OnInit, OnDestroy {
   readonly isHeaderScrolled = signal<boolean>(false);
   private scrollCleanups: (() => void)[] = [];
 
-  readonly quickFormats = ['webp', 'jpg', 'png', 'avif', 'gif', 'pdf'];
+  readonly quickFormats = ['webp', 'jpg', 'png', 'avif', 'gif'];
 
   readonly popularPairs = computed<{ source: string; target: string }[]>(() => {
     return this.popularGroups[0];
@@ -934,7 +934,7 @@ export class FileConverterComponent implements OnInit, OnDestroy {
   });
 
   readonly popularQuickPicks = computed(() => {
-    return ['webp', 'jpg', 'png', 'svg', 'gif', 'avif', 'tiff', 'ico', 'pdf', 'bmp'];
+    return ['webp', 'jpg', 'png', 'svg', 'gif', 'avif', 'tiff', 'ico', 'bmp'];
   });
 
   readonly displayedQuickPills = computed(() => {
@@ -949,7 +949,6 @@ export class FileConverterComponent implements OnInit, OnDestroy {
       avif: 'AVIF',
       tiff: 'TIFF',
       ico: 'ICO',
-      pdf: 'PDF',
       bmp: 'BMP'
     };
 

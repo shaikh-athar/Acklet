@@ -141,7 +141,7 @@ import { ConversionJob } from '../../models/converter.models';
           @if (isPdf()) {
             <div class="pdf-preview-box">
               <div class="pdf-icon-circle">
-                <ts-icon name="file-text" [size]="38" />
+                <ts-icon name="pdf" [size]="38" />
               </div>
               <h4 class="pdf-preview-title">
                 <span class="filename-base">{{ fileNameParts().base }}</span><span class="filename-ext font-mono">{{ fileNameParts().ext }}</span>

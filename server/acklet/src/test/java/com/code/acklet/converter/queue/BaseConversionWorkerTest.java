@@ -4,6 +4,7 @@ import com.code.acklet.converter.ConversionOptions;
 import com.code.acklet.converter.ConversionStatus;
 import com.code.acklet.converter.FileConverterJobService;
 import com.code.acklet.converter.FileJobItem;
+import com.code.acklet.converter.exception.JobNotFoundException;
 import com.rabbitmq.client.Channel;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -166,5 +167,52 @@ class BaseConversionWorkerTest {
         verify(producer, never()).routeToRetry(any(), any());
         verify(producer).routeToDlq(msg);
         verify(channel).basicAck(105L, false);
+    }
+
+    @Test
+    @DisplayName("processTask acks cleanly when JobNotFoundException is thrown for purged or cancelled job")
+    void testProcessTask_AcksPurgedJobWithoutThrowingOrRetrying() throws Exception {
+        ConversionTaskMessage msg = ConversionTaskMessage.builder()
+                .jobId("job-purged")
+                .fileId("file-purged")
+                .attempt(1)
+                .queue("fc.convert.office")
+                .options(new ConversionOptions())
+                .build();
+
+        when(jobService.getFileItem("job-purged", "file-purged"))
+                .thenThrow(new JobNotFoundException("Conversion job not found or expired: job-purged"));
+
+        worker.processTask(msg, channel, 106L);
+
+        verify(jobService, never()).processFileTask(any(), any(), any());
+        verify(producer, never()).routeToRetry(any(), any());
+        verify(producer, never()).routeToDlq(any());
+        verify(channel).basicAck(106L, false);
+    }
+
+    @Test
+    @DisplayName("processTask acks cleanly if job is purged mid-flight during conversion")
+    void testProcessTask_AcksWhenPurgedMidFlight() throws Exception {
+        ConversionTaskMessage msg = ConversionTaskMessage.builder()
+                .jobId("job-mid")
+                .fileId("file-mid")
+                .attempt(1)
+                .queue("fc.convert.office")
+                .options(new ConversionOptions())
+                .build();
+
+        when(jobService.getFileItem("job-mid", "file-mid"))
+                .thenReturn(FileJobItem.builder().status(ConversionStatus.PROCESSING).build())
+                .thenThrow(new JobNotFoundException("Conversion job not found or expired: job-mid"));
+
+        doThrow(new JobNotFoundException("Conversion job not found or expired: job-mid"))
+                .when(jobService).processFileTask(any(), any(), any());
+
+        worker.processTask(msg, channel, 107L);
+
+        verify(producer, never()).routeToRetry(any(), any());
+        verify(producer, never()).routeToDlq(any());
+        verify(channel).basicAck(107L, false);
     }
 }

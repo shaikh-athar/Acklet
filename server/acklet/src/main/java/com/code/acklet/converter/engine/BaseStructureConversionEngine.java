@@ -59,7 +59,6 @@ public class BaseStructureConversionEngine {
             case "xlsx" -> result = xlsxGenerator.generate(model);
             case "csv" -> result = csvGenerator.generate(model);
             case "pptx" -> result = pptxGenerator.generate(model);
-            case "doc" -> result = docGenerator.generate(model);
             default -> throw new IllegalArgumentException("Unsupported structure target format: " + outExt);
         }
 

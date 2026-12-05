@@ -554,10 +554,8 @@ To eliminate visual clutter, cognitive overload, and dense technical controls, t
 - **Single Column Layout**: Automatically adapts to a single column under 768px with cards scaling smoothly down to 375px width with zero horizontal overflow.
 - **Sticky Primary Action Bar**: Processing summary anchors cleanly as a sticky bottom bar on mobile screens with a full-width primary button (`Compress all` or `Download all (ZIP)`), ensuring the next step is always within thumb reach.
 
-### D. Audit Documentation & Screenshots
-- Before audit screenshots: `docs/ui-audit/*.png`
-- After audit screenshots: `docs/ui-audit/after/*.png`
-- Comprehensive audit findings and resolution matrix: `docs/ui-audit/findings.md`
+### D. Audit Documentation
+- Comprehensive audit findings and resolution matrix: [Acklet Vault/Acklet/Tools/Image-Compressor/1-Progress/ui-audit-findings.md](Acklet%20Vault/Acklet/Tools/Image-Compressor/1-Progress/ui-audit-findings.md)
 
 ## 11. Minimal Studio UI Redesign & Dual-Theme Architecture
 
@@ -1907,7 +1905,7 @@ For the full architectural and verification report, see [ACKLET_IMAGE_COMPRESSOR
   - Clicking anywhere inside the 44px right side portion of the pill now reliably opens/toggles the source options dropdown instead of accidentally triggering the main file picker.
 
 ### 34.4 Repository Cleanliness & Removal of Agent Inspection Artifacts
-- **Image Removal**: All temporary `.png` files under `docs/hero-before/`, `docs/hero-after/`, and `docs/ui-audit/` added during agent visual inspections have been removed from the repository.
+- **Directory Cleanup**: Temporary `.png` screenshot artifacts and the legacy `docs/ui-audit/` directory were removed; the Image Compressor audit report is maintained at [Acklet Vault/Acklet/Tools/Image-Compressor/1-Progress/ui-audit-findings.md](Acklet%20Vault/Acklet/Tools/Image-Compressor/1-Progress/ui-audit-findings.md).
 - **Script Cleanliness**: Removed temporary test scripts (`scripts/capture-audit-screenshots.mjs`, `scripts/capture-hero-verified.mjs`, and `scripts/verify-and-capture.mjs`). Only documentation markdown files and production application code are retained.
 
 

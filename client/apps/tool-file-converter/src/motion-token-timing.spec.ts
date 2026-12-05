@@ -179,7 +179,7 @@ describe('Phase 4 Motion Token & Timing Verification (<= 20ms tolerance)', () =>
           return {
             getCapabilities: () => of([]),
             validatePageRange: () => ({ valid: true }),
-            getPlatformStatus: () => of({ google: { configured: false, connected: false }, microsoft: { configured: false, connected: false } })
+            getPlatformStatus: () => of({ google: { configured: false, connected: false } })
           };
         }
         if (token === BrowserConverterService) return { isBrowserPair: () => false };

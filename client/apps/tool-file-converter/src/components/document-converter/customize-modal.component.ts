@@ -30,10 +30,36 @@ const QUALITY_PRESETS: QualityPreset[] = [
   { label: 'Best 95%', value: 95 }
 ];
 
-const DOCUMENT_TARGETS = new Set(['docx', 'doc', 'odt', 'rtf', 'html', 'md']);
+const DOCUMENT_TARGETS = new Set(['docx', 'odt', 'rtf', 'html', 'md']);
 const IMAGE_TARGETS = new Set(['png', 'jpg', 'jpeg', 'webp', 'bmp', 'avif', 'tiff', 'gif']);
 const SPREADSHEET_TARGETS = new Set(['xlsx', 'xls', 'ods', 'csv', 'tsv']);
-const DATA_TARGETS = new Set(['json', 'yaml', 'yml', 'xml', 'csv']);
+const MULTI_SHEET_SOURCES = new Set(['xlsx', 'xls', 'ods']);
+const DELIMITED_TARGETS = new Set(['csv', 'tsv']);
+const DATA_TARGETS = new Set(['json', 'yaml', 'yml', 'xml', 'geojson']);
+
+const VCF_FIELD_OPTIONS: Array<{ id: string; label: string }> = [
+  { id: '', label: 'Auto / Skip' },
+  { id: 'fullName', label: 'Full Name (FN)' },
+  { id: 'firstName', label: 'First Name' },
+  { id: 'lastName', label: 'Last Name' },
+  { id: 'middleName', label: 'Middle Name' },
+  { id: 'email', label: 'Email Address' },
+  { id: 'phone', label: 'Phone' },
+  { id: 'mobilePhone', label: 'Mobile Phone' },
+  { id: 'workPhone', label: 'Work Phone' },
+  { id: 'homePhone', label: 'Home Phone' },
+  { id: 'organization', label: 'Company / Organization' },
+  { id: 'department', label: 'Department' },
+  { id: 'jobTitle', label: 'Job Title / Role' },
+  { id: 'street', label: 'Street Address' },
+  { id: 'city', label: 'City' },
+  { id: 'state', label: 'State / Province' },
+  { id: 'postalCode', label: 'Postal / ZIP Code' },
+  { id: 'country', label: 'Country' },
+  { id: 'website', label: 'Website / URL' },
+  { id: 'birthday', label: 'Birthday' },
+  { id: 'notes', label: 'Notes' }
+];
 
 @Component({
   selector: 'app-customize-modal',
@@ -180,11 +206,14 @@ const DATA_TARGETS = new Set(['json', 'yaml', 'yml', 'xml', 'csv']);
               </div>
             }
 
-            <!-- SECTION: WORKSHEETS (Spreadsheets) -->
+            <!-- SECTION: WORKSHEETS (Multi-sheet XLSX, XLS, ODS sources) -->
             @if (showSheetsSection()) {
               <div class="compact-section" id="section-sheets">
                 <div class="compact-section-header">
                   <label class="compact-section-label">WORKSHEET SELECTION</label>
+                  @if (detectedSheets().length > 0) {
+                    <span class="compact-section-desc">{{ detectedSheets().length }} sheet{{ detectedSheets().length === 1 ? '' : 's' }} detected</span>
+                  }
                 </div>
                 <div class="mode-segmented-control" role="radiogroup" aria-label="Worksheet selection">
                   @for (sheet of [{ id: 'all', label: 'All sheets' }, { id: 'first', label: 'First sheet' }, { id: 'active', label: 'Active sheet' }]; track sheet.id) {
@@ -198,28 +227,142 @@ const DATA_TARGETS = new Set(['json', 'yaml', 'yml', 'xml', 'csv']);
                     </button>
                   }
                 </div>
+                @if (detectedSheets().length > 1) {
+                  <div class="sheet-chip-list" aria-label="Detected worksheets">
+                    @for (s of detectedSheets(); track s.index) {
+                      <button
+                        type="button"
+                        class="sheet-chip-btn"
+                        [class.is-selected]="isSpecificSheetSelected(s.name)"
+                        (click)="toggleSpecificSheet(s.name)"
+                        [title]="s.name + ' (' + s.rowCount + ' rows)'"
+                      >
+                        <span class="sheet-chip-name">{{ s.name }}</span>
+                        <span class="sheet-chip-meta font-mono">{{ s.rowCount }}r</span>
+                      </button>
+                    }
+                  </div>
+                }
+                @if (showMultiSheetDelimitedNotice()) {
+                  <div class="multi-sheet-mode-wrap">
+                    <div class="compact-section-header">
+                      <label class="compact-section-label">MULTI-SHEET {{ currentTarget() | uppercase }} EXPORT</label>
+                      <span class="compact-section-desc">{{ (localOptions().multiSheetMode || 'zip') === 'zip' ? 'Exports each sheet as its own file inside a ZIP archive' : 'Exports only the first selected worksheet' }}</span>
+                    </div>
+                    <div class="mode-segmented-control" role="radiogroup" aria-label="Multi-sheet export mode">
+                      @for (m of [{ id: 'zip', label: 'All sheets (ZIP)' }, { id: 'single', label: 'Single sheet only' }]; track m.id) {
+                        <button
+                          type="button"
+                          class="mode-segment-btn"
+                          [class.is-active]="(localOptions().multiSheetMode || 'zip') === m.id"
+                          (click)="updateOption('multiSheetMode', m.id)"
+                        >
+                          {{ m.label }}
+                        </button>
+                      }
+                    </div>
+                  </div>
+                }
               </div>
             }
 
-            <!-- SECTION: PAGE FIT (Spreadsheets: XLSX, XLS, CSV to PDF or Sheet) -->
+            <!-- SECTION: CSV/TSV SECURITY & FORMULA GUARD -->
+            @if (showDelimitedSafetySection()) {
+              <div class="compact-section" id="section-delimited-safety">
+                <div class="compact-section-header">
+                  <label class="compact-section-label">DELIMITED SAFETY</label>
+                </div>
+                <div class="compact-checkboxes-stack">
+                  <label class="compact-checkbox-row">
+                    <input
+                      type="checkbox"
+                      class="compact-checkbox"
+                      [checked]="localOptions().sanitizeFormulas ?? true"
+                      (change)="updateOption('sanitizeFormulas', $any($event.target).checked)"
+                    />
+                    <div class="checkbox-label-group">
+                      <span class="checkbox-title">Protect against CSV formula injection</span>
+                      <span class="checkbox-hint">Escapes leading =, +, -, @ characters in text cells</span>
+                    </div>
+                  </label>
+                </div>
+              </div>
+            }
+
+            <!-- SECTION: PAGE FIT & ORIENTATION (Spreadsheets -> PDF) -->
             @if (showPageFitSection()) {
               <div class="compact-section" id="section-pagefit">
                 <div class="compact-section-header">
-                  <label class="compact-section-label">PAGE FIT</label>
-                  <span class="compact-section-desc">Spreadsheet layout handling</span>
+                  <label class="compact-section-label">PAGE FIT &amp; ORIENTATION</label>
+                  <span class="compact-section-desc">PDF table scaling &amp; page layout</span>
                 </div>
                 <div class="mode-segmented-control" role="radiogroup" aria-label="Page fit">
-                  @for (fit of [{ id: 'fit', label: 'Fit all columns' }, { id: 'actual', label: 'Actual size' }]; track fit.id) {
+                  @for (fit of [{ id: 'auto', label: 'Auto' }, { id: 'fitWidth', label: 'Fit width' }, { id: 'onePage', label: 'Compact' }, { id: 'actual', label: 'Actual size' }]; track fit.id) {
                     <button
                       type="button"
                       class="mode-segment-btn"
-                      [class.is-active]="(localOptions().pageFit || 'fit') === fit.id"
+                      [class.is-active]="(localOptions().pageFit || 'auto') === fit.id"
                       (click)="updateOption('pageFit', fit.id)"
                     >
                       {{ fit.label }}
                     </button>
                   }
                 </div>
+                <div class="mode-segmented-control" role="radiogroup" aria-label="Page orientation" style="margin-top: 6px;">
+                  @for (orient of [{ id: 'auto', label: 'Auto orient' }, { id: 'portrait', label: 'Portrait' }, { id: 'landscape', label: 'Landscape' }]; track orient.id) {
+                    <button
+                      type="button"
+                      class="mode-segment-btn"
+                      [class.is-active]="(localOptions().orientation || 'auto') === orient.id"
+                      (click)="updateOption('orientation', orient.id)"
+                    >
+                      {{ orient.label }}
+                    </button>
+                  }
+                </div>
+              </div>
+            }
+
+            <!-- SECTION: CSV -> VCF CONTACT MAPPING -->
+            @if (showVcfMappingSection()) {
+              <div class="compact-section" id="section-vcf-mapping">
+                <div class="compact-section-header">
+                  <label class="compact-section-label">VCARD FORMAT &amp; COLUMN MAPPING</label>
+                  <span class="compact-section-desc">Map CSV columns to contact fields</span>
+                </div>
+                <div class="mode-segmented-control font-mono" role="radiogroup" aria-label="vCard version">
+                  @for (ver of [{ id: '3.0', label: 'vCard 3.0' }, { id: '4.0', label: 'vCard 4.0' }]; track ver.id) {
+                    <button
+                      type="button"
+                      class="mode-segment-btn"
+                      [class.is-active]="(localOptions().vcardVersion || '3.0') === ver.id"
+                      (click)="updateOption('vcardVersion', ver.id)"
+                    >
+                      {{ ver.label }}
+                    </button>
+                  }
+                </div>
+                @if (detectedCsvHeaders().length > 0) {
+                  <div class="vcf-mapping-grid">
+                    @for (header of detectedCsvHeaders(); track header) {
+                      <div class="vcf-mapping-row">
+                        <span class="vcf-source-col font-mono" [title]="header">{{ header }}</span>
+                        <select
+                          class="vcf-target-select"
+                          [attr.aria-label]="'Map column ' + header"
+                          [value]="getMappedVcfField(header)"
+                          (change)="updateColumnMapping(header, $any($event.target).value)"
+                        >
+                          @for (opt of vcfFieldOptions; track opt.id) {
+                            <option [value]="opt.id">{{ opt.label }}</option>
+                          }
+                        </select>
+                      </div>
+                    }
+                  </div>
+                } @else {
+                  <p class="checkbox-hint">Contact columns (name, email, phone, company) are auto-detected on conversion.</p>
+                }
               </div>
             }
 
@@ -416,27 +559,55 @@ const DATA_TARGETS = new Set(['json', 'yaml', 'yml', 'xml', 'csv']);
               </div>
             }
 
+            <!-- EMPTY STATE: Shown when no customizable options apply to this conversion -->
+            @if (!hasAnyCustomizableOptions()) {
+              <div class="empty-options-state" id="empty-options-state" role="status">
+                <div class="empty-options-icon" aria-hidden="true">
+                  <ts-icon name="sliders-horizontal" [size]="18" />
+                </div>
+                <div class="empty-options-copy">
+                  <p class="empty-options-title">
+                    No extra options to customize for {{ (file().sourceFormat || 'file') | uppercase }} &rarr; {{ currentTarget() | uppercase }}
+                  </p>
+                  <p class="empty-options-desc">
+                    Optimal layout and formatting defaults are applied automatically for this conversion. You can go ahead and convert right away.
+                  </p>
+                </div>
+              </div>
+            }
+
           </div>
 
-          <!-- Footer Buttons: Reset (ghost) and Done (primary) -->
+          <!-- Footer Buttons: Single Close when no options apply; Reset + Done otherwise -->
           <footer class="modal-footer">
-            <button
-              type="button"
-              class="footer-btn btn-ghost"
-              (click)="onResetClick()"
-              title="Reset options to default"
-            >
-              Reset
-            </button>
-            <button
-              #doneBtnRef
-              type="button"
-              class="footer-btn btn-primary"
-              (click)="onDoneClick()"
-              title="Apply options and close"
-            >
-              Done
-            </button>
+            @if (hasAnyCustomizableOptions()) {
+              <button
+                type="button"
+                class="footer-btn btn-ghost"
+                (click)="onResetClick()"
+                title="Reset options to default"
+              >
+                Reset
+              </button>
+              <button
+                #doneBtnRef
+                type="button"
+                class="footer-btn btn-primary"
+                (click)="onDoneClick()"
+                title="Apply options and close"
+              >
+                Done
+              </button>
+            } @else {
+              <button
+                type="button"
+                class="footer-btn btn-primary"
+                (click)="onCloseClick()"
+                title="Close dialog"
+              >
+                Close
+              </button>
+            }
           </footer>
         </div>
       </div>
@@ -459,17 +630,16 @@ const DATA_TARGETS = new Set(['json', 'yaml', 'yml', 'xml', 'csv']);
       justify-content: center;
       padding: 16px;
       opacity: 0;
-      transition: opacity var(--ts-motion-open-dur, 320ms) var(--ts-motion-open-ease, cubic-bezier(0.2, 0.8, 0.2, 1));
       box-sizing: border-box;
     }
 
     .customize-modal-backdrop.is-open {
-      opacity: 1;
+      animation: customizeBackdropIn var(--ts-motion-open-dur, 320ms) var(--ts-motion-open-ease, cubic-bezier(0.2, 0.8, 0.2, 1)) forwards;
     }
 
     .customize-modal-backdrop.is-closing {
-      opacity: 0;
-      transition: opacity var(--ts-motion-close-dur, 240ms) var(--ts-motion-close-ease, cubic-bezier(0.4, 0, 0.2, 1));
+      animation: customizeBackdropOut var(--ts-motion-close-dur, 240ms) var(--ts-motion-close-ease, cubic-bezier(0.4, 0, 0.2, 1)) forwards;
+      pointer-events: none;
     }
 
     /* Dialog Box */
@@ -487,21 +657,80 @@ const DATA_TARGETS = new Set(['json', 'yaml', 'yml', 'xml', 'csv']);
       outline: none;
       opacity: 0;
       transform: translateY(16px);
-      transition: opacity var(--ts-motion-open-dur, 320ms) var(--ts-motion-open-ease, cubic-bezier(0.2, 0.8, 0.2, 1)),
-                  transform var(--ts-motion-open-dur, 320ms) var(--ts-motion-open-ease, cubic-bezier(0.2, 0.8, 0.2, 1));
       box-sizing: border-box;
     }
 
     .customize-modal-dialog.is-open {
-      opacity: 1;
-      transform: translateY(0);
+      animation: customizeDialogIn var(--ts-motion-open-dur, 320ms) var(--ts-motion-open-ease, cubic-bezier(0.2, 0.8, 0.2, 1)) forwards;
     }
 
     .customize-modal-dialog.is-closing {
-      opacity: 0;
-      transform: translateY(16px);
-      transition: opacity var(--ts-motion-close-dur, 240ms) var(--ts-motion-close-ease, cubic-bezier(0.4, 0, 0.2, 1)),
-                  transform var(--ts-motion-close-dur, 240ms) var(--ts-motion-close-ease, cubic-bezier(0.4, 0, 0.2, 1));
+      animation: customizeDialogOut var(--ts-motion-close-dur, 240ms) var(--ts-motion-close-ease, cubic-bezier(0.4, 0, 0.2, 1)) forwards;
+      pointer-events: none;
+    }
+
+    @keyframes customizeBackdropIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes customizeBackdropOut {
+      from { opacity: 1; }
+      to { opacity: 0; }
+    }
+
+    @keyframes customizeDialogIn {
+      from {
+        opacity: 0;
+        transform: translateY(16px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes customizeDialogOut {
+      from {
+        opacity: 1;
+        transform: translateY(0);
+      }
+      to {
+        opacity: 0;
+        transform: translateY(16px);
+      }
+    }
+
+    @keyframes customizeSheetIn {
+      from {
+        opacity: 0;
+        transform: translateY(100%);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes customizeSheetOut {
+      from {
+        opacity: 1;
+        transform: translateY(0);
+      }
+      to {
+        opacity: 0;
+        transform: translateY(100%);
+      }
+    }
+
+    @keyframes customizeReducedFadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes customizeReducedFadeOut {
+      from { opacity: 1; }
+      to { opacity: 0; }
     }
 
     :host-context([data-theme="dark"]) .customize-modal-dialog,
@@ -561,6 +790,10 @@ const DATA_TARGETS = new Set(['json', 'yaml', 'yml', 'xml', 'csv']);
     .modal-format-icon.is-yaml { color: #7C3AED; }
     .modal-format-icon.is-xml { color: #0284C7; }
     .modal-format-icon.is-image { color: #8B5CF6; }
+    .modal-format-icon.is-srt,
+    .modal-format-icon.is-vtt,
+    .modal-format-icon.is-ics { color: var(--tool-accent, #2563EB); }
+    .modal-format-icon.is-geo { color: #0F766E; }
     .modal-format-icon.is-neutral { color: #64748B; }
 
     .modal-title-group {
@@ -1012,6 +1245,74 @@ const DATA_TARGETS = new Set(['json', 'yaml', 'yml', 'xml', 'csv']);
       font-size: 14px;
     }
 
+    /* Empty Options Notice State */
+    .empty-options-state {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: 10px;
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      box-sizing: border-box;
+    }
+
+    :host-context([data-theme="dark"]) .empty-options-state,
+    [data-theme="dark"] .empty-options-state {
+      background: rgba(255, 255, 255, 0.04);
+      border-color: rgba(255, 255, 255, 0.1);
+    }
+
+    .empty-options-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: rgba(37, 99, 235, 0.1);
+      color: var(--tool-accent, #2563EB);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    :host-context([data-theme="dark"]) .empty-options-icon,
+    [data-theme="dark"] .empty-options-icon {
+      background: rgba(59, 130, 246, 0.16);
+      color: #60A5FA;
+    }
+
+    .empty-options-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .empty-options-title {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.35;
+      color: #0F172A;
+    }
+
+    :host-context([data-theme="dark"]) .empty-options-title,
+    [data-theme="dark"] .empty-options-title {
+      color: #F8FAFC;
+    }
+
+    .empty-options-desc {
+      margin: 0;
+      font-size: 12px;
+      line-height: 1.45;
+      color: #475569;
+    }
+
+    :host-context([data-theme="dark"]) .empty-options-desc,
+    [data-theme="dark"] .empty-options-desc {
+      color: #CBD5E1;
+    }
+
     /* Modal Footer */
     .modal-footer {
       display: flex;
@@ -1080,6 +1381,123 @@ const DATA_TARGETS = new Set(['json', 'yaml', 'yml', 'xml', 'csv']);
       filter: brightness(1.08);
     }
 
+    /* Spreadsheet Chips & CSV -> VCF Mapping */
+    .sheet-chip-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .sheet-chip-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid #E2E8F0;
+      background: #F8FAFC;
+      color: #0F172A;
+      font-size: 11.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+    }
+
+    .sheet-chip-btn:hover {
+      border-color: #94A3B8;
+    }
+
+    .sheet-chip-btn.is-selected {
+      background: rgba(37, 99, 235, 0.1);
+      border-color: rgba(37, 99, 235, 0.45);
+      color: #1D4ED8;
+    }
+
+    .sheet-chip-meta {
+      font-size: 10px;
+      color: #64748B;
+    }
+
+    :host-context([data-theme="dark"]) .sheet-chip-btn,
+    [data-theme="dark"] .sheet-chip-btn {
+      background: #18181B;
+      border-color: rgba(255, 255, 255, 0.12);
+      color: #E2E8F0;
+    }
+
+    :host-context([data-theme="dark"]) .sheet-chip-btn.is-selected,
+    [data-theme="dark"] .sheet-chip-btn.is-selected {
+      background: rgba(59, 130, 246, 0.18);
+      border-color: rgba(96, 165, 250, 0.5);
+      color: #93C5FD;
+    }
+
+    .multi-sheet-mode-wrap {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed rgba(148, 163, 184, 0.25);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .vcf-mapping-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 6px;
+      max-height: 210px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .vcf-mapping-row {
+      display: grid;
+      grid-template-columns: minmax(110px, 1fr) minmax(150px, 1.2fr);
+      gap: 10px;
+      align-items: center;
+    }
+
+    .vcf-source-col {
+      font-size: 11.5px;
+      color: #334155;
+      background: #F1F5F9;
+      padding: 6px 8px;
+      border-radius: 6px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .vcf-target-select {
+      height: 32px;
+      border-radius: 6px;
+      border: 1px solid #CBD5E1;
+      background: #FFFFFF;
+      color: #0F172A;
+      font-size: 12px;
+      padding: 0 8px;
+      outline: none;
+    }
+
+    .vcf-target-select:focus {
+      border-color: var(--tool-accent, #2563EB);
+    }
+
+    :host-context([data-theme="dark"]) .vcf-source-col,
+    [data-theme="dark"] .vcf-source-col {
+      background: #27272A;
+      color: #E2E8F0;
+    }
+
+    :host-context([data-theme="dark"]) .vcf-target-select,
+    [data-theme="dark"] .vcf-target-select {
+      background: #111318;
+      border-color: rgba(255, 255, 255, 0.14);
+      color: #F8FAFC;
+    }
+
     /* Mobile Bottom Sheet (<600px) */
     @media (max-width: 599px) {
       .customize-modal-backdrop {
@@ -1095,11 +1513,11 @@ const DATA_TARGETS = new Set(['json', 'yaml', 'yml', 'xml', 'csv']);
       }
 
       .customize-modal-dialog.is-open {
-        transform: translateY(0);
+        animation: customizeSheetIn var(--ts-motion-open-dur, 320ms) var(--ts-motion-open-ease, cubic-bezier(0.2, 0.8, 0.2, 1)) forwards;
       }
 
       .customize-modal-dialog.is-closing {
-        transform: translateY(100%);
+        animation: customizeSheetOut var(--ts-motion-close-dur, 240ms) var(--ts-motion-close-ease, cubic-bezier(0.4, 0, 0.2, 1)) forwards;
       }
 
       .footer-btn {
@@ -1111,10 +1529,14 @@ const DATA_TARGETS = new Set(['json', 'yaml', 'yml', 'xml', 'csv']);
 
     /* Reduced Motion */
     @media (prefers-reduced-motion: reduce) {
-      .customize-modal-backdrop,
-      .customize-modal-dialog {
-        transition-duration: var(--ts-modal-dur-reduced, 80ms) !important;
-        animation: none !important;
+      .customize-modal-backdrop.is-open,
+      .customize-modal-dialog.is-open {
+        animation: customizeReducedFadeIn var(--ts-modal-dur-reduced, 80ms) linear forwards !important;
+        transform: none !important;
+      }
+      .customize-modal-backdrop.is-closing,
+      .customize-modal-dialog.is-closing {
+        animation: customizeReducedFadeOut var(--ts-modal-dur-reduced, 80ms) linear forwards !important;
         transform: none !important;
       }
     }
@@ -1138,22 +1560,27 @@ export class CustomizeModalComponent implements AfterViewInit, OnDestroy {
 
   readonly qualityPresets = QUALITY_PRESETS;
   readonly fidelityOptions = DOCUMENT_CONVERTER_CONFIG.fidelityOptions;
+  readonly vcfFieldOptions = VCF_FIELD_OPTIONS;
 
   private previouslyFocusedElement: HTMLElement | null = null;
   private closeTimer: any = null;
 
   constructor() {
-    effect(() => {
-      const open = this.isOpen();
-      const f = this.file();
-      if (open) {
-        this.isAnimatingOut.set(false);
-        this.localOptions.set({ ...(f.customOptions || {}) });
-        this.pageRangeError.set('');
-        this.rememberFocus();
-        setTimeout(() => this.focusFirstElement(), 50);
-      }
-    });
+    try {
+      effect(() => {
+        const open = this.isOpen();
+        const f = this.file();
+        if (open) {
+          this.isAnimatingOut.set(false);
+          this.localOptions.set({ ...(f.customOptions || {}) });
+          this.pageRangeError.set('');
+          this.rememberFocus();
+          setTimeout(() => this.focusFirstElement(), 50);
+        }
+      });
+    } catch (_) {
+      // Graceful fallback for unit testing environments without EffectScheduler
+    }
   }
 
   ngAfterViewInit(): void {
@@ -1192,7 +1619,27 @@ export class CustomizeModalComponent implements AfterViewInit, OnDestroy {
   });
 
   readonly showSheetsSection = computed<boolean>(() => {
-    return SPREADSHEET_TARGETS.has(this.currentTarget()) || SPREADSHEET_TARGETS.has(this.sourceFormat());
+    return MULTI_SHEET_SOURCES.has(this.sourceFormat());
+  });
+
+  readonly showDelimitedSafetySection = computed<boolean>(() => {
+    return DELIMITED_TARGETS.has(this.currentTarget());
+  });
+
+  readonly showMultiSheetDelimitedNotice = computed<boolean>(() => {
+    return MULTI_SHEET_SOURCES.has(this.sourceFormat()) && DELIMITED_TARGETS.has(this.currentTarget());
+  });
+
+  readonly showVcfMappingSection = computed<boolean>(() => {
+    return this.sourceFormat() === 'csv' && this.currentTarget() === 'vcf';
+  });
+
+  readonly detectedSheets = computed(() => {
+    return this.file().spreadsheetMeta?.sheets || [];
+  });
+
+  readonly detectedCsvHeaders = computed<string[]>(() => {
+    return this.file().spreadsheetMeta?.headers || [];
   });
 
   readonly showQualitySection = computed<boolean>(() => {
@@ -1209,13 +1656,12 @@ export class CustomizeModalComponent implements AfterViewInit, OnDestroy {
 
   readonly showPageFitSection = computed<boolean>(() => {
     const isSpreadsheetSource = ['xlsx', 'xls', 'ods', 'csv', 'tsv'].includes(this.sourceFormat());
-    const isSpreadsheetOrPdfTarget = ['xlsx', 'xls', 'ods', 'csv', 'tsv', 'pdf'].includes(this.currentTarget());
-    return isSpreadsheetSource && isSpreadsheetOrPdfTarget;
+    return isSpreadsheetSource && this.currentTarget() === 'pdf';
   });
 
   readonly showFlattenSection = computed<boolean>(() => {
     const isDataSource = ['json', 'yaml', 'yml', 'xml'].includes(this.sourceFormat());
-    return isDataSource && this.currentTarget() === 'csv';
+    return isDataSource && ['csv', 'tsv', 'xlsx', 'ods'].includes(this.currentTarget());
   });
 
   readonly showAudioSection = computed<boolean>(() => {
@@ -1233,6 +1679,26 @@ export class CustomizeModalComponent implements AfterViewInit, OnDestroy {
     return Boolean(report?.hasScannedPages || this.sourceFormat() === 'pdf');
   });
 
+  readonly hasAnyCustomizableOptions = computed<boolean>(() => {
+    return (
+      this.showLayoutSection() ||
+      this.showImagesSection() ||
+      this.showOcrSection() ||
+      this.showPagesSection() ||
+      this.showSheetsSection() ||
+      this.showDelimitedSafetySection() ||
+      this.showPageFitSection() ||
+      this.showVcfMappingSection() ||
+      this.showFlattenSection() ||
+      this.showAudioSection() ||
+      this.showVideoSection() ||
+      this.showFormatSection() ||
+      this.showDpiSection() ||
+      this.showQualitySection() ||
+      this.showResizeSection()
+    );
+  });
+
   readonly currentQuality = computed<number>(() => {
     return this.localOptions().quality ?? 85;
   });
@@ -1242,12 +1708,13 @@ export class CustomizeModalComponent implements AfterViewInit, OnDestroy {
     if (fmt === 'json') return 'file-braces';
     if (fmt === 'html' || fmt === 'htm') return 'code-xml';
     if (fmt === 'yaml' || fmt === 'yml') return 'file-sliders';
-    if (['doc', 'docs', 'docx'].includes(fmt)) return 'file-text';
     if (['xlsx', 'xls', 'ods', 'csv', 'tsv', 'excel'].includes(fmt)) return 'file-spreadsheet';
-    if (['pptx', 'ppt', 'odp', 'powerpoint'].includes(fmt)) return 'presentation';
-    if (['pdf', 'txt', 'odt', 'rtf', 'md', 'markdown'].includes(fmt)) return 'file-text';
+    if (fmt === 'odp') return 'presentation';
     if (['png', 'jpg', 'jpeg', 'webp', 'bmp', 'tiff', 'svg', 'avif', 'heic', 'ico', 'gif'].includes(fmt)) return 'image';
     if (fmt === 'xml') return 'file-code';
+    if (fmt === 'gpx') return 'land-plot';
+    if (fmt === 'kml') return 'earth';
+    if (['doc', 'docs', 'docx', 'word', 'pdf', 'txt', 'md', 'markdown', 'ppt', 'pptx', 'powerpoint', 'odt', 'rtf', 'srt', 'vtt', 'vcf', 'epub', 'geojson', 'ics'].includes(fmt)) return fmt;
     return 'file';
   }
 
@@ -1256,18 +1723,56 @@ export class CustomizeModalComponent implements AfterViewInit, OnDestroy {
     if (fmt === 'pdf') return 'is-pdf';
     if (['xlsx', 'xls', 'ods', 'csv', 'tsv', 'excel'].includes(fmt)) return 'is-sheet';
     if (['pptx', 'ppt', 'odp', 'powerpoint'].includes(fmt)) return 'is-presentation';
-    if (['docx', 'doc', 'odt', 'rtf', 'txt', 'word'].includes(fmt)) return 'is-doc';
+    if (['docx', 'doc', 'odt', 'rtf', 'txt', 'epub', 'word'].includes(fmt)) return 'is-doc';
     if (['md', 'markdown'].includes(fmt)) return 'is-markdown';
-    if (fmt === 'json') return 'is-json';
+    if (fmt === 'json' || fmt === 'geojson') return 'is-json';
     if (fmt === 'html' || fmt === 'htm') return 'is-html';
-    if (fmt === 'yaml' || fmt === 'yml') return 'is-yaml';
-    if (fmt === 'xml') return 'is-xml';
+    if (fmt === 'yaml' || fmt === 'yml' || fmt === 'ics') return 'is-yaml';
+    if (fmt === 'xml' || fmt === 'vcf') return 'is-xml';
+    if (fmt === 'gpx' || fmt === 'kml') return 'is-geo';
+    if (fmt === 'srt') return 'is-srt';
+    if (fmt === 'vtt') return 'is-vtt';
     if (['png', 'jpg', 'jpeg', 'webp', 'bmp', 'gif', 'tiff', 'svg', 'avif', 'heic'].includes(fmt)) return 'is-image';
     return 'is-neutral';
   }
 
   updateOption(key: keyof ConversionOptions, value: any): void {
     this.localOptions.update(opts => ({ ...opts, [key]: value }));
+  }
+
+  isSpecificSheetSelected(sheetName: string): boolean {
+    const raw = (this.localOptions().sheetSelection || 'all').trim();
+    if (raw === 'all' || raw === 'first' || raw === 'active') return false;
+    return raw.split(',').map(s => s.trim().toLowerCase()).includes(sheetName.toLowerCase());
+  }
+
+  toggleSpecificSheet(sheetName: string): void {
+    const current = (this.localOptions().sheetSelection || 'all').trim();
+    const parts = (current === 'all' || current === 'first' || current === 'active')
+      ? []
+      : current.split(',').map(s => s.trim()).filter(Boolean);
+    const existsIdx = parts.findIndex(p => p.toLowerCase() === sheetName.toLowerCase());
+    if (existsIdx >= 0) {
+      parts.splice(existsIdx, 1);
+    } else {
+      parts.push(sheetName);
+    }
+    this.updateOption('sheetSelection', parts.length > 0 ? parts.join(', ') : 'all');
+  }
+
+  getMappedVcfField(header: string): string {
+    const explicit = this.localOptions().columnMapping?.[header];
+    if (explicit !== undefined) return explicit;
+    return this.file().spreadsheetMeta?.suggestedVcfMapping?.[header] || '';
+  }
+
+  updateColumnMapping(header: string, vcfField: string): void {
+    const base = {
+      ...(this.file().spreadsheetMeta?.suggestedVcfMapping || {}),
+      ...(this.localOptions().columnMapping || {})
+    };
+    base[header] = vcfField;
+    this.updateOption('columnMapping', base);
   }
 
   onQualitySliderChange(val: string): void {

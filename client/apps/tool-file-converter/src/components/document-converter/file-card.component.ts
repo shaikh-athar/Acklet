@@ -3,6 +3,13 @@ import { Component, ChangeDetectionStrategy, input, output, computed, signal, On
 import { CommonModule } from '@angular/common';
 import { TsIconComponent } from '@acklet/tool-shell';
 import { FileJobItem } from '../../converter.models';
+import { hasApplicableCustomOptions } from '../../converter.config';
+import {
+  InspectedConversionOutput,
+  PostConversionFormat,
+  formatRecordCountBadge,
+  isPostConversionActionFormat
+} from '../../services/post-conversion-actions.service';
 
 const PERMANENT_ERROR_CODES = new Set([
   'CORRUPT_FILE',
@@ -14,7 +21,11 @@ const PERMANENT_ERROR_CODES = new Set([
   'UNSUPPORTED_PAIR',
   'NO_TABLE_FOUND',
   'NO_SELECTABLE_TEXT',
-  'INSUFFICIENT_CONTENT'
+  'INSUFFICIENT_CONTENT',
+  'NO_SUBTITLE_TIMESTAMPS',
+  'INVALID_WEBVTT',
+  'INVALID_SUBTITLE_FORMAT',
+  'SIGNATURE_MISMATCH'
 ]);
 
 @Component({
@@ -77,7 +88,14 @@ const PERMANENT_ERROR_CODES = new Set([
             }
           } @else {
             <div class="header-name-box">
-              <span class="header-filename" [title]="displayFileName()">
+              <span
+                class="header-filename"
+                role="button"
+                tabindex="0"
+                (click)="$event.stopPropagation(); startNameEdit()"
+                (keydown.enter)="$event.stopPropagation(); startNameEdit(); $event.preventDefault()"
+                [title]="'Click to rename: ' + displayFileName()"
+              >
                 <span class="name-base">{{ nameWithoutExt() }}</span><span class="name-ext font-mono">.{{ fileExtension() }}</span>
               </span>
               <button
@@ -167,7 +185,7 @@ const PERMANENT_ERROR_CODES = new Set([
             </button>
           </div>
         } @else if (!isOutputScreen()) {
-          <!-- Before Conversion: Size on left, Error or empty on right (no duplicate target text) -->
+          <!-- Before Conversion: Size on left, warnings on right -->
           <div class="card-meta-row font-mono">
             <div class="meta-info-left">
               <span class="size-text">{{ formattedSize() }}</span>
@@ -180,6 +198,37 @@ const PERMANENT_ERROR_CODES = new Set([
               </div>
             }
           </div>
+
+          <!-- Reorder controls for combining multiple images in exact sequence -->
+          @if (showReorder() && file().status !== 'converting') {
+            <div class="card-reorder-row" (click)="$event.stopPropagation()">
+              <span class="card-order-badge font-mono" [attr.aria-label]="'Position ' + (positionIndex() + 1) + ' of ' + totalCount()">
+                #{{ positionIndex() + 1 }}
+              </span>
+              <div class="card-reorder-btns">
+                <button
+                  type="button"
+                  class="card-reorder-btn"
+                  [disabled]="positionIndex() <= 0"
+                  (click)="$event.stopPropagation(); move.emit({ fileId: file().fileId, direction: 'up' })"
+                  [attr.aria-label]="'Move ' + file().originalFileName + ' earlier'"
+                  title="Move earlier"
+                >
+                  <ts-icon name="chevron-left" [size]="14" />
+                </button>
+                <button
+                  type="button"
+                  class="card-reorder-btn"
+                  [disabled]="positionIndex() >= totalCount() - 1"
+                  (click)="$event.stopPropagation(); move.emit({ fileId: file().fileId, direction: 'down' })"
+                  [attr.aria-label]="'Move ' + file().originalFileName + ' later'"
+                  title="Move later"
+                >
+                  <ts-icon name="chevron-right" [size]="14" />
+                </button>
+              </div>
+            </div>
+          }
 
           <!-- Input Card Action: [Customize icon (sliders-horizontal)] [Convert, full remaining width] -->
           <div class="card-action-bar">
@@ -199,7 +248,7 @@ const PERMANENT_ERROR_CODES = new Set([
               </button>
               <button type="button" class="card-btn-action btn-primary is-converting" disabled>
                 <span class="spinner-circle-xs"></span>
-                <span>Converting...</span>
+                <span>{{ processingStageLabel() }}</span>
               </button>
             } @else {
               <button
@@ -226,6 +275,44 @@ const PERMANENT_ERROR_CODES = new Set([
             }
           </div>
         } @else {
+          @if (postActionFormat(); as postFmt) {
+            @let insp = postInspection();
+            <div class="post-action-strip" (click)="$event.stopPropagation()">
+              <span
+                class="post-validation-pill font-mono"
+                [class.is-valid]="insp?.status === 'valid'"
+                [class.is-warning]="insp?.status === 'warning'"
+                [class.is-invalid]="insp?.status === 'invalid'"
+                [class.is-validating]="!insp || insp.status === 'validating'"
+                [title]="insp?.summary || 'Validating converted output'"
+              >
+                @if (!insp || insp.status === 'validating') {
+                  <span class="spinner-circle-xs"></span>
+                  <span>Validating…</span>
+                } @else if (insp.valid) {
+                  <ts-icon [name]="insp.status === 'warning' ? 'alert-triangle' : 'check-circle'" [size]="12" />
+                  <span>{{ postValidationBadge() }}</span>
+                } @else {
+                  <ts-icon name="alert-circle" [size]="12" />
+                  <span>{{ postValidationBadge() }}</span>
+                }
+              </span>
+
+              <button
+                type="button"
+                class="card-post-action-btn"
+                [disabled]="!insp?.valid"
+                (click)="$event.stopPropagation(); onPostActionClick()"
+                (keydown.enter)="$event.stopPropagation()"
+                (keydown.space)="$event.stopPropagation()"
+                [title]="insp?.valid ? postActionLabel() : (insp?.errors?.[0] || 'Validating output before enabling action')"
+                [attr.aria-label]="postActionLabel()"
+              >
+                <ts-icon [name]="postActionIcon()" [size]="13" />
+                <span>{{ postActionLabel() }}</span>
+              </button>
+            </div>
+          }
           <div class="card-action-bar result-action-bar">
             <!-- 1. Convert again (flexible remaining width) -->
             <button
@@ -370,6 +457,10 @@ const PERMANENT_ERROR_CODES = new Set([
     .header-format-icon.is-yaml { color: #7C3AED; }
     .header-format-icon.is-xml { color: #0284C7; }
     .header-format-icon.is-image { color: #8B5CF6; }
+    .header-format-icon.is-srt,
+    .header-format-icon.is-vtt,
+    .header-format-icon.is-ics { color: var(--tool-accent, #2563EB); }
+    .header-format-icon.is-geo { color: #0F766E; }
     .header-format-icon.is-neutral { color: #64748B; }
 
     .header-name-box {
@@ -388,7 +479,26 @@ const PERMANENT_ERROR_CODES = new Set([
       overflow: hidden;
       text-overflow: ellipsis;
       min-width: 0;
-      cursor: default;
+      cursor: pointer;
+      border-radius: 4px;
+      padding: 1px 3px;
+      transition: background-color 140ms ease;
+    }
+
+    .header-filename:hover,
+    .header-filename:focus-visible {
+      background: rgba(15, 23, 42, 0.06);
+      text-decoration: underline;
+      text-decoration-style: dotted;
+      text-underline-offset: 2px;
+      outline: none;
+    }
+
+    :host-context([data-theme="dark"]) .header-filename:hover,
+    [data-theme="dark"] .header-filename:hover,
+    :host-context([data-theme="dark"]) .header-filename:focus-visible,
+    [data-theme="dark"] .header-filename:focus-visible {
+      background: rgba(255, 255, 255, 0.08);
     }
 
     :host-context([data-theme="dark"]) .header-filename,
@@ -601,10 +711,14 @@ const PERMANENT_ERROR_CODES = new Set([
     .doc-icon-wrap.is-yaml { color: #7C3AED; }
     .doc-icon-wrap.is-xml { color: #0284C7; }
     .doc-icon-wrap.is-image { color: #8B5CF6; }
+    .doc-icon-wrap.is-srt,
+    .doc-icon-wrap.is-vtt,
+    .doc-icon-wrap.is-ics { color: var(--tool-accent, #2563EB); }
+    .doc-icon-wrap.is-geo { color: #0F766E; }
     .doc-icon-wrap.is-neutral { color: #64748B; }
 
-    :host-context([data-theme="dark"]) ::ng-deep .ts-icon-custom,
-    [data-theme="dark"] ::ng-deep .ts-icon-custom {
+    :host-context([data-theme="dark"]) .doc-icon-wrap ::ng-deep .ts-icon-custom,
+    [data-theme="dark"] .doc-icon-wrap ::ng-deep .ts-icon-custom {
       filter: brightness(0) invert(0.92);
     }
 
@@ -686,11 +800,7 @@ const PERMANENT_ERROR_CODES = new Set([
       font-weight: 500;
     }
 
-    .meta-target-right {
-      min-width: 0;
-      flex: 1;
-      text-align: right;
-    }
+
 
     .status-error-text {
       color: #EF4444;
@@ -926,6 +1036,71 @@ const PERMANENT_ERROR_CODES = new Set([
       filter: brightness(1.08);
     }
 
+    .card-reorder-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 4px 2px 2px 2px;
+    }
+
+    .card-order-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(37, 99, 235, 0.12);
+      color: var(--tool-accent, #1D4ED8);
+    }
+
+    :host-context([data-theme="dark"]) .card-order-badge,
+    [data-theme="dark"] .card-order-badge {
+      background: rgba(59, 130, 246, 0.22);
+      color: #93C5FD;
+    }
+
+    .card-reorder-btns {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .card-reorder-btn {
+      width: 26px;
+      height: 26px;
+      min-width: 26px;
+      min-height: 26px;
+      border-radius: 7px;
+      border: 1px solid #CBD5E1;
+      background: #FFFFFF;
+      color: #0F172A;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+    }
+
+    :host-context([data-theme="dark"]) .card-reorder-btn,
+    [data-theme="dark"] .card-reorder-btn {
+      border-color: rgba(255, 255, 255, 0.16);
+      background: #27272A;
+      color: #F8FAFC;
+    }
+
+    .card-reorder-btn:hover:not(:disabled) {
+      border-color: var(--tool-accent, #2563EB);
+      color: var(--tool-accent, #2563EB);
+    }
+
+    .card-reorder-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
     .card-btn-share {
       width: 36px;
       height: 36px;
@@ -1015,6 +1190,135 @@ const PERMANENT_ERROR_CODES = new Set([
       cursor: not-allowed;
     }
 
+    .post-action-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 8px;
+      padding: 6px 8px;
+      border-radius: 9px;
+      background: #F8FAFC;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      min-width: 0;
+    }
+
+    :host-context([data-theme="dark"]) .post-action-strip,
+    [data-theme="dark"] .post-action-strip {
+      background: #202026;
+      border-color: rgba(255, 255, 255, 0.1);
+    }
+
+    .post-validation-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: #475569;
+      background: rgba(100, 116, 139, 0.12);
+    }
+
+    .post-validation-pill.is-valid {
+      color: #047857;
+      background: rgba(16, 185, 129, 0.14);
+    }
+
+    .post-validation-pill.is-warning {
+      color: #B45309;
+      background: rgba(245, 158, 11, 0.15);
+    }
+
+    .post-validation-pill.is-invalid {
+      color: #B91C1C;
+      background: rgba(239, 68, 68, 0.14);
+    }
+
+    :host-context([data-theme="dark"]) .post-validation-pill,
+    [data-theme="dark"] .post-validation-pill {
+      color: #CBD5E1;
+      background: rgba(148, 163, 184, 0.16);
+    }
+
+    :host-context([data-theme="dark"]) .post-validation-pill.is-valid,
+    [data-theme="dark"] .post-validation-pill.is-valid {
+      color: #6EE7B7;
+      background: rgba(16, 185, 129, 0.2);
+    }
+
+    :host-context([data-theme="dark"]) .post-validation-pill.is-warning,
+    [data-theme="dark"] .post-validation-pill.is-warning {
+      color: #FCD34D;
+      background: rgba(245, 158, 11, 0.2);
+    }
+
+    :host-context([data-theme="dark"]) .post-validation-pill.is-invalid,
+    [data-theme="dark"] .post-validation-pill.is-invalid {
+      color: #FCA5A5;
+      background: rgba(239, 68, 68, 0.2);
+    }
+
+    .card-compat-counts {
+      font-size: 11px;
+      font-weight: 600;
+      color: #475569;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    :host-context([data-theme="dark"]) .card-compat-counts,
+    [data-theme="dark"] .card-compat-counts {
+      color: #CBD5E1;
+    }
+
+    .card-post-action-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 26px;
+      padding: 0 9px;
+      border-radius: 7px;
+      border: 1px solid rgba(37, 99, 235, 0.28);
+      background: var(--tool-accent-soft, #EFF6FF);
+      color: #1D4ED8;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .card-post-action-btn:hover:not(:disabled) {
+      background: var(--tool-accent, #2563EB);
+      color: #FFFFFF;
+      border-color: var(--tool-accent, #2563EB);
+    }
+
+    .card-post-action-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    :host-context([data-theme="dark"]) .card-post-action-btn,
+    [data-theme="dark"] .card-post-action-btn {
+      background: rgba(59, 130, 246, 0.18);
+      border-color: rgba(96, 165, 250, 0.35);
+      color: #93C5FD;
+    }
+
+    :host-context([data-theme="dark"]) .card-post-action-btn:hover:not(:disabled),
+    [data-theme="dark"] .card-post-action-btn:hover:not(:disabled) {
+      background: #3B82F6;
+      color: #FFFFFF;
+      border-color: #3B82F6;
+    }
+
     .spinner-circle-xs {
       width: 12px;
       height: 12px;
@@ -1028,17 +1332,23 @@ const PERMANENT_ERROR_CODES = new Set([
 export class FileCardComponent implements OnInit, OnChanges, OnDestroy {
   readonly file = input.required<FileJobItem>();
   readonly isOutputScreen = input<boolean>(false);
+  readonly postInspection = input<InspectedConversionOutput | null>(null);
+  readonly positionIndex = input<number>(0);
+  readonly totalCount = input<number>(1);
+  readonly showReorder = input<boolean>(false);
 
   readonly remove = output<string>();
   readonly retry = output<string>();
   readonly changeFormat = output<string>();
   readonly convert = output<string>();
   readonly customize = output<string>();
+  readonly move = output<{ fileId: string; direction: 'up' | 'down' }>();
   readonly preview = output<string>();
   readonly tileSelect = output<string>();
   readonly save = output<string>();
   readonly share = output<string>();
   readonly convertAgain = output<string>();
+  readonly postAction = output<{ fileId: string; format: PostConversionFormat }>();
   readonly rename = output<{ fileId: string; newBaseName: string }>();
 
   readonly imagePreviewUrl = signal<string | null>(null);
@@ -1155,9 +1465,9 @@ export class FileCardComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   readonly hasCustomOptions = computed<boolean>(() => {
-    const opts = this.file().customOptions;
-    if (!opts) return false;
-    return Object.keys(opts).length > 0;
+    const f = this.file();
+    const target = (f.customOptions?.targetFormat || f.targetFormat || '').toLowerCase();
+    return hasApplicableCustomOptions(f.sourceFormat, target, f.customOptions, f.structureReport?.hasScannedPages);
   });
 
   readonly isCompleted = computed<boolean>(() => {
@@ -1230,12 +1540,15 @@ export class FileCardComponent implements OnInit, OnChanges, OnDestroy {
     if (fmt === 'pdf') return 'is-pdf';
     if (['xlsx', 'xls', 'ods', 'csv', 'tsv', 'excel'].includes(fmt)) return 'is-sheet';
     if (['pptx', 'ppt', 'odp', 'powerpoint'].includes(fmt)) return 'is-presentation';
-    if (['docx', 'doc', 'odt', 'rtf', 'txt', 'word'].includes(fmt)) return 'is-doc';
+    if (['docx', 'doc', 'odt', 'rtf', 'txt', 'epub', 'word'].includes(fmt)) return 'is-doc';
     if (['md', 'markdown'].includes(fmt)) return 'is-markdown';
-    if (fmt === 'json') return 'is-json';
+    if (fmt === 'json' || fmt === 'geojson') return 'is-json';
     if (fmt === 'html' || fmt === 'htm') return 'is-html';
-    if (fmt === 'yaml' || fmt === 'yml') return 'is-yaml';
-    if (fmt === 'xml') return 'is-xml';
+    if (fmt === 'yaml' || fmt === 'yml' || fmt === 'ics') return 'is-yaml';
+    if (fmt === 'xml' || fmt === 'vcf') return 'is-xml';
+    if (fmt === 'gpx' || fmt === 'kml') return 'is-geo';
+    if (fmt === 'srt') return 'is-srt';
+    if (fmt === 'vtt') return 'is-vtt';
     if (['png', 'jpg', 'jpeg', 'webp', 'bmp', 'gif', 'tiff', 'svg', 'avif', 'heic'].includes(fmt)) return 'is-image';
     return 'is-neutral';
   }
@@ -1244,27 +1557,23 @@ export class FileCardComponent implements OnInit, OnChanges, OnDestroy {
     const fmt = this.getEffectiveFormat().trim().toLowerCase();
     if (fmt === 'zip') return 'folder-archive';
 
-    // 1. Explicit Lucide format mapping requested by user:
-    // json -> file-braces
-    // html -> code-xml
-    // yaml -> file-sliders
-    // doc, docs -> file-text
+    // 1. Explicit format mapping
     if (fmt === 'json') return 'file-braces';
     if (fmt === 'html' || fmt === 'htm') return 'code-xml';
     if (fmt === 'yaml' || fmt === 'yml') return 'file-sliders';
-    if (fmt === 'doc' || fmt === 'docs' || fmt === 'docx') return 'file-text';
 
-    // 2. File type icons from requirements:
-    // "file-text" for PDF and documents, "file-spreadsheet" for spreadsheets,
-    // "presentation" for slides, "image" for images, "file-code" for JSON, YAML, XML, "file" for others.
+    // 2. File type icons & custom format SVGs
     if (['xlsx', 'xls', 'ods', 'csv', 'tsv', 'excel'].includes(fmt)) return 'file-spreadsheet';
-    if (['pptx', 'ppt', 'odp', 'powerpoint'].includes(fmt)) return 'presentation';
-    if (['pdf', 'txt', 'odt', 'rtf', 'md', 'markdown'].includes(fmt)) return 'file-text';
+    if (fmt === 'odp') return 'presentation';
     if (['png', 'jpg', 'jpeg', 'webp', 'bmp', 'tiff', 'svg', 'avif', 'heic', 'ico', 'gif'].includes(fmt)) return 'image';
     if (fmt === 'xml') return 'file-code';
+    if (fmt === 'gpx') return 'land-plot';
+    if (fmt === 'kml') return 'earth';
 
-    // 3. Fallbacks
-    if (['srt', 'vcf', 'vtt'].includes(fmt)) return fmt;
+    // 3. Dedicated custom format SVGs (including pdf, txt, md/markdown, ppt/pptx/powerpoint, doc/docs/docx/word, geojson, ics)
+    if (['doc', 'docs', 'docx', 'word', 'pdf', 'txt', 'md', 'markdown', 'ppt', 'pptx', 'powerpoint', 'odt', 'rtf', 'srt', 'vcf', 'vtt', 'epub', 'geojson', 'ics'].includes(fmt)) {
+      return fmt;
+    }
     return 'file';
   }
 
@@ -1368,13 +1677,19 @@ export class FileCardComponent implements OnInit, OnChanges, OnDestroy {
       return `${orig} → ${out}`;
     }
 
-    // Type 3: Spreadsheets (xls, xlsx, csv, tsv, ods)
-    if (['xls', 'xlsx', 'ods', 'csv', 'tsv'].includes(target)) {
-      const sheets = f.structureReport?.tablesCount || (target === 'csv' || target === 'tsv' ? 1 : null);
+    // Type 3: Spreadsheets & multi-sheet CSV/TSV ZIP exports (xls, xlsx, csv, tsv, ods)
+    const rawTarget = (f.customOptions?.targetFormat || f.targetFormat || '').toLowerCase();
+    const isMultiSheetDelimitedZip = target === 'zip' && ['csv', 'tsv'].includes(rawTarget);
+    if (['xls', 'xlsx', 'ods', 'csv', 'tsv'].includes(target) || isMultiSheetDelimitedZip) {
+      const sheets = f.archiveSheetNames?.length
+        || f.spreadsheetMeta?.sheetCount
+        || f.structureReport?.tablesCount
+        || (target === 'csv' || target === 'tsv' ? 1 : null);
+      const displayOut = isMultiSheetDelimitedZip ? `${rawTarget.toUpperCase()} ZIP` : out;
       if (sheets) {
-        return `${orig} → ${out} · ${sheets} ${sheets === 1 ? 'sheet' : 'sheets'}`;
+        return `${orig} → ${displayOut} · ${sheets} ${sheets === 1 ? 'sheet' : 'sheets'}`;
       }
-      return `${orig} → ${out}`;
+      return `${orig} → ${displayOut}`;
     }
 
     // Type 4: Presentations (ppt, pptx, odp)
@@ -1462,6 +1777,48 @@ export class FileCardComponent implements OnInit, OnChanges, OnDestroy {
     this.preview.emit(this.file().fileId);
   }
 
+  readonly postActionFormat = computed<PostConversionFormat | null>(() => {
+    if (!this.isOutputScreen() || !this.isCompleted()) return null;
+    const fmt = this.getEffectiveFormat();
+    return isPostConversionActionFormat(fmt) ? fmt : null;
+  });
+
+  readonly postActionLabel = computed<string>(() => {
+    switch (this.postActionFormat()) {
+      case 'ics':
+        return 'Add to Google Calendar';
+      case 'vcf':
+        return 'Import Contacts';
+      case 'geojson':
+        return 'View Locations';
+      default:
+        return '';
+    }
+  });
+
+  readonly postActionIcon = computed<string>(() => {
+    switch (this.postActionFormat()) {
+      case 'ics':
+        return 'google-calendar';
+      case 'vcf':
+        return 'google-contacts';
+      case 'geojson':
+        return 'google-maps';
+      default:
+        return 'external-link';
+    }
+  });
+
+  readonly postValidationBadge = computed<string>(() => {
+    return formatRecordCountBadge(this.postInspection());
+  });
+
+  onPostActionClick(): void {
+    const fmt = this.postActionFormat();
+    if (!fmt || !this.postInspection()?.valid) return;
+    this.postAction.emit({ fileId: this.file().fileId, format: fmt });
+  }
+
   onSaveClick(): void {
     this.save.emit(this.file().fileId);
   }
@@ -1543,6 +1900,18 @@ export class FileCardComponent implements OnInit, OnChanges, OnDestroy {
     }, 2000);
   }
 
+  processingStageLabel(): string {
+    const stage = (this.file().processingStage || '').toUpperCase();
+    switch (stage) {
+      case 'UPLOADING': return 'Uploading...';
+      case 'VALIDATING': return 'Validating...';
+      case 'EXTRACTING': return 'Extracting content...';
+      case 'VALIDATING_OUTPUT': return 'Validating output...';
+      case 'COMPLETED': return 'Completed';
+      default: return 'Converting...';
+    }
+  }
+
   errorCategory(): 'temporary' | 'engine' | 'file_problem' {
     const code = (this.file().errorCode || '').toUpperCase();
     const msg = (this.file().errorMessage || '').toLowerCase();
@@ -1555,8 +1924,12 @@ export class FileCardComponent implements OnInit, OnChanges, OnDestroy {
       code === 'CORRUPT_FILE' || code === 'CORRUPTED_FILE' ||
       code === 'EMPTY_FILE' ||
       code === 'NO_TABLE_FOUND' || code === 'NO_SELECTABLE_TEXT' || code === 'NO_TEXT_FOUND' || code === 'INSUFFICIENT_CONTENT' ||
+      code === 'NO_SUBTITLE_TIMESTAMPS' ||
+      code === 'INVALID_WEBVTT' ||
+      code === 'INVALID_SUBTITLE_FORMAT' ||
+      code === 'SIGNATURE_MISMATCH' ||
       code === 'UNSUPPORTED_FILE' || code === 'NOT_OFFERED' || code === 'UNSUPPORTED_FORMAT' ||
-      msg.includes('table') || msg.includes('read enough text') || msg.includes('password') || msg.includes('corrupt') || msg.includes('damaged') || msg.includes("can't convert")
+      msg.includes('table') || msg.includes('read enough text') || msg.includes('valid timestamps') || msg.includes('password') || msg.includes('corrupt') || msg.includes('damaged') || msg.includes("can't convert")
     ) {
       return 'file_problem';
     }

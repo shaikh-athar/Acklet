@@ -71,7 +71,7 @@ export function isLossyConversion(source?: string, target?: string, hasScannedPa
   if (!source || !target) return false;
   const s = source.toLowerCase().trim();
   const t = target.toLowerCase().trim();
-  if (s === 'pdf' && ['docx', 'doc', 'xlsx', 'csv', 'odt', 'rtf'].includes(t)) {
+  if (s === 'pdf' && ['docx', 'xlsx', 'csv', 'odt', 'rtf'].includes(t)) {
     return true;
   }
   if (hasScannedPages) {

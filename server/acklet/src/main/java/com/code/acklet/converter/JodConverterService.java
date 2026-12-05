@@ -337,6 +337,7 @@ public class JodConverterService implements ConverterService, FileConverterEngin
 
     private void executeConversion(ConversionJob job) {
         log.info("Starting conversion for job {}: {} -> {}", job.getId(), job.getSourceFormat(), job.getTargetFormat());
+        CompletableFuture<Void> conversionTask = null;
         try {
             boolean isPdfToDocx = job.getSourceFormat() == ConversionFormat.PDF
                     && job.getTargetFormat() == ConversionFormat.DOCX;
@@ -346,7 +347,7 @@ public class JodConverterService implements ConverterService, FileConverterEngin
             } else if (customConverter != null || (officeManager != null && officeManager.isRunning())) {
                 DocumentConverter converter = getConverter();
 
-                CompletableFuture<Void> conversionTask = CompletableFuture.runAsync(() -> {
+                conversionTask = CompletableFuture.runAsync(() -> {
                     try {
                         converter.convert(job.getSourcePath().toFile())
                                 .to(job.getTargetPath().toFile())
@@ -377,10 +378,18 @@ public class JodConverterService implements ConverterService, FileConverterEngin
                     job.getId(), job.getDurationMs(), job.getConvertedSizeBytes());
 
         } catch (TimeoutException e) {
+            if (conversionTask != null) conversionTask.cancel(true);
             log.error("Conversion job {} timed out after {}s", job.getId(), properties.getTimeoutSeconds());
             job.setStatus(ConversionStatus.TIMED_OUT);
             job.setCompletedAt(Instant.now());
             job.setErrorMessage(String.format("Conversion timed out after %d seconds.", properties.getTimeoutSeconds()));
+        } catch (InterruptedException e) {
+            if (conversionTask != null) conversionTask.cancel(true);
+            Thread.currentThread().interrupt();
+            log.warn("Conversion job {} was interrupted", job.getId());
+            job.setStatus(ConversionStatus.FAILED);
+            job.setCompletedAt(Instant.now());
+            job.setErrorMessage("Conversion was interrupted.");
         } catch (Exception e) {
             Throwable cause = (e instanceof CompletionException && e.getCause() != null) ? e.getCause() : e;
             log.error("Conversion job {} failed: {}", job.getId(), cause.getMessage());

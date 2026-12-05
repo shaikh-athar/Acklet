@@ -3,6 +3,9 @@ package com.code.acklet.converter.engine;
 import com.code.acklet.converter.ConversionOptions;
 import com.code.acklet.converter.JodConverterService;
 import com.code.acklet.converter.PageRangeParser;
+import com.code.acklet.converter.engine.doc.StructuredDocument;
+import com.code.acklet.converter.engine.doc.StructuredDocument.*;
+import com.code.acklet.converter.engine.doc.StructuredDocumentRenderer;
 import com.code.acklet.converter.exception.ConversionException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -15,6 +18,7 @@ import org.apache.pdfbox.pdmodel.graphics.image.PDImageXObject;
 import org.apache.pdfbox.rendering.ImageType;
 import org.apache.pdfbox.rendering.PDFRenderer;
 import org.apache.pdfbox.text.PDFTextStripper;
+import org.apache.pdfbox.text.TextPosition;
 import org.springframework.stereotype.Component;
 
 import javax.imageio.ImageIO;
@@ -51,9 +55,9 @@ public class PdfBoxEngine implements ConversionEngine {
         String in = inputType.toLowerCase().trim();
         String out = outputType.toLowerCase().trim();
 
-        return ("pdf".equals(in) && ("png".equals(out) || "jpg".equals(out) || "jpeg".equals(out) || "webp".equals(out) || "txt".equals(out) || "odt".equals(out) || "rtf".equals(out)))
-                || (("png".equals(in) || "jpg".equals(in) || "jpeg".equals(in) || "webp".equals(in) || "bmp".equals(in) || "tiff".equals(in)) && "pdf".equals(out))
-                || ("pptx".equals(in) && ("png".equals(out) || "jpg".equals(out) || "jpeg".equals(out)));
+        return ("pdf".equals(in) && ("png".equals(out) || "jpg".equals(out) || "jpeg".equals(out) || "webp".equals(out) || "txt".equals(out) || "odt".equals(out) || "rtf".equals(out) || "odp".equals(out) || "pptx".equals(out)))
+                || (ImageDocumentEngine.SUPPORTED_INPUTS.contains(in) && ImageDocumentEngine.SUPPORTED_OUTPUTS.contains(out))
+                || (("pptx".equals(in) || "odp".equals(in)) && ("png".equals(out) || "jpg".equals(out) || "jpeg".equals(out)));
     }
 
     @Override
@@ -69,12 +73,20 @@ public class PdfBoxEngine implements ConversionEngine {
             convertPdfToRtf(source, target, options);
         } else if ("pdf".equals(in) && "odt".equals(out)) {
             convertPdfToOdt(source, target, options);
+        } else if ("pdf".equals(in) && "odp".equals(out)) {
+            StructuredDocument doc = extractStructuredDocumentFromPdf(source, options);
+            StructuredDocumentRenderer.writeOdp(doc, target);
+        } else if ("pdf".equals(in) && "pptx".equals(out)) {
+            StructuredDocument doc = extractStructuredDocumentFromPdf(source, options);
+            StructuredDocumentRenderer.writePptx(doc, target);
         } else if ("pdf".equals(in) && ("png".equals(out) || "jpg".equals(out) || "jpeg".equals(out) || "webp".equals(out))) {
             convertPdfToImage(source, target, out, options);
-        } else if (("png".equals(in) || "jpg".equals(in) || "jpeg".equals(in) || "webp".equals(in) || "bmp".equals(in) || "tiff".equals(in)) && "pdf".equals(out)) {
-            convertImageToPdf(source, target);
+        } else if (ImageDocumentEngine.SUPPORTED_INPUTS.contains(in) && ImageDocumentEngine.SUPPORTED_OUTPUTS.contains(out)) {
+            ImageDocumentEngine.convertMultiple(List.of(source), List.of(in), out, target, options);
         } else if ("pptx".equals(in) && ("png".equals(out) || "jpg".equals(out) || "jpeg".equals(out))) {
             convertPptxToImage(source, target, out, options);
+        } else if ("odp".equals(in) && ("png".equals(out) || "jpg".equals(out) || "jpeg".equals(out))) {
+            convertOdpToImage(source, target, out, options);
         } else {
             throw new ConversionException("UNSUPPORTED_PAIR: Unsupported conversion: " + in + " -> " + out);
         }
@@ -99,6 +111,7 @@ public class PdfBoxEngine implements ConversionEngine {
             if (text == null || text.trim().isEmpty()) {
                 throw new ConversionException("NO_SELECTABLE_TEXT: This file has no selectable text, so this format can't be produced.");
             }
+            text = text.replaceFirst("(?is)^\\s*(?:&lt;|<)?\\s*!DOCTYPE(?:\\s+[a-zA-Z0-9_-]+(?:\\s+[^>]*)?)?>\\s*(?:\\r?\\n)*", "");
             Files.writeString(targetTxt, text, StandardCharsets.UTF_8);
         } catch (ConversionException ce) {
             throw ce;
@@ -221,52 +234,169 @@ public class PdfBoxEngine implements ConversionEngine {
     }
 
     private void convertPdfToRtf(Path sourcePdf, Path targetRtf, ConversionOptions options) throws Exception {
+        StructuredDocument doc = extractStructuredDocumentFromPdf(sourcePdf, options);
+        StructuredDocumentRenderer.writeRtf(doc, targetRtf);
+    }
+
+    private void convertPdfToOdt(Path sourcePdf, Path targetOdt, ConversionOptions options) throws Exception {
+        StructuredDocument doc = extractStructuredDocumentFromPdf(sourcePdf, options);
+        StructuredDocumentRenderer.writeOdt(doc, targetOdt);
+    }
+
+    private StructuredDocument extractStructuredDocumentFromPdf(Path sourcePdf, ConversionOptions options) throws Exception {
         try (PDDocument document = Loader.loadPDF(sourcePdf.toFile())) {
-            PdfTextExtractor extractor = new PdfTextExtractor();
+            int startPage = 1;
+            int endPage = document.getNumberOfPages();
             if (options != null && options.getPageRange() != null && !options.getPageRange().isBlank()) {
                 List<Integer> pages = PageRangeParser.parse(options.getPageRange(), document.getNumberOfPages());
                 if (!pages.isEmpty()) {
-                    extractor.setStartPage(pages.get(0));
-                    extractor.setEndPage(pages.get(pages.size() - 1));
+                    startPage = pages.get(0);
+                    endPage = pages.get(pages.size() - 1);
                 }
             }
 
-            List<String> paragraphs = extractor.extractParagraphs(document);
-            long wordCount = paragraphs.stream()
-                    .flatMap(p -> Arrays.stream(p.split("[\\s\\p{Punct}]+")))
-                    .filter(w -> w.length() >= 2)
-                    .count();
+            List<DocBlock> blocks = new java.util.ArrayList<>();
+            long[] wordCounter = {0L};
+            boolean[] imageFound = {false};
+            boolean keepImages = options == null || options.isKeepImages();
 
-            if (paragraphs.isEmpty() || wordCount == 0) {
+            for (int pageNum = startPage; pageNum <= endPage; pageNum++) {
+                final boolean[] firstBlockOnPage = {pageNum > startPage};
+                final List<List<String>> pendingTableRows = new java.util.ArrayList<>();
+
+                PDFTextStripper stripper = new PDFTextStripper() {
+                    private final List<StyledRun> lineRuns = new java.util.ArrayList<>();
+
+                    @Override
+                    protected void writeString(String text, List<TextPosition> textPositions) throws IOException {
+                        if (text == null || text.isEmpty() || textPositions == null || textPositions.isEmpty()) return;
+                        for (int i = 0; i < textPositions.size(); i++) {
+                            TextPosition tp = textPositions.get(i);
+                            String u = tp.getUnicode();
+                            if (u == null || u.isEmpty()) continue;
+                            String rawFont = tp.getFont() != null && tp.getFont().getName() != null ? tp.getFont().getName() : "";
+                            int plus = rawFont.indexOf('+');
+                            String cleanFontName = plus >= 0 && plus + 1 < rawFont.length() ? rawFont.substring(plus + 1) : rawFont;
+                            String lower = cleanFontName.toLowerCase(java.util.Locale.ROOT);
+                            boolean bold = lower.contains("bold") || lower.contains("heavy") || lower.contains("black") || lower.contains("-bd");
+                            boolean italic = lower.contains("italic") || lower.contains("oblique") || lower.contains("-it");
+                            float sz = tp.getFontSizeInPt() > 5f && tp.getFontSizeInPt() <= 72f ? tp.getFontSizeInPt() : StructuredDocument.BASE_FONT_SIZE;
+                            String baseFamily = cleanFontName.replaceAll("(?i)[-,]?(Bold|Italic|Oblique|Regular|Medium|SemiBold|Light|MT|PS).*$", "").trim();
+                            String family = StructuredDocument.sanitizeFontFamily(baseFamily);
+                            boolean code = StructuredDocument.isMonospaceFont(family);
+
+                            if (!lineRuns.isEmpty()) {
+                                StyledRun prev = lineRuns.get(lineRuns.size() - 1);
+                                if (prev.bold() == bold && prev.italic() == italic && prev.code() == code
+                                        && Math.abs(prev.fontSizePt() - sz) < 0.4f
+                                        && java.util.Objects.equals(prev.fontFamily(), family)) {
+                                    lineRuns.set(lineRuns.size() - 1, new StyledRun(
+                                            prev.text() + u, bold, italic, false, false, code, null, sz, null, family, null));
+                                    continue;
+                                }
+                            }
+                            lineRuns.add(new StyledRun(u, bold, italic, false, false, code, null, sz, null, family, null));
+                        }
+                    }
+
+                    @Override
+                    protected void writeWordSeparator() throws IOException {
+                        if (!lineRuns.isEmpty()) {
+                            StyledRun prev = lineRuns.get(lineRuns.size() - 1);
+                            String sep = getWordSeparator();
+                            lineRuns.set(lineRuns.size() - 1, new StyledRun(
+                                    prev.text() + sep, prev.bold(), prev.italic(), false, false, prev.code(), null,
+                                    prev.fontSizePt(), null, prev.fontFamily(), null));
+                        }
+                    }
+
+                    @Override
+                    protected void writeLineSeparator() throws IOException {
+                        flushLine();
+                        super.writeLineSeparator();
+                    }
+
+                    @Override
+                    protected void writeParagraphEnd() throws IOException {
+                        flushLine();
+                        super.writeParagraphEnd();
+                    }
+
+                    @Override
+                    protected void endDocument(PDDocument pdf) throws IOException {
+                        flushLine();
+                        super.endDocument(pdf);
+                    }
+
+                    private void flushLine() {
+                        if (lineRuns.isEmpty()) return;
+                        String plain = lineRuns.stream().map(StyledRun::text).reduce("", String::concat).trim();
+                        if (plain.isEmpty()) {
+                            lineRuns.clear();
+                            return;
+                        }
+                        if (plain.contains("\t") || plain.matches(".*\\s{3,}.*")) {
+                            List<String> cells = Arrays.stream(plain.split("\t|\\s{3,}"))
+                                    .map(String::trim)
+                                    .filter(s -> !s.isEmpty())
+                                    .toList();
+                            if (cells.size() >= 2) {
+                                pendingTableRows.add(cells);
+                                wordCounter[0] += Arrays.stream(plain.split("[\\s\\p{Punct}]+"))
+                                        .filter(w -> w.length() >= 2).count();
+                                lineRuns.clear();
+                                return;
+                            }
+                        }
+                        flushPendingPdfTable(pendingTableRows, blocks);
+                        wordCounter[0] += Arrays.stream(plain.split("[\\s\\p{Punct}]+"))
+                                .filter(w -> w.length() >= 2).count();
+                        float maxPt = 0f;
+                        boolean allBold = true;
+                        for (StyledRun sr : lineRuns) {
+                            maxPt = Math.max(maxPt, sr.fontSizePt());
+                            if (!sr.bold() && !sr.text().isBlank()) allBold = false;
+                        }
+                        int heading = 0;
+                        boolean isList = plain.startsWith("\u2022 ") || plain.startsWith("- ") || plain.startsWith("* ");
+                        if (!isList && plain.length() < 120) {
+                            if (maxPt >= 18f) heading = 1;
+                            else if (maxPt >= 14.5f) heading = 2;
+                            else if (maxPt >= 12.5f && allBold) heading = 3;
+                        }
+                        boolean pb = firstBlockOnPage[0];
+                        firstBlockOnPage[0] = false;
+                        if (isList && plain.length() > 2) {
+                            StyledRun first = lineRuns.get(0);
+                            String stripped = first.text().replaceFirst("^\\s*[\\u2022\\-*]\\s+", "");
+                            List<StyledRun> updated = new java.util.ArrayList<>(lineRuns);
+                            updated.set(0, new StyledRun(stripped, first.bold(), first.italic(), first.underline(), first.strikethrough(),
+                                    first.code(), first.linkUrl(), first.fontSizePt(), first.colorHex(), first.fontFamily(), first.highlightHex()));
+                            blocks.add(new ParagraphBlock(updated, 0, true, "left", pb));
+                        } else {
+                            blocks.add(new ParagraphBlock(new java.util.ArrayList<>(lineRuns), heading, false, "left", pb));
+                        }
+                        lineRuns.clear();
+                    }
+                };
+                stripper.setSortByPosition(true);
+                stripper.setStartPage(pageNum);
+                stripper.setEndPage(pageNum);
+                stripper.getText(document);
+                flushPendingPdfTable(pendingTableRows, blocks);
+
+                if (keepImages) {
+                    PDPage pdPage = document.getPage(pageNum - 1);
+                    extractPdfResourcesImages(pdPage.getResources(), blocks, new java.util.HashSet<>(), imageFound);
+                }
+            }
+
+            if (blocks.isEmpty() || wordCounter[0] == 0) {
                 throw new ConversionException("NO_SELECTABLE_TEXT: This file has no selectable text, so this format can't be produced.");
             }
-
-            StringBuilder rtf = new StringBuilder();
-            rtf.append("{\\rtf1\\ansi\\deff0\n");
-            rtf.append("{\\fonttbl{\\f0\\fnil\\fcharset0 Arial;}}\n");
-            rtf.append("\\viewkind4\\uc1\\pard\\f0\\fs22\n");
-
-            for (String para : paragraphs) {
-                StringBuilder lineBuilder = new StringBuilder();
-                for (int i = 0; i < para.length(); i++) {
-                    char c = para.charAt(i);
-                    if (c == '\\') {
-                        lineBuilder.append("\\\\");
-                    } else if (c == '{') {
-                        lineBuilder.append("\\{");
-                    } else if (c == '}') {
-                        lineBuilder.append("\\}");
-                    } else if (c > 127) {
-                        lineBuilder.append("\\u").append((int) c).append('?');
-                    } else {
-                        lineBuilder.append(c);
-                    }
-                }
-                rtf.append(lineBuilder).append("\\par\n");
-            }
-            rtf.append("}");
-
-            Files.writeString(targetRtf, rtf.toString(), StandardCharsets.UTF_8);
+            String title = document.getDocumentInformation() != null ? document.getDocumentInformation().getTitle() : null;
+            String author = document.getDocumentInformation() != null ? document.getDocumentInformation().getAuthor() : null;
+            return new StructuredDocument(new Metadata(title, author, "en"), blocks);
         } catch (ConversionException ce) {
             throw ce;
         } catch (org.apache.pdfbox.pdmodel.encryption.InvalidPasswordException e) {
@@ -280,74 +410,38 @@ public class PdfBoxEngine implements ConversionEngine {
         }
     }
 
-    private void convertPdfToOdt(Path sourcePdf, Path targetOdt, ConversionOptions options) throws Exception {
-        try (PDDocument document = Loader.loadPDF(sourcePdf.toFile())) {
-            PdfTextExtractor extractor = new PdfTextExtractor();
-            if (options != null && options.getPageRange() != null && !options.getPageRange().isBlank()) {
-                List<Integer> pages = PageRangeParser.parse(options.getPageRange(), document.getNumberOfPages());
-                if (!pages.isEmpty()) {
-                    extractor.setStartPage(pages.get(0));
-                    extractor.setEndPage(pages.get(pages.size() - 1));
+    private static void flushPendingPdfTable(List<List<String>> rows, List<DocBlock> blocks) {
+        if (!rows.isEmpty()) {
+            blocks.add(new TableBlock(new java.util.ArrayList<>(rows)));
+            rows.clear();
+        }
+    }
+
+    private static void extractPdfResourcesImages(
+            org.apache.pdfbox.pdmodel.PDResources resources,
+            List<DocBlock> blocks,
+            java.util.Set<org.apache.pdfbox.cos.COSName> visitedForms,
+            boolean[] imageFound
+    ) {
+        if (resources == null) return;
+        for (org.apache.pdfbox.cos.COSName name : resources.getXObjectNames()) {
+            try {
+                var xObj = resources.getXObject(name);
+                if (xObj instanceof PDImageXObject imgObj) {
+                    BufferedImage bim = imgObj.getImage();
+                    if (bim != null && bim.getWidth() > 0 && bim.getHeight() > 0) {
+                        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+                        ImageIO.write(bim, "png", baos);
+                        byte[] pngBytes = baos.toByteArray();
+                        if (pngBytes.length > 0) {
+                            blocks.add(new ImageBlock(pngBytes, "image/png", bim.getWidth(), bim.getHeight(), "center"));
+                            imageFound[0] = true;
+                        }
+                    }
+                } else if (xObj instanceof org.apache.pdfbox.pdmodel.graphics.form.PDFormXObject form && visitedForms.add(name)) {
+                    extractPdfResourcesImages(form.getResources(), blocks, visitedForms, imageFound);
                 }
-            }
-
-            List<String> paragraphs = extractor.extractParagraphs(document);
-            long wordCount = paragraphs.stream()
-                    .flatMap(p -> Arrays.stream(p.split("[\\s\\p{Punct}]+")))
-                    .filter(w -> w.length() >= 2)
-                    .count();
-
-            if (paragraphs.isEmpty() || wordCount == 0) {
-                throw new ConversionException("NO_SELECTABLE_TEXT: This file has no selectable text, so this format can't be produced.");
-            }
-
-            StringBuilder contentXml = new StringBuilder();
-            contentXml.append("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n");
-            contentXml.append("<office:document-content xmlns:office=\"urn:oasis:names:tc:opendocument:xmlns:office:1.0\" xmlns:text=\"urn:oasis:names:tc:opendocument:xmlns:text:1.0\" office:version=\"1.3\">\n");
-            contentXml.append("  <office:body>\n    <office:text>\n");
-            for (String para : paragraphs) {
-                String escaped = para.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;").replace("'", "&apos;");
-                contentXml.append("      <text:p>").append(escaped).append("</text:p>\n");
-            }
-            contentXml.append("    </office:text>\n  </office:body>\n</office:document-content>");
-
-            String manifestXml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
-                    + "<manifest:manifest xmlns:manifest=\"urn:oasis:names:tc:opendocument:xmlns:manifest:1.0\" manifest:version=\"1.3\">\n"
-                    + "  <manifest:file-entry manifest:full-path=\"/\" manifest:version=\"1.3\" manifest:media-type=\"application/vnd.oasis.opendocument.text\"/>\n"
-                    + "  <manifest:file-entry manifest:full-path=\"content.xml\" manifest:media-type=\"text/xml\"/>\n"
-                    + "</manifest:manifest>";
-
-            byte[] mimetypeBytes = "application/vnd.oasis.opendocument.text".getBytes(StandardCharsets.US_ASCII);
-
-            try (ZipOutputStream zos = new ZipOutputStream(Files.newOutputStream(targetOdt))) {
-                ZipEntry mimeEntry = new ZipEntry("mimetype");
-                mimeEntry.setMethod(ZipEntry.STORED);
-                mimeEntry.setSize(mimetypeBytes.length);
-                mimeEntry.setCrc(calculateCrc(mimetypeBytes));
-                zos.putNextEntry(mimeEntry);
-                zos.write(mimetypeBytes);
-                zos.closeEntry();
-
-                ZipEntry manifestEntry = new ZipEntry("META-INF/manifest.xml");
-                zos.putNextEntry(manifestEntry);
-                zos.write(manifestXml.getBytes(StandardCharsets.UTF_8));
-                zos.closeEntry();
-
-                ZipEntry contentEntry = new ZipEntry("content.xml");
-                zos.putNextEntry(contentEntry);
-                zos.write(contentXml.toString().getBytes(StandardCharsets.UTF_8));
-                zos.closeEntry();
-            }
-        } catch (ConversionException ce) {
-            throw ce;
-        } catch (org.apache.pdfbox.pdmodel.encryption.InvalidPasswordException e) {
-            throw new ConversionException("PASSWORD_REQUIRED: Password protected PDF");
-        } catch (IOException e) {
-            String m = e.getMessage() != null ? e.getMessage().toLowerCase() : "";
-            if (m.contains("password") || m.contains("encrypted")) {
-                throw new ConversionException("PASSWORD_REQUIRED: Password protected PDF");
-            }
-            throw new ConversionException("CORRUPTED_FILE: Could not read PDF: " + e.getMessage());
+            } catch (Exception ignored) {}
         }
     }
 
@@ -355,6 +449,20 @@ public class PdfBoxEngine implements ConversionEngine {
         CRC32 crc = new CRC32();
         crc.update(bytes);
         return crc.getValue();
+    }
+
+    private void convertOdpToImage(Path sourceOdp, Path targetImg, String format, ConversionOptions options) throws Exception {
+        if (jodConverterService != null && jodConverterService.isOfficeReady()) {
+            Path tempPdf = Files.createTempFile("odp-to-pdf-", ".pdf");
+            try {
+                jodConverterService.convert(sourceOdp, tempPdf, "pdf", options);
+                convertPdfToImage(tempPdf, targetImg, format, options);
+                return;
+            } finally {
+                Files.deleteIfExists(tempPdf);
+            }
+        }
+        com.code.acklet.converter.engine.doc.PresentationConversionAdapter.convertOdpToImage(sourceOdp, targetImg, format, options);
     }
 
     private void convertPptxToImage(Path sourcePptx, Path targetImg, String format, ConversionOptions options) throws Exception {

@@ -15,7 +15,9 @@ import {
   formatDisplayLabel,
   DOCUMENT_CONVERTER_CONFIG,
   TARGET_FORMAT_METADATA,
-  FALLBACK_TESTED_TARGETS
+  FALLBACK_TESTED_TARGETS,
+  normalizeTargetFormat,
+  filterAllowedTargetsForSource
 } from '../../converter.config';
 
 interface QualityPreset {
@@ -29,9 +31,10 @@ const QUALITY_PRESETS: QualityPreset[] = [
   { label: 'Best Quality 95%', value: 95 }
 ];
 
+const IMAGE_INPUT_FORMATS = new Set(['png', 'jpg', 'jpeg', 'webp', 'bmp', 'gif', 'tiff', 'heic', 'svg']);
 const IMAGE_OUTPUT_FORMATS = new Set(['png', 'jpg', 'jpeg', 'webp', 'bmp', 'gif', 'tiff', 'svg', 'avif']);
 const LOSSY_IMAGE_FORMATS = new Set(['jpg', 'jpeg', 'webp']);
-const DOCX_FAMILY_OUTPUTS = new Set(['docx', 'doc', 'pptx']);
+const DOCX_FAMILY_OUTPUTS = new Set(['docx', 'pptx']);
 const EMBEDDED_IMAGE_OUTPUTS = new Set(['docx', 'md', 'html', 'pptx']);
 
 @Component({
@@ -56,11 +59,11 @@ const EMBEDDED_IMAGE_OUTPUTS = new Set(['docx', 'md', 'html', 'pptx']);
               <label class="sidebar-section-label">CONVERT EACH FILE</label>
             </div>
 
-            <!-- Single "Apply to all" control above list when all selected files share one type -->
+            <!-- Single "Apply to all" control above list when multiple files share common targets (e.g. mixed images -> PDF/DOCX/PPTX) -->
             @if (allFilesShareType() && sharedTypeTargets().length > 0) {
               <div class="apply-all-control">
                 <div class="apply-all-header">
-                  <span class="apply-all-label">Apply to all ({{ sharedSourceType() | uppercase }})</span>
+                  <span class="apply-all-label">Apply to all ({{ sharedSourceType() ? (sharedSourceType() | uppercase) : 'Common' }})</span>
                 </div>
                 <div class="custom-dropdown-container" (click)="$event.stopPropagation()">
                   <button
@@ -162,6 +165,56 @@ const EMBEDDED_IMAGE_OUTPUTS = new Set(['docx', 'md', 'html', 'pptx']);
               }
             </div>
           </div>
+
+          @if (showImageCombinePrompt()) {
+            <div class="sidebar-section" id="section-image-combine-mode">
+              <div class="sidebar-section-header">
+                <label class="sidebar-section-label">MULTIPLE IMAGES</label>
+              </div>
+              <p class="combine-mode-question">All images in one file, or one per image?</p>
+              <div class="combine-mode-segmented" role="group" aria-label="Multiple images output mode">
+                <button
+                  type="button"
+                  class="page-size-pill"
+                  [class.is-active]="currentImageCombineMode() === 'per-image'"
+                  [attr.aria-pressed]="currentImageCombineMode() === 'per-image'"
+                  [disabled]="isConverting()"
+                  (click)="onImageCombineModeSelect('per-image')"
+                >One per image</button>
+                <button
+                  type="button"
+                  class="page-size-pill"
+                  [class.is-active]="currentImageCombineMode() === 'combine'"
+                  [attr.aria-pressed]="currentImageCombineMode() === 'combine'"
+                  [disabled]="isConverting()"
+                  (click)="onImageCombineModeSelect('combine')"
+                >All in one file</button>
+              </div>
+              @if (currentImageCombineMode() === 'combine') {
+                <p class="combine-mode-hint">Uses card order. Click &lt; &gt; on cards to reorder.</p>
+              }
+            </div>
+          }
+
+          @if (showImageToPdfPageSizeControl()) {
+            <div class="sidebar-section" id="section-pdf-page-size">
+              <div class="sidebar-section-header">
+                <label class="sidebar-section-label">PDF PAGE SIZE</label>
+              </div>
+              <div class="page-size-segmented" role="group" aria-label="PDF page size">
+                @for (sz of pdfPageSizeOptions; track sz.id) {
+                  <button
+                    type="button"
+                    class="page-size-pill"
+                    [class.is-active]="currentPdfPageSize() === sz.id"
+                    [attr.aria-pressed]="currentPdfPageSize() === sz.id"
+                    [disabled]="isConverting()"
+                    (click)="onPdfPageSizeChange(sz.id)"
+                  >{{ sz.label }}</button>
+                }
+              </div>
+            </div>
+          }
         }
 
       </div>
@@ -175,7 +228,11 @@ const EMBEDDED_IMAGE_OUTPUTS = new Set(['docx', 'md', 'html', 'pptx']);
             (click)="convert.emit()"
             [disabled]="!allFilesHaveValidTarget()"
           >
-            <span>Convert {{ files().length }} {{ files().length === 1 ? 'file' : 'files' }} &rarr;</span>
+            @if (showImageCombinePrompt() && currentImageCombineMode() === 'combine') {
+              <span>Combine {{ files().length }} into 1 file &rarr;</span>
+            } @else {
+              <span>Convert {{ files().length }} {{ files().length === 1 ? 'file' : 'files' }} &rarr;</span>
+            }
           </button>
         } @else if (isConverting()) {
           <button type="button" class="sidebar-primary-cta is-converting" disabled>
@@ -508,6 +565,8 @@ const EMBEDDED_IMAGE_OUTPUTS = new Set(['docx', 'md', 'html', 'pptx']);
     .file-row-format-icon.is-yaml { color: #7C3AED; }
     .file-row-format-icon.is-xml { color: #0284C7; }
     .file-row-format-icon.is-image { color: #8B5CF6; }
+    .file-row-format-icon.is-srt,
+    .file-row-format-icon.is-vtt { color: var(--tool-accent, #2563EB); }
     .file-row-format-icon.is-neutral { color: #64748B; }
 
     .file-target-select-wrap {
@@ -794,6 +853,80 @@ const EMBEDDED_IMAGE_OUTPUTS = new Set(['docx', 'md', 'html', 'pptx']);
 
     .reset-link-btn:hover {
       color: var(--tool-accent, #2563EB);
+    }
+
+    .page-size-segmented {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .combine-mode-segmented {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .combine-mode-question {
+      margin: 0 0 8px 0;
+      font-size: 12px;
+      font-weight: 500;
+      line-height: 1.35;
+      color: #334155;
+    }
+
+    :host-context([data-theme="dark"]) .combine-mode-question,
+    [data-theme="dark"] .combine-mode-question {
+      color: #CBD5E1;
+    }
+
+    .combine-mode-hint {
+      margin: 6px 0 0 0;
+      font-size: 11px;
+      line-height: 1.35;
+      color: #475569;
+    }
+
+    :host-context([data-theme="dark"]) .combine-mode-hint,
+    [data-theme="dark"] .combine-mode-hint {
+      color: #94A3B8;
+    }
+
+    .page-size-pill {
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid #CBD5E1;
+      background: #FFFFFF;
+      color: #1E293B;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+    }
+
+    :host-context([data-theme="dark"]) .page-size-pill,
+    [data-theme="dark"] .page-size-pill {
+      border-color: rgba(255, 255, 255, 0.14);
+      background: #27272A;
+      color: #E2E8F0;
+    }
+
+    .page-size-pill.is-active {
+      border-color: var(--tool-accent, #2563EB);
+      background: rgba(37, 99, 235, 0.1);
+      color: var(--tool-accent, #1D4ED8);
+    }
+
+    :host-context([data-theme="dark"]) .page-size-pill.is-active,
+    [data-theme="dark"] .page-size-pill.is-active {
+      border-color: #60A5FA;
+      background: rgba(59, 130, 246, 0.2);
+      color: #93C5FD;
+    }
+
+    .page-size-pill:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
     }
 
     .format-badge-recommended {
@@ -1731,11 +1864,13 @@ export class ConversionSettingsComponent {
   readonly isConverting = input<boolean>(false);
   readonly pageRangeError = input<string | null>(null);
   readonly zipDownloadUrl = input<string | null>(null);
+  readonly showImageCombinePrompt = input<boolean>(false);
 
   readonly optionsChange = output<ConversionOptions>();
   readonly convert = output<void>();
   readonly fileTargetChange = output<{ fileId: string; targetFormat: string }>();
   readonly applyTargetToAll = output<{ sourceFormat: string; targetFormat: string }>();
+  readonly imageCombineModeChange = output<'per-image' | 'combine'>();
 
   readonly qualityPresets = QUALITY_PRESETS;
   readonly fidelityOptions = DOCUMENT_CONVERTER_CONFIG.fidelityOptions;
@@ -1818,9 +1953,9 @@ export class ConversionSettingsComponent {
     return opts.resizeMode || (opts.resizeDimension ? 'maxWidth' : 'none');
   });
 
-  // Unique source formats among active files
+  // Unique source formats among active files (canonicalized so .jpg and .jpeg unify cleanly)
   readonly sourceFormats = computed<string[]>(() => {
-    return Array.from(new Set(this.files().map(f => f.sourceFormat.toLowerCase())));
+    return Array.from(new Set(this.files().map(f => normalizeTargetFormat(f.sourceFormat || ''))));
   });
 
   // Available common target formats for all selected inputs
@@ -1879,11 +2014,11 @@ export class ConversionSettingsComponent {
       const testedOutputs = Array.from(available);
       for (const target of testedOutputs) {
         const supportedByAll = sources.every(src =>
-          caps.some(c => c.inputType.toLowerCase() === src.toLowerCase() && c.outputType.toLowerCase() === target && (c.status === 'tested' || c.status === 'stable'))
+          caps.some(c => normalizeTargetFormat(c.inputType) === normalizeTargetFormat(src) && c.outputType.toLowerCase() === target && (c.status === 'tested' || c.status === 'stable'))
         );
         if (!supportedByAll) continue;
 
-        const primaryCap = caps.find(c => sources.includes(c.inputType.toLowerCase()) && c.outputType.toLowerCase() === target);
+        const primaryCap = caps.find(c => sources.includes(normalizeTargetFormat(c.inputType)) && c.outputType.toLowerCase() === target);
         const usage = primaryCap?.usage || primaryCap?.recommendationScore || 50;
         const isBeta = primaryCap?.tier === 'beta';
         const limitDesc = primaryCap?.limitDescription;
@@ -1913,6 +2048,28 @@ export class ConversionSettingsComponent {
   });
 
   // Section visibility conditions (shown only when at least one selected file needs that setting)
+  readonly currentImageCombineMode = computed<'per-image' | 'combine'>(() => {
+    return this.options().imageCombineMode === 'combine' ? 'combine' : 'per-image';
+  });
+
+  readonly pdfPageSizeOptions: { id: 'native' | 'a4' | 'letter'; label: string }[] = [
+    { id: 'native', label: 'Native size' },
+    { id: 'a4', label: 'A4' },
+    { id: 'letter', label: 'Letter' }
+  ];
+
+  readonly currentPdfPageSize = computed<'native' | 'a4' | 'letter'>(() => {
+    return this.options().pdfPageSize || 'native';
+  });
+
+  readonly showImageToPdfPageSizeControl = computed<boolean>(() => {
+    return this.files().some(f => {
+      const src = normalizeTargetFormat(f.sourceFormat || '');
+      const tgt = this.getFileTarget(f);
+      return IMAGE_INPUT_FORMATS.has(src) && tgt === 'pdf';
+    });
+  });
+
   readonly showQualityControl = computed<boolean>(() => {
     return this.files().some(f => LOSSY_IMAGE_FORMATS.has(this.getFileTarget(f)));
   });
@@ -1942,7 +2099,7 @@ export class ConversionSettingsComponent {
   });
 
   readonly showPageRangeControl = computed<boolean>(() => {
-    return this.files().some(f => ['pdf', 'docx', 'doc', 'pptx', 'ppt', 'odt'].includes((f.sourceFormat || '').toLowerCase()));
+    return this.files().some(f => ['pdf', 'docx', 'doc', 'pptx', 'ppt', 'odt', 'odp'].includes((f.sourceFormat || '').toLowerCase()));
   });
 
   readonly showOptionsSection = computed<boolean>(() => {
@@ -1961,17 +2118,17 @@ export class ConversionSettingsComponent {
   readonly testedTargetsBySource = computed<Record<string, { format: string; label: string; isRecommended: boolean; isBeta: boolean }[]>>(() => {
     const caps = this.capabilities();
     const map: Record<string, { format: string; label: string; isRecommended: boolean; isBeta: boolean }[]> = {};
-    const sources = Array.from(new Set(this.files().map(f => (f.sourceFormat || '').toLowerCase())));
+    const sources = Array.from(new Set(this.files().map(f => normalizeTargetFormat(f.sourceFormat || ''))));
 
     for (const src of sources) {
-      const matching = caps.filter(c => c.inputType.toLowerCase() === src && (c.status === 'tested' || c.status === 'stable'));
+      const matching = caps.filter(c => normalizeTargetFormat(c.inputType) === src && (c.status === 'tested' || c.status === 'stable'));
       let targetFormats: string[] = [];
       if (matching.length > 0) {
         targetFormats = Array.from(new Set(matching.map(c => c.outputType.toLowerCase())));
       } else if (FALLBACK_TESTED_TARGETS[src]) {
         targetFormats = FALLBACK_TESTED_TARGETS[src];
       }
-      targetFormats = targetFormats.filter(t => t !== src && !(src === 'docx' && t === 'doc'));
+      targetFormats = filterAllowedTargetsForSource(src, targetFormats);
 
       const recTarget = computeRecommendedTarget([src], targetFormats, caps) || targetFormats[0];
 
@@ -1992,19 +2149,19 @@ export class ConversionSettingsComponent {
   });
 
   getTestedTargetsForFile(file: FileJobItem): { format: string; label: string; isRecommended: boolean; isBeta: boolean }[] {
-    const src = (file.sourceFormat || '').toLowerCase();
+    const src = normalizeTargetFormat(file.sourceFormat || '');
     const cached = this.testedTargetsBySource()[src];
     if (cached) return cached;
 
     const caps = this.capabilities();
-    const matching = caps.filter(c => c.inputType.toLowerCase() === src && (c.status === 'tested' || c.status === 'stable'));
+    const matching = caps.filter(c => normalizeTargetFormat(c.inputType) === src && (c.status === 'tested' || c.status === 'stable'));
     let targetFormats: string[] = [];
     if (matching.length > 0) {
       targetFormats = Array.from(new Set(matching.map(c => c.outputType.toLowerCase())));
     } else if (FALLBACK_TESTED_TARGETS[src]) {
       targetFormats = FALLBACK_TESTED_TARGETS[src];
     }
-    targetFormats = targetFormats.filter(t => t !== src && !(src === 'docx' && t === 'doc'));
+    targetFormats = filterAllowedTargetsForSource(src, targetFormats);
 
     const recTarget = computeRecommendedTarget([src], targetFormats, caps) || targetFormats[0];
 
@@ -2040,19 +2197,34 @@ export class ConversionSettingsComponent {
   readonly allFilesShareType = computed<boolean>(() => {
     const list = this.files();
     if (list.length <= 1) return false;
-    const first = (list[0].sourceFormat || '').toLowerCase();
-    return list.every(f => (f.sourceFormat || '').toLowerCase() === first);
+    return this.availableTargetFormats().length > 0;
   });
 
   readonly sharedSourceType = computed<string>(() => {
     const list = this.files();
-    return list.length > 0 ? (list[0].sourceFormat || '').toLowerCase() : '';
+    if (list.length === 0) return '';
+    const first = normalizeTargetFormat(list[0].sourceFormat || '');
+    return list.every(f => normalizeTargetFormat(f.sourceFormat || '') === first) ? first : '';
   });
 
   readonly sharedTypeTargets = computed<{ format: string; label: string; isRecommended: boolean; isBeta: boolean }[]>(() => {
     const list = this.files();
     if (list.length === 0) return [];
-    return this.getTestedTargetsForFile(list[0]);
+    const exactSource = this.sharedSourceType();
+    if (exactSource) {
+      return this.getTestedTargetsForFile(list[0]);
+    }
+    const common = computeCommonTestedTargets(this.sourceFormats(), this.capabilities());
+    const recTarget = computeRecommendedTarget(this.sourceFormats(), common, this.capabilities()) || common[0];
+    return common.map(fmt => {
+      const meta = TARGET_FORMAT_METADATA[fmt];
+      return {
+        format: fmt,
+        label: meta ? meta.label : `${fmt.toUpperCase()} (.${fmt})`,
+        isRecommended: fmt === recTarget,
+        isBeta: false
+      };
+    });
   });
 
   readonly openDropdownId = signal<string | null>(null);
@@ -2139,12 +2311,13 @@ export class ConversionSettingsComponent {
     if (fmt === 'json') return 'file-braces';
     if (fmt === 'html' || fmt === 'htm') return 'code-xml';
     if (fmt === 'yaml' || fmt === 'yml') return 'file-sliders';
-    if (['doc', 'docs', 'docx'].includes(fmt)) return 'file-text';
     if (['xlsx', 'xls', 'ods', 'csv', 'tsv', 'excel'].includes(fmt)) return 'file-spreadsheet';
-    if (['pptx', 'ppt', 'odp', 'powerpoint'].includes(fmt)) return 'presentation';
-    if (['pdf', 'txt', 'odt', 'rtf', 'md', 'markdown'].includes(fmt)) return 'file-text';
+    if (fmt === 'odp') return 'presentation';
     if (['png', 'jpg', 'jpeg', 'webp', 'bmp', 'tiff', 'svg', 'avif', 'heic', 'ico', 'gif'].includes(fmt)) return 'image';
     if (fmt === 'xml') return 'file-code';
+    if (fmt === 'gpx') return 'land-plot';
+    if (fmt === 'kml') return 'earth';
+    if (['doc', 'docs', 'docx', 'word', 'pdf', 'txt', 'md', 'markdown', 'ppt', 'pptx', 'powerpoint', 'odt', 'rtf', 'srt', 'vtt', 'vcf', 'epub', 'geojson', 'ics'].includes(fmt)) return fmt;
     return 'file';
   }
 
@@ -2153,12 +2326,15 @@ export class ConversionSettingsComponent {
     if (fmt === 'pdf') return 'is-pdf';
     if (['xlsx', 'xls', 'ods', 'csv', 'tsv', 'excel'].includes(fmt)) return 'is-sheet';
     if (['pptx', 'ppt', 'odp', 'powerpoint'].includes(fmt)) return 'is-presentation';
-    if (['docx', 'doc', 'odt', 'rtf', 'txt', 'word'].includes(fmt)) return 'is-doc';
+    if (['docx', 'doc', 'odt', 'rtf', 'txt', 'epub', 'word'].includes(fmt)) return 'is-doc';
     if (['md', 'markdown'].includes(fmt)) return 'is-markdown';
-    if (fmt === 'json') return 'is-json';
+    if (fmt === 'json' || fmt === 'geojson') return 'is-json';
     if (fmt === 'html' || fmt === 'htm') return 'is-html';
-    if (fmt === 'yaml' || fmt === 'yml') return 'is-yaml';
-    if (fmt === 'xml') return 'is-xml';
+    if (fmt === 'yaml' || fmt === 'yml' || fmt === 'ics') return 'is-yaml';
+    if (fmt === 'xml' || fmt === 'vcf') return 'is-xml';
+    if (fmt === 'gpx' || fmt === 'kml') return 'is-geo';
+    if (fmt === 'srt') return 'is-srt';
+    if (fmt === 'vtt') return 'is-vtt';
     if (['png', 'jpg', 'jpeg', 'webp', 'bmp', 'gif', 'tiff', 'svg', 'avif', 'heic'].includes(fmt)) return 'is-image';
     return 'is-neutral';
   }
@@ -2386,5 +2562,16 @@ export class ConversionSettingsComponent {
       ...this.options(),
       deliveryMode: val
     });
+  }
+
+  onPdfPageSizeChange(size: 'native' | 'a4' | 'letter'): void {
+    this.optionsChange.emit({
+      ...this.options(),
+      pdfPageSize: size
+    });
+  }
+
+  onImageCombineModeSelect(mode: 'per-image' | 'combine'): void {
+    this.imageCombineModeChange.emit(mode);
   }
 }

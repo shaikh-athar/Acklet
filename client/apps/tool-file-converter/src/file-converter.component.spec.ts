@@ -162,14 +162,14 @@ describe('FileConverterComponent Unit Tests', () => {
       expect(component.dynamicHeading()).toBe('Images to WebP');
     });
 
-    it('returns "Images to PNG", "Images to JPG", "Images to PDF", "Images to BMP" respectively', () => {
+    it('returns "Images to PNG", "Images to JPG", "Images to WebP", "Images to BMP" respectively', () => {
       const component = createComponent();
       engine.jobs.set([
         {
           id: '1',
           fileName: 'test1.jpg',
           detectedFormat: { category: 'image', format: 'jpg' },
-          availableOutputs: [{ format: 'png' }, { format: 'jpg' }, { format: 'pdf' }, { format: 'bmp' }]
+          availableOutputs: [{ format: 'png' }, { format: 'jpg' }, { format: 'webp' }, { format: 'bmp' }]
         } as any
       ]);
 
@@ -179,8 +179,8 @@ describe('FileConverterComponent Unit Tests', () => {
       engine.setBatchTargetFormat('jpg');
       expect(component.dynamicHeading()).toBe('Images to JPG');
 
-      engine.setBatchTargetFormat('pdf');
-      expect(component.dynamicHeading()).toBe('Images to PDF');
+      engine.setBatchTargetFormat('webp');
+      expect(component.dynamicHeading()).toBe('Images to WebP');
 
       engine.setBatchTargetFormat('bmp');
       expect(component.dynamicHeading()).toBe('Images to BMP');

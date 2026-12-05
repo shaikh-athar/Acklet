@@ -2,7 +2,7 @@
 // apps/tool-file-converter/src/components/document-converter/file-card.component.spec.ts
 import '@angular/compiler';
 import { describe, it, expect } from 'vitest';
-import { createEnvironmentInjector, runInInjectionContext } from '@angular/core';
+import { createEnvironmentInjector, runInInjectionContext, signal } from '@angular/core';
 import { FileCardComponent } from './file-card.component';
 import { FileJobItem } from '../../converter.models';
 import { TS_ICON_MAP } from '@acklet/tool-shell';
@@ -64,20 +64,23 @@ describe('FileCardComponent - Format Icons Mapping', () => {
     });
   });
 
-  it('maps doc and docs to file-text Lucide icon', () => {
+  it('maps word/doc/docs/docx to custom word SVG icons', () => {
     withComponent((comp) => {
       (comp as any).file = () => createMockJob({ sourceFormat: 'doc', originalFileName: 'document.doc' });
 
-      expect(comp.getHeaderIconName()).toBe('file-text');
-      expect(comp.getCenterIconName()).toBe('file-text');
+      expect(comp.getHeaderIconName()).toBe('doc');
+      expect(comp.getCenterIconName()).toBe('doc');
       expect(comp.getFormatColorClass()).toBe('is-doc');
 
       (comp as any).file = () => createMockJob({ sourceFormat: 'docs', originalFileName: 'document.docs' });
-      expect(comp.getHeaderIconName()).toBe('file-text');
+      expect(comp.getHeaderIconName()).toBe('docs');
+
+      (comp as any).file = () => createMockJob({ sourceFormat: 'docx', originalFileName: 'document.docx' });
+      expect(comp.getHeaderIconName()).toBe('docx');
     });
   });
 
-  it('maps spreadsheets, presentation, markdown to correct icon identifiers', () => {
+  it('maps spreadsheets, presentation, markdown, pdf, txt to correct icon identifiers', () => {
     withComponent((comp) => {
       (comp as any).file = () => createMockJob({ sourceFormat: 'xlsx', originalFileName: 'sheet.xlsx' });
       expect(comp.getHeaderIconName()).toBe('file-spreadsheet');
@@ -86,10 +89,19 @@ describe('FileCardComponent - Format Icons Mapping', () => {
       expect(comp.getHeaderIconName()).toBe('file-spreadsheet');
 
       (comp as any).file = () => createMockJob({ sourceFormat: 'pptx', originalFileName: 'slides.pptx' });
-      expect(comp.getHeaderIconName()).toBe('presentation');
+      expect(comp.getHeaderIconName()).toBe('pptx');
+
+      (comp as any).file = () => createMockJob({ sourceFormat: 'ppt', originalFileName: 'slides.ppt' });
+      expect(comp.getHeaderIconName()).toBe('ppt');
 
       (comp as any).file = () => createMockJob({ sourceFormat: 'md', originalFileName: 'readme.md' });
-      expect(comp.getHeaderIconName()).toBe('file-text');
+      expect(comp.getHeaderIconName()).toBe('md');
+
+      (comp as any).file = () => createMockJob({ sourceFormat: 'txt', originalFileName: 'notes.txt' });
+      expect(comp.getHeaderIconName()).toBe('txt');
+
+      (comp as any).file = () => createMockJob({ sourceFormat: 'pdf', originalFileName: 'report.pdf' });
+      expect(comp.getHeaderIconName()).toBe('pdf');
     });
   });
 
@@ -112,8 +124,10 @@ describe('FileCardComponent - Format Icons Mapping', () => {
 
     expect(TS_ICON_MAP['csv'].customSrc).toBeDefined();
     expect(TS_ICON_MAP['excel'].customSrc).toBeDefined();
-    expect(TS_ICON_MAP['powerpoint'].customSrc).toBeDefined();
-    expect(TS_ICON_MAP['markdown'].customSrc).toBeDefined();
+    for (const fmtKey of ['powerpoint', 'pptx', 'ppt', 'markdown', 'md', 'pdf', 'txt', 'word', 'doc', 'docs', 'docx']) {
+      expect(TS_ICON_MAP[fmtKey]?.customSrc).toContain('data:image/svg+xml;base64,');
+      expect(TS_ICON_MAP[fmtKey]?.svgPaths?.paths.length).toBeGreaterThan(0);
+    }
   });
 });
 
@@ -192,5 +206,94 @@ describe('FileCardComponent - Output Screen Preview and Actions (Part 2 & 3)', (
     expect(src).toContain('(click)="$event.stopPropagation(); onSaveClick()"');
     expect(src).toContain('(click)="$event.stopPropagation(); convertAgain.emit(file().fileId)"');
     expect(src).toContain('(click)="$event.stopPropagation(); shareCardItem($event)"');
+  });
+
+  it('uses custom srt/vtt icons and accent classes on tiles', () => {
+    withComponent((comp) => {
+      (comp as any).file = () => createMockJob({ sourceFormat: 'srt', originalFileName: 'captions.srt' });
+      expect(comp.getHeaderIconName()).toBe('srt');
+      expect(comp.getCenterIconName()).toBe('srt');
+      expect(comp.getFormatColorClass()).toBe('is-srt');
+
+      (comp as any).file = () => createMockJob({ sourceFormat: 'vtt', originalFileName: 'captions.vtt' });
+      expect(comp.getHeaderIconName()).toBe('vtt');
+      expect(comp.getCenterIconName()).toBe('vtt');
+      expect(comp.getFormatColorClass()).toBe('is-vtt');
+
+      (comp as any).file = () => createMockJob({ sourceFormat: 'odt', originalFileName: 'notes.odt' });
+      expect(comp.getHeaderIconName()).toBe('odt');
+      expect(comp.getCenterIconName()).toBe('odt');
+      expect(comp.getFormatColorClass()).toBe('is-doc');
+
+      (comp as any).file = () => createMockJob({ sourceFormat: 'rtf', originalFileName: 'notes.rtf' });
+      expect(comp.getHeaderIconName()).toBe('rtf');
+      expect(comp.getCenterIconName()).toBe('rtf');
+      expect(comp.getFormatColorClass()).toBe('is-doc');
+
+      (comp as any).file = () => createMockJob({ sourceFormat: 'epub', originalFileName: 'book.epub' });
+      expect(comp.getHeaderIconName()).toBe('epub');
+      expect(comp.getCenterIconName()).toBe('epub');
+      expect(comp.getFormatColorClass()).toBe('is-doc');
+    });
+
+    const src = require('node:fs').readFileSync(require('node:path').resolve(__dirname, 'file-card.component.ts'), 'utf-8');
+    expect(src).toContain('.header-format-icon.is-srt');
+    expect(src).toContain('.header-format-icon.is-vtt');
+    expect(src).toContain('.doc-icon-wrap.is-srt');
+    expect(src).toContain('.doc-icon-wrap.is-vtt');
+    expect(src).toContain('class="header-filename"');
+    expect(src).toContain('(click)="$event.stopPropagation(); startNameEdit()"');
+  });
+
+  it('shows format-specific post-conversion action strip strictly for validated ics, vcf, and geojson outputs', () => {
+    withComponent((comp) => {
+      const fileSig = signal(createMockJob({ fileId: 'f-ics', targetFormat: 'ics', status: 'ready', convertedSizeBytes: 512 }));
+      const inspSig = signal<any>(null);
+      (comp as any).isOutputScreen = () => true;
+      (comp as any).file = fileSig;
+      (comp as any).postInspection = inspSig;
+
+      expect(comp.postActionFormat()).toBe('ics');
+      expect(comp.postActionLabel()).toBe('Add to Google Calendar');
+      expect(comp.postActionIcon()).toBe('google-calendar');
+
+      // Disabled / does not emit when unvalidated or invalid
+      let emitted = 0;
+      comp.postAction.subscribe(() => { emitted++; });
+      comp.onPostActionClick();
+      expect(emitted).toBe(0);
+
+      inspSig.set({ valid: true, status: 'valid', recordCount: 2, recordNounSingular: 'event', recordNounPlural: 'events' });
+      expect(comp.postValidationBadge()).toBe('2 events');
+      comp.onPostActionClick();
+      expect(emitted).toBe(1);
+
+      fileSig.set(createMockJob({ fileId: 'f-vcf', targetFormat: 'vcf', status: 'ready', convertedSizeBytes: 512 }));
+      expect(comp.postActionFormat()).toBe('vcf');
+      expect(comp.postActionLabel()).toBe('Import Contacts');
+      expect(comp.postActionIcon()).toBe('google-contacts');
+
+      fileSig.set(createMockJob({ fileId: 'f-geo', targetFormat: 'geojson', status: 'ready', convertedSizeBytes: 512 }));
+      expect(comp.postActionFormat()).toBe('geojson');
+      expect(comp.postActionLabel()).toBe('View Locations');
+      expect(comp.postActionIcon()).toBe('google-maps');
+
+      for (const nonActionFmt of ['pdf', 'docx', 'xlsx', 'json', 'yaml', 'xml']) {
+        fileSig.set(createMockJob({ targetFormat: nonActionFmt, status: 'ready', convertedSizeBytes: 512 }));
+        expect(comp.postActionFormat()).toBeNull();
+      }
+    });
+  });
+
+  it('keeps permanent subtitle validation codes and omits SHA-256 hash badges from card and preview markup', () => {
+    const cardSrc = require('node:fs').readFileSync(require('node:path').resolve(__dirname, 'file-card.component.ts'), 'utf-8');
+    const previewHtml = require('node:fs').readFileSync(require('node:path').resolve(__dirname, '../../converter.component.html'), 'utf-8');
+    expect(cardSrc).not.toContain('data-testid="card-file-hash"');
+    expect(cardSrc).not.toContain('sha256:');
+    expect(cardSrc).not.toContain('shortHash');
+    expect(previewHtml).not.toContain('data-testid="preview-source-hash"');
+    expect(previewHtml).not.toContain('sha256:');
+    expect(cardSrc).toContain('INVALID_WEBVTT');
+    expect(cardSrc).toContain('INVALID_SUBTITLE_FORMAT');
   });
 });

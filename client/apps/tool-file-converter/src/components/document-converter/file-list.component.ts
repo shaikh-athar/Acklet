@@ -116,16 +116,20 @@ import { FileCardComponent } from './file-card.component';
 
       <!-- Gallery Grid of File Cards -->
       <div class="image-gallery-grid" role="list">
-        @for (file of files(); track file.fileId) {
+        @for (file of files(); track file.fileId; let idx = $index) {
           <app-file-card
             [file]="file"
             [isOutputScreen]="isOutputScreen()"
+            [positionIndex]="idx"
+            [totalCount]="files().length"
+            [showReorder]="showReorderControls()"
             (remove)="remove.emit($event)"
             (retry)="retry.emit($event)"
             (changeFormat)="changeFormat.emit($event)"
             (convert)="convertSingle.emit($event)"
             (customize)="customize.emit($event)"
             (rename)="rename.emit($event)"
+            (move)="reorderFile.emit($event)"
             (preview)="preview.emit($event)"
             (save)="save.emit($event)"
             (share)="share.emit($event)"
@@ -741,7 +745,9 @@ export class FileListComponent implements AfterViewInit, OnDestroy {
   readonly convertSingle = output<string>();
   readonly customize = output<string>();
   readonly clear = output<void>();
+  readonly showReorderControls = input<boolean>(false);
   readonly rename = output<{ fileId: string; newBaseName: string }>();
+  readonly reorderFile = output<{ fileId: string; direction: 'up' | 'down' }>();
   readonly preview = output<string>();
   readonly save = output<string>();
   readonly share = output<string>();
@@ -815,15 +821,6 @@ export class FileListComponent implements AfterViewInit, OnDestroy {
       tooltip: 'Coming soon',
       logo: SOURCE_ICONS.dropbox,
       icon: 'folder-up',
-      isConfigured: false
-    },
-    {
-      id: 'onedrive',
-      label: 'OneDrive',
-      ariaLabel: 'Add from OneDrive',
-      tooltip: 'Coming soon',
-      logo: SOURCE_ICONS.oneDrive,
-      icon: 'cloud',
       isConfigured: false
     },
     {

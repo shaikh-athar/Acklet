@@ -11,6 +11,7 @@ import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.Duration;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -68,7 +69,7 @@ public class PlatformOpenController {
                 ok = false;
             }
         }
-        String safePlatform = "google".equalsIgnoreCase(platform) ? "google" : "microsoft";
+        String safePlatform = "google".equalsIgnoreCase(platform) ? "google" : "unsupported";
         String html = "<!doctype html><html><head><meta charset=\"utf-8\"><title>Connecting...</title></head>"
                 + "<body><p>" + (ok ? "Connected. Returning to Acklet..." : "Authorization was cancelled.") + "</p>"
                 + "<script>"
@@ -122,23 +123,26 @@ public class PlatformOpenController {
     }
 
     private String getOrCreateSessionId(HttpServletRequest request, HttpServletResponse response) {
+        String existing = null;
         if (request != null && request.getCookies() != null) {
             for (Cookie c : request.getCookies()) {
                 if (SESSION_COOKIE.equals(c.getName()) && c.getValue() != null && !c.getValue().isBlank()) {
-                    return c.getValue();
+                    existing = c.getValue();
+                    break;
                 }
             }
         }
-        String newSession = UUID.randomUUID().toString();
+        String sessionId = (existing != null) ? existing : UUID.randomUUID().toString();
         if (response != null) {
-            ResponseCookie cookie = ResponseCookie.from(SESSION_COOKIE, newSession)
+            Duration ttl = platformOpenService.getSessionCookieTtl();
+            ResponseCookie cookie = ResponseCookie.from(SESSION_COOKIE, sessionId)
                     .httpOnly(true)
                     .sameSite("Lax")
                     .path("/")
-                    .maxAge(3600)
+                    .maxAge(ttl)
                     .build();
             response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
         }
-        return newSession;
+        return sessionId;
     }
 }

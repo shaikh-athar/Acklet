@@ -1,0 +1,291 @@
+{
+  "prodid": "-//Acklet//Calendar Test Scenarios//EN",
+  "version": "2.0",
+  "method": "PUBLISH",
+  "timezones": [
+    {
+      "tzid": "Asia/Kolkata",
+      "standard": [
+        {
+          "tzoffsetfrom": "+0530",
+          "tzoffsetto": "+0530",
+          "tzname": "IST",
+          "dtstart": "1970-01-01T00:00:00",
+          "rrule": null,
+          "raw_properties": {}
+        }
+      ],
+      "daylight": [],
+      "raw_properties": {
+        "x-lic-location": "Asia/Kolkata"
+      }
+    }
+  ],
+  "raw_properties": {
+    "calscale": "GREGORIAN",
+    "x-wr-timezone": "Asia/Kolkata"
+  },
+  "events": [
+    {
+      "type": "VEVENT",
+      "uid": "evt-sync-001@acklet.example",
+      "series_uid": null,
+      "recurrence_id": null,
+      "original_start": null,
+      "moved_start": null,
+      "summary": "Q2 Launch, Review; Architecture & Ops",
+      "start": "2026-06-01T09:30:00",
+      "end": "2026-06-01T10:30:00",
+      "end_exclusive": null,
+      "end_inclusive": null,
+      "all_day": false,
+      "timezone": "Asia/Kolkata",
+      "utc_offset": "+05:30",
+      "floating": false,
+      "due": null,
+      "priority": null,
+      "percent_complete": null,
+      "location": "Ahmedabad, Room 4B",
+      "description": "Agenda item 1: Release readiness\nAgenda item 2: Folded correctly and this continues with \"quoted\" notes, C:\\docs\\plan and Unicode check.",
+      "status": "CONFIRMED",
+      "organizer": {
+        "email": "arjun@acklet.example",
+        "cn": "Arjun Patel"
+      },
+      "attendees": [
+        {
+          "email": "priya@acklet.example",
+          "cn": "Priya Nair",
+          "role": "REQ-PARTICIPANT",
+          "partstat": "ACCEPTED"
+        },
+        {
+          "email": "rahul@acklet.example",
+          "cn": "Rahul Sharma",
+          "role": null,
+          "partstat": null
+        }
+      ],
+      "rrule": null,
+      "exdates": [],
+      "alarms": [
+        {
+          "action": "DISPLAY",
+          "trigger": "-PT15M",
+          "description": "Reminder",
+          "raw_properties": {}
+        }
+      ],
+      "categories": [
+        "Work",
+        "Launch"
+      ],
+      "dtstamp": "2026-05-20T08:00:00Z",
+      "raw_properties": {
+        "dtstamp": "2026-05-20T08:00:00Z",
+        "x-conference": "meet.acklet.example/q2"
+      }
+    },
+    {
+      "type": "VEVENT",
+      "uid": "evt-allday-002@acklet.example",
+      "series_uid": null,
+      "recurrence_id": null,
+      "original_start": null,
+      "moved_start": null,
+      "summary": "पटेल Rahul — ગુજરાતી தமிழ் हिंदी العربية 中文 🎉",
+      "start": "2026-04-03",
+      "end": "2026-04-04",
+      "end_exclusive": true,
+      "end_inclusive": "2026-04-03",
+      "all_day": true,
+      "timezone": null,
+      "utc_offset": null,
+      "floating": false,
+      "due": null,
+      "priority": null,
+      "percent_complete": null,
+      "location": "Online",
+      "description": "Multilingual all-day celebration.",
+      "status": "CONFIRMED",
+      "organizer": null,
+      "attendees": [],
+      "rrule": null,
+      "exdates": [],
+      "alarms": [],
+      "categories": null,
+      "dtstamp": "2026-03-01T09:00:00Z",
+      "raw_properties": {
+        "dtstamp": "2026-03-01T09:00:00Z"
+      }
+    },
+    {
+      "type": "VEVENT",
+      "uid": "recurring-standup@acklet.example",
+      "series_uid": "recurring-standup@acklet.example",
+      "recurrence_id": null,
+      "original_start": null,
+      "moved_start": null,
+      "summary": "Daily Engineering Standup",
+      "start": "2026-06-01T09:00:00Z",
+      "end": "2026-06-01T09:15:00Z",
+      "end_exclusive": null,
+      "end_inclusive": null,
+      "all_day": false,
+      "timezone": "UTC",
+      "utc_offset": "+00:00",
+      "floating": false,
+      "due": null,
+      "priority": null,
+      "percent_complete": null,
+      "location": null,
+      "description": null,
+      "status": "CONFIRMED",
+      "organizer": null,
+      "attendees": [],
+      "rrule": "FREQ=WEEKLY;BYDAY=MO,WE;COUNT=5",
+      "exdates": [
+        "2026-06-08T09:00:00Z",
+        "2026-06-15T09:00:00Z"
+      ],
+      "alarms": [],
+      "categories": null,
+      "dtstamp": "2026-05-25T07:00:00Z",
+      "raw_properties": {
+        "dtstamp": "2026-05-25T07:00:00Z"
+      }
+    },
+    {
+      "type": "VEVENT",
+      "uid": "recurring-standup@acklet.example",
+      "series_uid": "recurring-standup@acklet.example",
+      "recurrence_id": "2026-06-10T09:00:00Z",
+      "original_start": "2026-06-10T09:00:00Z",
+      "moved_start": "2026-06-10T11:00:00Z",
+      "summary": "Rescheduled Engineering Standup",
+      "start": "2026-06-10T11:00:00Z",
+      "end": "2026-06-10T11:30:00Z",
+      "end_exclusive": null,
+      "end_inclusive": null,
+      "all_day": false,
+      "timezone": "UTC",
+      "utc_offset": "+00:00",
+      "floating": false,
+      "due": null,
+      "priority": null,
+      "percent_complete": null,
+      "location": null,
+      "description": null,
+      "status": "CONFIRMED",
+      "organizer": null,
+      "attendees": [],
+      "rrule": null,
+      "exdates": [],
+      "alarms": [],
+      "categories": null,
+      "dtstamp": "2026-06-05T10:00:00Z",
+      "raw_properties": {
+        "dtstamp": "2026-06-05T10:00:00Z"
+      }
+    },
+    {
+      "type": "VEVENT",
+      "uid": "evt-cancelled-003@acklet.example",
+      "series_uid": null,
+      "recurrence_id": null,
+      "original_start": null,
+      "moved_start": null,
+      "summary": "Deprecated Vendor Call",
+      "start": "2026-06-12T14:00:00Z",
+      "end": "2026-06-12T15:00:00Z",
+      "end_exclusive": null,
+      "end_inclusive": null,
+      "all_day": false,
+      "timezone": "UTC",
+      "utc_offset": "+00:00",
+      "floating": false,
+      "due": null,
+      "priority": null,
+      "percent_complete": null,
+      "location": null,
+      "description": null,
+      "status": "CANCELLED",
+      "organizer": null,
+      "attendees": [],
+      "rrule": null,
+      "exdates": [],
+      "alarms": [],
+      "categories": null,
+      "dtstamp": "2026-06-10T12:00:00Z",
+      "raw_properties": {
+        "dtstamp": "2026-06-10T12:00:00Z"
+      }
+    },
+    {
+      "type": "VEVENT",
+      "uid": "evt-empty-summary-004@acklet.example",
+      "series_uid": null,
+      "recurrence_id": null,
+      "original_start": null,
+      "moved_start": null,
+      "summary": null,
+      "start": "2026-06-14T08:00:00",
+      "end": null,
+      "end_exclusive": null,
+      "end_inclusive": null,
+      "all_day": false,
+      "timezone": null,
+      "utc_offset": null,
+      "floating": true,
+      "due": null,
+      "priority": null,
+      "percent_complete": null,
+      "location": null,
+      "description": "Floating local time event with blank summary and no DTEND.",
+      "status": "TENTATIVE",
+      "organizer": null,
+      "attendees": [],
+      "rrule": null,
+      "exdates": [],
+      "alarms": [],
+      "categories": null,
+      "dtstamp": "2026-06-12T08:00:00Z",
+      "raw_properties": {
+        "dtstamp": "2026-06-12T08:00:00Z"
+      }
+    },
+    {
+      "type": "VTODO",
+      "uid": "todo-release-005@acklet.example",
+      "series_uid": null,
+      "recurrence_id": null,
+      "original_start": null,
+      "moved_start": null,
+      "summary": "Publish Release Notes",
+      "start": "2026-06-20T10:00:00Z",
+      "end": null,
+      "end_exclusive": null,
+      "end_inclusive": null,
+      "all_day": false,
+      "timezone": "UTC",
+      "utc_offset": "+00:00",
+      "floating": false,
+      "due": "2026-06-22T18:00:00Z",
+      "priority": 1,
+      "percent_complete": 50,
+      "location": null,
+      "description": "Verify CSV, JSON; and UTF-8 outputs.",
+      "status": "NEEDS-ACTION",
+      "organizer": null,
+      "attendees": [],
+      "rrule": null,
+      "exdates": [],
+      "alarms": [],
+      "categories": null,
+      "dtstamp": "2026-06-19T09:00:00Z",
+      "raw_properties": {
+        "dtstamp": "2026-06-19T09:00:00Z"
+      }
+    }
+  ]
+}
