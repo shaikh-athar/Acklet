@@ -189,6 +189,20 @@ export const routes: Routes = [
     title: 'Watermark Remover — AI Image Cleaner | Acklet'
   },
   { path: 'tools/watermark', redirectTo: 'tools/watermark-remover', pathMatch: 'full' },
+  {
+    path: 'passport-photo',
+    loadComponent: () => import('../../apps/tool-passport-photo/src/app/app.component').then(m => m.AppComponent),
+    title: 'Passport & ID Photo Resizer — Acklet'
+  },
+  { path: 'passport', redirectTo: 'passport-photo', pathMatch: 'full' },
+  { path: 'passport-resizer', redirectTo: 'passport-photo', pathMatch: 'full' },
+  {
+    path: 'tools/passport-photo',
+    loadComponent: () => import('../../apps/tool-passport-photo/src/app/app.component').then(m => m.AppComponent),
+    title: 'Passport & ID Photo Resizer — Acklet'
+  },
+  { path: 'tools/passport', redirectTo: 'tools/passport-photo', pathMatch: 'full' },
+  { path: 'tools/passport-resizer', redirectTo: 'tools/passport-photo', pathMatch: 'full' },
 
   // --- Public Pages under main header/navbar layout ---
   {
