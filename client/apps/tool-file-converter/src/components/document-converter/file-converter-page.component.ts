@@ -2,7 +2,7 @@
 import { Component, ChangeDetectionStrategy, signal, computed, inject, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Subscription } from 'rxjs';
-import { TsIconComponent } from '@acklet/tool-shell';
+import { TsIconComponent, TsErrorBannerComponent } from '@acklet/tool-shell';
 import { FileJobItem, FileItemStatus, ConversionOptions, BatchJob } from '../../converter.models';
 import { ConverterApiService } from '../../converter.service';
 import { DOCUMENT_CONVERTER_CONFIG } from '../../converter.config';
@@ -16,6 +16,7 @@ import { ConversionSettingsComponent } from './conversion-settings.component';
   imports: [
     CommonModule,
     TsIconComponent,
+    TsErrorBannerComponent,
     FileDropZoneComponent,
     FileListComponent,
     ConversionSettingsComponent
@@ -40,18 +41,11 @@ import { ConversionSettingsComponent } from './conversion-settings.component';
 
       <!-- Calm Alert Notification (Validation / Error messages) -->
       @if (notification(); as note) {
-        <div class="calm-alert" role="alert" aria-live="polite">
-          <ts-icon name="info" [size]="16" class="alert-icon" />
-          <span class="alert-text">{{ note }}</span>
-          <button
-            type="button"
-            class="alert-dismiss"
-            (click)="notification.set(null)"
-            aria-label="Dismiss notification"
-          >
-            <ts-icon name="x" [size]="16" />
-          </button>
-        </div>
+        <ts-error-banner
+          variant="info"
+          [message]="note"
+          (dismiss)="notification.set(null)"
+        />
       }
 
       <!-- Screen State Switching -->

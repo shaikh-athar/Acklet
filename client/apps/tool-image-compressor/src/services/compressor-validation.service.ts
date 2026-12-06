@@ -1,5 +1,6 @@
 // apps/tool-image-compressor/src/services/compressor-validation.service.ts
 import { Injectable, inject } from '@angular/core';
+import { getFileFingerprint as sharedFileFingerprint } from '@acklet/shared';
 import {
   FormatCapabilities,
   ImageItem,
@@ -48,7 +49,7 @@ export class CompressorValidationService {
    * Generates a unique deduplication key for a file.
    */
   getFileFingerprint(file: File): string {
-    return `${file.name}__${file.size}__${file.lastModified}`;
+    return sharedFileFingerprint(file);
   }
 
   /**

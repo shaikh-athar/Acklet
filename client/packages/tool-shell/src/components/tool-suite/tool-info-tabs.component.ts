@@ -1,0 +1,392 @@
+// packages/tool-shell/src/components/tool-suite/tool-info-tabs.component.ts
+import { Component, ChangeDetectionStrategy, computed, input } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { ToolRegistryItem, getAllTools } from '@acklet/tool-registry';
+import { getToolUrl } from '@acklet/shared';
+import { HlmBadgeImports } from '../../helm/badge';
+import { HlmItemImports } from '../../helm/item';
+import { TsIconComponent } from '../icon/ts-icon.component';
+import { TsFaqComponent } from '../primitive/ts-faq.component';
+import { ToolAdSlotComponent } from '../ad-slot/tool-ad-slot.component';
+
+export type ToolInfoTabId = 'tool' | 'about' | 'how-to-use' | 'faq' | 'related';
+
+@Component({
+  selector: 'ts-tool-info-tabs',
+  standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [
+    CommonModule,
+    HlmBadgeImports,
+    HlmItemImports,
+    TsIconComponent,
+    TsFaqComponent,
+    ToolAdSlotComponent
+  ],
+  template: `
+    @if (tool(); as currentTool) {
+      <div class="ts-info-tabs-root">
+        <!-- 1. About & Features Section (with ad slots between paragraphs/sections) -->
+        @if (showSection('about') && (aboutParagraphs().length > 0 || (currentTool.features && currentTool.features.length > 0))) {
+          <section
+            id="about"
+            class="ts-info-section"
+            [class.is-highlighted]="activeTab() === 'about'"
+            [attr.aria-label]="'About ' + currentTool.name"
+          >
+            <h2 class="ts-info-title">About {{ currentTool.name }}</h2>
+
+            @if (aboutParagraphs().length > 0) {
+              <div class="ts-about-paragraphs">
+                @for (paragraph of aboutParagraphs(); track paragraph; let idx = $index) {
+                  <p class="ts-about-paragraph">{{ paragraph }}</p>
+                  @if (idx === 0 && aboutParagraphs().length > 1) {
+                    <ts-ad-slot placement="in-content-1" size="responsive" />
+                  }
+                }
+              </div>
+            }
+
+            @if (currentTool.features && currentTool.features.length > 0) {
+              <div class="ts-features-block">
+                <h3 class="ts-info-subtitle">Key Features</h3>
+                <div class="ts-feature-chips-wrap" aria-label="Features">
+                  @for (feature of currentTool.features; track feature) {
+                    <span hlmBadge variant="secondary" class="ts-feature-chip">
+                      <ts-icon name="check" [size]="12" class="ts-chip-icon" />
+                      <span>{{ feature }}</span>
+                    </span>
+                  }
+                </div>
+              </div>
+            }
+          </section>
+        }
+
+        @if (aboutParagraphs().length <= 1 && !compactTabMode()) {
+          <ts-ad-slot placement="in-content-1" size="responsive" />
+        }
+
+        <!-- 2. How To Use Section -->
+        @if (showSection('how-to-use') && howToSteps().length > 0) {
+          <section
+            id="how-to-use"
+            class="ts-info-section"
+            [class.is-highlighted]="activeTab() === 'how-to-use'"
+            aria-label="How to use"
+          >
+            <h2 class="ts-info-title">How to use</h2>
+            <ol class="ts-steps-list">
+              @for (step of howToSteps(); track step; let idx = $index) {
+                <li class="ts-step-card">
+                  <span class="ts-step-index" aria-hidden="true">{{ idx + 1 }}</span>
+                  <span class="ts-step-text">{{ step }}</span>
+                </li>
+              }
+            </ol>
+          </section>
+        }
+
+        @if (!compactTabMode()) {
+          <ts-ad-slot placement="in-content-2" size="responsive" />
+        }
+
+        <!-- 3. FAQ Section -->
+        @if (showSection('faq') && currentTool.faqs && currentTool.faqs.length > 0) {
+          <section
+            id="faq"
+            class="ts-info-section"
+            [class.is-highlighted]="activeTab() === 'faq'"
+            aria-label="Frequently Asked Questions"
+          >
+            <ts-faq
+              [faqs]="currentTool.faqs"
+              title="Frequently Asked Questions"
+              [multiple]="false"
+            />
+          </section>
+        }
+
+        <!-- 4. Related / Suggested Tools Section -->
+        @if (showSection('related') && relatedTools().length > 0) {
+          <section
+            id="related"
+            class="ts-info-section"
+            [class.is-highlighted]="activeTab() === 'related'"
+            aria-label="Related tools"
+          >
+            <h2 class="ts-info-title">Related Tools</h2>
+            <div class="ts-related-grid" role="list">
+              @for (relTool of relatedTools(); track relTool.slug) {
+                <a
+                  [href]="buildToolUrl(relTool.slug)"
+                  class="ts-related-link"
+                  role="listitem"
+                  [attr.aria-label]="relTool.name"
+                >
+                  <hlm-item variant="outline" class="ts-related-item-card">
+                    <hlm-item-media>
+                      <ts-icon [name]="relTool.icon" [size]="22" class="ts-related-icon" />
+                    </hlm-item-media>
+                    <hlm-item-content>
+                      <span class="ts-related-title">{{ relTool.name }}</span>
+                      <p class="ts-related-desc">{{ relTool.shortDescription }}</p>
+                    </hlm-item-content>
+                    <hlm-item-actions>
+                      <ts-icon name="arrow-up-right" [size]="16" class="ts-related-arrow" />
+                    </hlm-item-actions>
+                  </hlm-item>
+                </a>
+              }
+            </div>
+          </section>
+        }
+      </div>
+    }
+  `,
+  styles: [`
+    :host {
+      display: block;
+      width: 100%;
+    }
+
+    .ts-info-tabs-root {
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+      width: 100%;
+      margin-top: 8px;
+    }
+
+    .ts-info-section {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding: 20px 24px;
+      border-radius: var(--ts-radius-card, 20px);
+      background: var(--ts-surface-raised, #FFFFFF);
+      border: 1px solid var(--border, rgba(15, 23, 42, 0.08));
+      scroll-margin-top: 20px;
+      transition: border-color 180ms ease;
+    }
+
+    .ts-info-section.is-highlighted {
+      border-color: var(--tool-accent-border, rgba(37, 99, 235, 0.28));
+    }
+
+    :host-context([data-theme="dark"]) .ts-info-section,
+    [data-theme="dark"] .ts-info-section {
+      background: #141416;
+      border-color: rgba(255, 255, 255, 0.08);
+    }
+
+    .ts-info-title {
+      font-family: var(--font-heading, "Scoutie Sans", sans-serif);
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--text, #0F172A);
+      margin: 0;
+    }
+
+    .ts-info-subtitle {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text, #0F172A);
+      margin: 4px 0 10px;
+    }
+
+    :host-context([data-theme="dark"]) .ts-info-title,
+    :host-context([data-theme="dark"]) .ts-info-subtitle,
+    [data-theme="dark"] .ts-info-title,
+    [data-theme="dark"] .ts-info-subtitle {
+      color: #F8FAFC;
+    }
+
+    .ts-about-paragraphs {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .ts-about-paragraph {
+      font-size: 14.5px;
+      line-height: 1.65;
+      color: var(--text-2, #475569);
+      margin: 0;
+    }
+
+    :host-context([data-theme="dark"]) .ts-about-paragraph,
+    [data-theme="dark"] .ts-about-paragraph {
+      color: #CBD5E1;
+    }
+
+    .ts-feature-chips-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .ts-feature-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      font-size: 13px;
+    }
+
+    .ts-chip-icon {
+      color: var(--tool-accent, var(--accent, #2563EB));
+    }
+
+    .ts-steps-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .ts-step-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 14px;
+      border-radius: var(--ts-radius-inner, 14px);
+      background: var(--ts-surface-inset, #F8FAFC);
+      border: 1px solid var(--border, rgba(15, 23, 42, 0.06));
+    }
+
+    :host-context([data-theme="dark"]) .ts-step-card,
+    [data-theme="dark"] .ts-step-card {
+      background: #1A1B1E;
+      border-color: rgba(255, 255, 255, 0.06);
+    }
+
+    .ts-step-index {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      background: var(--tool-accent, var(--accent, #2563EB));
+      color: var(--tool-accent-contrast, #FFFFFF);
+      flex-shrink: 0;
+    }
+
+    .ts-step-text {
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: var(--text-2, #334155);
+    }
+
+    :host-context([data-theme="dark"]) .ts-step-text,
+    [data-theme="dark"] .ts-step-text {
+      color: #CBD5E1;
+    }
+
+    .ts-related-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .ts-related-link {
+      text-decoration: none;
+      color: inherit;
+      display: block;
+    }
+
+    .ts-related-item-card {
+      height: 100%;
+      transition: border-color 150ms ease, transform 150ms ease;
+    }
+
+    .ts-related-link:hover .ts-related-item-card {
+      border-color: var(--tool-accent, var(--accent, #2563EB));
+      transform: translateY(-1px);
+    }
+
+    .ts-related-icon {
+      color: var(--tool-accent, var(--accent, #2563EB));
+    }
+
+    .ts-related-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text, #0F172A);
+    }
+
+    .ts-related-desc {
+      font-size: 12.5px;
+      color: var(--text-2, #64748B);
+      margin: 2px 0 0;
+      line-height: 1.4;
+    }
+
+    :host-context([data-theme="dark"]) .ts-related-title,
+    [data-theme="dark"] .ts-related-title {
+      color: #F8FAFC;
+    }
+
+    :host-context([data-theme="dark"]) .ts-related-desc,
+    [data-theme="dark"] .ts-related-desc {
+      color: #94A3B8;
+    }
+
+    .ts-related-arrow {
+      color: var(--text-3, #94A3B8);
+    }
+
+    @media (max-width: 640px) {
+      .ts-info-section {
+        padding: 16px;
+        border-radius: 16px;
+      }
+    }
+  `]
+})
+export class ToolInfoTabsComponent {
+  readonly tool = input<ToolRegistryItem | null>(null);
+  readonly activeTab = input<ToolInfoTabId>('tool');
+  readonly compactTabMode = input<boolean>(false);
+
+  readonly aboutParagraphs = computed<string[]>(() => {
+    const t = this.tool();
+    if (!t) return [];
+    const source = t.about || t.description || t.shortDescription || '';
+    return source
+      .split(/\n{2,}/)
+      .map(part => part.trim())
+      .filter(Boolean);
+  });
+
+  readonly howToSteps = computed<string[]>(() => {
+    const t = this.tool();
+    if (!t) return [];
+    return t.howTo?.length ? t.howTo : (t.howItWorks || []);
+  });
+
+  readonly relatedTools = computed<ToolRegistryItem[]>(() => {
+    const t = this.tool();
+    if (!t) return [];
+    const slugs = t.related?.length ? t.related : (t.suggestedTools || []);
+    const all = getAllTools();
+    return slugs
+      .map(slug => all.find(item => item.slug === slug || item.id === slug))
+      .filter((item): item is ToolRegistryItem => Boolean(item) && item!.slug !== t.slug);
+  });
+
+  showSection(sectionId: Exclude<ToolInfoTabId, 'tool'>): boolean {
+    if (!this.compactTabMode()) return true;
+    return this.activeTab() === sectionId;
+  }
+
+  buildToolUrl(slug: string): string {
+    return getToolUrl(slug);
+  }
+}

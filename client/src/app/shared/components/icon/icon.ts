@@ -90,6 +90,9 @@ import {
   LucidePanelLeftOpen,
   LucideLayoutDashboard,
   LucideList,
+  LucideScissors,
+  LucideMerge,
+  LucideMinimize2,
 } from '@lucide/angular';
 
 @Component({
@@ -193,6 +196,12 @@ export class IconComponent {
     'img-converter': LucideImages,
     'file-converter': LucideArrowRightLeft,
     'converter': LucideArrowRightLeft,
+    'pdf-merge': LucideMerge,
+    merge: LucideMerge,
+    'pdf-split': LucideScissors,
+    scissors: LucideScissors,
+    'pdf-compress': LucideMinimize2,
+    'minimize-2': LucideMinimize2,
     'arrow-up-right': LucideArrowUpRight,
     'chevron-down': LucideChevronDown,
     'chevron-right': LucideChevronRight,

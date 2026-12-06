@@ -189,6 +189,39 @@ export const routes: Routes = [
     title: 'Watermark Remover — AI Image Cleaner | Acklet'
   },
   { path: 'tools/watermark', redirectTo: 'tools/watermark-remover', pathMatch: 'full' },
+  {
+    path: 'pdf-merge',
+    loadComponent: () => import('../../apps/tool-pdf/src/app/app.component').then(m => m.AppComponent),
+    title: 'PDF Merge — Combine PDFs in Order | Acklet'
+  },
+  {
+    path: 'tools/pdf-merge',
+    loadComponent: () => import('../../apps/tool-pdf/src/app/app.component').then(m => m.AppComponent),
+    title: 'PDF Merge — Combine PDFs in Order | Acklet'
+  },
+  { path: 'merge-pdf', redirectTo: 'pdf-merge', pathMatch: 'full' },
+  {
+    path: 'pdf-split',
+    loadComponent: () => import('../../apps/tool-pdf/src/app/app.component').then(m => m.AppComponent),
+    title: 'PDF Split — Extract & Split PDF Pages | Acklet'
+  },
+  {
+    path: 'tools/pdf-split',
+    loadComponent: () => import('../../apps/tool-pdf/src/app/app.component').then(m => m.AppComponent),
+    title: 'PDF Split — Extract & Split PDF Pages | Acklet'
+  },
+  { path: 'split-pdf', redirectTo: 'pdf-split', pathMatch: 'full' },
+  {
+    path: 'pdf-compress',
+    loadComponent: () => import('../../apps/tool-pdf/src/app/app.component').then(m => m.AppComponent),
+    title: 'PDF Compress — Make PDFs Smaller | Acklet'
+  },
+  {
+    path: 'tools/pdf-compress',
+    loadComponent: () => import('../../apps/tool-pdf/src/app/app.component').then(m => m.AppComponent),
+    title: 'PDF Compress — Make PDFs Smaller | Acklet'
+  },
+  { path: 'compress-pdf', redirectTo: 'pdf-compress', pathMatch: 'full' },
 
   // --- Public Pages under main header/navbar layout ---
   {

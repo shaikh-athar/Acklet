@@ -4,7 +4,16 @@ import { CommonModule } from '@angular/common';
 import { HttpEventType } from '@angular/common/http';
 import { DomSanitizer, SafeResourceUrl, SafeHtml } from '@angular/platform-browser';
 import { Subscription } from 'rxjs';
-import { TsIconComponent, TS_ICON_MAP, TsNavbarOpenInService, NavbarOpenInContext, FileTransferService } from '@acklet/tool-shell';
+import {
+  TsIconComponent,
+  TS_ICON_MAP,
+  TsNavbarOpenInService,
+  NavbarOpenInContext,
+  FileTransferService,
+  ChipGridComponent,
+  PresetChipItem,
+  DropZoneDirective
+} from '@acklet/tool-shell';
 import { RotatingHeadingComponent } from './components/rotating-heading/rotating-heading.component';
 import { FILE_CONVERTER_HERO_LINES } from './config/converter-hero-lines.config';
 import { SOURCE_ICONS, PLATFORM_ICONS } from './config/source-icons.config';
@@ -72,6 +81,8 @@ export interface ConverterToast {
     CommonModule,
     TsIconComponent,
     RotatingHeadingComponent,
+    ChipGridComponent,
+    DropZoneDirective,
     FileListComponent,
     ConversionSettingsComponent,
     FileCardComponent,
@@ -205,6 +216,18 @@ export class FileConverterComponent implements OnInit, OnDestroy {
     }
     return groups.length > 0 ? groups : [formatted.slice(0, 6)];
   });
+
+  readonly popularChipGroups = computed<PresetChipItem[][]>(() =>
+    this.popularGroups().map(group =>
+      group.map(pair => ({
+        id: `${pair.source}-${pair.target}`,
+        label: pair.label,
+        title: `Apply ${pair.label} conversion preset and choose files`,
+        ariaLabel: `${pair.label} conversion preset`,
+        payload: pair
+      }))
+    )
+  );
 
   readonly currentGroupIndex = signal<number>(0);
   readonly previousGroupIndex = signal<number | null>(null);
@@ -1386,6 +1409,13 @@ export class FileConverterComponent implements OnInit, OnDestroy {
   onPopularMouseLeave(): void { this.isPopularPaused.set(false); }
   onPopularFocusIn(): void { this.isPopularPaused.set(true); }
   onPopularFocusOut(): void { this.isPopularPaused.set(false); }
+
+  onPresetChipSelected(chip: PresetChipItem): void {
+    const pair = chip.payload as { source: string; target: string; label: string } | undefined;
+    if (pair) {
+      this.onSelectPopularPair(pair);
+    }
+  }
 
   onSelectPopularPair(pair: { source: string; target: string; label: string }): void {
     this.options.update(opt => ({ ...opt, targetFormat: pair.target }));

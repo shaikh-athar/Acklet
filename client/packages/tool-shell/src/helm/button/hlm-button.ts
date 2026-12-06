@@ -6,7 +6,7 @@ import type { ClassValue } from 'clsx';
 import { injectBrnButtonConfig } from './hlm-button.token';
 
 export const buttonVariants = cva(
-	'spartan-button group/button inline-flex shrink-0 items-center justify-center whitespace-nowrap transition-all outline-none select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_ng-icon]:pointer-events-none [&_ng-icon]:shrink-0',
+	'spartan-button group/button inline-flex shrink-0 items-center justify-center gap-[var(--ts-btn-gap,8px)] whitespace-nowrap transition-all outline-none select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_ng-icon]:pointer-events-none [&_ng-icon]:shrink-0',
 	{
 		variants: {
 			variant: {
@@ -22,10 +22,10 @@ export const buttonVariants = cva(
 				xs: 'spartan-button-size-xs',
 				sm: 'spartan-button-size-sm',
 				lg: 'spartan-button-size-lg',
-				icon: 'spartan-button-size-icon',
-				'icon-xs': 'spartan-button-size-icon-xs',
-				'icon-sm': 'spartan-button-size-icon-sm',
-				'icon-lg': 'spartan-button-size-icon-lg',
+				icon: 'spartan-button-size-icon gap-0',
+				'icon-xs': 'spartan-button-size-icon-xs gap-0',
+				'icon-sm': 'spartan-button-size-icon-sm gap-0',
+				'icon-lg': 'spartan-button-size-icon-lg gap-0',
 			},
 		},
 		defaultVariants: {

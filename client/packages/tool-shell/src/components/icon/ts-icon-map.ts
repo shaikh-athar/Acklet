@@ -19,6 +19,7 @@ import {
   LucideArrowLeft,
   LucideArrowRight,
   LucideArrowUp,
+  LucideArrowDown,
   LucideArrowUpRight,
   LucideExternalLink,
   LucideInfo,
@@ -40,6 +41,7 @@ import {
   LucideCopyPlus,
   LucideFile,
   LucideFileText,
+  LucideFilePlus,
   LucideFileCode,
   LucideImage,
   LucideImagePlus,
@@ -126,6 +128,7 @@ import {
   LucideImages,
   LucideTextWrap,
   LucideGlobe,
+  LucideGripVertical,
   LucideType,
   LucideMail,
   LucidePhone,
@@ -174,6 +177,8 @@ import {
   LucideSearchCode,
   LucideShieldAlert,
   LucideWand2,
+  LucideScissors,
+  LucideMerge,
   LucideZoomIn,
   LucideZoomOut,
   LucideBarcode,
@@ -1532,5 +1537,35 @@ export const TS_ICON_MAP: Record<string, IconDefinition> = {
   hand: {
     lucide: LucideHand,
     notes: 'Hand/Pan tool'
+  },
+  'arrow-down': {
+    lucide: LucideArrowDown
+  },
+  'grip-vertical': {
+    lucide: LucideGripVertical,
+    notes: 'Drag reorder handle'
+  },
+  'file-plus': {
+    lucide: LucideFilePlus
+  },
+  scissors: {
+    lucide: LucideScissors,
+    notes: 'Split PDF tool'
+  },
+  merge: {
+    lucide: LucideMerge,
+    notes: 'Merge PDF tool'
+  },
+  'pdf-merge': {
+    lucide: LucideMerge,
+    notes: 'PDF Merge tool identity'
+  },
+  'pdf-split': {
+    lucide: LucideScissors,
+    notes: 'PDF Split tool identity'
+  },
+  'pdf-compress': {
+    lucide: LucideMinimize2,
+    notes: 'PDF Compress tool identity'
   }
 };
