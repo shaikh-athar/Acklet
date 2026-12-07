@@ -31,6 +31,7 @@ public class PdfDocumentModel {
     private List<WarningModel> warnings = new ArrayList<>();
 
     private boolean hasScannedPages;
+    private String textExtractionMode;
     private int headingCount;
     private int tableCount;
     private int imageCount;
@@ -62,6 +63,14 @@ public class PdfDocumentModel {
         private List<Double> bbox;
         private double confidence;
         private boolean reviewRequired;
+        private byte[] imageBytes;
+        private String imageMime;
+        private Double imageWidth;
+        private Double imageHeight;
+        private String fontFamily;
+        private Float fontSizePt;
+        private Boolean bold;
+        private Boolean italic;
     }
 
     @Data

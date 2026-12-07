@@ -1,39 +1,51 @@
-# Universal File Converter — Feature Inventory
+---
+tool: File Converter
+phase: 9
+last-updated: 2026-11-29
+status: Complete
+---
 
-## 1. Upload & Intake System
-- **Drag-and-Drop Zone**: Prominent target with dotted border, active hover glow, and dragover visual states.
-- **System File Picker**: Integrated button with `multiple` file selection support.
-- **Paste Event Listener**: Direct file ingestion when pasting image or document data from clipboard.
-- **Max File Limit & Guardrails**: 100 MB client-side execution safety boundary with instant user notification.
+# File Converter — Feature Inventory
 
-## 2. Detection & Format Intelligence
-- **Deep Signature Scanner**: Evaluates magic byte sequences before any conversion step begins.
-- **Confidence Scoring**: Flags spoofed extensions (e.g. executable masked as an image).
-- **Adaptive Options Panel**:
-  - Image Quality slider (60% to 100%) for lossy WebP/JPEG exports.
-  - CSV delimiter selection (comma `,` or semicolon `;`) for contact exports.
-  - Transparency preservation toggle (PNG to WebP).
+## 1. Landing Hero & Intake
+- **Rotating Value Headlines**: `RotatingHeadingComponent` cycles 5 concise conversion value headlines every `5000ms` with pause-on-hover/focus and `prefers-reduced-motion` support.
+- **Combined Select Control**: Pill control (`.hero-select-control-group`) pairing `Select files` file picker with a vertical source dropdown (`This device`, plus disabled `Coming soon` cloud/clipboard previews).
+- **Popular Conversions Stage**: 6-chip crossfade strip showing tested conversion pairs (`PDF → Word`, `Word → PDF`, `Excel → CSV`, `PowerPoint → PDF`, `PDF → JPG`, `Markdown → PDF`).
+- **Global Drag & Drop**: Full-viewport wrapper accepts dropped files anywhere with automatic drag state cleanup on drop, leave, or `Escape`.
 
-## 3. Modular Adapter Engine
-- **Image Adapter**: High-speed Canvas and OffscreenCanvas pipeline supporting PNG, JPG, WebP, SVG, and AVIF.
-- **Subtitle Adapter**: Microsecond parser converting between SubRip (`.srt`) and WebVTT (`.vtt`) maintaining formatting tags and timestamps.
-- **Contact Adapter**: RFC 6350 vCard to RFC 4180 CSV bidirectional transformation preserving all primary contact fields (`FN`, `N`, `TEL`, `EMAIL`, `ADR`, `ORG`, `TITLE`, `NOTE`).
-- **Extensible Registry**: Clean interface allowing seamless addition of server-side document, audio, and video conversion adapters.
+---
 
-## 4. Real-Time Feedback & Monitoring
-- **Queue Cards**: Individual item cards showing file name, detected format, byte size, format dropdown, and conversion progress.
-- **Honest Progress Display**: Dynamic tracking reflecting true processing states (Queued → Scanning → Converting → Finalizing → Complete).
-- **Cancellation Controls**: User can cancel active or queued jobs at any second.
-- **Size Differential Metrics**: Shows output file size alongside original size with percentage reduction/increase.
+## 2. Workspace, File Cards & Customization
+- **Dynamic Stage Header**: Sticky frosted header (`.stage-header-bar`) showing contextual collection headings (`Documents to Convert`, `Subtitles to Convert`, `Files to Convert`, etc.), `n / 20` slot counter, `Add Files` menu, and `Clear`.
+- **4-Column File Cards (`app-file-card`)**:
+  - Top header with format icon, inline rename triggered by clicking either the filename directly or the pencil button (`PATCH /rename`), and hover close/cancel (`X`) button.
+  - Center format glyph (`[size]="50"`) + uppercase format label (including inline SVGs for `srt` and `vtt` using Acklet Blue accent `#2563EB`) or image preview thumbnail.
+  - Status footer with `.custom-indicator-dot`, customize button (`sliders-horizontal`), and per-card `Convert` CTA.
+- **Conversion Settings Sidebar**: Sticky `100dvh` panel offering `Apply to all` (when uniform type), per-file format dropdowns with `Recommended` tags, smart upward positioning (`.opens-upward`), and batch `Convert N files →` CTA.
+- **Customize Modal (`CustomizeModalComponent`)**:
+  - Clean single-line segmented controls, checkboxes, and range inputs scoped strictly to the selected `{Source} → {Target}` pair.
+  - Empty-parameter pairs display `#empty-options-state` with a single `Close` button.
+  - Changing target formats automatically strips stale incompatible options via `pruneApplicableCustomOptions`.
 
-## 5. Export & Storage Safety
-- **Direct Local Download**: Trigger download via `URL.createObjectURL(blob)` with clean revoke cycle preventing memory leaks.
-- **One-Click Batch ZIP**: Compresses all converted files into a timestamped ZIP archive using `jszip`.
-- **Zero-Storage Privacy Model**: Files exist solely in volatile browser heap memory; no cookies, telemetry, or server uploads are conducted for local formats.
+---
+
+## 3. Subtitle (`SRT` / `VTT`) Features
+- **Automatic Cue Synthesis (`TxtConversionAdapter`)**: Converting `TXT → SRT` or `TXT → VTT` parses explicit timestamps (`00:00:01,000 --> 00:00:04,000`, `[00:00:01] text`) when present and automatically segments plain prose lines/sentences into sequential timed cues when no timestamps are supplied.
+- **Custom Inline SVG Iconography**: User-supplied [srt.svg](../../../../../../client/packages/tool-shell/src/components/icons/srt.svg) (`viewBox="0 0 512 512"`) and [vtt.svg](../../../../../../client/packages/tool-shell/src/components/icons/vtt.svg) (`viewBox="0 0 64 64"`) render via `TS_ICON_MAP` (`inlineSvg`) across tiles, Preview header & fallback card, Conversion Settings rows, and Customize modal header in unified Acklet Blue accent.
+
+---
+
+## 4. Output Screen, Preview & Platform Integrations
+- **Result Cards**: Individual cards offer `Convert again`, icon-only `Save` (downloads latest renamed filename), and `Share` (native share or clipboard), plus single-action `Choose another format` on failures.
+- **Batch Split Download**: `Download` / `Download all` pill with Save menu (`Download to device`, `Download all as ZIP`, `Download each file`, `Google Drive`, `Copy to clipboard`).
+- **In-App Preview Modal**:
+  - Header format icon + `.preview-format-tag`, inline rename triggered by clicking either the preview filename or `.preview-rename-btn`, PDF page count, direct single-platform `Open in` button (or dropdown for multi-option formats), split `Download` + Save menu, and close (`X`).
+  - Inline viewers for PDF (`<iframe>`), Images (`Blob`), HTML (`sandbox=""` iframe via `sanitizeHtmlForPreview`, preserving `<style>` and embedded `data:image/*` assets), Markdown (with table/blockquote/heading/inline-image support rendered natively in Acklet), TXT (first 200 KB with truncation notice), and styled `.preview-doc-fallback` cards for DOCX/ODT/RTF/XLSX/PPTX/SRT/VTT/EPUB/ZIP.
+- **Scoped Navbar `Open in`**: Shared `TsNavbarOpenInService` surfaces active preview/selected output actions in `ts-topbar.component.ts` exclusively when using File Converter.
 
 ---
 
 ## Related Documents
-- [requirements.md](requirements.md) — Requirements specifications.
-- [format-matrix.md](format-matrix.md) — Supported formats.
-
+- [requirements.md](requirements.md) — Core specifications
+- [format-matrix.md](format-matrix.md) — Format capabilities
+- [../2-Implementation/component-tree.md](../2-Implementation/component-tree.md) — Component architecture

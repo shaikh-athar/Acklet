@@ -4,6 +4,8 @@ import { IConversionAdapter } from './adapter.interface';
 import { ImageConversionAdapter } from './adapters/image-conversion.adapter';
 import { SubtitleConversionAdapter } from './adapters/subtitle-conversion.adapter';
 import { ContactConversionAdapter } from './adapters/contact-conversion.adapter';
+import { CalendarConversionAdapter } from './adapters/calendar-conversion.adapter';
+import { GeoConversionAdapter } from './adapters/geo-conversion.adapter';
 import { FormatDescriptor } from '../models/converter.models';
 
 function safeInject<T>(token: any): T | null {
@@ -23,13 +25,17 @@ export class AdapterRegistryService {
   constructor(
     imageAdapter?: ImageConversionAdapter,
     subtitleAdapter?: SubtitleConversionAdapter,
-    contactAdapter?: ContactConversionAdapter
+    contactAdapter?: ContactConversionAdapter,
+    calendarAdapter?: CalendarConversionAdapter,
+    geoAdapter?: GeoConversionAdapter
   ) {
     const img = imageAdapter || safeInject(ImageConversionAdapter) || new ImageConversionAdapter();
     const sub = subtitleAdapter || safeInject(SubtitleConversionAdapter) || new SubtitleConversionAdapter();
     const cnt = contactAdapter || safeInject(ContactConversionAdapter) || new ContactConversionAdapter();
+    const cal = calendarAdapter || safeInject(CalendarConversionAdapter) || new CalendarConversionAdapter();
+    const geo = geoAdapter || safeInject(GeoConversionAdapter) || new GeoConversionAdapter();
 
-    this.adapters = [img, sub, cnt];
+    this.adapters = [img, sub, cnt, cal, geo];
   }
 
   /**

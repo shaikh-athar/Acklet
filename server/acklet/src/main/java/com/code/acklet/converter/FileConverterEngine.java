@@ -17,5 +17,12 @@ public interface FileConverterEngine {
      * Checks if the underlying conversion runtime is healthy and ready.
      */
     boolean isAvailable();
+
+    /**
+     * Checks if the Office runtime is ready for office-dependent formats.
+     */
+    default boolean isOfficeReady() {
+        return isAvailable();
+    }
 }
 

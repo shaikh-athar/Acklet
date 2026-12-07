@@ -1,6 +1,7 @@
 package com.code.acklet.converter.generator;
 
 import com.code.acklet.converter.JodConverterService;
+import com.code.acklet.converter.exception.ConversionFailedException;
 import com.code.acklet.converter.generator.model.PdfDocumentModel;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -42,13 +43,8 @@ public class DocGenerator {
                     .fidelity(model.getFidelity())
                     .build();
         } catch (Exception e) {
-            log.warn("Office engine conversion to legacy DOC failed or unavailable: {}. Falling back to DOCX payload with DOC header.", e.getMessage());
-            return GenerationResult.builder()
-                    .data(docxResult.getData())
-                    .extension("doc")
-                    .mimeType("application/msword")
-                    .fidelity(model.getFidelity())
-                    .build();
+            log.error("Office engine conversion to legacy DOC failed or unavailable: {}", e.getMessage());
+            throw new ConversionFailedException("Office conversion to legacy DOC failed or unavailable: " + e.getMessage(), e);
         } finally {
             tempDocx.delete();
             tempDoc.delete();

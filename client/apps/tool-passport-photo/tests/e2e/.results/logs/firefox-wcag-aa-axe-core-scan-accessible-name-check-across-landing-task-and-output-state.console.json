@@ -1,0 +1,7 @@
+{
+  "title": "WCAG AA axe-core scan & accessible name check across landing, task, and output states",
+  "project": "firefox",
+  "consoleAll": [],
+  "consoleErrors": [],
+  "pageErrors": []
+}

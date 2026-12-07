@@ -55,6 +55,11 @@ class ConversionFormatTest {
             "XLSX, CSV, true",
             "XLSX, ODS, true",
             "PPTX, PDF, true",
+            "PPT, PDF, true",
+            "ODP, PDF, true",
+            "ODP, JPG, true",
+            "ODP, PNG, true",
+            "ODP, TXT, true",
             "ODT, PDF, true",
             "RTF, PDF, true",
             "PDF, DOCX, true",
@@ -72,11 +77,14 @@ class ConversionFormatTest {
         List<ConversionFormat> outputs = ConversionFormat.getSupportedOutputs(ConversionFormat.DOCX);
         assertNotNull(outputs);
         assertTrue(outputs.contains(ConversionFormat.PDF));
-        assertTrue(outputs.contains(ConversionFormat.DOC));
+        assertFalse(outputs.contains(ConversionFormat.DOC));
         assertTrue(outputs.contains(ConversionFormat.ODT));
         assertTrue(outputs.contains(ConversionFormat.RTF));
         assertTrue(outputs.contains(ConversionFormat.TXT));
         assertTrue(outputs.contains(ConversionFormat.HTML));
+        assertTrue(outputs.contains(ConversionFormat.MD));
+        assertTrue(outputs.contains(ConversionFormat.PPTX));
+        assertTrue(outputs.contains(ConversionFormat.ODP));
     }
 
     @Test

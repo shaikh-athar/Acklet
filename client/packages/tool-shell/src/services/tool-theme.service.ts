@@ -49,8 +49,14 @@ export const CENTERED_TOOLS = new Set<string>([
   'fileconverter',
   'image-converter',
   'imageconverter',
+  'image-compressor',
+  'img-compressor',
+  'imagecompressor',
   'barcode',
-  'barcode-generator'
+  'barcode-generator',
+  'pdf-merge',
+  'pdf-split',
+  'pdf-compress'
 ]);
 
 export const CENTERED_BACKGROUND_POOL: ToolBackgroundVariant[] = [
@@ -70,6 +76,9 @@ export const TOOL_EXPLICIT_BACKGROUND_MAP: Record<string, ToolBackgroundVariant>
   'shortener': 'ambient-orb',
   'image-converter': 'ambient-orb',
   'imageconverter': 'ambient-orb',
+  'image-compressor': 'dual-spotlight',
+  'img-compressor': 'dual-spotlight',
+  'imagecompressor': 'dual-spotlight',
   'file-converter': 'top-wash',
   'fileconverter': 'top-wash',
   'converter': 'top-wash',
@@ -83,7 +92,10 @@ export const TOOL_EXPLICIT_BACKGROUND_MAP: Record<string, ToolBackgroundVariant>
   'clipboard': 'top-wash',
   'online-clipboard': 'top-wash',
   'temp-email': 'diagonal-stream',
-  'tempemail': 'diagonal-stream'
+  'tempemail': 'diagonal-stream',
+  'pdf-merge': 'ambient-orb',
+  'pdf-split': 'top-wash',
+  'pdf-compress': 'dual-spotlight'
 };
 
 export function isCenteredTool(toolIdOrSlug?: string, layout?: string): boolean {

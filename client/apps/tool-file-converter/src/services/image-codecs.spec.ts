@@ -1063,10 +1063,10 @@ describe('Universal Image Codecs & Architecture', () => {
       expect(qoiDecoded.data[3]).toBe(255); // A
     });
 
-    it('should expose all 18 active output formats categorized across 7 groups', () => {
+    it('should expose all 17 active image output formats categorized across 6 groups (excluding PDF)', () => {
       const registry = new ImageCapabilityRegistry();
       const groups = registry.getOutputGroups();
-      expect(groups.length).toBe(7);
+      expect(groups.length).toBe(6);
 
       const allOutputFormats = groups.flatMap(g => g.formats.map(f => f.format));
       expect(allOutputFormats).toContain('jpg');
@@ -1085,9 +1085,9 @@ describe('Universal Image Codecs & Architecture', () => {
       expect(allOutputFormats).toContain('pcx');
       expect(allOutputFormats).toContain('ppm');
       expect(allOutputFormats).toContain('pnm');
-      expect(allOutputFormats).toContain('pdf');
       expect(allOutputFormats).toContain('qoi');
-      expect(allOutputFormats.length).toBe(18);
+      expect(allOutputFormats).not.toContain('pdf');
+      expect(allOutputFormats.length).toBe(17);
     });
 
     it('should expose all 13 canonical categories in getAllGroups()', () => {
@@ -1605,7 +1605,7 @@ ENDMF
         const formats = dxfOutputs.map(o => o.format);
         expect(formats).toContain('svg');
         expect(formats).toContain('png');
-        expect(formats).toContain('pdf');
+        expect(formats).not.toContain('pdf');
       });
 
       it('should enforce specific compatible outputs for DNG, HEIC, and APNG', () => {

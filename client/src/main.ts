@@ -15,10 +15,22 @@ const isShortenerPath = pathname === '/urlshortener' || pathname === '/short';
 const isTempEmailPath = pathname === '/temp-email' || pathname === '/temp-mail' || pathname === '/mail' || pathname.startsWith('/tools/temp-email') || pathname.startsWith('/tools/temp-mail');
 const isFileConverterPath = pathname === '/file-converter' || pathname === '/converter' || pathname.startsWith('/tools/file-converter') || pathname.startsWith('/tools/converter') || pathname.startsWith('/convert');
 const isImageConverterPath = pathname === '/image-converter' || pathname === '/img-converter' || pathname.startsWith('/tools/image-converter') || pathname.startsWith('/tools/img-converter');
+const isImageCompressorPath = pathname === '/image-compressor' || pathname === '/img-compressor' || pathname === '/imagecompressor' || pathname.startsWith('/tools/image-compressor') || pathname.startsWith('/tools/img-compressor') || pathname.startsWith('/tools/imagecompressor');
 const COLOR_STUDIO_MODULE_PATHS = ['/color-picker', '/image-extractor', '/gradient-generator', '/contrast-checker', '/palette-generator', '/vision-simulator', '/picker', '/extractor', '/gradient', '/contrast', '/palette', '/simulator'];
 const isColorStudioPath = pathname === '/colorstudio' || pathname === '/color-studio' || pathname.startsWith('/colorstudio/') || pathname.startsWith('/color-studio/') || pathname.startsWith('/tools/colorstudio') || pathname.startsWith('/tools/color-studio') || COLOR_STUDIO_MODULE_PATHS.some(p => pathname === p || pathname.startsWith(p + '/'));
 const isTimezonePath = pathname === '/timezone-converter' || pathname === '/timezone' || pathname === '/tz' || pathname.startsWith('/tools/timezone-converter') || pathname.startsWith('/tools/timezone');
 const validQueryTools = ['clipboard', 'qr', 'qr-generator', 'barcode', 'barcode-generator', 'datalens', 'data-lens', 'json-formatter', 'urlshortener', 'short', 'temp-email', 'temp-mail', 'tempmail', 'file-converter', 'converter', 'image-converter', 'img-converter', 'colorstudio', 'color-studio', 'timezone-converter', 'timezone', 'tz'];
+const isColorStudioPath = pathname === '/colorstudio' || pathname === '/color-studio' || pathname.startsWith('/colorstudio/') || pathname.startsWith('/color-studio/') || pathname.startsWith('/tools/colorstudio') || pathname.startsWith('/tools/color-studio') || COLOR_STUDIO_MODULE_PATHS.some((p: string) => pathname === p || pathname.startsWith(p + '/'));
+const DEVICE_STUDIO_MODULE_PATHS = ['/webcam', '/webcam-test', '/microphone', '/mic-test', '/microphone-test', '/speaker', '/speaker-test', '/audio-test', '/speed', '/speed-test', '/ip', '/ip-lookup', '/ip-checker', '/screen', '/screen-test', '/screenshare-test'];
+const isDeviceStudioPath = pathname === '/devicestudio' || pathname === '/device-studio' || pathname.startsWith('/devicestudio/') || pathname.startsWith('/device-studio/') || pathname.startsWith('/tools/devicestudio') || pathname.startsWith('/tools/device-studio') || DEVICE_STUDIO_MODULE_PATHS.some(p => pathname === p || pathname.startsWith(p + '/'));
+const isWatermarkPath = pathname === '/watermark-remover' || pathname === '/watermark' || pathname.startsWith('/tools/watermark-remover') || pathname.startsWith('/tools/watermark');
+const isPdfMergePath = pathname === '/pdf-merge' || pathname === '/merge-pdf' || pathname.startsWith('/tools/pdf-merge');
+const isPdfSplitPath = pathname === '/pdf-split' || pathname === '/split-pdf' || pathname.startsWith('/tools/pdf-split');
+const isPdfCompressPath = pathname === '/pdf-compress' || pathname === '/compress-pdf' || pathname.startsWith('/tools/pdf-compress');
+const validQueryTools = ['clipboard', 'qr', 'qr-generator', 'barcode', 'barcode-generator', 'datalens', 'data-lens', 'json-formatter', 'urlshortener', 'short', 'temp-email', 'temp-mail', 'tempmail', 'file-converter', 'converter', 'image-converter', 'img-converter', 'image-compressor', 'img-compressor', 'imagecompressor', 'colorstudio', 'color-studio', 'devicestudio', 'device-studio', 'watermark-remover', 'watermark', 'pdf-merge', 'pdf-split', 'pdf-compress'];
+const isPassportPhotoPath = pathname === '/passport-photo' || pathname === '/passport' || pathname === '/passport-resizer' || pathname.startsWith('/tools/passport-photo') || pathname.startsWith('/tools/passport');
+const isPhotoMetadataPath = pathname === '/photo-metadata' || pathname === '/metadata-remover' || pathname === '/exif-remover' || pathname.startsWith('/tools/photo-metadata') || pathname.startsWith('/tools/metadata-remover') || pathname.startsWith('/tools/exif-remover');
+const validQueryTools = ['clipboard', 'qr', 'qr-generator', 'barcode', 'barcode-generator', 'datalens', 'data-lens', 'json-formatter', 'urlshortener', 'short', 'temp-email', 'temp-mail', 'tempmail', 'file-converter', 'converter', 'image-converter', 'img-converter', 'image-compressor', 'img-compressor', 'imagecompressor', 'colorstudio', 'color-studio', 'devicestudio', 'device-studio', 'watermark-remover', 'watermark', 'passport-photo', 'passport', 'passport-resizer', 'photo-metadata', 'metadata-remover', 'exif-remover'];
 const toolSlug = extractToolSlugFromHostname(hostname) || (queryTool && validQueryTools.includes(queryTool) ? queryTool : null);
 
 if (isToolsHubHostname(hostname) || queryTool === 'hub' || queryTool === 'tools') {
@@ -123,6 +135,18 @@ if (isToolsHubHostname(hostname) || queryTool === 'hub' || queryTool === 'tools'
       });
     })
     .catch((err) => console.error('[Tool Image Converter Bootstrap Error]', err));
+} else if (toolSlug === 'image-compressor' || toolSlug === 'img-compressor' || toolSlug === 'imagecompressor' || isImageCompressorPath) {
+  // Dedicated Image Compressor route/host mapping
+  Promise.all([
+    import('../apps/tool-image-compressor/src/app/app.component'),
+    import('@angular/common/http')
+  ])
+    .then(([{ AppComponent }, { provideHttpClient, withFetch }]) => {
+      return bootstrapApplication(AppComponent, {
+        providers: [provideHttpClient(withFetch())]
+      });
+    })
+    .catch((err) => console.error('[Tool Image Compressor Bootstrap Error]', err));
 } else if (toolSlug === 'colorstudio' || toolSlug === 'color-studio' || isColorStudioPath) {
   // Bootstrap Color Studio tool (apps/tool-color-studio)
   Promise.all([
@@ -144,6 +168,63 @@ if (isToolsHubHostname(hostname) || queryTool === 'hub' || queryTool === 'tools'
   // Bootstrap Time Zone Converter tool (apps/tool-timezone-converter)
   Promise.all([
     import('../apps/tool-timezone-converter/src/app/app.component'),
+} else if (toolSlug === 'devicestudio' || toolSlug === 'device-studio' || isDeviceStudioPath) {
+  // Bootstrap Device Studio tool (apps/tool-device-studio)
+  Promise.all([
+    import('../apps/tool-device-studio/src/app/app.component'),
+    import('../apps/tool-device-studio/src/app/device-studio.routes'),
+    import('@angular/router'),
+    import('@angular/common/http')
+  ])
+    .then(([{ AppComponent }, { deviceStudioRoutes }, { provideRouter, withComponentInputBinding }, { provideHttpClient, withFetch }]) => {
+      return bootstrapApplication(AppComponent, {
+        providers: [
+          provideHttpClient(withFetch()),
+          provideRouter(deviceStudioRoutes, withComponentInputBinding())
+        ]
+      });
+    })
+    .catch((err) => console.error('[Tool Device Studio Bootstrap Error]', err));
+} else if (toolSlug === 'watermark-remover' || toolSlug === 'watermark' || isWatermarkPath) {
+  // Bootstrap Watermark Remover tool (apps/tool-watermark-remover)
+  Promise.all([
+    import('../apps/tool-watermark-remover/src/app/app.component'),
+    import('@angular/common/http')
+  ])
+    .then(([{ AppComponent }, { provideHttpClient, withFetch }]) => {
+      return bootstrapApplication(AppComponent, {
+        providers: [provideHttpClient(withFetch())]
+      });
+    })
+    .catch((err) => console.error('[Tool Watermark Remover Bootstrap Error]', err));
+} else if (
+  toolSlug === 'pdf-merge' ||
+  toolSlug === 'pdf-split' ||
+  toolSlug === 'pdf-compress' ||
+  isPdfMergePath ||
+  isPdfSplitPath ||
+  isPdfCompressPath
+) {
+  // Bootstrap dedicated PDF tool (apps/tool-pdf resolves active tool from subdomain/route/query)
+  Promise.all([
+    import('../apps/tool-pdf/src/app/app.component'),
+} else if (toolSlug === 'passport-photo' || toolSlug === 'passport' || toolSlug === 'passport-resizer' || isPassportPhotoPath) {
+  // Bootstrap Passport Photo Resizer tool (apps/tool-passport-photo)
+  Promise.all([
+    import('../apps/tool-passport-photo/src/app/app.component'),
+    import('@angular/common/http')
+  ])
+    .then(([{ AppComponent }, { provideHttpClient, withFetch }]) => {
+      return bootstrapApplication(AppComponent, {
+        providers: [provideHttpClient(withFetch())]
+      });
+    })
+    .catch((err) => console.error('[Tool PDF Bootstrap Error]', err));
+    .catch((err) => console.error('[Tool Passport Photo Bootstrap Error]', err));
+} else if (toolSlug === 'photo-metadata' || toolSlug === 'metadata-remover' || toolSlug === 'exif-remover' || isPhotoMetadataPath) {
+  // Bootstrap Photo Metadata Viewer & Remover tool (apps/tool-photo-metadata)
+  Promise.all([
+    import('../apps/tool-photo-metadata/src/app/app.component'),
     import('@angular/common/http')
   ])
     .then(([{ AppComponent }, { provideHttpClient, withFetch }]) => {
@@ -152,6 +233,7 @@ if (isToolsHubHostname(hostname) || queryTool === 'hub' || queryTool === 'tools'
       });
     })
     .catch((err) => console.error('[Tool Time Zone Converter Bootstrap Error]', err));
+    .catch((err) => console.error('[Tool Photo Metadata Bootstrap Error]', err));
 } else {
   // Bootstrap Acklet Portal (default)
   Promise.all([

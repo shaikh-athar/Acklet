@@ -1,7 +1,7 @@
 // apps/tool-file-converter/src/components/document-converter/file-row.component.ts
 import { Component, ChangeDetectionStrategy, input, output, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { TsIconComponent } from '@acklet/tool-shell';
+import { TsIconComponent, TsProgressBarComponent } from '@acklet/tool-shell';
 import { FileJobItem } from '../../converter.models';
 import { ConverterApiService } from '../../converter.service';
 import { StructureCheckComponent } from './structure-check.component';
@@ -9,7 +9,7 @@ import { StructureCheckComponent } from './structure-check.component';
 @Component({
   selector: 'app-file-row',
   standalone: true,
-  imports: [CommonModule, TsIconComponent, StructureCheckComponent],
+  imports: [CommonModule, TsIconComponent, TsProgressBarComponent, StructureCheckComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div
@@ -108,9 +108,7 @@ import { StructureCheckComponent } from './structure-check.component';
 
       <!-- Thin Progress Bar in accent color -->
       @if (file().status === 'converting' || (file().status === 'queued' && file().progress > 0)) {
-        <div class="progress-track" role="progressbar" [attr.aria-valuenow]="file().progress" aria-valuemin="0" aria-valuemax="100">
-          <div class="progress-fill" [style.width.%]="file().progress || 15"></div>
-        </div>
+        <ts-progress-bar [value]="file().progress || 15" [showPercent]="false" />
       }
 
       <!-- Structure Check list under the file -->
@@ -356,17 +354,14 @@ export class FileRowComponent {
 
   getDocIconName(): string {
     const ext = this.file().sourceFormat?.toLowerCase() || '';
-    if (['docx', 'doc', 'odt', 'rtf', 'txt'].includes(ext)) {
-      return 'file-text';
+    if (['epub', 'odt', 'rtf', 'txt', 'md', 'markdown', 'pdf', 'docx', 'doc', 'docs', 'word', 'pptx', 'ppt', 'powerpoint', 'vcf', 'geojson', 'ics'].includes(ext)) {
+      return ext;
     }
     if (['xlsx', 'xls', 'ods', 'csv', 'tsv'].includes(ext)) {
       return 'file-spreadsheet';
     }
-    if (['pptx', 'ppt', 'odp'].includes(ext)) {
+    if (ext === 'odp') {
       return 'presentation';
-    }
-    if (ext === 'pdf') {
-      return 'file-type';
     }
     return 'file';
   }

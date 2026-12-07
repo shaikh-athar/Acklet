@@ -85,6 +85,30 @@ const loggedFallbacks = new Set<string>();
         ></lord-icon>
       } @else if (activeMode() === 'animated' && animatedComponent()) {
         <ng-container *ngComponentOutlet="animatedComponent(); inputs: animatedInputs()" />
+      } @else if (activeMode() === 'inlineSvg' && inlineSvg()) {
+        <svg
+          [attr.viewBox]="inlineSvg()!.viewBox"
+          [style.width.px]="size()"
+          [style.height.px]="size()"
+          fill="currentColor"
+          aria-hidden="true"
+          class="ts-icon-svg ts-icon-inline-svg"
+          [ngClass]="lucideMotionClass()"
+        >
+          @for (d of inlineSvg()!.paths; track $index) {
+            <path [attr.d]="d" />
+          }
+        </svg>
+      } @else if (activeMode() === 'custom' && customSrc()) {
+        <img
+          [src]="customSrc()"
+          [style.width.px]="size()"
+          [style.height.px]="size()"
+          class="ts-icon-custom"
+          alt=""
+          loading="eager"
+          decoding="async"
+        />
       } @else if (lucideComponent()) {
         <svg
           [lucideIcon]="lucideComponent()"
@@ -133,6 +157,21 @@ const loggedFallbacks = new Set<string>();
       color: currentColor;
       transition: transform 220ms var(--ts-ease, cubic-bezier(0.22, 1, 0.36, 1)),
                   color var(--ts-dur-fast, 150ms) var(--ts-ease, ease);
+    }
+
+    .ts-icon-custom {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      pointer-events: none;
+      user-select: none;
+      transition: filter 150ms ease;
+    }
+
+    :host-context([data-theme="dark"]) .ts-icon-custom,
+    [data-theme="dark"] .ts-icon-custom {
+      filter: brightness(0) invert(0.92);
     }
 
     /* Lucide Fallback CSS Motions (transform only, 220ms once, pointer devices only) */
@@ -260,14 +299,30 @@ export class TsIconComponent implements OnInit, OnDestroy {
     return entry;
   });
 
+  readonly inlineSvg = computed(() => {
+    return this.def().svgPaths || null;
+  });
+
+  readonly customSrc = computed(() => {
+    return this.def().customSrc || null;
+  });
+
   /**
    * Determine icon presentation mode based on priority:
+   * 0. Inline theme-aware SVG paths or custom image/SVG src (format icons, custom branding)
    * 1. Lordicon (only if size >= 20px, lordicon json exists, and not reduced-motion)
    * 2. ng-animated-icons (if component exists)
    * 3. Lucide static fallback
    */
-  readonly activeMode = computed<'lordicon' | 'animated' | 'lucide'>(() => {
+  readonly activeMode = computed<'lordicon' | 'animated' | 'lucide' | 'custom' | 'inlineSvg'>(() => {
     const d = this.def();
+    if (d.svgPaths) {
+      return 'inlineSvg';
+    }
+    if (d.customSrc) {
+      return 'custom';
+    }
+
     const s = this.size();
     const raw = (this.name() || '').toLowerCase().trim();
 
@@ -328,8 +383,8 @@ export class TsIconComponent implements OnInit, OnDestroy {
     if (!isPlatformBrowser(this.platformId)) return;
 
     const mode = this.activeMode();
-    // Fast path: Lucide icons are purely SVG styled via CSS tokens, skip all JS observers
-    if (mode === 'lucide') {
+    // Fast path: Lucide icons and custom images are purely styled via CSS/HTML, skip all JS observers
+    if (mode === 'lucide' || mode === 'custom') {
       return;
     }
 

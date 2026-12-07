@@ -23,6 +23,11 @@
               {
                 "glob": "**/*",
                 "input": "public"
+              },
+              {
+                "glob": "pdf.worker.min.mjs",
+                "input": "node_modules/pdfjs-dist/build",
+                "output": "assets/pdfjs"
               }
             ],
             "styles": [
@@ -31,7 +36,8 @@
             "allowedCommonJsDependencies": [
               "qrcode",
               "lottie-web",
-              "dijkstrajs"
+              "dijkstrajs",
+              "pako"
             ]
           },
           "configurations": {
@@ -114,7 +120,8 @@
             "allowedCommonJsDependencies": [
               "qrcode",
               "lottie-web",
-              "dijkstrajs"
+              "dijkstrajs",
+              "pako"
             ]
           },
           "configurations": {
@@ -225,7 +232,8 @@
             "allowedCommonJsDependencies": [
               "qrcode",
               "lottie-web",
-              "dijkstrajs"
+              "dijkstrajs",
+              "pako"
             ]
           },
           "configurations": {
@@ -379,7 +387,8 @@
               "apps/tool-datalens/src/styles.css"
             ],
             "allowedCommonJsDependencies": [
-              "lottie-web"
+              "lottie-web",
+              "jszip"
             ]
           },
           "configurations": {
@@ -427,7 +436,8 @@
             "allowedCommonJsDependencies": [
               "qrcode",
               "lottie-web",
-              "dijkstrajs"
+              "dijkstrajs",
+              "pako"
             ]
           },
           "configurations": {
@@ -519,12 +529,18 @@
       "schematics": {},
       "root": "apps/tool-timezone-converter",
       "sourceRoot": "apps/tool-timezone-converter/src",
+    "tool-watermark-remover": {
+      "projectType": "application",
+      "schematics": {},
+      "root": "apps/tool-watermark-remover",
+      "sourceRoot": "apps/tool-watermark-remover/src",
       "prefix": "app",
       "architect": {
         "build": {
           "builder": "@angular/build:application",
           "options": {
             "browser": "apps/tool-timezone-converter/src/main.ts",
+            "browser": "apps/tool-watermark-remover/src/main.ts",
             "tsConfig": "tsconfig.app.json",
             "assets": [
               {
@@ -534,6 +550,11 @@
             ],
             "styles": [
               "apps/tool-timezone-converter/src/styles.css"
+              "apps/tool-watermark-remover/src/styles.css"
+            ],
+            "allowedCommonJsDependencies": [
+              "lottie-web",
+              "jszip"
             ]
           },
           "configurations": {
@@ -543,6 +564,197 @@
                   "type": "initial",
                   "maximumWarning": "2MB",
                   "maximumError": "4MB"
+                  "maximumWarning": "4MB",
+                  "maximumError": "5MB"
+                }
+              ],
+              "outputHashing": "all"
+            },
+            "development": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
+            }
+          },
+          "defaultConfiguration": "production"
+        }
+      }
+    },
+    "tool-image-compressor": {
+      "projectType": "application",
+      "schematics": {},
+      "root": "apps/tool-image-compressor",
+      "sourceRoot": "apps/tool-image-compressor/src",
+      "prefix": "app",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "apps/tool-image-compressor/src/main.ts",
+            "tsConfig": "tsconfig.app.json",
+            "assets": [
+              {
+                "glob": "**/*",
+                "input": "public"
+              }
+            ],
+            "styles": [
+              "apps/tool-image-compressor/src/styles.css"
+            ],
+            "allowedCommonJsDependencies": [
+              "jszip",
+              "lottie-web"
+            ]
+          },
+          "configurations": {
+            "production": {
+              "optimization": {
+                "scripts": true,
+                "styles": {
+                  "minify": true,
+                  "inlineCritical": true
+                },
+                "fonts": false
+              },
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "1.5MB",
+                  "maximumError": "2.5MB"
+                }
+              ],
+              "outputHashing": "all"
+            },
+            "development": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
+            }
+          },
+          "defaultConfiguration": "production"
+        }
+      }
+    },
+    "tool-pdf": {
+      "projectType": "application",
+      "schematics": {},
+      "root": "apps/tool-pdf",
+      "sourceRoot": "apps/tool-pdf/src",
+    "tool-passport-photo": {
+      "projectType": "application",
+      "schematics": {},
+      "root": "apps/tool-passport-photo",
+      "sourceRoot": "apps/tool-passport-photo/src",
+      "prefix": "app",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "apps/tool-pdf/src/main.ts",
+            "browser": "apps/tool-passport-photo/src/main.ts",
+            "tsConfig": "tsconfig.app.json",
+            "assets": [
+              {
+                "glob": "**/*",
+                "input": "public"
+              },
+              {
+                "glob": "pdf.worker.min.mjs",
+                "input": "node_modules/pdfjs-dist/build",
+                "output": "assets/pdfjs"
+              }
+            ],
+            "styles": [
+              "apps/tool-pdf/src/styles.css"
+            ],
+            "allowedCommonJsDependencies": [
+              "jszip",
+              "lottie-web",
+              "pako"
+              }
+            ],
+            "styles": [
+              "apps/tool-passport-photo/src/styles.css"
+            ],
+            "allowedCommonJsDependencies": [
+              "lottie-web"
+            ]
+          },
+          "configurations": {
+            "production": {
+              "optimization": {
+                "scripts": true,
+                "styles": {
+                  "minify": true,
+                  "inlineCritical": true
+                },
+                "fonts": false
+              },
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "3MB",
+                  "maximumError": "4MB"
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "2MB",
+                  "maximumError": "3MB"
+                }
+              ],
+              "outputHashing": "all"
+            },
+            "development": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
+            }
+          },
+          "defaultConfiguration": "production"
+        }
+      }
+    },
+    "tool-photo-metadata": {
+      "projectType": "application",
+      "schematics": {},
+      "root": "apps/tool-photo-metadata",
+      "sourceRoot": "apps/tool-photo-metadata/src",
+      "prefix": "app",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "apps/tool-photo-metadata/src/main.ts",
+            "tsConfig": "tsconfig.app.json",
+            "assets": [
+              {
+                "glob": "**/*",
+                "input": "public"
+              }
+            ],
+            "styles": [
+              "apps/tool-photo-metadata/src/styles.css"
+            ],
+            "allowedCommonJsDependencies": [
+              "jszip",
+              "lottie-web"
+            ]
+          },
+          "configurations": {
+            "production": {
+              "optimization": {
+                "scripts": true,
+                "styles": {
+                  "minify": true,
+                  "inlineCritical": true
+                },
+                "fonts": false
+              },
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "1.5MB",
+                  "maximumError": "2.5MB"
                 }
               ],
               "outputHashing": "all"

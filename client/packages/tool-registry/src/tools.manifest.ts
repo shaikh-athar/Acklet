@@ -6,10 +6,20 @@ import { DATALENS_MANIFEST } from './manifests/datalens.manifest';
 import { BARCODE_MANIFEST } from './manifests/barcode.manifest';
 import { TEMP_EMAIL_MANIFEST } from './manifests/temp-email.manifest';
 import { IMAGE_CONVERTER_MANIFEST, FILE_CONVERTER_MANIFEST } from './manifests/file-converter.manifest';
+import { IMAGE_COMPRESSOR_MANIFEST } from './manifests/image-compressor.manifest';
 import { CONVERTER_MANIFEST } from './manifests/converter.manifest';
 import { COLOR_STUDIO_MANIFEST } from './manifests/color-studio.manifest';
 import { TIMEZONE_CONVERTER_MANIFEST } from './manifests/timezone-converter.manifest';
 import { AMBER_ACCENT, BLUE_ACCENT, ROSE_ACCENT, VIOLET_ACCENT, EMERALD_ACCENT, INDIGO_ACCENT, ORANGE_ACCENT, STEEL_BLUE_ACCENT, OLIVE_ACCENT } from './accent-presets';
+import { DEVICE_STUDIO_MANIFEST } from './manifests/device-studio.manifest';
+import { WATERMARK_REMOVER_MANIFEST } from './manifests/watermark-remover.manifest';
+import {
+  PDF_MERGE_MANIFEST,
+  PDF_SPLIT_MANIFEST,
+  PDF_COMPRESS_MANIFEST
+} from './manifests/pdf.manifest';
+import { PASSPORT_PHOTO_MANIFEST } from './manifests/passport-photo.manifest';
+import { PHOTO_METADATA_MANIFEST } from './manifests/photo-metadata.manifest';
 
 export { CLIPBOARD_MANIFEST } from './manifests/clipboard.manifest';
 export { QR_MANIFEST } from './manifests/qr.manifest';
@@ -17,21 +27,42 @@ export { DATALENS_MANIFEST } from './manifests/datalens.manifest';
 export { BARCODE_MANIFEST } from './manifests/barcode.manifest';
 export { TEMP_EMAIL_MANIFEST } from './manifests/temp-email.manifest';
 export { IMAGE_CONVERTER_MANIFEST, FILE_CONVERTER_MANIFEST } from './manifests/file-converter.manifest';
+export { IMAGE_COMPRESSOR_MANIFEST } from './manifests/image-compressor.manifest';
 export { CONVERTER_MANIFEST } from './manifests/converter.manifest';
 export { COLOR_STUDIO_MANIFEST } from './manifests/color-studio.manifest';
 export { TIMEZONE_CONVERTER_MANIFEST } from './manifests/timezone-converter.manifest';
 export { ORANGE_ACCENT, STEEL_BLUE_ACCENT, OLIVE_ACCENT } from './accent-presets';
+export { DEVICE_STUDIO_MANIFEST } from './manifests/device-studio.manifest';
+export { WATERMARK_REMOVER_MANIFEST } from './manifests/watermark-remover.manifest';
+export {
+  PDF_MERGE_MANIFEST,
+  PDF_SPLIT_MANIFEST,
+  PDF_COMPRESS_MANIFEST
+} from './manifests/pdf.manifest';
+export { PASSPORT_PHOTO_MANIFEST } from './manifests/passport-photo.manifest';
+export { PHOTO_METADATA_MANIFEST } from './manifests/photo-metadata.manifest';
 
-/**
- * Single Source of Truth for all tools in Acklet.
- */
 export const TOOL_REGISTRY: Record<string, ToolRegistryItem> = {
   'timezone-converter': TIMEZONE_CONVERTER_MANIFEST,
   'timezone': TIMEZONE_CONVERTER_MANIFEST,
+  'photo-metadata': PHOTO_METADATA_MANIFEST,
+  'photo-metadata-viewer': PHOTO_METADATA_MANIFEST,
+  'metadata-remover': PHOTO_METADATA_MANIFEST,
+  'exif-remover': PHOTO_METADATA_MANIFEST,
+  'passport-photo': PASSPORT_PHOTO_MANIFEST,
+  'passport': PASSPORT_PHOTO_MANIFEST,
+  'passport-resizer': PASSPORT_PHOTO_MANIFEST,
+  'devicestudio': DEVICE_STUDIO_MANIFEST,
+  'device-studio': DEVICE_STUDIO_MANIFEST,
+  'watermark-remover': WATERMARK_REMOVER_MANIFEST,
+  'watermark': WATERMARK_REMOVER_MANIFEST,
+  'pdf-merge': PDF_MERGE_MANIFEST,
+  'pdf-split': PDF_SPLIT_MANIFEST,
+  'pdf-compress': PDF_COMPRESS_MANIFEST,
   'colorstudio': COLOR_STUDIO_MANIFEST,
   'color-studio': COLOR_STUDIO_MANIFEST,
-  'file-converter': FILE_CONVERTER_MANIFEST,
-  'converter': FILE_CONVERTER_MANIFEST,
+  'file-converter': CONVERTER_MANIFEST,
+  'converter': CONVERTER_MANIFEST,
   'document-converter': CONVERTER_MANIFEST,
   'image-converter': IMAGE_CONVERTER_MANIFEST,
   'img-converter': IMAGE_CONVERTER_MANIFEST,
@@ -44,6 +75,9 @@ export const TOOL_REGISTRY: Record<string, ToolRegistryItem> = {
   'json-formatter': DATALENS_MANIFEST,
   'temp-email': TEMP_EMAIL_MANIFEST,
   'temp-mail': TEMP_EMAIL_MANIFEST,
+  'image-compressor': IMAGE_COMPRESSOR_MANIFEST,
+  'imagecompressor': IMAGE_COMPRESSOR_MANIFEST,
+  'img-compressor': IMAGE_COMPRESSOR_MANIFEST,
   'urlshortener': {
     id: 'urlshortener',
     name: 'URL Shortener',

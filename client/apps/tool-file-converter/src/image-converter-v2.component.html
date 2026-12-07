@@ -1,0 +1,370 @@
+<!-- apps/tool-file-converter/src/image-converter-v2.component.html -->
+<div class="converter-v2-container">
+  <!-- Hidden File Input -->
+  <input
+    #fileInput
+    type="file"
+    multiple
+    accept="image/*,.png,.jpg,.jpeg,.webp,.avif,.svg,.gif,.bmp,.ico,.heic"
+    class="hidden-file-input"
+    (change)="onFilesSelected($event)"
+    aria-hidden="true"
+    tabindex="-1"
+  />
+
+  <!-- ========================================================================= -->
+  <!-- SCREEN 1: HOME SCREEN (Hero, Chips, Source Selector, Privacy Badge)      -->
+  <!-- ========================================================================= -->
+  @if (state.currentScreen() === 'home') {
+    <div class="landing-stage animate-fade-in">
+      <div class="landing-hero-area">
+        <!-- 1. Single Rotating Hero Headline -->
+        <div class="rotating-headline-container">
+          <h1 class="hero-main-title">
+            Convert <span class="rotating-word-accent font-bold">{{ heroRotatingWords[currentRotatingIndex()] }}</span>
+          </h1>
+          <p class="hero-subtitle">
+            Universal client-side image conversion. 100% private in your browser.
+          </p>
+        </div>
+
+        <!-- 2. Interactive Select Files Area with Source Dropdown -->
+        <div
+          class="interactive-upload-box"
+          (mouseenter)="onSelectBtnMouseEnter()"
+          (mouseleave)="onSelectBtnMouseLeave()"
+        >
+          <div class="select-btn-group">
+            <button
+              type="button"
+              class="main-select-files-btn"
+              (click)="openFilePicker()"
+              aria-label="Select files from this device"
+            >
+              <ts-icon name="upload" [size]="18" />
+              <span>Select files</span>
+            </button>
+            <button
+              type="button"
+              class="chevron-source-btn"
+              (click)="toggleSourceMenu()"
+              [attr.aria-expanded]="isSourceMenuOpen()"
+              aria-haspopup="menu"
+              aria-label="More file sources"
+            >
+              <ts-icon [name]="isSourceMenuOpen() ? 'chevron-up' : 'chevron-down'" [size]="15" />
+            </button>
+          </div>
+
+          <!-- Source Dropdown Menu (This device, Google Drive, Dropbox, Clipboard) -->
+          @if (isSourceMenuOpen()) {
+            <div class="source-dropdown-menu" role="menu">
+              <!-- 1. This device -->
+              <button
+                type="button"
+                role="menuitem"
+                class="source-menu-item"
+                (click)="onSelectSource('device')"
+              >
+                <ts-icon name="hard-drive" [size]="16" class="item-icon" />
+                <span class="item-label">This device</span>
+              </button>
+
+              <!-- 2. Google Drive -->
+              <button
+                type="button"
+                role="menuitem"
+                class="source-menu-item is-disabled"
+                [title]="!isGoogleDriveConfigured ? 'Not set up yet' : 'Google Drive'"
+                [attr.aria-disabled]="!isGoogleDriveConfigured"
+                (click)="onSelectSource('drive')"
+              >
+                <span class="item-icon-circle">
+                  <img [src]="sourceIcons.googleDrive" alt="" aria-hidden="true" class="item-brand-logo" />
+                </span>
+                <span class="item-label">Google Drive</span>
+                @if (!isGoogleDriveConfigured) {
+                  <span class="not-set-up-badge">Not set up yet</span>
+                }
+              </button>
+
+              <!-- 3. Dropbox -->
+              <button
+                type="button"
+                role="menuitem"
+                class="source-menu-item is-disabled"
+                [title]="!isDropboxConfigured ? 'Not set up yet' : 'Dropbox'"
+                [attr.aria-disabled]="!isDropboxConfigured"
+                (click)="onSelectSource('dropbox')"
+              >
+                <span class="item-icon-circle">
+                  <img [src]="sourceIcons.dropbox" alt="" aria-hidden="true" class="item-brand-logo" />
+                </span>
+                <span class="item-label">Dropbox</span>
+                @if (!isDropboxConfigured) {
+                  <span class="not-set-up-badge">Not set up yet</span>
+                }
+              </button>
+
+              <!-- 4. Clipboard -->
+              <button
+                type="button"
+                role="menuitem"
+                class="source-menu-item"
+                (click)="onSelectSource('clipboard')"
+              >
+                <ts-icon name="clipboard" [size]="16" class="item-icon" />
+                <span class="item-label">Paste from clipboard</span>
+              </button>
+            </div>
+          }
+        </div>
+
+        <!-- 3. 6 Popular Preset Chips -->
+        <div class="popular-chips-wrapper">
+          <span class="popular-chips-label">Popular:</span>
+          <div class="popular-chips-row">
+            @for (chip of popularChips; track chip.id) {
+              <button
+                type="button"
+                class="popular-chip-pill"
+                (click)="onSelectPopularChip(chip)"
+                [title]="'Convert ' + chip.label"
+              >
+                {{ chip.label }}
+              </button>
+            }
+          </div>
+        </div>
+
+        <!-- 4. Privacy Badge -->
+        <div class="privacy-badge-container">
+          <div class="privacy-badge">
+            <ts-icon name="shield-check" [size]="16" class="privacy-icon" />
+            <span class="privacy-text font-medium">No files leave your browser. 100% private.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- ========================================================================= -->
+  <!-- SCREEN 2: WORKING SCREEN (Workspace, Cards Gallery, Settings Sidebar)     -->
+  <!-- ========================================================================= -->
+  @if (state.currentScreen() === 'working') {
+    <div class="working-layout animate-fade-slide-up">
+      <!-- Left Column: Gallery of Cards -->
+      <main class="working-gallery-stage" aria-label="Images to convert">
+        <!-- Top Toolbar -->
+        <header class="workspace-top-bar">
+          <div class="bar-left">
+            <button
+              type="button"
+              class="toolbar-btn btn-back"
+              (click)="state.startOver()"
+              title="Start over"
+            >
+              <ts-icon name="arrow-left" [size]="15" />
+              <span>Start over</span>
+            </button>
+            <span class="queue-counter font-medium">
+              {{ state.jobs().length }} {{ state.jobs().length === 1 ? 'image' : 'images' }}
+            </span>
+          </div>
+
+          <div class="bar-right">
+            <button
+              type="button"
+              class="toolbar-btn btn-add-files"
+              (click)="openFilePicker()"
+              title="Add more files"
+            >
+              <ts-icon name="plus" [size]="15" />
+              <span>Add files</span>
+            </button>
+          </div>
+        </header>
+
+        <!-- Cards Grid -->
+        <div class="cards-grid">
+          @for (job of state.jobs(); track job.id) {
+            <app-converter-card-v2
+              [job]="job"
+              [isOutputScreen]="false"
+              (customizeRequested)="openCustomize($event)"
+              (removeRequested)="state.removeJob($event)"
+            />
+          }
+        </div>
+      </main>
+
+      <!-- Right Column: Settings Sidebar -->
+      <div class="working-sidebar">
+        <app-converter-panel-v2
+          (convertRequested)="state.convertAll()"
+        />
+      </div>
+    </div>
+  }
+
+  <!-- ========================================================================= -->
+  <!-- SCREEN 3: OUTPUT SCREEN (Results, Download Pill with Save-To, Plain Save)   -->
+  <!-- ========================================================================= -->
+  @if (state.currentScreen() === 'output') {
+    <div class="output-layout animate-fade-slide-up">
+      <!-- Output Header Bar -->
+      <header class="output-header-bar">
+        <div class="output-title-group">
+          <h1 class="output-headline">{{ outputHeadline() }}</h1>
+          <p class="output-subtitle">{{ outputSummary() }}</p>
+        </div>
+
+        <div class="output-actions-group">
+          <button
+            type="button"
+            class="toolbar-btn btn-start-over"
+            (click)="state.startOver()"
+            title="Start over"
+          >
+            <ts-icon name="rotate-ccw" [size]="15" />
+            <span>Start over</span>
+          </button>
+
+          <!-- Combined Download Pill with Save to Menu -->
+          <div class="output-download-anchor">
+            <div class="download-pill-group" [class.is-disabled]="state.isPackagingZip()">
+              <button
+                type="button"
+                class="download-pill-main-btn"
+                (click)="state.downloadAll()"
+                [disabled]="state.isPackagingZip()"
+                aria-label="Download converted images"
+                title="Download to device"
+              >
+                <ts-icon name="download" [size]="16" />
+                <span>{{ state.isPackagingZip() ? 'Packaging ZIP...' : (state.completedCount() === 1 ? 'Download' : 'Download all') }}</span>
+              </button>
+              <button
+                type="button"
+                class="download-pill-chevron-btn"
+                (click)="toggleSaveToMenu()"
+                [disabled]="state.isPackagingZip()"
+                aria-haspopup="menu"
+                [attr.aria-expanded]="isSaveToMenuOpen()"
+                aria-label="More save options"
+                title="More save options"
+              >
+                <ts-icon [name]="isSaveToMenuOpen() ? 'chevron-up' : 'chevron-down'" [size]="14" />
+              </button>
+            </div>
+
+            <!-- Save To Menu (4 items in exact order) -->
+            @if (isSaveToMenuOpen()) {
+              <div class="save-to-menu-dropdown" role="menu">
+                <!-- 1. Download to device -->
+                <button
+                  type="button"
+                  role="menuitem"
+                  class="save-to-menu-item"
+                  (click)="onSaveToDestination('device')"
+                >
+                  <ts-icon name="download" [size]="16" class="item-icon" />
+                  <span class="item-label">Download to device</span>
+                </button>
+
+                <!-- 2. Google Drive -->
+                <button
+                  type="button"
+                  role="menuitem"
+                  class="save-to-menu-item is-disabled"
+                  [title]="!isGoogleDriveConfigured ? 'Not set up yet' : 'Google Drive'"
+                  [attr.aria-disabled]="!isGoogleDriveConfigured"
+                  (click)="onSaveToDestination('drive')"
+                >
+                  <span class="item-icon-circle">
+                    <img [src]="sourceIcons.googleDrive" alt="" aria-hidden="true" class="item-brand-logo" />
+                  </span>
+                  <span class="item-label">Google Drive</span>
+                  @if (!isGoogleDriveConfigured) {
+                    <span class="not-set-up-badge">Not set up yet</span>
+                  }
+                </button>
+
+                <!-- 3. Dropbox -->
+                <button
+                  type="button"
+                  role="menuitem"
+                  class="save-to-menu-item is-disabled"
+                  [title]="!isDropboxConfigured ? 'Not set up yet' : 'Dropbox'"
+                  [attr.aria-disabled]="!isDropboxConfigured"
+                  (click)="onSaveToDestination('dropbox')"
+                >
+                  <span class="item-icon-circle">
+                    <img [src]="sourceIcons.dropbox" alt="" aria-hidden="true" class="item-brand-logo" />
+                  </span>
+                  <span class="item-label">Dropbox</span>
+                  @if (!isDropboxConfigured) {
+                    <span class="not-set-up-badge">Not set up yet</span>
+                  }
+                </button>
+
+                <!-- 4. OneDrive -->
+                <button
+                  type="button"
+                  role="menuitem"
+                  class="save-to-menu-item is-disabled"
+                  [title]="!isOneDriveConfigured ? 'Not set up yet' : 'OneDrive'"
+                  [attr.aria-disabled]="!isOneDriveConfigured"
+                  (click)="onSaveToDestination('onedrive')"
+                >
+                  <span class="item-icon-circle">
+                    <img [src]="sourceIcons.oneDrive" alt="" aria-hidden="true" class="item-brand-logo" />
+                  </span>
+                  <span class="item-label">OneDrive</span>
+                  @if (!isOneDriveConfigured) {
+                    <span class="not-set-up-badge">Not set up yet</span>
+                  }
+                </button>
+              </div>
+            }
+          </div>
+        </div>
+      </header>
+
+      <!-- Results Cards Grid -->
+      <main class="output-gallery-stage" aria-label="Converted images">
+        <div class="cards-grid">
+          @for (job of state.completedJobs(); track job.id) {
+            <app-converter-card-v2
+              [job]="job"
+              [isOutputScreen]="true"
+              (previewRequested)="openPreview($event)"
+              (downloadRequested)="state.downloadJob($event)"
+            />
+          }
+        </div>
+      </main>
+    </div>
+  }
+
+  <!-- ========================================================================= -->
+  <!-- MODALS (Preview & Customize)                                              -->
+  <!-- ========================================================================= -->
+  @if (activePreviewItem(); as previewItem) {
+    <app-preview-modal
+      [item]="previewItem"
+      (close)="closePreview()"
+      (downloadRequested)="state.downloadJob($event)"
+    />
+  }
+
+  @if (customizingJob(); as cJob) {
+    <app-converter-customize-modal-v2
+      [job]="cJob"
+      [initialFormat]="state.targetFormat()"
+      [initialQuality]="state.quality()"
+      (close)="closeCustomize()"
+      (applied)="onCustomSettingsApplied($event)"
+    />
+  }
+</div>

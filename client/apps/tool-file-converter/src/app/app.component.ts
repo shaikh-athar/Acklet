@@ -1,10 +1,13 @@
 // apps/tool-file-converter/src/app/app.component.ts
-import { Component, ChangeDetectionStrategy, viewChild } from '@angular/core';
+import { Component, ChangeDetectionStrategy, viewChild, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { Title } from '@angular/platform-browser';
 import { ToolLayoutComponent, ToolShellConfig } from '@acklet/tool-shell';
 import { TOOL_REGISTRY, ToolRegistryItem } from '@acklet/tool-registry';
 import { FileConverterComponent as ImageConverterToolComponent } from '../file-converter.component';
 import { FileConverterComponent as DocumentConverterToolComponent } from '../converter.component';
+import { ImageConverterV2Component } from '../image-converter-v2.component';
+import { TOOL_CONFIG } from '../tool.config';
 
 @Component({
   selector: 'app-root',
@@ -13,13 +16,18 @@ import { FileConverterComponent as DocumentConverterToolComponent } from '../con
     CommonModule,
     ToolLayoutComponent,
     ImageConverterToolComponent,
-    DocumentConverterToolComponent
+    DocumentConverterToolComponent,
+    ImageConverterV2Component
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <ts-shell [tool]="manifest" [config]="shellConfig">
       @if (isImageConverter) {
-        <app-file-converter-tool #converterComp />
+        @if (isV2Enabled) {
+          <app-image-converter-v2 />
+        } @else {
+          <app-file-converter-tool #converterComp />
+        }
       } @else {
         <app-file-converter />
       }
@@ -27,6 +35,8 @@ import { FileConverterComponent as DocumentConverterToolComponent } from '../con
   `
 })
 export class AppComponent {
+  private readonly titleService = inject(Title);
+
   get isImageConverter(): boolean {
     if (typeof window === 'undefined') return false;
     const hostname = window.location.hostname.toLowerCase();
@@ -42,6 +52,22 @@ export class AppComponent {
     );
   }
 
+  get isV2Enabled(): boolean {
+    if (typeof window === 'undefined') return Boolean((TOOL_CONFIG as any)['converter.v2']);
+    const queryParams = new URLSearchParams(window.location.search);
+    if (queryParams.get('converter.v2') === 'true' || queryParams.get('v2') === 'true') return true;
+    if (queryParams.get('converter.v2') === 'false' || queryParams.get('v2') === 'false') return false;
+    if ((window as any).__ACKLET_CONFIG__?.['converter.v2'] !== undefined) {
+      return Boolean((window as any).__ACKLET_CONFIG__['converter.v2']);
+    }
+    if (typeof localStorage !== 'undefined') {
+      const local = localStorage.getItem('converter.v2');
+      if (local === 'true') return true;
+      if (local === 'false') return false;
+    }
+    return Boolean((TOOL_CONFIG as any)['converter.v2']);
+  }
+
   get manifest(): ToolRegistryItem {
     return this.isImageConverter
       ? (TOOL_REGISTRY['image-converter'] || TOOL_REGISTRY['file-converter'])
@@ -54,6 +80,11 @@ export class AppComponent {
   };
 
   readonly converterComp = viewChild<ImageConverterToolComponent>('converterComp');
+
+  constructor() {
+    const title = this.isImageConverter ? 'Image Converter | Acklet' : 'File Converter | Acklet';
+    this.titleService.setTitle(title);
+  }
 }
 
 export const ImageConverterAppComponent = AppComponent;

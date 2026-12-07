@@ -136,7 +136,7 @@ import { FileTransferService } from '../../services/file-transfer.service';
               <h1 class="sr-only">{{ currentTool.name }}</h1>
             }
 
-            <div class="ts-main-scroll-container" #scrollContainer [class.full-bleed]="isFullBleed()">
+            <div class="ts-main-scroll-container" #scrollContainer [class.full-bleed]="isFullBleed()" [class.is-tab-switching]="isTabSwitching()">
               <!-- WORKSPACE SECTION (Desktop One-Screen Workspace) -->
               <div id="tool" class="ts-workspace-section" [class.full-bleed]="isFullBleed()">
                 <div class="ts-workspace-grid" [class.full-bleed]="isFullBleed()">
@@ -396,6 +396,7 @@ import { FileTransferService } from '../../services/file-transfer.service';
       width: 100%;
       min-width: 0;
       height: var(--header-height, 64px);
+      box-sizing: border-box;
     }
 
     /* Bottom Row Grid: Sidebar (272px) + Main Content Card (minmax(0, 1fr)) */
@@ -633,6 +634,7 @@ import { FileTransferService } from '../../services/file-transfer.service';
       height: 100%;
       overflow-y: auto;
       overflow-x: hidden;
+      scrollbar-gutter: stable;
       scrollbar-width: thin;
       scrollbar-color: var(--ts-scrollbar-thumb) transparent;
       width: 100%;
@@ -657,6 +659,7 @@ import { FileTransferService } from '../../services/file-transfer.service';
       gap: 0 !important;
       overflow-y: auto !important;
       overflow-x: hidden !important;
+      scrollbar-gutter: stable;
       scroll-behavior: smooth !important;
       display: flex;
       flex-direction: column;
@@ -767,7 +770,6 @@ import { FileTransferService } from '../../services/file-transfer.service';
       -webkit-backdrop-filter: var(--ts-blur, blur(5px) saturate(160%));
       backdrop-filter: var(--ts-blur, blur(5px) saturate(160%));
       box-shadow: var(--ts-edge), var(--ts-shadow), 0 4px 14px rgba(0, 0, 0, 0.12);
-      border: 1px solid var(--border, rgba(255, 255, 255, 0.2));
       color: var(--text, #18181B);
       cursor: pointer;
       opacity: 0;
@@ -799,7 +801,6 @@ import { FileTransferService } from '../../services/file-transfer.service';
     .ts-goto-tool-btn:hover {
       transform: translateY(-3px) scale(1.1);
       color: var(--accent-strong, var(--accent));
-      border-color: var(--accent);
       box-shadow: var(--ts-edge), var(--ts-shadow), 0 8px 24px color-mix(in srgb, var(--accent) 35%, transparent);
     }
 
@@ -933,7 +934,31 @@ import { FileTransferService } from '../../services/file-transfer.service';
       animation: none !important;
     }
 
+    @keyframes tsTabSwitchSlideIn {
+      from {
+        opacity: 0;
+        transform: translateX(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    @keyframes tsTabSwitchReducedOpacity {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .ts-main-scroll-container.is-tab-switching {
+      animation: tsTabSwitchSlideIn var(--ts-motion-open-dur, 320ms) var(--ts-motion-open-ease, cubic-bezier(0.2, 0.8, 0.2, 1)) forwards;
+    }
+
     @media (prefers-reduced-motion: reduce) {
+      .ts-main-scroll-container.is-tab-switching {
+        animation: tsTabSwitchReducedOpacity var(--ts-motion-reduced-dur, 80ms) linear forwards !important;
+        transform: none !important;
+      }
       .ts-bottom-row-grid,
       .ts-main-content-card,
       .ts-sidebar-hotzone-indicator,
@@ -996,6 +1021,15 @@ import { FileTransferService } from '../../services/file-transfer.service';
         transform: none !important;
         contain: none !important;
         container-type: normal !important;
+      }
+      .ts-main-scroll-container {
+        scrollbar-width: none !important;
+        -ms-overflow-style: none !important;
+      }
+      .ts-main-scroll-container::-webkit-scrollbar {
+        display: none !important;
+        width: 0 !important;
+        height: 0 !important;
       }
       .ts-main-scroll-container:not(.full-bleed) {
         padding: 16px;
@@ -1079,15 +1113,17 @@ import { FileTransferService } from '../../services/file-transfer.service';
     .ts-drag-blur-backdrop {
       position: absolute;
       inset: 0;
-      background: rgba(255, 255, 255, 0.65);
-      backdrop-filter: blur(24px) saturate(180%);
-      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      background: rgba(255, 255, 255, 0.82);
+      backdrop-filter: blur(36px) saturate(180%);
+      -webkit-backdrop-filter: blur(36px) saturate(180%);
       pointer-events: none;
     }
 
     :host-context([data-theme="dark"]) .ts-drag-blur-backdrop,
     .ts-root[data-theme="dark"] .ts-drag-blur-backdrop {
-      background: rgba(15, 17, 23, 0.68);
+      background: rgba(15, 17, 23, 0.85);
+      backdrop-filter: blur(36px) saturate(180%);
+      -webkit-backdrop-filter: blur(36px) saturate(180%);
     }
 
     .ts-drag-content-container {
@@ -1240,8 +1276,10 @@ export class ToolLayoutComponent implements OnInit, AfterViewInit, OnDestroy {
   });
 
   readonly isHotzoneHovered = signal<boolean>(false);
+  readonly isTabSwitching = signal<boolean>(false);
   private hotzoneIntentTimer: ReturnType<typeof setTimeout> | null = null;
   private peekGraceTimer: ReturnType<typeof setTimeout> | null = null;
+  private tabSwitchTimer: ReturnType<typeof setTimeout> | null = null;
 
   readonly fileTransfer = inject(FileTransferService);
 
@@ -1469,6 +1507,10 @@ export class ToolLayoutComponent implements OnInit, AfterViewInit, OnDestroy {
       clearTimeout(this.peekGraceTimer);
       this.peekGraceTimer = null;
     }
+    if (this.tabSwitchTimer) {
+      clearTimeout(this.tabSwitchTimer);
+      this.tabSwitchTimer = null;
+    }
   }
 
   @HostListener('document:click', ['$event'])
@@ -1675,6 +1717,10 @@ export class ToolLayoutComponent implements OnInit, AfterViewInit, OnDestroy {
       clearTimeout(this.peekGraceTimer);
       this.peekGraceTimer = null;
     }
+    if (this.tabSwitchTimer) {
+      clearTimeout(this.tabSwitchTimer);
+      this.tabSwitchTimer = null;
+    }
     const sc = this.scrollContainer()?.nativeElement;
     if (sc && this.scrollListener) {
       sc.removeEventListener('scroll', this.scrollListener);
@@ -1753,8 +1799,30 @@ export class ToolLayoutComponent implements OnInit, AfterViewInit, OnDestroy {
   });
 
   onTabChange(tabId: string): void {
+    const prevTab = this.activeTabId();
     this.internalActiveTab.set(tabId);
     this.tabChange.emit(tabId);
+
+    if (prevTab !== tabId) {
+      this.isTabSwitching.set(false);
+      if (this.tabSwitchTimer) {
+        clearTimeout(this.tabSwitchTimer);
+        this.tabSwitchTimer = null;
+      }
+      const isReduced = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      const triggerSlide = () => {
+        this.isTabSwitching.set(true);
+        this.tabSwitchTimer = setTimeout(() => {
+          this.isTabSwitching.set(false);
+          this.tabSwitchTimer = null;
+        }, isReduced ? 80 : 320);
+      };
+      if (typeof requestAnimationFrame !== 'undefined') {
+        requestAnimationFrame(triggerSlide);
+      } else {
+        triggerSlide();
+      }
+    }
 
     if (tabId === 'about') {
       this.showAboutPanel.set(true);

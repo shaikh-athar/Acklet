@@ -1,0 +1,71 @@
+[
+  {
+    "name": "acklet.txt -> PDF",
+    "input": "acklet.txt",
+    "target": "pdf",
+    "status": "PASS",
+    "output_size": 1759,
+    "signature_valid": true,
+    "word_retention": 1.0,
+    "filename": "attachment; filename=\"acklet.pdf\"",
+    "checksum": "bd5a6851cdd1bedfa95295e76567615cd3fb576739b501d2c9b32325704fae0e"
+  },
+  {
+    "name": "acklet.txt -> DOCX",
+    "input": "acklet.txt",
+    "target": "docx",
+    "status": "PASS",
+    "output_size": 3327,
+    "signature_valid": true,
+    "word_retention": 1.0,
+    "filename": "attachment; filename=\"acklet.docx\"",
+    "checksum": "bac2e05246bee154d35c6916c344785f7e456d90c014b5016dd5743cd79af6ff"
+  },
+  {
+    "name": "acklet.txt -> HTML",
+    "input": "acklet.txt",
+    "target": "html",
+    "status": "PASS",
+    "output_size": 2195,
+    "signature_valid": true,
+    "word_retention": 1.0,
+    "filename": "attachment; filename=\"acklet.html\"",
+    "checksum": "c3f245bb344a1f664adf08c5467bd3d85655673ef1dc530534326c4fbc99d6a7"
+  },
+  {
+    "name": "acklet.txt -> MD",
+    "input": "acklet.txt",
+    "target": "md",
+    "status": "PASS",
+    "output_size": 1818,
+    "signature_valid": true,
+    "word_retention": 1.0,
+    "filename": "attachment; filename=\"acklet.md\"",
+    "checksum": "7071ee801e1a6334fd1d5ccbbc669a05f331bd5e704bd12f200e38a40b68177b"
+  },
+  {
+    "name": "empty.txt -> PDF (0-byte rejection)",
+    "input": "empty.txt",
+    "target": "pdf",
+    "status": "PASS",
+    "http_code": 400,
+    "error_message": "We couldn't read this file. Check that it opens on your device."
+  },
+  {
+    "name": "fake.pdf -> TXT (corrupt signature rejection)",
+    "input": "fake.pdf",
+    "target": "txt",
+    "status": "PASS",
+    "http_code": 400,
+    "error_message": "SIGNATURE_MISMATCH: Invalid file signature for PDF document."
+  },
+  {
+    "name": "long.txt -> PDF (multi-page rendering)",
+    "input": "long.txt",
+    "target": "pdf",
+    "status": "PASS",
+    "output_size": 17137,
+    "page_count": 50,
+    "filename": "attachment; filename=\"long.pdf\""
+  }
+]

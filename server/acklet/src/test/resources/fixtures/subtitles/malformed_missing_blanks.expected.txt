@@ -1,0 +1,6 @@
+First cue no blank line after.
+
+42
+Second cue starts with numeric text.
+
+Third cue has neither index nor blank line.

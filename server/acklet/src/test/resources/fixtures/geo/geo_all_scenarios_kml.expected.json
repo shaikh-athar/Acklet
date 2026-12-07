@@ -1,0 +1,117 @@
+{
+  "metadata": {
+    "name": "Acklet KML Test Scenarios",
+    "description": "Includes styles, nested folders, CDATA, ExtendedData, holes, MultiGeometry, and UTF-8.",
+    "styles": {
+      "trailStyle": {
+        "id": "trailStyle",
+        "LineStyle": {
+          "color": "ff0000ff",
+          "width": "3"
+        }
+      }
+    },
+    "style_maps": {
+      "trailStyleMap": {
+        "id": "trailStyleMap",
+        "Pair": {
+          "key": "normal",
+          "styleUrl": "#trailStyle"
+        }
+      }
+    }
+  },
+  "placemarks": [
+    {
+      "name": "पटेल Ashram Point ગુજરાત 🏛️",
+      "description": "<b>Historic</b> stop — हिंदी தமிழ் العربية 中文",
+      "folder_path": "Regions / Gujarat Heritage",
+      "styleUrl": "#trailStyleMap",
+      "timestamp": "2026-05-15T07:30:00Z",
+      "extended_data": {
+        "category": "landmark",
+        "rating": "5"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [72.5802, 23.0605, 54.0]
+      }
+    },
+    {
+      "name": "Walkway Segment",
+      "description": "3D line with TimeSpan",
+      "folder_path": "Regions / Gujarat Heritage",
+      "timespan": {
+        "begin": "2026-05-15T08:00:00Z",
+        "end": "2026-05-15T09:00:00Z"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [72.5802, 23.0605, 54.0],
+          [72.582, 23.062, 56.0],
+          [72.585, 23.064, 55.0]
+        ]
+      }
+    },
+    {
+      "name": "Courtyard Polygon with Hole",
+      "description": "Outer plaza with central fountain cutout",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [72.57, 23.02, 50.0],
+            [72.572, 23.02, 50.0],
+            [72.572, 23.022, 50.0],
+            [72.57, 23.022, 50.0],
+            [72.57, 23.02, 50.0]
+          ],
+          [
+            [72.5705, 23.0205, 50.0],
+            [72.5715, 23.0205, 50.0],
+            [72.5715, 23.0215, 50.0],
+            [72.5705, 23.0215, 50.0],
+            [72.5705, 23.0205, 50.0]
+          ]
+        ]
+      }
+    },
+    {
+      "name": "Composite Checkpoint",
+      "geometry": {
+        "type": "GeometryCollection",
+        "geometries": [
+          {
+            "type": "Point",
+            "coordinates": [72.59, 23.05]
+          },
+          {
+            "type": "LineString",
+            "coordinates": [
+              [72.59, 23.05],
+              [72.591, 23.051]
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "Metadata Only Note",
+      "description": "Placemark without any geometry",
+      "geometry": null
+    }
+  ],
+  "folders": [
+    {
+      "name": "Regions",
+      "path": "Regions",
+      "folders": [
+        {
+          "name": "Gujarat Heritage",
+          "path": "Regions / Gujarat Heritage"
+        }
+      ]
+    }
+  ]
+}

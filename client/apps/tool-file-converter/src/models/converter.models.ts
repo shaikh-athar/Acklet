@@ -6,6 +6,8 @@ export type FileCategory =
   | 'graphics'
   | 'subtitle'
   | 'contact'
+  | 'calendar'
+  | 'geo'
   | 'document'
   | 'audio'
   | 'video'

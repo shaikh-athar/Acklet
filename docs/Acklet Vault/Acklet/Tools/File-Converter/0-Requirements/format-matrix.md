@@ -1,51 +1,60 @@
-# Universal File Converter — Format Support Matrix
+---
+tool: File Converter
+phase: 9
+last-updated: 2026-11-29
+status: Complete
+---
 
-## Format Support Tiers & Execution Modes
+# File Converter — Format Support & Capability Matrix
 
-| Source Format | Target Format | Category | Execution Mode | Engine / Technique | Status |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **PNG** | JPG | Image | In-Browser | Canvas API / OffscreenCanvas | **Active (Stage 1 & 2)** |
-| **PNG** | WebP | Image | In-Browser | Canvas API / OffscreenCanvas | **Active (Stage 1 & 2)** |
-| **JPG / JPEG** | PNG | Image | In-Browser | Canvas API / OffscreenCanvas | **Active (Stage 1 & 2)** |
-| **JPG / JPEG** | WebP | Image | In-Browser | Canvas API / OffscreenCanvas | **Active (Stage 1 & 2)** |
-| **SVG** | PNG | Graphics | In-Browser | DOMParser / ImageBitmap / Canvas | **Active (Stage 1 & 2)** |
-| **AVIF** | PNG | Modern Image | In-Browser | ImageDecoder / Canvas fallback | **Active (Stage 1 & 2)** |
-| **AVIF** | JPG | Modern Image | In-Browser | ImageDecoder / Canvas fallback | **Active (Stage 1 & 2)** |
-| **SRT** | VTT | Subtitle | In-Browser | Lossless Cue Parser / Time Serializer | **Active (Stage 1 & 2)** |
-| **VTT** | SRT | Subtitle | In-Browser | WebVTT Parser / Millisecond Normalizer | **Active (Stage 1 & 2)** |
-| **VCF (vCard)** | CSV | Contact | In-Browser | RFC 6350 Parser / RFC 4180 CSV Writer | **Active (Stage 1 & 3)** |
-| **CSV** | VCF (vCard) | Contact | In-Browser | CSV Header Mapper / vCard 3.0 Serializer | **Active (Stage 1 & 3)** |
-| **HEIC** | JPG | Modern Image | Hybrid / Worker | libheif / Canvas | Stage 4 |
-| **ODT** | DOCX | Document | Server-Side | Document Conversion Engine | Stage 4 |
-| **EPUB** | PDF | Document | Server-Side | Document Conversion Engine | Stage 4 |
-| **M4A** | MP3 | Audio | Server-Side | FFmpeg Worker Pipeline | Stage 4 |
-| **WAV** | FLAC | Audio | Server-Side | FFmpeg Worker Pipeline | Stage 4 |
-| **MOV** | MP4 | Video | Server-Side | FFmpeg Worker Pipeline | Stage 4 |
+## 1. Registry Summary (222 Total Pairs)
+
+All supported conversions are governed by [conversions.json](../../../../../../server/acklet/src/main/resources/conversions.json) and synchronized with [backend/file-converter/registry/conversions.json](../../../../../../backend/file-converter/registry/conversions.json):
+
+| Tier | Count | UI Visibility | Engine / Notes |
+|---|---|---|---|
+| **Stable (`tested`)** | 198 | Shown in dropdowns | Verified JODConverter, Pure-Java `StructuredDocument`, PDFBox, POI, ImageIO/Batik, Jackson, and subtitle/contact adapters. |
+| **Layout-Reflow Notice (`tested`)** | 14 | Shown + inline `?` notice (`This format may not keep the exact layout.`) | Complex reflow conversions such as `PDF → DOCX`, `PDF → XLSX`, `PDF → ODT`, `PDF → RTF`, `scanned → OCR`. |
+| **Not Offered (`not_offered`)** | 10 | Blocked from target dropdowns | Includes **`.doc` output targets** (removed in favor of `.docx`), `PDF → PPTX`, and unverified pairs. |
 
 ---
 
-## File Signature (Magic Bytes) Reference Table
+## 2. Core Office, Spreadsheet, Presentation, Image & PDF Pairs
 
-| Format | Magic Bytes (Hex / Text) | Byte Offset | Notes |
-| :--- | :--- | :--- | :--- |
-| **PNG** | `89 50 4E 47 0D 0A 1A 0A` | 0 | 8-byte PNG header |
-| **JPEG** | `FF D8 FF` | 0 | SOI + APP marker |
-| **WebP** | `52 49 46 46` ... `57 45 42 50` | 0 & 8 | RIFF header + WEBP brand |
-| **AVIF** | `66 74 79 70` (`ftyp`) + `avif`/`avis` | 4 & 8 | ISO BMFF box |
-| **HEIC** | `66 74 79 70` (`ftyp`) + `heic`/`mif1` | 4 & 8 | ISO BMFF box |
-| **SVG** | `<svg` or `<?xml` | Variable (< 512) | XML document structure |
-| **SRT** | `1` + `\r?\n` + `\d\d:\d\d:\d\d` | 0 | Sequential subtitle index |
-| **VTT** | `WEBVTT` (`57 45 42 56 54 54`) | 0 | WebVTT header |
-| **VCF** | `BEGIN:VCARD` | 0 | vCard block start |
-| **PDF** | `25 50 44 46` (`%PDF-`) | 0 | PDF header |
-| **ZIP/EPUB/DOCX/ODT** | `50 4B 03 04` (`PK..`) | 0 | Standard ZIP container |
-| **WAV** | `52 49 46 46` ... `57 41 56 45` | 0 & 8 | RIFF header + WAVE brand |
-| **FLAC** | `66 4C 61 43` (`fLaC`) | 0 | FLAC magic marker |
-| **MP3** | `49 44 33` (`ID3`) or `FF FB/F3/F2` | 0 | ID3 tag or MPEG sync word |
+| Input Format | Verified Output Formats | Primary Runtime / Engine | Recommendation / Notes |
+|---|---|---|---|
+| `DOCX` | `PDF`, `ODT`, `RTF`, `HTML`, `MD`, `TXT` | Server (`office-to-pdf`, `BinaryDocReader`/`WordDocumentReader` + `StructuredDocumentRenderer`) | Preserves headings, font families, colors, highlights, lists, tables, charts (`OoxmlChartRasterizer`), EMF/WMF/PNG/JPEG media. |
+| `DOC` (input only) | `PDF`, `DOCX`, `ODT`, `RTF`, `HTML`, `MD`, `TXT` | Server (`BinaryDocReader` OLE2 + `textutil` fallback) | Reads binary Word 97–2003 streams (`STSH`, `PlfLst`, `PlcfSpa`, Escher `FBSE`). `.doc` as an **output target** is removed. |
+| `ODT` | `DOCX`, `PDF`, `RTF`, `HTML`, `MD`, `TXT` | Server (`OdtConversionAdapter`) | Inherits `default-style` & `parent-style-name`, lists, shaded tables, `Object */content.xml` charts (`OoxmlChartRasterizer.rasterizeOdfChartXmlToPng`), and `Pictures/*` / `media/*` assets. |
+| `RTF` | `DOCX`, `PDF`, `ODT`, `HTML`, `MD`, `TXT` | Server (`RtfConversionAdapter`) | Parses `\fonttbl`, `\colortbl`, codepages, `\uN?`, bordered `\cellx` tables, `\info`, hyperlinks, and `\pict` PNG/JPEG payloads. |
+| `TXT` | `PDF`, `DOCX`, `ODT`, `RTF`, `HTML`, `MD`, `SRT`, `VTT` | Server (`TxtConversionAdapter`) | Auto-detects BOM/`UTF-8`/`UTF-16`/Windows-1252; builds timed cues from explicit timestamps or automatic prose segmentation for `SRT`/`VTT`. |
+| `MD` | `PDF`, `DOCX`, `ODT`, `RTF`, `HTML`, `TXT` | Server (`MarkdownConversionAdapter`) | Supports ATX/Setext headings, fenced code blocks, GFM aligned tables, blockquotes, nested lists, inline formatting, and data-URI images. |
+| `HTML` | `PDF`, `DOCX`, `ODT`, `RTF`, `MD`, `TXT` | Server (`HtmlConversionAdapter`) | Tolerant parsing with sanitized script/iframe/SSRF stripping, CSS font/color/background rules, tables, and base64 images. |
+| `EPUB` | `PDF`, `DOCX`, `ODT`, `RTF`, `HTML`, `MD`, `TXT` | Server (`EpubConversionAdapter`) | EPUB 2 & 3 OPF spine ordering, metadata, tables, lists, and chapter images (rejects DRM cleanly). |
+| `XLSX` / `XLS` / `ODS` | `PDF`, `CSV`, `TSV`, `XLSX`, `ODS` | Server / Browser (`office-data`, `office-to-pdf`) | Preserves tabular sheets; enforces >= 1 table data row on spreadsheet output (`NO_TABLE_FOUND` otherwise). |
+| `PPTX` / `ODP` | `PDF`, `PNG`, `JPG`, `TXT`, `ODT` | Server (`office-to-pdf`, `PdfBoxEngine`) | Pure-Java slide rasterization (`PNG`/`JPG`, ZIP-packaged for multi-slide decks) works even when LibreOffice is offline. |
+| `PDF` | `PNG`, `JPG`, `TXT`, `DOCX`, `XLSX`, `ODT`, `RTF` | Server / Browser (`pdf-to-image`, `pdf-to-text`, reflow) | Configurable DPI (`150`, `200`, `300`) and page range for image output; text retention & OCR guards. |
+| `PNG` / `JPG` / `WebP` / `BMP` / `SVG` / `AVIF` | Inter-image, `PDF` | Browser / Server | Animated multi-frame support (`GIF`/`WebP`), SVG vector rasterization via Batik, alpha transparency guards. |
+| `SRT` ↔ `VTT` | `VTT`, `SRT` | Browser (`SubtitleConversionAdapter`) | Millisecond-accurate cue conversion preserving formatting tags and cue sequence. |
+| `VCF` ↔ `CSV` | `CSV`, `VCF` | Browser (`ContactConversionAdapter`) | RFC 6350 vCard ↔ RFC 4180 CSV field mapping. |
+| `JSON` | `CSV`, `TSV`, `XLSX`, `ODS`, `YAML`, `XML`, `GeoJSON`, `ICS`, `VCF` | Server (`JacksonEngine` + `JsonTargetAdapters`) | Structured flattening, typed XLSX/ODS sheets, RFC 7946 GeoJSON, RFC 5545 iCalendar, vCard 3.0. |
+
+---
+
+## 3. Magic Bytes & Validation Rules
+
+| Format | Magic Signature / Structural Check | Notes |
+|---|---|---|
+| **PDF** | `%PDF-` (`25 50 44 46`) | Checked for corruption and encryption markers (`ENCRYPTED_FILE`). |
+| **DOCX / ODT / XLSX / PPTX / EPUB** | `50 4B 03 04` (`PK..`) | Hardened via `SafeArchiveSupport` (max 2,500 entries, 25 MB/entry, 120 MB uncompressed, 120:1 ratio, Zip Slip blocked). |
+| **DOC (legacy input)** | `D0 CF 11 E0 A1 B1 1A E1` (OLE2 Compound File) | Parsed cleanly via `BinaryDocReader` (`WordDocument` / `1Table` / `0Table` / `Data`). |
+| **RTF** | `{\rtf` | Validated via iterative O(N) brace-depth scanner in `ConverterValidator`. |
+| **PNG / JPG / WebP** | `89 50 4E 47`, `FF D8 FF`, `RIFF...WEBP` | Image outputs verified non-zero dimensions via `ImageIO`. |
+| **SRT / VTT** | Cue index + `-->` / `WEBVTT` header | `TXT → SRT/VTT` accepts both timestamped cues and prose lines (empty text fails cleanly with `NO_SUBTITLE_TIMESTAMPS`). |
 
 ---
 
 ## Related Documents
-- [requirements.md](requirements.md) — Product Requirements.
-- [../2-Implementation/service-design.md](../2-Implementation/service-design.md) — Service Design.
-
+- [features.md](features.md) — Feature specifications
+- [requirements.md](requirements.md) — Requirements & limits
+- [../2-Implementation/service-design.md](../2-Implementation/service-design.md) — Adapter & validator implementation

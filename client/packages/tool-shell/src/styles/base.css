@@ -281,7 +281,13 @@ html[data-theme="light"] body:has(.ts-root),
 */
 
 .spartan-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  white-space: nowrap;
   font-family: var(--ts-font-sans, "Scoutie Sans", sans-serif);
+  gap: var(--ts-btn-gap, 8px);
   border-radius: var(--ts-radius-md, 12px);
   border: none;
   cursor: pointer;
@@ -315,7 +321,7 @@ html[data-theme="light"] body:has(.ts-root),
   height: 40px;
   min-height: 40px;
   padding: 0 16px;
-  gap: 8px;
+  gap: var(--ts-btn-gap, 8px);
   font-size: var(--ts-type-label-size, 13px);
   line-height: var(--ts-type-label-lh, 18px);
 }
@@ -324,7 +330,7 @@ html[data-theme="light"] body:has(.ts-root),
   height: 48px;
   min-height: 48px;
   padding: 0 20px;
-  gap: 10px;
+  gap: var(--ts-btn-gap, 8px);
   font-size: var(--ts-type-body-size, 14px);
   line-height: var(--ts-type-body-lh, 22px);
   border-radius: var(--ts-radius-md, 12px);
@@ -334,7 +340,7 @@ html[data-theme="light"] body:has(.ts-root),
   height: 36px;
   min-height: 36px;
   padding: 0 12px;
-  gap: 6px;
+  gap: var(--ts-btn-gap, 8px);
   font-size: 13px;
   border-radius: var(--ts-radius-sm, 8px);
 }
@@ -343,7 +349,7 @@ html[data-theme="light"] body:has(.ts-root),
   height: 28px;
   min-height: 28px;
   padding: 0 8px;
-  gap: 4px;
+  gap: var(--ts-btn-gap, 8px);
   font-size: 12px;
   border-radius: var(--ts-radius-sm, 8px);
 }
@@ -354,6 +360,7 @@ html[data-theme="light"] body:has(.ts-root),
   min-width: 40px;
   min-height: 40px;
   padding: 0;
+  gap: 0;
   border-radius: var(--ts-radius-md, 12px);
 }
 
@@ -363,6 +370,7 @@ html[data-theme="light"] body:has(.ts-root),
   min-width: 32px;
   min-height: 32px;
   padding: 0;
+  gap: 0;
   border-radius: var(--ts-radius-sm, 8px);
 }
 
@@ -372,6 +380,7 @@ html[data-theme="light"] body:has(.ts-root),
   min-width: 48px;
   min-height: 48px;
   padding: 0;
+  gap: 0;
   border-radius: var(--ts-radius-md, 12px);
 }
 
@@ -528,6 +537,11 @@ html[data-theme="light"] body:has(.ts-root),
     background-color: var(--danger, #EF4444);
     color: var(--danger-ink, #FFFFFF);
   }
+
+  .spartan-button-variant-destructive:hover:not(:disabled):not([data-disabled]) svg,
+  .spartan-button-variant-destructive:hover:not(:disabled):not([data-disabled]) ts-icon {
+    color: inherit !important;
+  }
 }
 
 /* 6. Link */
@@ -614,12 +628,26 @@ html[data-theme="light"] body:has(.ts-root),
 }
 
 /* ══ SPARTAN INPUT PRIMITIVE ═════════════════════════════════════ */
+:where(.spartan-input:not(.borderless-input)) {
+  width: 100%;
+  min-width: 0;
+  height: 38px;
+  padding: 0 12px;
+  border: 1px solid var(--border, rgba(15, 23, 42, 0.16));
+  background-color: var(--ts-surface-raised, #FFFFFF);
+  box-sizing: border-box;
+}
+
+:where([data-theme="dark"] .spartan-input:not(.borderless-input)) {
+  background-color: #141416;
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
 .spartan-input {
   font-family: var(--ts-font-sans);
   font-size: var(--ts-type-body-size, 14px);
   line-height: var(--ts-type-body-lh, 22px);
   color: var(--text);
-  background-color: transparent;
   border-radius: var(--ts-radius-control, 12px);
   transition: border-color var(--ts-dur-fast, 150ms) var(--ts-ease),
     box-shadow var(--ts-dur-fast, 150ms) var(--ts-ease);

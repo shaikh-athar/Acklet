@@ -1,0 +1,57 @@
+﻿WEBVTT - All Scenarios Fixture
+
+REGION
+id:top
+width:50%
+lines:3
+
+STYLE
+::cue {
+  color: yellow;
+  background-color: black;
+}
+
+NOTE Leading file comment
+00:00:00.000 --> 00:00:00.500 ignored comment timing
+
+intro-cue
+00:01.500 --> 00:04.250
+<i>Welcome</i> to <b>Acklet</b> <u>Subtitles</u>!
+
+speaker-alice
+00:05.000 --> 00:08.500 line:0%
+<v Alice>Top position: 5 &lt; 10 &amp; 20 &gt; 15</v>
+
+00:09.000 --> 00:13.000 line:0% align:start position:50% size:80%
+<v.loud Bob>Warning: <c.cyan>check tags</c> &amp; <c.highlight>highlighted</c> settings.
+Second line for Bob with <b>bold</b>.
+
+NOTE Mid-stream section marker
+
+42
+00:14.000 --> 00:17.500 vertical:rl
+Timestamp <00:14.500>span and escaped &amp;lt;tag&amp;gt;.
+
+empty-cue
+00:18.000 --> 00:19.000
+<v Ghost>   </v>
+
+overlap-a
+00:20.000 --> 00:26.000
+Overlapping speaker A starts at 00:20.
+
+overlap-b
+00:22.000 --> 00:27.500
+Overlapping speaker B enters at 00:22.
+
+flash-cue-0
+00:28.000 --> 00:28.000
+Instant zero-duration WebVTT cue.
+
+99
+10:00:00.000 --> 10:00:03.750
+<i>नमस्ते</i> 🙏 &amp; 你好世界 🚀
+
+19
+00:01:02.500 --> 00:01:05.750
+Back to <b>00:01:02</b> in original file order.

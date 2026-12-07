@@ -32,13 +32,13 @@ All input files are verified via magic byte inspection (`FileSignatureService`) 
 | **10. Gaming & Textures** | `DDS`, `KTX`, `KTX2`, `PVR` | `DDS `, `\xABKTX 11\xBB`, `\xABKTX 20\xBB`, `PVR3` / `PVR!` | `DdsCodec` (32-bit BGRA), `KtxCodec` (KTX 1.0 & 2.0 level 0 textures), `PvrCodec` (PVR v2/v3) |
 | **11. Scientific & HDR** | `HDR`, `EXR`, `FITS`, `FIT` | `23 3F` (`#?RADIANCE` / `#?RGBE`), `76 2F 31 01` (EXR), `53 49 4D 50 4C 45 20 20 3D` ("SIMPLE  =") | `HdrCodec` (Reinhard tone mapping to sRGB), `ExrCodec` (half-float + tone map), `FitsCodec` |
 | **12. Legacy & Specialized** | `PPM`, `PNM`, `PGM`, `PBM`, `XBM`, `XPM`, `XCF`, `ORA`, `WPG` | `P1`–`P6`, `#define` (XBM), `/* XPM */`, `gimp xcf`, `mergedimage.png` (OpenRaster), `\xFFWPC` | `NetpbmCodec`, `XbmXpmCodec`, `XcfCodec`, `OraCodec` (full-resolution composite), `CorelCodec` |
-| **13. Document Output** | `PDF` | `%PDF-` | `PdfCodec` (encapsulates high-res images in standard PDF 1.4 document) |
+- **Output Targets**: Image-to-image conversions strictly (`PNG`, `JPG`, `WEBP`, `AVIF`, `QOI`, `BMP`, `TIFF`, `GIF`, `TGA`, `ICO`, `ICNS`, `DDS`, `PCX`, `PPM`/`PNM`, and `SVG` for vector inputs). Document outputs (`PDF`, `DOCX`, `PPTX`) are handled exclusively by [docs/file-converter.md](file-converter.md) with zero pair overlap.
 
 ---
 
 ## 3. Output Format Support & Binary Encoders
 
-Outputs are dynamically offered based on real encoder availability (18 verified output format targets):
+Outputs are dynamically offered based on real encoder availability across **17 verified image output format targets** (6 output categories; document conversions live exclusively in [File Converter](file-converter.md)):
 
 | Format | Extension | MIME Type | Encoder Implementation | Lossless / Quality Notes |
 | :--- | :--- | :--- | :--- | :--- |
@@ -830,3 +830,33 @@ When files are selected or dropped, the application transitions into the respons
 - **Reactive Re-Conversion**: Modifying settings on completed items automatically triggers live re-conversion with 250ms debounce.
 - **161 Passing Vitest Unit Tests**: Complete test coverage across codecs, privacy audit, auto-quality search, smart format analysis, format comparison, and UI components (expanded from 141 baseline).
 - **Production Build Verified**: Passes Level A verification (`node scripts/verify.mjs -A`) and Angular CLI production compilation (`ng build tool-file-converter`).
+
+## 20. Dynamic Stage Heading (Standard Tool Heading Pattern)
+- **Zero Files**: No list heading; the minimal hero dropzone landing area is shown.
+- **Queue Populated, Target Not Yet Chosen / Custom**: Displays `"Images to Convert"`.
+- **Target Chosen**: Dynamically displays `"Images to WebP"`, `"Images to PNG"`, `"Images to JPG"`, `"Images to BMP"`, etc., resolving the canonical label directly from `ImageCapabilityRegistry` (document outputs such as PDF/DOCX/PPTX belong exclusively to [docs/file-converter.md](file-converter.md)).
+- **Plurality Rule**: Always uses plural (`"Images to ..."`, never `"Image to ..."`), regardless of whether 1 file or multiple files are queued.
+- **Stage Count Pill**: `n / 50` count badge remains anchored beside the heading.
+- **Instant Reactive Update**: Heading updates immediately without flicker or layout jump when the target format changes in the settings panel.
+- **Accessibility**: Rendered as `h2` with unique id `image-converter-stage-heading` and high contrast tokens.
+- **Copy Polish**: Eliminated all occurrences of `"Convert your images to"`, standardizing on neutral `"Convert images to"`.
+- **Related Documentation**: See companion [docs/file-converter.md](file-converter.md) for document and multi-type file conversion architecture.
+
+## 21. Hero Rotating Headline Pattern
+- **Dynamic Rotating Headline**: Standardized across Image Compressor and Image Converter:
+  - Full conversational hero headlines (`IMAGE_CONVERTER_HERO_LINES`) using `RotatingHeadingComponent`:
+    - *"Hi there, what do you want to convert today?"*
+    - *"Your images, converted in seconds."*
+    - *"Any format. Same crystal clarity."*
+    - *"Ready to switch your image format?"*
+    - *"Convert PNG, JPG, WebP in one click."*
+    - *"Faster pages start with modern formats."*
+    - *"Convert it. Keep it sharp. Share it."*
+  - Synchronized smooth crossfade animation (180ms ease curve, 3s cycle).
+  - High-contrast highlight span styled with Acklet Blue (`--tool-accent`).
+  - Automatic pause on mouse hover, touch, and keyboard `:focus-visible`.
+  - Accessible `aria-live="off"` with sizer layer eliminating layout shift.
+  - Full respect for `prefers-reduced-motion`.
+- **Related Documentation**:
+  - [docs/file-converter.md](file-converter.md): Document and multi-type file conversion specification.
+  - [docs/image-compressor.md](image-compressor.md): Image compression tool documentation.

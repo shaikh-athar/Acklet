@@ -111,6 +111,16 @@ export const routes: Routes = [
   { path: 'img-converter', redirectTo: 'tools/image-converter', pathMatch: 'full' },
   { path: 'tools/img-converter', redirectTo: 'tools/image-converter', pathMatch: 'full' },
   {
+    path: 'tools/image-compressor',
+    loadComponent: () => import('../../apps/tool-image-compressor/src/app/app.component').then(m => m.AppComponent),
+    title: 'Image Compressor | Acklet'
+  },
+  { path: 'image-compressor', redirectTo: 'tools/image-compressor', pathMatch: 'full' },
+  { path: 'img-compressor', redirectTo: 'tools/image-compressor', pathMatch: 'full' },
+  { path: 'imagecompressor', redirectTo: 'tools/image-compressor', pathMatch: 'full' },
+  { path: 'tools/img-compressor', redirectTo: 'tools/image-compressor', pathMatch: 'full' },
+  { path: 'tools/imagecompressor', redirectTo: 'tools/image-compressor', pathMatch: 'full' },
+  {
     path: 'colorstudio',
     loadComponent: () => import('../../apps/tool-color-studio/src/app/app.component').then(m => m.AppComponent),
     title: 'Color Studio — Professional Color Tools | Acklet',
@@ -148,6 +158,108 @@ export const routes: Routes = [
     title: 'Time Zone Converter — Acklet'
   },
   { path: 'tools/timezone', redirectTo: 'tools/timezone-converter', pathMatch: 'full' },
+    path: 'devicestudio',
+    loadComponent: () => import('../../apps/tool-device-studio/src/app/app.component').then(m => m.AppComponent),
+    title: 'Device Studio — Hardware & Network Diagnostics | Acklet',
+    children: [
+      { path: '', loadComponent: () => import('../../apps/tool-device-studio/src/components/landing/device-studio-landing.component').then(m => m.DeviceStudioLandingComponent) },
+      { path: ':module', loadComponent: () => import('../../apps/tool-device-studio/src/app/app.component').then(m => m.AppComponent) }
+    ]
+  },
+  { path: 'device-studio', redirectTo: 'devicestudio', pathMatch: 'full' },
+  { path: 'webcam-test', redirectTo: 'devicestudio/webcam', pathMatch: 'full' },
+  { path: 'webcam', redirectTo: 'devicestudio/webcam', pathMatch: 'full' },
+  { path: 'mic-test', redirectTo: 'devicestudio/microphone', pathMatch: 'full' },
+  { path: 'microphone-test', redirectTo: 'devicestudio/microphone', pathMatch: 'full' },
+  { path: 'speaker-test', redirectTo: 'devicestudio/speaker', pathMatch: 'full' },
+  { path: 'audio-test', redirectTo: 'devicestudio/speaker', pathMatch: 'full' },
+  { path: 'speed-test', redirectTo: 'devicestudio/speed', pathMatch: 'full' },
+  { path: 'ip-checker', redirectTo: 'devicestudio/ip', pathMatch: 'full' },
+  { path: 'ip-lookup', redirectTo: 'devicestudio/ip', pathMatch: 'full' },
+  { path: 'screen-test', redirectTo: 'devicestudio/screen', pathMatch: 'full' },
+  { path: 'screenshare-test', redirectTo: 'devicestudio/screen', pathMatch: 'full' },
+  {
+    path: 'tools/devicestudio',
+    loadComponent: () => import('../../apps/tool-device-studio/src/app/app.component').then(m => m.AppComponent),
+    title: 'Device Studio — Hardware & Network Diagnostics | Acklet',
+    children: [
+      { path: '', loadComponent: () => import('../../apps/tool-device-studio/src/components/landing/device-studio-landing.component').then(m => m.DeviceStudioLandingComponent) },
+      { path: ':module', loadComponent: () => import('../../apps/tool-device-studio/src/app/app.component').then(m => m.AppComponent) }
+    ]
+  },
+  { path: 'tools/device-studio', redirectTo: 'tools/devicestudio', pathMatch: 'full' },
+  {
+    path: 'watermark-remover',
+    loadComponent: () => import('../../apps/tool-watermark-remover/src/app/app.component').then(m => m.AppComponent),
+    title: 'Watermark Remover — AI Image Cleaner | Acklet'
+  },
+  { path: 'watermark', redirectTo: 'watermark-remover', pathMatch: 'full' },
+  {
+    path: 'tools/watermark-remover',
+    loadComponent: () => import('../../apps/tool-watermark-remover/src/app/app.component').then(m => m.AppComponent),
+    title: 'Watermark Remover — AI Image Cleaner | Acklet'
+  },
+  { path: 'tools/watermark', redirectTo: 'tools/watermark-remover', pathMatch: 'full' },
+  {
+    path: 'pdf-merge',
+    loadComponent: () => import('../../apps/tool-pdf/src/app/app.component').then(m => m.AppComponent),
+    title: 'PDF Merge — Combine PDFs in Order | Acklet'
+  },
+  {
+    path: 'tools/pdf-merge',
+    loadComponent: () => import('../../apps/tool-pdf/src/app/app.component').then(m => m.AppComponent),
+    title: 'PDF Merge — Combine PDFs in Order | Acklet'
+  },
+  { path: 'merge-pdf', redirectTo: 'pdf-merge', pathMatch: 'full' },
+  {
+    path: 'pdf-split',
+    loadComponent: () => import('../../apps/tool-pdf/src/app/app.component').then(m => m.AppComponent),
+    title: 'PDF Split — Extract & Split PDF Pages | Acklet'
+  },
+  {
+    path: 'tools/pdf-split',
+    loadComponent: () => import('../../apps/tool-pdf/src/app/app.component').then(m => m.AppComponent),
+    title: 'PDF Split — Extract & Split PDF Pages | Acklet'
+  },
+  { path: 'split-pdf', redirectTo: 'pdf-split', pathMatch: 'full' },
+  {
+    path: 'pdf-compress',
+    loadComponent: () => import('../../apps/tool-pdf/src/app/app.component').then(m => m.AppComponent),
+    title: 'PDF Compress — Make PDFs Smaller | Acklet'
+  },
+  {
+    path: 'tools/pdf-compress',
+    loadComponent: () => import('../../apps/tool-pdf/src/app/app.component').then(m => m.AppComponent),
+    title: 'PDF Compress — Make PDFs Smaller | Acklet'
+  },
+  { path: 'compress-pdf', redirectTo: 'pdf-compress', pathMatch: 'full' },
+    path: 'passport-photo',
+    loadComponent: () => import('../../apps/tool-passport-photo/src/app/app.component').then(m => m.AppComponent),
+    title: 'Passport & ID Photo Resizer — Acklet'
+  },
+  { path: 'passport', redirectTo: 'passport-photo', pathMatch: 'full' },
+  { path: 'passport-resizer', redirectTo: 'passport-photo', pathMatch: 'full' },
+  {
+    path: 'tools/passport-photo',
+    loadComponent: () => import('../../apps/tool-passport-photo/src/app/app.component').then(m => m.AppComponent),
+    title: 'Passport & ID Photo Resizer — Acklet'
+  },
+  { path: 'tools/passport', redirectTo: 'tools/passport-photo', pathMatch: 'full' },
+  { path: 'tools/passport-resizer', redirectTo: 'tools/passport-photo', pathMatch: 'full' },
+  {
+    path: 'photo-metadata',
+    loadComponent: () => import('../../apps/tool-photo-metadata/src/app/app.component').then(m => m.AppComponent),
+    title: 'Photo Metadata Viewer & Remover — Acklet'
+  },
+  { path: 'metadata-remover', redirectTo: 'photo-metadata', pathMatch: 'full' },
+  { path: 'exif-remover', redirectTo: 'photo-metadata', pathMatch: 'full' },
+  {
+    path: 'tools/photo-metadata',
+    loadComponent: () => import('../../apps/tool-photo-metadata/src/app/app.component').then(m => m.AppComponent),
+    title: 'Photo Metadata Viewer & Remover — Acklet'
+  },
+  { path: 'tools/metadata-remover', redirectTo: 'tools/photo-metadata', pathMatch: 'full' },
+  { path: 'tools/exif-remover', redirectTo: 'tools/photo-metadata', pathMatch: 'full' },
 
   // --- Public Pages under main header/navbar layout ---
   {

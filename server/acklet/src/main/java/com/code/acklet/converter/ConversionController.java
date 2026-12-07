@@ -43,7 +43,8 @@ public class ConversionController {
         log.info("Received conversion request: file='{}', targetFormat='{}', forceAsync={}",
                 file.getOriginalFilename(), targetFormat, async);
 
-        ConversionResult result = converterService.convert(file, targetFormat, async);
+        String normalizedTarget = ConversionFormat.normalizeExtension(targetFormat);
+        ConversionResult result = converterService.convert(file, normalizedTarget, async);
 
         if (result.getStatus() == ConversionStatus.PROCESSING || result.getStatus() == ConversionStatus.PENDING) {
             return ResponseEntity.status(HttpStatus.ACCEPTED).body(result);
@@ -99,17 +100,16 @@ public class ConversionController {
         return ResponseEntity.ok(response);
     }
 
-    @Operation(summary = "Check converter health", description = "Checks whether the LibreOffice conversion daemon is running and responsive.")
+    @Operation(summary = "Check converter health", description = "Checks whether document conversion engines are ready.")
     @GetMapping(value = "/health", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Map<String, Object>> checkHealth() {
+        boolean ready = converterService.isAvailable();
         Map<String, Object> health = new HashMap<>();
-        health.put("status", converterService.isAvailable() ? "UP" : "DEGRADED");
-        health.put("engine", "JODConverter / LibreOffice");
-        health.put("available", converterService.isAvailable());
+        health.put("status", ready ? "ready" : "not ready");
+        health.put("ready", ready);
         health.put("timestamp", Instant.now().toString());
 
-        HttpStatus status = converterService.isAvailable() ? HttpStatus.OK : HttpStatus.SERVICE_UNAVAILABLE;
-        return ResponseEntity.status(status).body(health);
+        return ResponseEntity.ok(health);
     }
 
     // ── Exception Handling & Status Code Mapping ──────────────────────────────

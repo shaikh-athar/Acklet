@@ -1,0 +1,11 @@
+{
+  "name": "tool-passport-photo",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "test": "cd \"$(git rev-parse --show-toplevel)/client\" && npx vitest run apps/tool-passport-photo/src apps/tool-passport-photo/tests/layer-a-unit.spec.ts apps/tool-passport-photo/tests/layer-b-integration.spec.ts",
+    "test:e2e": "cd \"$(git rev-parse --show-toplevel)/client/apps/tool-passport-photo/tests/e2e\" && npm run test:e2e",
+    "test:all": "node tests/run_all.mjs",
+    "build": "cd \"$(git rev-parse --show-toplevel)/client\" && npx ng build tool-passport-photo"
+  }
+}

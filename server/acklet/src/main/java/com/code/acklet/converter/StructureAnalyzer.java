@@ -8,6 +8,7 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 
@@ -46,7 +47,9 @@ public class StructureAnalyzer {
                 case "pptx", "ppt" -> analyzePresentation(content, ext);
                 case "pdf" -> analyzePdf(content);
                 case "odt", "ods", "odp" -> analyzeOpenDocument(content);
+                case "epub" -> analyzeEpub(content);
                 case "csv", "tsv" -> analyzeDelimited(content, ext);
+                case "json" -> analyzeJsonStructure(content);
                 case "txt" -> analyzePlainText(content);
                 default -> analyzeHeuristic(content);
             };
@@ -161,6 +164,31 @@ public class StructureAnalyzer {
         return buildReport(Math.max(1, headings), tables, 1, images, lowConfidence);
     }
 
+    private StructureReport analyzeEpub(byte[] content) {
+        int headings = 0;
+        int tables = 0;
+        int images = 0;
+        boolean lowConfidence = false;
+
+        try (ZipInputStream zis = new ZipInputStream(new ByteArrayInputStream(content))) {
+            ZipEntry entry;
+            int entriesSeen = 0;
+            while ((entry = zis.getNextEntry()) != null && entriesSeen++ < 1000) {
+                String name = entry.getName().toLowerCase(Locale.ROOT);
+                if (name.endsWith(".png") || name.endsWith(".jpg") || name.endsWith(".jpeg") || name.endsWith(".gif") || name.endsWith(".webp")) {
+                    images++;
+                } else if (name.endsWith(".xhtml") || name.endsWith(".html") || name.endsWith(".htm")) {
+                    String html = new String(zis.readNBytes(262_144), StandardCharsets.UTF_8);
+                    headings += Math.max(1, countOccurrences(html, "<h1") + countOccurrences(html, "<h2") + countOccurrences(html, "<h3"));
+                    tables += countOccurrences(html, "<table");
+                }
+            }
+        } catch (Exception e) {
+            lowConfidence = true;
+        }
+        return buildReport(Math.max(1, headings), tables, 1, images, lowConfidence);
+    }
+
     private StructureReport analyzePdf(byte[] content) {
         try {
             com.code.acklet.converter.generator.model.PdfDocumentModel model = pdfStructureClient.extractStructure(content, false, 0.85);
@@ -258,6 +286,8 @@ public class StructureAnalyzer {
                 .columnsCount(columns)
                 .imagesCount(images)
                 .hasLowConfidence(lowConfidence)
+                .hasScannedPages(model.isHasScannedPages())
+                .textExtractionMode(model.getTextExtractionMode() != null ? model.getTextExtractionMode() : (model.isHasScannedPages() ? "Text read with OCR for scanned pages" : "Text read from the file"))
                 .chips(chips)
                 .summary(summary)
                 .fidelityLevel(fidelityLevel)
@@ -304,6 +334,26 @@ public class StructureAnalyzer {
 
     private StructureReport analyzePlainText(byte[] content) {
         return buildReport(1, 0, 1, 0, true);
+    }
+
+    private StructureReport analyzeJsonStructure(byte[] content) {
+        try {
+            var mapper = new com.fasterxml.jackson.databind.ObjectMapper();
+            var root = mapper.readTree(content);
+            if (root == null || root.isMissingNode()) {
+                return buildReport(0, 0, 1, 0, true);
+            }
+            int tables = (root.isArray() || root.isObject()) ? 1 : 0;
+            int cols = 1;
+            if (root.isArray() && !root.isEmpty() && root.get(0).isObject()) {
+                cols = Math.max(1, root.get(0).size());
+            } else if (root.isObject()) {
+                cols = Math.max(1, root.size());
+            }
+            return buildReport(0, tables, cols, 0, false);
+        } catch (Exception e) {
+            return buildReport(0, 0, 1, 0, true);
+        }
     }
 
     private StructureReport analyzeHeuristic(byte[] content) {

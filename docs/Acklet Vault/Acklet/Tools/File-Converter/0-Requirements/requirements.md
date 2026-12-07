@@ -1,54 +1,57 @@
-# Universal File Converter — Requirements & Specifications
+---
+tool: File Converter
+phase: 9
+last-updated: 2026-11-29
+status: Complete
+---
+
+# File Converter — Requirements & Specifications
 
 ## 1. Product Overview
 
-The Universal File Converter allows users to convert files between different formats through a simple, fast, and responsive single-page interface within the Acklet platform.
+File Converter enables fast, accurate conversion across structured office documents, PDFs, spreadsheets, presentations, markup, data formats, subtitles, contacts, and images within a clean two-state studio interface.
 
-### Main Goals
-1. Support multiple file formats across images, modern images, subtitles, contacts, documents, audio, and video.
-2. Deliver a seamless zero-login experience for global audiences (USA, UK, Canada, Australia, Europe, etc.).
-3. Prioritize browser-based execution for maximum user privacy, zero latency, and minimal server infrastructure overhead.
-4. Provide accurate, loss-minimizing conversions with honest progress indicators and validation checks.
+### Primary Goals
+1. Expose only verified, corpus-tested conversions (`status: "tested"`) from a shared frontend/backend capability registry.
+2. Preserve structure, typography, tables, headings, lists, hyperlinks, charts, and embedded images across cross-format document conversions.
+3. Deliver clear plain-English feedback with zero internal library or infrastructure leakage.
+4. Respect privacy with automatic 1-hour retention limits (`jobTtlMinutes=60`) and user-consented 7-day OAuth sessions for Google Workspace handoffs.
 
 ---
 
 ## 2. Core Functional Requirements
 
-### 2.1 File Upload & Ingestion
-- **Drag & Drop**: Intuitive drag-and-drop dropzone with animated boundary states, keyboard navigation, and file browser fallback.
-- **Batch Upload**: Support single and multi-file uploads simultaneously.
-- **Max File Size**: Up to 100 MB for client-side processing, with clear warning badges for excessive payloads.
+### 2.1 File Ingestion & Batch Limits
+- **Upload Triggers**: Minimal landing pill button (`Select files`), split source dropdown (`This device`, plus planned cloud/clipboard items), full-viewport drag-and-drop overlay, and direct workspace `+ Add Files` / `+ Add More` tile.
+- **Batch Limits**: Up to **20 files** per batch, **50 MB** maximum per file (25 MB browser cap for client-side conversions), with disk free-space guardrails (`50 MB` minimum).
+- **Format & Folder Guardrails**: Validates binary magic bytes / container structures and rejects folders (`"Folders are not supported yet. Add the files inside."`), empty files, password-protected files, or `not_offered` pairs cleanly on the card.
 
-### 2.2 Signature Detection & Format Validation
-- **Magic Bytes Verification**: Read header bytes (`ArrayBuffer`) to identify actual file MIME type and container format before running conversions.
-- **Extension Spoof Protection**: If a user uploads an `.exe` or corrupted binary renamed to `.png`, the detector rejects it immediately with clear feedback.
-- **Dynamic Output Filtering**: Only present verified, tested, and working output formats for the detected input format.
+### 2.2 Per-File Targets & Customization
+- **Target Resolution**: Dynamic `/api/file-converter/capabilities` lookup determines `tested` target formats and highlights the highest-scored recommended option.
+- **Per-File Customization**: `CustomizeModalComponent` exposes format-applicable options (Layout Fidelity, Keep embedded images, OCR, Page Range, DPI, Page Fit, Worksheets, Flatten JSON, Bitrate, Resolution). Non-applicable custom options are pruned automatically via `pruneApplicableCustomOptions` when target formats change.
+- **Legacy `.doc` Output Exclusion**: Reading binary `.doc` inputs is supported; converting **to** `.doc` is removed (`not_offered`) across UI dropdowns, registry configs, and Java enums (`ConversionFormat`).
 
-### 2.3 Conversion Execution & Feedback
-- **Adapter Pipeline**: Dispatch conversion jobs to specialized adapters (`ImageConversionAdapter`, `SubtitleConversionAdapter`, `ContactConversionAdapter`, etc.).
-- **Real-Time Progress**: Display genuine progress feedback (0% to 100%) without fabricated percentages.
-- **Cancellation**: Allow users to abort ongoing conversions cleanly without freezing browser threads.
-- **Result Preview**: Provide in-situ image/text previews before and after conversion.
+### 2.3 Inline Rename, Cancellation & Failure Handling
+- **Filename Sync**: Renaming on a workspace/output card or inside the Preview modal updates the display name (extension locked), invokes `PATCH /api/file-converter/jobs/{id}/files/{fileId}/rename`, and passes `?filename=` on download/ZIP/platform save so exported filenames always match the latest user edit.
+- **Cancellation**: Clicking a card's remove (`X`) button during conversion cancels polling and calls `POST /api/file-converter/jobs/{id}/files/{fileId}/cancel` (or `DELETE /api/file-converter/jobs/{id}` when stopping the last active item).
+- **Stall & Failure Recovery**: Polling tracks stalled jobs (`>= 25s` without backend change or `>= 45s` total wait) silently (no slow-conversion warning text) and cancels/surfaces card + accessible `alertdialog` failure popups cleanly.
 
-### 2.4 Export & Delivery
-- **Direct Download**: One-click download with auto-generated filenames preserving original base name.
-- **Batch ZIP Archive**: Bundle multiple converted files into a single `.zip` file using `jszip`.
-- **Reset & Reuse**: One-click "Convert Another File" option to reset state.
+### 2.4 Preview, Download & Platform Handoff
+- **Preview Modal**: Opens within 0.5s from any ready output tile; supports PDF, images, sandboxed HTML, sanitized Markdown, TXT (up to 200 KB with truncation banner), and clean fallback cards for DOCX/ODT/RTF/XLSX/PPTX/SRT/VTT/ZIP.
+- **Open In Integrations**: Single-source registry ([platform-registry.config.ts](../../../../../../client/apps/tool-file-converter/src/config/platform-registry.config.ts)) exposes Google-only actions (`Open in Google Docs`, `Open in Google Sheets`, `Open in Google Slides`), rendering a single direct button when only one platform applies while keeping Markdown preview self-contained in Acklet.
 
 ---
 
 ## 3. Non-Functional Requirements
 
-- **Performance**: Heavy conversion operations must execute asynchronously via Web Workers / OffscreenCanvas to maintain a 60 FPS responsive UI.
-- **Privacy & Security**: Zero permanent storage. No server transmission for client-side conversion pairs.
-- **Accessibility**: Spartan UI primitives, ARIA attributes, keyboard accessibility, and WCAG AA contrast (>= 4.5:1).
-- **Responsive Layout**: Flawless display across mobile (360px), tablet (768px), and ultrawide desktop monitors (1440px+).
+- **Security & Archive Hardening**: `SafeArchiveSupport` enforces max `2,500` entries, `25 MB` per entry, `120 MB` total uncompressed size, `120:1` compression ratio, and Zip Slip path traversal protection; HTML inputs strip `<script>`, `<iframe>`, `on*` attributes, `javascript:` URLs, and external SSRF fetches.
+- **Encryption & Storage**: Google OAuth tokens are stored encrypted via AES-256-GCM (`PlatformTokenStore`) behind Redis + sliding 7-day `HttpOnly` cookie (`ACKLET_FC_SESSION`).
+- **Accessibility & Motion**: Full keyboard focus trapping in modals, `role="button"`/`alertdialog` semantics, WCAG AA contrast (`>= 4.5:1`) in Light & Dark themes, unified `320ms` open / `240ms` close motion tokens, and `prefers-reduced-motion` (`80ms` fade, zero movement).
 
 ---
 
 ## Related Documents
-- [../README.md](../README.md) — Tool Overview.
-- [features.md](features.md) — Feature Specifications.
-- [format-matrix.md](format-matrix.md) — Format Matrix.
-- [../1-Progress/implementation-log.md](../1-Progress/implementation-log.md) — Implementation Log.
-
+- [../README.md](../../../../../../README.md) — Tool Overview
+- [features.md](features.md) — Feature Inventory
+- [format-matrix.md](format-matrix.md) — Format Support & Signature Matrix
+- [api-contract.md](api-contract.md) — Backend API Contract

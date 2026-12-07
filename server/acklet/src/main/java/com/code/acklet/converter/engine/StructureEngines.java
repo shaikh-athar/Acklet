@@ -2,6 +2,7 @@ package com.code.acklet.converter.engine;
 
 import com.code.acklet.converter.ConversionOptions;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import java.nio.file.Path;
@@ -86,13 +87,27 @@ public class StructureEngines {
     }
 
     @Component
-    @RequiredArgsConstructor
     public static class OfficeDocEngine implements ConversionEngine {
         private final BaseStructureConversionEngine base;
+        private final com.code.acklet.converter.JodConverterService jodConverterService;
+
+        @Autowired
+        public OfficeDocEngine(BaseStructureConversionEngine base, @Autowired(required = false) com.code.acklet.converter.JodConverterService jodConverterService) {
+            this.base = base;
+            this.jodConverterService = jodConverterService;
+        }
+
+        public OfficeDocEngine(BaseStructureConversionEngine base) {
+            this(base, null);
+        }
+
         @Override public String getName() { return "office-doc"; }
-        @Override public boolean supports(String in, String out) { return "pdf".equalsIgnoreCase(in) && "doc".equalsIgnoreCase(out); }
+        @Override public boolean supports(String in, String out) { return false; }
         @Override public void convert(Path s, Path t, String in, String out, ConversionOptions opt, ProgressListener l) throws Exception {
             base.executeConversion(getName(), s, t, in, out, opt, l);
+        }
+        @Override public boolean isAvailable() {
+            return jodConverterService != null && jodConverterService.isOfficeReady();
         }
     }
 

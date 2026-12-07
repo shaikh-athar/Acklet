@@ -1,12 +1,13 @@
 // apps/tool-file-converter/src/file-converter.component.ts
-import { Component, ChangeDetectionStrategy, inject, signal, computed, effect, HostListener, ViewChild, ElementRef, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
+import { Component, ChangeDetectionStrategy, inject, signal, computed, effect, HostListener, ViewChild, ElementRef, OnInit, OnDestroy, ChangeDetectorRef, NgZone } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TsIconComponent, FileTransferService } from '@acklet/tool-shell';
 import { ConversionEngineService, MAX_FILES_PER_BATCH } from './services/conversion-engine.service';
 import { ConversionItemComponent } from './components/conversion-item/conversion-item.component';
 import { PreviewModalComponent } from './components/preview-modal/preview-modal.component';
-import { RotatingWordComponent } from './components/rotating-word/rotating-word.component';
+import { RotatingHeadingComponent } from './components/rotating-heading/rotating-heading.component';
+import { IMAGE_CONVERTER_HERO_LINES } from './config/converter-hero-lines.config';
 import { ConversionJob, FormatDescriptor, ConversionPresetName } from './models/converter.models';
 import { ImageCapabilityRegistry, DeduplicatedTargetFormat } from './services/image-capability.registry';
 import { FormatComparisonService, FormatTileResult } from './services/format-comparison.service';
@@ -40,7 +41,10 @@ interface ResizeOption {
   selector: 'app-file-converter-tool',
   standalone: true,
   host: {
-    '[class.has-jobs]': 'engine.hasJobs()'
+    '[class.has-jobs]': 'engine.hasJobs()',
+    '[style.--tool-accent]': 'isImageConverterMode() ? "#0D9488" : "#7C3AED"',
+    '[style.--tool-accent-soft]': 'isImageConverterMode() ? "rgba(13, 148, 136, 0.08)" : "rgba(124, 58, 237, 0.08)"',
+    '[style.--tool-accent-contrast]': '"#FFFFFF"'
   },
   imports: [
     CommonModule,
@@ -48,7 +52,7 @@ interface ResizeOption {
     TsIconComponent,
     ConversionItemComponent,
     PreviewModalComponent,
-    RotatingWordComponent
+    RotatingHeadingComponent
   ],
   templateUrl: './file-converter.component.html',
   styleUrls: ['./file-converter.component.css'],
@@ -59,6 +63,7 @@ export class FileConverterComponent implements OnInit, OnDestroy {
   private readonly fileTransfer = inject(FileTransferService);
   private readonly capabilityRegistry = inject(ImageCapabilityRegistry);
   private readonly cdr = inject(ChangeDetectorRef);
+  private readonly ngZone = inject(NgZone);
   readonly maxFiles = MAX_FILES_PER_BATCH;
   readonly formatSearchQuery = signal<string>('');
 
@@ -751,9 +756,11 @@ export class FileConverterComponent implements OnInit, OnDestroy {
 
   readonly landingSubtitle = computed(() => {
     return this.isImageConverterMode()
-      ? 'Convert your images to the format you need.'
-      : 'Convert your files to the format you need.';
+      ? 'Convert images to the format you need.'
+      : 'Convert files to the format you need.';
   });
+
+  readonly heroLines = IMAGE_CONVERTER_HERO_LINES;
 
   readonly rotatingWords = ['JPG', 'WEBP', 'PNG', 'AVIF', 'HEIC'];
 
@@ -801,7 +808,7 @@ export class FileConverterComponent implements OnInit, OnDestroy {
   readonly isHeaderScrolled = signal<boolean>(false);
   private scrollCleanups: (() => void)[] = [];
 
-  readonly quickFormats = ['webp', 'jpg', 'png', 'avif', 'gif', 'pdf'];
+  readonly quickFormats = ['webp', 'jpg', 'png', 'avif', 'gif'];
 
   readonly popularPairs = computed<{ source: string; target: string }[]>(() => {
     return this.popularGroups[0];
@@ -852,6 +859,18 @@ export class FileConverterComponent implements OnInit, OnDestroy {
 
   readonly fileCategoryLabel = computed(() => {
     return this.hasImageJobs() ? 'Images' : 'Files';
+  });
+
+  readonly dynamicHeading = computed<string>(() => {
+    const jobs = this.engine.jobs();
+    if (jobs.length === 0) return '';
+    const rawTarget = this.engine.batchTargetFormat();
+    if (!rawTarget || rawTarget.toLowerCase() === 'custom' || this.engine.conversionMode() === 'CUSTOM') {
+      return 'Images to Convert';
+    }
+    const cap = this.capabilityRegistry.getFormatCapability(rawTarget);
+    const label = cap?.label || (rawTarget.toLowerCase() === 'jpg' ? 'JPG' : rawTarget.toUpperCase());
+    return `Images to ${label}`;
   });
 
   readonly acceptTypes = computed(() => {
@@ -915,7 +934,7 @@ export class FileConverterComponent implements OnInit, OnDestroy {
   });
 
   readonly popularQuickPicks = computed(() => {
-    return ['webp', 'jpg', 'png', 'svg', 'gif', 'avif', 'tiff', 'ico', 'pdf', 'bmp'];
+    return ['webp', 'jpg', 'png', 'svg', 'gif', 'avif', 'tiff', 'ico', 'bmp'];
   });
 
   readonly displayedQuickPills = computed(() => {
@@ -930,7 +949,6 @@ export class FileConverterComponent implements OnInit, OnDestroy {
       avif: 'AVIF',
       tiff: 'TIFF',
       ico: 'ICO',
-      pdf: 'PDF',
       bmp: 'BMP'
     };
 
@@ -1082,28 +1100,33 @@ export class FileConverterComponent implements OnInit, OnDestroy {
       }
 
       // Track scroll to apply blur background to sticky header only when scrolled
-      const onScroll = () => {
-        const sc = document.querySelector('.ts-main-scroll-container');
-        const st = sc ? sc.scrollTop : (window.scrollY || document.documentElement.scrollTop || 0);
-        const scrolled = st > 6;
-        if (this.isHeaderScrolled() !== scrolled) {
-          this.isHeaderScrolled.set(scrolled);
-          this.cdr.markForCheck();
-        }
-      };
+      this.ngZone.runOutsideAngular(() => {
+        const onScroll = () => {
+          const sc = document.querySelector('.ts-main-scroll-container');
+          const st = sc ? sc.scrollTop : (window.scrollY || document.documentElement.scrollTop || 0);
+          const scrolled = st > 12;
+          if (this.isHeaderScrolled() !== scrolled) {
+            this.ngZone.run(() => {
+              this.isHeaderScrolled.set(scrolled);
+              this.cdr.markForCheck();
+            });
+          }
+        };
 
-      // Check on animation frames or when DOM container becomes available
-      setTimeout(() => {
         const sc = document.querySelector('.ts-main-scroll-container');
         if (sc) {
           sc.addEventListener('scroll', onScroll, { passive: true });
           this.scrollCleanups.push(() => sc.removeEventListener('scroll', onScroll));
           onScroll();
         }
-      }, 50);
 
-      window.addEventListener('scroll', onScroll, { capture: true, passive: true });
-      this.scrollCleanups.push(() => window.removeEventListener('scroll', onScroll, { capture: true }));
+        const winScroll = (e: Event) => {
+          if (e.target === sc) return;
+          onScroll();
+        };
+        window.addEventListener('scroll', winScroll, { passive: true });
+        this.scrollCleanups.push(() => window.removeEventListener('scroll', winScroll));
+      });
     }
   }
 

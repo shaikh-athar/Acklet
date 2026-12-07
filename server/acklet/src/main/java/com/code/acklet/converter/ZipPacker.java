@@ -27,14 +27,29 @@ public class ZipPacker {
             Files.createDirectories(targetZip.getParent());
         }
 
+        java.util.Set<String> usedNames = new java.util.HashSet<>();
+
         try (ZipOutputStream zos = new ZipOutputStream(new BufferedOutputStream(Files.newOutputStream(targetZip)))) {
             for (FileJobItem file : files) {
-                if (file.getStatus() == ConversionStatus.COMPLETED && file.getOutputPath() != null && Files.exists(file.getOutputPath())) {
-                    String entryName = file.getSanitizedFileName();
-                    if (entryName == null || entryName.isBlank()) {
-                        entryName = "converted-" + file.getFileId() + "." + file.getTargetFormat();
+                if ((file.getStatus() == ConversionStatus.COMPLETED || file.getStatus() == ConversionStatus.DONE)
+                        && file.getOutputPath() != null && Files.exists(file.getOutputPath())) {
+                    String rawEntryName = file.getSanitizedFileName();
+                    if (rawEntryName == null || rawEntryName.isBlank()) {
+                        rawEntryName = "converted-" + file.getFileId() + "." + file.getTargetFormat();
                     }
-                    ZipEntry zipEntry = new ZipEntry(entryName);
+                    rawEntryName = rawEntryName.replaceFirst("^(out|in)-[a-zA-Z0-9]+-", "");
+
+                    String base = rawEntryName.contains(".") ? rawEntryName.substring(0, rawEntryName.lastIndexOf('.')) : rawEntryName;
+                    String ext = rawEntryName.contains(".") ? rawEntryName.substring(rawEntryName.lastIndexOf('.')) : "";
+                    String candidate = rawEntryName;
+                    int count = 2;
+                    while (usedNames.contains(candidate.toLowerCase(java.util.Locale.ROOT))) {
+                        candidate = base + " (" + count + ")" + ext;
+                        count++;
+                    }
+                    usedNames.add(candidate.toLowerCase(java.util.Locale.ROOT));
+
+                    ZipEntry zipEntry = new ZipEntry(candidate);
                     zos.putNextEntry(zipEntry);
                     try (InputStream is = Files.newInputStream(file.getOutputPath())) {
                         is.transferTo(zos);

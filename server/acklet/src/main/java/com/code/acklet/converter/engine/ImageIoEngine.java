@@ -26,10 +26,8 @@ public class ImageIoEngine implements ConversionEngine {
 
     @Override
     public boolean supports(String inputType, String outputType) {
-        if (inputType == null || outputType == null) return false;
-        String in = inputType.toLowerCase().trim();
-        String out = outputType.toLowerCase().trim();
-        return SUPPORTED_INPUTS.contains(in) && SUPPORTED_OUTPUTS.contains(out);
+        // Image-to-image conversions live exclusively in the dedicated Image Converter tool.
+        return false;
     }
 
     @Override

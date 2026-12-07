@@ -2,7 +2,7 @@
 import { Component, ChangeDetectionStrategy, signal, computed, inject, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Subscription } from 'rxjs';
-import { TsIconComponent } from '@acklet/tool-shell';
+import { TsIconComponent, TsErrorBannerComponent } from '@acklet/tool-shell';
 import { FileJobItem, FileItemStatus, ConversionOptions, BatchJob } from '../../converter.models';
 import { ConverterApiService } from '../../converter.service';
 import { DOCUMENT_CONVERTER_CONFIG } from '../../converter.config';
@@ -16,6 +16,7 @@ import { ConversionSettingsComponent } from './conversion-settings.component';
   imports: [
     CommonModule,
     TsIconComponent,
+    TsErrorBannerComponent,
     FileDropZoneComponent,
     FileListComponent,
     ConversionSettingsComponent
@@ -40,18 +41,11 @@ import { ConversionSettingsComponent } from './conversion-settings.component';
 
       <!-- Calm Alert Notification (Validation / Error messages) -->
       @if (notification(); as note) {
-        <div class="calm-alert" role="alert" aria-live="polite">
-          <ts-icon name="info" [size]="16" class="alert-icon" />
-          <span class="alert-text">{{ note }}</span>
-          <button
-            type="button"
-            class="alert-dismiss"
-            (click)="notification.set(null)"
-            aria-label="Dismiss notification"
-          >
-            <ts-icon name="x" [size]="16" />
-          </button>
-        </div>
+        <ts-error-banner
+          variant="info"
+          [message]="note"
+          (dismiss)="notification.set(null)"
+        />
       }
 
       <!-- Screen State Switching -->
@@ -95,19 +89,19 @@ import { ConversionSettingsComponent } from './conversion-settings.component';
     :host {
       display: block;
       width: 100%;
-      --tool-accent: #5B7A1E;
-      --tool-accent-soft: #F3F7E8;
+      --tool-accent: #2563EB;
+      --tool-accent-soft: #EFF6FF;
       --tool-accent-contrast: #FFFFFF;
-      --tool-accent-border: rgba(91, 122, 30, 0.22);
+      --tool-accent-border: rgba(37, 99, 235, 0.22);
     }
 
     :host-context([data-theme="dark"]),
     :host-context(.dark),
     [data-theme="dark"] :host {
-      --tool-accent: #A3C75A;
-      --tool-accent-soft: #1F2A10;
-      --tool-accent-contrast: #0F1608;
-      --tool-accent-border: rgba(163, 199, 90, 0.28);
+      --tool-accent: #3B82F6;
+      --tool-accent-soft: rgba(59, 130, 246, 0.14);
+      --tool-accent-contrast: #FFFFFF;
+      --tool-accent-border: rgba(59, 130, 246, 0.28);
     }
 
     .converter-page-wrapper {
@@ -236,7 +230,7 @@ export class FileConverterPageComponent implements OnDestroy {
   readonly options = signal<ConversionOptions>({
     targetFormat: this.config.defaultTargetFormat,
     fidelity: this.config.defaultFidelity,
-    ocr: false,
+    ocr: true,
     keepImages: true,
     pageRange: '',
     deliveryMode: 'individual'

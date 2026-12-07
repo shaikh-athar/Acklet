@@ -41,7 +41,7 @@ public class BaseConversionWorker {
 
             // 3. Output written & job row is DONE -> ack
             channel.basicAck(deliveryTag, false);
-            log.info("Successfully converted and acknowledged task: job={}, file={}", jobId, fileId);
+            log.info("Message acked: job={}, file={}", jobId, fileId);
 
         } catch (Exception e) {
             String errorCode = resolveErrorCode(e);
@@ -82,6 +82,9 @@ public class BaseConversionWorker {
 
     private String resolveErrorCode(Exception e) {
         String msg = e.getMessage() != null ? e.getMessage().toUpperCase() : "";
+        if (msg.contains("NO_SELECTABLE_TEXT") || msg.contains("NO SELECTABLE TEXT")) {
+            return "NO_SELECTABLE_TEXT";
+        }
         if (msg.contains("UNSUPPORTED") || e.getClass().getSimpleName().contains("Unsupported")) {
             return "UNSUPPORTED_PAIR";
         }
