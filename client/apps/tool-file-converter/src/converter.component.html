@@ -3,9 +3,10 @@
   [class.is-active-workspace]="files().length > 0"
   [class.is-drag-over]="isDragOver()"
   [class.is-output-screen]="currentScreen() === 'output'"
-  (dragover)="onDragOver($event)"
-  (dragleave)="onDragLeave($event)"
-  (drop)="onDrop($event)"
+  tsDropZone
+  [enabled]="true"
+  (dragActiveChange)="isDragOver.set($event)"
+  (filesAccepted)="onFilesDropped($event)"
 >
 
   <!-- Lightweight Bottom-Center Toast Notification (for alerts and errors; no completion toasts) -->
@@ -131,50 +132,14 @@
         <p class="hero-subtitle">Works with PDF, Word, Excel, PowerPoint, Images, and other formats.</p>
       </div>
 
-      <!-- 3. Popular Conversions Crossfade Stage (Synchronized Cycling Groups) -->
-      <div
-        class="popular-conversions-wrapper"
-        (mouseenter)="onPopularMouseEnter()"
-        (mouseleave)="onPopularMouseLeave()"
-        (focusin)="onPopularFocusIn()"
-        (focusout)="onPopularFocusOut()"
-      >
-        <span class="popular-section-label">POPULAR CONVERSIONS</span>
-        <div class="popular-crossfade-stage" role="region" aria-label="Popular file conversions">
-          <!-- Previous Group (Fading & Drifting Out during transition) -->
-          @if (previousGroupIndex() !== null && !isReducedMotion()) {
-            <div class="popular-grid-group is-exiting" aria-hidden="true">
-              @for (pair of popularGroups()[previousGroupIndex()!]; track pair.source + '-' + pair.target) {
-                <button
-                  type="button"
-                  tabindex="-1"
-                  class="popular-chip-btn"
-                >
-                  <span class="popular-chip-name">{{ pair.label }}</span>
-                </button>
-              }
-            </div>
-          }
-
-          <!-- Current Active Group (Fading & Coming in) -->
-          <div
-            class="popular-grid-group"
-            [class.is-entering]="previousGroupIndex() !== null && !isReducedMotion()"
-          >
-            @for (pair of popularGroups()[currentGroupIndex()]; track pair.source + '-' + pair.target) {
-              <button
-                type="button"
-                class="popular-chip-btn"
-                (click)="onSelectPopularPair(pair)"
-                [title]="'Apply ' + pair.label + ' conversion preset and choose files'"
-                [attr.aria-label]="pair.label + ' conversion preset'"
-              >
-                <span class="popular-chip-name">{{ pair.label }}</span>
-              </button>
-            }
-          </div>
-        </div>
-      </div>
+      <!-- 3. Popular Conversions Crossfade Stage (Shared ChipGridComponent) -->
+      <ts-chip-grid
+        label="POPULAR CONVERSIONS"
+        ariaLabel="Popular file conversions"
+        [groups]="popularChipGroups()"
+        [paused]="files().length > 0"
+        (chipSelected)="onPresetChipSelected($event)"
+      />
     </div>
   }
 

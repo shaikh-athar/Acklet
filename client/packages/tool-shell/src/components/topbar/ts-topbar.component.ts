@@ -576,7 +576,7 @@ export interface SectionNavLink {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: var(--ts-btn-gap, 8px);
       height: 40px;
       min-width: 40px;
       padding: 0 12px;

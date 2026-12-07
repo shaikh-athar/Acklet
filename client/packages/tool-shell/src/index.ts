@@ -25,6 +25,10 @@ export * from './components/settings/ts-settings-modal.component';
 export * from './components/tool-suite';
 export * from './components/ui/empty-drop-state/empty-drop-state.component';
 export * from './components/ui/drop-highlight/drop-highlight.component';
+export * from './components/ui/file-dropzone/file-dropzone.component';
+export * from './components/ui/progress-bar/progress-bar.component';
+export * from './components/ui/error-banner/error-banner.component';
+export * from './components/ui/result-card/result-card.component';
 export * from './components/icon/tool-icon.component';
 export * from './components/icon/ts-icon.component';
 export * from './components/icon/ts-icon-map';
@@ -59,6 +63,8 @@ export * from './components/primitive/ts-tool-content.component';
 export * from './directives/reveal.directive';
 export * from './directives/ts-reveal.directive';
 export * from './directives/ts-pointer-glow.directive';
+export * from './directives/drop-zone.directive';
+export * from './components/ad-slot/tool-ad-slot.component';
 export * from './components/header/ts-tool-header.component';
 export * from './components/rail/ts-tool-details.component';
 export * from './components/rail/ts-tool-related.component';
@@ -74,6 +80,7 @@ export * from './helm/tooltip';
 
 // Shell & Hub Pages
 export * from './components/shell/ts-shell.component';
+export * from './components/shell/ts-tool-shell.component';
 export * from './hub/hub-home.component';
 export * from './hub/hub-tool-card.component';
 

@@ -11,6 +11,11 @@ import { CONVERTER_MANIFEST } from './manifests/converter.manifest';
 import { COLOR_STUDIO_MANIFEST } from './manifests/color-studio.manifest';
 import { DEVICE_STUDIO_MANIFEST } from './manifests/device-studio.manifest';
 import { WATERMARK_REMOVER_MANIFEST } from './manifests/watermark-remover.manifest';
+import {
+  PDF_MERGE_MANIFEST,
+  PDF_SPLIT_MANIFEST,
+  PDF_COMPRESS_MANIFEST
+} from './manifests/pdf.manifest';
 import { PASSPORT_PHOTO_MANIFEST } from './manifests/passport-photo.manifest';
 
 export { CLIPBOARD_MANIFEST } from './manifests/clipboard.manifest';
@@ -24,6 +29,11 @@ export { CONVERTER_MANIFEST } from './manifests/converter.manifest';
 export { COLOR_STUDIO_MANIFEST } from './manifests/color-studio.manifest';
 export { DEVICE_STUDIO_MANIFEST } from './manifests/device-studio.manifest';
 export { WATERMARK_REMOVER_MANIFEST } from './manifests/watermark-remover.manifest';
+export {
+  PDF_MERGE_MANIFEST,
+  PDF_SPLIT_MANIFEST,
+  PDF_COMPRESS_MANIFEST
+} from './manifests/pdf.manifest';
 export { PASSPORT_PHOTO_MANIFEST } from './manifests/passport-photo.manifest';
 
 export const TOOL_REGISTRY: Record<string, ToolRegistryItem> = {
@@ -34,6 +44,9 @@ export const TOOL_REGISTRY: Record<string, ToolRegistryItem> = {
   'device-studio': DEVICE_STUDIO_MANIFEST,
   'watermark-remover': WATERMARK_REMOVER_MANIFEST,
   'watermark': WATERMARK_REMOVER_MANIFEST,
+  'pdf-merge': PDF_MERGE_MANIFEST,
+  'pdf-split': PDF_SPLIT_MANIFEST,
+  'pdf-compress': PDF_COMPRESS_MANIFEST,
   'colorstudio': COLOR_STUDIO_MANIFEST,
   'color-studio': COLOR_STUDIO_MANIFEST,
   'file-converter': CONVERTER_MANIFEST,

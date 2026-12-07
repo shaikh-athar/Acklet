@@ -3,6 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpEvent } from '@angular/common/http';
 import { Observable, timer, throwError, of } from 'rxjs';
 import { switchMap, takeWhile, catchError } from 'rxjs/operators';
+import { formatBytes as sharedFormatBytes } from '@acklet/shared';
 import { BatchJob, ConversionCapability, ConversionOptions, ConversionResult, PlatformActionAppId, PlatformProvider, PlatformStatusResponse, SpreadsheetInspection, SpreadsheetPreviewPayload, StructureReport, SupportedFormatItem } from './converter.models';
 
 @Injectable({
@@ -288,12 +289,6 @@ export class ConverterApiService {
    * Formats file size in human-readable bytes string.
    */
   formatBytes(bytes?: number, decimals = 1): string {
-    if (bytes === undefined || bytes === null || isNaN(bytes)) return '0 B';
-    if (bytes === 0) return '0 B';
-    const k = 1024;
-    const dm = decimals < 0 ? 0 : decimals;
-    const sizes = ['B', 'KB', 'MB', 'GB'];
-    const i = Math.floor(Math.log(bytes) / Math.log(k));
-    return parseFloat((bytes / Math.pow(k, i)).toFixed(dm)) + ' ' + sizes[i];
+    return sharedFormatBytes(bytes, decimals);
   }
 }

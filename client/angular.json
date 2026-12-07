@@ -23,6 +23,11 @@
               {
                 "glob": "**/*",
                 "input": "public"
+              },
+              {
+                "glob": "pdf.worker.min.mjs",
+                "input": "node_modules/pdfjs-dist/build",
+                "output": "assets/pdfjs"
               }
             ],
             "styles": [
@@ -31,7 +36,8 @@
             "allowedCommonJsDependencies": [
               "qrcode",
               "lottie-web",
-              "dijkstrajs"
+              "dijkstrajs",
+              "pako"
             ]
           },
           "configurations": {
@@ -114,7 +120,8 @@
             "allowedCommonJsDependencies": [
               "qrcode",
               "lottie-web",
-              "dijkstrajs"
+              "dijkstrajs",
+              "pako"
             ]
           },
           "configurations": {
@@ -225,7 +232,8 @@
             "allowedCommonJsDependencies": [
               "qrcode",
               "lottie-web",
-              "dijkstrajs"
+              "dijkstrajs",
+              "pako"
             ]
           },
           "configurations": {
@@ -428,7 +436,8 @@
             "allowedCommonJsDependencies": [
               "qrcode",
               "lottie-web",
-              "dijkstrajs"
+              "dijkstrajs",
+              "pako"
             ]
           },
           "configurations": {
@@ -617,6 +626,11 @@
         }
       }
     },
+    "tool-pdf": {
+      "projectType": "application",
+      "schematics": {},
+      "root": "apps/tool-pdf",
+      "sourceRoot": "apps/tool-pdf/src",
     "tool-passport-photo": {
       "projectType": "application",
       "schematics": {},
@@ -627,12 +641,27 @@
         "build": {
           "builder": "@angular/build:application",
           "options": {
+            "browser": "apps/tool-pdf/src/main.ts",
             "browser": "apps/tool-passport-photo/src/main.ts",
             "tsConfig": "tsconfig.app.json",
             "assets": [
               {
                 "glob": "**/*",
                 "input": "public"
+              },
+              {
+                "glob": "pdf.worker.min.mjs",
+                "input": "node_modules/pdfjs-dist/build",
+                "output": "assets/pdfjs"
+              }
+            ],
+            "styles": [
+              "apps/tool-pdf/src/styles.css"
+            ],
+            "allowedCommonJsDependencies": [
+              "jszip",
+              "lottie-web",
+              "pako"
               }
             ],
             "styles": [
@@ -644,6 +673,19 @@
           },
           "configurations": {
             "production": {
+              "optimization": {
+                "scripts": true,
+                "styles": {
+                  "minify": true,
+                  "inlineCritical": true
+                },
+                "fonts": false
+              },
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "3MB",
+                  "maximumError": "4MB"
               "budgets": [
                 {
                   "type": "initial",

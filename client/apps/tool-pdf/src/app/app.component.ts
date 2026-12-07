@@ -1,0 +1,222 @@
+// apps/tool-pdf/src/app/app.component.ts
+import {
+  Component,
+  ChangeDetectionStrategy,
+  ErrorHandler,
+  OnDestroy,
+  OnInit,
+  computed,
+  inject,
+  signal,
+  viewChild
+} from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { Title } from '@angular/platform-browser';
+import { extractToolSlugFromHostname, getToolUrl } from '@acklet/shared';
+import { TOOL_REGISTRY, ToolRegistryItem } from '@acklet/tool-registry';
+import { FileTransferService, ToolAdService } from '@acklet/tool-shell';
+import { PDF_AD_CONFIG, PdfToolId } from '../config/pdf-tools.config';
+import { PdfMergePageComponent } from '../pages/pdf-merge-page.component';
+import { PdfSplitPageComponent } from '../pages/pdf-split-page.component';
+import { PdfCompressPageComponent } from '../pages/pdf-compress-page.component';
+import {
+  PdfBoundaryErrorHandler,
+  PdfToolErrorService
+} from '../components/pdf-error-boundary.component';
+
+const TRANSFER_READY_EVENT = 'ACKLET_PDF_READY';
+const TRANSFER_PAYLOAD_EVENT = 'ACKLET_PDF_HANDOFF';
+
+function isTrustedAckletOrigin(origin: string): boolean {
+  try {
+    const parsed = new URL(origin);
+    const host = parsed.hostname.toLowerCase();
+    return (
+      host === 'localhost' ||
+      host.endsWith('.localhost') ||
+      host === 'acklet.com' ||
+      host.endsWith('.acklet.com')
+    );
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Resolves which independent PDF tool owns the current subdomain/path.
+ */
+export function resolveActivePdfToolId(
+  hostname = typeof window !== 'undefined' ? window.location.hostname : '',
+  pathname = typeof window !== 'undefined' ? window.location.pathname : '',
+  search = typeof window !== 'undefined' ? window.location.search : ''
+): PdfToolId {
+  const slug = extractToolSlugFromHostname(hostname);
+  if (slug === 'pdf-merge' || slug === 'pdf-split' || slug === 'pdf-compress') {
+    return slug;
+  }
+
+  const normalizedPath = pathname.toLowerCase().replace(/\/+$/, '');
+  if (
+    normalizedPath === '/pdf-split' ||
+    normalizedPath === '/split-pdf' ||
+    normalizedPath.startsWith('/tools/pdf-split')
+  ) {
+    return 'pdf-split';
+  }
+  if (
+    normalizedPath === '/pdf-compress' ||
+    normalizedPath === '/compress-pdf' ||
+    normalizedPath.startsWith('/tools/pdf-compress')
+  ) {
+    return 'pdf-compress';
+  }
+  if (
+    normalizedPath === '/pdf-merge' ||
+    normalizedPath === '/merge-pdf' ||
+    normalizedPath.startsWith('/tools/pdf-merge')
+  ) {
+    return 'pdf-merge';
+  }
+
+  const queryTool = new URLSearchParams(search).get('tool')?.toLowerCase();
+  if (queryTool === 'pdf-split') return 'pdf-split';
+  if (queryTool === 'pdf-compress') return 'pdf-compress';
+  return 'pdf-merge';
+}
+
+@Component({
+  selector: 'app-root',
+  standalone: true,
+  imports: [
+    CommonModule,
+    PdfMergePageComponent,
+    PdfSplitPageComponent,
+    PdfCompressPageComponent
+  ],
+  providers: [
+    PdfToolErrorService,
+    { provide: ErrorHandler, useClass: PdfBoundaryErrorHandler }
+  ],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    @if (activeToolId() === 'pdf-split') {
+      <app-pdf-split-page #splitPage (openToolWithFile)="onOpenToolWithFile($event.toolId, $event.file)" />
+    } @else if (activeToolId() === 'pdf-compress') {
+      <app-pdf-compress-page #compressPage (openToolWithFile)="onOpenToolWithFile($event.toolId, $event.file)" />
+    } @else {
+      <app-pdf-merge-page #mergePage (openToolWithFile)="onOpenToolWithFile($event.toolId, $event.file)" />
+    }
+  `
+})
+export class AppComponent implements OnInit, OnDestroy {
+  private readonly titleService = inject(Title);
+  private readonly adService = inject(ToolAdService);
+  private readonly fileTransfer = inject(FileTransferService);
+
+  private readonly mergePage = viewChild<PdfMergePageComponent>('mergePage');
+  private readonly splitPage = viewChild<PdfSplitPageComponent>('splitPage');
+  private readonly compressPage = viewChild<PdfCompressPageComponent>('compressPage');
+
+  private readonly routeOverrideToolId = signal<PdfToolId | null>(null);
+  private readonly pendingWindowTransfer = new Map<Window, { file: File; targetOrigin: string }>();
+
+  readonly activeToolId = computed<PdfToolId>(() =>
+    this.routeOverrideToolId() ?? resolveActivePdfToolId()
+  );
+  readonly manifest = computed<ToolRegistryItem>(() => TOOL_REGISTRY[this.activeToolId()]);
+
+  private readonly onWindowMessage = (event: MessageEvent): void => {
+    if (!event.data || typeof event.data !== 'object') return;
+    if (!isTrustedAckletOrigin(event.origin)) return;
+
+    const type = (event.data as { type?: string }).type;
+    if (type === TRANSFER_READY_EVENT && event.source) {
+      const targetWin = event.source as Window;
+      const entry = this.pendingWindowTransfer.get(targetWin);
+      if (entry) {
+        this.pendingWindowTransfer.delete(targetWin);
+        void entry.file.arrayBuffer().then(buf => {
+          targetWin.postMessage(
+            {
+              type: TRANSFER_PAYLOAD_EVENT,
+              name: entry.file.name,
+              bytes: new Uint8Array(buf)
+            },
+            entry.targetOrigin
+          );
+        });
+      }
+      return;
+    }
+
+    if (type === TRANSFER_PAYLOAD_EVENT) {
+      const payload = event.data as { name?: string; bytes?: Uint8Array };
+      if (payload.name && payload.bytes) {
+        const copy = new Uint8Array(payload.bytes);
+        const transferred = new File([copy], payload.name, { type: 'application/pdf' });
+        this.fileTransfer.setPendingFiles([transferred]);
+        this.mergePage()?.consumeTransferredFiles();
+        this.splitPage()?.consumeTransferredFiles();
+        this.compressPage()?.consumeTransferredFiles();
+      }
+    }
+  };
+
+  constructor() {
+    this.adService.setConfig(PDF_AD_CONFIG);
+    this.syncDocumentTitle();
+  }
+
+  ngOnInit(): void {
+    if (typeof window === 'undefined') return;
+    window.addEventListener('message', this.onWindowMessage);
+
+    // Notify opener window if this tab was launched from another PDF tool for session-only RAM handoff
+    if (window.opener && window.opener !== window) {
+      try {
+        window.opener.postMessage({ type: TRANSFER_READY_EVENT }, '*');
+      } catch {
+        // Ignore cross-window notification failures
+      }
+    }
+  }
+
+  ngOnDestroy(): void {
+    this.pendingWindowTransfer.clear();
+    if (typeof window !== 'undefined') {
+      window.removeEventListener('message', this.onWindowMessage);
+    }
+  }
+
+  onOpenToolWithFile(toolId: PdfToolId, file: File): void {
+    this.fileTransfer.setPendingFiles([file]);
+
+    if (typeof window !== 'undefined') {
+      const targetUrl = getToolUrl(toolId);
+      const targetOrigin = new URL(targetUrl).origin;
+      const currentOrigin = window.location.origin;
+
+      // Cross-subdomain: open tool tab and hand over bytes purely in RAM via postMessage
+      if (targetOrigin !== currentOrigin && typeof window.open === 'function') {
+        const child = window.open(targetUrl, '_blank');
+        if (child) {
+          this.pendingWindowTransfer.set(child, { file, targetOrigin });
+          return;
+        }
+      }
+
+      // Same-origin fallback (e.g., /tools/pdf-merge -> /tools/pdf-split)
+      if (typeof window.history?.pushState === 'function') {
+        window.history.pushState({}, '', `/tools/${toolId}`);
+      }
+    }
+
+    this.routeOverrideToolId.set(toolId);
+    this.syncDocumentTitle();
+  }
+
+  private syncDocumentTitle(): void {
+    const title = this.manifest().seo?.title || `${this.manifest().name} | Acklet`;
+    this.titleService.setTitle(title);
+  }
+}

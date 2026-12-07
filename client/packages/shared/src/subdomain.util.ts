@@ -122,7 +122,9 @@ export function getToolUrl(slug: string, config?: SubdomainConfig): string {
   const { protocol, baseDomain, isProduction, portMap, currentPort } = resolveConfig(config);
 
   if (!isProduction && baseDomain === 'localhost') {
-    const port = currentPort || (portMap['portal'] ? String(portMap['portal']) : '4200');
+    const port = portMap[normalizedSlug]
+      ? String(portMap[normalizedSlug])
+      : (currentPort || (portMap['portal'] ? String(portMap['portal']) : '4200'));
     return `${protocol}://${normalizedSlug}.localhost:${port}`;
   }
 

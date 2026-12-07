@@ -59,6 +59,7 @@ html[data-theme="dark"],
   --tool-panel-width: 360px;
   --tool-thumb-height: 180px;
   --tool-grid-gap: 16px;
+  --ts-btn-gap: 8px;
 
   /* Layout */
   --tool-page-max-width: 1280px;
