@@ -26,7 +26,8 @@ const isPdfSplitPath = pathname === '/pdf-split' || pathname === '/split-pdf' ||
 const isPdfCompressPath = pathname === '/pdf-compress' || pathname === '/compress-pdf' || pathname.startsWith('/tools/pdf-compress');
 const validQueryTools = ['clipboard', 'qr', 'qr-generator', 'barcode', 'barcode-generator', 'datalens', 'data-lens', 'json-formatter', 'urlshortener', 'short', 'temp-email', 'temp-mail', 'tempmail', 'file-converter', 'converter', 'image-converter', 'img-converter', 'image-compressor', 'img-compressor', 'imagecompressor', 'colorstudio', 'color-studio', 'devicestudio', 'device-studio', 'watermark-remover', 'watermark', 'pdf-merge', 'pdf-split', 'pdf-compress'];
 const isPassportPhotoPath = pathname === '/passport-photo' || pathname === '/passport' || pathname === '/passport-resizer' || pathname.startsWith('/tools/passport-photo') || pathname.startsWith('/tools/passport');
-const validQueryTools = ['clipboard', 'qr', 'qr-generator', 'barcode', 'barcode-generator', 'datalens', 'data-lens', 'json-formatter', 'urlshortener', 'short', 'temp-email', 'temp-mail', 'tempmail', 'file-converter', 'converter', 'image-converter', 'img-converter', 'image-compressor', 'img-compressor', 'imagecompressor', 'colorstudio', 'color-studio', 'devicestudio', 'device-studio', 'watermark-remover', 'watermark', 'passport-photo', 'passport', 'passport-resizer'];
+const isPhotoMetadataPath = pathname === '/photo-metadata' || pathname === '/metadata-remover' || pathname === '/exif-remover' || pathname.startsWith('/tools/photo-metadata') || pathname.startsWith('/tools/metadata-remover') || pathname.startsWith('/tools/exif-remover');
+const validQueryTools = ['clipboard', 'qr', 'qr-generator', 'barcode', 'barcode-generator', 'datalens', 'data-lens', 'json-formatter', 'urlshortener', 'short', 'temp-email', 'temp-mail', 'tempmail', 'file-converter', 'converter', 'image-converter', 'img-converter', 'image-compressor', 'img-compressor', 'imagecompressor', 'colorstudio', 'color-studio', 'devicestudio', 'device-studio', 'watermark-remover', 'watermark', 'passport-photo', 'passport', 'passport-resizer', 'photo-metadata', 'metadata-remover', 'exif-remover'];
 const toolSlug = extractToolSlugFromHostname(hostname) || (queryTool && validQueryTools.includes(queryTool) ? queryTool : null);
 
 if (isToolsHubHostname(hostname) || queryTool === 'hub' || queryTool === 'tools') {
@@ -213,6 +214,18 @@ if (isToolsHubHostname(hostname) || queryTool === 'hub' || queryTool === 'tools'
     })
     .catch((err) => console.error('[Tool PDF Bootstrap Error]', err));
     .catch((err) => console.error('[Tool Passport Photo Bootstrap Error]', err));
+} else if (toolSlug === 'photo-metadata' || toolSlug === 'metadata-remover' || toolSlug === 'exif-remover' || isPhotoMetadataPath) {
+  // Bootstrap Photo Metadata Viewer & Remover tool (apps/tool-photo-metadata)
+  Promise.all([
+    import('../apps/tool-photo-metadata/src/app/app.component'),
+    import('@angular/common/http')
+  ])
+    .then(([{ AppComponent }, { provideHttpClient, withFetch }]) => {
+      return bootstrapApplication(AppComponent, {
+        providers: [provideHttpClient(withFetch())]
+      });
+    })
+    .catch((err) => console.error('[Tool Photo Metadata Bootstrap Error]', err));
 } else {
   // Bootstrap Acklet Portal (default)
   Promise.all([

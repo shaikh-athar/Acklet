@@ -1534,6 +1534,21 @@ export const TS_ICON_MAP: Record<string, IconDefinition> = {
     lucide: LucideWand2,
     notes: 'Watermark Remover tool alias'
   },
+  'photo-metadata': {
+    animated: ShieldCheckIcon,
+    lucide: LucideShieldCheck,
+    notes: 'Photo Metadata Viewer & Remover tool'
+  },
+  'metadata-remover': {
+    animated: ShieldCheckIcon,
+    lucide: LucideShieldCheck,
+    notes: 'Photo Metadata Viewer & Remover tool alias'
+  },
+  'exif-remover': {
+    animated: ShieldCheckIcon,
+    lucide: LucideShieldCheck,
+    notes: 'Photo Metadata Viewer & Remover tool alias'
+  },
   hand: {
     lucide: LucideHand,
     notes: 'Hand/Pan tool'

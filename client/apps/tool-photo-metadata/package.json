@@ -1,0 +1,9 @@
+{
+  "name": "tool-photo-metadata",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "test": "cd \"$(git rev-parse --show-toplevel)/client\" && npx vitest run apps/tool-photo-metadata/tests",
+    "build": "cd \"$(git rev-parse --show-toplevel)/client\" && npx ng build tool-photo-metadata"
+  }
+}

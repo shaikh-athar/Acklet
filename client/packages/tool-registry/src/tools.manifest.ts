@@ -17,6 +17,7 @@ import {
   PDF_COMPRESS_MANIFEST
 } from './manifests/pdf.manifest';
 import { PASSPORT_PHOTO_MANIFEST } from './manifests/passport-photo.manifest';
+import { PHOTO_METADATA_MANIFEST } from './manifests/photo-metadata.manifest';
 
 export { CLIPBOARD_MANIFEST } from './manifests/clipboard.manifest';
 export { QR_MANIFEST } from './manifests/qr.manifest';
@@ -35,8 +36,13 @@ export {
   PDF_COMPRESS_MANIFEST
 } from './manifests/pdf.manifest';
 export { PASSPORT_PHOTO_MANIFEST } from './manifests/passport-photo.manifest';
+export { PHOTO_METADATA_MANIFEST } from './manifests/photo-metadata.manifest';
 
 export const TOOL_REGISTRY: Record<string, ToolRegistryItem> = {
+  'photo-metadata': PHOTO_METADATA_MANIFEST,
+  'photo-metadata-viewer': PHOTO_METADATA_MANIFEST,
+  'metadata-remover': PHOTO_METADATA_MANIFEST,
+  'exif-remover': PHOTO_METADATA_MANIFEST,
   'passport-photo': PASSPORT_PHOTO_MANIFEST,
   'passport': PASSPORT_PHOTO_MANIFEST,
   'passport-resizer': PASSPORT_PHOTO_MANIFEST,

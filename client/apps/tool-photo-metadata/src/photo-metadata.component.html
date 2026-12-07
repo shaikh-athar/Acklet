@@ -1,0 +1,255 @@
+<!-- apps/tool-photo-metadata/src/photo-metadata.component.html -->
+<div class="pm-page-wrapper" [class.is-workspace]="state.currentScreen() !== 'landing'">
+  <app-tool-toast [toast]="state.toast()" />
+
+  <!-- Hidden File Input for adding photos in input/workspace screen -->
+  <input
+    #workspaceFileInput
+    type="file"
+    multiple
+    accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+    class="sr-only"
+    aria-hidden="true"
+    tabindex="-1"
+    (change)="onWorkspaceFileChange($event)"
+  />
+
+  <!-- Upload / Validation Error Banner -->
+  @if (state.uploadErrors().length > 0) {
+    <div class="pm-error-banner" role="alert">
+      <div class="pm-error-banner-body">
+        <ts-icon name="alert-triangle" [size]="17" class="pm-error-icon" />
+        <div class="pm-error-list">
+          @for (err of state.uploadErrors(); track $index) {
+            <span>{{ err }}</span>
+          }
+        </div>
+      </div>
+      <button
+        type="button"
+        class="pm-error-dismiss"
+        (click)="state.dismissErrors()"
+        aria-label="Dismiss upload errors"
+      >
+        <ts-icon name="x" [size]="15" />
+      </button>
+    </div>
+  }
+
+  <!-- ======================================================================= -->
+  <!-- SCREEN 1: LANDING SCREEN (Rotating heading, split CTA, Popular Tasks)   -->
+  <!-- ======================================================================= -->
+  @if (state.currentScreen() === 'landing') {
+    <app-metadata-upload-landing
+      [isLoading]="state.isLoading()"
+      (filesSelected)="handleIncomingFiles($event)"
+      (clipboardPasteClick)="onClipboardPasteRequested()"
+      (popularTaskSelected)="onPopularTaskSelected($event)"
+    />
+  }
+
+  <!-- ======================================================================= -->
+  <!-- SCREEN 2: INPUT / REVIEW & CONFIGURE SCREEN                             -->
+  <!-- ======================================================================= -->
+  @if (state.currentScreen() === 'input' && state.hasItems()) {
+    <div
+      class="pm-workspace-grid"
+      [class.is-drag-over]="isWorkspaceDragOver()"
+      (dragover)="onWorkspaceDragOver($event)"
+      (dragleave)="onWorkspaceDragLeave($event)"
+      (drop)="onWorkspaceDrop($event)"
+    >
+      <!-- LEFT / MAIN COLUMN: Photo Queue + Metadata Review -->
+      <main class="pm-main-stage" aria-label="Photo metadata inspection">
+        <!-- Stage Header Bar (matches Image Compressor) -->
+        <div class="pm-stage-header">
+          <div class="pm-stage-title-group">
+            <h2 class="pm-stage-title">Photos to Clean</h2>
+            <span class="pm-count-badge">
+              {{ state.items().length }} {{ state.items().length === 1 ? 'photo' : 'photos' }}
+            </span>
+          </div>
+
+          <div class="pm-stage-actions">
+            <button
+              type="button"
+              class="pm-action-btn"
+              (click)="openWorkspaceFilePicker()"
+              [disabled]="state.isCleaning() || state.isLoading()"
+              aria-label="Add photos"
+            >
+              <ts-icon name="plus" [size]="14" />
+              <span>Add Photos</span>
+            </button>
+
+            <button
+              type="button"
+              class="pm-clear-btn"
+              (click)="state.clearAll()"
+              [disabled]="state.isCleaning()"
+              aria-label="Clear all photos"
+            >
+              <ts-icon name="trash-2" [size]="14" />
+              <span>Clear</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Multi-Photo Queue Strip -->
+        @if (state.items().length > 1) {
+          <div class="pm-file-strip" role="list" aria-label="Uploaded photos">
+            @for (item of state.items(); track item.id) {
+              <div
+                class="pm-file-chip"
+                [class.is-selected]="state.selectedItem()?.id === item.id"
+                role="listitem"
+              >
+                <button
+                  type="button"
+                  class="pm-chip-select"
+                  [attr.aria-pressed]="state.selectedItem()?.id === item.id"
+                  (click)="state.selectItem(item.id)"
+                >
+                  @if (item.previewUrl) {
+                    <img [src]="item.previewUrl" [alt]="item.fileName" class="pm-chip-thumb" />
+                  }
+                  <div class="pm-chip-meta">
+                    <span class="pm-chip-name" [title]="item.fileName">{{ item.fileName }}</span>
+                    <span class="pm-chip-sub">
+                      @if (item.parsed.gps) {
+                        <span class="pm-chip-gps">Location</span>
+                      } @else if (!item.parsed.hasHiddenMetadata) {
+                        <span>No hidden data</span>
+                      } @else {
+                        <span>{{ item.parsed.format | uppercase }}</span>
+                      }
+                    </span>
+                  </div>
+                </button>
+                <button
+                  type="button"
+                  class="pm-chip-remove"
+                  (click)="state.removeItem(item.id)"
+                  aria-label="Remove photo"
+                  title="Remove photo"
+                >
+                  <ts-icon name="x" [size]="12" />
+                </button>
+              </div>
+            }
+          </div>
+        }
+
+        <!-- Loading indicator when adding more files -->
+        @if (state.isLoading()) {
+          <div class="pm-inline-loading" role="status" aria-live="polite">
+            <span class="pm-inline-spinner" aria-hidden="true"></span>
+            <span>Reading photo metadata…</span>
+          </div>
+        }
+
+        <!-- Metadata Review Component -->
+        <app-metadata-review
+          [item]="state.selectedItem()"
+          [initialTab]="state.preferredTab()"
+          [showRemoveButton]="state.items().length > 1"
+          (removeRequested)="state.removeItem($event)"
+        />
+      </main>
+
+      <!-- RIGHT SIDEBAR: Removal Options -->
+      <aside class="pm-sidebar" aria-label="Metadata removal options">
+        <app-removal-panel
+          [items]="state.items()"
+          [selectedItem]="state.selectedItem()"
+          [options]="state.options()"
+          [isCleaning]="state.isCleaning()"
+          [isPackagingZip]="state.isPackagingZip()"
+          [hasAnyCleaned]="false"
+          [verifiedItems]="state.cleanedVerifiedItems()"
+          [failedCount]="state.failedVerificationItems().length"
+          (modeChanged)="state.setRemovalMode($event)"
+          (keepColorChanged)="state.setKeepColorProfileAndOrientation($event)"
+          (cleanRequested)="state.cleanAll()"
+          (downloadSingle)="state.downloadSingle($event)"
+          (downloadZip)="state.downloadAllAsZip()"
+        />
+      </aside>
+    </div>
+
+    <!-- Mobile Sticky Bottom Action Bar (< 1024px) -->
+    <div class="pm-mobile-bar" role="toolbar" aria-label="Metadata actions">
+      <button
+        type="button"
+        class="pm-mobile-options-btn"
+        (click)="isMobileSheetOpen.set(true)"
+      >
+        <ts-icon name="sliders" [size]="15" />
+        <span>Options</span>
+      </button>
+
+      <button
+        type="button"
+        class="pm-mobile-primary-btn"
+        [disabled]="state.isCleaning()"
+        (click)="state.cleanAll()"
+      >
+        <ts-icon name="shield" [size]="15" />
+        <span>{{ state.isCleaning() ? 'Cleaning…' : 'Remove Metadata' }}</span>
+      </button>
+    </div>
+
+    <!-- Mobile Removal Options Sheet (< 1024px) -->
+    @if (isMobileSheetOpen()) {
+      <div class="pm-sheet-backdrop" (click)="isMobileSheetOpen.set(false)" aria-hidden="true"></div>
+      <div class="pm-mobile-sheet" role="dialog" aria-modal="true" aria-label="Metadata removal options">
+        <div class="pm-sheet-header">
+          <h3>Remove Metadata</h3>
+          <button
+            type="button"
+            class="pm-sheet-close"
+            (click)="isMobileSheetOpen.set(false)"
+            aria-label="Close options"
+          >
+            <ts-icon name="x" [size]="18" />
+          </button>
+        </div>
+        <div class="pm-sheet-body">
+          <app-removal-panel
+            [isMobileSheet]="true"
+            [items]="state.items()"
+            [selectedItem]="state.selectedItem()"
+            [options]="state.options()"
+            [isCleaning]="state.isCleaning()"
+            [isPackagingZip]="state.isPackagingZip()"
+            [hasAnyCleaned]="false"
+            [verifiedItems]="state.cleanedVerifiedItems()"
+            [failedCount]="state.failedVerificationItems().length"
+            (modeChanged)="state.setRemovalMode($event)"
+            (keepColorChanged)="state.setKeepColorProfileAndOrientation($event)"
+            (cleanRequested)="state.cleanAll(); isMobileSheetOpen.set(false)"
+            (downloadSingle)="state.downloadSingle($event)"
+            (downloadZip)="state.downloadAllAsZip()"
+          />
+        </div>
+      </div>
+    }
+  }
+
+  <!-- ======================================================================= -->
+  <!-- SCREEN 3: OUTPUT SCREEN (Verified Results & Single/ZIP Downloads)       -->
+  <!-- ======================================================================= -->
+  @if (state.currentScreen() === 'output' && state.hasItems()) {
+    <app-metadata-output
+      [items]="state.items()"
+      [verifiedItems]="state.cleanedVerifiedItems()"
+      [failedCount]="state.failedVerificationItems().length"
+      [isPackagingZip]="state.isPackagingZip()"
+      [options]="state.options()"
+      (downloadSingle)="state.downloadSingle($event)"
+      (downloadZip)="state.downloadAllAsZip()"
+      (backToInput)="state.goToInputScreen()"
+      (startOver)="state.clearAll()"
+    />
+  }
+</div>
