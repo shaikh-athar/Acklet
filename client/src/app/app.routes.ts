@@ -136,6 +136,18 @@ export const routes: Routes = [
     ]
   },
   { path: 'tools/color-studio', redirectTo: 'tools/colorstudio', pathMatch: 'full' },
+  {
+    path: 'timezone-converter',
+    loadComponent: () => import('../../apps/tool-timezone-converter/src/app/app.component').then(m => m.AppComponent),
+    title: 'Time Zone Converter — Acklet'
+  },
+  { path: 'timezone', redirectTo: 'timezone-converter', pathMatch: 'full' },
+  {
+    path: 'tools/timezone-converter',
+    loadComponent: () => import('../../apps/tool-timezone-converter/src/app/app.component').then(m => m.AppComponent),
+    title: 'Time Zone Converter — Acklet'
+  },
+  { path: 'tools/timezone', redirectTo: 'tools/timezone-converter', pathMatch: 'full' },
 
   // --- Public Pages under main header/navbar layout ---
   {
