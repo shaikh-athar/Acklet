@@ -132,7 +132,7 @@ export const PDF_SPLIT_LANDING_CONFIG: PdfToolLandingConfig<PdfSplitPresetPayloa
     { text: 'Save every PDF page separately.', highlight: 'separately.' },
     { text: 'Pull only the pages you need.', highlight: 'you need.' }
   ],
-  subtext: `Extract page ranges, split every N pages, or save each page separately · ${PDF_TOOL_LIMITS.limitsSummaryText}`,
+  subtext: 'Extract page ranges, split every N pages, or save each page separately.',
   popularLabel: 'POPULAR TASKS',
   dropOverlayText: 'Drop PDFs here',
   chips: [

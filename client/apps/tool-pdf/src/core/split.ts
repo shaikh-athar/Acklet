@@ -1,14 +1,20 @@
 // apps/tool-pdf/src/core/split.ts
-import { PDFDocument, degrees } from 'pdf-lib';
+import { PDFDocument } from 'pdf-lib';
 import { ZipDownloadItem, createZipBlob, parsePageRanges } from '@acklet/shared';
 import {
   PDF_MAX_PAGES,
   PdfOperationError,
+  PdfPagePlanEntry,
+  PdfPageRotationDelta,
   applyMetadataPolicy,
+  copyPlannedPages,
+  countBlankExcludedPages,
   loadPdfDocument,
+  resolveActivePagePlanEntries,
   stripPdfExtension
 } from './pdf-common';
 import { encryptPdfBytes } from './pdf-crypto';
+import { PdfOutputMarksOptions, applyOutputMarksToPdf } from './pdf-output-marks';
 
 export type SplitMode = 'range' | 'every-n' | 'each-page';
 
@@ -20,8 +26,11 @@ export interface SplitPdfInput {
   everyN?: number;
   excludedPages?: number[];
   pageRotations?: Record<number, number>;
+  pagePlan?: readonly PdfPagePlanEntry[];
   preserveMetadata?: boolean;
   outputPassword?: string;
+  outputMarks?: Partial<PdfOutputMarksOptions>;
+  removeBlankPages?: boolean;
   maxPages?: number;
   onProgress?: (percent: number, statusLabel: string) => void;
 }
@@ -42,6 +51,7 @@ export interface SplitPdfResult {
   sizeBytes: number;
   outputs: SplitOutputFile[];
   totalOutputPages: number;
+  removedBlankCount: number;
 }
 
 export interface BatchSplitPdfResult {
@@ -60,6 +70,7 @@ export interface BatchSplitPdfResult {
 export async function splitPdf(input: SplitPdfInput): Promise<SplitPdfResult> {
   const maxPages = input.maxPages ?? PDF_MAX_PAGES;
   const preserveMetadata = input.preserveMetadata ?? true;
+  const excludeBlankPages = Boolean(input.removeBlankPages);
   const onProgress = input.onProgress;
   onProgress?.(5, 'Reading PDF...');
 
@@ -76,30 +87,37 @@ export async function splitPdf(input: SplitPdfInput): Promise<SplitPdfResult> {
     );
   }
 
-  const excludedSet = new Set(input.excludedPages ?? []);
-  const rotations = input.pageRotations ?? {};
-  const activePages = Array.from({ length: totalPages }, (_, i) => i + 1).filter(
-    (p) => !excludedSet.has(p)
+  const activeEntries = resolveActivePagePlanEntries(
+    totalPages,
+    input.pagePlan,
+    input.excludedPages,
+    input.pageRotations,
+    excludeBlankPages
   );
+  const removedBlankCount = countBlankExcludedPages(input.pagePlan, excludeBlankPages);
 
-  if (activePages.length === 0) {
+  if (activeEntries.length === 0) {
     throw new PdfOperationError('INVALID_INPUT', 'At least 1 page must remain to split.');
   }
 
   const baseName = stripPdfExtension(input.name);
-  const pageGroups: Array<{ pages: number[]; label: string; suffix: string }> = [];
+  const pageGroups: Array<{
+    entries: Array<{ sourcePageIndex: number; rotation: PdfPageRotationDelta }>;
+    label: string;
+    suffix: string;
+  }> = [];
 
   if (input.mode === 'range') {
-    const parsed = parsePageRanges(input.pageRange || '', totalPages);
+    const parsed = parsePageRanges(input.pageRange || '', activeEntries.length);
     if (!parsed.valid) {
       throw new PdfOperationError('INVALID_INPUT', parsed.error || 'Invalid page range.');
     }
-    const filteredPages = parsed.pages.filter((p) => !excludedSet.has(p));
-    if (filteredPages.length === 0) {
-      throw new PdfOperationError('INVALID_INPUT', 'Selected pages were deleted.');
+    const editedNums = parsed.groups.flat();
+    if (editedNums.length === 0) {
+      throw new PdfOperationError('INVALID_INPUT', 'Select at least 1 page to split.');
     }
     pageGroups.push({
-      pages: filteredPages,
+      entries: editedNums.map((editedNum) => activeEntries[editedNum - 1]),
       label: input.pageRange!.trim(),
       suffix: 'extracted'
     });
@@ -108,29 +126,30 @@ export async function splitPdf(input: SplitPdfInput): Promise<SplitPdfResult> {
     if (!Number.isFinite(step) || step < 1) {
       throw new PdfOperationError('INVALID_INPUT', 'Pages per split must be 1 or greater.');
     }
-    if (step > activePages.length) {
+    if (step > activeEntries.length) {
       throw new PdfOperationError(
         'INVALID_INPUT',
-        `Split interval (${step}) cannot exceed the ${activePages.length} active ${activePages.length === 1 ? 'page' : 'pages'}.`
+        `Split interval (${step}) cannot exceed the ${activeEntries.length} active ${activeEntries.length === 1 ? 'page' : 'pages'}.`
       );
     }
-    for (let idx = 0; idx < activePages.length; idx += step) {
-      const chunk = activePages.slice(idx, idx + step);
-      const first = chunk[0];
-      const last = chunk[chunk.length - 1];
+    for (let idx = 0; idx < activeEntries.length; idx += step) {
+      const chunk = activeEntries.slice(idx, idx + step);
+      const first = idx + 1;
+      const last = idx + chunk.length;
       pageGroups.push({
-        pages: chunk,
+        entries: chunk,
         label: first === last ? `Page ${first}` : `Pages ${first}-${last}`,
         suffix: first === last ? `page-${first}` : `pages-${first}-${last}`
       });
     }
   } else if (input.mode === 'each-page') {
-    const padWidth = String(totalPages).length;
-    for (const p of activePages) {
+    const padWidth = String(activeEntries.length).length;
+    for (let idx = 0; idx < activeEntries.length; idx++) {
+      const editedNum = idx + 1;
       pageGroups.push({
-        pages: [p],
-        label: `Page ${p}`,
-        suffix: `page-${String(p).padStart(padWidth, '0')}`
+        entries: [activeEntries[idx]],
+        label: `Page ${editedNum}`,
+        suffix: `page-${String(editedNum).padStart(padWidth, '0')}`
       });
     }
   } else {
@@ -146,19 +165,13 @@ export async function splitPdf(input: SplitPdfInput): Promise<SplitPdfResult> {
     onProgress?.(progress, `Creating part ${i + 1} of ${pageGroups.length}...`);
 
     const outDoc = await PDFDocument.create();
-    const zeroBasedIndices = group.pages.map((p) => p - 1);
-    const copied = await outDoc.copyPages(srcDoc, zeroBasedIndices);
-    for (let j = 0; j < copied.length; j++) {
-      const page = copied[j];
-      const oneBased = group.pages[j];
-      const rotDelta = rotations[oneBased] || 0;
-      if (rotDelta !== 0) {
-        page.setRotation(degrees((page.getRotation().angle + rotDelta) % 360));
-      }
-      outDoc.addPage(page);
-    }
+    await copyPlannedPages(outDoc, srcDoc, group.entries);
 
     applyMetadataPolicy(outDoc, srcDoc, preserveMetadata);
+
+    if (input.outputMarks) {
+      await applyOutputMarksToPdf(outDoc, input.outputMarks);
+    }
 
     let bytes = await outDoc.save({ useObjectStreams: true });
     if (input.outputPassword?.trim()) {
@@ -170,10 +183,10 @@ export async function splitPdf(input: SplitPdfInput): Promise<SplitPdfResult> {
       filename: `${baseName}-${group.suffix}.pdf`,
       bytes,
       blob,
-      pageCount: group.pages.length,
+      pageCount: group.entries.length,
       pageRangeLabel: group.label
     });
-    totalOutputPages += group.pages.length;
+    totalOutputPages += group.entries.length;
   }
 
   if (outputs.length === 1) {
@@ -185,7 +198,8 @@ export async function splitPdf(input: SplitPdfInput): Promise<SplitPdfResult> {
       downloadBlob: outputs[0].blob,
       sizeBytes: outputs[0].bytes.byteLength,
       outputs,
-      totalOutputPages
+      totalOutputPages,
+      removedBlankCount
     };
   }
 
@@ -206,7 +220,8 @@ export async function splitPdf(input: SplitPdfInput): Promise<SplitPdfResult> {
     downloadBlob: zipBlob,
     sizeBytes: zipBlob.size,
     outputs,
-    totalOutputPages
+    totalOutputPages,
+    removedBlankCount
   };
 }
 

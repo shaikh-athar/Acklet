@@ -117,11 +117,21 @@ const TOOL_PAGE_TABS: MobileTabOption[] = [
     }
 
     .ts-tool-page-frame.is-full-height-landing {
-      min-height: calc(100dvh - 104px);
-      padding: 12px 12px 16px;
+      height: 100%;
+      min-height: 0;
+      padding: 16px 12px 28px;
       display: flex;
       flex-direction: column;
-      justify-content: center;
+      justify-content: flex-start;
+      overflow-y: auto;
+      overflow-x: hidden;
+      overscroll-behavior-y: contain;
+      scrollbar-gutter: stable;
+    }
+
+    .ts-tool-page-frame.is-full-height-landing > .ts-page-rails-grid {
+      margin: auto;
+      flex-shrink: 0;
     }
 
     .ts-page-rails-grid {

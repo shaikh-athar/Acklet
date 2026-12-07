@@ -142,3 +142,40 @@ export function validateSplitInterval(everyN: number, totalPages: number): strin
   }
   return null;
 }
+
+const DISALLOWED_OUTPUT_FILENAME_CHARS = /[\\/:*?"<>|\x00-\x1F]/g;
+const MAX_OUTPUT_FILENAME_LENGTH = 100;
+
+/**
+ * Removes trailing ".pdf" / ".zip" extension (case-insensitive) for base-name editing.
+ */
+export function stripOutputExtension(rawName: string, extension: 'pdf' | 'zip' = 'pdf'): string {
+  const extPattern = extension === 'zip' ? /\.zip$/i : /\.pdf$/i;
+  return (rawName ?? '').replace(extPattern, '').trim();
+}
+
+/**
+ * Sanitizes an editable output base filename and appends a constant ".pdf" or ".zip" suffix.
+ */
+export function sanitizeOutputFilename(
+  rawName: string,
+  extension: 'pdf' | 'zip' = 'pdf'
+): { filename: string; error: string | null } {
+  const suffix = `.${extension}`;
+  const cleaned = (rawName ?? '').replace(DISALLOWED_OUTPUT_FILENAME_CHARS, '').trim();
+  const baseWithoutExt = stripOutputExtension(cleaned, extension);
+  if (!baseWithoutExt) {
+    return { filename: '', error: 'File name cannot be empty.' };
+  }
+
+  const maxBaseLength = MAX_OUTPUT_FILENAME_LENGTH - suffix.length;
+  const truncatedBase = baseWithoutExt.slice(0, maxBaseLength).trimEnd();
+  if (!truncatedBase) {
+    return { filename: '', error: 'File name cannot be empty.' };
+  }
+
+  return {
+    filename: `${truncatedBase}${suffix}`,
+    error: null
+  };
+}

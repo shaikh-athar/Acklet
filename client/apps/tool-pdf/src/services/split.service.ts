@@ -1,6 +1,8 @@
 // apps/tool-pdf/src/services/split.service.ts
 // Plain TypeScript operation service with one entry function, zero UI code.
-import { splitPdf } from '../core/split';
+import { SplitOutputFile, splitPdf } from '../core/split';
+import { PdfPagePlanEntry } from '../core/pdf-common';
+import { PdfOutputMarksOptions } from '../core/pdf-output-marks';
 import { PDF_TOOL_LIMITS, PdfSplitMode } from '../config/pdf-tools.config';
 
 export interface SplitServiceInput {
@@ -8,12 +10,15 @@ export interface SplitServiceInput {
   sizeBytes: number;
   pageCount: number;
   bytes: Uint8Array;
+  pagePlan?: readonly PdfPagePlanEntry[];
 }
 
 export interface SplitServiceOptions {
   mode: PdfSplitMode;
   rangeExpression?: string;
   everyN?: number;
+  outputMarks?: Partial<PdfOutputMarksOptions>;
+  removeBlankPages?: boolean;
   onProgress?: (percent: number, statusLabel?: string) => void;
 }
 
@@ -24,6 +29,9 @@ export interface SplitServiceResult {
   partCount: number;
   totalOutputPages: number;
   sizeBytes: number;
+  removedBlankCount: number;
+  outputs: SplitOutputFile[];
+  primaryBytes: Uint8Array | null;
   message: string;
 }
 
@@ -42,6 +50,9 @@ export class SplitService {
       mode: options.mode,
       pageRange: options.rangeExpression,
       everyN: options.everyN,
+      pagePlan: file.pagePlan,
+      outputMarks: options.outputMarks,
+      removeBlankPages: options.removeBlankPages,
       maxPages: PDF_TOOL_LIMITS.maxPages,
       preserveMetadata: true,
       onProgress: (pct, label) => options.onProgress?.(pct, label)
@@ -61,6 +72,9 @@ export class SplitService {
       partCount,
       totalOutputPages: res.totalOutputPages,
       sizeBytes: res.sizeBytes,
+      removedBlankCount: res.removedBlankCount,
+      outputs: res.outputs,
+      primaryBytes: res.outputs[0]?.bytes ?? null,
       message
     };
   }

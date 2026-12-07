@@ -1,19 +1,25 @@
 // apps/tool-pdf/src/core/merge.ts
-import { PDFDocument, degrees } from 'pdf-lib';
+import { PDFDocument } from 'pdf-lib';
 import {
   PDF_MAX_MERGE_FILES,
   PDF_MAX_PAGES,
   PdfOperationError,
+  PdfPagePlanEntry,
   applyMetadataPolicy,
-  loadPdfDocument
+  copyPlannedPages,
+  countBlankExcludedPages,
+  loadPdfDocument,
+  resolveActivePagePlanEntries
 } from './pdf-common';
 import { encryptPdfBytes } from './pdf-crypto';
+import { PdfOutputMarksOptions, applyOutputMarksToPdf } from './pdf-output-marks';
 
 export interface MergePdfInput {
   name: string;
   bytes: Uint8Array;
   excludedPages?: number[];
   pageRotations?: Record<number, number>;
+  pagePlan?: readonly PdfPagePlanEntry[];
 }
 
 export interface MergeSliceInput {
@@ -27,6 +33,8 @@ export interface MergePdfOptions {
   preserveMetadata?: boolean;
   outputPassword?: string;
   orderedSlices?: MergeSliceInput[];
+  outputMarks?: Partial<PdfOutputMarksOptions>;
+  removeBlankPages?: boolean;
   onProgress?: (percent: number, statusLabel: string) => void;
 }
 
@@ -36,6 +44,7 @@ export interface MergePdfResult {
   filename: string;
   pageCount: number;
   sizeBytes: number;
+  removedBlankCount: number;
 }
 
 /**
@@ -68,12 +77,14 @@ export async function mergePdfs(
 
   const maxPages = options.maxPages ?? PDF_MAX_PAGES;
   const preserveMetadata = options.preserveMetadata ?? true;
+  const excludeBlankPages = Boolean(options.removeBlankPages);
   const onProgress = options.onProgress;
   onProgress?.(5, 'Preparing documents...');
 
   const mergedDoc = await PDFDocument.create();
   let firstSourceDoc: PDFDocument | null = null;
   let totalPages = 0;
+  let removedBlankCount = 0;
 
   if (isCustomSliceMode) {
     const docCache = new Map<number, PDFDocument>();
@@ -98,14 +109,32 @@ export async function mergePdfs(
       }
 
       const srcPageCount = srcDoc.getPageCount();
+      const activeEntries = resolveActivePagePlanEntries(
+        srcPageCount,
+        item.pagePlan,
+        item.excludedPages,
+        item.pageRotations,
+        excludeBlankPages
+      );
+      if (!docCache.has(-slice.sourceIndex - 1)) {
+        docCache.set(-slice.sourceIndex - 1, srcDoc);
+        removedBlankCount += countBlankExcludedPages(item.pagePlan, excludeBlankPages);
+      }
+      if (!activeEntries.length) {
+        throw new PdfOperationError(
+          'INVALID_INPUT',
+          `All pages were removed from "${item.name}".`
+        );
+      }
+
       if (!slice.pageNumbers.length) {
         throw new PdfOperationError('INVALID_INPUT', `Select pages for "${item.name}".`);
       }
       for (const p of slice.pageNumbers) {
-        if (p < 1 || p > srcPageCount) {
+        if (p < 1 || p > activeEntries.length) {
           throw new PdfOperationError(
             'INVALID_INPUT',
-            `File ${slice.sourceIndex + 1} has ${srcPageCount} ${srcPageCount === 1 ? 'page' : 'pages'}.`
+            `File ${slice.sourceIndex + 1} has ${activeEntries.length} ${activeEntries.length === 1 ? 'page' : 'pages'}.`
           );
         }
       }
@@ -118,13 +147,8 @@ export async function mergePdfs(
         );
       }
 
-      const copiedPages = await mergedDoc.copyPages(
-        srcDoc,
-        slice.pageNumbers.map(p => p - 1)
-      );
-      for (const page of copiedPages) {
-        mergedDoc.addPage(page);
-      }
+      const mappedEntries = slice.pageNumbers.map(editedNum => activeEntries[editedNum - 1]);
+      await copyPlannedPages(mergedDoc, srcDoc, mappedEntries);
     }
   } else {
     for (let i = 0; i < inputs.length; i++) {
@@ -135,20 +159,23 @@ export async function mergePdfs(
       const srcDoc = await loadPdfDocument(item.bytes, item.name);
       if (!firstSourceDoc) firstSourceDoc = srcDoc;
 
-      const excluded = new Set(item.excludedPages ?? []);
-      const rotations = item.pageRotations ?? {};
-      const includedIndices = srcDoc
-        .getPageIndices()
-        .filter((zeroIdx) => !excluded.has(zeroIdx + 1));
+      const activeEntries = resolveActivePagePlanEntries(
+        srcDoc.getPageCount(),
+        item.pagePlan,
+        item.excludedPages,
+        item.pageRotations,
+        excludeBlankPages
+      );
+      removedBlankCount += countBlankExcludedPages(item.pagePlan, excludeBlankPages);
 
-      if (includedIndices.length === 0) {
+      if (activeEntries.length === 0) {
         throw new PdfOperationError(
           'INVALID_INPUT',
           `All pages were removed from "${item.name}". Remove the file or keep at least 1 page.`
         );
       }
 
-      totalPages += includedIndices.length;
+      totalPages += activeEntries.length;
       if (totalPages > maxPages) {
         throw new PdfOperationError(
           'PAGE_LIMIT_EXCEEDED',
@@ -156,21 +183,16 @@ export async function mergePdfs(
         );
       }
 
-      const copiedPages = await mergedDoc.copyPages(srcDoc, includedIndices);
-      for (let j = 0; j < copiedPages.length; j++) {
-        const page = copiedPages[j];
-        const oneBasedPage = includedIndices[j] + 1;
-        const rotDelta = rotations[oneBasedPage] || 0;
-        if (rotDelta !== 0) {
-          const currentAngle = page.getRotation().angle;
-          page.setRotation(degrees((currentAngle + rotDelta) % 360));
-        }
-        mergedDoc.addPage(page);
-      }
+      await copyPlannedPages(mergedDoc, srcDoc, activeEntries);
     }
   }
 
   applyMetadataPolicy(mergedDoc, firstSourceDoc, preserveMetadata);
+
+  if (options.outputMarks) {
+    onProgress?.(82, 'Applying page marks...');
+    await applyOutputMarksToPdf(mergedDoc, options.outputMarks);
+  }
 
   onProgress?.(85, 'Writing merged PDF...');
   let mergedBytes = await mergedDoc.save({ useObjectStreams: true });
@@ -190,6 +212,7 @@ export async function mergePdfs(
     blob,
     filename,
     pageCount: totalPages,
-    sizeBytes: mergedBytes.byteLength
+    sizeBytes: mergedBytes.byteLength,
+    removedBlankCount
   };
 }

@@ -2,7 +2,10 @@
 // Plain TypeScript operation service + pure validation/sequence helpers, zero UI code.
 import { parsePageRanges } from '@acklet/shared';
 import { MergeSliceInput, mergePdfs } from '../core/merge';
+import { PdfPagePlanEntry } from '../core/pdf-common';
+import { PdfOutputMarksOptions } from '../core/pdf-output-marks';
 import { PDF_TOOL_LIMITS } from '../config/pdf-tools.config';
+import { sanitizeOutputFilename } from './pdf-validation';
 
 export type PdfMergeMode = 'all' | 'custom';
 
@@ -12,6 +15,7 @@ export interface MergeServiceInputFile {
   sizeBytes: number;
   pageCount: number;
   bytes: Uint8Array;
+  pagePlan?: readonly PdfPagePlanEntry[];
 }
 
 export interface CustomMergeRow {
@@ -54,6 +58,8 @@ export interface MergeServiceOptions {
   mode?: PdfMergeMode;
   orderedSlices?: MergeSliceInput[];
   outputFilename?: string;
+  outputMarks?: Partial<PdfOutputMarksOptions>;
+  removeBlankPages?: boolean;
   onProgress?: (percent: number, statusLabel?: string) => void;
 }
 
@@ -65,11 +71,20 @@ export interface MergeServiceResult {
   sourceFilesUsed: number;
   totalPages: number;
   sizeBytes: number;
+  removedBlankCount: number;
   message: string;
 }
 
-const DISALLOWED_FILENAME_CHARS = /[\\/:*?"<>|\x00-\x1F]/g;
-const MAX_OUTPUT_FILENAME_LENGTH = 100;
+/**
+ * Sanitizes an output PDF filename:
+ * - removes disallowed filesystem characters
+ * - enforces trailing ".pdf"
+ * - limits total length to 100 chars
+ * - rejects empty base names
+ */
+export function sanitizeMergedFilename(rawName: string): { filename: string; error: string | null } {
+  return sanitizeOutputFilename(rawName, 'pdf');
+}
 
 /**
  * Expands a single row's page range expression while preserving user order
@@ -290,31 +305,7 @@ export function getSequenceSuggestions(
     .filter(item => !digitPrefix || String(item.fileNumber).startsWith(digitPrefix));
 }
 
-/**
- * Sanitizes an output PDF filename:
- * - removes disallowed filesystem characters
- * - enforces trailing ".pdf"
- * - limits total length to 100 chars
- * - rejects empty base names
- */
-export function sanitizeMergedFilename(rawName: string): { filename: string; error: string | null } {
-  const cleaned = (rawName ?? '').replace(DISALLOWED_FILENAME_CHARS, '').trim();
-  const baseWithoutExt = cleaned.replace(/\.pdf$/i, '').trim();
-  if (!baseWithoutExt) {
-    return { filename: '', error: 'File name cannot be empty.' };
-  }
-
-  const maxBaseLength = MAX_OUTPUT_FILENAME_LENGTH - 4;
-  const truncatedBase = baseWithoutExt.slice(0, maxBaseLength).trimEnd();
-  if (!truncatedBase) {
-    return { filename: '', error: 'File name cannot be empty.' };
-  }
-
-  return {
-    filename: `${truncatedBase}.pdf`,
-    error: null
-  };
-}
+// Delegate filename validation to shared pdf-validation helper
 
 export class MergeService {
   /**
@@ -342,10 +333,16 @@ export class MergeService {
     const outputFilename = sanitizedName.filename || 'merged.pdf';
 
     const res = await mergePdfs(
-      files.map(f => ({ name: f.name, bytes: f.bytes })),
+      files.map(f => ({
+        name: f.name,
+        bytes: f.bytes,
+        pagePlan: f.pagePlan
+      })),
       {
         outputFilename,
         orderedSlices: isCustom ? options.orderedSlices : undefined,
+        outputMarks: options.outputMarks,
+        removeBlankPages: options.removeBlankPages,
         maxPages: PDF_TOOL_LIMITS.maxPages,
         preserveMetadata: true,
         onProgress: (pct, label) => options.onProgress?.(pct, label)
@@ -364,6 +361,7 @@ export class MergeService {
       sourceFilesUsed: uniqueSourceCount,
       totalPages: res.pageCount,
       sizeBytes: res.sizeBytes,
+      removedBlankCount: res.removedBlankCount,
       message: `Merged ${res.pageCount} ${res.pageCount === 1 ? 'page' : 'pages'} from ${uniqueSourceCount} ${uniqueSourceCount === 1 ? 'file' : 'files'}.`
     };
   }

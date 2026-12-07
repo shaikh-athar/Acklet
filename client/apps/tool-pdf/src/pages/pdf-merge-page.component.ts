@@ -2,9 +2,11 @@
 import {
   Component,
   ChangeDetectionStrategy,
+  ChangeDetectorRef,
   ElementRef,
   HostListener,
   OnDestroy,
+  OnInit,
   computed,
   inject,
   output,
@@ -12,10 +14,11 @@ import {
   viewChild
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
+import { DomSanitizer } from '@angular/platform-browser';
 import {
   DropZoneDirective,
   DropZoneRejectedFile,
+  FileTransferService,
   HlmButtonImports,
   HlmInputImports,
   PresetChipItem,
@@ -23,7 +26,8 @@ import {
   ToolShellComponent,
   TsErrorBannerComponent,
   TsIconComponent,
-  TsProgressBarComponent
+  TsProgressBarComponent,
+  TsTooltipDirective
 } from '@acklet/tool-shell';
 import { TOOL_REGISTRY, ToolRegistryItem } from '@acklet/tool-registry';
 import { downloadBlob, formatBytes } from '@acklet/shared';
@@ -47,18 +51,40 @@ import {
   serializeCustomSequence
 } from '../services/merge.service';
 import { renderFirstPageThumbnail } from '../core/pdf-thumbnails';
+import { PdfPointerDragSession } from '../core/pdf-drag-reorder';
 import { MergeSliceInput } from '../core/merge';
+import {
+  applyBlankDetectionToPagePlan,
+  detectBlankPages,
+  formatBlankRemovalEstimate,
+  formatBlankRemovedNotice
+} from '../core/pdf-blank-pages';
+import {
+  PdfPageEditSummary,
+  PdfPagePlanEntry,
+  countBlankExcludedPages,
+  createDefaultPagePlan,
+  getActivePageCount,
+  getPagePlanEditSummary,
+  hasPagePlanEdits
+} from '../core/pdf-common';
+import { PdfPageEditorComponent } from '../components/pdf-page-editor.component';
+import { PdfOutputOptionsComponent } from '../components/pdf-output-options.component';
+import {
+  PdfOutputMarksOptions,
+  createDefaultOutputMarksOptions
+} from '../core/pdf-output-marks';
+import {
+  PdfSystemPreviewController,
+  PdfSystemPreviewOverlayComponent
+} from '../components/pdf-system-preview-overlay.component';
 import { PDF_WORKSPACE_SHARED_STYLES } from './pdf-workspace.styles';
 
 export interface MergeFileItem extends ValidatedPdfEntry {
   thumbnailUrl: string | null;
-}
-
-export interface SystemPreviewRecord {
-  title: string;
-  url: string;
-  safeUrl: SafeResourceUrl | string;
-  byteLength: number;
+  pagePlan: PdfPagePlanEntry[];
+  pageThumbCache: Map<number, string>;
+  blankScanned?: boolean;
 }
 
 @Component({
@@ -73,7 +99,11 @@ export interface SystemPreviewRecord {
     DropZoneDirective,
     TsIconComponent,
     TsErrorBannerComponent,
-    TsProgressBarComponent
+    TsProgressBarComponent,
+    TsTooltipDirective,
+    PdfSystemPreviewOverlayComponent,
+    PdfPageEditorComponent,
+    PdfOutputOptionsComponent
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -161,6 +191,9 @@ export interface SystemPreviewRecord {
               <h2 class="result-ready-title">Your merged PDF is ready</h2>
               <div class="result-stats-line">
                 {{ res.totalPages }} {{ res.totalPages === 1 ? 'page' : 'pages' }} &middot; {{ formatSize(res.sizeBytes) }}
+                @if (res.removedBlankCount > 0) {
+                  &middot; {{ formatBlankRemoved(res.removedBlankCount) }}
+                }
               </div>
             </div>
           </div>
@@ -253,9 +286,39 @@ export interface SystemPreviewRecord {
             </div>
           }
         </section>
+      } @else if (pickingTarget(); as pick) {
+        <!-- CUSTOM MERGE PICK PAGES GRID -->
+        <app-pdf-page-editor
+          [fileId]="pick.item.id"
+          [fileName]="pick.item.name"
+          [bytes]="pick.item.bytes"
+          [pageCount]="pick.item.pageCount"
+          [pagePlan]="pick.item.pagePlan"
+          [thumbnailCache]="pick.item.pageThumbCache"
+          [pickerMode]="true"
+          [removeBlankPagesEnabled]="removeBlankPages()"
+          [initialRangeText]="pick.row.pageRange"
+          (rangeConfirm)="onPickPagesConfirmed(pick.row.id, $event)"
+          (back)="closePagePicker()"
+        />
+      } @else if (editingItem(); as editDoc) {
+        <!-- IN-PLACE PAGE EDITOR VIEW -->
+        <app-pdf-page-editor
+          [fileId]="editDoc.id"
+          [fileName]="editDoc.name"
+          [bytes]="editDoc.bytes"
+          [pageCount]="editDoc.pageCount"
+          [pagePlan]="editDoc.pagePlan"
+          [thumbnailCache]="editDoc.pageThumbCache"
+          [removeBlankPagesEnabled]="removeBlankPages()"
+          (planChange)="onItemPagePlanChange(editDoc.id, $event)"
+          (back)="closePageEditor()"
+          (done)="closePageEditor()"
+        />
       } @else {
         <!-- 2. MERGE WORKSPACE VIEW -->
         <section
+          #workspaceCard
           class="pdf-workspace-card"
           role="region"
           aria-label="PDF Merge workspace"
@@ -339,13 +402,16 @@ export interface SystemPreviewRecord {
           }
 
           <!-- File List with Thumbnails, Order Numbers, Drag Handles & Move Up/Down -->
-          <div class="file-queue-list" role="list" aria-label="PDF files to merge">
+          <div #fileQueueList class="file-queue-list" role="list" aria-label="PDF files to merge">
             @for (item of items(); track item.id; let i = $index) {
               <div
                 class="file-queue-row"
                 role="listitem"
                 [attr.data-file-row-index]="i"
-                [class.is-dragging]="draggingIndex() === i"
+                [attr.data-file-id]="item.id"
+                [class.is-dragging]="draggingIndex() === i && pointerDraggingIndex() === null"
+                [class.is-drag-placeholder]="pointerDraggingIndex() === i"
+                [class.is-just-dropped]="recentlyDroppedFileId() === item.id"
                 [class.is-drag-target]="dragOverIndex() === i && draggingIndex() !== i"
                 (dragover)="onRowDragOver($event, i)"
                 (drop)="onRowDrop($event, i)"
@@ -354,15 +420,13 @@ export interface SystemPreviewRecord {
                   <button
                     type="button"
                     class="drag-handle-btn"
-                    draggable="true"
                     [disabled]="isProcessing()"
-                    (dragstart)="onRowDragStart($event, i)"
-                    (dragend)="onRowDragEnd()"
+                    (pointerdown)="onRowPointerDown($event, i)"
                     (touchstart)="onTouchReorderStart($event, i)"
                     (touchmove)="onTouchReorderMove($event)"
                     (touchend)="onTouchReorderEnd()"
                     aria-label="Drag to reorder file {{ i + 1 }}"
-                    title="Drag to reorder"
+                    tsTooltip="Drag to reorder"
                   >
                     <ts-icon name="grip-vertical" [size]="16" />
                   </button>
@@ -383,9 +447,17 @@ export interface SystemPreviewRecord {
                     }
                   </button>
 
+                  @let editSummary = itemEditSummary(item);
                   <div class="file-row-info">
-                    <span class="file-row-name" [title]="item.name">{{ item.name }}</span>
-                    <span class="file-row-meta">{{ item.sizeLabel }} &middot; {{ item.pageCount }} {{ item.pageCount === 1 ? 'page' : 'pages' }}</span>
+                    <div class="file-row-title-row">
+                      <span class="file-row-name" [title]="item.name">{{ item.name }}</span>
+                      @if (editSummary.edited) {
+                        <span class="seq-syntax-tag">Edited</span>
+                      }
+                    </div>
+                    <span class="file-row-meta">
+                      {{ item.sizeLabel }} &middot; {{ editSummary.activeCount }}@if (editSummary.edited) { of {{ item.pageCount }}} {{ editSummary.activeCount === 1 && !editSummary.edited ? 'page' : 'pages' }}@if (editSummary.detailLabel) { &middot; {{ editSummary.detailLabel }} }
+                    </span>
                   </div>
                 </div>
 
@@ -395,10 +467,23 @@ export interface SystemPreviewRecord {
                     hlmBtn
                     variant="ghost"
                     size="icon-sm"
+                    [class.is-edited-btn]="editSummary.edited"
+                    [disabled]="isProcessing()"
+                    (click)="openPageEditor(item.id)"
+                    [attr.aria-label]="'Edit pages for ' + item.name"
+                    [tsTooltip]="editSummary.edited ? 'Edit pages (' + editSummary.activeCount + ' of ' + item.pageCount + ')' : 'Edit pages'"
+                  >
+                    <ts-icon name="layout-grid" [size]="15" />
+                  </button>
+                  <button
+                    type="button"
+                    hlmBtn
+                    variant="ghost"
+                    size="icon-sm"
                     [disabled]="isProcessing()"
                     (click)="openInputPreview(item)"
                     [attr.aria-label]="'Preview ' + item.name"
-                    title="Preview PDF"
+                    tsTooltip="Preview PDF"
                   >
                     <ts-icon name="eye" [size]="15" />
                   </button>
@@ -410,7 +495,7 @@ export interface SystemPreviewRecord {
                     [disabled]="i === 0 || isProcessing()"
                     (click)="moveUp(i)"
                     aria-label="Move up"
-                    title="Move up"
+                    tsTooltip="Move up"
                   >
                     <ts-icon name="arrow-up" [size]="15" />
                   </button>
@@ -422,7 +507,7 @@ export interface SystemPreviewRecord {
                     [disabled]="i === items().length - 1 || isProcessing()"
                     (click)="moveDown(i)"
                     aria-label="Move down"
-                    title="Move down"
+                    tsTooltip="Move down"
                   >
                     <ts-icon name="arrow-down" [size]="15" />
                   </button>
@@ -435,7 +520,7 @@ export interface SystemPreviewRecord {
                     [disabled]="isProcessing()"
                     (click)="removeFile(item.id)"
                     aria-label="Remove file"
-                    title="Remove"
+                    tsTooltip="Remove file"
                   >
                     <ts-icon name="x" [size]="15" />
                   </button>
@@ -453,7 +538,12 @@ export interface SystemPreviewRecord {
               aria-label="Custom page sequence"
             >
               <div class="custom-merge-header">
-                <span class="control-label">Page ranges in output order</span>
+                <div class="workspace-title-group">
+                  <span class="control-label">Page ranges in output order</span>
+                  @if (anyFileEdited()) {
+                    <span class="workspace-meta-line">Pages refer to the edited order.</span>
+                  }
+                </div>
                 <div class="workspace-header-actions">
                   <button
                     type="button"
@@ -501,7 +591,7 @@ export interface SystemPreviewRecord {
                               @if (selectedMeta) {
                                 <span class="custom-dropdown-badge">{{ selectedMeta.orderNumber }}</span>
                                 <span class="custom-dropdown-name">{{ selectedMeta.item.name }}</span>
-                                <span class="custom-dropdown-meta">({{ selectedMeta.item.pageCount }}p)</span>
+                                <span class="custom-dropdown-meta">({{ activePageCountFor(selectedMeta.item) }}p)</span>
                               } @else {
                                 <span class="custom-dropdown-name">Select PDF file</span>
                               }
@@ -528,7 +618,8 @@ export interface SystemPreviewRecord {
                                   <span class="custom-dropdown-item-left">
                                     <span class="custom-dropdown-badge">{{ fIdx + 1 }}</span>
                                     <span class="custom-dropdown-name">{{ f.name }}</span>
-                                    <span class="custom-dropdown-meta">({{ f.pageCount }} {{ f.pageCount === 1 ? 'page' : 'pages' }})</span>
+                                    @let fActiveCnt = activePageCountFor(f);
+                                    <span class="custom-dropdown-meta">({{ fActiveCnt }} {{ fActiveCnt === 1 ? 'page' : 'pages' }})</span>
                                   </span>
                                   @if (f.id === row.row.fileId) {
                                     <ts-icon name="check" [size]="14" />
@@ -540,17 +631,32 @@ export interface SystemPreviewRecord {
                         </div>
 
                         <div class="custom-range-field-col">
-                          <input
-                            hlmInput
-                            type="text"
-                            [class.is-invalid]="!!row.validation.error"
-                            [value]="row.row.pageRange"
-                            [disabled]="isProcessing()"
-                            (input)="onCustomRowRangeInput(row.row.id, $any($event.target).value)"
-                            placeholder="Enter pages (e.g. 1-3, 5)"
-                            [attr.aria-label]="'Pages for row ' + (rIdx + 1)"
-                            [attr.aria-invalid]="!!row.validation.error"
-                          />
+                          <div class="custom-range-input-row">
+                            <input
+                              hlmInput
+                              type="text"
+                              [class.is-invalid]="!!row.validation.error"
+                              [value]="row.row.pageRange"
+                              [disabled]="isProcessing()"
+                              (input)="onCustomRowRangeInput(row.row.id, $any($event.target).value)"
+                              placeholder="Enter pages (e.g. 1-3, 5)"
+                              [attr.aria-label]="'Pages for row ' + (rIdx + 1)"
+                              [attr.aria-invalid]="!!row.validation.error"
+                            />
+                            <button
+                              type="button"
+                              hlmBtn
+                              variant="outline"
+                              size="sm"
+                              [disabled]="isProcessing() || !getFileDisplayMeta(row.row.fileId)"
+                              (click)="openPagePickerForRow(row.row.id)"
+                              [attr.aria-label]="'Pick pages for row ' + (rIdx + 1)"
+                              title="Pick pages from thumbnail grid"
+                            >
+                              <ts-icon name="grid" [size]="14" />
+                              <span>Pick pages</span>
+                            </button>
+                          </div>
                           @if (row.validation.error; as rowErr) {
                             <p class="field-error-text" role="alert">{{ rowErr }}</p>
                           }
@@ -565,7 +671,7 @@ export interface SystemPreviewRecord {
                           [disabled]="isProcessing()"
                           (click)="removeCustomRow(row.row.id)"
                           [attr.aria-label]="'Remove range row ' + (rIdx + 1)"
-                          title="Remove row"
+                          tsTooltip="Remove row"
                         >
                           <ts-icon name="x" [size]="15" />
                         </button>
@@ -590,7 +696,7 @@ export interface SystemPreviewRecord {
                       class="seq-help-btn"
                       [attr.aria-expanded]="showSequenceHelp()"
                       aria-label="How sequence expression works"
-                      title="How sequence expression works"
+                      tsTooltip="How sequence expression works"
                       (click)="showSequenceHelp.set(!showSequenceHelp())"
                     >
                       ?
@@ -688,8 +794,22 @@ export interface SystemPreviewRecord {
             <p class="field-error-text" role="status">Add at least 2 PDF files to merge all pages.</p>
           }
 
-          @if (isProcessing()) {
-            <ts-progress-bar [value]="progress()" [label]="progressLabel() || 'Merging PDFs...'" />
+          <!-- Advanced: Output options (collapsed by default) -->
+          <app-pdf-output-options
+            idPrefix="merge-out"
+            [options]="outputOptions()"
+            [removeBlankPages]="removeBlankPages()"
+            [blankCountEstimate]="blankCountEstimate()"
+            [isScanningBlank]="isScanningBlankPages()"
+            (optionsChange)="outputOptions.set($event)"
+            (removeBlankPagesChange)="onRemoveBlankPagesChange($event)"
+          />
+
+          @if (isProcessing() || isScanningBlankPages()) {
+            <ts-progress-bar
+              [value]="isScanningBlankPages() ? blankScanProgress() : progress()"
+              [label]="isScanningBlankPages() ? (blankScanLabel() || 'Checking for blank pages...') : (progressLabel() || 'Merging PDFs...')"
+            />
           }
 
           <footer class="workspace-footer-actions">
@@ -712,51 +832,15 @@ export interface SystemPreviewRecord {
       }
     </ts-tool-shell>
 
-    @if (lastPreviewedTarget(); as preview) {
-      <div
-        class="pdf-preview-backdrop"
-        [class.is-closing]="isClosingPreview()"
-        role="dialog"
-        aria-modal="true"
-        [attr.aria-label]="'Preview ' + preview.title"
-        (click)="closePreview()"
-      >
-        <div class="pdf-preview-dialog" (click)="$event.stopPropagation()">
-          <header class="pdf-preview-header">
-            <div class="pdf-preview-title-group">
-              <ts-icon name="file-text" [size]="16" />
-              <h3 class="pdf-preview-title" [title]="preview.title">{{ preview.title }}</h3>
-              <span class="pdf-preview-meta-pill">{{ formatSize(preview.byteLength) }}</span>
-            </div>
-
-            <button
-              type="button"
-              hlmBtn
-              variant="ghost"
-              size="icon-sm"
-              class="pdf-danger-outline-btn is-icon-only"
-              aria-label="Close preview"
-              title="Close (Esc)"
-              (click)="closePreview()"
-            >
-              <ts-icon name="x" [size]="16" />
-            </button>
-          </header>
-
-          <div class="pdf-preview-frame-body">
-            <iframe
-              class="pdf-system-frame"
-              [src]="preview.safeUrl"
-              [title]="'PDF preview of ' + preview.title"
-            ></iframe>
-          </div>
-        </div>
-      </div>
-    }
+    <app-pdf-system-preview-overlay
+      [preview]="previewController.activePreview()"
+      [isClosing]="previewController.isClosing()"
+      (closed)="closePreview()"
+    />
   `,
   styles: [PDF_WORKSPACE_SHARED_STYLES]
 })
-export class PdfMergePageComponent implements OnDestroy {
+export class PdfMergePageComponent implements OnInit, OnDestroy {
   readonly manifest: ToolRegistryItem = TOOL_REGISTRY['pdf-merge'];
   readonly landing = PDF_MERGE_LANDING_CONFIG;
   readonly limits = PDF_TOOL_LIMITS;
@@ -765,9 +849,14 @@ export class PdfMergePageComponent implements OnDestroy {
 
   readonly workspaceFileInput = viewChild<ElementRef<HTMLInputElement>>('workspaceFileInput');
 
+  private readonly cdr = inject(ChangeDetectorRef, { optional: true });
   private readonly sanitizer = inject(DomSanitizer, { optional: true });
+  private readonly fileTransfer = inject(FileTransferService, { optional: true });
+  readonly previewController = new PdfSystemPreviewController(this.sanitizer);
 
   readonly items = signal<MergeFileItem[]>([]);
+  readonly editingFileId = signal<string | null>(null);
+  readonly pickingRowId = signal<string | null>(null);
   readonly mergeMode = signal<PdfMergeMode>('all');
   readonly isClosingCustomPanel = signal<boolean>(false);
   readonly customRows = signal<CustomMergeRow[]>([]);
@@ -778,12 +867,24 @@ export class PdfMergePageComponent implements OnDestroy {
   readonly activeSuggestionIndex = signal<number>(-1);
   readonly advancedSequenceText = signal<string>('');
   readonly advancedSequenceError = signal<string | null>(null);
+  readonly outputOptions = signal<PdfOutputMarksOptions>(createDefaultOutputMarksOptions());
+  readonly removeBlankPages = signal<boolean>(false);
+  readonly isScanningBlankPages = signal<boolean>(false);
+  readonly blankScanProgress = signal<number>(0);
+  readonly blankScanLabel = signal<string>('');
+
+  readonly workspaceCard = viewChild<ElementRef<HTMLElement>>('workspaceCard');
+  readonly fileQueueList = viewChild<ElementRef<HTMLElement>>('fileQueueList');
 
   readonly selectedPresetId = signal<string | null>(null);
   readonly isWorkspaceDrag = signal<boolean>(false);
   readonly draggingIndex = signal<number | null>(null);
+  readonly pointerDraggingIndex = signal<number | null>(null);
   readonly dragOverIndex = signal<number | null>(null);
+  readonly recentlyDroppedFileId = signal<string | null>(null);
   private touchReorderActiveIndex: number | null = null;
+  private readonly rowPointerDrag = new PdfPointerDragSession();
+  private rowDropSettleTimer: ReturnType<typeof setTimeout> | null = null;
 
   readonly isProcessing = signal<boolean>(false);
   readonly progress = signal<number>(0);
@@ -796,19 +897,58 @@ export class PdfMergePageComponent implements OnDestroy {
   readonly outputFilenameInput = signal<string>('merged.pdf');
   readonly hasDownloaded = signal<boolean>(false);
 
-  readonly lastPreviewedTarget = signal<SystemPreviewRecord | null>(null);
-  readonly isClosingPreview = signal<boolean>(false);
-  private previewCloseTimer: ReturnType<typeof setTimeout> | null = null;
+  readonly lastPreviewedTarget = this.previewController.activePreview;
+  readonly isClosingPreview = this.previewController.isClosing;
   private customPanelCloseTimer: ReturnType<typeof setTimeout> | null = null;
-  private previewObjectUrls: string[] = [];
   private thumbAbortController: AbortController | null = null;
+  private blankScanAbortController: AbortController | null = null;
 
   readonly remainingCapacity = computed(() =>
     Math.max(0, this.limits.maxFiles - this.items().length)
   );
 
+  readonly pickingTarget = computed<{ row: CustomMergeRow; item: MergeFileItem } | null>(() => {
+    const rowId = this.pickingRowId();
+    if (!rowId) return null;
+    const row = this.customRows().find(r => r.id === rowId);
+    if (!row) return null;
+    const item = this.items().find(f => f.id === row.fileId);
+    if (!item) return null;
+    return { row, item };
+  });
+
+  readonly editingItem = computed<MergeFileItem | null>(() => {
+    const id = this.editingFileId();
+    if (!id) return null;
+    return this.items().find(item => item.id === id) ?? null;
+  });
+
+  readonly blankCountEstimate = computed<number | null>(() => {
+    if (!this.removeBlankPages()) return null;
+    const list = this.items();
+    if (list.length === 0 || list.some(item => !item.blankScanned)) return null;
+    return list.reduce(
+      (sum, item) => sum + countBlankExcludedPages(item.pagePlan, true),
+      0
+    );
+  });
+
+  readonly effectiveItems = computed(() =>
+    this.items().map(item => ({
+      ...item,
+      pageCount: getActivePageCount(item.pageCount, item.pagePlan, this.removeBlankPages())
+    }))
+  );
+
+  readonly anyFileEdited = computed(() =>
+    this.items().some(item => hasPagePlanEdits(item.pageCount, item.pagePlan))
+  );
+
   readonly totalInputPages = computed(() =>
-    this.items().reduce((sum, item) => sum + item.pageCount, 0)
+    this.items().reduce(
+      (sum, item) => sum + getActivePageCount(item.pageCount, item.pagePlan, this.removeBlankPages()),
+      0
+    )
   );
 
   readonly totalSizeLabel = computed(() =>
@@ -833,9 +973,14 @@ export class PdfMergePageComponent implements OnDestroy {
           }
         };
       }
+      const effectivePages = getActivePageCount(
+        target.item.pageCount,
+        target.item.pagePlan,
+        this.removeBlankPages()
+      );
       const validation = expandCustomPageRange(
         row.pageRange,
-        target.item.pageCount,
+        effectivePages,
         target.index + 1
       );
       return { row, sourceIndex: target.index, validation };
@@ -853,6 +998,12 @@ export class PdfMergePageComponent implements OnDestroy {
   });
 
   readonly outputSummaryText = computed<string>(() => {
+    const blankEst = this.blankCountEstimate();
+    const blankSuffix =
+      this.removeBlankPages() && blankEst !== null && blankEst > 0
+        ? ` · ${formatBlankRemovalEstimate(blankEst)}`
+        : '';
+
     if (this.mergeMode() === 'custom') {
       const stats = this.customOutputStats();
       if (!stats.valid) {
@@ -860,16 +1011,17 @@ export class PdfMergePageComponent implements OnDestroy {
       }
       const pLabel = stats.pageCount === 1 ? 'page' : 'pages';
       const fLabel = stats.fileCount === 1 ? 'file' : 'files';
-      return `Output: ${stats.pageCount} ${pLabel} from ${stats.fileCount} ${fLabel}`;
+      return `Output: ${stats.pageCount} ${pLabel} from ${stats.fileCount} ${fLabel}${blankSuffix}`;
     }
 
     const pCount = this.totalInputPages();
     const fCount = this.items().length;
-    return `Output: ${pCount} ${pCount === 1 ? 'page' : 'pages'} from ${fCount} ${fCount === 1 ? 'file' : 'files'}`;
+    return `Output: ${pCount} ${pCount === 1 ? 'page' : 'pages'} from ${fCount} ${fCount === 1 ? 'file' : 'files'}${blankSuffix}`;
   });
 
   readonly canMerge = computed(() => {
-    if (this.isProcessing()) return false;
+    if (this.isProcessing() || this.isScanningBlankPages()) return false;
+    if (this.effectiveItems().some(item => item.pageCount <= 0)) return false;
     if (this.mergeMode() === 'custom') {
       return (
         this.items().length >= 1 &&
@@ -881,15 +1033,15 @@ export class PdfMergePageComponent implements OnDestroy {
   });
 
   readonly resolvedSequenceBadges = computed(() =>
-    resolveSequenceBadgeTokens(this.advancedSequenceText(), this.items())
+    resolveSequenceBadgeTokens(this.advancedSequenceText(), this.effectiveItems())
   );
 
   readonly sequenceSuggestions = computed(() =>
-    getSequenceSuggestions(this.advancedSequenceText(), this.items())
+    getSequenceSuggestions(this.advancedSequenceText(), this.effectiveItems())
   );
 
   readonly recommendedSequenceExample = computed(() => {
-    const list = this.items();
+    const list = this.effectiveItems();
     if (list.length === 0) return '1:1-3, 2:4-6';
     const first = `1:1-${Math.min(3, list[0].pageCount)}`;
     if (list.length === 1) return first;
@@ -912,13 +1064,20 @@ export class PdfMergePageComponent implements OnDestroy {
 
   @HostListener('document:keydown.escape')
   onDocumentEscape(): void {
-    if (this.lastPreviewedTarget()) {
-      this.closePreview();
-      return;
-    }
     this.openFileDropdownRowId.set(null);
     this.sequenceSuggestionsOpen.set(false);
     this.activeSuggestionIndex.set(-1);
+  }
+
+  ngOnInit(): void {
+    this.consumeTransferredFiles();
+  }
+
+  consumeTransferredFiles(): void {
+    const files = this.fileTransfer?.consumePendingFiles() ?? [];
+    if (files.length > 0) {
+      void this.onFilesAdded(files);
+    }
   }
 
   ngOnDestroy(): void {
@@ -942,6 +1101,128 @@ export class PdfMergePageComponent implements OnDestroy {
 
   formatSize(bytes: number): string {
     return formatBytes(bytes);
+  }
+
+  formatBlankRemoved(count: number): string {
+    return formatBlankRemovedNotice(count);
+  }
+
+  onRemoveBlankPagesChange(enabled: boolean): void {
+    this.removeBlankPages.set(enabled);
+    this.result.set(null);
+    this.operationError.set(null);
+    if (enabled) {
+      void this.scanPendingBlankPages();
+    } else {
+      this.blankScanAbortController?.abort();
+      this.blankScanAbortController = null;
+      this.isScanningBlankPages.set(false);
+    }
+  }
+
+  private async scanPendingBlankPages(): Promise<void> {
+    const pending = this.items().filter(item => !item.blankScanned);
+    if (pending.length === 0) return;
+
+    this.blankScanAbortController?.abort();
+    const controller = new AbortController();
+    this.blankScanAbortController = controller;
+
+    this.isScanningBlankPages.set(true);
+    this.blankScanProgress.set(0);
+    this.blankScanLabel.set('Scanning pages for blanks...');
+
+    try {
+      for (let i = 0; i < pending.length; i++) {
+        const target = pending[i];
+        if (controller.signal.aborted) return;
+
+        const detection = await detectBlankPages(target.bytes, {
+          signal: controller.signal,
+          onProgress: (checked, total) => {
+            if (controller.signal.aborted) return;
+            const fileShare = total > 0 ? checked / total : 1;
+            const pct = Math.round(((i + fileShare) / pending.length) * 100);
+            this.blankScanProgress.set(pct);
+            this.blankScanLabel.set(`Scanning ${target.name} (${checked}/${total})...`);
+          }
+        });
+
+        if (controller.signal.aborted) return;
+
+        this.items.update(list =>
+          list.map(item =>
+            item.id === target.id
+              ? {
+                  ...item,
+                  blankScanned: true,
+                  pagePlan: applyBlankDetectionToPagePlan(item.pagePlan, detection.blankPageNumbers)
+                }
+              : item
+          )
+        );
+      }
+      this.syncAdvancedFromRows(this.customRows());
+    } catch (err) {
+      if (!controller.signal.aborted) {
+        this.operationError.set(
+          err instanceof Error ? err.message : 'Unable to scan blank pages.'
+        );
+      }
+    } finally {
+      if (this.blankScanAbortController === controller) {
+        this.isScanningBlankPages.set(false);
+        this.blankScanProgress.set(0);
+        this.blankScanLabel.set('');
+      }
+    }
+  }
+
+  activePageCountFor(item: MergeFileItem): number {
+    return getActivePageCount(item.pageCount, item.pagePlan, this.removeBlankPages());
+  }
+
+  itemHasEdits(item: MergeFileItem): boolean {
+    return hasPagePlanEdits(item.pageCount, item.pagePlan);
+  }
+
+  itemEditSummary(item: MergeFileItem): PdfPageEditSummary {
+    return getPagePlanEditSummary(item.pageCount, item.pagePlan, this.removeBlankPages());
+  }
+
+  openPageEditor(fileId: string): void {
+    this.openFileDropdownRowId.set(null);
+    this.sequenceSuggestionsOpen.set(false);
+    this.pickingRowId.set(null);
+    this.editingFileId.set(fileId);
+  }
+
+  closePageEditor(): void {
+    this.editingFileId.set(null);
+  }
+
+  openPagePickerForRow(rowId: string): void {
+    this.openFileDropdownRowId.set(null);
+    this.sequenceSuggestionsOpen.set(false);
+    this.editingFileId.set(null);
+    this.pickingRowId.set(rowId);
+  }
+
+  closePagePicker(): void {
+    this.pickingRowId.set(null);
+  }
+
+  onPickPagesConfirmed(rowId: string, rangeText: string): void {
+    if (rangeText) {
+      this.onCustomRowRangeInput(rowId, rangeText);
+    }
+    this.pickingRowId.set(null);
+  }
+
+  onItemPagePlanChange(fileId: string, nextPlan: PdfPagePlanEntry[]): void {
+    this.items.update(list =>
+      list.map(item => (item.id === fileId ? { ...item, pagePlan: nextPlan } : item))
+    );
   }
 
   onPresetSelected(chip: PresetChipItem): void {
@@ -975,7 +1256,7 @@ export class PdfMergePageComponent implements OnDestroy {
         {
           id: this.createRowId(),
           fileId: first.id,
-          pageRange: `1-${first.pageCount}`
+          pageRange: `1-${this.activePageCountFor(first)}`
         }
       ];
       this.customRows.set(seedRows);
@@ -1018,19 +1299,24 @@ export class PdfMergePageComponent implements OnDestroy {
     if (validated.valid.length > 0) {
       const newItems: MergeFileItem[] = validated.valid.map(entry => ({
         ...entry,
-        thumbnailUrl: null
+        thumbnailUrl: null,
+        pagePlan: createDefaultPagePlan(entry.pageCount),
+        pageThumbCache: new Map<number, string>()
       }));
       this.items.update(curr => [...curr, ...newItems]);
 
       // Ensure custom mode has an initial row if user adds files while in custom mode
       if (this.mergeMode() === 'custom' && this.customRows().length === 0) {
         const first = this.items()[0];
-        const seed = [{ id: this.createRowId(), fileId: first.id, pageRange: `1-${first.pageCount}` }];
+        const seed = [{ id: this.createRowId(), fileId: first.id, pageRange: `1-${this.activePageCountFor(first)}` }];
         this.customRows.set(seed);
       }
       this.syncAdvancedFromRows(this.customRows());
 
       void this.populateInputThumbnails(newItems);
+      if (this.removeBlankPages()) {
+        void this.scanPendingBlankPages();
+      }
     }
   }
 
@@ -1040,7 +1326,50 @@ export class PdfMergePageComponent implements OnDestroy {
     }
   }
 
-  // ── Task 3: Ordering (Drag-and-drop, Touch reorder, Move up / Move down) ──
+  // ── Task 3: Ordering (Pointer FLIP Drag, Drag Fallback, Touch, Move Up / Down) ──
+  onRowPointerDown(event: PointerEvent, index: number): void {
+    if (this.isProcessing() || this.items().length <= 1) return;
+    const listEl = this.fileQueueList()?.nativeElement;
+    const hostEl = this.workspaceCard()?.nativeElement ?? listEl;
+    this.rowPointerDrag.start({
+      event,
+      index,
+      container: listEl,
+      overlayHost: hostEl,
+      itemSelector: '.file-queue-row',
+      keyAttribute: 'data-file-id',
+      tiltDegrees: 0.5,
+      onMove: (fromIdx, toIdx) => {
+        this.reorderItem(fromIdx, toIdx);
+        this.cdr?.detectChanges();
+      },
+      onActiveIndexChange: activeIdx => {
+        this.pointerDraggingIndex.set(activeIdx);
+        this.draggingIndex.set(activeIdx);
+        this.dragOverIndex.set(activeIdx);
+      },
+      onSettled: fileId => {
+        if (fileId) {
+          this.triggerRowDropSettle(fileId);
+        }
+      }
+    });
+  }
+
+  private triggerRowDropSettle(fileId: string): void {
+    if (this.rowDropSettleTimer) {
+      clearTimeout(this.rowDropSettleTimer);
+    }
+    this.recentlyDroppedFileId.set(null);
+    queueMicrotask(() => {
+      this.recentlyDroppedFileId.set(fileId);
+    });
+    this.rowDropSettleTimer = setTimeout(() => {
+      this.recentlyDroppedFileId.set(null);
+      this.rowDropSettleTimer = null;
+    }, 380);
+  }
+
   onRowDragStart(event: DragEvent, index: number): void {
     this.draggingIndex.set(index);
     this.dragOverIndex.set(index);
@@ -1061,14 +1390,19 @@ export class PdfMergePageComponent implements OnDestroy {
   onRowDrop(event: DragEvent, targetIndex: number): void {
     event.preventDefault();
     const fromIndex = this.draggingIndex();
+    const movedId = fromIndex !== null ? this.items()[fromIndex]?.id ?? null : null;
     this.onRowDragEnd();
     if (fromIndex !== null && fromIndex !== targetIndex) {
       this.reorderItem(fromIndex, targetIndex);
+      if (movedId) {
+        this.triggerRowDropSettle(movedId);
+      }
     }
   }
 
   onRowDragEnd(): void {
     this.draggingIndex.set(null);
+    this.pointerDraggingIndex.set(null);
     this.dragOverIndex.set(null);
   }
 
@@ -1105,12 +1439,16 @@ export class PdfMergePageComponent implements OnDestroy {
 
   moveUp(index: number): void {
     if (index <= 0) return;
+    const movedId = this.items()[index]?.id;
     this.reorderItem(index, index - 1);
+    if (movedId) this.triggerRowDropSettle(movedId);
   }
 
   moveDown(index: number): void {
     if (index < 0 || index >= this.items().length - 1) return;
+    const movedId = this.items()[index]?.id;
     this.reorderItem(index, index + 1);
+    if (movedId) this.triggerRowDropSettle(movedId);
   }
 
   reorderItem(fromIndex: number, toIndex: number): void {
@@ -1156,7 +1494,7 @@ export class PdfMergePageComponent implements OnDestroy {
       {
         id: this.createRowId(),
         fileId: defaultFile.id,
-        pageRange: `1-${defaultFile.pageCount}`
+        pageRange: `1-${this.activePageCountFor(defaultFile)}`
       }
     ];
     this.customRows.set(updated);
@@ -1187,11 +1525,12 @@ export class PdfMergePageComponent implements OnDestroy {
 
   onAdvancedSequenceInput(expr: string): void {
     this.advancedSequenceText.set(expr);
-    const hasSuggestions = getSequenceSuggestions(expr, this.items()).length > 0;
+    const effItems = this.effectiveItems();
+    const hasSuggestions = getSequenceSuggestions(expr, effItems).length > 0;
     this.sequenceSuggestionsOpen.set(hasSuggestions);
     this.activeSuggestionIndex.set(hasSuggestions ? 0 : -1);
 
-    const parsed = parseCustomSequence(expr, this.items());
+    const parsed = parseCustomSequence(expr, effItems);
     if (!parsed.valid) {
       this.advancedSequenceError.set(parsed.error);
       return;
@@ -1257,78 +1596,28 @@ export class PdfMergePageComponent implements OnDestroy {
     this.advancedSequenceText.set(serializeCustomSequence(rows, this.items()));
   }
 
-  // ── Task 2 & Task 6: System PDF Viewer Preview (Input & Merged Output) ──
+  // ── Task 2 & Task 6: In-Place System PDF Viewer Preview (Input & Merged Output) ──
   openInputPreview(item: MergeFileItem): void {
-    this.openSystemPdfPreview(item.bytes, item.name);
+    this.previewController.open(item.bytes, item.name);
   }
 
   openMergedPreview(): void {
     const res = this.result();
     if (!res) return;
     const displayName = this.filenameCheck().filename || res.outputFileName || 'merged.pdf';
-    this.openSystemPdfPreview(res.bytes, displayName);
-  }
-
-  private openSystemPdfPreview(bytes: Uint8Array, title: string): void {
-    if (typeof URL === 'undefined' || typeof URL.createObjectURL !== 'function') return;
-    if (this.previewCloseTimer) {
-      clearTimeout(this.previewCloseTimer);
-      this.previewCloseTimer = null;
-    }
-    this.isClosingPreview.set(false);
-
-    const blob = new Blob([new Uint8Array(bytes)], { type: 'application/pdf' });
-    const objectUrl = URL.createObjectURL(blob);
-    this.previewObjectUrls.push(objectUrl);
-
-    const safeUrl = this.sanitizer
-      ? this.sanitizer.bypassSecurityTrustResourceUrl(objectUrl)
-      : objectUrl;
-    this.lastPreviewedTarget.set({
-      title,
-      url: objectUrl,
-      safeUrl,
-      byteLength: bytes.byteLength
-    });
+    this.previewController.open(res.bytes, displayName);
   }
 
   closePreview(): void {
-    if (!this.lastPreviewedTarget() || this.isClosingPreview()) return;
-    this.isClosingPreview.set(true);
-    this.previewCloseTimer = setTimeout(() => {
-      this.closePreviewImmediate();
-    }, 190);
-  }
-
-  private closePreviewImmediate(): void {
-    if (this.previewCloseTimer) {
-      clearTimeout(this.previewCloseTimer);
-      this.previewCloseTimer = null;
-    }
-    this.isClosingPreview.set(false);
-    this.revokePreviewUrls();
+    this.previewController.close();
   }
 
   backToWorkspace(): void {
-    this.closePreviewImmediate();
+    this.previewController.closeImmediate();
     this.result.set(null);
     this.mergedThumbnailUrl.set(null);
     this.hasDownloaded.set(false);
     this.operationError.set(null);
-  }
-
-  private revokePreviewUrls(): void {
-    if (typeof URL !== 'undefined' && typeof URL.revokeObjectURL === 'function') {
-      for (const url of this.previewObjectUrls) {
-        try {
-          URL.revokeObjectURL(url);
-        } catch {
-          // Ignore revoke failures in constrained environments
-        }
-      }
-    }
-    this.previewObjectUrls = [];
-    this.lastPreviewedTarget.set(null);
   }
 
   // ── Execute Merge & Task 5 Separate Result View ──
@@ -1340,6 +1629,10 @@ export class PdfMergePageComponent implements OnDestroy {
     this.operationError.set(null);
 
     try {
+      if (this.removeBlankPages() && this.items().some(i => !i.blankScanned)) {
+        await this.scanPendingBlankPages();
+      }
+
       const mode = this.mergeMode();
       let orderedSlices: MergeSliceInput[] | undefined;
 
@@ -1354,6 +1647,8 @@ export class PdfMergePageComponent implements OnDestroy {
         mode,
         orderedSlices,
         outputFilename: 'merged.pdf',
+        outputMarks: this.outputOptions(),
+        removeBlankPages: this.removeBlankPages(),
         onProgress: (pct, label) => {
           this.progress.set(pct);
           if (label) this.progressLabel.set(label);
@@ -1411,23 +1706,42 @@ export class PdfMergePageComponent implements OnDestroy {
   }
 
   private clearMemory(): void {
+    if (this.rowDropSettleTimer) {
+      clearTimeout(this.rowDropSettleTimer);
+      this.rowDropSettleTimer = null;
+    }
+    this.rowPointerDrag.destroy();
+    this.pointerDraggingIndex.set(null);
+    this.recentlyDroppedFileId.set(null);
     this.thumbAbortController?.abort();
     this.thumbAbortController = null;
+    this.blankScanAbortController?.abort();
+    this.blankScanAbortController = null;
+    this.isScanningBlankPages.set(false);
+    this.blankScanProgress.set(0);
+    this.blankScanLabel.set('');
+    this.removeBlankPages.set(false);
     if (this.customPanelCloseTimer) {
       clearTimeout(this.customPanelCloseTimer);
       this.customPanelCloseTimer = null;
     }
     this.isClosingCustomPanel.set(false);
-    this.closePreviewImmediate();
+    this.previewController.destroy();
     this.openFileDropdownRowId.set(null);
     this.sequenceSuggestionsOpen.set(false);
     this.activeSuggestionIndex.set(-1);
     this.showSequenceHelp.set(false);
+    this.editingFileId.set(null);
+    this.pickingRowId.set(null);
+    for (const item of this.items()) {
+      item.pageThumbCache.clear();
+    }
     this.items.set([]);
     this.customRows.set([]);
     this.advancedSequenceText.set('');
     this.advancedSequenceError.set(null);
     this.showAdvancedSequence.set(false);
+    this.outputOptions.set(createDefaultOutputMarksOptions());
     this.mergeMode.set('all');
     this.result.set(null);
     this.mergedThumbnailUrl.set(null);

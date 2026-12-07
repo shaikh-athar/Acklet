@@ -100,11 +100,11 @@ export function resolveActivePdfToolId(
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (activeToolId() === 'pdf-split') {
-      <app-pdf-split-page #splitPage />
+      <app-pdf-split-page #splitPage (openToolWithFile)="onOpenToolWithFile($event.toolId, $event.file)" />
     } @else if (activeToolId() === 'pdf-compress') {
-      <app-pdf-compress-page #compressPage />
+      <app-pdf-compress-page #compressPage (openToolWithFile)="onOpenToolWithFile($event.toolId, $event.file)" />
     } @else {
-      <app-pdf-merge-page (openToolWithFile)="onOpenToolWithFile($event.toolId, $event.file)" />
+      <app-pdf-merge-page #mergePage (openToolWithFile)="onOpenToolWithFile($event.toolId, $event.file)" />
     }
   `
 })
@@ -113,6 +113,7 @@ export class AppComponent implements OnInit, OnDestroy {
   private readonly adService = inject(ToolAdService);
   private readonly fileTransfer = inject(FileTransferService);
 
+  private readonly mergePage = viewChild<PdfMergePageComponent>('mergePage');
   private readonly splitPage = viewChild<PdfSplitPageComponent>('splitPage');
   private readonly compressPage = viewChild<PdfCompressPageComponent>('compressPage');
 
@@ -154,6 +155,7 @@ export class AppComponent implements OnInit, OnDestroy {
         const copy = new Uint8Array(payload.bytes);
         const transferred = new File([copy], payload.name, { type: 'application/pdf' });
         this.fileTransfer.setPendingFiles([transferred]);
+        this.mergePage()?.consumeTransferredFiles();
         this.splitPage()?.consumeTransferredFiles();
         this.compressPage()?.consumeTransferredFiles();
       }

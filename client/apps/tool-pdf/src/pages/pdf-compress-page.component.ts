@@ -3,13 +3,16 @@ import {
   Component,
   ChangeDetectionStrategy,
   ElementRef,
+  OnDestroy,
   OnInit,
   computed,
   inject,
+  output,
   signal,
   viewChild
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { DomSanitizer } from '@angular/platform-browser';
 import {
   DropZoneDirective,
   DropZoneRejectedFile,
@@ -21,7 +24,7 @@ import {
   TsErrorBannerComponent,
   TsIconComponent,
   TsProgressBarComponent,
-  TsResultCardComponent
+  TsTooltipDirective
 } from '@acklet/tool-shell';
 import { TOOL_REGISTRY, ToolRegistryItem } from '@acklet/tool-registry';
 import { downloadBlob, formatBytes } from '@acklet/shared';
@@ -29,10 +32,21 @@ import {
   PDF_COMPRESS_LANDING_CONFIG,
   PDF_TOOL_LIMITS,
   PdfCompressLevel,
-  PdfCompressPresetPayload
+  PdfCompressPresetPayload,
+  PdfToolId
 } from '../config/pdf-tools.config';
-import { ValidatedPdfEntry, validatePdfFiles } from '../services/pdf-validation';
+import {
+  ValidatedPdfEntry,
+  sanitizeOutputFilename,
+  stripOutputExtension,
+  validatePdfFiles
+} from '../services/pdf-validation';
 import { CompressService, CompressServiceResult } from '../services/compress.service';
+import { renderFirstPageThumbnail } from '../core/pdf-thumbnails';
+import {
+  PdfSystemPreviewController,
+  PdfSystemPreviewOverlayComponent
+} from '../components/pdf-system-preview-overlay.component';
 import { PDF_WORKSPACE_SHARED_STYLES } from './pdf-workspace.styles';
 
 @Component({
@@ -47,7 +61,8 @@ import { PDF_WORKSPACE_SHARED_STYLES } from './pdf-workspace.styles';
     TsIconComponent,
     TsErrorBannerComponent,
     TsProgressBarComponent,
-    TsResultCardComponent
+    TsTooltipDirective,
+    PdfSystemPreviewOverlayComponent
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -67,7 +82,8 @@ import { PDF_WORKSPACE_SHARED_STYLES } from './pdf-workspace.styles';
         tabindex="-1"
       />
 
-      @if (!selectedFile()) {
+      <!-- 1. LANDING UPLOAD VIEW -->
+      @if (!selectedFile() && !result()) {
         <ts-tool-hero
           headingId="pdf-compress-hero-heading"
           [headlines]="landing.headlines"
@@ -95,7 +111,164 @@ import { PDF_WORKSPACE_SHARED_STYLES } from './pdf-workspace.styles';
           (filesSelected)="onFilesSelected($event)"
           (filesRejected)="onDropRejected($event)"
         />
+      } @else if (result(); as res) {
+        <!-- 3. SEPARATE OUTPUT RESULT VIEW -->
+        <section
+          class="pdf-result-view-card"
+          role="region"
+          aria-label="Compressed PDF result"
+        >
+          <div class="result-top-bar">
+            <button
+              type="button"
+              hlmBtn
+              variant="ghost"
+              size="sm"
+              (click)="backToWorkspace()"
+            >
+              <ts-icon name="arrow-left" [size]="15" />
+              <span>Back</span>
+            </button>
+          </div>
+
+          <div class="result-hero-row">
+            <button
+              type="button"
+              class="result-cover-thumb"
+              (click)="openOutputPreview()"
+              aria-label="Preview compressed PDF"
+              title="Preview compressed PDF"
+            >
+              @if (outputThumbnailUrl(); as thumb) {
+                <img [src]="thumb" alt="Page 1 of compressed PDF" class="result-cover-img" />
+              } @else {
+                <span class="file-thumb-fallback">PDF</span>
+              }
+            </button>
+
+            <div class="result-heading-block">
+              <h2 class="result-ready-title">Your compressed PDF is ready</h2>
+              <div class="result-stats-line">{{ res.message }}</div>
+            </div>
+          </div>
+
+          <div class="size-comparison-card" aria-label="Before and after file size">
+            <div class="size-stat">
+              <span class="size-stat-label">Before</span>
+              <span class="size-stat-value">{{ formatSize(res.originalBytes) }}</span>
+            </div>
+            <div class="size-stat">
+              <span class="size-stat-label">After</span>
+              <span class="size-stat-value is-accent">{{ formatSize(res.compressedBytes) }}</span>
+            </div>
+            <div class="size-stat">
+              <span class="size-stat-label">Reduction</span>
+              <span class="size-stat-value">
+                {{ res.usedOriginalFallback ? 'Kept original (0%)' : '-' + res.savedPercent + '%' }}
+              </span>
+            </div>
+          </div>
+
+          <div class="control-section">
+            <label class="control-label" for="compress-output-filename">Output file name</label>
+            <div class="output-filename-group" [class.is-invalid]="!!filenameError()">
+              <input
+                id="compress-output-filename"
+                class="output-filename-input borderless-input no-focus-ring"
+                type="text"
+                maxlength="96"
+                [value]="outputFilenameBase()"
+                (input)="onOutputFilenameInput($any($event.target).value)"
+                (blur)="normalizeFilenameOnBlur()"
+                placeholder="compressed"
+                aria-describedby="compress-output-ext-addon"
+              />
+              <span id="compress-output-ext-addon" class="output-filename-ext-addon">.pdf</span>
+            </div>
+            @if (filenameError(); as fnErr) {
+              <p class="field-error-text" role="alert">{{ fnErr }}</p>
+            }
+          </div>
+
+          <div class="result-actions-row">
+            <button
+              type="button"
+              hlmBtn
+              variant="outline"
+              (click)="openOutputPreview()"
+            >
+              <ts-icon name="eye" [size]="16" />
+              <span>Preview</span>
+            </button>
+
+            <button
+              type="button"
+              hlmBtn
+              variant="default"
+              [disabled]="!!filenameError()"
+              (click)="downloadResult()"
+            >
+              <ts-icon name="download" [size]="16" />
+              <span>{{ res.usedOriginalFallback ? 'Download Original PDF' : 'Download' }}</span>
+            </button>
+
+            <button
+              type="button"
+              hlmBtn
+              variant="outline"
+              (click)="compressAgain()"
+            >
+              <ts-icon name="minimize-2" [size]="16" />
+              <span>Compress again</span>
+            </button>
+
+            <button
+              type="button"
+              hlmBtn
+              variant="ghost"
+              class="pdf-danger-outline-btn"
+              (click)="startOver()"
+            >
+              <ts-icon name="rotate-ccw" [size]="16" />
+              <span>Start over</span>
+            </button>
+          </div>
+
+          @if (hasDownloaded()) {
+            <div class="downloaded-confirmation-box" role="status" aria-live="polite">
+              <span class="downloaded-status-pill">
+                <ts-icon name="check-circle" [size]="16" />
+                <span>Downloaded</span>
+              </span>
+
+              <div class="downloaded-handoff-links">
+                <button
+                  type="button"
+                  hlmBtn
+                  variant="outline"
+                  size="sm"
+                  (click)="handoffToTool('pdf-split')"
+                >
+                  <ts-icon name="scissors" [size]="14" />
+                  <span>Split this PDF</span>
+                </button>
+
+                <button
+                  type="button"
+                  hlmBtn
+                  variant="outline"
+                  size="sm"
+                  (click)="handoffToTool('pdf-merge')"
+                >
+                  <ts-icon name="merge" [size]="14" />
+                  <span>Merge with PDFs</span>
+                </button>
+              </div>
+            </div>
+          }
+        </section>
       } @else {
+        <!-- 2. INPUT WORKSPACE VIEW -->
         @let doc = selectedFile()!;
         <section
           class="pdf-workspace-card"
@@ -128,7 +301,8 @@ import { PDF_WORKSPACE_SHARED_STYLES } from './pdf-workspace.styles';
                 [disabled]="isProcessing()"
                 (click)="openReplacePicker()"
               >
-                Change file
+                <ts-icon name="file-plus" [size]="14" />
+                <span>Change file</span>
               </button>
               <button
                 type="button"
@@ -139,8 +313,8 @@ import { PDF_WORKSPACE_SHARED_STYLES } from './pdf-workspace.styles';
                 [disabled]="isProcessing()"
                 (click)="clearFile()"
               >
-                <ts-icon name="trash-2" [size]="14" />
-                <span>Remove</span>
+                <ts-icon name="rotate-ccw" [size]="14" />
+                <span>Start over</span>
               </button>
             </div>
           </header>
@@ -151,6 +325,58 @@ import { PDF_WORKSPACE_SHARED_STYLES } from './pdf-workspace.styles';
           @if (fileValidationError(); as fErr) {
             <ts-error-banner [message]="fErr" (dismiss)="fileValidationError.set(null)" />
           }
+
+          <!-- Visible Input PDF Card with Thumbnail, Filename & Preview -->
+          <div class="file-queue-row">
+            <div class="file-row-main">
+              <button
+                type="button"
+                class="file-thumb-btn"
+                (click)="openInputPreview()"
+                [attr.aria-label]="'Preview ' + doc.name"
+                title="Click to preview PDF"
+              >
+                @if (inputThumbnailUrl(); as thumb) {
+                  <img [src]="thumb" [alt]="'Page 1 of ' + doc.name" class="file-thumb-img" />
+                } @else {
+                  <span class="file-thumb-fallback">PDF</span>
+                }
+              </button>
+
+              <div class="file-row-info">
+                <span class="file-row-name" [title]="doc.name">{{ doc.name }}</span>
+                <span class="file-row-meta">{{ doc.sizeLabel }} &middot; {{ doc.pageCount }} {{ doc.pageCount === 1 ? 'page' : 'pages' }}</span>
+              </div>
+            </div>
+
+            <div class="file-row-actions">
+              <button
+                type="button"
+                hlmBtn
+                variant="ghost"
+                size="icon-sm"
+                [disabled]="isProcessing()"
+                (click)="openInputPreview()"
+                [attr.aria-label]="'Preview ' + doc.name"
+                tsTooltip="Preview PDF"
+              >
+                <ts-icon name="eye" [size]="15" />
+              </button>
+              <button
+                type="button"
+                hlmBtn
+                variant="ghost"
+                size="icon-sm"
+                class="pdf-danger-outline-btn is-icon-only"
+                [disabled]="isProcessing()"
+                (click)="clearFile()"
+                aria-label="Remove file"
+                tsTooltip="Remove file"
+              >
+                <ts-icon name="x" [size]="15" />
+              </button>
+            </div>
+          </div>
 
           <div class="control-section">
             <span class="control-label">Compression Level</span>
@@ -185,48 +411,13 @@ import { PDF_WORKSPACE_SHARED_STYLES } from './pdf-workspace.styles';
             </div>
           </div>
 
-          <div class="size-comparison-card" aria-label="Before and after file size">
-            <div class="size-stat">
-              <span class="size-stat-label">Before</span>
-              <span class="size-stat-value">{{ doc.sizeLabel }}</span>
-            </div>
-            <div class="size-stat">
-              <span class="size-stat-label">After</span>
-              <span class="size-stat-value is-accent">
-                {{ result() ? formatSize(result()!.compressedBytes) : '—' }}
-              </span>
-            </div>
-            <div class="size-stat">
-              <span class="size-stat-label">Reduction</span>
-              <span class="size-stat-value">
-                {{
-                  result()
-                    ? (result()!.usedOriginalFallback ? 'Kept original (0%)' : '-' + result()!.savedPercent + '%')
-                    : 'Pending'
-                }}
-              </span>
-            </div>
-          </div>
-
           @if (isProcessing()) {
             <ts-progress-bar [value]="progress()" [label]="progressLabel() || 'Compressing PDF...'" />
           }
 
-          @if (result(); as res) {
-            <ts-result-card
-              [title]="res.outputFileName"
-              [subtitle]="res.message"
-              [badgeText]="formatSize(res.compressedBytes)"
-              [tone]="res.usedOriginalFallback ? 'warning' : 'success'"
-              [downloadLabel]="res.usedOriginalFallback ? 'Download Original PDF' : 'Download Compressed PDF'"
-              [downloadDisabled]="false"
-              secondaryLabel="Reset"
-              (download)="downloadResult()"
-              (secondaryAction)="result.set(null)"
-            />
-          }
-
           <footer class="workspace-footer-actions">
+            <span class="output-summary-line">Original: {{ doc.sizeLabel }} &middot; Level: {{ level() }}</span>
+
             <button
               type="button"
               hlmBtn
@@ -241,18 +432,29 @@ import { PDF_WORKSPACE_SHARED_STYLES } from './pdf-workspace.styles';
         </section>
       }
     </ts-tool-shell>
+
+    <app-pdf-system-preview-overlay
+      [preview]="previewController.activePreview()"
+      [isClosing]="previewController.isClosing()"
+      (closed)="closePreview()"
+    />
   `,
   styles: [PDF_WORKSPACE_SHARED_STYLES]
 })
-export class PdfCompressPageComponent implements OnInit {
+export class PdfCompressPageComponent implements OnInit, OnDestroy {
   readonly manifest: ToolRegistryItem = TOOL_REGISTRY['pdf-compress'];
   readonly landing = PDF_COMPRESS_LANDING_CONFIG;
   readonly limits = PDF_TOOL_LIMITS;
   private readonly fileTransfer = inject(FileTransferService, { optional: true });
+  private readonly sanitizer = inject(DomSanitizer, { optional: true });
+  readonly previewController = new PdfSystemPreviewController(this.sanitizer);
+
+  readonly openToolWithFile = output<{ toolId: PdfToolId; file: File }>();
 
   readonly workspaceFileInput = viewChild<ElementRef<HTMLInputElement>>('workspaceFileInput');
 
   readonly selectedFile = signal<ValidatedPdfEntry | null>(null);
+  readonly inputThumbnailUrl = signal<string | null>(null);
   readonly selectedPresetId = signal<string | null>(null);
   readonly level = signal<PdfCompressLevel>('medium');
   readonly isWorkspaceDrag = signal<boolean>(false);
@@ -261,10 +463,20 @@ export class PdfCompressPageComponent implements OnInit {
   readonly progressLabel = signal<string>('');
   readonly fileValidationError = signal<string | null>(null);
   readonly operationError = signal<string | null>(null);
+
   readonly result = signal<CompressServiceResult | null>(null);
+  readonly outputThumbnailUrl = signal<string | null>(null);
+  readonly outputFilenameInput = signal<string>('compressed.pdf');
+  readonly hasDownloaded = signal<boolean>(false);
+
+  private thumbAbortController: AbortController | null = null;
 
   ngOnInit(): void {
     this.consumeTransferredFiles();
+  }
+
+  ngOnDestroy(): void {
+    this.clearMemory();
   }
 
   consumeTransferredFiles(): void {
@@ -277,6 +489,16 @@ export class PdfCompressPageComponent implements OnInit {
   readonly canCompress = computed<boolean>(() =>
     Boolean(this.selectedFile()) && !this.isProcessing()
   );
+
+  readonly filenameCheck = computed(() =>
+    sanitizeOutputFilename(this.outputFilenameInput(), 'pdf')
+  );
+
+  readonly outputFilenameBase = computed(() =>
+    stripOutputExtension(this.outputFilenameInput(), 'pdf')
+  );
+
+  readonly filenameError = computed(() => this.filenameCheck().error);
 
   formatSize(bytes: number): string {
     return formatBytes(bytes);
@@ -311,6 +533,9 @@ export class PdfCompressPageComponent implements OnInit {
     this.fileValidationError.set(null);
     this.operationError.set(null);
     this.result.set(null);
+    this.hasDownloaded.set(false);
+    this.outputThumbnailUrl.set(null);
+    this.previewController.closeImmediate();
 
     const validated = await validatePdfFiles(files.slice(0, 1), 0, 1);
     if (validated.errors.length > 0) {
@@ -319,7 +544,10 @@ export class PdfCompressPageComponent implements OnInit {
     }
 
     if (validated.valid[0]) {
-      this.selectedFile.set(validated.valid[0]);
+      const entry = validated.valid[0];
+      this.selectedFile.set(entry);
+      this.inputThumbnailUrl.set(null);
+      void this.loadInputThumbnail(entry);
     }
   }
 
@@ -335,12 +563,52 @@ export class PdfCompressPageComponent implements OnInit {
     this.operationError.set(null);
   }
 
-  clearFile(): void {
-    this.selectedFile.set(null);
+  openInputPreview(): void {
+    const doc = this.selectedFile();
+    if (!doc) return;
+    this.previewController.open(doc.bytes, doc.name);
+  }
+
+  openOutputPreview(): void {
+    const res = this.result();
+    if (!res) return;
+    const displayName = this.filenameCheck().filename || res.outputFileName || 'compressed.pdf';
+    this.previewController.open(res.bytes, displayName);
+  }
+
+  closePreview(): void {
+    this.previewController.close();
+  }
+
+  backToWorkspace(): void {
+    this.previewController.closeImmediate();
     this.result.set(null);
-    this.fileValidationError.set(null);
+    this.outputThumbnailUrl.set(null);
+    this.hasDownloaded.set(false);
     this.operationError.set(null);
-    this.progress.set(0);
+  }
+
+  compressAgain(): void {
+    this.backToWorkspace();
+  }
+
+  clearFile(): void {
+    this.clearMemory();
+  }
+
+  startOver(): void {
+    this.clearMemory();
+  }
+
+  onOutputFilenameInput(rawValue: string): void {
+    this.outputFilenameInput.set(stripOutputExtension(rawValue, 'pdf'));
+  }
+
+  normalizeFilenameOnBlur(): void {
+    const check = sanitizeOutputFilename(this.outputFilenameInput(), 'pdf');
+    if (check.filename) {
+      this.outputFilenameInput.set(check.filename);
+    }
   }
 
   async runCompress(): Promise<void> {
@@ -351,6 +619,8 @@ export class PdfCompressPageComponent implements OnInit {
     this.progress.set(0);
     this.operationError.set(null);
     this.result.set(null);
+    this.hasDownloaded.set(false);
+    this.outputThumbnailUrl.set(null);
 
     try {
       const res = await CompressService.run(doc, {
@@ -361,6 +631,13 @@ export class PdfCompressPageComponent implements OnInit {
         }
       });
       this.result.set(res);
+      this.outputFilenameInput.set(res.outputFileName);
+
+      void renderFirstPageThumbnail(res.bytes, 160).then(url => {
+        if (url && this.result() === res) {
+          this.outputThumbnailUrl.set(url);
+        }
+      });
     } catch (err) {
       this.operationError.set(err instanceof Error ? err.message : 'Unable to compress file.');
     } finally {
@@ -370,7 +647,45 @@ export class PdfCompressPageComponent implements OnInit {
 
   downloadResult(): void {
     const res = this.result();
+    const check = this.filenameCheck();
+    if (!res || !check.filename) return;
+    this.outputFilenameInput.set(check.filename);
+    downloadBlob(res.blob, check.filename);
+    this.hasDownloaded.set(true);
+  }
+
+  handoffToTool(targetTool: 'pdf-split' | 'pdf-merge'): void {
+    const res = this.result();
     if (!res) return;
-    downloadBlob(res.blob, res.outputFileName);
+    const name = this.filenameCheck().filename || res.outputFileName || 'compressed.pdf';
+    const file = new File([new Uint8Array(res.bytes)], name, { type: 'application/pdf' });
+    this.openToolWithFile.emit({ toolId: targetTool, file });
+  }
+
+  private async loadInputThumbnail(entry: ValidatedPdfEntry): Promise<void> {
+    this.thumbAbortController?.abort();
+    const controller = new AbortController();
+    this.thumbAbortController = controller;
+
+    const thumbUrl = await renderFirstPageThumbnail(entry.bytes, 96, controller.signal);
+    if (thumbUrl && !controller.signal.aborted && this.selectedFile()?.id === entry.id) {
+      this.inputThumbnailUrl.set(thumbUrl);
+    }
+  }
+
+  private clearMemory(): void {
+    this.thumbAbortController?.abort();
+    this.thumbAbortController = null;
+    this.previewController.destroy();
+    this.selectedFile.set(null);
+    this.inputThumbnailUrl.set(null);
+    this.result.set(null);
+    this.outputThumbnailUrl.set(null);
+    this.outputFilenameInput.set('compressed.pdf');
+    this.hasDownloaded.set(false);
+    this.fileValidationError.set(null);
+    this.operationError.set(null);
+    this.progress.set(0);
+    this.progressLabel.set('');
   }
 }
