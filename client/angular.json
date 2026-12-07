@@ -662,6 +662,61 @@
           "defaultConfiguration": "production"
         }
       }
+    },
+    "tool-photo-metadata": {
+      "projectType": "application",
+      "schematics": {},
+      "root": "apps/tool-photo-metadata",
+      "sourceRoot": "apps/tool-photo-metadata/src",
+      "prefix": "app",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "apps/tool-photo-metadata/src/main.ts",
+            "tsConfig": "tsconfig.app.json",
+            "assets": [
+              {
+                "glob": "**/*",
+                "input": "public"
+              }
+            ],
+            "styles": [
+              "apps/tool-photo-metadata/src/styles.css"
+            ],
+            "allowedCommonJsDependencies": [
+              "jszip",
+              "lottie-web"
+            ]
+          },
+          "configurations": {
+            "production": {
+              "optimization": {
+                "scripts": true,
+                "styles": {
+                  "minify": true,
+                  "inlineCritical": true
+                },
+                "fonts": false
+              },
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "1.5MB",
+                  "maximumError": "2.5MB"
+                }
+              ],
+              "outputHashing": "all"
+            },
+            "development": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
+            }
+          },
+          "defaultConfiguration": "production"
+        }
+      }
     }
   }
 }

@@ -1,0 +1,160 @@
+// apps/tool-photo-metadata/src/photo-metadata.component.ts
+import {
+  Component,
+  ChangeDetectionStrategy,
+  inject,
+  signal,
+  viewChild,
+  ElementRef,
+  effect,
+  HostListener,
+} from '@angular/core';
+import { CommonModule } from '@angular/common';
+import {
+  TsIconComponent,
+  ToolToastComponent,
+  FileTransferService,
+} from '@acklet/tool-shell';
+import { PhotoMetadataStateService } from './services/photo-metadata-state.service';
+import { MetadataUploadLandingComponent } from './components/upload-landing/metadata-upload-landing.component';
+import { MetadataReviewComponent } from './components/metadata-review/metadata-review.component';
+import { RemovalPanelComponent } from './components/removal-panel/removal-panel.component';
+import { MetadataOutputComponent } from './components/metadata-output/metadata-output.component';
+import { PopularMetadataTaskChip } from './config/hero-lines.config';
+
+@Component({
+  selector: 'app-photo-metadata-tool',
+  standalone: true,
+  imports: [
+    CommonModule,
+    TsIconComponent,
+    ToolToastComponent,
+    MetadataUploadLandingComponent,
+    MetadataReviewComponent,
+    RemovalPanelComponent,
+    MetadataOutputComponent,
+  ],
+  host: {
+    '[class.has-items]': 'state.currentScreen() !== "landing"',
+    '[class.is-landing]': 'state.currentScreen() === "landing"',
+    '[class.is-input]': 'state.currentScreen() === "input"',
+    '[class.is-output]': 'state.currentScreen() === "output"',
+    '[style.--tool-accent]': '"var(--pm-accent-text, #1D4ED8)"',
+    '[style.--tool-accent-soft]': '"rgba(37, 99, 235, 0.1)"',
+  },
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  templateUrl: './photo-metadata.component.html',
+  styleUrls: ['./photo-metadata.component.css'],
+})
+export class PhotoMetadataComponent {
+  readonly state = inject(PhotoMetadataStateService);
+  private readonly fileTransfer = inject(FileTransferService);
+
+  readonly workspaceFileInput = viewChild<ElementRef<HTMLInputElement>>('workspaceFileInput');
+  readonly isMobileSheetOpen = signal<boolean>(false);
+  readonly isWorkspaceDragOver = signal<boolean>(false);
+
+  constructor() {
+    effect(() => {
+      const pending = this.fileTransfer.consumePendingFiles();
+      if (pending && pending.length > 0) {
+        void this.handleIncomingFiles(pending);
+      }
+    });
+  }
+
+  async handleIncomingFiles(files: File[]): Promise<void> {
+    await this.state.addFiles(files);
+  }
+
+  onPopularTaskSelected(chip: PopularMetadataTaskChip): void {
+    this.state.applyPopularTask(chip);
+  }
+
+  async onClipboardPasteRequested(): Promise<void> {
+    if (typeof navigator === 'undefined' || !navigator.clipboard?.read) {
+      this.state.showToast('Press Ctrl+V (or ⌘V) to paste an image from your clipboard.', 'info');
+      return;
+    }
+
+    try {
+      const clipItems = await navigator.clipboard.read();
+      const files: File[] = [];
+      for (const item of clipItems) {
+        const imgType = item.types.find((t) =>
+          t === 'image/jpeg' || t === 'image/png' || t === 'image/webp'
+        );
+        if (imgType) {
+          const blob = await item.getType(imgType);
+          const ext = imgType === 'image/jpeg' ? 'jpg' : imgType === 'image/png' ? 'png' : 'webp';
+          files.push(new File([blob], `pasted-photo.${ext}`, { type: imgType }));
+        }
+      }
+      if (files.length > 0) {
+        await this.handleIncomingFiles(files);
+      } else {
+        this.state.showToast('No JPEG, PNG, or WebP image found in clipboard.', 'warning');
+      }
+    } catch {
+      this.state.showToast('Press Ctrl+V (or ⌘V) to paste an image from your clipboard.', 'info');
+    }
+  }
+
+  openWorkspaceFilePicker(): void {
+    this.workspaceFileInput()?.nativeElement.click();
+  }
+
+  onWorkspaceFileChange(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    if (input.files && input.files.length > 0) {
+      void this.handleIncomingFiles(Array.from(input.files));
+      input.value = '';
+    }
+  }
+
+  onWorkspaceDragOver(event: DragEvent): void {
+    if (!event.dataTransfer?.types?.includes('Files')) return;
+    event.preventDefault();
+    event.stopPropagation();
+    this.isWorkspaceDragOver.set(true);
+  }
+
+  onWorkspaceDragLeave(event: DragEvent): void {
+    event.preventDefault();
+    event.stopPropagation();
+    this.isWorkspaceDragOver.set(false);
+  }
+
+  onWorkspaceDrop(event: DragEvent): void {
+    event.preventDefault();
+    event.stopPropagation();
+    this.isWorkspaceDragOver.set(false);
+    if (event.dataTransfer?.files && event.dataTransfer.files.length > 0) {
+      void this.handleIncomingFiles(Array.from(event.dataTransfer.files));
+    }
+  }
+
+  @HostListener('window:paste', ['$event'])
+  onWindowPaste(event: ClipboardEvent): void {
+    const target = event.target as HTMLElement | null;
+    if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return;
+    const files = event.clipboardData?.files;
+    if (files && files.length > 0) {
+      event.preventDefault();
+      void this.handleIncomingFiles(Array.from(files));
+    }
+  }
+
+  @HostListener('window:dragend')
+  @HostListener('window:blur')
+  resetDragState(): void {
+    this.isWorkspaceDragOver.set(false);
+  }
+
+  @HostListener('keydown.escape')
+  onEscape(): void {
+    if (this.isMobileSheetOpen()) {
+      this.isMobileSheetOpen.set(false);
+    }
+  }
+}

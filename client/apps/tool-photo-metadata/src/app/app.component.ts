@@ -1,0 +1,43 @@
+// apps/tool-photo-metadata/src/app/app.component.ts
+import { Component, ChangeDetectionStrategy, inject, viewChild } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { Title } from '@angular/platform-browser';
+import { ToolLayoutComponent, ToolShellConfig } from '@acklet/tool-shell';
+import { TOOL_REGISTRY, ToolRegistryItem } from '@acklet/tool-registry';
+import { PhotoMetadataComponent } from '../photo-metadata.component';
+
+@Component({
+  selector: 'app-root',
+  standalone: true,
+  imports: [CommonModule, ToolLayoutComponent, PhotoMetadataComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <ts-shell
+      [tool]="manifest"
+      [config]="shellConfig"
+      (filesDropped)="onFilesDropped($event)"
+    >
+      <app-photo-metadata-tool #metadataTool />
+    </ts-shell>
+  `,
+})
+export class AppComponent {
+  private readonly titleService = inject(Title);
+  readonly manifest: ToolRegistryItem = TOOL_REGISTRY['photo-metadata'];
+  readonly shellConfig: ToolShellConfig = {
+    layout: 'fullBleed',
+    showDescriptionCard: false,
+  };
+
+  readonly metadataTool = viewChild<PhotoMetadataComponent>('metadataTool');
+
+  constructor() {
+    this.titleService.setTitle('Photo Metadata Viewer & Remover | Acklet');
+  }
+
+  onFilesDropped(files: File[]): void {
+    if (files.length > 0 && this.metadataTool()) {
+      void this.metadataTool()!.handleIncomingFiles(files);
+    }
+  }
+}

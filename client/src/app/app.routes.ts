@@ -203,6 +203,20 @@ export const routes: Routes = [
   },
   { path: 'tools/passport', redirectTo: 'tools/passport-photo', pathMatch: 'full' },
   { path: 'tools/passport-resizer', redirectTo: 'tools/passport-photo', pathMatch: 'full' },
+  {
+    path: 'photo-metadata',
+    loadComponent: () => import('../../apps/tool-photo-metadata/src/app/app.component').then(m => m.AppComponent),
+    title: 'Photo Metadata Viewer & Remover — Acklet'
+  },
+  { path: 'metadata-remover', redirectTo: 'photo-metadata', pathMatch: 'full' },
+  { path: 'exif-remover', redirectTo: 'photo-metadata', pathMatch: 'full' },
+  {
+    path: 'tools/photo-metadata',
+    loadComponent: () => import('../../apps/tool-photo-metadata/src/app/app.component').then(m => m.AppComponent),
+    title: 'Photo Metadata Viewer & Remover — Acklet'
+  },
+  { path: 'tools/metadata-remover', redirectTo: 'tools/photo-metadata', pathMatch: 'full' },
+  { path: 'tools/exif-remover', redirectTo: 'tools/photo-metadata', pathMatch: 'full' },
 
   // --- Public Pages under main header/navbar layout ---
   {
