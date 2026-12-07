@@ -99,8 +99,8 @@ import { PhotoMetadataItem } from '../../services/photo-metadata-state.service';
           >
             <div class="pm-card-top">
               <div class="pm-card-thumb-wrap">
-                @if (item.previewUrl) {
-                  <img [src]="item.previewUrl" [alt]="item.fileName" class="pm-card-thumb" />
+                @if (item.previewUrl && !failedPreviewIds().has(item.id)) {
+                  <img [src]="item.previewUrl" [alt]="item.fileName" class="pm-card-thumb" (error)="markPreviewFailed(item.id)" />
                 } @else {
                   <ts-icon name="image" [size]="24" />
                 }
@@ -112,7 +112,7 @@ import { PhotoMetadataItem } from '../../services/photo-metadata-state.service';
                     {{ item.cleaningResult?.outputFileName || item.fileName }}
                   </strong>
                   <span hlmBadge variant="secondary" class="pm-card-fmt">
-                    {{ item.parsed.format | uppercase }}
+                    {{ item.parsed.formatLabel || (item.parsed.format | uppercase) }}
                   </span>
                 </div>
 
@@ -186,6 +186,16 @@ import { PhotoMetadataItem } from '../../services/photo-metadata-state.service';
               </div>
 
               <div class="pm-card-footer">
+                @if (item.parsed.format === 'raw') {
+                  <button
+                    type="button"
+                    class="pm-card-preview-btn"
+                    (click)="downloadCleanPreview.emit(item)"
+                    title="Extract & clean embedded JPEG preview for sharing"
+                  >
+                    <span>Clean JPEG Preview</span>
+                  </button>
+                }
                 <button
                   type="button"
                   class="pm-card-download-btn"
@@ -717,10 +727,32 @@ import { PhotoMetadataItem } from '../../services/photo-metadata-state.service';
 
     .pm-card-footer {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: flex-end;
+      gap: 8px;
       margin-top: auto;
       padding-top: 2px;
+    }
+
+    .pm-card-preview-btn {
+      width: 100%;
+      height: 34px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-default);
+      background: var(--ts-surface-subtle);
+      color: var(--text-primary);
+      font-family: var(--ts-font-sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 160ms ease, border-color 160ms ease;
+    }
+
+    .pm-card-preview-btn:hover {
+      background: var(--bg-hover);
+      border-color: var(--pm-accent-text, #1D4ED8);
     }
 
     .pm-card-download-btn {
@@ -789,11 +821,21 @@ export class MetadataOutputComponent {
   readonly options = input.required<RemovalOptions>();
 
   readonly downloadSingle = output<PhotoMetadataItem>();
+  readonly downloadCleanPreview = output<PhotoMetadataItem>();
   readonly downloadZip = output<void>();
   readonly backToInput = output<void>();
   readonly startOver = output<void>();
 
   readonly expandedIds = signal<Set<string>>(new Set());
+  readonly failedPreviewIds = signal<Set<string>>(new Set());
+
+  markPreviewFailed(id: string): void {
+    this.failedPreviewIds.update((prev) => {
+      const next = new Set(prev);
+      next.add(id);
+      return next;
+    });
+  }
 
   readonly headline = computed(() => {
     const ok = this.verifiedItems().length;

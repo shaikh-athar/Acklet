@@ -14,24 +14,62 @@ import {
 import { cleanJpegBytes, parseJpegMetadata } from './jpeg-metadata.handler';
 import { cleanPngBytes, parsePngMetadata } from './png-metadata.handler';
 import { cleanWebpBytes, parseWebpMetadata } from './webp-metadata.handler';
+import {
+  cleanBmpBytes,
+  cleanGifBytes,
+  cleanIcoBytes,
+  cleanSvgBytes,
+  parseBmpMetadata,
+  parseGifMetadata,
+  parseIcoMetadata,
+  parseSvgMetadata,
+} from './gif-bmp-svg-ico-metadata.handler';
+import { cleanTiffContainerBytes, parseTiffContainerMetadata } from './tiff-container-metadata.handler';
+import { cleanIsobmffBytes, parseIsobmffMetadata } from './isobmff-metadata.handler';
+import {
+  cleanRawBytes,
+  extractEmbeddedJpegPreviewFromRaw,
+  parseRawMetadata,
+} from './raw-metadata.handler';
 import { verifyCleanedOutput } from './metadata-verifier';
 
 export async function inspectPhotoBytes(
   bytes: Uint8Array,
-  expectedFormat?: SupportedImageFormat
+  expectedFormat?: SupportedImageFormat,
+  fileName?: string
 ): Promise<ParsedMetadataResult> {
-  const format = expectedFormat ?? detectImageFormat(bytes);
+  const format = expectedFormat ?? detectImageFormat(bytes, fileName);
   if (!format) {
-    throw new Error('Unsupported or corrupted image file. Only JPEG, PNG, and WebP are supported.');
+    throw new Error(
+      'Unsupported or corrupted image file. Supported: JPEG, PNG, APNG, WebP, GIF, BMP, SVG, TIFF, AVIF, HEIC, JXL, ICO, and Camera RAW.'
+    );
   }
 
   switch (format) {
     case 'jpeg':
       return parseJpegMetadata(bytes);
     case 'png':
-      return parsePngMetadata(bytes);
+      return parsePngMetadata(bytes, 'png');
+    case 'apng':
+      return parsePngMetadata(bytes, 'apng');
     case 'webp':
       return parseWebpMetadata(bytes);
+    case 'gif':
+      return parseGifMetadata(bytes);
+    case 'bmp':
+      return parseBmpMetadata(bytes);
+    case 'svg':
+      return parseSvgMetadata(bytes);
+    case 'tiff':
+      return parseTiffContainerMetadata(bytes);
+    case 'avif':
+    case 'heic':
+    case 'jxl':
+      return parseIsobmffMetadata(bytes, format);
+    case 'ico':
+      return parseIcoMetadata(bytes);
+    case 'raw':
+      return parseRawMetadata(bytes, fileName);
   }
 }
 
@@ -40,7 +78,7 @@ export async function cleanAndVerifyPhoto(
   originalName: string,
   options: RemovalOptions
 ): Promise<CleaningResult> {
-  const before = await inspectPhotoBytes(originalBytes);
+  const before = await inspectPhotoBytes(originalBytes, undefined, originalName);
 
   let cleanedBytes: Uint8Array;
   switch (before.format) {
@@ -48,18 +86,42 @@ export async function cleanAndVerifyPhoto(
       cleanedBytes = cleanJpegBytes(originalBytes, options);
       break;
     case 'png':
+    case 'apng':
       cleanedBytes = await cleanPngBytes(originalBytes, options);
       break;
     case 'webp':
       cleanedBytes = cleanWebpBytes(originalBytes, options);
       break;
+    case 'gif':
+      cleanedBytes = cleanGifBytes(originalBytes, options);
+      break;
+    case 'bmp':
+      cleanedBytes = cleanBmpBytes(originalBytes, options);
+      break;
+    case 'svg':
+      cleanedBytes = cleanSvgBytes(originalBytes, options);
+      break;
+    case 'tiff':
+      cleanedBytes = cleanTiffContainerBytes(originalBytes, options);
+      break;
+    case 'avif':
+    case 'heic':
+    case 'jxl':
+      cleanedBytes = cleanIsobmffBytes(originalBytes, before.format, options);
+      break;
+    case 'ico':
+      cleanedBytes = await cleanIcoBytes(originalBytes, options);
+      break;
+    case 'raw':
+      cleanedBytes = cleanRawBytes(originalBytes, originalName, options);
+      break;
   }
 
   // Independent second-reader verification
-  const verification = await verifyCleanedOutput(cleanedBytes, before.format, options);
+  const verification = await verifyCleanedOutput(cleanedBytes, before.format, options, originalName);
 
   // Also parse the cleaned output to compute exact removed vs retained field lists
-  const after = await inspectPhotoBytes(cleanedBytes, before.format);
+  const after = await inspectPhotoBytes(cleanedBytes, before.format, originalName);
   const afterCounts = new Map<string, number>();
   for (const t of after.tags) {
     afterCounts.set(t.id, (afterCounts.get(t.id) ?? 0) + 1);
@@ -85,7 +147,7 @@ export async function cleanAndVerifyPhoto(
   const summaryText = buildRemovalSummary(removedTags, before, options);
   const outputFileName = buildCleanFileName(originalName, before.format);
   const safeCopy = new Uint8Array(cleanedBytes);
-  const cleanedBlob = new Blob([safeCopy], { type: getMimeType(before.format) });
+  const cleanedBlob = new Blob([safeCopy], { type: getMimeType(before.format, originalName) });
 
   return {
     cleanedBytes,
@@ -135,4 +197,19 @@ function buildRemovalSummary(
   const last = highlights[highlights.length - 1];
   const rest = highlights.slice(0, -1).join(', ');
   return `Removed ${count} ${fieldWord}, including ${rest} and ${last}.`;
+}
+
+/**
+ * Extracts a clean embedded JPEG preview from a RAW image when sharing a web-friendly copy.
+ */
+export async function exportCleanJpegPreviewFromRaw(
+  rawBytes: Uint8Array,
+  originalName: string,
+  options: RemovalOptions
+): Promise<CleaningResult | null> {
+  const preview = extractEmbeddedJpegPreviewFromRaw(rawBytes);
+  if (!preview) return null;
+  const dot = originalName.lastIndexOf('.');
+  const base = dot > 0 ? originalName.slice(0, dot) : originalName;
+  return cleanAndVerifyPhoto(preview, `${base}_preview.jpg`, options);
 }

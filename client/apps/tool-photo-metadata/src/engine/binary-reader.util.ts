@@ -1,9 +1,77 @@
 // apps/tool-photo-metadata/src/engine/binary-reader.util.ts
 import { SupportedImageFormat } from './metadata.models';
 
-export const MAX_FILE_SIZE_BYTES = 25 * 1024 * 1024; // 25 MB
+export const MAX_FILE_SIZE_BYTES = 100 * 1024 * 1024; // 100 MB
 
-const ACCEPTED_EXTENSIONS = new Set(['jpg', 'jpeg', 'png', 'webp']);
+export const RAW_EXTENSIONS = new Set([
+  'dng',
+  'cr2',
+  'cr3',
+  'nef',
+  'arw',
+  'raf',
+  'orf',
+  'rw2',
+  'pef',
+  'srw',
+]);
+
+export const ACCEPTED_EXTENSIONS = new Set([
+  'jpg',
+  'jpeg',
+  'png',
+  'apng',
+  'webp',
+  'gif',
+  'bmp',
+  'dib',
+  'svg',
+  'tif',
+  'tiff',
+  'avif',
+  'heic',
+  'heif',
+  'jxl',
+  'ico',
+  'cur',
+  ...RAW_EXTENSIONS,
+]);
+
+export const ACCEPTED_IMAGE_MIMES = new Set([
+  'image/jpeg',
+  'image/jpg',
+  'image/png',
+  'image/apng',
+  'image/webp',
+  'image/gif',
+  'image/bmp',
+  'image/x-ms-bmp',
+  'image/svg+xml',
+  'image/tiff',
+  'image/avif',
+  'image/heic',
+  'image/heif',
+  'image/jxl',
+  'image/x-icon',
+  'image/vnd.microsoft.icon',
+  'image/x-adobe-dng',
+  'image/x-canon-cr2',
+  'image/x-canon-cr3',
+  'image/x-nikon-nef',
+  'image/x-sony-arw',
+  'image/x-fuji-raf',
+  'image/x-olympus-orf',
+  'image/x-panasonic-rw2',
+  'image/x-pentax-pef',
+  'image/x-samsung-srw',
+]);
+
+export const FILE_PICKER_ACCEPT = [
+  '.jpg', '.jpeg', '.png', '.apng', '.webp', '.gif', '.bmp', '.dib', '.svg',
+  '.tif', '.tiff', '.avif', '.heic', '.heif', '.jxl', '.ico', '.cur',
+  '.dng', '.cr2', '.cr3', '.nef', '.arw', '.raf', '.orf', '.rw2', '.pef', '.srw',
+  'image/*',
+].join(',');
 
 const CRC_TABLE = (() => {
   const table = new Uint32Array(256);
@@ -42,19 +110,39 @@ export function computePngChunkCrc(chunkType: Uint8Array, chunkData: Uint8Array)
   return (c ^ 0xffffffff) >>> 0;
 }
 
+function getExtensionLower(fileName?: string): string {
+  if (!fileName) return '';
+  const dot = fileName.lastIndexOf('.');
+  return dot >= 0 ? fileName.slice(dot + 1).toLowerCase() : '';
+}
+
+function pngHasAcTL(bytes: Uint8Array): boolean {
+  let pos = 8;
+  while (pos + 12 <= bytes.length) {
+    const len = readUint32BE(bytes, pos);
+    const type = readAsciiString(bytes, pos + 4, pos + 8);
+    if (type === 'acTL') return true;
+    if (type === 'IDAT' || type === 'IEND') return false;
+    pos += 12 + len;
+  }
+  return false;
+}
+
 /**
- * Detects JPEG, PNG, or WebP from binary magic bytes.
+ * Detects image format from binary magic bytes (with extension disambiguation for TIFF-based RAW).
  */
-export function detectImageFormat(bytes: Uint8Array): SupportedImageFormat | null {
-  if (bytes.length < 12) return null;
+export function detectImageFormat(bytes: Uint8Array, fileName?: string): SupportedImageFormat | null {
+  if (bytes.length < 4) return null;
+  const ext = getExtensionLower(fileName);
 
   // JPEG: FF D8 FF
-  if (bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) {
+  if (bytes.length >= 12 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) {
     return 'jpeg';
   }
 
-  // PNG: 89 50 4E 47 0D 0A 1A 0A
+  // PNG / APNG: 89 50 4E 47 0D 0A 1A 0A
   if (
+    bytes.length >= 12 &&
     bytes[0] === 0x89 &&
     bytes[1] === 0x50 &&
     bytes[2] === 0x4e &&
@@ -64,34 +152,134 @@ export function detectImageFormat(bytes: Uint8Array): SupportedImageFormat | nul
     bytes[6] === 0x1a &&
     bytes[7] === 0x0a
   ) {
-    return 'png';
+    return ext === 'apng' || pngHasAcTL(bytes) ? 'apng' : 'png';
   }
 
   // WebP: RIFF....WEBP
   if (
-    bytes[0] === 0x52 &&
-    bytes[1] === 0x49 &&
-    bytes[2] === 0x46 &&
-    bytes[3] === 0x46 &&
-    bytes[8] === 0x57 &&
-    bytes[9] === 0x45 &&
-    bytes[10] === 0x42 &&
-    bytes[11] === 0x50
+    bytes.length >= 12 &&
+    bytesMatchAscii(bytes, 0, 'RIFF') &&
+    bytesMatchAscii(bytes, 8, 'WEBP')
   ) {
     return 'webp';
+  }
+
+  // GIF: GIF87a / GIF89a
+  if (
+    bytes.length >= 14 &&
+    (bytesMatchAscii(bytes, 0, 'GIF87a') || bytesMatchAscii(bytes, 0, 'GIF89a'))
+  ) {
+    return 'gif';
+  }
+
+  // BMP / DIB: 'BM' + valid DIB header size
+  if (bytes.length >= 26 && bytes[0] === 0x42 && bytes[1] === 0x4d) {
+    const dibSize = readUint32LE(bytes, 14);
+    if (dibSize === 12 || dibSize === 40 || dibSize === 52 || dibSize === 56 || dibSize === 108 || dibSize === 124) {
+      return 'bmp';
+    }
+  }
+
+  // ICO / CUR: 00 00 01 00 or 00 00 02 00
+  if (
+    bytes.length >= 22 &&
+    bytes[0] === 0x00 &&
+    bytes[1] === 0x00 &&
+    (bytes[2] === 0x01 || bytes[2] === 0x02) &&
+    bytes[3] === 0x00
+  ) {
+    const count = bytes[4] | (bytes[5] << 8);
+    if (count >= 1 && 6 + count * 16 <= bytes.length) {
+      return 'ico';
+    }
+  }
+
+  // JPEG XL bare codestream (FF 0A) or ISOBMFF JXL signature box
+  if (
+    (bytes[0] === 0xff && bytes[1] === 0x0a) ||
+    (bytes.length >= 12 &&
+      bytes[0] === 0x00 &&
+      bytes[1] === 0x00 &&
+      bytes[2] === 0x00 &&
+      bytes[3] === 0x0c &&
+      bytesMatchAscii(bytes, 4, 'JXL ') &&
+      bytes[8] === 0x0d &&
+      bytes[9] === 0x0a &&
+      bytes[10] === 0x87 &&
+      bytes[11] === 0x0a)
+  ) {
+    return 'jxl';
+  }
+
+  // Fujifilm RAF RAW
+  if (bytes.length >= 64 && bytesMatchAscii(bytes, 0, 'FUJIFILMCCD-RAW')) {
+    return 'raw';
+  }
+
+  // Panasonic RW2 (IIU\0)
+  if (
+    bytes.length >= 16 &&
+    bytes[0] === 0x49 &&
+    bytes[1] === 0x49 &&
+    bytes[2] === 0x55 &&
+    bytes[3] === 0x00
+  ) {
+    return 'raw';
+  }
+
+  // Olympus ORF (IIRO / IIRS)
+  if (
+    bytes.length >= 16 &&
+    bytes[0] === 0x49 &&
+    bytes[1] === 0x49 &&
+    bytes[2] === 0x52 &&
+    (bytes[3] === 0x4f || bytes[3] === 0x53)
+  ) {
+    return 'raw';
+  }
+
+  // ISOBMFF container: ftyp box -> AVIF, HEIC/HEIF, JXL, CR3 RAW
+  if (bytes.length >= 16 && bytesMatchAscii(bytes, 4, 'ftyp')) {
+    const majorBrand = readAsciiString(bytes, 8, 12);
+    const compatEnd = Math.min(bytes.length, readUint32BE(bytes, 0));
+    let brands = majorBrand;
+    for (let pos = 16; pos + 4 <= compatEnd; pos += 4) {
+      brands += ' ' + readAsciiString(bytes, pos, pos + 4);
+    }
+    if (majorBrand === 'crx ' || /\bcrx \b/.test(brands)) return 'raw';
+    if (majorBrand === 'jxl ' || /\bjxl \b/.test(brands)) return 'jxl';
+    if (majorBrand === 'avif' || majorBrand === 'avis' || /\b(?:avif|avis)\b/.test(brands)) return 'avif';
+    if (/\b(?:heic|heix|hevc|hevx|mif1|msf1)\b/.test(brands)) return 'heic';
+  }
+
+  // TIFF container (standard TIFF vs TIFF-based Camera RAW)
+  const isTiffLe = bytes.length >= 12 && bytes[0] === 0x49 && bytes[1] === 0x49 && bytes[2] === 0x2a && bytes[3] === 0x00;
+  const isTiffBe = bytes.length >= 12 && bytes[0] === 0x4d && bytes[1] === 0x4d && bytes[2] === 0x00 && bytes[3] === 0x2a;
+  if (isTiffLe || isTiffBe) {
+    const isCr2Magic = bytes.length >= 12 && bytesMatchAscii(bytes, 8, 'CR') && bytes[10] === 0x02;
+    if (isCr2Magic || RAW_EXTENSIONS.has(ext)) {
+      return 'raw';
+    }
+    return 'tiff';
+  }
+
+  // SVG XML vector image
+  if (bytes.length >= 12 && (ext === 'svg' || bytes[0] === 0x3c || (bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf))) {
+    const headText = utf8Decoder.decode(bytes.subarray(0, Math.min(bytes.length, 4096))).replace(/^\uFEFF/, '').trimStart();
+    if (/^(?:<\?xml[\s\S]*?\?>|<!DOCTYPE\s+svg|<!--[\s\S]*?-->|\s)*<svg\b/i.test(headText)) {
+      return 'svg';
+    }
   }
 
   return null;
 }
 
 /**
- * Checks whether a file extension is one of the Phase 1 supported extensions.
+ * Checks whether a file extension is in the supported image extension set.
  */
 export function isSupportedExtension(fileName: string): boolean {
-  const dot = fileName.lastIndexOf('.');
-  if (dot < 0) return false;
-  const ext = fileName.slice(dot + 1).toLowerCase();
-  return ACCEPTED_EXTENSIONS.has(ext);
+  const ext = getExtensionLower(fileName);
+  return ext.length > 0 && ACCEPTED_EXTENSIONS.has(ext);
 }
 
 /**
@@ -100,7 +288,7 @@ export function isSupportedExtension(fileName: string): boolean {
 export function buildCleanFileName(originalName: string, format: SupportedImageFormat): string {
   const sanitized = (originalName || 'photo').trim().replace(/[\\/:*?"<>|]/g, '_');
   const dot = sanitized.lastIndexOf('.');
-  const defaultExt = format === 'jpeg' ? 'jpg' : format;
+  const defaultExt = format === 'jpeg' ? 'jpg' : format === 'tiff' ? 'tif' : format === 'raw' ? 'dng' : format;
 
   if (dot > 0) {
     const base = sanitized.slice(0, dot);
@@ -112,14 +300,35 @@ export function buildCleanFileName(originalName: string, format: SupportedImageF
   return `${sanitized}_clean.${defaultExt}`;
 }
 
-export function getMimeType(format: SupportedImageFormat): string {
+export function getMimeType(format: SupportedImageFormat, fileName?: string): string {
+  const ext = getExtensionLower(fileName);
   switch (format) {
     case 'jpeg':
       return 'image/jpeg';
     case 'png':
       return 'image/png';
+    case 'apng':
+      return 'image/apng';
     case 'webp':
       return 'image/webp';
+    case 'gif':
+      return 'image/gif';
+    case 'bmp':
+      return 'image/bmp';
+    case 'svg':
+      return 'image/svg+xml';
+    case 'tiff':
+      return 'image/tiff';
+    case 'avif':
+      return 'image/avif';
+    case 'heic':
+      return ext === 'heif' ? 'image/heif' : 'image/heic';
+    case 'jxl':
+      return 'image/jxl';
+    case 'ico':
+      return ext === 'cur' ? 'image/x-icon' : 'image/x-icon';
+    case 'raw':
+      return ext === 'dng' ? 'image/x-adobe-dng' : 'application/octet-stream';
   }
 }
 

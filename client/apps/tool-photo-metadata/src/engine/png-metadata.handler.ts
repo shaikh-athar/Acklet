@@ -121,7 +121,10 @@ function classifyPngTextKeyword(keyword: string): { label: string; group: Metada
   return { label: `${keyword} (PNG text)`, group: 'Other' };
 }
 
-export async function parsePngMetadata(bytes: Uint8Array): Promise<ParsedMetadataResult> {
+export async function parsePngMetadata(
+  bytes: Uint8Array,
+  formatOverride?: 'png' | 'apng'
+): Promise<ParsedMetadataResult> {
   const chunks = walkPngChunks(bytes);
   const tags: MetadataTag[] = [];
   const segments: SegmentInfo[] = [];
@@ -340,16 +343,18 @@ export async function parsePngMetadata(bytes: Uint8Array): Promise<ParsedMetadat
       continue;
     }
 
-    if (chunk.type === 'IDAT' || chunk.type === 'PLTE' || chunk.type === 'IEND') {
+    if (chunk.type === 'IDAT' || chunk.type === 'PLTE' || chunk.type === 'IEND' || chunk.type === 'acTL' || chunk.type === 'fcTL' || chunk.type === 'fdAT') {
       segments.push({ name: chunk.type, sizeBytes: chunk.rawBytes.length, category: 'image' });
     }
   }
 
+  const isApng = formatOverride === 'apng' || chunks.some((c) => c.type === 'acTL');
   const hasHiddenMetadata =
     hasExif || hasXmp || hasIptc || hasComments || tags.some((t) => t.isHiddenMetadata);
 
   return {
-    format: 'png',
+    format: isApng ? 'apng' : 'png',
+    formatLabel: isApng ? 'APNG' : 'PNG',
     width,
     height,
     tags,
