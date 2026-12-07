@@ -222,6 +222,19 @@ export const routes: Routes = [
     title: 'PDF Compress — Make PDFs Smaller | Acklet'
   },
   { path: 'compress-pdf', redirectTo: 'pdf-compress', pathMatch: 'full' },
+    path: 'passport-photo',
+    loadComponent: () => import('../../apps/tool-passport-photo/src/app/app.component').then(m => m.AppComponent),
+    title: 'Passport & ID Photo Resizer — Acklet'
+  },
+  { path: 'passport', redirectTo: 'passport-photo', pathMatch: 'full' },
+  { path: 'passport-resizer', redirectTo: 'passport-photo', pathMatch: 'full' },
+  {
+    path: 'tools/passport-photo',
+    loadComponent: () => import('../../apps/tool-passport-photo/src/app/app.component').then(m => m.AppComponent),
+    title: 'Passport & ID Photo Resizer — Acklet'
+  },
+  { path: 'tools/passport', redirectTo: 'tools/passport-photo', pathMatch: 'full' },
+  { path: 'tools/passport-resizer', redirectTo: 'tools/passport-photo', pathMatch: 'full' },
 
   // --- Public Pages under main header/navbar layout ---
   {

@@ -16,6 +16,7 @@ import {
   PDF_SPLIT_MANIFEST,
   PDF_COMPRESS_MANIFEST
 } from './manifests/pdf.manifest';
+import { PASSPORT_PHOTO_MANIFEST } from './manifests/passport-photo.manifest';
 
 export { CLIPBOARD_MANIFEST } from './manifests/clipboard.manifest';
 export { QR_MANIFEST } from './manifests/qr.manifest';
@@ -33,8 +34,12 @@ export {
   PDF_SPLIT_MANIFEST,
   PDF_COMPRESS_MANIFEST
 } from './manifests/pdf.manifest';
+export { PASSPORT_PHOTO_MANIFEST } from './manifests/passport-photo.manifest';
 
 export const TOOL_REGISTRY: Record<string, ToolRegistryItem> = {
+  'passport-photo': PASSPORT_PHOTO_MANIFEST,
+  'passport': PASSPORT_PHOTO_MANIFEST,
+  'passport-resizer': PASSPORT_PHOTO_MANIFEST,
   'devicestudio': DEVICE_STUDIO_MANIFEST,
   'device-studio': DEVICE_STUDIO_MANIFEST,
   'watermark-remover': WATERMARK_REMOVER_MANIFEST,

@@ -631,12 +631,18 @@
       "schematics": {},
       "root": "apps/tool-pdf",
       "sourceRoot": "apps/tool-pdf/src",
+    "tool-passport-photo": {
+      "projectType": "application",
+      "schematics": {},
+      "root": "apps/tool-passport-photo",
+      "sourceRoot": "apps/tool-passport-photo/src",
       "prefix": "app",
       "architect": {
         "build": {
           "builder": "@angular/build:application",
           "options": {
             "browser": "apps/tool-pdf/src/main.ts",
+            "browser": "apps/tool-passport-photo/src/main.ts",
             "tsConfig": "tsconfig.app.json",
             "assets": [
               {
@@ -656,6 +662,13 @@
               "jszip",
               "lottie-web",
               "pako"
+              }
+            ],
+            "styles": [
+              "apps/tool-passport-photo/src/styles.css"
+            ],
+            "allowedCommonJsDependencies": [
+              "lottie-web"
             ]
           },
           "configurations": {
@@ -673,6 +686,11 @@
                   "type": "initial",
                   "maximumWarning": "3MB",
                   "maximumError": "4MB"
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "2MB",
+                  "maximumError": "3MB"
                 }
               ],
               "outputHashing": "all"
