@@ -409,6 +409,16 @@ export function stripLocationFromApp13(app13Payload: Uint8Array): Uint8Array | n
   return keptBlocks > 0 ? concatUint8Arrays(out) : null;
 }
 
+export function parseRawIptcBlock(iptcBytes: Uint8Array): { tags: MetadataTag[] } {
+  const tags: MetadataTag[] = [];
+  parseIptcDatasets(iptcBytes, tags);
+  return { tags };
+}
+
+export function stripLocationFromRawIptc(iptcBytes: Uint8Array): Uint8Array {
+  return filterIptcLocationDatasets(iptcBytes);
+}
+
 function filterIptcLocationDatasets(iptcBytes: Uint8Array): Uint8Array {
   const chunks: Uint8Array[] = [];
   let pos = 0;

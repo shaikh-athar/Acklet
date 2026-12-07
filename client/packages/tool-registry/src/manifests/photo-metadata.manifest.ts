@@ -11,8 +11,8 @@ export const PHOTO_METADATA_MANIFEST: ToolRegistryItem = {
   category: 'Media',
   categorySlug: 'media',
   shortDescription: 'View hidden camera, date, and GPS location data in photos and remove it losslessly in your browser.',
-  about: 'Photo Metadata Viewer & Remover lets you inspect hidden EXIF, XMP, IPTC, and comment data inside JPEG, PNG, and WebP photos and remove it cleanly without re-encoding your picture.\n\nEverything runs 100% locally in your browser. Your original files are never uploaded or modified, and cleaned downloads are re-verified automatically to confirm no hidden metadata remains.',
-  description: 'Inspect camera, exposure, date, software, and GPS location metadata in JPEG, PNG, and WebP images directly in your browser. Remove all metadata or strip location only while preserving color profiles and image pixels losslessly.',
+  about: 'Photo Metadata Viewer & Remover lets you inspect hidden EXIF, XMP, IPTC, and comment data inside JPEG, PNG, APNG, WebP, GIF, BMP, SVG, TIFF, AVIF, HEIC, JPEG XL, ICO, and Camera RAW files and remove it cleanly without re-encoding your pixels.\n\nEverything runs 100% locally in your browser. Your original files are never uploaded or modified, and cleaned downloads are re-verified automatically to confirm no hidden metadata remains.',
+  description: 'Inspect camera, exposure, date, software, and GPS location metadata across JPEG, PNG, APNG, WebP, GIF, BMP, SVG, TIFF, AVIF, HEIC, JXL, ICO, and Camera RAW photos in your browser and strip metadata losslessly.',
   icon: 'shield-check',
   version: '1.0.0',
   status: 'live',
@@ -41,8 +41,8 @@ export const PHOTO_METADATA_MANIFEST: ToolRegistryItem = {
     surfaceStyle: 'solid'
   },
   facts: [
-    { label: 'Formats', value: 'JPEG, PNG, WebP' },
-    { label: 'Max File Size', value: '25 MB / File' },
+    { label: 'Formats', value: 'JPEG, PNG, WebP, GIF, SVG, TIFF, AVIF, HEIC, JXL, BMP, ICO, RAW' },
+    { label: 'Max File Size', value: '100 MB / File' },
     { label: 'Processing', value: 'Lossless · In-Browser' },
     { label: 'Privacy', value: 'Zero Uploads' }
   ],
@@ -56,19 +56,19 @@ export const PHOTO_METADATA_MANIFEST: ToolRegistryItem = {
     { id: 'inspector', label: 'Metadata Viewer & Remover', icon: 'shield-check' }
   ],
   features: [
-    'Drag-and-drop and multi-file upload for JPEG, PNG, and WebP photos (up to 25 MB each)',
+    'Drag-and-drop and multi-file upload for JPEG, PNG, APNG, WebP, GIF, BMP, SVG, TIFF, AVIF, HEIC, JXL, ICO, and Camera RAW (DNG, CR2, CR3, NEF, ARW, RAF, ORF, RW2, PEF, SRW) up to 100 MB each',
     'Plain-language metadata grouping: Camera & Device, Exposure, Date & Time, Image Info, Location, Software, and Other',
     'Automatic GPS location detection with latitude, longitude, altitude, warning alert, and OpenStreetMap link',
     'Searchable full technical tag table for inspecting raw EXIF, XMP, IPTC, and chunk details',
-    'Lossless metadata segment removal without re-encoding image pixels',
+    'Lossless metadata segment removal without re-encoding image pixels (plus optional clean JPEG preview export for RAW)',
     'Choose between "Remove all metadata" or "Remove location only"',
     'Option to keep ICC color profile and orientation',
     'Automatic post-clean verification before offering single-file or batch ZIP downloads'
   ],
   howTo: [
-    'Drag and drop one or more JPEG, PNG, or WebP photos, or click Select Photos.',
+    'Drag and drop photos (JPEG, PNG, WebP, GIF, SVG, TIFF, AVIF, HEIC, RAW, and more), or click Select files.',
     'Review the plain-language summary, location warnings, or searchable All Tags table.',
-    'Choose "Remove all metadata" or "Remove location only", and whether to keep the color profile.',
+    'Choose "Remove all metadata" or "Remove location only", and whether to keep the color profile and orientation.',
     'Click Remove Metadata to verify and download your clean photo or ZIP archive.'
   ],
   faqs: [
@@ -80,7 +80,7 @@ export const PHOTO_METADATA_MANIFEST: ToolRegistryItem = {
     {
       id: 'lossless',
       question: 'Does removing metadata reduce image quality?',
-      answer: 'No. By default, metadata segments and chunks are removed directly at the binary level without decoding or re-encoding the image pixels.'
+      answer: 'No. By default, metadata segments, chunks, boxes, and tags are removed directly at the binary level without decoding or re-encoding the image pixels.'
     },
     {
       id: 'verification',
@@ -90,7 +90,7 @@ export const PHOTO_METADATA_MANIFEST: ToolRegistryItem = {
     {
       id: 'formats',
       question: 'Which image formats and file sizes are supported?',
-      answer: 'JPEG (.jpg, .jpeg), PNG (.png), and WebP (.webp) files up to 25 MB per file are supported.'
+      answer: 'JPEG, PNG, APNG, WebP, GIF, BMP, SVG, TIFF, AVIF, HEIC/HEIF, JPEG XL (JXL), ICO/CUR, and Camera RAW (DNG, CR2, CR3, NEF, ARW, RAF, ORF, RW2, PEF, SRW) up to 100 MB per file are supported.'
     }
   ],
   related: ['image-compressor', 'image-converter', 'passport-photo', 'file-converter'],

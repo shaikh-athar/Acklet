@@ -16,6 +16,7 @@ import {
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { TsIconComponent } from '@acklet/tool-shell';
 import { MetadataRotatingHeadingComponent } from '../rotating-heading/metadata-rotating-heading.component';
+import { FILE_PICKER_ACCEPT } from '../../engine/binary-reader.util';
 import {
   PHOTO_METADATA_HERO_LINES,
   POPULAR_METADATA_TASK_GROUPS,
@@ -39,9 +40,9 @@ import {
         #fileInput
         type="file"
         multiple
-        accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+        [attr.accept]="fileAccept"
         class="sr-only"
-        aria-label="Choose JPEG, PNG, or WebP photos"
+        aria-label="Choose photos to inspect and clean"
         (change)="onFileInputChange($event)"
       />
 
@@ -161,7 +162,7 @@ import {
         </div>
 
         <p class="pm-hero-subtitle">
-        Works with PNG, JPG, WebP, AVIF, HEIC and other.
+        Works with JPEG, PNG, APNG, WebP, GIF, BMP, SVG, TIFF, AVIF, HEIC, JXL, ICO &amp; RAW.
         </p>
       </div>
 
@@ -207,7 +208,7 @@ import {
       @if (isDragOver()) {
         <div class="pm-landing-drop-overlay" aria-hidden="true">
           <ts-icon name="upload-cloud" [size]="30" />
-          <span>Drop JPEG, PNG, or WebP photos to inspect &amp; clean</span>
+          <span>Drop photos (JPEG, PNG, WebP, GIF, SVG, TIFF, AVIF, HEIC, RAW) to inspect &amp; clean</span>
         </div>
       }
     </div>
@@ -674,6 +675,7 @@ export class MetadataUploadLandingComponent implements OnInit, OnDestroy {
 
   readonly heroLines = PHOTO_METADATA_HERO_LINES;
   readonly popularGroups = POPULAR_METADATA_TASK_GROUPS;
+  readonly fileAccept = FILE_PICKER_ACCEPT;
 
   private readonly platformId = inject(PLATFORM_ID);
   private groupTimerId: ReturnType<typeof setInterval> | null = null;

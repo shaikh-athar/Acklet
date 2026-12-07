@@ -7,7 +7,7 @@
     #workspaceFileInput
     type="file"
     multiple
-    accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+    [attr.accept]="fileAccept"
     class="sr-only"
     aria-hidden="true"
     tabindex="-1"
@@ -121,7 +121,7 @@
                       } @else if (!item.parsed.hasHiddenMetadata) {
                         <span>No hidden data</span>
                       } @else {
-                        <span>{{ item.parsed.format | uppercase }}</span>
+                        <span>{{ item.parsed.formatLabel || (item.parsed.format | uppercase) }}</span>
                       }
                     </span>
                   </div>
@@ -247,6 +247,7 @@
       [isPackagingZip]="state.isPackagingZip()"
       [options]="state.options()"
       (downloadSingle)="state.downloadSingle($event)"
+      (downloadCleanPreview)="state.downloadRawCleanPreview($event)"
       (downloadZip)="state.downloadAllAsZip()"
       (backToInput)="state.goToInputScreen()"
       (startOver)="state.clearAll()"

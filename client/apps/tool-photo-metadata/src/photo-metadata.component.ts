@@ -15,6 +15,7 @@ import {
   ToolToastComponent,
   FileTransferService,
 } from '@acklet/tool-shell';
+import { ACCEPTED_IMAGE_MIMES, FILE_PICKER_ACCEPT } from './engine/binary-reader.util';
 import { PhotoMetadataStateService } from './services/photo-metadata-state.service';
 import { MetadataUploadLandingComponent } from './components/upload-landing/metadata-upload-landing.component';
 import { MetadataReviewComponent } from './components/metadata-review/metadata-review.component';
@@ -47,6 +48,7 @@ import { PopularMetadataTaskChip } from './config/hero-lines.config';
   styleUrls: ['./photo-metadata.component.css'],
 })
 export class PhotoMetadataComponent {
+  readonly fileAccept = FILE_PICKER_ACCEPT;
   readonly state = inject(PhotoMetadataStateService);
   private readonly fileTransfer = inject(FileTransferService);
 
@@ -81,19 +83,18 @@ export class PhotoMetadataComponent {
       const clipItems = await navigator.clipboard.read();
       const files: File[] = [];
       for (const item of clipItems) {
-        const imgType = item.types.find((t) =>
-          t === 'image/jpeg' || t === 'image/png' || t === 'image/webp'
-        );
+        const imgType = item.types.find((t) => ACCEPTED_IMAGE_MIMES.has(t.toLowerCase()));
         if (imgType) {
           const blob = await item.getType(imgType);
-          const ext = imgType === 'image/jpeg' ? 'jpg' : imgType === 'image/png' ? 'png' : 'webp';
+          const rawSub = imgType.split('/')[1]?.split('+')[0] || 'png';
+          const ext = rawSub === 'jpeg' ? 'jpg' : rawSub;
           files.push(new File([blob], `pasted-photo.${ext}`, { type: imgType }));
         }
       }
       if (files.length > 0) {
         await this.handleIncomingFiles(files);
       } else {
-        this.state.showToast('No JPEG, PNG, or WebP image found in clipboard.', 'warning');
+        this.state.showToast('No supported image found in clipboard.', 'warning');
       }
     } catch {
       this.state.showToast('Press Ctrl+V (or ⌘V) to paste an image from your clipboard.', 'info');

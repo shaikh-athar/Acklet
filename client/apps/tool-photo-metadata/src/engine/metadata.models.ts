@@ -1,6 +1,19 @@
 // apps/tool-photo-metadata/src/engine/metadata.models.ts
 
-export type SupportedImageFormat = 'jpeg' | 'png' | 'webp';
+export type SupportedImageFormat =
+  | 'jpeg'
+  | 'png'
+  | 'apng'
+  | 'webp'
+  | 'gif'
+  | 'bmp'
+  | 'svg'
+  | 'tiff'
+  | 'avif'
+  | 'heic'
+  | 'jxl'
+  | 'ico'
+  | 'raw';
 
 export type MetadataGroup =
   | 'Camera & Device'
@@ -32,6 +45,14 @@ export type MetadataSource =
   | 'JPEG Segment'
   | 'PNG Chunk'
   | 'WebP Chunk'
+  | 'GIF Extension'
+  | 'BMP Header'
+  | 'SVG Metadata'
+  | 'TIFF IFD'
+  | 'ISOBMFF Box'
+  | 'JXL Box'
+  | 'ICO Entry'
+  | 'RAW Container'
   | 'ICC Profile';
 
 export interface MetadataTag {
@@ -66,6 +87,8 @@ export interface SegmentInfo {
 
 export interface ParsedMetadataResult {
   format: SupportedImageFormat;
+  formatLabel?: string;
+  isProprietaryRaw?: boolean;
   width: number;
   height: number;
   tags: MetadataTag[];

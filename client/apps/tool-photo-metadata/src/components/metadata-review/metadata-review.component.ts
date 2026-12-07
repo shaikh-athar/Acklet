@@ -56,8 +56,8 @@ const GROUP_ICONS: Record<MetadataGroup, string> = {
         <header class="pm-card-header">
           <div class="pm-photo-identity">
             <div class="pm-photo-thumb-wrap">
-              @if (photo.previewUrl) {
-                <img [src]="photo.previewUrl" [alt]="photo.fileName" class="pm-photo-thumb" />
+              @if (photo.previewUrl && !failedPreviewIds().has(photo.id)) {
+                <img [src]="photo.previewUrl" [alt]="photo.fileName" class="pm-photo-thumb" (error)="markPreviewFailed(photo.id)" />
               } @else {
                 <ts-icon name="image" [size]="22" />
               }
@@ -67,7 +67,7 @@ const GROUP_ICONS: Record<MetadataGroup, string> = {
               <div class="pm-photo-title-row">
                 <h3 class="pm-photo-name" [title]="photo.fileName">{{ photo.fileName }}</h3>
                 <span hlmBadge variant="secondary" class="pm-fmt-badge">
-                  {{ photo.parsed.format | uppercase }}
+                  {{ photo.parsed.formatLabel || (photo.parsed.format | uppercase) }}
                 </span>
 
                 @if (photo.parsed.gps) {
@@ -230,7 +230,7 @@ const GROUP_ICONS: Record<MetadataGroup, string> = {
                   </div>
                   <h4 class="pm-no-meta-title">No hidden data found</h4>
                   <p class="pm-no-meta-desc">
-                    This {{ photo.parsed.format | uppercase }} image doesn't carry hidden camera, date, location, XMP, IPTC, or comment metadata.
+                    This {{ photo.parsed.formatLabel || (photo.parsed.format | uppercase) }} image doesn't carry hidden camera, date, location, XMP, IPTC, or comment metadata.
                   </p>
                   <div class="pm-clean-facts-row">
                     @if (photo.parsed.width > 0 && photo.parsed.height > 0) {
@@ -1279,6 +1279,15 @@ export class MetadataReviewComponent implements AfterViewInit, OnDestroy {
   readonly indicatorLeft = signal<number>(3);
   readonly indicatorWidth = signal<number>(0);
   readonly indicatorReady = signal<boolean>(false);
+  readonly failedPreviewIds = signal<Set<string>>(new Set());
+
+  markPreviewFailed(id: string): void {
+    this.failedPreviewIds.update((prev) => {
+      const next = new Set(prev);
+      next.add(id);
+      return next;
+    });
+  }
 
   private resizeObserver?: ResizeObserver;
 

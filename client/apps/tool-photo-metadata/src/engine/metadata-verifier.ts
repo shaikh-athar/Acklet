@@ -16,6 +16,15 @@ import {
   readUint32BE,
   readUint32LE,
 } from './binary-reader.util';
+import {
+  verifyBmp,
+  verifyGif,
+  verifyIco,
+  verifySvg,
+} from './gif-bmp-svg-ico-metadata.handler';
+import { verifyTiffContainer } from './tiff-container-metadata.handler';
+import { verifyIsobmff } from './isobmff-metadata.handler';
+import { verifyRaw } from './raw-metadata.handler';
 
 const XMP_LOCATION_RE =
   /(exif:GPS[A-Za-z0-9_]*|photoshop:(?:City|State|Country)|Iptc4xmpCore:(?:Location|CountryCode)|Iptc4xmpExt:(?:LocationShown|LocationCreated|Location))/i;
@@ -28,9 +37,10 @@ const XMP_LOCATION_RE =
 export async function verifyCleanedOutput(
   cleanedBytes: Uint8Array,
   expectedFormat: SupportedImageFormat,
-  options: RemovalOptions
+  options: RemovalOptions,
+  fileName?: string
 ): Promise<VerificationResult> {
-  const detected = detectImageFormat(cleanedBytes);
+  const detected = detectImageFormat(cleanedBytes, fileName);
   if (detected !== expectedFormat) {
     return {
       passed: false,
@@ -49,9 +59,26 @@ export async function verifyCleanedOutput(
     case 'jpeg':
       return verifyJpeg(cleanedBytes, options);
     case 'png':
+    case 'apng':
       return verifyPng(cleanedBytes, options);
     case 'webp':
       return verifyWebp(cleanedBytes, options);
+    case 'gif':
+      return verifyGif(cleanedBytes, options);
+    case 'bmp':
+      return verifyBmp(cleanedBytes, options);
+    case 'svg':
+      return verifySvg(cleanedBytes, options);
+    case 'tiff':
+      return verifyTiffContainer(cleanedBytes, options);
+    case 'avif':
+    case 'heic':
+    case 'jxl':
+      return verifyIsobmff(cleanedBytes, expectedFormat, options);
+    case 'ico':
+      return verifyIco(cleanedBytes, options);
+    case 'raw':
+      return verifyRaw(cleanedBytes, fileName, options);
   }
 }
 

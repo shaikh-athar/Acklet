@@ -1,6 +1,6 @@
 # Photo Metadata Viewer & Remover (`tool-photo-metadata`)
 
-Client-side, lossless metadata viewer and cleaner for JPEG, PNG, and WebP photos in the Acklet Tools Suite.
+Client-side, lossless metadata viewer and cleaner for JPEG, PNG, APNG, WebP, GIF, BMP, SVG, TIFF, AVIF, HEIC/HEIF, JXL, ICO/CUR, and Camera RAW (DNG, CR2, CR3, NEF, ARW, RAF, ORF, RW2, PEF, SRW) files in the Acklet Tools Suite.
 
 - Full Documentation: [docs/photo-metadata.md](../../../docs/photo-metadata.md)
 - Tool Manifest: [photo-metadata.manifest.ts](../../packages/tool-registry/src/manifests/photo-metadata.manifest.ts)

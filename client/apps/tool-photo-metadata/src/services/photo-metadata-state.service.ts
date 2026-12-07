@@ -8,12 +8,18 @@ import {
   RemovalOptions,
 } from '../engine/metadata.models';
 import {
+  ACCEPTED_IMAGE_MIMES,
   MAX_FILE_SIZE_BYTES,
   detectImageFormat,
   formatByteSize,
   isSupportedExtension,
 } from '../engine/binary-reader.util';
-import { cleanAndVerifyPhoto, inspectPhotoBytes } from '../engine/metadata-engine';
+import {
+  cleanAndVerifyPhoto,
+  exportCleanJpegPreviewFromRaw,
+  inspectPhotoBytes,
+} from '../engine/metadata-engine';
+import { buildSafePreviewUrl } from '../engine/preview-decoder.util';
 import { PopularMetadataTaskChip } from '../config/hero-lines.config';
 import { ReviewTab } from '../components/metadata-review/metadata-review.component';
 
@@ -139,35 +145,28 @@ export class PhotoMetadataStateService {
         }
         if (file.size > MAX_FILE_SIZE_BYTES) {
           errors.push(
-            `"${file.name}" (${formatByteSize(file.size)}) exceeds the 25 MB limit.`
+            `"${file.name}" (${formatByteSize(file.size)}) exceeds the 100 MB limit.`
           );
           continue;
         }
 
         const extOk = isSupportedExtension(file.name);
-        const mimeOk =
-          file.type === 'image/jpeg' ||
-          file.type === 'image/jpg' ||
-          file.type === 'image/png' ||
-          file.type === 'image/webp';
+        const mimeOk = ACCEPTED_IMAGE_MIMES.has(file.type.toLowerCase());
 
         const buffer = await file.arrayBuffer();
         const bytes = new Uint8Array(buffer);
-        const detectedFormat = detectImageFormat(bytes);
+        const detectedFormat = detectImageFormat(bytes, file.name);
 
         if (!detectedFormat || (!extOk && !mimeOk)) {
           errors.push(
-            `"${file.name}" is not a supported JPEG, PNG, or WebP image.`
+            `"${file.name}" is not a supported image format (JPEG, PNG, APNG, WebP, GIF, BMP, SVG, TIFF, AVIF, HEIC, JXL, ICO, or Camera RAW).`
           );
           continue;
         }
 
         try {
-          const parsed = await inspectPhotoBytes(bytes, detectedFormat);
-          const previewUrl =
-            typeof URL !== 'undefined' && URL.createObjectURL
-              ? URL.createObjectURL(file)
-              : '';
+          const parsed = await inspectPhotoBytes(bytes, detectedFormat, file.name);
+          const previewUrl = buildSafePreviewUrl(file, bytes, detectedFormat);
 
           added.push({
             id: `pm-${++this.idCounter}-${Date.now()}`,
@@ -215,7 +214,7 @@ export class PhotoMetadataStateService {
 
   removeItem(id: string): void {
     const target = this.items().find((i) => i.id === id);
-    if (target?.previewUrl && typeof URL !== 'undefined') {
+    if (target?.previewUrl?.startsWith('blob:') && typeof URL !== 'undefined') {
       URL.revokeObjectURL(target.previewUrl);
     }
     this.items.update((prev) => prev.filter((i) => i.id !== id));
@@ -232,7 +231,7 @@ export class PhotoMetadataStateService {
 
   clearAll(): void {
     for (const item of this.items()) {
-      if (item.previewUrl && typeof URL !== 'undefined') {
+      if (item.previewUrl?.startsWith('blob:') && typeof URL !== 'undefined') {
         URL.revokeObjectURL(item.previewUrl);
       }
     }
@@ -353,6 +352,25 @@ export class PhotoMetadataStateService {
       return;
     }
     this.triggerBlobDownload(result.cleanedBlob, result.outputFileName);
+  }
+
+  async downloadRawCleanPreview(item: PhotoMetadataItem): Promise<void> {
+    if (item.parsed.format !== 'raw') return;
+    try {
+      const res = await exportCleanJpegPreviewFromRaw(
+        item.originalBytes,
+        item.fileName,
+        this.options()
+      );
+      if (!res || !res.verification.passed) {
+        this.showToast('No clean JPEG preview stream available in this RAW file.', 'warning');
+        return;
+      }
+      this.triggerBlobDownload(res.cleanedBlob, res.outputFileName);
+      this.showToast(`Downloaded clean JPEG preview "${res.outputFileName}"`, 'success');
+    } catch {
+      this.showToast('Unable to extract clean JPEG preview from this RAW file.', 'error');
+    }
   }
 
   async downloadAllAsZip(): Promise<void> {
