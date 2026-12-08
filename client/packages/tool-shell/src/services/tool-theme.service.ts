@@ -173,12 +173,20 @@ export class ToolThemeService {
     return TOOL_ACCENT_PRESETS.find(p => p.id === acc) || TOOL_ACCENT_PRESETS[0];
   });
 
+  private readStorage(key: string): string | null {
+    try {
+      return typeof window !== 'undefined' && window.localStorage ? window.localStorage.getItem(key) : null;
+    } catch {
+      return null;
+    }
+  }
+
   constructor() {
     if (typeof window !== 'undefined') {
       const urlTheme = new URLSearchParams(window.location.search).get('theme') as ThemeMode | null;
       const savedTheme = (urlTheme === 'light' || urlTheme === 'dark' || urlTheme === 'system')
         ? urlTheme
-        : ((localStorage.getItem(this.THEME_KEY) as ThemeMode) || 'dark');
+        : ((this.readStorage(this.THEME_KEY) as ThemeMode) || 'dark');
       this.currentTheme.set(savedTheme);
       this.resolveEffectiveTheme();
 
@@ -209,14 +217,14 @@ export class ToolThemeService {
         this.currentBackground.set('soft-mesh');
       }
 
-      const savedTransparency = localStorage.getItem(this.TRANSPARENCY_KEY) === 'true';
+      const savedTransparency = this.readStorage(this.TRANSPARENCY_KEY) === 'true';
       this.reduceTransparency.set(savedTransparency);
 
       const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const savedMotion = localStorage.getItem(this.MOTION_KEY);
+      const savedMotion = this.readStorage(this.MOTION_KEY);
       this.reduceMotion.set(savedMotion !== null ? savedMotion === 'true' : prefersReducedMotion);
 
-      const savedPointerGlow = localStorage.getItem(this.POINTER_GLOW_KEY);
+      const savedPointerGlow = this.readStorage(this.POINTER_GLOW_KEY);
       this.pointerGlowEnabled.set(savedPointerGlow !== null ? savedPointerGlow === 'true' : true);
 
       // Listen for system preference changes
@@ -227,7 +235,7 @@ export class ToolThemeService {
       });
 
       window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', (e) => {
-        if (localStorage.getItem(this.MOTION_KEY) === null) {
+        if (this.readStorage(this.MOTION_KEY) === null) {
           this.reduceMotion.set(e.matches);
         }
       });

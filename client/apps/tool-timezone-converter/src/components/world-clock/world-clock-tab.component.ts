@@ -18,6 +18,7 @@ import { TimeFormatMode, WorldClockCardData } from '../../models/timezone.models
 import { buildWorldClockCard } from '../../services/timezone-engine';
 import { computeSunTimesForZone } from '../../services/timezone-extras';
 import { ZonePickerComponent } from '../zone-picker/zone-picker.component';
+import { TimezoneBadgeComponent } from '../tz-badge/tz-badge.component';
 
 @Component({
   selector: 'app-world-clock-tab',
@@ -30,6 +31,7 @@ import { ZonePickerComponent } from '../zone-picker/zone-picker.component';
     HlmTooltipImports,
     TsIconComponent,
     ZonePickerComponent,
+    TimezoneBadgeComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -65,16 +67,17 @@ import { ZonePickerComponent } from '../zone-picker/zone-picker.component';
             <p hlmEmptyDescription>Add a time zone to follow its live local clock.</p>
           </div>
           <div hlmEmptyContent>
-            <button
-              type="button"
-              hlmBtn
-              variant="default"
-              size="sm"
-              (click)="addZone.emit('America/New_York')"
-            >
-              <ts-icon name="plus" [size]="15" />
-              <span>Add New York</span>
-            </button>
+            <app-zone-picker
+              mode="add"
+              buttonLabel="Add clock"
+              align="left"
+              [excludedZoneIds]="zones()"
+              [format]="format()"
+              [nowMs]="nowMs()"
+              ariaLabel="Add clock"
+              tooltip="Add a city or IANA time zone"
+              (zoneSelected)="addZone.emit($event)"
+            />
           </div>
         </div>
       } @else {
@@ -85,15 +88,12 @@ import { ZonePickerComponent } from '../zone-picker/zone-picker.component';
                 <div class="wc-zone-meta">
                   <div class="wc-city-row">
                     <h4 class="wc-city">{{ card.city }}</h4>
-                    <span
-                      class="wc-daynight-pill"
-                      [class.is-day]="card.isDaytime"
-                      [class.is-night]="!card.isDaytime"
-                      [hlmTooltip]="card.isDaytime ? 'Daytime (06:00–17:59 local)' : 'Nighttime (18:00–05:59 local)'"
-                    >
-                      <ts-icon [name]="card.isDaytime ? 'sun' : 'moon'" [size]="13" />
-                      <span>{{ card.isDaytime ? 'Day' : 'Night' }}</span>
-                    </span>
+                    <app-tz-badge
+                      [label]="card.isDaytime ? 'Day' : 'Night'"
+                      [variant]="card.isDaytime ? 'day' : 'night'"
+                      [icon]="card.isDaytime ? 'sun' : 'moon'"
+                      [tooltip]="card.isDaytime ? 'Daytime (06:00–17:59 local)' : 'Nighttime (18:00–05:59 local)'"
+                    />
                   </div>
                   <span class="wc-zone-id">{{ card.zoneId }}</span>
                 </div>
@@ -103,7 +103,7 @@ import { ZonePickerComponent } from '../zone-picker/zone-picker.component';
                     type="button"
                     class="wc-icon-btn"
                     [disabled]="isFirst"
-                    [hlmTooltip]="'Move ' + card.city + ' earlier'"
+                    [hlmTooltip]="isFirst ? '' : 'Move ' + card.city + ' earlier'"
                     [attr.aria-label]="'Move ' + card.city + ' earlier'"
                     (click)="moveZone.emit({ fromIndex: idx, toIndex: idx - 1 })"
                   >
@@ -113,7 +113,7 @@ import { ZonePickerComponent } from '../zone-picker/zone-picker.component';
                     type="button"
                     class="wc-icon-btn"
                     [disabled]="isLast"
-                    [hlmTooltip]="'Move ' + card.city + ' later'"
+                    [hlmTooltip]="isLast ? '' : 'Move ' + card.city + ' later'"
                     [attr.aria-label]="'Move ' + card.city + ' later'"
                     (click)="moveZone.emit({ fromIndex: idx, toIndex: idx + 1 })"
                   >
@@ -137,10 +137,8 @@ import { ZonePickerComponent } from '../zone-picker/zone-picker.component';
               </div>
 
               <!-- Day / Night Sunrise-Sunset Bar -->
-              <div
-                class="wc-sun-section"
-                [attr.aria-label]="'Daylight progress: Sunrise ' + card.sunriseLabel + ', Sunset ' + card.sunsetLabel"
-              >
+              <div class="wc-sun-section">
+                <span class="sr-only">Daylight progress: Sunrise {{ card.sunriseLabel }}, Sunset {{ card.sunsetLabel }}</span>
                 <div class="wc-sun-track">
                   @if (!card.isPolarNight) {
                     <div
@@ -152,7 +150,7 @@ import { ZonePickerComponent } from '../zone-picker/zone-picker.component';
                   <div
                     class="wc-sun-now-dot"
                     [style.left.%]="card.nowPct"
-                    [hlmTooltip]="'Current local position (' + card.liveTime + ')'"
+                    [hlmTooltip]="'Current local time (' + card.liveTime + ')'"
                   ></div>
                 </div>
                 <div class="wc-sun-labels">
@@ -163,14 +161,24 @@ import { ZonePickerComponent } from '../zone-picker/zone-picker.component';
 
               <div class="wc-footer">
                 <div class="wc-badges">
-                  <span hlmBadge variant="secondary">{{ card.abbreviation }} · {{ card.offsetLabel }}</span>
+                  <app-tz-badge
+                    [label]="card.abbreviation"
+                    variant="neutral"
+                    [tooltip]="card.offsetLabel"
+                  />
                   @if (card.isDst) {
-                    <span hlmBadge variant="outline" class="wc-dst-badge" hlmTooltip="Daylight Saving Time active">
-                      DST
-                    </span>
+                    <app-tz-badge
+                      label="DST"
+                      variant="accent"
+                      tooltip="Daylight Saving Time active"
+                    />
                   }
                 </div>
-                <span class="wc-diff">{{ card.diffFromUserLabel }}</span>
+                @if (card.diffFromUserLabel === 'Your zone') {
+                  <app-tz-badge label="Your zone" variant="accent" />
+                } @else {
+                  <span class="wc-diff">{{ card.diffFromUserLabel }}</span>
+                }
               </div>
             </article>
           }
@@ -196,14 +204,14 @@ import { ZonePickerComponent } from '../zone-picker/zone-picker.component';
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 16px;
       flex-wrap: wrap;
     }
 
     .wc-header-text {
       display: flex;
       flex-direction: column;
-      gap: 2px;
+      gap: 4px;
       min-width: 0;
     }
 
@@ -221,7 +229,7 @@ import { ZonePickerComponent } from '../zone-picker/zone-picker.component';
     }
 
     .wc-empty {
-      padding: 36px 16px;
+      padding: 32px 16px;
       border-radius: var(--ts-radius-card, 20px);
       background: var(--ts-surface-raised);
       border: 1px solid var(--border);
@@ -229,8 +237,9 @@ import { ZonePickerComponent } from '../zone-picker/zone-picker.component';
 
     .wc-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
-      gap: 14px;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      align-items: stretch;
       min-width: 0;
     }
 
@@ -242,7 +251,8 @@ import { ZonePickerComponent } from '../zone-picker/zone-picker.component';
       padding: 16px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 16px;
+      height: 100%;
       min-width: 0;
     }
 
@@ -256,8 +266,9 @@ import { ZonePickerComponent } from '../zone-picker/zone-picker.component';
     .wc-zone-meta {
       display: flex;
       flex-direction: column;
-      gap: 2px;
+      gap: 4px;
       min-width: 0;
+      flex: 1 1 auto;
     }
 
     .wc-city-row {
@@ -282,29 +293,6 @@ import { ZonePickerComponent } from '../zone-picker/zone-picker.component';
       white-space: nowrap;
     }
 
-    .wc-daynight-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      padding: 2px 8px;
-      border-radius: 9999px;
-      font-size: 11.5px;
-      font-weight: 600;
-      border: 1px solid var(--border);
-    }
-
-    .wc-daynight-pill.is-day {
-      background: var(--warning-soft);
-      border-color: var(--warning-border);
-      color: var(--text);
-    }
-
-    .wc-daynight-pill.is-night {
-      background: var(--accent-soft);
-      border-color: var(--accent-border);
-      color: var(--accent-strong, var(--accent));
-    }
-
     .wc-card-actions {
       display: inline-flex;
       align-items: center;
@@ -316,14 +304,14 @@ import { ZonePickerComponent } from '../zone-picker/zone-picker.component';
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 30px;
-      height: 30px;
+      width: 32px;
+      height: 32px;
       border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--ts-surface-inset);
+      border: none;
+      background: color-mix(in srgb, var(--text) 5%, var(--ts-surface-raised));
       color: var(--text-2);
       cursor: pointer;
-      transition: background-color 140ms ease, color 140ms ease;
+      transition: background-color 140ms ease, color 140ms ease, opacity 140ms ease;
     }
 
     .wc-icon-btn:hover:not(:disabled) {
@@ -332,25 +320,28 @@ import { ZonePickerComponent } from '../zone-picker/zone-picker.component';
     }
 
     .wc-icon-btn:disabled {
+      background: transparent;
+      color: var(--text-3);
       opacity: 0.35;
       cursor: not-allowed;
+      pointer-events: none;
     }
 
     .wc-icon-btn.is-danger:hover:not(:disabled) {
       color: var(--danger);
-      border-color: var(--danger-border);
       background: var(--danger-soft);
     }
 
     .wc-icon-btn:focus-visible {
       outline: 2px solid var(--accent);
       outline-offset: 2px;
+      box-shadow: none;
     }
 
     .wc-time-row {
       display: flex;
       flex-direction: column;
-      gap: 2px;
+      gap: 4px;
     }
 
     .wc-time {
@@ -371,7 +362,7 @@ import { ZonePickerComponent } from '../zone-picker/zone-picker.component';
     .wc-sun-section {
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 8px;
     }
 
     .wc-sun-track {
@@ -379,8 +370,8 @@ import { ZonePickerComponent } from '../zone-picker/zone-picker.component';
       height: 8px;
       width: 100%;
       border-radius: 9999px;
-      background: var(--ts-surface-inset);
-      border: 1px solid var(--border);
+      background: color-mix(in srgb, var(--text) 7%, var(--ts-surface-raised));
+      border: none;
       overflow: visible;
     }
 
@@ -389,21 +380,18 @@ import { ZonePickerComponent } from '../zone-picker/zone-picker.component';
       top: 0;
       bottom: 0;
       border-radius: 9999px;
-      background: linear-gradient(90deg, var(--warning-soft), var(--accent-soft), var(--warning-soft));
-      border-left: 2px solid var(--warning);
-      border-right: 2px solid var(--accent-strong, var(--accent));
+      background: color-mix(in srgb, var(--accent) 26%, transparent);
     }
 
     .wc-sun-now-dot {
       position: absolute;
       top: 50%;
-      width: 10px;
-      height: 10px;
+      width: 12px;
+      height: 12px;
       border-radius: 9999px;
       transform: translate(-50%, -50%);
-      background: var(--text);
+      background: var(--accent);
       border: 2px solid var(--ts-surface-raised);
-      box-shadow: 0 0 0 1px var(--accent);
       z-index: 2;
     }
 
@@ -423,28 +411,34 @@ import { ZonePickerComponent } from '../zone-picker/zone-picker.component';
       justify-content: space-between;
       gap: 8px;
       flex-wrap: wrap;
-      padding-top: 10px;
-      border-top: 1px solid var(--border);
+      margin-top: auto;
+      padding-top: 8px;
     }
 
     .wc-badges {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
       flex-wrap: wrap;
-    }
-
-    .wc-dst-badge {
-      color: var(--accent-strong, var(--accent));
-      border-color: var(--accent-border);
-      background: var(--accent-soft);
     }
 
     .wc-diff {
       font-size: 12px;
       font-weight: 600;
-      color: var(--accent-strong, var(--accent));
+      color: var(--text-2);
       font-variant-numeric: tabular-nums;
+    }
+
+    @media (max-width: 1199px) {
+      .wc-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 959px) {
+      .wc-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
     }
 
     @media (max-width: 639px) {

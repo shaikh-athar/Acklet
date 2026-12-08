@@ -49,6 +49,7 @@ import {
 import { ZonePickerComponent } from './zone-picker/zone-picker.component';
 import { WorldClockTabComponent } from './world-clock/world-clock-tab.component';
 import { MeetingPlannerTabComponent } from './meeting-planner/meeting-planner-tab.component';
+import { TimezoneBadgeComponent } from './tz-badge/tz-badge.component';
 
 export type TimezoneTabId = 'convert' | 'clock' | 'planner';
 
@@ -69,6 +70,7 @@ export type TimezoneTabId = 'convert' | 'clock' | 'planner';
     ZonePickerComponent,
     WorldClockTabComponent,
     MeetingPlannerTabComponent,
+    TimezoneBadgeComponent,
   ],
   templateUrl: './timezone-converter.component.html',
   styleUrls: ['./timezone-converter.component.css'],
@@ -291,12 +293,23 @@ export class TimezoneConverterComponent implements OnInit {
     }
 
     this.naturalError.set(null);
-    if (parsed.sourceZone) this.sourceZone.set(parsed.sourceZone);
+    const previousSource = this.sourceZone();
+    const nextSource = parsed.sourceZone ?? previousSource;
+    if (parsed.sourceZone) {
+      this.sourceZone.set(parsed.sourceZone);
+    }
     if (parsed.date) this.selectedDate.set(parsed.date);
     if (parsed.time24) this.selectedTime.set(parsed.time24);
-    if (parsed.targetZone && !this.targetZones().includes(parsed.targetZone)) {
-      this.targetZones.set([parsed.targetZone, ...this.targetZones()]);
+
+    let nextTargets = [...this.targetZones()];
+    if (parsed.sourceZone && parsed.sourceZone !== previousSource && nextTargets.includes(parsed.sourceZone)) {
+      nextTargets = nextTargets.map((z) => (z === parsed.sourceZone ? previousSource : z));
     }
+    nextTargets = nextTargets.filter((z, idx, arr) => z !== nextSource && arr.indexOf(z) === idx);
+    if (parsed.targetZone && parsed.targetZone !== nextSource) {
+      nextTargets = [parsed.targetZone, ...nextTargets.filter((z) => z !== parsed.targetZone)];
+    }
+    this.targetZones.set(nextTargets);
     this.persistState();
     if (parsed.summary) {
       this.statusAnnouncement.set(`Applied: ${parsed.summary}`);
@@ -359,6 +372,15 @@ export class TimezoneConverterComponent implements OnInit {
 
   // ── Tab 1: Convert Actions ────────────────────────────────────
   onSourceZoneChange(zoneId: string): void {
+    const previousSource = this.sourceZone();
+    if (zoneId === previousSource) return;
+    const currentTargets = this.targetZones();
+    if (currentTargets.includes(zoneId)) {
+      const updated = currentTargets
+        .map((z) => (z === zoneId ? previousSource : z))
+        .filter((z, idx, arr) => z !== zoneId && arr.indexOf(z) === idx);
+      this.targetZones.set(updated);
+    }
     this.sourceZone.set(zoneId);
     this.persistState();
   }

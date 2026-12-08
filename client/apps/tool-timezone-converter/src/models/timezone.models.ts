@@ -103,6 +103,7 @@ export interface OverlapWindowZoneDetail {
   timeRange: string;
   dayDeltaLabel: string;
   offsetLabel: string;
+  abbreviation?: string;
 }
 
 export interface OverlapWindow {
