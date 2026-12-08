@@ -6,6 +6,7 @@ import {
   convertToTargetZone,
   formatMinutesDifference,
   formatOffsetLabel,
+  getZoneAbbreviation,
   getZoneCatalog,
   getZoneOffsetMinutes,
   parseDateTimeStrings,
@@ -246,6 +247,19 @@ describe('timezone-engine', () => {
     expect(plan.bestWindow!.baseTimeRange).toBe('09:00 – 12:30');
     const ist = plan.bestWindow!.zoneDetails.find((z) => z.zoneId === 'Asia/Kolkata');
     expect(ist?.timeRange).toBe('14:30 – 18:00');
+  });
+
+  it('returns standard zone abbreviations with DST sensitivity and UTC offset fallback', () => {
+    const winterMs = Date.UTC(2026, 0, 15, 12, 0, 0);
+    const summerMs = Date.UTC(2026, 6, 15, 12, 0, 0);
+
+    expect(getZoneAbbreviation(winterMs, 'Asia/Kolkata')).toBe('IST');
+    expect(getZoneAbbreviation(winterMs, 'Asia/Tokyo')).toBe('JST');
+    expect(getZoneAbbreviation(winterMs, 'America/New_York')).toBe('EST');
+    expect(getZoneAbbreviation(summerMs, 'America/New_York')).toBe('EDT');
+    expect(getZoneAbbreviation(winterMs, 'Europe/London')).toBe('GMT');
+    expect(getZoneAbbreviation(summerMs, 'Europe/London')).toBe('BST');
+    expect(getZoneAbbreviation(winterMs, 'Pacific/Kiritimati')).toBe('UTC+14');
   });
 
   it('reports best partial match when three zones have zero 100% overlap', () => {

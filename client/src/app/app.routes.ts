@@ -158,6 +158,7 @@ export const routes: Routes = [
     title: 'Time Zone Converter — Acklet'
   },
   { path: 'tools/timezone', redirectTo: 'tools/timezone-converter', pathMatch: 'full' },
+  {
     path: 'devicestudio',
     loadComponent: () => import('../../apps/tool-device-studio/src/app/app.component').then(m => m.AppComponent),
     title: 'Device Studio — Hardware & Network Diagnostics | Acklet',
@@ -233,6 +234,7 @@ export const routes: Routes = [
     title: 'PDF Compress — Make PDFs Smaller | Acklet'
   },
   { path: 'compress-pdf', redirectTo: 'pdf-compress', pathMatch: 'full' },
+  {
     path: 'passport-photo',
     loadComponent: () => import('../../apps/tool-passport-photo/src/app/app.component').then(m => m.AppComponent),
     title: 'Passport & ID Photo Resizer — Acklet'

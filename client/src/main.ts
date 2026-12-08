@@ -2,7 +2,11 @@ import { bootstrapApplication } from '@angular/platform-browser';
 import { isToolsHubHostname, extractToolSlugFromHostname } from '@acklet/shared';
 
 // Clear any stale static-data cache so all data is fetched live from the server
-['acklet:repos', 'acklet:tools', 'acklet:store', 'acklet:collections'].forEach(k => localStorage.removeItem(k));
+try {
+  ['acklet:repos', 'acklet:tools', 'acklet:store', 'acklet:collections'].forEach(k => localStorage.removeItem(k));
+} catch {
+  // Ignore blocked storage in restricted browser contexts
+}
 
 const hostname = typeof window !== 'undefined' ? window.location.hostname : '';
 const pathname = typeof window !== 'undefined' ? window.location.pathname.toLowerCase().replace(/\/+$/, '') : '';
@@ -17,20 +21,27 @@ const isFileConverterPath = pathname === '/file-converter' || pathname === '/con
 const isImageConverterPath = pathname === '/image-converter' || pathname === '/img-converter' || pathname.startsWith('/tools/image-converter') || pathname.startsWith('/tools/img-converter');
 const isImageCompressorPath = pathname === '/image-compressor' || pathname === '/img-compressor' || pathname === '/imagecompressor' || pathname.startsWith('/tools/image-compressor') || pathname.startsWith('/tools/img-compressor') || pathname.startsWith('/tools/imagecompressor');
 const COLOR_STUDIO_MODULE_PATHS = ['/color-picker', '/image-extractor', '/gradient-generator', '/contrast-checker', '/palette-generator', '/vision-simulator', '/picker', '/extractor', '/gradient', '/contrast', '/palette', '/simulator'];
-const isColorStudioPath = pathname === '/colorstudio' || pathname === '/color-studio' || pathname.startsWith('/colorstudio/') || pathname.startsWith('/color-studio/') || pathname.startsWith('/tools/colorstudio') || pathname.startsWith('/tools/color-studio') || COLOR_STUDIO_MODULE_PATHS.some(p => pathname === p || pathname.startsWith(p + '/'));
-const isTimezonePath = pathname === '/timezone-converter' || pathname === '/timezone' || pathname === '/tz' || pathname.startsWith('/tools/timezone-converter') || pathname.startsWith('/tools/timezone');
-const validQueryTools = ['clipboard', 'qr', 'qr-generator', 'barcode', 'barcode-generator', 'datalens', 'data-lens', 'json-formatter', 'urlshortener', 'short', 'temp-email', 'temp-mail', 'tempmail', 'file-converter', 'converter', 'image-converter', 'img-converter', 'colorstudio', 'color-studio', 'timezone-converter', 'timezone', 'tz'];
 const isColorStudioPath = pathname === '/colorstudio' || pathname === '/color-studio' || pathname.startsWith('/colorstudio/') || pathname.startsWith('/color-studio/') || pathname.startsWith('/tools/colorstudio') || pathname.startsWith('/tools/color-studio') || COLOR_STUDIO_MODULE_PATHS.some((p: string) => pathname === p || pathname.startsWith(p + '/'));
+const isTimezonePath = pathname === '/timezone-converter' || pathname === '/timezone' || pathname === '/tz' || pathname.startsWith('/tools/timezone-converter') || pathname.startsWith('/tools/timezone');
 const DEVICE_STUDIO_MODULE_PATHS = ['/webcam', '/webcam-test', '/microphone', '/mic-test', '/microphone-test', '/speaker', '/speaker-test', '/audio-test', '/speed', '/speed-test', '/ip', '/ip-lookup', '/ip-checker', '/screen', '/screen-test', '/screenshare-test'];
 const isDeviceStudioPath = pathname === '/devicestudio' || pathname === '/device-studio' || pathname.startsWith('/devicestudio/') || pathname.startsWith('/device-studio/') || pathname.startsWith('/tools/devicestudio') || pathname.startsWith('/tools/device-studio') || DEVICE_STUDIO_MODULE_PATHS.some(p => pathname === p || pathname.startsWith(p + '/'));
 const isWatermarkPath = pathname === '/watermark-remover' || pathname === '/watermark' || pathname.startsWith('/tools/watermark-remover') || pathname.startsWith('/tools/watermark');
 const isPdfMergePath = pathname === '/pdf-merge' || pathname === '/merge-pdf' || pathname.startsWith('/tools/pdf-merge');
 const isPdfSplitPath = pathname === '/pdf-split' || pathname === '/split-pdf' || pathname.startsWith('/tools/pdf-split');
 const isPdfCompressPath = pathname === '/pdf-compress' || pathname === '/compress-pdf' || pathname.startsWith('/tools/pdf-compress');
-const validQueryTools = ['clipboard', 'qr', 'qr-generator', 'barcode', 'barcode-generator', 'datalens', 'data-lens', 'json-formatter', 'urlshortener', 'short', 'temp-email', 'temp-mail', 'tempmail', 'file-converter', 'converter', 'image-converter', 'img-converter', 'image-compressor', 'img-compressor', 'imagecompressor', 'colorstudio', 'color-studio', 'devicestudio', 'device-studio', 'watermark-remover', 'watermark', 'pdf-merge', 'pdf-split', 'pdf-compress'];
 const isPassportPhotoPath = pathname === '/passport-photo' || pathname === '/passport' || pathname === '/passport-resizer' || pathname.startsWith('/tools/passport-photo') || pathname.startsWith('/tools/passport');
 const isPhotoMetadataPath = pathname === '/photo-metadata' || pathname === '/metadata-remover' || pathname === '/exif-remover' || pathname.startsWith('/tools/photo-metadata') || pathname.startsWith('/tools/metadata-remover') || pathname.startsWith('/tools/exif-remover');
-const validQueryTools = ['clipboard', 'qr', 'qr-generator', 'barcode', 'barcode-generator', 'datalens', 'data-lens', 'json-formatter', 'urlshortener', 'short', 'temp-email', 'temp-mail', 'tempmail', 'file-converter', 'converter', 'image-converter', 'img-converter', 'image-compressor', 'img-compressor', 'imagecompressor', 'colorstudio', 'color-studio', 'devicestudio', 'device-studio', 'watermark-remover', 'watermark', 'passport-photo', 'passport', 'passport-resizer', 'photo-metadata', 'metadata-remover', 'exif-remover'];
+const validQueryTools = [
+  'clipboard', 'qr', 'qr-generator', 'barcode', 'barcode-generator',
+  'datalens', 'data-lens', 'json-formatter', 'urlshortener', 'short',
+  'temp-email', 'temp-mail', 'tempmail', 'file-converter', 'converter',
+  'image-converter', 'img-converter', 'image-compressor', 'img-compressor', 'imagecompressor',
+  'colorstudio', 'color-studio', 'timezone-converter', 'timezone', 'tz',
+  'devicestudio', 'device-studio', 'watermark-remover', 'watermark',
+  'pdf-merge', 'pdf-split', 'pdf-compress',
+  'passport-photo', 'passport', 'passport-resizer',
+  'photo-metadata', 'metadata-remover', 'exif-remover',
+];
 const toolSlug = extractToolSlugFromHostname(hostname) || (queryTool && validQueryTools.includes(queryTool) ? queryTool : null);
 
 if (isToolsHubHostname(hostname) || queryTool === 'hub' || queryTool === 'tools') {
@@ -168,6 +179,14 @@ if (isToolsHubHostname(hostname) || queryTool === 'hub' || queryTool === 'tools'
   // Bootstrap Time Zone Converter tool (apps/tool-timezone-converter)
   Promise.all([
     import('../apps/tool-timezone-converter/src/app/app.component'),
+    import('@angular/common/http')
+  ])
+    .then(([{ AppComponent }, { provideHttpClient, withFetch }]) => {
+      return bootstrapApplication(AppComponent, {
+        providers: [provideHttpClient(withFetch())]
+      });
+    })
+    .catch((err) => console.error('[Tool Time Zone Converter Bootstrap Error]', err));
 } else if (toolSlug === 'devicestudio' || toolSlug === 'device-studio' || isDeviceStudioPath) {
   // Bootstrap Device Studio tool (apps/tool-device-studio)
   Promise.all([
@@ -208,6 +227,14 @@ if (isToolsHubHostname(hostname) || queryTool === 'hub' || queryTool === 'tools'
   // Bootstrap dedicated PDF tool (apps/tool-pdf resolves active tool from subdomain/route/query)
   Promise.all([
     import('../apps/tool-pdf/src/app/app.component'),
+    import('@angular/common/http')
+  ])
+    .then(([{ AppComponent }, { provideHttpClient, withFetch }]) => {
+      return bootstrapApplication(AppComponent, {
+        providers: [provideHttpClient(withFetch())]
+      });
+    })
+    .catch((err) => console.error('[Tool PDF Bootstrap Error]', err));
 } else if (toolSlug === 'passport-photo' || toolSlug === 'passport' || toolSlug === 'passport-resizer' || isPassportPhotoPath) {
   // Bootstrap Passport Photo Resizer tool (apps/tool-passport-photo)
   Promise.all([
@@ -219,7 +246,6 @@ if (isToolsHubHostname(hostname) || queryTool === 'hub' || queryTool === 'tools'
         providers: [provideHttpClient(withFetch())]
       });
     })
-    .catch((err) => console.error('[Tool PDF Bootstrap Error]', err));
     .catch((err) => console.error('[Tool Passport Photo Bootstrap Error]', err));
 } else if (toolSlug === 'photo-metadata' || toolSlug === 'metadata-remover' || toolSlug === 'exif-remover' || isPhotoMetadataPath) {
   // Bootstrap Photo Metadata Viewer & Remover tool (apps/tool-photo-metadata)
@@ -232,7 +258,6 @@ if (isToolsHubHostname(hostname) || queryTool === 'hub' || queryTool === 'tools'
         providers: [provideHttpClient(withFetch())]
       });
     })
-    .catch((err) => console.error('[Tool Time Zone Converter Bootstrap Error]', err));
     .catch((err) => console.error('[Tool Photo Metadata Bootstrap Error]', err));
 } else {
   // Bootstrap Acklet Portal (default)

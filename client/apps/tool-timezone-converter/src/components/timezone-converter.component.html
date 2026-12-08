@@ -19,22 +19,12 @@
       <div class="tzc-local-pill" [hlmTooltip]="'Your detected system time zone: ' + userLocalZone()">
         <ts-icon name="globe" [size]="14" class="tzc-local-icon" />
         <span class="tzc-local-label">You: {{ userLocalInfo().city }}</span>
-        <span class="tzc-local-offset">{{ userLocalInfo().offsetLabel }}</span>
+        <app-tz-badge
+          [label]="userLocalInfo().abbreviation"
+          variant="accent"
+          [tooltip]="userLocalInfo().offsetLabel"
+        />
       </div>
-
-      <button
-        type="button"
-        hlmBtn
-        variant="outline"
-        size="sm"
-        class="tzc-share-btn"
-        [hlmTooltip]="'Copy shareable link with current zones and time (Shortcut: L)'"
-        aria-label="Share link"
-        (click)="copyShareLink()"
-      >
-        <ts-icon [name]="copiedShareLink() ? 'check' : 'share-2'" [size]="14" />
-        <span>{{ copiedShareLink() ? 'Link copied' : 'Share' }}</span>
-      </button>
 
       <div class="tzc-format-toggle" role="group" aria-label="Time format">
         <button
@@ -64,430 +54,440 @@
   <!-- Three-Tab Workbench -->
   <hlm-tabs [tab]="activeTab()" (tabChange)="onTabChange($event)" class="tzc-tabs">
     <div class="tzc-tablist-scroll">
-      <hlm-tabs-list variant="segmented" aria-label="Time zone views" class="tzc-tabs-list">
+      <hlm-tabs-list variant="underline" aria-label="Time zone views" class="tzc-tabs-list">
         <button
           type="button"
           hlmTabsTrigger
           triggerFor="convert"
-          variant="segmented"
+          variant="underline"
           class="tzc-tab-trigger"
           [hlmTooltip]="'Convert a date and time across zones'"
         >
-          <ts-icon name="arrow-left-right" [size]="14" />
-          <span>Convert</span>
+          <ts-icon name="arrow-left-right" [size]="15" class="tzc-tab-icon" />
+          <span class="tzc-tab-label">Convert</span>
         </button>
         <button
           type="button"
           hlmTabsTrigger
           triggerFor="clock"
-          variant="segmented"
+          variant="underline"
           class="tzc-tab-trigger"
           [hlmTooltip]="'Live world clocks with day/night indicators'"
         >
-          <ts-icon name="globe" [size]="14" />
-          <span>World Clock</span>
+          <ts-icon name="globe" [size]="15" class="tzc-tab-icon" />
+          <span class="tzc-tab-label">World Clock</span>
           <span class="tzc-tab-count">{{ worldClockZones().length }}</span>
         </button>
         <button
           type="button"
           hlmTabsTrigger
           triggerFor="planner"
-          variant="segmented"
+          variant="underline"
           class="tzc-tab-trigger"
           [hlmTooltip]="'Find overlapping meeting hours across zones'"
         >
-          <ts-icon name="calendar" [size]="14" />
-          <span>Meeting Planner</span>
+          <ts-icon name="calendar" [size]="15" class="tzc-tab-icon" />
+          <span class="tzc-tab-label">Meeting Planner</span>
           <span class="tzc-tab-count">{{ plannerParticipants().length }}</span>
         </button>
       </hlm-tabs-list>
     </div>
 
     <!-- TAB 1: CONVERT -->
-    <hlm-tabs-content contentFor="convert">
-      <div class="tzc-convert-bar">
-        <p class="tzc-tab-hint">
-          Pick a source date, time, and zone to convert across multiple IANA time zones with automatic DST.
-        </p>
+    <hlm-tabs-content contentFor="convert" class="tzc-tabs-content">
+      @if (activeTab() === 'convert') {
+        <div class="tzc-tab-panel">
+          <div class="tzc-convert-bar">
+            <p class="tzc-tab-hint">
+              Pick a source date, time, and zone to convert across multiple IANA time zones with automatic DST.
+            </p>
 
-        <span
-          class="tzc-shortcut-hint"
-          hlmTooltip="Keyboard shortcuts: 1–3 switch tabs, S swaps zones, N sets current time, T toggles 12h/24h, L copies link"
-          tabindex="0"
-          aria-label="Keyboard shortcuts: 1 to 3 switch tabs, S swaps zones, N sets current time, T toggles 12h or 24h, L copies link"
-        >
-          Shortcuts: 1–3 · S · N · T · L
-        </span>
-      </div>
-
-      <!-- Natural Language Quick Input -->
-      <form class="tzc-nl-form" (ngSubmit)="applyNaturalQuery()">
-        <div class="tzc-nl-input-wrap">
-          <ts-icon name="sparkles" [size]="15" class="tzc-nl-icon" />
-          <input
-            type="text"
-            hlmInput
-            class="tzc-nl-input"
-            [ngModel]="naturalQuery()"
-            (ngModelChange)="naturalQuery.set($event); naturalError.set(null)"
-            name="naturalQuery"
-            placeholder='Quick input: e.g. "3pm tomorrow in Tokyo" or "10:30 am IST to London"'
-            aria-label="Natural language time expression"
-            autocomplete="off"
-          />
-          @if (naturalQuery()) {
-            <button
-              type="button"
-              class="tzc-nl-clear"
-              aria-label="Clear quick input"
-              (click)="clearNaturalQuery()"
+            <span
+              class="tzc-shortcut-hint"
+              hlmTooltip="Keyboard shortcuts: 1–3 switch tabs, S swaps zones, N sets current time, T toggles 12h/24h, L copies link"
+              tabindex="0"
+              aria-label="Keyboard shortcuts: 1 to 3 switch tabs, S swaps zones, N sets current time, T toggles 12h or 24h, L copies link"
             >
-              <ts-icon name="x" [size]="14" />
-            </button>
-          }
-        </div>
-        <button
-          type="submit"
-          hlmBtn
-          variant="default"
-          size="sm"
-          class="tzc-nl-submit"
-          [hlmTooltip]="'Parse expression into date, time, and zone'"
-        >
-          <span>Parse</span>
-        </button>
-      </form>
-
-      @if (naturalError()) {
-        <p class="tzc-nl-error" role="alert">{{ naturalError() }}</p>
-      }
-
-      <div class="tzc-grid">
-        <!-- Left Card: Source Zone & Date/Time Input -->
-        <section class="tzc-card tzc-source-card" aria-labelledby="source-heading">
-          <div class="tzc-card-header">
-            <div class="tzc-card-heading-wrap">
-              <h3 id="source-heading" class="tzc-card-title">From</h3>
-              <span hlmBadge variant="secondary" class="tzc-abbr-badge">
-                {{ sourceLiveInfo().abbreviation }} · {{ sourceLiveInfo().offsetLabel }}
-              </span>
-              @if (sourceLiveInfo().isDst) {
-                <span hlmBadge variant="outline" class="tzc-dst-badge" hlmTooltip="Daylight Saving Time currently active">
-                  DST
-                </span>
-              }
-            </div>
-
-            <button
-              type="button"
-              hlmBtn
-              variant="outline"
-              size="sm"
-              class="tzc-swap-btn"
-              [disabled]="targetZones().length === 0"
-              [hlmTooltip]="targetZones().length === 0 ? 'Add a target zone to swap' : 'Swap source and first target zone'"
-              aria-label="Swap source and first target zone"
-              (click)="swapWithTarget()"
-            >
-              <ts-icon name="arrow-left-right" [size]="15" />
-              <span>Swap</span>
-            </button>
+              Shortcuts: 1–3 · S · N · T · L
+            </span>
           </div>
 
-          <div class="tzc-field">
-            <label class="tzc-label" for="source-zone-picker">Source time zone</label>
-            <app-zone-picker
-              id="source-zone-picker"
-              mode="select"
-              [selectedZoneId]="sourceZone()"
-              [format]="timeFormat()"
-              [nowMs]="nowMs()"
-              ariaLabel="Source time zone"
-              tooltip="Search and change source time zone"
-              (zoneSelected)="onSourceZoneChange($event)"
-            />
-          </div>
-
-          <div class="tzc-live-strip">
-            <div class="tzc-live-left">
-              <span class="tzc-live-dot" aria-hidden="true"></span>
-              <span class="tzc-live-label">Live now</span>
-              <span class="tzc-live-time">{{ sourceLiveInfo().liveTime }}</span>
-              <span class="tzc-live-date">{{ sourceLiveInfo().liveDate }}</span>
-            </div>
-            <span class="tzc-live-diff">{{ sourceLiveInfo().diffFromUser }}</span>
-          </div>
-
-          <div class="tzc-datetime-row">
-            <div class="tzc-field">
-              <label class="tzc-label" for="tzc-date-input">
-                <ts-icon name="calendar" [size]="14" />
-                <span>Date</span>
-              </label>
+          <!-- Natural Language Quick Input -->
+          <form class="tzc-nl-form" (ngSubmit)="applyNaturalQuery()">
+            <div class="tzc-nl-input-wrap">
+              <ts-icon name="sparkles" [size]="15" class="tzc-nl-icon" />
               <input
-                #dateInput
-                id="tzc-date-input"
-                type="date"
+                type="text"
                 hlmInput
-                class="tzc-input"
-                [ngModel]="selectedDate()"
-                (ngModelChange)="selectedDate.set($event)"
-                aria-label="Source date"
-                [attr.aria-invalid]="!sourceResolution().valid"
+                class="tzc-nl-input"
+                [ngModel]="naturalQuery()"
+                (ngModelChange)="naturalQuery.set($event); naturalError.set(null)"
+                name="naturalQuery"
+                placeholder='Quick input: e.g. "3pm tomorrow in Tokyo" or "10:30 am IST to London"'
+                aria-label="Natural language time expression"
+                autocomplete="off"
               />
-            </div>
-
-            <div class="tzc-field">
-              <label class="tzc-label" for="tzc-time-input">
-                <ts-icon name="clock" [size]="14" />
-                <span>Time</span>
-              </label>
-              <input
-                #timeInput
-                id="tzc-time-input"
-                type="time"
-                hlmInput
-                class="tzc-input"
-                [ngModel]="selectedTime()"
-                (ngModelChange)="selectedTime.set($event)"
-                aria-label="Source time"
-                [attr.aria-invalid]="!sourceResolution().valid"
-              />
-            </div>
-          </div>
-
-          <div class="tzc-source-actions">
-            <button
-              type="button"
-              hlmBtn
-              variant="outline"
-              size="sm"
-              [hlmTooltip]="'Set date and time to right now in ' + sourceLiveInfo().city"
-              (click)="setToNow()"
-            >
-              <ts-icon name="clock" [size]="14" />
-              <span>Use current time</span>
-            </button>
-
-            @if (selectedDate() || selectedTime()) {
-              <button
-                type="button"
-                hlmBtn
-                variant="ghost"
-                size="sm"
-                [hlmTooltip]="'Clear date and time inputs'"
-                (click)="clearDateOrTime()"
-              >
-                <ts-icon name="x" [size]="14" />
-                <span>Clear</span>
-              </button>
-            }
-          </div>
-
-          @if (!sourceResolution().valid) {
-            <div hlmAlert variant="destructive" class="tzc-alert">
-              <ts-icon name="alert-circle" [size]="16" class="tzc-alert-icon" />
-              <div class="tzc-alert-body">
-                <h5 hlmAlertTitle>Invalid input</h5>
-                <p hlmAlertDescription>{{ sourceResolution().error }}</p>
-              </div>
-            </div>
-          } @else if (sourceResolution().dstStatus !== 'normal' && sourceResolution().dstNotice) {
-            <div hlmAlert variant="info" class="tzc-alert">
-              <ts-icon name="alert-circle" [size]="16" class="tzc-alert-icon" />
-              <div class="tzc-alert-body">
-                <h5 hlmAlertTitle>DST transition notice</h5>
-                <p hlmAlertDescription>{{ sourceResolution().dstNotice }}</p>
-              </div>
-            </div>
-          }
-        </section>
-
-        <!-- Right Card: Target Zones & Converted Results -->
-        <section class="tzc-card tzc-targets-card" aria-labelledby="targets-heading">
-          <div class="tzc-card-header">
-            <div class="tzc-card-heading-wrap">
-              <h3 id="targets-heading" class="tzc-card-title">To</h3>
-              <span hlmBadge variant="secondary">{{ targetZones().length }}</span>
-            </div>
-
-            <div class="tzc-targets-toolbar">
-              @if (convertedTargets().length > 1) {
+              @if (naturalQuery()) {
                 <button
                   type="button"
-                  hlmBtn
-                  variant="ghost"
-                  size="sm"
-                  [hlmTooltip]="'Copy all converted times'"
-                  aria-label="Copy all converted times"
-                  (click)="copyAllResults()"
+                  class="tzc-nl-clear"
+                  aria-label="Clear quick input"
+                  (click)="clearNaturalQuery()"
                 >
-                  <ts-icon [name]="copiedAll() ? 'check' : 'copy'" [size]="14" />
-                  <span>{{ copiedAll() ? 'Copied all' : 'Copy all' }}</span>
+                  <ts-icon name="x" [size]="14" />
                 </button>
               }
-
-              <app-zone-picker
-                mode="add"
-                buttonLabel="Add zone"
-                align="right"
-                [excludedZoneIds]="excludedTargetIds()"
-                [format]="timeFormat()"
-                [nowMs]="nowMs()"
-                ariaLabel="Add target time zone"
-                tooltip="Add another target time zone"
-                (zoneSelected)="onAddTargetZone($event)"
-              />
             </div>
-          </div>
+            <button
+              type="submit"
+              hlmBtn
+              variant="default"
+              size="sm"
+              class="tzc-nl-submit"
+              [hlmTooltip]="'Parse expression into date, time, and zone'"
+            >
+              <span>Parse</span>
+            </button>
+          </form>
 
-          @if (targetZones().length === 0) {
-            <div hlmEmpty class="tzc-empty-state">
-              <div hlmEmptyHeader>
-                <div hlmEmptyMedia variant="icon">
-                  <ts-icon name="globe" [size]="22" />
+          @if (naturalError()) {
+            <p class="tzc-nl-error" role="alert">{{ naturalError() }}</p>
+          }
+
+          <div class="tzc-grid">
+            <!-- Left Card: Source Zone & Date/Time Input -->
+            <section class="tzc-card tzc-source-card" aria-labelledby="source-heading">
+              <div class="tzc-card-header">
+                <div class="tzc-card-heading-wrap">
+                  <h3 id="source-heading" class="tzc-card-title">From</h3>
+                  <app-tz-badge
+                    [label]="sourceLiveInfo().abbreviation"
+                    variant="neutral"
+                    [tooltip]="sourceLiveInfo().offsetLabel"
+                  />
+                  @if (sourceLiveInfo().isDst) {
+                    <app-tz-badge
+                      label="DST"
+                      variant="accent"
+                      tooltip="Daylight Saving Time currently active"
+                    />
+                  }
                 </div>
-                <h4 hlmEmptyTitle>No target time zones</h4>
-                <p hlmEmptyDescription>Add a city or IANA zone to see the converted time.</p>
-              </div>
-              <div hlmEmptyContent>
+
                 <button
                   type="button"
                   hlmBtn
-                  variant="default"
+                  variant="outline"
                   size="sm"
-                  (click)="addSuggestedTarget('Asia/Tokyo')"
+                  [disabled]="targetZones().length === 0"
+                  [hlmTooltip]="targetZones().length === 0 ? 'Add a target zone to swap' : 'Swap source and first target zone'"
+                  aria-label="Swap source and first target zone"
+                  (click)="swapWithTarget()"
                 >
-                  <ts-icon name="plus" [size]="15" />
-                  <span>Add Tokyo</span>
+                  <ts-icon name="arrow-left-right" [size]="15" />
+                  <span>Swap</span>
                 </button>
               </div>
-            </div>
-          } @else if (!sourceResolution().valid) {
-            <div class="tzc-invalid-placeholder">
-              <ts-icon name="alert-circle" [size]="20" />
-              <span>Enter a valid source date and time to view converted results.</span>
-            </div>
-          } @else {
-            <div class="tzc-results-list">
-              @for (item of convertedTargets(); track item.zoneId) {
-                <article class="tzc-result-item" [attr.aria-label]="item.city + ' converted time'">
-                  <div class="tzc-result-top">
-                    <div class="tzc-result-zone">
-                      <div class="tzc-result-city-row">
-                        <span class="tzc-result-city">{{ item.city }}</span>
-                        <span hlmBadge variant="secondary" class="tzc-abbr-badge">
-                          {{ item.abbreviation }} · {{ item.offsetLabel }}
-                        </span>
-                        @if (item.isDst) {
-                          <span hlmBadge variant="outline" class="tzc-dst-badge" hlmTooltip="Daylight Saving Time active on selected date">
-                            DST
-                          </span>
-                        }
-                      </div>
-                      <span class="tzc-result-id">{{ item.zoneId }}</span>
-                    </div>
 
-                    <div class="tzc-result-actions">
-                      <button
-                        type="button"
-                        class="tzc-icon-btn"
-                        [hlmTooltip]="'Swap ' + item.city + ' with source'"
-                        [attr.aria-label]="'Swap ' + item.city + ' with source'"
-                        (click)="swapWithTarget(item.zoneId)"
-                      >
-                        <ts-icon name="arrow-left-right" [size]="15" />
-                      </button>
+              <div class="tzc-field">
+                <label class="tzc-label" for="source-zone-picker">Source time zone</label>
+                <app-zone-picker
+                  id="source-zone-picker"
+                  mode="select"
+                  [selectedZoneId]="sourceZone()"
+                  [format]="timeFormat()"
+                  [nowMs]="nowMs()"
+                  ariaLabel="Source time zone"
+                  tooltip="Search and change source time zone"
+                  (zoneSelected)="onSourceZoneChange($event)"
+                />
+              </div>
 
-                      <button
-                        type="button"
-                        class="tzc-copy-btn"
-                        [class.is-copied]="copiedZoneId() === item.zoneId"
-                        [hlmTooltip]="'Copy exact result text'"
-                        [attr.aria-label]="'Copy ' + item.city + ' result'"
-                        (click)="copyResult(item)"
-                      >
-                        <ts-icon [name]="copiedZoneId() === item.zoneId ? 'check' : 'copy'" [size]="14" />
-                        <span>{{ copiedZoneId() === item.zoneId ? 'Copied' : 'Copy' }}</span>
-                      </button>
+              <div class="tzc-live-strip">
+                <div class="tzc-live-left">
+                  <span class="tzc-live-dot" aria-hidden="true"></span>
+                  <span class="tzc-live-label">Live now</span>
+                  <span class="tzc-live-time">{{ sourceLiveInfo().liveTime }}</span>
+                  <span class="tzc-live-date">{{ sourceLiveInfo().liveDate }}</span>
+                </div>
+                <span class="tzc-live-diff">{{ sourceLiveInfo().diffFromUser }}</span>
+              </div>
 
-                      <button
-                        type="button"
-                        class="tzc-icon-btn is-danger"
-                        [hlmTooltip]="'Remove ' + item.city"
-                        [attr.aria-label]="'Remove ' + item.city"
-                        (click)="removeTargetZone(item.zoneId)"
-                      >
-                        <ts-icon name="trash-2" [size]="15" />
-                      </button>
-                    </div>
+              <div class="tzc-datetime-row">
+                <div class="tzc-field">
+                  <label class="tzc-label" for="tzc-date-input">
+                    <ts-icon name="calendar" [size]="14" />
+                    <span>Date</span>
+                  </label>
+                  <input
+                    #dateInput
+                    id="tzc-date-input"
+                    type="date"
+                    hlmInput
+                    class="tzc-input"
+                    [ngModel]="selectedDate()"
+                    (ngModelChange)="selectedDate.set($event)"
+                    aria-label="Source date"
+                    [attr.aria-invalid]="!sourceResolution().valid"
+                  />
+                </div>
+
+                <div class="tzc-field">
+                  <label class="tzc-label" for="tzc-time-input">
+                    <ts-icon name="clock" [size]="14" />
+                    <span>Time</span>
+                  </label>
+                  <input
+                    #timeInput
+                    id="tzc-time-input"
+                    type="time"
+                    hlmInput
+                    class="tzc-input"
+                    [ngModel]="selectedTime()"
+                    (ngModelChange)="selectedTime.set($event)"
+                    aria-label="Source time"
+                    [attr.aria-invalid]="!sourceResolution().valid"
+                  />
+                </div>
+              </div>
+
+              <div class="tzc-source-actions">
+                <button
+                  type="button"
+                  hlmBtn
+                  variant="outline"
+                  size="sm"
+                  [hlmTooltip]="'Set date and time to right now in ' + sourceLiveInfo().city"
+                  (click)="setToNow()"
+                >
+                  <ts-icon name="clock" [size]="14" />
+                  <span>Use current time</span>
+                </button>
+
+                @if (selectedDate() || selectedTime()) {
+                  <button
+                    type="button"
+                    hlmBtn
+                    variant="outline"
+                    size="sm"
+                    [hlmTooltip]="'Clear date and time inputs'"
+                    (click)="clearDateOrTime()"
+                  >
+                    <ts-icon name="x" [size]="14" />
+                    <span>Clear</span>
+                  </button>
+                }
+              </div>
+
+              @if (!sourceResolution().valid) {
+                <div hlmAlert variant="destructive" class="tzc-alert">
+                  <ts-icon name="alert-circle" [size]="16" class="tzc-alert-icon" />
+                  <div class="tzc-alert-body">
+                    <h5 hlmAlertTitle>Invalid input</h5>
+                    <p hlmAlertDescription>{{ sourceResolution().error }}</p>
                   </div>
-
-                  <div class="tzc-result-main">
-                    <div class="tzc-result-time">{{ item.formattedTime }}</div>
-                    <div class="tzc-result-date-group">
-                      <span class="tzc-result-date">{{ item.formattedWeekday }}, {{ item.formattedDate }}</span>
-                      <span
-                        class="tzc-day-delta"
-                        [class.is-shifted]="item.dayDelta !== 0"
-                      >
-                        {{ item.dayDeltaLabel }}
-                      </span>
-                    </div>
+                </div>
+              } @else if (sourceResolution().dstStatus !== 'normal' && sourceResolution().dstNotice) {
+                <div hlmAlert variant="info" class="tzc-alert">
+                  <ts-icon name="alert-circle" [size]="16" class="tzc-alert-icon" />
+                  <div class="tzc-alert-body">
+                    <h5 hlmAlertTitle>DST transition notice</h5>
+                    <p hlmAlertDescription>{{ sourceResolution().dstNotice }}</p>
                   </div>
-
-                  <div class="tzc-result-meta">
-                    <span class="tzc-meta-chip">
-                      <ts-icon name="clock" [size]="12" />
-                      <span>Live: {{ item.liveTimeFormatted }}</span>
-                    </span>
-                    <span class="tzc-meta-chip">
-                      <span>From source: {{ item.diffFromSourceLabel }}</span>
-                    </span>
-                    <span class="tzc-meta-chip">
-                      <span>From you: {{ item.diffFromUserLabel }}</span>
-                    </span>
-                  </div>
-
-                  <div class="tzc-copy-preview" [title]="item.copyText">
-                    {{ item.copyText }}
-                  </div>
-                </article>
+                </div>
               }
-            </div>
-          }
-        </section>
-      </div>
+            </section>
+
+            <!-- Right Card: Target Zones & Converted Results -->
+            <section class="tzc-card tzc-targets-card" aria-labelledby="targets-heading">
+              <div class="tzc-card-header">
+                <div class="tzc-card-heading-wrap">
+                  <h3 id="targets-heading" class="tzc-card-title">To</h3>
+                  <app-tz-badge [label]="'' + targetZones().length" variant="neutral" />
+                </div>
+
+                <div class="tzc-targets-toolbar">
+                  @if (convertedTargets().length > 1) {
+                    <button
+                      type="button"
+                      hlmBtn
+                      variant="outline"
+                      size="sm"
+                      [hlmTooltip]="'Copy all converted times'"
+                      aria-label="Copy all converted times"
+                      (click)="copyAllResults()"
+                    >
+                      <ts-icon [name]="copiedAll() ? 'check' : 'copy'" [size]="14" />
+                      <span>{{ copiedAll() ? 'Copied all' : 'Copy all' }}</span>
+                    </button>
+                  }
+
+                  <app-zone-picker
+                    mode="add"
+                    buttonLabel="Add zone"
+                    align="right"
+                    [excludedZoneIds]="excludedTargetIds()"
+                    [format]="timeFormat()"
+                    [nowMs]="nowMs()"
+                    ariaLabel="Add target time zone"
+                    tooltip="Add another target time zone"
+                    (zoneSelected)="onAddTargetZone($event)"
+                  />
+                </div>
+              </div>
+
+              @if (targetZones().length === 0) {
+                <div hlmEmpty class="tzc-empty-state">
+                  <div hlmEmptyHeader>
+                    <div hlmEmptyMedia variant="icon">
+                      <ts-icon name="globe" [size]="22" />
+                    </div>
+                    <h4 hlmEmptyTitle>No target time zones</h4>
+                    <p hlmEmptyDescription>Add a city or IANA zone to see the converted time.</p>
+                  </div>
+                  <div hlmEmptyContent>
+                    <button
+                      type="button"
+                      hlmBtn
+                      variant="outline"
+                      size="sm"
+                      (click)="addSuggestedTarget('Asia/Tokyo')"
+                    >
+                      <ts-icon name="plus" [size]="15" />
+                      <span>Add Tokyo</span>
+                    </button>
+                  </div>
+                </div>
+              } @else if (!sourceResolution().valid) {
+                <div class="tzc-invalid-placeholder">
+                  <ts-icon name="alert-circle" [size]="20" />
+                  <span>Enter a valid source date and time to view converted results.</span>
+                </div>
+              } @else {
+                <div class="tzc-results-list">
+                  @for (item of convertedTargets(); track item.zoneId) {
+                    <article class="tzc-result-item" [attr.aria-label]="item.city + ' converted time'">
+                      <div class="tzc-result-top">
+                        <div class="tzc-result-zone">
+                          <div class="tzc-result-city-row">
+                            <span class="tzc-result-city">{{ item.city }}</span>
+                            <app-tz-badge
+                              [label]="item.abbreviation"
+                              variant="neutral"
+                              [tooltip]="item.offsetLabel"
+                            />
+                            @if (item.isDst) {
+                              <app-tz-badge
+                                label="DST"
+                                variant="accent"
+                                tooltip="Daylight Saving Time active on selected date"
+                              />
+                            }
+                          </div>
+                          <span class="tzc-result-id">{{ item.zoneId }} · {{ item.offsetLabel }}</span>
+                        </div>
+
+                        <div class="tzc-result-actions">
+                          <button
+                            type="button"
+                            class="tzc-icon-btn"
+                            [hlmTooltip]="'Swap ' + item.city + ' with source'"
+                            [attr.aria-label]="'Swap ' + item.city + ' with source'"
+                            (click)="swapWithTarget(item.zoneId)"
+                          >
+                            <ts-icon name="arrow-left-right" [size]="15" />
+                          </button>
+
+                          <button
+                            type="button"
+                            hlmBtn
+                            variant="outline"
+                            size="sm"
+                            [class.is-copied-btn]="copiedZoneId() === item.zoneId"
+                            [hlmTooltip]="'Copy formatted time'"
+                            [attr.aria-label]="'Copy ' + item.city + ' result'"
+                            (click)="copyResult(item)"
+                          >
+                            <ts-icon [name]="copiedZoneId() === item.zoneId ? 'check' : 'copy'" [size]="14" />
+                            <span>{{ copiedZoneId() === item.zoneId ? 'Copied' : 'Copy' }}</span>
+                          </button>
+
+                          <button
+                            type="button"
+                            class="tzc-icon-btn is-danger"
+                            [hlmTooltip]="'Remove ' + item.city"
+                            [attr.aria-label]="'Remove ' + item.city"
+                            (click)="removeTargetZone(item.zoneId)"
+                          >
+                            <ts-icon name="trash-2" [size]="15" />
+                          </button>
+                        </div>
+                      </div>
+
+                      <div class="tzc-result-main">
+                        <div class="tzc-result-time">{{ item.formattedTime }}</div>
+                        <div class="tzc-result-date-group">
+                          <span class="tzc-result-date">{{ item.formattedWeekday }}, {{ item.formattedDate }}</span>
+                          <app-tz-badge
+                            [label]="item.dayDeltaLabel"
+                            [variant]="item.dayDelta !== 0 ? 'shifted' : 'neutral'"
+                          />
+                        </div>
+                      </div>
+
+                      <div class="tzc-result-meta">
+                        <span>From source: {{ item.diffFromSourceLabel }}</span>
+                        <span aria-hidden="true">·</span>
+                        <span>From you: {{ item.diffFromUserLabel }}</span>
+                        <span aria-hidden="true">·</span>
+                        <span>Live: {{ item.liveTimeFormatted }}</span>
+                      </div>
+                    </article>
+                  }
+                </div>
+              }
+            </section>
+          </div>
+        </div>
+      }
     </hlm-tabs-content>
 
     <!-- TAB 2: WORLD CLOCK -->
-    <hlm-tabs-content contentFor="clock">
-      <app-world-clock-tab
-        [zones]="worldClockZones()"
-        [userZone]="userLocalZone()"
-        [format]="timeFormat()"
-        [nowMs]="nowMs()"
-        (addZone)="addWorldClockZone($event)"
-        (removeZone)="removeWorldClockZone($event)"
-        (moveZone)="moveWorldClockZone($event)"
-      />
+    <hlm-tabs-content contentFor="clock" class="tzc-tabs-content">
+      @if (activeTab() === 'clock') {
+        <div class="tzc-tab-panel">
+          <app-world-clock-tab
+            [zones]="worldClockZones()"
+            [userZone]="userLocalZone()"
+            [format]="timeFormat()"
+            [nowMs]="nowMs()"
+            (addZone)="addWorldClockZone($event)"
+            (removeZone)="removeWorldClockZone($event)"
+            (moveZone)="moveWorldClockZone($event)"
+          />
+        </div>
+      }
     </hlm-tabs-content>
 
     <!-- TAB 3: MEETING PLANNER -->
-    <hlm-tabs-content contentFor="planner">
-      <app-meeting-planner-tab
-        [participants]="plannerParticipants()"
-        [baseZone]="plannerBaseZone()"
-        [meetingDate]="meetingDate()"
-        [format]="timeFormat()"
-        [nowMs]="nowMs()"
-        (dateChange)="meetingDate.set($event)"
-        (baseZoneChange)="plannerBaseZone.set($event)"
-        (addParticipant)="addPlannerParticipant($event)"
-        (removeParticipant)="removePlannerParticipant($event)"
-        (updateHours)="updatePlannerHours($event)"
-        (addDefaultSet)="loadDefaultPlannerSet()"
-      />
+    <hlm-tabs-content contentFor="planner" class="tzc-tabs-content">
+      @if (activeTab() === 'planner') {
+        <div class="tzc-tab-panel">
+          <app-meeting-planner-tab
+            [participants]="plannerParticipants()"
+            [baseZone]="plannerBaseZone()"
+            [meetingDate]="meetingDate()"
+            [format]="timeFormat()"
+            [nowMs]="nowMs()"
+            (dateChange)="meetingDate.set($event)"
+            (baseZoneChange)="plannerBaseZone.set($event)"
+            (addParticipant)="addPlannerParticipant($event)"
+            (removeParticipant)="removePlannerParticipant($event)"
+            (updateHours)="updatePlannerHours($event)"
+            (addDefaultSet)="loadDefaultPlannerSet()"
+          />
+        </div>
+      }
     </hlm-tabs-content>
   </hlm-tabs>
 </div>

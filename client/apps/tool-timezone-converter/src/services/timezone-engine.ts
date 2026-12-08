@@ -289,12 +289,107 @@ export function formatOffsetLabel(offsetMinutes: number): string {
   return mins === 0 ? `UTC${sign}${hours}` : `UTC${sign}${hours}:${String(mins).padStart(2, '0')}`;
 }
 
+const ZONE_ABBREVIATION_MAP: Record<string, { std: string; dst?: string }> = {
+  'America/New_York': { std: 'EST', dst: 'EDT' },
+  'America/Toronto': { std: 'EST', dst: 'EDT' },
+  'America/Detroit': { std: 'EST', dst: 'EDT' },
+  'America/Indiana/Indianapolis': { std: 'EST', dst: 'EDT' },
+  'America/Chicago': { std: 'CST', dst: 'CDT' },
+  'America/Winnipeg': { std: 'CST', dst: 'CDT' },
+  'America/Mexico_City': { std: 'CST', dst: 'CDT' },
+  'America/Denver': { std: 'MST', dst: 'MDT' },
+  'America/Edmonton': { std: 'MST', dst: 'MDT' },
+  'America/Phoenix': { std: 'MST' },
+  'America/Los_Angeles': { std: 'PST', dst: 'PDT' },
+  'America/Vancouver': { std: 'PST', dst: 'PDT' },
+  'America/Anchorage': { std: 'AKST', dst: 'AKDT' },
+  'Pacific/Honolulu': { std: 'HST' },
+  'America/St_Johns': { std: 'NST', dst: 'NDT' },
+  'America/Halifax': { std: 'AST', dst: 'ADT' },
+  'America/Sao_Paulo': { std: 'BRT', dst: 'BRST' },
+  'America/Argentina/Buenos_Aires': { std: 'ART' },
+  'America/Santiago': { std: 'CLT', dst: 'CLST' },
+  'America/Bogota': { std: 'COT' },
+  'America/Lima': { std: 'PET' },
+  'Europe/London': { std: 'GMT', dst: 'BST' },
+  'Europe/Dublin': { std: 'GMT', dst: 'IST' },
+  'Europe/Lisbon': { std: 'WET', dst: 'WEST' },
+  'Atlantic/Reykjavik': { std: 'GMT' },
+  'Europe/Paris': { std: 'CET', dst: 'CEST' },
+  'Europe/Berlin': { std: 'CET', dst: 'CEST' },
+  'Europe/Madrid': { std: 'CET', dst: 'CEST' },
+  'Europe/Rome': { std: 'CET', dst: 'CEST' },
+  'Europe/Amsterdam': { std: 'CET', dst: 'CEST' },
+  'Europe/Brussels': { std: 'CET', dst: 'CEST' },
+  'Europe/Zurich': { std: 'CET', dst: 'CEST' },
+  'Europe/Vienna': { std: 'CET', dst: 'CEST' },
+  'Europe/Stockholm': { std: 'CET', dst: 'CEST' },
+  'Europe/Oslo': { std: 'CET', dst: 'CEST' },
+  'Europe/Copenhagen': { std: 'CET', dst: 'CEST' },
+  'Europe/Warsaw': { std: 'CET', dst: 'CEST' },
+  'Europe/Prague': { std: 'CET', dst: 'CEST' },
+  'Europe/Budapest': { std: 'CET', dst: 'CEST' },
+  'Europe/Athens': { std: 'EET', dst: 'EEST' },
+  'Europe/Bucharest': { std: 'EET', dst: 'EEST' },
+  'Europe/Helsinki': { std: 'EET', dst: 'EEST' },
+  'Europe/Kyiv': { std: 'EET', dst: 'EEST' },
+  'Europe/Kiev': { std: 'EET', dst: 'EEST' },
+  'Africa/Cairo': { std: 'EET', dst: 'EEST' },
+  'Europe/Istanbul': { std: 'TRT' },
+  'Europe/Moscow': { std: 'MSK' },
+  'Africa/Johannesburg': { std: 'SAST' },
+  'Africa/Lagos': { std: 'WAT' },
+  'Africa/Nairobi': { std: 'EAT' },
+  'Asia/Dubai': { std: 'GST' },
+  'Asia/Muscat': { std: 'GST' },
+  'Asia/Riyadh': { std: 'AST' },
+  'Asia/Jerusalem': { std: 'IST', dst: 'IDT' },
+  'Asia/Tehran': { std: 'IRST', dst: 'IRDT' },
+  'Asia/Karachi': { std: 'PKT' },
+  'Asia/Kolkata': { std: 'IST' },
+  'Asia/Calcutta': { std: 'IST' },
+  'Asia/Colombo': { std: 'IST' },
+  'Asia/Kathmandu': { std: 'NPT' },
+  'Asia/Katmandu': { std: 'NPT' },
+  'Asia/Dhaka': { std: 'BST' },
+  'Asia/Bangkok': { std: 'ICT' },
+  'Asia/Ho_Chi_Minh': { std: 'ICT' },
+  'Asia/Saigon': { std: 'ICT' },
+  'Asia/Jakarta': { std: 'WIB' },
+  'Asia/Singapore': { std: 'SGT' },
+  'Asia/Kuala_Lumpur': { std: 'MYT' },
+  'Asia/Manila': { std: 'PHT' },
+  'Asia/Hong_Kong': { std: 'HKT' },
+  'Asia/Shanghai': { std: 'CST' },
+  'Asia/Taipei': { std: 'CST' },
+  'Asia/Seoul': { std: 'KST' },
+  'Asia/Tokyo': { std: 'JST' },
+  'Australia/Perth': { std: 'AWST' },
+  'Australia/Adelaide': { std: 'ACST', dst: 'ACDT' },
+  'Australia/Darwin': { std: 'ACST' },
+  'Australia/Brisbane': { std: 'AEST' },
+  'Australia/Sydney': { std: 'AEST', dst: 'AEDT' },
+  'Australia/Melbourne': { std: 'AEST', dst: 'AEDT' },
+  'Australia/Hobart': { std: 'AEST', dst: 'AEDT' },
+  'Pacific/Auckland': { std: 'NZST', dst: 'NZDT' },
+};
+
 export function getZoneAbbreviation(epochMs: number, timeZone: string): string {
   if (timeZone === 'UTC' || timeZone === 'Etc/UTC') return 'UTC';
+
+  const modernZone = CLDR_MODERN_ZONE_MAP[timeZone] ?? timeZone;
+  const dst = isDstActive(epochMs, timeZone);
+  const mapped = ZONE_ABBREVIATION_MAP[modernZone] ?? ZONE_ABBREVIATION_MAP[timeZone];
+  if (mapped) {
+    return dst && mapped.dst ? mapped.dst : mapped.std;
+  }
+
   try {
     const parts = getOffsetFormatter(timeZone, 'short').formatToParts(new Date(epochMs));
-    const tzPart = parts.find((p) => p.type === 'timeZoneName')?.value;
-    if (tzPart) return tzPart;
+    const tzPart = parts.find((p) => p.type === 'timeZoneName')?.value?.trim();
+    if (tzPart && /^[A-Z]{2,5}$/.test(tzPart) && !/^GMT[+-]?/i.test(tzPart) && !/^UTC[+-]?/i.test(tzPart)) {
+      return tzPart;
+    }
   } catch {
     // ignore
   }
@@ -675,6 +770,41 @@ function formatDurationMinutes(minutes: number): string {
   return `${mins}m`;
 }
 
+function getConstantOffsetInRange(startMs: number, endMs: number, zoneId: string): number | null {
+  const o0 = getZoneOffsetMinutes(startMs, zoneId);
+  const quarter = Math.floor((endMs - startMs) / 4);
+  for (let k = 1; k <= 4; k++) {
+    const sample = k === 4 ? endMs : startMs + quarter * k;
+    if (getZoneOffsetMinutes(sample, zoneId) !== o0) {
+      return null;
+    }
+  }
+  return o0;
+}
+
+function getHourMinuteFast(
+  epochMs: number,
+  zoneId: string,
+  constOffsetMinutes: number | null
+): { hour: number; minute: number } {
+  if (constOffsetMinutes !== null) {
+    const d = new Date(epochMs + constOffsetMinutes * 60_000);
+    return { hour: d.getUTCHours(), minute: d.getUTCMinutes() };
+  }
+  const w = getZonedWallParts(epochMs, zoneId);
+  return { hour: w.hour, minute: w.minute };
+}
+
+function formatHourMinuteLabel(hour: number, minute: number, format: TimeFormatMode): string {
+  const mm = String(minute).padStart(2, '0');
+  if (format === '24h') {
+    return `${String(hour).padStart(2, '0')}:${mm}`;
+  }
+  const h12 = hour % 12 || 12;
+  const suffix = hour < 12 ? 'AM' : 'PM';
+  return `${h12}:${mm} ${suffix}`;
+}
+
 /**
  * Evaluates 48 half-hour slots across the selected date in `baseZone` and identifies
  * all overlapping working-hour windows and the optimal ("best") meeting window.
@@ -717,7 +847,13 @@ export function computeMeetingPlan(
   const dayStartMs = startResolution.epochMs;
   const slotCount = 48;
   const slotDurationMs = 30 * 60_000;
+  const dayEndMs = dayStartMs + slotCount * slotDurationMs;
   const baseStartParts = getZonedWallParts(dayStartMs, baseZone);
+
+  const baseConstOffset = getConstantOffsetInRange(dayStartMs, dayEndMs, baseZone);
+  const participantConstOffsets = participants.map((p) =>
+    getConstantOffsetInRange(dayStartMs, dayEndMs, p.zoneId)
+  );
 
   const slots: PlannerTimelineSlot[] = [];
   let maxPartialCount = 0;
@@ -727,17 +863,19 @@ export function computeMeetingPlan(
     const endMs = startMs + slotDurationMs;
     // Sample midpoint (+15m) so boundary checks handle 30-min offsets cleanly
     const sampleMs = startMs + 15 * 60_000;
-    const baseParts = getZonedWallParts(startMs, baseZone);
+    const baseHm = getHourMinuteFast(startMs, baseZone, baseConstOffset);
 
-    const participantStates = participants.map((p) => {
-      const pParts = getZonedWallParts(sampleMs, p.zoneId);
-      const available = isWorkingMinute(pParts.hour, pParts.minute, p.startHour, p.endHour);
+    const participantStates = participants.map((p, idx) => {
+      const pConst = participantConstOffsets[idx];
+      const pSampleHm = getHourMinuteFast(sampleMs, p.zoneId, pConst);
+      const pStartHm = getHourMinuteFast(startMs, p.zoneId, pConst);
+      const available = isWorkingMinute(pSampleHm.hour, pSampleHm.minute, p.startHour, p.endHour);
       return {
         zoneId: p.zoneId,
         available,
-        localTimeLabel: formatTimeDisplay(startMs, p.zoneId, format),
-        localHour: pParts.hour,
-        localMinute: pParts.minute,
+        localTimeLabel: formatHourMinuteLabel(pStartHm.hour, pStartHm.minute, format),
+        localHour: pSampleHm.hour,
+        localMinute: pSampleHm.minute,
       };
     });
 
@@ -752,10 +890,10 @@ export function computeMeetingPlan(
       index: i,
       startMs,
       endMs,
-      baseTimeLabel: formatTimeDisplay(startMs, baseZone, format),
+      baseTimeLabel: formatHourMinuteLabel(baseHm.hour, baseHm.minute, format),
       baseHourLabel: format === '24h'
-        ? String(baseParts.hour).padStart(2, '0')
-        : (baseParts.hour === 0 ? '12a' : baseParts.hour === 12 ? '12p' : baseParts.hour < 12 ? `${baseParts.hour}a` : `${baseParts.hour - 12}p`),
+        ? String(baseHm.hour).padStart(2, '0')
+        : (baseHm.hour === 0 ? '12a' : baseHm.hour === 12 ? '12p' : baseHm.hour < 12 ? `${baseHm.hour}a` : `${baseHm.hour - 12}p`),
       isHourStart: i % 2 === 0,
       availableCount,
       isFullOverlap,
@@ -799,6 +937,7 @@ export function computeMeetingPlan(
       const startParts = getZonedWallParts(startMs, p.zoneId);
       const dayDelta = computeCalendarDayDelta(startParts, baseStartParts);
       const offsetLabel = formatOffsetLabel(getZoneOffsetMinutes(startMs, p.zoneId));
+      const abbreviation = getZoneAbbreviation(startMs, p.zoneId);
       const startStr = formatTimeDisplay(startMs, p.zoneId, format);
       const endStr = formatTimeDisplay(endMs, p.zoneId, format);
       return {
@@ -807,6 +946,7 @@ export function computeMeetingPlan(
         timeRange: `${startStr} – ${endStr}`,
         dayDeltaLabel: formatDayDeltaLabel(dayDelta),
         offsetLabel,
+        abbreviation,
       };
     });
 

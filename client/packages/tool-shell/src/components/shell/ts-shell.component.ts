@@ -466,7 +466,8 @@ import { FileTransferService } from '../../services/file-transfer.service';
     .ts-sidebar-edge-hint {
       position: fixed;
       left: 16px;
-      top: calc(var(--shell-padding, 12px) + var(--header-height, 64px) + 16px);
+      bottom: 20px;
+      top: auto;
       z-index: 60;
       display: inline-flex;
       align-items: center;
@@ -1653,7 +1654,14 @@ export class ToolLayoutComponent implements OnInit, AfterViewInit, OnDestroy {
       }
 
       // Check first-visit left edge hint
-      const hintSeen = readCookie(FIRST_HINT_KEY) || (window.localStorage ? window.localStorage.getItem(FIRST_HINT_KEY) : null);
+      let hintSeen: string | null = readCookie(FIRST_HINT_KEY);
+      if (!hintSeen) {
+        try {
+          hintSeen = window.localStorage ? window.localStorage.getItem(FIRST_HINT_KEY) : null;
+        } catch {
+          hintSeen = null;
+        }
+      }
       if (!hintSeen && !this.sidebarState.isPinned() && this.sidebarState.canHover()) {
         this.showFirstHint.set(true);
         this.hintDismissTimer = setTimeout(() => {
