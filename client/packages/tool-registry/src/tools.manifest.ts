@@ -9,6 +9,8 @@ import { IMAGE_CONVERTER_MANIFEST, FILE_CONVERTER_MANIFEST } from './manifests/f
 import { IMAGE_COMPRESSOR_MANIFEST } from './manifests/image-compressor.manifest';
 import { CONVERTER_MANIFEST } from './manifests/converter.manifest';
 import { COLOR_STUDIO_MANIFEST } from './manifests/color-studio.manifest';
+import { TIMEZONE_CONVERTER_MANIFEST } from './manifests/timezone-converter.manifest';
+import { AMBER_ACCENT, BLUE_ACCENT, ROSE_ACCENT, VIOLET_ACCENT, EMERALD_ACCENT, INDIGO_ACCENT, ORANGE_ACCENT, STEEL_BLUE_ACCENT, OLIVE_ACCENT } from './accent-presets';
 import { DEVICE_STUDIO_MANIFEST } from './manifests/device-studio.manifest';
 import { WATERMARK_REMOVER_MANIFEST } from './manifests/watermark-remover.manifest';
 import {
@@ -28,6 +30,8 @@ export { IMAGE_CONVERTER_MANIFEST, FILE_CONVERTER_MANIFEST } from './manifests/f
 export { IMAGE_COMPRESSOR_MANIFEST } from './manifests/image-compressor.manifest';
 export { CONVERTER_MANIFEST } from './manifests/converter.manifest';
 export { COLOR_STUDIO_MANIFEST } from './manifests/color-studio.manifest';
+export { TIMEZONE_CONVERTER_MANIFEST } from './manifests/timezone-converter.manifest';
+export { ORANGE_ACCENT, STEEL_BLUE_ACCENT, OLIVE_ACCENT } from './accent-presets';
 export { DEVICE_STUDIO_MANIFEST } from './manifests/device-studio.manifest';
 export { WATERMARK_REMOVER_MANIFEST } from './manifests/watermark-remover.manifest';
 export {
@@ -39,6 +43,8 @@ export { PASSPORT_PHOTO_MANIFEST } from './manifests/passport-photo.manifest';
 export { PHOTO_METADATA_MANIFEST } from './manifests/photo-metadata.manifest';
 
 export const TOOL_REGISTRY: Record<string, ToolRegistryItem> = {
+  'timezone-converter': TIMEZONE_CONVERTER_MANIFEST,
+  'timezone': TIMEZONE_CONVERTER_MANIFEST,
   'photo-metadata': PHOTO_METADATA_MANIFEST,
   'photo-metadata-viewer': PHOTO_METADATA_MANIFEST,
   'metadata-remover': PHOTO_METADATA_MANIFEST,

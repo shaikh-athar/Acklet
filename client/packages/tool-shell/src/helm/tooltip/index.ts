@@ -18,10 +18,30 @@ export class HlmTooltipDirective implements OnDestroy {
 
   computedAriaLabel(): string | null {
     const text = this.hlmTooltip();
-    const hostEl = this.el.nativeElement as HTMLElement;
-    if (hostEl && hostEl.getAttribute('aria-label')) {
-      return hostEl.getAttribute('aria-label');
+    const hostEl = this.el.nativeElement as HTMLElement | undefined;
+    if (!hostEl) return null;
+
+    const existing = hostEl.getAttribute('aria-label');
+    if (existing) {
+      return existing;
     }
+
+    // Only use tooltip text as aria-label for icon-only interactive controls;
+    // never overwrite visible button/tab text (WCAG 2.5.3) or label roleless containers (ARIA 1.2).
+    const tag = hostEl.tagName;
+    const role = hostEl.getAttribute('role');
+    const isInteractive =
+      tag === 'BUTTON' ||
+      tag === 'A' ||
+      tag === 'INPUT' ||
+      role === 'button' ||
+      role === 'link' ||
+      role === 'menuitem';
+
+    if (!isInteractive || hostEl.textContent?.trim()) {
+      return null;
+    }
+
     return text || null;
   }
 
