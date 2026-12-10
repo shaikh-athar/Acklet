@@ -108,15 +108,27 @@ export function getToolsHubUrl(categorySlug?: string, config?: SubdomainConfig):
   return url;
 }
 
+const SAME_ORIGIN_ROUTE_TOOLS: Readonly<Record<string, string>> = {
+  'audio-trimmer': 'audio-trimmer',
+  'trim-audio': 'audio-trimmer',
+  'audio-converter': 'audio-converter',
+};
+
 /**
- * Builds a specific tool's standalone subdomain URL.
- * Production: https://<slug>.acklet.com
- * Local: http://<slug>.localhost:4200 (runs on the SAME dev port as the portal)
+ * Builds a specific tool's URL.
+ * Audio Trimmer & Audio Converter intentionally share the same portal origin & route tree
+ * so in-memory handoffs never cross origins or touch storage.
+ * Other tools use standalone subdomains (`https://<slug>.acklet.com` / `http://<slug>.localhost:4200`).
  */
 export function getToolUrl(slug: string, config?: SubdomainConfig): string {
   const normalizedSlug = slug.toLowerCase().trim();
   if (RESERVED_SUBDOMAINS.has(normalizedSlug)) {
     throw new Error(`Cannot build tool URL for reserved subdomain: "${normalizedSlug}"`);
+  }
+
+  const sameOriginPath = SAME_ORIGIN_ROUTE_TOOLS[normalizedSlug];
+  if (sameOriginPath) {
+    return `${getPortalUrl(config)}/${sameOriginPath}`;
   }
 
   const { protocol, baseDomain, isProduction, portMap, currentPort } = resolveConfig(config);

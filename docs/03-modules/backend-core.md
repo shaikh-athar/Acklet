@@ -1,0 +1,93 @@
+---
+title: "Acklet Backend Core Architecture"
+type: module
+status: done
+created: 2026-10-01
+last_updated: 2026-12-09
+owner: "Acklet Backend Team"
+related:
+  - "[[00-index/modules-moc]]"
+  - "[[01-overview/architecture-overview]]"
+  - "[[01-overview/tech-stack]]"
+  - "[[03-modules/acklet-portal]]"
+  - "[[03-modules/backend-file-converter-workers]]"
+  - "[[03-modules/feedback-system]]"
+  - "[[03-modules/integration-and-reliability]]"
+depends_on: []
+tags: [module, backend, spring-boot, java, postgresql, flyway, redis, rabbitmq]
+---
+
+# Acklet Backend Core Architecture
+
+## 1. Basic Information
+- **Summary:** Feature-first Java 21 / Spring Boot 3.4.1 backend powering authentication, user profiles, tool catalog and execution, AI/GitHub repository import pipelines, community/blog, unified feedback, and tool-specific APIs.
+- **Purpose:** Provides a unified, secure, event-driven REST API and persistence layer across the Acklet Portal and backend-backed standalone tools.
+- **Scope:** Covers all 20 domain packages under `server/acklet/src/main/java/com/code/acklet/` and all 52 Flyway SQL migrations (`V1`–`V59`). RabbitMQ conversion worker details are documented in [[03-modules/backend-file-converter-workers]].
+- **Entry Point / URL:** API Gateway base `http://localhost:8080/api/v1` (production `https://api.acklet.com/api/v1`), indexed via [[00-index/modules-moc]] and [[01-overview/architecture-overview]].
+
+## 2. Advanced Information
+- **Code Roots & Surface:**
+  - `slug:` `backend-core`
+  - `surface:` `acklet`
+  - `execution_mode:` `cloud`
+  - `code_roots:` `server/acklet/src/main/java/com/code/acklet/`, `server/acklet/src/main/resources/db/migration/`, [pom.xml](../../server/acklet/pom.xml)
+- **Architecture & Component Map:**
+  - Uses a **feature-first package layout** across **20 top-level Java packages** under `com.code.acklet`:
+    - **Platform Core:** `shared` (auditing `Auditable`, `ApiResponse`, global exception handling, MDC `X-Correlation-ID` logging, `SecurityConfig` JWT/CORS/rate-limiting), `config`, `event` (Spring application events + RabbitMQ publisher).
+    - **Identity & Users:** `auth` (`AuthController`, `JwksController`, OTP/OAuth/PKCE, enterprise refresh token rotation), `user` (`UserController`), `personalization` (`PersonalizationController`), `notification` (`NotificationController`).
+    - **Catalog, Discovery & Publishing:** `tool` (`ToolController`, `ToolExecutionController`, `ToolReviewController`, `PublicToolKnowledgeController`), `discovery` (`PublicDiscoveryController`, `AdminDiscoveryController`), `search` (`SearchController`), `collection` (`CollectionController`), `publisher` (`PublisherController`, `PublishDraftController`), `admin` (`AdminModerationController`).
+    - **AI & GitHub Pipeline:** `ai` (`AiGatewayController`, LangChain4j providers/prompts/events), `github` (`GitHubConnectController`, `GitHubIntegrationController`, `GitHubWebhookController`, `RepositoryImportPipelineController`).
+    - **Community & Feedback:** `community` (`CommunityController`), `blog` (`BlogController`), `feedback` (`FeedbackController`).
+    - **Tool Backends:** `converter` (`ConversionController`, `FileConverterJobController`, `PlatformOpenController`, conversion engines/queues), `airvault` (legacy AirVault sync/device/upload controllers), and `tool/tools/*`:
+      - `tool/tools/barcode` (`TempCodeController`)
+      - `tool/tools/clipboard` (`ClipboardController`)
+      - `tool/tools/jsonlens` (`JsonLensController`)
+      - `tool/tools/qr` (`QrLinkController`, `QrManagementController`, `QrRedirectController`)
+      - `tool/tools/shortener` (`ShortLinkController`, `ShortRedirectController`)
+  - Cross-module communication uses Spring events (`UserRegisteredEvent`, `EmailVerifiedEvent`) and RabbitMQ (`tools.exchange`, conversion queues) with graceful non-blocking fallback when the broker is unavailable.
+- **Interfaces, APIs & Data Model:**
+  - Standardized JSON envelope (`ApiResponse<T>`): `{ success, message, data, meta, timestamp, traceId }`.
+  - **Flyway Migrations (52 files, `V1`, `V2`, `V10`–`V59`):**
+    - Core & Discovery (`V1`–`V2`, `V10`–`V17`): `users`, `categories`, `tools`, `collections`, `reviews`, `pgvector` embeddings.
+    - Auth, OAuth & GitHub Pipeline (`V18`–`V30`): OTP rate limits, simplified OAuth, onboarding flag, enterprise refresh tokens, trusted devices, GitHub accounts, repo knowledge graph & publish wizard.
+    - AirVault Legacy (`V31`–`V44`, `V46`–`V50`): device pairing, uploads, shared clipboards, schema hardening.
+    - Unified Feedback & Tool Backends (`V45`, `V51`–`V59`): `feedbacks` (`V45`), tool runtime/subdomain fields (`V51`), clipboard storage & versioning (`V52`–`V53`), dynamic QR & QR links (`V54`–`V55`), short links & analytics (`V56`–`V57`), temporary barcodes & batches (`V58`–`V59`).
+  - Core REST groups: `/api/v1/auth/*`, `/api/v1/users/*`, `/api/v1/tools/*`, `/api/v1/categories/*`, `/api/v1/collections/*`, `/api/v1/notifications/*`, `/api/v1/community/*`, `/api/v1/blog/*`, `/api/v1/feedback/*`, `/api/v1/clipboard/*`, `/api/v1/qr-links/*`, `/api/v1/short-links/*`, `/api/v1/temp-codes/*`, `/api/v1/converter/*`.
+- **Dependencies & Licensing:**
+  - Java 21, Spring Boot `3.4.1`, PostgreSQL (`pgvector/pgvector:pg16`), Redis 7, RabbitMQ 3.13, AWS SDK S3 `2.25.35` (Cloudflare R2), LangChain4j `0.36.2`, JODConverter `4.4.9`, MapStruct `1.6.3`, JJWT `0.12.6`, SpringDoc `2.8.1`, Testcontainers `1.20.4`. See [[01-overview/tech-stack]].
+- **Design System, Accessibility & Responsive Constraints:**
+  - N/A (headless backend); returns structured Bean Validation error maps (`data: { field: message }`) for accessible inline UI error rendering.
+- **Security, Privacy & Performance:**
+  - [SecurityConfig.java](../../server/acklet/src/main/java/com/code/acklet/shared/security/SecurityConfig.java) enforces stateless JWT auth, Redis-backed rate limiting (`RateLimitingService`), CORS origin rules (including `X-Owner-Token`), and MDC `X-Correlation-ID` tracing.
+  - Verified locally via `node scripts/verify.mjs --backend -B` (`./mvnw test-compile` and unit tests) and `-C` (`AckletApplicationTests`).
+
+## 3. Goals
+- Keep domain modules cleanly decoupled via feature-first packages and Spring/RabbitMQ events.
+- Maintain strict schema evolution discipline via versioned Flyway migrations (`V1`–`V59`).
+- Guarantee predictable `ApiResponse` contracts, correlation tracing, and safe CORS/auth boundaries across all subdomains.
+
+## 4. What We Have Done
+- `2026-10-01` — Established feature-first backend architecture with Spring Boot, PostgreSQL, Redis, and RabbitMQ.
+- `2026-11-13` — Expanded backend to 20 Java packages and 52 Flyway migrations covering GitHub/AI pipelines, feedback (`V45`), subdomains (`V51`), clipboard (`V52`–`V53`), QR (`V54`–`V55`), URL shortener (`V56`–`V57`), and temporary barcodes (`V58`–`V59`).
+- `2026-12-09` — Migrated and updated doc to reflect all 20 Java packages and Flyway `V1`–`V59` under the Phase 2 vault structure.
+
+## 5. What Remains
+- Document retired `airvault` package deprecation timeline alongside [[04-decisions/ADR-002-retire-airvault-to-online-clipboard]].
+- Reconcile duplicate conversion queue/generator sources between `server/acklet/.../converter/` and `backend/file-converter/` (see [[03-modules/backend-file-converter-workers]]).
+
+## 6. What We Need To Do
+- Audit `V31`–`V50` `airvault_*` tables and `com.code.acklet.airvault` controllers to confirm whether any active routes still depend on them before scheduling removal.
+- Add OpenAPI/SpringDoc endpoint summaries to `tool/tools/*` controllers.
+
+## 7. What Can We Enhance
+- Generate a live ER diagram directly from `V1`–`V59` schema metadata rather than maintaining static Mermaid diagrams.
+- Standardize DTO validation error codes across `tool/tools/*` controllers.
+
+## 8. Future Plans
+- Extract high-throughput document conversion workers into an independently scalable worker profile using [[03-modules/backend-file-converter-workers]].
+
+## 9. Change History
+
+| date | change | requirement or reason | files affected | how to revert |
+|---|---|---|---|---|
+| 2026-12-09 | Restructured to Master Template; documented all 20 Java packages, `tool/tools/*` controllers, and Flyway `V1`–`V59` | Phase 2 vault migration and codebase alignment | `docs/03-modules/backend-core.md` | Restore `docs/08-archive/` or `git checkout HEAD -- docs/` |

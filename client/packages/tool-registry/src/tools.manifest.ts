@@ -20,6 +20,8 @@ import {
 } from './manifests/pdf.manifest';
 import { PASSPORT_PHOTO_MANIFEST } from './manifests/passport-photo.manifest';
 import { PHOTO_METADATA_MANIFEST } from './manifests/photo-metadata.manifest';
+import { AUDIO_TRIMMER_MANIFEST } from './manifests/audio-trimmer.manifest';
+import { AUDIO_CONVERTER_MANIFEST } from './manifests/audio-converter.manifest';
 
 export { CLIPBOARD_MANIFEST } from './manifests/clipboard.manifest';
 export { QR_MANIFEST } from './manifests/qr.manifest';
@@ -41,8 +43,13 @@ export {
 } from './manifests/pdf.manifest';
 export { PASSPORT_PHOTO_MANIFEST } from './manifests/passport-photo.manifest';
 export { PHOTO_METADATA_MANIFEST } from './manifests/photo-metadata.manifest';
+export { AUDIO_TRIMMER_MANIFEST } from './manifests/audio-trimmer.manifest';
+export { AUDIO_CONVERTER_MANIFEST } from './manifests/audio-converter.manifest';
 
 export const TOOL_REGISTRY: Record<string, ToolRegistryItem> = {
+  'audio-trimmer': AUDIO_TRIMMER_MANIFEST,
+  'audio-converter': AUDIO_CONVERTER_MANIFEST,
+  'trim-audio': AUDIO_TRIMMER_MANIFEST,
   'timezone-converter': TIMEZONE_CONVERTER_MANIFEST,
   'timezone': TIMEZONE_CONVERTER_MANIFEST,
   'photo-metadata': PHOTO_METADATA_MANIFEST,

@@ -262,6 +262,32 @@ export const routes: Routes = [
   },
   { path: 'tools/metadata-remover', redirectTo: 'tools/photo-metadata', pathMatch: 'full' },
   { path: 'tools/exif-remover', redirectTo: 'tools/photo-metadata', pathMatch: 'full' },
+  {
+    path: 'audio-trimmer',
+    loadComponent: () => import('../../apps/tool-audio-trimmer/src/app/app.component').then(m => m.AppComponent),
+    loadChildren: () => import('../../apps/tool-audio-trimmer/src/routes').then(m => m.AUDIO_TRIMMER_SCREEN_ROUTES),
+    title: 'Audio Trimmer — Acklet'
+  },
+  { path: 'trim-audio', redirectTo: 'audio-trimmer', pathMatch: 'full' },
+  {
+    path: 'tools/audio-trimmer',
+    loadComponent: () => import('../../apps/tool-audio-trimmer/src/app/app.component').then(m => m.AppComponent),
+    loadChildren: () => import('../../apps/tool-audio-trimmer/src/routes').then(m => m.AUDIO_TRIMMER_SCREEN_ROUTES),
+    title: 'Audio Trimmer — Acklet'
+  },
+  { path: 'tools/trim-audio', redirectTo: 'tools/audio-trimmer', pathMatch: 'full' },
+  {
+    path: 'audio-converter',
+    loadComponent: () => import('../../apps/tool-audio-converter/src/app/app.component').then(m => m.AppComponent),
+    loadChildren: () => import('../../apps/tool-audio-converter/src/routes').then(m => m.AUDIO_CONVERTER_SCREEN_ROUTES),
+    title: 'Audio Converter — Acklet'
+  },
+  {
+    path: 'tools/audio-converter',
+    loadComponent: () => import('../../apps/tool-audio-converter/src/app/app.component').then(m => m.AppComponent),
+    loadChildren: () => import('../../apps/tool-audio-converter/src/routes').then(m => m.AUDIO_CONVERTER_SCREEN_ROUTES),
+    title: 'Audio Converter — Acklet'
+  },
 
   // --- Public Pages under main header/navbar layout ---
   {

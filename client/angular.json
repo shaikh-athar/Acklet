@@ -28,6 +28,16 @@
                 "glob": "pdf.worker.min.mjs",
                 "input": "node_modules/pdfjs-dist/build",
                 "output": "assets/pdfjs"
+              },
+              {
+                "glob": "ffmpeg-core.*",
+                "input": "node_modules/@ffmpeg/core/dist/esm",
+                "output": "assets/ffmpeg"
+              },
+              {
+                "glob": "{worker,const,errors}.js",
+                "input": "node_modules/@ffmpeg/ffmpeg/dist/esm",
+                "output": "assets/ffmpeg"
               }
             ],
             "styles": [
@@ -529,18 +539,12 @@
       "schematics": {},
       "root": "apps/tool-timezone-converter",
       "sourceRoot": "apps/tool-timezone-converter/src",
-    "tool-watermark-remover": {
-      "projectType": "application",
-      "schematics": {},
-      "root": "apps/tool-watermark-remover",
-      "sourceRoot": "apps/tool-watermark-remover/src",
       "prefix": "app",
       "architect": {
         "build": {
           "builder": "@angular/build:application",
           "options": {
             "browser": "apps/tool-timezone-converter/src/main.ts",
-            "browser": "apps/tool-watermark-remover/src/main.ts",
             "tsConfig": "tsconfig.app.json",
             "assets": [
               {
@@ -550,7 +554,6 @@
             ],
             "styles": [
               "apps/tool-timezone-converter/src/styles.css"
-              "apps/tool-watermark-remover/src/styles.css"
             ],
             "allowedCommonJsDependencies": [
               "lottie-web",
@@ -564,6 +567,51 @@
                   "type": "initial",
                   "maximumWarning": "2MB",
                   "maximumError": "4MB"
+                }
+              ],
+              "outputHashing": "all"
+            },
+            "development": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
+            }
+          },
+          "defaultConfiguration": "production"
+        }
+      }
+    },
+    "tool-watermark-remover": {
+      "projectType": "application",
+      "schematics": {},
+      "root": "apps/tool-watermark-remover",
+      "sourceRoot": "apps/tool-watermark-remover/src",
+      "prefix": "app",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "apps/tool-watermark-remover/src/main.ts",
+            "tsConfig": "tsconfig.app.json",
+            "assets": [
+              {
+                "glob": "**/*",
+                "input": "public"
+              }
+            ],
+            "styles": [
+              "apps/tool-watermark-remover/src/styles.css"
+            ],
+            "allowedCommonJsDependencies": [
+              "lottie-web",
+              "jszip"
+            ]
+          },
+          "configurations": {
+            "production": {
+              "budgets": [
+                {
+                  "type": "initial",
                   "maximumWarning": "4MB",
                   "maximumError": "5MB"
                 }
@@ -640,18 +688,12 @@
       "schematics": {},
       "root": "apps/tool-pdf",
       "sourceRoot": "apps/tool-pdf/src",
-    "tool-passport-photo": {
-      "projectType": "application",
-      "schematics": {},
-      "root": "apps/tool-passport-photo",
-      "sourceRoot": "apps/tool-passport-photo/src",
       "prefix": "app",
       "architect": {
         "build": {
           "builder": "@angular/build:application",
           "options": {
             "browser": "apps/tool-pdf/src/main.ts",
-            "browser": "apps/tool-passport-photo/src/main.ts",
             "tsConfig": "tsconfig.app.json",
             "assets": [
               {
@@ -671,13 +713,6 @@
               "jszip",
               "lottie-web",
               "pako"
-              }
-            ],
-            "styles": [
-              "apps/tool-passport-photo/src/styles.css"
-            ],
-            "allowedCommonJsDependencies": [
-              "lottie-web"
             ]
           },
           "configurations": {
@@ -695,6 +730,56 @@
                   "type": "initial",
                   "maximumWarning": "3MB",
                   "maximumError": "4MB"
+                }
+              ],
+              "outputHashing": "all"
+            },
+            "development": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
+            }
+          },
+          "defaultConfiguration": "production"
+        }
+      }
+    },
+    "tool-passport-photo": {
+      "projectType": "application",
+      "schematics": {},
+      "root": "apps/tool-passport-photo",
+      "sourceRoot": "apps/tool-passport-photo/src",
+      "prefix": "app",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "apps/tool-passport-photo/src/main.ts",
+            "tsConfig": "tsconfig.app.json",
+            "assets": [
+              {
+                "glob": "**/*",
+                "input": "public"
+              }
+            ],
+            "styles": [
+              "apps/tool-passport-photo/src/styles.css"
+            ],
+            "allowedCommonJsDependencies": [
+              "lottie-web",
+              "jszip"
+            ]
+          },
+          "configurations": {
+            "production": {
+              "optimization": {
+                "scripts": true,
+                "styles": {
+                  "minify": true,
+                  "inlineCritical": true
+                },
+                "fonts": false
+              },
               "budgets": [
                 {
                   "type": "initial",
@@ -738,6 +823,136 @@
             "allowedCommonJsDependencies": [
               "jszip",
               "lottie-web"
+            ]
+          },
+          "configurations": {
+            "production": {
+              "optimization": {
+                "scripts": true,
+                "styles": {
+                  "minify": true,
+                  "inlineCritical": true
+                },
+                "fonts": false
+              },
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "1.5MB",
+                  "maximumError": "2.5MB"
+                }
+              ],
+              "outputHashing": "all"
+            },
+            "development": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
+            }
+          },
+          "defaultConfiguration": "production"
+        }
+      }
+    },
+    "tool-audio-trimmer": {
+      "projectType": "application",
+      "schematics": {},
+      "root": "apps/tool-audio-trimmer",
+      "sourceRoot": "apps/tool-audio-trimmer/src",
+      "prefix": "app",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "apps/tool-audio-trimmer/src/main.ts",
+            "tsConfig": "tsconfig.app.json",
+            "assets": [
+              {
+                "glob": "**/*",
+                "input": "public"
+              },
+              {
+                "glob": "ffmpeg-core.*",
+                "input": "node_modules/@ffmpeg/core/dist/esm",
+                "output": "assets/ffmpeg"
+              },
+              {
+                "glob": "{worker,const,errors}.js",
+                "input": "node_modules/@ffmpeg/ffmpeg/dist/esm",
+                "output": "assets/ffmpeg"
+              }
+            ],
+            "styles": [
+              "apps/tool-audio-trimmer/src/styles.css"
+            ],
+            "allowedCommonJsDependencies": [
+              "lottie-web",
+              "jszip"
+            ]
+          },
+          "configurations": {
+            "production": {
+              "optimization": {
+                "scripts": true,
+                "styles": {
+                  "minify": true,
+                  "inlineCritical": true
+                },
+                "fonts": false
+              },
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "1.5MB",
+                  "maximumError": "2.5MB"
+                }
+              ],
+              "outputHashing": "all"
+            },
+            "development": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
+            }
+          },
+          "defaultConfiguration": "production"
+        }
+      }
+    },
+    "tool-audio-converter": {
+      "projectType": "application",
+      "schematics": {},
+      "root": "apps/tool-audio-converter",
+      "sourceRoot": "apps/tool-audio-converter/src",
+      "prefix": "app",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "apps/tool-audio-converter/src/main.ts",
+            "tsConfig": "tsconfig.app.json",
+            "assets": [
+              {
+                "glob": "**/*",
+                "input": "public"
+              },
+              {
+                "glob": "ffmpeg-core.*",
+                "input": "node_modules/@ffmpeg/core/dist/esm",
+                "output": "assets/ffmpeg"
+              },
+              {
+                "glob": "{worker,const,errors}.js",
+                "input": "node_modules/@ffmpeg/ffmpeg/dist/esm",
+                "output": "assets/ffmpeg"
+              }
+            ],
+            "styles": [
+              "apps/tool-audio-converter/src/styles.css"
+            ],
+            "allowedCommonJsDependencies": [
+              "lottie-web",
+              "jszip"
             ]
           },
           "configurations": {

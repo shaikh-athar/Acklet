@@ -14,6 +14,7 @@
     "ignoreDeprecations": "6.0",
     "baseUrl": ".",
     "paths": {
+      "@acklet/audio": ["packages/audio/src/index.ts"],
       "@acklet/tool-registry": ["packages/tool-registry/src/index.ts"],
       "@acklet/tool-shell": ["packages/tool-shell/src/index.ts"],
       "@acklet/tool-shell/helm/*": ["packages/tool-shell/src/helm/*"],
