@@ -8,6 +8,13 @@ import { environment } from '../../../environments/environment';
 export function buildToolSubdomainUrl(slug: string): string {
   const { protocol, baseDomain, port } = environment;
   const portSuffix = port ? `:${port}` : '';
+  const normalized = slug.toLowerCase().trim();
+  if (normalized === 'audio-trimmer' || normalized === 'trim-audio') {
+    return `${protocol}://${baseDomain}${portSuffix}/audio-trimmer`;
+  }
+  if (normalized === 'audio-converter') {
+    return `${protocol}://${baseDomain}${portSuffix}/audio-converter`;
+  }
   return `${protocol}://${slug}.${baseDomain}${portSuffix}`;
 }
 

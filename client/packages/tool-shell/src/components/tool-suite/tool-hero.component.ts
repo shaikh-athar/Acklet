@@ -79,7 +79,7 @@ export const DEFAULT_HERO_SOURCES: HeroSourceOption[] = [
   template: `
     <section
       class="tool-hero-root"
-      [class.is-drag-over]="isDragActive()"
+      [class.is-drag-over]="showDropOverlay() && isDragActive()"
       [class.fill-viewport]="fillViewport()"
       tsDropZone
       [acceptedExtensions]="acceptedExtensions()"
@@ -102,7 +102,7 @@ export const DEFAULT_HERO_SOURCES: HeroSourceOption[] = [
       />
 
       <!-- Clear Drop Overlay on Drag -->
-      @if (isDragActive()) {
+      @if (showDropOverlay() && isDragActive()) {
         <div class="hero-drop-overlay" aria-hidden="true">
           <div class="hero-drop-overlay-box">
             <ts-icon name="upload-cloud" [size]="36" class="drop-overlay-icon" />
@@ -591,6 +591,7 @@ export class ToolHeroComponent {
   readonly acceptedMimeTypes = input<readonly string[]>([]);
   readonly maxFileSizeBytes = input<number>(0);
   readonly maxFiles = input<number>(0);
+  readonly showDropOverlay = input<boolean>(true);
   readonly dropOverlayText = input<string>('Drop PDFs here');
 
   readonly popularLabel = input<string>('POPULAR CONVERSIONS');

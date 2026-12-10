@@ -31,6 +31,8 @@ const isPdfSplitPath = pathname === '/pdf-split' || pathname === '/split-pdf' ||
 const isPdfCompressPath = pathname === '/pdf-compress' || pathname === '/compress-pdf' || pathname.startsWith('/tools/pdf-compress');
 const isPassportPhotoPath = pathname === '/passport-photo' || pathname === '/passport' || pathname === '/passport-resizer' || pathname.startsWith('/tools/passport-photo') || pathname.startsWith('/tools/passport');
 const isPhotoMetadataPath = pathname === '/photo-metadata' || pathname === '/metadata-remover' || pathname === '/exif-remover' || pathname.startsWith('/tools/photo-metadata') || pathname.startsWith('/tools/metadata-remover') || pathname.startsWith('/tools/exif-remover');
+const isAudioTrimmerPath = pathname === '/audio-trimmer' || pathname.startsWith('/audio-trimmer/') || pathname === '/trim-audio' || pathname.startsWith('/trim-audio/') || pathname === '/tools/audio-trimmer' || pathname.startsWith('/tools/audio-trimmer/') || pathname === '/tools/trim-audio' || pathname.startsWith('/tools/trim-audio/');
+const isAudioConverterPath = pathname === '/audio-converter' || pathname.startsWith('/audio-converter/') || pathname === '/tools/audio-converter' || pathname.startsWith('/tools/audio-converter/');
 const validQueryTools = [
   'clipboard', 'qr', 'qr-generator', 'barcode', 'barcode-generator',
   'datalens', 'data-lens', 'json-formatter', 'urlshortener', 'short',
@@ -41,6 +43,7 @@ const validQueryTools = [
   'pdf-merge', 'pdf-split', 'pdf-compress',
   'passport-photo', 'passport', 'passport-resizer',
   'photo-metadata', 'metadata-remover', 'exif-remover',
+  'audio-trimmer', 'audio-converter', 'trim-audio',
 ];
 const toolSlug = extractToolSlugFromHostname(hostname) || (queryTool && validQueryTools.includes(queryTool) ? queryTool : null);
 
@@ -259,6 +262,61 @@ if (isToolsHubHostname(hostname) || queryTool === 'hub' || queryTool === 'tools'
       });
     })
     .catch((err) => console.error('[Tool Photo Metadata Bootstrap Error]', err));
+} else if (
+  toolSlug === 'audio-converter' ||
+  isAudioConverterPath
+) {
+  if (
+    toolSlug === 'audio-converter' &&
+    (pathname === '/audio-trimmer' || pathname === '/trim-audio' || pathname === '/tools/audio-trimmer') &&
+    typeof window !== 'undefined'
+  ) {
+    window.history.replaceState(null, '', '/audio-converter');
+  }
+  // Bootstrap unified Audio Suite starting on Audio Converter (with Trimmer routes mounted in the same router)
+  Promise.all([
+    import('../apps/tool-audio-converter/src/app/app.component'),
+    import('../apps/tool-audio-converter/src/routes'),
+    import('@angular/router'),
+    import('@angular/common/http')
+  ])
+    .then(([{ AppComponent }, { audioConverterRoutes }, { provideRouter }, { provideHttpClient, withFetch }]) => {
+      return bootstrapApplication(AppComponent, {
+        providers: [
+          provideHttpClient(withFetch()),
+          provideRouter(audioConverterRoutes)
+        ]
+      });
+    })
+    .catch((err) => console.error('[Audio Converter Suite Bootstrap Error]', err));
+} else if (
+  toolSlug === 'audio-trimmer' ||
+  toolSlug === 'trim-audio' ||
+  isAudioTrimmerPath
+) {
+  if (
+    (toolSlug === 'audio-trimmer' || toolSlug === 'trim-audio') &&
+    (pathname === '/audio-converter' || pathname === '/tools/audio-converter') &&
+    typeof window !== 'undefined'
+  ) {
+    window.history.replaceState(null, '', '/audio-trimmer');
+  }
+  // Bootstrap unified Audio Suite starting on Audio Trimmer (with Converter routes mounted in the same router)
+  Promise.all([
+    import('../apps/tool-audio-trimmer/src/app/app.component'),
+    import('../apps/tool-audio-trimmer/src/routes'),
+    import('@angular/router'),
+    import('@angular/common/http')
+  ])
+    .then(([{ AppComponent }, { audioSuiteRoutes }, { provideRouter }, { provideHttpClient, withFetch }]) => {
+      return bootstrapApplication(AppComponent, {
+        providers: [
+          provideHttpClient(withFetch()),
+          provideRouter(audioSuiteRoutes)
+        ]
+      });
+    })
+    .catch((err) => console.error('[Audio Trimmer Suite Bootstrap Error]', err));
 } else {
   // Bootstrap Acklet Portal (default)
   Promise.all([

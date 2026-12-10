@@ -12,6 +12,7 @@ import {
   inject
 } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
+import { TsTooltipDirective } from '../primitive/ts-tooltip.directive';
 
 export interface PresetChipItem {
   id: string;
@@ -25,7 +26,7 @@ export interface PresetChipItem {
 @Component({
   selector: 'ts-chip-grid',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, TsTooltipDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (activeChips().length > 0) {
@@ -66,7 +67,7 @@ export interface PresetChipItem {
                 type="button"
                 class="popular-chip-btn"
                 [class.is-active]="activeChipId() === chip.id"
-                [title]="chip.title || chip.label"
+                [tsTooltip]="chip.title || ''"
                 [attr.aria-label]="chip.ariaLabel || chip.label"
                 [attr.aria-pressed]="activeChipId() === chip.id"
                 (click)="chipSelected.emit(chip)"
