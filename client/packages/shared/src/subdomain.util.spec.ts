@@ -6,10 +6,14 @@ import {
   getToolUrl,
   isToolsHubHostname,
   extractToolSlugFromHostname,
+  resolveToolSlugFromPath,
+  buildLegacySubdomainRedirectUrl,
+  isUnknownToolSubdomain,
   RESERVED_SUBDOMAINS
 } from './subdomain.util';
+import { getActiveToolsConfig, resolveToolConfig } from './tools.config';
 
-describe('Central URL Builder (subdomain.util)', () => {
+describe('Central URL Builder & Path Routing (tools.config + subdomain.util)', () => {
   describe('Local Development (Port 4200)', () => {
     const devConfig = {
       isProduction: false,
@@ -24,17 +28,17 @@ describe('Central URL Builder (subdomain.util)', () => {
       expect(getPortalUrl(devConfig)).toBe('http://localhost:4200');
     });
 
-    it('builds tools hub url on local port 4200 (same port as portal)', () => {
+    it('builds tools hub url on tools.localhost:4200', () => {
       expect(getToolsHubUrl(undefined, devConfig)).toBe('http://tools.localhost:4200');
-    });
-
-    it('builds tools hub url with category parameter on port 4200', () => {
       expect(getToolsHubUrl('utilities', devConfig)).toBe('http://tools.localhost:4200?category=utilities');
     });
 
-    it('builds tool subdomain url on local port 4200 (same port as portal)', () => {
-      expect(getToolUrl('clipboard', devConfig)).toBe('http://clipboard.localhost:4200');
-      expect(getToolUrl('formatter', devConfig)).toBe('http://formatter.localhost:4200');
+    it('builds path-based tool urls on http://tools.localhost:4200/<slug>', () => {
+      expect(getToolUrl('clipboard', devConfig)).toBe('http://tools.localhost:4200/clipboard');
+      expect(getToolUrl('qr', devConfig)).toBe('http://tools.localhost:4200/qr-generator');
+      expect(getToolUrl('urlshortener', devConfig)).toBe('http://tools.localhost:4200/url-shortener');
+      expect(getToolUrl('color-studio/color-picker', devConfig)).toBe('http://tools.localhost:4200/color-studio/color-picker');
+      expect(getToolUrl('audio-trimmer', devConfig)).toBe('http://tools.localhost:4200/audio-trimmer');
     });
   });
 
@@ -48,11 +52,11 @@ describe('Central URL Builder (subdomain.util)', () => {
       }
     };
 
-    it('builds portal, tools hub, and tool URLs matching the custom port', () => {
+    it('builds portal, tools hub, and path-based tool URLs matching the custom port', () => {
       expect(getPortalUrl(customPortConfig)).toBe('http://localhost:5000');
       expect(getToolsHubUrl(undefined, customPortConfig)).toBe('http://tools.localhost:5000');
       expect(getToolsHubUrl('productivity', customPortConfig)).toBe('http://tools.localhost:5000?category=productivity');
-      expect(getToolUrl('clipboard', customPortConfig)).toBe('http://clipboard.localhost:5000');
+      expect(getToolUrl('clipboard', customPortConfig)).toBe('http://tools.localhost:5000/clipboard');
     });
   });
 
@@ -69,14 +73,14 @@ describe('Central URL Builder (subdomain.util)', () => {
 
     it('builds tools hub url without port', () => {
       expect(getToolsHubUrl(undefined, prodConfig)).toBe('https://tools.acklet.com');
-    });
-
-    it('builds tools hub url with category query in prod', () => {
       expect(getToolsHubUrl('developer-tools', prodConfig)).toBe('https://tools.acklet.com?category=developer-tools');
     });
 
-    it('builds tool subdomain url without port', () => {
-      expect(getToolUrl('clipboard', prodConfig)).toBe('https://clipboard.acklet.com');
+    it('builds path-based tool urls on https://tools.acklet.com/<slug>', () => {
+      expect(getToolUrl('clipboard', prodConfig)).toBe('https://tools.acklet.com/clipboard');
+      expect(getToolUrl('qr-generator', prodConfig)).toBe('https://tools.acklet.com/qr-generator');
+      expect(getToolUrl('temp-email', prodConfig)).toBe('https://tools.acklet.com/temp-email');
+      expect(getToolUrl('device-studio/webcam', prodConfig)).toBe('https://tools.acklet.com/device-studio/webcam');
     });
   });
 
@@ -88,34 +92,59 @@ describe('Central URL Builder (subdomain.util)', () => {
     });
   });
 
-  describe('Hostname-based App Selection (isToolsHubHostname & extractToolSlugFromHostname)', () => {
-    it('identifies tools.localhost as Tools Hub', () => {
+  describe('Path-Based Dispatch & Legacy Subdomain Redirects', () => {
+    const prodConfig = { isProduction: true, baseDomain: 'acklet.com', protocol: 'https' };
+    const devConfig = { isProduction: false, baseDomain: 'localhost', protocol: 'http', portMap: { portal: 4200 } };
+
+    it('identifies tools.localhost and tools.acklet.com as Tools host', () => {
       expect(isToolsHubHostname('tools.localhost')).toBe(true);
-      expect(extractToolSlugFromHostname('tools.localhost')).toBeNull();
+      expect(isToolsHubHostname('tools.acklet.com')).toBe(true);
+      expect(isToolsHubHostname('acklet.com')).toBe(false);
     });
 
-    it('identifies tools.acklet.com as Tools Hub', () => {
-      expect(isToolsHubHostname('tools.acklet.com')).toBe(true);
-      expect(isToolsHubHostname('TOOLS.ACKLET.COM')).toBe(true);
+    it('removes subdomain-based tool dispatch from extractToolSlugFromHostname', () => {
+      expect(extractToolSlugFromHostname('clipboard.localhost')).toBeNull();
+      expect(extractToolSlugFromHostname('qr.acklet.com')).toBeNull();
       expect(extractToolSlugFromHostname('tools.acklet.com')).toBeNull();
     });
 
-    it('identifies localhost as Acklet Portal', () => {
-      expect(isToolsHubHostname('localhost')).toBe(false);
-      expect(isToolsHubHostname('127.0.0.1')).toBe(false);
-      expect(extractToolSlugFromHostname('localhost')).toBeNull();
+    it('resolves canonical slugs from pathnames', () => {
+      expect(resolveToolSlugFromPath('/qr-generator')).toBe('qr-generator');
+      expect(resolveToolSlugFromPath('/qr')).toBe('qr-generator');
+      expect(resolveToolSlugFromPath('/color-studio/color-picker')).toBe('color-studio');
+      expect(resolveToolSlugFromPath('/urlshortener/links')).toBe('url-shortener');
+      expect(resolveToolSlugFromPath('/airvault')).toBeNull();
+      expect(resolveToolSlugFromPath('/airvault', true)).toBe('airvault');
     });
 
-    it('identifies acklet.com and www.acklet.com as Acklet Portal', () => {
-      expect(isToolsHubHostname('acklet.com')).toBe(false);
-      expect(isToolsHubHostname('www.acklet.com')).toBe(false);
-      expect(extractToolSlugFromHostname('acklet.com')).toBeNull();
+    it('builds legacy subdomain redirect URLs preserving path, query, and hash', () => {
+      expect(
+        buildLegacySubdomainRedirectUrl('qr.acklet.com', '/notes/abc123', '?foo=bar', '#sec', prodConfig)
+      ).toBe('https://tools.acklet.com/qr-generator/notes/abc123?foo=bar#sec');
+
+      expect(
+        buildLegacySubdomainRedirectUrl('urlshortener.localhost', '/links', '?page=2', '', devConfig)
+      ).toBe('http://tools.localhost:4200/url-shortener/links?page=2');
+
+      expect(
+        buildLegacySubdomainRedirectUrl('unknown-tool.acklet.com', '/', '', '', prodConfig)
+      ).toBeNull();
     });
 
-    it('identifies tool subdomains and extracts their slug', () => {
-      expect(isToolsHubHostname('clipboard.localhost')).toBe(false);
-      expect(extractToolSlugFromHostname('clipboard.localhost')).toBe('clipboard');
-      expect(extractToolSlugFromHostname('clipboard.acklet.com')).toBe('clipboard');
+    it('flags unknown subdomains as 404 candidates (not home redirects)', () => {
+      expect(isUnknownToolSubdomain('unknown-tool.acklet.com')).toBe(true);
+      expect(isUnknownToolSubdomain('airvault.acklet.com')).toBe(true);
+      expect(isUnknownToolSubdomain('qr.acklet.com')).toBe(false);
+      expect(isUnknownToolSubdomain('tools.acklet.com')).toBe(false);
+      expect(isUnknownToolSubdomain('www.acklet.com')).toBe(false);
+    });
+
+    it('keeps AirVault out of active tools list unless enabled', () => {
+      const active = getActiveToolsConfig(false);
+      expect(active).toHaveLength(20);
+      expect(active.some(t => t.slug === 'airvault')).toBe(false);
+      expect(resolveToolConfig('airvault', false)).toBeUndefined();
+      expect(resolveToolConfig('airvault', true)?.slug).toBe('airvault');
     });
   });
 });
