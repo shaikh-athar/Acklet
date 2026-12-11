@@ -1,10 +1,93 @@
-:3000 {
-    # Forward all backend API requests to Spring Boot
+# Local development reverse proxy (run `caddy run` and visit http://tools.localhost:3000/<toolname>)
+# Note: Angular dev server (`npm start --prefix client`) also handles fallback redirects on port 4200.
+
+http://localhost:3000, http://127.0.0.1:3000, http://tools.localhost:3000 {
     handle /api/* {
         reverse_proxy localhost:8080
     }
+    handle /q/* {
+        reverse_proxy localhost:8080
+    }
+    handle /s/* {
+        reverse_proxy localhost:8080
+    }
+    handle {
+        reverse_proxy localhost:4200
+    }
+}
 
-    # Forward all frontend requests to Angular dev server
+# Permanent 301 redirects from legacy local tool subdomains -> single path-based tools host
+http://clipboard.localhost:3000, http://online-clipboard.localhost:3000 {
+    redir http://tools.localhost:3000/clipboard{uri} permanent
+}
+http://qr.localhost:3000, http://qr-generator.localhost:3000 {
+    redir http://tools.localhost:3000/qr-generator{uri} permanent
+}
+http://datalens.localhost:3000, http://data-lens.localhost:3000, http://json-formatter.localhost:3000 {
+    redir http://tools.localhost:3000/datalens{uri} permanent
+}
+http://barcode.localhost:3000, http://barcode-generator.localhost:3000 {
+    redir http://tools.localhost:3000/barcode-generator{uri} permanent
+}
+http://colorstudio.localhost:3000, http://color-studio.localhost:3000 {
+    redir http://tools.localhost:3000/color-studio{uri} permanent
+}
+http://devicestudio.localhost:3000, http://device-studio.localhost:3000 {
+    redir http://tools.localhost:3000/device-studio{uri} permanent
+}
+http://temp-email.localhost:3000, http://temp-mail.localhost:3000, http://tempmail.localhost:3000 {
+    redir http://tools.localhost:3000/temp-email{uri} permanent
+}
+http://urlshortener.localhost:3000, http://url-shortener.localhost:3000, http://short.localhost:3000 {
+    redir http://tools.localhost:3000/url-shortener{uri} permanent
+}
+http://timezone-converter.localhost:3000, http://timezone.localhost:3000, http://tz.localhost:3000 {
+    redir http://tools.localhost:3000/timezone-converter{uri} permanent
+}
+http://file-converter.localhost:3000, http://converter.localhost:3000 {
+    redir http://tools.localhost:3000/file-converter{uri} permanent
+}
+http://image-converter.localhost:3000, http://img-converter.localhost:3000 {
+    redir http://tools.localhost:3000/image-converter{uri} permanent
+}
+http://imagecompressor.localhost:3000, http://image-compressor.localhost:3000, http://img-compressor.localhost:3000 {
+    redir http://tools.localhost:3000/image-compressor{uri} permanent
+}
+http://watermark-remover.localhost:3000, http://watermark.localhost:3000 {
+    redir http://tools.localhost:3000/watermark-remover{uri} permanent
+}
+http://passport-photo.localhost:3000, http://passport.localhost:3000, http://passport-resizer.localhost:3000 {
+    redir http://tools.localhost:3000/passport-photo{uri} permanent
+}
+http://photo-metadata.localhost:3000, http://metadata-remover.localhost:3000, http://exif-remover.localhost:3000 {
+    redir http://tools.localhost:3000/photo-metadata{uri} permanent
+}
+http://pdf-merge.localhost:3000, http://merge-pdf.localhost:3000 {
+    redir http://tools.localhost:3000/pdf-merge{uri} permanent
+}
+http://pdf-split.localhost:3000, http://split-pdf.localhost:3000 {
+    redir http://tools.localhost:3000/pdf-split{uri} permanent
+}
+http://pdf-compress.localhost:3000, http://compress-pdf.localhost:3000 {
+    redir http://tools.localhost:3000/pdf-compress{uri} permanent
+}
+http://audio-trimmer.localhost:3000, http://trim-audio.localhost:3000 {
+    redir http://tools.localhost:3000/audio-trimmer{uri} permanent
+}
+http://audio-converter.localhost:3000 {
+    redir http://tools.localhost:3000/audio-converter{uri} permanent
+}
+
+# Unknown subdomains (including disabled airvault.localhost) return 404, not a redirect to home
+http://*.localhost:3000 {
+    respond "Not Found" 404
+}
+
+# Generic port 3000 fallback
+:3000 {
+    handle /api/* {
+        reverse_proxy localhost:8080
+    }
     handle {
         reverse_proxy localhost:4200
     }
