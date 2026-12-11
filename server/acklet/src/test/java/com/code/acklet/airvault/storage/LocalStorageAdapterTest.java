@@ -14,7 +14,9 @@ import java.nio.file.Path;
 import java.util.Comparator;
 
 import static org.junit.jupiter.api.Assertions.*;
+import org.junit.jupiter.api.Disabled;
 
+@Disabled("AirVault is soft-deleted (AIRVAULT_ENABLED=false); see archive/airvault and ADR-002")
 class LocalStorageAdapterTest {
 
     private Path tempDir;

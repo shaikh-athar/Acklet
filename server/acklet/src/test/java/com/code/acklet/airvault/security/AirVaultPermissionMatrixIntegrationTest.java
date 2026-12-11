@@ -39,7 +39,9 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
+import org.junit.jupiter.api.Disabled;
 
+@Disabled("AirVault is soft-deleted (AIRVAULT_ENABLED=false); see archive/airvault and ADR-002")
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
 public class AirVaultPermissionMatrixIntegrationTest {

@@ -23,7 +23,9 @@ import java.util.concurrent.Executors;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
+import org.junit.jupiter.api.Disabled;
 
+@Disabled("AirVault is soft-deleted (AIRVAULT_ENABLED=false); see archive/airvault and ADR-002")
 @ExtendWith(MockitoExtension.class)
 public class AirVaultRoomWebSocketTest {
 

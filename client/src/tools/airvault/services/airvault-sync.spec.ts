@@ -14,7 +14,8 @@ import { AirVaultDocSyncService } from './airvault-doc-sync.service';
 import { AirVaultUIStore } from './airvault-ui.store';
 import { PreferenceService } from '../../../app/core/services/preference.service';
 
-describe('AirVault Cross-Device Sync & Delivery ACK Pipeline', () => {
+// Skipped while AirVault is soft-deleted (AIRVAULT_ENABLED=false); see archive/airvault and ADR-002.
+describe.skip('AirVault Cross-Device Sync & Delivery ACK Pipeline', () => {
   let syncService: AirVaultSyncService;
   let storageService: AirVaultStorageService;
   let deviceService: AirVaultDeviceService;
