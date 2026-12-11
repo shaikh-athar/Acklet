@@ -17,7 +17,9 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 
+@ConditionalOnProperty(name = "airvault.enabled", havingValue = "true", matchIfMissing = false)
 @RestController
 @RequestMapping("/api/v1/airvault/sync/doc")
 @RequiredArgsConstructor

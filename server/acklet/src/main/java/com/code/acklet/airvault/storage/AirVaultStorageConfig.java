@@ -15,6 +15,7 @@ import java.net.URI;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.time.Duration;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 
 /**
  * Configuration that instantiates the active {@link AirVaultStorageAdapter} based on the server-side
@@ -28,6 +29,7 @@ import java.time.Duration;
  *       Fails fast at startup if credentials (access key, secret key, bucket) are missing.</li>
  * </ul>
  */
+@ConditionalOnProperty(name = "airvault.enabled", havingValue = "true", matchIfMissing = false)
 @Configuration
 @Slf4j
 public class AirVaultStorageConfig {

@@ -21,6 +21,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.*;
 import java.util.stream.Collectors;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 
 /**
  * Scheduled Storage Retention & Cleanup Engine for AirVault.
@@ -33,6 +34,7 @@ import java.util.stream.Collectors;
  * <p>
  * Both paths use {@link AirVaultStorageAdapter} (purely backend-agnostic for Local disk and Cloudflare R2/S3).
  */
+@ConditionalOnProperty(name = "airvault.enabled", havingValue = "true", matchIfMissing = false)
 @Service
 @RequiredArgsConstructor
 @Slf4j

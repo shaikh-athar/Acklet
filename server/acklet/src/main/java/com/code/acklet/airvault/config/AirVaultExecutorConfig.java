@@ -7,7 +7,9 @@ import org.springframework.context.annotation.Configuration;
 import java.lang.reflect.Method;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicInteger;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 
+@ConditionalOnProperty(name = "airvault.enabled", havingValue = "true", matchIfMissing = false)
 @Configuration
 @Slf4j
 public class AirVaultExecutorConfig {

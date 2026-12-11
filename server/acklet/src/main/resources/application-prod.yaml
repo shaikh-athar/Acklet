@@ -91,3 +91,6 @@ app:
     client-id: ${GITHUB_CLIENT_ID}
     client-secret: ${GITHUB_CLIENT_SECRET}
     webhook-secret: ${GITHUB_WEBHOOK_SECRET}
+
+airvault:
+  enabled: ${AIRVAULT_ENABLED:false}

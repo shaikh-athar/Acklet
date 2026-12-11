@@ -6,6 +6,7 @@ import org.springframework.http.converter.ResourceRegionHttpMessageConverter;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 import java.util.List;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 
 /**
  * AirVault Web MVC Configuration.
@@ -14,6 +15,7 @@ import java.util.List;
  * serialize ResourceRegion instances for HTTP 206 Partial Content video/audio
  * seeking and progressive streaming.
  */
+@ConditionalOnProperty(name = "airvault.enabled", havingValue = "true", matchIfMissing = false)
 @Configuration
 public class AirVaultWebMvcConfig implements WebMvcConfigurer {
 

@@ -52,6 +52,10 @@ server:
     max-swallow-size: 500MB
     max-http-form-post-size: 500MB
 
+# Feature Flags
+airvault:
+  enabled: ${AIRVAULT_ENABLED:false}
+
 # Base Logging settings
 logging:
   pattern:

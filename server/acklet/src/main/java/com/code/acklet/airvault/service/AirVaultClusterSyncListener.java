@@ -8,6 +8,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.stereotype.Service;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 
 /**
  * Cluster-wide sync & presence consumer.
@@ -15,6 +16,7 @@ import org.springframework.stereotype.Service;
  * When any cluster node publishes a sync/presence event, this listener forwards it to
  * locally-connected WebSocket sessions on this node if applicable.
  */
+@ConditionalOnProperty(name = "airvault.enabled", havingValue = "true", matchIfMissing = false)
 @Service
 @RequiredArgsConstructor
 @Slf4j

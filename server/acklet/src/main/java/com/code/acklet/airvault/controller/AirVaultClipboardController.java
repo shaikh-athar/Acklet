@@ -15,7 +15,9 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.UUID;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 
+@ConditionalOnProperty(name = "airvault.enabled", havingValue = "true", matchIfMissing = false)
 @RestController
 @RequestMapping({"/api/v1/airvault/clipboard", "/api/v1/airvault/clipboards"})
 @RequiredArgsConstructor
