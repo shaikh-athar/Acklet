@@ -19,7 +19,6 @@ export const CONVERTER_MANIFEST: ToolRegistryItem = {
   badge: 'new',
   featured: true,
   order: 7,
-  subdomain: 'file-converter',
   executionMode: 'cloud',
   layout: 'fullBleed',
   addedAt: '2026-11-06',

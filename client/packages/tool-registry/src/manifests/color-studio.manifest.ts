@@ -5,7 +5,7 @@ import { BLUE_ACCENT } from '../accent-presets';
 export const COLOR_STUDIO_MANIFEST: ToolRegistryItem = {
   id: 'colorstudio',
   name: 'Color Studio',
-  slug: 'colorstudio',
+  slug: 'color-studio',
   category: 'Design',
   categorySlug: 'design',
   shortDescription: 'Unified color suite: advanced picker, image extractor, gradient builder, WCAG contrast checker, palette generator, and vision simulator.',
@@ -17,7 +17,6 @@ export const COLOR_STUDIO_MANIFEST: ToolRegistryItem = {
   badge: 'new',
   featured: true,
   order: 4,
-  subdomain: 'colorstudio',
   executionMode: 'browser',
   layout: 'fullBleed',
   addedAt: '2026-11-08',
@@ -57,12 +56,12 @@ export const COLOR_STUDIO_MANIFEST: ToolRegistryItem = {
     { id: 'simulator', label: 'Vision Simulator', icon: 'eye' }
   ],
   subItems: [
-    { id: 'picker', label: 'Color Picker', path: '/picker', icon: 'pipette' },
-    { id: 'extractor', label: 'Image Extractor', path: '/extractor', icon: 'image' },
-    { id: 'gradient', label: 'Gradient Generator', path: '/gradient', icon: 'layers' },
-    { id: 'contrast', label: 'Contrast Checker', path: '/contrast', icon: 'check-circle' },
-    { id: 'palette', label: 'Palette Generator', path: '/palette', icon: 'palette' },
-    { id: 'simulator', label: 'Vision Simulator', path: '/simulator', icon: 'eye' }
+    { id: 'picker', label: 'Color Picker', path: '/color-picker', icon: 'pipette' },
+    { id: 'extractor', label: 'Image Extractor', path: '/image-extractor', icon: 'image' },
+    { id: 'gradient', label: 'Gradient Generator', path: '/gradient-generator', icon: 'layers' },
+    { id: 'contrast', label: 'Contrast Checker', path: '/contrast-checker', icon: 'check-circle' },
+    { id: 'palette', label: 'Palette Generator', path: '/palette-generator', icon: 'palette' },
+    { id: 'simulator', label: 'Vision Simulator', path: '/vision-simulator', icon: 'eye' }
   ],
   features: [
     'Advanced color picker with 2D spectrum canvas, hue and alpha sliders',

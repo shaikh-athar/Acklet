@@ -17,7 +17,6 @@ export const CLIPBOARD_MANIFEST: ToolRegistryItem = {
   badge: 'updated',
   featured: true,
   order: 1,
-  subdomain: 'clipboard',
   executionMode: 'browser',
   layout: 'fullBleed',
   addedAt: '2026-01-15',

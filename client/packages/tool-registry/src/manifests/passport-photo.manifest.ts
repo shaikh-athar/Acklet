@@ -19,7 +19,6 @@ export const PASSPORT_PHOTO_MANIFEST: ToolRegistryItem = {
   badge: 'new',
   featured: true,
   order: 10,
-  subdomain: 'passport-photo',
   executionMode: 'browser',
   layout: 'fullBleed',
   addedAt: '2026-12-05',

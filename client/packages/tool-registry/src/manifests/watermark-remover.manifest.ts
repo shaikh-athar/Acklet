@@ -19,7 +19,6 @@ export const WATERMARK_REMOVER_MANIFEST: ToolRegistryItem = {
   badge: 'new',
   featured: true,
   order: 8,
-  subdomain: 'watermark-remover',
   executionMode: 'browser',
   layout: 'fullBleed',
   addedAt: '2026-11-13',

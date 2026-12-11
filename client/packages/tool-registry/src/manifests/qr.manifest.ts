@@ -5,7 +5,7 @@ import { BLUE_ACCENT } from '../accent-presets';
 export const QR_MANIFEST: ToolRegistryItem = {
   id: 'qr',
   name: 'QR Code Generator',
-  slug: 'qr',
+  slug: 'qr-generator',
   category: 'Utilities',
   categorySlug: 'utilities',
   shortDescription: 'Create, customize, and download high-resolution QR codes locally in your browser.',
@@ -17,7 +17,6 @@ export const QR_MANIFEST: ToolRegistryItem = {
   badge: 'new',
   featured: true,
   order: 2,
-  subdomain: 'qr',
   layout: 'fullBleed',
   addedAt: '2026-10-20',
   updatedAt: '2026-10-20',

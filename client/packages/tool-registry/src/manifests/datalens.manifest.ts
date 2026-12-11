@@ -17,7 +17,6 @@ export const DATALENS_MANIFEST: ToolRegistryItem = {
   badge: 'updated',
   featured: true,
   order: 3,
-  subdomain: 'datalens',
   executionMode: 'browser',
   layout: 'fullBleed',
   addedAt: '2026-02-01',
