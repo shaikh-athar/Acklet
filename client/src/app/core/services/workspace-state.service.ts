@@ -1,6 +1,7 @@
 import { Injectable, signal, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
+import { DEFAULT_FEATURE_FLAGS } from '../config/features.config';
 
 export interface RepositoryItem {
   id: string;
@@ -57,17 +58,19 @@ export interface StoreItem {
 const API_BASE = environment.apiBaseUrl;
 
 export const DEFAULT_WORKSPACE_TOOLS: WorkspaceTool[] = [
-  {
-    id: 'airvault',
-    name: 'AirVault',
-    description: 'Real-time, zero-knowledge cross-device clipboard and content sync.',
-    lang: 'TypeScript',
-    langColor: '#00D2B4',
-    status: 'Published',
-    downloads: 15000,
-    stars: 342,
-    lastUpdated: 'Just now'
-  },
+  ...(DEFAULT_FEATURE_FLAGS.airvaultEnabled && environment.features.airvaultEnabled
+    ? [{
+        id: 'airvault',
+        name: 'AirVault',
+        description: 'Real-time, zero-knowledge cross-device clipboard and content sync.',
+        lang: 'TypeScript',
+        langColor: '#00D2B4',
+        status: 'Published' as const,
+        downloads: 15000,
+        stars: 342,
+        lastUpdated: 'Just now'
+      }]
+    : []),
   {
     id: 'datalens',
     name: 'DataLens',

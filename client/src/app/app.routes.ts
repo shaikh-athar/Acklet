@@ -1,6 +1,6 @@
 // src/app/app.routes.ts
 import { Routes } from '@angular/router';
-import { authGuard, publisherGuard, adminGuard } from './core/auth/auth.guard';
+import { authGuard, publisherGuard, adminGuard, airvaultEnabledGuard } from './core/auth/auth.guard';
 import { ToolsRedirectComponent } from './pages/tools-redirect/tools-redirect';
 
 export const routes: Routes = [
@@ -60,7 +60,19 @@ export const routes: Routes = [
     title: 'Online Clipboard — Acklet'
   },
   { path: 'tools/online-clipboard', redirectTo: 'tools/clipboard', pathMatch: 'full' },
-  { path: 'tools/app/airvault', redirectTo: 'tools/clipboard', pathMatch: 'full' },
+  // AirVault routes gated by AIRVAULT_ENABLED (default false -> /airvault falls through to 404, /tools/app/airvault redirects to Tools Hub)
+  {
+    path: 'airvault',
+    canMatch: [airvaultEnabledGuard],
+    loadComponent: () => import('../tools/airvault/airvault.component').then(m => m.AirVaultComponent),
+    title: 'AirVault — Acklet'
+  },
+  {
+    path: 'tools/app/airvault',
+    canMatch: [airvaultEnabledGuard],
+    loadComponent: () => import('../tools/airvault/airvault.component').then(m => m.AirVaultComponent),
+    title: 'AirVault — Acklet'
+  },
   {
     path: 'datalens',
     loadComponent: () => import('../../apps/tool-datalens/src/app/app.component').then(m => m.AppComponent),

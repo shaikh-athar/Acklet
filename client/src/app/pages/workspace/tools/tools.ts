@@ -2,6 +2,7 @@ import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { IconComponent } from '../../../shared/components/icon/icon';
 import { WorkspaceStateService } from '../../../core/services/workspace-state.service';
+import { FeatureService } from '../../../core/services/feature.service';
 
 interface Tool {
   id: string;
@@ -320,6 +321,7 @@ interface Tool {
 })
 export class WorkspaceToolsComponent {
   private readonly stateSvc = inject(WorkspaceStateService);
+  private readonly featureSvc = inject(FeatureService);
 
   get tools(): Tool[] {
     return this.stateSvc.tools();
@@ -339,7 +341,9 @@ export class WorkspaceToolsComponent {
   }
 
   getToolRoute(id: string): any[] {
-    if (id === 'airvault' || id === 'air-vault') return ['/tools/app/airvault'];
+    if (id === 'airvault' || id === 'air-vault') {
+      return this.featureSvc.isEnabled('airvaultEnabled') ? ['/tools/app/airvault'] : ['/tools'];
+    }
     if (id === 'datalens' || id === 'data-lens' || id === 'json-formatter') return ['/tools/app/datalens'];
     return ['/tools', id];
   }
