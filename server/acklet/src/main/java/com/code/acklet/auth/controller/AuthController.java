@@ -11,6 +11,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
@@ -27,6 +28,12 @@ import java.util.UUID;
 public class AuthController {
 
     private final AuthService authService;
+
+    @Value("${app.security.cookie.domain:}")
+    private String cookieDomain;
+
+    @Value("${app.security.cookie.secure:false}")
+    private boolean cookieSecure;
 
     @GetMapping("/google/authorize")
     @Operation(summary = "Initiate PKCE Authorization Flow", description = "Generates a PKCE code_verifier, state, and Google OAuth 2.0 authorization URL")
@@ -135,24 +142,28 @@ public class AuthController {
 
     private void setRefreshTokenCookie(HttpServletResponse response, String refreshToken) {
         if (refreshToken == null) return;
-        ResponseCookie cookie = ResponseCookie.from("acklet_refresh_token", refreshToken)
+        ResponseCookie.ResponseCookieBuilder builder = ResponseCookie.from("acklet_refresh_token", refreshToken)
                 .httpOnly(true)
-                .secure(false) // Set to true in production HTTPS
+                .secure(cookieSecure)
                 .path("/api/v1/auth")
                 .maxAge(7 * 24 * 60 * 60)
-                .sameSite("Lax")
-                .build();
-        response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
+                .sameSite("Lax");
+        if (cookieDomain != null && !cookieDomain.isBlank()) {
+            builder.domain(cookieDomain.trim());
+        }
+        response.addHeader(HttpHeaders.SET_COOKIE, builder.build().toString());
     }
 
     private void clearRefreshTokenCookie(HttpServletResponse response) {
-        ResponseCookie cookie = ResponseCookie.from("acklet_refresh_token", "")
+        ResponseCookie.ResponseCookieBuilder builder = ResponseCookie.from("acklet_refresh_token", "")
                 .httpOnly(true)
-                .secure(false)
+                .secure(cookieSecure)
                 .path("/api/v1/auth")
                 .maxAge(0)
-                .sameSite("Lax")
-                .build();
-        response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
+                .sameSite("Lax");
+        if (cookieDomain != null && !cookieDomain.isBlank()) {
+            builder.domain(cookieDomain.trim());
+        }
+        response.addHeader(HttpHeaders.SET_COOKIE, builder.build().toString());
     }
 }

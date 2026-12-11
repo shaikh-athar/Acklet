@@ -21,7 +21,7 @@ public class QrProperties {
     /**
      * Frontend landing page viewer base URL for hosted dynamic types (PDF, Menu, etc.).
      */
-    private String clientLandingBaseUrl = "http://localhost:4200/tools/qr-generator/view";
+    private String clientLandingBaseUrl = "http://tools.localhost:4200/qr-generator/view";
 
     /**
      * Filesystem storage directory for uploaded QR assets (PDFs, images, vCards).

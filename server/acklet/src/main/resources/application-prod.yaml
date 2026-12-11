@@ -65,6 +65,9 @@ logging:
 # Production security & application parameters mapped to environment variables
 app:
   security:
+    cookie:
+      domain: ${COOKIE_DOMAIN:.acklet.com}
+      secure: ${COOKIE_SECURE:true}
     jwt:
       secret: ${JWT_SECRET}
       access-token-expiration-ms: ${JWT_ACCESS_TOKEN_EXPIRATION:900000}
