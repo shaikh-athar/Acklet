@@ -75,8 +75,10 @@ The Acklet platform is divided into two functional domains: **Platform Ecosystem
 - **Code Generation:** Converts structured data into typed model definitions for TypeScript, Go structs, Python dataclasses, Java records, Rust structs, and Kotlin data classes.
 - **Local Persistence:** Client-side IndexedDB snapshot storage with full search, chronological grouping, and 1-click purge.
 
-#### AirVault — Cross-Device Real-Time Sync & Clipboard Platform
-*Location:* `client/src/tools/airvault/` & `server/acklet/src/main/java/com/code/acklet/airvault/` | *Route:* `/tools/app/airvault`
+#### AirVault — Cross-Device Real-Time Sync & Clipboard Platform *(Disabled / Archived)*
+*Status:* **Soft-disabled (`AIRVAULT_ENABLED=false`, superseded by Online Clipboard)** | *Location:* `client/src/tools/airvault/` & `server/acklet/src/main/java/com/code/acklet/airvault/` | *Archive:* tag `pre-airvault-removal`, branch `archive/airvault`
+
+> **Note:** AirVault routes (`/airvault`, `/tools/app/airvault`), backend REST/WebSocket controllers, RabbitMQ consumers, and cleanup cron jobs are disabled by default behind `AIRVAULT_ENABLED=false` (see `docs/04-decisions/ADR-002-retire-airvault-to-online-clipboard.md`). Database tables and audit logs remain preserved. To re-enable AirVault without restoring code, set `AIRVAULT_ENABLED=true` on the backend and `airvaultEnabled: true` in `client/src/environments/environment*.ts` + `client/src/app/core/config/features.config.ts`, or restore the pre-disable snapshot from branch `archive/airvault` (tag `pre-airvault-removal`).
 
 - **Multi-Type Content Handoff:** Real-time synchronization of raw text, code snippets, hyperlinks, images, and binary attachments.
 - **Ephemeral & Persistent Workspaces:** Supports both anonymous temporary code-paired sessions and persistent user-authenticated shared clipboards.
@@ -386,7 +388,8 @@ The backend loads configuration from system environment variables or `.env`. Bel
 | `GITHUB_CLIENT_SECRET` | GitHub App / OAuth Client Secret | *Optional for local dev* |
 | `GITHUB_WEBHOOK_SECRET` | GitHub Webhook Secret validation | *Optional for local dev* |
 | `MISTRAL_API_KEY` | Mistral AI API key (for LangChain4j analysis) | *Optional for local dev* |
-| `STORAGE_BACKEND` | Storage backend for AirVault (`local`, `s3`, `r2`) | `local` |
+| `AIRVAULT_ENABLED` | Feature flag enabling legacy AirVault controllers, queues, crons, and UI routes | `false` |
+| `STORAGE_BACKEND` | *(Unused while `AIRVAULT_ENABLED=false`)* Storage backend for AirVault (`local`, `s3`, `r2`) | `local` |
 
 ---
 
@@ -462,7 +465,7 @@ The Spring Boot backend exposes endpoints grouped by domain under `/api/v1`:
 - `GET /publisher/drafts/{draftId}/stream`: SSE stream for real-time analysis progress.
 - `POST /publisher/drafts/{draftId}/publish`: Publish tool draft to the public catalog.
 
-### 4. Real-Time Sync Engine (`/api/v1/airvault`)
+### 4. Real-Time Sync Engine (`/api/v1/airvault` — Disabled when `AIRVAULT_ENABLED=false`)
 - `POST /airvault/auth/anonymous`: Issue transient device token and ephemeral clipboard.
 - `POST /airvault/files/upload`: Multipart chunked binary file upload (up to 1 GB).
 - `GET /airvault/files/{fileId}/download`: Stream binary content with range request support.
@@ -505,7 +508,7 @@ Acklet enforces a strict policy regarding third-party and imported repositories:
 
 ### Current (Implemented)
 - [x] Full standalone **DataLens** workbench (JSON, YAML, XML, CSV, TOML, cURL formatting, validation, repair, AST tree, code generation, diffing, and export).
-- [x] Full **AirVault** cross-device synchronization engine (WebSocket STOMP event bus, chunked file upload up to 1GB, S3/R2/local storage providers, automated cleanup lifecycle).
+- [x] Full **AirVault** cross-device synchronization engine (WebSocket STOMP event bus, chunked file upload up to 1GB, S3/R2/local storage providers, automated cleanup lifecycle) — **soft-disabled behind `AIRVAULT_ENABLED=false` and archived on `archive/airvault`**.
 - [x] Asynchronous **GitHub Repository Ingestion Pipeline** via RabbitMQ with metadata fetching, tree analysis, and monorepo detection.
 - [x] **AI Knowledge Graph Extraction** via LangChain4j for automated tool draft generation.
 - [x] Multi-step **Tool Publishing Wizard** with SSE live progress streaming and auto-save.

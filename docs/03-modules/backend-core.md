@@ -3,7 +3,7 @@ title: "Acklet Backend Core Architecture"
 type: module
 status: done
 created: 2026-10-01
-last_updated: 2026-12-09
+last_updated: 2026-12-11
 owner: "Acklet Backend Team"
 related:
   - "[[00-index/modules-moc]]"
@@ -38,7 +38,7 @@ tags: [module, backend, spring-boot, java, postgresql, flyway, redis, rabbitmq]
     - **Catalog, Discovery & Publishing:** `tool` (`ToolController`, `ToolExecutionController`, `ToolReviewController`, `PublicToolKnowledgeController`), `discovery` (`PublicDiscoveryController`, `AdminDiscoveryController`), `search` (`SearchController`), `collection` (`CollectionController`), `publisher` (`PublisherController`, `PublishDraftController`), `admin` (`AdminModerationController`).
     - **AI & GitHub Pipeline:** `ai` (`AiGatewayController`, LangChain4j providers/prompts/events), `github` (`GitHubConnectController`, `GitHubIntegrationController`, `GitHubWebhookController`, `RepositoryImportPipelineController`).
     - **Community & Feedback:** `community` (`CommunityController`), `blog` (`BlogController`), `feedback` (`FeedbackController`).
-    - **Tool Backends:** `converter` (`ConversionController`, `FileConverterJobController`, `PlatformOpenController`, conversion engines/queues), `airvault` (legacy AirVault sync/device/upload controllers), and `tool/tools/*`:
+    - **Tool Backends:** `converter` (`ConversionController`, `FileConverterJobController`, `PlatformOpenController`, conversion engines/queues), `airvault` (legacy AirVault sync/device/upload/cleanup/RabbitMQ/WebSocket beans, soft-disabled by default via `airvault.enabled=${AIRVAULT_ENABLED:false}` — see [[04-decisions/ADR-002-retire-airvault-to-online-clipboard]]), and `tool/tools/*`:
       - `tool/tools/barcode` (`TempCodeController`)
       - `tool/tools/clipboard` (`ClipboardController`)
       - `tool/tools/jsonlens` (`JsonLensController`)
@@ -70,6 +70,7 @@ tags: [module, backend, spring-boot, java, postgresql, flyway, redis, rabbitmq]
 - `2026-10-01` — Established feature-first backend architecture with Spring Boot, PostgreSQL, Redis, and RabbitMQ.
 - `2026-11-13` — Expanded backend to 20 Java packages and 52 Flyway migrations covering GitHub/AI pipelines, feedback (`V45`), subdomains (`V51`), clipboard (`V52`–`V53`), QR (`V54`–`V55`), URL shortener (`V56`–`V57`), and temporary barcodes (`V58`–`V59`).
 - `2026-12-09` — Migrated and updated doc to reflect all 20 Java packages and Flyway `V1`–`V59` under the Phase 2 vault structure.
+- `2026-12-11` — Soft-disabled all 42 Spring-managed `com.code.acklet.airvault` beans (controllers, WebSocket `/ws/airvault`, RabbitMQ queues/listeners, storage adapters, security filter, and `@Scheduled` cleanup crons) behind `@ConditionalOnProperty(name = "airvault.enabled", havingValue = "true")` (`AIRVAULT_ENABLED=false` default) and marked the 13 AirVault test classes `@Disabled`, preserving all `V31`–`V50` tables and audit data.
 
 ## 5. What Remains
 - Document retired `airvault` package deprecation timeline alongside [[04-decisions/ADR-002-retire-airvault-to-online-clipboard]].
@@ -91,3 +92,4 @@ tags: [module, backend, spring-boot, java, postgresql, flyway, redis, rabbitmq]
 | date | change | requirement or reason | files affected | how to revert |
 |---|---|---|---|---|
 | 2026-12-09 | Restructured to Master Template; documented all 20 Java packages, `tool/tools/*` controllers, and Flyway `V1`–`V59` | Phase 2 vault migration and codebase alignment | `docs/03-modules/backend-core.md` | Restore `docs/08-archive/` or `git checkout HEAD -- docs/` |
+| 2026-12-11 | Gated `com.code.acklet.airvault` Spring beans, listeners, WebSockets, and crons behind `airvault.enabled=${AIRVAULT_ENABLED:false}` | AirVault soft-deletion without dropping tables or deleting code | `server/acklet/src/main/java/com/code/acklet/airvault/**`, `server/acklet/src/test/java/com/code/acklet/airvault/**`, `server/acklet/src/main/resources/application*.{properties,yaml}`, `docs/03-modules/backend-core.md` | Set `AIRVAULT_ENABLED=true` or restore from `archive/airvault` (`pre-airvault-removal`) |

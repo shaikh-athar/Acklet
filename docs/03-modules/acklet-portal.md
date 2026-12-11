@@ -3,7 +3,7 @@ title: "Acklet Portal Application (client/src)"
 type: module
 status: done
 created: 2026-12-09
-last_updated: 2026-12-09
+last_updated: 2026-12-11
 owner: "Acklet Platform Team"
 related:
   - "[[00-index/modules-moc]]"
@@ -44,7 +44,7 @@ tags: [module, portal, angular, auth, workspace, oauth, github, routes]
     - `AuthService`, `ToolsService`, `DiscoveryService`, `PublisherService`, `GitHubService`, `WorkspaceStateService`, `CommunityService`, `BlogService`, `ReviewsService`, `NotificationService`, `FeedbackService`, `AdminService`, `SeoService`, `ThemeService`.
     - Connects to [[03-modules/backend-core]] via `authInterceptor` (JWT access token, `withCredentials: true`, `X-Correlation-ID`, `X-XSRF-TOKEN`).
   - **Fallback Tool Routes in `app.routes.ts`:**
-    - Also maintains lazy-loaded tool component routes (e.g., `/qr`, `/barcode`, `/datalens`, `/tools/clipboard`, `/audio-trimmer`, `/audio-converter`, and `/tools/app/airvault` -> `tools/clipboard` redirect) alongside host dispatch in `main.ts`.
+    - Also maintains lazy-loaded tool component routes (e.g., `/qr`, `/barcode`, `/datalens`, `/tools/clipboard`, `/audio-trimmer`, `/audio-converter`) alongside host dispatch in `main.ts`. Legacy `/airvault` and `/tools/app/airvault` routes are gated by `airvaultEnabledGuard` (`AIRVAULT_ENABLED=false` by default, so `/airvault` returns 404 and `/tools/app/airvault` redirects to Tools Hub).
 - **Interfaces, APIs & Data Model:**
   - Consumes `/api/v1/{auth,users,tools,categories,collections,notifications,community,blog,feedback,github,publisher,admin,discovery,search}` using `environment.apiBaseUrl`.
 - **Dependencies & Licensing:**
@@ -63,6 +63,7 @@ tags: [module, portal, angular, auth, workspace, oauth, github, routes]
 - `2026-10-20` — Separated portal shell (`client/src/`) from standalone tool shell (`@acklet/tool-shell`) and added `ToolsRedirectComponent` for `/tools/**`.
 - `2026-11-13` — Shipped GitHub repo import, publish wizard/preview, AI jobs, and role-guarded publisher/admin workspaces.
 - `2026-12-09` — Created module doc mapping actual `client/src/` routes, guards, and services.
+- `2026-12-11` — Gated `/airvault`, `/tools/app/airvault`, `DEFAULT_WORKSPACE_TOOLS`, workspace tool routing, and admin feedback options behind `airvaultEnabled` (`AIRVAULT_ENABLED=false` default) via `airvaultEnabledGuard` and `FeatureService`, added `app.routes.spec.ts`, and skipped the 3 Vitest specs under `client/src/tools/airvault/`.
 
 ## 5. What Remains
 - Retire leftover legacy `client/src/tools/{airvault,data-lens}/`, `client/src/app/layout/tool-shell/`, and `client/src/app/pages/tools/standalone-tool-sandbox.ts`.
@@ -82,3 +83,4 @@ tags: [module, portal, angular, auth, workspace, oauth, github, routes]
 | date | change | requirement or reason | files affected | how to revert |
 |---|---|---|---|---|
 | 2026-12-09 | Created module doc for `acklet-portal` (`client/src/`) | Phase 2 vault creation & codebase mapping | `docs/03-modules/acklet-portal.md` | Delete `docs/03-modules/acklet-portal.md` |
+| 2026-12-11 | Gated frontend AirVault routes, workspace entries, and admin filter options behind `airvaultEnabled` (`false` by default) | AirVault soft-deletion ([[04-decisions/ADR-002-retire-airvault-to-online-clipboard]]) | `client/src/app/{app.routes.ts,app.routes.spec.ts,core/auth/auth.guard.ts,core/config/features.config.ts,core/services/feature.service.ts,core/services/workspace-state.service.ts,pages/workspace/tools/tools.ts,pages/workspace/admin/admin.ts}`, `client/src/environments/environment*.ts`, `docs/03-modules/acklet-portal.md` | Set `airvaultEnabled: true` in `features.config.ts` and `environment*.ts`, and remove `describe.skip` in `client/src/tools/airvault/services/*.spec.ts` |
