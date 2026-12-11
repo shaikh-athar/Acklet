@@ -740,6 +740,28 @@ export class ToolLayoutComponent implements OnInit {
     if (typeof document !== 'undefined') {
       const seoTitle = this.tool().seo?.title || `${this.tool().name} — Free Online Tool`;
       document.title = seoTitle;
+
+      const canonicalUrl = getToolUrl(this.tool().slug, {
+        isProduction: true,
+        baseDomain: 'acklet.com',
+        protocol: 'https'
+      });
+
+      let canonicalLink = document.querySelector('link[rel="canonical"]') as HTMLLinkElement | null;
+      if (!canonicalLink) {
+        canonicalLink = document.createElement('link');
+        canonicalLink.setAttribute('rel', 'canonical');
+        document.head.appendChild(canonicalLink);
+      }
+      canonicalLink.setAttribute('href', canonicalUrl);
+
+      let ogUrl = document.querySelector('meta[property="og:url"]') as HTMLMetaElement | null;
+      if (!ogUrl) {
+        ogUrl = document.createElement('meta');
+        ogUrl.setAttribute('property', 'og:url');
+        document.head.appendChild(ogUrl);
+      }
+      ogUrl.setAttribute('content', canonicalUrl);
     }
   }
 
