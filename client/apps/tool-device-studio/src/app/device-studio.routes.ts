@@ -91,9 +91,9 @@ export const deviceStudioRoutes: Routes = [
     pathMatch: 'full'
   },
   ...DEVICE_STUDIO_MODULE_ROUTES,
-  // Support /devicestudio and /device-studio prefixes
+  // Canonical /device-studio prefix on tools host (tools.acklet.com/device-studio/...)
   {
-    path: 'devicestudio',
+    path: 'device-studio',
     children: [
       {
         path: '',
@@ -107,16 +107,16 @@ export const deviceStudioRoutes: Routes = [
     ]
   },
   {
-    path: 'device-studio',
-    redirectTo: 'devicestudio'
+    path: 'devicestudio',
+    redirectTo: 'device-studio'
   },
   {
     path: 'tools/devicestudio',
-    redirectTo: 'devicestudio'
+    redirectTo: 'device-studio'
   },
   {
     path: 'tools/device-studio',
-    redirectTo: 'devicestudio'
+    redirectTo: 'device-studio'
   },
   {
     path: '**',

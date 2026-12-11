@@ -5,7 +5,7 @@ export const environment = {
   baseDomain: 'localhost',
   protocol: 'http',
   port: 4200,
-  shortDomain: 'urlshortener.localhost:4200',
+  shortDomain: 'tools.localhost:4200',
   features: {
     adsEnabled: false
   }

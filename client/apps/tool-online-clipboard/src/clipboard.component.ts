@@ -15,6 +15,7 @@ import { FormsModule } from '@angular/forms';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { Subscription } from 'rxjs';
 import { HttpEvent, HttpEventType, HttpResponse } from '@angular/common/http';
+import { getToolUrl } from '@acklet/shared';
 
 import {
   ClipboardApiService,
@@ -551,8 +552,8 @@ export class ClipboardComponent implements OnInit, OnDestroy {
       incomingCode = urlParams.get('code') || '';
       incomingKey = urlParams.get('key') || '';
 
-      // Support clean path-based IDs (/29ypw or /custom-id)
-      const pathname = window.location.pathname.replace(/^\/+/, '').split('/')[0]?.trim();
+      // Support clean path-based IDs (/clipboard/29ypw or /29ypw on root mount)
+      const pathname = this.extractPathShareCode();
       if (!incomingCode && pathname && pathname.length >= 3) {
         incomingCode = pathname;
       }
@@ -574,7 +575,7 @@ export class ClipboardComponent implements OnInit, OnDestroy {
         this.e2eeEnabled.set(true);
         // Clean key parameter from visible URL address bar
         if (incomingCode && window.history) {
-          window.history.replaceState({}, '', `${window.location.origin}/${incomingCode}`);
+          window.history.replaceState({}, '', this.buildClipboardPath(incomingCode));
         }
       } else if (incomingCode && typeof localStorage !== 'undefined') {
         const storedKey = localStorage.getItem(`acklet_clip_key_${incomingCode}`);
@@ -1008,9 +1009,9 @@ export class ClipboardComponent implements OnInit, OnDestroy {
     this.ownerToken.set(share.ownerToken || null);
     this.activeShare.set(share);
 
-    // Keep clean path variable in address bar (/code) without leaking encryption key in URL query
+    // Keep clean path variable in address bar (/clipboard/<code>) without leaking encryption key in URL query
     if (typeof window !== 'undefined' && window.history) {
-      const cleanUrl = `${window.location.origin}/${share.code}`;
+      const cleanUrl = this.buildClipboardPath(share.code);
       window.history.replaceState({}, '', cleanUrl);
     }
 
@@ -1125,11 +1126,35 @@ export class ClipboardComponent implements OnInit, OnDestroy {
   getDirectLinkUrl(): string {
     const code = this.shareCode();
     if (!code || typeof window === 'undefined') return '';
-    let url = `${window.location.origin}/${code}`;
+    let url = `${getToolUrl('clipboard')}/${encodeURIComponent(code)}`;
     if (this.e2eeEnabled() && this.encryptionKey()) {
       url += `?key=${this.encryptionKey()}`;
     }
     return url;
+  }
+
+  private extractPathShareCode(): string {
+    if (typeof window === 'undefined') return '';
+    const segments = window.location.pathname.replace(/^\/+|\/+$/g, '').split('/').filter(Boolean);
+    if (segments.length === 0) return '';
+    const first = segments[0].toLowerCase();
+    if (first === 'clipboard' || first === 'online-clipboard') {
+      return segments[1]?.trim() || '';
+    }
+    if (first === 'tools' && (segments[1]?.toLowerCase() === 'clipboard' || segments[1]?.toLowerCase() === 'online-clipboard')) {
+      return segments[2]?.trim() || '';
+    }
+    return segments[0]?.trim() || '';
+  }
+
+  private buildClipboardPath(code: string): string {
+    if (typeof window === 'undefined') return `/${code}`;
+    const segments = window.location.pathname.replace(/^\/+|\/+$/g, '').split('/').filter(Boolean);
+    const first = segments[0]?.toLowerCase();
+    if (first === 'clipboard' || first === 'online-clipboard' || first === 'tools') {
+      return `/clipboard/${encodeURIComponent(code)}`;
+    }
+    return `/${encodeURIComponent(code)}`;
   }
 
   copyShareId(): void {
@@ -1672,7 +1697,7 @@ export class ClipboardComponent implements OnInit, OnDestroy {
   }
 
   private async ensureCurrentRoomInHistory(): Promise<void> {
-    const raw = this.shareCode() || (typeof window !== 'undefined' ? window.location.pathname.replace(/^\/+/, '').split('/')[0]?.trim() : '');
+    const raw = this.shareCode() || this.extractPathShareCode();
     const code = raw ? raw.trim().toLowerCase() : '';
     if (!code || code.length < 3) return;
     await this.historyService.saveRecord({
@@ -1696,7 +1721,7 @@ export class ClipboardComponent implements OnInit, OnDestroy {
   }
 
   loadTextRevisions(): void {
-    const raw = this.shareCode() || (typeof window !== 'undefined' ? window.location.pathname.replace(/^\/+/, '').split('/')[0]?.trim() : '');
+    const raw = this.shareCode() || this.extractPathShareCode();
     const code = raw ? raw.trim().toLowerCase() : '';
     if (!code || code.length < 3) return;
     this.isLoadingRevisions.set(true);

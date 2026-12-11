@@ -239,23 +239,15 @@ export class ColorStateService {
     this.sidebarOpen.set(false);
     if (navigateRouter && this.router) {
       if (module === 'landing') {
-        const currentUrl = this.router.url || '';
-        let target = '/colorstudio';
-        if (currentUrl.includes('/tools/colorstudio')) {
-          target = '/tools/colorstudio';
-        }
-        this.router.navigateByUrl(target).catch(() => {});
+        this.router.navigateByUrl('/color-studio').catch(() => {});
         return;
       }
       const targetPath = moduleToRoute(module);
       const currentUrl = this.router.url || '';
       if (!currentUrl.includes(targetPath)) {
-        let prefix = '/';
-        if (currentUrl.includes('/tools/colorstudio')) {
-          prefix = '/tools/colorstudio/';
-        } else if (currentUrl.includes('/colorstudio')) {
-          prefix = '/colorstudio/';
-        }
+        const prefix = currentUrl.includes('/color-studio') || currentUrl.includes('/colorstudio')
+          ? '/color-studio/'
+          : '/';
         this.router.navigateByUrl(`${prefix}${targetPath}`).catch(() => {});
       }
     }

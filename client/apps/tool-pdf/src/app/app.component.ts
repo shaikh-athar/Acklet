@@ -12,7 +12,7 @@ import {
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Title } from '@angular/platform-browser';
-import { extractToolSlugFromHostname, getToolUrl } from '@acklet/shared';
+import { resolveToolSlugFromPath, getToolUrl } from '@acklet/shared';
 import { TOOL_REGISTRY, ToolRegistryItem } from '@acklet/tool-registry';
 import { FileTransferService, ToolAdService } from '@acklet/tool-shell';
 import { PDF_AD_CONFIG, PdfToolId } from '../config/pdf-tools.config';
@@ -50,32 +50,26 @@ export function resolveActivePdfToolId(
   pathname = typeof window !== 'undefined' ? window.location.pathname : '',
   search = typeof window !== 'undefined' ? window.location.search : ''
 ): PdfToolId {
-  const slug = extractToolSlugFromHostname(hostname);
-  if (slug === 'pdf-merge' || slug === 'pdf-split' || slug === 'pdf-compress') {
-    return slug;
+  const pathSlug = resolveToolSlugFromPath(pathname);
+  if (pathSlug === 'pdf-merge' || pathSlug === 'pdf-split' || pathSlug === 'pdf-compress') {
+    return pathSlug;
   }
 
   const normalizedPath = pathname.toLowerCase().replace(/\/+$/, '');
-  if (
-    normalizedPath === '/pdf-split' ||
-    normalizedPath === '/split-pdf' ||
-    normalizedPath.startsWith('/tools/pdf-split')
-  ) {
+  if (normalizedPath.includes('split-pdf') || normalizedPath.includes('pdf-split')) {
     return 'pdf-split';
   }
-  if (
-    normalizedPath === '/pdf-compress' ||
-    normalizedPath === '/compress-pdf' ||
-    normalizedPath.startsWith('/tools/pdf-compress')
-  ) {
+  if (normalizedPath.includes('compress-pdf') || normalizedPath.includes('pdf-compress')) {
     return 'pdf-compress';
   }
-  if (
-    normalizedPath === '/pdf-merge' ||
-    normalizedPath === '/merge-pdf' ||
-    normalizedPath.startsWith('/tools/pdf-merge')
-  ) {
+  if (normalizedPath.includes('merge-pdf') || normalizedPath.includes('pdf-merge')) {
     return 'pdf-merge';
+  }
+
+  // Legacy hostname support for unit tests / transition checks
+  const hostPrefix = hostname.toLowerCase().split('.')[0];
+  if (hostPrefix === 'pdf-split' || hostPrefix === 'pdf-compress' || hostPrefix === 'pdf-merge') {
+    return hostPrefix;
   }
 
   const queryTool = new URLSearchParams(search).get('tool')?.toLowerCase();
@@ -205,9 +199,9 @@ export class AppComponent implements OnInit, OnDestroy {
         }
       }
 
-      // Same-origin fallback (e.g., /tools/pdf-merge -> /tools/pdf-split)
+      // Same-origin tools host navigation (/pdf-merge -> /pdf-split)
       if (typeof window.history?.pushState === 'function') {
-        window.history.pushState({}, '', `/tools/${toolId}`);
+        window.history.pushState({}, '', `/${toolId}`);
       }
     }
 

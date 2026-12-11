@@ -67,11 +67,7 @@ export class AppComponent {
 
   private syncManifestFromUrl(url: string): void {
     const normalized = (url || (typeof window !== 'undefined' ? window.location.pathname : '')).toLowerCase();
-    const host = typeof window !== 'undefined' ? window.location.hostname.toLowerCase() : '';
-
-    const isTrimmerPath = normalized.includes('/audio-trimmer') || normalized.includes('/trim-audio');
-    const isConverterPath = normalized.includes('/audio-converter');
-    const isTrimmer = isTrimmerPath || (!isConverterPath && (host.startsWith('audio-trimmer.') || host.startsWith('trim-audio.')));
+    const isTrimmer = normalized.includes('/audio-trimmer') || normalized.includes('/trim-audio');
 
     if (isTrimmer) {
       this.activeManifest.set(TOOL_REGISTRY['audio-trimmer']);

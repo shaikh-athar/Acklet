@@ -506,11 +506,7 @@ export class ColorStudioHeaderComponent {
     this.state.setActiveModule(modId);
     const mod = this.modules.find(m => m.id === modId);
     if (mod) {
-      let target = `/colorstudio/${mod.route}`;
-      if (this.router.url.includes('/tools/colorstudio') || this.router.url.includes('/tools/color-studio')) {
-        target = `/tools/colorstudio/${mod.route}`;
-      }
-      this.router.navigateByUrl(target).catch(() => {});
+      this.router.navigateByUrl(`/color-studio/${mod.route}`).catch(() => {});
     }
   }
 

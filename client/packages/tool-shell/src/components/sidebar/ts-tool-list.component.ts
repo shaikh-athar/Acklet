@@ -809,8 +809,8 @@ export class TsToolListComponent implements OnInit {
   isToolActive(toolSlug: string): boolean {
     if (this.currentSlug() !== toolSlug) return false;
     if (typeof window === 'undefined') return true;
-    const path = window.location.pathname;
-    return path === '/' || path === '';
+    const path = window.location.pathname.toLowerCase().replace(/\/+$/, '');
+    return path === '' || path === '/' || path === `/${toolSlug.toLowerCase()}` || path === `/tools/${toolSlug.toLowerCase()}`;
   }
 
   isCurrentSubPath(path: string): boolean {

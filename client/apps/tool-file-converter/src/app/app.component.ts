@@ -39,12 +39,9 @@ export class AppComponent {
 
   get isImageConverter(): boolean {
     if (typeof window === 'undefined') return false;
-    const hostname = window.location.hostname.toLowerCase();
     const pathname = window.location.pathname.toLowerCase();
     const queryTool = new URLSearchParams(window.location.search).get('tool')?.toLowerCase();
     return (
-      hostname.startsWith('image-converter') ||
-      hostname.startsWith('img-converter') ||
       pathname.includes('/image-converter') ||
       pathname.includes('/img-converter') ||
       queryTool === 'image-converter' ||

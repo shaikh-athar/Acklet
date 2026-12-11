@@ -67,12 +67,7 @@ export class AppComponent {
 
   private syncManifestFromUrl(url: string): void {
     const normalized = (url || (typeof window !== 'undefined' ? window.location.pathname : '')).toLowerCase();
-    const host = typeof window !== 'undefined' ? window.location.hostname.toLowerCase() : '';
-
-    // URL path takes precedence so cross-tool navigation works cleanly even from legacy subdomains
-    const isTrimmerPath = normalized.includes('/audio-trimmer') || normalized.includes('/trim-audio');
-    const isConverterPath = normalized.includes('/audio-converter');
-    const isConverter = isConverterPath || (!isTrimmerPath && host.startsWith('audio-converter.'));
+    const isConverter = normalized.includes('/audio-converter');
 
     if (isConverter) {
       this.activeManifest.set(TOOL_REGISTRY['audio-converter']);

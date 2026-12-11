@@ -50,7 +50,8 @@ export class AppComponent implements OnInit, OnDestroy {
     if (typeof window === 'undefined') return;
     const path = window.location.pathname;
     const parts = path.split('/').filter(Boolean);
-    const slug = parts[parts.length - 1];
+    const last = parts[parts.length - 1]?.toLowerCase();
+    const slug = last && last !== 'barcode-generator' && last !== 'barcode' ? parts[parts.length - 1] : null;
 
     const item = slug ? this.formatRegistry.getFormat(slug) : null;
     if (item && item.enabled) {

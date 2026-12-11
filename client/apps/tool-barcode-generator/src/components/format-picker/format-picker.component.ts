@@ -980,13 +980,12 @@ export class BarcodeFormatPickerComponent implements OnInit, OnDestroy {
     if (typeof window === 'undefined') return;
     const path = window.location.pathname;
     let newPath = '';
-    if (path.includes('/barcode/') || path.includes('/tools/barcode-generator/')) {
-      const base = path.includes('/tools/barcode-generator')
-        ? '/tools/barcode-generator'
-        : '/barcode';
-      newPath = `${base}/${slug}`;
+    if (path.includes('/barcode-generator')) {
+      newPath = `/barcode-generator/${slug}`;
+    } else if (path.includes('/barcode/')) {
+      newPath = `/barcode/${slug}`;
     } else {
-      newPath = `/${slug}`;
+      newPath = `/barcode-generator/${slug}`;
     }
 
     if (window.location.pathname !== newPath) {

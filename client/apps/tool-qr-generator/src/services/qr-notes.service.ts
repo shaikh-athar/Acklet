@@ -3,6 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { firstValueFrom, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
+import { getToolUrl } from '@acklet/shared';
 
 export interface NoteShareResult {
   code: string;
@@ -148,7 +149,6 @@ export class QrNotesService {
   }
 
   buildShareUrl(code: string): string {
-    const origin = typeof window !== 'undefined' && window.location.origin ? window.location.origin : 'https://acklet.com';
-    return `${origin}/notes/${code}`;
+    return `${getToolUrl('qr-generator')}/notes/${code}`;
   }
 }

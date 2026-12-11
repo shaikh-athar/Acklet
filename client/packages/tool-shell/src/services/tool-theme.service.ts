@@ -1,5 +1,6 @@
 // packages/tool-shell/src/services/tool-theme.service.ts
 import { Injectable, signal, computed, effect } from '@angular/core';
+import { resolveToolSlugFromPath } from '@acklet/shared';
 import { readCookie, writeCookie, resolveCookieDomain } from './sidebar-state.service';
 
 export type ThemeMode = 'dark' | 'light' | 'system';
@@ -201,16 +202,8 @@ export class ToolThemeService {
         localStorage.removeItem(this.BACKGROUND_KEY);
       } catch (_) {}
 
-      // Automatically detect tool from hostname or path and apply designated background
-      let detectedSlug: string | undefined;
-      const hostname = window.location.hostname.toLowerCase();
-      const parts = hostname.split('.');
-      if (parts.length > 1 && parts[0] !== 'localhost' && parts[0] !== 'www' && parts[0] !== 'tools') {
-        detectedSlug = parts[0];
-      } else {
-        const match = window.location.pathname.match(/\/(?:tools|apps)\/([a-zA-Z0-9_-]+)/);
-        if (match) detectedSlug = match[1];
-      }
+      // Automatically detect tool from path on tools host and apply designated background
+      const detectedSlug = resolveToolSlugFromPath(window.location.pathname) ?? undefined;
       if (detectedSlug) {
         this.initForTool(detectedSlug);
       } else {

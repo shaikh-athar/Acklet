@@ -74,9 +74,9 @@ export const colorStudioRoutes: Routes = [
     pathMatch: 'full'
   },
   ...COLOR_STUDIO_MODULE_ROUTES,
-  // Support /colorstudio and /color-studio prefixes
+  // Canonical /color-studio prefix on tools host (tools.acklet.com/color-studio/...)
   {
-    path: 'colorstudio',
+    path: 'color-studio',
     children: [
       {
         path: '',
@@ -90,16 +90,16 @@ export const colorStudioRoutes: Routes = [
     ]
   },
   {
-    path: 'color-studio',
-    redirectTo: 'colorstudio'
+    path: 'colorstudio',
+    redirectTo: 'color-studio'
   },
   {
     path: 'tools/colorstudio',
-    redirectTo: 'colorstudio'
+    redirectTo: 'color-studio'
   },
   {
     path: 'tools/color-studio',
-    redirectTo: 'colorstudio'
+    redirectTo: 'color-studio'
   },
   // Fallback for invalid routes
   { path: '**', redirectTo: '' }

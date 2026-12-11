@@ -670,14 +670,10 @@ export class DeviceStudioLandingComponent implements OnInit {
   public navigateToHistory(): void {
     resetDeviceStudioScroll();
     this.state.setActiveModule('history');
-    let target = '/devicestudio/history';
-    if (this.router.url.includes('/tools/devicestudio') || this.router.url.includes('/tools/device-studio')) {
-      target = '/tools/devicestudio/history';
-    }
-    this.router.navigateByUrl(target).then(() => {
+    this.router.navigateByUrl('/device-studio/history').then(() => {
       resetDeviceStudioScroll();
     }).catch(() => {
-      this.router.navigate(['/devicestudio/history']).then(() => {
+      this.router.navigate(['/device-studio/history']).then(() => {
         resetDeviceStudioScroll();
       });
     });
@@ -687,11 +683,7 @@ export class DeviceStudioLandingComponent implements OnInit {
   public navigateToModule(id: DeviceStudioTab, route: string): void {
     resetDeviceStudioScroll();
     this.state.setActiveModule(id);
-    let target = `/devicestudio/${route}`;
-    if (this.router.url.includes('/tools/devicestudio') || this.router.url.includes('/tools/device-studio')) {
-      target = `/tools/devicestudio/${route}`;
-    }
-    this.router.navigateByUrl(target).then(() => {
+    this.router.navigateByUrl(`/device-studio/${route}`).then(() => {
       resetDeviceStudioScroll();
     }).catch(() => {
       this.router.navigate([route]).then(() => {

@@ -356,6 +356,6 @@ export class ExploreDrawerComponent implements AfterViewInit {
   }
 
   getToolUrl(tool: ToolRegistryItem): string {
-    return getToolUrl(tool.subdomain || tool.slug);
+    return getToolUrl(tool.slug);
   }
 }

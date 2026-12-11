@@ -1404,7 +1404,7 @@ export class IpCheckerModuleComponent implements OnInit {
 
   public goBackToStudio(): void {
     this.state.setActiveTab('landing');
-    this.router.navigate(['/devicestudio']);
+    this.router.navigate(['/device-studio']);
   }
 
   public Boolean(val: unknown): boolean {

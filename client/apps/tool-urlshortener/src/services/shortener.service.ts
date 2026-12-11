@@ -648,24 +648,8 @@ export class ShortenerService {
    */
   buildQrGeneratorHandoffUrl(shortUrl: string): string {
     const encoded = encodeURIComponent(shortUrl);
-    if (typeof window !== 'undefined') {
-      const host = window.location.host;
-      const urlParams = new URLSearchParams(window.location.search);
-      if (urlParams.get('tool') || !host.includes('.')) {
-        return `${window.location.origin}/?tool=qr&url=${encoded}&text=${encoded}&type=url&source=urlshortener`;
-      }
-    }
-    try {
-      const qrBaseUrl = getToolUrl('qr');
-      return `${qrBaseUrl}?url=${encoded}&text=${encoded}&type=url&source=urlshortener`;
-    } catch {
-      if (typeof window !== 'undefined') {
-        const host = window.location.host;
-        const qrHost = host.replace(/^urlshortener\./, 'qr.');
-        return `${window.location.protocol}//${qrHost}?url=${encoded}&text=${encoded}&type=url&source=urlshortener`;
-      }
-      return `https://qr.acklet.com?url=${encoded}&text=${encoded}&type=url&source=urlshortener`;
-    }
+    const qrBaseUrl = getToolUrl('qr-generator');
+    return `${qrBaseUrl}?url=${encoded}&text=${encoded}&type=url&source=urlshortener`;
   }
 
   private mapResponseToRecord(data: any): ShortLinkRecord {

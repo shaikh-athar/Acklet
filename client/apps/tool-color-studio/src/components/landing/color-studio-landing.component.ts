@@ -249,11 +249,7 @@ export class ColorStudioLandingComponent {
 
   public navigateToModule(id: ColorStudioTab, route: string): void {
     this.state.setActiveModule(id);
-    let target = `/colorstudio/${route}`;
-    if (this.router.url.includes('/tools/colorstudio') || this.router.url.includes('/tools/color-studio')) {
-      target = `/tools/colorstudio/${route}`;
-    }
-    this.router.navigateByUrl(target).catch(() => {
+    this.router.navigateByUrl(`/color-studio/${route}`).catch(() => {
       this.router.navigate([route]);
     });
   }

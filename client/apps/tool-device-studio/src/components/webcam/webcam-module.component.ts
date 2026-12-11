@@ -2123,7 +2123,7 @@ export class WebcamModuleComponent implements OnInit, OnDestroy {
 
   public goBackToStudio(): void {
     this.state.setActiveTab('landing');
-    this.router.navigate(['/devicestudio']);
+    this.router.navigate(['/device-studio']);
   }
 
   private startFrameAnalysis(): void {

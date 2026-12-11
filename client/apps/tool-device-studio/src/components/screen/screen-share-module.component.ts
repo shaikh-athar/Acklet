@@ -1522,6 +1522,6 @@ export class ScreenShareModuleComponent implements OnInit, OnDestroy {
   public goBackToStudio(): void {
     this.stopSharing();
     this.state.setActiveTab('landing');
-    this.router.navigate(['/devicestudio']);
+    this.router.navigate(['/device-studio']);
   }
 }

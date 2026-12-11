@@ -414,6 +414,6 @@ export class ToolNavbarComponent {
   }
 
   getToolUrl(item: ToolRegistryItem): string {
-    return getToolUrl(item.subdomain || item.slug);
+    return getToolUrl(item.slug);
   }
 }

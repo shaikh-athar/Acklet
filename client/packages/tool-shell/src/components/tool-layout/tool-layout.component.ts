@@ -756,6 +756,6 @@ export class ToolLayoutComponent implements OnInit {
   }
 
   getToolUrl(tool: ToolRegistryItem): string {
-    return getToolUrl(tool.subdomain || tool.slug);
+    return getToolUrl(tool.slug);
   }
 }

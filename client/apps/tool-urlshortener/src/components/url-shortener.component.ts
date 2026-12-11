@@ -482,16 +482,27 @@ export class UrlShortenerComponent implements OnInit, OnDestroy {
   navigateTo(page: ToolPage): void {
     if (!isPlatformBrowser(this.platformId)) return;
 
+    const base = this.getShortenerBasePath();
     if (page === 'LINKS') {
       this.closeEditDrawer();
-      window.history.pushState(null, '', '/links');
+      window.history.pushState(null, '', `${base}/links`);
       this.activePage.set('LINKS');
       this.refreshMyLinks();
     } else if (page === 'MAIN') {
       this.closeEditDrawer();
-      window.history.pushState(null, '', '/');
+      window.history.pushState(null, '', base || '/');
       this.activePage.set('MAIN');
     }
+  }
+
+  private getShortenerBasePath(): string {
+    if (typeof window === 'undefined') return '';
+    const segments = window.location.pathname.replace(/^\/+|\/+$/g, '').split('/').filter(Boolean);
+    const first = segments[0]?.toLowerCase();
+    if (first === 'url-shortener' || first === 'urlshortener' || first === 'short' || first === 'tools') {
+      return '/url-shortener';
+    }
+    return '';
   }
 
   /**
@@ -500,7 +511,8 @@ export class UrlShortenerComponent implements OnInit, OnDestroy {
   private async inspectRouteAndRedirect(): Promise<void> {
     if (!isPlatformBrowser(this.platformId)) return;
 
-    const pathname = window.location.pathname.replace(/^\/+|\/+$/g, '');
+    let pathname = window.location.pathname.replace(/^\/+|\/+$/g, '');
+    pathname = pathname.replace(/^(?:tools\/)?(?:url-shortener|urlshortener|short)\/?/i, '');
     const params = new URLSearchParams(window.location.search);
     const queryCode = params.get('code') || params.get('c');
     const isExplicitPreview = params.get('preview') === 'true';

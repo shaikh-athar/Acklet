@@ -4,63 +4,7 @@ import { authGuard, publisherGuard, adminGuard, airvaultEnabledGuard } from './c
 import { ToolsRedirectComponent } from './pages/tools-redirect/tools-redirect';
 
 export const routes: Routes = [
-  // --- Standalone Tool Applications (Pure Tool UI with ts-shell, No Platform Shell) ---
-  {
-    path: 'qr',
-    loadComponent: () => import('../../apps/tool-qr-generator/src/app/app.component').then(m => m.AppComponent),
-    title: 'QR Code Generator — Acklet'
-  },
-  { path: 'qr-generator', redirectTo: 'qr', pathMatch: 'full' },
-  {
-    path: 'barcode',
-    loadComponent: () => import('../../apps/tool-barcode-generator/src/app/app.component').then(m => m.AppComponent),
-    title: 'Barcode Generator — Acklet'
-  },
-  {
-    path: 'barcode/:slug',
-    loadComponent: () => import('../../apps/tool-barcode-generator/src/app/app.component').then(m => m.AppComponent),
-    title: 'Barcode Generator — Acklet'
-  },
-  { path: 'barcode-generator', redirectTo: 'barcode', pathMatch: 'full' },
-  {
-    path: 'tools/barcode-generator',
-    loadComponent: () => import('../../apps/tool-barcode-generator/src/app/app.component').then(m => m.AppComponent),
-    title: 'Barcode Generator — Acklet'
-  },
-  {
-    path: 'tools/barcode-generator/:slug',
-    loadComponent: () => import('../../apps/tool-barcode-generator/src/app/app.component').then(m => m.AppComponent),
-    title: 'Barcode Generator — Acklet'
-  },
-  { path: 'tools/barcode', redirectTo: 'tools/barcode-generator', pathMatch: 'full' },
-  {
-    path: 'tools/qr-generator',
-    loadComponent: () => import('../../apps/tool-qr-generator/src/app/app.component').then(m => m.AppComponent),
-    title: 'QR Code Generator — Acklet'
-  },
-  {
-    path: 'tools/qr-generator/view/:code',
-    loadComponent: () => import('../../apps/tool-qr-generator/src/components/landing-viewer/landing-viewer.component').then(m => m.QrLandingViewerComponent),
-    title: 'QR Destination — Acklet'
-  },
-  {
-    path: 'tools/qr-generator/notes/:code',
-    loadComponent: () => import('../../apps/tool-qr-generator/src/components/notes-viewer/notes-viewer.component').then(m => m.QrNotesViewerComponent),
-    title: 'Shared Note — Acklet'
-  },
-  {
-    path: 'notes/:code',
-    loadComponent: () => import('../../apps/tool-qr-generator/src/components/notes-viewer/notes-viewer.component').then(m => m.QrNotesViewerComponent),
-    title: 'Shared Note — Acklet'
-  },
-  { path: 'tools/qr', redirectTo: 'tools/qr-generator', pathMatch: 'full' },
-  {
-    path: 'tools/clipboard',
-    loadComponent: () => import('../../apps/tool-online-clipboard/src/app/app.component').then(m => m.AppComponent),
-    title: 'Online Clipboard — Acklet'
-  },
-  { path: 'tools/online-clipboard', redirectTo: 'tools/clipboard', pathMatch: 'full' },
-  // AirVault routes gated by AIRVAULT_ENABLED (default false -> /airvault falls through to 404, /tools/app/airvault redirects to Tools Hub)
+  // --- AirVault (Gated by AIRVAULT_ENABLED; disabled -> /airvault returns 404, /tools/app/airvault redirects to Tools Hub) ---
   {
     path: 'airvault',
     canMatch: [airvaultEnabledGuard],
@@ -73,233 +17,80 @@ export const routes: Routes = [
     loadComponent: () => import('../tools/airvault/airvault.component').then(m => m.AirVaultComponent),
     title: 'AirVault — Acklet'
   },
-  {
-    path: 'datalens',
-    loadComponent: () => import('../../apps/tool-datalens/src/app/app.component').then(m => m.AppComponent),
-    title: 'DataLens (JSON Formatter) — Acklet'
-  },
+
+  // --- Legacy Portal Tool Paths → Forward to Single Path-Based Tools Host (tools.acklet.com/<toolname>) ---
+  { path: 'qr', component: ToolsRedirectComponent },
+  { path: 'qr-generator', component: ToolsRedirectComponent },
+  { path: 'qr-generator/view/:code', component: ToolsRedirectComponent },
+  { path: 'qr-generator/notes/:code', component: ToolsRedirectComponent },
+  { path: 'notes/:code', redirectTo: 'qr-generator/notes/:code', pathMatch: 'full' },
+  { path: 'barcode', component: ToolsRedirectComponent },
+  { path: 'barcode/:slug', component: ToolsRedirectComponent },
+  { path: 'barcode-generator', component: ToolsRedirectComponent },
+  { path: 'barcode-generator/:slug', component: ToolsRedirectComponent },
+  { path: 'clipboard', component: ToolsRedirectComponent },
+  { path: 'online-clipboard', redirectTo: 'clipboard', pathMatch: 'full' },
+  { path: 'datalens', component: ToolsRedirectComponent },
   { path: 'data-lens', redirectTo: 'datalens', pathMatch: 'full' },
   { path: 'json-formatter', redirectTo: 'datalens', pathMatch: 'full' },
-  {
-    path: 'tools/datalens',
-    loadComponent: () => import('../../apps/tool-datalens/src/app/app.component').then(m => m.AppComponent),
-    title: 'DataLens (JSON Formatter) — Acklet'
-  },
-  { path: 'tools/data-lens', redirectTo: 'tools/datalens', pathMatch: 'full' },
-  { path: 'tools/app/datalens', redirectTo: 'tools/datalens', pathMatch: 'full' },
-  {
-    path: 'temp-email',
-    loadComponent: () => import('../../apps/tool-temp-email/src/app/app.component').then(m => m.AppComponent),
-    title: 'Temporary Email Generator & Inbox — Acklet'
-  },
+  { path: 'url-shortener', component: ToolsRedirectComponent },
+  { path: 'urlshortener', redirectTo: 'url-shortener', pathMatch: 'full' },
+  { path: 'short', redirectTo: 'url-shortener', pathMatch: 'full' },
+  { path: 'temp-email', component: ToolsRedirectComponent },
   { path: 'temp-mail', redirectTo: 'temp-email', pathMatch: 'full' },
   { path: 'mail', redirectTo: 'temp-email', pathMatch: 'full' },
-  {
-    path: 'tools/temp-email',
-    loadComponent: () => import('../../apps/tool-temp-email/src/app/app.component').then(m => m.AppComponent),
-    title: 'Temporary Email Generator & Inbox — Acklet'
-  },
-  { path: 'tools/temp-mail', redirectTo: 'tools/temp-email', pathMatch: 'full' },
-  { path: 'tools/mail', redirectTo: 'tools/temp-email', pathMatch: 'full' },
-  {
-    path: 'tools/file-converter',
-    loadComponent: () => import('../../apps/tool-file-converter/src/app/app.component').then(m => m.AppComponent),
-    title: 'File Converter | Acklet'
-  },
-  {
-    path: 'convert/:pair',
-    loadComponent: () => import('../../apps/tool-file-converter/src/app/app.component').then(m => m.AppComponent),
-    title: 'File Converter | Acklet'
-  },
-  { path: 'file-converter', redirectTo: 'tools/file-converter', pathMatch: 'full' },
-  { path: 'converter', redirectTo: 'tools/file-converter', pathMatch: 'full' },
-  { path: 'tools/converter', redirectTo: 'tools/file-converter', pathMatch: 'full' },
-  {
-    path: 'tools/image-converter',
-    loadComponent: () => import('../../apps/tool-file-converter/src/app/app.component').then(m => m.AppComponent),
-    title: 'Image Converter | Acklet'
-  },
-  { path: 'image-converter', redirectTo: 'tools/image-converter', pathMatch: 'full' },
-  { path: 'img-converter', redirectTo: 'tools/image-converter', pathMatch: 'full' },
-  { path: 'tools/img-converter', redirectTo: 'tools/image-converter', pathMatch: 'full' },
-  {
-    path: 'tools/image-compressor',
-    loadComponent: () => import('../../apps/tool-image-compressor/src/app/app.component').then(m => m.AppComponent),
-    title: 'Image Compressor | Acklet'
-  },
-  { path: 'image-compressor', redirectTo: 'tools/image-compressor', pathMatch: 'full' },
-  { path: 'img-compressor', redirectTo: 'tools/image-compressor', pathMatch: 'full' },
-  { path: 'imagecompressor', redirectTo: 'tools/image-compressor', pathMatch: 'full' },
-  { path: 'tools/img-compressor', redirectTo: 'tools/image-compressor', pathMatch: 'full' },
-  { path: 'tools/imagecompressor', redirectTo: 'tools/image-compressor', pathMatch: 'full' },
-  {
-    path: 'colorstudio',
-    loadComponent: () => import('../../apps/tool-color-studio/src/app/app.component').then(m => m.AppComponent),
-    title: 'Color Studio — Professional Color Tools | Acklet',
-    children: [
-      { path: '', loadComponent: () => import('../../apps/tool-color-studio/src/components/landing/color-studio-landing.component').then(m => m.ColorStudioLandingComponent) },
-      { path: ':module', loadComponent: () => import('../../apps/tool-color-studio/src/app/app.component').then(m => m.AppComponent) }
-    ]
-  },
-  { path: 'color-studio', redirectTo: 'colorstudio', pathMatch: 'full' },
-  { path: 'color-picker', redirectTo: 'colorstudio/color-picker', pathMatch: 'full' },
-  { path: 'image-extractor', redirectTo: 'colorstudio/image-extractor', pathMatch: 'full' },
-  { path: 'gradient-generator', redirectTo: 'colorstudio/gradient-generator', pathMatch: 'full' },
-  { path: 'contrast-checker', redirectTo: 'colorstudio/contrast-checker', pathMatch: 'full' },
-  { path: 'palette-generator', redirectTo: 'colorstudio/palette-generator', pathMatch: 'full' },
-  { path: 'vision-simulator', redirectTo: 'colorstudio/vision-simulator', pathMatch: 'full' },
-  {
-    path: 'tools/colorstudio',
-    loadComponent: () => import('../../apps/tool-color-studio/src/app/app.component').then(m => m.AppComponent),
-    title: 'Color Studio — Professional Color Tools | Acklet',
-    children: [
-      { path: '', loadComponent: () => import('../../apps/tool-color-studio/src/components/landing/color-studio-landing.component').then(m => m.ColorStudioLandingComponent) },
-      { path: ':module', loadComponent: () => import('../../apps/tool-color-studio/src/app/app.component').then(m => m.AppComponent) }
-    ]
-  },
-  { path: 'tools/color-studio', redirectTo: 'tools/colorstudio', pathMatch: 'full' },
-  {
-    path: 'timezone-converter',
-    loadComponent: () => import('../../apps/tool-timezone-converter/src/app/app.component').then(m => m.AppComponent),
-    title: 'Time Zone Converter — Acklet'
-  },
+  { path: 'file-converter', component: ToolsRedirectComponent },
+  { path: 'converter', redirectTo: 'file-converter', pathMatch: 'full' },
+  { path: 'convert/:pair', component: ToolsRedirectComponent },
+  { path: 'image-converter', component: ToolsRedirectComponent },
+  { path: 'img-converter', redirectTo: 'image-converter', pathMatch: 'full' },
+  { path: 'image-compressor', component: ToolsRedirectComponent },
+  { path: 'img-compressor', redirectTo: 'image-compressor', pathMatch: 'full' },
+  { path: 'imagecompressor', redirectTo: 'image-compressor', pathMatch: 'full' },
+  { path: 'color-studio', component: ToolsRedirectComponent },
+  { path: 'color-studio/:module', component: ToolsRedirectComponent },
+  { path: 'colorstudio', redirectTo: 'color-studio', pathMatch: 'full' },
+  { path: 'color-picker', redirectTo: 'color-studio/color-picker', pathMatch: 'full' },
+  { path: 'image-extractor', redirectTo: 'color-studio/image-extractor', pathMatch: 'full' },
+  { path: 'gradient-generator', redirectTo: 'color-studio/gradient-generator', pathMatch: 'full' },
+  { path: 'contrast-checker', redirectTo: 'color-studio/contrast-checker', pathMatch: 'full' },
+  { path: 'palette-generator', redirectTo: 'color-studio/palette-generator', pathMatch: 'full' },
+  { path: 'vision-simulator', redirectTo: 'color-studio/vision-simulator', pathMatch: 'full' },
+  { path: 'device-studio', component: ToolsRedirectComponent },
+  { path: 'device-studio/:module', component: ToolsRedirectComponent },
+  { path: 'devicestudio', redirectTo: 'device-studio', pathMatch: 'full' },
+  { path: 'webcam-test', redirectTo: 'device-studio/webcam', pathMatch: 'full' },
+  { path: 'webcam', redirectTo: 'device-studio/webcam', pathMatch: 'full' },
+  { path: 'mic-test', redirectTo: 'device-studio/microphone', pathMatch: 'full' },
+  { path: 'microphone-test', redirectTo: 'device-studio/microphone', pathMatch: 'full' },
+  { path: 'speaker-test', redirectTo: 'device-studio/speaker', pathMatch: 'full' },
+  { path: 'audio-test', redirectTo: 'device-studio/speaker', pathMatch: 'full' },
+  { path: 'speed-test', redirectTo: 'device-studio/speed', pathMatch: 'full' },
+  { path: 'ip-checker', redirectTo: 'device-studio/ip', pathMatch: 'full' },
+  { path: 'ip-lookup', redirectTo: 'device-studio/ip', pathMatch: 'full' },
+  { path: 'screen-test', redirectTo: 'device-studio/screen', pathMatch: 'full' },
+  { path: 'screenshare-test', redirectTo: 'device-studio/screen', pathMatch: 'full' },
+  { path: 'timezone-converter', component: ToolsRedirectComponent },
   { path: 'timezone', redirectTo: 'timezone-converter', pathMatch: 'full' },
-  {
-    path: 'tools/timezone-converter',
-    loadComponent: () => import('../../apps/tool-timezone-converter/src/app/app.component').then(m => m.AppComponent),
-    title: 'Time Zone Converter — Acklet'
-  },
-  { path: 'tools/timezone', redirectTo: 'tools/timezone-converter', pathMatch: 'full' },
-  {
-    path: 'devicestudio',
-    loadComponent: () => import('../../apps/tool-device-studio/src/app/app.component').then(m => m.AppComponent),
-    title: 'Device Studio — Hardware & Network Diagnostics | Acklet',
-    children: [
-      { path: '', loadComponent: () => import('../../apps/tool-device-studio/src/components/landing/device-studio-landing.component').then(m => m.DeviceStudioLandingComponent) },
-      { path: ':module', loadComponent: () => import('../../apps/tool-device-studio/src/app/app.component').then(m => m.AppComponent) }
-    ]
-  },
-  { path: 'device-studio', redirectTo: 'devicestudio', pathMatch: 'full' },
-  { path: 'webcam-test', redirectTo: 'devicestudio/webcam', pathMatch: 'full' },
-  { path: 'webcam', redirectTo: 'devicestudio/webcam', pathMatch: 'full' },
-  { path: 'mic-test', redirectTo: 'devicestudio/microphone', pathMatch: 'full' },
-  { path: 'microphone-test', redirectTo: 'devicestudio/microphone', pathMatch: 'full' },
-  { path: 'speaker-test', redirectTo: 'devicestudio/speaker', pathMatch: 'full' },
-  { path: 'audio-test', redirectTo: 'devicestudio/speaker', pathMatch: 'full' },
-  { path: 'speed-test', redirectTo: 'devicestudio/speed', pathMatch: 'full' },
-  { path: 'ip-checker', redirectTo: 'devicestudio/ip', pathMatch: 'full' },
-  { path: 'ip-lookup', redirectTo: 'devicestudio/ip', pathMatch: 'full' },
-  { path: 'screen-test', redirectTo: 'devicestudio/screen', pathMatch: 'full' },
-  { path: 'screenshare-test', redirectTo: 'devicestudio/screen', pathMatch: 'full' },
-  {
-    path: 'tools/devicestudio',
-    loadComponent: () => import('../../apps/tool-device-studio/src/app/app.component').then(m => m.AppComponent),
-    title: 'Device Studio — Hardware & Network Diagnostics | Acklet',
-    children: [
-      { path: '', loadComponent: () => import('../../apps/tool-device-studio/src/components/landing/device-studio-landing.component').then(m => m.DeviceStudioLandingComponent) },
-      { path: ':module', loadComponent: () => import('../../apps/tool-device-studio/src/app/app.component').then(m => m.AppComponent) }
-    ]
-  },
-  { path: 'tools/device-studio', redirectTo: 'tools/devicestudio', pathMatch: 'full' },
-  {
-    path: 'watermark-remover',
-    loadComponent: () => import('../../apps/tool-watermark-remover/src/app/app.component').then(m => m.AppComponent),
-    title: 'Watermark Remover — AI Image Cleaner | Acklet'
-  },
+  { path: 'watermark-remover', component: ToolsRedirectComponent },
   { path: 'watermark', redirectTo: 'watermark-remover', pathMatch: 'full' },
-  {
-    path: 'tools/watermark-remover',
-    loadComponent: () => import('../../apps/tool-watermark-remover/src/app/app.component').then(m => m.AppComponent),
-    title: 'Watermark Remover — AI Image Cleaner | Acklet'
-  },
-  { path: 'tools/watermark', redirectTo: 'tools/watermark-remover', pathMatch: 'full' },
-  {
-    path: 'pdf-merge',
-    loadComponent: () => import('../../apps/tool-pdf/src/app/app.component').then(m => m.AppComponent),
-    title: 'PDF Merge — Combine PDFs in Order | Acklet'
-  },
-  {
-    path: 'tools/pdf-merge',
-    loadComponent: () => import('../../apps/tool-pdf/src/app/app.component').then(m => m.AppComponent),
-    title: 'PDF Merge — Combine PDFs in Order | Acklet'
-  },
+  { path: 'pdf-merge', component: ToolsRedirectComponent },
   { path: 'merge-pdf', redirectTo: 'pdf-merge', pathMatch: 'full' },
-  {
-    path: 'pdf-split',
-    loadComponent: () => import('../../apps/tool-pdf/src/app/app.component').then(m => m.AppComponent),
-    title: 'PDF Split — Extract & Split PDF Pages | Acklet'
-  },
-  {
-    path: 'tools/pdf-split',
-    loadComponent: () => import('../../apps/tool-pdf/src/app/app.component').then(m => m.AppComponent),
-    title: 'PDF Split — Extract & Split PDF Pages | Acklet'
-  },
+  { path: 'pdf-split', component: ToolsRedirectComponent },
   { path: 'split-pdf', redirectTo: 'pdf-split', pathMatch: 'full' },
-  {
-    path: 'pdf-compress',
-    loadComponent: () => import('../../apps/tool-pdf/src/app/app.component').then(m => m.AppComponent),
-    title: 'PDF Compress — Make PDFs Smaller | Acklet'
-  },
-  {
-    path: 'tools/pdf-compress',
-    loadComponent: () => import('../../apps/tool-pdf/src/app/app.component').then(m => m.AppComponent),
-    title: 'PDF Compress — Make PDFs Smaller | Acklet'
-  },
+  { path: 'pdf-compress', component: ToolsRedirectComponent },
   { path: 'compress-pdf', redirectTo: 'pdf-compress', pathMatch: 'full' },
-  {
-    path: 'passport-photo',
-    loadComponent: () => import('../../apps/tool-passport-photo/src/app/app.component').then(m => m.AppComponent),
-    title: 'Passport & ID Photo Resizer — Acklet'
-  },
+  { path: 'passport-photo', component: ToolsRedirectComponent },
   { path: 'passport', redirectTo: 'passport-photo', pathMatch: 'full' },
   { path: 'passport-resizer', redirectTo: 'passport-photo', pathMatch: 'full' },
-  {
-    path: 'tools/passport-photo',
-    loadComponent: () => import('../../apps/tool-passport-photo/src/app/app.component').then(m => m.AppComponent),
-    title: 'Passport & ID Photo Resizer — Acklet'
-  },
-  { path: 'tools/passport', redirectTo: 'tools/passport-photo', pathMatch: 'full' },
-  { path: 'tools/passport-resizer', redirectTo: 'tools/passport-photo', pathMatch: 'full' },
-  {
-    path: 'photo-metadata',
-    loadComponent: () => import('../../apps/tool-photo-metadata/src/app/app.component').then(m => m.AppComponent),
-    title: 'Photo Metadata Viewer & Remover — Acklet'
-  },
+  { path: 'photo-metadata', component: ToolsRedirectComponent },
   { path: 'metadata-remover', redirectTo: 'photo-metadata', pathMatch: 'full' },
   { path: 'exif-remover', redirectTo: 'photo-metadata', pathMatch: 'full' },
-  {
-    path: 'tools/photo-metadata',
-    loadComponent: () => import('../../apps/tool-photo-metadata/src/app/app.component').then(m => m.AppComponent),
-    title: 'Photo Metadata Viewer & Remover — Acklet'
-  },
-  { path: 'tools/metadata-remover', redirectTo: 'tools/photo-metadata', pathMatch: 'full' },
-  { path: 'tools/exif-remover', redirectTo: 'tools/photo-metadata', pathMatch: 'full' },
-  {
-    path: 'audio-trimmer',
-    loadComponent: () => import('../../apps/tool-audio-trimmer/src/app/app.component').then(m => m.AppComponent),
-    loadChildren: () => import('../../apps/tool-audio-trimmer/src/routes').then(m => m.AUDIO_TRIMMER_SCREEN_ROUTES),
-    title: 'Audio Trimmer — Acklet'
-  },
+  { path: 'audio-trimmer', component: ToolsRedirectComponent },
+  { path: 'audio-trimmer/:sub', component: ToolsRedirectComponent },
   { path: 'trim-audio', redirectTo: 'audio-trimmer', pathMatch: 'full' },
-  {
-    path: 'tools/audio-trimmer',
-    loadComponent: () => import('../../apps/tool-audio-trimmer/src/app/app.component').then(m => m.AppComponent),
-    loadChildren: () => import('../../apps/tool-audio-trimmer/src/routes').then(m => m.AUDIO_TRIMMER_SCREEN_ROUTES),
-    title: 'Audio Trimmer — Acklet'
-  },
-  { path: 'tools/trim-audio', redirectTo: 'tools/audio-trimmer', pathMatch: 'full' },
-  {
-    path: 'audio-converter',
-    loadComponent: () => import('../../apps/tool-audio-converter/src/app/app.component').then(m => m.AppComponent),
-    loadChildren: () => import('../../apps/tool-audio-converter/src/routes').then(m => m.AUDIO_CONVERTER_SCREEN_ROUTES),
-    title: 'Audio Converter — Acklet'
-  },
-  {
-    path: 'tools/audio-converter',
-    loadComponent: () => import('../../apps/tool-audio-converter/src/app/app.component').then(m => m.AppComponent),
-    loadChildren: () => import('../../apps/tool-audio-converter/src/routes').then(m => m.AUDIO_CONVERTER_SCREEN_ROUTES),
-    title: 'Audio Converter — Acklet'
-  },
+  { path: 'audio-converter', component: ToolsRedirectComponent },
+  { path: 'audio-converter/:sub', component: ToolsRedirectComponent },
 
   // --- Public Pages under main header/navbar layout ---
   {
@@ -307,8 +98,8 @@ export const routes: Routes = [
     loadComponent: () => import('./layout/main-layout/main-layout').then(m => m.MainLayoutComponent),
     children: [
       { path: '', loadComponent: () => import('./pages/home/home').then(m => m.HomeComponent), title: 'Acklet — Solve digital problems, instantly' },
-      
-      // Tools → redirect every /tools/** path to the Tools Hub subdomain
+
+      // Tools → forward every /tools/** path to the Tools Host (tools.acklet.com/<toolname>)
       {
         path: 'tools',
         children: [
@@ -320,23 +111,19 @@ export const routes: Routes = [
       { path: 'categories', component: ToolsRedirectComponent },
       { path: 'about', loadComponent: () => import('./pages/about/about').then(m => m.AboutComponent), title: 'About — Acklet' },
       { path: 'contact', loadComponent: () => import('./pages/contact/contact').then(m => m.ContactComponent), title: 'Contact — Acklet' },
-      
+
       // Community
       { path: 'community/discussions', loadComponent: () => import('./pages/community/discussions/discussions').then(m => m.CommunityDiscussionsComponent), title: 'Discussions — Acklet' },
       { path: 'community/discussions/:id', loadComponent: () => import('./pages/community/discussion-details/discussion-details').then(m => m.CommunityDiscussionDetailsComponent) },
       { path: 'community/showcase', loadComponent: () => import('./pages/community/showcase/showcase').then(m => m.CommunityShowcaseComponent), title: 'Showcase — Acklet' },
       { path: 'community/features', loadComponent: () => import('./pages/community/features/features').then(m => m.CommunityFeaturesComponent), title: 'Feature Requests — Acklet' },
       { path: 'community/help', loadComponent: () => import('./pages/community/help/help').then(m => m.CommunityHelpComponent), title: 'Help & Support — Acklet' },
-      
+
       // Blog
       { path: 'blog', loadComponent: () => import('./pages/blog/articles/articles').then(m => m.BlogArticlesComponent), title: 'Blog — Acklet' },
       { path: 'blog/:slug', loadComponent: () => import('./pages/blog/article-details/article-details').then(m => m.BlogArticleDetailsComponent) },
     ],
   },
-
-  // --- Standalone Tool Applications (Pure Tool UI, No Platform Shell/Navbar) ---
-  // tools/json-formatter is now part of the Tools Hub — redirect there
-  { path: 'tools/json-formatter', component: ToolsRedirectComponent },
 
   // --- Standalone Auth Pages (No Navbar / No Main Footer) ---
   { path: 'login', redirectTo: 'auth/login', pathMatch: 'full' },
