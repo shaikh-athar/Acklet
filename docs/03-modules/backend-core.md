@@ -58,7 +58,8 @@ tags: [module, backend, spring-boot, java, postgresql, flyway, redis, rabbitmq]
 - **Design System, Accessibility & Responsive Constraints:**
   - N/A (headless backend); returns structured Bean Validation error maps (`data: { field: message }`) for accessible inline UI error rendering.
 - **Security, Privacy & Performance:**
-  - [SecurityConfig.java](../../server/acklet/src/main/java/com/code/acklet/shared/security/SecurityConfig.java) enforces stateless JWT auth, Redis-backed rate limiting (`RateLimitingService`), CORS origin rules (including `X-Owner-Token`), and MDC `X-Correlation-ID` tracing.
+  - [SecurityConfig.java](../../server/acklet/src/main/java/com/code/acklet/shared/security/SecurityConfig.java) enforces stateless JWT auth, Redis-backed rate limiting (`RateLimitingService`), CORS/CSP origin rules (`https://acklet.com`, `https://tools.acklet.com`, `https://api.acklet.com`, `http://tools.localhost:4200`, `http://localhost:4200`, plus `X-Owner-Token`), and MDC `X-Correlation-ID` tracing. `AuthController` reads `app.security.cookie.{domain,secure}` (`COOKIE_DOMAIN=.acklet.com` and `COOKIE_SECURE=true` in production; empty/false locally).
+  - Tool URL configs (`ShortenerProperties`, `QrProperties`, `TempCodeProperties`) default to `https://tools.acklet.com/{url-shortener,qr-generator,barcode-generator}` in prod and `http://tools.localhost:4200/...` locally.
   - Verified locally via `node scripts/verify.mjs --backend -B` (`./mvnw test-compile` and unit tests) and `-C` (`AckletApplicationTests`).
 
 ## 3. Goals
@@ -71,6 +72,7 @@ tags: [module, backend, spring-boot, java, postgresql, flyway, redis, rabbitmq]
 - `2026-11-13` — Expanded backend to 20 Java packages and 52 Flyway migrations covering GitHub/AI pipelines, feedback (`V45`), subdomains (`V51`), clipboard (`V52`–`V53`), QR (`V54`–`V55`), URL shortener (`V56`–`V57`), and temporary barcodes (`V58`–`V59`).
 - `2026-12-09` — Migrated and updated doc to reflect all 20 Java packages and Flyway `V1`–`V59` under the Phase 2 vault structure.
 - `2026-12-11` — Soft-disabled all 42 Spring-managed `com.code.acklet.airvault` beans (controllers, WebSocket `/ws/airvault`, RabbitMQ queues/listeners, storage adapters, security filter, and `@Scheduled` cleanup crons) behind `@ConditionalOnProperty(name = "airvault.enabled", havingValue = "true")` (`AIRVAULT_ENABLED=false` default) and marked the 13 AirVault test classes `@Disabled`, preserving all `V31`–`V50` tables and audit data.
+- `2026-12-11` — Aligned `SecurityConfig` CSP/CORS, `AuthController` configurable cookie domain/secure flags, `ShortenerProperties`/`QrProperties`/`TempCodeProperties`, `PublishDraftService`, and `ToolExecutionController` with `tools.acklet.com/<tool>` ([[04-decisions/ADR-009-path-based-tools-host-migration]]).
 
 ## 5. What Remains
 - Document retired `airvault` package deprecation timeline alongside [[04-decisions/ADR-002-retire-airvault-to-online-clipboard]].
@@ -93,3 +95,4 @@ tags: [module, backend, spring-boot, java, postgresql, flyway, redis, rabbitmq]
 |---|---|---|---|---|
 | 2026-12-09 | Restructured to Master Template; documented all 20 Java packages, `tool/tools/*` controllers, and Flyway `V1`–`V59` | Phase 2 vault migration and codebase alignment | `docs/03-modules/backend-core.md` | Restore `docs/08-archive/` or `git checkout HEAD -- docs/` |
 | 2026-12-11 | Gated `com.code.acklet.airvault` Spring beans, listeners, WebSockets, and crons behind `airvault.enabled=${AIRVAULT_ENABLED:false}` | AirVault soft-deletion without dropping tables or deleting code | `server/acklet/src/main/java/com/code/acklet/airvault/**`, `server/acklet/src/test/java/com/code/acklet/airvault/**`, `server/acklet/src/main/resources/application*.{properties,yaml}`, `docs/03-modules/backend-core.md` | Set `AIRVAULT_ENABLED=true` or restore from `archive/airvault` (`pre-airvault-removal`) |
+| 2026-12-11 | Updated cookie domain/secure properties, CORS/CSP, and tool public base URLs to `tools.acklet.com/<tool>` | Path-based tools host migration ([[04-decisions/ADR-009-path-based-tools-host-migration]]) | `AuthController.java`, `SecurityConfig.java`, `PublishDraftService.java`, `ToolExecutionController.java`, `{Shortener,Qr,TempCode}Properties.java`, `application*.{properties,yaml}`, `.env.example`, `docs/03-modules/backend-core.md` | Revert commit `5d695a7` |

@@ -23,8 +23,8 @@ tags:
 # ADR-001: Subdomain Routing and Same-Origin Audio Exception
 
 ## 1. Basic Information
-- **Decision Status:** Accepted (documented in [[04-decisions/README]] and indexed under [[00-index/decisions-moc]]).
-- **Context & Summary:** Acklet initially served standalone tools under portal path `/tools/app/:id` (`StandaloneToolSandboxComponent`), coupling tools to the portal origin and complicating deep links/SEO. We migrated tools to dedicated subdomains (`https://<slug>.acklet.com`, local `http://<slug>.localhost:4200`), with an explicit same-origin portal route exception for `audio-trimmer` and `audio-converter`.
+- **Decision Status:** Superseded for host topology by [[04-decisions/ADR-009-path-based-tools-host-migration]] (same-origin audio sharing constraint preserved on `tools.acklet.com`).
+- **Context & Summary:** Acklet initially served standalone tools under portal path `/tools/app/:id` (`StandaloneToolSandboxComponent`), coupling tools to the portal origin and complicating deep links/SEO. We migrated tools to dedicated subdomains (`https://<slug>.acklet.com`, local `http://<slug>.localhost:4200`), with an explicit same-origin portal route exception for `audio-trimmer` and `audio-converter` (later consolidated onto `https://tools.acklet.com/<slug>` in `ADR-009`).
 - **Scope:** `shared` (`subdomain.util.ts`), `tools` (`client/apps/tool-*`), and `acklet` (`client/src/main.ts`, `client/src/app/app.routes.ts`).
 
 ## 2. Advanced Information
@@ -65,3 +65,4 @@ tags:
 | date | change | requirement or reason | files affected | how to revert |
 |---|---|---|---|---|
 | 2026-12-09 | Created `ADR-001` documenting subdomain routing & same-origin audio exception | Phase 2/3 architecture decision log | `docs/04-decisions/ADR-001-subdomain-routing-and-same-origin-audio.md` | Archive ADR and restore prior routing doc |
+| 2026-12-11 | Marked host topology superseded by `ADR-009` (`tools.acklet.com/<slug>`) | Path-based tools host migration ([[04-decisions/ADR-009-path-based-tools-host-migration]]) | `docs/04-decisions/ADR-001-subdomain-routing-and-same-origin-audio.md` | Revert commit updating `ADR-001` |

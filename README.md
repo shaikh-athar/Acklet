@@ -66,7 +66,7 @@ The Acklet platform is divided into two functional domains: **Platform Ecosystem
 ### 2. Standalone Built-in Tools
 
 #### DataLens — Multi-Format Data Workbench & Validator
-*Location:* `client/src/tools/data-lens/` | *Route:* `/tools/app/datalens`
+*Location:* `client/apps/tool-datalens/` | *Route:* `https://tools.acklet.com/datalens` (local: `http://tools.localhost:4200/datalens`)
 
 - **Multi-Format Processing:** Real-time formatting, minification, conversion, and structural validation across **JSON, YAML, XML, CSV, TOML, and cURL**.
 - **100% Client-Side Security:** Zero network transmission of data payloads with an active interactive privacy badge indicator.

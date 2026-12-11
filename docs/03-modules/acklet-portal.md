@@ -43,8 +43,8 @@ tags: [module, portal, angular, auth, workspace, oauth, github, routes]
   - **Core Services (`client/src/app/core/services/`):**
     - `AuthService`, `ToolsService`, `DiscoveryService`, `PublisherService`, `GitHubService`, `WorkspaceStateService`, `CommunityService`, `BlogService`, `ReviewsService`, `NotificationService`, `FeedbackService`, `AdminService`, `SeoService`, `ThemeService`.
     - Connects to [[03-modules/backend-core]] via `authInterceptor` (JWT access token, `withCredentials: true`, `X-Correlation-ID`, `X-XSRF-TOKEN`).
-  - **Fallback Tool Routes in `app.routes.ts`:**
-    - Also maintains lazy-loaded tool component routes (e.g., `/qr`, `/barcode`, `/datalens`, `/tools/clipboard`, `/audio-trimmer`, `/audio-converter`) alongside host dispatch in `main.ts`. Legacy `/airvault` and `/tools/app/airvault` routes are gated by `airvaultEnabledGuard` (`AIRVAULT_ENABLED=false` by default, so `/airvault` returns 404 and `/tools/app/airvault` redirects to Tools Hub).
+  - **Legacy Tool Redirects in `app.routes.ts`:**
+    - Portal tool paths (`/qr`, `/qr-generator`, `/barcode`, `/barcode-generator`, `/datalens`, `/url-shortener`, `/tools/clipboard`, `/audio-trimmer`, `/audio-converter`, `/color-studio`, `/device-studio`, `/tools/app/:id`, etc.) forward to `https://tools.acklet.com/<slug>` (`http://tools.localhost:4200/<slug>` locally) via `ToolsRedirectComponent`. Legacy `/airvault` and `/tools/app/airvault` routes are gated (`AIRVAULT_ENABLED=false` default), returning `NotFoundComponent` (404) or redirecting `/tools/app/airvault` to Tools Hub.
 - **Interfaces, APIs & Data Model:**
   - Consumes `/api/v1/{auth,users,tools,categories,collections,notifications,community,blog,feedback,github,publisher,admin,discovery,search}` using `environment.apiBaseUrl`.
 - **Dependencies & Licensing:**
@@ -64,6 +64,7 @@ tags: [module, portal, angular, auth, workspace, oauth, github, routes]
 - `2026-11-13` — Shipped GitHub repo import, publish wizard/preview, AI jobs, and role-guarded publisher/admin workspaces.
 - `2026-12-09` — Created module doc mapping actual `client/src/` routes, guards, and services.
 - `2026-12-11` — Gated `/airvault`, `/tools/app/airvault`, `DEFAULT_WORKSPACE_TOOLS`, workspace tool routing, and admin feedback options behind `airvaultEnabled` (`AIRVAULT_ENABLED=false` default) via `airvaultEnabledGuard` and `FeatureService`, added `app.routes.spec.ts`, and skipped the 3 Vitest specs under `client/src/tools/airvault/`.
+- `2026-12-11` — Forwarded portal tool paths to `tools.acklet.com/<slug>` via `ToolsRedirectComponent`, kept `/airvault` returning 404, and updated `SeoService` to emit `https://tools.acklet.com/...` OG/canonical URLs ([[04-decisions/ADR-009-path-based-tools-host-migration]]).
 
 ## 5. What Remains
 - Retire leftover legacy `client/src/tools/{airvault,data-lens}/`, `client/src/app/layout/tool-shell/`, and `client/src/app/pages/tools/standalone-tool-sandbox.ts`.
@@ -84,3 +85,4 @@ tags: [module, portal, angular, auth, workspace, oauth, github, routes]
 |---|---|---|---|---|
 | 2026-12-09 | Created module doc for `acklet-portal` (`client/src/`) | Phase 2 vault creation & codebase mapping | `docs/03-modules/acklet-portal.md` | Delete `docs/03-modules/acklet-portal.md` |
 | 2026-12-11 | Gated frontend AirVault routes, workspace entries, and admin filter options behind `airvaultEnabled` (`false` by default) | AirVault soft-deletion ([[04-decisions/ADR-002-retire-airvault-to-online-clipboard]]) | `client/src/app/{app.routes.ts,app.routes.spec.ts,core/auth/auth.guard.ts,core/config/features.config.ts,core/services/feature.service.ts,core/services/workspace-state.service.ts,pages/workspace/tools/tools.ts,pages/workspace/admin/admin.ts}`, `client/src/environments/environment*.ts`, `docs/03-modules/acklet-portal.md` | Set `airvaultEnabled: true` in `features.config.ts` and `environment*.ts`, and remove `describe.skip` in `client/src/tools/airvault/services/*.spec.ts` |
+| 2026-12-11 | Redirected portal tool routes to `tools.acklet.com/<slug>`, aligned `tool-manage.ts` preview links & `SeoService` canonicals, and kept `/airvault` at 404 | Path-based tools host migration ([[04-decisions/ADR-009-path-based-tools-host-migration]]) | `client/src/{main.ts,app/app.routes.ts,app/pages/tools-redirect/tools-redirect.ts,app/pages/workspace/tools/tool-manage/tool-manage.ts,app/core/services/seo.service.ts}`, `docs/03-modules/acklet-portal.md` | Revert path-based portal route commits listed in `ADR-009` |
