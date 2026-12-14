@@ -38,21 +38,90 @@
       <app-rotating-heading
         [headingId]="'image-converter-hero-heading'"
         [lines]="heroLines"
-        [interval]="3000"
+        [interval]="activeOperation ? 0 : 3000"
         class="hero-rotating-heading"
       ></app-rotating-heading>
 
-      <!-- 2. Primary Select Button & Tagline -->
+      <!-- 2. Primary Select Button + Cloud Source Dropdown & Tagline -->
       <div class="hero-action-group">
-        <button
-          type="button"
-          class="hero-select-btn"
-          (click)="openFilePicker()"
-          aria-label="Select files to convert"
-        >
-          <ts-icon name="plus" [size]="16" class="btn-icon" />
-          <span>Select files</span>
-        </button>
+        <div class="select-btn-anchor-wrapper">
+          <div class="hero-select-control-group">
+            <button
+              type="button"
+              class="hero-select-btn"
+              (click)="openFilePicker()"
+              aria-label="Select files to convert"
+            >
+              <ts-icon name="plus" [size]="16" class="btn-icon" />
+              <span>Select files</span>
+            </button>
+            <button
+              type="button"
+              class="hero-select-chevron-btn"
+              (click)="toggleSourceMenu($event)"
+              aria-haspopup="menu"
+              [attr.aria-expanded]="isSourceMenuOpen()"
+              aria-label="More upload options"
+              title="More sources"
+            >
+              <ts-icon name="chevron-down" [size]="14" class="hero-select-chevron" [class.is-rotated]="isSourceMenuOpen()" />
+            </button>
+          </div>
+
+          @if (sourceMenu.rendered()) {
+            <div
+              class="source-vertical-menu"
+              [class.is-closing]="sourceMenu.closing()"
+              role="menu"
+              aria-label="File source options"
+            >
+              @for (src of heroSources; track src.id; let idx = $index) {
+                @if (cloudProviderForSource(src.id); as cloudProvider) {
+                  <ts-cloud-source-item
+                    [provider]="cloudProvider"
+                    [label]="src.label"
+                    [logo]="src.logo || ''"
+                    [isConfigured]="src.isConfigured"
+                    [tooltip]="src.tooltip"
+                    [itemIndex]="idx"
+                    (pickDefault)="onHeroSourceClick(src)"
+                    (pickAccount)="onHeroCloudAccountPicked(src, $event)"
+                    (accountAdded)="onHeroCloudAccountPicked(src, $event)"
+                  />
+                } @else {
+                  <button
+                    type="button"
+                    role="menuitem"
+                    class="menu-item-btn"
+                    [class.is-unconfigured]="!src.isConfigured"
+                    [disabled]="!src.isConfigured"
+                    [attr.aria-disabled]="!src.isConfigured"
+                    [title]="src.tooltip"
+                    (pointerenter)="hoveredHeroSourceId.set(src.id)"
+                    (pointerleave)="hoveredHeroSourceId.set(null)"
+                    (focusin)="hoveredHeroSourceId.set(src.id)"
+                    (focusout)="hoveredHeroSourceId.set(null)"
+                    (click)="onHeroSourceClick(src, $event)"
+                  >
+                    <span class="item-icon-circle">
+                      @if (src.logo) {
+                        <img [src]="src.logo" alt="" aria-hidden="true" class="item-brand-logo" />
+                      } @else if (src.id === 'clipboard') {
+                        <app-tool-mapped-icon toolId="clipboard" [size]="16" [active]="hoveredHeroSourceId() === src.id" />
+                      } @else {
+                        <ts-icon [name]="src.icon" [size]="16" />
+                      }
+                    </span>
+                    <span class="item-label">{{ src.label }}</span>
+                    @if (!src.isConfigured) {
+                      <span class="item-badge-coming-soon">Coming soon</span>
+                    }
+                  </button>
+                }
+              }
+            </div>
+          }
+        </div>
         <p class="hero-subtitle">Works with PNG, JPG, WebP, AVIF, HEIC and other formats.</p>
       </div>
 
@@ -225,6 +294,25 @@
                   <ts-icon name="download" [size]="18" />
                   <span>Download All (ZIP)</span>
                 </button>
+              }
+              @if (cloudDropbox?.isConfigured() || cloudGoogleDrive?.isConfigured()) {
+                <div class="cloud-export-actions">
+                  @if (cloudDropbox?.isConfigured()) {
+                    <ts-dropbox-button
+                      mode="export"
+                      label="Save to Dropbox"
+                      (exportRequested)="exportCompletedToCloud('dropbox')"
+                    />
+                  }
+                  @if (cloudGoogleDrive?.isConfigured()) {
+                    <ts-dropbox-button
+                      provider="google"
+                      mode="export"
+                      label="Save to Google Drive"
+                      (exportRequested)="exportCompletedToCloud('google')"
+                    />
+                  }
+                </div>
               }
               <button
                 type="button"

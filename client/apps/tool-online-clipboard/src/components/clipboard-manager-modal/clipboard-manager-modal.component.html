@@ -1,0 +1,730 @@
+<dialog
+  #dialogEl
+  class="cm-dialog"
+  closedby="any"
+  [attr.data-closing]="isClosing() ? 'true' : null"
+  aria-labelledby="cm-modal-title"
+  (cancel)="onDialogCancel($event)"
+  (click)="onBackdropClick($event)">
+
+  <div class="cm-shell">
+    <!-- Top Header -->
+    <header class="cm-header">
+      <div class="cm-header-left">
+        <div class="cm-title-row">
+          <h2 id="cm-modal-title" class="cm-title">Clipboard Import &amp; Export</h2>
+          <span class="cm-code-badge" title="Active clipboard code">#{{ (activeCode || '').toUpperCase() }}</span>
+          <span class="cm-quota-badge" title="Remaining clipboard storage">
+            {{ remainingBytes | formatBytes }} free
+          </span>
+        </div>
+        @if (activeTitle) {
+          <p class="cm-subtitle">{{ activeTitle }}</p>
+        }
+      </div>
+
+      <div class="cm-header-right">
+        <div class="cm-mode-switch" role="tablist" aria-label="Manager mode">
+          <button
+            type="button"
+            role="tab"
+            class="cm-mode-tab"
+            [class.active]="mode() === 'import'"
+            [attr.aria-selected]="mode() === 'import'"
+            (click)="setMode('import')">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
+            Import
+          </button>
+          <button
+            type="button"
+            role="tab"
+            class="cm-mode-tab"
+            [class.active]="mode() === 'export'"
+            [attr.aria-selected]="mode() === 'export'"
+            (click)="setMode('export')">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="17 8 12 3 7 8" />
+              <line x1="12" y1="3" x2="12" y2="15" />
+            </svg>
+            Export
+          </button>
+        </div>
+
+        <button type="button" class="cm-close-btn" aria-label="Close clipboard manager" (click)="requestClose()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- =================================================================== -->
+    <!-- IMPORT MODE                                                         -->
+    <!-- =================================================================== -->
+    @if (mode() === 'import') {
+      <nav class="cm-source-tabs" role="tablist" aria-label="Import sources">
+        <button
+          type="button"
+          role="tab"
+          class="cm-source-tab"
+          [class.active]="importTab() === 'device'"
+          [attr.aria-selected]="importTab() === 'device'"
+          (click)="setImportTab('device')">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect width="8" height="4" x="8" y="2" rx="1" ry="1" />
+            <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+          </svg>
+          Device Clipboard
+        </button>
+
+        <button
+          type="button"
+          role="tab"
+          class="cm-source-tab"
+          [class.active]="importTab() === 'search'"
+          [attr.aria-selected]="importTab() === 'search'"
+          (click)="setImportTab('search')">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8" />
+            <path d="m21 21-4.3-4.3" />
+          </svg>
+          Search Another Clipboard
+        </button>
+
+        <button
+          type="button"
+          role="tab"
+          class="cm-source-tab"
+          [class.active]="importTab() === 'recent'"
+          [attr.aria-selected]="importTab() === 'recent'"
+          (click)="setImportTab('recent')">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10" />
+            <polyline points="12 6 12 12 16 14" />
+          </svg>
+          Recently Used
+          @if (recentRecords().length > 0) {
+            <span class="cm-tab-count">{{ recentRecords().length }}</span>
+          }
+        </button>
+      </nav>
+
+      <div class="cm-body">
+        <!-- TAB A: DEVICE CLIPBOARD -->
+        @if (importTab() === 'device') {
+          <div class="cm-panel">
+            <div class="cm-info-banner">
+              <div class="cm-info-text">
+                <strong>Current Device Clipboard Only</strong>
+                <span>Browser permissions expose only what is currently copied to your clipboard (system clipboard history is not accessible).</span>
+              </div>
+              <button
+                type="button"
+                class="cm-btn cm-btn-primary"
+                [disabled]="deviceStatus() === 'reading' || isImportingDevice()"
+                (click)="readDeviceClipboard()">
+                {{ deviceStatus() === 'reading' ? 'Reading...' : (deviceCandidates().length > 0 ? 'Read Again' : 'Read Device Clipboard') }}
+              </button>
+            </div>
+
+            @if (deviceStatus() === 'reading') {
+              <div class="cm-state-box">
+                <span class="cm-spinner" aria-hidden="true"></span>
+                <p>Requesting browser clipboard access for current content...</p>
+              </div>
+            } @else if (deviceStatus() === 'permission_denied' || deviceStatus() === 'insecure_context' || deviceStatus() === 'unsupported' || deviceStatus() === 'empty' || deviceStatus() === 'error') {
+              <div class="cm-state-box" [class.cm-state-error]="deviceStatus() === 'permission_denied' || deviceStatus() === 'error'">
+                <p class="cm-state-title">
+                  {{ deviceStatus() === 'permission_denied' ? 'Clipboard permission denied' :
+                     deviceStatus() === 'empty' ? 'Device clipboard is empty' :
+                     deviceStatus() === 'unsupported' ? 'Direct clipboard read unavailable' :
+                     deviceStatus() === 'insecure_context' ? 'Secure HTTPS origin required' : 'Clipboard read failed' }}
+                </p>
+                <p class="cm-state-desc">{{ deviceMessage() }}</p>
+                <div class="cm-state-actions">
+                  <button type="button" class="cm-btn cm-btn-secondary" (click)="readDeviceClipboard()">Try Reading Again</button>
+                </div>
+              </div>
+            } @else if (deviceCandidates().length > 0) {
+              @if (hasExistingText()) {
+                <div class="cm-conflict-bar">
+                  <span class="cm-conflict-label">If text already exists in #{{ activeCode.toUpperCase() }}:</span>
+                  <div class="cm-conflict-options">
+                    <label><input type="radio" name="devTextPolicy" value="SKIP" [ngModel]="textConflictPolicy()" (ngModelChange)="textConflictPolicy.set($event); confirmReplaceOverwrite.set(false)"> Skip</label>
+                    <label><input type="radio" name="devTextPolicy" value="APPEND" [ngModel]="textConflictPolicy()" (ngModelChange)="textConflictPolicy.set($event); confirmReplaceOverwrite.set(false)"> Append</label>
+                    <label><input type="radio" name="devTextPolicy" value="REPLACE" [ngModel]="textConflictPolicy()" (ngModelChange)="textConflictPolicy.set($event); confirmReplaceOverwrite.set(false)"> Replace</label>
+                  </div>
+                  @if (textConflictPolicy() === 'REPLACE') {
+                    <label class="cm-confirm-overwrite">
+                      <input type="checkbox" [ngModel]="confirmReplaceOverwrite()" (ngModelChange)="confirmReplaceOverwrite.set($event)">
+                      I confirm overwriting existing clipboard text
+                    </label>
+                  }
+                </div>
+              }
+
+              <div class="cm-list-toolbar">
+                <span>Detected Content ({{ deviceCandidates().length }})</span>
+                <div class="cm-toolbar-links">
+                  <button type="button" class="cm-link-btn" (click)="selectAllSupportedDevice(true)">Select all supported</button>
+                  <button type="button" class="cm-link-btn" (click)="selectAllSupportedDevice(false)">Clear</button>
+                </div>
+              </div>
+
+              <div class="cm-candidate-list">
+                @for (cand of deviceCandidates(); track cand.id) {
+                  <div class="cm-candidate-card" [class.disabled]="!cand.supported" [class.selected]="cand.selected">
+                    <label class="cm-candidate-row">
+                      <input
+                        type="checkbox"
+                        [disabled]="!cand.supported || isImportingDevice()"
+                        [checked]="cand.selected"
+                        (change)="toggleDeviceCandidate(cand.id)" />
+
+                      @if (cand.previewUrl) {
+                        <img [src]="cand.previewUrl" [alt]="cand.label" class="cm-thumb-preview" />
+                      } @else {
+                        <span class="cm-kind-pill">{{ cand.kind.toUpperCase() }}</span>
+                      }
+
+                      <div class="cm-candidate-meta">
+                        <div class="cm-candidate-top">
+                          <strong class="cm-candidate-name">{{ cand.filename || cand.label }}</strong>
+                          <span class="cm-meta-badge">{{ cand.formatLabel }}</span>
+                          <span class="cm-meta-badge">{{ cand.mimeType }}</span>
+                          <span class="cm-meta-badge">{{ cand.sizeBytes | formatBytes }}</span>
+                          @if (cand.duplicateReason) {
+                            <span class="cm-warn-badge">Duplicate</span>
+                          }
+                          @if (!cand.supported) {
+                            <span class="cm-err-badge">Unsupported</span>
+                          }
+                        </div>
+
+                        @if (cand.textContent) {
+                          <p class="cm-text-preview">{{ cand.textContent | slice:0:220 }}{{ cand.textContent.length > 220 ? '...' : '' }}</p>
+                        }
+                        @if (cand.unsupportedReason || cand.duplicateReason) {
+                          <p class="cm-note-line">{{ cand.unsupportedReason || cand.duplicateReason }}</p>
+                        }
+                        @if (cand.importMessage) {
+                          <p class="cm-status-line" [attr.data-status]="cand.importStatus">{{ cand.importMessage }}</p>
+                        }
+                      </div>
+
+                      @if (cand.importStatus && cand.importStatus !== 'idle') {
+                        <span class="cm-item-status" [attr.data-status]="cand.importStatus">
+                          {{ cand.importStatus === 'importing' ? 'Importing...' :
+                             cand.importStatus === 'done' ? 'Imported' :
+                             cand.importStatus === 'skipped' ? 'Skipped' : 'Failed' }}
+                        </span>
+                      }
+                    </label>
+                  </div>
+                }
+              </div>
+
+              @if (deviceMessage()) {
+                <p class="cm-feedback-line">{{ deviceMessage() }}</p>
+              }
+            } @else {
+              <div class="cm-state-box">
+                <p class="cm-state-title">Ready when you are</p>
+                <p class="cm-state-desc">Click <strong>Read Device Clipboard</strong> above to inspect and selectively import text, links, or images copied on this device.</p>
+              </div>
+            }
+          </div>
+        }
+
+        <!-- TAB B: SEARCH ANOTHER CLIPBOARD -->
+        @if (importTab() === 'search') {
+          <div class="cm-panel">
+            <form class="cm-search-bar" (ngSubmit)="searchAnotherClipboard()">
+              <input
+                type="text"
+                class="cm-input"
+                placeholder="Enter clipboard ID or code (e.g., ab12c)"
+                [ngModel]="searchQuery()"
+                (ngModelChange)="searchQuery.set($event)"
+                name="clipboardSearchQuery"
+                autocomplete="off" />
+              <button type="submit" class="cm-btn cm-btn-primary" [disabled]="isSearching() || !searchQuery().trim()">
+                {{ isSearching() ? 'Searching...' : 'Search Metadata' }}
+              </button>
+            </form>
+            <p class="cm-hint-line">Search fetches clipboard metadata only. Contents are never synced until you explicitly choose to load them.</p>
+
+            @if (searchError()) {
+              <div class="cm-alert cm-alert-error">{{ searchError() }}</div>
+            }
+
+            @if (searchResults().length > 0) {
+              <div class="cm-meta-list">
+                @for (meta of searchResults(); track meta.code) {
+                  <button
+                    type="button"
+                    class="cm-meta-card"
+                    [class.active]="activeRemoteMeta()?.code === meta.code"
+                    (click)="selectSearchMetadataOnly(meta)">
+                    <div class="cm-meta-card-top">
+                      <strong>#{{ meta.code.toUpperCase() }}</strong>
+                      @if (meta.title) {
+                        <span class="cm-meta-title">{{ meta.title }}</span>
+                      }
+                      <span class="cm-status-badge" [attr.data-status]="meta.status">{{ meta.status }}</span>
+                      <span class="cm-meta-badge">{{ meta.sourceType }}</span>
+                    </div>
+                    <div class="cm-meta-card-sub">
+                      <span>{{ meta.ownerDisplayName ? 'Owner: ' + meta.ownerDisplayName : (meta.visibility === 'PRIVATE' ? 'Private clipboard' : 'Shared by code') }}</span>
+                      <span>{{ meta.itemCount }} item{{ meta.itemCount === 1 ? '' : 's' }} ({{ meta.totalSizeBytes | formatBytes }})</span>
+                      @if (meta.expiresAt) {
+                        <span>Expires {{ meta.expiresAt | date:'short' }}</span>
+                      }
+                    </div>
+                  </button>
+                }
+              </div>
+            }
+
+            <ng-container *ngTemplateOutlet="remoteInspectorTpl"></ng-container>
+          </div>
+        }
+
+        <!-- TAB C: RECENTLY USED CLIPBOARDS (NO AUTO-SYNC) -->
+        @if (importTab() === 'recent') {
+          <div class="cm-panel">
+            <p class="cm-hint-line">
+              Showing previously opened clipboards from local history. Nothing is prefetched in the background — click any clipboard ID to load it on demand.
+            </p>
+
+            @if (recentRecords().length === 0) {
+              <div class="cm-state-box">
+                <p class="cm-state-title">No other recent clipboards saved</p>
+                <p class="cm-state-desc">Clipboards you create or visit in normal mode appear here for quick on-demand import.</p>
+              </div>
+            } @else {
+              <div class="cm-recent-grid">
+                @for (rec of recentRecords(); track rec.code) {
+                  <div
+                    class="cm-recent-card"
+                    [class.active]="activeRemoteMeta()?.code === rec.code"
+                    role="button"
+                    tabindex="0"
+                    (click)="onClickRecentClipboard(rec)"
+                    (keydown.enter)="onClickRecentClipboard(rec)">
+                    <div class="cm-recent-main">
+                      <strong>#{{ rec.code.toUpperCase() }}</strong>
+                      <span class="cm-meta-badge">{{ rec.itemCount }} saved item{{ rec.itemCount === 1 ? '' : 's' }}</span>
+                      @if (rec.isEncrypted) {
+                        <span class="cm-meta-badge">E2EE</span>
+                      }
+                    </div>
+                    <div class="cm-recent-right">
+                      <span class="cm-recent-date">{{ rec.createdAt | date:'shortDate' }}</span>
+                      <button
+                        type="button"
+                        class="cm-icon-btn"
+                        aria-label="Remove from recent list"
+                        (click)="removeRecentRecord(rec.code, $event)">
+                        ×
+                      </button>
+                    </div>
+                  </div>
+                }
+              </div>
+            }
+
+            <ng-container *ngTemplateOutlet="remoteInspectorTpl"></ng-container>
+          </div>
+        }
+      </div>
+
+      <footer class="cm-footer">
+        <button type="button" class="cm-btn cm-btn-secondary" (click)="requestClose()">Close</button>
+
+        @if (importTab() === 'device') {
+          <div class="cm-footer-actions">
+            @if (failedDeviceCandidates().length > 0 && !isImportingDevice()) {
+              <button type="button" class="cm-btn cm-btn-secondary" (click)="importSelectedDeviceCandidates(true)">
+                Retry Failed ({{ failedDeviceCandidates().length }})
+              </button>
+            }
+            <button
+              type="button"
+              class="cm-btn cm-btn-primary"
+              [disabled]="selectedDeviceCandidates().length === 0 || isImportingDevice()"
+              (click)="importSelectedDeviceCandidates(false)">
+              {{ isImportingDevice() ? 'Importing...' : 'Import Selected (' + selectedDeviceCandidates().length + ')' }}
+            </button>
+          </div>
+        } @else {
+          <div class="cm-footer-actions">
+            @if (failedRemoteCandidates().length > 0 && !isImportingRemote()) {
+              <button type="button" class="cm-btn cm-btn-secondary" (click)="importSelectedRemoteItems(true)">
+                Retry Failed ({{ failedRemoteCandidates().length }})
+              </button>
+            }
+            <button
+              type="button"
+              class="cm-btn cm-btn-primary"
+              [disabled]="selectedRemoteCandidates().length === 0 || isImportingRemote()"
+              (click)="importSelectedRemoteItems(false)">
+              {{ isImportingRemote() ? 'Importing...' : 'Import Selected (' + selectedRemoteCandidates().length + ')' }}
+            </button>
+          </div>
+        }
+      </footer>
+    }
+
+    <!-- =================================================================== -->
+    <!-- EXPORT MODE                                                         -->
+    <!-- =================================================================== -->
+    @if (mode() === 'export') {
+      <div class="cm-body cm-export-grid">
+        <!-- Step 1: Select items -->
+        <section class="cm-export-col">
+          <div class="cm-list-toolbar">
+            <strong>1. Select Items ({{ selectedExportItems().length }} / {{ exportItems().length }})</strong>
+            <div class="cm-toolbar-links">
+              <button type="button" class="cm-link-btn" (click)="selectAllExportItems(true)">All</button>
+              <button type="button" class="cm-link-btn" (click)="selectAllExportItems(false)">None</button>
+            </div>
+          </div>
+
+          @if (exportItems().length === 0) {
+            <div class="cm-state-box">
+              <p class="cm-state-title">Nothing to export yet</p>
+              <p class="cm-state-desc">Add text, images, or files to this clipboard first.</p>
+            </div>
+          } @else {
+            <div class="cm-candidate-list">
+              @for (item of exportItems(); track item.id) {
+                <label class="cm-candidate-card" [class.selected]="item.selected">
+                  <div class="cm-candidate-row">
+                    <input type="checkbox" [checked]="item.selected" [disabled]="isExporting()" (change)="toggleExportItem(item.id)" />
+                    <span class="cm-kind-pill">{{ item.kind.toUpperCase() }}</span>
+                    <div class="cm-candidate-meta">
+                      <div class="cm-candidate-top">
+                        <strong class="cm-candidate-name">{{ item.name }}</strong>
+                        <span class="cm-meta-badge">{{ item.sizeBytes | formatBytes }}</span>
+                        @if (item.isEncrypted) {
+                          <span class="cm-meta-badge">Encrypted</span>
+                        }
+                      </div>
+                      @if (exportDestination() === 'device_clipboard' && !item.compatibleWithDeviceClipboard) {
+                        <p class="cm-note-line">Unavailable for direct OS clipboard copy (use Download or Another Clipboard)</p>
+                      }
+                      @if (item.message) {
+                        <p class="cm-status-line" [attr.data-status]="item.status">{{ item.message }}</p>
+                      }
+                    </div>
+                  </div>
+                </label>
+              }
+            </div>
+          }
+        </section>
+
+        <!-- Step 2: Select Destination & Conflict Rules -->
+        <section class="cm-export-col">
+          <div class="cm-list-toolbar">
+            <strong>2. Choose Destination</strong>
+            <span class="cm-meta-badge">{{ selectedExportBytes() | formatBytes }} selected</span>
+          </div>
+
+          <div class="cm-dest-cards">
+            <button
+              type="button"
+              class="cm-dest-card"
+              [class.active]="exportDestination() === 'device_clipboard'"
+              (click)="setExportDestination('device_clipboard')">
+              <strong>Device Clipboard</strong>
+              <span>Copy 1 text note or 1 PNG-converted image directly</span>
+            </button>
+
+            <button
+              type="button"
+              class="cm-dest-card"
+              [class.active]="exportDestination() === 'device_download'"
+              (click)="setExportDestination('device_download')">
+              <strong>Download to Device</strong>
+              <span>Download single file or packaged ZIP archive</span>
+            </button>
+
+            <button
+              type="button"
+              class="cm-dest-card"
+              [class.active]="exportDestination() === 'remote_clipboard'"
+              (click)="setExportDestination('remote_clipboard')">
+              <strong>Another Clipboard</strong>
+              <span>Send safely to another Acklet / AirVault clipboard</span>
+            </button>
+          </div>
+
+          @if (exportDestination() === 'remote_clipboard') {
+            <div class="cm-remote-dest-box">
+              <div class="cm-submode-tabs">
+                <button type="button" [class.active]="exportTargetMode() === 'existing'" (click)="exportTargetMode.set('existing')">Existing Clipboard</button>
+                <button type="button" [class.active]="exportTargetMode() === 'create'" (click)="exportTargetMode.set('create')">Create New Clipboard</button>
+              </div>
+
+              @if (exportTargetMode() === 'existing') {
+                <form class="cm-search-bar" (ngSubmit)="searchExportDestination()">
+                  <input
+                    type="text"
+                    class="cm-input"
+                    placeholder="Destination clipboard ID..."
+                    [ngModel]="exportSearchQuery()"
+                    (ngModelChange)="exportSearchQuery.set($event)"
+                    name="exportDestQuery" />
+                  <button type="submit" class="cm-btn cm-btn-secondary" [disabled]="isSearchingExportTarget()">
+                    {{ isSearchingExportTarget() ? 'Checking...' : 'Check' }}
+                  </button>
+                </form>
+
+                @if (recentRecords().length > 0) {
+                  <div class="cm-chip-row">
+                    <span class="cm-chip-label">Recent:</span>
+                    @for (r of recentRecords() | slice:0:5; track r.code) {
+                      <button type="button" class="cm-code-chip" (click)="pickRecentExportTarget(r)">
+                        #{{ r.code.toUpperCase() }}
+                      </button>
+                    }
+                  </div>
+                }
+
+                @if (selectedExportTarget(); as tgt) {
+                  <div class="cm-selected-target">
+                    <div>
+                      <strong>Target #{{ tgt.code.toUpperCase() }}</strong>
+                      <span class="cm-status-badge" [attr.data-status]="tgt.status">{{ tgt.status }}</span>
+                      <span>{{ tgt.remainingBytes | formatBytes }} free</span>
+                    </div>
+                    @if (tgt.status === 'PIN_REQUIRED') {
+                      <input
+                        type="password"
+                        class="cm-input cm-input-sm"
+                        placeholder="Destination PIN"
+                        [ngModel]="exportTargetPin()"
+                        (ngModelChange)="exportTargetPin.set($event)" />
+                    }
+                  </div>
+                }
+              } @else {
+                <div class="cm-create-target-fields">
+                  <input
+                    type="text"
+                    class="cm-input"
+                    placeholder="Optional custom code (blank = random)"
+                    [ngModel]="exportNewCode()"
+                    (ngModelChange)="exportNewCode.set($event)" />
+                  <input
+                    type="text"
+                    class="cm-input"
+                    placeholder="Optional clipboard title"
+                    [ngModel]="exportNewTitle()"
+                    (ngModelChange)="exportNewTitle.set($event)" />
+                  <select class="cm-input" [ngModel]="exportNewVisibility()" (ngModelChange)="exportNewVisibility.set($event)">
+                    <option value="PUBLIC_CODE">Public by Code</option>
+                    <option value="PRIVATE">Private (Signed-in Owner Only)</option>
+                  </select>
+                </div>
+              }
+
+              <div class="cm-conflict-bar">
+                <span class="cm-conflict-label">Conflict handling (never silent overwrite):</span>
+                <div class="cm-conflict-options">
+                  <label>Text:
+                    <select [ngModel]="textConflictPolicy()" (ngModelChange)="textConflictPolicy.set($event); confirmReplaceOverwrite.set(false)">
+                      <option value="SKIP">Skip if present</option>
+                      <option value="APPEND">Append</option>
+                      <option value="REPLACE">Replace (ask confirm)</option>
+                    </select>
+                  </label>
+                  <label>Files:
+                    <select [ngModel]="fileConflictPolicy()" (ngModelChange)="fileConflictPolicy.set($event)">
+                      <option value="SKIP">Skip duplicates</option>
+                      <option value="RENAME">Keep both (Rename)</option>
+                    </select>
+                  </label>
+                </div>
+                @if (textConflictPolicy() === 'REPLACE' && exportTargetMode() === 'existing') {
+                  <label class="cm-confirm-overwrite">
+                    <input type="checkbox" [ngModel]="confirmReplaceOverwrite()" (ngModelChange)="confirmReplaceOverwrite.set($event)">
+                    Confirm replacing existing text in target clipboard
+                  </label>
+                }
+              </div>
+            </div>
+          }
+
+          @if (isExporting()) {
+            <div class="cm-progress-bar">
+              <div class="cm-progress-fill" [style.width.%]="exportProgressPercent()"></div>
+            </div>
+          }
+
+          @if (exportError()) {
+            <div class="cm-alert cm-alert-error">{{ exportError() }}</div>
+          }
+          @if (exportSummaryMessage()) {
+            <div class="cm-alert cm-alert-success">
+              {{ exportSummaryMessage() }}
+              @if (exportCreatedTargetCode()) {
+                <span> (New code: <strong>#{{ exportCreatedTargetCode().toUpperCase() }}</strong>)</span>
+              }
+            </div>
+          }
+        </section>
+      </div>
+
+      <footer class="cm-footer">
+        <button type="button" class="cm-btn cm-btn-secondary" (click)="requestClose()">Close</button>
+        <div class="cm-footer-actions">
+          @if (failedExportItems().length > 0 && !isExporting()) {
+            <button type="button" class="cm-btn cm-btn-secondary" (click)="executeExport(true)">
+              Retry Failed ({{ failedExportItems().length }})
+            </button>
+          }
+          <button
+            type="button"
+            class="cm-btn cm-btn-primary"
+            [disabled]="selectedExportItems().length === 0 || isExporting()"
+            (click)="executeExport(false)">
+            {{ isExporting() ? 'Exporting...' :
+               exportDestination() === 'device_clipboard' ? 'Copy to Device Clipboard' :
+               exportDestination() === 'device_download' ? 'Download Selected' : 'Send to Destination' }}
+          </button>
+        </div>
+      </footer>
+    }
+  </div>
+
+  <!-- Shared Remote Metadata & Item Inspector Template -->
+  <ng-template #remoteInspectorTpl>
+    @if (activeRemoteMeta(); as meta) {
+      <div class="cm-remote-inspector">
+        <div class="cm-inspector-head">
+          <div>
+            <strong>Clipboard #{{ meta.code.toUpperCase() }}</strong>
+            @if (meta.title) { <span> · {{ meta.title }}</span> }
+            <div class="cm-inspector-sub">
+              <span>Status: <strong>{{ meta.status }}</strong></span>
+              <span>Items: {{ meta.itemCount }}</span>
+              <span>Size: {{ meta.totalSizeBytes | formatBytes }}</span>
+            </div>
+          </div>
+
+          <div class="cm-inspector-actions">
+            @if (meta.hasPin || meta.status === 'PIN_REQUIRED') {
+              <input
+                type="password"
+                class="cm-input cm-input-sm"
+                placeholder="Room PIN"
+                [ngModel]="remotePinInput()"
+                (ngModelChange)="remotePinInput.set($event)" />
+            }
+            @if (meta.isEncrypted) {
+              <input
+                type="password"
+                class="cm-input cm-input-sm"
+                placeholder="Optional E2EE passphrase"
+                [ngModel]="remoteE2eeKeyInput()"
+                (ngModelChange)="remoteE2eeKeyInput.set($event)" />
+            }
+            <button
+              type="button"
+              class="cm-btn cm-btn-primary"
+              [disabled]="isLoadingRemote() || meta.status === 'EXPIRED' || meta.status === 'NOT_FOUND' || meta.status === 'UNAUTHORIZED'"
+              (click)="loadRemoteClipboardContents()">
+              {{ isLoadingRemote() ? 'Loading...' : (activeRemoteShare() ? 'Reload Contents' : 'Load Contents') }}
+            </button>
+          </div>
+        </div>
+
+        @if (remoteLoadError()) {
+          <div class="cm-alert cm-alert-error">{{ remoteLoadError() }}</div>
+        }
+
+        @if (activeRemoteShare()) {
+          @if (remoteCandidates().length === 0) {
+            <div class="cm-state-box">
+              <p class="cm-state-title">Remote clipboard is empty</p>
+              <p class="cm-state-desc">No importable text notes, images, or files were found in #{{ meta.code.toUpperCase() }}.</p>
+            </div>
+          } @else {
+            <div class="cm-conflict-bar">
+              <span class="cm-conflict-label">Conflict handling:</span>
+              <div class="cm-conflict-options">
+                @if (hasExistingText()) {
+                  <label>Text:
+                    <select [ngModel]="textConflictPolicy()" (ngModelChange)="textConflictPolicy.set($event); confirmReplaceOverwrite.set(false)">
+                      <option value="SKIP">Skip</option>
+                      <option value="APPEND">Append</option>
+                      <option value="REPLACE">Replace</option>
+                    </select>
+                  </label>
+                }
+                <label>Files:
+                  <select [ngModel]="fileConflictPolicy()" (ngModelChange)="fileConflictPolicy.set($event)">
+                    <option value="SKIP">Skip duplicates</option>
+                    <option value="RENAME">Keep both (Rename)</option>
+                  </select>
+                </label>
+              </div>
+              @if (hasExistingText() && textConflictPolicy() === 'REPLACE') {
+                <label class="cm-confirm-overwrite">
+                  <input type="checkbox" [ngModel]="confirmReplaceOverwrite()" (ngModelChange)="confirmReplaceOverwrite.set($event)">
+                  Confirm replacing existing text
+                </label>
+              }
+            </div>
+
+            <div class="cm-candidate-list">
+              @for (cand of remoteCandidates(); track cand.id) {
+                <label class="cm-candidate-card" [class.disabled]="!cand.supported" [class.selected]="cand.selected">
+                  <div class="cm-candidate-row">
+                    <input
+                      type="checkbox"
+                      [disabled]="!cand.supported || isImportingRemote()"
+                      [checked]="cand.selected"
+                      (change)="toggleRemoteCandidate(cand.id)" />
+                    <span class="cm-kind-pill">{{ cand.kind.toUpperCase() }}</span>
+                    <div class="cm-candidate-meta">
+                      <div class="cm-candidate-top">
+                        <strong class="cm-candidate-name">{{ cand.name }}</strong>
+                        <span class="cm-meta-badge">{{ cand.mimeType }}</span>
+                        <span class="cm-meta-badge">{{ cand.sizeBytes | formatBytes }}</span>
+                        @if (cand.duplicateReason) { <span class="cm-warn-badge">Duplicate</span> }
+                        @if (!cand.supported) { <span class="cm-err-badge">Blocked</span> }
+                      </div>
+                      @if (cand.decryptedPreviewText) {
+                        <p class="cm-text-preview">{{ cand.decryptedPreviewText | slice:0:180 }}{{ cand.decryptedPreviewText.length > 180 ? '...' : '' }}</p>
+                      }
+                      @if (cand.unsupportedReason || cand.duplicateReason) {
+                        <p class="cm-note-line">{{ cand.unsupportedReason || cand.duplicateReason }}</p>
+                      }
+                      @if (cand.message) {
+                        <p class="cm-status-line" [attr.data-status]="cand.status">{{ cand.message }}</p>
+                      }
+                    </div>
+                  </div>
+                </label>
+              }
+            </div>
+          }
+        }
+
+        @if (remoteImportSummary()) {
+          <div class="cm-alert cm-alert-success">{{ remoteImportSummary() }}</div>
+        }
+      </div>
+    }
+  </ng-template>
+</dialog>

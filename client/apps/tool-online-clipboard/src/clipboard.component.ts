@@ -13,9 +13,14 @@ import {
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
-import { Subscription } from 'rxjs';
+import { Subscription, firstValueFrom } from 'rxjs';
 import { HttpEvent, HttpEventType, HttpResponse } from '@angular/common/http';
-import { getToolUrl } from '@acklet/shared';
+import {
+  OperationConfig,
+  applyOperationSeoTags,
+  getToolUrl,
+  resolveActiveOperationFromLocation,
+} from '@acklet/shared';
 
 import {
   ClipboardApiService,
@@ -36,6 +41,19 @@ import { FormatBytesPipe } from './pipes/format-bytes.pipe';
 import { ZipBuilder } from './services/zip-builder';
 import { CLIPBOARD_CONFIG, FileCategory, FileTypeMetadata, resolveFileMetadata } from './clipboard.config';
 import { CLIPBOARD_COPY } from './clipboard.copy';
+import {
+  ClipboardManagerModalComponent,
+  DeviceImportExecutionResult,
+  ImportDeviceCandidateFn,
+  ImportRemoteClientFn,
+  ResolveBlobFn
+} from './components/clipboard-manager-modal/clipboard-manager-modal.component';
+import type {
+  ClipboardImportSourceTab,
+  ClipboardManagerMode,
+  ClipboardTransferResponse,
+  TextConflictPolicy
+} from './models/clipboard-manager.models';
 
 import {
   TsIconComponent,
@@ -43,7 +61,11 @@ import {
   HlmBadge,
   HlmInput,
   HlmTooltipImports,
-  EmptyDropStateComponent
+  EmptyDropStateComponent,
+  CloudDropboxService,
+  CloudGoogleDriveService,
+  CloudOneDriveService,
+  TsCloudSourceItemComponent
 } from '@acklet/tool-shell';
 
 export type MainTab = 'text' | 'files';
@@ -82,8 +104,10 @@ export interface ToastMessage {
     CommonModule,
     FormsModule,
     TsIconComponent,
+    TsCloudSourceItemComponent,
     HlmTooltipImports,
-    EmptyDropStateComponent
+    EmptyDropStateComponent,
+    ClipboardManagerModalComponent
   ],
   templateUrl: './clipboard.component.html',
   styleUrls: ['./clipboard.component.css']
@@ -93,6 +117,9 @@ export class ClipboardComponent implements OnInit, OnDestroy {
   private readonly syncService = inject(ClipboardSyncService);
   private readonly historyService = inject(ClipboardHistoryService);
   private readonly qrLoader = inject(QrLoaderService);
+  readonly cloudDropbox = inject(CloudDropboxService, { optional: true });
+  readonly cloudGoogleDrive = inject(CloudGoogleDriveService, { optional: true });
+  readonly cloudOneDrive = inject(CloudOneDriveService, { optional: true });
 
   readonly copy = CLIPBOARD_COPY;
   readonly configConstants = CLIPBOARD_CONFIG;
@@ -102,6 +129,10 @@ export class ClipboardComponent implements OnInit, OnDestroy {
   private toastTimeout?: any;
 
   // Active Main Tab: Text & Links vs Files
+  readonly activeOperation: OperationConfig | null = (() => {
+    const op = resolveActiveOperationFromLocation();
+    return op?.toolSlug === 'clipboard' ? op : null;
+  })();
   readonly activeTab = signal<MainTab>('text');
   readonly tabDirection = signal<'left' | 'right'>('right');
 
@@ -112,6 +143,14 @@ export class ClipboardComponent implements OnInit, OnDestroy {
     this.isFilesScrolled.set(false);
     if (tab === 'text') {
       this.clearSelection();
+    }
+  }
+
+  applyOperationPrefill(prefill: Record<string, unknown>): void {
+    if (!prefill) return;
+    const tab = prefill['activeTab'];
+    if (tab === 'text' || tab === 'files') {
+      this.setTab(tab);
     }
   }
 
@@ -142,6 +181,17 @@ export class ClipboardComponent implements OnInit, OnDestroy {
   // Settings & History Overlays
   readonly showSettingsModal = signal<boolean>(false);
   readonly showHistoryDrawer = signal<boolean>(false);
+  readonly showClipboardManager = signal<boolean>(false);
+  readonly managerInitialMode = signal<ClipboardManagerMode>('import');
+  readonly managerInitialImportTab = signal<ClipboardImportSourceTab>('device');
+  readonly managerAutoReadDevice = signal<boolean>(false);
+  readonly managerPreselectedExportIds = signal<string[]>([]);
+  readonly activeRoomPin = signal<string>('');
+  readonly settingsTitleInput = signal<string>('');
+  readonly settingsVisibilityInput = signal<'PUBLIC_CODE' | 'PRIVATE'>('PUBLIC_CODE');
+  readonly settingsPinInput = signal<string>('');
+  readonly isSavingShareSettings = signal<boolean>(false);
+  readonly settingsSaveMessage = signal<string>('');
   readonly isPrivateMode = signal<boolean>(false);
   readonly isProtectedShare = signal<boolean>(false);
   readonly e2eeEnabled = signal<boolean>(false);
@@ -149,6 +199,9 @@ export class ClipboardComponent implements OnInit, OnDestroy {
   readonly retentionHours = signal<number>(CLIPBOARD_CONFIG.defaultExpiryHours);
   selectedRetentionHours: number = CLIPBOARD_CONFIG.defaultExpiryHours;
   readonly recentClipboards = signal<LocalClipboardRecord[]>([]);
+  readonly remainingShareBytes = computed(() =>
+    Math.max(0, CLIPBOARD_CONFIG.maxTotalShareSizeBytes - (this.activeShare()?.totalSizeBytes || 0))
+  );
 
   // Custom Acklet-designed Confirmation Dialog (replaces browser confirm())
   readonly confirmDialog = signal<{
@@ -529,6 +582,11 @@ export class ClipboardComponent implements OnInit, OnDestroy {
   // LIFECYCLE
   // -------------------------------------------------------------
   ngOnInit(): void {
+    if (this.activeOperation?.toolSlug === 'clipboard') {
+      applyOperationSeoTags(this.activeOperation);
+      this.applyOperationPrefill(this.activeOperation.prefill);
+    }
+
     // Restore persistent user choices
     if (typeof localStorage !== 'undefined') {
       const savedView = localStorage.getItem('acklet_clipboard_view_mode') as ViewMode;
@@ -979,7 +1037,13 @@ export class ClipboardComponent implements OnInit, OnDestroy {
     const isNewRoom = this.shareCode() !== share.code;
     if (isNewRoom) {
       this.encryptionKey.set('');
+      this.activeRoomPin.set('');
     }
+    this.settingsTitleInput.set(share.title || '');
+    this.settingsVisibilityInput.set(share.visibility === 'PRIVATE' ? 'PRIVATE' : 'PUBLIC_CODE');
+    this.settingsPinInput.set('');
+    this.settingsSaveMessage.set('');
+    this.isProtectedShare.set(Boolean(share.hasPin || share.visibility === 'PRIVATE'));
 
     // Load key specifically for this room: URL param -> localStorage -> code derivation
     let roomKey = '';
@@ -1010,7 +1074,7 @@ export class ClipboardComponent implements OnInit, OnDestroy {
     this.activeShare.set(share);
 
     // Keep clean path variable in address bar (/clipboard/<code>) without leaking encryption key in URL query
-    if (typeof window !== 'undefined' && window.history) {
+    if (typeof window !== 'undefined' && window.history && !this.activeOperation) {
       const cleanUrl = this.buildClipboardPath(share.code);
       window.history.replaceState({}, '', cleanUrl);
     }
@@ -1134,7 +1198,7 @@ export class ClipboardComponent implements OnInit, OnDestroy {
   }
 
   private extractPathShareCode(): string {
-    if (typeof window === 'undefined') return '';
+    if (typeof window === 'undefined' || this.activeOperation?.toolSlug === 'clipboard') return '';
     const segments = window.location.pathname.replace(/^\/+|\/+$/g, '').split('/').filter(Boolean);
     if (segments.length === 0) return '';
     const first = segments[0].toLowerCase();
@@ -1439,6 +1503,9 @@ export class ClipboardComponent implements OnInit, OnDestroy {
         } else if (isExpired) {
           this.pendingJoinNewCode.set(null);
           this.joinError.set(this.copy.identity.errorExpiredCode);
+        } else if (err.status === 401 || err.status === 403) {
+          this.pendingJoinNewCode.set(null);
+          this.joinError.set(err.error?.message || 'Access restricted or PIN required for this clipboard.');
         } else {
           this.pendingJoinNewCode.set(null);
           this.joinError.set(this.copy.identity.errorInvalidCode);
@@ -2601,68 +2668,188 @@ export class ClipboardComponent implements OnInit, OnDestroy {
   }
 
   /**
-   * Reads the system clipboard using navigator.clipboard API.
-   * Extracts images or text and processes them into the clipboard.
+   * Opens the dedicated Clipboard Import & Export Manager popup on explicit "Upload from Clipboard" click.
    */
-  async pasteFromClipboard(): Promise<void> {
-    if (typeof navigator === 'undefined' || !navigator.clipboard) {
-      this.showToast('Clipboard access not supported in this browser. Use Ctrl+V instead.');
-      return;
+  pasteFromClipboard(): void {
+    this.openClipboardManager('import', 'device', true);
+  }
+
+  openClipboardManager(
+    mode: ClipboardManagerMode = 'import',
+    importTab: ClipboardImportSourceTab = 'device',
+    autoReadDevice = false,
+    preselectExportIds: string[] = []
+  ): void {
+    this.managerInitialMode.set(mode);
+    this.managerInitialImportTab.set(importTab);
+    this.managerAutoReadDevice.set(autoReadDevice);
+    this.managerPreselectedExportIds.set(preselectExportIds);
+    this.showClipboardManager.set(true);
+  }
+
+  openSelectionExportManager(): void {
+    const ids = Array.from(this.selectedItemIds());
+    this.openClipboardManager('export', 'device', false, ids);
+  }
+
+  onManagerToast(ev: { title: string; subtitle?: string; kind: 'success' | 'info' | 'warning' | 'error' }): void {
+    this.showToast(ev.subtitle ? `${ev.title}: ${ev.subtitle}` : ev.title);
+  }
+
+  onRemoteTransferCompleted(resp: ClipboardTransferResponse): void {
+    const code = this.shareCode();
+    if (!code) return;
+    this.api.getShare(code, this.activeRoomPin() || undefined, this.ownerToken() || undefined, false).subscribe({
+      next: async share => {
+        await this.applyShareSession(share);
+        if (resp.succeededCount > 0) {
+          this.syncService.notifyLocalChange({
+            shareCode: code,
+            eventType: 'ITEM_ADDED'
+          });
+        }
+      },
+      error: () => {
+        // Fallback: append returned items directly if share reload failed
+        for (const r of resp.results) {
+          if (r.item && r.item.itemType !== 'TEXT') {
+            this.appendItemLocally(r.item);
+          }
+        }
+      }
+    });
+  }
+
+  async saveShareAccessSettings(clearPin = false): Promise<void> {
+    const code = this.shareCode();
+    if (!code || this.isSavingShareSettings()) return;
+    this.isSavingShareSettings.set(true);
+    this.settingsSaveMessage.set('');
+    try {
+      const nextPin = this.settingsPinInput().trim();
+      const updated = await firstValueFrom(
+        this.api.updateShareSettings(
+          code,
+          {
+            title: this.settingsTitleInput().trim(),
+            visibility: this.settingsVisibilityInput(),
+            pin: !clearPin && nextPin ? nextPin : undefined,
+            clearPin
+          },
+          this.ownerToken() || undefined
+        )
+      );
+      if (clearPin) {
+        this.activeRoomPin.set('');
+        this.settingsPinInput.set('');
+      } else if (nextPin) {
+        this.activeRoomPin.set(nextPin);
+        this.settingsPinInput.set('');
+      }
+      await this.applyShareSession(updated);
+      this.settingsSaveMessage.set('Clipboard access settings saved.');
+    } catch (err: unknown) {
+      const anyErr = err as { error?: { message?: string }; status?: number };
+      this.settingsSaveMessage.set(
+        anyErr?.error?.message ||
+          (anyErr?.status === 403
+            ? 'Sign in or use the owning session to change visibility or PIN.'
+            : 'Could not update clipboard settings.')
+      );
+    } finally {
+      this.isSavingShareSettings.set(false);
+    }
+  }
+
+  readonly handleImportDeviceCandidate: ImportDeviceCandidateFn = async (candidate, textMode) => {
+    if (candidate.kind === 'text' || candidate.kind === 'link') {
+      return this.applyImportedTextWithPolicy(candidate.textContent || '', textMode);
+    }
+
+    if (!candidate.file) {
+      return { status: 'error', message: 'Clipboard item has no transferable file payload.' };
+    }
+
+    const existingItems = this.activeShare()?.items || [];
+    const nameMatch = existingItems.some(
+      (i) => (i.originalName || '').toLowerCase() === candidate.file!.name.toLowerCase() && i.sizeBytes === candidate.file!.size
+    );
+    if (nameMatch) {
+      return { status: 'skipped', message: `Skipped duplicate "${candidate.file.name}".` };
     }
 
     try {
-      // Modern Clipboard Items API (supports images and files)
-      if (typeof navigator.clipboard.read === 'function') {
-        const clipboardItems = await navigator.clipboard.read();
-        let foundMedia = false;
-
-        for (const item of clipboardItems) {
-          const imageType = item.types.find(t => t.startsWith('image/'));
-          if (imageType) {
-            const blob = await item.getType(imageType);
-            const ext = imageType.split('/')[1] || 'png';
-            const pastedFile = new File([blob], `Pasted image ${new Date().toLocaleTimeString().replace(/:/g, '-')}.${ext}`, {
-              type: imageType
-            });
-            this.setTab('files');
-            await this.processFilesUpload([pastedFile]);
-            foundMedia = true;
-            this.showToast('Pasted image added to files');
-            break;
-          }
-        }
-
-        if (foundMedia) return;
+      const hash = await ClipboardCrypto.computeFileHash(candidate.file);
+      if (existingItems.some((i) => i.contentHash && i.contentHash === hash)) {
+        return { status: 'skipped', message: `Skipped duplicate file matching "${candidate.file.name}".` };
       }
+    } catch {
+      // ignore hash fallback failure
+    }
 
-      // Text fallback via readText()
-      const text = await navigator.clipboard.readText();
-      if (text && text.trim()) {
-        if (this.activeTab() === 'text') {
-          const current = this.sharedText();
-          const separator = current && !current.endsWith('\n') ? '\n' : '';
-          this.onTextChanged(current + separator + text);
-          this.showToast('Pasted text into editor');
-        } else {
-          // If on files tab, create a text snippet file
-          const textBlob = new Blob([text], { type: 'text/plain' });
-          const textFile = new File([textBlob], `Pasted snippet ${new Date().toLocaleTimeString().replace(/:/g, '-')}.txt`, {
-            type: 'text/plain'
-          });
-          await this.processFilesUpload([textFile]);
-          this.showToast('Pasted text saved as file');
-        }
-      } else {
-        this.showToast('Clipboard is empty or contains unsupported content');
+    this.setTab('files');
+    await this.processFilesUpload([candidate.file]);
+    return { status: 'done', message: `Imported "${candidate.file.name}".` };
+  };
+
+  readonly handleImportRemoteCandidate: ImportRemoteClientFn = async (_candidate, payload, textMode) => {
+    if (typeof payload.text === 'string') {
+      return this.applyImportedTextWithPolicy(payload.text, textMode);
+    }
+    if (payload.file) {
+      this.setTab('files');
+      await this.processFilesUpload([payload.file]);
+      return { status: 'done', message: `Imported "${payload.file.name}".` };
+    }
+    return { status: 'error', message: 'No transferable payload returned.' };
+  };
+
+  readonly resolveExportBlob: ResolveBlobFn = async (item) => {
+    const code = this.shareCode();
+    if (!code) return null;
+    const url = this.api.getDownloadUrl(code, item.id, this.activeRoomPin() || undefined);
+    const headers: Record<string, string> = {};
+    if (this.ownerToken()) headers['X-Owner-Token'] = this.ownerToken()!;
+    if (typeof localStorage !== 'undefined') {
+      const tok = localStorage.getItem('acklet_access_token');
+      if (tok) headers['Authorization'] = `Bearer ${tok}`;
+    }
+    const resp = await fetch(url, { headers, credentials: 'include' });
+    if (!resp.ok) {
+      throw new Error(`Could not fetch "${item.originalName || 'item'}" (HTTP ${resp.status}).`);
+    }
+    return await resp.blob();
+  };
+
+  private async applyImportedTextWithPolicy(
+    incomingText: string,
+    textMode: TextConflictPolicy
+  ): Promise<DeviceImportExecutionResult> {
+    const existing = this.sharedText() || '';
+    if (existing.trim().length > 0) {
+      if (textMode === 'SKIP') {
+        return { status: 'skipped', message: 'Skipped because clipboard text already exists.' };
       }
-    } catch (err: unknown) {
-      const errorMsg = err instanceof Error ? err.message : '';
-      if (errorMsg.includes('denied') || errorMsg.includes('permission')) {
-        this.showToast('Clipboard permission was denied. Use Ctrl+V / Cmd+V to paste directly.');
-      } else {
-        this.showToast('Press Ctrl+V or Cmd+V to paste into this clipboard.');
+      if (existing.trim() === incomingText.trim()) {
+        return { status: 'skipped', message: 'Identical text is already in this clipboard.' };
       }
     }
+
+    const nextText =
+      existing.trim().length > 0 && textMode === 'APPEND'
+        ? `${existing}\n\n${incomingText}`
+        : incomingText;
+
+    if (new TextEncoder().encode(nextText).length > CLIPBOARD_CONFIG.maxTextSizeBytes) {
+      return { status: 'error', message: 'Combined text exceeds the 50 MB limit.' };
+    }
+
+    this.setEditorHtml(this.formatContentForEditor(nextText));
+    this.onTextChanged(nextText);
+    const saved = await this.saveTextContent(true, true);
+    return saved
+      ? { status: 'done', message: 'Text imported and saved.' }
+      : { status: 'error', message: 'Could not save imported text to clipboard.' };
   }
 
   onFileSelected(event: Event): void {
@@ -2671,6 +2858,37 @@ export class ClipboardComponent implements OnInit, OnDestroy {
       this.processFilesUpload(Array.from(input.files));
       input.value = '';
     }
+  }
+
+  async importFilesFromCloud(provider: 'dropbox' | 'google' | 'onedrive', accountId?: string): Promise<void> {
+    const providerLabel = provider === 'google' ? 'Google Drive' : provider === 'onedrive' ? 'Microsoft OneDrive' : 'Dropbox';
+    const files = provider === 'google'
+      ? await (this.cloudGoogleDrive?.openImportPicker({ title: `Add files from ${providerLabel} to Clipboard`, multiple: true, accountId }) ?? Promise.resolve([]))
+      : provider === 'onedrive'
+        ? await (this.cloudOneDrive?.openImportPicker({ title: `Add files from ${providerLabel} to Clipboard`, multiple: true }, accountId) ?? Promise.resolve([]))
+        : await (this.cloudDropbox?.openImportPicker({ title: `Add files from ${providerLabel} to Clipboard`, multiple: true, accountId }) ?? Promise.resolve([]));
+    if (files.length > 0) {
+      await this.processFilesUpload(files);
+    }
+  }
+
+  async saveItemToCloud(provider: 'dropbox' | 'google', item: ClipboardItem): Promise<void> {
+    const cloud = provider === 'google' ? this.cloudGoogleDrive : this.cloudDropbox;
+    const providerLabel = provider === 'google' ? 'Google Drive' : 'Dropbox';
+    if (!cloud) return;
+    const code = this.shareCode();
+    if (!code) return;
+    const url = this.api.getDownloadUrl(code, item.id);
+    const resp = await fetch(url);
+    if (!resp.ok) {
+      this.showToast(`Unable to read clipboard file for ${providerLabel}.`);
+      return;
+    }
+    const blob = await resp.blob();
+    await cloud.openExportModal({
+      title: `Save clipboard file to ${providerLabel}`,
+      files: [{ blob, fileName: item.originalName || 'clipboard-file' }]
+    });
   }
 
   onFileDrop(event: DragEvent): void {

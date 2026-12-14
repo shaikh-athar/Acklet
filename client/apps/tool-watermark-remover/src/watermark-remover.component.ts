@@ -11,7 +11,8 @@ import {
   HostListener
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { TsIconComponent } from '@acklet/tool-shell';
+import { TsIconComponent, CloudDropboxService, CloudGoogleDriveService } from '@acklet/tool-shell';
+import { resolveActiveOperationFromLocation, applyOperationSeoTags } from '@acklet/shared';
 
 import { ImageValidationService } from './services/image-validation.service';
 import { WatermarkDetectorService } from './services/watermark-detector.service';
@@ -69,6 +70,8 @@ export class WatermarkRemoverComponent implements OnInit, OnDestroy {
   private readonly detector = inject(WatermarkDetectorService);
   private readonly inpainter = inject(InpaintingEngineService);
   private readonly exporter = inject(ExportService);
+  private readonly cloudDropbox = inject(CloudDropboxService, { optional: true });
+  private readonly cloudGoogleDrive = inject(CloudGoogleDriveService, { optional: true });
   private readonly subjectProtector = inject(SubjectProtectionService);
   private readonly metadataPreserver = inject(MetadataPreservationService);
   readonly batchProcessor = inject(BatchProcessorService);
@@ -118,8 +121,36 @@ export class WatermarkRemoverComponent implements OnInit, OnDestroy {
   private pasteListener = (e: ClipboardEvent) => this.handlePasteEvent(e);
 
   ngOnInit(): void {
+    const activeOp = resolveActiveOperationFromLocation();
+    if (activeOp?.toolSlug === 'watermark-remover') {
+      applyOperationSeoTags(activeOp);
+      this.applyOperationPrefill(activeOp.prefill);
+    }
+
     if (typeof window !== 'undefined') {
       window.addEventListener('paste', this.pasteListener);
+    }
+  }
+
+  applyOperationPrefill(prefill: Record<string, unknown>): void {
+    if (!prefill) return;
+    if (
+      prefill['sensitivity'] === 'low' ||
+      prefill['sensitivity'] === 'medium' ||
+      prefill['sensitivity'] === 'high'
+    ) {
+      this.detectionSensitivity.set(prefill['sensitivity']);
+    }
+    if (
+      prefill['mode'] === 'standard' ||
+      prefill['mode'] === 'high-quality' ||
+      prefill['mode'] === 'detail-preservation' ||
+      prefill['mode'] === 'large-image' ||
+      prefill['mode'] === 'balanced' ||
+      prefill['mode'] === 'ultra' ||
+      prefill['mode'] === 'fast'
+    ) {
+      this.inpaintingMode.set(prefill['mode']);
     }
   }
 
@@ -693,6 +724,26 @@ export class WatermarkRemoverComponent implements OnInit, OnDestroy {
       this.showToast(`Cleaned image downloaded as ${options.filename}!`);
     } catch (err: any) {
       this.errorMessage.set('Failed to download image.');
+    }
+  }
+
+  async onExportToCloud(provider: 'dropbox' | 'google', options: ExportOptions): Promise<void> {
+    const cloud = provider === 'google' ? this.cloudGoogleDrive : this.cloudDropbox;
+    const providerLabel = provider === 'google' ? 'Google Drive' : 'Dropbox';
+    if (!cloud) return;
+    const data = this.cumulativeProcessedImageData();
+    const meta = this.currentImage();
+    if (!data || !meta) return;
+
+    try {
+      const blob = await this.exporter.exportToBlob(data, options, meta.rawBuffer);
+      this.showExportModal.set(false);
+      await cloud.openExportModal({
+        title: `Save cleaned image to ${providerLabel}`,
+        files: [{ blob, fileName: options.filename }]
+      });
+    } catch {
+      this.errorMessage.set(`Failed to prepare image for ${providerLabel}.`);
     }
   }
 

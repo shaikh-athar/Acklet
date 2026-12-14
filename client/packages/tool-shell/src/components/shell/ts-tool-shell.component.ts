@@ -167,6 +167,18 @@ const TOOL_PAGE_TABS: MobileTabOption[] = [
     .ts-page-tool-surface {
       width: 100%;
       min-width: 0;
+      animation: tsTabSurfaceEnter 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes tsTabSurfaceEnter {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
     }
 
     .ts-mobile-tab-bar {
@@ -195,7 +207,24 @@ const TOOL_PAGE_TABS: MobileTabOption[] = [
       font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
-      transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+      transition: background-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+                  color 180ms ease,
+                  border-color 180ms ease,
+                  transform 120ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .ts-mobile-tab-btn:active {
+      transform: scale(0.96);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .ts-page-tool-surface {
+        animation: none !important;
+      }
+
+      .ts-mobile-tab-btn {
+        transition: none !important;
+      }
     }
 
     :host-context([data-theme="dark"]) .ts-mobile-tab-btn,

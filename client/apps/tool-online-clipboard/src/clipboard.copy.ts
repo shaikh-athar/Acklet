@@ -84,7 +84,7 @@ export const CLIPBOARD_COPY = {
     addButton: 'Add',
     addFromDevice: 'From your device',
     addFolder: 'Upload folder',
-    addPasteClipboard: 'Paste from clipboard',
+    addPasteClipboard: 'Upload from Clipboard',
     sortButton: 'Sort',
     sortNewest: 'Newest',
     sortOldest: 'Oldest',

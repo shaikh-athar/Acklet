@@ -1,6 +1,7 @@
 import { Component, input, output, signal, computed, effect, inject, HostListener, OnInit, AfterViewInit, OnDestroy, NgZone, ElementRef, viewChild, isDevMode, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ToolRegistryItem, getAllTools } from '@acklet/tool-registry';
+import { resolveActiveOperationFromLocation, applyOperationSeoTags } from '@acklet/shared';
 import { ToolShellConfig, ToolTab } from '../../models/tool-shell.models';
 import { ToolSidebarService } from '../../services/tool-sidebar.service';
 import { SidebarStateService, FIRST_HINT_KEY, readCookie, writeCookie, resolveCookieDomain } from '../../services/sidebar-state.service';
@@ -18,6 +19,7 @@ import { TsIconComponent } from '../icon/ts-icon.component';
 import { RevealDirective } from '../../directives/reveal.directive';
 import { PerfFlagsService } from '../../services/perf-flags.service';
 import { TsSettingsModalComponent } from '../settings/ts-settings-modal.component';
+import { TsDropboxModalComponent } from '../cloud/ts-dropbox-modal.component';
 import { DrawerGestureService } from '../../services/drawer-gesture.service';
 import { FileTransferService } from '../../services/file-transfer.service';
 
@@ -36,7 +38,8 @@ import { FileTransferService } from '../../services/file-transfer.service';
     TsToolContentComponent,
     TsIconComponent,
     RevealDirective,
-    TsSettingsModalComponent
+    TsSettingsModalComponent,
+    TsDropboxModalComponent
   ],
   template: `
     <div 
@@ -202,6 +205,9 @@ import { FileTransferService } from '../../services/file-transfer.service';
 
       <!-- Global Shell Settings Modal -->
       <ts-settings-modal />
+
+      <!-- Global Cloud Storage Modal (Dropbox Import / Export) -->
+      <ts-dropbox-modal />
 
       <!-- Universal Full-Screen Drag-and-Drop Overlay (ChatGPT exact match) -->
       @if (isUniversalDragActive()) {
@@ -1632,6 +1638,11 @@ export class ToolLayoutComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    const activeOperation = resolveActiveOperationFromLocation();
+    if (activeOperation && typeof document !== 'undefined') {
+      applyOperationSeoTags(activeOperation, document);
+    }
+
     const currentTool = this.tool();
     if (currentTool) {
       this.themeService.initForTool(

@@ -5,6 +5,8 @@ import {
   resolveToolConfig,
   buildLegacySubdomainRedirectUrl,
   isUnknownToolSubdomain,
+  resolveOperationRouteFromPath,
+  applyOperationSeoTags,
 } from '@acklet/shared';
 import { environment } from './environments/environment';
 
@@ -258,16 +260,29 @@ if (legacyRedirect && typeof window !== 'undefined') {
   bootstrapNotFound();
 } else if (isToolsHubHostname(hostname)) {
   // 3. Single path-based Tools Host (tools.acklet.com / tools.localhost:4200)
-  const resolvedSlug =
-    resolveToolSlugFromPath(pathname, airvaultEnabled) ||
-    (normalizedPath.startsWith('/notes/') ? 'qr-generator' : null) ||
-    (queryTool ? resolveToolConfig(queryTool, airvaultEnabled)?.slug ?? null : null);
+  const routeResolution = resolveOperationRouteFromPath(pathname, airvaultEnabled);
 
-  if (normalizedPath === '' && !resolvedSlug) {
+  if (routeResolution.kind === 'hub' && queryTool && resolveToolConfig(queryTool, airvaultEnabled)) {
+    bootstrapToolBySlug(resolveToolConfig(queryTool, airvaultEnabled)!.slug);
+  } else if (routeResolution.kind === 'hub') {
     import('../apps/tools-hub/src/app/app.component')
       .then(({ AppComponent }) => bootstrapApplication(AppComponent))
       .catch((err) => console.error('[ToolsHub Bootstrap Error]', err));
-  } else if (resolvedSlug) {
+  } else if (routeResolution.kind === 'redirect-to-tool') {
+    // Unknown operation slug under a valid tool -> redirect cleanly to the tool's base page
+    if (typeof window !== 'undefined') {
+      window.history.replaceState(null, '', `${routeResolution.redirectPath}${search}${hash}`);
+    }
+    bootstrapToolBySlug(routeResolution.toolSlug);
+  } else if (routeResolution.kind === 'operation') {
+    const canonicalPath = `/${routeResolution.toolSlug}/${routeResolution.operation.operationSlug}`;
+    if (normalizedPath !== canonicalPath && typeof window !== 'undefined') {
+      window.history.replaceState(null, '', `${canonicalPath}${search}${hash}`);
+    }
+    applyOperationSeoTags(routeResolution.operation);
+    bootstrapToolBySlug(routeResolution.toolSlug);
+  } else if (routeResolution.kind === 'tool') {
+    const resolvedSlug = routeResolution.toolSlug;
     // Normalize legacy unhyphenated or /tools/ prefix on the tools host to canonical /<slug>
     const firstSeg = normalizedPath.replace(/^\/+/, '').split('/')[0];
     if (firstSeg && firstSeg !== resolvedSlug && firstSeg !== 'notes' && typeof window !== 'undefined') {

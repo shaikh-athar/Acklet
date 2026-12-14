@@ -107,7 +107,7 @@ describe('TsTopbarComponent - Responsive Navigation & Drawer Roles', () => {
 
     it('closes navigation menu on share click', () => {
       component.isNavMenuOpen.set(true);
-      const shareSpy = vi.spyOn(component, 'shareTool').mockImplementation(() => {});
+      const shareSpy = vi.spyOn(component, 'shareTool').mockImplementation(() => { });
       component.onNavShareClick();
       expect(component.isNavMenuOpen()).toBe(false);
       expect(shareSpy).toHaveBeenCalled();
@@ -253,6 +253,19 @@ describe('TsTopbarComponent - Responsive Navigation & Drawer Roles', () => {
       expect(styles).toContain('.ts-openin-wrapper');
       expect(styles).toContain('320ms');
       expect(styles).toContain('240ms');
+    });
+
+    it('renders larger Acklet logo only with blue hover gradient, vertical divider, and heading-style tool title without badge or tool icon', () => {
+      const cmp = (TsTopbarComponent as any)['\u0275cmp'];
+      const styles = cmp.styles?.join(' ') || '';
+      expect(styles).toContain('width: 34px');
+      expect(styles).toContain('height: 34px');
+      expect(styles).toContain('font-size: 21px');
+      expect(styles).toContain('.ts-breadcrumb-divider');
+      expect(styles).toContain('background: transparent');
+      expect(styles).toContain('font-weight: 800');
+      expect(styles).not.toContain('.ts-brand-wordmark');
+      expect(styles).not.toContain('.ts-tool-breadcrumb-icon');
     });
   });
 });

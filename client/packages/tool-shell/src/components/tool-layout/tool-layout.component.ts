@@ -1,7 +1,7 @@
 import { Component, input, signal, computed, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ToolRegistryItem, getToolsByCategory } from '@acklet/tool-registry';
-import { getToolUrl } from '@acklet/shared';
+import { getToolUrl, resolveActiveOperationFromLocation, applyOperationSeoTags } from '@acklet/shared';
 import { ToolNavbarComponent } from '../tool-navbar/tool-navbar.component';
 import { ExploreDrawerComponent } from '../explore-drawer/explore-drawer.component';
 import { ToolAdSlotComponent } from '../ad-slot/tool-ad-slot.component';
@@ -738,6 +738,12 @@ export class ToolLayoutComponent implements OnInit {
 
   ngOnInit(): void {
     if (typeof document !== 'undefined') {
+      const activeOperation = resolveActiveOperationFromLocation();
+      if (activeOperation) {
+        applyOperationSeoTags(activeOperation, document);
+        return;
+      }
+
       const seoTitle = this.tool().seo?.title || `${this.tool().name} — Free Online Tool`;
       document.title = seoTitle;
 

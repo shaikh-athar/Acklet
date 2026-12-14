@@ -2,7 +2,7 @@
 import { Component, input, output, signal, computed, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { TsIconComponent } from '@acklet/tool-shell';
+import { TsIconComponent, CloudDropboxService, CloudGoogleDriveService } from '@acklet/tool-shell';
 import { ExportFormat, ExportOptions } from '../../models/watermark.models';
 import { ExportService } from '../../services/export.service';
 
@@ -155,6 +155,18 @@ import { ExportService } from '../../services/export.service';
           <button type="button" class="btn-cancel" (click)="close.emit()">
             Cancel
           </button>
+          @if (cloudDropbox?.isConfigured()) {
+            <button type="button" class="btn-cancel" (click)="onSaveDropbox()">
+              <ts-icon name="dropbox" [size]="15" />
+              <span>Save to Dropbox</span>
+            </button>
+          }
+          @if (cloudGoogleDrive?.isConfigured()) {
+            <button type="button" class="btn-cancel" (click)="onSaveGoogleDrive()">
+              <ts-icon name="google-drive" [size]="15" />
+              <span>Save to Drive</span>
+            </button>
+          }
           <button type="button" class="btn-download" (click)="onDownload()">
             <ts-icon name="download" [size]="16" />
             <span>Download Image</span>
@@ -486,6 +498,8 @@ import { ExportService } from '../../services/export.service';
 })
 export class ExportModalComponent {
   private readonly exportService = inject(ExportService);
+  readonly cloudDropbox = inject(CloudDropboxService, { optional: true });
+  readonly cloudGoogleDrive = inject(CloudGoogleDriveService, { optional: true });
 
   readonly imageWidth = input<number>(1000);
   readonly imageHeight = input<number>(1000);
@@ -494,6 +508,8 @@ export class ExportModalComponent {
   readonly exifDetected = input<boolean>(false);
 
   readonly download = output<ExportOptions>();
+  readonly saveDropbox = output<ExportOptions>();
+  readonly saveGoogleDrive = output<ExportOptions>();
   readonly close = output<void>();
 
   readonly Math = Math;
@@ -542,14 +558,26 @@ export class ExportModalComponent {
   }
 
   onDownload(): void {
-    this.download.emit({
+    this.download.emit(this.buildOptions());
+  }
+
+  onSaveDropbox(): void {
+    this.saveDropbox.emit(this.buildOptions());
+  }
+
+  onSaveGoogleDrive(): void {
+    this.saveGoogleDrive.emit(this.buildOptions());
+  }
+
+  private buildOptions(): ExportOptions {
+    return {
       format: this.selectedFormat(),
       quality: this.quality(),
       filename: `${this.filename().trim() || 'cleaned-image'}.${this.selectedFormat()}`,
       preserveMetadata: this.preserveMetadata(),
       estimatedSizeBytes: this.estimatedSizeBytes(),
       hasAlpha: this.hasAlpha()
-    });
+    };
   }
 }
 

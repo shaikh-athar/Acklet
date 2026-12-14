@@ -27,7 +27,7 @@ acklet.com {
     }
     handle {
         root * /srv/acklet-portal/browser
-        try_files {path} /index.html
+        try_files {path} {path}/index.html /index.html
         file_server
     }
 }
@@ -49,7 +49,7 @@ tools.acklet.com {
     }
     handle {
         root * /srv/acklet-portal/browser
-        try_files {path} /index.html
+        try_files {path} {path}/index.html /index.html
         file_server
     }
 }

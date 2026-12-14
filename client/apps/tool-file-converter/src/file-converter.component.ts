@@ -2,7 +2,22 @@
 import { Component, ChangeDetectionStrategy, inject, signal, computed, effect, HostListener, ViewChild, ElementRef, OnInit, OnDestroy, ChangeDetectorRef, NgZone } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { TsIconComponent, FileTransferService } from '@acklet/tool-shell';
+import {
+  CLOUD_BRAND_ICONS,
+  CloudDropboxService,
+  CloudGoogleDriveService,
+  CloudOneDriveService,
+  CloudClipboardService,
+  CloudProviderId,
+  FileTransferService,
+  TsCloudSourceItemComponent,
+  TsDropboxButtonComponent,
+  TsIconComponent,
+  UnifiedCloudAccount,
+  createAnimatedDisclosure
+} from '@acklet/tool-shell';
+import { ToolMappedIconComponent } from '@acklet/icons';
+import { resolveActiveOperationFromLocation, applyOperationSeoTags } from '@acklet/shared';
 import { ConversionEngineService, MAX_FILES_PER_BATCH } from './services/conversion-engine.service';
 import { ConversionItemComponent } from './components/conversion-item/conversion-item.component';
 import { PreviewModalComponent } from './components/preview-modal/preview-modal.component';
@@ -42,14 +57,17 @@ interface ResizeOption {
   standalone: true,
   host: {
     '[class.has-jobs]': 'engine.hasJobs()',
-    '[style.--tool-accent]': 'isImageConverterMode() ? "#0D9488" : "#7C3AED"',
-    '[style.--tool-accent-soft]': 'isImageConverterMode() ? "rgba(13, 148, 136, 0.08)" : "rgba(124, 58, 237, 0.08)"',
+    '[style.--tool-accent]': '"#2563EB"',
+    '[style.--tool-accent-soft]': '"rgba(37, 99, 235, 0.08)"',
     '[style.--tool-accent-contrast]': '"#FFFFFF"'
   },
   imports: [
     CommonModule,
     FormsModule,
     TsIconComponent,
+    ToolMappedIconComponent,
+    TsCloudSourceItemComponent,
+    TsDropboxButtonComponent,
     ConversionItemComponent,
     PreviewModalComponent,
     RotatingHeadingComponent
@@ -61,6 +79,10 @@ interface ResizeOption {
 export class FileConverterComponent implements OnInit, OnDestroy {
   readonly engine = inject(ConversionEngineService);
   private readonly fileTransfer = inject(FileTransferService);
+  readonly cloudDropbox = inject(CloudDropboxService, { optional: true });
+  readonly cloudGoogleDrive = inject(CloudGoogleDriveService, { optional: true });
+  readonly cloudOneDrive = inject(CloudOneDriveService, { optional: true });
+  readonly cloudClipboard = inject(CloudClipboardService, { optional: true });
   private readonly capabilityRegistry = inject(ImageCapabilityRegistry);
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly ngZone = inject(NgZone);
@@ -134,6 +156,7 @@ export class FileConverterComponent implements OnInit, OnDestroy {
   ];
 
   readonly isResizeDropdownOpen = signal<boolean>(false);
+  readonly hoveredHeroSourceId = signal<string | null>(null);
 
   toggleResizeDropdown(): void {
     this.isResizeDropdownOpen.update(v => !v);
@@ -760,7 +783,14 @@ export class FileConverterComponent implements OnInit, OnDestroy {
       : 'Convert files to the format you need.';
   });
 
-  readonly heroLines = IMAGE_CONVERTER_HERO_LINES;
+  readonly activeOperation = (() => {
+    const op = resolveActiveOperationFromLocation();
+    return op?.toolSlug === 'image-converter' ? op : null;
+  })();
+
+  readonly heroLines = this.activeOperation
+    ? [{ text: this.activeOperation.h1 }]
+    : IMAGE_CONVERTER_HERO_LINES;
 
   readonly rotatingWords = ['JPG', 'WEBP', 'PNG', 'AVIF', 'HEIC'];
 
@@ -1160,6 +1190,7 @@ export class FileConverterComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.sourceMenu.destroy();
     this.stopPopularCycle();
     this.scrollCleanups.forEach(fn => fn());
     this.scrollCleanups = [];
@@ -1179,6 +1210,12 @@ export class FileConverterComponent implements OnInit, OnDestroy {
 
   private initRoutePreselection(): void {
     if (typeof window === 'undefined') return;
+    if (this.activeOperation?.toolSlug === 'image-converter') {
+      this.applyOperationPrefill(this.activeOperation.prefill);
+      applyOperationSeoTags(this.activeOperation);
+      return;
+    }
+
     const path = window.location.pathname.toLowerCase();
     const match = path.match(/\/convert\/([a-z0-9]+)-to-([a-z0-9]+)/);
     if (match) {
@@ -1189,6 +1226,180 @@ export class FileConverterComponent implements OnInit, OnDestroy {
     } else {
       document.title = 'File Converter | Acklet';
     }
+  }
+
+  applyOperationPrefill(prefill: Record<string, unknown>): void {
+    if (!prefill) return;
+    const target = typeof prefill['targetFormat'] === 'string' ? prefill['targetFormat'].toLowerCase() : '';
+    const source = typeof prefill['sourceFormat'] === 'string' ? prefill['sourceFormat'].toLowerCase() : '';
+    if (target) {
+      if (source) {
+        this.conversionPair.set({ source, target });
+      }
+      this.engine.setBatchTargetFormat(target);
+    }
+  }
+
+  readonly sourceMenu = createAnimatedDisclosure(170);
+  readonly isSourceMenuOpen = this.sourceMenu.open;
+
+  get heroSources(): Array<{
+    id: 'device' | 'drive' | 'dropbox' | 'onedrive' | 'clipboard';
+    label: string;
+    ariaLabel: string;
+    tooltip: string;
+    icon: string;
+    logo?: string;
+    isConfigured: boolean;
+  }> {
+    const driveReady = Boolean(this.cloudGoogleDrive?.isPickerConfigured());
+    const dbxReady = Boolean(this.cloudDropbox?.isConfigured());
+    const oneDriveReady = Boolean(this.cloudOneDrive?.isConfigured());
+    const sources: Array<{
+      id: 'device' | 'drive' | 'dropbox' | 'onedrive' | 'clipboard';
+      label: string;
+      ariaLabel: string;
+      tooltip: string;
+      icon: string;
+      logo?: string;
+      isConfigured: boolean;
+    }> = [
+      {
+        id: 'device',
+        label: 'This device',
+        ariaLabel: 'Upload from this device',
+        tooltip: 'Choose files from this device',
+        icon: 'monitor-smartphone',
+        isConfigured: true,
+      },
+      {
+        id: 'drive',
+        label: 'Google Drive',
+        ariaLabel: 'Add from Google Drive',
+        tooltip: driveReady ? 'Import files from Google Drive' : 'Google Drive setup required',
+        logo: CLOUD_BRAND_ICONS.googleDrive,
+        icon: 'google-drive',
+        isConfigured: driveReady,
+      },
+      {
+        id: 'dropbox',
+        label: 'Dropbox',
+        ariaLabel: 'Add from Dropbox',
+        tooltip: dbxReady ? 'Import files from Dropbox' : 'Dropbox setup required',
+        logo: CLOUD_BRAND_ICONS.dropbox,
+        icon: 'dropbox',
+        isConfigured: dbxReady,
+      },
+    ];
+    if (oneDriveReady) {
+      sources.push({
+        id: 'onedrive',
+        label: 'Microsoft OneDrive',
+        ariaLabel: 'Add from Microsoft OneDrive',
+        tooltip: 'Import files from Microsoft OneDrive',
+        logo: CLOUD_BRAND_ICONS.oneDrive,
+        icon: 'onedrive',
+        isConfigured: true,
+      });
+    }
+    sources.push({
+      id: 'clipboard',
+      label: 'Clipboard',
+      ariaLabel: 'Import from clipboard',
+      tooltip: 'Import from Acklet Clipboard or device clipboard',
+      icon: 'clipboard-paste',
+      isConfigured: true,
+    });
+    return sources;
+  }
+
+  cloudProviderForSource(id: string): CloudProviderId | null {
+    if (id === 'drive') return 'google';
+    if (id === 'dropbox') return 'dropbox';
+    if (id === 'onedrive') return 'onedrive';
+    return null;
+  }
+
+  toggleSourceMenu(event: Event): void {
+    event.stopPropagation();
+    this.sourceMenu.toggle();
+  }
+
+  async onHeroSourceClick(
+    src: { id: 'device' | 'drive' | 'dropbox' | 'onedrive' | 'clipboard'; isConfigured: boolean },
+    event?: Event,
+    accountId?: string
+  ): Promise<void> {
+    event?.stopPropagation();
+    if (!src.isConfigured) return;
+    this.sourceMenu.close();
+    if (src.id === 'device') {
+      this.openFilePicker();
+      return;
+    }
+    const acceptExtensions = this.acceptTypes()
+      .split(',')
+      .map(s => s.trim())
+      .filter(Boolean);
+    const files = src.id === 'clipboard'
+      ? await (this.cloudClipboard?.openImportPicker({
+          title: 'Import images from Clipboard',
+          acceptExtensions,
+          multiple: true
+        }) ?? Promise.resolve([]))
+      : src.id === 'drive'
+        ? await (this.cloudGoogleDrive?.openImportPicker({
+            title: 'Import images from Google Drive',
+            acceptExtensions,
+            multiple: true,
+            accountId
+          }) ?? Promise.resolve([]))
+        : src.id === 'onedrive'
+          ? await (this.cloudOneDrive?.openImportPicker({
+              title: 'Import images from Microsoft OneDrive',
+              acceptExtensions,
+              multiple: true
+            }, accountId) ?? Promise.resolve([]))
+          : await (this.cloudDropbox?.openImportPicker({
+              title: 'Import images from Dropbox',
+              acceptExtensions,
+              multiple: true,
+              accountId
+            }) ?? Promise.resolve([]));
+    if (files.length > 0) {
+      await this.engine.addFiles(files);
+      this.checkAndNotifyFileErrors();
+    }
+  }
+
+  async onHeroCloudAccountPicked(
+    src: { id: 'device' | 'drive' | 'dropbox' | 'onedrive' | 'clipboard'; isConfigured: boolean },
+    account: UnifiedCloudAccount | null
+  ): Promise<void> {
+    await this.onHeroSourceClick(src, undefined, account?.id);
+  }
+
+  async exportCompletedToCloud(provider: 'dropbox' | 'google'): Promise<void> {
+    const cloud = provider === 'google' ? this.cloudGoogleDrive : this.cloudDropbox;
+    if (!cloud) return;
+    const exportFiles = this.engine
+      .jobs()
+      .filter(j => j.status === 'completed' && Boolean(j.resultBlob))
+      .map(j => {
+        const ext = j.targetFormat?.format || 'webp';
+        const fallbackName = `${j.file.name.replace(/\.[^.]+$/, '')}.${ext}`;
+        return {
+          blob: j.resultBlob!,
+          fileName: j.resultFileName || fallbackName,
+          mimeType: j.resultBlob!.type || 'application/octet-stream',
+        };
+      });
+    if (exportFiles.length === 0) return;
+    const label = provider === 'google' ? 'Google Drive' : 'Dropbox';
+    await cloud.openExportModal({
+      title: exportFiles.length === 1 ? `Save to ${label}` : `Save ${exportFiles.length} converted files to ${label}`,
+      files: exportFiles,
+    });
   }
 
   openFilePicker(): void {
@@ -1375,12 +1586,16 @@ export class FileConverterComponent implements OnInit, OnDestroy {
     if (this.isResizeDropdownOpen() && !target.closest('.resize-dropdown-wrapper')) {
       this.isResizeDropdownOpen.set(false);
     }
+    if (this.isSourceMenuOpen() && !target.closest('.select-btn-anchor-wrapper')) {
+      this.sourceMenu.close();
+    }
   }
 
   @HostListener('document:keydown.escape')
   onEscapeKey(): void {
     this.isFormatDropdownOpen.set(false);
     this.isResizeDropdownOpen.set(false);
+    this.sourceMenu.close();
     this.formatSearchQuery.set('');
   }
 

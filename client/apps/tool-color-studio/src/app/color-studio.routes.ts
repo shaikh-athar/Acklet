@@ -50,6 +50,47 @@ export const COLOR_STUDIO_MODULE_ROUTES: Routes = [
       ),
     title: 'Vision Simulator — Acklet Color Studio'
   },
+  // Operation pages (canonical English slugs, no "Acklet" in title)
+  {
+    path: 'hex-to-rgb-converter',
+    loadComponent: () =>
+      import('../components/picker/color-picker-module.component').then(
+        m => m.ColorPickerModuleComponent
+      ),
+    title: 'HEX to RGB Color Converter | Color Studio'
+  },
+  {
+    path: 'extract-colors-from-image',
+    loadComponent: () =>
+      import('../components/extractor/image-extractor-module.component').then(
+        m => m.ImageExtractorModuleComponent
+      ),
+    title: 'Extract Colors from Image | Color Studio'
+  },
+  {
+    path: 'css-gradient-generator',
+    loadComponent: () =>
+      import('../components/gradient/gradient-module.component').then(
+        m => m.GradientModuleComponent
+      ),
+    title: 'CSS Gradient Generator | Color Studio'
+  },
+  {
+    path: 'wcag-contrast-checker',
+    loadComponent: () =>
+      import('../components/contrast/contrast-module.component').then(
+        m => m.ContrastModuleComponent
+      ),
+    title: 'WCAG Color Contrast Checker | Color Studio'
+  },
+  {
+    path: 'color-palette-generator',
+    loadComponent: () =>
+      import('../components/palette/palette-module.component').then(
+        m => m.PaletteModuleComponent
+      ),
+    title: 'Color Palette Generator | Color Studio'
+  },
   // Shorthand aliases
   { path: 'picker', redirectTo: 'color-picker', pathMatch: 'full' },
   { path: 'extractor', redirectTo: 'image-extractor', pathMatch: 'full' },

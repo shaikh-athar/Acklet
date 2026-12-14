@@ -11,7 +11,11 @@
         <span class="tzc-title-icon" aria-hidden="true">
           <ts-icon name="clock" [size]="20" />
         </span>
-        <h2 class="tzc-title">Time Zone Converter</h2>
+        @if (activeOperation) {
+          <h1 class="tzc-title">{{ activeOperation.h1 }}</h1>
+        } @else {
+          <h2 class="tzc-title">Time Zone Converter</h2>
+        }
       </div>
     </div>
 

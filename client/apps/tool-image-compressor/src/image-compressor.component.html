@@ -114,11 +114,17 @@
                         [attr.aria-label]="src.ariaLabel"
                         [title]="src.isConfigured ? src.tooltip : 'Not set up yet'"
                         [class.is-unconfigured]="!src.isConfigured"
+                        (pointerenter)="hoveredWorkingSourceId.set(src.id)"
+                        (pointerleave)="hoveredWorkingSourceId.set(null)"
+                        (focusin)="hoveredWorkingSourceId.set(src.id)"
+                        (focusout)="hoveredWorkingSourceId.set(null)"
                         (click)="onWorkingSourceClick(src, $event)"
                       >
                         <span class="item-icon-circle">
                           @if (src.logo) {
                             <img [src]="src.logo" [alt]="src.label + ' logo'" class="item-brand-logo" />
+                          } @else if (src.id === 'clipboard') {
+                            <app-tool-mapped-icon toolId="clipboard" [size]="16" [active]="hoveredWorkingSourceId() === src.id" />
                           } @else {
                             <ts-icon [name]="src.icon" [size]="16" />
                           }
@@ -198,11 +204,17 @@
                         [attr.aria-label]="src.ariaLabel"
                         [title]="src.isConfigured ? src.tooltip : 'Not set up yet'"
                         [class.is-unconfigured]="!src.isConfigured"
+                        (pointerenter)="hoveredWorkingSourceId.set(src.id)"
+                        (pointerleave)="hoveredWorkingSourceId.set(null)"
+                        (focusin)="hoveredWorkingSourceId.set(src.id)"
+                        (focusout)="hoveredWorkingSourceId.set(null)"
                         (click)="onWorkingSourceClick(src, $event)"
                       >
                         <span class="item-icon-circle">
                           @if (src.logo) {
                             <img [src]="src.logo" [alt]="src.label + ' logo'" class="item-brand-logo" />
+                          } @else if (src.id === 'clipboard') {
+                            <app-tool-mapped-icon toolId="clipboard" [size]="16" [active]="hoveredWorkingSourceId() === src.id" />
                           } @else {
                             <ts-icon [name]="src.icon" [size]="16" />
                           }

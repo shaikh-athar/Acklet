@@ -3,11 +3,12 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ToolRegistryItem, getAllTools } from '@acklet/tool-registry';
 import { getToolUrl, getToolsHubUrl } from '@acklet/shared';
+import { TsToolTileComponent } from '../primitive/ts-tool-tile.component';
 
 @Component({
   selector: 'lib-explore-drawer',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, TsToolTileComponent],
   template: `
     @if (isOpen()) {
       <div 
@@ -64,9 +65,24 @@ import { getToolUrl, getToolsHubUrl } from '@acklet/shared';
                         class="explore-tool-card" 
                         [class.current]="tool.slug === currentSlug()"
                         (click)="close.emit()"
+                        (pointerenter)="hoveredSlug.set(tool.slug)"
+                        (pointerleave)="clearHovered(tool.slug)"
+                        (focusin)="focusedSlug.set(tool.slug)"
+                        (focusout)="clearFocused(tool.slug)"
                       >
                         <div class="explore-card-top">
-                          <span class="tool-name">{{ tool.name }}</span>
+                          <div class="explore-card-title-group">
+                            <ts-tool-tile
+                              [toolId]="tool.slug"
+                              [icon]="tool.icon"
+                              [name]="tool.name"
+                              [category]="tool.category"
+                              [size]="28"
+                              variant="neutral"
+                              [active]="hoveredSlug() === tool.slug || focusedSlug() === tool.slug"
+                            />
+                            <span class="tool-name">{{ tool.name }}</span>
+                          </div>
                           @if (tool.slug === currentSlug()) {
                             <span class="current-badge">Current</span>
                           }
@@ -231,7 +247,15 @@ import { getToolUrl, getToolsHubUrl } from '@acklet/shared';
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 0.25rem;
+      gap: 0.625rem;
+      margin-bottom: 0.375rem;
+    }
+
+    .explore-card-title-group {
+      display: flex;
+      align-items: center;
+      gap: 0.625rem;
+      min-width: 0;
     }
 
     .tool-name {
@@ -312,7 +336,17 @@ export class ExploreDrawerComponent implements AfterViewInit {
   readonly toolsHubUrl = getToolsHubUrl();
 
   searchQuery = '';
+  readonly hoveredSlug = signal<string | null>(null);
+  readonly focusedSlug = signal<string | null>(null);
   @ViewChild('searchInput') searchInput?: ElementRef<HTMLInputElement>;
+
+  clearHovered(slug: string): void {
+    if (this.hoveredSlug() === slug) this.hoveredSlug.set(null);
+  }
+
+  clearFocused(slug: string): void {
+    if (this.focusedSlug() === slug) this.focusedSlug.set(null);
+  }
 
   readonly allToolsList = computed(() => getAllTools());
 

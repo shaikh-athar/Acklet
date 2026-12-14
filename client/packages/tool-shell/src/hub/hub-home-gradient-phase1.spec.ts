@@ -56,14 +56,16 @@ describe('HubHomeComponent - Clean Background & Tool Accent Preservation', () =>
     expect(joinedStyles).toContain('[data-theme="dark"]');
   });
 
-  it('preserves tool accent colors on row hover instead of turning black', () => {
+  it('pops up the card tile cleanly on hover with pure white icon ink and zero neon glow', () => {
     const annotations = (HubHomeComponent as any)['ɵcmp'];
     const styles: string[] = annotations.styles || [];
     const joinedStyles = styles.join('\n');
 
-    // On hover, icon tile uses tool accent variables rather than static solid black
-    expect(joinedStyles).toContain('var(--row-accent-strong');
-    expect(joinedStyles).toContain('var(--row-accent-soft');
+    expect(joinedStyles).toContain('translateY(-4px)');
+    expect(joinedStyles).toContain('min-height: 162px');
+    expect(joinedStyles).toContain('var(--row-tile-hover');
+    expect(joinedStyles).toContain('color: #FFFFFF !important');
+    expect(joinedStyles).not.toContain('var(--row-accent-glow)');
     expect(joinedStyles).not.toContain('background: #000000 !important');
   });
 
@@ -98,31 +100,27 @@ describe('HubHomeComponent - Clean Background & Tool Accent Preservation', () =>
     expect(darkContrast).toBeGreaterThanOrEqual(4.5); // Expected > 16:1
   });
 
-  it('enforces ellipsis truncation for long tool descriptions and persistent action icons', () => {
+  it('clamps compact descriptions cleanly up to 2 lines without single-line nowrap truncation', () => {
     const annotations = (HubHomeComponent as any)['ɵcmp'];
     const styles: string[] = annotations.styles || [];
     const joinedStyles = styles.join('\n');
 
-    // Content container must flex-shrink and constrain width to prevent overflow
     expect(joinedStyles).toContain('min-width: 0');
     expect(joinedStyles).toContain('overflow: hidden');
-
-    // Description text must truncate with ellipsis
-    expect(joinedStyles).toContain('text-overflow: ellipsis');
-    expect(joinedStyles).toContain('white-space: nowrap');
-
-    // Action container (star + arrow) must not shrink or get pushed off-screen
+    expect(joinedStyles).toContain('-webkit-line-clamp: 2');
+    expect(joinedStyles).toContain('white-space: normal');
     expect(joinedStyles).toContain('flex-shrink: 0');
     expect(joinedStyles).toContain('margin-left: auto');
   });
 
-  it('applies a subtle, low-intensity hover background color effect on tool rows', () => {
+  it('keeps tool cards neutral on hover without blue or logo-colored card borders', () => {
     const annotations = (HubHomeComponent as any)['ɵcmp'];
     const styles: string[] = annotations.styles || [];
     const joinedStyles = styles.join('\n');
 
-    // Subtle tint using color-mix with tool accent
-    expect(joinedStyles).toContain('color-mix(in srgb, var(--row-accent');
+    expect(joinedStyles).toContain('border-color: var(--border, rgba(15, 23, 42, 0.1)) !important');
+    expect(joinedStyles).not.toContain('rgba(37, 99, 235, 0.28)');
+    expect(joinedStyles).not.toContain('color-mix(in srgb, var(--row-accent');
   });
 
   it('uses Scoutie Sans as the unified font family for tools and eliminates Nunito', () => {
@@ -134,31 +132,18 @@ describe('HubHomeComponent - Clean Background & Tool Accent Preservation', () =>
     expect(joinedStyles).not.toContain('Nunito');
   });
 
-  it('matches accent color on save, fills star with accent gradient and leaves outside button bg transparent', () => {
+  it('fills saved stars in Acklet Blue only without tinted card background or gradient logo color', () => {
     const annotations = (HubHomeComponent as any)['ɵcmp'];
     const constsStr: string = JSON.stringify(annotations.consts || []) + (annotations.template?.toString() || '');
     const styles: string[] = annotations.styles || [];
     const joinedStyles = styles.join('\n');
 
-    // Template binds is-favorite on the card
     expect(constsStr).toContain('is-favorite');
-
-    // Template renders per-tool gradient coordinate attributes and star polygon
     expect(constsStr).toContain('hub-star-icon');
-    expect(constsStr).toContain('x1');
-    expect(constsStr).toContain('100%');
-    expect(constsStr).toContain('offset');
-
-    // Saved card fills background with subtle tool accent color
-    expect(joinedStyles).toContain('.hub-tool-row-link.is-favorite');
-    expect(joinedStyles).toContain('color-mix(in srgb, var(--row-accent');
-
-    // Star button does NOT fill outside background (transparent instead of solid accent fill)
+    expect(joinedStyles).not.toContain('.hub-tool-row-link.is-favorite');
+    expect(joinedStyles).not.toContain('hub-star-grad-');
     expect(joinedStyles).toContain('.hub-star-btn.is-favorite');
-    expect(joinedStyles).toContain('background: transparent');
-    expect(joinedStyles).not.toContain('background: var(--row-accent) !important');
-
-    // Star shape inside fills with gradient
-    expect(joinedStyles).toContain('fill: var(--star-gradient)');
+    expect(joinedStyles).toContain('background: transparent !important');
+    expect(joinedStyles).toContain('fill: var(--ts-accent, #2563EB)');
   });
 });

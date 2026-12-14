@@ -8,6 +8,7 @@ import { Tool } from '../../../core/models/tool.model';
 import { IconComponent } from '../../../shared/components/icon/icon';
 import { LoadingSkeletonComponent } from '../../../shared/components/loading-skeleton/loading-skeleton';
 import { ToastService } from '../../../core/services/toast.service';
+import { ToolMappedIconComponent, resolveToolIconEntry } from '@acklet/icons';
 
 @Component({
   selector: 'app-publisher-workspace',
@@ -18,7 +19,8 @@ import { ToastService } from '../../../core/services/toast.service';
     ReactiveFormsModule,
     RouterLink,
     IconComponent,
-    LoadingSkeletonComponent
+    LoadingSkeletonComponent,
+    ToolMappedIconComponent
   ],
   template: `
     <div class="publisher-page page-enter space-y-8 pb-12">
@@ -100,10 +102,19 @@ import { ToastService } from '../../../core/services/toast.service';
               </thead>
               <tbody>
                 @for (t of myTools(); track t.id || t.slug) {
-                  <tr>
+                  <tr
+                    (pointerenter)="hoveredToolId.set(t.id || t.slug)"
+                    (pointerleave)="hoveredToolId.set(null)"
+                    (focusin)="hoveredToolId.set(t.id || t.slug)"
+                    (focusout)="hoveredToolId.set(null)"
+                  >
                     <td class="px-6 py-4 font-medium flex items-center gap-3">
                       <div class="tool-icon-box">
-                        <app-icon name="terminal" class="size-5 text-cyan-500"></app-icon>
+                        @if (hasMappedIcon(t.slug)) {
+                          <app-tool-mapped-icon [toolId]="t.slug" [size]="20" [active]="hoveredToolId() === (t.id || t.slug)" class="text-cyan-500" />
+                        } @else {
+                          <app-icon name="terminal" class="size-5 text-cyan-500"></app-icon>
+                        }
                       </div>
                       <div>
                         <a [routerLink]="['/tools', t.slug || t.id]" class="tool-link font-bold hover:underline">
@@ -461,6 +472,11 @@ export class PublisherWorkspaceComponent implements OnInit {
   readonly syncingId = signal<string | null>(null);
   readonly showModal = signal<boolean>(false);
   readonly submitting = signal<boolean>(false);
+  readonly hoveredToolId = signal<string | null>(null);
+
+  hasMappedIcon(slug?: string): boolean {
+    return Boolean(slug && resolveToolIconEntry(slug));
+  }
 
   toolForm!: FormGroup;
 

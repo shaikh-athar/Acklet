@@ -1,4 +1,4 @@
-import { Component, input, computed, ChangeDetectionStrategy } from '@angular/core';
+import { Component, input, computed, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ToolRegistryItem, getAllTools } from '@acklet/tool-registry';
 import { getToolUrl } from '@acklet/shared';
@@ -23,10 +23,22 @@ import { TsIconComponent } from '../icon/ts-icon.component';
               class="ts-related-item-link"
               role="listitem"
               [attr.aria-label]="relTool.name"
+              (pointerenter)="hoveredSlug.set(relTool.slug)"
+              (pointerleave)="clearHovered(relTool.slug)"
+              (focusin)="focusedSlug.set(relTool.slug)"
+              (focusout)="clearFocused(relTool.slug)"
             >
               <hlm-item variant="outline" class="ts-related-hlm-item">
                 <hlm-item-media>
-                  <ts-tool-tile [icon]="relTool.icon" [name]="relTool.name" [size]="32" />
+                  <ts-tool-tile
+                    [toolId]="relTool.slug"
+                    [icon]="relTool.icon"
+                    [name]="relTool.name"
+                    [category]="relTool.category"
+                    [size]="32"
+                    variant="neutral"
+                    [active]="hoveredSlug() === relTool.slug || focusedSlug() === relTool.slug"
+                  />
                 </hlm-item-media>
                 <hlm-item-content>
                   <span class="ts-related-name">{{ relTool.name }}</span>
@@ -154,6 +166,16 @@ import { TsIconComponent } from '../icon/ts-icon.component';
 })
 export class TsToolRelatedComponent {
   readonly tool = input<ToolRegistryItem | null>(null);
+  readonly hoveredSlug = signal<string | null>(null);
+  readonly focusedSlug = signal<string | null>(null);
+
+  clearHovered(slug: string): void {
+    if (this.hoveredSlug() === slug) this.hoveredSlug.set(null);
+  }
+
+  clearFocused(slug: string): void {
+    if (this.focusedSlug() === slug) this.focusedSlug.set(null);
+  }
 
   readonly relatedTools = computed<ToolRegistryItem[]>(() => {
     const current = this.tool();

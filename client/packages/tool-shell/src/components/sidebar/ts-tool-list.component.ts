@@ -1,6 +1,6 @@
 import { Component, input, computed, signal, inject, OnInit, isDevMode, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ToolRegistryItem, resolveToolAccent } from '@acklet/tool-registry';
+import { ToolRegistryItem } from '@acklet/tool-registry';
 import { getToolUrl, getToolsHubUrl } from '@acklet/shared';
 import { ToolSidebarService } from '../../services/tool-sidebar.service';
 import { ToolThemeService } from '../../services/tool-theme.service';
@@ -39,11 +39,22 @@ export const RECENT_KEY = 'acklet.tools.recent';
                   [style.--row-accent]="getToolAccent(tool)"
                   [style.--row-accent-soft]="getToolAccentSoft(tool)"
                   (click)="onToolSelect()"
+                  (pointerenter)="setHoveredItem('search:' + tool.slug)"
+                  (pointerleave)="clearHoveredItem('search:' + tool.slug)"
+                  (focusin)="setFocusedItem('search:' + tool.slug)"
+                  (focusout)="clearFocusedItem('search:' + tool.slug)"
                 >
                   @if (treeMarker() === 'dot' && !isRail()) {
                     <span class="ts-hollow-dot" aria-hidden="true"></span>
                   } @else {
-                    <ts-tool-tile [icon]="tool.icon" [name]="tool.name" [size]="20" [flat]="true" />
+                    <ts-tool-tile
+                      [toolId]="tool.slug"
+                      [icon]="tool.icon"
+                      [name]="tool.name"
+                      [size]="20"
+                      [flat]="true"
+                      [active]="isItemLogoActive('search:' + tool.slug)"
+                    />
                   }
                   @if (!isRail()) {
                     <span class="ts-tool-name">{{ tool.sidebarLabel || tool.name }}</span>
@@ -93,8 +104,19 @@ export const RECENT_KEY = 'acklet.tools.recent';
                       [style.--row-accent]="getToolAccent(fav)"
                       [style.--row-accent-soft]="getToolAccentSoft(fav)"
                       (click)="onToolSelect()"
+                      (pointerenter)="setHoveredItem('fav:' + fav.slug)"
+                      (pointerleave)="clearHoveredItem('fav:' + fav.slug)"
+                      (focusin)="setFocusedItem('fav:' + fav.slug)"
+                      (focusout)="clearFocusedItem('fav:' + fav.slug)"
                     >
-                      <ts-tool-tile [icon]="fav.icon" [name]="fav.name" [size]="20" [flat]="true" />
+                      <ts-tool-tile
+                        [toolId]="fav.slug"
+                        [icon]="fav.icon"
+                        [name]="fav.name"
+                        [size]="20"
+                        [flat]="true"
+                        [active]="isItemLogoActive('fav:' + fav.slug)"
+                      />
                       <span class="ts-tool-name">{{ fav.sidebarLabel || fav.name }}</span>
                     </a>
                   </li>
@@ -140,8 +162,19 @@ export const RECENT_KEY = 'acklet.tools.recent';
                       [style.--row-accent]="getToolAccent(rec)"
                       [style.--row-accent-soft]="getToolAccentSoft(rec)"
                       (click)="onToolSelect()"
+                      (pointerenter)="setHoveredItem('rec:' + rec.slug)"
+                      (pointerleave)="clearHoveredItem('rec:' + rec.slug)"
+                      (focusin)="setFocusedItem('rec:' + rec.slug)"
+                      (focusout)="clearFocusedItem('rec:' + rec.slug)"
                     >
-                      <ts-tool-tile [icon]="rec.icon" [name]="rec.name" [size]="20" [flat]="true" />
+                      <ts-tool-tile
+                        [toolId]="rec.slug"
+                        [icon]="rec.icon"
+                        [name]="rec.name"
+                        [size]="20"
+                        [flat]="true"
+                        [active]="isItemLogoActive('rec:' + rec.slug)"
+                      />
                       <span class="ts-tool-name">{{ rec.sidebarLabel || rec.name }}</span>
                     </a>
                   </li>
@@ -197,8 +230,19 @@ export const RECENT_KEY = 'acklet.tools.recent';
                         [style.--row-accent]="getToolAccent(tool)"
                         [style.--row-accent-soft]="getToolAccentSoft(tool)"
                         (click)="onToolSelect()"
+                        (pointerenter)="setHoveredItem('rail:' + tool.slug)"
+                        (pointerleave)="clearHoveredItem('rail:' + tool.slug)"
+                        (focusin)="setFocusedItem('rail:' + tool.slug)"
+                        (focusout)="clearFocusedItem('rail:' + tool.slug)"
                       >
-                        <ts-tool-tile [icon]="tool.icon" [name]="tool.name" [size]="20" [flat]="true" />
+                        <ts-tool-tile
+                          [toolId]="tool.slug"
+                          [icon]="tool.icon"
+                          [name]="tool.name"
+                          [size]="20"
+                          [flat]="true"
+                          [active]="isItemLogoActive('rail:' + tool.slug)"
+                        />
                       </a>
                     </li>
                   }
@@ -226,11 +270,22 @@ export const RECENT_KEY = 'acklet.tools.recent';
                             [style.--row-accent]="getToolAccent(tool)"
                             [style.--row-accent-soft]="getToolAccentSoft(tool)"
                             (click)="onToolSelect()"
+                            (pointerenter)="setHoveredItem('cat:' + tool.slug)"
+                            (pointerleave)="clearHoveredItem('cat:' + tool.slug)"
+                            (focusin)="setFocusedItem('cat:' + tool.slug)"
+                            (focusout)="clearFocusedItem('cat:' + tool.slug)"
                           >
                             @if (treeMarker() === 'dot') {
                               <span class="ts-hollow-dot" aria-hidden="true"></span>
                             } @else {
-                              <ts-tool-tile [icon]="tool.icon" [name]="tool.name" [size]="20" [flat]="true" />
+                              <ts-tool-tile
+                                [toolId]="tool.slug"
+                                [icon]="tool.icon"
+                                [name]="tool.name"
+                                [size]="20"
+                                [flat]="true"
+                                [active]="isItemLogoActive('cat:' + tool.slug)"
+                              />
                             }
                             <span class="ts-tool-name">{{ tool.sidebarLabel || tool.name }}</span>
                             @if (isToolActive(tool.slug)) {
@@ -250,10 +305,22 @@ export const RECENT_KEY = 'acklet.tools.recent';
                                     [style.--row-accent]="getToolAccent(tool)"
                                     [style.--row-accent-soft]="getToolAccentSoft(tool)"
                                     (click)="onToolSelect()"
+                                    (pointerenter)="setHoveredItem('sub:' + tool.slug + sub.path)"
+                                    (pointerleave)="clearHoveredItem('sub:' + tool.slug + sub.path)"
+                                    (focusin)="setFocusedItem('sub:' + tool.slug + sub.path)"
+                                    (focusout)="clearFocusedItem('sub:' + tool.slug + sub.path)"
                                   >
                                     <span class="ts-sub-line" aria-hidden="true"></span>
                                     @if (sub.icon) {
-                                      <ts-icon [name]="sub.icon" [size]="14" class="ts-sub-icon" />
+                                      <ts-tool-tile
+                                        [toolId]="tool.slug + sub.path"
+                                        [icon]="sub.icon"
+                                        [name]="sub.label"
+                                        [size]="15"
+                                        [flat]="true"
+                                        [active]="isItemLogoActive('sub:' + tool.slug + sub.path)"
+                                        class="ts-sub-icon"
+                                      />
                                     }
                                     <span class="ts-sub-name">{{ sub.label }}</span>
                                     @if (isCurrentSubPath(sub.path)) {
@@ -796,14 +863,41 @@ export class TsToolListComponent implements OnInit {
   readonly getToolUrl = getToolUrl;
   readonly hubUrl = getToolsHubUrl();
 
-  getToolAccent(tool: ToolRegistryItem): string {
-    const mode = this.themeService.effectiveTheme();
-    return resolveToolAccent(tool, mode).base;
+  readonly hoveredItemKey = signal<string | null>(null);
+  readonly focusedItemKey = signal<string | null>(null);
+
+  setHoveredItem(key: string): void {
+    this.hoveredItemKey.set(key);
   }
 
-  getToolAccentSoft(tool: ToolRegistryItem): string {
-    const mode = this.themeService.effectiveTheme();
-    return resolveToolAccent(tool, mode).soft;
+  clearHoveredItem(key: string): void {
+    if (this.hoveredItemKey() === key) {
+      this.hoveredItemKey.set(null);
+    }
+  }
+
+  setFocusedItem(key: string): void {
+    this.focusedItemKey.set(key);
+  }
+
+  clearFocusedItem(key: string): void {
+    if (this.focusedItemKey() === key) {
+      this.focusedItemKey.set(null);
+    }
+  }
+
+  isItemLogoActive(key: string): boolean {
+    return this.hoveredItemKey() === key || this.focusedItemKey() === key;
+  }
+
+  getToolAccent(_tool: ToolRegistryItem): string {
+    return this.themeService.effectiveTheme() === 'dark' ? '#60A5FA' : '#2563EB';
+  }
+
+  getToolAccentSoft(_tool: ToolRegistryItem): string {
+    return this.themeService.effectiveTheme() === 'dark'
+      ? 'rgba(59, 130, 246, 0.14)'
+      : 'rgba(37, 99, 235, 0.08)';
   }
 
   isToolActive(toolSlug: string): boolean {

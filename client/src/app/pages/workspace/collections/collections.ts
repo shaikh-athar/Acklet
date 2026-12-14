@@ -4,6 +4,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { IconComponent } from '../../../shared/components/icon/icon';
 import { WorkspaceStateService } from '../../../core/services/workspace-state.service';
+import { ToolMappedIconComponent, resolveToolIconEntry } from '@acklet/icons';
 
 interface CollectionTool {
   id: string;
@@ -24,7 +25,7 @@ interface CollectionFolder {
 @Component({
   selector: 'app-workspace-collections',
   standalone: true,
-  imports: [RouterLink, CommonModule, FormsModule, IconComponent],
+  imports: [RouterLink, CommonModule, FormsModule, IconComponent, ToolMappedIconComponent],
   template: `
     <div class="cl-root">
       <!-- Header -->
@@ -69,9 +70,17 @@ interface CollectionFolder {
                       'transform': 'translateY(' + (idx * 10) + 'px) scale(' + (1 - idx * 0.04) + ')',
                       'opacity': 1 - (idx * 0.15)
                     }"
+                    (pointerenter)="hoveredDeckToolId.set(tool.id)"
+                    (pointerleave)="hoveredDeckToolId.set(null)"
+                    (focusin)="hoveredDeckToolId.set(tool.id)"
+                    (focusout)="hoveredDeckToolId.set(null)"
                   >
                     <div class="st-deck-card-top">
-                      <app-icon name="box" class="st-deck-tool-icon" />
+                      @if (hasMappedIcon(tool.slug)) {
+                        <app-tool-mapped-icon [toolId]="tool.slug" [size]="20" [active]="hoveredDeckToolId() === tool.id" class="st-deck-tool-icon" />
+                      } @else {
+                        <app-icon name="box" class="st-deck-tool-icon" />
+                      }
                       <span class="st-deck-tool-cat">{{ tool.category }}</span>
                     </div>
                     <h4 class="st-deck-tool-name">{{ tool.name }}</h4>
@@ -115,10 +124,23 @@ interface CollectionFolder {
 
             <div style="display: flex; flex-direction: column; gap: 8px; max-height: 300px; overflow-y: auto;">
               @for (tool of selectedFolder()!.tools; track tool.id) {
-                <div style="padding: 10px; border-radius: 6px; border: 1px solid var(--vercel-border); background: var(--vercel-subtle-bg); display: flex; align-items: center; justify-content: space-between;">
-                  <div>
-                    <h4 style="font-size: 13px; font-weight: 600; color: var(--vercel-text-primary); margin: 0;">{{ tool.name }}</h4>
-                    <p style="font-size: 11px; color: var(--vercel-text-muted); margin: 2px 0 0;">{{ tool.tagline }}</p>
+                <div
+                  style="padding: 10px; border-radius: 6px; border: 1px solid var(--vercel-border); background: var(--vercel-subtle-bg); display: flex; align-items: center; justify-content: space-between; gap: 10px;"
+                  (pointerenter)="hoveredModalToolId.set(tool.id)"
+                  (pointerleave)="hoveredModalToolId.set(null)"
+                  (focusin)="hoveredModalToolId.set(tool.id)"
+                  (focusout)="hoveredModalToolId.set(null)"
+                >
+                  <div style="display: flex; align-items: center; gap: 10px; min-width: 0;">
+                    @if (hasMappedIcon(tool.slug)) {
+                      <app-tool-mapped-icon [toolId]="tool.slug" [size]="18" [active]="hoveredModalToolId() === tool.id" style="color: var(--vercel-text-primary); flex-shrink: 0;" />
+                    } @else {
+                      <app-icon name="box" style="width: 18px; height: 18px; color: var(--vercel-text-muted); flex-shrink: 0;" />
+                    }
+                    <div style="min-width: 0;">
+                      <h4 style="font-size: 13px; font-weight: 600; color: var(--vercel-text-primary); margin: 0;">{{ tool.name }}</h4>
+                      <p style="font-size: 11px; color: var(--vercel-text-muted); margin: 2px 0 0;">{{ tool.tagline }}</p>
+                    </div>
                   </div>
                   <div style="display: flex; align-items: center; gap: 8px;">
                     <a [routerLink]="['/workspace/tools/manage', tool.id]" (click)="closeViewModal()" style="font-size: 11px; font-weight: 700; color: #06b6d4; text-decoration: none;">Manage</a>
@@ -409,6 +431,12 @@ export class WorkspaceCollectionsComponent {
   private readonly stateSvc = inject(WorkspaceStateService);
   readonly folders = this.stateSvc.collections;
   readonly selectedFolder = signal<CollectionFolder | null>(null);
+  readonly hoveredDeckToolId = signal<string | null>(null);
+  readonly hoveredModalToolId = signal<string | null>(null);
+
+  hasMappedIcon(slug?: string): boolean {
+    return Boolean(slug && resolveToolIconEntry(slug));
+  }
 
   openViewModal(folder: CollectionFolder): void {
     this.selectedFolder.set(folder);

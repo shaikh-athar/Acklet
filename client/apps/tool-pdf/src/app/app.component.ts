@@ -12,7 +12,7 @@ import {
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Title } from '@angular/platform-browser';
-import { resolveToolSlugFromPath, getToolUrl } from '@acklet/shared';
+import { resolveToolSlugFromPath, getToolUrl, resolveActiveOperationFromLocation, applyOperationSeoTags } from '@acklet/shared';
 import { TOOL_REGISTRY, ToolRegistryItem } from '@acklet/tool-registry';
 import { FileTransferService, ToolAdService } from '@acklet/tool-shell';
 import { PDF_AD_CONFIG, PdfToolId } from '../config/pdf-tools.config';
@@ -210,6 +210,11 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   private syncDocumentTitle(): void {
+    const activeOp = resolveActiveOperationFromLocation();
+    if (activeOp && activeOp.toolSlug === this.activeToolId()) {
+      applyOperationSeoTags(activeOp);
+      return;
+    }
     const title = this.manifest().seo?.title || `${this.manifest().name} | Acklet`;
     this.titleService.setTitle(title);
   }

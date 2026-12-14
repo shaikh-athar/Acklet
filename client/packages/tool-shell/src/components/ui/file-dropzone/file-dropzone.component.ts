@@ -4,6 +4,7 @@ import {
   ChangeDetectionStrategy,
   ElementRef,
   HostListener,
+  inject,
   input,
   output,
   signal,
@@ -11,12 +12,18 @@ import {
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TsIconComponent } from '../../icon/ts-icon.component';
+import { ToolMappedIconComponent } from '@acklet/icons';
 import { HlmButton } from '../../../helm/button/hlm-button';
+import { CloudDropboxService } from '../../../services/cloud-dropbox.service';
+import { CloudGoogleDriveService } from '../../../services/cloud-google-drive.service';
+import { CloudOneDriveService } from '../../../services/cloud-onedrive.service';
+import { CloudClipboardService } from '../../../services/cloud-clipboard.service';
+import { TsDropboxButtonComponent } from '../../cloud/ts-dropbox-button.component';
 
 @Component({
   selector: 'ts-file-dropzone',
   standalone: true,
-  imports: [CommonModule, TsIconComponent, HlmButton],
+  imports: [CommonModule, TsIconComponent, ToolMappedIconComponent, HlmButton, TsDropboxButtonComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <input
@@ -58,16 +65,69 @@ import { HlmButton } from '../../../helm/button/hlm-button';
         }
       </div>
 
-      <button
-        type="button"
-        hlmBtn
-        class="ts-dropzone-btn"
-        [disabled]="disabled()"
-        (click)="$event.stopPropagation(); openPicker()"
-      >
-        <ts-icon name="upload" [size]="16" />
-        <span>{{ buttonLabel() }}</span>
-      </button>
+      <div class="ts-dropzone-actions" (click)="$event.stopPropagation()">
+        <button
+          type="button"
+          hlmBtn
+          class="ts-dropzone-btn"
+          [disabled]="disabled()"
+          (click)="$event.stopPropagation(); openPicker()"
+        >
+          <ts-icon name="upload" [size]="16" />
+          <span>{{ buttonLabel() }}</span>
+        </button>
+
+        @if (cloudDropbox?.isConfigured()) {
+          <ts-dropbox-button
+            mode="import"
+            label="Import from Dropbox"
+            [acceptExtensions]="dropboxExtensions()"
+            [multiple]="multiple()"
+            [disabled]="disabled()"
+            (filesImported)="filesSelected.emit($event)"
+          />
+        }
+
+        @if (cloudGoogleDrive?.isPickerConfigured()) {
+          <ts-cloud-button
+            provider="google"
+            mode="import"
+            label="Google Drive"
+            [acceptExtensions]="dropboxExtensions()"
+            [multiple]="multiple()"
+            [disabled]="disabled()"
+            (filesImported)="filesSelected.emit($event)"
+          />
+        }
+
+        @if (cloudOneDrive?.isConfigured()) {
+          <ts-cloud-button
+            provider="onedrive"
+            mode="import"
+            label="OneDrive"
+            [acceptExtensions]="dropboxExtensions()"
+            [multiple]="multiple()"
+            [disabled]="disabled()"
+            (filesImported)="filesSelected.emit($event)"
+          />
+        }
+
+        <button
+          type="button"
+          hlmBtn
+          variant="outline"
+          class="ts-dropzone-btn ts-dropzone-clipboard-btn"
+          [disabled]="disabled()"
+          (click)="$event.stopPropagation(); openClipboardImport()"
+          (pointerenter)="clipboardHovered.set(true)"
+          (pointerleave)="clipboardHovered.set(false)"
+          (focusin)="clipboardHovered.set(true)"
+          (focusout)="clipboardHovered.set(false)"
+        >
+          <app-tool-mapped-icon toolId="clipboard" [size]="16" [active]="clipboardHovered()" />
+          <span>Clipboard</span>
+        </button>
+      </div>
 
       @if (limitsText()) {
         <p class="ts-dropzone-limits">{{ limitsText() }}</p>
@@ -174,6 +234,14 @@ import { HlmButton } from '../../../helm/button/hlm-button';
       line-height: 1.45;
     }
 
+    .ts-dropzone-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
     .ts-dropzone-btn {
       display: inline-flex;
       align-items: center;
@@ -203,6 +271,31 @@ import { HlmButton } from '../../../helm/button/hlm-button';
     .ts-dropzone-btn:focus-visible {
       outline: 2px solid var(--tool-accent, var(--accent));
       outline-offset: 2px;
+    }
+
+    .ts-dropzone-accounts-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border-subtle, rgba(148, 163, 184, 0.28));
+      background: var(--ts-surface-inset, rgba(148, 163, 184, 0.08));
+      color: var(--text-primary, inherit);
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: border-color 140ms ease, background 140ms ease;
+    }
+
+    .ts-dropzone-accounts-btn:hover:not(:disabled) {
+      border-color: rgba(37, 99, 235, 0.45);
+      background: rgba(37, 99, 235, 0.08);
+    }
+
+    .ts-dropzone-accounts-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
     }
 
     .ts-dropzone-limits {
@@ -242,6 +335,31 @@ export class TsFileDropzoneComponent {
 
   readonly fileInput = viewChild<ElementRef<HTMLInputElement>>('fileInput');
   readonly isDragOver = signal<boolean>(false);
+  readonly clipboardHovered = signal<boolean>(false);
+  readonly cloudDropbox = inject(CloudDropboxService, { optional: true });
+  readonly cloudGoogleDrive = inject(CloudGoogleDriveService, { optional: true });
+  readonly cloudOneDrive = inject(CloudOneDriveService, { optional: true });
+  readonly cloudClipboard = inject(CloudClipboardService, { optional: true });
+
+  async openClipboardImport(): Promise<void> {
+    if (this.disabled() || !this.cloudClipboard) return;
+    const files = await this.cloudClipboard.openImportPicker({
+      title: 'Import from Clipboard',
+      acceptExtensions: this.dropboxExtensions(),
+      multiple: this.multiple()
+    });
+    if (files.length > 0) {
+      this.filesSelected.emit(files);
+    }
+  }
+
+  dropboxExtensions(): string[] {
+    return this.accept()
+      .split(',')
+      .map((s) => s.trim())
+      .filter((s) => s.startsWith('.'))
+      .map((s) => s.slice(1).toLowerCase());
+  }
 
   openPicker(): void {
     if (this.disabled()) return;

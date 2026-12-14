@@ -1,11 +1,12 @@
 // packages/tool-shell/src/components/primitive/ts-tool-content.component.ts
-import { Component, input, computed, ElementRef, inject, OnInit, OnDestroy, effect, NgZone, ChangeDetectionStrategy } from '@angular/core';
+import { Component, input, computed, signal, ElementRef, inject, OnInit, OnDestroy, effect, NgZone, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule, DOCUMENT } from '@angular/common';
 import { ToolRegistryItem, getAllTools, ToolFaq } from '@acklet/tool-registry';
 import { getToolUrl } from '@acklet/shared';
 import { HlmBadgeImports } from '../../helm/badge';
 import { HlmItemImports } from '../../helm/item';
 import { TsIconComponent } from '../icon/ts-icon.component';
+import { TsToolTileComponent } from './ts-tool-tile.component';
 import { TsFaqComponent } from './ts-faq.component';
 import { TsRevealDirective } from '../../directives/ts-reveal.directive';
 
@@ -18,6 +19,7 @@ import { TsRevealDirective } from '../../directives/ts-reveal.directive';
     HlmBadgeImports,
     HlmItemImports,
     TsIconComponent,
+    TsToolTileComponent,
     TsFaqComponent,
     TsRevealDirective
   ],
@@ -148,10 +150,22 @@ import { TsRevealDirective } from '../../directives/ts-reveal.directive';
                   appReveal
                   [revealVariant]="'fade-up'"
                   [revealDelay]="idx * 45"
+                  (pointerenter)="hoveredRelatedSlug.set(relTool.slug)"
+                  (pointerleave)="clearHoveredRelated(relTool.slug)"
+                  (focusin)="focusedRelatedSlug.set(relTool.slug)"
+                  (focusout)="clearFocusedRelated(relTool.slug)"
                 >
                   <hlm-item variant="outline" class="ts-related-item-card">
                     <hlm-item-media>
-                      <ts-icon [name]="relTool.icon" [size]="24" class="ts-related-icon" />
+                      <ts-tool-tile
+                        [toolId]="relTool.slug"
+                        [icon]="relTool.icon"
+                        [name]="relTool.name"
+                        [category]="relTool.category"
+                        [size]="36"
+                        variant="neutral"
+                        [active]="hoveredRelatedSlug() === relTool.slug || focusedRelatedSlug() === relTool.slug"
+                      />
                     </hlm-item-media>
                     <hlm-item-content>
                       <span class="ts-related-title">{{ relTool.name }}</span>
@@ -597,6 +611,17 @@ export class TsToolContentComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.removeFaqSchema();
+  }
+
+  readonly hoveredRelatedSlug = signal<string | null>(null);
+  readonly focusedRelatedSlug = signal<string | null>(null);
+
+  clearHoveredRelated(slug: string): void {
+    if (this.hoveredRelatedSlug() === slug) this.hoveredRelatedSlug.set(null);
+  }
+
+  clearFocusedRelated(slug: string): void {
+    if (this.focusedRelatedSlug() === slug) this.focusedRelatedSlug.set(null);
   }
 
   formatStepIndex(index: number): string {

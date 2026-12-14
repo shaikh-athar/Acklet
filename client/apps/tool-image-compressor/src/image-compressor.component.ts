@@ -16,7 +16,9 @@ import {
   NgZone
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { TsIconComponent, FileTransferService } from '@acklet/tool-shell';
+import { TsIconComponent, FileTransferService, CloudDropboxService, CloudGoogleDriveService, CloudClipboardService } from '@acklet/tool-shell';
+import { ToolMappedIconComponent } from '@acklet/icons';
+import { resolveActiveOperationFromLocation } from '@acklet/shared';
 import { CompressorStateService } from './services/compressor-state.service';
 import { UploadLandingComponent } from './components/upload-landing/upload-landing.component';
 import { ImageCardComponent } from './components/image-card/image-card.component';
@@ -50,6 +52,7 @@ export type CompressorScreen = 'home' | 'working' | 'output';
   imports: [
     CommonModule,
     TsIconComponent,
+    ToolMappedIconComponent,
     UploadLandingComponent,
     ImageCardComponent,
     SettingsPanelComponent,
@@ -83,6 +86,9 @@ export class ImageCompressorComponent implements OnInit, AfterViewInit, OnDestro
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly ngZone = inject(NgZone);
   private readonly elementRef = inject(ElementRef);
+  private readonly cloudDropbox = inject(CloudDropboxService, { optional: true });
+  private readonly cloudGoogleDrive = inject(CloudGoogleDriveService, { optional: true });
+  private readonly cloudClipboard = inject(CloudClipboardService, { optional: true });
 
   readonly currentScreen = signal<CompressorScreen>('home');
 
@@ -94,15 +100,18 @@ export class ImageCompressorComponent implements OnInit, AfterViewInit, OnDestro
   readonly isDownloadReportOpen = signal<boolean>(false);
   readonly isOutputCopiedToClipboard = signal<boolean>(false);
   readonly clipboardAlertMessage = signal<string>('');
+  readonly hoveredWorkingSourceId = signal<string | null>(null);
   private copiedStateTimer: any = null;
   private scrollCleanups: (() => void)[] = [];
 
-  readonly isGoogleDriveConfigured = Boolean(
-    COMPRESSOR_CONFIG.cloudSources?.googleDrive?.apiKey && COMPRESSOR_CONFIG.cloudSources?.googleDrive?.clientId
-  );
-  readonly isDropboxConfigured = Boolean(
-    COMPRESSOR_CONFIG.cloudSources?.dropbox?.appKey
-  );
+  get isGoogleDriveConfigured(): boolean {
+    return Boolean(
+      COMPRESSOR_CONFIG.cloudSources?.googleDrive?.apiKey && COMPRESSOR_CONFIG.cloudSources?.googleDrive?.clientId
+    ) || Boolean(this.cloudGoogleDrive?.isConfigured());
+  }
+  get isDropboxConfigured(): boolean {
+    return Boolean(COMPRESSOR_CONFIG.cloudSources?.dropbox?.appKey) || Boolean(this.cloudDropbox?.isConfigured());
+  }
   readonly isOneDriveConfigured = Boolean(
     COMPRESSOR_CONFIG.cloudSources?.oneDrive?.clientId
   );
@@ -134,6 +143,11 @@ export class ImageCompressorComponent implements OnInit, AfterViewInit, OnDestro
   }
 
   ngOnInit(): void {
+    const activeOp = resolveActiveOperationFromLocation();
+    if (activeOp?.toolSlug === 'image-compressor') {
+      this.applyOperationPrefill(activeOp.prefill);
+    }
+
     if (typeof window !== 'undefined') {
       const saved = window.history.state?.ackletScreen as CompressorScreen | undefined;
       if (saved === 'output' && this.state.hasCompletedImages()) {
@@ -254,7 +268,7 @@ export class ImageCompressorComponent implements OnInit, AfterViewInit, OnDestro
   // Computed for backward compatibility
   readonly isAddImagesSourceMenuOpen = computed(() => this.activeAddSourceMenu() === 'header');
 
-  readonly workingSourceOptions = [
+  readonly workingSourceOptions = ((self) => [
     {
       id: 'device',
       label: 'This device',
@@ -269,9 +283,10 @@ export class ImageCompressorComponent implements OnInit, AfterViewInit, OnDestro
       ariaLabel: 'Add from Google Drive',
       tooltip: 'Google Drive',
       logo: SOURCE_ICONS.googleDrive,
-      icon: 'hard-drive',
+      icon: 'google-drive',
       get isConfigured(): boolean {
-        return Boolean(COMPRESSOR_CONFIG.cloudSources?.googleDrive?.apiKey && COMPRESSOR_CONFIG.cloudSources?.googleDrive?.clientId);
+        return Boolean(COMPRESSOR_CONFIG.cloudSources?.googleDrive?.apiKey && COMPRESSOR_CONFIG.cloudSources?.googleDrive?.clientId)
+          || Boolean(self.cloudGoogleDrive?.isPickerConfigured());
       }
     },
     {
@@ -280,9 +295,9 @@ export class ImageCompressorComponent implements OnInit, AfterViewInit, OnDestro
       ariaLabel: 'Add from Dropbox',
       tooltip: 'Dropbox',
       logo: SOURCE_ICONS.dropbox,
-      icon: 'folder-up',
+      icon: 'dropbox',
       get isConfigured(): boolean {
-        return Boolean(COMPRESSOR_CONFIG.cloudSources?.dropbox?.appKey);
+        return self.isDropboxConfigured;
       }
     },
     {
@@ -304,7 +319,7 @@ export class ImageCompressorComponent implements OnInit, AfterViewInit, OnDestro
       icon: 'clipboard-paste',
       isConfigured: true
     }
-  ];
+  ])(this);
 
   // Alias for backward compatibility
   get availableSources() {
@@ -342,8 +357,31 @@ export class ImageCompressorComponent implements OnInit, AfterViewInit, OnDestro
     if (src.id === 'device' || src.id === 'local') {
       this.openWorkspaceFilePicker();
     } else if (src.id === 'clipboard') {
-      await this.handleWorkingClipboardPaste();
-    } else if (src.id === 'drive' || src.id === 'dropbox' || src.id === 'onedrive') {
+      if (this.cloudClipboard) {
+        const files = await this.cloudClipboard.openImportPicker({
+          title: 'Import images from Clipboard',
+          acceptExtensions: ['png', 'jpg', 'jpeg', 'webp', 'avif', 'heic', 'svg', 'gif', 'tiff', 'bmp'],
+          multiple: true
+        });
+        if (files.length > 0) {
+          await this.onFilesSelected(files);
+        }
+      } else {
+        await this.handleWorkingClipboardPaste();
+      }
+    } else if ((src.id === 'dropbox' && this.cloudDropbox) || (src.id === 'drive' && this.cloudGoogleDrive)) {
+      const opts = {
+        title: src.id === 'drive' ? 'Import images from Google Drive' : 'Import images from Dropbox',
+        acceptExtensions: ['png', 'jpg', 'jpeg', 'webp', 'avif', 'heic', 'svg', 'gif', 'tiff', 'bmp'],
+        multiple: true
+      };
+      const files = src.id === 'drive'
+        ? await this.cloudGoogleDrive!.openImportPicker(opts)
+        : await this.cloudDropbox!.openImportPicker(opts);
+      if (files.length > 0) {
+        await this.onFilesSelected(files);
+      }
+    } else if (src.id === 'onedrive') {
       this.state.showToast('info', `Connecting to ${src.label}...`, 2500);
     }
   }
@@ -388,6 +426,45 @@ export class ImageCompressorComponent implements OnInit, AfterViewInit, OnDestro
     await this.state.addFiles(files);
     if (this.state.hasImages()) {
       this.setScreen('working');
+    }
+  }
+
+  applyOperationPrefill(prefill: Record<string, unknown>): void {
+    if (!prefill) return;
+    if (typeof prefill['developerPreset'] === 'string') {
+      this.state.applyDeveloperPreset(prefill['developerPreset'] as DeveloperPresetKey);
+    }
+
+    const patch: Partial<CompressionSettings> = {};
+    if (prefill['mode'] === 'custom' || prefill['mode'] === 'smart') {
+      patch.mode = prefill['mode'];
+    }
+    if (typeof prefill['outputFormat'] === 'string') {
+      patch.outputFormat = prefill['outputFormat'] as CompressionSettings['outputFormat'];
+    }
+    if (typeof prefill['quality'] === 'number') {
+      patch.quality = prefill['quality'];
+    }
+    const targetSizeRaw = prefill['targetFileSize'] as
+      | { enabled?: boolean; targetValue?: number; targetUnit?: 'KB' | 'MB'; minQuality?: number }
+      | undefined;
+    if (targetSizeRaw?.enabled && typeof targetSizeRaw.targetValue === 'number') {
+      const unit = targetSizeRaw.targetUnit === 'MB' ? 'MB' : 'KB';
+      const mult = unit === 'MB' ? 1024 * 1024 : 1024;
+      patch.mode = 'custom';
+      patch.targetFileSize = {
+        enabled: true,
+        targetValue: targetSizeRaw.targetValue,
+        targetUnit: unit,
+        targetBytes: Math.round(targetSizeRaw.targetValue * mult),
+        minQuality: targetSizeRaw.minQuality ?? 25,
+        userDefined: true,
+        isDynamicDefault: false
+      };
+    }
+
+    if (Object.keys(patch).length > 0) {
+      this.state.updateGlobalSettings(patch);
     }
   }
 
@@ -531,19 +608,45 @@ export class ImageCompressorComponent implements OnInit, AfterViewInit, OnDestro
       return;
     }
     if (destination === 'drive') {
-      if (!this.isGoogleDriveConfigured) {
+      if (!this.isGoogleDriveConfigured || !this.cloudGoogleDrive) {
         return; // Disabled: do nothing, dropdown stays open
       }
       this.closeDownloadSaveDropdown();
-      this.state.showToast('info', 'Connecting to Google Drive...', 2500);
+      const files = this.state.completedImages()
+        .filter((img) => Boolean(img.result?.outputBlob))
+        .map((img) => ({
+          blob: img.result!.outputBlob!,
+          fileName: img.result!.outputFilename || img.file.name
+        }));
+      if (files.length === 0) {
+        this.state.showToast('info', 'No compressed images ready to save.', 2500);
+        return;
+      }
+      await this.cloudGoogleDrive.openExportModal({
+        title: 'Save compressed images to Google Drive',
+        files
+      });
       return;
     }
     if (destination === 'dropbox') {
-      if (!this.isDropboxConfigured) {
+      if (!this.isDropboxConfigured || !this.cloudDropbox) {
         return; // Disabled: do nothing, dropdown stays open
       }
       this.closeDownloadSaveDropdown();
-      this.state.showToast('info', 'Connecting to Dropbox...', 2500);
+      const files = this.state.completedImages()
+        .filter((img) => Boolean(img.result?.outputBlob))
+        .map((img) => ({
+          blob: img.result!.outputBlob!,
+          fileName: img.result!.outputFilename || img.file.name
+        }));
+      if (files.length === 0) {
+        this.state.showToast('info', 'No compressed images ready to save.', 2500);
+        return;
+      }
+      await this.cloudDropbox.openExportModal({
+        title: 'Save compressed images to Dropbox',
+        files
+      });
       return;
     }
     if (destination === 'onedrive') {

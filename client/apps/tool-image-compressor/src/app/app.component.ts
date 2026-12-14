@@ -2,6 +2,7 @@
 import { Component, ChangeDetectionStrategy, viewChild, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Title } from '@angular/platform-browser';
+import { resolveActiveOperationFromLocation, applyOperationSeoTags } from '@acklet/shared';
 import { ToolLayoutComponent, ToolShellConfig } from '@acklet/tool-shell';
 import { TOOL_REGISTRY, ToolRegistryItem } from '@acklet/tool-registry';
 import { ImageCompressorComponent } from '../image-compressor.component';
@@ -31,7 +32,12 @@ export class AppComponent {
   readonly compressorComp = viewChild<ImageCompressorComponent>('compressorComp');
 
   constructor() {
-    this.titleService.setTitle('Image Compressor | Acklet');
+    const activeOp = resolveActiveOperationFromLocation();
+    if (activeOp) {
+      applyOperationSeoTags(activeOp);
+    } else {
+      this.titleService.setTitle('Image Compressor | Acklet');
+    }
   }
 }
 

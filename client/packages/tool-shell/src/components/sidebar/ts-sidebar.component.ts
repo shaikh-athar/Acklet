@@ -5,6 +5,7 @@ import { getToolsHubUrl, getPortalUrl } from '@acklet/shared';
 import { ToolSidebarService } from '../../services/tool-sidebar.service';
 import { SidebarStateService } from '../../services/sidebar-state.service';
 import { TsIconComponent } from '../icon/ts-icon.component';
+import { TsAckletLogoComponent } from '../icon/ts-acklet-logo.component';
 import { TsToolListComponent, FAVORITES_KEY } from './ts-tool-list.component';
 import { TsSearchComponent } from '../search/ts-search.component';
 import { TsTooltipDirective } from '../primitive/ts-tooltip.directive';
@@ -25,6 +26,7 @@ import { DrawerGestureService } from '../../services/drawer-gesture.service';
   imports: [
     CommonModule,
     TsIconComponent,
+    TsAckletLogoComponent,
     TsToolListComponent,
     TsSearchComponent,
     TsTooltipDirective
@@ -136,8 +138,8 @@ import { DrawerGestureService } from '../../services/drawer-gesture.service';
         >
           <div class="ts-sheet-header">
             <a [href]="hubUrl" class="ts-brand-link" (click)="sidebarService.closeMobileDrawer()">
-              <ts-icon name="zap" [size]="18" />
-              <span class="ts-brand-wordmark">Acklet Tools</span>
+              <ts-acklet-logo [size]="20" class="ts-brand-mark" />
+              <span class="ts-brand-wordmark">Acklet</span>
             </a>
             <button 
               type="button" 

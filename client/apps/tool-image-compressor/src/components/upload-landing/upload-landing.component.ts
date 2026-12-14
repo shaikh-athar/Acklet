@@ -1,7 +1,9 @@
 // apps/tool-image-compressor/src/components/upload-landing/upload-landing.component.ts
 import { Component, ChangeDetectionStrategy, output, ElementRef, viewChild, OnInit, OnDestroy, signal, inject, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { TsIconComponent } from '@acklet/tool-shell';
+import { TsIconComponent, TsCloudSourceItemComponent, CloudDropboxService, CloudGoogleDriveService, CloudOneDriveService, CloudClipboardService, CloudProviderId, UnifiedCloudAccount } from '@acklet/tool-shell';
+import { ToolMappedIconComponent } from '@acklet/icons';
+import { resolveActiveOperationFromLocation } from '@acklet/shared';
 import { RotatingHeadingComponent } from '../rotating-heading/rotating-heading.component';
 import { DeveloperPresetKey } from '../../models/compressor.models';
 import { COMPRESSOR_CONFIG } from '../../config/compressor.config';
@@ -17,7 +19,7 @@ export interface PopularPresetChip {
 @Component({
   selector: 'app-upload-landing',
   standalone: true,
-  imports: [CommonModule, TsIconComponent, RotatingHeadingComponent],
+  imports: [CommonModule, TsIconComponent, TsCloudSourceItemComponent, ToolMappedIconComponent, RotatingHeadingComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     '[class.touch-device]': 'isTouchDevice()'
@@ -39,7 +41,7 @@ export interface PopularPresetChip {
       <!-- 1. Single Rotating Hero Headline -->
       <app-rotating-heading
         [lines]="heroLines"
-        [interval]="5000"
+        [interval]="activeOperation ? 0 : 5000"
         class="hero-rotating-heading"
       ></app-rotating-heading>
 
@@ -99,26 +101,49 @@ export interface PopularPresetChip {
                   (keydown)="onMenuKeydown($event)"
                 >
                   @for (src of availableSources; track src.id; let idx = $index) {
-                    <div class="menu-item-row" [style.--item-index]="idx" role="none">
-                      <button
-                        type="button"
-                        class="menu-item-btn"
-                        role="menuitem"
-                        [attr.aria-label]="src.ariaLabel"
-                        [title]="src.isConfigured ? src.tooltip : 'Not set up yet'"
-                        [class.is-unconfigured]="!src.isConfigured"
-                        (click)="onSourceClick(src, $event)"
-                      >
-                        <span class="item-icon-circle">
-                          @if (src.logo) {
-                            <img [src]="src.logo" [alt]="" aria-hidden="true" class="item-brand-logo" />
-                          } @else {
-                            <ts-icon [name]="src.icon" [size]="16" />
-                          }
-                        </span>
-                        <span class="item-label">{{ src.label }}</span>
-                      </button>
-                    </div>
+                    @if (cloudProviderForSource(src.id); as cloudProvider) {
+                      <div class="menu-item-row" [style.--item-index]="idx" role="none">
+                        <ts-cloud-source-item
+                          [provider]="cloudProvider"
+                          [label]="src.label"
+                          [logo]="src.logo || ''"
+                          [isConfigured]="src.isConfigured"
+                          [tooltip]="src.isConfigured ? src.tooltip : 'Not set up yet'"
+                          unconfiguredBadge="Setup needed"
+                          [itemIndex]="idx"
+                          (pickDefault)="onSourceClick(src)"
+                          (pickAccount)="onCloudAccountPicked(src.id, $event)"
+                          (accountAdded)="onCloudAccountPicked(src.id, $event)"
+                        />
+                      </div>
+                    } @else {
+                      <div class="menu-item-row" [style.--item-index]="idx" role="none">
+                        <button
+                          type="button"
+                          class="menu-item-btn"
+                          role="menuitem"
+                          [attr.aria-label]="src.ariaLabel"
+                          [title]="src.isConfigured ? src.tooltip : 'Not set up yet'"
+                          [class.is-unconfigured]="!src.isConfigured"
+                          (pointerenter)="hoveredSourceId.set(src.id)"
+                          (pointerleave)="hoveredSourceId.set(null)"
+                          (focusin)="hoveredSourceId.set(src.id)"
+                          (focusout)="hoveredSourceId.set(null)"
+                          (click)="onSourceClick(src, $event)"
+                        >
+                          <span class="item-icon-circle">
+                            @if (src.logo) {
+                              <img [src]="src.logo" [alt]="" aria-hidden="true" class="item-brand-logo" />
+                            } @else if (src.id === 'clipboard') {
+                              <app-tool-mapped-icon toolId="clipboard" [size]="16" [active]="hoveredSourceId() === src.id" />
+                            } @else {
+                              <ts-icon [name]="src.icon" [size]="16" />
+                            }
+                          </span>
+                          <span class="item-label">{{ src.label }}</span>
+                        </button>
+                      </div>
+                    }
                   }
                 </div>
               }
@@ -1139,7 +1164,13 @@ export class UploadLandingComponent implements OnInit, OnDestroy {
   readonly filesSelected = output<FileList | File[]>();
   readonly examplePresetSelected = output<DeveloperPresetKey>();
 
-  readonly heroLines = HERO_LINES;
+  readonly activeOperation = (() => {
+    const op = resolveActiveOperationFromLocation();
+    return op?.toolSlug === 'image-compressor' ? op : null;
+  })();
+  readonly heroLines = this.activeOperation
+    ? [{ text: this.activeOperation.h1 }]
+    : HERO_LINES;
 
   readonly selectBtn = viewChild<ElementRef<HTMLButtonElement>>('selectBtn');
   readonly cornerPlusBtn = viewChild<ElementRef<HTMLButtonElement>>('cornerPlusBtn');
@@ -1147,13 +1178,23 @@ export class UploadLandingComponent implements OnInit, OnDestroy {
   readonly interactiveArea = viewChild<ElementRef<HTMLDivElement>>('interactiveArea');
 
   readonly sourceIcons = SOURCE_ICONS;
+  readonly hoveredSourceId = signal<string | null>(null);
 
-  isConfigured(id: 'drive' | 'dropbox' | string): boolean {
+  private readonly cloudDropbox = inject(CloudDropboxService, { optional: true });
+  private readonly cloudGoogleDrive = inject(CloudGoogleDriveService, { optional: true });
+  private readonly cloudOneDrive = inject(CloudOneDriveService, { optional: true });
+  private readonly cloudClipboard = inject(CloudClipboardService, { optional: true });
+
+  isConfigured(id: 'drive' | 'dropbox' | 'onedrive' | string): boolean {
     if (id === 'drive') {
-      return Boolean(COMPRESSOR_CONFIG.cloudSources?.googleDrive?.apiKey && COMPRESSOR_CONFIG.cloudSources?.googleDrive?.clientId);
+      return Boolean(COMPRESSOR_CONFIG.cloudSources?.googleDrive?.apiKey && COMPRESSOR_CONFIG.cloudSources?.googleDrive?.clientId)
+        || Boolean(this.cloudGoogleDrive?.isPickerConfigured());
     }
     if (id === 'dropbox') {
-      return Boolean(COMPRESSOR_CONFIG.cloudSources?.dropbox?.appKey);
+      return Boolean(COMPRESSOR_CONFIG.cloudSources?.dropbox?.appKey) || Boolean(this.cloudDropbox?.isConfigured());
+    }
+    if (id === 'onedrive') {
+      return Boolean(this.cloudOneDrive?.isConfigured());
     }
     if (id === 'clipboard') {
       return true;
@@ -1161,8 +1202,34 @@ export class UploadLandingComponent implements OnInit, OnDestroy {
     return false;
   }
 
-  openCloudPicker(id: 'drive' | 'dropbox' | string): void {
-    console.log(`Open cloud picker: ${id}`);
+  cloudProviderForSource(id: string): CloudProviderId | null {
+    if (id === 'drive') return 'google';
+    if (id === 'dropbox') return 'dropbox';
+    if (id === 'onedrive') return 'onedrive';
+    return null;
+  }
+
+  onCloudAccountPicked(sourceId: string, account: UnifiedCloudAccount | null): void {
+    this.closeMenu(true);
+    void this.openCloudPicker(sourceId, account?.id);
+  }
+
+  async openCloudPicker(id: 'drive' | 'dropbox' | 'onedrive' | string, accountId?: string): Promise<void> {
+    const opts = {
+      acceptExtensions: ['png', 'jpg', 'jpeg', 'webp', 'avif', 'heic', 'svg', 'gif', 'tiff', 'bmp'],
+      multiple: true,
+      accountId
+    };
+    const files = id === 'drive'
+      ? await (this.cloudGoogleDrive?.openImportPicker({ ...opts, title: 'Import images from Google Drive' }) ?? Promise.resolve([]))
+      : id === 'onedrive'
+        ? await (this.cloudOneDrive?.openImportPicker({ ...opts, title: 'Import images from Microsoft OneDrive' }, accountId) ?? Promise.resolve([]))
+        : id === 'dropbox'
+          ? await (this.cloudDropbox?.openImportPicker({ ...opts, title: 'Import images from Dropbox' }) ?? Promise.resolve([]))
+          : [];
+    if (files.length > 0) {
+      this.filesSelected.emit(files);
+    }
   }
 
   readonly isPlusVisible = signal<boolean>(false);
@@ -1175,7 +1242,7 @@ export class UploadLandingComponent implements OnInit, OnDestroy {
   private hidePlusTimer: any = null;
   private closeMenuTimer: any = null;
 
-  readonly availableSources = [
+  readonly availableSources = ((self) => [
     {
       id: 'device',
       label: 'This device',
@@ -1190,9 +1257,9 @@ export class UploadLandingComponent implements OnInit, OnDestroy {
       ariaLabel: 'Add from Google Drive',
       tooltip: 'Add from Google Drive',
       logo: SOURCE_ICONS.googleDrive,
-      icon: 'hard-drive',
+      icon: 'google-drive',
       get isConfigured(): boolean {
-        return Boolean(COMPRESSOR_CONFIG.cloudSources?.googleDrive?.apiKey && COMPRESSOR_CONFIG.cloudSources?.googleDrive?.clientId);
+        return self.isConfigured('drive');
       }
     },
     {
@@ -1201,9 +1268,9 @@ export class UploadLandingComponent implements OnInit, OnDestroy {
       ariaLabel: 'Add from Dropbox',
       tooltip: 'Add from Dropbox',
       logo: SOURCE_ICONS.dropbox,
-      icon: 'folder-up',
+      icon: 'dropbox',
       get isConfigured(): boolean {
-        return Boolean(COMPRESSOR_CONFIG.cloudSources?.dropbox?.appKey);
+        return self.isConfigured('dropbox');
       }
     },
     {
@@ -1212,9 +1279,9 @@ export class UploadLandingComponent implements OnInit, OnDestroy {
       ariaLabel: 'Add from OneDrive',
       tooltip: 'OneDrive',
       logo: SOURCE_ICONS.oneDrive,
-      icon: 'cloud',
+      icon: 'onedrive',
       get isConfigured(): boolean {
-        return Boolean(COMPRESSOR_CONFIG.cloudSources?.oneDrive?.clientId);
+        return self.isConfigured('onedrive');
       }
     },
     {
@@ -1225,7 +1292,7 @@ export class UploadLandingComponent implements OnInit, OnDestroy {
       icon: 'clipboard-paste',
       isConfigured: true
     }
-  ];
+  ])(this);
 
   readonly popularGroups: PopularPresetChip[][] = [
     // Group 1: Web Performance & Publishing (Classic 3x2 Grid)
@@ -1446,7 +1513,7 @@ export class UploadLandingComponent implements OnInit, OnDestroy {
       return;
     }
     const buttons = Array.from(
-      (this.sourceMenu()?.nativeElement as HTMLElement)?.querySelectorAll<HTMLButtonElement>('.menu-item-btn') || []
+      (this.sourceMenu()?.nativeElement as HTMLElement)?.querySelectorAll<HTMLButtonElement>('.menu-item-btn, .csi-main-btn') || []
     );
     if (buttons.length === 0) return;
     const currentIndex = buttons.indexOf(document.activeElement as HTMLButtonElement);
@@ -1500,7 +1567,19 @@ export class UploadLandingComponent implements OnInit, OnDestroy {
     if (src.id === 'device') {
       this.openFilePicker();
     } else if (src.id === 'clipboard') {
-      this.handleClipboardPaste();
+      if (this.cloudClipboard) {
+        void this.cloudClipboard.openImportPicker({
+          title: 'Import images from Clipboard',
+          acceptExtensions: ['png', 'jpg', 'jpeg', 'webp', 'avif', 'heic', 'svg', 'gif', 'tiff', 'bmp'],
+          multiple: true
+        }).then((files) => {
+          if (files.length > 0) {
+            this.filesSelected.emit(files);
+          }
+        });
+      } else {
+        this.handleClipboardPaste();
+      }
     } else if (src.id === 'drive' || src.id === 'dropbox' || src.id === 'onedrive') {
       this.openCloudPicker(src.id);
     }

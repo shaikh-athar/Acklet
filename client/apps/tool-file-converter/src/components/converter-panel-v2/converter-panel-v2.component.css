@@ -81,7 +81,7 @@
 
 .slider-val-badge {
   font-size: 12.5px;
-  color: var(--tool-accent, #0D9488);
+  color: var(--tool-accent, #2563EB);
 }
 
 .format-select-wrapper {
@@ -111,14 +111,14 @@
 }
 
 .panel-select:focus {
-  border-color: var(--tool-accent, #0D9488);
+  border-color: var(--tool-accent, #2563EB);
 }
 
 .panel-range-slider {
   width: 100%;
   height: 6px;
   border-radius: 3px;
-  accent-color: var(--tool-accent, #0D9488);
+  accent-color: var(--tool-accent, #2563EB);
   cursor: pointer;
 }
 
@@ -152,8 +152,8 @@
 }
 
 .preset-pill.is-active {
-  background: var(--tool-accent, #0D9488);
-  border-color: var(--tool-accent, #0D9488);
+  background: var(--tool-accent, #2563EB);
+  border-color: var(--tool-accent, #2563EB);
   color: #FFFFFF;
 }
 
@@ -193,8 +193,8 @@
 
 .copy-settings-link-btn:hover {
   background: var(--bg-hover, #F1F5F9);
-  border-color: var(--tool-accent, #0D9488);
-  color: var(--tool-accent, #0D9488);
+  border-color: var(--tool-accent, #2563EB);
+  color: var(--tool-accent, #2563EB);
 }
 
 .settings-link-note {
@@ -224,19 +224,19 @@
   height: 48px;
   min-height: 44px;
   border-radius: var(--tool-radius-pill, 999px);
-  background: var(--tool-accent, #0D9488);
+  background: var(--tool-accent, #2563EB);
   color: #FFFFFF;
   font-size: 15px;
   font-weight: 700;
   border: none;
   cursor: pointer;
-  box-shadow: 0 4px 14px rgba(13, 148, 136, 0.35);
+  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .btn-convert-primary:hover:not(:disabled) {
   transform: translateY(-1px);
-  box-shadow: 0 6px 20px rgba(13, 148, 136, 0.45);
+  box-shadow: 0 6px 20px rgba(37, 99, 235, 0.45);
   filter: brightness(0.95);
 }
 

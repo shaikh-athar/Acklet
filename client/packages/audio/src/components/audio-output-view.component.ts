@@ -4,14 +4,16 @@ import {
   ChangeDetectionStrategy,
   ElementRef,
   HostListener,
+  OnDestroy,
   computed,
+  inject,
   input,
   output,
   signal,
   viewChild,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { HlmButton, TsIconComponent, TsTooltipDirective } from '@acklet/tool-shell';
+import { CloudDropboxService, CloudGoogleDriveService, HlmButton, TsDropboxButtonComponent, TsIconComponent, TsTooltipDirective, createAnimatedDisclosure } from '@acklet/tool-shell';
 import { formatBytes } from '@acklet/shared';
 import { AudioProcessResult } from '../audio-ffmpeg.service';
 import {
@@ -31,7 +33,7 @@ export interface AudioDownloadOption {
 @Component({
   selector: 'acklet-audio-output-view',
   standalone: true,
-  imports: [CommonModule, HlmButton, TsIconComponent, TsTooltipDirective, AckletAudioPlayerComponent],
+  imports: [CommonModule, HlmButton, TsIconComponent, TsTooltipDirective, TsDropboxButtonComponent, AckletAudioPlayerComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section
@@ -241,8 +243,13 @@ export interface AudioDownloadOption {
               </button>
             </div>
 
-            @if (isMenuOpen()) {
-              <div class="ao-dropdown-menu" role="menu" aria-label="Download options">
+            @if (downloadMenu.rendered()) {
+              <div
+                class="ao-dropdown-menu"
+                [class.is-closing]="downloadMenu.closing()"
+                role="menu"
+                aria-label="Download options"
+              >
                 @for (opt of downloadOptions(); track opt.id) {
                   <button
                     type="button"
@@ -271,6 +278,23 @@ export interface AudioDownloadOption {
             <ts-icon name="download" [size]="16" />
             <span>{{ downloadLabel() }}</span>
           </button>
+        }
+
+        @if (cloudDropbox?.isConfigured()) {
+          <ts-dropbox-button
+            mode="export"
+            label="Save to Dropbox"
+            (exportRequested)="saveToDropbox()"
+          />
+        }
+
+        @if (cloudGoogleDrive?.isConfigured()) {
+          <ts-cloud-button
+            provider="google"
+            mode="export"
+            label="Save to Drive"
+            (exportRequested)="saveToGoogleDrive()"
+          />
         }
 
         @if (convertAgainLabel()) {
@@ -781,6 +805,55 @@ export interface AudioDownloadOption {
       display: flex;
       flex-direction: column;
       gap: 2px;
+      transform-origin: top left;
+      animation: aoMenuIn 190ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .ao-dropdown-menu.is-closing {
+      pointer-events: none;
+      animation: aoMenuOut 155ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    }
+
+    @keyframes aoMenuIn {
+      from {
+        opacity: 0;
+        transform: translateY(-6px) scale(0.95);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes aoMenuOut {
+      from {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+      to {
+        opacity: 0;
+        transform: translateY(-6px) scale(0.95);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .ao-dropdown-menu {
+        animation: aoMenuFadeIn 80ms linear forwards !important;
+      }
+
+      .ao-dropdown-menu.is-closing {
+        animation: aoMenuFadeOut 80ms linear forwards !important;
+      }
+    }
+
+    @keyframes aoMenuFadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes aoMenuFadeOut {
+      from { opacity: 1; }
+      to { opacity: 0; }
     }
 
     :host-context([data-theme="dark"]) .ao-dropdown-menu,
@@ -910,8 +983,10 @@ export interface AudioDownloadOption {
     }
   `],
 })
-export class AudioOutputViewComponent {
+export class AudioOutputViewComponent implements OnDestroy {
   readonly menuContainer = viewChild<ElementRef<HTMLElement>>('menuContainer');
+  readonly cloudDropbox = inject(CloudDropboxService, { optional: true });
+  readonly cloudGoogleDrive = inject(CloudGoogleDriveService, { optional: true });
 
   readonly ariaLabel = input<string>('Audio output result');
   readonly heading = input.required<string>();
@@ -939,7 +1014,8 @@ export class AudioOutputViewComponent {
   readonly renameOutput = output<string>();
   readonly renameBatchItem = output<{ index: number; filename: string }>();
 
-  readonly isMenuOpen = signal<boolean>(false);
+  readonly downloadMenu = createAnimatedDisclosure(170);
+  readonly isMenuOpen = this.downloadMenu.open;
   readonly isRenamingMain = signal<boolean>(false);
   readonly renameMainDraft = signal<string>('');
   readonly renamingBatchIndex = signal<number | null>(null);
@@ -949,13 +1025,22 @@ export class AudioOutputViewComponent {
   readonly formattedSize = computed(() => formatBytes(this.result().sizeBytes));
   readonly formattedDuration = computed(() => formatTimeMmSsMs(this.result().durationSec));
 
+  ngOnDestroy(): void {
+    this.downloadMenu.destroy();
+  }
+
   @HostListener('document:click', ['$event'])
   onDocClick(event: MouseEvent): void {
     if (!this.isMenuOpen()) return;
     const container = this.menuContainer()?.nativeElement;
     if (container && !container.contains(event.target as Node)) {
-      this.isMenuOpen.set(false);
+      this.downloadMenu.close();
     }
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscapeKey(): void {
+    this.downloadMenu.close();
   }
 
   formatSize(bytes: number): string {
@@ -1009,11 +1094,30 @@ export class AudioOutputViewComponent {
 
   toggleMenu(event: Event): void {
     event.stopPropagation();
-    this.isMenuOpen.update((v) => !v);
+    this.downloadMenu.toggle();
   }
 
   selectDownloadOption(id: 'trimmed' | 'full'): void {
-    this.isMenuOpen.set(false);
+    this.downloadMenu.close();
     this.downloadOptionSelect.emit(id);
+  }
+
+  async saveToDropbox(): Promise<void> {
+    const files = this.collectOutputFiles();
+    if (!this.cloudDropbox || files.length === 0) return;
+    await this.cloudDropbox.openExportModal({ title: 'Save audio to Dropbox', files });
+  }
+
+  async saveToGoogleDrive(): Promise<void> {
+    const files = this.collectOutputFiles();
+    if (!this.cloudGoogleDrive || files.length === 0) return;
+    await this.cloudGoogleDrive.openExportModal({ title: 'Save audio to Google Drive', files });
+  }
+
+  private collectOutputFiles(): Array<{ blob: Blob; fileName: string }> {
+    const batch = this.batchItems();
+    return batch.length > 0
+      ? batch.filter((b) => Boolean(b.blob)).map((b) => ({ blob: b.blob, fileName: b.filename }))
+      : (this.result().blob ? [{ blob: this.result().blob, fileName: this.result().filename }] : []);
   }
 }

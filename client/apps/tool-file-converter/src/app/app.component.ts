@@ -2,6 +2,7 @@
 import { Component, ChangeDetectionStrategy, viewChild, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Title } from '@angular/platform-browser';
+import { resolveActiveOperationFromLocation, applyOperationSeoTags } from '@acklet/shared';
 import { ToolLayoutComponent, ToolShellConfig } from '@acklet/tool-shell';
 import { TOOL_REGISTRY, ToolRegistryItem } from '@acklet/tool-registry';
 import { FileConverterComponent as ImageConverterToolComponent } from '../file-converter.component';
@@ -79,8 +80,13 @@ export class AppComponent {
   readonly converterComp = viewChild<ImageConverterToolComponent>('converterComp');
 
   constructor() {
-    const title = this.isImageConverter ? 'Image Converter | Acklet' : 'File Converter | Acklet';
-    this.titleService.setTitle(title);
+    const activeOp = resolveActiveOperationFromLocation();
+    if (activeOp) {
+      applyOperationSeoTags(activeOp);
+    } else {
+      const title = this.isImageConverter ? 'Image Converter | Acklet' : 'File Converter | Acklet';
+      this.titleService.setTitle(title);
+    }
   }
 }
 

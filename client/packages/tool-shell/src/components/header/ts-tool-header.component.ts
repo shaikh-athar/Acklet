@@ -3,12 +3,13 @@ import { Component, input, output, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ToolRegistryItem } from '@acklet/tool-registry';
 import { TsIconComponent } from '../icon/ts-icon.component';
+import { TsToolTileComponent } from '../primitive/ts-tool-tile.component';
 import { TsTooltipDirective } from '../primitive/ts-tooltip.directive';
 
 @Component({
   selector: 'ts-tool-header',
   standalone: true,
-  imports: [CommonModule, TsIconComponent, TsTooltipDirective],
+  imports: [CommonModule, TsIconComponent, TsToolTileComponent, TsTooltipDirective],
   template: `
     @if (tool(); as currentTool) {
       <header class="ts-tool-header-root" role="region" [attr.aria-label]="currentTool.name + ' header'">
@@ -18,8 +19,21 @@ import { TsTooltipDirective } from '../primitive/ts-tooltip.directive';
         <div class="ts-header-inner">
           <!-- Left: 56px Icon Tile + Titles -->
           <div class="ts-header-left">
-            <div class="ts-header-icon-tile" aria-hidden="true">
-              <ts-icon [name]="currentTool.icon" [size]="28" class="ts-header-icon" />
+            <div
+              class="ts-header-icon-tile"
+              aria-hidden="true"
+              (pointerenter)="iconHovered.set(true)"
+              (pointerleave)="iconHovered.set(false)"
+            >
+              <ts-tool-tile
+                [toolId]="currentTool.slug"
+                [icon]="currentTool.icon"
+                [name]="currentTool.name"
+                [size]="28"
+                [flat]="true"
+                [active]="iconHovered()"
+                class="ts-header-icon"
+              />
             </div>
 
             <div class="ts-header-text">
@@ -117,7 +131,7 @@ import { TsTooltipDirective } from '../primitive/ts-tooltip.directive';
       flex: 1;
     }
 
-    /* Icon Tile: 56px, radius 16, accent-soft background, accent-strong icon */
+    /* Icon Tile: 56px, radius 16, solid accent background, crisp ink icon */
     .ts-header-icon-tile {
       display: flex;
       align-items: center;
@@ -127,16 +141,17 @@ import { TsTooltipDirective } from '../primitive/ts-tooltip.directive';
       min-width: 56px;
       min-height: 56px;
       border-radius: var(--ts-radius-inner, 16px);
-      background: var(--accent-soft);
-      color: var(--accent-strong);
-      border: 1px solid var(--accent-border);
+      background: var(--accent);
+      color: var(--accent-ink, #FFFFFF);
+      border: 1px solid transparent;
       flex-shrink: 0;
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
-      transition: box-shadow 220ms ease;
+      box-shadow: none;
+      transition: background-color 180ms ease;
     }
 
     .ts-header-card:hover .ts-header-icon-tile {
-      box-shadow: 0 0 0 6px var(--accent-soft), 0 8px 24px -8px var(--accent-glow);
+      background: var(--accent-strong);
+      box-shadow: none;
     }
 
     .ts-header-text {
@@ -275,6 +290,7 @@ export class TsToolHeaderComponent {
 
   readonly copiedLink = signal<boolean>(false);
   readonly isFavorited = signal<boolean>(false);
+  readonly iconHovered = signal<boolean>(false);
 
   copyShareLink(): void {
     if (typeof window === 'undefined' || typeof navigator === 'undefined') return;

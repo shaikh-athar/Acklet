@@ -1040,7 +1040,11 @@
       <div class="tool-top-bar">
         <div class="tool-identity-tag">
           <span class="identity-dot"></span>
-          <span class="identity-label">URL Shortener</span>
+          @if (activeOperation) {
+            <h1 class="identity-label" style="margin:0;font-size:inherit">{{ activeOperation.h1 }}</h1>
+          } @else {
+            <span class="identity-label">URL Shortener</span>
+          }
         </div>
 
         <div class="tool-top-actions">
@@ -1453,9 +1457,11 @@
                       variant="outline"
                       class="result-action-btn"
                       (click)="openQrGenerator(lastResult()!.shortUrl!)"
+                      (pointerenter)="makeQrHovered.set(true)"
+                      (pointerleave)="makeQrHovered.set(false)"
                       title="Create QR code"
                     >
-                      <ts-icon name="qr-code" [size]="16" />
+                      <app-tool-mapped-icon toolId="qr-generator" [size]="16" [active]="makeQrHovered()" />
                       <span>Make QR</span>
                     </button>
 
@@ -1492,9 +1498,11 @@
                       variant="outline"
                       class="result-action-btn"
                       (click)="openQrGenerator(lastResult()!.shortUrl!)"
+                      (pointerenter)="makeQrHovered.set(true)"
+                      (pointerleave)="makeQrHovered.set(false)"
                       title="Create QR code"
                     >
-                      <ts-icon name="qr-code" [size]="16" />
+                      <app-tool-mapped-icon toolId="qr-generator" [size]="16" [active]="makeQrHovered()" />
                       <span>Make QR</span>
                     </button>
 

@@ -1,19 +1,33 @@
 // packages/tool-shell/src/hub/hub-tool-card.component.ts
-import { Component, input } from '@angular/core';
+import { Component, input, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ToolRegistryItem } from '@acklet/tool-registry';
 import { getToolUrl } from '@acklet/shared';
-import { TsIconComponent } from '../components/icon/ts-icon.component';
+import { TsToolTileComponent } from '../components/primitive/ts-tool-tile.component';
 
 @Component({
   selector: 'hub-tool-card',
   standalone: true,
-  imports: [CommonModule, TsIconComponent],
+  imports: [CommonModule, TsToolTileComponent],
   template: `
-    <a [href]="getToolUrl(tool().slug)" class="hub-card-root">
+    <a
+      [href]="getToolUrl(tool().slug)"
+      class="hub-card-root"
+      (pointerenter)="hovered.set(true)"
+      (pointerleave)="hovered.set(false)"
+      (focusin)="focused.set(true)"
+      (focusout)="focused.set(false)"
+    >
       <div class="hub-card-top">
         <div class="hub-card-icon-box">
-          <ts-icon [name]="tool().icon || 'file'" [size]="20" />
+          <ts-tool-tile
+            [toolId]="tool().slug"
+            [icon]="tool().icon || 'file'"
+            [name]="tool().name"
+            [size]="20"
+            [flat]="true"
+            [active]="hovered() || focused()"
+          />
         </div>
         <span class="hub-card-category">{{ tool().category }}</span>
       </div>
@@ -109,6 +123,8 @@ import { TsIconComponent } from '../components/icon/ts-icon.component';
 })
 export class HubToolCardComponent {
   readonly tool = input.required<ToolRegistryItem>();
+  readonly hovered = signal<boolean>(false);
+  readonly focused = signal<boolean>(false);
 
   getToolUrl(slug: string): string {
     return getToolUrl(slug);

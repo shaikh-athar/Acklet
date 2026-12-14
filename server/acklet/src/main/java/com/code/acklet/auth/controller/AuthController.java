@@ -94,12 +94,14 @@ public class AuthController {
     public ResponseEntity<ApiResponse<Void>> logout(
             @RequestBody(required = false) TokenRefreshRequest request,
             @CookieValue(name = "acklet_refresh_token", required = false) String cookieRefreshToken,
+            @CookieValue(name = "ACKLET_CLOUD_SESSION", required = false) String cloudSessionId,
+            @AuthenticationPrincipal User currentUser,
             HttpServletResponse response) {
         String tokenToRevoke = (request != null && request.getRefreshToken() != null && !request.getRefreshToken().isBlank())
                 ? request.getRefreshToken()
                 : cookieRefreshToken;
-        
-        authService.logout(tokenToRevoke);
+
+        authService.logout(tokenToRevoke, currentUser != null ? currentUser.getId() : null, cloudSessionId);
         clearRefreshTokenCookie(response);
         return ResponseEntity.ok(ApiResponse.success(null, "Logged out successfully"));
     }

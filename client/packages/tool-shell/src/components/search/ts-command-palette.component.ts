@@ -3,24 +3,26 @@ import { Component, input, output, signal, computed, HostListener, AfterViewInit
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ToolRegistryItem } from '@acklet/tool-registry';
-import { getToolUrl, getToolsHubUrl, getPortalUrl } from '@acklet/shared';
+import { getToolUrl, getToolsHubUrl, getPortalUrl, matchOperationSearch } from '@acklet/shared';
 import { ToolThemeService } from '../../services/tool-theme.service';
 import { ToolSidebarService } from '../../services/tool-sidebar.service';
 import { TsIconComponent } from '../icon/ts-icon.component';
+import { resolveToolIconEntry, ToolMappedIconComponent } from '@acklet/icons';
 
 export interface CommandAction {
   id: string;
   title: string;
   subtitle: string;
   icon: string;
-  category: 'Actions' | 'Navigation';
+  toolId?: string;
+  category: 'Operations' | 'Actions' | 'Navigation' | string;
   perform: () => void;
 }
 
 @Component({
   selector: 'ts-command-palette',
   standalone: true,
-  imports: [CommonModule, FormsModule, TsIconComponent],
+  imports: [CommonModule, FormsModule, TsIconComponent, ToolMappedIconComponent],
   template: `
     @if (isOpen()) {
       <div 
@@ -61,7 +63,11 @@ export interface CommandAction {
                   (click)="executeItem(item)"
                 >
                   <div class="ts-cmd-item-icon">
-                    <ts-icon [name]="item.icon" [size]="16" />
+                    @if (hasMappedIcon(item.toolId)) {
+                      <app-tool-mapped-icon [toolId]="item.toolId!" [size]="16" [active]="idx === selectedIndex()" />
+                    } @else {
+                      <ts-icon [name]="item.icon" [size]="16" />
+                    }
                   </div>
                   <div class="ts-cmd-item-info">
                     <span class="ts-cmd-item-title">{{ item.title }}</span>
@@ -291,6 +297,7 @@ export class TsCommandPaletteComponent implements AfterViewInit {
       title: tool.name,
       subtitle: tool.shortDescription,
       icon: tool.icon || 'file',
+      toolId: tool.slug,
       category: tool.category,
       perform: () => { window.location.href = getToolUrl(tool.slug); }
     }));
@@ -298,11 +305,32 @@ export class TsCommandPaletteComponent implements AfterViewInit {
     const all = [...toolItems, ...this.actions];
     if (!q) return all;
 
-    return all.filter(item =>
+    const opDecision = matchOperationSearch(this.searchQuery, { maxDisambiguate: 5 });
+    const opItems = opDecision.matches.map(m => ({
+      id: `op-${m.operation.id}`,
+      title: m.operation.h1,
+      subtitle: `${m.operation.title} (${m.operation.toolSlug}/${m.operation.operationSlug})`,
+      icon: 'arrow-right',
+      toolId: m.operation.toolSlug,
+      category: 'Operations',
+      perform: () => { window.location.href = m.url; }
+    }));
+
+    const matchingBase = all.filter(item =>
       item.title.toLowerCase().includes(q) ||
       item.subtitle.toLowerCase().includes(q) ||
       item.category.toLowerCase().includes(q)
     );
+
+    if (opDecision.outcome === 'operation') {
+      return [...opItems, ...matchingBase];
+    }
+    if (opDecision.outcome === 'tool') {
+      const exactToolId = `tool-${opDecision.tool.slug}`;
+      const prioritized = matchingBase.sort((a, b) => (a.id === exactToolId ? -1 : b.id === exactToolId ? 1 : 0));
+      return [...prioritized, ...opItems];
+    }
+    return [...opItems, ...matchingBase];
   });
 
   ngAfterViewInit(): void {
@@ -335,6 +363,10 @@ export class TsCommandPaletteComponent implements AfterViewInit {
         this.executeItem(selected);
       }
     }
+  }
+
+  hasMappedIcon(toolId?: string): boolean {
+    return !!(toolId && resolveToolIconEntry(toolId));
   }
 
   executeItem(item: { perform: () => void }): void {

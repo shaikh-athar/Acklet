@@ -1,27 +1,31 @@
 #!/usr/bin/env node
 /**
- * Generates client/public/sitemap.xml from client/packages/shared/src/tools.config.ts.
- * Excludes disabled tools (such as AirVault while AIRVAULT_ENABLED=false).
+ * Generates client/public/sitemap.xml from:
+ * - client/packages/shared/src/tools.config.ts (TOOLS_CONFIG)
+ * - client/packages/shared/src/operations.config.ts (OPERATIONS_CONFIG where status === 'ready')
+ *
+ * Excludes disabled tools (such as AirVault while AIRVAULT_ENABLED=false) and non-ready operations.
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { loadReadyOperations, REPO_ROOT } from './load-operations-config.mjs';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-const repoRoot = path.resolve(__dirname, '..');
-const configPath = path.join(repoRoot, 'client', 'packages', 'shared', 'src', 'tools.config.ts');
-const sitemapPath = path.join(repoRoot, 'client', 'public', 'sitemap.xml');
+const sitemapPath = path.join(REPO_ROOT, 'client', 'public', 'sitemap.xml');
 
-const source = fs.readFileSync(configPath, 'utf-8');
-// Extract only TOOLS_CONFIG block (excludes AIRVAULT_TOOL_CONFIG)
-const toolsBlockMatch = source.match(/export const TOOLS_CONFIG[\s\S]*?\n\];/);
-if (!toolsBlockMatch) {
-  throw new Error('Could not locate TOOLS_CONFIG in tools.config.ts');
+const { toolsConfig, readyOperations } = loadReadyOperations();
+
+const routeList = [];
+for (const tool of toolsConfig) {
+  if (tool.status === 'hidden') continue;
+  routeList.push(tool.route);
+  if (Array.isArray(tool.subTools)) {
+    for (const sub of tool.subTools) {
+      routeList.push(sub.route);
+    }
+  }
 }
 
-const routeMatches = [...toolsBlockMatch[0].matchAll(/route:\s*'(\/[^']+)'/g)].map(m => m[1]);
-const uniqueRoutes = Array.from(new Set(routeMatches));
+const uniqueRoutes = Array.from(new Set(routeList));
 
 const portalUrls = [
   { loc: 'https://acklet.com/', priority: '1.0', changefreq: 'weekly' },
@@ -38,8 +42,14 @@ const toolUrls = uniqueRoutes.map(route => ({
   changefreq: 'weekly',
 }));
 
+const operationUrls = readyOperations.map(op => ({
+  loc: `https://tools.acklet.com/${op.toolSlug}/${op.operationSlug}`,
+  priority: '0.85',
+  changefreq: 'weekly',
+}));
+
 const today = new Date().toISOString().slice(0, 10);
-const entries = [...portalUrls, ...toolUrls]
+const entries = [...portalUrls, ...toolUrls, ...operationUrls]
   .map(
     item => `  <url>
     <loc>${item.loc}</loc>
@@ -57,4 +67,6 @@ ${entries}
 `;
 
 fs.writeFileSync(sitemapPath, xml, 'utf-8');
-console.log(`Generated ${sitemapPath} with ${portalUrls.length + toolUrls.length} URLs.`);
+console.log(
+  `Generated ${sitemapPath} with ${portalUrls.length + toolUrls.length + operationUrls.length} URLs (${operationUrls.length} ready operations).`
+);

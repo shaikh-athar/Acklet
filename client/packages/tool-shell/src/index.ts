@@ -19,6 +19,18 @@ export * from './services/tool-theme-provider.service';
 export * from './services/tool-settings.service';
 export * from './services/file-transfer.service';
 export * from './services/navbar-open-in.service';
+export * from './services/cloud-accept-filter';
+export * from './services/cloud-accounts.service';
+export * from './services/cloud-file-import.service';
+export * from './services/cloud-dropbox.service';
+export * from './services/cloud-google-drive.service';
+export * from './services/cloud-onedrive.service';
+export * from './services/cloud-clipboard.service';
+export * from './components/cloud/acklet-clipboard-picker.component';
+export * from './components/cloud/cloud-file-picker.component';
+export * from './components/cloud/ts-cloud-source-item.component';
+export * from './components/cloud/ts-dropbox-modal.component';
+export * from './components/cloud/ts-dropbox-button.component';
 export * from './components/settings/ts-settings-modal.component';
 
 // Icons & Primitives
@@ -31,7 +43,9 @@ export * from './components/ui/error-banner/error-banner.component';
 export * from './components/ui/result-card/result-card.component';
 export * from './components/icon/tool-icon.component';
 export * from './components/icon/ts-icon.component';
+export * from './components/icon/ts-acklet-logo.component';
 export * from './components/icon/ts-icon-map';
+export * from './components/icon/cloud-brand-icons';
 export * from './components/theme/ts-theme-toggle.component';
 export * from './components/tabs/ts-tabs.component';
 export * from './components/topbar/ts-topbar.component';
@@ -94,4 +108,5 @@ export * from './services/haptic.service';
 export * from './services/drawer-gesture.service';
 export * from './directives/ts-long-press.directive';
 export * from './directives/ts-double-tap.directive';
+export * from './utils/menu-motion';
 

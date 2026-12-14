@@ -3,6 +3,8 @@ import { Component, inject, signal, computed, ChangeDetectionStrategy, OnInit } 
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { TsIconComponent } from '@acklet/tool-shell';
+import { ToolMappedIconComponent } from '@acklet/icons';
+import { PlatformBrandIconComponent } from '../shared/platform-brand-icon.component';
 import { DeviceStudioStateService, resetDeviceStudioScroll } from '../../services/device-studio-state.service';
 import { WebcamService } from '../../services/webcam.service';
 import { MicrophoneService } from '../../services/microphone.service';
@@ -14,7 +16,7 @@ import { CheckStatus, DeviceStudioTab, MeetingReadinessResult } from '../../mode
 @Component({
   selector: 'app-meeting-readiness',
   standalone: true,
-  imports: [CommonModule, TsIconComponent],
+  imports: [CommonModule, TsIconComponent, ToolMappedIconComponent, PlatformBrandIconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="readiness-card">
@@ -50,12 +52,20 @@ import { CheckStatus, DeviceStudioTab, MeetingReadinessResult } from '../../mode
           class="check-item"
           [attr.data-status]="result().camera"
           (click)="openModule('webcam', '/device-studio/webcam')"
+          (pointerenter)="hoveredCheckId.set('webcam')"
+          (pointerleave)="clearHoveredCheck('webcam')"
+          (focusin)="focusedCheckId.set('webcam')"
+          (focusout)="clearFocusedCheck('webcam')"
           role="button"
           tabindex="0"
           title="Click to open Webcam Test"
         >
           <div class="check-icon-wrap">
-            <ts-icon name="camera" [size]="16" />
+            <app-tool-mapped-icon
+              toolId="device-studio/webcam"
+              [size]="17"
+              [active]="hoveredCheckId() === 'webcam' || focusedCheckId() === 'webcam'"
+            />
           </div>
           <div class="check-body">
             <div class="check-title-row">
@@ -71,12 +81,20 @@ import { CheckStatus, DeviceStudioTab, MeetingReadinessResult } from '../../mode
           class="check-item"
           [attr.data-status]="result().mic"
           (click)="openModule('microphone', '/device-studio/microphone')"
+          (pointerenter)="hoveredCheckId.set('microphone')"
+          (pointerleave)="clearHoveredCheck('microphone')"
+          (focusin)="focusedCheckId.set('microphone')"
+          (focusout)="clearFocusedCheck('microphone')"
           role="button"
           tabindex="0"
           title="Click to open Microphone Test"
         >
           <div class="check-icon-wrap">
-            <ts-icon name="mic" [size]="16" />
+            <app-tool-mapped-icon
+              toolId="device-studio/microphone"
+              [size]="17"
+              [active]="hoveredCheckId() === 'microphone' || focusedCheckId() === 'microphone'"
+            />
           </div>
           <div class="check-body">
             <div class="check-title-row">
@@ -92,12 +110,20 @@ import { CheckStatus, DeviceStudioTab, MeetingReadinessResult } from '../../mode
           class="check-item"
           [attr.data-status]="result().speaker"
           (click)="openModule('speaker', '/device-studio/speaker')"
+          (pointerenter)="hoveredCheckId.set('speaker')"
+          (pointerleave)="clearHoveredCheck('speaker')"
+          (focusin)="focusedCheckId.set('speaker')"
+          (focusout)="clearFocusedCheck('speaker')"
           role="button"
           tabindex="0"
           title="Click to open Speaker Test"
         >
           <div class="check-icon-wrap">
-            <ts-icon name="headphones" [size]="16" />
+            <app-tool-mapped-icon
+              toolId="device-studio/speaker"
+              [size]="17"
+              [active]="hoveredCheckId() === 'speaker' || focusedCheckId() === 'speaker'"
+            />
           </div>
           <div class="check-body">
             <div class="check-title-row">
@@ -113,12 +139,20 @@ import { CheckStatus, DeviceStudioTab, MeetingReadinessResult } from '../../mode
           class="check-item"
           [attr.data-status]="result().network"
           (click)="openModule('speed', '/device-studio/speed')"
+          (pointerenter)="hoveredCheckId.set('speed')"
+          (pointerleave)="clearHoveredCheck('speed')"
+          (focusin)="focusedCheckId.set('speed')"
+          (focusout)="clearFocusedCheck('speed')"
           role="button"
           tabindex="0"
           title="Click to open Internet Speed Test"
         >
           <div class="check-icon-wrap">
-            <ts-icon name="wifi" [size]="16" />
+            <app-tool-mapped-icon
+              toolId="device-studio/speed"
+              [size]="17"
+              [active]="hoveredCheckId() === 'speed' || focusedCheckId() === 'speed'"
+            />
           </div>
           <div class="check-body">
             <div class="check-title-row">
@@ -134,12 +168,20 @@ import { CheckStatus, DeviceStudioTab, MeetingReadinessResult } from '../../mode
           class="check-item"
           [attr.data-status]="result().screenShare"
           (click)="openModule('screen', '/device-studio/screen')"
+          (pointerenter)="hoveredCheckId.set('screen')"
+          (pointerleave)="clearHoveredCheck('screen')"
+          (focusin)="focusedCheckId.set('screen')"
+          (focusout)="clearFocusedCheck('screen')"
           role="button"
           tabindex="0"
           title="Click to open Screen Share Test"
         >
           <div class="check-icon-wrap">
-            <ts-icon name="screen" [size]="16" />
+            <app-tool-mapped-icon
+              toolId="device-studio/screen"
+              [size]="17"
+              [active]="hoveredCheckId() === 'screen' || focusedCheckId() === 'screen'"
+            />
           </div>
           <div class="check-body">
             <div class="check-title-row">
@@ -209,20 +251,32 @@ import { CheckStatus, DeviceStudioTab, MeetingReadinessResult } from '../../mode
         <span class="matrix-label">Platform Compatibility:</span>
         <div class="matrix-badges">
           <div class="app-pill" [class.ready]="result().appsReadiness.zoom">
-            <ts-icon [name]="result().appsReadiness.zoom ? 'check' : 'clock'" [size]="13" />
+            <app-platform-brand-icon platform="zoom" [size]="15" />
             <span>Zoom</span>
+            @if (result().appsReadiness.zoom) {
+              <ts-icon name="check" [size]="12" class="app-ready-check" />
+            }
           </div>
           <div class="app-pill" [class.ready]="result().appsReadiness.meet">
-            <ts-icon [name]="result().appsReadiness.meet ? 'check' : 'clock'" [size]="13" />
+            <app-platform-brand-icon platform="meet" [size]="15" />
             <span>Google Meet</span>
+            @if (result().appsReadiness.meet) {
+              <ts-icon name="check" [size]="12" class="app-ready-check" />
+            }
           </div>
           <div class="app-pill" [class.ready]="result().appsReadiness.teams">
-            <ts-icon [name]="result().appsReadiness.teams ? 'check' : 'clock'" [size]="13" />
+            <app-platform-brand-icon platform="teams" [size]="15" />
             <span>MS Teams</span>
+            @if (result().appsReadiness.teams) {
+              <ts-icon name="check" [size]="12" class="app-ready-check" />
+            }
           </div>
           <div class="app-pill" [class.ready]="result().appsReadiness.webex">
-            <ts-icon [name]="result().appsReadiness.webex ? 'check' : 'clock'" [size]="13" />
+            <app-platform-brand-icon platform="webex" [size]="15" />
             <span>Cisco Webex</span>
+            @if (result().appsReadiness.webex) {
+              <ts-icon name="check" [size]="12" class="app-ready-check" />
+            }
           </div>
         </div>
       </div>
@@ -403,6 +457,16 @@ import { CheckStatus, DeviceStudioTab, MeetingReadinessResult } from '../../mode
       background: #FFFFFF;
       border-color: #E2E8F0;
       color: #2563EB;
+    }
+
+    .check-item:hover .check-icon-wrap {
+      background: rgba(59, 130, 246, 0.14);
+      border-color: rgba(59, 130, 246, 0.28);
+    }
+
+    :host-context([data-theme="light"]) .check-item:hover .check-icon-wrap {
+      background: #EFF6FF;
+      border-color: #BFDBFE;
     }
 
     .check-body {
@@ -840,6 +904,10 @@ import { CheckStatus, DeviceStudioTab, MeetingReadinessResult } from '../../mode
       border-color: rgba(5, 150, 105, 0.22);
       color: #059669;
     }
+
+    .app-ready-check {
+      flex-shrink: 0;
+    }
   `]
 })
 export class MeetingReadinessComponent implements OnInit {
@@ -854,6 +922,16 @@ export class MeetingReadinessComponent implements OnInit {
   public readonly isRunning = signal<boolean>(false);
   public readonly currentStepText = signal<string>('');
   public readonly result = this.state.meetingReadiness;
+  public readonly hoveredCheckId = signal<string | null>(null);
+  public readonly focusedCheckId = signal<string | null>(null);
+
+  public clearHoveredCheck(id: string): void {
+    if (this.hoveredCheckId() === id) this.hoveredCheckId.set(null);
+  }
+
+  public clearFocusedCheck(id: string): void {
+    if (this.focusedCheckId() === id) this.focusedCheckId.set(null);
+  }
 
   public async ngOnInit(): Promise<void> {
     resetDeviceStudioScroll();

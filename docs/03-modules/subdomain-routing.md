@@ -3,7 +3,7 @@ title: "Acklet Subdomain Routing & Host Dispatch"
 type: module
 status: done
 created: 2026-10-20
-last_updated: 2026-12-11
+last_updated: 2026-12-12
 owner: "Acklet Platform Team"
 related:
   - "[[00-index/modules-moc]]"
@@ -67,6 +67,7 @@ tags: [module, routing, tools-host, dns, angular, shared]
 - `2026-11-10` — Added `SAME_ORIGIN_ROUTE_TOOLS` exception for `audio-trimmer` and `audio-converter` per [[04-decisions/ADR-001-subdomain-routing-and-same-origin-audio]].
 - `2026-12-09` — Migrated and updated doc to reflect `client/packages/shared/src/subdomain.util.ts` and `main.ts` dispatch.
 - `2026-12-11` — Migrated all tools from per-tool subdomains to `https://tools.acklet.com/<toolname>` (`tools.config.ts`, path-based `main.ts` dispatch, `Caddyfile.prod` 301s, unknown subdomain 404, `sitemap.xml`, `robots.txt`) per [[04-decisions/ADR-009-path-based-tools-host-migration]].
+- `2026-12-12` — Extended path dispatch in `client/src/main.ts` and `infra/Caddyfile.prod` (`try_files {path} {path}/index.html /index.html`) for operation pages (`/<tool-slug>/<operation-slug>`) with unknown-operation redirect to `/<tool-slug>` and prerender HTML serving ([[07-operations/operation-pages]]).
 
 ## 5. What Remains
 - Align manifest subdomain edge case (`image-compressor` uses `subdomain: 'imagecompressor'` without hyphen) or document alias redirects in edge ingress.
@@ -88,3 +89,4 @@ tags: [module, routing, tools-host, dns, angular, shared]
 |---|---|---|---|---|
 | 2026-12-09 | Migrated to Master Template; documented `@acklet/shared/subdomain.util.ts`, `main.ts` dispatch, `RESERVED_SUBDOMAINS`, and same-origin audio exception | Phase 2 vault migration and ADR-001 alignment | `docs/03-modules/subdomain-routing.md` | Restore from `git checkout HEAD -- docs/` |
 | 2026-12-11 | Migrated module doc from per-tool subdomains to path-based `tools.acklet.com/<slug>` host, `tools.config.ts`, 301 edge redirects, and unknown subdomain 404 | Single path-based tools host migration ([[04-decisions/ADR-009-path-based-tools-host-migration]]) | `client/packages/shared/src/{tools.config.ts,subdomain.util.ts}`, `client/src/{main.ts,app/app.routes.ts}`, `Caddyfile`, `infra/Caddyfile.prod`, `docs/03-modules/subdomain-routing.md` | Revert path-based routing commits listed in `ADR-009` |
+| 2026-12-12 | Documented `/<tool-slug>/<operation-slug>` dispatch, unknown-operation redirect fallback, and Caddy prerender `try_files` rule | Operation pages Phase 1 routing & prerender ([[07-operations/operation-pages]]) | `client/packages/shared/src/operations.config.ts`, `client/src/main.ts`, `infra/Caddyfile.prod`, `docs/03-modules/subdomain-routing.md` | Revert `operations.config.ts`, `main.ts`, and `Caddyfile.prod` operation routing changes |

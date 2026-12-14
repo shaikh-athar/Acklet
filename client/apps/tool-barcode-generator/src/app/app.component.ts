@@ -4,6 +4,7 @@ import { CommonModule } from '@angular/common';
 import { Title, Meta } from '@angular/platform-browser';
 import { ToolLayoutComponent, ToolShellConfig } from '@acklet/tool-shell';
 import { TOOL_REGISTRY, ToolRegistryItem } from '@acklet/tool-registry';
+import { applyOperationSeoTags, resolveActiveOperationFromLocation } from '@acklet/shared';
 import { BarcodeGeneratorComponent } from '../components/barcode-generator.component';
 import { FormatRegistryService } from '../services/format-registry.service';
 
@@ -48,6 +49,12 @@ export class AppComponent implements OnInit, OnDestroy {
 
   private updateSeoMetadata(): void {
     if (typeof window === 'undefined') return;
+    const activeOperation = resolveActiveOperationFromLocation();
+    if (activeOperation?.toolSlug === 'barcode-generator') {
+      applyOperationSeoTags(activeOperation);
+      return;
+    }
+
     const path = window.location.pathname;
     const parts = path.split('/').filter(Boolean);
     const last = parts[parts.length - 1]?.toLowerCase();

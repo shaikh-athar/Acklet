@@ -23,6 +23,11 @@ import {
   TsIconComponent,
 } from '@acklet/tool-shell';
 import {
+  OperationConfig,
+  applyOperationSeoTags,
+  resolveActiveOperationFromLocation,
+} from '@acklet/shared';
+import {
   ConvertedZoneResult,
   MeetingParticipantConfig,
   TimeFormatMode,
@@ -81,6 +86,10 @@ export class TimezoneConverterComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
 
   readonly activeTab = signal<TimezoneTabId>('convert');
+  readonly activeOperation: OperationConfig | null = (() => {
+    const op = resolveActiveOperationFromLocation();
+    return op?.toolSlug === 'timezone-converter' ? op : null;
+  })();
   readonly nowMs = signal<number>(Date.now());
   readonly userLocalZone = signal<string>(getUserLocalZone());
   readonly timeFormat = signal<TimeFormatMode>('12h');
@@ -137,6 +146,11 @@ export class TimezoneConverterComponent implements OnInit {
       if (saved.timeFormat) this.timeFormat.set(saved.timeFormat);
     }
 
+    if (this.activeOperation?.toolSlug === 'timezone-converter') {
+      applyOperationSeoTags(this.activeOperation);
+      this.applyOperationPrefill(this.activeOperation.prefill);
+    }
+
     const now = this.nowMs();
     const initial = getTodayInputsInZone(this.sourceZone(), now);
     this.selectedDate.set(initial.date);
@@ -173,7 +187,32 @@ export class TimezoneConverterComponent implements OnInit {
     });
   }
 
+  applyOperationPrefill(prefill: Record<string, unknown>): void {
+    if (!prefill) return;
+    const tab = prefill['activeTab'];
+    if (tab === 'convert' || tab === 'clock' || tab === 'planner') {
+      this.activeTab.set(tab);
+    }
+    const sourceZone = prefill['sourceZone'];
+    if (typeof sourceZone === 'string' && sourceZone.trim()) {
+      this.sourceZone.set(sourceZone.trim());
+      const updated = getTodayInputsInZone(this.sourceZone(), this.nowMs());
+      this.selectedDate.set(updated.date);
+      this.selectedTime.set(updated.time24);
+    }
+    const targetZones = prefill['targetZones'];
+    if (Array.isArray(targetZones)) {
+      const cleanTargets = targetZones.filter((z): z is string => typeof z === 'string' && z.trim().length > 0);
+      if (cleanTargets.length > 0) {
+        this.targetZones.set(cleanTargets);
+      }
+    }
+  }
+
   ngOnInit(): void {
+    if (this.activeOperation?.toolSlug === 'timezone-converter') {
+      applyOperationSeoTags(this.activeOperation);
+    }
     if (isPlatformBrowser(this.platformId)) {
       const intervalId = setInterval(() => {
         this.nowMs.set(Date.now());

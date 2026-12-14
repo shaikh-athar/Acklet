@@ -78,6 +78,24 @@ app:
       client-id: ${GOOGLE_CLIENT_ID}
       client-secret: ${GOOGLE_CLIENT_SECRET}
 
+  cloud:
+    encryption-key: ${TOKEN_ENCRYPTION_MASTER_KEY:${APP_ENCRYPTION_KEY}}
+    dropbox:
+      app-key: ${DROPBOX_APP_KEY:}
+      app-secret: ${DROPBOX_APP_SECRET:}
+      redirect-uri: ${DROPBOX_REDIRECT_URI:https://api.acklet.com/api/v1/cloud/dropbox/callback}
+    google:
+      client-id: ${GOOGLE_CLIENT_ID:}
+      client-secret: ${GOOGLE_CLIENT_SECRET:}
+      picker-api-key: ${GOOGLE_PICKER_API_KEY:}
+      app-id: ${GOOGLE_APP_ID:}
+      redirect-uri: ${GOOGLE_CLOUD_REDIRECT_URI:https://api.acklet.com/api/v1/cloud/google/callback}
+    onedrive:
+      client-id: ${ONEDRIVE_CLIENT_ID:}
+      client-secret: ${ONEDRIVE_CLIENT_SECRET:}
+      tenant: ${ONEDRIVE_TENANT:common}
+      redirect-uri: ${ONEDRIVE_REDIRECT_URI:https://api.acklet.com/api/v1/cloud/onedrive/callback}
+
   ai:
     mistral:
       api-key: ${MISTRAL_API_KEY}

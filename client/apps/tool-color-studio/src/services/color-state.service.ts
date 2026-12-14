@@ -1,6 +1,7 @@
 // apps/tool-color-studio/src/services/color-state.service.ts
 import { Injectable, inject, signal, computed } from '@angular/core';
 import { Router, NavigationEnd } from '@angular/router';
+import { resolveActiveOperationFromLocation } from '@acklet/shared';
 import { ColorEngineService } from './color-engine.service';
 import { GradientService } from './gradient.service';
 import { ContrastService } from './contrast.service';
@@ -46,7 +47,7 @@ export function moduleToRoute(tab: ColorStudioTab): string {
 export function routeToModule(route: string): ColorStudioTab {
   if (!route) return 'picker';
   const clean = route.toLowerCase().replace(/^\//, '').split('?')[0].split('#')[0];
-  if (clean.includes('extractor')) return 'extractor';
+  if (clean.includes('extractor') || clean.includes('extract-colors')) return 'extractor';
   if (clean.includes('gradient')) return 'gradient';
   if (clean.includes('contrast')) return 'contrast';
   if (clean.includes('palette')) return 'palette';
@@ -244,6 +245,10 @@ export class ColorStateService {
       }
       const targetPath = moduleToRoute(module);
       const currentUrl = this.router.url || '';
+      const activeOp = resolveActiveOperationFromLocation(currentUrl);
+      if (activeOp?.toolSlug === 'color-studio' && activeOp.prefill['module'] === module) {
+        return;
+      }
       if (!currentUrl.includes(targetPath)) {
         const prefix = currentUrl.includes('/color-studio') || currentUrl.includes('/colorstudio')
           ? '/color-studio/'

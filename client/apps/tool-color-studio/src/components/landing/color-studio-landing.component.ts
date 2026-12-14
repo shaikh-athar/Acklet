@@ -1,10 +1,11 @@
 // apps/tool-color-studio/src/components/landing/color-studio-landing.component.ts
-import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
+import { Component, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { ColorStudioStateService } from '../../services/color-studio-state.service';
 import { ColorStudioTab } from '../../models/color.models';
 import { TsIconComponent } from '@acklet/tool-shell';
+import { ToolMappedIconComponent } from '@acklet/icons';
 
 interface UtilityModuleCard {
   id: ColorStudioTab;
@@ -17,7 +18,7 @@ interface UtilityModuleCard {
 @Component({
   selector: 'app-color-studio-landing',
   standalone: true,
-  imports: [CommonModule, TsIconComponent],
+  imports: [CommonModule, TsIconComponent, ToolMappedIconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="landing-page-container">
@@ -37,9 +38,17 @@ interface UtilityModuleCard {
             role="listitem"
             tabindex="0"
             (keydown.enter)="navigateToModule(card.id, card.route)"
+            (pointerenter)="hoveredModuleId.set(card.id)"
+            (pointerleave)="clearHovered(card.id)"
+            (focusin)="focusedModuleId.set(card.id)"
+            (focusout)="clearFocused(card.id)"
           >
             <div class="card-icon-box">
-              <ts-icon [name]="card.icon" [size]="20" />
+              <app-tool-mapped-icon
+                [toolId]="'color-studio/' + card.route"
+                [size]="21"
+                [active]="hoveredModuleId() === card.id || focusedModuleId() === card.id"
+              />
             </div>
 
             <div class="card-content">
@@ -201,6 +210,17 @@ interface UtilityModuleCard {
 export class ColorStudioLandingComponent {
   private router = inject(Router);
   private state = inject(ColorStudioStateService);
+
+  public readonly hoveredModuleId = signal<ColorStudioTab | null>(null);
+  public readonly focusedModuleId = signal<ColorStudioTab | null>(null);
+
+  public clearHovered(id: ColorStudioTab): void {
+    if (this.hoveredModuleId() === id) this.hoveredModuleId.set(null);
+  }
+
+  public clearFocused(id: ColorStudioTab): void {
+    if (this.focusedModuleId() === id) this.focusedModuleId.set(null);
+  }
 
   public readonly modules: UtilityModuleCard[] = [
     {

@@ -11,6 +11,11 @@ import { QrModalComponent } from './components/qr-modal/qr-modal.component';
 import { LinkPreviewModalComponent } from './components/link-preview-modal/link-preview-modal.component';
 import { WipeDataModalComponent } from './components/wipe-data-modal/wipe-data-modal.component';
 import { TsIconComponent } from '@acklet/tool-shell';
+import {
+  OperationConfig,
+  applyOperationSeoTags,
+  resolveActiveOperationFromLocation,
+} from '@acklet/shared';
 
 @Component({
   selector: 'app-temp-email-tool',
@@ -33,13 +38,28 @@ import { TsIconComponent } from '@acklet/tool-shell';
 })
 export class TempEmailComponent implements OnInit, OnDestroy {
   readonly emailService = inject(TempEmailService);
+  readonly activeOperation: OperationConfig | null = (() => {
+    const op = resolveActiveOperationFromLocation();
+    return op?.toolSlug === 'temp-email' ? op : null;
+  })();
 
   readonly showCustomModal = signal<boolean>(false);
   readonly showQrModal = signal<boolean>(false);
   readonly showWipeModal = signal<boolean>(false);
 
   ngOnInit(): void {
+    if (this.activeOperation?.toolSlug === 'temp-email') {
+      applyOperationSeoTags(this.activeOperation);
+      this.applyOperationPrefill(this.activeOperation.prefill);
+    }
     this.emailService.initialize();
+  }
+
+  applyOperationPrefill(prefill: Record<string, unknown>): void {
+    if (!prefill) return;
+    if (typeof prefill['showCustomModal'] === 'boolean') {
+      this.showCustomModal.set(prefill['showCustomModal']);
+    }
   }
 
   ngOnDestroy(): void {

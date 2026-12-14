@@ -1,4 +1,7 @@
 <div class="clipboard-container">
+  @if (activeOperation) {
+    <h1 class="sr-only">{{ activeOperation.h1 }}</h1>
+  }
 
   <!-- ═══════════════════════════════════════════════════════════ -->
   <!-- ZONE 1: CLIPBOARD IDENTITY STRIP (Klipit Top Strip)         -->
@@ -172,6 +175,17 @@
             <ts-icon name="log-in" [size]="18" />
           </button>
         </div>
+
+        <!-- Import / Export Manager Button -->
+        <button
+          type="button"
+          class="icon-action-btn"
+          (click)="openClipboardManager('import', 'device', false)"
+          title="Import &amp; Export Clipboard"
+          aria-label="Import and Export Clipboard"
+        >
+          <ts-icon name="upload" [size]="18" />
+        </button>
 
         <!-- Settings & History Buttons -->
         <button 
@@ -622,6 +636,17 @@
                 <span>{{ copiedText() ? 'Copied!' : copy.textTab.copy }}</span>
               </button>
 
+              <button
+                type="button"
+                class="text-action-pill-btn btn-secondary"
+                (click)="openClipboardManager('import', 'device', false)"
+                title="Import or export clipboard content"
+                aria-label="Import or export clipboard"
+              >
+                <ts-icon name="upload" [size]="16" />
+                <span class="btn-label-desktop">Import / Export</span>
+              </button>
+
               <!-- Save / Retry Button -->
               <button 
                 type="button" 
@@ -907,6 +932,44 @@
                       <ts-icon name="clipboard-paste" [size]="16" />
                       <span>{{ copy.filesTab.addPasteClipboard }}</span>
                     </button>
+                    <button type="button" class="add-menu-item" (click)="openClipboardManager('import', 'search', false); showAddMenu.set(false)">
+                      <ts-icon name="search" [size]="16" />
+                      <span>Import from Another Clipboard</span>
+                    </button>
+                    <button type="button" class="add-menu-item" (click)="openClipboardManager('export', 'device', false); showAddMenu.set(false)">
+                      <ts-icon name="download" [size]="16" />
+                      <span>Export Clipboard Items</span>
+                    </button>
+                    @if (cloudDropbox?.isConfigured()) {
+                      <ts-cloud-source-item
+                        provider="dropbox"
+                        label="Add from Dropbox"
+                        [isConfigured]="true"
+                        (pickDefault)="importFilesFromCloud('dropbox'); showAddMenu.set(false)"
+                        (pickAccount)="importFilesFromCloud('dropbox', $event.id); showAddMenu.set(false)"
+                        (accountAdded)="importFilesFromCloud('dropbox', $event?.id); showAddMenu.set(false)"
+                      />
+                    }
+                    @if (cloudGoogleDrive?.isConfigured()) {
+                      <ts-cloud-source-item
+                        provider="google"
+                        label="Add from Google Drive"
+                        [isConfigured]="true"
+                        (pickDefault)="importFilesFromCloud('google'); showAddMenu.set(false)"
+                        (pickAccount)="importFilesFromCloud('google', $event.id); showAddMenu.set(false)"
+                        (accountAdded)="importFilesFromCloud('google', $event?.id); showAddMenu.set(false)"
+                      />
+                    }
+                    @if (cloudOneDrive?.isConfigured()) {
+                      <ts-cloud-source-item
+                        provider="onedrive"
+                        label="Add from OneDrive"
+                        [isConfigured]="true"
+                        (pickDefault)="importFilesFromCloud('onedrive'); showAddMenu.set(false)"
+                        (pickAccount)="importFilesFromCloud('onedrive', $event.id); showAddMenu.set(false)"
+                        (accountAdded)="importFilesFromCloud('onedrive', $event?.id); showAddMenu.set(false)"
+                      />
+                    }
                   </div>
                 }
               </div>
@@ -961,6 +1024,44 @@
                     <ts-icon name="clipboard-paste" [size]="16" />
                     <span>{{ copy.filesTab.addPasteClipboard }}</span>
                   </button>
+                  <button type="button" class="add-menu-item" (click)="openClipboardManager('import', 'search', false); showAddMenu.set(false)">
+                    <ts-icon name="search" [size]="16" />
+                    <span>Import from Another Clipboard</span>
+                  </button>
+                  <button type="button" class="add-menu-item" (click)="openClipboardManager('export', 'device', false); showAddMenu.set(false)">
+                    <ts-icon name="download" [size]="16" />
+                    <span>Export Clipboard Items</span>
+                  </button>
+                  @if (cloudDropbox?.isConfigured()) {
+                    <ts-cloud-source-item
+                      provider="dropbox"
+                      label="Add from Dropbox"
+                      [isConfigured]="true"
+                      (pickDefault)="importFilesFromCloud('dropbox'); showAddMenu.set(false)"
+                      (pickAccount)="importFilesFromCloud('dropbox', $event.id); showAddMenu.set(false)"
+                      (accountAdded)="importFilesFromCloud('dropbox', $event?.id); showAddMenu.set(false)"
+                    />
+                  }
+                  @if (cloudGoogleDrive?.isConfigured()) {
+                    <ts-cloud-source-item
+                      provider="google"
+                      label="Add from Google Drive"
+                      [isConfigured]="true"
+                      (pickDefault)="importFilesFromCloud('google'); showAddMenu.set(false)"
+                      (pickAccount)="importFilesFromCloud('google', $event.id); showAddMenu.set(false)"
+                      (accountAdded)="importFilesFromCloud('google', $event?.id); showAddMenu.set(false)"
+                    />
+                  }
+                  @if (cloudOneDrive?.isConfigured()) {
+                    <ts-cloud-source-item
+                      provider="onedrive"
+                      label="Add from OneDrive"
+                      [isConfigured]="true"
+                      (pickDefault)="importFilesFromCloud('onedrive'); showAddMenu.set(false)"
+                      (pickAccount)="importFilesFromCloud('onedrive', $event.id); showAddMenu.set(false)"
+                      (accountAdded)="importFilesFromCloud('onedrive', $event?.id); showAddMenu.set(false)"
+                    />
+                  }
                 </div>
               }
             </div>
@@ -1307,6 +1408,17 @@
       >
         <ts-icon name="download" [size]="16" />
         <span>{{ copy.filesTab.selectionBar.primaryDownload }}</span>
+      </button>
+
+      <!-- Export Selected Items Button -->
+      <button
+        type="button"
+        class="selection-white-pill-btn"
+        (click)="openSelectionExportManager()"
+        title="Export selected items to device or another clipboard"
+      >
+        <ts-icon name="upload" [size]="16" />
+        <span>Export</span>
       </button>
 
       <!-- Red Pill Delete Button -->
@@ -1657,6 +1769,18 @@
             <ts-icon name="download" [size]="16" />
             <span>{{ copy.filesTab.detailsSheet.download }}</span>
           </button>
+          @if (cloudDropbox?.isConfigured()) {
+            <button type="button" class="details-download-primary" (click)="saveItemToCloud('dropbox', fileItem)">
+              <ts-icon name="dropbox" [size]="16" />
+              <span>Save to Dropbox</span>
+            </button>
+          }
+          @if (cloudGoogleDrive?.isConfigured()) {
+            <button type="button" class="details-download-primary" (click)="saveItemToCloud('google', fileItem)">
+              <ts-icon name="google-drive" [size]="16" />
+              <span>Save to Google Drive</span>
+            </button>
+          }
         </div>
       </div>
     </div>
@@ -1712,6 +1836,60 @@
               <option [ngValue]="240">10 Days</option>
               <option [ngValue]="480">20 Days</option>
             </select>
+          </div>
+
+          <div class="settings-option-item settings-access-card">
+            <div class="option-text-col" style="width: 100%">
+              <span class="option-name">Clipboard Access &amp; Ownership</span>
+              <span class="option-desc">Set an optional title, visibility scope, or access PIN for #{{ shareCode()?.toUpperCase() }}.</span>
+              <div class="settings-access-fields">
+                <input
+                  type="text"
+                  class="settings-input-control"
+                  placeholder="Optional clipboard title"
+                  [ngModel]="settingsTitleInput()"
+                  (ngModelChange)="settingsTitleInput.set($event)"
+                />
+                <select
+                  class="settings-select-control"
+                  [ngModel]="settingsVisibilityInput()"
+                  (ngModelChange)="settingsVisibilityInput.set($event)"
+                >
+                  <option value="PUBLIC_CODE">Public by Code</option>
+                  <option value="PRIVATE">Private (Owner Only)</option>
+                </select>
+                <div class="settings-pin-row">
+                  <input
+                    type="password"
+                    class="settings-input-control"
+                    placeholder="New PIN (optional)"
+                    [ngModel]="settingsPinInput()"
+                    (ngModelChange)="settingsPinInput.set($event)"
+                  />
+                  @if (activeShare()?.hasPin) {
+                    <button
+                      type="button"
+                      class="settings-secondary-btn"
+                      [disabled]="isSavingShareSettings()"
+                      (click)="saveShareAccessSettings(true)"
+                    >
+                      Clear PIN
+                    </button>
+                  }
+                  <button
+                    type="button"
+                    class="settings-done-btn"
+                    [disabled]="isSavingShareSettings()"
+                    (click)="saveShareAccessSettings(false)"
+                  >
+                    {{ isSavingShareSettings() ? 'Saving...' : 'Save Access' }}
+                  </button>
+                </div>
+                @if (settingsSaveMessage()) {
+                  <span class="settings-feedback-text">{{ settingsSaveMessage() }}</span>
+                }
+              </div>
+            </div>
           </div>
         </div>
 
@@ -1998,5 +2176,28 @@
       </div>
     </div>
   }
+
+  <app-clipboard-manager-modal
+    [isOpen]="showClipboardManager()"
+    [initialMode]="managerInitialMode()"
+    [initialImportTab]="managerInitialImportTab()"
+    [autoReadDeviceOnOpen]="managerAutoReadDevice()"
+    [activeCode]="shareCode() || ''"
+    [activeTitle]="activeShare()?.title || ''"
+    [activePin]="activeRoomPin()"
+    [ownerToken]="ownerToken() || ''"
+    [e2eeEnabled]="e2eeEnabled()"
+    [encryptionKey]="encryptionKey()"
+    [sharedText]="sharedText()"
+    [items]="activeShare()?.items || []"
+    [remainingBytes]="remainingShareBytes()"
+    [preselectedExportIds]="managerPreselectedExportIds()"
+    [resolveExportBlobHandler]="resolveExportBlob"
+    [importDeviceCandidateHandler]="handleImportDeviceCandidate"
+    [importRemoteCandidateHandler]="handleImportRemoteCandidate"
+    (closeModal)="showClipboardManager.set(false)"
+    (remoteTransferCompleted)="onRemoteTransferCompleted($event)"
+    (statusToast)="onManagerToast($event)"
+  />
 
 </div>

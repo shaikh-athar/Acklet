@@ -3,7 +3,7 @@ title: "Acklet Color Studio"
 type: feature
 status: done
 created: 2026-10-01
-last_updated: 2026-12-09
+last_updated: 2026-12-14
 owner: "tools-engineering"
 related:
   - "[[00-index/features-moc]]"
@@ -1025,6 +1025,7 @@ Using CSS `display: contents;` on `.picker-main-column` and `.picker-side-column
 - `2026-10-20` — Shipped all 6 modules (`ColorPicker`, `ImageExtractor`, `GradientGenerator` + `GradientRepair`, `ContrastChecker`, `PaletteGenerator` with 23-token themes, `VisionSimulator`) with 424 passing Vitest unit/integration tests across 21 spec files.
 - `2026-11-05` — Completed Contrast Checker, Color Picker, and Vision Simulator mobile responsive rebuilds (360px/390px/768px/1024px) and unified `ts-shell` global sidebar gesture exclusions.
 - `2026-12-09` — Migrated to `02-features/color-studio/README.md` under Master Template, converted 43 `file://` links to repo-relative paths, and added Obsidian wikilinks.
+- `2026-12-14` — Replaced generic icons on [color-studio-landing.component.ts](../../../client/apps/tool-color-studio/src/components/landing/color-studio-landing.component.ts), [color-studio-sidebar.component.ts](../../../client/apps/tool-color-studio/src/components/layout/color-studio-sidebar.component.ts), and [color-studio-header.component.ts](../../../client/apps/tool-color-studio/src/components/layout/color-studio-header.component.ts) with `@acklet/icons` `ToolMappedIconComponent` (`color-studio/*`) preserving Acklet Blue tile styling and playing `< 400ms` animations on hover/focus.
 
 ## 5. What Remains
 - Register `tool-color-studio` as a dedicated build target in `client/angular.json` if standalone subdomain deployment moves beyond lazy portal bootstrap.
@@ -1045,5 +1046,6 @@ Using CSS `display: contents;` on `.picker-main-column` and `.picker-side-column
 
 | date | change | requirement or reason | files affected | how to revert |
 |---|---|---|---|---|
+| 2026-12-14 | Applied `@acklet/icons` `ToolMappedIconComponent` across Color Studio landing cards, sidebar modules, and header switcher while preserving studio blue/neutral tile styles and adding hover/focus animation | Consistent animated logos across studio pages | `client/apps/tool-color-studio/src/components/{landing/color-studio-landing,layout/{color-studio-sidebar,color-studio-header}}.component.ts`, `docs/` | Restore `<ts-icon>` elements in those three Color Studio components |
 | 2026-12-09 | Migrated to `02-features/color-studio/README.md` with Master Template, 9-key frontmatter, Obsidian wikilinks, and fixed relative code links | Docs vault restructuring (Stage B) | `docs/02-features/color-studio/README.md` | `git checkout -- docs/02-features/color-studio/README.md` |
 | 2026-11-05 | Completed mobile rebuilds, global `ts-shell` sidebar integration, and Acklet Blue token unification | `ADR-008` & mobile audit | `client/apps/tool-color-studio/*`, `client/packages/tool-shell/*` | Revert relevant UI commits in `tool-color-studio` |

@@ -1,6 +1,7 @@
 import { Component, ChangeDetectionStrategy, input, output, ElementRef, ViewChild, signal, computed, inject, HostListener, Input, AfterViewInit, AfterViewChecked } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { CLOUD_BRAND_ICONS, CloudDropboxService, CloudGoogleDriveService } from '@acklet/tool-shell';
 import { JsonLensResult, DataLensService } from '../services/data-lens.service';
 import { IconComponent } from './icon.component';
 
@@ -57,6 +58,18 @@ import { IconComponent } from './icon.component';
             <span class="btn-text">Import</span>
             <input #fileInput type="file" accept=".json,.txt" (change)="onFileSelected($event)" hidden />
           </label>
+          @if (cloudDropbox?.isConfigured()) {
+            <button class="panel-btn" (click)="importFromCloud('dropbox')" data-tooltip="Import file from Dropbox">
+              <img [src]="brandIcons.dropbox" width="14" height="14" alt="" aria-hidden="true" style="width:14px;height:14px;object-fit:contain;display:block" />
+              <span class="btn-text">Dropbox</span>
+            </button>
+          }
+          @if (cloudGoogleDrive?.isConfigured()) {
+            <button class="panel-btn" (click)="importFromCloud('google')" data-tooltip="Import file from Google Drive">
+              <img [src]="brandIcons.googleDrive" width="14" height="14" alt="" aria-hidden="true" style="width:14px;height:14px;object-fit:contain;display:block" />
+              <span class="btn-text">Drive</span>
+            </button>
+          }
           <button class="panel-btn" (click)="clearClick.emit()" data-tooltip="Clear Input">
             <app-icon name="trash-2" class="icon-xs"></app-icon>
             <span class="btn-text">Clear</span>
@@ -249,7 +262,24 @@ export class JsonLensEditorComponent implements AfterViewChecked {
     }
   }
 
+  readonly brandIcons = CLOUD_BRAND_ICONS;
   jsonLensService = inject(DataLensService);
+  cloudDropbox = inject(CloudDropboxService, { optional: true });
+  cloudGoogleDrive = inject(CloudGoogleDriveService, { optional: true });
+
+  async importFromCloud(provider: 'dropbox' | 'google'): Promise<void> {
+    const cloud = provider === 'google' ? this.cloudGoogleDrive : this.cloudDropbox;
+    const providerLabel = provider === 'google' ? 'Google Drive' : 'Dropbox';
+    if (!cloud) return;
+    const files = await cloud.openImportPicker({
+      title: `Import data file from ${providerLabel}`,
+      acceptExtensions: ['json', 'yaml', 'yml', 'xml', 'csv', 'toml', 'txt'],
+      multiple: false
+    });
+    if (files.length > 0) {
+      this.fileDropped.emit(files[0]);
+    }
+  }
 
   rawInput = input<string>('');
   activeFormat = input<string>('json');

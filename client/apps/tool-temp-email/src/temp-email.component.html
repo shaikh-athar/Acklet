@@ -1,5 +1,8 @@
 <!-- apps/tool-temp-email/src/temp-email.component.html -->
 <div class="temp-email-root" role="main">
+  @if (activeOperation) {
+    <h1 class="sr-only">{{ activeOperation.h1 }}</h1>
+  }
 
   <!-- Toast Notification -->
   @if (emailService.successToast(); as toast) {

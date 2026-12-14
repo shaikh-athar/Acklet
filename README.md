@@ -560,7 +560,7 @@ License: Not yet specified.
 
 - [Angular](https://angular.dev/) & [Tailwind CSS](https://tailwindcss.com/) for modern frontend architecture.
 - [Spring Boot](https://spring.io/projects/spring-boot) & [LangChain4j](https://github.com/langchain4j/langchain4j) for robust backend engineering and AI abstractions.
-- [Lucide Icons](https://lucide.dev/) for icon design.
+- [Lucide Icons](https://lucide.dev/), [@animateicons/angular](https://animateicons.in/) (MIT), and [Hugeicons](https://hugeicons.com/) (MIT) for animated and static UI icons (full attribution notices preserved in [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md)).
 - [Spartan UI](https://spartan.ng/) & [Angular CDK](https://material.angular.dev/cdk) for accessible headless UI foundations.
 
 ---

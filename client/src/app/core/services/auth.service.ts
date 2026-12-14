@@ -131,6 +131,7 @@ export class AuthService {
       tap(res => {
         if (res.success && res.data) {
           this._accessToken.set(res.data.accessToken);
+          localStorage.setItem('acklet_session_active', '1');
         }
       })
     );
@@ -166,11 +167,13 @@ export class AuthService {
 
   /** Called by auth interceptor on 401 — clears state without triggering a logout API call. */
   handleExpiredSession(): void {
+    localStorage.removeItem('acklet_session_active');
     this._currentUser.set(DEFAULT_ACKLET_USER);
   }
 
   setSession(authData: LoginResponse, rememberMe = true, provider = 'Google'): void {
     this._accessToken.set(authData.accessToken);
+    localStorage.setItem('acklet_session_active', '1');
 
     if (authData.profile) {
       if (authData.profile.email) localStorage.setItem('acklet_last_login_email', authData.profile.email);
@@ -199,6 +202,7 @@ export class AuthService {
 
   private clearSession(): void {
     this._accessToken.set(null);
+    localStorage.removeItem('acklet_session_active');
     localStorage.removeItem('acklet_access_token');
     localStorage.removeItem('acklet_refresh_token');
     localStorage.removeItem('acklet_remember_me_expiry');

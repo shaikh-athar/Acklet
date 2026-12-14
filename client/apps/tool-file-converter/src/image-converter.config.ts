@@ -11,11 +11,11 @@ export const IMAGE_CONVERTER_TOOL_CONFIG: ToolConfig = {
   ctaVerb: 'Convert',
   limit: 50,
   accent: {
-    primary: '#0D9488',
-    soft: 'rgba(13, 148, 136, 0.08)',
+    primary: '#2563EB',
+    soft: 'rgba(37, 99, 235, 0.08)',
     contrast: '#FFFFFF'
   },
-  bgPreset: 'radial-gradient(circle at 50% 0%, rgba(13, 148, 136, 0.05) 0%, transparent 70%)',
+  bgPreset: 'radial-gradient(circle at 50% 0%, rgba(37, 99, 235, 0.05) 0%, transparent 70%)',
   headlines: [
     'Convert your images to modern WebP.',
     'Compress and convert PNG, JPG, and AVIF effortlessly.',

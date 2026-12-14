@@ -15,6 +15,7 @@ import { CommonModule } from '@angular/common';
 import { Subject, Subscription } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
 import { TsIconComponent, ResponsiveService } from '@acklet/tool-shell';
+import { OperationConfig, applyOperationSeoTags, resolveActiveOperationFromLocation } from '@acklet/shared';
 
 import {
   BarcodeFormat,
@@ -78,6 +79,9 @@ export type GeneratorTab = 'content' | 'customize' | 'bulk' | 'temporary' | 'pre
       />
     } @else {
       <div class="barcode-tool-workspace" [attr.data-view]="currentTab()" [class.is-drag-active]="isDragOverScreen()">
+        @if (activeOperation) {
+          <h1 class="sr-only">{{ activeOperation.h1 }}</h1>
+        }
         <!-- ════════════════════════════════════════════════════════════ -->
         <!-- Workspace Container (Two-column Desktop / Stacked Tablet & Phone) -->
         <!-- ════════════════════════════════════════════════════════════ -->
@@ -1325,6 +1329,10 @@ export class BarcodeGeneratorComponent implements OnInit, OnDestroy {
   private formatRegistry = inject(FormatRegistryService);
   readonly bulkState = inject(BulkStateService);
   readonly tempCodeService = inject(TempCodeService);
+  readonly activeOperation: OperationConfig | null = (() => {
+    const op = resolveActiveOperationFromLocation();
+    return op?.toolSlug === 'barcode-generator' ? op : null;
+  })();
 
   // Temporary Barcode State & View Management
   readonly activeView = signal<'generator' | 'verify'>('generator');
@@ -1469,6 +1477,10 @@ export class BarcodeGeneratorComponent implements OnInit, OnDestroy {
     );
 
     this.readUrlParams();
+    if (this.activeOperation) {
+      applyOperationSeoTags(this.activeOperation);
+      this.applyOperationPrefill(this.activeOperation.prefill);
+    }
 
     this.countdownTimer = setInterval(() => {
       this.updateTemporaryCountdown();
@@ -1506,6 +1518,24 @@ export class BarcodeGeneratorComponent implements OnInit, OnDestroy {
       this.lastFormTab.set(tab);
     }
     this.currentTab.set(tab);
+  }
+
+  applyOperationPrefill(prefill: Record<string, unknown>): void {
+    const tab = prefill['tab'];
+    if (
+      tab === 'content' ||
+      tab === 'customize' ||
+      tab === 'bulk' ||
+      tab === 'temporary' ||
+      tab === 'preview'
+    ) {
+      this.setTab(tab);
+    }
+
+    const fmt = typeof prefill['format'] === 'string' ? prefill['format'] : null;
+    if (fmt && this.formatRegistry.getFormat(fmt)) {
+      this.format.set(fmt as BarcodeFormat);
+    }
   }
 
   @HostListener('window:dragenter', ['$event'])

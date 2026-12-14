@@ -105,6 +105,7 @@ const loggedFallbacks = new Set<string>();
           [style.width.px]="size()"
           [style.height.px]="size()"
           class="ts-icon-custom"
+          [class.preserve-color]="def().preserveColor"
           alt=""
           loading="eager"
           decoding="async"
@@ -172,6 +173,11 @@ const loggedFallbacks = new Set<string>();
     :host-context([data-theme="dark"]) .ts-icon-custom,
     [data-theme="dark"] .ts-icon-custom {
       filter: brightness(0) invert(0.92);
+    }
+
+    :host-context([data-theme="dark"]) .ts-icon-custom.preserve-color,
+    [data-theme="dark"] .ts-icon-custom.preserve-color {
+      filter: none;
     }
 
     /* Lucide Fallback CSS Motions (transform only, 220ms once, pointer devices only) */

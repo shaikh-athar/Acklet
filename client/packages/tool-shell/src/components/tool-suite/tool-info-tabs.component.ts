@@ -167,11 +167,31 @@ export type ToolInfoTabId = 'tool' | 'about' | 'how-to-use' | 'faq' | 'related';
       background: var(--ts-surface-raised, #FFFFFF);
       border: 1px solid var(--border, rgba(15, 23, 42, 0.08));
       scroll-margin-top: 20px;
-      transition: border-color 180ms ease;
+      transition: border-color 180ms ease, box-shadow 220ms ease;
+      animation: tsInfoTabEnter 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
     }
 
     .ts-info-section.is-highlighted {
       border-color: var(--tool-accent-border, rgba(37, 99, 235, 0.28));
+      box-shadow: 0 0 0 3px var(--tool-accent-soft, rgba(37, 99, 235, 0.08));
+    }
+
+    @keyframes tsInfoTabEnter {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .ts-info-section {
+        animation: none !important;
+        transition: border-color 80ms linear !important;
+      }
     }
 
     :host-context([data-theme="dark"]) .ts-info-section,

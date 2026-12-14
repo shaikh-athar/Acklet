@@ -21,28 +21,34 @@ export function routeToModule(pathname: string): DeviceStudioTab {
   switch (last) {
     case 'webcam':
     case 'webcam-test':
+    case 'online-webcam-test':
     case 'camera':
       return 'webcam';
     case 'microphone':
     case 'mic-test':
     case 'microphone-test':
+    case 'online-mic-test':
     case 'mic':
       return 'microphone';
     case 'speaker':
     case 'speaker-test':
+    case 'speaker-sound-test':
     case 'audio-test':
     case 'audio':
       return 'speaker';
     case 'speed':
     case 'speed-test':
+    case 'internet-speed-test':
       return 'speed';
     case 'ip':
     case 'ip-lookup':
     case 'ip-checker':
+    case 'check-my-ip-address':
       return 'ip';
     case 'screen':
     case 'screen-test':
     case 'screenshare-test':
+    case 'screen-share-test':
       return 'screen';
     case 'history':
     case 'reports':

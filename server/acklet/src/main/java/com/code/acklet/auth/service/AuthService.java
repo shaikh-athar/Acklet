@@ -19,6 +19,7 @@ import com.code.acklet.user.repository.UserProfileRepository;
 import com.code.acklet.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -51,6 +52,9 @@ public class AuthService {
     private final AppProperties appProperties;
     private final AuditLogService auditLogService;
     private final TokenBlacklistService tokenBlacklistService;
+
+    @Autowired(required = false)
+    private com.code.acklet.cloud.CloudTokenStore cloudTokenStore;
 
     private String getGoogleClientId() {
         return appProperties.getSecurity().getGoogle().getClientId();
@@ -342,13 +346,24 @@ public class AuthService {
 
     @Transactional
     public void logout(String rawRefreshToken) {
+        logout(rawRefreshToken, null, null);
+    }
+
+    @Transactional
+    public void logout(String rawRefreshToken, UUID authenticatedUserId, String cloudSessionId) {
         if (rawRefreshToken != null && !rawRefreshToken.isBlank()) {
             String hash = com.code.acklet.shared.security.CryptoUtils.hashSha256(rawRefreshToken);
             refreshTokenRepository.findByTokenHash(hash).ifPresent(token -> {
                 token.setRevoked(true);
                 refreshTokenRepository.save(token);
+                if (cloudTokenStore != null && token.getUser() != null) {
+                    cloudTokenStore.clearTemporaryTokens(token.getUser().getId(), cloudSessionId);
+                }
                 auditLogService.logEvent("LOGOUT", token.getUser().getId(), token.getUser().getEmail(), token.getIpAddress(), token.getDeviceName(), null, "User session logged out");
             });
+        }
+        if (cloudTokenStore != null && (authenticatedUserId != null || (cloudSessionId != null && !cloudSessionId.isBlank()))) {
+            cloudTokenStore.clearTemporaryTokens(authenticatedUserId, cloudSessionId);
         }
     }
 

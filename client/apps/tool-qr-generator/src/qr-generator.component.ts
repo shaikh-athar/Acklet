@@ -41,6 +41,7 @@ import { QRHistoryService } from './services/qr-history.service';
 import { QrDynamicService } from './services/qr-dynamic.service';
 import { SmartLinkService } from './services/smart-link.service';
 import { normalizeLineEndings } from './services/qr-payload-builders';
+import { resolveActiveOperationFromLocation, applyOperationSeoTags } from '@acklet/shared';
 import { calculateAutoErrorCorrection } from './utils/qr-auto-ec.util';
 import { InputPanelComponent } from './components/input-panel/input-panel.component';
 import { ColorCustomizerComponent } from './components/color-customizer/color-customizer.component';
@@ -122,6 +123,9 @@ const ALL_CONTENT_TYPES: Array<{ type: ContentType; label: string; icon: string;
       />
     } @else {
       <div class="qr-page-shell" data-accent="blue">
+      @if (activeOperation) {
+        <h1 class="sr-only">{{ activeOperation.h1 }}</h1>
+      }
       <!-- Left Ad Gutter (>= 1280px) -->
       <aside class="ad-gutter ad-gutter-left" aria-label="Advertisement slot left">
         <div class="ad-slot-placeholder" data-ad-slot="skyscraper-left"></div>
@@ -4191,6 +4195,10 @@ export class QRGeneratorComponent implements OnInit, OnDestroy {
   });
 
   // Core User State (Empty-first flow)
+  readonly activeOperation = (() => {
+    const op = resolveActiveOperationFromLocation();
+    return op?.toolSlug === 'qr-generator' ? op : null;
+  })();
   readonly selectedType = signal<ContentType>('url');
   readonly content = signal<string>('');
 
@@ -4367,6 +4375,13 @@ export class QRGeneratorComponent implements OnInit, OnDestroy {
   closeTypeDropdown(): void {
     this.isTypeMenuOpen.set(false);
     this.typeMenuPosition.set(null);
+  }
+
+  applyOperationPrefill(prefill: Record<string, unknown>): void {
+    if (!prefill) return;
+    if (typeof prefill['contentType'] === 'string' && prefill['contentType'] in CONTENT_TYPE_CONFIGS) {
+      this.selectType(prefill['contentType'] as ContentType);
+    }
   }
 
   selectType(type: ContentType): void {
@@ -4565,6 +4580,11 @@ export class QRGeneratorComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    if (this.activeOperation?.toolSlug === 'qr-generator') {
+      applyOperationSeoTags(this.activeOperation);
+      this.applyOperationPrefill(this.activeOperation.prefill);
+    }
+
     if (typeof window !== 'undefined') {
       const pathname = window.location.pathname;
       const vMatch = pathname.match(/\/v\/([a-zA-Z0-9_-]+)/);

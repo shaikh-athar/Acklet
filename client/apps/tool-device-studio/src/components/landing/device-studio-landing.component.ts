@@ -1,5 +1,5 @@
 // apps/tool-device-studio/src/components/landing/device-studio-landing.component.ts
-import { Component, inject, ChangeDetectionStrategy, OnInit } from '@angular/core';
+import { Component, inject, signal, ChangeDetectionStrategy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { DeviceStudioStateService, resetDeviceStudioScroll } from '../../services/device-studio-state.service';
@@ -7,6 +7,7 @@ import { DiagnosticReportService } from '../../services/diagnostic-report.servic
 import { SystemInfoService, SystemCapabilities } from '../../services/system-info.service';
 import { DeviceStudioTab } from '../../models/device.models';
 import { TsIconComponent } from '@acklet/tool-shell';
+import { ToolMappedIconComponent } from '@acklet/icons';
 import { HealthScoreBadgeComponent } from '../shared/health-score-badge.component';
 import { MeetingReadinessComponent } from '../readiness/meeting-readiness.component';
 
@@ -23,7 +24,8 @@ interface DiagnosticModuleCard {
   standalone: true,
   imports: [
     CommonModule, 
-    TsIconComponent, 
+    TsIconComponent,
+    ToolMappedIconComponent,
     HealthScoreBadgeComponent, 
     MeetingReadinessComponent
   ],
@@ -84,10 +86,18 @@ interface DiagnosticModuleCard {
               tabindex="0"
               (keydown.enter)="navigateToModule(card.id, card.route)"
               (keydown.space)="navigateToModule(card.id, card.route)"
+              (pointerenter)="hoveredModuleId.set(card.id)"
+              (pointerleave)="clearHovered(card.id)"
+              (focusin)="focusedModuleId.set(card.id)"
+              (focusout)="clearFocused(card.id)"
             >
               <div class="card-top-row">
                 <div class="card-icon-box">
-                  <ts-icon [name]="card.icon" [size]="20" />
+                  <app-tool-mapped-icon
+                    [toolId]="'device-studio/' + card.route"
+                    [size]="22"
+                    [active]="hoveredModuleId() === card.id || focusedModuleId() === card.id"
+                  />
                 </div>
                 @if (isCardTested(card.id)) {
                   <span class="card-status-indicator tested">Tested</span>
@@ -590,6 +600,17 @@ export class DeviceStudioLandingComponent implements OnInit {
   public state = inject(DeviceStudioStateService);
   public reportService = inject(DiagnosticReportService);
   private systemInfo = inject(SystemInfoService);
+
+  public readonly hoveredModuleId = signal<DeviceStudioTab | null>(null);
+  public readonly focusedModuleId = signal<DeviceStudioTab | null>(null);
+
+  public clearHovered(id: DeviceStudioTab): void {
+    if (this.hoveredModuleId() === id) this.hoveredModuleId.set(null);
+  }
+
+  public clearFocused(id: DeviceStudioTab): void {
+    if (this.focusedModuleId() === id) this.focusedModuleId.set(null);
+  }
 
   public sysInfo: SystemCapabilities = {
     browserName: 'Browser',
