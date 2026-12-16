@@ -5,6 +5,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.time.Instant;
 import java.util.Map;
 import java.util.UUID;
 
@@ -19,6 +20,8 @@ public class UserProfileResponse {
     private String avatarUrl;
     private String role;
     private String status;
+    private String provider;
+    private Instant createdAt;
     private Map<String, Object> preferences;
     private Map<String, Object> notificationSettings;
 }

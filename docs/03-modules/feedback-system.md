@@ -3,7 +3,7 @@ title: "Acklet Unified Feedback System"
 type: module
 status: done
 created: 2026-10-20
-last_updated: 2026-12-09
+last_updated: 2026-12-16
 owner: "Acklet Platform Team"
 related:
   - "[[00-index/modules-moc]]"
@@ -56,6 +56,7 @@ tags: [module, feedback, postgres, flyway, rest-api, moderation]
 ## 4. What We Have Done
 - `2026-10-20` — Implemented `feedbacks` Flyway migration (`V45`), `FeedbackController`, `FeedbackService`, and `<app-feedback-modal>`.
 - `2026-12-09` — Migrated doc to Master Template and linked actual backend/frontend code roots.
+- `2026-12-16` — Updated `@acklet/tool-shell` step-by-step feedback flow (`TsFeedbackDialogComponent`, `FeedbackContextService`, `feedback.config.ts`) to remove the close-button border/outline, remove static `"Takes about 1 minute."` and evidence hint copy while retaining strict file type/size validation errors, and ensure dialogs start with `rating = null` (`preselectedType = null` unless explicitly triggered from quick-rating/error-report links).
 
 ## 5. What Remains
 - Expose a lightweight feedback trigger hook inside `@acklet/tool-shell` so standalone subdomain tools can submit feedback without importing from `client/src/`.
@@ -73,4 +74,5 @@ tags: [module, feedback, postgres, flyway, rest-api, moderation]
 
 | date | change | requirement or reason | files affected | how to revert |
 |---|---|---|---|---|
+| 2026-12-16 | Removed close-button focus/hover outline, static `"Takes about 1 minute."` ETA, and evidence format hint copy (keeping invalid type/5 MB validation alerts) and stopped pre-setting 5-star ratings when opening feedback (`TsFeedbackDialogComponent`, `FeedbackContextService`, `feedback.config.ts`) | Ensure feedback starts from user preference without default star bias and declutter dialog header/upload step | `client/packages/tool-shell/src/{components/feedback/ts-feedback-dialog.component.ts,services/feedback-context.service.ts,config/feedback.config.ts}`, `client/public/assets/i18n/*.json`, `docs/03-modules/feedback-system.md` | Restore `.ts-fb-close-btn` outline, ETA/hint nodes, and `typeOptions[0]` fallback in `FeedbackContextService`/`feedback.config.ts` |
 | 2026-12-09 | Migrated to Master Template; linked `FeedbackController.java`, `feedback-modal.component.ts`, `backend-core`, and `acklet-portal` | Phase 2 vault migration | `docs/03-modules/feedback-system.md` | Restore from `git checkout HEAD -- docs/` |

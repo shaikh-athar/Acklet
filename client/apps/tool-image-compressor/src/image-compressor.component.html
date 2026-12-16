@@ -25,6 +25,9 @@
         class="toast-icon"
       />
       <span class="toast-message">{{ t.message }}</span>
+      @if (t.type === 'error') {
+        <ts-error-report-link errorCode="COMPRESSION_FAILED" />
+      }
     </div>
   }
 

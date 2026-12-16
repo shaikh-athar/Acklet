@@ -7,6 +7,7 @@ import { ExploreDrawerComponent } from '../explore-drawer/explore-drawer.compone
 import { ToolAdSlotComponent } from '../ad-slot/tool-ad-slot.component';
 import { ToolFooterComponent } from '../tool-footer/tool-footer.component';
 import { ResponsiveService } from '../../services/responsive.service';
+import { TsHelpfulRatingRowComponent } from '../feedback/ts-helpful-rating-row.component';
 
 export type ToolViewTab = 'tool' | 'about' | 'how-it-works' | 'faq' | 'related';
 
@@ -18,7 +19,8 @@ export type ToolViewTab = 'tool' | 'about' | 'how-it-works' | 'faq' | 'related';
     ToolNavbarComponent,
     ExploreDrawerComponent,
     ToolAdSlotComponent,
-    ToolFooterComponent
+    ToolFooterComponent,
+    TsHelpfulRatingRowComponent
   ],
   template: `
     <div class="tool-shell-container">
@@ -165,6 +167,7 @@ export type ToolViewTab = 'tool' | 'about' | 'how-it-works' | 'faq' | 'related';
                         </li>
                       }
                     </ol>
+                    <ts-helpful-rating-row />
                   </article>
                 }
               </div>
@@ -195,6 +198,7 @@ export type ToolViewTab = 'tool' | 'about' | 'how-it-works' | 'faq' | 'related';
                         </div>
                       }
                     </div>
+                    <ts-helpful-rating-row />
                   </article>
                 }
               </div>
@@ -264,6 +268,7 @@ export type ToolViewTab = 'tool' | 'about' | 'how-it-works' | 'faq' | 'related';
                       </li>
                     }
                   </ol>
+                  <ts-helpful-rating-row />
                 </article>
               }
 
@@ -291,6 +296,7 @@ export type ToolViewTab = 'tool' | 'about' | 'how-it-works' | 'faq' | 'related';
                       </div>
                     }
                   </div>
+                  <ts-helpful-rating-row />
                 </article>
               }
 

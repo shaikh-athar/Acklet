@@ -1,16 +1,18 @@
 // packages/tool-shell/src/components/about-modal/ts-about-panel.component.ts
-import { Component, input, output, HostListener } from '@angular/core';
+import { Component, input, output, HostListener, computed, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ToolRegistryItem } from '@acklet/tool-registry';
+import { ToolRegistryItem, ToolFaq } from '@acklet/tool-registry';
 import { getPortalUrl } from '@acklet/shared';
+import { ToolI18nService } from '../../services/tool-i18n.service';
 import { TsIconComponent } from '../icon/ts-icon.component';
 import { TsFaqComponent } from '../primitive/ts-faq.component';
 import { TsScrollAreaComponent } from '../primitive/ts-scroll-area.component';
+import { TsHelpfulRatingRowComponent } from '../feedback/ts-helpful-rating-row.component';
 
 @Component({
   selector: 'ts-about-panel',
   standalone: true,
-  imports: [CommonModule, TsIconComponent, TsFaqComponent, TsScrollAreaComponent],
+  imports: [CommonModule, TsIconComponent, TsFaqComponent, TsScrollAreaComponent, TsHelpfulRatingRowComponent],
   template: `
     @if (isOpen() && tool()) {
       <div class="ts-about-modal-backdrop" (click)="close.emit()">
@@ -19,18 +21,18 @@ import { TsScrollAreaComponent } from '../primitive/ts-scroll-area.component';
           (click)="$event.stopPropagation()"
           role="dialog"
           aria-modal="true"
-          [attr.aria-label]="'About ' + tool()?.name"
+          [attr.aria-label]="i18n.t('aboutPanel.aboutTool', { name: toolDisplayName() })"
         >
           <!-- Panel Header -->
           <div class="ts-about-panel-header">
             <div class="ts-about-panel-title-cluster">
-              <span class="ts-about-panel-title">About {{ tool()?.name }}</span>
+              <span class="ts-about-panel-title">{{ i18n.t('aboutPanel.aboutTool', { name: toolDisplayName() }) }}</span>
             </div>
             <button 
               type="button" 
               class="ts-about-close-btn"
               (click)="close.emit()"
-              aria-label="Close about dialog"
+              [attr.aria-label]="i18n.t('shell.drawer.shortcutClose')"
             >
               <ts-icon name="x" [size]="16" />
             </button>
@@ -43,16 +45,16 @@ import { TsScrollAreaComponent } from '../primitive/ts-scroll-area.component';
                 
                 <!-- Overview -->
                 <section class="ts-about-section">
-                  <h3 class="ts-section-heading">Overview</h3>
-                  <p class="ts-about-summary">{{ tool()?.description || tool()?.shortDescription }}</p>
+                  <h3 class="ts-section-heading">{{ i18n.t('aboutPanel.overview') }}</h3>
+                  <p class="ts-about-summary">{{ summaryText() }}</p>
                 </section>
 
                 <!-- Key Features Checklist -->
-                @if (tool()?.features && tool()?.features!.length > 0) {
+                @if (featuresList().length > 0) {
                   <section class="ts-about-section">
-                    <h3 class="ts-section-heading">Key Features</h3>
+                    <h3 class="ts-section-heading">{{ i18n.t('aboutPanel.keyFeatures') }}</h3>
                     <ul class="ts-features-grid">
-                      @for (feat of tool()?.features; track feat) {
+                      @for (feat of featuresList(); track feat) {
                         <li class="ts-feature-item">
                           <ts-icon name="check" [size]="14" class="ts-feature-check" />
                           <span>{{ feat }}</span>
@@ -63,37 +65,39 @@ import { TsScrollAreaComponent } from '../primitive/ts-scroll-area.component';
                 }
 
                 <!-- How It Works (Numbered list) -->
-                @if (tool()?.howItWorks && tool()?.howItWorks!.length > 0) {
+                @if (howItWorksList().length > 0) {
                   <section class="ts-about-section">
-                    <h3 class="ts-section-heading">How It Works</h3>
+                    <h3 class="ts-section-heading">{{ i18n.t('aboutPanel.howItWorks') }}</h3>
                     <ol class="ts-steps-list">
-                      @for (step of tool()?.howItWorks; track step; let idx = $index) {
+                      @for (step of howItWorksList(); track step; let idx = $index) {
                         <li class="ts-step-item">
                           <span class="ts-step-pill">{{ idx + 1 }}</span>
                           <span class="ts-step-text">{{ step }}</span>
                         </li>
                       }
                     </ol>
+                    <ts-helpful-rating-row />
                   </section>
                 }
 
                 <!-- Frequently Asked Questions Accordion -->
-                @if (tool()?.faqs && tool()?.faqs!.length > 0) {
+                @if (faqList().length > 0) {
                   <section class="ts-about-section">
-                    <ts-faq [faqs]="tool()!.faqs!" [multiple]="false" />
+                    <ts-faq [faqs]="faqList()" [title]="i18n.t('aboutPanel.faqHeading')" [multiple]="false" />
+                    <ts-helpful-rating-row />
                   </section>
                 }
 
                 <!-- Footer (Reference Style) -->
                 <footer class="ts-panel-footer">
                   <div class="ts-footer-copyright">
-                    © {{ currentYear }} Acklet. Animated icons by <a href="https://lordicon.com/" target="_blank" rel="noopener noreferrer" class="hover:underline opacity-80">Lordicon</a>.
+                    © {{ currentYear }} Acklet. {{ i18n.t('shell.footer.animatedIconsBy') }} <a href="https://lordicon.com/" target="_blank" rel="noopener noreferrer" class="hover:underline opacity-80">Lordicon</a>.
                   </div>
                   <div class="ts-footer-links">
                     <a [href]="portalUrl" class="ts-footer-link" target="_blank" rel="noopener noreferrer">Acklet</a>
-                    <a [href]="portalUrl + '/privacy'" class="ts-footer-link" target="_blank" rel="noopener noreferrer">Privacy</a>
-                    <a [href]="portalUrl + '/terms'" class="ts-footer-link" target="_blank" rel="noopener noreferrer">Terms</a>
-                    <a [href]="portalUrl + '/contact'" class="ts-footer-link" target="_blank" rel="noopener noreferrer">Contact</a>
+                    <a [href]="portalUrl + '/privacy'" class="ts-footer-link" target="_blank" rel="noopener noreferrer">{{ i18n.t('shell.footer.privacy') }}</a>
+                    <a [href]="portalUrl + '/terms'" class="ts-footer-link" target="_blank" rel="noopener noreferrer">{{ i18n.t('shell.footer.terms') }}</a>
+                    <a [href]="portalUrl + '/contact'" class="ts-footer-link" target="_blank" rel="noopener noreferrer">{{ i18n.t('shell.footer.contact') }}</a>
                   </div>
                 </footer>
 
@@ -305,12 +309,48 @@ import { TsScrollAreaComponent } from '../primitive/ts-scroll-area.component';
   `]
 })
 export class TsAboutPanelComponent {
+  readonly i18n = inject(ToolI18nService);
   readonly tool = input<ToolRegistryItem | null>(null);
   readonly isOpen = input<boolean>(false);
   readonly close = output<void>();
 
   readonly portalUrl = getPortalUrl();
   readonly currentYear = new Date().getFullYear();
+
+  readonly toolDisplayName = computed(() => {
+    this.i18n.locale();
+    const t = this.tool();
+    if (!t) return '';
+    return this.i18n.resolveToolName(t);
+  });
+
+  readonly summaryText = computed(() => {
+    this.i18n.locale();
+    const t = this.tool();
+    if (!t) return '';
+    return this.i18n.resolveToolText(t.slug, 'description', t.description || t.shortDescription || '');
+  });
+
+  readonly featuresList = computed<readonly string[]>(() => {
+    this.i18n.locale();
+    const t = this.tool();
+    if (!t) return [];
+    return this.i18n.resolveToolArray<string>(t.slug, 'features', t.features || []);
+  });
+
+  readonly howItWorksList = computed<readonly string[]>(() => {
+    this.i18n.locale();
+    const t = this.tool();
+    if (!t) return [];
+    return this.i18n.resolveToolArray<string>(t.slug, 'howTo', t.howItWorks || t.howTo || []);
+  });
+
+  readonly faqList = computed<ToolFaq[]>(() => {
+    this.i18n.locale();
+    const t = this.tool();
+    if (!t) return [];
+    return [...this.i18n.resolveToolArray<ToolFaq>(t.slug, 'faqs', t.faqs || [])];
+  });
 
   @HostListener('window:keydown.escape')
   handleEscape(): void {

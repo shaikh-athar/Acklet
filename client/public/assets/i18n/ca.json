@@ -1,0 +1,2438 @@
+{
+  "shell": {
+    "nav": {
+      "tool": "Eina",
+      "about": "Quant a",
+      "howToUse": "Com s'usa",
+      "faq": "PMF",
+      "related": "Relacionades",
+      "signIn": "Inicia sessió",
+      "menu": "Menú",
+      "toolsSuffix": "Eines"
+    },
+    "drawer": {
+      "saveTool": "Desa eina",
+      "saved": "Desada",
+      "savedOnDevice": "Desat en aquest dispositiu",
+      "manage": "Gestiona ({{count}})",
+      "savedToolsTitle": "Eines desades",
+      "savedToolsDesc": "Eines marcades en aquest dispositiu",
+      "shareTitle": "Comparteix",
+      "shareDesc": "Copia enllaç, codi QR o comparteix",
+      "languagesTitle": "Idiomes",
+      "languagesDesc": "Canvia l'idioma d'aquesta pàgina",
+      "feedbackTitle": "Comentaris",
+      "feedbackDescTool": "Comentaris pas a pas sobre l'eina",
+      "feedbackDescApp": "Comentaris sobre Acklet",
+      "getHelpTitle": "Ajuda",
+      "getHelpDesc": "Dreceres, privadesa i suport",
+      "allToolsTitle": "Totes les eines",
+      "allToolsDesc": "Explora el directori complet d'Acklet",
+      "openCue": "Obre",
+      "back": "Enrere",
+      "active": "Actiu",
+      "quickJump": "Accés ràpid",
+      "moreTools": "Més eines",
+      "openPortal": "Obre Acklet",
+      "savedEmptyTitle": "Cap eina desada",
+      "savedEmptyCopy": "Desa eines per accedir-hi ràpidament des d'aquest menú.",
+      "savedToggleRemove": "Elimina l'eina actual",
+      "savedToggleAdd": "Desa l'eina actual",
+      "shortcutClose": "Tanca menú",
+      "ackletToolsFallback": "Eines d'Acklet"
+    },
+    "share": {
+      "title": "Comparteix aquesta eina",
+      "subtitle": "Copia l'enllaç directe, comparteix des del dispositiu o escaneja el QR.",
+      "currentLinkLabel": "Enllaç de la pàgina actual",
+      "copyLink": "Copia enllaç",
+      "copiedConfirm": "Copiat!",
+      "nativeShare": "Comparteix via dispositiu",
+      "qrTitle": "Escaneja codi QR",
+      "qrSubtitle": "Obre aquest enllaç al mòbil o tauleta.",
+      "qrGenerating": "Generant QR...",
+      "copiedShort": "Copiat"
+    },
+    "helpful": {
+      "prompt": "T'ha resultat útil aquesta eina?",
+      "yes": "Sí",
+      "no": "No",
+      "thanks": "Gràcies pels comentaris",
+      "tellUsMore": "Explica'ns més",
+      "yesAria": "Sí, ha estat útil",
+      "noAria": "No, no ha estat útil"
+    },
+    "toast": {
+      "prompt": "Ha funcionat bé?",
+      "yes": "Sí",
+      "no": "No",
+      "thanks": "Gràcies pels comentaris",
+      "yesAria": "Sí, ha funcionat bé",
+      "noAria": "No, hi ha hagut un problema",
+      "dismissAria": "Tanca la sol·licitud",
+      "closeAria": "Tanca la notificació"
+    },
+    "errorReport": {
+      "label": "Informa d'un problema"
+    },
+    "feedback": {
+      "toolFeedbackSubtitle": "Comentaris de l'eina",
+      "platformFeedbackSubtitle": "Comentaris de la plataforma",
+      "stepProgress": "Pregunta {{current}} d'unes {{total}}",
+      "reviewProgress": "Revisa i envia",
+      "back": "Enrere",
+      "continue": "Continua",
+      "skip": "Omet",
+      "submit": "Envia comentaris",
+      "submitting": "Enviant...",
+      "retry": "Torna-ho a provar",
+      "cancel": "Cancel·la",
+      "close": "Tanca",
+      "edit": "Edita",
+      "startFresh": "Comença de nou",
+      "resumedNote": "Reprès des de les teves respostes desades.",
+      "anonymousNote": "Els comentaris són anònims llevat que afegeixis el teu correu.",
+      "privacyNotice": "Desem el missatge per millorar Acklet. No incloguis dades personals.",
+      "emailLabel": "Correu electrònic (opcional)",
+      "emailPlaceholder": "tu@exemple.cat",
+      "emailHelper": "Només si vols una resposta.",
+      "charsCount": "{{count}} / {{max}}",
+      "q_rating": "Com valoraries la teva experiència?",
+      "q_ratingHint": "Toca una estrella per continuar o omet.",
+      "q_wrong": "Què ha fallat?",
+      "q_liked": "Què t'ha agradat més?",
+      "q_topic": "Quin tipus de comentari vols compartir?",
+      "q_bug_action": "Què feies quan ha passat?",
+      "q_bug_actionPlaceholder": "Per exemple: refrescant la safata o copiant un codi...",
+      "q_bug_env": "Quin navegador o dispositiu?",
+      "q_feature_idea": "Quina funció t'ajudaria?",
+      "q_feature_ideaPlaceholder": "Descriu què t'agradaria que fes aquesta eina...",
+      "q_details": "Res més a afegir? (Opcional)",
+      "q_detailsPlaceholderTool": "Què intentaves fer?",
+      "q_detailsPlaceholderApp": "Explica'ns què penses d'Acklet.",
+      "q_evidence": "Tens una captura o fitxer del problema? (Opcional)",
+      "chooseFile": "Tria un fitxer",
+      "uploadFile": "Puja adjunt",
+      "uploadingFile": "Pujant...",
+      "evidenceUploaded": "Pujat i llest per enviar amb els teus comentaris.",
+      "evidencePending": "Seleccionat localment — clica Puja adjunt o Omet.",
+      "removeFile": "Elimina fitxer",
+      "evidenceInvalidType": "Format no admès. Tria PNG, JPG, WEBP o PDF.",
+      "evidenceTooLarge": "Fitxer massa gran. El límit màxim és 5 MB.",
+      "evidenceUploadFailed": "No s'ha pogut pujar. Torna-ho a provar o omet.",
+      "q_email": "Vols resposta? (Opcional)",
+      "q_review": "Revisa les respostes",
+      "q_reviewEmpty": "Cap detall afegit — pots tornar enrere o enviar-ho directament.",
+      "thankYouTitle": "Gràcies!",
+      "thankYouBody": "S'han enviat els teus comentaris.",
+      "summaryRating": "Valoració",
+      "summaryFocus": "Tema",
+      "summaryQuestionsAnswered": "Preguntes respostes",
+      "summaryEvidence": "Adjunt",
+      "yesValue": "Sí",
+      "noValue": "Cap",
+      "starsLabel": "{{count}} de 5 estrelles",
+      "microRatingHigh": "Ens alegra que et funcioni bé.",
+      "microRatingLow": "Gràcies per avisar — concretarem què falla.",
+      "microRatingMid": "Entès — un detall breu ajuda molt.",
+      "microWrong": "Gràcies — això ajuda a prioritzar la correcció.",
+      "microLiked": "Gràcies! Només queden un parell de passos.",
+      "microSaved": "Desat. Gairebé llest.",
+      "validationRatingOrSkip": "Tria una valoració o Omet.",
+      "validationChoice": "Tria una opció o Omet.",
+      "validationEmail": "Introdueix un correu vàlid o deixa-ho en blanc.",
+      "submitFailed": "No s'han pogut enviar ara. Les respostes queden desades.",
+      "rateLimited": "Has enviat diversos comentaris fa poc. Torna-ho a provar més tard.",
+      "opt_slow": "Lent",
+      "opt_confusing": "Confús",
+      "opt_bug": "Error (Bug)",
+      "opt_missingFeature": "Falta una funció",
+      "opt_other": "Altres",
+      "opt_fastSimple": "Ràpid i senzill",
+      "opt_cleanDesign": "Disseny net",
+      "opt_accurate": "Resultats precisos",
+      "opt_privacyFirst": "Privadesa primer",
+      "opt_worksWell": "Funciona bé",
+      "opt_bugOrError": "Error o problema",
+      "opt_featureRequest": "Sol·licitud de funció",
+      "opt_unclear": "Instruccions poc clares",
+      "opt_somethingWorksWell": "Alguna cosa funciona bé",
+      "opt_somethingNotWorking": "Alguna cosa no funciona",
+      "opt_suggestionAcklet": "Suggeriment per a Acklet",
+      "env_chromeDesktop": "Chrome (Escriptori)",
+      "env_safari": "Safari (Mac / iPhone)",
+      "env_firefox": "Firefox",
+      "env_mobileAndroid": "Navegador Android",
+      "env_other": "Altre navegador / dispositiu"
+    },
+    "topbar": {
+      "hubLabel": "Centre d’eines d’Acklet",
+      "sectionsAria": "Seccions de l’eina",
+      "parentToolAria": "Eina principal: {{name}}",
+      "subToolAria": "Subeina actual: {{name}}",
+      "signInTitle": "Inicia la sessió o uneix-te a Acklet",
+      "getStarted": "Comença"
+    },
+    "theme": {
+      "switchToLight": "Canvia al tema clar",
+      "switchToDark": "Canvia al tema fosc",
+      "toggleTitle": "Canvia el tema"
+    },
+    "profile": {
+      "accountMenuAria": "Menú del compte de {{name}}",
+      "profileInfo": "Informació del perfil",
+      "savedTools": "Eines desades",
+      "signOut": "Tanca la sessió",
+      "signingOut": "Tancant la sessió…",
+      "closeProfileAria": "Tanca la informació del perfil",
+      "dismissNoticeAria": "Descarta l’avís d’inici de sessió",
+      "nameLabel": "Nom",
+      "emailLabel": "Correu electrònic",
+      "providerLabel": "Proveïdor d’accés",
+      "createdLabel": "Compte creat",
+      "closeBtn": "Tanca",
+      "accountFallback": "Compte"
+    },
+    "categories": {
+      "all": "Totes",
+      "design": "Disseny",
+      "developer": "Desenvolupament",
+      "diagnostics": "Diagnòstic",
+      "favorites": "Preferits",
+      "recent": "Recents",
+      "security": "Seguretat",
+      "studios": "Estudis",
+      "utilities": "Utilitats",
+      "documents": "Documents",
+      "converters": "Convertidors",
+      "formatters": "Formatadors",
+      "media": "Mèdia",
+      "images": "Imatges",
+      "linksWeb": "Enllaços/Web",
+      "actions": "Accions",
+      "navigation": "Navegació",
+      "operations": "Operacions"
+    },
+    "hub": {
+      "chooseMatchingTask": "Tria la tasca corresponent:",
+      "clearSearch": "Esborra la cerca",
+      "directTask": "Tasca directa:",
+      "emptyCategoryDesc": "No hi ha eines disponibles en aquesta categoria.",
+      "emptyFavDesc": "Toca l'estrella de qualsevol eina per desar-la aquí i accedir-hi ràpidament.",
+      "emptyFavTitle": "Encara no hi ha preferits",
+      "emptyRecentDesc": "Les eines que obris apareixeran aquí.",
+      "emptyRecentTitle": "Sense eines recents",
+      "emptySearchQueryDesc": "Cap eina coincideix amb \"{{query}}\". Prova una altra paraula clau.",
+      "emptySearchTitle": "No s'ha trobat cap eina",
+      "filterToolsAria": "Filtra les eines",
+      "heading": "Eines",
+      "matchingOperationsAria": "Operacions coincidents",
+      "removeFavoriteAria": "Elimina {{name}} dels preferits",
+      "searchAria": "Cerca eines i operacions",
+      "searchPlaceholder": "Cerca eines",
+      "subheading": "Eines senzilles i privades per al dia a dia. Sense registre.",
+      "toggleFavoriteTitle": "Commuta el preferit",
+      "openTool": "Obre l'eina →",
+      "addFavoriteAria": "Afegeix {{name}} als preferits",
+      "toolCountWord_one": "eina",
+      "toolCountWord_other": "eines"
+    },
+    "a11y": {
+      "skipToContent": "Ves al contingut",
+      "edgeHintPrefix": "Passa per la vora o prem",
+      "edgeHintSuffix": "per a les eines",
+      "dismissHint": "Descarta el consell",
+      "goToTool": "Ves a {{name}}"
+    },
+    "toolHeader": {
+      "aboutAria": "Quant a aquesta eina",
+      "actionsAria": "Accions de l'eina",
+      "copyLinkAria": "Copia l'enllaç de l'eina",
+      "linkCopiedAria": "Enllaç copiat al porta-retalls",
+      "savedFavTitle": "Desat als preferits",
+      "saveFavTitle": "Desa l'eina als preferits",
+      "shareTitle": "Comparteix l'eina"
+    },
+    "aboutCard": {
+      "readMore": "Més informació",
+      "readMoreAria": "Llegeix la documentació completa i les preguntes freqüents"
+    },
+    "details": {
+      "aria": "Especificacions i detalls de l'eina",
+      "title": "Detalls",
+      "category": "Categoria",
+      "price": "Preu",
+      "free": "Gratuït",
+      "platform": "Plataforma",
+      "webBrowser": "Navegador web",
+      "signUp": "Registre",
+      "notRequired": "No necessari"
+    },
+    "footer": {
+      "animatedIconsBy": "Icones animades per",
+      "by": "per",
+      "iconsBy": "Icones per",
+      "privacy": "Privadesa",
+      "terms": "Condicions",
+      "contact": "Contacte",
+      "feedback": "Comentaris"
+    },
+    "sidebar": {
+      "browseAllTools": "Explora totes les eines",
+      "categoriesHeading": "Categories",
+      "directoryAria": "Directori de navegació d'eines",
+      "filterPlaceholder": "Cerca eines...",
+      "helpTooltip": "Ajuda i suport",
+      "mobileMenuAria": "Menú de navegació",
+      "searchTools": "Cerca eines",
+      "toolsNavAria": "Navegació d'eines",
+      "viewAll": "Mostra-ho tot",
+      "toolsFound_one": "S'ha trobat {{count}} eina",
+      "toolsFound_other": "S'han trobat {{count}} eines"
+    },
+    "settings": {
+      "title": "Configuració",
+      "closeAria": "Tanca la configuració",
+      "done": "Fet",
+      "themeLabel": "Tema",
+      "themeLight": "Clar",
+      "themeDark": "Fosc",
+      "themeSystem": "Sistema",
+      "reduceMotion": "Redueix el moviment",
+      "reduceTransparency": "Redueix la transparència"
+    },
+    "navbar": {
+      "exploreMore": "Explora més",
+      "exploreMoreAria": "Explora més eines",
+      "exploreToolsTitle": "Explora totes les eines",
+      "openDrawerAria": "Obre el calaix de navegació d'eines",
+      "optionsAria": "Opcions de l'eina (Comparteix, Tema, Inici)",
+      "shareTool": "Comparteix l'eina"
+    },
+    "exploreDrawer": {
+      "title": "Explora totes les eines",
+      "closeAria": "Tanca el calaix d'exploració",
+      "searchPlaceholder": "Cerca eines per nom, categoria, funció...",
+      "currentBadge": "Actual",
+      "emptyResults": "No s'ha trobat cap eina coincident per a \"{{query}}\"",
+      "viewAllOnHub": "Mostra totes les eines al Hub →"
+    },
+    "commandPalette": {
+      "ariaLabel": "Paleta d'ordres",
+      "placeholder": "Cerca eines, utilitats i accions...",
+      "searchAria": "Cerca eines i accions",
+      "emptyResults": "No s'ha trobat cap eina ni acció per a \"{{query}}\"",
+      "shortcutNavigate": "Navega",
+      "shortcutSelect": "Selecciona",
+      "actionThemeTitle": "Canvia el tema",
+      "actionThemeDesc": "Canvia entre el mode clar i fosc",
+      "actionSidebarTitle": "Mostra/amaga la barra lateral",
+      "actionSidebarDesc": "Expandeix o plega la barra lateral del directori d'eines",
+      "navHubTitle": "Ves al Hub d'Eines",
+      "navHubDesc": "Explora totes les utilitats i connectors disponibles",
+      "navPortalTitle": "Torna al Portal Acklet",
+      "navPortalDesc": "Obre el portal principal d'Acklet en una pestanya nova",
+      "resultsCount_one": "{{count}} resultat",
+      "resultsCount_other": "{{count}} resultats"
+    },
+    "workspace": {
+      "defaultTitle": "Fitxers per processar",
+      "configAria": "Configuració de l'eina",
+      "filesQueueAria": "Cua de fitxers",
+      "addFiles": "Afegeix fitxers",
+      "addMoreTitle": "Afegeix més fitxers al lot",
+      "clear": "Neteja",
+      "clearAllTitle": "Esborra tots els fitxers",
+      "more": "Més",
+      "moreActions": "Més accions",
+      "selectAll": "Selecciona-ho tot",
+      "resetAll": "Restableix-ho tot"
+    },
+    "fileCard": {
+      "clickToRename": "Fes clic per canviar el nom del fitxer",
+      "failed": "Ha fallat",
+      "options": "Opcions",
+      "previewTitle": "Previsualitza {{name}}",
+      "removeFile": "Elimina el fitxer",
+      "renameFile": "Canvia el nom del fitxer",
+      "retry": "Torna a intentar",
+      "save": "Desa"
+    },
+    "dropzone": {
+      "dropFilesAria": "Deixa anar els fitxers",
+      "landHere": "Deixa anar aquí...",
+      "moreUploadOptions": "Més opcions de càrrega",
+      "moreSources": "Més orígens",
+      "fileSourceOptions": "Opcions d'origen del fitxer",
+      "comingSoon": "Properament",
+      "privacyBadge": "Els fitxers es processen al navegador",
+      "selectFiles": "Selecciona fitxers",
+      "dropPdfsOverlay": "Deixa anar els PDF aquí",
+      "popularConversions": "CONVERSIONS POPULARS",
+      "popularOptionsAria": "Opcions populars",
+      "thisDevice": "Aquest dispositiu",
+      "uploadFromDeviceAria": "Puja des d'aquest dispositiu",
+      "chooseFromDevice": "Tria fitxers d'aquest dispositiu",
+      "clipboard": "Porta-retalls",
+      "importFromClipboard": "Importa des del porta-retalls",
+      "importClipboardTooltip": "Importa des del Porta-retalls d'Acklet o del dispositiu",
+      "dropPdfHeading": "Deixa anar el PDF aquí",
+      "deviceSubtext": "O tria un fitxer del dispositiu",
+      "selectPdf": "Selecciona PDF",
+      "dropPdfAria": "Deixa anar fitxers PDF aquí o prem Retorn per navegar"
+    },
+    "cloud": {
+      "dropbox": "Dropbox",
+      "googleDrive": "Google Drive",
+      "microsoftOneDrive": "Microsoft OneDrive",
+      "oneDrive": "OneDrive",
+      "addFromDropboxAria": "Afegeix des de Dropbox",
+      "addFromGoogleDriveAria": "Afegeix des de Google Drive",
+      "addFromOneDriveAria": "Afegeix des de Microsoft OneDrive",
+      "importFromDropbox": "Importa fitxers des de Dropbox",
+      "importFromGoogleDrive": "Importa fitxers des de Google Drive",
+      "importFromOneDrive": "Importa fitxers des de Microsoft OneDrive",
+      "importFromProvider": "Importa des de {{provider}}",
+      "saveToProvider": "Desa a {{provider}}",
+      "exportDestination": "Destinació d'exportació",
+      "selectFiles": "Selecciona fitxers",
+      "closePickerAria": "Tanca el selector de {{provider}}",
+      "tryAgain": "Torna-ho a provar",
+      "oneDriveSetupTitle": "Cal configurar Microsoft OneDrive",
+      "oneDriveSetupCopy": "La integració d'OneDrive està aïllada i roman desactivada fins que ONEDRIVE_CLIENT_ID i ONEDRIVE_CLIENT_SECRET estiguin configurats al servidor.",
+      "connectDropboxTitle": "Connecta Dropbox",
+      "connectDropboxCopy": "Inicia sessió amb el teu compte de Dropbox per importar fitxers o desar exportacions directament.",
+      "dropboxSetupRequired": "Cal configurar Dropbox",
+      "connectOneDriveTitle": "Connecta Microsoft OneDrive",
+      "connectOneDriveCopy": "Autoritza el compte de Microsoft fent servir permisos mínims d'OneDrive.",
+      "connectOneDriveBtn": "Connecta OneDrive",
+      "connectGoogleTitle": "Connecta Google Drive",
+      "connectGoogleCopy": "Autoritza el compte de Google per obrir Google Picker o desar exportacions (només accés drive.file).",
+      "connectGoogleBtn": "Connecta el compte de Google",
+      "googleSetupRequired": "Cal configurar Google Drive",
+      "savedToProvider": "Desat a {{provider}}",
+      "openInProvider": "Obre a {{provider}}",
+      "done": "Fet",
+      "chooseAccount": "Tria un compte de {{provider}}",
+      "addAccount": "+ Afegeix compte",
+      "expired": "Caducat",
+      "reconnectRequired": "Cal tornar a connectar",
+      "reconnect": "Torna a connectar",
+      "reconnectDropbox": "Torna a connectar Dropbox",
+      "reconnectOneDrive": "Torna a connectar OneDrive",
+      "reconnectGoogle": "Torna a connectar Google",
+      "removeAccount": "Elimina {{email}}",
+      "importingSelected": "S'estan important els fitxers seleccionats...",
+      "openingGooglePicker": "S'està obrint Google Picker...",
+      "savingTo": "Desant a:",
+      "switchAccount": "Canvia de compte",
+      "destinationFolder": "Carpeta de destinació",
+      "fileName": "Nom del fitxer",
+      "uploadingFilesNote": "S'estan pujant {{count}} fitxers a {{destination}}",
+      "backParentAria": "Torna a la carpeta superior",
+      "folderNavAria": "Navegació de carpetes",
+      "searchFilesInAria": "Cerca fitxers a {{provider}}",
+      "searchPlaceholder": "Cerca a {{provider}}...",
+      "filesAndFoldersAria": "Fitxers i carpetes de {{provider}}",
+      "loadingFiles": "S'estan carregant els fitxers de {{provider}}...",
+      "noFilesMatch": "Cap fitxer coincideix amb \"{{query}}\".",
+      "noMatchingFiles": "No hi ha fitxers coincidents en aquesta carpeta.",
+      "emptyFolder": "Aquesta carpeta és buida.",
+      "folder": "Carpeta",
+      "loadingMore": "S'està carregant més...",
+      "loadMoreFiles": "Carrega més fitxers",
+      "accountStepHint": "Selecciona un compte, afegeix-ne un de nou o elimina l'accés existent",
+      "selectMultipleFilesPrompt": "Selecciona un o més fitxers per importar",
+      "selectSingleFilePrompt": "Selecciona un fitxer per importar",
+      "destinationLabel": "Destinació: {{destination}}",
+      "importing": "Important...",
+      "selectCount": "Selecciona ({{count}})",
+      "select": "Selecciona",
+      "saving": "Desant...",
+      "saveHere": "Desa aquí",
+      "myDrive": "El meu Drive",
+      "selectedAccountAnnounce": "Compte de {{provider}} seleccionat: {{email}}",
+      "disconnectedAccountAnnounce": "Compte de {{provider}} desconnectat",
+      "connectedAnnounce": "Connectat a {{provider}}",
+      "filesSelectedPlural_one": "{{count}} fitxer seleccionat",
+      "filesSelectedPlural_other": "{{count}} fitxers seleccionats"
+    },
+    "clipboardPicker": {
+      "subtitle": "Selecciona fitxers coincidents del Porta-retalls en línia o del dispositiu",
+      "closeAria": "Tanca el selector del porta-retalls",
+      "sourcesAria": "Orígens del porta-retalls",
+      "onlineTab": "Porta-retalls en línia",
+      "recentTab": "Usats recentment",
+      "deviceTab": "Porta-retalls del dispositiu",
+      "codePlaceholder": "Introdueix l'ID del porta-retalls (p. ex. 7gkrr)",
+      "opening": "Obrint...",
+      "pinRequiredPrefix": "Porta-retalls",
+      "pinRequiredSuffix": "requereix un PIN:",
+      "enterPinPlaceholder": "Introdueix el PIN",
+      "unlock": "Desbloca",
+      "loadingFiles": "Carregant fitxers del porta-retalls...",
+      "useCode": "Utilitza #{{code}}",
+      "refresh": "Actualitza",
+      "noMatchingFilesTitle": "Cap fitxer coincident a #{{code}}",
+      "noMatchingFilesDesc": "Puja un fitxer compatible al Porta-retalls en línia o obre un altre ID a dalt.",
+      "enterCodeTitle": "Introdueix un ID del Porta-retalls en línia per importar fitxers",
+      "enterCodeDesc": "Els fitxers del teu porta-retalls actiu es carreguen automàticament quan estan disponibles.",
+      "noRecentTitle": "No s'ha trobat cap porta-retalls recent",
+      "noRecentDesc": "Obre o crea un Porta-retalls en línia, o introdueix un codi a la primera pestanya.",
+      "deviceBannerTitle": "Porta-retalls del sistema operatiu del dispositiu",
+      "deviceBannerDesc": "Sincronitza l'element copiat actualment al teu dispositiu.",
+      "syncing": "Sincronitzant...",
+      "sync": "Sincronitza",
+      "noDeviceItemsTitle": "No hi ha elements coincidents al porta-retalls del dispositiu",
+      "noDeviceItemsDesc": "Copia un fitxer o imatge compatible al dispositiu i fes clic a Sincronitza.",
+      "notFound": "No s'ha trobat cap porta-retalls per a \"{{query}}\".",
+      "searchFailed": "No s'han pogut cercar els porta-retalls.",
+      "loadFailed": "No s'ha pogut carregar el porta-retalls.",
+      "downloadFailed": "No s'han pogut baixar els fitxers del porta-retalls.",
+      "importCount": "Importa ({{count}})",
+      "selectedCount": "{{count}} seleccionats",
+      "selectItemPrompt": "Selecciona un element per importar",
+      "selectFilesPrompt": "Selecciona fitxer(s) per importar",
+      "itemsPlural_one": "{{count}} element",
+      "itemsPlural_other": "{{count}} elements"
+    }
+  },
+  "aboutPanel": {
+    "overview": "Resum",
+    "keyFeatures": "Funcions Principals",
+    "howToUse": "Com s'usa",
+    "howItWorks": "Com funciona",
+    "howToSubtitle": "Segueix aquests passos ràpids per començar de seguida.",
+    "faqHeading": "Preguntes Freqüents",
+    "relatedTools": "Eines Relacionades",
+    "relatedSubtitle": "Explora eines complementàries per a aquest flux.",
+    "aboutTool": "Quant a {{name}}"
+  },
+  "tempEmail": {
+    "seo": {
+      "title": "Generador de Correu Temporal i Bústia d'Un Sol Ús | Acklet",
+      "description": "Genera adreces de correu temporal gratuïtes. Rep missatges en temps real, extreu codis OTP i evita el correu brossa."
+    },
+    "header": {
+      "regionAria": "Gestió d'Adreces Temporals",
+      "yourAddress": "La teva adreça temporal:",
+      "expiresIn": "Caduca en {{duration}}",
+      "expired": "Bústia caducada",
+      "extend": "Amplia",
+      "extendTitle": "Amplia la validesa 24 hores",
+      "new": "Nou",
+      "newTitle": "Genera una adreça nova",
+      "generating": "Generant adreça temporal...",
+      "noActiveAddress": "Cap adreça activa",
+      "copy": "Copia",
+      "copied": "Copiat!",
+      "copyTitle": "Clica per copiar l'adreça",
+      "activeInboxes": "Bústies actives ({{count}}/5)",
+      "activeBadge": "Activa",
+      "inboxDefaultLabel": "Bústia {{index}}",
+      "newRandom": "Nova Aleatòria",
+      "customAddress": "Adreça Personalitzada",
+      "wipeAll": "Esborra-ho Tot (Privadesa)",
+      "refresh": "Actualitza",
+      "refreshTitle": "Comprova correus nous",
+      "custom": "Personalitza",
+      "customTitle": "Crea una adreça personalitzada",
+      "qrCode": "Codi QR",
+      "qrTitle": "Escaneja per obrir al mòbil",
+      "delete": "Suprimeix",
+      "deleteTitle": "Elimina permanentment aquesta bústia",
+      "deleteThisInbox": "Suprimeix aquesta bústia",
+      "muteSound": "Silencia el so",
+      "enableSound": "Activa el so",
+      "disableAlerts": "Alertes activades (clica per desactivar)",
+      "enableAlerts": "Activa alertes del navegador",
+      "unitHoursShort": "h",
+      "unitMinsShort": "m",
+      "unitMinLong": "min",
+      "durationDefault": "24h"
+    },
+    "inbox": {
+      "regionAria": "Llista de Correus Rebuts",
+      "searchPlaceholder": "Cerca remitent, assumpte o codi...",
+      "searchAria": "Cerca missatges rebuts",
+      "clearSearch": "Neteja cerca",
+      "intervalTitle": "Interval d'actualització automàtica",
+      "intervalAria": "Defineix freqüència d'actualització",
+      "refresh5": "Actualitza cada 5s",
+      "refresh10": "Actualitza cada 10s",
+      "refresh15": "Actualitza cada 15s",
+      "refresh30": "Actualitza cada 30s",
+      "refreshManual": "Actualització manual",
+      "all": "Tots",
+      "unread": "No llegits",
+      "withOtp": "Amb OTP",
+      "hasLink": "Amb Enllaç",
+      "attachments": "Adjunts",
+      "noMatchesTitle": "Cap missatge coincident",
+      "noMatchesDesc": "Prova d'esborrar la cerca o canviar els filtres.",
+      "emptyHeading": "Esperant correus entrants",
+      "emptySubtext": "Utilitza l'adreça temporal superior. Els missatges i codis OTP apareixeran automàticament.",
+      "noSubject": "(Sense assumpte)",
+      "noPreview": "Sense vista prèvia",
+      "unreadTooltip": "Correu no llegit",
+      "copyCode": "Copia Codi",
+      "copied": "Copiat",
+      "deleteMessage": "Suprimeix aquest missatge",
+      "justNow": "Ara mateix",
+      "emailRowAria": "Correu de {{sender}}, assumpte: {{subject}}"
+    },
+    "viewer": {
+      "regionAria": "Contingut del Missatge",
+      "backToInbox": "Torna a la Safata",
+      "copyText": "Copia Text",
+      "copied": "Copiat",
+      "export": "Exporta",
+      "exportTitle": "Baixa el correu original (.eml)",
+      "delete": "Suprimeix",
+      "deleteTitle": "Suprimeix aquest missatge",
+      "verificationCode": "Codi de verificació:",
+      "copyCode": "Copia Codi",
+      "to": "per a",
+      "me": "mi",
+      "iframeTitle": "Cos del missatge",
+      "attachmentsPlural_one": "{{count}} fitxer adjunt",
+      "attachmentsPlural_other": "{{count}} fitxers adjunts"
+    },
+    "customModal": {
+      "title": "Crea Adreça Personalitzada",
+      "subtitle": "Tria un nom d'usuari en un domini actiu",
+      "usernameLabel": "Nom d'Usuari",
+      "placeholder": "p. ex. testing.app",
+      "fullAddress": "Adreça Completa:",
+      "takenTitle": "Adreça Ja Registrada",
+      "takenDescPrefix": "ja s'està fent servir. Tria un altre nom o una d'aquestes propostes:",
+      "disclaimer": "Les adreces temporals són públiques i caduquen soles. No les facis servir per a banca o comptes permanents.",
+      "cancel": "Cancel·la",
+      "creating": "Creant bústia...",
+      "createInbox": "Crea Bústia",
+      "closeModal": "Tanca finestra",
+      "invalidLength": "El nom ha de tenir entre 3 i 32 caràcters.",
+      "invalidChars": "Només lletres, números, punts (.), guions (-) i guions baixos (_).",
+      "unavailable": "No s'ha pogut crear aquesta adreça. Prova-ho amb una altra."
+    },
+    "qrModal": {
+      "title": "Escaneja en un Altre Dispositiu",
+      "subtitle": "Apunta amb la càmera del mòbil per transferir l'adreça",
+      "generating": "Generant QR...",
+      "instructions": "En escanejar s'obre un enllaç mailto al mòbil per fer servir aquesta adreça.",
+      "copy": "Copia",
+      "copied": "Copiat",
+      "done": "Fet",
+      "altText": "Codi QR del correu temporal"
+    },
+    "linkModal": {
+      "title": "Inspector de Destinació",
+      "suspiciousTitle": "Possible Desajust d'Enllaç",
+      "suspiciousDesc": "El text visible ({{visibleText}}) apunta a un domini diferent ({{displayHost}}). Ves amb compte.",
+      "targetDomain": "Domini Destí:",
+      "fullUrl": "URL Complet:",
+      "privacyNote": "Acklet revisa els enllaços per protegir-te contra phishing abans de sortir d'aquesta pàgina.",
+      "cancel": "Cancel·la",
+      "copyLink": "Copia Enllaç",
+      "copied": "Copiat",
+      "openLink": "Obre Enllaç"
+    },
+    "wipeModal": {
+      "title": "Esborrar Totes les Dades?",
+      "statement": "Això eliminarà immediatament totes les bústies temporals, missatges i preferències d'aquest navegador.",
+      "warning": "Aquesta acció és permanent i no es pot desfer.",
+      "keepData": "Conserva Dades",
+      "wipeEverything": "Esborra-ho Tot"
+    },
+    "messages": {
+      "toastAlertsUnsupported": "Aquest navegador no admet notificacions.",
+      "toastAlertsEnabled": "Alertes activades!",
+      "toastAlertsMuted": "Alertes silenciades",
+      "toastAlertsBlocked": "Les notificacions estan bloquejades al navegador.",
+      "toastAlertsDenied": "Notificacions denegades.",
+      "toastAlertsError": "No s'ha pogut sol·licitar permís.",
+      "toastSoundEnabled": "So activat",
+      "toastSoundMuted": "So silenciat",
+      "toastGenerated": "Generada: {{address}}",
+      "toastCustomReady": "Bústia personalitzada llesta: {{address}}",
+      "toastExtended": "Caducitat ampliada 24 hores",
+      "toastWiped": "Totes les adreces i dades s'han esborrat",
+      "toastInboxRemoved": "Bústia treta",
+      "toastInboxDeleted": "Bústia suprimida",
+      "toastUpToDate": "Safata actualitzada",
+      "toastMsgDeleted": "Missatge suprimit",
+      "errGenerate": "Error en generar correu temporal",
+      "errDeleteInbox": "Error en suprimir bústia",
+      "errRefresh": "Error en actualitzar safata",
+      "errLoadMsg": "No s'ha pogut carregar el correu",
+      "errDeleteMsg": "Error en suprimir missatge",
+      "providerSlow": "El servidor respon lentament.",
+      "providerRateLimited": "Esperant breument per evitar límits de freqüència.",
+      "providerUnavailable": "Servidor temporalment inaccessible.",
+      "errGetDomains": "No s'han pogut obtenir els dominis disponibles",
+      "errCreateAccount": "No s'ha pogut crear el compte de correu",
+      "errAuth": "Ha fallat l'autenticació del compte de correu",
+      "errAuthRetries": "L'autenticació ha fallat després dels intents",
+      "errSessionInvalid": "La sessió del compte ha caducat o no és vàlida",
+      "errCheckMessages": "No s'han pogut comprovar els missatges de la safata d'entrada",
+      "errFetchAttachment": "No s'ha pogut baixar el fitxer adjunt",
+      "errDeleteAccount": "No s'ha pogut suprimir el compte al servidor",
+      "errRateLimit": "S'ha assolit el límit de peticions (màx. 30/min). Es pausa l'actualització un moment.",
+      "errAuthInvalid": "Ha fallat l'autenticació: credencials no vàlides o compte pendent.",
+      "errSessionExpired": "La sessió del compte ha caducat. Genera una nova adreça temporal.",
+      "errNotFound": "No s'ha trobat el recurs o missatge sol·licitat.",
+      "errAddressInUse": "Aquesta adreça electrònica ja està en ús. Tria un altre nom d'usuari.",
+      "errInvalidAddress": "Adreça electrònica o domini no vàlid."
+    },
+    "manifest": {
+      "name": "Correu Temporal",
+      "about": "Correu Temporal és un servei privat basat en Mail.tm API per rebre confirmacions i codis OTP sense exposar el teu correu real.\n\nTots els missatges caduquen automàticament.",
+      "description": "Genera adreces temporals a l'instant i copia codis OTP amb un clic.",
+      "features": [
+        "Creació instantània en carregar la pàgina",
+        "Actualització configurable (5s, 10s, 15s, 30s o manual)",
+        "Extractor OTP amb còpia en 1 clic",
+        "Inspector d'enllaços sospitosos",
+        "Renderitzat HTML en sandbox segur",
+        "Fins a 5 bústies simultànies amb QR"
+      ],
+      "howTo": [
+        "Copia la teva adreça temporal amb un clic.",
+        "Utilitza-la en registres o proves.",
+        "Espera uns segons que arribi el missatge.",
+        "Clica el missatge o copia el codi OTP destacat.",
+        "En acabar, canvia o elimina la bústia."
+      ],
+      "faqs": [
+        {
+          "id": "faq-what-is-temp-email",
+          "question": "Què és un correu temporal?",
+          "answer": "És una bústia d'un sol ús per rebre missatges sense exposar el correu personal."
+        },
+        {
+          "id": "faq-how-long-active",
+          "question": "Quant temps duren?",
+          "answer": "Són efímers i continuen accessibles mentre la sessió estigui activa."
+        },
+        {
+          "id": "faq-can-i-send-email",
+          "question": "Puc enviar correus des d'aquí?",
+          "answer": "No, només s'admet la recepció per evitar abusos."
+        },
+        {
+          "id": "faq-otp-detection",
+          "question": "Com funciona l'extractor OTP?",
+          "answer": "Analitza assumpte, text i HTML per ressaltar codis de verificació."
+        },
+        {
+          "id": "faq-privacy-security",
+          "question": "És privat i segur?",
+          "answer": "Sí, sense compte i bloquejant píxels de seguiment."
+        },
+        {
+          "id": "faq-multiple-inboxes",
+          "question": "Puc gestionar diverses bústies?",
+          "answer": "Sí, fins a 5 bústies simultànies."
+        }
+      ]
+    }
+  },
+  "clipboard": {
+    "actions": {
+      "cancel": "Cancel·la",
+      "clear": "Neteja",
+      "close": "Tanca",
+      "confirm": "Confirma"
+    },
+    "aria": {
+      "categoryFilter": "Subfiltre de categoria",
+      "editorActions": "Accions de l'editor",
+      "filesLibrary": "Biblioteca de fitxers compartits",
+      "formattingTools": "Eines de format",
+      "sections": "Seccions del porta-retalls",
+      "selectionActions": "Accions de selecció",
+      "sharedIdentity": "Identitat del porta-retalls compartit",
+      "textEditor": "Editor de Text i Enllaços",
+      "viewLayout": "Disposició de vista"
+    },
+    "cloud": {
+      "addFilesTitle": "Afegeix fitxers de {{provider}} al Porta-retalls",
+      "readFileError": "No s'ha pogut llegir el fitxer del porta-retalls per a {{provider}}.",
+      "saveFileTitle": "Desa el fitxer del porta-retalls a {{provider}}",
+      "saveToDropbox": "Desa a Dropbox",
+      "saveToGoogleDrive": "Desa a Google Drive"
+    },
+    "copy": {
+      "header": {
+        "title": "El teu porta-retalls",
+        "subtitle": "Comparteix aquest codi o escaneja el QR en un altre dispositiu."
+      },
+      "identity": {
+        "codeLabel": "Enllaç a aquest porta-retalls",
+        "copyCode": "Copia",
+        "copyLink": "Copia l'enllaç",
+        "copied": "Copiat",
+        "newClipboard": "Nou porta-retalls",
+        "confirmNew": "Vols iniciar un nou porta-retalls? Es perdran les edicions no desades.",
+        "statusLive": "En directe",
+        "statusReconnecting": "Tornant a connectar...",
+        "privateChip": "Privat",
+        "qrTitle": "Escaneja aquest codi QR",
+        "qrButton": "QR",
+        "qrScanHint": "Escaneja amb la càmera o un altre dispositiu per obrir aquest porta-retalls a l'instant.",
+        "joinPlaceholder": "Tens un codi?",
+        "joinButton": "Obre",
+        "openAnother": "Obre'n un altre",
+        "errorInvalidCode": "Aquest codi no existeix.",
+        "errorExpiredCode": "Aquest porta-retalls ha caducat.",
+        "errorTooLarge": "El fitxer supera el límit de 200 MB.",
+        "startNewPrompt": "Vols crear-lo com a nou porta-retalls?",
+        "settings": "Configuració",
+        "history": "Historial"
+      },
+      "tabs": {
+        "allChip": "Totes",
+        "text": "Text i enllaços",
+        "files": "Fitxers i imatges",
+        "imagesChip": "Imatges",
+        "filesChip": "Fitxers"
+      },
+      "textTab": {
+        "placeholder": "Enganxa o escriu qualsevol cosa. Tothom en aquest porta-retalls ho veu.",
+        "copy": "Copia",
+        "paste": "Enganxa",
+        "refresh": "Actualitza",
+        "save": "Desa",
+        "saving": "Desant...",
+        "saveFailed": "No s'ha pogut desar",
+        "retry": "Torna a intentar",
+        "clear": "Neteja",
+        "allSaved": "Tots els canvis desats",
+        "unsaved": "Canvis sense desar",
+        "savedJustNow": "Desat ara mateix",
+        "remoteUpdateBanner": "Actualitzat en un altre dispositiu.",
+        "refreshToSee": "Actualitza per veure-ho",
+        "draftRecoveryBanner": "S'ha trobat un esborrany local no desat de la sessió anterior.",
+        "restoreDraft": "Restaura l'esborrany",
+        "discardDraft": "Descarta l'esborrany",
+        "conflictTitle": "S'ha detectat un conflicte: s'ha desat una versió més nova des d'una altra sessió.",
+        "keepMine": "Mantén la meva",
+        "acceptServer": "Accepta l'entrant",
+        "compareConflict": "Compara versions",
+        "viewRevisions": "Historial de versions",
+        "limitHint": "Capacitat de 500 MB",
+        "openLink": "Obre l'enllaç",
+        "openLinks": "Obre els enllaços",
+        "detectedLinksTitle": "Enllaços detectats",
+        "refreshFailed": "No s'ha pogut actualitzar el porta-retalls des del servidor.",
+        "confirmRefreshDiscard": "Tens canvis sense desar. Actualitzar des del servidor els descartarà. Vols continuar?",
+        "duplicateFileSkipped": "Ja existeix un fitxer amb contingut idèntic en aquest porta-retalls.",
+        "toastCopied": "Copiat",
+        "toastClearedUndo": "Esborrat. Desfés",
+        "toastSaved": "Desat",
+        "toastSaveFailed": "Error en desar. Torna-ho a provar.",
+        "toastDraftRestored": "Esborrany local restaurat.",
+        "toastDraftDiscarded": "Esborrany local descartat.",
+        "toastConflictDetected": "S'ha detectat un conflicte: s'ha desat una versió més nova en un altre lloc.",
+        "savedRelative": "Desat {{time}}",
+        "toastVersionRestored": "S'ha restaurat la versió #{{num}}."
+      },
+      "filesTab": {
+        "filterButton": "Filtra",
+        "filterActiveDot": "Filtres actius",
+        "viewGrid": "Vista en graella",
+        "viewList": "Vista de llista",
+        "searchPlaceholder": "Cerca fitxers",
+        "addButton": "Afegeix",
+        "addFromDevice": "Des del teu dispositiu",
+        "addFolder": "Puja una carpeta",
+        "addPasteClipboard": "Puja des del Porta-retalls",
+        "sortButton": "Ordena",
+        "sortNewest": "Més recents",
+        "sortOldest": "Més antics",
+        "sortNameAZ": "Nom A-Z",
+        "sortLargest": "Més grans",
+        "dropOverlay": "Afegeix qualsevol cosa",
+        "dropOverlayTitle": "Afegeix qualsevol cosa",
+        "dropOverlaySubtitle": "Deixa anar fitxers, carpetes o text per començar.",
+        "emptyTitle": "Afegeix qualsevol cosa",
+        "emptySubtitle": "Deixa anar fitxers, carpetes o text per començar.",
+        "emptyAddButton": "Explora fitxers",
+        "noMatchesTitle": "Cap coincidència",
+        "noMatchesSubtitle": "Prova una cerca diferent o esborra els filtres.",
+        "clearFilters": "Esborra els filtres",
+        "filterSections": {
+          "fileType": "Tipus de fitxer",
+          "addedBy": "Afegit per"
+        },
+        "filterCategories": {
+          "images": "Imatges",
+          "documents": "Documents",
+          "spreadsheets": "Fulls de càlcul",
+          "presentations": "Presentacions",
+          "pdfs": "PDF",
+          "videos": "Vídeos",
+          "audio": "Àudio",
+          "archives": "Arxius comprimits",
+          "code": "Codi i text",
+          "other": "Altre"
+        },
+        "filterSources": {
+          "uploaded": "Pujat",
+          "pasted": "Enganxat"
+        },
+        "selectionBar": {
+          "primaryDownload": "Baixa",
+          "delete": "Suprimeix",
+          "selectAll": "Selecciona-ho tot",
+          "copyLink": "Copia l'enllaç",
+          "clearSelection": "Neteja la selecció",
+          "selectedCount": "{{count}} seleccionats"
+        },
+        "toastDeletedUndo": "Suprimit. Desfés",
+        "lightbox": {
+          "download": "Baixa",
+          "prev": "Anterior",
+          "next": "Següent",
+          "close": "Tanca"
+        },
+        "detailsSheet": {
+          "title": "Detalls del fitxer",
+          "download": "Baixa",
+          "close": "Tanca",
+          "nameLabel": "Nom",
+          "sizeLabel": "Mida",
+          "typeLabel": "Tipus",
+          "addedLabel": "Afegit"
+        }
+      },
+      "settingsModal": {
+        "title": "Configuració del porta-retalls",
+        "privateModeTitle": "Mode privat",
+        "privateModeDesc": "No desis porta-retalls a l'historial del dispositiu.",
+        "e2eeTitle": "Xifratge d'extrem a extrem",
+        "e2eeDesc": "Xifra text i fitxers al navegador amb AES-GCM abans d'enviar-los.",
+        "done": "Fet"
+      },
+      "historyDrawer": {
+        "title": "Historial i revisions",
+        "tabRecent": "Porta-retalls recents",
+        "tabVersions": "Historial de versions",
+        "empty": "Cap porta-retalls recent en aquest dispositiu.",
+        "versionsEmpty": "Encara no hi ha revisions desades per a aquest porta-retalls.",
+        "restore": "Restaura",
+        "clearAll": "Esborra l'historial",
+        "close": "Tanca"
+      }
+    },
+    "device": {
+      "allUnsupported": "Les dades detectades al porta-retalls no tenen un format compatible o superen els límits.",
+      "binaryUnsupported": "Els fitxers binaris no es poden posar directament al porta-retalls del navegador. Tria \"Baixa al dispositiu\" o envia a un altre porta-retalls Acklet.",
+      "copiedTextBytes": "Text copiat ({{bytes}} bytes)",
+      "dataLabel": "Dades del porta-retalls ({{mime}})",
+      "duplicateFile": "Ja existeix un fitxer amb el mateix nom i mida.",
+      "duplicateText": "Ja hi ha un text idèntic en aquest porta-retalls.",
+      "empty": "El porta-retalls del sistema és buit ara mateix. Copia text, enllaços o una imatge i fes clic a Llegeix de nou.",
+      "exceedsFileLimit": "Supera el límit de 200 MB per fitxer.",
+      "imageCopied": "\"{{name}}\" copiat al porta-retalls del dispositiu.",
+      "imageFormat": "Imatge {{ext}}",
+      "imageLoadFailed": "No s'ha pogut carregar el contingut de la imatge per copiar-la al porta-retalls.",
+      "insecureContext": "L'accés al porta-retalls del navegador requereix HTTPS o localhost.",
+      "insecureRead": "La lectura del porta-retalls requereix HTTPS o localhost.",
+      "insecureWrite": "Escriure al porta-retalls del dispositiu requereix HTTPS o localhost.",
+      "permissionDenied": "S'ha denegat el permís del porta-retalls. Permet l'accés a la barra d'adreces o prem Ctrl+V / Cmd+V directament.",
+      "plainText": "Text pla",
+      "readError": "No s'ha pogut llegir el porta-retalls del sistema. Fes clic de nou a \"Llegeix el porta-retalls\" o enganxa amb Ctrl+V / Cmd+V.",
+      "textCopied": "Text copiat al porta-retalls del dispositiu.",
+      "textEmpty": "L'element de text seleccionat és buit.",
+      "textExceedsLimit": "El text supera el límit de 50 MB del porta-retalls.",
+      "unsupportedBrowser": "Aquest navegador no admet la lectura directa del porta-retalls. Pots enganxar directament amb Ctrl+V / Cmd+V.",
+      "unsupportedFormat": "El format \"{{mime}}\" no és compatible amb Porta-retalls en línia.",
+      "unsupportedImage": "El format d'imatge \"{{mime}}\" no és compatible.",
+      "unsupportedOnly": "El porta-retalls del sistema conté un format que els navegadors no poden exposar amb seguretat aquí.",
+      "urlLink": "Enllaç URL",
+      "writeImageBlocked": "El navegador ha blocat l'escriptura d'aquesta imatge al porta-retalls. Prova de baixar-la al dispositiu.",
+      "writeImageUnsupported": "Aquest navegador no admet escriure imatges directament al porta-retalls. Baixa la imatge.",
+      "writeTextDenied": "S'ha denegat el permís en escriure text al porta-retalls del dispositiu.",
+      "writeTextUnsupported": "El navegador no admet escriure text al porta-retalls.",
+      "foundSupportedPlural_one": "S'ha trobat {{count}} element compatible actualment al porta-retalls del dispositiu.",
+      "foundSupportedPlural_other": "S'han trobat {{count}} elements compatibles actualment al porta-retalls del dispositiu."
+    },
+    "dialogs": {
+      "cancel": "Cancel·la",
+      "createNew": "Crea nou porta-retalls",
+      "discardChanges": "Descarta els canvis",
+      "discardMsg": "Estàs segur que vols descartar els canvis sense desar? El text tornarà a l'última versió desada.",
+      "discardRefresh": "Descarta i actualitza",
+      "discardRestore": "Descarta i restaura",
+      "discardTitle": "Descarta els canvis",
+      "enterIdMsg": "Introdueix el teu ID del porta-retalls per continuar amb:",
+      "enterIdPlaceholder": "p. ex. 29ypw o el-meu-codi",
+      "enterIdTitle": "Introdueix l'ID del porta-retalls",
+      "haveId": "Tinc un ID de porta-retalls",
+      "inputPlaceholder": "Introdueix l'ID del porta-retalls...",
+      "insert": "Insereix",
+      "insertLinkMsg": "Introdueix l'URL per a l'hiperenllaç:",
+      "insertLinkTitle": "Insereix un enllaç",
+      "keepEditing": "Continua editant",
+      "newClipboardConfirm": "Nou porta-retalls",
+      "newClipboardUnsavedMsg": "Tens canvis sense desar al text del porta-retalls. Vols desar-los abans d'iniciar un nou porta-retalls o descartar-los?",
+      "noClipboardMsg": "No hi ha cap porta-retalls assignat ara mateix. Vols continuar amb un de nou o ja en tens un ID per continuar?",
+      "noClipboardTitle": "Cap porta-retalls assignat",
+      "openClipboardUnsavedMsg": "Tens canvis sense desar al text del porta-retalls. Vols desar-los abans d'obrir el porta-retalls \"{{code}}\" o descartar-los?",
+      "openContinue": "Obre i continua",
+      "refreshUnsavedMsg": "Tens edicions sense desar. Actualitzar des del servidor les sobreescriurà. Vols desar-les primer o descartar i actualitzar?",
+      "restoreRevisionMsg": "Tens edicions sense desar. Restaurar la versió #{{num}} les descartarà. Vols desar primer el text actual o descartar i restaurar?",
+      "saveContinue": "Desa i continua",
+      "saveFirst": "Desa primer l'actual",
+      "saveOpen": "Desa i obre",
+      "saveRefresh": "Desa i actualitza",
+      "startNewMsg": "Estàs segur que vols iniciar una nova sessió de porta-retalls?",
+      "startNewTitle": "Inicia nou porta-retalls",
+      "unsavedTitle": "Canvis sense desar"
+    },
+    "editor": {
+      "blockquote": "Cita",
+      "bold": "Negreta",
+      "boldTooltip": "Negreta (Ctrl+B / Cmd+B)",
+      "bulletList": "Llista amb pics",
+      "charsCount": "{{count}} caràcters",
+      "clearFormat": "Neteja el format",
+      "codeBlock": "Bloc de codi",
+      "colors": {
+        "amber": "Ambre",
+        "blue": "Blau",
+        "emerald": "Maragda",
+        "pink": "Rosa",
+        "purple": "Porpra",
+        "red": "Vermell",
+        "slate": "Pissarra",
+        "teal": "Verd blavós"
+      },
+      "divider": "Separador",
+      "heading1": "Encapçalament 1",
+      "heading2": "Encapçalament 2",
+      "heading3": "Encapçalament 3",
+      "highlight": "Ressaltat",
+      "highlights": {
+        "blue": "Ressaltat blau",
+        "gray": "Ressaltat gris",
+        "green": "Ressaltat verd",
+        "orange": "Ressaltat taronja",
+        "pink": "Ressaltat rosa",
+        "yellow": "Ressaltat groc"
+      },
+      "hyperlink": "Hiperenllaç",
+      "inlineCode": "Codi en línia",
+      "italic": "Cursiva",
+      "italicTooltip": "Cursiva (Ctrl+I / Cmd+I)",
+      "listsBlocks": "Llistes i blocs",
+      "moreOptions": "Més opcions de format",
+      "numberedList": "Llista numerada",
+      "strikethrough": "Ratllat",
+      "textColor": "Color del text",
+      "textColorTooltip": "Color del text i ressaltats",
+      "typographyStyle": "Tipografia i estil",
+      "underline": "Subratllat",
+      "underlineTooltip": "Subratllat (Ctrl+U / Cmd+U)",
+      "wordsCount": "{{count}} paraules"
+    },
+    "errors": {
+      "accessRestricted": "Accés restringit o PIN necessari per a aquest porta-retalls.",
+      "codeEmptyConfirm": "El codi \"{{code}}\" és buit. Prem Obre de nou per continuar o introdueix un codi existent.",
+      "codeNotExistConfirm": "El codi \"{{code}}\" no existeix. Prem Obre de nou per crear-lo o introdueix un codi existent.",
+      "combinedTextTooLarge": "El text combinat supera el límit de 50 MB.",
+      "creatingArchive": "Error en crear l'arxiu",
+      "enterCode": "Introdueix un codi de porta-retalls per continuar",
+      "fetchItemHttp": "No s'ha pogut obtenir \"{{name}}\" (HTTP {{status}}).",
+      "joinIdRange": "L'ID ha de tenir entre 3 i 24 lletres, números o guions",
+      "noFilePayload": "L'element del porta-retalls no conté dades de fitxer transferibles.",
+      "noPayload": "No s'han retornat dades transferibles.",
+      "saveImportedTextFailed": "No s'ha pogut desar el text importat al porta-retalls.",
+      "uploadAssemblyFailed": "Ha fallat el muntatge final. Fes clic a Torna a intentar per reprendre.",
+      "uploadInitFailed": "No s'ha pogut iniciar la pujada. Fes clic a Torna a intentar per reprendre.",
+      "uploadInterrupted": "Pujada interrompuda. Fes clic a Reprèn per continuar."
+    },
+    "filesTab": {
+      "activeTag": "Actiu",
+      "addFilesTooltip": "Afegeix fitxers",
+      "addFromDropbox": "Afegeix des de Dropbox",
+      "addFromGoogleDrive": "Afegeix des de Google Drive",
+      "addFromOneDrive": "Afegeix des d'OneDrive",
+      "cardView": "Vista de targeta",
+      "clearSearchAria": "Esborra la cerca",
+      "exportItems": "Exporta elements del porta-retalls",
+      "fallbackFileName": "fitxer",
+      "fallbackImageAlt": "imatge",
+      "filterEllipsis": "Filtra fitxers...",
+      "filterFilesTooltip": "Filtra fitxers",
+      "filterSortHeading": "Filtra i ordena",
+      "importFromAnother": "Importa d'un altre porta-retalls",
+      "lightbox": {
+        "nextImage": "Imatge següent",
+        "prevImage": "Imatge anterior"
+      },
+      "selectionBar": {
+        "export": "Exporta",
+        "exportTooltip": "Exporta els elements seleccionats al dispositiu o a un altre porta-retalls"
+      },
+      "selectItemTooltip": "Selecciona element",
+      "sortEllipsis": "Ordena fitxers...",
+      "sortOptionsTooltip": "Opcions d'ordenació",
+      "viewFilterOptionsTooltip": "Opcions de vista i filtre",
+      "viewHeading": "Vista"
+    },
+    "historyDrawer": {
+      "charsShort": "{{count}} caràcters",
+      "currentVersion": "Versió actual",
+      "linesShort": "{{count}} línies",
+      "loadingVersions": "Carregant historial de versions...",
+      "removeTooltip": "Elimina de l'historial",
+      "restoreTooltip": "Restaura aquesta versió desada"
+    },
+    "identity": {
+      "clearJoinAria": "Esborra l'entrada",
+      "clickToCopyId": "Fes clic per copiar l'ID",
+      "clipboardIdAria": "ID del porta-retalls: {{id}}",
+      "copyId": "Copia ID",
+      "editIdAria": "Edita l'ID del porta-retalls",
+      "editIdTooltip": "Edita l'ID del porta-retalls (Personalitza)",
+      "editPlaceholder": "p. ex. projecte-x",
+      "generating": "generant",
+      "importExportAria": "Importa i exporta el porta-retalls",
+      "importExportTooltip": "Importa i exporta el porta-retalls",
+      "joinAria": "Introdueix el codi del porta-retalls per unir-te",
+      "mobileIdLabel": "ID:",
+      "newClipboardTooltip": "Inicia una nova sessió de porta-retalls",
+      "openAnotherTooltip": "Obre un altre porta-retalls",
+      "openClipboardTooltip": "Obre el porta-retalls",
+      "privateTooltip": "Mode privat actiu: no es desa a l'historial del dispositiu",
+      "qrAlt": "Codi QR",
+      "qrModalAlt": "Codi QR del porta-retalls",
+      "qrThumbnailAria": "Escaneja el codi QR",
+      "qrThumbnailTitle": "Escaneja aquest codi QR amb la càmera del mòbil",
+      "recentTooltip": "Porta-retalls recents",
+      "saveCustomId": "Desa l'ID personalitzat",
+      "showQrAria": "Mostra el codi QR"
+    },
+    "manager": {
+      "activeCodeTooltip": "Codi de porta-retalls actiu",
+      "badgeBlocked": "Blocat",
+      "badgeDuplicate": "Duplicat",
+      "badgeUnsupported": "No compatible",
+      "binaryExportNote": "Els fitxers binaris no es poden copiar directament al porta-retalls del sistema; fes servir Baixa o Envia a un altre porta-retalls.",
+      "checkBtn": "Comprova",
+      "checkClipboardFailed": "No s'ha pogut comprovar el porta-retalls \"{{code}}\".",
+      "checkingBtn": "Comprovant...",
+      "closeAria": "Tanca el gestor de porta-retalls",
+      "confirmOverwriteText": "Confirmo la sobreescriptura del text existent al porta-retalls",
+      "confirmReplaceBeforeImport": "Confirma la substitució del text existent al porta-retalls abans d'importar.",
+      "confirmReplaceBeforeImportReplace": "Confirma la sobreescriptura del text existent abans d'importar amb SUBSTITUEIX.",
+      "confirmReplaceDestText": "Confirma la substitució de qualsevol text existent al porta-retalls de destinació.",
+      "confirmReplaceShort": "Confirma la substitució del text existent",
+      "confirmReplaceTargetText": "Confirma la substitució del text existent al porta-retalls de destinació",
+      "conflictFilesLabel": "Fitxers:",
+      "conflictHandlingLabel": "Gestió de conflictes:",
+      "conflictNeverOverwrite": "Gestió de conflictes (no sobreescriure mai en silenci):",
+      "conflictTextLabel": "Text:",
+      "copiedToDeviceTitle": "Copiat al porta-retalls del dispositiu",
+      "copyToDeviceClipboardBtn": "Copia al porta-retalls del dispositiu",
+      "createNewClipboardTab": "Crea nou porta-retalls",
+      "decryptedPackaged": "Desxifrat i empaquetat",
+      "decryptImportFailed": "No s'ha pogut desxifrar o importar el text xifrat.",
+      "decryptNamedFailed": "No s'ha pogut desxifrar \"{{name}}\".",
+      "destClipboardIdPlaceholder": "ID del porta-retalls de destinació...",
+      "destDeviceClipboardDesc": "Copia directament 1 nota de text o 1 imatge convertida a PNG",
+      "destDeviceClipboardTitle": "Porta-retalls del dispositiu",
+      "destDeviceDownloadDesc": "Baixa un fitxer únic o un arxiu ZIP empaquetat",
+      "destDeviceDownloadTitle": "Baixa al dispositiu",
+      "destPinPlaceholder": "PIN de destinació",
+      "destRemoteDesc": "Envia amb seguretat a un altre porta-retalls Acklet",
+      "destRemoteTitle": "Un altre porta-retalls",
+      "detectedContentCount": "Contingut detectat ({{count}})",
+      "deviceClipboardSingleOnly": "El porta-retalls del dispositiu accepta un sol element cada vegada. Selecciona una única nota de text o imatge, o fes servir \"Baixa al dispositiu\" per obtenir un arxiu ZIP.",
+      "deviceImportedTitle": "Porta-retalls del dispositiu importat",
+      "deviceOnlyDesc": "Els permisos del navegador només exposen el que hi ha copiat ara mateix (l'historial del sistema no és accessible).",
+      "deviceOnlyTitle": "Només el porta-retalls actual del dispositiu",
+      "devicePromptDefault": "Fes clic a \"Llegeix el porta-retalls del dispositiu\" per inspeccionar l'element copiat actualment.",
+      "downloadedNamedSummary": "\"{{name}}\" s'ha baixat al dispositiu.",
+      "downloadedTextItem": "Baixat com a fitxer de text",
+      "downloadedTextSummary": "Text del porta-retalls baixat com a .txt.",
+      "downloadedToDeviceStatus": "Baixat al dispositiu",
+      "downloadFailedRetry": "Ha fallat la baixada. Pots tornar a intentar els elements fallits.",
+      "downloadingFile": "Baixant el fitxer...",
+      "downloadSelectedBtn": "Baixa els seleccionats",
+      "e2eeBadge": "E2EE",
+      "e2eePassphrasePlaceholder": "Frase de pas E2EE opcional",
+      "encryptedBadge": "Xifrat",
+      "enterDestinationPin": "Introdueix el PIN del porta-retalls de destinació per exportar-hi.",
+      "err401": "Sessió caducada o PIN no vàlid. Torna a autenticar-te o comprova el PIN.",
+      "err403": "No tens permís per accedir a aquest porta-retalls privat.",
+      "err404": "El porta-retalls o l'element s'ha suprimit o no existeix.",
+      "err409": "S'ha detectat un conflicte. Les dades existents s'han conservat amb seguretat.",
+      "err410": "Aquest porta-retalls ha caducat.",
+      "err413": "Transferència rebutjada perquè s'ha superat la mida del fitxer o la quota de 500 MB.",
+      "err429": "Massa peticions en poc temps. Espera uns segons i torna-ho a provar.",
+      "errNetwork": "S'ha interromput la connexió de xarxa. Comprova que el servidor sigui accessible i torna-ho a provar.",
+      "errTimeout": "La sol·licitud ha esgotat el temps. Comprova la connexió i torna-ho a provar.",
+      "errTitleDenied": "Permís del porta-retalls denegat",
+      "errTitleEmpty": "El porta-retalls del dispositiu és buit",
+      "errTitleFailed": "Error en llegir el porta-retalls",
+      "errTitleInsecure": "Cal un origen HTTPS segur",
+      "errTitleUnsupported": "Lectura directa del porta-retalls no disponible",
+      "exceedsDestQuota": "Els elements seleccionats superen l'espai restant al porta-retalls de destinació.",
+      "exceedsRemainingQuota": "Els elements seleccionats superen la quota restant de {{mb}} MB.",
+      "executableBlocked": "L'extensió executable \".{{ext}}\" està blocada.",
+      "existingClipboardTab": "Porta-retalls existent",
+      "expiresAt": "Caduca el {{date}}",
+      "exportedToTitle": "Exportat a #{{code}}",
+      "exportingBtn": "Exportant...",
+      "failedPartRetry": ", {{count}} fallits (pots tornar a intentar els elements fallits)",
+      "fileContentDownloadFailed": "No s'ha pogut baixar el contingut del fitxer.",
+      "fileExceeds200Mb": "El fitxer supera el límit de 200 MB.",
+      "fileExceedsLimit": "El fitxer supera el límit de mida de 200 MB.",
+      "freeQuota": "{{size}} lliures",
+      "identicalTextExists": "Ja hi ha un text idèntic en aquest porta-retalls.",
+      "ifTextExistsIn": "Si ja existeix text a #{{code}}:",
+      "imageCouldNotLoad": "No s'ha pogut carregar la imatge.",
+      "importedItem": "S'ha importat \"{{name}}\".",
+      "importFailedRetry": "Ha fallat la importació; torna-ho a intentar quan vulguis.",
+      "importSelectedCount": "Importa els seleccionats ({{count}})",
+      "importSourcesAria": "Orígens d'importació",
+      "includedInZip": "Inclòs a la baixada ZIP",
+      "inspectorItemsCount": "Elements: {{count}}",
+      "inspectorSize": "Mida: {{size}}",
+      "inspectorStatusPrefix": "Estat:",
+      "inspectorTitle": "Porta-retalls #{{code}}",
+      "itemTypeNotWritableToDevice": "Aquest tipus d'element no es pot escriure directament al porta-retalls del dispositiu.",
+      "kindFile": "FITXER",
+      "kindImage": "IMATGE",
+      "kindLink": "ENLLAÇ",
+      "kindText": "TEXT",
+      "loadContentsBtn": "Carrega el contingut",
+      "loadContentsFailed": "No s'ha pogut carregar el contingut de \"{{code}}\".",
+      "loadingBtn": "Carregant...",
+      "lookupDestinationFailed": "No s'ha pogut trobar el porta-retalls de destinació.",
+      "matchesExistingFile": "Coincideix amb el fitxer existent \"{{name}}\".",
+      "metaDisconnected": "Aquesta connexió externa de porta-retalls no està disponible ara mateix.",
+      "metaExpired": "Aquest porta-retalls ha caducat i ja no està disponible.",
+      "metaNotFound": "Aquest porta-retalls s'ha suprimit o no existeix.",
+      "metaPinRequired": "Introdueix el PIN a dalt per desblocar el porta-retalls i carregar-ne el contingut.",
+      "metaUnauthorized": "Aquest porta-retalls és privat. Inicia sessió amb el compte Acklet propietari o proporciona un testimoni de propietari.",
+      "modeAria": "Mode gestor",
+      "newCodeParenPrefix": "(Nou codi:",
+      "noExportTargetFound": "No s'ha trobat cap porta-retalls que coincideixi amb \"{{query}}\". Canvia a \"Crea nou\" per exportar a un codi nou.",
+      "noneBtn": "Cap",
+      "noRecentDesc": "Els porta-retalls que crees o visites en mode normal apareixen aquí per a una importació ràpida sota demanda.",
+      "noRecentTitle": "No hi ha cap altre porta-retalls recent desat",
+      "noSearchMetadata": "No s'han trobat metadades per a \"{{query}}\".",
+      "nothingToExportDesc": "Afegeix primer text, imatges o fitxers a aquest porta-retalls.",
+      "nothingToExportTitle": "Encara no hi ha res per exportar",
+      "optionalCustomCodePlaceholder": "Codi personalitzat opcional (en blanc = aleatori)",
+      "ownerName": "Propietari: {{name}}",
+      "packagingArchive": "Empaquetant l'arxiu...",
+      "partialExportTitle": "Exportació parcial completada",
+      "partialImportTitle": "Importació parcial del porta-retalls",
+      "partialRemoteImportTitle": "Importació remota parcial",
+      "pinProtectedInspect": "Aquest porta-retalls està protegit amb PIN. Introdueix el PIN per inspeccionar-ne el contingut.",
+      "policyAppend": "Afegeix al final",
+      "policyKeepBoth": "Conserva tots dos (Canvia el nom)",
+      "policyReplace": "Substitueix",
+      "policyReplaceConfirmOpt": "Substitueix (demana confirmació)",
+      "policySkip": "Omet",
+      "policySkipDuplicates": "Omet duplicats",
+      "policySkipIfPresent": "Omet si existeix",
+      "preparingPayload": "Preparant dades del porta-retalls...",
+      "privateClipboard": "Porta-retalls privat",
+      "readAgainBtn": "Llegeix de nou",
+      "readDeviceBtn": "Llegeix el porta-retalls del dispositiu",
+      "readDeviceReadyDesc": "Fes clic a \"Llegeix el porta-retalls del dispositiu\" a dalt per inspeccionar i importar selectivament text, enllaços o imatges copiats en aquest dispositiu.",
+      "readingBtn": "Llegint...",
+      "readingDevice": "Llegint l'element actual del porta-retalls del dispositiu...",
+      "readyTitle": "A punt quan vulguis",
+      "recentHint": "Es mostren els porta-retalls oberts prèviament de l'historial local. No es precarrega res en segon pla — fes clic a qualsevol ID per carregar-lo sota demanda.",
+      "recentLabel": "Recents:",
+      "reEncryptingText": "Tornant a xifrar el text...",
+      "reloadContentsBtn": "Torna a carregar el contingut",
+      "remainingStorageTooltip": "Emmagatzematge restant del porta-retalls",
+      "remoteEmptyDesc": "No s'han trobat notes de text, imatges o fitxers importables a #{{code}}.",
+      "remoteEmptyTitle": "El porta-retalls remot és buit",
+      "remoteExportFailed": "Ha fallat l'exportació al porta-retalls de destinació.",
+      "remoteExportSummary": "Enviat al porta-retalls #{{code}}: {{ok}} exportats, {{skip}} omesos, {{fail}} fallits.",
+      "remoteImportCompleteTitle": "Importació remota completada",
+      "remoteImportSummary": "{{ok}} importats, {{skip}} omesos, {{fail}} fallits.",
+      "remoteTransferFailed": "Ha fallat la transferència remota. Pots tornar a intentar els elements fallits.",
+      "removeFromRecentAria": "Elimina de la llista de recents",
+      "requestingAccess": "Sol·licitant accés al porta-retalls del navegador per al contingut actual...",
+      "retryFailedCount": "Torna a intentar els fallits ({{count}})",
+      "roomPinPlaceholder": "PIN de la sala",
+      "sameExportTarget": "El porta-retalls d'origen i el de destinació no poden ser el mateix.",
+      "sameSourceTargetError": "Aquest és el porta-retalls obert actualment. Introdueix un ID diferent des d'on importar.",
+      "saveBeforeExporting": "Desa primer el contingut actual del porta-retalls abans d'exportar-lo a un altre.",
+      "searchFailed": "No s'han pogut cercar porta-retalls ara mateix.",
+      "searchingBtn": "Cercant...",
+      "searchMetadataBtn": "Cerca metadades",
+      "searchMetadataHint": "La cerca només obté metadades del porta-retalls. El contingut mai es sincronitza fins que tries carregar-lo explícitament.",
+      "searchPlaceholder": "Introdueix l'ID o el codi del porta-retalls (p. ex. ab12c)",
+      "selectAllSupported": "Selecciona tots els compatibles",
+      "selectDestinationFirst": "Cerca i selecciona primer un porta-retalls de destinació.",
+      "selectedSize": "{{size}} seleccionats",
+      "selectOneExport": "Selecciona almenys un element per exportar.",
+      "sendingToDest": "Enviant al porta-retalls de destinació...",
+      "sendToDestinationBtn": "Envia a la destinació",
+      "sharedByCode": "Compartit per codi",
+      "skippedDuplicateFile": "S'ha omès el fitxer duplicat coincident amb \"{{name}}\".",
+      "skippedDuplicateName": "S'ha omès el duplicat \"{{name}}\".",
+      "skippedExistingText": "Omès perquè el text del porta-retalls ja existeix.",
+      "skippedPart": ", {{count}} omesos",
+      "sourceDevice": "Porta-retalls del dispositiu",
+      "sourceEmpty": "Buit",
+      "sourceFiles": "Fitxers",
+      "sourceMixed": "Mixt",
+      "sourceRecent": "Usats recentment",
+      "sourceSearch": "Cerca un altre porta-retalls",
+      "sourceText": "Text",
+      "statusActive": "Actiu",
+      "statusDisconnected": "Desconnectat",
+      "statusExpired": "Caducat",
+      "statusFailed": "Ha fallat",
+      "statusImported": "Importat",
+      "statusImporting": "Important...",
+      "statusNotFound": "No trobat",
+      "statusPinRequired": "PIN necessari",
+      "statusSkipped": "Omès",
+      "statusUnauthorized": "No autoritzat",
+      "step1SelectItems": "1. Selecciona elements ({{selected}} / {{total}})",
+      "step2ChooseDest": "2. Tria la destinació",
+      "tabExport": "Exporta",
+      "tabImport": "Importa",
+      "targetCodeHeading": "Destinació #{{code}}",
+      "textContentName": "Contingut de text del porta-retalls",
+      "textExceeds50Mb": "El text supera el límit de 50 MB.",
+      "textImportedSaved": "Text importat i desat.",
+      "textNoteName": "Nota de text del porta-retalls",
+      "title": "Importació i exportació del porta-retalls",
+      "transferInProgressSubtitle": "Espera que acabi l'element actiu.",
+      "transferInProgressTitle": "Transferència en curs",
+      "transferringCas": "Transferint via CAS...",
+      "tryReadingAgain": "Torna a provar de llegir",
+      "unavailableDeviceClipboard": "No disponible per a còpia directa al porta-retalls del sistema (fes servir Baixa o Un altre porta-retalls)",
+      "validatingUploading": "Validant i pujant...",
+      "verifyClipboardFailed": "No s'ha pogut verificar el porta-retalls \"{{code}}\".",
+      "visibilityPrivateSignedIn": "Privat (Només propietari amb sessió iniciada)",
+      "writeDeviceFailed": "No s'ha pogut escriure al porta-retalls del dispositiu.",
+      "wrongPassphrase": "Xifrat amb una frase de pas diferent. Introdueix la clau E2EE a dalt i recarrega.",
+      "importedCountPlural_one": "{{count}} element importat",
+      "importedCountPlural_other": "{{count}} elements importats",
+      "itemsWithSizePlural_one": "{{count}} element ({{size}})",
+      "itemsWithSizePlural_other": "{{count}} elements ({{size}})",
+      "savedItemsPlural_one": "{{count}} element desat",
+      "savedItemsPlural_other": "{{count}} elements desats",
+      "downloadedZipPlural_one": "Arxiu ZIP baixat amb {{count}} element.",
+      "downloadedZipPlural_other": "Arxiu ZIP baixat amb {{count}} elements.",
+      "downloadedDecryptedZipPlural_one": "ZIP desxifrat baixat amb {{count}} element.",
+      "downloadedDecryptedZipPlural_other": "ZIP desxifrat baixat amb {{count}} elements."
+    },
+    "relative": {
+      "justNow": "ara mateix"
+    },
+    "settingsModal": {
+      "accessDesc": "Defineix un títol opcional, l'abast de visibilitat o un PIN d'accés per a #{{code}}.",
+      "accessForbidden": "Inicia sessió o utilitza la sessió propietària per canviar la visibilitat o el PIN.",
+      "accessSaved": "Configuració d'accés al porta-retalls desada.",
+      "accessTitle": "Accés i propietat del porta-retalls",
+      "accessUpdateFailed": "No s'han pogut actualitzar els paràmetres del porta-retalls.",
+      "clearPin": "Esborra el PIN",
+      "pinPlaceholder": "Nou PIN (opcional)",
+      "retention10Days": "10 dies",
+      "retention20Days": "20 dies",
+      "retention7Days": "7 dies",
+      "retentionDesc": "Suprimeix automàticament els fitxers i el contingut caducat del porta-retalls.",
+      "retentionTitle": "Retenció d'eliminació automàtica",
+      "saveAccess": "Desa l'accés",
+      "titlePlaceholder": "Títol opcional del porta-retalls",
+      "visibilityPrivate": "Privat (Només propietari)",
+      "visibilityPublic": "Públic per codi"
+    },
+    "switching": {
+      "openingPrefix": "Obrint el porta-retalls",
+      "title": "Connectant amb el Porta-retalls"
+    },
+    "textTab": {
+      "clearAria": "Esborra el text",
+      "clearTooltip": "Esborra el text (amb desfés)",
+      "copiedExclaim": "Copiat!",
+      "copyAllAria": "Copia tot el text",
+      "copyAllTooltip": "Copia tot el text al porta-retalls",
+      "discard": "Descarta",
+      "discardTooltip": "Descarta els canvis sense desar i torna a l'última versió desada",
+      "importExportAria": "Importa o exporta el porta-retalls",
+      "importExportLabel": "Importa / Exporta",
+      "importExportTooltip": "Importa o exporta contingut del porta-retalls",
+      "localEditsBadge": "Les teves edicions locals (sense desar)",
+      "refreshTooltip": "Actualitza des del servidor",
+      "revisions": "Revisions",
+      "revisionsAria": "Mostra les revisions",
+      "revisionsTooltip": "Mostra l'historial de versions i restaura canvis passats",
+      "saveChangesAria": "Desa els canvis",
+      "saveChangesTooltip": "Desa els canvis",
+      "saveFailedRetryTooltip": "Error en desar: fes clic per tornar a provar",
+      "serverVersionBadge": "Versió confirmada pel servidor",
+      "wrap": "Ajusta línies",
+      "wrapDisabledTooltip": "Ajustament de línies desactivat (fes clic per activar)",
+      "wrapEnabledTooltip": "Ajustament de línies activat (fes clic per desactivar)",
+      "wrapToggleAria": "Commuta l'ajustament de línies"
+    },
+    "toasts": {
+      "changesDiscarded": "Canvis descartats",
+      "fileUploaded": "Fitxer pujat correctament",
+      "folderEmpty": "La carpeta \"{{name}}\" és buida",
+      "idTaken": "L'ID de porta-retalls \"{{id}}\" ja està ocupat. Tria'n un d'únic.",
+      "idUpdated": "ID del porta-retalls actualitzat a \"{{id}}\"",
+      "idUpdateFailed": "No s'ha pogut actualitzar l'ID del porta-retalls",
+      "invalidIdRange": "L'ID ha de tenir entre 3 i 16 lletres, números o guions",
+      "pasteDirectHint": "Fes servir Ctrl+V / Cmd+V per enganxar text directament.",
+      "pastedText": "Text enganxat des del porta-retalls",
+      "pasteShortcutHint": "Prem Ctrl+V o Cmd+V per enganxar en aquest porta-retalls.",
+      "removedHistory": "S'ha eliminat \"{{code}}\" de l'historial",
+      "renamedByDevice": "Un altre dispositiu ha reanomenat el porta-retalls a \"{{code}}\"",
+      "renameDenied": "Permís denegat per canviar el nom d'aquest porta-retalls",
+      "reselectUpload": "Torna a seleccionar el fitxer per reprendre la pujada",
+      "restoreFailed": "No s'ha pogut restaurar la versió",
+      "systemEmpty": "El porta-retalls del sistema és buit",
+      "undo": "Desfés",
+      "updatedToServer": "Actualitzat a la versió del servidor",
+      "zipFailed": "No s'ha pogut comprimir la carpeta \"{{name}}\": {{error}}",
+      "zippingFolderPlural_one": "Convertint la carpeta \"{{name}}\" a ZIP ({{count}} fitxer)...",
+      "zippingFolderPlural_other": "Convertint la carpeta \"{{name}}\" a ZIP ({{count}} fitxers)...",
+      "itemsDeletedPlural_one": "S'ha suprimit {{count}} element",
+      "itemsDeletedPlural_other": "S'han suprimit {{count}} elements"
+    },
+    "upload": {
+      "interrupted": "Interromput",
+      "resume": "Reprèn",
+      "resumeTooltip": "Reprèn la pujada"
+    }
+  },
+  "timezone": {
+    "announce": {
+      "addedClock": "S'ha afegit {{city}} al Rellotge Mundial.",
+      "addedTarget": "S'ha afegit {{city}} a les zones de destinació.",
+      "applied": "Aplicat: {{summary}}",
+      "copiedAll": "S'han copiat {{count}} hores convertides al porta-retalls.",
+      "copiedLink": "Enllaç compartible copiat al porta-retalls.",
+      "copiedZone": "S'ha copiat l'hora de {{city}} al porta-retalls.",
+      "removedClock": "S'ha eliminat {{city}} del Rellotge Mundial.",
+      "removedZone": "S'ha eliminat {{city}}.",
+      "resetNow": "Data i hora restablertes al moment actual.",
+      "swappedZones": "S'ha intercanviat {{from}} amb {{to}} mantenint {{date}}."
+    },
+    "common": {
+      "addZone": "Afegeix zona",
+      "clear": "Neteja",
+      "copied": "Copiat",
+      "copy": "Copia",
+      "date": "Data",
+      "dst": "Horari d'estiu",
+      "dstActive": "Horari d'estiu actiu",
+      "removeCity": "Elimina {{city}}",
+      "time": "Hora",
+      "yourZone": "La teva zona",
+      "durH": "{{hours}}h",
+      "durHm": "{{hours}}h {{mins}}m",
+      "durM": "{{mins}}m",
+      "offsetH": "{{sign}}{{hours}}h",
+      "offsetHm": "{{sign}}{{hours}}h {{mins}}m",
+      "offsetM": "{{sign}}{{mins}}m"
+    },
+    "convert": {
+      "addTargetToSwap": "Afegeix una zona de destinació per intercanviar",
+      "addTokyo": "Afegeix Tòquio",
+      "addZoneAria": "Afegeix zona horària de destinació",
+      "addZoneTooltip": "Afegeix una altra zona horària de destinació",
+      "clearQuickInput": "Esborra l'entrada ràpida",
+      "clearTooltip": "Esborra les entrades de data i hora",
+      "convertedCardAria": "Hora convertida de {{city}}",
+      "copiedAll": "Tot copiat",
+      "copyAll": "Copia-ho tot",
+      "copyAllTooltip": "Copia totes les hores convertides",
+      "copyFormattedTooltip": "Copia l'hora formatada",
+      "copyResultAria": "Copia el resultat de {{city}}",
+      "dstActiveSelectedDate": "Horari d'estiu actiu en la data seleccionada",
+      "dstNoticeTitle": "Avís de canvi d'horari d'estiu",
+      "enterValidPrompt": "Introdueix una data i hora d'origen vàlides per veure els resultats convertits.",
+      "from": "Des de",
+      "fromSourceLabel": "Des de l'origen: {{diff}}",
+      "fromYouLabel": "Des de tu: {{diff}}",
+      "hint": "Tria data, hora i zona d'origen per convertir entre múltiples zones IANA amb horari d'estiu automàtic.",
+      "invalidInputTitle": "Entrada no vàlida",
+      "liveLabel": "En directe: {{time}}",
+      "liveNow": "En directe ara",
+      "noTargetsDesc": "Afegeix una ciutat o zona IANA per veure l'hora convertida.",
+      "noTargetsTitle": "No hi ha zones horàries de destinació",
+      "parse": "Analitza",
+      "parseTooltip": "Analitza l'expressió en data, hora i zona",
+      "quickInputAria": "Expressió horària en llenguatge natural",
+      "quickInputPlaceholder": "Entrada ràpida: p. ex. 3pm tomorrow in Tokyo o 10:30 am IST to London",
+      "shortcutsShort": "Dreceres: 1–3 · S · N · T · L",
+      "shortcutsTooltip": "Dreceres de teclat: 1–3 canvia pestanya, S intercanvia zones, N hora actual, T commuta 12h/24h, L copia enllaç",
+      "sourceDateAria": "Data d'origen",
+      "sourceTimeAria": "Hora d'origen",
+      "sourceZoneLabel": "Zona horària d'origen",
+      "sourceZoneTooltip": "Cerca i canvia la zona horària d'origen",
+      "swap": "Intercanvia",
+      "swapCityTooltip": "Intercanvia {{city}} amb l'origen",
+      "swapTooltip": "Intercanvia origen i primera zona de destinació",
+      "to": "A",
+      "useCurrentTime": "Utilitza l'hora actual",
+      "useCurrentTimeTooltip": "Defineix la data i l'hora a ara mateix a {{city}}",
+      "daysMinus": "-{{count}}d",
+      "daysPlus": "+{{count}}d",
+      "nextDay": "Dia següent",
+      "prevDay": "Dia anterior",
+      "sameAsSource": "Igual que l'origen",
+      "sameDay": "Mateix dia"
+    },
+    "errors": {
+      "dateFormat": "La data ha de tenir el format YYYY-MM-DD.",
+      "dateNotExist": "La data del calendari {{date}} no existeix.",
+      "dateRange": "La data és fora de l'interval de calendari vàlid.",
+      "dstRepeated": "{{time}} es produeix dues vegades a {{city}} (canvi d'horari, el rellotge s'endarrereix: {{firstAbbr}} / {{secondAbbr}}). Es mostra la primera ocurrència ({{firstAbbr}}).",
+      "dstSkipped": "{{time}} no existeix a {{city}} (el rellotge s'avança {{gapMinutes}}m). S'ha ajustat a {{adjusted}} {{abbr}}.",
+      "enterMeetingDate": "Introdueix una data de reunió vàlida.",
+      "enterValidDate": "Introdueix una data vàlida (YYYY-MM-DD).",
+      "enterValidTime": "Introdueix una hora vàlida (HH:MM).",
+      "invalidDateTime": "Data o hora no vàlida.",
+      "nlEmpty": "Escriu una frase com ara \"3pm tomorrow in Tokyo\".",
+      "nlIncludeTime": "Inclou una hora com ara \"3pm\", \"10:30 am\", \"15:00\" o \"noon\".",
+      "nlRange12h": "Hora fora de l'interval vàlid de 12 hores.",
+      "nlRange24h": "Hora fora de l'interval vàlid de 24 hores.",
+      "nlUnknownPhrase": "No s'ha pogut entendre \"{{phrase}}\". Prova \"3pm tomorrow in Tokyo\".",
+      "nlZoneNotFound": "No s'ha pogut trobar la zona horària \"{{zone}}\".",
+      "parseFailed": "No s'ha pogut analitzar l'expressió.",
+      "timeFormat": "L'hora ha de tenir el format HH:MM.",
+      "timeRange": "L'hora ha d'estar entre les 00:00 i les 23:59.",
+      "unknownBaseZone": "Zona horària base desconeguda \"{{zone}}\".",
+      "unknownZone": "Zona horària desconeguda \"{{zone}}\"."
+    },
+    "header": {
+      "format12hTooltip": "Rellotge de 12 hores (Drecera: T)",
+      "format24hTooltip": "Rellotge de 24 hores (Drecera: T)",
+      "localTooltip": "La teva zona horària del sistema detectada: {{zone}}",
+      "timeFormatAria": "Format d'hora",
+      "youLabel": "Tu: {{city}}"
+    },
+    "planner": {
+      "addZoneAria": "Afegeix zona del participant",
+      "addZoneTooltip": "Afegeix la zona horària d'un participant",
+      "availableSlots": "Franges de coincidència disponibles",
+      "bestOverlap": "Millor coincidència",
+      "bestOverlapRegionAria": "Millor franja horària compartida per a la reunió",
+      "bestPartial": "Millor coincidència parcial: {{available}} de {{total}} zones disponibles de {{range}} ({{city}}).",
+      "copyBestTooltip": "Copia el resum de la millor franja",
+      "copySlotAria": "Copia la franja {{range}}",
+      "copySlotTooltip": "Copia les hores de la franja",
+      "currentTime": "Hora actual",
+      "emptyDesc": "Afegeix almenys dues zones horàries per comparar hores laborals.",
+      "emptyTitle": "Cap zona al planificador",
+      "end": "Fi",
+      "endHourAria": "Hora de finalització de {{city}}",
+      "exportBestAria": "Exporta la millor franja de reunió com a fitxer de calendari .ics",
+      "exportBestTooltip": "Exporta aquesta franja de reunió com a fitxer de calendari .ics",
+      "exportIcs": "Exporta .ics",
+      "exportIcsAria": "Exporta la franja {{range}} com a .ics",
+      "exportIcsTooltip": "Exporta la franja com a fitxer de calendari .ics",
+      "hint": "Defineix les hores laborals de cada zona per destacar hores de reunió coincidents.",
+      "icsCopyHeader": "Franja de reunió ({{date}} · {{duration}})",
+      "icsTitle": "Reunió d'equip (Planificador de Zones Acklet)",
+      "invalidDateTitle": "Data de reunió no vàlida",
+      "legendAria": "Llegenda de la línia de temps",
+      "loadSampleTeam": "Carrega equip d'exemple (NY, Londres, Berlín)",
+      "longest": "Més llarga",
+      "meetingDateAria": "Data de la reunió",
+      "needMoreDesc": "Selecciona almenys dues zones per trobar hores de reunió coincidents.",
+      "needMoreTitle": "Afegeix una zona més",
+      "noOverlapTitle": "No s'ha trobat cap coincidència. Prova horaris més amplis o menys zones.",
+      "overlap": "Coincidència",
+      "overlapTip": "Coincidència ({{city}}): {{start}} – {{end}} ({{duration}})",
+      "start": "Inici",
+      "startHourAria": "Hora d'inici de {{city}}",
+      "timelineTitle": "Línia de temps de 24 hores de coincidència ({{city}})",
+      "timelineZone": "Zona de la línia de temps",
+      "timelineZoneAria": "Zona horària de referència de la línia de temps",
+      "workingHours": "Horari laboral",
+      "zoneLabel": "Zona"
+    },
+    "tabs": {
+      "convert": "Converteix",
+      "convertTooltip": "Converteix una data i hora entre zones horàries",
+      "meetingPlanner": "Planificador de reunions",
+      "meetingPlannerTooltip": "Troba hores de reunió coincidents entre zones",
+      "viewsAria": "Vistes de zones horàries",
+      "worldClock": "Rellotge Mundial",
+      "worldClockTooltip": "Rellotges mundials en directe amb indicadors de dia/nit"
+    },
+    "worldClock": {
+      "addClock": "Afegeix rellotge",
+      "addClockTooltip": "Afegeix una ciutat o zona horària IANA",
+      "addZoneAria": "Afegeix zona al Rellotge Mundial",
+      "addZoneTooltip": "Afegeix una ciutat o zona IANA al Rellotge Mundial",
+      "cardAria": "Rellotge en directe de {{city}}",
+      "currentLocalTime": "Hora local actual ({{time}})",
+      "day": "Dia",
+      "daylight24h": "24h de llum diürna",
+      "daylightSr": "Progrés de llum: Sortida {{sunrise}}, Posta {{sunset}}",
+      "daytimeTooltip": "Diürn (06:00–17:59 locals)",
+      "emptyDesc": "Afegeix una zona horària per seguir-ne l'hora local en directe.",
+      "emptyTitle": "Encara no s'ha afegit cap rellotge",
+      "hint": "Segueix l'hora local en directe, dia o nit i diferències UTC a les teves zones desades.",
+      "midnightSun": "Sol de mitjanit",
+      "moveEarlier": "Mou {{city}} abans",
+      "moveLater": "Mou {{city}} després",
+      "night": "Nit",
+      "nighttimeTooltip": "Nocturn (18:00–05:59 locals)",
+      "noSunset": "Sense posta de sol",
+      "polarNight": "Nit polar",
+      "sunriseLabel": "Sortida {{time}}",
+      "sunsetLabel": "Posta {{time}}"
+    },
+    "picker": {
+      "addDefault": "Afegeix",
+      "noMatchingOptions": "No hi ha opcions coincidents",
+      "resetSearch": "Restableix la cerca",
+      "searchDefault": "Cerca...",
+      "searchPlaceholder": "Ciutat, zona o codi (p. ex. Tòquio, IST)...",
+      "selectDefault": "Selecciona..."
+    }
+  },
+  "tools": {
+    "timezone-converter": {
+      "name": "Convertidor de Zones Horàries",
+      "shortDescription": "Converteix dates i hores entre zones horàries IANA amb detecció d'horari d'estiu i rellotges locals en directe.",
+      "hubDescription": "Converteix hores entre zones IANA amb horari d'estiu i rellotges en directe.",
+      "description": "Converteix dates i hores entre zones horàries IANA globals sense càlculs manuals. Cerca per ciutat, nom de zona o abreviatura, compara múltiples destinacions alhora, alterna formats 12h/24h i gestiona amb fiabilitat canvis d'horari d'estiu, línia de data i zones de mitja hora o tres quarts d'hora.",
+      "about": "El Convertidor de Zones Horàries et permet convertir qualsevol data i hora entre zones horàries IANA globals amb gestió precisa de l'horari d'estiu (DST), comparacions múltiples i rellotges locals en directe — calculat 100% localment al navegador.",
+      "features": [
+        "Selector cercable de zones IANA compatible amb ciutats, IDs i abreviatures",
+        "Converteix una única data i hora d'origen a diverses zones de destinació simultàniament",
+        "Intercanvi en un clic entre zones d'origen i destinació conservant la data",
+        "Gestió automàtica de l'horari d'estiu (DST) i detecció de transicions",
+        "Canvi de format de visualització entre 12 hores i 24 hores",
+        "Lectura en directe de l'hora local i diferència respecte de la teva pròpia zona"
+      ],
+      "howTo": [
+        "Selecciona la zona horària, data i hora d'origen.",
+        "Afegeix una o més zones horàries de destinació per comparar.",
+        "Revisa les hores convertides, diferències UTC, canvis de dia i desviació respecte de la teva zona.",
+        "Copia qualsevol resultat convertit al porta-retalls amb un sol clic."
+      ],
+      "faqs": [
+        {
+          "id": "faq-dst",
+          "question": "Com funciona l'horari d'estiu (DST)?",
+          "answer": "Totes les conversions avaluen la data i hora exactes respecte de la base de dades de zones IANA del navegador, ajustant automàticament els desplaçaments per als canvis d'horari d'estiu i assenyalant hores saltades o repetides."
+        },
+        {
+          "id": "faq-privacy",
+          "question": "Aquesta eina envia alguna dada a un servidor?",
+          "answer": "No. Tota cerca i conversió de zona horària s'executa localment a la memòria del navegador."
+        }
+      ]
+    },
+    "clipboard": {
+      "name": "Porta-retalls en línia",
+      "shortDescription": "Comparteix text, enllaços, imatges i fitxers entre dos dispositius qualsevol amb un codi de 5 dígits.",
+      "hubDescription": "Comparteix text, enllaços, imatges i fitxers entre dispositius amb un codi de 5 dígits.",
+      "description": "Porta-retalls en línia és una eina gratuïta per moure contingut d'un dispositiu a un altre sense correu electrònic, cables ni aplicacions de missatgeria. Enganxa text o un enllaç, o afegeix imatges i fitxers, i obtindràs un codi de 5 dígits. Introdueix aquest codi en un altre telèfon, tauleta o ordinador i tot el que hagis compartit apareixerà a l'instant.\n\nFunciona en qualsevol navegador modern i no requereix compte. Els elements compartits es desen als nostres servidors només perquè el dispositiu receptor els pugui recollir i se suprimeixen automàticament al cap de 7 dies. També pots esborrar elements tu mateix en qualsevol moment.\n\nUtilitza'l per enviar un enllaç del portàtil al mòbil, passar fotos a un ordinador sense cable o entregar un document a un company en una altra xarxa. Cada fitxer pot ocupar fins a 200 MB.",
+      "about": "Porta-retalls en línia és un espai de treball lleuger i privat per moure fragments de text, enllaços, imatges i fitxers entre dos dispositius en segons. No cal crear compte, no cal instal·lar cap aplicació i té zero seguiment o publicitat.\n\nIntroduir un codi ràpid de 5 dígits emparella els teus dispositius entre xarxes. El contingut roman en memòria i emmagatzematge temporal estrictament fins que es lliura o caduca, mantenint la confidencialitat de les dades.",
+      "features": [
+        "Funciona al navegador",
+        "Sense inici de sessió ni registre",
+        "Sense seguiment ni anuncis",
+        "Codi de sincronització instantani de 5 dígits",
+        "Fins a 200 MB per fitxer",
+        "Eliminació automàtica programada"
+      ],
+      "howTo": [
+        "Enganxa el fragment de text, enllaç o deixa anar fitxers a la pestanya Envia.",
+        "Es genera a l'instant un codi segur d'emparellament de 5 dígits.",
+        "Obre Porta-retalls en línia al dispositiu receptor i selecciona Rep.",
+        "Introdueix el codi de 5 dígits per previsualitzar i baixar els teus elements immediatament."
+      ],
+      "faqs": [
+        {
+          "id": "faq-free",
+          "question": "Porta-retalls en línia és completament gratuït?",
+          "answer": "Sí. Porta-retalls en línia és totalment gratuït, sense murs de pagament ocults, subscripcions ni límits d'ús."
+        },
+        {
+          "id": "faq-privacy",
+          "question": "Recolliu dades personals o mostreu anuncis?",
+          "answer": "No. Acklet manté una promesa estricta de privadesa: sense publicitat, sense scripts de seguiment i sense recollida de dades personals. No hauràs de facilitar mai un correu electrònic ni registrar-te."
+        },
+        {
+          "id": "faq-max-size",
+          "question": "Quina és la mida màxima de fitxer compatible?",
+          "answer": "Pots transferir fitxers de fins a 200 MB cadascun. Les pujades fan servir fragmentació reprenible perquè les transferències continuïn sent fiables fins i tot en connexions inestables."
+        },
+        {
+          "id": "faq-retention",
+          "question": "Quant de temps roman disponible el contingut compartit?",
+          "answer": "El contingut s'emmagatzema temporalment per a la transferència i s'elimina automàticament després de 7 dies (o abans si el remitent l'esborra manualment)."
+        },
+        {
+          "id": "faq-devices",
+          "question": "Quins dispositius i navegadors són compatibles?",
+          "answer": "Porta-retalls en línia funciona directament en qualsevol navegador web modern a macOS, Windows, Linux, iOS i Android sense necessitat d'instal·lar cap aplicació."
+        }
+      ]
+    },
+    "qr-generator": {
+      "name": "Generador de Codis QR",
+      "shortDescription": "Crea, personalitza i baixa codis QR d'alta resolució localment al navegador.",
+      "hubDescription": "Crea, personalitza i baixa codis QR d'alta resolució localment.",
+      "description": "Crea codis QR per a llocs web, text pla, missatges de correu electrònic i números de telèfon. Personalitza la correcció d'errors i la mida, prova el contrast de colors, previsualitza en temps real i baixa fitxers PNG nítids sense enviar cap dada a un servidor remot.",
+      "about": "El Generador QR és una utilitat lleugera i centrada en la privadesa per generar i personalitzar codis QR per a text, URL, adreces electròniques i números de telèfon. Tot es calcula al 100% al client sense telemetria.",
+      "features": [
+        "Processat localment al navegador — zero seguiment",
+        "Admet Text, URL, correus mailto: i telèfons tel:",
+        "Previsualització instantània en temps real a cada pulsació",
+        "Baixada en un clic en PNG d'alta resolució",
+        "Compatibilitat neta amb tema dual (Fosc i Clar)"
+      ],
+      "howTo": [
+        "Selecciona el tipus de contingut: Text, URL, Correu electrònic o Telèfon.",
+        "Introdueix el text o l'enllaç al llenç d'entrada.",
+        "Comprova la previsualització en directe del codi QR a la dreta.",
+        "Fes clic a Baixa PNG per desar el codi a l'instant."
+      ],
+      "faqs": [
+        {
+          "id": "faq-privacy",
+          "question": "Aquest Generador QR envia les meves dades a un servidor?",
+          "answer": "No. Tot el procés de generació de QR passa al 100% al client dins el navegador. Cap text, enllaç, correu ni telèfon surt mai del dispositiu."
+        },
+        {
+          "id": "faq-formats",
+          "question": "Quins tipus de contingut són compatibles?",
+          "answer": "Pots generar codis QR per a text pla, URL de llocs web, adreces electròniques RFC 5322 (mailto:) i números de telèfon internacionals (tel:)."
+        },
+        {
+          "id": "faq-commercial",
+          "question": "Puc utilitzar els codis QR generats per a projectes comercials i impresos?",
+          "answer": "Sí! Els codis QR generats són completament gratuïts i lliures per a ús personal o comercial."
+        }
+      ]
+    },
+    "barcode-generator": {
+      "name": "Generador de Codis de Barres",
+      "shortDescription": "Genera codis de barres 1D i 2D conformes als estàndards localment al navegador amb exportació vectorial.",
+      "hubDescription": "Genera codis de barres 1D i 2D conformes als estàndards localment al navegador.",
+      "description": "Crea codis de barres conformes per a comerç al detall, logística i indústria. Calcula dígits de control automàticament, personalitza dimensions, colors i text llegible i exporta fitxers PNG, SVG o PDF nítids íntegrament al navegador.",
+      "about": "Un codi de barres és una representació òptica llegible per màquina mitjançant barres paral·leles o matrius bidimensionals. Aquest generador admet simbologies estàndard de comerç, indústria i logística incloent Code 128, EAN-13, UPC-A, UPC-E, EAN-8, ISBN-13, Code 39, Code 93, ITF-14, Interleaved 2 of 5 i Codabar, a més de codis temporals amb caducitat.\n\nEls codis de barres estàndard i lots es processen al 100% a la memòria del navegador: cap dada surt del dispositiu. Els codis temporals desen les dades de verificació xifrades als servidors d'Acklet fins a la caducitat, moment en què s'esborren permanentment.",
+      "features": [
+        "Admet 11 simbologies estàndard de comerç, logística i indústria",
+        "Càlcul automàtic de mòdul-10 GS1 i dígit de control amb validació",
+        "Dimensionament basat en estàndards amb controls en mil·límetres, polzades i ampliació",
+        "Colors personalitzables de barres i fons amb validació de contrast integrada",
+        "Format de text llegible per humans, controls de font i agrupació estàndard de dígits",
+        "Exportació SVG sense pèrdua, PNG a 300 DPI, PDF vectorial i còpia d'imatge al porta-retalls",
+        "Historial local amb recuperació ràpida i enllaços de paràmetres compartibles",
+        "Zero peticions al servidor, zero telemetria i privadesa 100% preparada per a ús fora de línia"
+      ],
+      "howTo": [
+        "Tria la simbologia de destinació des del selector agrupat per format.",
+        "Introdueix el valor de dades o el codi numèric al camp de valor.",
+        "Ajusta la mida, els colors, la zona silenciosa o les opcions de text a la pestanya personalitza.",
+        "Baixa el codi de barres en PNG, SVG vectorial o PDF llest per imprimir."
+      ],
+      "faqs": [
+        {
+          "id": "faq-format-choice",
+          "question": "Quin format hauria d'utilitzar?",
+          "answer": "Per a productes minoristes venuts a Amèrica del Nord, utilitza UPC-A. Per a articles venuts a Europa i internacionalment, utilitza EAN-13. Per a llibres, utilitza ISBN-13. Per a caixes d'enviament i embalatge logístic, utilitza ITF-14 o Code 128. Per a inventari general, seguiment intern i dades alfanumèriques, utilitza Code 128."
+        },
+        {
+          "id": "faq-ean-vs-upc",
+          "question": "Quina diferència hi ha entre EAN-13 i UPC-A?",
+          "answer": "UPC-A consta de 12 dígits numèrics i s'utilitza principalment als Estats Units i al Canadà. EAN-13 consta de 13 dígits numèrics i és l'estàndard minorista mundial. Un codi UPC-A equival funcionalment a un EAN-13 amb un zero inicial."
+        },
+        {
+          "id": "faq-gs1-prefix",
+          "question": "He de registrar números per a productes venuts en botigues?",
+          "answer": "Sí. Si penses vendre mercaderia física a través de comerços o supermercats, has d'obtenir un prefix d'empresa oficial de GS1 (gs1.org). Per a seguiment intern, inventari de magatzem tancat o carnets de soci, pots utilitzar qualsevol seqüència vàlida sense registre."
+        },
+        {
+          "id": "faq-check-digit",
+          "question": "Què és un dígit de control?",
+          "answer": "Un dígit de control és l'últim dígit d'un codi de barres calculat amb una fórmula aritmètica (com GS1 mòdul 10) a partir dels dígits anteriors. Evita lectures errònies en codis malmesos o incomplets validant-ne la integritat matemàtica."
+        },
+        {
+          "id": "faq-scanning-issues",
+          "question": "Per què no s'escaneja el meu codi de barres?",
+          "answer": "Les causes habituals inclouen marges silenciosos insuficients al voltant de les barres, baix contrast cromàtic (com barres clares sobre fons fosc), impressió per sota de la mida física mínima recomanada o caràcters no vàlids per a la simbologia seleccionada."
+        },
+        {
+          "id": "faq-print-size",
+          "question": "A quina mida hauria d'imprimir?",
+          "answer": "Per a codis minoristes EAN-13 i UPC-A, l'amplada nominal estàndard al 100% és d'aproximadament 37,29 mm (1,47 polzades) per 25,93 mm (1,02 polzades) d'alçada. Les especificacions GS1 permeten ampliacions entre el 80% i el 200%. Per a etiquetes d'enviament, mides més grans garanteixen una lectura fiable a distància."
+        },
+        {
+          "id": "faq-colors",
+          "question": "Puc fer servir colors?",
+          "answer": "La majoria dels escàners òptics fan servir làsers de llum vermella o sensors vermells. Les barres fosques (negre, blau fosc, verd fosc) sobre fons clars (blanc, groc pàl·lid) s'escanegen de manera fiable. No facis servir mai barres vermelles o taronges i evita barres clares sobre fons fosc."
+        },
+        {
+          "id": "faq-bulk",
+          "question": "En puc generar molts alhora?",
+          "answer": "La Fase 1 se centra en generar i personalitzar codis individuals d'alta fidelitat. La generació per lots, numeració seqüencial i càrrega CSV estan programades per a la Fase 2."
+        },
+        {
+          "id": "faq-privacy",
+          "question": "Es desen les meves dades?",
+          "answer": "Els codis de barres estàndard es generen íntegrament al navegador; no s'envien números ni valors a cap servidor. Quan crees un codi Temporal, el registre de verificació es desa xifrat a Acklet fins a la data de caducitat escollida i després s'elimina automàticament."
+        },
+        {
+          "id": "faq-barcode-vs-qr",
+          "question": "Quina diferència hi ha entre un codi de barres i un codi QR?",
+          "answer": "Els codis de barres lineals 1D tradicionals contenen entre 1 i 80 caràcters alfanumèrics en barres verticals i són ideals per a consultes ràpides i inventari. Els codis QR 2D emmagatzemen milers de caràcters en una graella quadrada, admetent URLs, targetes de contacte i escaneig mòbil des de qualsevol angle."
+        }
+      ]
+    },
+    "datalens": {
+      "name": "DataLens",
+      "shortDescription": "Banc de treball multiformat per a dades estructurades per formatar, inspeccionar, validar, comparar i visualitzar JSON, YAML, XML i més.",
+      "hubDescription": "Formata, inspecciona, valida i compara dades JSON, YAML, XML i CSV.",
+      "description": "Neteja càrregues desordenades, valida sintaxi amb indicadors d'error per línia, compara documents amb diffs dividits o unificats, aplana dades jeràrquiques en taules, explora arbres AST interactius i genera models de contracte de tipus en 9 llenguatges de programació.\n\nDataLens funciona amb JSON, YAML, XML, CSV, TOML i ordres cURL, amb conversions en viu i reparació automàtica d'errors comuns.",
+      "about": "DataLens és un banc de treball ràpid i pensat per al teclat per formatar, validar, inspeccionar, comparar i transformar JSON, YAML, XML, CSV, TOML i cURL sense cap transmissió al servidor.\n\nTot l'anàlisi, validació AST, aplanament d'esquemes, renderització de grafs i comparació s'executa estrictament a la memòria local del navegador per a una privadesa total.",
+      "features": [
+        "Execució fora de línia al 100% al client — zero transmissió al servidor",
+        "Compatibilitat multiformat per a JSON, YAML, XML, CSV, TOML i cURL",
+        "Formatació instantània, minificació, ordenació de claus, escapat/desescapat i reparació",
+        "Visualitzador interactiu d'arbres AST amb cerca de nodes i eines de còpia",
+        "Vista tabular aplanada amb columnes ordenables i exportació CSV/HTML",
+        "Motor avançat de diff dividit i unificat amb tokenització per paraules",
+        "Generador de codi de contractes de tipus en 9 llenguatges (TypeScript, Python, Go, Rust, Java, etc.)"
+      ],
+      "howTo": [
+        "Enganxa JSON, YAML, XML, CSV, TOML o cURL en brut a l'editor.",
+        "Fes clic a Formata o utilitza les eines de transformació secundàries.",
+        "Inspecciona les dades a les vistes Arbre, Taula, Graf, Estadístiques o CodeGen.",
+        "Canvia a Compara i Diff per revisar els canvis entre dues càrregues."
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "Es transmeten o desen remotament les meves dades?",
+          "answer": "No. Tota anàlisi, validació, transformació i comparació s'executa estrictament a la memòria local del navegador."
+        },
+        {
+          "id": "formats",
+          "question": "Quins formats de dades són compatibles?",
+          "answer": "DataLens analitza nativament i converteix entre JSON, YAML, XML, CSV, TOML i ordres cURL."
+        }
+      ]
+    },
+    "color-studio": {
+      "name": "Color Studio",
+      "shortDescription": "Suite unificada de color: selector avançat, extractor d'imatge, generador de degradats, verificador WCAG, generador de paletes i simulador de visió.",
+      "hubDescription": "Sis eines locals de color per a selecció, paletes, degradats i WCAG.",
+      "description": "Dissenya, extreu, prova i exporta sistemes de color accessibles sense pujar res al servidor. Inclou Selector Avançat, Extractor d'Imatge, Generador de Degradats CSS, Verificador de Contrast WCAG, Generador de Paletes Harmòniques i Simulador de Daltonisme.",
+      "about": "Acklet Color Studio reuneix sis eines essencials de color en una estació creativa cohesiva dins el navegador.\n\nConverteix formats en temps real entre HEX, RGB, HSL, HSV i CMYK; mostra colors dominants d'imatges; compon degradats CSS suaus de múltiples parades; audita accessibilitat segons WCAG 2.1; sintetitza paletes harmòniques i simula vuit deficiències de visió cromàtica — tot processat al 100% localment al navegador.",
+      "features": [
+        "Selector de color avançat amb llenç d'espectre 2D, controls de to i alfa",
+        "Conversió en temps real entre formats HEX, RGB, HSL, HSV i CMYK",
+        "Extracció de colors d'imatges al navegador via canvas HTML5 amb lupa interactiva",
+        "Generador interactiu de degradats CSS amb dial d'angle i parades arrossegables",
+        "Verificador de contrast WCAG 2.1 AA i AAA amb ajust intel·ligent de lluminositat",
+        "Generador de paletes harmòniques (Anàloga, Complementària, Triàdica, Tetràdica)",
+        "Simulació de daltonisme per a les 8 deficiències amb matrius de Brettel i Vienot",
+        "Execució 100% privada en memòria al client sense cap seguiment"
+      ],
+      "howTo": [
+        "Selecciona un mòdul des de la barra de navegació superior o el selector segmentat.",
+        "Tria, extreu o genera colors mitjançant els controls interactius.",
+        "Fes clic a qualsevol mostra de color per copiar-ne el valor en HEX, RGB o HSL.",
+        "Comparteix colors entre mòduls amb un clic per provar contrastos o generar degradats."
+      ],
+      "faqs": [
+        {
+          "id": "faq-privacy",
+          "question": "S'envien les meves imatges pujades o colors a un servidor?",
+          "answer": "No. Tot a Color Studio s'executa íntegrament al dispositiu dins la memòria del navegador. Les imatges es descodifiquen localment en un llenç HTML5 i no surten mai de l'ordinador."
+        },
+        {
+          "id": "faq-wcag",
+          "question": "Quines ràtios de contrast calen per a l'accessibilitat?",
+          "answer": "WCAG 2.1 requereix una ràtio mínima de 4,5:1 per a text normal i 3:1 per a text gran (18pt o 14pt negreta) per complir el Nivell AA. El Nivell AAA requereix 7:1 per a text normal i 4,5:1 per a text gran."
+        },
+        {
+          "id": "faq-sharing",
+          "question": "Puc transferir colors entre els diferents mòduls?",
+          "answer": "Sí. Cada mostra inclou botons d'acció ràpida per enviar aquell color a l'instant al Verificador de Contrast, Generador de Degradats, Generador de Paletes o Selector de Color."
+        }
+      ]
+    },
+    "device-studio": {
+      "name": "Device Studio",
+      "shortDescription": "Suite unificada de diagnòstic al navegador: càmera web, micròfon, altaveus, velocitat d'internet, IP pública i pantalla compartida.",
+      "hubDescription": "Prova càmera web, micròfon, altaveus, velocitat d'internet, IP pública i pantalla.",
+      "description": "Prova, calibra i diagnostica la càmera, el micròfon, la sortida d'àudio, la velocitat d'internet, la IP pública i la compartició de pantalla sense seguiment de servidor. Inclou 6 mòduls de prova independents, auditoria per a reunions, puntuació i informes.",
+      "about": "Acklet Device Studio reuneix sis eines essencials de diagnòstic en una estació de proves de maquinari i xarxa al navegador.\n\nProva i calibra la càmera web amb detecció en viu de resolució i FPS; comprova la sensibilitat del micròfon amb decibelímetre, oscil·loscopi i retorn de 5 segons; verifica els canals estèreo d'altaveus i auriculars, escombrats de freqüència i soroll; mesura baixada, pujada, ping i jitter en temps real; inspecciona IP pública, ISP i seguretat WebRTC; i comprova la compartició de pantalla — tot processat al 100% localment sense seguiment.",
+      "features": [
+        "Prova de càmera web en viu amb detecció de resolució (4K/1080p/720p/VGA), mesurador d'FPS, anàlisi de brillantor i captura d'instantànies",
+        "Analitzador de micròfon en temps real amb mesurador de decibels (dBFS), oscil·loscopi d'àudio, espectre FFT i reproducció loopback de 5s",
+        "Suite de diagnòstic d'altaveus i auriculars amb aïllament estèreo esquerre/dret, escombrats 20Hz-20kHz i generadors de soroll",
+        "Prova precisa de velocitat d'internet al navegador mesurant baixada, pujada, latència ping i jitter",
+        "Verificador d'IP pública i xarxa que mostra IPv4/IPv6, ISP, ASN, geolocalització, comprovació de fuites LAN i detalls de xarxa",
+        "Diagnòstic de pantalla compartida que verifica selecció de superfície, resolució de captura, FPS en viu i àudio del sistema",
+        "Prova de Preparació per a Reunions en 1 clic que verifica salut audiovisual i de xarxa per a Zoom, Google Meet i Microsoft Teams",
+        "Garantia de privadesa al 100% al client amb zero dades de vídeo, àudio o gravació transmeses a servidors externs"
+      ],
+      "howTo": [
+        "Selecciona un mòdul de maquinari o xarxa des de les pestanyes superiors o les targetes inicials.",
+        "Concedeix els permisos del navegador quan se't demanin per a Càmera, Micròfon o Compartició de pantalla.",
+        "Segueix les indicacions de prova en directe per comprovar la resposta del maquinari, nivells de volum o velocitats de xarxa.",
+        "Executa la Prova de Preparació per a Reunions abans de videoconferències importants per a una comprovació completa."
+      ],
+      "faqs": [
+        {
+          "id": "faq-privacy",
+          "question": "Es desen o envien a un servidor el vídeo de la càmera o l'àudio del micròfon?",
+          "answer": "No. Tot a Device Studio s'executa íntegrament dins l'entorn aïllat del navegador. Cap fotograma de vídeo, gravació d'àudio ni captura de pantalla es transmet mai a cap servidor ni tercer."
+        },
+        {
+          "id": "faq-permissions",
+          "question": "Per què demana el navegador permisos per a càmera, micròfon o pantalla compartida?",
+          "answer": "Els navegadors web requereixen permís explícit de l'usuari abans de permetre que les pàgines web accedeixin a maquinari físic o capturin la pantalla. Pots revocar aquests permisos en qualsevol moment a la barra d'adreces."
+        },
+        {
+          "id": "faq-speed-accuracy",
+          "question": "Com de precisa és la prova de velocitat d'internet al navegador?",
+          "answer": "La prova mesura el rendiment sostingut i el temps d'anada i tornada (RTT) mitjançant transmissió HTTPS estàndard contra servidors CDN globals d'alta capacitat, oferint mesures reals sense Flash ni connectors externs."
+        },
+        {
+          "id": "faq-loopback",
+          "question": "Què és la prova loopback del micròfon?",
+          "answer": "La prova loopback enregistra una mostra de 5 segons de la teva veu i te la reprodueix pels altaveus o auriculars. Així sents exactament com et senten la resta de participants en una videotrucada."
+        }
+      ]
+    },
+    "temp-email": {
+      "name": "Correu Temporal",
+      "shortDescription": "Genera bústies de correu temporals d'un sol ús, rep missatges en temps real i extreu automàticament codis OTP i enllaços de verificació.",
+      "hubDescription": "Crea bústies temporals d'un sol ús i extreu OTP en temps real.",
+      "description": "Genera a l'instant adreces de correu temporals, rep missatges en temps real amb actualització automàtica intel·ligent i extreu automàticament codis OTP de verificació i enllaços de confirmació amb còpia en un clic.\n\nGestiona múltiples bústies d'un sol ús simultàniament, comparteix-les entre dispositius amb codis QR i llegeix correus HTML amb seguretat i protecció contra rastreig. Sense registre.",
+      "about": "Correu Temporal és un servei privat de bústia d'un sol ús impulsat per l'API de Mail.tm. Proporciona bústies anònimes instantànies per rebre correus d'activació, codis de verificació i contrasenyes d'un sol ús sense exposar el teu correu personal ni rebre brossa.\n\nTots els missatges i bústies són efímers i caduquen automàticament, protegint la teva privadesa durant registres i proves.",
+      "features": [
+        "Creació instantània de correu temporal en carregar la pàgina",
+        "Impulsat per la infraestructura pública i l'API de Mail.tm",
+        "Safata d'entrada en directe amb actualització automàtica configurable (5s, 10s, 15s, 30s o manual)",
+        "Extractor intel·ligent d'OTP que detecta codis de 4 a 8 dígits amb còpia en 1 clic",
+        "Detector automàtic d'enllaços de verificació amb accés directe a la confirmació",
+        "Renderització HTML segura en entorn aïllat amb prevenció de fuites CSS",
+        "Protecció contra el seguiment que bloqueja píxels espia remots",
+        "Múltiples bústies temporals simultànies amb canvi ràpid",
+        "Compartició per codi QR per veure la mateixa safata en dispositius mòbils",
+        "Cerca i filtratge instantanis per remitent, assumpte, OTP i adjunts",
+        "Compatibilitat d'alt contrast en tema dual (Fosc i Clar) segons WCAG AA",
+        "Disseny mòbil adaptatiu amb visor de missatges dedicat"
+      ],
+      "howTo": [
+        "Copia la teva adreça de correu temporal generada amb un clic.",
+        "Utilitza l'adreça en registrar-te a qualsevol web o provar fluxos de correu.",
+        "Espera uns segons que el missatge entrant aparegui a la safata en directe.",
+        "Fes clic al correu per veure'n el contingut o copia el codi OTP destacat immediatament.",
+        "Quan acabis, canvia de bústia, modifica l'adreça o elimina la bústia completament."
+      ],
+      "faqs": [
+        {
+          "id": "faq-what-is-temp-email",
+          "question": "Què és una adreça de correu temporal?",
+          "answer": "Una adreça de correu temporal (d'un sol ús) és una bústia provisional creada per rebre correus sense exposar la teva adreça personal real. Protegeix la safata principal contra correu brossa, llistes publicitàries i filtracions de dades."
+        },
+        {
+          "id": "faq-how-long-active",
+          "question": "Quant de temps duren les adreces temporals?",
+          "answer": "Les bústies i missatges temporals són efímers. Mentre estiguin actius a la sessió del navegador romanen accessibles i s'actualitzen automàticament. Mail.tm conserva els missatges temporalment abans de caducar i esborrar-se; no estan pensats per a emmagatzematge permanent."
+        },
+        {
+          "id": "faq-can-i-send-email",
+          "question": "Puc enviar correus des d'aquesta adreça temporal?",
+          "answer": "No. Per prevenir correu brossa i usos abusius, Mail.tm i Acklet només admeten rebre missatges entrants. No pots enviar missatges sortints."
+        },
+        {
+          "id": "faq-otp-detection",
+          "question": "Com funciona l'Extractor Intel·ligent d'OTP?",
+          "answer": "Quan arriba un correu, el nostre analitzador local examina l'assumpte, el text pla i el cos HTML cercant codis de verificació, PINs i contrasenyes d'un sol ús. Si en troba cap, destaca el codi en un bàner amb botó per copiar en un clic."
+        },
+        {
+          "id": "faq-privacy-security",
+          "question": "És privat i segur aquest servei de correu temporal?",
+          "answer": "Sí. No demanem comptes, contrasenyes ni dades personals. Els píxels de seguiment i balises externes es bloquegen per defecte. Tanmateix, com que els dominis temporals són públics i efímers, no l'utilitzis mai per a comptes financers, bancaris o oficials sensibles."
+        },
+        {
+          "id": "faq-multiple-inboxes",
+          "question": "Puc gestionar més d'un correu temporal alhora?",
+          "answer": "Sí! Pots generar fins a 5 bústies temporals simultànies i canviar entre elles mitjançant el selector de bústies a la part superior de l'eina."
+        }
+      ]
+    },
+    "file-converter": {
+      "name": "Convertidor de Fitxers",
+      "shortDescription": "Converteix documents, fulls de càlcul, presentacions i fitxers amb fidelitat, comprovació d'estructura i privadesa.",
+      "hubDescription": "Converteix documents, fulls de càlcul, presentacions i fitxers en privat.",
+      "description": "Puja fins a 20 documents, inspecciona elements estructurals, configura fidelitat de disseny i intervals de pàgines, i baixa fitxers individuals o un arxiu ZIP unificat sense marques d'aigua.",
+      "about": "El Convertidor de Fitxers ofereix transformació multiformat per lots entre DOCX, XLSX, PDF i formats populars.\n\nInclou inspecció profunda d'estructura, perfils de fidelitat de format, suport d'OCR i neteja automàtica programada.",
+      "features": [
+        "Converteix fins a 20 documents simultàniament amb cua per lots",
+        "La comprovació d'estructura detecta encapçalaments, taules, columnes i gràfics incrustats",
+        "Perfils de fidelitat de format: Text editable, Flux equilibrat i Disseny exacte",
+        "Conversió selectiva d'intervals de pàgines (p. ex., 1-3, 5)",
+        "Generació d'un únic arxiu ZIP o baixades individuals de documents",
+        "Suprimit automàticament després d'1 hora sense seguiment ni marques d'aigua"
+      ],
+      "howTo": [
+        "Tria o deixa anar fins a 20 documents a la zona de càrrega.",
+        "Selecciona el format de destinació, la fidelitat de disseny i intervals de pàgines opcionals.",
+        "Fes clic a Converteix per processar els fitxers de forma asíncrona i baixa'ls quan estiguin llestos."
+      ],
+      "faqs": [
+        {
+          "id": "formats",
+          "question": "Quins formats són compatibles?",
+          "answer": "Microsoft Word (.docx, .doc), Excel (.xlsx, .xls, .csv), PowerPoint (.pptx, .ppt), OpenDocument (.odt, .ods, .odp), Text pla (.txt) i sortida en PDF."
+        },
+        {
+          "id": "structure-check",
+          "question": "Què és la funció Comprovació d'estructura?",
+          "answer": "La Comprovació d'estructura inspecciona automàticament el document per detectar títols, taules, columnes i gràfics, mostrant-los com a etiquetes visuals informatives abans de la conversió."
+        },
+        {
+          "id": "retention",
+          "question": "Quant temps es conserven els fitxers pujats?",
+          "answer": "Tots els fitxers pujats i els resultats convertits se suprimeixen automàticament del servidor després d'1 hora."
+        }
+      ]
+    },
+    "url-shortener": {
+      "name": "Escurçador d'URL",
+      "shortDescription": "Escurça un enllaç llarg en un de compacte que puguis compartir.",
+      "hubDescription": "Escurça un enllaç llarg en una URL compacta per compartir.",
+      "description": "Escurça enllaços llargs en URL compactes amb àlies opcionals i dates de caducitat. Pots establir períodes de validesa, previsualitzar destinacions i consultar clics totals sense crear un compte.\n\nTots els enllaços es gestionen directament al navegador sense seguiment ni galetes.",
+      "about": "L'Escurçador d'URL transforma enllaços en adreces compactes. Admet àlies personalitzats, dates de caducitat, previsualització d'enllaços i generació de codis QR.\n\nEls enllaços redirigeixen directament a la seva destinació i es poden inspeccionar abans de visitar-los afegint un signe més (+).",
+      "features": [
+        "Funciona al navegador amb gestió per dispositiu",
+        "Codis curts Base62 (6-7 caràcters)",
+        "Àlies personalitzats amb comprovació de disponibilitat",
+        "Caducitats predefinides (7 dies, 30 dies, 1 any o mai)",
+        "Pàgina de previsualització afegint un signe més (+)",
+        "Generació de codi QR per a enllaços escurçats",
+        "Validació de l'enllaç de destinació",
+        "No cal compte ni registre"
+      ],
+      "howTo": [
+        "Enganxa un enllaç al camp d'entrada.",
+        "Opcionalment defineix un àlies o una data de caducitat.",
+        "Selecciona Escurça.",
+        "Copia l'enllaç escurçat o genera un codi QR."
+      ],
+      "faqs": [
+        {
+          "id": "faq-tracking",
+          "question": "Es fa seguiment dels clics?",
+          "answer": "Només es registra el recompte total de clics. No s'emmagatzemen adreces IP, identificadors d'usuari ni galetes."
+        },
+        {
+          "id": "faq-alias",
+          "question": "Puc triar un àlies personalitzat?",
+          "answer": "Sí. Els àlies poden tenir de 3 a 30 caràcters fent servir lletres, números, guions i guions baixos."
+        },
+        {
+          "id": "faq-expiry",
+          "question": "Quant de temps romanen actius els enllaços?",
+          "answer": "Els enllaços es poden configurar perquè caduquin després de 7 dies, 30 dies, 1 any o mai. Un cop caducats, deixen de redirigir."
+        },
+        {
+          "id": "faq-preview",
+          "question": "Què és la pàgina de previsualització?",
+          "answer": "Afegeix un signe més (+) a qualsevol enllaç escurçat per veure l'adreça de destinació, comprovacions de seguretat i recompte de clics abans de visitar-lo."
+        },
+        {
+          "id": "faq-qr",
+          "question": "Puc generar un codi QR per a un enllaç escurçat?",
+          "answer": "Sí. Selecciona Crea QR en qualsevol enllaç escurçat per obrir-lo al Generador QR."
+        }
+      ]
+    },
+    "watermark-remover": {
+      "name": "Eliminador de Marques d'Aigua",
+      "shortDescription": "Elimina marques d'aigua, logotips, segells i superposicions no desitjades d'imatges amb inpainting d'IA.",
+      "hubDescription": "Elimina marques d'aigua, logotips i segells d'imatges localment.",
+      "description": "Neteja imatges amb marca d'aigua amb detecció automàtica d'IA o selecció manual precisa amb pinzell i rectangle. L'Eliminador de Marques d'Aigua analitza els patrons del voltant i reconstrueix el fons de manera natural.\n\nInspecciona els resultats amb el control lliscant Abans/Després i baixa la imatge neta en dimensions originals en format PNG, JPG o WebP. Tot s'executa amb seguretat sense retenció persistent d'imatges.",
+      "about": "L'Eliminador de Marques d'Aigua és una utilitat amb IA que detecta i suprimeix marques d'aigua, segells de drets d'autor, text i superposicions de fotos sense pèrdua de qualitat.\n\nMitjançant inpainting per exemplars i reconstrucció multiresolució, omple les zones marcades de manera natural amb textures i colors propers sense alterar la resta.",
+      "features": [
+        "Reconstrucció del fons amb IA mitjançant inpainting per exemplars i síntesi de textures",
+        "Detecció automàtica per a text, segells, logotips i patrons en graella repetitius",
+        "Selecció manual interactiva amb pinzell, radi ajustable i traç suau",
+        "Eina rectangle per marcar ràpidament grans zones amb marca d'aigua",
+        "Control lliscant interactiu Abans i Després per comprovar la qualitat",
+        "Preserva el 100% de les dimensions originals i la nitidesa dels píxels fora de la màscara",
+        "Exportació multiformat en PNG (sense pèrdua), JPG (alta qualitat) i WebP",
+        "Càrrega completa arrossegant i deixant anar, exploració i enganxada des del porta-retalls (⌘V / Ctrl+V)",
+        "Execució 100% efímera al navegador sense retenció remota d'imatges"
+      ],
+      "howTo": [
+        "Puja la teva imatge arrossegant-la, escollint un fitxer o enganxant-la des del porta-retalls.",
+        "Fes servir Detecció automàtica IA o pinta sobre la marca d'aigua amb el Pinzell o Rectangle.",
+        "Fes clic a Elimina la marca d'aigua per executar la reconstrucció de fons amb IA.",
+        "Comprova el resultat amb el control lliscant de comparació Abans/Després.",
+        "Baixa la imatge neta en format PNG, JPG o WebP."
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "Es desen o registren les meves imatges pujades en un servidor?",
+          "answer": "No. Tot el processament i la reconstrucció s'executen de manera efímera a la sessió del navegador. Les teves imatges mai es desen en bases de dades ni es comparteixen amb tercers."
+        },
+        {
+          "id": "formats",
+          "question": "Quins formats d'imatge puc pujar i exportar?",
+          "answer": "Pots pujar imatges JPG, JPEG, PNG i WebP, i exportar la imatge final neta com a PNG, JPG o WebP conservant exactament les dimensions originals."
+        },
+        {
+          "id": "quality",
+          "question": "L'eliminació difumina o degrada la resta de la imatge?",
+          "answer": "No. L'algoritme només modifica els píxels dins la màscara seleccionada. Totes les regions exteriors es conserven amb qualitat original exacta bit a bit."
+        },
+        {
+          "id": "selection",
+          "question": "Puc combinar la detecció automàtica i la selecció manual amb pinzell?",
+          "answer": "Sí! Pots executar la Detecció automàtica IA per ressaltar marques d'aigua i fer servir el Pinzell o Rectangle per afegir o esborrar parts de la màscara abans d'eliminar-la."
+        }
+      ]
+    },
+    "image-converter": {
+      "name": "Convertidor d'Imatges",
+      "shortDescription": "Converteix, comprimeix i redimensiona imatges al navegador sense pujades.",
+      "hubDescription": "Converteix, comprimeix i redimensiona imatges al navegador sense pujades.",
+      "description": "Converteix entre imatges WebP, JPG, PNG, AVIF i SVG amb compressió de qualitat personalitzada i redimensionament directament al navegador.",
+      "about": "El Convertidor d'Imatges et permet convertir, optimitzar i redimensionar imatges directament al navegador sense pujar fitxers a cap servidor extern.",
+      "features": [
+        "Converteix entre JPG, PNG, WebP, AVIF i SVG",
+        "Control lliscant de qualitat personalitzat per a compressió amb pèrdua",
+        "Processament d'imatges per lots",
+        "Processament 100% privat al navegador"
+      ],
+      "howTo": [
+        "Selecciona o deixa anar les teves imatges.",
+        "Tria el format d'imatge de destinació i la qualitat.",
+        "Baixa les imatges convertides individualment o com a arxiu ZIP."
+      ],
+      "faqs": [
+        {
+          "id": "img-privacy",
+          "question": "Es pugen les meves imatges a algun servidor?",
+          "answer": "No. El processament d'imatges s'executa al 100% localment al navegador."
+        }
+      ]
+    },
+    "image-compressor": {
+      "name": "Compressor d'Imatges",
+      "shortDescription": "Comprimeix i optimitza imatges directament al navegador sense pujades al servidor.",
+      "hubDescription": "Comprimeix i optimitza imatges al navegador sense pujades al servidor.",
+      "description": "Comprimeix imatges PNG, JPG, WebP, AVIF i GIF directament al navegador. Configura qualitat global o individual, format de sortida, redimensionament proporcional i retenció de metadades sense enviar dades a servidors externs.",
+      "about": "El Compressor d'Imatges redueix la mida dels fitxers mantenint la claredat visual. Funciona al 100% localment al navegador per a privadesa absoluta, zero latència i resultats verificats sense registre.",
+      "features": [
+        "Càrrega per lots arrossegant fins a 50 imatges simultàniament (màx. 50 MB cadascuna)",
+        "Inspecció de signatures binàries (magic bytes) per evitar fitxers malmesos o disfressats",
+        "Espai de treball interactiu amb miniatures, dimensions i mides de fitxer",
+        "Finestra modal de previsualització completa amb navegació per teclat (Esc, fletxes Esquerra/Dreta)",
+        "Tauler global de compressió: modes Intel·ligent i Personalitzat, qualitat (1-100), format de sortida i redimensionament",
+        "Anul·lacions individuals per imatge amb herència previsible",
+        "Redimensionament proporcional i escalat percentual amb bloqueig de relació d'aspecte",
+        "Control de retenció de metadades (conserva o elimina)",
+        "Processament 100% privat al client sense pujades al servidor",
+        "Interfície d'alt contrast en tema dual conforme als estàndards d'accessibilitat WCAG AA"
+      ],
+      "howTo": [
+        "Arrossega les imatges o fes clic a \"Tria imatges\" per seleccionar fitxers.",
+        "Tria un perfil de compressió o ajusta qualitat, format i dimensions.",
+        "Revisa les imatges pujades a la galeria i personalitza imatges individuals si cal.",
+        "Fes clic a \"Comprimeix-ho tot\" per reduir les imatges sense pujades al servidor.",
+        "Baixa les imatges optimitzades individualment o baixa-les totes en un sol arxiu ZIP."
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "Es pugen les meves imatges a algun servidor?",
+          "answer": "No. Tota validació, inspecció i compressió d'imatges té lloc al 100% localment a la memòria del navegador. Les teves imatges no toquen mai cap servidor extern."
+        },
+        {
+          "id": "quality",
+          "question": "Com aconsegueix el Compressor d'Imatges reduir la mida sense perdre qualitat?",
+          "answer": "Elimina metadades redundants, aplica compressió perceptiva avançada i optimitza la codificació per reduir dràsticament la mida tot mantenint la nitidesa visual."
+        },
+        {
+          "id": "limits",
+          "question": "Quins són els límits de lot i mida de fitxer?",
+          "answer": "Pots comprimir fins a 50 imatges en una sola sessió, amb una mida màxima de 50 MB per fitxer."
+        },
+        {
+          "id": "formats",
+          "question": "Quins formats són compatibles?",
+          "answer": "El Compressor d'Imatges admet PNG, JPG, JPEG, WebP, AVIF, HEIC, GIF i BMP directament al navegador."
+        },
+        {
+          "id": "overrides",
+          "question": "Puc establir paràmetres de compressió diferents per a imatges individuals?",
+          "answer": "Sí. Cada targeta d'imatge et permet anul·lar la qualitat global, el format de destinació i les dimensions independentment."
+        }
+      ]
+    },
+    "passport-photo": {
+      "name": "Redimensionador de Fotos de Passaport i DNI",
+      "shortDescription": "Retalla, redimensiona i comprimeix fotos de passaport o formularis oficials directament al navegador.",
+      "hubDescription": "Retalla, redimensiona i dona format a fotos de passaport i DNI al navegador.",
+      "description": "Prepara fotos de passaport, visat, exàmens, segells i carnets directament al navegador. Inclou més de 34 preajustos (Passaport Índia, UPSC/SSC/NEET, PAN, Segell i Signatura, Passaport EUA i Loteria DV Green Card, Regne Unit, Schengen, Canadà, EAU, Indonèsia, Vietnam/Tailàndia, Turquia, Hong Kong, Bangladesh, Pakistan, Filipines i més) amb retallada de proporció bloquejada, inversió horitzontal, guies facials, fulls d'impressió 4×6, metadades 300 DPI i compressió automàtica de pes.",
+      "about": "El Redimensionador de Fotos de Passaport i DNI t'ajuda a preparar fotos reglamentàries en segons sense pujar res a cap servidor.\n\nSelecciona entre 34 preajustos de país o document (o introdueix mesures personalitzades), centra la cara dins la guia ovalada, ajusta zoom, gir o rotació i exporta un fitxer digital únic o un full imprimible de 4×6 polzades a dimensions exactes i 300 DPI.",
+      "features": [
+        "Processament 100% local al navegador sense pujades al servidor",
+        "34 preajustos integrats per a Índia (Passaport, OCI, PAN, UPSC/SSC/NEET, Segell, Signatura), EUA (Passaport i DV Green Card), Regne Unit, Schengen, Canadà, EAU, Indonèsia, Vietnam, Hong Kong, Turquia, Pakistan, Bangladesh, Filipines, Nigèria, Sud-àfrica i més",
+        "Dimensions personalitzades en mm, cm, polzades o píxels amb preajustos ràpids de DPI (72, 150, 300, 600) i límit màxim de KB personalitzat",
+        "Quadre de retallada interactiu bloquejat amb guia ovalada facial, gir horitzontal, rotació de 90° i avís de baixa resolució",
+        "Generador integrat de full imprimible multi-foto de 4×6 polzades a més de la baixada digital única",
+        "Bucle automàtic de compressió JPEG per complir límits estrictes dels portals oficials",
+        "Incrusta metadades DPI exactes (JFIF i pHYs) als fitxers JPG i PNG exportats"
+      ],
+      "howTo": [
+        "Puja una foto de retrat (JPG, PNG, WebP o HEIC compatible amb el navegador).",
+        "Cerca o tria el preajust del país/document, o configura mides personalitzades.",
+        "Enquadra el rostre amb zoom, rotació o inversió horitzontal fent servir la guia ovalada.",
+        "Fes clic a Següent i baixa el fitxer digital únic o un full imprimible 4×6."
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "Es pugen les meves fotos de passaport a algun servidor?",
+          "answer": "No. Cada pas — càrrega, retallada, redimensionament, mosaic 4×6, incrustació DPI i compressió — s'executa localment al navegador. Les fotos no surten mai del dispositiu."
+        },
+        {
+          "id": "presets",
+          "question": "Quines mides de passaport, visat i formulari s'hi inclouen?",
+          "answer": "S'hi inclouen 34 preajustos integrats entre Índia (Passaport 35×35 mm, OCI 2×2 polz, PAN 25×35 mm, UPSC/SSC/NEET 35×45 mm, Segell 20×25 mm, Signatura 50×20 mm), EUA (Passaport 2×2 polz i DV Green Card 600×600 px), Regne Unit, Schengen, Canadà, EAU, Singapur, Malàisia, Indonèsia, Vietnam/Tailàndia, Filipines, Hong Kong, Xina, Japó, Alemanya, França, Irlanda, Corea del Sud, Aràbia Saudita, Turquia, Pakistan, Bangladesh, Nova Zelanda, Brasil, Nigèria, Sud-àfrica, ID Estàndard i Mida personalitzada."
+        },
+        {
+          "id": "filesize",
+          "question": "Com funciona el límit màxim de mida del fitxer?",
+          "answer": "En exportar com a JPG, l'eina ajusta automàticament la qualitat JPEG per mantenir el fitxer final per sota del límit de KB objectiu conservant tants detalls com sigui possible."
+        },
+        {
+          "id": "dpi",
+          "question": "S'escriuen metadades de 300 DPI dins del fitxer?",
+          "answer": "Sí. Els fitxers JPG exportats inclouen capçaleres JFIF DPI i els fitxers PNG inclouen un bloc de resolució pHYs coincident amb els DPI seleccionats."
+        }
+      ]
+    },
+    "pdf-merge": {
+      "name": "Combina PDF",
+      "shortDescription": "Combina fins a 20 fitxers PDF en l'ordre que triïs.",
+      "hubDescription": "Combina fins a 20 fitxers PDF en l'ordre que triïs.",
+      "description": "Combina fins a 20 fitxers PDF en l'ordre escollit directament al navegador.",
+      "features": [],
+      "howTo": [],
+      "faqs": []
+    },
+    "photo-metadata": {
+      "name": "Visor i Eliminador de Metadades de Fotos",
+      "shortDescription": "Visualitza dades ocultes de càmera, data i ubicació GPS a les fotos i elimina-les sense pèrdua al navegador.",
+      "hubDescription": "Consulta metadades EXIF i GPS ocultes a les fotos i elimina-les localment.",
+      "description": "Inspecciona dades de càmera, exposició, data, programari i ubicació GPS en fotos JPEG, PNG, APNG, WebP, GIF, BMP, SVG, TIFF, AVIF, HEIC, JXL, ICO i Camera RAW al navegador i esborra metadades sense pèrdua.",
+      "about": "El Visor i Eliminador de Metadades de Fotos et permet inspeccionar dades ocultes EXIF, XMP, IPTC i comentaris dins fitxers JPEG, PNG, APNG, WebP, GIF, BMP, SVG, TIFF, AVIF, HEIC, JPEG XL, ICO i Camera RAW i suprimir-les netament sense recodificar els píxels.\n\nTot s'executa al 100% localment al navegador. Els fitxers originals no es pugen ni modifiquen mai, i les baixades netejades es tornen a verificar automàticament.",
+      "features": [
+        "Càrrega arrossegant i múltiple per a JPEG, PNG, APNG, WebP, GIF, BMP, SVG, TIFF, AVIF, HEIC, JXL, ICO i Camera RAW (DNG, CR2, CR3, NEF, ARW, RAF, ORF, RW2, PEF, SRW) fins a 100 MB cadascun",
+        "Agrupació clara de metadades: Càmera i Dispositiu, Exposició, Data i Hora, Info de la Imatge, Ubicació, Programari i Altres",
+        "Detecció automàtica d'ubicació GPS amb latitud, longitud, altitud, alerta d'avís i enllaç a OpenStreetMap",
+        "Taula tècnica cercable de totes les etiquetes per inspeccionar detalls en brut d'EXIF, XMP, IPTC i blocs",
+        "Eliminació sense pèrdua de segments de metadades sense recodificar píxels (més exportació opcional de previsualització JPEG neta per a RAW)",
+        "Tria entre \"Elimina totes les metadades\" o \"Elimina només la ubicació\"",
+        "Opció per conservar el perfil de color ICC i l'orientació",
+        "Verificació automàtica posterior a la neteja abans d'oferir baixada individual o per lots en ZIP"
+      ],
+      "howTo": [
+        "Arrossega fotos (JPEG, PNG, WebP, GIF, SVG, TIFF, AVIF, HEIC, RAW i més) o fes clic a Selecciona fitxers.",
+        "Revisa el resum en llenguatge clar, els avisos d'ubicació o la taula cercable Totes les Etiquetes.",
+        "Tria \"Elimina totes les metadades\" o \"Elimina només la ubicació\" i si vols mantenir el perfil de color i l'orientació.",
+        "Fes clic a Elimina Metadades per verificar i baixar la foto neta o l'arxiu ZIP."
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "Es pugen les meves fotos a algun servidor?",
+          "answer": "No. Tota inspecció de metadades, eliminació de segments, verificació i empaquetat ZIP passen al 100% localment al navegador. Res surt del dispositiu."
+        },
+        {
+          "id": "lossless",
+          "question": "Suprimir les metadades redueix la qualitat de la imatge?",
+          "answer": "No. Per defecte, segments, blocs, caixes i etiquetes s'eliminen directament a nivell binari sense descodificar ni recodificar els píxels de la imatge."
+        },
+        {
+          "id": "verification",
+          "question": "Com sé que les metadades han desaparegut de debò?",
+          "answer": "Després de netejar cada fitxer, l'eina torna a llegir automàticament el fitxer generat des de zero per confirmar que no hi queda cap etiqueta EXIF, XMP, IPTC o GPS abans de permetre'n la baixada."
+        },
+        {
+          "id": "formats",
+          "question": "Quins formats d'imatge i mides de fitxer s'admeten?",
+          "answer": "S'admeten JPEG, PNG, APNG, WebP, GIF, BMP, SVG, TIFF, AVIF, HEIC/HEIF, JPEG XL (JXL), ICO/CUR i Camera RAW (DNG, CR2, CR3, NEF, ARW, RAF, ORF, RW2, PEF, SRW) de fins a 100 MB per fitxer."
+        }
+      ]
+    },
+    "pdf-split": {
+      "name": "Divideix PDF",
+      "shortDescription": "Extreu intervals de pàgines, divideix cada N pàgines o desa cada pàgina per separat.",
+      "hubDescription": "Extreu intervals de pàgines o desa pàgines individuals de PDF netament.",
+      "description": "Extreu intervals de pàgines, divideix cada N pàgines o desa cada pàgina per separat directament al navegador.",
+      "features": [],
+      "howTo": [],
+      "faqs": []
+    },
+    "audio-trimmer": {
+      "name": "Retallador d'Àudio",
+      "shortDescription": "Retalla clips d'àudio en una forma d'ona interactiva i exporta'ls localment al navegador.",
+      "hubDescription": "Retalla clips d'àudio en una forma d'ona interactiva i exporta'ls localment.",
+      "description": "Retalla fitxers d'àudio MP3, WAV, OGG (Vorbis), M4A, AAC, FLAC, AIFF i Opus directament al navegador amb controls interactius d'ona i zero pujades al servidor.",
+      "about": "El Retallador d'Àudio et permet pujar una pista d'àudio, inspeccionar-ne la forma d'ona, arrossegar nanses d'inici i final amb precisió de mil·lisegons, preescoltar la selecció i exportar netament.\n\nTota la descodificació, retallada i codificació funcionen al 100% localment al navegador mitjançant FFmpeg WebAssembly.",
+      "features": [
+        "Càrrega arrossegant i selector per a MP3, WAV, OGG, M4A, AAC, FLAC, AIFF i Opus fins a 100 MB",
+        "Visualització interactiva de la forma d'ona amb wavesurfer.js",
+        "Nanses d'inici i final arrossegables sincronitzades amb camps de temps mm:ss.ms",
+        "Reproducció de previsualització de la regió seleccionada que s'atura exactament al límit final",
+        "Processament 100% al client via ffmpeg.wasm sense pujades al servidor"
+      ],
+      "howTo": [
+        "Selecciona Retalla un clip a la pàgina inicial.",
+        "Deixa anar un fitxer d'àudio o tria'n un del dispositiu.",
+        "Arrossega les nanses d'inici i final a la forma d'ona o introdueix temps exactes mm:ss.ms.",
+        "Fes clic a Retalla i Exporta i baixa el clip retallat (<original>_trimmed.<ext>)."
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "El meu àudio es puja a algun servidor?",
+          "answer": "No. La retallada i codificació s'executen directament al navegador mitjançant FFmpeg WebAssembly."
+        },
+        {
+          "id": "formats",
+          "question": "Quins formats d'entrada i sortida s'admeten?",
+          "answer": "MP3, WAV, OGG (Vorbis), M4A, AAC, FLAC, AIFF i Opus fins a 100 MB."
+        }
+      ]
+    },
+    "pdf-compress": {
+      "name": "Comprimeix PDF",
+      "shortDescription": "Tria un nivell de compressió i consulta la mida abans i després.",
+      "hubDescription": "Redueix la mida de fitxers PDF amb comparació d'abans i després.",
+      "description": "Tria un nivell de compressió i comprova la mida abans i després directament al navegador.",
+      "features": [],
+      "howTo": [],
+      "faqs": []
+    },
+    "audio-converter": {
+      "name": "Convertidor d'Àudio",
+      "shortDescription": "Converteix àudio entre MP3, OGG (Vorbis), Opus, M4A, WAV, FLAC i AIFF en privat al navegador.",
+      "hubDescription": "Converteix àudio entre MP3, OGG, Opus, M4A, WAV, FLAC i AIFF.",
+      "description": "Converteix fitxers d'àudio MP3, WAV, OGG (Vorbis), Opus, M4A, AAC, FLAC i AIFF directament al navegador sense pujades al servidor.",
+      "about": "El Convertidor d'Àudio transforma fitxers d'àudio entre formats populars amb pèrdua i sense pèrdua directament al navegador.\n\nTria taxes de bits de 128, 192 o 320 kbps per a MP3, OGG (Vorbis), Opus i M4A (AAC), o configura profunditat de 16/24 bits i freqüència de mostreig 44,1/48 kHz per a WAV, FLAC, AIFF i M4A (ALAC). Tot funciona localment mitjançant FFmpeg WebAssembly.",
+      "features": [
+        "Càrrega arrossegant i selector per a MP3, WAV, OGG, M4A, AAC, FLAC, AIFF i Opus fins a 100 MB",
+        "Exportació amb pèrdua a MP3, OGG (Vorbis), Opus i M4A (AAC) amb opcions 128 / 192 / 320 kbps",
+        "Exportació sense pèrdua a WAV, FLAC, AIFF i M4A (ALAC) a 16/24 bits i 44,1/48 kHz",
+        "Processament 100% al client via ffmpeg.wasm sense pujades al servidor"
+      ],
+      "howTo": [
+        "Selecciona Àudio a la pàgina inicial.",
+        "Puja un fitxer d'àudio (fins a 100 MB).",
+        "Tria el format de sortida i els paràmetres de qualitat i fes clic a Converteix.",
+        "Baixa el fitxer convertit (<original>_converted.<ext>)."
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "El meu àudio es puja a algun servidor?",
+          "answer": "No. La conversió d'àudio s'executa al 100% localment al navegador amb FFmpeg WebAssembly."
+        },
+        {
+          "id": "formats",
+          "question": "Quins formats de sortida s'admeten?",
+          "answer": "MP3, OGG (Vorbis), Opus, M4A (AAC), WAV, FLAC, AIFF i M4A (ALAC)."
+        }
+      ]
+    },
+    "color-studio/color-picker": {
+      "name": "Selector de Color",
+      "shortDescription": "Tria un color i ajusta'n la brillantor i la transparència.",
+      "hubDescription": "Tria un color i ajusta'n la brillantor i la transparència."
+    },
+    "color-studio/image-extractor": {
+      "name": "Extractor d'Imatge",
+      "shortDescription": "Puja una imatge per extreure'n els colors principals.",
+      "hubDescription": "Puja una imatge per extreure'n els colors principals."
+    },
+    "color-studio/gradient-generator": {
+      "name": "Generador de Degradats",
+      "shortDescription": "Crea degradats CSS lineals, radials i cònics.",
+      "hubDescription": "Crea degradats CSS lineals, radials i cònics."
+    },
+    "color-studio/contrast-checker": {
+      "name": "Verificador de Contrast",
+      "shortDescription": "Comprova el contrast de color i avalua el compliment d'accessibilitat WCAG.",
+      "hubDescription": "Comprova el contrast de color i avalua el compliment d'accessibilitat WCAG."
+    },
+    "color-studio/palette-generator": {
+      "name": "Generador de Paletes",
+      "shortDescription": "Genera paletes de colors fent servir regles d'harmonia del cercle cromàtic.",
+      "hubDescription": "Genera paletes de colors fent servir regles d'harmonia del cercle cromàtic."
+    },
+    "color-studio/vision-simulator": {
+      "name": "Simulador de Visió",
+      "shortDescription": "Simula deficiències en la visió de colors sobre imatges i paletes.",
+      "hubDescription": "Simula deficiències en la visió de colors sobre imatges i paletes."
+    },
+    "device-studio/webcam": {
+      "name": "Prova de Càmera Web",
+      "shortDescription": "Comprova el vídeo de la càmera, la resolució i la il·luminació.",
+      "hubDescription": "Comprova el vídeo de la càmera, la resolució i la il·luminació."
+    },
+    "device-studio/microphone": {
+      "name": "Prova de Micròfon",
+      "shortDescription": "Comprova el nivell d'entrada i la claredat del so del micròfon.",
+      "hubDescription": "Comprova el nivell d'entrada i la claredat del so del micròfon."
+    },
+    "device-studio/speaker": {
+      "name": "Altaveus i Àudio",
+      "shortDescription": "Comprova el so estèreo esquerre i dret i el volum.",
+      "hubDescription": "Comprova el so estèreo esquerre i dret i el volum."
+    },
+    "device-studio/speed": {
+      "name": "Velocitat d'Internet",
+      "shortDescription": "Mesura la velocitat de baixada, la de pujada i el ping.",
+      "hubDescription": "Mesura la velocitat de baixada, la de pujada i el ping."
+    },
+    "device-studio/ip": {
+      "name": "Consulta d'IP Pública",
+      "shortDescription": "Troba la teva adreça IP pública, proveïdor i ubicació.",
+      "hubDescription": "Troba la teva adreça IP pública, proveïdor i ubicació."
+    },
+    "device-studio/screen": {
+      "name": "Pantalla Compartida",
+      "shortDescription": "Prova de compartir la pantalla, finestra o pestanya del navegador.",
+      "hubDescription": "Prova de compartir la pantalla, finestra o pestanya del navegador."
+    },
+    "url-shortener/links": {
+      "name": "Els meus enllaços",
+      "shortDescription": "Consulta i gestiona les teves URL escurçades.",
+      "hubDescription": "Consulta i gestiona les teves URL escurçades."
+    }
+  }
+}

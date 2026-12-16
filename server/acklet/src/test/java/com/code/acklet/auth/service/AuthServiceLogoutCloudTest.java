@@ -78,4 +78,20 @@ class AuthServiceLogoutCloudTest {
         assertNull(cloudTokenStore.getTemporaryTokenRecord("sess-logout", userId, "google"));
         assertNotNull(cloudTokenStore.getPrimaryTokenRecord("sess-logout", userId, "google"));
     }
+
+    @Test
+    void sanitizeReturnUrlRejectsExternalOrMalformedUrlsAndAcceptsRelativePaths() {
+        AuthService authService = new AuthService(
+                userRepository, userProfileRepository, refreshTokenRepository,
+                jwtTokenProvider, userMapper, appProperties, auditLogService, tokenBlacklistService
+        );
+
+        assertEquals("/qr-generator?mode=url#preview", authService.sanitizeReturnUrl("/qr-generator?mode=url#preview"));
+        assertEquals("/", authService.sanitizeReturnUrl(null));
+        assertEquals("/", authService.sanitizeReturnUrl(""));
+        assertEquals("/", authService.sanitizeReturnUrl("https://evil.com/phish"));
+        assertEquals("/", authService.sanitizeReturnUrl("//evil.com/phish"));
+        assertEquals("/", authService.sanitizeReturnUrl("/\\evil.com"));
+        assertEquals("/", authService.sanitizeReturnUrl("qr-generator"));
+    }
 }

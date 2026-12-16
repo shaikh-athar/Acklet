@@ -20,9 +20,10 @@ import { TsIconComponent } from '../components/icon/ts-icon.component';
 import { TsPillTabsComponent, PillTabItem } from '../components/primitive/ts-pill-tabs.component';
 import { TsEmptyStateComponent } from '../components/primitive/ts-empty-state.component';
 import { TsToolTileComponent } from '../components/primitive/ts-tool-tile.component';
-import { TsThemeToggleComponent } from '../components/theme/ts-theme-toggle.component';
+import { TsHeaderUtilityBarComponent } from '../components/topbar/ts-header-utility-bar.component';
 import { ToolCapsuleService } from '../services/tool-capsule.service';
 import { ToolThemeService } from '../services/tool-theme.service';
+import { ToolI18nService } from '../services/tool-i18n.service';
 import { HlmItemImports } from '../helm/item';
 import { HlmBadgeImports } from '../helm/badge';
 import { HlmKbdImports } from '../helm/kbd';
@@ -105,7 +106,7 @@ function expandStudioSubTools(parent: ToolRegistryItem): ToolRegistryItem[] {
     TsPillTabsComponent,
     TsEmptyStateComponent,
     TsToolTileComponent,
-    TsThemeToggleComponent,
+    TsHeaderUtilityBarComponent,
     HlmItemImports,
     HlmBadgeImports,
     HlmKbdImports,
@@ -127,13 +128,13 @@ function expandStudioSubTools(parent: ToolRegistryItem): ToolRegistryItem[] {
           <!-- 1. Page Title & 2. Subtitle + Quick Theme Toggle -->
           <div class="hub-header-top-row">
             <div class="hub-titles">
-              <h1 class="hub-heading">Tools</h1>
+              <h1 class="hub-heading">{{ t('shell.hub.heading', 'Tools') }}</h1>
               <p class="hub-subheading">
-                Simple, private tools for everyday work. No sign-up.
+                {{ t('shell.hub.subheading', 'Simple, private tools for everyday work. No sign-up.') }}
               </p>
             </div>
             <div class="hub-header-actions">
-              <ts-theme-toggle />
+              <ts-header-utility-bar />
             </div>
           </div>
 
@@ -148,11 +149,11 @@ function expandStudioSubTools(parent: ToolRegistryItem): ToolRegistryItem[] {
                 #searchInput
                 hlmInputGroupInput
                 type="text"
-                placeholder="Search tools"
+                [placeholder]="t('shell.hub.searchPlaceholder', 'Search tools')"
                 [ngModel]="searchQuery()"
                 (ngModelChange)="onSearchInput($event)"
                 (keydown.enter)="onSearchSubmit($event)"
-                aria-label="Search tools and operations"
+                [attr.aria-label]="t('shell.hub.searchAria', 'Search tools and operations')"
                 class="hub-search-input no-focus-ring"
               />
 
@@ -162,7 +163,7 @@ function expandStudioSubTools(parent: ToolRegistryItem): ToolRegistryItem[] {
                     type="button"
                     class="hub-clear-btn"
                     (click)="clearSearch()"
-                    aria-label="Clear search"
+                    [attr.aria-label]="t('shell.hub.clearSearch', 'Clear search')"
                   >
                     <ts-icon name="x" [size]="14" />
                   </button>
@@ -174,9 +175,9 @@ function expandStudioSubTools(parent: ToolRegistryItem): ToolRegistryItem[] {
           </div>
 
           @if (debouncedQuery().trim() && operationDecision().matches.length > 0) {
-            <div class="hub-op-suggestions" role="region" aria-label="Matching operations">
+            <div class="hub-op-suggestions" role="region" [attr.aria-label]="t('shell.hub.matchingOperationsAria', 'Matching operations')">
               <span class="hub-op-suggest-label">
-                {{ operationDecision().outcome === 'disambiguate' ? 'Choose matching task:' : 'Direct task:' }}
+                {{ operationDecision().outcome === 'disambiguate' ? t('shell.hub.chooseMatchingTask', 'Choose matching task:') : t('shell.hub.directTask', 'Direct task:') }}
               </span>
               <div class="hub-op-chips">
                 @for (item of operationDecision().matches; track item.operation.id) {
@@ -199,15 +200,15 @@ function expandStudioSubTools(parent: ToolRegistryItem): ToolRegistryItem[] {
               <ts-pill-tabs
                 [tabs]="tabsList()"
                 [activeTabId]="activeTab()"
-                ariaLabel="Filter tools"
+                [ariaLabel]="t('shell.hub.filterToolsAria', 'Filter tools')"
                 (tabChange)="selectTab($event)"
               />
             </div>
             <div class="hub-result-count" aria-hidden="true">
               <span class="hub-count-num">
-                {{ displayedTools().length }}
+                {{ formatNumber(displayedTools().length) }}
               </span>
-              <span>{{ displayedTools().length === 1 ? 'tool' : 'tools' }}</span>
+              <span>{{ pluralWord(displayedTools().length, 'shell.hub.toolCountWord', 'tool', 'tools') }}</span>
             </div>
           </div>
         </div>
@@ -236,21 +237,21 @@ function expandStudioSubTools(parent: ToolRegistryItem): ToolRegistryItem[] {
             @if (activeTab() === 'favorites') {
               <ts-empty-state
                 icon="star"
-                title="No favorites yet"
-                description="Tap the star on any tool to save it here for quick access."
+                [title]="t('shell.hub.emptyFavTitle', 'No favorites yet')"
+                [description]="t('shell.hub.emptyFavDesc', 'Tap the star on any tool to save it here for quick access.')"
               />
             } @else if (activeTab() === 'recent') {
               <ts-empty-state
                 icon="history"
-                title="No recent tools"
-                description="Tools you open will show here."
+                [title]="t('shell.hub.emptyRecentTitle', 'No recent tools')"
+                [description]="t('shell.hub.emptyRecentDesc', 'Tools you open will show here.')"
               />
             } @else {
               <ts-empty-state
                 icon="search"
-                title="No tools found"
-                [description]="searchQuery().trim() ? 'No tools match &quot;' + searchQuery() + '&quot;. Try another search keyword.' : 'No tools available in this category.'"
-                actionLabel="Clear search"
+                [title]="t('shell.hub.emptySearchTitle', 'No tools found')"
+                [description]="getEmptySearchDescription()"
+                [actionLabel]="t('shell.hub.clearSearch', 'Clear search')"
                 (action)="clearAllFilters()"
               />
             }
@@ -301,7 +302,7 @@ function expandStudioSubTools(parent: ToolRegistryItem): ToolRegistryItem[] {
                     <ts-tool-tile
                       [toolId]="tool.slug"
                       [icon]="tool.icon"
-                      [name]="tool.name"
+                      [name]="getToolName(tool)"
                       [category]="tool.category"
                       [size]="46"
                       [active]="hoveredToolSlug() === tool.slug || focusedToolSlug() === tool.slug"
@@ -316,8 +317,8 @@ function expandStudioSubTools(parent: ToolRegistryItem): ToolRegistryItem[] {
                       class="hub-star-btn"
                       [class.is-favorite]="isFavorite(tool.slug)"
                       (click)="toggleFavorite($event, tool.slug)"
-                      [attr.aria-label]="isFavorite(tool.slug) ? 'Remove ' + tool.name + ' from favorites' : 'Add ' + tool.name + ' to favorites'"
-                      title="Toggle favorite"
+                      [attr.aria-label]="isFavorite(tool.slug) ? t('shell.hub.removeFavoriteAria', 'Remove ' + getToolName(tool) + ' from favorites', { name: getToolName(tool) }) : t('shell.hub.addFavoriteAria', 'Add ' + getToolName(tool) + ' to favorites', { name: getToolName(tool) })"
+                      [title]="t('shell.hub.toggleFavoriteTitle', 'Toggle favorite')"
                     >
                       <svg
                         class="hub-star-icon"
@@ -344,7 +345,7 @@ function expandStudioSubTools(parent: ToolRegistryItem): ToolRegistryItem[] {
                 <!-- Component Card Body: Full-Width Title + Clean 1-2 Line Description -->
                 <hlm-item-content>
                   <div class="hub-row-title-line">
-                    <span hlmItemTitle class="hub-tool-name" [innerHTML]="highlightMatch(tool.name)"></span>
+                    <span hlmItemTitle class="hub-tool-name" [innerHTML]="highlightMatch(getToolName(tool))"></span>
                   </div>
                   <p hlmItemDescription class="hub-tool-desc" [innerHTML]="highlightMatch(getToolShortDescription(tool))"></p>
                 </hlm-item-content>
@@ -1181,6 +1182,33 @@ export class HubHomeComponent implements OnInit, OnDestroy {
   private readonly el: ElementRef<HTMLElement>;
   private readonly themeService = inject(ToolThemeService, { optional: true });
   private readonly capsuleService = inject(ToolCapsuleService, { optional: true });
+  readonly i18n = inject(ToolI18nService, { optional: true });
+
+  t(key: string, fallback: string, params?: Record<string, string | number>): string {
+    return this.i18n ? this.i18n.t(key, params) : fallback;
+  }
+
+  getEmptySearchDescription(): string {
+    const q = this.searchQuery().trim();
+    return q
+      ? this.t('shell.hub.emptySearchQueryDesc', `No tools match "${q}". Try another search keyword.`, { query: q })
+      : this.t('shell.hub.emptyCategoryDesc', 'No tools available in this category.');
+  }
+
+  formatNumber(n: number): string {
+    return this.i18n ? this.i18n.formatNumber(n) : String(n);
+  }
+
+  pluralWord(count: number, prefix: string, oneFallback: string, otherFallback: string): string {
+    if (this.i18n) {
+      return this.i18n.plural(count, prefix);
+    }
+    return count === 1 ? oneFallback : otherFallback;
+  }
+
+  getToolName(tool: ToolRegistryItem): string {
+    return this.i18n ? this.i18n.resolveToolName(tool) : tool.name;
+  }
 
   getToolAccent(tool: ToolRegistryItem) {
     let mode: 'dark' | 'light' = 'light';
@@ -1295,16 +1323,17 @@ export class HubHomeComponent implements OnInit, OnDestroy {
 
   // Tab definitions: All | Utilities | Developer | Diagnostics | Design | Security | Studios | Favorites | Recent
   readonly tabsList = computed<PillTabItem[]>(() => {
+    this.i18n?.locale();
     return [
-      { id: 'all', label: 'All' },
-      { id: 'utilities', label: 'Utilities' },
-      { id: 'developer', label: 'Developer' },
-      { id: 'diagnostics', label: 'Diagnostics' },
-      { id: 'design', label: 'Design' },
-      { id: 'security', label: 'Security' },
-      { id: 'studios', label: 'Studios' },
-      { id: 'favorites', label: 'Favorites', count: this.favoriteSlugs().length },
-      { id: 'recent', label: 'Recent', count: this.recentSlugs().length },
+      { id: 'all', label: this.t('shell.categories.all', 'All') },
+      { id: 'utilities', label: this.t('shell.categories.utilities', 'Utilities') },
+      { id: 'developer', label: this.t('shell.categories.developer', 'Developer') },
+      { id: 'diagnostics', label: this.t('shell.categories.diagnostics', 'Diagnostics') },
+      { id: 'design', label: this.t('shell.categories.design', 'Design') },
+      { id: 'security', label: this.t('shell.categories.security', 'Security') },
+      { id: 'studios', label: this.t('shell.categories.studios', 'Studios') },
+      { id: 'favorites', label: this.t('shell.categories.favorites', 'Favorites'), count: this.favoriteSlugs().length },
+      { id: 'recent', label: this.t('shell.categories.recent', 'Recent'), count: this.recentSlugs().length },
     ];
   });
 
@@ -1337,10 +1366,16 @@ export class HubHomeComponent implements OnInit, OnDestroy {
     }
 
     return list.filter(tool => {
+      const localName = this.getToolName(tool).toLowerCase();
+      const localDesc = this.getToolShortDescription(tool).toLowerCase();
+      const localCat = (this.i18n ? this.i18n.resolveCategory(tool.category) : tool.category).toLowerCase();
       return (
         tool.name.toLowerCase().includes(q) ||
         tool.shortDescription.toLowerCase().includes(q) ||
         tool.category.toLowerCase().includes(q) ||
+        localName.includes(q) ||
+        localDesc.includes(q) ||
+        localCat.includes(q) ||
         tool.seo?.keywords?.some(k => k.toLowerCase().includes(q))
       );
     });
@@ -1404,7 +1439,8 @@ export class HubHomeComponent implements OnInit, OnDestroy {
   }
 
   getToolShortDescription(tool: ToolRegistryItem): string {
-    return COMPACT_HUB_DESCRIPTIONS[tool.slug] ?? tool.shortDescription;
+    const fallback = COMPACT_HUB_DESCRIPTIONS[tool.slug] ?? tool.shortDescription;
+    return this.i18n ? this.i18n.resolveToolText(tool.slug, 'hubDescription', fallback) : fallback;
   }
 
   // Keyboard Navigation: '/' to focus search, 'Escape' to clear

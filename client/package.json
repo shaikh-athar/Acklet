@@ -9,6 +9,7 @@
     "test": "ng test",
     "check:scope": "node ../scripts/check-surface-scope.mjs",
     "check:glass": "node ../scripts/check-glass.mjs",
+    "check:i18n": "node ../scripts/check-i18n.mjs",
     "generate:sitemap": "node ../scripts/generate-sitemap.mjs",
     "prerender:operations": "node ../scripts/prerender-operations.mjs"
   },

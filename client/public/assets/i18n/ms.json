@@ -1,0 +1,2438 @@
+{
+  "shell": {
+    "nav": {
+      "tool": "Alat",
+      "about": "Perihal",
+      "howToUse": "Cara guna",
+      "faq": "Soalan Lazim",
+      "related": "Berkaitan",
+      "signIn": "Log masuk",
+      "menu": "Menu",
+      "toolsSuffix": "Alatan"
+    },
+    "drawer": {
+      "saveTool": "Simpan alat",
+      "saved": "Disimpan",
+      "savedOnDevice": "Disimpan pada peranti ini",
+      "manage": "Urus ({{count}})",
+      "savedToolsTitle": "Alat disimpan",
+      "savedToolsDesc": "Alat ditanda buku pada peranti ini",
+      "shareTitle": "Kongsi",
+      "shareDesc": "Salin pautan, kod QR atau kongsi halaman",
+      "languagesTitle": "Bahasa",
+      "languagesDesc": "Tukar bahasa halaman ini",
+      "feedbackTitle": "Maklum balas",
+      "feedbackDescTool": "Maklum balas pantas langkah demi langkah",
+      "feedbackDescApp": "Maklum balas mengenai Acklet",
+      "getHelpTitle": "Bantuan",
+      "getHelpDesc": "Pintasan papan kekunci, privasi & sokongan",
+      "allToolsTitle": "Semua alat",
+      "allToolsDesc": "Semak imbas direktori Acklet penuh",
+      "openCue": "Buka",
+      "back": "Kembali",
+      "active": "Aktif",
+      "quickJump": "Akses pantas",
+      "moreTools": "Lagi alat",
+      "openPortal": "Buka Acklet",
+      "savedEmptyTitle": "Tiada alat disimpan lagi",
+      "savedEmptyCopy": "Simpan alat untuk capaian pantas daripada menu ini.",
+      "savedToggleRemove": "Buang alat ini daripada Disimpan",
+      "savedToggleAdd": "Simpan alat semasa",
+      "shortcutClose": "Tutup menu",
+      "ackletToolsFallback": "Alat Acklet"
+    },
+    "share": {
+      "title": "Kongsi alat ini",
+      "subtitle": "Salin pautan terus, kongsi dari peranti atau imbas kod QR.",
+      "currentLinkLabel": "Pautan halaman semasa",
+      "copyLink": "Salin pautan",
+      "copiedConfirm": "Disalin!",
+      "nativeShare": "Kongsi melalui peranti",
+      "qrTitle": "Imbas kod QR",
+      "qrSubtitle": "Buka pautan ini pada telefon atau tablet anda.",
+      "qrGenerating": "Menjana QR...",
+      "copiedShort": "Disalin"
+    },
+    "helpful": {
+      "prompt": "Adakah alat ini membantu?",
+      "yes": "Ya",
+      "no": "Tidak",
+      "thanks": "Terima kasih atas maklum balas anda",
+      "tellUsMore": "Beritahu kami lagi",
+      "yesAria": "Ya, alat ini membantu",
+      "noAria": "Tidak, alat ini tidak membantu"
+    },
+    "toast": {
+      "prompt": "Adakah ini berfungsi dengan baik?",
+      "yes": "Ya",
+      "no": "Tidak",
+      "thanks": "Terima kasih atas maklum balas",
+      "yesAria": "Ya, ia berfungsi dengan baik",
+      "noAria": "Tidak, saya menghadapi masalah",
+      "dismissAria": "Tutup gesaan maklum balas",
+      "closeAria": "Tutup pemberitahuan"
+    },
+    "errorReport": {
+      "label": "Laporkan masalah"
+    },
+    "feedback": {
+      "toolFeedbackSubtitle": "Maklum balas alat",
+      "platformFeedbackSubtitle": "Maklum balas platform",
+      "stepProgress": "Soalan {{current}} daripada lebih kurang {{total}}",
+      "reviewProgress": "Semak & hantar",
+      "back": "Kembali",
+      "continue": "Teruskan",
+      "skip": "Langkau",
+      "submit": "Hantar maklum balas",
+      "submitting": "Menghantar...",
+      "retry": "Cuba lagi",
+      "cancel": "Batal",
+      "close": "Tutup",
+      "edit": "Sunting",
+      "startFresh": "Mula semula",
+      "resumedNote": "Disambung daripada jawapan disimpan anda.",
+      "anonymousNote": "Maklum balas adalah tanpa nama melainkan anda menambah e-mel.",
+      "privacyNotice": "Kami menyimpan mesej anda untuk menambah baik Acklet. Jangan sertakan maklumat peribadi.",
+      "emailLabel": "E-mel (pilihan)",
+      "emailPlaceholder": "anda@contoh.my",
+      "emailHelper": "Hanya jika anda mahu balasan.",
+      "charsCount": "{{count}} / {{max}}",
+      "q_rating": "Bagaimanakah penilaian anda?",
+      "q_ratingHint": "Pilih bintang untuk teruskan atau langkau.",
+      "q_wrong": "Apakah yang bermasalah?",
+      "q_liked": "Apakah yang paling anda suka?",
+      "q_topic": "Apakah jenis maklum balas yang ingin anda kongsi?",
+      "q_bug_action": "Apakah yang anda lakukan semasa kejadian itu?",
+      "q_bug_actionPlaceholder": "Contoh: memuat semula peti masuk atau menyalin kod...",
+      "q_bug_env": "Pelayar atau peranti apakah?",
+      "q_feature_idea": "Apakah ciri yang akan membantu anda?",
+      "q_feature_ideaPlaceholder": "Terangkan apa yang anda mahu alat ini lakukan...",
+      "q_details": "Ada apa-apa lagi? (Pilihan)",
+      "q_detailsPlaceholderTool": "Apakah yang anda cuba lakukan?",
+      "q_detailsPlaceholderApp": "Beritahu kami pendapat anda tentang Acklet.",
+      "q_evidence": "Ada tangkap layar atau fail yang menunjukkan isu? (Pilihan)",
+      "chooseFile": "Pilih fail",
+      "uploadFile": "Muat naik lampiran",
+      "uploadingFile": "Sedang memuat naik...",
+      "evidenceUploaded": "Dimuat naik dan sedia dihantar bersama maklum balas.",
+      "evidencePending": "Dipilih secara tempatan — klik Muat naik lampiran atau Langkau.",
+      "removeFile": "Buang fail",
+      "evidenceInvalidType": "Format fail tidak disokong. Sila pilih PNG, JPG, WEBP atau PDF.",
+      "evidenceTooLarge": "Fail terlalu besar. Had maksimum ialah 5 MB.",
+      "evidenceUploadFailed": "Gagal memuat naik fail. Cuba lagi atau langkau.",
+      "q_email": "Mahu balasan? (Pilihan)",
+      "q_review": "Semak jawapan anda",
+      "q_reviewEmpty": "Tiada butiran ditambah — anda boleh kembali atau terus hantar.",
+      "thankYouTitle": "Terima kasih!",
+      "thankYouBody": "Maklum balas anda telah dihantar.",
+      "summaryRating": "Penilaian",
+      "summaryFocus": "Topik",
+      "summaryQuestionsAnswered": "Soalan dijawab",
+      "summaryEvidence": "Lampiran",
+      "yesValue": "Ya",
+      "noValue": "Tiada",
+      "starsLabel": "{{count}} daripada 5 bintang",
+      "microRatingHigh": "Gembira mendengarnya berjalan lancar.",
+      "microRatingLow": "Terima kasih kerana memaklumkan — mari kesan masalahnya.",
+      "microRatingMid": "Faham — butiran ringkas amat membantu.",
+      "microWrong": "Terima kasih — membantu kami mengutamakan pembaikan.",
+      "microLiked": "Terima kasih! Tinggal 1–2 langkah sahaja.",
+      "microSaved": "Disimpan. Hampir siap.",
+      "validationRatingOrSkip": "Sila pilih bintang atau Langkau.",
+      "validationChoice": "Sila pilih pilihan atau Langkau.",
+      "validationEmail": "Sila masukkan e-mel sah atau biarkan kosong.",
+      "submitFailed": "Tidak dapat menghantar sekarang. Jawapan disimpan untuk percubaan semula.",
+      "rateLimited": "Anda telah menghantar beberapa maklum balas baru-baru ini. Cuba lagi nanti.",
+      "opt_slow": "Perlahan",
+      "opt_confusing": "Mengelirukan",
+      "opt_bug": "Pepijat",
+      "opt_missingFeature": "Ciri tiada",
+      "opt_other": "Lain-lain",
+      "opt_fastSimple": "Pantas & ringkas",
+      "opt_cleanDesign": "Reka bentuk kemas",
+      "opt_accurate": "Keputusan tepat",
+      "opt_privacyFirst": "Utamakan privasi",
+      "opt_worksWell": "Berfungsi baik",
+      "opt_bugOrError": "Pepijat atau ralat",
+      "opt_featureRequest": "Permintaan ciri",
+      "opt_unclear": "Arahan kurang jelas",
+      "opt_somethingWorksWell": "Sesuatu berfungsi baik",
+      "opt_somethingNotWorking": "Sesuatu tidak berfungsi",
+      "opt_suggestionAcklet": "Cadangan untuk Acklet",
+      "env_chromeDesktop": "Chrome (Komputer)",
+      "env_safari": "Safari (Mac / iPhone)",
+      "env_firefox": "Firefox",
+      "env_mobileAndroid": "Pelayar Android",
+      "env_other": "Pelayar / peranti lain"
+    },
+    "topbar": {
+      "hubLabel": "Hab Alat Acklet",
+      "sectionsAria": "Bahagian alat",
+      "parentToolAria": "Alat induk: {{name}}",
+      "subToolAria": "Subalat semasa: {{name}}",
+      "signInTitle": "Log masuk atau sertai Acklet",
+      "getStarted": "Mulakan"
+    },
+    "theme": {
+      "switchToLight": "Tukar ke tema cerah",
+      "switchToDark": "Tukar ke tema gelap",
+      "toggleTitle": "Tukar tema"
+    },
+    "profile": {
+      "accountMenuAria": "Menu akaun untuk {{name}}",
+      "profileInfo": "Maklumat profil",
+      "savedTools": "Alat disimpan",
+      "signOut": "Log keluar",
+      "signingOut": "Sedang log keluar…",
+      "closeProfileAria": "Tutup maklumat profil",
+      "dismissNoticeAria": "Tutup notis log masuk",
+      "nameLabel": "Nama",
+      "emailLabel": "E-mel",
+      "providerLabel": "Penyedia log masuk",
+      "createdLabel": "Akaun dicipta",
+      "closeBtn": "Tutup",
+      "accountFallback": "Akaun"
+    },
+    "categories": {
+      "all": "Semua",
+      "design": "Reka Bentuk",
+      "developer": "Pembangun",
+      "diagnostics": "Diagnostik",
+      "favorites": "Kegemaran",
+      "recent": "Terbaru",
+      "security": "Keselamatan",
+      "studios": "Studio",
+      "utilities": "Utiliti",
+      "documents": "Dokumen",
+      "converters": "Penukar",
+      "formatters": "Pemformat",
+      "media": "Media",
+      "images": "Imej",
+      "linksWeb": "Pautan/Web",
+      "actions": "Tindakan",
+      "navigation": "Navigasi",
+      "operations": "Operasi"
+    },
+    "hub": {
+      "chooseMatchingTask": "Pilih tugas yang sepadan:",
+      "clearSearch": "Kosongkan carian",
+      "directTask": "Tugas terus:",
+      "emptyCategoryDesc": "Tiada alatan tersedia dalam kategori ini.",
+      "emptyFavDesc": "Ketik bintang pada mana-mana alat untuk menyimpannya di sini bagi akses pantas.",
+      "emptyFavTitle": "Belum ada kegemaran",
+      "emptyRecentDesc": "Alat yang anda buka akan dipaparkan di sini.",
+      "emptyRecentTitle": "Tiada alat terbaru",
+      "emptySearchQueryDesc": "Tiada alatan sepadan dengan \"{{query}}\". Cuba kata kunci carian lain.",
+      "emptySearchTitle": "Tiada alatan ditemui",
+      "filterToolsAria": "Tapis alatan",
+      "heading": "Alatan",
+      "matchingOperationsAria": "Operasi sepadan",
+      "removeFavoriteAria": "Alih keluar {{name}} daripada kegemaran",
+      "searchAria": "Cari alatan dan operasi",
+      "searchPlaceholder": "Cari alatan",
+      "subheading": "Alat ringkas dan peribadi untuk kerja harian. Tiada pendaftaran.",
+      "toggleFavoriteTitle": "Togol kegemaran",
+      "openTool": "Buka alat →",
+      "addFavoriteAria": "Tambah {{name}} ke kegemaran",
+      "toolCountWord_one": "alat",
+      "toolCountWord_other": "alatan"
+    },
+    "a11y": {
+      "skipToContent": "Langkau ke kandungan",
+      "edgeHintPrefix": "Tuding di tepi atau tekan",
+      "edgeHintSuffix": "untuk alatan",
+      "dismissHint": "Tutup petunjuk",
+      "goToTool": "Pergi ke {{name}}"
+    },
+    "toolHeader": {
+      "aboutAria": "Perihal alat ini",
+      "actionsAria": "Tindakan alat",
+      "copyLinkAria": "Salin pautan ke alat",
+      "linkCopiedAria": "Pautan disalin ke papan keratan",
+      "savedFavTitle": "Disimpan ke Kegemaran",
+      "saveFavTitle": "Simpan alat ke kegemaran",
+      "shareTitle": "Kongsi alat"
+    },
+    "aboutCard": {
+      "readMore": "Baca lagi",
+      "readMoreAria": "Baca dokumentasi penuh dan Soalan Lazim"
+    },
+    "details": {
+      "aria": "Spesifikasi dan butiran alat",
+      "title": "Butiran",
+      "category": "Kategori",
+      "price": "Harga",
+      "free": "Percuma",
+      "platform": "Platform",
+      "webBrowser": "Pelayar web",
+      "signUp": "Pendaftaran",
+      "notRequired": "Tidak diperlukan"
+    },
+    "footer": {
+      "animatedIconsBy": "Ikon beranimasi oleh",
+      "by": "oleh",
+      "iconsBy": "Ikon oleh",
+      "privacy": "Privasi",
+      "terms": "Terma",
+      "contact": "Hubungi",
+      "feedback": "Maklum Balas"
+    },
+    "sidebar": {
+      "browseAllTools": "Semak imbas semua alatan",
+      "categoriesHeading": "Kategori",
+      "directoryAria": "Direktori Navigasi Alatan",
+      "filterPlaceholder": "Cari alatan...",
+      "helpTooltip": "Bantuan & Sokongan",
+      "mobileMenuAria": "Menu Navigasi",
+      "searchTools": "Cari alatan",
+      "toolsNavAria": "Navigasi alatan",
+      "viewAll": "Lihat semua",
+      "toolsFound_one": "{{count}} alat ditemui",
+      "toolsFound_other": "{{count}} alatan ditemui"
+    },
+    "settings": {
+      "title": "Tetapan",
+      "closeAria": "Tutup tetapan",
+      "done": "Selesai",
+      "themeLabel": "Tema",
+      "themeLight": "Cerah",
+      "themeDark": "Gelap",
+      "themeSystem": "Sistem",
+      "reduceMotion": "Kurangkan pergerakan",
+      "reduceTransparency": "Kurangkan ketelusan"
+    },
+    "navbar": {
+      "exploreMore": "Teroka lagi",
+      "exploreMoreAria": "Teroka lebih banyak alatan",
+      "exploreToolsTitle": "Teroka semua alatan",
+      "openDrawerAria": "Buka laci navigasi alatan",
+      "optionsAria": "Pilihan alat (Kongsi, Tema, Laman Utama)",
+      "shareTool": "Kongsi alat"
+    },
+    "exploreDrawer": {
+      "title": "Teroka Semua Alatan",
+      "closeAria": "Tutup laci teroka",
+      "searchPlaceholder": "Cari alatan mengikut nama, kategori, ciri...",
+      "currentBadge": "Semasa",
+      "emptyResults": "Tiada alatan sepadan ditemui untuk \"{{query}}\"",
+      "viewAllOnHub": "Lihat semua alatan di Hab →"
+    },
+    "commandPalette": {
+      "ariaLabel": "Palet Perintah",
+      "placeholder": "Cari alatan, utiliti dan tindakan...",
+      "searchAria": "Cari alatan dan tindakan",
+      "emptyResults": "Tiada alatan atau tindakan ditemui untuk \"{{query}}\"",
+      "shortcutNavigate": "Navigasi",
+      "shortcutSelect": "Pilih",
+      "actionThemeTitle": "Togol Tema",
+      "actionThemeDesc": "Tukar antara mod cerah dan gelap",
+      "actionSidebarTitle": "Togol Bar Sisi",
+      "actionSidebarDesc": "Kembangkan atau runtuhkan bar sisi direktori alatan",
+      "navHubTitle": "Pergi ke Hab Alatan",
+      "navHubDesc": "Semak imbas semua utiliti dan pemalam yang tersedia",
+      "navPortalTitle": "Kembali ke Portal Acklet",
+      "navPortalDesc": "Buka portal utama Acklet dalam tab baharu",
+      "resultsCount_one": "{{count}} keputusan",
+      "resultsCount_other": "{{count}} keputusan"
+    },
+    "workspace": {
+      "defaultTitle": "Fail untuk Diproses",
+      "configAria": "Konfigurasi alat",
+      "filesQueueAria": "Baris gilir fail",
+      "addFiles": "Tambah fail",
+      "addMoreTitle": "Tambah lagi fail ke kumpulan",
+      "clear": "Kosongkan",
+      "clearAllTitle": "Kosongkan semua fail",
+      "more": "Lagi",
+      "moreActions": "Tindakan lanjut",
+      "selectAll": "Pilih semua",
+      "resetAll": "Set semula semua"
+    },
+    "fileCard": {
+      "clickToRename": "Klik untuk menamakan semula fail",
+      "failed": "Gagal",
+      "options": "Pilihan",
+      "previewTitle": "Pratonton {{name}}",
+      "removeFile": "Alih keluar fail",
+      "renameFile": "Nama semula fail",
+      "retry": "Cuba lagi",
+      "save": "Simpan"
+    },
+    "dropzone": {
+      "dropFilesAria": "Lepaskan fail",
+      "landHere": "Lepaskan di sini...",
+      "moreUploadOptions": "Pilihan muat naik lain",
+      "moreSources": "Sumber lain",
+      "fileSourceOptions": "Pilihan sumber fail",
+      "comingSoon": "Akan datang",
+      "privacyBadge": "Fail diproses dalam pelayar anda",
+      "selectFiles": "Pilih fail",
+      "dropPdfsOverlay": "Lepaskan PDF di sini",
+      "popularConversions": "PENUKARAN POPULAR",
+      "popularOptionsAria": "Pilihan popular",
+      "thisDevice": "Peranti ini",
+      "uploadFromDeviceAria": "Muat naik dari peranti ini",
+      "chooseFromDevice": "Pilih fail daripada peranti ini",
+      "clipboard": "Papan Keratan",
+      "importFromClipboard": "Import daripada papan keratan",
+      "importClipboardTooltip": "Import daripada Papan Keratan Acklet atau papan keratan peranti",
+      "dropPdfHeading": "Lepaskan PDF di sini",
+      "deviceSubtext": "Atau pilih fail daripada peranti anda",
+      "selectPdf": "Pilih PDF",
+      "dropPdfAria": "Lepaskan fail PDF di sini atau tekan Enter untuk menyemak imbas"
+    },
+    "cloud": {
+      "dropbox": "Dropbox",
+      "googleDrive": "Google Drive",
+      "microsoftOneDrive": "Microsoft OneDrive",
+      "oneDrive": "OneDrive",
+      "addFromDropboxAria": "Tambah daripada Dropbox",
+      "addFromGoogleDriveAria": "Tambah daripada Google Drive",
+      "addFromOneDriveAria": "Tambah daripada Microsoft OneDrive",
+      "importFromDropbox": "Import fail daripada Dropbox",
+      "importFromGoogleDrive": "Import fail daripada Google Drive",
+      "importFromOneDrive": "Import fail daripada Microsoft OneDrive",
+      "importFromProvider": "Import daripada {{provider}}",
+      "saveToProvider": "Simpan ke {{provider}}",
+      "exportDestination": "Destinasi eksport",
+      "selectFiles": "Pilih fail",
+      "closePickerAria": "Tutup pemilih {{provider}}",
+      "tryAgain": "Cuba lagi",
+      "oneDriveSetupTitle": "Persediaan Microsoft OneDrive diperlukan",
+      "oneDriveSetupCopy": "Integrasi OneDrive diasingkan dan kekal dilumpuhkan sehingga ONEDRIVE_CLIENT_ID dan ONEDRIVE_CLIENT_SECRET dikonfigurasi pada bahagian belakang.",
+      "connectDropboxTitle": "Sambung Dropbox",
+      "connectDropboxCopy": "Log masuk dengan akaun Dropbox anda untuk mengimport fail atau menyimpan eksport secara terus.",
+      "dropboxSetupRequired": "Persediaan Dropbox Diperlukan",
+      "connectOneDriveTitle": "Sambung Microsoft OneDrive",
+      "connectOneDriveCopy": "Berikan kebenaran kepada akaun Microsoft anda menggunakan keizinan OneDrive paling minimum.",
+      "connectOneDriveBtn": "Sambung OneDrive",
+      "connectGoogleTitle": "Sambung Google Drive",
+      "connectGoogleCopy": "Berikan kebenaran kepada akaun Google anda untuk membuka Google Picker atau menyimpan eksport (akses drive.file sahaja).",
+      "connectGoogleBtn": "Sambung akaun Google",
+      "googleSetupRequired": "Persediaan Google Drive Diperlukan",
+      "savedToProvider": "Disimpan ke {{provider}}",
+      "openInProvider": "Buka dalam {{provider}}",
+      "done": "Selesai",
+      "chooseAccount": "Pilih akaun {{provider}}",
+      "addAccount": "+ Tambah akaun",
+      "expired": "Tamat tempoh",
+      "reconnectRequired": "Sambungan semula diperlukan",
+      "reconnect": "Sambung semula",
+      "reconnectDropbox": "Sambung semula Dropbox",
+      "reconnectOneDrive": "Sambung semula OneDrive",
+      "reconnectGoogle": "Sambung semula Google",
+      "removeAccount": "Alih keluar {{email}}",
+      "importingSelected": "Mengimport fail terpilih...",
+      "openingGooglePicker": "Membuka Google Picker...",
+      "savingTo": "Menyimpan ke:",
+      "switchAccount": "Tukar akaun",
+      "destinationFolder": "Folder destinasi",
+      "fileName": "Nama fail",
+      "uploadingFilesNote": "Memuat naik {{count}} fail ke {{destination}}",
+      "backParentAria": "Kembali ke folder induk",
+      "folderNavAria": "Navigasi folder",
+      "searchFilesInAria": "Cari fail dalam {{provider}}",
+      "searchPlaceholder": "Cari {{provider}}...",
+      "filesAndFoldersAria": "Fail dan folder {{provider}}",
+      "loadingFiles": "Memuatkan fail {{provider}}...",
+      "noFilesMatch": "Tiada fail sepadan dengan \"{{query}}\".",
+      "noMatchingFiles": "Tiada fail sepadan dalam folder ini.",
+      "emptyFolder": "Folder ini kosong.",
+      "folder": "Folder",
+      "loadingMore": "Memuatkan lagi...",
+      "loadMoreFiles": "Muatkan lebih banyak fail",
+      "accountStepHint": "Pilih akaun, tambah yang baharu atau alih keluar akses sedia ada",
+      "selectMultipleFilesPrompt": "Pilih satu atau lebih fail untuk diimport",
+      "selectSingleFilePrompt": "Pilih satu fail untuk diimport",
+      "destinationLabel": "Destinasi: {{destination}}",
+      "importing": "Mengimport...",
+      "selectCount": "Pilih ({{count}})",
+      "select": "Pilih",
+      "saving": "Menyimpan...",
+      "saveHere": "Simpan di sini",
+      "myDrive": "Drive Saya",
+      "selectedAccountAnnounce": "Akaun {{provider}} {{email}} dipilih",
+      "disconnectedAccountAnnounce": "Akaun {{provider}} diputuskan sambungan",
+      "connectedAnnounce": "Disambungkan ke {{provider}}",
+      "filesSelectedPlural_one": "{{count}} fail dipilih",
+      "filesSelectedPlural_other": "{{count}} fail dipilih"
+    },
+    "clipboardPicker": {
+      "subtitle": "Pilih fail yang sepadan daripada Papan Keratan Dalam Talian atau peranti anda",
+      "closeAria": "Tutup pemilih papan keratan",
+      "sourcesAria": "Sumber papan keratan",
+      "onlineTab": "Papan Keratan Dalam Talian",
+      "recentTab": "Baru Digunakan",
+      "deviceTab": "Papan Keratan Peranti",
+      "codePlaceholder": "Masukkan ID Papan Keratan (cth. 7gkrr)",
+      "opening": "Membuka...",
+      "pinRequiredPrefix": "Papan Keratan",
+      "pinRequiredSuffix": "memerlukan PIN:",
+      "enterPinPlaceholder": "Masukkan PIN",
+      "unlock": "Buka kunci",
+      "loadingFiles": "Memuatkan fail papan keratan...",
+      "useCode": "Guna #{{code}}",
+      "refresh": "Muat semula",
+      "noMatchingFilesTitle": "Tiada fail sepadan dalam #{{code}}",
+      "noMatchingFilesDesc": "Muat naik fail yang disokong dalam Papan Keratan Dalam Talian atau buka ID lain di atas.",
+      "enterCodeTitle": "Masukkan ID Papan Keratan Dalam Talian untuk mengimport fail",
+      "enterCodeDesc": "Fail papan keratan aktif anda dimuatkan secara automatik apabila tersedia.",
+      "noRecentTitle": "Tiada papan keratan terbaru ditemui",
+      "noRecentDesc": "Buka atau cipta Papan Keratan Dalam Talian, atau masukkan kod dalam tab pertama.",
+      "deviceBannerTitle": "Papan Keratan OS Peranti",
+      "deviceBannerDesc": "Segerakkan item yang sedang disalin pada peranti anda.",
+      "syncing": "Menyegerakkan...",
+      "sync": "Segerakkan",
+      "noDeviceItemsTitle": "Tiada item sepadan dalam papan keratan peranti",
+      "noDeviceItemsDesc": "Salin fail atau imej yang disokong pada peranti anda, kemudian klik Segerakkan.",
+      "notFound": "Tiada papan keratan ditemui untuk \"{{query}}\".",
+      "searchFailed": "Tidak dapat mencari papan keratan.",
+      "loadFailed": "Tidak dapat memuatkan papan keratan.",
+      "downloadFailed": "Gagal memuat turun fail papan keratan.",
+      "importCount": "Import ({{count}})",
+      "selectedCount": "{{count}} dipilih",
+      "selectItemPrompt": "Pilih satu item untuk diimport",
+      "selectFilesPrompt": "Pilih fail untuk diimport",
+      "itemsPlural_one": "{{count}} item",
+      "itemsPlural_other": "{{count}} item"
+    }
+  },
+  "aboutPanel": {
+    "overview": "Gambaran Keseluruhan",
+    "keyFeatures": "Ciri Utama",
+    "howToUse": "Cara guna",
+    "howItWorks": "Cara Ia Berfungsi",
+    "howToSubtitle": "Ikuti langkah pantas ini untuk bermula serta-merta.",
+    "faqHeading": "Soalan Lazim",
+    "relatedTools": "Alat Berkaitan",
+    "relatedSubtitle": "Terokai alat pelengkap untuk aliran kerja ini.",
+    "aboutTool": "Perihal {{name}}"
+  },
+  "tempEmail": {
+    "seo": {
+      "title": "Penjana E-mel Sementara & Peti Masuk Pakai Buang | Acklet",
+      "description": "Jana alamat e-mel sementara percuma. Terima e-mel secara masa nyata, ekstrak kod OTP automatik dan sekat spam."
+    },
+    "header": {
+      "regionAria": "Pengurusan Alamat E-mel Sementara",
+      "yourAddress": "Alamat Pakai Buang Anda:",
+      "expiresIn": "Tamat tempoh dalam {{duration}}",
+      "expired": "Peti Masuk Tamat",
+      "extend": "Lanjutkan",
+      "extendTitle": "Lanjutkan tamat tempoh 24 jam",
+      "new": "Baharu",
+      "newTitle": "Jana alamat sementara baharu",
+      "generating": "Menjana alamat sementara...",
+      "noActiveAddress": "Tiada alamat aktif",
+      "copy": "Salin",
+      "copied": "Disalin!",
+      "copyTitle": "Klik untuk salin alamat",
+      "activeInboxes": "Peti Masuk Aktif ({{count}}/5)",
+      "activeBadge": "Aktif",
+      "inboxDefaultLabel": "Peti Masuk {{index}}",
+      "newRandom": "Rawak Baharu",
+      "customAddress": "Alamat Tersuai",
+      "wipeAll": "Padam Semua (Tetapan Privasi)",
+      "refresh": "Muat semula",
+      "refreshTitle": "Semak e-mel baharu",
+      "custom": "Tersuai",
+      "customTitle": "Cipta alamat dengan nama pilihan",
+      "qrCode": "Kod QR",
+      "qrTitle": "Imbas kod QR untuk buka di telefon",
+      "delete": "Padam",
+      "deleteTitle": "Padam kekal peti masuk dan mesej ini",
+      "deleteThisInbox": "Padam peti masuk ini",
+      "muteSound": "Senyapkan bunyi",
+      "enableSound": "Aktifkan bunyi",
+      "disableAlerts": "Makluman pelayar hidup (klik untuk tutup)",
+      "enableAlerts": "Aktifkan makluman pelayar",
+      "unitHoursShort": "j",
+      "unitMinsShort": "m",
+      "unitMinLong": "min",
+      "durationDefault": "24j"
+    },
+    "inbox": {
+      "regionAria": "Senarai E-mel Masuk",
+      "searchPlaceholder": "Cari pengirim, subjek atau kod...",
+      "searchAria": "Cari mesej masuk",
+      "clearSearch": "Kosongkan carian",
+      "intervalTitle": "Selang muat semula automatik",
+      "intervalAria": "Tetapkan kekerapan",
+      "refresh5": "Auto 5s",
+      "refresh10": "Auto 10s",
+      "refresh15": "Auto 15s",
+      "refresh30": "Auto 30s",
+      "refreshManual": "Manual",
+      "all": "Semua",
+      "unread": "Belum dibaca",
+      "withOtp": "Dengan OTP",
+      "hasLink": "Ada Pautan",
+      "attachments": "Lampiran",
+      "noMatchesTitle": "Tiada mesej sepadan",
+      "noMatchesDesc": "Cuba kosongkan carian atau tukar penapis.",
+      "emptyHeading": "Menunggu e-mel masuk",
+      "emptySubtext": "Gunakan alamat sementara di atas. Mesej dan kod OTP dipaparkan secara automatik.",
+      "noSubject": "(Tiada subjek)",
+      "noPreview": "Tiada pratonton",
+      "unreadTooltip": "E-mel belum dibaca",
+      "copyCode": "Salin Kod",
+      "copied": "Disalin",
+      "deleteMessage": "Padam mesej ini",
+      "justNow": "Baru sahaja",
+      "emailRowAria": "E-mel daripada {{sender}}, subjek: {{subject}}"
+    },
+    "viewer": {
+      "regionAria": "Kandungan E-mel",
+      "backToInbox": "Kembali ke Peti Masuk",
+      "copyText": "Salin Teks",
+      "copied": "Disalin",
+      "export": "Eksport",
+      "exportTitle": "Muat turun fail mentah (.eml)",
+      "delete": "Padam",
+      "deleteTitle": "Padam mesej ini",
+      "verificationCode": "Kod Pengesahan:",
+      "copyCode": "Salin Kod",
+      "to": "kepada",
+      "me": "saya",
+      "iframeTitle": "Kandungan e-mel",
+      "attachmentsPlural_one": "{{count}} Lampiran",
+      "attachmentsPlural_other": "{{count}} Lampiran"
+    },
+    "customModal": {
+      "title": "Cipta Alamat Tersuai",
+      "subtitle": "Pilih nama pengguna pada domain aktif",
+      "usernameLabel": "Nama Pengguna Tersuai",
+      "placeholder": "cth. testing.app",
+      "fullAddress": "Alamat Penuh:",
+      "takenTitle": "Alamat Sudah Didaftarkan",
+      "takenDescPrefix": "sudah digunakan. Pilih nama lain atau cadangan ini:",
+      "disclaimer": "Alamat pakai buang boleh diakses awam dan tamat secara automatik. Jangan guna untuk perbankan atau akaun kekal.",
+      "cancel": "Batal",
+      "creating": "Mencipta...",
+      "createInbox": "Cipta Peti Masuk",
+      "closeModal": "Tutup modal",
+      "invalidLength": "Nama pengguna mesti antara 3 hingga 32 aksara.",
+      "invalidChars": "Hanya huruf, nombor, titik (.), sengkang (-) dan garis bawah (_) dibenarkan.",
+      "unavailable": "Alamat tidak dapat dicipta. Sila cuba yang lain."
+    },
+    "qrModal": {
+      "title": "Imbas pada Peranti Lain",
+      "subtitle": "Halakan kamera telefon untuk memindahkan alamat",
+      "generating": "Menjana QR...",
+      "instructions": "Imbasan membuka pautan mailto pada telefon anda.",
+      "copy": "Salin",
+      "copied": "Disalin",
+      "done": "Selesai",
+      "altText": "Kod QR e-mel sementara"
+    },
+    "linkModal": {
+      "title": "Pemeriksa Destinasi Pautan",
+      "suspiciousTitle": "Kemungkinan Pautan Tidak Sepadan",
+      "suspiciousDesc": "Teks yang dipaparkan ({{visibleText}}) menghala ke domain berbeza ({{displayHost}}). Berhati-hati.",
+      "targetDomain": "Domain Sasaran:",
+      "fullUrl": "URL Penuh:",
+      "privacyNote": "Acklet menyemak destinasi pautan untuk melindungi daripada pancingan data.",
+      "cancel": "Batal",
+      "copyLink": "Salin Pautan",
+      "copied": "Disalin",
+      "openLink": "Buka Pautan"
+    },
+    "wipeModal": {
+      "title": "Padam Semua Data E-mel Sementara?",
+      "statement": "Ini akan membuang semua peti masuk, e-mel, token dan keutamaan daripada pelayar ini.",
+      "warning": "Tindakan ini kekal dan tidak boleh dibuat asal.",
+      "keepData": "Simpan Data",
+      "wipeEverything": "Padam Semua"
+    },
+    "messages": {
+      "toastAlertsUnsupported": "Pemberitahuan tidak disokong oleh pelayar ini.",
+      "toastAlertsEnabled": "Makluman pelayar dihidupkan!",
+      "toastAlertsMuted": "Makluman disenyapkan",
+      "toastAlertsBlocked": "Pemberitahuan disekat dalam tetapan pelayar.",
+      "toastAlertsDenied": "Kebenaran tidak diberikan.",
+      "toastAlertsError": "Gagal meminta kebenaran pemberitahuan.",
+      "toastSoundEnabled": "Bunyi dihidupkan",
+      "toastSoundMuted": "Bunyi dimatikan",
+      "toastGenerated": "Dijana: {{address}}",
+      "toastCustomReady": "Peti tersuai sedia: {{address}}",
+      "toastExtended": "Dilanjutkan 24 jam",
+      "toastWiped": "Semua alamat dan data dikosongkan",
+      "toastInboxRemoved": "Peti masuk dibuang",
+      "toastInboxDeleted": "Peti masuk dipadam",
+      "toastUpToDate": "Sudah dikemas kini",
+      "toastMsgDeleted": "Mesej dipadam",
+      "errGenerate": "Gagal menjana e-mel sementara",
+      "errDeleteInbox": "Gagal memadam peti masuk",
+      "errRefresh": "Gagal memuat semula",
+      "errLoadMsg": "Gagal memuatkan e-mel",
+      "errDeleteMsg": "Gagal memadam mesej",
+      "providerSlow": "Pelayan e-mel bertindak balas perlahan.",
+      "providerRateLimited": "Menunggu sebentar untuk mengelak had permintaan.",
+      "providerUnavailable": "Pelayan e-mel tidak dapat dicapai buat sementara.",
+      "errGetDomains": "Gagal mendapatkan domain yang tersedia",
+      "errCreateAccount": "Gagal mencipta akaun e-mel",
+      "errAuth": "Gagal mengesahkan akaun e-mel",
+      "errAuthRetries": "Pengesahan gagal selepas percubaan semula",
+      "errSessionInvalid": "Sesi akaun telah tamat tempoh atau tidak sah",
+      "errCheckMessages": "Gagal menyemak mesej peti masuk",
+      "errFetchAttachment": "Gagal mendapatkan fail lampiran",
+      "errDeleteAccount": "Gagal memadamkan akaun pada pelayan",
+      "errRateLimit": "Had kadar dicapai (maks 30 permintaan/min). Menjeda muat semula seketika.",
+      "errAuthInvalid": "Pengesahan gagal: Bukti kelayakan tidak sah atau akaun belum selesai.",
+      "errSessionExpired": "Sesi akaun telah tamat tempoh. Sila jana alamat sementara baharu.",
+      "errNotFound": "Sumber atau mesej yang diminta tidak ditemui.",
+      "errAddressInUse": "Alamat e-mel ini sudah digunakan. Sila pilih nama pengguna yang berbeza.",
+      "errInvalidAddress": "Alamat e-mel atau domain tidak sah."
+    },
+    "manifest": {
+      "name": "E-mel Sementara",
+      "about": "E-mel Sementara dikuasakan oleh Mail.tm API untuk menerima pengesahan tanpa mendedahkan alamat peribadi anda.\n\nSemua data tamat tempoh secara automatik.",
+      "description": "Cipta e-mel sementara serta-merta dan salin kod OTP dengan satu klik.",
+      "features": [
+        "Penciptaan segera semasa halaman dibuka",
+        "Muat semula automatik boleh laras",
+        "Pengekstrak OTP pintar dengan salinan 1 klik",
+        "Pemeriksa pautan mencurigakan",
+        "Paparan HTML sandbox selamat bebas penjejak",
+        "Sehingga 5 peti masuk serentak dengan QR"
+      ],
+      "howTo": [
+        "Salin alamat sementara anda dengan satu klik.",
+        "Gunakan semasa mendaftar atau menguji aliran kerja.",
+        "Tunggu beberapa saat untuk mesej tiba.",
+        "Buka e-mel atau salin kod OTP serta-merta.",
+        "Tukar atau padam peti masuk setelah selesai."
+      ],
+      "faqs": [
+        {
+          "id": "faq-what-is-temp-email",
+          "question": "Apakah alamat e-mel sementara?",
+          "answer": "Peti masuk pakai buang untuk menerima e-mel tanpa mendedahkan alamat sebenar anda."
+        },
+        {
+          "id": "faq-how-long-active",
+          "question": "Berapa lama ia bertahan?",
+          "answer": "Ia kekal aktif sepanjang sesi pelayar anda sebelum tamat tempoh."
+        },
+        {
+          "id": "faq-can-i-send-email",
+          "question": "Bolehkah saya menghantar e-mel?",
+          "answer": "Tidak, hanya penerimaan disokong untuk mencegah spam."
+        },
+        {
+          "id": "faq-otp-detection",
+          "question": "Bagaimanakah pengekstrak OTP berfungsi?",
+          "answer": "Ia mengimbas subjek dan teks untuk menyerlahkan kod pengesahan."
+        },
+        {
+          "id": "faq-privacy-security",
+          "question": "Adakah perkhidmatan ini selamat?",
+          "answer": "Ya, tiada pendaftaran diperlukan dan piksel penjejak disekat."
+        },
+        {
+          "id": "faq-multiple-inboxes",
+          "question": "Bolehkah urus beberapa e-mel serentak?",
+          "answer": "Ya, sehingga 5 peti masuk serentak."
+        }
+      ]
+    }
+  },
+  "clipboard": {
+    "actions": {
+      "cancel": "Batal",
+      "clear": "Kosongkan",
+      "close": "Tutup",
+      "confirm": "Sahkan"
+    },
+    "aria": {
+      "categoryFilter": "Subpenapis kategori",
+      "editorActions": "Tindakan penyunting",
+      "filesLibrary": "Pustaka Fail Dikongsi",
+      "formattingTools": "Alat pemformatan",
+      "sections": "Bahagian papan keratan",
+      "selectionActions": "Tindakan pilihan",
+      "sharedIdentity": "Identiti papan keratan dikongsi",
+      "textEditor": "Penyunting Teks & Pautan",
+      "viewLayout": "Susun atur paparan"
+    },
+    "cloud": {
+      "addFilesTitle": "Tambah fail daripada {{provider}} ke Papan Keratan",
+      "readFileError": "Tidak dapat membaca fail papan keratan untuk {{provider}}.",
+      "saveFileTitle": "Simpan fail papan keratan ke {{provider}}",
+      "saveToDropbox": "Simpan ke Dropbox",
+      "saveToGoogleDrive": "Simpan ke Google Drive"
+    },
+    "copy": {
+      "header": {
+        "title": "Papan keratan anda",
+        "subtitle": "Kongsi kod ini atau imbas QR pada peranti lain."
+      },
+      "identity": {
+        "codeLabel": "Pautan ke papan keratan ini",
+        "copyCode": "Salin",
+        "copyLink": "Salin pautan",
+        "copied": "Disalin",
+        "newClipboard": "Papan keratan baharu",
+        "confirmNew": "Mulakan papan keratan baharu? Sebarang suntingan belum disimpan akan hilang.",
+        "statusLive": "Langsung",
+        "statusReconnecting": "Menyambung semula...",
+        "privateChip": "Peribadi",
+        "qrTitle": "Imbas kod QR ini",
+        "qrButton": "QR",
+        "qrScanHint": "Imbas dengan kamera anda atau peranti lain untuk membuka papan keratan ini serta-merta.",
+        "joinPlaceholder": "Ada kod?",
+        "joinButton": "Buka",
+        "openAnother": "Buka yang lain",
+        "errorInvalidCode": "Kod ini tidak wujud.",
+        "errorExpiredCode": "Papan keratan ini telah tamat tempoh.",
+        "errorTooLarge": "Fail melebihi had 200 MB.",
+        "startNewPrompt": "Cipta sebagai papan keratan baharu?",
+        "settings": "Tetapan",
+        "history": "Sejarah"
+      },
+      "tabs": {
+        "allChip": "Semua",
+        "text": "Teks & Pautan",
+        "files": "Fail & Imej",
+        "imagesChip": "Imej",
+        "filesChip": "Fail"
+      },
+      "textTab": {
+        "placeholder": "Tampal atau taip apa-apa sahaja. Semua orang di papan keratan ini akan melihatnya.",
+        "copy": "Salin",
+        "paste": "Tampal",
+        "refresh": "Muat semula",
+        "save": "Simpan",
+        "saving": "Menyimpan...",
+        "saveFailed": "Gagal menyimpan",
+        "retry": "Cuba lagi",
+        "clear": "Kosongkan",
+        "allSaved": "Semua perubahan disimpan",
+        "unsaved": "Perubahan belum disimpan",
+        "savedJustNow": "Baru sahaja disimpan",
+        "remoteUpdateBanner": "Dikemas kini pada peranti lain.",
+        "refreshToSee": "Muat semula untuk melihatnya",
+        "draftRecoveryBanner": "Draf setempat belum disimpan ditemui daripada sesi anda sebelum ini.",
+        "restoreDraft": "Pulihkan Draf",
+        "discardDraft": "Buang Draf",
+        "conflictTitle": "Konflik dikesan: Versi lebih baharu telah disimpan daripada sesi lain.",
+        "keepMine": "Kekalkan Milik Saya",
+        "acceptServer": "Terima yang Masuk",
+        "compareConflict": "Bandingkan Versi",
+        "viewRevisions": "Sejarah Versi",
+        "limitHint": "Kapasiti 500 MB",
+        "openLink": "Buka pautan",
+        "openLinks": "Buka pautan",
+        "detectedLinksTitle": "Pautan dikesan",
+        "refreshFailed": "Gagal memuat semula papan keratan daripada pelayan.",
+        "confirmRefreshDiscard": "Anda mempunyai perubahan yang belum disimpan. Muat semula daripada pelayan akan membuangnya. Teruskan?",
+        "duplicateFileSkipped": "Fail dengan kandungan yang sama sudah ada dalam papan keratan ini.",
+        "toastCopied": "Disalin",
+        "toastClearedUndo": "Dikosongkan. Buat asal",
+        "toastSaved": "Disimpan",
+        "toastSaveFailed": "Gagal menyimpan. Sila cuba lagi.",
+        "toastDraftRestored": "Draf setempat dipulihkan.",
+        "toastDraftDiscarded": "Draf setempat dibuang.",
+        "toastConflictDetected": "Konflik dikesan: Versi lebih baharu telah disimpan di tempat lain.",
+        "savedRelative": "Disimpan {{time}}",
+        "toastVersionRestored": "Versi #{{num}} dipulihkan."
+      },
+      "filesTab": {
+        "filterButton": "Tapis",
+        "filterActiveDot": "Penapis aktif",
+        "viewGrid": "Paparan grid",
+        "viewList": "Paparan senarai",
+        "searchPlaceholder": "Cari fail",
+        "addButton": "Tambah",
+        "addFromDevice": "Daripada peranti anda",
+        "addFolder": "Muat naik folder",
+        "addPasteClipboard": "Muat naik daripada Papan Keratan",
+        "sortButton": "Isih",
+        "sortNewest": "Terbaru",
+        "sortOldest": "Terlama",
+        "sortNameAZ": "Nama A-Z",
+        "sortLargest": "Terbesar",
+        "dropOverlay": "Tambah apa sahaja",
+        "dropOverlayTitle": "Tambah apa sahaja",
+        "dropOverlaySubtitle": "Lepaskan fail, folder atau teks untuk bermula.",
+        "emptyTitle": "Tambah apa sahaja",
+        "emptySubtitle": "Lepaskan fail, folder atau teks untuk bermula.",
+        "emptyAddButton": "Semak imbas fail",
+        "noMatchesTitle": "Tiada padanan",
+        "noMatchesSubtitle": "Cuba carian lain atau kosongkan penapis.",
+        "clearFilters": "Kosongkan penapis",
+        "filterSections": {
+          "fileType": "Jenis fail",
+          "addedBy": "Ditambah oleh"
+        },
+        "filterCategories": {
+          "images": "Imej",
+          "documents": "Dokumen",
+          "spreadsheets": "Hamparan",
+          "presentations": "Pembentangan",
+          "pdfs": "PDF",
+          "videos": "Video",
+          "audio": "Audio",
+          "archives": "Arkib",
+          "code": "Kod dan teks",
+          "other": "Lain-lain"
+        },
+        "filterSources": {
+          "uploaded": "Dimuat naik",
+          "pasted": "Ditampal"
+        },
+        "selectionBar": {
+          "primaryDownload": "Muat turun",
+          "delete": "Padam",
+          "selectAll": "Pilih semua",
+          "copyLink": "Salin pautan",
+          "clearSelection": "Kosongkan pilihan",
+          "selectedCount": "{{count}} dipilih"
+        },
+        "toastDeletedUndo": "Dipadamkan. Buat asal",
+        "lightbox": {
+          "download": "Muat turun",
+          "prev": "Sebelumnya",
+          "next": "Seterusnya",
+          "close": "Tutup"
+        },
+        "detailsSheet": {
+          "title": "Butiran fail",
+          "download": "Muat turun",
+          "close": "Tutup",
+          "nameLabel": "Nama",
+          "sizeLabel": "Saiz",
+          "typeLabel": "Jenis",
+          "addedLabel": "Ditambah"
+        }
+      },
+      "settingsModal": {
+        "title": "Tetapan Papan Keratan",
+        "privateModeTitle": "Mod Peribadi",
+        "privateModeDesc": "Jangan simpan papan keratan dalam sejarah peranti.",
+        "e2eeTitle": "Penyulitan Hujung ke Hujung",
+        "e2eeDesc": "Sulitkan teks dan fail dalam pelayar anda dengan AES-GCM sebelum menghantar.",
+        "done": "Selesai"
+      },
+      "historyDrawer": {
+        "title": "Sejarah & Semakan",
+        "tabRecent": "Papan Keratan Terbaru",
+        "tabVersions": "Sejarah Versi",
+        "empty": "Tiada papan keratan terbaru pada peranti ini.",
+        "versionsEmpty": "Belum ada semakan disimpan untuk papan keratan ini.",
+        "restore": "Pulihkan",
+        "clearAll": "Kosongkan sejarah",
+        "close": "Tutup"
+      }
+    },
+    "device": {
+      "allUnsupported": "Data papan keratan yang dikesan bukan dalam format yang disokong atau melebihi had.",
+      "binaryUnsupported": "Fail binari tidak boleh diletakkan ke papan keratan pelayar. Pilih \"Muat Turun ke Peranti\" atau hantar ke papan keratan Acklet lain.",
+      "copiedTextBytes": "Teks disalin ({{bytes}} bait)",
+      "dataLabel": "Data papan keratan ({{mime}})",
+      "duplicateFile": "Fail dengan nama dan saiz yang sama sudah wujud.",
+      "duplicateText": "Teks yang sama sudah ada dalam papan keratan ini.",
+      "empty": "Papan keratan sistem anda sedang kosong. Salin teks, pautan atau imej dan klik Baca Semula.",
+      "exceedsFileLimit": "Melebihi had satu fail 200 MB.",
+      "imageCopied": "\"{{name}}\" disalin ke papan keratan peranti anda.",
+      "imageFormat": "Imej {{ext}}",
+      "imageLoadFailed": "Muatan imej tidak dapat dimuatkan untuk salinan papan keratan.",
+      "insecureContext": "Akses papan keratan pelayar memerlukan HTTPS atau localhost.",
+      "insecureRead": "Membaca papan keratan memerlukan HTTPS atau localhost.",
+      "insecureWrite": "Menulis ke papan keratan peranti memerlukan HTTPS atau localhost.",
+      "permissionDenied": "Keizinan papan keratan ditolak. Benarkan akses papan keratan dalam bar alamat pelayar anda, atau tekan Ctrl+V / Cmd+V secara terus.",
+      "plainText": "Teks Biasa",
+      "readError": "Tidak dapat membaca papan keratan sistem. Klik \"Baca Papan Keratan\" semula atau tampal dengan Ctrl+V / Cmd+V.",
+      "textCopied": "Teks disalin ke papan keratan peranti anda.",
+      "textEmpty": "Item teks yang dipilih kosong.",
+      "textExceedsLimit": "Teks melebihi had teks papan keratan 50 MB.",
+      "unsupportedBrowser": "Pembacaan papan keratan terus tidak disokong dalam pelayar ini. Anda masih boleh menampal terus dengan Ctrl+V / Cmd+V.",
+      "unsupportedFormat": "Format \"{{mime}}\" tidak disokong oleh Papan Keratan Dalam Talian.",
+      "unsupportedImage": "Format imej \"{{mime}}\" tidak disokong.",
+      "unsupportedOnly": "Papan keratan sistem anda mengandungi format yang pelayar tidak dapat dedahkan dengan selamat di sini.",
+      "urlLink": "Pautan URL",
+      "writeImageBlocked": "Pelayar menyekat penulisan imej ini ke papan keratan. Cuba muat turun ke peranti anda sebaliknya.",
+      "writeImageUnsupported": "Pelayar ini tidak menyokong penulisan imej terus ke papan keratan. Muat turun imej sebaliknya.",
+      "writeTextDenied": "Keizinan ditolak semasa menulis teks ke papan keratan peranti anda.",
+      "writeTextUnsupported": "Pelayar tidak menyokong penulisan teks ke papan keratan.",
+      "foundSupportedPlural_one": "Menemui {{count}} item disokong dalam papan keratan peranti anda sekarang.",
+      "foundSupportedPlural_other": "Menemui {{count}} item disokong dalam papan keratan peranti anda sekarang."
+    },
+    "dialogs": {
+      "cancel": "Batal",
+      "createNew": "Cipta Papan Keratan Baharu",
+      "discardChanges": "Buang Perubahan",
+      "discardMsg": "Adakah anda pasti mahu membuang perubahan yang belum disimpan? Teks anda akan kembali kepada versi terakhir yang disimpan.",
+      "discardRefresh": "Buang & Muat Semula",
+      "discardRestore": "Buang & Pulihkan",
+      "discardTitle": "Buang Perubahan",
+      "enterIdMsg": "Sila masukkan ID papan keratan anda untuk meneruskan:",
+      "enterIdPlaceholder": "cth. 29ypw atau kod-saya",
+      "enterIdTitle": "Masukkan ID Papan Keratan",
+      "haveId": "Saya Ada ID Papan Keratan",
+      "inputPlaceholder": "Masukkan ID papan keratan...",
+      "insert": "Sisip",
+      "insertLinkMsg": "Masukkan URL untuk hiperpautan:",
+      "insertLinkTitle": "Sisip Pautan",
+      "keepEditing": "Teruskan Menyunting",
+      "newClipboardConfirm": "Papan Keratan Baharu",
+      "newClipboardUnsavedMsg": "Anda mempunyai perubahan belum disimpan dalam teks papan keratan. Adakah anda ingin menyimpan perubahan anda sebelum memulakan papan keratan baharu, atau membuangnya?",
+      "noClipboardMsg": "Tiada papan keratan ditetapkan pada masa ini. Adakah anda ingin meneruskan dengan papan keratan baharu, atau adakah anda sudah mempunyai ID papan keratan?",
+      "noClipboardTitle": "Tiada Papan Keratan Ditetapkan",
+      "openClipboardUnsavedMsg": "Anda mempunyai perubahan belum disimpan dalam teks papan keratan. Adakah anda ingin menyimpan perubahan anda sebelum membuka papan keratan \"{{code}}\", atau membuangnya?",
+      "openContinue": "Buka & Teruskan",
+      "refreshUnsavedMsg": "Anda mempunyai suntingan belum disimpan. Memuat semula daripada pelayan akan menimpanya. Adakah anda ingin menyimpannya dahulu atau buang dan muat semula?",
+      "restoreRevisionMsg": "Anda mempunyai suntingan belum disimpan. Memulihkan versi #{{num}} akan membuangnya. Adakah anda ingin menyimpan teks semasa dahulu atau buang dan pulihkan?",
+      "saveContinue": "Simpan & Teruskan",
+      "saveFirst": "Simpan Semasa Dahulu",
+      "saveOpen": "Simpan & Buka",
+      "saveRefresh": "Simpan & Muat Semula",
+      "startNewMsg": "Adakah anda pasti mahu memulakan sesi papan keratan yang baharu?",
+      "startNewTitle": "Mulakan Papan Keratan Baharu",
+      "unsavedTitle": "Perubahan Belum Disimpan"
+    },
+    "editor": {
+      "blockquote": "Petikan blok",
+      "bold": "Tebal",
+      "boldTooltip": "Tebal (Ctrl+B / Cmd+B)",
+      "bulletList": "Senarai Berbutir",
+      "charsCount": "{{count}} aksara",
+      "clearFormat": "Kosongkan format",
+      "codeBlock": "Blok Kod",
+      "colors": {
+        "amber": "Ambar",
+        "blue": "Biru",
+        "emerald": "Zamrud",
+        "pink": "Merah Jambu",
+        "purple": "Ungu",
+        "red": "Merah",
+        "slate": "Batu Tulis",
+        "teal": "Teal"
+      },
+      "divider": "Pembahagi",
+      "heading1": "Tajuk 1",
+      "heading2": "Tajuk 2",
+      "heading3": "Tajuk 3",
+      "highlight": "Serlah",
+      "highlights": {
+        "blue": "Serlahan Biru",
+        "gray": "Serlahan Kelabu",
+        "green": "Serlahan Hijau",
+        "orange": "Serlahan Jingga",
+        "pink": "Serlahan Merah Jambu",
+        "yellow": "Serlahan Kuning"
+      },
+      "hyperlink": "Hiperpautan",
+      "inlineCode": "Kod Sebaris",
+      "italic": "Condong",
+      "italicTooltip": "Condong (Ctrl+I / Cmd+I)",
+      "listsBlocks": "Senarai & Blok",
+      "moreOptions": "Pilihan pemformatan lanjut",
+      "numberedList": "Senarai Bernombor",
+      "strikethrough": "Garis Tengah",
+      "textColor": "Warna Teks",
+      "textColorTooltip": "Warna Teks & Serlahan",
+      "typographyStyle": "Tipografi & Gaya",
+      "underline": "Garis Bawah",
+      "underlineTooltip": "Garis Bawah (Ctrl+U / Cmd+U)",
+      "wordsCount": "{{count}} patah perkataan"
+    },
+    "errors": {
+      "accessRestricted": "Akses disekat atau PIN diperlukan untuk papan keratan ini.",
+      "codeEmptyConfirm": "Kod \"{{code}}\" kosong. Tekan Buka semula untuk meneruskan, atau masukkan kod sedia ada.",
+      "codeNotExistConfirm": "Kod \"{{code}}\" tidak wujud. Tekan Buka semula untuk menciptanya, atau masukkan kod sedia ada.",
+      "combinedTextTooLarge": "Gabungan teks melebihi had 50 MB.",
+      "creatingArchive": "Ralat mencipta arkib",
+      "enterCode": "Masukkan kod papan keratan untuk meneruskan",
+      "fetchItemHttp": "Tidak dapat mengambil \"{{name}}\" (HTTP {{status}}).",
+      "joinIdRange": "ID mestilah 3-24 huruf, nombor atau sengkang",
+      "noFilePayload": "Item papan keratan tidak mempunyai muatan fail yang boleh dipindahkan.",
+      "noPayload": "Tiada muatan boleh pindah dikembalikan.",
+      "saveImportedTextFailed": "Tidak dapat menyimpan teks yang diimport ke papan keratan.",
+      "uploadAssemblyFailed": "Pemasangan akhir gagal. Klik cuba lagi untuk menyambung.",
+      "uploadInitFailed": "Muat naik tidak dapat dimulakan. Klik cuba lagi untuk menyambung.",
+      "uploadInterrupted": "Muat naik terganggu. Klik sambung semula untuk meneruskan."
+    },
+    "filesTab": {
+      "activeTag": "Aktif",
+      "addFilesTooltip": "Tambah fail",
+      "addFromDropbox": "Tambah daripada Dropbox",
+      "addFromGoogleDrive": "Tambah daripada Google Drive",
+      "addFromOneDrive": "Tambah daripada OneDrive",
+      "cardView": "Paparan item kad",
+      "clearSearchAria": "Kosongkan carian",
+      "exportItems": "Eksport Item Papan Keratan",
+      "fallbackFileName": "fail",
+      "fallbackImageAlt": "imej",
+      "filterEllipsis": "Tapis fail...",
+      "filterFilesTooltip": "Tapis fail",
+      "filterSortHeading": "Tapis & Isih",
+      "importFromAnother": "Import daripada Papan Keratan Lain",
+      "lightbox": {
+        "nextImage": "Imej seterusnya",
+        "prevImage": "Imej sebelumnya"
+      },
+      "selectionBar": {
+        "export": "Eksport",
+        "exportTooltip": "Eksport item terpilih ke peranti atau papan keratan lain"
+      },
+      "selectItemTooltip": "Pilih item",
+      "sortEllipsis": "Isih fail...",
+      "sortOptionsTooltip": "Pilihan isihan",
+      "viewFilterOptionsTooltip": "Pilihan paparan & penapis",
+      "viewHeading": "Paparan"
+    },
+    "historyDrawer": {
+      "charsShort": "{{count}} aksara",
+      "currentVersion": "Versi Semasa",
+      "linesShort": "{{count}} baris",
+      "loadingVersions": "Memuatkan sejarah versi...",
+      "removeTooltip": "Alih keluar daripada sejarah",
+      "restoreTooltip": "Pulihkan versi yang disimpan ini"
+    },
+    "identity": {
+      "clearJoinAria": "Kosongkan input",
+      "clickToCopyId": "Klik untuk menyalin ID",
+      "clipboardIdAria": "ID Papan Keratan: {{id}}",
+      "copyId": "Salin ID",
+      "editIdAria": "Sunting ID Papan Keratan",
+      "editIdTooltip": "Sunting ID Papan Keratan (Sesuaikan)",
+      "editPlaceholder": "cth. projek-x",
+      "generating": "menjana",
+      "importExportAria": "Import dan Eksport Papan Keratan",
+      "importExportTooltip": "Import & Eksport Papan Keratan",
+      "joinAria": "Masukkan kod papan keratan untuk menyertai",
+      "mobileIdLabel": "ID:",
+      "newClipboardTooltip": "Mulakan sesi papan keratan baharu",
+      "openAnotherTooltip": "Buka papan keratan lain",
+      "openClipboardTooltip": "Buka papan keratan",
+      "privateTooltip": "Mod peribadi aktif: Tidak disimpan dalam sejarah peranti",
+      "qrAlt": "Kod QR",
+      "qrModalAlt": "Kod QR papan keratan",
+      "qrThumbnailAria": "Imbas Kod QR",
+      "qrThumbnailTitle": "Imbas kod QR ini dengan kamera mudah alih",
+      "recentTooltip": "Papan keratan terbaru",
+      "saveCustomId": "Simpan ID tersuai",
+      "showQrAria": "Tunjukkan Kod QR"
+    },
+    "manager": {
+      "activeCodeTooltip": "Kod papan keratan aktif",
+      "badgeBlocked": "Disekat",
+      "badgeDuplicate": "Pendua",
+      "badgeUnsupported": "Tidak Disokong",
+      "binaryExportNote": "Fail binari tidak boleh diletakkan terus ke dalam papan keratan OS; gunakan Muat Turun atau Hantar ke Papan Keratan.",
+      "checkBtn": "Semak",
+      "checkClipboardFailed": "Gagal menyemak papan keratan \"{{code}}\".",
+      "checkingBtn": "Menyemak...",
+      "closeAria": "Tutup pengurus papan keratan",
+      "confirmOverwriteText": "Saya mengesahkan penulisan ganti teks papan keratan sedia ada",
+      "confirmReplaceBeforeImport": "Sila sahkan penggantian teks papan keratan sedia ada sebelum mengimport.",
+      "confirmReplaceBeforeImportReplace": "Sila sahkan penulisan ganti teks sedia ada sebelum mengimport dengan GANTI.",
+      "confirmReplaceDestText": "Sila sahkan penggantian sebarang teks sedia ada dalam papan keratan destinasi.",
+      "confirmReplaceShort": "Sahkan penggantian teks sedia ada",
+      "confirmReplaceTargetText": "Sahkan penggantian teks sedia ada dalam papan keratan sasaran",
+      "conflictFilesLabel": "Fail:",
+      "conflictHandlingLabel": "Pengendalian konflik:",
+      "conflictNeverOverwrite": "Pengendalian konflik (tidak pernah menulis ganti secara senyap):",
+      "conflictTextLabel": "Teks:",
+      "copiedToDeviceTitle": "Disalin ke papan keratan peranti",
+      "copyToDeviceClipboardBtn": "Salin ke Papan Keratan Peranti",
+      "createNewClipboardTab": "Cipta Papan Keratan Baharu",
+      "decryptedPackaged": "Dinyahsulit & dipakejkan",
+      "decryptImportFailed": "Gagal menyahsulit atau mengimport teks tersulit.",
+      "decryptNamedFailed": "Gagal menyahsulit \"{{name}}\".",
+      "destClipboardIdPlaceholder": "ID papan keratan destinasi...",
+      "destDeviceClipboardDesc": "Salin 1 nota teks atau 1 imej ditukar PNG secara terus",
+      "destDeviceClipboardTitle": "Papan Keratan Peranti",
+      "destDeviceDownloadDesc": "Muat turun fail tunggal atau arkib ZIP berpakej",
+      "destDeviceDownloadTitle": "Muat Turun ke Peranti",
+      "destPinPlaceholder": "PIN Destinasi",
+      "destRemoteDesc": "Hantar dengan selamat ke papan keratan Acklet yang lain",
+      "destRemoteTitle": "Papan Keratan Lain",
+      "detectedContentCount": "Kandungan Dikesan ({{count}})",
+      "deviceClipboardSingleOnly": "Papan keratan peranti menerima satu item pada satu masa. Pilih satu nota teks atau imej tunggal, atau gunakan \"Muat Turun ke Peranti\" untuk arkib ZIP.",
+      "deviceImportedTitle": "Papan keratan peranti diimport",
+      "deviceOnlyDesc": "Keizinan pelayar hanya mendedahkan apa yang sedang disalin ke papan keratan anda (sejarah papan keratan sistem tidak boleh diakses).",
+      "deviceOnlyTitle": "Papan Keratan Peranti Semasa Sahaja",
+      "devicePromptDefault": "Klik \"Baca Papan Keratan Peranti\" untuk memeriksa item papan keratan yang sedang anda salin.",
+      "downloadedNamedSummary": "\"{{name}}\" dimuat turun ke peranti anda.",
+      "downloadedTextItem": "Dimuat turun sebagai fail teks",
+      "downloadedTextSummary": "Teks papan keratan dimuat turun sebagai .txt.",
+      "downloadedToDeviceStatus": "Dimuat turun ke peranti",
+      "downloadFailedRetry": "Muat turun gagal. Anda boleh mencuba semula item yang gagal.",
+      "downloadingFile": "Memuat turun fail...",
+      "downloadSelectedBtn": "Muat Turun Dipilih",
+      "e2eeBadge": "E2EE",
+      "e2eePassphrasePlaceholder": "Frasa laluan E2EE pilihan",
+      "encryptedBadge": "Disulitkan",
+      "enterDestinationPin": "Masukkan PIN papan keratan destinasi untuk mengeksport ke dalamnya.",
+      "err401": "Sesi tamat tempoh atau PIN tidak sah. Sahkan semula atau semak PIN.",
+      "err403": "Anda tidak mempunyai keizinan untuk mengakses papan keratan peribadi ini.",
+      "err404": "Papan keratan atau item telah dipadamkan atau tidak wujud.",
+      "err409": "Konflik dikesan. Data sedia ada telah dipelihara dengan selamat.",
+      "err410": "Papan keratan ini telah tamat tempoh.",
+      "err413": "Pemindahan ditolak kerana saiz fail atau kuota papan keratan 500 MB telah dilebihi.",
+      "err429": "Terlalu banyak permintaan dalam masa singkat. Sila tunggu beberapa saat dan cuba lagi.",
+      "errNetwork": "Sambungan rangkaian terganggu. Pastikan pelayan boleh dicapai dan cuba lagi.",
+      "errTimeout": "Permintaan tamat masa. Semak sambungan anda dan cuba lagi.",
+      "errTitleDenied": "Keizinan papan keratan ditolak",
+      "errTitleEmpty": "Papan keratan peranti kosong",
+      "errTitleFailed": "Pembacaan papan keratan gagal",
+      "errTitleInsecure": "Asalan HTTPS selamat diperlukan",
+      "errTitleUnsupported": "Bacaan papan keratan terus tidak tersedia",
+      "exceedsDestQuota": "Item terpilih melebihi baki kuota storan papan keratan destinasi.",
+      "exceedsRemainingQuota": "Item terpilih melebihi baki kuota papan keratan {{mb}} MB anda.",
+      "executableBlocked": "Sambungan boleh laku \".{{ext}}\" disekat.",
+      "existingClipboardTab": "Papan Keratan Sedia Ada",
+      "expiresAt": "Tamat tempoh {{date}}",
+      "exportedToTitle": "Dieksport ke #{{code}}",
+      "exportingBtn": "Mengeksport...",
+      "failedPartRetry": ", {{count}} gagal (anda boleh mencuba semula item yang gagal)",
+      "fileContentDownloadFailed": "Kandungan fail tidak dapat dimuat turun.",
+      "fileExceeds200Mb": "Fail melebihi had 200 MB.",
+      "fileExceedsLimit": "Fail melebihi had saiz 200 MB.",
+      "freeQuota": "{{size}} kosong",
+      "identicalTextExists": "Teks yang sama sudah ada dalam papan keratan ini.",
+      "ifTextExistsIn": "Jika teks sudah wujud dalam #{{code}}:",
+      "imageCouldNotLoad": "Imej tidak dapat dimuatkan.",
+      "importedItem": "\"{{name}}\" diimport.",
+      "importFailedRetry": "Import gagal; cuba lagi apabila bersedia.",
+      "importSelectedCount": "Import Dipilih ({{count}})",
+      "importSourcesAria": "Sumber import",
+      "includedInZip": "Disertakan dalam muat turun ZIP",
+      "inspectorItemsCount": "Item: {{count}}",
+      "inspectorSize": "Saiz: {{size}}",
+      "inspectorStatusPrefix": "Status:",
+      "inspectorTitle": "Papan Keratan #{{code}}",
+      "itemTypeNotWritableToDevice": "Jenis item ini tidak boleh ditulis terus ke papan keratan peranti.",
+      "kindFile": "FAIL",
+      "kindImage": "IMEJ",
+      "kindLink": "PAUTAN",
+      "kindText": "TEKS",
+      "loadContentsBtn": "Muatkan Kandungan",
+      "loadContentsFailed": "Tidak dapat memuatkan kandungan untuk \"{{code}}\".",
+      "loadingBtn": "Memuatkan...",
+      "lookupDestinationFailed": "Gagal mencari papan keratan destinasi.",
+      "matchesExistingFile": "Sepadan dengan fail sedia ada \"{{name}}\".",
+      "metaDisconnected": "Sambungan papan keratan luaran ini tidak tersedia buat masa ini.",
+      "metaExpired": "Papan keratan ini telah tamat tempoh dan tidak lagi tersedia.",
+      "metaNotFound": "Papan keratan ini telah dipadamkan atau tidak wujud.",
+      "metaPinRequired": "Masukkan PIN papan keratan di atas untuk membuka kunci dan memuatkan kandungannya.",
+      "metaUnauthorized": "Papan keratan ini peribadi. Log masuk dengan akaun Acklet pemilik atau berikan token pemilik.",
+      "modeAria": "Mod pengurus",
+      "newCodeParenPrefix": "(Kod baharu:",
+      "noExportTargetFound": "Tiada papan keratan ditemui yang sepadan dengan \"{{query}}\". Tukar kepada \"Cipta Baharu\" untuk mengeksport ke kod baharu.",
+      "noneBtn": "Tiada",
+      "noRecentDesc": "Papan keratan yang anda cipta atau lawati dalam mod biasa muncul di sini untuk import pantas atas permintaan.",
+      "noRecentTitle": "Tiada papan keratan terbaru lain disimpan",
+      "noSearchMetadata": "Tiada metadata papan keratan ditemui untuk \"{{query}}\".",
+      "nothingToExportDesc": "Tambah teks, imej atau fail ke papan keratan ini terlebih dahulu.",
+      "nothingToExportTitle": "Tiada apa-apa untuk dieksport lagi",
+      "optionalCustomCodePlaceholder": "Kod tersuai pilihan (kosong = rawak)",
+      "ownerName": "Pemilik: {{name}}",
+      "packagingArchive": "Mempakejkan arkib...",
+      "partialExportTitle": "Eksport separa selesai",
+      "partialImportTitle": "Import papan keratan separa",
+      "partialRemoteImportTitle": "Import jauh separa",
+      "pinProtectedInspect": "Papan keratan ini dilindungi dengan PIN. Masukkan PIN untuk memeriksa kandungannya.",
+      "policyAppend": "Tambah di hujung",
+      "policyKeepBoth": "Simpan kedua-duanya (Nama semula)",
+      "policyReplace": "Ganti",
+      "policyReplaceConfirmOpt": "Ganti (minta pengesahan)",
+      "policySkip": "Langkau",
+      "policySkipDuplicates": "Langkau pendua",
+      "policySkipIfPresent": "Langkau jika ada",
+      "preparingPayload": "Menyediakan muatan papan keratan...",
+      "privateClipboard": "Papan keratan peribadi",
+      "readAgainBtn": "Baca Semula",
+      "readDeviceBtn": "Baca Papan Keratan Peranti",
+      "readDeviceReadyDesc": "Klik \"Baca Papan Keratan Peranti\" di atas untuk memeriksa dan mengimport secara terpilih teks, pautan atau imej yang disalin pada peranti ini.",
+      "readingBtn": "Membaca...",
+      "readingDevice": "Membaca item semasa daripada papan keratan peranti anda...",
+      "readyTitle": "Sedia apabila anda sedia",
+      "recentHint": "Menunjukkan papan keratan yang dibuka sebelum ini daripada sejarah tempatan. Tiada apa-apa dipraambil di latar belakang — klik mana-mana ID papan keratan untuk memuatkannya atas permintaan.",
+      "recentLabel": "Terbaru:",
+      "reEncryptingText": "Menyulitkan semula teks...",
+      "reloadContentsBtn": "Muat Semula Kandungan",
+      "remainingStorageTooltip": "Baki storan papan keratan",
+      "remoteEmptyDesc": "Tiada nota teks, imej atau fail boleh import ditemui dalam #{{code}}.",
+      "remoteEmptyTitle": "Papan keratan jauh kosong",
+      "remoteExportFailed": "Eksport ke papan keratan destinasi gagal.",
+      "remoteExportSummary": "Dihantar ke papan keratan #{{code}}: {{ok}} dieksport, {{skip}} dilangkau, {{fail}} gagal.",
+      "remoteImportCompleteTitle": "Import jauh selesai",
+      "remoteImportSummary": "Diimport {{ok}}, dilangkau {{skip}}, gagal {{fail}}.",
+      "remoteTransferFailed": "Pemindahan jauh gagal. Anda boleh mencuba semula item yang gagal.",
+      "removeFromRecentAria": "Alih keluar daripada senarai terbaru",
+      "requestingAccess": "Meminta akses papan keratan pelayar untuk kandungan semasa...",
+      "retryFailedCount": "Cuba Semula Yang Gagal ({{count}})",
+      "roomPinPlaceholder": "PIN Bilik",
+      "sameExportTarget": "Papan keratan sumber dan destinasi tidak boleh sama.",
+      "sameSourceTargetError": "Itu ialah papan keratan yang sedang dibuka. Masukkan ID papan keratan lain untuk diimport.",
+      "saveBeforeExporting": "Simpan kandungan papan keratan semasa anda dahulu sebelum mengeksport ke papan keratan lain.",
+      "searchFailed": "Tidak dapat mencari papan keratan buat masa ini.",
+      "searchingBtn": "Mencari...",
+      "searchMetadataBtn": "Cari Metadata",
+      "searchMetadataHint": "Carian hanya mengambil metadata papan keratan. Kandungan tidak pernah disegerakkan sehingga anda memilih secara eksplisit untuk memuatkannya.",
+      "searchPlaceholder": "Masukkan ID atau kod papan keratan (cth. ab12c)",
+      "selectAllSupported": "Pilih semua yang disokong",
+      "selectDestinationFirst": "Cari dan pilih papan keratan destinasi dahulu.",
+      "selectedSize": "{{size}} dipilih",
+      "selectOneExport": "Pilih sekurang-kurangnya satu item untuk dieksport.",
+      "sendingToDest": "Menghantar ke papan keratan destinasi...",
+      "sendToDestinationBtn": "Hantar ke Destinasi",
+      "sharedByCode": "Dikongsi melalui kod",
+      "skippedDuplicateFile": "Melangkau fail pendua yang sepadan dengan \"{{name}}\".",
+      "skippedDuplicateName": "Melangkau pendua \"{{name}}\".",
+      "skippedExistingText": "Dilangkau kerana teks papan keratan sudah wujud.",
+      "skippedPart": ", {{count}} dilangkau",
+      "sourceDevice": "Papan Keratan Peranti",
+      "sourceEmpty": "Kosong",
+      "sourceFiles": "Fail",
+      "sourceMixed": "Bercampur",
+      "sourceRecent": "Baru Digunakan",
+      "sourceSearch": "Cari Papan Keratan Lain",
+      "sourceText": "Teks",
+      "statusActive": "Aktif",
+      "statusDisconnected": "Terputus sambungan",
+      "statusExpired": "Tamat tempoh",
+      "statusFailed": "Gagal",
+      "statusImported": "Diimport",
+      "statusImporting": "Mengimport...",
+      "statusNotFound": "Tidak Ditemui",
+      "statusPinRequired": "PIN Diperlukan",
+      "statusSkipped": "Dilangkau",
+      "statusUnauthorized": "Tidak Dibenarkan",
+      "step1SelectItems": "1. Pilih Item ({{selected}} / {{total}})",
+      "step2ChooseDest": "2. Pilih Destinasi",
+      "tabExport": "Eksport",
+      "tabImport": "Import",
+      "targetCodeHeading": "Sasaran #{{code}}",
+      "textContentName": "Kandungan Teks Papan Keratan",
+      "textExceeds50Mb": "Teks melebihi had 50 MB.",
+      "textImportedSaved": "Teks diimport dan disimpan.",
+      "textNoteName": "Nota Teks Papan Keratan",
+      "title": "Import & Eksport Papan Keratan",
+      "transferInProgressSubtitle": "Sila tunggu sehingga item aktif selesai.",
+      "transferInProgressTitle": "Pemindahan sedang dijalankan",
+      "transferringCas": "Memindahkan melalui CAS...",
+      "tryReadingAgain": "Cuba Baca Semula",
+      "unavailableDeviceClipboard": "Tidak tersedia untuk salinan papan keratan OS terus (gunakan Muat Turun atau Papan Keratan Lain)",
+      "validatingUploading": "Mengesahkan & memuat naik...",
+      "verifyClipboardFailed": "Gagal mengesahkan papan keratan \"{{code}}\".",
+      "visibilityPrivateSignedIn": "Peribadi (Pemilik Log Masuk Sahaja)",
+      "writeDeviceFailed": "Gagal menulis ke papan keratan peranti anda.",
+      "wrongPassphrase": "Disulitkan dengan frasa laluan berbeza. Masukkan kunci E2EE di atas dan muat semula.",
+      "importedCountPlural_one": "{{count}} item diimport",
+      "importedCountPlural_other": "{{count}} item diimport",
+      "itemsWithSizePlural_one": "{{count}} item ({{size}})",
+      "itemsWithSizePlural_other": "{{count}} item ({{size}})",
+      "savedItemsPlural_one": "{{count}} item disimpan",
+      "savedItemsPlural_other": "{{count}} item disimpan",
+      "downloadedZipPlural_one": "Arkib ZIP dimuat turun dengan {{count}} item.",
+      "downloadedZipPlural_other": "Arkib ZIP dimuat turun dengan {{count}} item.",
+      "downloadedDecryptedZipPlural_one": "ZIP dinyahsulit dimuat turun dengan {{count}} item.",
+      "downloadedDecryptedZipPlural_other": "ZIP dinyahsulit dimuat turun dengan {{count}} item."
+    },
+    "relative": {
+      "justNow": "baru sebentar tadi"
+    },
+    "settingsModal": {
+      "accessDesc": "Tetapkan tajuk pilihan, skop kebolehlihatan atau PIN akses untuk #{{code}}.",
+      "accessForbidden": "Log masuk atau gunakan sesi pemilik untuk menukar kebolehlihatan atau PIN.",
+      "accessSaved": "Tetapan akses papan keratan disimpan.",
+      "accessTitle": "Akses & Pemilikan Papan Keratan",
+      "accessUpdateFailed": "Tidak dapat mengemas kini tetapan papan keratan.",
+      "clearPin": "Kosongkan PIN",
+      "pinPlaceholder": "PIN Baharu (pilihan)",
+      "retention10Days": "10 Hari",
+      "retention20Days": "20 Hari",
+      "retention7Days": "7 Hari",
+      "retentionDesc": "Bersihkan kandungan dan fail papan keratan yang tamat tempoh secara automatik.",
+      "retentionTitle": "Pengekalan Padam Automatik",
+      "saveAccess": "Simpan Akses",
+      "titlePlaceholder": "Tajuk papan keratan pilihan",
+      "visibilityPrivate": "Peribadi (Pemilik Sahaja)",
+      "visibilityPublic": "Awam mengikut Kod"
+    },
+    "switching": {
+      "openingPrefix": "Membuka papan keratan",
+      "title": "Menyambung ke Papan Keratan"
+    },
+    "textTab": {
+      "clearAria": "Kosongkan teks",
+      "clearTooltip": "Kosongkan teks (dengan buat asal)",
+      "copiedExclaim": "Disalin!",
+      "copyAllAria": "Salin semua teks",
+      "copyAllTooltip": "Salin semua teks ke papan keratan",
+      "discard": "Buang",
+      "discardTooltip": "Buang perubahan belum disimpan dan kembali ke versi terakhir disimpan",
+      "importExportAria": "Import atau eksport papan keratan",
+      "importExportLabel": "Import / Eksport",
+      "importExportTooltip": "Import atau eksport kandungan papan keratan",
+      "localEditsBadge": "Suntingan Setempat Anda (Belum Disimpan)",
+      "refreshTooltip": "Muat semula daripada pelayan",
+      "revisions": "Semakan",
+      "revisionsAria": "Lihat semakan",
+      "revisionsTooltip": "Lihat semakan versi & pulihkan perubahan lalu",
+      "saveChangesAria": "Simpan perubahan",
+      "saveChangesTooltip": "Simpan perubahan",
+      "saveFailedRetryTooltip": "Simpanan gagal: klik untuk mencuba lagi",
+      "serverVersionBadge": "Versi Disahkan Pelayan",
+      "wrap": "Balut",
+      "wrapDisabledTooltip": "Balutan perkataan dilumpuhkan (klik untuk dayakan)",
+      "wrapEnabledTooltip": "Balutan perkataan didayakan (klik untuk lumpuhkan)",
+      "wrapToggleAria": "Togol balutan perkataan"
+    },
+    "toasts": {
+      "changesDiscarded": "Perubahan dibuang",
+      "fileUploaded": "Fail berjaya dimuat naik",
+      "folderEmpty": "Folder \"{{name}}\" kosong",
+      "idTaken": "ID Papan Keratan \"{{id}}\" sudah diambil. Pilih satu yang unik.",
+      "idUpdated": "ID Papan Keratan dikemas kini kepada \"{{id}}\"",
+      "idUpdateFailed": "Gagal mengemas kini ID papan keratan",
+      "invalidIdRange": "ID mestilah 3-16 huruf, nombor atau sengkang",
+      "pasteDirectHint": "Gunakan Ctrl+V / Cmd+V untuk menampal teks secara terus.",
+      "pastedText": "Teks ditampal daripada papan keratan",
+      "pasteShortcutHint": "Tekan Ctrl+V atau Cmd+V untuk menampal ke dalam papan keratan ini.",
+      "removedHistory": "\"{{code}}\" dialih keluar daripada sejarah",
+      "renamedByDevice": "Papan keratan dinamakan semula kepada \"{{code}}\" oleh peranti lain",
+      "renameDenied": "Keizinan ditolak untuk menamakan semula papan keratan ini",
+      "reselectUpload": "Sila pilih semula fail untuk menyambung muat naik",
+      "restoreFailed": "Gagal memulihkan versi",
+      "systemEmpty": "Papan keratan sistem kosong",
+      "undo": "Buat asal",
+      "updatedToServer": "Dikemas kini kepada versi pelayan",
+      "zipFailed": "Gagal memampatkan folder \"{{name}}\": {{error}}",
+      "zippingFolderPlural_one": "Menukar folder \"{{name}}\" kepada zip ({{count}} fail)...",
+      "zippingFolderPlural_other": "Menukar folder \"{{name}}\" kepada zip ({{count}} fail)...",
+      "itemsDeletedPlural_one": "{{count}} item dipadamkan",
+      "itemsDeletedPlural_other": "{{count}} item dipadamkan"
+    },
+    "upload": {
+      "interrupted": "Terganggu",
+      "resume": "Sambung",
+      "resumeTooltip": "Sambung Muat Naik"
+    }
+  },
+  "timezone": {
+    "announce": {
+      "addedClock": "{{city}} ditambah ke Jam Dunia.",
+      "addedTarget": "{{city}} ditambah ke zon sasaran.",
+      "applied": "Digunakan: {{summary}}",
+      "copiedAll": "{{count}} masa ditukar disalin ke papan keratan.",
+      "copiedLink": "Pautan boleh kongsi disalin ke papan keratan.",
+      "copiedZone": "Masa {{city}} disalin ke papan keratan.",
+      "removedClock": "{{city}} dialih keluar daripada Jam Dunia.",
+      "removedZone": "{{city}} dialih keluar.",
+      "resetNow": "Tarikh dan masa ditetapkan semula ke waktu semasa.",
+      "swappedZones": "{{from}} dan {{to}} ditukar sambil mengekalkan {{date}}."
+    },
+    "common": {
+      "addZone": "Tambah zon",
+      "clear": "Kosongkan",
+      "copied": "Disalin",
+      "copy": "Salin",
+      "date": "Tarikh",
+      "dst": "DST",
+      "dstActive": "Waktu Jimat Siang aktif",
+      "removeCity": "Alih keluar {{city}}",
+      "time": "Masa",
+      "yourZone": "Zon anda",
+      "durH": "{{hours}}j",
+      "durHm": "{{hours}}j {{mins}}m",
+      "durM": "{{mins}}m",
+      "offsetH": "{{sign}}{{hours}}j",
+      "offsetHm": "{{sign}}{{hours}}j {{mins}}m",
+      "offsetM": "{{sign}}{{mins}}m"
+    },
+    "convert": {
+      "addTargetToSwap": "Tambah zon sasaran untuk bertukar",
+      "addTokyo": "Tambah Tokyo",
+      "addZoneAria": "Tambah zon waktu sasaran",
+      "addZoneTooltip": "Tambah zon waktu sasaran lain",
+      "clearQuickInput": "Kosongkan input pantas",
+      "clearTooltip": "Kosongkan input tarikh dan masa",
+      "convertedCardAria": "Masa ditukar {{city}}",
+      "copiedAll": "Semua disalin",
+      "copyAll": "Salin semua",
+      "copyAllTooltip": "Salin semua masa yang ditukar",
+      "copyFormattedTooltip": "Salin masa berformat",
+      "copyResultAria": "Salin keputusan {{city}}",
+      "dstActiveSelectedDate": "Waktu Jimat Siang aktif pada tarikh yang dipilih",
+      "dstNoticeTitle": "Notis peralihan DST",
+      "enterValidPrompt": "Masukkan tarikh dan masa sumber yang sah untuk melihat keputusan yang ditukar.",
+      "from": "Dari",
+      "fromSourceLabel": "Dari sumber: {{diff}}",
+      "fromYouLabel": "Dari anda: {{diff}}",
+      "hint": "Pilih tarikh sumber, masa dan zon untuk menukar merentas berbilang zon waktu IANA dengan DST automatik.",
+      "invalidInputTitle": "Input tidak sah",
+      "liveLabel": "Langsung: {{time}}",
+      "liveNow": "Langsung sekarang",
+      "noTargetsDesc": "Tambah bandar atau zon IANA untuk melihat masa yang ditukar.",
+      "noTargetsTitle": "Tiada zon waktu sasaran",
+      "parse": "Hurai",
+      "parseTooltip": "Hurai ungkapan menjadi tarikh, masa dan zon",
+      "quickInputAria": "Ungkapan masa bahasa semula jadi",
+      "quickInputPlaceholder": "Input pantas: cth. 3pm tomorrow in Tokyo atau 10:30 am IST to London",
+      "shortcutsShort": "Pintasan: 1–3 · S · N · T · L",
+      "shortcutsTooltip": "Pintasan papan kekunci: 1–3 tukar tab, S tukar zon, N masa semasa, T togol 12j/24j, L salin pautan",
+      "sourceDateAria": "Tarikh sumber",
+      "sourceTimeAria": "Masa sumber",
+      "sourceZoneLabel": "Zon waktu sumber",
+      "sourceZoneTooltip": "Cari dan tukar zon waktu sumber",
+      "swap": "Tukar",
+      "swapCityTooltip": "Tukar {{city}} dengan sumber",
+      "swapTooltip": "Tukar zon sumber dan zon sasaran pertama",
+      "to": "Ke",
+      "useCurrentTime": "Gunakan masa semasa",
+      "useCurrentTimeTooltip": "Tetapkan tarikh dan masa kepada sekarang di {{city}}",
+      "daysMinus": "-{{count}}h",
+      "daysPlus": "+{{count}}h",
+      "nextDay": "Hari berikutnya",
+      "prevDay": "Hari sebelumnya",
+      "sameAsSource": "Sama seperti sumber",
+      "sameDay": "Hari yang sama"
+    },
+    "errors": {
+      "dateFormat": "Tarikh mestilah dalam format YYYY-MM-DD.",
+      "dateNotExist": "Tarikh kalendar {{date}} tidak wujud.",
+      "dateRange": "Tarikh di luar julat kalendar yang sah.",
+      "dstRepeated": "{{time}} berlaku dua kali di {{city}} (DST undur: {{firstAbbr}} / {{secondAbbr}}). Memaparkan kejadian pertama ({{firstAbbr}}).",
+      "dstSkipped": "{{time}} tidak wujud di {{city}} (jam dicepatkan {{gapMinutes}} minit). Dilaraskan kepada {{adjusted}} {{abbr}}.",
+      "enterMeetingDate": "Masukkan tarikh mesyuarat yang sah.",
+      "enterValidDate": "Masukkan tarikh yang sah (YYYY-MM-DD).",
+      "enterValidTime": "Masukkan masa yang sah (HH:MM).",
+      "invalidDateTime": "Tarikh atau masa tidak sah.",
+      "nlEmpty": "Taip frasa seperti \"3pm tomorrow in Tokyo\".",
+      "nlIncludeTime": "Sertakan masa seperti \"3pm\", \"10:30 am\", \"15:00\", atau \"noon\".",
+      "nlRange12h": "Masa di luar julat 12 jam yang sah.",
+      "nlRange24h": "Masa di luar julat 24 jam yang sah.",
+      "nlUnknownPhrase": "Tidak dapat memahami \"{{phrase}}\". Cuba \"3pm tomorrow in Tokyo\".",
+      "nlZoneNotFound": "Tidak dapat mencari zon waktu \"{{zone}}\".",
+      "parseFailed": "Tidak dapat menghurai ungkapan.",
+      "timeFormat": "Masa mestilah dalam format HH:MM.",
+      "timeRange": "Masa mestilah antara 00:00 hingga 23:59.",
+      "unknownBaseZone": "Zon waktu asas \"{{zone}}\" tidak diketahui.",
+      "unknownZone": "Zon waktu \"{{zone}}\" tidak diketahui."
+    },
+    "header": {
+      "format12hTooltip": "Jam 12-jam (Pintasan: T)",
+      "format24hTooltip": "Jam 24-jam (Pintasan: T)",
+      "localTooltip": "Zon waktu sistem anda yang dikesan: {{zone}}",
+      "timeFormatAria": "Format masa",
+      "youLabel": "Anda: {{city}}"
+    },
+    "planner": {
+      "addZoneAria": "Tambah zon waktu peserta",
+      "addZoneTooltip": "Tambah zon waktu peserta",
+      "availableSlots": "Slot pertindihan tersedia",
+      "bestOverlap": "Pertindihan terbaik",
+      "bestOverlapRegionAria": "Slot mesyuarat bertindih terbaik",
+      "bestPartial": "Padanan separa terbaik: {{available}} daripada {{total}} zon tersedia dari {{range}} ({{city}}).",
+      "copyBestTooltip": "Salin ringkasan slot mesyuarat terbaik",
+      "copySlotAria": "Salin slot {{range}}",
+      "copySlotTooltip": "Salin masa slot",
+      "currentTime": "Masa semasa",
+      "emptyDesc": "Tambah sekurang-kurangnya dua zon waktu untuk membandingkan waktu kerja.",
+      "emptyTitle": "Tiada zon dalam perancang",
+      "end": "Tamat",
+      "endHourAria": "Jam tamat {{city}}",
+      "exportBestAria": "Eksport slot mesyuarat terbaik sebagai fail kalendar .ics",
+      "exportBestTooltip": "Eksport slot mesyuarat ini sebagai fail kalendar .ics",
+      "exportIcs": "Eksport .ics",
+      "exportIcsAria": "Eksport slot {{range}} sebagai .ics",
+      "exportIcsTooltip": "Eksport slot sebagai fail kalendar .ics",
+      "hint": "Tetapkan waktu kerja untuk setiap zon bagi menyerlahkan masa mesyuarat yang bertindih.",
+      "icsCopyHeader": "Slot Mesyuarat ({{date}} · {{duration}})",
+      "icsTitle": "Mesyuarat Pasukan (Perancang Zon Waktu Acklet)",
+      "invalidDateTitle": "Tarikh mesyuarat tidak sah",
+      "legendAria": "Petunjuk garis masa",
+      "loadSampleTeam": "Muatkan pasukan contoh (NY, London, Berlin)",
+      "longest": "Terpanjang",
+      "meetingDateAria": "Tarikh mesyuarat",
+      "needMoreDesc": "Pilih sekurang-kurangnya dua zon untuk mencari masa mesyuarat yang bertindih.",
+      "needMoreTitle": "Tambah satu lagi zon",
+      "noOverlapTitle": "Tiada pertindihan ditemui. Cuba waktu yang lebih luas atau zon yang lebih sedikit.",
+      "overlap": "Pertindihan",
+      "overlapTip": "Pertindihan ({{city}}): {{start}} – {{end}} ({{duration}})",
+      "start": "Mula",
+      "startHourAria": "Jam mula {{city}}",
+      "timelineTitle": "Garis masa pertindihan 24-jam ({{city}})",
+      "timelineZone": "Zon garis masa",
+      "timelineZoneAria": "Zon waktu rujukan garis masa",
+      "workingHours": "Waktu kerja",
+      "zoneLabel": "Zon"
+    },
+    "tabs": {
+      "convert": "Tukar",
+      "convertTooltip": "Tukar tarikh dan masa merentas zon",
+      "meetingPlanner": "Perancang Mesyuarat",
+      "meetingPlannerTooltip": "Cari waktu mesyuarat bertindih merentas zon",
+      "viewsAria": "Paparan zon waktu",
+      "worldClock": "Jam Dunia",
+      "worldClockTooltip": "Jam dunia langsung dengan penunjuk siang/malam"
+    },
+    "worldClock": {
+      "addClock": "Tambah jam",
+      "addClockTooltip": "Tambah bandar atau zon waktu IANA",
+      "addZoneAria": "Tambah zon ke Jam Dunia",
+      "addZoneTooltip": "Tambah bandar atau zon IANA ke Jam Dunia",
+      "cardAria": "Jam langsung {{city}}",
+      "currentLocalTime": "Waktu tempatan semasa ({{time}})",
+      "day": "Siang",
+      "daylight24h": "24j cahaya siang",
+      "daylightSr": "Kemajuan siang hari: Terbit {{sunrise}}, Terbenam {{sunset}}",
+      "daytimeTooltip": "Waktu siang (06:00–17:59 tempatan)",
+      "emptyDesc": "Tambah zon waktu untuk mengikuti waktu tempatan langsungnya.",
+      "emptyTitle": "Belum ada jam ditambah",
+      "hint": "Jejak waktu tempatan langsung, status siang atau malam dan ofset UTC merentas zon yang anda simpan.",
+      "midnightSun": "Matahari tengah malam",
+      "moveEarlier": "Alih {{city}} lebih awal",
+      "moveLater": "Alih {{city}} lebih lewat",
+      "night": "Malam",
+      "nighttimeTooltip": "Waktu malam (18:00–05:59 tempatan)",
+      "noSunset": "Tiada matahari terbenam",
+      "polarNight": "Malam kutub",
+      "sunriseLabel": "Terbit {{time}}",
+      "sunsetLabel": "Terbenam {{time}}"
+    },
+    "picker": {
+      "addDefault": "Tambah",
+      "noMatchingOptions": "Tiada pilihan yang sepadan",
+      "resetSearch": "Set semula carian",
+      "searchDefault": "Cari...",
+      "searchPlaceholder": "Bandar, zon atau kod (cth. Tokyo, IST)...",
+      "selectDefault": "Pilih..."
+    }
+  },
+  "tools": {
+    "timezone-converter": {
+      "name": "Penukar Zon Waktu",
+      "shortDescription": "Tukar tarikh dan masa merentas zon waktu IANA dengan kesedaran DST dan jam tempatan langsung.",
+      "hubDescription": "Tukar masa merentas zon waktu IANA dengan DST dan jam langsung.",
+      "description": "Tukar tarikh dan masa antara zon waktu IANA global tanpa pengiraan ofset manual. Cari mengikut bandar, nama zon atau singkatan, bandingkan berbilang sasaran sekaligus, togol format 12j/24j, dan kendalikan peralihan DST, lintasan garis tarikh serta zon setengah jam/45 minit dengan pasti.",
+      "about": "Penukar Zon Waktu membolehkan anda menukar sebarang tarikh dan masa merentas zon waktu IANA global dengan pengendalian Waktu Jimat Siang (DST) yang tepat, perbandingan berbilang zon dan jam tempatan langsung — dikira 100% secara setempat dalam pelayar anda.",
+      "features": [
+        "Pemilih zon waktu IANA boleh cari yang menyokong bandar, ID zon dan singkatan",
+        "Tukar satu tarikh & masa sumber kepada berbilang zon sasaran secara serentak",
+        "Tukar satu klik antara zon waktu sumber dan sasaran sambil mengekalkan tarikh",
+        "Pengendalian Waktu Jimat Siang (DST) automatik dan pengesanan peralihan",
+        "Togol format paparan 12 jam dan 24 jam",
+        "Bacaan waktu tempatan langsung dan perbezaan daripada zon waktu anda sendiri"
+      ],
+      "howTo": [
+        "Pilih zon waktu sumber, tarikh dan masa anda.",
+        "Tambah satu atau lebih zon waktu sasaran untuk dibandingkan.",
+        "Semak masa yang ditukar, ofset UTC, perubahan hari dan perbezaan daripada zon tempatan anda.",
+        "Salin mana-mana hasil yang ditukar ke papan keratan anda dengan satu klik."
+      ],
+      "faqs": [
+        {
+          "id": "faq-dst",
+          "question": "Bagaimanakah Waktu Jimat Siang (DST) berfungsi?",
+          "answer": "Semua penukaran menilai tarikh dan masa yang tepat berdasarkan pangkalan data zon waktu IANA pelayar, melaraskan ofset secara automatik untuk peralihan DST dan menandakan jam yang dilangkau atau berulang."
+        },
+        {
+          "id": "faq-privacy",
+          "question": "Adakah alat ini menghantar sebarang data ke pelayan?",
+          "answer": "Tidak. Setiap carian dan penukaran zon waktu berjalan secara setempat dalam memori pelayar anda."
+        }
+      ]
+    },
+    "clipboard": {
+      "name": "Papan Keratan Dalam Talian",
+      "shortDescription": "Kongsi teks, pautan, imej dan fail antara mana-mana dua peranti dengan kod 5 digit.",
+      "hubDescription": "Kongsi teks, pautan, imej dan fail merentas peranti dengan kod 5 digit.",
+      "description": "Papan Keratan Dalam Talian ialah alat percuma untuk memindahkan kandungan dari satu peranti ke peranti lain tanpa e-mel, kabel atau aplikasi pemesejan. Tampal beberapa teks atau pautan, atau tambah imej dan fail, dan anda akan mendapat kod 5 digit. Masukkan kod itu pada telefon, tablet atau komputer lain dan segala yang anda kongsi muncul serta-merta.\n\nIa berfungsi dalam mana-mana pelayar moden dan tidak memerlukan akaun. Item dikongsi disimpan pada pelayan kami hanya supaya peranti penerima dapat mengambilnya, dan ia dipadamkan secara automatik selepas 7 hari. Anda juga boleh memadam item sendiri pada bila-bila masa.\n\nGunakannya untuk menghantar pautan dari komputer riba anda ke telefon, memindahkan foto ke komputer tanpa kabel, atau menyerahkan dokumen kepada rakan sekerja pada rangkaian berbeza. Setiap fail boleh bersaiz sehingga 200 MB.",
+      "about": "Papan Keratan Dalam Talian ialah ruang kerja peribadi yang ringan untuk memindahkan petikan teks, pautan, imej dan fail antara mana-mana dua peranti dalam beberapa saat. Tiada akaun perlu dibuat, tiada aplikasi perlu dipasang, dan sifar penjejakan atau pengiklanan.\n\nMemasukkan kod 5 digit pantas memasangkan peranti anda merentas rangkaian. Kandungan kekal dalam memori dan storan sementara hanya sehingga dihantar atau tamat tempoh, memastikan data anda sulit.",
+      "features": [
+        "Berjalan dalam pelayar anda",
+        "Tiada pendaftaran atau akaun",
+        "Tiada penjejakan & tiada iklan",
+        "Kod penyegerakan 5 digit segera",
+        "Sehingga 200 MB setiap fail",
+        "Pemadaman automatik"
+      ],
+      "howTo": [
+        "Tampal petikan teks, pautan atau lepaskan fail ke dalam tab Hantar.",
+        "Kod gandingan 5 digit yang selamat dijana serta-merta.",
+        "Buka Papan Keratan Dalam Talian pada peranti penerima anda dan pilih Terima.",
+        "Masukkan kod 5 digit untuk mempratonton dan memuat turun item anda dengan segera."
+      ],
+      "faqs": [
+        {
+          "id": "faq-free",
+          "question": "Adakah Papan Keratan Dalam Talian percuma sepenuhnya?",
+          "answer": "Ya. Papan Keratan Dalam Talian percuma sepenuhnya tanpa dinding bayar tersembunyi, peringkat langganan atau had penggunaan."
+        },
+        {
+          "id": "faq-privacy",
+          "question": "Adakah anda mengumpul data peribadi atau memaparkan iklan?",
+          "answer": "Tidak. Acklet memegang janji privasi yang ketat: tiada iklan, tiada skrip penjejakan dan tiada pengumpulan data peribadi. Anda tidak perlu memberikan alamat e-mel atau mendaftar."
+        },
+        {
+          "id": "faq-max-size",
+          "question": "Apakah saiz fail maksimum yang disokong?",
+          "answer": "Anda boleh memindahkan fail sehingga 200 MB setiap satu. Muat naik menggunakan pemotongan boleh sambung semula supaya pemindahan kekal boleh dipercayai walaupun pada sambungan yang tidak stabil."
+        },
+        {
+          "id": "faq-retention",
+          "question": "Berapa lama kandungan dikongsi kekal tersedia?",
+          "answer": "Kandungan disimpan sementara untuk pemindahan dan dibersihkan secara automatik selepas 7 hari (atau lebih awal jika dipadamkan secara manual oleh pengirim)."
+        },
+        {
+          "id": "faq-devices",
+          "question": "Peranti dan pelayar manakah yang disokong?",
+          "answer": "Papan Keratan Dalam Talian berjalan terus dalam mana-mana pelayar web moden merentas macOS, Windows, Linux, iOS dan Android tanpa memerlukan pemasangan aplikasi."
+        }
+      ]
+    },
+    "qr-generator": {
+      "name": "Penjana Kod QR",
+      "shortDescription": "Cipta, sesuaikan dan muat turun kod QR resolusi tinggi secara setempat dalam pelayar anda.",
+      "hubDescription": "Cipta, sesuaikan dan muat turun kod QR resolusi tinggi secara setempat.",
+      "description": "Cipta kod QR untuk laman web, teks biasa, mesej e-mel dan nombor telefon. Sesuaikan pembetulan ralat dan saiz, uji kontras warna, pratonton dalam masa nyata dan muat turun fail PNG yang jelas tanpa menghantar sebarang data ke pelayan jauh.",
+      "about": "Penjana QR ialah utiliti ringan yang mengutamakan privasi untuk menjana dan menyesuaikan kod QR bagi teks, URL, alamat e-mel dan nombor telefon. Semuanya dikira 100% di pihak klien tanpa telemetri.",
+      "features": [
+        "Diproses secara setempat dalam pelayar anda — sifar penjejakan",
+        "Menyokong Teks, URL, e-mel mailto: dan nombor telefon tel:",
+        "Pratonton masa nyata segera pada setiap ketukan kekunci",
+        "Muat turun PNG resolusi tinggi satu klik",
+        "Sokongan dwi-tema yang kemas (Gelap & Cerah)"
+      ],
+      "howTo": [
+        "Pilih jenis kandungan anda: Teks, URL, E-mel atau Telefon.",
+        "Masukkan teks atau pautan anda ke dalam medan input.",
+        "Semak pratonton kod QR langsung di sebelah kanan.",
+        "Klik Muat Turun PNG untuk menyimpan kod anda serta-merta."
+      ],
+      "faqs": [
+        {
+          "id": "faq-privacy",
+          "question": "Adakah Penjana QR ini menghantar data saya ke pelayan?",
+          "answer": "Tidak. Keseluruhan proses penjanaan QR berlaku 100% di pihak klien dalam pelayar anda. Tiada teks, pautan, e-mel atau nombor telefon meninggalkan peranti anda."
+        },
+        {
+          "id": "faq-formats",
+          "question": "Apakah jenis kandungan yang disokong?",
+          "answer": "Anda boleh menjana kod QR untuk teks biasa, URL laman web, alamat e-mel RFC 5322 (mailto:) dan nombor telefon antarabangsa (tel:)."
+        },
+        {
+          "id": "faq-commercial",
+          "question": "Bolehkah saya menggunakan kod QR yang dijana untuk projek komersial dan cetakan?",
+          "answer": "Ya! Kod QR yang dijana adalah percuma sepenuhnya dan bebas untuk kegunaan peribadi atau komersial."
+        }
+      ]
+    },
+    "barcode-generator": {
+      "name": "Penjana Kod Bar",
+      "shortDescription": "Jana kod bar 1D dan 2D mematuhi piawaian secara setempat dalam pelayar anda dengan eksport vektor.",
+      "hubDescription": "Jana kod bar 1D dan 2D mematuhi piawaian secara setempat dalam pelayar anda.",
+      "description": "Cipta kod bar runcit, logistik dan perindustrian yang mematuhi piawaian. Kira digit semak secara automatik, sesuaikan dimensi, warna dan teks boleh dibaca manusia, serta eksport fail PNG, SVG atau PDF yang jelas sepenuhnya dalam pelayar.",
+      "about": "Kod bar ialah perwakilan optik data boleh dibaca mesin dalam garisan selari atau matriks dua dimensi. Penjana ini menyokong simbologi runcit, perindustrian dan logistik standard termasuk Code 128, EAN-13, UPC-A, UPC-E, EAN-8, ISBN-13, Code 39, Code 93, ITF-14, Interleaved 2 of 5 dan Codabar, ditambah kod bar sementara yang tamat tempoh.\n\nKod bar standard dan fail kelompok diproses 100% dalam memori pelayar anda: tiada data meninggalkan peranti anda. Kod bar sementara menyimpan butiran pengesahan secara disulitkan pada pelayan Acklet sehingga masa tamat tempohnya, lalu dipadamkan secara kekal.",
+      "features": [
+        "Menyokong 11 simbologi standard runcit, logistik dan perindustrian",
+        "Pengiraan GS1 modulo-10 dan digit semak automatik dengan pengesahan",
+        "Penentuan saiz berasaskan piawaian dengan kawalan milimeter, inci dan pembesaran",
+        "Warna bar dan latar belakang boleh disesuaikan dengan pengesahan kontras terbina dalam",
+        "Pemformatan teks boleh dibaca manusia, kawalan fon dan pengumpulan digit standard",
+        "SVG tanpa kehilangan, PNG 300 DPI, eksport PDF vektor dan salinan imej ke papan keratan",
+        "Sejarah tempatan dengan panggilan semula pantas dan pautan parameter boleh kongsi",
+        "Sifar perjalanan pergi balik pelayan, sifar telemetri dan privasi sedia luar talian 100%"
+      ],
+      "howTo": [
+        "Pilih simbologi sasaran anda daripada pemilih format berkumpulan.",
+        "Masukkan nilai data atau kod berangka anda dalam medan nilai.",
+        "Laraskan saiz, warna, zon senyap atau pilihan teks dalam tab penyesuaian.",
+        "Muat turun kod bar anda sebagai PNG, SVG vektor atau PDF sedia cetak."
+      ],
+      "faqs": [
+        {
+          "id": "faq-format-choice",
+          "question": "Format manakah yang harus saya gunakan?",
+          "answer": "Untuk produk runcit pengguna yang dijual di Amerika Utara, gunakan UPC-A. Untuk barangan runcit yang dijual di Eropah dan antarabangsa, gunakan EAN-13. Untuk buku, gunakan ISBN-13. Untuk karton penghantaran dan pembungkusan logistik, gunakan ITF-14 atau Code 128. Untuk inventori umum, penjejakan dalaman dan data abjad angka, gunakan Code 128."
+        },
+        {
+          "id": "faq-ean-vs-upc",
+          "question": "Apakah perbezaan antara EAN-13 dan UPC-A?",
+          "answer": "UPC-A terdiri daripada 12 digit angka dan digunakan terutamanya di Amerika Syarikat dan Kanada. EAN-13 terdiri daripada 13 digit angka dan merupakan piawaian runcit global. Kod bar UPC-A berfungsi setara dengan kod bar EAN-13 dengan awalan sifar di hadapan."
+        },
+        {
+          "id": "faq-gs1-prefix",
+          "question": "Adakah saya perlu mendaftar nombor untuk produk yang dijual di kedai?",
+          "answer": "Ya. Jika anda merancang untuk menjual barangan fizikal melalui peruncit komersial atau pasar raya, anda mesti mendapatkan awalan syarikat GS1 rasmi daripada GS1 (gs1.org). Untuk penjejakan dalaman, inventori gudang tertutup atau kad keahlian, anda boleh menggunakan sebarang jujukan penomoran yang sah tanpa pendaftaran."
+        },
+        {
+          "id": "faq-check-digit",
+          "question": "Apakah itu digit semak?",
+          "answer": "Digit semak ialah digit terakhir dalam nombor kod bar yang dikira daripada formula aritmetik (seperti GS1 modulo 10) yang digunakan pada digit sebelumnya. Ia menghalang pengimbas daripada tersalah baca kod bar yang rosak atau tidak lengkap dengan mengesahkan integriti matematiknya."
+        },
+        {
+          "id": "faq-scanning-issues",
+          "question": "Mengapakah kod bar saya tidak dapat diimbas?",
+          "answer": "Punca biasa termasuk jidar zon senyap yang tidak mencukupi di sekeliling bar, kontras warna yang lemah (seperti bar cerah pada latar belakang gelap), mencetak di bawah saiz fizikal minimum yang disyorkan atau memasukkan aksara yang tidak sah bagi simbologi yang dipilih."
+        },
+        {
+          "id": "faq-print-size",
+          "question": "Apakah saiz yang perlu saya cetak?",
+          "answer": "Untuk kod bar runcit EAN-13 dan UPC-A, lebar piawai nominal 100% adalah kira-kira 37.29 mm (1.47 in) dengan tinggi 25.93 mm (1.02 in). Spesifikasi GS1 membenarkan pembesaran antara 80% dan 200%. Untuk label penghantaran, dimensi yang lebih besar memastikan pengimbasan yang boleh dipercayai dari jarak yang lebih jauh."
+        },
+        {
+          "id": "faq-colors",
+          "question": "Bolehkah saya menggunakan warna?",
+          "answer": "Kebanyakan pengimbas kod bar optik menggunakan laser cahaya merah atau penderia pencahayaan merah. Bar gelap (hitam, biru gelap, hijau gelap) pada latar belakang cerah (putih, kuning pucat) diimbas dengan boleh dipercayai. Jangan sekali-kali menggunakan bar merah atau jingga, dan elakkan bar cerah pada latar belakang gelap."
+        },
+        {
+          "id": "faq-bulk",
+          "question": "Bolehkah saya menjana banyak sekaligus?",
+          "answer": "Fasa 1 menumpukan pada penjanaan dan penyesuaian kod bar ketepatan tinggi tunggal. Penjanaan pukal, penomboran jujukan dan muat naik CSV dijadualkan untuk Fasa 2."
+        },
+        {
+          "id": "faq-privacy",
+          "question": "Adakah data saya disimpan?",
+          "answer": "Kod bar standard dijana sepenuhnya di pihak klien dalam memori pelayar anda; tiada nombor, nama atau nilai dihantar ke mana-mana pelayan. Apabila anda mencipta kod bar sementara, rekod pengesahannya disimpan disulitkan di Acklet sehingga tarikh tamat tempoh pilihan anda, dan selepas itu ia dipadamkan secara automatik."
+        },
+        {
+          "id": "faq-barcode-vs-qr",
+          "question": "Apakah perbezaan antara kod bar dan kod QR?",
+          "answer": "Kod bar linear 1D tradisional menyimpan antara 1 hingga 80 aksara abjad angka dalam bar menegak dan sesuai untuk carian produk pantas serta ID inventori. Kod QR 2D menyimpan beribu-ribu aksara dalam grid segi empat sama, menyokong URL laman web, kad kenalan dan pengimbasan kamera mudah alih dari sebarang sudut."
+        }
+      ]
+    },
+    "datalens": {
+      "name": "DataLens",
+      "shortDescription": "Meja kerja data berstruktur berbilang format untuk memformat, memeriksa, mengesahkan, membandingkan dan menggambarkan JSON, YAML, XML dan banyak lagi.",
+      "hubDescription": "Format, periksa, sahkan dan bandingkan data JSON, YAML, XML dan CSV.",
+      "description": "Kemas kini muatan yang berselerak, sahkan sintaks dengan penunjuk ralat tahap baris, bandingkan dokumen dengan perbezaan berbelah atau disatukan, ratakan data berhierarki menjadi jadual, teroka pepohon AST interaktif dan jana model kontrak jenis dalam 9 bahasa pengaturcaraan.\n\nDataLens berfungsi dengan arahan JSON, YAML, XML, CSV, TOML dan cURL, dengan penukaran format langsung dan pembaikan automatik untuk kesilapan pemformatan biasa.",
+      "about": "DataLens ialah meja kerja data berstruktur yang pantas dan mesra papan kekunci untuk memformat, mengesahkan, memeriksa, membandingkan dan mengubah muatan JSON, YAML, XML, CSV, TOML dan cURL tanpa penghantaran pelayan.\n\nSemua penghuraian, pengesahan AST, perataan skema, pemaparan graf dan pembezaan dijalankan secara ketat dalam memori masa jalan pelayar setempat anda, memberikan privasi lengkap bagi struktur data sensitif anda.",
+      "features": [
+        "Pelaksanaan luar talian pihak klien 100% — sifar penghantaran pelayan",
+        "Sokongan berbilang format untuk JSON, YAML, XML, CSV, TOML dan cURL",
+        "Cantikkan format segera, kecilkan, isih kekunci, lepas/nyahlepas aksara dan baiki",
+        "Pemapar pepohon AST interaktif dengan carian nod dan alat salin",
+        "Paparan jadual rata dengan lajur boleh isih dan eksport CSV/HTML",
+        "Enjin pembezaan berbelah & disatukan lanjutan dengan penokenan tahap perkataan",
+        "Penjana kod kontrak jenis 9-bahasa (TypeScript, Python, Go, Rust, Java, dll.)"
+      ],
+      "howTo": [
+        "Tampal JSON, YAML, XML, CSV, TOML atau cURL mentah ke dalam penyunting.",
+        "Klik Format untuk mencantikkan atau gunakan alat transformasi sekunder.",
+        "Periksa data merentas paparan Pepohon, Jadual, Graf, Statistik atau CodeGen.",
+        "Tukar kepada Banding & Beza untuk menyemak perubahan antara dua muatan."
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "Adakah data saya dihantar atau disimpan dari jauh?",
+          "answer": "Tidak. Semua penghuraian, pengesahan, transformasi dan pembezaan dijalankan secara ketat dalam memori masa jalan pelayar setempat anda."
+        },
+        {
+          "id": "formats",
+          "question": "Format data manakah yang disokong?",
+          "answer": "DataLens menghurai dan menukar secara asli antara arahan JSON, YAML, XML, CSV, TOML dan cURL."
+        }
+      ]
+    },
+    "color-studio": {
+      "name": "Studio Warna",
+      "shortDescription": "Suite warna bersepadu: pemilih lanjutan, pengekstrak imej, pembina kecerunan, penyemak kontras WCAG, penjana palet dan simulator penglihatan.",
+      "hubDescription": "Enam alat warna berasaskan pelayar untuk memilih, palet, kecerunan dan WCAG.",
+      "description": "Reka, ekstrak, uji dan eksport sistem warna boleh akses tanpa muat naik pelayan. Menampilkan Pemilih Lanjutan, Pengekstrak Imej, Penjana Kecerunan CSS, Penyemak Kontras WCAG, Penjana Palet Harmoni dan Simulator Buta Warna.",
+      "about": "Acklet Studio Warna menghimpunkan enam alat warna penting ke dalam stesen kerja kreatif berasaskan pelayar yang padu.\n\nTukar format dalam masa nyata merentas HEX, RGB, HSL, HSV dan CMYK; sampel warna dominan daripada imej; gubah kecerunan CSS berbilang henti yang lancar; audit kebolehaksesan dengan pematuhan WCAG 2.1; sintesis palet harmoni; dan simulasikan lapan kekurangan penglihatan warna — semuanya diproses 100% secara setempat dalam memori pelayar anda.",
+      "features": [
+        "Pemilih warna lanjutan dengan kanvas spektrum 2D, peluncur rona dan alfa",
+        "Penukaran masa nyata merentas format HEX, RGB, HSL, HSV dan CMYK",
+        "Pengekstrakan warna imej pihak pelayar melalui kanvas HTML5 dengan kanta pembesar interaktif",
+        "Penjana kecerunan CSS interaktif dengan dail sudut dan hentian warna boleh seret",
+        "Penyemak kontras WCAG 2.1 AA & AAA dengan pelarasan kecerahan pintar segera",
+        "Penjana palet warna harmoni (Analog, Pelengkap, Triadik, Tetradik)",
+        "Simulasi buta warna untuk kesemua 8 kekurangan menggunakan matriks Brettel & Vienot",
+        "Pelaksanaan memori pihak klien 100% peribadi tanpa penjejakan"
+      ],
+      "howTo": [
+        "Pilih modul daripada bar navigasi atas atau suis bersegmen.",
+        "Pilih, ekstrak atau jana warna menggunakan kawalan interaktif.",
+        "Klik mana-mana contoh warna untuk menyalin nilainya dalam HEX, RGB atau HSL.",
+        "Kongsi warna merentas modul dengan satu klik untuk menguji kontras atau menjana kecerunan."
+      ],
+      "faqs": [
+        {
+          "id": "faq-privacy",
+          "question": "Adakah imej atau warna yang saya muat naik dihantar ke pelayan?",
+          "answer": "Tidak. Segala-galanya dalam Studio Warna berjalan sepenuhnya pada peranti anda di dalam memori pelayar. Imej dinyahkod secara setempat pada kanvas HTML5 dan tidak pernah meninggalkan komputer anda."
+        },
+        {
+          "id": "faq-wcag",
+          "question": "Nisbah kontras apakah yang diperlukan untuk kebolehaksesan?",
+          "answer": "WCAG 2.1 memerlukan nisbah kontras minimum 4.5:1 untuk teks biasa dan 3:1 untuk teks besar (18pt atau 14pt tebal) untuk memenuhi Tahap AA. Tahap AAA memerlukan 7:1 untuk teks normal dan 4.5:1 untuk teks besar."
+        },
+        {
+          "id": "faq-sharing",
+          "question": "Bolehkah saya memindahkan warna antara modul yang berbeza?",
+          "answer": "Ya. Setiap contoh warna menyertakan butang tindakan pantas untuk menghantar warna itu serta-merta ke Penyemak Kontras, Pembina Kecerunan, Penjana Palet atau Pemilih Warna."
+        }
+      ]
+    },
+    "device-studio": {
+      "name": "Studio Peranti",
+      "shortDescription": "Suite diagnostik pelayar bersepadu: kamera web, mikrofon, pembesar suara, kelajuan internet, IP awam dan perkongsian skrin.",
+      "hubDescription": "Uji kamera web, mikrofon, pembesar suara, kelajuan internet, IP awam dan skrin.",
+      "description": "Uji, tentukur dan diagnosa kamera, mikrofon, output audio, kelajuan internet, IP awam dan perkongsian skrin anda dengan sifar penjejakan bahagian belakang. Menampilkan 6 modul ujian bebas, audit kesediaan mesyuarat, skor kesihatan peranti dan laporan diagnostik.",
+      "about": "Acklet Studio Peranti menghimpunkan enam alat diagnostik penting ke dalam stesen kerja ujian perkakasan dan rangkaian berasaskan pelayar yang padu.\n\nUji dan tentukur kamera web anda dengan pengesanan resolusi dan FPS langsung; sahkan kepekaan mikrofon dengan meter desibel, osiloskop dan main semula gelung 5 saat; semak saluran stereo pembesar suara dan fon kepala, sapuan frekuensi dan profil bunyi; ukur muat turun, muat naik, ping dan jitter internet masa nyata; periksa IP awam, ISP dan keselamatan kebocoran WebRTC anda; serta uji keupayaan permukaan perkongsian skrin — semuanya diproses 100% secara setempat.",
+      "features": [
+        "Ujian kamera web langsung dengan pengesanan resolusi (4K/1080p/720p/VGA), meter FPS, penganalisis kecerahan dan tangkapan syot kilat",
+        "Penganalisis mikrofon masa nyata dengan meter desibel (dBFS), osiloskop audio, spektrum frekuensi FFT dan main balik gelung 5s",
+        "Suite diagnostik pembesar suara dan fon kepala dengan pengasingan saluran stereo kiri/kanan, sapuan frekuensi 20Hz-20kHz dan penjana hingar",
+        "Ujian kelajuan internet berasaskan pelayar yang tepat mengukur muat turun, muat naik, kependaman ping dan jitter",
+        "Penyemak IP awam dan risikan rangkaian memaparkan IPv4/IPv6, ISP, ASN, geolokasi, semakan kebocoran LAN tempatan dan butiran rangkaian",
+        "Diagnostik perkongsian skrin mengesahkan pemilihan permukaan paparan, resolusi tangkapan, kadar bingkai langsung dan tangkapan audio sistem",
+        "Ujian Kesediaan Mesyuarat 1-klik mengesahkan kesihatan audiovisual dan rangkaian lengkap untuk Zoom, Google Meet dan Microsoft Teams",
+        "Jaminan privasi pihak klien 100% dengan sifar data video, audio atau rakaman dihantar ke pelayan luaran"
+      ],
+      "howTo": [
+        "Pilih modul perkakasan atau rangkaian daripada tab navigasi atas atau kad halaman utama.",
+        "Berikan keizinan pelayar apabila diminta untuk Kamera, Mikrofon atau Perkongsian Skrin.",
+        "Ikut garis panduan ujian langsung untuk menyemak tindak balas perkakasan, tahap kelantangan atau kelajuan rangkaian.",
+        "Jalankan Ujian Kesediaan Mesyuarat sebelum persidangan video penting untuk semakan sistem yang menyeluruh."
+      ],
+      "faqs": [
+        {
+          "id": "faq-privacy",
+          "question": "Adakah aliran video kamera atau audio mikrofon saya disimpan atau dihantar ke pelayan?",
+          "answer": "Tidak. Segala-galanya dalam Studio Peranti berjalan sepenuhnya di dalam kotak pasir pelayar anda. Tiada bingkai video, rakaman audio atau tangkapan skrin pernah dihantar ke mana-mana perkhidmatan bahagian belakang atau pihak ketiga."
+        },
+        {
+          "id": "faq-permissions",
+          "question": "Mengapakah pelayar saya meminta keizinan kamera, mikrofon atau perkongsian skrin?",
+          "answer": "Pelayar web memerlukan keizinan pengguna yang eksplisit sebelum membenarkan halaman web mengakses perkakasan fizikal atau merakam kandungan skrin. Anda boleh membatalkan keizinan ini pada bila-bila masa dalam tetapan bar alamat pelayar anda."
+        },
+        {
+          "id": "faq-speed-accuracy",
+          "question": "Sejauh manakah ketepatan ujian kelajuan internet berasaskan pelayar?",
+          "answer": "Ujian kelajuan mengukur daya pemprosesan berterusan dan Masa Pergi-Balik (RTT) menggunakan penstriman HTTPS standard terhadap titik hujung CDN global berkapasiti tinggi, memberikan ukuran jalur lebar dunia sebenar tanpa Flash atau pemalam pihak ketiga."
+        },
+        {
+          "id": "faq-loopback",
+          "question": "Apakah itu ujian gelung mikrofon?",
+          "answer": "Ujian gelung merakam sampel suara anda selama 5 saat dan memainkannya semula kepada anda melalui pembesar suara atau fon kepala anda. Ini membolehkan anda mendengar dengan tepat bagaimana suara anda kedengaran kepada peserta lain dalam panggilan persidangan."
+        }
+      ]
+    },
+    "temp-email": {
+      "name": "E-mel Sementara",
+      "shortDescription": "Jana peti masuk e-mel sementara pakai buang, terima mesej dalam masa nyata dan ekstrak OTP serta pautan pengesahan secara automatik.",
+      "hubDescription": "Cipta peti masuk sementara pakai buang dan ekstrak OTP dalam masa nyata.",
+      "description": "Jana alamat e-mel sementara segera, terima mesej masuk dalam masa nyata dengan muat semula automatik pintar, dan ekstrak kod pengesahan OTP serta pautan pengesahan secara automatik dengan salinan satu klik.\n\nUrus berbilang peti masuk pakai buang serentak, kongsikannya merentas peranti dengan kod QR, dan baca e-mel HTML dengan selamat dengan perlindungan penjejakan. Tiada pendaftaran atau data peribadi diperlukan.",
+      "about": "E-mel Sementara ialah perkhidmatan peti masuk pakai buang peribadi yang dikuasakan oleh Mail.tm API. Ia menyediakan peti surat tanpa nama segera untuk menerima e-mel pengaktifan, kod pengesahan dan kata laluan sekali guna tanpa mendedahkan alamat e-mel peribadi anda.\n\nSemua mesej dan peti masuk adalah sementara dan tamat tempoh secara automatik, melindungi privasi anda semasa pendaftaran, ujian perkhidmatan dan pengesahan aplikasi.",
+      "features": [
+        "Penciptaan e-mel sementara segera semasa muat halaman",
+        "Dikuasakan oleh infrastruktur awam dan API Mail.tm",
+        "Peti masuk langsung dengan muat semula automatik boleh dikonfigurasi (5s, 10s, 15s, 30s atau manual)",
+        "Pengekstrak OTP pintar mengesan kod pengesahan 4-8 digit dengan salin 1 klik",
+        "Pengesan pautan pengesahan automatik dengan akses pengesahan 1 klik",
+        "Pemaparan e-mel HTML berkotak pasir selamat dengan pencegahan kebocoran CSS",
+        "Perlindungan penjejakan tertumpu privasi yang menyekat piksel pengintip jarak jauh",
+        "Berbilang peti masuk sementara serentak dengan pertukaran mudah",
+        "Perkongsian kod QR untuk melihat peti masuk yang sama pada peranti mudah alih",
+        "Carian dan penapisan segera mengikut pengirim, subjek, OTP dan lampiran",
+        "Sokongan dwi-tema kontras tinggi (Gelap & Cerah) memenuhi piawaian WCAG AA",
+        "Susun atur mudah alih responsif dengan pemapar mesej gelangsar khusus"
+      ],
+      "howTo": [
+        "Salin alamat e-mel sementara anda yang dijana dengan satu klik.",
+        "Gunakan alamat itu semasa mendaftar di mana-mana laman web atau menguji aliran kerja e-mel.",
+        "Tunggu beberapa saat untuk mesej masuk muncul dalam peti masuk langsung anda.",
+        "Klik e-mel untuk melihat kandungannya, atau salin kod OTP yang diserlahkan dengan segera.",
+        "Apabila selesai, tukar peti masuk, ubah alamat anda atau padam peti surat sepenuhnya."
+      ],
+      "faqs": [
+        {
+          "id": "faq-what-is-temp-email",
+          "question": "Apakah alamat e-mel sementara?",
+          "answer": "Alamat e-mel sementara (pakai buang) ialah peti surat sementara yang dicipta untuk menerima e-mel tanpa mendedahkan alamat e-mel peribadi anda yang sebenar. Ia melindungi peti masuk utama anda daripada spam, senarai pengiklanan dan pelanggaran data."
+        },
+        {
+          "id": "faq-how-long-active",
+          "question": "Berapa lamakah alamat e-mel sementara bertahan?",
+          "answer": "Peti masuk dan mesej sementara adalah sementara. Selagi aktif dalam sesi pelayar anda, ia kekal boleh diakses dan dimuat semula secara automatik. Mail.tm mengekalkan mesej buat sementara waktu sebelum tamat tempoh dan pembersihan automatik. Ia tidak bertujuan untuk simpanan kekal."
+        },
+        {
+          "id": "faq-can-i-send-email",
+          "question": "Bolehkah saya menghantar e-mel daripada alamat sementara ini?",
+          "answer": "Tidak. Untuk mengelakkan spam dan penyalahgunaan, Mail.tm dan Acklet hanya menyokong penerimaan e-mel masuk. Anda tidak boleh menghantar mesej keluar."
+        },
+        {
+          "id": "faq-otp-detection",
+          "question": "Bagaimanakah Pengekstrak OTP Pintar berfungsi?",
+          "answer": "Apabila e-mel masuk tiba, penghurai pihak klien pintar kami mengimbas subjek, teks biasa dan isi HTML untuk kod pengesahan, PIN keselamatan dan kata laluan sekali guna. Jika ditemui, ia menyerlahkan kod dalam sepanduk khas dengan butang salin satu klik."
+        },
+        {
+          "id": "faq-privacy-security",
+          "question": "Adakah perkhidmatan e-mel sementara ini peribadi dan selamat?",
+          "answer": "Ya. Kami tidak memerlukan akaun, kata laluan atau butiran identiti peribadi. Piksel penjejakan dan suar imej luaran disekat secara lalai. Walau bagaimanapun, kerana domain sementara adalah awam dan sementara, jangan sekali-kali menggunakan e-mel pakai buang untuk akaun kewangan, perbankan atau kerajaan yang sensitif."
+        },
+        {
+          "id": "faq-multiple-inboxes",
+          "question": "Bolehkah saya mengurus lebih daripada satu e-mel sementara sekali gus?",
+          "answer": "Ya! Anda boleh menjana sehingga 5 peti masuk sementara serentak dan bertukar antara mereka menggunakan penukar peti masuk di bahagian atas alat."
+        }
+      ]
+    },
+    "file-converter": {
+      "name": "Penukar Fail",
+      "shortDescription": "Tukar dokumen, hamparan, pembentangan dan fail dengan ketepatan, semakan struktur dan privasi.",
+      "hubDescription": "Tukar dokumen, hamparan, pembentangan dan fail secara peribadi.",
+      "description": "Muat naik sehingga 20 dokumen, periksa elemen struktur, konfigurasikan ketepatan susun atur dan julat halaman, serta muat turun fail individu atau arkib ZIP bersepadu tanpa tera air.",
+      "about": "Penukar Fail menyediakan transformasi dokumen kelompok berbilang format merentas DOCX, XLSX, PDF dan format popular lain.\n\nMenampilkan pemeriksaan struktur mendalam, praset ketepatan susun atur, sokongan pengecaman aksara optik (OCR) dan pembersihan automatik berjadual.",
+      "features": [
+        "Tukar sehingga 20 dokumen serentak dengan baris gilir kelompok",
+        "Semakan struktur mengesan tajuk, jadual, lajur dan grafik terbenam",
+        "Praset ketepatan susun atur: Teks Boleh Sunting, Aliran Seimbang dan Susun Atur Tepat",
+        "Penukaran julat halaman terpilih (cth. 1-3, 5)",
+        "Penjanaan arkib ZIP tunggal atau muat turun dokumen individu",
+        "Dipadamkan secara automatik selepas 1 jam tanpa penjejakan atau tera air"
+      ],
+      "howTo": [
+        "Pilih atau lepaskan sehingga 20 dokumen ke dalam zon muat naik.",
+        "Pilih format sasaran, ketepatan susun atur dan julat halaman pilihan.",
+        "Klik Tukar untuk memproses fail anda secara tak segerak dan muat turun apabila siap."
+      ],
+      "faqs": [
+        {
+          "id": "formats",
+          "question": "Format manakah yang disokong?",
+          "answer": "Microsoft Word (.docx, .doc), Excel (.xlsx, .xls, .csv), PowerPoint (.pptx, .ppt), OpenDocument (.odt, .ods, .odp), Teks Biasa (.txt) dan output PDF."
+        },
+        {
+          "id": "structure-check",
+          "question": "Apakah ciri Semakan Struktur?",
+          "answer": "Semakan Struktur memeriksa dokumen anda secara automatik untuk mengesan tajuk, jadual, lajur dan grafik, memaparkannya sebagai cip visual bermaklumat sebelum penukaran."
+        },
+        {
+          "id": "retention",
+          "question": "Berapa lama fail yang dimuat naik disimpan?",
+          "answer": "Semua fail yang dimuat naik dan output yang ditukar dipadamkan secara automatik daripada storan pelayan selepas 1 jam."
+        }
+      ]
+    },
+    "url-shortener": {
+      "name": "Pemendek URL",
+      "shortDescription": "Pendekkan pautan panjang menjadi pautan padat yang boleh anda kongsi.",
+      "hubDescription": "Pendekkan pautan panjang menjadi URL padat yang boleh anda kongsi.",
+      "description": "Pendekkan pautan panjang menjadi pautan padat dengan alias pilihan dan tarikh tamat tempoh. Anda boleh menetapkan tempoh tamat, pratonton destinasi dan menjejak jumlah klik tanpa mencipta akaun.\n\nSemua pautan diurus terus dalam pelayar anda tanpa penjejakan atau kuki.",
+      "about": "Pemendek URL memendekkan pautan menjadi URL padat. Ia menyokong alias tersuai, tarikh tamat tempoh, pratonton pautan dan penjanaan kod QR.\n\nPautan mengubah hala terus ke destinasinya, dan boleh diperiksa sebelum melawat dengan menambahkan tanda tambah (+).",
+      "features": [
+        "Berjalan dalam pelayar anda dengan pengurusan setiap peranti",
+        "Kod pendek Base62 (6-7 aksara)",
+        "Alias tersuai dengan semakan ketersediaan",
+        "Praset tamat tempoh (7 hari, 30 hari, 1 tahun atau tidak pernah)",
+        "Halaman pratonton dengan menambahkan tanda tambah (+)",
+        "Penjanaan kod QR untuk pautan yang dipendekkan",
+        "Pengesahan pautan destinasi",
+        "Tiada akaun atau pendaftaran diperlukan"
+      ],
+      "howTo": [
+        "Tampal pautan ke dalam medan input.",
+        "Tetapkan alias atau tarikh tamat tempoh secara pilihan.",
+        "Pilih Pendekkan.",
+        "Salin pautan yang dipendekkan atau jana kod QR."
+      ],
+      "faqs": [
+        {
+          "id": "faq-tracking",
+          "question": "Adakah klik dijejaki?",
+          "answer": "Hanya jumlah kiraan klik direkodkan. Tiada alamat IP, pengecam pengguna atau kuki disimpan."
+        },
+        {
+          "id": "faq-alias",
+          "question": "Bolehkah saya memilih alias tersuai?",
+          "answer": "Ya. Alias boleh mempunyai 3 hingga 30 aksara menggunakan huruf, nombor, sengkang dan garis bawah."
+        },
+        {
+          "id": "faq-expiry",
+          "question": "Berapa lamakah pautan kekal aktif?",
+          "answer": "Pautan boleh ditetapkan supaya tamat tempoh selepas 7 hari, 30 hari, 1 tahun atau tidak pernah. Selepas tamat tempoh, pautan tidak lagi mengubah hala."
+        },
+        {
+          "id": "faq-preview",
+          "question": "Apakah itu halaman pratonton?",
+          "answer": "Tambahkan tanda tambah (+) pada mana-mana pautan yang dipendekkan untuk melihat alamat destinasi, semakan keselamatan dan kiraan klik sebelum melawat."
+        },
+        {
+          "id": "faq-qr",
+          "question": "Bolehkah saya menjana kod QR untuk pautan yang dipendekkan?",
+          "answer": "Ya. Pilih Buat QR pada mana-mana pautan yang dipendekkan untuk membukanya dalam Penjana QR."
+        }
+      ]
+    },
+    "watermark-remover": {
+      "name": "Pembuang Tera Air",
+      "shortDescription": "Alih keluar tera air, logo, cop dan tindanan yang tidak diingini daripada imej menggunakan AI inpainting.",
+      "hubDescription": "Alih keluar tera air, logo dan cop yang tidak diingini daripada imej secara setempat.",
+      "description": "Bersihkan imej bertanda air dengan pengesanan automatik AI atau pilihan berus dan segi empat tepat manual yang tepat. Pembuang Tera Air menganalisis corak imej sekeliling dan membina semula latar belakang di bawahnya secara semula jadi.\n\nPeriksa keputusan anda dengan peluncur perbandingan sebelum-dan-selepas interaktif, dan muat turun imej yang dibersihkan dalam dimensi asal dalam format PNG, JPG atau WebP. Semuanya berjalan dengan selamat tanpa penyimpanan imej berterusan.",
+      "about": "Pembuang Tera Air ialah utiliti berkuasa AI yang mengesan dan mengalih keluar tera air, cop hak cipta, teks dan tindanan yang tidak diingini daripada foto tanpa kehilangan kualiti.\n\nMenggunakan teknik inpainting teladan lanjutan dan pembinaan semula latar belakang berbilang resolusi, ia mengisi kawasan terpilih secara semula jadi menggunakan tekstur dan warna sekeliling tanpa mengubah kawasan yang tidak terjejas.",
+      "features": [
+        "Pembinaan semula latar belakang berkuasa AI menggunakan inpainting teladan dan sintesis tekstur",
+        "Pengesanan tera air automatik untuk teks, cop, logo dan corak grid berulang",
+        "Pemilihan berus manual interaktif dengan jejari boleh laras dan interpolasi sapuan lancar",
+        "Alat pilihan segi empat tepat untuk menandakan kawasan tera air segi empat tepat yang besar dengan pantas",
+        "Peluncur perbandingan interaktif Sebelum dan Selepas untuk memeriksa kualiti inpainting",
+        "Mengekalkan 100% dimensi imej asal dan kejelasan piksel yang tidak bertopeng",
+        "Eksport berbilang format menyokong PNG (tanpa kehilangan), JPG (kualiti tinggi) dan WebP",
+        "Muat naik fail seret-dan-lepas penuh, semak imbas fail dan tampal imej papan keratan (⌘V / Ctrl+V)",
+        "Pelaksanaan dalam pelayar 100% sementara dengan sifar penyimpanan imej jauh"
+      ],
+      "howTo": [
+        "Muat naik imej bertanda air anda dengan seret-dan-lepas, menyemak imbas fail atau menampal daripada papan keratan.",
+        "Gunakan Pengesanan Auto AI atau lukis di atas tera air menggunakan alat Berus atau Segi Empat Tepat.",
+        "Klik Buang Tera Air untuk menjalankan pembinaan semula latar belakang AI inpainting.",
+        "Periksa hasilnya dengan peluncur perbandingan Sebelum/Selepas.",
+        "Muat turun imej yang telah dibersihkan dalam format PNG, JPG atau WebP."
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "Adakah imej yang saya muat naik disimpan atau dilog pada pelayan?",
+          "answer": "Tidak. Semua pemprosesan imej dan inpainting dijalankan buat sementara waktu dalam sesi pelayar anda. Imej anda tidak pernah disimpan ke pangkalan data, disimpan pada cakera atau dikongsi dengan pihak ketiga."
+        },
+        {
+          "id": "formats",
+          "question": "Format imej manakah yang boleh saya muat naik dan eksport?",
+          "answer": "Anda boleh memuat naik imej JPG, JPEG, PNG dan WebP. Anda boleh mengeksport imej akhir yang bersih sebagai PNG, JPG atau WebP sambil mengekalkan dimensi imej asal yang tepat."
+        },
+        {
+          "id": "quality",
+          "question": "Adakah pembuangan tera air mengaburkan atau merendahkan bahagian imej yang lain?",
+          "answer": "Tidak. Algoritma inpainting hanya mengubah suai piksel di dalam topeng tera air pilihan anda. Semua kawasan yang tidak terjejas di luar topeng dikekalkan dengan kualiti asal tepat 100%."
+        },
+        {
+          "id": "selection",
+          "question": "Bolehkah saya menggabungkan pengesanan automatik dan pilihan berus manual?",
+          "answer": "Ya! Anda boleh menjalankan Pengesanan Auto AI untuk menyerlahkan tera air yang dikesan, dan kemudian menggunakan alat Berus atau Segi Empat Tepat untuk menambah atau memadam bahagian topeng sebelum membuang."
+        }
+      ]
+    },
+    "image-converter": {
+      "name": "Penukar Imej",
+      "shortDescription": "Tukar, mampatkan dan ubah saiz imej dalam pelayar anda tanpa muat naik.",
+      "hubDescription": "Tukar, mampatkan dan ubah saiz imej dalam pelayar anda tanpa muat naik.",
+      "description": "Tukar antara imej WebP, JPG, PNG, AVIF dan SVG dengan pemampatan kualiti tersuai dan pengubahan saiz terus dalam pelayar anda.",
+      "about": "Penukar Imej membolehkan anda menukar, mengoptimumkan dan mengubah saiz imej terus dalam pelayar anda tanpa memuat naik fail ke mana-mana pelayan luaran.",
+      "features": [
+        "Tukar antara JPG, PNG, WebP, AVIF dan SVG",
+        "Peluncur kualiti tersuai untuk pemampatan kehilangan",
+        "Pemprosesan imej kelompok",
+        "Pemprosesan 100% peribadi dalam pelayar"
+      ],
+      "howTo": [
+        "Pilih atau lepaskan imej anda.",
+        "Pilih format imej sasaran dan kualiti.",
+        "Muat turun imej yang ditukar secara individu atau sebagai arkib ZIP."
+      ],
+      "faqs": [
+        {
+          "id": "img-privacy",
+          "question": "Adakah imej saya dimuat naik ke mana-mana pelayan?",
+          "answer": "Tidak. Pemprosesan imej berjalan 100% secara setempat dalam pelayar anda."
+        }
+      ]
+    },
+    "image-compressor": {
+      "name": "Pemampat Imej",
+      "shortDescription": "Mampatkan dan optimumkan imej terus dalam pelayar anda tanpa muat naik pelayan.",
+      "hubDescription": "Mampatkan dan optimumkan imej dalam pelayar anda tanpa muat naik pelayan.",
+      "description": "Mampatkan imej PNG, JPG, WebP, AVIF dan GIF terus dalam pelayar anda. Konfigurasikan kualiti global atau individu, format output sasaran, pengubahan saiz berkadar dan pengekalan metadata tanpa data dimuat naik ke pelayan luaran.",
+      "about": "Pemampat Imej mengurangkan saiz fail imej sambil mengekalkan kejelasan visual. Berjalan 100% secara setempat dalam pelayar anda untuk privasi mutlak, sifar kependaman dan hasil yang disahkan tanpa pendaftaran.",
+      "features": [
+        "Muat naik kelompok seret-dan-lepas sehingga 50 imej serentak (maks 50 MB setiap satu)",
+        "Pemeriksaan tandatangan binari bait ajaib untuk mengelakkan fail rosak atau binari tersamar",
+        "Ruang kerja interaktif dengan pratonton lakaran kecil, pemeriksaan dimensi dan saiz fail",
+        "Modal pratonton imej berciri penuh dengan navigasi papan kekunci (Esc, anak panah Kiri, Kanan)",
+        "Panel tetapan pemampatan global: mod Pintar & Tersuai, peluncur kualiti (1-100), format output dan ubah saiz",
+        "Penggantian tetapan individu bagi setiap imej dengan pewarisan boleh diramal",
+        "Pengubahan dimensi berkadar dan penskalaan berasaskan peratusan dengan kunci nisbah bidang",
+        "Kawalan pengekalan metadata (kekalkan vs lucutkan)",
+        "Pemprosesan pihak klien 100% peribadi tanpa muat naik pelayan",
+        "UI dwi-tema kontras tinggi mematuhi piawaian kebolehaksesan WCAG AA"
+      ],
+      "howTo": [
+        "Seret dan lepaskan imej anda atau klik \"Pilih imej\" untuk memilih fail.",
+        "Pilih praset pemampatan atau laraskan tetapan kualiti, format dan dimensi.",
+        "Semak imej yang dimuat naik dalam galeri dan sesuaikan imej individu jika perlu.",
+        "Klik \"Mampatkan semua\" untuk mengecilkan imej anda tanpa muat naik pelayan.",
+        "Muat turun imej teroptimum anda secara individu atau muat turun semua sebagai satu arkib ZIP."
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "Adakah imej saya dimuat naik ke mana-mana pelayan?",
+          "answer": "Tidak. Semua pengesahan, pemeriksaan dan pemampatan imej berlaku 100% secara setempat dalam memori pelayar anda. Imej anda tidak pernah menyentuh pelayan luaran."
+        },
+        {
+          "id": "quality",
+          "question": "Bagaimanakah Pemampat Imej mengecilkan imej tanpa kehilangan kualiti?",
+          "answer": "Ia membuang metadata yang tidak diperlukan, menggunakan pemampatan persepsi lanjutan dan mengoptimumkan pengekodan imej untuk mengurangkan saiz fail secara mendadak sambil mengekalkan kejelasan visual yang tajam."
+        },
+        {
+          "id": "limits",
+          "question": "Apakah had kelompok dan saiz fail?",
+          "answer": "Anda boleh memampatkan sehingga 50 imej dalam satu sesi, dengan saiz fail maksimum 50 MB bagi setiap fail."
+        },
+        {
+          "id": "formats",
+          "question": "Format manakah yang disokong?",
+          "answer": "Pemampat Imej menyokong PNG, JPG, JPEG, WebP, AVIF, HEIC, GIF dan BMP terus dalam pelayar anda."
+        },
+        {
+          "id": "overrides",
+          "question": "Bolehkah saya menetapkan tetapan pemampatan yang berbeza untuk imej individu?",
+          "answer": "Ya. Setiap kad imej membolehkan anda menggantikan kualiti global, format sasaran dan dimensi secara bebas."
+        }
+      ]
+    },
+    "passport-photo": {
+      "name": "Pengubah Saiz Foto Pasport & ID",
+      "shortDescription": "Pangkas, ubah saiz dan mampatkan foto pasport atau borang kerajaan terus dalam pelayar anda.",
+      "hubDescription": "Pangkas, ubah saiz dan formatkan foto pasport serta ID dalam pelayar anda.",
+      "description": "Sediakan foto pasport, visa, borang peperiksaan, setem dan ID terus dalam pelayar anda. Merangkumi 34+ praset (Pasport India, UPSC/SSC/NEET, PAN, Setem & Tandatangan, Pasport AS & Loteri DV Green Card, UK, Schengen, Kanada, UAE, Indonesia, Vietnam/Thailand, Turki, Hong Kong, Bangladesh, Pakistan, Filipina dan lain-lain) dengan pemangkasan nisbah bidang terkunci, terbalik mendatar, panduan penjajaran muka, helaian cetak 4×6, metadata 300 DPI dan pemampatan saiz fail automatik.",
+      "about": "Pengubah Saiz Foto Pasport & ID membantu anda menyediakan foto pasport, visa, borang peperiksaan, setem dan tandatangan yang mematuhi syarat dalam beberapa saat tanpa memuat naik apa-apa ke pelayan.\n\nPilih daripada 34 praset negara atau dokumen (atau masukkan dimensi tersuai), letakkan muka anda di dalam panduan bujur, laraskan zum, balik atau putaran, dan eksport sama ada fail digital tunggal atau helaian berbilang foto boleh cetak 4×6 inci pada dimensi piksel yang tepat dan 300 DPI.",
+      "features": [
+        "Pemprosesan setempat 100% dalam pelayar tanpa muat naik pelayan",
+        "34 praset terbina dalam meliputi India (Pasport, OCI, PAN, UPSC/SSC/NEET, Setem, Tandatangan), AS (Pasport & DV Green Card), UK, Schengen, Kanada, UAE, Indonesia, Vietnam, Hong Kong, Turki, Pakistan, Bangladesh, Filipina, Nigeria, Afrika Selatan dan banyak lagi",
+        "Dimensi tersuai dalam mm, cm, inci atau piksel dengan praset DPI pantas (72, 150, 300, 600) dan maks KB tersuai",
+        "Kotak pangkas terkunci nisbah interaktif dengan panduan bujur penjajaran muka, balik cermin mendatar, putaran 90° dan amaran kabur resolusi rendah",
+        "Penjana helaian boleh cetak berbilang foto 4×6 inci terbina dalam di samping muat turun foto digital tunggal",
+        "Gelung pemampatan JPEG automatik untuk memenuhi had saiz fail portal yang ketat",
+        "Membenamkan metadata DPI yang tepat (JFIF & pHYs) ke dalam fail JPG dan PNG yang dieksport"
+      ],
+      "howTo": [
+        "Muat naik foto potret (JPG, PNG, WebP atau HEIC disokong pelayar).",
+        "Cari atau pilih praset negara/dokumen anda, atau konfigurasikan dimensi tersuai.",
+        "Bingkaikan subjek anda dengan zum, putaran atau balik mendatar menggunakan panduan bujur.",
+        "Klik Seterusnya dan muat turun sama ada fail digital tunggal atau helaian boleh cetak 4×6."
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "Adakah foto pasport saya dimuat naik ke mana-mana pelayan?",
+          "answer": "Tidak. Setiap langkah — memuatkan, memangkas, mengubah saiz, menjubinkan helaian 4×6, membenamkan DPI dan memampatkan — berjalan secara setempat dalam pelayar anda. Foto anda tidak pernah meninggalkan peranti anda."
+        },
+        {
+          "id": "presets",
+          "question": "Apakah saiz pasport, visa dan borang yang disertakan?",
+          "answer": "34 praset terbina dalam disertakan merentas India (Pasport 35×35 mm, OCI 2×2 in, PAN 25×35 mm, UPSC/SSC/NEET 35×45 mm, Setem 20×25 mm, Tandatangan 50×20 mm), AS (Pasport 2×2 in & DV Green Card 600×600 px), UK, Schengen, Kanada, UAE, Singapura, Malaysia, Indonesia, Vietnam/Thailand, Filipina, Hong Kong, China, Jepun, Jerman, Perancis, Ireland, Korea Selatan, Arab Saudi, Turki, Pakistan, Bangladesh, New Zealand, Brazil, Nigeria, Afrika Selatan, ID Standard, serta Saiz Tersuai."
+        },
+        {
+          "id": "filesize",
+          "question": "Bagaimanakah had saiz fail maksimum berfungsi?",
+          "answer": "Semasa mengeksport sebagai JPG, alat ini melaraskan kualiti JPEG secara automatik untuk memastikan fail akhir di bawah had KB sasaran anda sambil mengekalkan butiran sebanyak mungkin."
+        },
+        {
+          "id": "dpi",
+          "question": "Adakah metadata 300 DPI ditulis ke dalam fail?",
+          "answer": "Ya. Fail JPG yang dieksport menyertakan pengepala DPI JFIF dan fail PNG menyertakan ketulan resolusi pHYs yang sepadan dengan DPI pilihan anda."
+        }
+      ]
+    },
+    "pdf-merge": {
+      "name": "Gabung PDF",
+      "shortDescription": "Gabungkan sehingga 20 fail PDF mengikut susunan yang anda pilih.",
+      "hubDescription": "Gabungkan sehingga 20 fail PDF mengikut susunan yang anda pilih.",
+      "description": "Gabungkan sehingga 20 fail PDF mengikut susunan yang anda pilih terus dalam pelayar anda.",
+      "features": [],
+      "howTo": [],
+      "faqs": []
+    },
+    "photo-metadata": {
+      "name": "Pemapar & Pembuang Metadata Foto",
+      "shortDescription": "Lihat data kamera, tarikh dan lokasi GPS tersembunyi dalam foto serta buangnya tanpa kehilangan kualiti dalam pelayar anda.",
+      "hubDescription": "Lihat metadata EXIF dan GPS tersembunyi dalam foto dan lucutkannya secara setempat.",
+      "description": "Periksa metadata kamera, pendedahan, tarikh, perisian dan lokasi GPS merentas foto JPEG, PNG, APNG, WebP, GIF, BMP, SVG, TIFF, AVIF, HEIC, JXL, ICO dan Camera RAW dalam pelayar anda serta buang metadata tanpa kehilangan kualiti.",
+      "about": "Pemapar & Pembuang Metadata Foto membolehkan anda memeriksa data EXIF, XMP, IPTC dan komen tersembunyi di dalam fail JPEG, PNG, APNG, WebP, GIF, BMP, SVG, TIFF, AVIF, HEIC, JPEG XL, ICO dan Camera RAW serta membuangnya dengan bersih tanpa mengekod semula piksel anda.\n\nSemuanya berjalan 100% secara setempat dalam pelayar anda. Fail asal anda tidak pernah dimuat naik atau diubah suai, dan muat turun yang telah dibersihkan disahkan semula secara automatik untuk mengesahkan tiada metadata tersembunyi yang tinggal.",
+      "features": [
+        "Muat naik seret-dan-lepas dan berbilang fail untuk JPEG, PNG, APNG, WebP, GIF, BMP, SVG, TIFF, AVIF, HEIC, JXL, ICO dan Camera RAW (DNG, CR2, CR3, NEF, ARW, RAF, ORF, RW2, PEF, SRW) sehingga 100 MB setiap satu",
+        "Pengumpulan metadata bahasa mudah: Kamera & Peranti, Pendedahan, Tarikh & Masa, Maklumat Imej, Lokasi, Perisian dan Lain-lain",
+        "Pengesanan lokasi GPS automatik dengan latitud, longitud, altitud, amaran dan pautan OpenStreetMap",
+        "Jadual teg teknikal penuh boleh cari untuk memeriksa butiran EXIF, XMP, IPTC dan ketulan mentah",
+        "Pembuangan segmen metadata tanpa kehilangan kualiti tanpa mengekod semula piksel imej (serta eksport pratonton JPEG bersih pilihan untuk RAW)",
+        "Pilih antara \"Buang semua metadata\" atau \"Buang lokasi sahaja\"",
+        "Pilihan untuk mengekalkan profil warna ICC dan orientasi",
+        "Pengesahan pasca-pembersihan automatik sebelum menawarkan muat turun fail tunggal atau ZIP kelompok"
+      ],
+      "howTo": [
+        "Seret dan lepaskan foto (JPEG, PNG, WebP, GIF, SVG, TIFF, AVIF, HEIC, RAW dan lain-lain), atau klik Pilih fail.",
+        "Semak ringkasan bahasa mudah, amaran lokasi atau jadual Semua Teg yang boleh dicari.",
+        "Pilih \"Buang semua metadata\" atau \"Buang lokasi sahaja\", dan sama ada untuk mengekalkan profil warna serta orientasi.",
+        "Klik Buang Metadata untuk mengesahkan dan memuat turun foto bersih atau arkib ZIP anda."
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "Adakah foto saya dimuat naik ke mana-mana pelayan?",
+          "answer": "Tidak. Semua pemeriksaan metadata, pembuangan segmen, pengesahan dan pembungkusan ZIP berlaku 100% secara setempat dalam pelayar anda. Tiada apa yang meninggalkan peranti anda atau disimpan selepas sesi anda tamat."
+        },
+        {
+          "id": "lossless",
+          "question": "Adakah membuang metadata mengurangkan kualiti imej?",
+          "answer": "Tidak. Secara lalai, segmen, ketulan, kotak dan teg metadata dibuang terus pada peringkat binari tanpa menyahkod atau mengekod semula piksel imej."
+        },
+        {
+          "id": "verification",
+          "question": "Bagaimanakah saya tahu metadata itu benar-benar hilang?",
+          "answer": "Selepas membersihkan setiap fail, alat ini membaca semula fail output secara automatik dari awal untuk mengesahkan tiada teg EXIF, XMP, IPTC atau GPS kekal sebelum membenarkan anda memuat turunnya."
+        },
+        {
+          "id": "formats",
+          "question": "Apakah format imej dan saiz fail yang disokong?",
+          "answer": "JPEG, PNG, APNG, WebP, GIF, BMP, SVG, TIFF, AVIF, HEIC/HEIF, JPEG XL (JXL), ICO/CUR dan Camera RAW (DNG, CR2, CR3, NEF, ARW, RAF, ORF, RW2, PEF, SRW) sehingga 100 MB setiap fail disokong."
+        }
+      ]
+    },
+    "pdf-split": {
+      "name": "Pisah PDF",
+      "shortDescription": "Ekstrak julat halaman, pisahkan setiap N halaman atau simpan setiap halaman secara berasingan.",
+      "hubDescription": "Ekstrak julat halaman atau simpan halaman PDF individu dengan kemas.",
+      "description": "Ekstrak julat halaman, pisahkan setiap N halaman atau simpan setiap halaman secara berasingan terus dalam pelayar anda.",
+      "features": [],
+      "howTo": [],
+      "faqs": []
+    },
+    "audio-trimmer": {
+      "name": "Pemangkas Audio",
+      "shortDescription": "Pangkas klip audio pada bentuk gelombang interaktif dan eksport secara setempat dalam pelayar anda.",
+      "hubDescription": "Pangkas klip audio pada bentuk gelombang interaktif dan eksport secara setempat.",
+      "description": "Pangkas fail audio MP3, WAV, OGG (Vorbis), M4A, AAC, FLAC, AIFF dan Opus terus dalam pelayar anda dengan pemegang bentuk gelombang interaktif dan sifar muat naik pelayan.",
+      "about": "Pemangkas Audio membolehkan anda memuat naik trek audio, memeriksa bentuk gelombangnya, menyeret pemegang mula dan tamat dengan ketepatan milisaat, mempratonton pilihan anda dan mengeksport dengan bersih.\n\nSemua penyahkodan, pemangkasan dan pengekodan berjalan 100% secara setempat dalam pelayar anda menggunakan FFmpeg WebAssembly supaya audio anda tidak pernah meninggalkan peranti anda.",
+      "features": [
+        "Muat naik seret-dan-lepas dan pemilih fail untuk MP3, WAV, OGG, M4A, AAC, FLAC, AIFF dan Opus sehingga 100 MB",
+        "Visualisasi bentuk gelombang interaktif dikuasakan oleh wavesurfer.js",
+        "Pemegang pangkas mula dan tamat boleh seret yang disegerakkan dengan input cap masa mm:ss.ms",
+        "Main balik pratonton bagi kawasan terpilih yang berhenti tepat pada pemegang tamat",
+        "Pemprosesan pihak klien 100% melalui ffmpeg.wasm dengan sifar muat naik pelayan"
+      ],
+      "howTo": [
+        "Pilih Pangkas klip pada halaman utama.",
+        "Lepaskan fail audio atau pilih satu daripada peranti anda.",
+        "Seret pemegang mula dan tamat pada bentuk gelombang atau masukkan masa mm:ss.ms yang tepat.",
+        "Klik Pangkas & Eksport dan muat turun klip anda yang dipangkas (<original>_trimmed.<ext>)."
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "Adakah audio saya dimuat naik ke pelayan?",
+          "answer": "Tidak. Pemangkasan dan pengekodan berjalan terus dalam pelayar anda menggunakan FFmpeg WebAssembly."
+        },
+        {
+          "id": "formats",
+          "question": "Apakah format input dan output yang disokong?",
+          "answer": "MP3, WAV, OGG (Vorbis), M4A, AAC, FLAC, AIFF dan Opus sehingga 100 MB."
+        }
+      ]
+    },
+    "pdf-compress": {
+      "name": "Mampat PDF",
+      "shortDescription": "Pilih tahap pemampatan dan lihat saiz sebelum dan selepas.",
+      "hubDescription": "Kurangkan saiz fail PDF dengan kemas bersama perbandingan sebelum dan selepas.",
+      "description": "Pilih tahap pemampatan dan lihat saiz sebelum dan selepas terus dalam pelayar anda.",
+      "features": [],
+      "howTo": [],
+      "faqs": []
+    },
+    "audio-converter": {
+      "name": "Penukar Audio",
+      "shortDescription": "Tukar audio antara MP3, OGG (Vorbis), Opus, M4A, WAV, FLAC dan AIFF secara peribadi dalam pelayar anda.",
+      "hubDescription": "Tukar audio antara MP3, OGG, Opus, M4A, WAV, FLAC dan AIFF.",
+      "description": "Tukar fail audio MP3, WAV, OGG (Vorbis), Opus, M4A, AAC, FLAC dan AIFF terus dalam pelayar anda tanpa muat naik pelayan.",
+      "about": "Penukar Audio menukar fail audio antara format kehilangan dan tanpa kehilangan popular terus dalam pelayar anda.\n\nPilih kadar bit 128, 192 atau 320 kbps untuk MP3, OGG (Vorbis), Opus dan M4A (AAC), atau konfigurasikan kedalaman 16-bit/24-bit dan kadar sampel 44.1/48 kHz untuk WAV, FLAC, AIFF dan M4A (ALAC). Semua pemprosesan berjalan secara setempat melalui FFmpeg WebAssembly.",
+      "features": [
+        "Muat naik seret-dan-lepas dan pemilih fail untuk MP3, WAV, OGG, M4A, AAC, FLAC, AIFF dan Opus sehingga 100 MB",
+        "Eksport kehilangan ke MP3, OGG (Vorbis), Opus dan M4A (AAC) dengan pilihan 128 / 192 / 320 kbps",
+        "Eksport tanpa kehilangan ke WAV, FLAC, AIFF dan M4A (ALAC) dengan pilihan 16/24-bit dan 44.1/48 kHz",
+        "Pemprosesan pihak klien 100% melalui ffmpeg.wasm dengan sifar muat naik pelayan"
+      ],
+      "howTo": [
+        "Pilih Audio pada halaman utama.",
+        "Muat naik fail audio (sehingga 100 MB).",
+        "Pilih format output sasaran dan tetapan kualiti anda, kemudian klik Tukar.",
+        "Muat turun fail anda yang ditukar (<original>_converted.<ext>)."
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "Adakah audio saya dimuat naik ke pelayan?",
+          "answer": "Tidak. Penukaran audio berjalan 100% secara setempat dalam pelayar anda menggunakan FFmpeg WebAssembly."
+        },
+        {
+          "id": "formats",
+          "question": "Apakah format output yang disokong?",
+          "answer": "MP3, OGG (Vorbis), Opus, M4A (AAC), WAV, FLAC, AIFF dan M4A (ALAC)."
+        }
+      ]
+    },
+    "color-studio/color-picker": {
+      "name": "Pemilih Warna",
+      "shortDescription": "Pilih warna dan laraskan kecerahan serta ketelusannya.",
+      "hubDescription": "Pilih warna dan laraskan kecerahan serta ketelusannya."
+    },
+    "color-studio/image-extractor": {
+      "name": "Pengekstrak Imej",
+      "shortDescription": "Muat naik imej untuk mengekstrak warna utamanya.",
+      "hubDescription": "Muat naik imej untuk mengekstrak warna utamanya."
+    },
+    "color-studio/gradient-generator": {
+      "name": "Penjana Kecerunan",
+      "shortDescription": "Cipta kecerunan CSS linear, jejari dan konik.",
+      "hubDescription": "Cipta kecerunan CSS linear, jejari dan konik."
+    },
+    "color-studio/contrast-checker": {
+      "name": "Penyemak Kontras",
+      "shortDescription": "Semak kontras warna dan nilai pematuhan kebolehaksesan WCAG.",
+      "hubDescription": "Semak kontras warna dan nilai pematuhan kebolehaksesan WCAG."
+    },
+    "color-studio/palette-generator": {
+      "name": "Penjana Palet",
+      "shortDescription": "Jana palet warna menggunakan peraturan harmoni roda warna.",
+      "hubDescription": "Jana palet warna menggunakan peraturan harmoni roda warna."
+    },
+    "color-studio/vision-simulator": {
+      "name": "Simulator Penglihatan",
+      "shortDescription": "Simulasikan kekurangan penglihatan warna pada imej dan palet.",
+      "hubDescription": "Simulasikan kekurangan penglihatan warna pada imej dan palet."
+    },
+    "device-studio/webcam": {
+      "name": "Ujian Kamera Web",
+      "shortDescription": "Semak video kamera, resolusi dan pencahayaan anda.",
+      "hubDescription": "Semak video kamera, resolusi dan pencahayaan anda."
+    },
+    "device-studio/microphone": {
+      "name": "Ujian Mikrofon",
+      "shortDescription": "Uji tahap input mikrofon dan kejelasan bunyi anda.",
+      "hubDescription": "Uji tahap input mikrofon dan kejelasan bunyi anda."
+    },
+    "device-studio/speaker": {
+      "name": "Pembesar Suara & Audio",
+      "shortDescription": "Uji bunyi stereo kiri dan kanan serta kelantangan.",
+      "hubDescription": "Uji bunyi stereo kiri dan kanan serta kelantangan."
+    },
+    "device-studio/speed": {
+      "name": "Kelajuan Internet",
+      "shortDescription": "Ukur kelajuan muat turun, kelajuan muat naik dan ping anda.",
+      "hubDescription": "Ukur kelajuan muat turun, kelajuan muat naik dan ping anda."
+    },
+    "device-studio/ip": {
+      "name": "Semakan IP Awam",
+      "shortDescription": "Cari alamat IP awam, penyedia dan lokasi anda.",
+      "hubDescription": "Cari alamat IP awam, penyedia dan lokasi anda."
+    },
+    "device-studio/screen": {
+      "name": "Perkongsian Skrin",
+      "shortDescription": "Uji perkongsian skrin, tetingkap atau tab pelayar anda.",
+      "hubDescription": "Uji perkongsian skrin, tetingkap atau tab pelayar anda."
+    },
+    "url-shortener/links": {
+      "name": "Pautan Saya",
+      "shortDescription": "Lihat dan urus URL anda yang dipendekkan.",
+      "hubDescription": "Lihat dan urus URL anda yang dipendekkan."
+    }
+  }
+}

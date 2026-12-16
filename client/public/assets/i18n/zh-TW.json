@@ -1,0 +1,2438 @@
+{
+  "shell": {
+    "nav": {
+      "tool": "工具",
+      "about": "關於",
+      "howToUse": "使用方式",
+      "faq": "常見問題",
+      "related": "相關工具",
+      "signIn": "登入",
+      "menu": "選單",
+      "toolsSuffix": "工具"
+    },
+    "drawer": {
+      "saveTool": "收藏工具",
+      "saved": "已收藏",
+      "savedOnDevice": "已儲存在此裝置",
+      "manage": "管理 ({{count}})",
+      "savedToolsTitle": "已收藏工具",
+      "savedToolsDesc": "儲存在此裝置的常用工具",
+      "shareTitle": "分享",
+      "shareDesc": "複製連結、QR 碼或分享頁面",
+      "languagesTitle": "語言",
+      "languagesDesc": "切換此頁面介面語言",
+      "feedbackTitle": "意見回饋",
+      "feedbackDescTool": "步驟式快速回饋",
+      "feedbackDescApp": "提供 Acklet 使用意見",
+      "getHelpTitle": "取得協助",
+      "getHelpDesc": "快捷鍵、隱私與支援",
+      "allToolsTitle": "所有工具",
+      "allToolsDesc": "瀏覽完整 Acklet 工具目錄",
+      "openCue": "開啟",
+      "back": "返回",
+      "active": "使用中",
+      "quickJump": "快速切換",
+      "moreTools": "更多工具",
+      "openPortal": "開啟 Acklet",
+      "savedEmptyTitle": "尚無已收藏工具",
+      "savedEmptyCopy": "將常用工具加入書籤以便隨時快速開啟。",
+      "savedToggleRemove": "從已收藏移除目前工具",
+      "savedToggleAdd": "收藏目前工具",
+      "shortcutClose": "關閉選單",
+      "ackletToolsFallback": "Acklet 工具"
+    },
+    "share": {
+      "title": "分享此工具",
+      "subtitle": "複製直接連結、透過裝置分享或掃描 QR 碼。",
+      "currentLinkLabel": "目前頁面連結",
+      "copyLink": "複製連結",
+      "copiedConfirm": "已複製！",
+      "nativeShare": "透過裝置分享",
+      "qrTitle": "掃描 QR 碼",
+      "qrSubtitle": "在手機或平板電腦開啟此連結。",
+      "qrGenerating": "正在產生 QR...",
+      "copiedShort": "已複製"
+    },
+    "helpful": {
+      "prompt": "這個工具對您有幫助嗎？",
+      "yes": "有",
+      "no": "沒有",
+      "thanks": "感謝您的回饋",
+      "tellUsMore": "告訴我們更多",
+      "yesAria": "有，這項工具很有幫助",
+      "noAria": "沒有，這項工具沒幫上忙"
+    },
+    "toast": {
+      "prompt": "運作順暢嗎？",
+      "yes": "是",
+      "no": "否",
+      "thanks": "感謝您的回饋",
+      "yesAria": "運作順暢",
+      "noAria": "我遇到了問題",
+      "dismissAria": "關閉回饋提示",
+      "closeAria": "關閉通知"
+    },
+    "errorReport": {
+      "label": "回報問題"
+    },
+    "feedback": {
+      "toolFeedbackSubtitle": "工具意見回饋",
+      "platformFeedbackSubtitle": "平台意見回饋",
+      "stepProgress": "第 {{current}} 題（共約 {{total}} 題）",
+      "reviewProgress": "確認並送出",
+      "back": "上一步",
+      "continue": "繼續",
+      "skip": "略過",
+      "submit": "送出回饋",
+      "submitting": "傳送中...",
+      "retry": "重試",
+      "cancel": "取消",
+      "close": "關閉",
+      "edit": "編輯",
+      "startFresh": "重新開始",
+      "resumedNote": "已從您先前儲存的進度繼續。",
+      "anonymousNote": "除非填寫電子郵件，否則回饋將保持匿名。",
+      "privacyNotice": "我們會儲存您的訊息以改進 Acklet，請勿提供個人敏感資料。",
+      "emailLabel": "電子郵件（選填）",
+      "emailPlaceholder": "you@example.com",
+      "emailHelper": "僅在需要回覆時填寫。",
+      "charsCount": "{{count}} / {{max}}",
+      "q_rating": "您對這次體驗的評分是？",
+      "q_ratingHint": "點擊星號以繼續或略過。",
+      "q_wrong": "發生了什麼問題？",
+      "q_liked": "您最喜歡哪部分？",
+      "q_topic": "您想分享哪類意見？",
+      "q_bug_action": "發生問題時您正在做什麼？",
+      "q_bug_actionPlaceholder": "例如：重新整理收件匣或複製驗證碼...",
+      "q_bug_env": "使用的瀏覽器或裝置？",
+      "q_feature_idea": "什麼功能對您更有幫助？",
+      "q_feature_ideaPlaceholder": "描述您希望此工具具備的功能...",
+      "q_details": "還有其他補充嗎？（選填）",
+      "q_detailsPlaceholderTool": "您原本想進行什麼操作？",
+      "q_detailsPlaceholderApp": "告訴我們您對 Acklet 的想法。",
+      "q_evidence": "有可說明問題的螢幕截圖或檔案嗎？（選填）",
+      "chooseFile": "選擇檔案",
+      "uploadFile": "上傳附件",
+      "uploadingFile": "上傳中...",
+      "evidenceUploaded": "已上傳，將隨回饋一同送出。",
+      "evidencePending": "已於本機選取 — 請點選「上傳附件」或「略過」。",
+      "removeFile": "移除檔案",
+      "evidenceInvalidType": "不支援的檔案格式，請選擇 PNG、JPG、WEBP 或 PDF。",
+      "evidenceTooLarge": "檔案過大，最大允許 5 MB。",
+      "evidenceUploadFailed": "檔案上傳失敗，請重試或略過此步驟。",
+      "q_email": "需要回覆嗎？（選填）",
+      "q_review": "確認您的回答",
+      "q_reviewEmpty": "尚未填寫細節 — 您可返回補充或直接送出。",
+      "thankYouTitle": "謝謝您！",
+      "thankYouBody": "已成功送出您的回饋。",
+      "summaryRating": "評分",
+      "summaryFocus": "主題",
+      "summaryQuestionsAnswered": "已答題數",
+      "summaryEvidence": "附件",
+      "yesValue": "有",
+      "noValue": "無",
+      "starsLabel": "{{count}} / 5 顆星",
+      "microRatingHigh": "很高興這個工具符合您的期待。",
+      "microRatingLow": "感謝告知 — 讓我們進一步確認問題。",
+      "microRatingMid": "收到 — 簡短補充非常有幫助。",
+      "microWrong": "感謝 — 這有助於我們排列修復優先序。",
+      "microLiked": "感謝肯定！只剩最後幾個步驟。",
+      "microSaved": "已儲存，即將完成。",
+      "validationRatingOrSkip": "請選擇星等評分或點選略過。",
+      "validationChoice": "請選擇一個項目或點選略過。",
+      "validationEmail": "請輸入有效的電子郵件或保留空白。",
+      "submitFailed": "目前無法送出回饋，您的內容已保存以便重試。",
+      "rateLimited": "您近期已傳送多次回饋，請稍後再試。",
+      "opt_slow": "速度較慢",
+      "opt_confusing": "不易理解",
+      "opt_bug": "程式錯誤",
+      "opt_missingFeature": "缺少功能",
+      "opt_other": "其他",
+      "opt_fastSimple": "快速直覺",
+      "opt_cleanDesign": "版面清爽",
+      "opt_accurate": "結果準確",
+      "opt_privacyFirst": "重視隱私",
+      "opt_worksWell": "運作正常",
+      "opt_bugOrError": "錯誤或異常",
+      "opt_featureRequest": "功能需求",
+      "opt_unclear": "說明不夠清楚",
+      "opt_somethingWorksWell": "功能很好用",
+      "opt_somethingNotWorking": "有無法運作的部分",
+      "opt_suggestionAcklet": "給 Acklet 的建議",
+      "env_chromeDesktop": "Chrome（桌面版）",
+      "env_safari": "Safari（Mac / iPhone）",
+      "env_firefox": "Firefox",
+      "env_mobileAndroid": "Android 瀏覽器",
+      "env_other": "其他瀏覽器 / 裝置"
+    },
+    "topbar": {
+      "hubLabel": "Acklet 工具中心",
+      "sectionsAria": "工具區段",
+      "parentToolAria": "主工具：{{name}}",
+      "subToolAria": "目前子工具：{{name}}",
+      "signInTitle": "登入或加入 Acklet",
+      "getStarted": "開始使用"
+    },
+    "theme": {
+      "switchToLight": "切換至淺色主題",
+      "switchToDark": "切換至深色主題",
+      "toggleTitle": "切換主題"
+    },
+    "profile": {
+      "accountMenuAria": "{{name}} 的帳戶選單",
+      "profileInfo": "個人資料",
+      "savedTools": "已儲存的工具",
+      "signOut": "登出",
+      "signingOut": "正在登出…",
+      "closeProfileAria": "關閉個人資料",
+      "dismissNoticeAria": "關閉登入通知",
+      "nameLabel": "名稱",
+      "emailLabel": "電子郵件",
+      "providerLabel": "登入提供者",
+      "createdLabel": "建立日期",
+      "closeBtn": "關閉",
+      "accountFallback": "帳戶"
+    },
+    "categories": {
+      "all": "全部",
+      "design": "設計",
+      "developer": "開發者",
+      "diagnostics": "診斷",
+      "favorites": "最愛",
+      "recent": "最近使用",
+      "security": "安全",
+      "studios": "工作室",
+      "utilities": "實用工具",
+      "documents": "文件",
+      "converters": "轉換器",
+      "formatters": "格式化工具",
+      "media": "媒體",
+      "images": "圖片",
+      "linksWeb": "連結/網頁",
+      "actions": "動作",
+      "navigation": "導覽",
+      "operations": "操作"
+    },
+    "hub": {
+      "chooseMatchingTask": "選擇符合的任務：",
+      "clearSearch": "清除搜尋",
+      "directTask": "直接任務：",
+      "emptyCategoryDesc": "此分類中沒有可用工具。",
+      "emptyFavDesc": "輕觸任一工具的星號即可儲存至此以便快速存取。",
+      "emptyFavTitle": "尚無最愛",
+      "emptyRecentDesc": "您開啟的工具會顯示在此處。",
+      "emptyRecentTitle": "尚無最近使用的工具",
+      "emptySearchQueryDesc": "沒有符合「{{query}}」的工具。請嘗試其他搜尋關鍵字。",
+      "emptySearchTitle": "找不到工具",
+      "filterToolsAria": "篩選工具",
+      "heading": "工具",
+      "matchingOperationsAria": "符合的操作",
+      "removeFavoriteAria": "從最愛中移除 {{name}}",
+      "searchAria": "搜尋工具與操作",
+      "searchPlaceholder": "搜尋工具",
+      "subheading": "簡單、私密的日常工作工具，無需註冊。",
+      "toggleFavoriteTitle": "切換最愛",
+      "openTool": "開啟工具 →",
+      "addFavoriteAria": "將 {{name}} 加入最愛",
+      "toolCountWord_one": "個工具",
+      "toolCountWord_other": "個工具"
+    },
+    "a11y": {
+      "skipToContent": "跳至主要內容",
+      "edgeHintPrefix": "游標移至邊緣或按",
+      "edgeHintSuffix": "開啟工具",
+      "dismissHint": "關閉提示",
+      "goToTool": "前往 {{name}}"
+    },
+    "toolHeader": {
+      "aboutAria": "關於此工具",
+      "actionsAria": "工具動作",
+      "copyLinkAria": "複製工具連結",
+      "linkCopiedAria": "已將連結複製到剪貼簿",
+      "savedFavTitle": "已儲存至最愛",
+      "saveFavTitle": "將工具儲存至最愛",
+      "shareTitle": "分享工具"
+    },
+    "aboutCard": {
+      "readMore": "閱讀更多",
+      "readMoreAria": "閱讀完整文件與常見問題"
+    },
+    "details": {
+      "aria": "工具規格與詳細資訊",
+      "title": "詳細資訊",
+      "category": "分類",
+      "price": "價格",
+      "free": "免費",
+      "platform": "平台",
+      "webBrowser": "網頁瀏覽器",
+      "signUp": "註冊",
+      "notRequired": "無需註冊"
+    },
+    "footer": {
+      "animatedIconsBy": "動態圖示提供：",
+      "by": "作者：",
+      "iconsBy": "圖示提供：",
+      "privacy": "隱私權",
+      "terms": "使用條款",
+      "contact": "聯絡我們",
+      "feedback": "意見回饋"
+    },
+    "sidebar": {
+      "browseAllTools": "瀏覽全部工具",
+      "categoriesHeading": "分類",
+      "directoryAria": "工具導覽目錄",
+      "filterPlaceholder": "搜尋工具...",
+      "helpTooltip": "說明與支援",
+      "mobileMenuAria": "導覽選單",
+      "searchTools": "搜尋工具",
+      "toolsNavAria": "工具導覽",
+      "viewAll": "檢視全部",
+      "toolsFound_one": "找到 {{count}} 個工具",
+      "toolsFound_other": "找到 {{count}} 個工具"
+    },
+    "settings": {
+      "title": "設定",
+      "closeAria": "關閉設定",
+      "done": "完成",
+      "themeLabel": "主題",
+      "themeLight": "淺色",
+      "themeDark": "深色",
+      "themeSystem": "跟隨系統",
+      "reduceMotion": "減少動態效果",
+      "reduceTransparency": "降低透明度"
+    },
+    "navbar": {
+      "exploreMore": "探索更多",
+      "exploreMoreAria": "探索更多工具",
+      "exploreToolsTitle": "探索全部工具",
+      "openDrawerAria": "開啟工具導覽抽屜",
+      "optionsAria": "工具選項（分享、主題、首頁）",
+      "shareTool": "分享工具"
+    },
+    "exploreDrawer": {
+      "title": "探索全部工具",
+      "closeAria": "關閉探索抽屜",
+      "searchPlaceholder": "依名稱、分類或功能搜尋工具...",
+      "currentBadge": "目前",
+      "emptyResults": "找不到符合「{{query}}」的工具",
+      "viewAllOnHub": "在工具中心檢視全部工具 →"
+    },
+    "commandPalette": {
+      "ariaLabel": "命令選擇區",
+      "placeholder": "搜尋工具、公用程式和動作...",
+      "searchAria": "搜尋工具與動作",
+      "emptyResults": "找不到符合「{{query}}」的工具或動作",
+      "shortcutNavigate": "瀏覽",
+      "shortcutSelect": "選擇",
+      "actionThemeTitle": "切換主題",
+      "actionThemeDesc": "在淺色與深色模式間切換",
+      "actionSidebarTitle": "切換側邊欄",
+      "actionSidebarDesc": "展開或收合工具目錄側邊欄",
+      "navHubTitle": "前往工具中心",
+      "navHubDesc": "瀏覽所有可用的公用程式與外掛",
+      "navPortalTitle": "返回 Acklet 入口網站",
+      "navPortalDesc": "在新分頁開啟 Acklet 主入口網站",
+      "resultsCount_one": "{{count}} 筆結果",
+      "resultsCount_other": "{{count}} 筆結果"
+    },
+    "workspace": {
+      "defaultTitle": "待處理檔案",
+      "configAria": "工具組態",
+      "filesQueueAria": "檔案佇列",
+      "addFiles": "新增檔案",
+      "addMoreTitle": "將更多檔案加入批次",
+      "clear": "清除",
+      "clearAllTitle": "清除所有檔案",
+      "more": "更多",
+      "moreActions": "更多動作",
+      "selectAll": "全選",
+      "resetAll": "全部重設"
+    },
+    "fileCard": {
+      "clickToRename": "按一下即可重新命名檔案",
+      "failed": "失敗",
+      "options": "選項",
+      "previewTitle": "預覽 {{name}}",
+      "removeFile": "移除檔案",
+      "renameFile": "重新命名檔案",
+      "retry": "重試",
+      "save": "儲存"
+    },
+    "dropzone": {
+      "dropFilesAria": "拖放檔案",
+      "landHere": "拖放至此處...",
+      "moreUploadOptions": "更多上傳選項",
+      "moreSources": "更多來源",
+      "fileSourceOptions": "檔案來源選項",
+      "comingSoon": "即將推出",
+      "privacyBadge": "檔案會在您的瀏覽器中本地處理",
+      "selectFiles": "選擇檔案",
+      "dropPdfsOverlay": "將 PDF 拖放至此處",
+      "popularConversions": "熱門轉換",
+      "popularOptionsAria": "熱門選項",
+      "thisDevice": "本裝置",
+      "uploadFromDeviceAria": "從本裝置上傳",
+      "chooseFromDevice": "從本裝置選擇檔案",
+      "clipboard": "剪貼簿",
+      "importFromClipboard": "從剪貼簿匯入",
+      "importClipboardTooltip": "從 Acklet 剪貼簿或裝置剪貼簿匯入",
+      "dropPdfHeading": "將 PDF 拖放至此處",
+      "deviceSubtext": "或從您的裝置選擇檔案",
+      "selectPdf": "選擇 PDF",
+      "dropPdfAria": "將 PDF 檔案拖放至此處或按 Enter 鍵瀏覽"
+    },
+    "cloud": {
+      "dropbox": "Dropbox",
+      "googleDrive": "Google Drive",
+      "microsoftOneDrive": "Microsoft OneDrive",
+      "oneDrive": "OneDrive",
+      "addFromDropboxAria": "從 Dropbox 新增",
+      "addFromGoogleDriveAria": "從 Google Drive 新增",
+      "addFromOneDriveAria": "從 Microsoft OneDrive 新增",
+      "importFromDropbox": "從 Dropbox 匯入檔案",
+      "importFromGoogleDrive": "從 Google Drive 匯入檔案",
+      "importFromOneDrive": "從 Microsoft OneDrive 匯入檔案",
+      "importFromProvider": "從 {{provider}} 匯入",
+      "saveToProvider": "儲存至 {{provider}}",
+      "exportDestination": "匯出目的地",
+      "selectFiles": "選擇檔案",
+      "closePickerAria": "關閉 {{provider}} 選擇器",
+      "tryAgain": "再試一次",
+      "oneDriveSetupTitle": "需要設定 Microsoft OneDrive",
+      "oneDriveSetupCopy": "OneDrive 整合已隔離，在後端設定 ONEDRIVE_CLIENT_ID 與 ONEDRIVE_CLIENT_SECRET 之前會維持停用。",
+      "connectDropboxTitle": "連結 Dropbox",
+      "connectDropboxCopy": "登入您的 Dropbox 帳號以匯入檔案或直接儲存匯出結果。",
+      "dropboxSetupRequired": "需要設定 Dropbox",
+      "connectOneDriveTitle": "連結 Microsoft OneDrive",
+      "connectOneDriveCopy": "使用最低權限的 OneDrive 權限授權您的 Microsoft 帳號。",
+      "connectOneDriveBtn": "連結 OneDrive",
+      "connectGoogleTitle": "連結 Google Drive",
+      "connectGoogleCopy": "授權您的 Google 帳號以開啟 Google 選擇器或儲存匯出結果（僅限 drive.file 存取權限）。",
+      "connectGoogleBtn": "連結 Google 帳號",
+      "googleSetupRequired": "需要設定 Google Drive",
+      "savedToProvider": "已儲存至 {{provider}}",
+      "openInProvider": "在 {{provider}} 中開啟",
+      "done": "完成",
+      "chooseAccount": "選擇 {{provider}} 帳號",
+      "addAccount": "+ 新增帳號",
+      "expired": "已過期",
+      "reconnectRequired": "需要重新連線",
+      "reconnect": "重新連線",
+      "reconnectDropbox": "重新連線 Dropbox",
+      "reconnectOneDrive": "重新連線 OneDrive",
+      "reconnectGoogle": "重新連線 Google",
+      "removeAccount": "移除 {{email}}",
+      "importingSelected": "正在匯入選取的檔案...",
+      "openingGooglePicker": "正在開啟 Google 選擇器...",
+      "savingTo": "儲存至：",
+      "switchAccount": "切換帳號",
+      "destinationFolder": "目的資料夾",
+      "fileName": "檔案名稱",
+      "uploadingFilesNote": "正在上傳 {{count}} 個檔案至 {{destination}}",
+      "backParentAria": "返回上層資料夾",
+      "folderNavAria": "資料夾導覽",
+      "searchFilesInAria": "在 {{provider}} 中搜尋檔案",
+      "searchPlaceholder": "搜尋 {{provider}}...",
+      "filesAndFoldersAria": "{{provider}} 檔案與資料夾",
+      "loadingFiles": "正在載入 {{provider}} 檔案...",
+      "noFilesMatch": "沒有符合「{{query}}」的檔案。",
+      "noMatchingFiles": "此資料夾中沒有相符的檔案。",
+      "emptyFolder": "此資料夾是空的。",
+      "folder": "資料夾",
+      "loadingMore": "正在載入更多...",
+      "loadMoreFiles": "載入更多檔案",
+      "accountStepHint": "選擇帳號、新增帳號或移除現有存取權限",
+      "selectMultipleFilesPrompt": "選擇一個或多個檔案進行匯入",
+      "selectSingleFilePrompt": "選擇一個檔案進行匯入",
+      "destinationLabel": "目的地：{{destination}}",
+      "importing": "正在匯入...",
+      "selectCount": "選取 ({{count}})",
+      "select": "選擇",
+      "saving": "正在儲存...",
+      "saveHere": "儲存在此處",
+      "myDrive": "我的雲端硬碟",
+      "selectedAccountAnnounce": "已選取 {{provider}} 帳號 {{email}}",
+      "disconnectedAccountAnnounce": "已中斷連結 {{provider}} 帳號",
+      "connectedAnnounce": "已連線至 {{provider}}",
+      "filesSelectedPlural_one": "已選取 {{count}} 個檔案",
+      "filesSelectedPlural_other": "已選取 {{count}} 個檔案"
+    },
+    "clipboardPicker": {
+      "subtitle": "從線上剪貼簿或您的裝置選擇相符的檔案",
+      "closeAria": "關閉剪貼簿選擇器",
+      "sourcesAria": "剪貼簿來源",
+      "onlineTab": "線上剪貼簿",
+      "recentTab": "最近使用",
+      "deviceTab": "裝置剪貼簿",
+      "codePlaceholder": "輸入剪貼簿 ID（例如 7gkrr）",
+      "opening": "正在開啟...",
+      "pinRequiredPrefix": "剪貼簿",
+      "pinRequiredSuffix": "需要 PIN 碼：",
+      "enterPinPlaceholder": "輸入 PIN 碼",
+      "unlock": "解鎖",
+      "loadingFiles": "正在載入剪貼簿檔案...",
+      "useCode": "使用 #{{code}}",
+      "refresh": "重新整理",
+      "noMatchingFilesTitle": "#{{code}} 中沒有相符的檔案",
+      "noMatchingFilesDesc": "在線上剪貼簿中上傳支援的檔案，或在上方開啟其他 ID。",
+      "enterCodeTitle": "輸入線上剪貼簿 ID 以匯入檔案",
+      "enterCodeDesc": "可用時會自動載入您目前使用中的剪貼簿檔案。",
+      "noRecentTitle": "找不到最近的剪貼簿",
+      "noRecentDesc": "開啟或建立一個線上剪貼簿，或在第一個分頁中輸入代碼。",
+      "deviceBannerTitle": "裝置作業系統剪貼簿",
+      "deviceBannerDesc": "同步裝置上目前複製的項目。",
+      "syncing": "正在同步...",
+      "sync": "同步",
+      "noDeviceItemsTitle": "裝置剪貼簿中沒有相符的項目",
+      "noDeviceItemsDesc": "在裝置上複製支援的檔案或圖片，然後按一下「同步」。",
+      "notFound": "找不到「{{query}}」的剪貼簿。",
+      "searchFailed": "無法搜尋剪貼簿。",
+      "loadFailed": "無法載入剪貼簿。",
+      "downloadFailed": "下載剪貼簿檔案失敗。",
+      "importCount": "匯入 ({{count}})",
+      "selectedCount": "已選取 {{count}} 項",
+      "selectItemPrompt": "選擇要匯入的項目",
+      "selectFilesPrompt": "選擇要匯入的檔案",
+      "itemsPlural_one": "{{count}} 個項目",
+      "itemsPlural_other": "{{count}} 個項目"
+    }
+  },
+  "aboutPanel": {
+    "overview": "概覽",
+    "keyFeatures": "主要功能",
+    "howToUse": "使用方式",
+    "howItWorks": "運作原理",
+    "howToSubtitle": "依照下列步驟即可立即開始使用。",
+    "faqHeading": "常見問題",
+    "relatedTools": "相關工具",
+    "relatedSubtitle": "探索搭配此流程的其他實用工具。",
+    "aboutTool": "關於 {{name}}"
+  },
+  "tempEmail": {
+    "seo": {
+      "title": "臨時信箱產生器 & 拋棄式收件匣 | Acklet",
+      "description": "免費產生拋棄式臨時電子郵件地址。即時收信、自動擷取 OTP 驗證碼並阻擋垃圾郵件。"
+    },
+    "header": {
+      "regionAria": "臨時電子郵件管理",
+      "yourAddress": "您的拋棄式信箱：",
+      "expiresIn": "{{duration}}後到期",
+      "expired": "信箱已過期",
+      "extend": "延長",
+      "extendTitle": "將效期延長 24 小時",
+      "new": "新建",
+      "newTitle": "產生新的臨時信箱",
+      "generating": "正在產生臨時信箱...",
+      "noActiveAddress": "尚無使用中地址",
+      "copy": "複製",
+      "copied": "已複製！",
+      "copyTitle": "點擊複製信箱地址",
+      "activeInboxes": "使用中收件匣 ({{count}}/5)",
+      "activeBadge": "使用中",
+      "inboxDefaultLabel": "收件匣 {{index}}",
+      "newRandom": "隨機建立",
+      "customAddress": "自訂地址",
+      "wipeAll": "全部清除（隱私重設）",
+      "refresh": "重新整理",
+      "refreshTitle": "檢查新郵件",
+      "custom": "自訂",
+      "customTitle": "建立自訂名稱信箱",
+      "qrCode": "QR 碼",
+      "qrTitle": "掃描以在手機開啟此信箱",
+      "delete": "刪除",
+      "deleteTitle": "永久刪除此收件匣與郵件",
+      "deleteThisInbox": "刪除此收件匣",
+      "muteSound": "靜音通知",
+      "enableSound": "開啟通知音效",
+      "disableAlerts": "瀏覽器通知已開啟（點擊關閉）",
+      "enableAlerts": "開啟新郵件瀏覽器通知",
+      "unitHoursShort": "小時",
+      "unitMinsShort": "分",
+      "unitMinLong": "分鐘",
+      "durationDefault": "24小時"
+    },
+    "inbox": {
+      "regionAria": "收件列表",
+      "searchPlaceholder": "搜尋寄件人、主旨或驗證碼...",
+      "searchAria": "搜尋收件",
+      "clearSearch": "清除搜尋",
+      "intervalTitle": "自動更新間隔",
+      "intervalAria": "設定自動更新頻率",
+      "refresh5": "每 5 秒更新",
+      "refresh10": "每 10 秒更新",
+      "refresh15": "每 15 秒更新",
+      "refresh30": "每 30 秒更新",
+      "refreshManual": "手動更新",
+      "all": "全部",
+      "unread": "未讀",
+      "withOtp": "含 OTP",
+      "hasLink": "含連結",
+      "attachments": "含附件",
+      "noMatchesTitle": "查無符合郵件",
+      "noMatchesDesc": "請嘗試清除搜尋條件或切換篩選器。",
+      "emptyHeading": "等待新郵件進入",
+      "emptySubtext": "請使用上方的臨時地址。新郵件與 OTP 驗證碼將自動出現於此。",
+      "noSubject": "（無主旨）",
+      "noPreview": "無預覽內容",
+      "unreadTooltip": "未讀郵件",
+      "copyCode": "複製驗證碼",
+      "copied": "已複製",
+      "deleteMessage": "刪除此郵件",
+      "justNow": "剛剛",
+      "emailRowAria": "來自 {{sender}} 的郵件，主旨：{{subject}}"
+    },
+    "viewer": {
+      "regionAria": "郵件內容",
+      "backToInbox": "返回收件匣",
+      "copyText": "複製純文字",
+      "copied": "已複製",
+      "export": "匯出",
+      "exportTitle": "下載原始郵件 (.eml)",
+      "delete": "刪除",
+      "deleteTitle": "刪除此郵件",
+      "verificationCode": "驗證碼：",
+      "copyCode": "複製驗證碼",
+      "to": "寄給",
+      "me": "我",
+      "iframeTitle": "郵件內文",
+      "attachmentsPlural_one": "{{count}} 個附件",
+      "attachmentsPlural_other": "{{count}} 個附件"
+    },
+    "customModal": {
+      "title": "建立自訂信箱",
+      "subtitle": "在可用網域中選擇您喜歡的使用者名稱",
+      "usernameLabel": "自訂名稱",
+      "placeholder": "例如 testing.app",
+      "fullAddress": "完整地址：",
+      "takenTitle": "信箱已被使用",
+      "takenDescPrefix": "已被佔用，請另選名稱或點選建議：",
+      "disclaimer": "拋棄式信箱為公開存取且會自動過期，切勿用於銀行或重要帳號。",
+      "cancel": "取消",
+      "creating": "建立中...",
+      "createInbox": "建立信箱",
+      "closeModal": "關閉視窗",
+      "invalidLength": "名稱長度需為 3 至 32 個字元。",
+      "invalidChars": "僅限字母、數字、點(.)、連字號(-)與底線(_)。",
+      "unavailable": "無法建立該地址，請嘗試其他名稱。"
+    },
+    "qrModal": {
+      "title": "在其他裝置掃描",
+      "subtitle": "以手機相機掃描即可快速使用此信箱",
+      "generating": "產生 QR 中...",
+      "instructions": "掃描後將在手機開啟 mailto 或文字提示。",
+      "copy": "複製",
+      "copied": "已複製",
+      "done": "完成",
+      "altText": "臨時信箱 QR 碼"
+    },
+    "linkModal": {
+      "title": "連結安全性檢查",
+      "suspiciousTitle": "連結網域不一致警告",
+      "suspiciousDesc": "顯示文字 ({{visibleText}}) 指向不同的網域 ({{displayHost}})，請小心操作。",
+      "targetDomain": "目標網域：",
+      "fullUrl": "完整網址：",
+      "privacyNote": "Acklet 會在您離開頁面前檢查連結目的地以防範網路釣魚。",
+      "cancel": "取消",
+      "copyLink": "複製連結",
+      "copied": "已複製",
+      "openLink": "開啟連結"
+    },
+    "wipeModal": {
+      "title": "要清空所有臨時信箱資料嗎？",
+      "statement": "這將立即移除此瀏覽器中所有的臨時信箱、已收郵件、權杖及設定。",
+      "warning": "此動作無法復原。",
+      "keepData": "保留資料",
+      "wipeEverything": "全部清空"
+    },
+    "messages": {
+      "toastAlertsUnsupported": "此瀏覽器不支援通知功能。",
+      "toastAlertsEnabled": "瀏覽器通知已開啟！",
+      "toastAlertsMuted": "瀏覽器通知已靜音",
+      "toastAlertsBlocked": "您的瀏覽器設定已封鎖通知，請先允許。",
+      "toastAlertsDenied": "未取得通知權限。",
+      "toastAlertsError": "無法要求通知權限。",
+      "toastSoundEnabled": "通知音效已開啟",
+      "toastSoundMuted": "通知音效已靜音",
+      "toastGenerated": "已建立：{{address}}",
+      "toastCustomReady": "自訂信箱已就緒：{{address}}",
+      "toastExtended": "信箱效期已延長 24 小時",
+      "toastWiped": "已清除所有臨時地址與資料",
+      "toastInboxRemoved": "已移除收件匣",
+      "toastInboxDeleted": "已刪除收件匣",
+      "toastUpToDate": "已是最新狀態",
+      "toastMsgDeleted": "郵件已刪除",
+      "errGenerate": "建立臨時信箱失敗",
+      "errDeleteInbox": "刪除收件匣失敗",
+      "errRefresh": "重新整理失敗",
+      "errLoadMsg": "無法載入郵件內容",
+      "errDeleteMsg": "刪除郵件失敗",
+      "providerSlow": "郵件伺服器回應較慢，請稍候。",
+      "providerRateLimited": "正短暫等候以避免頻率限制。",
+      "providerUnavailable": "郵件伺服器暫時無法連線。",
+      "errGetDomains": "無法擷取可用的網域",
+      "errCreateAccount": "建立電子郵件帳號失敗",
+      "errAuth": "電子郵件帳號驗證失敗",
+      "errAuthRetries": "重試後驗證仍失敗",
+      "errSessionInvalid": "帳號工作階段已過期或無效",
+      "errCheckMessages": "檢查收件匣郵件失敗",
+      "errFetchAttachment": "擷取附件檔案失敗",
+      "errDeleteAccount": "刪除伺服器上的帳號失敗",
+      "errRateLimit": "已達請求上限（每分鐘最多 30 次）。暫停重新整理片刻。",
+      "errAuthInvalid": "驗證失敗：認證無效或帳號待處理。",
+      "errSessionExpired": "帳號工作階段已過期。請產生新的臨時郵件地址。",
+      "errNotFound": "找不到請求的資源或郵件。",
+      "errAddressInUse": "此電子郵件地址已被使用。請選擇其他使用者名稱。",
+      "errInvalidAddress": "無效的電子郵件地址或網域。"
+    },
+    "manifest": {
+      "name": "臨時信箱",
+      "about": "臨時信箱採用 Mail.tm API 提供匿名拋棄式收信服務，無須提供個人信箱即可收取啟用通知與驗證碼。\n\n所有資料將於過期後自動失效。",
+      "description": "即時建立臨時電子郵件地址，支援即時收信與單鍵複製 OTP 驗證碼。",
+      "features": [
+        "開啟網頁即自動產生信箱",
+        "可調式自動更新（5秒/10秒/15秒/30秒或手動）",
+        "智慧擷取 OTP 並支援一鍵複製",
+        "釣魚連結風險檢查",
+        "沙盒安全 HTML 顯示與阻擋追蹤",
+        "支援多達 5 個同時使用及 QR 跨裝置傳輸"
+      ],
+      "howTo": [
+        "一鍵複製產生的臨時信箱地址。",
+        "在註冊或測試表單中填入該地址。",
+        "等待幾秒讓郵件自動出現在收件匣。",
+        "點擊郵件查看內文，或直接複製突顯的 OTP 驗證碼。",
+        "使用完畢後可切換或直接刪除信箱。"
+      ],
+      "faqs": [
+        {
+          "id": "faq-what-is-temp-email",
+          "question": "什麼是臨時信箱地址？",
+          "answer": "這是一種用完即棄的信箱，用來接收郵件而不洩露真實電郵，避免垃圾郵件困擾。"
+        },
+        {
+          "id": "faq-how-long-active",
+          "question": "臨時信箱可維持多久？",
+          "answer": "在工作階段期間持續有效，並可於過期前延長時間。"
+        },
+        {
+          "id": "faq-can-i-send-email",
+          "question": "我可以從這個信箱寄信嗎？",
+          "answer": "不行，為防範濫發垃圾郵件，僅支援接收郵件。"
+        },
+        {
+          "id": "faq-otp-detection",
+          "question": "智慧 OTP 擷取如何運作？",
+          "answer": "會自動分析主旨與內文中的驗證碼並突顯顯示。"
+        },
+        {
+          "id": "faq-privacy-security",
+          "question": "這項服務安全私密嗎？",
+          "answer": "是的，免註冊且封鎖追蹤像素；切勿用於銀行或重要帳號。"
+        },
+        {
+          "id": "faq-multiple-inboxes",
+          "question": "可以同時管理多個信箱嗎？",
+          "answer": "可以，最多可同時管理 5 個臨時信箱。"
+        }
+      ]
+    }
+  },
+  "clipboard": {
+    "actions": {
+      "cancel": "取消",
+      "clear": "清除",
+      "close": "關閉",
+      "confirm": "確認"
+    },
+    "aria": {
+      "categoryFilter": "分類子篩選器",
+      "editorActions": "編輯器動作",
+      "filesLibrary": "共用檔案庫",
+      "formattingTools": "格式工具",
+      "sections": "剪貼簿區段",
+      "selectionActions": "選取動作",
+      "sharedIdentity": "共用剪貼簿身分識別",
+      "textEditor": "文字與連結編輯器",
+      "viewLayout": "檢視版面"
+    },
+    "cloud": {
+      "addFilesTitle": "將 {{provider}} 的檔案新增至剪貼簿",
+      "readFileError": "無法讀取 {{provider}} 的剪貼簿檔案。",
+      "saveFileTitle": "將剪貼簿檔案儲存至 {{provider}}",
+      "saveToDropbox": "儲存至 Dropbox",
+      "saveToGoogleDrive": "儲存至 Google Drive"
+    },
+    "copy": {
+      "header": {
+        "title": "您的剪貼簿",
+        "subtitle": "分享此代碼或在另一台裝置掃描 QR 碼。"
+      },
+      "identity": {
+        "codeLabel": "此剪貼簿的連結",
+        "copyCode": "複製",
+        "copyLink": "複製連結",
+        "copied": "已複製",
+        "newClipboard": "新增剪貼簿",
+        "confirmNew": "要開始新的剪貼簿嗎？所有未儲存的編輯都將遺失。",
+        "statusLive": "即時",
+        "statusReconnecting": "正在重新連線...",
+        "privateChip": "私人",
+        "qrTitle": "掃描此 QR 碼",
+        "qrButton": "QR 碼",
+        "qrScanHint": "使用相機或另一台裝置掃描即可立即開啟此剪貼簿。",
+        "joinPlaceholder": "有代碼嗎？",
+        "joinButton": "開啟",
+        "openAnother": "開啟另一個",
+        "errorInvalidCode": "此代碼不存在。",
+        "errorExpiredCode": "此剪貼簿已過期。",
+        "errorTooLarge": "檔案超過 200 MB 上限。",
+        "startNewPrompt": "建立為新剪貼簿？",
+        "settings": "設定",
+        "history": "歷程記錄"
+      },
+      "tabs": {
+        "allChip": "全部",
+        "text": "文字與連結",
+        "files": "檔案與圖片",
+        "imagesChip": "圖片",
+        "filesChip": "檔案"
+      },
+      "textTab": {
+        "placeholder": "貼上或輸入任何內容。此剪貼簿上的所有人都能看到。",
+        "copy": "複製",
+        "paste": "貼上",
+        "refresh": "重新整理",
+        "save": "儲存",
+        "saving": "正在儲存...",
+        "saveFailed": "儲存失敗",
+        "retry": "重試",
+        "clear": "清除",
+        "allSaved": "已儲存所有變更",
+        "unsaved": "未儲存的變更",
+        "savedJustNow": "剛剛已儲存",
+        "remoteUpdateBanner": "已在另一台裝置上更新。",
+        "refreshToSee": "重新整理以檢視",
+        "draftRecoveryBanner": "找到上次工作階段未儲存的本地草稿。",
+        "restoreDraft": "還原草稿",
+        "discardDraft": "捨棄草稿",
+        "conflictTitle": "偵測到衝突：已從另一個工作階段儲存較新版本。",
+        "keepMine": "保留我的",
+        "acceptServer": "接受傳入版本",
+        "compareConflict": "比較版本",
+        "viewRevisions": "版本歷程",
+        "limitHint": "500 MB 容量",
+        "openLink": "開啟連結",
+        "openLinks": "開啟連結",
+        "detectedLinksTitle": "偵測到的連結",
+        "refreshFailed": "無法從伺服器重新整理剪貼簿。",
+        "confirmRefreshDiscard": "您有未儲存的變更。從伺服器重新整理將會捨棄它們。要繼續嗎？",
+        "duplicateFileSkipped": "此剪貼簿中已存在內容相同的檔案。",
+        "toastCopied": "已複製",
+        "toastClearedUndo": "已清除。復原",
+        "toastSaved": "已儲存",
+        "toastSaveFailed": "儲存失敗。請重試。",
+        "toastDraftRestored": "已還原本地草稿。",
+        "toastDraftDiscarded": "已捨棄本地草稿。",
+        "toastConflictDetected": "偵測到衝突：其他地方已儲存較新版本。",
+        "savedRelative": "已於 {{time}} 儲存",
+        "toastVersionRestored": "已還原版本 #{{num}}。"
+      },
+      "filesTab": {
+        "filterButton": "篩選",
+        "filterActiveDot": "已套用篩選器",
+        "viewGrid": "格狀檢視",
+        "viewList": "清單檢視",
+        "searchPlaceholder": "搜尋檔案",
+        "addButton": "新增",
+        "addFromDevice": "從您的裝置",
+        "addFolder": "上傳資料夾",
+        "addPasteClipboard": "從剪貼簿上傳",
+        "sortButton": "排序",
+        "sortNewest": "最新",
+        "sortOldest": "最舊",
+        "sortNameAZ": "名稱 A-Z",
+        "sortLargest": "最大",
+        "dropOverlay": "新增任何內容",
+        "dropOverlayTitle": "新增任何內容",
+        "dropOverlaySubtitle": "拖放檔案、資料夾或文字即可開始。",
+        "emptyTitle": "新增任何內容",
+        "emptySubtitle": "拖放檔案、資料夾或文字即可開始。",
+        "emptyAddButton": "瀏覽檔案",
+        "noMatchesTitle": "沒有相符項目",
+        "noMatchesSubtitle": "請嘗試其他搜尋條件或清除篩選器。",
+        "clearFilters": "清除篩選器",
+        "filterSections": {
+          "fileType": "檔案類型",
+          "addedBy": "新增者"
+        },
+        "filterCategories": {
+          "images": "圖片",
+          "documents": "文件",
+          "spreadsheets": "試算表",
+          "presentations": "簡報",
+          "pdfs": "PDF 文件",
+          "videos": "影片",
+          "audio": "音訊",
+          "archives": "壓縮檔",
+          "code": "程式碼與文字",
+          "other": "其他"
+        },
+        "filterSources": {
+          "uploaded": "已上傳",
+          "pasted": "已貼上"
+        },
+        "selectionBar": {
+          "primaryDownload": "下載",
+          "delete": "刪除",
+          "selectAll": "全選",
+          "copyLink": "複製連結",
+          "clearSelection": "清除選取項目",
+          "selectedCount": "已選取 {{count}} 項"
+        },
+        "toastDeletedUndo": "已刪除。復原",
+        "lightbox": {
+          "download": "下載",
+          "prev": "上一個",
+          "next": "下一個",
+          "close": "關閉"
+        },
+        "detailsSheet": {
+          "title": "檔案詳細資訊",
+          "download": "下載",
+          "close": "關閉",
+          "nameLabel": "名稱",
+          "sizeLabel": "大小",
+          "typeLabel": "類型",
+          "addedLabel": "新增時間"
+        }
+      },
+      "settingsModal": {
+        "title": "剪貼簿設定",
+        "privateModeTitle": "私人模式",
+        "privateModeDesc": "不要在裝置歷程記錄中儲存剪貼簿。",
+        "e2eeTitle": "端對端加密",
+        "e2eeDesc": "傳送前在瀏覽器中使用 AES-GCM 加密文字和檔案。",
+        "done": "完成"
+      },
+      "historyDrawer": {
+        "title": "歷程記錄與修訂版",
+        "tabRecent": "最近的剪貼簿",
+        "tabVersions": "版本歷程",
+        "empty": "此裝置上尚無最近的剪貼簿。",
+        "versionsEmpty": "此剪貼簿尚無已儲存的修訂版本。",
+        "restore": "還原",
+        "clearAll": "清除歷程記錄",
+        "close": "關閉"
+      }
+    },
+    "device": {
+      "allUnsupported": "偵測到的剪貼簿資料不屬於支援的格式或超出限制。",
+      "binaryUnsupported": "二進位檔案無法直接放到瀏覽器剪貼簿上。請選擇「下載至裝置」或傳送至另一個 Acklet 剪貼簿。",
+      "copiedTextBytes": "已複製文字 ({{bytes}} 位元組)",
+      "dataLabel": "剪貼簿資料 ({{mime}})",
+      "duplicateFile": "已存在相同名稱與大小的檔案。",
+      "duplicateText": "此剪貼簿中已存在完全相同的文字。",
+      "empty": "系統剪貼簿目前為空。請複製文字、連結或圖片，然後按一下「重新讀取」。",
+      "exceedsFileLimit": "超過單一檔案 200 MB 的限制。",
+      "imageCopied": "已將「{{name}}」複製到您的裝置剪貼簿。",
+      "imageFormat": "{{ext}} 圖片",
+      "imageLoadFailed": "無法載入圖片內容以供剪貼簿複製。",
+      "insecureContext": "瀏覽器剪貼簿存取需要 HTTPS 或 localhost。",
+      "insecureRead": "讀取剪貼簿需要 HTTPS 或 localhost。",
+      "insecureWrite": "寫入裝置剪貼簿需要 HTTPS 或 localhost。",
+      "permissionDenied": "剪貼簿權限遭拒。請在瀏覽器網址列允許剪貼簿存取，或直接按下 Ctrl+V / Cmd+V。",
+      "plainText": "純文字",
+      "readError": "無法讀取系統剪貼簿。請再次按一下「讀取剪貼簿」或使用 Ctrl+V / Cmd+V 貼上。",
+      "textCopied": "已將文字複製到您的裝置剪貼簿。",
+      "textEmpty": "選取的文字項目為空。",
+      "textExceedsLimit": "文字超過 50 MB 剪貼簿文字限制。",
+      "unsupportedBrowser": "此瀏覽器不支援直接讀取剪貼簿。您仍可使用 Ctrl+V / Cmd+V 直接貼上。",
+      "unsupportedFormat": "線上剪貼簿不支援格式「{{mime}}」。",
+      "unsupportedImage": "不支援圖片格式「{{mime}}」。",
+      "unsupportedOnly": "您的系統剪貼簿包含瀏覽器無法在此安全公開的格式。",
+      "urlLink": "URL 連結",
+      "writeImageBlocked": "瀏覽器封鎖了將此圖片寫入剪貼簿。請嘗試將其下載至您的裝置。",
+      "writeImageUnsupported": "此瀏覽器不支援直接將圖片寫入剪貼簿。請改為下載圖片。",
+      "writeTextDenied": "將文字寫入裝置剪貼簿時權限遭拒。",
+      "writeTextUnsupported": "瀏覽器不支援將文字寫入剪貼簿。",
+      "foundSupportedPlural_one": "目前在您的裝置剪貼簿中找到 {{count}} 個支援的項目。",
+      "foundSupportedPlural_other": "目前在您的裝置剪貼簿中找到 {{count}} 個支援的項目。"
+    },
+    "dialogs": {
+      "cancel": "取消",
+      "createNew": "建立新剪貼簿",
+      "discardChanges": "捨棄變更",
+      "discardMsg": "確定要捨棄未儲存的變更嗎？您的文字將會回復至上次儲存的版本。",
+      "discardRefresh": "捨棄並重新整理",
+      "discardRestore": "捨棄並還原",
+      "discardTitle": "捨棄變更",
+      "enterIdMsg": "請輸入您的剪貼簿 ID 以繼續：",
+      "enterIdPlaceholder": "例如 29ypw 或 my-code",
+      "enterIdTitle": "輸入剪貼簿 ID",
+      "haveId": "我有剪貼簿 ID",
+      "inputPlaceholder": "輸入剪貼簿 ID...",
+      "insert": "插入",
+      "insertLinkMsg": "輸入超連結的網址：",
+      "insertLinkTitle": "插入連結",
+      "keepEditing": "繼續編輯",
+      "newClipboardConfirm": "新增剪貼簿",
+      "newClipboardUnsavedMsg": "您的剪貼簿文字中有未儲存的變更。要在開啟新剪貼簿前先儲存變更，還是捨棄它們？",
+      "noClipboardMsg": "目前未指派剪貼簿。您想繼續使用新剪貼簿，還是已經有剪貼簿 ID？",
+      "noClipboardTitle": "未指派剪貼簿",
+      "openClipboardUnsavedMsg": "您的剪貼簿文字中有未儲存的變更。要在開啟剪貼簿「{{code}}」前儲存變更，還是捨棄它們？",
+      "openContinue": "開啟並繼續",
+      "refreshUnsavedMsg": "您有未儲存的編輯。從伺服器重新整理將會覆寫它們。要先儲存還是捨棄並重新整理？",
+      "restoreRevisionMsg": "您有未儲存的編輯。還原版本 #{{num}} 將會捨棄它們。要先儲存目前文字還是捨棄並還原？",
+      "saveContinue": "儲存並繼續",
+      "saveFirst": "先儲存目前內容",
+      "saveOpen": "儲存並開啟",
+      "saveRefresh": "儲存並重新整理",
+      "startNewMsg": "確定要開始新的剪貼簿工作階段嗎？",
+      "startNewTitle": "開始新剪貼簿",
+      "unsavedTitle": "未儲存的變更"
+    },
+    "editor": {
+      "blockquote": "引言區塊",
+      "bold": "粗體",
+      "boldTooltip": "粗體 (Ctrl+B / Cmd+B)",
+      "bulletList": "項目符號清單",
+      "charsCount": "{{count}} 個字元",
+      "clearFormat": "清除格式",
+      "codeBlock": "程式碼區塊",
+      "colors": {
+        "amber": "琥珀色",
+        "blue": "藍色",
+        "emerald": "翠綠色",
+        "pink": "粉紅色",
+        "purple": "紫色",
+        "red": "紅色",
+        "slate": "岩灰色",
+        "teal": "青色"
+      },
+      "divider": "分隔線",
+      "heading1": "標題 1",
+      "heading2": "標題 2",
+      "heading3": "標題 3",
+      "highlight": "螢光筆",
+      "highlights": {
+        "blue": "藍色標記",
+        "gray": "灰色標記",
+        "green": "綠色標記",
+        "orange": "橘色標記",
+        "pink": "粉紅標記",
+        "yellow": "黃色標記"
+      },
+      "hyperlink": "超連結",
+      "inlineCode": "行內程式碼",
+      "italic": "斜體",
+      "italicTooltip": "斜體 (Ctrl+I / Cmd+I)",
+      "listsBlocks": "清單與區塊",
+      "moreOptions": "更多格式選項",
+      "numberedList": "編號清單",
+      "strikethrough": "刪除線",
+      "textColor": "文字顏色",
+      "textColorTooltip": "文字顏色與螢光標記",
+      "typographyStyle": "排版與樣式",
+      "underline": "底線",
+      "underlineTooltip": "底線 (Ctrl+U / Cmd+U)",
+      "wordsCount": "{{count}} 個詞"
+    },
+    "errors": {
+      "accessRestricted": "此剪貼簿存取受限或需要 PIN 碼。",
+      "codeEmptyConfirm": "代碼「{{code}}」是空的。再次按下「開啟」以繼續，或輸入現有代碼。",
+      "codeNotExistConfirm": "代碼「{{code}}」不存在。再次按下「開啟」以建立它，或輸入現有代碼。",
+      "combinedTextTooLarge": "合併文字超過 50 MB 上限。",
+      "creatingArchive": "建立壓縮檔時發生錯誤",
+      "enterCode": "輸入剪貼簿代碼以繼續",
+      "fetchItemHttp": "無法取得「{{name}}」(HTTP {{status}})。",
+      "joinIdRange": "ID 必須為 3-24 個字母、數字或連字號",
+      "noFilePayload": "剪貼簿項目沒有可傳輸的檔案資料。",
+      "noPayload": "未傳回可傳輸的資料。",
+      "saveImportedTextFailed": "無法將匯入的文字儲存至剪貼簿。",
+      "uploadAssemblyFailed": "最終組合失敗。請按一下「重試」以繼續。",
+      "uploadInitFailed": "無法初始化上傳。請按一下「重試」以繼續。",
+      "uploadInterrupted": "上傳中斷。請按一下「繼續」以恢復。"
+    },
+    "filesTab": {
+      "activeTag": "使用中",
+      "addFilesTooltip": "新增檔案",
+      "addFromDropbox": "從 Dropbox 新增",
+      "addFromGoogleDrive": "從 Google Drive 新增",
+      "addFromOneDrive": "從 OneDrive 新增",
+      "cardView": "卡片項目檢視",
+      "clearSearchAria": "清除搜尋",
+      "exportItems": "匯出剪貼簿項目",
+      "fallbackFileName": "檔案",
+      "fallbackImageAlt": "圖片",
+      "filterEllipsis": "篩選檔案...",
+      "filterFilesTooltip": "篩選檔案",
+      "filterSortHeading": "篩選與排序",
+      "importFromAnother": "從另一個剪貼簿匯入",
+      "lightbox": {
+        "nextImage": "下一張圖片",
+        "prevImage": "上一張圖片"
+      },
+      "selectionBar": {
+        "export": "匯出",
+        "exportTooltip": "將選取項目匯出至裝置或另一個剪貼簿"
+      },
+      "selectItemTooltip": "選取項目",
+      "sortEllipsis": "排序檔案...",
+      "sortOptionsTooltip": "排序選項",
+      "viewFilterOptionsTooltip": "檢視與篩選選項",
+      "viewHeading": "檢視"
+    },
+    "historyDrawer": {
+      "charsShort": "{{count}} 個字元",
+      "currentVersion": "目前版本",
+      "linesShort": "{{count}} 行",
+      "loadingVersions": "正在載入版本歷程...",
+      "removeTooltip": "從歷程記錄移除",
+      "restoreTooltip": "還原此已儲存版本"
+    },
+    "identity": {
+      "clearJoinAria": "清除輸入",
+      "clickToCopyId": "按一下複製 ID",
+      "clipboardIdAria": "剪貼簿 ID：{{id}}",
+      "copyId": "複製 ID",
+      "editIdAria": "編輯剪貼簿 ID",
+      "editIdTooltip": "編輯剪貼簿 ID（自訂）",
+      "editPlaceholder": "例如 project-x",
+      "generating": "正在產生",
+      "importExportAria": "匯入與匯出剪貼簿",
+      "importExportTooltip": "剪貼簿匯入與匯出",
+      "joinAria": "輸入剪貼簿代碼以加入",
+      "mobileIdLabel": "ID：",
+      "newClipboardTooltip": "開始新的剪貼簿工作階段",
+      "openAnotherTooltip": "開啟另一個剪貼簿",
+      "openClipboardTooltip": "開啟剪貼簿",
+      "privateTooltip": "私人模式使用中：不會儲存於裝置歷程記錄",
+      "qrAlt": "QR 碼",
+      "qrModalAlt": "剪貼簿 QR 碼",
+      "qrThumbnailAria": "掃描 QR 碼",
+      "qrThumbnailTitle": "使用手機相機掃描此 QR 碼",
+      "recentTooltip": "最近的剪貼簿",
+      "saveCustomId": "儲存自訂 ID",
+      "showQrAria": "顯示 QR 碼"
+    },
+    "manager": {
+      "activeCodeTooltip": "使用中的剪貼簿代碼",
+      "badgeBlocked": "已封鎖",
+      "badgeDuplicate": "重複",
+      "badgeUnsupported": "不支援",
+      "binaryExportNote": "二進位檔案無法直接放到系統剪貼簿上；請使用「下載」或「傳送至剪貼簿」。",
+      "checkBtn": "檢查",
+      "checkClipboardFailed": "檢查剪貼簿「{{code}}」失敗。",
+      "checkingBtn": "正在檢查...",
+      "closeAria": "關閉剪貼簿管理員",
+      "confirmOverwriteText": "我確認覆寫現有的剪貼簿文字",
+      "confirmReplaceBeforeImport": "匯入前請確認取代現有的剪貼簿文字。",
+      "confirmReplaceBeforeImportReplace": "使用「取代」匯入前請確認覆寫現有文字。",
+      "confirmReplaceDestText": "請確認取代目標剪貼簿中的任何現有文字。",
+      "confirmReplaceShort": "確認取代現有文字",
+      "confirmReplaceTargetText": "確認取代目標剪貼簿中的現有文字",
+      "conflictFilesLabel": "檔案：",
+      "conflictHandlingLabel": "衝突處理：",
+      "conflictNeverOverwrite": "衝突處理（絕不悄悄覆寫）：",
+      "conflictTextLabel": "文字：",
+      "copiedToDeviceTitle": "已複製到裝置剪貼簿",
+      "copyToDeviceClipboardBtn": "複製到裝置剪貼簿",
+      "createNewClipboardTab": "建立新剪貼簿",
+      "decryptedPackaged": "已解密並封裝",
+      "decryptImportFailed": "解密或匯入加密文字失敗。",
+      "decryptNamedFailed": "解密「{{name}}」失敗。",
+      "destClipboardIdPlaceholder": "目標剪貼簿 ID...",
+      "destDeviceClipboardDesc": "直接複製 1 則文字筆記或 1 張轉換為 PNG 的圖片",
+      "destDeviceClipboardTitle": "裝置剪貼簿",
+      "destDeviceDownloadDesc": "下載單一檔案或打包的 ZIP 壓縮檔",
+      "destDeviceDownloadTitle": "下載至裝置",
+      "destPinPlaceholder": "目標 PIN 碼",
+      "destRemoteDesc": "安全傳送至另一個 Acklet 剪貼簿",
+      "destRemoteTitle": "另一個剪貼簿",
+      "detectedContentCount": "偵測到的內容 ({{count}})",
+      "deviceClipboardSingleOnly": "裝置剪貼簿一次僅接受一個項目。請選擇單則文字筆記或圖片，或使用「下載至裝置」取得 ZIP 壓縮檔。",
+      "deviceImportedTitle": "已匯入裝置剪貼簿",
+      "deviceOnlyDesc": "瀏覽器權限僅會揭露目前複製在剪貼簿中的內容（無法存取系統歷程記錄）。",
+      "deviceOnlyTitle": "僅限目前裝置剪貼簿",
+      "devicePromptDefault": "按一下「讀取裝置剪貼簿」以檢視目前複製的項目。",
+      "downloadedNamedSummary": "已將「{{name}}」下載至您的裝置。",
+      "downloadedTextItem": "已下載為文字檔案",
+      "downloadedTextSummary": "已將剪貼簿文字下載為 .txt。",
+      "downloadedToDeviceStatus": "已下載至裝置",
+      "downloadFailedRetry": "下載失敗。您可以重試失敗的項目。",
+      "downloadingFile": "正在下載檔案...",
+      "downloadSelectedBtn": "下載選取項目",
+      "e2eeBadge": "E2EE",
+      "e2eePassphrasePlaceholder": "選用的端對端加密密碼",
+      "encryptedBadge": "已加密",
+      "enterDestinationPin": "輸入目標剪貼簿的 PIN 碼以匯出至此。",
+      "err401": "工作階段已過期或 PIN 碼無效。請重新驗證或檢查 PIN 碼。",
+      "err403": "您沒有權限存取此私人剪貼簿。",
+      "err404": "剪貼簿或項目已遭刪除或不存在。",
+      "err409": "偵測到衝突。現有資料已安全保留。",
+      "err410": "此剪貼簿已過期。",
+      "err413": "因超過檔案大小或 500 MB 剪貼簿配額，傳輸已被拒絕。",
+      "err429": "短時間內請求過多。請稍候幾秒後再試一次。",
+      "errNetwork": "網路連線中斷。請確認伺服器可連線後重試。",
+      "errTimeout": "請求逾時。請檢查您的連線並重試。",
+      "errTitleDenied": "剪貼簿權限遭拒",
+      "errTitleEmpty": "裝置剪貼簿是空的",
+      "errTitleFailed": "讀取剪貼簿失敗",
+      "errTitleInsecure": "需要安全的 HTTPS 來源",
+      "errTitleUnsupported": "無法直接讀取剪貼簿",
+      "exceedsDestQuota": "選取的項目超過目標剪貼簿剩餘儲存配額。",
+      "exceedsRemainingQuota": "選取的項目超過您剩餘的 {{mb}} MB 剪貼簿配額。",
+      "executableBlocked": "可執行副檔名「.{{ext}}」已遭封鎖。",
+      "existingClipboardTab": "現有剪貼簿",
+      "expiresAt": "到期時間：{{date}}",
+      "exportedToTitle": "已匯出至 #{{code}}",
+      "exportingBtn": "正在匯出...",
+      "failedPartRetry": "，{{count}} 個失敗（您可以重試失敗項目）",
+      "fileContentDownloadFailed": "無法下載檔案內容。",
+      "fileExceeds200Mb": "檔案超過 200 MB 上限。",
+      "fileExceedsLimit": "檔案超過 200 MB 大小上限。",
+      "freeQuota": "剩餘 {{size}}",
+      "identicalTextExists": "此剪貼簿中已存在完全相同的文字。",
+      "ifTextExistsIn": "若 #{{code}} 中已存在文字：",
+      "imageCouldNotLoad": "無法載入圖片。",
+      "importedItem": "已匯入「{{name}}」。",
+      "importFailedRetry": "匯入失敗；準備好時請重試。",
+      "importSelectedCount": "匯入選取項目 ({{count}})",
+      "importSourcesAria": "匯入來源",
+      "includedInZip": "包含於 ZIP 下載中",
+      "inspectorItemsCount": "項目：{{count}}",
+      "inspectorSize": "大小：{{size}}",
+      "inspectorStatusPrefix": "狀態：",
+      "inspectorTitle": "剪貼簿 #{{code}}",
+      "itemTypeNotWritableToDevice": "此項目類型無法直接寫入裝置剪貼簿。",
+      "kindFile": "檔案",
+      "kindImage": "圖片",
+      "kindLink": "連結",
+      "kindText": "文字",
+      "loadContentsBtn": "載入內容",
+      "loadContentsFailed": "無法載入「{{code}}」的內容。",
+      "loadingBtn": "正在載入...",
+      "lookupDestinationFailed": "尋找目標剪貼簿失敗。",
+      "matchesExistingFile": "與現有檔案「{{name}}」相符。",
+      "metaDisconnected": "此外部剪貼簿連線目前無法使用。",
+      "metaExpired": "此剪貼簿已過期，無法再使用。",
+      "metaNotFound": "此剪貼簿已被刪除或不存在。",
+      "metaPinRequired": "請在上方輸入剪貼簿 PIN 碼以解鎖並載入內容。",
+      "metaUnauthorized": "此剪貼簿為私人狀態。請使用擁有的 Acklet 帳號登入或提供擁有者權杖。",
+      "modeAria": "管理員模式",
+      "newCodeParenPrefix": "（新代碼：",
+      "noExportTargetFound": "找不到符合「{{query}}」的剪貼簿。請切換至「新建」以匯出到全新代碼。",
+      "noneBtn": "無",
+      "noRecentDesc": "您在一般模式下建立或造訪的剪貼簿會顯示在此處，供您按需快速匯入。",
+      "noRecentTitle": "沒有其他已儲存的最近剪貼簿",
+      "noSearchMetadata": "找不到「{{query}}」的剪貼簿中繼資料。",
+      "nothingToExportDesc": "請先將文字、圖片或檔案新增至此剪貼簿。",
+      "nothingToExportTitle": "尚無可匯出的內容",
+      "optionalCustomCodePlaceholder": "選用的自訂代碼（留空則隨機）",
+      "ownerName": "擁有者：{{name}}",
+      "packagingArchive": "正在封裝壓縮檔...",
+      "partialExportTitle": "部分匯出完成",
+      "partialImportTitle": "部分剪貼簿匯入",
+      "partialRemoteImportTitle": "部分遠端匯入",
+      "pinProtectedInspect": "此剪貼簿受 PIN 碼保護。請輸入 PIN 碼以檢視內容。",
+      "policyAppend": "附加",
+      "policyKeepBoth": "兩者皆保留（重新命名）",
+      "policyReplace": "取代",
+      "policyReplaceConfirmOpt": "取代（詢問確認）",
+      "policySkip": "略過",
+      "policySkipDuplicates": "略過重複項目",
+      "policySkipIfPresent": "若存在則略過",
+      "preparingPayload": "正在準備剪貼簿資料...",
+      "privateClipboard": "私人剪貼簿",
+      "readAgainBtn": "再次讀取",
+      "readDeviceBtn": "讀取裝置剪貼簿",
+      "readDeviceReadyDesc": "按一下上方的「讀取裝置剪貼簿」，即可檢查並選擇性匯入此裝置上複製的文字、連結或圖片。",
+      "readingBtn": "正在讀取...",
+      "readingDevice": "正在讀取裝置剪貼簿中的目前項目...",
+      "readyTitle": "隨時準備就緒",
+      "recentHint": "顯示本地歷程記錄中先前開啟的剪貼簿。不會在背景預先擷取任何內容 — 按一下任一剪貼簿 ID 即可按需載入。",
+      "recentLabel": "最近：",
+      "reEncryptingText": "正在重新加密文字...",
+      "reloadContentsBtn": "重新載入內容",
+      "remainingStorageTooltip": "剩餘剪貼簿儲存空間",
+      "remoteEmptyDesc": "在 #{{code}} 中找不到可匯入的文字筆記、圖片或檔案。",
+      "remoteEmptyTitle": "遠端剪貼簿為空",
+      "remoteExportFailed": "匯出至目標剪貼簿失敗。",
+      "remoteExportSummary": "已傳送至剪貼簿 #{{code}}：匯出 {{ok}} 項、略過 {{skip}} 項、失敗 {{fail}} 項。",
+      "remoteImportCompleteTitle": "遠端匯入完成",
+      "remoteImportSummary": "已匯入 {{ok}} 項、略過 {{skip}} 項、失敗 {{fail}} 項。",
+      "remoteTransferFailed": "遠端傳輸失敗。您可以重試失敗的項目。",
+      "removeFromRecentAria": "從最近清單移除",
+      "requestingAccess": "正在向瀏覽器要求剪貼簿存取權以讀取目前內容...",
+      "retryFailedCount": "重試失敗項目 ({{count}})",
+      "roomPinPlaceholder": "房間 PIN 碼",
+      "sameExportTarget": "來源與目標剪貼簿不能相同。",
+      "sameSourceTargetError": "這是目前開啟的剪貼簿。請輸入不同的剪貼簿 ID 來匯入。",
+      "saveBeforeExporting": "匯出至另一個剪貼簿之前，請先儲存您目前的剪貼簿內容。",
+      "searchFailed": "目前無法搜尋剪貼簿。",
+      "searchingBtn": "正在搜尋...",
+      "searchMetadataBtn": "搜尋中繼資料",
+      "searchMetadataHint": "搜尋只會取得剪貼簿中繼資料。除非您明確選擇載入，否則絕不會同步內容。",
+      "searchPlaceholder": "輸入剪貼簿 ID 或代碼（例如 ab12c）",
+      "selectAllSupported": "全選支援項目",
+      "selectDestinationFirst": "請先搜尋並選擇目標剪貼簿。",
+      "selectedSize": "已選取 {{size}}",
+      "selectOneExport": "請至少選取一個項目以進行匯出。",
+      "sendingToDest": "正在傳送至目標剪貼簿...",
+      "sendToDestinationBtn": "傳送至目的地",
+      "sharedByCode": "透過代碼分享",
+      "skippedDuplicateFile": "已略過符合「{{name}}」的重複檔案。",
+      "skippedDuplicateName": "已略過重複項目「{{name}}」。",
+      "skippedExistingText": "因剪貼簿文字已存在而略過。",
+      "skippedPart": "，已略過 {{count}} 項",
+      "sourceDevice": "裝置剪貼簿",
+      "sourceEmpty": "空白",
+      "sourceFiles": "檔案",
+      "sourceMixed": "混合",
+      "sourceRecent": "最近使用",
+      "sourceSearch": "搜尋其他剪貼簿",
+      "sourceText": "文字",
+      "statusActive": "使用中",
+      "statusDisconnected": "已中斷連線",
+      "statusExpired": "已過期",
+      "statusFailed": "失敗",
+      "statusImported": "已匯入",
+      "statusImporting": "正在匯入...",
+      "statusNotFound": "找不到",
+      "statusPinRequired": "需要 PIN 碼",
+      "statusSkipped": "已略過",
+      "statusUnauthorized": "未經授權",
+      "step1SelectItems": "1. 選取項目 ({{selected}} / {{total}})",
+      "step2ChooseDest": "2. 選擇目的地",
+      "tabExport": "匯出",
+      "tabImport": "匯入",
+      "targetCodeHeading": "目標 #{{code}}",
+      "textContentName": "剪貼簿文字內容",
+      "textExceeds50Mb": "文字超過 50 MB 上限。",
+      "textImportedSaved": "文字已匯入並儲存。",
+      "textNoteName": "剪貼簿文字筆記",
+      "title": "剪貼簿匯入與匯出",
+      "transferInProgressSubtitle": "請等待進行中的項目完成。",
+      "transferInProgressTitle": "傳輸進行中",
+      "transferringCas": "正透過 CAS 傳輸...",
+      "tryReadingAgain": "再次嘗試讀取",
+      "unavailableDeviceClipboard": "無法直接複製到系統剪貼簿（請使用下載或其他剪貼簿）",
+      "validatingUploading": "正在驗證並上傳...",
+      "verifyClipboardFailed": "驗證剪貼簿「{{code}}」失敗。",
+      "visibilityPrivateSignedIn": "私人（僅限已登入的擁有者）",
+      "writeDeviceFailed": "寫入裝置剪貼簿失敗。",
+      "wrongPassphrase": "使用不同的密碼加密。請在上方輸入端對端加密金鑰並重新載入。",
+      "importedCountPlural_one": "已匯入 {{count}} 個項目",
+      "importedCountPlural_other": "已匯入 {{count}} 個項目",
+      "itemsWithSizePlural_one": "{{count}} 個項目 ({{size}})",
+      "itemsWithSizePlural_other": "{{count}} 個項目 ({{size}})",
+      "savedItemsPlural_one": "{{count}} 個已儲存項目",
+      "savedItemsPlural_other": "{{count}} 個已儲存項目",
+      "downloadedZipPlural_one": "已下載內含 {{count}} 個項目的 ZIP 壓縮檔。",
+      "downloadedZipPlural_other": "已下載內含 {{count}} 個項目的 ZIP 壓縮檔。",
+      "downloadedDecryptedZipPlural_one": "已下載內含 {{count}} 個項目的已解密 ZIP。",
+      "downloadedDecryptedZipPlural_other": "已下載內含 {{count}} 個項目的已解密 ZIP。"
+    },
+    "relative": {
+      "justNow": "剛剛"
+    },
+    "settingsModal": {
+      "accessDesc": "為 #{{code}} 設定選用標題、可見範圍或存取 PIN 碼。",
+      "accessForbidden": "登入或使用擁有者工作階段以變更可見性或 PIN 碼。",
+      "accessSaved": "已儲存剪貼簿存取設定。",
+      "accessTitle": "剪貼簿存取與擁有權",
+      "accessUpdateFailed": "無法更新剪貼簿設定。",
+      "clearPin": "清除 PIN 碼",
+      "pinPlaceholder": "新 PIN 碼（選用）",
+      "retention10Days": "10 天",
+      "retention20Days": "20 天",
+      "retention7Days": "7 天",
+      "retentionDesc": "自動清除過期的剪貼簿內容和檔案。",
+      "retentionTitle": "自動刪除保留期限",
+      "saveAccess": "儲存存取設定",
+      "titlePlaceholder": "選用剪貼簿標題",
+      "visibilityPrivate": "私人（僅擁有者）",
+      "visibilityPublic": "憑代碼公開"
+    },
+    "switching": {
+      "openingPrefix": "正在開啟剪貼簿",
+      "title": "正在連線至剪貼簿"
+    },
+    "textTab": {
+      "clearAria": "清除文字",
+      "clearTooltip": "清除文字（支援復原）",
+      "copiedExclaim": "已複製！",
+      "copyAllAria": "複製全部文字",
+      "copyAllTooltip": "將全部文字複製到剪貼簿",
+      "discard": "捨棄",
+      "discardTooltip": "捨棄未儲存的變更並回復至上次儲存的版本",
+      "importExportAria": "匯入或匯出剪貼簿",
+      "importExportLabel": "匯入 / 匯出",
+      "importExportTooltip": "匯入或匯出剪貼簿內容",
+      "localEditsBadge": "您的本地編輯（未儲存）",
+      "refreshTooltip": "從伺服器重新整理",
+      "revisions": "修訂版本",
+      "revisionsAria": "檢視修訂版本",
+      "revisionsTooltip": "檢視版本歷程並還原過去的變更",
+      "saveChangesAria": "儲存變更",
+      "saveChangesTooltip": "儲存變更",
+      "saveFailedRetryTooltip": "儲存失敗：按一下重試",
+      "serverVersionBadge": "伺服器確認的版本",
+      "wrap": "自動換行",
+      "wrapDisabledTooltip": "已停用自動換行（按一下啟用）",
+      "wrapEnabledTooltip": "已啟用自動換行（按一下停用）",
+      "wrapToggleAria": "切換自動換行"
+    },
+    "toasts": {
+      "changesDiscarded": "已捨棄變更",
+      "fileUploaded": "檔案上傳成功",
+      "folderEmpty": "資料夾「{{name}}」是空的",
+      "idTaken": "剪貼簿 ID「{{id}}」已被使用。請選擇唯一的 ID。",
+      "idUpdated": "已將剪貼簿 ID 更新為「{{id}}」",
+      "idUpdateFailed": "更新剪貼簿 ID 失敗",
+      "invalidIdRange": "ID 必須為 3-16 個字母、數字或連字號",
+      "pasteDirectHint": "請使用 Ctrl+V / Cmd+V 直接貼上文字。",
+      "pastedText": "已從剪貼簿貼上文字",
+      "pasteShortcutHint": "按下 Ctrl+V 或 Cmd+V 以貼上至此剪貼簿。",
+      "removedHistory": "已從歷程記錄移除「{{code}}」",
+      "renamedByDevice": "另一台裝置已將剪貼簿重新命名為「{{code}}」",
+      "renameDenied": "沒有權限重新命名此剪貼簿",
+      "reselectUpload": "請重新選取檔案以恢復上傳",
+      "restoreFailed": "還原版本失敗",
+      "systemEmpty": "系統剪貼簿是空的",
+      "undo": "復原",
+      "updatedToServer": "已更新至伺服器版本",
+      "zipFailed": "無法壓縮資料夾「{{name}}」：{{error}}",
+      "zippingFolderPlural_one": "正在將資料夾「{{name}}」轉成 ZIP ({{count}} 個檔案)...",
+      "zippingFolderPlural_other": "正在將資料夾「{{name}}」轉成 ZIP ({{count}} 個檔案)...",
+      "itemsDeletedPlural_one": "已刪除 {{count}} 個項目",
+      "itemsDeletedPlural_other": "已刪除 {{count}} 個項目"
+    },
+    "upload": {
+      "interrupted": "已中斷",
+      "resume": "繼續",
+      "resumeTooltip": "繼續上傳"
+    }
+  },
+  "timezone": {
+    "announce": {
+      "addedClock": "已將 {{city}} 新增至世界時鐘。",
+      "addedTarget": "已將 {{city}} 新增至目標時區。",
+      "applied": "已套用：{{summary}}",
+      "copiedAll": "已將 {{count}} 個轉換時間複製到剪貼簿。",
+      "copiedLink": "已將可分享連結複製到剪貼簿。",
+      "copiedZone": "已將 {{city}} 時間複製到剪貼簿。",
+      "removedClock": "已從世界時鐘移除 {{city}}。",
+      "removedZone": "已移除 {{city}}。",
+      "resetNow": "已將日期和時間重設為目前時刻。",
+      "swappedZones": "已在保留 {{date}} 下交換 {{from}} 與 {{to}}。"
+    },
+    "common": {
+      "addZone": "新增時區",
+      "clear": "清除",
+      "copied": "已複製",
+      "copy": "複製",
+      "date": "日期",
+      "dst": "夏令時間",
+      "dstActive": "夏令時間使用中",
+      "removeCity": "移除 {{city}}",
+      "time": "時間",
+      "yourZone": "您的時區",
+      "durH": "{{hours}}小時",
+      "durHm": "{{hours}}小時 {{mins}}分鐘",
+      "durM": "{{mins}}分鐘",
+      "offsetH": "{{sign}}{{hours}}小時",
+      "offsetHm": "{{sign}}{{hours}}小時 {{mins}}分鐘",
+      "offsetM": "{{sign}}{{mins}}分鐘"
+    },
+    "convert": {
+      "addTargetToSwap": "新增目標時區以便交換",
+      "addTokyo": "新增東京",
+      "addZoneAria": "新增目標時區",
+      "addZoneTooltip": "新增另一個目標時區",
+      "clearQuickInput": "清除快速輸入",
+      "clearTooltip": "清除日期與時間輸入",
+      "convertedCardAria": "{{city}} 轉換後的時間",
+      "copiedAll": "已複製全部",
+      "copyAll": "複製全部",
+      "copyAllTooltip": "複製所有轉換時間",
+      "copyFormattedTooltip": "複製格式化時間",
+      "copyResultAria": "複製 {{city}} 結果",
+      "dstActiveSelectedDate": "選取日期適用夏令時間",
+      "dstNoticeTitle": "夏令時間切換通知",
+      "enterValidPrompt": "請輸入有效的來源日期和時間以檢視轉換結果。",
+      "from": "從",
+      "fromSourceLabel": "與來源時差：{{diff}}",
+      "fromYouLabel": "與您時差：{{diff}}",
+      "hint": "選擇來源日期、時間和時區，即可自動套用夏令時間轉換至多個 IANA 時區。",
+      "invalidInputTitle": "無效輸入",
+      "liveLabel": "即時：{{time}}",
+      "liveNow": "即時現在",
+      "noTargetsDesc": "新增城市或 IANA 時區以查看轉換後的時間。",
+      "noTargetsTitle": "無目標時區",
+      "parse": "解析",
+      "parseTooltip": "將運算式解析為日期、時間與時區",
+      "quickInputAria": "自然語言時間表示式",
+      "quickInputPlaceholder": "快速輸入：例如 3pm tomorrow in Tokyo 或 10:30 am IST to London",
+      "shortcutsShort": "快速鍵：1–3 · S · N · T · L",
+      "shortcutsTooltip": "鍵盤快速鍵：1–3 切換分頁、S 交換時區、N 目前時間、T 切換 12h/24h、L 複製連結",
+      "sourceDateAria": "來源日期",
+      "sourceTimeAria": "來源時間",
+      "sourceZoneLabel": "來源時區",
+      "sourceZoneTooltip": "搜尋並變更來源時區",
+      "swap": "交換",
+      "swapCityTooltip": "將 {{city}} 與來源時區交換",
+      "swapTooltip": "交換來源時區與第一個目標時區",
+      "to": "至",
+      "useCurrentTime": "使用目前時間",
+      "useCurrentTimeTooltip": "將日期和時間設為 {{city}} 的現在時刻",
+      "daysMinus": "-{{count}}天",
+      "daysPlus": "+{{count}}天",
+      "nextDay": "隔日",
+      "prevDay": "前一日",
+      "sameAsSource": "與來源時區相同",
+      "sameDay": "同一天"
+    },
+    "errors": {
+      "dateFormat": "日期必須採用 YYYY-MM-DD 格式。",
+      "dateNotExist": "日曆日期 {{date}} 不存在。",
+      "dateRange": "日期超出有效日曆範圍。",
+      "dstRepeated": "{{time}} 在 {{city}} 會出現兩次（夏令時間結束回撥：{{firstAbbr}} / {{secondAbbr}}）。目前顯示第一次出現的時間（{{firstAbbr}}）。",
+      "dstSkipped": "{{time}} 在 {{city}} 不存在（夏令時間開始撥快 {{gapMinutes}} 分鐘）。已調整為 {{adjusted}} {{abbr}}。",
+      "enterMeetingDate": "請輸入有效的會議日期。",
+      "enterValidDate": "請輸入有效日期（YYYY-MM-DD）。",
+      "enterValidTime": "請輸入有效時間（HH:MM）。",
+      "invalidDateTime": "日期或時間無效。",
+      "nlEmpty": "請輸入諸如「3pm tomorrow in Tokyo」的詞組。",
+      "nlIncludeTime": "請包含諸如「3pm」、「10:30 am」、「15:00」或「noon」的時間。",
+      "nlRange12h": "時間超出有效 12 小時制範圍。",
+      "nlRange24h": "時間超出有效 24 小時制範圍。",
+      "nlUnknownPhrase": "無法理解「{{phrase}}」。請嘗試「3pm tomorrow in Tokyo」。",
+      "nlZoneNotFound": "找不到時區「{{zone}}」。",
+      "parseFailed": "無法解析該表示式。",
+      "timeFormat": "時間必須採用 HH:MM 格式。",
+      "timeRange": "時間必須介於 00:00 與 23:59 之間。",
+      "unknownBaseZone": "未知的基準時區「{{zone}}」。",
+      "unknownZone": "未知的時區「{{zone}}」。"
+    },
+    "header": {
+      "format12hTooltip": "12 小時制（快速鍵：T）",
+      "format24hTooltip": "24 小時制（快速鍵：T）",
+      "localTooltip": "偵測到的系統時區：{{zone}}",
+      "timeFormatAria": "時間格式",
+      "youLabel": "您所在位置：{{city}}"
+    },
+    "planner": {
+      "addZoneAria": "新增參與者時區",
+      "addZoneTooltip": "新增參與者的時區",
+      "availableSlots": "可用的重疊時段",
+      "bestOverlap": "最佳重疊",
+      "bestOverlapRegionAria": "最佳重疊會議時段",
+      "bestPartial": "最佳部分符合：{{range}} ({{city}}) 共有 {{available}} / {{total}} 個時區方便。",
+      "copyBestTooltip": "複製最佳會議時段摘要",
+      "copySlotAria": "複製時段 {{range}}",
+      "copySlotTooltip": "複製時段起訖時間",
+      "currentTime": "目前時間",
+      "emptyDesc": "請至少新增兩個時區以比較工作時間。",
+      "emptyTitle": "規劃器中沒有時區",
+      "end": "結束",
+      "endHourAria": "{{city}} 結束小時",
+      "exportBestAria": "將最佳會議時段匯出為 .ics 行事曆檔案",
+      "exportBestTooltip": "將此會議時段匯出為 .ics 行事曆檔案",
+      "exportIcs": "匯出 .ics",
+      "exportIcsAria": "將時段 {{range}} 匯出為 .ics",
+      "exportIcsTooltip": "將時段匯出為 .ics 行事曆檔案",
+      "hint": "設定每個時區的工作時間以反白重疊的會議時間。",
+      "icsCopyHeader": "會議時段 ({{date}} · {{duration}})",
+      "icsTitle": "團隊會議 (Acklet 時區規劃器)",
+      "invalidDateTitle": "無效的會議日期",
+      "legendAria": "時間軸圖例",
+      "loadSampleTeam": "載入範例團隊（紐約、倫敦、柏林）",
+      "longest": "最長",
+      "meetingDateAria": "會議日期",
+      "needMoreDesc": "請至少選取兩個時區以尋找重疊的會議時間。",
+      "needMoreTitle": "再新增一個時區",
+      "noOverlapTitle": "找不到重疊時段。請嘗試放寬工作時間或減少時區。",
+      "overlap": "重疊",
+      "overlapTip": "重疊 ({{city}})：{{start}} – {{end}} ({{duration}})",
+      "start": "開始",
+      "startHourAria": "{{city}} 開始小時",
+      "timelineTitle": "24 小時重疊時間軸 ({{city}})",
+      "timelineZone": "時間軸時區",
+      "timelineZoneAria": "時間軸參考時區",
+      "workingHours": "工作時間",
+      "zoneLabel": "時區"
+    },
+    "tabs": {
+      "convert": "轉換",
+      "convertTooltip": "跨時區轉換日期與時間",
+      "meetingPlanner": "會議規劃器",
+      "meetingPlannerTooltip": "尋找跨時區的重疊會議時間",
+      "viewsAria": "時區檢視",
+      "worldClock": "世界時鐘",
+      "worldClockTooltip": "含晝夜指示的即時世界時鐘"
+    },
+    "worldClock": {
+      "addClock": "新增時鐘",
+      "addClockTooltip": "新增城市或 IANA 時區",
+      "addZoneAria": "將時區新增至世界時鐘",
+      "addZoneTooltip": "將城市或 IANA 時區新增至世界時鐘",
+      "cardAria": "{{city}} 即時時鐘",
+      "currentLocalTime": "目前當地時間 ({{time}})",
+      "day": "白天",
+      "daylight24h": "24小時白晝",
+      "daylightSr": "日照進度：日出 {{sunrise}}，日落 {{sunset}}",
+      "daytimeTooltip": "白天 (當地時間 06:00–17:59)",
+      "emptyDesc": "新增一個時區以追蹤其實時當地時間。",
+      "emptyTitle": "尚未新增任何時鐘",
+      "hint": "追蹤已儲存時區的即時當地時間、晝夜狀態與 UTC 偏移量。",
+      "midnightSun": "永晝",
+      "moveEarlier": "將 {{city}} 往前移",
+      "moveLater": "將 {{city}} 往後移",
+      "night": "夜晚",
+      "nighttimeTooltip": "夜晚 (當地時間 18:00–05:59)",
+      "noSunset": "無日落",
+      "polarNight": "永夜",
+      "sunriseLabel": "日出 {{time}}",
+      "sunsetLabel": "日落 {{time}}"
+    },
+    "picker": {
+      "addDefault": "新增",
+      "noMatchingOptions": "沒有相符的選項",
+      "resetSearch": "重設搜尋",
+      "searchDefault": "搜尋...",
+      "searchPlaceholder": "城市、時區或代碼（如 Tokyo, IST）...",
+      "selectDefault": "選取..."
+    }
+  },
+  "tools": {
+    "timezone-converter": {
+      "name": "時區轉換器",
+      "shortDescription": "具備夏令時間感知與即時本地時鐘的 IANA 時區日期時間轉換器。",
+      "hubDescription": "搭配夏令時間與即時時鐘的 IANA 時區轉換。",
+      "description": "無需手動換算時差，即可在全球 IANA 時區之間轉換日期和時間。依城市、時區名稱或簡稱搜尋，同時比較多個目標，切換 12h/24h 格式，並可靠處理夏令時間切換、換日線與半小時/45分鐘時區。",
+      "about": "時區轉換器讓您在瀏覽器內 100% 本地完成全球 IANA 時區之間的任意日期和時間轉換，具備準確的日光節約時間 (DST) 處理、多時區比較與即時本地時鐘。",
+      "features": [
+        "支援城市、時區 ID 與簡稱的可搜尋 IANA 時區選擇器",
+        "同時將單一來源日期與時間轉換至多個目標時區",
+        "保留日期的一鍵來源與目標時區互換",
+        "自動日光節約時間 (DST) 處理與轉換偵測",
+        "12 小時制與 24 小時制顯示格式切換",
+        "即時當地時間顯示與跟您自身時區的時差"
+      ],
+      "howTo": [
+        "選取來源時區、日期與時間。",
+        "新增一個或多個目標時區來比較。",
+        "檢視轉換後的時間、UTC 偏移、日期變化及與本地時間的差異。",
+        "一鍵將任何轉換結果複製到剪貼簿。"
+      ],
+      "faqs": [
+        {
+          "id": "faq-dst",
+          "question": "日光節約時間 (DST) 是如何運作的？",
+          "answer": "所有轉換皆會依據瀏覽器的 IANA 時區資料庫評估確切的日期與時間，自動調整日光節約時間切換的偏移量，並標記略過或重複的小時。"
+        },
+        {
+          "id": "faq-privacy",
+          "question": "此工具會將資料傳送至伺服器嗎？",
+          "answer": "不會。所有時區查詢與轉換都在您的瀏覽器記憶體中本地執行。"
+        }
+      ]
+    },
+    "clipboard": {
+      "name": "線上剪貼簿",
+      "shortDescription": "透過 5 位數字代碼在任意兩台裝置之間分享文字、連結、圖片和檔案。",
+      "hubDescription": "使用 5 位數代碼在裝置間分享文字、連結、圖片和檔案。",
+      "description": "線上剪貼簿是一項免費工具，不須電子郵件、傳輸線或通訊軟體就能把內容從一台裝置傳到另一台裝置。貼上一段文字或連結，或加入圖片與檔案，即可取得一組 5 位數代碼。在另一支手機、平板或電腦輸入該代碼，您分享的所有內容就會立刻出現。\n\n它支援所有現代瀏覽器且無須帳號。分享的項目只會保存在我們的伺服器上供接收裝置取回，並會在 7 天後自動刪除。您也可以隨時自行刪除項目。\n\n可用它把連結從筆電傳送到手機、免線傳輸照片到電腦，或把文件交給不同網路上的同事。單一檔案上限為 200 MB。",
+      "about": "線上剪貼簿是一個私密且輕巧的工作區，可在數秒內於任意兩台裝置間移動文字片段、連結、圖片和檔案。不用建立帳號、不用安裝應用程式，且零追蹤與無廣告。\n\n輸入快速的 5 位數代碼即可跨網路配對您的裝置。內容只會保留在記憶體和暫存區直到送達或過期，守護您的資料機密性。",
+      "features": [
+        "於瀏覽器中執行",
+        "無需登入或註冊",
+        "零追蹤且無廣告",
+        "即時 5 位數同步代碼",
+        "單一檔案最高 200 MB",
+        "到期自動刪除"
+      ],
+      "howTo": [
+        "貼上文字片段、連結，或將檔案拖放至「傳送」分頁。",
+        "系統將立即產生一組安全的 5 位數配對代碼。",
+        "在接收裝置上開啟線上剪貼簿並選擇「接收」。",
+        "輸入 5 位數代碼即可立即預覽並下載您的項目。"
+      ],
+      "faqs": [
+        {
+          "id": "faq-free",
+          "question": "線上剪貼簿完全免費使用嗎？",
+          "answer": "是的。線上剪貼簿完全免費，沒有隱藏付費牆、訂閱方案或使用上限。"
+        },
+        {
+          "id": "faq-privacy",
+          "question": "你們會收集個人資料或顯示廣告嗎？",
+          "answer": "不會。Acklet 秉持嚴格的隱私承諾：無廣告、無追蹤指令碼，也不收集個人資料。您永遠不需要提供電子郵件或註冊帳號。"
+        },
+        {
+          "id": "faq-max-size",
+          "question": "支援的最大檔案大小是多少？",
+          "answer": "每個檔案最大可傳輸 200 MB。上傳採用可續傳的分塊傳輸，即使在不穩定的網路環境下也能可靠傳送。"
+        },
+        {
+          "id": "faq-retention",
+          "question": "分享的內容會保留多久？",
+          "answer": "內容會為了傳輸而暫時儲存，並在 7 天後自動清除（若寄件者手動刪除則會更早移除）。"
+        },
+        {
+          "id": "faq-devices",
+          "question": "支援哪些裝置與瀏覽器？",
+          "answer": "線上剪貼簿直接在 macOS、Windows、Linux、iOS 與 Android 上的現代瀏覽器中運作，無須安裝任何應用程式。"
+        }
+      ]
+    },
+    "qr-generator": {
+      "name": "QR 碼產生器",
+      "shortDescription": "在您的瀏覽器中本地建立、自訂並下載高解析度 QR 碼。",
+      "hubDescription": "於本地建立、自訂並下載高解析度 QR 碼。",
+      "description": "為網站、純文字、電子郵件與電話號碼製作 QR 碼。可自訂容錯率與尺寸、檢查色彩對比、即時預覽，並在不將任何資料傳送到遠端伺服器的情況下下載清晰的 PNG 檔案。",
+      "about": "QR 碼產生器是一款輕巧且以隱私為優先的工具，可為文字、網址、電子郵件地址與電話號碼製作與客製化 QR 碼。所有運算 100% 在用戶端執行，零遙測。",
+      "features": [
+        "於瀏覽器中本地處理 — 零追蹤",
+        "支援文字、網址、mailto: 電郵與 tel: 電話號碼",
+        "每次輸入即時預覽",
+        "一鍵下載高解析度 PNG",
+        "俐落支援雙主題模式（深色與淺色）"
+      ],
+      "howTo": [
+        "選擇內容類型：文字、網址、電子郵件或電話。",
+        "在輸入畫布填入您的文字或連結。",
+        "在右側確認 QR 碼即時預覽。",
+        "按一下「下載 PNG」即可立即儲存您的 QR 碼。"
+      ],
+      "faqs": [
+        {
+          "id": "faq-privacy",
+          "question": "這個 QR 碼產生器會將我的資料送到伺服器嗎？",
+          "answer": "不會。整個 QR 碼產生流程 100% 在瀏覽器本地進行。沒有任何文字、連結、電郵或電話會離開您的裝置。"
+        },
+        {
+          "id": "faq-formats",
+          "question": "支援哪些內容類型？",
+          "answer": "您可為純文字、網站 URL、RFC 5322 電子郵件地址 (mailto:) 與國際電話號碼 (tel:) 產生 QR 碼。"
+        },
+        {
+          "id": "faq-commercial",
+          "question": "產生的 QR 碼可以用於商業專案和印刷品嗎？",
+          "answer": "可以！產生的 QR 碼完全免費，無論個人或商業用途皆不受限制。"
+        }
+      ]
+    },
+    "barcode-generator": {
+      "name": "條碼產生器",
+      "shortDescription": "在瀏覽器本地產生符合標準的 1D 與 2D 條碼並支援向量匯出。",
+      "hubDescription": "在瀏覽器本地產生符合標準的 1D 與 2D 條碼。",
+      "description": "製作符合零售、物流與工業規範的條碼。自動計算檢查碼、自訂尺寸、色彩與可讀文字，並完全在瀏覽器內匯出銳利的 PNG、SVG 或 PDF 檔案。",
+      "about": "條碼是透過平行線條或二維矩陣來呈現資料的光學機讀符號。本產生器支援零售、工業和物流標準碼制，包含 Code 128、EAN-13、UPC-A、UPC-E、EAN-8、ISBN-13、Code 39、Code 93、ITF-14、交錯 25 碼 (Interleaved 2 of 5) 與 Codabar，以及可設定到期日的臨時條碼。\n\n標準條碼與批次檔 100% 在瀏覽器記憶體內處理：資料絕不離開裝置，亦不連線伺服器。若建立臨時條碼，其驗證資料會在到期前加密儲存於 Acklet 伺服器，到期後永久刪除。",
+      "features": [
+        "支援 11 種標準零售、物流與工業碼制",
+        "自動計算 GS1 模數 10 與檢查碼並附帶驗證",
+        "依標準規範提供毫米、英吋與倍率尺寸控制",
+        "內建對比度驗證的可自訂條碼與背景顏色",
+        "可讀文字格式、字型控制與標準數字分組",
+        "支援無失真 SVG、300 DPI PNG、向量 PDF 匯出及剪貼簿圖片複製",
+        "快速呼叫的本地歷程記錄與可分享參數連結",
+        "零伺服器往返、零遙測，100% 離線就緒隱私保障"
+      ],
+      "howTo": [
+        "從分組格式選擇器中挑選目標條碼規格。",
+        "在數值欄位輸入您的資料內容或數字編碼。",
+        "在自訂分頁中調整大小、顏色、靜區留白或文字選項。",
+        "將條碼下載為 PNG、向量 SVG 或適印的 PDF。"
+      ],
+      "faqs": [
+        {
+          "id": "faq-format-choice",
+          "question": "我應該使用哪種格式？",
+          "answer": "北美地區零售商品請用 UPC-A；歐洲與國際零售商品請用 EAN-13；書籍請用 ISBN-13；運輸外箱與物流包裝請用 ITF-14 或 Code 128；一般庫存、內部追蹤與英數字元資料請用 Code 128。"
+        },
+        {
+          "id": "faq-ean-vs-upc",
+          "question": "EAN-13 和 UPC-A 有何不同？",
+          "answer": "UPC-A 由 12 位數字組成，主要用於美國與加拿大；EAN-13 由 13 位數字組成，是全球零售標準。UPC-A 條碼在功能上等同於前方補零的 EAN-13 條碼。"
+        },
+        {
+          "id": "faq-gs1-prefix",
+          "question": "商店販售的產品需要註冊編號嗎？",
+          "answer": "是的。如果您計畫透過零售門市或量販超市銷售實體商品，必須向 GS1 (gs1.org) 申請官方企業前置碼。若僅供內部追蹤、封閉倉庫庫存或會員卡使用，則無需註冊即可使用任何有效編碼序列。"
+        },
+        {
+          "id": "faq-check-digit",
+          "question": "什麼是檢查碼？",
+          "answer": "檢查碼是條碼數字的最後一碼，透過對前述數字套用算術公式（如 GS1 模數 10）計算得出。它透過驗證數學完整性來防止掃描器誤讀受損或不完整的條碼。"
+        },
+        {
+          "id": "faq-scanning-issues",
+          "question": "為什麼我的條碼無法掃描？",
+          "answer": "常見原因包含條碼四周留白（靜區）不足、色彩對比不良（例如深底淺條）、列印尺寸低於建議最小物理尺寸，或輸入了所選規格不允許的字元。"
+        },
+        {
+          "id": "faq-print-size",
+          "question": "我應該列印多大尺寸？",
+          "answer": "對於零售 EAN-13 與 UPC-A 條碼，100% 名目標準寬度約為 37.29 mm（1.47 英吋），高度為 25.93 mm（1.02 英吋）。GS1 規格允許 80% 至 200% 的縮放倍率。出貨標籤建議印製較大尺寸，以確保遠距離也能順利掃描。"
+        },
+        {
+          "id": "faq-colors",
+          "question": "可以使用顏色嗎？",
+          "answer": "多數光學條碼掃描器使用紅光雷射或紅色感測器。深色條紋（黑、深藍、深綠）搭配淺色背景（白、淡黃）能穩定辨識。切勿使用紅色或橘色條紋，也避免深色背景配淺色條紋。"
+        },
+        {
+          "id": "faq-bulk",
+          "question": "可以一次產生多個嗎？",
+          "answer": "第一階段專注於高精度的單一條碼產生與客製化。大批次產生、流水號編碼與 CSV 上傳預計於第二階段推出。"
+        },
+        {
+          "id": "faq-privacy",
+          "question": "我的資料會被儲存嗎？",
+          "answer": "標準條碼完全在您的瀏覽器記憶體內產生，不會把任何號碼或數值傳至伺服器。建立臨時條碼時，只有驗證記錄會在您設定的到期日前加密儲存於 Acklet，到期後即自動刪除。"
+        },
+        {
+          "id": "faq-barcode-vs-qr",
+          "question": "條碼與 QR 碼有什麼差別？",
+          "answer": "傳統 1D 線性條碼在垂直線條內儲存 1 至 80 個英數字元，非常適合快速查詢商品與庫存編號；2D QR 碼在方形網格中容納數千個字元，支援網址、名片以及手機相機從各角度掃描。"
+        }
+      ]
+    },
+    "datalens": {
+      "name": "DataLens",
+      "shortDescription": "多格式結構化資料工作台，用於格式化、檢視、驗證、比對與視覺化 JSON、YAML、XML 等格式。",
+      "hubDescription": "格式化、檢視、驗證並比對 JSON、YAML、XML 與 CSV 資料。",
+      "description": "整理雜亂的資料內容、以逐行錯誤標示驗證語法、透過並列或整合差異檢視比對文件、將階層式資料攤平為表格、探索互動式 AST 語法樹，並產生 9 種程式語言的型別契約模型。\n\nDataLens 支援 JSON、YAML、XML、CSV、TOML 與 cURL 指令，提供即時格式互轉並自動修復常見排版錯誤。",
+      "about": "DataLens 是一款高速且支援鍵盤操作的多格式結構化資料工作台，無需傳送至伺服器即可完成 JSON、YAML、XML、CSV、TOML 與 cURL 的格式化、驗證、檢視、比對與轉換。\n\n所有解析、AST 驗證、架構攤平、圖形繪製與差異比對皆嚴格在本地瀏覽器記憶體內執行，全面守護機密資料的隱私。",
+      "features": [
+        "100% 用戶端離線執行 — 零伺服器傳輸",
+        "多格式支援 JSON、YAML、XML、CSV、TOML 與 cURL",
+        "即時美化排版、壓縮、鍵值排序、跳脫/還原及自動修復",
+        "具備節點搜尋與複製功能的互動式 AST 樹狀視覺化檢視器",
+        "具備可排序欄位與 CSV/HTML 匯出的扁平化表格檢視",
+        "支援單字級分詞的進階分割與統一差異比對引擎",
+        "支援 9 種語言的型別契約程式碼產生器（TypeScript、Python、Go、Rust、Java 等）"
+      ],
+      "howTo": [
+        "將原始 JSON、YAML、XML、CSV、TOML 或 cURL 貼入編輯器。",
+        "按一下「格式化」或使用進階轉換工具。",
+        "在樹狀、表格、圖表、統計或 CodeGen 檢視中檢查資料。",
+        "切換至「比較與 Diff」檢視兩份資料之間的變更。"
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "我的資料會被傳送或儲存至遠端嗎？",
+          "answer": "不會。所有解析、驗證、轉換與比對皆嚴格在瀏覽器本地記憶體中執行。"
+        },
+        {
+          "id": "formats",
+          "question": "支援哪些資料格式？",
+          "answer": "DataLens 原生解析並在 JSON、YAML、XML、CSV、TOML 與 cURL 指令之間轉換。"
+        }
+      ]
+    },
+    "color-studio": {
+      "name": "Color Studio",
+      "shortDescription": "整合色彩工作套件：進階滴管、圖片取色、漸層製作、WCAG 對比檢測、調色盤生成與色覺模擬器。",
+      "hubDescription": "六款瀏覽器端色彩工具，涵蓋取色、調色盤、漸層與 WCAG 檢測。",
+      "description": "無需上傳任何檔案至伺服器，即可設計、萃取、測試並匯出無障礙色彩系統。提供進階取色器、圖片色彩萃取、CSS 漸層產生器、WCAG 對比度檢測、和諧配色盤產生器與色盲模擬器。",
+      "about": "Acklet Color Studio 將六款關鍵色彩工具匯聚於同一個流暢的瀏覽器創意工作站中。\n\n即時在 HEX、RGB、HSL、HSV 與 CMYK 間轉換；從圖片擷取主色；編排多色標平滑 CSS 漸層；依 WCAG 2.1 標準審查無障礙對比；合成和諧配色盤；並模擬 8 種色覺缺陷——一切皆於本地瀏覽器記憶體內 100% 處理。",
+      "features": [
+        "具備 2D 光譜畫布、色相與透明度滑桿的進階色彩選擇器",
+        "HEX、RGB、HSL、HSV 與 CMYK 格式間即時互轉",
+        "透過 HTML5 Canvas 與互動式放大鏡進行瀏覽器圖片取色",
+        "配備角度轉盤與可拖曳色標的互動式 CSS 漸層產生器",
+        "支援智慧明度即時調整的 WCAG 2.1 AA 與 AAA 對比檢測器",
+        "和諧調色盤產生器（類似色、互補色、三等分色、四等分色）",
+        "採用 Brettel 與 Vienot 矩陣的全 8 種色覺缺陷模擬",
+        "100% 私密用戶端記憶體執行，零追蹤"
+      ],
+      "howTo": [
+        "從頂部導覽列或分段切換器選擇模組。",
+        "使用互動控制項挑選、萃取或產生色彩。",
+        "按一下任一色票即可複製其 HEX、RGB 或 HSL 數值。",
+        "一鍵在各模組間傳遞顏色，測試對比度或建立漸層。"
+      ],
+      "faqs": [
+        {
+          "id": "faq-privacy",
+          "question": "我上傳的圖片或顏色會傳送到伺服器嗎？",
+          "answer": "不會。Color Studio 的一切完全在您的裝置與瀏覽器記憶體內運行。圖片在本地 HTML5 Canvas 上解碼，絕不會離開您的電腦。"
+        },
+        {
+          "id": "faq-wcag",
+          "question": "無障礙規範要求多少對比比例？",
+          "answer": "WCAG 2.1 AA 等級要求一般文字達最低 4.5:1、大型文字（18pt 或 14pt 粗體）達 3:1；AAA 等級要求一般文字達 7:1、大型文字達 4.5:1。"
+        },
+        {
+          "id": "faq-sharing",
+          "question": "我可以在不同模組之間傳遞顏色嗎？",
+          "answer": "可以。每個色票都附有快速動作按鈕，可立即將該色彩送往對比檢測、漸層產生、調色盤或色彩選擇器。"
+        }
+      ]
+    },
+    "device-studio": {
+      "name": "Device Studio",
+      "shortDescription": "整合式瀏覽器診斷套件：網路攝影機、麥克風、喇叭、網速、公開 IP 與螢幕分享測試。",
+      "hubDescription": "測試攝影機、麥克風、喇叭、網路速度、公開 IP 與螢幕分享。",
+      "description": "在無後端追蹤下測試、校準並診斷攝影機、麥克風、音訊輸出、網路速度、公開 IP 與螢幕分享。包含 6 個獨立測試模組、會議就緒檢查、裝置健康評分與診斷報告。",
+      "about": "Acklet Device Studio 將六款必要診斷工具整合到單一瀏覽器端硬體與網路測試工作站。\n\n透過即時解析度與 FPS 偵測測試攝影機；以分貝計、示波器與 5 秒迴路回放確認麥克風靈敏度；檢查喇叭與耳機的左右立體聲道、掃頻與雜訊測試；即時測量下載、上傳、Ping 與抖動；檢查公開 IP、ISP 與 WebRTC 洩漏風險；並測試螢幕分享畫面——全程 100% 本地運行且零追蹤。",
+      "features": [
+        "即時網路攝影機測試，含解析度偵測 (4K/1080p/720p/VGA)、FPS 計數、亮度分析與快照擷取",
+        "即時麥克風分析器，含 dBFS 分貝計、音訊示波器、FFT 頻譜與 5 秒迴路播放",
+        "喇叭與耳機診斷工具，支援左右立體聲隔離、20Hz-20kHz 掃頻與雜訊產生器",
+        "精準的瀏覽器測速工具，測量下載頻寬、上傳頻寬、Ping 延遲與抖動",
+        "公開 IP 與網路檢查器，顯示 IPv4/IPv6、ISP、ASN、地理位置、區域網路洩漏檢測與連線細節",
+        "螢幕分享診斷工具，驗證畫面來源選擇、擷取解析度、即時幀率與系統音訊擷取",
+        "一鍵會議就緒測試，全面檢查 Zoom、Google Meet 與 Microsoft Teams 所需的影音與網路狀態",
+        "100% 用戶端隱私保證，絕不將視訊、音訊或錄製資料傳送至外部伺服器"
+      ],
+      "howTo": [
+        "從上方導覽分頁或首頁卡片選擇硬體或網路模組。",
+        "系統提示時，允許瀏覽器存取攝影機、麥克風或螢幕分享權限。",
+        "依循即時測試指引檢查硬體反應、音量水準或網路速度。",
+        "重要視訊會議前執行「會議就緒測試」進行完整系統健檢。"
+      ],
+      "faqs": [
+        {
+          "id": "faq-privacy",
+          "question": "我的攝影機畫面或麥克風音訊會儲存或傳送到伺服器嗎？",
+          "answer": "不會。Device Studio 的一切皆完全在瀏覽器沙箱內運行，絕不傳送任何影像畫格、錄音或螢幕截圖至任何後端服務或第三方。"
+        },
+        {
+          "id": "faq-permissions",
+          "question": "為什麼瀏覽器會要求攝影機、麥克風或螢幕分享權限？",
+          "answer": "網頁瀏覽器規定必須先經過使用者明確授權，網頁才能存取實體硬體或擷取螢幕內容。您隨時可在瀏覽器網址列設定中撤銷這些權限。"
+        },
+        {
+          "id": "faq-speed-accuracy",
+          "question": "瀏覽器內建的網路速度測試準確嗎？",
+          "answer": "測速工具使用標準 HTTPS 串流連線至高容量全球 CDN 節點測量持續傳輸量與往返時間 (RTT)，無須 Flash 或第三方外掛即可呈現真實頻寬表現。"
+        },
+        {
+          "id": "faq-loopback",
+          "question": "什麼是麥克風迴路測試？",
+          "answer": "迴路測試會錄製 5 秒您的聲音並透過喇叭或耳機播放回來，讓您準確聽見視訊通話中其他與會者聽到的音質。"
+        }
+      ]
+    },
+    "temp-email": {
+      "name": "臨時信箱",
+      "shortDescription": "產生拋棄式臨時電子郵件信箱，即時收信並自動擷取 OTP 驗證碼與確認連結。",
+      "hubDescription": "建立拋棄式臨時收件匣並即時擷取驗證碼。",
+      "description": "立即產生臨時電子郵件地址，搭配智慧自動更新即時接收郵件，並自動擷取 OTP 驗證碼與確認連結以便一鍵複製。\n\n同時管理多個拋棄式信箱、透過 QR 碼跨裝置分享，並在追蹤防護下安全瀏覽 HTML 郵件。無須註冊。",
+      "about": "臨時信箱是由 Mail.tm API 驅動的私密拋棄式收件匣服務，為您即時提供匿名信箱來收取啟用郵件、驗證碼與一次性密碼，無須公開個人信箱或承受垃圾郵件困擾。\n\n所有郵件與信箱皆為暫時性並會自動過期，守護您註冊網站、服務測試與應用程式驗證時的隱私。",
+      "features": [
+        "載入頁面即刻自動建立臨時電子郵件",
+        "由 Mail.tm 公共基礎架構與 API 提供支援",
+        "即時收件匣搭配可調整的自動重新整理（5 秒、10 秒、15 秒、30 秒或手動）",
+        "智慧 OTP 擷取器可偵測 4–8 位數驗證碼並支援一鍵複製",
+        "自動偵測驗證連結並支援一鍵點擊前往確認",
+        "安全的沙箱 HTML 郵件呈現，避免 CSS 樣式外洩",
+        "注重隱私的追蹤防護功能，預設封鎖遠端追蹤像素",
+        "同時管理多個臨時信箱並輕鬆切換",
+        "透過 QR 碼分享即可在行動裝置檢視同一個收件匣",
+        "依寄件者、主旨、驗證碼與附件即時搜尋和篩選",
+        "符合 WCAG AA 標準的高對比雙主題支援（深色與淺色）",
+        "響應式行動版面配置，搭配專用滑入式郵件檢視器"
+      ],
+      "howTo": [
+        "一鍵複製產生的臨時電子郵件地址。",
+        "在網站註冊或測試寄信流程時使用該地址。",
+        "稍候幾秒鐘，新郵件即會顯示在即時收件匣中。",
+        "按一下郵件閱讀內容，或立即複製反白的 OTP 驗證碼。",
+        "使用完畢後可切換信箱、更換新地址或徹底刪除信箱。"
+      ],
+      "faqs": [
+        {
+          "id": "faq-what-is-temp-email",
+          "question": "什麼是臨時電子郵件地址？",
+          "answer": "臨時（拋棄式）電子郵件地址是一種用完即棄的暫時信箱，用來接收郵件而無需暴露真實的個人電子郵件地址，能保護主要信箱免於垃圾信、行銷名單及資料外洩的侵害。"
+        },
+        {
+          "id": "faq-how-long-active",
+          "question": "臨時信箱地址可以使用多久？",
+          "answer": "臨時信箱與郵件皆屬暫存性質。在瀏覽器工作階段期間保持活躍即可持續存取並自動重新整理。Mail.tm 會在自動到期清理前暫時保留郵件，請勿用於永久保存資料。"
+        },
+        {
+          "id": "faq-can-i-send-email",
+          "question": "我可以用這個臨時地址寄信嗎？",
+          "answer": "不行。為防止垃圾郵件和濫用，Mail.tm 與 Acklet 僅支援接收傳入郵件，無法對外寄送郵件。"
+        },
+        {
+          "id": "faq-otp-detection",
+          "question": "智慧 OTP 擷取器如何運作？",
+          "answer": "收到郵件時，我們的本地解析器會掃描主旨、純文字與 HTML 內文中的驗證碼、安全 PIN 碼與一次性密碼。若偵測到驗證碼，便會在顯眼橫幅標示並提供一鍵複製按鈕。"
+        },
+        {
+          "id": "faq-privacy-security",
+          "question": "這個臨時信箱服務既私密又安全嗎？",
+          "answer": "是的。我們不需要建立帳號、密碼或個人身分資訊，並預設封鎖追蹤像素與外部追蹤圖片。但由於臨時網域屬於公開且暫存性質，切勿用於銀行、金融或政府機密等敏感帳號。"
+        },
+        {
+          "id": "faq-multiple-inboxes",
+          "question": "我可以同時管理多個臨時信箱嗎？",
+          "answer": "可以！您最多可以同時建立 5 個臨時收件匣，並使用工具上方的信箱切換器在它們之間自由切換。"
+        }
+      ]
+    },
+    "file-converter": {
+      "name": "檔案轉換器",
+      "shortDescription": "以高保真度、結構檢查與隱私保護轉換文件、試算表、簡報與各類檔案。",
+      "hubDescription": "私密轉換文件、試算表、簡報與各類檔案。",
+      "description": "一次上傳最多 20 份文件，檢視結構元素、設定版面保真度與頁碼範圍，並下載無浮水印的單一檔案或合併 ZIP 壓縮檔。",
+      "about": "檔案轉換器支援跨 DOCX、XLSX、PDF 與常用格式的多格式批次文件轉換。\n\n具備深度結構檢查、版面保真預設、OCR 支援及排程自動清除功能。",
+      "features": [
+        "透過批次佇列同時轉換最多 20 份文件",
+        "結構檢查會自動偵測標題、表格、多欄排版與嵌入圖形",
+        "版面保真度預設：可編輯文字、平衡版面與精確版面",
+        "選擇性頁碼範圍轉換（例如 1-3, 5）",
+        "產生單一 ZIP 壓縮檔或逐一下載個別文件",
+        "1 小時後自動刪除，零追蹤且無浮水印"
+      ],
+      "howTo": [
+        "選擇或拖放最多 20 份文件至上傳區。",
+        "選取目標格式、版面保真度與選用的頁碼範圍。",
+        "按一下「轉換」以非同步處理檔案，完成後即可下載。"
+      ],
+      "faqs": [
+        {
+          "id": "formats",
+          "question": "支援哪些檔案格式？",
+          "answer": "支援 Microsoft Word (.docx, .doc)、Excel (.xlsx, .xls, .csv)、PowerPoint (.pptx, .ppt)、OpenDocument (.odt, .ods, .odp)、純文字 (.txt) 與 PDF 輸出。"
+        },
+        {
+          "id": "structure-check",
+          "question": "什麼是「結構檢查」功能？",
+          "answer": "結構檢查會在轉換前自動檢查您的文件，偵測出標題、表格、分欄與圖片，並以視覺標籤清楚顯示。"
+        },
+        {
+          "id": "retention",
+          "question": "上傳的檔案會保留多久？",
+          "answer": "所有上傳的檔案與轉換後的輸出檔案都會在 1 小時後自動從伺服器儲存空間刪除。"
+        }
+      ]
+    },
+    "url-shortener": {
+      "name": "短網址產生器",
+      "shortDescription": "將長網址縮短為方便分享的精簡短連結。",
+      "hubDescription": "將長連結縮短為方便分享的精簡網址。",
+      "description": "將過長的連結縮短成精簡網址，並可選填自訂別名與到期日。無需建立帳號即可設定有效期限、預覽目標網址並查看總點擊次數。\n\n所有連結皆直接在瀏覽器管理，無追蹤或 Cookie。",
+      "about": "短網址產生器能將網址壓縮為短連結，支援自訂別名、到期時間、連結預覽與 QR 碼製作。\n\n連結會直接導向目的地，在短網址後方加上加號 (+) 即可在造訪前先預覽資訊。",
+      "features": [
+        "於瀏覽器中執行並支援依裝置管理",
+        "Base62 短代碼（6-7 個字元）",
+        "具備可用性檢查的自訂別名",
+        "有效期限預設（7 天、30 天、1 年或永不過期）",
+        "於網址末端加上加號 (+) 檢視預覽頁",
+        "為縮短後的連結建立 QR 碼",
+        "目的地連結安全性驗證",
+        "無須帳號或註冊"
+      ],
+      "howTo": [
+        "將連結貼入輸入欄位。",
+        "可選填自訂別名或到期日。",
+        "選取「縮短」。",
+        "複製縮短後的連結或產生 QR 碼。"
+      ],
+      "faqs": [
+        {
+          "id": "faq-tracking",
+          "question": "會追蹤點擊紀錄嗎？",
+          "answer": "只會統計總點擊次數，不會儲存 IP 位址、使用者識別碼或 Cookie。"
+        },
+        {
+          "id": "faq-alias",
+          "question": "我可以自訂別名嗎？",
+          "answer": "可以。別名長度為 3 至 30 個字元，可使用英文字母、數字、連字號與底線。"
+        },
+        {
+          "id": "faq-expiry",
+          "question": "連結會保持有效多久？",
+          "answer": "可將連結設為於 7 天、30 天、1 年後過期或永不過期。過期後將不再重新導向。"
+        },
+        {
+          "id": "faq-preview",
+          "question": "什麼是預覽頁面？",
+          "answer": "在任何短連結結尾加上加號 (+)，即可在實際前往之前查看目的地網址、安全檢查結果與點擊次數。"
+        },
+        {
+          "id": "faq-qr",
+          "question": "可以為短連結產生 QR 碼嗎？",
+          "answer": "可以。在任意短連結上選擇「製作 QR 碼」，即可於 QR 碼產生器開啟。"
+        }
+      ]
+    },
+    "watermark-remover": {
+      "name": "浮水印移除工具",
+      "shortDescription": "使用 AI 影像修補技術自然移除圖片上的浮水印、商標、印章與多餘文字覆蓋。",
+      "hubDescription": "在本地從圖片中乾淨移除浮水印、Logo 與多餘印記。",
+      "description": "透過 AI 自動偵測或精細的手動筆刷與矩形選取清理帶浮水印的圖片。工具會分析周遭影像紋理並自然重建底層背景。\n\n利用互動式前後比較滑桿檢視成果，並以原始尺寸下載 PNG、JPG 或 WebP 格式成品。全程安全執行，絕不長期保存您的圖片。",
+      "about": "浮水印移除工具是一款結合 AI 的影像公用程式，能零畫質損失地偵測並去除照片中的浮水印、版權印記、文字與不需要的疊加物件。\n\n透過範例修補與多解析度背景重建技術，自然填補選取區域而不影響未選取畫質。",
+      "features": [
+        "採用範例修補與紋理合成的 AI 背景重建技術",
+        "針對文字、印章、Logo 與重複格紋的自動浮水印偵測",
+        "可調半徑與流暢筆觸的互動式手動筆刷選取",
+        "矩形框選工具，快速標記大範圍矩形浮水印區域",
+        "即時檢視修補品質的互動式前後對比滑桿",
+        "100% 保留原始圖片尺寸與遮罩外像素銳利度",
+        "支援無失真 PNG、高畫質 JPG 與 WebP 多格式匯出",
+        "完整支援拖放上傳、檔案選取與剪貼簿貼上圖片 (⌘V / Ctrl+V)",
+        "100% 暫時性瀏覽器端執行，不在遠端保留影像"
+      ],
+      "howTo": [
+        "透過拖放圖片、選擇檔案或從剪貼簿貼上以上傳帶浮水印圖片。",
+        "使用 AI 自動偵測，或用筆刷與矩形工具塗抹覆蓋浮水印。",
+        "按一下「移除浮水印」執行 AI 背景重建。",
+        "透過前後比較滑桿仔細檢視處理結果。",
+        "以 PNG、JPG 或 WebP 格式下載清理後的圖片。"
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "我上傳的圖片會儲存或記錄在伺服器嗎？",
+          "answer": "不會。所有影像處理與修補皆僅於您的瀏覽器工作階段中暫時運行，絕不會儲存到資料庫或分享給第三方。"
+        },
+        {
+          "id": "formats",
+          "question": "支援上傳與匯出哪些圖片格式？",
+          "answer": "您可上傳 JPG、JPEG、PNG 與 WebP 圖片，並保持完全一致的原始尺寸匯出為 PNG、JPG 或 WebP。"
+        },
+        {
+          "id": "quality",
+          "question": "移除浮水印會使圖片其餘部分變模糊或畫質下降嗎？",
+          "answer": "不會。修補演算法僅修改您選取遮罩內的像素，遮罩外所有區域皆以 100% 位元精確原畫質保留。"
+        },
+        {
+          "id": "selection",
+          "question": "可以同時混用自動偵測與手動筆刷嗎？",
+          "answer": "可以！您可先執行 AI 自動偵測標記浮水印，接著再用筆刷或矩形工具微調增減遮罩後再移除。"
+        }
+      ]
+    },
+    "image-converter": {
+      "name": "圖片轉檔器",
+      "shortDescription": "無須上傳即可在瀏覽器中轉換、壓縮並調整圖片大小。",
+      "hubDescription": "無須上傳即可在瀏覽器中轉換、壓縮並調整圖片大小。",
+      "description": "直接在瀏覽器內以自訂壓縮品質與大小調整，在 WebP、JPG、PNG、AVIF 與 SVG 間自由轉換。",
+      "about": "圖片轉檔器讓您直接在瀏覽器內轉換、最佳化與縮放圖片，完全無須將檔案上傳至外部伺服器。",
+      "features": [
+        "支援在 JPG、PNG、WebP、AVIF 與 SVG 間互轉",
+        "有損壓縮專用自訂畫質滑桿",
+        "支援多圖批次處理",
+        "100% 私密瀏覽器內處理"
+      ],
+      "howTo": [
+        "選取或拖放您的圖片。",
+        "挑選目標圖片格式與畫質設定。",
+        "逐張下載轉換後的圖片，或以 ZIP 壓縮檔一次下載。"
+      ],
+      "faqs": [
+        {
+          "id": "img-privacy",
+          "question": "我的圖片會上傳到任何伺服器嗎？",
+          "answer": "不會。圖片處理 100% 在您的瀏覽器中本地執行。"
+        }
+      ]
+    },
+    "image-compressor": {
+      "name": "圖片壓縮器",
+      "shortDescription": "直接在瀏覽器內壓縮並最佳化圖片，無須上傳至伺服器。",
+      "hubDescription": "無須上傳伺服器，於瀏覽器內壓縮與最佳化圖片。",
+      "description": "直接在瀏覽器中壓縮 PNG、JPG、WebP、AVIF 與 GIF 圖片。可設定全域或單張畫質、輸出格式、等比縮放與中繼資料保留，絕不上傳資料至外部伺服器。",
+      "about": "圖片壓縮器在維持視覺清晰度的前提下縮小圖片體積。100% 於本地瀏覽器執行，提供絕對隱私、零延遲且無須註冊的可靠體驗。",
+      "features": [
+        "拖放批次上傳一次最多 50 張圖片（每張上限 50 MB）",
+        "二進位魔術位元組 (Magic Byte) 簽章檢查，防止損毀或偽裝檔案",
+        "具備縮圖預覽、像素尺寸檢視與檔案大小比較的互動工作區",
+        "支援鍵盤導覽 (Esc、左右方向鍵) 的完整圖片預覽視窗",
+        "全域壓縮面板：智慧與自訂模式、畫質滑桿 (1-100)、輸出格式與縮放",
+        "支援針對單張圖片獨立覆寫全域設定，繼承規則清晰可控",
+        "鎖定長寬比的等比例尺寸調整與百分比縮放",
+        "中繼資料保留控制（保留或徹底清除）",
+        "100% 私密用戶端處理，零伺服器上傳",
+        "符合 WCAG AA 無障礙標準的高對比雙主題介面"
+      ],
+      "howTo": [
+        "拖放圖片或按一下「選擇圖片」挑選檔案。",
+        "套用壓縮預設或自行微調畫質、格式與尺寸設定。",
+        "在圖庫中檢視上傳圖片，視需要個別調整單張設定。",
+        "按一下「全部壓縮」，免上傳即可大幅縮減圖片容量。",
+        "個別下載最佳化後的圖片，或全部打包為單一 ZIP 壓縮檔。"
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "我的圖片會上傳到任何伺服器嗎？",
+          "answer": "不會。所有圖片驗證、檢查與壓縮皆 100% 在您的瀏覽器記憶體內本地進行，圖片絕不接觸外部伺服器。"
+        },
+        {
+          "id": "quality",
+          "question": "圖片壓縮器如何在不損耗畫質下把圖片變小？",
+          "answer": "它會移除冗餘中繼資料，套用先進感知壓縮並最佳化圖片編碼，在維持畫面銳利清晰同時大幅減少檔案大小。"
+        },
+        {
+          "id": "limits",
+          "question": "批次數量與檔案大小上限為何？",
+          "answer": "單次工作階段最多可壓縮 50 張圖片，單檔大小上限為 50 MB。"
+        },
+        {
+          "id": "formats",
+          "question": "支援哪些檔案格式？",
+          "answer": "圖片壓縮器直接在瀏覽器中支援 PNG、JPG、JPEG、WebP、AVIF、HEIC、GIF 與 BMP。"
+        },
+        {
+          "id": "overrides",
+          "question": "我可以為單獨的圖片指定不同的壓縮設定嗎？",
+          "answer": "可以。每張圖片卡片皆可獨立覆寫全域畫質、目標格式與像素尺寸。"
+        }
+      ]
+    },
+    "passport-photo": {
+      "name": "護照與證件大頭照裁切器",
+      "shortDescription": "直接在瀏覽器內裁切、調整尺寸並壓縮護照或各類官方申請用照片。",
+      "hubDescription": "在瀏覽器中直接裁切、縮放與編排護照和證件照。",
+      "description": "直接在瀏覽器內準備護照、簽證、考試報名、印鑑與身分證照片。內建超過 34 種規格預設（印度護照、UPSC/SSC/NEET、PAN、印鑑與簽名、美國護照與綠卡抽籤、英國、申根、加拿大、阿聯酋、印尼、越南/泰國、土耳其、香港、孟加拉、巴基斯坦、菲律賓等），支援鎖定比例裁切、水平翻轉、人臉對齊導引、4×6 沖印版面、300 DPI 中繼資料與自動檔案大小壓縮。",
+      "about": "護照與證件大頭照裁切器讓您在幾秒內備妥合規證件照片，無須上傳至伺服器。\n\n從 34 種國家與證件預設中選擇（或輸入自訂尺寸），將臉部置於橢圓對齊導引內，調整縮放、翻轉或旋轉角度，即可匯出單張電子檔或精確像素與 300 DPI 的 4×6 英吋可沖印排版。",
+      "features": [
+        "100% 本地瀏覽器處理，零伺服器上傳",
+        "內建 34 種規格預設，涵蓋印度（護照、OCI、PAN、UPSC/SSC/NEET、印鑑、簽名）、美國（護照與 DV 綠卡）、英國、申根、加拿大、阿聯酋、印尼、越南、香港、土耳其、巴基斯坦、孟加拉、菲律賓、奈及利亞、南非等",
+        "支援 mm、cm、英吋或像素自訂尺寸，搭配快速 DPI 預設 (72, 150, 300, 600) 與自訂最大 KB 限制",
+        "比例鎖定互動裁切框、橢圓人臉對齊線、水平鏡像翻轉、90° 旋轉與低解析度模糊警告",
+        "除了單張數位照片下載外，內建 4×6 英吋多圖合版沖印產生器",
+        "自動 JPEG 壓縮迴圈以符合官方網站嚴格的大小上限",
+        "將精確 DPI 中繼資料 (JFIF 與 pHYs) 寫入匯出的 JPG 與 PNG 檔案"
+      ],
+      "howTo": [
+        "上傳一張人像照片（JPG、PNG、WebP 或瀏覽器支援的 HEIC）。",
+        "搜尋或挑選國家/證件預設，或設定自訂尺寸。",
+        "配合橢圓導引調整縮放、旋轉或水平翻轉以框準人像。",
+        "按一下「下一步」並下載單張數位檔或 4×6 沖印版面。"
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "我的護照照片會上傳到任何伺服器嗎？",
+          "answer": "不會。載入、裁切、調整大小、4×6 拼貼、寫入 DPI 與壓縮每個步驟全都在瀏覽器本地運行，照片絕不離開您的裝置。"
+        },
+        {
+          "id": "presets",
+          "question": "包含哪些護照、簽證與報名表尺寸？",
+          "answer": "內建 34 種預設包含印度（護照 35×35mm、OCI 2×2in、PAN 25×35mm、UPSC/SSC/NEET 35×45mm、印鑑 20×25mm、簽名 50×20mm）、美國（護照 2×2in 與 DV 綠卡 600×600px）、英國、申根、加拿大、阿聯酋、新加坡、馬來西亞、印尼、越南/泰國、菲律賓、香港、中國、日本、德國、法國、愛爾蘭、南韓、沙烏地阿拉伯、土耳其、巴基斯坦、孟加拉、紐西蘭、巴西、奈及利亞、南非、標準證件及自訂尺寸。"
+        },
+        {
+          "id": "filesize",
+          "question": "最大檔案大小限制是如何運作的？",
+          "answer": "匯出為 JPG 時，工具會自動調整 JPEG 壓縮品質，在盡可能保留細節的同時將最終檔案維持在您設定的 KB 上限以下。"
+        },
+        {
+          "id": "dpi",
+          "question": "會將 300 DPI 中繼資料寫入檔案嗎？",
+          "answer": "會。匯出的 JPG 檔案內含 JFIF DPI 標頭，PNG 檔案內含符合所選 DPI 的 pHYs 解析度區塊。"
+        }
+      ]
+    },
+    "pdf-merge": {
+      "name": "PDF 合併",
+      "shortDescription": "依您挑選的順序合併最多 20 個 PDF 檔案。",
+      "hubDescription": "依您挑選的順序合併最多 20 個 PDF 檔案。",
+      "description": "直接在瀏覽器中依自選順序合併多達 20 個 PDF 檔案。",
+      "features": [],
+      "howTo": [],
+      "faqs": []
+    },
+    "photo-metadata": {
+      "name": "照片中繼資料檢視與移除工具",
+      "shortDescription": "檢視照片中隱藏的相機、日期與 GPS 位置資料，並在瀏覽器中無失真移除。",
+      "hubDescription": "查看照片隱藏的 EXIF 與 GPS 中繼資料並在本地清除。",
+      "description": "在瀏覽器中檢查 JPEG、PNG、APNG、WebP、GIF、BMP、SVG、TIFF、AVIF、HEIC、JXL、ICO 與相機 RAW 照片裡的相機、曝光、日期、軟體與 GPS 位置中繼資料，並無失真抹除。",
+      "about": "照片中繼資料檢視與移除工具讓您深入檢查 JPEG、PNG、APNG、WebP、GIF、BMP、SVG、TIFF、AVIF、HEIC、JPEG XL、ICO 與相機 RAW 檔案內隱藏的 EXIF、XMP、IPTC 與註解資料，並在不重編碼像素的前提下乾淨移除。\n\n全程 100% 在瀏覽器本地執行。原檔絕不會被上傳或修改，清理完成的下載檔案亦會自動重新驗證確認無任何殘留中繼資料。",
+      "features": [
+        "支援拖放與多檔上傳 JPEG、PNG、APNG、WebP、GIF、BMP、SVG、TIFF、AVIF、HEIC、JXL、ICO 與相機 RAW (DNG, CR2, CR3, NEF, ARW, RAF, ORF, RW2, PEF, SRW)，單檔高達 100 MB",
+        "白話易懂的中繼資料分類：相機與裝置、曝光、日期與時間、影像資訊、位置、軟體與其他",
+        "自動偵測 GPS 座標，顯示經緯度、海拔、警告提示與 OpenStreetMap 連結",
+        "可搜尋的完整技術標籤表，方便檢視原始 EXIF、XMP、IPTC 與區塊細節",
+        "無須重新編碼像素的無失真二進位區段抹除（RAW 亦可選匯出乾淨 JPEG 預覽圖）",
+        "選擇「移除所有中繼資料」或「僅移除位置資訊」",
+        "可選是否保留 ICC 色彩設定檔與方向標記",
+        "單檔或批次 ZIP 下載前自動執行清理後覆核驗證"
+      ],
+      "howTo": [
+        "拖放照片（JPEG、PNG、WebP、GIF、SVG、TIFF、AVIF、HEIC、RAW 等）或按一下「選擇檔案」。",
+        "檢閱白話摘要、位置風險提示或可搜尋的「所有標籤」表格。",
+        "選擇「移除所有中繼資料」或「僅移除位置資訊」，並決定是否保留色彩設定檔與方向。",
+        "按一下「移除中繼資料」完成驗證並下載乾淨照片或 ZIP 壓縮檔。"
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "我的照片會上傳到伺服器嗎？",
+          "answer": "不會。所有中繼資料分析、區段移除、驗證與 ZIP 封裝都在瀏覽器本地 100% 完成，沒有任何資料離開您的裝置。"
+        },
+        {
+          "id": "lossless",
+          "question": "移除中繼資料會降低圖片畫質嗎？",
+          "answer": "不會。預設情形下，中繼資料區段、區塊與標籤會直接在二進位層級移除，完全不解碼或重新編碼圖片像素。"
+        },
+        {
+          "id": "verification",
+          "question": "我怎麼確定中繼資料真的清乾淨了？",
+          "answer": "清理每個檔案後，工具會在提供下載前從頭重新讀取一次產生的檔案，確認已無任何 EXIF、XMP、IPTC 或 GPS 標籤殘留。"
+        },
+        {
+          "id": "formats",
+          "question": "支援哪些圖片格式與檔案大小？",
+          "answer": "支援單檔最大 100 MB 的 JPEG、PNG、APNG、WebP、GIF、BMP、SVG、TIFF、AVIF、HEIC/HEIF、JPEG XL (JXL)、ICO/CUR 以及相機 RAW (DNG, CR2, CR3, NEF, ARW, RAF, ORF, RW2, PEF, SRW)。"
+        }
+      ]
+    },
+    "pdf-split": {
+      "name": "PDF 分割",
+      "shortDescription": "擷取指定頁碼範圍、每隔 N 頁分割或將每一頁個別儲存。",
+      "hubDescription": "乾淨俐落地擷取 PDF 頁碼範圍或拆存單頁。",
+      "description": "直接在瀏覽器內擷取頁碼範圍、每隔 N 頁分割或將每一頁另存為單獨檔案。",
+      "features": [],
+      "howTo": [],
+      "faqs": []
+    },
+    "audio-trimmer": {
+      "name": "音訊剪輯器",
+      "shortDescription": "在互動式音訊波形上剪輯音檔片段並在瀏覽器本地匯出。",
+      "hubDescription": "在互動波形上剪輯音檔片段並於本地匯出。",
+      "description": "無須上傳伺服器，在瀏覽器中利用互動式波形拉桿直接剪輯 MP3、WAV、OGG (Vorbis)、M4A、AAC、FLAC、AIFF 與 Opus 音訊檔案。",
+      "about": "音訊剪輯器可讓您上傳音軌、檢視其波形圖、以毫秒級精度拖曳起訖滑桿、試聽選取範圍並乾淨匯出。\n\n所有解碼、剪輯與編碼皆透過 FFmpeg WebAssembly 在瀏覽器內 100% 本地完成。",
+      "features": [
+        "拖放與檔案選取上傳最高 100 MB 之 MP3、WAV、OGG、M4A、AAC、FLAC、AIFF 與 Opus",
+        "由 wavesurfer.js 驅動的互動式波形視覺化",
+        "與 mm:ss.ms 時間戳記欄位同步的可拖曳起訖剪輯拉桿",
+        "選取區段試聽播放並於結束位置準確自動停止",
+        "透過 ffmpeg.wasm 實現 100% 用戶端處理，零伺服器上傳"
+      ],
+      "howTo": [
+        "在首頁選擇「剪輯片段」。",
+        "拖放音訊檔案或從裝置中選取檔案。",
+        "在波形上拖曳起訖滑桿或輸入精確的 mm:ss.ms 時間。",
+        "按一下「剪輯並匯出」即可下載剪輯完成片段 (<original>_trimmed.<ext>)。"
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "我的音訊會上傳到伺服器嗎？",
+          "answer": "不會。剪輯與編碼皆利用 FFmpeg WebAssembly 直接在您的瀏覽器中執行。"
+        },
+        {
+          "id": "formats",
+          "question": "支援哪些輸入與輸出格式？",
+          "answer": "支援最高 100 MB 的 MP3、WAV、OGG (Vorbis)、M4A、AAC、FLAC、AIFF 與 Opus。"
+        }
+      ]
+    },
+    "pdf-compress": {
+      "name": "PDF 壓縮",
+      "shortDescription": "選擇壓縮等級並檢視壓縮前後的檔案大小變化。",
+      "hubDescription": "附帶前後大小比較的乾淨 PDF 壓縮。",
+      "description": "直接在瀏覽器內選擇壓縮等級並檢視前後檔案大小。",
+      "features": [],
+      "howTo": [],
+      "faqs": []
+    },
+    "audio-converter": {
+      "name": "音訊轉檔器",
+      "shortDescription": "在瀏覽器中私密轉換 MP3、OGG (Vorbis)、Opus、M4A、WAV、FLAC 與 AIFF 音訊。",
+      "hubDescription": "在 MP3、OGG、Opus、M4A、WAV、FLAC 與 AIFF 間轉換音訊。",
+      "description": "無須上傳伺服器，在瀏覽器中直接轉換 MP3、WAV、OGG (Vorbis)、Opus、M4A、AAC、FLAC 與 AIFF 音訊檔案。",
+      "about": "音訊轉檔器可直接在瀏覽器內於常見有損與無損格式間轉換音訊檔案。\n\n為 MP3、OGG (Vorbis)、Opus 與 M4A (AAC) 選擇 128、192 或 320 kbps 位元率，或為 WAV、FLAC、AIFF 與 M4A (ALAC) 設定 16/24 位元深度與 44.1/48 kHz 取樣率。一切皆經由 FFmpeg WebAssembly 在本地處理。",
+      "features": [
+        "拖放與檔案選取上傳最高 100 MB 之 MP3、WAV、OGG、M4A、AAC、FLAC、AIFF 與 Opus",
+        "支援有損匯出 MP3、OGG (Vorbis)、Opus 與 M4A (AAC)，提供 128 / 192 / 320 kbps 選項",
+        "支援無損匯出 WAV、FLAC、AIFF 與 M4A (ALAC)，提供 16/24 位元與 44.1/48 kHz 選項",
+        "透過 ffmpeg.wasm 實現 100% 用戶端處理，零伺服器上傳"
+      ],
+      "howTo": [
+        "在首頁選取「音訊」。",
+        "上傳一個音訊檔案（最高 100 MB）。",
+        "選擇目標輸出格式與音質設定，然後按一下「轉換」。",
+        "下載您轉換完成的檔案 (<original>_converted.<ext>)。"
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "我的音訊會上傳到伺服器嗎？",
+          "answer": "不會。音訊轉換 100% 在瀏覽器內使用 FFmpeg WebAssembly 本地執行。"
+        },
+        {
+          "id": "formats",
+          "question": "支援哪些輸出格式？",
+          "answer": "支援 MP3、OGG (Vorbis)、Opus、M4A (AAC)、WAV、FLAC、AIFF 與 M4A (ALAC)。"
+        }
+      ]
+    },
+    "color-studio/color-picker": {
+      "name": "色彩選擇器",
+      "shortDescription": "選取顏色並調整其明亮度與透明度。",
+      "hubDescription": "選取顏色並調整其明亮度與透明度。"
+    },
+    "color-studio/image-extractor": {
+      "name": "圖片色彩萃取",
+      "shortDescription": "上傳圖片以萃取出當中的主要色彩。",
+      "hubDescription": "上傳圖片以萃取出當中的主要色彩。"
+    },
+    "color-studio/gradient-generator": {
+      "name": "漸層產生器",
+      "shortDescription": "建立線性、放射狀與錐形 CSS 漸層效果。",
+      "hubDescription": "建立線性、放射狀與錐形 CSS 漸層效果。"
+    },
+    "color-studio/contrast-checker": {
+      "name": "對比度檢查器",
+      "shortDescription": "檢測色彩對比並評估 WCAG 無障礙合規程度。",
+      "hubDescription": "檢測色彩對比並評估 WCAG 無障礙合規程度。"
+    },
+    "color-studio/palette-generator": {
+      "name": "調色盤產生器",
+      "shortDescription": "利用色環和諧規則產生色彩調色盤。",
+      "hubDescription": "利用色環和諧規則產生色彩調色盤。"
+    },
+    "color-studio/vision-simulator": {
+      "name": "色覺模擬器",
+      "shortDescription": "在圖片與調色盤上模擬各種色覺缺陷效果。",
+      "hubDescription": "在圖片與調色盤上模擬各種色覺缺陷效果。"
+    },
+    "device-studio/webcam": {
+      "name": "攝影機測試",
+      "shortDescription": "檢查相機視訊畫面、解析度與光線狀況。",
+      "hubDescription": "檢查相機視訊畫面、解析度與光線狀況。"
+    },
+    "device-studio/microphone": {
+      "name": "麥克風測試",
+      "shortDescription": "測試麥克風輸入音量與收音清晰度。",
+      "hubDescription": "測試麥克風輸入音量與收音清晰度。"
+    },
+    "device-studio/speaker": {
+      "name": "喇叭與音訊",
+      "shortDescription": "測試左聲道、右聲道立體聲與音量輸出。",
+      "hubDescription": "測試左聲道、右聲道立體聲與音量輸出。"
+    },
+    "device-studio/speed": {
+      "name": "網路速度",
+      "shortDescription": "測量您的下載速度、上傳速度與 Ping 延遲。",
+      "hubDescription": "測量您的下載速度、上傳速度與 Ping 延遲。"
+    },
+    "device-studio/ip": {
+      "name": "公開 IP 查詢",
+      "shortDescription": "查詢您的公開 IP 位址、電信業者與所在位置。",
+      "hubDescription": "查詢您的公開 IP 位址、電信業者與所在位置。"
+    },
+    "device-studio/screen": {
+      "name": "螢幕分享測試",
+      "shortDescription": "測試分享整個螢幕、應用程式視窗或瀏覽器分頁。",
+      "hubDescription": "測試分享整個螢幕、應用程式視窗或瀏覽器分頁。"
+    },
+    "url-shortener/links": {
+      "name": "我的連結",
+      "shortDescription": "檢視並管理您縮短的網址。",
+      "hubDescription": "檢視並管理您縮短的網址。"
+    }
+  }
+}

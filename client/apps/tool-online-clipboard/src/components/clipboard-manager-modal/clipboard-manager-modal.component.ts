@@ -15,6 +15,7 @@ import {
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { firstValueFrom, timeout } from 'rxjs';
+import { ToolI18nService } from '@acklet/tool-shell';
 import { CLIPBOARD_CONFIG } from '../../clipboard.config';
 import { FormatBytesPipe } from '../../pipes/format-bytes.pipe';
 import {
@@ -81,6 +82,99 @@ export class ClipboardManagerModalComponent implements OnChanges, OnDestroy {
   private readonly deviceReader = inject(DeviceClipboardReaderService);
   private readonly clipboardApi = inject(ClipboardApiService);
   private readonly historyService = inject(ClipboardHistoryService);
+  readonly i18n = inject(ToolI18nService, { optional: true });
+
+  t(key: string, fallback: string, params?: Record<string, string | number>): string {
+    if (this.i18n) {
+      return this.i18n.t(key, params);
+    }
+    if (!params) return fallback;
+    return fallback.replace(/\{\{\s*([a-zA-Z0-9_]+)\s*\}\}/g, (_m, k: string) =>
+      params[k] !== undefined ? String(params[k]) : ''
+    );
+  }
+
+  plural(
+    count: number,
+    prefix: string,
+    fallbackOne: string,
+    fallbackOther: string,
+    params?: Record<string, string | number>
+  ): string {
+    if (this.i18n) {
+      return this.i18n.plural(count, prefix, params);
+    }
+    const tpl = count === 1 ? fallbackOne : fallbackOther;
+    const merged: Record<string, string | number> = { ...params, count };
+    return tpl.replace(/\{\{\s*([a-zA-Z0-9_]+)\s*\}\}/g, (_m, k: string) =>
+      merged[k] !== undefined ? String(merged[k]) : ''
+    );
+  }
+
+  formatShortDate(value: string | number | Date | null | undefined): string {
+    if (!value) return '';
+    const d = new Date(value);
+    if (this.i18n) {
+      return this.i18n.formatDate(d, { dateStyle: 'short', timeStyle: 'short' });
+    }
+    return d.toLocaleString();
+  }
+
+  formatShortDateOnly(value: string | number | Date | null | undefined): string {
+    if (!value) return '';
+    const d = new Date(value);
+    if (this.i18n) {
+      return this.i18n.formatDate(d, { dateStyle: 'short' });
+    }
+    return d.toLocaleDateString();
+  }
+
+  translateMetadataStatus(status: string): string {
+    switch (status) {
+      case 'ACTIVE':
+        return this.t('clipboard.manager.statusActive', 'Active');
+      case 'EXPIRED':
+        return this.t('clipboard.manager.statusExpired', 'Expired');
+      case 'PIN_REQUIRED':
+        return this.t('clipboard.manager.statusPinRequired', 'PIN Required');
+      case 'NOT_FOUND':
+        return this.t('clipboard.manager.statusNotFound', 'Not Found');
+      case 'UNAUTHORIZED':
+        return this.t('clipboard.manager.statusUnauthorized', 'Unauthorized');
+      case 'DISCONNECTED':
+        return this.t('clipboard.manager.statusDisconnected', 'Disconnected');
+      default:
+        return status;
+    }
+  }
+
+  translateSourceType(sourceType: string): string {
+    switch (sourceType) {
+      case 'TEXT':
+        return this.t('clipboard.manager.sourceText', 'Text');
+      case 'FILES':
+        return this.t('clipboard.manager.sourceFiles', 'Files');
+      case 'MIXED':
+        return this.t('clipboard.manager.sourceMixed', 'Mixed');
+      case 'EMPTY':
+        return this.t('clipboard.manager.sourceEmpty', 'Empty');
+      default:
+        return sourceType;
+    }
+  }
+
+  translateKindLabel(kind: string): string {
+    switch (kind) {
+      case 'link':
+        return this.t('clipboard.manager.kindLink', 'LINK');
+      case 'text':
+        return this.t('clipboard.manager.kindText', 'TEXT');
+      case 'image':
+        return this.t('clipboard.manager.kindImage', 'IMAGE');
+      default:
+        return this.t('clipboard.manager.kindFile', 'FILE');
+    }
+  }
 
   @ViewChild('dialogEl') dialogRef?: ElementRef<HTMLDialogElement>;
 
@@ -119,7 +213,12 @@ export class ClipboardManagerModalComponent implements OnChanges, OnDestroy {
 
   // Tab A: Device Clipboard
   readonly deviceStatus = signal<DeviceClipboardReadStatus>('idle');
-  readonly deviceMessage = signal<string>('Click "Read Device Clipboard" to inspect your currently copied clipboard item.');
+  readonly deviceMessage = signal<string>(
+    this.t(
+      'clipboard.manager.devicePromptDefault',
+      'Click "Read Device Clipboard" to inspect your currently copied clipboard item.'
+    )
+  );
   readonly deviceCandidates = signal<DeviceClipboardCandidate[]>([]);
   readonly isImportingDevice = signal<boolean>(false);
   readonly deviceCapabilities = computed(() => this.deviceReader.getCapabilities());
@@ -274,8 +373,8 @@ export class ClipboardManagerModalComponent implements OnChanges, OnDestroy {
   requestClose(): void {
     if (this.isImportingDevice() || this.isImportingRemote() || this.isExporting()) {
       this.statusToast.emit({
-        title: 'Transfer in progress',
-        subtitle: 'Please wait for the active item to finish.',
+        title: this.t('clipboard.manager.transferInProgressTitle', 'Transfer in progress'),
+        subtitle: this.t('clipboard.manager.transferInProgressSubtitle', 'Please wait for the active item to finish.'),
         kind: 'info'
       });
       return;
@@ -323,7 +422,9 @@ export class ClipboardManagerModalComponent implements OnChanges, OnDestroy {
     if (this.deviceStatus() === 'reading') return;
     this.deviceReader.revokeCandidatePreviews(this.deviceCandidates());
     this.deviceStatus.set('reading');
-    this.deviceMessage.set('Reading current item from your device clipboard...');
+    this.deviceMessage.set(
+      this.t('clipboard.manager.readingDevice', 'Reading current item from your device clipboard...')
+    );
 
     const existingFiles = this.items.filter((i) => i.itemType !== 'TEXT');
     const result = await this.deviceReader.readDeviceClipboard({
@@ -362,7 +463,12 @@ export class ClipboardManagerModalComponent implements OnChanges, OnDestroy {
       targets.some((t) => t.kind === 'text' || t.kind === 'link') &&
       !this.confirmReplaceOverwrite()
     ) {
-      this.deviceMessage.set('Please confirm replacing your existing clipboard text before importing.');
+      this.deviceMessage.set(
+        this.t(
+          'clipboard.manager.confirmReplaceBeforeImport',
+          'Please confirm replacing your existing clipboard text before importing.'
+        )
+      );
       return;
     }
 
@@ -375,13 +481,13 @@ export class ClipboardManagerModalComponent implements OnChanges, OnDestroy {
       this.patchDeviceCandidate(candidate.id, {
         importStatus: 'importing',
         importProgress: 20,
-        importMessage: 'Validating & uploading...'
+        importMessage: this.t('clipboard.manager.validatingUploading', 'Validating & uploading...')
       });
 
       try {
         // Re-check integrity for file candidates
         if (candidate.file && candidate.file.size > CLIPBOARD_CONFIG.maxFileSizeBytes) {
-          throw new Error('File exceeds the 200 MB size limit.');
+          throw new Error(this.t('clipboard.manager.fileExceedsLimit', 'File exceeds the 200 MB size limit.'));
         }
 
         const res = await this.importDeviceCandidateHandler(candidate, policy);
@@ -398,20 +504,31 @@ export class ClipboardManagerModalComponent implements OnChanges, OnDestroy {
         this.patchDeviceCandidate(candidate.id, {
           importStatus: 'error',
           importProgress: 0,
-          importMessage: this.extractSafeErrorMessage(err, 'Import failed; retry when ready.')
+          importMessage: this.extractSafeErrorMessage(
+            err,
+            this.t('clipboard.manager.importFailedRetry', 'Import failed; retry when ready.')
+          )
         });
       }
     }
 
     this.isImportingDevice.set(false);
     this.confirmReplaceOverwrite.set(false);
-    this.deviceMessage.set(
-      `Imported ${succeeded} item${succeeded === 1 ? '' : 's'}` +
-        (skipped ? `, skipped ${skipped}` : '') +
-        (failed ? `, failed ${failed} (you can retry failed items)` : '.')
+    const baseImported = this.plural(
+      succeeded,
+      'clipboard.manager.importedCountPlural',
+      'Imported {{count}} item',
+      'Imported {{count}} items'
     );
+    const skippedPart = skipped ? this.t('clipboard.manager.skippedPart', ', skipped {{count}}', { count: skipped }) : '';
+    const failedPart = failed
+      ? this.t('clipboard.manager.failedPartRetry', ', failed {{count}} (you can retry failed items)', { count: failed })
+      : '.';
+    this.deviceMessage.set(`${baseImported}${skippedPart}${failedPart}`);
     this.statusToast.emit({
-      title: failed > 0 ? 'Partial clipboard import' : 'Device clipboard imported',
+      title: failed > 0
+        ? this.t('clipboard.manager.partialImportTitle', 'Partial clipboard import')
+        : this.t('clipboard.manager.deviceImportedTitle', 'Device clipboard imported'),
       subtitle: this.deviceMessage(),
       kind: failed > 0 ? 'warning' : 'success'
     });
@@ -458,7 +575,12 @@ export class ClipboardManagerModalComponent implements OnChanges, OnDestroy {
     }
 
     if (query.toLowerCase() === (this.activeCode || '').trim().toLowerCase()) {
-      this.searchError.set('That is the currently open clipboard. Enter a different clipboard ID to import from.');
+      this.searchError.set(
+        this.t(
+          'clipboard.manager.sameSourceTargetError',
+          'That is the currently open clipboard. Enter a different clipboard ID to import from.'
+        )
+      );
       return;
     }
 
@@ -474,10 +596,14 @@ export class ClipboardManagerModalComponent implements OnChanges, OnDestroy {
         this.activeRemoteMeta.set(null);
       }
       if (results.length === 0) {
-        this.searchError.set(`No clipboard metadata found for "${query}".`);
+        this.searchError.set(
+          this.t('clipboard.manager.noSearchMetadata', 'No clipboard metadata found for "{{query}}".', { query })
+        );
       }
     } catch (err: unknown) {
-      this.searchError.set(this.mapApiError(err, 'Could not search clipboards right now.'));
+      this.searchError.set(
+        this.mapApiError(err, this.t('clipboard.manager.searchFailed', 'Could not search clipboards right now.'))
+      );
       this.searchResults.set([]);
     } finally {
       this.isSearching.set(false);
@@ -516,7 +642,12 @@ export class ClipboardManagerModalComponent implements OnChanges, OnDestroy {
         this.remoteLoadError.set(this.describeMetadataBlockReason(meta));
       }
     } catch (err: unknown) {
-      this.remoteLoadError.set(this.mapApiError(err, `Failed to check clipboard "${record.code}".`));
+      this.remoteLoadError.set(
+        this.mapApiError(
+          err,
+          this.t('clipboard.manager.checkClipboardFailed', 'Failed to check clipboard "{{code}}".', { code: record.code })
+        )
+      );
     } finally {
       this.isLoadingRemote.set(false);
     }
@@ -535,7 +666,9 @@ export class ClipboardManagerModalComponent implements OnChanges, OnDestroy {
     }
 
     if (meta.status === 'PIN_REQUIRED' && !pin) {
-      this.remoteLoadError.set('This clipboard is protected with a PIN. Enter the PIN to inspect its contents.');
+      this.remoteLoadError.set(
+        this.t('clipboard.manager.pinProtectedInspect', 'This clipboard is protected with a PIN. Enter the PIN to inspect its contents.')
+      );
       return;
     }
 
@@ -560,7 +693,12 @@ export class ClipboardManagerModalComponent implements OnChanges, OnDestroy {
       this.activeRemoteMeta.set(updatedMeta);
       await this.buildRemoteCandidates(share);
     } catch (err: unknown) {
-      this.remoteLoadError.set(this.mapApiError(err, `Could not load contents for "${meta.code}".`));
+      this.remoteLoadError.set(
+        this.mapApiError(
+          err,
+          this.t('clipboard.manager.loadContentsFailed', 'Could not load contents for "{{code}}".', { code: meta.code })
+        )
+      );
     } finally {
       this.isLoadingRemote.set(false);
     }
@@ -594,21 +732,24 @@ export class ClipboardManagerModalComponent implements OnChanges, OnDestroy {
           !decryptFailed &&
           this.hasExistingText() &&
           decryptedPreview.trim() === (this.sharedText || '').trim()
-            ? 'Identical text is already in this clipboard.'
+            ? this.t('clipboard.device.duplicateText', 'Identical text is already in this clipboard.')
             : undefined;
 
         list.push({
           id: item.id,
           item,
           kind: this.deviceReader.detectUrls(decryptedPreview).length > 0 && decryptedPreview.trim().split(/\s+/).length === 1 ? 'link' : 'text',
-          name: 'Clipboard Text Note',
+          name: this.t('clipboard.manager.textNoteName', 'Clipboard Text Note'),
           mimeType: 'text/plain',
           sizeBytes: item.sizeBytes || TEXT_ENCODER.encode(decryptedPreview).length,
           supported: !tooLarge && !decryptFailed,
           unsupportedReason: decryptFailed
-            ? 'Encrypted with a different passphrase. Enter the E2EE key above and reload.'
+            ? this.t(
+                'clipboard.manager.wrongPassphrase',
+                'Encrypted with a different passphrase. Enter the E2EE key above and reload.'
+              )
             : tooLarge
-              ? 'Text exceeds the 50 MB limit.'
+              ? this.t('clipboard.manager.textExceeds50Mb', 'Text exceeds the 50 MB limit.')
               : undefined,
           duplicateReason: dup,
           decryptedPreviewText: decryptedPreview,
@@ -627,7 +768,7 @@ export class ClipboardManagerModalComponent implements OnChanges, OnDestroy {
           (f.originalName || '').toLowerCase() === fileName.toLowerCase() ||
           (item.contentHash && f.contentHash && item.contentHash === f.contentHash)
       )
-        ? `Matches existing file "${fileName}".`
+        ? this.t('clipboard.manager.matchesExistingFile', 'Matches existing file "{{name}}".', { name: fileName })
         : undefined;
 
       list.push({
@@ -639,9 +780,9 @@ export class ClipboardManagerModalComponent implements OnChanges, OnDestroy {
         sizeBytes: item.sizeBytes || 0,
         supported: !dangerous && !tooLarge,
         unsupportedReason: dangerous
-          ? `Executable extension ".${ext}" is blocked.`
+          ? this.t('clipboard.manager.executableBlocked', 'Executable extension ".{{ext}}" is blocked.', { ext })
           : tooLarge
-            ? 'File exceeds the 200 MB limit.'
+            ? this.t('clipboard.manager.fileExceeds200Mb', 'File exceeds the 200 MB limit.')
             : undefined,
         duplicateReason: dup,
         selected: !dangerous && !tooLarge && !dup,
@@ -674,14 +815,23 @@ export class ClipboardManagerModalComponent implements OnChanges, OnDestroy {
       selected.some((c) => c.kind === 'text' || c.kind === 'link') &&
       !this.confirmReplaceOverwrite()
     ) {
-      this.remoteLoadError.set('Please confirm overwriting your existing text before importing with REPLACE.');
+      this.remoteLoadError.set(
+        this.t(
+          'clipboard.manager.confirmReplaceBeforeImportReplace',
+          'Please confirm overwriting your existing text before importing with REPLACE.'
+        )
+      );
       return;
     }
 
     const totalIncomingBytes = selected.reduce((sum, s) => sum + s.sizeBytes, 0);
     if (totalIncomingBytes > this.remainingBytes) {
       this.remoteLoadError.set(
-        `Selected items exceed your remaining ${Math.max(0, Math.floor(this.remainingBytes / (1024 * 1024)))} MB clipboard quota.`
+        this.t(
+          'clipboard.manager.exceedsRemainingQuota',
+          'Selected items exceed your remaining {{mb}} MB clipboard quota.',
+          { mb: Math.max(0, Math.floor(this.remainingBytes / (1024 * 1024))) }
+        )
       );
       return;
     }
@@ -700,7 +850,10 @@ export class ClipboardManagerModalComponent implements OnChanges, OnDestroy {
 
     if (serverTransferCandidates.length > 0) {
       for (const s of serverTransferCandidates) {
-        this.patchRemoteCandidate(s.id, { status: 'importing', message: 'Transferring via CAS...' });
+        this.patchRemoteCandidate(s.id, {
+          status: 'importing',
+          message: this.t('clipboard.manager.transferringCas', 'Transferring via CAS...')
+        });
       }
       try {
         const req: ClipboardTransferRequest = {
@@ -734,7 +887,10 @@ export class ClipboardManagerModalComponent implements OnChanges, OnDestroy {
         totalFail += resp.failedCount;
         this.remoteTransferCompleted.emit(resp);
       } catch (err: unknown) {
-        const msg = this.mapApiError(err, 'Remote transfer failed. You can retry failed items.');
+        const msg = this.mapApiError(
+          err,
+          this.t('clipboard.manager.remoteTransferFailed', 'Remote transfer failed. You can retry failed items.')
+        );
         for (const s of serverTransferCandidates) {
           this.patchRemoteCandidate(s.id, { status: 'failed', message: msg });
         }
@@ -745,7 +901,10 @@ export class ClipboardManagerModalComponent implements OnChanges, OnDestroy {
 
     for (const candidate of clientE2eeTextCandidates) {
       if (!this.importRemoteCandidateHandler) break;
-      this.patchRemoteCandidate(candidate.id, { status: 'importing', message: 'Re-encrypting text...' });
+      this.patchRemoteCandidate(candidate.id, {
+        status: 'importing',
+        message: this.t('clipboard.manager.reEncryptingText', 'Re-encrypting text...')
+      });
       try {
         const res = await this.importRemoteCandidateHandler(
           candidate,
@@ -764,7 +923,7 @@ export class ClipboardManagerModalComponent implements OnChanges, OnDestroy {
         totalFail++;
         this.patchRemoteCandidate(candidate.id, {
           status: 'failed',
-          message: this.mapApiError(err, 'Failed to decrypt or import encrypted text.')
+          message: this.mapApiError(err, this.t('clipboard.manager.decryptImportFailed', 'Failed to decrypt or import encrypted text.'))
         });
       }
     }
@@ -772,10 +931,16 @@ export class ClipboardManagerModalComponent implements OnChanges, OnDestroy {
     this.isImportingRemote.set(false);
     this.confirmReplaceOverwrite.set(false);
     this.remoteImportSummary.set(
-      `Imported ${totalOk}, skipped ${totalSkip}, failed ${totalFail}.`
+      this.t('clipboard.manager.remoteImportSummary', 'Imported {{ok}}, skipped {{skip}}, failed {{fail}}.', {
+        ok: totalOk,
+        skip: totalSkip,
+        fail: totalFail
+      })
     );
     this.statusToast.emit({
-      title: totalFail > 0 ? 'Partial remote import' : 'Remote import complete',
+      title: totalFail > 0
+        ? this.t('clipboard.manager.partialRemoteImportTitle', 'Partial remote import')
+        : this.t('clipboard.manager.remoteImportCompleteTitle', 'Remote import complete'),
       subtitle: this.remoteImportSummary(),
       kind: totalFail > 0 ? 'warning' : 'success'
     });
@@ -802,7 +967,7 @@ export class ClipboardManagerModalComponent implements OnChanges, OnDestroy {
       out.push({
         id: textId,
         kind: 'text',
-        name: 'Clipboard Text Content',
+        name: this.t('clipboard.manager.textContentName', 'Clipboard Text Content'),
         mimeType: 'text/plain',
         sizeBytes: TEXT_ENCODER.encode(this.sharedText || '').length,
         isEncrypted: Boolean(textItem?.isEncrypted || this.e2eeEnabled),
@@ -833,7 +998,10 @@ export class ClipboardManagerModalComponent implements OnChanges, OnDestroy {
         compatibleWithDeviceClipboard: isImage,
         compatibilityNote: isImage
           ? undefined
-          : 'Binary files cannot be placed directly on the OS clipboard; use Download or Send to Clipboard.',
+          : this.t(
+              'clipboard.manager.binaryExportNote',
+              'Binary files cannot be placed directly on the OS clipboard; use Download or Send to Clipboard.'
+            ),
         status: 'idle'
       });
     }
@@ -873,7 +1041,7 @@ export class ClipboardManagerModalComponent implements OnChanges, OnDestroy {
       return;
     }
     if (q.toLowerCase() === (this.activeCode || '').trim().toLowerCase()) {
-      this.exportError.set('Source and destination clipboard cannot be the same.');
+      this.exportError.set(this.t('clipboard.manager.sameExportTarget', 'Source and destination clipboard cannot be the same.'));
       return;
     }
     this.isSearchingExportTarget.set(true);
@@ -885,10 +1053,18 @@ export class ClipboardManagerModalComponent implements OnChanges, OnDestroy {
       if (results.length === 1) {
         this.selectedExportTarget.set(results[0]);
       } else if (results.length === 0) {
-        this.exportError.set(`No clipboard found matching "${q}". Switch to "Create New" to export into a brand-new code.`);
+        this.exportError.set(
+          this.t(
+            'clipboard.manager.noExportTargetFound',
+            'No clipboard found matching "{{query}}". Switch to "Create New" to export into a brand-new code.',
+            { query: q }
+          )
+        );
       }
     } catch (err: unknown) {
-      this.exportError.set(this.mapApiError(err, 'Failed to look up destination clipboard.'));
+      this.exportError.set(
+        this.mapApiError(err, this.t('clipboard.manager.lookupDestinationFailed', 'Failed to look up destination clipboard.'))
+      );
     } finally {
       this.isSearchingExportTarget.set(false);
     }
@@ -904,7 +1080,12 @@ export class ClipboardManagerModalComponent implements OnChanges, OnDestroy {
       );
       this.selectedExportTarget.set(meta);
     } catch (err: unknown) {
-      this.exportError.set(this.mapApiError(err, `Failed to verify clipboard "${record.code}".`));
+      this.exportError.set(
+        this.mapApiError(
+          err,
+          this.t('clipboard.manager.verifyClipboardFailed', 'Failed to verify clipboard "{{code}}".', { code: record.code })
+        )
+      );
     } finally {
       this.isSearchingExportTarget.set(false);
     }
@@ -916,7 +1097,7 @@ export class ClipboardManagerModalComponent implements OnChanges, OnDestroy {
       retryOnly ? i.status === 'failed' : i.selected
     );
     if (chosen.length === 0) {
-      this.exportError.set('Select at least one item to export.');
+      this.exportError.set(this.t('clipboard.manager.selectOneExport', 'Select at least one item to export.'));
       return;
     }
 
@@ -938,25 +1119,37 @@ export class ClipboardManagerModalComponent implements OnChanges, OnDestroy {
   private async exportToDeviceClipboard(chosen: ClipboardExportableItem[]): Promise<void> {
     if (chosen.length > 1) {
       this.exportError.set(
-        'Device clipboards accept one item at a time. Select a single text note or image, or use "Download to Device" for a ZIP archive.'
+        this.t(
+          'clipboard.manager.deviceClipboardSingleOnly',
+          'Device clipboards accept one item at a time. Select a single text note or image, or use "Download to Device" for a ZIP archive.'
+        )
       );
       return;
     }
     const target = chosen[0];
     if (!target.compatibleWithDeviceClipboard) {
-      this.exportError.set(target.compatibilityNote || 'This item type cannot be written directly to the device clipboard.');
+      this.exportError.set(
+        target.compatibilityNote ||
+          this.t(
+            'clipboard.manager.itemTypeNotWritableToDevice',
+            'This item type cannot be written directly to the device clipboard.'
+          )
+      );
       return;
     }
 
     this.isExporting.set(true);
     this.exportProgressPercent.set(30);
-    this.patchExportItem(target.id, { status: 'exporting', message: 'Preparing clipboard payload...' });
+    this.patchExportItem(target.id, {
+      status: 'exporting',
+      message: this.t('clipboard.manager.preparingPayload', 'Preparing clipboard payload...')
+    });
 
     try {
       let blob: Blob | undefined;
       if (target.kind === 'image' && target.item && this.resolveExportBlobHandler) {
         const resolved = await this.resolveExportBlobHandler(target.item);
-        if (!resolved) throw new Error('Image could not be loaded.');
+        if (!resolved) throw new Error(this.t('clipboard.manager.imageCouldNotLoad', 'Image could not be loaded.'));
         blob = resolved;
       }
       const res = await this.deviceReader.writeToDeviceClipboard(target, blob);
@@ -967,12 +1160,19 @@ export class ClipboardManagerModalComponent implements OnChanges, OnDestroy {
       });
       if (res.ok) {
         this.exportSummaryMessage.set(res.message);
-        this.statusToast.emit({ title: 'Copied to device clipboard', subtitle: res.message, kind: 'success' });
+        this.statusToast.emit({
+          title: this.t('clipboard.manager.copiedToDeviceTitle', 'Copied to device clipboard'),
+          subtitle: res.message,
+          kind: 'success'
+        });
       } else {
         this.exportError.set(res.message);
       }
     } catch (err: unknown) {
-      const msg = this.extractSafeErrorMessage(err, 'Failed to write to your device clipboard.');
+      const msg = this.extractSafeErrorMessage(
+        err,
+        this.t('clipboard.manager.writeDeviceFailed', 'Failed to write to your device clipboard.')
+      );
       this.patchExportItem(target.id, { status: 'failed', message: msg });
       this.exportError.set(msg);
     } finally {
@@ -990,22 +1190,33 @@ export class ClipboardManagerModalComponent implements OnChanges, OnDestroy {
         const txt = chosen[0].textContent || '';
         const blob = new Blob([txt], { type: 'text/plain;charset=utf-8' });
         this.triggerBrowserDownload(blob, `clipboard-${this.activeCode || 'export'}.txt`);
-        this.patchExportItem(chosen[0].id, { status: 'exported', message: 'Downloaded as text file' });
+        this.patchExportItem(chosen[0].id, {
+          status: 'exported',
+          message: this.t('clipboard.manager.downloadedTextItem', 'Downloaded as text file')
+        });
         this.exportProgressPercent.set(100);
-        this.exportSummaryMessage.set('Downloaded clipboard text as .txt.');
+        this.exportSummaryMessage.set(this.t('clipboard.manager.downloadedTextSummary', 'Downloaded clipboard text as .txt.'));
         return;
       }
 
       // Single file/image -> download directly (decrypted if E2EE)
       if (chosen.length === 1 && chosen[0].item && this.resolveExportBlobHandler) {
         const item = chosen[0];
-        this.patchExportItem(item.id, { status: 'exporting', message: 'Downloading file...' });
+        this.patchExportItem(item.id, {
+          status: 'exporting',
+          message: this.t('clipboard.manager.downloadingFile', 'Downloading file...')
+        });
         const blob = await this.resolveExportBlobHandler(item.item!);
-        if (!blob) throw new Error('File content could not be downloaded.');
+        if (!blob) throw new Error(this.t('clipboard.manager.fileContentDownloadFailed', 'File content could not be downloaded.'));
         this.triggerBrowserDownload(blob, item.name);
-        this.patchExportItem(item.id, { status: 'exported', message: 'Downloaded to device' });
+        this.patchExportItem(item.id, {
+          status: 'exported',
+          message: this.t('clipboard.manager.downloadedToDeviceStatus', 'Downloaded to device')
+        });
         this.exportProgressPercent.set(100);
-        this.exportSummaryMessage.set(`Downloaded "${item.name}" to your device.`);
+        this.exportSummaryMessage.set(
+          this.t('clipboard.manager.downloadedNamedSummary', 'Downloaded "{{name}}" to your device.', { name: item.name })
+        );
         return;
       }
 
@@ -1015,7 +1226,10 @@ export class ClipboardManagerModalComponent implements OnChanges, OnDestroy {
       const fileItemIds = chosen.filter((c) => c.kind !== 'text' && c.item).map((c) => c.id);
 
       for (const c of chosen) {
-        this.patchExportItem(c.id, { status: 'exporting', message: 'Packaging archive...' });
+        this.patchExportItem(c.id, {
+          status: 'exporting',
+          message: this.t('clipboard.manager.packagingArchive', 'Packaging archive...')
+        });
       }
 
       if (!hasEncrypted) {
@@ -1030,10 +1244,20 @@ export class ClipboardManagerModalComponent implements OnChanges, OnDestroy {
         );
         this.triggerBrowserDownload(zipBlob, `acklet-clipboard-${this.activeCode}.zip`);
         for (const c of chosen) {
-          this.patchExportItem(c.id, { status: 'exported', message: 'Included in ZIP download' });
+          this.patchExportItem(c.id, {
+            status: 'exported',
+            message: this.t('clipboard.manager.includedInZip', 'Included in ZIP download')
+          });
         }
         this.exportProgressPercent.set(100);
-        this.exportSummaryMessage.set(`Downloaded ZIP archive with ${chosen.length} item${chosen.length === 1 ? '' : 's'}.`);
+        this.exportSummaryMessage.set(
+          this.plural(
+            chosen.length,
+            'clipboard.manager.downloadedZipPlural',
+            'Downloaded ZIP archive with {{count}} item.',
+            'Downloaded ZIP archive with {{count}} items.'
+          )
+        );
         return;
       }
 
@@ -1046,12 +1270,18 @@ export class ClipboardManagerModalComponent implements OnChanges, OnDestroy {
             path: `clipboard-${this.activeCode}-text.txt`,
             file: new Blob([entry.textContent || ''], { type: 'text/plain;charset=utf-8' })
           });
-          this.patchExportItem(entry.id, { status: 'exported', message: 'Decrypted & packaged' });
+          this.patchExportItem(entry.id, {
+            status: 'exported',
+            message: this.t('clipboard.manager.decryptedPackaged', 'Decrypted & packaged')
+          });
         } else if (entry.item && this.resolveExportBlobHandler) {
           const blob = await this.resolveExportBlobHandler(entry.item);
-          if (!blob) throw new Error(`Failed to decrypt "${entry.name}".`);
+          if (!blob) throw new Error(this.t('clipboard.manager.decryptNamedFailed', 'Failed to decrypt "{{name}}".', { name: entry.name }));
           zipEntries.push({ path: entry.name, file: blob });
-          this.patchExportItem(entry.id, { status: 'exported', message: 'Decrypted & packaged' });
+          this.patchExportItem(entry.id, {
+            status: 'exported',
+            message: this.t('clipboard.manager.decryptedPackaged', 'Decrypted & packaged')
+          });
         }
         done++;
         this.exportProgressPercent.set(Math.round((done / chosen.length) * 90));
@@ -1060,9 +1290,16 @@ export class ClipboardManagerModalComponent implements OnChanges, OnDestroy {
       const zipFile = await ZipBuilder.createZipFile(`acklet-clipboard-${this.activeCode}-decrypted`, zipEntries);
       this.triggerBrowserDownload(zipFile, zipFile.name);
       this.exportProgressPercent.set(100);
-      this.exportSummaryMessage.set(`Downloaded decrypted ZIP with ${chosen.length} item${chosen.length === 1 ? '' : 's'}.`);
+      this.exportSummaryMessage.set(
+        this.plural(
+          chosen.length,
+          'clipboard.manager.downloadedDecryptedZipPlural',
+          'Downloaded decrypted ZIP with {{count}} item.',
+          'Downloaded decrypted ZIP with {{count}} items.'
+        )
+      );
     } catch (err: unknown) {
-      const msg = this.mapApiError(err, 'Download failed. You can retry failed items.');
+      const msg = this.mapApiError(err, this.t('clipboard.manager.downloadFailedRetry', 'Download failed. You can retry failed items.'));
       this.exportError.set(msg);
       for (const c of chosen) {
         if (c.status !== 'exported') {
@@ -1080,7 +1317,7 @@ export class ClipboardManagerModalComponent implements OnChanges, OnDestroy {
     const targetCode = isCreate ? this.exportNewCode().trim().toLowerCase() : (targetMeta?.code || '');
 
     if (!isCreate && !targetMeta) {
-      this.exportError.set('Search and select a destination clipboard first.');
+      this.exportError.set(this.t('clipboard.manager.selectDestinationFirst', 'Search and select a destination clipboard first.'));
       return;
     }
 
@@ -1090,11 +1327,13 @@ export class ClipboardManagerModalComponent implements OnChanges, OnDestroy {
         return;
       }
       if (targetMeta.status === 'PIN_REQUIRED' && !this.exportTargetPin().trim()) {
-        this.exportError.set('Enter the destination clipboard PIN to export into it.');
+        this.exportError.set(this.t('clipboard.manager.enterDestinationPin', 'Enter the destination clipboard PIN to export into it.'));
         return;
       }
       if (this.selectedExportBytes() > targetMeta.remainingBytes) {
-        this.exportError.set('Selected items exceed the destination clipboard remaining storage quota.');
+        this.exportError.set(
+          this.t('clipboard.manager.exceedsDestQuota', 'Selected items exceed the destination clipboard remaining storage quota.')
+        );
         return;
       }
     }
@@ -1106,7 +1345,9 @@ export class ClipboardManagerModalComponent implements OnChanges, OnDestroy {
       chosen.some((c) => c.kind === 'text') &&
       !this.confirmReplaceOverwrite()
     ) {
-      this.exportError.set('Please confirm replacing any existing text in the destination clipboard.');
+      this.exportError.set(
+        this.t('clipboard.manager.confirmReplaceDestText', 'Please confirm replacing any existing text in the destination clipboard.')
+      );
       return;
     }
 
@@ -1116,7 +1357,9 @@ export class ClipboardManagerModalComponent implements OnChanges, OnDestroy {
       .map((c) => c.item!.id);
 
     if (transferIds.length === 0) {
-      this.exportError.set('Save your current clipboard content first before exporting to another clipboard.');
+      this.exportError.set(
+        this.t('clipboard.manager.saveBeforeExporting', 'Save your current clipboard content first before exporting to another clipboard.')
+      );
       return;
     }
 
@@ -1124,7 +1367,10 @@ export class ClipboardManagerModalComponent implements OnChanges, OnDestroy {
     this.exportProgressPercent.set(25);
     for (const c of chosen) {
       if (c.item?.id) {
-        this.patchExportItem(c.id, { status: 'exporting', message: 'Sending to destination clipboard...' });
+        this.patchExportItem(c.id, {
+          status: 'exporting',
+          message: this.t('clipboard.manager.sendingToDest', 'Sending to destination clipboard...')
+        });
       }
     }
 
@@ -1164,16 +1410,23 @@ export class ClipboardManagerModalComponent implements OnChanges, OnDestroy {
       }
       this.exportProgressPercent.set(100);
       this.confirmReplaceOverwrite.set(false);
+      const upperTarget = resp.targetCode.toUpperCase();
       this.exportSummaryMessage.set(
-        `Sent to clipboard #${resp.targetCode.toUpperCase()}: ${resp.succeededCount} exported, ${resp.skippedCount} skipped, ${resp.failedCount} failed.`
+        this.t(
+          'clipboard.manager.remoteExportSummary',
+          'Sent to clipboard #{{code}}: {{ok}} exported, {{skip}} skipped, {{fail}} failed.',
+          { code: upperTarget, ok: resp.succeededCount, skip: resp.skippedCount, fail: resp.failedCount }
+        )
       );
       this.statusToast.emit({
-        title: resp.failedCount > 0 ? 'Partial export completed' : `Exported to #${resp.targetCode.toUpperCase()}`,
+        title: resp.failedCount > 0
+          ? this.t('clipboard.manager.partialExportTitle', 'Partial export completed')
+          : this.t('clipboard.manager.exportedToTitle', 'Exported to #{{code}}', { code: upperTarget }),
         subtitle: this.exportSummaryMessage(),
         kind: resp.failedCount > 0 ? 'warning' : 'success'
       });
     } catch (err: unknown) {
-      const msg = this.mapApiError(err, 'Export to destination clipboard failed.');
+      const msg = this.mapApiError(err, this.t('clipboard.manager.remoteExportFailed', 'Export to destination clipboard failed.'));
       this.exportError.set(msg);
       for (const c of chosen) {
         if (c.status !== 'exported') {
@@ -1210,15 +1463,18 @@ export class ClipboardManagerModalComponent implements OnChanges, OnDestroy {
   describeMetadataBlockReason(meta: ClipboardSearchMetadata): string {
     switch (meta.status) {
       case 'EXPIRED':
-        return 'This clipboard has expired and is no longer available.';
+        return this.t('clipboard.manager.metaExpired', 'This clipboard has expired and is no longer available.');
       case 'NOT_FOUND':
-        return 'This clipboard was deleted or does not exist.';
+        return this.t('clipboard.manager.metaNotFound', 'This clipboard was deleted or does not exist.');
       case 'UNAUTHORIZED':
-        return 'This clipboard is private. Sign in with the owning Acklet account or provide an owner token.';
+        return this.t(
+          'clipboard.manager.metaUnauthorized',
+          'This clipboard is private. Sign in with the owning Acklet account or provide an owner token.'
+        );
       case 'DISCONNECTED':
-        return 'This external clipboard connection is currently unavailable.';
+        return this.t('clipboard.manager.metaDisconnected', 'This external clipboard connection is currently unavailable.');
       case 'PIN_REQUIRED':
-        return 'Enter the clipboard PIN above to unlock and load its contents.';
+        return this.t('clipboard.manager.metaPinRequired', 'Enter the clipboard PIN above to unlock and load its contents.');
       default:
         return '';
     }
@@ -1241,25 +1497,37 @@ export class ClipboardManagerModalComponent implements OnChanges, OnDestroy {
       };
       const serverMsg = anyErr.error?.message;
       if (anyErr.name === 'TimeoutError') {
-        return 'The request timed out. Check your connection and retry.';
+        return this.t('clipboard.manager.errTimeout', 'The request timed out. Check your connection and retry.');
       }
       switch (anyErr.status) {
         case 0:
-          return 'Network connection interrupted. Verify the server is reachable and retry.';
+          return this.t(
+            'clipboard.manager.errNetwork',
+            'Network connection interrupted. Verify the server is reachable and retry.'
+          );
         case 401:
-          return serverMsg || 'Session expired or invalid PIN. Re-authenticate or check the PIN.';
+          return serverMsg || this.t(
+            'clipboard.manager.err401',
+            'Session expired or invalid PIN. Re-authenticate or check the PIN.'
+          );
         case 403:
-          return serverMsg || 'You do not have permission to access this private clipboard.';
+          return serverMsg || this.t(
+            'clipboard.manager.err403',
+            'You do not have permission to access this private clipboard.'
+          );
         case 404:
-          return serverMsg || 'Clipboard or item was deleted or does not exist.';
+          return serverMsg || this.t('clipboard.manager.err404', 'Clipboard or item was deleted or does not exist.');
         case 409:
-          return serverMsg || 'Conflict detected. Existing data was preserved safely.';
+          return serverMsg || this.t('clipboard.manager.err409', 'Conflict detected. Existing data was preserved safely.');
         case 410:
-          return serverMsg || 'This clipboard has expired.';
+          return serverMsg || this.t('clipboard.manager.err410', 'This clipboard has expired.');
         case 413:
-          return serverMsg || 'Transfer rejected because file size or 500 MB clipboard quota was exceeded.';
+          return serverMsg || this.t(
+            'clipboard.manager.err413',
+            'Transfer rejected because file size or 500 MB clipboard quota was exceeded.'
+          );
         case 429:
-          return 'Too many requests in a short time. Please wait a few seconds and retry.';
+          return this.t('clipboard.manager.err429', 'Too many requests in a short time. Please wait a few seconds and retry.');
         default:
           if (serverMsg) return serverMsg;
           if (anyErr.message && !anyErr.message.startsWith('Http failure')) return anyErr.message;

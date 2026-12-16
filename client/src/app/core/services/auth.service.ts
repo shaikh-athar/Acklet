@@ -2,8 +2,8 @@ import { Injectable, inject, signal, computed } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { Observable, tap } from 'rxjs';
+import { resolveAuthApiBaseUrl } from '@acklet/shared';
 import { SyncService } from './sync.service';
-import { environment } from '../../../environments/environment';
 
 export interface UserProfile {
   id: string;
@@ -12,8 +12,15 @@ export interface UserProfile {
   avatarUrl: string;
   role: string;
   status: string;
+  provider?: string;
+  createdAt?: string;
   preferences: Record<string, any>;
   notificationSettings: Record<string, any>;
+}
+
+export interface SessionStatusResponse {
+  authenticated: boolean;
+  profile: UserProfile | null;
 }
 
 export interface TokenRefreshResponse {
@@ -35,6 +42,7 @@ export interface OAuthPkceState {
   state: string;
   codeVerifier: string;
   codeChallenge: string;
+  safeReturnUrl?: string;
 }
 
 export interface LoginResponse {
@@ -44,55 +52,57 @@ export interface LoginResponse {
   profile: UserProfile;
 }
 
-export const DEFAULT_ACKLET_USER: UserProfile = {
-  id: '00000000-0000-0000-0000-000000000001',
-  email: 'user@acklet.com',
-  displayName: 'Acklet User',
-  avatarUrl: '',
-  role: 'ADMIN',
-  status: 'ACTIVE',
-  preferences: { onboardingCompleted: true, theme: 'dark' },
-  notificationSettings: {}
-};
-
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly http = inject(HttpClient);
   private readonly router = inject(Router);
   private readonly syncSvc = inject(SyncService);
 
-  private readonly baseUrl = environment.apiBaseUrl;
+  private readonly baseUrl = resolveAuthApiBaseUrl();
 
-  private readonly _currentUser = signal<UserProfile | null>(DEFAULT_ACKLET_USER);
-  private readonly _accessToken = signal<string | null>('demo_dev_access_token');
+  private readonly _currentUser = signal<UserProfile | null>(null);
+  private readonly _accessToken = signal<string | null>(null);
   readonly currentUser = this._currentUser.asReadonly();
   readonly isAuthenticated = computed(() => this._currentUser() !== null);
 
   constructor() {
-    // Purge legacy token entries stored in localStorage
-    localStorage.removeItem('acklet_access_token');
-    localStorage.removeItem('acklet_refresh_token');
+    // Purge legacy tokens and cached PII from localStorage; sessions use HttpOnly cookies only.
+    this.purgeLegacyStorage();
 
-    // Attempt silent token refresh via HttpOnly cookie on startup if real session exists
-    this.refreshToken().subscribe({
-      next: () => this.fetchCurrentUser().subscribe(),
-      error: () => {
-        // Keep default Acklet User if silent refresh fails or no cookie present
-        if (!this._currentUser()) {
-          this._currentUser.set(DEFAULT_ACKLET_USER);
-        }
-      }
-    });
+    // Silent session check via HttpOnly cookie on startup (returns 200 even for guests)
+    this.checkSession().subscribe({ error: () => {} });
   }
 
   getAccessToken(): string | null {
     return this._accessToken();
   }
 
+  /** Checks current HttpOnly session cookie without triggering 401 console errors for guests */
+  checkSession(): Observable<ApiResponse<SessionStatusResponse>> {
+    return this.http.get<ApiResponse<SessionStatusResponse>>(`${this.baseUrl}/auth/session`, {
+      withCredentials: true
+    }).pipe(
+      tap(res => {
+        if (res.success && res.data?.authenticated && res.data.profile) {
+          this._currentUser.set(res.data.profile);
+        } else {
+          this._currentUser.set(null);
+          this._accessToken.set(null);
+        }
+      })
+    );
+  }
+
   /** Gets PKCE state and Google OAuth 2.0 authorization URL from backend */
-  getGoogleAuthUrl(redirectUri?: string): Observable<ApiResponse<OAuthPkceState>> {
-    const params = redirectUri ? `?redirectUri=${encodeURIComponent(redirectUri)}` : '';
-    return this.http.get<ApiResponse<OAuthPkceState>>(`${this.baseUrl}/auth/google/authorize${params}`);
+  getGoogleAuthUrl(redirectUri?: string, returnUrl?: string): Observable<ApiResponse<OAuthPkceState>> {
+    const query = new URLSearchParams();
+    if (redirectUri) query.set('redirectUri', redirectUri);
+    if (returnUrl) query.set('returnUrl', returnUrl);
+    const qs = query.toString();
+    return this.http.get<ApiResponse<OAuthPkceState>>(
+      `${this.baseUrl}/auth/google/authorize${qs ? `?${qs}` : ''}`,
+      { withCredentials: true }
+    );
   }
 
   /** Exchanges PKCE authorization code + verifier for session JWT tokens */
@@ -129,9 +139,8 @@ export class AuthService {
   refreshToken(): Observable<ApiResponse<TokenRefreshResponse>> {
     return this.http.post<ApiResponse<TokenRefreshResponse>>(`${this.baseUrl}/auth/refresh`, {}, { withCredentials: true }).pipe(
       tap(res => {
-        if (res.success && res.data) {
+        if (res.success && res.data?.accessToken) {
           this._accessToken.set(res.data.accessToken);
-          localStorage.setItem('acklet_session_active', '1');
         }
       })
     );
@@ -150,63 +159,58 @@ export class AuthService {
   }
 
   logout(): void {
-    this.http.post(`${this.baseUrl}/auth/logout`, {}, { withCredentials: true }).subscribe();
-    this.clearSession();
-    this.router.navigate(['/auth/login']);
-  }
-
-  private fetchCurrentUser(): Observable<ApiResponse<UserProfile>> {
-    return this.http.get<ApiResponse<UserProfile>>(`${this.baseUrl}/users/me`).pipe(
-      tap(res => {
-        if (res.success && res.data) {
-          this._currentUser.set(res.data);
-        }
-      })
-    );
+    this.http.post(`${this.baseUrl}/auth/logout`, {}, { withCredentials: true }).subscribe({
+      complete: () => {
+        this.clearSession();
+        this.router.navigate(['/auth/login']);
+      },
+      error: () => {
+        this.clearSession();
+        this.router.navigate(['/auth/login']);
+      }
+    });
   }
 
   /** Called by auth interceptor on 401 — clears state without triggering a logout API call. */
   handleExpiredSession(): void {
-    localStorage.removeItem('acklet_session_active');
-    this._currentUser.set(DEFAULT_ACKLET_USER);
+    this._accessToken.set(null);
+    this._currentUser.set(null);
   }
 
-  setSession(authData: LoginResponse, rememberMe = true, provider = 'Google'): void {
-    this._accessToken.set(authData.accessToken);
-    localStorage.setItem('acklet_session_active', '1');
-
-    if (authData.profile) {
-      if (authData.profile.email) localStorage.setItem('acklet_last_login_email', authData.profile.email);
-      if (authData.profile.displayName) localStorage.setItem('acklet_last_login_name', authData.profile.displayName);
-      if (authData.profile.avatarUrl) localStorage.setItem('acklet_last_login_avatar', authData.profile.avatarUrl);
-      localStorage.setItem('acklet_last_login_provider', provider);
-    }
-    if (rememberMe) {
-      const expiry = Date.now() + 7 * 24 * 60 * 60 * 1000; // 7 days
-      localStorage.setItem('acklet_remember_me_expiry', expiry.toString());
-    } else {
-      localStorage.removeItem('acklet_remember_me_expiry');
-    }
-    this._currentUser.set(authData.profile || DEFAULT_ACKLET_USER);
+  setSession(authData: LoginResponse, _rememberMe = true, _provider = 'Google'): void {
+    this._accessToken.set(authData.accessToken || null);
+    this._currentUser.set(authData.profile || null);
     this.syncSvc.onLogin();
   }
 
   getLastLoginInfo(): { email: string | null; name: string | null; avatarUrl: string | null; provider: string | null } {
+    const current = this._currentUser();
+    if (!current) {
+      return { email: null, name: null, avatarUrl: null, provider: null };
+    }
     return {
-      email: localStorage.getItem('acklet_last_login_email') || 'user@acklet.com',
-      name: localStorage.getItem('acklet_last_login_name') || 'Acklet User',
-      avatarUrl: localStorage.getItem('acklet_last_login_avatar'),
-      provider: localStorage.getItem('acklet_last_login_provider') || 'Default'
+      email: current.email,
+      name: current.displayName,
+      avatarUrl: current.avatarUrl || null,
+      provider: current.provider || 'Google'
     };
   }
 
   private clearSession(): void {
     this._accessToken.set(null);
+    this._currentUser.set(null);
+    this.purgeLegacyStorage();
+    this.syncSvc.onLogout();
+  }
+
+  private purgeLegacyStorage(): void {
     localStorage.removeItem('acklet_session_active');
     localStorage.removeItem('acklet_access_token');
     localStorage.removeItem('acklet_refresh_token');
     localStorage.removeItem('acklet_remember_me_expiry');
-    this._currentUser.set(DEFAULT_ACKLET_USER);
-    this.syncSvc.onLogout();
+    localStorage.removeItem('acklet_last_login_email');
+    localStorage.removeItem('acklet_last_login_name');
+    localStorage.removeItem('acklet_last_login_avatar');
+    localStorage.removeItem('acklet_last_login_provider');
   }
 }

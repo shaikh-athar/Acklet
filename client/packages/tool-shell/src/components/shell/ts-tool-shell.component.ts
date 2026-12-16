@@ -12,21 +12,22 @@ import { CommonModule } from '@angular/common';
 import { ToolRegistryItem } from '@acklet/tool-registry';
 import { ToolShellConfig } from '../../models/tool-shell.models';
 import { ResponsiveService } from '../../services/responsive.service';
+import { ToolI18nService } from '../../services/tool-i18n.service';
 import { ToolLayoutComponent } from './ts-shell.component';
 import { ToolAdSlotComponent } from '../ad-slot/tool-ad-slot.component';
 import { ToolInfoTabsComponent, ToolInfoTabId } from '../tool-suite/tool-info-tabs.component';
 
 interface MobileTabOption {
   id: ToolInfoTabId;
-  label: string;
+  labelKey: string;
 }
 
 const TOOL_PAGE_TABS: MobileTabOption[] = [
-  { id: 'tool', label: 'Tool' },
-  { id: 'about', label: 'About' },
-  { id: 'how-to-use', label: 'How to use' },
-  { id: 'faq', label: 'FAQ' },
-  { id: 'related', label: 'Related' }
+  { id: 'tool', labelKey: 'shell.nav.tool' },
+  { id: 'about', labelKey: 'shell.nav.about' },
+  { id: 'how-to-use', labelKey: 'shell.nav.howToUse' },
+  { id: 'faq', labelKey: 'shell.nav.faq' },
+  { id: 'related', labelKey: 'shell.nav.related' }
 ];
 
 @Component({
@@ -49,7 +50,7 @@ const TOOL_PAGE_TABS: MobileTabOption[] = [
       <div class="ts-tool-page-frame" [class.is-full-height-landing]="fullHeightLanding()">
         <!-- Responsive inline tab strip for phone/tablet (hidden when info tabs are disabled or on desktop) -->
         @if (showInfoTabs() && (responsive.isPhone() || responsive.isTabletPortrait())) {
-          <nav class="ts-mobile-tab-bar" role="tablist" aria-label="Tool sections">
+          <nav class="ts-mobile-tab-bar" role="tablist" [attr.aria-label]="i18n.t('shell.topbar.sectionsAria')">
             @for (tab of mobileTabs; track tab.id) {
               <button
                 type="button"
@@ -59,7 +60,7 @@ const TOOL_PAGE_TABS: MobileTabOption[] = [
                 [attr.aria-selected]="activeTab() === tab.id"
                 (click)="onMobileTabSelect(tab.id)"
               >
-                {{ tab.label }}
+                {{ i18n.t(tab.labelKey) }}
               </button>
             }
           </nav>
@@ -259,6 +260,7 @@ const TOOL_PAGE_TABS: MobileTabOption[] = [
 })
 export class ToolShellComponent {
   readonly responsive = inject(ResponsiveService);
+  readonly i18n = inject(ToolI18nService);
 
   readonly tool = input<ToolRegistryItem | null>(null);
   readonly config = input<ToolShellConfig>({});

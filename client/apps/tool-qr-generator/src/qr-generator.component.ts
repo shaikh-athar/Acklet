@@ -72,7 +72,9 @@ import {
   StickyActionBarComponent,
   TsLongPressDirective,
   TsDoubleTapDirective,
-  HapticService
+  HapticService,
+  FeedbackContextService,
+  TsErrorReportLinkComponent
 } from '@acklet/tool-shell';
 import { getToolsHubUrl } from '@acklet/shared';
 import { isLaunchableType } from './utils/launchable.util';
@@ -112,7 +114,8 @@ const ALL_CONTENT_TYPES: Array<{ type: ContentType; label: string; icon: string;
     QrTemporarySettingsComponent,
     QrVerificationPageComponent,
     TsLongPressDirective,
-    TsDoubleTapDirective
+    TsDoubleTapDirective,
+    TsErrorReportLinkComponent
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -1265,6 +1268,9 @@ const ALL_CONTENT_TYPES: Array<{ type: ContentType; label: string; icon: string;
               </button>
             </div>
             <div class="acklet-dialog-footer">
+              @if (alert.type !== 'warning') {
+                <ts-error-report-link errorCode="VALIDATION_FAILED" />
+              }
               <button type="button" class="acklet-dialog-action-btn" (click)="closeAlertDialog()">
                 OK
               </button>
@@ -4054,6 +4060,7 @@ export class QRGeneratorComponent implements OnInit, OnDestroy {
   private readonly haptics = inject(HapticService);
   readonly smartLinkService = inject(SmartLinkService);
   private readonly route = inject(ActivatedRoute, { optional: true });
+  private readonly feedbackCtx = inject(FeedbackContextService, { optional: true });
   readonly hubUrl = getToolsHubUrl();
 
   readonly isMobileFlow = computed(() => this.responsive.isPhone() || this.responsive.isTabletPortrait());
@@ -5358,6 +5365,7 @@ export class QRGeneratorComponent implements OnInit, OnDestroy {
       if (this.smartLinkService.isSmartLink()) {
         this.smartLinkService.markDownloaded();
       }
+      this.feedbackCtx?.triggerSuccessEvent('qr_download_success');
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Download failed.';
       this.error.set(msg);
@@ -5370,6 +5378,7 @@ export class QRGeneratorComponent implements OnInit, OnDestroy {
     try {
       await navigator.clipboard.writeText(payload);
       this.isPayloadCopied.set(true);
+      this.feedbackCtx?.triggerSuccessEvent('qr_copy_success');
       setTimeout(() => this.isPayloadCopied.set(false), 2000);
     } catch { }
   }

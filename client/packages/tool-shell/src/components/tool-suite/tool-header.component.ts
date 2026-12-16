@@ -7,6 +7,7 @@ import {
   HostListener,
   computed,
   effect,
+  inject,
   input,
   output,
   signal,
@@ -17,6 +18,7 @@ import { CommonModule } from '@angular/common';
 import { TsIconComponent } from '../icon/ts-icon.component';
 import { TsAckletLogoComponent } from '../icon/ts-acklet-logo.component';
 import { ToolMappedIconComponent, resolveToolIconEntry } from '@acklet/icons';
+import { ToolI18nService } from '../../services/tool-i18n.service';
 
 export type ToolHeaderTab = 'tool' | 'about' | 'how-to-use' | 'faq' | 'related';
 
@@ -29,7 +31,7 @@ export type ToolHeaderTab = 'tool' | 'about' | 'how-to-use' | 'faq' | 'related';
     <header class="tool-header-bar">
       <!-- Left: Breadcrumb -->
       <div class="tool-breadcrumb">
-        <a href="/" class="crumb-brand" aria-label="Acklet Home">
+        <a href="/" class="crumb-brand" [attr.aria-label]="i18n.t('shell.topbar.hubLabel')">
           <ts-acklet-logo [size]="18" class="crumb-icon" />
           <span class="crumb-brand-text">Acklet</span>
         </a>
@@ -42,7 +44,7 @@ export type ToolHeaderTab = 'tool' | 'about' | 'how-to-use' | 'faq' | 'related';
           @if (resolvedToolIconId(); as iconId) {
             <app-tool-mapped-icon [toolId]="iconId" [size]="17" [active]="toolHovered()" class="crumb-tool-icon" />
           }
-          <span class="crumb-tool-name">{{ toolName() }}</span>
+          <span class="crumb-tool-name">{{ resolvedDisplayName() }}</span>
         </span>
       </div>
 
@@ -51,7 +53,7 @@ export type ToolHeaderTab = 'tool' | 'about' | 'how-to-use' | 'faq' | 'related';
         #navTrack
         class="tool-nav-tabs"
         [class.has-pill]="isPillReady()"
-        aria-label="Tool sections"
+        [attr.aria-label]="i18n.t('shell.topbar.sectionsAria')"
       >
         <div
           class="nav-tab-active-pill"
@@ -60,7 +62,7 @@ export type ToolHeaderTab = 'tool' | 'about' | 'how-to-use' | 'faq' | 'related';
           [style.width.px]="pillWidth()"
           aria-hidden="true"
         ></div>
-        @for (tab of tabs; track tab.id) {
+        @for (tab of tabs(); track tab.id) {
           <button
             #navTabBtns
             type="button"
@@ -80,11 +82,11 @@ export type ToolHeaderTab = 'tool' | 'about' | 'how-to-use' | 'faq' | 'related';
           type="button"
           class="header-action-btn btn-share"
           (click)="shareClicked.emit()"
-          title="Share tool"
-          aria-label="Share tool"
+          [title]="i18n.t('shell.toolHeader.shareTitle')"
+          [attr.aria-label]="i18n.t('shell.toolHeader.shareTitle')"
         >
           <ts-icon name="share-2" [size]="15" />
-          <span class="action-label hide-xs">Share</span>
+          <span class="action-label hide-xs">{{ i18n.t('shell.drawer.shareTitle') }}</span>
         </button>
 
         <button
@@ -92,7 +94,7 @@ export type ToolHeaderTab = 'tool' | 'about' | 'how-to-use' | 'faq' | 'related';
           class="header-action-btn btn-save"
           [class.is-saved]="isSaved()"
           (click)="saveToggled.emit(!isSaved())"
-          [title]="isSaved() ? 'Saved to Favorites' : 'Save tool to favorites'"
+          [title]="isSaved() ? i18n.t('shell.toolHeader.savedFavTitle') : i18n.t('shell.toolHeader.saveFavTitle')"
           [attr.aria-label]="isSaved() ? 'Saved to Favorites' : 'Save tool'"
         >
           <ts-icon [name]="isSaved() ? 'star' : 'star'" [size]="15" [class.is-filled]="isSaved()" />
@@ -379,10 +381,19 @@ export type ToolHeaderTab = 'tool' | 'about' | 'how-to-use' | 'faq' | 'related';
   `]
 })
 export class ToolHeaderComponent implements AfterViewInit {
+  readonly i18n = inject(ToolI18nService);
   readonly toolName = input.required<string>();
   readonly toolId = input<string | null>(null);
   readonly activeTab = input<ToolHeaderTab>('tool');
   readonly toolHovered = signal<boolean>(false);
+  readonly resolvedDisplayName = computed<string>(() => {
+    this.i18n.locale();
+    const id = this.toolId();
+    if (id && this.i18n.hasKey(`tools.${id}.name`)) {
+      return this.i18n.t(`tools.${id}.name`);
+    }
+    return this.toolName();
+  });
   readonly resolvedToolIconId = computed<string>(() => {
     const id = this.toolId();
     if (id && resolveToolIconEntry(id)) return id;
@@ -404,17 +415,21 @@ export class ToolHeaderComponent implements AfterViewInit {
   readonly isPillReady = signal<boolean>(false);
   readonly pillTransform = computed<string>(() => `translate3d(${this.pillX()}px, 0, 0)`);
 
-  readonly tabs: Array<{ id: ToolHeaderTab; label: string }> = [
-    { id: 'tool', label: 'Tool' },
-    { id: 'about', label: 'About' },
-    { id: 'how-to-use', label: 'How to use' },
-    { id: 'faq', label: 'FAQ' },
-    { id: 'related', label: 'Related' }
-  ];
+  readonly tabs = computed<Array<{ id: ToolHeaderTab; label: string }>>(() => {
+    this.i18n.locale();
+    return [
+      { id: 'tool', label: this.i18n.t('shell.nav.tool') },
+      { id: 'about', label: this.i18n.t('shell.nav.about') },
+      { id: 'how-to-use', label: this.i18n.t('shell.nav.howToUse') },
+      { id: 'faq', label: this.i18n.t('shell.nav.faq') },
+      { id: 'related', label: this.i18n.t('shell.nav.related') }
+    ];
+  });
 
   constructor() {
     effect(() => {
       void this.activeTab();
+      void this.tabs();
       queueMicrotask(() => this.updateActivePill());
     });
   }
@@ -429,7 +444,7 @@ export class ToolHeaderComponent implements AfterViewInit {
   }
 
   private updateActivePill(): void {
-    const idx = this.tabs.findIndex((t) => t.id === this.activeTab());
+    const idx = this.tabs().findIndex((t) => t.id === this.activeTab());
     const btns = this.navTabBtns();
     const activeEl = idx >= 0 ? btns[idx]?.nativeElement : undefined;
     if (!activeEl || activeEl.offsetWidth === 0) return;

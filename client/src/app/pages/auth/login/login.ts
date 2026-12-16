@@ -1,8 +1,9 @@
 // client/src/app/pages/auth/login/login.ts
-import { Component, inject, signal, OnInit, OnDestroy, AfterViewInit } from '@angular/core';
-import { Router } from '@angular/router';
+import { Component, inject, signal, OnInit } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { buildToolsReturnUrl, validateReturnUrl } from '@acklet/shared';
 import { IconComponent } from '../../../shared/components/icon/icon';
 import { ViewportDirective } from '../../../shared/viewport/viewport.directive';
 import { MagneticDirective } from '../../../shared/directives/magnetic.directive';
@@ -415,10 +416,11 @@ import { FeatureService } from '../../../core/services/feature.service';
     .hidden { display: none; }
   `],
 })
-export class LoginComponent implements OnInit, AfterViewInit, OnDestroy {
+export class LoginComponent implements OnInit {
   private readonly authSvc = inject(AuthService);
   private readonly toastSvc = inject(ToastService);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
   readonly featureSvc = inject(FeatureService);
 
   readonly isVerifying = signal(false);
@@ -428,35 +430,34 @@ export class LoginComponent implements OnInit, AfterViewInit, OnDestroy {
   readonly lastLoginProvider = signal<string | null>(null);
   rememberMe = true;
   private entrancePlayed = false;
+  private returnUrl = '/';
+  private authSource: 'tools' | 'portal' = 'portal';
 
   toggleRememberMe(): void {
     this.rememberMe = !this.rememberMe;
   }
 
   ngOnInit(): void {
-    const lastInfo = this.authSvc.getLastLoginInfo();
-    if (lastInfo.email) {
-      this.lastLoginEmail.set(lastInfo.email);
-      this.lastLoginName.set(lastInfo.name);
-      this.lastLoginAvatar.set(lastInfo.avatarUrl);
-      this.lastLoginProvider.set(lastInfo.provider || 'Google');
-    }
-    console.log('[Acklet Auth] OnInit: Starting Google OAuth script initialization...');
-    this.loadGoogleScript();
-  }
+    const params = this.route.snapshot.queryParams;
+    this.authSource = params['source'] === 'tools' ? 'tools' : 'portal';
+    this.returnUrl = params['returnUrl'] ? validateReturnUrl(String(params['returnUrl'])) : '/';
 
-  ngAfterViewInit(): void {
-    if ((window as any).google?.accounts?.id) {
-      console.log('[Acklet Auth] Google Identity Services script already loaded on navigation. Initializing...');
-      this.initializeGoogleSignIn();
+    if (this.authSource === 'tools') {
+      // Tools sign-in runs a single full-page OAuth redirect and returns back to the validated returnUrl.
+      this.isVerifying.set(true);
+      this.authSvc.checkSession().subscribe({
+        next: res => {
+          if (res.success && res.data?.authenticated) {
+            window.location.assign(buildToolsReturnUrl(this.returnUrl));
+            return;
+          }
+          this.executePkceRedirect();
+        },
+        error: () => {
+          this.executePkceRedirect();
+        }
+      });
     }
-  }
-
-  ngOnDestroy(): void {
-    try {
-      console.log('[Acklet Auth] OnDestroy: Canceling active Google One Tap prompt...');
-      (window as any).google?.accounts?.id?.cancel();
-    } catch (e) {}
   }
 
   playEntrance(): void {
@@ -471,188 +472,49 @@ export class LoginComponent implements OnInit, AfterViewInit, OnDestroy {
     }
   }
 
-  /**
-   * One-click direct authentication handler when clicking "Continue as <Email>".
-   * Performs silent token refresh / session check to skip Google Popup if valid session exists.
-   */
   loginWithReturningAccount(): void {
-    const existingToken = this.authSvc.getAccessToken();
-    const refreshTokenStr = localStorage.getItem('acklet_refresh_token');
-
-    this.isVerifying.set(true);
-
-    if (existingToken || refreshTokenStr) {
-      this.authSvc.refreshToken().subscribe({
-        next: (res) => {
-          if (res.success && res.data) {
-            this.isVerifying.set(false);
-            this.toastSvc.success('Welcome Back!', `Logged in as ${this.lastLoginName() || this.lastLoginEmail()}`);
-            this.router.navigate(['/workspace']);
-          } else {
-            this.loginWithGooglePkce();
-          }
-        },
-        error: () => {
-          // Token expired or invalid -> Fallback to Google OAuth popup
-          this.loginWithGooglePkce();
-        }
-      });
-    } else {
-      // No stored token -> Trigger Google OAuth popup
-      this.loginWithGooglePkce();
-    }
+    this.executePkceRedirect();
   }
 
   /**
-   * Primary authentication handler: Triggers Google OAuth 2.0 Code Flow via Popup.
-   * This uses UX mode 'popup' so no redirect_uri registration error occurs in Google Console.
+   * Primary authentication handler: Initiates full-page Google OAuth 2.0 PKCE redirect flow.
    */
   loginWithGooglePkce(): void {
-    const google = (window as any).google;
-    if (google?.accounts?.oauth2) {
-      console.log('[Acklet Auth] Initiating Google OAuth 2.0 Code Flow via Popup...');
-      this.isVerifying.set(true);
-
-      const client = google.accounts.oauth2.initCodeClient({
-        client_id: '520922697605-2tv7jmaqd57ru0ug6fdpsrbfvmqora3q.apps.googleusercontent.com',
-        scope: 'openid profile email',
-        ux_mode: 'popup',
-        callback: (response: any) => {
-          if (response.code) {
-            console.log('[Acklet Auth] Received OAuth code from Google popup. Sending to server for exchange...');
-            this.authSvc.exchangeGoogleCode(response.code, '', undefined, this.rememberMe).subscribe({
-              next: res => {
-                this.isVerifying.set(false);
-                if (res.success && res.data) {
-                  if (res.data.isNewUser) {
-                    this.toastSvc.success('Welcome to Acklet!', 'Please configure your preferences.');
-                    this.router.navigate(['/auth/onboarding'], { queryParams: { mandatory: 'true' } });
-                  } else {
-                    this.toastSvc.success('Welcome Back!', 'Successfully authenticated with Google.');
-                    this.router.navigate(['/workspace']);
-                  }
-                } else {
-                  this.toastSvc.error('Authentication Failed', res.message || 'Verification rejected by server.');
-                }
-              },
-              error: err => {
-                this.isVerifying.set(false);
-                console.error('[Acklet Auth] Code exchange error:', err);
-                this.toastSvc.error('OAuth Error', err?.error?.message || 'Failed to verify authorization code.');
-              }
-            });
-          } else {
-            this.isVerifying.set(false);
-            if (response.error !== 'popup_closed_by_user') {
-              this.toastSvc.error('Google Sign-In Error', response.error_description || 'Authorization failed.');
-            }
-          }
-        },
-        error_callback: (err: any) => {
-          this.isVerifying.set(false);
-          console.error('[Acklet Auth] OAuth popup error:', err);
-          this.toastSvc.error('Google Sign-In Error', 'OAuth popup encountered an error.');
-        }
-      });
-
-      client.requestCode();
-    } else {
-      this.executePkceRedirect();
-    }
+    this.executePkceRedirect();
   }
 
   private executePkceRedirect(): void {
-    console.log('[Acklet Auth] Initiating Google OAuth 2.0 PKCE Authorization flow...');
     this.isVerifying.set(true);
     const redirectUri = window.location.origin + '/auth/callback';
 
-    this.authSvc.getGoogleAuthUrl(redirectUri).subscribe({
+    sessionStorage.setItem('acklet_oauth_return_url', this.returnUrl);
+    sessionStorage.setItem('acklet_oauth_source', this.authSource);
+
+    this.authSvc.getGoogleAuthUrl(redirectUri, this.returnUrl).subscribe({
       next: res => {
         if (res.success && res.data) {
           sessionStorage.setItem('acklet_oauth_state', res.data.state);
           sessionStorage.setItem('acklet_code_verifier', res.data.codeVerifier);
-          console.log('[Acklet Auth] PKCE State & Verifier saved to sessionStorage. Redirecting to Google OAuth endpoint...');
+          if (res.data.safeReturnUrl) {
+            sessionStorage.setItem('acklet_oauth_return_url', validateReturnUrl(res.data.safeReturnUrl));
+          }
           window.location.href = res.data.authUrl;
         } else {
           this.isVerifying.set(false);
-          this.toastSvc.error('OAuth Error', 'Failed to generate OAuth PKCE authorization parameters.');
-        }
-      },
-      error: err => {
-        this.isVerifying.set(false);
-        console.error('[Acklet Auth] Failed to initiate PKCE OAuth flow:', err);
-        this.toastSvc.error('OAuth Connection Error', 'Unable to reach backend OAuth gateway.');
-      }
-    });
-  }
-
-  private loadGoogleScript(): void {
-    if (document.getElementById('google-gsi-client')) {
-      return;
-    }
-    const script = document.createElement('script');
-    script.src = 'https://accounts.google.com/gsi/client';
-    script.id = 'google-gsi-client';
-    script.async = true;
-    script.defer = true;
-    script.onload = () => {
-      this.initializeGoogleSignIn();
-    };
-    script.onerror = () => {
-      console.warn('[Acklet Auth] Google GIS client script failed to load. Falling back to PKCE flow.');
-    };
-    document.head.appendChild(script);
-  }
-
-  private initializeGoogleSignIn(): void {
-    const google = (window as any).google;
-    if (!google?.accounts?.id) return;
-
-    google.accounts.id.initialize({
-      client_id: '520922697605-2tv7jmaqd57ru0ug6fdpsrbfvmqora3q.apps.googleusercontent.com',
-      callback: (response: any) => {
-        this.handleGoogleCredential(response.credential);
-      },
-      auto_select: false,
-      itp_support: true
-    });
-
-    const buttonWrapper = document.getElementById('google-btn-container');
-    if (buttonWrapper) {
-      google.accounts.id.renderButton(buttonWrapper, {
-        theme: 'outline',
-        size: 'large',
-        width: 320,
-        shape: 'pill',
-        text: 'continue_with'
-      });
-      buttonWrapper.classList.remove('hidden');
-    }
-  }
-
-  private handleGoogleCredential(credential: string): void {
-    if (!credential) return;
-
-    this.isVerifying.set(true);
-    this.authSvc.loginWithGoogle(credential).subscribe({
-      next: res => {
-        this.isVerifying.set(false);
-        if (res.success && res.data) {
-          if (res.data.isNewUser) {
-            this.toastSvc.success('Welcome to Acklet!', 'Please configure your preferences to continue.');
-            this.router.navigate(['/auth/onboarding'], { queryParams: { mandatory: 'true' } });
+          if (this.authSource === 'tools') {
+            window.location.assign(buildToolsReturnUrl(this.returnUrl, 'failed'));
           } else {
-            this.toastSvc.success('Successfully Authenticated', 'Welcome back to Acklet!');
-            this.router.navigate(['/workspace']);
+            this.toastSvc.error('OAuth Error', 'Failed to generate OAuth PKCE authorization parameters.');
           }
-        } else {
-          this.toastSvc.error('Authentication Failed', res.message || 'Verification rejected by server.');
         }
       },
-      error: err => {
+      error: () => {
         this.isVerifying.set(false);
-        const errorMsg = err?.error?.message || 'Verification request failed. Please try again.';
-        this.toastSvc.error('OAuth Validation Error', errorMsg);
+        if (this.authSource === 'tools') {
+          window.location.assign(buildToolsReturnUrl(this.returnUrl, 'failed'));
+        } else {
+          this.toastSvc.error('OAuth Connection Error', 'Unable to reach backend OAuth gateway.');
+        }
       }
     });
   }

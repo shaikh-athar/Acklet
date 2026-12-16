@@ -4,7 +4,7 @@ import { catchError, throwError, switchMap } from 'rxjs';
 import { ToastService } from '../services/toast.service';
 import { AuthService } from '../services/auth.service';
 
-const PUBLIC_PATTERNS = ['/auth/login', '/auth/google', '/auth/refresh', '/.well-known/jwks.json'];
+const PUBLIC_PATTERNS = ['/auth/login', '/auth/google', '/auth/refresh', '/auth/session', '/auth/logout', '/.well-known/jwks.json'];
 
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const toastSvc = inject(ToastService);

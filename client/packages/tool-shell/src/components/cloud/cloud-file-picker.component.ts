@@ -34,6 +34,7 @@ import {
 import { TsIconComponent } from '../icon/ts-icon.component';
 import { CLOUD_BRAND_ICONS } from '../icon/cloud-brand-icons';
 import { HlmButton } from '../../helm/button/hlm-button';
+import { ToolI18nService } from '../../services/tool-i18n.service';
 
 let nextPickerInstanceId = 0;
 
@@ -74,7 +75,7 @@ let nextPickerInstanceId = 0;
               <div class="cfp-title-stack">
                 <h2 [id]="titleId" class="cfp-title">{{ effectiveTitle() }}</h2>
                 <p class="cfp-provider-sub">
-                  {{ providerLabel() }} · {{ (!accountStepOpen() && activeAccount()?.email) ? activeAccount()?.email : (mode() === 'export' ? 'Export destination' : 'Select files') }}
+                  {{ providerLabel() }} · {{ (!accountStepOpen() && activeAccount()?.email) ? activeAccount()?.email : (mode() === 'export' ? i18n.t('shell.cloud.exportDestination') : i18n.t('shell.cloud.selectFiles')) }}
                 </p>
               </div>
             </div>
@@ -83,7 +84,7 @@ let nextPickerInstanceId = 0;
               <button
                 type="button"
                 class="cfp-close-btn"
-                [attr.aria-label]="'Close ' + providerLabel() + ' picker'"
+                [attr.aria-label]="i18n.t('shell.cloud.closePickerAria', { provider: providerLabel() })"
                 (click)="onCancel()"
               >
                 <ts-icon name="x" [size]="18" />
@@ -119,7 +120,7 @@ let nextPickerInstanceId = 0;
                       variant="outline"
                       (click)="onRetry()"
                     >
-                      <span>Try again</span>
+                      <span>{{ i18n.t('shell.cloud.tryAgain') }}</span>
                     </button>
                   }
                 </div>
@@ -130,8 +131,8 @@ let nextPickerInstanceId = 0;
             @if (provider() === 'onedrive' && !oneDrive.isConfigured()) {
               <div class="cfp-connect-card">
                 <div class="cfp-connect-copy">
-                  <h3>Microsoft OneDrive setup required</h3>
-                  <p>OneDrive integration is isolated and stays disabled until ONEDRIVE_CLIENT_ID and ONEDRIVE_CLIENT_SECRET are configured on the backend.</p>
+                  <h3>{{ i18n.t('shell.cloud.oneDriveSetupTitle') }}</h3>
+                  <p>{{ i18n.t('shell.cloud.oneDriveSetupCopy') }}</p>
                 </div>
               </div>
             } @else if (showFirstUseConnectCard()) {
@@ -139,10 +140,8 @@ let nextPickerInstanceId = 0;
               <div class="cfp-connect-card">
                 @if (provider() === 'dropbox') {
                   <div class="cfp-connect-copy">
-                    <h3>Connect Dropbox</h3>
-                    <p>
-                      Sign in with your Dropbox account to import files or save exports directly.
-                    </p>
+                    <h3>{{ i18n.t('shell.cloud.connectDropboxTitle') }}</h3>
+                    <p>{{ i18n.t('shell.cloud.connectDropboxCopy') }}</p>
                   </div>
                   <button
                     type="button"
@@ -152,14 +151,12 @@ let nextPickerInstanceId = 0;
                     (click)="onConnectPrimary()"
                   >
                     <ts-icon name="external-link" [size]="16" />
-                    <span>{{ isConfigured() ? 'Connect Dropbox' : 'Dropbox Setup Required' }}</span>
+                    <span>{{ isConfigured() ? i18n.t('shell.cloud.connectDropboxTitle') : i18n.t('shell.cloud.dropboxSetupRequired') }}</span>
                   </button>
                 } @else if (provider() === 'onedrive') {
                   <div class="cfp-connect-copy">
-                    <h3>Connect Microsoft OneDrive</h3>
-                    <p>
-                      Authorize your Microsoft account using least-privilege OneDrive permissions.
-                    </p>
+                    <h3>{{ i18n.t('shell.cloud.connectOneDriveTitle') }}</h3>
+                    <p>{{ i18n.t('shell.cloud.connectOneDriveCopy') }}</p>
                   </div>
                   <button
                     type="button"
@@ -168,14 +165,12 @@ let nextPickerInstanceId = 0;
                     (click)="onConnectPrimary()"
                   >
                     <ts-icon name="external-link" [size]="16" />
-                    <span>Connect OneDrive</span>
+                    <span>{{ i18n.t('shell.cloud.connectOneDriveBtn') }}</span>
                   </button>
                 } @else {
                   <div class="cfp-connect-copy">
-                    <h3>Connect Google Drive</h3>
-                    <p>
-                      Authorize your Google account to open the Google Picker or save exports (drive.file access only).
-                    </p>
+                    <h3>{{ i18n.t('shell.cloud.connectGoogleTitle') }}</h3>
+                    <p>{{ i18n.t('shell.cloud.connectGoogleCopy') }}</p>
                   </div>
                   <div class="cfp-connect-actions">
                     <button
@@ -186,7 +181,7 @@ let nextPickerInstanceId = 0;
                       (click)="onConnectPrimary()"
                     >
                       <ts-icon name="external-link" [size]="16" />
-                      <span>{{ isConfigured() ? 'Connect Google account' : 'Google Drive Setup Required' }}</span>
+                      <span>{{ isConfigured() ? i18n.t('shell.cloud.connectGoogleBtn') : i18n.t('shell.cloud.googleSetupRequired') }}</span>
                     </button>
                   </div>
                 }
@@ -197,7 +192,7 @@ let nextPickerInstanceId = 0;
                 <div class="cfp-success-icon">
                   <ts-icon name="check-circle" [size]="30" />
                 </div>
-                <h3>Saved to {{ providerLabel() }}</h3>
+                <h3>{{ i18n.t('shell.cloud.savedToProvider', { provider: providerLabel() }) }}</h3>
                 <div class="cfp-saved-list">
                   @for (item of success.uploaded; track item.id) {
                     <span class="cfp-saved-path">{{ item.pathDisplay }}</span>
@@ -213,11 +208,11 @@ let nextPickerInstanceId = 0;
                       class="cfp-primary-btn"
                     >
                       <ts-icon name="external-link" [size]="15" />
-                      <span>Open in {{ providerLabel() }}</span>
+                      <span>{{ i18n.t('shell.cloud.openInProvider', { provider: providerLabel() }) }}</span>
                     </a>
                   }
                   <button type="button" hlmBtn variant="outline" (click)="onCancel()">
-                    Done
+                    {{ i18n.t('shell.cloud.done') }}
                   </button>
                 </div>
               </div>
@@ -225,14 +220,14 @@ let nextPickerInstanceId = 0;
               <!-- Unified Pre-Picker / Pre-Export Account Management Step -->
               <div class="cfp-google-picker-view">
                 <div class="cfp-picker-accounts-head">
-                  <span>Choose a {{ providerLabel() }} account</span>
+                  <span>{{ i18n.t('shell.cloud.chooseAccount', { provider: providerLabel() }) }}</span>
                   <button
                     type="button"
                     class="cfp-link-btn"
                     [disabled]="googleDrive.isLaunchingPicker() || isTransferring()"
                     (click)="onAddAnotherAccount()"
                   >
-                    + Add account
+                    {{ i18n.t('shell.cloud.addAccount') }}
                   </button>
                 </div>
 
@@ -259,9 +254,9 @@ let nextPickerInstanceId = 0;
                           <span class="cfp-menu-name">
                             {{ acc.displayName || acc.name || acc.email }}
                             @if (acc.status === 'CONNECTED' && acc.id === activeAccount()?.id) {
-                              <span class="cfp-pill">Active</span>
+                              <span class="cfp-pill">{{ i18n.t('shell.drawer.active') }}</span>
                             } @else if (acc.status !== 'CONNECTED') {
-                              <span class="cfp-pill is-warn">{{ acc.status === 'EXPIRED' ? 'Expired' : 'Reconnect required' }}</span>
+                              <span class="cfp-pill is-warn">{{ acc.status === 'EXPIRED' ? i18n.t('shell.cloud.expired') : i18n.t('shell.cloud.reconnectRequired') }}</span>
                             }
                           </span>
                           <span class="cfp-menu-email">{{ acc.email }}</span>
@@ -278,7 +273,7 @@ let nextPickerInstanceId = 0;
                             [disabled]="googleDrive.isLaunchingPicker() || isTransferring()"
                             (click)="onChooseAccountAndProceed(acc)"
                           >
-                            {{ mode() === 'export' ? 'Continue' : 'Open' }}
+                            {{ mode() === 'export' ? i18n.t('shell.feedback.continue') : i18n.t('shell.drawer.openCue') }}
                           </button>
                         } @else {
                           <button
@@ -288,14 +283,14 @@ let nextPickerInstanceId = 0;
                             variant="outline"
                             (click)="onReconnectAccount(acc.id)"
                           >
-                            Reconnect
+                            {{ i18n.t('shell.cloud.reconnect') }}
                           </button>
                         }
                         <button
                           type="button"
                           class="cfp-remove-icon-btn"
-                          [title]="'Remove ' + acc.email"
-                          [attr.aria-label]="'Remove ' + acc.email"
+                          [title]="i18n.t('shell.cloud.removeAccount', { email: acc.email })"
+                          [attr.aria-label]="i18n.t('shell.cloud.removeAccount', { email: acc.email })"
                           (click)="onDisconnectAccount(acc.id)"
                         >
                           <ts-icon name="trash-2" [size]="15" />
@@ -309,7 +304,7 @@ let nextPickerInstanceId = 0;
                   <div class="cfp-filter-note" aria-live="polite">
                     <span class="cfp-spinner" aria-hidden="true"></span>
                     <span>
-                      {{ googleDrive.isTransferring() ? 'Importing selected files...' : 'Opening Google Picker...' }}
+                      {{ googleDrive.isTransferring() ? i18n.t('shell.cloud.importingSelected') : i18n.t('shell.cloud.openingGooglePicker') }}
                     </span>
                   </div>
                 }
@@ -320,12 +315,12 @@ let nextPickerInstanceId = 0;
                 @if (activeAccount(); as selectedGoogle) {
                   <div class="cfp-dest-chip">
                     <ts-icon name="user" [size]="14" />
-                    <span>Saving to: <strong>{{ selectedGoogle.email }}</strong></span>
-                    <button type="button" class="cfp-dest-reset" (click)="openAccountStep()">Switch account</button>
+                    <span>{{ i18n.t('shell.cloud.savingTo') }} <strong>{{ selectedGoogle.email }}</strong></span>
+                    <button type="button" class="cfp-dest-reset" (click)="openAccountStep()">{{ i18n.t('shell.cloud.switchAccount') }}</button>
                   </div>
                 }
                 <div class="cfp-field">
-                  <label [for]="exportFolderIdInput">Destination folder</label>
+                  <label [for]="exportFolderIdInput">{{ i18n.t('shell.cloud.destinationFolder') }}</label>
                   <input
                     [id]="exportFolderIdInput"
                     type="text"
@@ -336,7 +331,7 @@ let nextPickerInstanceId = 0;
                 </div>
                 @if (exportFileCount() === 1) {
                   <div class="cfp-field">
-                    <label [for]="exportFileNameInput">File name</label>
+                    <label [for]="exportFileNameInput">{{ i18n.t('shell.cloud.fileName') }}</label>
                     <input
                       [id]="exportFileNameInput"
                       type="text"
@@ -347,7 +342,7 @@ let nextPickerInstanceId = 0;
                   </div>
                 } @else {
                   <p class="cfp-batch-note">
-                    Uploading {{ exportFileCount() }} files to {{ currentExportDestinationLabel() }}
+                    {{ i18n.t('shell.cloud.uploadingFilesNote', { count: exportFileCount(), destination: currentExportDestinationLabel() }) }}
                   </p>
                 }
               </div>
@@ -359,15 +354,15 @@ let nextPickerInstanceId = 0;
                     <button
                       type="button"
                       class="cfp-back-btn"
-                      aria-label="Back to parent folder"
-                      title="Back"
+                      [attr.aria-label]="i18n.t('shell.cloud.backParentAria')"
+                      [title]="i18n.t('shell.drawer.back')"
                       (click)="onNavigateBack()"
                     >
                       <ts-icon name="arrow-left" [size]="14" aria-hidden="true" />
-                      <span>Back</span>
+                      <span>{{ i18n.t('shell.drawer.back') }}</span>
                     </button>
                   }
-                  <nav class="cfp-breadcrumbs" aria-label="Folder navigation">
+                  <nav class="cfp-breadcrumbs" [attr.aria-label]="i18n.t('shell.cloud.folderNavAria')">
                     @for (crumb of breadcrumbs(); track crumb.id) {
                       @if (!$first) {
                         <span class="cfp-crumb-sep" aria-hidden="true">/</span>
@@ -387,7 +382,7 @@ let nextPickerInstanceId = 0;
 
                 <div class="cfp-search-wrap">
                   <label [for]="searchInputId" class="visually-hidden">
-                    Search files in {{ providerLabel() }}
+                    {{ i18n.t('shell.cloud.searchFilesInAria', { provider: providerLabel() }) }}
                   </label>
                   <ts-icon name="search" [size]="14" class="cfp-search-icon" aria-hidden="true" />
                   <input
@@ -395,7 +390,7 @@ let nextPickerInstanceId = 0;
                     [id]="searchInputId"
                     type="search"
                     class="cfp-search-input"
-                    [placeholder]="'Search ' + providerLabel() + '...'"
+                    [placeholder]="i18n.t('shell.cloud.searchPlaceholder', { provider: providerLabel() })"
                     [value]="searchQuery()"
                     (input)="onSearchInput($event)"
                     (keydown.enter)="onSearchSubmit()"
@@ -404,7 +399,7 @@ let nextPickerInstanceId = 0;
                     <button
                       type="button"
                       class="cfp-clear-search"
-                      aria-label="Clear search"
+                      [attr.aria-label]="i18n.t('shell.hub.clearSearch')"
                       (click)="onClearSearch()"
                     >
                       <ts-icon name="x" [size]="13" />
@@ -418,7 +413,7 @@ let nextPickerInstanceId = 0;
                 #listContainerEl
                 class="cfp-list"
                 role="listbox"
-                [attr.aria-label]="providerLabel() + ' files and folders'"
+                [attr.aria-label]="i18n.t('shell.cloud.filesAndFoldersAria', { provider: providerLabel() })"
                 [attr.aria-multiselectable]="mode() === 'import' && multiple()"
                 [attr.aria-busy]="isLoadingList()"
                 (keydown)="onListKeyDown($event)"
@@ -426,20 +421,20 @@ let nextPickerInstanceId = 0;
                 @if (isLoadingList()) {
                   <div class="cfp-state-box">
                     <span class="cfp-spinner" aria-hidden="true"></span>
-                    <span>Loading {{ providerLabel() }} files...</span>
+                    <span>{{ i18n.t('shell.cloud.loadingFiles', { provider: providerLabel() }) }}</span>
                   </div>
                 } @else if (visibleEntries().length === 0) {
                   <div class="cfp-state-box">
                     <ts-icon name="folder" [size]="24" aria-hidden="true" />
                     @if (searchQuery()) {
-                      <span>No files match "{{ searchQuery() }}".</span>
+                      <span>{{ i18n.t('shell.cloud.noFilesMatch', { query: searchQuery() }) }}</span>
                       <button type="button" hlmBtn size="sm" variant="outline" (click)="onClearSearch()">
-                        Clear search
+                        {{ i18n.t('shell.hub.clearSearch') }}
                       </button>
                     } @else if (entries().length > 0 && mode() === 'import') {
-                      <span>No matching files in this folder.</span>
+                      <span>{{ i18n.t('shell.cloud.noMatchingFiles') }}</span>
                     } @else {
-                      <span>This folder is empty.</span>
+                      <span>{{ i18n.t('shell.cloud.emptyFolder') }}</span>
                     }
                   </div>
                 } @else {
@@ -465,7 +460,7 @@ let nextPickerInstanceId = 0;
                       <span class="cfp-row-name">{{ entry.name }}</span>
                       <span class="cfp-row-meta">
                         <span class="cfp-row-size">
-                          {{ entry.isFolder ? 'Folder' : (entry.size > 0 ? formatSize(entry.size) : '—') }}
+                          {{ entry.isFolder ? i18n.t('shell.cloud.folder') : (entry.size > 0 ? formatSize(entry.size) : '—') }}
                         </span>
                         <span class="cfp-row-date">
                           {{ formatModified(entry.modifiedTime) }}
@@ -484,7 +479,7 @@ let nextPickerInstanceId = 0;
                         [disabled]="isLoadingMore()"
                         (click)="onLoadMore()"
                       >
-                        <span>{{ isLoadingMore() ? 'Loading more...' : 'Load more files' }}</span>
+                        <span>{{ isLoadingMore() ? i18n.t('shell.cloud.loadingMore') : i18n.t('shell.cloud.loadMoreFiles') }}</span>
                       </button>
                     </div>
                   }
@@ -495,7 +490,7 @@ let nextPickerInstanceId = 0;
               @if (mode() === 'export') {
                 <div class="cfp-export-fields">
                   <div class="cfp-field">
-                    <label [for]="exportFolderIdInput">Destination folder</label>
+                    <label [for]="exportFolderIdInput">{{ i18n.t('shell.cloud.destinationFolder') }}</label>
                     <input
                       [id]="exportFolderIdInput"
                       type="text"
@@ -506,7 +501,7 @@ let nextPickerInstanceId = 0;
                   </div>
                   @if (exportFileCount() === 1) {
                     <div class="cfp-field">
-                      <label [for]="exportFileNameInput">File name</label>
+                      <label [for]="exportFileNameInput">{{ i18n.t('shell.cloud.fileName') }}</label>
                       <input
                         [id]="exportFileNameInput"
                         type="text"
@@ -517,7 +512,7 @@ let nextPickerInstanceId = 0;
                     </div>
                   } @else {
                     <p class="cfp-batch-note">
-                      Uploading {{ exportFileCount() }} files to {{ currentExportDestinationLabel() }}
+                      {{ i18n.t('shell.cloud.uploadingFilesNote', { count: exportFileCount(), destination: currentExportDestinationLabel() }) }}
                     </p>
                   }
                 </div>
@@ -530,15 +525,15 @@ let nextPickerInstanceId = 0;
             <footer class="cfp-footer">
               <div class="cfp-footer-meta">
                 @if (accountStepOpen() && providerAccounts().length > 0) {
-                  <span>Select an account, add a new one, or remove existing access</span>
+                  <span>{{ i18n.t('shell.cloud.accountStepHint') }}</span>
                 } @else if (isConnected() && mode() === 'import' && provider() !== 'google') {
                   @if (selectedCount() > 0) {
-                    <span>{{ selectedCount() }} {{ selectedCount() === 1 ? 'file' : 'files' }} selected</span>
+                    <span>{{ i18n.plural(selectedCount(), 'shell.cloud.filesSelectedPlural') }}</span>
                   } @else {
-                    <span>Select {{ multiple() ? 'one or more files' : 'a file' }} to import</span>
+                    <span>{{ multiple() ? i18n.t('shell.cloud.selectMultipleFilesPrompt') : i18n.t('shell.cloud.selectSingleFilePrompt') }}</span>
                   }
                 } @else if (isConnected() && mode() === 'export') {
-                  <span>Destination: {{ currentExportDestinationLabel() }}</span>
+                  <span>{{ i18n.t('shell.cloud.destinationLabel', { destination: currentExportDestinationLabel() }) }}</span>
                 }
               </div>
 
@@ -551,7 +546,7 @@ let nextPickerInstanceId = 0;
                     [disabled]="isTransferring() || googleDrive.isLaunchingPicker()"
                     (click)="openAccountStep()"
                   >
-                    Switch account
+                    {{ i18n.t('shell.cloud.switchAccount') }}
                   </button>
                 }
                 <button
@@ -561,7 +556,7 @@ let nextPickerInstanceId = 0;
                   [disabled]="isTransferring() || googleDrive.isLaunchingPicker()"
                   (click)="onCancel()"
                 >
-                  Cancel
+                  {{ i18n.t('shell.feedback.cancel') }}
                 </button>
 
                 @if (!accountStepOpen() && isConnected() && mode() === 'import' && provider() !== 'google') {
@@ -574,8 +569,8 @@ let nextPickerInstanceId = 0;
                   >
                     <span>
                       {{ isTransferring()
-                        ? 'Importing...'
-                        : (selectedCount() > 1 ? 'Select (' + selectedCount() + ')' : 'Select') }}
+                        ? i18n.t('shell.cloud.importing')
+                        : (selectedCount() > 1 ? i18n.t('shell.cloud.selectCount', { count: selectedCount() }) : i18n.t('shell.cloud.select')) }}
                     </span>
                   </button>
                 }
@@ -588,7 +583,7 @@ let nextPickerInstanceId = 0;
                     [disabled]="isTransferring()"
                     (click)="onConfirmExport()"
                   >
-                    <span>{{ isTransferring() ? 'Saving...' : 'Save here' }}</span>
+                    <span>{{ isTransferring() ? i18n.t('shell.cloud.saving') : i18n.t('shell.cloud.saveHere') }}</span>
                   </button>
                 }
               </div>
@@ -1544,6 +1539,7 @@ let nextPickerInstanceId = 0;
 })
 export class CloudFilePickerComponent implements OnDestroy {
   readonly brandIcons = CLOUD_BRAND_ICONS;
+  readonly i18n = inject(ToolI18nService);
   readonly googleDrive = inject(CloudGoogleDriveService);
   readonly dropbox = inject(CloudDropboxService);
   readonly oneDrive = inject(CloudOneDriveService);
@@ -1632,12 +1628,14 @@ export class CloudFilePickerComponent implements OnDestroy {
   readonly effectiveTitle = computed<string>(() => {
     if (this.title()) return this.title();
     if (this.provider() === 'dropbox') {
-      return this.dropbox.modalTitle() || (this.mode() === 'export' ? 'Save to Dropbox' : 'Import from Dropbox');
+      return this.dropbox.modalTitle() || (this.mode() === 'export' ? this.i18n.t('shell.cloud.saveToProvider', { provider: this.providerLabel() }) : this.i18n.t('shell.cloud.importFromProvider', { provider: this.providerLabel() }));
     }
     if (this.provider() === 'google') {
-      return this.googleDrive.modalTitle() || (this.mode() === 'export' ? 'Save to Google Drive' : 'Import from Google Drive');
+      return this.googleDrive.modalTitle() || (this.mode() === 'export' ? this.i18n.t('shell.cloud.saveToProvider', { provider: this.providerLabel() }) : this.i18n.t('shell.cloud.importFromProvider', { provider: this.providerLabel() }));
     }
-    return this.mode() === 'export' ? 'Save to OneDrive' : 'Import from OneDrive';
+    return this.mode() === 'export'
+      ? this.i18n.t('shell.cloud.saveToProvider', { provider: this.providerLabel() })
+      : this.i18n.t('shell.cloud.importFromProvider', { provider: this.providerLabel() });
   });
 
   readonly normalizedAccept = computed<string[]>(() => {
@@ -1710,7 +1708,7 @@ export class CloudFilePickerComponent implements OnDestroy {
   readonly breadcrumbs = computed<CloudPickerBreadcrumb[]>(() => {
     if (this.provider() === 'dropbox') return this.dropbox.breadcrumbs();
     if (this.provider() === 'onedrive') return this.oneDrive.breadcrumbs();
-    return [{ id: 'root', label: 'My Drive' }];
+    return [{ id: 'root', label: this.i18n.t('shell.cloud.myDrive') }];
   });
 
   readonly entries = computed<CloudPickerEntry[]>(() => {
@@ -1774,7 +1772,7 @@ export class CloudFilePickerComponent implements OnDestroy {
 
   readonly currentFolderLabel = computed<string>(() => {
     const crumbs = this.breadcrumbs();
-    return crumbs[crumbs.length - 1]?.label || 'My Drive';
+    return crumbs[crumbs.length - 1]?.label || this.i18n.t('shell.cloud.myDrive');
   });
 
   readonly currentExportDestinationLabel = computed<string>(() =>
@@ -1782,9 +1780,9 @@ export class CloudFilePickerComponent implements OnDestroy {
   );
 
   readonly reconnectLabel = computed<string>(() => {
-    if (this.provider() === 'dropbox') return 'Reconnect Dropbox';
-    if (this.provider() === 'onedrive') return 'Reconnect OneDrive';
-    return 'Reconnect Google';
+    if (this.provider() === 'dropbox') return this.i18n.t('shell.cloud.reconnectDropbox');
+    if (this.provider() === 'onedrive') return this.i18n.t('shell.cloud.reconnectOneDrive');
+    return this.i18n.t('shell.cloud.reconnectGoogle');
   });
 
   constructor() {
@@ -1958,7 +1956,7 @@ export class CloudFilePickerComponent implements OnDestroy {
         this.accountStepOpen.set(false);
       }
     }
-    this.liveAnnouncement.set(`Selected ${this.providerLabel()} account ${acc.email}`);
+    this.liveAnnouncement.set(this.i18n.t('shell.cloud.selectedAccountAnnounce', { provider: this.providerLabel(), email: acc.email }));
   }
 
   async onSelectAccountRow(acc: UnifiedCloudAccount): Promise<void> {
@@ -1993,7 +1991,7 @@ export class CloudFilePickerComponent implements OnDestroy {
     } else {
       await this.googleDrive.disconnectAccount(accountId);
     }
-    this.liveAnnouncement.set(`Disconnected ${this.providerLabel()} account`);
+    this.liveAnnouncement.set(this.i18n.t('shell.cloud.disconnectedAccountAnnounce', { provider: this.providerLabel() }));
   }
 
   async onLaunchGooglePicker(): Promise<void> {
@@ -2009,7 +2007,7 @@ export class CloudFilePickerComponent implements OnDestroy {
       if (ok) {
         this.accountStepOpen.set(false);
       }
-      this.liveAnnouncement.set('Connected to Dropbox');
+      this.liveAnnouncement.set(this.i18n.t('shell.cloud.connectedAnnounce', { provider: this.providerLabel() }));
       return;
     }
     if (this.provider() === 'onedrive') {
@@ -2017,7 +2015,7 @@ export class CloudFilePickerComponent implements OnDestroy {
       if (ok) {
         this.accountStepOpen.set(false);
       }
-      this.liveAnnouncement.set('Connected to OneDrive');
+      this.liveAnnouncement.set(this.i18n.t('shell.cloud.connectedAnnounce', { provider: this.providerLabel() }));
       return;
     }
     const ok = await this.googleDrive.connect();
@@ -2028,7 +2026,7 @@ export class CloudFilePickerComponent implements OnDestroy {
         this.accountStepOpen.set(false);
       }
     }
-    this.liveAnnouncement.set('Connected to Google Drive');
+    this.liveAnnouncement.set(this.i18n.t('shell.cloud.connectedAnnounce', { provider: this.providerLabel() }));
   }
 
   async onReconnect(): Promise<void> {
@@ -2308,11 +2306,11 @@ export class CloudFilePickerComponent implements OnDestroy {
     const date = new Date(iso);
     if (Number.isNaN(date.getTime())) return '—';
     try {
-      return new Intl.DateTimeFormat('en-US', {
+      return this.i18n.formatDate(date, {
         month: 'short',
         day: 'numeric',
         year: 'numeric'
-      }).format(date);
+      });
     } catch {
       return iso.slice(0, 10);
     }

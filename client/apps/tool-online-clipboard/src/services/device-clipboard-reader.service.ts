@@ -1,4 +1,5 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
+import { ToolI18nService } from '@acklet/tool-shell';
 import { CLIPBOARD_CONFIG } from '../clipboard.config';
 import type {
   ClipboardExportableItem,
@@ -52,6 +53,41 @@ export interface DeviceClipboardCapabilities {
   providedIn: 'root'
 })
 export class DeviceClipboardReaderService {
+  private readonly i18n: ToolI18nService | null = (() => {
+    try {
+      return inject(ToolI18nService, { optional: true });
+    } catch {
+      return null;
+    }
+  })();
+
+  private t(key: string, fallback: string, params?: Record<string, string | number>): string {
+    if (this.i18n) {
+      return this.i18n.t(key, params);
+    }
+    if (!params) return fallback;
+    return fallback.replace(/\{\{\s*([a-zA-Z0-9_]+)\s*\}\}/g, (_m, k: string) =>
+      params[k] !== undefined ? String(params[k]) : ''
+    );
+  }
+
+  private plural(
+    count: number,
+    prefix: string,
+    fallbackOne: string,
+    fallbackOther: string,
+    params?: Record<string, string | number>
+  ): string {
+    if (this.i18n) {
+      return this.i18n.plural(count, prefix, params);
+    }
+    const tpl = count === 1 ? fallbackOne : fallbackOther;
+    const merged: Record<string, string | number> = { ...params, count };
+    return tpl.replace(/\{\{\s*([a-zA-Z0-9_]+)\s*\}\}/g, (_m, k: string) =>
+      merged[k] !== undefined ? String(merged[k]) : ''
+    );
+  }
+
   getCapabilities(): DeviceClipboardCapabilities {
     if (typeof window === 'undefined' || typeof navigator === 'undefined') {
       return {
@@ -83,7 +119,7 @@ export class DeviceClipboardReaderService {
     if (!caps.isSecureContext && typeof navigator !== 'undefined' && !navigator.clipboard) {
       return {
         status: 'insecure_context',
-        message: 'Browser clipboard access requires HTTPS or localhost.',
+        message: this.t('clipboard.device.insecureContext', 'Browser clipboard access requires HTTPS or localhost.'),
         candidates: [],
         readAt: Date.now()
       };
@@ -92,7 +128,10 @@ export class DeviceClipboardReaderService {
     if (typeof navigator === 'undefined' || !navigator.clipboard || (!caps.canReadItems && !caps.canReadText)) {
       return {
         status: 'unsupported',
-        message: 'Direct clipboard reading is not supported in this browser. You can still paste directly with Ctrl+V / Cmd+V.',
+        message: this.t(
+          'clipboard.device.unsupportedBrowser',
+          'Direct clipboard reading is not supported in this browser. You can still paste directly with Ctrl+V / Cmd+V.'
+        ),
         candidates: [],
         readAt: Date.now()
       };
@@ -137,13 +176,13 @@ export class DeviceClipboardReaderService {
                 label: filename,
                 filename,
                 mimeType: mime,
-                formatLabel: `${ext.toUpperCase()} Image`,
+                formatLabel: this.t('clipboard.device.imageFormat', '{{ext}} Image', { ext: ext.toUpperCase() }),
                 sizeBytes: file.size,
                 supported: supportedMime && !tooLarge,
                 unsupportedReason: !supportedMime
-                  ? `Image format "${mime}" is not supported.`
+                  ? this.t('clipboard.device.unsupportedImage', 'Image format "{{mime}}" is not supported.', { mime })
                   : tooLarge
-                    ? 'Exceeds the 200 MB single-file limit.'
+                    ? this.t('clipboard.device.exceedsFileLimit', 'Exceeds the 200 MB single-file limit.')
                     : undefined,
                 previewUrl,
                 file,
@@ -198,12 +237,16 @@ export class DeviceClipboardReaderService {
             candidates.push({
               id: `dev_${++idCounter}`,
               kind: 'file',
-              label: `Clipboard data (${firstMime})`,
+              label: this.t('clipboard.device.dataLabel', 'Clipboard data ({{mime}})', { mime: firstMime }),
               mimeType: firstMime,
               formatLabel: firstMime,
               sizeBytes,
               supported: false,
-              unsupportedReason: `Format "${firstMime}" is not supported by Online Clipboard.`,
+              unsupportedReason: this.t(
+                'clipboard.device.unsupportedFormat',
+                'Format "{{mime}}" is not supported by Online Clipboard.',
+                { mime: firstMime }
+              ),
               selected: false,
               importStatus: 'idle'
             });
@@ -223,8 +266,14 @@ export class DeviceClipboardReaderService {
         return {
           status: sawUnsupportedOnly ? 'unsupported_content' : 'empty',
           message: sawUnsupportedOnly
-            ? 'Your system clipboard contains a format that browsers cannot expose safely here.'
-            : 'Your system clipboard is currently empty. Copy text, links, or an image and click Read Again.',
+            ? this.t(
+                'clipboard.device.unsupportedOnly',
+                'Your system clipboard contains a format that browsers cannot expose safely here.'
+              )
+            : this.t(
+                'clipboard.device.empty',
+                'Your system clipboard is currently empty. Copy text, links, or an image and click Read Again.'
+              ),
           candidates: [],
           readAt: Date.now()
         };
@@ -234,7 +283,10 @@ export class DeviceClipboardReaderService {
       if (supportedCount === 0) {
         return {
           status: 'unsupported_content',
-          message: 'Detected clipboard data is not in a supported format or exceeds limits.',
+          message: this.t(
+            'clipboard.device.allUnsupported',
+            'Detected clipboard data is not in a supported format or exceeds limits.'
+          ),
           candidates,
           readAt: Date.now()
         };
@@ -242,7 +294,12 @@ export class DeviceClipboardReaderService {
 
       return {
         status: 'ready',
-        message: `Found ${supportedCount} supported item${supportedCount === 1 ? '' : 's'} currently in your device clipboard.`,
+        message: this.plural(
+          supportedCount,
+          'clipboard.device.foundSupportedPlural',
+          'Found {{count}} supported item currently in your device clipboard.',
+          'Found {{count}} supported items currently in your device clipboard.'
+        ),
         candidates,
         readAt: Date.now()
       };
@@ -252,7 +309,10 @@ export class DeviceClipboardReaderService {
       if (name === 'NotAllowedError' || name === 'SecurityError' || msg.includes('denied') || msg.includes('permission')) {
         return {
           status: 'permission_denied',
-          message: 'Clipboard permission was denied. Allow clipboard access in your browser address bar, or press Ctrl+V / Cmd+V directly.',
+          message: this.t(
+            'clipboard.device.permissionDenied',
+            'Clipboard permission was denied. Allow clipboard access in your browser address bar, or press Ctrl+V / Cmd+V directly.'
+          ),
           candidates: [],
           readAt: Date.now()
         };
@@ -260,14 +320,17 @@ export class DeviceClipboardReaderService {
       if (!caps.isSecureContext) {
         return {
           status: 'insecure_context',
-          message: 'Clipboard reading requires HTTPS or localhost.',
+          message: this.t('clipboard.device.insecureRead', 'Clipboard reading requires HTTPS or localhost.'),
           candidates: [],
           readAt: Date.now()
         };
       }
       return {
         status: 'error',
-        message: 'Could not read the system clipboard. Click "Read Clipboard" again or paste with Ctrl+V / Cmd+V.',
+        message: this.t(
+          'clipboard.device.readError',
+          'Could not read the system clipboard. Click "Read Clipboard" again or paste with Ctrl+V / Cmd+V.'
+        ),
         candidates: [],
         readAt: Date.now()
       };
@@ -280,31 +343,49 @@ export class DeviceClipboardReaderService {
   async writeToDeviceClipboard(item: ClipboardExportableItem, resolvedBlob?: Blob): Promise<{ ok: boolean; message: string }> {
     const caps = this.getCapabilities();
     if (!caps.isSecureContext && typeof navigator !== 'undefined' && !navigator.clipboard) {
-      return { ok: false, message: 'Writing to the device clipboard requires HTTPS or localhost.' };
+      return {
+        ok: false,
+        message: this.t('clipboard.device.insecureWrite', 'Writing to the device clipboard requires HTTPS or localhost.')
+      };
     }
 
     if (item.kind === 'text') {
       if (!caps.canWriteText) {
-        return { ok: false, message: 'Browser does not support writing text to clipboard.' };
+        return {
+          ok: false,
+          message: this.t('clipboard.device.writeTextUnsupported', 'Browser does not support writing text to clipboard.')
+        };
       }
       const text = item.textContent || '';
       if (!text.trim()) {
-        return { ok: false, message: 'Selected text item is empty.' };
+        return { ok: false, message: this.t('clipboard.device.textEmpty', 'Selected text item is empty.') };
       }
       try {
         await navigator.clipboard.writeText(text);
-        return { ok: true, message: 'Text copied to your device clipboard.' };
+        return { ok: true, message: this.t('clipboard.device.textCopied', 'Text copied to your device clipboard.') };
       } catch {
-        return { ok: false, message: 'Permission denied while writing text to your device clipboard.' };
+        return {
+          ok: false,
+          message: this.t('clipboard.device.writeTextDenied', 'Permission denied while writing text to your device clipboard.')
+        };
       }
     }
 
     if (item.kind === 'image') {
       if (!caps.canWriteImages) {
-        return { ok: false, message: 'This browser does not support writing images directly to the clipboard. Download the image instead.' };
+        return {
+          ok: false,
+          message: this.t(
+            'clipboard.device.writeImageUnsupported',
+            'This browser does not support writing images directly to the clipboard. Download the image instead.'
+          )
+        };
       }
       if (!resolvedBlob || resolvedBlob.size === 0) {
-        return { ok: false, message: 'Image payload could not be loaded for clipboard copy.' };
+        return {
+          ok: false,
+          message: this.t('clipboard.device.imageLoadFailed', 'Image payload could not be loaded for clipboard copy.')
+        };
       }
       try {
         const pngBlob = resolvedBlob.type === 'image/png'
@@ -312,15 +393,27 @@ export class DeviceClipboardReaderService {
           : await this.convertImageBlobToPng(resolvedBlob);
         const clipItem = new ClipboardItem({ 'image/png': pngBlob });
         await navigator.clipboard.write([clipItem]);
-        return { ok: true, message: `"${item.name}" copied to your device clipboard.` };
+        return {
+          ok: true,
+          message: this.t('clipboard.device.imageCopied', '"{{name}}" copied to your device clipboard.', { name: item.name })
+        };
       } catch {
-        return { ok: false, message: 'Browser blocked writing this image to clipboard. Try downloading it to your device instead.' };
+        return {
+          ok: false,
+          message: this.t(
+            'clipboard.device.writeImageBlocked',
+            'Browser blocked writing this image to clipboard. Try downloading it to your device instead.'
+          )
+        };
       }
     }
 
     return {
       ok: false,
-      message: 'Binary files cannot be placed onto the browser clipboard. Choose "Download to Device" or send to another Acklet clipboard.'
+      message: this.t(
+        'clipboard.device.binaryUnsupported',
+        'Binary files cannot be placed onto the browser clipboard. Choose "Download to Device" or send to another Acklet clipboard.'
+      )
     };
   }
 
@@ -379,16 +472,22 @@ export class DeviceClipboardReaderService {
     return {
       id: `dev_${index}`,
       kind: isSingleUrl ? 'link' : 'text',
-      label: isSingleUrl ? urls[0] : `Copied text (${sizeBytes.toLocaleString()} bytes)`,
+      label: isSingleUrl
+        ? urls[0]
+        : this.t('clipboard.device.copiedTextBytes', 'Copied text ({{bytes}} bytes)', {
+            bytes: this.i18n ? this.i18n.formatNumber(sizeBytes) : sizeBytes.toLocaleString()
+          }),
       filename: this.buildClipFilename('Clipboard-text', 'txt'),
       mimeType,
-      formatLabel: isSingleUrl ? 'URL Link' : 'Plain Text',
+      formatLabel: isSingleUrl
+        ? this.t('clipboard.device.urlLink', 'URL Link')
+        : this.t('clipboard.device.plainText', 'Plain Text'),
       sizeBytes,
       supported: !tooLarge && !isEmpty,
-      unsupportedReason: tooLarge ? 'Text exceeds the 50 MB clipboard text limit.' : undefined,
+      unsupportedReason: tooLarge ? this.t('clipboard.device.textExceedsLimit', 'Text exceeds the 50 MB clipboard text limit.') : undefined,
       textContent: text,
       detectedUrls: urls,
-      duplicateReason: isDuplicate ? 'Identical text is already in this clipboard.' : undefined,
+      duplicateReason: isDuplicate ? this.t('clipboard.device.duplicateText', 'Identical text is already in this clipboard.') : undefined,
       selected: !tooLarge && !isEmpty && !isDuplicate,
       importStatus: 'idle',
       importProgress: 0
@@ -400,7 +499,7 @@ export class DeviceClipboardReaderService {
     const match = existingFiles.find(
       (f) => f.originalName?.toLowerCase() === filename.toLowerCase() && f.sizeBytes === sizeBytes
     );
-    return match ? 'A file with the same name and size already exists.' : undefined;
+    return match ? this.t('clipboard.device.duplicateFile', 'A file with the same name and size already exists.') : undefined;
   }
 
   private buildClipFilename(prefix: string, ext: string): string {

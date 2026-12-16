@@ -1,0 +1,2438 @@
+{
+  "shell": {
+    "nav": {
+      "tool": "टूल",
+      "about": "परिचय",
+      "howToUse": "उपयोग कैसे करें",
+      "faq": "सामान्य प्रश्न",
+      "related": "संबंधित",
+      "signIn": "साइन इन करें",
+      "menu": "मेनू",
+      "toolsSuffix": "टूल्स"
+    },
+    "drawer": {
+      "saveTool": "टूल सहेजें",
+      "saved": "सहेजा गया",
+      "savedOnDevice": "इस डिवाइस पर सहेजा गया",
+      "manage": "प्रबंधित करें ({{count}})",
+      "savedToolsTitle": "सहेजे गए टूल",
+      "savedToolsDesc": "इस डिवाइस पर बुकमार्क किए गए टूल",
+      "shareTitle": "साझा करें",
+      "shareDesc": "लिंक कॉपी करें, QR कोड, या पेज साझा करें",
+      "languagesTitle": "भाषाएँ",
+      "languagesDesc": "इस पेज की भाषा बदलें",
+      "feedbackTitle": "प्रतिक्रिया",
+      "feedbackDescTool": "टूल पर त्वरित चरण-दर-चरण प्रतिक्रिया",
+      "feedbackDescApp": "Acklet पर त्वरित चरण-दर-चरण प्रतिक्रिया",
+      "getHelpTitle": "सहायता प्राप्त करें",
+      "getHelpDesc": "कीबोर्ड शॉर्टकट, गोपनीयता और सहायता",
+      "allToolsTitle": "सभी टूल",
+      "allToolsDesc": "संपूर्ण Acklet निर्देशिका देखें",
+      "openCue": "खोलें",
+      "back": "वापस",
+      "active": "सक्रिय",
+      "quickJump": "त्वरित पहुँच",
+      "moreTools": "अधिक टूल",
+      "openPortal": "Acklet खोलें",
+      "savedEmptyTitle": "अभी तक कोई सहेजा गया टूल नहीं है",
+      "savedEmptyCopy": "इस मेनू से त्वरित पहुँच के लिए टूल बुकमार्क करें।",
+      "savedToggleRemove": "वर्तमान टूल को सहेजे गए से हटाएँ",
+      "savedToggleAdd": "वर्तमान टूल सहेजें",
+      "shortcutClose": "मेनू बंद करें",
+      "ackletToolsFallback": "Acklet टूल"
+    },
+    "share": {
+      "title": "यह टूल साझा करें",
+      "subtitle": "सीधा लिंक कॉपी करें, अपने डिवाइस से साझा करें, या QR कोड स्कैन करें।",
+      "currentLinkLabel": "वर्तमान पेज लिंक",
+      "copyLink": "लिंक कॉपी करें",
+      "copiedConfirm": "कॉपी हो गया!",
+      "nativeShare": "डिवाइस से साझा करें",
+      "qrTitle": "QR कोड स्कैन करें",
+      "qrSubtitle": "यह लिंक अपने फ़ोन या टैबलेट पर खोलें।",
+      "qrGenerating": "QR बन रहा है...",
+      "copiedShort": "कॉपी हो गया"
+    },
+    "helpful": {
+      "prompt": "क्या यह टूल उपयोगी था?",
+      "yes": "हाँ",
+      "no": "नहीं",
+      "thanks": "प्रतिक्रिया के लिए धन्यवाद",
+      "tellUsMore": "हमें और बताएँ",
+      "yesAria": "हाँ, यह टूल उपयोगी था",
+      "noAria": "नहीं, यह टूल उपयोगी नहीं था"
+    },
+    "toast": {
+      "prompt": "क्या यह ठीक से काम किया?",
+      "yes": "हाँ",
+      "no": "नहीं",
+      "thanks": "प्रतिक्रिया के लिए धन्यवाद",
+      "yesAria": "हाँ, यह ठीक से काम किया",
+      "noAria": "नहीं, मुझे समस्या हुई",
+      "dismissAria": "प्रतिक्रिया संदेश बंद करें",
+      "closeAria": "प्रतिक्रिया सूचना बंद करें"
+    },
+    "errorReport": {
+      "label": "समस्या की रिपोर्ट करें"
+    },
+    "feedback": {
+      "toolFeedbackSubtitle": "टूल प्रतिक्रिया",
+      "platformFeedbackSubtitle": "प्लेटफ़ॉर्म प्रतिक्रिया",
+      "stepProgress": "लगभग {{total}} में से प्रश्न {{current}}",
+      "reviewProgress": "समीक्षा करें और भेजें",
+      "back": "वापस",
+      "continue": "जारी रखें",
+      "skip": "छोड़ें",
+      "submit": "प्रतिक्रिया भेजें",
+      "submitting": "भेजा जा रहा है...",
+      "retry": "पुनः प्रयास करें",
+      "cancel": "रद्द करें",
+      "close": "बंद करें",
+      "edit": "संपादित करें",
+      "startFresh": "नए सिरे से शुरू करें",
+      "resumedNote": "आपके सहेजे गए उत्तरों से फिर शुरू किया गया।",
+      "anonymousNote": "जब तक आप अपना ईमेल नहीं जोड़ते, आपकी प्रतिक्रिया गुमनाम रहती है।",
+      "privacyNotice": "Acklet को बेहतर बनाने के लिए हम आपका संदेश संग्रहीत करते हैं। व्यक्तिगत जानकारी शामिल न करें।",
+      "emailLabel": "ईमेल (वैकल्पिक)",
+      "emailPlaceholder": "you@example.com",
+      "emailHelper": "केवल तभी जब आप उत्तर चाहते हों।",
+      "charsCount": "{{count}} / {{max}}",
+      "q_rating": "आप अपने अनुभव को कैसे रेट करेंगे?",
+      "q_ratingHint": "जारी रखने के लिए स्टार चुनें या छोड़ें।",
+      "q_wrong": "क्या गलत हुआ?",
+      "q_liked": "आपको सबसे ज़्यादा क्या पसंद आया?",
+      "q_topic": "आप किस प्रकार की प्रतिक्रिया साझा करना चाहते हैं?",
+      "q_bug_action": "ऐसा होने पर आप क्या कर रहे थे?",
+      "q_bug_actionPlaceholder": "उदाहरण: इनबॉक्स रिफ्रेश कर रहे थे या कोड कॉपी कर रहे थे...",
+      "q_bug_env": "कौन-सा ब्राउज़र या डिवाइस?",
+      "q_feature_idea": "कौन-सी सुविधा आपके लिए मददगार होगी?",
+      "q_feature_ideaPlaceholder": "बताएँ कि आप इस टूल से क्या करवाना चाहते हैं...",
+      "q_details": "कुछ और जोड़ना चाहते हैं? (वैकल्पिक)",
+      "q_detailsPlaceholderTool": "आप क्या करने की कोशिश कर रहे थे?",
+      "q_detailsPlaceholderApp": "बताएँ कि आप Acklet के बारे में क्या सोचते हैं।",
+      "q_evidence": "क्या आपके पास समस्या दिखाने वाला स्क्रीनशॉट या फ़ाइल है? (वैकल्पिक)",
+      "chooseFile": "फ़ाइल चुनें",
+      "uploadFile": "अटैचमेंट अपलोड करें",
+      "uploadingFile": "अपलोड हो रहा है...",
+      "evidenceUploaded": "अपलोड हो गया और आपकी प्रतिक्रिया के साथ भेजने के लिए तैयार है।",
+      "evidencePending": "स्थानीय रूप से चुना गया — भेजने के लिए अटैचमेंट अपलोड करें पर क्लिक करें, या छोड़ें।",
+      "removeFile": "फ़ाइल हटाएँ",
+      "evidenceInvalidType": "असमर्थित फ़ाइल फ़ॉर्मेट। कृपया PNG, JPG, WEBP या PDF चुनें।",
+      "evidenceTooLarge": "फ़ाइल बहुत बड़ी है। अधिकतम अनुमत आकार 5 MB है।",
+      "evidenceUploadFailed": "फ़ाइल अपलोड नहीं हो सकी। आप पुनः प्रयास कर सकते हैं या यह चरण छोड़ सकते हैं।",
+      "q_email": "क्या आप उत्तर चाहते हैं? (वैकल्पिक)",
+      "q_review": "अपने उत्तरों की समीक्षा करें",
+      "q_reviewEmpty": "अभी तक कोई विवरण नहीं जोड़ा गया — आप वापस जा सकते हैं या अपनी त्वरित प्रतिक्रिया भेज सकते हैं।",
+      "thankYouTitle": "धन्यवाद!",
+      "thankYouBody": "आपकी प्रतिक्रिया भेज दी गई है।",
+      "summaryRating": "रेटिंग",
+      "summaryFocus": "विषय",
+      "summaryQuestionsAnswered": "उत्तर दिए गए प्रश्न",
+      "summaryEvidence": "अटैचमेंट",
+      "yesValue": "हाँ",
+      "noValue": "कोई नहीं",
+      "starsLabel": "5 में से {{count}} स्टार",
+      "microRatingHigh": "खुशी है कि यह आपके लिए अच्छी तरह काम कर रहा है।",
+      "microRatingLow": "बताने के लिए धन्यवाद — आइए इसे ठीक से समझें।",
+      "microRatingMid": "समझ गया — एक छोटा विवरण बहुत मदद करता है।",
+      "microWrong": "धन्यवाद — इससे हमें सुधार को प्राथमिकता देने में मदद मिलती है।",
+      "microLiked": "इसके लिए आभार! बस एक-दो छोटे चरण बाकी हैं।",
+      "microSaved": "सहेजा गया। लगभग पूरा हो गया।",
+      "validationRatingOrSkip": "कृपया स्टार रेटिंग चुनें या छोड़ें चुनें।",
+      "validationChoice": "कृपया कोई विकल्प चुनें या छोड़ें।",
+      "validationEmail": "कृपया एक मान्य ईमेल पता दर्ज करें या इसे खाली छोड़ दें।",
+      "submitFailed": "अभी आपकी प्रतिक्रिया नहीं भेजी जा सकी। आपके उत्तर सहेजे गए हैं ताकि आप पुनः प्रयास कर सकें।",
+      "rateLimited": "आपने हाल ही में कई प्रतिक्रियाएँ भेजी हैं। कृपया थोड़ी देर बाद प्रयास करें।",
+      "opt_slow": "धीमा",
+      "opt_confusing": "भ्रामक",
+      "opt_bug": "बग",
+      "opt_missingFeature": "सुविधा उपलब्ध नहीं",
+      "opt_other": "अन्य",
+      "opt_fastSimple": "तेज़ और सरल",
+      "opt_cleanDesign": "साफ़ डिज़ाइन",
+      "opt_accurate": "सटीक परिणाम",
+      "opt_privacyFirst": "गोपनीयता-प्रथम",
+      "opt_worksWell": "अच्छी तरह काम करता है",
+      "opt_bugOrError": "बग या त्रुटि",
+      "opt_featureRequest": "सुविधा अनुरोध",
+      "opt_unclear": "अस्पष्ट निर्देश",
+      "opt_somethingWorksWell": "कुछ अच्छी तरह काम करता है",
+      "opt_somethingNotWorking": "कुछ काम नहीं कर रहा है",
+      "opt_suggestionAcklet": "Acklet के लिए सुझाव",
+      "env_chromeDesktop": "Chrome (डेस्कटॉप)",
+      "env_safari": "Safari (Mac / iPhone)",
+      "env_firefox": "Firefox",
+      "env_mobileAndroid": "Android ब्राउज़र",
+      "env_other": "अन्य ब्राउज़र / डिवाइस"
+    },
+    "topbar": {
+      "hubLabel": "Acklet टूल्स हब",
+      "sectionsAria": "टूल अनुभाग",
+      "parentToolAria": "मुख्य टूल: {{name}}",
+      "subToolAria": "वर्तमान उप-टूल: {{name}}",
+      "signInTitle": "Acklet में साइन इन करें या जुड़ें",
+      "getStarted": "शुरू करें"
+    },
+    "theme": {
+      "switchToLight": "लाइट थीम पर स्विच करें",
+      "switchToDark": "डार्क थीम पर स्विच करें",
+      "toggleTitle": "थीम बदलें"
+    },
+    "profile": {
+      "accountMenuAria": "{{name}} के लिए खाता मेनू",
+      "profileInfo": "प्रोफ़ाइल जानकारी",
+      "savedTools": "सहेजे गए टूल्स",
+      "signOut": "साइन आउट",
+      "signingOut": "साइन आउट हो रहा है…",
+      "closeProfileAria": "प्रोफ़ाइल जानकारी बंद करें",
+      "dismissNoticeAria": "साइन-इन सूचना बंद करें",
+      "nameLabel": "नाम",
+      "emailLabel": "ईमेल",
+      "providerLabel": "साइन-इन प्रदाता",
+      "createdLabel": "खाता बनाया गया",
+      "closeBtn": "बंद करें",
+      "accountFallback": "खाता"
+    },
+    "categories": {
+      "all": "सभी",
+      "design": "डिज़ाइन",
+      "developer": "डेवलपर",
+      "diagnostics": "डायग्नोस्टिक्स",
+      "favorites": "पसंदीदा",
+      "recent": "हाल के",
+      "security": "सुरक्षा",
+      "studios": "स्टूडियो",
+      "utilities": "यूटिलिटीज़",
+      "documents": "दस्तावेज़",
+      "converters": "कन्वर्टर",
+      "formatters": "फ़ॉर्मेटर",
+      "media": "मीडिया",
+      "images": "छवियाँ",
+      "linksWeb": "लिंक/वेब",
+      "actions": "क्रियाएँ",
+      "navigation": "नेविगेशन",
+      "operations": "संचालन"
+    },
+    "hub": {
+      "chooseMatchingTask": "मिलान करने वाला कार्य चुनें:",
+      "clearSearch": "खोज साफ़ करें",
+      "directTask": "प्रत्यक्ष कार्य:",
+      "emptyCategoryDesc": "इस श्रेणी में कोई टूल उपलब्ध नहीं है।",
+      "emptyFavDesc": "त्वरित पहुँच के लिए किसी भी टूल पर स्टार दबाकर यहाँ सहेजें।",
+      "emptyFavTitle": "अभी कोई पसंदीदा नहीं",
+      "emptyRecentDesc": "आपके द्वारा खोले गए टूल यहाँ दिखेंगे।",
+      "emptyRecentTitle": "कोई हाल का टूल नहीं",
+      "emptySearchQueryDesc": "\"{{query}}\" से कोई टूल मेल नहीं खाता। कोई अन्य खोज शब्द आज़माएँ।",
+      "emptySearchTitle": "कोई टूल नहीं मिला",
+      "filterToolsAria": "टूल्स फ़िल्टर करें",
+      "heading": "टूल्स",
+      "matchingOperationsAria": "मिलान करने वाले कार्य",
+      "removeFavoriteAria": "{{name}} को पसंदीदा से हटाएँ",
+      "searchAria": "टूल्स और कार्य खोजें",
+      "searchPlaceholder": "टूल्स खोजें",
+      "subheading": "रोज़मर्रा के काम के लिए सरल, निजी टूल्स। कोई साइन-अप नहीं।",
+      "toggleFavoriteTitle": "पसंदीदा टॉगल करें",
+      "openTool": "टूल खोलें →",
+      "addFavoriteAria": "{{name}} को पसंदीदा में जोड़ें",
+      "toolCountWord_one": "टूल",
+      "toolCountWord_other": "टूल्स"
+    },
+    "a11y": {
+      "skipToContent": "सामग्री पर जाएँ",
+      "edgeHintPrefix": "किनारे पर होवर करें या दबाएँ",
+      "edgeHintSuffix": "टूल्स के लिए",
+      "dismissHint": "संकेत बंद करें",
+      "goToTool": "{{name}} पर जाएँ"
+    },
+    "toolHeader": {
+      "aboutAria": "इस टूल के बारे में",
+      "actionsAria": "टूल क्रियाएँ",
+      "copyLinkAria": "टूल लिंक कॉपी करें",
+      "linkCopiedAria": "लिंक क्लिपबोर्ड पर कॉपी हो गया",
+      "savedFavTitle": "पसंदीदा में सहेजा गया",
+      "saveFavTitle": "टूल को पसंदीदा में सहेजें",
+      "shareTitle": "टूल साझा करें"
+    },
+    "aboutCard": {
+      "readMore": "और पढ़ें",
+      "readMoreAria": "पूर्ण दस्तावेज़ और सामान्य प्रश्न पढ़ें"
+    },
+    "details": {
+      "aria": "टूल के विवरण और विशिष्टताएँ",
+      "title": "विवरण",
+      "category": "श्रेणी",
+      "price": "कीमत",
+      "free": "मुफ़्त",
+      "platform": "प्लेटफ़ॉर्म",
+      "webBrowser": "वेब ब्राउज़र",
+      "signUp": "साइन-अप",
+      "notRequired": "आवश्यक नहीं"
+    },
+    "footer": {
+      "animatedIconsBy": "एनिमेटेड आइकन:",
+      "by": "द्वारा",
+      "iconsBy": "आइकन:",
+      "privacy": "गोपनीयता",
+      "terms": "शर्तें",
+      "contact": "संपर्क",
+      "feedback": "प्रतिक्रिया"
+    },
+    "sidebar": {
+      "browseAllTools": "सभी टूल्स देखें",
+      "categoriesHeading": "श्रेणियाँ",
+      "directoryAria": "टूल नेविगेशन निर्देशिका",
+      "filterPlaceholder": "टूल्स खोजें...",
+      "helpTooltip": "सहायता एवं समर्थन",
+      "mobileMenuAria": "नेविगेशन मेनू",
+      "searchTools": "टूल्स खोजें",
+      "toolsNavAria": "टूल्स नेविगेशन",
+      "viewAll": "सभी देखें",
+      "toolsFound_one": "{{count}} टूल मिला",
+      "toolsFound_other": "{{count}} टूल्स मिले"
+    },
+    "settings": {
+      "title": "सेटिंग्स",
+      "closeAria": "सेटिंग्स बंद करें",
+      "done": "हो गया",
+      "themeLabel": "थीम",
+      "themeLight": "हल्का",
+      "themeDark": "गहरा",
+      "themeSystem": "सिस्टम",
+      "reduceMotion": "मोशन कम करें",
+      "reduceTransparency": "पारदर्शिता कम करें"
+    },
+    "navbar": {
+      "exploreMore": "और जानें",
+      "exploreMoreAria": "अधिक टूल्स खोजें",
+      "exploreToolsTitle": "सभी टूल्स खोजें",
+      "openDrawerAria": "टूल नेविगेशन ड्रॉअर खोलें",
+      "optionsAria": "टूल विकल्प (साझा करें, थीम, होम)",
+      "shareTool": "टूल साझा करें"
+    },
+    "exploreDrawer": {
+      "title": "सभी टूल्स खोजें",
+      "closeAria": "खोज ड्रॉअर बंद करें",
+      "searchPlaceholder": "नाम, श्रेणी, फ़ीचर से टूल्स खोजें...",
+      "currentBadge": "वर्तमान",
+      "emptyResults": "\"{{query}}\" के लिए कोई मेल खाता टूल नहीं मिला",
+      "viewAllOnHub": "हब पर सभी टूल्स देखें →"
+    },
+    "commandPalette": {
+      "ariaLabel": "कमांड पैलेट",
+      "placeholder": "टूल्स, यूटिलिटीज़ और क्रियाएँ खोजें...",
+      "searchAria": "टूल्स और क्रियाएँ खोजें",
+      "emptyResults": "\"{{query}}\" के लिए कोई टूल या क्रिया नहीं मिली",
+      "shortcutNavigate": "नेविगेट करें",
+      "shortcutSelect": "चुनें",
+      "actionThemeTitle": "थीम बदलें",
+      "actionThemeDesc": "लाइट और डार्क मोड के बीच स्विच करें",
+      "actionSidebarTitle": "साइडबार टॉगल करें",
+      "actionSidebarDesc": "टूल निर्देशिका साइडबार फैलाएँ या समेटें",
+      "navHubTitle": "टूल्स हब पर जाएँ",
+      "navHubDesc": "सभी उपलब्ध यूटिलिटीज़ और प्लगइन देखें",
+      "navPortalTitle": "Acklet पोर्टल पर वापस जाएँ",
+      "navPortalDesc": "नए टैब में मुख्य Acklet पोर्टल खोलें",
+      "resultsCount_one": "{{count}} परिणाम",
+      "resultsCount_other": "{{count}} परिणाम"
+    },
+    "workspace": {
+      "defaultTitle": "प्रोसेस करने योग्य फ़ाइलें",
+      "configAria": "टूल कॉन्फ़िगरेशन",
+      "filesQueueAria": "फ़ाइल कतार",
+      "addFiles": "फ़ाइलें जोड़ें",
+      "addMoreTitle": "बैच में और फ़ाइलें जोड़ें",
+      "clear": "साफ़ करें",
+      "clearAllTitle": "सभी फ़ाइलें हटाएँ",
+      "more": "अधिक",
+      "moreActions": "अन्य क्रियाएँ",
+      "selectAll": "सभी चुनें",
+      "resetAll": "सभी रीसेट करें"
+    },
+    "fileCard": {
+      "clickToRename": "फ़ाइल का नाम बदलने के लिए क्लिक करें",
+      "failed": "विफल",
+      "options": "विकल्प",
+      "previewTitle": "{{name}} का पूर्वावलोकन",
+      "removeFile": "फ़ाइल हटाएँ",
+      "renameFile": "फ़ाइल का नाम बदलें",
+      "retry": "पुनः प्रयास करें",
+      "save": "सहेजें"
+    },
+    "dropzone": {
+      "dropFilesAria": "फ़ाइलें छोड़ें",
+      "landHere": "यहाँ छोड़ें...",
+      "moreUploadOptions": "अन्य अपलोड विकल्प",
+      "moreSources": "अन्य स्रोत",
+      "fileSourceOptions": "फ़ाइल स्रोत विकल्प",
+      "comingSoon": "जल्द आ रहा है",
+      "privacyBadge": "फ़ाइलें आपके ब्राउज़र में प्रोसेस की जाती हैं",
+      "selectFiles": "फ़ाइलें चुनें",
+      "dropPdfsOverlay": "PDF यहाँ छोड़ें",
+      "popularConversions": "लोकप्रिय रूपांतरण",
+      "popularOptionsAria": "लोकप्रिय विकल्प",
+      "thisDevice": "यह डिवाइस",
+      "uploadFromDeviceAria": "इस डिवाइस से अपलोड करें",
+      "chooseFromDevice": "इस डिवाइस से फ़ाइलें चुनें",
+      "clipboard": "क्लिपबोर्ड",
+      "importFromClipboard": "क्लिपबोर्ड से आयात करें",
+      "importClipboardTooltip": "Acklet क्लिपबोर्ड या डिवाइस क्लिपबोर्ड से आयात करें",
+      "dropPdfHeading": "PDF यहाँ छोड़ें",
+      "deviceSubtext": "या अपने डिवाइस से एक फ़ाइल चुनें",
+      "selectPdf": "PDF चुनें",
+      "dropPdfAria": "PDF फ़ाइलें यहाँ छोड़ें या ब्राउज़ करने के लिए Enter दबाएँ"
+    },
+    "cloud": {
+      "dropbox": "Dropbox",
+      "googleDrive": "Google Drive",
+      "microsoftOneDrive": "Microsoft OneDrive",
+      "oneDrive": "OneDrive",
+      "addFromDropboxAria": "Dropbox से जोड़ें",
+      "addFromGoogleDriveAria": "Google Drive से जोड़ें",
+      "addFromOneDriveAria": "Microsoft OneDrive से जोड़ें",
+      "importFromDropbox": "Dropbox से फ़ाइलें आयात करें",
+      "importFromGoogleDrive": "Google Drive से फ़ाइलें आयात करें",
+      "importFromOneDrive": "Microsoft OneDrive से फ़ाइलें आयात करें",
+      "importFromProvider": "{{provider}} से आयात करें",
+      "saveToProvider": "{{provider}} में सहेजें",
+      "exportDestination": "निर्यात गंतव्य",
+      "selectFiles": "फ़ाइलें चुनें",
+      "closePickerAria": "{{provider}} पिकर बंद करें",
+      "tryAgain": "पुनः प्रयास करें",
+      "oneDriveSetupTitle": "Microsoft OneDrive सेटअप आवश्यक",
+      "oneDriveSetupCopy": "OneDrive एकीकरण अलग रखा गया है और बैकएंड पर ONEDRIVE_CLIENT_ID तथा ONEDRIVE_CLIENT_SECRET सेट होने तक अक्षम रहता है।",
+      "connectDropboxTitle": "Dropbox कनेक्ट करें",
+      "connectDropboxCopy": "फ़ाइलें आयात करने या निर्यात सीधे सहेजने के लिए अपने Dropbox खाते से साइन इन करें।",
+      "dropboxSetupRequired": "Dropbox सेटअप आवश्यक",
+      "connectOneDriveTitle": "Microsoft OneDrive कनेक्ट करें",
+      "connectOneDriveCopy": "न्यूनतम OneDrive अनुमतियों का उपयोग कर अपना Microsoft खाता अधिकृत करें।",
+      "connectOneDriveBtn": "OneDrive कनेक्ट करें",
+      "connectGoogleTitle": "Google Drive कनेक्ट करें",
+      "connectGoogleCopy": "Google Picker खोलने या निर्यात सहेजने के लिए अपना Google खाता अधिकृत करें (केवल drive.file पहुँच)।",
+      "connectGoogleBtn": "Google खाता कनेक्ट करें",
+      "googleSetupRequired": "Google Drive सेटअप आवश्यक",
+      "savedToProvider": "{{provider}} में सहेजा गया",
+      "openInProvider": "{{provider}} में खोलें",
+      "done": "हो गया",
+      "chooseAccount": "{{provider}} खाता चुनें",
+      "addAccount": "+ खाता जोड़ें",
+      "expired": "समाप्त",
+      "reconnectRequired": "पुनः कनेक्ट करना आवश्यक",
+      "reconnect": "पुनः कनेक्ट करें",
+      "reconnectDropbox": "Dropbox पुनः कनेक्ट करें",
+      "reconnectOneDrive": "OneDrive पुनः कनेक्ट करें",
+      "reconnectGoogle": "Google पुनः कनेक्ट करें",
+      "removeAccount": "{{email}} हटाएँ",
+      "importingSelected": "चयनित फ़ाइलें आयात हो रही हैं...",
+      "openingGooglePicker": "Google Picker खुल रहा है...",
+      "savingTo": "यहाँ सहेजा जा रहा है:",
+      "switchAccount": "खाता बदलें",
+      "destinationFolder": "गंतव्य फ़ोल्डर",
+      "fileName": "फ़ाइल का नाम",
+      "uploadingFilesNote": "{{count}} फ़ाइलें {{destination}} पर अपलोड हो रही हैं",
+      "backParentAria": "ऊपरी फ़ोल्डर पर वापस जाएँ",
+      "folderNavAria": "फ़ोल्डर नेविगेशन",
+      "searchFilesInAria": "{{provider}} में फ़ाइलें खोजें",
+      "searchPlaceholder": "{{provider}} खोजें...",
+      "filesAndFoldersAria": "{{provider}} फ़ाइलें और फ़ोल्डर",
+      "loadingFiles": "{{provider}} फ़ाइलें लोड हो रही हैं...",
+      "noFilesMatch": "\"{{query}}\" से कोई फ़ाइल मेल नहीं खाती।",
+      "noMatchingFiles": "इस फ़ोल्डर में कोई मेल खाती फ़ाइल नहीं है।",
+      "emptyFolder": "यह फ़ोल्डर खाली है।",
+      "folder": "फ़ोल्डर",
+      "loadingMore": "और लोड हो रहा है...",
+      "loadMoreFiles": "और फ़ाइलें लोड करें",
+      "accountStepHint": "कोई खाता चुनें, नया जोड़ें या मौजूदा पहुँच हटाएँ",
+      "selectMultipleFilesPrompt": "आयात करने के लिए एक या अधिक फ़ाइलें चुनें",
+      "selectSingleFilePrompt": "आयात करने के लिए एक फ़ाइल चुनें",
+      "destinationLabel": "गंतव्य: {{destination}}",
+      "importing": "आयात हो रहा है...",
+      "selectCount": "चुनें ({{count}})",
+      "select": "चुनें",
+      "saving": "सहेजा जा रहा है...",
+      "saveHere": "यहाँ सहेजें",
+      "myDrive": "मेरी ड्राइव",
+      "selectedAccountAnnounce": "{{provider}} खाता {{email}} चुना गया",
+      "disconnectedAccountAnnounce": "{{provider}} खाता डिस्कनेक्ट किया गया",
+      "connectedAnnounce": "{{provider}} से कनेक्ट हो गया",
+      "filesSelectedPlural_one": "{{count}} फ़ाइल चयनित",
+      "filesSelectedPlural_other": "{{count}} फ़ाइलें चयनित"
+    },
+    "clipboardPicker": {
+      "subtitle": "ऑनलाइन क्लिपबोर्ड या अपने डिवाइस से मेल खाती फ़ाइलें चुनें",
+      "closeAria": "क्लिपबोर्ड पिकर बंद करें",
+      "sourcesAria": "क्लिपबोर्ड स्रोत",
+      "onlineTab": "ऑनलाइन क्लिपबोर्ड",
+      "recentTab": "हाल ही में प्रयुक्त",
+      "deviceTab": "डिवाइस क्लिपबोर्ड",
+      "codePlaceholder": "क्लिपबोर्ड ID दर्ज करें (जैसे 7gkrr)",
+      "opening": "खुल रहा है...",
+      "pinRequiredPrefix": "क्लिपबोर्ड",
+      "pinRequiredSuffix": "PIN आवश्यक है:",
+      "enterPinPlaceholder": "PIN दर्ज करें",
+      "unlock": "अनलॉक करें",
+      "loadingFiles": "क्लिपबोर्ड फ़ाइलें लोड हो रही हैं...",
+      "useCode": "#{{code}} का उपयोग करें",
+      "refresh": "रिफ़्रेश करें",
+      "noMatchingFilesTitle": "#{{code}} में कोई मेल खाती फ़ाइल नहीं",
+      "noMatchingFilesDesc": "ऑनलाइन क्लिपबोर्ड में समर्थित फ़ाइल अपलोड करें या ऊपर कोई अन्य ID खोलें।",
+      "enterCodeTitle": "फ़ाइलें आयात करने के लिए ऑनलाइन क्लिपबोर्ड ID दर्ज करें",
+      "enterCodeDesc": "उपलब्ध होने पर आपके सक्रिय क्लिपबोर्ड की फ़ाइलें अपने आप लोड हो जाती हैं।",
+      "noRecentTitle": "कोई हालिया क्लिपबोर्ड नहीं मिला",
+      "noRecentDesc": "एक ऑनलाइन क्लिपबोर्ड खोलें या बनाएँ, या पहले टैब में कोड दर्ज करें।",
+      "deviceBannerTitle": "डिवाइस OS क्लिपबोर्ड",
+      "deviceBannerDesc": "अपने डिवाइस पर वर्तमान में कॉपी किए गए आइटम को सिंक करें।",
+      "syncing": "सिंक हो रहा है...",
+      "sync": "सिंक करें",
+      "noDeviceItemsTitle": "डिवाइस क्लिपबोर्ड में कोई मेल खाता आइटम नहीं",
+      "noDeviceItemsDesc": "अपने डिवाइस पर कोई समर्थित फ़ाइल या छवि कॉपी करें, फिर सिंक पर क्लिक करें।",
+      "notFound": "\"{{query}}\" के लिए कोई क्लिपबोर्ड नहीं मिला।",
+      "searchFailed": "क्लिपबोर्ड खोजा नहीं जा सका।",
+      "loadFailed": "क्लिपबोर्ड लोड नहीं किया जा सका।",
+      "downloadFailed": "क्लिपबोर्ड फ़ाइलें डाउनलोड करने में विफल।",
+      "importCount": "आयात करें ({{count}})",
+      "selectedCount": "{{count}} चयनित",
+      "selectItemPrompt": "आयात करने के लिए कोई आइटम चुनें",
+      "selectFilesPrompt": "आयात करने के लिए फ़ाइलें चुनें",
+      "itemsPlural_one": "{{count}} आइटम",
+      "itemsPlural_other": "{{count}} आइटम"
+    }
+  },
+  "aboutPanel": {
+    "overview": "सारांश",
+    "keyFeatures": "मुख्य विशेषताएँ",
+    "howToUse": "उपयोग कैसे करें",
+    "howItWorks": "यह कैसे काम करता है",
+    "howToSubtitle": "तुरंत शुरू करने के लिए इन त्वरित चरणों का पालन करें।",
+    "faqHeading": "अक्सर पूछे जाने वाले प्रश्न",
+    "relatedTools": "संबंधित टूल",
+    "relatedSubtitle": "इस कार्यप्रवाह के लिए चुने गए पूरक टूल देखें।",
+    "aboutTool": "{{name}} के बारे में"
+  },
+  "tempEmail": {
+    "seo": {
+      "title": "अस्थायी ईमेल जनरेटर और डिस्पोज़ेबल इनबॉक्स | Acklet",
+      "description": "मुफ़्त डिस्पोज़ेबल अस्थायी ईमेल पते बनाएँ। रीयल-टाइम में ईमेल प्राप्त करें, OTP सत्यापन कोड स्वचालित निकालें और स्पैम रोकें।"
+    },
+    "header": {
+      "regionAria": "अस्थायी ईमेल पता प्रबंधन",
+      "yourAddress": "आपका डिस्पोज़ेबल पता:",
+      "expiresIn": "{{duration}} में समाप्त होगा",
+      "expired": "इनबॉक्स समाप्त हो गया",
+      "extend": "बढ़ाएँ",
+      "extendTitle": "इनबॉक्स की अवधि 24 घंटे बढ़ाएँ",
+      "new": "नया",
+      "newTitle": "नया अस्थायी पता बनाएँ",
+      "generating": "अस्थायी पता बनाया जा रहा है...",
+      "noActiveAddress": "कोई सक्रिय पता नहीं",
+      "copy": "कॉपी करें",
+      "copied": "कॉपी हो गया!",
+      "copyTitle": "पता कॉपी करने के लिए क्लिक करें",
+      "activeInboxes": "सक्रिय इनबॉक्स ({{count}}/5)",
+      "activeBadge": "सक्रिय",
+      "inboxDefaultLabel": "इनबॉक्स {{index}}",
+      "newRandom": "नया रैंडम",
+      "customAddress": "कस्टम पता",
+      "wipeAll": "सब कुछ मिटाएँ (गोपनीयता रीसेट)",
+      "refresh": "रिफ्रेश",
+      "refreshTitle": "नए ईमेल जांचें",
+      "custom": "कस्टम",
+      "customTitle": "अपनी पसंद के यूज़रनेम के साथ कस्टम पता बनाएँ",
+      "qrCode": "QR कोड",
+      "qrTitle": "फ़ोन पर यह पता खोलने के लिए QR कोड स्कैन करें",
+      "delete": "हटाएँ",
+      "deleteTitle": "इस इनबॉक्स और इसके संदेशों को स्थायी रूप से हटाएँ",
+      "deleteThisInbox": "यह इनबॉक्स हटाएँ",
+      "muteSound": "सूचना ध्वनि बंद करें",
+      "enableSound": "सूचना ध्वनि चालू करें",
+      "disableAlerts": "ब्राउज़र अलर्ट चालू हैं (बंद करने के लिए क्लिक करें)",
+      "enableAlerts": "नए ईमेल के लिए ब्राउज़र अलर्ट चालू करें",
+      "unitHoursShort": "घं",
+      "unitMinsShort": "मि",
+      "unitMinLong": "मिनट",
+      "durationDefault": "24 घं"
+    },
+    "inbox": {
+      "regionAria": "आने वाले ईमेल की सूची",
+      "searchPlaceholder": "प्रेषक, विषय या कोड खोजें...",
+      "searchAria": "आने वाले संदेश खोजें",
+      "clearSearch": "खोज साफ़ करें",
+      "intervalTitle": "स्वतः रिफ्रेश अंतराल",
+      "intervalAria": "स्वतः रिफ्रेश आवृत्ति सेट करें",
+      "refresh5": "5 सेकंड स्वतः रिफ्रेश",
+      "refresh10": "10 सेकंड स्वतः रिफ्रेश",
+      "refresh15": "15 सेकंड स्वतः रिफ्रेश",
+      "refresh30": "30 सेकंड स्वतः रिफ्रेश",
+      "refreshManual": "मैनुअल रिफ्रेश",
+      "all": "सभी",
+      "unread": "अपठित",
+      "withOtp": "OTP के साथ",
+      "hasLink": "लिंक सहित",
+      "attachments": "अटैचमेंट",
+      "noMatchesTitle": "कोई मेल खाता संदेश नहीं",
+      "noMatchesDesc": "अपनी खोज क्वेरी साफ़ करने या फ़िल्टर बदलने का प्रयास करें।",
+      "emptyHeading": "आने वाले ईमेल की प्रतीक्षा है",
+      "emptySubtext": "ऊपर दिए गए अपने अस्थायी पते का उपयोग करें। संदेश और OTP कोड यहाँ अपने आप दिखाई देंगे।",
+      "noSubject": "(कोई विषय नहीं)",
+      "noPreview": "कोई पूर्वावलोकन उपलब्ध नहीं",
+      "unreadTooltip": "अपठित ईमेल",
+      "copyCode": "कोड कॉपी करें",
+      "copied": "कॉपी हो गया",
+      "deleteMessage": "यह संदेश हटाएँ",
+      "justNow": "अभी-अभी",
+      "emailRowAria": "{{sender}} से ईमेल, विषय: {{subject}}"
+    },
+    "viewer": {
+      "regionAria": "ईमेल संदेश सामग्री",
+      "backToInbox": "इनबॉक्स पर वापस",
+      "copyText": "टेक्स्ट कॉपी करें",
+      "copied": "कॉपी हो गया",
+      "export": "निर्यात करें",
+      "exportTitle": "रॉ ईमेल संदेश डाउनलोड करें (.eml)",
+      "delete": "हटाएँ",
+      "deleteTitle": "यह संदेश हटाएँ",
+      "verificationCode": "सत्यापन कोड:",
+      "copyCode": "कोड कॉपी करें",
+      "to": "सेवा में",
+      "me": "मैं",
+      "iframeTitle": "ईमेल संदेश सामग्री",
+      "attachmentsPlural_one": "{{count}} अनुलग्नक",
+      "attachmentsPlural_other": "{{count}} अनुलग्नक"
+    },
+    "customModal": {
+      "title": "कस्टम पता बनाएँ",
+      "subtitle": "सक्रिय डोमेन पर कस्टम यूज़रनेम चुनें",
+      "usernameLabel": "कस्टम यूज़रनेम",
+      "placeholder": "उदा. testing.app",
+      "fullAddress": "पूरा पता:",
+      "takenTitle": "पता पहले से पंजीकृत है",
+      "takenDescPrefix": "पहले से उपयोग में है। कृपया कोई अन्य नाम चुनें या इनमें से किसी सुझाव पर क्लिक करें:",
+      "disclaimer": "डिस्पोज़ेबल पते सार्वजनिक रूप से सुलभ होते हैं और अपने आप समाप्त हो जाते हैं। इन्हें कभी भी स्थायी खातों या संवेदनशील बैंकिंग के लिए उपयोग न करें।",
+      "cancel": "रद्द करें",
+      "creating": "इनबॉक्स बन रहा है...",
+      "createInbox": "इनबॉक्स बनाएँ",
+      "closeModal": "मॉडल बंद करें",
+      "invalidLength": "यूज़रनेम 3 से 32 अक्षरों के बीच होना चाहिए।",
+      "invalidChars": "केवल अक्षर, संख्याएँ, बिंदु (.), हाइफ़न (-) और अंडरस्कोर (_) अनुमत हैं।",
+      "unavailable": "वह पता नहीं बनाया जा सका। कृपया कोई अन्य प्रयास करें।"
+    },
+    "qrModal": {
+      "title": "दूसरे डिवाइस पर स्कैन करें",
+      "subtitle": "यह ईमेल पता ट्रांसफ़र करने के लिए अपने फ़ोन का कैमरा दिखाएँ",
+      "generating": "QR बन रहा है...",
+      "instructions": "स्कैन करने पर आपके मोबाइल फ़ोन में यह पता तुरंत उपयोग करने के लिए mailto लिंक या टेक्स्ट प्रॉम्प्ट खुलता है।",
+      "copy": "कॉपी करें",
+      "copied": "कॉपी हो गया",
+      "done": "हो गया",
+      "altText": "अस्थायी ईमेल के लिए QR कोड"
+    },
+    "linkModal": {
+      "title": "लिंक गंतव्य निरीक्षक",
+      "suspiciousTitle": "संभावित लिंक बेमेल",
+      "suspiciousDesc": "दिखने वाला लिंक टेक्स्ट ({{visibleText}}) किसी भिन्न डोमेन ({{displayHost}}) की ओर इशारा करता है। सावधानी से आगे बढ़ें।",
+      "targetDomain": "लक्ष्य डोमेन:",
+      "fullUrl": "पूर्ण गंतव्य URL:",
+      "privacyNote": "इस पेज को छोड़ने से पहले फ़िशिंग और अवांछित रीडायरेक्ट से सुरक्षा के लिए Acklet लिंक गंतव्यों की जांच करता है।",
+      "cancel": "रद्द करें",
+      "copyLink": "लिंक कॉपी करें",
+      "copied": "कॉपी हो गया",
+      "openLink": "लिंक खोलें"
+    },
+    "wipeModal": {
+      "title": "क्या सारा अस्थायी ईमेल डेटा मिटा दें?",
+      "statement": "यह इस ब्राउज़र से सभी अस्थायी इनबॉक्स, प्राप्त ईमेल, प्रमाणीकरण टोकन और सहेजी गई प्राथमिकताएँ तुरंत हटा देगा।",
+      "warning": "यह क्रिया स्थायी है और इसे पूर्ववत नहीं किया जा सकता।",
+      "keepData": "मेरा डेटा रखें",
+      "wipeEverything": "सब कुछ मिटाएँ"
+    },
+    "messages": {
+      "toastAlertsUnsupported": "यह ब्राउज़र ब्राउज़र सूचनाओं का समर्थन नहीं करता।",
+      "toastAlertsEnabled": "ब्राउज़र अलर्ट चालू हो गए!",
+      "toastAlertsMuted": "ब्राउज़र अलर्ट बंद कर दिए गए",
+      "toastAlertsBlocked": "आपकी ब्राउज़र सेटिंग में सूचनाएँ अवरुद्ध हैं। अलर्ट के लिए कृपया उन्हें अनुमति दें।",
+      "toastAlertsDenied": "सूचनाओं की अनुमति नहीं दी गई।",
+      "toastAlertsError": "सूचना अनुमति का अनुरोध करने में असमर्थ।",
+      "toastSoundEnabled": "सूचना ध्वनि चालू हो गई",
+      "toastSoundMuted": "सूचना ध्वनि बंद हो गई",
+      "toastGenerated": "बनाया गया: {{address}}",
+      "toastCustomReady": "कस्टम इनबॉक्स तैयार: {{address}}",
+      "toastExtended": "इनबॉक्स अवधि 24 घंटे बढ़ाई गई",
+      "toastWiped": "सभी अस्थायी पते और डेटा साफ़ हो गए",
+      "toastInboxRemoved": "इनबॉक्स हटाया गया",
+      "toastInboxDeleted": "इनबॉक्स हटाया गया",
+      "toastUpToDate": "इनबॉक्स अद्यतन है",
+      "toastMsgDeleted": "संदेश हटाया गया",
+      "errGenerate": "अस्थायी ईमेल बनाने में विफल",
+      "errDeleteInbox": "इनबॉक्स हटाने में विफल",
+      "errRefresh": "इनबॉक्स रिफ्रेश करने में विफल",
+      "errLoadMsg": "ईमेल सामग्री लोड नहीं की जा सकी",
+      "errDeleteMsg": "संदेश हटाने में विफल",
+      "providerSlow": "अस्थायी ईमेल सर्वर धीरे प्रतिक्रिया दे रहा है। संदेश आने में थोड़ा समय लग सकता है।",
+      "providerRateLimited": "दर सीमा से बचने के लिए दोबारा जांचने से पहले थोड़ी प्रतीक्षा की जा रही है।",
+      "providerUnavailable": "ईमेल सर्वर अस्थायी रूप से अनुपलब्ध है। शीघ्र ही पुनः प्रयास किया जा रहा है।",
+      "errGetDomains": "उपलब्ध डोमेन प्राप्त करने में विफल",
+      "errCreateAccount": "ईमेल खाता बनाने में विफल",
+      "errAuth": "ईमेल खाता प्रमाणित करने में विफल",
+      "errAuthRetries": "पुनः प्रयासों के बाद प्रमाणीकरण विफल",
+      "errSessionInvalid": "खाता सत्र समाप्त या अमान्य है",
+      "errCheckMessages": "इनबॉक्स संदेश जाँचने में विफल",
+      "errFetchAttachment": "संलग्नक फ़ाइल प्राप्त करने में विफल",
+      "errDeleteAccount": "सर्वर पर खाता हटाने में विफल",
+      "errRateLimit": "अनुरोध सीमा समाप्त (अधिकतम 30 अनुरोध/मिनट)। रिफ़्रेश कुछ क्षण के लिए रोका जा रहा है।",
+      "errAuthInvalid": "प्रमाणीकरण विफल: अमान्य क्रेडेंशियल या खाता लंबित है।",
+      "errSessionExpired": "खाता सत्र समाप्त हो गया। कृपया नया अस्थायी पता बनाएँ।",
+      "errNotFound": "अनुरोधित संसाधन या संदेश नहीं मिला।",
+      "errAddressInUse": "यह ईमेल पता पहले से उपयोग में है। कृपया कोई दूसरा उपयोगकर्ता नाम चुनें।",
+      "errInvalidAddress": "अमान्य ईमेल पता या डोमेन।"
+    },
+    "manifest": {
+      "name": "अस्थायी ईमेल",
+      "about": "अस्थायी ईमेल, Mail.tm API द्वारा संचालित एक निजी, डिस्पोज़ेबल इनबॉक्स सेवा है। यह आपका व्यक्तिगत ईमेल पता उजागर किए बिना सक्रियण ईमेल, सत्यापन कोड और वन-टाइम पासवर्ड प्राप्त करने के लिए त्वरित, गुमनाम मेलबॉक्स प्रदान करती है।\n\nसभी संदेश और इनबॉक्स अस्थायी होते हैं और अपने आप समाप्त हो जाते हैं, जिससे साइन-अप और परीक्षण के दौरान आपकी गोपनीयता सुरक्षित रहती है।",
+      "description": "त्वरित अस्थायी ईमेल पते बनाएँ, स्मार्ट स्वतः रिफ्रेश के साथ रीयल टाइम में आने वाले संदेश प्राप्त करें, और एक-क्लिक कॉपी के साथ OTP सत्यापन कोड व पुष्टिकरण लिंक स्वचालित निकालें।",
+      "features": [
+        "पेज लोड होते ही तुरंत अस्थायी ईमेल निर्माण",
+        "विन्यास योग्य स्वतः रिफ्रेश के साथ लाइव इनबॉक्स (5s, 10s, 15s, 30s, या मैनुअल)",
+        "स्मार्ट OTP एक्सट्रैक्टर 1-क्लिक कॉपी के साथ सत्यापन कोड पहचानता है",
+        "लिंक गंतव्य निरीक्षक भ्रामक URL पर चेतावनी देता है",
+        "ट्रैकिंग सुरक्षा के साथ सुरक्षित सैंडबॉक्स HTML ईमेल रेंडरिंग",
+        "QR क्रॉस-डिवाइस शेयरिंग के साथ एक साथ कई अस्थायी इनबॉक्स (अधिकतम 5)"
+      ],
+      "howTo": [
+        "एक क्लिक में अपना जनरेट किया गया अस्थायी ईमेल पता कॉपी करें।",
+        "किसी भी वेबसाइट पर पंजीकरण करते समय या ईमेल वर्कफ़्लो का परीक्षण करते समय इस पते का उपयोग करें।",
+        "अपने लाइव इनबॉक्स में आने वाले संदेश के दिखने के लिए कुछ सेकंड प्रतीक्षा करें।",
+        "सामग्री देखने के लिए ईमेल पर क्लिक करें, या हाइलाइट किए गए OTP कोड को तुरंत कॉपी करें।",
+        "समाप्त होने पर इनबॉक्स बदलें, अपना पता बदलें, या मेलबॉक्स को पूरी तरह हटा दें।"
+      ],
+      "faqs": [
+        {
+          "id": "faq-what-is-temp-email",
+          "question": "अस्थायी ईमेल पता क्या है?",
+          "answer": "अस्थायी (डिस्पोज़ेबल) ईमेल पता आपका वास्तविक व्यक्तिगत ईमेल पता उजागर किए बिना ईमेल प्राप्त करने के लिए बनाया गया एक बार उपयोग वाला मेलबॉक्स है। यह आपके मुख्य इनबॉक्स को स्पैम और डेटा लीक से बचाता है।"
+        },
+        {
+          "id": "faq-how-long-active",
+          "question": "अस्थायी ईमेल पते कितने समय तक चलते हैं?",
+          "answer": "अस्थायी इनबॉक्स और संदेश अल्पकालिक होते हैं। आपके ब्राउज़र सत्र में सक्रिय रहने तक वे सुलभ रहते हैं और स्वचालित समाप्ति से पहले स्वतः रिफ्रेश होते रहते हैं।"
+        },
+        {
+          "id": "faq-can-i-send-email",
+          "question": "क्या मैं इस अस्थायी पते से ईमेल भेज सकता हूँ?",
+          "answer": "नहीं। स्पैम और दुरुपयोग रोकने के लिए, अस्थायी ईमेल केवल आने वाले ईमेल प्राप्त करने का समर्थन करता है।"
+        },
+        {
+          "id": "faq-otp-detection",
+          "question": "स्मार्ट OTP एक्सट्रैक्टर कैसे काम करता है?",
+          "answer": "जब कोई नया ईमेल आता है, तो पार्सर सत्यापन कोड के लिए विषय, सादा टेक्स्ट और HTML बॉडी को स्कैन करता है और एक-क्लिक कॉपी बटन के साथ कोड को हाइलाइट करता है।"
+        },
+        {
+          "id": "faq-privacy-security",
+          "question": "क्या यह अस्थायी ईमेल सेवा निजी और सुरक्षित है?",
+          "answer": "हाँ। किसी खाते या व्यक्तिगत विवरण की आवश्यकता नहीं है, और ट्रैकिंग पिक्सेल डिफ़ॉल्ट रूप से अवरुद्ध रहते हैं। बैंकिंग या संवेदनशील खातों के लिए डिस्पोज़ेबल इनबॉक्स का उपयोग कभी न करें।"
+        },
+        {
+          "id": "faq-multiple-inboxes",
+          "question": "क्या मैं एक साथ एक से अधिक अस्थायी ईमेल प्रबंधित कर सकता हूँ?",
+          "answer": "हाँ। आप एक साथ अधिकतम 5 अस्थायी इनबॉक्स बना सकते हैं और इनबॉक्स स्विचर की मदद से उनके बीच स्विच कर सकते हैं।"
+        }
+      ]
+    }
+  },
+  "clipboard": {
+    "actions": {
+      "cancel": "रद्द करें",
+      "clear": "साफ़ करें",
+      "close": "बंद करें",
+      "confirm": "पुष्टि करें"
+    },
+    "aria": {
+      "categoryFilter": "श्रेणी उप-फ़िल्टर",
+      "editorActions": "एडिटर क्रियाएँ",
+      "filesLibrary": "साझा फ़ाइल लाइब्रेरी",
+      "formattingTools": "फ़ॉर्मेटिंग टूल्स",
+      "sections": "क्लिपबोर्ड अनुभाग",
+      "selectionActions": "चयन क्रियाएँ",
+      "sharedIdentity": "साझा क्लिपबोर्ड पहचान",
+      "textEditor": "टेक्स्ट और लिंक एडिटर",
+      "viewLayout": "दृश्य लेआउट"
+    },
+    "cloud": {
+      "addFilesTitle": "{{provider}} से क्लिपबोर्ड में फ़ाइलें जोड़ें",
+      "readFileError": "{{provider}} के लिए क्लिपबोर्ड फ़ाइल पढ़ी नहीं जा सकी।",
+      "saveFileTitle": "क्लिपबोर्ड फ़ाइल को {{provider}} में सहेजें",
+      "saveToDropbox": "Dropbox में सहेजें",
+      "saveToGoogleDrive": "Google Drive में सहेजें"
+    },
+    "copy": {
+      "header": {
+        "title": "आपका क्लिपबोर्ड",
+        "subtitle": "इस कोड को साझा करें या दूसरे डिवाइस पर QR स्कैन करें।"
+      },
+      "identity": {
+        "codeLabel": "इस क्लिपबोर्ड का लिंक",
+        "copyCode": "कॉपी करें",
+        "copyLink": "लिंक कॉपी करें",
+        "copied": "कॉपी हो गया",
+        "newClipboard": "नया क्लिपबोर्ड",
+        "confirmNew": "नया क्लिपबोर्ड शुरू करें? बिना सहेजे सभी बदलाव खो जाएँगे।",
+        "statusLive": "लाइव",
+        "statusReconnecting": "पुनः कनेक्ट हो रहा है...",
+        "privateChip": "निजी",
+        "qrTitle": "यह QR कोड स्कैन करें",
+        "qrButton": "QR",
+        "qrScanHint": "इस क्लिपबोर्ड को तुरंत खोलने के लिए कैमरे या दूसरे डिवाइस से स्कैन करें।",
+        "joinPlaceholder": "कोई कोड है?",
+        "joinButton": "खोलें",
+        "openAnother": "दूसरा खोलें",
+        "errorInvalidCode": "यह कोड मौजूद नहीं है।",
+        "errorExpiredCode": "यह क्लिपबोर्ड समाप्त हो चुका है।",
+        "errorTooLarge": "फ़ाइल 200 MB सीमा से अधिक है।",
+        "startNewPrompt": "नए क्लिपबोर्ड के रूप में बनाएँ?",
+        "settings": "सेटिंग्स",
+        "history": "इतिहास"
+      },
+      "tabs": {
+        "allChip": "सभी",
+        "text": "टेक्स्ट और लिंक",
+        "files": "फ़ाइलें और छवियाँ",
+        "imagesChip": "छवियाँ",
+        "filesChip": "फ़ाइलें"
+      },
+      "textTab": {
+        "placeholder": "कुछ भी पेस्ट करें या लिखें। इस क्लिपबोर्ड पर मौजूद हर व्यक्ति इसे देख सकता है।",
+        "copy": "कॉपी करें",
+        "paste": "पेस्ट करें",
+        "refresh": "रिफ़्रेश करें",
+        "save": "सहेजें",
+        "saving": "सहेजा जा रहा है...",
+        "saveFailed": "सहेजना विफल",
+        "retry": "पुनः प्रयास करें",
+        "clear": "साफ़ करें",
+        "allSaved": "सभी बदलाव सहेजे गए",
+        "unsaved": "सहेजे न गए बदलाव",
+        "savedJustNow": "अभी सहेजा गया",
+        "remoteUpdateBanner": "दूसरे डिवाइस पर अपडेट किया गया।",
+        "refreshToSee": "देखने के लिए रिफ़्रेश करें",
+        "draftRecoveryBanner": "आपके पिछले सत्र से सहेजा न गया स्थानीय ड्राफ़्ट मिला।",
+        "restoreDraft": "ड्राफ़्ट पुनर्स्थापित करें",
+        "discardDraft": "ड्राफ़्ट हटाएँ",
+        "conflictTitle": "टकराव मिला: दूसरे सत्र से एक नया संस्करण सहेजा गया है।",
+        "keepMine": "मेरा रखें",
+        "acceptServer": "आने वाला स्वीकार करें",
+        "compareConflict": "संस्करण तुलना करें",
+        "viewRevisions": "संस्करण इतिहास",
+        "limitHint": "500 MB क्षमता",
+        "openLink": "लिंक खोलें",
+        "openLinks": "लिंक खोलें",
+        "detectedLinksTitle": "पता चले लिंक",
+        "refreshFailed": "सर्वर से क्लिपबोर्ड रिफ़्रेश करने में विफल।",
+        "confirmRefreshDiscard": "आपके पास सहेजे न गए बदलाव हैं। सर्वर से रिफ़्रेश करने से वे हट जाएँगे। जारी रखें?",
+        "duplicateFileSkipped": "समान सामग्री वाली फ़ाइल पहले से इस क्लिपबोर्ड में मौजूद है।",
+        "toastCopied": "कॉपी हो गया",
+        "toastClearedUndo": "साफ़ हो गया। पूर्ववत करें",
+        "toastSaved": "सहेजा गया",
+        "toastSaveFailed": "सहेजना विफल। कृपया पुनः प्रयास करें।",
+        "toastDraftRestored": "स्थानीय ड्राफ़्ट पुनर्स्थापित किया गया।",
+        "toastDraftDiscarded": "स्थानीय ड्राफ़्ट त्याग दिया गया।",
+        "toastConflictDetected": "टकराव मिला: कहीं और एक नया संस्करण सहेजा गया है।",
+        "savedRelative": "{{time}} सहेजा गया",
+        "toastVersionRestored": "संस्करण #{{num}} पुनर्स्थापित किया गया।"
+      },
+      "filesTab": {
+        "filterButton": "फ़िल्टर",
+        "filterActiveDot": "फ़िल्टर सक्रिय",
+        "viewGrid": "ग्रिड दृश्य",
+        "viewList": "सूची दृश्य",
+        "searchPlaceholder": "फ़ाइलें खोजें",
+        "addButton": "जोड़ें",
+        "addFromDevice": "अपने डिवाइस से",
+        "addFolder": "फ़ोल्डर अपलोड करें",
+        "addPasteClipboard": "क्लिपबोर्ड से अपलोड करें",
+        "sortButton": "क्रमबद्ध करें",
+        "sortNewest": "नवीनतम",
+        "sortOldest": "सबसे पुराना",
+        "sortNameAZ": "नाम A-Z",
+        "sortLargest": "सबसे बड़ा",
+        "dropOverlay": "कुछ भी जोड़ें",
+        "dropOverlayTitle": "कुछ भी जोड़ें",
+        "dropOverlaySubtitle": "शुरू करने के लिए फ़ाइलें, फ़ोल्डर या टेक्स्ट छोड़ें।",
+        "emptyTitle": "कुछ भी जोड़ें",
+        "emptySubtitle": "शुरू करने के लिए फ़ाइलें, फ़ोल्डर या टेक्स्ट छोड़ें।",
+        "emptyAddButton": "फ़ाइलें चुनें",
+        "noMatchesTitle": "कोई मिलान नहीं",
+        "noMatchesSubtitle": "कोई अलग खोज आज़माएँ या फ़िल्टर साफ़ करें।",
+        "clearFilters": "फ़िल्टर साफ़ करें",
+        "filterSections": {
+          "fileType": "फ़ाइल प्रकार",
+          "addedBy": "द्वारा जोड़ा गया"
+        },
+        "filterCategories": {
+          "images": "छवियाँ",
+          "documents": "दस्तावेज़",
+          "spreadsheets": "स्प्रेडशीट",
+          "presentations": "प्रस्तुतियाँ",
+          "pdfs": "PDF",
+          "videos": "वीडियो",
+          "audio": "ऑडियो",
+          "archives": "आर्काइव",
+          "code": "कोड और टेक्स्ट",
+          "other": "अन्य"
+        },
+        "filterSources": {
+          "uploaded": "अपलोड किया गया",
+          "pasted": "पेस्ट किया गया"
+        },
+        "selectionBar": {
+          "primaryDownload": "डाउनलोड करें",
+          "delete": "हटाएँ",
+          "selectAll": "सभी चुनें",
+          "copyLink": "लिंक कॉपी करें",
+          "clearSelection": "चयन साफ़ करें",
+          "selectedCount": "{{count}} चयनित"
+        },
+        "toastDeletedUndo": "हटाया गया। पूर्ववत करें",
+        "lightbox": {
+          "download": "डाउनलोड करें",
+          "prev": "पिछला",
+          "next": "अगला",
+          "close": "बंद करें"
+        },
+        "detailsSheet": {
+          "title": "फ़ाइल विवरण",
+          "download": "डाउनलोड करें",
+          "close": "बंद करें",
+          "nameLabel": "नाम",
+          "sizeLabel": "आकार",
+          "typeLabel": "प्रकार",
+          "addedLabel": "जोड़ा गया"
+        }
+      },
+      "settingsModal": {
+        "title": "क्लिपबोर्ड सेटिंग्स",
+        "privateModeTitle": "निजी मोड",
+        "privateModeDesc": "डिवाइस इतिहास में क्लिपबोर्ड न सहेजें।",
+        "e2eeTitle": "एंड-टू-एंड एन्क्रिप्शन",
+        "e2eeDesc": "भेजने से पहले अपने ब्राउज़र में AES-GCM से टेक्स्ट और फ़ाइलें एन्क्रिप्ट करें।",
+        "done": "हो गया"
+      },
+      "historyDrawer": {
+        "title": "इतिहास और संशोधन",
+        "tabRecent": "हालिया क्लिपबोर्ड",
+        "tabVersions": "संस्करण इतिहास",
+        "empty": "इस डिवाइस पर कोई हालिया क्लिपबोर्ड नहीं।",
+        "versionsEmpty": "इस क्लिपबोर्ड के लिए अभी कोई सहेजा गया संशोधन नहीं है।",
+        "restore": "पुनर्स्थापित करें",
+        "clearAll": "इतिहास साफ़ करें",
+        "close": "बंद करें"
+      }
+    },
+    "device": {
+      "allUnsupported": "पहचाना गया क्लिपबोर्ड डेटा समर्थित प्रारूप में नहीं है या सीमाओं से अधिक है।",
+      "binaryUnsupported": "बाइनरी फ़ाइलें सीधे ब्राउज़र क्लिपबोर्ड पर नहीं रखी जा सकतीं। \"डिवाइस पर डाउनलोड करें\" चुनें या दूसरे Acklet क्लिपबोर्ड पर भेजें।",
+      "copiedTextBytes": "कॉपी किया गया टेक्स्ट ({{bytes}} बाइट्स)",
+      "dataLabel": "क्लिपबोर्ड डेटा ({{mime}})",
+      "duplicateFile": "समान नाम और आकार वाली फ़ाइल पहले से मौजूद है।",
+      "duplicateText": "समान टेक्स्ट पहले से इस क्लिपबोर्ड में है।",
+      "empty": "आपका सिस्टम क्लिपबोर्ड अभी खाली है। टेक्स्ट, लिंक या छवि कॉपी करें और फिर से पढ़ें पर क्लिक करें।",
+      "exceedsFileLimit": "एकल फ़ाइल की 200 MB सीमा से अधिक है।",
+      "imageCopied": "\"{{name}}\" आपके डिवाइस क्लिपबोर्ड पर कॉपी हो गया।",
+      "imageFormat": "{{ext}} छवि",
+      "imageLoadFailed": "क्लिपबोर्ड कॉपी के लिए छवि डेटा लोड नहीं हो सका।",
+      "insecureContext": "ब्राउज़र क्लिपबोर्ड पहुँच के लिए HTTPS या localhost आवश्यक है।",
+      "insecureRead": "क्लिपबोर्ड पढ़ने के लिए HTTPS या localhost आवश्यक है।",
+      "insecureWrite": "डिवाइस क्लिपबोर्ड पर लिखने के लिए HTTPS या localhost आवश्यक है।",
+      "permissionDenied": "क्लिपबोर्ड अनुमति अस्वीकार की गई। अपने ब्राउज़र पता बार में क्लिपबोर्ड पहुँच की अनुमति दें, या सीधे Ctrl+V / Cmd+V दबाएँ।",
+      "plainText": "सादा टेक्स्ट",
+      "readError": "सिस्टम क्लिपबोर्ड पढ़ा नहीं जा सका। \"क्लिपबोर्ड पढ़ें\" पर फिर क्लिक करें या Ctrl+V / Cmd+V से पेस्ट करें।",
+      "textCopied": "टेक्स्ट आपके डिवाइस क्लिपबोर्ड पर कॉपी हो गया।",
+      "textEmpty": "चयनित टेक्स्ट आइटम खाली है।",
+      "textExceedsLimit": "टेक्स्ट क्लिपबोर्ड की 50 MB टेक्स्ट सीमा से अधिक है।",
+      "unsupportedBrowser": "इस ब्राउज़र में सीधा क्लिपबोर्ड पढ़ना समर्थित नहीं है। आप अभी भी Ctrl+V / Cmd+V से सीधे पेस्ट कर सकते हैं।",
+      "unsupportedFormat": "प्रारूप \"{{mime}}\" ऑनलाइन क्लिपबोर्ड द्वारा समर्थित नहीं है।",
+      "unsupportedImage": "छवि प्रारूप \"{{mime}}\" समर्थित नहीं है।",
+      "unsupportedOnly": "आपके सिस्टम क्लिपबोर्ड में ऐसा प्रारूप है जिसे ब्राउज़र यहाँ सुरक्षित रूप से प्रकट नहीं कर सकते।",
+      "urlLink": "URL लिंक",
+      "writeImageBlocked": "ब्राउज़र ने इस छवि को क्लिपबोर्ड पर लिखने से रोका। इसे अपने डिवाइस पर डाउनलोड करने का प्रयास करें।",
+      "writeImageUnsupported": "यह ब्राउज़र क्लिपबोर्ड पर सीधे छवियाँ लिखने का समर्थन नहीं करता। इसके बजाय छवि डाउनलोड करें।",
+      "writeTextDenied": "डिवाइस क्लिपबोर्ड पर टेक्स्ट लिखते समय अनुमति अस्वीकार कर दी गई।",
+      "writeTextUnsupported": "ब्राउज़र क्लिपबोर्ड पर टेक्स्ट लिखने का समर्थन नहीं करता।",
+      "foundSupportedPlural_one": "आपके डिवाइस क्लिपबोर्ड में वर्तमान में {{count}} समर्थित आइटम मिला।",
+      "foundSupportedPlural_other": "आपके डिवाइस क्लिपबोर्ड में वर्तमान में {{count}} समर्थित आइटम मिले।"
+    },
+    "dialogs": {
+      "cancel": "रद्द करें",
+      "createNew": "नया क्लिपबोर्ड बनाएँ",
+      "discardChanges": "बदलाव त्यागें",
+      "discardMsg": "क्या आप वाकई सहेजे न गए बदलाव त्यागना चाहते हैं? आपका टेक्स्ट अंतिम सहेजे गए संस्करण पर वापस चला जाएगा।",
+      "discardRefresh": "त्यागें और रिफ़्रेश करें",
+      "discardRestore": "त्यागें और पुनर्स्थापित करें",
+      "discardTitle": "बदलाव त्यागें",
+      "enterIdMsg": "जारी रखने के लिए कृपया अपना क्लिपबोर्ड ID दर्ज करें:",
+      "enterIdPlaceholder": "जैसे 29ypw या my-code",
+      "enterIdTitle": "क्लिपबोर्ड ID दर्ज करें",
+      "haveId": "मेरे पास क्लिपबोर्ड ID है",
+      "inputPlaceholder": "क्लिपबोर्ड ID दर्ज करें...",
+      "insert": "डालें",
+      "insertLinkMsg": "हाइपरलिंक के लिए URL दर्ज करें:",
+      "insertLinkTitle": "लिंक डालें",
+      "keepEditing": "संपादन जारी रखें",
+      "newClipboardConfirm": "नया क्लिपबोर्ड",
+      "newClipboardUnsavedMsg": "आपके क्लिपबोर्ड टेक्स्ट में सहेजे न गए बदलाव हैं। नया क्लिपबोर्ड शुरू करने से पहले इन्हें सहेजना चाहेंगे या त्यागना चाहेंगे?",
+      "noClipboardMsg": "अभी कोई क्लिपबोर्ड निर्दिष्ट नहीं है। क्या आप नए क्लिपबोर्ड के साथ आगे बढ़ना चाहेंगे या आपके पास पहले से कोई ID है?",
+      "noClipboardTitle": "कोई क्लिपबोर्ड निर्दिष्ट नहीं",
+      "openClipboardUnsavedMsg": "आपके क्लिपबोर्ड टेक्स्ट में सहेजे न गए बदलाव हैं। क्लिपबोर्ड \"{{code}}\" खोलने से पहले इन्हें सहेजना चाहेंगे या त्यागना?",
+      "openContinue": "खोलें और जारी रखें",
+      "refreshUnsavedMsg": "आपके पास सहेजे न गए संपादन हैं। सर्वर से रिफ़्रेश करने पर वे ओवरराइट हो जाएँगे। पहले सहेजना चाहेंगे या त्यागकर रिफ़्रेश करें?",
+      "restoreRevisionMsg": "आपके पास सहेजे न गए संपादन हैं। संस्करण #{{num}} पुनर्स्थापित करने से वे हट जाएँगे। वर्तमान टेक्स्ट पहले सहेजें या त्यागकर पुनर्स्थापित करें?",
+      "saveContinue": "सहेजें और जारी रखें",
+      "saveFirst": "पहले वर्तमान सहेजें",
+      "saveOpen": "सहेजें और खोलें",
+      "saveRefresh": "सहेजें और रिफ़्रेश करें",
+      "startNewMsg": "क्या आप वाकई एक नया क्लिपबोर्ड सत्र शुरू करना चाहते हैं?",
+      "startNewTitle": "नया क्लिपबोर्ड शुरू करें",
+      "unsavedTitle": "सहेजे न गए बदलाव"
+    },
+    "editor": {
+      "blockquote": "उद्धरण ब्लॉक",
+      "bold": "बोल्ड",
+      "boldTooltip": "बोल्ड (Ctrl+B / Cmd+B)",
+      "bulletList": "बुलेट सूची",
+      "charsCount": "{{count}} वर्ण",
+      "clearFormat": "फ़ॉर्मेट साफ़ करें",
+      "codeBlock": "कोड ब्लॉक",
+      "colors": {
+        "amber": "एम्बर",
+        "blue": "नीला",
+        "emerald": "पन्ना हरा",
+        "pink": "गुलाबी",
+        "purple": "बैंगनी",
+        "red": "लाल",
+        "slate": "स्लेट",
+        "teal": "टील"
+      },
+      "divider": "विभाजक",
+      "heading1": "शीर्षक 1",
+      "heading2": "शीर्षक 2",
+      "heading3": "शीर्षक 3",
+      "highlight": "हाइलाइट",
+      "highlights": {
+        "blue": "नीला हाइलाइट",
+        "gray": "धूसर हाइलाइट",
+        "green": "हरा हाइलाइट",
+        "orange": "नारंगी हाइलाइट",
+        "pink": "गुलाबी हाइलाइट",
+        "yellow": "पीला हाइलाइट"
+      },
+      "hyperlink": "हाइपरलिंक",
+      "inlineCode": "इनलाइन कोड",
+      "italic": "इटैलिक",
+      "italicTooltip": "इटैलिक (Ctrl+I / Cmd+I)",
+      "listsBlocks": "सूचियाँ और ब्लॉक",
+      "moreOptions": "अन्य फ़ॉर्मेटिंग विकल्प",
+      "numberedList": "क्रमांकित सूची",
+      "strikethrough": "स्ट्राइकथ्रू",
+      "textColor": "टेक्स्ट का रंग",
+      "textColorTooltip": "टेक्स्ट रंग और हाइलाइट",
+      "typographyStyle": "टाइपोग्राफ़ी और शैली",
+      "underline": "अंडरलाइन",
+      "underlineTooltip": "अंडरलाइन (Ctrl+U / Cmd+U)",
+      "wordsCount": "{{count}} शब्द"
+    },
+    "errors": {
+      "accessRestricted": "इस क्लिपबोर्ड के लिए पहुँच प्रतिबंधित है या PIN आवश्यक है।",
+      "codeEmptyConfirm": "कोड \"{{code}}\" खाली है। जारी रखने के लिए फिर से खोलें दबाएँ, या कोई मौजूदा कोड दर्ज करें।",
+      "codeNotExistConfirm": "कोड \"{{code}}\" मौजूद नहीं है। इसे बनाने के लिए फिर से खोलें दबाएँ, या कोई मौजूदा कोड दर्ज करें।",
+      "combinedTextTooLarge": "संयुक्त टेक्स्ट 50 MB सीमा से अधिक है।",
+      "creatingArchive": "आर्काइव बनाने में त्रुटि",
+      "enterCode": "जारी रखने के लिए क्लिपबोर्ड कोड दर्ज करें",
+      "fetchItemHttp": "\"{{name}}\" प्राप्त नहीं किया जा सका (HTTP {{status}})।",
+      "joinIdRange": "ID में 3-24 अक्षर, संख्याएँ या डैश होने चाहिए",
+      "noFilePayload": "क्लिपबोर्ड आइटम में कोई स्थानांतरण योग्य फ़ाइल डेटा नहीं है।",
+      "noPayload": "कोई स्थानांतरण योग्य डेटा वापस नहीं मिला।",
+      "saveImportedTextFailed": "आयात किया गया टेक्स्ट क्लिपबोर्ड में सहेजा नहीं जा सका।",
+      "uploadAssemblyFailed": "अंतिम असेंबली विफल रही। पुनः आरंभ करने के लिए पुनः प्रयास पर क्लिक करें।",
+      "uploadInitFailed": "अपलोड शुरू नहीं हो सका। पुनः आरंभ करने के लिए पुनः प्रयास पर क्लिक करें।",
+      "uploadInterrupted": "अपलोड बाधित हुआ। जारी रखने के लिए पुनः शुरू करें पर क्लिक करें।"
+    },
+    "filesTab": {
+      "activeTag": "सक्रिय",
+      "addFilesTooltip": "फ़ाइलें जोड़ें",
+      "addFromDropbox": "Dropbox से जोड़ें",
+      "addFromGoogleDrive": "Google Drive से जोड़ें",
+      "addFromOneDrive": "OneDrive से जोड़ें",
+      "cardView": "कार्ड आइटम दृश्य",
+      "clearSearchAria": "खोज साफ़ करें",
+      "exportItems": "क्लिपबोर्ड आइटम निर्यात करें",
+      "fallbackFileName": "फ़ाइल",
+      "fallbackImageAlt": "छवि",
+      "filterEllipsis": "फ़ाइलें फ़िल्टर करें...",
+      "filterFilesTooltip": "फ़ाइलें फ़िल्टर करें",
+      "filterSortHeading": "फ़िल्टर और क्रमबद्ध करें",
+      "importFromAnother": "किसी अन्य क्लिपबोर्ड से आयात करें",
+      "lightbox": {
+        "nextImage": "अगली छवि",
+        "prevImage": "पिछली छवि"
+      },
+      "selectionBar": {
+        "export": "निर्यात करें",
+        "exportTooltip": "चयनित आइटम को डिवाइस या अन्य क्लिपबोर्ड में निर्यात करें"
+      },
+      "selectItemTooltip": "आइटम चुनें",
+      "sortEllipsis": "फ़ाइलें क्रमबद्ध करें...",
+      "sortOptionsTooltip": "क्रमबद्ध करने के विकल्प",
+      "viewFilterOptionsTooltip": "दृश्य और फ़िल्टर विकल्प",
+      "viewHeading": "दृश्य"
+    },
+    "historyDrawer": {
+      "charsShort": "{{count}} वर्ण",
+      "currentVersion": "वर्तमान संस्करण",
+      "linesShort": "{{count}} पंक्तियाँ",
+      "loadingVersions": "संस्करण इतिहास लोड हो रहा है...",
+      "removeTooltip": "इतिहास से हटाएँ",
+      "restoreTooltip": "यह सहेजा गया संस्करण पुनर्स्थापित करें"
+    },
+    "identity": {
+      "clearJoinAria": "इनपुट साफ़ करें",
+      "clickToCopyId": "ID कॉपी करने के लिए क्लिक करें",
+      "clipboardIdAria": "क्लिपबोर्ड ID: {{id}}",
+      "copyId": "ID कॉपी करें",
+      "editIdAria": "क्लिपबोर्ड ID संपादित करें",
+      "editIdTooltip": "क्लिपबोर्ड ID संपादित करें (कस्टमाइज़ करें)",
+      "editPlaceholder": "जैसे project-x",
+      "generating": "बन रहा है",
+      "importExportAria": "क्लिपबोर्ड आयात और निर्यात करें",
+      "importExportTooltip": "क्लिपबोर्ड आयात और निर्यात",
+      "joinAria": "जुड़ने के लिए क्लिपबोर्ड कोड दर्ज करें",
+      "mobileIdLabel": "ID:",
+      "newClipboardTooltip": "नया क्लिपबोर्ड सत्र शुरू करें",
+      "openAnotherTooltip": "कोई अन्य क्लिपबोर्ड खोलें",
+      "openClipboardTooltip": "क्लिपबोर्ड खोलें",
+      "privateTooltip": "निजी मोड सक्रिय: डिवाइस इतिहास में नहीं सहेजा जाएगा",
+      "qrAlt": "QR कोड",
+      "qrModalAlt": "क्लिपबोर्ड QR कोड",
+      "qrThumbnailAria": "QR कोड स्कैन करें",
+      "qrThumbnailTitle": "मोबाइल कैमरे से यह QR कोड स्कैन करें",
+      "recentTooltip": "हालिया क्लिपबोर्ड",
+      "saveCustomId": "कस्टम ID सहेजें",
+      "showQrAria": "QR कोड दिखाएँ"
+    },
+    "manager": {
+      "activeCodeTooltip": "सक्रिय क्लिपबोर्ड कोड",
+      "badgeBlocked": "अवरुद्ध",
+      "badgeDuplicate": "डुप्लीकेट",
+      "badgeUnsupported": "असमर्थित",
+      "binaryExportNote": "बाइनरी फ़ाइलें सीधे OS क्लिपबोर्ड पर नहीं रखी जा सकतीं; डाउनलोड या क्लिपबोर्ड पर भेजें का उपयोग करें।",
+      "checkBtn": "जाँचें",
+      "checkClipboardFailed": "क्लिपबोर्ड \"{{code}}\" की जाँच विफल रही।",
+      "checkingBtn": "जाँच हो रही है...",
+      "closeAria": "क्लिपबोर्ड प्रबंधक बंद करें",
+      "confirmOverwriteText": "मैं मौजूदा क्लिपबोर्ड टेक्स्ट को ओवरराइट करने की पुष्टि करता हूँ",
+      "confirmReplaceBeforeImport": "आयात करने से पहले कृपया अपने मौजूदा क्लिपबोर्ड टेक्स्ट को बदलने की पुष्टि करें।",
+      "confirmReplaceBeforeImportReplace": "बदलें (REPLACE) से आयात करने से पहले मौजूदा टेक्स्ट को ओवरराइट करने की पुष्टि करें।",
+      "confirmReplaceDestText": "गंतव्य क्लिपबोर्ड में किसी भी मौजूदा टेक्स्ट को बदलने की पुष्टि करें।",
+      "confirmReplaceShort": "मौजूदा टेक्स्ट बदलने की पुष्टि करें",
+      "confirmReplaceTargetText": "लक्ष्य क्लिपबोर्ड में मौजूदा टेक्स्ट बदलने की पुष्टि करें",
+      "conflictFilesLabel": "फ़ाइलें:",
+      "conflictHandlingLabel": "टकराव प्रबंधन:",
+      "conflictNeverOverwrite": "टकराव प्रबंधन (कभी चुपचाप ओवरराइट नहीं):",
+      "conflictTextLabel": "टेक्स्ट:",
+      "copiedToDeviceTitle": "डिवाइस क्लिपबोर्ड पर कॉपी हो गया",
+      "copyToDeviceClipboardBtn": "डिवाइस क्लिपबोर्ड पर कॉपी करें",
+      "createNewClipboardTab": "नया क्लिपबोर्ड बनाएँ",
+      "decryptedPackaged": "डिक्रिप्ट व पैक किया गया",
+      "decryptImportFailed": "एन्क्रिप्ट किए गए टेक्स्ट को डिक्रिप्ट या आयात करने में विफल।",
+      "decryptNamedFailed": "\"{{name}}\" को डिक्रिप्ट करने में विफल।",
+      "destClipboardIdPlaceholder": "गंतव्य क्लिपबोर्ड ID...",
+      "destDeviceClipboardDesc": "1 टेक्स्ट नोट या 1 PNG-परिवर्तित छवि सीधे कॉपी करें",
+      "destDeviceClipboardTitle": "डिवाइस क्लिपबोर्ड",
+      "destDeviceDownloadDesc": "एकल फ़ाइल या पैक किया गया ZIP आर्काइव डाउनलोड करें",
+      "destDeviceDownloadTitle": "डिवाइस पर डाउनलोड करें",
+      "destPinPlaceholder": "गंतव्य PIN",
+      "destRemoteDesc": "किसी अन्य Acklet क्लिपबोर्ड पर सुरक्षित रूप से भेजें",
+      "destRemoteTitle": "अन्य क्लिपबोर्ड",
+      "detectedContentCount": "पहचानी गई सामग्री ({{count}})",
+      "deviceClipboardSingleOnly": "डिवाइस क्लिपबोर्ड एक समय में एक ही आइटम स्वीकार करता है। एकल टेक्स्ट नोट या छवि चुनें, या ZIP आर्काइव के लिए \"डिवाइस पर डाउनलोड करें\" उपयोग करें।",
+      "deviceImportedTitle": "डिवाइस क्लिपबोर्ड आयातित",
+      "deviceOnlyDesc": "ब्राउज़र अनुमतियाँ केवल वही दिखाती हैं जो वर्तमान में कॉपी है (सिस्टम क्लिपबोर्ड इतिहास सुलभ नहीं है)।",
+      "deviceOnlyTitle": "केवल वर्तमान डिवाइस क्लिपबोर्ड",
+      "devicePromptDefault": "वर्तमान में कॉपी किए गए आइटम की जाँच के लिए \"डिवाइस क्लिपबोर्ड पढ़ें\" पर क्लिक करें।",
+      "downloadedNamedSummary": "\"{{name}}\" आपके डिवाइस पर डाउनलोड हो गया।",
+      "downloadedTextItem": "टेक्स्ट फ़ाइल के रूप में डाउनलोड किया गया",
+      "downloadedTextSummary": "क्लिपबोर्ड टेक्स्ट .txt के रूप में डाउनलोड किया गया।",
+      "downloadedToDeviceStatus": "डिवाइस पर डाउनलोड किया गया",
+      "downloadFailedRetry": "डाउनलोड विफल रहा। आप विफल आइटम पुनः प्रयास कर सकते हैं।",
+      "downloadingFile": "फ़ाइल डाउनलोड हो रही है...",
+      "downloadSelectedBtn": "चयनित डाउनलोड करें",
+      "e2eeBadge": "E2EE",
+      "e2eePassphrasePlaceholder": "वैकल्पिक E2EE पासफ़्रेज़",
+      "encryptedBadge": "एन्क्रिप्टेड",
+      "enterDestinationPin": "इसमें निर्यात करने के लिए गंतव्य क्लिपबोर्ड PIN दर्ज करें।",
+      "err401": "सत्र समाप्त या अमान्य PIN। पुनः प्रमाणित करें या PIN जाँचें।",
+      "err403": "आपको इस निजी क्लिपबोर्ड तक पहुँचने की अनुमति नहीं है।",
+      "err404": "क्लिपबोर्ड या आइटम हटा दिया गया है या मौजूद नहीं है।",
+      "err409": "टकराव पाया गया। मौजूदा डेटा सुरक्षित रखा गया है।",
+      "err410": "यह क्लिपबोर्ड समाप्त हो चुका है।",
+      "err413": "फ़ाइल आकार या 500 MB क्लिपबोर्ड कोटा पार होने के कारण स्थानांतरण अस्वीकार कर दिया गया।",
+      "err429": "कम समय में बहुत अधिक अनुरोध। कृपया कुछ सेकंड प्रतीक्षा करें और पुनः प्रयास करें।",
+      "errNetwork": "नेटवर्क कनेक्शन बाधित हुआ। जाँचें कि सर्वर उपलब्ध है और पुनः प्रयास करें।",
+      "errTimeout": "अनुरोध का समय समाप्त हो गया। अपना कनेक्शन जाँचें और पुनः प्रयास करें।",
+      "errTitleDenied": "क्लिपबोर्ड अनुमति अस्वीकार की गई",
+      "errTitleEmpty": "डिवाइस क्लिपबोर्ड खाली है",
+      "errTitleFailed": "क्लिपबोर्ड पढ़ना विफल",
+      "errTitleInsecure": "सुरक्षित HTTPS मूल आवश्यक",
+      "errTitleUnsupported": "सीधा क्लिपबोर्ड पठन अनुपलब्ध",
+      "exceedsDestQuota": "चयनित आइटम गंतव्य क्लिपबोर्ड के शेष भंडारण कोटे से अधिक हैं।",
+      "exceedsRemainingQuota": "चयनित आइटम आपके शेष {{mb}} MB क्लिपबोर्ड कोटे से अधिक हैं।",
+      "executableBlocked": "निष्पादन योग्य एक्सटेंशन \".{{ext}}\" अवरुद्ध है।",
+      "existingClipboardTab": "मौजूदा क्लिपबोर्ड",
+      "expiresAt": "समाप्ति: {{date}}",
+      "exportedToTitle": "#{{code}} में निर्यात किया गया",
+      "exportingBtn": "निर्यात हो रहा है...",
+      "failedPartRetry": ", {{count}} विफल (आप विफल आइटम पुनः प्रयास कर सकते हैं)",
+      "fileContentDownloadFailed": "फ़ाइल सामग्री डाउनलोड नहीं की जा सकी।",
+      "fileExceeds200Mb": "फ़ाइल 200 MB सीमा से अधिक है।",
+      "fileExceedsLimit": "फ़ाइल 200 MB आकार सीमा से अधिक है।",
+      "freeQuota": "{{size}} खाली",
+      "identicalTextExists": "समान टेक्स्ट पहले से इस क्लिपबोर्ड में है।",
+      "ifTextExistsIn": "यदि #{{code}} में पहले से टेक्स्ट मौजूद है:",
+      "imageCouldNotLoad": "छवि लोड नहीं की जा सकी।",
+      "importedItem": "\"{{name}}\" आयात किया गया।",
+      "importFailedRetry": "आयात विफल; तैयार होने पर पुनः प्रयास करें।",
+      "importSelectedCount": "चयनित आयात करें ({{count}})",
+      "importSourcesAria": "आयात स्रोत",
+      "includedInZip": "ZIP डाउनलोड में शामिल",
+      "inspectorItemsCount": "आइटम: {{count}}",
+      "inspectorSize": "आकार: {{size}}",
+      "inspectorStatusPrefix": "स्थिति:",
+      "inspectorTitle": "क्लिपबोर्ड #{{code}}",
+      "itemTypeNotWritableToDevice": "इस आइटम प्रकार को सीधे डिवाइस क्लिपबोर्ड पर नहीं लिखा जा सकता।",
+      "kindFile": "फ़ाइल",
+      "kindImage": "छवि",
+      "kindLink": "लिंक",
+      "kindText": "टेक्स्ट",
+      "loadContentsBtn": "सामग्री लोड करें",
+      "loadContentsFailed": "\"{{code}}\" की सामग्री लोड नहीं की जा सकी।",
+      "loadingBtn": "लोड हो रहा है...",
+      "lookupDestinationFailed": "गंतव्य क्लिपबोर्ड खोजने में विफल।",
+      "matchesExistingFile": "मौजूदा फ़ाइल \"{{name}}\" से मेल खाता है।",
+      "metaDisconnected": "यह बाहरी क्लिपबोर्ड कनेक्शन अभी अनुपलब्ध है।",
+      "metaExpired": "यह क्लिपबोर्ड समाप्त हो चुका है और अब उपलब्ध नहीं है।",
+      "metaNotFound": "यह क्लिपबोर्ड हटा दिया गया है या मौजूद नहीं है।",
+      "metaPinRequired": "अनलॉक करने और सामग्री लोड करने के लिए ऊपर क्लिपबोर्ड PIN दर्ज करें।",
+      "metaUnauthorized": "यह क्लिपबोर्ड निजी है। स्वामी Acklet खाते से साइन इन करें या स्वामी टोकन दें।",
+      "modeAria": "प्रबंधक मोड",
+      "newCodeParenPrefix": "(नया कोड:",
+      "noExportTargetFound": "\"{{query}}\" से मेल खाने वाला कोई क्लिपबोर्ड नहीं मिला। बिल्कुल नए कोड में निर्यात करने के लिए \"नया बनाएँ\" पर जाएँ।",
+      "noneBtn": "कोई नहीं",
+      "noRecentDesc": "सामान्य मोड में आपके द्वारा बनाए या खोले गए क्लिपबोर्ड त्वरित ऑन-डिमांड आयात के लिए यहाँ दिखते हैं।",
+      "noRecentTitle": "कोई अन्य हालिया क्लिपबोर्ड सहेजा नहीं गया",
+      "noSearchMetadata": "\"{{query}}\" के लिए कोई क्लिपबोर्ड मेटाडेटा नहीं मिला।",
+      "nothingToExportDesc": "पहले इस क्लिपबोर्ड में टेक्स्ट, छवियाँ या फ़ाइलें जोड़ें।",
+      "nothingToExportTitle": "अभी निर्यात करने के लिए कुछ नहीं है",
+      "optionalCustomCodePlaceholder": "वैकल्पिक कस्टम कोड (खाली = यादृच्छिक)",
+      "ownerName": "स्वामी: {{name}}",
+      "packagingArchive": "आर्काइव पैक किया जा रहा है...",
+      "partialExportTitle": "आंशिक निर्यात पूर्ण",
+      "partialImportTitle": "आंशिक क्लिपबोर्ड आयात",
+      "partialRemoteImportTitle": "आंशिक दूरस्थ आयात",
+      "pinProtectedInspect": "यह क्लिपबोर्ड PIN से सुरक्षित है। इसकी सामग्री देखने के लिए PIN दर्ज करें।",
+      "policyAppend": "अंत में जोड़ें",
+      "policyKeepBoth": "दोनों रखें (नाम बदलें)",
+      "policyReplace": "बदलें",
+      "policyReplaceConfirmOpt": "बदलें (पुष्टि पूछें)",
+      "policySkip": "छोड़ें",
+      "policySkipDuplicates": "डुप्लीकेट छोड़ें",
+      "policySkipIfPresent": "मौजूद होने पर छोड़ें",
+      "preparingPayload": "क्लिपबोर्ड डेटा तैयार हो रहा है...",
+      "privateClipboard": "निजी क्लिपबोर्ड",
+      "readAgainBtn": "फिर से पढ़ें",
+      "readDeviceBtn": "डिवाइस क्लिपबोर्ड पढ़ें",
+      "readDeviceReadyDesc": "इस डिवाइस पर कॉपी किए गए टेक्स्ट, लिंक या छवियों को देखने और चुनकर आयात करने के लिए ऊपर \"डिवाइस क्लिपबोर्ड पढ़ें\" पर क्लिक करें।",
+      "readingBtn": "पढ़ा जा रहा है...",
+      "readingDevice": "आपके डिवाइस क्लिपबोर्ड से वर्तमान आइटम पढ़ा जा रहा है...",
+      "readyTitle": "तैयार",
+      "recentHint": "स्थानीय इतिहास से पहले खोले गए क्लिपबोर्ड दिखाए जा रहे हैं। पृष्ठभूमि में कुछ भी पहले से लोड नहीं होता — माँग पर लोड करने के लिए किसी भी ID पर क्लिक करें।",
+      "recentLabel": "हाल के:",
+      "reEncryptingText": "टेक्स्ट पुनः एन्क्रिप्ट हो रहा है...",
+      "reloadContentsBtn": "सामग्री पुनः लोड करें",
+      "remainingStorageTooltip": "शेष क्लिपबोर्ड संग्रहण",
+      "remoteEmptyDesc": "#{{code}} में कोई आयात योग्य टेक्स्ट नोट, छवि या फ़ाइल नहीं मिली।",
+      "remoteEmptyTitle": "दूरस्थ क्लिपबोर्ड खाली है",
+      "remoteExportFailed": "गंतव्य क्लिपबोर्ड में निर्यात विफल।",
+      "remoteExportSummary": "क्लिपबोर्ड #{{code}} पर भेजा गया: {{ok}} निर्यात, {{skip}} छोड़े गए, {{fail}} विफल।",
+      "remoteImportCompleteTitle": "दूरस्थ आयात पूर्ण",
+      "remoteImportSummary": "{{ok}} आयात, {{skip}} छोड़े गए, {{fail}} विफल।",
+      "remoteTransferFailed": "दूरस्थ स्थानांतरण विफल। आप विफल आइटम पुनः प्रयास कर सकते हैं।",
+      "removeFromRecentAria": "हाल की सूची से हटाएँ",
+      "requestingAccess": "वर्तमान सामग्री के लिए ब्राउज़र क्लिपबोर्ड पहुँच का अनुरोध किया जा रहा है...",
+      "retryFailedCount": "विफल पुनः प्रयास करें ({{count}})",
+      "roomPinPlaceholder": "रूम PIN",
+      "sameExportTarget": "स्रोत और गंतव्य क्लिपबोर्ड एक नहीं हो सकते।",
+      "sameSourceTargetError": "यह वर्तमान में खुला हुआ क्लिपबोर्ड है। आयात करने के लिए कोई अन्य क्लिपबोर्ड ID दर्ज करें।",
+      "saveBeforeExporting": "दूसरे क्लिपबोर्ड में निर्यात करने से पहले अपनी वर्तमान क्लिपबोर्ड सामग्री सहेजें।",
+      "searchFailed": "अभी क्लिपबोर्ड खोजे नहीं जा सके।",
+      "searchingBtn": "खोजा जा रहा है...",
+      "searchMetadataBtn": "मेटाडेटा खोजें",
+      "searchMetadataHint": "खोज केवल क्लिपबोर्ड मेटाडेटा लाती है। जब तक आप स्पष्ट रूप से लोड न करें तब तक सामग्री सिंक नहीं होती।",
+      "searchPlaceholder": "क्लिपबोर्ड ID या कोड दर्ज करें (जैसे ab12c)",
+      "selectAllSupported": "सभी समर्थित चुनें",
+      "selectDestinationFirst": "पहले गंतव्य क्लिपबोर्ड खोजें और चुनें।",
+      "selectedSize": "{{size}} चयनित",
+      "selectOneExport": "निर्यात करने के लिए कम से कम एक आइटम चुनें।",
+      "sendingToDest": "गंतव्य क्लिपबोर्ड पर भेजा जा रहा है...",
+      "sendToDestinationBtn": "गंतव्य पर भेजें",
+      "sharedByCode": "कोड द्वारा साझा",
+      "skippedDuplicateFile": "\"{{name}}\" से मेल खाती डुप्लीकेट फ़ाइल छोड़ दी गई।",
+      "skippedDuplicateName": "डुप्लीकेट \"{{name}}\" छोड़ा गया।",
+      "skippedExistingText": "क्लिपबोर्ड टेक्स्ट पहले से मौजूद होने के कारण छोड़ा गया।",
+      "skippedPart": ", {{count}} छोड़े गए",
+      "sourceDevice": "डिवाइस क्लिपबोर्ड",
+      "sourceEmpty": "खाली",
+      "sourceFiles": "फ़ाइलें",
+      "sourceMixed": "मिश्रित",
+      "sourceRecent": "हाल ही में प्रयुक्त",
+      "sourceSearch": "अन्य क्लिपबोर्ड खोजें",
+      "sourceText": "टेक्स्ट",
+      "statusActive": "सक्रिय",
+      "statusDisconnected": "डिस्कनेक्टेड",
+      "statusExpired": "समाप्त",
+      "statusFailed": "विफल",
+      "statusImported": "आयातित",
+      "statusImporting": "आयात हो रहा है...",
+      "statusNotFound": "नहीं मिला",
+      "statusPinRequired": "PIN आवश्यक",
+      "statusSkipped": "छोड़ा गया",
+      "statusUnauthorized": "अनधिकृत",
+      "step1SelectItems": "1. आइटम चुनें ({{selected}} / {{total}})",
+      "step2ChooseDest": "2. गंतव्य चुनें",
+      "tabExport": "निर्यात करें",
+      "tabImport": "आयात करें",
+      "targetCodeHeading": "लक्ष्य #{{code}}",
+      "textContentName": "क्लिपबोर्ड टेक्स्ट सामग्री",
+      "textExceeds50Mb": "टेक्स्ट 50 MB सीमा से अधिक है।",
+      "textImportedSaved": "टेक्स्ट आयात कर सहेजा गया।",
+      "textNoteName": "क्लिपबोर्ड टेक्स्ट नोट",
+      "title": "क्लिपबोर्ड आयात और निर्यात",
+      "transferInProgressSubtitle": "कृपया सक्रिय आइटम पूरा होने की प्रतीक्षा करें।",
+      "transferInProgressTitle": "स्थानांतरण जारी",
+      "transferringCas": "CAS के माध्यम से स्थानांतरण...",
+      "tryReadingAgain": "पुनः पढ़ने का प्रयास करें",
+      "unavailableDeviceClipboard": "सीधे OS क्लिपबोर्ड कॉपी के लिए अनुपलब्ध (डाउनलोड या अन्य क्लिपबोर्ड उपयोग करें)",
+      "validatingUploading": "सत्यापन और अपलोड हो रहा है...",
+      "verifyClipboardFailed": "क्लिपबोर्ड \"{{code}}\" सत्यापित करने में विफल।",
+      "visibilityPrivateSignedIn": "निजी (केवल साइन-इन किए गए स्वामी)",
+      "writeDeviceFailed": "आपके डिवाइस क्लिपबोर्ड पर लिखने में विफल।",
+      "wrongPassphrase": "किसी अन्य पासफ़्रेज़ से एन्क्रिप्ट किया गया है। ऊपर E2EE कुंजी दर्ज करें और पुनः लोड करें।",
+      "importedCountPlural_one": "{{count}} आइटम आयात किया गया",
+      "importedCountPlural_other": "{{count}} आइटम आयात किए गए",
+      "itemsWithSizePlural_one": "{{count}} आइटम ({{size}})",
+      "itemsWithSizePlural_other": "{{count}} आइटम ({{size}})",
+      "savedItemsPlural_one": "{{count}} सहेजा गया आइटम",
+      "savedItemsPlural_other": "{{count}} सहेजे गए आइटम",
+      "downloadedZipPlural_one": "{{count}} आइटम के साथ ZIP आर्काइव डाउनलोड हुआ।",
+      "downloadedZipPlural_other": "{{count}} आइटम के साथ ZIP आर्काइव डाउनलोड हुआ।",
+      "downloadedDecryptedZipPlural_one": "{{count}} आइटम के साथ डिक्रिप्टेड ZIP डाउनलोड हुआ।",
+      "downloadedDecryptedZipPlural_other": "{{count}} आइटम के साथ डिक्रिप्टेड ZIP डाउनलोड हुआ।"
+    },
+    "relative": {
+      "justNow": "अभी-अभी"
+    },
+    "settingsModal": {
+      "accessDesc": "#{{code}} के लिए वैकल्पिक शीर्षक, दृश्यता दायरा या पहुँच PIN सेट करें।",
+      "accessForbidden": "दृश्यता या PIN बदलने के लिए साइन इन करें या स्वामी सत्र का उपयोग करें।",
+      "accessSaved": "क्लिपबोर्ड पहुँच सेटिंग्स सहेजी गईं।",
+      "accessTitle": "क्लिपबोर्ड पहुँच और स्वामित्व",
+      "accessUpdateFailed": "क्लिपबोर्ड सेटिंग्स अपडेट नहीं की जा सकीं।",
+      "clearPin": "PIN हटाएँ",
+      "pinPlaceholder": "नया PIN (वैकल्पिक)",
+      "retention10Days": "10 दिन",
+      "retention20Days": "20 दिन",
+      "retention7Days": "7 दिन",
+      "retentionDesc": "समाप्त हो चुकी क्लिपबोर्ड सामग्री और फ़ाइलों को स्वतः साफ़ करें।",
+      "retentionTitle": "स्वतः-विलोपन प्रतिधारण",
+      "saveAccess": "पहुँच सहेजें",
+      "titlePlaceholder": "वैकल्पिक क्लिपबोर्ड शीर्षक",
+      "visibilityPrivate": "निजी (केवल स्वामी)",
+      "visibilityPublic": "कोड द्वारा सार्वजनिक"
+    },
+    "switching": {
+      "openingPrefix": "क्लिपबोर्ड खुल रहा है",
+      "title": "क्लिपबोर्ड से जुड़ रहा है"
+    },
+    "textTab": {
+      "clearAria": "टेक्स्ट साफ़ करें",
+      "clearTooltip": "टेक्स्ट साफ़ करें (पूर्ववत विकल्प सहित)",
+      "copiedExclaim": "कॉपी हो गया!",
+      "copyAllAria": "सारा टेक्स्ट कॉपी करें",
+      "copyAllTooltip": "सारा टेक्स्ट क्लिपबोर्ड पर कॉपी करें",
+      "discard": "त्यागें",
+      "discardTooltip": "सहेजे न गए बदलाव त्यागें और अंतिम सहेजे गए संस्करण पर वापस जाएँ",
+      "importExportAria": "क्लिपबोर्ड आयात या निर्यात करें",
+      "importExportLabel": "आयात / निर्यात",
+      "importExportTooltip": "क्लिपबोर्ड सामग्री आयात या निर्यात करें",
+      "localEditsBadge": "आपके स्थानीय संपादन (सहेजे नहीं गए)",
+      "refreshTooltip": "सर्वर से रिफ़्रेश करें",
+      "revisions": "संशोधन",
+      "revisionsAria": "संशोधन देखें",
+      "revisionsTooltip": "संस्करण इतिहास देखें और पिछले बदलाव पुनर्स्थापित करें",
+      "saveChangesAria": "बदलाव सहेजें",
+      "saveChangesTooltip": "बदलाव सहेजें",
+      "saveFailedRetryTooltip": "सहेजना विफल: पुनः प्रयास के लिए क्लिक करें",
+      "serverVersionBadge": "सर्वर द्वारा पुष्ट संस्करण",
+      "wrap": "वर्ड रैप",
+      "wrapDisabledTooltip": "वर्ड रैप अक्षम (सक्षम करने के लिए क्लिक करें)",
+      "wrapEnabledTooltip": "वर्ड रैप सक्षम (अक्षम करने के लिए क्लिक करें)",
+      "wrapToggleAria": "वर्ड रैप टॉगल करें"
+    },
+    "toasts": {
+      "changesDiscarded": "बदलाव त्याग दिए गए",
+      "fileUploaded": "फ़ाइल सफलतापूर्वक अपलोड हुई",
+      "folderEmpty": "फ़ोल्डर \"{{name}}\" खाली है",
+      "idTaken": "क्लिपबोर्ड ID \"{{id}}\" पहले से ली जा चुकी है। कोई अद्वितीय चुनें।",
+      "idUpdated": "क्लिपबोर्ड ID अपडेट होकर \"{{id}}\" हो गई",
+      "idUpdateFailed": "क्लिपबोर्ड ID अपडेट करने में विफल",
+      "invalidIdRange": "ID में 3-16 अक्षर, संख्याएँ या डैश होने चाहिए",
+      "pasteDirectHint": "टेक्स्ट सीधे पेस्ट करने के लिए Ctrl+V / Cmd+V का उपयोग करें।",
+      "pastedText": "क्लिपबोर्ड से टेक्स्ट पेस्ट किया गया",
+      "pasteShortcutHint": "इस क्लिपबोर्ड में पेस्ट करने के लिए Ctrl+V या Cmd+V दबाएँ।",
+      "removedHistory": "\"{{code}}\" को इतिहास से हटाया गया",
+      "renamedByDevice": "दूसरे डिवाइस द्वारा क्लिपबोर्ड का नाम बदलकर \"{{code}}\" किया गया",
+      "renameDenied": "इस क्लिपबोर्ड का नाम बदलने की अनुमति अस्वीकृत",
+      "reselectUpload": "अपलोड फिर से शुरू करने के लिए कृपया फ़ाइल दोबारा चुनें",
+      "restoreFailed": "संस्करण पुनर्स्थापित करने में विफल",
+      "systemEmpty": "सिस्टम क्लिपबोर्ड खाली है",
+      "undo": "पूर्ववत करें",
+      "updatedToServer": "सर्वर संस्करण पर अपडेट किया गया",
+      "zipFailed": "फ़ोल्डर \"{{name}}\" को ज़िप करने में विफल: {{error}}",
+      "zippingFolderPlural_one": "फ़ोल्डर \"{{name}}\" को ZIP में बदला जा रहा है ({{count}} फ़ाइल)...",
+      "zippingFolderPlural_other": "फ़ोल्डर \"{{name}}\" को ZIP में बदला जा रहा है ({{count}} फ़ाइलें)...",
+      "itemsDeletedPlural_one": "{{count}} आइटम हटाया गया",
+      "itemsDeletedPlural_other": "{{count}} आइटम हटाए गए"
+    },
+    "upload": {
+      "interrupted": "बाधित",
+      "resume": "फिर से शुरू करें",
+      "resumeTooltip": "अपलोड फिर से शुरू करें"
+    }
+  },
+  "timezone": {
+    "announce": {
+      "addedClock": "{{city}} विश्व घड़ी में जोड़ा गया।",
+      "addedTarget": "{{city}} लक्ष्य समय क्षेत्रों में जोड़ा गया।",
+      "applied": "लागू किया गया: {{summary}}",
+      "copiedAll": "{{count}} रूपांतरित समय क्लिपबोर्ड पर कॉपी किए गए।",
+      "copiedLink": "साझा करने योग्य लिंक क्लिपबोर्ड पर कॉपी हो गया।",
+      "copiedZone": "{{city}} का समय क्लिपबोर्ड पर कॉपी हो गया।",
+      "removedClock": "{{city}} को विश्व घड़ी से हटाया गया।",
+      "removedZone": "{{city}} हटाया गया।",
+      "resetNow": "दिनांक और समय वर्तमान क्षण पर रीसेट किए गए।",
+      "swappedZones": "{{date}} को बनाए रखते हुए {{from}} और {{to}} की अदला-बदली की गई।"
+    },
+    "common": {
+      "addZone": "समय क्षेत्र जोड़ें",
+      "clear": "साफ़ करें",
+      "copied": "कॉपी हो गया",
+      "copy": "कॉपी करें",
+      "date": "दिनांक",
+      "dst": "DST",
+      "dstActive": "डेलाइट सेविंग टाइम सक्रिय",
+      "removeCity": "{{city}} हटाएँ",
+      "time": "समय",
+      "yourZone": "आपका क्षेत्र",
+      "durH": "{{hours}} घं.",
+      "durHm": "{{hours}} घं. {{mins}} मि.",
+      "durM": "{{mins}} मि.",
+      "offsetH": "{{sign}}{{hours}} घं.",
+      "offsetHm": "{{sign}}{{hours}} घं. {{mins}} मि.",
+      "offsetM": "{{sign}}{{mins}} मि."
+    },
+    "convert": {
+      "addTargetToSwap": "बदलने के लिए कोई लक्ष्य समय क्षेत्र जोड़ें",
+      "addTokyo": "टोक्यो जोड़ें",
+      "addZoneAria": "लक्ष्य समय क्षेत्र जोड़ें",
+      "addZoneTooltip": "एक और लक्ष्य समय क्षेत्र जोड़ें",
+      "clearQuickInput": "त्वरित इनपुट साफ़ करें",
+      "clearTooltip": "दिनांक और समय इनपुट साफ़ करें",
+      "convertedCardAria": "{{city}} का रूपांतरित समय",
+      "copiedAll": "सभी कॉपी हुए",
+      "copyAll": "सभी कॉपी करें",
+      "copyAllTooltip": "सभी रूपांतरित समय कॉपी करें",
+      "copyFormattedTooltip": "फ़ॉर्मेट किया गया समय कॉपी करें",
+      "copyResultAria": "{{city}} परिणाम कॉपी करें",
+      "dstActiveSelectedDate": "चयनित तिथि पर डेलाइट सेविंग टाइम सक्रिय",
+      "dstNoticeTitle": "DST परिवर्तन सूचना",
+      "enterValidPrompt": "रूपांतरित परिणाम देखने के लिए मान्य स्रोत दिनांक और समय दर्ज करें।",
+      "from": "से",
+      "fromSourceLabel": "स्रोत से: {{diff}}",
+      "fromYouLabel": "आपसे: {{diff}}",
+      "hint": "स्वचालित DST के साथ अनेक IANA समय क्षेत्रों में बदलने के लिए स्रोत दिनांक, समय और क्षेत्र चुनें।",
+      "invalidInputTitle": "अमान्य इनपुट",
+      "liveLabel": "लाइव: {{time}}",
+      "liveNow": "अभी लाइव",
+      "noTargetsDesc": "रूपांतरित समय देखने के लिए कोई शहर या IANA क्षेत्र जोड़ें।",
+      "noTargetsTitle": "कोई लक्ष्य समय क्षेत्र नहीं",
+      "parse": "पार्स करें",
+      "parseTooltip": "अभिव्यक्ति को दिनांक, समय और क्षेत्र में बदलें",
+      "quickInputAria": "प्राकृतिक भाषा समय अभिव्यक्ति",
+      "quickInputPlaceholder": "त्वरित इनपुट: जैसे 3pm tomorrow in Tokyo या 10:30 am IST to London",
+      "shortcutsShort": "शॉर्टकट: 1–3 · S · N · T · L",
+      "shortcutsTooltip": "कीबोर्ड शॉर्टकट: 1–3 टैब बदलें, S क्षेत्र बदलें, N वर्तमान समय, T 12h/24h बदलें, L लिंक कॉपी करें",
+      "sourceDateAria": "स्रोत दिनांक",
+      "sourceTimeAria": "स्रोत समय",
+      "sourceZoneLabel": "स्रोत समय क्षेत्र",
+      "sourceZoneTooltip": "स्रोत समय क्षेत्र खोजें और बदलें",
+      "swap": "बदलें",
+      "swapCityTooltip": "{{city}} को स्रोत से बदलें",
+      "swapTooltip": "स्रोत और पहला लक्ष्य समय क्षेत्र आपस में बदलें",
+      "to": "तक",
+      "useCurrentTime": "वर्तमान समय उपयोग करें",
+      "useCurrentTimeTooltip": "दिनांक और समय को {{city}} के अभी के समय पर सेट करें",
+      "daysMinus": "-{{count}} दि.",
+      "daysPlus": "+{{count}} दि.",
+      "nextDay": "अगला दिन",
+      "prevDay": "पिछला दिन",
+      "sameAsSource": "स्रोत के समान",
+      "sameDay": "उसी दिन"
+    },
+    "errors": {
+      "dateFormat": "दिनांक YYYY-MM-DD प्रारूप में होना चाहिए।",
+      "dateNotExist": "कैलेंडर दिनांक {{date}} मौजूद नहीं है।",
+      "dateRange": "दिनांक मान्य कैलेंडर सीमा से बाहर है।",
+      "dstRepeated": "{{city}} में {{time}} दो बार आता है (DST घड़ी पीछे: {{firstAbbr}} / {{secondAbbr}})। पहला समय ({{firstAbbr}}) दिखाया जा रहा है।",
+      "dstSkipped": "{{city}} में {{time}} मौजूद नहीं है (घड़ियाँ {{gapMinutes}} मिनट आगे बढ़ीं)। {{adjusted}} {{abbr}} पर समायोजित किया गया।",
+      "enterMeetingDate": "एक मान्य मीटिंग दिनांक दर्ज करें।",
+      "enterValidDate": "एक मान्य दिनांक (YYYY-MM-DD) दर्ज करें।",
+      "enterValidTime": "एक मान्य समय (HH:MM) दर्ज करें।",
+      "invalidDateTime": "अमान्य दिनांक या समय।",
+      "nlEmpty": "\"टोक्यो में कल 3pm\" जैसा कोई वाक्यांश लिखें।",
+      "nlIncludeTime": "\"3pm\", \"10:30 am\", \"15:00\", या \"दोपहर\" जैसा समय शामिल करें।",
+      "nlRange12h": "समय मान्य 12-घंटे की सीमा से बाहर है।",
+      "nlRange24h": "समय मान्य 24-घंटे की सीमा से बाहर है।",
+      "nlUnknownPhrase": "\"{{phrase}}\" को समझा नहीं जा सका। \"टोक्यो में कल 3pm\" आज़माएँ।",
+      "nlZoneNotFound": "समय क्षेत्र \"{{zone}}\" नहीं मिल सका।",
+      "parseFailed": "अभिव्यक्ति पार्स नहीं हो सकी।",
+      "timeFormat": "समय HH:MM प्रारूप में होना चाहिए।",
+      "timeRange": "समय 00:00 और 23:59 के बीच होना चाहिए।",
+      "unknownBaseZone": "अज्ञात मूल समय क्षेत्र \"{{zone}}\"。",
+      "unknownZone": "अज्ञात समय क्षेत्र \"{{zone}}\"।"
+    },
+    "header": {
+      "format12hTooltip": "12-घंटे की घड़ी (शॉर्टकट: T)",
+      "format24hTooltip": "24-घंटे की घड़ी (शॉर्टकट: T)",
+      "localTooltip": "आपका पहचाना गया सिस्टम समय क्षेत्र: {{zone}}",
+      "timeFormatAria": "समय प्रारूप",
+      "youLabel": "आप: {{city}}"
+    },
+    "planner": {
+      "addZoneAria": "प्रतिभागी समय क्षेत्र जोड़ें",
+      "addZoneTooltip": "किसी प्रतिभागी का समय क्षेत्र जोड़ें",
+      "availableSlots": "उपलब्ध ओवरलैप स्लॉट",
+      "bestOverlap": "सर्वोत्तम ओवरलैप",
+      "bestOverlapRegionAria": "सर्वोत्तम साझा मीटिंग स्लॉट",
+      "bestPartial": "सर्वोत्तम आंशिक मिलान: {{range}} ({{city}}) में {{total}} में से {{available}} क्षेत्र उपलब्ध।",
+      "copyBestTooltip": "सर्वोत्तम मीटिंग स्लॉट सारांश कॉपी करें",
+      "copySlotAria": "स्लॉट {{range}} कॉपी करें",
+      "copySlotTooltip": "स्लॉट समय कॉपी करें",
+      "currentTime": "वर्तमान समय",
+      "emptyDesc": "कार्य समय की तुलना करने के लिए कम से कम दो समय क्षेत्र जोड़ें।",
+      "emptyTitle": "प्लानर में कोई समय क्षेत्र नहीं",
+      "end": "समाप्ति",
+      "endHourAria": "{{city}} समाप्ति घंटा",
+      "exportBestAria": "सर्वोत्तम मीटिंग स्लॉट को .ics कैलेंडर फ़ाइल के रूप में निर्यात करें",
+      "exportBestTooltip": "इस मीटिंग स्लॉट को .ics कैलेंडर फ़ाइल के रूप में निर्यात करें",
+      "exportIcs": ".ics निर्यात करें",
+      "exportIcsAria": "स्लॉट {{range}} को .ics में निर्यात करें",
+      "exportIcsTooltip": "स्लॉट को .ics कैलेंडर फ़ाइल के रूप में निर्यात करें",
+      "hint": "साझा मीटिंग समय उजागर करने के लिए प्रत्येक क्षेत्र के कार्य समय निर्धारित करें।",
+      "icsCopyHeader": "मीटिंग स्लॉट ({{date}} · {{duration}})",
+      "icsTitle": "टीम मीटिंग (Acklet टाइम ज़ोन प्लानर)",
+      "invalidDateTitle": "अमान्य मीटिंग तिथि",
+      "legendAria": "टाइमलाइन संकेत",
+      "loadSampleTeam": "नमूना टीम लोड करें (NY, लंदन, बर्लिन)",
+      "longest": "सबसे लंबा",
+      "meetingDateAria": "मीटिंग की तिथि",
+      "needMoreDesc": "साझा मीटिंग समय खोजने के लिए कम से कम दो समय क्षेत्र चुनें।",
+      "needMoreTitle": "एक और समय क्षेत्र जोड़ें",
+      "noOverlapTitle": "कोई ओवरलैप नहीं मिला। अधिक घंटे या कम समय क्षेत्र आज़माएँ।",
+      "overlap": "ओवरलैप",
+      "overlapTip": "ओवरलैप ({{city}}): {{start}} – {{end}} ({{duration}})",
+      "start": "प्रारंभ",
+      "startHourAria": "{{city}} प्रारंभ घंटा",
+      "timelineTitle": "24-घंटे ओवरलैप टाइमलाइन ({{city}})",
+      "timelineZone": "टाइमलाइन समय क्षेत्र",
+      "timelineZoneAria": "टाइमलाइन संदर्भ समय क्षेत्र",
+      "workingHours": "कार्य के घंटे",
+      "zoneLabel": "समय क्षेत्र"
+    },
+    "tabs": {
+      "convert": "रूपांतरित करें",
+      "convertTooltip": "समय क्षेत्रों के बीच दिनांक और समय बदलें",
+      "meetingPlanner": "मीटिंग प्लानर",
+      "meetingPlannerTooltip": "विभिन्न क्षेत्रों में ओवरलैप होने वाले कार्य घंटे खोजें",
+      "viewsAria": "समय क्षेत्र दृश्य",
+      "worldClock": "विश्व घड़ी",
+      "worldClockTooltip": "दिन/रात संकेतक के साथ लाइव विश्व घड़ियाँ"
+    },
+    "worldClock": {
+      "addClock": "घड़ी जोड़ें",
+      "addClockTooltip": "शहर या IANA समय क्षेत्र जोड़ें",
+      "addZoneAria": "विश्व घड़ी में समय क्षेत्र जोड़ें",
+      "addZoneTooltip": "विश्व घड़ी में शहर या IANA क्षेत्र जोड़ें",
+      "cardAria": "{{city}} लाइव घड़ी",
+      "currentLocalTime": "वर्तमान स्थानीय समय ({{time}})",
+      "day": "दिन",
+      "daylight24h": "24 घंटे दिन का उजाला",
+      "daylightSr": "दिन का प्रकाश: सूर्योदय {{sunrise}}, सूर्यास्त {{sunset}}",
+      "daytimeTooltip": "दिन का समय (06:00–17:59 स्थानीय)",
+      "emptyDesc": "लाइव स्थानीय समय देखने के लिए कोई समय क्षेत्र जोड़ें।",
+      "emptyTitle": "अभी तक कोई घड़ी नहीं जोड़ी गई",
+      "hint": "अपने सहेजे गए क्षेत्रों के लिए लाइव स्थानीय समय, दिन/रात की स्थिति और UTC अंतर ट्रैक करें।",
+      "midnightSun": "मध्यरात्रि सूर्य",
+      "moveEarlier": "{{city}} पहले ले जाएँ",
+      "moveLater": "{{city}} बाद में ले जाएँ",
+      "night": "रात",
+      "nighttimeTooltip": "रात्रि (18:00–05:59 स्थानीय)",
+      "noSunset": "कोई सूर्यास्त नहीं",
+      "polarNight": "ध्रुवीय रात",
+      "sunriseLabel": "सूर्योदय {{time}}",
+      "sunsetLabel": "सूर्यास्त {{time}}"
+    },
+    "picker": {
+      "addDefault": "जोड़ें",
+      "noMatchingOptions": "कोई मेल खाता विकल्प नहीं",
+      "resetSearch": "खोज रीसेट करें",
+      "searchDefault": "खोजें...",
+      "searchPlaceholder": "शहर, क्षेत्र या कोड (जैसे Tokyo, IST)...",
+      "selectDefault": "चुनें..."
+    }
+  },
+  "tools": {
+    "timezone-converter": {
+      "name": "समय क्षेत्र कन्वर्टर",
+      "shortDescription": "DST पहचान और लाइव स्थानीय घड़ियों के साथ IANA समय क्षेत्रों के बीच दिनांक और समय बदलें।",
+      "hubDescription": "DST और लाइव घड़ियों के साथ IANA समय क्षेत्रों में समय बदलें।",
+      "description": "बिना मैन्युअल गणना के वैश्विक IANA समय क्षेत्रों के बीच दिनांक और समय बदलें। शहर, क्षेत्र नाम या संक्षिप्त नाम से खोजें, एक साथ कई गंतव्यों की तुलना करें, 12h/24h प्रारूप बदलें और DST परिवर्तन, अंतर्राष्ट्रीय तिथि रेखा तथा आधे/45-मिनट वाले क्षेत्रों को मज़बूती से संभालें।",
+      "about": "समय क्षेत्र कन्वर्टर आपको सटीक डेलाइट सेविंग टाइम (DST) प्रबंधन, बहु-क्षेत्र तुलना और लाइव स्थानीय घड़ियों के साथ वैश्विक IANA समय क्षेत्रों के बीच कोई भी दिनांक व समय बदलने देता है — आपके ब्राउज़र में 100% स्थानीय रूप से संगणित।",
+      "features": [
+        "शहरों, क्षेत्र ID और संक्षिप्त नामों का समर्थन करने वाला खोजने योग्य IANA समय क्षेत्र पिकर",
+        "एक स्रोत दिनांक और समय को एक साथ कई लक्ष्य क्षेत्रों में बदलें",
+        "दिनांक को सुरक्षित रखते हुए स्रोत और लक्ष्य समय क्षेत्रों के बीच एक-क्लिक अदला-बदली",
+        "स्वचालित डेलाइट सेविंग टाइम (DST) प्रबंधन और परिवर्तन पहचान",
+        "12-घंटे और 24-घंटे प्रदर्शन प्रारूप टॉगल",
+        "आपके अपने समय क्षेत्र से अंतर और लाइव स्थानीय समय प्रदर्शन"
+      ],
+      "howTo": [
+        "अपना स्रोत समय क्षेत्र, दिनांक और समय चुनें।",
+        "तुलना करने के लिए एक या अधिक लक्ष्य समय क्षेत्र जोड़ें।",
+        "रूपांतरित समय, UTC अंतर, दिन का बदलाव और अपने स्थानीय क्षेत्र से अंतर की समीक्षा करें।",
+        "एक क्लिक से कोई भी रूपांतरित परिणाम अपने क्लिपबोर्ड पर कॉपी करें।"
+      ],
+      "faqs": [
+        {
+          "id": "faq-dst",
+          "question": "डेलाइट सेविंग टाइम (DST) कैसे काम करता है?",
+          "answer": "सभी रूपांतरण ब्राउज़र के IANA समय क्षेत्र डेटाबेस के अनुसार सटीक दिनांक और समय का मूल्यांकन करते हैं, DST परिवर्तनों के लिए अंतर को स्वचालित रूप से समायोजित करते हैं और छूटे या दोहराए गए घंटों को चिह्नित करते हैं।"
+        },
+        {
+          "id": "faq-privacy",
+          "question": "क्या यह टूल किसी सर्वर को कोई डेटा भेजता है?",
+          "answer": "नहीं। हर समय क्षेत्र खोज और रूपांतरण आपके ब्राउज़र मेमोरी में स्थानीय रूप से चलता है।"
+        }
+      ]
+    },
+    "clipboard": {
+      "name": "ऑनलाइन क्लिपबोर्ड",
+      "shortDescription": "5 अंकों के कोड के साथ किन्हीं दो डिवाइसों के बीच टेक्स्ट, लिंक, छवियाँ और फ़ाइलें साझा करें।",
+      "hubDescription": "5 अंकों के कोड से डिवाइसों के बीच टेक्स्ट, लिंक, छवियाँ और फ़ाइलें साझा करें।",
+      "description": "ऑनलाइन क्लिपबोर्ड बिना ईमेल, केबल या मैसेजिंग ऐप के एक डिवाइस से दूसरे डिवाइस पर सामग्री ले जाने का एक मुफ़्त टूल है। कोई टेक्स्ट या लिंक पेस्ट करें, या छवियाँ और फ़ाइलें जोड़ें, और आपको 5 अंकों का कोड मिलेगा। किसी अन्य फ़ोन, टैबलेट या कंप्यूटर पर वह कोड दर्ज करें और साझा की गई हर चीज़ तुरंत दिखाई देगी।\n\nयह किसी भी आधुनिक ब्राउज़र में काम करता है और इसके लिए खाते की आवश्यकता नहीं है। साझा आइटम हमारे सर्वर पर केवल तब तक रखे जाते हैं जब तक प्राप्त करने वाला डिवाइस उन्हें ले न ले, और 7 दिनों के बाद स्वचालित रूप से हटा दिए जाते हैं। आप किसी भी समय स्वयं भी आइटम हटा सकते हैं।\n\nलैपटॉप से फ़ोन पर लिंक भेजने, केबल के बिना कंप्यूटर पर फ़ोटो ले जाने या दूसरे नेटवर्क के सहकर्मी को दस्तावेज़ देने के लिए इसका उपयोग करें। प्रत्येक फ़ाइल अधिकतम 200 MB तक की हो सकती है।",
+      "about": "ऑनलाइन क्लिपबोर्ड सेकंडों में किन्हीं दो डिवाइसों के बीच टेक्स्ट अंश, लिंक, छवियाँ और फ़ाइलें स्थानांतरित करने का एक निजी, हल्का कार्यक्षेत्र है। न खाता बनाने की ज़रूरत, न ऐप इंस्टॉल करने की, और शून्य ट्रैकिंग व विज्ञापन।\n\n5 अंकों का त्वरित कोड दर्ज करने से नेटवर्क के पार आपके डिवाइस जुड़ जाते हैं। सामग्री डिलीवर होने या समाप्त होने तक ही मेमोरी और अस्थायी भंडारण में रहती है, जिससे आपका डेटा गोपनीय बना रहता है।",
+      "features": [
+        "आपके ब्राउज़र में चलता है",
+        "साइन-अप या पंजीकरण नहीं",
+        "कोई ट्रैकिंग और कोई विज्ञापन नहीं",
+        "तुरंत 5-अंकीय सिंक कोड",
+        "प्रति फ़ाइल अधिकतम 200 MB",
+        "स्वचालित समय-सीमा विलोपन"
+      ],
+      "howTo": [
+        "भेजें टैब में अपना टेक्स्ट अंश, लिंक पेस्ट करें या फ़ाइलें छोड़ें।",
+        "एक सुरक्षित 5-अंकीय पेयरिंग कोड तुरंत तैयार हो जाता है।",
+        "प्राप्तकर्ता डिवाइस पर ऑनलाइन क्लिपबोर्ड खोलें और प्राप्त करें चुनें।",
+        "अपने आइटम तुरंत देखने और डाउनलोड करने के लिए 5 अंकों का कोड दर्ज करें।"
+      ],
+      "faqs": [
+        {
+          "id": "faq-free",
+          "question": "क्या ऑनलाइन क्लिपबोर्ड उपयोग करने के लिए पूरी तरह मुफ़्त है?",
+          "answer": "हाँ। ऑनलाइन क्लिपबोर्ड बिना किसी छिपे शुल्क, सदस्यता स्तर या उपयोग सीमा के पूरी तरह मुफ़्त है।"
+        },
+        {
+          "id": "faq-privacy",
+          "question": "क्या आप व्यक्तिगत डेटा एकत्र करते हैं या विज्ञापन दिखाते हैं?",
+          "answer": "नहीं। Acklet एक सख्त गोपनीयता वादे का पालन करता है: कोई विज्ञापन नहीं, कोई ट्रैकिंग स्क्रिप्ट नहीं और कोई व्यक्तिगत डेटा संग्रह नहीं। आपको कभी ईमेल पता देने या साइन अप करने की आवश्यकता नहीं है।"
+        },
+        {
+          "id": "faq-max-size",
+          "question": "समर्थित अधिकतम फ़ाइल आकार क्या है?",
+          "answer": "आप प्रत्येक 200 MB तक की फ़ाइलें स्थानांतरित कर सकते हैं। अस्थिर कनेक्शन पर भी विश्वसनीय स्थानांतरण के लिए अपलोड में रेज़्यूमेबल चंकिंग का उपयोग होता है।"
+        },
+        {
+          "id": "faq-retention",
+          "question": "साझा सामग्री कितने समय तक उपलब्ध रहती है?",
+          "answer": "सामग्री स्थानांतरण के लिए अस्थायी रूप से संग्रहीत की जाती है और 7 दिनों के बाद स्वतः साफ़ हो जाती है (या यदि प्रेषक द्वारा मैन्युअल रूप से हटाया जाए तो उससे पहले)।"
+        },
+        {
+          "id": "faq-devices",
+          "question": "कौन से डिवाइस और ब्राउज़र समर्थित हैं?",
+          "answer": "ऑनलाइन क्लिपबोर्ड बिना किसी ऐप इंस्टॉलेशन के macOS, Windows, Linux, iOS और Android पर किसी भी आधुनिक वेब ब्राउज़र में सीधे चलता है।"
+        }
+      ]
+    },
+    "qr-generator": {
+      "name": "QR कोड जेनरेटर",
+      "shortDescription": "अपने ब्राउज़र में स्थानीय रूप से उच्च-रिज़ॉल्यूशन QR कोड बनाएँ, कस्टमाइज़ करें और डाउनलोड करें।",
+      "hubDescription": "स्थानीय रूप से उच्च-रिज़ॉल्यूशन QR कोड बनाएँ, कस्टमाइज़ करें और डाउनलोड करें।",
+      "description": "वेबसाइटों, सादे टेक्स्ट, ईमेल संदेशों और फ़ोन नंबरों के लिए QR कोड बनाएँ। त्रुटि सुधार और आकार कस्टमाइज़ करें, रंग कंट्रास्ट जांचें, रीयल-टाइम पूर्वावलोकन देखें और दूरस्थ सर्वर पर कोई डेटा भेजे बिना स्पष्ट PNG फ़ाइलें डाउनलोड करें।",
+      "about": "QR जेनरेटर टेक्स्ट, URL, ईमेल पते और फ़ोन नंबरों के लिए QR कोड बनाने और कस्टमाइज़ करने की एक हल्की, गोपनीयता-प्रथम उपयोगिता है। बिना किसी टेलीमेट्री के 100% क्लाइंट-साइड गणना की जाती है।",
+      "features": [
+        "आपके ब्राउज़र में स्थानीय रूप से संसाधित — शून्य ट्रैकिंग",
+        "टेक्स्ट, URL, mailto: ईमेल और tel: फ़ोन नंबरों का समर्थन करता है",
+        "हर कीस्ट्रोक पर तुरंत रीयल-टाइम पूर्वावलोकन",
+        "एक क्लिक में उच्च-रिज़ॉल्यूशन PNG डाउनलोड",
+        "स्वच्छ दोहरी-थीम समर्थन (डार्क और लाइट)"
+      ],
+      "howTo": [
+        "अपनी सामग्री का प्रकार चुनें: टेक्स्ट, URL, ईमेल या फ़ोन।",
+        "इनपुट कैनवास में अपना टेक्स्ट या लिंक दर्ज करें।",
+        "दाईं ओर लाइव QR कोड पूर्वावलोकन देखें।",
+        "अपना कोड तुरंत सहेजने के लिए PNG डाउनलोड करें पर क्लिक करें।"
+      ],
+      "faqs": [
+        {
+          "id": "faq-privacy",
+          "question": "क्या यह QR जेनरेटर मेरा डेटा किसी सर्वर पर भेजता है?",
+          "answer": "नहीं। पूरी QR निर्माण प्रक्रिया आपके ब्राउज़र में 100% क्लाइंट-साइड होती है। कोई भी टेक्स्ट, लिंक, ईमेल या फ़ोन नंबर आपके डिवाइस से बाहर नहीं जाता।"
+        },
+        {
+          "id": "faq-formats",
+          "question": "कौन से सामग्री प्रकार समर्थित हैं?",
+          "answer": "आप सादे टेक्स्ट, वेबसाइट URL, RFC 5322 ईमेल पते (mailto:) और अंतर्राष्ट्रीय फ़ोन नंबर (tel:) के लिए QR कोड बना सकते हैं।"
+        },
+        {
+          "id": "faq-commercial",
+          "question": "क्या मैं बनाए गए QR कोड का उपयोग व्यावसायिक परियोजनाओं और प्रिंट में कर सकता हूँ?",
+          "answer": "हाँ! बनाए गए QR कोड व्यक्तिगत या व्यावसायिक उपयोग के लिए पूरी तरह मुफ़्त और स्वतंत्र हैं।"
+        }
+      ]
+    },
+    "barcode-generator": {
+      "name": "बारकोड जेनरेटर",
+      "shortDescription": "वेक्टर निर्यात के साथ अपने ब्राउज़र में स्थानीय रूप से मानक-अनुपालक 1D और 2D बारकोड बनाएँ।",
+      "hubDescription": "अपने ब्राउज़र में स्थानीय रूप से मानक-अनुपालक 1D और 2D बारकोड बनाएँ।",
+      "description": "खुदरा, लॉजिस्टिक्स और औद्योगिक मानकों के अनुरूप बारकोड बनाएँ। चेक डिजिट की स्वचालित गणना करें, आयाम, रंग व पठनीय टेक्स्ट कस्टमाइज़ करें और पूरी तरह ब्राउज़र में स्पष्ट PNG, SVG या PDF फ़ाइलें निर्यात करें।",
+      "about": "बारकोड समानांतर रेखाओं या द्वि-आयामी मैट्रिक्स में डेटा का ऑप्टिकल, मशीन-पठनीय रूप है। यह जेनरेटर Code 128, EAN-13, UPC-A, UPC-E, EAN-8, ISBN-13, Code 39, Code 93, ITF-14, Interleaved 2 of 5 और Codabar सहित मानक खुदरा, औद्योगिक व लॉजिस्टिक्स प्रतीकों के साथ अस्थायी समाप्ति-युक्त बारकोड का समर्थन करता है।\n\nमानक बारकोड और बैच फ़ाइलें 100% ब्राउज़र मेमोरी में प्रोसेस होती हैं: कोई डेटा डिवाइस से बाहर नहीं जाता। केवल अस्थायी बारकोड अपनी समाप्ति तक Acklet सर्वर पर एन्क्रिप्टेड सत्यापन विवरण रखते हैं और फिर स्थायी रूप से हटा दिए जाते हैं।",
+      "features": [
+        "11 मानक खुदरा, लॉजिस्टिक्स और औद्योगिक प्रतीकों का समर्थन",
+        "सत्यापन सहित स्वचालित GS1 मॉड्यूलो-10 और चेक-डिजिट गणना",
+        "मिलीमीटर, इंच और आवर्धन नियंत्रण के साथ मानक-आधारित आकार निर्धारण",
+        "अंतर्निहित कंट्रास्ट जांच के साथ अनुकूलन योग्य बार और पृष्ठभूमि रंग",
+        "पठनीय टेक्स्ट फ़ॉर्मेटिंग, फ़ॉन्ट नियंत्रण और मानक अंक समूहीकरण",
+        "हानिरहित SVG, 300 DPI PNG, वेक्टर PDF निर्यात और क्लिपबोर्ड छवि कॉपी",
+        "त्वरित रिकॉल के साथ स्थानीय इतिहास और साझा करने योग्य पैरामीटर लिंक",
+        "शून्य सर्वर चक्कर, शून्य टेलीमेट्री और 100% ऑफ़लाइन-तैयार गोपनीयता"
+      ],
+      "howTo": [
+        "समूहीकृत प्रारूप चयनकर्ता से अपना लक्ष्य बारकोड प्रतीक चुनें।",
+        "मान फ़ील्ड में अपना डेटा मान या संख्यात्मक कोड दर्ज करें।",
+        "कस्टमाइज़ टैब में आकार, रंग, शांत क्षेत्र या टेक्स्ट विकल्प समायोजित करें।",
+        "अपना बारकोड PNG, वेक्टर SVG या प्रिंट-तैयार PDF के रूप में डाउनलोड करें।"
+      ],
+      "faqs": [
+        {
+          "id": "faq-format-choice",
+          "question": "मुझे कौन सा प्रारूप उपयोग करना चाहिए?",
+          "answer": "उत्तरी अमेरिका में बेचे जाने वाले खुदरा उपभोक्ता उत्पादों के लिए UPC-A उपयोग करें। यूरोप और अंतर्राष्ट्रीय खुदरा वस्तुओं के लिए EAN-13, पुस्तकों के लिए ISBN-13, शिपिंग कार्टन और लॉजिस्टिक्स पैकेजिंग के लिए ITF-14 या Code 128, तथा सामान्य इन्वेंट्री और अल्फ़ान्यूमेरिक डेटा के लिए Code 128 का उपयोग करें।"
+        },
+        {
+          "id": "faq-ean-vs-upc",
+          "question": "EAN-13 और UPC-A में क्या अंतर है?",
+          "answer": "UPC-A में 12 अंक होते हैं और यह मुख्यतः अमेरिका व कनाडा में उपयोग होता है। EAN-13 में 13 अंक होते हैं और यह वैश्विक खुदरा मानक है। आगे शून्य लगा हुआ EAN-13 बारकोड कार्यक्षमता में UPC-A के बराबर है।"
+        },
+        {
+          "id": "faq-gs1-prefix",
+          "question": "क्या मुझे दुकानों में बिकने वाले उत्पादों के लिए नंबर पंजीकृत करने की आवश्यकता है?",
+          "answer": "हाँ। यदि आप वाणिज्यिक खुदरा विक्रेताओं या सुपरमार्केट के माध्यम से भौतिक सामान बेचना चाहते हैं, तो आपको GS1 (gs1.org) से आधिकारिक कंपनी उपसर्ग प्राप्त करना होगा। आंतरिक ट्रैकिंग, निजी गोदाम या सदस्यता कार्ड के लिए बिना पंजीकरण कोई भी मान्य अनुक्रम उपयोग किया जा सकता है।"
+        },
+        {
+          "id": "faq-check-digit",
+          "question": "चेक डिजिट क्या है?",
+          "answer": "चेक डिजिट बारकोड संख्या का अंतिम अंक है जो पिछले अंकों पर गणितीय सूत्र (जैसे GS1 मॉड्यूलो 10) से निकाला जाता है। यह गणितीय अखंडता की पुष्टि करके स्कैनर को क्षतिग्रस्त या अधूरे बारकोड गलत पढ़ने से रोकता है।"
+        },
+        {
+          "id": "faq-scanning-issues",
+          "question": "मेरा बारकोड स्कैन क्यों नहीं हो रहा है?",
+          "answer": "सामान्य कारणों में बार के चारों ओर पर्याप्त शांत मार्जिन की कमी, खराब रंग कंट्रास्ट (जैसे गहरे बैकग्राउंड पर हल्के बार), अनुशंसित न्यूनतम भौतिक आकार से छोटा प्रिंट, या चयनित प्रारूप के लिए अमान्य वर्ण शामिल हैं।"
+        },
+        {
+          "id": "faq-print-size",
+          "question": "मुझे किस आकार में प्रिंट करना चाहिए?",
+          "answer": "खुदरा EAN-13 और UPC-A बारकोड के लिए 100% मानक चौड़ाई लगभग 37.29 मिमी (1.47 इंच) और ऊँचाई 25.93 मिमी (1.02 इंच) होती है। GS1 विनिर्देश 80% से 200% आवर्धन की अनुमति देते हैं। शिपिंग लेबल के लिए बड़े आयाम दूर से विश्वसनीय स्कैनिंग सुनिश्चित करते हैं।"
+        },
+        {
+          "id": "faq-colors",
+          "question": "क्या मैं रंगों का उपयोग कर सकता हूँ?",
+          "answer": "अधिकांश ऑप्टिकल बारकोड स्कैनर लाल लेज़र या लाल प्रकाश सेंसर का उपयोग करते हैं। हल्की पृष्ठभूमि (सफ़ेद, हल्का पीला) पर गहरे बार (काला, गहरा नीला, गहरा हरा) भरोसेमंद ढंग से स्कैन होते हैं। कभी भी लाल या नारंगी बार या गहरे रंग पर हल्के बार न उपयोग करें।"
+        },
+        {
+          "id": "faq-bulk",
+          "question": "क्या मैं एक साथ कई बारकोड बना सकता हूँ?",
+          "answer": "चरण 1 एकल उच्च-सटीकता बारकोड बनाने और कस्टमाइज़ करने पर केंद्रित है। थोक बैच निर्माण, अनुक्रम नंबरिंग और CSV अपलोड चरण 2 के लिए निर्धारित हैं।"
+        },
+        {
+          "id": "faq-privacy",
+          "question": "क्या मेरा डेटा संग्रहीत किया जाता है?",
+          "answer": "मानक बारकोड पूरी तरह आपके ब्राउज़र मेमोरी में बनते हैं; कोई भी नंबर या मान किसी सर्वर पर नहीं भेजा जाता। जब आप कोई अस्थायी बारकोड बनाते हैं, तो उसका सत्यापन रिकॉर्ड आपकी चुनी हुई समाप्ति तिथि तक Acklet पर एन्क्रिप्टेड रहता है और फिर स्वतः हट जाता है।"
+        },
+        {
+          "id": "faq-barcode-vs-qr",
+          "question": "बारकोड और QR कोड में क्या अंतर है?",
+          "answer": "पारंपरिक 1D रैखिक बारकोड ऊर्ध्वाधर पट्टियों में 1 से 80 अक्षरांकीय वर्ण रखते हैं और त्वरित उत्पाद लुकअप व इन्वेंट्री ID के लिए उपयुक्त हैं। 2D QR कोड चौकोर ग्रिड में हजारों वर्ण संग्रहीत करते हैं और किसी भी कोण से मोबाइल स्कैनिंग, वेबसाइट URL और संपर्क कार्ड का समर्थन करते हैं।"
+        }
+      ]
+    },
+    "datalens": {
+      "name": "DataLens",
+      "shortDescription": "JSON, YAML, XML आदि को फ़ॉर्मेट, निरीक्षण, मान्य, तुलना और विज़ुअलाइज़ करने के लिए बहु-प्रारूप संरचित डेटा कार्यक्षेत्र।",
+      "hubDescription": "JSON, YAML, XML और CSV डेटा को फ़ॉर्मेट, निरीक्षण, मान्य और तुलना करें।",
+      "description": "अव्यवस्थित पेलोड साफ़ करें, पंक्ति-स्तरीय त्रुटि संकेतों के साथ सिंटैक्स जाँचें, विभाजित या एकीकृत डिफ़ से दस्तावेज़ों की तुलना करें, पदानुक्रमित डेटा को तालिकाओं में समतल करें, इंटरैक्टिव AST ट्री देखें और 9 प्रोग्रामिंग भाषाओं में टाइप अनुबंध मॉडल बनाएँ।\n\nDataLens जीवंत प्रारूप रूपांतरण और सामान्य त्रुटि सुधार के साथ JSON, YAML, XML, CSV, TOML और cURL कमांड के साथ काम करता है।",
+      "about": "DataLens बिना किसी सर्वर ट्रांसमिशन के JSON, YAML, XML, CSV, TOML और cURL पेलोड को फ़ॉर्मेट, मान्य, निरीक्षण, तुलना और रूपांतरित करने के लिए एक तेज़, कीबोर्ड-अनुकूल संरचित डेटा कार्यक्षेत्र है।\n\nसमस्त पार्सिंग, AST सत्यापन, स्कीमा समतलीकरण, ग्राफ़ रेंडरिंग और डिफ़िंग आपके स्थानीय ब्राउज़र मेमोरी में सख्ती से चलता है, जिससे संवेदनशील डेटा को पूर्ण गोपनीयता मिलती है।",
+      "features": [
+        "100% क्लाइंट-साइड ऑफ़लाइन निष्पादन — शून्य सर्वर ट्रांसमिशन",
+        "JSON, YAML, XML, CSV, TOML और cURL के लिए बहु-प्रारूप समर्थन",
+        "तत्काल सुंदर फ़ॉर्मेटिंग, मिनिफ़ाई, कुंजी क्रमबद्धता, एस्केप/अनेस्केप और सुधार",
+        "नोड खोज और कॉपी टूल्स के साथ इंटरैक्टिव AST ट्री विज़ुअलाइज़र",
+        "क्रमबद्ध करने योग्य स्तंभों और CSV/HTML निर्यात के साथ समतल तालिका दृश्य",
+        "शब्द-स्तरीय टोकनाइज़ेशन के साथ उन्नत स्प्लिट और यूनिफ़ाइड डिफ़ इंजन",
+        "9-भाषा टाइप अनुबंध कोड जेनरेटर (TypeScript, Python, Go, Rust, Java आदि)"
+      ],
+      "howTo": [
+        "एडिटर में कच्चा JSON, YAML, XML, CSV, TOML या cURL पेस्ट करें।",
+        "सुंदर बनाने के लिए फ़ॉर्मेट पर क्लिक करें या द्वितीयक रूपांतरण टूल्स उपयोग करें।",
+        "ट्री, टेबल, ग्राफ़, आँकड़े या कोडजेन दृश्यों में डेटा की जाँच करें।",
+        "दो पेलोड के बीच बदलाव देखने के लिए तुलना और डिफ़ पर स्विच करें।"
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "क्या मेरा डेटा दूरस्थ रूप से प्रेषित या संग्रहीत होता है?",
+          "answer": "नहीं। सभी पार्सिंग, सत्यापन, रूपांतरण और तुलना केवल आपके स्थानीय ब्राउज़र मेमोरी में चलते हैं।"
+        },
+        {
+          "id": "formats",
+          "question": "कौन से डेटा प्रारूप समर्थित हैं?",
+          "answer": "DataLens मूल रूप से JSON, YAML, XML, CSV, TOML और cURL कमांड को पार्स व परिवर्तित करता है।"
+        }
+      ]
+    },
+    "color-studio": {
+      "name": "कलर स्टूडियो",
+      "shortDescription": "एकीकृत रंग सुइट: उन्नत पिकर, छवि रंग निकालने वाला, ग्रेडिएंट बिल्डर, WCAG कंट्रास्ट चेकर, पैलेट जेनरेटर और दृष्टि सिम्युलेटर।",
+      "hubDescription": "रंग चुनने, पैलेट, ग्रेडिएंट और WCAG के लिए छह ब्राउज़र-आधारित रंग टूल्स।",
+      "description": "बिना सर्वर अपलोड के सुलभ रंग प्रणालियाँ डिज़ाइन करें, निकालें, जाँचें और निर्यात करें। इसमें एडवांस्ड पिकर, इमेज एक्सट्रैक्टर, CSS ग्रेडिएंट जेनरेटर, WCAG कंट्रास्ट चेकर, हार्मोनिक पैलेट जेनरेटर और कलर ब्लाइंडनेस सिम्युलेटर शामिल हैं।",
+      "about": "Acklet कलर स्टूडियो छह आवश्यक रंग टूल्स को एक सहज, ब्राउज़र-आधारित क्रिएटिव वर्कस्टेशन में एक साथ लाता है।\n\nHEX, RGB, HSL, HSV और CMYK के बीच रीयल-टाइम में बदलें; छवियों से प्रमुख रंग निकालें; स्मूथ मल्टी-स्टॉप CSS ग्रेडिएंट बनाएँ; WCAG 2.1 अनुपालन ऑडिट करें; सामंजस्यपूर्ण पैलेट बनाएँ; और आठ रंग दृष्टि कमियों का सिमुलेशन करें — सब 100% स्थानीय रूप से प्रोसेस होता है।",
+      "features": [
+        "2D स्पेक्ट्रम कैनवास, ह्यू और अल्फ़ा स्लाइडर के साथ उन्नत कलर पिकर",
+        "HEX, RGB, HSL, HSV और CMYK प्रारूपों में रीयल-टाइम रूपांतरण",
+        "इंटरैक्टिव लूप के साथ HTML5 कैनवास द्वारा ब्राउज़र-साइड छवि रंग निष्कर्षण",
+        "एंगल डायल और ड्रैग करने योग्य कलर स्टॉप्स के साथ इंटरैक्टिव CSS ग्रेडिएंट जेनरेटर",
+        "तत्काल स्मार्ट लाइटनेस समायोजन के साथ WCAG 2.1 AA और AAA कंट्रास्ट चेकर",
+        "हार्मोनिक रंग पैलेट जेनरेटर (एनालॉगस, कॉम्प्लिमेंटरी, ट्रायडिक, टेट्राडिक)",
+        "Brettel और Vienot मैट्रिक्स का उपयोग कर सभी 8 रंग अंधता प्रकारों का सिमुलेशन",
+        "शून्य ट्रैकिंग के साथ 100% निजी क्लाइंट-साइड मेमोरी निष्पादन"
+      ],
+      "howTo": [
+        "शीर्ष नेविगेशन बार या सेगमेंटेड स्विच से कोई मॉड्यूल चुनें।",
+        "इंटरैक्टिव नियंत्रणों का उपयोग करके रंग चुनें, निकालें या बनाएँ।",
+        "HEX, RGB या HSL में मान कॉपी करने के लिए किसी भी रंग स्वैच पर क्लिक करें।",
+        "कंट्रास्ट जाँचने या ग्रेडिएंट बनाने के लिए एक क्लिक में मॉड्यूल के बीच रंग साझा करें।"
+      ],
+      "faqs": [
+        {
+          "id": "faq-privacy",
+          "question": "क्या मेरी अपलोड की गई छवियाँ या रंग किसी सर्वर पर भेजे जाते हैं?",
+          "answer": "नहीं। कलर स्टूडियो में सब कुछ पूरी तरह आपके डिवाइस पर ब्राउज़र मेमोरी के भीतर चलता है। छवियाँ स्थानीय रूप से HTML5 कैनवास पर डिकोड होती हैं और कभी कंप्यूटर से बाहर नहीं जातीं।"
+        },
+        {
+          "id": "faq-wcag",
+          "question": "सुगम्यता के लिए कौन से कंट्रास्ट अनुपात आवश्यक हैं?",
+          "answer": "WCAG 2.1 में लेवल AA के लिए सामान्य टेक्स्ट हेतु न्यूनतम 4.5:1 और बड़े टेक्स्ट (18pt या 14pt बोल्ड) हेतु 3:1 अनुपात आवश्यक है। लेवल AAA के लिए सामान्य टेक्स्ट हेतु 7:1 और बड़े टेक्स्ट हेतु 4.5:1 आवश्यक है।"
+        },
+        {
+          "id": "faq-sharing",
+          "question": "क्या मैं अलग-अलग मॉड्यूल के बीच रंग स्थानांतरित कर सकता हूँ?",
+          "answer": "हाँ। प्रत्येक रंग स्वैच में उस रंग को तुरंत कंट्रास्ट चेकर, ग्रेडिएंट बिल्डर, पैलेट जेनरेटर या कलर पिकर में भेजने के लिए त्वरित क्रिया बटन होते हैं।"
+        }
+      ]
+    },
+    "device-studio": {
+      "name": "डिवाइस स्टूडियो",
+      "shortDescription": "एकीकृत ब्राउज़र डायग्नोस्टिक सुइट: वेबकैम, माइक्रोफ़ोन, स्पीकर, इंटरनेट स्पीड, पब्लिक IP और स्क्रीन शेयरिंग।",
+      "hubDescription": "वेबकैम, माइक, स्पीकर, इंटरनेट स्पीड, पब्लिक IP और स्क्रीन टेस्ट करें।",
+      "description": "बिना बैकएंड ट्रैकिंग के अपने कैमरा, माइक्रोफ़ोन, ऑडियो आउटपुट, इंटरनेट स्पीड, पब्लिक IP और स्क्रीन शेयरिंग को टेस्ट, कैलिब्रेट और डायग्नोज़ करें। इसमें 6 स्वतंत्र परीक्षण मॉड्यूल, मीटिंग तैयारी ऑडिट, डिवाइस हेल्थ स्कोर और रिपोर्ट शामिल हैं।",
+      "about": "Acklet डिवाइस स्टूडियो छह आवश्यक हार्डवेयर और नेटवर्क डायग्नोस्टिक टूल्स को एक एकीकृत ब्राउज़र-साइड वर्कस्टेशन में लाता है।\n\nलाइव रिज़ॉल्यूशन और FPS पहचान के साथ वेबकैम जाँचें; डेसीबल मीटर, ऑसिलोस्कोप और 5-सेकंड लूपबैक के साथ माइक संवेदनशीलता परखें; लेफ्ट/राइट स्टीरियो और फ़्रीक्वेंसी स्वीप से स्पीकर जांचें; डाउनलोड, अपलोड, पिंग और जिटर मापें; पब्लिक IP, ISP और WebRTC लीक जांचें; और स्क्रीन शेयरिंग टेस्ट करें — सब 100% स्थानीय रूप से बिना ट्रैकिंग के।",
+      "features": [
+        "रिज़ॉल्यूशन पहचान (4K/1080p/720p/VGA), FPS मीटर, ब्राइटनेस विश्लेषक और स्नैपशॉट कैप्चर सहित लाइव वेबकैम टेस्ट",
+        "डेसीबल (dBFS) मीटर, ऑडियो ऑसिलोस्कोप, FFT फ़्रीक्वेंसी स्पेक्ट्रम और 5s लूपबैक प्लेबैक सहित रीयल-टाइम माइक विश्लेषक",
+        "बाएँ/दाएँ स्टीरियो चैनल आइसोलेशन, 20Hz-20kHz फ़्रीक्वेंसी स्वीप और नॉइज़ जेनरेटर के साथ स्पीकर व हेडफ़ोन डायग्नोस्टिक्स",
+        "डाउनलोड थ्रूपुट, अपलोड थ्रूपुट, पिंग लेटेंसी और जिटर मापने वाला सटीक ब्राउज़र इंटरनेट स्पीड टेस्ट",
+        "IPv4/IPv6, ISP, ASN, भौगोलिक स्थान, स्थानीय LAN लीक जांच और नेटवर्क विवरण दिखाने वाला पब्लिक IP चेकर",
+        "डिस्प्ले सतह चयन, कैप्चर रिज़ॉल्यूशन, लाइव फ़्रेम दर और सिस्टम ऑडियो कैप्चर सत्यापित करने वाला स्क्रीन शेयरिंग टेस्ट",
+        "Zoom, Google Meet और Microsoft Teams के लिए संपूर्ण ऑडियो-विजुअल व नेटवर्क स्वास्थ्य जांच हेतु 1-क्लिक मीटिंग तैयारी टेस्ट",
+        "बाहरी सर्वर पर कोई वीडियो, ऑडियो या रिकॉर्डिंग डेटा न भेजे जाने की 100% क्लाइंट-साइड गोपनीयता गारंटी"
+      ],
+      "howTo": [
+        "शीर्ष नेविगेशन टैब या लैंडिंग पेज कार्ड से हार्डवेयर या नेटवर्क मॉड्यूल चुनें।",
+        "पूछे जाने पर कैमरा, माइक्रोफ़ोन या स्क्रीन शेयरिंग के लिए ब्राउज़र अनुमतियाँ दें।",
+        "हार्डवेयर प्रतिक्रिया, वॉल्यूम स्तर या नेटवर्क गति जांचने के लिए लाइव परीक्षण निर्देशों का पालन करें।",
+        "महत्वपूर्ण वीडियो कॉन्फ्रेंस से पहले व्यापक सिस्टम जांच के लिए मीटिंग रेडीनेस टेस्ट चलाएँ।"
+      ],
+      "faqs": [
+        {
+          "id": "faq-privacy",
+          "question": "क्या मेरे कैमरे का वीडियो या माइक का ऑडियो किसी सर्वर पर सहेजा या भेजा जाता है?",
+          "answer": "नहीं। डिवाइस स्टूडियो में सब कुछ पूरी तरह आपके ब्राउज़र सैंडबॉक्स के अंदर चलता है। कोई भी वीडियो फ़्रेम, ऑडियो रिकॉर्डिंग या स्क्रीन कैप्चर कभी किसी बैकएंड या तीसरे पक्ष को नहीं भेजा जाता।"
+        },
+        {
+          "id": "faq-permissions",
+          "question": "ब्राउज़र कैमरा, माइक्रोफ़ोन या स्क्रीन शेयरिंग की अनुमति क्यों माँगता है?",
+          "answer": "वेब ब्राउज़र किसी भी वेबपेज को भौतिक हार्डवेयर एक्सेस करने या स्क्रीन कैप्चर करने देने से पहले स्पष्ट उपयोगकर्ता अनुमति की माँग करते हैं। आप ब्राउज़र पता बार सेटिंग्स से कभी भी ये अनुमतियाँ रद्द कर सकते हैं।"
+        },
+        {
+          "id": "faq-speed-accuracy",
+          "question": "ब्राउज़र-आधारित इंटरनेट स्पीड टेस्ट कितना सटीक है?",
+          "answer": "स्पीड टेस्ट उच्च-क्षमता वाले वैश्विक CDN एंडपॉइंट्स पर मानक HTTPS स्ट्रीमिंग से निरंतर थ्रूपुट और राउंड-ट्रिप टाइम (RTT) मापता है, जो बिना Flash या प्लगइन वास्तविक बैंडविड्थ माप देता है।"
+        },
+        {
+          "id": "faq-loopback",
+          "question": "माइक्रोफ़ोन लूपबैक टेस्ट क्या है?",
+          "answer": "लूपबैक टेस्ट आपकी आवाज़ का 5 सेकंड का नमूना रिकॉर्ड करता है और उसे स्पीकर या हेडफ़ोन पर वापस चलाता है। इससे आप सुन सकते हैं कि कॉल में अन्य प्रतिभागियों को आपकी आवाज़ कैसी सुनाई देती है।"
+        }
+      ]
+    },
+    "temp-email": {
+      "name": "अस्थायी ईमेल",
+      "shortDescription": "डिस्पोज़ेबल अस्थायी ईमेल इनबॉक्स बनाएँ, रीयल टाइम में संदेश प्राप्त करें और OTP व सत्यापन लिंक स्वचालित निकालें।",
+      "hubDescription": "डिस्पोज़ेबल अस्थायी इनबॉक्स बनाएँ और रीयल टाइम में OTP निकालें।",
+      "description": "तुरंत अस्थायी ईमेल पते बनाएँ, स्मार्ट ऑटो-रिफ़्रेश के साथ रीयल-टाइम में आने वाले संदेश प्राप्त करें और एक-क्लिक कॉपी के साथ OTP सत्यापन कोड व पुष्टि लिंक स्वतः निकालें।\n\nएक साथ कई डिस्पोज़ेबल इनबॉक्स प्रबंधित करें, QR कोड से डिवाइसों में साझा करें और ट्रैकिंग सुरक्षा के साथ HTML ईमेल सुरक्षित पढ़ें। कोई पंजीकरण नहीं।",
+      "about": "अस्थायी ईमेल Mail.tm API द्वारा संचालित एक निजी डिस्पोज़ेबल इनबॉक्स सेवा है। यह आपके व्यक्तिगत ईमेल पते को उजागर किए या स्पैम पाए बिना सक्रियण ईमेल, सत्यापन कोड और वन-टाइम पासवर्ड प्राप्त करने के लिए तुरंत गुमनाम मेलबॉक्स प्रदान करता है।\n\nसभी संदेश और इनबॉक्स अल्पकालिक होते हैं और स्वतः समाप्त हो जाते हैं, जो साइन-अप और ऐप परीक्षण के दौरान आपकी गोपनीयता बचाते हैं।",
+      "features": [
+        "पेज लोड होते ही तुरंत अस्थायी ईमेल निर्माण",
+        "Mail.tm सार्वजनिक अवसंरचना और API द्वारा संचालित",
+        "कॉन्फ़िगर करने योग्य ऑटो-रिफ़्रेश (5s, 10s, 15s, 30s या मैन्युअल) के साथ लाइव इनबॉक्स",
+        "स्मार्ट OTP एक्सट्रैक्टर 1-क्लिक कॉपी के साथ 4–8 अंकों के सत्यापन कोड पहचानता है",
+        "1-क्लिक पुष्टि पहुँच के साथ स्वचालित सत्यापन लिंक डिटेक्टर",
+        "CSS लीक सुरक्षा के साथ सुरक्षित सैंडबॉक्स HTML ईमेल रेंडरिंग",
+        "रिमोट जासूसी पिक्सल को ब्लॉक करने वाली गोपनीयता-केंद्रित ट्रैकिंग सुरक्षा",
+        "आसान स्विचिंग के साथ एक साथ कई अस्थायी इनबॉक्स",
+        "मोबाइल डिवाइस पर वही इनबॉक्स देखने के लिए QR कोड साझाकरण",
+        "प्रेषक, विषय, OTP और संलग्नकों द्वारा त्वरित खोज और फ़िल्टरिंग",
+        "WCAG AA मानकों के अनुरूप उच्च-कंट्रास्ट दोहरी-थीम समर्थन (डार्क और लाइट)",
+        "समर्पित स्लाइड-इन संदेश व्यूअर के साथ रिस्पॉन्सिव मोबाइल लेआउट"
+      ],
+      "howTo": [
+        "एक क्लिक से अपना जेनरेट किया गया अस्थायी ईमेल पता कॉपी करें।",
+        "किसी भी वेबसाइट पर पंजीकरण करते या ईमेल वर्कफ़्लो जांचते समय इस पते का उपयोग करें।",
+        "आपके लाइव इनबॉक्स में आने वाला संदेश दिखने के लिए कुछ सेकंड प्रतीक्षा करें।",
+        "सामग्री देखने के लिए ईमेल पर क्लिक करें, या हाइलाइट किए गए OTP कोड को तुरंत कॉपी करें।",
+        "समाप्त होने पर इनबॉक्स बदलें, अपना पता बदलें या मेलबॉक्स पूरी तरह हटा दें।"
+      ],
+      "faqs": [
+        {
+          "id": "faq-what-is-temp-email",
+          "question": "अस्थायी ईमेल पता क्या है?",
+          "answer": "अस्थायी (डिस्पोज़ेबल) ईमेल पता आपका असली व्यक्तिगत पता उजागर किए बिना ईमेल प्राप्त करने के लिए बनाया गया एक अस्थायी मेलबॉक्स है। यह आपके मुख्य इनबॉक्स को स्पैम, विज्ञापन सूचियों और डेटा लीक से बचाता है।"
+        },
+        {
+          "id": "faq-how-long-active",
+          "question": "अस्थायी ईमेल पते कितने समय तक चलते हैं?",
+          "answer": "अस्थायी इनबॉक्स और संदेश अल्पकालिक होते हैं। आपके ब्राउज़र सत्र में सक्रिय रहने तक वे सुलभ और ऑटो-रिफ़्रेश होते रहते हैं। Mail.tm स्वचालित समाप्ति व सफाई से पहले संदेश अस्थायी रूप से रखता है; ये स्थायी भंडारण के लिए नहीं हैं।"
+        },
+        {
+          "id": "faq-can-i-send-email",
+          "question": "क्या मैं इस अस्थायी पते से ईमेल भेज सकता हूँ?",
+          "answer": "नहीं। स्पैम और दुरुपयोग रोकने के लिए Mail.tm और Acklet केवल आने वाले ईमेल प्राप्त करने का समर्थन करते हैं। आप बाहर संदेश नहीं भेज सकते।"
+        },
+        {
+          "id": "faq-otp-detection",
+          "question": "स्मार्ट OTP एक्सट्रैक्टर कैसे काम करता है?",
+          "answer": "जब कोई ईमेल आता है, तो हमारा बुद्धिमान क्लाइंट-साइड पार्सर विषय, सादे टेक्स्ट और HTML बॉडी में सत्यापन कोड, सुरक्षा PIN और वन-टाइम पासवर्ड ढूँढता है। मिलने पर यह कोड को एक-क्लिक कॉपी बटन के साथ बैनर में उजागर करता है।"
+        },
+        {
+          "id": "faq-privacy-security",
+          "question": "क्या यह अस्थायी ईमेल सेवा निजी और सुरक्षित है?",
+          "answer": "हाँ। हम खाते, पासवर्ड या व्यक्तिगत पहचान विवरण नहीं माँगते। ट्रैकिंग पिक्सल डिफ़ॉल्ट रूप से ब्लॉक रहते हैं। हालाँकि, चूँकि अस्थायी डोमेन सार्वजनिक और अल्पकालिक होते हैं, इसलिए संवेदनशील वित्तीय, बैंकिंग या सरकारी खातों के लिए इनका उपयोग कभी न करें।"
+        },
+        {
+          "id": "faq-multiple-inboxes",
+          "question": "क्या मैं एक साथ एक से अधिक अस्थायी ईमेल प्रबंधित कर सकता हूँ?",
+          "answer": "हाँ! आप एक साथ अधिकतम 5 अस्थायी इनबॉक्स बना सकते हैं और टूल के शीर्ष पर इनबॉक्स स्विचर से उनके बीच स्विच कर सकते हैं।"
+        }
+      ]
+    },
+    "file-converter": {
+      "name": "फ़ाइल कन्वर्टर",
+      "shortDescription": "सटीकता, संरचना जांच और गोपनीयता के साथ दस्तावेज़, स्प्रेडशीट, प्रस्तुतियाँ और फ़ाइलें रूपांतरित करें।",
+      "hubDescription": "दस्तावेज़, स्प्रेडशीट, प्रस्तुतियाँ और फ़ाइलें निजी तौर पर बदलें।",
+      "description": "अधिकतम 20 दस्तावेज़ अपलोड करें, संरचनात्मक तत्व जांचें, लेआउट सटीकता और पृष्ठ सीमा तय करें, और बिना वॉटरमार्क अलग फ़ाइलें या एकीकृत ZIP आर्काइव डाउनलोड करें।",
+      "about": "फ़ाइल कन्वर्टर DOCX, XLSX, PDF और लोकप्रिय प्रारूपों के बीच बैच मल्टी-फ़ॉर्मेट दस्तावेज़ रूपांतरण प्रदान करता है।\n\nइसमें गहरी संरचना जांच, लेआउट सटीकता प्रीसेट, OCR समर्थन और निर्धारित स्वचालित सफाई शामिल है।",
+      "features": [
+        "बैच कतार के साथ एक साथ अधिकतम 20 दस्तावेज़ रूपांतरित करें",
+        "संरचना जांच शीर्षक, तालिकाएँ, कॉलम और एम्बेडेड ग्राफ़िक्स पहचानती है",
+        "लेआउट सटीकता प्रीसेट: संपादन योग्य टेक्स्ट, संतुलित प्रवाह और सटीक लेआउट",
+        "चयनित पृष्ठ सीमा रूपांतरण (जैसे 1-3, 5)",
+        "एकल ZIP आर्काइव निर्माण या अलग-अलग दस्तावेज़ डाउनलोड",
+        "बिना किसी ट्रैकिंग या वॉटरमार्क के 1 घंटे बाद स्वतः हटाया जाता है"
+      ],
+      "howTo": [
+        "अपलोड क्षेत्र में अधिकतम 20 दस्तावेज़ चुनें या छोड़ें।",
+        "लक्ष्य प्रारूप, लेआउट सटीकता और वैकल्पिक पृष्ठ सीमा चुनें।",
+        "अपनी फ़ाइलें प्रोसेस करने के लिए रूपांतरित करें पर क्लिक करें और तैयार होने पर डाउनलोड करें।"
+      ],
+      "faqs": [
+        {
+          "id": "formats",
+          "question": "कौन से प्रारूप समर्थित हैं?",
+          "answer": "Microsoft Word (.docx, .doc), Excel (.xlsx, .xls, .csv), PowerPoint (.pptx, .ppt), OpenDocument (.odt, .ods, .odp), सादा टेक्स्ट (.txt) और PDF आउटपुट।"
+        },
+        {
+          "id": "structure-check",
+          "question": "संरचना जांच (Structure Check) सुविधा क्या है?",
+          "answer": "संरचना जांच रूपांतरण से पहले शीर्षकों, तालिकाओं, कॉलम और ग्राफ़िक्स का पता लगाने के लिए आपके दस्तावेज़ का स्वतः निरीक्षण करती है और उन्हें सूचनात्मक चिप्स के रूप में दिखाती है।"
+        },
+        {
+          "id": "retention",
+          "question": "अपलोड की गई फ़ाइलें कितने समय तक रखी जाती हैं?",
+          "answer": "सभी अपलोड की गई फ़ाइलें और रूपांतरित आउटपुट 1 घंटे बाद सर्वर स्टोरेज से स्वतः हटा दिए जाते हैं।"
+        }
+      ]
+    },
+    "url-shortener": {
+      "name": "URL शॉर्टनर",
+      "shortDescription": "किसी लंबे लिंक को छोटे और साझा करने योग्य लिंक में बदलें।",
+      "hubDescription": "लंबे लिंक को साझा करने योग्य छोटे URL में बदलें।",
+      "description": "वैकल्पिक उपनाम और समाप्ति तिथियों के साथ लंबे लिंक को संक्षिप्त URL में बदलें। बिना खाता बनाए आप समाप्ति अवधि तय कर सकते हैं, गंतव्य देख सकते हैं और कुल क्लिक ट्रैक कर सकते हैं।\n\nसभी लिंक बिना ट्रैकिंग या कुकीज़ के सीधे आपके ब्राउज़र में प्रबंधित होते हैं।",
+      "about": "URL शॉर्टनर लिंक को संक्षिप्त URL में बदलता है। यह कस्टम उपनाम, समाप्ति तिथियाँ, लिंक पूर्वावलोकन और QR कोड निर्माण का समर्थन करता है।\n\nलिंक सीधे अपने गंतव्य पर रीडायरेक्ट करते हैं और जाने से पहले अंत में धन चिह्न (+) जोड़कर इनकी जाँच की जा सकती है।",
+      "features": [
+        "प्रति-डिवाइस प्रबंधन के साथ आपके ब्राउज़र में चलता है",
+        "Base62 लघु कोड (6-7 वर्ण)",
+        "उपलब्धता जांच के साथ कस्टम उपनाम",
+        "समाप्ति प्रीसेट (7 दिन, 30 दिन, 1 वर्ष या कभी नहीं)",
+        "अंत में धन चिह्न (+) जोड़कर पूर्वावलोकन पृष्ठ",
+        "छोटे लिंक के लिए QR कोड निर्माण",
+        "गंतव्य लिंक सत्यापन",
+        "किसी खाते या पंजीकरण की आवश्यकता नहीं"
+      ],
+      "howTo": [
+        "इनपुट फ़ील्ड में कोई लिंक पेस्ट करें।",
+        "वैकल्पिक रूप से कोई उपनाम या समाप्ति तिथि सेट करें।",
+        "छोटा करें चुनें।",
+        "छोटा किया गया लिंक कॉपी करें या QR कोड बनाएँ।"
+      ],
+      "faqs": [
+        {
+          "id": "faq-tracking",
+          "question": "क्या क्लिक ट्रैक किए जाते हैं?",
+          "answer": "केवल कुल क्लिक गिनती दर्ज की जाती है। कोई IP पता, उपयोगकर्ता पहचानकर्ता या कुकी संग्रहीत नहीं होती।"
+        },
+        {
+          "id": "faq-alias",
+          "question": "क्या मैं कोई कस्टम उपनाम चुन सकता हूँ?",
+          "answer": "हाँ। उपनाम अक्षर, संख्या, हाइफ़न और अंडरस्कोर का उपयोग करके 3 से 30 वर्णों के हो सकते हैं।"
+        },
+        {
+          "id": "faq-expiry",
+          "question": "लिंक कितने समय तक सक्रिय रहते हैं?",
+          "answer": "लिंक को 7 दिन, 30 दिन, 1 वर्ष या कभी नहीं के बाद समाप्त होने के लिए सेट किया जा सकता है। समाप्त होने के बाद लिंक रीडायरेक्ट नहीं करते।"
+        },
+        {
+          "id": "faq-preview",
+          "question": "पूर्वावलोकन पृष्ठ क्या है?",
+          "answer": "जाने से पहले गंतव्य पता, सुरक्षा जांच और क्लिक गिनती देखने के लिए किसी भी छोटे लिंक के अंत में धन चिह्न (+) जोड़ें।"
+        },
+        {
+          "id": "faq-qr",
+          "question": "क्या मैं छोटे लिंक के लिए QR कोड बना सकता हूँ?",
+          "answer": "हाँ। किसी भी छोटे लिंक पर QR बनाएँ चुनकर उसे QR जेनरेटर में खोलें।"
+        }
+      ]
+    },
+    "watermark-remover": {
+      "name": "वॉटरमार्क रिमूवर",
+      "shortDescription": "AI इनपेंटिंग का उपयोग कर छवियों से वॉटरमार्क, लोगो, स्टाम्प और अवांछित ओवरले हटाएँ।",
+      "hubDescription": "छवियों से वॉटरमार्क, लोगो और स्टाम्प स्थानीय रूप से हटाएँ।",
+      "description": "AI स्वचालित पहचान या सटीक मैन्युअल ब्रश व आयत चयन से वॉटरमार्क वाली छवियाँ साफ़ करें। वॉटरमार्क रिमूवर आसपास के पैटर्न का विश्लेषण कर पृष्ठभूमि को प्राकृतिक रूप से पुनर्निर्मित करता है।\n\nइंटरैक्टिव पहले/बाद स्लाइडर से परिणाम जाँचें और मूल आकार में PNG, JPG या WebP में डाउनलोड करें। सब कुछ बिना स्थायी छवि संग्रहण के सुरक्षित चलता है।",
+      "about": "वॉटरमार्क रिमूवर एक AI-संचालित उपयोगिता है जो बिना गुणवत्ता खोए फ़ोटो से वॉटरमार्क, कॉपीराइट स्टाम्प, टेक्स्ट और अवांछित ओवरले हटाती है।\n\nउन्नत एक्ज़ेम्पलर इनपेंटिंग व मल्टी-रिज़ॉल्यूशन पुनर्निर्माण का उपयोग कर यह अप्रभावित हिस्सों को बदले बिना चयनित क्षेत्रों को स्वाभाविक रूप से भरती है।",
+      "features": [
+        "एक्ज़ेम्पलर इनपेंटिंग और टेक्सचर सिंथेसिस से AI पृष्ठभूमि पुनर्निर्माण",
+        "टेक्स्ट, स्टाम्प, लोगो और दोहराव वाले ग्रिड पैटर्न के लिए स्वचालित वॉटरमार्क पहचान",
+        "समायोज्य त्रिज्या और स्मूथ स्ट्रोक के साथ इंटरैक्टिव मैन्युअल ब्रश चयन",
+        "बड़े आयताकार वॉटरमार्क क्षेत्रों को शीघ्र चिह्नित करने हेतु आयत चयन टूल",
+        "इनपेंटिंग गुणवत्ता जांचने के लिए पहले और बाद का इंटरैक्टिव तुलना स्लाइडर",
+        "100% मूल छवि आयाम और अनमास्क पिक्सेल स्पष्टता सुरक्षित रखता है",
+        "PNG (हानिरहित), JPG (उच्च गुणवत्ता) और WebP मल्टी-फ़ॉर्मेट निर्यात",
+        "पूर्ण ड्रैग-एंड-ड्रॉप अपलोड, फ़ाइल ब्राउज़िंग और क्लिपबोर्ड छवि पेस्टिंग (⌘V / Ctrl+V)",
+        "बिना किसी दूरस्थ छवि प्रतिधारण के 100% अस्थायी ब्राउज़र निष्पादन"
+      ],
+      "howTo": [
+        "ड्रैग-एंड-ड्रॉप, फ़ाइल ब्राउज़ कर या क्लिपबोर्ड से पेस्ट कर अपनी वॉटरमार्क वाली छवि अपलोड करें।",
+        "AI ऑटो-डिटेक्ट उपयोग करें या ब्रश अथवा आयत टूल से वॉटरमार्क के ऊपर पेंट करें।",
+        "AI इनपेंटिंग पृष्ठभूमि पुनर्निर्माण चलाने के लिए वॉटरमार्क हटाएँ पर क्लिक करें।",
+        "पहले/बाद तुलना स्लाइडर से परिणाम की जांच करें।",
+        "साफ़ की गई छवि PNG, JPG या WebP प्रारूप में डाउनलोड करें।"
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "क्या मेरी अपलोड की गई छवियाँ सर्वर पर संग्रहीत या लॉग की जाती हैं?",
+          "answer": "नहीं। सभी छवि प्रोसेसिंग और इनपेंटिंग आपके ब्राउज़र सत्र में अस्थायी रूप से चलती है। आपकी छवियाँ कभी डेटाबेस में नहीं सहेजी जातीं या तीसरे पक्ष से साझा नहीं होतीं।"
+        },
+        {
+          "id": "formats",
+          "question": "मैं कौन से छवि प्रारूप अपलोड और निर्यात कर सकता हूँ?",
+          "answer": "आप JPG, JPEG, PNG और WebP छवियाँ अपलोड कर सकते हैं तथा सटीक मूल आयाम बनाए रखते हुए PNG, JPG या WebP में अंतिम साफ़ छवि निर्यात कर सकते हैं।"
+        },
+        {
+          "id": "quality",
+          "question": "क्या वॉटरमार्क हटाने से बाकी छवि धुंधली या खराब होती है?",
+          "answer": "नहीं। इनपेंटिंग एल्गोरिथ्म केवल आपके चयनित वॉटरमार्क मास्क के अंदर के पिक्सेल बदलता है। मास्क के बाहर के सभी क्षेत्र 100% सटीक मूल गुणवत्ता के साथ सुरक्षित रहते हैं।"
+        },
+        {
+          "id": "selection",
+          "question": "क्या मैं स्वचालित पहचान और मैन्युअल ब्रश चयन को मिला सकता हूँ?",
+          "answer": "हाँ! आप पहचाने गए वॉटरमार्क उजागर करने के लिए AI ऑटो-डिटेक्ट चला सकते हैं और फिर हटाने से पहले ब्रश या आयत टूल से मास्क के हिस्से जोड़ या मिटा सकते हैं।"
+        }
+      ]
+    },
+    "image-converter": {
+      "name": "छवि कन्वर्टर",
+      "shortDescription": "बिना अपलोड के अपने ब्राउज़र में छवियों को रूपांतरित, संपीड़ित और रिसाइज़ करें।",
+      "hubDescription": "बिना अपलोड के अपने ब्राउज़र में छवियों को रूपांतरित, संपीड़ित और रिसाइज़ करें।",
+      "description": "सीधे अपने ब्राउज़र में कस्टम गुणवत्ता संपीड़न और रिसाइज़िंग के साथ WebP, JPG, PNG, AVIF और SVG छवियों के बीच बदलें।",
+      "about": "छवि कन्वर्टर आपको किसी बाहरी सर्वर पर फ़ाइलें अपलोड किए बिना सीधे ब्राउज़र में छवियों को बदलने, अनुकूलित करने और आकार बदलने देता है।",
+      "features": [
+        "JPG, PNG, WebP, AVIF और SVG के बीच रूपांतरण",
+        "लॉसी संपीड़न के लिए कस्टम गुणवत्ता स्लाइडर",
+        "बैच छवि प्रोसेसिंग",
+        "100% निजी ब्राउज़र-आधारित प्रोसेसिंग"
+      ],
+      "howTo": [
+        "अपनी छवियाँ चुनें या छोड़ें।",
+        "लक्ष्य छवि प्रारूप और गुणवत्ता चुनें।",
+        "रूपांतरित छवियाँ अलग से या एक ZIP आर्काइव के रूप में डाउनलोड करें।"
+      ],
+      "faqs": [
+        {
+          "id": "img-privacy",
+          "question": "क्या मेरी छवियाँ किसी सर्वर पर अपलोड होती हैं?",
+          "answer": "नहीं। छवि प्रोसेसिंग 100% स्थानीय रूप से आपके ब्राउज़र में चलती है।"
+        }
+      ]
+    },
+    "image-compressor": {
+      "name": "छवि संपीड़क",
+      "shortDescription": "बिना सर्वर अपलोड के सीधे अपने ब्राउज़र में छवियाँ संपीड़ित और अनुकूलित करें।",
+      "hubDescription": "बिना सर्वर अपलोड के ब्राउज़र में छवियाँ संपीड़ित और अनुकूलित करें।",
+      "description": "सीधे अपने ब्राउज़र में PNG, JPG, WebP, AVIF और GIF छवियाँ संपीड़ित करें। बाहरी सर्वर पर कोई डेटा भेजे बिना वैश्विक या व्यक्तिगत गुणवत्ता, लक्ष्य आउटपुट प्रारूप, आनुपातिक रिसाइज़िंग और मेटाडेटा प्रतिधारण कॉन्फ़िगर करें।",
+      "about": "छवि संपीड़क दृश्य स्पष्टता बनाए रखते हुए फ़ाइल आकार कम करता है। बिना पंजीकरण पूर्ण गोपनीयता, शून्य विलंबता और सत्यापित परिणामों के लिए 100% स्थानीय रूप से चलता है।",
+      "features": [
+        "एक साथ अधिकतम 50 छवियों का ड्रैग-एंड-ड्रॉप बैच अपलोड (प्रत्येक अधिकतम 50 MB)",
+        "क्षतिग्रस्त फ़ाइलों या छद्म बाइनरी को रोकने हेतु मैजिक बाइट बाइनरी हस्ताक्षर निरीक्षण",
+        "थंबनेल पूर्वावलोकन, आयाम निरीक्षण और फ़ाइल आकार के साथ इंटरैक्टिव कार्यक्षेत्र",
+        "कीबोर्ड नेविगेशन (Esc, बाएँ/दाएँ तीर) के साथ पूर्ण छवि पूर्वावलोकन मॉडल",
+        "वैश्विक संपीड़न सेटिंग्स पैनल: स्मार्ट व कस्टम मोड, गुणवत्ता स्लाइडर (1-100), आउटपुट प्रारूप और रिसाइज़िंग",
+        "स्पष्ट इनहेरिटेंस के साथ प्रति-छवि व्यक्तिगत सेटिंग्स ओवरराइड",
+        "पहलू अनुपात लॉक के साथ आनुपातिक आयाम रिसाइज़िंग और प्रतिशत स्केलिंग",
+        "मेटाडेटा प्रतिधारण नियंत्रण (रखें या हटाएँ)",
+        "शून्य सर्वर अपलोड के साथ 100% निजी क्लाइंट-साइड प्रोसेसिंग",
+        "WCAG AA सुगम्यता मानकों के अनुरूप दोहरी-थीम उच्च-कंट्रास्ट UI"
+      ],
+      "howTo": [
+        "अपनी छवियाँ ड्रैग-एंड-ड्रॉप करें या फ़ाइलें चुनने के लिए \"छवियाँ चुनें\" पर क्लिक करें।",
+        "कोई संपीड़न प्रीसेट चुनें या गुणवत्ता, प्रारूप और आयाम सेटिंग्स समायोजित करें।",
+        "गैलरी में अपलोड की गई छवियों की समीक्षा करें और ज़रूरत पड़ने पर अलग-अलग छवियाँ कस्टमाइज़ करें।",
+        "बिना सर्वर अपलोड के छवियाँ छोटी करने के लिए \"सभी संपीड़ित करें\" पर क्लिक करें।",
+        "अपनी अनुकूलित छवियाँ अलग से या एकल ZIP आर्काइव के रूप में डाउनलोड करें।"
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "क्या मेरी छवियाँ किसी सर्वर पर अपलोड होती हैं?",
+          "answer": "नहीं। सभी छवि सत्यापन, निरीक्षण और संपीड़न 100% स्थानीय रूप से आपके ब्राउज़र मेमोरी में होता है। आपकी छवियाँ किसी बाहरी सर्वर को नहीं छूतीं।"
+        },
+        {
+          "id": "quality",
+          "question": "छवि संपीड़क गुणवत्ता खोए बिना छवियों को छोटा कैसे करता है?",
+          "answer": "यह अनावश्यक मेटाडेटा हटाता है, उन्नत परसेप्चुअल संपीड़न लागू करता है और दृश्य स्पष्टता तीक्ष्ण रखते हुए फ़ाइल आकार नाटकीय रूप से घटाने हेतु एन्कोडिंग अनुकूलित करता है।"
+        },
+        {
+          "id": "limits",
+          "question": "बैच और फ़ाइल आकार की सीमाएँ क्या हैं?",
+          "answer": "आप एक सत्र में अधिकतम 50 छवियाँ संपीड़ित कर सकते हैं, जिसमें प्रति फ़ाइल अधिकतम आकार 50 MB है।"
+        },
+        {
+          "id": "formats",
+          "question": "कौन से प्रारूप समर्थित हैं?",
+          "answer": "छवि संपीड़क सीधे आपके ब्राउज़र में PNG, JPG, JPEG, WebP, AVIF, HEIC, GIF और BMP का समर्थन करता है।"
+        },
+        {
+          "id": "overrides",
+          "question": "क्या मैं अलग-अलग छवियों के लिए अलग संपीड़न सेटिंग्स तय कर सकता हूँ?",
+          "answer": "हाँ। प्रत्येक छवि कार्ड आपको वैश्विक गुणवत्ता, लक्ष्य प्रारूप और आयाम स्वतंत्र रूप से बदलने देता है।"
+        }
+      ]
+    },
+    "passport-photo": {
+      "name": "पासपोर्ट व ID फ़ोटो रिसाइज़र",
+      "shortDescription": "सीधे अपने ब्राउज़र में पासपोर्ट या सरकारी फ़ॉर्म फ़ोटो क्रॉप, रिसाइज़ और संपीड़ित करें।",
+      "hubDescription": "अपने ब्राउज़र में पासपोर्ट और ID फ़ोटो क्रॉप, रिसाइज़ और फ़ॉर्मेट करें।",
+      "description": "सीधे ब्राउज़र में पासपोर्ट, वीज़ा, परीक्षा फ़ॉर्म, स्टाम्प और ID फ़ोटो तैयार करें। इसमें 34+ प्रीसेट (भारत पासपोर्ट, UPSC/SSC/NEET, PAN, स्टाम्प और हस्ताक्षर, US पासपोर्ट व ग्रीन कार्ड DV लॉटरी, UK, शेंगेन, कनाडा, UAE, इंडोनेशिया, वियतनाम/थाईलैंड, तुर्की, हांगकांग, बांग्लादेश, पाकिस्तान, फ़िलीपींस आदि) लॉक पहलू अनुपात क्रॉपिंग, क्षैतिज फ़्लिप, चेहरे के गाइड, 4×6 प्रिंट शीट, 300 DPI मेटाडेटा और स्वचालित आकार संपीड़न के साथ शामिल हैं।",
+      "about": "पासपोर्ट व ID फ़ोटो रिसाइज़र किसी सर्वर पर कुछ अपलोड किए बिना सेकंडों में मान्य पासपोर्ट, वीज़ा, परीक्षा फ़ॉर्म और हस्ताक्षर फ़ोटो तैयार करने में मदद करता है।\n\n34 देश या दस्तावेज़ प्रीसेट में से चुनें (या कस्टम आयाम डालें), अंडाकार गाइड के भीतर चेहरा जमाएँ, ज़ूम/फ़्लिप/रोटेशन समायोजित करें और सटीक पिक्सेल व 300 DPI में सिंगल डिजिटल फ़ाइल या 4×6 इंच प्रिंटेबल मल्टी-फ़ोटो शीट निर्यात करें।",
+      "features": [
+        "शून्य सर्वर अपलोड के साथ 100% स्थानीय ब्राउज़र प्रोसेसिंग",
+        "34 अंतर्निहित प्रीसेट: भारत (पासपोर्ट, OCI, PAN, UPSC/SSC/NEET, स्टाम्प, हस्ताक्षर), US (पासपोर्ट व DV ग्रीन कार्ड), UK, शेंगेन, कनाडा, UAE, इंडोनेशिया, वियतनाम, हांगकांग, तुर्की, पाकिस्तान, बांग्लादेश, फ़िलीपींस, नाइजीरिया, दक्षिण अफ्रीका और अधिक",
+        "mm, cm, इंच या पिक्सेल में कस्टम आयाम तथा त्वरित DPI प्रीसेट (72, 150, 300, 600) और कस्टम अधिकतम KB",
+        "फेस-अलाइनमेंट ओवल गाइड, क्षैतिज मिरर फ़्लिप, 90° रोटेशन और कम-रिज़ॉल्यूशन चेतावनी के साथ लॉक क्रॉप बॉक्स",
+        "सिंगल डिजिटल फ़ोटो डाउनलोड के साथ अंतर्निहित 4×6 इंच मल्टी-फ़ोटो प्रिंटेबल शीट जेनरेटर",
+        "सख्त पोर्टल फ़ाइल-आकार सीमाओं को पूरा करने हेतु स्वचालित JPEG संपीड़न लूप",
+        "निर्यात की गई JPG और PNG फ़ाइलों में सटीक DPI मेटाडेटा (JFIF और pHYs) एम्बेड करता है"
+      ],
+      "howTo": [
+        "एक पोर्ट्रेट फ़ोटो अपलोड करें (JPG, PNG, WebP या ब्राउज़र-समर्थित HEIC)।",
+        "अपना देश/दस्तावेज़ प्रीसेट खोजें या चुनें, अथवा कस्टम आयाम सेट करें।",
+        "ओवल गाइड की मदद से ज़ूम, रोटेशन या क्षैतिज फ़्लिप से विषय को फ़्रेम करें।",
+        "आगे पर क्लिक करें और सिंगल डिजिटल फ़ाइल या 4×6 प्रिंटेबल शीट डाउनलोड करें।"
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "क्या मेरी पासपोर्ट फ़ोटो किसी सर्वर पर अपलोड होती हैं?",
+          "answer": "नहीं। लोडिंग, क्रॉपिंग, रिसाइज़िंग, 4×6 शीट टाइलिंग, DPI एम्बेडिंग और संपीड़न का हर चरण स्थानीय रूप से आपके ब्राउज़र में चलता है। आपकी फ़ोटो कभी डिवाइस से बाहर नहीं जातीं।"
+        },
+        {
+          "id": "presets",
+          "question": "कौन से पासपोर्ट, वीज़ा और फ़ॉर्म आकार शामिल हैं?",
+          "answer": "34 अंतर्निहित प्रीसेट में भारत (पासपोर्ट 35×35 mm, OCI 2×2 in, PAN 25×35 mm, UPSC/SSC/NEET 35×45 mm, स्टाम्प 20×25 mm, हस्ताक्षर 50×20 mm), US (पासपोर्ट 2×2 in और DV ग्रीन कार्ड 600×600 px), UK, शेंगेन, कनाडा, UAE, सिंगापुर, मलेशिया, इंडोनेशिया, वियतनाम/थाईलैंड, फ़िलीपींस, हांगकांग, चीन, जापान, जर्मनी, फ़्रांस, आयरलैंड, दक्षिण कोरिया, सऊदी अरब, तुर्की, पाकिस्तान, बांग्लादेश, न्यूज़ीलैंड, ब्राज़ील, नाइजीरिया, दक्षिण अफ्रीका, स्टैंडर्ड ID और कस्टम आकार शामिल हैं।"
+        },
+        {
+          "id": "filesize",
+          "question": "अधिकतम फ़ाइल आकार सीमा कैसे काम करती है?",
+          "answer": "JPG के रूप में निर्यात करते समय, टूल यथासंभव अधिक विवरण सुरक्षित रखते हुए अंतिम फ़ाइल को आपकी लक्ष्य KB सीमा के भीतर रखने हेतु JPEG गुणवत्ता स्वतः समायोजित करता है।"
+        },
+        {
+          "id": "dpi",
+          "question": "क्या फ़ाइल में 300 DPI मेटाडेटा लिखा जाता है?",
+          "answer": "हाँ। निर्यात की गई JPG फ़ाइलों में JFIF DPI हेडर और PNG फ़ाइलों में आपके चयनित DPI से मेल खाता pHYs रिज़ॉल्यूशन चंक शामिल होता है।"
+        }
+      ]
+    },
+    "pdf-merge": {
+      "name": "PDF मर्ज",
+      "shortDescription": "अपने चुने हुए क्रम में अधिकतम 20 PDF फ़ाइलें जोड़ें।",
+      "hubDescription": "अपने चुने हुए क्रम में अधिकतम 20 PDF फ़ाइलें जोड़ें।",
+      "description": "सीधे अपने ब्राउज़र में अपने चुने हुए क्रम में अधिकतम 20 PDF फ़ाइलें जोड़ें।",
+      "features": [],
+      "howTo": [],
+      "faqs": []
+    },
+    "photo-metadata": {
+      "name": "फ़ोटो मेटाडेटा व्यूअर और रिमूवर",
+      "shortDescription": "फ़ोटो में छिपा कैमरा, दिनांक और GPS स्थान डेटा देखें तथा अपने ब्राउज़र में हानिरहित हटाएँ।",
+      "hubDescription": "फ़ोटो में छिपा EXIF और GPS मेटाडेटा देखें और स्थानीय रूप से हटाएँ।",
+      "description": "अपने ब्राउज़र में JPEG, PNG, APNG, WebP, GIF, BMP, SVG, TIFF, AVIF, HEIC, JXL, ICO और Camera RAW फ़ोटो में कैमरा, एक्सपोज़र, दिनांक, सॉफ़्टवेयर व GPS स्थान मेटाडेटा जांचें और हानिरहित हटाएँ।",
+      "about": "फ़ोटो मेटाडेटा व्यूअर और रिमूवर आपको JPEG, PNG, APNG, WebP, GIF, BMP, SVG, TIFF, AVIF, HEIC, JPEG XL, ICO और Camera RAW फ़ाइलों में छिपे EXIF, XMP, IPTC और कमेंट डेटा को जांचने तथा पिक्सेल को पुनः एन्कोड किए बिना साफ़ करने देता है।\n\nसब कुछ 100% स्थानीय रूप से आपके ब्राउज़र में चलता है। आपकी मूल फ़ाइलें कभी अपलोड या संशोधित नहीं होतीं, और साफ़ किए गए डाउनलोड की स्वतः पुनः जाँच की जाती है।",
+      "features": [
+        "JPEG, PNG, APNG, WebP, GIF, BMP, SVG, TIFF, AVIF, HEIC, JXL, ICO और Camera RAW (DNG, CR2, CR3, NEF, ARW, RAF, ORF, RW2, PEF, SRW) के लिए प्रत्येक 100 MB तक ड्रैग-एंड-ड्रॉप व बहु-फ़ाइल अपलोड",
+        "सरल भाषा मेटाडेटा समूहीकरण: कैमरा और डिवाइस, एक्सपोज़र, दिनांक और समय, छवि जानकारी, स्थान, सॉफ़्टवेयर और अन्य",
+        "अक्षांश, देशांतर, ऊँचाई, चेतावनी अलर्ट और OpenStreetMap लिंक के साथ स्वचालित GPS स्थान पहचान",
+        "कच्चे EXIF, XMP, IPTC और चंक विवरण जांचने के लिए खोजने योग्य पूर्ण तकनीकी टैग तालिका",
+        "छवि पिक्सेल को पुनः एन्कोड किए बिना हानिरहित मेटाडेटा सेगमेंट निष्कासन (RAW के लिए वैकल्पिक साफ़ JPEG पूर्वावलोकन निर्यात सहित)",
+        "\"सभी मेटाडेटा हटाएँ\" या \"केवल स्थान हटाएँ\" में से चुनें",
+        "ICC रंग प्रोफ़ाइल और ओरिएंटेशन बनाए रखने का विकल्प",
+        "एकल फ़ाइल या बैच ZIP डाउनलोड की पेशकश से पहले स्वचालित सफ़ाई-पश्चात सत्यापन"
+      ],
+      "howTo": [
+        "फ़ोटो (JPEG, PNG, WebP, GIF, SVG, TIFF, AVIF, HEIC, RAW आदि) ड्रैग-एंड-ड्रॉप करें या फ़ाइलें चुनें पर क्लिक करें।",
+        "सरल भाषा सारांश, स्थान चेतावनियाँ या खोजने योग्य सभी टैग तालिका देखें।",
+        "\"सभी मेटाडेटा हटाएँ\" या \"केवल स्थान हटाएँ\" चुनें, और रंग प्रोफ़ाइल व ओरिएंटेशन रखना है या नहीं तय करें।",
+        "सत्यापित करने और अपनी साफ़ फ़ोटो या ZIP आर्काइव डाउनलोड करने के लिए मेटाडेटा हटाएँ पर क्लिक करें।"
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "क्या मेरी फ़ोटो किसी सर्वर पर अपलोड की जाती हैं?",
+          "answer": "नहीं। सभी मेटाडेटा जांच, सेगमेंट हटाना, सत्यापन और ZIP पैकेजिंग 100% स्थानीय रूप से आपके ब्राउज़र में होती है। आपके डिवाइस से कुछ बाहर नहीं जाता।"
+        },
+        {
+          "id": "lossless",
+          "question": "क्या मेटाडेटा हटाने से छवि की गुणवत्ता कम होती है?",
+          "answer": "नहीं। डिफ़ॉल्ट रूप से, छवि पिक्सेल को डिकोड या री-एन्कोड किए बिना मेटाडेटा सेगमेंट, चंक, बॉक्स और टैग सीधे बाइनरी स्तर पर हटा दिए जाते हैं।"
+        },
+        {
+          "id": "verification",
+          "question": "मुझे कैसे पता चलेगा कि मेटाडेटा सचमुच हट गया है?",
+          "answer": "प्रत्येक फ़ाइल को साफ़ करने के बाद, डाउनलोड से पहले टूल स्वतः आउटपुट फ़ाइल को शुरू से दोबारा पढ़कर पुष्टि करता है कि कोई EXIF, XMP, IPTC या GPS टैग शेष नहीं है।"
+        },
+        {
+          "id": "formats",
+          "question": "कौन से छवि प्रारूप और फ़ाइल आकार समर्थित हैं?",
+          "answer": "JPEG, PNG, APNG, WebP, GIF, BMP, SVG, TIFF, AVIF, HEIC/HEIF, JPEG XL (JXL), ICO/CUR और Camera RAW (DNG, CR2, CR3, NEF, ARW, RAF, ORF, RW2, PEF, SRW) प्रति फ़ाइल अधिकतम 100 MB तक समर्थित हैं।"
+        }
+      ]
+    },
+    "pdf-split": {
+      "name": "PDF विभाजन",
+      "shortDescription": "पृष्ठ सीमाएँ निकालें, हर N पृष्ठों पर बाँटें, या प्रत्येक पृष्ठ अलग सहेजें।",
+      "hubDescription": "पृष्ठ सीमाएँ निकालें या अलग-अलग PDF पृष्ठ साफ़-सुथरे सहेजें।",
+      "description": "सीधे अपने ब्राउज़र में पृष्ठ सीमाएँ निकालें, हर N पृष्ठों पर बाँटें या प्रत्येक पृष्ठ अलग सहेजें।",
+      "features": [],
+      "howTo": [],
+      "faqs": []
+    },
+    "audio-trimmer": {
+      "name": "ऑडियो ट्रिमर",
+      "shortDescription": "इंटरैक्टिव वेवफ़ॉर्म पर ऑडियो क्लिप काटें और ब्राउज़र में स्थानीय रूप से निर्यात करें।",
+      "hubDescription": "इंटरैक्टिव वेवफ़ॉर्म पर ऑडियो क्लिप काटें और स्थानीय निर्यात करें।",
+      "description": "इंटरैक्टिव वेवफ़ॉर्म हैंडल और शून्य सर्वर अपलोड के साथ सीधे अपने ब्राउज़र में MP3, WAV, OGG (Vorbis), M4A, AAC, FLAC, AIFF और Opus ऑडियो फ़ाइलें काटें।",
+      "about": "ऑडियो ट्रिमर आपको ऑडियो ट्रैक अपलोड करने, वेवफ़ॉर्म देखने, मिलीसेकंड सटीकता से प्रारंभ और अंत हैंडल खींचने, चयन सुनने और साफ़ निर्यात करने देता है।\n\nFFmpeg WebAssembly का उपयोग कर सभी डिकोडिंग, ट्रिमिंग और एन्कोडिंग 100% स्थानीय रूप से आपके ब्राउज़र में चलती है।",
+      "features": [
+        "100 MB तक MP3, WAV, OGG, M4A, AAC, FLAC, AIFF और Opus के लिए ड्रैग-एंड-ड्रॉप और फ़ाइल पिकर अपलोड",
+        "wavesurfer.js द्वारा संचालित इंटरैक्टिव वेवफ़ॉर्म विज़ुअलाइज़ेशन",
+        "mm:ss.ms टाइमस्टैम्प इनपुट के साथ सिंक्रनाइज़ किए गए ड्रैग योग्य स्टार्ट और एंड ट्रिम हैंडल",
+        "चयनित क्षेत्र का पूर्वावलोकन प्लेबैक जो अंत हैंडल पर ठीक रुक जाता है",
+        "शून्य सर्वर अपलोड के साथ ffmpeg.wasm द्वारा 100% क्लाइंट-साइड प्रोसेसिंग"
+      ],
+      "howTo": [
+        "लैंडिंग पेज पर क्लिप काटें चुनें।",
+        "कोई ऑडियो फ़ाइल छोड़ें या अपने डिवाइस से एक चुनें।",
+        "वेवफ़ॉर्म पर स्टार्ट और एंड हैंडल खींचें या सटीक mm:ss.ms समय दर्ज करें।",
+        "ट्रिम व निर्यात करें पर क्लिक करें और अपनी काटी गई क्लिप (<original>_trimmed.<ext>) डाउनलोड करें।"
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "क्या मेरा ऑडियो सर्वर पर अपलोड होता है?",
+          "answer": "नहीं। ट्रिमिंग और एन्कोडिंग FFmpeg WebAssembly उपयोग कर सीधे आपके ब्राउज़र में चलती है।"
+        },
+        {
+          "id": "formats",
+          "question": "कौन से इनपुट और आउटपुट प्रारूप समर्थित हैं?",
+          "answer": "100 MB तक MP3, WAV, OGG (Vorbis), M4A, AAC, FLAC, AIFF और Opus।"
+        }
+      ]
+    },
+    "pdf-compress": {
+      "name": "PDF संपीड़न",
+      "shortDescription": "संपीड़न स्तर चुनें और पहले व बाद का आकार देखें।",
+      "hubDescription": "पहले और बाद की तुलना के साथ PDF फ़ाइल आकार स्पष्ट रूप से घटाएँ।",
+      "description": "सीधे अपने ब्राउज़र में संपीड़न स्तर चुनें और पहले व बाद का आकार देखें।",
+      "features": [],
+      "howTo": [],
+      "faqs": []
+    },
+    "audio-converter": {
+      "name": "ऑडियो कन्वर्टर",
+      "shortDescription": "अपने ब्राउज़र में निजी रूप से MP3, OGG (Vorbis), Opus, M4A, WAV, FLAC और AIFF के बीच ऑडियो बदलें।",
+      "hubDescription": "MP3, OGG, Opus, M4A, WAV, FLAC और AIFF के बीच ऑडियो बदलें।",
+      "description": "शून्य सर्वर अपलोड के साथ सीधे अपने ब्राउज़र में MP3, WAV, OGG (Vorbis), Opus, M4A, AAC, FLAC और AIFF ऑडियो फ़ाइलें बदलें।",
+      "about": "ऑडियो कन्वर्टर सीधे ब्राउज़र में लोकप्रिय लॉसी और लॉसलेस प्रारूपों के बीच ऑडियो फ़ाइलें परिवर्तित करता है।\n\nMP3, OGG (Vorbis), Opus और M4A (AAC) के लिए 128, 192 या 320 kbps बिटरेट चुनें, अथवा WAV, FLAC, AIFF और M4A (ALAC) के लिए 16/24-बिट डेप्थ और 44.1/48 kHz सैंपल दर सेट करें। सब कुछ FFmpeg WebAssembly के माध्यम से स्थानीय चलता है।",
+      "features": [
+        "100 MB तक MP3, WAV, OGG, M4A, AAC, FLAC, AIFF और Opus के लिए ड्रैग-एंड-ड्रॉप और फ़ाइल पिकर अपलोड",
+        "128 / 192 / 320 kbps विकल्पों के साथ MP3, OGG (Vorbis), Opus और M4A (AAC) में लॉसी निर्यात",
+        "16/24-बिट और 44.1/48 kHz विकल्पों के साथ WAV, FLAC, AIFF और M4A (ALAC) में लॉसलेस निर्यात",
+        "शून्य सर्वर अपलोड के साथ ffmpeg.wasm द्वारा 100% क्लाइंट-साइड प्रोसेसिंग"
+      ],
+      "howTo": [
+        "लैंडिंग पेज पर ऑडियो चुनें।",
+        "कोई ऑडियो फ़ाइल अपलोड करें (अधिकतम 100 MB)।",
+        "अपना लक्ष्य आउटपुट प्रारूप और गुणवत्ता सेटिंग्स चुनें, फिर रूपांतरित करें पर क्लिक करें।",
+        "अपनी रूपांतरित फ़ाइल (<original>_converted.<ext>) डाउनलोड करें।"
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "क्या मेरा ऑडियो सर्वर पर अपलोड होता है?",
+          "answer": "नहीं। ऑडियो रूपांतरण FFmpeg WebAssembly उपयोग कर 100% स्थानीय रूप से आपके ब्राउज़र में चलता है।"
+        },
+        {
+          "id": "formats",
+          "question": "कौन से आउटपुट प्रारूप समर्थित हैं?",
+          "answer": "MP3, OGG (Vorbis), Opus, M4A (AAC), WAV, FLAC, AIFF और M4A (ALAC)।"
+        }
+      ]
+    },
+    "color-studio/color-picker": {
+      "name": "रंग पिकर",
+      "shortDescription": "एक रंग चुनें और उसकी चमक व पारदर्शिता समायोजित करें।",
+      "hubDescription": "एक रंग चुनें और उसकी चमक व पारदर्शिता समायोजित करें।"
+    },
+    "color-studio/image-extractor": {
+      "name": "छवि रंग निकालने वाला",
+      "shortDescription": "किसी छवि के मुख्य रंग निकालने के लिए उसे अपलोड करें।",
+      "hubDescription": "किसी छवि के मुख्य रंग निकालने के लिए उसे अपलोड करें।"
+    },
+    "color-studio/gradient-generator": {
+      "name": "ग्रेडिएंट जेनरेटर",
+      "shortDescription": "रैखिक, रेडियल और शंक्वाकार CSS ग्रेडिएंट बनाएँ।",
+      "hubDescription": "रैखिक, रेडियल और शंक्वाकार CSS ग्रेडिएंट बनाएँ।"
+    },
+    "color-studio/contrast-checker": {
+      "name": "कंट्रास्ट चेकर",
+      "shortDescription": "रंग कंट्रास्ट जांचें और WCAG सुगम्यता अनुपालन का मूल्यांकन करें।",
+      "hubDescription": "रंग कंट्रास्ट जांचें और WCAG सुगम्यता अनुपालन का मूल्यांकन करें।"
+    },
+    "color-studio/palette-generator": {
+      "name": "पैलेट जेनरेटर",
+      "shortDescription": "रंग चक्र सामंजस्य नियमों का उपयोग कर रंग पैलेट बनाएँ।",
+      "hubDescription": "रंग चक्र सामंजस्य नियमों का उपयोग कर रंग पैलेट बनाएँ।"
+    },
+    "color-studio/vision-simulator": {
+      "name": "दृष्टि सिम्युलेटर",
+      "shortDescription": "छवियों और पैलेट पर रंग दृष्टि कमियों का सिमुलेशन करें।",
+      "hubDescription": "छवियों और पैलेट पर रंग दृष्टि कमियों का सिमुलेशन करें।"
+    },
+    "device-studio/webcam": {
+      "name": "वेबकैम टेस्ट",
+      "shortDescription": "अपने कैमरे का वीडियो, रिज़ॉल्यूशन और प्रकाश जांचें।",
+      "hubDescription": "अपने कैमरे का वीडियो, रिज़ॉल्यूशन और प्रकाश जांचें।"
+    },
+    "device-studio/microphone": {
+      "name": "माइक्रोफ़ोन टेस्ट",
+      "shortDescription": "अपने माइक्रोफ़ोन का इनपुट स्तर और ध्वनि स्पष्टता जांचें।",
+      "hubDescription": "अपने माइक्रोफ़ोन का इनपुट स्तर और ध्वनि स्पष्टता जांचें।"
+    },
+    "device-studio/speaker": {
+      "name": "स्पीकर और ऑडियो",
+      "shortDescription": "बाएँ और दाएँ स्टीरियो साउंड व वॉल्यूम का परीक्षण करें।",
+      "hubDescription": "बाएँ और दाएँ स्टीरियो साउंड व वॉल्यूम का परीक्षण करें।"
+    },
+    "device-studio/speed": {
+      "name": "इंटरनेट स्पीड",
+      "shortDescription": "अपनी डाउनलोड स्पीड, अपलोड स्पीड और पिंग मापें।",
+      "hubDescription": "अपनी डाउनलोड स्पीड, अपलोड स्पीड और पिंग मापें।"
+    },
+    "device-studio/ip": {
+      "name": "पब्लिक IP लुकअप",
+      "shortDescription": "अपना सार्वजनिक IP पता, प्रदाता और स्थान जानें।",
+      "hubDescription": "अपना सार्वजनिक IP पता, प्रदाता और स्थान जानें।"
+    },
+    "device-studio/screen": {
+      "name": "स्क्रीन शेयरिंग",
+      "shortDescription": "अपनी स्क्रीन, विंडो या ब्राउज़र टैब साझा करने का परीक्षण करें।",
+      "hubDescription": "अपनी स्क्रीन, विंडो या ब्राउज़र टैब साझा करने का परीक्षण करें।"
+    },
+    "url-shortener/links": {
+      "name": "मेरे लिंक",
+      "shortDescription": "अपने छोटे किए गए URL देखें और प्रबंधित करें।",
+      "hubDescription": "अपने छोटे किए गए URL देखें और प्रबंधित करें।"
+    }
+  }
+}

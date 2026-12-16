@@ -1,0 +1,2438 @@
+{
+  "shell": {
+    "nav": {
+      "tool": "Alat",
+      "about": "Tentang",
+      "howToUse": "Cara pakai",
+      "faq": "FAQ",
+      "related": "Terkait",
+      "signIn": "Masuk",
+      "menu": "Menu",
+      "toolsSuffix": "Alat"
+    },
+    "drawer": {
+      "saveTool": "Simpan alat",
+      "saved": "Tersimpan",
+      "savedOnDevice": "Tersimpan di perangkat ini",
+      "manage": "Kelola ({{count}})",
+      "savedToolsTitle": "Alat tersimpan",
+      "savedToolsDesc": "Alat yang ditandai di perangkat ini",
+      "shareTitle": "Bagikan",
+      "shareDesc": "Salin tautan, kode QR, atau bagikan halaman",
+      "languagesTitle": "Bahasa",
+      "languagesDesc": "Ubah bahasa halaman ini",
+      "feedbackTitle": "Masukan",
+      "feedbackDescTool": "Masukan cepat langkah demi langkah",
+      "feedbackDescApp": "Masukan cepat tentang Acklet",
+      "getHelpTitle": "Bantuan",
+      "getHelpDesc": "Pintasan keyboard, privasi & dukungan",
+      "allToolsTitle": "Semua alat",
+      "allToolsDesc": "Jelajahi seluruh direktori Acklet",
+      "openCue": "Buka",
+      "back": "Kembali",
+      "active": "Aktif",
+      "quickJump": "Akses cepat",
+      "moreTools": "Alat lainnya",
+      "openPortal": "Buka Acklet",
+      "savedEmptyTitle": "Belum ada alat tersimpan",
+      "savedEmptyCopy": "Tandai alat untuk akses cepat dari menu ini.",
+      "savedToggleRemove": "Hapus alat ini dari Tersimpan",
+      "savedToggleAdd": "Simpan alat ini",
+      "shortcutClose": "Tutup menu",
+      "ackletToolsFallback": "Alat Acklet"
+    },
+    "share": {
+      "title": "Bagikan alat ini",
+      "subtitle": "Salin tautan langsung, bagikan lewat perangkat, atau pindai kode QR.",
+      "currentLinkLabel": "Tautan halaman saat ini",
+      "copyLink": "Salin tautan",
+      "copiedConfirm": "Tersalin!",
+      "nativeShare": "Bagikan lewat perangkat",
+      "qrTitle": "Pindai kode QR",
+      "qrSubtitle": "Buka tautan ini di ponsel atau tablet Anda.",
+      "qrGenerating": "Membuat QR...",
+      "copiedShort": "Disalin"
+    },
+    "helpful": {
+      "prompt": "Apakah alat ini bermanfaat?",
+      "yes": "Ya",
+      "no": "Tidak",
+      "thanks": "Terima kasih atas masukan Anda",
+      "tellUsMore": "Ceritakan lebih lanjut",
+      "yesAria": "Ya, alat ini bermanfaat",
+      "noAria": "Tidak, alat ini kurang bermanfaat"
+    },
+    "toast": {
+      "prompt": "Apakah berjalan dengan baik?",
+      "yes": "Ya",
+      "no": "Tidak",
+      "thanks": "Terima kasih atas masukan Anda",
+      "yesAria": "Ya, berjalan dengan baik",
+      "noAria": "Tidak, saya mengalami masalah",
+      "dismissAria": "Tutup permintaan masukan",
+      "closeAria": "Tutup notifikasi"
+    },
+    "errorReport": {
+      "label": "Laporkan masalah"
+    },
+    "feedback": {
+      "toolFeedbackSubtitle": "Masukan alat",
+      "platformFeedbackSubtitle": "Masukan platform",
+      "stepProgress": "Pertanyaan {{current}} dari sekitar {{total}}",
+      "reviewProgress": "Tinjau & kirim",
+      "back": "Kembali",
+      "continue": "Lanjutkan",
+      "skip": "Lewati",
+      "submit": "Kirim masukan",
+      "submitting": "Mengirim...",
+      "retry": "Coba lagi",
+      "cancel": "Batal",
+      "close": "Tutup",
+      "edit": "Ubah",
+      "startFresh": "Mulai ulang",
+      "resumedNote": "Dilanjutkan dari jawaban tersimpan Anda.",
+      "anonymousNote": "Masukan bersifat anonim kecuali Anda menambahkan email.",
+      "privacyNotice": "Kami menyimpan pesan untuk meningkatkan Acklet. Jangan sertakan data pribadi.",
+      "emailLabel": "Email (opsional)",
+      "emailPlaceholder": "anda@contoh.id",
+      "emailHelper": "Hanya jika Anda ingin mendapat balasan.",
+      "charsCount": "{{count}} / {{max}}",
+      "q_rating": "Bagaimana pengalaman Anda?",
+      "q_ratingHint": "Pilih bintang untuk lanjut atau lewati.",
+      "q_wrong": "Apa yang bermasalah?",
+      "q_liked": "Apa yang paling Anda sukai?",
+      "q_topic": "Masukan apa yang ingin Anda bagikan?",
+      "q_bug_action": "Apa yang sedang Anda lakukan saat masalah terjadi?",
+      "q_bug_actionPlaceholder": "Contoh: menyegarkan kotak masuk atau menyalin kode...",
+      "q_bug_env": "Browser atau perangkat apa yang digunakan?",
+      "q_feature_idea": "Fitur apa yang akan membantu Anda?",
+      "q_feature_ideaPlaceholder": "Jelaskan apa yang Anda harapkan dari alat ini...",
+      "q_details": "Ada tambahan lain? (Opsional)",
+      "q_detailsPlaceholderTool": "Apa yang sedang Anda coba lakukan?",
+      "q_detailsPlaceholderApp": "Beritahu pendapat Anda tentang Acklet.",
+      "q_evidence": "Punya tangkapan layar atau file masalahnya? (Opsional)",
+      "chooseFile": "Pilih file",
+      "uploadFile": "Unggah lampiran",
+      "uploadingFile": "Mengunggah...",
+      "evidenceUploaded": "Terunggah dan siap dikirim bersama masukan.",
+      "evidencePending": "Dipilih secara lokal — klik Unggah lampiran atau Lewati.",
+      "removeFile": "Hapus file",
+      "evidenceInvalidType": "Format tidak didukung. Pilih PNG, JPG, WEBP, atau PDF.",
+      "evidenceTooLarge": "Ukuran file terlalu besar. Batas maksimal 5 MB.",
+      "evidenceUploadFailed": "Gagal mengunggah file. Coba lagi atau lewati.",
+      "q_email": "Ingin mendapat balasan? (Opsional)",
+      "q_review": "Tinjau jawaban Anda",
+      "q_reviewEmpty": "Belum ada detail — Anda bisa kembali atau langsung mengirim.",
+      "thankYouTitle": "Terima kasih!",
+      "thankYouBody": "Masukan Anda telah terkirim.",
+      "summaryRating": "Penilaian",
+      "summaryFocus": "Topik",
+      "summaryQuestionsAnswered": "Pertanyaan terjawab",
+      "summaryEvidence": "Lampiran",
+      "yesValue": "Ya",
+      "noValue": "Tidak ada",
+      "starsLabel": "{{count}} dari 5 bintang",
+      "microRatingHigh": "Senang mendengarnya berfungsi dengan baik.",
+      "microRatingLow": "Terima kasih informasinya — mari perjelas kendalanya.",
+      "microRatingMid": "Baik — detail singkat sangat membantu.",
+      "microWrong": "Terima kasih — membantu kami memprioritaskan perbaikan.",
+      "microLiked": "Terima kasih! Tinggal 1–2 langkah lagi.",
+      "microSaved": "Tersimpan. Hampir selesai.",
+      "validationRatingOrSkip": "Silakan pilih bintang atau Lewati.",
+      "validationChoice": "Silakan pilih opsi atau Lewati.",
+      "validationEmail": "Masukkan alamat email yang valid atau biarkan kosong.",
+      "submitFailed": "Tidak dapat mengirim sekarang. Jawaban tersimpan agar bisa dicoba lagi.",
+      "rateLimited": "Anda mengirim cukup banyak masukan barusan. Coba lagi nanti.",
+      "opt_slow": "Lambat",
+      "opt_confusing": "Membingungkan",
+      "opt_bug": "Bug",
+      "opt_missingFeature": "Fitur belum ada",
+      "opt_other": "Lainnya",
+      "opt_fastSimple": "Cepat & sederhana",
+      "opt_cleanDesign": "Desain bersih",
+      "opt_accurate": "Hasil akurat",
+      "opt_privacyFirst": "Utamakan privasi",
+      "opt_worksWell": "Berjalan baik",
+      "opt_bugOrError": "Bug atau galat",
+      "opt_featureRequest": "Permintaan fitur",
+      "opt_unclear": "Petunjuk kurang jelas",
+      "opt_somethingWorksWell": "Ada yang berjalan baik",
+      "opt_somethingNotWorking": "Ada yang tidak berfungsi",
+      "opt_suggestionAcklet": "Saran untuk Acklet",
+      "env_chromeDesktop": "Chrome (Desktop)",
+      "env_safari": "Safari (Mac / iPhone)",
+      "env_firefox": "Firefox",
+      "env_mobileAndroid": "Browser Android",
+      "env_other": "Browser / perangkat lain"
+    },
+    "topbar": {
+      "hubLabel": "Pusat Alat Acklet",
+      "sectionsAria": "Bagian alat",
+      "parentToolAria": "Alat utama: {{name}}",
+      "subToolAria": "Sub-alat saat ini: {{name}}",
+      "signInTitle": "Masuk atau bergabung dengan Acklet",
+      "getStarted": "Mulai"
+    },
+    "theme": {
+      "switchToLight": "Ganti ke tema terang",
+      "switchToDark": "Ganti ke tema gelap",
+      "toggleTitle": "Ganti tema"
+    },
+    "profile": {
+      "accountMenuAria": "Menu akun untuk {{name}}",
+      "profileInfo": "Informasi profil",
+      "savedTools": "Alat tersimpan",
+      "signOut": "Keluar",
+      "signingOut": "Sedang keluar…",
+      "closeProfileAria": "Tutup informasi profil",
+      "dismissNoticeAria": "Tutup pemberitahuan masuk",
+      "nameLabel": "Nama",
+      "emailLabel": "Email",
+      "providerLabel": "Penyedia masuk",
+      "createdLabel": "Akun dibuat",
+      "closeBtn": "Tutup",
+      "accountFallback": "Akun"
+    },
+    "categories": {
+      "all": "Semua",
+      "design": "Desain",
+      "developer": "Pengembang",
+      "diagnostics": "Diagnostik",
+      "favorites": "Favorit",
+      "recent": "Terbaru",
+      "security": "Keamanan",
+      "studios": "Studio",
+      "utilities": "Utilitas",
+      "documents": "Dokumen",
+      "converters": "Konverter",
+      "formatters": "Pemformat",
+      "media": "Media",
+      "images": "Gambar",
+      "linksWeb": "Tautan/Web",
+      "actions": "Tindakan",
+      "navigation": "Navigasi",
+      "operations": "Operasi"
+    },
+    "hub": {
+      "chooseMatchingTask": "Pilih tugas yang cocok:",
+      "clearSearch": "Hapus pencarian",
+      "directTask": "Tugas langsung:",
+      "emptyCategoryDesc": "Tidak ada alat yang tersedia dalam kategori ini.",
+      "emptyFavDesc": "Ketuk bintang pada alat mana pun untuk menyimpannya di sini agar cepat diakses.",
+      "emptyFavTitle": "Belum ada favorit",
+      "emptyRecentDesc": "Alat yang Anda buka akan tampil di sini.",
+      "emptyRecentTitle": "Tidak ada alat terbaru",
+      "emptySearchQueryDesc": "Tidak ada alat yang cocok dengan \"{{query}}\". Coba kata kunci pencarian lain.",
+      "emptySearchTitle": "Alat tidak ditemukan",
+      "filterToolsAria": "Filter alat",
+      "heading": "Alat",
+      "matchingOperationsAria": "Operasi yang cocok",
+      "removeFavoriteAria": "Hapus {{name}} dari favorit",
+      "searchAria": "Cari alat dan operasi",
+      "searchPlaceholder": "Cari alat",
+      "subheading": "Alat sederhana dan privat untuk pekerjaan sehari-hari. Tanpa pendaftaran.",
+      "toggleFavoriteTitle": "Alihkan favorit",
+      "openTool": "Buka alat →",
+      "addFavoriteAria": "Tambahkan {{name}} ke favorit",
+      "toolCountWord_one": "alat",
+      "toolCountWord_other": "alat"
+    },
+    "a11y": {
+      "skipToContent": "Lompat ke konten",
+      "edgeHintPrefix": "Arahkan ke tepi atau tekan",
+      "edgeHintSuffix": "untuk alat",
+      "dismissHint": "Tutup petunjuk",
+      "goToTool": "Buka {{name}}"
+    },
+    "toolHeader": {
+      "aboutAria": "Tentang alat ini",
+      "actionsAria": "Tindakan alat",
+      "copyLinkAria": "Salin tautan ke alat",
+      "linkCopiedAria": "Tautan disalin ke papan klip",
+      "savedFavTitle": "Disimpan ke Favorit",
+      "saveFavTitle": "Simpan alat ke favorit",
+      "shareTitle": "Bagikan alat"
+    },
+    "aboutCard": {
+      "readMore": "Baca selengkapnya",
+      "readMoreAria": "Baca dokumentasi lengkap dan FAQ"
+    },
+    "details": {
+      "aria": "Spesifikasi dan detail alat",
+      "title": "Detail",
+      "category": "Kategori",
+      "price": "Harga",
+      "free": "Gratis",
+      "platform": "Platform",
+      "webBrowser": "Peramban web",
+      "signUp": "Pendaftaran",
+      "notRequired": "Tidak diperlukan"
+    },
+    "footer": {
+      "animatedIconsBy": "Ikon animasi oleh",
+      "by": "oleh",
+      "iconsBy": "Ikon oleh",
+      "privacy": "Privasi",
+      "terms": "Ketentuan",
+      "contact": "Kontak",
+      "feedback": "Masukan"
+    },
+    "sidebar": {
+      "browseAllTools": "Jelajahi semua alat",
+      "categoriesHeading": "Kategori",
+      "directoryAria": "Direktori Navigasi Alat",
+      "filterPlaceholder": "Cari alat...",
+      "helpTooltip": "Bantuan & Dukungan",
+      "mobileMenuAria": "Menu Navigasi",
+      "searchTools": "Cari alat",
+      "toolsNavAria": "Navigasi alat",
+      "viewAll": "Lihat semua",
+      "toolsFound_one": "{{count}} alat ditemukan",
+      "toolsFound_other": "{{count}} alat ditemukan"
+    },
+    "settings": {
+      "title": "Pengaturan",
+      "closeAria": "Tutup pengaturan",
+      "done": "Selesai",
+      "themeLabel": "Tema",
+      "themeLight": "Terang",
+      "themeDark": "Gelap",
+      "themeSystem": "Sistem",
+      "reduceMotion": "Kurangi gerakan",
+      "reduceTransparency": "Kurangi transparansi"
+    },
+    "navbar": {
+      "exploreMore": "Jelajahi lainnya",
+      "exploreMoreAria": "Jelajahi lebih banyak alat",
+      "exploreToolsTitle": "Jelajahi semua alat",
+      "openDrawerAria": "Buka laci navigasi alat",
+      "optionsAria": "Opsi alat (Bagikan, Tema, Beranda)",
+      "shareTool": "Bagikan alat"
+    },
+    "exploreDrawer": {
+      "title": "Jelajahi Semua Alat",
+      "closeAria": "Tutup laci jelajah",
+      "searchPlaceholder": "Cari alat berdasarkan nama, kategori, fitur...",
+      "currentBadge": "Saat ini",
+      "emptyResults": "Tidak ada alat yang cocok untuk \"{{query}}\"",
+      "viewAllOnHub": "Lihat semua alat di Pusat →"
+    },
+    "commandPalette": {
+      "ariaLabel": "Palet Perintah",
+      "placeholder": "Cari alat, utilitas, dan tindakan...",
+      "searchAria": "Cari alat dan tindakan",
+      "emptyResults": "Tidak ada alat atau tindakan untuk \"{{query}}\"",
+      "shortcutNavigate": "Navigasi",
+      "shortcutSelect": "Pilih",
+      "actionThemeTitle": "Alihkan Tema",
+      "actionThemeDesc": "Beralih antara mode terang dan gelap",
+      "actionSidebarTitle": "Alihkan Bilah Sisi",
+      "actionSidebarDesc": "Perluas atau ciutkan bilah sisi direktori alat",
+      "navHubTitle": "Buka Pusat Alat",
+      "navHubDesc": "Jelajahi semua utilitas dan plugin yang tersedia",
+      "navPortalTitle": "Kembali ke Portal Acklet",
+      "navPortalDesc": "Buka portal utama Acklet di tab baru",
+      "resultsCount_one": "{{count}} hasil",
+      "resultsCount_other": "{{count}} hasil"
+    },
+    "workspace": {
+      "defaultTitle": "File untuk Diproses",
+      "configAria": "Konfigurasi alat",
+      "filesQueueAria": "Antrean file",
+      "addFiles": "Tambah file",
+      "addMoreTitle": "Tambah lebih banyak file ke batch",
+      "clear": "Bersihkan",
+      "clearAllTitle": "Bersihkan semua file",
+      "more": "Lainnya",
+      "moreActions": "Tindakan lainnya",
+      "selectAll": "Pilih semua",
+      "resetAll": "Atur ulang semua"
+    },
+    "fileCard": {
+      "clickToRename": "Klik untuk mengganti nama file",
+      "failed": "Gagal",
+      "options": "Opsi",
+      "previewTitle": "Pratinjau {{name}}",
+      "removeFile": "Hapus file",
+      "renameFile": "Ganti nama file",
+      "retry": "Coba lagi",
+      "save": "Simpan"
+    },
+    "dropzone": {
+      "dropFilesAria": "Jatuhkan file",
+      "landHere": "Jatuhkan di sini...",
+      "moreUploadOptions": "Opsi unggah lainnya",
+      "moreSources": "Sumber lainnya",
+      "fileSourceOptions": "Opsi sumber file",
+      "comingSoon": "Segera hadir",
+      "privacyBadge": "File diproses di peramban Anda",
+      "selectFiles": "Pilih file",
+      "dropPdfsOverlay": "Jatuhkan PDF di sini",
+      "popularConversions": "KONVERSI POPULER",
+      "popularOptionsAria": "Opsi populer",
+      "thisDevice": "Perangkat ini",
+      "uploadFromDeviceAria": "Unggah dari perangkat ini",
+      "chooseFromDevice": "Pilih file dari perangkat ini",
+      "clipboard": "Papan Klip",
+      "importFromClipboard": "Impor dari papan klip",
+      "importClipboardTooltip": "Impor dari Papan Klip Acklet atau papan klip perangkat",
+      "dropPdfHeading": "Jatuhkan PDF di sini",
+      "deviceSubtext": "Atau pilih file dari perangkat Anda",
+      "selectPdf": "Pilih PDF",
+      "dropPdfAria": "Jatuhkan file PDF di sini atau tekan Enter untuk menelusuri"
+    },
+    "cloud": {
+      "dropbox": "Dropbox",
+      "googleDrive": "Google Drive",
+      "microsoftOneDrive": "Microsoft OneDrive",
+      "oneDrive": "OneDrive",
+      "addFromDropboxAria": "Tambah dari Dropbox",
+      "addFromGoogleDriveAria": "Tambah dari Google Drive",
+      "addFromOneDriveAria": "Tambah dari Microsoft OneDrive",
+      "importFromDropbox": "Impor file dari Dropbox",
+      "importFromGoogleDrive": "Impor file dari Google Drive",
+      "importFromOneDrive": "Impor file dari Microsoft OneDrive",
+      "importFromProvider": "Impor dari {{provider}}",
+      "saveToProvider": "Simpan ke {{provider}}",
+      "exportDestination": "Tujuan ekspor",
+      "selectFiles": "Pilih file",
+      "closePickerAria": "Tutup pemilih {{provider}}",
+      "tryAgain": "Coba lagi",
+      "oneDriveSetupTitle": "Pengaturan Microsoft OneDrive diperlukan",
+      "oneDriveSetupCopy": "Integrasi OneDrive terisolasi dan tetap dinonaktifkan hingga ONEDRIVE_CLIENT_ID dan ONEDRIVE_CLIENT_SECRET dikonfigurasi di backend.",
+      "connectDropboxTitle": "Hubungkan Dropbox",
+      "connectDropboxCopy": "Masuk dengan akun Dropbox Anda untuk mengimpor file atau menyimpan ekspor secara langsung.",
+      "dropboxSetupRequired": "Pengaturan Dropbox Diperlukan",
+      "connectOneDriveTitle": "Hubungkan Microsoft OneDrive",
+      "connectOneDriveCopy": "Otorisasi akun Microsoft Anda menggunakan izin OneDrive dengan hak istimewa minimal.",
+      "connectOneDriveBtn": "Hubungkan OneDrive",
+      "connectGoogleTitle": "Hubungkan Google Drive",
+      "connectGoogleCopy": "Otorisasi akun Google Anda untuk membuka Google Picker atau menyimpan ekspor (khusus akses drive.file).",
+      "connectGoogleBtn": "Hubungkan akun Google",
+      "googleSetupRequired": "Pengaturan Google Drive Diperlukan",
+      "savedToProvider": "Disimpan ke {{provider}}",
+      "openInProvider": "Buka di {{provider}}",
+      "done": "Selesai",
+      "chooseAccount": "Pilih akun {{provider}}",
+      "addAccount": "+ Tambah akun",
+      "expired": "Kedaluwarsa",
+      "reconnectRequired": "Perlu hubungkan ulang",
+      "reconnect": "Hubungkan ulang",
+      "reconnectDropbox": "Hubungkan ulang Dropbox",
+      "reconnectOneDrive": "Hubungkan ulang OneDrive",
+      "reconnectGoogle": "Hubungkan ulang Google",
+      "removeAccount": "Hapus {{email}}",
+      "importingSelected": "Mengimpor file terpilih...",
+      "openingGooglePicker": "Membuka Google Picker...",
+      "savingTo": "Menyimpan ke:",
+      "switchAccount": "Ganti akun",
+      "destinationFolder": "Folder tujuan",
+      "fileName": "Nama file",
+      "uploadingFilesNote": "Mengunggah {{count}} file ke {{destination}}",
+      "backParentAria": "Kembali ke folder induk",
+      "folderNavAria": "Navigasi folder",
+      "searchFilesInAria": "Cari file di {{provider}}",
+      "searchPlaceholder": "Cari {{provider}}...",
+      "filesAndFoldersAria": "File dan folder {{provider}}",
+      "loadingFiles": "Memuat file {{provider}}...",
+      "noFilesMatch": "Tidak ada file yang cocok dengan \"{{query}}\".",
+      "noMatchingFiles": "Tidak ada file yang cocok di folder ini.",
+      "emptyFolder": "Folder ini kosong.",
+      "folder": "Folder",
+      "loadingMore": "Memuat lebih banyak...",
+      "loadMoreFiles": "Muat lebih banyak file",
+      "accountStepHint": "Pilih akun, tambahkan yang baru, atau hapus akses yang ada",
+      "selectMultipleFilesPrompt": "Pilih satu atau lebih file untuk diimpor",
+      "selectSingleFilePrompt": "Pilih file untuk diimpor",
+      "destinationLabel": "Tujuan: {{destination}}",
+      "importing": "Mengimpor...",
+      "selectCount": "Pilih ({{count}})",
+      "select": "Pilih",
+      "saving": "Menyimpan...",
+      "saveHere": "Simpan di sini",
+      "myDrive": "Drive Saya",
+      "selectedAccountAnnounce": "Akun {{provider}} {{email}} dipilih",
+      "disconnectedAccountAnnounce": "Akun {{provider}} diputuskan",
+      "connectedAnnounce": "Terhubung ke {{provider}}",
+      "filesSelectedPlural_one": "{{count}} file dipilih",
+      "filesSelectedPlural_other": "{{count}} file dipilih"
+    },
+    "clipboardPicker": {
+      "subtitle": "Pilih file yang cocok dari Papan Klip Online atau perangkat Anda",
+      "closeAria": "Tutup pemilih papan klip",
+      "sourcesAria": "Sumber papan klip",
+      "onlineTab": "Papan Klip Online",
+      "recentTab": "Baru Saja Digunakan",
+      "deviceTab": "Papan Klip Perangkat",
+      "codePlaceholder": "Masukkan ID Papan Klip (mis. 7gkrr)",
+      "opening": "Membuka...",
+      "pinRequiredPrefix": "Papan Klip",
+      "pinRequiredSuffix": "memerlukan PIN:",
+      "enterPinPlaceholder": "Masukkan PIN",
+      "unlock": "Buka kunci",
+      "loadingFiles": "Memuat file papan klip...",
+      "useCode": "Gunakan #{{code}}",
+      "refresh": "Segarkan",
+      "noMatchingFilesTitle": "Tidak ada file yang cocok di #{{code}}",
+      "noMatchingFilesDesc": "Unggah file yang didukung di Papan Klip Online atau buka ID lain di atas.",
+      "enterCodeTitle": "Masukkan ID Papan Klip Online untuk mengimpor file",
+      "enterCodeDesc": "File papan klip aktif Anda dimuat secara otomatis saat tersedia.",
+      "noRecentTitle": "Tidak ada papan klip terbaru ditemukan",
+      "noRecentDesc": "Buka atau buat Papan Klip Online, atau masukkan kode di tab pertama.",
+      "deviceBannerTitle": "Papan Klip OS Perangkat",
+      "deviceBannerDesc": "Sinkronkan item yang sedang disalin di perangkat Anda.",
+      "syncing": "Menyinkronkan...",
+      "sync": "Sinkronkan",
+      "noDeviceItemsTitle": "Tidak ada item yang cocok di papan klip perangkat",
+      "noDeviceItemsDesc": "Salin file atau gambar yang didukung di perangkat Anda, lalu klik Sinkronkan.",
+      "notFound": "Tidak ada papan klip ditemukan untuk \"{{query}}\".",
+      "searchFailed": "Tidak dapat mencari papan klip.",
+      "loadFailed": "Tidak dapat memuat papan klip.",
+      "downloadFailed": "Gagal mengunduh file papan klip.",
+      "importCount": "Impor ({{count}})",
+      "selectedCount": "{{count}} dipilih",
+      "selectItemPrompt": "Pilih item untuk diimpor",
+      "selectFilesPrompt": "Pilih file untuk diimpor",
+      "itemsPlural_one": "{{count}} item",
+      "itemsPlural_other": "{{count}} item"
+    }
+  },
+  "aboutPanel": {
+    "overview": "Ringkasan",
+    "keyFeatures": "Fitur Utama",
+    "howToUse": "Cara pakai",
+    "howItWorks": "Cara Kerja",
+    "howToSubtitle": "Ikuti langkah cepat berikut untuk langsung memulai.",
+    "faqHeading": "Pertanyaan Umum",
+    "relatedTools": "Alat Terkait",
+    "relatedSubtitle": "Jelajahi alat pelengkap untuk alur kerja ini.",
+    "aboutTool": "Tentang {{name}}"
+  },
+  "tempEmail": {
+    "seo": {
+      "title": "Generator Email Sementara & Kotak Masuk Sekali Pakai | Acklet",
+      "description": "Buat alamat email sementara gratis. Terima email secara real-time, ekstrak kode OTP otomatis, dan hindari spam."
+    },
+    "header": {
+      "regionAria": "Manajemen Alamat Email Sementara",
+      "yourAddress": "Alamat Sekali Pakai Anda:",
+      "expiresIn": "Kedaluwarsa dalam {{duration}}",
+      "expired": "Kotak Masuk Kedaluwarsa",
+      "extend": "Perpanjang",
+      "extendTitle": "Perpanjang masa berlaku 24 jam",
+      "new": "Baru",
+      "newTitle": "Buat alamat sementara baru",
+      "generating": "Membuat alamat sementara...",
+      "noActiveAddress": "Tidak ada alamat aktif",
+      "copy": "Salin",
+      "copied": "Tersalin!",
+      "copyTitle": "Klik untuk menyalin alamat",
+      "activeInboxes": "Kotak Masuk Aktif ({{count}}/5)",
+      "activeBadge": "Aktif",
+      "inboxDefaultLabel": "Kotak Masuk {{index}}",
+      "newRandom": "Acak Baru",
+      "customAddress": "Alamat Kustom",
+      "wipeAll": "Hapus Semua (Reset Privasi)",
+      "refresh": "Segarkan",
+      "refreshTitle": "Periksa email baru",
+      "custom": "Kustom",
+      "customTitle": "Buat alamat dengan nama pilihan",
+      "qrCode": "Kode QR",
+      "qrTitle": "Pindai QR untuk membuka di ponsel",
+      "delete": "Hapus",
+      "deleteTitle": "Hapus permanen kotak masuk ini",
+      "deleteThisInbox": "Hapus kotak masuk ini",
+      "muteSound": "Bisukan suara notifikasi",
+      "enableSound": "Aktifkan suara notifikasi",
+      "disableAlerts": "Notifikasi browser aktif (klik untuk matikan)",
+      "enableAlerts": "Aktifkan notifikasi browser",
+      "unitHoursShort": "j",
+      "unitMinsShort": "m",
+      "unitMinLong": "mnt",
+      "durationDefault": "24j"
+    },
+    "inbox": {
+      "regionAria": "Daftar Email Masuk",
+      "searchPlaceholder": "Cari pengirim, subjek, atau kode...",
+      "searchAria": "Cari pesan masuk",
+      "clearSearch": "Hapus pencarian",
+      "intervalTitle": "Interval muat ulang otomatis",
+      "intervalAria": "Atur frekuensi muat ulang",
+      "refresh5": "Muat ulang 5d",
+      "refresh10": "Muat ulang 10d",
+      "refresh15": "Muat ulang 15d",
+      "refresh30": "Muat ulang 30d",
+      "refreshManual": "Muat ulang manual",
+      "all": "Semua",
+      "unread": "Belum dibaca",
+      "withOtp": "Dengan OTP",
+      "hasLink": "Ada Tautan",
+      "attachments": "Lampiran",
+      "noMatchesTitle": "Tidak ada pesan yang cocok",
+      "noMatchesDesc": "Coba hapus kata kunci atau ubah filter.",
+      "emptyHeading": "Menunggu email masuk",
+      "emptySubtext": "Gunakan alamat sementara di atas. Pesan dan kode OTP akan tampil otomatis di sini.",
+      "noSubject": "(Tanpa subjek)",
+      "noPreview": "Tidak ada pratinjau",
+      "unreadTooltip": "Email belum dibaca",
+      "copyCode": "Salin Kode",
+      "copied": "Tersalin",
+      "deleteMessage": "Hapus pesan ini",
+      "justNow": "Baru saja",
+      "emailRowAria": "Email dari {{sender}}, subjek: {{subject}}"
+    },
+    "viewer": {
+      "regionAria": "Isi Pesan Email",
+      "backToInbox": "Kembali ke Kotak Masuk",
+      "copyText": "Salin Teks",
+      "copied": "Tersalin",
+      "export": "Ekspor",
+      "exportTitle": "Unduh file email asli (.eml)",
+      "delete": "Hapus",
+      "deleteTitle": "Hapus pesan ini",
+      "verificationCode": "Kode Verifikasi:",
+      "copyCode": "Salin Kode",
+      "to": "ke",
+      "me": "saya",
+      "iframeTitle": "Isi pesan email",
+      "attachmentsPlural_one": "{{count}} Lampiran",
+      "attachmentsPlural_other": "{{count}} Lampiran"
+    },
+    "customModal": {
+      "title": "Buat Alamat Kustom",
+      "subtitle": "Pilih nama pengguna pada domain aktif",
+      "usernameLabel": "Nama Pengguna Kustom",
+      "placeholder": "mis. testing.app",
+      "fullAddress": "Alamat Lengkap:",
+      "takenTitle": "Alamat Sudah Terdaftar",
+      "takenDescPrefix": "sudah digunakan. Silakan pilih nama lain atau saran berikut:",
+      "disclaimer": "Alamat sekali pakai bersifat publik dan otomatis kedaluwarsa. Jangan gunakan untuk perbankan atau akun permanen.",
+      "cancel": "Batal",
+      "creating": "Membuat...",
+      "createInbox": "Buat Kotak Masuk",
+      "closeModal": "Tutup modal",
+      "invalidLength": "Nama pengguna harus 3 sampai 32 karakter.",
+      "invalidChars": "Hanya huruf, angka, titik (.), tanda hubung (-), dan garis bawah (_) yang diizinkan.",
+      "unavailable": "Alamat tidak dapat dibuat. Coba yang lain."
+    },
+    "qrModal": {
+      "title": "Pindai di Perangkat Lain",
+      "subtitle": "Arahkan kamera ponsel untuk memindahkan alamat ini",
+      "generating": "Membuat QR...",
+      "instructions": "Pemindaian membuka tautan mailto di ponsel Anda.",
+      "copy": "Salin",
+      "copied": "Tersalin",
+      "done": "Selesai",
+      "altText": "Kode QR email sementara"
+    },
+    "linkModal": {
+      "title": "Pemeriksa Tujuan Tautan",
+      "suspiciousTitle": "Potensi Ketidakcocokan Tautan",
+      "suspiciousDesc": "Teks yang terlihat ({{visibleText}}) mengarah ke domain berbeda ({{displayHost}}). Harap berhati-hati.",
+      "targetDomain": "Domain Tujuan:",
+      "fullUrl": "URL Lengkap:",
+      "privacyNote": "Acklet memeriksa tujuan tautan untuk melindungi dari phishing sebelum Anda meninggalkan halaman.",
+      "cancel": "Batal",
+      "copyLink": "Salin Tautan",
+      "copied": "Tersalin",
+      "openLink": "Buka Tautan"
+    },
+    "wipeModal": {
+      "title": "Hapus Semua Data Email Sementara?",
+      "statement": "Ini akan langsung menghapus semua kotak masuk, email, token, dan pengaturan dari browser ini.",
+      "warning": "Tindakan ini permanen dan tidak bisa dibatalkan.",
+      "keepData": "Simpan Data",
+      "wipeEverything": "Hapus Semua"
+    },
+    "messages": {
+      "toastAlertsUnsupported": "Browser ini tidak mendukung notifikasi.",
+      "toastAlertsEnabled": "Peringatan browser diaktifkan!",
+      "toastAlertsMuted": "Peringatan browser dibisukan",
+      "toastAlertsBlocked": "Notifikasi diblokir di setelan browser Anda.",
+      "toastAlertsDenied": "Izin notifikasi tidak diberikan.",
+      "toastAlertsError": "Gagal meminta izin notifikasi.",
+      "toastSoundEnabled": "Suara notifikasi aktif",
+      "toastSoundMuted": "Suara notifikasi mati",
+      "toastGenerated": "Dibuat: {{address}}",
+      "toastCustomReady": "Kotak kustom siap: {{address}}",
+      "toastExtended": "Masa aktif diperpanjang 24 jam",
+      "toastWiped": "Semua alamat dan data telah dihapus",
+      "toastInboxRemoved": "Kotak masuk dihapus",
+      "toastInboxDeleted": "Kotak masuk dihapus",
+      "toastUpToDate": "Kotak masuk sudah terbaru",
+      "toastMsgDeleted": "Pesan dihapus",
+      "errGenerate": "Gagal membuat email sementara",
+      "errDeleteInbox": "Gagal menghapus kotak masuk",
+      "errRefresh": "Gagal menyegarkan kotak masuk",
+      "errLoadMsg": "Gagal memuat isi email",
+      "errDeleteMsg": "Gagal menghapus pesan",
+      "providerSlow": "Server email merespons lambat.",
+      "providerRateLimited": "Menunggu sebentar untuk menghindari batas permintaan.",
+      "providerUnavailable": "Server email sementara tidak dapat dijangkau.",
+      "errGetDomains": "Gagal mengambil domain yang tersedia",
+      "errCreateAccount": "Gagal membuat akun email",
+      "errAuth": "Gagal mengautentikasi akun email",
+      "errAuthRetries": "Autentikasi gagal setelah percobaan ulang",
+      "errSessionInvalid": "Sesi akun kedaluwarsa atau tidak valid",
+      "errCheckMessages": "Gagal memeriksa pesan kotak masuk",
+      "errFetchAttachment": "Gagal mengambil file lampiran",
+      "errDeleteAccount": "Gagal menghapus akun di server",
+      "errRateLimit": "Batas laju tercapai (maks 30 permintaan/menit). Menjeda penyegaran sejenak.",
+      "errAuthInvalid": "Autentikasi gagal: Kredensial tidak valid atau akun tertunda.",
+      "errSessionExpired": "Sesi akun kedaluwarsa. Harap buat alamat sementara baru.",
+      "errNotFound": "Sumber daya atau pesan yang diminta tidak ditemukan.",
+      "errAddressInUse": "Alamat email ini sudah digunakan. Silakan pilih nama pengguna lain.",
+      "errInvalidAddress": "Alamat email atau domain tidak valid."
+    },
+    "manifest": {
+      "name": "Email Sementara",
+      "about": "Email Sementara ditenagai API Mail.tm untuk menerima email verifikasi dan OTP secara anonim tanpa memaparkan alamat pribadi Anda.\n\nSemua data otomatis kedaluwarsa.",
+      "description": "Buat email sementara instan dan salin kode OTP dengan satu klik.",
+      "features": [
+        "Pembuatan instan saat halaman dibuka",
+        "Pembaruan otomatis yang bisa diatur",
+        "Ekstraktor OTP pintar dengan salin 1 klik",
+        "Pemeriksa tautan berbahaya",
+        "Tampilan HTML terisolasi bebas pelacak",
+        "Hingga 5 kotak masuk paralel dengan QR"
+      ],
+      "howTo": [
+        "Salin alamat email sementara dengan satu klik.",
+        "Gunakan untuk pendaftaran atau pengujian.",
+        "Tunggu beberapa detik hingga pesan muncul.",
+        "Buka email atau langsung salin kode OTP.",
+        "Ganti atau hapus kotak masuk setelah selesai."
+      ],
+      "faqs": [
+        {
+          "id": "faq-what-is-temp-email",
+          "question": "Apa itu email sementara?",
+          "answer": "Kotak surat sekali pakai agar email utama Anda terbebas dari spam."
+        },
+        {
+          "id": "faq-how-long-active",
+          "question": "Berapa lama alamat aktif?",
+          "answer": "Tetap aktif selama sesi browser berjalan hingga kedaluwarsa otomatis."
+        },
+        {
+          "id": "faq-can-i-send-email",
+          "question": "Bisakah mengirim email?",
+          "answer": "Tidak, hanya menerima untuk mencegah penyalahgunaan spam."
+        },
+        {
+          "id": "faq-otp-detection",
+          "question": "Bagaimana cara kerja ekstraktor OTP?",
+          "answer": "Memindai subjek dan isi pesan untuk menyoroti kode verifikasi."
+        },
+        {
+          "id": "faq-privacy-security",
+          "question": "Apakah aman dan privat?",
+          "answer": "Ya, tanpa daftar dan memblokir piksel pelacak."
+        },
+        {
+          "id": "faq-multiple-inboxes",
+          "question": "Bisakah mengelola beberapa email sekaligus?",
+          "answer": "Ya, hingga 5 kotak masuk bersamaan."
+        }
+      ]
+    }
+  },
+  "clipboard": {
+    "actions": {
+      "cancel": "Batal",
+      "clear": "Bersihkan",
+      "close": "Tutup",
+      "confirm": "Konfirmasi"
+    },
+    "aria": {
+      "categoryFilter": "Sub-filter kategori",
+      "editorActions": "Tindakan editor",
+      "filesLibrary": "Pustaka File Bersama",
+      "formattingTools": "Alat pemformatan",
+      "sections": "Bagian papan klip",
+      "selectionActions": "Tindakan pilihan",
+      "sharedIdentity": "Identitas papan klip bersama",
+      "textEditor": "Editor Teks & Tautan",
+      "viewLayout": "Tata letak tampilan"
+    },
+    "cloud": {
+      "addFilesTitle": "Tambahkan file dari {{provider}} ke Papan Klip",
+      "readFileError": "Tidak dapat membaca file papan klip untuk {{provider}}.",
+      "saveFileTitle": "Simpan file papan klip ke {{provider}}",
+      "saveToDropbox": "Simpan ke Dropbox",
+      "saveToGoogleDrive": "Simpan ke Google Drive"
+    },
+    "copy": {
+      "header": {
+        "title": "Papan klip Anda",
+        "subtitle": "Bagikan kode ini atau pindai QR di perangkat lain."
+      },
+      "identity": {
+        "codeLabel": "Tautan ke papan klip ini",
+        "copyCode": "Salin",
+        "copyLink": "Salin tautan",
+        "copied": "Disalin",
+        "newClipboard": "Papan klip baru",
+        "confirmNew": "Mulai papan klip baru? Suntingan yang belum disimpan akan hilang.",
+        "statusLive": "Langsung",
+        "statusReconnecting": "Menyambung ulang...",
+        "privateChip": "Privat",
+        "qrTitle": "Pindai kode QR ini",
+        "qrButton": "QR",
+        "qrScanHint": "Pindai dengan kamera Anda atau perangkat lain untuk langsung membuka papan klip ini.",
+        "joinPlaceholder": "Punya kode?",
+        "joinButton": "Buka",
+        "openAnother": "Buka lainnya",
+        "errorInvalidCode": "Kode ini tidak ada.",
+        "errorExpiredCode": "Papan klip ini telah kedaluwarsa.",
+        "errorTooLarge": "File melebihi batas 200 MB.",
+        "startNewPrompt": "Buat sebagai papan klip baru?",
+        "settings": "Pengaturan",
+        "history": "Riwayat"
+      },
+      "tabs": {
+        "allChip": "Semua",
+        "text": "Teks & Tautan",
+        "files": "File & Gambar",
+        "imagesChip": "Gambar",
+        "filesChip": "File"
+      },
+      "textTab": {
+        "placeholder": "Tempel atau ketik apa saja. Semua orang di papan klip ini melihatnya.",
+        "copy": "Salin",
+        "paste": "Tempel",
+        "refresh": "Segarkan",
+        "save": "Simpan",
+        "saving": "Menyimpan...",
+        "saveFailed": "Gagal menyimpan",
+        "retry": "Coba lagi",
+        "clear": "Bersihkan",
+        "allSaved": "Semua perubahan disimpan",
+        "unsaved": "Perubahan belum disimpan",
+        "savedJustNow": "Baru saja disimpan",
+        "remoteUpdateBanner": "Diperbarui di perangkat lain.",
+        "refreshToSee": "Segarkan untuk melihatnya",
+        "draftRecoveryBanner": "Draf lokal yang belum disimpan ditemukan dari sesi sebelumnya.",
+        "restoreDraft": "Pulihkan Draf",
+        "discardDraft": "Buang Draf",
+        "conflictTitle": "Konflik terdeteksi: Versi lebih baru telah disimpan dari sesi lain.",
+        "keepMine": "Simpan Milik Saya",
+        "acceptServer": "Terima yang Masuk",
+        "compareConflict": "Bandingkan Versi",
+        "viewRevisions": "Riwayat Versi",
+        "limitHint": "Kapasitas 500 MB",
+        "openLink": "Buka tautan",
+        "openLinks": "Buka tautan",
+        "detectedLinksTitle": "Tautan terdeteksi",
+        "refreshFailed": "Gagal menyegarkan papan klip dari server.",
+        "confirmRefreshDiscard": "Anda memiliki perubahan yang belum disimpan. Menyegarkan dari server akan membuangnya. Lanjutkan?",
+        "duplicateFileSkipped": "File dengan konten identik sudah ada di papan klip ini.",
+        "toastCopied": "Disalin",
+        "toastClearedUndo": "Dibersihkan. Urungkan",
+        "toastSaved": "Disimpan",
+        "toastSaveFailed": "Gagal menyimpan. Silakan coba lagi.",
+        "toastDraftRestored": "Draf lokal dipulihkan.",
+        "toastDraftDiscarded": "Draf lokal dibuang.",
+        "toastConflictDetected": "Konflik terdeteksi: Versi lebih baru disimpan di tempat lain.",
+        "savedRelative": "Disimpan {{time}}",
+        "toastVersionRestored": "Versi #{{num}} dipulihkan."
+      },
+      "filesTab": {
+        "filterButton": "Filter",
+        "filterActiveDot": "Filter aktif",
+        "viewGrid": "Tampilan kisi",
+        "viewList": "Tampilan daftar",
+        "searchPlaceholder": "Cari file",
+        "addButton": "Tambah",
+        "addFromDevice": "Dari perangkat Anda",
+        "addFolder": "Unggah folder",
+        "addPasteClipboard": "Unggah dari Papan Klip",
+        "sortButton": "Urutkan",
+        "sortNewest": "Terbaru",
+        "sortOldest": "Terlama",
+        "sortNameAZ": "Nama A-Z",
+        "sortLargest": "Terbesar",
+        "dropOverlay": "Tambahkan apa saja",
+        "dropOverlayTitle": "Tambahkan apa saja",
+        "dropOverlaySubtitle": "Jatuhkan file, folder, atau teks untuk memulai.",
+        "emptyTitle": "Tambahkan apa saja",
+        "emptySubtitle": "Jatuhkan file, folder, atau teks untuk memulai.",
+        "emptyAddButton": "Telusuri file",
+        "noMatchesTitle": "Tidak ada kecocokan",
+        "noMatchesSubtitle": "Coba pencarian lain atau bersihkan filter.",
+        "clearFilters": "Bersihkan filter",
+        "filterSections": {
+          "fileType": "Jenis file",
+          "addedBy": "Ditambahkan oleh"
+        },
+        "filterCategories": {
+          "images": "Gambar",
+          "documents": "Dokumen",
+          "spreadsheets": "Lembar kerja",
+          "presentations": "Presentasi",
+          "pdfs": "PDF",
+          "videos": "Video",
+          "audio": "Audio",
+          "archives": "Arsip",
+          "code": "Kode dan teks",
+          "other": "Lainnya"
+        },
+        "filterSources": {
+          "uploaded": "Diunggah",
+          "pasted": "Ditempel"
+        },
+        "selectionBar": {
+          "primaryDownload": "Unduh",
+          "delete": "Hapus",
+          "selectAll": "Pilih semua",
+          "copyLink": "Salin tautan",
+          "clearSelection": "Hapus pilihan",
+          "selectedCount": "{{count}} dipilih"
+        },
+        "toastDeletedUndo": "Dihapus. Urungkan",
+        "lightbox": {
+          "download": "Unduh",
+          "prev": "Sebelumnya",
+          "next": "Berikutnya",
+          "close": "Tutup"
+        },
+        "detailsSheet": {
+          "title": "Detail file",
+          "download": "Unduh",
+          "close": "Tutup",
+          "nameLabel": "Nama",
+          "sizeLabel": "Ukuran",
+          "typeLabel": "Jenis",
+          "addedLabel": "Ditambahkan"
+        }
+      },
+      "settingsModal": {
+        "title": "Pengaturan Papan Klip",
+        "privateModeTitle": "Mode Privat",
+        "privateModeDesc": "Jangan simpan papan klip di riwayat perangkat.",
+        "e2eeTitle": "Enkripsi Ujung-ke-Ujung",
+        "e2eeDesc": "Enkripsi teks dan file di peramban Anda dengan AES-GCM sebelum dikirim.",
+        "done": "Selesai"
+      },
+      "historyDrawer": {
+        "title": "Riwayat & Revisi",
+        "tabRecent": "Papan Klip Terbaru",
+        "tabVersions": "Riwayat Versi",
+        "empty": "Belum ada papan klip terbaru di perangkat ini.",
+        "versionsEmpty": "Belum ada revisi tersimpan untuk papan klip ini.",
+        "restore": "Pulihkan",
+        "clearAll": "Hapus riwayat",
+        "close": "Tutup"
+      }
+    },
+    "device": {
+      "allUnsupported": "Data papan klip yang terdeteksi tidak dalam format yang didukung atau melebihi batas.",
+      "binaryUnsupported": "File biner tidak dapat ditempatkan ke papan klip peramban. Pilih \"Unduh ke Perangkat\" atau kirim ke papan klip Acklet lainnya.",
+      "copiedTextBytes": "Teks disalin ({{bytes}} byte)",
+      "dataLabel": "Data papan klip ({{mime}})",
+      "duplicateFile": "File dengan nama dan ukuran yang sama sudah ada.",
+      "duplicateText": "Teks yang identik sudah ada di papan klip ini.",
+      "empty": "Papan klip sistem Anda saat ini kosong. Salin teks, tautan, atau gambar lalu klik Baca Lagi.",
+      "exceedsFileLimit": "Melebihi batas satu file 200 MB.",
+      "imageCopied": "\"{{name}}\" disalin ke papan klip perangkat Anda.",
+      "imageFormat": "Gambar {{ext}}",
+      "imageLoadFailed": "Payload gambar tidak dapat dimuat untuk salinan papan klip.",
+      "insecureContext": "Akses papan klip peramban memerlukan HTTPS atau localhost.",
+      "insecureRead": "Membaca papan klip memerlukan HTTPS atau localhost.",
+      "insecureWrite": "Menulis ke papan klip perangkat memerlukan HTTPS atau localhost.",
+      "permissionDenied": "Izin papan klip ditolak. Izinkan akses papan klip di bilah alamat peramban Anda, atau tekan Ctrl+V / Cmd+V secara langsung.",
+      "plainText": "Teks Polos",
+      "readError": "Tidak dapat membaca papan klip sistem. Klik \"Baca Papan Klip\" lagi atau tempel dengan Ctrl+V / Cmd+V.",
+      "textCopied": "Teks disalin ke papan klip perangkat Anda.",
+      "textEmpty": "Item teks yang dipilih kosong.",
+      "textExceedsLimit": "Teks melebihi batas teks papan klip 50 MB.",
+      "unsupportedBrowser": "Pembacaan papan klip langsung tidak didukung di peramban ini. Anda masih dapat menempelkan secara langsung dengan Ctrl+V / Cmd+V.",
+      "unsupportedFormat": "Format \"{{mime}}\" tidak didukung oleh Papan Klip Online.",
+      "unsupportedImage": "Format gambar \"{{mime}}\" tidak didukung.",
+      "unsupportedOnly": "Papan klip sistem Anda berisi format yang tidak dapat diekspos peramban dengan aman di sini.",
+      "urlLink": "Tautan URL",
+      "writeImageBlocked": "Peramban memblokir penulisan gambar ini ke papan klip. Coba unduh ke perangkat Anda sebagai gantinya.",
+      "writeImageUnsupported": "Peramban ini tidak mendukung penulisan gambar secara langsung ke papan klip. Unduh gambar sebagai gantinya.",
+      "writeTextDenied": "Izin ditolak saat menulis teks ke papan klip perangkat Anda.",
+      "writeTextUnsupported": "Peramban tidak mendukung penulisan teks ke papan klip.",
+      "foundSupportedPlural_one": "Ditemukan {{count}} item yang didukung di papan klip perangkat Anda saat ini.",
+      "foundSupportedPlural_other": "Ditemukan {{count}} item yang didukung di papan klip perangkat Anda saat ini."
+    },
+    "dialogs": {
+      "cancel": "Batal",
+      "createNew": "Buat Papan Klip Baru",
+      "discardChanges": "Buang Perubahan",
+      "discardMsg": "Apakah Anda yakin ingin membuang perubahan yang belum disimpan? Teks Anda akan kembali ke versi terakhir yang disimpan.",
+      "discardRefresh": "Buang & Segarkan",
+      "discardRestore": "Buang & Pulihkan",
+      "discardTitle": "Buang Perubahan",
+      "enterIdMsg": "Harap masukkan ID papan klip Anda untuk melanjutkan dengan:",
+      "enterIdPlaceholder": "mis. 29ypw atau kode-saya",
+      "enterIdTitle": "Masukkan ID Papan Klip",
+      "haveId": "Saya Punya ID Papan Klip",
+      "inputPlaceholder": "Masukkan ID papan klip...",
+      "insert": "Sisipkan",
+      "insertLinkMsg": "Masukkan URL untuk tautan:",
+      "insertLinkTitle": "Sisipkan Tautan",
+      "keepEditing": "Lanjutkan Mengedit",
+      "newClipboardConfirm": "Papan Klip Baru",
+      "newClipboardUnsavedMsg": "Anda memiliki perubahan yang belum disimpan pada teks papan klip. Apakah Anda ingin menyimpan perubahan sebelum memulai papan klip baru, atau membuangnya?",
+      "noClipboardMsg": "Belum ada papan klip yang ditetapkan saat ini. Apakah Anda ingin melanjutkan dengan papan klip baru, atau apakah Anda sudah memiliki ID papan klip untuk dilanjutkan?",
+      "noClipboardTitle": "Tidak Ada Papan Klip Ditetapkan",
+      "openClipboardUnsavedMsg": "Anda memiliki perubahan yang belum disimpan pada teks papan klip. Apakah Anda ingin menyimpan perubahan sebelum membuka papan klip \"{{code}}\", atau membuangnya?",
+      "openContinue": "Buka & Lanjutkan",
+      "refreshUnsavedMsg": "Anda memiliki suntingan yang belum disimpan. Menyegarkan dari server akan menimpanya. Apakah Anda ingin menyimpannya terlebih dahulu atau membuang dan menyegarkan?",
+      "restoreRevisionMsg": "Anda memiliki suntingan yang belum disimpan. Memulihkan versi #{{num}} akan membuangnya. Apakah Anda ingin menyimpan teks saat ini terlebih dahulu atau membuang dan memulihkan?",
+      "saveContinue": "Simpan & Lanjutkan",
+      "saveFirst": "Simpan Saat Ini Dulu",
+      "saveOpen": "Simpan & Buka",
+      "saveRefresh": "Simpan & Segarkan",
+      "startNewMsg": "Apakah Anda yakin ingin memulai sesi papan klip baru?",
+      "startNewTitle": "Mulai Papan Klip Baru",
+      "unsavedTitle": "Perubahan Belum Disimpan"
+    },
+    "editor": {
+      "blockquote": "Kutipan blok",
+      "bold": "Tebal",
+      "boldTooltip": "Tebal (Ctrl+B / Cmd+B)",
+      "bulletList": "Daftar Berbutir",
+      "charsCount": "{{count}} karakter",
+      "clearFormat": "Hapus format",
+      "codeBlock": "Blok Kode",
+      "colors": {
+        "amber": "Kuning Amber",
+        "blue": "Biru",
+        "emerald": "Zamrud",
+        "pink": "Merah Muda",
+        "purple": "Ungu",
+        "red": "Merah",
+        "slate": "Sabak",
+        "teal": "Teal"
+      },
+      "divider": "Pemisah",
+      "heading1": "Judul 1",
+      "heading2": "Judul 2",
+      "heading3": "Judul 3",
+      "highlight": "Sorotan",
+      "highlights": {
+        "blue": "Sorotan Biru",
+        "gray": "Sorotan Abu-abu",
+        "green": "Sorotan Hijau",
+        "orange": "Sorotan Oranye",
+        "pink": "Sorotan Merah Muda",
+        "yellow": "Sorotan Kuning"
+      },
+      "hyperlink": "Hipertautan",
+      "inlineCode": "Kode Sebaris",
+      "italic": "Miring",
+      "italicTooltip": "Miring (Ctrl+I / Cmd+I)",
+      "listsBlocks": "Daftar & Blok",
+      "moreOptions": "Opsi pemformatan lainnya",
+      "numberedList": "Daftar Bernomor",
+      "strikethrough": "Coret",
+      "textColor": "Warna Teks",
+      "textColorTooltip": "Warna Teks & Sorotan",
+      "typographyStyle": "Tipografi & Gaya",
+      "underline": "Garis Bawah",
+      "underlineTooltip": "Garis Bawah (Ctrl+U / Cmd+U)",
+      "wordsCount": "{{count}} kata"
+    },
+    "errors": {
+      "accessRestricted": "Akses dibatasi atau PIN diperlukan untuk papan klip ini.",
+      "codeEmptyConfirm": "Kode \"{{code}}\" kosong. Tekan Buka lagi untuk melanjutkan, atau masukkan kode yang sudah ada.",
+      "codeNotExistConfirm": "Kode \"{{code}}\" tidak ada. Tekan Buka lagi untuk membuatnya, atau masukkan kode yang sudah ada.",
+      "combinedTextTooLarge": "Gabungan teks melebihi batas 50 MB.",
+      "creatingArchive": "Kesalahan saat membuat arsip",
+      "enterCode": "Masukkan kode papan klip untuk melanjutkan",
+      "fetchItemHttp": "Tidak dapat mengambil \"{{name}}\" (HTTP {{status}}).",
+      "joinIdRange": "ID harus 3-24 huruf, angka, atau tanda hubung",
+      "noFilePayload": "Item papan klip tidak memiliki payload file yang dapat ditransfer.",
+      "noPayload": "Tidak ada payload yang dapat ditransfer yang dikembalikan.",
+      "saveImportedTextFailed": "Tidak dapat menyimpan teks yang diimpor ke papan klip.",
+      "uploadAssemblyFailed": "Perakitan akhir gagal. Klik coba lagi untuk melanjutkan.",
+      "uploadInitFailed": "Pengunggahan tidak dapat diinisialisasi. Klik coba lagi untuk melanjutkan.",
+      "uploadInterrupted": "Unggahan terputus. Klik lanjutkan untuk meneruskan."
+    },
+    "filesTab": {
+      "activeTag": "Aktif",
+      "addFilesTooltip": "Tambah file",
+      "addFromDropbox": "Tambah dari Dropbox",
+      "addFromGoogleDrive": "Tambah dari Google Drive",
+      "addFromOneDrive": "Tambah dari OneDrive",
+      "cardView": "Tampilan item kartu",
+      "clearSearchAria": "Hapus pencarian",
+      "exportItems": "Ekspor Item Papan Klip",
+      "fallbackFileName": "file",
+      "fallbackImageAlt": "gambar",
+      "filterEllipsis": "Filter file...",
+      "filterFilesTooltip": "Filter file",
+      "filterSortHeading": "Filter & Urutkan",
+      "importFromAnother": "Impor dari Papan Klip Lain",
+      "lightbox": {
+        "nextImage": "Gambar berikutnya",
+        "prevImage": "Gambar sebelumnya"
+      },
+      "selectionBar": {
+        "export": "Ekspor",
+        "exportTooltip": "Ekspor item terpilih ke perangkat atau papan klip lain"
+      },
+      "selectItemTooltip": "Pilih item",
+      "sortEllipsis": "Urutkan file...",
+      "sortOptionsTooltip": "Opsi pengurutan",
+      "viewFilterOptionsTooltip": "Opsi tampilan & filter",
+      "viewHeading": "Tampilan"
+    },
+    "historyDrawer": {
+      "charsShort": "{{count}} kar.",
+      "currentVersion": "Versi Saat Ini",
+      "linesShort": "{{count}} baris",
+      "loadingVersions": "Memuat riwayat versi...",
+      "removeTooltip": "Hapus dari riwayat",
+      "restoreTooltip": "Pulihkan versi tersimpan ini"
+    },
+    "identity": {
+      "clearJoinAria": "Hapus input",
+      "clickToCopyId": "Klik untuk menyalin ID",
+      "clipboardIdAria": "ID Papan Klip: {{id}}",
+      "copyId": "Salin ID",
+      "editIdAria": "Edit ID Papan Klip",
+      "editIdTooltip": "Edit ID Papan Klip (Sesuaikan)",
+      "editPlaceholder": "mis. proyek-x",
+      "generating": "membuat",
+      "importExportAria": "Impor dan Ekspor Papan Klip",
+      "importExportTooltip": "Impor & Ekspor Papan Klip",
+      "joinAria": "Masukkan kode papan klip untuk bergabung",
+      "mobileIdLabel": "ID:",
+      "newClipboardTooltip": "Mulai sesi papan klip baru",
+      "openAnotherTooltip": "Buka papan klip lain",
+      "openClipboardTooltip": "Buka papan klip",
+      "privateTooltip": "Mode privat aktif: Tidak disimpan di riwayat perangkat",
+      "qrAlt": "Kode QR",
+      "qrModalAlt": "Kode QR papan klip",
+      "qrThumbnailAria": "Pindai Kode QR",
+      "qrThumbnailTitle": "Pindai kode QR ini dengan kamera ponsel",
+      "recentTooltip": "Papan klip terbaru",
+      "saveCustomId": "Simpan ID kustom",
+      "showQrAria": "Tampilkan Kode QR"
+    },
+    "manager": {
+      "activeCodeTooltip": "Kode papan klip aktif",
+      "badgeBlocked": "Diblokir",
+      "badgeDuplicate": "Duplikat",
+      "badgeUnsupported": "Tidak Didukung",
+      "binaryExportNote": "File biner tidak dapat ditempatkan langsung di papan klip OS; gunakan Unduh atau Kirim ke Papan Klip.",
+      "checkBtn": "Periksa",
+      "checkClipboardFailed": "Gagal memeriksa papan klip \"{{code}}\".",
+      "checkingBtn": "Memeriksa...",
+      "closeAria": "Tutup pengelola papan klip",
+      "confirmOverwriteText": "Saya mengonfirmasi penimpaan teks papan klip yang ada",
+      "confirmReplaceBeforeImport": "Harap konfirmasi penggantian teks papan klip yang ada sebelum mengimpor.",
+      "confirmReplaceBeforeImportReplace": "Harap konfirmasi penimpaan teks yang ada sebelum mengimpor dengan GANTI.",
+      "confirmReplaceDestText": "Harap konfirmasi penggantian teks yang ada di papan klip tujuan.",
+      "confirmReplaceShort": "Konfirmasi penggantian teks yang ada",
+      "confirmReplaceTargetText": "Konfirmasi penggantian teks yang ada di papan klip target",
+      "conflictFilesLabel": "File:",
+      "conflictHandlingLabel": "Penanganan konflik:",
+      "conflictNeverOverwrite": "Penanganan konflik (tidak pernah menimpa secara diam-diam):",
+      "conflictTextLabel": "Teks:",
+      "copiedToDeviceTitle": "Disalin ke papan klip perangkat",
+      "copyToDeviceClipboardBtn": "Salin ke Papan Klip Perangkat",
+      "createNewClipboardTab": "Buat Papan Klip Baru",
+      "decryptedPackaged": "Didekripsi & dikemas",
+      "decryptImportFailed": "Gagal mendekripsi atau mengimpor teks terenkripsi.",
+      "decryptNamedFailed": "Gagal mendekripsi \"{{name}}\".",
+      "destClipboardIdPlaceholder": "ID papan klip tujuan...",
+      "destDeviceClipboardDesc": "Salin 1 catatan teks atau 1 gambar yang dikonversi ke PNG secara langsung",
+      "destDeviceClipboardTitle": "Papan Klip Perangkat",
+      "destDeviceDownloadDesc": "Unduh file tunggal atau arsip ZIP yang dikemas",
+      "destDeviceDownloadTitle": "Unduh ke Perangkat",
+      "destPinPlaceholder": "PIN Tujuan",
+      "destRemoteDesc": "Kirim dengan aman ke papan klip Acklet lainnya",
+      "destRemoteTitle": "Papan Klip Lain",
+      "detectedContentCount": "Konten Terdeteksi ({{count}})",
+      "deviceClipboardSingleOnly": "Papan klip perangkat menerima satu item dalam satu waktu. Pilih satu catatan teks atau gambar, atau gunakan \"Unduh ke Perangkat\" untuk arsip ZIP.",
+      "deviceImportedTitle": "Papan klip perangkat diimpor",
+      "deviceOnlyDesc": "Izin peramban hanya menampilkan apa yang saat ini disalin ke papan klip Anda (riwayat papan klip sistem tidak dapat diakses).",
+      "deviceOnlyTitle": "Hanya Papan Klip Perangkat Saat Ini",
+      "devicePromptDefault": "Klik \"Baca Papan Klip Perangkat\" untuk memeriksa item papan klip yang saat ini Anda salin.",
+      "downloadedNamedSummary": "\"{{name}}\" diunduh ke perangkat Anda.",
+      "downloadedTextItem": "Diunduh sebagai file teks",
+      "downloadedTextSummary": "Teks papan klip diunduh sebagai .txt.",
+      "downloadedToDeviceStatus": "Diunduh ke perangkat",
+      "downloadFailedRetry": "Unduhan gagal. Anda dapat mencoba ulang item yang gagal.",
+      "downloadingFile": "Mengunduh file...",
+      "downloadSelectedBtn": "Unduh Terpilih",
+      "e2eeBadge": "E2EE",
+      "e2eePassphrasePlaceholder": "Frasa sandi E2EE opsional",
+      "encryptedBadge": "Terenkripsi",
+      "enterDestinationPin": "Masukkan PIN papan klip tujuan untuk mengekspor ke dalamnya.",
+      "err401": "Sesi kedaluwarsa atau PIN tidak valid. Autentikasi ulang atau periksa PIN.",
+      "err403": "Anda tidak memiliki izin untuk mengakses papan klip privat ini.",
+      "err404": "Papan klip atau item telah dihapus atau tidak ada.",
+      "err409": "Konflik terdeteksi. Data yang ada telah dipertahankan dengan aman.",
+      "err410": "Papan klip ini telah kedaluwarsa.",
+      "err413": "Transfer ditolak karena ukuran file atau kuota papan klip 500 MB terlampaui.",
+      "err429": "Terlalu banyak permintaan dalam waktu singkat. Harap tunggu beberapa detik dan coba lagi.",
+      "errNetwork": "Koneksi jaringan terputus. Pastikan server dapat dijangkau dan coba lagi.",
+      "errTimeout": "Permintaan habis waktu. Periksa koneksi Anda dan coba lagi.",
+      "errTitleDenied": "Izin papan klip ditolak",
+      "errTitleEmpty": "Papan klip perangkat kosong",
+      "errTitleFailed": "Pembacaan papan klip gagal",
+      "errTitleInsecure": "Asal HTTPS aman diperlukan",
+      "errTitleUnsupported": "Pembacaan papan klip langsung tidak tersedia",
+      "exceedsDestQuota": "Item terpilih melebihi sisa kuota penyimpanan papan klip tujuan.",
+      "exceedsRemainingQuota": "Item terpilih melebihi sisa kuota papan klip Anda sebesar {{mb}} MB.",
+      "executableBlocked": "Ekstensi yang dapat dieksekusi \".{{ext}}\" diblokir.",
+      "existingClipboardTab": "Papan Klip yang Ada",
+      "expiresAt": "Kedaluwarsa {{date}}",
+      "exportedToTitle": "Diekspor ke #{{code}}",
+      "exportingBtn": "Mengekspor...",
+      "failedPartRetry": ", {{count}} gagal (Anda dapat mencoba ulang item yang gagal)",
+      "fileContentDownloadFailed": "Konten file tidak dapat diunduh.",
+      "fileExceeds200Mb": "File melebihi batas 200 MB.",
+      "fileExceedsLimit": "File melebihi batas ukuran 200 MB.",
+      "freeQuota": "{{size}} kosong",
+      "identicalTextExists": "Teks yang identik sudah ada di papan klip ini.",
+      "ifTextExistsIn": "Jika teks sudah ada di #{{code}}:",
+      "imageCouldNotLoad": "Gambar tidak dapat dimuat.",
+      "importedItem": "\"{{name}}\" diimpor.",
+      "importFailedRetry": "Impor gagal; coba lagi saat siap.",
+      "importSelectedCount": "Impor Terpilih ({{count}})",
+      "importSourcesAria": "Sumber impor",
+      "includedInZip": "Disertakan dalam unduhan ZIP",
+      "inspectorItemsCount": "Item: {{count}}",
+      "inspectorSize": "Ukuran: {{size}}",
+      "inspectorStatusPrefix": "Status:",
+      "inspectorTitle": "Papan Klip #{{code}}",
+      "itemTypeNotWritableToDevice": "Jenis item ini tidak dapat ditulis langsung ke papan klip perangkat.",
+      "kindFile": "FILE",
+      "kindImage": "GAMBAR",
+      "kindLink": "TAUTAN",
+      "kindText": "TEKS",
+      "loadContentsBtn": "Muat Konten",
+      "loadContentsFailed": "Tidak dapat memuat konten untuk \"{{code}}\".",
+      "loadingBtn": "Memuat...",
+      "lookupDestinationFailed": "Gagal mencari papan klip tujuan.",
+      "matchesExistingFile": "Cocok dengan file yang ada \"{{name}}\".",
+      "metaDisconnected": "Koneksi papan klip eksternal ini saat ini tidak tersedia.",
+      "metaExpired": "Papan klip ini telah kedaluwarsa dan tidak lagi tersedia.",
+      "metaNotFound": "Papan klip ini telah dihapus atau tidak ada.",
+      "metaPinRequired": "Masukkan PIN papan klip di atas untuk membuka kunci dan memuat kontennya.",
+      "metaUnauthorized": "Papan klip ini privat. Masuk dengan akun Acklet pemilik atau berikan token pemilik.",
+      "modeAria": "Mode pengelola",
+      "newCodeParenPrefix": "(Kode baru:",
+      "noExportTargetFound": "Tidak ada papan klip yang cocok dengan \"{{query}}\". Beralih ke \"Buat Baru\" untuk mengekspor ke kode baru.",
+      "noneBtn": "Tidak ada",
+      "noRecentDesc": "Papan klip yang Anda buat atau kunjungi dalam mode normal muncul di sini untuk impor cepat sesuai permintaan.",
+      "noRecentTitle": "Tidak ada papan klip terbaru lainnya yang disimpan",
+      "noSearchMetadata": "Tidak ada metadata papan klip ditemukan untuk \"{{query}}\".",
+      "nothingToExportDesc": "Tambahkan teks, gambar, atau file ke papan klip ini terlebih dahulu.",
+      "nothingToExportTitle": "Belum ada yang diekspor",
+      "optionalCustomCodePlaceholder": "Kode kustom opsional (kosong = acak)",
+      "ownerName": "Pemilik: {{name}}",
+      "packagingArchive": "Mengemas arsip...",
+      "partialExportTitle": "Ekspor sebagian selesai",
+      "partialImportTitle": "Impor papan klip sebagian",
+      "partialRemoteImportTitle": "Impor jarak jauh sebagian",
+      "pinProtectedInspect": "Papan klip ini dilindungi dengan PIN. Masukkan PIN untuk memeriksa kontennya.",
+      "policyAppend": "Tambahkan",
+      "policyKeepBoth": "Simpan keduanya (Ganti nama)",
+      "policyReplace": "Ganti",
+      "policyReplaceConfirmOpt": "Ganti (minta konfirmasi)",
+      "policySkip": "Lewati",
+      "policySkipDuplicates": "Lewati duplikat",
+      "policySkipIfPresent": "Lewati jika ada",
+      "preparingPayload": "Menyiapkan payload papan klip...",
+      "privateClipboard": "Papan klip privat",
+      "readAgainBtn": "Baca Lagi",
+      "readDeviceBtn": "Baca Papan Klip Perangkat",
+      "readDeviceReadyDesc": "Klik \"Baca Papan Klip Perangkat\" di atas untuk memeriksa dan mengimpor secara selektif teks, tautan, atau gambar yang disalin di perangkat ini.",
+      "readingBtn": "Membaca...",
+      "readingDevice": "Membaca item saat ini dari papan klip perangkat Anda...",
+      "readyTitle": "Siap kapan saja Anda siap",
+      "recentHint": "Menampilkan papan klip yang pernah dibuka dari riwayat lokal. Tidak ada yang diambil di latar belakang — klik ID papan klip mana saja untuk memuatnya sesuai permintaan.",
+      "recentLabel": "Terbaru:",
+      "reEncryptingText": "Mengenkripsi ulang teks...",
+      "reloadContentsBtn": "Muat Ulang Konten",
+      "remainingStorageTooltip": "Sisa penyimpanan papan klip",
+      "remoteEmptyDesc": "Tidak ada catatan teks, gambar, atau file yang dapat diimpor ditemukan di #{{code}}.",
+      "remoteEmptyTitle": "Papan klip jarak jauh kosong",
+      "remoteExportFailed": "Ekspor ke papan klip tujuan gagal.",
+      "remoteExportSummary": "Dikirim ke papan klip #{{code}}: {{ok}} diekspor, {{skip}} dilewati, {{fail}} gagal.",
+      "remoteImportCompleteTitle": "Impor jarak jauh selesai",
+      "remoteImportSummary": "Diimpor {{ok}}, dilewati {{skip}}, gagal {{fail}}.",
+      "remoteTransferFailed": "Transfer jarak jauh gagal. Anda dapat mencoba ulang item yang gagal.",
+      "removeFromRecentAria": "Hapus dari daftar terbaru",
+      "requestingAccess": "Meminta akses papan klip peramban untuk konten saat ini...",
+      "retryFailedCount": "Coba Ulang yang Gagal ({{count}})",
+      "roomPinPlaceholder": "PIN Ruang",
+      "sameExportTarget": "Papan klip sumber dan tujuan tidak boleh sama.",
+      "sameSourceTargetError": "Itu adalah papan klip yang sedang terbuka. Masukkan ID papan klip lain untuk mengimpor.",
+      "saveBeforeExporting": "Simpan konten papan klip Anda saat ini terlebih dahulu sebelum mengekspor ke papan klip lain.",
+      "searchFailed": "Tidak dapat mencari papan klip saat ini.",
+      "searchingBtn": "Mencari...",
+      "searchMetadataBtn": "Cari Metadata",
+      "searchMetadataHint": "Pencarian hanya mengambil metadata papan klip. Konten tidak pernah disinkronkan sampai Anda secara eksplisit memilih untuk memuatnya.",
+      "searchPlaceholder": "Masukkan ID atau kode papan klip (mis. ab12c)",
+      "selectAllSupported": "Pilih semua yang didukung",
+      "selectDestinationFirst": "Cari dan pilih papan klip tujuan terlebih dahulu.",
+      "selectedSize": "{{size}} dipilih",
+      "selectOneExport": "Pilih setidaknya satu item untuk diekspor.",
+      "sendingToDest": "Mengirim ke papan klip tujuan...",
+      "sendToDestinationBtn": "Kirim ke Tujuan",
+      "sharedByCode": "Dibagikan dengan kode",
+      "skippedDuplicateFile": "Melewati file duplikat yang cocok dengan \"{{name}}\".",
+      "skippedDuplicateName": "Melewati duplikat \"{{name}}\".",
+      "skippedExistingText": "Dilewati karena teks papan klip sudah ada.",
+      "skippedPart": ", {{count}} dilewati",
+      "sourceDevice": "Papan Klip Perangkat",
+      "sourceEmpty": "Kosong",
+      "sourceFiles": "File",
+      "sourceMixed": "Campuran",
+      "sourceRecent": "Baru Saja Digunakan",
+      "sourceSearch": "Cari Papan Klip Lain",
+      "sourceText": "Teks",
+      "statusActive": "Aktif",
+      "statusDisconnected": "Terputus",
+      "statusExpired": "Kedaluwarsa",
+      "statusFailed": "Gagal",
+      "statusImported": "Diimpor",
+      "statusImporting": "Mengimpor...",
+      "statusNotFound": "Tidak Ditemukan",
+      "statusPinRequired": "Perlu PIN",
+      "statusSkipped": "Dilewati",
+      "statusUnauthorized": "Tidak Sah",
+      "step1SelectItems": "1. Pilih Item ({{selected}} / {{total}})",
+      "step2ChooseDest": "2. Pilih Tujuan",
+      "tabExport": "Ekspor",
+      "tabImport": "Impor",
+      "targetCodeHeading": "Target #{{code}}",
+      "textContentName": "Konten Teks Papan Klip",
+      "textExceeds50Mb": "Teks melebihi batas 50 MB.",
+      "textImportedSaved": "Teks diimpor dan disimpan.",
+      "textNoteName": "Catatan Teks Papan Klip",
+      "title": "Impor & Ekspor Papan Klip",
+      "transferInProgressSubtitle": "Harap tunggu hingga item aktif selesai.",
+      "transferInProgressTitle": "Transfer sedang berlangsung",
+      "transferringCas": "Mentransfer melalui CAS...",
+      "tryReadingAgain": "Coba Baca Lagi",
+      "unavailableDeviceClipboard": "Tidak tersedia untuk salinan papan klip OS langsung (gunakan Unduh atau Papan Klip Lain)",
+      "validatingUploading": "Memvalidasi & mengunggah...",
+      "verifyClipboardFailed": "Gagal memverifikasi papan klip \"{{code}}\".",
+      "visibilityPrivateSignedIn": "Privat (Khusus Pemilik yang Masuk)",
+      "writeDeviceFailed": "Gagal menulis ke papan klip perangkat Anda.",
+      "wrongPassphrase": "Dienkripsi dengan frasa sandi berbeda. Masukkan kunci E2EE di atas dan muat ulang.",
+      "importedCountPlural_one": "Mengimpor {{count}} item",
+      "importedCountPlural_other": "Mengimpor {{count}} item",
+      "itemsWithSizePlural_one": "{{count}} item ({{size}})",
+      "itemsWithSizePlural_other": "{{count}} item ({{size}})",
+      "savedItemsPlural_one": "{{count}} item tersimpan",
+      "savedItemsPlural_other": "{{count}} item tersimpan",
+      "downloadedZipPlural_one": "Mengunduh arsip ZIP dengan {{count}} item.",
+      "downloadedZipPlural_other": "Mengunduh arsip ZIP dengan {{count}} item.",
+      "downloadedDecryptedZipPlural_one": "Mengunduh ZIP terdekripsi dengan {{count}} item.",
+      "downloadedDecryptedZipPlural_other": "Mengunduh ZIP terdekripsi dengan {{count}} item."
+    },
+    "relative": {
+      "justNow": "baru saja"
+    },
+    "settingsModal": {
+      "accessDesc": "Atur judul opsional, cakupan visibilitas, atau PIN akses untuk #{{code}}.",
+      "accessForbidden": "Masuk atau gunakan sesi pemilik untuk mengubah visibilitas atau PIN.",
+      "accessSaved": "Pengaturan akses papan klip disimpan.",
+      "accessTitle": "Akses & Kepemilikan Papan Klip",
+      "accessUpdateFailed": "Tidak dapat memperbarui pengaturan papan klip.",
+      "clearPin": "Hapus PIN",
+      "pinPlaceholder": "PIN Baru (opsional)",
+      "retention10Days": "10 Hari",
+      "retention20Days": "20 Hari",
+      "retention7Days": "7 Hari",
+      "retentionDesc": "Bersihkan otomatis konten dan file papan klip yang kedaluwarsa.",
+      "retentionTitle": "Retensi Hapus Otomatis",
+      "saveAccess": "Simpan Akses",
+      "titlePlaceholder": "Judul papan klip opsional",
+      "visibilityPrivate": "Privat (Khusus Pemilik)",
+      "visibilityPublic": "Publik dengan Kode"
+    },
+    "switching": {
+      "openingPrefix": "Membuka papan klip",
+      "title": "Menyambungkan ke Papan Klip"
+    },
+    "textTab": {
+      "clearAria": "Bersihkan teks",
+      "clearTooltip": "Bersihkan teks (dengan urungkan)",
+      "copiedExclaim": "Disalin!",
+      "copyAllAria": "Salin semua teks",
+      "copyAllTooltip": "Salin semua teks ke papan klip",
+      "discard": "Buang",
+      "discardTooltip": "Buang perubahan belum disimpan dan kembali ke versi terakhir disimpan",
+      "importExportAria": "Impor atau ekspor papan klip",
+      "importExportLabel": "Impor / Ekspor",
+      "importExportTooltip": "Impor atau ekspor konten papan klip",
+      "localEditsBadge": "Suntingan Lokal Anda (Belum Disimpan)",
+      "refreshTooltip": "Segarkan dari server",
+      "revisions": "Revisi",
+      "revisionsAria": "Lihat revisi",
+      "revisionsTooltip": "Lihat revisi versi & pulihkan perubahan sebelumnya",
+      "saveChangesAria": "Simpan perubahan",
+      "saveChangesTooltip": "Simpan perubahan",
+      "saveFailedRetryTooltip": "Gagal menyimpan: klik untuk coba lagi",
+      "serverVersionBadge": "Versi Terkonfirmasi Server",
+      "wrap": "Bungkus",
+      "wrapDisabledTooltip": "Bungkus kata dinonaktifkan (klik untuk mengaktifkan)",
+      "wrapEnabledTooltip": "Bungkus kata diaktifkan (klik untuk menonaktifkan)",
+      "wrapToggleAria": "Alihkan bungkus kata"
+    },
+    "toasts": {
+      "changesDiscarded": "Perubahan dibuang",
+      "fileUploaded": "File berhasil diunggah",
+      "folderEmpty": "Folder \"{{name}}\" kosong",
+      "idTaken": "ID Papan Klip \"{{id}}\" sudah dipakai. Pilih yang unik.",
+      "idUpdated": "ID Papan Klip diperbarui menjadi \"{{id}}\"",
+      "idUpdateFailed": "Gagal memperbarui ID papan klip",
+      "invalidIdRange": "ID harus 3-16 huruf, angka, atau tanda hubung",
+      "pasteDirectHint": "Gunakan Ctrl+V / Cmd+V untuk menempelkan teks secara langsung.",
+      "pastedText": "Teks ditempel dari papan klip",
+      "pasteShortcutHint": "Tekan Ctrl+V atau Cmd+V untuk menempel ke papan klip ini.",
+      "removedHistory": "\"{{code}}\" dihapus dari riwayat",
+      "renamedByDevice": "Papan klip diganti namanya menjadi \"{{code}}\" oleh perangkat lain",
+      "renameDenied": "Izin ditolak untuk mengganti nama papan klip ini",
+      "reselectUpload": "Silakan pilih kembali file untuk melanjutkan pengunggahan",
+      "restoreFailed": "Gagal memulihkan versi",
+      "systemEmpty": "Papan klip sistem kosong",
+      "undo": "Urungkan",
+      "updatedToServer": "Diperbarui ke versi server",
+      "zipFailed": "Gagal memampatkan folder \"{{name}}\": {{error}}",
+      "zippingFolderPlural_one": "Mengonversi folder \"{{name}}\" ke zip ({{count}} file)...",
+      "zippingFolderPlural_other": "Mengonversi folder \"{{name}}\" ke zip ({{count}} file)...",
+      "itemsDeletedPlural_one": "{{count}} item dihapus",
+      "itemsDeletedPlural_other": "{{count}} item dihapus"
+    },
+    "upload": {
+      "interrupted": "Terputus",
+      "resume": "Lanjutkan",
+      "resumeTooltip": "Lanjutkan Unggahan"
+    }
+  },
+  "timezone": {
+    "announce": {
+      "addedClock": "{{city}} ditambahkan ke Jam Dunia.",
+      "addedTarget": "{{city}} ditambahkan ke zona target.",
+      "applied": "Diterapkan: {{summary}}",
+      "copiedAll": "{{count}} waktu yang dikonversi disalin ke papan klip.",
+      "copiedLink": "Tautan yang dapat dibagikan disalin ke papan klip.",
+      "copiedZone": "Waktu {{city}} disalin ke papan klip.",
+      "removedClock": "{{city}} dihapus dari Jam Dunia.",
+      "removedZone": "{{city}} dihapus.",
+      "resetNow": "Tanggal dan waktu diatur ulang ke saat ini.",
+      "swappedZones": "{{from}} dan {{to}} ditukar dengan tetap mempertahankan {{date}}."
+    },
+    "common": {
+      "addZone": "Tambah zona",
+      "clear": "Bersihkan",
+      "copied": "Disalin",
+      "copy": "Salin",
+      "date": "Tanggal",
+      "dst": "DST",
+      "dstActive": "Waktu Musim Panas aktif",
+      "removeCity": "Hapus {{city}}",
+      "time": "Waktu",
+      "yourZone": "Zona Anda",
+      "durH": "{{hours}}j",
+      "durHm": "{{hours}}j {{mins}}m",
+      "durM": "{{mins}}m",
+      "offsetH": "{{sign}}{{hours}}j",
+      "offsetHm": "{{sign}}{{hours}}j {{mins}}m",
+      "offsetM": "{{sign}}{{mins}}m"
+    },
+    "convert": {
+      "addTargetToSwap": "Tambahkan zona target untuk ditukar",
+      "addTokyo": "Tambah Tokyo",
+      "addZoneAria": "Tambah zona waktu target",
+      "addZoneTooltip": "Tambah zona waktu target lainnya",
+      "clearQuickInput": "Hapus input cepat",
+      "clearTooltip": "Hapus input tanggal dan waktu",
+      "convertedCardAria": "Waktu dikonversi {{city}}",
+      "copiedAll": "Semua disalin",
+      "copyAll": "Salin semua",
+      "copyAllTooltip": "Salin semua waktu yang dikonversi",
+      "copyFormattedTooltip": "Salin waktu terformat",
+      "copyResultAria": "Salin hasil {{city}}",
+      "dstActiveSelectedDate": "Waktu Musim Panas aktif pada tanggal yang dipilih",
+      "dstNoticeTitle": "Pemberitahuan transisi DST",
+      "enterValidPrompt": "Masukkan tanggal dan waktu sumber yang valid untuk melihat hasil konversi.",
+      "from": "Dari",
+      "fromSourceLabel": "Dari sumber: {{diff}}",
+      "fromYouLabel": "Dari Anda: {{diff}}",
+      "hint": "Pilih tanggal sumber, waktu, dan zona untuk dikonversi ke beberapa zona waktu IANA dengan DST otomatis.",
+      "invalidInputTitle": "Input tidak valid",
+      "liveLabel": "Langsung: {{time}}",
+      "liveNow": "Langsung sekarang",
+      "noTargetsDesc": "Tambahkan kota atau zona IANA untuk melihat waktu yang dikonversi.",
+      "noTargetsTitle": "Tidak ada zona waktu target",
+      "parse": "Urai",
+      "parseTooltip": "Urai ekspresi menjadi tanggal, waktu, dan zona",
+      "quickInputAria": "Ekspresi waktu bahasa alami",
+      "quickInputPlaceholder": "Input cepat: mis. 3pm tomorrow in Tokyo atau 10:30 am IST to London",
+      "shortcutsShort": "Pintasan: 1–3 · S · N · T · L",
+      "shortcutsTooltip": "Pintasan keyboard: 1–3 ganti tab, S tukar zona, N waktu sekarang, T ubah 12j/24j, L salin tautan",
+      "sourceDateAria": "Tanggal sumber",
+      "sourceTimeAria": "Waktu sumber",
+      "sourceZoneLabel": "Zona waktu sumber",
+      "sourceZoneTooltip": "Cari dan ubah zona waktu sumber",
+      "swap": "Tukar",
+      "swapCityTooltip": "Tukar {{city}} dengan sumber",
+      "swapTooltip": "Tukar zona sumber dan zona target pertama",
+      "to": "Ke",
+      "useCurrentTime": "Gunakan waktu saat ini",
+      "useCurrentTimeTooltip": "Atur tanggal dan waktu menjadi sekarang di {{city}}",
+      "daysMinus": "-{{count}}h",
+      "daysPlus": "+{{count}}h",
+      "nextDay": "Hari berikutnya",
+      "prevDay": "Hari sebelumnya",
+      "sameAsSource": "Sama dengan sumber",
+      "sameDay": "Hari yang sama"
+    },
+    "errors": {
+      "dateFormat": "Tanggal harus dalam format YYYY-MM-DD.",
+      "dateNotExist": "Tanggal kalender {{date}} tidak ada.",
+      "dateRange": "Tanggal berada di luar rentang kalender yang valid.",
+      "dstRepeated": "{{time}} terjadi dua kali di {{city}} (DST mundur: {{firstAbbr}} / {{secondAbbr}}). Menampilkan kemunculan pertama ({{firstAbbr}}).",
+      "dstSkipped": "{{time}} tidak ada di {{city}} (jam dimajukan {{gapMinutes}} menit). Disesuaikan ke {{adjusted}} {{abbr}}.",
+      "enterMeetingDate": "Masukkan tanggal rapat yang valid.",
+      "enterValidDate": "Masukkan tanggal yang valid (YYYY-MM-DD).",
+      "enterValidTime": "Masukkan waktu yang valid (HH:MM).",
+      "invalidDateTime": "Tanggal atau waktu tidak valid.",
+      "nlEmpty": "Ketik frasa seperti \"3pm tomorrow in Tokyo\".",
+      "nlIncludeTime": "Sertakan waktu seperti \"3pm\", \"10:30 am\", \"15:00\", atau \"noon\".",
+      "nlRange12h": "Waktu di luar rentang 12 jam yang valid.",
+      "nlRange24h": "Waktu di luar rentang 24 jam yang valid.",
+      "nlUnknownPhrase": "Tidak dapat memahami \"{{phrase}}\". Coba \"3pm tomorrow in Tokyo\".",
+      "nlZoneNotFound": "Tidak dapat menemukan zona waktu \"{{zone}}\".",
+      "parseFailed": "Tidak dapat mengurai ekspresi.",
+      "timeFormat": "Waktu harus dalam format HH:MM.",
+      "timeRange": "Waktu harus antara 00:00 dan 23:59.",
+      "unknownBaseZone": "Zona waktu dasar \"{{zone}}\" tidak dikenal.",
+      "unknownZone": "Zona waktu \"{{zone}}\" tidak dikenal."
+    },
+    "header": {
+      "format12hTooltip": "Jam 12-jam (Pintasan: T)",
+      "format24hTooltip": "Jam 24-jam (Pintasan: T)",
+      "localTooltip": "Zona waktu sistem Anda yang terdeteksi: {{zone}}",
+      "timeFormatAria": "Format waktu",
+      "youLabel": "Anda: {{city}}"
+    },
+    "planner": {
+      "addZoneAria": "Tambah zona waktu peserta",
+      "addZoneTooltip": "Tambahkan zona waktu peserta",
+      "availableSlots": "Slot tumpang tindih tersedia",
+      "bestOverlap": "Tumpang tindih terbaik",
+      "bestOverlapRegionAria": "Slot rapat tumpang tindih terbaik",
+      "bestPartial": "Kecocokan sebagian terbaik: {{available}} dari {{total}} zona tersedia dari {{range}} ({{city}}).",
+      "copyBestTooltip": "Salin ringkasan slot rapat terbaik",
+      "copySlotAria": "Salin slot {{range}}",
+      "copySlotTooltip": "Salin waktu slot",
+      "currentTime": "Waktu saat ini",
+      "emptyDesc": "Tambahkan setidaknya dua zona waktu untuk membandingkan jam kerja.",
+      "emptyTitle": "Tidak ada zona di perencana",
+      "end": "Selesai",
+      "endHourAria": "Jam selesai {{city}}",
+      "exportBestAria": "Ekspor slot rapat terbaik sebagai file kalender .ics",
+      "exportBestTooltip": "Ekspor slot rapat ini sebagai file kalender .ics",
+      "exportIcs": "Ekspor .ics",
+      "exportIcsAria": "Ekspor slot {{range}} sebagai .ics",
+      "exportIcsTooltip": "Ekspor slot sebagai file kalender .ics",
+      "hint": "Atur jam kerja untuk setiap zona guna menyoroti waktu rapat yang tumpang tindih.",
+      "icsCopyHeader": "Slot Rapat ({{date}} · {{duration}})",
+      "icsTitle": "Rapat Tim (Perencana Zona Waktu Acklet)",
+      "invalidDateTitle": "Tanggal rapat tidak valid",
+      "legendAria": "Legenda lini masa",
+      "loadSampleTeam": "Muat tim contoh (NY, London, Berlin)",
+      "longest": "Terpanjang",
+      "meetingDateAria": "Tanggal rapat",
+      "needMoreDesc": "Pilih setidaknya dua zona untuk menemukan waktu rapat yang tumpang tindih.",
+      "needMoreTitle": "Tambah satu zona lagi",
+      "noOverlapTitle": "Tidak ada tumpang tindih ditemukan. Coba jam yang lebih lebar atau lebih sedikit zona.",
+      "overlap": "Tumpang tindih",
+      "overlapTip": "Tumpang tindih ({{city}}): {{start}} – {{end}} ({{duration}})",
+      "start": "Mulai",
+      "startHourAria": "Jam mulai {{city}}",
+      "timelineTitle": "Lini masa tumpang tindih 24 jam ({{city}})",
+      "timelineZone": "Zona lini masa",
+      "timelineZoneAria": "Zona waktu referensi lini masa",
+      "workingHours": "Jam kerja",
+      "zoneLabel": "Zona"
+    },
+    "tabs": {
+      "convert": "Konversi",
+      "convertTooltip": "Konversi tanggal dan waktu lintas zona",
+      "meetingPlanner": "Perencana Rapat",
+      "meetingPlannerTooltip": "Temukan jam rapat yang tumpang tindih lintas zona",
+      "viewsAria": "Tampilan zona waktu",
+      "worldClock": "Jam Dunia",
+      "worldClockTooltip": "Jam dunia langsung dengan indikator siang/malam"
+    },
+    "worldClock": {
+      "addClock": "Tambah jam",
+      "addClockTooltip": "Tambahkan kota atau zona waktu IANA",
+      "addZoneAria": "Tambahkan zona ke Jam Dunia",
+      "addZoneTooltip": "Tambahkan kota atau zona IANA ke Jam Dunia",
+      "cardAria": "Jam langsung {{city}}",
+      "currentLocalTime": "Waktu lokal saat ini ({{time}})",
+      "day": "Siang",
+      "daylight24h": "24j siang hari",
+      "daylightSr": "Progres siang hari: Terbit {{sunrise}}, Terbenam {{sunset}}",
+      "daytimeTooltip": "Siang hari (06:00–17:59 lokal)",
+      "emptyDesc": "Tambahkan zona waktu untuk mengikuti waktu lokal langsungnya.",
+      "emptyTitle": "Belum ada jam ditambahkan",
+      "hint": "Pantau waktu lokal langsung, status siang atau malam, dan selisih UTC di zona tersimpan Anda.",
+      "midnightSun": "Matahari tengah malam",
+      "moveEarlier": "Geser {{city}} lebih awal",
+      "moveLater": "Geser {{city}} lebih akhir",
+      "night": "Malam",
+      "nighttimeTooltip": "Malam hari (18:00–05:59 lokal)",
+      "noSunset": "Tanpa matahari terbenam",
+      "polarNight": "Malam kutub",
+      "sunriseLabel": "Terbit {{time}}",
+      "sunsetLabel": "Terbenam {{time}}"
+    },
+    "picker": {
+      "addDefault": "Tambah",
+      "noMatchingOptions": "Tidak ada opsi yang cocok",
+      "resetSearch": "Atur ulang pencarian",
+      "searchDefault": "Cari...",
+      "searchPlaceholder": "Kota, zona, atau kode (mis. Tokyo, IST)...",
+      "selectDefault": "Pilih..."
+    }
+  },
+  "tools": {
+    "timezone-converter": {
+      "name": "Pengonversi Zona Waktu",
+      "shortDescription": "Konversi tanggal dan waktu di seluruh zona waktu IANA dengan kesadaran DST dan jam lokal langsung.",
+      "hubDescription": "Konversi waktu lintas zona waktu IANA dengan DST dan jam langsung.",
+      "description": "Konversi tanggal dan waktu antar zona waktu IANA global tanpa menghitung selisih secara manual. Cari menurut kota, nama zona, atau singkatan, bandingkan beberapa target sekaligus, alihkan format 12j/24j, dan tangani transisi DST, batas tanggal, dan zona setengah jam/45 menit dengan andal.",
+      "about": "Pengonversi Zona Waktu memungkinkan Anda mengonversi tanggal dan waktu apa pun di seluruh zona waktu IANA global dengan penanganan Waktu Musim Panas (DST) yang akurat, perbandingan multi-zona, dan jam lokal langsung — dihitung 100% secara lokal di peramban Anda.",
+      "features": [
+        "Pemilih zona waktu IANA yang dapat dicari yang mendukung kota, ID zona, dan singkatan",
+        "Konversi satu tanggal & waktu sumber ke beberapa zona target secara bersamaan",
+        "Tukar sekali klik antara zona waktu sumber dan target sambil mempertahankan tanggal",
+        "Penanganan Waktu Musim Panas (DST) otomatis dan deteksi transisi",
+        "Pengalih format tampilan 12 jam dan 24 jam",
+        "Tampilan waktu lokal langsung dan selisihnya dari zona waktu Anda sendiri"
+      ],
+      "howTo": [
+        "Pilih zona waktu sumber, tanggal, dan waktu Anda.",
+        "Tambahkan satu atau lebih zona waktu target untuk dibandingkan.",
+        "Tinjau waktu yang dikonversi, selisih UTC, perubahan hari, dan selisih dari zona lokal Anda.",
+        "Salin hasil konversi apa pun ke papan klip Anda dengan satu klik."
+      ],
+      "faqs": [
+        {
+          "id": "faq-dst",
+          "question": "Bagaimana cara kerja Waktu Musim Panas (DST)?",
+          "answer": "Semua konversi mengevaluasi tanggal dan waktu yang tepat berdasarkan basis data zona waktu IANA peramban, secara otomatis menyesuaikan selisih untuk transisi DST dan menandai jam yang terlewati atau berulang."
+        },
+        {
+          "id": "faq-privacy",
+          "question": "Apakah alat ini mengirim data ke server?",
+          "answer": "Tidak. Setiap pencarian dan konversi zona waktu berjalan secara lokal di memori peramban Anda."
+        }
+      ]
+    },
+    "clipboard": {
+      "name": "Papan Klip Online",
+      "shortDescription": "Bagikan teks, tautan, gambar, dan file di antara dua perangkat apa pun dengan kode 5 digit.",
+      "hubDescription": "Bagikan teks, tautan, gambar, dan file antar perangkat dengan kode 5 digit.",
+      "description": "Papan Klip Online adalah alat gratis untuk memindahkan konten dari satu perangkat ke perangkat lain tanpa email, kabel, atau aplikasi perpesanan. Tempelkan teks atau tautan, atau tambahkan gambar dan file, dan Anda mendapatkan kode 5 digit. Masukkan kode itu di ponsel, tablet, atau komputer lain dan semua yang Anda bagikan langsung muncul.\n\nAlat ini berfungsi di peramban modern mana pun dan tidak memerlukan akun. Item bersama disimpan di server kami hanya agar perangkat penerima dapat mengambilnya, dan dihapus otomatis setelah 7 hari. Anda juga dapat menghapus item sendiri kapan saja.\n\nGunakan untuk mengirim tautan dari laptop ke ponsel, memindahkan foto ke komputer tanpa kabel, atau menyerahkan dokumen ke rekan kerja di jaringan berbeda. Setiap file dapat berukuran hingga 200 MB.",
+      "about": "Papan Klip Online adalah ruang kerja privat yang ringan untuk memindahkan cuplikan teks, tautan, gambar, dan file antar dua perangkat dalam hitungan detik. Tidak ada akun untuk dibuat, tidak ada aplikasi untuk dipasang, dan nol pelacakan atau iklan.\n\nMemasukkan kode 5 digit cepat akan memasangkan perangkat Anda lintas jaringan. Konten tetap di memori dan penyimpanan sementara hanya hingga terkirim atau kedaluwarsa, menjaga data Anda tetap rahasia.",
+      "features": [
+        "Berjalan di peramban Anda",
+        "Tanpa daftar atau registrasi",
+        "Tanpa pelacakan & tanpa iklan",
+        "Kode sinkronisasi 5 digit instan",
+        "Hingga 200 MB per file",
+        "Penghapusan otomatis"
+      ],
+      "howTo": [
+        "Tempel cuplikan teks, tautan, atau jatuhkan file ke tab Kirim.",
+        "Kode pemasangan 5 digit yang aman dibuat secara instan.",
+        "Buka Papan Klip Online di perangkat penerima Anda dan pilih Terima.",
+        "Masukkan kode 5 digit untuk mempratinjau dan mengunduh item Anda segera."
+      ],
+      "faqs": [
+        {
+          "id": "faq-free",
+          "question": "Apakah Papan Klip Online sepenuhnya gratis?",
+          "answer": "Ya. Papan Klip Online sepenuhnya gratis tanpa paywall tersembunyi, tingkatan langganan, atau batas penggunaan."
+        },
+        {
+          "id": "faq-privacy",
+          "question": "Apakah Anda mengumpulkan data pribadi atau menampilkan iklan?",
+          "answer": "Tidak. Acklet memegang janji privasi yang ketat: tanpa iklan, tanpa skrip pelacakan, dan tanpa pengumpulan data pribadi. Anda tidak pernah perlu memberikan alamat email atau mendaftar."
+        },
+        {
+          "id": "faq-max-size",
+          "question": "Berapa ukuran file maksimum yang didukung?",
+          "answer": "Anda dapat mentransfer file hingga 200 MB masing-masing. Pengunggahan menggunakan pemotongan yang dapat dilanjutkan sehingga transfer tetap andal bahkan pada koneksi yang tidak stabil."
+        },
+        {
+          "id": "faq-retention",
+          "question": "Berapa lama konten yang dibagikan tetap tersedia?",
+          "answer": "Konten disimpan sementara untuk transfer dan dibersihkan otomatis setelah 7 hari (atau lebih cepat jika dihapus manual oleh pengirim)."
+        },
+        {
+          "id": "faq-devices",
+          "question": "Perangkat dan peramban apa saja yang didukung?",
+          "answer": "Papan Klip Online berjalan langsung di peramban web modern mana pun di macOS, Windows, Linux, iOS, dan Android tanpa perlu memasang aplikasi apa pun."
+        }
+      ]
+    },
+    "qr-generator": {
+      "name": "Generator Kode QR",
+      "shortDescription": "Buat, sesuaikan, dan unduh kode QR resolusi tinggi secara lokal di peramban Anda.",
+      "hubDescription": "Buat, sesuaikan, dan unduh kode QR resolusi tinggi secara lokal.",
+      "description": "Buat kode QR untuk situs web, teks biasa, pesan email, dan nomor telepon. Sesuaikan koreksi kesalahan dan ukuran, uji kontras warna, pratinjau secara real time, dan unduh file PNG tajam tanpa mengirim data ke server jarak jauh.",
+      "about": "Generator QR adalah utilitas ringan yang mengutamakan privasi untuk membuat dan menyesuaikan kode QR untuk teks, URL, alamat email, dan nomor telepon. Semuanya dihitung 100% di sisi klien tanpa telemetri.",
+      "features": [
+        "Diproses secara lokal di peramban Anda — nol pelacakan",
+        "Mendukung Teks, URL, email mailto:, dan nomor telepon tel:",
+        "Pratinjau real-time instan pada setiap ketikan tombol",
+        "Unduhan PNG resolusi tinggi satu klik",
+        "Dukungan tema ganda yang bersih (Gelap & Terang)"
+      ],
+      "howTo": [
+        "Pilih jenis konten Anda: Teks, URL, Email, atau Telepon.",
+        "Masukkan teks atau tautan Anda ke bidang input.",
+        "Periksa pratinjau kode QR langsung di sebelah kanan.",
+        "Klik Unduh PNG untuk langsung menyimpan kode Anda."
+      ],
+      "faqs": [
+        {
+          "id": "faq-privacy",
+          "question": "Apakah Generator QR ini mengirim data saya ke server?",
+          "answer": "Tidak. Seluruh proses pembuatan QR terjadi 100% di sisi klien di peramban Anda. Tidak ada teks, tautan, email, atau nomor telepon yang pernah meninggalkan perangkat Anda."
+        },
+        {
+          "id": "faq-formats",
+          "question": "Jenis konten apa saja yang didukung?",
+          "answer": "Anda dapat membuat kode QR untuk teks biasa, URL situs web, alamat email RFC 5322 (mailto:), dan nomor telepon internasional (tel:)."
+        },
+        {
+          "id": "faq-commercial",
+          "question": "Bisakah saya menggunakan kode QR yang dihasilkan untuk proyek komersial dan cetak?",
+          "answer": "Ya! Kode QR yang dihasilkan sepenuhnya gratis dan bebas digunakan untuk keperluan pribadi atau komersial."
+        }
+      ]
+    },
+    "barcode-generator": {
+      "name": "Generator Kode Batang",
+      "shortDescription": "Hasilkan kode batang 1D dan 2D sesuai standar secara lokal di peramban Anda dengan ekspor vektor.",
+      "hubDescription": "Hasilkan kode batang 1D dan 2D sesuai standar secara lokal di peramban Anda.",
+      "description": "Buat kode batang ritel, logistik, dan industri yang sesuai standar. Hitung digit pemeriksa secara otomatis, sesuaikan dimensi, warna, dan teks terbaca manusia, dan ekspor file PNG, SVG, atau PDF tajam sepenuhnya di peramban.",
+      "about": "Kode batang adalah representasi optik data yang dapat dibaca mesin dalam garis paralel atau matriks dua dimensi. Generator ini mendukung simbologi ritel, industri, dan logistik standar termasuk Code 128, EAN-13, UPC-A, UPC-E, EAN-8, ISBN-13, Code 39, Code 93, ITF-14, Interleaved 2 of 5, dan Codabar, serta kode batang sementara yang dapat kedaluwarsa.\n\nKode batang standar dan file batch diproses 100% di memori peramban Anda: tidak ada data yang keluar dari perangkat Anda. Kode batang sementara menyimpan detail verifikasi secara terenkripsi di server Acklet hingga waktu kedaluwarsanya, lalu dihapus secara permanen.",
+      "features": [
+        "Mendukung 11 simbologi standar ritel, logistik, dan industri",
+        "Perhitungan GS1 modulo-10 dan digit pemeriksa otomatis dengan validasi",
+        "Penentuan ukuran berbasis standar dengan kontrol milimeter, inci, dan pembesaran",
+        "Warna batang dan latar belakang yang dapat disesuaikan dengan validasi kontras bawaan",
+        "Pemformatan teks terbaca manusia, kontrol font, dan pengelompokan digit standar",
+        "SVG lossless, PNG 300 DPI, ekspor PDF vektor, dan salin gambar ke papan klip",
+        "Riwayat lokal dengan pemanggilan cepat dan tautan parameter yang dapat dibagikan",
+        "Nol perjalanan server, nol telemetri, dan privasi siap offline 100%"
+      ],
+      "howTo": [
+        "Pilih simbologi target Anda dari pemilih format yang dikelompokkan.",
+        "Masukkan nilai data atau kode numerik Anda di bidang nilai.",
+        "Sesuaikan ukuran, warna, zona tenang, atau opsi teks di tab penyesuaian.",
+        "Unduh kode batang Anda sebagai PNG, SVG vektor, atau PDF siap cetak."
+      ],
+      "faqs": [
+        {
+          "id": "faq-format-choice",
+          "question": "Format mana yang sebaiknya saya gunakan?",
+          "answer": "Untuk produk ritel konsumen yang dijual di Amerika Utara, gunakan UPC-A. Untuk barang ritel yang dijual di Eropa dan internasional, gunakan EAN-13. Untuk buku, gunakan ISBN-13. Untuk karton pengiriman dan kemasan logistik, gunakan ITF-14 atau Code 128. Untuk inventaris umum, pelacakan internal, dan data alfanumerik, gunakan Code 128."
+        },
+        {
+          "id": "faq-ean-vs-upc",
+          "question": "Apa perbedaan antara EAN-13 dan UPC-A?",
+          "answer": "UPC-A terdiri dari 12 digit angka dan terutama digunakan di Amerika Serikat dan Kanada. EAN-13 terdiri dari 13 digit angka dan merupakan standar ritel global. Kode batang UPC-A secara fungsional setara dengan kode batang EAN-13 dengan awalan nol di depan."
+        },
+        {
+          "id": "faq-gs1-prefix",
+          "question": "Apakah saya perlu mendaftarkan nomor untuk produk yang dijual di toko?",
+          "answer": "Ya. Jika Anda berencana menjual barang dagangan fisik melalui peritel komersial atau supermarket, Anda harus memperoleh prefiks perusahaan GS1 resmi dari GS1 (gs1.org). Untuk pelacakan internal, inventaris gudang tertutup, atau kartu anggota, Anda dapat menggunakan urutan penomoran valid mana pun tanpa registrasi."
+        },
+        {
+          "id": "faq-check-digit",
+          "question": "Apa itu digit pemeriksa?",
+          "answer": "Digit pemeriksa adalah digit terakhir dalam nomor kode batang yang dihitung dari rumus aritmetika (seperti GS1 modulo 10) yang diterapkan pada digit sebelumnya. Ini mencegah pemindai salah membaca kode batang yang rusak atau tidak lengkap dengan memvalidasi integritas matematisnya."
+        },
+        {
+          "id": "faq-scanning-issues",
+          "question": "Mengapa kode batang saya tidak terbaca?",
+          "answer": "Penyebab umumnya meliputi margin zona tenang di sekitar batang yang tidak memadai, kontras warna yang buruk (seperti batang terang pada latar gelap), pencetakan di bawah ukuran fisik minimum yang disarankan, atau memasukkan karakter yang tidak valid untuk simbologi yang dipilih."
+        },
+        {
+          "id": "faq-print-size",
+          "question": "Berapa ukuran yang harus saya cetak?",
+          "answer": "Untuk kode batang ritel EAN-13 dan UPC-A, lebar standar nominal 100% kira-kira 37,29 mm (1,47 inci) dengan tinggi 25,93 mm (1,02 inci). Spesifikasi GS1 mengizinkan pembesaran antara 80% dan 200%. Untuk label pengiriman, dimensi yang lebih besar memastikan pemindaian andal dari jarak lebih jauh."
+        },
+        {
+          "id": "faq-colors",
+          "question": "Bisakah saya menggunakan warna?",
+          "answer": "Sebagian besar pemindai kode batang optik menggunakan laser cahaya merah atau sensor iluminasi merah. Batang gelap (hitam, biru tua, hijau tua) pada latar terang (putih, kuning pucat) terpindai dengan andal. Jangan pernah menggunakan batang merah atau oranye, dan hindari batang terang pada latar belakang gelap."
+        },
+        {
+          "id": "faq-bulk",
+          "question": "Bisakah saya membuat banyak sekaligus?",
+          "answer": "Fase 1 berfokus pada pembuatan dan penyesuaian satu kode batang fidelitas tinggi. Pembuatan massal, penomoran berurutan, dan unggah CSV dijadwalkan untuk Fase 2."
+        },
+        {
+          "id": "faq-privacy",
+          "question": "Apakah data saya disimpan?",
+          "answer": "Kode batang standar dibuat sepenuhnya di sisi klien dalam memori peramban Anda; tidak ada angka, nama, atau nilai yang dikirim ke server mana pun. Saat Anda membuat kode batang sementara, catatan verifikasinya disimpan terenkripsi di Acklet hingga tanggal kedaluwarsa yang Anda pilih, setelah itu dihapus otomatis."
+        },
+        {
+          "id": "faq-barcode-vs-qr",
+          "question": "Apa perbedaan antara kode batang dan kode QR?",
+          "answer": "Kode batang linear 1D tradisional menampung antara 1 hingga 80 karakter alfanumerik dalam batang vertikal dan ideal untuk pencarian produk cepat serta ID inventaris. Kode QR 2D menyimpan ribuan karakter dalam kisi persegi, mendukung URL situs web, kartu kontak, dan pemindaian kamera ponsel dari sudut mana saja."
+        }
+      ]
+    },
+    "datalens": {
+      "name": "DataLens",
+      "shortDescription": "Meja kerja data terstruktur multi-format untuk memformat, memeriksa, memvalidasi, membandingkan, dan memvisualisasikan JSON, YAML, XML, dan lainnya.",
+      "hubDescription": "Format, periksa, validasi, dan bandingkan data JSON, YAML, XML, dan CSV.",
+      "description": "Rapikan payload yang berantakan, validasi sintaks dengan indikator kesalahan tingkat baris, bandingkan dokumen dengan diff terpisah atau terpadu, ratakan data hierarkis menjadi tabel, jelajahi pohon AST interaktif, dan buat model kontrak tipe dalam 9 bahasa pemrograman.\n\nDataLens bekerja dengan perintah JSON, YAML, XML, CSV, TOML, dan cURL, dengan konversi format langsung dan perbaikan otomatis untuk kesalahan pemformatan umum.",
+      "about": "DataLens adalah meja kerja data terstruktur yang cepat dan ramah keyboard untuk memformat, memvalidasi, memeriksa, membandingkan, dan mengubah payload JSON, YAML, XML, CSV, TOML, dan cURL tanpa transmisi server.\n\nSemua penguraian, validasi AST, perataan skema, rendering grafik, dan diffing dijalankan secara ketat di memori runtime peramban lokal Anda, memberikan privasi penuh bagi struktur data sensitif Anda.",
+      "features": [
+        "Eksekusi offline sisi klien 100% — nol transmisi server",
+        "Dukungan multi-format untuk JSON, YAML, XML, CSV, TOML, dan cURL",
+        "Percantik format, minifikasi, urutkan kunci, escape/unescape, dan perbaikan instan",
+        "Visualisator pohon AST interaktif dengan pencarian node dan alat salin",
+        "Tampilan tabel rata dengan kolom yang dapat diurutkan dan ekspor CSV/HTML",
+        "Mesin diffing terpisah & terpadu tingkat lanjut dengan tokenisasi tingkat kata",
+        "Pembuat kode kontrak tipe 9-bahasa (TypeScript, Python, Go, Rust, Java, dll.)"
+      ],
+      "howTo": [
+        "Tempelkan JSON, YAML, XML, CSV, TOML, atau cURL mentah ke dalam editor.",
+        "Klik Format untuk mempercantik atau gunakan alat transformasi sekunder.",
+        "Periksa data di seluruh tampilan Pohon, Tabel, Grafik, Statistik, atau CodeGen.",
+        "Beralih ke Bandingkan & Diff untuk meninjau perubahan antara dua payload."
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "Apakah data saya dikirim atau disimpan dari jarak jauh?",
+          "answer": "Tidak. Semua penguraian, validasi, transformasi, dan diffing dijalankan secara ketat di memori runtime peramban lokal Anda."
+        },
+        {
+          "id": "formats",
+          "question": "Format data apa saja yang didukung?",
+          "answer": "DataLens secara asli mengurai dan mengonversi antara JSON, YAML, XML, CSV, TOML, dan perintah cURL."
+        }
+      ]
+    },
+    "color-studio": {
+      "name": "Color Studio",
+      "shortDescription": "Rangkaian warna terpadu: pemilih canggih, ekstraktor gambar, pembuat gradien, pemeriksa kontras WCAG, pembuat palet, dan simulator penglihatan.",
+      "hubDescription": "Enam alat warna berbasis peramban untuk memilih, membuat palet, gradien, dan WCAG.",
+      "description": "Rancang, ekstrak, uji, dan ekspor sistem warna yang aksesibel tanpa unggahan server. Dilengkapi Pemilih Canggih, Ekstraktor Gambar, Pembuat Gradien CSS, Pemeriksa Kontras WCAG, Pembuat Palet Harmonis, dan Simulator Buta Warna.",
+      "about": "Acklet Color Studio menyatukan enam alat warna penting menjadi satu stasiun kerja kreatif berbasis peramban yang terpadu.\n\nKonversi format secara real time di HEX, RGB, HSL, HSV, dan CMYK; ambil warna dominan dari gambar; susun gradien CSS multi-titik yang halus; audit aksesibilitas dengan kepatuhan WCAG 2.1; sintesis palet harmonis; dan simulasikan delapan kekurangan penglihatan warna — semua diproses 100% secara lokal di memori peramban Anda.",
+      "features": [
+        "Pemilih warna canggih dengan kanvas spektrum 2D, penggeser rona, dan alfa",
+        "Konversi real-time di seluruh format HEX, RGB, HSL, HSV, dan CMYK",
+        "Ekstraksi warna gambar sisi peramban melalui kanvas HTML5 dengan kaca pembesar interaktif",
+        "Pembuat gradien CSS interaktif dengan tombol sudut dan titik warna yang dapat diseret",
+        "Pemeriksa kontras WCAG 2.1 AA & AAA dengan penyesuaian kecerahan cerdas instan",
+        "Pembuat palet warna harmonis (Analog, Komplementer, Triadik, Tetradik)",
+        "Simulasi buta warna untuk semua 8 jenis defisiensi menggunakan matriks Brettel & Vienot",
+        "Eksekusi memori sisi klien 100% privat tanpa pelacakan"
+      ],
+      "howTo": [
+        "Pilih modul dari bilah navigasi atas atau sakelar terpisah.",
+        "Pilih, ekstrak, atau hasilkan warna menggunakan kontrol interaktif.",
+        "Klik contoh warna apa saja untuk menyalin nilainya dalam HEX, RGB, atau HSL.",
+        "Bagikan warna antar modul dengan satu klik untuk menguji kontras atau membuat gradien."
+      ],
+      "faqs": [
+        {
+          "id": "faq-privacy",
+          "question": "Apakah gambar atau warna yang saya unggah dikirim ke server?",
+          "answer": "Tidak. Semuanya di Color Studio berjalan sepenuhnya di perangkat Anda di dalam memori peramban. Gambar didekodekan secara lokal di kanvas HTML5 dan tidak pernah meninggalkan komputer Anda."
+        },
+        {
+          "id": "faq-wcag",
+          "question": "Rasio kontras apa yang diperlukan untuk aksesibilitas?",
+          "answer": "WCAG 2.1 mensyaratkan rasio kontras minimum 4,5:1 untuk teks biasa dan 3:1 untuk teks besar (18pt atau 14pt tebal) untuk memenuhi Level AA. Level AAA mensyaratkan 7:1 untuk teks normal dan 4,5:1 untuk teks besar."
+        },
+        {
+          "id": "faq-sharing",
+          "question": "Dapatkah saya mentransfer warna antar modul yang berbeda?",
+          "answer": "Ya. Setiap contoh warna menyertakan tombol tindakan cepat untuk langsung mengirim warna tersebut ke Pemeriksa Kontras, Pembuat Gradien, Pembuat Palet, atau Pemilih Warna."
+        }
+      ]
+    },
+    "device-studio": {
+      "name": "Device Studio",
+      "shortDescription": "Rangkaian diagnostik peramban terpadu: webcam, mikrofon, speaker, kecepatan internet, IP publik, dan berbagi layar.",
+      "hubDescription": "Uji webcam, mikrofon, speaker, kecepatan internet, IP publik, dan layar.",
+      "description": "Uji, kalibrasi, dan diagnosa kamera, mikrofon, output audio, kecepatan internet, IP publik, dan berbagi layar Anda tanpa pelacakan backend. Dilengkapi 6 modul pengujian independen, audit kesiapan rapat, skor kesehatan perangkat, dan laporan diagnostik.",
+      "about": "Acklet Device Studio menyatukan enam alat diagnostik penting ke dalam stasiun kerja pengujian perangkat keras dan jaringan berbasis peramban yang terpadu.\n\nUji dan kalibrasi webcam Anda dengan deteksi resolusi dan FPS langsung; verifikasi sensitivitas mikrofon dengan pengukur desibel, osiloskop, dan pemutaran ulang 5 detik; periksa saluran stereo speaker dan headphone, sapuan frekuensi, dan profil kebisingan; ukur unduhan, unggahan, ping, dan jitter internet secara real-time; periksa IP publik, ISP, dan keamanan kebocoran WebRTC Anda; serta uji kemampuan berbagi layar — semuanya diproses 100% lokal.",
+      "features": [
+        "Uji webcam langsung dengan deteksi resolusi (4K/1080p/720p/VGA), pengukur FPS, penganalisis kecerahan, dan tangkap cuplikan",
+        "Penganalisis mikrofon real-time dengan pengukur desibel (dBFS), osiloskop audio, spektrum frekuensi FFT, dan pemutaran ulang 5 detik",
+        "Rangkaian diagnostik speaker dan headphone dengan isolasi saluran stereo kiri/kanan, sapuan frekuensi 20Hz-20kHz, dan generator derau",
+        "Uji kecepatan internet berbasis peramban yang akurat mengukur throughput unduhan, unggahan, latensi ping, dan jitter",
+        "Pemeriksa IP publik dan intelijen jaringan menampilkan IPv4/IPv6, ISP, ASN, geolokasi, pemeriksaan kebocoran LAN lokal, dan detail jaringan",
+        "Diagnostik berbagi layar yang memverifikasi pemilihan permukaan tampilan, resolusi tangkapan, frame rate langsung, dan tangkapan audio sistem",
+        "Uji Kesiapan Rapat 1-klik memverifikasi kesehatan audiovisual dan jaringan lengkap untuk Zoom, Google Meet, dan Microsoft Teams",
+        "Jaminan privasi sisi klien 100% tanpa data video, audio, atau rekaman yang dikirim ke server eksternal"
+      ],
+      "howTo": [
+        "Pilih modul perangkat keras atau jaringan dari tab navigasi atas atau kartu halaman awal.",
+        "Berikan izin peramban saat diminta untuk Kamera, Mikrofon, atau Berbagi Layar.",
+        "Ikuti panduan pengujian langsung untuk memeriksa responsivitas perangkat keras, tingkat volume, atau kecepatan jaringan.",
+        "Jalankan Uji Kesiapan Rapat sebelum konferensi video penting untuk pemeriksaan sistem yang menyeluruh."
+      ],
+      "faqs": [
+        {
+          "id": "faq-privacy",
+          "question": "Apakah video kamera atau aliran audio mikrofon saya disimpan atau dikirim ke server?",
+          "answer": "Tidak. Semuanya di Device Studio berjalan sepenuhnya di dalam kotak pasir peramban Anda. Tidak ada bingkai video, rekaman audio, atau tangkapan layar yang pernah dikirim ke layanan backend atau pihak ketiga mana pun."
+        },
+        {
+          "id": "faq-permissions",
+          "question": "Mengapa peramban saya meminta izin kamera, mikrofon, atau berbagi layar?",
+          "answer": "Peramban web memerlukan izin eksplisit pengguna sebelum mengizinkan halaman web mengakses perangkat keras fisik atau menangkap konten layar. Anda dapat mencabut izin ini kapan saja di pengaturan bilah alamat peramban Anda."
+        },
+        {
+          "id": "faq-speed-accuracy",
+          "question": "Seberapa akurat uji kecepatan internet berbasis peramban?",
+          "answer": "Uji kecepatan mengukur throughput berkelanjutan dan Round-Trip Time (RTT) menggunakan streaming HTTPS standar terhadap endpoint CDN global berkapasitas tinggi, memberikan pengukuran bandwidth dunia nyata tanpa Flash atau plugin pihak ketiga."
+        },
+        {
+          "id": "faq-loopback",
+          "question": "Apa itu uji loopback mikrofon?",
+          "answer": "Uji loopback merekam sampel suara Anda selama 5 detik dan memutarnya kembali kepada Anda melalui speaker atau headphone Anda. Ini memungkinkan Anda mendengar persis bagaimana suara Anda terdengar bagi peserta lain dalam panggilan konferensi."
+        }
+      ]
+    },
+    "temp-email": {
+      "name": "Email Sementara",
+      "shortDescription": "Buat kotak masuk email sementara sekali pakai, terima pesan secara real time, dan ekstrak OTP serta tautan verifikasi secara otomatis.",
+      "hubDescription": "Buat kotak masuk sementara sekali pakai dan ekstrak OTP secara real time.",
+      "description": "Buat alamat email sementara instan, terima pesan masuk secara real-time dengan penyegaran otomatis cerdas, dan ekstrak otomatis kode verifikasi OTP serta tautan konfirmasi dengan penyalinan satu klik.\n\nKelola beberapa kotak masuk sekali pakai secara bersamaan, bagikan lintas perangkat dengan kode QR, dan baca email HTML dengan aman disertai perlindungan pelacakan. Tanpa pendaftaran atau data pribadi.",
+      "about": "Email Sementara adalah layanan kotak masuk sekali pakai privat yang didukung oleh Mail.tm API. Layanan ini menyediakan kotak surat anonim instan untuk menerima email aktivasi, kode verifikasi, dan kata sandi sekali pakai tanpa mengekspos alamat email pribadi Anda.\n\nSemua pesan dan kotak masuk bersifat sementara dan kedaluwarsa secara otomatis, melindungi privasi Anda selama pendaftaran, pengujian layanan, dan verifikasi aplikasi.",
+      "features": [
+        "Pembuatan email sementara instan saat halaman dimuat",
+        "Didukung oleh infrastruktur publik dan API Mail.tm",
+        "Kotak masuk langsung dengan penyegaran otomatis yang dapat dikonfigurasi (5d, 10d, 15d, 30d, atau manual)",
+        "Ekstraktor OTP cerdas mendeteksi kode verifikasi 4-8 digit dengan salin 1-klik",
+        "Detektor tautan verifikasi otomatis dengan akses konfirmasi 1-klik",
+        "Rendering email HTML dalam kotak pasir aman dengan pencegahan kebocoran CSS",
+        "Perlindungan pelacakan berfokus privasi yang memblokir piksel mata-mata jarak jauh",
+        "Beberapa kotak masuk sementara bersamaan dengan peralihan mudah",
+        "Berbagi kode QR untuk melihat kotak masuk yang sama di perangkat seluler",
+        "Pencarian dan pemfilteran instan menurut pengirim, subjek, OTP, dan lampiran",
+        "Dukungan tema ganda kontras tinggi (Gelap & Terang) memenuhi standar WCAG AA",
+        "Tata letak seluler responsif dengan penampil pesan geser khusus"
+      ],
+      "howTo": [
+        "Salin alamat email sementara yang dibuat dengan satu klik.",
+        "Gunakan alamat tersebut saat mendaftar di situs web mana pun atau menguji alur kerja email.",
+        "Tunggu beberapa detik hingga pesan masuk muncul di kotak masuk langsung Anda.",
+        "Klik email untuk melihat kontennya, atau segera salin kode OTP yang disorot.",
+        "Setelah selesai, ganti kotak masuk, ubah alamat Anda, atau hapus kotak surat sepenuhnya."
+      ],
+      "faqs": [
+        {
+          "id": "faq-what-is-temp-email",
+          "question": "Apa itu alamat email sementara?",
+          "answer": "Alamat email sementara (sekali pakai) adalah kotak surat sekali pakai yang dibuat untuk menerima email tanpa memaparkan alamat email pribadi asli Anda. Ini melindungi kotak masuk utama Anda dari spam, daftar iklan, dan kebocoran data."
+        },
+        {
+          "id": "faq-how-long-active",
+          "question": "Berapa lama alamat email sementara bertahan?",
+          "answer": "Kotak masuk dan pesan sementara bersifat sementara. Selama aktif di sesi peramban Anda, semuanya tetap dapat diakses dan menyegarkan otomatis. Mail.tm menyimpan pesan sementara sebelum kedaluwarsa dan pembersihan otomatis. Tidak ditujukan untuk penyimpanan permanen."
+        },
+        {
+          "id": "faq-can-i-send-email",
+          "question": "Dapatkah saya mengirim email dari alamat sementara ini?",
+          "answer": "Tidak. Untuk mencegah spam dan penyalahgunaan, Mail.tm dan Acklet hanya mendukung penerimaan email masuk. Anda tidak dapat mengirim pesan keluar."
+        },
+        {
+          "id": "faq-otp-detection",
+          "question": "Bagaimana cara kerja Ekstraktor OTP Cerdas?",
+          "answer": "Saat email masuk tiba, pengurai sisi klien cerdas kami memindai subjek, teks polos, dan isi HTML untuk mencari kode verifikasi, PIN keamanan, dan kata sandi sekali pakai. Jika ditemukan, kode tersebut disorot dalam spanduk khusus dengan tombol salin satu klik."
+        },
+        {
+          "id": "faq-privacy-security",
+          "question": "Apakah layanan email sementara ini privat dan aman?",
+          "answer": "Ya. Kami tidak memerlukan akun, kata sandi, atau detail identitas pribadi. Piksel pelacakan dan suar gambar eksternal diblokir secara default. Namun, karena domain sementara bersifat publik dan sementara, jangan pernah menggunakan email sekali pakai untuk akun keuangan, perbankan, atau pemerintah yang sensitif."
+        },
+        {
+          "id": "faq-multiple-inboxes",
+          "question": "Dapatkah saya mengelola lebih dari satu email sementara sekaligus?",
+          "answer": "Ya! Anda dapat membuat hingga 5 kotak masuk sementara secara bersamaan dan beralih di antaranya menggunakan pengalih kotak masuk di bagian atas alat."
+        }
+      ]
+    },
+    "file-converter": {
+      "name": "Konverter File",
+      "shortDescription": "Konversi dokumen, lembar kerja, presentasi, dan file dengan fidelitas tinggi, pemeriksaan struktur, dan privasi.",
+      "hubDescription": "Konversi dokumen, lembar kerja, presentasi, dan file secara privat.",
+      "description": "Unggah hingga 20 dokumen, periksa elemen struktural, atur fidelitas tata letak dan rentang halaman, dan unduh file satu per satu atau sebagai arsip ZIP terpadu tanpa tanda air.",
+      "about": "Konverter File menyediakan transformasi dokumen batch multi-format di seluruh DOCX, XLSX, PDF, dan format populer lainnya.\n\nDilengkapi inspeksi struktur mendalam, preset fidelitas tata letak, dukungan pengenalan karakter optik (OCR), dan pembersihan otomatis terjadwal.",
+      "features": [
+        "Konversi hingga 20 dokumen secara bersamaan dengan antrean batch",
+        "Pemeriksaan struktur mendeteksi judul, tabel, kolom, dan grafik tertanam",
+        "Preset fidelitas tata letak: Teks Dapat Diedit, Aliran Seimbang, dan Tata Letak Persis",
+        "Konversi rentang halaman selektif (mis. 1-3, 5)",
+        "Pembuatan arsip ZIP tunggal atau pengunduhan dokumen individual",
+        "Dihapus otomatis setelah 1 jam tanpa pelacakan atau tanda air"
+      ],
+      "howTo": [
+        "Pilih atau jatuhkan hingga 20 dokumen ke dalam zona unggahan.",
+        "Pilih format target, fidelitas tata letak, dan rentang halaman opsional.",
+        "Klik Konversi untuk memproses file Anda secara asinkron dan unduh setelah siap."
+      ],
+      "faqs": [
+        {
+          "id": "formats",
+          "question": "Format apa saja yang didukung?",
+          "answer": "Microsoft Word (.docx, .doc), Excel (.xlsx, .xls, .csv), PowerPoint (.pptx, .ppt), OpenDocument (.odt, .ods, .odp), Teks Polos (.txt), dan output PDF."
+        },
+        {
+          "id": "structure-check",
+          "question": "Apa itu fitur Pemeriksaan Struktur?",
+          "answer": "Pemeriksaan Struktur secara otomatis memeriksa dokumen Anda untuk mendeteksi judul, tabel, kolom, dan grafik, lalu menampilkannya sebagai chip visual informatif sebelum konversi."
+        },
+        {
+          "id": "retention",
+          "question": "Berapa lama file yang diunggah disimpan?",
+          "answer": "Semua file yang diunggah dan hasil konversi dihapus secara otomatis dari penyimpanan server setelah 1 jam."
+        }
+      ]
+    },
+    "url-shortener": {
+      "name": "Pemendek URL",
+      "shortDescription": "Perpendek tautan panjang menjadi tautan ringkas yang dapat Anda bagikan.",
+      "hubDescription": "Perpendek tautan panjang menjadi URL ringkas yang dapat Anda bagikan.",
+      "description": "Perpendek tautan panjang menjadi tautan ringkas dengan alias opsional dan tanggal kedaluwarsa. Anda dapat mengatur masa berlaku, mempratinjau tujuan, dan melacak total klik tanpa membuat akun.\n\nSemua tautan dikelola langsung di peramban Anda tanpa pelacakan atau cookie.",
+      "about": "Pemendek URL memperpendek tautan menjadi URL ringkas. Ini mendukung alias kustom, tanggal kedaluwarsa, pratinjau tautan, dan pembuatan kode QR.\n\nTautan langsung mengarahkan ke tujuannya, dan dapat diperiksa sebelum dikunjungi dengan menambahkan tanda plus (+).",
+      "features": [
+        "Berjalan di peramban Anda dengan pengelolaan per perangkat",
+        "Kode pendek Base62 (6-7 karakter)",
+        "Alias kustom dengan pemeriksaan ketersediaan",
+        "Preset kedaluwarsa (7 hari, 30 hari, 1 tahun, atau tidak pernah)",
+        "Halaman pratinjau dengan menambahkan tanda plus (+)",
+        "Pembuatan kode QR untuk tautan yang dipendekkan",
+        "Validasi tautan tujuan",
+        "Tidak perlu akun atau pendaftaran"
+      ],
+      "howTo": [
+        "Tempel tautan ke bidang input.",
+        "Secara opsional atur alias atau tanggal kedaluwarsa.",
+        "Pilih Perpendek.",
+        "Salin tautan yang dipendekkan atau buat kode QR."
+      ],
+      "faqs": [
+        {
+          "id": "faq-tracking",
+          "question": "Apakah klik dilacak?",
+          "answer": "Hanya jumlah klik total yang dicatat. Tidak ada alamat IP, pengidentifikasi pengguna, atau cookie yang disimpan."
+        },
+        {
+          "id": "faq-alias",
+          "question": "Dapatkah saya memilih alias kustom?",
+          "answer": "Ya. Alias dapat terdiri dari 3 hingga 30 karakter menggunakan huruf, angka, tanda hubung, dan garis bawah."
+        },
+        {
+          "id": "faq-expiry",
+          "question": "Berapa lama tautan tetap aktif?",
+          "answer": "Tautan dapat diatur agar kedaluwarsa setelah 7 hari, 30 hari, 1 tahun, atau tidak pernah. Setelah kedaluwarsa, tautan tidak lagi mengalihkan."
+        },
+        {
+          "id": "faq-preview",
+          "question": "Apa itu halaman pratinjau?",
+          "answer": "Tambahkan tanda plus (+) ke tautan pendek mana pun untuk melihat alamat tujuan, pemeriksaan keamanan, dan jumlah klik sebelum berkunjung."
+        },
+        {
+          "id": "faq-qr",
+          "question": "Dapatkah saya membuat kode QR untuk tautan yang dipendekkan?",
+          "answer": "Ya. Pilih Buat QR pada tautan pendek mana pun untuk membukanya di Generator QR."
+        }
+      ]
+    },
+    "watermark-remover": {
+      "name": "Penghapus Tanda Air",
+      "shortDescription": "Hapus tanda air, logo, stempel, dan lapisan yang tidak diinginkan dari gambar menggunakan AI inpainting.",
+      "hubDescription": "Hapus tanda air, logo, dan stempel yang tidak diinginkan dari gambar secara lokal.",
+      "description": "Bersihkan gambar bertanda air dengan deteksi otomatis AI atau pilihan kuas dan persegi panjang manual yang presisi. Penghapus Tanda Air menganalisis pola gambar di sekitarnya dan merekonstruksi latar belakang di bawahnya secara alami.\n\nPeriksa hasilnya dengan penggeser perbandingan sebelum-dan-sesudah yang interaktif, dan unduh gambar yang bersih dalam dimensi asli dalam format PNG, JPG, atau WebP. Semuanya berjalan aman tanpa penyimpanan gambar persisten.",
+      "about": "Penghapus Tanda Air adalah utilitas bertenaga AI yang mendeteksi dan menghapus tanda air, stempel hak cipta, teks, dan overlay yang tidak diinginkan dari foto tanpa kehilangan kualitas.\n\nMenggunakan inpainting eksemplar canggih dan rekonstruksi latar belakang multi-resolusi, alat ini mengisi area yang dipilih secara alami menggunakan tekstur dan warna di sekitarnya tanpa mengubah area yang tidak terpengaruh.",
+      "features": [
+        "Rekonstruksi latar belakang bertenaga AI menggunakan inpainting eksemplar dan sintesis tekstur",
+        "Deteksi tanda air otomatis untuk teks, stempel, logo, dan pola kisi berulang",
+        "Pemilihan kuas manual interaktif dengan radius yang dapat disesuaikan dan interpolasi goresan halus",
+        "Alat seleksi persegi panjang untuk menandai area tanda air persegi panjang besar dengan cepat",
+        "Penggeser perbandingan interaktif Sebelum dan Sesudah untuk memeriksa kualitas inpainting",
+        "Mempertahankan 100% dimensi gambar asli dan kejernihan piksel yang tidak disamarkan",
+        "Ekspor multi-format mendukung PNG (lossless), JPG (kualitas tinggi), dan WebP",
+        "Unggah file seret-dan-jatuhkan penuh, penelusuran file, dan penempelan gambar papan klip (⌘V / Ctrl+V)",
+        "Eksekusi dalam peramban 100% sementara tanpa retensi gambar jarak jauh"
+      ],
+      "howTo": [
+        "Unggah gambar bertanda air Anda dengan seret-dan-jatuhkan, menelusuri file, atau menempel dari papan klip.",
+        "Gunakan Deteksi Otomatis AI atau lukis di atas tanda air menggunakan alat Kuas atau Persegi Panjang.",
+        "Klik Hapus Tanda Air untuk menjalankan rekonstruksi latar belakang AI inpainting.",
+        "Periksa hasilnya dengan penggeser perbandingan Sebelum/Sesudah.",
+        "Unduh gambar yang sudah bersih dalam format PNG, JPG, atau WebP."
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "Apakah gambar yang saya unggah disimpan atau dicatat di server?",
+          "answer": "Tidak. Semua pemrosesan gambar dan inpainting berjalan sementara di sesi peramban Anda. Gambar Anda tidak pernah disimpan ke basis data, disimpan di disk, atau dibagikan kepada pihak ketiga."
+        },
+        {
+          "id": "formats",
+          "question": "Format gambar apa saja yang dapat saya unggah dan ekspor?",
+          "answer": "Anda dapat mengunggah gambar JPG, JPEG, PNG, dan WebP. Anda dapat mengekspor gambar akhir yang bersih sebagai PNG, JPG, atau WebP sambil mempertahankan dimensi gambar asli yang tepat."
+        },
+        {
+          "id": "quality",
+          "question": "Apakah penghapusan tanda air mengaburkan atau menurunkan kualitas bagian gambar lainnya?",
+          "answer": "Tidak. Algoritma inpainting hanya memodifikasi piksel di dalam masker tanda air yang Anda pilih. Semua area di luar masker dipertahankan dengan kualitas asli 100% persis."
+        },
+        {
+          "id": "selection",
+          "question": "Dapatkah saya menggabungkan deteksi otomatis dan pemilihan kuas manual?",
+          "answer": "Ya! Anda dapat menjalankan Deteksi Otomatis AI untuk menyoroti tanda air yang terdeteksi, lalu menggunakan alat Kuas atau Persegi Panjang untuk menambah atau menghapus bagian masker sebelum menghapus."
+        }
+      ]
+    },
+    "image-converter": {
+      "name": "Konverter Gambar",
+      "shortDescription": "Konversi, kompres, dan ubah ukuran gambar di peramban Anda tanpa unggahan.",
+      "hubDescription": "Konversi, kompres, dan ubah ukuran gambar di peramban Anda tanpa unggahan.",
+      "description": "Konversi antara gambar WebP, JPG, PNG, AVIF, dan SVG dengan kompresi kualitas kustom dan pengubahan ukuran langsung di peramban Anda.",
+      "about": "Konverter Gambar memungkinkan Anda mengonversi, mengoptimalkan, dan mengubah ukuran gambar langsung di peramban tanpa mengunggah file ke server eksternal mana pun.",
+      "features": [
+        "Konversi antara JPG, PNG, WebP, AVIF, dan SVG",
+        "Penggeser kualitas kustom untuk kompresi lossy",
+        "Pemrosesan gambar batch",
+        "Pemrosesan 100% privat di peramban"
+      ],
+      "howTo": [
+        "Pilih atau jatuhkan gambar Anda.",
+        "Pilih format gambar target dan kualitasnya.",
+        "Unduh gambar yang telah dikonversi satu per satu atau sebagai arsip ZIP."
+      ],
+      "faqs": [
+        {
+          "id": "img-privacy",
+          "question": "Apakah gambar saya diunggah ke server mana pun?",
+          "answer": "Tidak. Pemrosesan gambar berjalan 100% secara lokal di peramban Anda."
+        }
+      ]
+    },
+    "image-compressor": {
+      "name": "Kompresor Gambar",
+      "shortDescription": "Kompres dan optimalkan gambar langsung di peramban Anda tanpa unggahan server.",
+      "hubDescription": "Kompres dan optimalkan gambar di peramban Anda tanpa unggahan server.",
+      "description": "Kompres gambar PNG, JPG, WebP, AVIF, dan GIF langsung di peramban Anda. Konfigurasikan kualitas global atau individual, format output target, pengubahan ukuran proporsional, dan penyimpanan metadata tanpa data yang diunggah ke server eksternal.",
+      "about": "Kompresor Gambar mengecilkan ukuran file gambar sambil tetap menjaga ketajaman visual. Berjalan 100% lokal di peramban Anda untuk privasi mutlak, nol latensi, dan hasil terverifikasi tanpa registrasi.",
+      "features": [
+        "Unggah batch seret-dan-jatuhkan hingga 50 gambar sekaligus (maks 50 MB per gambar)",
+        "Inspeksi tanda tangan biner magic byte untuk mencegah file rusak atau file yang disamarkan",
+        "Ruang kerja interaktif dengan pratinjau gambar mini, inspeksi dimensi, dan ukuran file",
+        "Modal pratinjau gambar fitur lengkap dengan navigasi keyboard (Esc, panah Kiri, Kanan)",
+        "Panel pengaturan kompresi global: mode Cerdas & Kustom, penggeser kualitas (1-100), format output, dan ubah ukuran",
+        "Penggantian pengaturan individual per gambar dengan pewarisan yang dapat diprediksi",
+        "Pengubahan dimensi proporsional dan penskalaan berbasis persentase dengan kunci rasio aspek",
+        "Kontrol penyimpanan metadata (pertahankan vs hapus)",
+        "Pemrosesan sisi klien 100% privat tanpa unggahan server",
+        "Antarmuka kontras tinggi tema ganda yang sesuai dengan standar aksesibilitas WCAG AA"
+      ],
+      "howTo": [
+        "Seret dan jatuhkan gambar Anda atau klik \"Pilih gambar\" untuk memilih file.",
+        "Pilih preset kompresi atau sesuaikan kualitas, format, dan pengaturan dimensi.",
+        "Tinjau gambar yang diunggah di galeri dan sesuaikan masing-masing gambar jika perlu.",
+        "Klik \"Kompres semua\" untuk memperkecil gambar Anda tanpa unggahan server.",
+        "Unduh gambar teroptimasi Anda satu per satu atau unduh semua sebagai satu arsip ZIP."
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "Apakah gambar saya diunggah ke server mana pun?",
+          "answer": "Tidak. Semua validasi, inspeksi, dan kompresi gambar terjadi 100% lokal di memori peramban Anda. Gambar Anda tidak pernah menyentuh server eksternal."
+        },
+        {
+          "id": "quality",
+          "question": "Bagaimana Kompresor Gambar memperkecil gambar tanpa kehilangan kualitas?",
+          "answer": "Ia menghapus metadata yang tidak perlu, menerapkan kompresi perseptual canggih, dan mengoptimalkan pengodean gambar untuk mengurangi ukuran file secara drastis sambil menjaga kejelasan visual tetap tajam."
+        },
+        {
+          "id": "limits",
+          "question": "Apa saja batas batch dan ukuran file?",
+          "answer": "Anda dapat mengompres hingga 50 gambar dalam satu sesi, dengan ukuran file maksimum 50 MB per file."
+        },
+        {
+          "id": "formats",
+          "question": "Format apa saja yang didukung?",
+          "answer": "Kompresor Gambar mendukung PNG, JPG, JPEG, WebP, AVIF, HEIC, GIF, dan BMP langsung di peramban Anda."
+        },
+        {
+          "id": "overrides",
+          "question": "Dapatkah saya mengatur pengaturan kompresi yang berbeda untuk masing-masing gambar?",
+          "answer": "Ya. Setiap kartu gambar memungkinkan Anda menimpa kualitas global, format target, dan dimensi secara independen."
+        }
+      ]
+    },
+    "passport-photo": {
+      "name": "Pengubah Ukuran Foto Paspor & ID",
+      "shortDescription": "Potong, ubah ukuran, dan kompres foto paspor atau formulir pemerintah langsung di peramban Anda.",
+      "hubDescription": "Potong, ubah ukuran, dan format foto paspor dan ID di peramban Anda.",
+      "description": "Siapkan foto paspor, visa, formulir ujian, prangko, dan ID langsung di peramban Anda. Mencakup 34+ preset (Paspor India, UPSC/SSC/NEET, PAN, Stempel & Tanda Tangan, Paspor AS & Lotre DV Green Card, Inggris, Schengen, Kanada, UEA, Indonesia, Vietnam/Thailand, Turki, Hong Kong, Bangladesh, Pakistan, Filipina, dan lainnya) dengan pemotongan rasio aspek terkunci, balik horizontal, panduan perataan wajah, lembar cetak 4×6, metadata 300 DPI, dan kompresi ukuran file otomatis.",
+      "about": "Pengubah Ukuran Foto Paspor & ID membantu Anda menyiapkan foto paspor, visa, formulir ujian, stempel, dan tanda tangan yang memenuhi syarat dalam hitungan detik tanpa mengunggah apa pun ke server.\n\nPilih dari 34 preset negara atau dokumen (atau masukkan dimensi kustom), posisikan wajah Anda di dalam panduan oval, sesuaikan zoom, balik, atau rotasi, dan ekspor file digital tunggal atau lembar cetak multi-foto 4×6 inci dengan dimensi piksel tepat dan 300 DPI.",
+      "features": [
+        "Pemrosesan lokal 100% di peramban tanpa unggahan server",
+        "34 preset bawaan mencakup India (Paspor, OCI, PAN, UPSC/SSC/NEET, Stempel, Tanda Tangan), AS (Paspor & DV Green Card), Inggris, Schengen, Kanada, UEA, Indonesia, Vietnam, Hong Kong, Turki, Pakistan, Bangladesh, Filipina, Nigeria, Afrika Selatan, dan lainnya",
+        "Dimensi kustom dalam mm, cm, inci, atau piksel dengan preset DPI cepat (72, 150, 300, 600) dan maks KB kustom",
+        "Kotak potong interaktif terkunci rasio dengan panduan oval perataan wajah, balik cermin horizontal, rotasi 90°, dan peringatan buram resolusi rendah",
+        "Pembuat lembar cetak multi-foto 4×6 inci bawaan di samping unduhan foto digital tunggal",
+        "Putaran kompresi JPEG otomatis untuk memenuhi batas ukuran file portal yang ketat",
+        "Menyematkan metadata DPI yang tepat (JFIF & pHYs) ke file JPG dan PNG yang diekspor"
+      ],
+      "howTo": [
+        "Unggah foto potret (JPG, PNG, WebP, atau HEIC yang didukung peramban).",
+        "Cari atau pilih preset negara/dokumen Anda, atau konfigurasikan dimensi kustom.",
+        "Bingkai subjek Anda dengan zoom, rotasi, atau balik horizontal menggunakan panduan oval.",
+        "Klik Berikutnya dan unduh file digital tunggal atau lembar cetak 4×6."
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "Apakah foto paspor saya diunggah ke server mana pun?",
+          "answer": "Tidak. Setiap langkah — memuat, memotong, mengubah ukuran, menyusun lembar 4×6, menyematkan DPI, dan kompresi — berjalan secara lokal di peramban Anda. Foto Anda tidak pernah meninggalkan perangkat."
+        },
+        {
+          "id": "presets",
+          "question": "Ukuran paspor, visa, dan formulir apa saja yang disertakan?",
+          "answer": "34 preset bawaan disertakan di India (Paspor 35×35 mm, OCI 2×2 in, PAN 25×35 mm, UPSC/SSC/NEET 35×45 mm, Stempel 20×25 mm, Tanda Tangan 50×20 mm), AS (Paspor 2×2 in & DV Green Card 600×600 px), Inggris, Schengen, Kanada, UEA, Singapura, Malaysia, Indonesia, Vietnam/Thailand, Filipina, Hong Kong, Tiongkok, Jepang, Jerman, Prancis, Irlandia, Korea Selatan, Arab Saudi, Turki, Pakistan, Bangladesh, Selandia Baru, Brasil, Nigeria, Afrika Selatan, ID Standar, ditambah Ukuran Kustom."
+        },
+        {
+          "id": "filesize",
+          "question": "Bagaimana cara kerja batas ukuran file maksimum?",
+          "answer": "Saat mengekspor sebagai JPG, alat ini secara otomatis menyesuaikan kualitas JPEG agar file akhir tetap di bawah batas KB target Anda sambil mempertahankan detail sebanyak mungkin."
+        },
+        {
+          "id": "dpi",
+          "question": "Apakah metadata 300 DPI ditulis ke dalam file?",
+          "answer": "Ya. File JPG yang diekspor menyertakan header DPI JFIF dan file PNG menyertakan bagian resolusi pHYs yang sesuai dengan DPI pilihan Anda."
+        }
+      ]
+    },
+    "pdf-merge": {
+      "name": "Gabung PDF",
+      "shortDescription": "Gabungkan hingga 20 file PDF sesuai urutan yang Anda pilih.",
+      "hubDescription": "Gabungkan hingga 20 file PDF sesuai urutan yang Anda pilih.",
+      "description": "Gabungkan hingga 20 file PDF sesuai urutan yang Anda pilih langsung di peramban Anda.",
+      "features": [],
+      "howTo": [],
+      "faqs": []
+    },
+    "photo-metadata": {
+      "name": "Penampil & Penghapus Metadata Foto",
+      "shortDescription": "Lihat data kamera, tanggal, dan lokasi GPS tersembunyi di foto lalu hapus secara lossless di peramban Anda.",
+      "hubDescription": "Lihat metadata EXIF dan GPS tersembunyi di foto dan hapus secara lokal.",
+      "description": "Periksa metadata kamera, eksposur, tanggal, perangkat lunak, dan lokasi GPS di seluruh foto JPEG, PNG, APNG, WebP, GIF, BMP, SVG, TIFF, AVIF, HEIC, JXL, ICO, dan Camera RAW di peramban Anda lalu hapus metadata secara lossless.",
+      "about": "Penampil & Penghapus Metadata Foto memungkinkan Anda memeriksa data EXIF, XMP, IPTC, dan komentar tersembunyi di dalam file JPEG, PNG, APNG, WebP, GIF, BMP, SVG, TIFF, AVIF, HEIC, JPEG XL, ICO, dan Camera RAW serta menghapusnya dengan bersih tanpa mengodekan ulang piksel Anda.\n\nSemuanya berjalan 100% lokal di peramban Anda. File asli Anda tidak pernah diunggah atau diubah, dan unduhan yang sudah dibersihkan otomatis diverifikasi ulang untuk memastikan tidak ada metadata tersembunyi tersisa.",
+      "features": [
+        "Unggah seret-dan-jatuhkan dan multi-file untuk JPEG, PNG, APNG, WebP, GIF, BMP, SVG, TIFF, AVIF, HEIC, JXL, ICO, dan Camera RAW (DNG, CR2, CR3, NEF, ARW, RAF, ORF, RW2, PEF, SRW) hingga 100 MB masing-masing",
+        "Pengelompokan metadata berbahasa mudah: Kamera & Perangkat, Eksposur, Tanggal & Waktu, Info Gambar, Lokasi, Perangkat Lunak, dan Lainnya",
+        "Deteksi lokasi GPS otomatis dengan lintang, bujur, ketinggian, peringatan, dan tautan OpenStreetMap",
+        "Tabel tag teknis lengkap yang dapat dicari untuk memeriksa detail mentah EXIF, XMP, IPTC, dan chunk",
+        "Penghapusan segmen metadata lossless tanpa mengodekan ulang piksel gambar (plus ekspor pratinjau JPEG bersih opsional untuk RAW)",
+        "Pilih antara \"Hapus semua metadata\" atau \"Hapus lokasi saja\"",
+        "Opsi untuk mempertahankan profil warna ICC dan orientasi",
+        "Verifikasi pasca-pembersihan otomatis sebelum menawarkan unduhan file tunggal atau ZIP batch"
+      ],
+      "howTo": [
+        "Seret dan jatuhkan foto (JPEG, PNG, WebP, GIF, SVG, TIFF, AVIF, HEIC, RAW, dan lainnya), atau klik Pilih file.",
+        "Tinjau ringkasan berbahasa mudah, peringatan lokasi, atau tabel Semua Tag yang dapat dicari.",
+        "Pilih \"Hapus semua metadata\" atau \"Hapus lokasi saja\", dan apakah akan mempertahankan profil warna serta orientasi.",
+        "Klik Hapus Metadata untuk memverifikasi dan mengunduh foto bersih atau arsip ZIP Anda."
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "Apakah foto saya diunggah ke server mana pun?",
+          "answer": "Tidak. Semua inspeksi metadata, penghapusan segmen, verifikasi, dan pengemasan ZIP terjadi 100% lokal di peramban Anda. Tidak ada yang keluar dari perangkat Anda atau disimpan setelah sesi berakhir."
+        },
+        {
+          "id": "lossless",
+          "question": "Apakah menghapus metadata menurunkan kualitas gambar?",
+          "answer": "Tidak. Secara default, segmen, chunk, kotak, dan tag metadata dihapus langsung di tingkat biner tanpa mendekode atau mengodekan ulang piksel gambar."
+        },
+        {
+          "id": "verification",
+          "question": "Bagaimana saya tahu metadatanya benar-benar hilang?",
+          "answer": "Setelah membersihkan setiap file, alat ini secara otomatis membaca ulang file keluaran dari awal untuk mengonfirmasi tidak ada tag EXIF, XMP, IPTC, atau GPS yang tersisa sebelum mengizinkan Anda mengunduhnya."
+        },
+        {
+          "id": "formats",
+          "question": "Format gambar dan ukuran file apa saja yang didukung?",
+          "answer": "JPEG, PNG, APNG, WebP, GIF, BMP, SVG, TIFF, AVIF, HEIC/HEIF, JPEG XL (JXL), ICO/CUR, dan Camera RAW (DNG, CR2, CR3, NEF, ARW, RAF, ORF, RW2, PEF, SRW) hingga 100 MB per file didukung."
+        }
+      ]
+    },
+    "pdf-split": {
+      "name": "Pisah PDF",
+      "shortDescription": "Ekstrak rentang halaman, pisahkan setiap N halaman, atau simpan setiap halaman secara terpisah.",
+      "hubDescription": "Ekstrak rentang halaman atau simpan halaman PDF individual dengan bersih.",
+      "description": "Ekstrak rentang halaman, pisahkan setiap N halaman, atau simpan setiap halaman secara terpisah langsung di peramban Anda.",
+      "features": [],
+      "howTo": [],
+      "faqs": []
+    },
+    "audio-trimmer": {
+      "name": "Pemotong Audio",
+      "shortDescription": "Potong klip audio pada bentuk gelombang interaktif dan ekspor secara lokal di peramban Anda.",
+      "hubDescription": "Potong klip audio pada bentuk gelombang interaktif dan ekspor secara lokal.",
+      "description": "Potong file audio MP3, WAV, OGG (Vorbis), M4A, AAC, FLAC, AIFF, dan Opus langsung di peramban Anda dengan pegangan bentuk gelombang interaktif dan nol unggahan server.",
+      "about": "Pemotong Audio memungkinkan Anda mengunggah trek audio, memeriksa bentuk gelombangnya, menyeret pegangan awal dan akhir dengan presisi milidetik, mempratinjau pilihan Anda, dan mengekspornya dengan bersih.\n\nSemua dekode, pemotongan, dan pengodean berjalan 100% lokal di peramban Anda menggunakan FFmpeg WebAssembly sehingga audio Anda tidak pernah meninggalkan perangkat.",
+      "features": [
+        "Unggah seret-dan-jatuhkan dan pemilih file untuk MP3, WAV, OGG, M4A, AAC, FLAC, AIFF, dan Opus hingga 100 MB",
+        "Visualisasi bentuk gelombang interaktif didukung oleh wavesurfer.js",
+        "Pegangan potong awal dan akhir yang dapat diseret dan tersinkronisasi dengan input stempel waktu mm:ss.ms",
+        "Pemutaran pratinjau area terpilih yang berhenti tepat di pegangan akhir",
+        "Pemrosesan sisi klien 100% melalui ffmpeg.wasm tanpa unggahan server"
+      ],
+      "howTo": [
+        "Pilih Potong klip di halaman awal.",
+        "Jatuhkan file audio atau pilih satu dari perangkat Anda.",
+        "Seret pegangan awal dan akhir pada bentuk gelombang atau masukkan waktu mm:ss.ms yang tepat.",
+        "Klik Potong & Ekspor dan unduh klip yang telah dipotong (<original>_trimmed.<ext>)."
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "Apakah audio saya diunggah ke server?",
+          "answer": "Tidak. Pemotongan dan pengodean berjalan langsung di peramban Anda menggunakan FFmpeg WebAssembly."
+        },
+        {
+          "id": "formats",
+          "question": "Format input dan output apa saja yang didukung?",
+          "answer": "MP3, WAV, OGG (Vorbis), M4A, AAC, FLAC, AIFF, dan Opus hingga 100 MB."
+        }
+      ]
+    },
+    "pdf-compress": {
+      "name": "Kompres PDF",
+      "shortDescription": "Pilih tingkat kompresi dan lihat ukuran sebelum dan sesudahnya.",
+      "hubDescription": "Perkecil ukuran file PDF dengan bersih disertai perbandingan sebelum dan sesudah.",
+      "description": "Pilih tingkat kompresi dan lihat ukuran sebelum dan sesudahnya langsung di peramban Anda.",
+      "features": [],
+      "howTo": [],
+      "faqs": []
+    },
+    "audio-converter": {
+      "name": "Konverter Audio",
+      "shortDescription": "Konversi audio antara MP3, OGG (Vorbis), Opus, M4A, WAV, FLAC, dan AIFF secara privat di peramban Anda.",
+      "hubDescription": "Konversi audio antara MP3, OGG, Opus, M4A, WAV, FLAC, dan AIFF.",
+      "description": "Konversi file audio MP3, WAV, OGG (Vorbis), Opus, M4A, AAC, FLAC, dan AIFF langsung di peramban Anda tanpa unggahan server.",
+      "about": "Konverter Audio mengubah file audio antara format lossy dan lossless populer langsung di peramban Anda.\n\nPilih bitrate 128, 192, atau 320 kbps untuk MP3, OGG (Vorbis), Opus, dan M4A (AAC), atau konfigurasikan kedalaman 16-bit/24-bit dan laju sampel 44,1/48 kHz untuk WAV, FLAC, AIFF, dan M4A (ALAC). Semua pemrosesan berjalan secara lokal melalui FFmpeg WebAssembly.",
+      "features": [
+        "Unggah seret-dan-jatuhkan dan pemilih file untuk MP3, WAV, OGG, M4A, AAC, FLAC, AIFF, dan Opus hingga 100 MB",
+        "Ekspor lossy ke MP3, OGG (Vorbis), Opus, dan M4A (AAC) dengan opsi 128 / 192 / 320 kbps",
+        "Ekspor lossless ke WAV, FLAC, AIFF, dan M4A (ALAC) dengan opsi 16/24-bit dan 44,1/48 kHz",
+        "Pemrosesan sisi klien 100% melalui ffmpeg.wasm tanpa unggahan server"
+      ],
+      "howTo": [
+        "Pilih Audio di halaman awal.",
+        "Unggah file audio (hingga 100 MB).",
+        "Pilih format output target dan pengaturan kualitas Anda, lalu klik Konversi.",
+        "Unduh file yang telah dikonversi (<original>_converted.<ext>)."
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "Apakah audio saya diunggah ke server?",
+          "answer": "Tidak. Konversi audio berjalan 100% secara lokal di peramban Anda menggunakan FFmpeg WebAssembly."
+        },
+        {
+          "id": "formats",
+          "question": "Format output apa saja yang didukung?",
+          "answer": "MP3, OGG (Vorbis), Opus, M4A (AAC), WAV, FLAC, AIFF, dan M4A (ALAC)."
+        }
+      ]
+    },
+    "color-studio/color-picker": {
+      "name": "Pemilih Warna",
+      "shortDescription": "Pilih warna dan sesuaikan kecerahan serta transparansinya.",
+      "hubDescription": "Pilih warna dan sesuaikan kecerahan serta transparansinya."
+    },
+    "color-studio/image-extractor": {
+      "name": "Ekstraktor Gambar",
+      "shortDescription": "Unggah gambar untuk mengekstrak warna utamanya.",
+      "hubDescription": "Unggah gambar untuk mengekstrak warna utamanya."
+    },
+    "color-studio/gradient-generator": {
+      "name": "Pembuat Gradien",
+      "shortDescription": "Buat gradien CSS linear, radial, dan konis.",
+      "hubDescription": "Buat gradien CSS linear, radial, dan konis."
+    },
+    "color-studio/contrast-checker": {
+      "name": "Pemeriksa Kontras",
+      "shortDescription": "Periksa kontras warna dan evaluasi kepatuhan aksesibilitas WCAG.",
+      "hubDescription": "Periksa kontras warna dan evaluasi kepatuhan aksesibilitas WCAG."
+    },
+    "color-studio/palette-generator": {
+      "name": "Pembuat Palet",
+      "shortDescription": "Hasilkan palet warna menggunakan aturan harmoni roda warna.",
+      "hubDescription": "Hasilkan palet warna menggunakan aturan harmoni roda warna."
+    },
+    "color-studio/vision-simulator": {
+      "name": "Simulator Penglihatan",
+      "shortDescription": "Simulasikan defisiensi penglihatan warna pada gambar dan palet.",
+      "hubDescription": "Simulasikan defisiensi penglihatan warna pada gambar dan palet."
+    },
+    "device-studio/webcam": {
+      "name": "Uji Webcam",
+      "shortDescription": "Periksa video kamera, resolusi, dan pencahayaan Anda.",
+      "hubDescription": "Periksa video kamera, resolusi, dan pencahayaan Anda."
+    },
+    "device-studio/microphone": {
+      "name": "Uji Mikrofon",
+      "shortDescription": "Uji tingkat input mikrofon dan kejernihan suara Anda.",
+      "hubDescription": "Uji tingkat input mikrofon dan kejernihan suara Anda."
+    },
+    "device-studio/speaker": {
+      "name": "Speaker & Audio",
+      "shortDescription": "Uji suara stereo kiri dan kanan serta volume.",
+      "hubDescription": "Uji suara stereo kiri dan kanan serta volume."
+    },
+    "device-studio/speed": {
+      "name": "Kecepatan Internet",
+      "shortDescription": "Ukur kecepatan unduh, kecepatan unggah, dan ping Anda.",
+      "hubDescription": "Ukur kecepatan unduh, kecepatan unggah, dan ping Anda."
+    },
+    "device-studio/ip": {
+      "name": "Cek IP Publik",
+      "shortDescription": "Temukan alamat IP publik, penyedia, dan lokasi Anda.",
+      "hubDescription": "Temukan alamat IP publik, penyedia, dan lokasi Anda."
+    },
+    "device-studio/screen": {
+      "name": "Berbagi Layar",
+      "shortDescription": "Uji berbagi layar, jendela, atau tab peramban Anda.",
+      "hubDescription": "Uji berbagi layar, jendela, atau tab peramban Anda."
+    },
+    "url-shortener/links": {
+      "name": "Tautan Saya",
+      "shortDescription": "Lihat dan kelola URL yang telah Anda perpendek.",
+      "hubDescription": "Lihat dan kelola URL yang telah Anda perpendek."
+    }
+  }
+}

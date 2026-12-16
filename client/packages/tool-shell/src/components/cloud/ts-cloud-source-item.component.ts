@@ -13,6 +13,7 @@ import { CloudGoogleDriveService } from '../../services/cloud-google-drive.servi
 import { CloudDropboxService } from '../../services/cloud-dropbox.service';
 import { CloudOneDriveService } from '../../services/cloud-onedrive.service';
 import { CloudProviderId, UnifiedCloudAccount } from '../../services/cloud-accept-filter';
+import { ToolI18nService } from '../../services/tool-i18n.service';
 
 /**
  * Simple single-row dropdown item for cloud storage providers (`Google Drive`, `Dropbox`, `Microsoft OneDrive`).
@@ -45,7 +46,7 @@ import { CloudProviderId, UnifiedCloudAccount } from '../../services/cloud-accep
       <span class="csi-label">{{ label() }}</span>
 
       @if (!isConfigured()) {
-        <span class="csi-badge-unconfigured">{{ unconfiguredBadge() }}</span>
+        <span class="csi-badge-unconfigured">{{ resolvedUnconfiguredBadge() }}</span>
       }
     </button>
   `,
@@ -147,6 +148,7 @@ import { CloudProviderId, UnifiedCloudAccount } from '../../services/cloud-accep
   `]
 })
 export class TsCloudSourceItemComponent {
+  private readonly i18n = inject(ToolI18nService);
   private readonly cloudGoogleDrive = inject(CloudGoogleDriveService, { optional: true });
   private readonly cloudDropbox = inject(CloudDropboxService, { optional: true });
   private readonly cloudOneDrive = inject(CloudOneDriveService, { optional: true });
@@ -194,7 +196,12 @@ export class TsCloudSourceItemComponent {
   }
 
   @Input('unconfiguredBadge') set unconfiguredBadgeInput(value: string) {
-    this._unconfiguredBadge.set(value || 'Coming soon');
+    this._unconfiguredBadge.set(value || '');
+  }
+
+  resolvedUnconfiguredBadge(): string {
+    const raw = this._unconfiguredBadge();
+    return !raw || raw === 'Coming soon' ? this.i18n.t('shell.dropzone.comingSoon') : raw;
   }
 
   @Input('itemIndex') set itemIndexInput(value: number) {
@@ -220,9 +227,9 @@ export class TsCloudSourceItemComponent {
 
   readonly resolvedTooltip = computed<string>(() => {
     if (!this.isConfigured()) {
-      return this.unconfiguredBadge();
+      return this.resolvedUnconfiguredBadge();
     }
-    return this.tooltip() || `Import from ${this.label()}`;
+    return this.tooltip() || this.i18n.t('shell.cloud.importFromProvider', { provider: this.label() });
   });
 
   onPrimaryClick(event: Event): void {

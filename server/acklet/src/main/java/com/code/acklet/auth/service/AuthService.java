@@ -5,6 +5,7 @@ import com.code.acklet.auth.dto.GoogleCodeExchangeRequest;
 import com.code.acklet.auth.dto.GoogleLoginRequest;
 import com.code.acklet.auth.dto.LoginResponse;
 import com.code.acklet.auth.dto.OAuthPkceState;
+import com.code.acklet.auth.dto.SessionStatusResponse;
 import com.code.acklet.auth.dto.TokenRefreshRequest;
 import com.code.acklet.auth.dto.TokenRefreshResponse;
 import com.code.acklet.auth.entity.RefreshToken;
@@ -69,6 +70,10 @@ public class AuthService {
      * and constructs the Google OAuth 2.0 authorization URL.
      */
     public OAuthPkceState generatePkceAuthUrl(String redirectUri) {
+        return generatePkceAuthUrl(redirectUri, null);
+    }
+
+    public OAuthPkceState generatePkceAuthUrl(String redirectUri, String returnUrl) {
         String effectiveRedirectUri = (redirectUri != null && !redirectUri.isBlank()) 
                 ? redirectUri 
                 : "http://localhost:4200/auth/callback";
@@ -109,13 +114,45 @@ public class AuthService {
                 codeChallenge
         );
 
-        log.info("[OAuth PKCE] Generated PKCE state and Auth URL for client callback: {}", effectiveRedirectUri);
+        String safeReturnUrl = sanitizeReturnUrl(returnUrl);
+        log.info("[OAuth PKCE] Generated PKCE state and Auth URL for callback");
         return OAuthPkceState.builder()
                 .authUrl(authUrl)
                 .state(state)
                 .codeVerifier(codeVerifier)
                 .codeChallenge(codeChallenge)
+                .safeReturnUrl(safeReturnUrl)
                 .build();
+    }
+
+    /**
+     * Enforces relative same-origin return paths starting with '/'.
+     * Rejects protocol-relative '//', absolute URLs, backslashes, and control characters.
+     */
+    public String sanitizeReturnUrl(String candidate) {
+        if (candidate == null) {
+            return "/";
+        }
+        String trimmed = candidate.trim();
+        if (trimmed.isEmpty() || !trimmed.startsWith("/") || trimmed.startsWith("//") || trimmed.startsWith("/\\")) {
+            return "/";
+        }
+        if (trimmed.contains("\\") || trimmed.chars().anyMatch(ch -> ch < 0x20 || ch == 0x7F)) {
+            return "/";
+        }
+        String lower = trimmed.toLowerCase();
+        if (lower.startsWith("/http:") || lower.startsWith("/https:") || lower.startsWith("/javascript:") || lower.startsWith("/data:")) {
+            return "/";
+        }
+        return trimmed;
+    }
+
+    public long getAccessTokenExpirationSeconds() {
+        return Math.max(1L, appProperties.getSecurity().getJwt().getAccessTokenExpirationMs() / 1000L);
+    }
+
+    public long getRefreshTokenExpirationSeconds() {
+        return Math.max(1L, appProperties.getSecurity().getJwt().getRefreshTokenExpirationMs() / 1000L);
     }
 
     /**
@@ -209,15 +246,12 @@ public class AuthService {
         String name = (String) response.get("name");
         String picture = (String) response.get("picture");
 
-        log.info("[OAuth Server] Token claims parsed: email={}, googleId (sub)={}, name={}", email, googleId, name);
-
         if (email == null || googleId == null) {
             log.error("[OAuth Server] Missing required claims in ID token.");
             throw new UnauthorizedException("Required email/sub claims are missing from Google ID Token");
         }
 
         // Look up user by googleId, or fallback to email (if previously registered)
-        log.info("[OAuth Server] Querying database for user with email: {}", email);
         Optional<User> userOpt = userRepository.findByEmail(email);
         User user;
         boolean isNew = false;
@@ -244,18 +278,17 @@ public class AuthService {
 
             user.setProfile(profile);
             user = userRepository.save(user);
-            log.info("[OAuth Server] New user successfully registered and saved: {}", email);
+            log.info("[OAuth Server] New user registered: userId={}", user.getId());
         } else {
             user = userOpt.get();
-            log.info("[OAuth Server] User found in database. User ID: {}, existing googleId: {}", user.getId(), user.getGoogleId());
+            log.info("[OAuth Server] Existing user matched: userId={}", user.getId());
             user.setLastLoginAt(Instant.now());
             if (user.getGoogleId() == null) {
-                log.info("[OAuth Server] Linking Google ID to existing credentials-based user account: {}", googleId);
                 user.setGoogleId(googleId);
                 user.setProvider("GOOGLE");
             }
             if (user.getStatus() == User.UserStatus.SUSPENDED) {
-                log.warn("[OAuth Server] Attempted login for suspended user: {}", email);
+                log.warn("[OAuth Server] Blocked login for suspended userId={}", user.getId());
                 throw new UnauthorizedException("Your account has been suspended");
             }
             
@@ -267,17 +300,16 @@ public class AuthService {
             if (picture != null) profile.setAvatarUrl(picture);
             userProfileRepository.save(profile);
             user = userRepository.save(user);
-            log.info("[OAuth Server] Updated login session timestamp and profile details for: {}", email);
         }
 
-        log.info("[OAuth Server] Generating local JWT access and refresh tokens for user session...");
+        log.info("[OAuth Server] Generating local JWT access and refresh tokens for session.");
         String accessToken = jwtTokenProvider.generateAccessToken(user);
         String refreshToken = createAndSaveRefreshToken(user, null, null, null);
 
         // Determine if user needs onboarding: new user OR existing user who hasn't completed it
         UserProfile finalProfile = user.getProfile();
         boolean needsOnboarding = isNew || (finalProfile != null && !finalProfile.isOnboardingCompleted());
-        log.info("[OAuth Server] Authentication flow successfully completed for: {}. needsOnboarding={}", email, needsOnboarding);
+        log.info("[OAuth Server] Authentication completed for userId={}, needsOnboarding={}", user.getId(), needsOnboarding);
 
         return LoginResponse.builder()
                 .accessToken(accessToken)
@@ -345,12 +377,58 @@ public class AuthService {
     }
 
     @Transactional
+    public SessionStatusResponse resolveSessionStatus(
+            User currentUser,
+            String rawRefreshToken,
+            String userAgent,
+            String ipAddress
+    ) {
+        if (currentUser != null) {
+            return SessionStatusResponse.builder()
+                    .authenticated(true)
+                    .profile(userMapper.toProfileResponse(currentUser))
+                    .build();
+        }
+        if (rawRefreshToken == null || rawRefreshToken.isBlank()) {
+            return SessionStatusResponse.builder()
+                    .authenticated(false)
+                    .build();
+        }
+        try {
+            TokenRefreshResponse rotated = refreshToken(new TokenRefreshRequest(rawRefreshToken), userAgent, ipAddress);
+            String email = jwtTokenProvider.extractUsername(rotated.getAccessToken());
+            User user = email != null ? userRepository.findByEmail(email).orElse(null) : null;
+            if (user == null || user.getStatus() == User.UserStatus.SUSPENDED) {
+                return SessionStatusResponse.builder().authenticated(false).build();
+            }
+            return SessionStatusResponse.builder()
+                    .authenticated(true)
+                    .profile(userMapper.toProfileResponse(user))
+                    .rotatedAccessToken(rotated.getAccessToken())
+                    .rotatedRefreshToken(rotated.getRefreshToken())
+                    .build();
+        } catch (Exception e) {
+            return SessionStatusResponse.builder()
+                    .authenticated(false)
+                    .build();
+        }
+    }
+
+    @Transactional
     public void logout(String rawRefreshToken) {
-        logout(rawRefreshToken, null, null);
+        logout(rawRefreshToken, null, null, null);
     }
 
     @Transactional
     public void logout(String rawRefreshToken, UUID authenticatedUserId, String cloudSessionId) {
+        logout(rawRefreshToken, authenticatedUserId, cloudSessionId, null);
+    }
+
+    @Transactional
+    public void logout(String rawRefreshToken, UUID authenticatedUserId, String cloudSessionId, String rawAccessToken) {
+        if (rawAccessToken != null && !rawAccessToken.isBlank()) {
+            blacklistAccessToken(rawAccessToken);
+        }
         if (rawRefreshToken != null && !rawRefreshToken.isBlank()) {
             String hash = com.code.acklet.shared.security.CryptoUtils.hashSha256(rawRefreshToken);
             refreshTokenRepository.findByTokenHash(hash).ifPresent(token -> {
@@ -364,6 +442,24 @@ public class AuthService {
         }
         if (cloudTokenStore != null && (authenticatedUserId != null || (cloudSessionId != null && !cloudSessionId.isBlank()))) {
             cloudTokenStore.clearTemporaryTokens(authenticatedUserId, cloudSessionId);
+        }
+    }
+
+    private void blacklistAccessToken(String rawAccessToken) {
+        try {
+            if (!appProperties.getSecurity().getFeatures().isRedisTokenBlacklist()) {
+                return;
+            }
+            String jti = jwtTokenProvider.extractJti(rawAccessToken);
+            java.util.Date expiration = jwtTokenProvider.extractExpiration(rawAccessToken);
+            if (jti != null && expiration != null) {
+                long remainingMs = expiration.getTime() - System.currentTimeMillis();
+                if (remainingMs > 0) {
+                    tokenBlacklistService.blacklistToken(jti, remainingMs);
+                }
+            }
+        } catch (Exception ignored) {
+            // Expired or malformed token does not need blacklisting
         }
     }
 
@@ -423,12 +519,16 @@ public class AuthService {
                 .ipAddress(ipAddress != null ? ipAddress : "127.0.0.1")
                 .location("Local Dev")
                 .isRevoked(false)
-                .expiresAt(Instant.now().plus(7, java.time.temporal.ChronoUnit.DAYS))
+                .expiresAt(Instant.now().plusSeconds(resolveRefreshExpirySeconds()))
                 .lastUsedAt(Instant.now())
                 .build();
 
         refreshTokenRepository.save(refreshToken);
         return rawTokenStr;
+    }
+
+    private long resolveRefreshExpirySeconds() {
+        return getRefreshTokenExpirationSeconds();
     }
 
     private String parseUserAgent(String userAgent) {

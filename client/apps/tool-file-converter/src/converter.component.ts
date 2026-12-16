@@ -15,7 +15,8 @@ import {
   CloudClipboardService,
   ChipGridComponent,
   PresetChipItem,
-  DropZoneDirective
+  DropZoneDirective,
+  FeedbackContextService
 } from '@acklet/tool-shell';
 import { ToolMappedIconComponent } from '@acklet/icons';
 import { resolveActiveOperationFromLocation } from '@acklet/shared';
@@ -306,6 +307,7 @@ export class FileConverterComponent implements OnInit, OnDestroy {
   private readonly cloudDropbox = inject(CloudDropboxService, { optional: true });
   readonly cloudGoogleDrive = inject(CloudGoogleDriveService, { optional: true });
   readonly cloudClipboard = inject(CloudClipboardService, { optional: true });
+  private readonly feedbackCtx = inject(FeedbackContextService, { optional: true });
   readonly sourceIcons = SOURCE_ICONS;
   readonly platformIcons = PLATFORM_ICONS;
   readonly platformStatus = signal<PlatformStatusResponse>({
@@ -1933,6 +1935,7 @@ export class FileConverterComponent implements OnInit, OnDestroy {
           if (prog.status === 'ready') {
             this.activeFileSubs.delete(fileId);
             this.currentScreen.set('output');
+            this.feedbackCtx?.triggerSuccessEvent('file_convert_success');
             const updated = this.files().find(f => f.fileId === fileId);
             if (updated) {
               void this.validatePostConversionOutputs([updated]);
@@ -2768,6 +2771,7 @@ export class FileConverterComponent implements OnInit, OnDestroy {
     } else {
       this.downloadAllZip();
     }
+    this.feedbackCtx?.triggerSuccessEvent('file_download_success');
   }
 
   downloadAllZip(): void {

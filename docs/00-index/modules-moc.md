@@ -21,7 +21,7 @@ tags:
 # Modules Map of Content (MOC)
 
 ## 1. Basic Information
-- **Summary:** Central index of all **11 shared frontend, cross-cutting UI, portal, and backend module documents** in `03-modules/`.
+- **Summary:** Central index of all **12 shared frontend, cross-cutting UI, portal, and backend module documents** in `03-modules/`.
 - **Purpose:** Map every workspace package (`client/packages/*`), portal (`client/src/`), `tools-hub`, Spring Boot package (`com.code.acklet.*`), and worker subsystem to a single living doc.
 - **Scope:** Platform and shared technical modules supporting the 20 live tools; linked from [[00-index/README]].
 
@@ -37,6 +37,7 @@ tags:
 | [[03-modules/subdomain-routing]] | `client/packages/shared/src/subdomain.util.ts`, `client/src/main.ts`, `Caddyfile` | Hostname/slug dispatch (`<slug>.acklet.com`), reserved subdomains, and same-origin audio routing |
 | [[03-modules/acklet-portal]] | `client/src/` (`acklet-portal` in `angular.json`) | Portal public pages, OAuth/GitHub auth flows, and authenticated `/workspace` routes |
 | [[03-modules/audio-shared-lib]] | `client/packages/audio/` (`@acklet/audio`) | Shared FFmpeg WASM service, in-memory `AudioFileStoreService`, validation, and zero-crossing utilities |
+| [[03-modules/i18n-system]] | `client/public/assets/i18n/`, `client/packages/tool-shell/src/{i18n,services/tool-i18n.service.ts}`, `scripts/check-i18n.mjs` | Key-based runtime 26-language i18n, `Intl.*` plurals/formatting, RTL support, and translator parity checker |
 
 ### 2.2 Backend & Cross-Layer Modules
 
@@ -52,6 +53,7 @@ tags:
 
 ## 4. What We Have Done
 - `2026-12-09` — Consolidated 11 module specs covering 100% of `client/packages/*`, `acklet-portal`, `tools-hub`, and `server/acklet/` + `backend/file-converter/`.
+- `2026-12-16` — Added [[03-modules/i18n-system]] covering runtime JSON localization, `Intl.PluralRules`, RTL layout rules, `scripts/check-i18n.mjs`, and translator workflow.
 
 ## 5. What Remains
 - Keep module docs synchronized when new shared packages or Spring Boot packages are introduced.

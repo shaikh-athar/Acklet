@@ -30,6 +30,7 @@ import {
 import { HeroLine, RotatingHeadingComponent } from './rotating-heading.component';
 import { ChipGridComponent, PresetChipItem } from './chip-grid.component';
 import { createAnimatedDisclosure } from '../../utils/menu-motion';
+import { ToolI18nService } from '../../services/tool-i18n.service';
 
 export interface HeroSourceOption {
   id: string;
@@ -121,7 +122,7 @@ export const DEFAULT_HERO_SOURCES: HeroSourceOption[] = [
         <div class="hero-drop-overlay" aria-hidden="true">
           <div class="hero-drop-overlay-box">
             <ts-icon name="upload-cloud" [size]="36" class="drop-overlay-icon" />
-            <span class="drop-overlay-text">{{ dropOverlayText() }}</span>
+            <span class="drop-overlay-text">{{ resolvedDropOverlayText() }}</span>
           </div>
         </div>
       }
@@ -144,10 +145,10 @@ export const DEFAULT_HERO_SOURCES: HeroSourceOption[] = [
                 type="button"
                 class="hero-select-btn"
                 (click)="openFilePicker()"
-                [attr.aria-label]="selectButtonAriaLabel()"
+                [attr.aria-label]="resolvedSelectButtonAriaLabel()"
               >
                 <ts-icon name="plus" [size]="16" class="btn-icon" />
-                <span class="btn-label-text">{{ selectButtonLabel() }}</span>
+                <span class="btn-label-text">{{ resolvedSelectButtonLabel() }}</span>
               </button>
 
               @if (showSourceDropdown()) {
@@ -157,8 +158,8 @@ export const DEFAULT_HERO_SOURCES: HeroSourceOption[] = [
                   (click)="toggleSourceMenu($event)"
                   aria-haspopup="menu"
                   [attr.aria-expanded]="isMenuOpen()"
-                  aria-label="More upload options"
-                  title="More sources"
+                  [attr.aria-label]="i18n.t('shell.dropzone.moreUploadOptions')"
+                  [title]="i18n.t('shell.dropzone.moreSources')"
                 >
                   <ts-icon
                     name="chevron-down"
@@ -175,7 +176,7 @@ export const DEFAULT_HERO_SOURCES: HeroSourceOption[] = [
                 class="source-vertical-menu"
                 [class.is-closing]="sourceMenu.closing()"
                 role="menu"
-                aria-label="File source options"
+                [attr.aria-label]="i18n.t('shell.dropzone.fileSourceOptions')"
               >
                 @for (src of resolvedSources(); track src.id; let idx = $index) {
                   @if (cloudProviderForSource(src.id); as cloudProvider) {
@@ -185,6 +186,7 @@ export const DEFAULT_HERO_SOURCES: HeroSourceOption[] = [
                       [logo]="src.logo || ''"
                       [isConfigured]="src.isConfigured"
                       [tooltip]="src.tooltip || src.label"
+                      [unconfiguredBadge]="i18n.t('shell.dropzone.comingSoon')"
                       [itemIndex]="idx"
                       (pickDefault)="onSourceOptionClick(src)"
                       (pickAccount)="onCloudAccountPicked(src, $event)"
@@ -198,7 +200,7 @@ export const DEFAULT_HERO_SOURCES: HeroSourceOption[] = [
                       [style.--item-index]="idx"
                       [class.is-unconfigured]="!src.isConfigured"
                       [attr.aria-disabled]="!src.isConfigured"
-                      [title]="src.isConfigured ? (src.tooltip || src.label) : 'Coming soon'"
+                      [title]="src.isConfigured ? (src.tooltip || src.label) : i18n.t('shell.dropzone.comingSoon')"
                       (click)="onSourceOptionClick(src, $event)"
                       (pointerenter)="hoveredSourceId.set(src.id)"
                       (pointerleave)="clearHoveredSource(src.id)"
@@ -220,7 +222,7 @@ export const DEFAULT_HERO_SOURCES: HeroSourceOption[] = [
                       </span>
                       <span class="item-label">{{ src.label }}</span>
                       @if (!src.isConfigured) {
-                        <span class="item-badge-coming-soon">Coming soon</span>
+                        <span class="item-badge-coming-soon">{{ i18n.t('shell.dropzone.comingSoon') }}</span>
                       }
                     </button>
                   }
@@ -238,10 +240,10 @@ export const DEFAULT_HERO_SOURCES: HeroSourceOption[] = [
           <p class="hero-limits-line">{{ limitsText() }}</p>
         }
 
-        @if (showPrivacyBadge() && privacyBadgeText()) {
+        @if (showPrivacyBadge() && resolvedPrivacyBadgeText()) {
           <div class="hero-privacy-badge" role="note">
             <ts-icon name="shield-check" [size]="14" class="privacy-icon" />
-            <span>{{ privacyBadgeText() }}</span>
+            <span>{{ resolvedPrivacyBadgeText() }}</span>
           </div>
         }
 
@@ -255,8 +257,8 @@ export const DEFAULT_HERO_SOURCES: HeroSourceOption[] = [
 
       <!-- 3. Popular Presets / Chips Grid -->
       <ts-chip-grid
-        [label]="popularLabel()"
-        [ariaLabel]="popularAriaLabel()"
+        [label]="resolvedPopularLabel()"
+        [ariaLabel]="resolvedPopularAriaLabel()"
         [chips]="chips()"
         [groups]="chipGroups()"
         [cycleIntervalMs]="chipCycleIntervalMs()"
@@ -754,24 +756,88 @@ export class ToolHeroComponent implements OnDestroy {
 
   readonly fileInput = viewChild<ElementRef<HTMLInputElement>>('fileInput');
   readonly dropdownContainer = viewChild<ElementRef<HTMLElement>>('dropdownContainer');
+  readonly i18n = inject(ToolI18nService);
   private readonly cloudDropbox = inject(CloudDropboxService, { optional: true });
   private readonly cloudGoogleDrive = inject(CloudGoogleDriveService, { optional: true });
   private readonly cloudOneDrive = inject(CloudOneDriveService, { optional: true });
   private readonly cloudClipboard = inject(CloudClipboardService, { optional: true });
+
+  resolvedPrivacyBadgeText(): string {
+    const raw = this.privacyBadgeText();
+    return raw === 'Files are processed in your browser' ? this.i18n.t('shell.dropzone.privacyBadge') : raw;
+  }
+
+  resolvedSelectButtonLabel(): string {
+    const raw = this.selectButtonLabel();
+    return raw === 'Select files' ? this.i18n.t('shell.dropzone.selectFiles') : raw;
+  }
+
+  resolvedSelectButtonAriaLabel(): string {
+    const raw = this.selectButtonAriaLabel();
+    return raw === 'Select files' ? this.i18n.t('shell.dropzone.selectFiles') : raw;
+  }
+
+  resolvedDropOverlayText(): string {
+    const raw = this.dropOverlayText();
+    return raw === 'Drop PDFs here' ? this.i18n.t('shell.dropzone.dropPdfsOverlay') : raw;
+  }
+
+  resolvedPopularLabel(): string {
+    const raw = this.popularLabel();
+    return raw === 'POPULAR CONVERSIONS' ? this.i18n.t('shell.dropzone.popularConversions') : raw;
+  }
+
+  resolvedPopularAriaLabel(): string {
+    const raw = this.popularAriaLabel();
+    return raw === 'Popular options' ? this.i18n.t('shell.dropzone.popularOptionsAria') : raw;
+  }
 
   readonly resolvedSources = computed<HeroSourceOption[]>(() => {
     const dbxReady = Boolean(this.cloudDropbox?.isConfigured());
     const driveReady = Boolean(this.cloudGoogleDrive?.isPickerConfigured());
     const oneDriveReady = Boolean(this.cloudOneDrive?.isConfigured());
     const mapped = this.sources().map((s) => {
-      if (s.id === 'dropbox' && dbxReady) {
-        return { ...s, tooltip: 'Import files from Dropbox', isConfigured: true };
+      if (s.id === 'device') {
+        return {
+          ...s,
+          label: s.label === 'This device' ? this.i18n.t('shell.dropzone.thisDevice') : s.label,
+          ariaLabel: s.ariaLabel === 'Upload from this device' ? this.i18n.t('shell.dropzone.uploadFromDeviceAria') : s.ariaLabel,
+          tooltip: s.tooltip === 'Choose files from this device' ? this.i18n.t('shell.dropzone.chooseFromDevice') : s.tooltip
+        };
       }
-      if (s.id === 'drive' && driveReady) {
-        return { ...s, tooltip: 'Import files from Google Drive', isConfigured: true };
+      if (s.id === 'dropbox') {
+        return {
+          ...s,
+          label: s.label === 'Dropbox' ? this.i18n.t('shell.cloud.dropbox') : s.label,
+          ariaLabel: s.ariaLabel === 'Add from Dropbox' ? this.i18n.t('shell.cloud.addFromDropboxAria') : s.ariaLabel,
+          tooltip: dbxReady ? this.i18n.t('shell.cloud.importFromDropbox') : this.i18n.t('shell.dropzone.comingSoon'),
+          isConfigured: dbxReady || s.isConfigured
+        };
       }
-      if (s.id === 'onedrive' && oneDriveReady) {
-        return { ...s, tooltip: 'Import files from Microsoft OneDrive', isConfigured: true };
+      if (s.id === 'drive') {
+        return {
+          ...s,
+          label: s.label === 'Google Drive' ? this.i18n.t('shell.cloud.googleDrive') : s.label,
+          ariaLabel: s.ariaLabel === 'Add from Google Drive' ? this.i18n.t('shell.cloud.addFromGoogleDriveAria') : s.ariaLabel,
+          tooltip: driveReady ? this.i18n.t('shell.cloud.importFromGoogleDrive') : this.i18n.t('shell.dropzone.comingSoon'),
+          isConfigured: driveReady || s.isConfigured
+        };
+      }
+      if (s.id === 'onedrive') {
+        return {
+          ...s,
+          label: s.label === 'OneDrive' || s.label === 'Microsoft OneDrive' ? this.i18n.t('shell.cloud.microsoftOneDrive') : s.label,
+          tooltip: oneDriveReady ? this.i18n.t('shell.cloud.importFromOneDrive') : this.i18n.t('shell.dropzone.comingSoon'),
+          isConfigured: oneDriveReady || s.isConfigured
+        };
+      }
+      if (s.id === 'clipboard') {
+        return {
+          ...s,
+          label: s.label === 'Clipboard' ? this.i18n.t('shell.dropzone.clipboard') : s.label,
+          ariaLabel: s.ariaLabel === 'Import from clipboard' ? this.i18n.t('shell.dropzone.importFromClipboard') : s.ariaLabel,
+          tooltip: s.tooltip === 'Import from Acklet Clipboard or device clipboard' ? this.i18n.t('shell.dropzone.importClipboardTooltip') : s.tooltip
+        };
       }
       return s;
     });
@@ -779,9 +845,9 @@ export class ToolHeroComponent implements OnDestroy {
       const insertAt = mapped.findIndex((s) => s.id === 'clipboard');
       const oneDriveOption: HeroSourceOption = {
         id: 'onedrive',
-        label: 'Microsoft OneDrive',
-        ariaLabel: 'Add from Microsoft OneDrive',
-        tooltip: 'Import files from Microsoft OneDrive',
+        label: this.i18n.t('shell.cloud.microsoftOneDrive'),
+        ariaLabel: this.i18n.t('shell.cloud.addFromOneDriveAria'),
+        tooltip: this.i18n.t('shell.cloud.importFromOneDrive'),
         logo: CLOUD_BRAND_ICONS.oneDrive,
         icon: 'onedrive',
         isConfigured: true
@@ -881,7 +947,7 @@ export class ToolHeroComponent implements OnDestroy {
   private async openClipboardPicker(): Promise<void> {
     this.internalError.set(null);
     const files = await (this.cloudClipboard?.openImportPicker({
-      title: 'Import from Clipboard',
+      title: this.i18n.t('shell.dropzone.importFromClipboard'),
       accept: this.acceptedMimeTypes(),
       acceptExtensions: this.acceptedExtensions(),
       multiple: this.multiple()
@@ -906,10 +972,10 @@ export class ToolHeroComponent implements OnDestroy {
     this.internalError.set(null);
     const pickerOpts = {
       title: provider === 'drive'
-        ? 'Import from Google Drive'
+        ? this.i18n.t('shell.cloud.importFromGoogleDrive')
         : provider === 'onedrive'
-          ? 'Import from Microsoft OneDrive'
-          : 'Import from Dropbox',
+          ? this.i18n.t('shell.cloud.importFromOneDrive')
+          : this.i18n.t('shell.cloud.importFromDropbox'),
       acceptExtensions: this.acceptedExtensions(),
       multiple: this.multiple(),
       accountId

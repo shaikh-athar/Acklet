@@ -20,6 +20,7 @@ import {
   HlmInputImports,
   HlmTabsImports,
   HlmTooltipImports,
+  ToolI18nService,
   TsIconComponent,
 } from '@acklet/tool-shell';
 import {
@@ -84,6 +85,35 @@ export type TimezoneTabId = 'convert' | 'clock' | 'planner';
 export class TimezoneConverterComponent implements OnInit {
   private readonly platformId = inject(PLATFORM_ID);
   private readonly destroyRef = inject(DestroyRef);
+  readonly i18n = inject(ToolI18nService, { optional: true });
+
+  t(key: string, fallback: string, params?: Record<string, string | number>): string {
+    if (this.i18n) return this.i18n.t(key, params);
+    if (!params) return fallback;
+    return fallback.replace(/\{(\w+)\}/g, (_m, k) => String(params[k] ?? ''));
+  }
+
+  formatDiffLabel(diffMinutes: number | undefined, zeroKey: string, fallback: string): string {
+    if (!this.i18n) return fallback;
+    if (!diffMinutes) return this.i18n.t(zeroKey);
+    const sign = diffMinutes > 0 ? '+' : '-';
+    const abs = Math.abs(diffMinutes);
+    const hours = Math.floor(abs / 60);
+    const mins = abs % 60;
+    if (hours > 0 && mins > 0) return this.i18n.t('timezone.common.offsetHm', { sign, hours, mins });
+    if (hours > 0) return this.i18n.t('timezone.common.offsetH', { sign, hours });
+    return this.i18n.t('timezone.common.offsetM', { sign, mins });
+  }
+
+  formatDayDelta(delta: number, fallback: string): string {
+    if (!this.i18n) return fallback;
+    if (delta === 0) return this.i18n.t('timezone.convert.sameDay');
+    if (delta === 1) return this.i18n.t('timezone.convert.nextDay');
+    if (delta === -1) return this.i18n.t('timezone.convert.prevDay');
+    return delta > 0
+      ? this.i18n.t('timezone.convert.daysPlus', { count: delta })
+      : this.i18n.t('timezone.convert.daysMinus', { count: Math.abs(delta) });
+  }
 
   readonly activeTab = signal<TimezoneTabId>('convert');
   readonly activeOperation: OperationConfig | null = (() => {
@@ -264,15 +294,21 @@ export class TimezoneConverterComponent implements OnInit {
   }
 
   readonly userLocalInfo = computed(() => {
-    return getZoneRuntimeInfo(this.userLocalZone(), this.nowMs());
+    return getZoneRuntimeInfo(this.userLocalZone(), this.nowMs(), this.i18n?.intlLocale() ?? 'en-US');
   });
 
   readonly sourceLiveInfo = computed(() => {
     const now = this.nowMs();
     const zone = this.sourceZone();
-    const info = getZoneRuntimeInfo(zone, now);
+    const intlLocale = this.i18n?.intlLocale() ?? 'en-US';
+    const info = getZoneRuntimeInfo(zone, now, intlLocale);
     const userOffset = getZoneOffsetMinutes(now, this.userLocalZone());
-    const diffFromUser = formatMinutesDifference(info.offsetMinutes - userOffset, 'Your zone');
+    const diffMinutes = info.offsetMinutes - userOffset;
+    const diffFromUser = this.formatDiffLabel(
+      diffMinutes,
+      'timezone.common.yourZone',
+      formatMinutesDifference(diffMinutes, 'Your zone')
+    );
     return {
       ...info,
       liveTime: this.timeFormat() === '12h' ? info.liveTime12 : info.liveTime24,
@@ -298,9 +334,10 @@ export class TimezoneConverterComponent implements OnInit {
     const user = this.userLocalZone();
     const fmt = this.timeFormat();
     const now = this.nowMs();
+    const intlLocale = this.i18n?.intlLocale() ?? 'en-US';
 
     return this.targetZones().map((targetId) =>
-      convertToTargetZone(epochMs, src, targetId, user, fmt, now)
+      convertToTargetZone(epochMs, src, targetId, user, fmt, now, intlLocale)
     );
   });
 
@@ -327,7 +364,11 @@ export class TimezoneConverterComponent implements OnInit {
       this.nowMs()
     );
     if (!parsed.ok) {
-      this.naturalError.set(parsed.error ?? 'Could not parse expression.');
+      this.naturalError.set(
+        parsed.errorKey
+          ? this.t(parsed.errorKey, parsed.error ?? 'Could not parse expression.', parsed.errorParams)
+          : (parsed.error ?? this.t('timezone.errors.parseFailed', 'Could not parse expression.'))
+      );
       return;
     }
 
@@ -351,7 +392,7 @@ export class TimezoneConverterComponent implements OnInit {
     this.targetZones.set(nextTargets);
     this.persistState();
     if (parsed.summary) {
-      this.statusAnnouncement.set(`Applied: ${parsed.summary}`);
+      this.statusAnnouncement.set(this.t('timezone.announce.applied', 'Applied: {summary}', { summary: parsed.summary }));
     }
   }
 
@@ -401,7 +442,7 @@ export class TimezoneConverterComponent implements OnInit {
     const ok = await this.writeClipboard(url);
     if (ok) {
       this.copiedShareLink.set(true);
-      this.statusAnnouncement.set('Copied shareable link to clipboard.');
+      this.statusAnnouncement.set(this.t('timezone.announce.copiedLink', 'Copied shareable link to clipboard.'));
       if (this.shareResetTimer) clearTimeout(this.shareResetTimer);
       this.shareResetTimer = setTimeout(() => {
         this.copiedShareLink.set(false);
@@ -429,14 +470,14 @@ export class TimezoneConverterComponent implements OnInit {
     if (!current.includes(zoneId)) {
       this.targetZones.set([...current, zoneId]);
       this.persistState();
-      this.statusAnnouncement.set(`Added ${formatZoneCity(zoneId)} to target zones.`);
+      this.statusAnnouncement.set(this.t('timezone.announce.addedTarget', 'Added {city} to target zones.', { city: formatZoneCity(zoneId) }));
     }
   }
 
   removeTargetZone(zoneId: string): void {
     this.targetZones.set(this.targetZones().filter((z) => z !== zoneId));
     this.persistState();
-    this.statusAnnouncement.set(`Removed ${formatZoneCity(zoneId)}.`);
+    this.statusAnnouncement.set(this.t('timezone.announce.removedZone', 'Removed {city}.', { city: formatZoneCity(zoneId) }));
   }
 
   swapWithTarget(targetZoneId?: string): void {
@@ -450,7 +491,11 @@ export class TimezoneConverterComponent implements OnInit {
     this.targetZones.set(updatedTargets);
     this.persistState();
     this.statusAnnouncement.set(
-      `Swapped ${formatZoneCity(previousSource)} and ${formatZoneCity(chosenTarget)} while keeping ${this.selectedDate()}.`
+      this.t('timezone.announce.swappedZones', 'Swapped {from} and {to} while keeping {date}.', {
+        from: formatZoneCity(previousSource),
+        to: formatZoneCity(chosenTarget),
+        date: this.selectedDate(),
+      })
     );
   }
 
@@ -460,7 +505,7 @@ export class TimezoneConverterComponent implements OnInit {
     const inputs = getTodayInputsInZone(this.sourceZone(), now);
     this.selectedDate.set(inputs.date);
     this.selectedTime.set(inputs.time24);
-    this.statusAnnouncement.set('Reset date and time to current moment.');
+    this.statusAnnouncement.set(this.t('timezone.announce.resetNow', 'Reset date and time to current moment.'));
   }
 
   clearDateOrTime(): void {
@@ -477,7 +522,7 @@ export class TimezoneConverterComponent implements OnInit {
     const ok = await this.writeClipboard(result.copyText);
     if (ok) {
       this.copiedZoneId.set(result.zoneId);
-      this.statusAnnouncement.set(`Copied ${result.city} time to clipboard.`);
+      this.statusAnnouncement.set(this.t('timezone.announce.copiedZone', 'Copied {city} time to clipboard.', { city: result.city }));
       if (this.copyResetTimer) clearTimeout(this.copyResetTimer);
       this.copyResetTimer = setTimeout(() => {
         this.copiedZoneId.set(null);
@@ -492,7 +537,7 @@ export class TimezoneConverterComponent implements OnInit {
     const ok = await this.writeClipboard(text);
     if (ok) {
       this.copiedAll.set(true);
-      this.statusAnnouncement.set(`Copied ${results.length} converted times to clipboard.`);
+      this.statusAnnouncement.set(this.t('timezone.announce.copiedAll', 'Copied {count} converted times to clipboard.', { count: results.length }));
       if (this.copyAllResetTimer) clearTimeout(this.copyAllResetTimer);
       this.copyAllResetTimer = setTimeout(() => {
         this.copiedAll.set(false);
@@ -506,14 +551,14 @@ export class TimezoneConverterComponent implements OnInit {
     if (!current.includes(zoneId)) {
       this.worldClockZones.set([...current, zoneId]);
       this.persistState();
-      this.statusAnnouncement.set(`Added ${formatZoneCity(zoneId)} to World Clock.`);
+      this.statusAnnouncement.set(this.t('timezone.announce.addedClock', 'Added {city} to World Clock.', { city: formatZoneCity(zoneId) }));
     }
   }
 
   removeWorldClockZone(zoneId: string): void {
     this.worldClockZones.set(this.worldClockZones().filter((z) => z !== zoneId));
     this.persistState();
-    this.statusAnnouncement.set(`Removed ${formatZoneCity(zoneId)} from World Clock.`);
+    this.statusAnnouncement.set(this.t('timezone.announce.removedClock', 'Removed {city} from World Clock.', { city: formatZoneCity(zoneId) }));
   }
 
   moveWorldClockZone(move: { fromIndex: number; toIndex: number }): void {

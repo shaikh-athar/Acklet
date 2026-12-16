@@ -1,0 +1,2438 @@
+{
+  "shell": {
+    "nav": {
+      "tool": "Verktyg",
+      "about": "Om",
+      "howToUse": "Användning",
+      "faq": "FAQ",
+      "related": "Relaterade",
+      "signIn": "Logga in",
+      "menu": "Meny",
+      "toolsSuffix": "Verktyg"
+    },
+    "drawer": {
+      "saveTool": "Spara verktyg",
+      "saved": "Sparat",
+      "savedOnDevice": "Sparat på den här enheten",
+      "manage": "Hantera ({{count}})",
+      "savedToolsTitle": "Sparade verktyg",
+      "savedToolsDesc": "Bokmärkta verktyg på den här enheten",
+      "shareTitle": "Dela",
+      "shareDesc": "Kopiera länk, QR-kod eller dela sida",
+      "languagesTitle": "Språk",
+      "languagesDesc": "Byt språk på den här sidan",
+      "feedbackTitle": "Feedback",
+      "feedbackDescTool": "Snabb steg-för-steg-feedback",
+      "feedbackDescApp": "Snabb feedback om Acklet",
+      "getHelpTitle": "Få hjälp",
+      "getHelpDesc": "Kortkommandon, integritet & support",
+      "allToolsTitle": "Alla verktyg",
+      "allToolsDesc": "Bläddra i hela Acklet-katalogen",
+      "openCue": "Öppna",
+      "back": "Tillbaka",
+      "active": "Aktivt",
+      "quickJump": "Snabbval",
+      "moreTools": "Fler verktyg",
+      "openPortal": "Öppna Acklet",
+      "savedEmptyTitle": "Inga sparade verktyg ännu",
+      "savedEmptyCopy": "Spara verktyg för snabb åtkomst i den här menyn.",
+      "savedToggleRemove": "Ta bort verktyg från Sparade",
+      "savedToggleAdd": "Spara aktuellt verktyg",
+      "shortcutClose": "Stäng meny",
+      "ackletToolsFallback": "Acklet Verktyg"
+    },
+    "share": {
+      "title": "Dela detta verktyg",
+      "subtitle": "Kopiera direktlänken, dela via enheten eller skanna QR-koden.",
+      "currentLinkLabel": "Aktuell sidlänk",
+      "copyLink": "Kopiera länk",
+      "copiedConfirm": "Kopierad!",
+      "nativeShare": "Dela via enhet",
+      "qrTitle": "Skanna QR-kod",
+      "qrSubtitle": "Öppna den här länken på telefon eller surfplatta.",
+      "qrGenerating": "Skapar QR...",
+      "copiedShort": "Kopierat"
+    },
+    "helpful": {
+      "prompt": "Var detta verktyg användbart?",
+      "yes": "Ja",
+      "no": "Nej",
+      "thanks": "Tack för din feedback",
+      "tellUsMore": "Berätta mer",
+      "yesAria": "Ja, verktyget var användbart",
+      "noAria": "Nej, verktyget var inte användbart"
+    },
+    "toast": {
+      "prompt": "Fungerade det bra?",
+      "yes": "Ja",
+      "no": "Nej",
+      "thanks": "Tack för din feedback",
+      "yesAria": "Ja, det fungerade bra",
+      "noAria": "Nej, jag hade problem",
+      "dismissAria": "Stäng förfrågan",
+      "closeAria": "Stäng avisering"
+    },
+    "errorReport": {
+      "label": "Rapportera ett problem"
+    },
+    "feedback": {
+      "toolFeedbackSubtitle": "Verktygsfeedback",
+      "platformFeedbackSubtitle": "Plattformsfeedback",
+      "stepProgress": "Fråga {{current}} av cirka {{total}}",
+      "reviewProgress": "Granska & skicka",
+      "back": "Tillbaka",
+      "continue": "Fortsätt",
+      "skip": "Hoppa över",
+      "submit": "Skicka feedback",
+      "submitting": "Skickar...",
+      "retry": "Försök igen",
+      "cancel": "Avbryt",
+      "close": "Stäng",
+      "edit": "Redigera",
+      "startFresh": "Börja om",
+      "resumedNote": "Fortsatte från dina sparade svar.",
+      "anonymousNote": "Din feedback är anonym om du inte anger din e-post.",
+      "privacyNotice": "Vi sparar ditt meddelande för att förbättra Acklet. Ange ingen personlig information.",
+      "emailLabel": "E-post (valfritt)",
+      "emailPlaceholder": "du@exempel.se",
+      "emailHelper": "Endast om du vill ha svar.",
+      "charsCount": "{{count}} / {{max}}",
+      "q_rating": "Hur upplevde du verktyget?",
+      "q_ratingHint": "Välj en stjärna för att fortsätta eller hoppa över.",
+      "q_wrong": "Vad gick fel?",
+      "q_liked": "Vad gillade du mest?",
+      "q_topic": "Vilken typ av feedback vill du dela?",
+      "q_bug_action": "Vad gjorde du när det inträffade?",
+      "q_bug_actionPlaceholder": "T.ex. uppdaterade inkorgen eller kopierade en kod...",
+      "q_bug_env": "Vilken webbläsare eller enhet?",
+      "q_feature_idea": "Vilken funktion skulle hjälpa dig?",
+      "q_feature_ideaPlaceholder": "Beskriv vad verktyget skulle kunna göra...",
+      "q_details": "Något annat att tillägga? (Valfritt)",
+      "q_detailsPlaceholderTool": "Vad försökte du göra?",
+      "q_detailsPlaceholderApp": "Berätta vad du tycker om Acklet.",
+      "q_evidence": "Har du en skärmdump eller fil som visar felet? (Valfritt)",
+      "chooseFile": "Välj fil",
+      "uploadFile": "Ladda upp bilaga",
+      "uploadingFile": "Laddar upp...",
+      "evidenceUploaded": "Uppladdad och redo att skickas med feedbacken.",
+      "evidencePending": "Vald lokalt — klicka Ladda upp bilaga eller Hoppa över.",
+      "removeFile": "Ta bort fil",
+      "evidenceInvalidType": "Filformatet stöds inte. Välj PNG, JPG, WEBP eller PDF.",
+      "evidenceTooLarge": "Filen är för stor. Maxgräns är 5 MB.",
+      "evidenceUploadFailed": "Uppladdning misslyckades. Försök igen eller hoppa över.",
+      "q_email": "Vill du ha ett svar? (Valfritt)",
+      "q_review": "Granska dina svar",
+      "q_reviewEmpty": "Inga detaljer tillagda ännu — gå tillbaka eller skicka direkt.",
+      "thankYouTitle": "Tack!",
+      "thankYouBody": "Din feedback har skickats.",
+      "summaryRating": "Betyg",
+      "summaryFocus": "Ämne",
+      "summaryQuestionsAnswered": "Besvarade frågor",
+      "summaryEvidence": "Bilaga",
+      "yesValue": "Ja",
+      "noValue": "Ingen",
+      "starsLabel": "{{count}} av 5 stjärnor",
+      "microRatingHigh": "Kul att höra att det fungerar bra.",
+      "microRatingLow": "Tack för att du berättade — låt oss ringa in felet.",
+      "microRatingMid": "Uppfattat — en kort detalj hjälper mycket.",
+      "microWrong": "Tack — det hjälper oss att prioritera rättningen.",
+      "microLiked": "Uppskattas! Bara något steg kvar.",
+      "microSaved": "Sparat. Nästan klart.",
+      "validationRatingOrSkip": "Välj ett betyg eller Hoppa över.",
+      "validationChoice": "Välj ett alternativ eller Hoppa över.",
+      "validationEmail": "Ange en giltig e-post eller lämna tomt.",
+      "submitFailed": "Kunde inte skicka just nu. Svaren sparas så du kan försöka igen.",
+      "rateLimited": "Du har skickat flera meddelanden nyligen. Försök igen senare.",
+      "opt_slow": "Långsamt",
+      "opt_confusing": "Förvirrande",
+      "opt_bug": "Bugg",
+      "opt_missingFeature": "Saknad funktion",
+      "opt_other": "Annat",
+      "opt_fastSimple": "Snabbt & enkelt",
+      "opt_cleanDesign": "Ren design",
+      "opt_accurate": "Exakta resultat",
+      "opt_privacyFirst": "Integritet i fokus",
+      "opt_worksWell": "Fungerar bra",
+      "opt_bugOrError": "Bugg eller fel",
+      "opt_featureRequest": "Funktionsförslag",
+      "opt_unclear": "Otydliga instruktioner",
+      "opt_somethingWorksWell": "Något fungerar bra",
+      "opt_somethingNotWorking": "Något fungerar inte",
+      "opt_suggestionAcklet": "Förslag för Acklet",
+      "env_chromeDesktop": "Chrome (Dator)",
+      "env_safari": "Safari (Mac / iPhone)",
+      "env_firefox": "Firefox",
+      "env_mobileAndroid": "Android-webbläsare",
+      "env_other": "Annan webbläsare / enhet"
+    },
+    "topbar": {
+      "hubLabel": "Acklet verktygshubb",
+      "sectionsAria": "Verktygssektioner",
+      "parentToolAria": "Huvudverktyg: {{name}}",
+      "subToolAria": "Aktuellt underverktyg: {{name}}",
+      "signInTitle": "Logga in eller gå med i Acklet",
+      "getStarted": "Kom igång"
+    },
+    "theme": {
+      "switchToLight": "Byt till ljust tema",
+      "switchToDark": "Byt till mörkt tema",
+      "toggleTitle": "Växla tema"
+    },
+    "profile": {
+      "accountMenuAria": "Kontomeny för {{name}}",
+      "profileInfo": "Profilinformation",
+      "savedTools": "Sparade verktyg",
+      "signOut": "Logga ut",
+      "signingOut": "Loggar ut…",
+      "closeProfileAria": "Stäng profilinformation",
+      "dismissNoticeAria": "Stäng inloggningsmeddelande",
+      "nameLabel": "Namn",
+      "emailLabel": "E-post",
+      "providerLabel": "Inloggningsleverantör",
+      "createdLabel": "Konto skapat",
+      "closeBtn": "Stäng",
+      "accountFallback": "Konto"
+    },
+    "categories": {
+      "all": "Alla",
+      "design": "Design",
+      "developer": "Utvecklare",
+      "diagnostics": "Diagnostik",
+      "favorites": "Favoriter",
+      "recent": "Senaste",
+      "security": "Säkerhet",
+      "studios": "Studior",
+      "utilities": "Verktygslåda",
+      "documents": "Dokument",
+      "converters": "Konverterare",
+      "formatters": "Formaterare",
+      "media": "Media",
+      "images": "Bilder",
+      "linksWeb": "Länkar/Webb",
+      "actions": "Åtgärder",
+      "navigation": "Navigering",
+      "operations": "Åtgärder"
+    },
+    "hub": {
+      "chooseMatchingTask": "Välj matchande uppgift:",
+      "clearSearch": "Rensa sökning",
+      "directTask": "Direktuppgift:",
+      "emptyCategoryDesc": "Inga verktyg tillgängliga i denna kategori.",
+      "emptyFavDesc": "Tryck på stjärnan på valfritt verktyg för att spara det här för snabb åtkomst.",
+      "emptyFavTitle": "Inga favoriter än",
+      "emptyRecentDesc": "Verktyg du öppnar visas här.",
+      "emptyRecentTitle": "Inga senaste verktyg",
+      "emptySearchQueryDesc": "Inga verktyg matchar \"{{query}}\". Prova ett annat sökord.",
+      "emptySearchTitle": "Inga verktyg hittades",
+      "filterToolsAria": "Filtrera verktyg",
+      "heading": "Verktyg",
+      "matchingOperationsAria": "Matchande uppgifter",
+      "removeFavoriteAria": "Ta bort {{name}} från favoriter",
+      "searchAria": "Sök verktyg och uppgifter",
+      "searchPlaceholder": "Sök verktyg",
+      "subheading": "Enkla, privata verktyg för vardagsarbete. Ingen registrering.",
+      "toggleFavoriteTitle": "Växla favorit",
+      "openTool": "Öppna verktyg →",
+      "addFavoriteAria": "Lägg till {{name}} i favoriter",
+      "toolCountWord_one": "verktyg",
+      "toolCountWord_other": "verktyg"
+    },
+    "a11y": {
+      "skipToContent": "Hoppa till innehåll",
+      "edgeHintPrefix": "Hovra över kanten eller tryck",
+      "edgeHintSuffix": "för verktyg",
+      "dismissHint": "Dölj tips",
+      "goToTool": "Gå till {{name}}"
+    },
+    "toolHeader": {
+      "aboutAria": "Om detta verktyg",
+      "actionsAria": "Verktygsåtgärder",
+      "copyLinkAria": "Kopiera länk till verktyg",
+      "linkCopiedAria": "Länk kopierad till urklipp",
+      "savedFavTitle": "Sparat i favoriter",
+      "saveFavTitle": "Spara verktyg i favoriter",
+      "shareTitle": "Dela verktyg"
+    },
+    "aboutCard": {
+      "readMore": "Läs mer",
+      "readMoreAria": "Läs fullständig dokumentation och FAQ"
+    },
+    "details": {
+      "aria": "Verktygsspecifikationer och detaljer",
+      "title": "Detaljer",
+      "category": "Kategori",
+      "price": "Pris",
+      "free": "Gratis",
+      "platform": "Plattform",
+      "webBrowser": "Webbläsare",
+      "signUp": "Registrering",
+      "notRequired": "Krävs inte"
+    },
+    "footer": {
+      "animatedIconsBy": "Animerade ikoner av",
+      "by": "av",
+      "iconsBy": "Ikoner av",
+      "privacy": "Integritet",
+      "terms": "Villkor",
+      "contact": "Kontakt",
+      "feedback": "Feedback"
+    },
+    "sidebar": {
+      "browseAllTools": "Bläddra bland alla verktyg",
+      "categoriesHeading": "Kategorier",
+      "directoryAria": "Navigeringskatalog för verktyg",
+      "filterPlaceholder": "Sök verktyg...",
+      "helpTooltip": "Hjälp och support",
+      "mobileMenuAria": "Navigeringsmeny",
+      "searchTools": "Sök verktyg",
+      "toolsNavAria": "Verktygsnavigering",
+      "viewAll": "Visa alla",
+      "toolsFound_one": "{{count}} verktyg hittades",
+      "toolsFound_other": "{{count}} verktyg hittades"
+    },
+    "settings": {
+      "title": "Inställningar",
+      "closeAria": "Stäng inställningar",
+      "done": "Klar",
+      "themeLabel": "Tema",
+      "themeLight": "Ljust",
+      "themeDark": "Mörkt",
+      "themeSystem": "System",
+      "reduceMotion": "Minska rörelse",
+      "reduceTransparency": "Minska genomskinlighet"
+    },
+    "navbar": {
+      "exploreMore": "Utforska mer",
+      "exploreMoreAria": "Utforska fler verktyg",
+      "exploreToolsTitle": "Utforska alla verktyg",
+      "openDrawerAria": "Öppna navigeringslåda för verktyg",
+      "optionsAria": "Verktygsalternativ (Dela, Tema, Hem)",
+      "shareTool": "Dela verktyg"
+    },
+    "exploreDrawer": {
+      "title": "Utforska alla verktyg",
+      "closeAria": "Stäng utforskalådan",
+      "searchPlaceholder": "Sök verktyg efter namn, kategori, funktion...",
+      "currentBadge": "Aktuellt",
+      "emptyResults": "Inga matchande verktyg hittades för \"{{query}}\"",
+      "viewAllOnHub": "Visa alla verktyg i navet →"
+    },
+    "commandPalette": {
+      "ariaLabel": "Kommandopalett",
+      "placeholder": "Sök verktyg, funktioner och åtgärder...",
+      "searchAria": "Sök verktyg och åtgärder",
+      "emptyResults": "Inga verktyg eller åtgärder hittades för \"{{query}}\"",
+      "shortcutNavigate": "Navigera",
+      "shortcutSelect": "Välj",
+      "actionThemeTitle": "Växla tema",
+      "actionThemeDesc": "Växla mellan ljust och mörkt läge",
+      "actionSidebarTitle": "Växla sidopanel",
+      "actionSidebarDesc": "Expandera eller fäll ihop verktygskatalogens sidopanel",
+      "navHubTitle": "Gå till verktygsnavet",
+      "navHubDesc": "Bläddra bland alla tillgängliga verktyg och tillägg",
+      "navPortalTitle": "Tillbaka till Acklet-portalen",
+      "navPortalDesc": "Öppna huvudportalen för Acklet i en ny flik",
+      "resultsCount_one": "{{count}} resultat",
+      "resultsCount_other": "{{count}} resultat"
+    },
+    "workspace": {
+      "defaultTitle": "Filer att bearbeta",
+      "configAria": "Verktygskonfiguration",
+      "filesQueueAria": "Filkö",
+      "addFiles": "Lägg till filer",
+      "addMoreTitle": "Lägg till fler filer i batchen",
+      "clear": "Rensa",
+      "clearAllTitle": "Rensa alla filer",
+      "more": "Mer",
+      "moreActions": "Fler åtgärder",
+      "selectAll": "Markera alla",
+      "resetAll": "Återställ alla"
+    },
+    "fileCard": {
+      "clickToRename": "Klicka för att byta namn på filen",
+      "failed": "Misslyckades",
+      "options": "Alternativ",
+      "previewTitle": "Förhandsgranska {{name}}",
+      "removeFile": "Ta bort fil",
+      "renameFile": "Byt namn på fil",
+      "retry": "Försök igen",
+      "save": "Spara"
+    },
+    "dropzone": {
+      "dropFilesAria": "Släpp filer",
+      "landHere": "Släpp här...",
+      "moreUploadOptions": "Fler uppladdningsalternativ",
+      "moreSources": "Fler källor",
+      "fileSourceOptions": "Alternativ för filkälla",
+      "comingSoon": "Kommer snart",
+      "privacyBadge": "Filer bearbetas i din webbläsare",
+      "selectFiles": "Välj filer",
+      "dropPdfsOverlay": "Släpp PDF-filer här",
+      "popularConversions": "POPULÄRA KONVERTERINGAR",
+      "popularOptionsAria": "Populära alternativ",
+      "thisDevice": "Denna enhet",
+      "uploadFromDeviceAria": "Ladda upp från denna enhet",
+      "chooseFromDevice": "Välj filer från denna enhet",
+      "clipboard": "Urklipp",
+      "importFromClipboard": "Importera från urklipp",
+      "importClipboardTooltip": "Importera från Acklet Urklipp eller enhetens urklipp",
+      "dropPdfHeading": "Släpp PDF här",
+      "deviceSubtext": "Eller välj en fil från din enhet",
+      "selectPdf": "Välj PDF",
+      "dropPdfAria": "Släpp PDF-filer här eller tryck på Enter för att bläddra"
+    },
+    "cloud": {
+      "dropbox": "Dropbox",
+      "googleDrive": "Google Drive",
+      "microsoftOneDrive": "Microsoft OneDrive",
+      "oneDrive": "OneDrive",
+      "addFromDropboxAria": "Lägg till från Dropbox",
+      "addFromGoogleDriveAria": "Lägg till från Google Drive",
+      "addFromOneDriveAria": "Lägg till från Microsoft OneDrive",
+      "importFromDropbox": "Importera filer från Dropbox",
+      "importFromGoogleDrive": "Importera filer från Google Drive",
+      "importFromOneDrive": "Importera filer från Microsoft OneDrive",
+      "importFromProvider": "Importera från {{provider}}",
+      "saveToProvider": "Spara till {{provider}}",
+      "exportDestination": "Exportmål",
+      "selectFiles": "Välj filer",
+      "closePickerAria": "Stäng väljare för {{provider}}",
+      "tryAgain": "Försök igen",
+      "oneDriveSetupTitle": "Konfiguration av Microsoft OneDrive krävs",
+      "oneDriveSetupCopy": "OneDrive-integrationen är isolerad och förblir inaktiverad tills ONEDRIVE_CLIENT_ID och ONEDRIVE_CLIENT_SECRET har konfigurerats på servern.",
+      "connectDropboxTitle": "Anslut Dropbox",
+      "connectDropboxCopy": "Logga in med ditt Dropbox-konto för att importera filer eller spara exporter direkt.",
+      "dropboxSetupRequired": "Konfiguration av Dropbox krävs",
+      "connectOneDriveTitle": "Anslut Microsoft OneDrive",
+      "connectOneDriveCopy": "Auktorisera ditt Microsoft-konto med minsta nödvändiga OneDrive-behörigheter.",
+      "connectOneDriveBtn": "Anslut OneDrive",
+      "connectGoogleTitle": "Anslut Google Drive",
+      "connectGoogleCopy": "Auktorisera ditt Google-konto för att öppna Google Picker eller spara exporter (endast drive.file-åtkomst).",
+      "connectGoogleBtn": "Anslut Google-konto",
+      "googleSetupRequired": "Konfiguration av Google Drive krävs",
+      "savedToProvider": "Sparad till {{provider}}",
+      "openInProvider": "Öppna i {{provider}}",
+      "done": "Klar",
+      "chooseAccount": "Välj ett {{provider}}-konto",
+      "addAccount": "+ Lägg till konto",
+      "expired": "Utgånget",
+      "reconnectRequired": "Återanslutning krävs",
+      "reconnect": "Återanslut",
+      "reconnectDropbox": "Återanslut Dropbox",
+      "reconnectOneDrive": "Återanslut OneDrive",
+      "reconnectGoogle": "Återanslut Google",
+      "removeAccount": "Ta bort {{email}}",
+      "importingSelected": "Importerar valda filer...",
+      "openingGooglePicker": "Öppnar Google Picker...",
+      "savingTo": "Sparar till:",
+      "switchAccount": "Byt konto",
+      "destinationFolder": "Målmapp",
+      "fileName": "Filnamn",
+      "uploadingFilesNote": "Laddar upp {{count}} filer till {{destination}}",
+      "backParentAria": "Tillbaka till överordnad mapp",
+      "folderNavAria": "Mappnavigering",
+      "searchFilesInAria": "Sök filer i {{provider}}",
+      "searchPlaceholder": "Sök i {{provider}}...",
+      "filesAndFoldersAria": "{{provider}}-filer och -mappar",
+      "loadingFiles": "Läser in {{provider}}-filer...",
+      "noFilesMatch": "Inga filer matchar \"{{query}}\".",
+      "noMatchingFiles": "Inga matchande filer i denna mapp.",
+      "emptyFolder": "Denna mapp är tom.",
+      "folder": "Mapp",
+      "loadingMore": "Läser in fler...",
+      "loadMoreFiles": "Läs in fler filer",
+      "accountStepHint": "Välj ett konto, lägg till ett nytt eller ta bort befintlig åtkomst",
+      "selectMultipleFilesPrompt": "Välj en eller flera filer att importera",
+      "selectSingleFilePrompt": "Välj en fil att importera",
+      "destinationLabel": "Mål: {{destination}}",
+      "importing": "Importerar...",
+      "selectCount": "Välj ({{count}})",
+      "select": "Välj",
+      "saving": "Sparar...",
+      "saveHere": "Spara här",
+      "myDrive": "Min enhet",
+      "selectedAccountAnnounce": "Valde {{provider}}-kontot {{email}}",
+      "disconnectedAccountAnnounce": "Kopplade från {{provider}}-konto",
+      "connectedAnnounce": "Ansluten till {{provider}}",
+      "filesSelectedPlural_one": "{{count}} fil vald",
+      "filesSelectedPlural_other": "{{count}} filer valda"
+    },
+    "clipboardPicker": {
+      "subtitle": "Välj matchande filer från Online Urklipp eller din enhet",
+      "closeAria": "Stäng urklippsväljaren",
+      "sourcesAria": "Urklippskällor",
+      "onlineTab": "Online Urklipp",
+      "recentTab": "Nyligen använda",
+      "deviceTab": "Enhetens urklipp",
+      "codePlaceholder": "Ange urklipps-ID (t.ex. 7gkrr)",
+      "opening": "Öppnar...",
+      "pinRequiredPrefix": "Urklipp",
+      "pinRequiredSuffix": "kräver en PIN-kod:",
+      "enterPinPlaceholder": "Ange PIN",
+      "unlock": "Lås upp",
+      "loadingFiles": "Läser in urklippsfiler...",
+      "useCode": "Använd #{{code}}",
+      "refresh": "Uppdatera",
+      "noMatchingFilesTitle": "Inga matchande filer i #{{code}}",
+      "noMatchingFilesDesc": "Ladda upp en fil som stöds i Online Urklipp eller öppna ett annat ID ovan.",
+      "enterCodeTitle": "Ange ett Online Urklipp-ID för att importera filer",
+      "enterCodeDesc": "Dina aktiva urklippsfiler läses in automatiskt när de är tillgängliga.",
+      "noRecentTitle": "Inga nyligen använda urklipp hittades",
+      "noRecentDesc": "Öppna eller skapa ett Online Urklipp, eller ange en kod på den första fliken.",
+      "deviceBannerTitle": "Enhetens OS-urklipp",
+      "deviceBannerDesc": "Synka objektet som för närvarande är kopierat på din enhet.",
+      "syncing": "Synkar...",
+      "sync": "Synka",
+      "noDeviceItemsTitle": "Inga matchande objekt i enhetens urklipp",
+      "noDeviceItemsDesc": "Kopiera en fil eller bild som stöds på din enhet och klicka sedan på Synka.",
+      "notFound": "Inget urklipp hittades för \"{{query}}\".",
+      "searchFailed": "Kunde inte söka i urklipp.",
+      "loadFailed": "Kunde inte läsa in urklipp.",
+      "downloadFailed": "Det gick inte att hämta urklippsfiler.",
+      "importCount": "Importera ({{count}})",
+      "selectedCount": "{{count}} valda",
+      "selectItemPrompt": "Välj ett objekt att importera",
+      "selectFilesPrompt": "Välj fil(er) att importera",
+      "itemsPlural_one": "{{count}} objekt",
+      "itemsPlural_other": "{{count}} objekt"
+    }
+  },
+  "aboutPanel": {
+    "overview": "Översikt",
+    "keyFeatures": "Huvudfunktioner",
+    "howToUse": "Användning",
+    "howItWorks": "Så fungerar det",
+    "howToSubtitle": "Följ dessa snabba steg för att komma igång.",
+    "faqHeading": "Vanliga frågor",
+    "relatedTools": "Relaterade verktyg",
+    "relatedSubtitle": "Utforska kompletterande verktyg för arbetsflödet.",
+    "aboutTool": "Om {{name}}"
+  },
+  "tempEmail": {
+    "seo": {
+      "title": "Temporär E-postgenerator & Engångsinkorg | Acklet",
+      "description": "Skapa gratis engångsadresser för e-post. Ta emot e-post i realtid, hämta OTP-koder automatiskt och blockera spam."
+    },
+    "header": {
+      "regionAria": "Hantering av temporär e-postadress",
+      "yourAddress": "Din engångsadress:",
+      "expiresIn": "Upphör om {{duration}}",
+      "expired": "Inkorgen har gått ut",
+      "extend": "Förläng",
+      "extendTitle": "Förläng med 24 timmar",
+      "new": "Ny",
+      "newTitle": "Skapa en ny temporär adress",
+      "generating": "Skapar temporär adress...",
+      "noActiveAddress": "Ingen aktiv adress",
+      "copy": "Kopiera",
+      "copied": "Kopierad!",
+      "copyTitle": "Klicka för att kopiera",
+      "activeInboxes": "Aktiva inkorgar ({{count}}/5)",
+      "activeBadge": "Aktiv",
+      "inboxDefaultLabel": "Inkorg {{index}}",
+      "newRandom": "Ny Slumpmässig",
+      "customAddress": "Egen Adress",
+      "wipeAll": "Rensa Allt (Integritetsåterställning)",
+      "refresh": "Uppdatera",
+      "refreshTitle": "Sök efter nya mejl",
+      "custom": "Anpassa",
+      "customTitle": "Skapa adress med eget namn",
+      "qrCode": "QR-kod",
+      "qrTitle": "Skanna QR för att öppna på mobilen",
+      "delete": "Ta bort",
+      "deleteTitle": "Ta bort inkorg och meddelanden permanent",
+      "deleteThisInbox": "Ta bort inkorg",
+      "muteSound": "Tysta ljud",
+      "enableSound": "Aktivera ljud",
+      "disableAlerts": "Webbläsaraviseringar på (klicka för av)",
+      "enableAlerts": "Aktivera webbläsaraviseringar",
+      "unitHoursShort": "t",
+      "unitMinsShort": "m",
+      "unitMinLong": "min",
+      "durationDefault": "24t"
+    },
+    "inbox": {
+      "regionAria": "Lista med inkommande mejl",
+      "searchPlaceholder": "Sök avsändare, ämne eller kod...",
+      "searchAria": "Sök inkommande meddelanden",
+      "clearSearch": "Rensa sökning",
+      "intervalTitle": "Intervall för autouppdatering",
+      "intervalAria": "Ange uppdateringsintervall",
+      "refresh5": "5s autouppdatering",
+      "refresh10": "10s autouppdatering",
+      "refresh15": "15s autouppdatering",
+      "refresh30": "30s autouppdatering",
+      "refreshManual": "Manuell uppdatering",
+      "all": "Alla",
+      "unread": "Olästa",
+      "withOtp": "Med OTP",
+      "hasLink": "Med länk",
+      "attachments": "Bilagor",
+      "noMatchesTitle": "Inga matchande meddelanden",
+      "noMatchesDesc": "Rensa sökningen eller byt filter.",
+      "emptyHeading": "Väntar på inkommande mejl",
+      "emptySubtext": "Använd din temporära adress ovan. Meddelanden och OTP-koder visas automatiskt.",
+      "noSubject": "(Inget ämne)",
+      "noPreview": "Ingen förhandsvisning tillgänglig",
+      "unreadTooltip": "Oläst mejl",
+      "copyCode": "Kopiera kod",
+      "copied": "Kopierad",
+      "deleteMessage": "Ta bort meddelande",
+      "justNow": "Nyss",
+      "emailRowAria": "Mejl från {{sender}}, ämne: {{subject}}"
+    },
+    "viewer": {
+      "regionAria": "Mejlmeddelandets innehåll",
+      "backToInbox": "Tillbaka till inkorg",
+      "copyText": "Kopiera text",
+      "copied": "Kopierad",
+      "export": "Exportera",
+      "exportTitle": "Ladda ner råfil (.eml)",
+      "delete": "Ta bort",
+      "deleteTitle": "Ta bort meddelande",
+      "verificationCode": "Verifieringskod:",
+      "copyCode": "Kopiera kod",
+      "to": "till",
+      "me": "mig",
+      "iframeTitle": "Mejlinnehåll",
+      "attachmentsPlural_one": "{{count}} bilaga",
+      "attachmentsPlural_other": "{{count}} bilagor"
+    },
+    "customModal": {
+      "title": "Skapa Egen Adress",
+      "subtitle": "Välj användarnamn på aktiv domän",
+      "usernameLabel": "Användarnamn",
+      "placeholder": "t.ex. testing.app",
+      "fullAddress": "Fullständig adress:",
+      "takenTitle": "Adressen är redan upptagen",
+      "takenDescPrefix": "används redan. Välj ett annat namn eller klicka ett förslag:",
+      "disclaimer": "Engångsadresser är offentliga och går ut automatiskt. Använd aldrig för bankärenden eller viktiga konton.",
+      "cancel": "Avbryt",
+      "creating": "Skapar inkorg...",
+      "createInbox": "Skapa Inkorg",
+      "closeModal": "Stäng dialog",
+      "invalidLength": "Användarnamnet måste vara 3–32 tecken.",
+      "invalidChars": "Endast bokstäver, siffror, punkt (.), bindestreck (-) och understreck (_) tillåtna.",
+      "unavailable": "Kunde inte skapa adressen. Prova en annan."
+    },
+    "qrModal": {
+      "title": "Skanna på Annan Enhet",
+      "subtitle": "Rikta mobilkameran för att överföra adressen",
+      "generating": "Skapar QR...",
+      "instructions": "Skanning öppnar en mailto-länk eller textprompt i telefonen.",
+      "copy": "Kopiera",
+      "copied": "Kopierad",
+      "done": "Klar",
+      "altText": "QR-kod för temporär e-post"
+    },
+    "linkModal": {
+      "title": "Länkinspektör",
+      "suspiciousTitle": "Möjlig avvikelse i länk",
+      "suspiciousDesc": "Synlig text ({{visibleText}}) pekar till annan domän ({{displayHost}}). Var försiktig.",
+      "targetDomain": "Måldomän:",
+      "fullUrl": "Fullständig URL:",
+      "privacyNote": "Acklet kontrollerar mål för att skydda mot nätfiske innan du lämnar sidan.",
+      "cancel": "Avbryt",
+      "copyLink": "Kopiera länk",
+      "copied": "Kopierad",
+      "openLink": "Öppna länk"
+    },
+    "wipeModal": {
+      "title": "Rensa Alla Temporära Data?",
+      "statement": "Detta tar omedelbart bort alla inkorgar, mejl, token och inställningar från webbläsaren.",
+      "warning": "Åtgärden är permanent och kan inte ångras.",
+      "keepData": "Behåll data",
+      "wipeEverything": "Rensa Allt"
+    },
+    "messages": {
+      "toastAlertsUnsupported": "Webbläsaren stöder inte aviseringar.",
+      "toastAlertsEnabled": "Aviseringar aktiverade!",
+      "toastAlertsMuted": "Aviseringar avstängda",
+      "toastAlertsBlocked": "Aviseringar är blockerade i webbläsarens inställningar.",
+      "toastAlertsDenied": "Aviseringar nekades.",
+      "toastAlertsError": "Kunde inte begära tillstånd.",
+      "toastSoundEnabled": "Ljud aktiverat",
+      "toastSoundMuted": "Ljud tystat",
+      "toastGenerated": "Skapad: {{address}}",
+      "toastCustomReady": "Egen inkorg klar: {{address}}",
+      "toastExtended": "Förlängd med 24 timmar",
+      "toastWiped": "Alla adresser och data rensades",
+      "toastInboxRemoved": "Inkorg borttagen",
+      "toastInboxDeleted": "Inkorg borttagen",
+      "toastUpToDate": "Inkorgen är uppdaterad",
+      "toastMsgDeleted": "Meddelande borttaget",
+      "errGenerate": "Kunde inte skapa temporär e-post",
+      "errDeleteInbox": "Kunde inte ta bort inkorg",
+      "errRefresh": "Kunde inte uppdatera inkorg",
+      "errLoadMsg": "Kunde inte ladda mejl",
+      "errDeleteMsg": "Kunde inte ta bort meddelande",
+      "providerSlow": "E-postservern svarar långsamt.",
+      "providerRateLimited": "Väntar kort för att undvika begränsning.",
+      "providerUnavailable": "E-postservern är tillfälligt otillgänglig.",
+      "errGetDomains": "Kunde inte hämta tillgängliga domäner",
+      "errCreateAccount": "Kunde inte skapa e-postkonto",
+      "errAuth": "Kunde inte autentisera e-postkonto",
+      "errAuthRetries": "Autentisering misslyckades efter upprepade försök",
+      "errSessionInvalid": "Kontosessionen har gått ut eller är ogiltig",
+      "errCheckMessages": "Kunde inte kontrollera inkorgsmeddelanden",
+      "errFetchAttachment": "Kunde inte hämta bifogad fil",
+      "errDeleteAccount": "Kunde inte ta bort kontot på servern",
+      "errRateLimit": "Hastighetsgräns nådd (max 30 förfrågningar/min). Pausar uppdatering en stund.",
+      "errAuthInvalid": "Autentisering misslyckades: ogiltiga inloggningsuppgifter eller väntande konto.",
+      "errSessionExpired": "Kontosessionen har gått ut. Generera en ny tillfällig adress.",
+      "errNotFound": "Begärd resurs eller meddelande hittades inte.",
+      "errAddressInUse": "Denna e-postadress används redan. Välj ett annat användarnamn.",
+      "errInvalidAddress": "Ogiltig e-postadress eller domän."
+    },
+    "manifest": {
+      "name": "Temporär E-post",
+      "about": "Temporär E-post drivs av Mail.tm API för anonyma engångsinkorgar utan att avslöja din riktiga adress.\n\nAlla meddelanden går ut automatiskt.",
+      "description": "Skapa temporära mejladresser direkt och kopiera OTP-koder med ett klick.",
+      "features": [
+        "Skapas direkt vid sidladdning",
+        "Konfigurerbar autouppdatering",
+        "Smart OTP-extraktion med 1-klickskopiering",
+        "Länkinspektör mot falska URL:er",
+        "Säker sandlåde-HTML utan spårning",
+        "Upp till 5 samtidiga inkorgar med QR"
+      ],
+      "howTo": [
+        "Kopiera adressen med ett klick.",
+        "Använd den vid registrering eller tester.",
+        "Vänta några sekunder på inkommande mejl.",
+        "Klicka för att läsa eller kopiera OTP-koden.",
+        "Byt inkorg eller ta bort när du är klar."
+      ],
+      "faqs": [
+        {
+          "id": "faq-what-is-temp-email",
+          "question": "Vad är en temporär e-postadress?",
+          "answer": "En engångslåda som skyddar din riktiga inkorg från spam."
+        },
+        {
+          "id": "faq-how-long-active",
+          "question": "Hur länge varar adresserna?",
+          "answer": "De är tillfälliga och aktiva under din session tills de går ut."
+        },
+        {
+          "id": "faq-can-i-send-email",
+          "question": "Kan jag skicka mejl härifrån?",
+          "answer": "Nej, bara mottagning stöds för att förhindra spam."
+        },
+        {
+          "id": "faq-otp-detection",
+          "question": "Hur fungerar OTP-extraktionen?",
+          "answer": "Den skannar ämne och brödtext för verifieringskoder."
+        },
+        {
+          "id": "faq-privacy-security",
+          "question": "Är tjänsten privat?",
+          "answer": "Ja, inget konto krävs och spårningspixlar blockeras."
+        },
+        {
+          "id": "faq-multiple-inboxes",
+          "question": "Kan jag hantera flera adresser samtidigt?",
+          "answer": "Ja, upp till 5 samtidigt."
+        }
+      ]
+    }
+  },
+  "clipboard": {
+    "actions": {
+      "cancel": "Avbryt",
+      "clear": "Rensa",
+      "close": "Stäng",
+      "confirm": "Bekräfta"
+    },
+    "aria": {
+      "categoryFilter": "Underfilter för kategori",
+      "editorActions": "Redigeringsåtgärder",
+      "filesLibrary": "Delat filbibliotek",
+      "formattingTools": "Formateringsverktyg",
+      "sections": "Urklippssektioner",
+      "selectionActions": "Markeringsåtgärder",
+      "sharedIdentity": "Delad urklippsidentitet",
+      "textEditor": "Text- och länkredigerare",
+      "viewLayout": "Vylayout"
+    },
+    "cloud": {
+      "addFilesTitle": "Lägg till filer från {{provider}} till Urklipp",
+      "readFileError": "Kan inte läsa urklippsfil för {{provider}}.",
+      "saveFileTitle": "Spara urklippsfil till {{provider}}",
+      "saveToDropbox": "Spara till Dropbox",
+      "saveToGoogleDrive": "Spara till Google Drive"
+    },
+    "copy": {
+      "header": {
+        "title": "Ditt urklipp",
+        "subtitle": "Dela denna kod eller skanna QR-koden på en annan enhet."
+      },
+      "identity": {
+        "codeLabel": "Länk till detta urklipp",
+        "copyCode": "Kopiera",
+        "copyLink": "Kopiera länk",
+        "copied": "Kopierat",
+        "newClipboard": "Nytt urklipp",
+        "confirmNew": "Starta ett nytt urklipp? Alla osparade ändringar kommer att gå förlorade.",
+        "statusLive": "Live",
+        "statusReconnecting": "Återansluter...",
+        "privateChip": "Privat",
+        "qrTitle": "Skanna denna QR-kod",
+        "qrButton": "QR",
+        "qrScanHint": "Skanna med din kamera eller en annan enhet för att öppna detta urklipp direkt.",
+        "joinPlaceholder": "Har du en kod?",
+        "joinButton": "Öppna",
+        "openAnother": "Öppna annat",
+        "errorInvalidCode": "Denna kod finns inte.",
+        "errorExpiredCode": "Detta urklipp har gått ut.",
+        "errorTooLarge": "Filen överskrider gränsen på 200 MB.",
+        "startNewPrompt": "Skapa som nytt urklipp?",
+        "settings": "Inställningar",
+        "history": "Historik"
+      },
+      "tabs": {
+        "allChip": "Alla",
+        "text": "Text och länkar",
+        "files": "Filer och bilder",
+        "imagesChip": "Bilder",
+        "filesChip": "Filer"
+      },
+      "textTab": {
+        "placeholder": "Klistra in eller skriv vad som helst. Alla i detta urklipp ser det.",
+        "copy": "Kopiera",
+        "paste": "Klistra in",
+        "refresh": "Uppdatera",
+        "save": "Spara",
+        "saving": "Sparar...",
+        "saveFailed": "Sparning misslyckades",
+        "retry": "Försök igen",
+        "clear": "Rensa",
+        "allSaved": "Alla ändringar sparade",
+        "unsaved": "Osparade ändringar",
+        "savedJustNow": "Sparades nyss",
+        "remoteUpdateBanner": "Uppdaterad på en annan enhet.",
+        "refreshToSee": "Uppdatera för att se",
+        "draftRecoveryBanner": "Osparat lokalt utkast hittades från din föregående session.",
+        "restoreDraft": "Återställ utkast",
+        "discardDraft": "Kassera utkast",
+        "conflictTitle": "Konflikt upptäckt: En nyare version sparades från en annan session.",
+        "keepMine": "Behåll min",
+        "acceptServer": "Acceptera inkommande",
+        "compareConflict": "Jämför versioner",
+        "viewRevisions": "Versionshistorik",
+        "limitHint": "500 MB kapacitet",
+        "openLink": "Öppna länk",
+        "openLinks": "Öppna länkar",
+        "detectedLinksTitle": "Upptäckta länkar",
+        "refreshFailed": "Kunde inte uppdatera urklipp från servern.",
+        "confirmRefreshDiscard": "Du har osparade ändringar. Uppdatering från servern kasserar dem. Fortsätta?",
+        "duplicateFileSkipped": "En fil med identiskt innehåll finns redan i detta urklipp.",
+        "toastCopied": "Kopierat",
+        "toastClearedUndo": "Rensat. Ångra",
+        "toastSaved": "Sparat",
+        "toastSaveFailed": "Sparning misslyckades. Försök igen.",
+        "toastDraftRestored": "Lokalt utkast återställt.",
+        "toastDraftDiscarded": "Lokalt utkast kasserat.",
+        "toastConflictDetected": "Konflikt upptäckt: En nyare version sparades någon annanstans.",
+        "savedRelative": "Sparat {{time}}",
+        "toastVersionRestored": "Återställde version #{{num}}."
+      },
+      "filesTab": {
+        "filterButton": "Filtrera",
+        "filterActiveDot": "Aktiva filter",
+        "viewGrid": "Rutnätsvy",
+        "viewList": "Listvy",
+        "searchPlaceholder": "Sök filer",
+        "addButton": "Lägg till",
+        "addFromDevice": "Från din enhet",
+        "addFolder": "Ladda upp mapp",
+        "addPasteClipboard": "Ladda upp från Urklipp",
+        "sortButton": "Sortera",
+        "sortNewest": "Nyast",
+        "sortOldest": "Äldst",
+        "sortNameAZ": "Namn A-Ö",
+        "sortLargest": "Störst",
+        "dropOverlay": "Lägg till vad som helst",
+        "dropOverlayTitle": "Lägg till vad som helst",
+        "dropOverlaySubtitle": "Släpp filer, mappar eller text för att komma igång.",
+        "emptyTitle": "Lägg till vad som helst",
+        "emptySubtitle": "Släpp filer, mappar eller text för att komma igång.",
+        "emptyAddButton": "Bläddra efter filer",
+        "noMatchesTitle": "Inga träffar",
+        "noMatchesSubtitle": "Prova en annan sökning eller rensa filtren.",
+        "clearFilters": "Rensa filter",
+        "filterSections": {
+          "fileType": "Filtyp",
+          "addedBy": "Tillagd av"
+        },
+        "filterCategories": {
+          "images": "Bilder",
+          "documents": "Dokument",
+          "spreadsheets": "Kalkylblad",
+          "presentations": "Presentationer",
+          "pdfs": "PDF-filer",
+          "videos": "Videor",
+          "audio": "Ljud",
+          "archives": "Arkiv",
+          "code": "Kod och text",
+          "other": "Övrigt"
+        },
+        "filterSources": {
+          "uploaded": "Uppladdat",
+          "pasted": "Inklistrat"
+        },
+        "selectionBar": {
+          "primaryDownload": "Ladda ner",
+          "delete": "Ta bort",
+          "selectAll": "Markera alla",
+          "copyLink": "Kopiera länk",
+          "clearSelection": "Rensa markering",
+          "selectedCount": "{{count}} valda"
+        },
+        "toastDeletedUndo": "Borttaget. Ångra",
+        "lightbox": {
+          "download": "Ladda ner",
+          "prev": "Föregående",
+          "next": "Nästa",
+          "close": "Stäng"
+        },
+        "detailsSheet": {
+          "title": "Fildetaljer",
+          "download": "Ladda ner",
+          "close": "Stäng",
+          "nameLabel": "Namn",
+          "sizeLabel": "Storlek",
+          "typeLabel": "Typ",
+          "addedLabel": "Tillagd"
+        }
+      },
+      "settingsModal": {
+        "title": "Urklippsinställningar",
+        "privateModeTitle": "Privat läge",
+        "privateModeDesc": "Spara inte urklipp i enhetens historik.",
+        "e2eeTitle": "End-to-End-kryptering",
+        "e2eeDesc": "Kryptera text och filer i webbläsaren med AES-GCM innan de skickas.",
+        "done": "Klar"
+      },
+      "historyDrawer": {
+        "title": "Historik och versioner",
+        "tabRecent": "Senaste urklipp",
+        "tabVersions": "Versionshistorik",
+        "empty": "Inga senaste urklipp på denna enhet.",
+        "versionsEmpty": "Inga sparade versioner för detta urklipp ännu.",
+        "restore": "Återställ",
+        "clearAll": "Rensa historik",
+        "close": "Stäng"
+      }
+    },
+    "device": {
+      "allUnsupported": "Upptäckta urklippsdata har ett format som inte stöds eller överskrider gränserna.",
+      "binaryUnsupported": "Binära filer kan inte läggas i webbläsarens urklipp. Välj \"Ladda ner till enhet\" eller skicka till ett annat Acklet-urklipp.",
+      "copiedTextBytes": "Kopierad text ({{bytes}} byte)",
+      "dataLabel": "Urklippsdata ({{mime}})",
+      "duplicateFile": "En fil med samma namn och storlek finns redan.",
+      "duplicateText": "Identisk text finns redan i detta urklipp.",
+      "empty": "Ditt systemurklipp är tomt just nu. Kopiera text, länkar eller en bild och klicka på Läs igen.",
+      "exceedsFileLimit": "Överskrider gränsen på 200 MB per fil.",
+      "imageCopied": "\"{{name}}\" kopierades till enhetens urklipp.",
+      "imageFormat": "{{ext}}-bild",
+      "imageLoadFailed": "Bilddata kunde inte läsas in för kopiering till urklipp.",
+      "insecureContext": "Åtkomst till webbläsarens urklipp kräver HTTPS eller localhost.",
+      "insecureRead": "Läsning från urklipp kräver HTTPS eller localhost.",
+      "insecureWrite": "Skrivning till enhetens urklipp kräver HTTPS eller localhost.",
+      "permissionDenied": "Behörighet till urklipp nekades. Tillåt åtkomst till urklipp i webbläsarens adressfält eller tryck Ctrl+V / Cmd+V direkt.",
+      "plainText": "Oformaterad text",
+      "readError": "Kunde inte läsa systemurklippet. Klicka på \"Läs urklipp\" igen eller klistra in med Ctrl+V / Cmd+V.",
+      "textCopied": "Text kopierad till enhetens urklipp.",
+      "textEmpty": "Det valda textobjektet är tomt.",
+      "textExceedsLimit": "Texten överskrider gränsen på 50 MB urklippstext.",
+      "unsupportedBrowser": "Direkt läsning av urklipp stöds inte i den här webbläsaren. Du kan fortfarande klistra in direkt med Ctrl+V / Cmd+V.",
+      "unsupportedFormat": "Formatet \"{{mime}}\" stöds inte av Online Urklipp.",
+      "unsupportedImage": "Bildformatet \"{{mime}}\" stöds inte.",
+      "unsupportedOnly": "Ditt systemurklipp innehåller ett format som webbläsare inte kan exponera säkert här.",
+      "urlLink": "URL-länk",
+      "writeImageBlocked": "Webbläsaren blockerade skrivning av denna bild till urklipp. Prova att ladda ner den till din enhet istället.",
+      "writeImageUnsupported": "Den här webbläsaren stöder inte att skriva bilder direkt till urklipp. Ladda ner bilden istället.",
+      "writeTextDenied": "Behörighet nekades vid skrivning av text till enhetens urklipp.",
+      "writeTextUnsupported": "Webbläsaren stöder inte skrivning av text till urklipp.",
+      "foundSupportedPlural_one": "Hittade {{count}} objekt som stöds i enhetens urklipp just nu.",
+      "foundSupportedPlural_other": "Hittade {{count}} objekt som stöds i enhetens urklipp just nu."
+    },
+    "dialogs": {
+      "cancel": "Avbryt",
+      "createNew": "Skapa nytt urklipp",
+      "discardChanges": "Kassera ändringar",
+      "discardMsg": "Är du säker på att du vill kassera dina osparade ändringar? Din text återgår till den senast sparade versionen.",
+      "discardRefresh": "Kassera och uppdatera",
+      "discardRestore": "Kassera och återställ",
+      "discardTitle": "Kassera ändringar",
+      "enterIdMsg": "Ange ditt urklipps-ID för att fortsätta med:",
+      "enterIdPlaceholder": "t.ex. 29ypw eller min-kod",
+      "enterIdTitle": "Ange urklipps-ID",
+      "haveId": "Jag har ett urklipps-ID",
+      "inputPlaceholder": "Ange urklipps-ID...",
+      "insert": "Infoga",
+      "insertLinkMsg": "Ange URL för hyperlänken:",
+      "insertLinkTitle": "Infoga länk",
+      "keepEditing": "Fortsätt redigera",
+      "newClipboardConfirm": "Nytt urklipp",
+      "newClipboardUnsavedMsg": "Du har osparade ändringar i urklippstexten. Vill du spara dina ändringar innan du startar ett nytt urklipp, eller kassera dem?",
+      "noClipboardMsg": "Inget urklipp är tilldelat för närvarande. Vill du fortsätta med ett nytt urklipp, eller har du redan ett urklipps-ID?",
+      "noClipboardTitle": "Inget urklipp tilldelat",
+      "openClipboardUnsavedMsg": "Du har osparade ändringar i urklippstexten. Vill du spara dina ändringar innan du öppnar urklippet \"{{code}}\", eller kassera dem?",
+      "openContinue": "Öppna och fortsätt",
+      "refreshUnsavedMsg": "Du har osparade redigeringar. Uppdatering från servern skriver över dem. Vill du spara dem först eller kassera och uppdatera?",
+      "restoreRevisionMsg": "Du har osparade redigeringar. Återställning av version #{{num}} kasserar dem. Vill du spara din aktuella text först eller kassera och återställa?",
+      "saveContinue": "Spara och fortsätt",
+      "saveFirst": "Spara aktuellt först",
+      "saveOpen": "Spara och öppna",
+      "saveRefresh": "Spara och uppdatera",
+      "startNewMsg": "Är du säker på att du vill starta en ny urklippssession?",
+      "startNewTitle": "Starta nytt urklipp",
+      "unsavedTitle": "Osparade ändringar"
+    },
+    "editor": {
+      "blockquote": "Blockcitat",
+      "bold": "Fetstil",
+      "boldTooltip": "Fetstil (Ctrl+B / Cmd+B)",
+      "bulletList": "Punktlista",
+      "charsCount": "{{count}} tecken",
+      "clearFormat": "Rensa formatering",
+      "codeBlock": "Kodblock",
+      "colors": {
+        "amber": "Bärnsten",
+        "blue": "Blå",
+        "emerald": "Smaragd",
+        "pink": "Rosa",
+        "purple": "Lila",
+        "red": "Röd",
+        "slate": "Skiffer",
+        "teal": "Blågrön"
+      },
+      "divider": "Avdelare",
+      "heading1": "Rubrik 1",
+      "heading2": "Rubrik 2",
+      "heading3": "Rubrik 3",
+      "highlight": "Markering",
+      "highlights": {
+        "blue": "Blå markering",
+        "gray": "Grå markering",
+        "green": "Grön markering",
+        "orange": "Orange markering",
+        "pink": "Rosa markering",
+        "yellow": "Gul markering"
+      },
+      "hyperlink": "Hyperlänk",
+      "inlineCode": "Infogad kod",
+      "italic": "Kursiv",
+      "italicTooltip": "Kursiv (Ctrl+I / Cmd+I)",
+      "listsBlocks": "Listor och block",
+      "moreOptions": "Fler formateringsalternativ",
+      "numberedList": "Numrerad lista",
+      "strikethrough": "Genomstruken",
+      "textColor": "Textfärg",
+      "textColorTooltip": "Textfärg och markeringar",
+      "typographyStyle": "Typografi och stil",
+      "underline": "Understruken",
+      "underlineTooltip": "Understruken (Ctrl+U / Cmd+U)",
+      "wordsCount": "{{count}} ord"
+    },
+    "errors": {
+      "accessRestricted": "Åtkomst begränsad eller PIN-kod krävs för detta urklipp.",
+      "codeEmptyConfirm": "Koden \"{{code}}\" är tom. Tryck på Öppna igen för att fortsätta eller ange en befintlig kod.",
+      "codeNotExistConfirm": "Koden \"{{code}}\" finns inte. Tryck på Öppna igen för att skapa den eller ange en befintlig kod.",
+      "combinedTextTooLarge": "Den sammanlagda texten överskrider gränsen på 50 MB.",
+      "creatingArchive": "Fel vid skapande av arkiv",
+      "enterCode": "Ange en urklippskod för att fortsätta",
+      "fetchItemHttp": "Kunde inte hämta \"{{name}}\" (HTTP {{status}}).",
+      "joinIdRange": "ID måste bestå av 3–24 bokstäver, siffror eller bindestreck",
+      "noFilePayload": "Urklippsobjektet har ingen överförbar fildata.",
+      "noPayload": "Ingen överförbar nyttolast returnerades.",
+      "saveImportedTextFailed": "Kunde inte spara importerad text till urklipp.",
+      "uploadAssemblyFailed": "Slutmontering misslyckades. Klicka på Försök igen för att återuppta.",
+      "uploadInitFailed": "Uppladdningen kunde inte initieras. Klicka på Försök igen för att återuppta.",
+      "uploadInterrupted": "Uppladdningen avbröts. Klicka på Återuppta för att fortsätta."
+    },
+    "filesTab": {
+      "activeTag": "Aktivt",
+      "addFilesTooltip": "Lägg till filer",
+      "addFromDropbox": "Lägg till från Dropbox",
+      "addFromGoogleDrive": "Lägg till från Google Drive",
+      "addFromOneDrive": "Lägg till från OneDrive",
+      "cardView": "Kortvy",
+      "clearSearchAria": "Rensa sökning",
+      "exportItems": "Exportera urklippsobjekt",
+      "fallbackFileName": "fil",
+      "fallbackImageAlt": "bild",
+      "filterEllipsis": "Filtrera filer...",
+      "filterFilesTooltip": "Filtrera filer",
+      "filterSortHeading": "Filtrera och sortera",
+      "importFromAnother": "Importera från ett annat urklipp",
+      "lightbox": {
+        "nextImage": "Nästa bild",
+        "prevImage": "Föregående bild"
+      },
+      "selectionBar": {
+        "export": "Exportera",
+        "exportTooltip": "Exportera valda objekt till enhet eller ett annat urklipp"
+      },
+      "selectItemTooltip": "Välj objekt",
+      "sortEllipsis": "Sortera filer...",
+      "sortOptionsTooltip": "Sorteringsalternativ",
+      "viewFilterOptionsTooltip": "Vy- och filteralternativ",
+      "viewHeading": "Visa"
+    },
+    "historyDrawer": {
+      "charsShort": "{{count}} tecken",
+      "currentVersion": "Aktuell version",
+      "linesShort": "{{count}} rader",
+      "loadingVersions": "Läser in versionshistorik...",
+      "removeTooltip": "Ta bort från historik",
+      "restoreTooltip": "Återställ denna sparade version"
+    },
+    "identity": {
+      "clearJoinAria": "Rensa inmatning",
+      "clickToCopyId": "Klicka för att kopiera ID",
+      "clipboardIdAria": "Urklipps-ID: {{id}}",
+      "copyId": "Kopiera ID",
+      "editIdAria": "Redigera urklipps-ID",
+      "editIdTooltip": "Redigera urklipps-ID (Anpassa)",
+      "editPlaceholder": "t.ex. projekt-x",
+      "generating": "genererar",
+      "importExportAria": "Importera och exportera urklipp",
+      "importExportTooltip": "Import och export av urklipp",
+      "joinAria": "Ange urklippskod för att ansluta",
+      "mobileIdLabel": "ID:",
+      "newClipboardTooltip": "Starta en ny urklippssession",
+      "openAnotherTooltip": "Öppna ett annat urklipp",
+      "openClipboardTooltip": "Öppna urklipp",
+      "privateTooltip": "Privat läge aktivt: Sparas inte i enhetens historik",
+      "qrAlt": "QR-kod",
+      "qrModalAlt": "QR-kod för urklipp",
+      "qrThumbnailAria": "Skanna QR-kod",
+      "qrThumbnailTitle": "Skanna denna QR-kod med mobilkamera",
+      "recentTooltip": "Senaste urklipp",
+      "saveCustomId": "Spara eget ID",
+      "showQrAria": "Visa QR-kod"
+    },
+    "manager": {
+      "activeCodeTooltip": "Aktiv urklippskod",
+      "badgeBlocked": "Blockerad",
+      "badgeDuplicate": "Dubblett",
+      "badgeUnsupported": "Stöds ej",
+      "binaryExportNote": "Binära filer kan inte läggas direkt i OS-urklippet; använd Ladda ner eller Skicka till urklipp.",
+      "checkBtn": "Kontrollera",
+      "checkClipboardFailed": "Kunde inte kontrollera urklipp \"{{code}}\".",
+      "checkingBtn": "Kontrollerar...",
+      "closeAria": "Stäng urklippshanteraren",
+      "confirmOverwriteText": "Jag bekräftar att befintlig urklippstext skrivs över",
+      "confirmReplaceBeforeImport": "Bekräfta att du vill ersätta befintlig urklippstext innan du importerar.",
+      "confirmReplaceBeforeImportReplace": "Bekräfta överskrivning av befintlig text innan import med ERSÄTT.",
+      "confirmReplaceDestText": "Bekräfta ersättning av befintlig text i målurklippet.",
+      "confirmReplaceShort": "Bekräfta ersättning av befintlig text",
+      "confirmReplaceTargetText": "Bekräfta ersättning av befintlig text i målurklippet",
+      "conflictFilesLabel": "Filer:",
+      "conflictHandlingLabel": "Konflikthantering:",
+      "conflictNeverOverwrite": "Konflikthantering (aldrig tyst överskrivning):",
+      "conflictTextLabel": "Text:",
+      "copiedToDeviceTitle": "Kopierat till enhetens urklipp",
+      "copyToDeviceClipboardBtn": "Kopiera till enhetens urklipp",
+      "createNewClipboardTab": "Skapa nytt urklipp",
+      "decryptedPackaged": "Dekrypterat och paketerat",
+      "decryptImportFailed": "Kunde inte dekryptera eller importera krypterad text.",
+      "decryptNamedFailed": "Kunde inte dekryptera \"{{name}}\".",
+      "destClipboardIdPlaceholder": "Målurklippets ID...",
+      "destDeviceClipboardDesc": "Kopiera 1 textanteckning eller 1 PNG-konverterad bild direkt",
+      "destDeviceClipboardTitle": "Enhetens urklipp",
+      "destDeviceDownloadDesc": "Ladda ner enskild fil eller paketerat ZIP-arkiv",
+      "destDeviceDownloadTitle": "Ladda ner till enhet",
+      "destPinPlaceholder": "Målets PIN",
+      "destRemoteDesc": "Skicka säkert till ett annat Acklet-urklipp",
+      "destRemoteTitle": "Annat urklipp",
+      "detectedContentCount": "Upptäckt innehåll ({{count}})",
+      "deviceClipboardSingleOnly": "Enhetens urklipp tar ett objekt i taget. Välj en enskild textanteckning eller bild, eller använd \"Ladda ner till enhet\" för ett ZIP-arkiv.",
+      "deviceImportedTitle": "Enhetens urklipp importerat",
+      "deviceOnlyDesc": "Webbläsarbehörigheter exponerar bara det som just nu är kopierat till ditt urklipp (systemets urklippshistorik är inte tillgänglig).",
+      "deviceOnlyTitle": "Endast aktuellt enhetsurklipp",
+      "devicePromptDefault": "Klicka på \"Läs enhetens urklipp\" för att kontrollera ditt aktuella kopierade objekt.",
+      "downloadedNamedSummary": "Laddade ner \"{{name}}\" till din enhet.",
+      "downloadedTextItem": "Nedladdad som textfil",
+      "downloadedTextSummary": "Laddade ner urklippstext som .txt.",
+      "downloadedToDeviceStatus": "Nedladdad till enhet",
+      "downloadFailedRetry": "Nedladdningen misslyckades. Du kan försöka igen med misslyckade objekt.",
+      "downloadingFile": "Laddar ner fil...",
+      "downloadSelectedBtn": "Ladda ner valda",
+      "e2eeBadge": "E2EE",
+      "e2eePassphrasePlaceholder": "Valfri E2EE-lösenfras",
+      "encryptedBadge": "Krypterat",
+      "enterDestinationPin": "Ange målurklippets PIN-kod för att exportera till det.",
+      "err401": "Sessionen har gått ut eller ogiltig PIN. Autentisera igen eller kontrollera PIN-koden.",
+      "err403": "Du har inte behörighet att komma åt detta privata urklipp.",
+      "err404": "Urklipp eller objekt har tagits bort eller finns inte.",
+      "err409": "Konflikt upptäckt. Befintliga data bevarades säkert.",
+      "err410": "Detta urklipp har gått ut.",
+      "err413": "Överföringen avvisades eftersom filstorleken eller kvoten på 500 MB överskreds.",
+      "err429": "För många förfrågningar på kort tid. Vänta några sekunder och försök igen.",
+      "errNetwork": "Nätverksanslutningen avbröts. Kontrollera att servern kan nås och försök igen.",
+      "errTimeout": "Begäran tog för lång tid. Kontrollera anslutningen och försök igen.",
+      "errTitleDenied": "Behörighet till urklipp nekades",
+      "errTitleEmpty": "Enhetens urklipp är tomt",
+      "errTitleFailed": "Det gick inte att läsa urklippet",
+      "errTitleInsecure": "Säkert HTTPS-ursprung krävs",
+      "errTitleUnsupported": "Direkt urklippsläsning ej tillgänglig",
+      "exceedsDestQuota": "Valda objekt överskrider målurklippets återstående lagringskvot.",
+      "exceedsRemainingQuota": "Valda objekt överskrider din återstående kvot på {{mb}} MB.",
+      "executableBlocked": "Körbar filändelse \".{{ext}}\" är blockerad.",
+      "existingClipboardTab": "Befintligt urklipp",
+      "expiresAt": "Går ut {{date}}",
+      "exportedToTitle": "Exporterat till #{{code}}",
+      "exportingBtn": "Exporterar...",
+      "failedPartRetry": ", {{count}} misslyckades (du kan försöka igen)",
+      "fileContentDownloadFailed": "Filinnehållet kunde inte laddas ner.",
+      "fileExceeds200Mb": "Filen överskrider gränsen på 200 MB.",
+      "fileExceedsLimit": "Filen överskrider storleksgränsen på 200 MB.",
+      "freeQuota": "{{size}} ledigt",
+      "identicalTextExists": "Identisk text finns redan i detta urklipp.",
+      "ifTextExistsIn": "Om text redan finns i #{{code}}:",
+      "imageCouldNotLoad": "Bilden kunde inte läsas in.",
+      "importedItem": "Importerade \"{{name}}\".",
+      "importFailedRetry": "Importen misslyckades; försök igen när du är redo.",
+      "importSelectedCount": "Importera valda ({{count}})",
+      "importSourcesAria": "Importkällor",
+      "includedInZip": "Ingår i ZIP-nedladdning",
+      "inspectorItemsCount": "Objekt: {{count}}",
+      "inspectorSize": "Storlek: {{size}}",
+      "inspectorStatusPrefix": "Status:",
+      "inspectorTitle": "Urklipp #{{code}}",
+      "itemTypeNotWritableToDevice": "Denna objekttyp kan inte skrivas direkt till enhetens urklipp.",
+      "kindFile": "FIL",
+      "kindImage": "BILD",
+      "kindLink": "LÄNK",
+      "kindText": "TEXT",
+      "loadContentsBtn": "Läs in innehåll",
+      "loadContentsFailed": "Kunde inte läsa in innehåll för \"{{code}}\".",
+      "loadingBtn": "Läser in...",
+      "lookupDestinationFailed": "Kunde inte slå upp målurklippet.",
+      "matchesExistingFile": "Matchar befintlig fil \"{{name}}\".",
+      "metaDisconnected": "Denna externa urklippsanslutning är för närvarande otillgänglig.",
+      "metaExpired": "Detta urklipp har gått ut och är inte längre tillgängligt.",
+      "metaNotFound": "Detta urklipp har tagits bort eller finns inte.",
+      "metaPinRequired": "Ange urklippets PIN-kod ovan för att låsa upp och läsa in dess innehåll.",
+      "metaUnauthorized": "Detta urklipp är privat. Logga in med ägarens Acklet-konto eller ange en ägartoken.",
+      "modeAria": "Hanterarläge",
+      "newCodeParenPrefix": "(Ny kod:",
+      "noExportTargetFound": "Inget urklipp hittades som matchar \"{{query}}\". Växla till \"Skapa nytt\" för att exportera till en helt ny kod.",
+      "noneBtn": "Ingen",
+      "noRecentDesc": "Urklipp du skapar eller besöker i normalläge visas här för snabb import vid behov.",
+      "noRecentTitle": "Inga andra senaste urklipp sparade",
+      "noSearchMetadata": "Ingen urklippsmetadata hittades för \"{{query}}\".",
+      "nothingToExportDesc": "Lägg först till text, bilder eller filer i detta urklipp.",
+      "nothingToExportTitle": "Inget att exportera ännu",
+      "optionalCustomCodePlaceholder": "Valfri anpassad kod (tom = slumpmässig)",
+      "ownerName": "Ägare: {{name}}",
+      "packagingArchive": "Paketerar arkiv...",
+      "partialExportTitle": "Delvis export slutförd",
+      "partialImportTitle": "Delvis urklippsimport",
+      "partialRemoteImportTitle": "Delvis fjärrimport",
+      "pinProtectedInspect": "Detta urklipp är skyddat med PIN-kod. Ange PIN för att inspektera innehållet.",
+      "policyAppend": "Lägg till sist",
+      "policyKeepBoth": "Behåll båda (Byt namn)",
+      "policyReplace": "Ersätt",
+      "policyReplaceConfirmOpt": "Ersätt (fråga om bekräftelse)",
+      "policySkip": "Hoppa över",
+      "policySkipDuplicates": "Hoppa över dubbletter",
+      "policySkipIfPresent": "Hoppa över om den finns",
+      "preparingPayload": "Förbereder urklippsdata...",
+      "privateClipboard": "Privat urklipp",
+      "readAgainBtn": "Läs igen",
+      "readDeviceBtn": "Läs enhetens urklipp",
+      "readDeviceReadyDesc": "Klicka på \"Läs enhetens urklipp\" ovan för att inspektera och selektivt importera text, länkar eller bilder som kopierats på denna enhet.",
+      "readingBtn": "Läser...",
+      "readingDevice": "Läser aktuellt objekt från enhetens urklipp...",
+      "readyTitle": "Redo när du är",
+      "recentHint": "Visar tidigare öppnade urklipp från lokal historik. Ingenting hämtas i bakgrunden — klicka på valfritt urklipps-ID för att läsa in det på begäran.",
+      "recentLabel": "Senaste:",
+      "reEncryptingText": "Återkrypterar text...",
+      "reloadContentsBtn": "Läs in innehåll igen",
+      "remainingStorageTooltip": "Återstående urklippslagring",
+      "remoteEmptyDesc": "Inga importerbara textanteckningar, bilder eller filer hittades i #{{code}}.",
+      "remoteEmptyTitle": "Fjärrurklippet är tomt",
+      "remoteExportFailed": "Export till målurklipp misslyckades.",
+      "remoteExportSummary": "Skickade till urklipp #{{code}}: {{ok}} exporterade, {{skip}} överhoppade, {{fail}} misslyckade.",
+      "remoteImportCompleteTitle": "Fjärrimport slutförd",
+      "remoteImportSummary": "Importerade {{ok}}, hoppade över {{skip}}, misslyckades {{fail}}.",
+      "remoteTransferFailed": "Fjärröverföring misslyckades. Du kan försöka igen med misslyckade objekt.",
+      "removeFromRecentAria": "Ta bort från senaste listan",
+      "requestingAccess": "Begär webbläsarens urklippsåtkomst för aktuellt innehåll...",
+      "retryFailedCount": "Försök igen med misslyckade ({{count}})",
+      "roomPinPlaceholder": "Rums-PIN",
+      "sameExportTarget": "Käll- och målurklipp kan inte vara samma.",
+      "sameSourceTargetError": "Detta är det urklipp som för närvarande är öppet. Ange ett annat urklipps-ID att importera från.",
+      "saveBeforeExporting": "Spara ditt nuvarande urklippsinnehåll innan du exporterar till ett annat urklipp.",
+      "searchFailed": "Kunde inte söka i urklipp just nu.",
+      "searchingBtn": "Söker...",
+      "searchMetadataBtn": "Sök metadata",
+      "searchMetadataHint": "Sökning hämtar endast urklippsmetadata. Innehållet synkas aldrig förrän du uttryckligen väljer att läsa in det.",
+      "searchPlaceholder": "Ange urklipps-ID eller kod (t.ex. ab12c)",
+      "selectAllSupported": "Markera alla som stöds",
+      "selectDestinationFirst": "Sök och välj ett målurklipp först.",
+      "selectedSize": "{{size}} valt",
+      "selectOneExport": "Välj minst ett objekt att exportera.",
+      "sendingToDest": "Skickar till målurklipp...",
+      "sendToDestinationBtn": "Skicka till mål",
+      "sharedByCode": "Delas via kod",
+      "skippedDuplicateFile": "Hoppade över dubblettfil som matchar \"{{name}}\".",
+      "skippedDuplicateName": "Hoppade över dubblett \"{{name}}\".",
+      "skippedExistingText": "Hoppade över eftersom urklippstext redan finns.",
+      "skippedPart": ", {{count}} överhoppade",
+      "sourceDevice": "Enhetens urklipp",
+      "sourceEmpty": "Tom",
+      "sourceFiles": "Filer",
+      "sourceMixed": "Blandat",
+      "sourceRecent": "Nyligen använda",
+      "sourceSearch": "Sök ett annat urklipp",
+      "sourceText": "Text",
+      "statusActive": "Aktivt",
+      "statusDisconnected": "Frånkopplad",
+      "statusExpired": "Utgånget",
+      "statusFailed": "Misslyckades",
+      "statusImported": "Importerad",
+      "statusImporting": "Importerar...",
+      "statusNotFound": "Hittades ej",
+      "statusPinRequired": "PIN krävs",
+      "statusSkipped": "Överhoppad",
+      "statusUnauthorized": "Obehörig",
+      "step1SelectItems": "1. Välj objekt ({{selected}} / {{total}})",
+      "step2ChooseDest": "2. Välj mål",
+      "tabExport": "Exportera",
+      "tabImport": "Importera",
+      "targetCodeHeading": "Mål #{{code}}",
+      "textContentName": "Textinnehåll i urklipp",
+      "textExceeds50Mb": "Texten överskrider gränsen på 50 MB.",
+      "textImportedSaved": "Text importerad och sparad.",
+      "textNoteName": "Textanteckning i urklipp",
+      "title": "Import och export av urklipp",
+      "transferInProgressSubtitle": "Vänta tills det aktiva objektet har slutförts.",
+      "transferInProgressTitle": "Överföring pågår",
+      "transferringCas": "Överför via CAS...",
+      "tryReadingAgain": "Försök läsa igen",
+      "unavailableDeviceClipboard": "Ej tillgängligt för direkt kopiering till OS-urklipp (använd Ladda ner eller Annat urklipp)",
+      "validatingUploading": "Validerar och laddar upp...",
+      "verifyClipboardFailed": "Kunde inte verifiera urklipp \"{{code}}\".",
+      "visibilityPrivateSignedIn": "Privat (endast inloggad ägare)",
+      "writeDeviceFailed": "Kunde inte skriva till enhetens urklipp.",
+      "wrongPassphrase": "Krypterat med en annan lösenfras. Ange E2EE-nyckeln ovan och ladda om.",
+      "importedCountPlural_one": "Importerade {{count}} objekt",
+      "importedCountPlural_other": "Importerade {{count}} objekt",
+      "itemsWithSizePlural_one": "{{count}} objekt ({{size}})",
+      "itemsWithSizePlural_other": "{{count}} objekt ({{size}})",
+      "savedItemsPlural_one": "{{count}} sparat objekt",
+      "savedItemsPlural_other": "{{count}} sparade objekt",
+      "downloadedZipPlural_one": "Laddade ner ZIP-arkiv med {{count}} objekt.",
+      "downloadedZipPlural_other": "Laddade ner ZIP-arkiv med {{count}} objekt.",
+      "downloadedDecryptedZipPlural_one": "Laddade ner dekrypterat ZIP-arkiv med {{count}} objekt.",
+      "downloadedDecryptedZipPlural_other": "Laddade ner dekrypterat ZIP-arkiv med {{count}} objekt."
+    },
+    "relative": {
+      "justNow": "just nu"
+    },
+    "settingsModal": {
+      "accessDesc": "Ange valfri titel, synlighet eller PIN-kod för #{{code}}.",
+      "accessForbidden": "Logga in eller använd ägarsessionen för att ändra synlighet eller PIN.",
+      "accessSaved": "Åtkomstinställningar för urklipp sparade.",
+      "accessTitle": "Åtkomst och ägande av urklipp",
+      "accessUpdateFailed": "Kunde inte uppdatera urklippsinställningar.",
+      "clearPin": "Rensa PIN",
+      "pinPlaceholder": "Ny PIN (valfritt)",
+      "retention10Days": "10 dagar",
+      "retention20Days": "20 dagar",
+      "retention7Days": "7 dagar",
+      "retentionDesc": "Rensa automatiskt utgånget innehåll och utgångna filer i urklippet.",
+      "retentionTitle": "Automatisk radering",
+      "saveAccess": "Spara åtkomst",
+      "titlePlaceholder": "Valfri titel på urklipp",
+      "visibilityPrivate": "Privat (endast ägaren)",
+      "visibilityPublic": "Offentligt med kod"
+    },
+    "switching": {
+      "openingPrefix": "Öppnar urklipp",
+      "title": "Ansluter till Urklipp"
+    },
+    "textTab": {
+      "clearAria": "Rensa text",
+      "clearTooltip": "Rensa text (med ångra)",
+      "copiedExclaim": "Kopierat!",
+      "copyAllAria": "Kopiera all text",
+      "copyAllTooltip": "Kopiera all text till urklipp",
+      "discard": "Kassera",
+      "discardTooltip": "Kassera osparade ändringar och återgå till senast sparade version",
+      "importExportAria": "Importera eller exportera urklipp",
+      "importExportLabel": "Importera / Exportera",
+      "importExportTooltip": "Importera eller exportera urklippsinnehåll",
+      "localEditsBadge": "Dina lokala ändringar (osparade)",
+      "refreshTooltip": "Uppdatera från servern",
+      "revisions": "Revisioner",
+      "revisionsAria": "Visa revisioner",
+      "revisionsTooltip": "Visa versionsrevisioner och återställ tidigare ändringar",
+      "saveChangesAria": "Spara ändringar",
+      "saveChangesTooltip": "Spara ändringar",
+      "saveFailedRetryTooltip": "Sparning misslyckades: klicka för att försöka igen",
+      "serverVersionBadge": "Serverbekräftad version",
+      "wrap": "Radbryt",
+      "wrapDisabledTooltip": "Radbrytning inaktiverad (klicka för att aktivera)",
+      "wrapEnabledTooltip": "Radbrytning aktiverad (klicka för att inaktivera)",
+      "wrapToggleAria": "Växla radbrytning"
+    },
+    "toasts": {
+      "changesDiscarded": "Ändringar kasserade",
+      "fileUploaded": "Filen laddades upp",
+      "folderEmpty": "Mappen \"{{name}}\" är tom",
+      "idTaken": "Urklipps-ID \"{{id}}\" är redan upptaget. Välj ett unikt.",
+      "idUpdated": "Urklipps-ID uppdaterat till \"{{id}}\"",
+      "idUpdateFailed": "Kunde inte uppdatera urklipps-ID",
+      "invalidIdRange": "ID måste bestå av 3–16 bokstäver, siffror eller bindestreck",
+      "pasteDirectHint": "Använd Ctrl+V / Cmd+V för att klistra in text direkt.",
+      "pastedText": "Klistrade in text från urklipp",
+      "pasteShortcutHint": "Tryck på Ctrl+V eller Cmd+V för att klistra in i detta urklipp.",
+      "removedHistory": "Tog bort \"{{code}}\" från historiken",
+      "renamedByDevice": "Urklippet bytte namn till \"{{code}}\" på en annan enhet",
+      "renameDenied": "Behörighet saknas för att byta namn på detta urklipp",
+      "reselectUpload": "Välj filen igen för att återuppta uppladdningen",
+      "restoreFailed": "Kunde inte återställa version",
+      "systemEmpty": "Systemurklippet är tomt",
+      "undo": "Ångra",
+      "updatedToServer": "Uppdaterat till serverversion",
+      "zipFailed": "Kunde inte komprimera mappen \"{{name}}\": {{error}}",
+      "zippingFolderPlural_one": "Konverterar mappen \"{{name}}\" till zip ({{count}} fil)...",
+      "zippingFolderPlural_other": "Konverterar mappen \"{{name}}\" till zip ({{count}} filer)...",
+      "itemsDeletedPlural_one": "{{count}} objekt borttaget",
+      "itemsDeletedPlural_other": "{{count}} objekt borttagna"
+    },
+    "upload": {
+      "interrupted": "Avbruten",
+      "resume": "Återuppta",
+      "resumeTooltip": "Återuppta uppladdning"
+    }
+  },
+  "timezone": {
+    "announce": {
+      "addedClock": "Lade till {{city}} i Världsklocka.",
+      "addedTarget": "Lade till {{city}} i målzoner.",
+      "applied": "Tillämpade: {{summary}}",
+      "copiedAll": "Kopierade {{count}} konverterade tider till urklipp.",
+      "copiedLink": "Kopierade delbar länk till urklipp.",
+      "copiedZone": "Kopierade {{city}} tid till urklipp.",
+      "removedClock": "Tog bort {{city}} från Världsklocka.",
+      "removedZone": "Tog bort {{city}}.",
+      "resetNow": "Återställde datum och tid till nuvarande ögonblick.",
+      "swappedZones": "Bytte {{from}} och {{to}} med {{date}} bibehållet."
+    },
+    "common": {
+      "addZone": "Lägg till zon",
+      "clear": "Rensa",
+      "copied": "Kopierat",
+      "copy": "Kopiera",
+      "date": "Datum",
+      "dst": "DST",
+      "dstActive": "Sommartid aktiv",
+      "removeCity": "Ta bort {{city}}",
+      "time": "Tid",
+      "yourZone": "Din zon",
+      "durH": "{{hours}} h",
+      "durHm": "{{hours}} h {{mins}} m",
+      "durM": "{{mins}} m",
+      "offsetH": "{{sign}}{{hours}} h",
+      "offsetHm": "{{sign}}{{hours}} h {{mins}} m",
+      "offsetM": "{{sign}}{{mins}} m"
+    },
+    "convert": {
+      "addTargetToSwap": "Lägg till en målzon för att byta",
+      "addTokyo": "Lägg till Tokyo",
+      "addZoneAria": "Lägg till måltidszon",
+      "addZoneTooltip": "Lägg till en annan måltidszon",
+      "clearQuickInput": "Rensa snabbinmatning",
+      "clearTooltip": "Rensa datum- och tidsfält",
+      "convertedCardAria": "{{city}} konverterad tid",
+      "copiedAll": "Kopierade alla",
+      "copyAll": "Kopiera alla",
+      "copyAllTooltip": "Kopiera alla konverterade tider",
+      "copyFormattedTooltip": "Kopiera formaterad tid",
+      "copyResultAria": "Kopiera resultat för {{city}}",
+      "dstActiveSelectedDate": "Sommartid aktiv på valt datum",
+      "dstNoticeTitle": "Meddelande om DST-övergång",
+      "enterValidPrompt": "Ange ett giltigt källdatum och en giltig källtid för att visa konverterade resultat.",
+      "from": "Från",
+      "fromSourceLabel": "Från källa: {{diff}}",
+      "fromYouLabel": "Från dig: {{diff}}",
+      "hint": "Välj ett källdatum, en tid och en zon för att konvertera över flera IANA-tidszoner med automatisk DST.",
+      "invalidInputTitle": "Ogiltig inmatning",
+      "liveLabel": "Live: {{time}}",
+      "liveNow": "Live nu",
+      "noTargetsDesc": "Lägg till en stad eller IANA-zon för att se den konverterade tiden.",
+      "noTargetsTitle": "Inga måltidszoner",
+      "parse": "Tolka",
+      "parseTooltip": "Tolka uttryck till datum, tid och zon",
+      "quickInputAria": "Tidsuttryck på naturligt språk",
+      "quickInputPlaceholder": "Snabbinmatning: t.ex. 3pm tomorrow in Tokyo eller 10:30 am IST to London",
+      "shortcutsShort": "Genvägar: 1–3 · S · N · T · L",
+      "shortcutsTooltip": "Tangentbordsgenvägar: 1–3 byter flik, S byter zoner, N sätter nuvarande tid, T växlar 12h/24h, L kopierar länk",
+      "sourceDateAria": "Källdatum",
+      "sourceTimeAria": "Källtid",
+      "sourceZoneLabel": "Källtidszon",
+      "sourceZoneTooltip": "Sök och byt källtidszon",
+      "swap": "Byt",
+      "swapCityTooltip": "Byt {{city}} med källa",
+      "swapTooltip": "Byt källa och första målzon",
+      "to": "Till",
+      "useCurrentTime": "Använd nuvarande tid",
+      "useCurrentTimeTooltip": "Sätt datum och tid till just nu i {{city}}",
+      "daysMinus": "-{{count}} d",
+      "daysPlus": "+{{count}} d",
+      "nextDay": "Nästa dag",
+      "prevDay": "Föregående dag",
+      "sameAsSource": "Samma som källa",
+      "sameDay": "Samma dag"
+    },
+    "errors": {
+      "dateFormat": "Datumet måste vara i formatet YYYY-MM-DD.",
+      "dateNotExist": "Kalenderdatumet {{date}} finns inte.",
+      "dateRange": "Datumet ligger utanför det giltiga kalenderintervallet.",
+      "dstRepeated": "{{time}} inträffar två gånger i {{city}} (klockan ställs tillbaka, DST: {{firstAbbr}} / {{secondAbbr}}). Visar den första förekomsten ({{firstAbbr}}).",
+      "dstSkipped": "{{time}} finns inte i {{city}} (klockan ställs fram {{gapMinutes}} m). Justerad till {{adjusted}} {{abbr}}.",
+      "enterMeetingDate": "Ange ett giltigt mötesdatum.",
+      "enterValidDate": "Ange ett giltigt datum (YYYY-MM-DD).",
+      "enterValidTime": "Ange en giltig tid (HH:MM).",
+      "invalidDateTime": "Ogiltigt datum eller ogiltig tid.",
+      "nlEmpty": "Skriv en fras som \"3pm tomorrow in Tokyo\".",
+      "nlIncludeTime": "Inkludera en tid som \"3pm\", \"10:30 am\", \"15:00\" eller \"noon\".",
+      "nlRange12h": "Tiden ligger utanför det giltiga 12-timmarsintervallet.",
+      "nlRange24h": "Tiden ligger utanför det giltiga 24-timmarsintervallet.",
+      "nlUnknownPhrase": "Kunde inte förstå \"{{phrase}}\". Prova \"3pm tomorrow in Tokyo\".",
+      "nlZoneNotFound": "Kunde inte hitta tidszonen \"{{zone}}\".",
+      "parseFailed": "Kunde inte tolka uttrycket.",
+      "timeFormat": "Tiden måste vara i formatet HH:MM.",
+      "timeRange": "Tiden måste vara mellan 00:00 och 23:59.",
+      "unknownBaseZone": "Okänd bastidszon \"{{zone}}\".",
+      "unknownZone": "Okänd tidszon \"{{zone}}\"."
+    },
+    "header": {
+      "format12hTooltip": "12-timmarsklocka (Genväg: T)",
+      "format24hTooltip": "24-timmarsklocka (Genväg: T)",
+      "localTooltip": "Din upptäckta systemtidszon: {{zone}}",
+      "timeFormatAria": "Tidsformat",
+      "youLabel": "Du: {{city}}"
+    },
+    "planner": {
+      "addZoneAria": "Lägg till deltagares tidszon",
+      "addZoneTooltip": "Lägg till en deltagares tidszon",
+      "availableSlots": "Tillgängliga överlappande tider",
+      "bestOverlap": "Bästa överlappning",
+      "bestOverlapRegionAria": "Bästa överlappande mötestid",
+      "bestPartial": "Bästa partiella träff: {{available}} av {{total}} zoner tillgängliga {{range}} ({{city}}).",
+      "copyBestTooltip": "Kopiera sammanfattning av bästa mötestid",
+      "copySlotAria": "Kopiera tid {{range}}",
+      "copySlotTooltip": "Kopiera tider",
+      "currentTime": "Aktuell tid",
+      "emptyDesc": "Lägg till minst två tidszoner för att jämföra arbetstider.",
+      "emptyTitle": "Inga zoner i planeraren",
+      "end": "Slut",
+      "endHourAria": "{{city}} sluttid",
+      "exportBestAria": "Exportera bästa mötestid som .ics-kalenderfil",
+      "exportBestTooltip": "Exportera denna mötestid som en .ics-kalenderfil",
+      "exportIcs": "Exportera .ics",
+      "exportIcsAria": "Exportera tid {{range}} som .ics",
+      "exportIcsTooltip": "Exportera tid som .ics-kalenderfil",
+      "hint": "Ange arbetstider för varje zon för att markera överlappande mötestider.",
+      "icsCopyHeader": "Mötestid ({{date}} · {{duration}})",
+      "icsTitle": "Teammöte (Acklet Tidszonsplanerare)",
+      "invalidDateTitle": "Ogiltigt mötesdatum",
+      "legendAria": "Tidslinjens teckenförklaring",
+      "loadSampleTeam": "Ladda exempelteam (NY, London, Berlin)",
+      "longest": "Längsta",
+      "meetingDateAria": "Mötesdatum",
+      "needMoreDesc": "Välj minst två zoner för att hitta överlappande mötestider.",
+      "needMoreTitle": "Lägg till en zon till",
+      "noOverlapTitle": "Ingen överlappning hittades. Prova bredare tider eller färre zoner.",
+      "overlap": "Överlappning",
+      "overlapTip": "Överlappning ({{city}}): {{start}} – {{end}} ({{duration}})",
+      "start": "Start",
+      "startHourAria": "{{city}} starttid",
+      "timelineTitle": "24-timmars tidslinje för överlappning ({{city}})",
+      "timelineZone": "Tidslinjens zon",
+      "timelineZoneAria": "Tidslinjens referenstidszon",
+      "workingHours": "Arbetstider",
+      "zoneLabel": "Zon"
+    },
+    "tabs": {
+      "convert": "Konvertera",
+      "convertTooltip": "Konvertera ett datum och en tid mellan zoner",
+      "meetingPlanner": "Mötesplanerare",
+      "meetingPlannerTooltip": "Hitta överlappande mötestider mellan zoner",
+      "viewsAria": "Tidszonsvyer",
+      "worldClock": "Världsklocka",
+      "worldClockTooltip": "Live-världsklockor med dag/natt-indikatorer"
+    },
+    "worldClock": {
+      "addClock": "Lägg till klocka",
+      "addClockTooltip": "Lägg till en stad eller IANA-tidszon",
+      "addZoneAria": "Lägg till zon i Världsklocka",
+      "addZoneTooltip": "Lägg till en stad eller IANA-zon i Världsklocka",
+      "cardAria": "{{city}} liveklocka",
+      "currentLocalTime": "Aktuell lokal tid ({{time}})",
+      "day": "Dag",
+      "daylight24h": "24h dagsljus",
+      "daylightSr": "Dagsljusets förlopp: Soluppgång {{sunrise}}, Solnedgång {{sunset}}",
+      "daytimeTooltip": "Dagtid (06:00–17:59 lokal tid)",
+      "emptyDesc": "Lägg till en tidszon för att följa dess lokala livelokaltid.",
+      "emptyTitle": "Inga klockor tillagda än",
+      "hint": "Följ lokal livetid, dag- eller nattstatus och UTC-förskjutningar för dina sparade zoner.",
+      "midnightSun": "Midnattssol",
+      "moveEarlier": "Flytta {{city}} tidigare",
+      "moveLater": "Flytta {{city}} senare",
+      "night": "Natt",
+      "nighttimeTooltip": "Nattetid (18:00–05:59 lokal tid)",
+      "noSunset": "Ingen solnedgång",
+      "polarNight": "Polarnatt",
+      "sunriseLabel": "Soluppgång {{time}}",
+      "sunsetLabel": "Solnedgång {{time}}"
+    },
+    "picker": {
+      "addDefault": "Lägg till",
+      "noMatchingOptions": "Inga matchande alternativ",
+      "resetSearch": "Återställ sökning",
+      "searchDefault": "Sök...",
+      "searchPlaceholder": "Stad, zon eller kod (t.ex. Tokyo, IST)...",
+      "selectDefault": "Välj..."
+    }
+  },
+  "tools": {
+    "timezone-converter": {
+      "name": "Tidszonskonverterare",
+      "shortDescription": "Konvertera datum och tider mellan IANA-tidszoner med DST-medvetenhet och lokala liveklockor.",
+      "hubDescription": "Konvertera tider mellan IANA-tidszoner med DST och liveklockor.",
+      "description": "Konvertera datum och tider mellan globala IANA-tidszoner utan manuell huvudräkning. Sök efter stad, zonnamn eller förkortning, jämför flera mål samtidigt, växla mellan 12h/24h-format och hantera sommartidsövergångar, datumgränser och halvtimmes-/45-minuterszoner tillförlitligt.",
+      "about": "Tidszonskonverteraren låter dig konvertera valfritt datum och tid mellan globala IANA-tidszoner med exakt hantering av sommartid (DST), flerzonsjämförelser och lokala liveklockor — beräknat 100 % lokalt i din webbläsare.",
+      "features": [
+        "Sökbar IANA-tidszonsväljare som stöder städer, zon-ID:n och förkortningar",
+        "Konvertera ett enskilt källdatum och klockslag till flera målzoner samtidigt",
+        "Byt käll- och måltidszon med ett klick medan datumet bevaras",
+        "Automatisk hantering av sommartid (DST) och upptäckt av övergångar",
+        "Växlare för 12-timmars och 24-timmars visningsformat",
+        "Visning av lokal livetid och tidsskillnad från din egen tidszon"
+      ],
+      "howTo": [
+        "Välj din källtidszon, datum och tid.",
+        "Lägg till en eller flera måltidszoner att jämföra.",
+        "Granska konverterade tider, UTC-förskjutningar, dagsskiften och skillnad mot din lokala zon.",
+        "Kopiera valfritt konverterat resultat till urklipp med ett klick."
+      ],
+      "faqs": [
+        {
+          "id": "faq-dst",
+          "question": "Hur fungerar sommartid (DST)?",
+          "answer": "Alla konverteringar utvärderar exakt datum och tid mot webbläsarens IANA-tidszonsdatabas, justerar automatiskt förskjutningar för DST-övergångar och markerar hoppade eller upprepade timmar."
+        },
+        {
+          "id": "faq-privacy",
+          "question": "Skickar detta verktyg någon data till en server?",
+          "answer": "Nej. Varje tidszonsuppslagning och konvertering körs lokalt i din webbläsares minne."
+        }
+      ]
+    },
+    "clipboard": {
+      "name": "Online Urklipp",
+      "shortDescription": "Dela text, länkar, bilder och filer mellan två valfria enheter med en 5-siffrig kod.",
+      "hubDescription": "Dela text, länkar, bilder och filer mellan enheter med en 5-siffrig kod.",
+      "description": "Online Urklipp är ett gratis verktyg för att flytta innehåll från en enhet till en annan utan e-post, kablar eller chattappar. Klistra in lite text eller en länk, eller lägg till bilder och filer, så får du en 5-siffrig kod. Ange den koden på en annan telefon, surfplatta eller dator så dyker allt du delat upp direkt.\n\nDet fungerar i alla moderna webbläsare och kräver inget konto. Delade objekt sparas på våra servrar endast så att mottagande enhet kan hämta dem, och de raderas automatiskt efter 7 dagar. Du kan också ta bort objekt själv när som helst.\n\nAnvänd det för att skicka en länk från din laptop till din telefon, flytta foton till en dator utan kabel eller ge ett dokument till en kollega i ett annat nätverk. Varje fil kan vara upp till 200 MB.",
+      "about": "Online Urklipp är en privat, lättviktig arbetsyta för att flytta textutdrag, länkar, bilder och filer mellan två valfria enheter på sekunder. Inget konto att skapa, ingen app att installera och noll spårning eller annonser.\n\nGenom att ange en snabb 5-siffrig kod paras dina enheter ihop över nätverk. Innehållet stannar i minnet och tillfällig lagring strikt tills det levererats eller löpt ut, vilket håller dina data konfidentiella.",
+      "features": [
+        "Körs i din webbläsare",
+        "Ingen anmälan eller registrering",
+        "Ingen spårning och inga annonser",
+        "Omedelbar 5-siffrig synkkod",
+        "Upp till 200 MB per fil",
+        "Automatisk radering"
+      ],
+      "howTo": [
+        "Klistra in ditt textutdrag, länk eller släpp filer på fliken Skicka.",
+        "En säker 5-siffrig parkopplingskod genereras omedelbart.",
+        "Öppna Online Urklipp på mottagande enhet och välj Ta emot.",
+        "Ange den 5-siffriga koden för att förhandsgranska och ladda ner dina objekt direkt."
+      ],
+      "faqs": [
+        {
+          "id": "faq-free",
+          "question": "Är Online Urklipp helt gratis att använda?",
+          "answer": "Ja. Online Urklipp är helt gratis utan dolda betalväggar, prenumerationsnivåer eller användningsbegränsningar."
+        },
+        {
+          "id": "faq-privacy",
+          "question": "Samlar ni in personuppgifter eller visar annonser?",
+          "answer": "Nej. Acklet håller ett strikt integritetslöfte: inga annonser, inga spårningsskript och ingen insamling av personuppgifter. Du behöver aldrig ange en e-postadress eller registrera dig."
+        },
+        {
+          "id": "faq-max-size",
+          "question": "Vad är den maximala filstorleken som stöds?",
+          "answer": "Du kan överföra filer på upp till 200 MB vardera. Uppladdningar använder återupptagningsbar uppdelning så överföringar förblir pålitliga även på instabila uppkopplingar."
+        },
+        {
+          "id": "faq-retention",
+          "question": "Hur länge förblir delat innehåll tillgängligt?",
+          "answer": "Innehållet lagras tillfälligt för överföring och rensas automatiskt efter 7 dagar (eller tidigare om avsändaren tar bort det manuellt)."
+        },
+        {
+          "id": "faq-devices",
+          "question": "Vilka enheter och webbläsare stöds?",
+          "answer": "Online Urklipp körs direkt i alla moderna webbläsare på macOS, Windows, Linux, iOS och Android utan att någon app behöver installeras."
+        }
+      ]
+    },
+    "qr-generator": {
+      "name": "QR-kodgenerator",
+      "shortDescription": "Skapa, anpassa och ladda ner högupplösta QR-koder lokalt i din webbläsare.",
+      "hubDescription": "Skapa, anpassa och ladda ner högupplösta QR-koder lokalt.",
+      "description": "Skapa QR-koder för webbplatser, vanlig text, e-postmeddelanden och telefonnummer. Anpassa felkorrigering och storlek, testa färgkontrast, förhandsgranska i realtid och ladda ner skarpa PNG-filer utan att skicka data till någon fjärrserver.",
+      "about": "QR-kodgeneratorn är ett lättviktigt, integritetsfokuserat verktyg för att generera och anpassa QR-koder för text, webbadresser, e-postadresser och telefonnummer. Allt beräknas 100 % på klientsidan utan telemetri.",
+      "features": [
+        "Bearbetas lokalt i din webbläsare — noll spårning",
+        "Stöder text, URL:er, mailto:-e-post och tel:-telefonnummer",
+        "Omedelbar realtidsförhandsvisning vid varje tangenttryckning",
+        "Nedladdning av högupplöst PNG med ett klick",
+        "Rent stöd för dubbla teman (Mörkt och Ljust)"
+      ],
+      "howTo": [
+        "Välj innehållstyp: Text, URL, E-post eller Telefon.",
+        "Ange din text eller länk i inmatningsfältet.",
+        "Kontrollera live-förhandsvisningen av QR-koden till höger.",
+        "Klicka på Ladda ner PNG för att spara din kod direkt."
+      ],
+      "faqs": [
+        {
+          "id": "faq-privacy",
+          "question": "Skickar denna QR-generator mina data till en server?",
+          "answer": "Nej. Hela QR-genereringsprocessen sker 100 % på klientsidan i din webbläsare. Ingen text, länk, e-post eller telefonnummer lämnar någonsin din enhet."
+        },
+        {
+          "id": "faq-formats",
+          "question": "Vilka innehållstyper stöds?",
+          "answer": "Du kan generera QR-koder för oformaterad text, webbplatsadresser, RFC 5322 e-postadresser (mailto:) och internationella telefonnummer (tel:)."
+        },
+        {
+          "id": "faq-commercial",
+          "question": "Kan jag använda genererade QR-koder för kommersiella projekt och tryck?",
+          "answer": "Ja! Genererade QR-koder är helt gratis och obegränsade för personligt eller kommersiellt bruk."
+        }
+      ]
+    },
+    "barcode-generator": {
+      "name": "Streckkodsgenerator",
+      "shortDescription": "Generera standardkompatibla 1D- och 2D-streckkoder lokalt i din webbläsare med vektorexport.",
+      "hubDescription": "Generera standardkompatibla 1D- och 2D-streckkoder lokalt i webbläsaren.",
+      "description": "Skapa standardkompatibla streckkoder för detaljhandel, logistik och industri. Beräkna kontrollsiffror automatiskt, anpassa mått, färger och läsbar text samt exportera skarpa PNG-, SVG- eller PDF-filer helt i webbläsaren.",
+      "about": "En streckkod är en optisk, maskinläsbar representation av data i parallella linjer eller tvådimensionella matriser. Denna generator stöder standardiserade detaljhandels-, industri- och logistiksymboler inklusive Code 128, EAN-13, UPC-A, UPC-E, EAN-8, ISBN-13, Code 39, Code 93, ITF-14, Interleaved 2 of 5 och Codabar, plus tillfälliga utgående streckkoder.\n\nStandardstreckkoder och batchfiler bearbetas 100 % i webbläsarens minne: inga data lämnar enheten och ingen server kontaktas. Tillfälliga utgående streckkoder lagrar verifieringsinformation krypterad på Acklet-servrar tills utgångstiden, då de raderas permanent.",
+      "features": [
+        "Stöder 11 standardsymboler för detaljhandel, logistik och industri",
+        "Automatisk GS1 modulo-10 och kontrollsiffreberäkning med validering",
+        "Standardbaserad storleksanpassning med kontroller för millimeter, tum och förstoring",
+        "Anpassningsbara färger för streck och bakgrund med inbyggd kontrastvalidering",
+        "Läsbar textformatering, teckensnittskontroller och standardgruppering av siffror",
+        "Förlustfri SVG, 300 DPI PNG, vektor-PDF-export och bildkopiering till urklipp",
+        "Lokal historik med snabb återkallning och delbara parameterlänkar",
+        "Noll serveranrop, noll telemetri och 100 % offline-redo integritet"
+      ],
+      "howTo": [
+        "Välj målsymbolik från den grupperade formatväljaren.",
+        "Ange ditt datavärde eller sifferkod i värdefältet.",
+        "Justera storlek, färger, tyst zon eller textalternativ under anpassningsfliken.",
+        "Ladda ner din streckkod som PNG, vektor-SVG eller utskriftsklar PDF."
+      ],
+      "faqs": [
+        {
+          "id": "faq-format-choice",
+          "question": "Vilket format bör jag använda?",
+          "answer": "För konsumentprodukter som säljs i Nordamerika, använd UPC-A. För varor som säljs i Europa och internationellt, använd EAN-13. För böcker, använd ISBN-13. För fraktkartonger och logistikförpackningar, använd ITF-14 eller Code 128. För allmän inventering, intern spårning och alfanumeriska data, använd Code 128."
+        },
+        {
+          "id": "faq-ean-vs-upc",
+          "question": "Vad är skillnaden mellan EAN-13 och UPC-A?",
+          "answer": "UPC-A består av 12 siffror och används främst i USA och Kanada. EAN-13 består av 13 siffror och är den globala detaljhandelsstandarden. En UPC-A-streckkod är funktionellt likvärdig med en EAN-13-kod med en inledande nolla."
+        },
+        {
+          "id": "faq-gs1-prefix",
+          "question": "Behöver jag registrera nummer för produkter som säljs i butik?",
+          "answer": "Ja. Om du planerar att sälja fysiska varor via kommersiella återförsäljare eller stormarknader måste du skaffa ett officiellt GS1-företagsprefix från GS1 (gs1.org). För intern spårning, slutet lager eller medlemskort kan du använda vilken giltig nummerserie som helst utan registrering."
+        },
+        {
+          "id": "faq-check-digit",
+          "question": "Vad är en kontrollsiffra?",
+          "answer": "En kontrollsiffra är den sista siffran i ett streckkodsnummer som beräknas med en aritmetisk formel (såsom GS1 modulo 10) från föregående siffror. Den förhindrar att skannrar läser skadade eller ofullständiga streckkoder fel genom matematisk verifiering."
+        },
+        {
+          "id": "faq-scanning-issues",
+          "question": "Varför skannas inte min streckkod?",
+          "answer": "Vanliga orsaker inkluderar otillräckliga marginaler (tyst zon) runt strecken, dålig färgkontrast (som ljusa streck på mörk bakgrund), utskrift under rekommenderad minsta fysiska storlek eller ogiltiga tecken för vald symbolik."
+        },
+        {
+          "id": "faq-print-size",
+          "question": "Vilken storlek bör jag skriva ut i?",
+          "answer": "För EAN-13- och UPC-A-streckkoder är den nominella 100 % standardbredden cirka 37,29 mm (1,47 tum) med höjden 25,93 mm (1,02 tum). GS1-specifikationer tillåter förstoring mellan 80 % och 200 %. För fraktetiketter säkerställer större mått pålitlig skanning på längre avstånd."
+        },
+        {
+          "id": "faq-colors",
+          "question": "Kan jag använda färger?",
+          "answer": "De flesta optiska streckkodsskannrar använder röda lasrar eller röda sensorer. Mörka streck (svart, mörkblå, mörkgrön) på ljus bakgrund (vit, ljusgul) skannas tillförlitligt. Använd aldrig röda eller orange streck, och undvik ljusa streck på mörk bakgrund."
+        },
+        {
+          "id": "faq-bulk",
+          "question": "Kan jag generera många på en gång?",
+          "answer": "Fas 1 fokuserar på att generera och anpassa enskilda högupplösta streckkoder. Batchgenerering, sekvensnumrering och CSV-uppladdning planeras till Fas 2."
+        },
+        {
+          "id": "faq-privacy",
+          "question": "Lagras mina data?",
+          "answer": "Standardstreckkoder genereras helt på klientsidan i webbläsarens minne; inga nummer, namn eller värden skickas till någon server. När du skapar en tillfällig streckkod lagras dess verifieringspost krypterad på Acklet tills det utgångsdatum du valt, varefter den raderas automatiskt."
+        },
+        {
+          "id": "faq-barcode-vs-qr",
+          "question": "Vad är skillnaden mellan en streckkod och en QR-kod?",
+          "answer": "Traditionella 1D-streckkoder rymmer mellan 1 och 80 alfanumeriska tecken i vertikala linjer och passar utmärkt för snabba produktslagningar och lager-ID. 2D QR-koder lagrar tusentals tecken i ett kvadratiskt rutnät och stöder webbadresser, kontaktkort och mobilkameraskanning från alla vinklar."
+        }
+      ]
+    },
+    "datalens": {
+      "name": "DataLens",
+      "shortDescription": "Strukturerad arbetsbänk för flera format för att formatera, inspektera, validera, jämföra och visualisera JSON, YAML, XML med mera.",
+      "hubDescription": "Formatera, inspektera, validera och jämför JSON-, YAML-, XML- och CSV-data.",
+      "description": "Städa upp röriga nyttolaster, validera syntax med felindikatorer per rad, jämför dokument med delade eller enhetliga diffar, platta ut hierarkiska data till tabeller, utforska interaktiva AST-träd och generera typkontrakt i 9 programmeringsspråk.\n\nDataLens fungerar med JSON, YAML, XML, CSV, TOML och cURL-kommandon, med liveformatkonvertering och automatisk reparation av vanliga formateringsfel.",
+      "about": "DataLens är en snabb, tangentbordsvänlig strukturerad dataarbetsbänk för att formatera, validera, inspektera, jämföra och omvandla JSON, YAML, XML, CSV, TOML och cURL-nyttolaster utan någon serveröverföring.\n\nAll tolkning, AST-validering, schemautplattning, grafrendering och diffing körs strikt i webbläsarens lokala minne, vilket ger fullständig integritet för dina känsliga datastrukturer.",
+      "features": [
+        "100 % lokal offline-körning i webbläsaren — noll serveröverföring",
+        "Stöd för flera format: JSON, YAML, XML, CSV, TOML och cURL",
+        "Omedelbar formatering, minifiering, nyckelsortering, escape/unescape och reparation",
+        "Interaktiv AST-trädvisualiserare med nodsökning och kopieringsverktyg",
+        "Utplattad tabellvy med sorterbara kolumner och CSV/HTML-export",
+        "Avancerad delad och enhetlig diff-motor med ordnivåtokenisering",
+        "Kodgenerator för typkontrakt i 9 språk (TypeScript, Python, Go, Rust, Java m.fl.)"
+      ],
+      "howTo": [
+        "Klistra in rå JSON, YAML, XML, CSV, TOML eller cURL i redigeraren.",
+        "Klicka på Formatera för att snygga upp eller använd sekundära omvandlingsverktyg.",
+        "Inspektera data i vyerna Träd, Tabell, Graf, Statistik eller Kodgenerator.",
+        "Växla till Jämför och Diff för att granska skillnader mellan två nyttolaster."
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "Skickas eller lagras mina data externt?",
+          "answer": "Nej. All tolkning, validering, omvandling och diffing körs strikt i webbläsarens lokala körtidsminne."
+        },
+        {
+          "id": "formats",
+          "question": "Vilka dataformat stöds?",
+          "answer": "DataLens tolkar och konverterar internt mellan JSON, YAML, XML, CSV, TOML och cURL-kommandon."
+        }
+      ]
+    },
+    "color-studio": {
+      "name": "Color Studio",
+      "shortDescription": "Samlad färgsvit: avancerad väljare, bildextraherare, toningsbyggare, WCAG-kontrasttestare, palettgenerator och synsimulator.",
+      "hubDescription": "Sex webbläsarbaserade färgverktyg för val, paletter, toningar och WCAG.",
+      "description": "Designa, extrahera, testa och exportera tillgängliga färgsystem utan serveruppladdningar. Innehåller avancerad färgväljare, bildextraherare, CSS-toningsgenerator, WCAG-kontrasttestare, harmonisk palettgenerator och färgblindhetssimulator.",
+      "about": "Acklet Color Studio samlar sex viktiga färgverktyg i en sammanhängande webbläsarbaserad kreativ arbetsstation.\n\nKonvertera format i realtid mellan HEX, RGB, HSL, HSV och CMYK; hämta dominerande färger från bilder; komponera jämna flerstegs-CSS-toningar; granska tillgänglighet med WCAG 2.1; skapa harmoniska paletter och simulera åtta färgseendenedsättningar — allt 100 % lokalt i webbläsarens minne.",
+      "features": [
+        "Avancerad färgväljare med 2D-spektrumduk samt nyans- och alfareglage",
+        "Realtidskonvertering mellan formaten HEX, RGB, HSL, HSV och CMYK",
+        "Bildfärgsextrahering i webbläsaren via HTML5-canvas med interaktiv lupp",
+        "Interaktiv CSS-toningsgenerator med vinkelratt och flyttbara färgstopp",
+        "WCAG 2.1 AA och AAA kontrasttestare med smart ljushetsjustering",
+        "Harmonisk färgpalettgenerator (Analog, Komplementär, Triadisk, Tetradisk)",
+        "Färgblindhetssimulering för alla 8 brister med Brettel- och Vienot-matriser",
+        "100 % privat körning i klientminnet utan spårning"
+      ],
+      "howTo": [
+        "Välj en modul från det övre navigeringsfältet eller segmentväljaren.",
+        "Välj, extrahera eller generera färger med de interaktiva kontrollerna.",
+        "Klicka på valfritt färgprov för att kopiera värdet i HEX, RGB eller HSL.",
+        "Skicka färger mellan moduler med ett klick för att testa kontrast eller skapa toningar."
+      ],
+      "faqs": [
+        {
+          "id": "faq-privacy",
+          "question": "Skickas mina uppladdade bilder eller färger till en server?",
+          "answer": "Nej. Allt i Color Studio körs helt på din enhet i webbläsarens minne. Bilder avkodas lokalt på en HTML5-canvas och lämnar aldrig datorn."
+        },
+        {
+          "id": "faq-wcag",
+          "question": "Vilka kontrastförhållanden krävs för tillgänglighet?",
+          "answer": "WCAG 2.1 kräver ett minsta kontrastförhållande på 4,5:1 för normal text och 3:1 för stor text (18pt eller 14pt fet) för att uppfylla Nivå AA. Nivå AAA kräver 7:1 för normal text och 4,5:1 för stor text."
+        },
+        {
+          "id": "faq-sharing",
+          "question": "Kan jag överföra färger mellan olika moduler?",
+          "answer": "Ja. Varje färgprov har snabbknappar för att direkt skicka den färgen till Kontrasttestaren, Toningsbyggaren, Palettgeneratorn eller Färgväljaren."
+        }
+      ]
+    },
+    "device-studio": {
+      "name": "Device Studio",
+      "shortDescription": "Samlad diagnostiksvit i webbläsaren: webbkamera, mikrofon, högtalare, internethastighet, publik IP och skärmdelning.",
+      "hubDescription": "Testa webbkamera, mikrofon, högtalare, internethastighet, publik IP och skärm.",
+      "description": "Testa, kalibrera och diagnostisera kamera, mikrofon, ljudutgång, internethastighet, publik IP och skärmdelning utan serverspårning. Innehåller 6 oberoende testmoduler, mötesberedskapstest, hälsopoäng och diagnostikrapporter.",
+      "about": "Acklet Device Studio förenar sex viktiga diagnostikverktyg i en enhetlig webbläsarbaserad teststation för hårdvara och nätverk.\n\nTesta och kalibrera webbkameran med upplösning och FPS i realtid; kontrollera mikrofonkänslighet med decibelmätare, oscilloskop och 5 sekunders loop-uppspelning; testa högtalare och hörlurars stereokanaler, frekvenssvep och brusprofiler; mät nedladdning, uppladdning, ping och jitter i realtid; granska publik IP, internetleverantör och WebRTC-läckor samt testa skärmdelning — allt 100 % lokalt i webbläsarens minne utan spårning.",
+      "features": [
+        "Live-webbkameratest med upplösningsavkänning (4K/1080p/720p/VGA), FPS-mätare, ljusstyrkeanalys och ögonblicksbild",
+        "Realtidsmikrofonanalysator med dBFS-mätare, ljudoscilloskop, FFT-frekvensspektrum och 5s loop-uppspelning",
+        "Diagnostiksvit för högtalare och hörlurar med vänster/höger stereoisolering, 20Hz–20kHz frekvenssvep och brusgeneratorer",
+        "Exakt webbläsarbaserat internethastighetstest som mäter nedladdning, uppladdning, ping-latens och jitter",
+        "Publik IP- och nätverkskontroll som visar IPv4/IPv6, ISP, ASN, geolokalisering, LAN-läckagetest och nätverksdetaljer",
+        "Skärmdelningsdiagnostik som verifierar val av visningsyta, inspelningsupplösning, live-bildfrekvens och systemljud",
+        "1-klicks mötesberedskapstest som kontrollerar ljud, video och nätverk för Zoom, Google Meet och Microsoft Teams",
+        "100 % integritetsgaranti på klientsidan utan att video, ljud eller inspelningar skickas till externa servrar"
+      ],
+      "howTo": [
+        "Välj en hårdvaru- eller nätverksmodul från de övre navigeringsflikarna eller startsidans kort.",
+        "Godkänn webbläsarbehörighet när du tillfrågas om kamera, mikrofon eller skärmdelning.",
+        "Följ livetestets riktlinjer för att kontrollera hårdvarans svar, volymnivåer eller nätverkshastighet.",
+        "Kör mötesberedskapstestet före viktiga videomöten för en komplett systemkontroll."
+      ],
+      "faqs": [
+        {
+          "id": "faq-privacy",
+          "question": "Sparas eller skickas min kamera- eller mikrofonström till en server?",
+          "answer": "Nej. Allt i Device Studio körs helt i webbläsarens sandlåda. Inga videorutor, ljudinspelningar eller skärmdumpar skickas någonsin till någon backend-tjänst eller tredje part."
+        },
+        {
+          "id": "faq-permissions",
+          "question": "Varför ber min webbläsare om behörighet för kamera, mikrofon eller skärmdelning?",
+          "answer": "Webbläsare kräver uttryckligt tillstånd innan webbsidor får tillgång till fysisk hårdvara eller skärminspelning. Du kan återkalla dessa behörigheter när som helst i adressfältets inställningar."
+        },
+        {
+          "id": "faq-speed-accuracy",
+          "question": "Hur exakt är det webbläsarbaserade internethastighetstestet?",
+          "answer": "Hastighetstestet mäter uthållig genomströmning och tur-och-returtid (RTT) med vanlig HTTPS-strömning mot högkapacitets-CDN-servrar globalt, vilket ger verkliga bandbreddsmätningar utan Flash eller tillägg."
+        },
+        {
+          "id": "faq-loopback",
+          "question": "Vad är mikrofonens loop-test?",
+          "answer": "Loop-testet spelar in ett 5 sekunders prov av din röst och spelar upp det igen genom dina högtalare eller hörlurar så att du hör exakt hur du låter för andra i ett samtal."
+        }
+      ]
+    },
+    "temp-email": {
+      "name": "Tillfällig E-post",
+      "shortDescription": "Skapa engångs-inkorgar för tillfällig e-post, ta emot meddelanden i realtid och extrahera automatiskt engångskoder (OTP) och verifieringslänkar.",
+      "hubDescription": "Skapa tillfälliga engångsinkorgar och extrahera OTP-koder i realtid.",
+      "description": "Skapa omedelbara tillfälliga e-postadresser, ta emot inkommande meddelanden i realtid med smart automatisk uppdatering och extrahera automatiskt OTP-verifieringskoder samt bekräftelselänkar med ett klick.\n\nHantera flera engångsinkorgar samtidigt, dela dem mellan enheter med QR-koder och läs HTML-mejl säkert med spårningsskydd. Ingen registrering eller personliga data krävs.",
+      "about": "Tillfällig E-post är en privat engångsinkorgstjänst driven av Mail.tm API. Den ger omedelbara anonyma brevlådor för att ta emot aktiveringsmejl, verifieringskoder och engångslösenord utan att avslöja din personliga e-postadress eller få spam.\n\nAlla meddelanden och inkorgar är kortlivade och går ut automatiskt för att skydda din integritet vid registreringar och apptester.",
+      "features": [
+        "Omedelbart skapande av tillfällig e-post vid sidladdning",
+        "Drivs av Mail.tm:s publika infrastruktur och API",
+        "Live-inkorg med konfigurerbar autouppdatering (5s, 10s, 15s, 30s eller manuell)",
+        "Smart OTP-extraherare upptäcker 4–8-siffriga verifieringskoder med 1-klickskopiering",
+        "Automatisk identifiering av verifieringslänkar med direkt åtkomst med 1 klick",
+        "Säker sandlåde-rendering av HTML-e-post som förhindrar CSS-läckage",
+        "Integritetsfokuserat spårningsskydd som blockerar fjärrspionpixlar",
+        "Flera samtidiga tillfälliga inkorgar med enkelt byte",
+        "QR-kodsdelning för att visa samma inkorg på mobila enheter",
+        "Direktsökning och filtrering på avsändare, ämne, OTP och bilagor",
+        "Högkontraststöd för dubbla teman (Mörkt och Ljust) enligt WCAG AA",
+        "Responsiv mobillayout med dedikerad meddelandevisare"
+      ],
+      "howTo": [
+        "Kopiera din skapade tillfälliga e-postadress med ett klick.",
+        "Använd adressen när du registrerar dig på en webbplats eller testar e-postflöden.",
+        "Vänta några sekunder tills det inkommande meddelandet visas i din live-inkorg.",
+        "Klicka på mejlet för att läsa innehållet eller kopiera den markerade OTP-koden direkt.",
+        "När du är klar kan du byta inkorg, ändra adress eller radera brevlådan helt."
+      ],
+      "faqs": [
+        {
+          "id": "faq-what-is-temp-email",
+          "question": "Vad är en tillfällig e-postadress?",
+          "answer": "En tillfällig e-postadress (engångsadress) är en tillfällig brevlåda som skapas för att ta emot e-post utan att avslöja din riktiga e-postadress. Den skyddar din vanliga inkorg från spam, reklamlistor och dataläckor."
+        },
+        {
+          "id": "faq-how-long-active",
+          "question": "Hur länge varar tillfälliga e-postadresser?",
+          "answer": "Tillfälliga inkorgar och meddelanden är flyktiga. Så länge de är aktiva i din webbläsarsession förblir de tillgängliga och uppdateras automatiskt. Mail.tm behåller meddelanden tillfälligt före automatisk radering. De är inte avsedda för permanent lagring."
+        },
+        {
+          "id": "faq-can-i-send-email",
+          "question": "Kan jag skicka e-post från denna tillfälliga adress?",
+          "answer": "Nej. För att förhindra spam och missbruk stöder Mail.tm och Acklet endast mottagning av inkommande e-post. Du kan inte skicka utgående meddelanden."
+        },
+        {
+          "id": "faq-otp-detection",
+          "question": "Hur fungerar den smarta OTP-extraheraren?",
+          "answer": "När ett inkommande mejl anländer skannar vår tolk på klientsidan ämne, oformaterad text och HTML-innehåll efter verifieringskoder, PIN-koder och engångslösenord. Om en hittas lyfts den fram med en kopieringsknapp med ett klick."
+        },
+        {
+          "id": "faq-privacy-security",
+          "question": "Är denna tjänst för tillfällig e-post privat och säker?",
+          "answer": "Ja. Vi kräver inga konton, lösenord eller personliga uppgifter. Spårningspixlar och externa bildfyrar blockeras som standard. Men eftersom tillfälliga domäner är publika och kortlivade ska du aldrig använda engångs-e-post för bank-, finans- eller myndighetskonton."
+        },
+        {
+          "id": "faq-multiple-inboxes",
+          "question": "Kan jag hantera mer än en tillfällig e-postadress samtidigt?",
+          "answer": "Ja! Du kan skapa upp till 5 samtidiga tillfälliga inkorgar och växla mellan dem med inkorgsväljaren högst upp i verktyget."
+        }
+      ]
+    },
+    "file-converter": {
+      "name": "Filkonverterare",
+      "shortDescription": "Konvertera dokument, kalkylblad, presentationer och filer med hög trohet, strukturkontroll och integritet.",
+      "hubDescription": "Konvertera dokument, kalkylblad, presentationer och filer privat.",
+      "description": "Ladda upp upp till 20 dokument, granska strukturella element, ställ in layouttrohet och sidintervall samt ladda ner enskilda filer eller ett samlat ZIP-arkiv utan vattenstämplar.",
+      "about": "Filkonverteraren erbjuder batchkonvertering av dokument mellan DOCX, XLSX, PDF och andra populära format.\n\nInkluderar djup strukturinspektion, förval för layouttrohet, OCR-stöd och schemalagd automatisk rensning.",
+      "features": [
+        "Konvertera upp till 20 dokument samtidigt i batchkö",
+        "Strukturkontroll identifierar rubriker, tabeller, spalter och inbäddad grafik",
+        "Förval för layouttrohet: Redigerbar text, Balanserat flöde och Exakt layout",
+        "Selektiv konvertering av sidintervall (t.ex. 1-3, 5)",
+        "Skapande av ett samlat ZIP-arkiv eller enskilda dokumentnedladdningar",
+        "Raderas automatiskt efter 1 timme utan spårning eller vattenstämplar"
+      ],
+      "howTo": [
+        "Välj eller släpp upp till 20 dokument i uppladdningszonen.",
+        "Välj målformat, layouttrohet och valfria sidintervall.",
+        "Klicka på Konvertera för att bearbeta filerna asynkront och ladda ner när de är klara."
+      ],
+      "faqs": [
+        {
+          "id": "formats",
+          "question": "Vilka format stöds?",
+          "answer": "Microsoft Word (.docx, .doc), Excel (.xlsx, .xls, .csv), PowerPoint (.pptx, .ppt), OpenDocument (.odt, .ods, .odp), Oformaterad text (.txt) och PDF-utdata."
+        },
+        {
+          "id": "structure-check",
+          "question": "Vad är funktionen Strukturkontroll?",
+          "answer": "Strukturkontroll granskar automatiskt ditt dokument för att identifiera rubriker, tabeller, spalter och grafik och visar dem som informativa märken före konvertering."
+        },
+        {
+          "id": "retention",
+          "question": "Hur länge sparas uppladdade filer?",
+          "answer": "Alla uppladdade filer och konverterade resultat raderas automatiskt från serverlagringen efter 1 timme."
+        }
+      ]
+    },
+    "url-shortener": {
+      "name": "URL-förkortare",
+      "shortDescription": "Förkorta en lång länk till en kompakt länk du kan dela.",
+      "hubDescription": "Förkorta en lång länk till en kompakt URL att dela.",
+      "description": "Förkorta långa länkar till kompakta adresser med valfria alias och utgångsdatum. Du kan ange giltighetstid, förhandsgranska mål och spåra totala klick utan att skapa ett konto.\n\nAlla länkar hanteras direkt i din webbläsare utan spårning eller cookies.",
+      "about": "URL-förkortaren förvandlar långa länkar till kompakta URL:er. Den stöder anpassade alias, utgångsdatum, länkförhandsvisningar och QR-kodsgenerering.\n\nLänkar omdirigerar direkt till destinationen och kan kontrolleras före besök genom att lägga till ett plustecken (+).",
+      "features": [
+        "Körs i din webbläsare med lokal enhetshantering",
+        "Base62-kortkoder (6–7 tecken)",
+        "Anpassade alias med tillgänglighetskontroll",
+        "Utgångsförval (7 dagar, 30 dagar, 1 år eller aldrig)",
+        "Förhandsgranskningssida genom att lägga till ett plustecken (+)",
+        "QR-kodsgenerering för förkortade länkar",
+        "Validering av mållänk",
+        "Inget konto eller registrering krävs"
+      ],
+      "howTo": [
+        "Klistra in en länk i inmatningsfältet.",
+        "Ange eventuellt ett alias eller utgångsdatum.",
+        "Välj Förkorta.",
+        "Kopiera den förkortade länken eller generera en QR-kod."
+      ],
+      "faqs": [
+        {
+          "id": "faq-tracking",
+          "question": "Spåras klick?",
+          "answer": "Endast det totala antalet klick registreras. Inga IP-adresser, användar-ID:n eller cookies sparas."
+        },
+        {
+          "id": "faq-alias",
+          "question": "Kan jag välja ett eget alias?",
+          "answer": "Ja. Alias kan vara 3 till 30 tecken med bokstäver, siffror, bindestreck och understreck."
+        },
+        {
+          "id": "faq-expiry",
+          "question": "Hur länge förblir länkar aktiva?",
+          "answer": "Länkar kan ställas in på att gå ut efter 7 dagar, 30 dagar, 1 år eller aldrig. Efter utgång slutar länkar att omdirigera."
+        },
+        {
+          "id": "faq-preview",
+          "question": "Vad är förhandsgranskningssidan?",
+          "answer": "Lägg till ett plustecken (+) i slutet på valfri förkortad länk för att visa måladdressen, säkerhetskontroller och klickantal före besök."
+        },
+        {
+          "id": "faq-qr",
+          "question": "Kan jag skapa en QR-kod för en förkortad länk?",
+          "answer": "Ja. Välj Skapa QR på valfri förkortad länk för att öppna den i QR-generatorn."
+        }
+      ]
+    },
+    "watermark-remover": {
+      "name": "Vattenstämpelborttagare",
+      "shortDescription": "Ta bort vattenstämplar, logotyper, stämplar och oönskade överlägg från bilder med AI-inpainting.",
+      "hubDescription": "Ta bort vattenstämplar, logotyper och oönskade stämplar från bilder lokalt.",
+      "description": "Rensa vattenmärkta bilder med AI-baserad automatisk upptäckt eller exakt manuell pensel och rektangelmarkering. Vattenstämpelborttagaren analyserar omgivande bildmönster och återskapar bakgrunden naturligt.\n\nGranska resultatet med ett interaktivt före-och-efter-reglage och ladda ner den rensade bilden i originalmått som PNG, JPG eller WebP. Allt körs säkert utan bestående lagring av bilder.",
+      "about": "Vattenstämpelborttagare är ett AI-drivet verktyg som upptäcker och tar bort vattenstämplar, upphovsrättsstämplar, text och oönskade överlägg från foton utan kvalitetsförlust.\n\nMed avancerad exempelbaserad inpainting och flerskalig bakgrundsrekonstruktion fylls valda områden naturligt med omgivande texturer och färger utan att påverka övriga delar.",
+      "features": [
+        "AI-driven bakgrundsrekonstruktion med exempel-inpainting och textursyntes",
+        "Automatisk upptäckt av vattenstämplar för text, stämplar, logotyper och upprepade rutmönster",
+        "Interaktiv manuell penselmarkering med justerbar radie och jämn penselinterpolering",
+        "Rektangulärt markeringsverktyg för att snabbt markera stora vattenstämpelområden",
+        "Interaktivt före- och efter-jämförelsereglage för att inspektera resultatet",
+        "Bevarar 100 % av originalbildens mått och skärpa utanför masken",
+        "Multiformatexport med stöd för PNG (förlustfri), JPG (hög kvalitet) och WebP",
+        "Fullt stöd för dra-och-släpp, filbläddring och bildinklistring från urklipp (⌘V / Ctrl+V)",
+        "100 % kortlivad körning i webbläsaren utan extern bildlagring"
+      ],
+      "howTo": [
+        "Ladda upp din vattenmärkta bild genom att dra och släppa, bläddra eller klistra in från urklipp.",
+        "Använd AI Autodetektera eller måla över vattenstämpeln med Pensel- eller Rektangelverktyget.",
+        "Klicka på Ta bort vattenstämpel för att köra AI-inpainting och återskapa bakgrunden.",
+        "Granska resultatet med jämförelsereglaget Före/Efter.",
+        "Ladda ner den rensade bilden i PNG-, JPG- eller WebP-format."
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "Lagras eller loggas mina uppladdade bilder på en server?",
+          "answer": "Nej. All bildbehandling och inpainting körs tillfälligt i din webbläsarsession. Dina bilder sparas aldrig i en databas, lagras inte på disk och delas aldrig med tredje part."
+        },
+        {
+          "id": "formats",
+          "question": "Vilka bildformat kan jag ladda upp och exportera?",
+          "answer": "Du kan ladda upp JPG-, JPEG-, PNG- och WebP-bilder. Du kan exportera den färdiga bilden som PNG, JPG eller WebP med exakta originalmått bevarade."
+        },
+        {
+          "id": "quality",
+          "question": "Gör borttagning av vattenstämpel resten av bilden suddig eller sämre?",
+          "answer": "Nej. Inpainting-algoritmen ändrar endast pixlarna inuti din markerade vattenstämpelmask. Alla områden utanför masken bevaras med exakt originalkvalitet."
+        },
+        {
+          "id": "selection",
+          "question": "Kan jag kombinera automatisk upptäckt och manuell penselmarkering?",
+          "answer": "Ja! Du kan köra AI Autodetektera för att markera upptäckta vattenstämplar och sedan använda Pensel- eller Rektangelverktygen för att lägga till eller sudda delar av masken före borttagning."
+        }
+      ]
+    },
+    "image-converter": {
+      "name": "Bildkonverterare",
+      "shortDescription": "Konvertera, komprimera och ändra storlek på bilder i webbläsaren utan uppladdningar.",
+      "hubDescription": "Konvertera, komprimera och ändra storlek på bilder i webbläsaren utan uppladdningar.",
+      "description": "Konvertera mellan WebP-, JPG-, PNG-, AVIF- och SVG-bilder med egen kvalitetskomprimering och storleksändring direkt i webbläsaren.",
+      "about": "Bildkonverteraren låter dig konvertera, optimera och ändra storlek på bilder direkt i din webbläsare utan att ladda upp filer till någon extern server.",
+      "features": [
+        "Konvertera mellan JPG, PNG, WebP, AVIF och SVG",
+        "Anpassat kvalitetsreglage för förstörande komprimering",
+        "Batchbehandling av bilder",
+        "100 % privat bearbetning i webbläsaren"
+      ],
+      "howTo": [
+        "Välj eller släpp dina bilder.",
+        "Välj målbildformat och kvalitet.",
+        "Ladda ner konverterade bilder enskilt eller som ett ZIP-arkiv."
+      ],
+      "faqs": [
+        {
+          "id": "img-privacy",
+          "question": "Laddas mina bilder upp till någon server?",
+          "answer": "Nej. Bildbehandlingen körs 100 % lokalt i din webbläsare."
+        }
+      ]
+    },
+    "image-compressor": {
+      "name": "Bildkomprimerare",
+      "shortDescription": "Komprimera och optimera bilder direkt i din webbläsare utan serveruppladdningar.",
+      "hubDescription": "Komprimera och optimera bilder i webbläsaren utan serveruppladdningar.",
+      "description": "Komprimera PNG-, JPG-, WebP-, AVIF- och GIF-bilder direkt i webbläsaren. Ställ in global eller individuell kvalitet, målformat, proportionell storleksändring och bevarande av metadata utan att data laddas upp till externa servrar.",
+      "about": "Bildkomprimeraren minskar filstorleken på bilder samtidigt som skärpan bevaras. Körs 100 % lokalt i webbläsaren för absolut integritet, noll fördröjning och verifierade resultat utan registrering.",
+      "features": [
+        "Dra-och-släpp-batchuppladdning av upp till 50 bilder samtidigt (max 50 MB vardera)",
+        "Binär magic-byte-inspektion för att förhindra skadade eller maskerade filer",
+        "Interaktiv arbetsyta med miniatyrförhandsvisning, måttinspektion och filstorlekar",
+        "Fullständig bildförhandsvisning med tangentbordsnavigering (Esc, vänster- och högerpil)",
+        "Panel för globala komprimeringsinställningar: Smart- och anpassat läge, kvalitetsreglage (1–100), format och storlek",
+        "Individuella inställningsåsidosättningar per bild med förutsägbart arv",
+        "Proportionell måttändring och procentuell skalning med låst bildförhållande",
+        "Kontroll för bevarande av metadata (behåll eller rensa)",
+        "100 % privat klientbearbetning utan serveruppladdningar",
+        "Högkontrastgränssnitt i dubbla teman som uppfyller tillgänglighetsstandarden WCAG AA"
+      ],
+      "howTo": [
+        "Dra och släpp dina bilder eller klicka på \"Välj bilder\" för att välja filer.",
+        "Välj ett komprimeringsförval eller justera kvalitet, format och mått.",
+        "Granska uppladdade bilder i galleriet och anpassa enskilda bilder vid behov.",
+        "Klicka på \"Komprimera alla\" för att göra bilderna mindre utan serveruppladdning.",
+        "Ladda ner optimerade bilder enskilt eller ladda ner alla i ett enda ZIP-arkiv."
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "Laddas mina bilder upp till någon server?",
+          "answer": "Nej. All bildvalidering, inspektion och komprimering sker 100 % lokalt i webbläsarens minne. Dina bilder rör aldrig en extern server."
+        },
+        {
+          "id": "quality",
+          "question": "Hur gör Bildkomprimeraren bilder mindre utan kvalitetsförlust?",
+          "answer": "Den tar bort överflödig metadata, tillämpar avancerad perceptuell komprimering och optimerar bildkodningen för att kraftigt minska filstorleken med bibehållen skärpa."
+        },
+        {
+          "id": "limits",
+          "question": "Vilka är gränserna för batch och filstorlek?",
+          "answer": "Du kan komprimera upp till 50 bilder i en session, med en maximal filstorlek på 50 MB per fil."
+        },
+        {
+          "id": "formats",
+          "question": "Vilka format stöds?",
+          "answer": "Bildkomprimeraren stöder PNG, JPG, JPEG, WebP, AVIF, HEIC, GIF och BMP direkt i webbläsaren."
+        },
+        {
+          "id": "overrides",
+          "question": "Kan jag ange olika komprimeringsinställningar för enskilda bilder?",
+          "answer": "Ja. Varje bildkort låter dig åsidosätta global kvalitet, målformat och mått oberoende."
+        }
+      ]
+    },
+    "passport-photo": {
+      "name": "Storleksändring av pass- och ID-foto",
+      "shortDescription": "Beskär, ändra storlek och komprimera pass- eller myndighetsfoton direkt i din webbläsare.",
+      "hubDescription": "Beskär, ändra storlek och formatera pass- och ID-foton i webbläsaren.",
+      "description": "Förbered pass-, visum-, examensformulärs-, frimärks- och ID-foton direkt i webbläsaren. Innehåller 34+ förval (Indien Pass, UPSC/SSC/NEET, PAN, Stämpel & Signatur, USA Pass & Green Card DV Lottery, Storbritannien, Schengen, Kanada, Förenade Arabemiraten, Indonesien, Vietnam/Thailand, Turkiet, Hongkong, Bangladesh, Pakistan, Filippinerna m.fl.) med låst beskärning, horisontell spegling, ansiktsguider, 4×6-utskriftsark, 300 DPI-metadata och automatisk storlekskomprimering.",
+      "about": "Verktyget för pass- och ID-foton hjälper dig att förbereda godkända pass-, visum-, formulär- och signaturfoton på sekunder utan att ladda upp något till en server.\n\nVälj bland 34 lands- eller dokumentförval (eller ange egna mått), placera ansiktet i riktlinjeovalen, justera zoom, spegling eller rotation och exportera en enskild digital fil eller ett utskriftsbart 4×6-tums ark med exakta pixelmått och 300 DPI.",
+      "features": [
+        "100 % lokal bearbetning i webbläsaren utan serveruppladdningar",
+        "34 inbyggda förval som täcker Indien (Pass, OCI, PAN, UPSC/SSC/NEET, Stämpel, Signatur), USA (Pass & DV Green Card), Storbritannien, Schengen, Kanada, FAE, Indonesien, Vietnam, Hongkong, Turkiet, Pakistan, Bangladesh, Filippinerna, Nigeria, Sydafrika m.fl.",
+        "Anpassade mått i mm, cm, tum eller pixlar med snabba DPI-förval (72, 150, 300, 600) och max KB",
+        "Interaktiv beskärningsram med låst proportion, oval ansiktsguide, spegling, 90° rotation och varning för låg upplösning",
+        "Inbyggd generator för 4×6-tums flerfotoutskrift bredvid nedladdning av enskilt foto",
+        "Automatisk JPEG-komprimeringsloop för att klara strikta portalgränser för filstorlek",
+        "Bäddar in exakt DPI-metadata (JFIF & pHYs) i exporterade JPG- och PNG-filer"
+      ],
+      "howTo": [
+        "Ladda upp ett porträttfoto (JPG, PNG, WebP eller webbläsarstödd HEIC).",
+        "Sök eller välj ditt lands- eller dokumentförval, eller konfigurera egna mått.",
+        "Rama in motivet med zoom, rotation eller horisontell spegling med hjälp av den ovala guiden.",
+        "Klicka på Nästa och ladda ner antingen den enskilda digitala filen eller ett 4×6-utskriftsark."
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "Laddas mina passfoton upp till någon server?",
+          "answer": "Nej. Varje steg — inläsning, beskärning, storleksändring, 4×6-arkläggning, DPI-inbäddning och komprimering — körs lokalt i din webbläsare. Dina foton lämnar aldrig enheten."
+        },
+        {
+          "id": "presets",
+          "question": "Vilka pass-, visum- och formulärstorlekar ingår?",
+          "answer": "34 inbyggda förval ingår över Indien (Pass 35×35 mm, OCI 2×2 in, PAN 25×35 mm, UPSC/SSC/NEET 35×45 mm, Stämpel 20×25 mm, Signatur 50×20 mm), USA (Pass 2×2 in & DV Green Card 600×600 px), Storbritannien, Schengen, Kanada, FAE, Singapore, Malaysia, Indonesien, Vietnam/Thailand, Filippinerna, Hongkong, Kina, Japan, Tyskland, Frankrike, Irland, Sydkorea, Saudiarabien, Turkiet, Pakistan, Bangladesh, Nya Zeeland, Brasilien, Nigeria, Sydafrika, Standard-ID samt Egen storlek."
+        },
+        {
+          "id": "filesize",
+          "question": "Hur fungerar gränsen för maximal filstorlek?",
+          "answer": "Vid export som JPG justerar verktyget automatiskt JPEG-kvaliteten för att hålla den slutliga filen under din valda KB-gräns med så hög detaljrikedom som möjligt."
+        },
+        {
+          "id": "dpi",
+          "question": "Skrivs 300 DPI-metadata in i filen?",
+          "answer": "Ja. Exporterade JPG-filer innehåller JFIF DPI-huvuden och PNG-filer innehåller ett pHYs-upplösningsblock som matchar din valda DPI."
+        }
+      ]
+    },
+    "pdf-merge": {
+      "name": "Slå ihop PDF",
+      "shortDescription": "Kombinera upp till 20 PDF-filer i den ordning du väljer.",
+      "hubDescription": "Kombinera upp till 20 PDF-filer i den ordning du väljer.",
+      "description": "Kombinera upp till 20 PDF-filer i önskad ordning direkt i webbläsaren.",
+      "features": [],
+      "howTo": [],
+      "faqs": []
+    },
+    "photo-metadata": {
+      "name": "Visare & borttagare av fotometadata",
+      "shortDescription": "Visa dolda kamera-, datum- och GPS-platsdata i foton och ta bort dem förlustfritt i din webbläsare.",
+      "hubDescription": "Visa dold EXIF- och GPS-metadata i foton och rensa den lokalt.",
+      "description": "Inspektera kamera-, exponerings-, datum-, programvaru- och GPS-platsmetadata för JPEG, PNG, APNG, WebP, GIF, BMP, SVG, TIFF, AVIF, HEIC, JXL, ICO och Camera RAW-foton i webbläsaren och ta bort metadata förlustfritt.",
+      "about": "Visare & borttagare av fotometadata låter dig granska dold EXIF-, XMP-, IPTC- och kommentardata inuti JPEG-, PNG-, APNG-, WebP-, GIF-, BMP-, SVG-, TIFF-, AVIF-, HEIC-, JPEG XL-, ICO- och Camera RAW-filer och ta bort dem rent utan att koda om pixlarna.\n\nAllt körs 100 % lokalt i din webbläsare. Dina originalfiler laddas aldrig upp eller ändras, och rensade nedladdningar återverifieras automatiskt för att bekräfta att ingen dold metadata återstår.",
+      "features": [
+        "Dra-och-släpp och uppladdning av flera filer för JPEG, PNG, APNG, WebP, GIF, BMP, SVG, TIFF, AVIF, HEIC, JXL, ICO och Camera RAW (DNG, CR2, CR3, NEF, ARW, RAF, ORF, RW2, PEF, SRW) upp till 100 MB vardera",
+        "Lättbegriplig gruppering av metadata: Kamera och enhet, Exponering, Datum och tid, Bildinformation, Plats, Programvara och Övrigt",
+        "Automatisk GPS-platsavkänning med latitud, longitud, höjd, varning och OpenStreetMap-länk",
+        "Sökbar fullständig teknisk taggtabell för att inspektera råa EXIF-, XMP-, IPTC- och blockdetaljer",
+        "Förlustfri borttagning av metadatasegment utan omkodning av bildpixlar (plus valfri ren JPEG-förhandsvisningsexport för RAW)",
+        "Välj mellan \"Ta bort all metadata\" eller \"Ta bort endast plats\"",
+        "Alternativ för att behålla ICC-färgprofil och orientering",
+        "Automatisk verifiering efter rensning innan nedladdning av enskild fil eller batch-ZIP erbjuds"
+      ],
+      "howTo": [
+        "Dra och släpp foton (JPEG, PNG, WebP, GIF, SVG, TIFF, AVIF, HEIC, RAW m.fl.) eller klicka på Välj filer.",
+        "Granska den lättlästa sammanfattningen, platsvarningar eller den sökbara tabellen Alla taggar.",
+        "Välj \"Ta bort all metadata\" eller \"Ta bort endast plats\", samt om färgprofil och orientering ska behållas.",
+        "Klicka på Ta bort metadata för att verifiera och ladda ner ditt rena foto eller ZIP-arkiv."
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "Laddas mina foton upp till någon server?",
+          "answer": "Nej. All metadatagranskning, segmentborttagning, verifiering och ZIP-paketering sker 100 % lokalt i webbläsaren. Ingenting lämnar din enhet eller lagras efter att sessionen avslutats."
+        },
+        {
+          "id": "lossless",
+          "question": "Försämrar borttagning av metadata bildkvaliteten?",
+          "answer": "Nej. Som standard tas metadatasegment, block, boxar och taggar bort direkt på binärnivå utan avkodning eller omkodning av bildpixlarna."
+        },
+        {
+          "id": "verification",
+          "question": "Hur vet jag att metadatan verkligen är borta?",
+          "answer": "Efter rensning av varje fil läser verktyget automatiskt om den färdiga filen från grunden för att bekräfta att inga EXIF-, XMP-, IPTC- eller GPS-taggar finns kvar innan du laddar ner den."
+        },
+        {
+          "id": "formats",
+          "question": "Vilka bildformat och filstorlekar stöds?",
+          "answer": "JPEG, PNG, APNG, WebP, GIF, BMP, SVG, TIFF, AVIF, HEIC/HEIF, JPEG XL (JXL), ICO/CUR samt Camera RAW (DNG, CR2, CR3, NEF, ARW, RAF, ORF, RW2, PEF, SRW) upp till 100 MB per fil stöds."
+        }
+      ]
+    },
+    "pdf-split": {
+      "name": "Dela PDF",
+      "shortDescription": "Extrahera sidintervall, dela upp var N:e sida eller spara varje sida separat.",
+      "hubDescription": "Extrahera sidintervall eller spara enskilda PDF-sidor rent.",
+      "description": "Extrahera sidintervall, dela var N:e sida eller spara varje sida separat direkt i webbläsaren.",
+      "features": [],
+      "howTo": [],
+      "faqs": []
+    },
+    "audio-trimmer": {
+      "name": "Ljudklippare",
+      "shortDescription": "Klipp ljudklipp på en interaktiv vågform och exportera lokalt i din webbläsare.",
+      "hubDescription": "Klipp ljudklipp på en interaktiv vågform och exportera lokalt.",
+      "description": "Klipp ljudfiler i MP3, WAV, OGG (Vorbis), M4A, AAC, FLAC, AIFF och Opus direkt i webbläsaren med interaktiva vågformshandtag och noll serveruppladdningar.",
+      "about": "Ljudklipparen låter dig ladda upp ett ljudspår, se dess vågform, dra start- och sluthandtag med millisekundprecision, förhandslyssna på markeringen och exportera rent.\n\nAll avkodning, klippning och kodning körs 100 % lokalt i din webbläsare med FFmpeg WebAssembly så att ditt ljud aldrig lämnar din enhet.",
+      "features": [
+        "Dra-och-släpp och filväljare för MP3, WAV, OGG, M4A, AAC, FLAC, AIFF och Opus upp till 100 MB",
+        "Interaktiv vågformsvisualisering driven av wavesurfer.js",
+        "Dragbara start- och sluthandtag synkroniserade med mm:ss.ms-tidsfält",
+        "Förhandsgranskningsuppspelning av markerat område som stannar exakt vid sluthandtaget",
+        "100 % klientsidebearbetning via ffmpeg.wasm utan serveruppladdningar"
+      ],
+      "howTo": [
+        "Välj Klipp ett klipp på startsidan.",
+        "Släpp en ljudfil eller välj en från din enhet.",
+        "Dra start- och sluthandtagen på vågformen eller ange exakta mm:ss.ms-tider.",
+        "Klicka på Klipp och exportera och ladda ner ditt klippta ljud (<original>_trimmed.<ext>)."
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "Laddas mitt ljud upp till en server?",
+          "answer": "Nej. Klippning och kodning körs direkt i din webbläsare med FFmpeg WebAssembly."
+        },
+        {
+          "id": "formats",
+          "question": "Vilka in- och utdataformat stöds?",
+          "answer": "MP3, WAV, OGG (Vorbis), M4A, AAC, FLAC, AIFF och Opus upp till 100 MB."
+        }
+      ]
+    },
+    "pdf-compress": {
+      "name": "Komprimera PDF",
+      "shortDescription": "Välj en komprimeringsnivå och se storleken före och efter.",
+      "hubDescription": "Minska PDF-filstorleken rent med jämförelse före och efter.",
+      "description": "Välj en komprimeringsnivå och se storleken före och efter direkt i webbläsaren.",
+      "features": [],
+      "howTo": [],
+      "faqs": []
+    },
+    "audio-converter": {
+      "name": "Ljudkonverterare",
+      "shortDescription": "Konvertera ljud mellan MP3, OGG (Vorbis), Opus, M4A, WAV, FLAC och AIFF privat i din webbläsare.",
+      "hubDescription": "Konvertera ljud mellan MP3, OGG, Opus, M4A, WAV, FLAC och AIFF.",
+      "description": "Konvertera ljudfiler i MP3, WAV, OGG (Vorbis), Opus, M4A, AAC, FLAC och AIFF direkt i webbläsaren utan serveruppladdningar.",
+      "about": "Ljudkonverteraren omvandlar ljudfiler mellan populära förstörande och förlustfria format direkt i webbläsaren.\n\nVälj bithastigheter på 128, 192 eller 320 kbps för MP3, OGG (Vorbis), Opus och M4A (AAC), eller konfigurera 16-bitars/24-bitars djup och 44,1/48 kHz samplingsfrekvens för WAV, FLAC, AIFF och M4A (ALAC). All bearbetning körs lokalt via FFmpeg WebAssembly.",
+      "features": [
+        "Dra-och-släpp och filväljare för MP3, WAV, OGG, M4A, AAC, FLAC, AIFF och Opus upp till 100 MB",
+        "Förstörande export till MP3, OGG (Vorbis), Opus och M4A (AAC) med alternativen 128 / 192 / 320 kbps",
+        "Förlustfri export till WAV, FLAC, AIFF och M4A (ALAC) med alternativen 16/24-bit och 44,1/48 kHz",
+        "100 % klientsidebearbetning via ffmpeg.wasm utan serveruppladdningar"
+      ],
+      "howTo": [
+        "Välj Ljud på startsidan.",
+        "Ladda upp en ljudfil (upp till 100 MB).",
+        "Välj målformat och kvalitetsinställningar och klicka sedan på Konvertera.",
+        "Ladda ner din konverterade fil (<original>_converted.<ext>)."
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "Laddas mitt ljud upp till en server?",
+          "answer": "Nej. Ljudkonvertering körs 100 % lokalt i din webbläsare med FFmpeg WebAssembly."
+        },
+        {
+          "id": "formats",
+          "question": "Vilka utdataformat stöds?",
+          "answer": "MP3, OGG (Vorbis), Opus, M4A (AAC), WAV, FLAC, AIFF och M4A (ALAC)."
+        }
+      ]
+    },
+    "color-studio/color-picker": {
+      "name": "Färgväljare",
+      "shortDescription": "Välj en färg och justera dess ljusstyrka och transparens.",
+      "hubDescription": "Välj en färg och justera dess ljusstyrka och transparens."
+    },
+    "color-studio/image-extractor": {
+      "name": "Bildextraherare",
+      "shortDescription": "Ladda upp en bild för att extrahera dess huvudfärger.",
+      "hubDescription": "Ladda upp en bild för att extrahera dess huvudfärger."
+    },
+    "color-studio/gradient-generator": {
+      "name": "Toningsgenerator",
+      "shortDescription": "Skapa linjära, radiella och koniska CSS-toningar.",
+      "hubDescription": "Skapa linjära, radiella och koniska CSS-toningar."
+    },
+    "color-studio/contrast-checker": {
+      "name": "Kontrasttestare",
+      "shortDescription": "Kontrollera färgkontrast och utvärdera efterlevnad av WCAG-tillgänglighet.",
+      "hubDescription": "Kontrollera färgkontrast och utvärdera efterlevnad av WCAG-tillgänglighet."
+    },
+    "color-studio/palette-generator": {
+      "name": "Palettgenerator",
+      "shortDescription": "Generera färgpaletter med färghjulets harmoniregler.",
+      "hubDescription": "Generera färgpaletter med färghjulets harmoniregler."
+    },
+    "color-studio/vision-simulator": {
+      "name": "Synsimulator",
+      "shortDescription": "Simulera färgseendenedsättningar på bilder och paletter.",
+      "hubDescription": "Simulera färgseendenedsättningar på bilder och paletter."
+    },
+    "device-studio/webcam": {
+      "name": "Webbkameratest",
+      "shortDescription": "Kontrollera din kameravideo, upplösning och belysning.",
+      "hubDescription": "Kontrollera din kameravideo, upplösning och belysning."
+    },
+    "device-studio/microphone": {
+      "name": "Mikrofontest",
+      "shortDescription": "Testa mikrofonens ingångsnivå och ljudklarhet.",
+      "hubDescription": "Testa mikrofonens ingångsnivå och ljudklarhet."
+    },
+    "device-studio/speaker": {
+      "name": "Högtalare och ljud",
+      "shortDescription": "Testa vänster och höger stereoljud samt volym.",
+      "hubDescription": "Testa vänster och höger stereoljud samt volym."
+    },
+    "device-studio/speed": {
+      "name": "Internethastighet",
+      "shortDescription": "Mät din nedladdningshastighet, uppladdningshastighet och ping.",
+      "hubDescription": "Mät din nedladdningshastighet, uppladdningshastighet och ping."
+    },
+    "device-studio/ip": {
+      "name": "Kolla publik IP",
+      "shortDescription": "Hitta din publika IP-adress, leverantör och plats.",
+      "hubDescription": "Hitta din publika IP-adress, leverantör och plats."
+    },
+    "device-studio/screen": {
+      "name": "Skärmdelning",
+      "shortDescription": "Testa att dela skärm, fönster eller webbläsarflik.",
+      "hubDescription": "Testa att dela skärm, fönster eller webbläsarflik."
+    },
+    "url-shortener/links": {
+      "name": "Mina länkar",
+      "shortDescription": "Visa och hantera dina förkortade URL:er.",
+      "hubDescription": "Visa och hantera dina förkortade URL:er."
+    }
+  }
+}

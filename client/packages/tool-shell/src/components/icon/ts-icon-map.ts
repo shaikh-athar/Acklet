@@ -209,7 +209,9 @@ import {
   LucideFileSliders,
   LucideFileSpreadsheet,
   LucideEarth,
-  LucideLandPlot
+  LucideLandPlot,
+  LucideThumbsUp,
+  LucideThumbsDown
 } from '@lucide/angular';
 import { FORMAT_ICONS_DATA } from '../icons/format-icons.data';
 
@@ -1236,6 +1238,12 @@ export const TS_ICON_MAP: Record<string, IconDefinition> = {
   },
   'message-square': {
     lucide: LucideMessageSquare
+  },
+  'thumbs-up': {
+    lucide: LucideThumbsUp
+  },
+  'thumbs-down': {
+    lucide: LucideThumbsDown
   },
   wifi: {
     lucide: LucideWifi

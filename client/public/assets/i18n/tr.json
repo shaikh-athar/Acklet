@@ -1,0 +1,2438 @@
+{
+  "shell": {
+    "nav": {
+      "tool": "Araç",
+      "about": "Hakkında",
+      "howToUse": "Nasıl kullanılır",
+      "faq": "SSS",
+      "related": "İlgili",
+      "signIn": "Giriş yap",
+      "menu": "Menü",
+      "toolsSuffix": "Araçlar"
+    },
+    "drawer": {
+      "saveTool": "Aracı kaydet",
+      "saved": "Kaydedildi",
+      "savedOnDevice": "Bu cihaza kaydedildi",
+      "manage": "Yönet ({{count}})",
+      "savedToolsTitle": "Kayıtlı araçlar",
+      "savedToolsDesc": "Bu cihazda yer imine eklenen araçlar",
+      "shareTitle": "Paylaş",
+      "shareDesc": "Bağlantıyı kopyala, QR kod veya paylaş",
+      "languagesTitle": "Diller",
+      "languagesDesc": "Sayfa dilini değiştir",
+      "feedbackTitle": "Geri bildirim",
+      "feedbackDescTool": "Adım adım hızlı araç geri bildirimi",
+      "feedbackDescApp": "Acklet hakkında geri bildirim",
+      "getHelpTitle": "Yardım al",
+      "getHelpDesc": "Klavye kısayolları, gizlilik ve destek",
+      "allToolsTitle": "Tüm araçlar",
+      "allToolsDesc": "Tüm Acklet kataloğunu keşfet",
+      "openCue": "Aç",
+      "back": "Geri",
+      "active": "Etkin",
+      "quickJump": "Hızlı erişim",
+      "moreTools": "Daha fazla araç",
+      "openPortal": "Acklet'i Aç",
+      "savedEmptyTitle": "Henüz kayıtlı araç yok",
+      "savedEmptyCopy": "Hızlı erişim için araçları bu menüden kaydedin.",
+      "savedToggleRemove": "Mevcut aracı kayıtlardan kaldır",
+      "savedToggleAdd": "Mevcut aracı kaydet",
+      "shortcutClose": "Menüyü kapat",
+      "ackletToolsFallback": "Acklet Araçları"
+    },
+    "share": {
+      "title": "Bu aracı paylaş",
+      "subtitle": "Doğrudan bağlantıyı kopyalayın, cihazdan paylaşın veya QR kodu tarayın.",
+      "currentLinkLabel": "Geçerli sayfa bağlantısı",
+      "copyLink": "Bağlantıyı kopyala",
+      "copiedConfirm": "Kopyalandı!",
+      "nativeShare": "Cihazla paylaş",
+      "qrTitle": "QR kodu tara",
+      "qrSubtitle": "Bu bağlantıyı telefon veya tabletinizde açın.",
+      "qrGenerating": "QR oluşturuluyor...",
+      "copiedShort": "Kopyalandı"
+    },
+    "helpful": {
+      "prompt": "Bu araç faydalı oldu mu?",
+      "yes": "Evet",
+      "no": "Hayır",
+      "thanks": "Geri bildiriminiz için teşekkürler",
+      "tellUsMore": "Daha fazla anlatın",
+      "yesAria": "Evet, bu araç faydalı oldu",
+      "noAria": "Hayır, faydalı olmadı"
+    },
+    "toast": {
+      "prompt": "İyi çalıştı mı?",
+      "yes": "Evet",
+      "no": "Hayır",
+      "thanks": "Geri bildiriminiz için teşekkürler",
+      "yesAria": "Evet, iyi çalıştı",
+      "noAria": "Hayır, sorun yaşadım",
+      "dismissAria": "Geri bildirim istemini kapat",
+      "closeAria": "Bildirimi kapat"
+    },
+    "errorReport": {
+      "label": "Sorun bildir"
+    },
+    "feedback": {
+      "toolFeedbackSubtitle": "Araç geri bildirimi",
+      "platformFeedbackSubtitle": "Platform geri bildirimi",
+      "stepProgress": "Soru {{current}} / yaklaşık {{total}}",
+      "reviewProgress": "Gözden geçir ve gönder",
+      "back": "Geri",
+      "continue": "Devam et",
+      "skip": "Atla",
+      "submit": "Geri bildirimi gönder",
+      "submitting": "Gönderiliyor...",
+      "retry": "Tekrar dene",
+      "cancel": "İptal",
+      "close": "Kapat",
+      "edit": "Düzenle",
+      "startFresh": "Baştan başla",
+      "resumedNote": "Kayıtlı yanıtlarınızdan devam edildi.",
+      "anonymousNote": "E-posta eklemediğiniz sürece geri bildiriminiz anonim kalır.",
+      "privacyNotice": "Acklet'i geliştirmek için mesajınızı saklıyoruz. Kişisel bilgi eklemeyin.",
+      "emailLabel": "E-posta (isteğe bağlı)",
+      "emailPlaceholder": "siz@ornek.com",
+      "emailHelper": "Yalnızca yanıt istiyorsanız.",
+      "charsCount": "{{count}} / {{max}}",
+      "q_rating": "Deneyiminizi nasıl değerlendirirsiniz?",
+      "q_ratingHint": "Devam etmek için bir yıldız seçin veya atlayın.",
+      "q_wrong": "Ne ters gitti?",
+      "q_liked": "En çok neyi beğendiniz?",
+      "q_topic": "Ne tür bir geri bildirim paylaşmak istersiniz?",
+      "q_bug_action": "Bu olduğunda ne yapıyordunuz?",
+      "q_bug_actionPlaceholder": "Örneğin: gelen kutusunu yenilerken veya kod kopyalarken...",
+      "q_bug_env": "Hangi tarayıcı veya cihaz?",
+      "q_feature_idea": "Hangi özellik size yardımcı olurdu?",
+      "q_feature_ideaPlaceholder": "Bu aracın ne yapmasını istediğinizi açıklayın...",
+      "q_details": "Eklemek istediğiniz başka bir şey var mı? (İsteğe bağlı)",
+      "q_detailsPlaceholderTool": "Ne yapmaya çalışıyordunuz?",
+      "q_detailsPlaceholderApp": "Acklet hakkında düşüncelerinizi paylaşın.",
+      "q_evidence": "Sorunu gösteren ekran görüntüsü veya dosya var mı? (İsteğe bağlı)",
+      "chooseFile": "Dosya seç",
+      "uploadFile": "Eki yükle",
+      "uploadingFile": "Yükleniyor...",
+      "evidenceUploaded": "Yüklendi ve geri bildiriminizle gönderilmeye hazır.",
+      "evidencePending": "Yerel olarak seçildi — Eki yükle veya Atla'ya basın.",
+      "removeFile": "Dosyayı kaldır",
+      "evidenceInvalidType": "Desteklenmeyen dosya biçimi. PNG, JPG, WEBP veya PDF seçin.",
+      "evidenceTooLarge": "Dosya çok büyük. Maksimum 5 MB olabilir.",
+      "evidenceUploadFailed": "Dosya yüklenemedi. Tekrar deneyebilir veya atlayabilirsiniz.",
+      "q_email": "Yanıt ister misiniz? (İsteğe bağlı)",
+      "q_review": "Yanıtlarınızı gözden geçirin",
+      "q_reviewEmpty": "Henüz ayrıntı eklenmedi — geri dönebilir veya hızlıca gönderebilirsiniz.",
+      "thankYouTitle": "Teşekkürler!",
+      "thankYouBody": "Geri bildiriminiz gönderildi.",
+      "summaryRating": "Değerlendirme",
+      "summaryFocus": "Konu",
+      "summaryQuestionsAnswered": "Yanıtlanan soru",
+      "summaryEvidence": "Ek",
+      "yesValue": "Evet",
+      "noValue": "Yok",
+      "starsLabel": "5 üzerinden {{count}} yıldız",
+      "microRatingHigh": "Sorunsuz çalışmasına sevindik.",
+      "microRatingLow": "Bildirdiğiniz için teşekkürler — sorunu daraltalım.",
+      "microRatingMid": "Anlaşıldı — kısa bir detay çok yardımcı olur.",
+      "microWrong": "Teşekkürler — düzeltmeye öncelik vermemize yardımcı olur.",
+      "microLiked": "Teşekkürler! Sadece bir iki kısa adım kaldı.",
+      "microSaved": "Kaydedildi. Neredeyse bitti.",
+      "validationRatingOrSkip": "Lütfen bir yıldız seçin veya Atla'ya basın.",
+      "validationChoice": "Lütfen bir seçenek belirleyin veya Atla'ya basın.",
+      "validationEmail": "Geçerli bir e-posta girin veya boş bırakın.",
+      "submitFailed": "Şu anda gönderilemedi. Yanıtlarınız tekrar denemeniz için saklandı.",
+      "rateLimited": "Yakın zamanda birden fazla geri bildirim gönderdiniz. Daha sonra tekrar deneyin.",
+      "opt_slow": "Yavaş",
+      "opt_confusing": "Kafa karıştırıcı",
+      "opt_bug": "Hata (Bug)",
+      "opt_missingFeature": "Eksik özellik",
+      "opt_other": "Diğer",
+      "opt_fastSimple": "Hızlı ve sade",
+      "opt_cleanDesign": "Temiz tasarım",
+      "opt_accurate": "Doğru sonuçlar",
+      "opt_privacyFirst": "Gizlilik odaklı",
+      "opt_worksWell": "İyi çalışıyor",
+      "opt_bugOrError": "Hata veya sorun",
+      "opt_featureRequest": "Özellik isteği",
+      "opt_unclear": "Belirsiz talimatlar",
+      "opt_somethingWorksWell": "Bir şey iyi çalışıyor",
+      "opt_somethingNotWorking": "Bir şey çalışmıyor",
+      "opt_suggestionAcklet": "Acklet için öneri",
+      "env_chromeDesktop": "Chrome (Masaüstü)",
+      "env_safari": "Safari (Mac / iPhone)",
+      "env_firefox": "Firefox",
+      "env_mobileAndroid": "Android Tarayıcı",
+      "env_other": "Diğer tarayıcı / cihaz"
+    },
+    "topbar": {
+      "hubLabel": "Acklet Araç Merkezi",
+      "sectionsAria": "Araç bölümleri",
+      "parentToolAria": "Ana araç: {{name}}",
+      "subToolAria": "Mevcut alt araç: {{name}}",
+      "signInTitle": "Acklet’e giriş yap veya katıl",
+      "getStarted": "Başlayın"
+    },
+    "theme": {
+      "switchToLight": "Açık temaya geç",
+      "switchToDark": "Koyu temaya geç",
+      "toggleTitle": "Temayı değiştir"
+    },
+    "profile": {
+      "accountMenuAria": "{{name}} için hesap menüsü",
+      "profileInfo": "Profil bilgileri",
+      "savedTools": "Kayıtlı araçlar",
+      "signOut": "Çıkış yap",
+      "signingOut": "Çıkış yapılıyor…",
+      "closeProfileAria": "Profil bilgilerini kapat",
+      "dismissNoticeAria": "Giriş bildirimini kapat",
+      "nameLabel": "Ad",
+      "emailLabel": "E-posta",
+      "providerLabel": "Giriş sağlayıcısı",
+      "createdLabel": "Hesap oluşturma",
+      "closeBtn": "Kapat",
+      "accountFallback": "Hesap"
+    },
+    "categories": {
+      "all": "Tümü",
+      "design": "Tasarım",
+      "developer": "Geliştirici",
+      "diagnostics": "Tanılama",
+      "favorites": "Favoriler",
+      "recent": "Son Kullanılanlar",
+      "security": "Güvenlik",
+      "studios": "Stüdyolar",
+      "utilities": "Yardımcı Araçlar",
+      "documents": "Belgeler",
+      "converters": "Dönüştürücüler",
+      "formatters": "Biçimlendiriciler",
+      "media": "Medya",
+      "images": "Görseller",
+      "linksWeb": "Bağlantılar/Web",
+      "actions": "İşlemler",
+      "navigation": "Gezinme",
+      "operations": "İşlemler"
+    },
+    "hub": {
+      "chooseMatchingTask": "Eşleşen görevi seçin:",
+      "clearSearch": "Aramayı temizle",
+      "directTask": "Doğrudan görev:",
+      "emptyCategoryDesc": "Bu kategoride kullanılabilir araç yok.",
+      "emptyFavDesc": "Hızlı erişim için buraya kaydetmek üzere herhangi bir aracın yıldızına dokunun.",
+      "emptyFavTitle": "Henüz favori yok",
+      "emptyRecentDesc": "Açtığınız araçlar burada görünecektir.",
+      "emptyRecentTitle": "Son kullanılan araç yok",
+      "emptySearchQueryDesc": "\"{{query}}\" ile eşleşen araç bulunamadı. Başka bir anahtar kelime deneyin.",
+      "emptySearchTitle": "Araç bulunamadı",
+      "filterToolsAria": "Araçları filtrele",
+      "heading": "Araçlar",
+      "matchingOperationsAria": "Eşleşen işlemler",
+      "removeFavoriteAria": "{{name}} aracını favorilerden kaldır",
+      "searchAria": "Araçları ve işlemleri ara",
+      "searchPlaceholder": "Araç ara",
+      "subheading": "Günlük işler için basit, gizli araçlar. Kayıt gerektirmez.",
+      "toggleFavoriteTitle": "Favoriyi aç/kapat",
+      "openTool": "Aracı aç →",
+      "addFavoriteAria": "{{name}} aracını favorilere ekle",
+      "toolCountWord_one": "araç",
+      "toolCountWord_other": "araç"
+    },
+    "a11y": {
+      "skipToContent": "İçeriğe atla",
+      "edgeHintPrefix": "Kenarın üzerine gelin veya basın",
+      "edgeHintSuffix": "araçlar için",
+      "dismissHint": "İpucunu kapat",
+      "goToTool": "{{name}} aracına git"
+    },
+    "toolHeader": {
+      "aboutAria": "Bu araç hakkında",
+      "actionsAria": "Araç işlemleri",
+      "copyLinkAria": "Araç bağlantısını kopyala",
+      "linkCopiedAria": "Bağlantı panoya kopyalandı",
+      "savedFavTitle": "Favorilere kaydedildi",
+      "saveFavTitle": "Aracı favorilere kaydet",
+      "shareTitle": "Aracı paylaş"
+    },
+    "aboutCard": {
+      "readMore": "Devamını oku",
+      "readMoreAria": "Tam belgeleri ve SSS'yi okuyun"
+    },
+    "details": {
+      "aria": "Araç teknik özellikleri ve ayrıntıları",
+      "title": "Ayrıntılar",
+      "category": "Kategori",
+      "price": "Fiyat",
+      "free": "Ücretsiz",
+      "platform": "Platform",
+      "webBrowser": "Web tarayıcısı",
+      "signUp": "Kayıt",
+      "notRequired": "Gerekmiyor"
+    },
+    "footer": {
+      "animatedIconsBy": "Hareketli simgeler:",
+      "by": "tarafından",
+      "iconsBy": "Simgeler:",
+      "privacy": "Gizlilik",
+      "terms": "Koşullar",
+      "contact": "İletişim",
+      "feedback": "Geri Bildirim"
+    },
+    "sidebar": {
+      "browseAllTools": "Tüm araçlara göz at",
+      "categoriesHeading": "Kategoriler",
+      "directoryAria": "Araç Gezinme Dizini",
+      "filterPlaceholder": "Araç ara...",
+      "helpTooltip": "Yardım ve Destek",
+      "mobileMenuAria": "Gezinme Menüsü",
+      "searchTools": "Araç ara",
+      "toolsNavAria": "Araç gezinmesi",
+      "viewAll": "Tümünü gör",
+      "toolsFound_one": "{{count}} araç bulundu",
+      "toolsFound_other": "{{count}} araç bulundu"
+    },
+    "settings": {
+      "title": "Ayarlar",
+      "closeAria": "Ayarları kapat",
+      "done": "Bitti",
+      "themeLabel": "Tema",
+      "themeLight": "Açık",
+      "themeDark": "Koyu",
+      "themeSystem": "Sistem",
+      "reduceMotion": "Hareketi azalt",
+      "reduceTransparency": "Saydamlığı azalt"
+    },
+    "navbar": {
+      "exploreMore": "Daha fazlasını keşfet",
+      "exploreMoreAria": "Daha fazla araç keşfet",
+      "exploreToolsTitle": "Tüm araçları keşfet",
+      "openDrawerAria": "Araç gezinme çekmecesini aç",
+      "optionsAria": "Araç seçenekleri (Paylaş, Tema, Ana Sayfa)",
+      "shareTool": "Aracı paylaş"
+    },
+    "exploreDrawer": {
+      "title": "Tüm Araçları Keşfet",
+      "closeAria": "Keşfet çekmecesini kapat",
+      "searchPlaceholder": "Araçları ada, kategoriye, özelliğe göre ara...",
+      "currentBadge": "Mevcut",
+      "emptyResults": "\"{{query}}\" için eşleşen araç bulunamadı",
+      "viewAllOnHub": "Merkezdeki tüm araçları görüntüle →"
+    },
+    "commandPalette": {
+      "ariaLabel": "Komut Paleti",
+      "placeholder": "Araçları, yardımcıları ve işlemleri ara...",
+      "searchAria": "Araçları ve işlemleri ara",
+      "emptyResults": "\"{{query}}\" için araç veya işlem bulunamadı",
+      "shortcutNavigate": "Gezin",
+      "shortcutSelect": "Seç",
+      "actionThemeTitle": "Temayı Değiştir",
+      "actionThemeDesc": "Açık ve koyu mod arasında geçiş yap",
+      "actionSidebarTitle": "Kenar Çubuğunu Aç/Kapat",
+      "actionSidebarDesc": "Araç dizini kenar çubuğunu genişlet veya daralt",
+      "navHubTitle": "Araç Merkezine Git",
+      "navHubDesc": "Mevcut tüm araçlara ve eklentilere göz at",
+      "navPortalTitle": "Acklet Portalına Dön",
+      "navPortalDesc": "Ana Acklet portalını yeni sekmede aç",
+      "resultsCount_one": "{{count}} sonuç",
+      "resultsCount_other": "{{count}} sonuç"
+    },
+    "workspace": {
+      "defaultTitle": "İşlenecek Dosyalar",
+      "configAria": "Araç yapılandırması",
+      "filesQueueAria": "Dosya kuyruğu",
+      "addFiles": "Dosya ekle",
+      "addMoreTitle": "Toplu işleme daha fazla dosya ekle",
+      "clear": "Temizle",
+      "clearAllTitle": "Tüm dosyaları temizle",
+      "more": "Diğer",
+      "moreActions": "Diğer işlemler",
+      "selectAll": "Tümünü seç",
+      "resetAll": "Tümünü sıfırla"
+    },
+    "fileCard": {
+      "clickToRename": "Dosyayı yeniden adlandırmak için tıklayın",
+      "failed": "Başarısız",
+      "options": "Seçenekler",
+      "previewTitle": "{{name}} önizlemesi",
+      "removeFile": "Dosyayı kaldır",
+      "renameFile": "Dosyayı yeniden adlandır",
+      "retry": "Yeniden dene",
+      "save": "Kaydet"
+    },
+    "dropzone": {
+      "dropFilesAria": "Dosyaları bırak",
+      "landHere": "Buraya bırakın...",
+      "moreUploadOptions": "Diğer yükleme seçenekleri",
+      "moreSources": "Diğer kaynaklar",
+      "fileSourceOptions": "Dosya kaynağı seçenekleri",
+      "comingSoon": "Yakında",
+      "privacyBadge": "Dosyalar tarayıcınızda işlenir",
+      "selectFiles": "Dosya seç",
+      "dropPdfsOverlay": "PDF'leri buraya bırakın",
+      "popularConversions": "POPÜLER DÖNÜŞÜMLER",
+      "popularOptionsAria": "Popüler seçenekler",
+      "thisDevice": "Bu cihaz",
+      "uploadFromDeviceAria": "Bu cihazdan yükle",
+      "chooseFromDevice": "Bu cihazdan dosya seç",
+      "clipboard": "Pano",
+      "importFromClipboard": "Panodan içe aktar",
+      "importClipboardTooltip": "Acklet Panosundan veya cihaz panosundan içe aktar",
+      "dropPdfHeading": "PDF'yi buraya bırakın",
+      "deviceSubtext": "Veya cihazınızdan bir dosya seçin",
+      "selectPdf": "PDF Seç",
+      "dropPdfAria": "PDF dosyalarını buraya bırakın veya göz atmak için Enter'a basın"
+    },
+    "cloud": {
+      "dropbox": "Dropbox",
+      "googleDrive": "Google Drive",
+      "microsoftOneDrive": "Microsoft OneDrive",
+      "oneDrive": "OneDrive",
+      "addFromDropboxAria": "Dropbox'tan ekle",
+      "addFromGoogleDriveAria": "Google Drive'dan ekle",
+      "addFromOneDriveAria": "Microsoft OneDrive'dan ekle",
+      "importFromDropbox": "Dropbox'tan dosya içe aktar",
+      "importFromGoogleDrive": "Google Drive'dan dosya içe aktar",
+      "importFromOneDrive": "Microsoft OneDrive'dan dosya içe aktar",
+      "importFromProvider": "{{provider}} kaynağından içe aktar",
+      "saveToProvider": "{{provider}} konumuna kaydet",
+      "exportDestination": "Dışa aktarma hedefi",
+      "selectFiles": "Dosya seç",
+      "closePickerAria": "{{provider}} seçicisini kapat",
+      "tryAgain": "Tekrar dene",
+      "oneDriveSetupTitle": "Microsoft OneDrive kurulumu gerekli",
+      "oneDriveSetupCopy": "OneDrive entegrasyonu izoledir ve sunucuda ONEDRIVE_CLIENT_ID ile ONEDRIVE_CLIENT_SECRET yapılandırılana kadar devre dışı kalır.",
+      "connectDropboxTitle": "Dropbox'ı Bağla",
+      "connectDropboxCopy": "Dosyaları içe aktarmak veya dışa aktarılanları doğrudan kaydetmek için Dropbox hesabınızla oturum açın.",
+      "dropboxSetupRequired": "Dropbox Kurulumu Gerekli",
+      "connectOneDriveTitle": "Microsoft OneDrive'ı Bağla",
+      "connectOneDriveCopy": "En az ayrıcalıklı OneDrive izinlerini kullanarak Microsoft hesabınıza yetki verin.",
+      "connectOneDriveBtn": "OneDrive'ı Bağla",
+      "connectGoogleTitle": "Google Drive'ı Bağla",
+      "connectGoogleCopy": "Google Picker'ı açmak veya dışa aktarılanları kaydetmek için Google hesabınıza yetki verin (yalnızca drive.file erişimi).",
+      "connectGoogleBtn": "Google hesabını bağla",
+      "googleSetupRequired": "Google Drive Kurulumu Gerekli",
+      "savedToProvider": "{{provider}} konumuna kaydedildi",
+      "openInProvider": "{{provider}} içinde aç",
+      "done": "Bitti",
+      "chooseAccount": "Bir {{provider}} hesabı seçin",
+      "addAccount": "+ Hesap ekle",
+      "expired": "Süresi doldu",
+      "reconnectRequired": "Yeniden bağlanma gerekli",
+      "reconnect": "Yeniden bağlan",
+      "reconnectDropbox": "Dropbox'ı yeniden bağla",
+      "reconnectOneDrive": "OneDrive'ı yeniden bağla",
+      "reconnectGoogle": "Google'ı yeniden bağla",
+      "removeAccount": "{{email}} hesabını kaldır",
+      "importingSelected": "Seçili dosyalar içe aktarılıyor...",
+      "openingGooglePicker": "Google Picker açılıyor...",
+      "savingTo": "Kaydedilen konum:",
+      "switchAccount": "Hesap değiştir",
+      "destinationFolder": "Hedef klasör",
+      "fileName": "Dosya adı",
+      "uploadingFilesNote": "{{count}} dosya {{destination}} konumuna yükleniyor",
+      "backParentAria": "Üst klasöre dön",
+      "folderNavAria": "Klasör gezinmesi",
+      "searchFilesInAria": "{{provider}} içinde dosya ara",
+      "searchPlaceholder": "{{provider}} içinde ara...",
+      "filesAndFoldersAria": "{{provider}} dosya ve klasörleri",
+      "loadingFiles": "{{provider}} dosyaları yükleniyor...",
+      "noFilesMatch": "\"{{query}}\" ile eşleşen dosya yok.",
+      "noMatchingFiles": "Bu klasörde eşleşen dosya yok.",
+      "emptyFolder": "Bu klasör boş.",
+      "folder": "Klasör",
+      "loadingMore": "Daha fazlası yükleniyor...",
+      "loadMoreFiles": "Daha fazla dosya yükle",
+      "accountStepHint": "Bir hesap seçin, yeni bir tane ekleyin veya mevcut erişimi kaldırın",
+      "selectMultipleFilesPrompt": "İçe aktarmak için bir veya daha fazla dosya seçin",
+      "selectSingleFilePrompt": "İçe aktarmak için bir dosya seçin",
+      "destinationLabel": "Hedef: {{destination}}",
+      "importing": "İçe aktarılıyor...",
+      "selectCount": "Seç ({{count}})",
+      "select": "Seç",
+      "saving": "Kaydediliyor...",
+      "saveHere": "Buraya kaydet",
+      "myDrive": "Drive'ım",
+      "selectedAccountAnnounce": "{{provider}} hesabı {{email}} seçildi",
+      "disconnectedAccountAnnounce": "{{provider}} hesabı bağlantısı kesildi",
+      "connectedAnnounce": "{{provider}} bağlandı",
+      "filesSelectedPlural_one": "{{count}} dosya seçildi",
+      "filesSelectedPlural_other": "{{count}} dosya seçildi"
+    },
+    "clipboardPicker": {
+      "subtitle": "Çevrimiçi Pano veya cihazınızdan eşleşen dosyaları seçin",
+      "closeAria": "Pano seçicisini kapat",
+      "sourcesAria": "Pano kaynakları",
+      "onlineTab": "Çevrimiçi Pano",
+      "recentTab": "Son Kullanılanlar",
+      "deviceTab": "Cihaz Panosu",
+      "codePlaceholder": "Pano Kimliği girin (ör. 7gkrr)",
+      "opening": "Açılıyor...",
+      "pinRequiredPrefix": "Pano",
+      "pinRequiredSuffix": "PIN gerektiriyor:",
+      "enterPinPlaceholder": "PIN girin",
+      "unlock": "Kilidi aç",
+      "loadingFiles": "Pano dosyaları yükleniyor...",
+      "useCode": "#{{code}} kullan",
+      "refresh": "Yenile",
+      "noMatchingFilesTitle": "#{{code}} içinde eşleşen dosya yok",
+      "noMatchingFilesDesc": "Çevrimiçi Pano'ya desteklenen bir dosya yükleyin veya yukarıdan başka bir kimlik açın.",
+      "enterCodeTitle": "Dosyaları içe aktarmak için bir Çevrimiçi Pano Kimliği girin",
+      "enterCodeDesc": "Etkin pano dosyalarınız kullanılabilir olduğunda otomatik olarak yüklenir.",
+      "noRecentTitle": "Son kullanılan pano bulunamadı",
+      "noRecentDesc": "Bir Çevrimiçi Pano açın veya oluşturun ya da ilk sekmede bir kod girin.",
+      "deviceBannerTitle": "Cihaz İşletim Sistemi Panosu",
+      "deviceBannerDesc": "Şu anda cihazınızda kopyalanmış öğeyi eşitleyin.",
+      "syncing": "Eşitleniyor...",
+      "sync": "Eşitle",
+      "noDeviceItemsTitle": "Cihaz panosunda eşleşen öğe yok",
+      "noDeviceItemsDesc": "Cihazınızda desteklenen bir dosya veya görsel kopyalayın, ardından Eşitle'ye tıklayın.",
+      "notFound": "\"{{query}}\" için pano bulunamadı.",
+      "searchFailed": "Panolar aranamadı.",
+      "loadFailed": "Pano yüklenemedi.",
+      "downloadFailed": "Pano dosyaları indirilemedi.",
+      "importCount": "İçe Aktar ({{count}})",
+      "selectedCount": "{{count}} seçildi",
+      "selectItemPrompt": "İçe aktarmak için bir öğe seçin",
+      "selectFilesPrompt": "İçe aktarmak için dosya seçin",
+      "itemsPlural_one": "{{count}} öğe",
+      "itemsPlural_other": "{{count}} öğe"
+    }
+  },
+  "aboutPanel": {
+    "overview": "Genel Bakış",
+    "keyFeatures": "Temel Özellikler",
+    "howToUse": "Nasıl kullanılır",
+    "howItWorks": "Nasıl Çalışır",
+    "howToSubtitle": "Hemen başlamak için bu hızlı adımları izleyin.",
+    "faqHeading": "Sıkça Sorulan Sorular",
+    "relatedTools": "İlgili Araçlar",
+    "relatedSubtitle": "Bu iş akışı için seçilmiş tamamlayıcı araçları keşfedin.",
+    "aboutTool": "{{name}} Hakkında"
+  },
+  "tempEmail": {
+    "seo": {
+      "title": "Geçici E-posta Oluşturucu & Tek Kullanımlık Gelen Kutusu | Acklet",
+      "description": "Ücretsiz tek kullanımlık geçici e-posta adresleri oluşturun. Anlık e-posta alın, OTP doğrulama kodlarını otomatik çıkarın ve spamı engelleyin."
+    },
+    "header": {
+      "regionAria": "Geçici E-posta Adresi Yönetimi",
+      "yourAddress": "Geçici Adresiniz:",
+      "expiresIn": "Süre bitimine {{duration}}",
+      "expired": "Kutu Süresi Doldu",
+      "extend": "Uzat",
+      "extendTitle": "Süreyi 24 saat uzat",
+      "new": "Yeni",
+      "newTitle": "Yeni geçici adres oluştur",
+      "generating": "Geçici adres oluşturuluyor...",
+      "noActiveAddress": "Etkin adres yok",
+      "copy": "Kopyala",
+      "copied": "Kopyalandı!",
+      "copyTitle": "Adresi kopyalamak için tıklayın",
+      "activeInboxes": "Etkin Kutular ({{count}}/5)",
+      "activeBadge": "Etkin",
+      "inboxDefaultLabel": "Gelen Kutusu {{index}}",
+      "newRandom": "Yeni Rastgele",
+      "customAddress": "Özel Adres",
+      "wipeAll": "Her Şeyi Temizle (Gizlilik Sıfırla)",
+      "refresh": "Yenile",
+      "refreshTitle": "Yeni e-postaları kontrol et",
+      "custom": "Özel",
+      "customTitle": "Seçtiğiniz kullanıcı adıyla adres oluşturun",
+      "qrCode": "QR Kod",
+      "qrTitle": "Telefonda açmak için QR tara",
+      "delete": "Sil",
+      "deleteTitle": "Bu kutuyu ve mesajları kalıcı olarak sil",
+      "deleteThisInbox": "Bu kutuyu sil",
+      "muteSound": "Bildirim sesini kapat",
+      "enableSound": "Bildirim sesini aç",
+      "disableAlerts": "Tarayıcı uyarıları açık (kapatmak için tıklayın)",
+      "enableAlerts": "Yeni e-postalar için tarayıcı uyarılarını aç",
+      "unitHoursShort": "sa",
+      "unitMinsShort": "dk",
+      "unitMinLong": "dk",
+      "durationDefault": "24 sa"
+    },
+    "inbox": {
+      "regionAria": "Gelen E-posta Listesi",
+      "searchPlaceholder": "Gönderen, konu veya kod ara...",
+      "searchAria": "Gelen mesajları ara",
+      "clearSearch": "Aramayı temizle",
+      "intervalTitle": "Otomatik yenileme aralığı",
+      "intervalAria": "Yenileme sıklığını ayarla",
+      "refresh5": "5 sn otomatik yenile",
+      "refresh10": "10 sn otomatik yenile",
+      "refresh15": "15 sn otomatik yenile",
+      "refresh30": "30 sn otomatik yenile",
+      "refreshManual": "Elle yenile",
+      "all": "Tümü",
+      "unread": "Okunmamış",
+      "withOtp": "OTP İçeren",
+      "hasLink": "Bağlantılı",
+      "attachments": "Ekler",
+      "noMatchesTitle": "Eşleşen mesaj yok",
+      "noMatchesDesc": "Aramayı temizleyin veya filtreleri değiştirin.",
+      "emptyHeading": "Gelen e-postalar bekleniyor",
+      "emptySubtext": "Yukarıdaki geçici adresinizi kullanın. Mesajlar ve OTP kodları otomatik görünür.",
+      "noSubject": "(Konu yok)",
+      "noPreview": "Önizleme yok",
+      "unreadTooltip": "Okunmamış e-posta",
+      "copyCode": "Kodu Kopyala",
+      "copied": "Kopyalandı",
+      "deleteMessage": "Bu mesajı sil",
+      "justNow": "Az önce",
+      "emailRowAria": "{{sender}} tarafından e-posta, konu: {{subject}}"
+    },
+    "viewer": {
+      "regionAria": "E-posta İçeriği",
+      "backToInbox": "Gelen Kutusuna Dön",
+      "copyText": "Metni Kopyala",
+      "copied": "Kopyalandı",
+      "export": "Dışa Aktar",
+      "exportTitle": "Ham e-posta dosyasını indir (.eml)",
+      "delete": "Sil",
+      "deleteTitle": "Bu mesajı sil",
+      "verificationCode": "Doğrulama Kodu:",
+      "copyCode": "Kodu Kopyala",
+      "to": "alıcı:",
+      "me": "ben",
+      "iframeTitle": "E-posta mesajı gövdesi",
+      "attachmentsPlural_one": "{{count}} Ek",
+      "attachmentsPlural_other": "{{count}} Ek"
+    },
+    "customModal": {
+      "title": "Özel Adres Oluştur",
+      "subtitle": "Etkin bir alan adı üzerinde kullanıcı adı seçin",
+      "usernameLabel": "Özel Kullanıcı Adı",
+      "placeholder": "örn. testing.app",
+      "fullAddress": "Tam Adres:",
+      "takenTitle": "Adres Zaten Kayıtlı",
+      "takenDescPrefix": "zaten kullanılıyor. Başka bir ad seçin veya önerilerden birine tıklayın:",
+      "disclaimer": "Tek kullanımlık adresler herkese açıktır ve süresi dolunca silinir. Bankacılık veya kalıcı hesaplar için kullanmayın.",
+      "cancel": "İptal",
+      "creating": "Oluşturuluyor...",
+      "createInbox": "Kutu Oluştur",
+      "closeModal": "Pencereyi kapat",
+      "invalidLength": "Kullanıcı adı 3 ile 32 karakter arasında olmalıdır.",
+      "invalidChars": "Yalnızca harf, rakam, nokta (.), tire (-) ve alt çizgi (_) kullanılabilir.",
+      "unavailable": "Bu adres oluşturulamadı. Başka bir tane deneyin."
+    },
+    "qrModal": {
+      "title": "Başka Cihazda Tara",
+      "subtitle": "Bu adresi aktarmak için telefon kamerasını tutun",
+      "generating": "QR oluşturuluyor...",
+      "instructions": "Tarama işlemi telefonunuzda adresi anında kullanmanızı sağlar.",
+      "copy": "Kopyala",
+      "copied": "Kopyalandı",
+      "done": "Bitti",
+      "altText": "Geçici e-posta QR Kodu"
+    },
+    "linkModal": {
+      "title": "Bağlantı Hedefi Denetçisi",
+      "suspiciousTitle": "Olası Bağlantı Uyuşmazlığı",
+      "suspiciousDesc": "Görünen bağlantı metni ({{visibleText}}) farklı bir alan adına ({{displayHost}}) gidiyor. Dikkatli olun.",
+      "targetDomain": "Hedef Alan Adı:",
+      "fullUrl": "Tam URL:",
+      "privacyNote": "Acklet, sayfadan ayrılmadan önce kimlik avına karşı bağlantıları kontrol eder.",
+      "cancel": "İptal",
+      "copyLink": "Bağlantıyı Kopyala",
+      "copied": "Kopyalandı",
+      "openLink": "Bağlantıyı Aç"
+    },
+    "wipeModal": {
+      "title": "Tüm Veriler Temizlensin mi?",
+      "statement": "Bu işlem tarayıcıdaki tüm geçici kutuları, e-postaları, belirteçleri ve tercihleri hemen siler.",
+      "warning": "Bu işlem kalıcıdır ve geri alınamaz.",
+      "keepData": "Verileri Koru",
+      "wipeEverything": "Her Şeyi Sil"
+    },
+    "messages": {
+      "toastAlertsUnsupported": "Bu tarayıcı bildirimleri desteklemiyor.",
+      "toastAlertsEnabled": "Tarayıcı uyarıları etkinleştirildi!",
+      "toastAlertsMuted": "Tarayıcı uyarıları kapatıldı",
+      "toastAlertsBlocked": "Bildirimler tarayıcı ayarlarınızda engellenmiş.",
+      "toastAlertsDenied": "Bildirim izni verilmedi.",
+      "toastAlertsError": "Bildirim izni istenemedi.",
+      "toastSoundEnabled": "Bildirim sesi açıldı",
+      "toastSoundMuted": "Bildirim sesi kapatıldı",
+      "toastGenerated": "Oluşturuldu: {{address}}",
+      "toastCustomReady": "Özel kutu hazır: {{address}}",
+      "toastExtended": "Kutu süresi 24 saat uzatıldı",
+      "toastWiped": "Tüm geçici adresler ve veriler temizlendi",
+      "toastInboxRemoved": "Kutu kaldırıldı",
+      "toastInboxDeleted": "Kutu silindi",
+      "toastUpToDate": "Gelen kutusu güncel",
+      "toastMsgDeleted": "Mesaj silindi",
+      "errGenerate": "Geçici e-posta oluşturulamadı",
+      "errDeleteInbox": "Kutu silinemedi",
+      "errRefresh": "Yenileme başarısız",
+      "errLoadMsg": "E-posta içeriği yüklenemedi",
+      "errDeleteMsg": "Mesaj silinemedi",
+      "providerSlow": "E-posta sunucusu yavaş yanıt veriyor.",
+      "providerRateLimited": "Hız sınırından kaçınmak için kısa süre bekleniyor.",
+      "providerUnavailable": "E-posta sunucusuna şu an ulaşılamıyor.",
+      "errGetDomains": "Kullanılabilir alan adları alınamadı",
+      "errCreateAccount": "E-posta hesabı oluşturulamadı",
+      "errAuth": "E-posta hesabı doğrulanamadı",
+      "errAuthRetries": "Yeniden denemelerden sonra kimlik doğrulama başarısız oldu",
+      "errSessionInvalid": "Hesap oturumu süresi dolmuş veya geçersiz",
+      "errCheckMessages": "Gelen kutusu mesajları denetlenemedi",
+      "errFetchAttachment": "Ek dosya alınamadı",
+      "errDeleteAccount": "Hesap sunucuda silinemedi",
+      "errRateLimit": "Hız sınırına ulaşıldı (maks. 30 istek/dk). Yenileme kısa süreliğine duraklatılıyor.",
+      "errAuthInvalid": "Kimlik doğrulama başarısız: Geçersiz kimlik bilgileri veya beklemedeki hesap.",
+      "errSessionExpired": "Hesap oturumunun süresi doldu. Lütfen yeni bir geçici adres oluşturun.",
+      "errNotFound": "İstenen kaynak veya mesaj bulunamadı.",
+      "errAddressInUse": "Bu e-posta adresi zaten kullanılıyor. Lütfen farklı bir kullanıcı adı seçin.",
+      "errInvalidAddress": "Geçersiz e-posta adresi veya alan adı."
+    },
+    "manifest": {
+      "name": "Geçici E-posta",
+      "about": "Geçici E-posta, kişisel adresinizi paylaşmadan onay ve OTP kodlarını almanızı sağlayan Mail.tm API tabanlı anonim bir kutu hizmetidir.\n\nTüm veriler otomatik olarak silinir.",
+      "description": "Anında geçici e-posta adresi alın, gerçek zamanlı izleyin ve OTP kodlarını tek tıkla kopyalayın.",
+      "features": [
+        "Sayfa açıldığında anında oluşturma",
+        "Ayarlanabilir otomatik yenileme (5s, 10s, 15s, 30s veya elle)",
+        "Tek tıkla kopyalamalı akıllı OTP çıkarıcı",
+        "Yanıltıcı URL'ler için bağlantı denetçisi",
+        "İzleyici engellemeli korumalı HTML görünümü",
+        "QR paylaşımlı en fazla 5 eşzamanlı kutu"
+      ],
+      "howTo": [
+        "Oluşturulan adresi tek tıkla kopyalayın.",
+        "Kayıt veya test işlemlerinde adresi kullanın.",
+        "Mesajın gelmesi için birkaç saniye bekleyin.",
+        "Okumak için tıklayın veya OTP kodunu kopyalayın.",
+        "İşiniz bitince kutuyu değiştirin veya silin."
+      ],
+      "faqs": [
+        {
+          "id": "faq-what-is-temp-email",
+          "question": "Geçici e-posta adresi nedir?",
+          "answer": "Gerçek adresinizi gizleyerek spamı önleyen tek kullanımlık bir gelen kutusudur."
+        },
+        {
+          "id": "faq-how-long-active",
+          "question": "Ne kadar süre aktif kalır?",
+          "answer": "Tarayıcı oturumunuz aktif olduğu sürece erişilebilir ve süresi dolana dek yenilenir."
+        },
+        {
+          "id": "faq-can-i-send-email",
+          "question": "Bu adresten e-posta gönderebilir miyim?",
+          "answer": "Hayır, kötüye kullanımı önlemek için yalnızca alma desteklenir."
+        },
+        {
+          "id": "faq-otp-detection",
+          "question": "OTP çıkarıcı nasıl çalışır?",
+          "answer": "Konu ve metinleri tarayıp doğrulama kodlarını otomatik vurgular."
+        },
+        {
+          "id": "faq-privacy-security",
+          "question": "Gizli ve güvenli mi?",
+          "answer": "Evet, hesap gerekmez ve takip pikselleri engellenir."
+        },
+        {
+          "id": "faq-multiple-inboxes",
+          "question": "Birden fazla adresi yönetebilir miyim?",
+          "answer": "Evet, aynı anda en fazla 5 kutu yönetebilirsiniz."
+        }
+      ]
+    }
+  },
+  "clipboard": {
+    "actions": {
+      "cancel": "İptal",
+      "clear": "Temizle",
+      "close": "Kapat",
+      "confirm": "Onayla"
+    },
+    "aria": {
+      "categoryFilter": "Kategori alt filtresi",
+      "editorActions": "Düzenleyici işlemleri",
+      "filesLibrary": "Paylaşılan Dosyalar Kitaplığı",
+      "formattingTools": "Biçimlendirme araçları",
+      "sections": "Pano bölümleri",
+      "selectionActions": "Seçim işlemleri",
+      "sharedIdentity": "Paylaşılan pano kimliği",
+      "textEditor": "Metin ve Bağlantı Düzenleyici",
+      "viewLayout": "Görünüm düzeni"
+    },
+    "cloud": {
+      "addFilesTitle": "{{provider}} kaynağından Panoya dosya ekle",
+      "readFileError": "{{provider}} için pano dosyası okunamıyor.",
+      "saveFileTitle": "Pano dosyasını {{provider}} konumuna kaydet",
+      "saveToDropbox": "Dropbox'a Kaydet",
+      "saveToGoogleDrive": "Google Drive'a Kaydet"
+    },
+    "copy": {
+      "header": {
+        "title": "Panonuz",
+        "subtitle": "Bu kodu paylaşın veya başka bir cihazda QR kodunu tarayın."
+      },
+      "identity": {
+        "codeLabel": "Bu panonun bağlantısı",
+        "copyCode": "Kopyala",
+        "copyLink": "Bağlantıyı kopyala",
+        "copied": "Kopyalandı",
+        "newClipboard": "Yeni pano",
+        "confirmNew": "Yeni bir pano başlatılsın mı? Kaydedilmemiş tüm düzenlemeler kaybolacaktır.",
+        "statusLive": "Canlı",
+        "statusReconnecting": "Yeniden bağlanılıyor...",
+        "privateChip": "Özel",
+        "qrTitle": "Bu QR kodunu tarayın",
+        "qrButton": "QR",
+        "qrScanHint": "Bu panoyu anında açmak için kameranızla veya başka bir cihazla tarayın.",
+        "joinPlaceholder": "Kodunuz var mı?",
+        "joinButton": "Aç",
+        "openAnother": "Başka bir tane aç",
+        "errorInvalidCode": "Bu kod mevcut değil.",
+        "errorExpiredCode": "Bu panonun süresi doldu.",
+        "errorTooLarge": "Dosya 200 MB sınırını aşıyor.",
+        "startNewPrompt": "Yeni pano olarak oluşturulsun mu?",
+        "settings": "Ayarlar",
+        "history": "Geçmiş"
+      },
+      "tabs": {
+        "allChip": "Tümü",
+        "text": "Metin ve Bağlantılar",
+        "files": "Dosyalar ve Görseller",
+        "imagesChip": "Görseller",
+        "filesChip": "Dosyalar"
+      },
+      "textTab": {
+        "placeholder": "Herhangi bir şey yapıştırın veya yazın. Bu panodaki herkes bunu görür.",
+        "copy": "Kopyala",
+        "paste": "Yapıştır",
+        "refresh": "Yenile",
+        "save": "Kaydet",
+        "saving": "Kaydediliyor...",
+        "saveFailed": "Kaydetme başarısız",
+        "retry": "Yeniden dene",
+        "clear": "Temizle",
+        "allSaved": "Tüm değişiklikler kaydedildi",
+        "unsaved": "Kaydedilmemiş değişiklikler",
+        "savedJustNow": "Az önce kaydedildi",
+        "remoteUpdateBanner": "Başka bir cihazda güncellendi.",
+        "refreshToSee": "Görmek için yenileyin",
+        "draftRecoveryBanner": "Önceki oturumunuzdan kaydedilmemiş yerel taslak bulundu.",
+        "restoreDraft": "Taslağı Geri Yükle",
+        "discardDraft": "Taslağı At",
+        "conflictTitle": "Çakışma algılandı: Başka bir oturumdan daha yeni bir sürüm kaydedildi.",
+        "keepMine": "Benimkini Koru",
+        "acceptServer": "Geleni Kabul Et",
+        "compareConflict": "Sürümleri Karşılaştır",
+        "viewRevisions": "Sürüm Geçmişi",
+        "limitHint": "500 MB kapasite",
+        "openLink": "Bağlantıyı aç",
+        "openLinks": "Bağlantıları aç",
+        "detectedLinksTitle": "Algılanan bağlantılar",
+        "refreshFailed": "Pano sunucudan yenilenemedi.",
+        "confirmRefreshDiscard": "Kaydedilmemiş değişiklikleriniz var. Sunucudan yenilemek bunları silecektir. Devam edilsin mi?",
+        "duplicateFileSkipped": "Aynı içeriğe sahip bir dosya bu panoda zaten var.",
+        "toastCopied": "Kopyalandı",
+        "toastClearedUndo": "Temizlendi. Geri al",
+        "toastSaved": "Kaydedildi",
+        "toastSaveFailed": "Kaydetme başarısız. Lütfen tekrar deneyin.",
+        "toastDraftRestored": "Yerel taslak geri yüklendi.",
+        "toastDraftDiscarded": "Yerel taslak atıldı.",
+        "toastConflictDetected": "Çakışma algılandı: Başka bir yerde daha yeni bir sürüm kaydedildi.",
+        "savedRelative": "Kaydedildi: {{time}}",
+        "toastVersionRestored": "#{{num}} sürümü geri yüklendi."
+      },
+      "filesTab": {
+        "filterButton": "Filtrele",
+        "filterActiveDot": "Etkin filtreler",
+        "viewGrid": "Izgara görünümü",
+        "viewList": "Liste görünümü",
+        "searchPlaceholder": "Dosya ara",
+        "addButton": "Ekle",
+        "addFromDevice": "Cihazınızdan",
+        "addFolder": "Klasör yükle",
+        "addPasteClipboard": "Panodan Yükle",
+        "sortButton": "Sırala",
+        "sortNewest": "En yeni",
+        "sortOldest": "En eski",
+        "sortNameAZ": "Ad A-Z",
+        "sortLargest": "En büyük",
+        "dropOverlay": "Herhangi bir şey ekle",
+        "dropOverlayTitle": "Herhangi bir şey ekle",
+        "dropOverlaySubtitle": "Başlamak için dosyaları, klasörleri veya metni bırakın.",
+        "emptyTitle": "Herhangi bir şey ekle",
+        "emptySubtitle": "Başlamak için dosyaları, klasörleri veya metni bırakın.",
+        "emptyAddButton": "Dosyalara göz at",
+        "noMatchesTitle": "Eşleşme yok",
+        "noMatchesSubtitle": "Farklı bir arama deneyin veya filtreleri temizleyin.",
+        "clearFilters": "Filtreleri temizle",
+        "filterSections": {
+          "fileType": "Dosya türü",
+          "addedBy": "Ekleyen"
+        },
+        "filterCategories": {
+          "images": "Görseller",
+          "documents": "Belgeler",
+          "spreadsheets": "Elektronik tablolar",
+          "presentations": "Sunumlar",
+          "pdfs": "PDF'ler",
+          "videos": "Videolar",
+          "audio": "Ses",
+          "archives": "Arşivler",
+          "code": "Kod ve metin",
+          "other": "Diğer"
+        },
+        "filterSources": {
+          "uploaded": "Yüklendi",
+          "pasted": "Yapıştırıldı"
+        },
+        "selectionBar": {
+          "primaryDownload": "İndir",
+          "delete": "Sil",
+          "selectAll": "Tümünü seç",
+          "copyLink": "Bağlantıyı kopyala",
+          "clearSelection": "Seçimi temizle",
+          "selectedCount": "{{count}} seçildi"
+        },
+        "toastDeletedUndo": "Silindi. Geri al",
+        "lightbox": {
+          "download": "İndir",
+          "prev": "Önceki",
+          "next": "Sonraki",
+          "close": "Kapat"
+        },
+        "detailsSheet": {
+          "title": "Dosya ayrıntıları",
+          "download": "İndir",
+          "close": "Kapat",
+          "nameLabel": "Ad",
+          "sizeLabel": "Boyut",
+          "typeLabel": "Tür",
+          "addedLabel": "Eklendi"
+        }
+      },
+      "settingsModal": {
+        "title": "Pano Ayarları",
+        "privateModeTitle": "Özel Mod",
+        "privateModeDesc": "Panoları cihaz geçmişine kaydetme.",
+        "e2eeTitle": "Uçtan Uca Şifreleme",
+        "e2eeDesc": "Göndermeden önce metin ve dosyaları tarayıcınızda AES-GCM ile şifreleyin.",
+        "done": "Bitti"
+      },
+      "historyDrawer": {
+        "title": "Geçmiş ve Sürümler",
+        "tabRecent": "Son Kullanılan Panolar",
+        "tabVersions": "Sürüm Geçmişi",
+        "empty": "Bu cihazda son kullanılan pano yok.",
+        "versionsEmpty": "Bu pano için henüz kaydedilmiş sürüm yok.",
+        "restore": "Geri yükle",
+        "clearAll": "Geçmişi temizle",
+        "close": "Kapat"
+      }
+    },
+    "device": {
+      "allUnsupported": "Algılanan pano verileri desteklenen bir biçimde değil veya sınırları aşıyor.",
+      "binaryUnsupported": "İkili dosyalar tarayıcı panosuna yerleştirilemez. \"Cihaza İndir\" seçeneğini seçin veya başka bir Acklet panosuna gönderin.",
+      "copiedTextBytes": "Kopyalanan metin ({{bytes}} bayt)",
+      "dataLabel": "Pano verisi ({{mime}})",
+      "duplicateFile": "Aynı ad ve boyutta bir dosya zaten var.",
+      "duplicateText": "Bu panoda zaten aynı metin var.",
+      "empty": "Sistem panonuz şu anda boş. Metin, bağlantı veya görsel kopyalayıp Tekrar Oku'ya tıklayın.",
+      "exceedsFileLimit": "200 MB tek dosya sınırını aşıyor.",
+      "imageCopied": "\"{{name}}\" cihaz panonuza kopyalandı.",
+      "imageFormat": "{{ext}} Görseli",
+      "imageLoadFailed": "Görsel verisi panoya kopyalamak için yüklenemedi.",
+      "insecureContext": "Tarayıcı panosu erişimi HTTPS veya localhost gerektirir.",
+      "insecureRead": "Pano okuma HTTPS veya localhost gerektirir.",
+      "insecureWrite": "Cihaz panosuna yazma HTTPS veya localhost gerektirir.",
+      "permissionDenied": "Pano izni reddedildi. Tarayıcı adres çubuğundan pano erişimine izin verin veya doğrudan Ctrl+V / Cmd+V tuşlarına basın.",
+      "plainText": "Düz Metin",
+      "readError": "Sistem panosu okunamadı. Tekrar \"Panoyu Oku\"ya tıklayın veya Ctrl+V / Cmd+V ile yapıştırın.",
+      "textCopied": "Metin cihaz panonuza kopyalandı.",
+      "textEmpty": "Seçilen metin öğesi boş.",
+      "textExceedsLimit": "Metin, 50 MB pano metni sınırını aşıyor.",
+      "unsupportedBrowser": "Doğrudan pano okuma bu tarayıcıda desteklenmiyor. Yine de Ctrl+V / Cmd+V ile doğrudan yapıştırabilirsiniz.",
+      "unsupportedFormat": "\"{{mime}}\" biçimi Çevrimiçi Pano tarafından desteklenmiyor.",
+      "unsupportedImage": "\"{{mime}}\" görsel biçimi desteklenmiyor.",
+      "unsupportedOnly": "Sistem panonuz tarayıcıların burada güvenli bir şekilde sunamayacağı bir biçim içeriyor.",
+      "urlLink": "URL Bağlantısı",
+      "writeImageBlocked": "Tarayıcı bu görseli panoya yazmayı engelledi. Bunun yerine cihazınıza indirmeyi deneyin.",
+      "writeImageUnsupported": "Bu tarayıcı görselleri doğrudan panoya yazmayı desteklemiyor. Bunun yerine görseli indirin.",
+      "writeTextDenied": "Cihaz panonuza metin yazılırken izin reddedildi.",
+      "writeTextUnsupported": "Tarayıcı panoya metin yazmayı desteklemiyor.",
+      "foundSupportedPlural_one": "Cihaz panonuzda şu anda desteklenen {{count}} öğe bulundu.",
+      "foundSupportedPlural_other": "Cihaz panonuzda şu anda desteklenen {{count}} öğe bulundu."
+    },
+    "dialogs": {
+      "cancel": "İptal",
+      "createNew": "Yeni Pano Oluştur",
+      "discardChanges": "Değişiklikleri At",
+      "discardMsg": "Kaydedilmemiş değişikliklerinizi atmak istediğinizden emin misiniz? Metniniz son kaydedilen sürüme dönecektir.",
+      "discardRefresh": "At ve Yenile",
+      "discardRestore": "At ve Geri Yükle",
+      "discardTitle": "Değişiklikleri At",
+      "enterIdMsg": "Devam etmek için lütfen pano kimliğinizi girin:",
+      "enterIdPlaceholder": "ör. 29ypw veya kodum",
+      "enterIdTitle": "Pano Kimliğini Girin",
+      "haveId": "Bir Pano Kimliğim Var",
+      "inputPlaceholder": "Pano kimliği girin...",
+      "insert": "Ekle",
+      "insertLinkMsg": "Köprü için URL girin:",
+      "insertLinkTitle": "Bağlantı Ekle",
+      "keepEditing": "Düzenlemeye Devam Et",
+      "newClipboardConfirm": "Yeni Pano",
+      "newClipboardUnsavedMsg": "Pano metninizde kaydedilmemiş değişiklikler var. Yeni bir pano başlatmadan önce değişikliklerinizi kaydetmek mi yoksa atmak mı istersiniz?",
+      "noClipboardMsg": "Şu anda atanmış bir pano yok. Yeni bir pano ile devam etmek mi istersiniz yoksa zaten bir pano kimliğiniz var mı?",
+      "noClipboardTitle": "Atanmış Pano Yok",
+      "openClipboardUnsavedMsg": "Pano metninizde kaydedilmemiş değişiklikler var. \"{{code}}\" panosunu açmadan önce değişikliklerinizi kaydetmek mi yoksa atmak mı istersiniz?",
+      "openContinue": "Aç ve Devam Et",
+      "refreshUnsavedMsg": "Kaydedilmemiş düzenlemeleriniz var. Sunucudan yenileme bunların üzerine yazacaktır. Önce kaydetmek mi yoksa atıp yenilemek mi istersiniz?",
+      "restoreRevisionMsg": "Kaydedilmemiş düzenlemeleriniz var. #{{num}} sürümünü geri yüklemek bunları silecektir. Önce mevcut metninizi kaydetmek mi yoksa atıp geri yüklemek mi istersiniz?",
+      "saveContinue": "Kaydet ve Devam Et",
+      "saveFirst": "Önce Mevcut Olanı Kaydet",
+      "saveOpen": "Kaydet ve Aç",
+      "saveRefresh": "Kaydet ve Yenile",
+      "startNewMsg": "Yeni bir pano oturumu başlatmak istediğinizden emin misiniz?",
+      "startNewTitle": "Yeni Pano Başlat",
+      "unsavedTitle": "Kaydedilmemiş Değişiklikler"
+    },
+    "editor": {
+      "blockquote": "Alıntı bloğu",
+      "bold": "Kalın",
+      "boldTooltip": "Kalın (Ctrl+B / Cmd+B)",
+      "bulletList": "Madde İşaretli Liste",
+      "charsCount": "{{count}} karakter",
+      "clearFormat": "Biçimi temizle",
+      "codeBlock": "Kod Bloğu",
+      "colors": {
+        "amber": "Kehribar",
+        "blue": "Mavi",
+        "emerald": "Zümrüt",
+        "pink": "Pembe",
+        "purple": "Mor",
+        "red": "Kırmızı",
+        "slate": "Arduvaz",
+        "teal": "Deniz Mavisi"
+      },
+      "divider": "Ayırıcı",
+      "heading1": "Başlık 1",
+      "heading2": "Başlık 2",
+      "heading3": "Başlık 3",
+      "highlight": "Vurgu",
+      "highlights": {
+        "blue": "Mavi Vurgu",
+        "gray": "Gri Vurgu",
+        "green": "Yeşil Vurgu",
+        "orange": "Turuncu Vurgu",
+        "pink": "Pembe Vurgu",
+        "yellow": "Sarı Vurgu"
+      },
+      "hyperlink": "Köprü",
+      "inlineCode": "Satır İçi Kod",
+      "italic": "İtalik",
+      "italicTooltip": "İtalik (Ctrl+I / Cmd+I)",
+      "listsBlocks": "Listeler ve Bloklar",
+      "moreOptions": "Diğer biçimlendirme seçenekleri",
+      "numberedList": "Numaralı Liste",
+      "strikethrough": "Üstü Çizili",
+      "textColor": "Metin Rengi",
+      "textColorTooltip": "Metin Rengi ve Vurgular",
+      "typographyStyle": "Tipografi ve Stil",
+      "underline": "Altı Çizili",
+      "underlineTooltip": "Altı Çizili (Ctrl+U / Cmd+U)",
+      "wordsCount": "{{count}} kelime"
+    },
+    "errors": {
+      "accessRestricted": "Bu pano için erişim kısıtlı veya PIN gerekli.",
+      "codeEmptyConfirm": "\"{{code}}\" kodu boş. Devam etmek için tekrar Aç'a basın veya mevcut bir kod girin.",
+      "codeNotExistConfirm": "\"{{code}}\" kodu mevcut değil. Oluşturmak için tekrar Aç'a basın veya mevcut bir kod girin.",
+      "combinedTextTooLarge": "Birleştirilmiş metin 50 MB sınırını aşıyor.",
+      "creatingArchive": "Arşiv oluşturulurken hata",
+      "enterCode": "Devam etmek için bir pano kodu girin",
+      "fetchItemHttp": "\"{{name}}\" alınamadı (HTTP {{status}}).",
+      "joinIdRange": "Kimlik 3-24 harf, rakam veya tire olmalıdır",
+      "noFilePayload": "Pano öğesinde aktarılabilir dosya verisi yok.",
+      "noPayload": "Aktarılabilir veri yükü döndürülmedi.",
+      "saveImportedTextFailed": "İçe aktarılan metin panoya kaydedilemedi.",
+      "uploadAssemblyFailed": "Son birleştirme başarısız oldu. Sürdürmek için yeniden dene'ye tıklayın.",
+      "uploadInitFailed": "Yükleme başlatılamadı. Sürdürmek için yeniden dene'ye tıklayın.",
+      "uploadInterrupted": "Yükleme kesildi. Devam etmek için sürdür'e tıklayın."
+    },
+    "filesTab": {
+      "activeTag": "Etkin",
+      "addFilesTooltip": "Dosya ekle",
+      "addFromDropbox": "Dropbox'tan ekle",
+      "addFromGoogleDrive": "Google Drive'dan ekle",
+      "addFromOneDrive": "OneDrive'dan ekle",
+      "cardView": "Kart öğe görünümü",
+      "clearSearchAria": "Aramayı temizle",
+      "exportItems": "Pano Öğelerini Dışa Aktar",
+      "fallbackFileName": "dosya",
+      "fallbackImageAlt": "görsel",
+      "filterEllipsis": "Dosyaları filtrele...",
+      "filterFilesTooltip": "Dosyaları filtrele",
+      "filterSortHeading": "Filtrele ve Sırala",
+      "importFromAnother": "Başka Bir Panodan İçe Aktar",
+      "lightbox": {
+        "nextImage": "Sonraki görsel",
+        "prevImage": "Önceki görsel"
+      },
+      "selectionBar": {
+        "export": "Dışa Aktar",
+        "exportTooltip": "Seçili öğeleri cihaza veya başka bir panoya aktar"
+      },
+      "selectItemTooltip": "Öğeyi seç",
+      "sortEllipsis": "Dosyaları sırala...",
+      "sortOptionsTooltip": "Sıralama seçenekleri",
+      "viewFilterOptionsTooltip": "Görünüm ve filtre seçenekleri",
+      "viewHeading": "Görünüm"
+    },
+    "historyDrawer": {
+      "charsShort": "{{count}} karakter",
+      "currentVersion": "Geçerli Sürüm",
+      "linesShort": "{{count}} satır",
+      "loadingVersions": "Sürüm geçmişi yükleniyor...",
+      "removeTooltip": "Geçmişten kaldır",
+      "restoreTooltip": "Bu kayıtlı sürümü geri yükle"
+    },
+    "identity": {
+      "clearJoinAria": "Girişi temizle",
+      "clickToCopyId": "Kimliği kopyalamak için tıklayın",
+      "clipboardIdAria": "Pano Kimliği: {{id}}",
+      "copyId": "Kimliği Kopyala",
+      "editIdAria": "Pano Kimliğini Düzenle",
+      "editIdTooltip": "Pano Kimliğini Düzenle (Özelleştir)",
+      "editPlaceholder": "ör. proje-x",
+      "generating": "oluşturuluyor",
+      "importExportAria": "Panoyu İçe ve Dışa Aktar",
+      "importExportTooltip": "Pano İçe ve Dışa Aktarma",
+      "joinAria": "Katılmak için pano kodunu girin",
+      "mobileIdLabel": "Kimlik:",
+      "newClipboardTooltip": "Yeni bir pano oturumu başlat",
+      "openAnotherTooltip": "Başka bir pano aç",
+      "openClipboardTooltip": "Panoyu aç",
+      "privateTooltip": "Özel mod etkin: Cihaz geçmişine kaydedilmez",
+      "qrAlt": "QR Kodu",
+      "qrModalAlt": "Pano QR kodu",
+      "qrThumbnailAria": "QR Kodu Tara",
+      "qrThumbnailTitle": "Bu QR kodunu mobil kamerayla tarayın",
+      "recentTooltip": "Son kullanılan panolar",
+      "saveCustomId": "Özel kimliği kaydet",
+      "showQrAria": "QR Kodu Göster"
+    },
+    "manager": {
+      "activeCodeTooltip": "Etkin pano kodu",
+      "badgeBlocked": "Engellendi",
+      "badgeDuplicate": "Yinelenen",
+      "badgeUnsupported": "Desteklenmeyen",
+      "binaryExportNote": "İkili dosyalar doğrudan işletim sistemi panosuna yerleştirilemez; İndir veya Panoya Gönder'i kullanın.",
+      "checkBtn": "Kontrol Et",
+      "checkClipboardFailed": "\"{{code}}\" panosu kontrol edilemedi.",
+      "checkingBtn": "Kontrol ediliyor...",
+      "closeAria": "Pano yöneticisini kapat",
+      "confirmOverwriteText": "Mevcut pano metninin üzerine yazmayı onaylıyorum",
+      "confirmReplaceBeforeImport": "İçe aktarmadan önce mevcut pano metninizi değiştirmeyi lütfen onaylayın.",
+      "confirmReplaceBeforeImportReplace": "DEĞİŞTİR ile içe aktarmadan önce mevcut metnin üzerine yazmayı lütfen onaylayın.",
+      "confirmReplaceDestText": "Hedef panodaki mevcut metni değiştirmeyi lütfen onaylayın.",
+      "confirmReplaceShort": "Mevcut metni değiştirmeyi onayla",
+      "confirmReplaceTargetText": "Hedef panodaki mevcut metni değiştirmeyi onayla",
+      "conflictFilesLabel": "Dosyalar:",
+      "conflictHandlingLabel": "Çakışma işleme:",
+      "conflictNeverOverwrite": "Çakışma işleme (asla sessizce üzerine yazmaz):",
+      "conflictTextLabel": "Metin:",
+      "copiedToDeviceTitle": "Cihaz panosuna kopyalandı",
+      "copyToDeviceClipboardBtn": "Cihaz Panosuna Kopyala",
+      "createNewClipboardTab": "Yeni Pano Oluştur",
+      "decryptedPackaged": "Şifresi çözüldü ve paketlendi",
+      "decryptImportFailed": "Şifreli metnin şifresi çözülemedi veya içe aktarılamadı.",
+      "decryptNamedFailed": "\"{{name}}\" şifresi çözülemedi.",
+      "destClipboardIdPlaceholder": "Hedef pano kimliği...",
+      "destDeviceClipboardDesc": "1 metin notunu veya PNG'ye dönüştürülmüş 1 görseli doğrudan kopyala",
+      "destDeviceClipboardTitle": "Cihaz Panosu",
+      "destDeviceDownloadDesc": "Tek dosyayı veya paketlenmiş ZIP arşivini indir",
+      "destDeviceDownloadTitle": "Cihaza İndir",
+      "destPinPlaceholder": "Hedef PIN",
+      "destRemoteDesc": "Başka bir Acklet panosuna güvenle gönder",
+      "destRemoteTitle": "Başka Bir Pano",
+      "detectedContentCount": "Algılanan İçerik ({{count}})",
+      "deviceClipboardSingleOnly": "Cihaz panoları tek seferde bir öğe kabul eder. Tek bir metin notu veya görsel seçin ya da ZIP arşivi için \"Cihaza İndir\"i kullanın.",
+      "deviceImportedTitle": "Cihaz panosu içe aktarıldı",
+      "deviceOnlyDesc": "Tarayıcı izinleri yalnızca panonuza o anda kopyalanmış içeriği gösterir (sistem pano geçmişine erişilemez).",
+      "deviceOnlyTitle": "Yalnızca Geçerli Cihaz Panosu",
+      "devicePromptDefault": "Şu anda kopyalanmış pano öğenizi incelemek için \"Cihaz Panosunu Oku\"ya tıklayın.",
+      "downloadedNamedSummary": "\"{{name}}\" cihazınıza indirildi.",
+      "downloadedTextItem": "Metin dosyası olarak indirildi",
+      "downloadedTextSummary": "Pano metni .txt olarak indirildi.",
+      "downloadedToDeviceStatus": "Cihaza indirildi",
+      "downloadFailedRetry": "İndirme başarısız oldu. Başarısız öğeleri yeniden deneyebilirsiniz.",
+      "downloadingFile": "Dosya indiriliyor...",
+      "downloadSelectedBtn": "Seçilenleri İndir",
+      "e2eeBadge": "E2EE",
+      "e2eePassphrasePlaceholder": "İsteğe bağlı E2EE parolası",
+      "encryptedBadge": "Şifreli",
+      "enterDestinationPin": "İçine aktarmak için hedef pano PIN'ini girin.",
+      "err401": "Oturum süresi dolmuş veya PIN geçersiz. Yeniden doğrulayın veya PIN'i kontrol edin.",
+      "err403": "Bu özel panoya erişme izniniz yok.",
+      "err404": "Pano veya öğe silinmiş ya da mevcut değil.",
+      "err409": "Çakışma algılandı. Mevcut veriler güvenle korundu.",
+      "err410": "Bu panonun süresi doldu.",
+      "err413": "Dosya boyutu veya 500 MB pano kotası aşıldığı için aktarım reddedildi.",
+      "err429": "Kısa sürede çok fazla istek gönderildi. Lütfen birkaç saniye bekleyip yeniden deneyin.",
+      "errNetwork": "Ağ bağlantısı kesildi. Sunucunun erişilebilir olduğunu doğrulayın ve yeniden deneyin.",
+      "errTimeout": "İstek zaman aşımına uğradı. Bağlantınızı kontrol edip yeniden deneyin.",
+      "errTitleDenied": "Pano izni reddedildi",
+      "errTitleEmpty": "Cihaz panosu boş",
+      "errTitleFailed": "Pano okuma başarısız oldu",
+      "errTitleInsecure": "Güvenli HTTPS kaynağı gerekli",
+      "errTitleUnsupported": "Doğrudan pano okuma kullanılamıyor",
+      "exceedsDestQuota": "Seçili öğeler hedef panonun kalan depolama kotasını aşıyor.",
+      "exceedsRemainingQuota": "Seçili öğeler kalan {{mb}} MB pano kotanızı aşıyor.",
+      "executableBlocked": "Çalıştırılabilir uzantı \".{{ext}}\" engellendi.",
+      "existingClipboardTab": "Mevcut Pano",
+      "expiresAt": "Bitiş: {{date}}",
+      "exportedToTitle": "#{{code}} içine aktarıldı",
+      "exportingBtn": "Dışa aktarılıyor...",
+      "failedPartRetry": ", {{count}} başarısız (başarısız öğeleri yeniden deneyebilirsiniz)",
+      "fileContentDownloadFailed": "Dosya içeriği indirilemedi.",
+      "fileExceeds200Mb": "Dosya 200 MB sınırını aşıyor.",
+      "fileExceedsLimit": "Dosya 200 MB boyut sınırını aşıyor.",
+      "freeQuota": "{{size}} boş",
+      "identicalTextExists": "Bu panoda zaten aynı metin var.",
+      "ifTextExistsIn": "#{{code}} içinde metin zaten varsa:",
+      "imageCouldNotLoad": "Görsel yüklenemedi.",
+      "importedItem": "\"{{name}}\" içe aktarıldı.",
+      "importFailedRetry": "İçe aktarma başarısız; hazır olduğunuzda yeniden deneyin.",
+      "importSelectedCount": "Seçilenleri İçe Aktar ({{count}})",
+      "importSourcesAria": "İçe aktarma kaynakları",
+      "includedInZip": "ZIP indirmesine dahil edildi",
+      "inspectorItemsCount": "Öğeler: {{count}}",
+      "inspectorSize": "Boyut: {{size}}",
+      "inspectorStatusPrefix": "Durum:",
+      "inspectorTitle": "Pano #{{code}}",
+      "itemTypeNotWritableToDevice": "Bu öğe türü doğrudan cihaz panosuna yazılamaz.",
+      "kindFile": "DOSYA",
+      "kindImage": "GÖRSEL",
+      "kindLink": "BAĞLANTI",
+      "kindText": "METİN",
+      "loadContentsBtn": "İçeriği Yükle",
+      "loadContentsFailed": "\"{{code}}\" için içerik yüklenemedi.",
+      "loadingBtn": "Yükleniyor...",
+      "lookupDestinationFailed": "Hedef pano araması başarısız oldu.",
+      "matchesExistingFile": "Mevcut \"{{name}}\" dosyasıyla eşleşiyor.",
+      "metaDisconnected": "Bu harici pano bağlantısı şu anda kullanılamıyor.",
+      "metaExpired": "Bu panonun süresi doldu ve artık kullanılamıyor.",
+      "metaNotFound": "Bu pano silindi veya mevcut değil.",
+      "metaPinRequired": "Kilidi açmak ve içeriğini yüklemek için yukarıya pano PIN'ini girin.",
+      "metaUnauthorized": "Bu pano özeldir. Sahip Acklet hesabıyla oturum açın veya bir sahip belirteci sağlayın.",
+      "modeAria": "Yönetici modu",
+      "newCodeParenPrefix": "(Yeni kod:",
+      "noExportTargetFound": "\"{{query}}\" ile eşleşen pano bulunamadı. Yepyeni bir koda aktarmak için \"Yeni Oluştur\"a geçin.",
+      "noneBtn": "Yok",
+      "noRecentDesc": "Normal modda oluşturduğunuz veya ziyaret ettiğiniz panolar hızlı isteğe bağlı içe aktarma için burada görünür.",
+      "noRecentTitle": "Kaydedilmiş başka son pano yok",
+      "noSearchMetadata": "\"{{query}}\" için pano meta verisi bulunamadı.",
+      "nothingToExportDesc": "Önce bu panoya metin, görsel veya dosya ekleyin.",
+      "nothingToExportTitle": "Henüz dışa aktarılacak bir şey yok",
+      "optionalCustomCodePlaceholder": "İsteğe bağlı özel kod (boş = rastgele)",
+      "ownerName": "Sahip: {{name}}",
+      "packagingArchive": "Arşiv paketleniyor...",
+      "partialExportTitle": "Kısmi dışa aktarma tamamlandı",
+      "partialImportTitle": "Kısmi pano içe aktarması",
+      "partialRemoteImportTitle": "Kısmi uzak içe aktarma",
+      "pinProtectedInspect": "Bu pano bir PIN ile korunmaktadır. İçeriğini incelemek için PIN'i girin.",
+      "policyAppend": "Sona ekle",
+      "policyKeepBoth": "İkisini de koru (Yeniden adlandır)",
+      "policyReplace": "Değiştir",
+      "policyReplaceConfirmOpt": "Değiştir (onay iste)",
+      "policySkip": "Atla",
+      "policySkipDuplicates": "Yinelenenleri atla",
+      "policySkipIfPresent": "Varsa atla",
+      "preparingPayload": "Pano yükü hazırlanıyor...",
+      "privateClipboard": "Özel pano",
+      "readAgainBtn": "Tekrar Oku",
+      "readDeviceBtn": "Cihaz Panosunu Oku",
+      "readDeviceReadyDesc": "Bu cihazda kopyalanan metin, bağlantı veya görselleri incelemek ve seçerek içe aktarmak için yukarıdaki \"Cihaz Panosunu Oku\"ya tıklayın.",
+      "readingBtn": "Okunuyor...",
+      "readingDevice": "Cihaz panonuzdan geçerli öğe okunuyor...",
+      "readyTitle": "Siz hazır olduğunuzda hazır",
+      "recentHint": "Yerel geçmişten daha önce açılan panolar gösteriliyor. Arka planda hiçbir şey önceden getirilmez — isteğe bağlı yüklemek için herhangi bir pano kimliğine tıklayın.",
+      "recentLabel": "Son kullanılan:",
+      "reEncryptingText": "Metin yeniden şifreleniyor...",
+      "reloadContentsBtn": "İçeriği Yeniden Yükle",
+      "remainingStorageTooltip": "Kalan pano depolaması",
+      "remoteEmptyDesc": "#{{code}} içinde içe aktarılabilir metin notu, görsel veya dosya bulunamadı.",
+      "remoteEmptyTitle": "Uzak pano boş",
+      "remoteExportFailed": "Hedef panoya aktarma başarısız oldu.",
+      "remoteExportSummary": "#{{code}} panosuna gönderildi: {{ok}} aktarıldı, {{skip}} atlandı, {{fail}} başarısız.",
+      "remoteImportCompleteTitle": "Uzak içe aktarma tamamlandı",
+      "remoteImportSummary": "{{ok}} içe aktarıldı, {{skip}} atlandı, {{fail}} başarısız.",
+      "remoteTransferFailed": "Uzak aktarım başarısız oldu. Başarısız öğeleri yeniden deneyebilirsiniz.",
+      "removeFromRecentAria": "Son kullanılanlar listesinden kaldır",
+      "requestingAccess": "Geçerli içerik için tarayıcı pano erişimi isteniyor...",
+      "retryFailedCount": "Başarısızları Yeniden Dene ({{count}})",
+      "roomPinPlaceholder": "Oda PIN'i",
+      "sameExportTarget": "Kaynak ve hedef pano aynı olamaz.",
+      "sameSourceTargetError": "Bu şu anda açık olan panodur. İçe aktarmak için farklı bir pano kimliği girin.",
+      "saveBeforeExporting": "Başka bir panoya aktarmadan önce lütfen mevcut pano içeriğinizi kaydedin.",
+      "searchFailed": "Panolar şu anda aranamadı.",
+      "searchingBtn": "Aranıyor...",
+      "searchMetadataBtn": "Meta Verileri Ara",
+      "searchMetadataHint": "Arama yalnızca pano meta verilerini getirir. Siz açıkça yüklemeyi seçmedikçe içerikler asla eşitlenmez.",
+      "searchPlaceholder": "Pano kimliği veya kodu girin (ör. ab12c)",
+      "selectAllSupported": "Desteklenen tümünü seç",
+      "selectDestinationFirst": "Önce bir hedef pano arayın ve seçin.",
+      "selectedSize": "{{size}} seçildi",
+      "selectOneExport": "Dışa aktarmak için en az bir öğe seçin.",
+      "sendingToDest": "Hedef panoya gönderiliyor...",
+      "sendToDestinationBtn": "Hedefe Gönder",
+      "sharedByCode": "Kodla paylaşıldı",
+      "skippedDuplicateFile": "\"{{name}}\" ile eşleşen yinelenen dosya atlandı.",
+      "skippedDuplicateName": "Yinelenen \"{{name}}\" atlandı.",
+      "skippedExistingText": "Pano metni zaten mevcut olduğu için atlandı.",
+      "skippedPart": ", {{count}} atlandı",
+      "sourceDevice": "Cihaz Panosu",
+      "sourceEmpty": "Boş",
+      "sourceFiles": "Dosyalar",
+      "sourceMixed": "Karışık",
+      "sourceRecent": "Son Kullanılanlar",
+      "sourceSearch": "Başka Bir Pano Ara",
+      "sourceText": "Metin",
+      "statusActive": "Etkin",
+      "statusDisconnected": "Bağlantı Kesildi",
+      "statusExpired": "Süresi doldu",
+      "statusFailed": "Başarısız",
+      "statusImported": "İçe Aktarıldı",
+      "statusImporting": "İçe aktarılıyor...",
+      "statusNotFound": "Bulunamadı",
+      "statusPinRequired": "PIN Gerekli",
+      "statusSkipped": "Atlandı",
+      "statusUnauthorized": "Yetkisiz",
+      "step1SelectItems": "1. Öğeleri Seç ({{selected}} / {{total}})",
+      "step2ChooseDest": "2. Hedef Seç",
+      "tabExport": "Dışa Aktar",
+      "tabImport": "İçe Aktar",
+      "targetCodeHeading": "Hedef #{{code}}",
+      "textContentName": "Pano Metin İçeriği",
+      "textExceeds50Mb": "Metin 50 MB sınırını aşıyor.",
+      "textImportedSaved": "Metin içe aktarıldı ve kaydedildi.",
+      "textNoteName": "Pano Metin Notu",
+      "title": "Pano İçe ve Dışa Aktarma",
+      "transferInProgressSubtitle": "Lütfen etkin öğenin tamamlanmasını bekleyin.",
+      "transferInProgressTitle": "Aktarım sürüyor",
+      "transferringCas": "CAS üzerinden aktarılıyor...",
+      "tryReadingAgain": "Tekrar Okumayı Dene",
+      "unavailableDeviceClipboard": "Doğrudan işletim sistemi panosuna kopyalama için kullanılamıyor (İndir veya Başka Bir Pano kullanın)",
+      "validatingUploading": "Doğrulanıyor ve yükleniyor...",
+      "verifyClipboardFailed": "\"{{code}}\" panosu doğrulanamadı.",
+      "visibilityPrivateSignedIn": "Özel (Yalnızca Oturum Açmış Sahip)",
+      "writeDeviceFailed": "Cihaz panonuza yazılamadı.",
+      "wrongPassphrase": "Farklı bir parolayla şifrelenmiş. Yukarıya E2EE anahtarını girin ve yeniden yükleyin.",
+      "importedCountPlural_one": "{{count}} öğe içe aktarıldı",
+      "importedCountPlural_other": "{{count}} öğe içe aktarıldı",
+      "itemsWithSizePlural_one": "{{count}} öğe ({{size}})",
+      "itemsWithSizePlural_other": "{{count}} öğe ({{size}})",
+      "savedItemsPlural_one": "{{count}} kayıtlı öğe",
+      "savedItemsPlural_other": "{{count}} kayıtlı öğe",
+      "downloadedZipPlural_one": "{{count}} öğeli ZIP arşivi indirildi.",
+      "downloadedZipPlural_other": "{{count}} öğeli ZIP arşivi indirildi.",
+      "downloadedDecryptedZipPlural_one": "{{count}} öğeli şifresi çözülmüş ZIP indirildi.",
+      "downloadedDecryptedZipPlural_other": "{{count}} öğeli şifresi çözülmüş ZIP indirildi."
+    },
+    "relative": {
+      "justNow": "az önce"
+    },
+    "settingsModal": {
+      "accessDesc": "#{{code}} için isteğe bağlı başlık, görünürlük kapsamı veya erişim PIN'i ayarlayın.",
+      "accessForbidden": "Görünürlüğü veya PIN'i değiştirmek için oturum açın veya sahip oturumunu kullanın.",
+      "accessSaved": "Pano erişim ayarları kaydedildi.",
+      "accessTitle": "Pano Erişimi ve Sahiplik",
+      "accessUpdateFailed": "Pano ayarları güncellenemedi.",
+      "clearPin": "PIN'i Temizle",
+      "pinPlaceholder": "Yeni PIN (isteğe bağlı)",
+      "retention10Days": "10 Gün",
+      "retention20Days": "20 Gün",
+      "retention7Days": "7 Gün",
+      "retentionDesc": "Süresi dolan pano içeriklerini ve dosyalarını otomatik olarak temizle.",
+      "retentionTitle": "Otomatik Silme Süresi",
+      "saveAccess": "Erişimi Kaydet",
+      "titlePlaceholder": "İsteğe bağlı pano başlığı",
+      "visibilityPrivate": "Özel (Yalnızca Sahip)",
+      "visibilityPublic": "Kod ile Herkese Açık"
+    },
+    "switching": {
+      "openingPrefix": "Pano açılıyor",
+      "title": "Panoya Bağlanılıyor"
+    },
+    "textTab": {
+      "clearAria": "Metni temizle",
+      "clearTooltip": "Metni temizle (geri almalı)",
+      "copiedExclaim": "Kopyalandı!",
+      "copyAllAria": "Tüm metni kopyala",
+      "copyAllTooltip": "Tüm metni panoya kopyala",
+      "discard": "At",
+      "discardTooltip": "Kaydedilmemiş değişiklikleri at ve son kaydedilen sürüme dön",
+      "importExportAria": "Panoyu içe veya dışa aktar",
+      "importExportLabel": "İçe / Dışa Aktar",
+      "importExportTooltip": "Pano içeriğini içe veya dışa aktar",
+      "localEditsBadge": "Yerel Düzenlemeleriniz (Kaydedilmemiş)",
+      "refreshTooltip": "Sunucudan yenile",
+      "revisions": "Sürümler",
+      "revisionsAria": "Sürümleri görüntüle",
+      "revisionsTooltip": "Sürüm geçmişini görüntüle ve geçmiş değişiklikleri geri yükle",
+      "saveChangesAria": "Değişiklikleri kaydet",
+      "saveChangesTooltip": "Değişiklikleri kaydet",
+      "saveFailedRetryTooltip": "Kaydetme başarısız: yeniden denemek için tıklayın",
+      "serverVersionBadge": "Sunucu Onaylı Sürüm",
+      "wrap": "Kaydır",
+      "wrapDisabledTooltip": "Sözcük kaydırma devre dışı (etkinleştirmek için tıklayın)",
+      "wrapEnabledTooltip": "Sözcük kaydırma etkin (devre dışı bırakmak için tıklayın)",
+      "wrapToggleAria": "Sözcük kaydırmayı aç/kapat"
+    },
+    "toasts": {
+      "changesDiscarded": "Değişiklikler atıldı",
+      "fileUploaded": "Dosya başarıyla yüklendi",
+      "folderEmpty": "\"{{name}}\" klasörü boş",
+      "idTaken": "\"{{id}}\" pano kimliği zaten alınmış. Benzersiz bir tane seçin.",
+      "idUpdated": "Pano kimliği \"{{id}}\" olarak güncellendi",
+      "idUpdateFailed": "Pano kimliği güncellenemedi",
+      "invalidIdRange": "Kimlik 3-16 harf, rakam veya tire olmalıdır",
+      "pasteDirectHint": "Metni doğrudan yapıştırmak için Ctrl+V / Cmd+V kullanın.",
+      "pastedText": "Panodan metin yapıştırıldı",
+      "pasteShortcutHint": "Bu panoya yapıştırmak için Ctrl+V veya Cmd+V tuşlarına basın.",
+      "removedHistory": "\"{{code}}\" geçmişten kaldırıldı",
+      "renamedByDevice": "Pano başka bir cihaz tarafından \"{{code}}\" olarak yeniden adlandırıldı",
+      "renameDenied": "Bu panoyu yeniden adlandırma izni reddedildi",
+      "reselectUpload": "Yüklemeyi sürdürmek için lütfen dosyayı yeniden seçin",
+      "restoreFailed": "Sürüm geri yüklenemedi",
+      "systemEmpty": "Sistem panosu boş",
+      "undo": "Geri Al",
+      "updatedToServer": "Sunucu sürümüne güncellendi",
+      "zipFailed": "\"{{name}}\" klasörü sıkıştırılamadı: {{error}}",
+      "zippingFolderPlural_one": "\"{{name}}\" klasörü zip'e dönüştürülüyor ({{count}} dosya)...",
+      "zippingFolderPlural_other": "\"{{name}}\" klasörü zip'e dönüştürülüyor ({{count}} dosya)...",
+      "itemsDeletedPlural_one": "{{count}} öğe silindi",
+      "itemsDeletedPlural_other": "{{count}} öğe silindi"
+    },
+    "upload": {
+      "interrupted": "Kesildi",
+      "resume": "Sürdür",
+      "resumeTooltip": "Yüklemeyi Sürdür"
+    }
+  },
+  "timezone": {
+    "announce": {
+      "addedClock": "{{city}} Dünya Saatine eklendi.",
+      "addedTarget": "{{city}} hedef saat dilimlerine eklendi.",
+      "applied": "Uygulandı: {{summary}}",
+      "copiedAll": "{{count}} dönüştürülmüş saat panoya kopyalandı.",
+      "copiedLink": "Paylaşılabilir bağlantı panoya kopyalandı.",
+      "copiedZone": "{{city}} saati panoya kopyalandı.",
+      "removedClock": "{{city}} Dünya Saatinden kaldırıldı.",
+      "removedZone": "{{city}} kaldırıldı.",
+      "resetNow": "Tarih ve saat şimdiki ana sıfırlandı.",
+      "swappedZones": "{{date}} korunarak {{from}} ve {{to}} yer değiştirildi."
+    },
+    "common": {
+      "addZone": "Saat dilimi ekle",
+      "clear": "Temizle",
+      "copied": "Kopyalandı",
+      "copy": "Kopyala",
+      "date": "Tarih",
+      "dst": "DST",
+      "dstActive": "Yaz Saati Uygulaması etkin",
+      "removeCity": "{{city}} kaldır",
+      "time": "Saat",
+      "yourZone": "Saat diliminiz",
+      "durH": "{{hours}} sa",
+      "durHm": "{{hours}} sa {{mins}} dk",
+      "durM": "{{mins}} dk",
+      "offsetH": "{{sign}}{{hours}} sa",
+      "offsetHm": "{{sign}}{{hours}} sa {{mins}} dk",
+      "offsetM": "{{sign}}{{mins}} dk"
+    },
+    "convert": {
+      "addTargetToSwap": "Değiştirmek için bir hedef saat dilimi ekleyin",
+      "addTokyo": "Tokyo'yu Ekle",
+      "addZoneAria": "Hedef saat dilimi ekle",
+      "addZoneTooltip": "Başka bir hedef saat dilimi ekle",
+      "clearQuickInput": "Hızlı girişi temizle",
+      "clearTooltip": "Tarih ve saat girişlerini temizle",
+      "convertedCardAria": "{{city}} dönüştürülmüş saati",
+      "copiedAll": "Tümü kopyalandı",
+      "copyAll": "Tümünü kopyala",
+      "copyAllTooltip": "Dönüştürülen tüm saatleri kopyala",
+      "copyFormattedTooltip": "Biçimlendirilmiş saati kopyala",
+      "copyResultAria": "{{city}} sonucunu kopyala",
+      "dstActiveSelectedDate": "Seçilen tarihte Yaz Saati Uygulaması etkin",
+      "dstNoticeTitle": "DST geçiş bildirimi",
+      "enterValidPrompt": "Dönüştürülen sonuçları görmek için geçerli bir kaynak tarih ve saat girin.",
+      "from": "Kaynak",
+      "fromSourceLabel": "Kaynaktan fark: {{diff}}",
+      "fromYouLabel": "Sizden fark: {{diff}}",
+      "hint": "Otomatik DST ile birden çok IANA saat dilimine dönüştürmek için bir kaynak tarih, saat ve saat dilimi seçin.",
+      "invalidInputTitle": "Geçersiz giriş",
+      "liveLabel": "Canlı: {{time}}",
+      "liveNow": "Şu an canlı",
+      "noTargetsDesc": "Dönüştürülmüş saati görmek için bir şehir veya IANA saat dilimi ekleyin.",
+      "noTargetsTitle": "Hedef saat dilimi yok",
+      "parse": "Ayrıştır",
+      "parseTooltip": "İfadeyi tarih, saat ve saat dilimine ayrıştır",
+      "quickInputAria": "Doğal dil saat ifadesi",
+      "quickInputPlaceholder": "Hızlı giriş: ör. 3pm tomorrow in Tokyo veya 10:30 am IST to London",
+      "shortcutsShort": "Kısayollar: 1–3 · S · N · T · L",
+      "shortcutsTooltip": "Klavye kısayolları: 1–3 sekmeleri değiştirir, S saat dilimlerini takas eder, N şimdiki saati ayarlar, T 12s/24s değiştirir, L bağlantıyı kopyalar",
+      "sourceDateAria": "Kaynak tarih",
+      "sourceTimeAria": "Kaynak saat",
+      "sourceZoneLabel": "Kaynak saat dilimi",
+      "sourceZoneTooltip": "Kaynak saat dilimini ara ve değiştir",
+      "swap": "Değiştir",
+      "swapCityTooltip": "{{city}} ile kaynağı değiştir",
+      "swapTooltip": "Kaynak ve ilk hedef saat dilimini değiştir",
+      "to": "Hedef",
+      "useCurrentTime": "Şimdiki saati kullan",
+      "useCurrentTimeTooltip": "Tarih ve saati {{city}} için şu ana ayarla",
+      "daysMinus": "-{{count}}g",
+      "daysPlus": "+{{count}}g",
+      "nextDay": "Sonraki gün",
+      "prevDay": "Önceki gün",
+      "sameAsSource": "Kaynakla aynı",
+      "sameDay": "Aynı gün"
+    },
+    "errors": {
+      "dateFormat": "Tarih YYYY-MM-DD biçiminde olmalıdır.",
+      "dateNotExist": "{{date}} takvim tarihi mevcut değil.",
+      "dateRange": "Tarih geçerli takvim aralığının dışında.",
+      "dstRepeated": "{{time}} saati {{city}} konumunda iki kez gerçekleşir (DST geri alma: {{firstAbbr}} / {{secondAbbr}}). İlk gerçekleşme gösteriliyor ({{firstAbbr}}).",
+      "dstSkipped": "{{time}} saati {{city}} konumunda mevcut değil (saatler {{gapMinutes}} dk ileri alınır). {{adjusted}} {{abbr}} olarak ayarlandı.",
+      "enterMeetingDate": "Geçerli bir toplantı tarihi girin.",
+      "enterValidDate": "Geçerli bir tarih girin (YYYY-MM-DD).",
+      "enterValidTime": "Geçerli bir saat girin (HH:MM).",
+      "invalidDateTime": "Geçersiz tarih veya saat.",
+      "nlEmpty": "\"3pm tomorrow in Tokyo\" gibi bir ifade yazın.",
+      "nlIncludeTime": "\"3pm\", \"10:30 am\", \"15:00\" veya \"noon\" gibi bir saat ekleyin.",
+      "nlRange12h": "Saat geçerli 12 saatlik aralığın dışında.",
+      "nlRange24h": "Saat geçerli 24 saatlik aralığın dışında.",
+      "nlUnknownPhrase": "\"{{phrase}}\" anlaşılamadı. \"3pm tomorrow in Tokyo\" ifadesini deneyin.",
+      "nlZoneNotFound": "\"{{zone}}\" saat dilimi bulunamadı.",
+      "parseFailed": "İfade ayrıştırılamadı.",
+      "timeFormat": "Saat HH:MM biçiminde olmalıdır.",
+      "timeRange": "Saat 00:00 ile 23:59 arasında olmalıdır.",
+      "unknownBaseZone": "Bilinmeyen temel saat dilimi: \"{{zone}}\".",
+      "unknownZone": "Bilinmeyen saat dilimi: \"{{zone}}\"."
+    },
+    "header": {
+      "format12hTooltip": "12 saatlik düzen (Kısayol: T)",
+      "format24hTooltip": "24 saatlik düzen (Kısayol: T)",
+      "localTooltip": "Algılanan sistem saat diliminiz: {{zone}}",
+      "timeFormatAria": "Saat biçimi",
+      "youLabel": "Siz: {{city}}"
+    },
+    "planner": {
+      "addZoneAria": "Katılımcı saat dilimi ekle",
+      "addZoneTooltip": "Bir katılımcı saat dilimi ekle",
+      "availableSlots": "Uygun ortak zaman aralıkları",
+      "bestOverlap": "En iyi çakışma",
+      "bestOverlapRegionAria": "En iyi ortak toplantı aralığı",
+      "bestPartial": "En iyi kısmi eşleşme: {{range}} ({{city}}) aralığında {{total}} bölgeden {{available}} tanesi uygun.",
+      "copyBestTooltip": "En iyi toplantı aralığı özetini kopyala",
+      "copySlotAria": "{{range}} aralığını kopyala",
+      "copySlotTooltip": "Aralık saatlerini kopyala",
+      "currentTime": "Şimdiki saat",
+      "emptyDesc": "Çalışma saatlerini karşılaştırmak için en az iki saat dilimi ekleyin.",
+      "emptyTitle": "Planlayıcıda saat dilimi yok",
+      "end": "Bitiş",
+      "endHourAria": "{{city}} bitiş saati",
+      "exportBestAria": "En iyi toplantı aralığını .ics takvim dosyası olarak dışa aktar",
+      "exportBestTooltip": "Bu toplantı aralığını .ics takvim dosyası olarak dışa aktar",
+      "exportIcs": ".ics Dışa Aktar",
+      "exportIcsAria": "{{range}} aralığını .ics olarak dışa aktar",
+      "exportIcsTooltip": "Aralığı .ics takvim dosyası olarak dışa aktar",
+      "hint": "Ortak toplantı saatlerini vurgulamak için her saat diliminin çalışma saatlerini belirleyin.",
+      "icsCopyHeader": "Toplantı Aralığı ({{date}} · {{duration}})",
+      "icsTitle": "Ekip Toplantısı (Acklet Saat Dilimi Planlayıcı)",
+      "invalidDateTitle": "Geçersiz toplantı tarihi",
+      "legendAria": "Zaman çizelgesi göstergesi",
+      "loadSampleTeam": "Örnek ekibi yükle (NY, Londra, Berlin)",
+      "longest": "En uzun",
+      "meetingDateAria": "Toplantı tarihi",
+      "needMoreDesc": "Ortak toplantı saatlerini bulmak için en az iki saat dilimi seçin.",
+      "needMoreTitle": "Bir saat dilimi daha ekle",
+      "noOverlapTitle": "Ortak zaman bulunamadı. Daha geniş saatler veya daha az bölge deneyin.",
+      "overlap": "Ortak zaman",
+      "overlapTip": "Ortak zaman ({{city}}): {{start}} – {{end}} ({{duration}})",
+      "start": "Başlangıç",
+      "startHourAria": "{{city}} başlangıç saati",
+      "timelineTitle": "24 saatlik ortak zaman çizelgesi ({{city}})",
+      "timelineZone": "Zaman çizelgesi saat dilimi",
+      "timelineZoneAria": "Zaman çizelgesi referans saat dilimi",
+      "workingHours": "Çalışma saatleri",
+      "zoneLabel": "Saat Dilimi"
+    },
+    "tabs": {
+      "convert": "Dönüştür",
+      "convertTooltip": "Saat dilimleri arasında tarih ve saat dönüştür",
+      "meetingPlanner": "Toplantı Planlayıcı",
+      "meetingPlannerTooltip": "Saat dilimleri arasında ortak toplantı saatlerini bul",
+      "viewsAria": "Saat dilimi görünümleri",
+      "worldClock": "Dünya Saati",
+      "worldClockTooltip": "Gündüz/gece göstergeli canlı dünya saatleri"
+    },
+    "worldClock": {
+      "addClock": "Saat ekle",
+      "addClockTooltip": "Bir şehir veya IANA saat dilimi ekle",
+      "addZoneAria": "Dünya Saatine dilim ekle",
+      "addZoneTooltip": "Dünya Saatine bir şehir veya IANA dilimi ekle",
+      "cardAria": "{{city}} canlı saati",
+      "currentLocalTime": "Geçerli yerel saat ({{time}})",
+      "day": "Gündüz",
+      "daylight24h": "24 saat gündüz",
+      "daylightSr": "Gün ışığı ilerlemesi: Gün doğumu {{sunrise}}, Gün batımı {{sunset}}",
+      "daytimeTooltip": "Gündüz (yerel saat 06:00–17:59)",
+      "emptyDesc": "Canlı yerel saatini takip etmek için bir saat dilimi ekleyin.",
+      "emptyTitle": "Henüz saat eklenmedi",
+      "hint": "Kayıtlı saat dilimlerinizdeki canlı yerel saati, gündüz/gece durumunu ve UTC farklarını takip edin.",
+      "midnightSun": "Gece yarısı güneşi",
+      "moveEarlier": "{{city}} saatini geri al",
+      "moveLater": "{{city}} saatini ileri al",
+      "night": "Gece",
+      "nighttimeTooltip": "Gece (yerel saat 18:00–05:59)",
+      "noSunset": "Gün batımı yok",
+      "polarNight": "Kutup gecesi",
+      "sunriseLabel": "Gün doğumu {{time}}",
+      "sunsetLabel": "Gün batımı {{time}}"
+    },
+    "picker": {
+      "addDefault": "Ekle",
+      "noMatchingOptions": "Eşleşen seçenek yok",
+      "resetSearch": "Aramayı sıfırla",
+      "searchDefault": "Ara...",
+      "searchPlaceholder": "Şehir, saat dilimi veya kod (ör. Tokyo, IST)...",
+      "selectDefault": "Seç..."
+    }
+  },
+  "tools": {
+    "timezone-converter": {
+      "name": "Saat Dilimi Dönüştürücü",
+      "shortDescription": "DST farkındalığı ve canlı yerel saatlerle IANA saat dilimleri arasında tarih ve saatleri dönüştürün.",
+      "hubDescription": "DST ve canlı saatlerle IANA saat dilimleri arasında saat dönüştürün.",
+      "description": "Manuel fark hesabı yapmadan küresel IANA saat dilimleri arasında tarih ve saat dönüştürün. Şehir, saat dilimi adı veya kısaltmayla arayın, birden çok hedefi aynı anda karşılaştırın, 12s/24s biçimleri arasında geçiş yapın ve DST geçişlerini, tarih değiştirme çizgilerini ve yarım/45 dakikalık dilimleri güvenle yönetin.",
+      "about": "Saat Dilimi Dönüştürücü, doğru Yaz Saati Uygulaması (DST) yönetimi, çoklu dilim karşılaştırmaları ve canlı yerel saatlerle küresel IANA saat dilimleri arasında herhangi bir tarih ve saati dönüştürmenizi sağlar — tarayıcınızda %100 yerel olarak hesaplanır.",
+      "features": [
+        "Şehirleri, dilim kimliklerini ve kısaltmaları destekleyen aranabilir IANA saat dilimi seçici",
+        "Tek bir kaynak tarih ve saati aynı anda birden fazla hedef dilime dönüştürün",
+        "Tarihi koruyarak kaynak ve hedef saat dilimleri arasında tek tıkla yer değiştirme",
+        "Otomatik Yaz Saati Uygulaması (DST) yönetimi ve geçiş algılama",
+        "12 saat ve 24 saat görüntüleme biçimi değiştirici",
+        "Canlı yerel saat göstergesi ve kendi saat diliminizle olan fark"
+      ],
+      "howTo": [
+        "Kaynak saat diliminizi, tarihinizi ve saatinizi seçin.",
+        "Karşılaştırmak için bir veya daha fazla hedef saat dilimi ekleyin.",
+        "Dönüştürülmüş saatleri, UTC farklarını, gün değişikliklerini ve yerel diliminizle farkını inceleyin.",
+        "Dönüştürülmüş herhangi bir sonucu tek tıkla panonuza kopyalayın."
+      ],
+      "faqs": [
+        {
+          "id": "faq-dst",
+          "question": "Yaz Saati Uygulaması (DST) nasıl çalışır?",
+          "answer": "Tüm dönüşümler, tam tarih ve saati tarayıcının IANA saat dilimi veritabanına göre değerlendirir; DST geçişleri için farkları otomatik ayarlar ve atlanan ya da tekrarlanan saatleri işaretler."
+        },
+        {
+          "id": "faq-privacy",
+          "question": "Bu araç herhangi bir sunucuya veri gönderiyor mu?",
+          "answer": "Hayır. Her saat dilimi araması ve dönüşümü yerel olarak tarayıcınızın belleğinde çalışır."
+        }
+      ]
+    },
+    "clipboard": {
+      "name": "Çevrimiçi Pano",
+      "shortDescription": "5 haneli bir kodla iki cihaz arasında metin, bağlantı, görsel ve dosya paylaşın.",
+      "hubDescription": "5 haneli bir kodla cihazlar arasında metin, bağlantı, görsel ve dosya paylaşın.",
+      "description": "Çevrimiçi Pano, e-posta, kablo veya mesajlaşma uygulamaları olmadan bir cihazdan diğerine içerik aktarmak için ücretsiz bir araçtır. Bir metin ya da bağlantı yapıştırın veya görsel ve dosya ekleyin; karşılığında 5 haneli bir kod alın. Bu kodu başka bir telefon, tablet veya bilgisayara girdiğinizde paylaştığınız her şey hemen görünür.\n\nTüm modern tarayıcılarda çalışır ve hesap gerektirmez. Paylaşılan öğeler yalnızca alıcı cihazın alabilmesi için sunucularımızda tutulur ve 7 gün sonra otomatik olarak silinir. Öğeleri istediğiniz zaman kendiniz de silebilirsiniz.\n\nDizüstü bilgisayarınızdan telefonunuza bağlantı göndermek, kablosuz olarak fotoğrafları bilgisayara taşımak veya farklı bir ağdaki iş arkadaşınıza belge iletmek için kullanın. Her dosya en fazla 200 MB olabilir.",
+      "about": "Çevrimiçi Pano, iki cihaz arasında metin parçacıklarını, bağlantıları, görselleri ve dosyaları saniyeler içinde taşımak için gizli ve hafif bir çalışma alanıdır. Oluşturulacak hesap yok, kurulacak uygulama yok, izleme veya reklam yok.\n\nHızlı bir 5 haneli kod girmek cihazlarınızı ağlar üzerinden eşleştirir. İçerik yalnızca teslim edilene veya süresi dolana kadar bellekte ve geçici depolamada kalır, verilerinizi gizli tutar.",
+      "features": [
+        "Tarayıcınızda çalışır",
+        "Kayıt veya üyelik yok",
+        "İzleme ve reklam yok",
+        "Anında 5 haneli eşitleme kodu",
+        "Dosya başına 200 MB'a kadar",
+        "Otomatik silme"
+      ],
+      "howTo": [
+        "Metin parçacığınızı, bağlantınızı yapıştırın veya dosyaları Gönder sekmesine bırakın.",
+        "Güvenli 5 haneli bir eşleştirme kodu anında oluşturulur.",
+        "Alıcı cihazınızda Çevrimiçi Pano'yu açın ve Al seçeneğini seçin.",
+        "Öğelerinizi hemen önizlemek ve indirmek için 5 haneli kodu girin."
+      ],
+      "faqs": [
+        {
+          "id": "faq-free",
+          "question": "Çevrimiçi Pano'yu kullanmak tamamen ücretsiz mi?",
+          "answer": "Evet. Çevrimiçi Pano gizli ödeme duvarları, abonelik katmanları veya kullanım sınırları olmadan tamamen ücretsizdir."
+        },
+        {
+          "id": "faq-privacy",
+          "question": "Kişisel veri topluyor veya reklam gösteriyor musunuz?",
+          "answer": "Hayır. Acklet sıkı bir gizlilik sözü verir: reklam yok, izleme betiği yok ve kişisel veri toplama yok. Asla e-posta adresi vermeniz veya kayıt olmanız gerekmez."
+        },
+        {
+          "id": "faq-max-size",
+          "question": "Desteklenen maksimum dosya boyutu nedir?",
+          "answer": "Her biri 200 MB'a kadar dosya aktarabilirsiniz. Yüklemeler, kararsız bağlantılarda bile aktarımların güvenilir kalması için sürdürülebilir parçalama kullanır."
+        },
+        {
+          "id": "faq-retention",
+          "question": "Paylaşılan içerik ne kadar süre erişilebilir kalır?",
+          "answer": "İçerik aktarım için geçici olarak depolanır ve 7 gün sonra otomatik olarak temizlenir (veya gönderen tarafından manuel silinirse daha erken)."
+        },
+        {
+          "id": "faq-devices",
+          "question": "Hangi cihazlar ve tarayıcılar destekleniyor?",
+          "answer": "Çevrimiçi Pano, macOS, Windows, Linux, iOS ve Android'de herhangi bir uygulama kurulumuna gerek kalmadan tüm modern web tarayıcılarında doğrudan çalışır."
+        }
+      ]
+    },
+    "qr-generator": {
+      "name": "QR Kod Oluşturucu",
+      "shortDescription": "Tarayıcınızda yerel olarak yüksek çözünürlüklü QR kodları oluşturun, özelleştirin ve indirin.",
+      "hubDescription": "Yerel olarak yüksek çözünürlüklü QR kodları oluşturun, özelleştirin ve indirin.",
+      "description": "Web siteleri, düz metin, e-posta iletileri ve telefon numaraları için QR kodları oluşturun. Hata düzeltme ve boyutu özelleştirin, renk kontrastını test edin, gerçek zamanlı önizleyin ve uzak bir sunucuya veri göndermeden net PNG dosyaları indirin.",
+      "about": "QR Oluşturucu, metin, URL, e-posta adresi ve telefon numaraları için QR kodları oluşturmak ve özelleştirmek üzere hafif, gizlilik odaklı bir araçtır. Her şey sıfır telemetri ile %100 istemci tarafında hesaplanır.",
+      "features": [
+        "Tarayıcınızda yerel olarak işlenir — sıfır izleme",
+        "Metin, URL, mailto: e-postaları ve tel: telefon numaralarını destekler",
+        "Her tuş vuruşunda anında gerçek zamanlı önizleme",
+        "Tek tıkla yüksek çözünürlüklü PNG indirme",
+        "Temiz çift tema desteği (Koyu ve Açık)"
+      ],
+      "howTo": [
+        "İçerik türünüzü seçin: Metin, URL, E-posta veya Telefon.",
+        "Metninizi veya bağlantınızı giriş alanına yazın.",
+        "Sağdaki canlı QR kod önizlemesini kontrol edin.",
+        "Kodunuzu anında kaydetmek için PNG İndir'e tıklayın."
+      ],
+      "faqs": [
+        {
+          "id": "faq-privacy",
+          "question": "Bu QR Oluşturucu verilerimi bir sunucuya gönderiyor mu?",
+          "answer": "Hayır. Tüm QR oluşturma süreci tarayıcınızda %100 istemci tarafında gerçekleşir. Hiçbir metin, bağlantı, e-posta veya telefon numarası cihazınızdan çıkmaz."
+        },
+        {
+          "id": "faq-formats",
+          "question": "Hangi içerik türleri destekleniyor?",
+          "answer": "Düz metin, web sitesi URL'leri, RFC 5322 e-posta adresleri (mailto:) ve uluslararası telefon numaraları (tel:) için QR kodları oluşturabilirsiniz."
+        },
+        {
+          "id": "faq-commercial",
+          "question": "Oluşturulan QR kodlarını ticari projelerde ve baskıda kullanabilir miyim?",
+          "answer": "Evet! Oluşturulan QR kodları kişisel veya ticari kullanım için tamamen ücretsiz ve kısıtlamasızdır."
+        }
+      ]
+    },
+    "barcode-generator": {
+      "name": "Barkod Oluşturucu",
+      "shortDescription": "Vektör dışa aktarma ile tarayıcınızda yerel olarak standartlara uygun 1D ve 2D barkodlar oluşturun.",
+      "hubDescription": "Tarayıcınızda yerel olarak standartlara uygun 1D ve 2D barkodlar oluşturun.",
+      "description": "Perakende, lojistik ve endüstri için standartlara uygun barkodlar oluşturun. Kontrol basamaklarını otomatik hesaplayın, boyutları, renkleri ve okunabilir metni özelleştirin ve tarayıcı içinde net PNG, SVG veya PDF dosyaları dışa aktarın.",
+      "about": "Barkod, verilerin paralel çizgiler veya iki boyutlu matrisler halinde optik, makine tarafından okunabilir temsilidir. Bu oluşturucu; Code 128, EAN-13, UPC-A, UPC-E, EAN-8, ISBN-13, Code 39, Code 93, ITF-14, Interleaved 2 of 5 ve Codabar dahil standart perakende, endüstriyel ve lojistik sembolojilerinin yanı sıra geçici süresi dolan barkodları da destekler.\n\nStandart barkodlar ve toplu dosyalar %100 tarayıcı belleğinizde işlenir: cihazınızdan veri çıkmaz ve hiçbir sunucuyla iletişim kurulmaz. Geçici süresi dolan barkodlar ise doğrulama ayrıntılarını son kullanma zamanına kadar Acklet sunucularında şifreli olarak saklar ve sonrasında kalıcı olarak silinir.",
+      "features": [
+        "11 standart perakende, lojistik ve endüstriyel sembolojiyi destekler",
+        "Doğrulama ile otomatik GS1 modulo-10 ve kontrol basamağı hesaplaması",
+        "Milimetre, inç ve büyütme kontrolleriyle standartlara dayalı boyutlandırma",
+        "Yerleşik kontrast doğrulaması ile özelleştirilebilir çubuk ve arka plan renkleri",
+        "Okunabilir metin biçimlendirme, yazı tipi kontrolleri ve standart basamak gruplama",
+        "Kayıpsız SVG, 300 DPI PNG, vektör PDF dışa aktarma ve panoya görsel kopyalama",
+        "Hızlı geri çağırma ve paylaşılabilir parametre bağlantılarıyla yerel geçmiş",
+        "Sıfır sunucu isteği, sıfır telemetri ve %100 çevrimdışı kullanıma hazır gizlilik"
+      ],
+      "howTo": [
+        "Gruplandırılmış biçim seçiciden hedef sembolojinizi seçin.",
+        "Değer alanına veri değerinizi veya sayısal kodunuzu girin.",
+        "Özelleştir sekmesinde boyut, renkler, sessiz bölge veya metin seçeneklerini ayarlayın.",
+        "Barkodunuzu PNG, vektör SVG veya baskıya hazır PDF olarak indirin."
+      ],
+      "faqs": [
+        {
+          "id": "faq-format-choice",
+          "question": "Hangi biçimi kullanmalıyım?",
+          "answer": "Kuzey Amerika'da satılan tüketici perakende ürünleri için UPC-A kullanın. Avrupa ve uluslararası alanda satılan perakende ürünler için EAN-13 kullanın. Kitaplar için ISBN-13 kullanın. Sevkiyat kolileri ve lojistik ambalajlar için ITF-14 veya Code 128 kullanın. Genel envanter, dahili takip ve alfasayısal veriler için Code 128 kullanın."
+        },
+        {
+          "id": "faq-ean-vs-upc",
+          "question": "EAN-13 ile UPC-A arasındaki fark nedir?",
+          "answer": "UPC-A 12 sayısal basamaktan oluşur ve ağırlıklı olarak Amerika Birleşik Devletleri ile Kanada'da kullanılır. EAN-13 13 sayısal basamaktan oluşur ve küresel perakende standardıdır. Bir UPC-A barkodu, başında sıfır ön eki bulunan bir EAN-13 barkoduyla işlevsel olarak eşdeğerdir."
+        },
+        {
+          "id": "faq-gs1-prefix",
+          "question": "Mağazalarda satılan ürünler için numara tescil ettirmem gerekir mi?",
+          "answer": "Evet. Ticari perakendeciler veya süpermarketler aracılığıyla fiziksel ürünler satmayı planlıyorsanız GS1'den (gs1.org) resmi bir GS1 şirket ön eki almalısınız. Dahili takip, kapalı depo envanteri veya üyelik kartları için tescil olmadan geçerli herhangi bir numaralandırma dizisi kullanabilirsiniz."
+        },
+        {
+          "id": "faq-check-digit",
+          "question": "Kontrol basamağı nedir?",
+          "answer": "Kontrol basamağı, önceki basamaklara uygulanan aritmetik bir formülden (GS1 modulo 10 gibi) hesaplanan barkod numarasındaki son basamaktır. Matematiksel bütünlüğü doğrulayarak tarayıcıların hasarlı veya eksik barkodları yanlış okumasını önler."
+        },
+        {
+          "id": "faq-scanning-issues",
+          "question": "Barkodum neden taranmıyor?",
+          "answer": "Yaygın nedenler arasında çubukların çevresindeki yetersiz sessiz bölge boşlukları, düşük renk kontrastı (koyu arka planlarda açık çubuklar gibi), önerilen minimum fiziksel boyutun altında yazdırma veya seçili semboloji için geçersiz karakterler girilmesi yer alır."
+        },
+        {
+          "id": "faq-print-size",
+          "question": "Hangi boyutta yazdırmalıyım?",
+          "answer": "Perakende EAN-13 ve UPC-A barkodları için nominal %100 standart genişlik yaklaşık 37,29 mm (1,47 inç), yükseklik ise 25,93 mm (1,02 inç) dir. GS1 teknik özellikleri %80 ile %200 arasında büyütmeye izin verir. Kargo etiketleri için daha büyük boyutlar daha uzak mesafelerden güvenilir tarama sağlar."
+        },
+        {
+          "id": "faq-colors",
+          "question": "Renk kullanabilir miyim?",
+          "answer": "Çoğu optik barkod tarayıcı kırmızı ışık lazeri veya kırmızı aydınlatma sensörleri kullanır. Açık arka planlarda (beyaz, açık sarı) koyu çubuklar (siyah, koyu mavi, koyu yeşil) güvenilir şekilde taranır. Asla kırmızı veya turuncu çubuklar kullanmayın ve koyu arka planlarda açık çubuklardan kaçının."
+        },
+        {
+          "id": "faq-bulk",
+          "question": "Aynı anda çok sayıda oluşturabilir miyim?",
+          "answer": "Faz 1, tek yüksek doğruluklu barkodlar oluşturmaya ve özelleştirmeye odaklanır. Toplu üretim, sıralı numaralandırma ve CSV yükleme Faz 2 için planlanmıştır."
+        },
+        {
+          "id": "faq-privacy",
+          "question": "Verilerim saklanıyor mu?",
+          "answer": "Standart barkodlar tamamen istemci tarafında tarayıcı belleğinizde oluşturulur; hiçbir sunucuya sayı, ad veya değer gönderilmez. Geçici bir barkod oluşturduğunuzda, doğrulama kaydı seçtiğiniz son kullanma tarihine kadar Acklet üzerinde şifreli olarak saklanır ve ardından otomatik olarak silinir."
+        },
+        {
+          "id": "faq-barcode-vs-qr",
+          "question": "Barkod ile QR kod arasındaki fark nedir?",
+          "answer": "Geleneksel 1D doğrusal barkodlar dikey çubuklarda 1 ile 80 arasında alfasayısal karakter tutar ve hızlı ürün aramaları ile envanter kimlikleri için idealdir. 2D QR kodlar ise kare bir ızgarada binlerce karakter saklayarak web sitesi URL'lerini, iletişim kartlarını ve her açıdan mobil kamera taramasını destekler."
+        }
+      ]
+    },
+    "datalens": {
+      "name": "DataLens",
+      "shortDescription": "JSON, YAML, XML ve daha fazlasını biçimlendirmek, incelemek, doğrulamak, karşılaştırmak ve görselleştirmek için çok biçimli yapılandırılmış veri çalışma tezgahı.",
+      "hubDescription": "JSON, YAML, XML ve CSV verilerini biçimlendirin, inceleyin, doğrulayın ve karşılaştırın.",
+      "description": "Dağınık veri yüklerini düzenleyin, satır düzeyinde hata göstergeleriyle sözdizimini doğrulayın, belgeleri bölünmüş veya birleşik farklarla karşılaştırın, hiyerarşik verileri tablolara düzleştirin, etkileşimli AST ağaçlarını keşfedin ve 9 programlama dilinde tür sözleşmesi modelleri oluşturun.\n\nDataLens; JSON, YAML, XML, CSV, TOML ve cURL komutlarıyla çalışır, canlı biçim dönüşümleri ve yaygın biçimlendirme hataları için otomatik onarım sunar.",
+      "about": "DataLens; sıfır sunucu iletimiyle JSON, YAML, XML, CSV, TOML ve cURL yüklerini biçimlendirmek, doğrulamak, incelemek, karşılaştırmak ve dönüştürmek için hızlı, klavye dostu bir yapılandırılmış veri çalışma alanıdır.\n\nTüm ayrıştırma, AST doğrulama, şema düzleştirme, grafik oluşturma ve fark alma işlemleri kesinlikle yerel tarayıcı belleğinizde yürütülerek hassas veri yapılarınız için tam gizlilik sağlar.",
+      "features": [
+        "%100 istemci tarafı çevrimdışı yürütme — sıfır sunucu iletimi",
+        "JSON, YAML, XML, CSV, TOML ve cURL için çoklu biçim desteği",
+        "Anında güzelleştirme, küçültme, anahtar sıralama, kaçış karakteri işleme ve onarım",
+        "Düğüm arama ve kopyalama araçlarına sahip etkileşimli AST ağacı görselleştiricisi",
+        "Sıralanabilir sütunlar ve CSV/HTML dışa aktarmalı düzleştirilmiş tablo görünümü",
+        "Kelime düzeyinde belirteçlemeli gelişmiş bölünmüş ve birleşik diff motoru",
+        "9 dilli tür sözleşmesi kod oluşturucusu (TypeScript, Python, Go, Rust, Java vb.)"
+      ],
+      "howTo": [
+        "Düzenleyiciye ham JSON, YAML, XML, CSV, TOML veya cURL yapıştırın.",
+        "Güzelleştirmek için Biçimlendir'e tıklayın veya ikincil dönüştürme araçlarını kullanın.",
+        "Verileri Ağaç, Tablo, Grafik, İstatistik veya Kod Oluşturma görünümlerinde inceleyin.",
+        "İki veri yükü arasındaki değişiklikleri incelemek için Karşılaştır ve Fark'a geçin."
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "Verilerim uzaktan iletiliyor veya saklanıyor mu?",
+          "answer": "Hayır. Tüm ayrıştırma, doğrulama, dönüştürme ve fark alma işlemleri kesinlikle yerel tarayıcı çalışma zamanı belleğinizde yürütülür."
+        },
+        {
+          "id": "formats",
+          "question": "Hangi veri biçimleri destekleniyor?",
+          "answer": "DataLens; JSON, YAML, XML, CSV, TOML ve cURL komutlarını yerel olarak ayrıştırır ve aralarında dönüştürür."
+        }
+      ]
+    },
+    "color-studio": {
+      "name": "Color Studio",
+      "shortDescription": "Birleşik renk paketi: gelişmiş seçici, görsel çıkarıcı, gradyan oluşturucu, WCAG kontrast denetleyici, palet oluşturucu ve görme simülatörü.",
+      "hubDescription": "Seçim, palet, gradyan ve WCAG için altı tarayıcı içi renk aracı.",
+      "description": "Sunucu yüklemesi olmadan erişilebilir renk sistemleri tasarlayın, çıkarın, test edin ve dışa aktarın. Gelişmiş Seçici, Görsel Çıkarıcı, CSS Gradyan Oluşturucu, WCAG Kontrast Denetleyici, Harmonik Palet Oluşturucu ve Renk Körlüğü Simülatörü içerir.",
+      "about": "Acklet Color Studio, altı temel renk aracını tutarlı, tarayıcı tabanlı bir yaratıcı iş istasyonunda bir araya getirir.\n\nHEX, RGB, HSL, HSV ve CMYK arasında gerçek zamanlı dönüşüm yapın; görsellerden baskın renkleri örnekleyin; akıcı çok duraklı CSS gradyanları oluşturun; WCAG 2.1 uyumluluğuyla erişilebilirliği denetleyin; uyumlu paletler sentezleyin ve sekiz renk görme eksikliğini simüle edin — tümü tarayıcı belleğinizde %100 yerel olarak işlenir.",
+      "features": [
+        "2D spektrum tuvali, ton ve alfa kaydırıcılarıyla gelişmiş renk seçici",
+        "HEX, RGB, HSL, HSV ve CMYK biçimleri arasında gerçek zamanlı dönüşüm",
+        "Etkileşimli büyüteçle HTML5 tuvali üzerinden tarayıcı içi görsel renk çıkarma",
+        "Açı kadranlı ve sürüklenebilir renk duraklı etkileşimli CSS gradyan oluşturucu",
+        "Anında akıllı açıklık ayarlamalı WCAG 2.1 AA ve AAA kontrast denetleyici",
+        "Harmonik renk paleti oluşturucu (Benzer, Tamamlayıcı, Üçlü, Dörtlü)",
+        "Brettel ve Vienot matrislerini kullanarak 8 eksikliğin tümü için renk körlüğü simülasyonu",
+        "Sıfır izlemeyle %100 gizli, istemci tarafı bellek yürütmesi"
+      ],
+      "howTo": [
+        "Üst gezinme çubuğundan veya bölümlü anahtardan bir modül seçin.",
+        "Etkileşimli kontrolleri kullanarak renkleri seçin, çıkarın veya oluşturun.",
+        "Değerini HEX, RGB veya HSL biçiminde kopyalamak için herhangi bir renk örneğine tıklayın.",
+        "Kontrastı test etmek veya gradyan oluşturmak için tek tıkla renkleri modüller arasında paylaşın."
+      ],
+      "faqs": [
+        {
+          "id": "faq-privacy",
+          "question": "Yüklediğim görseller veya renkler bir sunucuya gönderiliyor mu?",
+          "answer": "Hayır. Color Studio'daki her şey tamamen cihazınızda tarayıcı belleği içinde çalışır. Görseller bir HTML5 tuvaline yerel olarak çözülür ve bilgisayarınızdan asla çıkmaz."
+        },
+        {
+          "id": "faq-wcag",
+          "question": "Erişilebilirlik için hangi kontrast oranları gereklidir?",
+          "answer": "WCAG 2.1, Seviye AA'yı karşılamak için normal metinde en az 4.5:1 ve büyük metinde (18pt veya 14pt kalın) 3:1 kontrast oranı gerektirir. Seviye AAA ise normal metinde 7:1 ve büyük metinde 4.5:1 gerektirir."
+        },
+        {
+          "id": "faq-sharing",
+          "question": "Farklı modüller arasında renk aktarabilir miyim?",
+          "answer": "Evet. Her renk örneği, o rengi anında Kontrast Denetleyici'ye, Gradyan Oluşturucu'ya, Palet Oluşturucu'ya veya Renk Seçici'ye göndermek için hızlı işlem düğmeleri içerir."
+        }
+      ]
+    },
+    "device-studio": {
+      "name": "Device Studio",
+      "shortDescription": "Birleşik tarayıcı tanılama paketi: web kamerası, mikrofon, hoparlör, internet hızı, genel IP ve ekran paylaşımı.",
+      "hubDescription": "Web kamerasını, mikrofonu, hoparlörleri, internet hızını, genel IP'yi ve ekranı test edin.",
+      "description": "Arka uç izlemesi olmadan kameranızı, mikrofonunuzu, ses çıkışınızı, internet hızınızı, genel IP'nizi ve ekran paylaşımınızı test edin, kalibre edin ve tanılama yapın. 6 bağımsız test modülü, toplantı hazırlık denetimi, cihaz sağlık puanı ve tanılama raporları içerir.",
+      "about": "Acklet Device Studio, altı temel tanılama aracını tutarlı, tarayıcı tabanlı bir donanım ve ağ test istasyonunda bir araya getirir.\n\nCanlı çözünürlük ve FPS algılama ile web kameranızı test edip kalibre edin; desibel ölçer, osiloskop ve 5 saniyelik döngü kaydıyla mikrofon hassasiyetini doğrulayın; hoparlör ve kulaklık stereo kanallarını, frekans taramalarını ve gürültü profillerini kontrol edin; gerçek zamanlı internet indirme, yükleme, ping ve titreşim hızını ölçün; genel IP, İSS ve WebRTC sızıntı güvenliğini inceleyin; ekran paylaşımı yüzey yeteneklerini test edin — tümü sıfır izlemeyle %100 tarayıcı belleğinizde işlenir.",
+      "features": [
+        "Çözünürlük algılamalı (4K/1080p/720p/VGA), FPS ölçerli, parlaklık analizörlü ve anlık görüntü yakalamalı canlı web kamerası testi",
+        "Desibel (dBFS) ölçer, ses osiloskopu, FFT frekans spektrumu ve 5 sn döngü oynatma özellikli gerçek zamanlı mikrofon analizörü",
+        "Sol/sağ stereo kanal yalıtımı, 20Hz-20kHz frekans taramaları ve gürültü üreteçleri içeren hoparlör ve kulaklık tanılama paketi",
+        "İndirme hızı, yükleme hızı, ping gecikmesi ve titreşimi ölçen doğru tarayıcı tabanlı internet hız testi",
+        "IPv4/IPv6, İSS, ASN, coğrafi konum, yerel LAN sızıntı kontrolü ve ağ ayrıntılarını gösteren genel IP ve ağ bilgi denetleyicisi",
+        "Ekran yüzeyi seçimi, yakalama çözünürlüğü, canlı kare hızı ve sistem sesi yakalamayı doğrulayan ekran paylaşımı tanılaması",
+        "Zoom, Google Meet ve Microsoft Teams için tam görsel-işitsel ve ağ sağlığını doğrulayan tek tıkla Toplantı Hazırlık testi",
+        "Harici sunuculara video, ses veya kayıt verisi iletilmeyen %100 istemci tarafı gizlilik garantisi"
+      ],
+      "howTo": [
+        "Üst gezinme sekmelerinden veya açılış sayfası kartlarından bir donanım ya da ağ modülü seçin.",
+        "Kamera, Mikrofon veya Ekran Paylaşımı istendiğinde tarayıcı izinlerini verin.",
+        "Donanım tepkisini, ses seviyelerini veya ağ hızlarını kontrol etmek için canlı test yönergelerini izleyin.",
+        "Kapsamlı bir sistem kontrolü için önemli görüntülü konferanslardan önce Toplantı Hazırlık Testini çalıştırın."
+      ],
+      "faqs": [
+        {
+          "id": "faq-privacy",
+          "question": "Kamera videom veya mikrofon ses akışlarım kaydediliyor ya da bir sunucuya gönderiliyor mu?",
+          "answer": "Hayır. Device Studio'daki her şey tamamen tarayıcınızın korumalı alanı içinde çalışır. Hiçbir video karesi, ses kaydı veya ekran görüntüsü hiçbir arka uç hizmetine ya da üçüncü tarafa iletilmez."
+        },
+        {
+          "id": "faq-permissions",
+          "question": "Tarayıcım neden kamera, mikrofon veya ekran paylaşımı izinleri istiyor?",
+          "answer": "Web tarayıcıları, web sayfalarının fiziksel donanıma erişmesine veya ekran içeriğini yakalamasına izin vermeden önce açık kullanıcı izni gerektirir. Bu izinleri tarayıcı adres çubuğu ayarlarınızdan istediğiniz zaman iptal edebilirsiniz."
+        },
+        {
+          "id": "faq-speed-accuracy",
+          "question": "Tarayıcı tabanlı internet hız testi ne kadar doğrudur?",
+          "answer": "Hız testi, yüksek kapasiteli küresel CDN uç noktalarına karşı standart HTTPS akışı kullanarak sürekli aktarım hızını ve Gidiş-Dönüş Süresini (RTT) ölçer; Flash veya üçüncü taraf eklentiler olmadan gerçek bant genişliği ölçümü sağlar."
+        },
+        {
+          "id": "faq-loopback",
+          "question": "Mikrofon döngü testi nedir?",
+          "answer": "Döngü testi sesinizin 5 saniyelik bir örneğini kaydeder ve hoparlörleriniz veya kulaklığınız aracılığıyla size geri çalar. Bu sayede konferans görüşmesindeki diğer katılımcılara sesinizin tam olarak nasıl gittiğini duyabilirsiniz."
+        }
+      ]
+    },
+    "temp-email": {
+      "name": "Geçici E-posta",
+      "shortDescription": "Tek kullanımlık geçici e-posta gelen kutuları oluşturun, iletileri gerçek zamanlı alın ve OTP'ler ile doğrulama bağlantılarını otomatik çıkarın.",
+      "hubDescription": "Tek kullanımlık geçici gelen kutuları oluşturun ve OTP'leri gerçek zamanlı çıkarın.",
+      "description": "Anında geçici e-posta adresleri oluşturun, akıllı otomatik yenilemeyle gelen iletileri gerçek zamanlı alın ve tek tıkla kopyalamayla OTP doğrulama kodlarını ile onay bağlantılarını otomatik çıkarın.\n\nAynı anda birden fazla tek kullanımlık gelen kutusunu yönetin, bunları QR kodlarıyla cihazlar arasında paylaşın ve izleme korumasıyla HTML e-postalarını güvenle okuyun. Kayıt veya kişisel veri gerekmez.",
+      "about": "Geçici E-posta, Mail.tm API tarafından desteklenen gizli, tek kullanımlık bir gelen kutusu hizmetidir. Kişisel e-posta adresinizi açığa çıkarmadan veya spam almadan etkinleştirme e-postaları, doğrulama kodları ve tek kullanımlık parolalar almak için anlık, anonim posta kutuları sağlar.\n\nTüm iletiler ve gelen kutuları geçicidir ve otomatik olarak sona ererek kayıtlar, hizmet testleri ve uygulama doğrulamaları sırasında gizliliğinizi korur.",
+      "features": [
+        "Sayfa yüklenirken anında geçici e-posta oluşturma",
+        "Mail.tm genel altyapısı ve API'si ile çalışır",
+        "Yapılandırılabilir otomatik yenilemeli canlı gelen kutusu (5sn, 10sn, 15sn, 30sn veya manuel)",
+        "Akıllı OTP çıkarıcı tek tıkla kopyalamayla 4-8 haneli doğrulama kodlarını algılar",
+        "Tek tıkla onay erişimi sağlayan otomatik doğrulama bağlantısı algılayıcı",
+        "CSS sızıntısını önleyen güvenli korumalı HTML e-posta işleme",
+        "Uzak casus pikselleri engelleyen gizlilik odaklı izleme koruması",
+        "Kolay geçiş yapılabilen birden fazla eşzamanlı geçici gelen kutusu",
+        "Mobil cihazlarda aynı gelen kutusunu görüntülemek için QR kod paylaşımı",
+        "Gönderen, konu, OTP ve eklere göre anında arama ve filtreleme",
+        "WCAG AA standartlarını karşılayan yüksek kontrastlı çift tema desteği (Koyu ve Açık)",
+        "Özel yandan açılan ileti görüntüleyicili duyarlı mobil düzen"
+      ],
+      "howTo": [
+        "Oluşturulan geçici e-posta adresinizi tek tıkla kopyalayın.",
+        "Herhangi bir web sitesine kaydolurken veya e-posta iş akışlarını test ederken adresi kullanın.",
+        "Gelen iletinin canlı gelen kutunuzda görünmesi için birkaç saniye bekleyin.",
+        "İçeriğini görüntülemek için e-postaya tıklayın veya vurgulanan OTP kodunu hemen kopyalayın.",
+        "İşiniz bittiğinde gelen kutularını değiştirin, adresinizi değiştirin veya posta kutusunu tamamen silin."
+      ],
+      "faqs": [
+        {
+          "id": "faq-what-is-temp-email",
+          "question": "Geçici e-posta adresi nedir?",
+          "answer": "Geçici (tek kullanımlık) e-posta adresi, gerçek kişisel e-posta adresinizi açığa çıkarmadan e-posta almak üzere oluşturulmuş kullan-at bir posta kutusudur. Ana gelen kutunuzu spam, reklam listeleri ve veri ihlallerinden korur."
+        },
+        {
+          "id": "faq-how-long-active",
+          "question": "Geçici e-posta adresleri ne kadar süre kalır?",
+          "answer": "Geçici gelen kutuları ve iletiler kısmi ömürlüdür. Tarayıcı oturumunuzda etkin olduğu sürece erişilebilir kalır ve otomatik yenilenirler. Mail.tm, otomatik sona erme ve temizlemeden önce iletileri geçici olarak saklar. Kalıcı depolama amaçlı değildirler."
+        },
+        {
+          "id": "faq-can-i-send-email",
+          "question": "Bu geçici adresten e-posta gönderebilir miyim?",
+          "answer": "Hayır. Spam ve kötüye kullanımı önlemek için Mail.tm ve Acklet yalnızca gelen e-postaları almayı destekler. Giden ileti gönderemezsiniz."
+        },
+        {
+          "id": "faq-otp-detection",
+          "question": "Akıllı OTP Çıkarıcı nasıl çalışır?",
+          "answer": "Gelen bir e-posta ulaştığında akıllı istemci tarafı ayrıştırıcımız konuyu, düz metni ve HTML gövdesini doğrulama kodları, güvenlik PIN'leri ve tek kullanımlık parolalar için tarar. Bulunursa kodu tek tıkla kopyala düğmeli özel bir başlıkta vurgular."
+        },
+        {
+          "id": "faq-privacy-security",
+          "question": "Bu geçici e-posta hizmeti gizli ve güvenli mi?",
+          "answer": "Evet. Hesap, parola veya kişisel kimlik bilgisi istemiyoruz. İzleme pikselleri ve harici görsel işaretçiler varsayılan olarak engellenir. Ancak geçici alan adları herkese açık ve süreli olduğundan, hassas finans, bankacılık veya resmi devlet hesapları için asla tek kullanımlık e-posta kullanmayın."
+        },
+        {
+          "id": "faq-multiple-inboxes",
+          "question": "Aynı anda birden fazla geçici e-postayı yönetebilir miyim?",
+          "answer": "Evet! Aynı anda 5 adede kadar eşzamanlı geçici gelen kutusu oluşturabilir ve aracın üstündeki gelen kutusu değiştiricisini kullanarak aralarında geçiş yapabilirsiniz."
+        }
+      ]
+    },
+    "file-converter": {
+      "name": "Dosya Dönüştürücü",
+      "shortDescription": "Belgeleri, elektronik tabloları, sunumları ve dosyaları aslına uygunluk, yapı kontrolleri ve gizlilikle dönüştürün.",
+      "hubDescription": "Belgeleri, elektronik tabloları, sunumları ve dosyaları gizli olarak dönüştürün.",
+      "description": "20 adede kadar belge yükleyin, yapısal öğeleri inceleyin, düzen uygunluğu ve sayfa aralıklarını yapılandırın ve filigran olmadan tek tek dosyaları ya da birleşik bir ZIP arşivini indirin.",
+      "about": "Dosya Dönüştürücü; DOCX, XLSX, PDF ve popüler biçimler arasında toplu çok biçimli belge dönüştürme sağlar.\n\nDerin yapı incelemesi, düzen uygunluğu ön ayarları, optik karakter tanıma desteği ve zamanlanmış otomatik temizleme özelliklerini sunar.",
+      "features": [
+        "Toplu kuyruklama ile aynı anda 20 belgeye kadar dönüştürün",
+        "Yapı kontrolü başlıkları, tabloları, sütunları ve gömülü grafikleri algılar",
+        "Düzen uygunluğu ön ayarları: Düzenlenebilir Metin, Dengeli akış ve Tam Düzen",
+        "Seçmeli sayfa aralığı dönüştürme (ör. 1-3, 5)",
+        "Tek ZIP arşivi oluşturma veya tek tek belge indirme",
+        "Sıfır izleme veya filigran ile 1 saat sonra otomatik olarak silinir"
+      ],
+      "howTo": [
+        "Yükleme bölgesine en fazla 20 belge seçin veya bırakın.",
+        "Hedef biçimi, düzen uygunluğunu ve isteğe bağlı sayfa aralıklarını seçin.",
+        "Dosyalarınızı eşzamansız olarak işlemek için Dönüştür'e tıklayın ve hazır olduğunda indirin."
+      ],
+      "faqs": [
+        {
+          "id": "formats",
+          "question": "Hangi biçimler destekleniyor?",
+          "answer": "Microsoft Word (.docx, .doc), Excel (.xlsx, .xls, .csv), PowerPoint (.pptx, .ppt), OpenDocument (.odt, .ods, .odp), Düz Metin (.txt) ve PDF çıkışı."
+        },
+        {
+          "id": "structure-check",
+          "question": "Yapı Kontrolü özelliği nedir?",
+          "answer": "Yapı Kontrolü, dönüştürmeden önce başlıkları, tabloları, sütunları ve grafikleri algılamak için belgenizi otomatik olarak inceler ve bunları bilgilendirici görsel etiketler olarak gösterir."
+        },
+        {
+          "id": "retention",
+          "question": "Yüklenen dosyalar ne kadar süre saklanır?",
+          "answer": "Yüklenen tüm dosyalar ve dönüştürülen çıktılar 1 saat sonra sunucu depolamasından otomatik olarak silinir."
+        }
+      ]
+    },
+    "url-shortener": {
+      "name": "URL Kısaltıcı",
+      "shortDescription": "Uzun bir bağlantıyı paylaşabileceğiniz kısa bir bağlantıya kısaltın.",
+      "hubDescription": "Uzun bir bağlantıyı paylaşabileceğiniz kısa bir URL'ye kısaltın.",
+      "description": "Uzun bağlantıları isteğe bağlı takma adlar ve son kullanma tarihleriyle kompakt hale getirin. Hesap oluşturmadan geçerlilik süreleri ayarlayabilir, hedefleri önizleyebilir ve toplam tıklamaları takip edebilirsiniz.\n\nTüm bağlantılar izleme veya çerez olmadan doğrudan tarayıcınızda yönetilir.",
+      "about": "URL Kısaltıcı bağlantıları kompakt URL'lere kısaltır. Özel takma adlar, son kullanma tarihleri, bağlantı önizlemeleri ve QR kod oluşturmayı destekler.\n\nBağlantılar doğrudan hedeflerine yönlendirir ve ziyaret etmeden önce sonuna artı işareti (+) eklenerek incelenebilir.",
+      "features": [
+        "Cihaz başına yönetimle tarayıcınızda çalışır",
+        "Base62 kısa kodları (6-7 karakter)",
+        "Kullanılabilirlik kontrollü özel takma adlar",
+        "Son kullanma ön ayarları (7 gün, 30 gün, 1 yıl veya asla)",
+        "Artı işareti (+) ekleyerek önizleme sayfası",
+        "Kısaltılmış bağlantılar için QR kod oluşturma",
+        "Hedef bağlantı doğrulama",
+        "Hesap veya kayıt gerekmez"
+      ],
+      "howTo": [
+        "Giriş alanına bir bağlantı yapıştırın.",
+        "İsteğe bağlı olarak bir takma ad veya son kullanma tarihi belirleyin.",
+        "Kısalt'ı seçin.",
+        "Kısaltılmış bağlantıyı kopyalayın veya bir QR kodu oluşturun."
+      ],
+      "faqs": [
+        {
+          "id": "faq-tracking",
+          "question": "Tıklamalar izleniyor mu?",
+          "answer": "Yalnızca toplam tıklama sayısı kaydedilir. Hiçbir IP adresi, kullanıcı tanımlayıcısı veya çerez saklanmaz."
+        },
+        {
+          "id": "faq-alias",
+          "question": "Özel bir takma ad seçebilir miyim?",
+          "answer": "Evet. Takma adlar harf, rakam, kısa çizgi ve alt çizgi kullanılarak 3 ila 30 karakter olabilir."
+        },
+        {
+          "id": "faq-expiry",
+          "question": "Bağlantılar ne kadar süre etkin kalır?",
+          "answer": "Bağlantılar 7 gün, 30 gün, 1 yıl veya asla sona ermeyecek şekilde ayarlanabilir. Süresi dolduktan sonra bağlantılar artık yönlendirmez."
+        },
+        {
+          "id": "faq-preview",
+          "question": "Önizleme sayfası nedir?",
+          "answer": "Ziyaret etmeden önce hedef adresi, güvenlik kontrollerini ve tıklama sayısını görmek için kısaltılmış herhangi bir bağlantının sonuna artı işareti (+) ekleyin."
+        },
+        {
+          "id": "faq-qr",
+          "question": "Kısaltılmış bir bağlantı için QR kodu oluşturabilir miyim?",
+          "answer": "Evet. QR Oluşturucu'da açmak için kısaltılmış herhangi bir bağlantıda QR Oluştur'u seçin."
+        }
+      ]
+    },
+    "watermark-remover": {
+      "name": "Filigran Kaldırıcı",
+      "shortDescription": "Yapay zeka iç boyama kullanarak görsellerden filigranları, logoları, damgaları ve istenmeyen kaplamaları kaldırın.",
+      "hubDescription": "Görsellerden filigranları, logoları ve istenmeyen damgaları yerel olarak kaldırın.",
+      "description": "Yapay zeka destekli otomatik algılama veya hassas manuel fırça ve dikdörtgen seçimi ile filigranlı görselleri temizleyin. Filigran Kaldırıcı, çevredeki görsel desenlerini analiz eder ve alttaki arka planı doğal olarak yeniden oluşturur.\n\nSonuçlarınızı etkileşimli bir öncesi-sonrası karşılaştırma kaydırıcısıyla inceleyin ve temizlenen görseli orijinal boyutlarda PNG, JPG veya WebP biçiminde indirin. Her şey kalıcı görsel saklama olmadan güvenle çalışır.",
+      "about": "Filigran Kaldırıcı, kalite kaybı olmadan fotoğraflardaki filigranları, telif hakkı damgalarını, metinleri ve istenmeyen katmanları algılayıp kaldıran yapay zeka destekli bir araçtır.\n\nGelişmiş örnek tabanlı iç boyama ve çok çözünürlüklü arka plan yeniden oluşturma kullanarak, etkilenmeyen bölgeleri değiştirmeden seçili alanları çevredeki dokular ve renklerle doğal şekilde doldurur.",
+      "features": [
+        "Örnek iç boyama ve doku sentezi kullanarak yapay zeka destekli arka plan yeniden oluşturma",
+        "Metin, damga, logo ve yinelenen ızgara desenleri için otomatik filigran algılama",
+        "Ayarlanabilir yarıçap ve yumuşak darbe enterpolasyonuyla etkileşimli manuel fırça seçimi",
+        "Büyük dikdörtgen filigran bölgelerini hızlıca işaretlemek için dikdörtgen seçim aracı",
+        "İç boyama kalitesini incelemek için öncesi ve sonrası etkileşimli karşılaştırma kaydırıcısı",
+        "%100 orijinal görsel boyutlarını ve maskelenmemiş piksel netliğini korur",
+        "PNG (kayıpsız), JPG (yüksek kalite) ve WebP destekli çoklu biçim dışa aktarma",
+        "Tam sürükle-bırak dosya yükleme, dosya göz atma ve panodan görsel yapıştırma (⌘V / Ctrl+V)",
+        "Uzak görsel saklama olmadan %100 geçici tarayıcı içi yürütme"
+      ],
+      "howTo": [
+        "Filigranlı görselinizi sürükle-bırak, dosya seçme veya panodan yapıştırma ile yükleyin.",
+        "Yapay Zeka Otomatik Algılama'yı kullanın veya Fırça ya da Dikdörtgen aracıyla filigranın üzerini boyayın.",
+        "Yapay zeka iç boyama arka plan yeniden oluşturmayı çalıştırmak için Filigranı Kaldır'a tıklayın.",
+        "Öncesi/Sonrası karşılaştırma kaydırıcısıyla sonucu inceleyin.",
+        "Temizlenen görseli PNG, JPG veya WebP biçiminde indirin."
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "Yüklediğim görseller bir sunucuda saklanıyor veya kaydediliyor mu?",
+          "answer": "Hayır. Tüm görsel işleme ve iç boyama işlemleri tarayıcı oturumunuzda geçici olarak yürütülür. Görselleriniz hiçbir zaman bir veritabanına kaydedilmez, diskte tutulmaz veya üçüncü taraflarla paylaşılmaz."
+        },
+        {
+          "id": "formats",
+          "question": "Hangi görsel biçimlerini yükleyip dışa aktarabilirim?",
+          "answer": "JPG, JPEG, PNG ve WebP görselleri yükleyebilirsiniz. Tam orijinal görsel boyutlarını koruyarak son temizlenen görseli PNG, JPG veya WebP olarak dışa aktarabilirsiniz."
+        },
+        {
+          "id": "quality",
+          "question": "Filigran kaldırma işleminin görselin geri kalanını bulanıklaştırma veya bozma etkisi olur mu?",
+          "answer": "Hayır. İç boyama algoritması yalnızca seçtiğiniz filigran maskesinin içindeki pikselleri değiştirir. Maske dışındaki tüm etkilenmemiş bölgeler %100 bit düzeyinde orijinal kalitesiyle korunur."
+        },
+        {
+          "id": "selection",
+          "question": "Otomatik algılama ile manuel fırça seçimini birleştirebilir miyim?",
+          "answer": "Evet! Algılanan filigranları vurgulamak için Yapay Zeka Otomatik Algılama'yı çalıştırabilir ve kaldırmadan önce maskenin bölümlerini eklemek veya silmek için Fırça ya da Dikdörtgen araçlarını kullanabilirsiniz."
+        }
+      ]
+    },
+    "image-converter": {
+      "name": "Görsel Dönüştürücü",
+      "shortDescription": "Sıfır yüklemeyle tarayıcınızda görselleri dönüştürün, sıkıştırın ve yeniden boyutlandırın.",
+      "hubDescription": "Sıfır yüklemeyle tarayıcınızda görselleri dönüştürün, sıkıştırın ve yeniden boyutlandırın.",
+      "description": "Doğrudan tarayıcınızda özel kalite sıkıştırması ve yeniden boyutlandırma ile WebP, JPG, PNG, AVIF ve SVG görselleri arasında dönüştürün.",
+      "about": "Görsel Dönüştürücü, dosyaları herhangi bir harici sunucuya yüklemeden doğrudan tarayıcınızda görselleri dönüştürmenize, optimize etmenize ve yeniden boyutlandırmanıza olanak tanır.",
+      "features": [
+        "JPG, PNG, WebP, AVIF ve SVG arasında dönüştürün",
+        "Kayıplı sıkıştırma için özel kalite kaydırıcısı",
+        "Toplu görsel işleme",
+        "%100 gizli tarayıcı içi işleme"
+      ],
+      "howTo": [
+        "Görsellerinizi seçin veya bırakın.",
+        "Hedef görsel biçimini ve kalitesini seçin.",
+        "Dönüştürülen görselleri tek tek veya bir ZIP arşivi olarak indirin."
+      ],
+      "faqs": [
+        {
+          "id": "img-privacy",
+          "question": "Görsellerim herhangi bir sunucuya yükleniyor mu?",
+          "answer": "Hayır. Görsel işleme %100 yerel olarak tarayıcınızda çalışır."
+        }
+      ]
+    },
+    "image-compressor": {
+      "name": "Görsel Sıkıştırıcı",
+      "shortDescription": "Sıfır sunucu yüklemesiyle doğrudan tarayıcınızda görselleri sıkıştırın ve optimize edin.",
+      "hubDescription": "Sıfır sunucu yüklemesiyle tarayıcınızda görselleri sıkıştırın ve optimize edin.",
+      "description": "PNG, JPG, WebP, AVIF ve GIF görsellerini doğrudan tarayıcınızda sıkıştırın. Harici sunuculara hiç veri yüklemeden genel veya bireysel kaliteyi, hedef çıktı biçimini, orantılı yeniden boyutlandırmayı ve meta veri korumayı yapılandırın.",
+      "about": "Görsel Sıkıştırıcı, görsel netliğini korurken görsel dosya boyutlarını küçültür. Mutlak gizlilik, sıfır gecikme ve kayıt olmadan doğrulanmış sonuçlar için tarayıcınızda %100 yerel çalışır.",
+      "features": [
+        "Aynı anda 50 görsele kadar sürükle-bırak toplu yükleme (her biri maks. 50 MB)",
+        "Bozuk dosyaları veya gizlenmiş ikili dosyaları önlemek için sihirli bayt ikili imza denetimi",
+        "Küçük resim önizlemeleri, boyut incelemesi ve dosya boyutlarıyla etkileşimli çalışma alanı",
+        "Klavye gezinmeli tam özellikli görsel önizleme penceresi (Esc, Sol, Sağ oklar)",
+        "Genel sıkıştırma ayarları paneli: Akıllı ve Özel modlar, kalite kaydırıcısı (1-100), çıktı biçimi ve yeniden boyutlandırma",
+        "Tahmin edilebilir devralmayla görsel başına bireysel ayar geçersiz kılmaları",
+        "En-boy oranı kilidiyle orantılı boyut değiştirme ve yüzde tabanlı ölçeklendirme",
+        "Meta veri koruma kontrolü (koru veya temizle)",
+        "Sıfır sunucu yüklemesiyle %100 gizli istemci tarafı işleme",
+        "WCAG AA erişilebilirlik standartlarına uygun yüksek kontrastlı çift temalı kullanıcı arayüzü"
+      ],
+      "howTo": [
+        "Görsellerinizi sürükleyip bırakın veya dosya seçmek için \"Görsel seç\"e tıklayın.",
+        "Bir sıkıştırma ön ayarı seçin veya kalite, biçim ve boyut ayarlarını düzenleyin.",
+        "Galerideki yüklenen görselleri inceleyin ve gerekirse tek tek görselleri özelleştirin.",
+        "Sunucu yüklemesi olmadan görsellerinizi küçültmek için \"Tümünü sıkıştır\"a tıklayın.",
+        "Optimize edilmiş görsellerinizi tek tek indirin veya tümünü tek bir ZIP arşivi olarak indirin."
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "Görsellerim herhangi bir sunucuya yükleniyor mu?",
+          "answer": "Hayır. Tüm görsel doğrulama, inceleme ve sıkıştırma işlemleri %100 yerel olarak tarayıcı belleğinizde gerçekleşir. Görselleriniz asla harici bir sunucuya dokunmaz."
+        },
+        {
+          "id": "quality",
+          "question": "Görsel Sıkıştırıcı kalite kaybı olmadan görselleri nasıl küçültür?",
+          "answer": "Gereksiz meta verileri kaldırır, gelişmiş algısal sıkıştırma uygular ve görsel netliği keskin tutarken dosya boyutunu önemli ölçüde azaltmak için görsel kodlamasını optimize eder."
+        },
+        {
+          "id": "limits",
+          "question": "Toplu işlem ve dosya boyutu sınırları nelerdir?",
+          "answer": "Tek bir oturumda dosya başına en fazla 50 MB olmak üzere 50 adede kadar görseli sıkıştırabilirsiniz."
+        },
+        {
+          "id": "formats",
+          "question": "Hangi biçimler destekleniyor?",
+          "answer": "Görsel Sıkıştırıcı; tarayıcınızda doğrudan PNG, JPG, JPEG, WebP, AVIF, HEIC, GIF ve BMP biçimlerini destekler."
+        },
+        {
+          "id": "overrides",
+          "question": "Tek tek görseller için farklı sıkıştırma ayarları belirleyebilir miyim?",
+          "answer": "Evet. Her görsel kartı genel kaliteyi, hedef biçimi ve boyutları bağımsız olarak geçersiz kılmanıza olanak tanır."
+        }
+      ]
+    },
+    "passport-photo": {
+      "name": "Pasaport ve Kimlik Fotoğrafı Boyutlandırıcı",
+      "shortDescription": "Pasaport veya resmi form fotoğraflarını doğrudan tarayıcınızda kırpın, yeniden boyutlandırın ve sıkıştırın.",
+      "hubDescription": "Tarayıcınızda pasaport ve kimlik fotoğraflarını kırpın, yeniden boyutlandırın ve biçimlendirin.",
+      "description": "Doğrudan tarayıcınızda pasaport, vize, sınav formu, pul ve kimlik fotoğrafları hazırlayın. Kilitli en-boy oranı kırpma, yatay çevirme, yüz hizalama kılavuzları, 4×6 baskı sayfaları, 300 DPI meta verileri ve otomatik dosya boyutu sıkıştırması ile 34+ ön ayar (Hindistan Pasaportu, UPSC/SSC/NEET, PAN, Pul ve İmza, ABD Pasaportu ve Green Card DV Çekilişi, Birleşik Krallık, Schengen, Kanada, BAE, Endonezya, Vietnam/Tayland, Türkiye, Hong Kong, Bangladeş, Pakistan, Filipinler ve daha fazlası) içerir.",
+      "about": "Pasaport ve Kimlik Fotoğrafı Boyutlandırıcı, bir sunucuya hiçbir şey yüklemeden saniyeler içinde uyumlu pasaport, vize, sınav formu, pul ve imza fotoğrafları hazırlamanıza yardımcı olur.\n\n34 ülke veya belge ön ayarından birini seçin (veya özel boyutlar girin), yüzünüzü hizalama kılavuzunun içine yerleştirin, yakınlaştırma, çevirme veya döndürmeyi ayarlayın ve tam piksel boyutlarında ve 300 DPI'da tek bir dijital dosya veya 4×6 inç yazdırılabilir çoklu fotoğraf sayfası dışa aktarın.",
+      "features": [
+        "Sıfır sunucu yüklemesiyle %100 yerel tarayıcı içi işleme",
+        "Hindistan (Pasaport, OCI, PAN, UPSC/SSC/NEET, Pul, İmza), ABD (Pasaport ve DV Green Card), Birleşik Krallık, Schengen, Kanada, BAE, Endonezya, Vietnam, Hong Kong, Türkiye, Pakistan, Bangladeş, Filipinler, Nijerya, Güney Afrika ve daha fazlasını kapsayan 34 yerleşik ön ayar",
+        "Hızlı DPI ön ayarları (72, 150, 300, 600) ve özel maks. KB ile mm, cm, inç veya piksel cinsinden özel boyutlar",
+        "Yüz hizalama oval kılavuzu, yatay ayna çevirme, 90° döndürme ve düşük çözünürlük bulanıklık uyarısı içeren etkileşimli sabit oranlı kırpma kutusu",
+        "Tek dijital fotoğraf indirmenin yanında yerleşik 4×6 inç çoklu fotoğraf yazdırılabilir sayfa oluşturucu",
+        "Katı portal dosya boyutu sınırlarını karşılamak için otomatik JPEG sıkıştırma döngüsü",
+        "Dışa aktarılan JPG ve PNG dosyalarına tam DPI meta verilerini (JFIF ve pHYs) gömer"
+      ],
+      "howTo": [
+        "Bir portre fotoğrafı yükleyin (JPG, PNG, WebP veya tarayıcı destekli HEIC).",
+        "Ülke/belge ön ayarınızı arayın veya seçin ya da özel boyutları yapılandırın.",
+        "Oval kılavuzu kullanarak konunuzu yakınlaştırma, döndürme veya yatay çevirme ile çerçeveleyin.",
+        "İleri'ye tıklayın ve tek dijital dosyayı ya da 4×6 yazdırılabilir sayfayı indirin."
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "Pasaport fotoğraflarım herhangi bir sunucuya yükleniyor mu?",
+          "answer": "Hayır. Her adım — yükleme, kırpma, yeniden boyutlandırma, 4×6 sayfa döşeme, DPI gömme ve sıkıştırma — yerel olarak tarayıcınızda çalışır. Fotoğraflarınız asla cihazınızdan ayrılmaz."
+        },
+        {
+          "id": "presets",
+          "question": "Hangi pasaport, vize ve form boyutları dahil?",
+          "answer": "Hindistan (Pasaport 35×35 mm, OCI 2×2 in, PAN 25×35 mm, UPSC/SSC/NEET 35×45 mm, Pul 20×25 mm, İmza 50×20 mm), ABD (Pasaport 2×2 in ve DV Green Card 600×600 px), Birleşik Krallık, Schengen, Kanada, BAE, Singapur, Malezya, Endonezya, Vietnam/Tayland, Filipinler, Hong Kong, Çin, Japonya, Almanya, Fransa, İrlanda, Güney Kore, Suudi Arabistan, Türkiye, Pakistan, Bangladeş, Yeni Zelanda, Brezilya, Nijerya, Güney Afrika, Standart Kimlik ve Özel Boyut genelinde 34 yerleşik ön ayar dahildir."
+        },
+        {
+          "id": "filesize",
+          "question": "Maksimum dosya boyutu sınırı nasıl çalışır?",
+          "answer": "JPG olarak dışa aktarırken araç, olabildiğince fazla ayrıntıyı koruyarak son dosyayı hedef KB sınırınızın altında tutmak için JPEG kalitesini otomatik olarak ayarlar."
+        },
+        {
+          "id": "dpi",
+          "question": "Dosyaya 300 DPI meta verisi yazılıyor mu?",
+          "answer": "Evet. Dışa aktarılan JPG dosyaları seçtiğiniz DPI ile eşleşen JFIF DPI üstbilgilerini, PNG dosyaları ise pHYs çözünürlük parçasını içerir."
+        }
+      ]
+    },
+    "pdf-merge": {
+      "name": "PDF Birleştirme",
+      "shortDescription": "20 adede kadar PDF dosyasını seçtiğiniz sırayla birleştirin.",
+      "hubDescription": "20 adede kadar PDF dosyasını seçtiğiniz sırayla birleştirin.",
+      "description": "20 adede kadar PDF dosyasını seçtiğiniz sırayla doğrudan tarayıcınızda birleştirin.",
+      "features": [],
+      "howTo": [],
+      "faqs": []
+    },
+    "photo-metadata": {
+      "name": "Fotoğraf Meta Veri Görüntüleyici ve Kaldırıcı",
+      "shortDescription": "Fotoğraflardaki gizli kamera, tarih ve GPS konum verilerini görüntüleyin ve tarayıcınızda kayıpsız olarak kaldırın.",
+      "hubDescription": "Fotoğraflardaki gizli EXIF ve GPS meta verilerini görüntüleyin ve yerel olarak temizleyin.",
+      "description": "Tarayıcınızda JPEG, PNG, APNG, WebP, GIF, BMP, SVG, TIFF, AVIF, HEIC, JXL, ICO ve Camera RAW fotoğraflarındaki kamera, pozlama, tarih, yazılım ve GPS konum meta verilerini inceleyin ve meta verileri kayıpsız olarak kaldırın.",
+      "about": "Fotoğraf Meta Veri Görüntüleyici ve Kaldırıcı, JPEG, PNG, APNG, WebP, GIF, BMP, SVG, TIFF, AVIF, HEIC, JPEG XL, ICO ve Camera RAW dosyalarındaki gizli EXIF, XMP, IPTC ve yorum verilerini incelemenize ve piksellerinizi yeniden kodlamadan temiz bir şekilde kaldırmanıza olanak tanır.\n\nHer şey tarayıcınızda %100 yerel çalışır. Orijinal dosyalarınız asla yüklenmez veya değiştirilmez ve temizlenen indirmeler gizli meta veri kalmadığını doğrulamak için otomatik olarak yeniden kontrol edilir.",
+      "features": [
+        "Her biri 100 MB'a kadar JPEG, PNG, APNG, WebP, GIF, BMP, SVG, TIFF, AVIF, HEIC, JXL, ICO ve Camera RAW (DNG, CR2, CR3, NEF, ARW, RAF, ORF, RW2, PEF, SRW) için sürükle-bırak ve çoklu dosya yükleme",
+        "Sade dilli meta veri gruplaması: Kamera ve Cihaz, Pozlama, Tarih ve Saat, Görsel Bilgisi, Konum, Yazılım ve Diğer",
+        "Enlem, boylam, yükseklik, uyarı bildirimi ve OpenStreetMap bağlantısı ile otomatik GPS konumu algılama",
+        "Ham EXIF, XMP, IPTC ve parça ayrıntılarını incelemek için aranabilir tam teknik etiket tablosu",
+        "Görsel piksellerini yeniden kodlamadan kayıpsız meta veri bölümü kaldırma (ayrıca RAW için isteğe bağlı temiz JPEG önizleme dışa aktarımı)",
+        "\"Tüm meta verileri kaldır\" veya \"Yalnızca konumu kaldır\" arasında seçim yapın",
+        "ICC renk profilini ve yönlendirmeyi koruma seçeneği",
+        "Tek dosya veya toplu ZIP indirme sunmadan önce otomatik temizlik sonrası doğrulama"
+      ],
+      "howTo": [
+        "Fotoğrafları (JPEG, PNG, WebP, GIF, SVG, TIFF, AVIF, HEIC, RAW ve daha fazlası) sürükleyip bırakın veya Dosya seç'e tıklayın.",
+        "Sade dilli özeti, konum uyarılarını veya aranabilir Tüm Etiketler tablosunu inceleyin.",
+        "\"Tüm meta verileri kaldır\" veya \"Yalnızca konumu kaldır\"ı ve renk profili ile yönlendirmenin korunup korunmayacağını seçin.",
+        "Temiz fotoğrafınızı veya ZIP arşivinizi doğrulamak ve indirmek için Meta Verileri Kaldır'a tıklayın."
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "Fotoğraflarım herhangi bir sunucuya yükleniyor mu?",
+          "answer": "Hayır. Tüm meta veri inceleme, bölüm kaldırma, doğrulama ve ZIP paketleme işlemleri %100 yerel olarak tarayıcınızda gerçekleşir. Oturumunuz sona erdikten sonra hiçbir şey cihazınızdan çıkmaz veya saklanmaz."
+        },
+        {
+          "id": "lossless",
+          "question": "Meta verileri kaldırmak görsel kalitesini düşürür mü?",
+          "answer": "Hayır. Varsayılan olarak meta veri bölümleri, parçaları, kutuları ve etiketleri görsel piksellerinin kodu çözülmeden veya yeniden kodlanmadan doğrudan ikili düzeyde kaldırılır."
+        },
+        {
+          "id": "verification",
+          "question": "Meta verilerin gerçekten gittiğini nasıl anlarım?",
+          "answer": "Her dosyayı temizledikten sonra araç, indirmenize izin vermeden önce hiçbir EXIF, XMP, IPTC veya GPS etiketinin kalmadığını doğrulamak için çıktı dosyasını baştan otomatik olarak yeniden okur."
+        },
+        {
+          "id": "formats",
+          "question": "Hangi görsel biçimleri ve dosya boyutları destekleniyor?",
+          "answer": "Dosya başına 100 MB'a kadar JPEG, PNG, APNG, WebP, GIF, BMP, SVG, TIFF, AVIF, HEIC/HEIF, JPEG XL (JXL), ICO/CUR ve Camera RAW (DNG, CR2, CR3, NEF, ARW, RAF, ORF, RW2, PEF, SRW) desteklenir."
+        }
+      ]
+    },
+    "pdf-split": {
+      "name": "PDF Bölme",
+      "shortDescription": "Sayfa aralıklarını çıkarın, her N sayfada bir bölün veya her sayfayı ayrı kaydedin.",
+      "hubDescription": "Sayfa aralıklarını çıkarın veya tek tek PDF sayfalarını temiz bir şekilde kaydedin.",
+      "description": "Doğrudan tarayıcınızda sayfa aralıklarını çıkarın, her N sayfada bir bölün veya her sayfayı ayrı kaydedin.",
+      "features": [],
+      "howTo": [],
+      "faqs": []
+    },
+    "audio-trimmer": {
+      "name": "Ses Kırpıcı",
+      "shortDescription": "Etkileşimli bir dalga biçimi üzerinde ses kliplerini kırpın ve tarayıcınızda yerel olarak dışa aktarın.",
+      "hubDescription": "Etkileşimli bir dalga biçimi üzerinde ses kliplerini kırpın ve yerel olarak dışa aktarın.",
+      "description": "Etkileşimli dalga biçimi tutamaçları ve sıfır sunucu yüklemesiyle MP3, WAV, OGG (Vorbis), M4A, AAC, FLAC, AIFF ve Opus ses dosyalarını doğrudan tarayıcınızda kırpın.",
+      "about": "Ses Kırpıcı, bir ses parçası yüklemenize, dalga biçimini incelemenize, başlangıç ve bitiş tutamaçlarını milisaniye hassasiyetiyle sürüklemenize, seçiminizi önizlemenize ve temiz bir şekilde dışa aktarmanıza olanak tanır.\n\nTüm kod çözme, kırpma ve kodlama işlemleri FFmpeg WebAssembly kullanılarak tarayıcınızda %100 yerel olarak çalışır, böylece sesiniz asla cihazınızdan ayrılmaz.",
+      "features": [
+        "100 MB'a kadar MP3, WAV, OGG, M4A, AAC, FLAC, AIFF ve Opus için sürükle-bırak ve dosya seçici yükleme",
+        "wavesurfer.js tarafından desteklenen etkileşimli dalga biçimi görselleştirmesi",
+        "mm:ss.ms zaman damgası girişleriyle senkronize sürüklenebilir başlangıç ve bitiş kırpma tutamaçları",
+        "Bitiş tutamacında temizce duran seçili bölgenin önizleme oynatımı",
+        "Sıfır sunucu yüklemesiyle ffmpeg.wasm üzerinden %100 istemci tarafı işleme"
+      ],
+      "howTo": [
+        "Açılış sayfasında Bir klip kırp'ı seçin.",
+        "Bir ses dosyası bırakın veya cihazınızdan bir tane seçin.",
+        "Dalga biçimindeki başlangıç ve bitiş tutamaçlarını sürükleyin veya tam mm:ss.ms sürelerini girin.",
+        "Kırp ve Dışa Aktar'a tıklayın ve kırpılmış klibinizi (<original>_trimmed.<ext>) indirin."
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "Sesim bir sunucuya yükleniyor mu?",
+          "answer": "Hayır. Kırpma ve kodlama FFmpeg WebAssembly kullanılarak doğrudan tarayıcınızda çalışır."
+        },
+        {
+          "id": "formats",
+          "question": "Hangi giriş ve çıkış biçimleri destekleniyor?",
+          "answer": "100 MB'a kadar MP3, WAV, OGG (Vorbis), M4A, AAC, FLAC, AIFF ve Opus."
+        }
+      ]
+    },
+    "pdf-compress": {
+      "name": "PDF Sıkıştırma",
+      "shortDescription": "Bir sıkıştırma düzeyi seçin ve öncesi ile sonrası boyutunu görün.",
+      "hubDescription": "Öncesi ve sonrası karşılaştırmasıyla PDF dosya boyutunu temizce küçültün.",
+      "description": "Doğrudan tarayıcınızda bir sıkıştırma düzeyi seçin ve öncesi ile sonrası boyutunu görün.",
+      "features": [],
+      "howTo": [],
+      "faqs": []
+    },
+    "audio-converter": {
+      "name": "Ses Dönüştürücü",
+      "shortDescription": "Tarayıcınızda gizli olarak MP3, OGG (Vorbis), Opus, M4A, WAV, FLAC ve AIFF arasında ses dönüştürün.",
+      "hubDescription": "MP3, OGG, Opus, M4A, WAV, FLAC ve AIFF arasında ses dönüştürün.",
+      "description": "Sıfır sunucu yüklemesiyle MP3, WAV, OGG (Vorbis), Opus, M4A, AAC, FLAC ve AIFF ses dosyalarını doğrudan tarayıcınızda dönüştürün.",
+      "about": "Ses Dönüştürücü, ses dosyalarını popüler kayıplı ve kayıpsız biçimler arasında doğrudan tarayıcınızda dönüştürür.\n\nMP3, OGG (Vorbis), Opus ve M4A (AAC) için 128, 192 veya 320 kbps bit hızlarını seçin ya da WAV, FLAC, AIFF ve M4A (ALAC) için 16-bit/24-bit derinliği ve 44.1/48 kHz örnekleme hızlarını yapılandırın. Tüm işlemler FFmpeg WebAssembly aracılığıyla yerel olarak çalışır.",
+      "features": [
+        "100 MB'a kadar MP3, WAV, OGG, M4A, AAC, FLAC, AIFF ve Opus için sürükle-bırak ve dosya seçici yükleme",
+        "128 / 192 / 320 kbps seçenekleriyle MP3, OGG (Vorbis), Opus ve M4A (AAC) biçimlerine kayıplı dışa aktarma",
+        "16/24-bit ve 44.1/48 kHz seçenekleriyle WAV, FLAC, AIFF ve M4A (ALAC) biçimlerine kayıpsız dışa aktarma",
+        "Sıfır sunucu yüklemesiyle ffmpeg.wasm üzerinden %100 istemci tarafı işleme"
+      ],
+      "howTo": [
+        "Açılış sayfasında Ses'i seçin.",
+        "Bir ses dosyası yükleyin (100 MB'a kadar).",
+        "Hedef çıkış biçiminizi ve kalite ayarlarınızı seçin, ardından Dönüştür'e tıklayın.",
+        "Dönüştürülen dosyanızı (<original>_converted.<ext>) indirin."
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "Sesim bir sunucuya yükleniyor mu?",
+          "answer": "Hayır. Ses dönüştürme, FFmpeg WebAssembly kullanarak tarayıcınızda %100 yerel çalışır."
+        },
+        {
+          "id": "formats",
+          "question": "Hangi çıkış biçimleri destekleniyor?",
+          "answer": "MP3, OGG (Vorbis), Opus, M4A (AAC), WAV, FLAC, AIFF ve M4A (ALAC)."
+        }
+      ]
+    },
+    "color-studio/color-picker": {
+      "name": "Renk Seçici",
+      "shortDescription": "Bir renk seçin ve parlaklığını ile saydamlığını ayarlayın.",
+      "hubDescription": "Bir renk seçin ve parlaklığını ile saydamlığını ayarlayın."
+    },
+    "color-studio/image-extractor": {
+      "name": "Görsel Çıkarıcı",
+      "shortDescription": "Ana renklerini çıkarmak için bir görsel yükleyin.",
+      "hubDescription": "Ana renklerini çıkarmak için bir görsel yükleyin."
+    },
+    "color-studio/gradient-generator": {
+      "name": "Gradyan Oluşturucu",
+      "shortDescription": "Doğrusal, radyal ve konik CSS gradyanları oluşturun.",
+      "hubDescription": "Doğrusal, radyal ve konik CSS gradyanları oluşturun."
+    },
+    "color-studio/contrast-checker": {
+      "name": "Kontrast Denetleyici",
+      "shortDescription": "Renk kontrastını kontrol edin ve WCAG erişilebilirlik uyumluluğunu değerlendirin.",
+      "hubDescription": "Renk kontrastını kontrol edin ve WCAG erişilebilirlik uyumluluğunu değerlendirin."
+    },
+    "color-studio/palette-generator": {
+      "name": "Palet Oluşturucu",
+      "shortDescription": "Renk çarkı uyum kurallarını kullanarak renk paletleri oluşturun.",
+      "hubDescription": "Renk çarkı uyum kurallarını kullanarak renk paletleri oluşturun."
+    },
+    "color-studio/vision-simulator": {
+      "name": "Görme Simülatörü",
+      "shortDescription": "Görseller ve paletler üzerinde renk görme eksikliklerini simüle edin.",
+      "hubDescription": "Görseller ve paletler üzerinde renk görme eksikliklerini simüle edin."
+    },
+    "device-studio/webcam": {
+      "name": "Web Kamerası Testi",
+      "shortDescription": "Kamera videonuzu, çözünürlüğünü ve aydınlatmasını kontrol edin.",
+      "hubDescription": "Kamera videonuzu, çözünürlüğünü ve aydınlatmasını kontrol edin."
+    },
+    "device-studio/microphone": {
+      "name": "Mikrofon Testi",
+      "shortDescription": "Mikrofon giriş seviyenizi ve ses netliğinizi test edin.",
+      "hubDescription": "Mikrofon giriş seviyenizi ve ses netliğinizi test edin."
+    },
+    "device-studio/speaker": {
+      "name": "Hoparlör ve Ses",
+      "shortDescription": "Sol ve sağ stereo ses ile ses düzeyini test edin.",
+      "hubDescription": "Sol ve sağ stereo ses ile ses düzeyini test edin."
+    },
+    "device-studio/speed": {
+      "name": "İnternet Hızı",
+      "shortDescription": "İndirme hızınızı, yükleme hızınızı ve ping sürenizi ölçün.",
+      "hubDescription": "İndirme hızınızı, yükleme hızınızı ve ping sürenizi ölçün."
+    },
+    "device-studio/ip": {
+      "name": "Genel IP Sorgulama",
+      "shortDescription": "Genel IP adresinizi, sağlayıcınızı ve konumunuzu öğrenin.",
+      "hubDescription": "Genel IP adresinizi, sağlayıcınızı ve konumunuzu öğrenin."
+    },
+    "device-studio/screen": {
+      "name": "Ekran Paylaşımı",
+      "shortDescription": "Ekranınızı, pencerenizi veya tarayıcı sekmenizi paylaşmayı test edin.",
+      "hubDescription": "Ekranınızı, pencerenizi veya tarayıcı sekmenizi paylaşmayı test edin."
+    },
+    "url-shortener/links": {
+      "name": "Bağlantılarım",
+      "shortDescription": "Kısaltılmış URL'lerinizi görüntüleyin ve yönetin.",
+      "hubDescription": "Kısaltılmış URL'lerinizi görüntüleyin ve yönetin."
+    }
+  }
+}

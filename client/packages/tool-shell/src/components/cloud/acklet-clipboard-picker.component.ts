@@ -24,6 +24,7 @@ import {
 import { TsIconComponent } from '../icon/ts-icon.component';
 import { HlmButton } from '../../helm/button/hlm-button';
 import { ToolMappedIconComponent } from '@acklet/icons';
+import { ToolI18nService } from '../../services/tool-i18n.service';
 
 type PickerTab = 'online' | 'recent' | 'device';
 
@@ -89,17 +90,17 @@ export function resolveClipboardEntryIcon(name: string, mimeType?: string, itemT
                 <app-tool-mapped-icon toolId="clipboard" [size]="18" />
               </span>
               <div class="acp-title-stack">
-                <h2 id="acp-modal-title" class="acp-title">{{ clipboard.modalTitle() }}</h2>
-                <p class="acp-sub">Select matching files from Online Clipboard or your device</p>
+                <h2 id="acp-modal-title" class="acp-title">{{ resolvedModalTitle() }}</h2>
+                <p class="acp-sub">{{ i18n.t('shell.clipboardPicker.subtitle') }}</p>
               </div>
             </div>
-            <button type="button" class="acp-close-btn" aria-label="Close clipboard picker" (click)="close()">
+            <button type="button" class="acp-close-btn" [attr.aria-label]="i18n.t('shell.clipboardPicker.closeAria')" (click)="close()">
               <ts-icon name="x" [size]="18" />
             </button>
           </header>
 
           <div class="acp-tabs-shell">
-            <nav class="acp-tabs-track" role="tablist" aria-label="Clipboard sources">
+            <nav class="acp-tabs-track" role="tablist" [attr.aria-label]="i18n.t('shell.clipboardPicker.sourcesAria')">
               <button
                 type="button"
                 role="tab"
@@ -109,7 +110,7 @@ export function resolveClipboardEntryIcon(name: string, mimeType?: string, itemT
                 (click)="switchTab('online')"
               >
                 <ts-icon name="search" [size]="14" />
-                <span>Online Clipboard</span>
+                <span>{{ i18n.t('shell.clipboardPicker.onlineTab') }}</span>
               </button>
 
               <button
@@ -121,7 +122,7 @@ export function resolveClipboardEntryIcon(name: string, mimeType?: string, itemT
                 (click)="switchTab('recent')"
               >
                 <ts-icon name="clock" [size]="14" />
-                <span>Recently Used</span>
+                <span>{{ i18n.t('shell.clipboardPicker.recentTab') }}</span>
                 @if (recentRecords().length > 0) {
                   <span class="acp-tab-pill">{{ recentRecords().length }}</span>
                 }
@@ -136,7 +137,7 @@ export function resolveClipboardEntryIcon(name: string, mimeType?: string, itemT
                 (click)="switchTab('device')"
               >
                 <ts-icon name="monitor-smartphone" [size]="14" />
-                <span>Device Clipboard</span>
+                <span>{{ i18n.t('shell.clipboardPicker.deviceTab') }}</span>
               </button>
             </nav>
           </div>
@@ -156,14 +157,14 @@ export function resolveClipboardEntryIcon(name: string, mimeType?: string, itemT
                   <input
                     type="text"
                     class="acp-input"
-                    placeholder="Enter Clipboard ID (e.g. 7gkrr)"
+                    [placeholder]="i18n.t('shell.clipboardPicker.codePlaceholder')"
                     [ngModel]="searchInput()"
                     (ngModelChange)="searchInput.set($event)"
                     name="acpSearchCode"
                     autocomplete="off"
                   />
                   <button type="submit" hlmBtn size="sm" [disabled]="isLoading() || !searchInput().trim()">
-                    {{ isLoading() ? 'Opening...' : 'Open' }}
+                    {{ isLoading() ? i18n.t('shell.clipboardPicker.opening') : i18n.t('shell.drawer.openCue') }}
                   </button>
                 </form>
 
@@ -175,7 +176,7 @@ export function resolveClipboardEntryIcon(name: string, mimeType?: string, itemT
                           <strong>#{{ m.code.toUpperCase() }}</strong>
                           @if (m.title) { <span> · {{ m.title }}</span> }
                           <div class="acp-meta-sub">
-                            <span>{{ m.itemCount }} item{{ m.itemCount === 1 ? '' : 's' }}</span>
+                            <span>{{ i18n.plural(m.itemCount, 'shell.clipboardPicker.itemsPlural') }}</span>
                             <span>{{ formatSize(m.totalSizeBytes) }}</span>
                             <span>{{ m.status }}</span>
                           </div>
@@ -187,7 +188,7 @@ export function resolveClipboardEntryIcon(name: string, mimeType?: string, itemT
                           [disabled]="m.status === 'EXPIRED' || m.status === 'NOT_FOUND' || m.status === 'UNAUTHORIZED'"
                           (click)="loadClipboardByCode(m.code)"
                         >
-                          Open
+                          {{ i18n.t('shell.drawer.openCue') }}
                         </button>
                       </div>
                     }
@@ -196,23 +197,23 @@ export function resolveClipboardEntryIcon(name: string, mimeType?: string, itemT
 
                 @if (pendingPinCode()) {
                   <form class="acp-pin-box" (ngSubmit)="submitPin()">
-                    <span>Clipboard <strong>#{{ pendingPinCode()!.toUpperCase() }}</strong> requires a PIN:</span>
+                    <span>{{ i18n.t('shell.clipboardPicker.pinRequiredPrefix') }} <strong>#{{ pendingPinCode()!.toUpperCase() }}</strong> {{ i18n.t('shell.clipboardPicker.pinRequiredSuffix') }}</span>
                     <input
                       type="password"
                       class="acp-input acp-input-sm"
-                      placeholder="Enter PIN"
+                      [placeholder]="i18n.t('shell.clipboardPicker.enterPinPlaceholder')"
                       [ngModel]="pinInput()"
                       (ngModelChange)="pinInput.set($event)"
                       name="acpPin"
                     />
-                    <button type="submit" hlmBtn size="sm" [disabled]="isLoading() || !pinInput().trim()">Unlock</button>
+                    <button type="submit" hlmBtn size="sm" [disabled]="isLoading() || !pinInput().trim()">{{ i18n.t('shell.clipboardPicker.unlock') }}</button>
                   </form>
                 }
 
                 @if (isLoading() && !loadedShare()) {
                   <div class="acp-empty-box">
                     <span class="acp-spinner" aria-hidden="true"></span>
-                    <p>Loading clipboard files...</p>
+                    <p>{{ i18n.t('shell.clipboardPicker.loadingFiles') }}</p>
                   </div>
                 } @else if (loadedShare(); as share) {
                   <!-- Single consolidated room row: ID + Active badge + filtered item count + Refresh -->
@@ -220,13 +221,13 @@ export function resolveClipboardEntryIcon(name: string, mimeType?: string, itemT
                     <div class="acp-share-left">
                       <strong>#{{ share.code.toUpperCase() }}</strong>
                       @if (activeLocalCode() === share.code) {
-                        <span class="acp-active-tag">Active</span>
+                        <span class="acp-active-tag">{{ i18n.t('shell.drawer.active') }}</span>
                       }
                       @if (share.title) {
                         <span class="acp-share-title">{{ share.title }}</span>
                       }
                       <span class="acp-share-count">
-                        {{ shareItems().length }} {{ shareItems().length === 1 ? 'item' : 'items' }}
+                        {{ i18n.plural(shareItems().length, 'shell.clipboardPicker.itemsPlural') }}
                       </span>
                     </div>
                     <div class="acp-share-actions">
@@ -236,7 +237,7 @@ export function resolveClipboardEntryIcon(name: string, mimeType?: string, itemT
                           class="acp-refresh-btn"
                           (click)="jumpToActiveClipboard()"
                         >
-                          Use #{{ activeLocalCode()!.toUpperCase() }}
+                          {{ i18n.t('shell.clipboardPicker.useCode', { code: activeLocalCode()!.toUpperCase() }) }}
                         </button>
                       }
                       <button
@@ -246,15 +247,15 @@ export function resolveClipboardEntryIcon(name: string, mimeType?: string, itemT
                         (click)="loadClipboardByCode(share.code)"
                       >
                         <ts-icon name="refresh-cw" [size]="13" [class.acp-spin]="isLoading()" />
-                        <span>Refresh</span>
+                        <span>{{ i18n.t('shell.clipboardPicker.refresh') }}</span>
                       </button>
                     </div>
                   </div>
 
                   @if (shareItems().length === 0) {
                     <div class="acp-empty-box">
-                      <p><strong>No matching files in #{{ share.code.toUpperCase() }}</strong></p>
-                      <p class="acp-muted">Upload a supported file in Online Clipboard or open another ID above.</p>
+                      <p><strong>{{ i18n.t('shell.clipboardPicker.noMatchingFilesTitle', { code: share.code.toUpperCase() }) }}</strong></p>
+                      <p class="acp-muted">{{ i18n.t('shell.clipboardPicker.noMatchingFilesDesc') }}</p>
                     </div>
                   } @else {
                     <div class="acp-entry-list">
@@ -286,8 +287,8 @@ export function resolveClipboardEntryIcon(name: string, mimeType?: string, itemT
                   }
                 } @else if (searchMatches().length === 0) {
                   <div class="acp-empty-box">
-                    <p><strong>Enter an Online Clipboard ID to import files</strong></p>
-                    <p class="acp-muted">Your active clipboard files load automatically when available.</p>
+                    <p><strong>{{ i18n.t('shell.clipboardPicker.enterCodeTitle') }}</strong></p>
+                    <p class="acp-muted">{{ i18n.t('shell.clipboardPicker.enterCodeDesc') }}</p>
                   </div>
                 }
               </div>
@@ -298,8 +299,8 @@ export function resolveClipboardEntryIcon(name: string, mimeType?: string, itemT
               <div class="acp-tab-panel" [attr.data-tab]="'recent'">
                 @if (recentRecords().length === 0) {
                   <div class="acp-empty-box">
-                    <p><strong>No recent clipboards found</strong></p>
-                    <p class="acp-muted">Open or create an Online Clipboard, or enter a code in the first tab.</p>
+                    <p><strong>{{ i18n.t('shell.clipboardPicker.noRecentTitle') }}</strong></p>
+                    <p class="acp-muted">{{ i18n.t('shell.clipboardPicker.noRecentDesc') }}</p>
                   </div>
                 } @else {
                   <div class="acp-recent-grid">
@@ -312,11 +313,11 @@ export function resolveClipboardEntryIcon(name: string, mimeType?: string, itemT
                         <div class="acp-recent-top">
                           <strong>#{{ rec.code.toUpperCase() }}</strong>
                           @if (rec.isActiveRoom) {
-                            <span class="acp-active-tag">Active</span>
+                            <span class="acp-active-tag">{{ i18n.t('shell.drawer.active') }}</span>
                           }
                         </div>
                         <span class="acp-muted">
-                          {{ rec.itemCount !== undefined ? rec.itemCount + ' item(s)' : 'Open' }}
+                          {{ rec.itemCount !== undefined ? i18n.plural(rec.itemCount, 'shell.clipboardPicker.itemsPlural') : i18n.t('shell.drawer.openCue') }}
                         </span>
                       </button>
                     }
@@ -330,18 +331,18 @@ export function resolveClipboardEntryIcon(name: string, mimeType?: string, itemT
               <div class="acp-tab-panel" [attr.data-tab]="'device'">
                 <div class="acp-device-banner">
                   <div>
-                    <strong>Device OS Clipboard</strong>
-                    <p class="acp-muted">Sync the item currently copied on your device.</p>
+                    <strong>{{ i18n.t('shell.clipboardPicker.deviceBannerTitle') }}</strong>
+                    <p class="acp-muted">{{ i18n.t('shell.clipboardPicker.deviceBannerDesc') }}</p>
                   </div>
                   <button type="button" hlmBtn size="sm" [disabled]="isReadingDevice()" (click)="readDeviceClipboard()">
-                    {{ isReadingDevice() ? 'Syncing...' : 'Sync' }}
+                    {{ isReadingDevice() ? i18n.t('shell.clipboardPicker.syncing') : i18n.t('shell.clipboardPicker.sync') }}
                   </button>
                 </div>
 
                 @if (hasReadDevice() && acceptedDeviceItems().length === 0 && !errorMsg()) {
                   <div class="acp-empty-box">
-                    <p><strong>No matching items in device clipboard</strong></p>
-                    <p class="acp-muted">Copy a supported file or image on your device, then click Sync.</p>
+                    <p><strong>{{ i18n.t('shell.clipboardPicker.noDeviceItemsTitle') }}</strong></p>
+                    <p class="acp-muted">{{ i18n.t('shell.clipboardPicker.noDeviceItemsDesc') }}</p>
                   </div>
                 } @else if (acceptedDeviceItems().length > 0) {
                   <div class="acp-entry-list">
@@ -381,14 +382,14 @@ export function resolveClipboardEntryIcon(name: string, mimeType?: string, itemT
           <footer class="acp-footer">
             <span class="acp-footer-info">
               @if (activeTab() === 'device') {
-                {{ selectedDeviceCount() > 0 ? selectedDeviceCount() + ' selected' : 'Select an item to import' }}
+                {{ selectedDeviceCount() > 0 ? i18n.t('shell.clipboardPicker.selectedCount', { count: selectedDeviceCount() }) : i18n.t('shell.clipboardPicker.selectItemPrompt') }}
               } @else {
-                {{ selectedRemoteIds().size > 0 ? selectedRemoteIds().size + ' selected' : 'Select file(s) to import' }}
+                {{ selectedRemoteIds().size > 0 ? i18n.t('shell.clipboardPicker.selectedCount', { count: selectedRemoteIds().size }) : i18n.t('shell.clipboardPicker.selectFilesPrompt') }}
               }
             </span>
             <div class="acp-footer-actions">
               <button type="button" class="acp-cancel-btn" [disabled]="isImporting()" (click)="close()">
-                Cancel
+                {{ i18n.t('shell.feedback.cancel') }}
               </button>
               @if (activeTab() === 'device') {
                 <button
@@ -398,7 +399,7 @@ export function resolveClipboardEntryIcon(name: string, mimeType?: string, itemT
                   [disabled]="selectedDeviceCount() === 0 || isImporting()"
                   (click)="importSelectedFromDevice()"
                 >
-                  Import ({{ selectedDeviceCount() }})
+                  {{ i18n.t('shell.clipboardPicker.importCount', { count: selectedDeviceCount() }) }}
                 </button>
               } @else {
                 <button
@@ -408,7 +409,7 @@ export function resolveClipboardEntryIcon(name: string, mimeType?: string, itemT
                   [disabled]="selectedRemoteIds().size === 0 || isImporting()"
                   (click)="importSelectedFromOnlineClipboard()"
                 >
-                  {{ isImporting() ? 'Importing...' : 'Select (' + selectedRemoteIds().size + ')' }}
+                  {{ isImporting() ? i18n.t('shell.cloud.importing') : i18n.t('shell.cloud.selectCount', { count: selectedRemoteIds().size }) }}
                 </button>
               }
             </div>
@@ -983,7 +984,13 @@ export function resolveClipboardEntryIcon(name: string, mimeType?: string, itemT
 })
 export class AckletClipboardPickerComponent implements OnDestroy {
   readonly clipboard = inject(CloudClipboardService);
+  readonly i18n = inject(ToolI18nService);
   @ViewChild('dialogEl') dialogRef?: ElementRef<HTMLDialogElement>;
+
+  resolvedModalTitle(): string {
+    const raw = this.clipboard.modalTitle();
+    return !raw || raw === 'Import from Clipboard' ? this.i18n.t('shell.dropzone.importFromClipboard') : raw;
+  }
 
   readonly dialogRendered = signal<boolean>(false);
   readonly activeTab = signal<PickerTab>('online');
@@ -1185,10 +1192,10 @@ export class AckletClipboardPickerComponent implements OnDestroy {
       } else if (matches.length === 1 && matches[0].status === 'PIN_REQUIRED') {
         this.pendingPinCode.set(matches[0].code);
       } else if (matches.length === 0) {
-        this.errorMsg.set(`No clipboard found for "${q}".`);
+        this.errorMsg.set(this.i18n.t('shell.clipboardPicker.notFound', { query: q }));
       }
     } catch (err: unknown) {
-      this.errorMsg.set(err instanceof Error ? err.message : 'Could not search clipboards.');
+      this.errorMsg.set(err instanceof Error ? err.message : this.i18n.t('shell.clipboardPicker.searchFailed'));
     } finally {
       this.isLoading.set(false);
     }
@@ -1224,7 +1231,7 @@ export class AckletClipboardPickerComponent implements OnDestroy {
         this.selectedRemoteIds.set(new Set([visible[0].item.id]));
       }
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Could not load clipboard.';
+      const msg = err instanceof Error ? err.message : this.i18n.t('shell.clipboardPicker.loadFailed');
       if (msg.toLowerCase().includes('pin')) {
         this.pendingPinCode.set(clean);
       }
@@ -1269,7 +1276,7 @@ export class AckletClipboardPickerComponent implements OnDestroy {
       }
       this.clipboard.completeImportSelection(downloaded);
     } catch (err: unknown) {
-      this.errorMsg.set(err instanceof Error ? err.message : 'Failed to download clipboard files.');
+      this.errorMsg.set(err instanceof Error ? err.message : this.i18n.t('shell.clipboardPicker.downloadFailed'));
     } finally {
       this.isImporting.set(false);
     }

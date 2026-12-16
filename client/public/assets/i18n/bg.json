@@ -1,0 +1,2438 @@
+{
+  "shell": {
+    "nav": {
+      "tool": "Инструмент",
+      "about": "Относно",
+      "howToUse": "Как се ползва",
+      "faq": "ЧЗВ",
+      "related": "Свързани",
+      "signIn": "Вход",
+      "menu": "Меню",
+      "toolsSuffix": "Инструменти"
+    },
+    "drawer": {
+      "saveTool": "Запази инструмента",
+      "saved": "Запазено",
+      "savedOnDevice": "Запазено на устройството",
+      "manage": "Управление ({{count}})",
+      "savedToolsTitle": "Запазени инструменти",
+      "savedToolsDesc": "Отметки на това устройство",
+      "shareTitle": "Сподели",
+      "shareDesc": "Копирай връзка, QR код или сподели",
+      "languagesTitle": "Езици",
+      "languagesDesc": "Смяна на езика на страницата",
+      "feedbackTitle": "Отзив",
+      "feedbackDescTool": "Бърз стъпков отзив за инструмента",
+      "feedbackDescApp": "Бърз отзив за Acklet",
+      "getHelpTitle": "Помощ",
+      "getHelpDesc": "Клавишни комбинации, поверителност и поддръжка",
+      "allToolsTitle": "Всички инструменти",
+      "allToolsDesc": "Разгледайте целия каталог на Acklet",
+      "openCue": "Отвори",
+      "back": "Назад",
+      "active": "Активен",
+      "quickJump": "Бърз достъп",
+      "moreTools": "Още инструменти",
+      "openPortal": "Отвори Acklet",
+      "savedEmptyTitle": "Няма запазени инструменти",
+      "savedEmptyCopy": "Запазете инструменти за бърз достъп тук.",
+      "savedToggleRemove": "Премахни текущия инструмент",
+      "savedToggleAdd": "Запази текущия инструмент",
+      "shortcutClose": "Затвори менюто",
+      "ackletToolsFallback": "Инструменти Acklet"
+    },
+    "share": {
+      "title": "Сподели инструмента",
+      "subtitle": "Копирайте директния линк, споделете от устройството или сканирайте QR кода.",
+      "currentLinkLabel": "Текуща връзка",
+      "copyLink": "Копирай връзката",
+      "copiedConfirm": "Копирано!",
+      "nativeShare": "Сподели от устройството",
+      "qrTitle": "Сканирай QR код",
+      "qrSubtitle": "Отворете връзката на телефон или таблет.",
+      "qrGenerating": "Генериране на QR...",
+      "copiedShort": "Копирано"
+    },
+    "helpful": {
+      "prompt": "Беше ли полезен този инструмент?",
+      "yes": "Да",
+      "no": "Не",
+      "thanks": "Благодарим за отзива",
+      "tellUsMore": "Разкажете ни повече",
+      "yesAria": "Да, инструментът беше полезен",
+      "noAria": "Не, не беше полезен"
+    },
+    "toast": {
+      "prompt": "Сработи ли добре?",
+      "yes": "Да",
+      "no": "Не",
+      "thanks": "Благодарим за отзива",
+      "yesAria": "Да, сработи добре",
+      "noAria": "Не, имах проблем",
+      "dismissAria": "Затвори подканата",
+      "closeAria": "Затвори известието"
+    },
+    "errorReport": {
+      "label": "Съобщи за проблем"
+    },
+    "feedback": {
+      "toolFeedbackSubtitle": "Отзив за инструмента",
+      "platformFeedbackSubtitle": "Отзив за платформата",
+      "stepProgress": "Въпрос {{current}} от около {{total}}",
+      "reviewProgress": "Преглед и изпращане",
+      "back": "Назад",
+      "continue": "Продължи",
+      "skip": "Пропусни",
+      "submit": "Изпрати отзив",
+      "submitting": "Изпращане...",
+      "retry": "Опитай отново",
+      "cancel": "Отказ",
+      "close": "Затвори",
+      "edit": "Редактирай",
+      "startFresh": "Започни отначало",
+      "resumedNote": "Продължено от запазените отговори.",
+      "anonymousNote": "Отзивът ви е анонимен, освен ако не добавите имейл.",
+      "privacyNotice": "Запазваме съобщението ви за подобряване на Acklet. Не включвайте лични данни.",
+      "emailLabel": "Имейл (по избор)",
+      "emailPlaceholder": "you@example.com",
+      "emailHelper": "Само ако желаете отговор.",
+      "charsCount": "{{count}} / {{max}}",
+      "q_rating": "Как оценявате работата си?",
+      "q_ratingHint": "Изберете звезда за продължаване или пропуснете.",
+      "q_wrong": "Какво се обърка?",
+      "q_liked": "Какво ви хареса най-много?",
+      "q_topic": "Какъв тип отзив искате да споделите?",
+      "q_bug_action": "Какво правехте, когато възникна проблемът?",
+      "q_bug_actionPlaceholder": "Например: опресняване на пощата или копиране на код...",
+      "q_bug_env": "Кой браузър или устройство използвате?",
+      "q_feature_idea": "Коя функция би ви помогнала?",
+      "q_feature_ideaPlaceholder": "Опишете какво бихте искали да прави инструментът...",
+      "q_details": "Имате ли да добавите нещо друго? (По избор)",
+      "q_detailsPlaceholderTool": "Какво се опитвахте да направите?",
+      "q_detailsPlaceholderApp": "Споделете мнението си за Acklet.",
+      "q_evidence": "Имате ли екранна снимка или файл с проблема? (По избор)",
+      "chooseFile": "Избери файл",
+      "uploadFile": "Качи прикачен файл",
+      "uploadingFile": "Качване...",
+      "evidenceUploaded": "Качено и готово за изпращане с отзива.",
+      "evidencePending": "Избрано локално — натиснете Качи или Пропусни.",
+      "removeFile": "Премахни файла",
+      "evidenceInvalidType": "Неподдържан формат. Изберете PNG, JPG, WEBP или PDF.",
+      "evidenceTooLarge": "Файлът е твърде голям. Максимумът е 5 MB.",
+      "evidenceUploadFailed": "Неуспешно качване. Опитайте отново или пропуснете.",
+      "q_email": "Искате ли отговор? (По избор)",
+      "q_review": "Прегледайте отговорите си",
+      "q_reviewEmpty": "Няма добавени детайли — можете да се върнете или да изпратите директно.",
+      "thankYouTitle": "Благодарим!",
+      "thankYouBody": "Вашият отзив беше изпратен.",
+      "summaryRating": "Оценка",
+      "summaryFocus": "Тема",
+      "summaryQuestionsAnswered": "Отговорени въпроси",
+      "summaryEvidence": "Прикачен файл",
+      "yesValue": "Да",
+      "noValue": "Няма",
+      "starsLabel": "{{count}} от 5 звезди",
+      "microRatingHigh": "Радваме се, че всичко работи добре.",
+      "microRatingLow": "Благодарим за сигнала — нека уточним проблема.",
+      "microRatingMid": "Разбрано — кратък детайл ще помогне много.",
+      "microWrong": "Благодарим — това ни помага да приоритизираме корекцията.",
+      "microLiked": "Оценяваме го! Останаха само 1–2 стъпки.",
+      "microSaved": "Запазено. Почти готово.",
+      "validationRatingOrSkip": "Моля, изберете оценка или Пропусни.",
+      "validationChoice": "Моля, изберете опция или Пропусни.",
+      "validationEmail": "Въведете валиден имейл или оставете празно.",
+      "submitFailed": "Неуспешно изпращане. Отговорите са запазени за повторен опит.",
+      "rateLimited": "Изпратихте няколко отзива наскоро. Опитайте по-късно.",
+      "opt_slow": "Бавно",
+      "opt_confusing": "Объркващо",
+      "opt_bug": "Грешка (Бъг)",
+      "opt_missingFeature": "Липсваща функция",
+      "opt_other": "Друго",
+      "opt_fastSimple": "Бързо и лесно",
+      "opt_cleanDesign": "Изчистен дизайн",
+      "opt_accurate": "Точни резултати",
+      "opt_privacyFirst": "Поверителност на първо място",
+      "opt_worksWell": "Работи добре",
+      "opt_bugOrError": "Бъг или грешка",
+      "opt_featureRequest": "Заявка за функция",
+      "opt_unclear": "Неясни инструкции",
+      "opt_somethingWorksWell": "Нещо работи добре",
+      "opt_somethingNotWorking": "Нещо не работи",
+      "opt_suggestionAcklet": "Предложение за Acklet",
+      "env_chromeDesktop": "Chrome (Настолен)",
+      "env_safari": "Safari (Mac / iPhone)",
+      "env_firefox": "Firefox",
+      "env_mobileAndroid": "Android браузър",
+      "env_other": "Друг браузър / устройство"
+    },
+    "topbar": {
+      "hubLabel": "Хъб с инструменти на Acklet",
+      "sectionsAria": "Секции на инструмента",
+      "parentToolAria": "Основен инструмент: {{name}}",
+      "subToolAria": "Текущ подинструмент: {{name}}",
+      "signInTitle": "Влезте или се присъединете към Acklet",
+      "getStarted": "Започнете"
+    },
+    "theme": {
+      "switchToLight": "Превключване към светла тема",
+      "switchToDark": "Превключване към тъмна тема",
+      "toggleTitle": "Смяна на темата"
+    },
+    "profile": {
+      "accountMenuAria": "Меню на акаунта за {{name}}",
+      "profileInfo": "Информация за профила",
+      "savedTools": "Запазени инструменти",
+      "signOut": "Изход",
+      "signingOut": "Излизане…",
+      "closeProfileAria": "Затваряне на информацията за профила",
+      "dismissNoticeAria": "Затваряне на известието за вход",
+      "nameLabel": "Име",
+      "emailLabel": "Имейл",
+      "providerLabel": "Доставчик за вход",
+      "createdLabel": "Акаунтът е създаден",
+      "closeBtn": "Затвори",
+      "accountFallback": "Акаунт"
+    },
+    "categories": {
+      "all": "Всички",
+      "design": "Дизайн",
+      "developer": "Разработчици",
+      "diagnostics": "Диагностика",
+      "favorites": "Любими",
+      "recent": "Скорошни",
+      "security": "Сигурност",
+      "studios": "Студиа",
+      "utilities": "Полезни инструменти",
+      "documents": "Документи",
+      "converters": "Конвертори",
+      "formatters": "Форматери",
+      "media": "Медия",
+      "images": "Изображения",
+      "linksWeb": "Връзки/Уеб",
+      "actions": "Действия",
+      "navigation": "Навигация",
+      "operations": "Операции"
+    },
+    "hub": {
+      "chooseMatchingTask": "Изберете съответната задача:",
+      "clearSearch": "Изчисти търсенето",
+      "directTask": "Директна задача:",
+      "emptyCategoryDesc": "Няма налични инструменти в тази категория.",
+      "emptyFavDesc": "Докоснете звездата на който и да е инструмент, за да го запазите тук за бърз достъп.",
+      "emptyFavTitle": "Все още няма любими",
+      "emptyRecentDesc": "Отворените от вас инструменти ще се появят тук.",
+      "emptyRecentTitle": "Няма скорошни инструменти",
+      "emptySearchQueryDesc": "Няма инструменти, отговарящи на „{{query}}“. Опитайте с друга ключова дума.",
+      "emptySearchTitle": "Не са намерени инструменти",
+      "filterToolsAria": "Филтриране на инструменти",
+      "heading": "Инструменти",
+      "matchingOperationsAria": "Съвпадащи операции",
+      "removeFavoriteAria": "Премахване на {{name}} от любими",
+      "searchAria": "Търсене на инструменти и операции",
+      "searchPlaceholder": "Търсене на инструменти",
+      "subheading": "Прости, поверителни инструменти за ежедневна работа. Без регистрация.",
+      "toggleFavoriteTitle": "Превключване на любим",
+      "openTool": "Отвори инструмента →",
+      "addFavoriteAria": "Добавяне на {{name}} към любими",
+      "toolCountWord_one": "инструмент",
+      "toolCountWord_other": "инструмента"
+    },
+    "a11y": {
+      "skipToContent": "Премини към съдържанието",
+      "edgeHintPrefix": "Задръжте при ръба или натиснете",
+      "edgeHintSuffix": "за инструменти",
+      "dismissHint": "Скрий подсказката",
+      "goToTool": "Към {{name}}"
+    },
+    "toolHeader": {
+      "aboutAria": "За този инструмент",
+      "actionsAria": "Действия на инструмента",
+      "copyLinkAria": "Копирай връзката към инструмента",
+      "linkCopiedAria": "Връзката е копирана в клипборда",
+      "savedFavTitle": "Запазено в любими",
+      "saveFavTitle": "Запази инструмента в любими",
+      "shareTitle": "Сподели инструмента"
+    },
+    "aboutCard": {
+      "readMore": "Прочети повече",
+      "readMoreAria": "Прочети пълната документация и ЧЗВ"
+    },
+    "details": {
+      "aria": "Спецификации и подробности за инструмента",
+      "title": "Подробности",
+      "category": "Категория",
+      "price": "Цена",
+      "free": "Безплатно",
+      "platform": "Платформа",
+      "webBrowser": "Уеб браузър",
+      "signUp": "Регистрация",
+      "notRequired": "Не се изисква"
+    },
+    "footer": {
+      "animatedIconsBy": "Анимирани икони от",
+      "by": "от",
+      "iconsBy": "Икони от",
+      "privacy": "Поверителност",
+      "terms": "Условия",
+      "contact": "Контакт",
+      "feedback": "Обратна връзка"
+    },
+    "sidebar": {
+      "browseAllTools": "Разгледай всички инструменти",
+      "categoriesHeading": "Категории",
+      "directoryAria": "Директория за навигация на инструменти",
+      "filterPlaceholder": "Търсене на инструменти...",
+      "helpTooltip": "Помощ и поддръжка",
+      "mobileMenuAria": "Меню за навигация",
+      "searchTools": "Търсене на инструменти",
+      "toolsNavAria": "Навигация на инструменти",
+      "viewAll": "Виж всички",
+      "toolsFound_one": "Намерен е {{count}} инструмент",
+      "toolsFound_other": "Намерени са {{count}} инструмента"
+    },
+    "settings": {
+      "title": "Настройки",
+      "closeAria": "Затвори настройките",
+      "done": "Готово",
+      "themeLabel": "Тема",
+      "themeLight": "Светла",
+      "themeDark": "Тъмна",
+      "themeSystem": "Системна",
+      "reduceMotion": "Намали движението",
+      "reduceTransparency": "Намали прозрачността"
+    },
+    "navbar": {
+      "exploreMore": "Разгледай още",
+      "exploreMoreAria": "Разгледай още инструменти",
+      "exploreToolsTitle": "Разгледай всички инструменти",
+      "openDrawerAria": "Отвори чекмеджето за навигация",
+      "optionsAria": "Опции на инструмента (Споделяне, Тема, Начало)",
+      "shareTool": "Сподели инструмента"
+    },
+    "exploreDrawer": {
+      "title": "Разгледай всички инструменти",
+      "closeAria": "Затвори панела за разглеждане",
+      "searchPlaceholder": "Търси инструменти по име, категория, функция...",
+      "currentBadge": "Текущ",
+      "emptyResults": "Няма намерени инструменти за „{{query}}“",
+      "viewAllOnHub": "Виж всички инструменти в Центъра →"
+    },
+    "commandPalette": {
+      "ariaLabel": "Командна палитра",
+      "placeholder": "Търсене на инструменти, помощни средства и действия...",
+      "searchAria": "Търсене на инструменти и действия",
+      "emptyResults": "Няма намерени инструменти или действия за „{{query}}“",
+      "shortcutNavigate": "Навигирай",
+      "shortcutSelect": "Избери",
+      "actionThemeTitle": "Смени темата",
+      "actionThemeDesc": "Превключи между светъл и тъмен режим",
+      "actionSidebarTitle": "Превключи страничната лента",
+      "actionSidebarDesc": "Разгъване или свиване на страничната лента с инструменти",
+      "navHubTitle": "Към центъра с инструменти",
+      "navHubDesc": "Разгледай всички налични инструменти и добавки",
+      "navPortalTitle": "Обратно към портала Acklet",
+      "navPortalDesc": "Отвори основния портал Acklet в нов раздел",
+      "resultsCount_one": "{{count}} резултат",
+      "resultsCount_other": "{{count}} резултата"
+    },
+    "workspace": {
+      "defaultTitle": "Файлове за обработка",
+      "configAria": "Конфигурация на инструмента",
+      "filesQueueAria": "Опашка с файлове",
+      "addFiles": "Добави файлове",
+      "addMoreTitle": "Добави още файлове към пакета",
+      "clear": "Изчисти",
+      "clearAllTitle": "Изчисти всички файлове",
+      "more": "Още",
+      "moreActions": "Още действия",
+      "selectAll": "Избери всички",
+      "resetAll": "Нулирай всички"
+    },
+    "fileCard": {
+      "clickToRename": "Щракнете за преименуване на файла",
+      "failed": "Неуспешно",
+      "options": "Опции",
+      "previewTitle": "Преглед на {{name}}",
+      "removeFile": "Премахни файла",
+      "renameFile": "Преименувай файла",
+      "retry": "Опитай отново",
+      "save": "Запази"
+    },
+    "dropzone": {
+      "dropFilesAria": "Пуснете файловете",
+      "landHere": "Пуснете тук...",
+      "moreUploadOptions": "Още опции за качване",
+      "moreSources": "Още източници",
+      "fileSourceOptions": "Опции за източник на файл",
+      "comingSoon": "Очаквайте скоро",
+      "privacyBadge": "Файловете се обработват във вашия браузър",
+      "selectFiles": "Избери файлове",
+      "dropPdfsOverlay": "Пуснете PDF файлове тук",
+      "popularConversions": "ПОПУЛЯРНИ КОНВЕРСИИ",
+      "popularOptionsAria": "Популярни опции",
+      "thisDevice": "Това устройство",
+      "uploadFromDeviceAria": "Качи от това устройство",
+      "chooseFromDevice": "Избери файлове от това устройство",
+      "clipboard": "Клипборд",
+      "importFromClipboard": "Импортирай от клипборда",
+      "importClipboardTooltip": "Импортиране от Acklet Клипборд или клипборда на устройството",
+      "dropPdfHeading": "Пуснете PDF тук",
+      "deviceSubtext": "Или изберете файл от вашето устройство",
+      "selectPdf": "Избери PDF",
+      "dropPdfAria": "Пуснете PDF файлове тук или натиснете Enter за преглед"
+    },
+    "cloud": {
+      "dropbox": "Dropbox",
+      "googleDrive": "Google Drive",
+      "microsoftOneDrive": "Microsoft OneDrive",
+      "oneDrive": "OneDrive",
+      "addFromDropboxAria": "Добави от Dropbox",
+      "addFromGoogleDriveAria": "Добави от Google Drive",
+      "addFromOneDriveAria": "Добави от Microsoft OneDrive",
+      "importFromDropbox": "Импортирай файлове от Dropbox",
+      "importFromGoogleDrive": "Импортирай файлове от Google Drive",
+      "importFromOneDrive": "Импортирай файлове от Microsoft OneDrive",
+      "importFromProvider": "Импортиране от {{provider}}",
+      "saveToProvider": "Запазване в {{provider}}",
+      "exportDestination": "Дестинация за експорт",
+      "selectFiles": "Избери файлове",
+      "closePickerAria": "Затвори прозореца на {{provider}}",
+      "tryAgain": "Опитай отново",
+      "oneDriveSetupTitle": "Изисква се настройка на Microsoft OneDrive",
+      "oneDriveSetupCopy": "Интеграцията с OneDrive е изолирана и остава деактивирана, докато ONEDRIVE_CLIENT_ID и ONEDRIVE_CLIENT_SECRET не бъдат конфигурирани на бекенда.",
+      "connectDropboxTitle": "Свържи Dropbox",
+      "connectDropboxCopy": "Влезте с вашия Dropbox акаунт, за да импортирате файлове или да запазвате експорти директно.",
+      "dropboxSetupRequired": "Изисква се настройка на Dropbox",
+      "connectOneDriveTitle": "Свържи Microsoft OneDrive",
+      "connectOneDriveCopy": "Оторизирайте вашия Microsoft акаунт с минимални разрешения за OneDrive.",
+      "connectOneDriveBtn": "Свържи OneDrive",
+      "connectGoogleTitle": "Свържи Google Drive",
+      "connectGoogleCopy": "Оторизирайте вашия Google акаунт, за да отворите Google Picker или да запазвате експорти (само достъп drive.file).",
+      "connectGoogleBtn": "Свържи Google акаунт",
+      "googleSetupRequired": "Изисква се настройка на Google Drive",
+      "savedToProvider": "Запазено в {{provider}}",
+      "openInProvider": "Отвори в {{provider}}",
+      "done": "Готово",
+      "chooseAccount": "Изберете акаунт в {{provider}}",
+      "addAccount": "+ Добави акаунт",
+      "expired": "Изтекъл",
+      "reconnectRequired": "Изисква се повторно свързване",
+      "reconnect": "Свържи отново",
+      "reconnectDropbox": "Свържи Dropbox отново",
+      "reconnectOneDrive": "Свържи OneDrive отново",
+      "reconnectGoogle": "Свържи Google отново",
+      "removeAccount": "Премахни {{email}}",
+      "importingSelected": "Импортиране на избраните файлове...",
+      "openingGooglePicker": "Отваряне на Google Picker...",
+      "savingTo": "Запазване в:",
+      "switchAccount": "Смени акаунта",
+      "destinationFolder": "Целева папка",
+      "fileName": "Име на файла",
+      "uploadingFilesNote": "Качване на {{count}} файла в {{destination}}",
+      "backParentAria": "Обратно към горната папка",
+      "folderNavAria": "Навигация по папки",
+      "searchFilesInAria": "Търси файлове в {{provider}}",
+      "searchPlaceholder": "Търсене в {{provider}}...",
+      "filesAndFoldersAria": "Файлове и папки в {{provider}}",
+      "loadingFiles": "Зареждане на файлове от {{provider}}...",
+      "noFilesMatch": "Няма файлове, отговарящи на „{{query}}“.",
+      "noMatchingFiles": "В тази папка няма съвпадащи файлове.",
+      "emptyFolder": "Тази папка е празна.",
+      "folder": "Папка",
+      "loadingMore": "Зареждане на още...",
+      "loadMoreFiles": "Зареди още файлове",
+      "accountStepHint": "Изберете акаунт, добавете нов или премахнете съществуващ достъп",
+      "selectMultipleFilesPrompt": "Изберете един или повече файла за импортиране",
+      "selectSingleFilePrompt": "Изберете файл за импортиране",
+      "destinationLabel": "Дестинация: {{destination}}",
+      "importing": "Импортиране...",
+      "selectCount": "Избери ({{count}})",
+      "select": "Избери",
+      "saving": "Запазване...",
+      "saveHere": "Запази тук",
+      "myDrive": "Моят диск",
+      "selectedAccountAnnounce": "Избран е акаунт в {{provider}}: {{email}}",
+      "disconnectedAccountAnnounce": "Акаунтът в {{provider}} е прекъснат",
+      "connectedAnnounce": "Свързано с {{provider}}",
+      "filesSelectedPlural_one": "Избран е {{count}} файл",
+      "filesSelectedPlural_other": "Избрани са {{count}} файла"
+    },
+    "clipboardPicker": {
+      "subtitle": "Изберете съвпадащи файлове от Онлайн клипборд или вашето устройство",
+      "closeAria": "Затвори избора на клипборд",
+      "sourcesAria": "Източници на клипборд",
+      "onlineTab": "Онлайн клипборд",
+      "recentTab": "Скорошни",
+      "deviceTab": "Клипборд на устройството",
+      "codePlaceholder": "Въведете ID на клипборд (напр. 7gkrr)",
+      "opening": "Отваряне...",
+      "pinRequiredPrefix": "Клипборд",
+      "pinRequiredSuffix": "изисква PIN код:",
+      "enterPinPlaceholder": "Въведете PIN",
+      "unlock": "Отключи",
+      "loadingFiles": "Зареждане на файлове от клипборда...",
+      "useCode": "Използвай #{{code}}",
+      "refresh": "Обнови",
+      "noMatchingFilesTitle": "Няма съвпадащи файлове в #{{code}}",
+      "noMatchingFilesDesc": "Качете поддържан файл в Онлайн клипборд или отворете друг ID по-горе.",
+      "enterCodeTitle": "Въведете ID на Онлайн клипборд за импортиране на файлове",
+      "enterCodeDesc": "Файловете от активния ви клипборд се зареждат автоматично при наличност.",
+      "noRecentTitle": "Няма намерени скорошни клипборди",
+      "noRecentDesc": "Отворете или създайте Онлайн клипборд, или въведете код в първия раздел.",
+      "deviceBannerTitle": "Системен клипборд на устройството",
+      "deviceBannerDesc": "Синхронизирайте елемента, копиран в момента на вашето устройство.",
+      "syncing": "Синхронизиране...",
+      "sync": "Синхронизирай",
+      "noDeviceItemsTitle": "Няма съвпадащи елементи в клипборда на устройството",
+      "noDeviceItemsDesc": "Копирайте поддържан файл или изображение на устройството си, след което щракнете върху Синхронизирай.",
+      "notFound": "Не е намерен клипборд за „{{query}}“.",
+      "searchFailed": "Търсенето в клипбордите бе неуспешно.",
+      "loadFailed": "Клипбордът не можа да бъде зареден.",
+      "downloadFailed": "Неуспешно изтегляне на файлове от клипборда.",
+      "importCount": "Импортирай ({{count}})",
+      "selectedCount": "{{count}} избрани",
+      "selectItemPrompt": "Изберете елемент за импортиране",
+      "selectFilesPrompt": "Изберете файл(ове) за импортиране",
+      "itemsPlural_one": "{{count}} елемент",
+      "itemsPlural_other": "{{count}} елемента"
+    }
+  },
+  "aboutPanel": {
+    "overview": "Преглед",
+    "keyFeatures": "Основни функции",
+    "howToUse": "Как да използвате",
+    "howItWorks": "Как работи",
+    "howToSubtitle": "Следвайте тези кратки стъпки, за да започнете веднага.",
+    "faqHeading": "Често задавани въпроси",
+    "relatedTools": "Свързани инструменти",
+    "relatedSubtitle": "Разгледайте допълнителни инструменти за тази задача.",
+    "aboutTool": "За {{name}}"
+  },
+  "tempEmail": {
+    "seo": {
+      "title": "Генератор на Временен Имейл и Еднократна Поща | Acklet",
+      "description": "Създайте безплатни временни имейли. Получавайте писма на живо, извличайте OTP кодове и спирайте спама."
+    },
+    "header": {
+      "regionAria": "Управление на временен имейл",
+      "yourAddress": "Вашият временен адрес:",
+      "expiresIn": "Изтича след {{duration}}",
+      "expired": "Кутията изтече",
+      "extend": "Удължи",
+      "extendTitle": "Удължи валидността с 24 часа",
+      "new": "Нов",
+      "newTitle": "Създай нов временен адрес",
+      "generating": "Генериране на адрес...",
+      "noActiveAddress": "Няма активен адрес",
+      "copy": "Копирай",
+      "copied": "Копирано!",
+      "copyTitle": "Кликнете за копиране",
+      "activeInboxes": "Активни кутии ({{count}}/5)",
+      "activeBadge": "Активна",
+      "inboxDefaultLabel": "Кутия {{index}}",
+      "newRandom": "Нов случаен",
+      "customAddress": "Персонален адрес",
+      "wipeAll": "Изтрий всичко (Нулиране)",
+      "refresh": "Обнови",
+      "refreshTitle": "Провери за нови писма",
+      "custom": "Персонален",
+      "customTitle": "Създай адрес с избрано име",
+      "qrCode": "QR код",
+      "qrTitle": "Сканирай за отваряне на телефона",
+      "delete": "Изтрий",
+      "deleteTitle": "Изтрий окончателно тази кутия",
+      "deleteThisInbox": "Изтрий тази кутия",
+      "muteSound": "Заглуши звука",
+      "enableSound": "Включи звука",
+      "disableAlerts": "Известията са включени (натисни за спиране)",
+      "enableAlerts": "Включи известия в браузъра",
+      "unitHoursShort": "ч",
+      "unitMinsShort": "м",
+      "unitMinLong": "мин",
+      "durationDefault": "24ч"
+    },
+    "inbox": {
+      "regionAria": "Входящи писма",
+      "searchPlaceholder": "Търси подател, тема или код...",
+      "searchAria": "Търсене в писмата",
+      "clearSearch": "Изчисти търсенето",
+      "intervalTitle": "Интервал за опресняване",
+      "intervalAria": "Настройка на интервала",
+      "refresh5": "На всеки 5с",
+      "refresh10": "На всеки 10с",
+      "refresh15": "На всеки 15с",
+      "refresh30": "На всеки 30с",
+      "refreshManual": "Ръчно",
+      "all": "Всички",
+      "unread": "Непрочетени",
+      "withOtp": "С OTP",
+      "hasLink": "С връзка",
+      "attachments": "Прикачени",
+      "noMatchesTitle": "Няма съвпадения",
+      "noMatchesDesc": "Опитайте да изчистите търсенето или филтрите.",
+      "emptyHeading": "Очакване на входящи писма",
+      "emptySubtext": "Използвайте горния адрес. Писмата и OTP кодовете се появяват автоматично.",
+      "noSubject": "(Без тема)",
+      "noPreview": "Няма преглед",
+      "unreadTooltip": "Непрочетено писмо",
+      "copyCode": "Копирай код",
+      "copied": "Копирано",
+      "deleteMessage": "Изтрий съобщението",
+      "justNow": "Току-що",
+      "emailRowAria": "Имейл от {{sender}}, тема: {{subject}}"
+    },
+    "viewer": {
+      "regionAria": "Съдържание на писмото",
+      "backToInbox": "Обратно към пощата",
+      "copyText": "Копирай текст",
+      "copied": "Копирано",
+      "export": "Експорт",
+      "exportTitle": "Изтегли оригинала (.eml)",
+      "delete": "Изтрий",
+      "deleteTitle": "Изтрий писмото",
+      "verificationCode": "Код за потвърждение:",
+      "copyCode": "Копирай код",
+      "to": "до",
+      "me": "мен",
+      "iframeTitle": "Текст на писмото",
+      "attachmentsPlural_one": "{{count}} прикачен файл",
+      "attachmentsPlural_other": "{{count}} прикачени файла"
+    },
+    "customModal": {
+      "title": "Създай персонален адрес",
+      "subtitle": "Изберете потребителско име на активен домейн",
+      "usernameLabel": "Потребителско име",
+      "placeholder": "напр. testing.app",
+      "fullAddress": "Пълен адрес:",
+      "takenTitle": "Адресът вече е зает",
+      "takenDescPrefix": "вече се използва. Изберете друго име или предложение:",
+      "disclaimer": "Временните адреси са публични и изтичат автоматично. Не ги използвайте за банки или важни профили.",
+      "cancel": "Отказ",
+      "creating": "Създаване...",
+      "createInbox": "Създай кутия",
+      "closeModal": "Затвори",
+      "invalidLength": "Името трябва да бъде между 3 и 32 знака.",
+      "invalidChars": "Позволени са само букви, цифри, точки (.), тирета (-) и долни черти (_).",
+      "unavailable": "Адресът не можа да бъде създаден. Опитайте друг."
+    },
+    "qrModal": {
+      "title": "Сканирай на друго устройство",
+      "subtitle": "Насочете камерата на телефона за прехвърляне",
+      "generating": "Генериране на QR...",
+      "instructions": "Сканирането отваря mailto връзка на телефона.",
+      "copy": "Копирай",
+      "copied": "Копирано",
+      "done": "Готово",
+      "altText": "QR код за временен имейл"
+    },
+    "linkModal": {
+      "title": "Инспектор на връзки",
+      "suspiciousTitle": "Възможно несъответствие",
+      "suspiciousDesc": "Видимият текст ({{visibleText}}) води към друг домейн ({{displayHost}}). Внимавайте.",
+      "targetDomain": "Целеви домейн:",
+      "fullUrl": "Пълен URL:",
+      "privacyNote": "Acklet проверява връзките преди отваряне за защита от фишинг.",
+      "cancel": "Отказ",
+      "copyLink": "Копирай връзката",
+      "copied": "Копирано",
+      "openLink": "Отвори връзката"
+    },
+    "wipeModal": {
+      "title": "Изтриване на всички данни?",
+      "statement": "Това ще изтрие незабавно всички временни кутии, писма и настройки в браузъра.",
+      "warning": "Действието е необратимо.",
+      "keepData": "Запази данните",
+      "wipeEverything": "Изтрий всичко"
+    },
+    "messages": {
+      "toastAlertsUnsupported": "Браузърът не поддържа известия.",
+      "toastAlertsEnabled": "Известията са включени!",
+      "toastAlertsMuted": "Известията са заглушени",
+      "toastAlertsBlocked": "Известията са блокирани в настройките.",
+      "toastAlertsDenied": "Известията не бяха разрешени.",
+      "toastAlertsError": "Неуспешна заявка за разрешение.",
+      "toastSoundEnabled": "Звукът е включен",
+      "toastSoundMuted": "Звукът е заглушен",
+      "toastGenerated": "Създаден: {{address}}",
+      "toastCustomReady": "Персонална кутия готова: {{address}}",
+      "toastExtended": "Удължено с 24 часа",
+      "toastWiped": "Всички адреси и данни са изтрити",
+      "toastInboxRemoved": "Кутията е премахната",
+      "toastInboxDeleted": "Кутията е изтрита",
+      "toastUpToDate": "Пощата е обновена",
+      "toastMsgDeleted": "Писмото е изтрито",
+      "errGenerate": "Неуспешно генериране на имейл",
+      "errDeleteInbox": "Неуспешно изтриване на кутия",
+      "errRefresh": "Неуспешно обновяване",
+      "errLoadMsg": "Съдържанието не може да се зареди",
+      "errDeleteMsg": "Неуспешно изтриване",
+      "providerSlow": "Сървърът отговаря бавно.",
+      "providerRateLimited": "Кратко изчакване заради лимит.",
+      "providerUnavailable": "Сървърът временно е недостъпен.",
+      "errGetDomains": "Неуспешно извличане на наличните домейни",
+      "errCreateAccount": "Неуспешно създаване на имейл акаунт",
+      "errAuth": "Неуспешно удостоверяване на имейл акаунта",
+      "errAuthRetries": "Удостоверяването не успя след опитите",
+      "errSessionInvalid": "Сесията на акаунта е изтекла или невалидна",
+      "errCheckMessages": "Неуспешна проверка на входящите съобщения",
+      "errFetchAttachment": "Неуспешно изтегляне на прикачения файл",
+      "errDeleteAccount": "Неуспешно изтриване на акаунта на сървъра",
+      "errRateLimit": "Достигнат е лимитът от заявки (макс. 30/мин). Обновяването спира за момент.",
+      "errAuthInvalid": "Неуспешно удостоверяване: невалидни данни или изчакващ акаунт.",
+      "errSessionExpired": "Сесията на акаунта изтече. Моля, генерирайте нов временен адрес.",
+      "errNotFound": "Заявеният ресурс или съобщение не е намерено.",
+      "errAddressInUse": "Този имейл адрес вече се използва. Моля, изберете друго потребителско име.",
+      "errInvalidAddress": "Невалиден имейл адрес или домейн."
+    },
+    "manifest": {
+      "name": "Временен имейл",
+      "about": "Временният имейл използва Mail.tm API за анонимно получаване на потвърждения и OTP без разкриване на личната ви поща.\n\nВсички съобщения изтичат автоматично.",
+      "description": "Създавайте незабавно временни имейли и копирайте OTP кодове с един клик.",
+      "features": [
+        "Незабавно създаване при зареждане",
+        "Гъвкаво автообновяване",
+        "Интелигентно откриване на OTP",
+        "Проверка на подозрителни линкове",
+        "Безопасно HTML визуализиране без тракери",
+        "До 5 кутии едновременно с QR споделяне"
+      ],
+      "howTo": [
+        "Копирайте адреса с един клик.",
+        "Използвайте го при регистрации или тестове.",
+        "Изчакайте няколко секунди за ново писмо.",
+        "Прочетете писмото или копирайте OTP кода.",
+        "Накрая сменете или изтрийте кутията."
+      ],
+      "faqs": [
+        {
+          "id": "faq-what-is-temp-email",
+          "question": "Какво е временен имейл?",
+          "answer": "Еднократна поща за защита на личната ви кутия от спам."
+        },
+        {
+          "id": "faq-how-long-active",
+          "question": "Колко дълго е активен?",
+          "answer": "Докато сесията е активна до автоматичното изтичане."
+        },
+        {
+          "id": "faq-can-i-send-email",
+          "question": "Мога ли да изпращам писма?",
+          "answer": "Не, поддържа се само получаване."
+        },
+        {
+          "id": "faq-otp-detection",
+          "question": "Как работи OTP екстракторът?",
+          "answer": "Открива автоматично кодовете в темата и текста."
+        },
+        {
+          "id": "faq-privacy-security",
+          "question": "Поверителна ли е услугата?",
+          "answer": "Да, без регистрация и с блокирани тракери."
+        },
+        {
+          "id": "faq-multiple-inboxes",
+          "question": "Мога ли да управлявам няколко кутии?",
+          "answer": "Да, до 5 едновременно."
+        }
+      ]
+    }
+  },
+  "clipboard": {
+    "actions": {
+      "cancel": "Отказ",
+      "clear": "Изчисти",
+      "close": "Затвори",
+      "confirm": "Потвърди"
+    },
+    "aria": {
+      "categoryFilter": "Подфилтър по категория",
+      "editorActions": "Действия в редактора",
+      "filesLibrary": "Библиотека със споделени файлове",
+      "formattingTools": "Инструменти за форматиране",
+      "sections": "Раздели на клипборда",
+      "selectionActions": "Действия с избраното",
+      "sharedIdentity": "Идентичност на споделения клипборд",
+      "textEditor": "Редактор на текст и връзки",
+      "viewLayout": "Подредба на изгледа"
+    },
+    "cloud": {
+      "addFilesTitle": "Добавяне на файлове от {{provider}} към Клипборда",
+      "readFileError": "Не може да се прочете файлът от клипборда за {{provider}}.",
+      "saveFileTitle": "Запази файла от клипборда в {{provider}}",
+      "saveToDropbox": "Запази в Dropbox",
+      "saveToGoogleDrive": "Запази в Google Drive"
+    },
+    "copy": {
+      "header": {
+        "title": "Вашият клипборд",
+        "subtitle": "Споделете този код или сканирайте QR кода на друго устройство."
+      },
+      "identity": {
+        "codeLabel": "Връзка към този клипборд",
+        "copyCode": "Копирай",
+        "copyLink": "Копирай връзката",
+        "copied": "Копирано",
+        "newClipboard": "Нов клипборд",
+        "confirmNew": "Започване на нов клипборд? Всички незапазени промени ще бъдат изгубени.",
+        "statusLive": "На живо",
+        "statusReconnecting": "Повторно свързване...",
+        "privateChip": "Частен",
+        "qrTitle": "Сканирайте този QR код",
+        "qrButton": "QR",
+        "qrScanHint": "Сканирайте с камера или друго устройство, за да отворите този клипборд веднага.",
+        "joinPlaceholder": "Имате код?",
+        "joinButton": "Отвори",
+        "openAnother": "Отвори друг",
+        "errorInvalidCode": "Този код не съществува.",
+        "errorExpiredCode": "Този клипборд е изтекъл.",
+        "errorTooLarge": "Файлът надвишава ограничението от 200 MB.",
+        "startNewPrompt": "Създаване като нов клипборд?",
+        "settings": "Настройки",
+        "history": "История"
+      },
+      "tabs": {
+        "allChip": "Всички",
+        "text": "Текст и връзки",
+        "files": "Файлове и изображения",
+        "imagesChip": "Изображения",
+        "filesChip": "Файлове"
+      },
+      "textTab": {
+        "placeholder": "Поставете или напишете каквото и да е. Всеки в този клипборд го вижда.",
+        "copy": "Копирай",
+        "paste": "Постави",
+        "refresh": "Обнови",
+        "save": "Запази",
+        "saving": "Запазване...",
+        "saveFailed": "Неуспешно запазване",
+        "retry": "Опитай отново",
+        "clear": "Изчисти",
+        "allSaved": "Всички промени са запазени",
+        "unsaved": "Незапазени промени",
+        "savedJustNow": "Запазено току-що",
+        "remoteUpdateBanner": "Обновено на друго устройство.",
+        "refreshToSee": "Обновете за преглед",
+        "draftRecoveryBanner": "Открита е незапазена локална чернова от предишната ви сесия.",
+        "restoreDraft": "Възстанови черновата",
+        "discardDraft": "Отхвърли черновата",
+        "conflictTitle": "Открит е конфликт: по-нова версия е запазена от друга сесия.",
+        "keepMine": "Запази моята",
+        "acceptServer": "Приеми входящата",
+        "compareConflict": "Сравни версиите",
+        "viewRevisions": "История на версиите",
+        "limitHint": "Капацитет 500 MB",
+        "openLink": "Отвори връзката",
+        "openLinks": "Отвори връзките",
+        "detectedLinksTitle": "Открити връзки",
+        "refreshFailed": "Неуспешно обновяване на клипборда от сървъра.",
+        "confirmRefreshDiscard": "Имате незапазени промени. Обновяването от сървъра ще ги премахне. Продължаване?",
+        "duplicateFileSkipped": "Файл с идентично съдържание вече съществува в този клипборд.",
+        "toastCopied": "Копирано",
+        "toastClearedUndo": "Изчистено. Отмени",
+        "toastSaved": "Запазено",
+        "toastSaveFailed": "Запазването не успя. Опитайте отново.",
+        "toastDraftRestored": "Локалната чернова е възстановена.",
+        "toastDraftDiscarded": "Локалната чернова е отхвърлена.",
+        "toastConflictDetected": "Открит е конфликт: по-нова версия е запазена другаде.",
+        "savedRelative": "Запазено {{time}}",
+        "toastVersionRestored": "Възстановена е версия #{{num}}."
+      },
+      "filesTab": {
+        "filterButton": "Филтър",
+        "filterActiveDot": "Активни филтри",
+        "viewGrid": "Мрежов изглед",
+        "viewList": "Списъчен изглед",
+        "searchPlaceholder": "Търси файлове",
+        "addButton": "Добави",
+        "addFromDevice": "От вашето устройство",
+        "addFolder": "Качи папка",
+        "addPasteClipboard": "Качи от клипборда",
+        "sortButton": "Подреди",
+        "sortNewest": "Най-нови",
+        "sortOldest": "Най-стари",
+        "sortNameAZ": "Име А-Я / A-Z",
+        "sortLargest": "Най-големи",
+        "dropOverlay": "Добавете всичко",
+        "dropOverlayTitle": "Добавете всичко",
+        "dropOverlaySubtitle": "Пуснете файлове, папки или текст, за да започнете.",
+        "emptyTitle": "Добавете всичко",
+        "emptySubtitle": "Пуснете файлове, папки или текст, за да започнете.",
+        "emptyAddButton": "Избери файлове",
+        "noMatchesTitle": "Няма съвпадения",
+        "noMatchesSubtitle": "Опитайте друго търсене или изчистете филтрите.",
+        "clearFilters": "Изчисти филтрите",
+        "filterSections": {
+          "fileType": "Тип файл",
+          "addedBy": "Добавено от"
+        },
+        "filterCategories": {
+          "images": "Изображения",
+          "documents": "Документи",
+          "spreadsheets": "Електронни таблици",
+          "presentations": "Презентации",
+          "pdfs": "PDF файлове",
+          "videos": "Видеоклипове",
+          "audio": "Аудио",
+          "archives": "Архиви",
+          "code": "Код и текст",
+          "other": "Други"
+        },
+        "filterSources": {
+          "uploaded": "Качено",
+          "pasted": "Поставено"
+        },
+        "selectionBar": {
+          "primaryDownload": "Изтегли",
+          "delete": "Изтрий",
+          "selectAll": "Избери всички",
+          "copyLink": "Копирай връзката",
+          "clearSelection": "Изчисти избора",
+          "selectedCount": "{{count}} избрани"
+        },
+        "toastDeletedUndo": "Изтрито. Отмени",
+        "lightbox": {
+          "download": "Изтегли",
+          "prev": "Предишен",
+          "next": "Следващ",
+          "close": "Затвори"
+        },
+        "detailsSheet": {
+          "title": "Подробности за файла",
+          "download": "Изтегли",
+          "close": "Затвори",
+          "nameLabel": "Име",
+          "sizeLabel": "Размер",
+          "typeLabel": "Тип",
+          "addedLabel": "Добавено"
+        }
+      },
+      "settingsModal": {
+        "title": "Настройки на клипборда",
+        "privateModeTitle": "Частен режим",
+        "privateModeDesc": "Не запазвай клипбордите в историята на устройството.",
+        "e2eeTitle": "Криптиране от край до край",
+        "e2eeDesc": "Криптирайте текста и файловете в браузъра с AES-GCM преди изпращане.",
+        "done": "Готово"
+      },
+      "historyDrawer": {
+        "title": "История и ревизии",
+        "tabRecent": "Скорошни клипборди",
+        "tabVersions": "История на версиите",
+        "empty": "Няма скорошни клипборди на това устройство.",
+        "versionsEmpty": "Все още няма запазени ревизии за този клипборд.",
+        "restore": "Възстанови",
+        "clearAll": "Изчисти историята",
+        "close": "Затвори"
+      }
+    },
+    "device": {
+      "allUnsupported": "Откритите данни в клипборда не са в поддържан формат или надвишават ограниченията.",
+      "binaryUnsupported": "Двоични файлове не могат да се поставят директно в клипборда на браузъра. Изберете „Изтегли на устройството“ или изпратете до друг клипборд Acklet.",
+      "copiedTextBytes": "Копиран текст ({{bytes}} байта)",
+      "dataLabel": "Данни в клипборда ({{mime}})",
+      "duplicateFile": "Вече съществува файл със същото име и размер.",
+      "duplicateText": "Идентичен текст вече присъства в този клипборд.",
+      "empty": "Системният ви клипборд в момента е празен. Копирайте текст, връзки или изображение и щракнете върху Прочети отново.",
+      "exceedsFileLimit": "Надвишава ограничението от 200 MB на файл.",
+      "imageCopied": "„{{name}}“ е копиран в клипборда на вашето устройство.",
+      "imageFormat": "Изображение {{ext}}",
+      "imageLoadFailed": "Съдържанието на изображението не можа да бъде заредено за копиране.",
+      "insecureContext": "Достъпът до клипборда в браузъра изисква HTTPS или localhost.",
+      "insecureRead": "Четенето на клипборда изисква HTTPS или localhost.",
+      "insecureWrite": "Писането в клипборда на устройството изисква HTTPS или localhost.",
+      "permissionDenied": "Разрешението за клипборда бе отказано. Разрешете достъпа от адресната лента или натиснете директно Ctrl+V / Cmd+V.",
+      "plainText": "Обикновен текст",
+      "readError": "Неуспешно четене на системния клипборд. Щракнете отново върху „Прочети клипборда“ или поставете с Ctrl+V / Cmd+V.",
+      "textCopied": "Текстът е копиран в клипборда на устройството.",
+      "textEmpty": "Избраният текстов елемент е празен.",
+      "textExceedsLimit": "Текстът надвишава ограничението от 50 MB.",
+      "unsupportedBrowser": "Директното четене на клипборда не се поддържа от този браузър. Можете все пак да поставите директно с Ctrl+V / Cmd+V.",
+      "unsupportedFormat": "Форматът „{{mime}}“ не се поддържа от Онлайн клипборд.",
+      "unsupportedImage": "Форматът на изображението „{{mime}}“ не се поддържа.",
+      "unsupportedOnly": "Системният клипборд съдържа формат, който браузърите не могат да разкрият безопасно тук.",
+      "urlLink": "URL връзка",
+      "writeImageBlocked": "Браузърът блокира записа на това изображение в клипборда. Опитайте вместо това да го изтеглите на устройството си.",
+      "writeImageUnsupported": "Този браузър не поддържа директно записване на изображения в клипборда. Изтеглете изображението вместо това.",
+      "writeTextDenied": "Отказано разрешение при запис на текст в клипборда на устройството.",
+      "writeTextUnsupported": "Браузърът не поддържа запис на текст в клипборда.",
+      "foundSupportedPlural_one": "Открит е {{count}} поддържан елемент в клипборда на устройството.",
+      "foundSupportedPlural_other": "Открити са {{count}} поддържани елемента в клипборда на устройството."
+    },
+    "dialogs": {
+      "cancel": "Отказ",
+      "createNew": "Създай нов клипборд",
+      "discardChanges": "Отхвърли промените",
+      "discardMsg": "Сигурни ли сте, че искате да отхвърлите незапазените промени? Текстът ви ще се върне към последната запазена версия.",
+      "discardRefresh": "Отхвърли и обнови",
+      "discardRestore": "Отхвърли и възстанови",
+      "discardTitle": "Отхвърли промените",
+      "enterIdMsg": "Моля, въведете вашия ID на клипборд, за да продължите с:",
+      "enterIdPlaceholder": "напр. 29ypw или my-code",
+      "enterIdTitle": "Въведи ID на клипборд",
+      "haveId": "Имам ID на клипборд",
+      "inputPlaceholder": "Въведете ID на клипборд...",
+      "insert": "Вмъкни",
+      "insertLinkMsg": "Въведете URL адрес за хипервръзката:",
+      "insertLinkTitle": "Вмъкни връзка",
+      "keepEditing": "Продължи редактирането",
+      "newClipboardConfirm": "Нов клипборд",
+      "newClipboardUnsavedMsg": "Имате незапазени промени в текста на клипборда. Искате ли да ги запазите преди започване на нов клипборд или да ги отхвърлите?",
+      "noClipboardMsg": "В момента не е зададен клипборд. Желаете ли да продължите с нов клипборд или вече имате ID?",
+      "noClipboardTitle": "Няма зададен клипборд",
+      "openClipboardUnsavedMsg": "Имате незапазени промени в текста на клипборда. Желаете ли да ги запазите преди отваряне на „{{code}}“ или да ги отхвърлите?",
+      "openContinue": "Отвори и продължи",
+      "refreshUnsavedMsg": "Имате незапазени редакции. Обновяването от сървъра ще ги презапише. Да ги запазите ли първо, или да отхвърлите и обновите?",
+      "restoreRevisionMsg": "Имате незапазени редакции. Възстановяването на версия #{{num}} ще ги изтрие. Да запазите ли текущия текст първо, или да отхвърлите и възстановите?",
+      "saveContinue": "Запази и продължи",
+      "saveFirst": "Запази текущото първо",
+      "saveOpen": "Запази и отвори",
+      "saveRefresh": "Запази и обнови",
+      "startNewMsg": "Сигурни ли сте, че искате да започнете нова сесия на клипборд?",
+      "startNewTitle": "Започни нов клипборд",
+      "unsavedTitle": "Незапазени промени"
+    },
+    "editor": {
+      "blockquote": "Цитат",
+      "bold": "Получер",
+      "boldTooltip": "Получер (Ctrl+B / Cmd+B)",
+      "bulletList": "Списък с водещи знаци",
+      "charsCount": "{{count}} знака",
+      "clearFormat": "Изчисти форматирането",
+      "codeBlock": "Кодов блок",
+      "colors": {
+        "amber": "Кехлибарен",
+        "blue": "Син",
+        "emerald": "Изумруден",
+        "pink": "Розов",
+        "purple": "Лилав",
+        "red": "Червен",
+        "slate": "Шистов",
+        "teal": "Синьозелен"
+      },
+      "divider": "Разделител",
+      "heading1": "Заглавие 1",
+      "heading2": "Заглавие 2",
+      "heading3": "Заглавие 3",
+      "highlight": "Открояване",
+      "highlights": {
+        "blue": "Синьо открояване",
+        "gray": "Сиво открояване",
+        "green": "Зелено открояване",
+        "orange": "Оранжево открояване",
+        "pink": "Розово открояване",
+        "yellow": "Жълто открояване"
+      },
+      "hyperlink": "Хипервръзка",
+      "inlineCode": "Вграден код",
+      "italic": "Курсив",
+      "italicTooltip": "Курсив (Ctrl+I / Cmd+I)",
+      "listsBlocks": "Списъци и блокове",
+      "moreOptions": "Още опции за форматиране",
+      "numberedList": "Номериран списък",
+      "strikethrough": "Зачертан",
+      "textColor": "Цвят на текста",
+      "textColorTooltip": "Цвят на текста и открояване",
+      "typographyStyle": "Типография и стил",
+      "underline": "Подчертан",
+      "underlineTooltip": "Подчертан (Ctrl+U / Cmd+U)",
+      "wordsCount": "{{count}} думи"
+    },
+    "errors": {
+      "accessRestricted": "Ограничен достъп или се изисква PIN за този клипборд.",
+      "codeEmptyConfirm": "Кодът „{{code}}“ е празен. Натиснете Отвори отново, за да продължите, или въведете съществуващ код.",
+      "codeNotExistConfirm": "Кодът „{{code}}“ не съществува. Натиснете Отвори отново, за да го създадете, или въведете съществуващ код.",
+      "combinedTextTooLarge": "Комбинираният текст надвишава ограничението от 50 MB.",
+      "creatingArchive": "Грешка при създаването на архива",
+      "enterCode": "Въведете код на клипборд, за да продължите",
+      "fetchItemHttp": "Не можа да се изтегли „{{name}}“ (HTTP {{status}}).",
+      "joinIdRange": "ID трябва да съдържа 3-24 букви, цифри или тирета",
+      "noFilePayload": "Елементът в клипборда няма прехвърляемо файлово съдържание.",
+      "noPayload": "Не са върнати прехвърляеми данни.",
+      "saveImportedTextFailed": "Импортираният текст не можа да бъде запазен в клипборда.",
+      "uploadAssemblyFailed": "Финалното сглобяване не успя. Щракнете върху Опитай отново, за да възобновите.",
+      "uploadInitFailed": "Качването не можа да стартира. Щракнете върху Опитай отново, за да възобновите.",
+      "uploadInterrupted": "Качването беше прекъснато. Щракнете върху Продължи, за да продължите."
+    },
+    "filesTab": {
+      "activeTag": "Активен",
+      "addFilesTooltip": "Добави файлове",
+      "addFromDropbox": "Добави от Dropbox",
+      "addFromGoogleDrive": "Добави от Google Drive",
+      "addFromOneDrive": "Добави от OneDrive",
+      "cardView": "Изглед с карти",
+      "clearSearchAria": "Изчисти търсенето",
+      "exportItems": "Експортирай елементи от клипборда",
+      "fallbackFileName": "файл",
+      "fallbackImageAlt": "изображение",
+      "filterEllipsis": "Филтрирай файлове...",
+      "filterFilesTooltip": "Филтриране на файлове",
+      "filterSortHeading": "Филтриране и сортиране",
+      "importFromAnother": "Импортирай от друг клипборд",
+      "lightbox": {
+        "nextImage": "Следващо изображение",
+        "prevImage": "Предишно изображение"
+      },
+      "selectionBar": {
+        "export": "Експорт",
+        "exportTooltip": "Експортирай избраните елементи на устройството или в друг клипборд"
+      },
+      "selectItemTooltip": "Избери елемент",
+      "sortEllipsis": "Сортирай файлове...",
+      "sortOptionsTooltip": "Опции за сортиране",
+      "viewFilterOptionsTooltip": "Опции за изглед и филтър",
+      "viewHeading": "Изглед"
+    },
+    "historyDrawer": {
+      "charsShort": "{{count}} знака",
+      "currentVersion": "Текуща версия",
+      "linesShort": "{{count}} реда",
+      "loadingVersions": "Зареждане на историята на версиите...",
+      "removeTooltip": "Премахни от историята",
+      "restoreTooltip": "Възстанови тази запазена версия"
+    },
+    "identity": {
+      "clearJoinAria": "Изчисти полето",
+      "clickToCopyId": "Щракнете за копиране на ID",
+      "clipboardIdAria": "ID на клипборд: {{id}}",
+      "copyId": "Копирай ID",
+      "editIdAria": "Редактирай ID на клипборд",
+      "editIdTooltip": "Редактирай ID на клипборд (Персонализирай)",
+      "editPlaceholder": "напр. proekt-x",
+      "generating": "генериране",
+      "importExportAria": "Импортиране и експортиране на клипборд",
+      "importExportTooltip": "Импорт и експорт на клипборд",
+      "joinAria": "Въведете код на клипборд за присъединяване",
+      "mobileIdLabel": "ID:",
+      "newClipboardTooltip": "Започни нова сесия на клипборд",
+      "openAnotherTooltip": "Отвори друг клипборд",
+      "openClipboardTooltip": "Отвори клипборд",
+      "privateTooltip": "Частен режим активен: не се запазва в историята на устройството",
+      "qrAlt": "QR код",
+      "qrModalAlt": "QR код на клипборда",
+      "qrThumbnailAria": "Сканирай QR код",
+      "qrThumbnailTitle": "Сканирайте този QR код с камерата на телефона",
+      "recentTooltip": "Скорошни клипборди",
+      "saveCustomId": "Запази собствен ID",
+      "showQrAria": "Покажи QR код"
+    },
+    "manager": {
+      "activeCodeTooltip": "Активен код на клипборда",
+      "badgeBlocked": "Блокирано",
+      "badgeDuplicate": "Дубликат",
+      "badgeUnsupported": "Неподдържан",
+      "binaryExportNote": "Двоичните файлове не могат да се поставят директно в системния клипборд; използвайте Изтегли или Изпрати към клипборд.",
+      "checkBtn": "Провери",
+      "checkClipboardFailed": "Проверката на клипборд „{{code}}“ не успя.",
+      "checkingBtn": "Проверява се...",
+      "closeAria": "Затвори мениджъра на клипборда",
+      "confirmOverwriteText": "Потвърждавам презаписването на съществуващия текст в клипборда",
+      "confirmReplaceBeforeImport": "Моля, потвърдете замяната на съществуващия текст в клипборда преди импортиране.",
+      "confirmReplaceBeforeImportReplace": "Моля, потвърдете презаписването на съществуващия текст преди импортиране със ЗАМЯНА.",
+      "confirmReplaceDestText": "Моля, потвърдете замяната на съществуващ текст в целевия клипборд.",
+      "confirmReplaceShort": "Потвърдете замяната на съществуващ текст",
+      "confirmReplaceTargetText": "Потвърдете замяната на текст в целевия клипборд",
+      "conflictFilesLabel": "Файлове:",
+      "conflictHandlingLabel": "Обработка на конфликти:",
+      "conflictNeverOverwrite": "Обработка на конфликти (никога мълчаливо презаписване):",
+      "conflictTextLabel": "Текст:",
+      "copiedToDeviceTitle": "Копирано в клипборда на устройството",
+      "copyToDeviceClipboardBtn": "Копирай в клипборда на устройството",
+      "createNewClipboardTab": "Създай нов клипборд",
+      "decryptedPackaged": "Дешифрирано и пакетирано",
+      "decryptImportFailed": "Неуспешно дешифриране или импортиране на криптирания текст.",
+      "decryptNamedFailed": "Неуспешно дешифриране на „{{name}}“.",
+      "destClipboardIdPlaceholder": "ID на целеви клипборд...",
+      "destDeviceClipboardDesc": "Директно копиране на 1 текстова бележка или 1 PNG-конвертирано изображение",
+      "destDeviceClipboardTitle": "Клипборд на устройството",
+      "destDeviceDownloadDesc": "Изтегляне на единичен файл или пакетиран ZIP архив",
+      "destDeviceDownloadTitle": "Изтегли на устройството",
+      "destPinPlaceholder": "Целеви PIN",
+      "destRemoteDesc": "Изпрати сигурно до друг клипборд на Acklet",
+      "destRemoteTitle": "Друг клипборд",
+      "detectedContentCount": "Открито съдържание ({{count}})",
+      "deviceClipboardSingleOnly": "Клипбордът на устройството приема по един елемент. Изберете една текстова бележка или изображение, или използвайте „Изтегли на устройството“ за ZIP архив.",
+      "deviceImportedTitle": "Клипбордът на устройството е импортиран",
+      "deviceOnlyDesc": "Разрешенията на браузъра показват само това, което е копирано в момента (историята на системата не е достъпна).",
+      "deviceOnlyTitle": "Само текущият клипборд на устройството",
+      "devicePromptDefault": "Щракнете върху „Прочети клипборда на устройството“, за да видите текущо копирания елемент.",
+      "downloadedNamedSummary": "„{{name}}“ е изтеглен на вашето устройство.",
+      "downloadedTextItem": "Изтеглено като текстов файл",
+      "downloadedTextSummary": "Текстът от клипборда е изтеглен като .txt.",
+      "downloadedToDeviceStatus": "Изтеглено на устройството",
+      "downloadFailedRetry": "Изтеглянето не успя. Можете да опитате отново неуспешните елементи.",
+      "downloadingFile": "Изтегляне на файл...",
+      "downloadSelectedBtn": "Изтегли избраните",
+      "e2eeBadge": "E2EE",
+      "e2eePassphrasePlaceholder": "Незадължителна парола за E2EE",
+      "encryptedBadge": "Криптирано",
+      "enterDestinationPin": "Въведете PIN кода на целевия клипборд, за да експортирате в него.",
+      "err401": "Сесията е изтекла или PIN кодът е невалиден. Влезте отново или проверете PIN кода.",
+      "err403": "Нямате разрешение за достъп до този частен клипборд.",
+      "err404": "Клипбордът или елементът е изтрит или не съществува.",
+      "err409": "Открит е конфликт. Съществуващите данни са запазени сигурно.",
+      "err410": "Този клипборд е изтекъл.",
+      "err413": "Прехвърлянето е отхвърлено поради превишаване на размера на файла или квотата от 500 MB.",
+      "err429": "Твърде много заявки за кратко време. Изчакайте няколко секунди и опитайте отново.",
+      "errNetwork": "Мрежовата връзка бе прекъсната. Проверете достъпността на сървъра и опитайте отново.",
+      "errTimeout": "Времето за заявката изтече. Проверете връзката си и опитайте отново.",
+      "errTitleDenied": "Разрешението за клипборда е отказано",
+      "errTitleEmpty": "Клипбордът на устройството е празен",
+      "errTitleFailed": "Неуспешно четене на клипборда",
+      "errTitleInsecure": "Изисква се защитен HTTPS източник",
+      "errTitleUnsupported": "Директното четене на клипборда е недостъпно",
+      "exceedsDestQuota": "Избраните елементи надвишават оставащото пространство за съхранение на целевия клипборд.",
+      "exceedsRemainingQuota": "Избраните елементи надвишават оставащата ви квота от {{mb}} MB.",
+      "executableBlocked": "Изпълнимото разширение „.{{ext}}“ е блокирано.",
+      "existingClipboardTab": "Съществуващ клипборд",
+      "expiresAt": "Изтича: {{date}}",
+      "exportedToTitle": "Експортирано в #{{code}}",
+      "exportingBtn": "Експортиране...",
+      "failedPartRetry": ", неуспешни {{count}} (можете да опитате отново)",
+      "fileContentDownloadFailed": "Съдържанието на файла не можа да бъде изтеглено.",
+      "fileExceeds200Mb": "Файлът надвишава ограничението от 200 MB.",
+      "fileExceedsLimit": "Файлът надвишава максималния размер от 200 MB.",
+      "freeQuota": "{{size}} свободно",
+      "identicalTextExists": "Идентичен текст вече присъства в този клипборд.",
+      "ifTextExistsIn": "Ако в #{{code}} вече има текст:",
+      "imageCouldNotLoad": "Изображението не можа да бъде заредено.",
+      "importedItem": "Импортирано: „{{name}}“.",
+      "importFailedRetry": "Импортирането не успя; опитайте отново при готовност.",
+      "importSelectedCount": "Импортирай избраните ({{count}})",
+      "importSourcesAria": "Източници за импорт",
+      "includedInZip": "Включено в ZIP изтеглянето",
+      "inspectorItemsCount": "Елементи: {{count}}",
+      "inspectorSize": "Размер: {{size}}",
+      "inspectorStatusPrefix": "Статус:",
+      "inspectorTitle": "Клипборд #{{code}}",
+      "itemTypeNotWritableToDevice": "Този тип елемент не може да се запише директно в клипборда на устройството.",
+      "kindFile": "ФАЙЛ",
+      "kindImage": "ИЗОБРАЖЕНИЕ",
+      "kindLink": "ВРЪЗКА",
+      "kindText": "ТЕКСТ",
+      "loadContentsBtn": "Зареди съдържанието",
+      "loadContentsFailed": "Не можа да се зареди съдържанието за „{{code}}“.",
+      "loadingBtn": "Зареждане...",
+      "lookupDestinationFailed": "Търсенето на целевия клипборд не успя.",
+      "matchesExistingFile": "Съвпада със съществуващ файл „{{name}}“.",
+      "metaDisconnected": "Тази външна връзка към клипборд в момента е недостъпна.",
+      "metaExpired": "Този клипборд е изтекъл и вече не е наличен.",
+      "metaNotFound": "Този клипборд е изтрит или не съществува.",
+      "metaPinRequired": "Въведете PIN кода на клипборда по-горе, за да отключите и заредите съдържанието.",
+      "metaUnauthorized": "Този клипборд е частен. Влезте с акаунта собственик в Acklet или предоставете токен на собственика.",
+      "modeAria": "Мениджър режим",
+      "newCodeParenPrefix": "(Нов код:",
+      "noExportTargetFound": "Не е намерен клипборд, отговарящ на „{{query}}“. Превключете на „Създай нов“, за да експортирате в чисто нов код.",
+      "noneBtn": "Няма",
+      "noRecentDesc": "Клипбордите, които създавате или посещавате в нормален режим, се появяват тук за бърз импорт при поискване.",
+      "noRecentTitle": "Няма други запазени скорошни клипборди",
+      "noSearchMetadata": "Няма намерени метаданни за клипборд „{{query}}“.",
+      "nothingToExportDesc": "Първо добавете текст, изображения или файлове към този клипборд.",
+      "nothingToExportTitle": "Все още няма нищо за експортиране",
+      "optionalCustomCodePlaceholder": "Незадължителен собствен код (празно = произволен)",
+      "ownerName": "Собственик: {{name}}",
+      "packagingArchive": "Пакетиране на архив...",
+      "partialExportTitle": "Частичният експорт завърши",
+      "partialImportTitle": "Частичен импорт на клипборд",
+      "partialRemoteImportTitle": "Частичен отдалечен импорт",
+      "pinProtectedInspect": "Този клипборд е защитен с PIN. Въведете PIN кода, за да видите съдържанието му.",
+      "policyAppend": "Добави в края",
+      "policyKeepBoth": "Запази и двете (Преименувай)",
+      "policyReplace": "Замени",
+      "policyReplaceConfirmOpt": "Замени (изисквай потвърждение)",
+      "policySkip": "Пропусни",
+      "policySkipDuplicates": "Пропусни дубликати",
+      "policySkipIfPresent": "Пропусни при наличие",
+      "preparingPayload": "Подготовка на данните от клипборда...",
+      "privateClipboard": "Частен клипборд",
+      "readAgainBtn": "Прочети отново",
+      "readDeviceBtn": "Прочети клипборда на устройството",
+      "readDeviceReadyDesc": "Щракнете върху „Прочети клипборда на устройството“ по-горе, за да проверите и избирателно да импортирате текст, връзки или изображения, копирани на това устройство.",
+      "readingBtn": "Четене...",
+      "readingDevice": "Четене на текущия елемент от клипборда на устройството...",
+      "readyTitle": "Готово, когато сте готови",
+      "recentHint": "Показване на отваряни преди това клипборди от локалната история. Нищо не се изтегля предварително — щракнете върху ID, за да го заредите при поискване.",
+      "recentLabel": "Скорошни:",
+      "reEncryptingText": "Повторно криптиране на текста...",
+      "reloadContentsBtn": "Презареди съдържанието",
+      "remainingStorageTooltip": "Оставащо място в клипборда",
+      "remoteEmptyDesc": "В #{{code}} не са намерени подходящи текстови бележки, изображения или файлове.",
+      "remoteEmptyTitle": "Отдалеченият клипборд е празен",
+      "remoteExportFailed": "Експортът в целевия клипборд не успя.",
+      "remoteExportSummary": "Изпратено до клипборд #{{code}}: експортирани {{ok}}, пропуснати {{skip}}, неуспешни {{fail}}.",
+      "remoteImportCompleteTitle": "Отдалеченият импорт завърши",
+      "remoteImportSummary": "Импортирани {{ok}}, пропуснати {{skip}}, неуспешни {{fail}}.",
+      "remoteTransferFailed": "Отдалеченото прехвърляне не успя. Можете да опитате отново неуспешните елементи.",
+      "removeFromRecentAria": "Премахни от скорошните",
+      "requestingAccess": "Заявка за достъп до клипборда на браузъра за текущото съдържание...",
+      "retryFailedCount": "Повтори неуспешните ({{count}})",
+      "roomPinPlaceholder": "PIN на стаята",
+      "sameExportTarget": "Изходният и целевият клипборд не могат да бъдат един и същ.",
+      "sameSourceTargetError": "Това е отвореният в момента клипборд. Въведете различен ID за импортиране.",
+      "saveBeforeExporting": "Първо запазете текущото съдържание на клипборда, преди да експортирате към друг.",
+      "searchFailed": "Търсенето на клипборди в момента е неуспешно.",
+      "searchingBtn": "Търсене...",
+      "searchMetadataBtn": "Търси метаданни",
+      "searchMetadataHint": "Търсенето извлича само метаданни за клипборда. Съдържанието не се синхронизира, докато не изберете изрично да го заредите.",
+      "searchPlaceholder": "Въведете ID или код на клипборд (напр. ab12c)",
+      "selectAllSupported": "Избери всички поддържани",
+      "selectDestinationFirst": "Първо потърсете и изберете целеви клипборд.",
+      "selectedSize": "Избрани: {{size}}",
+      "selectOneExport": "Изберете поне един елемент за експорт.",
+      "sendingToDest": "Изпращане към целевия клипборд...",
+      "sendToDestinationBtn": "Изпрати до дестинация",
+      "sharedByCode": "Споделено с код",
+      "skippedDuplicateFile": "Пропуснат дублиран файл, съвпадащ с „{{name}}“.",
+      "skippedDuplicateName": "Пропуснат дубликат „{{name}}“.",
+      "skippedExistingText": "Пропуснато, защото текстът в клипборда вече съществува.",
+      "skippedPart": ", пропуснати {{count}}",
+      "sourceDevice": "Клипборд на устройството",
+      "sourceEmpty": "Празен",
+      "sourceFiles": "Файлове",
+      "sourceMixed": "Смесен",
+      "sourceRecent": "Скорошни",
+      "sourceSearch": "Търси друг клипборд",
+      "sourceText": "Текст",
+      "statusActive": "Активен",
+      "statusDisconnected": "Прекъснат",
+      "statusExpired": "Изтекъл",
+      "statusFailed": "Неуспешно",
+      "statusImported": "Импортирано",
+      "statusImporting": "Импортиране...",
+      "statusNotFound": "Не е намерен",
+      "statusPinRequired": "Изисква се PIN",
+      "statusSkipped": "Пропуснато",
+      "statusUnauthorized": "Неоторизиран",
+      "step1SelectItems": "1. Избор на елементи ({{selected}} / {{total}})",
+      "step2ChooseDest": "2. Избор на дестинация",
+      "tabExport": "Експорт",
+      "tabImport": "Импортирай",
+      "targetCodeHeading": "Цел #{{code}}",
+      "textContentName": "Текстово съдържание на клипборда",
+      "textExceeds50Mb": "Текстът надвишава ограничението от 50 MB.",
+      "textImportedSaved": "Текстът е импортиран и запазен.",
+      "textNoteName": "Текстова бележка от клипборда",
+      "title": "Импорт и експорт на клипборд",
+      "transferInProgressSubtitle": "Моля, изчакайте активният елемент да завърши.",
+      "transferInProgressTitle": "Прехвърляне в ход",
+      "transferringCas": "Прехвърляне чрез CAS...",
+      "tryReadingAgain": "Опитайте четенето отново",
+      "unavailableDeviceClipboard": "Недостъпно за директно копиране в системния клипборд (използвайте Изтегли или Друг клипборд)",
+      "validatingUploading": "Валидиране и качване...",
+      "verifyClipboardFailed": "Проверката на клипборд „{{code}}“ не успя.",
+      "visibilityPrivateSignedIn": "Частен (Само влезлият собственик)",
+      "writeDeviceFailed": "Неуспешен запис в клипборда на вашето устройство.",
+      "wrongPassphrase": "Криптирано с друга парола. Въведете E2EE ключа по-горе и презаредете.",
+      "importedCountPlural_one": "Импортиран е {{count}} елемент",
+      "importedCountPlural_other": "Импортирани са {{count}} елемента",
+      "itemsWithSizePlural_one": "{{count}} елемент ({{size}})",
+      "itemsWithSizePlural_other": "{{count}} елемента ({{size}})",
+      "savedItemsPlural_one": "{{count}} запазен елемент",
+      "savedItemsPlural_other": "{{count}} запазени елемента",
+      "downloadedZipPlural_one": "Изтеглен ZIP архив с {{count}} елемент.",
+      "downloadedZipPlural_other": "Изтеглен ZIP архив с {{count}} елемента.",
+      "downloadedDecryptedZipPlural_one": "Изтеглен дешифриран ZIP с {{count}} елемент.",
+      "downloadedDecryptedZipPlural_other": "Изтеглен дешифриран ZIP с {{count}} елемента."
+    },
+    "relative": {
+      "justNow": "току-що"
+    },
+    "settingsModal": {
+      "accessDesc": "Задайте незадължително заглавие, видимост или PIN за достъп за #{{code}}.",
+      "accessForbidden": "Влезте в профила си или използвайте сесията на собственика, за да промените видимостта или PIN кода.",
+      "accessSaved": "Настройките за достъп до клипборда са запазени.",
+      "accessTitle": "Достъп и собственост върху клипборда",
+      "accessUpdateFailed": "Настройките на клипборда не можаха да бъдат обновени.",
+      "clearPin": "Изчисти PIN",
+      "pinPlaceholder": "Нов PIN (по избор)",
+      "retention10Days": "10 дни",
+      "retention20Days": "20 дни",
+      "retention7Days": "7 дни",
+      "retentionDesc": "Автоматично изчистване на изтекло съдържание и файлове.",
+      "retentionTitle": "Срок за автоматично изтриване",
+      "saveAccess": "Запази достъпа",
+      "titlePlaceholder": "Заглавие на клипборда по избор",
+      "visibilityPrivate": "Частен (Само собственикът)",
+      "visibilityPublic": "Публичен по код"
+    },
+    "switching": {
+      "openingPrefix": "Отваряне на клипборд",
+      "title": "Свързване към Клипборд"
+    },
+    "textTab": {
+      "clearAria": "Изчисти текста",
+      "clearTooltip": "Изчисти текста (с отмяна)",
+      "copiedExclaim": "Копирано!",
+      "copyAllAria": "Копирай целия текст",
+      "copyAllTooltip": "Копирай целия текст в клипборда",
+      "discard": "Отхвърли",
+      "discardTooltip": "Отхвърли незапазените промени и върни последната запазена версия",
+      "importExportAria": "Импортирай или експортирай клипборд",
+      "importExportLabel": "Импорт / Експорт",
+      "importExportTooltip": "Импортиране или експортиране на съдържание",
+      "localEditsBadge": "Вашите локални редакции (незапазени)",
+      "refreshTooltip": "Обнови от сървъра",
+      "revisions": "Ревизии",
+      "revisionsAria": "Виж ревизиите",
+      "revisionsTooltip": "Преглед на историята на версиите и възстановяване на промени",
+      "saveChangesAria": "Запази промените",
+      "saveChangesTooltip": "Запази промените",
+      "saveFailedRetryTooltip": "Запазването не успя: щракнете за повторен опит",
+      "serverVersionBadge": "Версия, потвърдена от сървъра",
+      "wrap": "Пренасяне на текст",
+      "wrapDisabledTooltip": "Пренасянето на думи е изключено (щракнете за включване)",
+      "wrapEnabledTooltip": "Пренасянето на думи е включено (щракнете за изключване)",
+      "wrapToggleAria": "Превключи пренасянето на думи"
+    },
+    "toasts": {
+      "changesDiscarded": "Промените са отхвърлени",
+      "fileUploaded": "Файлът е качен успешно",
+      "folderEmpty": "Папката „{{name}}“ е празна",
+      "idTaken": "ID на клипборд „{{id}}“ вече е зает. Изберете уникален.",
+      "idUpdated": "ID на клипборда е обновен на „{{id}}“",
+      "idUpdateFailed": "Неуспешно обновяване на ID на клипборда",
+      "invalidIdRange": "ID трябва да съдържа 3-16 букви, цифри или тирета",
+      "pasteDirectHint": "Използвайте Ctrl+V / Cmd+V, за да поставите текст директно.",
+      "pastedText": "Текстът е поставен от клипборда",
+      "pasteShortcutHint": "Натиснете Ctrl+V или Cmd+V, за да поставите в този клипборд.",
+      "removedHistory": "„{{code}}“ е премахнат от историята",
+      "renamedByDevice": "Клипбордът бе преименуван на „{{code}}“ от друго устройство",
+      "renameDenied": "Отказан достъп за преименуване на този клипборд",
+      "reselectUpload": "Моля, изберете отново файла, за да продължите качването",
+      "restoreFailed": "Неуспешно възстановяване на версията",
+      "systemEmpty": "Системният клипборд е празен",
+      "undo": "Отмени",
+      "updatedToServer": "Обновено до сървърната версия",
+      "zipFailed": "Неуспешно архивиране на папка „{{name}}“: {{error}}",
+      "zippingFolderPlural_one": "Конвертиране на папка „{{name}}“ в ZIP ({{count}} файл)...",
+      "zippingFolderPlural_other": "Конвертиране на папка „{{name}}“ в ZIP ({{count}} файла)...",
+      "itemsDeletedPlural_one": "{{count}} елемент е изтрит",
+      "itemsDeletedPlural_other": "{{count}} елемента са изтрити"
+    },
+    "upload": {
+      "interrupted": "Прекъснато",
+      "resume": "Продължи",
+      "resumeTooltip": "Възобнови качването"
+    }
+  },
+  "timezone": {
+    "announce": {
+      "addedClock": "{{city}} бе добавен към Световен часовник.",
+      "addedTarget": "{{city}} бе добавен към целевите зони.",
+      "applied": "Приложено: {{summary}}",
+      "copiedAll": "Копирани са {{count}} конвертирани времена в клипборда.",
+      "copiedLink": "Връзката за споделяне е копирана в клипборда.",
+      "copiedZone": "Часът за {{city}} е копиран в клипборда.",
+      "removedClock": "{{city}} бе премахнат от Световен часовник.",
+      "removedZone": "{{city}} бе премахнат.",
+      "resetNow": "Датата и часът са нулирани към текущия момент.",
+      "swappedZones": "Разменени {{from}} и {{to}} при запазване на {{date}}."
+    },
+    "common": {
+      "addZone": "Добави зона",
+      "clear": "Изчисти",
+      "copied": "Копирано",
+      "copy": "Копирай",
+      "date": "Дата",
+      "dst": "Лятно часово време",
+      "dstActive": "Активно лятно часово време",
+      "removeCity": "Премахни {{city}}",
+      "time": "Час",
+      "yourZone": "Вашата зона",
+      "durH": "{{hours}}ч",
+      "durHm": "{{hours}}ч {{mins}}м",
+      "durM": "{{mins}}м",
+      "offsetH": "{{sign}}{{hours}}ч",
+      "offsetHm": "{{sign}}{{hours}}ч {{mins}}м",
+      "offsetM": "{{sign}}{{mins}}м"
+    },
+    "convert": {
+      "addTargetToSwap": "Добавете целева зона за размяна",
+      "addTokyo": "Добави Токио",
+      "addZoneAria": "Добави целева часова зона",
+      "addZoneTooltip": "Добави друга целева часова зона",
+      "clearQuickInput": "Изчисти бързото въвеждане",
+      "clearTooltip": "Изчисти въведените дата и час",
+      "convertedCardAria": "Конвертиран час за {{city}}",
+      "copiedAll": "Всички копирани",
+      "copyAll": "Копирай всички",
+      "copyAllTooltip": "Копирай всички конвертирани времена",
+      "copyFormattedTooltip": "Копирай форматиран час",
+      "copyResultAria": "Копирай резултата за {{city}}",
+      "dstActiveSelectedDate": "Лятно часово време е активно на избраната дата",
+      "dstNoticeTitle": "Известие за смяна на лятното време",
+      "enterValidPrompt": "Въведете валидна изходна дата и час, за да видите конвертираните резултати.",
+      "from": "От",
+      "fromSourceLabel": "От източника: {{diff}}",
+      "fromYouLabel": "От вас: {{diff}}",
+      "hint": "Изберете изходна дата, час и зона за конвертиране в множество IANA часови зони с автоматично лятно време.",
+      "invalidInputTitle": "Невалидно въвеждане",
+      "liveLabel": "На живо: {{time}}",
+      "liveNow": "На живо сега",
+      "noTargetsDesc": "Добавете град или IANA зона, за да видите конвертирания час.",
+      "noTargetsTitle": "Няма целеви часови зони",
+      "parse": "Разчети",
+      "parseTooltip": "Разчети израза като дата, час и зона",
+      "quickInputAria": "Времеви израз на естествен език",
+      "quickInputPlaceholder": "Бързо въвеждане: напр. 3pm tomorrow in Tokyo или 10:30 am IST to London",
+      "shortcutsShort": "Клавиши: 1–3 · S · N · T · L",
+      "shortcutsTooltip": "Клавишни комбинации: 1–3 сменя раздели, S разменя зони, N текущ час, T 12ч/24ч, L копира връзка",
+      "sourceDateAria": "Изходна дата",
+      "sourceTimeAria": "Изходен час",
+      "sourceZoneLabel": "Изходна часова зона",
+      "sourceZoneTooltip": "Търсене и промяна на изходната часова зона",
+      "swap": "Размени",
+      "swapCityTooltip": "Размени {{city}} с изходната",
+      "swapTooltip": "Размени изходната и първата целева зона",
+      "to": "Към",
+      "useCurrentTime": "Използвай текущия час",
+      "useCurrentTimeTooltip": "Настрой датата и часа към момента в {{city}}",
+      "daysMinus": "-{{count}}д",
+      "daysPlus": "+{{count}}д",
+      "nextDay": "Следващ ден",
+      "prevDay": "Предишен ден",
+      "sameAsSource": "Същата като изходната",
+      "sameDay": "Същият ден"
+    },
+    "errors": {
+      "dateFormat": "Датата трябва да бъде във формат ГГГГ-ММ-ДД.",
+      "dateNotExist": "Календарната дата {{date}} не съществува.",
+      "dateRange": "Датата е извън валидния календарен диапазон.",
+      "dstRepeated": "{{time}} се повтаря два пъти в {{city}} (връщане на часовника: {{firstAbbr}} / {{secondAbbr}}). Показано е първото настъпване ({{firstAbbr}}).",
+      "dstSkipped": "{{time}} не съществува в {{city}} (часовниците се местят напред с {{gapMinutes}} мин). Коригирано на {{adjusted}} {{abbr}}.",
+      "enterMeetingDate": "Въведете валидна дата за срещата.",
+      "enterValidDate": "Въведете валидна дата (ГГГГ-ММ-ДД).",
+      "enterValidTime": "Въведете валиден час (ЧЧ:ММ).",
+      "invalidDateTime": "Невалидна дата или час.",
+      "nlEmpty": "Въведете фраза като „3pm утре в Токио“.",
+      "nlIncludeTime": "Включете час като „3pm“, „10:30 am“, „15:00“ или „пладне“.",
+      "nlRange12h": "Часът е извън валидния 12-часов диапазон.",
+      "nlRange24h": "Часът е извън валидния 24-часов диапазон.",
+      "nlUnknownPhrase": "Не можах да разбера „{{phrase}}“. Опитайте „3pm утре в Токио“.",
+      "nlZoneNotFound": "Не може да се намери часова зона „{{zone}}“.",
+      "parseFailed": "Изразът не можа да бъде разчетен.",
+      "timeFormat": "Часът трябва да бъде във формат ЧЧ:ММ.",
+      "timeRange": "Часът трябва да бъде между 00:00 и 23:59.",
+      "unknownBaseZone": "Неизвестна базова часова зона „{{zone}}“.",
+      "unknownZone": "Неизвестна часова зона „{{zone}}“."
+    },
+    "header": {
+      "format12hTooltip": "12-часов часовник (Клавиш: T)",
+      "format24hTooltip": "24-часов часовник (Клавиш: T)",
+      "localTooltip": "Откритата ви системна часова зона: {{zone}}",
+      "timeFormatAria": "Часови формат",
+      "youLabel": "Вие: {{city}}"
+    },
+    "planner": {
+      "addZoneAria": "Добави зона на участник",
+      "addZoneTooltip": "Добавяне на часова зона на участник",
+      "availableSlots": "Налични съвпадащи прозорци",
+      "bestOverlap": "Най-добро припокриване",
+      "bestOverlapRegionAria": "Най-добър общ интервал за среща",
+      "bestPartial": "Най-добро частично съвпадение: {{available}} от {{total}} зони свободни от {{range}} ({{city}}).",
+      "copyBestTooltip": "Копирай резюмето на най-добрия час за среща",
+      "copySlotAria": "Копирай интервал {{range}}",
+      "copySlotTooltip": "Копирай часовете на интервала",
+      "currentTime": "Текущ час",
+      "emptyDesc": "Добавете поне две часови зони, за да сравните работните часове.",
+      "emptyTitle": "Няма зони в планера",
+      "end": "Край",
+      "endHourAria": "Краен час за {{city}}",
+      "exportBestAria": "Експортирай най-добрия час за среща като .ics календарен файл",
+      "exportBestTooltip": "Експортирай този интервал за среща като .ics календарен файл",
+      "exportIcs": "Експорт .ics",
+      "exportIcsAria": "Експортирай интервал {{range}} като .ics",
+      "exportIcsTooltip": "Експортирай интервала като .ics календарен файл",
+      "hint": "Задайте работни часове за всяка зона, за да подчертаете съвпадащите часове за срещи.",
+      "icsCopyHeader": "Интервал за среща ({{date}} · {{duration}})",
+      "icsTitle": "Екипна среща (Планер на часови зони Acklet)",
+      "invalidDateTitle": "Невалидна дата на срещата",
+      "legendAria": "Легенда на времевата линия",
+      "loadSampleTeam": "Зареди примерен екип (Ню Йорк, Лондон, Берлин)",
+      "longest": "Най-дълъг",
+      "meetingDateAria": "Дата на срещата",
+      "needMoreDesc": "Изберете поне две зони, за да намерите съвпадащи часове за среща.",
+      "needMoreTitle": "Добави още една зона",
+      "noOverlapTitle": "Не е намерено припокриване. Опитайте по-широки часове или по-малко зони.",
+      "overlap": "Припокриване",
+      "overlapTip": "Припокриване ({{city}}): {{start}} – {{end}} ({{duration}})",
+      "start": "Начало",
+      "startHourAria": "Начален час за {{city}}",
+      "timelineTitle": "24-часова линия на припокриване ({{city}})",
+      "timelineZone": "Зона на линията",
+      "timelineZoneAria": "Референтна часова зона за линията",
+      "workingHours": "Работни часове",
+      "zoneLabel": "Зона"
+    },
+    "tabs": {
+      "convert": "Конвертирай",
+      "convertTooltip": "Конвертиране на дата и час между зони",
+      "meetingPlanner": "Планер за срещи",
+      "meetingPlannerTooltip": "Намиране на съвпадащи работни часове между зони",
+      "viewsAria": "Изгледи на часови зони",
+      "worldClock": "Световен часовник",
+      "worldClockTooltip": "Световни часовници на живо с индикатори ден/нощ"
+    },
+    "worldClock": {
+      "addClock": "Добави часовник",
+      "addClockTooltip": "Добави град или часова зона IANA",
+      "addZoneAria": "Добави зона към Световен часовник",
+      "addZoneTooltip": "Добави град или IANA зона към Световен часовник",
+      "cardAria": "Часовник на живо за {{city}}",
+      "currentLocalTime": "Текущо местно време ({{time}})",
+      "day": "Ден",
+      "daylight24h": "24ч дневна светлина",
+      "daylightSr": "Ход на светлината: Изгрев {{sunrise}}, Залез {{sunset}}",
+      "daytimeTooltip": "Дневна част (06:00–17:59 местно)",
+      "emptyDesc": "Добавете часова зона, за да следите местното време на живо.",
+      "emptyTitle": "Все още няма добавени часовници",
+      "hint": "Следете местното време на живо, ден или нощ и UTC разликите за запазените зони.",
+      "midnightSun": "Среднощно слънце",
+      "moveEarlier": "Премести {{city}} по-напред",
+      "moveLater": "Премести {{city}} по-назад",
+      "night": "Нощ",
+      "nighttimeTooltip": "Нощна част (18:00–05:59 местно)",
+      "noSunset": "Без залез",
+      "polarNight": "Полярна нощ",
+      "sunriseLabel": "Изгрев {{time}}",
+      "sunsetLabel": "Залез {{time}}"
+    },
+    "picker": {
+      "addDefault": "Добави",
+      "noMatchingOptions": "Няма съвпадащи опции",
+      "resetSearch": "Нулирай търсенето",
+      "searchDefault": "Търсене...",
+      "searchPlaceholder": "Град, зона или код (напр. Tokyo, IST)...",
+      "selectDefault": "Избери..."
+    }
+  },
+  "tools": {
+    "timezone-converter": {
+      "name": "Конвертор на часови зони",
+      "shortDescription": "Конвертирайте дати и часове между IANA часови зони с отчитане на лятното време и часовници на живо.",
+      "hubDescription": "Конвертиране на време между IANA зони с лятно време и часовници на живо.",
+      "description": "Конвертирайте дати и часове между глобалните IANA часови зони без ръчни изчисления. Търсете по град, име на зона или съкращение, сравнявайте няколко дестинации наведнъж, превключвайте 12ч/24ч формати и обработвайте сигурно смени на лятно време, линия за смяна на датата и зони с половин или 45 минути.",
+      "about": "Конверторът на часови зони позволява преобразуване на всяка дата и час между глобални IANA зони с точно лятно часово време (DST), сравнения и местни часовници на живо — изчислени 100% локално във вашия браузър.",
+      "features": [
+        "Търсещ се IANA селектор на зони за градове, ID и съкращения",
+        "Едновременно конвертиране на една изходна дата и час в множество целеви зони",
+        "Размяна с едно щракване между изходната и целевата зона при запазване на датата",
+        "Автоматично отчитане на лятно часово време (DST) и засичане на преходи",
+        "Превключвател между 12-часов и 24-часов формат",
+        "Местно време на живо и разлика спрямо вашата собствена зона"
+      ],
+      "howTo": [
+        "Изберете изходна часова зона, дата и час.",
+        "Добавете една или повече целеви часови зони за сравнение.",
+        "Прегледайте конвертираните времена, UTC отмествания, смени на деня и разликата от вашата зона.",
+        "Копирайте всеки резултат в клипборда с едно щракване."
+      ],
+      "faqs": [
+        {
+          "id": "faq-dst",
+          "question": "Как работи лятното часово време (DST)?",
+          "answer": "Всички конверсии оценяват точната дата и час спрямо IANA базата данни в браузъра, като автоматично коригират отместванията при преход към лятно време и отбелязват пропуснати или повторени часове."
+        },
+        {
+          "id": "faq-privacy",
+          "question": "Този инструмент изпраща ли данни към сървър?",
+          "answer": "Не. Всяко търсене и конвертиране на часова зона се изпълнява локално в паметта на вашия браузър."
+        }
+      ]
+    },
+    "clipboard": {
+      "name": "Онлайн клипборд",
+      "shortDescription": "Споделяйте текст, връзки, изображения и файлове между всеки две устройства с 5-цифрен код.",
+      "hubDescription": "Споделяйте текст, връзки, изображения и файлове между устройства с 5-цифрен код.",
+      "description": "Онлайн клипборд е безплатен инструмент за прехвърляне на съдържание от едно устройство на друго без имейл, кабели или чат приложения. Поставете текст или връзка, или добавете изображения и файлове, и ще получите 5-цифрен код. Въведете този код на друг телефон, таблет или компютър и всичко споделено се появява веднага.\n\nРаботи във всеки модерен браузър без регистрация. Споделените елементи се съхраняват на нашите сървъри само за да ги изтегли получаващото устройство, и се изтриват автоматично след 7 дни. Можете да ги изтриете и сами по всяко време.\n\nИзползвайте го за изпращане на връзка от лаптопа към телефона, прехвърляне на снимки без кабел или предаване на документ на колега в друга мрежа. Всеки файл може да е до 200 MB.",
+      "about": "Онлайн клипборд е поверително, леко работно пространство за преместване на текстови откъси, връзки, изображения и файлове между две устройства за секунди. Без създаване на профил, без инсталиране на приложение и с нулево проследяване или реклами.\n\nБърз 5-цифрен код свързва устройствата ви през различни мрежи. Съдържанието остава в паметта и временното хранилище само до доставяне или изтичане, пазейки поверителността на данните ви.",
+      "features": [
+        "Работи във вашия браузър",
+        "Без вход или регистрация",
+        "Без проследяване и без реклами",
+        "Мигновен 5-цифрен код за синхронизация",
+        "До 200 MB на файл",
+        "Автоматично изтриване при изтичане"
+      ],
+      "howTo": [
+        "Поставете вашия текст, връзка или пуснете файлове в раздела Изпрати.",
+        "Мигновено се генерира защитен 5-цифрен код за сдвояване.",
+        "Отворете Онлайн клипборд на получаващото устройство и изберете Получи.",
+        "Въведете 5-цифрения код, за да прегледате и изтеглите елементите веднага."
+      ],
+      "faqs": [
+        {
+          "id": "faq-free",
+          "question": "Онлайн клипборд напълно безплатен ли е?",
+          "answer": "Да. Онлайн клипборд е напълно безплатен без скрити такси, абонаменти или ограничения за ползване."
+        },
+        {
+          "id": "faq-privacy",
+          "question": "Събирате ли лични данни или показвате ли реклами?",
+          "answer": "Не. Acklet спазва строго обещание за поверителност: без реклами, без проследяващи скриптове и без събиране на лични данни. Никога не се налага да предоставяте имейл или да се регистрирате."
+        },
+        {
+          "id": "faq-max-size",
+          "question": "Какъв е максималният поддържан размер на файл?",
+          "answer": "Можете да прехвърляте файлове до 200 MB всеки. Качванията използват възобновяемо разделяне на части, за да останат надеждни дори при нестабилна връзка."
+        },
+        {
+          "id": "faq-retention",
+          "question": "Колко дълго остава налично споделеното съдържание?",
+          "answer": "Съдържанието се съхранява временно за прехвърляне и се изчиства автоматично след 7 дни (или по-рано, ако подателят го изтрие ръчно)."
+        },
+        {
+          "id": "faq-devices",
+          "question": "Кои устройства и браузъри се поддържат?",
+          "answer": "Онлайн клипборд работи директно във всеки съвременен уеб браузър за macOS, Windows, Linux, iOS и Android без нужда от приложение."
+        }
+      ]
+    },
+    "qr-generator": {
+      "name": "Генератор на QR кодове",
+      "shortDescription": "Създавайте, персонализирайте и изтегляйте QR кодове с висока резолюция локално във вашия браузър.",
+      "hubDescription": "Създавайте и изтегляйте QR кодове с висока резолюция локално.",
+      "description": "Създавайте QR кодове за уебсайтове, обикновен текст, имейли и телефонни номера. Персонализирайте корекцията на грешки и размера, тествайте цветовия контраст на живо и изтегляйте ясни PNG файлове без изпращане към отдалечен сървър.",
+      "about": "Генераторът на QR е лека, ориентирана към поверителността помощна програма за създаване на QR кодове за текст, URL адреси, имейли и телефони. Всичко се изчислява 100% клиентски без телеметрия.",
+      "features": [
+        "Локална обработка във вашия браузър — нулево проследяване",
+        "Поддържа текст, URL адреси, mailto: имейли и tel: телефони",
+        "Незабавен преглед на живо при всяко натискане на клавиш",
+        "Изтегляне на PNG с висока резолюция с едно щракване",
+        "Изчистена поддръжка на две теми (Тъмна и Светла)"
+      ],
+      "howTo": [
+        "Изберете типа съдържание: Текст, URL, Имейл или Телефон.",
+        "Въведете своя текст или връзка в полето за въвеждане.",
+        "Проверете прегледа на QR кода на живо вдясно.",
+        "Щракнете върху Изтегли PNG, за да запазите кода незабавно."
+      ],
+      "faqs": [
+        {
+          "id": "faq-privacy",
+          "question": "Изпраща ли този QR генератор данните ми към сървър?",
+          "answer": "Не. Целият процес по генериране на QR код протича 100% локално във вашия браузър. Никакъв текст, връзка, имейл или телефон не напускат устройството ви."
+        },
+        {
+          "id": "faq-formats",
+          "question": "Какви типове съдържание се поддържат?",
+          "answer": "Можете да генерирате QR кодове за обикновен текст, уебсайт URL, имейл адреси по RFC 5322 (mailto:) и международни телефонни номера (tel:)."
+        },
+        {
+          "id": "faq-commercial",
+          "question": "Мога ли да използвам генерираните QR кодове за търговски проекти и печат?",
+          "answer": "Да! Генерираните QR кодове са напълно безплатни и свободни за лично или търговско ползване."
+        }
+      ]
+    },
+    "barcode-generator": {
+      "name": "Генератор на баркодове",
+      "shortDescription": "Генерирайте стандартни 1D и 2D баркодове локално във вашия браузър с векторен експорт.",
+      "hubDescription": "Генерирайте стандартни 1D и 2D баркодове локално в браузъра.",
+      "description": "Създавайте стандартни баркодове за търговия на дребно, логистика и индустрия. Изчислявайте контролни цифри автоматично, настройвайте размери, цветове и четим текст и експортирайте ясни PNG, SVG или PDF изцяло в браузъра.",
+      "about": "Баркодът е оптично машинночетимо представяне на данни в успоредни линии или двуизмерни матрици. Този генератор поддържа стандартите Code 128, EAN-13, UPC-A, UPC-E, EAN-8, ISBN-13, Code 39, Code 93, ITF-14, Interleaved 2 of 5 и Codabar, както и временни изтичащи баркодове.\n\nСтандартните баркодове и пакетите се обработват 100% в паметта на браузъра: данни не напускат устройството ви. Само временните баркодове пазят криптирани данни за проверка на сървърите на Acklet до изтичането им, след което се изтриват завинаги.",
+      "features": [
+        "Поддържа 11 стандартни символа за търговия, логистика и индустрия",
+        "Автоматично изчисляване на GS1 модул-10 и контролна цифра с проверка",
+        "Стандартизирано оразмеряване в милиметри, инчове и увеличение",
+        "Персонализируеми цветове на линиите и фона с вградена проверка за контраст",
+        "Форматиране на четимия текст, шрифт и стандартно групиране на цифрите",
+        "Експорт на SVG без загуби, 300 DPI PNG, векторен PDF и копиране на изображение",
+        "Локална история с бързо извикване и споделими връзки с параметри",
+        "Нула заявки към сървър, нула телеметрия и 100% офлайн поверителност"
+      ],
+      "howTo": [
+        "Изберете целевата символика от групирания селектор за формати.",
+        "Въведете стойността или цифровия код в полето за стойност.",
+        "Настройте размер, цветове, тиха зона или текстови опции в раздела за персонализиране.",
+        "Изтеглете баркода като PNG, векторен SVG или готов за печат PDF."
+      ],
+      "faqs": [
+        {
+          "id": "faq-format-choice",
+          "question": "Кой формат да използвам?",
+          "answer": "За потребителски стоки в Северна Америка използвайте UPC-A. За стоки в Европа и по света — EAN-13. За книги — ISBN-13. За транспортни кашони и логистика — ITF-14 или Code 128. За общ инвентар, вътрешно проследяване и буквено-цифрови данни — Code 128."
+        },
+        {
+          "id": "faq-ean-vs-upc",
+          "question": "Каква е разликата между EAN-13 и UPC-A?",
+          "answer": "UPC-A се състои от 12 цифри и се използва предимно в САЩ и Канада. EAN-13 има 13 цифри и е глобалният стандарт за търговия. UPC-A функционално съответства на EAN-13 с водеща нула."
+        },
+        {
+          "id": "faq-gs1-prefix",
+          "question": "Трябва ли да регистрирам номера за продукти в магазини?",
+          "answer": "Да. Ако планирате да продавате физически стоки в търговски обекти или супермаркети, трябва да получите официален префикс от GS1 (gs1.org). За вътрешни складове или членски карти можете да ползвате всяка валидна поредица без регистрация."
+        },
+        {
+          "id": "faq-check-digit",
+          "question": "Какво е контролна цифра?",
+          "answer": "Контролната цифра е последната цифра на баркода, изчислена чрез формула (напр. GS1 модул 10) от предходните цифри. Тя предотвратява грешно разчитане на повредени или непълни баркодове."
+        },
+        {
+          "id": "faq-scanning-issues",
+          "question": "Защо баркодът ми не се сканира?",
+          "answer": "Чести причини са недостатъчно бели полета около чертите (тиха зона), слаб контраст (светли линии на тъмен фон), печат под минималния препоръчителен размер или невалидни символи за избрания стандарт."
+        },
+        {
+          "id": "faq-print-size",
+          "question": "В какъв размер да отпечатвам?",
+          "answer": "За търговските EAN-13 и UPC-A номиналната 100% ширина е около 37,29 мм (1,47 инча) и височина 25,93 мм (1,02 инча). Спецификациите на GS1 позволяват мащаб между 80% и 200%. За транспортни етикети по-големите размери гарантират надеждно четене от разстояние."
+        },
+        {
+          "id": "faq-colors",
+          "question": "Мога ли да използвам цветове?",
+          "answer": "Повечето оптични скенери използват червена лазерна светлина. Тъмни линии (черно, тъмносиньо, тъмнозелено) на светъл фон (бяло, бледожълто) се четат надеждно. Никога не ползвайте червени или оранжеви линии или светли линии на тъмен фон."
+        },
+        {
+          "id": "faq-bulk",
+          "question": "Мога ли да генерирам много наведнъж?",
+          "answer": "Фаза 1 се фокусира върху точното генериране и настройка на единични баркодове. Масовото генериране, последователното номериране и CSV качването са предвидени за Фаза 2."
+        },
+        {
+          "id": "faq-privacy",
+          "question": "Съхраняват ли се данните ми?",
+          "answer": "Стандартните баркодове се създават изцяло в паметта на браузъра; никакви числа или стойности не се пращат до сървър. Само за временен баркод записът за проверка стои криптиран на Acklet до избраната крайна дата и после се трие автоматично."
+        },
+        {
+          "id": "faq-barcode-vs-qr",
+          "question": "Каква е разликата между баркод и QR код?",
+          "answer": "Класическите линейни 1D баркодове съдържат от 1 до 80 знака във вертикални линии и са идеални за бързо търсене на стоки. Двуизмерните QR кодове събират хиляди знаци в квадратна решетка и поддържат уеб адреси, визитки и сканиране под всякакъв ъгъл."
+        }
+      ]
+    },
+    "datalens": {
+      "name": "DataLens",
+      "shortDescription": "Многоформатна работна среда за структурирани данни: форматиране, проверка, валидация, сравнение и визуализация на JSON, YAML, XML и др.",
+      "hubDescription": "Форматирайте, проверявайте и сравнявайте данни в JSON, YAML, XML и CSV.",
+      "description": "Подредете разхвърляни данни, проверявайте синтаксиса с точни грешки по редове, сравнявайте документи в разделен или обединен diff изглед, изравнявайте йерархични данни в таблици, разглеждайте интерактивни AST дървета и генерирайте типови контракти на 9 езика за програмиране.\n\nDataLens работи с JSON, YAML, XML, CSV, TOML и cURL команди с преобразуване на живо и автоматична поправка на чести грешки.",
+      "about": "DataLens е бърза, удобна за клавиатура работна станция за структурирани данни за форматиране, валидация, инспекция, сравнение и трансформиране на JSON, YAML, XML, CSV, TOML и cURL без предаване към сървър.\n\nЦялото парсване, AST проверка, таблично представяне, графики и сравнения работят строго в локалната памет на браузъра за пълна поверителност.",
+      "features": [
+        "100% клиентско офлайн изпълнение — нула предаване към сървър",
+        "Многоформатна поддръжка за JSON, YAML, XML, CSV, TOML и cURL",
+        "Незабавно разкрасяване, минифициране, подреждане на ключове, ескейп и поправка",
+        "Интерактивен визуализатор на AST дърво с търсене на възли и копиране",
+        "Плосък табличен изглед със сортируеми колони и експорт към CSV/HTML",
+        "Разширен разделен и обединен diff модул с разделяне по думи",
+        "Генератор на код за типови контракти на 9 езика (TypeScript, Python, Go, Rust, Java и др.)"
+      ],
+      "howTo": [
+        "Поставете необработен JSON, YAML, XML, CSV, TOML или cURL в редактора.",
+        "Щракнете върху Форматирай или използвайте допълнителните инструменти.",
+        "Проучвайте данните в изгледи Дърво, Таблица, Графика, Статистика или Генерация на код.",
+        "Превключете на Сравнение и Diff, за да видите разликите между две структури."
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "Предават ли се или съхраняват ли се данните ми отдалечено?",
+          "answer": "Не. Цялото парсване, валидация, трансформация и сравнение се извършват единствено в локалната памет на вашия браузър."
+        },
+        {
+          "id": "formats",
+          "question": "Кои формати данни се поддържат?",
+          "answer": "DataLens нативно чете и преобразува между JSON, YAML, XML, CSV, TOML и cURL команди."
+        }
+      ]
+    },
+    "color-studio": {
+      "name": "Color Studio",
+      "shortDescription": "Обединен пакет за цветове: разширен селектор, извличане от снимка, градиенти, проверка за WCAG контраст, палитри и симулатор на зрение.",
+      "hubDescription": "Шест браузърни инструмента за подбор на цветове, палитри, градиенти и WCAG.",
+      "description": "Проектирайте, извличайте, тествайте и експортирайте достъпни цветови системи без качване на сървър. Включва разширен селектор, извличане от изображения, CSS градиент генератор, проверка на WCAG контраст, генератор на хармонични палитри и симулатор на далтонизъм.",
+      "about": "Acklet Color Studio събира шест основни цветови инструмента в единна браузърна творческа среда.\n\nКонвертирайте в реално време между HEX, RGB, HSL, HSV и CMYK; извличайте водещи цветове от изображения; създавайте плавни CSS градиенти; проверявайте достъпността по WCAG 2.1; синтезирайте хармонични палитри и симулирайте 8 зрителни дефицита — всичко 100% локално.",
+      "features": [
+        "Разширен селектор на цветове с 2D спектър и плъзгачи за тон и прозрачност",
+        "Конвертиране в реално време между HEX, RGB, HSL, HSV и CMYK формати",
+        "Браузърно извличане на цветове от изображения чрез HTML5 Canvas с интерактивна лупа",
+        "Интерактивен CSS генератор на градиенти с ъглов циферблат и преместваеми стопове",
+        "Проверка за контраст WCAG 2.1 AA и AAA с мигновена интелигентна корекция на яркостта",
+        "Генератор на хармонични палитри (Аналогова, Комплементарна, Триадна, Тетрадна)",
+        "Симулация на далтонизъм за всички 8 дефицита чрез матрици на Brettel и Vienot",
+        "100% поверително изпълнение в локалната памет без проследяване"
+      ],
+      "howTo": [
+        "Изберете модул от горната лента или сегментирания превключвател.",
+        "Избирайте, извличайте или генерирайте цветове чрез интерактивните контроли.",
+        "Щракнете върху всяка цветна мостра, за да копирате стойността ѝ в HEX, RGB или HSL.",
+        "Прехвърляйте цветове между модулите с едно щракване за тест на контраста или градиенти."
+      ],
+      "faqs": [
+        {
+          "id": "faq-privacy",
+          "question": "Изпращат ли се качените изображения или цветове към сървър?",
+          "answer": "Не. Всичко в Color Studio работи изцяло на вашето устройство в паметта на браузъра. Изображенията се декодират локално на HTML5 платно и никога не напускат компютъра ви."
+        },
+        {
+          "id": "faq-wcag",
+          "question": "Какви съотношения на контраст са нужни за достъпност?",
+          "answer": "WCAG 2.1 изисква минимум 4,5:1 за обикновен текст и 3:1 за едър текст (18pt или 14pt получер) за Ниво AA. Ниво AAA изисква 7:1 за обикновен и 4,5:1 за едър текст."
+        },
+        {
+          "id": "faq-sharing",
+          "question": "Мога ли да прехвърлям цветове между различните модули?",
+          "answer": "Да. Всяка цветна мостра има бутони за бързо изпращане към Проверката на контраст, Градиенти, Генератора на палитри или Селектора на цветове."
+        }
+      ]
+    },
+    "device-studio": {
+      "name": "Device Studio",
+      "shortDescription": "Обединен браузърен диагностичен пакет: уебкамера, микрофон, високоговорители, скорост на интернета, публичен IP и споделяне на екран.",
+      "hubDescription": "Тествайте уебкамера, микрофон, звук, интернет скорост, публичен IP и екран.",
+      "description": "Тествайте, калибрирайте и диагностицирайте камерата, микрофона, аудио изхода, интернет скоростта, публичния IP и споделянето на екран без сървърно проследяване. Включва 6 независими модула, тест за готовност за срещи, здравен индекс и отчети.",
+      "about": "Acklet Device Studio обединява шест основни диагностични инструмента за проверка на хардуер и мрежа директно в браузъра.\n\nТествайте уебкамерата с измерване на резолюция и FPS; проверете чувствителността на микрофона с децибеломер, осцилоскоп и 5-секундно прослушване; тествайте ляв/десен стерео канал и честоти на високоговорители; измерете теглене, качване, пинг и трептене; проверете публичния IP и WebRTC течове; и тествайте споделяне на екран — 100% локално.",
+      "features": [
+        "Тест на уебкамера на живо с разпознаване на резолюция (4K/1080p/720p/VGA), FPS, яркост и снимка",
+        "Анализатор на микрофон в реално време с dBFS метър, осцилоскоп, FFT спектър и 5-сек. възпроизвеждане",
+        "Диагностика на тонколони и слушалки с разделяне ляво/дясно стерео, 20Hz-20kHz честоти и шум",
+        "Точен тест за скорост на интернета в браузъра за download, upload, ping забавяне и jitter",
+        "Проверка на публичен IP и мрежа: IPv4/IPv6, доставчик, ASN, геолокация и проверка за локални LAN течове",
+        "Диагностика на споделяне на екран за проверка на повърхността, резолюцията, кадрите в секунда и системния звук",
+        "Тест за готовност за срещи с 1 щракване за Zoom, Google Meet и Microsoft Teams",
+        "100% клиентска гаранция за поверителност без изпращане на видео, звук или записи до външни сървъри"
+      ],
+      "howTo": [
+        "Изберете хардуерен или мрежов модул от горните раздели или картите на началната страница.",
+        "Предоставете поисканите разрешения в браузъра за Камера, Микрофон или Споделяне на екран.",
+        "Следвайте указанията на живо за проверка на хардуера, силата на звука или мрежовата скорост.",
+        "Пуснете Теста за готовност за срещи преди важни видеоразговори за пълна проверка."
+      ],
+      "faqs": [
+        {
+          "id": "faq-privacy",
+          "question": "Запазват ли се или изпращат ли се видео или аудио записи към сървър?",
+          "answer": "Не. Всичко в Device Studio работи изцяло в изолираната среда на браузъра. Никакви видеокадри, аудиозаписи или екранни снимки не се предават на сървъри или трети страни."
+        },
+        {
+          "id": "faq-permissions",
+          "question": "Защо браузърът ми иска разрешение за камера, микрофон или споделяне на екран?",
+          "answer": "Уеб браузърите изискват изрично съгласие от потребителя, преди да позволят достъп до физически хардуер или заснемане на екрана. Можете да оттеглите правата по всяко време от адресната лента."
+        },
+        {
+          "id": "faq-speed-accuracy",
+          "question": "Колко точен е тестът за скорост на интернета в браузъра?",
+          "answer": "Тестът измерва устойчива пропускателна способност и време за отговор (RTT) чрез стандартен HTTPS стрийминг към глобални CDN сървъри без Flash или добавки."
+        },
+        {
+          "id": "faq-loopback",
+          "question": "Какво представлява тестът с обратна връзка на микрофона?",
+          "answer": "Тестът записва 5-секунден запис от гласа ви и го възпроизвежда през високоговорителите или слушалките, за да чуете точно как звучите за останалите в разговора."
+        }
+      ]
+    },
+    "temp-email": {
+      "name": "Временен имейл",
+      "shortDescription": "Генерирайте временни пощенски кутии за еднократна употреба, получавайте писма в реално време и извличайте автоматично OTP кодове и връзки за потвърждение.",
+      "hubDescription": "Създавайте временни пощи и извличайте OTP кодове на живо.",
+      "description": "Генерирайте мигновено временни имейл адреси, получавайте входящи писма на живо с интелигентно автоматично обновяване и извличайте автоматично OTP кодове и връзки за потвърждение с копиране с едно щракване.\n\nУправлявайте няколко временни кутии едновременно, споделяйте ги чрез QR код и четете HTML писма безопасно със защита от проследяване. Без регистрация.",
+      "about": "Временен имейл е поверителна услуга за еднократна поща, задвижвана от Mail.tm API. Осигурява мигновени анонимни пощенски кутии за получаване на писма за активиране, кодове и еднократни пароли, без да разкривате личния си адрес или да получавате спам.\n\nВсички писма и кутии са временни и изтичат автоматично, защитавайки поверителността ви при регистрации и тестове.",
+      "features": [
+        "Мигновено създаване на временен имейл при зареждане на страницата",
+        "Задвижван от публичната инфраструктура и API на Mail.tm",
+        "Пощенска кутия на живо с регулируемо автообновяване (5s, 10s, 15s, 30s или ръчно)",
+        "Интелигентен OTP извличател открива 4–8-цифрени кодове с копиране с 1 щракване",
+        "Автоматично разпознаване на връзки за потвърждение с директно отваряне",
+        "Безопасно изобразяване на HTML имейли в изолация със защита от CSS изтичане",
+        "Защита от проследяване, блокираща отдалечени проследяващи пиксели",
+        "Няколко едновременни временни пощенски кутии с лесно превключване",
+        "Споделяне с QR код за отваряне на същата кутия на мобилни устройства",
+        "Мигновено търсене и филтриране по подател, тема, OTP и прикачени файлове",
+        "Висококонтрастна поддръжка за тъмна и светла тема по стандарта WCAG AA",
+        "Адаптивен мобилен изглед със специален плъзгащ се преглед на съобщения"
+      ],
+      "howTo": [
+        "Копирайте генерирания временен имейл адрес с едно щракване.",
+        "Използвайте адреса при регистрация в уебсайт или при тестване на имейл процеси.",
+        "Изчакайте няколко секунди входящото съобщение да се появи в кутията на живо.",
+        "Щракнете върху имейла, за да видите съдържанието, или копирайте веднага откроения OTP код.",
+        "Когато приключите, превключете кутията, сменете адреса или изтрийте кутията изцяло."
+      ],
+      "faqs": [
+        {
+          "id": "faq-what-is-temp-email",
+          "question": "Какво е временен имейл адрес?",
+          "answer": "Временният (еднократен) имейл адрес е временна пощенска кутия за получаване на писма, без да разкривате истинския си личен адрес. Предпазва основната ви поща от спам, рекламни списъци и изтичане на данни."
+        },
+        {
+          "id": "faq-how-long-active",
+          "question": "Колко дълго траят временните имейл адреси?",
+          "answer": "Временните кутии и писма са краткотрайни. Докато са активни в сесията на браузъра, те остават достъпни и се обновяват автоматично. Mail.tm пази писмата временно преди автоматично изтичане; не са предназначени за трайно съхранение."
+        },
+        {
+          "id": "faq-can-i-send-email",
+          "question": "Мога ли да изпращам имейли от този временен адрес?",
+          "answer": "Не. За да се предотврати спам и злоупотреби, Mail.tm и Acklet поддържат само получаване на входящи писма. Изпращането на изходящи съобщения не е позволено."
+        },
+        {
+          "id": "faq-otp-detection",
+          "question": "Как работи интелигентният OTP извличател?",
+          "answer": "При пристигане на имейл нашият локален анализатор сканира темата, чистия текст и HTML съдържанието за кодове за потвърждение, ПИН кодове и еднократни пароли, като ги откроява в банер с бутон за копиране."
+        },
+        {
+          "id": "faq-privacy-security",
+          "question": "Тази услуга за временен имейл поверителна и сигурна ли е?",
+          "answer": "Да. Не изискваме профили, пароли или лични данни, а проследяващите пиксели са блокирани по подразбиране. Но тъй като временните домейни са публични и краткотрайни, никога не ги ползвайте за банкови, финансови или държавни сметки."
+        },
+        {
+          "id": "faq-multiple-inboxes",
+          "question": "Мога ли да управлявам повече от един временен имейл едновременно?",
+          "answer": "Да! Можете да генерирате до 5 едновременни временни пощенски кутии и да превключвате между тях в горната част на инструмента."
+        }
+      ]
+    },
+    "file-converter": {
+      "name": "Конвертор на файлове",
+      "shortDescription": "Конвертирайте документи, таблици, презентации и файлове с точност, проверка на структурата и поверителност.",
+      "hubDescription": "Конвертирайте документи, таблици, презентации и файлове поверително.",
+      "description": "Качете до 20 документа, проверете структурните елементи, настройте точност на оформлението и обхват от страници и изтеглете отделни файлове или общ ZIP архив без водни знаци.",
+      "about": "Конверторът на файлове предлага пакетно многоформатно преобразуване между DOCX, XLSX, PDF и популярни формати.\n\nВключва дълбока проверка на структурата, профили за точност на оформлението, OCR поддръжка и автоматично почистване.",
+      "features": [
+        "Конвертирайте до 20 документа едновременно чрез пакетна опашка",
+        "Проверката на структурата разпознава заглавия, таблици, колони и вградени графики",
+        "Профили за точност: Редактируем текст, Балансиран поток и Точно оформление",
+        "Избирателно конвертиране на диапазони от страници (напр. 1-3, 5)",
+        "Генериране на единен ZIP архив или индивидуални изтегляния",
+        "Автоматично изтриване след 1 час без проследяване и водни знаци"
+      ],
+      "howTo": [
+        "Изберете или пуснете до 20 документа в зоната за качване.",
+        "Изберете целевия формат, точност на оформлението и по избор обхват от страници.",
+        "Щракнете върху Конвертирай и изтеглете файловете, когато са готови."
+      ],
+      "faqs": [
+        {
+          "id": "formats",
+          "question": "Кои формати се поддържат?",
+          "answer": "Microsoft Word (.docx, .doc), Excel (.xlsx, .xls, .csv), PowerPoint (.pptx, .ppt), OpenDocument (.odt, .ods, .odp), обикновен текст (.txt) и PDF експорт."
+        },
+        {
+          "id": "structure-check",
+          "question": "Какво представлява функцията Проверка на структурата?",
+          "answer": "Проверката на структурата автоматично инспектира документа ви за заглавия, таблици, колони и графики, показвайки ги като информативни етикети преди конвертирането."
+        },
+        {
+          "id": "retention",
+          "question": "Колко време се съхраняват качените файлове?",
+          "answer": "Всички качени файлове и конвертирани резултати се изтриват автоматично от сървъра след 1 час."
+        }
+      ]
+    },
+    "url-shortener": {
+      "name": "Скъсяване на URL",
+      "shortDescription": "Скъсете дълга връзка в компактна, лесна за споделяне.",
+      "hubDescription": "Скъсете дълга връзка в компактен URL за споделяне.",
+      "description": "Скъсявайте дълги връзки в компактни адреси с незадължителни псевдоними и срокове на валидност. Можете да задавате срок, да преглеждате дестинацията и да следите общия брой кликвания без регистрация.\n\nВсички връзки се управляват директно във вашия браузър без бисквитки и проследяване.",
+      "about": "Скъсяването на URL прави дългите връзки компактни. Поддържа собствени псевдоними, срокове, предварителен преглед на връзки и QR кодове.\n\nВръзките пренасочват директно и могат да бъдат проверени предварително чрез добавяне на знак плюс (+).",
+      "features": [
+        "Работи в браузъра с управление на устройството",
+        "Кратки Base62 кодове (6-7 знака)",
+        "Собствени псевдоними с проверка за наличност",
+        "Готови срокове на изтичане (7 дни, 30 дни, 1 година или никога)",
+        "Страница за преглед с добавяне на знак плюс (+)",
+        "Генериране на QR код за съкратени връзки",
+        "Валидиране на целевия адрес",
+        "Без акаунт или регистрация"
+      ],
+      "howTo": [
+        "Поставете връзка в полето за въвеждане.",
+        "По избор задайте псевдоним или срок на изтичане.",
+        "Изберете Скъси.",
+        "Копирайте съкратената връзка или генерирайте QR код."
+      ],
+      "faqs": [
+        {
+          "id": "faq-tracking",
+          "question": "Проследяват ли се кликванията?",
+          "answer": "Отчита се само общият брой кликвания. Не се пазят IP адреси, идентификатори или бисквитки."
+        },
+        {
+          "id": "faq-alias",
+          "question": "Мога ли да избера собствен псевдоним?",
+          "answer": "Да. Псевдонимите са от 3 до 30 знака с букви, цифри, тирета и долни черти."
+        },
+        {
+          "id": "faq-expiry",
+          "question": "Колко дълго остават активни връзките?",
+          "answer": "Връзките може да изтичат след 7 дни, 30 дни, 1 година или никога. След изтичане престават да пренасочват."
+        },
+        {
+          "id": "faq-preview",
+          "question": "Какво е страницата за преглед?",
+          "answer": "Добавете знак плюс (+) към края на всяка съкратена връзка, за да видите крайния адрес, проверките за сигурност и броя кликвания преди посещение."
+        },
+        {
+          "id": "faq-qr",
+          "question": "Мога ли да генерирам QR код за съкратена връзка?",
+          "answer": "Да. Изберете Създай QR на всяка съкратена връзка, за да я отворите в QR генератора."
+        }
+      ]
+    },
+    "watermark-remover": {
+      "name": "Премахване на воден знак",
+      "shortDescription": "Премахвайте водни знаци, лога, печати и нежелани наслагвания от изображения с AI възстановяване.",
+      "hubDescription": "Локално премахване на водни знаци, лога и печати от изображения.",
+      "description": "Почиствайте изображения с автоматично AI разпознаване или прецизна четка и правоъгълник. Инструментът анализира околните текстури и възстановява фона естествено.\n\nПроверете резултата с плъзгача Преди/След и изтеглете в оригинални размери като PNG, JPG или WebP без трайно запазване на сървър.",
+      "about": "Премахването на воден знак е AI инструмент, който открива и премахва водни знаци, печати за авторски права и надписи от снимки без загуба на качество.\n\nС помощта на многомащабна реконструкция запълва избраните области естествено с околните текстури, без да променя останалата част.",
+      "features": [
+        "AI реконструкция на фона чрез синтез на текстури по примери",
+        "Автоматично засичане на текст, печати, лога и повтарящи се решетъчни шаблони",
+        "Интерактивна ръчна четка с регулируем радиус и гладко рисуване",
+        "Правоъгълна селекция за бързо маркиране на големи области с воден знак",
+        "Интерактивен плъзгач Преди и След за преглед на качеството",
+        "Запазва 100% оригиналните размери и острота на пикселите извън маската",
+        "Многоформатен експорт като PNG (без загуби), JPG (високо качество) и WebP",
+        "Пълно плъзгане и пускане, избор на файл и поставяне от клипборд (⌘V / Ctrl+V)",
+        "100% временно браузърно изпълнение без съхраняване на отдалечени сървъри"
+      ],
+      "howTo": [
+        "Качете изображението чрез плъзгане, избор на файл или поставяне от клипборда.",
+        "Използвайте AI автозасичане или минете с Четка или Правоъгълник върху водния знак.",
+        "Щракнете върху Премахни водния знак, за да стартирате AI възстановяването.",
+        "Проверете резултата с плъзгача за сравнение Преди/След.",
+        "Изтеглете почистеното изображение във формат PNG, JPG или WebP."
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "Съхраняват ли се качените от мен изображения на сървър?",
+          "answer": "Не. Цялата обработка и реконструкция се извършват временно в браузърната сесия. Изображенията никога не се пазят в база данни и не се споделят с трети страни."
+        },
+        {
+          "id": "formats",
+          "question": "Какви формати изображения мога да качвам и експортирам?",
+          "answer": "Можете да качвате JPG, JPEG, PNG и WebP и да експортирате крайното чисто изображение като PNG, JPG или WebP при същите оригинални размери."
+        },
+        {
+          "id": "quality",
+          "question": "Размазва ли премахването на воден знак останалата част на снимката?",
+          "answer": "Не. Алгоритъмът променя само пикселите в избраната маска. Всички области извън маската остават със 100% побитово оригинално качество."
+        },
+        {
+          "id": "selection",
+          "question": "Мога ли да комбинирам автоматично засичане и ръчна четка?",
+          "answer": "Да! Можете да пуснете AI автозасичане и след това с Четката или Правоъгълника да добавяте или изтривате части от маската преди премахването."
+        }
+      ]
+    },
+    "image-converter": {
+      "name": "Конвертор на изображения",
+      "shortDescription": "Конвертирайте, компресирайте и преоразмерявайте изображения в браузъра без качване.",
+      "hubDescription": "Конвертирайте, компресирайте и преоразмерявайте изображения в браузъра без качване.",
+      "description": "Конвертирайте между WebP, JPG, PNG, AVIF и SVG изображения с персонално качество и преоразмеряване директно в браузъра.",
+      "about": "Конверторът на изображения ви позволява да преобразувате, оптимизирате и мащабирате снимки директно в браузъра без качване на външни сървъри.",
+      "features": [
+        "Конвертиране между JPG, PNG, WebP, AVIF и SVG",
+        "Персонализиран плъзгач за качество при компресия със загуби",
+        "Пакетна обработка на изображения",
+        "100% поверителна обработка в браузъра"
+      ],
+      "howTo": [
+        "Изберете или пуснете вашите изображения.",
+        "Изберете целеви формат на изображението и качество.",
+        "Изтеглете конвертираните изображения поотделно или като ZIP архив."
+      ],
+      "faqs": [
+        {
+          "id": "img-privacy",
+          "question": "Качват ли се изображенията ми на някой сървър?",
+          "answer": "Не. Обработката на изображения се извършва 100% локално във вашия браузър."
+        }
+      ]
+    },
+    "image-compressor": {
+      "name": "Компресор на изображения",
+      "shortDescription": "Компресирайте и оптимизирайте изображения директно в браузъра без качване на сървър.",
+      "hubDescription": "Компресия и оптимизация на изображения в браузъра без сървър.",
+      "description": "Компресирайте PNG, JPG, WebP, AVIF и GIF директно в браузъра. Настройвайте общо или индивидуално качество, формат, пропорционално преоразмеряване и запазване на метаданни без изпращане до външни сървъри.",
+      "about": "Компресорът на изображения намалява размера на файловете, запазвайки визуалната яснота. Работи 100% локално за пълна поверителност, нулева латентност и без регистрация.",
+      "features": [
+        "Пакетно качване с плъзгане на до 50 изображения едновременно (до 50 MB всяко)",
+        "Проверка на двоичния подпис (magic byte) за защита от повредени или маскирани файлове",
+        "Интерактивно работно пространство с миниатюри, размери и големина на файла",
+        "Пълен прозорец за преглед с навигация от клавиатурата (Esc, стрелки наляво/надясно)",
+        "Панел с общи настройки: Смарт и Персонализиран режим, качество (1-100), формат и размер",
+        "Индивидуални настройки за всяко изображение с предвидимо наследяване",
+        "Пропорционално преоразмеряване и процентно мащабиране със заключени пропорции",
+        "Контрол за запазване на метаданни (запазване или изтриване)",
+        "100% поверителна клиентска обработка без качване на сървър",
+        "Висококонтрастен интерфейс с две теми, съвместим с WCAG AA"
+      ],
+      "howTo": [
+        "Плъзнете изображенията или щракнете върху „Избери изображения“.",
+        "Изберете готов профил или настройте качество, формат и размери.",
+        "Прегледайте качените изображения в галерията и настройте отделни кадри при нужда.",
+        "Щракнете върху „Компресирай всички“, за да смалите изображенията без сървър.",
+        "Изтеглете оптимизираните изображения поотделно или всички в един ZIP архив."
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "Качват ли се изображенията ми на някой сървър?",
+          "answer": "Не. Цялата проверка и компресия протича 100% локално в паметта на вашия браузър. Изображенията никога не докосват външен сървър."
+        },
+        {
+          "id": "quality",
+          "question": "Как Компресорът на изображения смалява файловете без загуба на качество?",
+          "answer": "Премахва излишните метаданни, прилага модерно перцептивно свиване и оптимизира кодирането за драстично по-малък размер при ясна картина."
+        },
+        {
+          "id": "limits",
+          "question": "Какви са ограниченията за пакет и размер на файл?",
+          "answer": "Можете да компресирате до 50 изображения на сесия с максимален размер 50 MB на файл."
+        },
+        {
+          "id": "formats",
+          "question": "Кои формати се поддържат?",
+          "answer": "Компресорът на изображения поддържа PNG, JPG, JPEG, WebP, AVIF, HEIC, GIF и BMP директно в браузъра."
+        },
+        {
+          "id": "overrides",
+          "question": "Мога ли да задам различни настройки на компресия за отделни изображения?",
+          "answer": "Да. Всяка карта на изображение ви позволява независимо да промените общото качество, формата и размерите."
+        }
+      ]
+    },
+    "passport-photo": {
+      "name": "Снимки за паспорт и документи",
+      "shortDescription": "Изрязвайте, преоразмерявайте и компресирайте снимки за паспорт или официални формуляри директно в браузъра.",
+      "hubDescription": "Изрязване и оформяне на снимки за паспорт и лична карта в браузъра.",
+      "description": "Подгответе снимки за паспорт, виза, изпитни формуляри, печати и документи направо в браузъра. Включва над 34 шаблона (Индия паспорт, UPSC/SSC/NEET, PAN, печат и подпис, САЩ паспорт и DV Green Card, Великобритания, Шенген, Канада, ОАЕ, Индонезия, Виетнам/Тайланд, Турция, Хонконг, Бангладеш, Пакистан, Филипини и др.) със заключено съотношение, хоризонтално обръщане, овални водачи за лице, листове за печат 4×6, 300 DPI метаданни и автоматично компресиране.",
+      "about": "Инструментът ви помага за секунди да подготвите стандартни паспортни и документни снимки без качване на сървър.\n\nИзберете от 34 шаблона за държави и документи (или задайте свои размери), подравнете лицето в овала, регулирайте приближение, обръщане или завъртане и експортирайте единичен цифров файл или лист 4×6 инча за печат с точни пиксели и 300 DPI.",
+      "features": [
+        "100% локална обработка в браузъра без качване на сървър",
+        "34 вградени шаблона за Индия (Паспорт, OCI, PAN, UPSC/SSC/NEET, Печат, Подпис), САЩ (Паспорт и DV Green Card), Великобритания, Шенген, Канада, ОАЕ, Индонезия, Виетнам, Хонконг, Турция, Пакистан, Бангладеш, Филипини, Нигерия, Южна Африка и други",
+        "Собствени размери в мм, см, инчове или пиксели с бързи DPI настройки (72, 150, 300, 600) и собствен лимит в KB",
+        "Интерактивна рамка за изрязване със заключено съотношение, овален водач за лице, хоризонтално огледало, завъртане на 90° и предупреждение за ниска резолюция",
+        "Вграден генератор на лист за печат 4×6 инча с много снимки редом с единичния дигитален файл",
+        "Автоматичен цикъл на JPEG компресия за спазване на строги лимити на порталите",
+        "Вгражда точни DPI метаданни (JFIF и pHYs) в експортираните JPG и PNG файлове"
+      ],
+      "howTo": [
+        "Качете портретна снимка (JPG, PNG, WebP или поддържан от браузъра HEIC).",
+        "Потърсете или изберете шаблона за държава/документ или задайте собствени размери.",
+        "Напаснете лицето чрез мащабиране, завъртане или огледално обръщане спрямо овалния водач.",
+        "Щракнете Напред и изтеглете единичния цифров файл или лист 4×6 за печат."
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "Качват ли се снимките ми за паспорт на някой сървър?",
+          "answer": "Не. Всяка стъпка — зареждане, изрязване, преоразмеряване, подреждане на лист 4×6, DPI вграждане и компресиране — се изпълнява локално във вашия браузър."
+        },
+        {
+          "id": "presets",
+          "question": "Кои размери за паспорти, визи и формуляри са включени?",
+          "answer": "Включени са 34 шаблона за Индия (Паспорт 35×35 мм, OCI 2×2 инча, PAN 25×35 мм, UPSC/SSC/NEET 35×45 мм, Печат 20×25 мм, Подпис 50×20 мм), САЩ (Паспорт 2×2 инча и DV Green Card 600×600 пкс), Великобритания, Шенген, Канада, ОАЕ, Сингапур, Малайзия, Индонезия, Виетнам/Тайланд, Филипини, Хонконг, Китай, Япония, Германия, Франция, Ирландия, Южна Корея, Саудитска Арабия, Турция, Пакистан, Бангладеш, Нова Зеландия, Бразилия, Нигерия, Южна Африка, Стандартен ID и Собствен размер."
+        },
+        {
+          "id": "filesize",
+          "question": "Как работи максималното ограничение на размера на файла?",
+          "answer": "При експорт като JPG инструментът автоматично настройва JPEG качеството, за да остане крайният файл под целевия KB лимит, запазвайки максимални детайли."
+        },
+        {
+          "id": "dpi",
+          "question": "Записват ли се 300 DPI метаданни във файла?",
+          "answer": "Да. Експортираните JPG файлове включват JFIF DPI хедъри, а PNG файловете включват pHYs блок за резолюция според избрания DPI."
+        }
+      ]
+    },
+    "pdf-merge": {
+      "name": "Обединяване на PDF",
+      "shortDescription": "Обединете до 20 PDF файла в избрания от вас ред.",
+      "hubDescription": "Обединете до 20 PDF файла в избрания от вас ред.",
+      "description": "Обединявайте до 20 PDF файла в желания ред директно в браузъра.",
+      "features": [],
+      "howTo": [],
+      "faqs": []
+    },
+    "photo-metadata": {
+      "name": "Преглед и премахване на метаданни на снимки",
+      "shortDescription": "Преглеждайте скрити данни за камера, дата и GPS локация в снимките и ги премахвайте без загуби в браузъра.",
+      "hubDescription": "Вижте скритите EXIF и GPS метаданни в снимки и ги изтрийте локално.",
+      "description": "Проверявайте метаданните за камера, експозиция, дата, софтуер и GPS локация в JPEG, PNG, APNG, WebP, GIF, BMP, SVG, TIFF, AVIF, HEIC, JXL, ICO и Camera RAW снимки в браузъра и ги премахвайте без загуба на качество.",
+      "about": "Инструментът ви позволява да проверите скритите EXIF, XMP, IPTC и коментарни данни в JPEG, PNG, APNG, WebP, GIF, BMP, SVG, TIFF, AVIF, HEIC, JPEG XL, ICO и Camera RAW файлове и да ги премахнете чисто без прекодиране на пикселите.\n\nВсичко работи 100% локално в браузъра. Оригиналните файлове никога не се качват и променят, а почистените файлове се проверяват автоматично повторно.",
+      "features": [
+        "Плъзгане и многофайлово качване за JPEG, PNG, APNG, WebP, GIF, BMP, SVG, TIFF, AVIF, HEIC, JXL, ICO и Camera RAW (DNG, CR2, CR3, NEF, ARW, RAF, ORF, RW2, PEF, SRW) до 100 MB всеки",
+        "Ясно групиране на метаданните: Камера и устройство, Експозиция, Дата и час, Информация за кадъра, Местоположение, Софтуер и Други",
+        "Автоматично разпознаване на GPS координати с ширина, дължина, надморска височина, предупреждение и връзка към OpenStreetMap",
+        "Пълна техническа таблица с търсене за проверка на сурови EXIF, XMP, IPTC и блок детайли",
+        "Премахване на сегменти с метаданни без загуби и прекодиране на пикселите (плюс опция за чист JPEG преглед при RAW)",
+        "Изберете между „Премахни всички метаданни“ или „Премахни само местоположението“",
+        "Опция за запазване на ICC цветовия профил и ориентацията",
+        "Автоматична проверка след почистване преди единично или пакетно ZIP изтегляне"
+      ],
+      "howTo": [
+        "Плъзнете снимки (JPEG, PNG, WebP, GIF, SVG, TIFF, AVIF, HEIC, RAW и др.) или щракнете върху Избери файлове.",
+        "Прегледайте ясното обобщение, предупрежденията за локация или таблицата Всички тагове с търсене.",
+        "Изберете „Премахни всички метаданни“ или „Премахни само местоположението“ и дали да запазите цветовия профил и ориентацията.",
+        "Щракнете върху Премахни метаданни, за да проверите и изтеглите чистата снимка или ZIP архив."
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "Качват ли се снимките ми на сървър?",
+          "answer": "Не. Цялата проверка на метаданни, премахване на сегменти, верификация и ZIP пакетиране стават 100% локално в браузъра ви."
+        },
+        {
+          "id": "lossless",
+          "question": "Намалява ли премахването на метаданните качеството на снимката?",
+          "answer": "Не. По подразбиране сегментите, блоковете и таговете се изтриват директно на двоично ниво без декодиране или прекодиране на пикселите."
+        },
+        {
+          "id": "verification",
+          "question": "Как да знам, че метаданните наистина са изтрити?",
+          "answer": "След почистване на всеки файл инструментът автоматично прочита крайния файл отначало, за да потвърди липсата на EXIF, XMP, IPTC или GPS тагове преди изтегляне."
+        },
+        {
+          "id": "formats",
+          "question": "Кои формати изображения и размери на файлове се поддържат?",
+          "answer": "Поддържат се JPEG, PNG, APNG, WebP, GIF, BMP, SVG, TIFF, AVIF, HEIC/HEIF, JPEG XL (JXL), ICO/CUR и Camera RAW (DNG, CR2, CR3, NEF, ARW, RAF, ORF, RW2, PEF, SRW) до 100 MB на файл."
+        }
+      ]
+    },
+    "pdf-split": {
+      "name": "Разделяне на PDF",
+      "shortDescription": "Извличайте диапазони от страници, разделяйте на всеки N страници или запазвайте всяка страница отделно.",
+      "hubDescription": "Извличайте страници или запазвайте отделни PDF страници чисто.",
+      "description": "Извличайте диапазони страници, разделяйте през N страници или записвайте всяка страница отделно директно в браузъра.",
+      "features": [],
+      "howTo": [],
+      "faqs": []
+    },
+    "audio-trimmer": {
+      "name": "Изрязване на аудио",
+      "shortDescription": "Изрязвайте аудиоклипове върху интерактивна звукова вълна и експортирайте локално в браузъра.",
+      "hubDescription": "Изрязване на аудиоклипове по звукова вълна и локален експорт.",
+      "description": "Изрязвайте MP3, WAV, OGG (Vorbis), M4A, AAC, FLAC, AIFF и Opus аудио файлове директно в браузъра с интерактивни маркери без качване на сървър.",
+      "about": "Инструментът ви позволява да качите аудио запис, да видите звуковата вълна, да местите плъзгачите за начало и край с точност до милисекунда, да прослушате откъса и да експортирате чисто.\n\nДекодирането, рязането и кодирането работят 100% локално в браузъра чрез FFmpeg WebAssembly.",
+      "features": [
+        "Плъзгане и избор на файлове MP3, WAV, OGG, M4A, AAC, FLAC, AIFF и Opus до 100 MB",
+        "Интерактивна визуализация на вълната с wavesurfer.js",
+        "Плъзгачи за начало и край, синхронизирани с полета за време мм:сс.мс",
+        "Предварителен преглед с автоматично спиране точно на крайния маркер",
+        "100% клиентска обработка чрез ffmpeg.wasm без качване на сървър"
+      ],
+      "howTo": [
+        "Изберете Изрязване на клип от началната страница.",
+        "Пуснете аудио файл или изберете от устройството си.",
+        "Преместете маркерите за начало и край на вълната или въведете точни мм:сс.мс времена.",
+        "Щракнете Изрежи и експортирай и изтеглете клипа (<original>_trimmed.<ext>)."
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "Качва ли се аудиото ми на сървър?",
+          "answer": "Не. Изрязването и кодирането се изпълняват директно във вашия браузър чрез FFmpeg WebAssembly."
+        },
+        {
+          "id": "formats",
+          "question": "Кои входни и изходни формати се поддържат?",
+          "answer": "MP3, WAV, OGG (Vorbis), M4A, AAC, FLAC, AIFF и Opus до 100 MB."
+        }
+      ]
+    },
+    "pdf-compress": {
+      "name": "Компресиране на PDF",
+      "shortDescription": "Изберете ниво на компресия и вижте размера преди и след.",
+      "hubDescription": "Намаляване размера на PDF със сравнение преди и след.",
+      "description": "Изберете ниво на компресия и сравнете размера преди и след директно в браузъра.",
+      "features": [],
+      "howTo": [],
+      "faqs": []
+    },
+    "audio-converter": {
+      "name": "Аудио конвертор",
+      "shortDescription": "Конвертирайте аудио между MP3, OGG (Vorbis), Opus, M4A, WAV, FLAC и AIFF поверително в браузъра.",
+      "hubDescription": "Конвертиране на аудио между MP3, OGG, Opus, M4A, WAV, FLAC и AIFF.",
+      "description": "Конвертирайте MP3, WAV, OGG (Vorbis), Opus, M4A, AAC, FLAC и AIFF аудио директно в браузъра без сървърно качване.",
+      "about": "Аудио конверторът преобразува звукови файлове между популярни формати със и без загуби директно в браузъра.\n\nИзбирайте 128, 192 или 320 kbps битрейт за MP3, OGG (Vorbis), Opus и M4A (AAC), или 16/24-битова дълбочина и 44,1/48 kHz честота за WAV, FLAC, AIFF и M4A (ALAC). Всичко работи локално чрез FFmpeg WebAssembly.",
+      "features": [
+        "Плъзгане и избор на файлове MP3, WAV, OGG, M4A, AAC, FLAC, AIFF и Opus до 100 MB",
+        "Експорт със загуби към MP3, OGG (Vorbis), Opus и M4A (AAC) с опции 128 / 192 / 320 kbps",
+        "Експорт без загуби към WAV, FLAC, AIFF и M4A (ALAC) с 16/24-bit и 44,1/48 kHz",
+        "100% клиентска обработка чрез ffmpeg.wasm без качване на сървър"
+      ],
+      "howTo": [
+        "Изберете Аудио на началната страница.",
+        "Качете аудио файл (до 100 MB).",
+        "Изберете желания изходен формат и качество, след което щракнете Конвертирай.",
+        "Изтеглете конвертирания файл (<original>_converted.<ext>)."
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "Качва ли се аудиото ми на сървър?",
+          "answer": "Не. Аудио конверсията работи 100% локално във вашия браузър чрез FFmpeg WebAssembly."
+        },
+        {
+          "id": "formats",
+          "question": "Кои изходни формати се поддържат?",
+          "answer": "MP3, OGG (Vorbis), Opus, M4A (AAC), WAV, FLAC, AIFF и M4A (ALAC)."
+        }
+      ]
+    },
+    "color-studio/color-picker": {
+      "name": "Избор на цвят",
+      "shortDescription": "Изберете цвят и настройте яркостта и прозрачността му.",
+      "hubDescription": "Изберете цвят и настройте яркостта и прозрачността му."
+    },
+    "color-studio/image-extractor": {
+      "name": "Извличане от изображение",
+      "shortDescription": "Качете изображение, за да извлечете основните му цветове.",
+      "hubDescription": "Качете изображение, за да извлечете основните му цветове."
+    },
+    "color-studio/gradient-generator": {
+      "name": "Генератор на градиенти",
+      "shortDescription": "Създавайте линейни, радиални и конични CSS градиенти.",
+      "hubDescription": "Създавайте линейни, радиални и конични CSS градиенти."
+    },
+    "color-studio/contrast-checker": {
+      "name": "Проверка за контраст",
+      "shortDescription": "Проверете контраста на цветовете и оценете съответствието с WCAG.",
+      "hubDescription": "Проверете контраста на цветовете и оценете съответствието с WCAG."
+    },
+    "color-studio/palette-generator": {
+      "name": "Генератор на палитри",
+      "shortDescription": "Генерирайте цветови палитри чрез правилата на цветовия кръг.",
+      "hubDescription": "Генерирайте цветови палитри чрез правилата на цветовия кръг."
+    },
+    "color-studio/vision-simulator": {
+      "name": "Симулатор на зрение",
+      "shortDescription": "Симулирайте дефицити на цветното зрение върху снимки и палитри.",
+      "hubDescription": "Симулирайте дефицити на цветното зрение върху снимки и палитри."
+    },
+    "device-studio/webcam": {
+      "name": "Тест на уебкамера",
+      "shortDescription": "Проверете видеото от камерата, резолюцията и осветлението.",
+      "hubDescription": "Проверете видеото от камерата, резолюцията и осветлението."
+    },
+    "device-studio/microphone": {
+      "name": "Тест на микрофон",
+      "shortDescription": "Тествайте входното ниво и яснотата на звука от микрофона.",
+      "hubDescription": "Тествайте входното ниво и яснотата на звука от микрофона."
+    },
+    "device-studio/speaker": {
+      "name": "Високоговорители и аудио",
+      "shortDescription": "Тествайте левия и десния стерео звук и силата на звука.",
+      "hubDescription": "Тествайте левия и десния стерео звук и силата на звука."
+    },
+    "device-studio/speed": {
+      "name": "Скорост на интернет",
+      "shortDescription": "Измерете скоростта на изтегляне, качване и пинг.",
+      "hubDescription": "Измерете скоростта на изтегляне, качване и пинг."
+    },
+    "device-studio/ip": {
+      "name": "Проверка на публичен IP",
+      "shortDescription": "Вижте публичния си IP адрес, доставчик и местоположение.",
+      "hubDescription": "Вижте публичния си IP адрес, доставчик и местоположение."
+    },
+    "device-studio/screen": {
+      "name": "Споделяне на екран",
+      "shortDescription": "Тествайте споделянето на екран, прозорец или раздел на браузъра.",
+      "hubDescription": "Тествайте споделянето на екран, прозорец или раздел на браузъра."
+    },
+    "url-shortener/links": {
+      "name": "Моите връзки",
+      "shortDescription": "Преглеждайте и управлявайте съкратените си URL адреси.",
+      "hubDescription": "Преглеждайте и управлявайте съкратените си URL адреси."
+    }
+  }
+}

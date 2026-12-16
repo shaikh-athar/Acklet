@@ -4,6 +4,7 @@ import { CloudDropboxService } from '../../services/cloud-dropbox.service';
 import { CloudGoogleDriveService } from '../../services/cloud-google-drive.service';
 import { CloudOneDriveService } from '../../services/cloud-onedrive.service';
 import { CLOUD_BRAND_ICONS } from '../icon/cloud-brand-icons';
+import { ToolI18nService } from '../../services/tool-i18n.service';
 
 @Component({
   selector: 'ts-dropbox-button, ts-cloud-button',
@@ -65,6 +66,7 @@ import { CLOUD_BRAND_ICONS } from '../icon/cloud-brand-icons';
 })
 export class TsDropboxButtonComponent {
   readonly brandIcons = CLOUD_BRAND_ICONS;
+  readonly i18n = inject(ToolI18nService);
   readonly cloudDropbox = inject(CloudDropboxService);
   readonly cloudGoogleDrive = inject(CloudGoogleDriveService);
   readonly cloudOneDrive = inject(CloudOneDriveService);
@@ -86,13 +88,13 @@ export class TsDropboxButtonComponent {
     }
     const files = this.provider() === 'google'
       ? await this.cloudGoogleDrive.openImportPicker({
-          title: 'Import from Google Drive',
+          title: this.i18n.t('shell.cloud.importFromGoogleDrive'),
           acceptExtensions: this.acceptExtensions(),
           multiple: this.multiple()
         })
       : this.provider() === 'onedrive'
         ? await this.cloudOneDrive.openImportPicker({
-            title: 'Import from Microsoft OneDrive',
+            title: this.i18n.t('shell.cloud.importFromOneDrive'),
             acceptExtensions: this.acceptExtensions(),
             multiple: this.multiple()
           })

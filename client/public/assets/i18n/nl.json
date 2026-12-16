@@ -1,0 +1,2438 @@
+{
+  "shell": {
+    "nav": {
+      "tool": "Tool",
+      "about": "Over",
+      "howToUse": "Gebruik",
+      "faq": "FAQ",
+      "related": "Gerelateerd",
+      "signIn": "Inloggen",
+      "menu": "Menu",
+      "toolsSuffix": "Hulpmiddelen"
+    },
+    "drawer": {
+      "saveTool": "Tool opslaan",
+      "saved": "Opgeslagen",
+      "savedOnDevice": "Opgeslagen op dit apparaat",
+      "manage": "Beheren ({{count}})",
+      "savedToolsTitle": "Opgeslagen tools",
+      "savedToolsDesc": "Bladwijzers op dit apparaat",
+      "shareTitle": "Delen",
+      "shareDesc": "Link kopiëren, QR-code of pagina delen",
+      "languagesTitle": "Talen",
+      "languagesDesc": "Taal van deze pagina wijzigen",
+      "feedbackTitle": "Feedback",
+      "feedbackDescTool": "Snelle stapsgewijze toolfeedback",
+      "feedbackDescApp": "Snelle feedback over Acklet",
+      "getHelpTitle": "Hulp",
+      "getHelpDesc": "Sneltoetsen, privacy & ondersteuning",
+      "allToolsTitle": "Alle tools",
+      "allToolsDesc": "Bekijk de volledige Acklet-directory",
+      "openCue": "Openen",
+      "back": "Terug",
+      "active": "Actief",
+      "quickJump": "Snelle toegang",
+      "moreTools": "Meer tools",
+      "openPortal": "Acklet openen",
+      "savedEmptyTitle": "Nog geen opgeslagen tools",
+      "savedEmptyCopy": "Sla tools op voor snelle toegang vanuit dit menu.",
+      "savedToggleRemove": "Huidige tool verwijderen",
+      "savedToggleAdd": "Huidige tool opslaan",
+      "shortcutClose": "Menu sluiten",
+      "ackletToolsFallback": "Acklet Tools"
+    },
+    "share": {
+      "title": "Deze tool delen",
+      "subtitle": "Kopieer de directe link, deel via je apparaat of scan de QR-code.",
+      "currentLinkLabel": "Huidige paginalink",
+      "copyLink": "Link kopiëren",
+      "copiedConfirm": "Gekopieerd!",
+      "nativeShare": "Delen via apparaat",
+      "qrTitle": "QR-code scannen",
+      "qrSubtitle": "Open deze link op je telefoon of tablet.",
+      "qrGenerating": "QR genereren...",
+      "copiedShort": "Gekopieerd"
+    },
+    "helpful": {
+      "prompt": "Was deze tool nuttig?",
+      "yes": "Ja",
+      "no": "Nee",
+      "thanks": "Bedankt voor je feedback",
+      "tellUsMore": "Vertel meer",
+      "yesAria": "Ja, deze tool was nuttig",
+      "noAria": "Nee, niet nuttig"
+    },
+    "toast": {
+      "prompt": "Werkte dit goed?",
+      "yes": "Ja",
+      "no": "Nee",
+      "thanks": "Bedankt voor je feedback",
+      "yesAria": "Ja, het werkte goed",
+      "noAria": "Nee, ik had een probleem",
+      "dismissAria": "Feedbackverzoek sluiten",
+      "closeAria": "Melding sluiten"
+    },
+    "errorReport": {
+      "label": "Probleem melden"
+    },
+    "feedback": {
+      "toolFeedbackSubtitle": "Toolfeedback",
+      "platformFeedbackSubtitle": "Platformfeedback",
+      "stepProgress": "Vraag {{current}} van ongeveer {{total}}",
+      "reviewProgress": "Controleren & verzenden",
+      "back": "Terug",
+      "continue": "Doorgaan",
+      "skip": "Overslaan",
+      "submit": "Feedback verzenden",
+      "submitting": "Verzenden...",
+      "retry": "Opnieuw proberen",
+      "cancel": "Annuleren",
+      "close": "Sluiten",
+      "edit": "Bewerken",
+      "startFresh": "Opnieuw beginnen",
+      "resumedNote": "Hervat vanaf opgeslagen antwoorden.",
+      "anonymousNote": "Je feedback is anoniem tenzij je een e-mailadres toevoegt.",
+      "privacyNotice": "We slaan je bericht op om Acklet te verbeteren. Voeg geen persoonlijke gegevens toe.",
+      "emailLabel": "E-mail (optioneel)",
+      "emailPlaceholder": "jij@voorbeeld.nl",
+      "emailHelper": "Alleen als je een reactie wilt.",
+      "charsCount": "{{count}} / {{max}}",
+      "q_rating": "Hoe beoordeel je je ervaring?",
+      "q_ratingHint": "Kies een ster om door te gaan of sla over.",
+      "q_wrong": "Wat ging er mis?",
+      "q_liked": "Wat beviel het meest?",
+      "q_topic": "Wat voor soort feedback wil je delen?",
+      "q_bug_action": "Wat was je aan het doen toen het gebeurde?",
+      "q_bug_actionPlaceholder": "Bijvoorbeeld: inbox vernieuwen of code kopiëren...",
+      "q_bug_env": "Welke browser of apparaat?",
+      "q_feature_idea": "Welke functie zou je helpen?",
+      "q_feature_ideaPlaceholder": "Beschrijf wat deze tool zou moeten kunnen...",
+      "q_details": "Nog iets toe te voegen? (Optioneel)",
+      "q_detailsPlaceholderTool": "Wat probeerde je te doen?",
+      "q_detailsPlaceholderApp": "Vertel wat je van Acklet vindt.",
+      "q_evidence": "Heb je een screenshot of bestand van het probleem? (Optioneel)",
+      "chooseFile": "Bestand kiezen",
+      "uploadFile": "Bijlage uploaden",
+      "uploadingFile": "Uploaden...",
+      "evidenceUploaded": "Geüpload en klaar om mee te sturen.",
+      "evidencePending": "Lokaal geselecteerd — klik op Bijlage uploaden of Overslaan.",
+      "removeFile": "Bestand verwijderen",
+      "evidenceInvalidType": "Niet-ondersteund formaat. Kies PNG, JPG, WEBP of PDF.",
+      "evidenceTooLarge": "Bestand is te groot. Maximaal 5 MB.",
+      "evidenceUploadFailed": "Uploaden mislukt. Probeer opnieuw of sla over.",
+      "q_email": "Wil je een reactie? (Optioneel)",
+      "q_review": "Controleer je antwoorden",
+      "q_reviewEmpty": "Nog geen details toegevoegd — ga terug of stuur direct.",
+      "thankYouTitle": "Bedankt!",
+      "thankYouBody": "Je feedback is verzonden.",
+      "summaryRating": "Beoordeling",
+      "summaryFocus": "Onderwerp",
+      "summaryQuestionsAnswered": "Beantwoorde vragen",
+      "summaryEvidence": "Bijlage",
+      "yesValue": "Ja",
+      "noValue": "Geen",
+      "starsLabel": "{{count}} van 5 sterren",
+      "microRatingHigh": "Fijn dat het goed werkt.",
+      "microRatingLow": "Bedankt voor de melding — laten we kijken wat er misging.",
+      "microRatingMid": "Begrepen — een kort detail helpt enorm.",
+      "microWrong": "Bedankt — dit helpt ons prioriteiten te stellen.",
+      "microLiked": "Fijn om te horen! Nog een paar korte stappen.",
+      "microSaved": "Opgeslagen. Bijna klaar.",
+      "validationRatingOrSkip": "Kies een aantal sterren of Overslaan.",
+      "validationChoice": "Kies een optie of Overslaan.",
+      "validationEmail": "Vul een geldig e-mailadres in of laat leeg.",
+      "submitFailed": "Verzenden mislukt. Je antwoorden blijven bewaard om opnieuw te proberen.",
+      "rateLimited": "Je hebt recent veel feedback gestuurd. Probeer het later opnieuw.",
+      "opt_slow": "Traag",
+      "opt_confusing": "Verwarrend",
+      "opt_bug": "Bug",
+      "opt_missingFeature": "Ontbrekende functie",
+      "opt_other": "Anders",
+      "opt_fastSimple": "Snel & eenvoudig",
+      "opt_cleanDesign": "Strak ontwerp",
+      "opt_accurate": "Nauwkeurige resultaten",
+      "opt_privacyFirst": "Privacygericht",
+      "opt_worksWell": "Werkt goed",
+      "opt_bugOrError": "Bug of fout",
+      "opt_featureRequest": "Functieverzoek",
+      "opt_unclear": "Onduidelijke instructies",
+      "opt_somethingWorksWell": "Iets werkt goed",
+      "opt_somethingNotWorking": "Iets werkt niet",
+      "opt_suggestionAcklet": "Suggestie voor Acklet",
+      "env_chromeDesktop": "Chrome (Desktop)",
+      "env_safari": "Safari (Mac / iPhone)",
+      "env_firefox": "Firefox",
+      "env_mobileAndroid": "Android-browser",
+      "env_other": "Andere browser / apparaat"
+    },
+    "topbar": {
+      "hubLabel": "Acklet Tool-hub",
+      "sectionsAria": "Toolsecties",
+      "parentToolAria": "Hoofdtool: {{name}}",
+      "subToolAria": "Huidige subtool: {{name}}",
+      "signInTitle": "Log in of word lid van Acklet",
+      "getStarted": "Aan de slag"
+    },
+    "theme": {
+      "switchToLight": "Schakel naar licht thema",
+      "switchToDark": "Schakel naar donker thema",
+      "toggleTitle": "Thema wisselen"
+    },
+    "profile": {
+      "accountMenuAria": "Accountmenu voor {{name}}",
+      "profileInfo": "Profielgegevens",
+      "savedTools": "Opgeslagen tools",
+      "signOut": "Uitloggen",
+      "signingOut": "Uitloggen…",
+      "closeProfileAria": "Profielgegevens sluiten",
+      "dismissNoticeAria": "Inlogmelding sluiten",
+      "nameLabel": "Naam",
+      "emailLabel": "E-mail",
+      "providerLabel": "Inlogprovider",
+      "createdLabel": "Account aangemaakt",
+      "closeBtn": "Sluiten",
+      "accountFallback": "Account"
+    },
+    "categories": {
+      "all": "Alle",
+      "design": "Ontwerp",
+      "developer": "Ontwikkelaar",
+      "diagnostics": "Diagnostiek",
+      "favorites": "Favorieten",
+      "recent": "Recent",
+      "security": "Beveiliging",
+      "studios": "Studio's",
+      "utilities": "Hulpprogramma's",
+      "documents": "Documenten",
+      "converters": "Converters",
+      "formatters": "Formatteerders",
+      "media": "Media",
+      "images": "Afbeeldingen",
+      "linksWeb": "Links/Web",
+      "actions": "Acties",
+      "navigation": "Navigatie",
+      "operations": "Bewerkingen"
+    },
+    "hub": {
+      "chooseMatchingTask": "Kies bijbehorende taak:",
+      "clearSearch": "Zoekopdracht wissen",
+      "directTask": "Directe taak:",
+      "emptyCategoryDesc": "Geen tools beschikbaar in deze categorie.",
+      "emptyFavDesc": "Tik op de ster bij een tool om deze hier op te slaan voor snelle toegang.",
+      "emptyFavTitle": "Nog geen favorieten",
+      "emptyRecentDesc": "Tools die je opent verschijnen hier.",
+      "emptyRecentTitle": "Geen recente tools",
+      "emptySearchQueryDesc": "Geen tools komen overeen met \"{{query}}\". Probeer een ander zoekwoord.",
+      "emptySearchTitle": "Geen tools gevonden",
+      "filterToolsAria": "Tools filteren",
+      "heading": "Hulpmiddelen",
+      "matchingOperationsAria": "Overeenkomende bewerkingen",
+      "removeFavoriteAria": "{{name}} verwijderen uit favorieten",
+      "searchAria": "Tools en bewerkingen zoeken",
+      "searchPlaceholder": "Tools zoeken",
+      "subheading": "Eenvoudige, privacyvriendelijke tools voor dagelijks werk. Zonder account.",
+      "toggleFavoriteTitle": "Favoriet aan/uit",
+      "openTool": "Tool openen →",
+      "addFavoriteAria": "{{name}} toevoegen aan favorieten",
+      "toolCountWord_one": "tool",
+      "toolCountWord_other": "tools"
+    },
+    "a11y": {
+      "skipToContent": "Naar inhoud",
+      "edgeHintPrefix": "Beweeg over de rand of druk op",
+      "edgeHintSuffix": "voor tools",
+      "dismissHint": "Tip sluiten",
+      "goToTool": "Ga naar {{name}}"
+    },
+    "toolHeader": {
+      "aboutAria": "Over deze tool",
+      "actionsAria": "Toolacties",
+      "copyLinkAria": "Link naar tool kopiëren",
+      "linkCopiedAria": "Link gekopieerd naar klembord",
+      "savedFavTitle": "Opgeslagen bij favorieten",
+      "saveFavTitle": "Tool opslaan bij favorieten",
+      "shareTitle": "Tool delen"
+    },
+    "aboutCard": {
+      "readMore": "Meer lezen",
+      "readMoreAria": "Volledige documentatie en veelgestelde vragen lezen"
+    },
+    "details": {
+      "aria": "Specificaties en details van de tool",
+      "title": "Details",
+      "category": "Categorie",
+      "price": "Prijs",
+      "free": "Gratis",
+      "platform": "Platform",
+      "webBrowser": "Webbrowser",
+      "signUp": "Registratie",
+      "notRequired": "Niet vereist"
+    },
+    "footer": {
+      "animatedIconsBy": "Geanimeerde iconen door",
+      "by": "door",
+      "iconsBy": "Iconen door",
+      "privacy": "Privacy",
+      "terms": "Voorwaarden",
+      "contact": "Contact",
+      "feedback": "Feedback"
+    },
+    "sidebar": {
+      "browseAllTools": "Alle tools bekijken",
+      "categoriesHeading": "Categorieën",
+      "directoryAria": "Toolnavigatieoverzicht",
+      "filterPlaceholder": "Tools zoeken...",
+      "helpTooltip": "Hulp & ondersteuning",
+      "mobileMenuAria": "Navigatiemenu",
+      "searchTools": "Tools zoeken",
+      "toolsNavAria": "Toolnavigatie",
+      "viewAll": "Alles bekijken",
+      "toolsFound_one": "{{count}} tool gevonden",
+      "toolsFound_other": "{{count}} tools gevonden"
+    },
+    "settings": {
+      "title": "Instellingen",
+      "closeAria": "Instellingen sluiten",
+      "done": "Gereed",
+      "themeLabel": "Thema",
+      "themeLight": "Licht",
+      "themeDark": "Donker",
+      "themeSystem": "Systeem",
+      "reduceMotion": "Beweging verminderen",
+      "reduceTransparency": "Transparantie verminderen"
+    },
+    "navbar": {
+      "exploreMore": "Meer ontdekken",
+      "exploreMoreAria": "Meer tools ontdekken",
+      "exploreToolsTitle": "Alle tools ontdekken",
+      "openDrawerAria": "Navigatielade voor tools openen",
+      "optionsAria": "Toolopties (Delen, Thema, Startpagina)",
+      "shareTool": "Tool delen"
+    },
+    "exploreDrawer": {
+      "title": "Alle tools ontdekken",
+      "closeAria": "Ontdeklade sluiten",
+      "searchPlaceholder": "Zoek tools op naam, categorie, functie...",
+      "currentBadge": "Huidig",
+      "emptyResults": "Geen overeenkomende tools gevonden voor \"{{query}}\"",
+      "viewAllOnHub": "Alle tools op Hub bekijken →"
+    },
+    "commandPalette": {
+      "ariaLabel": "Opdrachtenpalet",
+      "placeholder": "Zoek tools, hulpprogramma's en acties...",
+      "searchAria": "Tools en acties zoeken",
+      "emptyResults": "Geen tools of acties gevonden voor \"{{query}}\"",
+      "shortcutNavigate": "Navigeren",
+      "shortcutSelect": "Selecteren",
+      "actionThemeTitle": "Thema wisselen",
+      "actionThemeDesc": "Wisselen tussen lichte en donkere modus",
+      "actionSidebarTitle": "Zijbalk in-/uitschakelen",
+      "actionSidebarDesc": "Zijbalk met tooloverzicht uit- of samenvouwen",
+      "navHubTitle": "Naar Tools Hub gaan",
+      "navHubDesc": "Alle beschikbare hulpprogramma's en plug-ins bekijken",
+      "navPortalTitle": "Terug naar Acklet-portaal",
+      "navPortalDesc": "Hoofdportaal van Acklet openen in een nieuw tabblad",
+      "resultsCount_one": "{{count}} resultaat",
+      "resultsCount_other": "{{count}} resultaten"
+    },
+    "workspace": {
+      "defaultTitle": "Bestanden om te verwerken",
+      "configAria": "Toolconfiguratie",
+      "filesQueueAria": "Bestandswachtrij",
+      "addFiles": "Bestanden toevoegen",
+      "addMoreTitle": "Meer bestanden aan batch toevoegen",
+      "clear": "Wissen",
+      "clearAllTitle": "Alle bestanden wissen",
+      "more": "Meer",
+      "moreActions": "Meer acties",
+      "selectAll": "Alles selecteren",
+      "resetAll": "Alles resetten"
+    },
+    "fileCard": {
+      "clickToRename": "Klik om bestand te hernoemen",
+      "failed": "Mislukt",
+      "options": "Opties",
+      "previewTitle": "Voorbeeld van {{name}}",
+      "removeFile": "Bestand verwijderen",
+      "renameFile": "Bestand hernoemen",
+      "retry": "Opnieuw proberen",
+      "save": "Opslaan"
+    },
+    "dropzone": {
+      "dropFilesAria": "Bestanden neerzetten",
+      "landHere": "Hier neerzetten...",
+      "moreUploadOptions": "Meer uploadopties",
+      "moreSources": "Meer bronnen",
+      "fileSourceOptions": "Bestandsbronopties",
+      "comingSoon": "Binnenkort",
+      "privacyBadge": "Bestanden worden in je browser verwerkt",
+      "selectFiles": "Bestanden selecteren",
+      "dropPdfsOverlay": "Zet PDF's hier neer",
+      "popularConversions": "POPULAIRE CONVERSIES",
+      "popularOptionsAria": "Populaire opties",
+      "thisDevice": "Dit apparaat",
+      "uploadFromDeviceAria": "Uploaden vanaf dit apparaat",
+      "chooseFromDevice": "Kies bestanden van dit apparaat",
+      "clipboard": "Klembord",
+      "importFromClipboard": "Importeren van klembord",
+      "importClipboardTooltip": "Importeren uit Acklet Klembord of apparaatklembord",
+      "dropPdfHeading": "Zet PDF hier neer",
+      "deviceSubtext": "Of kies een bestand van je apparaat",
+      "selectPdf": "PDF selecteren",
+      "dropPdfAria": "Zet PDF-bestanden hier neer of druk op Enter om te bladeren"
+    },
+    "cloud": {
+      "dropbox": "Dropbox",
+      "googleDrive": "Google Drive",
+      "microsoftOneDrive": "Microsoft OneDrive",
+      "oneDrive": "OneDrive",
+      "addFromDropboxAria": "Toevoegen uit Dropbox",
+      "addFromGoogleDriveAria": "Toevoegen uit Google Drive",
+      "addFromOneDriveAria": "Toevoegen uit Microsoft OneDrive",
+      "importFromDropbox": "Bestanden importeren uit Dropbox",
+      "importFromGoogleDrive": "Bestanden importeren uit Google Drive",
+      "importFromOneDrive": "Bestanden importeren uit Microsoft OneDrive",
+      "importFromProvider": "Importeren uit {{provider}}",
+      "saveToProvider": "Opslaan op {{provider}}",
+      "exportDestination": "Exportbestemming",
+      "selectFiles": "Bestanden selecteren",
+      "closePickerAria": "{{provider}}-kiezer sluiten",
+      "tryAgain": "Opnieuw proberen",
+      "oneDriveSetupTitle": "Microsoft OneDrive-configuratie vereist",
+      "oneDriveSetupCopy": "OneDrive-integratie is geïsoleerd en blijft uitgeschakeld tot ONEDRIVE_CLIENT_ID en ONEDRIVE_CLIENT_SECRET op de server zijn ingesteld.",
+      "connectDropboxTitle": "Dropbox koppelen",
+      "connectDropboxCopy": "Meld je aan met je Dropbox-account om bestanden te importeren of exports direct op te slaan.",
+      "dropboxSetupRequired": "Dropbox-configuratie vereist",
+      "connectOneDriveTitle": "Microsoft OneDrive koppelen",
+      "connectOneDriveCopy": "Autoriseer je Microsoft-account met minimale OneDrive-rechten.",
+      "connectOneDriveBtn": "OneDrive koppelen",
+      "connectGoogleTitle": "Google Drive koppelen",
+      "connectGoogleCopy": "Autoriseer je Google-account om Google Picker te openen of exports op te slaan (alleen drive.file-toegang).",
+      "connectGoogleBtn": "Google-account koppelen",
+      "googleSetupRequired": "Google Drive-configuratie vereist",
+      "savedToProvider": "Opgeslagen op {{provider}}",
+      "openInProvider": "Openen in {{provider}}",
+      "done": "Gereed",
+      "chooseAccount": "Kies een {{provider}}-account",
+      "addAccount": "+ Account toevoegen",
+      "expired": "Verlopen",
+      "reconnectRequired": "Opnieuw koppelen vereist",
+      "reconnect": "Opnieuw koppelen",
+      "reconnectDropbox": "Dropbox opnieuw koppelen",
+      "reconnectOneDrive": "OneDrive opnieuw koppelen",
+      "reconnectGoogle": "Google opnieuw koppelen",
+      "removeAccount": "{{email}} verwijderen",
+      "importingSelected": "Geselecteerde bestanden importeren...",
+      "openingGooglePicker": "Google Picker openen...",
+      "savingTo": "Opslaan in:",
+      "switchAccount": "Account wisselen",
+      "destinationFolder": "Doelmap",
+      "fileName": "Bestandsnaam",
+      "uploadingFilesNote": "{{count}} bestanden uploaden naar {{destination}}",
+      "backParentAria": "Terug naar bovenliggende map",
+      "folderNavAria": "Mapnavigatie",
+      "searchFilesInAria": "Bestanden zoeken in {{provider}}",
+      "searchPlaceholder": "Zoeken in {{provider}}...",
+      "filesAndFoldersAria": "Bestanden en mappen van {{provider}}",
+      "loadingFiles": "{{provider}}-bestanden laden...",
+      "noFilesMatch": "Geen bestanden komen overeen met \"{{query}}\".",
+      "noMatchingFiles": "Geen overeenkomende bestanden in deze map.",
+      "emptyFolder": "Deze map is leeg.",
+      "folder": "Map",
+      "loadingMore": "Meer laden...",
+      "loadMoreFiles": "Meer bestanden laden",
+      "accountStepHint": "Selecteer een account, voeg een nieuw account toe of verwijder bestaande toegang",
+      "selectMultipleFilesPrompt": "Selecteer een of meer bestanden om te importeren",
+      "selectSingleFilePrompt": "Selecteer een bestand om te importeren",
+      "destinationLabel": "Bestemming: {{destination}}",
+      "importing": "Importeren...",
+      "selectCount": "Selecteren ({{count}})",
+      "select": "Selecteren",
+      "saving": "Opslaan...",
+      "saveHere": "Hier opslaan",
+      "myDrive": "Mijn Drive",
+      "selectedAccountAnnounce": "{{provider}}-account geselecteerd: {{email}}",
+      "disconnectedAccountAnnounce": "{{provider}}-account ontkoppeld",
+      "connectedAnnounce": "Gekoppeld aan {{provider}}",
+      "filesSelectedPlural_one": "{{count}} bestand geselecteerd",
+      "filesSelectedPlural_other": "{{count}} bestanden geselecteerd"
+    },
+    "clipboardPicker": {
+      "subtitle": "Selecteer overeenkomende bestanden uit Online Klembord of van je apparaat",
+      "closeAria": "Klembordkiezer sluiten",
+      "sourcesAria": "Klembordbronnen",
+      "onlineTab": "Online Klembord",
+      "recentTab": "Recent gebruikt",
+      "deviceTab": "Apparaatklembord",
+      "codePlaceholder": "Voer klembord-ID in (bijv. 7gkrr)",
+      "opening": "Openen...",
+      "pinRequiredPrefix": "Klembord",
+      "pinRequiredSuffix": "vereist een pincode:",
+      "enterPinPlaceholder": "Pincode invoeren",
+      "unlock": "Ontgrendelen",
+      "loadingFiles": "Klembordbestanden laden...",
+      "useCode": "#{{code}} gebruiken",
+      "refresh": "Vernieuwen",
+      "noMatchingFilesTitle": "Geen overeenkomende bestanden in #{{code}}",
+      "noMatchingFilesDesc": "Upload een ondersteund bestand in Online Klembord of open hierboven een andere ID.",
+      "enterCodeTitle": "Voer een Online Klembord-ID in om bestanden te importeren",
+      "enterCodeDesc": "Bestanden van je actieve klembord laden automatisch zodra ze beschikbaar zijn.",
+      "noRecentTitle": "Geen recente klemborden gevonden",
+      "noRecentDesc": "Open of maak een Online Klembord, of voer een code in op het eerste tabblad.",
+      "deviceBannerTitle": "Klembord van apparaatsysteem",
+      "deviceBannerDesc": "Synchroniseer het item dat momenteel op je apparaat is gekopieerd.",
+      "syncing": "Synchroniseren...",
+      "sync": "Synchroniseren",
+      "noDeviceItemsTitle": "Geen overeenkomende items op apparaatsklembord",
+      "noDeviceItemsDesc": "Kopieer een ondersteund bestand of afbeelding op je apparaat en klik op Synchroniseren.",
+      "notFound": "Geen klembord gevonden voor \"{{query}}\".",
+      "searchFailed": "Kon klemborden niet doorzoeken.",
+      "loadFailed": "Kon klembord niet laden.",
+      "downloadFailed": "Downloaden van klembordbestanden mislukt.",
+      "importCount": "Importeren ({{count}})",
+      "selectedCount": "{{count}} geselecteerd",
+      "selectItemPrompt": "Selecteer een item om te importeren",
+      "selectFilesPrompt": "Selecteer bestand(en) om te importeren",
+      "itemsPlural_one": "{{count}} item",
+      "itemsPlural_other": "{{count}} items"
+    }
+  },
+  "aboutPanel": {
+    "overview": "Overzicht",
+    "keyFeatures": "Belangrijkste functies",
+    "howToUse": "Hoe te gebruiken",
+    "howItWorks": "Hoe het werkt",
+    "howToSubtitle": "Volg deze snelle stappen om direct te starten.",
+    "faqHeading": "Veelgestelde vragen",
+    "relatedTools": "Gerelateerde tools",
+    "relatedSubtitle": "Ontdek aanvullende tools voor deze workflow.",
+    "aboutTool": "Over {{name}}"
+  },
+  "tempEmail": {
+    "seo": {
+      "title": "Tijdelijk E-mailadres Generator & Wegwerpinbox | Acklet",
+      "description": "Genereer gratis tijdelijke e-mailadressen. Ontvang e-mails realtime, haal OTP-codes automatisch op en blokkeer spam."
+    },
+    "header": {
+      "regionAria": "Beheer tijdelijk e-mailadres",
+      "yourAddress": "Je tijdelijke adres:",
+      "expiresIn": "Verloopt over {{duration}}",
+      "expired": "Inbox verlopen",
+      "extend": "Verlengen",
+      "extendTitle": "Verleng geldigheid met 24 uur",
+      "new": "Nieuw",
+      "newTitle": "Genereer een nieuw tijdelijk adres",
+      "generating": "Tijdelijk adres aanmaken...",
+      "noActiveAddress": "Geen actief adres",
+      "copy": "Kopiëren",
+      "copied": "Gekopieerd!",
+      "copyTitle": "Klik om adres te kopiëren",
+      "activeInboxes": "Actieve inboxen ({{count}}/5)",
+      "activeBadge": "Actief",
+      "inboxDefaultLabel": "Inbox {{index}}",
+      "newRandom": "Nieuwe Willekeurige",
+      "customAddress": "Aangepast Adres",
+      "wipeAll": "Alles wissen (Privacy-reset)",
+      "refresh": "Vernieuwen",
+      "refreshTitle": "Controleren op nieuwe e-mails",
+      "custom": "Aangepast",
+      "customTitle": "Maak een eigen adres met gekozen gebruikersnaam",
+      "qrCode": "QR-code",
+      "qrTitle": "Scan QR-code om op telefoon te openen",
+      "delete": "Verwijderen",
+      "deleteTitle": "Deze inbox en berichten permanent verwijderen",
+      "deleteThisInbox": "Deze inbox verwijderen",
+      "muteSound": "Meldingsgeluid dempen",
+      "enableSound": "Meldingsgeluid inschakelen",
+      "disableAlerts": "Browsermeldingen aan (klik om uit te zetten)",
+      "enableAlerts": "Browsermeldingen inschakelen",
+      "unitHoursShort": "u",
+      "unitMinsShort": "m",
+      "unitMinLong": "min",
+      "durationDefault": "24u"
+    },
+    "inbox": {
+      "regionAria": "Inkomende e-maillijst",
+      "searchPlaceholder": "Zoek afzender, onderwerp of code...",
+      "searchAria": "Zoek inkomende berichten",
+      "clearSearch": "Zoekopdracht wissen",
+      "intervalTitle": "Auto-vernieuwingsinterval",
+      "intervalAria": "Stel vernieuwingsfrequentie in",
+      "refresh5": "5s auto-vernieuwen",
+      "refresh10": "10s auto-vernieuwen",
+      "refresh15": "15s auto-vernieuwen",
+      "refresh30": "30s auto-vernieuwen",
+      "refreshManual": "Handmatig vernieuwen",
+      "all": "Alle",
+      "unread": "Ongelezen",
+      "withOtp": "Met OTP",
+      "hasLink": "Met Link",
+      "attachments": "Bijlagen",
+      "noMatchesTitle": "Geen overeenkomende berichten",
+      "noMatchesDesc": "Wis de zoekopdracht of kies een ander filter.",
+      "emptyHeading": "Wachten op inkomende e-mails",
+      "emptySubtext": "Gebruik je tijdelijke adres hierboven. Berichten en OTP-codes verschijnen automatisch.",
+      "noSubject": "(Geen onderwerp)",
+      "noPreview": "Geen voorbeeld beschikbaar",
+      "unreadTooltip": "Ongelezen e-mail",
+      "copyCode": "Code kopiëren",
+      "copied": "Gekopieerd",
+      "deleteMessage": "Dit bericht verwijderen",
+      "justNow": "Zojuist",
+      "emailRowAria": "E-mail van {{sender}}, onderwerp: {{subject}}"
+    },
+    "viewer": {
+      "regionAria": "Inhoud e-mailbericht",
+      "backToInbox": "Terug naar Inbox",
+      "copyText": "Tekst kopiëren",
+      "copied": "Gekopieerd",
+      "export": "Exporteren",
+      "exportTitle": "Origineel e-mailbestand downloaden (.eml)",
+      "delete": "Verwijderen",
+      "deleteTitle": "Dit bericht verwijderen",
+      "verificationCode": "Verificatiecode:",
+      "copyCode": "Code kopiëren",
+      "to": "aan",
+      "me": "mij",
+      "iframeTitle": "Inhoud e-mail",
+      "attachmentsPlural_one": "{{count}} bijlage",
+      "attachmentsPlural_other": "{{count}} bijlagen"
+    },
+    "customModal": {
+      "title": "Aangepast Adres Maken",
+      "subtitle": "Kies een gebruikersnaam op een actief domein",
+      "usernameLabel": "Gebruikersnaam",
+      "placeholder": "bijv. testing.app",
+      "fullAddress": "Volledig Adres:",
+      "takenTitle": "Adres Al Geregistreerd",
+      "takenDescPrefix": "is al in gebruik. Kies een andere naam of klik een suggestie:",
+      "disclaimer": "Wegwerpadressen zijn openbaar toegankelijk en verlopen automatisch. Gebruik ze nooit voor bankzaken of permanente accounts.",
+      "cancel": "Annuleren",
+      "creating": "Inbox aanmaken...",
+      "createInbox": "Inbox Aanmaken",
+      "closeModal": "Venster sluiten",
+      "invalidLength": "Gebruikersnaam moet 3 tot 32 tekens zijn.",
+      "invalidChars": "Alleen letters, cijfers, punten (.), koppeltekens (-) en underscores (_) toegestaan.",
+      "unavailable": "Adres kon niet worden aangemaakt. Probeer een ander."
+    },
+    "qrModal": {
+      "title": "Scannen op Ander Apparaat",
+      "subtitle": "Richt je telefooncamera om dit adres over te zetten",
+      "generating": "QR genereren...",
+      "instructions": "Scannen opent een mailto-link of tekstprompt op je telefoon.",
+      "copy": "Kopiëren",
+      "copied": "Gekopieerd",
+      "done": "Klaar",
+      "altText": "QR-code voor tijdelijke e-mail"
+    },
+    "linkModal": {
+      "title": "Linkbestemmingsinspecteur",
+      "suspiciousTitle": "Mogelijk Linkverschil",
+      "suspiciousDesc": "De zichtbare linktekst ({{visibleText}}) verwijst naar een ander domein ({{displayHost}}). Wees voorzichtig.",
+      "targetDomain": "Doeldomein:",
+      "fullUrl": "Volledige doel-URL:",
+      "privacyNote": "Acklet controleert linkbestemmingen om te beschermen tegen phishing voordat je deze pagina verlaat.",
+      "cancel": "Annuleren",
+      "copyLink": "Link kopiëren",
+      "copied": "Gekopieerd",
+      "openLink": "Link openen"
+    },
+    "wipeModal": {
+      "title": "Alle Tijdelijke E-mailgegevens Wissen?",
+      "statement": "Dit verwijdert direct alle tijdelijke inboxen, ontvangen e-mails, tokens en voorkeuren uit deze browser.",
+      "warning": "Deze actie is definitief en kan niet ongedaan worden gemaakt.",
+      "keepData": "Gegevens Behouden",
+      "wipeEverything": "Alles Wissen"
+    },
+    "messages": {
+      "toastAlertsUnsupported": "Browsermeldingen worden niet ondersteund door deze browser.",
+      "toastAlertsEnabled": "Browsermeldingen ingeschakeld!",
+      "toastAlertsMuted": "Browsermeldingen gedempt",
+      "toastAlertsBlocked": "Meldingen zijn geblokkeerd in je browserinstellingen.",
+      "toastAlertsDenied": "Meldingen niet toegestaan.",
+      "toastAlertsError": "Kon toestemming niet vragen.",
+      "toastSoundEnabled": "Meldingsgeluid ingeschakeld",
+      "toastSoundMuted": "Meldingsgeluid gedempt",
+      "toastGenerated": "Aangemaakt: {{address}}",
+      "toastCustomReady": "Aangepaste inbox klaar: {{address}}",
+      "toastExtended": "Geldigheid verlengd met 24 uur",
+      "toastWiped": "Alle tijdelijke adressen en gegevens gewist",
+      "toastInboxRemoved": "Inbox verwijderd",
+      "toastInboxDeleted": "Inbox verwijderd",
+      "toastUpToDate": "Inbox is bijgewerkt",
+      "toastMsgDeleted": "Bericht verwijderd",
+      "errGenerate": "Kon tijdelijke e-mail niet genereren",
+      "errDeleteInbox": "Kon inbox niet verwijderen",
+      "errRefresh": "Kon inbox niet vernieuwen",
+      "errLoadMsg": "Kon berichtinhoud niet laden",
+      "errDeleteMsg": "Kon bericht niet verwijderen",
+      "providerSlow": "E-mailserver reageert traag.",
+      "providerRateLimited": "Even wachten om limiet te vermijden.",
+      "providerUnavailable": "E-mailserver tijdelijk onbereikbaar.",
+      "errGetDomains": "Ophalen van beschikbare domeinen mislukt",
+      "errCreateAccount": "Aanmaken van e-mailaccount mislukt",
+      "errAuth": "Authenticeren van e-mailaccount mislukt",
+      "errAuthRetries": "Authenticatie mislukt na herhaalde pogingen",
+      "errSessionInvalid": "Accountsessie verlopen of ongeldig",
+      "errCheckMessages": "Controleren van inkomende berichten mislukt",
+      "errFetchAttachment": "Ophalen van bijlage mislukt",
+      "errDeleteAccount": "Verwijderen van account op server mislukt",
+      "errRateLimit": "Aanvraaglimiet bereikt (max 30/min). Vernieuwen wordt kort gepauzeerd.",
+      "errAuthInvalid": "Authenticatie mislukt: ongeldige gegevens of account in behandeling.",
+      "errSessionExpired": "Accountsessie verlopen. Genereer een nieuw tijdelijk adres.",
+      "errNotFound": "Aangevraagde bron of bericht niet gevonden.",
+      "errAddressInUse": "Dit e-mailadres is al in gebruik. Kies een andere gebruikersnaam.",
+      "errInvalidAddress": "Ongeldig e-mailadres of domein."
+    },
+    "manifest": {
+      "name": "Tijdelijke E-mail",
+      "about": "Tijdelijke E-mail is een privé wegwerpinbox via de Mail.tm API voor anonieme activerings- en verificatie-e-mails.\n\nAlle berichten verlopen automatisch om je privacy te beschermen.",
+      "description": "Genereer direct tijdelijke e-mailadressen en kopieer OTP-codes met één klik.",
+      "features": [
+        "Direct een tijdelijk e-mailadres bij laden",
+        "Live inbox met instelbare vernieuwing",
+        "Slimme OTP-herkenning met 1-klik kopiëren",
+        "Linkinspecteur waarschuwt bij verdachte URL's",
+        "Veilige sandbox HTML-weergave zonder trackers",
+        "Tot 5 gelijktijdige inboxen met QR-deling"
+      ],
+      "howTo": [
+        "Kopieer je gegenereerde tijdelijke e-mailadres met één klik.",
+        "Gebruik het adres bij registraties of tests.",
+        "Wacht enkele seconden tot het bericht verschijnt.",
+        "Klik om te lezen of kopieer direct de OTP-code.",
+        "Schakel daarna tussen inboxen of verwijder de gegevens."
+      ],
+      "faqs": [
+        {
+          "id": "faq-what-is-temp-email",
+          "question": "Wat is een tijdelijk e-mailadres?",
+          "answer": "Een wegwerp-mailbox om e-mails te ontvangen zonder je echte adres prijs te geven."
+        },
+        {
+          "id": "faq-how-long-active",
+          "question": "Hoe lang blijft een adres actief?",
+          "answer": "Tijdelijke inboxen blijven toegankelijk zolang je sessie actief is en worden automatisch ververst."
+        },
+        {
+          "id": "faq-can-i-send-email",
+          "question": "Kan ik e-mails versturen?",
+          "answer": "Nee, om spam te voorkomen is alleen ontvangen ondersteund."
+        },
+        {
+          "id": "faq-otp-detection",
+          "question": "Hoe werkt de OTP-extractor?",
+          "answer": "Scant onderwerp, tekst en HTML en markeert verificatiecodes voor directe kopie."
+        },
+        {
+          "id": "faq-privacy-security",
+          "question": "Is de dienst privé en veilig?",
+          "answer": "Ja, zonder account en met geblokkeerde trackingpixels."
+        },
+        {
+          "id": "faq-multiple-inboxes",
+          "question": "Kan ik meerdere adressen tegelijk beheren?",
+          "answer": "Ja, tot 5 gelijktijdige tijdelijke inboxen."
+        }
+      ]
+    }
+  },
+  "clipboard": {
+    "actions": {
+      "cancel": "Annuleren",
+      "clear": "Wissen",
+      "close": "Sluiten",
+      "confirm": "Bevestigen"
+    },
+    "aria": {
+      "categoryFilter": "Categoriesubfilter",
+      "editorActions": "Editoracties",
+      "filesLibrary": "Bibliotheek met gedeelde bestanden",
+      "formattingTools": "Opmaakhulpmiddelen",
+      "sections": "Klembordsecties",
+      "selectionActions": "Selectieacties",
+      "sharedIdentity": "Identiteit van gedeeld klembord",
+      "textEditor": "Tekst- & linkseditor",
+      "viewLayout": "Weergave-indeling"
+    },
+    "cloud": {
+      "addFilesTitle": "Bestanden van {{provider}} toevoegen aan Klembord",
+      "readFileError": "Kan klembordbestand voor {{provider}} niet lezen.",
+      "saveFileTitle": "Klembordbestand opslaan op {{provider}}",
+      "saveToDropbox": "Opslaan in Dropbox",
+      "saveToGoogleDrive": "Opslaan in Google Drive"
+    },
+    "copy": {
+      "header": {
+        "title": "Jouw klembord",
+        "subtitle": "Deel deze code of scan de QR-code op een ander apparaat."
+      },
+      "identity": {
+        "codeLabel": "Link naar dit klembord",
+        "copyCode": "Kopiëren",
+        "copyLink": "Link kopiëren",
+        "copied": "Gekopieerd",
+        "newClipboard": "Nieuw klembord",
+        "confirmNew": "Nieuw klembord starten? Niet-opgeslagen wijzigingen gaan verloren.",
+        "statusLive": "Live",
+        "statusReconnecting": "Opnieuw verbinden...",
+        "privateChip": "Privé",
+        "qrTitle": "Scan deze QR-code",
+        "qrButton": "QR",
+        "qrScanHint": "Scan met je camera of een ander apparaat om dit klembord direct te openen.",
+        "joinPlaceholder": "Heb je een code?",
+        "joinButton": "Openen",
+        "openAnother": "Ander openen",
+        "errorInvalidCode": "Deze code bestaat niet.",
+        "errorExpiredCode": "Dit klembord is verlopen.",
+        "errorTooLarge": "Bestand is groter dan de limiet van 200 MB.",
+        "startNewPrompt": "Aanmaken als nieuw klembord?",
+        "settings": "Instellingen",
+        "history": "Geschiedenis"
+      },
+      "tabs": {
+        "allChip": "Alle",
+        "text": "Tekst & Links",
+        "files": "Bestanden & Afbeeldingen",
+        "imagesChip": "Afbeeldingen",
+        "filesChip": "Bestanden"
+      },
+      "textTab": {
+        "placeholder": "Plak of typ iets. Iedereen op dit klembord ziet het.",
+        "copy": "Kopiëren",
+        "paste": "Plakken",
+        "refresh": "Vernieuwen",
+        "save": "Opslaan",
+        "saving": "Opslaan...",
+        "saveFailed": "Opslaan mislukt",
+        "retry": "Opnieuw proberen",
+        "clear": "Wissen",
+        "allSaved": "Alle wijzigingen opgeslagen",
+        "unsaved": "Niet-opgeslagen wijzigingen",
+        "savedJustNow": "Zojuist opgeslagen",
+        "remoteUpdateBanner": "Bijgewerkt op een ander apparaat.",
+        "refreshToSee": "Vernieuwen om te bekijken",
+        "draftRecoveryBanner": "Niet-opgeslagen lokaal concept gevonden van je vorige sessie.",
+        "restoreDraft": "Concept herstellen",
+        "discardDraft": "Concept verwijderen",
+        "conflictTitle": "Conflict gedetecteerd: er is een nieuwere versie opgeslagen vanuit een andere sessie.",
+        "keepMine": "Mijne behouden",
+        "acceptServer": "Inkomende accepteren",
+        "compareConflict": "Versies vergelijken",
+        "viewRevisions": "Versiegeschiedenis",
+        "limitHint": "500 MB capaciteit",
+        "openLink": "Link openen",
+        "openLinks": "Links openen",
+        "detectedLinksTitle": "Gedetecteerde links",
+        "refreshFailed": "Vernieuwen van klembord vanaf server mislukt.",
+        "confirmRefreshDiscard": "Je hebt niet-opgeslagen wijzigingen. Vernieuwen vanaf de server wist deze. Doorgaan?",
+        "duplicateFileSkipped": "Een bestand met identieke inhoud staat al op dit klembord.",
+        "toastCopied": "Gekopieerd",
+        "toastClearedUndo": "Gewist. Ongedaan maken",
+        "toastSaved": "Opgeslagen",
+        "toastSaveFailed": "Opslaan mislukt. Probeer het opnieuw.",
+        "toastDraftRestored": "Lokaal concept hersteld.",
+        "toastDraftDiscarded": "Lokaal concept verwijderd.",
+        "toastConflictDetected": "Conflict gedetecteerd: elders is een nieuwere versie opgeslagen.",
+        "savedRelative": "Opgeslagen {{time}}",
+        "toastVersionRestored": "Versie #{{num}} hersteld."
+      },
+      "filesTab": {
+        "filterButton": "Filteren",
+        "filterActiveDot": "Filters actief",
+        "viewGrid": "Rasterweergave",
+        "viewList": "Lijstweergave",
+        "searchPlaceholder": "Bestanden zoeken",
+        "addButton": "Toevoegen",
+        "addFromDevice": "Vanaf je apparaat",
+        "addFolder": "Map uploaden",
+        "addPasteClipboard": "Uploaden vanaf klembord",
+        "sortButton": "Sorteren",
+        "sortNewest": "Nieuwste",
+        "sortOldest": "Oudste",
+        "sortNameAZ": "Naam A-Z",
+        "sortLargest": "Grootste",
+        "dropOverlay": "Voeg alles toe",
+        "dropOverlayTitle": "Voeg alles toe",
+        "dropOverlaySubtitle": "Zet bestanden, mappen of tekst neer om te beginnen.",
+        "emptyTitle": "Voeg alles toe",
+        "emptySubtitle": "Zet bestanden, mappen of tekst neer om te beginnen.",
+        "emptyAddButton": "Bestanden kiezen",
+        "noMatchesTitle": "Geen resultaten",
+        "noMatchesSubtitle": "Probeer een andere zoekopdracht of wis de filters.",
+        "clearFilters": "Filters wissen",
+        "filterSections": {
+          "fileType": "Bestandstype",
+          "addedBy": "Toegevoegd door"
+        },
+        "filterCategories": {
+          "images": "Afbeeldingen",
+          "documents": "Documenten",
+          "spreadsheets": "Spreadsheets",
+          "presentations": "Presentaties",
+          "pdfs": "PDF's",
+          "videos": "Video's",
+          "audio": "Audio",
+          "archives": "Archieven",
+          "code": "Code en tekst",
+          "other": "Overig"
+        },
+        "filterSources": {
+          "uploaded": "Geüpload",
+          "pasted": "Geplakt"
+        },
+        "selectionBar": {
+          "primaryDownload": "Downloaden",
+          "delete": "Verwijderen",
+          "selectAll": "Alles selecteren",
+          "copyLink": "Link kopiëren",
+          "clearSelection": "Selectie wissen",
+          "selectedCount": "{{count}} geselecteerd"
+        },
+        "toastDeletedUndo": "Verwijderd. Ongedaan maken",
+        "lightbox": {
+          "download": "Downloaden",
+          "prev": "Vorige",
+          "next": "Volgende",
+          "close": "Sluiten"
+        },
+        "detailsSheet": {
+          "title": "Bestandsdetails",
+          "download": "Downloaden",
+          "close": "Sluiten",
+          "nameLabel": "Naam",
+          "sizeLabel": "Grootte",
+          "typeLabel": "Type",
+          "addedLabel": "Toegevoegd"
+        }
+      },
+      "settingsModal": {
+        "title": "Klembordinstellingen",
+        "privateModeTitle": "Privémodus",
+        "privateModeDesc": "Sla klemborden niet op in de apparaatgeschiedenis.",
+        "e2eeTitle": "End-to-end-versleuteling",
+        "e2eeDesc": "Versleutel tekst en bestanden in je browser met AES-GCM vóór verzending.",
+        "done": "Gereed"
+      },
+      "historyDrawer": {
+        "title": "Geschiedenis & revisies",
+        "tabRecent": "Recente klemborden",
+        "tabVersions": "Versiegeschiedenis",
+        "empty": "Geen recente klemborden op dit apparaat.",
+        "versionsEmpty": "Nog geen opgeslagen revisies voor dit klembord.",
+        "restore": "Herstellen",
+        "clearAll": "Geschiedenis wissen",
+        "close": "Sluiten"
+      }
+    },
+    "device": {
+      "allUnsupported": "Gedetecteerde klembordgegevens hebben geen ondersteund formaat of overschrijden de limieten.",
+      "binaryUnsupported": "Binaire bestanden kunnen niet rechtstreeks op het browserklembord worden geplaatst. Kies \"Downloaden naar apparaat\" of stuur naar een ander Acklet-klembord.",
+      "copiedTextBytes": "Gekopieerde tekst ({{bytes}} bytes)",
+      "dataLabel": "Klembordgegevens ({{mime}})",
+      "duplicateFile": "Er bestaat al een bestand met dezelfde naam en grootte.",
+      "duplicateText": "Identieke tekst staat al op dit klembord.",
+      "empty": "Je systeemklembord is momenteel leeg. Kopieer tekst, links of een afbeelding en klik op Opnieuw lezen.",
+      "exceedsFileLimit": "Overschrijdt de limiet van 200 MB per bestand.",
+      "imageCopied": "\"{{name}}\" gekopieerd naar apparaatklembord.",
+      "imageFormat": "{{ext}}-afbeelding",
+      "imageLoadFailed": "Afbeeldingsgegevens konden niet worden geladen om te kopiëren naar klembord.",
+      "insecureContext": "Browsertoegang tot het klembord vereist HTTPS of localhost.",
+      "insecureRead": "Klembord lezen vereist HTTPS of localhost.",
+      "insecureWrite": "Schrijven naar apparaatsklembord vereist HTTPS of localhost.",
+      "permissionDenied": "Klembordtoegang geweigerd. Sta toegang toe in de adresbalk of druk direct op Ctrl+V / Cmd+V.",
+      "plainText": "Platte tekst",
+      "readError": "Kon systeemklembord niet lezen. Klik opnieuw op \"Klembord lezen\" of plak met Ctrl+V / Cmd+V.",
+      "textCopied": "Tekst gekopieerd naar apparaatklembord.",
+      "textEmpty": "Geselecteerd tekstitem is leeg.",
+      "textExceedsLimit": "Tekst overschrijdt de limiet van 50 MB voor klembordtekst.",
+      "unsupportedBrowser": "Direct lezen van het klembord wordt niet ondersteund in deze browser. Je kunt nog steeds plakken met Ctrl+V / Cmd+V.",
+      "unsupportedFormat": "Formaat \"{{mime}}\" wordt niet ondersteund door Online Klembord.",
+      "unsupportedImage": "Afbeeldingsformaat \"{{mime}}\" wordt niet ondersteund.",
+      "unsupportedOnly": "Je systeemklembord bevat een formaat dat browsers hier niet veilig kunnen vrijgeven.",
+      "urlLink": "URL-link",
+      "writeImageBlocked": "De browser heeft het schrijven van deze afbeelding naar het klembord geblokkeerd. Probeer het naar je apparaat te downloaden.",
+      "writeImageUnsupported": "Deze browser ondersteunt het direct schrijven van afbeeldingen naar het klembord niet. Download de afbeelding in plaats daarvan.",
+      "writeTextDenied": "Toegang geweigerd bij het schrijven van tekst naar het apparaatsklembord.",
+      "writeTextUnsupported": "De browser ondersteunt geen tekst schrijven naar het klembord.",
+      "foundSupportedPlural_one": "{{count}} ondersteund item gevonden in je apparaatklembord.",
+      "foundSupportedPlural_other": "{{count}} ondersteunde items gevonden in je apparaatklembord."
+    },
+    "dialogs": {
+      "cancel": "Annuleren",
+      "createNew": "Nieuw klembord maken",
+      "discardChanges": "Wijzigingen negeren",
+      "discardMsg": "Weet je zeker dat je niet-opgeslagen wijzigingen wilt negeren? Je tekst keert terug naar de laatst opgeslagen versie.",
+      "discardRefresh": "Negeren & vernieuwen",
+      "discardRestore": "Negeren & herstellen",
+      "discardTitle": "Wijzigingen negeren",
+      "enterIdMsg": "Voer je klembord-ID in om door te gaan met:",
+      "enterIdPlaceholder": "bijv. 29ypw of mijn-code",
+      "enterIdTitle": "Klembord-ID invoeren",
+      "haveId": "Ik heb een klembord-ID",
+      "inputPlaceholder": "Klembord-ID invoeren...",
+      "insert": "Invoegen",
+      "insertLinkMsg": "Voer de URL voor de hyperlink in:",
+      "insertLinkTitle": "Link invoegen",
+      "keepEditing": "Blijven bewerken",
+      "newClipboardConfirm": "Nieuw klembord",
+      "newClipboardUnsavedMsg": "Je hebt niet-opgeslagen wijzigingen in je klembordtekst. Wil je die eerst opslaan of negeren?",
+      "noClipboardMsg": "Er is momenteel geen klembord toegewezen. Wil je doorgaan met een nieuw klembord of heb je al een ID?",
+      "noClipboardTitle": "Geen klembord toegewezen",
+      "openClipboardUnsavedMsg": "Je hebt niet-opgeslagen wijzigingen in je klembordtekst. Wil je ze opslaan vóór het openen van \"{{code}}\", of negeren?",
+      "openContinue": "Openen & doorgaan",
+      "refreshUnsavedMsg": "Je hebt niet-opgeslagen bewerkingen. Vernieuwen vanaf de server overschrijft ze. Wil je ze eerst opslaan of negeren en vernieuwen?",
+      "restoreRevisionMsg": "Je hebt niet-opgeslagen bewerkingen. Herstellen van versie #{{num}} wist ze. Wil je je huidige tekst eerst opslaan of negeren en herstellen?",
+      "saveContinue": "Opslaan & doorgaan",
+      "saveFirst": "Huidige eerst opslaan",
+      "saveOpen": "Opslaan & openen",
+      "saveRefresh": "Opslaan & vernieuwen",
+      "startNewMsg": "Weet je zeker dat je een nieuwe klembordsessie wilt starten?",
+      "startNewTitle": "Nieuw klembord starten",
+      "unsavedTitle": "Niet-opgeslagen wijzigingen"
+    },
+    "editor": {
+      "blockquote": "Citaatblok",
+      "bold": "Vet",
+      "boldTooltip": "Vet (Ctrl+B / Cmd+B)",
+      "bulletList": "Lijst met opsommingstekens",
+      "charsCount": "{{count}} tekens",
+      "clearFormat": "Opmaak wissen",
+      "codeBlock": "Codeblok",
+      "colors": {
+        "amber": "Amber",
+        "blue": "Blauw",
+        "emerald": "Smaragd",
+        "pink": "Roze",
+        "purple": "Paars",
+        "red": "Rood",
+        "slate": "Leisteen",
+        "teal": "Blauwgroen"
+      },
+      "divider": "Scheidingslijn",
+      "heading1": "Kop 1",
+      "heading2": "Kop 2",
+      "heading3": "Kop 3",
+      "highlight": "Markeren",
+      "highlights": {
+        "blue": "Blauwe markering",
+        "gray": "Grijze markering",
+        "green": "Groene markering",
+        "orange": "Oranje markering",
+        "pink": "Roze markering",
+        "yellow": "Gele markering"
+      },
+      "hyperlink": "Hyperlink",
+      "inlineCode": "Inline-code",
+      "italic": "Cursief",
+      "italicTooltip": "Cursief (Ctrl+I / Cmd+I)",
+      "listsBlocks": "Lijsten & blokken",
+      "moreOptions": "Meer opmaakopties",
+      "numberedList": "Genummerde lijst",
+      "strikethrough": "Doorhalen",
+      "textColor": "Tekstkleur",
+      "textColorTooltip": "Tekstkleur & markeringen",
+      "typographyStyle": "Typografie & stijl",
+      "underline": "Onderstrepen",
+      "underlineTooltip": "Onderstrepen (Ctrl+U / Cmd+U)",
+      "wordsCount": "{{count}} woorden"
+    },
+    "errors": {
+      "accessRestricted": "Toegang beperkt of pincode vereist voor dit klembord.",
+      "codeEmptyConfirm": "Code \"{{code}}\" is leeg. Druk nogmaals op Openen om door te gaan of voer een bestaande code in.",
+      "codeNotExistConfirm": "Code \"{{code}}\" bestaat niet. Druk nogmaals op Openen om deze aan te maken of voer een bestaande code in.",
+      "combinedTextTooLarge": "Gecombineerde tekst overschrijdt de limiet van 50 MB.",
+      "creatingArchive": "Fout bij maken van archief",
+      "enterCode": "Voer een klembordcode in om door te gaan",
+      "fetchItemHttp": "Kon \"{{name}}\" niet ophalen (HTTP {{status}}).",
+      "joinIdRange": "ID moet 3-24 letters, cijfers of streepjes bevatten",
+      "noFilePayload": "Klemborditem bevat geen overdraagbare bestandsgegevens.",
+      "noPayload": "Geen overdraagbare gegevens geretourneerd.",
+      "saveImportedTextFailed": "Kon geïmporteerde tekst niet opslaan op klembord.",
+      "uploadAssemblyFailed": "Eindassemblage mislukt. Klik op Opnieuw proberen om te hervatten.",
+      "uploadInitFailed": "Upload kon niet worden gestart. Klik op Opnieuw proberen om te hervatten.",
+      "uploadInterrupted": "Upload onderbroken. Klik op Hervatten om door te gaan."
+    },
+    "filesTab": {
+      "activeTag": "Actief",
+      "addFilesTooltip": "Bestanden toevoegen",
+      "addFromDropbox": "Toevoegen uit Dropbox",
+      "addFromGoogleDrive": "Toevoegen uit Google Drive",
+      "addFromOneDrive": "Toevoegen uit OneDrive",
+      "cardView": "Kaartweergave",
+      "clearSearchAria": "Zoekopdracht wissen",
+      "exportItems": "Klemborditems exporteren",
+      "fallbackFileName": "bestand",
+      "fallbackImageAlt": "afbeelding",
+      "filterEllipsis": "Bestanden filteren...",
+      "filterFilesTooltip": "Bestanden filteren",
+      "filterSortHeading": "Filteren & sorteren",
+      "importFromAnother": "Importeren uit ander klembord",
+      "lightbox": {
+        "nextImage": "Volgende afbeelding",
+        "prevImage": "Vorige afbeelding"
+      },
+      "selectionBar": {
+        "export": "Exporteren",
+        "exportTooltip": "Geselecteerde items exporteren naar apparaat of ander klembord"
+      },
+      "selectItemTooltip": "Item selecteren",
+      "sortEllipsis": "Bestanden sorteren...",
+      "sortOptionsTooltip": "Sorteeropties",
+      "viewFilterOptionsTooltip": "Weergave- & filteropties",
+      "viewHeading": "Weergave"
+    },
+    "historyDrawer": {
+      "charsShort": "{{count}} tekens",
+      "currentVersion": "Huidige versie",
+      "linesShort": "{{count}} regels",
+      "loadingVersions": "Versiegeschiedenis laden...",
+      "removeTooltip": "Verwijderen uit geschiedenis",
+      "restoreTooltip": "Deze opgeslagen versie herstellen"
+    },
+    "identity": {
+      "clearJoinAria": "Invoer wissen",
+      "clickToCopyId": "Klik om ID te kopiëren",
+      "clipboardIdAria": "Klembord-ID: {{id}}",
+      "copyId": "ID kopiëren",
+      "editIdAria": "Klembord-ID bewerken",
+      "editIdTooltip": "Klembord-ID bewerken (Aanpassen)",
+      "editPlaceholder": "bijv. project-x",
+      "generating": "bezig met genereren",
+      "importExportAria": "Klembord importeren en exporteren",
+      "importExportTooltip": "Klembord importeren & exporteren",
+      "joinAria": "Voer klembordcode in om deel te nemen",
+      "mobileIdLabel": "ID:",
+      "newClipboardTooltip": "Een nieuwe klembordsessie starten",
+      "openAnotherTooltip": "Ander klembord openen",
+      "openClipboardTooltip": "Klembord openen",
+      "privateTooltip": "Privémodus actief: niet opgeslagen in apparaatgeschiedenis",
+      "qrAlt": "QR-code",
+      "qrModalAlt": "QR-code klembord",
+      "qrThumbnailAria": "QR-code scannen",
+      "qrThumbnailTitle": "Scan deze QR-code met de camera van je telefoon",
+      "recentTooltip": "Recente klemborden",
+      "saveCustomId": "Aangepast ID opslaan",
+      "showQrAria": "QR-code tonen"
+    },
+    "manager": {
+      "activeCodeTooltip": "Actieve klembordcode",
+      "badgeBlocked": "Geblokkeerd",
+      "badgeDuplicate": "Duplicaat",
+      "badgeUnsupported": "Niet ondersteund",
+      "binaryExportNote": "Binaire bestanden kunnen niet rechtstreeks op het systeemklembord worden geplaatst; gebruik Downloaden of Verzenden naar Klembord.",
+      "checkBtn": "Controleren",
+      "checkClipboardFailed": "Controleren van klembord \"{{code}}\" mislukt.",
+      "checkingBtn": "Controleren...",
+      "closeAria": "Klembordbeheer sluiten",
+      "confirmOverwriteText": "Ik bevestig het overschrijven van bestaande klembordtekst",
+      "confirmReplaceBeforeImport": "Bevestig het vervangen van je bestaande klembordtekst voordat je importeert.",
+      "confirmReplaceBeforeImportReplace": "Bevestig het overschrijven van bestaande tekst voordat je importeert met VERVANGEN.",
+      "confirmReplaceDestText": "Bevestig het vervangen van bestaande tekst in het doelklembord.",
+      "confirmReplaceShort": "Vervangen van bestaande tekst bevestigen",
+      "confirmReplaceTargetText": "Vervangen van bestaande tekst in doelklembord bevestigen",
+      "conflictFilesLabel": "Bestanden:",
+      "conflictHandlingLabel": "Conflictafhandeling:",
+      "conflictNeverOverwrite": "Conflictafhandeling (nooit stilletjes overschrijven):",
+      "conflictTextLabel": "Tekst:",
+      "copiedToDeviceTitle": "Gekopieerd naar apparaatklembord",
+      "copyToDeviceClipboardBtn": "Kopiëren naar apparaatklembord",
+      "createNewClipboardTab": "Nieuw klembord maken",
+      "decryptedPackaged": "Ontsleuteld & verpakt",
+      "decryptImportFailed": "Ontsleutelen of importeren van versleutelde tekst mislukt.",
+      "decryptNamedFailed": "Ontsleutelen van \"{{name}}\" mislukt.",
+      "destClipboardIdPlaceholder": "Doelklembord-ID...",
+      "destDeviceClipboardDesc": "Kopieer rechtstreeks 1 tekstnotitie of 1 naar PNG geconverteerde afbeelding",
+      "destDeviceClipboardTitle": "Apparaatklembord",
+      "destDeviceDownloadDesc": "Enkel bestand of verpakt ZIP-archief downloaden",
+      "destDeviceDownloadTitle": "Downloaden naar apparaat",
+      "destPinPlaceholder": "Doelpincode",
+      "destRemoteDesc": "Veilig verzenden naar een ander Acklet-klembord",
+      "destRemoteTitle": "Ander klembord",
+      "detectedContentCount": "Gedetecteerde inhoud ({{count}})",
+      "deviceClipboardSingleOnly": "Apparaatklemborden accepteren één item tegelijk. Selecteer een losse tekstnotitie of afbeelding, of gebruik \"Downloaden naar apparaat\" voor een ZIP-archief.",
+      "deviceImportedTitle": "Apparaatklembord geïmporteerd",
+      "deviceOnlyDesc": "Browsermachtigingen tonen alleen wat momenteel is gekopieerd (systeemgeschiedenis is niet toegankelijk).",
+      "deviceOnlyTitle": "Alleen huidig apparaatklembord",
+      "devicePromptDefault": "Klik op \"Apparaatklembord lezen\" om je momenteel gekopieerde item te bekijken.",
+      "downloadedNamedSummary": "\"{{name}}\" gedownload naar je apparaat.",
+      "downloadedTextItem": "Gedownload als tekstbestand",
+      "downloadedTextSummary": "Klembordtekst gedownload als .txt.",
+      "downloadedToDeviceStatus": "Gedownload naar apparaat",
+      "downloadFailedRetry": "Download mislukt. Je kunt mislukte items opnieuw proberen.",
+      "downloadingFile": "Bestand downloaden...",
+      "downloadSelectedBtn": "Geselecteerde downloaden",
+      "e2eeBadge": "E2EE",
+      "e2eePassphrasePlaceholder": "Optionele E2EE-wachtzin",
+      "encryptedBadge": "Versleuteld",
+      "enterDestinationPin": "Voer de pincode van het doelklembord in om ernaar te exporteren.",
+      "err401": "Sessie verlopen of ongeldige pincode. Log opnieuw in of controleer de pincode.",
+      "err403": "Je hebt geen toegang tot dit privéklembord.",
+      "err404": "Klembord of item is verwijderd of bestaat niet.",
+      "err409": "Conflict gedetecteerd. Bestaande gegevens zijn veilig behouden.",
+      "err410": "Dit klembord is verlopen.",
+      "err413": "Overdracht geweigerd omdat bestandsgrootte of het quotum van 500 MB is overschreden.",
+      "err429": "Te veel verzoeken in korte tijd. Wacht enkele seconden en probeer opnieuw.",
+      "errNetwork": "Netwerkverbinding verbroken. Controleer of de server bereikbaar is en probeer opnieuw.",
+      "errTimeout": "Time-out van het verzoek. Controleer je verbinding en probeer opnieuw.",
+      "errTitleDenied": "Toegang tot klembord geweigerd",
+      "errTitleEmpty": "Apparaatklembord is leeg",
+      "errTitleFailed": "Lezen van klembord mislukt",
+      "errTitleInsecure": "Veilige HTTPS-oorsprong vereist",
+      "errTitleUnsupported": "Direct lezen van klembord niet beschikbaar",
+      "exceedsDestQuota": "Geselecteerde items overschrijden de resterende opslagruimte van het doelklembord.",
+      "exceedsRemainingQuota": "Geselecteerde items overschrijden je resterende quotum van {{mb}} MB.",
+      "executableBlocked": "Uitvoerbare extensie \".{{ext}}\" is geblokkeerd.",
+      "existingClipboardTab": "Bestaand klembord",
+      "expiresAt": "Verloopt {{date}}",
+      "exportedToTitle": "Geëxporteerd naar #{{code}}",
+      "exportingBtn": "Exporteren...",
+      "failedPartRetry": ", {{count}} mislukt (je kunt mislukte items opnieuw proberen)",
+      "fileContentDownloadFailed": "Bestandsinhoud kon niet worden gedownload.",
+      "fileExceeds200Mb": "Bestand overschrijdt de limiet van 200 MB.",
+      "fileExceedsLimit": "Bestand overschrijdt de maximale grootte van 200 MB.",
+      "freeQuota": "{{size}} vrij",
+      "identicalTextExists": "Identieke tekst staat al op dit klembord.",
+      "ifTextExistsIn": "Als er al tekst staat in #{{code}}:",
+      "imageCouldNotLoad": "Afbeelding kon niet worden geladen.",
+      "importedItem": "\"{{name}}\" geïmporteerd.",
+      "importFailedRetry": "Importeren mislukt; probeer het opnieuw zodra je klaar bent.",
+      "importSelectedCount": "Geselecteerde importeren ({{count}})",
+      "importSourcesAria": "Importbronnen",
+      "includedInZip": "Opgenomen in ZIP-download",
+      "inspectorItemsCount": "Items: {{count}}",
+      "inspectorSize": "Grootte: {{size}}",
+      "inspectorStatusPrefix": "Status:",
+      "inspectorTitle": "Klembord #{{code}}",
+      "itemTypeNotWritableToDevice": "Dit itemtype kan niet rechtstreeks naar het apparaatsklembord worden geschreven.",
+      "kindFile": "BESTAND",
+      "kindImage": "AFBEELDING",
+      "kindLink": "LINK",
+      "kindText": "TEKST",
+      "loadContentsBtn": "Inhoud laden",
+      "loadContentsFailed": "Kon inhoud voor \"{{code}}\" niet laden.",
+      "loadingBtn": "Laden...",
+      "lookupDestinationFailed": "Opzoeken van doelklembord mislukt.",
+      "matchesExistingFile": "Komt overeen met bestaand bestand \"{{name}}\".",
+      "metaDisconnected": "Deze externe klembordverbinding is momenteel niet beschikbaar.",
+      "metaExpired": "Dit klembord is verlopen en niet meer beschikbaar.",
+      "metaNotFound": "Dit klembord is verwijderd of bestaat niet.",
+      "metaPinRequired": "Voer hierboven de klembordpincode in om te ontgrendelen en inhoud te laden.",
+      "metaUnauthorized": "Dit klembord is privé. Meld je aan met het eigenaarsaccount van Acklet of geef een eigenaarstoken op.",
+      "modeAria": "Beheermodus",
+      "newCodeParenPrefix": "(Nieuwe code:",
+      "noExportTargetFound": "Geen klembord gevonden voor \"{{query}}\". Schakel naar \"Nieuw maken\" om naar een gloednieuwe code te exporteren.",
+      "noneBtn": "Geen",
+      "noRecentDesc": "Klemborden die je in de normale modus aanmaakt of bezoekt verschijnen hier voor snelle import op aanvraag.",
+      "noRecentTitle": "Geen andere recente klemborden opgeslagen",
+      "noSearchMetadata": "Geen klembordmetadata gevonden voor \"{{query}}\".",
+      "nothingToExportDesc": "Voeg eerst tekst, afbeeldingen of bestanden toe aan dit klembord.",
+      "nothingToExportTitle": "Nog niets om te exporteren",
+      "optionalCustomCodePlaceholder": "Optionele eigen code (leeg = willekeurig)",
+      "ownerName": "Eigenaar: {{name}}",
+      "packagingArchive": "Archief verpakken...",
+      "partialExportTitle": "Gedeeltelijke export voltooid",
+      "partialImportTitle": "Gedeeltelijke klembordimport",
+      "partialRemoteImportTitle": "Gedeeltelijke externe import",
+      "pinProtectedInspect": "Dit klembord is beveiligd met een pincode. Voer de pincode in om de inhoud te bekijken.",
+      "policyAppend": "Achteraan toevoegen",
+      "policyKeepBoth": "Beide behouden (Hernoemen)",
+      "policyReplace": "Vervangen",
+      "policyReplaceConfirmOpt": "Vervangen (bevestiging vragen)",
+      "policySkip": "Overslaan",
+      "policySkipDuplicates": "Duplicaten overslaan",
+      "policySkipIfPresent": "Overslaan indien aanwezig",
+      "preparingPayload": "Klembordgegevens voorbereiden...",
+      "privateClipboard": "Privéklembord",
+      "readAgainBtn": "Opnieuw lezen",
+      "readDeviceBtn": "Apparaatklembord lezen",
+      "readDeviceReadyDesc": "Klik hierboven op \"Apparaatklembord lezen\" om gekopieerde tekst, links of afbeeldingen op dit apparaat te bekijken en selectief te importeren.",
+      "readingBtn": "Lezen...",
+      "readingDevice": "Huidig item van je apparaatklembord lezen...",
+      "readyTitle": "Klaar wanneer jij dat bent",
+      "recentHint": "Toont eerder geopende klemborden uit de lokale geschiedenis. Er wordt niets op de achtergrond geladen — klik op een ID om deze op aanvraag te laden.",
+      "recentLabel": "Recent:",
+      "reEncryptingText": "Tekst opnieuw versleutelen...",
+      "reloadContentsBtn": "Inhoud herladen",
+      "remainingStorageTooltip": "Resterende klembordopslag",
+      "remoteEmptyDesc": "Geen importeerbare tekstnotities, afbeeldingen of bestanden gevonden in #{{code}}.",
+      "remoteEmptyTitle": "Extern klembord is leeg",
+      "remoteExportFailed": "Exporteren naar doelklembord mislukt.",
+      "remoteExportSummary": "Verzonden naar klembord #{{code}}: {{ok}} geëxporteerd, {{skip}} overgeslagen, {{fail}} mislukt.",
+      "remoteImportCompleteTitle": "Externe import voltooid",
+      "remoteImportSummary": "{{ok}} geïmporteerd, {{skip}} overgeslagen, {{fail}} mislukt.",
+      "remoteTransferFailed": "Externe overdracht mislukt. Je kunt mislukte items opnieuw proberen.",
+      "removeFromRecentAria": "Verwijderen uit recente lijst",
+      "requestingAccess": "Browserklembordtoegang aanvragen voor huidige inhoud...",
+      "retryFailedCount": "Mislukte opnieuw proberen ({{count}})",
+      "roomPinPlaceholder": "Kamerpincode",
+      "sameExportTarget": "Bron- en doelklembord mogen niet hetzelfde zijn.",
+      "sameSourceTargetError": "Dat is het momenteel geopende klembord. Voer een andere ID in om uit te importeren.",
+      "saveBeforeExporting": "Sla eerst je huidige klembordinhoud op voordat je naar een ander klembord exporteert.",
+      "searchFailed": "Kon klemborden nu niet doorzoeken.",
+      "searchingBtn": "Zoeken...",
+      "searchMetadataBtn": "Metadata zoeken",
+      "searchMetadataHint": "Zoeken haalt alleen klembordmetadata op. Inhoud wordt nooit gesynchroniseerd totdat je deze expliciet laadt.",
+      "searchPlaceholder": "Voer klembord-ID of code in (bijv. ab12c)",
+      "selectAllSupported": "Alles wat ondersteund wordt selecteren",
+      "selectDestinationFirst": "Zoek en selecteer eerst een doelklembord.",
+      "selectedSize": "{{size}} geselecteerd",
+      "selectOneExport": "Selecteer minimaal één item om te exporteren.",
+      "sendingToDest": "Verzenden naar doelklembord...",
+      "sendToDestinationBtn": "Verzenden naar bestemming",
+      "sharedByCode": "Gedeeld via code",
+      "skippedDuplicateFile": "Dubbel bestand dat overeenkomt met \"{{name}}\" overgeslagen.",
+      "skippedDuplicateName": "Duplicaat \"{{name}}\" overgeslagen.",
+      "skippedExistingText": "Overgeslagen omdat klembordtekst al bestaat.",
+      "skippedPart": ", {{count}} overgeslagen",
+      "sourceDevice": "Apparaatklembord",
+      "sourceEmpty": "Leeg",
+      "sourceFiles": "Bestanden",
+      "sourceMixed": "Gemengd",
+      "sourceRecent": "Recent gebruikt",
+      "sourceSearch": "Ander klembord zoeken",
+      "sourceText": "Tekst",
+      "statusActive": "Actief",
+      "statusDisconnected": "Verbinding verbroken",
+      "statusExpired": "Verlopen",
+      "statusFailed": "Mislukt",
+      "statusImported": "Geïmporteerd",
+      "statusImporting": "Importeren...",
+      "statusNotFound": "Niet gevonden",
+      "statusPinRequired": "Pincode vereist",
+      "statusSkipped": "Overgeslagen",
+      "statusUnauthorized": "Niet geautoriseerd",
+      "step1SelectItems": "1. Items selecteren ({{selected}} / {{total}})",
+      "step2ChooseDest": "2. Bestemming kiezen",
+      "tabExport": "Exporteren",
+      "tabImport": "Importeren",
+      "targetCodeHeading": "Doel #{{code}}",
+      "textContentName": "Tekstinhoud van klembord",
+      "textExceeds50Mb": "Tekst overschrijdt de limiet van 50 MB.",
+      "textImportedSaved": "Tekst geïmporteerd en opgeslagen.",
+      "textNoteName": "Klembord-tekstnotitie",
+      "title": "Klembord Importeren & Exporteren",
+      "transferInProgressSubtitle": "Wacht tot het actieve item is voltooid.",
+      "transferInProgressTitle": "Overdracht bezig",
+      "transferringCas": "Overdragen via CAS...",
+      "tryReadingAgain": "Opnieuw proberen te lezen",
+      "unavailableDeviceClipboard": "Niet beschikbaar voor directe kopie naar systeemklembord (gebruik Downloaden of Ander klembord)",
+      "validatingUploading": "Valideren & uploaden...",
+      "verifyClipboardFailed": "Verifiëren van klembord \"{{code}}\" mislukt.",
+      "visibilityPrivateSignedIn": "Privé (Alleen aangemelde eigenaar)",
+      "writeDeviceFailed": "Schrijven naar apparaatklembord mislukt.",
+      "wrongPassphrase": "Versleuteld met een andere wachtzin. Voer hierboven de E2EE-sleutel in en herlaad.",
+      "importedCountPlural_one": "{{count}} item geïmporteerd",
+      "importedCountPlural_other": "{{count}} items geïmporteerd",
+      "itemsWithSizePlural_one": "{{count}} item ({{size}})",
+      "itemsWithSizePlural_other": "{{count}} items ({{size}})",
+      "savedItemsPlural_one": "{{count}} opgeslagen item",
+      "savedItemsPlural_other": "{{count}} opgeslagen items",
+      "downloadedZipPlural_one": "ZIP-archief met {{count}} item gedownload.",
+      "downloadedZipPlural_other": "ZIP-archief met {{count}} items gedownload.",
+      "downloadedDecryptedZipPlural_one": "Ontsleutelde ZIP met {{count}} item gedownload.",
+      "downloadedDecryptedZipPlural_other": "Ontsleutelde ZIP met {{count}} items gedownload."
+    },
+    "relative": {
+      "justNow": "zojuist"
+    },
+    "settingsModal": {
+      "accessDesc": "Stel een optionele titel, zichtbaarheidsbereik of toegangspincode in voor #{{code}}.",
+      "accessForbidden": "Meld je aan of gebruik de eigenaarsessie om zichtbaarheid of pincode te wijzigen.",
+      "accessSaved": "Toegangsinstellingen van klembord opgeslagen.",
+      "accessTitle": "Toegang & eigendom van klembord",
+      "accessUpdateFailed": "Kon klembordinstellingen niet bijwerken.",
+      "clearPin": "Pincode wissen",
+      "pinPlaceholder": "Nieuwe pincode (optioneel)",
+      "retention10Days": "10 dagen",
+      "retention20Days": "20 dagen",
+      "retention7Days": "7 dagen",
+      "retentionDesc": "Verlopen klembordinhoud en bestanden automatisch verwijderen.",
+      "retentionTitle": "Bewaartermijn voor automatische verwijdering",
+      "saveAccess": "Toegang opslaan",
+      "titlePlaceholder": "Optionele klembordtitel",
+      "visibilityPrivate": "Privé (Alleen eigenaar)",
+      "visibilityPublic": "Openbaar via code"
+    },
+    "switching": {
+      "openingPrefix": "Klembord openen",
+      "title": "Verbinden met Klembord"
+    },
+    "textTab": {
+      "clearAria": "Tekst wissen",
+      "clearTooltip": "Tekst wissen (met ongedaan maken)",
+      "copiedExclaim": "Gekopieerd!",
+      "copyAllAria": "Alle tekst kopiëren",
+      "copyAllTooltip": "Alle tekst kopiëren naar klembord",
+      "discard": "Negeren",
+      "discardTooltip": "Niet-opgeslagen wijzigingen negeren en terugkeren naar de laatst opgeslagen versie",
+      "importExportAria": "Klembord importeren of exporteren",
+      "importExportLabel": "Importeren / Exporteren",
+      "importExportTooltip": "Klembordinhoud importeren of exporteren",
+      "localEditsBadge": "Jouw lokale bewerkingen (niet opgeslagen)",
+      "refreshTooltip": "Vernieuwen vanaf server",
+      "revisions": "Revisies",
+      "revisionsAria": "Revisies bekijken",
+      "revisionsTooltip": "Versierevisies bekijken en eerdere wijzigingen herstellen",
+      "saveChangesAria": "Wijzigingen opslaan",
+      "saveChangesTooltip": "Wijzigingen opslaan",
+      "saveFailedRetryTooltip": "Opslaan mislukt: klik om opnieuw te proberen",
+      "serverVersionBadge": "Door server bevestigde versie",
+      "wrap": "Regelomloop",
+      "wrapDisabledTooltip": "Regelomloop uitgeschakeld (klik om in te schakelen)",
+      "wrapEnabledTooltip": "Regelomloop ingeschakeld (klik om uit te schakelen)",
+      "wrapToggleAria": "Regelomloop schakelen"
+    },
+    "toasts": {
+      "changesDiscarded": "Wijzigingen genegeerd",
+      "fileUploaded": "Bestand succesvol geüpload",
+      "folderEmpty": "Map \"{{name}}\" is leeg",
+      "idTaken": "Klembord-ID \"{{id}}\" is al bezet. Kies een unieke.",
+      "idUpdated": "Klembord-ID bijgewerkt naar \"{{id}}\"",
+      "idUpdateFailed": "Bijwerken van klembord-ID mislukt",
+      "invalidIdRange": "ID moet 3-16 letters, cijfers of streepjes bevatten",
+      "pasteDirectHint": "Gebruik Ctrl+V / Cmd+V om tekst direct te plakken.",
+      "pastedText": "Tekst geplakt vanaf klembord",
+      "pasteShortcutHint": "Druk op Ctrl+V of Cmd+V om in dit klembord te plakken.",
+      "removedHistory": "\"{{code}}\" verwijderd uit geschiedenis",
+      "renamedByDevice": "Klembord hernoemd naar \"{{code}}\" door een ander apparaat",
+      "renameDenied": "Geen toestemming om dit klembord te hernoemen",
+      "reselectUpload": "Selecteer het bestand opnieuw om de upload te hervatten",
+      "restoreFailed": "Herstellen van versie mislukt",
+      "systemEmpty": "Systeemklembord is leeg",
+      "undo": "Ongedaan maken",
+      "updatedToServer": "Bijgewerkt naar serverversie",
+      "zipFailed": "Inpakken van map \"{{name}}\" als ZIP mislukt: {{error}}",
+      "zippingFolderPlural_one": "Map \"{{name}}\" inpakken naar ZIP ({{count}} bestand)...",
+      "zippingFolderPlural_other": "Map \"{{name}}\" inpakken naar ZIP ({{count}} bestanden)...",
+      "itemsDeletedPlural_one": "{{count}} item verwijderd",
+      "itemsDeletedPlural_other": "{{count}} items verwijderd"
+    },
+    "upload": {
+      "interrupted": "Onderbroken",
+      "resume": "Hervatten",
+      "resumeTooltip": "Upload hervatten"
+    }
+  },
+  "timezone": {
+    "announce": {
+      "addedClock": "{{city}} toegevoegd aan Wereldklok.",
+      "addedTarget": "{{city}} toegevoegd aan doelzones.",
+      "applied": "Toegepast: {{summary}}",
+      "copiedAll": "{{count}} omgerekende tijden gekopieerd naar klembord.",
+      "copiedLink": "Deelbare link gekopieerd naar klembord.",
+      "copiedZone": "Tijd van {{city}} gekopieerd naar klembord.",
+      "removedClock": "{{city}} verwijderd uit Wereldklok.",
+      "removedZone": "{{city}} verwijderd.",
+      "resetNow": "Datum en tijd hersteld naar huidig moment.",
+      "swappedZones": "{{from}} en {{to}} omgewisseld met behoud van {{date}}."
+    },
+    "common": {
+      "addZone": "Zone toevoegen",
+      "clear": "Wissen",
+      "copied": "Gekopieerd",
+      "copy": "Kopiëren",
+      "date": "Datum",
+      "dst": "Zomertijd",
+      "dstActive": "Zomertijd actief",
+      "removeCity": "{{city}} verwijderen",
+      "time": "Tijd",
+      "yourZone": "Jouw zone",
+      "durH": "{{hours}}u",
+      "durHm": "{{hours}}u {{mins}}m",
+      "durM": "{{mins}}m",
+      "offsetH": "{{sign}}{{hours}}u",
+      "offsetHm": "{{sign}}{{hours}}u {{mins}}m",
+      "offsetM": "{{sign}}{{mins}}m"
+    },
+    "convert": {
+      "addTargetToSwap": "Voeg een doelzone toe om te wisselen",
+      "addTokyo": "Tokio toevoegen",
+      "addZoneAria": "Doeltijdzone toevoegen",
+      "addZoneTooltip": "Nog een doeltijdzone toevoegen",
+      "clearQuickInput": "Snelle invoer wissen",
+      "clearTooltip": "Datum- en tijdinvoer wissen",
+      "convertedCardAria": "Omgerekende tijd voor {{city}}",
+      "copiedAll": "Alles gekopieerd",
+      "copyAll": "Alles kopiëren",
+      "copyAllTooltip": "Alle omgerekende tijden kopiëren",
+      "copyFormattedTooltip": "Geformatteerde tijd kopiëren",
+      "copyResultAria": "Resultaat van {{city}} kopiëren",
+      "dstActiveSelectedDate": "Zomertijd actief op geselecteerde datum",
+      "dstNoticeTitle": "Melding zomertijdovergang",
+      "enterValidPrompt": "Voer een geldige brondatum en -tijd in om omgerekende resultaten te bekijken.",
+      "from": "Van",
+      "fromSourceLabel": "Vanaf bron: {{diff}}",
+      "fromYouLabel": "Vanaf jou: {{diff}}",
+      "hint": "Kies een brondatum, -tijd en -zone om om te rekenen tussen meerdere IANA-tijdzones met automatische zomertijd.",
+      "invalidInputTitle": "Ongeldige invoer",
+      "liveLabel": "Live: {{time}}",
+      "liveNow": "Nu live",
+      "noTargetsDesc": "Voeg een stad of IANA-zone toe om de omgerekende tijd te zien.",
+      "noTargetsTitle": "Geen doeltijdzones",
+      "parse": "Verwerken",
+      "parseTooltip": "Expressie omzetten naar datum, tijd en zone",
+      "quickInputAria": "Tijdsexpressie in natuurlijke taal",
+      "quickInputPlaceholder": "Snelle invoer: bijv. 3pm tomorrow in Tokyo of 10:30 am IST to London",
+      "shortcutsShort": "Sneltoetsen: 1–3 · S · N · T · L",
+      "shortcutsTooltip": "Sneltoetsen: 1–3 tabbladen wisselen, S zones wisselen, N huidige tijd, T 12u/24u wisselen, L link kopiëren",
+      "sourceDateAria": "Brondatum",
+      "sourceTimeAria": "Brontijd",
+      "sourceZoneLabel": "Brontijdzone",
+      "sourceZoneTooltip": "Brontijdzone zoeken en wijzigen",
+      "swap": "Omwisselen",
+      "swapCityTooltip": "{{city}} wisselen met bron",
+      "swapTooltip": "Bronzone en eerste doelzone omwisselen",
+      "to": "Naar",
+      "useCurrentTime": "Huidige tijd gebruiken",
+      "useCurrentTimeTooltip": "Datum en tijd instellen op nu in {{city}}",
+      "daysMinus": "-{{count}}d",
+      "daysPlus": "+{{count}}d",
+      "nextDay": "Volgende dag",
+      "prevDay": "Vorige dag",
+      "sameAsSource": "Gelijk aan bron",
+      "sameDay": "Zelfde dag"
+    },
+    "errors": {
+      "dateFormat": "Datum moet de indeling YYYY-MM-DD hebben.",
+      "dateNotExist": "Kalenderdatum {{date}} bestaat niet.",
+      "dateRange": "Datum valt buiten het geldige kalenderbereik.",
+      "dstRepeated": "{{time}} komt twee keer voor in {{city}} (klok wordt teruggezet: {{firstAbbr}} / {{secondAbbr}}). Eerste tijdstip wordt weergegeven ({{firstAbbr}}).",
+      "dstSkipped": "{{time}} bestaat niet in {{city}} (klok gaat {{gapMinutes}}m vooruit). Aangepast naar {{adjusted}} {{abbr}}.",
+      "enterMeetingDate": "Voer een geldige vergaderdatum in.",
+      "enterValidDate": "Voer een geldige datum in (YYYY-MM-DD).",
+      "enterValidTime": "Voer een geldige tijd in (HH:MM).",
+      "invalidDateTime": "Ongeldige datum of tijd.",
+      "nlEmpty": "Typ een zin zoals \"3pm tomorrow in Tokyo\".",
+      "nlIncludeTime": "Voeg een tijd toe zoals \"3pm\", \"10:30 am\", \"15:00\" of \"noon\".",
+      "nlRange12h": "Tijd valt buiten het geldige 12-uursbereik.",
+      "nlRange24h": "Tijd valt buiten het geldige 24-uursbereik.",
+      "nlUnknownPhrase": "Kon \"{{phrase}}\" niet begrijpen. Probeer \"3pm tomorrow in Tokyo\".",
+      "nlZoneNotFound": "Kon tijdzone \"{{zone}}\" niet vinden.",
+      "parseFailed": "Kon expressie niet verwerken.",
+      "timeFormat": "Tijd moet de indeling HH:MM hebben.",
+      "timeRange": "Tijd moet tussen 00:00 en 23:59 liggen.",
+      "unknownBaseZone": "Onbekende basistijdzone \"{{zone}}\".",
+      "unknownZone": "Onbekende tijdzone \"{{zone}}\"."
+    },
+    "header": {
+      "format12hTooltip": "12-uursklok (Sneltoets: T)",
+      "format24hTooltip": "24-uursklok (Sneltoets: T)",
+      "localTooltip": "Je gedetecteerde systeemtijdzone: {{zone}}",
+      "timeFormatAria": "Tijdnotatie",
+      "youLabel": "Jij: {{city}}"
+    },
+    "planner": {
+      "addZoneAria": "Tijdzone van deelnemer toevoegen",
+      "addZoneTooltip": "Tijdzone van een deelnemer toevoegen",
+      "availableSlots": "Beschikbare overlappende tijdvakken",
+      "bestOverlap": "Beste overlap",
+      "bestOverlapRegionAria": "Beste overlappende vergadertijd",
+      "bestPartial": "Beste gedeeltelijke match: {{available}} van {{total}} zones beschikbaar van {{range}} ({{city}}).",
+      "copyBestTooltip": "Samenvatting van beste vergadertijd kopiëren",
+      "copySlotAria": "Tijdvak {{range}} kopiëren",
+      "copySlotTooltip": "Tijden van tijdvak kopiëren",
+      "currentTime": "Huidige tijd",
+      "emptyDesc": "Voeg minimaal twee tijdzones toe om werkuren te vergelijken.",
+      "emptyTitle": "Geen zones in planner",
+      "end": "Einde",
+      "endHourAria": "Einduur van {{city}}",
+      "exportBestAria": "Beste vergadertijd exporteren als .ics-agendabestand",
+      "exportBestTooltip": "Dit vergadervak exporteren als .ics-agendabestand",
+      "exportIcs": ".ics exporteren",
+      "exportIcsAria": "Tijdvak {{range}} exporteren als .ics",
+      "exportIcsTooltip": "Tijdvak exporteren als .ics-agendabestand",
+      "hint": "Stel werkuren in voor elke zone om overlappende vergadertijden te markeren.",
+      "icsCopyHeader": "Vergadertijd ({{date}} · {{duration}})",
+      "icsTitle": "Teamoverleg (Acklet Tijdzoneplanner)",
+      "invalidDateTitle": "Ongeldige vergaderdatum",
+      "legendAria": "Tijdlijnlegenda",
+      "loadSampleTeam": "Voorbeeldteam laden (NY, Londen, Berlijn)",
+      "longest": "Langste",
+      "meetingDateAria": "Vergaderdatum",
+      "needMoreDesc": "Selecteer minimaal twee zones om overlappende vergadertijden te vinden.",
+      "needMoreTitle": "Nog een zone toevoegen",
+      "noOverlapTitle": "Geen overlap gevonden. Probeer ruimere uren of minder zones.",
+      "overlap": "Overlap",
+      "overlapTip": "Overlap ({{city}}): {{start}} – {{end}} ({{duration}})",
+      "start": "Start",
+      "startHourAria": "Startuur van {{city}}",
+      "timelineTitle": "24-uurs overlap-tijdlijn ({{city}})",
+      "timelineZone": "Tijdlijnzone",
+      "timelineZoneAria": "Referentietijdzone voor tijdlijn",
+      "workingHours": "Werkuren",
+      "zoneLabel": "Zone"
+    },
+    "tabs": {
+      "convert": "Omrekenen",
+      "convertTooltip": "Datum en tijd tussen tijdzones omrekenen",
+      "meetingPlanner": "Vergaderplanner",
+      "meetingPlannerTooltip": "Overlappende werkuren tussen zones vinden",
+      "viewsAria": "Tijdzoneweergaven",
+      "worldClock": "Wereldklok",
+      "worldClockTooltip": "Live wereldklokken met dag/nacht-indicatoren"
+    },
+    "worldClock": {
+      "addClock": "Klok toevoegen",
+      "addClockTooltip": "Een stad of IANA-tijdzone toevoegen",
+      "addZoneAria": "Zone toevoegen aan Wereldklok",
+      "addZoneTooltip": "Een stad of IANA-zone toevoegen aan Wereldklok",
+      "cardAria": "Live klok van {{city}}",
+      "currentLocalTime": "Huidige lokale tijd ({{time}})",
+      "day": "Dag",
+      "daylight24h": "24u daglicht",
+      "daylightSr": "Daglichtverloop: Zonsopgang {{sunrise}}, Zonsondergang {{sunset}}",
+      "daytimeTooltip": "Overdag (06:00–17:59 lokaal)",
+      "emptyDesc": "Voeg een tijdzone toe om de lokale live tijd te volgen.",
+      "emptyTitle": "Nog geen klokken toegevoegd",
+      "hint": "Volg live lokale tijd, dag/nachtstatus en UTC-afwijkingen voor opgeslagen zones.",
+      "midnightSun": "Middernachtzon",
+      "moveEarlier": "{{city}} eerder zetten",
+      "moveLater": "{{city}} later zetten",
+      "night": "Nacht",
+      "nighttimeTooltip": "'s Nachts (18:00–05:59 lokaal)",
+      "noSunset": "Geen zonsondergang",
+      "polarNight": "Poolnacht",
+      "sunriseLabel": "Zonsopgang {{time}}",
+      "sunsetLabel": "Zonsondergang {{time}}"
+    },
+    "picker": {
+      "addDefault": "Toevoegen",
+      "noMatchingOptions": "Geen overeenkomende opties",
+      "resetSearch": "Zoekopdracht resetten",
+      "searchDefault": "Zoeken...",
+      "searchPlaceholder": "Stad, zone of code (bijv. Tokio, IST)...",
+      "selectDefault": "Selecteren..."
+    }
+  },
+  "tools": {
+    "timezone-converter": {
+      "name": "Tijdzoneconverter",
+      "shortDescription": "Reken datums en tijden om tussen IANA-tijdzones met zomertijddetectie en live lokale klokken.",
+      "hubDescription": "Tijden omrekenen tussen IANA-tijdzones met zomertijd en live klokken.",
+      "description": "Reken datums en tijden tussen wereldwijde IANA-tijdzones om zonder handmatig rekenen. Zoek op stad, zonenaam of afkorting, vergelijk meerdere doelen tegelijk, schakel tussen 12u/24u en verwerk betrouwbaar zomertijdovergangen, datumgrensoverschrijdingen en halve/driekwartuurzones.",
+      "about": "Met de Tijdzoneconverter reken je elke datum en tijd om tussen wereldwijde IANA-tijdzones met nauwkeurige zomertijdverwerking (DST), multi-zonevergelijkingen en live lokale klokken — 100% lokaal berekend in je browser.",
+      "features": [
+        "Doorzoekbare IANA-tijdzonekiezer met ondersteuning voor steden, zone-ID's en afkortingen",
+        "Reken één brondatum en -tijd tegelijkertijd om naar meerdere doelzones",
+        "Eén-klik-wissel tussen bron- en doeltijdzones met behoud van de datum",
+        "Automatische zomertijdverwerking (DST) en detectie van tijdsovergangen",
+        "Schakelaar voor 12-uurs en 24-uurs weergaveformaat",
+        "Live weergave van lokale tijd en tijdsverschil ten opzichte van je eigen tijdzone"
+      ],
+      "howTo": [
+        "Selecteer je brontijdzone, datum en tijd.",
+        "Voeg een of meer doeltijdzones toe om te vergelijken.",
+        "Bekijk de omgerekende tijden, UTC-afwijkingen, dagwisselingen en het verschil met je lokale zone.",
+        "Kopieer elk omgerekend resultaat met één klik naar je klembord."
+      ],
+      "faqs": [
+        {
+          "id": "faq-dst",
+          "question": "Hoe werkt de zomertijd (DST)?",
+          "answer": "Alle omrekeningen beoordelen de exacte datum en tijd tegen de IANA-tijdtonedatabase van de browser, passen afwijkingen automatisch aan voor zomertijdovergangen en signaleren overgeslagen of dubbele uren."
+        },
+        {
+          "id": "faq-privacy",
+          "question": "Verstuurt deze tool gegevens naar een server?",
+          "answer": "Nee. Elke tijdzone-opzoeking en omrekening draait lokaal in het geheugen van je browser."
+        }
+      ]
+    },
+    "clipboard": {
+      "name": "Online Klembord",
+      "shortDescription": "Deel tekst, links, afbeeldingen en bestanden tussen twee willekeurige apparaten met een 5-cijferige code.",
+      "hubDescription": "Deel tekst, links, afbeeldingen en bestanden tussen apparaten met een 5-cijferige code.",
+      "description": "Online Klembord is een gratis hulpmiddel om inhoud van het ene apparaat naar het andere te verplaatsen zonder e-mail, kabels of chatapps. Plak wat tekst of een link, of voeg afbeeldingen en bestanden toe, en je krijgt een 5-cijferige code. Voer die code in op een andere telefoon, tablet of computer en alles wat je deelde verschijnt direct.\n\nHet werkt in elke moderne browser zonder account. Gedeelde items blijven alleen op onze servers zodat het ontvangende apparaat ze kan ophalen en worden na 7 dagen automatisch verwijderd. Je kunt items ook altijd zelf verwijderen.\n\nGebruik het om een link van je laptop naar je telefoon te sturen, foto's draadloos over te zetten naar een computer of een document te delen met een collega op een ander netwerk. Elk bestand mag tot 200 MB groot zijn.",
+      "about": "Online Klembord is een privé, lichtgewicht werkruimte om tekstfragmenten, links, afbeeldingen en bestanden in seconden tussen twee apparaten te verplaatsen. Geen account nodig, geen app installeren en nul tracking of advertenties.\n\nMet een snelle 5-cijferige code koppel je apparaten over netwerken heen. Inhoud blijft uitsluitend in geheugen en tijdelijke opslag tot het wordt opgehaald of verloopt.",
+      "features": [
+        "Draait in je browser",
+        "Geen aanmelding of registratie",
+        "Geen tracking & geen advertenties",
+        "Directe 5-cijferige synccode",
+        "Tot 200 MB per bestand",
+        "Automatische verwijdering na verloop"
+      ],
+      "howTo": [
+        "Plak je tekstfragment, link of zet bestanden neer in het tabblad Verzenden.",
+        "Er wordt direct een veilige 5-cijferige koppelingscode gegenereerd.",
+        "Open Online Klembord op het ontvangende apparaat en kies Ontvangen.",
+        "Voer de 5-cijferige code in om je items meteen te bekijken en te downloaden."
+      ],
+      "faqs": [
+        {
+          "id": "faq-free",
+          "question": "Is Online Klembord helemaal gratis te gebruiken?",
+          "answer": "Ja. Online Klembord is volledig gratis zonder verborgen betaalmuren, abonnementen of gebruikslimieten."
+        },
+        {
+          "id": "faq-privacy",
+          "question": "Verzamelen jullie persoonlijke gegevens of tonen jullie advertenties?",
+          "answer": "Nee. Acklet hanteert een strikte privacybelofte: geen advertenties, geen trackingscripts en geen verzameling van persoonsgegevens. Je hoeft nooit een e-mailadres op te geven of te registreren."
+        },
+        {
+          "id": "faq-max-size",
+          "question": "Wat is de maximaal ondersteunde bestandsgrootte?",
+          "answer": "Je kunt bestanden tot 200 MB per stuk overdragen. Uploads gebruiken hervatbare opsplitsing in blokken zodat overdrachten betrouwbaar blijven, zelfs bij instabiele verbindingen."
+        },
+        {
+          "id": "faq-retention",
+          "question": "Hoe lang blijft gedeelde inhoud beschikbaar?",
+          "answer": "Inhoud wordt tijdelijk opgeslagen voor overdracht en na 7 dagen automatisch gewist (of eerder als de verzender het handmatig verwijdert)."
+        },
+        {
+          "id": "faq-devices",
+          "question": "Welke apparaten en browsers worden ondersteund?",
+          "answer": "Online Klembord werkt direct in elke moderne webbrowser op macOS, Windows, Linux, iOS en Android zonder appinstallatie."
+        }
+      ]
+    },
+    "qr-generator": {
+      "name": "QR-codegenerator",
+      "shortDescription": "Maak, pas aan en download QR-codes met hoge resolutie lokaal in je browser.",
+      "hubDescription": "Maak, pas aan en download QR-codes in hoge resolutie lokaal.",
+      "description": "Maak QR-codes voor websites, platte tekst, e-mailberichten en telefoonnummers. Pas foutcorrectie en formaat aan, test kleurcontrast, bekijk live voorbeelden en download haarscherpe PNG-bestanden zonder gegevens naar een server te sturen.",
+      "about": "QR-generator is een lichte, privacygerichte tool om QR-codes te maken en aan te passen voor tekst, URL's, e-mailadressen en telefoonnummers. Alles wordt 100% lokaal in je browser berekend zonder telemetrie.",
+      "features": [
+        "Lokaal in je browser verwerkt — nul tracking",
+        "Ondersteunt Tekst, URL's, mailto:-e-mails en tel:-telefoonnummers",
+        "Direct realtime voorbeeld bij elke toetsaanslag",
+        "PNG-download in hoge resolutie met één klik",
+        "Strakke ondersteuning voor twee thema's (Donker & Licht)"
+      ],
+      "howTo": [
+        "Kies het type inhoud: Tekst, URL, E-mail of Telefoon.",
+        "Voer je tekst of link in het invoerveld in.",
+        "Bekijk rechts het live voorbeeld van de QR-code.",
+        "Klik op PNG downloaden om je code direct op te slaan."
+      ],
+      "faqs": [
+        {
+          "id": "faq-privacy",
+          "question": "Stuurt deze QR-generator mijn gegevens naar een server?",
+          "answer": "Nee. Het gehele generatieproces van QR-codes gebeurt 100% lokaal in je browser. Geen enkele tekst, link, e-mail of telefoonnummer verlaat je apparaat."
+        },
+        {
+          "id": "faq-formats",
+          "question": "Welke typen inhoud worden ondersteund?",
+          "answer": "Je kunt QR-codes maken voor platte tekst, website-URL's, RFC 5322 e-mailadressen (mailto:) en internationale telefoonnummers (tel:)."
+        },
+        {
+          "id": "faq-commercial",
+          "question": "Mag ik gegenereerde QR-codes gebruiken voor commerciële projecten en drukwerk?",
+          "answer": "Ja! Gegenereerde QR-codes zijn volledig gratis en onbeperkt voor persoonlijk en commercieel gebruik."
+        }
+      ]
+    },
+    "barcode-generator": {
+      "name": "Barcodegenerator",
+      "shortDescription": "Genereer standaardconforme 1D- en 2D-barcodes lokaal in je browser met vectorexport.",
+      "hubDescription": "Genereer standaardconforme 1D- en 2D-barcodes lokaal in je browser.",
+      "description": "Maak standaardconforme retail-, logistieke en industriële barcodes. Bereken controlecijfers automatisch, pas afmetingen, kleuren en leesbare tekst aan en exporteer haarscherpe PNG-, SVG- of PDF-bestanden volledig in de browser.",
+      "about": "Een barcode is een optische, machineleesbare weergave van gegevens in evenwijdige lijnen of tweedimensionale rasters. Deze generator ondersteunt gangbare retail-, industrie- en logistieke symbologieën waaronder Code 128, EAN-13, UPC-A, UPC-E, EAN-8, ISBN-13, Code 39, Code 93, ITF-14, Interleaved 2 of 5 en Codabar, plus tijdelijke verlopende barcodes.\n\nStandaardbarcodes en batchbestanden worden 100% in browsergeheugen verwerkt: geen gegevens verlaten je apparaat. Tijdelijke barcodes bewaren verificatiegegevens versleuteld op Acklet-servers tot hun vervaldatum en worden daarna definitief gewist.",
+      "features": [
+        "Ondersteunt 11 standaard symbologieën voor retail, logistiek en industrie",
+        "Automatische GS1 modulo-10 en controlecijferberekening met validatie",
+        "Gestandaardiseerde maatvoering met millimeter-, inch- en vergrotingsregelaars",
+        "Aanpasbare balk- en achtergrondkleuren met ingebouwde contrastcontrole",
+        "Opmaak van leesbare tekst, lettertypeopties en standaard cijfergroepering",
+        "Verliesvrije SVG-, 300 DPI PNG-, vector-PDF-export en klembordkopie van afbeelding",
+        "Lokale geschiedenis met snel oproepen en deelbare parameterlinks",
+        "Geen serververzoeken, geen telemetrie en 100% offline privacy"
+      ],
+      "howTo": [
+        "Kies je doelsymbologie uit de gegroepeerde formaatkiezer.",
+        "Voer je gegevenswaarde of numerieke code in het waardeveld in.",
+        "Pas grootte, kleuren, stiltezone of tekstopties aan op het tabblad Aanpassen.",
+        "Download je barcode als PNG, vector-SVG of drukklaar PDF."
+      ],
+      "faqs": [
+        {
+          "id": "faq-format-choice",
+          "question": "Welk formaat moet ik gebruiken?",
+          "answer": "Gebruik voor consumentenproducten in Noord-Amerika UPC-A. Gebruik voor winkelproducten in Europa en internationaal EAN-13. Gebruik voor boeken ISBN-13. Gebruik voor verzenddozen en logistiek ITF-14 of Code 128. Gebruik voor algemene voorraad en interne alfanumerieke tracking Code 128."
+        },
+        {
+          "id": "faq-ean-vs-upc",
+          "question": "Wat is het verschil tussen EAN-13 en UPC-A?",
+          "answer": "UPC-A bestaat uit 12 cijfers en wordt vooral in de VS en Canada gebruikt. EAN-13 bestaat uit 13 cijfers en is de wereldwijde winkelstandaard. Een UPC-A-barcode is functioneel gelijk aan een EAN-13-barcode met een voorloopnul."
+        },
+        {
+          "id": "faq-gs1-prefix",
+          "question": "Moet ik nummers registreren voor producten die in winkels worden verkocht?",
+          "answer": "Ja. Als je fysieke producten via winkels of supermarkten wilt verkopen, heb je een officieel GS1-bedrijfsprefix via GS1 (gs1.org) nodig. Voor intern magazijnbeheer of ledenpassen kun je elke geldige cijferreeks zonder registratie gebruiken."
+        },
+        {
+          "id": "faq-check-digit",
+          "question": "Wat is een controlecijfer?",
+          "answer": "Een controlecijfer is het laatste cijfer in een barcodenummer dat met een rekenformule (zoals GS1 modulo 10) uit de voorafgaande cijfers wordt berekend. Het voorkomt leesfouten bij beschadigde barcodes door de wiskundige integriteit te controleren."
+        },
+        {
+          "id": "faq-scanning-issues",
+          "question": "Waarom scant mijn barcode niet?",
+          "answer": "Veelvoorkomende oorzaken zijn te krappe witte marges rond de balken, te weinig kleurcontrast (zoals lichte balken op een donkere achtergrond), afdrukken onder de aanbevolen minimumafmeting of ongeldige tekens voor het gekozen formaat."
+        },
+        {
+          "id": "faq-print-size",
+          "question": "Welk formaat moet ik afdrukken?",
+          "answer": "Voor EAN-13- en UPC-A-winkelbarcodes is de nominale 100%-standaardbreedte ongeveer 37,29 mm (1,47 inch) bij 25,93 mm (1,02 inch) hoogte. GS1-normen staan schaling tussen 80% en 200% toe. Voor verzendlabels zorgen grotere maten voor betrouwbaar scannen op afstand."
+        },
+        {
+          "id": "faq-colors",
+          "question": "Kan ik kleuren gebruiken?",
+          "answer": "De meeste optische barcodescanners gebruiken rode laser- of lichtsensoren. Donkere balken (zwart, donkerblauw, donkergroen) op lichte achtergronden (wit, lichtgeel) scannen betrouwbaar. Gebruik nooit rode of oranje balken en vermijd lichte balken op donkere grond."
+        },
+        {
+          "id": "faq-bulk",
+          "question": "Kan ik meerdere barcodes tegelijk genereren?",
+          "answer": "Fase 1 richt zich op het nauwkeurig genereren en aanpassen van individuele barcodes. Batchgeneratie, volgnummering en CSV-upload staan gepland voor Fase 2."
+        },
+        {
+          "id": "faq-privacy",
+          "question": "Worden mijn gegevens opgeslagen?",
+          "answer": "Standaardbarcodes worden volledig in je browsergeheugen gemaakt; er worden geen nummers of waarden naar servers gestuurd. Bij een Tijdelijke barcode wordt het verificatierecord versleuteld opgeslagen op Acklet tot de gekozen vervaldatum en daarna automatisch gewist."
+        },
+        {
+          "id": "faq-barcode-vs-qr",
+          "question": "Wat is het verschil tussen een barcode en een QR-code?",
+          "answer": "Klassieke lineaire 1D-barcodes bevatten 1 tot 80 alfanumerieke tekens in verticale lijnen en zijn ideaal voor snelle productcodes. 2D QR-codes slaan duizenden tekens op in een vierkant raster voor URL's, visitekaartjes en smartphone-scans vanuit elke hoek."
+        }
+      ]
+    },
+    "datalens": {
+      "name": "DataLens",
+      "shortDescription": "Multiformaat-werkbank voor gestructureerde gegevens om JSON, YAML, XML en meer te formatteren, inspecteren, valideren, vergelijken en visualiseren.",
+      "hubDescription": "Formatteer, inspecteer, valideer en vergelijk JSON-, YAML-, XML- en CSV-gegevens.",
+      "description": "Schoon rommelige payloads op, valideer syntaxis met regelnummers voor fouten, vergelijk documenten met split- of unified-diffs, maak hiërarchische data plat in tabellen, verken interactieve AST-bomen en genereer typecontracten in 9 programmeertalen.\n\nDataLens werkt met JSON, YAML, XML, CSV, TOML en cURL-opdrachten met live conversies en automatisch herstel.",
+      "about": "DataLens is een snelle, toetsenbordvriendelijke werkbank voor gestructureerde data om JSON, YAML, XML, CSV, TOML en cURL zonder serververzending te formatteren, valideren, inspecteren, vergelijken en transformeren.\n\nAlle parsing, AST-validatie, schema-afvlakking, grafiekweergave en diffing draait uitsluitend lokaal in het geheugen van je browser.",
+      "features": [
+        "100% client-side offline uitvoering — nul serververzending",
+        "Multiformaat-ondersteuning voor JSON, YAML, XML, CSV, TOML en cURL",
+        "Direct verfraaien, verkleinen, sleutels sorteren, escapen/unescapen en repareren",
+        "Interactieve AST-boomviewer met zoekfunctie en kopieertools",
+        "Platte tabelweergave met sorteerbare kolommen en CSV/HTML-export",
+        "Geavanceerde split & unified diff-engine met woordtokenisatie",
+        "Typecontract-codegenerator voor 9 talen (TypeScript, Python, Go, Rust, Java, enz.)"
+      ],
+      "howTo": [
+        "Plak ruwe JSON, YAML, XML, CSV, TOML of cURL in de editor.",
+        "Klik op Formatteren of gebruik secundaire transformatietools.",
+        "Inspecteer gegevens via Boom-, Tabel-, Grafiek-, Statistiek- of CodeGen-weergaven.",
+        "Schakel naar Vergelijken & Diff om verschillen tussen twee payloads te bekijken."
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "Worden mijn gegevens verzonden of extern opgeslagen?",
+          "answer": "Nee. Alle parsing, validatie, transformatie en vergelijking gebeurt uitsluitend lokaal in het geheugen van je browser."
+        },
+        {
+          "id": "formats",
+          "question": "Welke gegevensformaten worden ondersteund?",
+          "answer": "DataLens parseert en converteert standaard tussen JSON, YAML, XML, CSV, TOML en cURL-opdrachten."
+        }
+      ]
+    },
+    "color-studio": {
+      "name": "Color Studio",
+      "shortDescription": "Gecombineerde kleurensuite: geavanceerde kiezer, afbeeldings-extractor, verloopbouwer, WCAG-contrastchecker, palettengenerator en kleurblindheidssimulator.",
+      "hubDescription": "Zes browser-kleurtools voor kiezen, paletten, verlopen en WCAG.",
+      "description": "Ontwerp, extraheer, test en exporteer toegankelijke kleursystemen zonder serveruploads. Bevat geavanceerde kleurenkiezer, afbeeldingsextractor, CSS-verloopgenerator, WCAG-contrastchecker, harmonische palettengenerator en kleurblindheidssimulator.",
+      "about": "Acklet Color Studio brengt zes essentiële kleurtools samen in één samenhangende creatieve werkplek in de browser.\n\nConverteer realtime tussen HEX, RGB, HSL, HSV en CMYK; haal dominante kleuren uit afbeeldingen; bouw vloeiende CSS-kleurverlopen; controleer WCAG 2.1-toegankelijkheid; stel harmonische paletten samen; en simuleer acht vormen van kleurenblindheid — alles 100% lokaal in je browser.",
+      "features": [
+        "Geavanceerde kleurenkiezer met 2D-spectrumcanvas, tint- en alfaschuifregelaars",
+        "Realtime conversie tussen HEX-, RGB-, HSL-, HSV- en CMYK-formaten",
+        "Kleurextractie uit afbeeldingen in de browser via HTML5-canvas met interactieve loep",
+        "Interactieve CSS-verloopgenerator met hoekschijf en versleepbare kleurpunten",
+        "WCAG 2.1 AA & AAA contrastchecker met directe slimme helderheidsaanpassing",
+        "Harmonische palettengenerator (Analoog, Complementair, Triadisch, Tetradisch)",
+        "Kleurblindheidssimulatie voor alle 8 afwijkingen met Brettel- & Vienot-matrices",
+        "100% privé uitvoering in lokaal geheugen zonder tracking"
+      ],
+      "howTo": [
+        "Kies een module uit de bovenste navigatiebalk of gesegmenteerde schakelaar.",
+        "Kies, extraheer of genereer kleuren met de interactieve bedieningselementen.",
+        "Klik op een kleurstaal om de waarde in HEX, RGB of HSL te kopiëren.",
+        "Stuur kleuren met één klik tussen modules om contrast te testen of verlopen te maken."
+      ],
+      "faqs": [
+        {
+          "id": "faq-privacy",
+          "question": "Worden mijn geüploade afbeeldingen of kleuren naar een server gestuurd?",
+          "answer": "Nee. Alles in Color Studio draait volledig op jouw apparaat in het browsergeheugen. Afbeeldingen worden lokaal op een HTML5-canvas gedecodeerd en verlaten je computer nooit."
+        },
+        {
+          "id": "faq-wcag",
+          "question": "Welke contrastverhoudingen zijn vereist voor toegankelijkheid?",
+          "answer": "WCAG 2.1 vereist minimaal 4,5:1 voor normale tekst en 3:1 voor grote tekst (18pt of 14pt vet) voor Niveau AA. Niveau AAA vereist 7:1 voor normale tekst en 4,5:1 voor grote tekst."
+        },
+        {
+          "id": "faq-sharing",
+          "question": "Kan ik kleuren tussen verschillende modules overdragen?",
+          "answer": "Ja. Elke kleurstaal heeft snelactieknoppen om die kleur direct naar de Contrastchecker, Verloopbouwer, Palettengenerator of Kleurenkiezer te sturen."
+        }
+      ]
+    },
+    "device-studio": {
+      "name": "Device Studio",
+      "shortDescription": "Gecombineerde diagnosesuite in de browser: webcam, microfoon, luidsprekers, internetsnelheid, publiek IP en scherm delen.",
+      "hubDescription": "Test webcam, microfoon, luidsprekers, snelheid, IP en scherm.",
+      "description": "Test, kalibreer en controleer je camera, microfoon, geluidsuitvoer, internetsnelheid, publiek IP en scherm delen zonder servertracking. Bevat 6 onafhankelijke testmodules, vergadergereedheidstest, statusscore en diagnoserapporten.",
+      "about": "Acklet Device Studio combineert zes essentiële diagnosetools in een lokale werkplek voor hardware- en netwerktests.\n\nTest en kalibreer je webcam met live resolutie- en FPS-detectie; controleer microfoongevoeligheid met decibelmeter, oscilloscoop en 5s-terugluisteren; test stereo-luidsprekers en koptelefoons, frequentiesweeps en ruis; meet realtime download, upload, ping en jitter; controleer publiek IP, provider en WebRTC-lekken; en test schermdelen — allemaal 100% lokaal in je browser.",
+      "features": [
+        "Live webcamtest met resolutiedetectie (4K/1080p/720p/VGA), FPS-meter, helderheidsanalyse en momentopname",
+        "Realtime microfoonanalyse met decibelmeter (dBFS), oscilloscoop, FFT-frequentiespectrum en 5s loopback-weergave",
+        "Luidspreker- en koptelefoondiagnostiek met links/rechts stereoscheiding, 20Hz-20kHz frequentiesweeps en ruisgeneratoren",
+        "Nauwkeurige internetsnelheidstest in de browser voor downloadsnelheid, uploadsnelheid, ping-latentie en jitter",
+        "Publiek IP- en netwerkcontrole met IPv4/IPv6, ISP, ASN, geolocatie, lokaal LAN-lekonderzoek en netwerkdetails",
+        "Schermdeeldiagnostiek die oppervlakselectie, opnameresolutie, live framerate en systeemgeluid controleert",
+        "1-klik Vergadergereedheidstest voor volledige audio-, video- en netwerkcheck voor Zoom, Google Meet en Microsoft Teams",
+        "100% lokale privacygarantie zonder verzending van video, audio of opnames naar externe servers"
+      ],
+      "howTo": [
+        "Kies een hardware- of netwerkmodule via de bovenste tabbladen of startpagina-kaarten.",
+        "Verleen browsermachtigingen wanneer gevraagd voor Camera, Microfoon of Scherm delen.",
+        "Volg de live testinstructies om hardwaregedrag, geluidsniveaus of netwerksnelheden te controleren.",
+        "Voer vóór belangrijke videogesprekken de Vergadergereedheidstest uit voor een volledige systeemcontrole."
+      ],
+      "faqs": [
+        {
+          "id": "faq-privacy",
+          "question": "Worden mijn camerabeelden of microfoongeluid opgeslagen of naar een server gestuurd?",
+          "answer": "Nee. Alles in Device Studio draait volledig binnen de sandbox van je browser. Videoframes, audio-opnames of schermopnames worden nooit naar externe diensten verstuurd."
+        },
+        {
+          "id": "faq-permissions",
+          "question": "Waarom vraagt mijn browser om toestemming voor camera, microfoon of scherm delen?",
+          "answer": "Webbrowsers vereisen expliciete toestemming van de gebruiker voordat webpagina's toegang krijgen tot hardware of je scherm kunnen opnemen. Je kunt deze rechten altijd intrekken in de adresbalk."
+        },
+        {
+          "id": "faq-speed-accuracy",
+          "question": "Hoe nauwkeurig is de internetsnelheidstest in de browser?",
+          "answer": "De snelheidstest meet duurzame doorvoer en Round-Trip Time (RTT) via standaard HTTPS-streaming naar krachtige wereldwijde CDN-eindpunten, zonder Flash of plug-ins."
+        },
+        {
+          "id": "faq-loopback",
+          "question": "Wat is de microfoon-loopbacktest?",
+          "answer": "De loopbacktest neemt een fragment van 5 seconden van je stem op en speelt het terug via je luidsprekers of koptelefoon. Zo hoor je precies hoe je klinkt voor andere deelnemers."
+        }
+      ]
+    },
+    "temp-email": {
+      "name": "Tijdelijk e-mailadres",
+      "shortDescription": "Genereer wegwerp-postvakken, ontvang berichten in realtime en extraheer automatisch OTP-codes en verificatielinks.",
+      "hubDescription": "Maak tijdelijke wegwerp-inboxen en extraheer OTP's realtime.",
+      "description": "Maak direct tijdelijke e-mailadressen aan, ontvang inkomende berichten realtime met slimme automatische verversing en haal OTP-verificatiecodes en bevestigingslinks automatisch naar voren om met één klik te kopiëren.\n\nBeheer meerdere tijdelijke inboxen tegelijkertijd, deel ze tussen apparaten via QR-code en lees HTML-e-mails veilig met trackingbescherming. Geen registratie nodig.",
+      "about": "Tijdelijk e-mailadres is een privé wegwerpinbox-service aangedreven door de Mail.tm API. Het biedt directe anonieme mailboxen voor activatie-e-mails, verificatiecodes en eenmalige wachtwoorden zonder je eigen e-mailadres prijs te geven of spam te ontvangen.\n\nAlle berichten en inboxen zijn tijdelijk en verlopen automatisch, wat je privacy beschermt tijdens aanmeldingen en tests.",
+      "features": [
+        "Directe aanmaak van een tijdelijk e-mailadres bij laden van de pagina",
+        "Aangedreven door openbare Mail.tm-infrastructuur en API",
+        "Live inbox met instelbare automatische vernieuwing (5s, 10s, 15s, 30s of handmatig)",
+        "Slimme OTP-extractor herkent verificatiecodes van 4–8 cijfers met 1-klik kopie",
+        "Automatische detectie van verificatielinks met directe bevestigingsknop",
+        "Veilige geïsoleerde HTML-weergave van e-mails zonder CSS-lekkage",
+        "Privacybescherming die externe spionagepixels blokkeert",
+        "Meerdere gelijktijdige tijdelijke inboxen met eenvoudig wisselen",
+        "Delen per QR-code om dezelfde inbox op mobiele apparaten te bekijken",
+        "Direct zoeken en filteren op afzender, onderwerp, OTP en bijlagen",
+        "Hoog contrast voor Donker & Licht thema volgens WCAG AA-normen",
+        "Responsieve mobiele weergave met uitschuifbare berichtlezer"
+      ],
+      "howTo": [
+        "Kopieer je aangemaakte tijdelijke e-mailadres met één klik.",
+        "Gebruik het adres bij het registreren op websites of het testen van e-mailstromen.",
+        "Wacht enkele seconden totdat het binnenkomende bericht in je live inbox verschijnt.",
+        "Klik op de e-mail om de inhoud te bekijken of kopieer direct de uitgelichte OTP-code.",
+        "Als je klaar bent, wissel je van inbox, verander je je adres of verwijder je de mailbox volledig."
+      ],
+      "faqs": [
+        {
+          "id": "faq-what-is-temp-email",
+          "question": "Wat is een tijdelijk e-mailadres?",
+          "answer": "Een tijdelijk (wegwerp-)e-mailadres is een eenmalig postvak dat is bedoeld om e-mails te ontvangen zonder je echte persoonlijke adres bekend te maken. Het beschermt je hoofdinbox tegen spam, reclamelijsten en datalekken."
+        },
+        {
+          "id": "faq-how-long-active",
+          "question": "Hoe lang blijven tijdelijke e-mailadressen actief?",
+          "answer": "Tijdelijke inboxen en berichten zijn vluchtig. Zolang ze actief zijn in je browsersessie blijven ze bereikbaar en automatisch ververst. Mail.tm bewaart berichten tijdelijk vóór automatisch verloop; ze zijn niet bedoeld voor permanente opslag."
+        },
+        {
+          "id": "faq-can-i-send-email",
+          "question": "Kan ik e-mails verzenden vanaf dit tijdelijke adres?",
+          "answer": "Nee. Om spam en misbruik te voorkomen ondersteunen Mail.tm en Acklet alleen het ontvangen van inkomende e-mails. Uitgaande berichten versturen is niet mogelijk."
+        },
+        {
+          "id": "faq-otp-detection",
+          "question": "Hoe werkt de Slimme OTP-extractor?",
+          "answer": "Zodra een e-mail binnenkomt, scant onze lokale parser het onderwerp, de platte tekst en HTML-inhoud op verificatiecodes, pincodes en eenmalige wachtwoorden. Gevonden codes worden gemarkeerd met een 1-klik kopieerknop."
+        },
+        {
+          "id": "faq-privacy-security",
+          "question": "Is deze tijdelijke e-mailservice privé en veilig?",
+          "answer": "Ja. We vragen geen account, wachtwoord of persoonsgegevens. Trackingpixels zijn standaard geblokkeerd. Omdat tijdelijke domeinen echter openbaar en tijdelijk zijn, mag je ze nooit gebruiken voor gevoelige bank-, financiële of overheidsaccounts."
+        },
+        {
+          "id": "faq-multiple-inboxes",
+          "question": "Kan ik meerdere tijdelijke e-mails tegelijk beheren?",
+          "answer": "Ja! Je kunt tot 5 gelijktijdige tijdelijke inboxen aanmaken en daartussen schakelen met de inboxwisselaar bovenaan."
+        }
+      ]
+    },
+    "file-converter": {
+      "name": "Bestandsconverter",
+      "shortDescription": "Converteer documenten, spreadsheets, presentaties en bestanden nauwkeurig, structuurgecontroleerd en privé.",
+      "hubDescription": "Converteer documenten, spreadsheets, presentaties en bestanden privé.",
+      "description": "Upload tot 20 documenten, bekijk structuurelementen, kies lay-outgetrouwheid en paginabereiken en download losse bestanden of één ZIP-archief zonder watermerken.",
+      "about": "Bestandsconverter biedt batchgewijze multiformaat-documentconversie voor DOCX, XLSX, PDF en gangbare formaten.\n\nMet grondige structuurinspectie, profielen voor lay-outgetrouwheid, OCR-ondersteuning en automatische opschoning.",
+      "features": [
+        "Converteer tot 20 documenten tegelijk met batchwachtrij",
+        "Structuurcontrole herkent koppen, tabellen, kolommen en ingesloten afbeeldingen",
+        "Lay-outprofielen: Bewerkbare tekst, Gebalanceerde flow en Exacte lay-out",
+        "Selectieve conversie van paginabereiken (bijv. 1-3, 5)",
+        "Eén ZIP-archief aanmaken of afzonderlijke documentdownloads",
+        "Na 1 uur automatisch verwijderd zonder tracking of watermerken"
+      ],
+      "howTo": [
+        "Kies of sleep maximaal 20 documenten naar het uploadvak.",
+        "Selecteer doelformaat, lay-outgetrouwheid en optionele paginabereiken.",
+        "Klik op Converteren om bestanden asynchroon te verwerken en download wanneer ze klaar zijn."
+      ],
+      "faqs": [
+        {
+          "id": "formats",
+          "question": "Welke formaten worden ondersteund?",
+          "answer": "Microsoft Word (.docx, .doc), Excel (.xlsx, .xls, .csv), PowerPoint (.pptx, .ppt), OpenDocument (.odt, .ods, .odp), Platte tekst (.txt) en PDF-uitvoer."
+        },
+        {
+          "id": "structure-check",
+          "question": "Wat is de functie Structuurcontrole?",
+          "answer": "Structuurcontrole onderzoekt je document automatisch op koppen, tabellen, kolommen en afbeeldingen en toont deze vóór conversie als overzichtelijke labels."
+        },
+        {
+          "id": "retention",
+          "question": "Hoe lang worden geüploade bestanden bewaard?",
+          "answer": "Alle geüploade bestanden en geconverteerde resultaten worden na 1 uur automatisch van de server gewist."
+        }
+      ]
+    },
+    "url-shortener": {
+      "name": "URL-verkorter",
+      "shortDescription": "Verkort een lange link tot een compact adres dat je kunt delen.",
+      "hubDescription": "Verkort een lange link tot een compacte deelbare URL.",
+      "description": "Verkort lange links naar compacte URL's met optionele aliassen en vervaldatums. Stel geldigheidsduren in, bekijk bestemmingen vooraf en volg het totaal aantal klikken zonder account.\n\nAlle links worden direct in je browser beheerd zonder tracking of cookies.",
+      "about": "URL-verkorter maakt lange links compact. Het ondersteunt eigen aliassen, vervaldatums, voorvertoning van links en het genereren van QR-codes.\n\nLinks sturen direct door naar hun bestemming en kunnen vooraf worden bekeken door een plusteken (+) toe te voegen.",
+      "features": [
+        "Werkt in de browser met beheer per apparaat",
+        "Base62-kortcodes (6-7 tekens)",
+        "Aangepaste aliassen met beschikbaarheidscontrole",
+        "Vooraf ingestelde vervaldatums (7 dagen, 30 dagen, 1 jaar of nooit)",
+        "Voorbeeldpagina door een plusteken (+) toe te voegen",
+        "QR-code maken voor verkorte links",
+        "Validatie van bestemmingslink",
+        "Geen account of registratie vereist"
+      ],
+      "howTo": [
+        "Plak een link in het invoerveld.",
+        "Stel desgewenst een alias of vervaldatum in.",
+        "Kies Verkorten.",
+        "Kopieer de verkorte link of maak er een QR-code van."
+      ],
+      "faqs": [
+        {
+          "id": "faq-tracking",
+          "question": "Worden klikken gevolgd?",
+          "answer": "Alleen het totale aantal klikken wordt bijgehouden. Er worden geen IP-adressen, gebruikers-ID's of cookies opgeslagen."
+        },
+        {
+          "id": "faq-alias",
+          "question": "Kan ik een eigen alias kiezen?",
+          "answer": "Ja. Aliassen mogen 3 tot 30 tekens lang zijn met letters, cijfers, koppeltekens en onderstrepingstekens."
+        },
+        {
+          "id": "faq-expiry",
+          "question": "Hoe lang blijven links actief?",
+          "answer": "Links kunnen verlopen na 7 dagen, 30 dagen, 1 jaar of nooit. Na het verlopen sturen ze niet meer door."
+        },
+        {
+          "id": "faq-preview",
+          "question": "Wat is de voorbeeldpagina?",
+          "answer": "Zet een plusteken (+) achter een verkorte link om eerst het bestemmingsadres, de veiligheidscontrole en het aantal klikken te bekijken."
+        },
+        {
+          "id": "faq-qr",
+          "question": "Kan ik een QR-code maken voor een verkorte link?",
+          "answer": "Ja. Kies QR maken bij een verkorte link om deze in de QR-generator te openen."
+        }
+      ]
+    },
+    "watermark-remover": {
+      "name": "Watermerkverwijderaar",
+      "shortDescription": "Verwijder watermerken, logo's, stempels en ongewenste lagen van afbeeldingen met AI-inpainting.",
+      "hubDescription": "Verwijder watermerken, logo's en stempels lokaal van afbeeldingen.",
+      "description": "Schoon afbeeldingen met watermerk op met AI-autodetectie of nauwkeurige handmatige penseel- en rechthoekselectie. Watermerkverwijderaar analyseert omliggende patronen en herstelt de achtergrond natuurlijk.\n\nBekijk het resultaat met de interactieve Voor/Na-schuifregelaar en download de opgeschoonde afbeelding in originele afmetingen als PNG, JPG of WebP.",
+      "about": "Watermerkverwijderaar is een AI-hulpmiddel dat watermerken, auteursrechtstempels, tekst en ongewenste overlays zonder kwaliteitsverlies uit foto's verwijdert.\n\nVia exemplar-inpainting en multi-resolutiereconstructie vult het geselecteerde zones natuurlijk op met omringende texturen zonder andere delen aan te tasten.",
+      "features": [
+        "AI-achtergrondreconstructie met exemplar-inpainting en textuursynthese",
+        "Automatische herkenning voor tekst, stempels, logo's en herhalende rasterpatronen",
+        "Interactieve handmatige penseelselectie met instelbare straal en vloeiende lijnen",
+        "Rechthoekselectietool om grote watermerkgebieden snel te markeren",
+        "Interactieve Voor/Na-vergelijkingsschuifregelaar voor kwaliteitscontrole",
+        "Behoudt 100% originele afmetingen en pixelzuiverheid buiten het masker",
+        "Multiformaat-export voor PNG (verliesvrij), JPG (hoge kwaliteit) en WebP",
+        "Drag-and-drop uploaden, bestanden kiezen en afbeeldingen plakken vanaf klembord (⌘V / Ctrl+V)",
+        "100% tijdelijke uitvoering in de browser zonder blijvende serveropslag"
+      ],
+      "howTo": [
+        "Upload je afbeelding via slepen, bestand kiezen of plakken vanaf het klembord.",
+        "Gebruik AI-autodetectie of schilder over het watermerk met Penseel of Rechthoek.",
+        "Klik op Watermerk verwijderen om de AI-achtergrondreconstructie uit te voeren.",
+        "Controleer het resultaat met de Voor/Na-vergelijkingsschuifregelaar.",
+        "Download de opgeschoonde afbeelding in PNG-, JPG- of WebP-formaat."
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "Worden mijn geüploade afbeeldingen opgeslagen of vastgelegd op een server?",
+          "answer": "Nee. Alle beeldverwerking gebeurt tijdelijk in je browsersessie. Je afbeeldingen worden nooit opgeslagen in een database of gedeeld met derden."
+        },
+        {
+          "id": "formats",
+          "question": "Welke afbeeldingsformaten kan ik uploaden en exporteren?",
+          "answer": "Je kunt JPG-, JPEG-, PNG- en WebP-afbeeldingen uploaden en het opgeschoonde resultaat exporteren als PNG, JPG of WebP met exact de originele afmetingen."
+        },
+        {
+          "id": "quality",
+          "question": "Maakt watermerkverwijdering de rest van de afbeelding onscherp of minder scherp?",
+          "answer": "Nee. Het algoritme past alleen pixels binnen het gekozen masker aan. Alle overige delen blijven bit-voor-bit identiek aan het origineel."
+        },
+        {
+          "id": "selection",
+          "question": "Kan ik automatische detectie combineren met handmatige penseelselectie?",
+          "answer": "Ja! Je kunt AI-autodetectie uitvoeren en daarna met het penseel of rechthoekgereedschap delen van het masker bijwerken voordat je het watermerk verwijdert."
+        }
+      ]
+    },
+    "image-converter": {
+      "name": "Afbeeldingsconverter",
+      "shortDescription": "Converteer, comprimeer en wijzig het formaat van afbeeldingen in je browser zonder uploads.",
+      "hubDescription": "Converteer, comprimeer en wijzig het formaat van afbeeldingen in je browser zonder uploads.",
+      "description": "Converteer tussen WebP-, JPG-, PNG-, AVIF- en SVG-afbeeldingen met instelbare kwaliteit en formaataanpassing direct in je browser.",
+      "about": "Met Afbeeldingsconverter kun je afbeeldingen rechtstreeks in je browser converteren, optimaliseren en schalen zonder bestanden naar externe servers te sturen.",
+      "features": [
+        "Converteren tussen JPG, PNG, WebP, AVIF en SVG",
+        "Eigen kwaliteitsregelaar voor compressie met kwaliteitsverlies",
+        "Batchverwerking van afbeeldingen",
+        "100% privé verwerking in de browser"
+      ],
+      "howTo": [
+        "Selecteer of sleep je afbeeldingen.",
+        "Kies het gewenste afbeeldingsformaat en de kwaliteit.",
+        "Download geconverteerde afbeeldingen los of als één ZIP-archief."
+      ],
+      "faqs": [
+        {
+          "id": "img-privacy",
+          "question": "Worden mijn afbeeldingen geüpload naar een server?",
+          "answer": "Nee. Beeldverwerking vindt 100% lokaal in je browser plaats."
+        }
+      ]
+    },
+    "image-compressor": {
+      "name": "Afbeeldingscompressor",
+      "shortDescription": "Comprimeer en optimaliseer afbeeldingen rechtstreeks in je browser zonder serveruploads.",
+      "hubDescription": "Comprimeer en optimaliseer afbeeldingen in de browser zonder uploads.",
+      "description": "Comprimeer PNG-, JPG-, WebP-, AVIF- en GIF-afbeeldingen direct in je browser. Stel algemene of individuele kwaliteit, uitvoerformaat, proportionele schaling en metadatabehoud in zonder serveruploads.",
+      "about": "Afbeeldingscompressor verkleint bestandsgroottes met behoud van visuele scherpte. Werkt 100% lokaal in de browser voor maximale privacy, nul vertraging en zonder aanmelding.",
+      "features": [
+        "Slepen-en-neerzetten batchupload tot 50 afbeeldingen tegelijk (max. 50 MB elk)",
+        "Inspectie op binaire handtekening (magic bytes) tegen beschadigde of vermomde bestanden",
+        "Interactieve werkruimte met miniaturen, afmetingen en bestandsgroottes",
+        "Uitgebreid voorbeeldvenster met toetsenbordnavigatie (Esc, pijltjes Links/Rechts)",
+        "Algemeen instellingenpaneel: Slimme en Aangepaste modi, kwaliteit (1-100), uitvoerformaat en schalen",
+        "Individuele instellingen per afbeelding met voorspelbare overerving",
+        "Proportionele afmetingen en procentuele schaling met vergrendeling van beeldverhouding",
+        "Metadatabeheer (behouden of strippen)",
+        "100% privé client-side verwerking zonder serveruploads",
+        "Contrastrijke interface in licht en donker thema conform WCAG AA"
+      ],
+      "howTo": [
+        "Sleep je afbeeldingen of klik op \"Afbeeldingen kiezen\" om bestanden te selecteren.",
+        "Kies een voorinstelling of pas kwaliteit, formaat en afmetingen aan.",
+        "Bekijk geüploade afbeeldingen in de galerij en pas individuele afbeeldingen desgewenst aan.",
+        "Klik op \"Alles comprimeren\" om je afbeeldingen zonder uploads kleiner te maken.",
+        "Download geoptimaliseerde afbeeldingen afzonderlijk of samen als één ZIP-archief."
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "Worden mijn afbeeldingen geüpload naar een server?",
+          "answer": "Nee. Alle validatie, inspectie en compressie gebeurt 100% lokaal in je browsergeheugen. Je afbeeldingen raken geen externe server aan."
+        },
+        {
+          "id": "quality",
+          "question": "Hoe maakt Afbeeldingscompressor bestanden kleiner zonder kwaliteitsverlies?",
+          "answer": "Het verwijdert overbodige metadata, past geavanceerde perceptuele compressie toe en optimaliseert codering om de grootte sterk te verminderen bij scherp beeld."
+        },
+        {
+          "id": "limits",
+          "question": "Wat zijn de limieten voor batches en bestandsgrootte?",
+          "answer": "Je kunt tot 50 afbeeldingen per sessie comprimeren met een maximum van 50 MB per bestand."
+        },
+        {
+          "id": "formats",
+          "question": "Welke formaten worden ondersteund?",
+          "answer": "Afbeeldingscompressor ondersteunt PNG, JPG, JPEG, WebP, AVIF, HEIC, GIF en BMP direct in de browser."
+        },
+        {
+          "id": "overrides",
+          "question": "Kan ik verschillende compressie-instellingen per afbeelding instellen?",
+          "answer": "Ja. Elke afbeeldingskaart biedt opties om globale kwaliteit, doelformaat en afmetingen onafhankelijk aan te passen."
+        }
+      ]
+    },
+    "passport-photo": {
+      "name": "Pasfoto- & ID-fotoverkleiner",
+      "shortDescription": "Snijd pasfoto's of overheidsformulierfoto's bij, schaal ze en comprimeer ze direct in je browser.",
+      "hubDescription": "Snijd pas- en ID-foto's bij en maak ze op in je browser.",
+      "description": "Maak paspoort-, visum-, examen-, zegel- en ID-foto's rechtstreeks in je browser klaar. Bevat 34+ voorinstellingen (India Paspoort, UPSC/SSC/NEET, PAN, Stempel & Handtekening, VS Paspoort & DV Green Card, VK, Schengen, Canada, VAE, Indonesië, Vietnam/Thailand, Turkije, Hongkong, Bangladesh, Pakistan, Filipijnen en meer) met vergrendelde verhouding, horizontaal spiegelen, gezichtsrichtlijnen, 4×6-printvellen, 300 DPI-metadata en automatische bestandscompressie.",
+      "about": "Pasfoto- & ID-fotoverkleiner helpt je in seconden geldige paspoort-, visum- en aanvraagfoto's te maken zonder iets te uploaden.\n\nKies uit 34 landen- of documentprofielen (of eigen maten), lijn je gezicht uit in de ovale gids, stel zoom, spiegeling of rotatie in en exporteer één digitaal bestand of een 4×6 inch printvel op exacte pixels en 300 DPI.",
+      "features": [
+        "100% lokale verwerking in de browser zonder serveruploads",
+        "34 ingebouwde voorinstellingen voor India (Paspoort, OCI, PAN, UPSC/SSC/NEET, Stempel, Handtekening), VS (Paspoort & DV Green Card), VK, Schengen, Canada, VAE, Indonesië, Vietnam, Hongkong, Turkije, Pakistan, Bangladesh, Filipijnen, Nigeria, Zuid-Afrika en meer",
+        "Aangepaste maten in mm, cm, inch of pixels met snelle DPI-opties (72, 150, 300, 600) en eigen KB-limiet",
+        "Interactief bijsnijdkader met vergrendelde verhouding, ovale gezichtsgids, horizontaal spiegelen, 90° draaien en waarschuwing voor lage resolutie",
+        "Ingebouwde generator voor printbare 4×6 inch vellen met meerdere foto's naast losse digitale download",
+        "Automatische JPEG-compressielus om te voldoen aan strenge portaallimieten",
+        "Voegt exacte DPI-metadata (JFIF & pHYs) in bij geëxporteerde JPG- en PNG-bestanden"
+      ],
+      "howTo": [
+        "Upload een portretfoto (JPG, PNG, WebP of door browser ondersteunde HEIC).",
+        "Zoek of kies je land-/documentprofiel, of stel aangepaste afmetingen in.",
+        "Kader het gezicht in met zoom, rotatie of spiegelen met behulp van de ovale gids.",
+        "Klik op Volgende en download het enkele digitale bestand of een 4×6-printvel."
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "Worden mijn pasfoto's geüpload naar een server?",
+          "answer": "Nee. Elke stap — laden, bijsnijden, schalen, 4×6-vel opbouwen, DPI-inbedding en comprimeren — gebeurt lokaal in je browser."
+        },
+        {
+          "id": "presets",
+          "question": "Welke paspoort-, visum- en formuliermaten zijn inbegrepen?",
+          "answer": "34 ingebouwde voorinstellingen waaronder India (Paspoort 35×35 mm, OCI 2×2 in, PAN 25×35 mm, UPSC/SSC/NEET 35×45 mm, Stempel 20×25 mm, Handtekening 50×20 mm), VS (Paspoort 2×2 in & DV Green Card 600×600 px), VK, Schengen, Canada, VAE, Singapore, Maleisië, Indonesië, Vietnam/Thailand, Filipijnen, Hongkong, China, Japan, Duitsland, Frankrijk, Ierland, Zuid-Korea, Saoedi-Arabië, Turkije, Pakistan, Bangladesh, Nieuw-Zeeland, Brazilië, Nigeria, Zuid-Afrika, Standaard ID plus Aangepast formaat."
+        },
+        {
+          "id": "filesize",
+          "question": "Hoe werkt de maximale bestandsgroottelimiet?",
+          "answer": "Bij exporteren als JPG past de tool automatisch de JPEG-kwaliteit aan om onder je gewenste KB-limiet te blijven met zoveel mogelijk detail."
+        },
+        {
+          "id": "dpi",
+          "question": "Wordt 300 DPI-metadata in het bestand geschreven?",
+          "answer": "Ja. Geëxporteerde JPG-bestanden bevatten JFIF DPI-headers en PNG-bestanden bevatten een pHYs-resolutieblok passend bij de gekozen DPI."
+        }
+      ]
+    },
+    "pdf-merge": {
+      "name": "PDF samenvoegen",
+      "shortDescription": "Voeg tot 20 PDF-bestanden samen in de door jou gekozen volgorde.",
+      "hubDescription": "Voeg tot 20 PDF-bestanden samen in de door jou gekozen volgorde.",
+      "description": "Voeg tot 20 PDF-bestanden samen in de gewenste volgorde direct in je browser.",
+      "features": [],
+      "howTo": [],
+      "faqs": []
+    },
+    "photo-metadata": {
+      "name": "Foto Metadata Viewer & Verwijderaar",
+      "shortDescription": "Bekijk verborgen camera-, datum- en GPS-locatiegegevens in foto's en verwijder ze verliesvrij in je browser.",
+      "hubDescription": "Bekijk verborgen EXIF- en GPS-metadata in foto's en verwijder ze lokaal.",
+      "description": "Inspecteer camera-, belichtings-, datum-, software- en GPS-gegevens in JPEG-, PNG-, APNG-, WebP-, GIF-, BMP-, SVG-, TIFF-, AVIF-, HEIC-, JXL-, ICO- en Camera RAW-foto's en strip metadata verliesvrij in de browser.",
+      "about": "Met Foto Metadata Viewer & Verwijderaar inspecteer je verborgen EXIF-, XMP-, IPTC- en opmerkingsgegevens in JPEG, PNG, APNG, WebP, GIF, BMP, SVG, TIFF, AVIF, HEIC, JPEG XL, ICO en Camera RAW en verwijder je ze schoon zonder pixels opnieuw te coderen.\n\nAlles werkt 100% lokaal in je browser. Originele bestanden worden nooit geüpload en opgeschoonde downloads worden automatisch gecontroleerd.",
+      "features": [
+        "Slepen-en-neerzetten en upload van meerdere bestanden voor JPEG, PNG, APNG, WebP, GIF, BMP, SVG, TIFF, AVIF, HEIC, JXL, ICO en Camera RAW (DNG, CR2, CR3, NEF, ARW, RAF, ORF, RW2, PEF, SRW) tot 100 MB elk",
+        "Heldere metadatagroepering: Camera & Apparaat, Belichting, Datum & Tijd, Afbeeldingsinfo, Locatie, Software en Overig",
+        "Automatische GPS-locatiedetectie met breedte-/lengtegraad, hoogte, waarschuwing en OpenStreetMap-link",
+        "Doorzoekbare technische tagtabel voor ruwe EXIF-, XMP-, IPTC- en chunkdetails",
+        "Verliesvrije verwijdering van metadatasegmenten zonder hercodering van pixels (plus optionele schone JPEG-voorbeeldexport voor RAW)",
+        "Kies tussen \"Alle metadata verwijderen\" of \"Alleen locatie verwijderen\"",
+        "Optie om ICC-kleurprofiel en oriëntatie te behouden",
+        "Automatische controle na opschonen vóór download van losse bestanden of batch-ZIP"
+      ],
+      "howTo": [
+        "Sleep foto's (JPEG, PNG, WebP, GIF, SVG, TIFF, AVIF, HEIC, RAW, enz.) of klik op Bestanden selecteren.",
+        "Bekijk de begrijpelijke samenvatting, locatiewaarschuwingen of doorzoekbare Alle Tags-tabel.",
+        "Kies \"Alle metadata verwijderen\" of \"Alleen locatie verwijderen\" en of kleurprofiel en oriëntatie behouden blijven.",
+        "Klik op Metadata verwijderen om te controleren en je opgeschoonde foto of ZIP-archief te downloaden."
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "Worden mijn foto's geüpload naar een server?",
+          "answer": "Nee. Alle inspectie, segmentverwijdering, verificatie en ZIP-verpakking gebeurt 100% lokaal in je browser. Niets verlaat je apparaat."
+        },
+        {
+          "id": "lossless",
+          "question": "Verlaagt het verwijderen van metadata de beeldkwaliteit?",
+          "answer": "Nee. Standaard worden metadatasegmenten, chunks, boxes en tags direct op binair niveau verwijderd zonder de beeldpixels opnieuw te decoderen of te coderen."
+        },
+        {
+          "id": "verification",
+          "question": "Hoe weet ik dat de metadata echt verdwenen zijn?",
+          "answer": "Na het opschonen van elk bestand leest de tool het resultaatbestand opnieuw volledig uit om te bevestigen dat geen EXIF-, XMP-, IPTC- of GPS-tags zijn achtergebleven."
+        },
+        {
+          "id": "formats",
+          "question": "Welke afbeeldingsformaten en bestandsgroottes worden ondersteund?",
+          "answer": "Ondersteund worden JPEG, PNG, APNG, WebP, GIF, BMP, SVG, TIFF, AVIF, HEIC/HEIF, JPEG XL (JXL), ICO/CUR en Camera RAW (DNG, CR2, CR3, NEF, ARW, RAF, ORF, RW2, PEF, SRW) tot 100 MB per bestand."
+        }
+      ]
+    },
+    "pdf-split": {
+      "name": "PDF splitsen",
+      "shortDescription": "Paginabereiken extraheren, elke N pagina's splitsen of elke pagina apart opslaan.",
+      "hubDescription": "Paginabereiken extraheren of afzonderlijke PDF-pagina's schoon opslaan.",
+      "description": "Extraheer paginabereiken, splits elke N pagina's of sla elke pagina apart op rechtstreeks in je browser.",
+      "features": [],
+      "howTo": [],
+      "faqs": []
+    },
+    "audio-trimmer": {
+      "name": "Audio-trimmer",
+      "shortDescription": "Knip audiofragmenten op een interactieve golfvorm en exporteer lokaal in je browser.",
+      "hubDescription": "Knip audiofragmenten op een interactieve golfvorm en exporteer lokaal.",
+      "description": "Knip MP3-, WAV-, OGG- (Vorbis), M4A-, AAC-, FLAC-, AIFF- en Opus-audiobestanden rechtstreeks in je browser met interactieve golfvormgrepen en zonder uploads.",
+      "about": "Met Audio-trimmer upload je een audiotrack, bekijk je de golfvorm, versleep je begin- en eindgrepen op de milliseconde nauwkeurig, beluister je het fragment vooraf en exporteer je netjes.\n\nAlle decodering, bewerking en codering draait 100% lokaal via FFmpeg WebAssembly.",
+      "features": [
+        "Drag-and-drop en bestandskiezer voor MP3, WAV, OGG, M4A, AAC, FLAC, AIFF en Opus tot 100 MB",
+        "Interactieve golfvormweergave aangedreven door wavesurfer.js",
+        "Versleepbare begin- en eindgrepen gesynchroniseerd met mm:ss.ms-tijdinvoer",
+        "Voorvertoning van het geselecteerde deel die precies bij de eindgreep stopt",
+        "100% client-side verwerking via ffmpeg.wasm zonder serveruploads"
+      ],
+      "howTo": [
+        "Kies Fragment knippen op de startpagina.",
+        "Zet een audiobestand neer of kies er een van je apparaat.",
+        "Versleep de begin- en eindgrepen op de golfvorm of vul exacte mm:ss.ms-tijden in.",
+        "Klik op Knippen & Exporteren en download je bijgesneden fragment (<original>_trimmed.<ext>)."
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "Wordt mijn audio geüpload naar een server?",
+          "answer": "Nee. Knippen en coderen gebeuren rechtstreeks in je browser via FFmpeg WebAssembly."
+        },
+        {
+          "id": "formats",
+          "question": "Welke invoer- en uitvoerformaten worden ondersteund?",
+          "answer": "MP3, WAV, OGG (Vorbis), M4A, AAC, FLAC, AIFF en Opus tot 100 MB."
+        }
+      ]
+    },
+    "pdf-compress": {
+      "name": "PDF comprimeren",
+      "shortDescription": "Kies een compressieniveau en bekijk de grootte voor en na.",
+      "hubDescription": "Verklein PDF-bestanden netjes met voor- en navergelijking.",
+      "description": "Kies een compressieniveau en zie de bestandsgrootte voor en na rechtstreeks in je browser.",
+      "features": [],
+      "howTo": [],
+      "faqs": []
+    },
+    "audio-converter": {
+      "name": "Audioconverter",
+      "shortDescription": "Converteer audio tussen MP3, OGG (Vorbis), Opus, M4A, WAV, FLAC en AIFF privé in je browser.",
+      "hubDescription": "Converteer audio tussen MP3, OGG, Opus, M4A, WAV, FLAC en AIFF.",
+      "description": "Converteer MP3-, WAV-, OGG- (Vorbis), Opus-, M4A-, AAC-, FLAC- en AIFF-audiobestanden rechtstreeks in je browser zonder uploads.",
+      "about": "Audioconverter zet audiobestanden tussen populaire lossy- en lossless-formaten om rechtstreeks in je browser.\n\nKies bitrates van 128, 192 of 320 kbps voor MP3, OGG (Vorbis), Opus en M4A (AAC), of stel 16/24-bits diepte en 44,1/48 kHz samplerate in voor WAV, FLAC, AIFF en M4A (ALAC). Alles draait lokaal via FFmpeg WebAssembly.",
+      "features": [
+        "Drag-and-drop en bestandskiezer voor MP3, WAV, OGG, M4A, AAC, FLAC, AIFF en Opus tot 100 MB",
+        "Lossy-export naar MP3, OGG (Vorbis), Opus en M4A (AAC) met 128 / 192 / 320 kbps opties",
+        "Lossless-export naar WAV, FLAC, AIFF en M4A (ALAC) met 16/24-bit en 44,1/48 kHz opties",
+        "100% client-side verwerking via ffmpeg.wasm zonder serveruploads"
+      ],
+      "howTo": [
+        "Kies Audio op de startpagina.",
+        "Upload een audiobestand (tot 100 MB).",
+        "Kies je gewenste uitvoerformaat en kwaliteitsinstellingen en klik op Converteren.",
+        "Download je geconverteerde bestand (<original>_converted.<ext>)."
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "Wordt mijn audio geüpload naar een server?",
+          "answer": "Nee. Audioconversie draait 100% lokaal in je browser via FFmpeg WebAssembly."
+        },
+        {
+          "id": "formats",
+          "question": "Welke uitvoerformaten worden ondersteund?",
+          "answer": "MP3, OGG (Vorbis), Opus, M4A (AAC), WAV, FLAC, AIFF en M4A (ALAC)."
+        }
+      ]
+    },
+    "color-studio/color-picker": {
+      "name": "Kleurenkiezer",
+      "shortDescription": "Kies een kleur en pas helderheid en transparantie aan.",
+      "hubDescription": "Kies een kleur en pas helderheid en transparantie aan."
+    },
+    "color-studio/image-extractor": {
+      "name": "Afbeeldingsextractor",
+      "shortDescription": "Upload een afbeelding om de hoofdkleuren te extraheren.",
+      "hubDescription": "Upload een afbeelding om de hoofdkleuren te extraheren."
+    },
+    "color-studio/gradient-generator": {
+      "name": "Verloopgenerator",
+      "shortDescription": "Maak lineaire, radiale en conische CSS-verlopen.",
+      "hubDescription": "Maak lineaire, radiale en conische CSS-verlopen."
+    },
+    "color-studio/contrast-checker": {
+      "name": "Contrastchecker",
+      "shortDescription": "Controleer kleurcontrast en beoordeel WCAG-toegankelijkheid.",
+      "hubDescription": "Controleer kleurcontrast en beoordeel WCAG-toegankelijkheid."
+    },
+    "color-studio/palette-generator": {
+      "name": "Palettengenerator",
+      "shortDescription": "Genereer kleurenpaletten met harmonische regels uit de kleurencirkel.",
+      "hubDescription": "Genereer kleurenpaletten met harmonische regels uit de kleurencirkel."
+    },
+    "color-studio/vision-simulator": {
+      "name": "Visiesimulator",
+      "shortDescription": "Simuleer kleurenblindheid op afbeeldingen en paletten.",
+      "hubDescription": "Simuleer kleurenblindheid op afbeeldingen en paletten."
+    },
+    "device-studio/webcam": {
+      "name": "Webcamtest",
+      "shortDescription": "Controleer camerabeeld, resolutie en belichting.",
+      "hubDescription": "Controleer camerabeeld, resolutie en belichting."
+    },
+    "device-studio/microphone": {
+      "name": "Microfoontest",
+      "shortDescription": "Test het ingangsniveau en de helderheid van je microfoon.",
+      "hubDescription": "Test het ingangsniveau en de helderheid van je microfoon."
+    },
+    "device-studio/speaker": {
+      "name": "Luidsprekers & Audio",
+      "shortDescription": "Test linker- en rechterstereokanaal en volume.",
+      "hubDescription": "Test linker- en rechterstereokanaal en volume."
+    },
+    "device-studio/speed": {
+      "name": "Internetsnelheid",
+      "shortDescription": "Meet downloadsnelheid, uploadsnelheid en ping.",
+      "hubDescription": "Meet downloadsnelheid, uploadsnelheid en ping."
+    },
+    "device-studio/ip": {
+      "name": "Publiek IP opzoeken",
+      "shortDescription": "Vind je publieke IP-adres, provider en locatie.",
+      "hubDescription": "Vind je publieke IP-adres, provider en locatie."
+    },
+    "device-studio/screen": {
+      "name": "Scherm delen",
+      "shortDescription": "Test het delen van je scherm, venster of browsertabblad.",
+      "hubDescription": "Test het delen van je scherm, venster of browsertabblad."
+    },
+    "url-shortener/links": {
+      "name": "Mijn links",
+      "shortDescription": "Bekijk en beheer je verkorte URL's.",
+      "hubDescription": "Bekijk en beheer je verkorte URL's."
+    }
+  }
+}

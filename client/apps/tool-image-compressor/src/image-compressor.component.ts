@@ -16,7 +16,7 @@ import {
   NgZone
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { TsIconComponent, FileTransferService, CloudDropboxService, CloudGoogleDriveService, CloudClipboardService } from '@acklet/tool-shell';
+import { TsIconComponent, FileTransferService, CloudDropboxService, CloudGoogleDriveService, CloudClipboardService, FeedbackContextService, TsErrorReportLinkComponent } from '@acklet/tool-shell';
 import { ToolMappedIconComponent } from '@acklet/icons';
 import { resolveActiveOperationFromLocation } from '@acklet/shared';
 import { CompressorStateService } from './services/compressor-state.service';
@@ -63,7 +63,8 @@ export type CompressorScreen = 'home' | 'working' | 'output';
     ConfirmModalComponent,
     FeedbackModalComponent,
     ProfileModalComponent,
-    DownloadReportModalComponent
+    DownloadReportModalComponent,
+    TsErrorReportLinkComponent
   ],
   host: {
     '[class.has-images]': 'state.hasImages()',
@@ -89,6 +90,7 @@ export class ImageCompressorComponent implements OnInit, AfterViewInit, OnDestro
   private readonly cloudDropbox = inject(CloudDropboxService, { optional: true });
   private readonly cloudGoogleDrive = inject(CloudGoogleDriveService, { optional: true });
   private readonly cloudClipboard = inject(CloudClipboardService, { optional: true });
+  private readonly feedbackCtx = inject(FeedbackContextService, { optional: true });
 
   readonly currentScreen = signal<CompressorScreen>('home');
 
@@ -477,6 +479,9 @@ export class ImageCompressorComponent implements OnInit, AfterViewInit, OnDestro
   async onCompressAll(): Promise<void> {
     await this.state.compressAll();
     this.setScreen('output');
+    if (this.state.completedCount() > 0) {
+      this.feedbackCtx?.triggerSuccessEvent('image_compress_success');
+    }
   }
 
   async onCompressItem(id: string): Promise<void> {
@@ -669,9 +674,11 @@ export class ImageCompressorComponent implements OnInit, AfterViewInit, OnDestro
       const single = this.state.completedImages()[0];
       if (single) {
         this.state.downloadItemResult(single.id);
+        this.feedbackCtx?.triggerSuccessEvent('image_download_success');
       }
     } else {
       this.state.downloadAllCompletedZip();
+      this.feedbackCtx?.triggerSuccessEvent('image_download_success');
     }
   }
 

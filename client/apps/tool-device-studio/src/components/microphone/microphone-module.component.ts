@@ -13,7 +13,7 @@ import {
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
-import { TsIconComponent } from '@acklet/tool-shell';
+import { TsIconComponent, TsErrorReportLinkComponent } from '@acklet/tool-shell';
 import { MicrophoneService } from '../../services/microphone.service';
 import { DeviceStudioStateService, resetDeviceStudioScroll } from '../../services/device-studio-state.service';
 import { DeviceModuleHeaderComponent } from '../shared/module-header.component';
@@ -23,7 +23,7 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
 @Component({
   selector: 'app-microphone-module',
   standalone: true,
-  imports: [CommonModule, TsIconComponent, DeviceModuleHeaderComponent, AckletDropdownComponent, TechnicalDetailsComponent],
+  imports: [CommonModule, TsIconComponent, TsErrorReportLinkComponent, DeviceModuleHeaderComponent, AckletDropdownComponent, TechnicalDetailsComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="mic-module-root">
@@ -167,6 +167,7 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
                       <div class="error-content">
                         <strong class="error-title">Microphone Access Notice</strong>
                         <p class="error-msg">{{ metrics().errorMessage }}</p>
+                        <ts-error-report-link errorCode="MICROPHONE_DENIED" />
                       </div>
                     </div>
                   }

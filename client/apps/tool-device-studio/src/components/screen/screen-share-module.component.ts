@@ -12,7 +12,7 @@ import {
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
-import { TsIconComponent } from '@acklet/tool-shell';
+import { TsIconComponent, TsErrorReportLinkComponent } from '@acklet/tool-shell';
 import { ScreenShareService } from '../../services/screen-share.service';
 import { DeviceStudioStateService, resetDeviceStudioScroll } from '../../services/device-studio-state.service';
 import { DeviceModuleHeaderComponent } from '../shared/module-header.component';
@@ -21,7 +21,7 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
 @Component({
   selector: 'app-screen-share-module',
   standalone: true,
-  imports: [CommonModule, TsIconComponent, DeviceModuleHeaderComponent, TechnicalDetailsComponent],
+  imports: [CommonModule, TsIconComponent, TsErrorReportLinkComponent, DeviceModuleHeaderComponent, TechnicalDetailsComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="screen-module-root">
@@ -164,6 +164,7 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
                     <div class="error-banner">
                       <ts-icon name="circle-alert" [size]="16" />
                       <span>{{ metrics().errorMessage }}</span>
+                      <ts-error-report-link errorCode="SCREEN_SHARE_DENIED" />
                     </div>
                   }
 

@@ -19,6 +19,7 @@ import { CloudGoogleDriveService } from '../../../services/cloud-google-drive.se
 import { CloudOneDriveService } from '../../../services/cloud-onedrive.service';
 import { CloudClipboardService } from '../../../services/cloud-clipboard.service';
 import { TsDropboxButtonComponent } from '../../cloud/ts-dropbox-button.component';
+import { ToolI18nService } from '../../../services/tool-i18n.service';
 
 @Component({
   selector: 'ts-file-dropzone',
@@ -45,7 +46,7 @@ import { TsDropboxButtonComponent } from '../../cloud/ts-dropbox-button.componen
       [class.is-disabled]="disabled()"
       role="button"
       [attr.tabindex]="disabled() ? -1 : 0"
-      [attr.aria-label]="ariaLabel()"
+      [attr.aria-label]="resolvedAriaLabel()"
       [attr.aria-disabled]="disabled()"
       (dragover)="onDragOver($event)"
       (dragleave)="onDragLeave($event)"
@@ -59,9 +60,9 @@ import { TsDropboxButtonComponent } from '../../cloud/ts-dropbox-button.componen
       </div>
 
       <div class="ts-dropzone-copy">
-        <h3 class="ts-dropzone-heading">{{ heading() }}</h3>
-        @if (subtext()) {
-          <p class="ts-dropzone-subtext">{{ subtext() }}</p>
+        <h3 class="ts-dropzone-heading">{{ resolvedHeading() }}</h3>
+        @if (resolvedSubtext()) {
+          <p class="ts-dropzone-subtext">{{ resolvedSubtext() }}</p>
         }
       </div>
 
@@ -74,13 +75,13 @@ import { TsDropboxButtonComponent } from '../../cloud/ts-dropbox-button.componen
           (click)="$event.stopPropagation(); openPicker()"
         >
           <ts-icon name="upload" [size]="16" />
-          <span>{{ buttonLabel() }}</span>
+          <span>{{ resolvedButtonLabel() }}</span>
         </button>
 
         @if (cloudDropbox?.isConfigured()) {
           <ts-dropbox-button
             mode="import"
-            label="Import from Dropbox"
+            [label]="i18n.t('shell.cloud.importFromDropbox')"
             [acceptExtensions]="dropboxExtensions()"
             [multiple]="multiple()"
             [disabled]="disabled()"
@@ -92,7 +93,7 @@ import { TsDropboxButtonComponent } from '../../cloud/ts-dropbox-button.componen
           <ts-cloud-button
             provider="google"
             mode="import"
-            label="Google Drive"
+            [label]="i18n.t('shell.cloud.googleDrive')"
             [acceptExtensions]="dropboxExtensions()"
             [multiple]="multiple()"
             [disabled]="disabled()"
@@ -104,7 +105,7 @@ import { TsDropboxButtonComponent } from '../../cloud/ts-dropbox-button.componen
           <ts-cloud-button
             provider="onedrive"
             mode="import"
-            label="OneDrive"
+            [label]="i18n.t('shell.cloud.oneDrive')"
             [acceptExtensions]="dropboxExtensions()"
             [multiple]="multiple()"
             [disabled]="disabled()"
@@ -125,7 +126,7 @@ import { TsDropboxButtonComponent } from '../../cloud/ts-dropbox-button.componen
           (focusout)="clipboardHovered.set(false)"
         >
           <app-tool-mapped-icon toolId="clipboard" [size]="16" [active]="clipboardHovered()" />
-          <span>Clipboard</span>
+          <span>{{ i18n.t('shell.dropzone.clipboard') }}</span>
         </button>
       </div>
 
@@ -336,15 +337,36 @@ export class TsFileDropzoneComponent {
   readonly fileInput = viewChild<ElementRef<HTMLInputElement>>('fileInput');
   readonly isDragOver = signal<boolean>(false);
   readonly clipboardHovered = signal<boolean>(false);
+  readonly i18n = inject(ToolI18nService);
   readonly cloudDropbox = inject(CloudDropboxService, { optional: true });
   readonly cloudGoogleDrive = inject(CloudGoogleDriveService, { optional: true });
   readonly cloudOneDrive = inject(CloudOneDriveService, { optional: true });
   readonly cloudClipboard = inject(CloudClipboardService, { optional: true });
 
+  resolvedHeading(): string {
+    const raw = this.heading();
+    return raw === 'Drop PDF here' ? this.i18n.t('shell.dropzone.dropPdfHeading') : raw;
+  }
+
+  resolvedSubtext(): string {
+    const raw = this.subtext();
+    return raw === 'Or choose a file from your device' ? this.i18n.t('shell.dropzone.deviceSubtext') : raw;
+  }
+
+  resolvedButtonLabel(): string {
+    const raw = this.buttonLabel();
+    return raw === 'Select PDF' ? this.i18n.t('shell.dropzone.selectPdf') : raw;
+  }
+
+  resolvedAriaLabel(): string {
+    const raw = this.ariaLabel();
+    return raw === 'Drop PDF files here or press Enter to browse' ? this.i18n.t('shell.dropzone.dropPdfAria') : raw;
+  }
+
   async openClipboardImport(): Promise<void> {
     if (this.disabled() || !this.cloudClipboard) return;
     const files = await this.cloudClipboard.openImportPicker({
-      title: 'Import from Clipboard',
+      title: this.i18n.t('shell.dropzone.importFromClipboard'),
       acceptExtensions: this.dropboxExtensions(),
       multiple: this.multiple()
     });

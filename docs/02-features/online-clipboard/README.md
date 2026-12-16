@@ -3,7 +3,7 @@ title: "Online Clipboard"
 type: feature
 status: done
 created: 2026-10-20
-last_updated: 2026-12-12
+last_updated: 2026-12-16
 owner: "acklet-tools"
 related:
   - "[[00-index/features-moc]]"
@@ -89,6 +89,7 @@ tags:
 - `2026-10-20` — Completed Phase 1 implementation: E2EE (`AES-GCM-256`), 5 MB resumable chunked uploads, CAS storage with selective GZIP, `ZipBuilder` folder zipping, `BroadcastChannel` + SSE sync, optimistic locking (409), atomic rename with ditto-copy, `50 MB` text payload ceiling, `Paste` button & `window:paste`, and 14 unit/integration test suites.
 - `2026-12-09` — Migrated hub to Master Template, consolidated unique UI/payload notes from `08-archive/tools/online-clipboard/root-online-clipboard.md`, fixed `3-Reference/links.md`, and linked [[04-decisions/ADR-002-retire-airvault-to-online-clipboard]].
 - `2026-12-12` — Implemented **Clipboard Import & Export Manager** (`ClipboardManagerModalComponent`, `DeviceClipboardReaderService`, `clipboard-manager.models.ts`), migration `V63__clipboard_ownership_and_transfer.sql` (`owner_user_id`, `owner_display_name`, `title`, `visibility`, indexes), backend metadata/search/ownership/transfer/ZIP endpoints (`/api/v1/clipboard/shares/search`, `/metadata`, `/settings`, `/import`, `/export`, `/zip`) with CAS reuse, hashed PIN verification, `PUBLIC_CODE` vs `PRIVATE` owner isolation, on-demand-only Remote Search & Recent Clipboards (zero prefetch), explicit Device Clipboard interaction & PNG export conversion, and explicit conflict handling (`SKIP`/`APPEND`/`REPLACE` text, `SKIP`/`RENAME` files).
+- `2026-12-16` — Wired full 26-language runtime i18n across `ClipboardComponent`, `ClipboardManagerModalComponent`, `buildLocalizedClipboardCopy` (`clipboard.copy.ts`), `DeviceClipboardReaderService`, `Intl.RelativeTimeFormat` timestamps (`getRelativeTimeString`), and localized item category labels while preserving user-generated `shareCode`, `sharedText`, and `originalName` verbatim (`clipboard-i18n.spec.ts`).
 
 ## 5. What Remains
 - Phase 2 capabilities remain on hold awaiting Phase 1 production feedback ([[02-features/online-clipboard/1-Progress/phase-2-progress]]).
@@ -106,5 +107,6 @@ tags:
 
 | date | change | requirement or reason | files affected | how to revert |
 |---|---|---|---|---|
+| 2026-12-16 | Wired 26-language runtime `ToolI18nService` localization (`buildLocalizedClipboardCopy`, `clipboard.*`, `Intl.RelativeTimeFormat`, `DeviceClipboardReaderService` errors) while keeping `shareCode`/`sharedText`/filenames untranslated; added `clipboard-i18n.spec.ts` ([[03-modules/i18n-system]]) | Translate Online Clipboard toolbar, tabs, modals, manager, and error messages dynamically across all 26 locales without altering UGC or active session state | `client/apps/tool-online-clipboard/src/{clipboard.copy.ts,clipboard.component.*,components/clipboard-manager-modal/*,services/device-clipboard-reader.service.ts,clipboard-i18n.spec.ts}`, `client/public/assets/i18n/*.json` | Revert `ToolI18nService` bindings in `clipboard.copy.ts`, `clipboard.component.*`, `clipboard-manager-modal`, and `device-clipboard-reader.service.ts` |
 | 2026-12-12 | Added **Clipboard Import & Export Manager**, ownership/visibility settings, on-demand search & static recent clipboards, explicit device clipboard reader/writer, server CAS transfer & ZIP export (`V63`), and full unit/integration specs | Deliver end-to-end Clipboard Import & Export workflows without duplicating core E2EE/CAS/sync infrastructure | `V63__clipboard_ownership_and_transfer.sql`, `ClipboardController.java`, `ClipboardService.java`, `ClipboardSecurityUtil.java`, `ClipboardManagerModalComponent`, `DeviceClipboardReaderService`, `clipboard-api.service.ts`, `clipboard.component.*`, `ClipboardImportExportAndSecurityTest.java`, `clipboard-manager.spec.ts` | Revert clipboard backend/frontend changes and remove `V63` migration if unused |
 | 2026-12-09 | Converted hub to Master Template; merged `50 MB` text ceiling, Paste button, ditto-copy rename, IndexedDB dual history & `scrollToSection()` notes from archive; added 9-key frontmatter across all 19 files; fixed `3-Reference/links.md`; linked `ADR-002` | Phase 2/3 vault restructuring & archive consolidation | `docs/02-features/online-clipboard/**/*.md` | `git checkout -- docs/02-features/online-clipboard/` |

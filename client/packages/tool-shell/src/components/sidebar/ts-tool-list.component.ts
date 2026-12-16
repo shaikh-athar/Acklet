@@ -4,7 +4,9 @@ import { ToolRegistryItem } from '@acklet/tool-registry';
 import { getToolUrl, getToolsHubUrl } from '@acklet/shared';
 import { ToolSidebarService } from '../../services/tool-sidebar.service';
 import { ToolThemeService } from '../../services/tool-theme.service';
+import { ToolI18nService } from '../../services/tool-i18n.service';
 import { TsIconComponent } from '../icon/ts-icon.component';
+import { TsAnimatedIconComponent } from '../icon/ts-animated-icon.component';
 import { TsToolTileComponent } from '../primitive/ts-tool-tile.component';
 import { TsTooltipDirective } from '../primitive/ts-tooltip.directive';
 
@@ -15,15 +17,15 @@ export const RECENT_KEY = 'acklet.tools.recent';
   selector: 'ts-tool-list',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, TsIconComponent, TsToolTileComponent, TsTooltipDirective],
+  imports: [CommonModule, TsIconComponent, TsAnimatedIconComponent, TsToolTileComponent, TsTooltipDirective],
   template: `
-    <nav class="ts-tool-list-container" [class.is-rail]="isRail()" aria-label="Tools navigation">
+    <nav class="ts-tool-list-container" [class.is-rail]="isRail()" [attr.aria-label]="i18n.t('shell.sidebar.toolsNavAria')">
       
       @if (searchQuery().trim()) {
         <!-- Search Results Flat View -->
         <div class="ts-search-results-section">
           <div class="ts-search-results-header">
-            <span>{{ filteredTools().length }} tools found</span>
+            <span>{{ i18n.plural(filteredTools().length, 'shell.sidebar.toolsFound') }}</span>
           </div>
           <ul class="ts-tools-group-items" role="list">
             @for (tool of filteredTools(); track tool.slug) {
@@ -33,9 +35,9 @@ export const RECENT_KEY = 'acklet.tools.recent';
                   class="ts-tool-item" 
                   [class.active]="tool.slug === currentSlug()"
                   [attr.aria-current]="tool.slug === currentSlug() ? 'page' : null"
-                  [tsTooltip]="isRail() ? (tool.category + ' / ' + tool.name) : ''"
+                  [tsTooltip]="isRail() ? (i18n.resolveCategory(tool.category) + ' / ' + i18n.resolveToolName(tool)) : ''"
                   tooltipPosition="right"
-                  [attr.aria-label]="tool.name"
+                  [attr.aria-label]="i18n.resolveToolName(tool)"
                   [style.--row-accent]="getToolAccent(tool)"
                   [style.--row-accent-soft]="getToolAccentSoft(tool)"
                   (click)="onToolSelect()"
@@ -50,14 +52,14 @@ export const RECENT_KEY = 'acklet.tools.recent';
                     <ts-tool-tile
                       [toolId]="tool.slug"
                       [icon]="tool.icon"
-                      [name]="tool.name"
+                      [name]="i18n.resolveToolName(tool)"
                       [size]="20"
                       [flat]="true"
                       [active]="isItemLogoActive('search:' + tool.slug)"
                     />
                   }
                   @if (!isRail()) {
-                    <span class="ts-tool-name">{{ tool.sidebarLabel || tool.name }}</span>
+                    <span class="ts-tool-name">{{ i18n.resolveToolName(tool, true) }}</span>
                     @if (tool.slug === currentSlug()) {
                       <span class="ts-active-dot" aria-hidden="true"></span>
                     }
@@ -74,13 +76,22 @@ export const RECENT_KEY = 'acklet.tools.recent';
             <button 
               type="button" 
               class="ts-group-header-btn ts-special-header-btn"
+              (pointerenter)="setHoveredItem('cat:favorites')"
+              (pointerleave)="clearHoveredItem('cat:favorites')"
+              (focusin)="setFocusedItem('cat:favorites')"
+              (focusout)="clearFocusedItem('cat:favorites')"
               (click)="toggleFavoritesOpen()"
               [attr.aria-expanded]="isFavoritesOpen()"
             >
               <div class="ts-group-header-left">
-                <ts-icon name="star" [size]="18" class="ts-special-cat-icon ts-star-icon" />
-                <span class="ts-group-title">Favorites</span>
-                <span class="ts-count-pill">{{ favoriteTools().length }}</span>
+                <ts-animated-icon
+                  name="star"
+                  [size]="18"
+                  class="ts-special-cat-icon ts-star-icon"
+                  [active]="isItemLogoActive('cat:favorites')"
+                />
+                <span class="ts-group-title">{{ i18n.t('shell.categories.favorites') }}</span>
+                <span class="ts-count-pill">{{ i18n.formatNumber(favoriteTools().length) }}</span>
               </div>
               <ts-icon 
                 name="chevron-right" 
@@ -100,7 +111,7 @@ export const RECENT_KEY = 'acklet.tools.recent';
                       class="ts-tool-item" 
                       [class.active]="fav.slug === currentSlug()"
                       [attr.aria-current]="fav.slug === currentSlug() ? 'page' : null"
-                      [attr.aria-label]="fav.name"
+                      [attr.aria-label]="i18n.resolveToolName(fav)"
                       [style.--row-accent]="getToolAccent(fav)"
                       [style.--row-accent-soft]="getToolAccentSoft(fav)"
                       (click)="onToolSelect()"
@@ -112,12 +123,12 @@ export const RECENT_KEY = 'acklet.tools.recent';
                       <ts-tool-tile
                         [toolId]="fav.slug"
                         [icon]="fav.icon"
-                        [name]="fav.name"
+                        [name]="i18n.resolveToolName(fav)"
                         [size]="20"
                         [flat]="true"
                         [active]="isItemLogoActive('fav:' + fav.slug)"
                       />
-                      <span class="ts-tool-name">{{ fav.sidebarLabel || fav.name }}</span>
+                      <span class="ts-tool-name">{{ i18n.resolveToolName(fav, true) }}</span>
                     </a>
                   </li>
                 }
@@ -132,13 +143,22 @@ export const RECENT_KEY = 'acklet.tools.recent';
             <button 
               type="button" 
               class="ts-group-header-btn ts-special-header-btn"
+              (pointerenter)="setHoveredItem('cat:recent')"
+              (pointerleave)="clearHoveredItem('cat:recent')"
+              (focusin)="setFocusedItem('cat:recent')"
+              (focusout)="clearFocusedItem('cat:recent')"
               (click)="toggleRecentOpen()"
               [attr.aria-expanded]="isRecentOpen()"
             >
               <div class="ts-group-header-left">
-                <ts-icon name="clock" [size]="18" class="ts-special-cat-icon ts-clock-icon" />
-                <span class="ts-group-title">Recent</span>
-                <span class="ts-count-pill">{{ recentTools().length }}</span>
+                <ts-animated-icon
+                  name="clock"
+                  [size]="18"
+                  class="ts-special-cat-icon ts-clock-icon"
+                  [active]="isItemLogoActive('cat:recent')"
+                />
+                <span class="ts-group-title">{{ i18n.t('shell.categories.recent') }}</span>
+                <span class="ts-count-pill">{{ i18n.formatNumber(recentTools().length) }}</span>
               </div>
               <ts-icon 
                 name="chevron-right" 
@@ -158,7 +178,7 @@ export const RECENT_KEY = 'acklet.tools.recent';
                       class="ts-tool-item" 
                       [class.active]="rec.slug === currentSlug()"
                       [attr.aria-current]="rec.slug === currentSlug() ? 'page' : null"
-                      [attr.aria-label]="rec.name"
+                      [attr.aria-label]="i18n.resolveToolName(rec)"
                       [style.--row-accent]="getToolAccent(rec)"
                       [style.--row-accent-soft]="getToolAccentSoft(rec)"
                       (click)="onToolSelect()"
@@ -170,12 +190,12 @@ export const RECENT_KEY = 'acklet.tools.recent';
                       <ts-tool-tile
                         [toolId]="rec.slug"
                         [icon]="rec.icon"
-                        [name]="rec.name"
+                        [name]="i18n.resolveToolName(rec)"
                         [size]="20"
                         [flat]="true"
                         [active]="isItemLogoActive('rec:' + rec.slug)"
                       />
-                      <span class="ts-tool-name">{{ rec.sidebarLabel || rec.name }}</span>
+                      <span class="ts-tool-name">{{ i18n.resolveToolName(rec, true) }}</span>
                     </a>
                   </li>
                 }
@@ -186,7 +206,7 @@ export const RECENT_KEY = 'acklet.tools.recent';
 
         <!-- Section Label: Categories -->
         @if (!isRail()) {
-          <div class="ts-categories-label">Categories</div>
+          <div class="ts-categories-label">{{ i18n.t('shell.sidebar.categoriesHeading') }}</div>
         }
 
         <!-- Category Tree: nav > ul > li (category) > button + ul (sub menu) > li > a (tool) -->
@@ -197,13 +217,22 @@ export const RECENT_KEY = 'acklet.tools.recent';
                 <button 
                   type="button" 
                   class="ts-group-header-btn"
+                  (pointerenter)="setHoveredItem('cat:' + group.category)"
+                  (pointerleave)="clearHoveredItem('cat:' + group.category)"
+                  (focusin)="setFocusedItem('cat:' + group.category)"
+                  (focusout)="clearFocusedItem('cat:' + group.category)"
                   (click)="toggleCategory(group.category)"
                   [attr.aria-expanded]="isCategoryOpen(group.category)"
                   [attr.aria-controls]="'ts-sub-' + group.category"
                 >
                   <div class="ts-group-header-left">
-                    <ts-icon [name]="categoryIcon(group.category)" [size]="20" class="ts-cat-icon" />
-                    <span class="ts-group-title">{{ group.category }}</span>
+                    <ts-animated-icon
+                      [name]="categoryIcon(group.category)"
+                      [size]="19"
+                      class="ts-cat-icon"
+                      [active]="isItemLogoActive('cat:' + group.category)"
+                    />
+                    <span class="ts-group-title">{{ i18n.resolveCategory(group.category) }}</span>
                   </div>
                   <ts-icon 
                     name="chevron-right" 
@@ -224,9 +253,9 @@ export const RECENT_KEY = 'acklet.tools.recent';
                         class="ts-tool-item" 
                         [class.active]="tool.slug === currentSlug()"
                         [attr.aria-current]="tool.slug === currentSlug() ? 'page' : null"
-                        [tsTooltip]="group.category + ' / ' + tool.name"
+                        [tsTooltip]="i18n.resolveCategory(group.category) + ' / ' + i18n.resolveToolName(tool)"
                         tooltipPosition="right"
-                        [attr.aria-label]="tool.name"
+                        [attr.aria-label]="i18n.resolveToolName(tool)"
                         [style.--row-accent]="getToolAccent(tool)"
                         [style.--row-accent-soft]="getToolAccentSoft(tool)"
                         (click)="onToolSelect()"
@@ -238,7 +267,7 @@ export const RECENT_KEY = 'acklet.tools.recent';
                         <ts-tool-tile
                           [toolId]="tool.slug"
                           [icon]="tool.icon"
-                          [name]="tool.name"
+                          [name]="i18n.resolveToolName(tool)"
                           [size]="20"
                           [flat]="true"
                           [active]="isItemLogoActive('rail:' + tool.slug)"
@@ -266,7 +295,7 @@ export const RECENT_KEY = 'acklet.tools.recent';
                             class="ts-tool-item" 
                             [class.active]="isToolActive(tool.slug)"
                             [attr.aria-current]="isToolActive(tool.slug) ? 'page' : null"
-                            [attr.aria-label]="tool.name"
+                            [attr.aria-label]="i18n.resolveToolName(tool)"
                             [style.--row-accent]="getToolAccent(tool)"
                             [style.--row-accent-soft]="getToolAccentSoft(tool)"
                             (click)="onToolSelect()"
@@ -281,13 +310,13 @@ export const RECENT_KEY = 'acklet.tools.recent';
                               <ts-tool-tile
                                 [toolId]="tool.slug"
                                 [icon]="tool.icon"
-                                [name]="tool.name"
+                                [name]="i18n.resolveToolName(tool)"
                                 [size]="20"
                                 [flat]="true"
                                 [active]="isItemLogoActive('cat:' + tool.slug)"
                               />
                             }
-                            <span class="ts-tool-name">{{ tool.sidebarLabel || tool.name }}</span>
+                            <span class="ts-tool-name">{{ i18n.resolveToolName(tool, true) }}</span>
                             @if (isToolActive(tool.slug)) {
                               <span class="ts-active-dot" aria-hidden="true"></span>
                             }
@@ -315,14 +344,14 @@ export const RECENT_KEY = 'acklet.tools.recent';
                                       <ts-tool-tile
                                         [toolId]="tool.slug + sub.path"
                                         [icon]="sub.icon"
-                                        [name]="sub.label"
+                                        [name]="i18n.resolveToolName({ slug: tool.slug + sub.path, name: sub.label })"
                                         [size]="15"
                                         [flat]="true"
                                         [active]="isItemLogoActive('sub:' + tool.slug + sub.path)"
                                         class="ts-sub-icon"
                                       />
                                     }
-                                    <span class="ts-sub-name">{{ sub.label }}</span>
+                                    <span class="ts-sub-name">{{ i18n.resolveToolName({ slug: tool.slug + sub.path, name: sub.label }) }}</span>
                                     @if (isCurrentSubPath(sub.path)) {
                                       <span class="ts-active-dot" aria-hidden="true"></span>
                                     }
@@ -340,7 +369,7 @@ export const RECENT_KEY = 'acklet.tools.recent';
                             class="ts-tool-item ts-view-all-item"
                             (click)="onToolSelect()"
                           >
-                            <span class="ts-view-all-text">View all</span>
+                            <span class="ts-view-all-text">{{ i18n.t('shell.sidebar.viewAll') }}</span>
                           </a>
                         </li>
                       }
@@ -476,8 +505,9 @@ export const RECENT_KEY = 'acklet.tools.recent';
         background: var(--ts-row-hover, rgba(15, 23, 42, 0.05));
         color: var(--text, #09090B);
       }
-      .ts-group-header-btn:hover .ts-cat-icon {
-        color: var(--accent-strong, #111111);
+      .ts-group-header-btn:hover .ts-cat-icon,
+      .ts-group-header-btn:hover .ts-special-cat-icon {
+        color: var(--accent, #2563EB);
       }
       .ts-group-header-btn:hover .ts-chevron-icon {
         opacity: 1;
@@ -854,6 +884,7 @@ export const RECENT_KEY = 'acklet.tools.recent';
 export class TsToolListComponent implements OnInit {
   private readonly sidebarService = inject(ToolSidebarService, { optional: true });
   private readonly themeService = inject(ToolThemeService);
+  readonly i18n = inject(ToolI18nService);
 
   readonly tools = input<ToolRegistryItem[]>([]);
   readonly currentSlug = input<string>('');
@@ -977,16 +1008,21 @@ export class TsToolListComponent implements OnInit {
   }
 
   categoryIcon(category: string): string {
-    const norm = (category || '').toLowerCase();
+    const norm = (category || '').trim().toLowerCase();
     if (norm === 'utilities') return 'boxes';
     if (norm === 'developer') return 'terminal';
-    if (norm === 'formatters') return 'file-code';
-    if (norm === 'security') return 'shield';
+    if (norm === 'formatters') return 'code';
+    if (norm === 'security') return 'shield-check';
     if (norm === 'media') return 'image';
-    if (norm === 'calculators') return 'sliders';
+    if (norm === 'images') return 'crop';
+    if (norm === 'design') return 'palette';
+    if (norm === 'diagnostics') return 'gauge';
+    if (norm === 'converters') return 'refresh-cw';
+    if (norm === 'documents') return 'file-text';
+    if (norm === 'calculators') return 'sliders-horizontal';
     if (norm === 'ai') return 'sparkles';
     if (norm === 'links/web' || norm === 'links' || norm === 'web') return 'link';
-    return 'layers';
+    return 'activity';
   }
 
   encodeCategory(category: string): string {
@@ -1054,11 +1090,21 @@ export class TsToolListComponent implements OnInit {
   readonly filteredTools = computed(() => {
     const q = this.searchQuery().toLowerCase().trim();
     if (!q) return this.tools();
-    return this.tools().filter(t =>
-      t.name.toLowerCase().includes(q) ||
-      t.category.toLowerCase().includes(q) ||
-      (t.shortDescription && t.shortDescription.toLowerCase().includes(q))
-    );
+    return this.tools().filter(t => {
+      const localName = this.i18n.resolveToolName(t, true).toLowerCase();
+      const fullLocalName = this.i18n.resolveToolName(t).toLowerCase();
+      const localCat = this.i18n.resolveCategory(t.category).toLowerCase();
+      const localDesc = this.i18n.resolveToolText(t.slug, 'shortDescription', t.shortDescription || '').toLowerCase();
+      return (
+        t.name.toLowerCase().includes(q) ||
+        t.category.toLowerCase().includes(q) ||
+        (t.shortDescription && t.shortDescription.toLowerCase().includes(q)) ||
+        localName.includes(q) ||
+        fullLocalName.includes(q) ||
+        localCat.includes(q) ||
+        localDesc.includes(q)
+      );
+    });
   });
 
   readonly groupedCategories = computed(() => {

@@ -1,0 +1,2438 @@
+{
+  "shell": {
+    "nav": {
+      "tool": "الأداة",
+      "about": "حول",
+      "howToUse": "طريقة الاستخدام",
+      "faq": "الأسئلة الشائعة",
+      "related": "ذات صلة",
+      "signIn": "تسجيل الدخول",
+      "menu": "القائمة",
+      "toolsSuffix": "الأدوات"
+    },
+    "drawer": {
+      "saveTool": "حفظ",
+      "saved": "محفوظة",
+      "savedOnDevice": "محفوظة على هذا الجهاز",
+      "manage": "إدارة ({{count}})",
+      "savedToolsTitle": "الأدوات المحفوظة",
+      "savedToolsDesc": "الأدوات المحفوظة على هذا الجهاز",
+      "shareTitle": "مشاركة",
+      "shareDesc": "نسخ الرابط أو رمز QR أو المشاركة",
+      "languagesTitle": "اللغات",
+      "languagesDesc": "تغيير لغة الواجهة",
+      "feedbackTitle": "الملاحظات",
+      "feedbackDescTool": "إرسال رأيك خطوة بخطوة",
+      "feedbackDescApp": "إرسال ملاحظات حول Acklet",
+      "getHelpTitle": "المساعدة",
+      "getHelpDesc": "الاختصارات والخصوصية والدعم",
+      "allToolsTitle": "كل الأدوات",
+      "allToolsDesc": "استعراض دليل Acklet الكامل",
+      "openCue": "فتح",
+      "back": "رجوع",
+      "active": "نشط",
+      "quickJump": "انتقال سريع",
+      "moreTools": "المزيد من الأدوات",
+      "openPortal": "فتح Acklet",
+      "savedEmptyTitle": "لا توجد أدوات محفوظة بعد",
+      "savedEmptyCopy": "احفظ أدواتك المفضلة للوصول السريع.",
+      "savedToggleRemove": "إزالة الأداة الحالية من المحفوظات",
+      "savedToggleAdd": "حفظ الأداة الحالية",
+      "shortcutClose": "إغلاق القائمة",
+      "ackletToolsFallback": "أدوات Acklet"
+    },
+    "share": {
+      "title": "مشاركة الأداة",
+      "subtitle": "انسخ الرابط المباشر أو شاركه من جهازك أو امسح رمز QR.",
+      "currentLinkLabel": "الرابط الحالي",
+      "copyLink": "نسخ الرابط",
+      "copiedConfirm": "تم النسخ!",
+      "nativeShare": "مشاركة عبر الجهاز",
+      "qrTitle": "مسح رمز QR",
+      "qrSubtitle": "افتح هذا الرابط على هاتفك أو جهازك اللوحي.",
+      "qrGenerating": "جارٍ إنشاء الرمز...",
+      "copiedShort": "تم النسخ"
+    },
+    "helpful": {
+      "prompt": "هل كانت هذه الأداة مفيدة؟",
+      "yes": "نعم",
+      "no": "لا",
+      "thanks": "شكراً على تقييمك",
+      "tellUsMore": "أخبرنا المزيد",
+      "yesAria": "نعم، كانت الأداة مفيدة",
+      "noAria": "لا، لم تكن مفيدة"
+    },
+    "toast": {
+      "prompt": "هل سار الأمر بشكل جيد؟",
+      "yes": "نعم",
+      "no": "لا",
+      "thanks": "شكراً لملاحظتك",
+      "yesAria": "نعم، عمل بشكل جيد",
+      "noAria": "لا، واجهت مشكلة",
+      "dismissAria": "إغلاق التنبيه",
+      "closeAria": "إغلاق الإشعار"
+    },
+    "errorReport": {
+      "label": "الإبلاغ عن مشكلة"
+    },
+    "feedback": {
+      "toolFeedbackSubtitle": "ملاحظات الأداة",
+      "platformFeedbackSubtitle": "ملاحظات المنصة",
+      "stepProgress": "السؤال {{current}} من نحو {{total}}",
+      "reviewProgress": "مراجعة وإرسال",
+      "back": "السابق",
+      "continue": "متابعة",
+      "skip": "تخطي",
+      "submit": "إرسال الملاحظات",
+      "submitting": "جارٍ الإرسال...",
+      "retry": "إعادة المحاولة",
+      "cancel": "إلغاء",
+      "close": "إغلاق",
+      "edit": "تعديل",
+      "startFresh": "البدء من جديد",
+      "resumedNote": "تمت متابعة إجاباتك المحفوظة.",
+      "anonymousNote": "ملاحظاتك مجهولة الهوية ما لم تُضف بريدك الإلكتروني.",
+      "privacyNotice": "نحتفظ برسالتك لتحسين Acklet. لا تُدرج بيانات شخصية.",
+      "emailLabel": "البريد الإلكتروني (اختياري)",
+      "emailPlaceholder": "you@example.com",
+      "emailHelper": "فقط إذا أردت رداً.",
+      "charsCount": "{{count}} / {{max}}",
+      "q_rating": "كيف تقيّم تجربتك؟",
+      "q_ratingHint": "اختر تقييماً للمتابعة أو اضغط تخطي.",
+      "q_wrong": "ما الذي لم يعمل كما ينبغي؟",
+      "q_liked": "ما أكثر ما أعجبك؟",
+      "q_topic": "ما نوع الملاحظة التي تود مشاركتها؟",
+      "q_bug_action": "ماذا كنت تفعل عندما حدث ذلك؟",
+      "q_bug_actionPlaceholder": "مثال: تحديث صندوق الوارد أو نسخ رمز التحقق...",
+      "q_bug_env": "أي متصفح أو جهاز تستخدم؟",
+      "q_feature_idea": "ما الميزة التي ستساعدك أكثر؟",
+      "q_feature_ideaPlaceholder": "صف الميزة التي تتمنى وجودها...",
+      "q_details": "هل تود إضافة أي تفاصيل؟ (اختياري)",
+      "q_detailsPlaceholderTool": "ما الذي كنت تحاول القيام به؟",
+      "q_detailsPlaceholderApp": "أخبرنا برأيك حول Acklet.",
+      "q_evidence": "هل لديك لقطة شاشة أو ملف يوضح المشكلة؟ (اختياري)",
+      "chooseFile": "اختيار ملف",
+      "uploadFile": "رفع المرفق",
+      "uploadingFile": "جارٍ الرفع...",
+      "evidenceUploaded": "تم الرفع وسيُرفق مع رسالتك.",
+      "evidencePending": "تم الاختيار محلياً — اضغط رفع المرفق أو تخطي.",
+      "removeFile": "إزالة الملف",
+      "evidenceInvalidType": "تنسيق غير مدعوم. اختر PNG أو JPG أو WEBP أو PDF.",
+      "evidenceTooLarge": "حجم الملف يتجاوز حد 5 ميجابايت.",
+      "evidenceUploadFailed": "تعذر رفع الملف. أعد المحاولة أو تخطَّ هذه الخطوة.",
+      "q_email": "هل تريد رداً؟ (اختياري)",
+      "q_review": "مراجعة إجاباتك",
+      "q_reviewEmpty": "لم تُضف تفاصيل بعد — يمكنك الرجوع أو الإرسال.",
+      "thankYouTitle": "شكراً لك!",
+      "thankYouBody": "تم إرسال ملاحظاتك بنجاح.",
+      "summaryRating": "التقييم",
+      "summaryFocus": "الموضوع",
+      "summaryQuestionsAnswered": "الأسئلة المجابة",
+      "summaryEvidence": "المرفق",
+      "yesValue": "نعم",
+      "noValue": "لا يوجد",
+      "starsLabel": "{{count}} من 5 نجوم",
+      "microRatingHigh": "يسعدنا أن الأداة تعمل معك بشكل رائع.",
+      "microRatingLow": "شكراً لإبلاغنا — دعنا نحدد المشكلة بدقة.",
+      "microRatingMid": "حسناً — تفصيل بسيط يساعد كثيراً.",
+      "microWrong": "شكراً — هذا يساعدنا على إصلاحها أولاً.",
+      "microLiked": "نقدّر ذلك! بقيت خطوة أو خطوتان سريعتان.",
+      "microSaved": "تم الحفظ. شارفنا على الانتهاء.",
+      "validationRatingOrSkip": "اختر تقييماً بالنجوم أو اضغط تخطي.",
+      "validationChoice": "اختر أحد الخيارات أو اضغط تخطي.",
+      "validationEmail": "أدخل بريداً إلكترونياً صحيحاً أو اتركه فارغاً.",
+      "submitFailed": "تعذر الإرسال الآن. إجاباتك محفوظة لإعادة المحاولة.",
+      "rateLimited": "أرسلت عدة ملاحظات مؤخراً. يرجى المحاولة لاحقاً.",
+      "opt_slow": "بطيء",
+      "opt_confusing": "مربك",
+      "opt_bug": "خطأ برمجي",
+      "opt_missingFeature": "ميزة ناقصة",
+      "opt_other": "أخرى",
+      "opt_fastSimple": "سريع وبسيط",
+      "opt_cleanDesign": "تصميم مرتب",
+      "opt_accurate": "نتائج دقيقة",
+      "opt_privacyFirst": "الخصوصية أولاً",
+      "opt_worksWell": "يعمل جيداً",
+      "opt_bugOrError": "خطأ أو عطل",
+      "opt_featureRequest": "طلب ميزة",
+      "opt_unclear": "تعليمات غير واضحة",
+      "opt_somethingWorksWell": "شيء يعمل بشكل جيد",
+      "opt_somethingNotWorking": "شيء لا يعمل",
+      "opt_suggestionAcklet": "اقتراح لـ Acklet",
+      "env_chromeDesktop": "Chrome (سطح المكتب)",
+      "env_safari": "Safari (Mac / iPhone)",
+      "env_firefox": "Firefox",
+      "env_mobileAndroid": "متصفح Android",
+      "env_other": "متصفح أو جهاز آخر"
+    },
+    "topbar": {
+      "hubLabel": "مركز أدوات Acklet",
+      "sectionsAria": "أقسام الأداة",
+      "parentToolAria": "الأداة الرئيسية: {{name}}",
+      "subToolAria": "الأداة الفرعية الحالية: {{name}}",
+      "signInTitle": "سجّل الدخول أو انضم إلى Acklet",
+      "getStarted": "ابدأ الآن"
+    },
+    "theme": {
+      "switchToLight": "التبديل إلى المظهر الفاتح",
+      "switchToDark": "التبديل إلى المظهر الداكن",
+      "toggleTitle": "تبديل المظهر"
+    },
+    "profile": {
+      "accountMenuAria": "قائمة الحساب لـ {{name}}",
+      "profileInfo": "معلومات الملف الشخصي",
+      "savedTools": "الأدوات المحفوظة",
+      "signOut": "تسجيل الخروج",
+      "signingOut": "جارٍ تسجيل الخروج…",
+      "closeProfileAria": "إغلاق معلومات الملف الشخصي",
+      "dismissNoticeAria": "إغلاق إشعار تسجيل الدخول",
+      "nameLabel": "الاسم",
+      "emailLabel": "البريد الإلكتروني",
+      "providerLabel": "مزود تسجيل الدخول",
+      "createdLabel": "تاريخ إنشاء الحساب",
+      "closeBtn": "إغلاق",
+      "accountFallback": "الحساب"
+    },
+    "categories": {
+      "all": "الكل",
+      "design": "التصميم",
+      "developer": "المطورون",
+      "diagnostics": "التشخيص",
+      "favorites": "المفضلة",
+      "recent": "الأخيرة",
+      "security": "الأمان",
+      "studios": "الاستوديوهات",
+      "utilities": "أدوات مساعدة",
+      "documents": "المستندات",
+      "converters": "المحولات",
+      "formatters": "المنسقات",
+      "media": "الوسائط",
+      "images": "الصور",
+      "linksWeb": "الروابط والويب",
+      "actions": "الإجراءات",
+      "navigation": "التنقل",
+      "operations": "العمليات"
+    },
+    "hub": {
+      "chooseMatchingTask": "اختر المهمة المطابقة:",
+      "clearSearch": "مسح البحث",
+      "directTask": "مهمة مباشرة:",
+      "emptyCategoryDesc": "لا توجد أدوات متاحة في هذه الفئة.",
+      "emptyFavDesc": "اضغط على النجمة في أي أداة لحفظها هنا للوصول السريع.",
+      "emptyFavTitle": "لا توجد مفضلات بعد",
+      "emptyRecentDesc": "ستظهر هنا الأدوات التي تفتحها.",
+      "emptyRecentTitle": "لا توجد أدوات مستخدمة مؤخراً",
+      "emptySearchQueryDesc": "لا توجد أدوات تطابق \"{{query}}\". جرب كلمة بحث أخرى.",
+      "emptySearchTitle": "لم يتم العثور على أدوات",
+      "filterToolsAria": "تصفية الأدوات",
+      "heading": "الأدوات",
+      "matchingOperationsAria": "العمليات المطابقة",
+      "removeFavoriteAria": "إزالة {{name}} من المفضلة",
+      "searchAria": "البحث في الأدوات والعمليات",
+      "searchPlaceholder": "البحث في الأدوات",
+      "subheading": "أدوات بسيطة وخاصة للعمل اليومي. دون تسجيل حساب.",
+      "toggleFavoriteTitle": "تبديل المفضلة",
+      "openTool": "فتح الأداة ←",
+      "addFavoriteAria": "إضافة {{name}} إلى المفضلة",
+      "toolCountWord_one": "أداة",
+      "toolCountWord_other": "أدوات"
+    },
+    "a11y": {
+      "skipToContent": "تخطي إلى المحتوى",
+      "edgeHintPrefix": "مرر عند الحافة أو اضغط",
+      "edgeHintSuffix": "للأدوات",
+      "dismissHint": "تجاهل التلميح",
+      "goToTool": "الانتقال إلى {{name}}"
+    },
+    "toolHeader": {
+      "aboutAria": "حول هذه الأداة",
+      "actionsAria": "إجراءات الأداة",
+      "copyLinkAria": "نسخ رابط الأداة",
+      "linkCopiedAria": "تم نسخ الرابط إلى الحافظة",
+      "savedFavTitle": "تم الحفظ في المفضلة",
+      "saveFavTitle": "حفظ الأداة في المفضلة",
+      "shareTitle": "مشاركة الأداة"
+    },
+    "aboutCard": {
+      "readMore": "اقرأ المزيد",
+      "readMoreAria": "اقرأ الوثائق الكاملة والأسئلة الشائعة"
+    },
+    "details": {
+      "aria": "مواصفات وتفاصيل الأداة",
+      "title": "التفاصيل",
+      "category": "الفئة",
+      "price": "السعر",
+      "free": "مجاني",
+      "platform": "المنصة",
+      "webBrowser": "متصفح الويب",
+      "signUp": "التسجيل",
+      "notRequired": "غير مطلوب"
+    },
+    "footer": {
+      "animatedIconsBy": "أيقونات متحركة من",
+      "by": "بواسطة",
+      "iconsBy": "الأيقونات من",
+      "privacy": "الخصوصية",
+      "terms": "الشروط",
+      "contact": "اتصل بنا",
+      "feedback": "الملاحظات"
+    },
+    "sidebar": {
+      "browseAllTools": "تصفح جميع الأدوات",
+      "categoriesHeading": "الفئات",
+      "directoryAria": "دليل التنقل بين الأدوات",
+      "filterPlaceholder": "ابحث عن الأدوات...",
+      "helpTooltip": "المساعدة والدعم",
+      "mobileMenuAria": "قائمة التنقل",
+      "searchTools": "البحث في الأدوات",
+      "toolsNavAria": "تنقل الأدوات",
+      "viewAll": "عرض الكل",
+      "toolsFound_one": "تم العثور على {{count}} أداة",
+      "toolsFound_other": "تم العثور على {{count}} أداة"
+    },
+    "settings": {
+      "title": "الإعدادات",
+      "closeAria": "إغلاق الإعدادات",
+      "done": "تم",
+      "themeLabel": "المظهر",
+      "themeLight": "فاتح",
+      "themeDark": "داكن",
+      "themeSystem": "النظام",
+      "reduceMotion": "تقليل الحركة",
+      "reduceTransparency": "تقليل الشفافية"
+    },
+    "navbar": {
+      "exploreMore": "استكشف المزيد",
+      "exploreMoreAria": "استكشف المزيد من الأدوات",
+      "exploreToolsTitle": "استكشف جميع الأدوات",
+      "openDrawerAria": "فتح درج تنقل الأدوات",
+      "optionsAria": "خيارات الأداة (المشاركة، المظهر، الرئيسية)",
+      "shareTool": "مشاركة الأداة"
+    },
+    "exploreDrawer": {
+      "title": "استكشف جميع الأدوات",
+      "closeAria": "إغلاق درج الاستكشاف",
+      "searchPlaceholder": "ابحث عن الأدوات بالاسم أو الفئة أو الميزة...",
+      "currentBadge": "الحالية",
+      "emptyResults": "لم يتم العثور على أدوات مطابقة لـ \"{{query}}\"",
+      "viewAllOnHub": "عرض جميع الأدوات في المركز ←"
+    },
+    "commandPalette": {
+      "ariaLabel": "لوحة الأوامر",
+      "placeholder": "ابحث عن الأدوات والخدمات والإجراءات...",
+      "searchAria": "ابحث عن الأدوات والإجراءات",
+      "emptyResults": "لم يتم العثور على أدوات أو إجراءات لـ \"{{query}}\"",
+      "shortcutNavigate": "تنقل",
+      "shortcutSelect": "اختيار",
+      "actionThemeTitle": "تبديل المظهر",
+      "actionThemeDesc": "التبديل بين الوضع الفاتح والداكن",
+      "actionSidebarTitle": "تبديل الشريط الجانبي",
+      "actionSidebarDesc": "توسيع أو طي الشريط الجانبي لدليل الأدوات",
+      "navHubTitle": "الانتقال إلى مركز الأدوات",
+      "navHubDesc": "تصفح جميع الأدوات والإضافات المتاحة",
+      "navPortalTitle": "العودة إلى بوابة Acklet",
+      "navPortalDesc": "فتح بوابة Acklet الرئيسية في علامة تبويب جديدة",
+      "resultsCount_one": "{{count}} نتيجة",
+      "resultsCount_other": "{{count}} نتائج"
+    },
+    "workspace": {
+      "defaultTitle": "الملفات المطلوب معالجتها",
+      "configAria": "إعداد الأداة",
+      "filesQueueAria": "قائمة انتظار الملفات",
+      "addFiles": "إضافة ملفات",
+      "addMoreTitle": "إضافة المزيد من الملفات إلى الدفعة",
+      "clear": "مسح",
+      "clearAllTitle": "مسح جميع الملفات",
+      "more": "المزيد",
+      "moreActions": "المزيد من الإجراءات",
+      "selectAll": "تحديد الكل",
+      "resetAll": "إعادة تعيين الكل"
+    },
+    "fileCard": {
+      "clickToRename": "انقر لإعادة تسمية الملف",
+      "failed": "فشل",
+      "options": "الخيارات",
+      "previewTitle": "معاينة {{name}}",
+      "removeFile": "إزالة الملف",
+      "renameFile": "إعادة تسمية الملف",
+      "retry": "إعادة المحاولة",
+      "save": "حفظ"
+    },
+    "dropzone": {
+      "dropFilesAria": "إفلات الملفات",
+      "landHere": "أفلت هنا...",
+      "moreUploadOptions": "المزيد من خيارات الرفع",
+      "moreSources": "المزيد من المصادر",
+      "fileSourceOptions": "خيارات مصدر الملف",
+      "comingSoon": "قريباً",
+      "privacyBadge": "تتم معالجة الملفات في متصفحك",
+      "selectFiles": "اختيار الملفات",
+      "dropPdfsOverlay": "أفلت ملفات PDF هنا",
+      "popularConversions": "التحويلات الشائعة",
+      "popularOptionsAria": "الخيارات الشائعة",
+      "thisDevice": "هذا الجهاز",
+      "uploadFromDeviceAria": "الرفع من هذا الجهاز",
+      "chooseFromDevice": "اختر ملفات من هذا الجهاز",
+      "clipboard": "الحافظة",
+      "importFromClipboard": "الاستيراد من الحافظة",
+      "importClipboardTooltip": "الاستيراد من حافظة Acklet أو حافظة الجهاز",
+      "dropPdfHeading": "أفلت ملف PDF هنا",
+      "deviceSubtext": "أو اختر ملفاً من جهازك",
+      "selectPdf": "اختيار PDF",
+      "dropPdfAria": "أفلت ملفات PDF هنا أو اضغط على Enter للتصفح"
+    },
+    "cloud": {
+      "dropbox": "Dropbox",
+      "googleDrive": "Google Drive",
+      "microsoftOneDrive": "Microsoft OneDrive",
+      "oneDrive": "OneDrive",
+      "addFromDropboxAria": "الإضافة من Dropbox",
+      "addFromGoogleDriveAria": "الإضافة من Google Drive",
+      "addFromOneDriveAria": "الإضافة من Microsoft OneDrive",
+      "importFromDropbox": "استيراد ملفات من Dropbox",
+      "importFromGoogleDrive": "استيراد ملفات من Google Drive",
+      "importFromOneDrive": "استيراد ملفات من Microsoft OneDrive",
+      "importFromProvider": "الاستيراد من {{provider}}",
+      "saveToProvider": "الحفظ في {{provider}}",
+      "exportDestination": "وجهة التصدير",
+      "selectFiles": "اختيار الملفات",
+      "closePickerAria": "إغلاق منتقي {{provider}}",
+      "tryAgain": "حاول مجدداً",
+      "oneDriveSetupTitle": "مطلوب إعداد Microsoft OneDrive",
+      "oneDriveSetupCopy": "تكامل OneDrive معزول ويبقى معطلاً حتى يتم إعداد ONEDRIVE_CLIENT_ID و ONEDRIVE_CLIENT_SECRET على الخادم.",
+      "connectDropboxTitle": "ربط Dropbox",
+      "connectDropboxCopy": "سجّل الدخول بحساب Dropbox لاستيراد الملفات أو حفظ الصادرات مباشرة.",
+      "dropboxSetupRequired": "مطلوب إعداد Dropbox",
+      "connectOneDriveTitle": "ربط Microsoft OneDrive",
+      "connectOneDriveCopy": "صرّح لحساب Microsoft باستخدام أقل أذونات مطلوبة لـ OneDrive.",
+      "connectOneDriveBtn": "ربط OneDrive",
+      "connectGoogleTitle": "ربط Google Drive",
+      "connectGoogleCopy": "صرّح لحساب Google لفتح منتقي Google أو حفظ الصادرات (وصول drive.file فقط).",
+      "connectGoogleBtn": "ربط حساب Google",
+      "googleSetupRequired": "مطلوب إعداد Google Drive",
+      "savedToProvider": "تم الحفظ في {{provider}}",
+      "openInProvider": "الفتح في {{provider}}",
+      "done": "تم",
+      "chooseAccount": "اختر حساب {{provider}}",
+      "addAccount": "+ إضافة حساب",
+      "expired": "منتهي الصلاحية",
+      "reconnectRequired": "مطلوب إعادة الربط",
+      "reconnect": "إعادة الربط",
+      "reconnectDropbox": "إعادة ربط Dropbox",
+      "reconnectOneDrive": "إعادة ربط OneDrive",
+      "reconnectGoogle": "إعادة ربط Google",
+      "removeAccount": "إزالة {{email}}",
+      "importingSelected": "جارٍ استيراد الملفات المحددة...",
+      "openingGooglePicker": "جارٍ فتح منتقي Google...",
+      "savingTo": "الحفظ إلى:",
+      "switchAccount": "تبديل الحساب",
+      "destinationFolder": "المجلد الوجهة",
+      "fileName": "اسم الملف",
+      "uploadingFilesNote": "جارٍ رفع {{count}} ملفات إلى {{destination}}",
+      "backParentAria": "العودة إلى المجلد الأصلي",
+      "folderNavAria": "تنقل المجلدات",
+      "searchFilesInAria": "البحث عن ملفات في {{provider}}",
+      "searchPlaceholder": "البحث في {{provider}}...",
+      "filesAndFoldersAria": "ملفات ومجلدات {{provider}}",
+      "loadingFiles": "جارٍ تحميل ملفات {{provider}}...",
+      "noFilesMatch": "لا توجد ملفات تطابق \"{{query}}\".",
+      "noMatchingFiles": "لا توجد ملفات مطابقة في هذا المجلد.",
+      "emptyFolder": "هذا المجلد فارغ.",
+      "folder": "مجلد",
+      "loadingMore": "جارٍ تحميل المزيد...",
+      "loadMoreFiles": "تحميل المزيد من الملفات",
+      "accountStepHint": "اختر حساباً أو أضف حساباً جديداً أو أزل الوصول الحالي",
+      "selectMultipleFilesPrompt": "اختر ملفاً واحداً أو أكثر للاستيراد",
+      "selectSingleFilePrompt": "اختر ملفاً للاستيراد",
+      "destinationLabel": "الوجهة: {{destination}}",
+      "importing": "جارٍ الاستيراد...",
+      "selectCount": "اختيار ({{count}})",
+      "select": "اختيار",
+      "saving": "جارٍ الحفظ...",
+      "saveHere": "الحفظ هنا",
+      "myDrive": "ملفاتي على Drive",
+      "selectedAccountAnnounce": "تم اختيار حساب {{provider}}: {{email}}",
+      "disconnectedAccountAnnounce": "تم فصل حساب {{provider}}",
+      "connectedAnnounce": "تم الاتصال بـ {{provider}}",
+      "filesSelectedPlural_one": "تم تحديد {{count}} ملف",
+      "filesSelectedPlural_other": "تم تحديد {{count}} ملفات"
+    },
+    "clipboardPicker": {
+      "subtitle": "اختر ملفات مطابقة من الحافظة المتصلة أو من جهازك",
+      "closeAria": "إغلاق منتقي الحافظة",
+      "sourcesAria": "مصادر الحافظة",
+      "onlineTab": "الحافظة المتصلة",
+      "recentTab": "المستخدمة مؤخراً",
+      "deviceTab": "حافظة الجهاز",
+      "codePlaceholder": "أدخل معرف الحافظة (مثل 7gkrr)",
+      "opening": "جارٍ الفتح...",
+      "pinRequiredPrefix": "الحافظة",
+      "pinRequiredSuffix": "يتطلب رمز PIN:",
+      "enterPinPlaceholder": "أدخل رمز PIN",
+      "unlock": "فتح القفل",
+      "loadingFiles": "جارٍ تحميل ملفات الحافظة...",
+      "useCode": "استخدام #{{code}}",
+      "refresh": "تحديث",
+      "noMatchingFilesTitle": "لا توجد ملفات مطابقة في #{{code}}",
+      "noMatchingFilesDesc": "ارفع ملفاً مدعوماً في الحافظة المتصلة أو افتح معرفاً آخر أعلاه.",
+      "enterCodeTitle": "أدخل معرف حافظة متصلة لاستيراد الملفات",
+      "enterCodeDesc": "يتم تحميل ملفات حافظتك النشطة تلقائياً عند توفرها.",
+      "noRecentTitle": "لم يتم العثور على حافظات أخيرة",
+      "noRecentDesc": "افتح حافظة متصلة أو أنشئها، أو أدخل رمزاً في علامة التبويب الأولى.",
+      "deviceBannerTitle": "حافظة نظام الجهاز",
+      "deviceBannerDesc": "مزامنة العنصر المنسوخ حالياً على جهازك.",
+      "syncing": "جارٍ المزامنة...",
+      "sync": "مزامنة",
+      "noDeviceItemsTitle": "لا توجد عناصر مطابقة في حافظة الجهاز",
+      "noDeviceItemsDesc": "انسخ ملفاً أو صورة مدعومة على جهازك، ثم انقر على مزامنة.",
+      "notFound": "لم يتم العثور على حافظة لـ \"{{query}}\".",
+      "searchFailed": "تعذر البحث في الحافظات.",
+      "loadFailed": "تعذر تحميل الحافظة.",
+      "downloadFailed": "فشل تنزيل ملفات الحافظة.",
+      "importCount": "استيراد ({{count}})",
+      "selectedCount": "تم تحديد {{count}}",
+      "selectItemPrompt": "اختر عنصراً للاستيراد",
+      "selectFilesPrompt": "اختر ملفاً أو ملفات للاستيراد",
+      "itemsPlural_one": "{{count}} عنصر",
+      "itemsPlural_other": "{{count}} عناصر"
+    }
+  },
+  "aboutPanel": {
+    "overview": "نظرة عامة",
+    "keyFeatures": "المميزات الرئيسية",
+    "howToUse": "طريقة الاستخدام",
+    "howItWorks": "كيف يعمل",
+    "howToSubtitle": "اتبع هذه الخطوات السريعة للبدء فوراً.",
+    "faqHeading": "الأسئلة الشائعة",
+    "relatedTools": "أدوات ذات صلة",
+    "relatedSubtitle": "اكتشف أدوات مكملة.",
+    "aboutTool": "حول {{name}}"
+  },
+  "tempEmail": {
+    "seo": {
+      "title": "بريد إلكتروني مؤقت وصندوق وارد فوري | Acklet",
+      "description": "أنشئ عناوين بريد مؤقتة مجانية. استلم الرسائل فوراً، استخرج رموز التحقق OTP تلقائياً، وامنع التتبع."
+    },
+    "header": {
+      "regionAria": "إدارة البريد الإلكتروني المؤقت",
+      "yourAddress": "عنوانك المؤقت:",
+      "expiresIn": "ينتهي خلال {{duration}}",
+      "expired": "انتهت صلاحية الصندوق",
+      "extend": "تمديد",
+      "extendTitle": "تمديد الصلاحية 24 ساعة",
+      "new": "جديد",
+      "newTitle": "إنشاء عنوان مؤقت جديد",
+      "generating": "جارٍ إنشاء عنوان مؤقت...",
+      "noActiveAddress": "لا يوجد عنوان نشط",
+      "copy": "نسخ",
+      "copied": "تم النسخ!",
+      "copyTitle": "انسخ العنوان",
+      "activeInboxes": "الصناديق النشطة ({{count}}/5)",
+      "activeBadge": "نشط",
+      "inboxDefaultLabel": "صندوق {{index}}",
+      "newRandom": "عشوائي جديد",
+      "customAddress": "عنوان مخصص",
+      "wipeAll": "مسح الكل (إعادة ضبط الخصوصية)",
+      "refresh": "تحديث",
+      "refreshTitle": "التحقق من الرسائل الجديدة",
+      "custom": "مخصص",
+      "customTitle": "إنشاء عنوان باسم تختاره",
+      "qrCode": "رمز QR",
+      "qrTitle": "امسح رمز QR لفتح العنوان على هاتفك",
+      "delete": "حذف",
+      "deleteTitle": "حذف هذا الصندوق ورسائله نهائياً",
+      "deleteThisInbox": "حذف هذا الصندوق",
+      "muteSound": "كتم الصوت",
+      "enableSound": "تفعيل الصوت",
+      "disableAlerts": "تنبيهات المتصفح مفعّلة",
+      "enableAlerts": "تفعيل تنبيهات المتصفح",
+      "unitHoursShort": "س",
+      "unitMinsShort": "د",
+      "unitMinLong": "دقيقة",
+      "durationDefault": "24 س"
+    },
+    "inbox": {
+      "regionAria": "قائمة الرسائل الواردة",
+      "searchPlaceholder": "ابحث عن المرسل أو الموضوع أو الرمز...",
+      "searchAria": "البحث في الرسائل",
+      "clearSearch": "مسح البحث",
+      "intervalTitle": "فترة التحديث التلقائي",
+      "intervalAria": "ضبط تكرار التحديث",
+      "refresh5": "تحديث كل 5 ثوانٍ",
+      "refresh10": "تحديث كل 10 ثوانٍ",
+      "refresh15": "تحديث كل 15 ثانية",
+      "refresh30": "تحديث كل 30 ثانية",
+      "refreshManual": "تحديث يدوي",
+      "all": "الكل",
+      "unread": "غير مقروءة",
+      "withOtp": "بها رمز OTP",
+      "hasLink": "بها رابط",
+      "attachments": "مرفقات",
+      "noMatchesTitle": "لا توجد رسائل مطابقة",
+      "noMatchesDesc": "جرّب مسح البحث أو تغيير الفلتر.",
+      "emptyHeading": "بانتظار الرسائل الواردة",
+      "emptySubtext": "استخدم عنوانك المؤقت أعلاه. ستظهر الرسائل ورموز OTP هنا تلقائياً.",
+      "noSubject": "(بدون موضوع)",
+      "noPreview": "لا توجد معاينة",
+      "unreadTooltip": "رسالة غير مقروءة",
+      "copyCode": "نسخ الرمز",
+      "copied": "تم النسخ",
+      "deleteMessage": "حذف الرسالة",
+      "justNow": "الآن",
+      "emailRowAria": "رسالة من {{sender}}، الموضوع: {{subject}}"
+    },
+    "viewer": {
+      "regionAria": "محتوى الرسالة",
+      "backToInbox": "العودة إلى الصندوق",
+      "copyText": "نسخ النص",
+      "copied": "تم النسخ",
+      "export": "تصدير",
+      "exportTitle": "تنزيل الرسالة (.eml)",
+      "delete": "حذف",
+      "deleteTitle": "حذف هذه الرسالة",
+      "verificationCode": "رمز التحقق:",
+      "copyCode": "نسخ الرمز",
+      "to": "إلى",
+      "me": "أنا",
+      "iframeTitle": "محتوى الرسالة",
+      "attachmentsPlural_one": "مرفق واحد ({{count}})",
+      "attachmentsPlural_other": "{{count}} مرفق"
+    },
+    "customModal": {
+      "title": "إنشاء عنوان مخصص",
+      "subtitle": "اختر اسم مستخدم على نطاق نشط",
+      "usernameLabel": "اسم المستخدم المخصص",
+      "placeholder": "مثال: test.app",
+      "fullAddress": "العنوان الكامل:",
+      "takenTitle": "العنوان مستخدم بالفعل",
+      "takenDescPrefix": "قيد الاستخدام حالياً. اختر اسماً آخر أو انقر اقتراحاً:",
+      "disclaimer": "العناوين المؤقتة متاحة وتنتهي صلاحيتها تلقائياً. لا تستخدمها للحسابات البنكية.",
+      "cancel": "إلغاء",
+      "creating": "جارٍ الإنشاء...",
+      "createInbox": "إنشاء الصندوق",
+      "closeModal": "إغلاق النافذة",
+      "invalidLength": "يجب أن يكون الاسم بين 3 و32 حرفاً.",
+      "invalidChars": "يُسمح بالأحرف الإنجليزية والأرقام والنقاط والشرطات فقط.",
+      "unavailable": "تعذر إنشاء هذا العنوان. جرّب اسماً آخر."
+    },
+    "qrModal": {
+      "title": "المسح على جهاز آخر",
+      "subtitle": "وجّه كاميرا هاتفك لنقل هذا العنوان فوراً",
+      "generating": "جارٍ إنشاء رمز QR...",
+      "instructions": "يمسح الرمز لفتح العنوان مباشرة على هاتفك.",
+      "copy": "نسخ",
+      "copied": "تم النسخ",
+      "done": "تم",
+      "altText": "رمز QR للبريد المؤقت"
+    },
+    "linkModal": {
+      "title": "فاحص وجهة الرابط",
+      "suspiciousTitle": "احتمال عدم تطابق الرابط",
+      "suspiciousDesc": "النص الظاهر ({{visibleText}}) يشير إلى نطاق مختلف ({{displayHost}}). انتبه قبل المتابعة.",
+      "targetDomain": "النطاق المستهدف:",
+      "fullUrl": "الرابط الكامل:",
+      "privacyNote": "يفحص Acklet الوجهات لحمايتك من التصيّد قبل مغادرة الصفحة.",
+      "cancel": "إلغاء",
+      "copyLink": "نسخ الرابط",
+      "copied": "تم النسخ",
+      "openLink": "فتح الرابط"
+    },
+    "wipeModal": {
+      "title": "مسح جميع بيانات البريد المؤقت؟",
+      "statement": "سيؤدي هذا إلى إزالة جميع الصناديق والرسائل والرموز والإعدادات من هذا المتصفح فوراً.",
+      "warning": "هذا الإجراء نهائي ولا يمكن التراجع عنه.",
+      "keepData": "الاحتفاظ بالبيانات",
+      "wipeEverything": "مسح الكل"
+    },
+    "messages": {
+      "toastAlertsUnsupported": "الإشعارات غير مدعومة في هذا المتصفح.",
+      "toastAlertsEnabled": "تم تفعيل تنبيهات المتصفح!",
+      "toastAlertsMuted": "تم كتم تنبيهات المتصفح",
+      "toastAlertsBlocked": "الإشعارات محظورة في إعدادات المتصفح.",
+      "toastAlertsDenied": "لم يتم منح إذن الإشعارات.",
+      "toastAlertsError": "تعذر طلب إذن الإشعارات.",
+      "toastSoundEnabled": "تم تفعيل الصوت",
+      "toastSoundMuted": "تم كتم الصوت",
+      "toastGenerated": "تم الإنشاء: {{address}}",
+      "toastCustomReady": "الصندوق المخصص جاهز: {{address}}",
+      "toastExtended": "تم تمديد صلاحية الصندوق 24 ساعة",
+      "toastWiped": "تم مسح جميع العناوين والبيانات",
+      "toastInboxRemoved": "تمت إزالة الصندوق",
+      "toastInboxDeleted": "تم حذف الصندوق",
+      "toastUpToDate": "الصندوق محدّث",
+      "toastMsgDeleted": "تم حذف الرسالة",
+      "errGenerate": "فشل إنشاء البريد المؤقت",
+      "errDeleteInbox": "فشل حذف الصندوق",
+      "errRefresh": "فشل تحديث الصندوق",
+      "errLoadMsg": "تعذر تحميل محتوى الرسالة",
+      "errDeleteMsg": "فشل حذف الرسالة",
+      "providerSlow": "خادم البريد المؤقت بطيء الاستجابة حالياً.",
+      "providerRateLimited": "انتظار قصير لتجنب حدود الطلبات.",
+      "providerUnavailable": "خادم البريد غير متاح مؤقتاً.",
+      "errGetDomains": "فشل جلب النطاقات المتاحة",
+      "errCreateAccount": "فشل إنشاء حساب البريد الإلكتروني",
+      "errAuth": "فشل مصادقة حساب البريد الإلكتروني",
+      "errAuthRetries": "فشلت المصادقة بعد المحاولات",
+      "errSessionInvalid": "انتهت صلاحية جلسة الحساب أو أنها غير صالحة",
+      "errCheckMessages": "فشل التحقق من رسائل البريد الوارد",
+      "errFetchAttachment": "فشل جلب ملف المرفق",
+      "errDeleteAccount": "فشل حذف الحساب من الخادم",
+      "errRateLimit": "تم بلوغ حد الطلبات (بحد أقصى 30 طلباً/دقيقة). جارٍ إيقاف التحديث مؤقتاً.",
+      "errAuthInvalid": "فشلت المصادقة: بيانات اعتماد غير صالحة أو الحساب قيد الانتظار.",
+      "errSessionExpired": "انتهت صلاحية جلسة الحساب. يرجى إنشاء عنوان مؤقت جديد.",
+      "errNotFound": "لم يتم العثور على المورد أو الرسالة المطلوبة.",
+      "errAddressInUse": "عنوان البريد الإلكتروني هذا قيد الاستخدام بالفعل. يرجى اختيار اسم مستخدم آخر.",
+      "errInvalidAddress": "عنوان بريد إلكتروني أو نطاق غير صالح."
+    },
+    "manifest": {
+      "name": "بريد إلكتروني مؤقت",
+      "about": "خدمة البريد المؤقت توفر صناديق بريد مجهولة وسريعة لاستقبال رموز التفعيل والتحقق دون كشف بريدك الشخصي.",
+      "description": "أنشئ عنواناً فورياً مع تحديث تلقائي ذكي واستخراج رموز OTP وحماية من التتبع.",
+      "features": [
+        "إنشاء بريد مؤقت فوري عند فتح الصفحة",
+        "تحديث تلقائي مرن (5 أو 10 أو 15 أو 30 ثانية أو يدوي)",
+        "استخراج ذكي لرموز OTP بنقرة واحدة",
+        "فاحص الروابط المشبوهة",
+        "عرض آمن للبريد مع حظر بكسلات التتبع",
+        "حتى 5 صناديق متزامنة ومشاركة عبر QR"
+      ],
+      "howTo": [
+        "انسخ عنوانك المؤقت بنقرة واحدة.",
+        "استخدمه عند التسجيل أو اختبار الرسائل.",
+        "انتظر بضع ثوانٍ لوصول الرسالة.",
+        "افتح الرسالة لقراءتها أو انسخ رمز OTP.",
+        "عند الانتهاء، بدّل الصندوق أو احذفه."
+      ],
+      "faqs": [
+        {
+          "id": "faq-what-is-temp-email",
+          "question": "ما هو عنوان البريد الإلكتروني المؤقت؟",
+          "answer": "هو صندوق مؤقت لاستلام الرسائل دون كشف بريدك الحقيقي، مما يحميك من الرسائل المزعجة."
+        },
+        {
+          "id": "faq-how-long-active",
+          "question": "كم تدوم العناوين المؤقتة؟",
+          "answer": "الصناديق والرسائل مؤقتة وتنتهي تلقائياً بعد انتهاء مدتها."
+        },
+        {
+          "id": "faq-can-i-send-email",
+          "question": "هل يمكنني إرسال رسائل من هذا العنوان؟",
+          "answer": "لا، لمنع إساءة الاستخدام يتوفر الاستقبال فقط."
+        },
+        {
+          "id": "faq-otp-detection",
+          "question": "كيف يعمل مستخرج OTP الذكي؟",
+          "answer": "يفحص نص الرسالة محلياً ويُبرز رمز التحقق بزر نسخ فوري."
+        },
+        {
+          "id": "faq-privacy-security",
+          "question": "هل الخدمة آمنة وخاصة؟",
+          "answer": "نعم، دون تسجيل أو تتبع. تجنب استخدامها للحسابات البنكية أو الحساسة."
+        },
+        {
+          "id": "faq-multiple-inboxes",
+          "question": "هل يمكنني إدارة أكثر من صندوق واحد؟",
+          "answer": "نعم، يمكنك تشغيل حتى 5 صناديق مؤقتة في الوقت نفسه."
+        }
+      ]
+    }
+  },
+  "clipboard": {
+    "actions": {
+      "cancel": "إلغاء",
+      "clear": "مسح",
+      "close": "إغلاق",
+      "confirm": "تأكيد"
+    },
+    "aria": {
+      "categoryFilter": "مرشح الفئة الفرعي",
+      "editorActions": "إجراءات المحرر",
+      "filesLibrary": "مكتبة الملفات المشتركة",
+      "formattingTools": "أدوات التنسيق",
+      "sections": "أقسام الحافظة",
+      "selectionActions": "إجراءات التحديد",
+      "sharedIdentity": "هوية الحافظة المشتركة",
+      "textEditor": "محرر النصوص والروابط",
+      "viewLayout": "تخطيط العرض"
+    },
+    "cloud": {
+      "addFilesTitle": "إضافة ملفات من {{provider}} إلى الحافظة",
+      "readFileError": "تعذر قراءة ملف الحافظة لـ {{provider}}.",
+      "saveFileTitle": "حفظ ملف الحافظة في {{provider}}",
+      "saveToDropbox": "الحفظ في Dropbox",
+      "saveToGoogleDrive": "الحفظ في Google Drive"
+    },
+    "copy": {
+      "header": {
+        "title": "حافظتك",
+        "subtitle": "شارك هذا الرمز أو امسح رمز QR ضوئياً على جهاز آخر."
+      },
+      "identity": {
+        "codeLabel": "رابط لهذه الحافظة",
+        "copyCode": "نسخ",
+        "copyLink": "نسخ الرابط",
+        "copied": "تم النسخ",
+        "newClipboard": "حافظة جديدة",
+        "confirmNew": "بدء حافظة جديدة؟ ستُفقد أي تعديلات غير محفوظة.",
+        "statusLive": "مباشر",
+        "statusReconnecting": "جارٍ إعادة الاتصال...",
+        "privateChip": "خاص",
+        "qrTitle": "امسح رمز QR هذا",
+        "qrButton": "QR",
+        "qrScanHint": "امسح بالكاميرا أو جهاز آخر لفتح هذه الحافظة فوراً.",
+        "joinPlaceholder": "لديك رمز؟",
+        "joinButton": "فتح",
+        "openAnother": "فتح أخرى",
+        "errorInvalidCode": "هذا الرمز غير موجود.",
+        "errorExpiredCode": "انتهت صلاحية هذه الحافظة.",
+        "errorTooLarge": "يتجاوز الملف حد 200 ميجابايت.",
+        "startNewPrompt": "إنشاء كحافظة جديدة؟",
+        "settings": "الإعدادات",
+        "history": "السجل"
+      },
+      "tabs": {
+        "allChip": "الكل",
+        "text": "النصوص والروابط",
+        "files": "الملفات والصور",
+        "imagesChip": "الصور",
+        "filesChip": "الملفات"
+      },
+      "textTab": {
+        "placeholder": "ألصق أو اكتب أي شيء. الجميع في هذه الحافظة يمكنهم رؤيته.",
+        "copy": "نسخ",
+        "paste": "لصق",
+        "refresh": "تحديث",
+        "save": "حفظ",
+        "saving": "جارٍ الحفظ...",
+        "saveFailed": "فشل الحفظ",
+        "retry": "إعادة المحاولة",
+        "clear": "مسح",
+        "allSaved": "تم حفظ جميع التغييرات",
+        "unsaved": "تغييرات غير محفوظة",
+        "savedJustNow": "حُفظ للتو",
+        "remoteUpdateBanner": "تم التحديث على جهاز آخر.",
+        "refreshToSee": "حدّث للعرض",
+        "draftRecoveryBanner": "تم العثور على مسودة محلية غير محفوظة من جلستك السابقة.",
+        "restoreDraft": "استعادة المسودة",
+        "discardDraft": "تجاهل المسودة",
+        "conflictTitle": "تم اكتشاف تعارض: تم حفظ إصدار أحدث من جلسة أخرى.",
+        "keepMine": "الاحتفاظ بنسختي",
+        "acceptServer": "قبول الواردة",
+        "compareConflict": "مقارنة الإصدارات",
+        "viewRevisions": "سجل الإصدارات",
+        "limitHint": "سعة 500 ميجابايت",
+        "openLink": "فتح الرابط",
+        "openLinks": "فتح الروابط",
+        "detectedLinksTitle": "الروابط المكتشفة",
+        "refreshFailed": "فشل تحديث الحافظة من الخادم.",
+        "confirmRefreshDiscard": "لديك تغييرات غير محفوظة. التحديث من الخادم سيتجاهلها. هل تريد المتابعة؟",
+        "duplicateFileSkipped": "يوجد بالفعل ملف بمحتوى مطابق في هذه الحافظة.",
+        "toastCopied": "تم النسخ",
+        "toastClearedUndo": "تم المسح. تراجع",
+        "toastSaved": "محفوظ",
+        "toastSaveFailed": "فشل الحفظ. يرجى المحاولة مرة أخرى.",
+        "toastDraftRestored": "تمت استعادة المسودة المحلية.",
+        "toastDraftDiscarded": "تم تجاهل المسودة المحلية.",
+        "toastConflictDetected": "تم اكتشاف تعارض: تم حفظ إصدار أحدث في مكان آخر.",
+        "savedRelative": "حُفظ {{time}}",
+        "toastVersionRestored": "تمت استعادة الإصدار #{{num}}."
+      },
+      "filesTab": {
+        "filterButton": "تصفية",
+        "filterActiveDot": "الفلاتر نشطة",
+        "viewGrid": "عرض شبكي",
+        "viewList": "عرض قائمة",
+        "searchPlaceholder": "البحث في الملفات",
+        "addButton": "إضافة",
+        "addFromDevice": "من جهازك",
+        "addFolder": "رفع مجلد",
+        "addPasteClipboard": "الرفع من الحافظة",
+        "sortButton": "فرز",
+        "sortNewest": "الأحدث",
+        "sortOldest": "الأقدم",
+        "sortNameAZ": "الاسم A-Z",
+        "sortLargest": "الأكبر",
+        "dropOverlay": "أضف أي شيء",
+        "dropOverlayTitle": "أضف أي شيء",
+        "dropOverlaySubtitle": "أفلت ملفات أو مجلدات أو نصاً للبدء.",
+        "emptyTitle": "أضف أي شيء",
+        "emptySubtitle": "أفلت ملفات أو مجلدات أو نصاً للبدء.",
+        "emptyAddButton": "تصفح الملفات",
+        "noMatchesTitle": "لا توجد نتائج مطابقة",
+        "noMatchesSubtitle": "جرّب بحثاً مختلفاً أو امسح الفلاتر.",
+        "clearFilters": "مسح الفلاتر",
+        "filterSections": {
+          "fileType": "نوع الملف",
+          "addedBy": "أضيف بواسطة"
+        },
+        "filterCategories": {
+          "images": "الصور",
+          "documents": "المستندات",
+          "spreadsheets": "جداول البيانات",
+          "presentations": "العروض التقديمية",
+          "pdfs": "ملفات PDF",
+          "videos": "فيديوهات",
+          "audio": "صوتيات",
+          "archives": "أرشيفات",
+          "code": "أكواد ونصوص",
+          "other": "أخرى"
+        },
+        "filterSources": {
+          "uploaded": "تم رفعه",
+          "pasted": "تم لصقه"
+        },
+        "selectionBar": {
+          "primaryDownload": "تنزيل",
+          "delete": "حذف",
+          "selectAll": "تحديد الكل",
+          "copyLink": "نسخ الرابط",
+          "clearSelection": "مسح التحديد",
+          "selectedCount": "تم تحديد {{count}}"
+        },
+        "toastDeletedUndo": "تم الحذف. تراجع",
+        "lightbox": {
+          "download": "تنزيل",
+          "prev": "السابق",
+          "next": "التالي",
+          "close": "إغلاق"
+        },
+        "detailsSheet": {
+          "title": "تفاصيل الملف",
+          "download": "تنزيل",
+          "close": "إغلاق",
+          "nameLabel": "الاسم",
+          "sizeLabel": "الحجم",
+          "typeLabel": "النوع",
+          "addedLabel": "تمت الإضافة"
+        }
+      },
+      "settingsModal": {
+        "title": "إعدادات الحافظة",
+        "privateModeTitle": "الوضع الخاص",
+        "privateModeDesc": "عدم حفظ الحافظات في سجل الجهاز.",
+        "e2eeTitle": "تشفير شامل من الطرف إلى الطرف",
+        "e2eeDesc": "تشفير النصوص والملفات في متصفحك باستخدام AES-GCM قبل الإرسال.",
+        "done": "تم"
+      },
+      "historyDrawer": {
+        "title": "السجل والمراجعات",
+        "tabRecent": "الحافظات الأخيرة",
+        "tabVersions": "سجل الإصدارات",
+        "empty": "لا توجد حافظات أخيرة على هذا الجهاز.",
+        "versionsEmpty": "لا توجد مراجعات محفوظة لهذه الحافظة بعد.",
+        "restore": "استعادة",
+        "clearAll": "مسح السجل",
+        "close": "إغلاق"
+      }
+    },
+    "device": {
+      "allUnsupported": "بيانات الحافظة المكتشفة ليست بتنسيق مدعوم أو تتجاوز الحدود.",
+      "binaryUnsupported": "لا يمكن وضع الملفات الثنائية مباشرة في حافظة المتصفح. اختر \"تنزيل إلى الجهاز\" أو أرسلها إلى حافظة Acklet أخرى.",
+      "copiedTextBytes": "نص منسوخ ({{bytes}} بايت)",
+      "dataLabel": "بيانات الحافظة ({{mime}})",
+      "duplicateFile": "يوجد بالفعل ملف بنفس الاسم والحجم.",
+      "duplicateText": "يوجد بالفعل نص مطابق في هذه الحافظة.",
+      "empty": "حافظة النظام فارغة حالياً. انسخ نصاً أو روابط أو صورة وانقر على قراءة مجدداً.",
+      "exceedsFileLimit": "يتجاوز حد الملف الواحد البالغ 200 ميجابايت.",
+      "imageCopied": "تم نسخ \"{{name}}\" إلى حافظة جهازك.",
+      "imageFormat": "صورة {{ext}}",
+      "imageLoadFailed": "تعذر تحميل بيانات الصورة للنسخ إلى الحافظة.",
+      "insecureContext": "يتطلب وصول المتصفح إلى الحافظة استخدام HTTPS أو localhost.",
+      "insecureRead": "تتطلب قراءة الحافظة استخدام HTTPS أو localhost.",
+      "insecureWrite": "تتطلب الكتابة إلى حافظة الجهاز استخدام HTTPS أو localhost.",
+      "permissionDenied": "تم رفض إذن الحافظة. اسمح بالوصول في شريط عنوان المتصفح، أو اضغط Ctrl+V / Cmd+V مباشرة.",
+      "plainText": "نص عادي",
+      "readError": "تعذر قراءة حافظة النظام. انقر على \"قراءة الحافظة\" مجدداً أو الصق باستخدام Ctrl+V / Cmd+V.",
+      "textCopied": "تم نسخ النص إلى حافظة جهازك.",
+      "textEmpty": "عنصر النص المحدد فارغ.",
+      "textExceedsLimit": "يتجاوز النص حد 50 ميجابايت لنص الحافظة.",
+      "unsupportedBrowser": "القراءة المباشرة للحافظة غير مدعومة في هذا المتصفح. يمكنك اللصق مباشرة باستخدام Ctrl+V / Cmd+V.",
+      "unsupportedFormat": "التنسيق \"{{mime}}\" غير مدعوم في الحافظة المتصلة.",
+      "unsupportedImage": "تنسيق الصورة \"{{mime}}\" غير مدعوم.",
+      "unsupportedOnly": "تحتوي حافظة النظام على تنسيق لا يمكن للمتصفحات كشفه بأمان هنا.",
+      "urlLink": "رابط URL",
+      "writeImageBlocked": "حظر المتصفح كتابة هذه الصورة إلى الحافظة. جرب تنزيلها على جهازك بدلاً من ذلك.",
+      "writeImageUnsupported": "هذا المتصفح لا يدعم كتابة الصور مباشرة إلى الحافظة. نزّل الصورة بدلاً من ذلك.",
+      "writeTextDenied": "تم رفض الإذن أثناء كتابة النص إلى حافظة جهازك.",
+      "writeTextUnsupported": "المتصفح لا يدعم كتابة النص إلى الحافظة.",
+      "foundSupportedPlural_one": "تم العثور على {{count}} عنصر مدعوم حالياً في حافظة جهازك.",
+      "foundSupportedPlural_other": "تم العثور على {{count}} عناصر مدعومة حالياً في حافظة جهازك."
+    },
+    "dialogs": {
+      "cancel": "إلغاء",
+      "createNew": "إنشاء حافظة جديدة",
+      "discardChanges": "تجاهل التغييرات",
+      "discardMsg": "هل أنت متأكد من تجاهل التغييرات غير المحفوظة؟ سيعود النص إلى آخر إصدار محفوظ.",
+      "discardRefresh": "تجاهل وتحديث",
+      "discardRestore": "تجاهل واستعادة",
+      "discardTitle": "تجاهل التغييرات",
+      "enterIdMsg": "يرجى إدخال معرف الحافظة للمتابعة:",
+      "enterIdPlaceholder": "مثل 29ypw أو my-code",
+      "enterIdTitle": "إدخال معرف الحافظة",
+      "haveId": "لدي معرف حافظة",
+      "inputPlaceholder": "أدخل معرف الحافظة...",
+      "insert": "إدراج",
+      "insertLinkMsg": "أدخل عنوان URL للرابط التشعبي:",
+      "insertLinkTitle": "إدراج رابط",
+      "keepEditing": "متابعة التحرير",
+      "newClipboardConfirm": "حافظة جديدة",
+      "newClipboardUnsavedMsg": "لديك تغييرات غير محفوظة في نص الحافظة. هل تريد حفظها قبل بدء حافظة جديدة أم تجاهلها؟",
+      "noClipboardMsg": "لا توجد حافظة مخصصة حالياً. هل تريد المتابعة بحافظة جديدة، أم لديك معرف حافظة بالفعل؟",
+      "noClipboardTitle": "لا توجد حافظة مخصصة",
+      "openClipboardUnsavedMsg": "لديك تغييرات غير محفوظة في نص الحافظة. هل تريد حفظها قبل فتح الحافظة \"{{code}}\" أم تجاهلها؟",
+      "openContinue": "فتح ومتابعة",
+      "refreshUnsavedMsg": "لديك تعديلات غير محفوظة. التحديث من الخادم سيكتب فوقها. هل تريد حفظها أولاً أم التجاهل والتحديث؟",
+      "restoreRevisionMsg": "لديك تعديلات غير محفوظة. استعادة الإصدار #{{num}} ستتجاهلها. هل تريد حفظ نصك الحالي أولاً أم التجاهل والاستعادة؟",
+      "saveContinue": "حفظ ومتابعة",
+      "saveFirst": "حفظ الحالي أولاً",
+      "saveOpen": "حفظ وفتح",
+      "saveRefresh": "حفظ وتحديث",
+      "startNewMsg": "هل أنت متأكد من رغبتك في بدء جلسة حافظة جديدة؟",
+      "startNewTitle": "بدء حافظة جديدة",
+      "unsavedTitle": "تغييرات غير محفوظة"
+    },
+    "editor": {
+      "blockquote": "اقتباس",
+      "bold": "عريض",
+      "boldTooltip": "عريض (Ctrl+B / Cmd+B)",
+      "bulletList": "قائمة نقطية",
+      "charsCount": "{{count}} حرف",
+      "clearFormat": "مسح التنسيق",
+      "codeBlock": "كتلة برمجية",
+      "colors": {
+        "amber": "كهرماني",
+        "blue": "أزرق",
+        "emerald": "زمردي",
+        "pink": "وردي",
+        "purple": "بنفسجي",
+        "red": "أحمر",
+        "slate": "رمادي أردوازي",
+        "teal": "أزرق مخضر"
+      },
+      "divider": "فاصل",
+      "heading1": "عنوان 1",
+      "heading2": "عنوان 2",
+      "heading3": "عنوان 3",
+      "highlight": "تمييز",
+      "highlights": {
+        "blue": "تمييز أزرق",
+        "gray": "تمييز رمادي",
+        "green": "تمييز أخضر",
+        "orange": "تمييز برتقالي",
+        "pink": "تمييز وردي",
+        "yellow": "تمييز أصفر"
+      },
+      "hyperlink": "رابط تشعبي",
+      "inlineCode": "كود مضمن",
+      "italic": "مائل",
+      "italicTooltip": "مائل (Ctrl+I / Cmd+I)",
+      "listsBlocks": "القوائم والكتل",
+      "moreOptions": "المزيد من خيارات التنسيق",
+      "numberedList": "قائمة مرقمة",
+      "strikethrough": "يتوسطه خط",
+      "textColor": "لون النص",
+      "textColorTooltip": "لون النص والتمييز",
+      "typographyStyle": "الخط والنمط",
+      "underline": "تسطير",
+      "underlineTooltip": "تسطير (Ctrl+U / Cmd+U)",
+      "wordsCount": "{{count}} كلمات"
+    },
+    "errors": {
+      "accessRestricted": "الوصول مقيد أو يلزم رمز PIN لهذه الحافظة.",
+      "codeEmptyConfirm": "الرمز \"{{code}}\" فارغ. اضغط على فتح مجدداً للمتابعة، أو أدخل رمزاً موجوداً.",
+      "codeNotExistConfirm": "الرمز \"{{code}}\" غير موجود. اضغط على فتح مجدداً لإنشائه، أو أدخل رمزاً موجوداً.",
+      "combinedTextTooLarge": "يتجاوز النص المدمج حد 50 ميجابايت.",
+      "creatingArchive": "خطأ في إنشاء الأرشيف",
+      "enterCode": "أدخل رمز الحافظة للمتابعة",
+      "fetchItemHttp": "تعذر جلب \"{{name}}\" (HTTP {{status}}).",
+      "joinIdRange": "يجب أن يتكون المعرف من 3-24 حرفاً أو رقماً أو شرطة",
+      "noFilePayload": "عنصر الحافظة لا يحتوي على بيانات ملف قابلة للنقل.",
+      "noPayload": "لم يتم إرجاع أي بيانات قابلة للنقل.",
+      "saveImportedTextFailed": "تعذر حفظ النص المستورد في الحافظة.",
+      "uploadAssemblyFailed": "فشل التجميع النهائي. انقر على إعادة المحاولة للاستئناف.",
+      "uploadInitFailed": "تعذر تهيئة الرفع. انقر على إعادة المحاولة للاستئناف.",
+      "uploadInterrupted": "توقف الرفع. انقر على استئناف للمتابعة."
+    },
+    "filesTab": {
+      "activeTag": "نشط",
+      "addFilesTooltip": "إضافة ملفات",
+      "addFromDropbox": "الإضافة من Dropbox",
+      "addFromGoogleDrive": "الإضافة من Google Drive",
+      "addFromOneDrive": "إضافة من OneDrive",
+      "cardView": "عرض بطاقة العنصر",
+      "clearSearchAria": "مسح البحث",
+      "exportItems": "تصدير عناصر الحافظة",
+      "fallbackFileName": "ملف",
+      "fallbackImageAlt": "صورة",
+      "filterEllipsis": "تصفية الملفات...",
+      "filterFilesTooltip": "تصفية الملفات",
+      "filterSortHeading": "تصفية وفرز",
+      "importFromAnother": "استيراد من حافظة أخرى",
+      "lightbox": {
+        "nextImage": "الصورة التالية",
+        "prevImage": "الصورة السابقة"
+      },
+      "selectionBar": {
+        "export": "تصدير",
+        "exportTooltip": "تصدير العناصر المحددة إلى الجهاز أو حافظة أخرى"
+      },
+      "selectItemTooltip": "تحديد العنصر",
+      "sortEllipsis": "فرز الملفات...",
+      "sortOptionsTooltip": "خيارات الفرز",
+      "viewFilterOptionsTooltip": "خيارات العرض والتصفية",
+      "viewHeading": "عرض"
+    },
+    "historyDrawer": {
+      "charsShort": "{{count}} حرفاً",
+      "currentVersion": "الإصدار الحالي",
+      "linesShort": "{{count}} أسطر",
+      "loadingVersions": "جارٍ تحميل سجل الإصدارات...",
+      "removeTooltip": "إزالة من السجل",
+      "restoreTooltip": "استعادة هذا الإصدار المحفوظ"
+    },
+    "identity": {
+      "clearJoinAria": "مسح الإدخال",
+      "clickToCopyId": "انقر لنسخ المعرف",
+      "clipboardIdAria": "معرف الحافظة: {{id}}",
+      "copyId": "نسخ المعرف",
+      "editIdAria": "تعديل معرف الحافظة",
+      "editIdTooltip": "تعديل معرف الحافظة (تخصيص)",
+      "editPlaceholder": "مثل project-x",
+      "generating": "جارٍ الإنشاء",
+      "importExportAria": "استيراد وتصدير الحافظة",
+      "importExportTooltip": "استيراد وتصدير الحافظة",
+      "joinAria": "أدخل رمز الحافظة للانضمام",
+      "mobileIdLabel": "المعرف:",
+      "newClipboardTooltip": "بدء جلسة حافظة جديدة",
+      "openAnotherTooltip": "فتح حافظة أخرى",
+      "openClipboardTooltip": "فتح الحافظة",
+      "privateTooltip": "الوضع الخاص نشط: لا يُحفظ في سجل الجهاز",
+      "qrAlt": "رمز QR",
+      "qrModalAlt": "رمز QR للحافظة",
+      "qrThumbnailAria": "مسح رمز QR",
+      "qrThumbnailTitle": "امسح رمز QR هذا بكاميرا الهاتف",
+      "recentTooltip": "الحافظات الأخيرة",
+      "saveCustomId": "حفظ المعرف المخصص",
+      "showQrAria": "إظهار رمز QR"
+    },
+    "manager": {
+      "activeCodeTooltip": "رمز الحافظة النشط",
+      "badgeBlocked": "محظور",
+      "badgeDuplicate": "مكرر",
+      "badgeUnsupported": "غير مدعوم",
+      "binaryExportNote": "لا يمكن نسخ الملفات الثنائية مباشرة إلى حافظة النظام؛ استخدم التنزيل أو الإرسال إلى حافظة.",
+      "checkBtn": "تحقق",
+      "checkClipboardFailed": "فشل التحقق من الحافظة \"{{code}}\".",
+      "checkingBtn": "جارٍ التحقق...",
+      "closeAria": "إغلاق مدير الحافظة",
+      "confirmOverwriteText": "أؤكد الكتابة فوق نص الحافظة الموجود",
+      "confirmReplaceBeforeImport": "يرجى تأكيد استبدال نص الحافظة الموجود قبل الاستيراد.",
+      "confirmReplaceBeforeImportReplace": "يرجى تأكيد الكتابة فوق النص الموجود قبل الاستيراد بخيار الاستبدال.",
+      "confirmReplaceDestText": "يرجى تأكيد استبدال أي نص موجود في الحافظة الوجهة.",
+      "confirmReplaceShort": "تأكيد استبدال النص الموجود",
+      "confirmReplaceTargetText": "تأكيد استبدال النص الموجود في الحافظة المستهدفة",
+      "conflictFilesLabel": "الملفات:",
+      "conflictHandlingLabel": "معالجة التعارضات:",
+      "conflictNeverOverwrite": "معالجة التعارضات (عدم الكتابة الفوقية بصمت أبداً):",
+      "conflictTextLabel": "النص:",
+      "copiedToDeviceTitle": "تم النسخ إلى حافظة الجهاز",
+      "copyToDeviceClipboardBtn": "نسخ إلى حافظة الجهاز",
+      "createNewClipboardTab": "إنشاء حافظة جديدة",
+      "decryptedPackaged": "تم فك التشفير والتحزيم",
+      "decryptImportFailed": "فشل فك تشفير النص المشفر أو استيراده.",
+      "decryptNamedFailed": "فشل فك تشفير \"{{name}}\".",
+      "destClipboardIdPlaceholder": "معرف الحافظة الوجهة...",
+      "destDeviceClipboardDesc": "نسخ ملاحظة نصية واحدة أو صورة محولة إلى PNG مباشرة",
+      "destDeviceClipboardTitle": "حافظة الجهاز",
+      "destDeviceDownloadDesc": "تنزيل ملف فردي أو أرشيف ZIP محزم",
+      "destDeviceDownloadTitle": "تنزيل إلى الجهاز",
+      "destPinPlaceholder": "رمز PIN الوجهة",
+      "destRemoteDesc": "إرسال بأمان إلى حافظة Acklet أخرى",
+      "destRemoteTitle": "حافظة أخرى",
+      "detectedContentCount": "المحتوى المكتشف ({{count}})",
+      "deviceClipboardSingleOnly": "تقبل حافظة الجهاز عنصراً واحداً في كل مرة. اختر ملاحظة نصية أو صورة واحدة، أو استخدم \"تنزيل إلى الجهاز\" لأرشيف ZIP.",
+      "deviceImportedTitle": "تم استيراد حافظة الجهاز",
+      "deviceOnlyDesc": "تسمح أذونات المتصفح بالاطلاع فقط على ما هو منسوخ حالياً في حافظتك (سجل النظام غير متاح).",
+      "deviceOnlyTitle": "حافظة الجهاز الحالية فقط",
+      "devicePromptDefault": "انقر على \"قراءة حافظة الجهاز\" لفحص العنصر المنسوخ حالياً.",
+      "downloadedNamedSummary": "تم تنزيل \"{{name}}\" إلى جهازك.",
+      "downloadedTextItem": "تم التنزيل كملف نصي",
+      "downloadedTextSummary": "تم تنزيل نص الحافظة بصيغة .txt.",
+      "downloadedToDeviceStatus": "تم التنزيل إلى الجهاز",
+      "downloadFailedRetry": "فشل التنزيل. يمكنك إعادة محاولة العناصر الفاشلة.",
+      "downloadingFile": "جارٍ تنزيل الملف...",
+      "downloadSelectedBtn": "تنزيل المحدد",
+      "e2eeBadge": "E2EE",
+      "e2eePassphrasePlaceholder": "عبارة مرور E2EE اختيارية",
+      "encryptedBadge": "مشفر",
+      "enterDestinationPin": "أدخل رمز PIN للحافظة الوجهة للتصدير إليها.",
+      "err401": "انتهت الجلسة أو رمز PIN غير صالح. أعد المصادقة أو تحقق من الرمز.",
+      "err403": "ليست لديك صلاحية للوصول إلى هذه الحافظة الخاصة.",
+      "err404": "تم حذف الحافظة أو العنصر أو أنه غير موجود.",
+      "err409": "تم اكتشاف تعارض. تم الحفاظ على البيانات الحالية بأمان.",
+      "err410": "انتهت صلاحية هذه الحافظة.",
+      "err413": "رُفض النقل بسبب تجاوز حجم الملف أو حصة الحافظة البالغة 500 ميجابايت.",
+      "err429": "طلبات كثيرة جداً في وقت قصير. يرجى الانتظار بضع ثوانٍ ثم إعادة المحاولة.",
+      "errNetwork": "انقطع الاتصال بالشبكة. تحقق من إمكانية الوصول للخادم ثم أعد المحاولة.",
+      "errTimeout": "انتهت مهلة الطلب. تحقق من اتصالك وأعد المحاولة.",
+      "errTitleDenied": "تم رفض إذن الحافظة",
+      "errTitleEmpty": "حافظة الجهاز فارغة",
+      "errTitleFailed": "فشلت قراءة الحافظة",
+      "errTitleInsecure": "مطلوب مصدر HTTPS آمن",
+      "errTitleUnsupported": "القراءة المباشرة للحافظة غير متاحة",
+      "exceedsDestQuota": "العناصر المحددة تتجاوز مساحة التخزين المتبقية في الحافظة الوجهة.",
+      "exceedsRemainingQuota": "العناصر المحددة تتجاوز حصتك المتبقية البالغة {{mb}} ميجابايت.",
+      "executableBlocked": "الامتداد التنفيذي \".{{ext}}\" محظور.",
+      "existingClipboardTab": "حافظة موجودة",
+      "expiresAt": "تنتهي في {{date}}",
+      "exportedToTitle": "تم التصدير إلى #{{code}}",
+      "exportingBtn": "جارٍ التصدير...",
+      "failedPartRetry": "، فشل {{count}} (يمكنك إعادة محاولة العناصر الفاشلة)",
+      "fileContentDownloadFailed": "تعذر تنزيل محتوى الملف.",
+      "fileExceeds200Mb": "يتجاوز الملف حد 200 ميجابايت.",
+      "fileExceedsLimit": "يتجاوز الملف حد الحجم البالغ 200 ميجابايت.",
+      "freeQuota": "{{size}} متاح",
+      "identicalTextExists": "يوجد بالفعل نص مطابق في هذه الحافظة.",
+      "ifTextExistsIn": "إذا كان هناك نص موجود بالفعل في #{{code}}:",
+      "imageCouldNotLoad": "تعذر تحميل الصورة.",
+      "importedItem": "تم استيراد \"{{name}}\".",
+      "importFailedRetry": "فشل الاستيراد؛ أعد المحاولة عندما تكون جاهزاً.",
+      "importSelectedCount": "استيراد المحدد ({{count}})",
+      "importSourcesAria": "مصادر الاستيراد",
+      "includedInZip": "مشمول في تنزيل ZIP",
+      "inspectorItemsCount": "العناصر: {{count}}",
+      "inspectorSize": "الحجم: {{size}}",
+      "inspectorStatusPrefix": "الحالة:",
+      "inspectorTitle": "الحافظة #{{code}}",
+      "itemTypeNotWritableToDevice": "لا يمكن كتابة هذا النوع من العناصر مباشرة في حافظة الجهاز.",
+      "kindFile": "ملف",
+      "kindImage": "صورة",
+      "kindLink": "رابط",
+      "kindText": "نص",
+      "loadContentsBtn": "تحميل المحتوى",
+      "loadContentsFailed": "تعذر تحميل محتويات \"{{code}}\".",
+      "loadingBtn": "جارٍ التحميل...",
+      "lookupDestinationFailed": "فشل البحث عن الحافظة الوجهة.",
+      "matchesExistingFile": "يطابق الملف الموجود \"{{name}}\".",
+      "metaDisconnected": "اتصال الحافظة الخارجي هذا غير متاح حالياً.",
+      "metaExpired": "انتهت صلاحية هذه الحافظة ولم تعد متاحة.",
+      "metaNotFound": "تم حذف هذه الحافظة أو أنها غير موجودة.",
+      "metaPinRequired": "أدخل رمز PIN الخاص بالحافظة أعلاه لفتح القفل وتحميل المحتويات.",
+      "metaUnauthorized": "هذه الحافظة خاصة. سجّل الدخول بحساب Acklet المالك أو قدّم رمز المالك.",
+      "modeAria": "وضع المدير",
+      "newCodeParenPrefix": "(رمز جديد:",
+      "noExportTargetFound": "لم يتم العثور على حافظة تطابق \"{{query}}\". بدّل إلى \"إنشاء جديد\" للتصدير إلى رمز جديد كلياً.",
+      "noneBtn": "لا يوجد",
+      "noRecentDesc": "تظهر الحافظات التي تنشئها أو تزورها في الوضع العادي هنا للاستيراد السريع عند الطلب.",
+      "noRecentTitle": "لا توجد حافظات أخيرة أخرى محفوظة",
+      "noSearchMetadata": "لم يتم العثور على بيانات وصفية للحافظة لـ \"{{query}}\".",
+      "nothingToExportDesc": "أضف نصاً أو صوراً أو ملفات إلى هذه الحافظة أولاً.",
+      "nothingToExportTitle": "لا يوجد شيء للتصدير بعد",
+      "optionalCustomCodePlaceholder": "رمز مخصص اختياري (فارغ = عشوائي)",
+      "ownerName": "المالك: {{name}}",
+      "packagingArchive": "جارٍ حزم الأرشيف...",
+      "partialExportTitle": "اكتمل التصدير الجزئي",
+      "partialImportTitle": "استيراد جزئي للحافظة",
+      "partialRemoteImportTitle": "استيراد بعيد جزئي",
+      "pinProtectedInspect": "هذه الحافظة محمية برمز PIN. أدخل الرمز لفحص محتوياتها.",
+      "policyAppend": "إلحاق",
+      "policyKeepBoth": "الاحتفاظ بالاثنين (إعادة التسمية)",
+      "policyReplace": "استبدال",
+      "policyReplaceConfirmOpt": "استبدال (طلب التأكيد)",
+      "policySkip": "تخطي",
+      "policySkipDuplicates": "تخطي المكررات",
+      "policySkipIfPresent": "تخطي إذا كان موجوداً",
+      "preparingPayload": "جارٍ تجهيز بيانات الحافظة...",
+      "privateClipboard": "حافظة خاصة",
+      "readAgainBtn": "قراءة مجدداً",
+      "readDeviceBtn": "قراءة حافظة الجهاز",
+      "readDeviceReadyDesc": "انقر على \"قراءة حافظة الجهاز\" أعلاه لفحص النصوص والروابط والصور المنسوخة على هذا الجهاز واستيرادها انتقائياً.",
+      "readingBtn": "جارٍ القراءة...",
+      "readingDevice": "جارٍ قراءة العنصر الحالي من حافظة جهازك...",
+      "readyTitle": "جاهز وقتما تشاء",
+      "recentHint": "يتم عرض الحافظات المفتوحة مسبقاً من السجل المحلي. لا يتم الجلب المسبق في الخلفية — انقر فوق أي معرف لتحميله عند الطلب.",
+      "recentLabel": "الأخيرة:",
+      "reEncryptingText": "جارٍ إعادة تشفير النص...",
+      "reloadContentsBtn": "إعادة تحميل المحتويات",
+      "remainingStorageTooltip": "المساحة المتبقية في الحافظة",
+      "remoteEmptyDesc": "لم يتم العثور على ملاحظات نصية أو صور أو ملفات قابلة للاستيراد في #{{code}}.",
+      "remoteEmptyTitle": "الحافظة البعيدة فارغة",
+      "remoteExportFailed": "فشل التصدير إلى الحافظة الوجهة.",
+      "remoteExportSummary": "تم الإرسال إلى الحافظة #{{code}}: تم تصدير {{ok}}، وتخطي {{skip}}، وفشل {{fail}}.",
+      "remoteImportCompleteTitle": "اكتمل الاستيراد البعيد",
+      "remoteImportSummary": "تم استيراد {{ok}}، وتخطي {{skip}}، وفشل {{fail}}.",
+      "remoteTransferFailed": "فشل النقل البعيد. يمكنك إعادة محاولة العناصر الفاشلة.",
+      "removeFromRecentAria": "إزالة من قائمة الأخيرة",
+      "requestingAccess": "جارٍ طلب وصول المتصفح إلى الحافظة للمحتوى الحالي...",
+      "retryFailedCount": "إعادة محاولة الفاشلة ({{count}})",
+      "roomPinPlaceholder": "رمز PIN للغرفة",
+      "sameExportTarget": "لا يمكن أن تكون حافظة المصدر والوجهة متطابقتين.",
+      "sameSourceTargetError": "هذه هي الحافظة المفتوحة حالياً. أدخل معرف حافظة مختلفاً للاستيراد منه.",
+      "saveBeforeExporting": "احفظ محتوى حافظتك الحالي أولاً قبل التصدير إلى حافظة أخرى.",
+      "searchFailed": "تعذر البحث في الحافظات الآن.",
+      "searchingBtn": "جارٍ البحث...",
+      "searchMetadataBtn": "بحث في البيانات الوصفية",
+      "searchMetadataHint": "يجلب البحث البيانات الوصفية للحافظة فقط. لا تتم مزامنة المحتويات أبداً حتى تختار تحميلها صراحةً.",
+      "searchPlaceholder": "أدخل معرف الحافظة أو الرمز (مثل ab12c)",
+      "selectAllSupported": "تحديد كل المدعومة",
+      "selectDestinationFirst": "ابحث عن حافظة وجهة وحددها أولاً.",
+      "selectedSize": "تم تحديد {{size}}",
+      "selectOneExport": "حدد عنصراً واحداً على الأقل للتصدير.",
+      "sendingToDest": "جارٍ الإرسال إلى الحافظة الوجهة...",
+      "sendToDestinationBtn": "إرسال إلى الوجهة",
+      "sharedByCode": "مشارك برمز",
+      "skippedDuplicateFile": "تم تخطي الملف المكرر المطابق لـ \"{{name}}\".",
+      "skippedDuplicateName": "تم تخطي المكرر \"{{name}}\".",
+      "skippedExistingText": "تم التخطي لأن نص الحافظة موجود بالفعل.",
+      "skippedPart": "، تم تخطي {{count}}",
+      "sourceDevice": "حافظة الجهاز",
+      "sourceEmpty": "فارغة",
+      "sourceFiles": "الملفات",
+      "sourceMixed": "مختلط",
+      "sourceRecent": "المستخدمة مؤخراً",
+      "sourceSearch": "البحث عن حافظة أخرى",
+      "sourceText": "نص",
+      "statusActive": "نشط",
+      "statusDisconnected": "غير متصل",
+      "statusExpired": "منتهي الصلاحية",
+      "statusFailed": "فشل",
+      "statusImported": "تم الاستيراد",
+      "statusImporting": "جارٍ الاستيراد...",
+      "statusNotFound": "غير موجود",
+      "statusPinRequired": "يتطلب PIN",
+      "statusSkipped": "تم التخطي",
+      "statusUnauthorized": "غير مصرح به",
+      "step1SelectItems": "1. حدد العناصر ({{selected}} / {{total}})",
+      "step2ChooseDest": "2. اختر الوجهة",
+      "tabExport": "تصدير",
+      "tabImport": "استيراد",
+      "targetCodeHeading": "الهدف #{{code}}",
+      "textContentName": "محتوى نص الحافظة",
+      "textExceeds50Mb": "يتجاوز النص حد 50 ميجابايت.",
+      "textImportedSaved": "تم استيراد النص وحفظه.",
+      "textNoteName": "ملاحظة نص الحافظة",
+      "title": "استيراد وتصدير الحافظة",
+      "transferInProgressSubtitle": "يرجى انتظار انتهاء العنصر النشط.",
+      "transferInProgressTitle": "النقل قيد التقدم",
+      "transferringCas": "جارٍ النقل عبر CAS...",
+      "tryReadingAgain": "أعد محاولة القراءة",
+      "unavailableDeviceClipboard": "غير متاح للنسخ المباشر لحافظة النظام (استخدم التنزيل أو حافظة أخرى)",
+      "validatingUploading": "جارٍ التحقق والرفع...",
+      "verifyClipboardFailed": "فشل التحقق من الحافظة \"{{code}}\".",
+      "visibilityPrivateSignedIn": "خاص (المالك المسجّل للدخول فقط)",
+      "writeDeviceFailed": "فشلت الكتابة إلى حافظة جهازك.",
+      "wrongPassphrase": "مشفر بعبارة مرور مختلفة. أدخل مفتاح E2EE أعلاه وأعد التحميل.",
+      "importedCountPlural_one": "تم استيراد {{count}} عنصر",
+      "importedCountPlural_other": "تم استيراد {{count}} عناصر",
+      "itemsWithSizePlural_one": "{{count}} عنصر ({{size}})",
+      "itemsWithSizePlural_other": "{{count}} عناصر ({{size}})",
+      "savedItemsPlural_one": "{{count}} عنصر محفوظ",
+      "savedItemsPlural_other": "{{count}} عناصر محفوظة",
+      "downloadedZipPlural_one": "تم تنزيل أرشيف ZIP يحتوي على {{count}} عنصر.",
+      "downloadedZipPlural_other": "تم تنزيل أرشيف ZIP يحتوي على {{count}} عناصر.",
+      "downloadedDecryptedZipPlural_one": "تم تنزيل أرشيف ZIP مفكوك التشفير يحتوي على {{count}} عنصر.",
+      "downloadedDecryptedZipPlural_other": "تم تنزيل أرشيف ZIP مفكوك التشفير يحتوي على {{count}} عناصر."
+    },
+    "relative": {
+      "justNow": "الآن"
+    },
+    "settingsModal": {
+      "accessDesc": "عيّن عنواناً اختيارياً أو نطاق رؤية أو رمز PIN للوصول إلى #{{code}}.",
+      "accessForbidden": "سجّل الدخول أو استخدم جلسة المالك لتغيير الرؤية أو رمز PIN.",
+      "accessSaved": "تم حفظ إعدادات الوصول للحافظة.",
+      "accessTitle": "الوصول إلى الحافظة والملكية",
+      "accessUpdateFailed": "تعذر تحديث إعدادات الحافظة.",
+      "clearPin": "مسح رمز PIN",
+      "pinPlaceholder": "رمز PIN جديد (اختياري)",
+      "retention10Days": "10 أيام",
+      "retention20Days": "20 يوماً",
+      "retention7Days": "7 أيام",
+      "retentionDesc": "تنظيف محتويات وملفات الحافظة منتهية الصلاحية تلقائياً.",
+      "retentionTitle": "مدة الاحتفاظ قبل الحذف التلقائي",
+      "saveAccess": "حفظ الوصول",
+      "titlePlaceholder": "عنوان اختياري للحافظة",
+      "visibilityPrivate": "خاص (المالك فقط)",
+      "visibilityPublic": "عام بالرمز"
+    },
+    "switching": {
+      "openingPrefix": "جارٍ فتح الحافظة",
+      "title": "جارٍ الاتصال بالحافظة"
+    },
+    "textTab": {
+      "clearAria": "مسح النص",
+      "clearTooltip": "مسح النص (مع إمكانية التراجع)",
+      "copiedExclaim": "تم النسخ!",
+      "copyAllAria": "نسخ كل النص",
+      "copyAllTooltip": "نسخ كل النص إلى الحافظة",
+      "discard": "تجاهل",
+      "discardTooltip": "تجاهل التغييرات غير المحفوظة والرجوع إلى آخر إصدار محفوظ",
+      "importExportAria": "استيراد أو تصدير الحافظة",
+      "importExportLabel": "استيراد / تصدير",
+      "importExportTooltip": "استيراد أو تصدير محتوى الحافظة",
+      "localEditsBadge": "تعديلاتك المحلية (غير محفوظة)",
+      "refreshTooltip": "التحديث من الخادم",
+      "revisions": "المراجعات",
+      "revisionsAria": "عرض المراجعات",
+      "revisionsTooltip": "عرض مراجعات الإصدار واستعادة التغييرات السابقة",
+      "saveChangesAria": "حفظ التغييرات",
+      "saveChangesTooltip": "حفظ التغييرات",
+      "saveFailedRetryTooltip": "فشل الحفظ: انقر لإعادة المحاولة",
+      "serverVersionBadge": "إصدار مؤكد من الخادم",
+      "wrap": "التفاف النص",
+      "wrapDisabledTooltip": "التفاف الكلمات معطل (انقر للتفعيل)",
+      "wrapEnabledTooltip": "التفاف الكلمات مفعل (انقر للتعطيل)",
+      "wrapToggleAria": "تبديل التفاف الكلمات"
+    },
+    "toasts": {
+      "changesDiscarded": "تم تجاهل التغييرات",
+      "fileUploaded": "تم رفع الملف بنجاح",
+      "folderEmpty": "المجلد \"{{name}}\" فارغ",
+      "idTaken": "معرف الحافظة \"{{id}}\" مستخدم بالفعل. اختر معرفاً فريداً.",
+      "idUpdated": "تم تحديث معرف الحافظة إلى \"{{id}}\"",
+      "idUpdateFailed": "فشل تحديث معرف الحافظة",
+      "invalidIdRange": "يجب أن يتكون المعرف من 3-16 حرفاً أو رقماً أو شرطة",
+      "pasteDirectHint": "استخدم Ctrl+V / Cmd+V للصق النص مباشرة.",
+      "pastedText": "تم لصق النص من الحافظة",
+      "pasteShortcutHint": "اضغط Ctrl+V أو Cmd+V للصق في هذه الحافظة.",
+      "removedHistory": "تمت إزالة \"{{code}}\" من السجل",
+      "renamedByDevice": "تمت إعادة تسمية الحافظة إلى \"{{code}}\" من جهاز آخر",
+      "renameDenied": "تم رفض الإذن لإعادة تسمية هذه الحافظة",
+      "reselectUpload": "يرجى إعادة اختيار الملف لاستئناف الرفع",
+      "restoreFailed": "فشل استعادة الإصدار",
+      "systemEmpty": "حافظة النظام فارغة",
+      "undo": "تراجع",
+      "updatedToServer": "تم التحديث إلى نسخة الخادم",
+      "zipFailed": "فشل ضغط المجلد \"{{name}}\": {{error}}",
+      "zippingFolderPlural_one": "جارٍ تحويل المجلد \"{{name}}\" إلى ZIP ({{count}} ملف)...",
+      "zippingFolderPlural_other": "جارٍ تحويل المجلد \"{{name}}\" إلى ZIP ({{count}} ملفات)...",
+      "itemsDeletedPlural_one": "تم حذف {{count}} عنصر",
+      "itemsDeletedPlural_other": "تم حذف {{count}} عناصر"
+    },
+    "upload": {
+      "interrupted": "متوقف",
+      "resume": "استئناف",
+      "resumeTooltip": "استئناف الرفع"
+    }
+  },
+  "timezone": {
+    "announce": {
+      "addedClock": "تمت إضافة {{city}} إلى الساعة العالمية.",
+      "addedTarget": "تمت إضافة {{city}} إلى المناطق الوجهة.",
+      "applied": "تم التطبيق: {{summary}}",
+      "copiedAll": "تم نسخ {{count}} أوقات محولة إلى الحافظة.",
+      "copiedLink": "تم نسخ رابط المشاركة إلى الحافظة.",
+      "copiedZone": "تم نسخ توقيت {{city}} إلى الحافظة.",
+      "removedClock": "تمت إزالة {{city}} من الساعة العالمية.",
+      "removedZone": "تمت إزالة {{city}}.",
+      "resetNow": "تمت إعادة تعيين التاريخ والوقت إلى اللحظة الحالية.",
+      "swappedZones": "تم التبديل بين {{from}} و {{to}} مع الإبقاء على {{date}}."
+    },
+    "common": {
+      "addZone": "إضافة منطقة",
+      "clear": "مسح",
+      "copied": "تم النسخ",
+      "copy": "نسخ",
+      "date": "التاريخ",
+      "dst": "التوقيت الصيفي",
+      "dstActive": "التوقيت الصيفي نشط",
+      "removeCity": "إزالة {{city}}",
+      "time": "الوقت",
+      "yourZone": "منطقتك",
+      "durH": "{{hours}} س",
+      "durHm": "{{hours}} س {{mins}} د",
+      "durM": "{{mins}} د",
+      "offsetH": "{{sign}}{{hours}} س",
+      "offsetHm": "{{sign}}{{hours}} س {{mins}} د",
+      "offsetM": "{{sign}}{{mins}} د"
+    },
+    "convert": {
+      "addTargetToSwap": "أضف منطقة وجهة للتبديل",
+      "addTokyo": "إضافة طوكيو",
+      "addZoneAria": "إضافة منطقة زمنية وجهة",
+      "addZoneTooltip": "إضافة منطقة زمنية وجهة أخرى",
+      "clearQuickInput": "مسح الإدخال السريع",
+      "clearTooltip": "مسح إدخالات التاريخ والوقت",
+      "convertedCardAria": "الوقت المحول لـ {{city}}",
+      "copiedAll": "تم نسخ الكل",
+      "copyAll": "نسخ الكل",
+      "copyAllTooltip": "نسخ جميع الأوقات المحولة",
+      "copyFormattedTooltip": "نسخ الوقت المنسق",
+      "copyResultAria": "نسخ نتيجة {{city}}",
+      "dstActiveSelectedDate": "التوقيت الصيفي نشط في التاريخ المحدد",
+      "dstNoticeTitle": "تنبيه انتقال التوقيت الصيفي",
+      "enterValidPrompt": "أدخل تاريخاً ووقت مصدر صالحين لعرض النتائج المحولة.",
+      "from": "من",
+      "fromSourceLabel": "من المصدر: {{diff}}",
+      "fromYouLabel": "من توقيتك: {{diff}}",
+      "hint": "اختر تاريخ المصدر والوقت والمنطقة للتحويل عبر مناطق IANA زمنية متعددة مع التوقيت الصيفي التلقائي.",
+      "invalidInputTitle": "إدخال غير صالح",
+      "liveLabel": "مباشر: {{time}}",
+      "liveNow": "مباشر الآن",
+      "noTargetsDesc": "أضف مدينة أو منطقة IANA لرؤية الوقت المحول.",
+      "noTargetsTitle": "لا توجد مناطق زمنية وجهة",
+      "parse": "تحليل",
+      "parseTooltip": "تحليل التعبير إلى تاريخ ووقت ومنطقة",
+      "quickInputAria": "تعبير وقتي بلغة طبيعية",
+      "quickInputPlaceholder": "إدخال سريع: مثل 3pm tomorrow in Tokyo أو 10:30 am IST to London",
+      "shortcutsShort": "الاختصارات: 1–3 · S · N · T · L",
+      "shortcutsTooltip": "اختصارات لوحة المفاتيح: 1–3 لتبديل التبويبات، S لتبديل المناطق، N للوقت الحالي، T لتبديل 12/24 ساعة، L لنسخ الرابط",
+      "sourceDateAria": "تاريخ المصدر",
+      "sourceTimeAria": "وقت المصدر",
+      "sourceZoneLabel": "المنطقة الزمنية للمصدر",
+      "sourceZoneTooltip": "ابحث وغيّر المنطقة الزمنية للمصدر",
+      "swap": "تبديل",
+      "swapCityTooltip": "تبديل {{city}} مع المصدر",
+      "swapTooltip": "تبديل منطقة المصدر وأول منطقة وجهة",
+      "to": "إلى",
+      "useCurrentTime": "استخدام الوقت الحالي",
+      "useCurrentTimeTooltip": "ضبط التاريخ والوقت على الآن في {{city}}",
+      "daysMinus": "-{{count}} ي",
+      "daysPlus": "+{{count}} ي",
+      "nextDay": "اليوم التالي",
+      "prevDay": "اليوم السابق",
+      "sameAsSource": "مطابق للمصدر",
+      "sameDay": "نفس اليوم"
+    },
+    "errors": {
+      "dateFormat": "يجب أن يكون التاريخ بصيغة YYYY-MM-DD.",
+      "dateNotExist": "التاريخ {{date}} غير موجود في التقويم.",
+      "dateRange": "التاريخ خارج نطاق التقويم الصالح.",
+      "dstRepeated": "يتكرر الوقت {{time}} مرتين في {{city}} (انتهاء التوقيت الصيفي: {{firstAbbr}} / {{secondAbbr}}). يتم عرض المرة الأولى ({{firstAbbr}}).",
+      "dstSkipped": "الوقت {{time}} غير موجود في {{city}} (يتقدم التوقيت الصيفي بمقدار {{gapMinutes}} دقيقة). تم التعديل إلى {{adjusted}} {{abbr}}.",
+      "enterMeetingDate": "أدخل تاريخ اجتماع صالحًا.",
+      "enterValidDate": "أدخل تاريخًا صالحًا (YYYY-MM-DD).",
+      "enterValidTime": "أدخل وقتًا صالحًا (HH:MM).",
+      "invalidDateTime": "التاريخ أو الوقت غير صالح.",
+      "nlEmpty": "اكتب عبارة مثل \"3pm tomorrow in Tokyo\".",
+      "nlIncludeTime": "ضمّن وقتًا مثل \"3pm\" أو \"10:30 am\" أو \"15:00\" أو \"noon\".",
+      "nlRange12h": "الوقت خارج نطاق نظام 12 ساعة الصالح.",
+      "nlRange24h": "الوقت خارج نطاق نظام 24 ساعة الصالح.",
+      "nlUnknownPhrase": "تعذر فهم \"{{phrase}}\". جرّب \"3pm tomorrow in Tokyo\".",
+      "nlZoneNotFound": "تعذر العثور على المنطقة الزمنية \"{{zone}}\".",
+      "parseFailed": "تعذر تحليل التعبير.",
+      "timeFormat": "يجب أن يكون الوقت بصيغة HH:MM.",
+      "timeRange": "يجب أن يكون الوقت بين 00:00 و23:59.",
+      "unknownBaseZone": "منطقة زمنية أساسية غير معروفة \"{{zone}}\".",
+      "unknownZone": "منطقة زمنية غير معروفة \"{{zone}}\"."
+    },
+    "header": {
+      "format12hTooltip": "ساعة 12 ساعة (الاختصار: T)",
+      "format24hTooltip": "ساعة 24 ساعة (الاختصار: T)",
+      "localTooltip": "منطقة النظام المكتشفة لديك: {{zone}}",
+      "timeFormatAria": "تنسيق الوقت",
+      "youLabel": "أنت: {{city}}"
+    },
+    "planner": {
+      "addZoneAria": "إضافة منطقة مشارك",
+      "addZoneTooltip": "إضافة المنطقة الزمنية لمشارك",
+      "availableSlots": "فترات التداخل المتاحة",
+      "bestOverlap": "أفضل تداخل",
+      "bestOverlapRegionAria": "أفضل فترة اجتماع متداخلة",
+      "bestPartial": "أفضل تطابق جزئي: {{available}} من أصل {{total}} مناطق متاحة من {{range}} ({{city}}).",
+      "copyBestTooltip": "نسخ ملخص أفضل فترة اجتماع",
+      "copySlotAria": "نسخ الفترة {{range}}",
+      "copySlotTooltip": "نسخ أوقات الفترة",
+      "currentTime": "الوقت الحالي",
+      "emptyDesc": "أضف منطقتين زمنيتين على الأقل لمقارنة ساعات العمل.",
+      "emptyTitle": "لا توجد مناطق في المخطط",
+      "end": "النهاية",
+      "endHourAria": "ساعة الانتهاء لـ {{city}}",
+      "exportBestAria": "تصدير أفضل فترة اجتماع كملف تقويم .ics",
+      "exportBestTooltip": "تصدير فترة الاجتماع هذه كملف تقويم .ics",
+      "exportIcs": "تصدير .ics",
+      "exportIcsAria": "تصدير الفترة {{range}} بصيغة .ics",
+      "exportIcsTooltip": "تصدير الفترة كملف تقويم .ics",
+      "hint": "اضبط ساعات العمل لكل منطقة لإبراز أوقات الاجتماعات المتداخلة.",
+      "icsCopyHeader": "فترة الاجتماع ({{date}} · {{duration}})",
+      "icsTitle": "اجتماع الفريق (مخطط مناطق Acklet الزمنية)",
+      "invalidDateTitle": "تاريخ اجتماع غير صالح",
+      "legendAria": "وسيلة إيضاح المخطط الزمني",
+      "loadSampleTeam": "تحميل فريق تجريبي (نيويورك، لندن، برلين)",
+      "longest": "الأطول",
+      "meetingDateAria": "تاريخ الاجتماع",
+      "needMoreDesc": "حدد منطقتين على الأقل للعثور على أوقات اجتماع متداخلة.",
+      "needMoreTitle": "إضافة منطقة أخرى",
+      "noOverlapTitle": "لم يتم العثور على تداخل. جرب ساعات أوسع أو مناطق أقل.",
+      "overlap": "تداخل",
+      "overlapTip": "تداخل ({{city}}): {{start}} – {{end}} ({{duration}})",
+      "start": "البداية",
+      "startHourAria": "ساعة البداية لـ {{city}}",
+      "timelineTitle": "مخطط تداخل 24 ساعة ({{city}})",
+      "timelineZone": "منطقة المخطط الزمني",
+      "timelineZoneAria": "المنطقة الزمنية المرجعية للمخطط",
+      "workingHours": "ساعات العمل",
+      "zoneLabel": "المنطقة"
+    },
+    "tabs": {
+      "convert": "تحويل",
+      "convertTooltip": "تحويل التاريخ والوقت عبر المناطق الزمنية",
+      "meetingPlanner": "مخطط الاجتماعات",
+      "meetingPlannerTooltip": "العثور على ساعات الاجتماع المتداخلة عبر المناطق",
+      "viewsAria": "طرق عرض المناطق الزمنية",
+      "worldClock": "الساعة العالمية",
+      "worldClockTooltip": "ساعات عالمية مباشرة بمؤشرات النهار والليل"
+    },
+    "worldClock": {
+      "addClock": "إضافة ساعة",
+      "addClockTooltip": "إضافة مدينة أو منطقة IANA زمنية",
+      "addZoneAria": "إضافة منطقة إلى الساعة العالمية",
+      "addZoneTooltip": "إضافة مدينة أو منطقة IANA إلى الساعة العالمية",
+      "cardAria": "الساعة المباشرة لـ {{city}}",
+      "currentLocalTime": "الوقت المحلي الحالي ({{time}})",
+      "day": "نهار",
+      "daylight24h": "نهار 24 ساعة",
+      "daylightSr": "تقدم ضوء النهار: الشروق {{sunrise}}، الغروب {{sunset}}",
+      "daytimeTooltip": "نهاراً (06:00–17:59 محلي)",
+      "emptyDesc": "أضف منطقة زمنية لمتابعة توقيتها المحلي المباشر.",
+      "emptyTitle": "لم تُضف أي ساعات بعد",
+      "hint": "تابع الوقت المحلي المباشر وحالة النهار/الليل وفروق UTC لمناطقك المحفوظة.",
+      "midnightSun": "شمس منتصف الليل",
+      "moveEarlier": "نقل {{city}} للأمام",
+      "moveLater": "نقل {{city}} للخلف",
+      "night": "ليل",
+      "nighttimeTooltip": "ليلاً (18:00–05:59 محلي)",
+      "noSunset": "دون غروب",
+      "polarNight": "ليل قطبي",
+      "sunriseLabel": "الشروق {{time}}",
+      "sunsetLabel": "الغروب {{time}}"
+    },
+    "picker": {
+      "addDefault": "إضافة",
+      "noMatchingOptions": "لا توجد خيارات مطابقة",
+      "resetSearch": "إعادة تعيين البحث",
+      "searchDefault": "بحث...",
+      "searchPlaceholder": "مدينة أو منطقة أو رمز (مثل Tokyo, IST)...",
+      "selectDefault": "اختر..."
+    }
+  },
+  "tools": {
+    "timezone-converter": {
+      "name": "محول المناطق الزمنية",
+      "shortDescription": "حوّل التواريخ والأوقات بين مناطق IANA الزمنية مع مراعاة التوقيت الصيفي والساعات المحلية المباشرة.",
+      "hubDescription": "تحويل الأوقات عبر مناطق IANA مع التوقيت الصيفي والساعات المباشرة.",
+      "description": "حوّل التواريخ والأوقات بين مناطق IANA الزمنية العالمية دون حسابات يدوية. ابحث بالمدينة أو اسم المنطقة أو الاختصار، وقارن عدة وجهات في آنٍ واحد، وبدّل بين نظامي 12 و24 ساعة، وتعامل بدقة مع تغييرات التوقيت الصيفي وخط التاريخ والمناطق ذات النصف ساعة والـ 45 دقيقة.",
+      "about": "يتيح لك محول المناطق الزمنية تحويل أي تاريخ ووقت بين مناطق IANA العالمية مع معالجة دقيقة للتوقيت الصيفي (DST)، ومقارنة عدة مناطق، وعرض الساعات المحلية مباشرة — وكل ذلك محسوب محلياً 100% في متصفحك.",
+      "features": [
+        "منتقي مناطق IANA قابل للبحث يدعم المدن والمعرفات والاختصارات",
+        "تحويل تاريخ ووقت مصدر واحد إلى عدة مناطق وجهة في وقت واحد",
+        "تبديل بنقرة واحدة بين منطقة المصدر ومنطقة الوجهة مع الحفاظ على التاريخ",
+        "معالجة تلقائية للتوقيت الصيفي (DST) واكتشاف التحولات الزمنية",
+        "زر تبديل بين تنسيق العرض 12 ساعة و24 ساعة",
+        "قراءة مباشرة للتوقيت المحلي والفرق عن منطقتك الزمنية"
+      ],
+      "howTo": [
+        "اختر منطقة المصدر الزمنية والتاريخ والوقت.",
+        "أضف منطقة زمنية وجهة أو أكثر للمقارنة.",
+        "راجع الأوقات المحولة وفروق UTC وتغييرات اليوم والفرق عن توقيتك المحلي.",
+        "انسخ أي نتيجة محولة إلى حافظتك بنقرة واحدة."
+      ],
+      "faqs": [
+        {
+          "id": "faq-dst",
+          "question": "كيف يعمل التوقيت الصيفي (DST)؟",
+          "answer": "تُقيّم جميع التحويلات التاريخ والوقت الدقيقين مقابل قاعدة بيانات IANA في المتصفح، مع تعديل الإزاحات تلقائياً لتحولات التوقيت الصيفي وتنبيهك إلى الساعات المتخطاة أو المكررة."
+        },
+        {
+          "id": "faq-privacy",
+          "question": "هل ترسل هذه الأداة أي بيانات إلى خادم؟",
+          "answer": "لا. تتم كل عملية بحث وتحويل للمنطقة الزمنية محلياً في ذاكرة متصفحك."
+        }
+      ]
+    },
+    "clipboard": {
+      "name": "الحافظة المتصلة",
+      "shortDescription": "شارك النصوص والروابط والصور والملفات بين أي جهازين برمز مكون من 5 أرقام.",
+      "hubDescription": "شارك النصوص والروابط والصور والملفات عبر الأجهزة برمز من 5 أرقام.",
+      "description": "الحافظة المتصلة أداة مجانية لنقل المحتوى من جهاز إلى آخر دون بريد إلكتروني أو كابلات أو تطبيقات مراسلة. الصق نصاً أو رابطاً أو أضف صوراً وملفات، وستحصل على رمز من 5 أرقام. أدخل هذا الرمز على هاتف أو جهاز لوحي أو كمبيوتر آخر ليظهر كل ما شاركته على الفور.\n\nتعمل الأداة في أي متصفح حديث ولا تحتاج إلى حساب. تُحفظ العناصر المشاركة على خوادمنا فقط ليتمكن الجهاز المستلم من جلبها، وتُحذف تلقائياً بعد 7 أيام. كما يمكنك حذفها بنفسك في أي وقت.\n\nاستخدمها لإرسال رابط من حاسوبك المحمول إلى هاتفك، أو نقل الصور دون كابل، أو تسليم مستند لزميل على شبكة أخرى. يمكن أن يصل حجم كل ملف إلى 200 ميجابايت.",
+      "about": "الحافظة المتصلة مساحة عمل خفيفة وخاصة لنقل المقاطع النصية والروابط والصور والملفات بين أي جهازين خلال ثوانٍ. لا حاجة لإنشاء حساب أو تثبيت تطبيق، ودون أي تتبع أو إعلانات.\n\nإدخال رمز سريع من 5 أرقام يقرن أجهزتك عبر الشبكات. يبقى المحتوى في الذاكرة والتخزين المؤقت فقط حتى يتم استلامه أو تنتهي صلاحيته، مما يحافظ على سرية بياناتك.",
+      "features": [
+        "تعمل في متصفحك",
+        "دون تسجيل دخول أو إنشاء حساب",
+        "بلا تتبع وبلا إعلانات",
+        "رمز مزامنة فوري من 5 أرقام",
+        "حتى 200 ميجابايت لكل ملف",
+        "حذف تلقائي مجدول"
+      ],
+      "howTo": [
+        "الصق المقطع النصي أو الرابط، أو أفلت الملفات في تبويب الإرسال.",
+        "يتم إنشاء رمز إقران آمن من 5 أرقام على الفور.",
+        "افتح الحافظة المتصلة على الجهاز المستلم واختر الاستلام.",
+        "أدخل الرمز المكون من 5 أرقام لمعاينة عناصرك وتنزيلها فوراً."
+      ],
+      "faqs": [
+        {
+          "id": "faq-free",
+          "question": "هل الحافظة المتصلة مجانية بالكامل؟",
+          "answer": "نعم. الحافظة المتصلة مجانية بالكامل دون أي رسوم خفية أو اشتراكات أو قيود استخدام."
+        },
+        {
+          "id": "faq-privacy",
+          "question": "هل تجمعون بيانات شخصية أو تعرضون إعلانات؟",
+          "answer": "لا. تلتزم Acklet بوعد خصوصية صارم: بلا إعلانات، بلا نصوص تتبع، وبلا جمع للبيانات الشخصية. لن تحتاج أبداً إلى تقديم بريد إلكتروني أو التسجيل."
+        },
+        {
+          "id": "faq-max-size",
+          "question": "ما هو الحد الأقصى لحجم الملف المدعوم؟",
+          "answer": "يمكنك نقل ملفات تصل إلى 200 ميجابايت لكل ملف. تستخدم عمليات الرفع التقطيع القابل للاستئناف لضمان موثوقية النقل حتى على الاتصالات غير المستقرة."
+        },
+        {
+          "id": "faq-retention",
+          "question": "كم من الوقت يظل المحتوى المشارك متاحاً؟",
+          "answer": "يُخزن المحتوى مؤقتاً للنقل ويتم مسحه تلقائياً بعد 7 أيام (أو قبل ذلك إذا حذفه المرسل يدوياً)."
+        },
+        {
+          "id": "faq-devices",
+          "question": "ما الأجهزة والمتصفحات المدعومة؟",
+          "answer": "تعمل الحافظة المتصلة مباشرة في أي متصفح ويب حديث عبر macOS وWindows وLinux وiOS وAndroid دون حاجة لتثبيت تطبيق."
+        }
+      ]
+    },
+    "qr-generator": {
+      "name": "منشئ رموز QR",
+      "shortDescription": "أنشئ رموز QR عالية الدقة وخصّصها ونزّلها محلياً في متصفحك.",
+      "hubDescription": "إنشاء وتخصيص وتنزيل رموز QR عالية الدقة محلياً.",
+      "description": "أنشئ رموز QR للمواقع الإلكترونية والنصوص العادية ورسائل البريد الإلكتروني وأرقام الهواتف. خصّص مستوى تصحيح الأخطاء والحجم، واختبر تباين الألوان، وعاين النتيجة فورياً، ونزّل ملفات PNG واضحة دون إرسال أي بيانات إلى خادم بعيد.",
+      "about": "منشئ QR أداة خفيفة تركز على الخصوصية لإنشاء وتخصيص رموز QR للنصوص والروابط وعناوين البريد وأرقام الهواتف. يُحسب كل شيء بنسبة 100% لدى العميل دون أي قياس عن بُعد.",
+      "features": [
+        "معالجة محلية في متصفحك — دون تتبع",
+        "يدعم النصوص والروابط ورسائل mailto: وأرقام tel:",
+        "معاينة فورية في الوقت الفعلي مع كل ضغطة مفتاح",
+        "تنزيل بنقرة واحدة بصيغة PNG عالية الدقة",
+        "دعم أنيق للمظهرين (الداكن والفاتح)"
+      ],
+      "howTo": [
+        "اختر نوع المحتوى: نص أو رابط أو بريد إلكتروني أو هاتف.",
+        "أدخل النص أو الرابط في مساحة الإدخال.",
+        "تحقق من المعاينة الحية لرمز QR على اليمين.",
+        "انقر على تنزيل PNG لحفظ الرمز فوراً."
+      ],
+      "faqs": [
+        {
+          "id": "faq-privacy",
+          "question": "هل يرسل منشئ QR هذا بياناتي إلى خادم؟",
+          "answer": "لا. تتم عملية إنشاء رمز QR بالكامل بنسبة 100% محلياً في متصفحك. لا يغادر جهازك أي نص أو رابط أو بريد أو رقم هاتف."
+        },
+        {
+          "id": "faq-formats",
+          "question": "ما أنواع المحتوى المدعومة؟",
+          "answer": "يمكنك إنشاء رموز QR للنصوص العادية وروابط المواقع وعناوين البريد المتوافقة مع RFC 5322 (mailto:) وأرقام الهواتف الدولية (tel:)."
+        },
+        {
+          "id": "faq-commercial",
+          "question": "هل يمكنني استخدام رموز QR المنشأة في المشاريع التجارية والطباعة؟",
+          "answer": "نعم! رموز QR المنشأة مجانية تماماً وغير مقيدة للاستخدام الشخصي أو التجاري."
+        }
+      ]
+    },
+    "barcode-generator": {
+      "name": "منشئ الباركود",
+      "shortDescription": "أنشئ رموز باركود أحادية وثنائية الأبعاد متوافقة مع المعايير محلياً في متصفحك مع تصدير متجه.",
+      "hubDescription": "توليد باركود 1D و2D مطابق للمعايير محلياً في متصفحك.",
+      "description": "أنشئ رموز باركود قياسية للبيع بالتجزئة واللوجستيات والصناعة. احسب أرقام التحقق تلقائياً، وخصّص الأبعاد والألوان والنص المقروء، وصدّر ملفات PNG أو SVG أو PDF واضحة بالكامل داخل المتصفح.",
+      "about": "الباركود هو تمثيل بصري مقروء آلياً للبيانات عبر خطوط متوازية أو مصفوفات ثنائية الأبعاد. يدعم هذا المنشئ الرموز القياسية في التجزئة والصناعة واللوجستيات مثل Code 128 وEAN-13 وUPC-A وUPC-E وEAN-8 وISBN-13 وCode 39 وCode 93 وITF-14 وInterleaved 2 of 5 وCodabar، بالإضافة إلى رموز الباركود المؤقتة المنتهية الصلاحية.\n\nتُعالج الرموز القياسية والدفعات بنسبة 100% في ذاكرة المتصفح ولا تغادر أي بيانات جهازك. فقط رموز الباركود المؤقتة تخزن تفاصيل التحقق مشفرة على خوادم Acklet حتى موعد انتهائها ثم تُحذف نهائياً.",
+      "features": [
+        "يدعم 11 معياراً قياسياً للتجزئة واللوجستيات والصناعة",
+        "حساب تلقائي لخوارزمية GS1 modulo-10 ورقم التحقق مع الفحص",
+        "تحجيم وفق المعايير باستخدام المليمتر والبوصة ونسبة التكبير",
+        "ألوان قابلة للتخصيص للخطوط والخلفية مع فحص تباين مدمج",
+        "تنسيق النص المقروء وخيارات الخط والتجميع القياسي للأرقام",
+        "تصدير SVG دون فقدان، وPNG بدقة 300 DPI، وPDF متجه، ونسخ الصورة للحافظة",
+        "سجل محلي للاسترجاع السريع وروابط معاملات قابلة للمشاركة",
+        "دون اتصال بالخادم ودون قياس عن بُعد وخصوصية كاملة دون إنترنت"
+      ],
+      "howTo": [
+        "اختر التنسيق المستهدف من محدد التنسيقات المجمّعة.",
+        "أدخل قيمة البيانات أو الرمز الرقمي في حقل القيمة.",
+        "اضبط الحجم والألوان والمنطقة الهادئة أو خيارات النص في تبويب التخصيص.",
+        "نزّل الباركود بصيغة PNG أو SVG متجه أو PDF جاهز للطباعة."
+      ],
+      "faqs": [
+        {
+          "id": "faq-format-choice",
+          "question": "ما التنسيق الذي يجب أن أستخدمه؟",
+          "answer": "لمنتجات التجزئة المباعة في أمريكا الشمالية استخدم UPC-A. للبضائع في أوروبا وعالمياً استخدم EAN-13. للكتب استخدم ISBN-13. لصناديق الشحن واللوجستيات استخدم ITF-14 أو Code 128. وللمخزون العام والتتبع الداخلي والبيانات الأبجدية الرقمية استخدم Code 128."
+        },
+        {
+          "id": "faq-ean-vs-upc",
+          "question": "ما الفرق بين EAN-13 و UPC-A؟",
+          "answer": "يتكون UPC-A من 12 رقماً ويُستخدم أساساً في الولايات المتحدة وكندا. أما EAN-13 فيتكون من 13 رقماً وهو المعيار العالمي للتجزئة. عملياً يعادل رمز UPC-A رمز EAN-13 مسبوقاً بصفر."
+        },
+        {
+          "id": "faq-gs1-prefix",
+          "question": "هل أحتاج إلى تسجيل الأرقام للمنتجات المباعة في المتاجر؟",
+          "answer": "نعم. إذا كنت تخطط لبيع بضائع مادية عبر متاجر التجزئة أو السوبرماركت، فيجب الحصول على بادئة شركة رسمية من منظمة GS1 (gs1.org). أما للتتبع الداخلي أو المستودعات المغلقة أو بطاقات العضوية فيمكن استخدام أي تسلسل صالح دون تسجيل."
+        },
+        {
+          "id": "faq-check-digit",
+          "question": "ما هو رقم التحقق؟",
+          "answer": "رقم التحقق هو الرقم الأخير في الباركود ويُحسب بصيغة حسابية (مثل GS1 modulo 10) من الأرقام السابقة. يمنع الماسحات من القراءة الخاطئة للرموز التالفة أو الناقصة عبر التحقق الرياضي."
+        },
+        {
+          "id": "faq-scanning-issues",
+          "question": "لماذا لا يمسح الباركود الخاص بي؟",
+          "answer": "من الأسباب الشائعة عدم كفاية الهوامش البيضاء حول الخطوط، أو ضعف تباين الألوان (مثل خطوط فاتحة على خلفية داكنة)، أو الطباعة بحجم أصغر من الحد الأدنى الموصى به، أو إدخال محارف غير صالحة للتنسيق المحدد."
+        },
+        {
+          "id": "faq-print-size",
+          "question": "ما الحجم المناسب للطباعة؟",
+          "answer": "لرموز التجزئة EAN-13 وUPC-A، يبلغ العرض القياسي بنسبة 100% نحو 37.29 مم (1.47 بوصة) والارتفاع 25.93 مم (1.02 بوصة). وتسمح مواصفات GS1 بالتكبير بين 80% و200%. وبالنسبة لملصقات الشحن تضمن الأبعاد الأكبر قراءة موثوقة عن بُعد."
+        },
+        {
+          "id": "faq-colors",
+          "question": "هل يمكنني استخدام الألوان؟",
+          "answer": "تعتمد معظم قارئات الباركود الضوئية على أشعة الليزر الحمراء. لذا تُقرأ الخطوط الداكنة (الأسود، الأزرق الداكن، الأخضر الداكن) على خلفيات فاتحة (الأبيض، الأصفر الباهت) بموثوقية عالية. لا تستخدم خطوطاً حمراء أو برتقالية أو خطوطاً فاتحة على خلفية داكنة."
+        },
+        {
+          "id": "faq-bulk",
+          "question": "هل يمكنني إنشاء عدة رموز دفعة واحدة؟",
+          "answer": "تركز المرحلة الأولى على إنشاء وتخصيص رموز باركود مفردة بدقة عالية. ومن المقرر توفير الإنشاء الدفعي والترقيم التسلسلي ورفع CSV في المرحلة الثانية."
+        },
+        {
+          "id": "faq-privacy",
+          "question": "هل يتم تخزين بياناتي؟",
+          "answer": "تُنشأ رموز الباركود القياسية بالكامل على متصفحك ولا تُرسل أي أرقام أو قيم إلى الخادم. وعند إنشاء باركود مؤقت، يُحفظ سجل التحقق مشفراً على Acklet حتى تاريخ الانتهاء الذي اخترته ثم يُحذف تلقائياً."
+        },
+        {
+          "id": "faq-barcode-vs-qr",
+          "question": "ما الفرق بين الباركود ورمز QR؟",
+          "answer": "تحتوي رموز الباركود الخطية 1D التقليدية على 1 إلى 80 حرفاً في خطوط عمودية وهي مثالية للمنتجات والمخزون. أما رموز QR ثنائية الأبعاد فتخزن آلاف الأحرف في شبكة مربعة وتدعم الروابط وجهات الاتصال والمسح بكاميرا الهاتف من أي زاوية."
+        }
+      ]
+    },
+    "datalens": {
+      "name": "DataLens",
+      "shortDescription": "منصة عمل متعددة التنسيقات للبيانات المهيكلة لتنسيق JSON وYAML وXML وغيرها وفحصها والتحقق منها ومقارنتها وتصورها.",
+      "hubDescription": "تنسيق وفحص والتحقق من بيانات JSON وYAML وXML وCSV ومقارنتها.",
+      "description": "رتّب البيانات الفوضوية، وتحقق من الصياغة مع مؤشرات الأخطاء على مستوى السطر، وقارن المستندات بعرض مقسّم أو موحّد، وسوِّ البيانات الهرمية في جداول، واستكشف شجرة AST التفاعلية، وأنشئ عقود الأنواع بـ 9 لغات برمجة.\n\nيدعم DataLens أوامر JSON وYAML وXML وCSV وTOML وcURL مع تحويل مباشر وإصلاح تلقائي لأخطاء التنسيق الشائعة.",
+      "about": "DataLens منصة سريعة ومصممة للوحة المفاتيح للعمل مع البيانات المهيكلة وتنسيق وفحص ومقارنة وتحويل حمولات JSON وYAML وXML وCSV وTOML وcURL دون إرسال أي بيانات إلى الخادم.\n\nتعمل جميع عمليات التحليل والتحقق من AST وتسطيح المخططات ورسم المخططات والمقارنة محلياً بالكامل داخل ذاكرة متصفحك لخصوصية تامة.",
+      "features": [
+        "تشغيل محلي 100% دون اتصال لدى العميل — دون أي إرسال للخادم",
+        "دعم متعدد التنسيقات لـ JSON وYAML وXML وCSV وTOML وcURL",
+        "تنسيق فوري، تصغير، ترتيب المفاتيح، التهريب/إلغاء التهريب، والإصلاح",
+        "عارض شجرة AST تفاعلي مع البحث في العقد وأدوات النسخ",
+        "عرض جدولي مسطح بأعمدة قابلة للفرز وتصدير CSV/HTML",
+        "محرك مقارنة متقدم مقسّم وموحّد بتجزئة على مستوى الكلمات",
+        "مولّد كود لعقود الأنواع بـ 9 لغات (TypeScript وPython وGo وRust وJava وغيرها)"
+      ],
+      "howTo": [
+        "الصق بيانات JSON أو YAML أو XML أو CSV أو TOML أو cURL الخام في المحرر.",
+        "انقر على تنسيق أو استخدم أدوات التحويل الثانوية.",
+        "افحص البيانات عبر طرق عرض الشجرة أو الجدول أو الرسم البياني أو الإحصائيات أو توليد الكود.",
+        "انتقل إلى المقارنة والفروقات لمراجعة التغييرات بين حمولتين."
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "هل تُنقل بياناتي أو تُحفظ عن بُعد؟",
+          "answer": "لا. تتم جميع عمليات التحليل والتحقق والتحويل والمقارنة حصرياً في ذاكرة متصفحك المحلية."
+        },
+        {
+          "id": "formats",
+          "question": "ما تنسيقات البيانات المدعومة؟",
+          "answer": "يحلل DataLens ويحوّل أصلياً بين JSON وYAML وXML وCSV وTOML وأوامر cURL."
+        }
+      ]
+    },
+    "color-studio": {
+      "name": "استوديو الألوان",
+      "shortDescription": "مجموعة ألوان متكاملة: منتقي متقدم، مستخرج ألوان من الصور، منشئ التدرجات، مدقق التباين WCAG، مولّد اللوحات، ومحاكاة الرؤية.",
+      "hubDescription": "ست أدوات ألوان في المتصفح للاختيار واللوحات والتدرجات وفحص WCAG.",
+      "description": "صمّم واستخرج واختبر وصدّر أنظمة ألوان يسهل الوصول إليها دون رفع أي ملفات للخادم. يتضمن منتقياً متقدماً، مستخرج ألوان الصور، مولّد تدرجات CSS، مدقق تباين WCAG، مولّد لوحات متناغمة، ومحاكاة عمى الألوان.",
+      "about": "يجمع استوديو الألوان من Acklet ست أدوات ألوان أساسية في محطة عمل إبداعية متكاملة داخل المتصفح.\n\nحوّل التنسيقات فورياً بين HEX وRGB وHSL وHSV وCMYK؛ واستخرج الألوان السائدة من الصور؛ وأنشئ تدرجات CSS سلسة متعددة النقاط؛ وافحص إمكانية الوصول وفق WCAG 2.1؛ وأنشئ لوحات متناغمة؛ وحاكِ ثمانية أنماط من قصور رؤية الألوان — كل ذلك محلياً 100%.",
+      "features": [
+        "منتقي ألوان متقدم بلوحة طيف ثنائية الأبعاد ومنزلقات درجة اللون والشفافية",
+        "تحويل فوري بين تنسيقات HEX وRGB وHSL وHSV وCMYK",
+        "استخراج ألوان الصور داخل المتصفح عبر لوحة HTML5 مع عدسة مكبرة تفاعلية",
+        "مولّد تدرجات CSS تفاعلي مع قرص زاوية ونقاط توقف قابلة للسحب",
+        "مدقق تباين WCAG 2.1 AA وAAA مع ضبط ذكي وفوري للإضاءة",
+        "مولّد لوحات ألوان متناغمة (متماثلة، متكاملة، ثلاثية، رباعية)",
+        "محاكاة عمى الألوان لجميع الحالات الثماني باستخدام مصفوفات Brettel وVienot",
+        "تشغيل خاص 100% في الذاكرة المحلية دون أي تتبع"
+      ],
+      "howTo": [
+        "اختر وحدة من شريط التنقل العلوي أو المفتاح المقسّم.",
+        "اختر الألوان أو استخرجها أو ولّدها باستخدام عناصر التحكم التفاعلية.",
+        "انقر على أي عينة لون لنسخ قيمتها بصيغة HEX أو RGB أو HSL.",
+        "انقل الألوان بين الوحدات بنقرة واحدة لاختبار التباين أو إنشاء التدرجات."
+      ],
+      "faqs": [
+        {
+          "id": "faq-privacy",
+          "question": "هل تُرسل الصور المرفوعة أو الألوان إلى خادم؟",
+          "answer": "لا. يعمل كل شيء في استوديو الألوان بالكامل على جهازك داخل ذاكرة المتصفح. تُفك الصور محلياً على HTML5 canvas ولا تغادر حاسوبك أبداً."
+        },
+        {
+          "id": "faq-wcag",
+          "question": "ما نسب التباين المطلوبة لإمكانية الوصول؟",
+          "answer": "يتطلب معيار WCAG 2.1 للمستوى AA نسبة تباين دنيا تبلغ 4.5:1 للنص العادي و3:1 للنص الكبير (18pt أو 14pt عريض). ويتطلب المستوى AAA نسبة 7:1 للنص العادي و4.5:1 للنص الكبير."
+        },
+        {
+          "id": "faq-sharing",
+          "question": "هل يمكنني نقل الألوان بين الوحدات المختلفة؟",
+          "answer": "نعم. تتضمن كل عينة لون أزرار إجراءات سريعة لإرسال اللون فوراً إلى مدقق التباين أو منشئ التدرجات أو مولّد اللوحات أو منتقي الألوان."
+        }
+      ]
+    },
+    "device-studio": {
+      "name": "استوديو الأجهزة",
+      "shortDescription": "مجموعة تشخيص موحدة في المتصفح: كاميرا الويب، الميكروفون، السماعات، سرعة الإنترنت، عنوان IP العام، ومشاركة الشاشة.",
+      "hubDescription": "اختبر الكاميرا والميكروفون والسماعات والسرعة وIP العام ومشاركة الشاشة.",
+      "description": "اختبر وعاير وشخّص الكاميرا والميكروفون ومخرج الصوت وسرعة الإنترنت وعنوان IP العام ومشاركة الشاشة دون أي تتبع خلفي. يتضمن 6 وحدات اختبار مستقلة وفحص الجاهزية للاجتماعات وتقارير تشخيصية.",
+      "about": "يجمع استوديو الأجهزة من Acklet ست أدوات تشخيصية أساسية في محطة فحص أجهزة وشبكة داخل المتصفح.\n\nاختبر الكاميرا مع كشف الدقة ومعدل الإطارات؛ وتحقق من حساسية الميكروفون بمقياس الديسيبل وراسم الذبذبات وتشغيل الرجوع لـ 5 ثوانٍ؛ وافحص قنوات الستيريو والترددات؛ وقس سرعة التنزيل والرفع والـ Ping؛ وافحص عنوان IP العام وأمان WebRTC؛ واختبر مشاركة الشاشة — كل ذلك محلياً 100% دون تتبع.",
+      "features": [
+        "اختبار كاميرا ويب مباشر مع كشف الدقة (4K/1080p/720p/VGA) ومقياس FPS ومحلل السطوع والتقاط اللقطات",
+        "محلل ميكروفون فوري مع مقياس dBFS وراسم إشارة وطيف تردد FFT وتشغيل رجعي لـ 5 ثوانٍ",
+        "اختبار السماعات وسماعات الرأس مع عزل القناتين اليسرى واليمنى ومسح التردد 20Hz-20kHz ومولدات الضوضاء",
+        "اختبار دقيق لسرعة الإنترنت في المتصفح يقيس التنزيل والرفع وزمن الاستجابة (Ping) والتذبذب (Jitter)",
+        "فاحص عنوان IP العام ومعلومات الشبكة يعرض IPv4/IPv6 والمزود وASN والموقع وفحص تسرب LAN",
+        "تشخيص مشاركة الشاشة للتحقق من تحديد السطح ودقة الالتقاط ومعدل الإطارات وصوت النظام",
+        "اختبار جاهزية الاجتماعات بنقرة واحدة للتحقق من سلامة الصوت والصورة والشبكة لـ Zoom وGoogle Meet وMicrosoft Teams",
+        "ضمان خصوصية 100% لدى العميل دون إرسال أي فيديو أو صوت أو تسجيلات لخوادم خارجية"
+      ],
+      "howTo": [
+        "اختر وحدة أجهزة أو شبكة من التبويبات العلوية أو بطاقات الصفحة الرئيسية.",
+        "امنح أذونات المتصفح عند الطلب للكاميرا أو الميكروفون أو مشاركة الشاشة.",
+        "اتبع إرشادات الاختبار المباشر للتحقق من استجابة العتاد أو مستويات الصوت أو سرعة الشبكة.",
+        "شغّل اختبار الجاهزية للاجتماعات قبل اجتماعات الفيديو المهمة لإجراء فحص شامل للنظام."
+      ],
+      "faqs": [
+        {
+          "id": "faq-privacy",
+          "question": "هل يتم حفظ فيديو الكاميرا أو صوت الميكروفون أو إرساله إلى خادم؟",
+          "answer": "لا. يعمل كل شيء في استوديو الأجهزة بالكامل داخل البيئة المعزولة لمتصفحك. لا تُرسل أي إطارات فيديو أو تسجيلات صوتية أو لقطات شاشة إلى أي خدمة خلفية أو طرف ثالث."
+        },
+        {
+          "id": "faq-permissions",
+          "question": "لماذا يطلب المتصفح أذونات الكاميرا أو الميكروفون أو مشاركة الشاشة؟",
+          "answer": "تشترط متصفحات الويب موافقة صريحة من المستخدم قبل السماح للصفحات بالوصول إلى الأجهزة الفعلية أو التقاط محتوى الشاشة. يمكنك إلغاء هذه الأذونات في أي وقت من إعدادات شريط العناوين."
+        },
+        {
+          "id": "faq-speed-accuracy",
+          "question": "ما مدى دقة اختبار سرعة الإنترنت في المتصفح؟",
+          "answer": "يقيس الاختبار معدل النقل المستمر وزمن الذهاب والإياب (RTT) عبر تدفق HTTPS القياسي نحو نقاط CDN عالمية عالية السعة، مما يوفر قياساً واقعياً دون الحاجة إلى Flash أو إضافات."
+        },
+        {
+          "id": "faq-loopback",
+          "question": "ما هو اختبار الرجوع للميكروفون (Loopback)؟",
+          "answer": "يسجل اختبار الرجوع عينة مدتها 5 ثوانٍ من صوتك ثم يعيد تشغيلها عبر سماعاتك أو سماعة الرأس، مما يتيح لك سماع جودة صوتك كما يسمعه المشاركون الآخرون تماماً."
+        }
+      ]
+    },
+    "temp-email": {
+      "name": "بريد إلكتروني مؤقت",
+      "shortDescription": "أنشئ صناديق بريد مؤقتة للاستخدام لمرة واحدة، واستلم الرسائل فورياً، واستخرج رموز OTP وروابط التحقق تلقائياً.",
+      "hubDescription": "أنشئ صناديق بريد مؤقتة واستخرج رموز OTP لحظياً.",
+      "description": "أنشئ عناوين بريد إلكتروني مؤقتة فوراً، واستلم الرسائل الواردة في الوقت الفعلي مع التحديث التلقائي الذكي، واستخرج رموز التحقق OTP وروابط التأكيد تلقائياً مع النسخ بنقرة واحدة.\n\nأدر عدة صناديق مؤقتة في آن واحد، وشاركها عبر الأجهزة برمز QR، واقرأ رسائل HTML بأمان مع الحماية من التتبع. دون تسجيل.",
+      "about": "البريد الإلكتروني المؤقت خدمة صناديق بريد خاصة ومؤقتة مدعومة بواجهة Mail.tm API. توفر صناديق مجهولة فورية لاستقبال رسائل التفعيل ورموز التحقق وكلمات المرور المؤقتة دون كشف بريدك الشخصي أو تلقي الرسائل المزعجة.\n\nجميع الرسائل والصناديق مؤقتة وتنتهي تلقائياً لحماية خصوصيتك أثناء التسجيل والاختبار.",
+      "features": [
+        "إنشاء فوري لبريد إلكتروني مؤقت عند تحميل الصفحة",
+        "مدعوم بالبنية التحتية العامة وواجهة Mail.tm API",
+        "صندوق وارد مباشر مع تحديث تلقائي قابل للتخصيص (5 ثوانٍ، 10، 15، 30، أو يدوي)",
+        "مستخرج OTP ذكي يكتشف رموز التحقق من 4 إلى 8 أرقام مع نسخ بنقرة واحدة",
+        "كاشف تلقائي لروابط التحقق مع وصول مباشر للتأكيد",
+        "عرض آمن لرسائل HTML في وضع معزول يمنع تسرب CSS",
+        "حماية الخصوصية ومنع بكسلات التتبع عن بُعد",
+        "عدة صناديق مؤقتة متزامنة مع سهولة التبديل بينها",
+        "مشاركة عبر رمز QR لفتح الصندوق نفسه على الأجهزة المحمولة",
+        "بحث وتصفية فورية حسب المرسل والموضوع وOTP والمرفقات",
+        "دعم عالي التباين للمظهرين (الداكن والفاتح) متوافق مع معايير WCAG AA",
+        "تصميم متجاوب للجوال مع عارض رسائل منزلق مخصص"
+      ],
+      "howTo": [
+        "انسخ عنوان بريدك المؤقت المنشأ بنقرة واحدة.",
+        "استخدم العنوان عند التسجيل في أي موقع ويب أو اختبار تدفقات البريد.",
+        "انتظر بضع ثوانٍ حتى تظهر الرسالة الواردة في صندوقك المباشر.",
+        "انقر على الرسالة لعرض محتواها أو انسخ رمز OTP المميز فوراً.",
+        "عند الانتهاء، بدّل الصناديق أو غيّر عنوانك أو احذف الصندوق بالكامل."
+      ],
+      "faqs": [
+        {
+          "id": "faq-what-is-temp-email",
+          "question": "ما هو عنوان البريد الإلكتروني المؤقت؟",
+          "answer": "عنوان البريد الإلكتروني المؤقت (القابل للتخلص) هو صندوق بريد مرحلي يُنشأ لاستقبال الرسائل دون كشف بريدك الشخصي الحقيقي، مما يحمي بريدك الرئيسي من البريد المزعج وتسريبات البيانات."
+        },
+        {
+          "id": "faq-how-long-active",
+          "question": "كم تدوم عناوين البريد الإلكتروني المؤقتة؟",
+          "answer": "الصناديق والرسائل المؤقتة عابرة. تظل متاحة وتتحدث تلقائياً طالما كانت نشطة في جلسة المتصفح، ويحتفظ Mail.tm بالرسائل مؤقتاً قبل انتهاء صلاحيتها وتنظيفها تلقائياً؛ وهي غير مخصصة للتخزين الدائم."
+        },
+        {
+          "id": "faq-can-i-send-email",
+          "question": "هل يمكنني إرسال رسائل بريد من هذا العنوان المؤقت؟",
+          "answer": "لا. لمنع البريد المزعج وإساءة الاستخدام، تدعم Mail.tm وAcklet استقبال الرسائل الواردة فقط ولا يمكنك إرسال رسائل صادرة."
+        },
+        {
+          "id": "faq-otp-detection",
+          "question": "كيف يعمل مستخرج OTP الذكي؟",
+          "answer": "عند وصول رسالة بريد إلكتروني، يفحص المحلل المحلي الموضوع والنص العادي ومحتوى HTML بحثاً عن رموز التحقق وأرقام PIN وكلمات المرور لمرة واحدة، ويبرزها عند العثور عليها مع زر نسخ بنقرة واحدة."
+        },
+        {
+          "id": "faq-privacy-security",
+          "question": "هل خدمة البريد الإلكتروني المؤقت هذه خاصة وآمنة؟",
+          "answer": "نعم. لا نطلب حسابات أو كلمات مرور أو بيانات هوية شخصية، وتُحظر بكسلات التتبع افتراضياً. ومع ذلك، لأن النطاقات المؤقتة عامة وعابرة، لا تستخدمها أبداً للحسابات المصرفية أو المالية أو الحكومية الحساسة."
+        },
+        {
+          "id": "faq-multiple-inboxes",
+          "question": "هل يمكنني إدارة أكثر من بريد مؤقت في وقت واحد؟",
+          "answer": "نعم! يمكنك إنشاء ما يصل إلى 5 صناديق مؤقتة متزامنة والتبديل بينها باستخدام مبدّل الصناديق في أعلى الأداة."
+        }
+      ]
+    },
+    "file-converter": {
+      "name": "محول الملفات",
+      "shortDescription": "حوّل المستندات وجداول البيانات والعروض التقديمية والملفات بدقة وفحص للبنية وخصوصية.",
+      "hubDescription": "تحويل المستندات والجداول والعروض التقديمية والملفات بخصوصية.",
+      "description": "ارفع ما يصل إلى 20 مستنداً، وافحص العناصر البنيوية، واضبط دقة التخطيط ونطاقات الصفحات، ونزّل ملفات فردية أو أرشيف ZIP موحد دون أي علامات مائية.",
+      "about": "يوفر محول الملفات تحويلاً دفعياً متعدد التنسيقات للمستندات عبر DOCX وXLSX وPDF والتنسيقات الشائعة.\n\nيتميز بفحص عميق للبنية وإعدادات دقة التخطيط ودعم التعرف الضوئي على الحروف (OCR) والتنظيف التلقائي المجدول.",
+      "features": [
+        "تحويل ما يصل إلى 20 مستنداً في وقت واحد عبر قائمة انتظار دفعية",
+        "يكتشف فحص البنية العناوين والجداول والأعمدة والرسومات المضمنة",
+        "أوضاع دقة التخطيط: نص قابل للتعديل، تدفق متوازن، وتخطيط مطابق",
+        "تحويل نطاق صفحات محدد (مثل 1-3، 5)",
+        "إنشاء أرشيف ZIP واحد أو تنزيلات فردية للمستندات",
+        "حذف تلقائي بعد ساعة واحدة دون تتبع أو علامات مائية"
+      ],
+      "howTo": [
+        "اختر أو أفلت ما يصل إلى 20 مستنداً في منطقة الرفع.",
+        "اختر التنسيق المطلوب ودقة التخطيط ونطاقات الصفحات الاختيارية.",
+        "انقر على تحويل لمعالجة ملفاتك وتنزيلها عند اكتمالها."
+      ],
+      "faqs": [
+        {
+          "id": "formats",
+          "question": "ما التنسيقات المدعومة؟",
+          "answer": "Microsoft Word (.docx, .doc) وExcel (.xlsx, .xls, .csv) وPowerPoint (.pptx, .ppt) وOpenDocument (.odt, .ods, .odp) والنص العادي (.txt) وإخراج PDF."
+        },
+        {
+          "id": "structure-check",
+          "question": "ما هي ميزة فحص البنية؟",
+          "answer": "يفحص فحص البنية مستندك تلقائياً لاكتشاف العناوين والجداول والأعمدة والرسومات وعرضها كشارات مرئية واضحة قبل التحويل."
+        },
+        {
+          "id": "retention",
+          "question": "كم تبقى الملفات المرفوعة محفوظة؟",
+          "answer": "تُحذف جميع الملفات المرفوعة والمخرجات المحولة تلقائياً من تخزين الخادم بعد ساعة واحدة."
+        }
+      ]
+    },
+    "url-shortener": {
+      "name": "مقصّر الروابط",
+      "shortDescription": "اختصر رابطاً طويلاً إلى رابط قصير ومضغوط يسهل مشاركته.",
+      "hubDescription": "اختصار رابط طويل إلى عنوان URL مدمج للمشاركة.",
+      "description": "اختصر الروابط الطويلة إلى عناوين مضغوطة مع أسماء مستعارة اختيارية وتواريخ انتهاء صلاحية. يمكنك تعيين مدد الانتهاء ومعاينة الوجهات وتتبع إجمالي النقرات دون إنشاء حساب.\n\nتُدار جميع الروابط مباشرة في متصفحك دون تتبع أو ملفات تعريف ارتباط.",
+      "about": "يقوم مقصّر الروابط بتقصير الروابط إلى عناوين URL مضغوطة ويدعم الأسماء المستعارة المخصصة وتواريخ الانتهاء ومعاينة الروابط وإنشاء رموز QR.\n\nتعيد الروابط التوجيه مباشرة إلى وجهتها، ويمكن فحصها قبل الزيارة بإضافة علامة الزائد (+).",
+      "features": [
+        "يعمل في متصفحك مع إدارة محلية لكل جهاز",
+        "رموز قصيرة Base62 (من 6 إلى 7 محارف)",
+        "أسماء مستعارة مخصصة مع التحقق من التوفر",
+        "خيارات انتهاء صلاحية جاهزة (7 أيام، 30 يوماً، سنة واحدة، أو أبداً)",
+        "صفحة معاينة بإضافة علامة الزائد (+)",
+        "إنشاء رمز QR للروابط المختصرة",
+        "التحقق من صحة رابط الوجهة",
+        "لا حاجة لحساب أو تسجيل"
+      ],
+      "howTo": [
+        "الصق رابطاً في حقل الإدخال.",
+        "عيّن اسماً مستعاراً أو تاريخ انتهاء اختيارياً.",
+        "اختر اختصار.",
+        "انسخ الرابط المختصر أو أنشئ رمز QR."
+      ],
+      "faqs": [
+        {
+          "id": "faq-tracking",
+          "question": "هل يتم تتبع النقرات؟",
+          "answer": "يُحفظ إجمالي عدد النقرات فقط. لا تُخزن عناوين IP أو معرفات مستخدمين أو ملفات تعريف ارتباط."
+        },
+        {
+          "id": "faq-alias",
+          "question": "هل يمكنني اختيار اسم مستعار مخصص؟",
+          "answer": "نعم. يمكن أن تتراوح الأسماء المستعارة بين 3 و30 حرفاً باستخدام الأحرف والأرقام والواصلات والشرطات السفلية."
+        },
+        {
+          "id": "faq-expiry",
+          "question": "إلى متى تبقى الروابط نشطة؟",
+          "answer": "يمكن ضبط الروابط لتنتهي بعد 7 أيام أو 30 يوماً أو سنة واحدة أو ألا تنتهي أبداً. وبعد الانتهاء تتوقف عن إعادة التوجيه."
+        },
+        {
+          "id": "faq-preview",
+          "question": "ما هي صفحة المعاينة؟",
+          "answer": "أضف علامة الزائد (+) في نهاية أي رابط مختصر لعرض عنوان الوجهة وفحوصات الأمان وعدد النقرات قبل الزيارة."
+        },
+        {
+          "id": "faq-qr",
+          "question": "هل يمكنني إنشاء رمز QR لرابط مختصر؟",
+          "answer": "نعم. اختر إنشاء QR لأي رابط مختصر لفتحه في منشئ رموز QR."
+        }
+      ]
+    },
+    "watermark-remover": {
+      "name": "مزيل العلامة المائية",
+      "shortDescription": "أزل العلامات المائية والشعارات والأختام والطبقات غير المرغوب فيها من الصور باستخدام التلوين الترميمي بالذكاء الاصطناعي.",
+      "hubDescription": "إزالة العلامات المائية والشعارات والأختام من الصور محلياً.",
+      "description": "نظّف الصور التي تحمل علامات مائية عبر الكشف التلقائي بالذكاء الاصطناعي أو التحديد اليدوي الدقيق بالفرشاة والمستطيل. يحلل المزيل الأنماط المحيطة ويعيد بناء الخلفية بشكل طبيعي.\n\nعاين النتائج بمزلق المقارنة قبل/بعد، ونزّل الصورة النظيفة بالأبعاد الأصلية بصيغة PNG أو JPG أو WebP دون احتفاظ دائم بالصور.",
+      "about": "مزيل العلامة المائية أداة مدعومة بالذكاء الاصطناعي تكتشف وتزيل العلامات المائية وأختام حقوق النشر والنصوص والتراكبات غير المرغوبة من الصور دون فقدان الجودة.\n\nباستخدام الترميم بالعينات وإعادة البناء متعدد الدقات، يملأ المناطق المحددة بشكل طبيعي من الأنسجة والألوان المحيطة دون المساس بالمناطق السليمة.",
+      "features": [
+        "إعادة بناء الخلفية بالذكاء الاصطناعي عبر الترميم بالعينات وتوليف النسيج",
+        "كشف تلقائي للعلامات المائية النصية والأختام والشعارات والأنماط الشبكية المتكررة",
+        "تحديد يدوي تفاعلي بالفرشاة مع نصف قطر قابل للتعديل ورسم سلس",
+        "أداة التحديد بالمستطيل لتعليم مناطق العلامات المائية الكبيرة بسرعة",
+        "مزلق مقارنة تفاعلي قبل وبعد لفحص جودة الترميم",
+        "يحافظ على 100% من أبعاد الصورة الأصلية ووضوح البكسلات غير المحددة",
+        "تصدير متعدد الصيغ يدعم PNG (دون فقدان) وJPG (جودة عالية) وWebP",
+        "دعم كامل للسحب والإفلات وتصفح الملفات ولصق الصور من الحافظة (⌘V / Ctrl+V)",
+        "تنفيذ عابر 100% داخل المتصفح دون أي احتفاظ بالصور على الخادم"
+      ],
+      "howTo": [
+        "ارفع صورتك التي تحتوي علامة مائية بالسحب والإفلات أو اختيار ملف أو اللصق من الحافظة.",
+        "استخدم الكشف التلقائي بالذكاء الاصطناعي أو مرر الفرشاة أو المستطيل فوق العلامة المائية.",
+        "انقر على إزالة العلامة المائية لتشغيل إعادة بناء الخلفية بالذكاء الاصطناعي.",
+        "افحص النتيجة باستخدام مزلق المقارنة قبل/بعد.",
+        "نزّل الصورة المنظفة بصيغة PNG أو JPG أو WebP."
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "هل تُحفظ صوري المرفوعة أو تُسجّل على خادم؟",
+          "answer": "لا. تتم جميع عمليات معالجة الصور وترميمها بشكل مؤقت في جلسة متصفحك. لا تُحفظ صورك أبداً في قاعدة بيانات ولا تُشارك مع أي طرف ثالث."
+        },
+        {
+          "id": "formats",
+          "question": "ما صيغ الصور التي يمكنني رفعها وتصديرها؟",
+          "answer": "يمكنك رفع صور JPG وJPEG وPNG وWebP، وتصدير الصورة النظيفة النهائية بصيغة PNG أو JPG أو WebP مع الحفاظ على الأبعاد الأصلية نفسها تماماً."
+        },
+        {
+          "id": "quality",
+          "question": "هل تؤدي إزالة العلامة المائية إلى تشويش أو إضعاف باقي الصورة؟",
+          "answer": "لا. لا تعدّل خوارزمية الترميم سوى البكسلات داخل القناع الذي حددته. وتبقى جميع المناطق خارج القناع بجودتها الأصلية الدقيقة بتاً ببت."
+        },
+        {
+          "id": "selection",
+          "question": "هل يمكنني الجمع بين الكشف التلقائي والتحديد اليدوي بالفرشاة؟",
+          "answer": "نعم! يمكنك تشغيل الكشف التلقائي لإبراز العلامات المائية ثم استخدام الفرشاة أو المستطيل لإضافة أجزاء من القناع أو مسحها قبل بدء الإزالة."
+        }
+      ]
+    },
+    "image-converter": {
+      "name": "محول الصور",
+      "shortDescription": "حوّل الصور واضغطها وغيّر أبعادها في متصفحك دون رفع ملفات.",
+      "hubDescription": "حوّل الصور واضغطها وغيّر أبعادها في متصفحك دون رفع ملفات.",
+      "description": "حوّل بين صور WebP وJPG وPNG وAVIF وSVG مع ضغط جودة مخصص وتغيير الحجم مباشرة في متصفحك.",
+      "about": "يتيح لك محول الصور تحويل الصور وتحسينها وتغيير أبعادها مباشرة في متصفحك دون رفع الملفات إلى أي خادم خارجي.",
+      "features": [
+        "التحويل بين JPG وPNG وWebP وAVIF وSVG",
+        "شريط تمرير جودة مخصص للضغط مع الفقد",
+        "معالجة الصور بالدفعات",
+        "معالجة خاصة 100% داخل المتصفح"
+      ],
+      "howTo": [
+        "اختر صورك أو أفلتها.",
+        "اختر تنسيق الصورة المستهدف ومستوى الجودة.",
+        "نزّل الصور المحولة بشكل فردي أو كأرشيف ZIP."
+      ],
+      "faqs": [
+        {
+          "id": "img-privacy",
+          "question": "هل يتم رفع صوري إلى أي خادم؟",
+          "answer": "لا. تتم معالجة الصور محلياً بنسبة 100% داخل متصفحك."
+        }
+      ]
+    },
+    "image-compressor": {
+      "name": "ضاغط الصور",
+      "shortDescription": "اضغط الصور وحسّنها مباشرة في متصفحك دون أي رفع إلى الخادم.",
+      "hubDescription": "ضغط وتحسين الصور في متصفحك دون الرفع للخادم.",
+      "description": "اضغط صور PNG وJPG وWebP وAVIF وGIF مباشرة في متصفحك. خصّص الجودة العامة أو الفردية وتنسيق الإخراج وتغيير الأبعاد النسبي والاحتفاظ بالبيانات الوصفية دون رفع أي بيانات لخوادم خارجية.",
+      "about": "يقلل ضاغط الصور أحجام ملفات الصور مع الحفاظ على الوضوح البصري. يعمل محلياً بنسبة 100% في متصفحك لضمان الخصوصية المطلقة ودون تأخير ودون تسجيل.",
+      "features": [
+        "رفع دفعي بالسحب والإفلات حتى 50 صورة في وقت واحد (بحد أقصى 50 ميجابايت لكل صورة)",
+        "فحص التوقيع الثنائي (Magic Byte) لمنع الملفات التالفة أو المموهة",
+        "مساحة عمل تفاعلية مع معاينات مصغرة وعرض الأبعاد وأحجام الملفات",
+        "نافذة معاينة صور كاملة تدعم التنقل بلوحة المفاتيح (Esc والأسهم يمين/يسار)",
+        "لوحة إعدادات الضغط الشاملة: الوضع الذكي والمخصص، الجودة (1-100)، الصيغة، وتغيير الحجم",
+        "تخصيصات فردية لكل صورة مع توارث واضح للإعدادات",
+        "تغيير الأبعاد النسبي والتحجيم المئوي مع قفل نسبة العرض إلى الارتفاع",
+        "التحكم في الاحتفاظ بالبيانات الوصفية (إبقاء أو إزالة)",
+        "معالجة خاصة 100% على جهاز العميل دون رفع إلى الخادم",
+        "واجهة عالية التباين بمظهرين داكن وفاتح متوافقة مع معايير WCAG AA"
+      ],
+      "howTo": [
+        "اسحب صورك وأفلتها أو انقر على \"اختيار صور\" لتحديد الملفات.",
+        "اختر إعداد ضغط مسبقاً أو اضبط الجودة والتنسيق والأبعاد.",
+        "راجع الصور المرفوعة في المعرض وخصّص صوراً محددة عند الحاجة.",
+        "انقر على \"ضغط الكل\" لتقليل حجم صورك دون رفعها إلى الخادم.",
+        "نزّل صورك المحسّنة بشكل فردي أو نزّلها جميعاً كأرشيف ZIP واحد."
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "هل يتم رفع صوري إلى أي خادم؟",
+          "answer": "لا. تتم جميع عمليات التحقق والفحص والضغط محلياً بنسبة 100% في ذاكرة متصفحك. لا تلامس صورك أي خادم خارجي."
+        },
+        {
+          "id": "quality",
+          "question": "كيف يقلل ضاغط الصور حجم الصور دون فقدان الجودة؟",
+          "answer": "يزيل البيانات الوصفية الزائدة، ويطبق ضغطاً إدراكياً متقدماً، ويحسّن ترميز الصورة لتقليص حجم الملف بشكل كبير مع بقاء التفاصيل حادة."
+        },
+        {
+          "id": "limits",
+          "question": "ما هي حدود الدفعة وحجم الملف؟",
+          "answer": "يمكنك ضغط ما يصل إلى 50 صورة في الجلسة الواحدة بحد أقصى 50 ميجابايت لكل ملف."
+        },
+        {
+          "id": "formats",
+          "question": "ما التنسيقات المدعومة؟",
+          "answer": "يدعم ضاغط الصور صيغ PNG وJPG وJPEG وWebP وAVIF وHEIC وGIF وBMP مباشرة في المتصفح."
+        },
+        {
+          "id": "overrides",
+          "question": "هل يمكنني تعيين إعدادات ضغط مختلفة لصور معينة؟",
+          "answer": "نعم. تتيح لك كل بطاقة صورة تجاوز الجودة العامة والتنسيق والأبعاد بشكل مستقل."
+        }
+      ]
+    },
+    "passport-photo": {
+      "name": "مغيّر حجم صور الجواز والهوية",
+      "shortDescription": "قص صور الجواز أو النماذج الحكومية وغيّر حجمها واضغطها مباشرة في متصفحك.",
+      "hubDescription": "قص وضبط مقاسات صور الجواز والهوية في متصفحك.",
+      "description": "جهّز صور الجواز والتأشيرة ونماذج الامتحانات والطوابع والهوية مباشرة في متصفحك. يشمل أكثر من 34 إعداداً مسبقاً (جواز الهند، UPSC/SSC/NEET، PAN، الختم والتوقيع، جواز أمريكا وقرعة البطاقة الخضراء DV، بريطانيا، شنغن، كندا، الإمارات، إندونيسيا، فيتنام/تايلاند، تركيا، هونغ كونغ، بنغلاديش، باكستان، الفلبين وغيرها) مع قص مقفل النسبة، قلب أفقي، دلائل محاذاة الوجه، صفحات طباعة 4×6، بيانات 300 DPI، وضغط تلقائي للحجم.",
+      "about": "يساعدك مغيّر حجم صور الجواز والهوية على تجهيز صور رسمية مطابقة خلال ثوانٍ دون رفع أي شيء للخادم.\n\nاختر من بين 34 إعداداً للدول والمستندات (أو أدخل أبعاداً مخصصة)، وضع وجهك داخل الدليل البيضاوي، واضبط التكبير أو القلب أو التدوير، وصدّر ملفاً رقمياً مفرداً أو ورقة طباعة 4×6 بوصة بأبعاد بكسل دقيقة ودقة 300 DPI.",
+      "features": [
+        "معالجة محلية 100% في المتصفح دون أي رفع إلى الخادم",
+        "34 إعداداً مدمجاً تغطي الهند (الجواز، OCI، PAN، UPSC/SSC/NEET، الختم، التوقيع)، أمريكا (الجواز وقرعة DV)، بريطانيا، شنغن، كندا، الإمارات، إندونيسيا، فيتنام، هونغ كونغ، تركيا، باكستان، بنغلاديش، الفلبين، نيجيريا، جنوب أفريقيا والمزيد",
+        "أبعاد مخصصة بالمليمتر أو السنتيمتر أو البوصة أو البكسل مع قيم DPI سريعة (72، 150، 300، 600) وحد أقصى مخصص بالكيلوبايت",
+        "مربع قص تفاعلي مقفل النسبة مع دليل بيضاوي للوجه، وقلب أفقي، وتدوير 90°، وتحذير الدقة المنخفضة",
+        "مولّد مدمج لصفحات طباعة 4×6 بوصة متعددة الصور إلى جانب تنزيل الصورة الرقمية المفردة",
+        "حلقة ضغط JPEG تلقائية لتلبية حدود الحجم الصارمة للبوابات الإلكترونية",
+        "يدمج بيانات DPI الدقيقة (JFIF وpHYs) داخل ملفات JPG وPNG المصدّرة"
+      ],
+      "howTo": [
+        "ارفع صورة شخصية (JPG أو PNG أو WebP أو HEIC مدعوم من المتصفح).",
+        "ابحث عن إعداد البلد/المستند أو اختره، أو اضبط أبعاداً مخصصة.",
+        "أطّر الوجه بالتكبير أو التدوير أو القلب الأفقي بالاستعانة بالدليل البيضاوي.",
+        "انقر على التالي ونزّل الملف الرقمي المفرد أو ورقة الطباعة 4×6."
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "هل يتم رفع صور الجواز الخاصة بي إلى أي خادم؟",
+          "answer": "لا. كل خطوة — التحميل والقص وتغيير الحجم وتبليط صفحة 4×6 وتضمين DPI والضغط — تتم محلياً في متصفحك. صورك لا تغادر جهازك أبداً."
+        },
+        {
+          "id": "presets",
+          "question": "ما مقاسات الجوازات والتأشيرات والنماذج المضمنة؟",
+          "answer": "تتضمن الأداة 34 إعداداً مدمجاً عبر الهند (جواز 35×35 مم، OCI 2×2 بوصة، PAN 25×35 مم، UPSC/SSC/NEET 35×45 مم، ختم 20×25 مم، توقيع 50×20 مم)، أمريكا (جواز 2×2 بوصة وبطاقة خضراء DV 600×600 بكسل)، بريطانيا، شنغن، كندا، الإمارات، سنغافورة، ماليزيا، إندونيسيا، فيتنام/تايلاند، الفلبين، هونغ كونغ، الصين، اليابان، ألمانيا، فرنسا، أيرلندا، كوريا الجنوبية، السعودية، تركيا، باكستان، بنغلاديش، نيوزيلندا، البرازيل، نيجيريا، جنوب أفريقيا، هوية قياسية، بالإضافة إلى الحجم المخصص."
+        },
+        {
+          "id": "filesize",
+          "question": "كيف يعمل حد الحجم الأقصى للملف؟",
+          "answer": "عند التصدير كـ JPG، تضبط الأداة تلقائياً جودة JPEG لإبقاء الملف النهائي تحت حد الكيلوبايت المستهدف مع الحفاظ على أكبر قدر ممكن من التفاصيل."
+        },
+        {
+          "id": "dpi",
+          "question": "هل تُكتب بيانات 300 DPI داخل الملف؟",
+          "answer": "نعم. تتضمن ملفات JPG المصدّرة ترويسات JFIF DPI وتتضمن ملفات PNG مقطع دقة pHYs يطابق قيمة DPI المختارة."
+        }
+      ]
+    },
+    "pdf-merge": {
+      "name": "دمج PDF",
+      "shortDescription": "ادمج ما يصل إلى 20 ملف PDF بالترتيب الذي تختاره.",
+      "hubDescription": "ادمج ما يصل إلى 20 ملف PDF بالترتيب الذي تختاره.",
+      "description": "دمج حتى 20 ملف PDF بالترتيب المختار مباشرة في متصفحك.",
+      "features": [],
+      "howTo": [],
+      "faqs": []
+    },
+    "photo-metadata": {
+      "name": "عارض ومزيل بيانات الصور الوصفية",
+      "shortDescription": "اعرض بيانات الكاميرا والتاريخ وموقع GPS المخفية في الصور وأزلها دون فقدان جودة في متصفحك.",
+      "hubDescription": "عرض بيانات EXIF وGPS المخفية في الصور وحذفها محلياً.",
+      "description": "افحص بيانات الكاميرا والتعريض والتاريخ والبرنامج وموقع GPS في صور JPEG وPNG وAPNG وWebP وGIF وBMP وSVG وTIFF وAVIF وHEIC وJXL وICO وCamera RAW في متصفحك وأزلها دون فقدان جودة.",
+      "about": "يتيح لك عارض ومزيل بيانات الصور الوصفية فحص بيانات EXIF وXMP وIPTC والتعليقات المخفية داخل ملفات JPEG وPNG وAPNG وWebP وGIF وBMP وSVG وTIFF وAVIF وHEIC وJPEG XL وICO وCamera RAW وإزالتها بنظافة دون إعادة ترميز البكسلات.\n\nكل شيء يعمل محلياً بنسبة 100% في متصفحك. لا تُرفع ملفاتك الأصلية أو تُعدّل أبداً، وتُعاد مراجعة التنزيلات النظيفة تلقائياً لتأكيد عدم بقاء أي بيانات مخفية.",
+      "features": [
+        "رفع بالسحب والإفلات ومتعدد الملفات لـ JPEG وPNG وAPNG وWebP وGIF وBMP وSVG وTIFF وAVIF وHEIC وJXL وICO وCamera RAW (DNG, CR2, CR3, NEF, ARW, RAF, ORF, RW2, PEF, SRW) حتى 100 ميجابايت للملف",
+        "تجميع مبسّط للبيانات الوصفية: الكاميرا والجهاز، التعريض، التاريخ والوقت، معلومات الصورة، الموقع، البرنامج، وأخرى",
+        "كشف تلقائي لموقع GPS مع خط العرض والطول والارتفاع وتنبيه تحذيري ورابط OpenStreetMap",
+        "جدول تقني كامل قابل للبحث لفحص تفاصيل EXIF وXMP وIPTC والكتل الخام",
+        "إزالة غير مفقودة لمقاطع البيانات الوصفية دون إعادة ترميز بكسلات الصورة (مع خيار تصدير معاينة JPEG نظيفة لملفات RAW)",
+        "اختر بين \"إزالة جميع البيانات الوصفية\" أو \"إزالة الموقع فقط\"",
+        "خيار للاحتفاظ بملف ألوان ICC واتجاه الصورة",
+        "تحقق تلقائي بعد التنظيف قبل تقديم التنزيل المفرد أو أرشيف ZIP الدفعي"
+      ],
+      "howTo": [
+        "اسحب وأفلت الصور (JPEG وPNG وWebP وGIF وSVG وTIFF وAVIF وHEIC وRAW وغيرها) أو انقر على اختيار ملفات.",
+        "راجع الملخص المبسّط أو تحذيرات الموقع أو جدول جميع الوسوم القابل للبحث.",
+        "اختر \"إزالة جميع البيانات الوصفية\" أو \"إزالة الموقع فقط\" وحدد ما إذا كنت تريد حفظ ملف الألوان والاتجاه.",
+        "انقر على إزالة البيانات الوصفية للتحقق وتنزيل صورتك النظيفة أو أرشيف ZIP."
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "هل تُرفع صوري إلى أي خادم؟",
+          "answer": "لا. تتم جميع عمليات فحص البيانات الوصفية وإزالة المقاطع والتحقق وحزم ZIP محلياً 100% في متصفحك. لا يغادر أي شيء جهازك."
+        },
+        {
+          "id": "lossless",
+          "question": "هل تقلل إزالة البيانات الوصفية من جودة الصورة؟",
+          "answer": "لا. افتراضياً، تُحذف مقاطع وكتل ووسوم البيانات الوصفية مباشرة على المستوى الثنائي دون فك أو إعادة ترميز بكسلات الصورة."
+        },
+        {
+          "id": "verification",
+          "question": "كيف أعرف أن البيانات الوصفية قد اختفت فعلاً؟",
+          "answer": "بعد تنظيف كل ملف، تعيد الأداة قراءة الملف الناتج من الصفر تلقائياً لتأكيد عدم بقاء أي وسوم EXIF أو XMP أو IPTC أو GPS قبل السماح لك بتنزيله."
+        },
+        {
+          "id": "formats",
+          "question": "ما تنسيقات الصور وأحجام الملفات المدعومة؟",
+          "answer": "يتم دعم JPEG وPNG وAPNG وWebP وGIF وBMP وSVG وTIFF وAVIF وHEIC/HEIF وJPEG XL (JXL) وICO/CUR وCamera RAW (DNG, CR2, CR3, NEF, ARW, RAF, ORF, RW2, PEF, SRW) حتى 100 ميجابايت لكل ملف."
+        }
+      ]
+    },
+    "pdf-split": {
+      "name": "تقسيم PDF",
+      "shortDescription": "استخرج نطاقات صفحات أو قسّم كل N صفحات أو احفظ كل صفحة على حدة.",
+      "hubDescription": "استخراج نطاقات الصفحات أو حفظ صفحات PDF فردية بدقة.",
+      "description": "استخرج نطاقات صفحات أو قسّم كل N صفحات أو احفظ كل صفحة منفردة مباشرة في متصفحك.",
+      "features": [],
+      "howTo": [],
+      "faqs": []
+    },
+    "audio-trimmer": {
+      "name": "قاص الصوت",
+      "shortDescription": "قص المقاطع الصوتية على موجة صوتية تفاعلية وصدّرها محلياً في متصفحك.",
+      "hubDescription": "قص المقاطع الصوتية على موجة تفاعلية والتصدير محلياً.",
+      "description": "قص ملفات الصوت MP3 وWAV وOGG (Vorbis) وM4A وAAC وFLAC وAIFF وOpus مباشرة في متصفحك بمقابض موجة تفاعلية ودون رفع للخادم.",
+      "about": "يتيح لك قاص الصوت رفع مسار صوتي ومعاينة موجته الصوتية وسحب مقابض البداية والنهاية بدقة الملي ثانية ومعاينة المقطع وتصديره بنقاء.\n\nتتم جميع عمليات فك الترميز والقص وإعادة الترميز محلياً 100% في متصفحك عبر FFmpeg WebAssembly.",
+      "features": [
+        "سحب وإفلات واختيار ملفات MP3 وWAV وOGG وM4A وAAC وFLAC وAIFF وOpus حتى 100 ميجابايت",
+        "عرض تفاعلي للموجة الصوتية مدعوم بمكتبة wavesurfer.js",
+        "مقابض قص للبداية والنهاية قابلة للسحب ومتزامنة مع حقول التوقيت mm:ss.ms",
+        "تشغيل معاينة للمنطقة المحددة يتوقف بدقة عند مقبض النهاية",
+        "معالجة 100% لدى العميل عبر ffmpeg.wasm دون أي رفع للخادم"
+      ],
+      "howTo": [
+        "اختر قص مقطع من الصفحة الرئيسية.",
+        "أفلت ملفاً صوتياً أو اختر ملفاً من جهازك.",
+        "اسحب مقابض البداية والنهاية على الموجة أو أدخل أوقات mm:ss.ms الدقيقة.",
+        "انقر على قص وتصدير ثم نزّل مقطعك المقصوص (<original>_trimmed.<ext>)."
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "هل يُرفع ملف الصوت الخاص بي إلى خادم؟",
+          "answer": "لا. يتم القص والترميز مباشرة في متصفحك باستخدام FFmpeg WebAssembly."
+        },
+        {
+          "id": "formats",
+          "question": "ما صيغ الإدخال والإخراج المدعومة؟",
+          "answer": "MP3 وWAV وOGG (Vorbis) وM4A وAAC وFLAC وAIFF وOpus حتى 100 ميجابايت."
+        }
+      ]
+    },
+    "pdf-compress": {
+      "name": "ضغط PDF",
+      "shortDescription": "اختر مستوى ضغط وشاهد الحجم قبل الضغط وبعده.",
+      "hubDescription": "تقليص حجم ملفات PDF بوضوح مع مقارنة قبل وبعد.",
+      "description": "اختر مستوى الضغط وشاهد حجم الملف قبل وبعد مباشرة في متصفحك.",
+      "features": [],
+      "howTo": [],
+      "faqs": []
+    },
+    "audio-converter": {
+      "name": "محول الصوت",
+      "shortDescription": "حوّل الصوتيات بين MP3 وOGG (Vorbis) وOpus وM4A وWAV وFLAC وAIFF بخصوصية في متصفحك.",
+      "hubDescription": "تحويل الصوتيات بين MP3 وOGG وOpus وM4A وWAV وFLAC وAIFF.",
+      "description": "حوّل ملفات الصوت MP3 وWAV وOGG (Vorbis) وOpus وM4A وAAC وFLAC وAIFF مباشرة في متصفحك دون رفع إلى الخادم.",
+      "about": "يحوّل محول الصوت الملفات الصوتية بين أشهر التنسيقات المفقودة وغير المفقودة مباشرة في متصفحك.\n\nاختر معدلات بت 128 أو 192 أو 320 kbps لصيغ MP3 وOGG (Vorbis) وOpus وM4A (AAC)، أو اضبط عمق 16/24 بت ومعدل أخذ عينات 44.1/48 kHz لصيغ WAV وFLAC وAIFF وM4A (ALAC). تتم المعالجة محلياً عبر FFmpeg WebAssembly.",
+      "features": [
+        "سحب وإفلات واختيار ملفات MP3 وWAV وOGG وM4A وAAC وFLAC وAIFF وOpus حتى 100 ميجابايت",
+        "تصدير مع ضغط لـ MP3 وOGG (Vorbis) وOpus وM4A (AAC) بخيارات 128 / 192 / 320 kbps",
+        "تصدير دون فقدان جودة لـ WAV وFLAC وAIFF وM4A (ALAC) بخيارات 16/24 بت و44.1/48 kHz",
+        "معالجة 100% لدى العميل عبر ffmpeg.wasm دون أي رفع للخادم"
+      ],
+      "howTo": [
+        "اختر الصوت من الصفحة الرئيسية.",
+        "ارفع ملفاً صوتياً (حتى 100 ميجابايت).",
+        "اختر تنسيق الإخراج المطلوب وإعدادات الجودة ثم انقر على تحويل.",
+        "نزّل ملفك المحول (<original>_converted.<ext>)."
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "هل يُرفع ملف الصوت الخاص بي إلى خادم؟",
+          "answer": "لا. يتم تحويل الصوت محلياً بنسبة 100% في متصفحك باستخدام FFmpeg WebAssembly."
+        },
+        {
+          "id": "formats",
+          "question": "ما صيغ الإخراج المدعومة؟",
+          "answer": "MP3 وOGG (Vorbis) وOpus وM4A (AAC) وWAV وFLAC وAIFF وM4A (ALAC)."
+        }
+      ]
+    },
+    "color-studio/color-picker": {
+      "name": "منتقي الألوان",
+      "shortDescription": "اختر لوناً واضبط سطوعه وشفافيته.",
+      "hubDescription": "اختر لوناً واضبط سطوعه وشفافيته."
+    },
+    "color-studio/image-extractor": {
+      "name": "مستخرج ألوان الصور",
+      "shortDescription": "ارفع صورة لاستخراج ألوانها الرئيسية.",
+      "hubDescription": "ارفع صورة لاستخراج ألوانها الرئيسية."
+    },
+    "color-studio/gradient-generator": {
+      "name": "مولّد التدرجات",
+      "shortDescription": "أنشئ تدرجات CSS خطية وشعاعية ومخروطية.",
+      "hubDescription": "أنشئ تدرجات CSS خطية وشعاعية ومخروطية."
+    },
+    "color-studio/contrast-checker": {
+      "name": "مدقق التباين",
+      "shortDescription": "افحص تباين الألوان وقيّم توافق الوصول WCAG.",
+      "hubDescription": "افحص تباين الألوان وقيّم توافق الوصول WCAG."
+    },
+    "color-studio/palette-generator": {
+      "name": "مولّد اللوحات",
+      "shortDescription": "أنشئ لوحات ألوان باستخدام قواعد تناغم عجلة الألوان.",
+      "hubDescription": "أنشئ لوحات ألوان باستخدام قواعد تناغم عجلة الألوان."
+    },
+    "color-studio/vision-simulator": {
+      "name": "محاكي الرؤية",
+      "shortDescription": "حاكِ عيوب رؤية الألوان على الصور واللوحات.",
+      "hubDescription": "حاكِ عيوب رؤية الألوان على الصور واللوحات."
+    },
+    "device-studio/webcam": {
+      "name": "اختبار كاميرا الويب",
+      "shortDescription": "افحص فيديو الكاميرا والدقة والإضاءة.",
+      "hubDescription": "افحص فيديو الكاميرا والدقة والإضاءة."
+    },
+    "device-studio/microphone": {
+      "name": "اختبار الميكروفون",
+      "shortDescription": "اختبر مستوى إدخال الميكروفون ووضوح الصوت.",
+      "hubDescription": "اختبر مستوى إدخال الميكروفون ووضوح الصوت."
+    },
+    "device-studio/speaker": {
+      "name": "السماعات والصوت",
+      "shortDescription": "اختبر صوت الستيريو الأيمن والأيسر ومستوى الصوت.",
+      "hubDescription": "اختبر صوت الستيريو الأيمن والأيسر ومستوى الصوت."
+    },
+    "device-studio/speed": {
+      "name": "سرعة الإنترنت",
+      "shortDescription": "قس سرعة التنزيل والرفع وزمن الاستجابة Ping.",
+      "hubDescription": "قس سرعة التنزيل والرفع وزمن الاستجابة Ping."
+    },
+    "device-studio/ip": {
+      "name": "فحص IP العام",
+      "shortDescription": "اعرف عنوان IP العام ومزود الخدمة والموقع.",
+      "hubDescription": "اعرف عنوان IP العام ومزود الخدمة والموقع."
+    },
+    "device-studio/screen": {
+      "name": "مشاركة الشاشة",
+      "shortDescription": "اختبر مشاركة الشاشة أو النافذة أو تبويب المتصفح.",
+      "hubDescription": "اختبر مشاركة الشاشة أو النافذة أو تبويب المتصفح."
+    },
+    "url-shortener/links": {
+      "name": "روابطي",
+      "shortDescription": "عرض وإدارة روابطك المختصرة.",
+      "hubDescription": "عرض وإدارة روابطك المختصرة."
+    }
+  }
+}

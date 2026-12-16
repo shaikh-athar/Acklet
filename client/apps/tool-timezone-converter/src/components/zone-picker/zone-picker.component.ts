@@ -3,10 +3,12 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  inject,
   input,
   output,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { ToolI18nService } from '@acklet/tool-shell';
 import { TimeFormatMode } from '../../models/timezone.models';
 import {
   formatOffsetLabel,
@@ -20,8 +22,8 @@ import { DropdownComponent, DropdownOption } from '../dropdown/dropdown.componen
 
 const baseZoneOptionsCache = new Map<string, DropdownOption[]>();
 
-function getSharedZoneDropdownOptions(minuteBucket: number, fmt: TimeFormatMode): DropdownOption[] {
-  const key = `${minuteBucket}|${fmt}`;
+function getSharedZoneDropdownOptions(minuteBucket: number, fmt: TimeFormatMode, intlLocale = 'en-US'): DropdownOption[] {
+  const key = `${minuteBucket}|${fmt}|${intlLocale}`;
   const cached = baseZoneOptionsCache.get(key);
   if (cached) return cached;
 
@@ -30,7 +32,7 @@ function getSharedZoneDropdownOptions(minuteBucket: number, fmt: TimeFormatMode)
   const built: DropdownOption[] = entries.map((entry) => {
     const abbr = getZoneAbbreviation(now, entry.id);
     const offset = formatOffsetLabel(getZoneOffsetMinutes(now, entry.id));
-    const liveTime = formatTimeDisplay(now, entry.id, fmt);
+    const liveTime = formatTimeDisplay(now, entry.id, fmt, intlLocale);
     return {
       value: entry.id,
       label: entry.city,
@@ -60,7 +62,7 @@ function getSharedZoneDropdownOptions(minuteBucket: number, fmt: TimeFormatMode)
       [selectedValue]="mode() === 'select' ? selectedZoneId() : ''"
       [variant]="mode() === 'add' ? 'action' : 'select'"
       [searchable]="true"
-      searchPlaceholder="City, zone, or code (e.g. Tokyo, IST)..."
+      [searchPlaceholder]="i18n ? i18n.t('timezone.picker.searchPlaceholder') : 'City, zone, or code (e.g. Tokyo, IST)...'"
       [buttonLabel]="buttonLabel()"
       [leadingIcon]="mode() === 'add' ? 'plus' : 'globe'"
       [badgeText]="mode() === 'select' ? selectedMeta().offsetLabel : null"
@@ -80,6 +82,7 @@ function getSharedZoneDropdownOptions(minuteBucket: number, fmt: TimeFormatMode)
   `],
 })
 export class ZonePickerComponent {
+  readonly i18n = inject(ToolI18nService, { optional: true });
   readonly selectedZoneId = input<string>('UTC');
   readonly mode = input<'select' | 'add'>('select');
   readonly buttonLabel = input<string>('Add zone');
@@ -106,7 +109,11 @@ export class ZonePickerComponent {
   });
 
   readonly dropdownOptions = computed<DropdownOption[]>(() => {
-    const baseOptions = getSharedZoneDropdownOptions(this.minuteBucket(), this.format());
+    const baseOptions = getSharedZoneDropdownOptions(
+      this.minuteBucket(),
+      this.format(),
+      this.i18n?.intlLocale() ?? 'en-US'
+    );
     if (this.mode() !== 'add') {
       return baseOptions;
     }

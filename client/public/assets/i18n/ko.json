@@ -1,0 +1,2438 @@
+{
+  "shell": {
+    "nav": {
+      "tool": "도구",
+      "about": "정보",
+      "howToUse": "사용 방법",
+      "faq": "자주 묻는 질문",
+      "related": "관련 도구",
+      "signIn": "로그인",
+      "menu": "메뉴",
+      "toolsSuffix": "도구"
+    },
+    "drawer": {
+      "saveTool": "도구 저장",
+      "saved": "저장됨",
+      "savedOnDevice": "이 기기에 저장됨",
+      "manage": "관리 ({{count}})",
+      "savedToolsTitle": "저장된 도구",
+      "savedToolsDesc": "이 기기에 북마크된 도구",
+      "shareTitle": "공유",
+      "shareDesc": "링크 복사, QR 코드 또는 페이지 공유",
+      "languagesTitle": "언어",
+      "languagesDesc": "이 페이지의 언어 변경",
+      "feedbackTitle": "피드백",
+      "feedbackDescTool": "단계별 간편 피드백",
+      "feedbackDescApp": "Acklet에 대한 의견 보내기",
+      "getHelpTitle": "도움말",
+      "getHelpDesc": "단축키, 개인정보 및 지원",
+      "allToolsTitle": "모든 도구",
+      "allToolsDesc": "전체 Acklet 도구 보기",
+      "openCue": "열기",
+      "back": "뒤로",
+      "active": "사용 중",
+      "quickJump": "빠른 이동",
+      "moreTools": "도구 더 보기",
+      "openPortal": "Acklet 열기",
+      "savedEmptyTitle": "저장된 도구가 없습니다",
+      "savedEmptyCopy": "자주 쓰는 도구를 북마크하여 빠르게 열어보세요.",
+      "savedToggleRemove": "저장됨에서 제거",
+      "savedToggleAdd": "현재 도구 저장",
+      "shortcutClose": "메뉴 닫기",
+      "ackletToolsFallback": "Acklet 도구"
+    },
+    "share": {
+      "title": "이 도구 공유",
+      "subtitle": "직접 링크 복사, 기기에서 공유 또는 QR 코드를 스캔하세요.",
+      "currentLinkLabel": "현재 페이지 링크",
+      "copyLink": "링크 복사",
+      "copiedConfirm": "복사됨!",
+      "nativeShare": "기기로 공유",
+      "qrTitle": "QR 코드 스캔",
+      "qrSubtitle": "스마트폰이나 태블릿에서 이 링크를 여세요.",
+      "qrGenerating": "QR 생성 중...",
+      "copiedShort": "복사됨"
+    },
+    "helpful": {
+      "prompt": "이 도구가 도움이 되었나요?",
+      "yes": "예",
+      "no": "아니요",
+      "thanks": "피드백 감사합니다",
+      "tellUsMore": "자세히 알려주세요",
+      "yesAria": "예, 도움이 되었습니다",
+      "noAria": "아니요, 도움이 되지 않았습니다"
+    },
+    "toast": {
+      "prompt": "잘 작동했나요?",
+      "yes": "예",
+      "no": "아니요",
+      "thanks": "피드백 감사합니다",
+      "yesAria": "예, 잘 작동했습니다",
+      "noAria": "아니요, 문제가 있었습니다",
+      "dismissAria": "피드백 요청 닫기",
+      "closeAria": "알림 닫기"
+    },
+    "errorReport": {
+      "label": "문제 신고"
+    },
+    "feedback": {
+      "toolFeedbackSubtitle": "도구 피드백",
+      "platformFeedbackSubtitle": "플랫폼 피드백",
+      "stepProgress": "질문 {{current}} / 약 {{total}}",
+      "reviewProgress": "검토 및 제출",
+      "back": "뒤로",
+      "continue": "계속",
+      "skip": "건너뛰기",
+      "submit": "피드백 보내기",
+      "submitting": "보내는 중...",
+      "retry": "다시 시도",
+      "cancel": "취소",
+      "close": "닫기",
+      "edit": "수정",
+      "startFresh": "처음부터 다시",
+      "resumedNote": "저장된 답변에서 이어서 진행합니다.",
+      "anonymousNote": "이메일을 추가하지 않으면 피드백은 익명으로 전달됩니다.",
+      "privacyNotice": "Acklet 개선을 위해 메시지를 저장합니다. 개인정보를 포함하지 마세요.",
+      "emailLabel": "이메일 (선택)",
+      "emailPlaceholder": "you@example.com",
+      "emailHelper": "답변을 받고 싶은 경우에만 입력하세요.",
+      "charsCount": "{{count}} / {{max}}",
+      "q_rating": "사용 경험은 어떠셨나요?",
+      "q_ratingHint": "별점을 선택하거나 건너뛰세요.",
+      "q_wrong": "어떤 점이 불편하셨나요?",
+      "q_liked": "가장 마음에 든 점은 무엇인가요?",
+      "q_topic": "어떤 의견을 공유하고 싶으신가요?",
+      "q_bug_action": "문제가 발생했을 때 무엇을 하고 계셨나요?",
+      "q_bug_actionPlaceholder": "예: 받은편지함 새로고침 또는 코드 복사...",
+      "q_bug_env": "사용 중인 브라우저나 기기는 무엇인가요?",
+      "q_feature_idea": "어떤 기능이 추가되면 좋을까요?",
+      "q_feature_ideaPlaceholder": "원하는 기능을 설명해 주세요...",
+      "q_details": "추가하실 내용이 있나요? (선택)",
+      "q_detailsPlaceholderTool": "무엇을 하려고 하셨나요?",
+      "q_detailsPlaceholderApp": "Acklet에 대한 생각을 알려주세요.",
+      "q_evidence": "문제를 보여주는 스크린샷이나 파일이 있나요? (선택)",
+      "chooseFile": "파일 선택",
+      "uploadFile": "첨부 업로드",
+      "uploadingFile": "업로드 중...",
+      "evidenceUploaded": "업로드 완료. 피드백과 함께 전송됩니다.",
+      "evidencePending": "로컬에서 선택됨 — 첨부 업로드를 누르거나 건너뛰세요.",
+      "removeFile": "파일 삭제",
+      "evidenceInvalidType": "지원하지 않는 형식입니다. PNG, JPG, WEBP, PDF만 가능합니다.",
+      "evidenceTooLarge": "파일이 너무 큽니다. 최대 5 MB까지 가능합니다.",
+      "evidenceUploadFailed": "업로드하지 못했습니다. 다시 시도하거나 건너뛰세요.",
+      "q_email": "답변을 원하시나요? (선택)",
+      "q_review": "답변 확인",
+      "q_reviewEmpty": "추가된 세부정보가 없습니다 — 돌아가거나 바로 전송할 수 있습니다.",
+      "thankYouTitle": "감사합니다!",
+      "thankYouBody": "피드백이 전송되었습니다.",
+      "summaryRating": "평점",
+      "summaryFocus": "주제",
+      "summaryQuestionsAnswered": "답변한 질문",
+      "summaryEvidence": "첨부",
+      "yesValue": "있음",
+      "noValue": "없음",
+      "starsLabel": "5점 만점에 {{count}}점",
+      "microRatingHigh": "만족하셨다니 기쁩니다.",
+      "microRatingLow": "알려주셔서 감사합니다 — 원인을 파악해 볼게요.",
+      "microRatingMid": "알겠습니다 — 짧은 설명이 큰 도움이 됩니다.",
+      "microWrong": "감사합니다 — 수정 우선순위를 정하는 데 도움이 됩니다.",
+      "microLiked": "감사합니다! 이제 몇 단계만 남았습니다.",
+      "microSaved": "저장되었습니다. 거의 완료되었습니다.",
+      "validationRatingOrSkip": "별점을 선택하거나 건너뛰기를 눌러 주세요.",
+      "validationChoice": "옵션을 선택하거나 건너뛰기를 눌러 주세요.",
+      "validationEmail": "올바른 이메일을 입력하거나 비워 두세요.",
+      "submitFailed": "지금 전송하지 못했습니다. 답변은 저장되어 있습니다.",
+      "rateLimited": "최근 너무 많은 피드백을 보냈습니다. 잠시 후 다시 시도하세요.",
+      "opt_slow": "느림",
+      "opt_confusing": "혼란스러움",
+      "opt_bug": "버그",
+      "opt_missingFeature": "기능 부족",
+      "opt_other": "기타",
+      "opt_fastSimple": "빠르고 간단함",
+      "opt_cleanDesign": "깔끔한 디자인",
+      "opt_accurate": "정확한 결과",
+      "opt_privacyFirst": "개인정보 중심",
+      "opt_worksWell": "잘 작동함",
+      "opt_bugOrError": "버그 또는 오류",
+      "opt_featureRequest": "기능 요청",
+      "opt_unclear": "설명이 불명확함",
+      "opt_somethingWorksWell": "좋은 점이 있음",
+      "opt_somethingNotWorking": "작동하지 않음",
+      "opt_suggestionAcklet": "Acklet 개선 제안",
+      "env_chromeDesktop": "Chrome (데스크톱)",
+      "env_safari": "Safari (Mac / iPhone)",
+      "env_firefox": "Firefox",
+      "env_mobileAndroid": "Android 브라우저",
+      "env_other": "기타 브라우저 / 기기"
+    },
+    "topbar": {
+      "hubLabel": "Acklet 도구 허브",
+      "sectionsAria": "도구 섹션",
+      "parentToolAria": "상위 도구: {{name}}",
+      "subToolAria": "현재 하위 도구: {{name}}",
+      "signInTitle": "Acklet 로그인 또는 가입",
+      "getStarted": "시작하기"
+    },
+    "theme": {
+      "switchToLight": "라이트 테마로 전환",
+      "switchToDark": "다크 테마로 전환",
+      "toggleTitle": "테마 전환"
+    },
+    "profile": {
+      "accountMenuAria": "{{name}} 계정 메뉴",
+      "profileInfo": "프로필 정보",
+      "savedTools": "저장된 도구",
+      "signOut": "로그아웃",
+      "signingOut": "로그아웃 중…",
+      "closeProfileAria": "프로필 정보 닫기",
+      "dismissNoticeAria": "로그인 알림 닫기",
+      "nameLabel": "이름",
+      "emailLabel": "이메일",
+      "providerLabel": "로그인 제공업체",
+      "createdLabel": "계정 생성일",
+      "closeBtn": "닫기",
+      "accountFallback": "계정"
+    },
+    "categories": {
+      "all": "전체",
+      "design": "디자인",
+      "developer": "개발자",
+      "diagnostics": "진단",
+      "favorites": "즐겨찾기",
+      "recent": "최근",
+      "security": "보안",
+      "studios": "스튜디오",
+      "utilities": "유틸리티",
+      "documents": "문서",
+      "converters": "변환기",
+      "formatters": "포매터",
+      "media": "미디어",
+      "images": "이미지",
+      "linksWeb": "링크/웹",
+      "actions": "작업",
+      "navigation": "탐색",
+      "operations": "작업 목록"
+    },
+    "hub": {
+      "chooseMatchingTask": "일치하는 작업 선택:",
+      "clearSearch": "검색 지우기",
+      "directTask": "직접 작업:",
+      "emptyCategoryDesc": "이 카테고리에는 사용 가능한 도구가 없습니다.",
+      "emptyFavDesc": "빠른 접근을 위해 도구의 별표를 탭하여 여기에 저장하세요.",
+      "emptyFavTitle": "아직 즐겨찾기가 없습니다",
+      "emptyRecentDesc": "열어본 도구가 여기에 표시됩니다.",
+      "emptyRecentTitle": "최근 도구가 없습니다",
+      "emptySearchQueryDesc": "\"{{query}}\"와(과) 일치하는 도구가 없습니다. 다른 키워드를 시도해 보세요.",
+      "emptySearchTitle": "도구를 찾을 수 없습니다",
+      "filterToolsAria": "도구 필터링",
+      "heading": "도구",
+      "matchingOperationsAria": "일치하는 작업",
+      "removeFavoriteAria": "즐겨찾기에서 {{name}} 제거",
+      "searchAria": "도구 및 작업 검색",
+      "searchPlaceholder": "도구 검색",
+      "subheading": "일상 업무를 위한 간편하고 프라이빗한 도구. 가입 불필요.",
+      "toggleFavoriteTitle": "즐겨찾기 전환",
+      "openTool": "도구 열기 →",
+      "addFavoriteAria": "즐겨찾기에 {{name}} 추가",
+      "toolCountWord_one": "도구",
+      "toolCountWord_other": "도구"
+    },
+    "a11y": {
+      "skipToContent": "본문으로 건너뛰기",
+      "edgeHintPrefix": "가장자리에 마우스를 올리거나 누르세요:",
+      "edgeHintSuffix": "도구 보기",
+      "dismissHint": "힌트 닫기",
+      "goToTool": "{{name}}(으)로 이동"
+    },
+    "toolHeader": {
+      "aboutAria": "이 도구 정보",
+      "actionsAria": "도구 작업",
+      "copyLinkAria": "도구 링크 복사",
+      "linkCopiedAria": "링크가 클립보드에 복사되었습니다",
+      "savedFavTitle": "즐겨찾기에 저장됨",
+      "saveFavTitle": "즐겨찾기에 도구 저장",
+      "shareTitle": "도구 공유"
+    },
+    "aboutCard": {
+      "readMore": "더 보기",
+      "readMoreAria": "전체 문서 및 FAQ 읽기"
+    },
+    "details": {
+      "aria": "도구 사양 및 세부 정보",
+      "title": "세부 정보",
+      "category": "카테고리",
+      "price": "가격",
+      "free": "무료",
+      "platform": "플랫폼",
+      "webBrowser": "웹 브라우저",
+      "signUp": "회원가입",
+      "notRequired": "필요 없음"
+    },
+    "footer": {
+      "animatedIconsBy": "애니메이션 아이콘:",
+      "by": "제작:",
+      "iconsBy": "아이콘:",
+      "privacy": "개인정보 처리방침",
+      "terms": "이용약관",
+      "contact": "문의",
+      "feedback": "피드백"
+    },
+    "sidebar": {
+      "browseAllTools": "모든 도구 둘러보기",
+      "categoriesHeading": "카테고리",
+      "directoryAria": "도구 탐색 디렉터리",
+      "filterPlaceholder": "도구 검색...",
+      "helpTooltip": "도움말 및 지원",
+      "mobileMenuAria": "탐색 메뉴",
+      "searchTools": "도구 검색",
+      "toolsNavAria": "도구 탐색",
+      "viewAll": "모두 보기",
+      "toolsFound_one": "{{count}}개 도구 발견",
+      "toolsFound_other": "{{count}}개 도구 발견"
+    },
+    "settings": {
+      "title": "설정",
+      "closeAria": "설정 닫기",
+      "done": "완료",
+      "themeLabel": "테마",
+      "themeLight": "라이트",
+      "themeDark": "다크",
+      "themeSystem": "시스템",
+      "reduceMotion": "동작 줄이기",
+      "reduceTransparency": "투명도 줄이기"
+    },
+    "navbar": {
+      "exploreMore": "더 탐색하기",
+      "exploreMoreAria": "더 많은 도구 탐색",
+      "exploreToolsTitle": "모든 도구 탐색",
+      "openDrawerAria": "도구 탐색 서랍 열기",
+      "optionsAria": "도구 옵션(공유, 테마, 홈)",
+      "shareTool": "도구 공유"
+    },
+    "exploreDrawer": {
+      "title": "모든 도구 탐색",
+      "closeAria": "탐색 서랍 닫기",
+      "searchPlaceholder": "이름, 카테고리, 기능으로 도구 검색...",
+      "currentBadge": "현재",
+      "emptyResults": "\"{{query}}\"에 일치하는 도구를 찾을 수 없습니다",
+      "viewAllOnHub": "허브에서 모든 도구 보기 →"
+    },
+    "commandPalette": {
+      "ariaLabel": "명령 팔레트",
+      "placeholder": "도구, 유틸리티 및 작업 검색...",
+      "searchAria": "도구 및 작업 검색",
+      "emptyResults": "\"{{query}}\"에 대한 도구나 작업을 찾을 수 없습니다",
+      "shortcutNavigate": "이동",
+      "shortcutSelect": "선택",
+      "actionThemeTitle": "테마 전환",
+      "actionThemeDesc": "라이트 모드와 다크 모드 전환",
+      "actionSidebarTitle": "사이드바 전환",
+      "actionSidebarDesc": "도구 디렉터리 사이드바 펼치기 또는 접기",
+      "navHubTitle": "도구 허브로 이동",
+      "navHubDesc": "사용 가능한 모든 유틸리티 및 플러그인 보기",
+      "navPortalTitle": "Acklet 포털로 돌아가기",
+      "navPortalDesc": "새 탭에서 기본 Acklet 포털 열기",
+      "resultsCount_one": "{{count}}개 결과",
+      "resultsCount_other": "{{count}}개 결과"
+    },
+    "workspace": {
+      "defaultTitle": "처리할 파일",
+      "configAria": "도구 구성",
+      "filesQueueAria": "파일 대기열",
+      "addFiles": "파일 추가",
+      "addMoreTitle": "일괄 작업에 파일 더 추가",
+      "clear": "지우기",
+      "clearAllTitle": "모든 파일 지우기",
+      "more": "더 보기",
+      "moreActions": "더 많은 작업",
+      "selectAll": "모두 선택",
+      "resetAll": "모두 초기화"
+    },
+    "fileCard": {
+      "clickToRename": "클릭하여 파일 이름 변경",
+      "failed": "실패",
+      "options": "옵션",
+      "previewTitle": "{{name}} 미리보기",
+      "removeFile": "파일 제거",
+      "renameFile": "파일 이름 변경",
+      "retry": "다시 시도",
+      "save": "저장"
+    },
+    "dropzone": {
+      "dropFilesAria": "파일 놓기",
+      "landHere": "여기에 놓기...",
+      "moreUploadOptions": "추가 업로드 옵션",
+      "moreSources": "추가 소스",
+      "fileSourceOptions": "파일 소스 옵션",
+      "comingSoon": "출시 예정",
+      "privacyBadge": "파일은 브라우저에서 처리됩니다",
+      "selectFiles": "파일 선택",
+      "dropPdfsOverlay": "여기에 PDF를 놓으세요",
+      "popularConversions": "인기 변환",
+      "popularOptionsAria": "인기 옵션",
+      "thisDevice": "이 기기",
+      "uploadFromDeviceAria": "이 기기에서 업로드",
+      "chooseFromDevice": "이 기기에서 파일 선택",
+      "clipboard": "클립보드",
+      "importFromClipboard": "클립보드에서 가져오기",
+      "importClipboardTooltip": "Acklet 클립보드 또는 기기 클립보드에서 가져오기",
+      "dropPdfHeading": "여기에 PDF 놓기",
+      "deviceSubtext": "또는 기기에서 파일 선택",
+      "selectPdf": "PDF 선택",
+      "dropPdfAria": "여기에 PDF 파일을 놓거나 Enter 키를 눌러 찾아보기"
+    },
+    "cloud": {
+      "dropbox": "Dropbox",
+      "googleDrive": "Google Drive",
+      "microsoftOneDrive": "Microsoft OneDrive",
+      "oneDrive": "OneDrive",
+      "addFromDropboxAria": "Dropbox에서 추가",
+      "addFromGoogleDriveAria": "Google Drive에서 추가",
+      "addFromOneDriveAria": "Microsoft OneDrive에서 추가",
+      "importFromDropbox": "Dropbox에서 파일 가져오기",
+      "importFromGoogleDrive": "Google Drive에서 파일 가져오기",
+      "importFromOneDrive": "Microsoft OneDrive에서 파일 가져오기",
+      "importFromProvider": "{{provider}}에서 가져오기",
+      "saveToProvider": "{{provider}}에 저장",
+      "exportDestination": "내보내기 대상",
+      "selectFiles": "파일 선택",
+      "closePickerAria": "{{provider}} 선택기 닫기",
+      "tryAgain": "다시 시도",
+      "oneDriveSetupTitle": "Microsoft OneDrive 설정 필요",
+      "oneDriveSetupCopy": "OneDrive 연동은 격리되어 있으며 백엔드에 ONEDRIVE_CLIENT_ID 및 ONEDRIVE_CLIENT_SECRET이 구성될 때까지 비활성 상태로 유지됩니다.",
+      "connectDropboxTitle": "Dropbox 연결",
+      "connectDropboxCopy": "Dropbox 계정에 로그인하여 파일을 가져오거나 내보낸 파일을 직접 저장하세요.",
+      "dropboxSetupRequired": "Dropbox 설정 필요",
+      "connectOneDriveTitle": "Microsoft OneDrive 연결",
+      "connectOneDriveCopy": "최소 권한의 OneDrive 권한을 사용하여 Microsoft 계정을 인증하세요.",
+      "connectOneDriveBtn": "OneDrive 연결",
+      "connectGoogleTitle": "Google Drive 연결",
+      "connectGoogleCopy": "Google 계정을 인증하여 Google Picker를 열거나 내보낸 파일을 저장하세요 (drive.file 접근만 사용).",
+      "connectGoogleBtn": "Google 계정 연결",
+      "googleSetupRequired": "Google Drive 설정 필요",
+      "savedToProvider": "{{provider}}에 저장됨",
+      "openInProvider": "{{provider}}에서 열기",
+      "done": "완료",
+      "chooseAccount": "{{provider}} 계정 선택",
+      "addAccount": "+ 계정 추가",
+      "expired": "만료됨",
+      "reconnectRequired": "다시 연결 필요",
+      "reconnect": "다시 연결",
+      "reconnectDropbox": "Dropbox 다시 연결",
+      "reconnectOneDrive": "OneDrive 다시 연결",
+      "reconnectGoogle": "Google 다시 연결",
+      "removeAccount": "{{email}} 제거",
+      "importingSelected": "선택한 파일 가져오는 중...",
+      "openingGooglePicker": "Google Picker 여는 중...",
+      "savingTo": "저장 위치:",
+      "switchAccount": "계정 전환",
+      "destinationFolder": "대상 폴더",
+      "fileName": "파일 이름",
+      "uploadingFilesNote": "{{destination}}에 {{count}}개 파일 업로드 중",
+      "backParentAria": "상위 폴더로 돌아가기",
+      "folderNavAria": "폴더 탐색",
+      "searchFilesInAria": "{{provider}}에서 파일 검색",
+      "searchPlaceholder": "{{provider}} 검색...",
+      "filesAndFoldersAria": "{{provider}} 파일 및 폴더",
+      "loadingFiles": "{{provider}} 파일 불러오는 중...",
+      "noFilesMatch": "\"{{query}}\"와(과) 일치하는 파일이 없습니다.",
+      "noMatchingFiles": "이 폴더에 일치하는 파일이 없습니다.",
+      "emptyFolder": "이 폴더는 비어 있습니다.",
+      "folder": "폴더",
+      "loadingMore": "더 불러오는 중...",
+      "loadMoreFiles": "파일 더 불러오기",
+      "accountStepHint": "계정을 선택하거나 새 계정을 추가하거나 기존 액세스를 제거하세요",
+      "selectMultipleFilesPrompt": "가져올 파일을 하나 이상 선택하세요",
+      "selectSingleFilePrompt": "가져올 파일을 선택하세요",
+      "destinationLabel": "대상: {{destination}}",
+      "importing": "가져오는 중...",
+      "selectCount": "선택 ({{count}})",
+      "select": "선택",
+      "saving": "저장 중...",
+      "saveHere": "여기에 저장",
+      "myDrive": "내 드라이브",
+      "selectedAccountAnnounce": "{{provider}} 계정 {{email}} 선택됨",
+      "disconnectedAccountAnnounce": "{{provider}} 계정 연결 해제됨",
+      "connectedAnnounce": "{{provider}}에 연결됨",
+      "filesSelectedPlural_one": "{{count}}개 파일 선택됨",
+      "filesSelectedPlural_other": "{{count}}개 파일 선택됨"
+    },
+    "clipboardPicker": {
+      "subtitle": "온라인 클립보드 또는 기기에서 일치하는 파일 선택",
+      "closeAria": "클립보드 선택기 닫기",
+      "sourcesAria": "클립보드 소스",
+      "onlineTab": "온라인 클립보드",
+      "recentTab": "최근 사용",
+      "deviceTab": "기기 클립보드",
+      "codePlaceholder": "클립보드 ID 입력 (예: 7gkrr)",
+      "opening": "여는 중...",
+      "pinRequiredPrefix": "클립보드",
+      "pinRequiredSuffix": "PIN 필요:",
+      "enterPinPlaceholder": "PIN 입력",
+      "unlock": "잠금 해제",
+      "loadingFiles": "클립보드 파일 불러오는 중...",
+      "useCode": "#{{code}} 사용",
+      "refresh": "새로고침",
+      "noMatchingFilesTitle": "#{{code}}에 일치하는 파일이 없습니다",
+      "noMatchingFilesDesc": "온라인 클립보드에서 지원 파일을 업로드하거나 위에서 다른 ID를 여세요.",
+      "enterCodeTitle": "파일을 가져올 온라인 클립보드 ID를 입력하세요",
+      "enterCodeDesc": "사용 가능한 경우 활성 클립보드 파일이 자동으로 로드됩니다.",
+      "noRecentTitle": "최근 클립보드가 없습니다",
+      "noRecentDesc": "온라인 클립보드를 열거나 만들거나 첫 번째 탭에서 코드를 입력하세요.",
+      "deviceBannerTitle": "기기 OS 클립보드",
+      "deviceBannerDesc": "현재 기기에 복사된 항목을 동기화합니다.",
+      "syncing": "동기화 중...",
+      "sync": "동기화",
+      "noDeviceItemsTitle": "기기 클립보드에 일치하는 항목이 없습니다",
+      "noDeviceItemsDesc": "기기에서 지원되는 파일이나 이미지를 복사한 다음 동기화를 클릭하세요.",
+      "notFound": "\"{{query}}\"에 대한 클립보드를 찾을 수 없습니다.",
+      "searchFailed": "클립보드를 검색할 수 없습니다.",
+      "loadFailed": "클립보드를 불러올 수 없습니다.",
+      "downloadFailed": "클립보드 파일을 다운로드하지 못했습니다.",
+      "importCount": "가져오기 ({{count}})",
+      "selectedCount": "{{count}}개 선택됨",
+      "selectItemPrompt": "가져올 항목 선택",
+      "selectFilesPrompt": "가져올 파일 선택",
+      "itemsPlural_one": "{{count}}개 항목",
+      "itemsPlural_other": "{{count}}개 항목"
+    }
+  },
+  "aboutPanel": {
+    "overview": "개요",
+    "keyFeatures": "주요 기능",
+    "howToUse": "사용 방법",
+    "howItWorks": "작동 방식",
+    "howToSubtitle": "아래 단계를 따라 바로 시작해 보세요.",
+    "faqHeading": "자주 묻는 질문",
+    "relatedTools": "관련 도구",
+    "relatedSubtitle": "이 작업에 유용한 다른 도구를 살펴보세요.",
+    "aboutTool": "{{name}} 소개"
+  },
+  "tempEmail": {
+    "seo": {
+      "title": "임시 이메일 생성기 & 일회용 받은편지함 | Acklet",
+      "description": "무료 일회용 임시 이메일 주소를 만드세요. 실시간 수신, OTP 인증 코드 자동 추출, 스팸 차단 지원."
+    },
+    "header": {
+      "regionAria": "임시 이메일 주소 관리",
+      "yourAddress": "일회용 이메일 주소:",
+      "expiresIn": "{{duration}} 후 만료",
+      "expired": "만료됨",
+      "extend": "연장",
+      "extendTitle": "유효기간 24시간 연장",
+      "new": "새 주소",
+      "newTitle": "새 임시 주소 생성",
+      "generating": "임시 주소 생성 중...",
+      "noActiveAddress": "활성 주소 없음",
+      "copy": "복사",
+      "copied": "복사됨!",
+      "copyTitle": "클릭하여 주소 복사",
+      "activeInboxes": "활성 받은편지함 ({{count}}/5)",
+      "activeBadge": "사용 중",
+      "inboxDefaultLabel": "받은편지함 {{index}}",
+      "newRandom": "새 랜덤 주소",
+      "customAddress": "직접 입력",
+      "wipeAll": "모두 삭제 (초기화)",
+      "refresh": "새로고침",
+      "refreshTitle": "새 메일 확인",
+      "custom": "사용자 지정",
+      "customTitle": "원하는 이름으로 주소 생성",
+      "qrCode": "QR 코드",
+      "qrTitle": "QR 스캔으로 모바일에서 열기",
+      "delete": "삭제",
+      "deleteTitle": "이 받은편지함과 메시지 영구 삭제",
+      "deleteThisInbox": "이 받은편지함 삭제",
+      "muteSound": "알림음 끄기",
+      "enableSound": "알림음 켜기",
+      "disableAlerts": "브라우저 알림 켜짐 (끄려면 클릭)",
+      "enableAlerts": "새 메일 브라우저 알림 켜기",
+      "unitHoursShort": "시간",
+      "unitMinsShort": "분",
+      "unitMinLong": "분",
+      "durationDefault": "24시간"
+    },
+    "inbox": {
+      "regionAria": "수신 이메일 목록",
+      "searchPlaceholder": "보낸사람, 제목, 코드 검색...",
+      "searchAria": "수신 메시지 검색",
+      "clearSearch": "검색 지우기",
+      "intervalTitle": "자동 새로고침 간격",
+      "intervalAria": "새로고침 주기 설정",
+      "refresh5": "5초마다 새로고침",
+      "refresh10": "10초마다 새로고침",
+      "refresh15": "15초마다 새로고침",
+      "refresh30": "30초마다 새로고침",
+      "refreshManual": "수동 새로고침",
+      "all": "전체",
+      "unread": "안 읽음",
+      "withOtp": "OTP 포함",
+      "hasLink": "링크 포함",
+      "attachments": "첨부파일",
+      "noMatchesTitle": "일치하는 메시지 없음",
+      "noMatchesDesc": "검색어를 지우거나 필터를 변경해 보세요.",
+      "emptyHeading": "수신 이메일 대기 중",
+      "emptySubtext": "위의 임시 주소를 사용하세요. 메시지와 OTP 코드가 자동으로 표시됩니다.",
+      "noSubject": "(제목 없음)",
+      "noPreview": "미리보기 없음",
+      "unreadTooltip": "안 읽은 메일",
+      "copyCode": "코드 복사",
+      "copied": "복사됨",
+      "deleteMessage": "이 메시지 삭제",
+      "justNow": "방금 전",
+      "emailRowAria": "{{sender}}의 이메일, 제목: {{subject}}"
+    },
+    "viewer": {
+      "regionAria": "이메일 본문",
+      "backToInbox": "목록으로",
+      "copyText": "텍스트 복사",
+      "copied": "복사됨",
+      "export": "내보내기",
+      "exportTitle": "원본 이메일 다운로드 (.eml)",
+      "delete": "삭제",
+      "deleteTitle": "이 메시지 삭제",
+      "verificationCode": "인증 코드:",
+      "copyCode": "코드 복사",
+      "to": "받는사람:",
+      "me": "나",
+      "iframeTitle": "이메일 본문 내용",
+      "attachmentsPlural_one": "첨부파일 {{count}}개",
+      "attachmentsPlural_other": "첨부파일 {{count}}개"
+    },
+    "customModal": {
+      "title": "사용자 지정 주소 만들기",
+      "subtitle": "사용 가능한 도메인에서 원하는 이름을 고르세요",
+      "usernameLabel": "사용자 이름",
+      "placeholder": "예: testing.app",
+      "fullAddress": "전체 주소:",
+      "takenTitle": "이미 사용 중인 주소",
+      "takenDescPrefix": "이미 사용 중입니다. 다른 이름을 입력하거나 추천 주소를 선택하세요:",
+      "disclaimer": "일회용 주소는 공개되어 있으며 자동으로 만료됩니다. 금융이나 중요 계정에 사용하지 마세요.",
+      "cancel": "취소",
+      "creating": "생성 중...",
+      "createInbox": "만들기",
+      "closeModal": "창 닫기",
+      "invalidLength": "사용자 이름은 3~32자여야 합니다.",
+      "invalidChars": "영문, 숫자, 점(.), 하이픈(-), 밑줄(_)만 허용됩니다.",
+      "unavailable": "주소를 만들 수 없습니다. 다른 주소를 시도하세요."
+    },
+    "qrModal": {
+      "title": "다른 기기에서 스캔",
+      "subtitle": "휴대폰 카메라로 스캔하여 주소를 옮기세요",
+      "generating": "QR 생성 중...",
+      "instructions": "스캔하면 모바일에서 바로 이 주소를 사용할 수 있습니다.",
+      "copy": "복사",
+      "copied": "복사됨",
+      "done": "완료",
+      "altText": "임시 이메일 QR 코드"
+    },
+    "linkModal": {
+      "title": "링크 대상 검사기",
+      "suspiciousTitle": "링크 불일치 주의",
+      "suspiciousDesc": "표시된 텍스트({{visibleText}})와 실제 연결 도메인({{displayHost}})이 다릅니다. 주의하세요.",
+      "targetDomain": "대상 도메인:",
+      "fullUrl": "전체 URL:",
+      "privacyNote": "Acklet은 피싱을 막기 위해 이동 전 링크 대상을 확인합니다.",
+      "cancel": "취소",
+      "copyLink": "링크 복사",
+      "copied": "복사됨",
+      "openLink": "링크 열기"
+    },
+    "wipeModal": {
+      "title": "모든 데이터를 삭제할까요?",
+      "statement": "이 브라우저의 모든 임시 받은편지함, 이메일, 토큰, 설정이 즉시 삭제됩니다.",
+      "warning": "이 작업은 되돌릴 수 없습니다.",
+      "keepData": "유지",
+      "wipeEverything": "모두 삭제"
+    },
+    "messages": {
+      "toastAlertsUnsupported": "이 브라우저는 알림을 지원하지 않습니다.",
+      "toastAlertsEnabled": "브라우저 알림 켜짐!",
+      "toastAlertsMuted": "브라우저 알림 꺼짐",
+      "toastAlertsBlocked": "브라우저 설정에서 알림이 차단되어 있습니다.",
+      "toastAlertsDenied": "알림이 허용되지 않았습니다.",
+      "toastAlertsError": "알림 권한을 요청할 수 없습니다.",
+      "toastSoundEnabled": "알림음 켜짐",
+      "toastSoundMuted": "알림음 꺼짐",
+      "toastGenerated": "생성됨: {{address}}",
+      "toastCustomReady": "맞춤 주소 준비됨: {{address}}",
+      "toastExtended": "만료 시간이 24시간 연장되었습니다",
+      "toastWiped": "모든 임시 주소와 데이터가 삭제되었습니다",
+      "toastInboxRemoved": "받은편지함 제거됨",
+      "toastInboxDeleted": "받은편지함 삭제됨",
+      "toastUpToDate": "최신 상태입니다",
+      "toastMsgDeleted": "메시지 삭제됨",
+      "errGenerate": "임시 이메일 생성 실패",
+      "errDeleteInbox": "받은편지함 삭제 실패",
+      "errRefresh": "새로고침 실패",
+      "errLoadMsg": "메일을 불러올 수 없습니다",
+      "errDeleteMsg": "메시지 삭제 실패",
+      "providerSlow": "메일 서버 응답이 느립니다.",
+      "providerRateLimited": "제한을 피하기 위해 잠시 대기 중입니다.",
+      "providerUnavailable": "메일 서버에 일시적으로 연결할 수 없습니다.",
+      "errGetDomains": "사용 가능한 도메인을 가져오지 못했습니다",
+      "errCreateAccount": "이메일 계정을 생성하지 못했습니다",
+      "errAuth": "이메일 계정 인증에 실패했습니다",
+      "errAuthRetries": "재시도 후에도 인증에 실패했습니다",
+      "errSessionInvalid": "계정 세션이 만료되었거나 유효하지 않습니다",
+      "errCheckMessages": "받은편지함 메시지를 확인하지 못했습니다",
+      "errFetchAttachment": "첨부 파일을 가져오지 못했습니다",
+      "errDeleteAccount": "서버에서 계정을 삭제하지 못했습니다",
+      "errRateLimit": "요청 한도에 도달했습니다(분당 최대 30회). 잠시 새로고침을 일시 중지합니다.",
+      "errAuthInvalid": "인증 실패: 자격 증명이 잘못되었거나 계정이 대기 중입니다.",
+      "errSessionExpired": "계정 세션이 만료되었습니다. 새 임시 주소를 생성하세요.",
+      "errNotFound": "요청한 리소스 또는 메시지를 찾을 수 없습니다.",
+      "errAddressInUse": "이 이메일 주소는 이미 사용 중입니다. 다른 사용자 이름을 선택하세요.",
+      "errInvalidAddress": "잘못된 이메일 주소 또는 도메인입니다."
+    },
+    "manifest": {
+      "name": "임시 이메일",
+      "about": "임시 이메일은 Mail.tm API 기반 익명 일회용 메일 서비스입니다. 개인 메일 노출 없이 인증 코드를 안전하게 수신할 수 있습니다.\n\n모든 데이터는 자동 만료됩니다.",
+      "description": "즉시 임시 이메일을 만들고 실시간 수신과 OTP 원클릭 복사를 이용하세요.",
+      "features": [
+        "페이지 열자마자 즉시 주소 생성",
+        "사용자 지정 자동 새로고침(5초/10초/15초/30초/수동)",
+        "스마트 OTP 추출 및 원클릭 복사",
+        "의심스러운 링크 경고 검사",
+        "추적 차단 샌드박스 HTML 뷰어",
+        "최대 5개 동시 관리 및 QR 공유"
+      ],
+      "howTo": [
+        "생성된 주소를 클릭 한 번으로 복사합니다.",
+        "회원가입이나 테스트에 사용합니다.",
+        "수초 내로 수신함에 메일이 도착합니다.",
+        "메일을 열거나 강조된 OTP 코드를 바로 복사하세요.",
+        "사용 후 다른 주소로 바꾸거나 삭제하세요."
+      ],
+      "faqs": [
+        {
+          "id": "faq-what-is-temp-email",
+          "question": "임시 이메일 주소란 무엇인가요?",
+          "answer": "실제 이메일을 노출하지 않고 메일을 받는 일회용 메일함입니다."
+        },
+        {
+          "id": "faq-how-long-active",
+          "question": "얼마나 오래 유지되나요?",
+          "answer": "브라우저 세션 동안 활성화되며 만료 전까지 자동 갱신됩니다."
+        },
+        {
+          "id": "faq-can-i-send-email",
+          "question": "이 주소로 메일을 보낼 수 있나요?",
+          "answer": "아니요. 스팸 방지를 위해 수신만 지원됩니다."
+        },
+        {
+          "id": "faq-otp-detection",
+          "question": "OTP 추출은 어떻게 작동하나요?",
+          "answer": "제목과 본문을 스캔하여 인증 코드를 자동 강조 표시합니다."
+        },
+        {
+          "id": "faq-privacy-security",
+          "question": "안전하고 비공개인가요?",
+          "answer": "네, 가입이 필요 없고 추적 픽셀이 차단됩니다."
+        },
+        {
+          "id": "faq-multiple-inboxes",
+          "question": "여러 주소를 동시에 쓸 수 있나요?",
+          "answer": "네, 최대 5개까지 동시에 관리할 수 있습니다."
+        }
+      ]
+    }
+  },
+  "clipboard": {
+    "actions": {
+      "cancel": "취소",
+      "clear": "지우기",
+      "close": "닫기",
+      "confirm": "확인"
+    },
+    "aria": {
+      "categoryFilter": "카테고리 하위 필터",
+      "editorActions": "편집기 작업",
+      "filesLibrary": "공유 파일 라이브러리",
+      "formattingTools": "서식 도구",
+      "sections": "클립보드 섹션",
+      "selectionActions": "선택 작업",
+      "sharedIdentity": "공유 클립보드 ID",
+      "textEditor": "텍스트 및 링크 편집기",
+      "viewLayout": "보기 레이아웃"
+    },
+    "cloud": {
+      "addFilesTitle": "{{provider}}에서 클립보드로 파일 추가",
+      "readFileError": "{{provider}}용 클립보드 파일을 읽을 수 없습니다.",
+      "saveFileTitle": "클립보드 파일을 {{provider}}에 저장",
+      "saveToDropbox": "Dropbox에 저장",
+      "saveToGoogleDrive": "Google Drive에 저장"
+    },
+    "copy": {
+      "header": {
+        "title": "내 클립보드",
+        "subtitle": "이 코드를 공유하거나 다른 기기에서 QR을 스캔하세요."
+      },
+      "identity": {
+        "codeLabel": "이 클립보드 링크",
+        "copyCode": "복사",
+        "copyLink": "링크 복사",
+        "copied": "복사됨",
+        "newClipboard": "새 클립보드",
+        "confirmNew": "새 클립보드를 시작할까요? 저장되지 않은 수정 사항은 사라집니다.",
+        "statusLive": "실시간",
+        "statusReconnecting": "다시 연결 중...",
+        "privateChip": "비공개",
+        "qrTitle": "이 QR 코드 스캔",
+        "qrButton": "QR",
+        "qrScanHint": "카메라나 다른 기기로 스캔하여 이 클립보드를 즉시 여세요.",
+        "joinPlaceholder": "코드가 있으신가요?",
+        "joinButton": "열기",
+        "openAnother": "다른 항목 열기",
+        "errorInvalidCode": "존재하지 않는 코드입니다.",
+        "errorExpiredCode": "이 클립보드는 만료되었습니다.",
+        "errorTooLarge": "파일이 200 MB 제한을 초과합니다.",
+        "startNewPrompt": "새 클립보드로 만들까요?",
+        "settings": "설정",
+        "history": "기록"
+      },
+      "tabs": {
+        "allChip": "전체",
+        "text": "텍스트 및 링크",
+        "files": "파일 및 이미지",
+        "imagesChip": "이미지",
+        "filesChip": "파일"
+      },
+      "textTab": {
+        "placeholder": "무엇이든 붙여넣거나 입력하세요. 이 클립보드의 모든 사용자에게 보입니다.",
+        "copy": "복사",
+        "paste": "붙여넣기",
+        "refresh": "새로고침",
+        "save": "저장",
+        "saving": "저장 중...",
+        "saveFailed": "저장 실패",
+        "retry": "다시 시도",
+        "clear": "지우기",
+        "allSaved": "모든 변경 사항 저장됨",
+        "unsaved": "저장되지 않은 변경 사항",
+        "savedJustNow": "방금 저장됨",
+        "remoteUpdateBanner": "다른 기기에서 업데이트되었습니다.",
+        "refreshToSee": "새로고침하여 확인",
+        "draftRecoveryBanner": "이전 세션의 저장되지 않은 로컬 임시 저장본이 있습니다.",
+        "restoreDraft": "임시 저장본 복원",
+        "discardDraft": "임시 저장본 폐기",
+        "conflictTitle": "충돌 감지: 다른 세션에서 더 최신 버전이 저장되었습니다.",
+        "keepMine": "내 버전 유지",
+        "acceptServer": "들어온 버전 수락",
+        "compareConflict": "버전 비교",
+        "viewRevisions": "버전 기록",
+        "limitHint": "500 MB 용량",
+        "openLink": "링크 열기",
+        "openLinks": "링크 열기",
+        "detectedLinksTitle": "감지된 링크",
+        "refreshFailed": "서버에서 클립보드를 새로고침하지 못했습니다.",
+        "confirmRefreshDiscard": "저장되지 않은 변경 사항이 있습니다. 서버에서 새로고침하면 폐기됩니다. 계속할까요?",
+        "duplicateFileSkipped": "동일한 내용의 파일이 이미 이 클립보드에 있습니다.",
+        "toastCopied": "복사됨",
+        "toastClearedUndo": "지워졌습니다. 실행 취소",
+        "toastSaved": "저장됨",
+        "toastSaveFailed": "저장 실패. 다시 시도해 주세요.",
+        "toastDraftRestored": "로컬 임시 저장본을 복원했습니다.",
+        "toastDraftDiscarded": "로컬 임시 저장본을 폐기했습니다.",
+        "toastConflictDetected": "충돌 감지: 다른 곳에서 더 최신 버전이 저장되었습니다.",
+        "savedRelative": "{{time}} 저장됨",
+        "toastVersionRestored": "버전 #{{num}}을(를) 복원했습니다."
+      },
+      "filesTab": {
+        "filterButton": "필터",
+        "filterActiveDot": "필터 활성화됨",
+        "viewGrid": "그리드 보기",
+        "viewList": "목록 보기",
+        "searchPlaceholder": "파일 검색",
+        "addButton": "추가",
+        "addFromDevice": "내 기기에서",
+        "addFolder": "폴더 업로드",
+        "addPasteClipboard": "클립보드에서 업로드",
+        "sortButton": "정렬",
+        "sortNewest": "최신순",
+        "sortOldest": "오래된순",
+        "sortNameAZ": "이름 가나다/A-Z",
+        "sortLargest": "큰 파일순",
+        "dropOverlay": "무엇이든 추가",
+        "dropOverlayTitle": "무엇이든 추가",
+        "dropOverlaySubtitle": "시작하려면 파일, 폴더 또는 텍스트를 놓으세요.",
+        "emptyTitle": "무엇이든 추가",
+        "emptySubtitle": "시작하려면 파일, 폴더 또는 텍스트를 놓으세요.",
+        "emptyAddButton": "파일 찾아보기",
+        "noMatchesTitle": "일치 항목 없음",
+        "noMatchesSubtitle": "다른 검색어를 시도하거나 필터를 지워보세요.",
+        "clearFilters": "필터 지우기",
+        "filterSections": {
+          "fileType": "파일 형식",
+          "addedBy": "추가한 방식"
+        },
+        "filterCategories": {
+          "images": "이미지",
+          "documents": "문서",
+          "spreadsheets": "스프레드시트",
+          "presentations": "프레젠테이션",
+          "pdfs": "PDF",
+          "videos": "동영상",
+          "audio": "오디오",
+          "archives": "압축 파일",
+          "code": "코드 및 텍스트",
+          "other": "기타"
+        },
+        "filterSources": {
+          "uploaded": "업로드됨",
+          "pasted": "붙여넣음"
+        },
+        "selectionBar": {
+          "primaryDownload": "다운로드",
+          "delete": "삭제",
+          "selectAll": "모두 선택",
+          "copyLink": "링크 복사",
+          "clearSelection": "선택 해제",
+          "selectedCount": "{{count}}개 선택됨"
+        },
+        "toastDeletedUndo": "삭제됨. 실행 취소",
+        "lightbox": {
+          "download": "다운로드",
+          "prev": "이전",
+          "next": "다음",
+          "close": "닫기"
+        },
+        "detailsSheet": {
+          "title": "파일 세부 정보",
+          "download": "다운로드",
+          "close": "닫기",
+          "nameLabel": "이름",
+          "sizeLabel": "크기",
+          "typeLabel": "종류",
+          "addedLabel": "추가일"
+        }
+      },
+      "settingsModal": {
+        "title": "클립보드 설정",
+        "privateModeTitle": "비공개 모드",
+        "privateModeDesc": "기기 기록에 클립보드를 저장하지 않습니다.",
+        "e2eeTitle": "종단간 암호화",
+        "e2eeDesc": "전송 전에 브라우저에서 AES-GCM으로 텍스트와 파일을 암호화합니다.",
+        "done": "완료"
+      },
+      "historyDrawer": {
+        "title": "기록 및 리비전",
+        "tabRecent": "최근 클립보드",
+        "tabVersions": "버전 기록",
+        "empty": "이 기기에 최근 클립보드가 없습니다.",
+        "versionsEmpty": "이 클립보드에 저장된 리비전이 아직 없습니다.",
+        "restore": "복원",
+        "clearAll": "기록 지우기",
+        "close": "닫기"
+      }
+    },
+    "device": {
+      "allUnsupported": "감지된 클립보드 데이터가 지원되지 않는 형식이거나 제한을 초과했습니다.",
+      "binaryUnsupported": "바이너리 파일은 브라우저 클립보드에 직접 넣을 수 없습니다. \"기기로 다운로드\"를 선택하거나 다른 Acklet 클립보드로 보내세요.",
+      "copiedTextBytes": "복사된 텍스트 ({{bytes}}바이트)",
+      "dataLabel": "클립보드 데이터 ({{mime}})",
+      "duplicateFile": "같은 이름과 크기의 파일이 이미 존재합니다.",
+      "duplicateText": "동일한 텍스트가 이미 이 클립보드에 있습니다.",
+      "empty": "시스템 클립보드가 현재 비어 있습니다. 텍스트, 링크 또는 이미지를 복사한 뒤 다시 읽기를 클릭하세요.",
+      "exceedsFileLimit": "단일 파일 제한 200 MB를 초과합니다.",
+      "imageCopied": "\"{{name}}\"을(를) 기기 클립보드에 복사했습니다.",
+      "imageFormat": "{{ext}} 이미지",
+      "imageLoadFailed": "클립보드 복사를 위해 이미지 데이터를 불러올 수 없습니다.",
+      "insecureContext": "브라우저 클립보드 접근에는 HTTPS 또는 localhost가 필요합니다.",
+      "insecureRead": "클립보드 읽기에는 HTTPS 또는 localhost가 필요합니다.",
+      "insecureWrite": "기기 클립보드 쓰기에는 HTTPS 또는 localhost가 필요합니다.",
+      "permissionDenied": "클립보드 권한이 거부되었습니다. 브라우저 주소창에서 액세스를 허용하거나 직접 Ctrl+V / Cmd+V를 누르세요.",
+      "plainText": "일반 텍스트",
+      "readError": "시스템 클립보드를 읽을 수 없습니다. \"클립보드 읽기\"를 다시 클릭하거나 Ctrl+V / Cmd+V로 붙여넣으세요.",
+      "textCopied": "텍스트를 기기 클립보드에 복사했습니다.",
+      "textEmpty": "선택한 텍스트 항목이 비어 있습니다.",
+      "textExceedsLimit": "텍스트가 50 MB 클립보드 텍스트 제한을 초과합니다.",
+      "unsupportedBrowser": "이 브라우저에서는 직접 클립보드 읽기를 지원하지 않습니다. 여전히 Ctrl+V / Cmd+V로 직접 붙여넣을 수 있습니다.",
+      "unsupportedFormat": "형식 \"{{mime}}\"은(는) 온라인 클립보드에서 지원되지 않습니다.",
+      "unsupportedImage": "이미지 형식 \"{{mime}}\"은(는) 지원되지 않습니다.",
+      "unsupportedOnly": "시스템 클립보드에 브라우저가 여기에서 안전하게 노출할 수 없는 형식이 포함되어 있습니다.",
+      "urlLink": "URL 링크",
+      "writeImageBlocked": "브라우저가 이 이미지를 클립보드에 쓰는 것을 차단했습니다. 대신 기기에 다운로드해 보세요.",
+      "writeImageUnsupported": "이 브라우저는 이미지를 클립보드에 직접 쓰는 기능을 지원하지 않습니다. 대신 이미지를 다운로드하세요.",
+      "writeTextDenied": "기기 클립보드에 텍스트를 쓰는 동안 권한이 거부되었습니다.",
+      "writeTextUnsupported": "브라우저가 클립보드에 텍스트 쓰기를 지원하지 않습니다.",
+      "foundSupportedPlural_one": "현재 기기 클립보드에서 지원되는 항목 {{count}}개를 찾았습니다.",
+      "foundSupportedPlural_other": "현재 기기 클립보드에서 지원되는 항목 {{count}}개를 찾았습니다."
+    },
+    "dialogs": {
+      "cancel": "취소",
+      "createNew": "새 클립보드 만들기",
+      "discardChanges": "변경 사항 폐기",
+      "discardMsg": "저장되지 않은 변경 사항을 정말 폐기하시겠습니까? 텍스트가 마지막으로 저장된 버전으로 되돌아갑니다.",
+      "discardRefresh": "폐기 및 새로고침",
+      "discardRestore": "폐기 및 복원",
+      "discardTitle": "변경 사항 폐기",
+      "enterIdMsg": "계속할 클립보드 ID를 입력하세요:",
+      "enterIdPlaceholder": "예: 29ypw 또는 my-code",
+      "enterIdTitle": "클립보드 ID 입력",
+      "haveId": "클립보드 ID가 있습니다",
+      "inputPlaceholder": "클립보드 ID 입력...",
+      "insert": "삽입",
+      "insertLinkMsg": "하이퍼링크의 URL을 입력하세요:",
+      "insertLinkTitle": "링크 삽입",
+      "keepEditing": "계속 편집",
+      "newClipboardConfirm": "새 클립보드",
+      "newClipboardUnsavedMsg": "클립보드 텍스트에 저장되지 않은 변경 사항이 있습니다. 새 클립보드를 시작하기 전에 저장하시겠습니까, 아니면 폐기하시겠습니까?",
+      "noClipboardMsg": "현재 할당된 클립보드가 없습니다. 새 클립보드로 계속하시겠습니까, 아니면 기존 클립보드 ID가 있으신가요?",
+      "noClipboardTitle": "할당된 클립보드 없음",
+      "openClipboardUnsavedMsg": "클립보드 텍스트에 저장되지 않은 변경 사항이 있습니다. 클립보드 \"{{code}}\"을(를) 열기 전에 저장하시겠습니까, 아니면 폐기하시겠습니까?",
+      "openContinue": "열고 계속",
+      "refreshUnsavedMsg": "저장되지 않은 수정 사항이 있습니다. 서버에서 새로고침하면 덮어쓰게 됩니다. 먼저 저장하시겠습니까, 아니면 폐기하고 새로고침하시겠습니까?",
+      "restoreRevisionMsg": "저장되지 않은 수정 사항이 있습니다. 버전 #{{num}}을(를) 복원하면 폐기됩니다. 현재 텍스트를 먼저 저장하시겠습니까, 아니면 폐기하고 복원하시겠습니까?",
+      "saveContinue": "저장 후 계속",
+      "saveFirst": "현재 내용 먼저 저장",
+      "saveOpen": "저장 후 열기",
+      "saveRefresh": "저장 후 새로고침",
+      "startNewMsg": "새 클립보드 세션을 시작하시겠습니까?",
+      "startNewTitle": "새 클립보드 시작",
+      "unsavedTitle": "저장되지 않은 변경 사항"
+    },
+    "editor": {
+      "blockquote": "인용문",
+      "bold": "굵게",
+      "boldTooltip": "굵게 (Ctrl+B / Cmd+B)",
+      "bulletList": "글머리 기호 목록",
+      "charsCount": "{{count}}자",
+      "clearFormat": "서식 지우기",
+      "codeBlock": "코드 블록",
+      "colors": {
+        "amber": "호박색",
+        "blue": "파랑",
+        "emerald": "에메랄드",
+        "pink": "분홍",
+        "purple": "보라",
+        "red": "빨강",
+        "slate": "슬레이트",
+        "teal": "청록"
+      },
+      "divider": "구분선",
+      "heading1": "제목 1",
+      "heading2": "제목 2",
+      "heading3": "제목 3",
+      "highlight": "강조",
+      "highlights": {
+        "blue": "파란색 강조",
+        "gray": "회색 강조",
+        "green": "초록색 강조",
+        "orange": "주황색 강조",
+        "pink": "분홍색 강조",
+        "yellow": "노란색 강조"
+      },
+      "hyperlink": "하이퍼링크",
+      "inlineCode": "인라인 코드",
+      "italic": "기울임꼴",
+      "italicTooltip": "기울임꼴 (Ctrl+I / Cmd+I)",
+      "listsBlocks": "목록 및 블록",
+      "moreOptions": "추가 서식 옵션",
+      "numberedList": "번호 매기기 목록",
+      "strikethrough": "취소선",
+      "textColor": "텍스트 색상",
+      "textColorTooltip": "텍스트 색상 및 강조",
+      "typographyStyle": "타이포그래피 및 스타일",
+      "underline": "밑줄",
+      "underlineTooltip": "밑줄 (Ctrl+U / Cmd+U)",
+      "wordsCount": "{{count}}단어"
+    },
+    "errors": {
+      "accessRestricted": "이 클립보드는 접근이 제한되어 있거나 PIN이 필요합니다.",
+      "codeEmptyConfirm": "코드 \"{{code}}\"이(가) 비어 있습니다. 계속하려면 열기를 다시 누르거나 기존 코드를 입력하세요.",
+      "codeNotExistConfirm": "코드 \"{{code}}\"이(가) 존재하지 않습니다. 생성하려면 열기를 다시 누르거나 기존 코드를 입력하세요.",
+      "combinedTextTooLarge": "결합된 텍스트가 50 MB 제한을 초과합니다.",
+      "creatingArchive": "아카이브 생성 오류",
+      "enterCode": "계속하려면 클립보드 코드를 입력하세요",
+      "fetchItemHttp": "\"{{name}}\"을(를) 가져올 수 없습니다 (HTTP {{status}}).",
+      "joinIdRange": "ID는 3~24자의 영문자, 숫자 또는 하이픈이어야 합니다",
+      "noFilePayload": "클립보드 항목에 전송 가능한 파일 데이터가 없습니다.",
+      "noPayload": "전송 가능한 데이터가 반환되지 않았습니다.",
+      "saveImportedTextFailed": "가져온 텍스트를 클립보드에 저장하지 못했습니다.",
+      "uploadAssemblyFailed": "최종 병합에 실패했습니다. 재개하려면 다시 시도를 클릭하세요.",
+      "uploadInitFailed": "업로드를 초기화할 수 없습니다. 재개하려면 다시 시도를 클릭하세요.",
+      "uploadInterrupted": "업로드가 중단되었습니다. 계속하려면 재개를 클릭하세요."
+    },
+    "filesTab": {
+      "activeTag": "활성",
+      "addFilesTooltip": "파일 추가",
+      "addFromDropbox": "Dropbox에서 추가",
+      "addFromGoogleDrive": "Google Drive에서 추가",
+      "addFromOneDrive": "OneDrive에서 추가",
+      "cardView": "카드 항목 보기",
+      "clearSearchAria": "검색 지우기",
+      "exportItems": "클립보드 항목 내보내기",
+      "fallbackFileName": "파일",
+      "fallbackImageAlt": "이미지",
+      "filterEllipsis": "파일 필터링...",
+      "filterFilesTooltip": "파일 필터링",
+      "filterSortHeading": "필터 및 정렬",
+      "importFromAnother": "다른 클립보드에서 가져오기",
+      "lightbox": {
+        "nextImage": "다음 이미지",
+        "prevImage": "이전 이미지"
+      },
+      "selectionBar": {
+        "export": "내보내기",
+        "exportTooltip": "선택한 항목을 기기 또는 다른 클립보드로 내보내기"
+      },
+      "selectItemTooltip": "항목 선택",
+      "sortEllipsis": "파일 정렬...",
+      "sortOptionsTooltip": "정렬 옵션",
+      "viewFilterOptionsTooltip": "보기 및 필터 옵션",
+      "viewHeading": "보기"
+    },
+    "historyDrawer": {
+      "charsShort": "{{count}}자",
+      "currentVersion": "현재 버전",
+      "linesShort": "{{count}}줄",
+      "loadingVersions": "버전 기록 불러오는 중...",
+      "removeTooltip": "기록에서 제거",
+      "restoreTooltip": "이 저장된 버전 복원"
+    },
+    "identity": {
+      "clearJoinAria": "입력 지우기",
+      "clickToCopyId": "클릭하여 ID 복사",
+      "clipboardIdAria": "클립보드 ID: {{id}}",
+      "copyId": "ID 복사",
+      "editIdAria": "클립보드 ID 편집",
+      "editIdTooltip": "클립보드 ID 편집(사용자 지정)",
+      "editPlaceholder": "예: project-x",
+      "generating": "생성 중",
+      "importExportAria": "클립보드 가져오기 및 내보내기",
+      "importExportTooltip": "클립보드 가져오기 및 내보내기",
+      "joinAria": "참여할 클립보드 코드 입력",
+      "mobileIdLabel": "ID:",
+      "newClipboardTooltip": "새 클립보드 세션 시작",
+      "openAnotherTooltip": "다른 클립보드 열기",
+      "openClipboardTooltip": "클립보드 열기",
+      "privateTooltip": "비공개 모드 활성: 기기 기록에 저장되지 않음",
+      "qrAlt": "QR 코드",
+      "qrModalAlt": "클립보드 QR 코드",
+      "qrThumbnailAria": "QR 코드 스캔",
+      "qrThumbnailTitle": "휴대폰 카메라로 이 QR 코드를 스캔하세요",
+      "recentTooltip": "최근 클립보드",
+      "saveCustomId": "사용자 지정 ID 저장",
+      "showQrAria": "QR 코드 표시"
+    },
+    "manager": {
+      "activeCodeTooltip": "활성 클립보드 코드",
+      "badgeBlocked": "차단됨",
+      "badgeDuplicate": "중복",
+      "badgeUnsupported": "지원되지 않음",
+      "binaryExportNote": "바이너리 파일은 OS 클립보드에 직접 복사할 수 없습니다. 다운로드 또는 다른 클립보드로 보내기를 사용하세요.",
+      "checkBtn": "확인",
+      "checkClipboardFailed": "클립보드 \"{{code}}\"을(를) 확인하지 못했습니다.",
+      "checkingBtn": "확인 중...",
+      "closeAria": "클립보드 관리자 닫기",
+      "confirmOverwriteText": "기존 클립보드 텍스트를 덮어쓰는 것을 확인합니다",
+      "confirmReplaceBeforeImport": "가져오기 전에 기존 클립보드 텍스트 교체를 확인해 주세요.",
+      "confirmReplaceBeforeImportReplace": "대체(REPLACE) 모드로 가져오기 전에 기존 텍스트 덮어쓰기를 확인하세요.",
+      "confirmReplaceDestText": "대상 클립보드의 기존 텍스트를 교체하는 것을 확인하세요.",
+      "confirmReplaceShort": "기존 텍스트 교체 확인",
+      "confirmReplaceTargetText": "대상 클립보드의 기존 텍스트 교체 확인",
+      "conflictFilesLabel": "파일:",
+      "conflictHandlingLabel": "충돌 처리:",
+      "conflictNeverOverwrite": "충돌 처리(무단 덮어쓰기 방지):",
+      "conflictTextLabel": "텍스트:",
+      "copiedToDeviceTitle": "기기 클립보드에 복사됨",
+      "copyToDeviceClipboardBtn": "기기 클립보드에 복사",
+      "createNewClipboardTab": "새 클립보드 만들기",
+      "decryptedPackaged": "복호화 및 패키징됨",
+      "decryptImportFailed": "암호화된 텍스트를 복호화하거나 가져오지 못했습니다.",
+      "decryptNamedFailed": "\"{{name}}\"을(를) 복호화하지 못했습니다.",
+      "destClipboardIdPlaceholder": "대상 클립보드 ID...",
+      "destDeviceClipboardDesc": "텍스트 메모 1개 또는 PNG 변환 이미지 1개 직접 복사",
+      "destDeviceClipboardTitle": "기기 클립보드",
+      "destDeviceDownloadDesc": "단일 파일 또는 압축 ZIP 아카이브 다운로드",
+      "destDeviceDownloadTitle": "기기로 다운로드",
+      "destPinPlaceholder": "대상 PIN",
+      "destRemoteDesc": "다른 Acklet 클립보드로 안전하게 전송",
+      "destRemoteTitle": "다른 클립보드",
+      "detectedContentCount": "감지된 콘텐츠 ({{count}})",
+      "deviceClipboardSingleOnly": "기기 클립보드는 한 번에 하나의 항목만 허용합니다. 단일 텍스트 메모나 이미지를 선택하거나 ZIP 아카이브용으로 \"기기로 다운로드\"를 사용하세요.",
+      "deviceImportedTitle": "기기 클립보드 가져옴",
+      "deviceOnlyDesc": "브라우저 권한은 현재 복사된 내용만 노출합니다(시스템 클립보드 기록에는 접근할 수 없습니다).",
+      "deviceOnlyTitle": "현재 기기 클립보드만 가능",
+      "devicePromptDefault": "현재 복사된 항목을 확인하려면 \"기기 클립보드 읽기\"를 클릭하세요.",
+      "downloadedNamedSummary": "\"{{name}}\"을(를) 기기에 다운로드했습니다.",
+      "downloadedTextItem": "텍스트 파일로 다운로드됨",
+      "downloadedTextSummary": "클립보드 텍스트를 .txt로 다운로드했습니다.",
+      "downloadedToDeviceStatus": "기기로 다운로드됨",
+      "downloadFailedRetry": "다운로드 실패. 실패한 항목을 다시 시도할 수 있습니다.",
+      "downloadingFile": "파일 다운로드 중...",
+      "downloadSelectedBtn": "선택 항목 다운로드",
+      "e2eeBadge": "E2EE",
+      "e2eePassphrasePlaceholder": "선택적 E2EE 암호 구문",
+      "encryptedBadge": "암호화됨",
+      "enterDestinationPin": "내보내려면 대상 클립보드 PIN을 입력하세요.",
+      "err401": "세션이 만료되었거나 PIN이 잘못되었습니다. 다시 인증하거나 PIN을 확인하세요.",
+      "err403": "이 비공개 클립보드에 접근할 권한이 없습니다.",
+      "err404": "클립보드 또는 항목이 삭제되었거나 존재하지 않습니다.",
+      "err409": "충돌이 감지되었습니다. 기존 데이터가 안전하게 유지되었습니다.",
+      "err410": "이 클립보드는 만료되었습니다.",
+      "err413": "파일 크기 또는 500 MB 클립보드 할당량 초과로 전송이 거부되었습니다.",
+      "err429": "단시간에 요청이 너무 많습니다. 몇 초 후에 다시 시도하세요.",
+      "errNetwork": "네트워크 연결이 중단되었습니다. 서버 연결을 확인한 후 다시 시도하세요.",
+      "errTimeout": "요청 시간이 초과되었습니다. 연결을 확인하고 다시 시도하세요.",
+      "errTitleDenied": "클립보드 권한이 거부됨",
+      "errTitleEmpty": "기기 클립보드가 비어 있음",
+      "errTitleFailed": "클립보드 읽기 실패",
+      "errTitleInsecure": "보안 HTTPS 원본 필요",
+      "errTitleUnsupported": "직접 클립보드 읽기 불가",
+      "exceedsDestQuota": "선택한 항목이 대상 클립보드의 남은 저장 용량을 초과합니다.",
+      "exceedsRemainingQuota": "선택한 항목이 남은 {{mb}} MB 클립보드 할당량을 초과합니다.",
+      "executableBlocked": "실행 확장자 \".{{ext}}\"은(는) 차단됩니다.",
+      "existingClipboardTab": "기존 클립보드",
+      "expiresAt": "만료: {{date}}",
+      "exportedToTitle": "#{{code}}(으)로 내보냄",
+      "exportingBtn": "내보내는 중...",
+      "failedPartRetry": ", {{count}}개 실패 (실패한 항목을 다시 시도할 수 있음)",
+      "fileContentDownloadFailed": "파일 내용을 다운로드할 수 없습니다.",
+      "fileExceeds200Mb": "파일이 200 MB 제한을 초과합니다.",
+      "fileExceedsLimit": "파일이 200 MB 크기 제한을 초과합니다.",
+      "freeQuota": "{{size}} 남음",
+      "identicalTextExists": "동일한 텍스트가 이미 이 클립보드에 있습니다.",
+      "ifTextExistsIn": "#{{code}}에 이미 텍스트가 있는 경우:",
+      "imageCouldNotLoad": "이미지를 불러올 수 없습니다.",
+      "importedItem": "\"{{name}}\"을(를) 가져왔습니다.",
+      "importFailedRetry": "가져오기 실패; 준비되면 다시 시도하세요.",
+      "importSelectedCount": "선택 항목 가져오기 ({{count}})",
+      "importSourcesAria": "가져오기 소스",
+      "includedInZip": "ZIP 다운로드에 포함됨",
+      "inspectorItemsCount": "항목: {{count}}",
+      "inspectorSize": "크기: {{size}}",
+      "inspectorStatusPrefix": "상태:",
+      "inspectorTitle": "클립보드 #{{code}}",
+      "itemTypeNotWritableToDevice": "이 항목 유형은 기기 클립보드에 직접 쓸 수 없습니다.",
+      "kindFile": "파일",
+      "kindImage": "이미지",
+      "kindLink": "링크",
+      "kindText": "텍스트",
+      "loadContentsBtn": "내용 불러오기",
+      "loadContentsFailed": "\"{{code}}\"의 내용을 불러올 수 없습니다.",
+      "loadingBtn": "불러오는 중...",
+      "lookupDestinationFailed": "대상 클립보드를 조회하지 못했습니다.",
+      "matchesExistingFile": "기존 파일 \"{{name}}\"과(와) 일치합니다.",
+      "metaDisconnected": "이 외부 클립보드 연결을 현재 사용할 수 없습니다.",
+      "metaExpired": "이 클립보드는 만료되어 더 이상 사용할 수 없습니다.",
+      "metaNotFound": "이 클립보드는 삭제되었거나 존재하지 않습니다.",
+      "metaPinRequired": "잠금을 해제하고 내용을 불러오려면 위에 클립보드 PIN을 입력하세요.",
+      "metaUnauthorized": "이 클립보드는 비공개입니다. 소유 Acklet 계정으로 로그인하거나 소유자 토큰을 제공하세요.",
+      "modeAria": "관리자 모드",
+      "newCodeParenPrefix": "(새 코드:",
+      "noExportTargetFound": "\"{{query}}\"와(과) 일치하는 클립보드가 없습니다. 새 코드로 내보내려면 \"새로 만들기\"로 전환하세요.",
+      "noneBtn": "없음",
+      "noRecentDesc": "일반 모드에서 생성하거나 방문한 클립보드가 빠른 온디맨드 가져오기를 위해 여기에 표시됩니다.",
+      "noRecentTitle": "저장된 다른 최근 클립보드가 없습니다",
+      "noSearchMetadata": "\"{{query}}\"에 대한 클립보드 메타데이터가 없습니다.",
+      "nothingToExportDesc": "먼저 이 클립보드에 텍스트, 이미지 또는 파일을 추가하세요.",
+      "nothingToExportTitle": "아직 내보낼 항목이 없습니다",
+      "optionalCustomCodePlaceholder": "선택적 사용자 지정 코드 (비움 = 무작위)",
+      "ownerName": "소유자: {{name}}",
+      "packagingArchive": "아카이브 압축 중...",
+      "partialExportTitle": "부분 내보내기 완료",
+      "partialImportTitle": "부분 클립보드 가져오기",
+      "partialRemoteImportTitle": "부분 원격 가져오기",
+      "pinProtectedInspect": "이 클립보드는 PIN으로 보호됩니다. 내용을 확인하려면 PIN을 입력하세요.",
+      "policyAppend": "뒤에 추가",
+      "policyKeepBoth": "둘 다 유지(이름 바꾸기)",
+      "policyReplace": "바꾸기",
+      "policyReplaceConfirmOpt": "바꾸기(확인 요청)",
+      "policySkip": "건너뛰기",
+      "policySkipDuplicates": "중복 건너뛰기",
+      "policySkipIfPresent": "있으면 건너뛰기",
+      "preparingPayload": "클립보드 데이터 준비 중...",
+      "privateClipboard": "비공개 클립보드",
+      "readAgainBtn": "다시 읽기",
+      "readDeviceBtn": "기기 클립보드 읽기",
+      "readDeviceReadyDesc": "위의 \"기기 클립보드 읽기\"를 클릭하여 이 기기에서 복사된 텍스트, 링크 또는 이미지를 검사하고 선택적으로 가져오세요.",
+      "readingBtn": "읽는 중...",
+      "readingDevice": "기기 클립보드에서 현재 항목 읽는 중...",
+      "readyTitle": "준비 완료",
+      "recentHint": "로컬 기록에서 이전에 연 클립보드를 표시합니다. 백그라운드에서 미리 가져오지 않으며 ID를 클릭하면 요청 시 불러옵니다.",
+      "recentLabel": "최근:",
+      "reEncryptingText": "텍스트 다시 암호화 중...",
+      "reloadContentsBtn": "내용 다시 불러오기",
+      "remainingStorageTooltip": "남은 클립보드 저장 공간",
+      "remoteEmptyDesc": "#{{code}}에서 가져올 수 있는 텍스트 메모, 이미지 또는 파일을 찾지 못했습니다.",
+      "remoteEmptyTitle": "원격 클립보드가 비어 있습니다",
+      "remoteExportFailed": "대상 클립보드로 내보내기에 실패했습니다.",
+      "remoteExportSummary": "클립보드 #{{code}}(으)로 전송 완료: {{ok}}개 내보냄, {{skip}}개 건너뜀, {{fail}}개 실패.",
+      "remoteImportCompleteTitle": "원격 가져오기 완료",
+      "remoteImportSummary": "{{ok}}개 가져옴, {{skip}}개 건너뜀, {{fail}}개 실패.",
+      "remoteTransferFailed": "원격 전송에 실패했습니다. 실패한 항목을 다시 시도할 수 있습니다.",
+      "removeFromRecentAria": "최근 목록에서 제거",
+      "requestingAccess": "현재 콘텐츠에 대한 브라우저 클립보드 액세스 요청 중...",
+      "retryFailedCount": "실패 항목 다시 시도 ({{count}})",
+      "roomPinPlaceholder": "방 PIN",
+      "sameExportTarget": "원본과 대상 클립보드는 같을 수 없습니다.",
+      "sameSourceTargetError": "현재 열려 있는 클립보드입니다. 가져올 다른 클립보드 ID를 입력하세요.",
+      "saveBeforeExporting": "다른 클립보드로 내보내기 전에 먼저 현재 클립보드 내용을 저장하세요.",
+      "searchFailed": "지금 클립보드를 검색할 수 없습니다.",
+      "searchingBtn": "검색 중...",
+      "searchMetadataBtn": "메타데이터 검색",
+      "searchMetadataHint": "검색은 클립보드 메타데이터만 가져옵니다. 명시적으로 불러오기를 선택하기 전에는 내용이 동기화되지 않습니다.",
+      "searchPlaceholder": "클립보드 ID 또는 코드 입력 (예: ab12c)",
+      "selectAllSupported": "지원되는 항목 모두 선택",
+      "selectDestinationFirst": "먼저 대상 클립보드를 검색하여 선택하세요.",
+      "selectedSize": "{{size}} 선택됨",
+      "selectOneExport": "내보낼 항목을 하나 이상 선택하세요.",
+      "sendingToDest": "대상 클립보드로 전송 중...",
+      "sendToDestinationBtn": "대상으로 전송",
+      "sharedByCode": "코드로 공유됨",
+      "skippedDuplicateFile": "\"{{name}}\"와(과) 일치하는 중복 파일을 건너뛰었습니다.",
+      "skippedDuplicateName": "중복 \"{{name}}\" 건너뛰었습니다.",
+      "skippedExistingText": "클립보드 텍스트가 이미 존재하므로 건너뛰었습니다.",
+      "skippedPart": ", {{count}}개 건너뜀",
+      "sourceDevice": "기기 클립보드",
+      "sourceEmpty": "비어 있음",
+      "sourceFiles": "파일",
+      "sourceMixed": "혼합됨",
+      "sourceRecent": "최근 사용",
+      "sourceSearch": "다른 클립보드 검색",
+      "sourceText": "텍스트",
+      "statusActive": "활성",
+      "statusDisconnected": "연결 끊김",
+      "statusExpired": "만료됨",
+      "statusFailed": "실패",
+      "statusImported": "가져옴",
+      "statusImporting": "가져오는 중...",
+      "statusNotFound": "찾을 수 없음",
+      "statusPinRequired": "PIN 필요",
+      "statusSkipped": "건너뜀",
+      "statusUnauthorized": "권한 없음",
+      "step1SelectItems": "1. 항목 선택 ({{selected}} / {{total}})",
+      "step2ChooseDest": "2. 대상 선택",
+      "tabExport": "내보내기",
+      "tabImport": "가져오기",
+      "targetCodeHeading": "대상 #{{code}}",
+      "textContentName": "클립보드 텍스트 내용",
+      "textExceeds50Mb": "텍스트가 50 MB 제한을 초과합니다.",
+      "textImportedSaved": "텍스트를 가져와 저장했습니다.",
+      "textNoteName": "클립보드 텍스트 메모",
+      "title": "클립보드 가져오기 및 내보내기",
+      "transferInProgressSubtitle": "진행 중인 항목이 완료될 때까지 기다려 주세요.",
+      "transferInProgressTitle": "전송 진행 중",
+      "transferringCas": "CAS를 통해 전송 중...",
+      "tryReadingAgain": "다시 읽기 시도",
+      "unavailableDeviceClipboard": "OS 클립보드 직접 복사 불가 (다운로드 또는 다른 클립보드 사용)",
+      "validatingUploading": "검증 및 업로드 중...",
+      "verifyClipboardFailed": "클립보드 \"{{code}}\"을(를) 확인하지 못했습니다.",
+      "visibilityPrivateSignedIn": "비공개 (로그인한 소유자만)",
+      "writeDeviceFailed": "기기 클립보드에 쓰지 못했습니다.",
+      "wrongPassphrase": "다른 암호 구문으로 암호화되어 있습니다. 위에 E2EE 키를 입력하고 다시 불러오세요.",
+      "importedCountPlural_one": "{{count}}개 항목 가져옴",
+      "importedCountPlural_other": "{{count}}개 항목 가져옴",
+      "itemsWithSizePlural_one": "{{count}}개 항목 ({{size}})",
+      "itemsWithSizePlural_other": "{{count}}개 항목 ({{size}})",
+      "savedItemsPlural_one": "저장된 항목 {{count}}개",
+      "savedItemsPlural_other": "저장된 항목 {{count}}개",
+      "downloadedZipPlural_one": "{{count}}개 항목이 포함된 ZIP 아카이브를 다운로드했습니다.",
+      "downloadedZipPlural_other": "{{count}}개 항목이 포함된 ZIP 아카이브를 다운로드했습니다.",
+      "downloadedDecryptedZipPlural_one": "{{count}}개 항목이 포함된 복호화 ZIP을 다운로드했습니다.",
+      "downloadedDecryptedZipPlural_other": "{{count}}개 항목이 포함된 복호화 ZIP을 다운로드했습니다."
+    },
+    "relative": {
+      "justNow": "방금 전"
+    },
+    "settingsModal": {
+      "accessDesc": "#{{code}}의 선택적 제목, 공개 범위 또는 접근 PIN을 설정하세요.",
+      "accessForbidden": "공개 여부나 PIN을 변경하려면 로그인하거나 소유 세션을 사용하세요.",
+      "accessSaved": "클립보드 접근 설정이 저장되었습니다.",
+      "accessTitle": "클립보드 접근 및 소유권",
+      "accessUpdateFailed": "클립보드 설정을 업데이트할 수 없습니다.",
+      "clearPin": "PIN 지우기",
+      "pinPlaceholder": "새 PIN(선택 사항)",
+      "retention10Days": "10일",
+      "retention20Days": "20일",
+      "retention7Days": "7일",
+      "retentionDesc": "만료된 클립보드 내용과 파일을 자동으로 영구 삭제합니다.",
+      "retentionTitle": "자동 삭제 보존 기간",
+      "saveAccess": "접근 저장",
+      "titlePlaceholder": "선택적 클립보드 제목",
+      "visibilityPrivate": "비공개 (소유자만)",
+      "visibilityPublic": "코드로 공개"
+    },
+    "switching": {
+      "openingPrefix": "클립보드 여는 중",
+      "title": "클립보드에 연결 중"
+    },
+    "textTab": {
+      "clearAria": "텍스트 지우기",
+      "clearTooltip": "텍스트 지우기(실행 취소 가능)",
+      "copiedExclaim": "복사됨!",
+      "copyAllAria": "모든 텍스트 복사",
+      "copyAllTooltip": "모든 텍스트를 클립보드에 복사",
+      "discard": "폐기",
+      "discardTooltip": "저장되지 않은 변경 사항을 버리고 마지막 저장 버전으로 되돌리기",
+      "importExportAria": "클립보드 가져오기 또는 내보내기",
+      "importExportLabel": "가져오기 / 내보내기",
+      "importExportTooltip": "클립보드 내용 가져오기 또는 내보내기",
+      "localEditsBadge": "로컬 편집 내용(저장 안 됨)",
+      "refreshTooltip": "서버에서 새로고침",
+      "revisions": "수정 내역",
+      "revisionsAria": "수정 내역 보기",
+      "revisionsTooltip": "버전 기록 보기 및 이전 변경 복원",
+      "saveChangesAria": "변경 사항 저장",
+      "saveChangesTooltip": "변경 사항 저장",
+      "saveFailedRetryTooltip": "저장 실패: 클릭하여 재시도",
+      "serverVersionBadge": "서버 확인 완료 버전",
+      "wrap": "줄 바꿈",
+      "wrapDisabledTooltip": "자동 줄 바꿈 꺼짐(클릭하여 켜기)",
+      "wrapEnabledTooltip": "자동 줄 바꿈 켜짐(클릭하여 끄기)",
+      "wrapToggleAria": "자동 줄 바꿈 전환"
+    },
+    "toasts": {
+      "changesDiscarded": "변경 사항 폐기됨",
+      "fileUploaded": "파일 업로드 완료",
+      "folderEmpty": "폴더 \"{{name}}\"이(가) 비어 있습니다",
+      "idTaken": "클립보드 ID \"{{id}}\"은(는) 이미 사용 중입니다. 고유한 ID를 선택하세요.",
+      "idUpdated": "클립보드 ID가 \"{{id}}\"(으)로 업데이트되었습니다",
+      "idUpdateFailed": "클립보드 ID 업데이트 실패",
+      "invalidIdRange": "ID는 3~16자의 영문자, 숫자 또는 하이픈이어야 합니다",
+      "pasteDirectHint": "텍스트를 직접 붙여넣으려면 Ctrl+V / Cmd+V를 사용하세요.",
+      "pastedText": "클립보드에서 텍스트 붙여넣음",
+      "pasteShortcutHint": "이 클립보드에 붙여넣으려면 Ctrl+V 또는 Cmd+V를 누르세요.",
+      "removedHistory": "기록에서 \"{{code}}\" 제거됨",
+      "renamedByDevice": "다른 기기에서 클립보드 이름이 \"{{code}}\"(으)로 변경되었습니다",
+      "renameDenied": "이 클립보드 이름을 변경할 권한이 없습니다",
+      "reselectUpload": "업로드를 재개하려면 파일을 다시 선택하세요",
+      "restoreFailed": "버전 복원 실패",
+      "systemEmpty": "시스템 클립보드가 비어 있습니다",
+      "undo": "실행 취소",
+      "updatedToServer": "서버 버전으로 업데이트됨",
+      "zipFailed": "폴더 \"{{name}}\" 압축 실패: {{error}}",
+      "zippingFolderPlural_one": "폴더 \"{{name}}\"을(를) ZIP으로 변환 중 ({{count}}개 파일)...",
+      "zippingFolderPlural_other": "폴더 \"{{name}}\"을(를) ZIP으로 변환 중 ({{count}}개 파일)...",
+      "itemsDeletedPlural_one": "{{count}}개 항목 삭제됨",
+      "itemsDeletedPlural_other": "{{count}}개 항목 삭제됨"
+    },
+    "upload": {
+      "interrupted": "중단됨",
+      "resume": "재개",
+      "resumeTooltip": "업로드 재개"
+    }
+  },
+  "timezone": {
+    "announce": {
+      "addedClock": "세계 시계에 {{city}} 추가됨.",
+      "addedTarget": "대상 시간대에 {{city}} 추가됨.",
+      "applied": "적용됨: {{summary}}",
+      "copiedAll": "변환된 시간 {{count}}개를 클립보드에 복사했습니다.",
+      "copiedLink": "공유 가능한 링크를 클립보드에 복사했습니다.",
+      "copiedZone": "{{city}} 시간을 클립보드에 복사했습니다.",
+      "removedClock": "세계 시계에서 {{city}} 제거됨.",
+      "removedZone": "{{city}} 제거됨.",
+      "resetNow": "날짜와 시간을 현재 시각으로 재설정했습니다.",
+      "swappedZones": "{{date}}을(를) 유지한 채 {{from}}와(과) {{to}}을(를) 맞바꾸었습니다."
+    },
+    "common": {
+      "addZone": "시간대 추가",
+      "clear": "지우기",
+      "copied": "복사됨",
+      "copy": "복사",
+      "date": "날짜",
+      "dst": "서머타임",
+      "dstActive": "일광 절약 시간제 적용 중",
+      "removeCity": "{{city}} 제거",
+      "time": "시간",
+      "yourZone": "내 시간대",
+      "durH": "{{hours}}시간",
+      "durHm": "{{hours}}시간 {{mins}}분",
+      "durM": "{{mins}}분",
+      "offsetH": "{{sign}}{{hours}}시간",
+      "offsetHm": "{{sign}}{{hours}}시간 {{mins}}분",
+      "offsetM": "{{sign}}{{mins}}분"
+    },
+    "convert": {
+      "addTargetToSwap": "맞바꿀 대상 시간대를 추가하세요",
+      "addTokyo": "도쿄 추가",
+      "addZoneAria": "대상 시간대 추가",
+      "addZoneTooltip": "다른 대상 시간대 추가",
+      "clearQuickInput": "빠른 입력 지우기",
+      "clearTooltip": "날짜 및 시간 입력 지우기",
+      "convertedCardAria": "{{city}} 변환된 시간",
+      "copiedAll": "모두 복사됨",
+      "copyAll": "모두 복사",
+      "copyAllTooltip": "변환된 모든 시간 복사",
+      "copyFormattedTooltip": "서식 적용 시간 복사",
+      "copyResultAria": "{{city}} 결과 복사",
+      "dstActiveSelectedDate": "선택한 날짜에 서머타임 적용됨",
+      "dstNoticeTitle": "서머타임 전환 안내",
+      "enterValidPrompt": "변환 결과를 보려면 유효한 기준 날짜와 시간을 입력하세요.",
+      "from": "기준",
+      "fromSourceLabel": "기준 대비: {{diff}}",
+      "fromYouLabel": "내 위치 대비: {{diff}}",
+      "hint": "자동 서머타임이 적용된 여러 IANA 시간대로 변환하려면 기준 날짜, 시간 및 시간대를 선택하세요.",
+      "invalidInputTitle": "잘못된 입력",
+      "liveLabel": "실시간: {{time}}",
+      "liveNow": "실시간 현재",
+      "noTargetsDesc": "변환된 시간을 보려면 도시 또는 IANA 시간대를 추가하세요.",
+      "noTargetsTitle": "대상 시간대 없음",
+      "parse": "분석",
+      "parseTooltip": "표현식을 날짜, 시간 및 시간대로 분석",
+      "quickInputAria": "자연어 시간 표현식",
+      "quickInputPlaceholder": "빠른 입력: 예) 3pm tomorrow in Tokyo 또는 10:30 am IST to London",
+      "shortcutsShort": "단축키: 1–3 · S · N · T · L",
+      "shortcutsTooltip": "키보드 단축키: 1–3 탭 전환, S 시간대 교환, N 현재 시간, T 12시간/24시간 전환, L 링크 복사",
+      "sourceDateAria": "기준 날짜",
+      "sourceTimeAria": "기준 시간",
+      "sourceZoneLabel": "기준 시간대",
+      "sourceZoneTooltip": "기준 시간대 검색 및 변경",
+      "swap": "맞바꾸기",
+      "swapCityTooltip": "{{city}}을(를) 기준과 맞바꾸기",
+      "swapTooltip": "기준 시간대와 첫 번째 대상 시간대 맞바꾸기",
+      "to": "대상",
+      "useCurrentTime": "현재 시간 사용",
+      "useCurrentTimeTooltip": "날짜와 시간을 {{city}}의 현재 시각으로 설정",
+      "daysMinus": "-{{count}}일",
+      "daysPlus": "+{{count}}일",
+      "nextDay": "다음 날",
+      "prevDay": "이전 날",
+      "sameAsSource": "원본과 동일",
+      "sameDay": "같은 날"
+    },
+    "errors": {
+      "dateFormat": "날짜는 YYYY-MM-DD 형식이어야 합니다.",
+      "dateNotExist": "달력 날짜 {{date}}은(는) 존재하지 않습니다.",
+      "dateRange": "날짜가 유효한 달력 범위를 벗어났습니다.",
+      "dstRepeated": "{{city}}에서 {{time}}이(가) 두 번 발생합니다(일광 절약 시간제 종료: {{firstAbbr}} / {{secondAbbr}}). 첫 번째 시각({{firstAbbr}})을 표시합니다.",
+      "dstSkipped": "{{city}}에는 {{time}}이(가) 존재하지 않습니다(일광 절약 시간제 시작으로 {{gapMinutes}}분 앞당겨짐). {{adjusted}} {{abbr}}(으)로 조정되었습니다.",
+      "enterMeetingDate": "유효한 회의 날짜를 입력하세요.",
+      "enterValidDate": "유효한 날짜(YYYY-MM-DD)를 입력하세요.",
+      "enterValidTime": "유효한 시간(HH:MM)을 입력하세요.",
+      "invalidDateTime": "잘못된 날짜 또는 시간입니다.",
+      "nlEmpty": "\"3pm tomorrow in Tokyo\"와 같은 문구를 입력하세요.",
+      "nlIncludeTime": "\"3pm\", \"10:30 am\", \"15:00\" 또는 \"noon\"과 같은 시간을 포함하세요.",
+      "nlRange12h": "시간이 유효한 12시간제 범위를 벗어났습니다.",
+      "nlRange24h": "시간이 유효한 24시간제 범위를 벗어났습니다.",
+      "nlUnknownPhrase": "\"{{phrase}}\"을(를) 이해할 수 없습니다. \"3pm tomorrow in Tokyo\"처럼 입력해 보세요.",
+      "nlZoneNotFound": "시간대 \"{{zone}}\"을(를) 찾을 수 없습니다.",
+      "parseFailed": "표현식을 분석할 수 없습니다.",
+      "timeFormat": "시간은 HH:MM 형식이어야 합니다.",
+      "timeRange": "시간은 00:00에서 23:59 사이여야 합니다.",
+      "unknownBaseZone": "알 수 없는 기준 시간대 \"{{zone}}\"입니다.",
+      "unknownZone": "알 수 없는 시간대 \"{{zone}}\"입니다."
+    },
+    "header": {
+      "format12hTooltip": "12시간제 (단축키: T)",
+      "format24hTooltip": "24시간제 (단축키: T)",
+      "localTooltip": "감지된 시스템 시간대: {{zone}}",
+      "timeFormatAria": "시간 형식",
+      "youLabel": "나: {{city}}"
+    },
+    "planner": {
+      "addZoneAria": "참여자 시간대 추가",
+      "addZoneTooltip": "참여자의 시간대 추가",
+      "availableSlots": "겹치는 가능한 시간대",
+      "bestOverlap": "최적 겹침",
+      "bestOverlapRegionAria": "가장 겹치는 회의 시간대",
+      "bestPartial": "최선 부분 일치: {{range}} ({{city}})에서 {{total}}개 중 {{available}}개 시간대 가능.",
+      "copyBestTooltip": "최적 회의 시간대 요약 복사",
+      "copySlotAria": "{{range}} 시간대 복사",
+      "copySlotTooltip": "시간대 시각 복사",
+      "currentTime": "현재 시간",
+      "emptyDesc": "근무 시간을 비교하려면 최소 두 개의 시간대를 추가하세요.",
+      "emptyTitle": "플래너에 시간대가 없습니다",
+      "end": "종료",
+      "endHourAria": "{{city}} 종료 시간",
+      "exportBestAria": "최적 회의 시간대를 .ics 캘린더 파일로 내보내기",
+      "exportBestTooltip": "이 회의 시간대를 .ics 캘린더 파일로 내보내기",
+      "exportIcs": ".ics 내보내기",
+      "exportIcsAria": "{{range}} 시간대를 .ics로 내보내기",
+      "exportIcsTooltip": "시간대를 .ics 캘린더 파일로 내보내기",
+      "hint": "각 시간대의 근무 시간을 설정하여 겹치는 회의 시간을 강조 표시하세요.",
+      "icsCopyHeader": "회의 시간 ({{date}} · {{duration}})",
+      "icsTitle": "팀 회의 (Acklet 시간대 플래너)",
+      "invalidDateTitle": "잘못된 회의 날짜",
+      "legendAria": "타임라인 범례",
+      "loadSampleTeam": "샘플 팀 불러오기 (NY, 런던, 베를린)",
+      "longest": "최장",
+      "meetingDateAria": "회의 날짜",
+      "needMoreDesc": "겹치는 회의 시간을 찾으려면 최소 두 개 이상의 시간대를 선택하세요.",
+      "needMoreTitle": "시간대 하나 더 추가",
+      "noOverlapTitle": "겹치는 시간이 없습니다. 근무 시간을 넓히거나 시간대 수를 줄여보세요.",
+      "overlap": "겹침",
+      "overlapTip": "겹침 ({{city}}): {{start}} – {{end}} ({{duration}})",
+      "start": "시작",
+      "startHourAria": "{{city}} 시작 시간",
+      "timelineTitle": "24시간 겹침 타임라인 ({{city}})",
+      "timelineZone": "타임라인 시간대",
+      "timelineZoneAria": "타임라인 기준 시간대",
+      "workingHours": "근무 시간",
+      "zoneLabel": "시간대"
+    },
+    "tabs": {
+      "convert": "변환",
+      "convertTooltip": "시간대 간 날짜와 시간 변환",
+      "meetingPlanner": "회의 플래너",
+      "meetingPlannerTooltip": "시간대 간 겹치는 회의 시간 찾기",
+      "viewsAria": "시간대 보기",
+      "worldClock": "세계 시계",
+      "worldClockTooltip": "낮/밤 표시가 포함된 실시간 세계 시계"
+    },
+    "worldClock": {
+      "addClock": "시계 추가",
+      "addClockTooltip": "도시 또는 IANA 시간대 추가",
+      "addZoneAria": "세계 시계에 시간대 추가",
+      "addZoneTooltip": "세계 시계에 도시 또는 IANA 시간대 추가",
+      "cardAria": "{{city}} 실시간 시계",
+      "currentLocalTime": "현재 현지 시간 ({{time}})",
+      "day": "낮",
+      "daylight24h": "24시간 낮",
+      "daylightSr": "일조 진행률: 일출 {{sunrise}}, 일몰 {{sunset}}",
+      "daytimeTooltip": "주간 (현지 06:00–17:59)",
+      "emptyDesc": "실시간 현지 시간을 추적할 시간대를 추가하세요.",
+      "emptyTitle": "추가된 시계가 아직 없습니다",
+      "hint": "저장된 시간대의 실시간 현지 시간, 낮/밤 상태 및 UTC 오프셋을 추적하세요.",
+      "midnightSun": "백야",
+      "moveEarlier": "{{city}} 앞으로 이동",
+      "moveLater": "{{city}} 뒤로 이동",
+      "night": "밤",
+      "nighttimeTooltip": "야간 (현지 18:00–05:59)",
+      "noSunset": "일몰 없음",
+      "polarNight": "극야",
+      "sunriseLabel": "일출 {{time}}",
+      "sunsetLabel": "일몰 {{time}}"
+    },
+    "picker": {
+      "addDefault": "추가",
+      "noMatchingOptions": "일치하는 옵션 없음",
+      "resetSearch": "검색 재설정",
+      "searchDefault": "검색...",
+      "searchPlaceholder": "도시, 시간대 또는 약어 (예: Tokyo, IST)...",
+      "selectDefault": "선택..."
+    }
+  },
+  "tools": {
+    "timezone-converter": {
+      "name": "시간대 변환기",
+      "shortDescription": "일광 절약 시간제 인식 및 실시간 현지 시계로 IANA 시간대 간 날짜와 시간을 변환합니다.",
+      "hubDescription": "서머타임 및 실시간 시계 지원 IANA 시간대 변환.",
+      "description": "수동 시차 계산 없이 전 세계 IANA 시간대 간의 날짜와 시간을 변환하세요. 도시, 시간대 이름 또는 약어로 검색하고, 여러 대상을 한 번에 비교하며, 12h/24h 형식을 전환하고, 서머타임 전환, 날짜 변경선, 30분/45분 단위 시간대도 안정적으로 처리합니다.",
+      "about": "시간대 변환기를 사용하면 정확한 일광 절약 시간제(DST) 처리, 다중 시간대 비교, 실시간 현지 시계를 통해 전 세계 IANA 시간대 간 모든 날짜와 시간을 브라우저에서 100% 로컬로 변환할 수 있습니다.",
+      "features": [
+        "도시, 시간대 ID 및 약어를 지원하는 검색 가능한 IANA 시간대 선택기",
+        "하나의 기준 날짜 및 시간을 여러 대상 시간대로 동시에 변환",
+        "날짜를 유지하면서 기준 시간대와 대상 시간대를 한 번의 클릭으로 맞바꾸기",
+        "자동 일광 절약 시간제(DST) 처리 및 전환 시점 감지",
+        "12시간제 및 24시간제 표시 형식 전환",
+        "실시간 현지 시간 및 내 시간대와의 시차 표시"
+      ],
+      "howTo": [
+        "기준 시간대, 날짜 및 시간을 선택하세요.",
+        "비교할 대상 시간대를 하나 이상 추가하세요.",
+        "변환된 시간, UTC 시차, 날짜 변경 및 현지 시간과의 차이를 확인하세요.",
+        "변환된 결과를 한 번의 클릭으로 클립보드에 복사하세요."
+      ],
+      "faqs": [
+        {
+          "id": "faq-dst",
+          "question": "일광 절약 시간제(DST)는 어떻게 작동하나요?",
+          "answer": "모든 변환은 브라우저의 IANA 시간대 데이터베이스를 기준으로 정확한 날짜와 시간을 평가하여 서머타임 전환 오프셋을 자동 조정하고 건너뛰거나 중복된 시간을 표시합니다."
+        },
+        {
+          "id": "faq-privacy",
+          "question": "이 도구는 서버로 데이터를 전송하나요?",
+          "answer": "아니요. 모든 시간대 조회와 변환은 브라우저 메모리에서 로컬로 실행됩니다."
+        }
+      ]
+    },
+    "clipboard": {
+      "name": "온라인 클립보드",
+      "shortDescription": "5자리 코드로 두 기기 간에 텍스트, 링크, 이미지 및 파일을 공유하세요.",
+      "hubDescription": "5자리 코드로 기기 간 텍스트, 링크, 이미지, 파일 공유.",
+      "description": "온라인 클립보드는 이메일, 케이블 또는 메신저 앱 없이 한 기기에서 다른 기기로 콘텐츠를 옮기는 무료 도구입니다. 텍스트나 링크를 붙여넣거나 이미지와 파일을 추가하면 5자리 코드가 발급됩니다. 다른 휴대폰, 태블릿 또는 컴퓨터에 그 코드를 입력하면 공유한 모든 항목이 즉시 나타납니다.\n\n모든 최신 브라우저에서 작동하며 계정이 필요 없습니다. 공유 항목은 수신 기기가 가져갈 수 있도록 서버에 임시 보관된 뒤 7일 후 자동 삭제됩니다. 언제든 직접 삭제할 수도 있습니다.\n\n노트북에서 휴대폰으로 링크를 보내거나 케이블 없이 사진을 컴퓨터로 옮기거나 다른 네트워크의 동료에게 문서를 전달할 때 활용하세요. 파일당 최대 200 MB까지 지원합니다.",
+      "about": "온라인 클립보드는 몇 초 만에 두 기기 간에 텍스트 조각, 링크, 이미지, 파일을 옮길 수 있는 비공개 경량 작업 공간입니다. 계정 생성이나 앱 설치가 필요 없고 추적이나 광고도 전혀 없습니다.\n\n간단한 5자리 코드를 입력해 네트워크 너머로 기기를 페어링하세요. 콘텐츠는 전달되거나 만료될 때까지만 메모리와 임시 저장소에 보관되어 데이터를 기밀로 유지합니다.",
+      "features": [
+        "브라우저에서 바로 실행",
+        "로그인 및 회원가입 불필요",
+        "추적 및 광고 없음",
+        "즉시 5자리 동기화 코드 발급",
+        "파일당 최대 200 MB",
+        "기간 만료 시 자동 삭제"
+      ],
+      "howTo": [
+        "텍스트 조각이나 링크를 붙여넣거나 보내기 탭에 파일을 놓으세요.",
+        "안전한 5자리 페어링 코드가 즉시 생성됩니다.",
+        "수신 기기에서 온라인 클립보드를 열고 받기를 선택하세요.",
+        "5자리 코드를 입력해 항목을 즉시 미리 보고 다운로드하세요."
+      ],
+      "faqs": [
+        {
+          "id": "faq-free",
+          "question": "온라인 클립보드는 완전히 무료인가요?",
+          "answer": "네. 온라인 클립보드는 숨겨진 유료 결제, 구독 또는 사용 제한이 없는 완전 무료 서비스입니다."
+        },
+        {
+          "id": "faq-privacy",
+          "question": "개인정보를 수집하거나 광고를 표시하나요?",
+          "answer": "아니요. Acklet은 광고, 추적 스크립트, 개인정보 수집이 전혀 없는 엄격한 개인정보 보호 원칙을 지킵니다. 이메일을 입력하거나 가입할 필요가 전혀 없습니다."
+        },
+        {
+          "id": "faq-max-size",
+          "question": "지원되는 최대 파일 크기는 얼마인가요?",
+          "answer": "파일당 최대 200 MB까지 전송할 수 있습니다. 업로드는 불안정한 연결에서도 안정적으로 전송되도록 재개 가능한 청크 분할 방식을 사용합니다."
+        },
+        {
+          "id": "faq-retention",
+          "question": "공유된 콘텐츠는 얼마나 오래 유지되나요?",
+          "answer": "콘텐츠는 전송을 위해 임시 저장되며 7일 후 자동 삭제됩니다(발신자가 수동으로 삭제하면 더 빨리 지워집니다)."
+        },
+        {
+          "id": "faq-devices",
+          "question": "어떤 기기와 브라우저가 지원되나요?",
+          "answer": "온라인 클립보드는 앱 설치 없이 macOS, Windows, Linux, iOS, Android의 최신 웹 브라우저에서 바로 실행됩니다."
+        }
+      ]
+    },
+    "qr-generator": {
+      "name": "QR 코드 생성기",
+      "shortDescription": "브라우저에서 로컬로 고해상도 QR 코드를 만들고 꾸며 다운로드하세요.",
+      "hubDescription": "로컬에서 고해상도 QR 코드 생성, 맞춤 설정 및 다운로드.",
+      "description": "웹사이트, 일반 텍스트, 이메일 메시지, 전화번호용 QR 코드를 만드세요. 오류 정정 수준과 크기를 설정하고 색상 대비를 테스트하며 실시간 미리보기를 확인한 뒤 서버 전송 없이 선명한 PNG 파일을 다운로드하세요.",
+      "about": "QR 생성기는 텍스트, URL, 이메일 주소, 전화번호용 QR 코드를 생성·맞춤 설정하는 가볍고 프라이버시 중심의 유틸리티입니다. 원격 측정 없이 100% 클라이언트 측에서 계산됩니다.",
+      "features": [
+        "브라우저에서 로컬 처리 — 추적 없음",
+        "텍스트, URL, mailto: 이메일, tel: 전화번호 지원",
+        "입력하는 즉시 실시간 미리보기",
+        "원클릭 고해상도 PNG 다운로드",
+        "깔끔한 듀얼 테마 지원 (다크 및 라이트)"
+      ],
+      "howTo": [
+        "콘텐츠 유형을 선택하세요: 텍스트, URL, 이메일 또는 전화.",
+        "입력 캔버스에 텍스트 또는 링크를 입력하세요.",
+        "오른쪽에서 실시간 QR 코드 미리보기를 확인하세요.",
+        "PNG 다운로드를 클릭하여 코드를 즉시 저장하세요."
+      ],
+      "faqs": [
+        {
+          "id": "faq-privacy",
+          "question": "이 QR 생성기는 데이터를 서버로 전송하나요?",
+          "answer": "아니요. 전체 QR 생성 과정은 브라우저 내에서 100% 로컬로 처리됩니다. 어떠한 텍스트, 링크, 이메일 또는 전화번호도 기기를 벗어나지 않습니다."
+        },
+        {
+          "id": "faq-formats",
+          "question": "어떤 콘텐츠 유형을 지원하나요?",
+          "answer": "일반 텍스트, 웹사이트 URL, RFC 5322 이메일 주소(mailto:), 국제 전화번호(tel:)용 QR 코드를 생성할 수 있습니다."
+        },
+        {
+          "id": "faq-commercial",
+          "question": "생성한 QR 코드를 상업 프로젝트나 인쇄물에 사용해도 되나요?",
+          "answer": "네! 생성된 QR 코드는 개인적 또는 상업적 용도로 완전히 무료이며 제한 없이 사용할 수 있습니다."
+        }
+      ]
+    },
+    "barcode-generator": {
+      "name": "바코드 생성기",
+      "shortDescription": "표준 준수 1D/2D 바코드를 브라우저에서 로컬로 생성하고 벡터로 내보내세요.",
+      "hubDescription": "표준 준수 1D/2D 바코드를 브라우저에서 로컬 생성.",
+      "description": "소매, 물류 및 산업 표준을 준수하는 바코드를 만드세요. 체크 디지트 자동 계산, 치수·색상·가독 텍스트 맞춤 설정 후 브라우저에서 바로 선명한 PNG, SVG 또는 PDF 파일로 내보낼 수 있습니다.",
+      "about": "바코드는 평행선이나 2차원 행렬로 데이터를 표현하는 광학 기계 판독 표시입니다. 이 생성기는 Code 128, EAN-13, UPC-A, UPC-E, EAN-8, ISBN-13, Code 39, Code 93, ITF-14, Interleaved 2 of 5, Codabar와 만료되는 임시 바코드를 지원합니다.\n\n표준 바코드와 일괄 데이터는 브라우저 메모리에서 100% 처리되어 외부로 전송되지 않습니다. 임시 바코드는 만료 시각까지 Acklet 서버에 검증 세부 정보만 암호화 저장된 후 영구 삭제됩니다.",
+      "features": [
+        "소매, 물류, 산업용 11가지 표준 규격 지원",
+        "유효성 검증을 포함한 자동 GS1 모듈로-10 및 체크 디지트 계산",
+        "밀리미터, 인치, 배율 제어를 갖춘 표준 기반 크기 조정",
+        "내장 대비 검증이 포함된 막대 및 배경 색상 사용자 지정",
+        "가독 텍스트 서식, 글꼴 제어 및 표준 자릿수 그룹화",
+        "무손실 SVG, 300 DPI PNG, 벡터 PDF 내보내기 및 클립보드 이미지 복사",
+        "빠른 재호출과 공유 가능한 매개변수 링크를 포함한 로컬 기록",
+        "서버 왕복 없음, 원격 측정 없음, 100% 오프라인 지원 프라이버시"
+      ],
+      "howTo": [
+        "그룹화된 형식 선택기에서 원하는 바코드 규격을 선택하세요.",
+        "값 입력란에 데이터 값 또는 숫자 코드를 입력하세요.",
+        "사용자 지정 탭에서 크기, 색상, 여백 또는 텍스트 옵션을 조정하세요.",
+        "PNG, 벡터 SVG 또는 인쇄용 PDF로 바코드를 다운로드하세요."
+      ],
+      "faqs": [
+        {
+          "id": "faq-format-choice",
+          "question": "어떤 형식을 사용해야 하나요?",
+          "answer": "북미 소매 소비자 제품은 UPC-A, 유럽 및 국제 판매 상품은 EAN-13, 도서는 ISBN-13, 배송 박스 및 물류 포장은 ITF-14 또는 Code 128, 일반 재고와 내부 추적·영숫자 데이터는 Code 128을 사용하세요."
+        },
+        {
+          "id": "faq-ean-vs-upc",
+          "question": "EAN-13과 UPC-A의 차이점은 무엇인가요?",
+          "answer": "UPC-A는 12자리 숫자로 주로 미국과 캐나다에서 사용됩니다. EAN-13은 13자리 숫자로 글로벌 소매 표준입니다. UPC-A 바코드는 기능적으로 맨 앞에 0이 붙은 EAN-13 바코드와 동일합니다."
+        },
+        {
+          "id": "faq-gs1-prefix",
+          "question": "매장 판매 제품의 번호를 등록해야 하나요?",
+          "answer": "네. 상업용 소매점이나 대형마트를 통해 실물 상품을 판매할 계획이라면 GS1(gs1.org)에서 공식 GS1 업체 코드를 발급받아야 합니다. 내부 재고 관리나 사내 창고, 회원 카드에는 등록 없이 유효한 번호를 사용할 수 있습니다."
+        },
+        {
+          "id": "faq-check-digit",
+          "question": "체크 디지트란 무엇인가요?",
+          "answer": "체크 디지트는 앞자리 숫자에 산술 공식(예: GS1 모듈로 10)을 적용해 계산된 바코드 번호의 마지막 자리입니다. 수학적 무결성을 검증해 손상되거나 불완전한 바코드의 오인식을 방지합니다."
+        },
+        {
+          "id": "faq-scanning-issues",
+          "question": "바코드가 스캔되지 않는 이유는 무엇인가요?",
+          "answer": "주된 원인은 막대 주변의 여백(Quiet Zone) 부족, 불량한 색상 대비(어두운 배경에 밝은 막대 등), 권장 최소 크기 미만 인쇄, 또는 선택한 규격에 유효하지 않은 문자 입력입니다."
+        },
+        {
+          "id": "faq-print-size",
+          "question": "어떤 크기로 인쇄해야 하나요?",
+          "answer": "소매용 EAN-13 및 UPC-A 바코드의 경우 100% 표준 너비는 약 37.29 mm(1.47인치), 높이는 25.93 mm(1.02인치)입니다. GS1 규격은 80%에서 200% 사이의 배율을 허용합니다. 배송 라벨은 먼 거리에서도 잘 스캔되도록 더 크게 인쇄하는 것이 좋습니다."
+        },
+        {
+          "id": "faq-colors",
+          "question": "색상을 사용할 수 있나요?",
+          "answer": "대부분의 광학 바코드 스캐너는 적색 레이저나 적색 광 센서를 사용합니다. 밝은 배경(흰색, 연노랑)에 어두운 막대(검정, 진파랑, 진초록)가 안정적으로 스캔됩니다. 빨강이나 주황 막대, 어두운 배경의 밝은 막대는 피하세요."
+        },
+        {
+          "id": "faq-bulk",
+          "question": "한 번에 여러 개를 생성할 수 있나요?",
+          "answer": "1단계에서는 고정밀 단일 바코드 생성 및 맞춤 설정에 집중합니다. 일괄 배치 생성, 순차 번호 매기기, CSV 업로드는 2단계로 예정되어 있습니다."
+        },
+        {
+          "id": "faq-privacy",
+          "question": "내 데이터가 저장되나요?",
+          "answer": "표준 바코드는 브라우저 메모리에서 완전히 클라이언트 측으로 생성되며 어떠한 번호나 값도 서버로 전송되지 않습니다. 임시 바코드를 생성할 때만 선택한 만료일까지 검증 기록이 Acklet에 암호화 저장된 후 자동 삭제됩니다."
+        },
+        {
+          "id": "faq-barcode-vs-qr",
+          "question": "바코드와 QR 코드의 차이점은 무엇인가요?",
+          "answer": "기존 1D 선형 바코드는 세로 막대에 1~80자의 영숫자를 저장하며 빠른 상품 조회와 재고 ID에 이상적입니다. 2D QR 코드는 정사각형 격자에 수천 자를 담아 웹사이트 URL, 연락처, 모든 각도의 모바일 카메라 스캔을 지원합니다."
+        }
+      ]
+    },
+    "datalens": {
+      "name": "DataLens",
+      "shortDescription": "JSON, YAML, XML 등을 포맷, 검사, 검증, 비교 및 시각화하는 다중 형식 구조화 데이터 워크벤치.",
+      "hubDescription": "JSON, YAML, XML, CSV 데이터를 포맷, 검사, 검증 및 비교하세요.",
+      "description": "지저분한 페이로드를 정리하고, 줄 단위 오류 표시로 구문을 검증하며, 분할 또는 통합 차이 비교로 문서를 비교하고, 계층 데이터를 표로 평탄화하며, 대화형 AST 트리를 탐색하고 9개 프로그래밍 언어의 타입 계약 모델을 생성할 수 있습니다.\n\nDataLens는 JSON, YAML, XML, CSV, TOML 및 cURL 명령을 지원하며 실시간 변환과 흔한 서식 오류 자동 복구를 제공합니다.",
+      "about": "DataLens는 서버 전송 없이 JSON, YAML, XML, CSV, TOML, cURL 페이로드를 포맷, 검증, 검사, 비교, 변환할 수 있는 빠르고 키보드 친화적인 구조화 데이터 워크벤치입니다.\n\n모든 파싱, AST 검증, 스키마 평탄화, 그래프 렌더링 및 차이 비교는 로컬 브라우저 메모리 내에서만 실행되어 민감한 데이터의 완벽한 보안을 제공합니다.",
+      "features": [
+        "100% 클라이언트 측 오프라인 실행 — 서버 전송 없음",
+        "JSON, YAML, XML, CSV, TOML, cURL 다중 형식 지원",
+        "즉시 서식 정리, 축소, 키 정렬, 이스케이프/언이스케이프 및 자동 복구",
+        "노드 검색 및 복사 도구를 갖춘 대화형 AST 트리 시각화",
+        "정렬 가능한 열과 CSV/HTML 내보내기를 지원하는 평탄화 테이블 보기",
+        "단어 수준 토큰화 기반 고급 분할 및 통합 Diff 엔진",
+        "9개 언어 타입 계약 코드 생성기 (TypeScript, Python, Go, Rust, Java 등)"
+      ],
+      "howTo": [
+        "원시 JSON, YAML, XML, CSV, TOML 또는 cURL을 편집기에 붙여넣으세요.",
+        "포맷을 클릭하거나 보조 변환 도구를 사용하세요.",
+        "트리, 테이블, 그래프, 통계 또는 CodeGen 보기에서 데이터를 검사하세요.",
+        "두 페이로드 간의 변경 사항을 확인하려면 비교 및 Diff로 전환하세요."
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "내 데이터가 원격으로 전송되거나 저장되나요?",
+          "answer": "아니요. 모든 구문 분석, 검증, 변환 및 비교는 브라우저의 로컬 메모리 내에서만 실행됩니다."
+        },
+        {
+          "id": "formats",
+          "question": "어떤 데이터 형식이 지원되나요?",
+          "answer": "DataLens는 JSON, YAML, XML, CSV, TOML 및 cURL 명령을 기본 파싱하고 상호 변환합니다."
+        }
+      ]
+    },
+    "color-studio": {
+      "name": "Color Studio",
+      "shortDescription": "통합 색상 도구 모음: 고급 색상 선택기, 이미지 추출기, 그라데이션 빌더, WCAG 대비 검사기, 팔레트 생성기, 색각 시뮬레이터.",
+      "hubDescription": "색상 선택, 팔레트, 그라데이션, WCAG용 브라우저 기반 6가지 색상 도구.",
+      "description": "서버 업로드 없이 접근성 높은 색상 시스템을 디자인, 추출, 테스트, 내보내기 하세요. 고급 선택기, 이미지 추출기, CSS 그라데이션 생성기, WCAG 대비 검사기, 조화 팔레트 생성기, 색맹 시뮬레이터를 제공합니다.",
+      "about": "Acklet Color Studio는 6가지 필수 색상 도구를 하나의 일관된 브라우저 크리에이티브 워크스테이션에 통합했습니다.\n\nHEX, RGB, HSL, HSV, CMYK 간 실시간 변환, 이미지 대표 색상 추출, 다중 정지점 CSS 그라데이션 작성, WCAG 2.1 접근성 검증, 조화 팔레트 합성, 8가지 색각 이상 시뮬레이션을 모두 브라우저 메모리에서 100% 로컬로 처리합니다.",
+      "features": [
+        "2D 스펙트럼 캔버스, 색조 및 알파 슬라이더가 포함된 고급 색상 선택기",
+        "HEX, RGB, HSL, HSV, CMYK 형식 간 실시간 변환",
+        "대화형 돋보기가 있는 HTML5 캔버스 기반 브라우저 내 이미지 색상 추출",
+        "각도 다이얼과 드래그 가능한 색상 정지점이 있는 대화형 CSS 그라데이션 생성기",
+        "즉각적인 스마트 명도 조정 기능을 갖춘 WCAG 2.1 AA/AAA 대비 검사기",
+        "조화 색상 팔레트 생성기 (유사, 보색, 삼각, 사각 배색)",
+        "Brettel & Vienot 행렬을 사용한 8가지 전체 색각 이상 시뮬레이션",
+        "추적 없는 100% 비공개 클라이언트 측 메모리 실행"
+      ],
+      "howTo": [
+        "상단 탐색 모음 또는 세그먼트 스위치에서 모듈을 선택하세요.",
+        "대화형 컨트롤을 사용하여 색상을 선택, 추출 또는 생성하세요.",
+        "아무 색상 견본이나 클릭해 HEX, RGB 또는 HSL 값을 복사하세요.",
+        "대비 테스트나 그라데이션 생성을 위해 원클릭으로 모듈 간 색상을 전송하세요."
+      ],
+      "faqs": [
+        {
+          "id": "faq-privacy",
+          "question": "업로드한 이미지나 색상이 서버로 전송되나요?",
+          "answer": "아니요. Color Studio의 모든 작업은 기기의 브라우저 메모리 안에서만 실행됩니다. 이미지는 HTML5 캔버스에서 로컬로 디코딩되며 컴퓨터 외부로 절대 전송되지 않습니다."
+        },
+        {
+          "id": "faq-wcag",
+          "question": "접근성 준수를 위해 필요한 명암비는 얼마인가요?",
+          "answer": "WCAG 2.1 레벨 AA는 일반 텍스트에 최소 4.5:1, 큰 텍스트(18pt 또는 14pt 굵게)에 3:1을 요구합니다. 레벨 AAA는 일반 텍스트 7:1, 큰 텍스트 4.5:1을 요구합니다."
+        },
+        {
+          "id": "faq-sharing",
+          "question": "서로 다른 모듈 간에 색상을 전달할 수 있나요?",
+          "answer": "네. 모든 색상 견본에는 대비 검사기, 그라데이션 빌더, 팔레트 생성기 또는 색상 선택기로 해당 색상을 즉시 보내는 빠른 작업 버튼이 있습니다."
+        }
+      ]
+    },
+    "device-studio": {
+      "name": "Device Studio",
+      "shortDescription": "통합 브라우저 진단 도구: 웹캠, 마이크, 스피커, 인터넷 속도, 공인 IP 및 화면 공유.",
+      "hubDescription": "웹캠, 마이크, 스피커, 인터넷 속도, 공인 IP, 화면 공유 테스트.",
+      "description": "백엔드 추적 없이 카메라, 마이크, 오디오 출력, 인터넷 속도, 공인 IP 및 화면 공유를 테스트, 보정, 진단하세요. 6개 독립 테스트 모듈, 회의 준비 점검, 기기 상태 점수 및 진단 보고서를 제공합니다.",
+      "about": "Acklet Device Studio는 6가지 필수 진단 도구를 하나의 브라우저 하드웨어·네트워크 테스트 워크스테이션으로 통합했습니다.\n\n실시간 해상도와 FPS 감지로 웹캠을 테스트·보정하고, dBFS 미터·오실로스코프·5초 루프백 재생으로 마이크 감도를 검증하며, 스피커와 헤드폰의 좌우 스테레오 채널 및 주파수 스윕을 점검하고, 다운로드·업로드·핑·지터를 실시간 측정하며, 공인 IP·ISP·WebRTC 유출 여부를 확인하고 화면 공유를 테스트하세요 — 모두 100% 로컬 처리됩니다.",
+      "features": [
+        "해상도 감지(4K/1080p/720p/VGA), FPS 미터, 밝기 분석, 스냅샷 캡처 포함 실시간 웹캠 테스트",
+        "데시벨(dBFS) 미터, 오디오 오실로스코프, FFT 주파수 스펙트럼, 5초 루프백 재생 포함 실시간 마이크 분석기",
+        "좌/우 스테레오 채널 분리, 20Hz-20kHz 주파수 스윕 및 노이즈 생성기 포함 스피커·헤드폰 진단",
+        "다운로드 처리량, 업로드 처리량, 핑 지연 및 지터를 측정하는 정확한 브라우저 기반 인터넷 속도 테스트",
+        "IPv4/IPv6, ISP, ASN, 위치 정보, 로컬 LAN 유출 점검 및 네트워크 세부 정보를 표시하는 공인 IP 검사",
+        "디스플레이 표면 선택, 캡처 해상도, 실시간 프레임 속도, 시스템 오디오 캡처 검증 화면 공유 진단",
+        "Zoom, Google Meet, Microsoft Teams용 원클릭 회의 준비 상태 종합 진단",
+        "비디오, 오디오 또는 녹화 데이터를 외부 서버로 전송하지 않는 100% 클라이언트 측 개인정보 보호"
+      ],
+      "howTo": [
+        "상단 탐색 탭 또는 랜딩 페이지 카드에서 하드웨어 또는 네트워크 모듈을 선택하세요.",
+        "카메라, 마이크 또는 화면 공유 권한 요청 시 브라우저 권한을 허용하세요.",
+        "실시간 테스트 안내에 따라 하드웨어 반응, 볼륨 수준 또는 네트워크 속도를 확인하세요.",
+        "중요한 화상 회의 전 종합 시스템 점검을 위해 회의 준비 테스트를 실행하세요."
+      ],
+      "faqs": [
+        {
+          "id": "faq-privacy",
+          "question": "카메라 영상이나 마이크 오디오 스트림이 서버에 저장되거나 전송되나요?",
+          "answer": "아니요. Device Studio의 모든 기능은 브라우저 샌드박스 내에서만 실행됩니다. 어떠한 비디오 프레임, 오디오 녹음 또는 화면 캡처도 백엔드나 제3자에게 전송되지 않습니다."
+        },
+        {
+          "id": "faq-permissions",
+          "question": "브라우저가 카메라, 마이크 또는 화면 공유 권한을 요청하는 이유는 무엇인가요?",
+          "answer": "웹 브라우저는 웹페이지가 물리적 하드웨어에 접근하거나 화면을 캡처하기 전에 사용자의 명시적인 허가를 필요로 합니다. 주소창 설정에서 언제든 권한을 철회할 수 있습니다."
+        },
+        {
+          "id": "faq-speed-accuracy",
+          "question": "브라우저 기반 인터넷 속도 테스트는 얼마나 정확한가요?",
+          "answer": "고용량 글로벌 CDN 엔드포인트를 대상으로 표준 HTTPS 스트리밍을 사용해 지속 처리량과 왕복 시간(RTT)을 측정하므로 Flash나 별도 플러그인 없이 실제 대역폭을 측정합니다."
+        },
+        {
+          "id": "faq-loopback",
+          "question": "마이크 루프백 테스트란 무엇인가요?",
+          "answer": "루프백 테스트는 목소리를 5초 동안 녹음한 뒤 스피커나 헤드폰으로 다시 재생해 줍니다. 회의 통화에서 다른 참여자에게 내 목소리가 어떻게 들리는지 정확히 확인할 수 있습니다."
+        }
+      ]
+    },
+    "temp-email": {
+      "name": "임시 이메일",
+      "shortDescription": "일회용 임시 이메일 받은편지함을 생성하고 실시간으로 메일을 수신하며 OTP와 인증 링크를 자동 추출하세요.",
+      "hubDescription": "일회용 임시 메일함을 생성하고 실시간으로 OTP를 추출하세요.",
+      "description": "즉시 임시 이메일 주소를 만들고 스마트 자동 새로고침으로 수신 메일을 실시간 확인하며 OTP 인증 코드와 확인 링크를 자동 추출해 한 번의 클릭으로 복사하세요.\n\n여러 일회용 받은편지함을 동시에 관리하고 QR 코드로 기기 간 공유하며 추적 차단과 함께 HTML 이메일을 안전하게 읽으세요. 회원가입 불필요.",
+      "about": "임시 이메일은 Mail.tm API 기반의 프라이빗 일회용 받은편지함 서비스입니다. 개인 이메일 주소를 노출하거나 스팸을 받지 않고 활성화 메일, 인증 코드, 일회용 비밀번호를 받을 수 있는 즉시 익명 사서함을 제공합니다.\n\n모든 메시지와 사서함은 일시적이며 자동 만료되어 가입 및 앱 테스트 시 개인정보를 보호합니다.",
+      "features": [
+        "페이지 로드 시 즉시 임시 이메일 생성",
+        "Mail.tm 공개 인프라 및 API 기반 제공",
+        "설정 가능한 자동 새로고침 지원 실시간 받은편지함 (5초, 10초, 15초, 30초 또는 수동)",
+        "원클릭 복사 지원 4~8자리 인증 코드 자동 감지 스마트 OTP 추출기",
+        "원클릭 확인 링크 자동 감지기",
+        "CSS 유출 방지가 적용된 안전한 샌드박스 HTML 이메일 렌더링",
+        "원격 스파이 픽셀을 차단하는 프라이버시 추적 보호",
+        "손쉬운 전환이 가능한 다중 동시 임시 사서함",
+        "모바일 기기에서 같은 받은편지함을 열 수 있는 QR 코드 공유",
+        "보낸 사람, 제목, OTP 및 첨부파일별 즉시 검색 및 필터링",
+        "WCAG AA 표준을 충족하는 고대비 듀얼 테마(다크 및 라이트) 지원",
+        "전용 슬라이드 메시지 뷰어를 갖춘 반응형 모바일 레이아웃"
+      ],
+      "howTo": [
+        "생성된 임시 이메일 주소를 한 번 클릭해 복사하세요.",
+        "웹사이트 가입이나 이메일 테스트 시 해당 주소를 사용하세요.",
+        "실시간 받은편지함에 메일이 도착할 때까지 몇 초 기다리세요.",
+        "이메일을 클릭해 내용을 보거나 강조 표시된 OTP 코드를 즉시 복사하세요.",
+        "완료 후 사서함을 전환하거나 주소를 변경하거나 메일함을 완전히 삭제하세요."
+      ],
+      "faqs": [
+        {
+          "id": "faq-what-is-temp-email",
+          "question": "임시 이메일 주소란 무엇인가요?",
+          "answer": "임시(일회용) 이메일 주소는 실제 개인 이메일을 노출하지 않고 메일을 받기 위해 만든 임시 사서함입니다. 스팸, 광고 메일 목록, 데이터 유출로부터 기본 메일함을 보호합니다."
+        },
+        {
+          "id": "faq-how-long-active",
+          "question": "임시 이메일 주소는 얼마나 오래 유지되나요?",
+          "answer": "임시 사서함과 메시지는 일시적입니다. 브라우저 세션에서 활성 상태인 동안 접근 및 자동 새로고침이 가능하며, Mail.tm은 자동 만료 및 정리 전까지 일시 보관합니다. 영구 보관용은 아닙니다."
+        },
+        {
+          "id": "faq-can-i-send-email",
+          "question": "이 임시 주소에서 이메일을 보낼 수 있나요?",
+          "answer": "아니요. 스팸과 악용을 방지하기 위해 Mail.tm과 Acklet은 수신 메일 받기만 지원합니다. 발신 메일은 보낼 수 없습니다."
+        },
+        {
+          "id": "faq-otp-detection",
+          "question": "스마트 OTP 추출기는 어떻게 작동하나요?",
+          "answer": "이메일이 도착하면 로컬 파서가 제목, 일반 텍스트, HTML 본문을 검사해 인증 코드, 보안 PIN, 일회용 비밀번호를 찾습니다. 발견되면 상단 배너에 강조 표시하고 원클릭 복사 버튼을 제공합니다."
+        },
+        {
+          "id": "faq-privacy-security",
+          "question": "이 임시 이메일 서비스는 비공개이며 안전한가요?",
+          "answer": "네. 계정, 비밀번호 또는 개인 신원 정보를 요구하지 않으며 추적 픽셀과 외부 비콘은 기본적으로 차단됩니다. 다만 임시 도메인은 공개적이고 일시적이므로 금융, 은행 또는 정부 중요 계정에는 절대 사용하지 마세요."
+        },
+        {
+          "id": "faq-multiple-inboxes",
+          "question": "한 번에 여러 개의 임시 이메일을 관리할 수 있나요?",
+          "answer": "네! 최대 5개의 임시 받은편지함을 동시에 만들고 도구 상단의 사서함 전환기를 사용해 전환할 수 있습니다."
+        }
+      ]
+    },
+    "file-converter": {
+      "name": "파일 변환기",
+      "shortDescription": "문서, 스프레드시트, 프레젠테이션 및 파일을 정확성과 구조 점검, 프라이버시와 함께 변환하세요.",
+      "hubDescription": "문서, 스프레드시트, 프레젠테이션 및 파일을 프라이빗하게 변환하세요.",
+      "description": "최대 20개의 문서를 업로드하고 구조 요소를 점검하며 레이아웃 정확도와 페이지 범위를 설정한 뒤 워터마크 없는 개별 파일 또는 통합 ZIP 아카이브로 다운로드하세요.",
+      "about": "파일 변환기는 DOCX, XLSX, PDF 및 주요 형식 간 일괄 다중 형식 문서 변환을 제공합니다.\n\n심층 구조 검사, 레이아웃 충실도 프리셋, OCR 지원 및 예약된 자동 정리를 포함합니다.",
+      "features": [
+        "일괄 대기열을 통해 최대 20개 문서 동시 변환",
+        "구조 점검으로 제목, 표, 다단 및 삽입 그래픽 감지",
+        "레이아웃 충실도 프리셋: 편집 가능한 텍스트, 균형 흐름, 정확한 레이아웃",
+        "선택적 페이지 범위 변환 (예: 1-3, 5)",
+        "단일 ZIP 아카이브 생성 또는 개별 문서 다운로드",
+        "추적이나 워터마크 없이 1시간 후 자동 삭제"
+      ],
+      "howTo": [
+        "업로드 영역에 최대 20개의 문서를 선택하거나 놓으세요.",
+        "대상 형식, 레이아웃 정확도 및 선택적 페이지 범위를 선택하세요.",
+        "변환을 클릭해 비동기 처리하고 완료되면 다운로드하세요."
+      ],
+      "faqs": [
+        {
+          "id": "formats",
+          "question": "어떤 형식을 지원하나요?",
+          "answer": "Microsoft Word (.docx, .doc), Excel (.xlsx, .xls, .csv), PowerPoint (.pptx, .ppt), OpenDocument (.odt, .ods, .odp), 일반 텍스트 (.txt) 및 PDF 출력을 지원합니다."
+        },
+        {
+          "id": "structure-check",
+          "question": "구조 점검 기능이란 무엇인가요?",
+          "answer": "구조 점검은 변환 전 문서를 자동 분석해 제목, 표, 다단, 그래픽을 감지하고 직관적인 시각적 칩으로 미리 보여줍니다."
+        },
+        {
+          "id": "retention",
+          "question": "업로드된 파일은 얼마나 오래 보관되나요?",
+          "answer": "업로드된 모든 파일과 변환된 출력물은 1시간 후 서버 저장소에서 자동 삭제됩니다."
+        }
+      ]
+    },
+    "url-shortener": {
+      "name": "URL 단축기",
+      "shortDescription": "긴 링크를 공유하기 쉬운 짧은 주소로 줄여보세요.",
+      "hubDescription": "긴 링크를 공유 가능한 짧은 URL로 단축하세요.",
+      "description": "선택적 별칭과 만료일을 지정해 긴 링크를 짧은 URL로 줄이세요. 계정 생성 없이 만료 기간 설정, 목적지 미리보기 및 총 클릭 수 추적이 가능합니다.\n\n모든 링크는 추적이나 쿠키 없이 브라우저에서 직접 관리됩니다.",
+      "about": "URL 단축기는 링크를 간결한 URL로 줄여줍니다. 사용자 지정 별칭, 만료일, 링크 미리보기, QR 코드 생성을 지원합니다.\n\n링크는 목적지로 바로 리디렉션되며 뒤에 더하기(+) 기호를 붙이면 방문 전 미리 검사할 수 있습니다.",
+      "features": [
+        "기기별 관리와 함께 브라우저에서 바로 실행",
+        "Base62 단축 코드 (6-7자)",
+        "사용 가능 여부 확인을 포함한 사용자 지정 별칭",
+        "만료 프리셋 (7일, 30일, 1년 또는 만료 없음)",
+        "더하기(+) 기호를 붙여 확인하는 미리보기 페이지",
+        "단축 링크용 QR 코드 생성",
+        "대상 링크 유효성 검사",
+        "계정이나 회원가입 불필요"
+      ],
+      "howTo": [
+        "입력란에 링크를 붙여넣으세요.",
+        "선택적으로 별칭이나 만료일을 설정하세요.",
+        "단축을 선택하세요.",
+        "단축된 링크를 복사하거나 QR 코드를 생성하세요."
+      ],
+      "faqs": [
+        {
+          "id": "faq-tracking",
+          "question": "클릭이 추적되나요?",
+          "answer": "총 클릭 수만 기록됩니다. IP 주소, 사용자 식별자 또는 쿠키는 저장되지 않습니다."
+        },
+        {
+          "id": "faq-alias",
+          "question": "원하는 별칭을 정할 수 있나요?",
+          "answer": "네. 영문자, 숫자, 하이픈, 밑줄을 사용해 3~30자 길이의 별칭을 지정할 수 있습니다."
+        },
+        {
+          "id": "faq-expiry",
+          "question": "링크는 얼마나 오래 유지되나요?",
+          "answer": "링크는 7일, 30일, 1년 후 만료되도록 하거나 만료 없음으로 설정할 수 있습니다. 만료 후에는 리디렉션되지 않습니다."
+        },
+        {
+          "id": "faq-preview",
+          "question": "미리보기 페이지란 무엇인가요?",
+          "answer": "아무 단축 링크 끝에 더하기(+) 기호를 붙이면 방문 전 목적지 주소, 안전 점검 결과, 클릭 수를 볼 수 있습니다."
+        },
+        {
+          "id": "faq-qr",
+          "question": "단축 링크용 QR 코드를 생성할 수 있나요?",
+          "answer": "네. 단축 링크에서 QR 만들기를 선택하면 QR 생성기에서 바로 열립니다."
+        }
+      ]
+    },
+    "watermark-remover": {
+      "name": "워터마크 제거기",
+      "shortDescription": "AI 인페인팅을 사용해 이미지에서 워터마크, 로고, 도장 및 불필요한 오버레이를 제거하세요.",
+      "hubDescription": "이미지에서 워터마크, 로고, 도장을 로컬로 깔끔하게 제거.",
+      "description": "AI 자동 감지 또는 정밀한 수동 브러시 및 사각형 선택으로 워터마크 이미지를 깨끗이 복원하세요. 주변 이미지 패턴을 분석해 배경을 자연스럽게 재구성합니다.\n\n전후 비교 슬라이더로 결과를 확인하고 원본 해상도 그대로 PNG, JPG, WebP 형식으로 다운로드하세요. 이미지 영구 저장 없이 안전하게 실행됩니다.",
+      "about": "워터마크 제거기는 화질 손실 없이 사진에서 워터마크, 저작권 스탬프, 텍스트 및 불필요한 겹침을 찾아 지우는 AI 도구입니다.\n\n고급 예제 기반 인페인팅과 다중 해상도 배경 재구성을 사용해 선택되지 않은 영역은 그대로 유지하며 선택 영역을 자연스럽게 메웁니다.",
+      "features": [
+        "예제 기반 인페인팅과 텍스처 합성을 통한 AI 배경 재구성",
+        "텍스트, 도장, 로고 및 반복 격자 패턴 자동 워터마크 감지",
+        "반경 조절과 부드러운 획 보간 기능을 갖춘 대화형 수동 브러시 선택",
+        "큰 사각형 워터마크 영역을 빠르게 표시하는 사각형 선택 도구",
+        "인페인팅 품질을 확인하는 대화형 전후 비교 슬라이더",
+        "원본 이미지 해상도 100% 및 마스크 외부 픽셀 선명도 유지",
+        "PNG(무손실), JPG(고화질), WebP 다중 형식 내보내기",
+        "드래그 앤 드롭, 파일 찾아보기, 클립보드 이미지 붙여넣기(⌘V / Ctrl+V) 완전 지원",
+        "원격 이미지 보관 없는 100% 일회성 브라우저 실행"
+      ],
+      "howTo": [
+        "드래그 앤 드롭, 파일 선택 또는 클립보드 붙여넣기로 워터마크 이미지를 업로드하세요.",
+        "AI 자동 감지를 사용하거나 브러시·사각형 도구로 워터마크 위를 칠하세요.",
+        "워터마크 제거를 클릭하여 AI 인페인팅 배경 재구성을 실행하세요.",
+        "전후 비교 슬라이더로 결과를 확인하세요.",
+        "정리된 이미지를 PNG, JPG 또는 WebP 형식으로 다운로드하세요."
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "업로드한 이미지가 서버에 저장되거나 기록되나요?",
+          "answer": "아니요. 모든 이미지 처리와 복원은 브라우저 세션 내에서 일시적으로 실행됩니다. 이미지는 데이터베이스에 저장되거나 제3자와 공유되지 않습니다."
+        },
+        {
+          "id": "formats",
+          "question": "어떤 이미지 형식을 업로드하고 내보낼 수 있나요?",
+          "answer": "JPG, JPEG, PNG, WebP 이미지를 업로드할 수 있으며, 정확한 원본 치수를 유지한 PNG, JPG 또는 WebP로 내보낼 수 있습니다."
+        },
+        {
+          "id": "quality",
+          "question": "워터마크 제거 시 이미지의 나머지 부분이 흐려지거나 저하되나요?",
+          "answer": "아니요. 인페인팅 알고리즘은 선택한 워터마크 마스크 내부 픽셀만 수정하며, 마스크 외부의 모든 영역은 100% 비트 단위로 원본 품질을 유지합니다."
+        },
+        {
+          "id": "selection",
+          "question": "자동 감지와 수동 브러시 선택을 함께 사용할 수 있나요?",
+          "answer": "네! AI 자동 감지를 실행해 워터마크를 강조 표시한 다음 제거 전 브러시나 사각형 도구로 마스크 일부를 추가하거나 지울 수 있습니다."
+        }
+      ]
+    },
+    "image-converter": {
+      "name": "이미지 변환기",
+      "shortDescription": "업로드 없이 브라우저에서 이미지를 변환, 압축, 크기 조정하세요.",
+      "hubDescription": "업로드 없이 브라우저에서 이미지를 변환, 압축, 크기 조정하세요.",
+      "description": "브라우저에서 직접 사용자 지정 품질 압축과 크기 조정을 통해 WebP, JPG, PNG, AVIF, SVG 간 이미지를 변환하세요.",
+      "about": "이미지 변환기를 사용하면 외부 서버에 파일을 올리지 않고 브라우저에서 직접 이미지를 변환, 최적화하고 크기를 조정할 수 있습니다.",
+      "features": [
+        "JPG, PNG, WebP, AVIF, SVG 간 상호 변환",
+        "손실 압축을 위한 사용자 지정 품질 슬라이더",
+        "일괄 이미지 처리",
+        "100% 비공개 브라우저 내 처리"
+      ],
+      "howTo": [
+        "이미지를 선택하거나 놓으세요.",
+        "대상 이미지 형식과 품질을 선택하세요.",
+        "변환된 이미지를 개별적으로 또는 ZIP 아카이브로 다운로드하세요."
+      ],
+      "faqs": [
+        {
+          "id": "img-privacy",
+          "question": "이미지가 서버로 업로드되나요?",
+          "answer": "아니요. 이미지 처리는 100% 브라우저에서 로컬로 실행됩니다."
+        }
+      ]
+    },
+    "image-compressor": {
+      "name": "이미지 압축기",
+      "shortDescription": "서버 업로드 없이 브라우저에서 직접 이미지를 압축하고 최적화하세요.",
+      "hubDescription": "서버 업로드 없이 브라우저에서 이미지 압축 및 최적화.",
+      "description": "브라우저에서 직접 PNG, JPG, WebP, AVIF, GIF 이미지를 압축하세요. 외부 서버로 데이터를 보내지 않고 전역/개별 품질, 출력 형식, 비율 유지 크기 조정, 메타데이터 유지를 설정할 수 있습니다.",
+      "about": "이미지 압축기는 시각적 선명도를 유지하면서 이미지 파일 크기를 줄입니다. 가입 없이 절대적 프라이버시와 지연 없는 검증된 결과를 위해 100% 로컬에서 실행됩니다.",
+      "features": [
+        "한 번에 최대 50개 이미지 드래그 앤 드롭 일괄 업로드 (각 최대 50 MB)",
+        "손상되거나 위장된 파일을 차단하는 매직 바이트 바이너리 시그니처 검사",
+        "썸네일 미리보기, 해상도 및 파일 크기 확인이 가능한 대화형 작업 공간",
+        "키보드 탐색(Esc, 왼쪽/오른쪽 화살표) 지원 전체 이미지 미리보기 모달",
+        "전역 압축 설정 패널: 스마트/사용자 지정 모드, 품질 슬라이더(1-100), 출력 형식, 크기 조정",
+        "명확한 상속 규칙을 갖춘 이미지별 개별 설정 재정의",
+        "가로세로 비율 잠금을 지원하는 비례 치수 크기 조정 및 백분율 스케일링",
+        "메타데이터 보존 제어 (유지 vs 제거)",
+        "서버 업로드 없는 100% 비공개 클라이언트 측 처리",
+        "WCAG AA 접근성 표준을 준수하는 고대비 듀얼 테마 UI"
+      ],
+      "howTo": [
+        "이미지를 끌어다 놓거나 \"이미지 선택\"을 클릭하여 파일을 선택하세요.",
+        "압축 프리셋을 선택하거나 품질, 형식, 치수 설정을 조정하세요.",
+        "갤러리에서 업로드한 이미지를 검토하고 필요시 개별 이미지를 조정하세요.",
+        "\"모두 압축\"을 클릭하여 서버 업로드 없이 이미지 용량을 줄이세요.",
+        "최적화된 이미지를 개별적으로 다운로드하거나 하나의 ZIP 아카이브로 모두 다운로드하세요."
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "이미지가 서버로 업로드되나요?",
+          "answer": "아니요. 모든 이미지 검증, 검사 및 압축은 브라우저 메모리에서 100% 로컬로 처리됩니다. 이미지는 외부 서버에 닿지 않습니다."
+        },
+        {
+          "id": "quality",
+          "question": "이미지 압축기는 화질 저하 없이 어떻게 용량을 줄이나요?",
+          "answer": "불필요한 메타데이터를 제거하고 고급 지각 압축을 적용하며 인코딩을 최적화하여 선명도는 유지하면서 파일 크기를 크게 줄입니다."
+        },
+        {
+          "id": "limits",
+          "question": "일괄 처리 및 파일 크기 제한은 어떻게 되나요?",
+          "answer": "한 세션에서 최대 50개의 이미지를 압축할 수 있으며, 파일당 최대 크기는 50 MB입니다."
+        },
+        {
+          "id": "formats",
+          "question": "어떤 형식을 지원하나요?",
+          "answer": "이미지 압축기는 브라우저에서 PNG, JPG, JPEG, WebP, AVIF, HEIC, GIF, BMP를 직접 지원합니다."
+        },
+        {
+          "id": "overrides",
+          "question": "개별 이미지마다 서로 다른 압축 설정을 지정할 수 있나요?",
+          "answer": "네. 각 이미지 카드에서 전역 품질, 대상 형식 및 치수를 독립적으로 재정의할 수 있습니다."
+        }
+      ]
+    },
+    "passport-photo": {
+      "name": "여권 및 증명사진 크기 조정기",
+      "shortDescription": "여권 또는 관공서 양식용 사진을 브라우저에서 직접 자르고 크기를 조정하며 압축하세요.",
+      "hubDescription": "여권 및 증명사진을 브라우저에서 직접 자르고 규격에 맞게 편집.",
+      "description": "여권, 비자, 시험 원서, 도장 및 신분증 사진을 브라우저에서 바로 준비하세요. 34개 이상의 프리셋(인도 여권, UPSC/SSC/NEET, PAN, 도장 및 서명, 미국 여권 및 DV 그린카드 추첨, 영국, 솅겐, 캐나다, UAE, 인도네시아, 베트남/태국, 터키, 홍콩, 방글라데시, 파키스탄, 필리핀 등)과 비율 고정 자르기, 좌우 반전, 얼굴 정렬 가이드, 4×6 인쇄 시트, 300 DPI 메타데이터, 자동 용량 압축을 지원합니다.",
+      "about": "여권 및 증명사진 크기 조정기를 사용하면 서버에 아무것도 올리지 않고 몇 초 만에 규격에 맞는 사진을 만들 수 있습니다.\n\n34가지 국가·문서 프리셋(또는 사용자 지정 치수)에서 선택하고 타원 가이드에 얼굴을 맞춘 뒤 확대/축소, 반전, 회전을 조정하고 단일 디지털 파일 또는 정확한 픽셀과 300 DPI의 4×6인치 인쇄용 시트로 내보내세요.",
+      "features": [
+        "서버 업로드 없는 100% 로컬 브라우저 처리",
+        "34개 내장 프리셋: 인도(여권, OCI, PAN, UPSC/SSC/NEET, 도장, 서명), 미국(여권 및 DV 그린카드), 영국, 솅겐, 캐나다, UAE, 인도네시아, 베트남, 홍콩, 터키, 파키스탄, 방글라데시, 필리핀, 나이지리아, 남아공 등",
+        "mm, cm, 인치, 픽셀 단위 사용자 지정 치수, 빠른 DPI 프리셋(72, 150, 300, 600) 및 사용자 지정 최대 KB",
+        "얼굴 정렬 타원 가이드, 좌우 미러 반전, 90° 회전, 저해상도 흐림 경고가 있는 비율 잠금 자르기 상자",
+        "단일 디지털 사진 다운로드 외 내장 4×6인치 다중 사진 인쇄 시트 생성기",
+        "엄격한 포털 파일 크기 제한을 맞추기 위한 자동 JPEG 압축 루프",
+        "내보낸 JPG 및 PNG 파일에 정확한 DPI 메타데이터(JFIF 및 pHYs) 삽입"
+      ],
+      "howTo": [
+        "인물 사진(JPG, PNG, WebP 또는 브라우저 지원 HEIC)을 업로드하세요.",
+        "국가/문서 프리셋을 검색하거나 선택하고, 필요시 사용자 지정 치수를 설정하세요.",
+        "타원 가이드를 이용해 확대/축소, 회전 또는 좌우 반전으로 피사체를 맞추세요.",
+        "다음을 클릭하고 단일 디지털 파일 또는 4×6 인쇄 시트를 다운로드하세요."
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "내 여권 사진이 서버로 업로드되나요?",
+          "answer": "아니요. 불러오기, 자르기, 크기 조정, 4×6 시트 배치, DPI 삽입 및 압축의 모든 단계가 브라우저에서 로컬 실행됩니다. 사진은 기기를 떠나지 않습니다."
+        },
+        {
+          "id": "presets",
+          "question": "어떤 여권, 비자 및 양식 크기가 포함되어 있나요?",
+          "answer": "인도(여권 35×35mm, OCI 2×2in, PAN 25×35mm, UPSC/SSC/NEET 35×45mm, 도장 20×25mm, 서명 50×20mm), 미국(여권 2×2in 및 DV 그린카드 600×600px), 영국, 솅겐, 캐나다, UAE, 싱가포르, 말레이시아, 인도네시아, 베트남/태국, 필리핀, 홍콩, 중국, 일본, 독일, 프랑스, 아일랜드, 한국, 사우디아라비아, 터키, 파키스탄, 방글라데시, 뉴질랜드, 브라질, 나이지리아, 남아공, 표준 ID, 사용자 지정 크기 등 34가지 프리셋이 포함됩니다."
+        },
+        {
+          "id": "filesize",
+          "question": "최대 파일 크기 제한은 어떻게 작동하나요?",
+          "answer": "JPG로 내보낼 때 도구가 가능한 한 많은 디테일을 유지하면서 목표 KB 제한 이하로 유지되도록 JPEG 품질을 자동으로 조정합니다."
+        },
+        {
+          "id": "dpi",
+          "question": "300 DPI 메타데이터가 파일에 기록되나요?",
+          "answer": "네. 내보낸 JPG 파일에는 JFIF DPI 헤더가, PNG 파일에는 선택한 DPI와 일치하는 pHYs 해상도 청크가 포함됩니다."
+        }
+      ]
+    },
+    "pdf-merge": {
+      "name": "PDF 병합",
+      "shortDescription": "최대 20개의 PDF 파일을 원하는 순서대로 합치세요.",
+      "hubDescription": "최대 20개의 PDF 파일을 원하는 순서대로 합치세요.",
+      "description": "브라우저에서 직접 원하는 순서대로 최대 20개 PDF 파일 병합.",
+      "features": [],
+      "howTo": [],
+      "faqs": []
+    },
+    "photo-metadata": {
+      "name": "사진 메타데이터 뷰어 및 제거기",
+      "shortDescription": "사진에 숨겨진 카메라, 날짜, GPS 위치 데이터를 확인하고 브라우저에서 손실 없이 제거하세요.",
+      "hubDescription": "사진의 숨겨진 EXIF와 GPS 메타데이터를 확인하고 로컬로 제거.",
+      "description": "브라우저에서 JPEG, PNG, APNG, WebP, GIF, BMP, SVG, TIFF, AVIF, HEIC, JXL, ICO 및 Camera RAW 사진의 카메라, 노출, 날짜, 소프트웨어 및 GPS 위치 메타데이터를 검사하고 무손실로 제거하세요.",
+      "about": "사진 메타데이터 뷰어 및 제거기는 JPEG, PNG, APNG, WebP, GIF, BMP, SVG, TIFF, AVIF, HEIC, JPEG XL, ICO, Camera RAW 파일 내부의 숨겨진 EXIF, XMP, IPTC 및 주석 데이터를 확인하고 픽셀을 재인코딩하지 않고 깔끔하게 지워줍니다.\n\n모든 작업은 브라우저에서 100% 로컬로 실행됩니다. 원본 파일은 업로드되거나 수정되지 않으며 정리된 다운로드 파일은 숨겨진 메타데이터가 남지 않았는지 자동으로 재검증됩니다.",
+      "features": [
+        "JPEG, PNG, APNG, WebP, GIF, BMP, SVG, TIFF, AVIF, HEIC, JXL, ICO 및 Camera RAW(DNG, CR2, CR3, NEF, ARW, RAF, ORF, RW2, PEF, SRW) 각 100 MB까지 드래그 앤 드롭 및 다중 파일 업로드",
+        "알기 쉬운 메타데이터 분류: 카메라 및 기기, 노출, 날짜 및 시간, 이미지 정보, 위치, 소프트웨어 및 기타",
+        "위도, 경도, 고도, 경고 알림 및 OpenStreetMap 링크가 포함된 자동 GPS 위치 감지",
+        "원시 EXIF, XMP, IPTC 및 청크 세부 정보를 검사할 수 있는 검색 가능한 전체 기술 태그 표",
+        "이미지 픽셀 재인코딩 없는 무손실 메타데이터 세그먼트 제거 (RAW용 깔끔한 JPEG 미리보기 내보내기 옵션 포함)",
+        "\"모든 메타데이터 제거\" 또는 \"위치 정보만 제거\" 선택 가능",
+        "ICC 색상 프로필 및 방향 유지 옵션",
+        "단일 파일 또는 일괄 ZIP 다운로드 전 자동 정리 후 검증"
+      ],
+      "howTo": [
+        "사진(JPEG, PNG, WebP, GIF, SVG, TIFF, AVIF, HEIC, RAW 등)을 끌어다 놓거나 파일 선택을 클릭하세요.",
+        "알기 쉬운 요약, 위치 경고 또는 검색 가능한 전체 태그 표를 확인하세요.",
+        "\"모든 메타데이터 제거\" 또는 \"위치 정보만 제거\"를 선택하고 색상 프로필 및 방향 유지 여부를 고르세요.",
+        "메타데이터 제거를 클릭해 검증된 깨끗한 사진 또는 ZIP 아카이브를 다운로드하세요."
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "내 사진이 서버로 업로드되나요?",
+          "answer": "아니요. 모든 메타데이터 검사, 세그먼트 제거, 검증 및 ZIP 패키징은 브라우저에서 100% 로컬로 처리됩니다. 기기 밖으로 아무것도 나가지 않습니다."
+        },
+        {
+          "id": "lossless",
+          "question": "메타데이터를 제거하면 이미지 화질이 떨어지나요?",
+          "answer": "아니요. 기본적으로 이미지 픽셀을 디코딩하거나 재인코딩하지 않고 바이너리 수준에서 메타데이터 세그먼트, 청크, 박스 및 태그만 직접 제거합니다."
+        },
+        {
+          "id": "verification",
+          "question": "메타데이터가 정말 사라졌는지 어떻게 알 수 있나요?",
+          "answer": "각 파일을 정리한 후 도구가 다운로드 전 출력 파일을 처음부터 자동으로 다시 읽어 EXIF, XMP, IPTC 또는 GPS 태그가 전혀 남지 않았는지 확인합니다."
+        },
+        {
+          "id": "formats",
+          "question": "어떤 이미지 형식과 파일 크기를 지원하나요?",
+          "answer": "파일당 최대 100 MB의 JPEG, PNG, APNG, WebP, GIF, BMP, SVG, TIFF, AVIF, HEIC/HEIF, JPEG XL(JXL), ICO/CUR 및 Camera RAW(DNG, CR2, CR3, NEF, ARW, RAF, ORF, RW2, PEF, SRW)를 지원합니다."
+        }
+      ]
+    },
+    "pdf-split": {
+      "name": "PDF 분할",
+      "shortDescription": "페이지 범위를 추출하거나 N페이지마다 분할하거나 각 페이지를 개별 저장하세요.",
+      "hubDescription": "페이지 범위를 추출하거나 개별 PDF 페이지를 깔끔하게 저장.",
+      "description": "페이지 범위 추출, N페이지 단위 분할 또는 개별 페이지 저장을 브라우저에서 직접 수행하세요.",
+      "features": [],
+      "howTo": [],
+      "faqs": []
+    },
+    "audio-trimmer": {
+      "name": "오디오 트리머",
+      "shortDescription": "대화형 파형에서 오디오 클립을 자르고 브라우저에서 로컬로 내보내세요.",
+      "hubDescription": "대화형 파형에서 오디오 클립 자르기 및 로컬 내보내기.",
+      "description": "서버 업로드 없이 대화형 파형 핸들을 이용해 브라우저에서 직접 MP3, WAV, OGG (Vorbis), M4A, AAC, FLAC, AIFF, Opus 오디오 파일을 자르세요.",
+      "about": "오디오 트리머를 사용하면 오디오 트랙을 업로드해 파형을 확인하고 밀리초 단위로 시작·종료 핸들을 드래그하며 선택 영역을 미리 듣고 깔끔하게 내보낼 수 있습니다.\n\n모든 디코딩, 자르기, 인코딩은 FFmpeg WebAssembly를 통해 브라우저에서 100% 로컬로 실행됩니다.",
+      "features": [
+        "최대 100 MB의 MP3, WAV, OGG, M4A, AAC, FLAC, AIFF, Opus 드래그 앤 드롭 및 파일 선택 업로드",
+        "wavesurfer.js 기반 대화형 파형 시각화",
+        "mm:ss.ms 타임스탬프 입력란과 동기화된 드래그 가능한 시작 및 종료 자르기 핸들",
+        "종료 핸들에서 정확히 정지하는 선택 구간 미리듣기 재생",
+        "서버 업로드 없는 ffmpeg.wasm 기반 100% 클라이언트 측 처리"
+      ],
+      "howTo": [
+        "시작 페이지에서 클립 자르기를 선택하세요.",
+        "오디오 파일을 놓거나 기기에서 파일을 선택하세요.",
+        "파형에서 시작·종료 핸들을 드래그하거나 정확한 mm:ss.ms 시간을 입력하세요.",
+        "자르기 및 내보내기를 클릭해 잘린 클립(<original>_trimmed.<ext>)을 다운로드하세요."
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "내 오디오가 서버로 업로드되나요?",
+          "answer": "아니요. 자르기와 인코딩은 FFmpeg WebAssembly를 사용해 브라우저에서 직접 실행됩니다."
+        },
+        {
+          "id": "formats",
+          "question": "어떤 입력 및 출력 형식이 지원되나요?",
+          "answer": "최대 100 MB의 MP3, WAV, OGG (Vorbis), M4A, AAC, FLAC, AIFF 및 Opus를 지원합니다."
+        }
+      ]
+    },
+    "pdf-compress": {
+      "name": "PDF 압축",
+      "shortDescription": "압축 수준을 선택하고 압축 전후 크기를 비교하세요.",
+      "hubDescription": "압축 전후 비교와 함께 PDF 파일 크기를 깔끔하게 줄이세요.",
+      "description": "압축 수준을 선택하고 브라우저에서 직접 전후 크기를 확인하세요.",
+      "features": [],
+      "howTo": [],
+      "faqs": []
+    },
+    "audio-converter": {
+      "name": "오디오 변환기",
+      "shortDescription": "브라우저에서 MP3, OGG (Vorbis), Opus, M4A, WAV, FLAC, AIFF 간 오디오를 프라이빗하게 변환하세요.",
+      "hubDescription": "MP3, OGG, Opus, M4A, WAV, FLAC, AIFF 간 오디오 변환.",
+      "description": "서버 업로드 없이 브라우저에서 직접 MP3, WAV, OGG (Vorbis), Opus, M4A, AAC, FLAC, AIFF 오디오 파일을 변환하세요.",
+      "about": "오디오 변환기는 인기 있는 손실 및 무손실 형식 간 오디오 파일을 브라우저에서 직접 변환합니다.\n\nMP3, OGG (Vorbis), Opus, M4A (AAC)에는 128/192/320 kbps 비트레이트를 선택하고, WAV, FLAC, AIFF, M4A (ALAC)에는 16/24비트 심도와 44.1/48 kHz 샘플레이트를 구성하세요. 모든 처리는 FFmpeg WebAssembly로 로컬 실행됩니다.",
+      "features": [
+        "최대 100 MB의 MP3, WAV, OGG, M4A, AAC, FLAC, AIFF, Opus 드래그 앤 드롭 및 파일 선택 업로드",
+        "128 / 192 / 320 kbps 옵션으로 MP3, OGG (Vorbis), Opus, M4A (AAC) 손실 내보내기",
+        "16/24-bit 및 44.1/48 kHz 옵션으로 WAV, FLAC, AIFF, M4A (ALAC) 무손실 내보내기",
+        "서버 업로드 없는 ffmpeg.wasm 기반 100% 클라이언트 측 처리"
+      ],
+      "howTo": [
+        "시작 페이지에서 오디오를 선택하세요.",
+        "오디오 파일을 업로드하세요 (최대 100 MB).",
+        "원하는 출력 형식과 품질 설정을 선택한 다음 변환을 클릭하세요.",
+        "변환된 파일(<original>_converted.<ext>)을 다운로드하세요."
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "내 오디오가 서버로 업로드되나요?",
+          "answer": "아니요. 오디오 변환은 FFmpeg WebAssembly를 사용하여 브라우저에서 100% 로컬로 실행됩니다."
+        },
+        {
+          "id": "formats",
+          "question": "어떤 출력 형식이 지원되나요?",
+          "answer": "MP3, OGG (Vorbis), Opus, M4A (AAC), WAV, FLAC, AIFF 및 M4A (ALAC)를 지원합니다."
+        }
+      ]
+    },
+    "color-studio/color-picker": {
+      "name": "색상 선택기",
+      "shortDescription": "색상을 고르고 밝기와 투명도를 조절하세요.",
+      "hubDescription": "색상을 고르고 밝기와 투명도를 조절하세요."
+    },
+    "color-studio/image-extractor": {
+      "name": "이미지 색상 추출기",
+      "shortDescription": "이미지를 업로드해 주요 색상을 추출하세요.",
+      "hubDescription": "이미지를 업로드해 주요 색상을 추출하세요."
+    },
+    "color-studio/gradient-generator": {
+      "name": "그라데이션 생성기",
+      "shortDescription": "선형, 방사형, 원뿔형 CSS 그라데이션을 만드세요.",
+      "hubDescription": "선형, 방사형, 원뿔형 CSS 그라데이션을 만드세요."
+    },
+    "color-studio/contrast-checker": {
+      "name": "대비 검사기",
+      "shortDescription": "색상 대비를 확인하고 WCAG 접근성 준수 여부를 평가하세요.",
+      "hubDescription": "색상 대비를 확인하고 WCAG 접근성 준수 여부를 평가하세요."
+    },
+    "color-studio/palette-generator": {
+      "name": "팔레트 생성기",
+      "shortDescription": "색상환 조화 규칙을 사용하여 색상 팔레트를 생성하세요.",
+      "hubDescription": "색상환 조화 규칙을 사용하여 색상 팔레트를 생성하세요."
+    },
+    "color-studio/vision-simulator": {
+      "name": "색각 시뮬레이터",
+      "shortDescription": "이미지와 팔레트에서 색각 이상을 시뮬레이션하세요.",
+      "hubDescription": "이미지와 팔레트에서 색각 이상을 시뮬레이션하세요."
+    },
+    "device-studio/webcam": {
+      "name": "웹캠 테스트",
+      "shortDescription": "카메라 영상, 해상도 및 조명을 확인하세요.",
+      "hubDescription": "카메라 영상, 해상도 및 조명을 확인하세요."
+    },
+    "device-studio/microphone": {
+      "name": "마이크 테스트",
+      "shortDescription": "마이크 입력 레벨과 음성 선명도를 테스트하세요.",
+      "hubDescription": "마이크 입력 레벨과 음성 선명도를 테스트하세요."
+    },
+    "device-studio/speaker": {
+      "name": "스피커 및 오디오",
+      "shortDescription": "좌우 스테레오 사운드와 볼륨을 테스트하세요.",
+      "hubDescription": "좌우 스테레오 사운드와 볼륨을 테스트하세요."
+    },
+    "device-studio/speed": {
+      "name": "인터넷 속도",
+      "shortDescription": "다운로드 속도, 업로드 속도 및 핑을 측정하세요.",
+      "hubDescription": "다운로드 속도, 업로드 속도 및 핑을 측정하세요."
+    },
+    "device-studio/ip": {
+      "name": "공인 IP 조회",
+      "shortDescription": "공인 IP 주소, 인터넷 공급자 및 위치를 확인하세요.",
+      "hubDescription": "공인 IP 주소, 인터넷 공급자 및 위치를 확인하세요."
+    },
+    "device-studio/screen": {
+      "name": "화면 공유",
+      "shortDescription": "화면, 창 또는 브라우저 탭 공유를 테스트하세요.",
+      "hubDescription": "화면, 창 또는 브라우저 탭 공유를 테스트하세요."
+    },
+    "url-shortener/links": {
+      "name": "내 링크",
+      "shortDescription": "단축한 URL을 보고 관리하세요.",
+      "hubDescription": "단축한 URL을 보고 관리하세요."
+    }
+  }
+}

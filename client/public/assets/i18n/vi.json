@@ -1,0 +1,2438 @@
+{
+  "shell": {
+    "nav": {
+      "tool": "Công cụ",
+      "about": "Giới thiệu",
+      "howToUse": "Cách dùng",
+      "faq": "FAQ",
+      "related": "Liên quan",
+      "signIn": "Đăng nhập",
+      "menu": "Menu",
+      "toolsSuffix": "Công cụ"
+    },
+    "drawer": {
+      "saveTool": "Lưu công cụ",
+      "saved": "Đã lưu",
+      "savedOnDevice": "Đã lưu trên thiết bị này",
+      "manage": "Quản lý ({{count}})",
+      "savedToolsTitle": "Công cụ đã lưu",
+      "savedToolsDesc": "Công cụ đã đánh dấu trên thiết bị này",
+      "shareTitle": "Chia sẻ",
+      "shareDesc": "Sao chép liên kết, mã QR hoặc chia sẻ trang",
+      "languagesTitle": "Ngôn ngữ",
+      "languagesDesc": "Đổi ngôn ngữ trang này",
+      "feedbackTitle": "Phản hồi",
+      "feedbackDescTool": "Phản hồi nhanh từng bước",
+      "feedbackDescApp": "Phản hồi nhanh về Acklet",
+      "getHelpTitle": "Trợ giúp",
+      "getHelpDesc": "Phím tắt, quyền riêng tư & hỗ trợ",
+      "allToolsTitle": "Tất cả công cụ",
+      "allToolsDesc": "Xem toàn bộ danh mục Acklet",
+      "openCue": "Mở",
+      "back": "Quay lại",
+      "active": "Đang bật",
+      "quickJump": "Truy cập nhanh",
+      "moreTools": "Thêm công cụ",
+      "openPortal": "Mở Acklet",
+      "savedEmptyTitle": "Chưa có công cụ nào được lưu",
+      "savedEmptyCopy": "Đánh dấu công cụ để mở nhanh từ menu này.",
+      "savedToggleRemove": "Xóa khỏi danh sách đã lưu",
+      "savedToggleAdd": "Lưu công cụ hiện tại",
+      "shortcutClose": "Đóng menu",
+      "ackletToolsFallback": "Công cụ Acklet"
+    },
+    "share": {
+      "title": "Chia sẻ công cụ này",
+      "subtitle": "Sao chép liên kết trực tiếp, chia sẻ qua thiết bị hoặc quét mã QR.",
+      "currentLinkLabel": "Liên kết trang hiện tại",
+      "copyLink": "Sao chép liên kết",
+      "copiedConfirm": "Đã sao chép!",
+      "nativeShare": "Chia sẻ qua thiết bị",
+      "qrTitle": "Quét mã QR",
+      "qrSubtitle": "Mở liên kết này trên điện thoại hoặc máy tính bảng.",
+      "qrGenerating": "Đang tạo QR...",
+      "copiedShort": "Đã sao chép"
+    },
+    "helpful": {
+      "prompt": "Công cụ này có hữu ích không?",
+      "yes": "Có",
+      "no": "Không",
+      "thanks": "Cảm ơn phản hồi của bạn",
+      "tellUsMore": "Cho chúng tôi biết thêm",
+      "yesAria": "Có, công cụ hữu ích",
+      "noAria": "Không, công cụ chưa hữu ích"
+    },
+    "toast": {
+      "prompt": "Công cụ có hoạt động tốt không?",
+      "yes": "Có",
+      "no": "Không",
+      "thanks": "Cảm ơn phản hồi của bạn",
+      "yesAria": "Có, hoạt động tốt",
+      "noAria": "Không, tôi gặp sự cố",
+      "dismissAria": "Đóng lời nhắc",
+      "closeAria": "Đóng thông báo"
+    },
+    "errorReport": {
+      "label": "Báo cáo sự cố"
+    },
+    "feedback": {
+      "toolFeedbackSubtitle": "Phản hồi công cụ",
+      "platformFeedbackSubtitle": "Phản hồi nền tảng",
+      "stepProgress": "Câu {{current}} / khoảng {{total}}",
+      "reviewProgress": "Xem lại & gửi",
+      "back": "Quay lại",
+      "continue": "Tiếp tục",
+      "skip": "Bỏ qua",
+      "submit": "Gửi phản hồi",
+      "submitting": "Đang gửi...",
+      "retry": "Thử lại",
+      "cancel": "Hủy",
+      "close": "Đóng",
+      "edit": "Sửa",
+      "startFresh": "Làm lại",
+      "resumedNote": "Đã khôi phục từ câu trả lời đã lưu.",
+      "anonymousNote": "Phản hồi hoàn toàn ẩn danh trừ khi bạn nhập email.",
+      "privacyNotice": "Chúng tôi lưu tin nhắn để cải thiện Acklet. Không nhập thông tin cá nhân.",
+      "emailLabel": "Email (tùy chọn)",
+      "emailPlaceholder": "ban@vidu.vn",
+      "emailHelper": "Chỉ điền nếu bạn muốn nhận phản hồi.",
+      "charsCount": "{{count}} / {{max}}",
+      "q_rating": "Bạn đánh giá trải nghiệm thế nào?",
+      "q_ratingHint": "Chọn số sao để tiếp tục hoặc Bỏ qua.",
+      "q_wrong": "Có vấn đề gì xảy ra?",
+      "q_liked": "Bạn thích điểm nào nhất?",
+      "q_topic": "Bạn muốn chia sẻ phản hồi nào?",
+      "q_bug_action": "Bạn đang thao tác gì khi sự cố xảy ra?",
+      "q_bug_actionPlaceholder": "Ví dụ: làm mới hộp thư hoặc sao chép mã...",
+      "q_bug_env": "Bạn dùng trình duyệt hay thiết bị nào?",
+      "q_feature_idea": "Tính năng nào sẽ giúp ích cho bạn?",
+      "q_feature_ideaPlaceholder": "Mô tả điều bạn muốn công cụ thực hiện...",
+      "q_details": "Còn gì muốn bổ sung không? (Tùy chọn)",
+      "q_detailsPlaceholderTool": "Bạn đang cố gắng làm gì?",
+      "q_detailsPlaceholderApp": "Hãy cho chúng tôi biết suy nghĩ về Acklet.",
+      "q_evidence": "Bạn có ảnh chụp màn hình hoặc tệp minh họa lỗi không? (Tùy chọn)",
+      "chooseFile": "Chọn tệp",
+      "uploadFile": "Tải tệp đính kèm",
+      "uploadingFile": "Đang tải lên...",
+      "evidenceUploaded": "Đã tải lên và sẵn sàng gửi cùng phản hồi.",
+      "evidencePending": "Đã chọn trên máy — bấm Tải tệp đính kèm hoặc Bỏ qua.",
+      "removeFile": "Xóa tệp",
+      "evidenceInvalidType": "Định dạng không hỗ trợ. Chọn PNG, JPG, WEBP hoặc PDF.",
+      "evidenceTooLarge": "Tệp quá lớn. Giới hạn tối đa là 5 MB.",
+      "evidenceUploadFailed": "Không thể tải tệp lên. Bạn có thể thử lại hoặc bỏ qua.",
+      "q_email": "Bạn có muốn nhận phản hồi lại không? (Tùy chọn)",
+      "q_review": "Kiểm tra lại câu trả lời",
+      "q_reviewEmpty": "Chưa thêm chi tiết — bạn có thể quay lại hoặc gửi ngay.",
+      "thankYouTitle": "Cảm ơn bạn!",
+      "thankYouBody": "Phản hồi của bạn đã được gửi.",
+      "summaryRating": "Đánh giá",
+      "summaryFocus": "Chủ đề",
+      "summaryQuestionsAnswered": "Số câu đã trả lời",
+      "summaryEvidence": "Đính kèm",
+      "yesValue": "Có",
+      "noValue": "Không",
+      "starsLabel": "{{count}} trên 5 sao",
+      "microRatingHigh": "Rất vui vì công cụ hoạt động tốt.",
+      "microRatingLow": "Cảm ơn bạn đã báo — hãy cùng làm rõ lỗi.",
+      "microRatingMid": "Đã ghi nhận — một mô tả ngắn sẽ rất hữu ích.",
+      "microWrong": "Cảm ơn — điều này giúp chúng tôi ưu tiên khắc phục.",
+      "microLiked": "Cảm ơn bạn! Chỉ còn một vài bước nữa.",
+      "microSaved": "Đã lưu. Sắp hoàn tất.",
+      "validationRatingOrSkip": "Vui lòng chọn số sao hoặc Bỏ qua.",
+      "validationChoice": "Vui lòng chọn một mục hoặc Bỏ qua.",
+      "validationEmail": "Vui lòng nhập email hợp lệ hoặc để trống.",
+      "submitFailed": "Chưa thể gửi lúc này. Câu trả lời được giữ lại để thử lại.",
+      "rateLimited": "Bạn vừa gửi quá nhiều phản hồi. Vui lòng thử lại sau.",
+      "opt_slow": "Chậm",
+      "opt_confusing": "Khó hiểu",
+      "opt_bug": "Lỗi (Bug)",
+      "opt_missingFeature": "Thiếu tính năng",
+      "opt_other": "Khác",
+      "opt_fastSimple": "Nhanh & đơn giản",
+      "opt_cleanDesign": "Giao diện gọn",
+      "opt_accurate": "Kết quả chính xác",
+      "opt_privacyFirst": "Ưu tiên riêng tư",
+      "opt_worksWell": "Hoạt động tốt",
+      "opt_bugOrError": "Lỗi hoặc sự cố",
+      "opt_featureRequest": "Yêu cầu tính năng",
+      "opt_unclear": "Hướng dẫn chưa rõ",
+      "opt_somethingWorksWell": "Hoạt động ổn định",
+      "opt_somethingNotWorking": "Có lỗi không hoạt động",
+      "opt_suggestionAcklet": "Đề xuất cho Acklet",
+      "env_chromeDesktop": "Chrome (Máy tính)",
+      "env_safari": "Safari (Mac / iPhone)",
+      "env_firefox": "Firefox",
+      "env_mobileAndroid": "Trình duyệt Android",
+      "env_other": "Trình duyệt / thiết bị khác"
+    },
+    "topbar": {
+      "hubLabel": "Trung tâm công cụ Acklet",
+      "sectionsAria": "Các phần công cụ",
+      "parentToolAria": "Công cụ chính: {{name}}",
+      "subToolAria": "Công cụ phụ hiện tại: {{name}}",
+      "signInTitle": "Đăng nhập hoặc tham gia Acklet",
+      "getStarted": "Bắt đầu"
+    },
+    "theme": {
+      "switchToLight": "Chuyển sang giao diện sáng",
+      "switchToDark": "Chuyển sang giao diện tối",
+      "toggleTitle": "Đổi giao diện"
+    },
+    "profile": {
+      "accountMenuAria": "Menu tài khoản cho {{name}}",
+      "profileInfo": "Thông tin hồ sơ",
+      "savedTools": "Công cụ đã lưu",
+      "signOut": "Đăng xuất",
+      "signingOut": "Đang đăng xuất…",
+      "closeProfileAria": "Đóng thông tin hồ sơ",
+      "dismissNoticeAria": "Đóng thông báo đăng nhập",
+      "nameLabel": "Tên",
+      "emailLabel": "Email",
+      "providerLabel": "Nhà cung cấp đăng nhập",
+      "createdLabel": "Ngày tạo tài khoản",
+      "closeBtn": "Đóng",
+      "accountFallback": "Tài khoản"
+    },
+    "categories": {
+      "all": "Tất cả",
+      "design": "Thiết kế",
+      "developer": "Nhà phát triển",
+      "diagnostics": "Chẩn đoán",
+      "favorites": "Yêu thích",
+      "recent": "Gần đây",
+      "security": "Bảo mật",
+      "studios": "Studio",
+      "utilities": "Tiện ích",
+      "documents": "Tài liệu",
+      "converters": "Trình chuyển đổi",
+      "formatters": "Trình định dạng",
+      "media": "Đa phương tiện",
+      "images": "Hình ảnh",
+      "linksWeb": "Liên kết/Web",
+      "actions": "Hành động",
+      "navigation": "Điều hướng",
+      "operations": "Thao tác"
+    },
+    "hub": {
+      "chooseMatchingTask": "Chọn tác vụ phù hợp:",
+      "clearSearch": "Xóa tìm kiếm",
+      "directTask": "Tác vụ trực tiếp:",
+      "emptyCategoryDesc": "Không có công cụ nào khả dụng trong danh mục này.",
+      "emptyFavDesc": "Nhấn vào biểu tượng ngôi sao trên công cụ bất kỳ để lưu tại đây giúp truy cập nhanh.",
+      "emptyFavTitle": "Chưa có mục yêu thích nào",
+      "emptyRecentDesc": "Các công cụ bạn mở sẽ hiển thị tại đây.",
+      "emptyRecentTitle": "Chưa có công cụ gần đây",
+      "emptySearchQueryDesc": "Không có công cụ nào khớp với \"{{query}}\". Hãy thử từ khóa tìm kiếm khác.",
+      "emptySearchTitle": "Không tìm thấy công cụ nào",
+      "filterToolsAria": "Lọc công cụ",
+      "heading": "Công cụ",
+      "matchingOperationsAria": "Thao tác phù hợp",
+      "removeFavoriteAria": "Xóa {{name}} khỏi mục yêu thích",
+      "searchAria": "Tìm kiếm công cụ và thao tác",
+      "searchPlaceholder": "Tìm kiếm công cụ",
+      "subheading": "Các công cụ đơn giản, riêng tư cho công việc hằng ngày. Không cần đăng ký.",
+      "toggleFavoriteTitle": "Bật/tắt yêu thích",
+      "openTool": "Mở công cụ →",
+      "addFavoriteAria": "Thêm {{name}} vào mục yêu thích",
+      "toolCountWord_one": "công cụ",
+      "toolCountWord_other": "công cụ"
+    },
+    "a11y": {
+      "skipToContent": "Chuyển đến nội dung",
+      "edgeHintPrefix": "Di chuột vào cạnh hoặc nhấn",
+      "edgeHintSuffix": "để xem công cụ",
+      "dismissHint": "Ẩn gợi ý",
+      "goToTool": "Đi tới {{name}}"
+    },
+    "toolHeader": {
+      "aboutAria": "Giới thiệu công cụ này",
+      "actionsAria": "Hành động công cụ",
+      "copyLinkAria": "Sao chép liên kết tới công cụ",
+      "linkCopiedAria": "Đã sao chép liên kết vào bảng nhớ tạm",
+      "savedFavTitle": "Đã lưu vào Yêu thích",
+      "saveFavTitle": "Lưu công cụ vào yêu thích",
+      "shareTitle": "Chia sẻ công cụ"
+    },
+    "aboutCard": {
+      "readMore": "Đọc thêm",
+      "readMoreAria": "Đọc tài liệu đầy đủ và Câu hỏi thường gặp"
+    },
+    "details": {
+      "aria": "Thông số kỹ thuật và chi tiết công cụ",
+      "title": "Chi tiết",
+      "category": "Danh mục",
+      "price": "Giá",
+      "free": "Miễn phí",
+      "platform": "Nền tảng",
+      "webBrowser": "Trình duyệt web",
+      "signUp": "Đăng ký",
+      "notRequired": "Không bắt buộc"
+    },
+    "footer": {
+      "animatedIconsBy": "Biểu tượng động bởi",
+      "by": "bởi",
+      "iconsBy": "Biểu tượng bởi",
+      "privacy": "Quyền riêng tư",
+      "terms": "Điều khoản",
+      "contact": "Liên hệ",
+      "feedback": "Phản hồi"
+    },
+    "sidebar": {
+      "browseAllTools": "Duyệt tất cả công cụ",
+      "categoriesHeading": "Danh mục",
+      "directoryAria": "Thư mục điều hướng công cụ",
+      "filterPlaceholder": "Tìm kiếm công cụ...",
+      "helpTooltip": "Trợ giúp & Hỗ trợ",
+      "mobileMenuAria": "Menu điều hướng",
+      "searchTools": "Tìm kiếm công cụ",
+      "toolsNavAria": "Điều hướng công cụ",
+      "viewAll": "Xem tất cả",
+      "toolsFound_one": "Tìm thấy {{count}} công cụ",
+      "toolsFound_other": "Tìm thấy {{count}} công cụ"
+    },
+    "settings": {
+      "title": "Cài đặt",
+      "closeAria": "Đóng cài đặt",
+      "done": "Xong",
+      "themeLabel": "Giao diện",
+      "themeLight": "Sáng",
+      "themeDark": "Tối",
+      "themeSystem": "Hệ thống",
+      "reduceMotion": "Giảm chuyển động",
+      "reduceTransparency": "Giảm độ trong suốt"
+    },
+    "navbar": {
+      "exploreMore": "Khám phá thêm",
+      "exploreMoreAria": "Khám phá thêm công cụ",
+      "exploreToolsTitle": "Khám phá tất cả công cụ",
+      "openDrawerAria": "Mở ngăn điều hướng công cụ",
+      "optionsAria": "Tùy chọn công cụ (Chia sẻ, Giao diện, Trang chủ)",
+      "shareTool": "Chia sẻ công cụ"
+    },
+    "exploreDrawer": {
+      "title": "Khám phá tất cả công cụ",
+      "closeAria": "Đóng ngăn khám phá",
+      "searchPlaceholder": "Tìm công cụ theo tên, danh mục, tính năng...",
+      "currentBadge": "Hiện tại",
+      "emptyResults": "Không tìm thấy công cụ phù hợp cho \"{{query}}\"",
+      "viewAllOnHub": "Xem tất cả công cụ tại Trung tâm →"
+    },
+    "commandPalette": {
+      "ariaLabel": "Bảng lệnh",
+      "placeholder": "Tìm công cụ, tiện ích và hành động...",
+      "searchAria": "Tìm công cụ và hành động",
+      "emptyResults": "Không tìm thấy công cụ hoặc hành động cho \"{{query}}\"",
+      "shortcutNavigate": "Điều hướng",
+      "shortcutSelect": "Chọn",
+      "actionThemeTitle": "Đổi giao diện",
+      "actionThemeDesc": "Chuyển đổi giữa chế độ sáng và tối",
+      "actionSidebarTitle": "Bật/tắt thanh bên",
+      "actionSidebarDesc": "Mở rộng hoặc thu gọn thanh bên danh mục công cụ",
+      "navHubTitle": "Đi tới Trung tâm Công cụ",
+      "navHubDesc": "Duyệt tất cả tiện ích và trình bổ trợ hiện có",
+      "navPortalTitle": "Quay lại Cổng Acklet",
+      "navPortalDesc": "Mở cổng chính Acklet trong tab mới",
+      "resultsCount_one": "{{count}} kết quả",
+      "resultsCount_other": "{{count}} kết quả"
+    },
+    "workspace": {
+      "defaultTitle": "Tệp cần xử lý",
+      "configAria": "Cấu hình công cụ",
+      "filesQueueAria": "Hàng đợi tệp",
+      "addFiles": "Thêm tệp",
+      "addMoreTitle": "Thêm tệp vào lô xử lý",
+      "clear": "Xóa",
+      "clearAllTitle": "Xóa tất cả tệp",
+      "more": "Thêm",
+      "moreActions": "Hành động khác",
+      "selectAll": "Chọn tất cả",
+      "resetAll": "Đặt lại tất cả"
+    },
+    "fileCard": {
+      "clickToRename": "Nhấp để đổi tên tệp",
+      "failed": "Thất bại",
+      "options": "Tùy chọn",
+      "previewTitle": "Xem trước {{name}}",
+      "removeFile": "Xóa tệp",
+      "renameFile": "Đổi tên tệp",
+      "retry": "Thử lại",
+      "save": "Lưu"
+    },
+    "dropzone": {
+      "dropFilesAria": "Thả tệp",
+      "landHere": "Thả tại đây...",
+      "moreUploadOptions": "Thêm tùy chọn tải lên",
+      "moreSources": "Nguồn khác",
+      "fileSourceOptions": "Tùy chọn nguồn tệp",
+      "comingSoon": "Sắp ra mắt",
+      "privacyBadge": "Tệp được xử lý ngay trên trình duyệt của bạn",
+      "selectFiles": "Chọn tệp",
+      "dropPdfsOverlay": "Thả tệp PDF vào đây",
+      "popularConversions": "CHUYỂN ĐỔI PHỔ BIẾN",
+      "popularOptionsAria": "Tùy chọn phổ biến",
+      "thisDevice": "Thiết bị này",
+      "uploadFromDeviceAria": "Tải lên từ thiết bị này",
+      "chooseFromDevice": "Chọn tệp từ thiết bị này",
+      "clipboard": "Bảng nhớ tạm",
+      "importFromClipboard": "Nhập từ bảng nhớ tạm",
+      "importClipboardTooltip": "Nhập từ Acklet Bảng nhớ tạm hoặc bảng nhớ tạm thiết bị",
+      "dropPdfHeading": "Thả PDF vào đây",
+      "deviceSubtext": "Hoặc chọn một tệp từ thiết bị của bạn",
+      "selectPdf": "Chọn PDF",
+      "dropPdfAria": "Thả tệp PDF vào đây hoặc nhấn Enter để duyệt"
+    },
+    "cloud": {
+      "dropbox": "Dropbox",
+      "googleDrive": "Google Drive",
+      "microsoftOneDrive": "Microsoft OneDrive",
+      "oneDrive": "OneDrive",
+      "addFromDropboxAria": "Thêm từ Dropbox",
+      "addFromGoogleDriveAria": "Thêm từ Google Drive",
+      "addFromOneDriveAria": "Thêm từ Microsoft OneDrive",
+      "importFromDropbox": "Nhập tệp từ Dropbox",
+      "importFromGoogleDrive": "Nhập tệp từ Google Drive",
+      "importFromOneDrive": "Nhập tệp từ Microsoft OneDrive",
+      "importFromProvider": "Nhập từ {{provider}}",
+      "saveToProvider": "Lưu vào {{provider}}",
+      "exportDestination": "Đích xuất",
+      "selectFiles": "Chọn tệp",
+      "closePickerAria": "Đóng trình chọn {{provider}}",
+      "tryAgain": "Thử lại",
+      "oneDriveSetupTitle": "Yêu cầu thiết lập Microsoft OneDrive",
+      "oneDriveSetupCopy": "Tích hợp OneDrive được tách biệt và vẫn tắt cho đến khi ONEDRIVE_CLIENT_ID và ONEDRIVE_CLIENT_SECRET được cấu hình ở máy chủ.",
+      "connectDropboxTitle": "Kết nối Dropbox",
+      "connectDropboxCopy": "Đăng nhập bằng tài khoản Dropbox của bạn để nhập tệp hoặc lưu bản xuất trực tiếp.",
+      "dropboxSetupRequired": "Yêu cầu thiết lập Dropbox",
+      "connectOneDriveTitle": "Kết nối Microsoft OneDrive",
+      "connectOneDriveCopy": "Cấp quyền cho tài khoản Microsoft của bạn bằng quyền OneDrive tối thiểu cần thiết.",
+      "connectOneDriveBtn": "Kết nối OneDrive",
+      "connectGoogleTitle": "Kết nối Google Drive",
+      "connectGoogleCopy": "Cấp quyền cho tài khoản Google của bạn để mở Google Picker hoặc lưu bản xuất (chỉ quyền truy cập drive.file).",
+      "connectGoogleBtn": "Kết nối tài khoản Google",
+      "googleSetupRequired": "Yêu cầu thiết lập Google Drive",
+      "savedToProvider": "Đã lưu vào {{provider}}",
+      "openInProvider": "Mở trong {{provider}}",
+      "done": "Xong",
+      "chooseAccount": "Chọn tài khoản {{provider}}",
+      "addAccount": "+ Thêm tài khoản",
+      "expired": "Đã hết hạn",
+      "reconnectRequired": "Cần kết nối lại",
+      "reconnect": "Kết nối lại",
+      "reconnectDropbox": "Kết nối lại Dropbox",
+      "reconnectOneDrive": "Kết nối lại OneDrive",
+      "reconnectGoogle": "Kết nối lại Google",
+      "removeAccount": "Xóa {{email}}",
+      "importingSelected": "Đang nhập các tệp đã chọn...",
+      "openingGooglePicker": "Đang mở Google Picker...",
+      "savingTo": "Đang lưu vào:",
+      "switchAccount": "Đổi tài khoản",
+      "destinationFolder": "Thư mục đích",
+      "fileName": "Tên tệp",
+      "uploadingFilesNote": "Đang tải {{count}} tệp lên {{destination}}",
+      "backParentAria": "Quay lại thư mục cha",
+      "folderNavAria": "Điều hướng thư mục",
+      "searchFilesInAria": "Tìm tệp trong {{provider}}",
+      "searchPlaceholder": "Tìm kiếm {{provider}}...",
+      "filesAndFoldersAria": "Tệp và thư mục {{provider}}",
+      "loadingFiles": "Đang tải tệp từ {{provider}}...",
+      "noFilesMatch": "Không có tệp nào khớp với \"{{query}}\".",
+      "noMatchingFiles": "Không có tệp phù hợp trong thư mục này.",
+      "emptyFolder": "Thư mục này trống.",
+      "folder": "Thư mục",
+      "loadingMore": "Đang tải thêm...",
+      "loadMoreFiles": "Tải thêm tệp",
+      "accountStepHint": "Chọn tài khoản, thêm tài khoản mới hoặc xóa quyền truy cập hiện tại",
+      "selectMultipleFilesPrompt": "Chọn một hoặc nhiều tệp để nhập",
+      "selectSingleFilePrompt": "Chọn một tệp để nhập",
+      "destinationLabel": "Đích: {{destination}}",
+      "importing": "Đang nhập...",
+      "selectCount": "Chọn ({{count}})",
+      "select": "Chọn",
+      "saving": "Đang lưu...",
+      "saveHere": "Lưu tại đây",
+      "myDrive": "Drive của tôi",
+      "selectedAccountAnnounce": "Đã chọn tài khoản {{provider}} {{email}}",
+      "disconnectedAccountAnnounce": "Đã ngắt kết nối tài khoản {{provider}}",
+      "connectedAnnounce": "Đã kết nối với {{provider}}",
+      "filesSelectedPlural_one": "Đã chọn {{count}} tệp",
+      "filesSelectedPlural_other": "Đã chọn {{count}} tệp"
+    },
+    "clipboardPicker": {
+      "subtitle": "Chọn tệp phù hợp từ Bảng nhớ tạm Trực tuyến hoặc thiết bị của bạn",
+      "closeAria": "Đóng trình chọn bảng nhớ tạm",
+      "sourcesAria": "Nguồn bảng nhớ tạm",
+      "onlineTab": "Bảng nhớ tạm Trực tuyến",
+      "recentTab": "Dùng gần đây",
+      "deviceTab": "Bảng nhớ tạm Thiết bị",
+      "codePlaceholder": "Nhập ID Bảng nhớ tạm (vd. 7gkrr)",
+      "opening": "Đang mở...",
+      "pinRequiredPrefix": "Bảng nhớ tạm",
+      "pinRequiredSuffix": "yêu cầu mã PIN:",
+      "enterPinPlaceholder": "Nhập PIN",
+      "unlock": "Mở khóa",
+      "loadingFiles": "Đang tải tệp bảng nhớ tạm...",
+      "useCode": "Dùng #{{code}}",
+      "refresh": "Làm mới",
+      "noMatchingFilesTitle": "Không có tệp phù hợp trong #{{code}}",
+      "noMatchingFilesDesc": "Tải lên tệp được hỗ trợ trong Bảng nhớ tạm Trực tuyến hoặc mở ID khác ở trên.",
+      "enterCodeTitle": "Nhập ID Bảng nhớ tạm Trực tuyến để nhập tệp",
+      "enterCodeDesc": "Các tệp bảng nhớ tạm đang hoạt động của bạn tự động tải khi khả dụng.",
+      "noRecentTitle": "Không tìm thấy bảng nhớ tạm gần đây nào",
+      "noRecentDesc": "Mở hoặc tạo Bảng nhớ tạm Trực tuyến, hoặc nhập mã ở tab đầu tiên.",
+      "deviceBannerTitle": "Bảng nhớ tạm Hệ điều hành Thiết bị",
+      "deviceBannerDesc": "Đồng bộ mục hiện đang được sao chép trên thiết bị của bạn.",
+      "syncing": "Đang đồng bộ...",
+      "sync": "Đồng bộ",
+      "noDeviceItemsTitle": "Không có mục phù hợp trong bảng nhớ tạm thiết bị",
+      "noDeviceItemsDesc": "Sao chép tệp hoặc hình ảnh được hỗ trợ trên thiết bị của bạn, sau đó nhấp Đồng bộ.",
+      "notFound": "Không tìm thấy bảng nhớ tạm nào cho \"{{query}}\".",
+      "searchFailed": "Không thể tìm kiếm bảng nhớ tạm.",
+      "loadFailed": "Không thể tải bảng nhớ tạm.",
+      "downloadFailed": "Không thể tải xuống tệp bảng nhớ tạm.",
+      "importCount": "Nhập ({{count}})",
+      "selectedCount": "Đã chọn {{count}}",
+      "selectItemPrompt": "Chọn một mục để nhập",
+      "selectFilesPrompt": "Chọn tệp để nhập",
+      "itemsPlural_one": "{{count}} mục",
+      "itemsPlural_other": "{{count}} mục"
+    }
+  },
+  "aboutPanel": {
+    "overview": "Tổng quan",
+    "keyFeatures": "Tính năng chính",
+    "howToUse": "Cách dùng",
+    "howItWorks": "Cách Hoạt Động",
+    "howToSubtitle": "Làm theo các bước nhanh sau để bắt đầu ngay.",
+    "faqHeading": "Câu hỏi thường gặp",
+    "relatedTools": "Công cụ liên quan",
+    "relatedSubtitle": "Khám phá thêm công cụ phù hợp cho quy trình này.",
+    "aboutTool": "Giới thiệu {{name}}"
+  },
+  "tempEmail": {
+    "seo": {
+      "title": "Tạo Email Tạm Thời & Hộp Thư Dùng Một Lần | Acklet",
+      "description": "Tạo địa chỉ email tạm miễn phí. Nhận thư theo thời gian thực, tự động tách mã OTP và chặn thư rác."
+    },
+    "header": {
+      "regionAria": "Quản lý địa chỉ Email tạm thời",
+      "yourAddress": "Địa chỉ dùng một lần của bạn:",
+      "expiresIn": "Hết hạn sau {{duration}}",
+      "expired": "Hộp thư đã hết hạn",
+      "extend": "Gia hạn",
+      "extendTitle": "Gia hạn thêm 24 giờ",
+      "new": "Mới",
+      "newTitle": "Tạo địa chỉ tạm thời mới",
+      "generating": "Đang tạo địa chỉ tạm thời...",
+      "noActiveAddress": "Chưa có địa chỉ hoạt động",
+      "copy": "Sao chép",
+      "copied": "Đã chép!",
+      "copyTitle": "Nhấn để sao chép địa chỉ",
+      "activeInboxes": "Hộp thư đang bật ({{count}}/5)",
+      "activeBadge": "Đang dùng",
+      "inboxDefaultLabel": "Hộp thư {{index}}",
+      "newRandom": "Ngẫu nhiên mới",
+      "customAddress": "Địa chỉ tùy chỉnh",
+      "wipeAll": "Xóa tất cả (Đặt lại quyền riêng tư)",
+      "refresh": "Làm mới",
+      "refreshTitle": "Kiểm tra email mới",
+      "custom": "Tùy chỉnh",
+      "customTitle": "Tạo địa chỉ với tên bạn chọn",
+      "qrCode": "Mã QR",
+      "qrTitle": "Quét mã QR để mở trên điện thoại",
+      "delete": "Xóa",
+      "deleteTitle": "Xóa vĩnh viễn hộp thư này",
+      "deleteThisInbox": "Xóa hộp thư này",
+      "muteSound": "Tắt âm báo",
+      "enableSound": "Bật âm báo",
+      "disableAlerts": "Thông báo trình duyệt đang bật (nhấn để tắt)",
+      "enableAlerts": "Bật thông báo trình duyệt",
+      "unitHoursShort": "g",
+      "unitMinsShort": "p",
+      "unitMinLong": "phút",
+      "durationDefault": "24g"
+    },
+    "inbox": {
+      "regionAria": "Danh sách email đến",
+      "searchPlaceholder": "Tìm người gửi, tiêu đề hoặc mã...",
+      "searchAria": "Tìm kiếm thư đến",
+      "clearSearch": "Xóa tìm kiếm",
+      "intervalTitle": "Chu kỳ tự làm mới",
+      "intervalAria": "Đặt tần suất tự làm mới",
+      "refresh5": "Tự làm mới 5s",
+      "refresh10": "Tự làm mới 10s",
+      "refresh15": "Tự làm mới 15s",
+      "refresh30": "Tự làm mới 30s",
+      "refreshManual": "Làm mới thủ công",
+      "all": "Tất cả",
+      "unread": "Chưa đọc",
+      "withOtp": "Có OTP",
+      "hasLink": "Có liên kết",
+      "attachments": "Tệp đính kèm",
+      "noMatchesTitle": "Không có thư phù hợp",
+      "noMatchesDesc": "Thử xóa từ khóa tìm kiếm hoặc đổi bộ lọc.",
+      "emptyHeading": "Đang chờ email đến",
+      "emptySubtext": "Dùng địa chỉ tạm thời phía trên. Thư và mã OTP sẽ tự động hiển thị tại đây.",
+      "noSubject": "(Không tiêu đề)",
+      "noPreview": "Không có bản xem trước",
+      "unreadTooltip": "Thư chưa đọc",
+      "copyCode": "Chép mã",
+      "copied": "Đã chép",
+      "deleteMessage": "Xóa thư này",
+      "justNow": "Vừa xong",
+      "emailRowAria": "Email từ {{sender}}, chủ đề: {{subject}}"
+    },
+    "viewer": {
+      "regionAria": "Nội dung thư",
+      "backToInbox": "Quay lại hộp thư",
+      "copyText": "Chép văn bản",
+      "copied": "Đã chép",
+      "export": "Xuất",
+      "exportTitle": "Tải tệp thư gốc (.eml)",
+      "delete": "Xóa",
+      "deleteTitle": "Xóa thư này",
+      "verificationCode": "Mã xác minh:",
+      "copyCode": "Chép mã",
+      "to": "đến",
+      "me": "tôi",
+      "iframeTitle": "Nội dung thư điện tử",
+      "attachmentsPlural_one": "{{count}} tệp đính kèm",
+      "attachmentsPlural_other": "{{count}} tệp đính kèm"
+    },
+    "customModal": {
+      "title": "Tạo Địa Chỉ Tùy Chỉnh",
+      "subtitle": "Chọn tên người dùng trên tên miền khả dụng",
+      "usernameLabel": "Tên người dùng",
+      "placeholder": "vd. testing.app",
+      "fullAddress": "Địa chỉ đầy đủ:",
+      "takenTitle": "Địa chỉ đã được đăng ký",
+      "takenDescPrefix": "đã có người sử dụng. Chọn tên khác hoặc nhấn gợi ý:",
+      "disclaimer": "Email dùng một lần công khai và tự hết hạn. Không sử dụng cho ngân hàng hoặc tài khoản quan trọng.",
+      "cancel": "Hủy",
+      "creating": "Đang tạo...",
+      "createInbox": "Tạo Hộp Thư",
+      "closeModal": "Đóng cửa sổ",
+      "invalidLength": "Tên phải dài từ 3 đến 32 ký tự.",
+      "invalidChars": "Chỉ cho phép chữ cái, số, dấu chấm (.), gạch nối (-) và gạch dưới (_).",
+      "unavailable": "Không thể tạo địa chỉ này. Hãy thử tên khác."
+    },
+    "qrModal": {
+      "title": "Quét trên thiết bị khác",
+      "subtitle": "Hướng camera điện thoại để chuyển địa chỉ này",
+      "generating": "Đang tạo QR...",
+      "instructions": "Quét mã sẽ mở liên kết mailto trên điện thoại để dùng ngay.",
+      "copy": "Sao chép",
+      "copied": "Đã chép",
+      "done": "Xong",
+      "altText": "Mã QR email tạm thời"
+    },
+    "linkModal": {
+      "title": "Kiểm Tra Đích Liên Kết",
+      "suspiciousTitle": "Cảnh báo sai lệch liên kết",
+      "suspiciousDesc": "Văn bản hiển thị ({{visibleText}}) trỏ tới tên miền khác ({{displayHost}}). Hãy thận trọng.",
+      "targetDomain": "Tên miền đích:",
+      "fullUrl": "URL đầy đủ:",
+      "privacyNote": "Acklet kiểm tra đích đến để chống lừa đảo trước khi bạn rời khỏi trang.",
+      "cancel": "Hủy",
+      "copyLink": "Chép liên kết",
+      "copied": "Đã chép",
+      "openLink": "Mở liên kết"
+    },
+    "wipeModal": {
+      "title": "Xóa toàn bộ dữ liệu Email tạm?",
+      "statement": "Thao tác này sẽ xóa ngay mọi hộp thư, thư đã nhận, mã xác thực và tùy chọn khỏi trình duyệt.",
+      "warning": "Không thể hoàn tác sau khi xóa.",
+      "keepData": "Giữ dữ liệu",
+      "wipeEverything": "Xóa tất cả"
+    },
+    "messages": {
+      "toastAlertsUnsupported": "Trình duyệt không hỗ trợ thông báo.",
+      "toastAlertsEnabled": "Đã bật thông báo trình duyệt!",
+      "toastAlertsMuted": "Đã tắt thông báo trình duyệt",
+      "toastAlertsBlocked": "Thông báo bị chặn trong cài đặt trình duyệt.",
+      "toastAlertsDenied": "Không được cấp quyền thông báo.",
+      "toastAlertsError": "Không thể yêu cầu quyền thông báo.",
+      "toastSoundEnabled": "Đã bật âm báo",
+      "toastSoundMuted": "Đã tắt âm báo",
+      "toastGenerated": "Đã tạo: {{address}}",
+      "toastCustomReady": "Hộp thư tùy chỉnh sẵn sàng: {{address}}",
+      "toastExtended": "Đã gia hạn thêm 24 giờ",
+      "toastWiped": "Đã xóa toàn bộ địa chỉ và dữ liệu",
+      "toastInboxRemoved": "Đã gỡ hộp thư",
+      "toastInboxDeleted": "Đã xóa hộp thư",
+      "toastUpToDate": "Hộp thư đã cập nhật",
+      "toastMsgDeleted": "Đã xóa thư",
+      "errGenerate": "Không tạo được email tạm",
+      "errDeleteInbox": "Không xóa được hộp thư",
+      "errRefresh": "Làm mới thất bại",
+      "errLoadMsg": "Không tải được nội dung thư",
+      "errDeleteMsg": "Xóa thư thất bại",
+      "providerSlow": "Máy chủ thư phản hồi chậm.",
+      "providerRateLimited": "Đang đợi ngắn để tránh giới hạn tần suất.",
+      "providerUnavailable": "Máy chủ thư tạm thời gián đoạn.",
+      "errGetDomains": "Không thể lấy danh sách tên miền khả dụng",
+      "errCreateAccount": "Không thể tạo tài khoản email",
+      "errAuth": "Không thể xác thực tài khoản email",
+      "errAuthRetries": "Xác thực thất bại sau các lần thử lại",
+      "errSessionInvalid": "Phiên tài khoản đã hết hạn hoặc không hợp lệ",
+      "errCheckMessages": "Không thể kiểm tra thư hộp thư đến",
+      "errFetchAttachment": "Không thể tải tệp đính kèm",
+      "errDeleteAccount": "Không thể xóa tài khoản trên máy chủ",
+      "errRateLimit": "Đã đạt giới hạn tốc độ (tối đa 30 yêu cầu/phút). Tạm dừng làm mới một lát.",
+      "errAuthInvalid": "Xác thực thất bại: Thông tin đăng nhập không hợp lệ hoặc tài khoản đang chờ xử lý.",
+      "errSessionExpired": "Phiên tài khoản đã hết hạn. Vui lòng tạo địa chỉ tạm thời mới.",
+      "errNotFound": "Không tìm thấy tài nguyên hoặc thư được yêu cầu.",
+      "errAddressInUse": "Địa chỉ email này đã được sử dụng. Vui lòng chọn tên người dùng khác.",
+      "errInvalidAddress": "Địa chỉ email hoặc tên miền không hợp lệ."
+    },
+    "manifest": {
+      "name": "Email Tạm Thời",
+      "about": "Email Tạm Thời dùng Mail.tm API giúp nhận email xác minh và mã OTP ẩn danh mà không lộ địa chỉ cá nhân.\n\nTất cả thư đều tự động hết hạn.",
+      "description": "Tạo nhanh email dùng một lần và sao chép mã OTP chỉ với 1 lần nhấn.",
+      "features": [
+        "Tạo tức thì ngay khi mở trang",
+        "Tự động làm mới tùy chỉnh",
+        "Nhận diện OTP thông minh, sao chép 1 chạm",
+        "Kiểm tra liên kết lừa đảo",
+        "Hiển thị HTML an toàn chặn theo dõi",
+        "Tối đa 5 hộp thư song song kèm chia sẻ QR"
+      ],
+      "howTo": [
+        "Nhấn một lần để sao chép địa chỉ tạm thời.",
+        "Dùng để đăng ký hoặc kiểm thử.",
+        "Chờ vài giây để thư mới hiển thị.",
+        "Mở thư hoặc sao chép ngay mã OTP nổi bật.",
+        "Đổi hoặc xóa hộp thư khi hoàn tất."
+      ],
+      "faqs": [
+        {
+          "id": "faq-what-is-temp-email",
+          "question": "Email tạm thời là gì?",
+          "answer": "Hộp thư dùng một lần giúp nhận email mà không lộ địa chỉ thật, tránh thư rác."
+        },
+        {
+          "id": "faq-how-long-active",
+          "question": "Địa chỉ dùng được bao lâu?",
+          "answer": "Tồn tại trong phiên trình duyệt và tự làm mới cho tới khi hết hạn."
+        },
+        {
+          "id": "faq-can-i-send-email",
+          "question": "Có thể gửi thư từ đây không?",
+          "answer": "Không, chỉ hỗ trợ nhận thư để chống spam."
+        },
+        {
+          "id": "faq-otp-detection",
+          "question": "Tính năng tách OTP hoạt động ra sao?",
+          "answer": "Tự quét tiêu đề và nội dung để làm nổi bật mã xác minh."
+        },
+        {
+          "id": "faq-privacy-security",
+          "question": "Dịch vụ có riêng tư không?",
+          "answer": "Có, không cần tài khoản và chặn pixel theo dõi."
+        },
+        {
+          "id": "faq-multiple-inboxes",
+          "question": "Quản lý nhiều hộp thư cùng lúc được không?",
+          "answer": "Có, tối đa 5 hộp thư song song."
+        }
+      ]
+    }
+  },
+  "clipboard": {
+    "actions": {
+      "cancel": "Hủy",
+      "clear": "Xóa",
+      "close": "Đóng",
+      "confirm": "Xác nhận"
+    },
+    "aria": {
+      "categoryFilter": "Bộ lọc phụ danh mục",
+      "editorActions": "Hành động trình chỉnh sửa",
+      "filesLibrary": "Thư viện tệp được chia sẻ",
+      "formattingTools": "Công cụ định dạng",
+      "sections": "Các phần bảng nhớ tạm",
+      "selectionActions": "Hành động lựa chọn",
+      "sharedIdentity": "Danh tính bảng nhớ tạm được chia sẻ",
+      "textEditor": "Trình chỉnh sửa Văn bản & Liên kết",
+      "viewLayout": "Bố cục hiển thị"
+    },
+    "cloud": {
+      "addFilesTitle": "Thêm tệp từ {{provider}} vào Bảng nhớ tạm",
+      "readFileError": "Không thể đọc tệp bảng nhớ tạm cho {{provider}}.",
+      "saveFileTitle": "Lưu tệp bảng nhớ tạm vào {{provider}}",
+      "saveToDropbox": "Lưu vào Dropbox",
+      "saveToGoogleDrive": "Lưu vào Google Drive"
+    },
+    "copy": {
+      "header": {
+        "title": "Bảng nhớ tạm của bạn",
+        "subtitle": "Chia sẻ mã này hoặc quét mã QR trên thiết bị khác."
+      },
+      "identity": {
+        "codeLabel": "Liên kết tới bảng nhớ tạm này",
+        "copyCode": "Sao chép",
+        "copyLink": "Sao chép liên kết",
+        "copied": "Đã sao chép",
+        "newClipboard": "Bảng nhớ tạm mới",
+        "confirmNew": "Bắt đầu bảng nhớ tạm mới? Mọi chỉnh sửa chưa lưu sẽ bị mất.",
+        "statusLive": "Trực tiếp",
+        "statusReconnecting": "Đang kết nối lại...",
+        "privateChip": "Riêng tư",
+        "qrTitle": "Quét mã QR này",
+        "qrButton": "QR",
+        "qrScanHint": "Quét bằng camera của bạn hoặc thiết bị khác để mở ngay bảng nhớ tạm này.",
+        "joinPlaceholder": "Có mã?",
+        "joinButton": "Mở",
+        "openAnother": "Mở cái khác",
+        "errorInvalidCode": "Mã này không tồn tại.",
+        "errorExpiredCode": "Bảng nhớ tạm này đã hết hạn.",
+        "errorTooLarge": "Tệp vượt quá giới hạn 200 MB.",
+        "startNewPrompt": "Tạo làm bảng nhớ tạm mới?",
+        "settings": "Cài đặt",
+        "history": "Lịch sử"
+      },
+      "tabs": {
+        "allChip": "Tất cả",
+        "text": "Văn bản & Liên kết",
+        "files": "Tệp & Hình ảnh",
+        "imagesChip": "Hình ảnh",
+        "filesChip": "Tệp"
+      },
+      "textTab": {
+        "placeholder": "Dán hoặc nhập bất kỳ thứ gì. Mọi người trên bảng nhớ tạm này đều thấy.",
+        "copy": "Sao chép",
+        "paste": "Dán",
+        "refresh": "Làm mới",
+        "save": "Lưu",
+        "saving": "Đang lưu...",
+        "saveFailed": "Lưu thất bại",
+        "retry": "Thử lại",
+        "clear": "Xóa",
+        "allSaved": "Đã lưu tất cả thay đổi",
+        "unsaved": "Thay đổi chưa được lưu",
+        "savedJustNow": "Vừa mới lưu",
+        "remoteUpdateBanner": "Đã cập nhật trên thiết bị khác.",
+        "refreshToSee": "Làm mới để xem",
+        "draftRecoveryBanner": "Tìm thấy bản nháp cục bộ chưa lưu từ phiên trước của bạn.",
+        "restoreDraft": "Khôi phục bản nháp",
+        "discardDraft": "Hủy bỏ bản nháp",
+        "conflictTitle": "Phát hiện xung đột: Một phiên bản mới hơn đã được lưu từ phiên khác.",
+        "keepMine": "Giữ bản của tôi",
+        "acceptServer": "Chấp nhận bản mới đến",
+        "compareConflict": "So sánh phiên bản",
+        "viewRevisions": "Lịch sử phiên bản",
+        "limitHint": "Dung lượng 500 MB",
+        "openLink": "Mở liên kết",
+        "openLinks": "Mở liên kết",
+        "detectedLinksTitle": "Liên kết được phát hiện",
+        "refreshFailed": "Không thể làm mới bảng nhớ tạm từ máy chủ.",
+        "confirmRefreshDiscard": "Bạn có thay đổi chưa lưu. Làm mới từ máy chủ sẽ hủy bỏ chúng. Tiếp tục?",
+        "duplicateFileSkipped": "Một tệp có nội dung giống hệt đã có trong bảng nhớ tạm này.",
+        "toastCopied": "Đã sao chép",
+        "toastClearedUndo": "Đã xóa. Hoàn tác",
+        "toastSaved": "Đã lưu",
+        "toastSaveFailed": "Lưu thất bại. Vui lòng thử lại.",
+        "toastDraftRestored": "Đã khôi phục bản nháp cục bộ.",
+        "toastDraftDiscarded": "Đã hủy bỏ bản nháp cục bộ.",
+        "toastConflictDetected": "Phát hiện xung đột: Một phiên bản mới hơn đã được lưu ở nơi khác.",
+        "savedRelative": "Đã lưu {{time}}",
+        "toastVersionRestored": "Đã khôi phục phiên bản #{{num}}."
+      },
+      "filesTab": {
+        "filterButton": "Lọc",
+        "filterActiveDot": "Bộ lọc đang bật",
+        "viewGrid": "Chế độ lưới",
+        "viewList": "Chế độ danh sách",
+        "searchPlaceholder": "Tìm kiếm tệp",
+        "addButton": "Thêm",
+        "addFromDevice": "Từ thiết bị của bạn",
+        "addFolder": "Tải lên thư mục",
+        "addPasteClipboard": "Tải lên từ Bảng nhớ tạm",
+        "sortButton": "Sắp xếp",
+        "sortNewest": "Mới nhất",
+        "sortOldest": "Cũ nhất",
+        "sortNameAZ": "Tên A-Z",
+        "sortLargest": "Lớn nhất",
+        "dropOverlay": "Thêm bất cứ thứ gì",
+        "dropOverlayTitle": "Thêm bất cứ thứ gì",
+        "dropOverlaySubtitle": "Thả tệp, thư mục hoặc văn bản để bắt đầu.",
+        "emptyTitle": "Thêm bất cứ thứ gì",
+        "emptySubtitle": "Thả tệp, thư mục hoặc văn bản để bắt đầu.",
+        "emptyAddButton": "Duyệt tệp",
+        "noMatchesTitle": "Không có kết quả khớp",
+        "noMatchesSubtitle": "Thử tìm kiếm khác hoặc xóa bộ lọc.",
+        "clearFilters": "Xóa bộ lọc",
+        "filterSections": {
+          "fileType": "Loại tệp",
+          "addedBy": "Được thêm bởi"
+        },
+        "filterCategories": {
+          "images": "Hình ảnh",
+          "documents": "Tài liệu",
+          "spreadsheets": "Bảng tính",
+          "presentations": "Bản trình bày",
+          "pdfs": "PDF",
+          "videos": "Video",
+          "audio": "Âm thanh",
+          "archives": "Tệp lưu trữ",
+          "code": "Mã và văn bản",
+          "other": "Khác"
+        },
+        "filterSources": {
+          "uploaded": "Đã tải lên",
+          "pasted": "Đã dán"
+        },
+        "selectionBar": {
+          "primaryDownload": "Tải xuống",
+          "delete": "Xóa",
+          "selectAll": "Chọn tất cả",
+          "copyLink": "Sao chép liên kết",
+          "clearSelection": "Bỏ chọn",
+          "selectedCount": "Đã chọn {{count}}"
+        },
+        "toastDeletedUndo": "Đã xóa. Hoàn tác",
+        "lightbox": {
+          "download": "Tải xuống",
+          "prev": "Trước",
+          "next": "Tiếp theo",
+          "close": "Đóng"
+        },
+        "detailsSheet": {
+          "title": "Chi tiết tệp",
+          "download": "Tải xuống",
+          "close": "Đóng",
+          "nameLabel": "Tên",
+          "sizeLabel": "Kích thước",
+          "typeLabel": "Loại",
+          "addedLabel": "Đã thêm"
+        }
+      },
+      "settingsModal": {
+        "title": "Cài đặt Bảng nhớ tạm",
+        "privateModeTitle": "Chế độ riêng tư",
+        "privateModeDesc": "Không lưu bảng nhớ tạm vào lịch sử thiết bị.",
+        "e2eeTitle": "Mã hóa đầu cuối",
+        "e2eeDesc": "Mã hóa văn bản và tệp trong trình duyệt của bạn bằng AES-GCM trước khi gửi.",
+        "done": "Xong"
+      },
+      "historyDrawer": {
+        "title": "Lịch sử & Phiên bản",
+        "tabRecent": "Bảng nhớ tạm gần đây",
+        "tabVersions": "Lịch sử phiên bản",
+        "empty": "Chưa có bảng nhớ tạm gần đây nào trên thiết bị này.",
+        "versionsEmpty": "Chưa có phiên bản nào được lưu cho bảng nhớ tạm này.",
+        "restore": "Khôi phục",
+        "clearAll": "Xóa lịch sử",
+        "close": "Đóng"
+      }
+    },
+    "device": {
+      "allUnsupported": "Dữ liệu bảng nhớ tạm được phát hiện không ở định dạng được hỗ trợ hoặc vượt quá giới hạn.",
+      "binaryUnsupported": "Không thể đặt tệp nhị phân vào bảng nhớ tạm trình duyệt. Chọn \"Tải xuống thiết bị\" hoặc gửi tới bảng nhớ tạm Acklet khác.",
+      "copiedTextBytes": "Văn bản đã sao chép ({{bytes}} byte)",
+      "dataLabel": "Dữ liệu bảng nhớ tạm ({{mime}})",
+      "duplicateFile": "Đã tồn tại một tệp có cùng tên và kích thước.",
+      "duplicateText": "Văn bản giống hệt đã có trong bảng nhớ tạm này.",
+      "empty": "Bảng nhớ tạm hệ thống của bạn hiện đang trống. Sao chép văn bản, liên kết hoặc hình ảnh rồi nhấp Đọc lại.",
+      "exceedsFileLimit": "Vượt quá giới hạn 200 MB cho một tệp.",
+      "imageCopied": "Đã sao chép \"{{name}}\" vào bảng nhớ tạm thiết bị của bạn.",
+      "imageFormat": "Hình ảnh {{ext}}",
+      "imageLoadFailed": "Không thể tải dữ liệu hình ảnh để sao chép vào bảng nhớ tạm.",
+      "insecureContext": "Quyền truy cập bảng nhớ tạm trình duyệt yêu cầu HTTPS hoặc localhost.",
+      "insecureRead": "Đọc bảng nhớ tạm yêu cầu HTTPS hoặc localhost.",
+      "insecureWrite": "Ghi vào bảng nhớ tạm thiết bị yêu cầu HTTPS hoặc localhost.",
+      "permissionDenied": "Quyền bảng nhớ tạm bị từ chối. Cho phép truy cập bảng nhớ tạm trong thanh địa chỉ trình duyệt hoặc nhấn Ctrl+V / Cmd+V trực tiếp.",
+      "plainText": "Văn bản thuần túy",
+      "readError": "Không thể đọc bảng nhớ tạm hệ thống. Nhấp lại \"Đọc bảng nhớ tạm\" hoặc dán bằng Ctrl+V / Cmd+V.",
+      "textCopied": "Đã sao chép văn bản vào bảng nhớ tạm thiết bị của bạn.",
+      "textEmpty": "Mục văn bản đã chọn trống.",
+      "textExceedsLimit": "Văn bản vượt quá giới hạn văn bản bảng nhớ tạm 50 MB.",
+      "unsupportedBrowser": "Trình duyệt này không hỗ trợ đọc bảng nhớ tạm trực tiếp. Bạn vẫn có thể dán trực tiếp bằng Ctrl+V / Cmd+V.",
+      "unsupportedFormat": "Định dạng \"{{mime}}\" không được hỗ trợ bởi Bảng nhớ tạm Trực tuyến.",
+      "unsupportedImage": "Định dạng hình ảnh \"{{mime}}\" không được hỗ trợ.",
+      "unsupportedOnly": "Bảng nhớ tạm hệ thống của bạn chứa định dạng mà trình duyệt không thể hiển thị an toàn tại đây.",
+      "urlLink": "Liên kết URL",
+      "writeImageBlocked": "Trình duyệt đã chặn ghi hình ảnh này vào bảng nhớ tạm. Hãy thử tải về thiết bị của bạn.",
+      "writeImageUnsupported": "Trình duyệt này không hỗ trợ ghi trực tiếp hình ảnh vào bảng nhớ tạm. Hãy tải hình ảnh xuống.",
+      "writeTextDenied": "Quyền bị từ chối khi ghi văn bản vào bảng nhớ tạm thiết bị của bạn.",
+      "writeTextUnsupported": "Trình duyệt không hỗ trợ ghi văn bản vào bảng nhớ tạm.",
+      "foundSupportedPlural_one": "Đã tìm thấy {{count}} mục được hỗ trợ hiện có trong bảng nhớ tạm thiết bị của bạn.",
+      "foundSupportedPlural_other": "Đã tìm thấy {{count}} mục được hỗ trợ hiện có trong bảng nhớ tạm thiết bị của bạn."
+    },
+    "dialogs": {
+      "cancel": "Hủy",
+      "createNew": "Tạo bảng nhớ tạm mới",
+      "discardChanges": "Hủy bỏ thay đổi",
+      "discardMsg": "Bạn có chắc chắn muốn hủy bỏ các thay đổi chưa lưu không? Văn bản của bạn sẽ quay lại phiên bản đã lưu cuối cùng.",
+      "discardRefresh": "Hủy & Làm mới",
+      "discardRestore": "Hủy & Khôi phục",
+      "discardTitle": "Hủy bỏ thay đổi",
+      "enterIdMsg": "Vui lòng nhập ID bảng nhớ tạm của bạn để tiếp tục với:",
+      "enterIdPlaceholder": "vd. 29ypw hoặc ma-cua-toi",
+      "enterIdTitle": "Nhập ID Bảng nhớ tạm",
+      "haveId": "Tôi có ID Bảng nhớ tạm",
+      "inputPlaceholder": "Nhập ID bảng nhớ tạm...",
+      "insert": "Chèn",
+      "insertLinkMsg": "Nhập URL cho siêu liên kết:",
+      "insertLinkTitle": "Chèn liên kết",
+      "keepEditing": "Tiếp tục chỉnh sửa",
+      "newClipboardConfirm": "Bảng nhớ tạm mới",
+      "newClipboardUnsavedMsg": "Bạn có thay đổi chưa lưu trong văn bản bảng nhớ tạm. Bạn có muốn lưu thay đổi trước khi bắt đầu bảng nhớ tạm mới hay hủy bỏ chúng?",
+      "noClipboardMsg": "Hiện chưa có bảng nhớ tạm nào được gán. Bạn muốn tiếp tục với một bảng nhớ tạm mới hay bạn đã có sẵn ID bảng nhớ tạm?",
+      "noClipboardTitle": "Chưa gán bảng nhớ tạm",
+      "openClipboardUnsavedMsg": "Bạn có thay đổi chưa lưu trong văn bản bảng nhớ tạm. Bạn có muốn lưu thay đổi trước khi mở bảng nhớ tạm \"{{code}}\" hay hủy bỏ chúng?",
+      "openContinue": "Mở & Tiếp tục",
+      "refreshUnsavedMsg": "Bạn có chỉnh sửa chưa lưu. Làm mới từ máy chủ sẽ ghi đè chúng. Bạn muốn lưu chúng trước hay hủy bỏ và làm mới?",
+      "restoreRevisionMsg": "Bạn có chỉnh sửa chưa lưu. Khôi phục phiên bản #{{num}} sẽ hủy bỏ chúng. Bạn muốn lưu văn bản hiện tại trước hay hủy bỏ và khôi phục?",
+      "saveContinue": "Lưu & Tiếp tục",
+      "saveFirst": "Lưu bản hiện tại trước",
+      "saveOpen": "Lưu & Mở",
+      "saveRefresh": "Lưu & Làm mới",
+      "startNewMsg": "Bạn có chắc chắn muốn bắt đầu phiên bảng nhớ tạm mới không?",
+      "startNewTitle": "Bắt đầu bảng nhớ tạm mới",
+      "unsavedTitle": "Thay đổi chưa lưu"
+    },
+    "editor": {
+      "blockquote": "Trích dẫn khối",
+      "bold": "In đậm",
+      "boldTooltip": "In đậm (Ctrl+B / Cmd+B)",
+      "bulletList": "Danh sách dấu đầu dòng",
+      "charsCount": "{{count}} ký tự",
+      "clearFormat": "Xóa định dạng",
+      "codeBlock": "Khối mã",
+      "colors": {
+        "amber": "Hổ phách",
+        "blue": "Xanh dương",
+        "emerald": "Ngọc lục bảo",
+        "pink": "Hồng",
+        "purple": "Tím",
+        "red": "Đỏ",
+        "slate": "Xám đá",
+        "teal": "Xanh mòng két"
+      },
+      "divider": "Đường phân cách",
+      "heading1": "Tiêu đề 1",
+      "heading2": "Tiêu đề 2",
+      "heading3": "Tiêu đề 3",
+      "highlight": "Nổi bật",
+      "highlights": {
+        "blue": "Nổi bật xanh dương",
+        "gray": "Nổi bật xám",
+        "green": "Nổi bật xanh lá",
+        "orange": "Nổi bật cam",
+        "pink": "Nổi bật hồng",
+        "yellow": "Nổi bật vàng"
+      },
+      "hyperlink": "Siêu liên kết",
+      "inlineCode": "Mã nội tuyến",
+      "italic": "In nghiêng",
+      "italicTooltip": "In nghiêng (Ctrl+I / Cmd+I)",
+      "listsBlocks": "Danh sách & Khối",
+      "moreOptions": "Tùy chọn định dạng khác",
+      "numberedList": "Danh sách đánh số",
+      "strikethrough": "Gạch ngang",
+      "textColor": "Màu chữ",
+      "textColorTooltip": "Màu chữ & Điểm nổi bật",
+      "typographyStyle": "Kiểu chữ & Phong cách",
+      "underline": "Gạch chân",
+      "underlineTooltip": "Gạch chân (Ctrl+U / Cmd+U)",
+      "wordsCount": "{{count}} từ"
+    },
+    "errors": {
+      "accessRestricted": "Quyền truy cập bị hạn chế hoặc cần mã PIN cho bảng nhớ tạm này.",
+      "codeEmptyConfirm": "Mã \"{{code}}\" đang trống. Nhấn Mở lần nữa để tiếp tục hoặc nhập mã hiện có.",
+      "codeNotExistConfirm": "Mã \"{{code}}\" không tồn tại. Nhấn Mở lần nữa để tạo hoặc nhập mã hiện có.",
+      "combinedTextTooLarge": "Văn bản kết hợp vượt quá giới hạn 50 MB.",
+      "creatingArchive": "Lỗi khi tạo tệp lưu trữ",
+      "enterCode": "Nhập mã bảng nhớ tạm để tiếp tục",
+      "fetchItemHttp": "Không thể tải \"{{name}}\" (HTTP {{status}}).",
+      "joinIdRange": "ID phải gồm 3-24 chữ cái, chữ số hoặc dấu gạch ngang",
+      "noFilePayload": "Mục bảng nhớ tạm không có dữ liệu tệp có thể truyền.",
+      "noPayload": "Không có dữ liệu truyền tải nào được trả về.",
+      "saveImportedTextFailed": "Không thể lưu văn bản đã nhập vào bảng nhớ tạm.",
+      "uploadAssemblyFailed": "Ghép nối cuối cùng thất bại. Nhấp thử lại để tiếp tục.",
+      "uploadInitFailed": "Không thể khởi tạo tải lên. Nhấp thử lại để tiếp tục.",
+      "uploadInterrupted": "Tải lên bị gián đoạn. Nhấp tiếp tục để chạy tiếp."
+    },
+    "filesTab": {
+      "activeTag": "Đang hoạt động",
+      "addFilesTooltip": "Thêm tệp",
+      "addFromDropbox": "Thêm từ Dropbox",
+      "addFromGoogleDrive": "Thêm từ Google Drive",
+      "addFromOneDrive": "Thêm từ OneDrive",
+      "cardView": "Chế độ xem thẻ mục",
+      "clearSearchAria": "Xóa tìm kiếm",
+      "exportItems": "Xuất mục bảng nhớ tạm",
+      "fallbackFileName": "tệp",
+      "fallbackImageAlt": "hình ảnh",
+      "filterEllipsis": "Lọc tệp...",
+      "filterFilesTooltip": "Lọc tệp",
+      "filterSortHeading": "Lọc & Sắp xếp",
+      "importFromAnother": "Nhập từ bảng nhớ tạm khác",
+      "lightbox": {
+        "nextImage": "Hình ảnh tiếp theo",
+        "prevImage": "Hình ảnh trước"
+      },
+      "selectionBar": {
+        "export": "Xuất",
+        "exportTooltip": "Xuất các mục đã chọn sang thiết bị hoặc bảng nhớ tạm khác"
+      },
+      "selectItemTooltip": "Chọn mục",
+      "sortEllipsis": "Sắp xếp tệp...",
+      "sortOptionsTooltip": "Tùy chọn sắp xếp",
+      "viewFilterOptionsTooltip": "Tùy chọn xem & lọc",
+      "viewHeading": "Xem"
+    },
+    "historyDrawer": {
+      "charsShort": "{{count}} ký tự",
+      "currentVersion": "Phiên bản hiện tại",
+      "linesShort": "{{count}} dòng",
+      "loadingVersions": "Đang tải lịch sử phiên bản...",
+      "removeTooltip": "Xóa khỏi lịch sử",
+      "restoreTooltip": "Khôi phục phiên bản đã lưu này"
+    },
+    "identity": {
+      "clearJoinAria": "Xóa đầu vào",
+      "clickToCopyId": "Nhấp để sao chép ID",
+      "clipboardIdAria": "ID Bảng nhớ tạm: {{id}}",
+      "copyId": "Sao chép ID",
+      "editIdAria": "Chỉnh sửa ID Bảng nhớ tạm",
+      "editIdTooltip": "Chỉnh sửa ID Bảng nhớ tạm (Tùy chỉnh)",
+      "editPlaceholder": "vd. du-an-x",
+      "generating": "đang tạo",
+      "importExportAria": "Nhập và Xuất Bảng nhớ tạm",
+      "importExportTooltip": "Nhập & Xuất Bảng nhớ tạm",
+      "joinAria": "Nhập mã bảng nhớ tạm để tham gia",
+      "mobileIdLabel": "ID:",
+      "newClipboardTooltip": "Bắt đầu phiên bảng nhớ tạm mới",
+      "openAnotherTooltip": "Mở bảng nhớ tạm khác",
+      "openClipboardTooltip": "Mở bảng nhớ tạm",
+      "privateTooltip": "Chế độ riêng tư đang bật: Không lưu vào lịch sử thiết bị",
+      "qrAlt": "Mã QR",
+      "qrModalAlt": "Mã QR bảng nhớ tạm",
+      "qrThumbnailAria": "Quét mã QR",
+      "qrThumbnailTitle": "Quét mã QR này bằng camera điện thoại",
+      "recentTooltip": "Bảng nhớ tạm gần đây",
+      "saveCustomId": "Lưu ID tùy chỉnh",
+      "showQrAria": "Hiển thị mã QR"
+    },
+    "manager": {
+      "activeCodeTooltip": "Mã bảng nhớ tạm đang hoạt động",
+      "badgeBlocked": "Bị chặn",
+      "badgeDuplicate": "Trùng lặp",
+      "badgeUnsupported": "Không được hỗ trợ",
+      "binaryExportNote": "Không thể đặt tệp nhị phân trực tiếp vào bảng nhớ tạm OS; hãy dùng Tải xuống hoặc Gửi tới Bảng nhớ tạm.",
+      "checkBtn": "Kiểm tra",
+      "checkClipboardFailed": "Kiểm tra bảng nhớ tạm \"{{code}}\" thất bại.",
+      "checkingBtn": "Đang kiểm tra...",
+      "closeAria": "Đóng trình quản lý bảng nhớ tạm",
+      "confirmOverwriteText": "Tôi xác nhận ghi đè văn bản bảng nhớ tạm hiện có",
+      "confirmReplaceBeforeImport": "Vui lòng xác nhận việc thay thế văn bản bảng nhớ tạm hiện có trước khi nhập.",
+      "confirmReplaceBeforeImportReplace": "Vui lòng xác nhận việc ghi đè văn bản hiện có trước khi nhập bằng THAY THẾ.",
+      "confirmReplaceDestText": "Vui lòng xác nhận việc thay thế mọi văn bản hiện có trong bảng nhớ tạm đích.",
+      "confirmReplaceShort": "Xác nhận thay thế văn bản hiện có",
+      "confirmReplaceTargetText": "Xác nhận thay thế văn bản hiện có trong bảng nhớ tạm mục tiêu",
+      "conflictFilesLabel": "Tệp:",
+      "conflictHandlingLabel": "Xử lý xung đột:",
+      "conflictNeverOverwrite": "Xử lý xung đột (không bao giờ tự ý ghi đè):",
+      "conflictTextLabel": "Văn bản:",
+      "copiedToDeviceTitle": "Đã sao chép vào bảng nhớ tạm thiết bị",
+      "copyToDeviceClipboardBtn": "Sao chép vào Bảng nhớ tạm Thiết bị",
+      "createNewClipboardTab": "Tạo bảng nhớ tạm mới",
+      "decryptedPackaged": "Đã giải mã & đóng gói",
+      "decryptImportFailed": "Không thể giải mã hoặc nhập văn bản đã mã hóa.",
+      "decryptNamedFailed": "Giải mã \"{{name}}\" thất bại.",
+      "destClipboardIdPlaceholder": "ID bảng nhớ tạm đích...",
+      "destDeviceClipboardDesc": "Sao chép trực tiếp 1 ghi chú văn bản hoặc 1 ảnh chuyển sang PNG",
+      "destDeviceClipboardTitle": "Bảng nhớ tạm Thiết bị",
+      "destDeviceDownloadDesc": "Tải xuống tệp đơn lẻ hoặc tệp nén ZIP đã đóng gói",
+      "destDeviceDownloadTitle": "Tải xuống Thiết bị",
+      "destPinPlaceholder": "PIN Đích",
+      "destRemoteDesc": "Gửi an toàn tới một bảng nhớ tạm Acklet khác",
+      "destRemoteTitle": "Bảng nhớ tạm khác",
+      "detectedContentCount": "Nội dung được phát hiện ({{count}})",
+      "deviceClipboardSingleOnly": "Bảng nhớ tạm thiết bị nhận mỗi lần một mục. Chọn một ghi chú văn bản hoặc hình ảnh duy nhất, hoặc dùng \"Tải xuống Thiết bị\" cho gói ZIP.",
+      "deviceImportedTitle": "Đã nhập bảng nhớ tạm thiết bị",
+      "deviceOnlyDesc": "Quyền của trình duyệt chỉ hiển thị nội dung hiện đang được sao chép vào bảng nhớ tạm (không thể truy cập lịch sử bảng nhớ tạm hệ thống).",
+      "deviceOnlyTitle": "Chỉ Bảng nhớ tạm Thiết bị Hiện tại",
+      "devicePromptDefault": "Nhấp vào \"Đọc Bảng nhớ tạm Thiết bị\" để kiểm tra mục bạn vừa sao chép.",
+      "downloadedNamedSummary": "Đã tải xuống \"{{name}}\" về thiết bị của bạn.",
+      "downloadedTextItem": "Đã tải xuống dưới dạng tệp văn bản",
+      "downloadedTextSummary": "Đã tải xuống văn bản bảng nhớ tạm dưới dạng .txt.",
+      "downloadedToDeviceStatus": "Đã tải xuống thiết bị",
+      "downloadFailedRetry": "Tải xuống thất bại. Bạn có thể thử lại các mục bị lỗi.",
+      "downloadingFile": "Đang tải tệp xuống...",
+      "downloadSelectedBtn": "Tải xuống Mục đã chọn",
+      "e2eeBadge": "E2EE",
+      "e2eePassphrasePlaceholder": "Cụm mật khẩu E2EE tùy chọn",
+      "encryptedBadge": "Đã mã hóa",
+      "enterDestinationPin": "Nhập mã PIN của bảng nhớ tạm đích để xuất sang đó.",
+      "err401": "Phiên đã hết hạn hoặc PIN không hợp lệ. Vui lòng xác thực lại hoặc kiểm tra PIN.",
+      "err403": "Bạn không có quyền truy cập vào bảng nhớ tạm riêng tư này.",
+      "err404": "Bảng nhớ tạm hoặc mục đã bị xóa hoặc không tồn tại.",
+      "err409": "Phát hiện xung đột. Dữ liệu hiện có đã được giữ nguyên an toàn.",
+      "err410": "Bảng nhớ tạm này đã hết hạn.",
+      "err413": "Truyền tải bị từ chối vì vượt quá kích thước tệp hoặc hạn mức bảng nhớ tạm 500 MB.",
+      "err429": "Quá nhiều yêu cầu trong thời gian ngắn. Vui lòng đợi vài giây rồi thử lại.",
+      "errNetwork": "Kết nối mạng bị gián đoạn. Hãy xác minh máy chủ khả dụng và thử lại.",
+      "errTimeout": "Yêu cầu đã hết thời gian chờ. Kiểm tra kết nối của bạn và thử lại.",
+      "errTitleDenied": "Quyền bảng nhớ tạm bị từ chối",
+      "errTitleEmpty": "Bảng nhớ tạm thiết bị trống",
+      "errTitleFailed": "Đọc bảng nhớ tạm thất bại",
+      "errTitleInsecure": "Yêu cầu nguồn HTTPS an toàn",
+      "errTitleUnsupported": "Không khả dụng tính năng đọc bảng nhớ tạm trực tiếp",
+      "exceedsDestQuota": "Các mục đã chọn vượt quá hạn mức lưu trữ còn lại của bảng nhớ tạm đích.",
+      "exceedsRemainingQuota": "Các mục đã chọn vượt quá hạn mức bảng nhớ tạm còn lại {{mb}} MB của bạn.",
+      "executableBlocked": "Phần mở rộng thực thi \".{{ext}}\" đã bị chặn.",
+      "existingClipboardTab": "Bảng nhớ tạm hiện có",
+      "expiresAt": "Hết hạn {{date}}",
+      "exportedToTitle": "Đã xuất tới #{{code}}",
+      "exportingBtn": "Đang xuất...",
+      "failedPartRetry": ", thất bại {{count}} (bạn có thể thử lại các mục bị lỗi)",
+      "fileContentDownloadFailed": "Không thể tải xuống nội dung tệp.",
+      "fileExceeds200Mb": "Tệp vượt quá giới hạn 200 MB.",
+      "fileExceedsLimit": "Tệp vượt quá giới hạn kích thước 200 MB.",
+      "freeQuota": "Còn trống {{size}}",
+      "identicalTextExists": "Văn bản giống hệt đã có trong bảng nhớ tạm này.",
+      "ifTextExistsIn": "Nếu văn bản đã tồn tại trong #{{code}}:",
+      "imageCouldNotLoad": "Không thể tải hình ảnh.",
+      "importedItem": "Đã nhập \"{{name}}\".",
+      "importFailedRetry": "Nhập thất bại; hãy thử lại khi sẵn sàng.",
+      "importSelectedCount": "Nhập Mục đã chọn ({{count}})",
+      "importSourcesAria": "Nguồn nhập",
+      "includedInZip": "Bao gồm trong bản tải xuống ZIP",
+      "inspectorItemsCount": "Mục: {{count}}",
+      "inspectorSize": "Kích thước: {{size}}",
+      "inspectorStatusPrefix": "Trạng thái:",
+      "inspectorTitle": "Bảng nhớ tạm #{{code}}",
+      "itemTypeNotWritableToDevice": "Không thể ghi trực tiếp loại mục này vào bảng nhớ tạm thiết bị.",
+      "kindFile": "TỆP",
+      "kindImage": "HÌNH ẢNH",
+      "kindLink": "LIÊN KẾT",
+      "kindText": "VĂN BẢN",
+      "loadContentsBtn": "Tải nội dung",
+      "loadContentsFailed": "Không thể tải nội dung cho \"{{code}}\".",
+      "loadingBtn": "Đang tải...",
+      "lookupDestinationFailed": "Tra cứu bảng nhớ tạm đích thất bại.",
+      "matchesExistingFile": "Khớp với tệp hiện có \"{{name}}\".",
+      "metaDisconnected": "Kết nối bảng nhớ tạm bên ngoài này hiện không khả dụng.",
+      "metaExpired": "Bảng nhớ tạm này đã hết hạn và không còn khả dụng.",
+      "metaNotFound": "Bảng nhớ tạm này đã bị xóa hoặc không tồn tại.",
+      "metaPinRequired": "Nhập mã PIN bảng nhớ tạm ở trên để mở khóa và tải nội dung.",
+      "metaUnauthorized": "Bảng nhớ tạm này ở chế độ riêng tư. Hãy đăng nhập bằng tài khoản Acklet của chủ sở hữu hoặc cung cấp mã thông báo chủ sở hữu.",
+      "modeAria": "Chế độ quản lý",
+      "newCodeParenPrefix": "(Mã mới:",
+      "noExportTargetFound": "Không tìm thấy bảng nhớ tạm nào khớp với \"{{query}}\". Chuyển sang \"Tạo mới\" để xuất sang một mã hoàn toàn mới.",
+      "noneBtn": "Không có",
+      "noRecentDesc": "Các bảng nhớ tạm bạn tạo hoặc truy cập ở chế độ thường sẽ xuất hiện tại đây để nhập nhanh theo yêu cầu.",
+      "noRecentTitle": "Không có bảng nhớ tạm gần đây nào khác được lưu",
+      "noSearchMetadata": "Không tìm thấy siêu dữ liệu bảng nhớ tạm cho \"{{query}}\".",
+      "nothingToExportDesc": "Trước tiên hãy thêm văn bản, hình ảnh hoặc tệp vào bảng nhớ tạm này.",
+      "nothingToExportTitle": "Chưa có gì để xuất",
+      "optionalCustomCodePlaceholder": "Mã tùy chỉnh tùy chọn (để trống = ngẫu nhiên)",
+      "ownerName": "Chủ sở hữu: {{name}}",
+      "packagingArchive": "Đang đóng gói tệp nén...",
+      "partialExportTitle": "Hoàn tất xuất một phần",
+      "partialImportTitle": "Nhập một phần bảng nhớ tạm",
+      "partialRemoteImportTitle": "Nhập một phần từ xa",
+      "pinProtectedInspect": "Bảng nhớ tạm này được bảo vệ bằng PIN. Nhập mã PIN để xem nội dung.",
+      "policyAppend": "Nối thêm",
+      "policyKeepBoth": "Giữ cả hai (Đổi tên)",
+      "policyReplace": "Thay thế",
+      "policyReplaceConfirmOpt": "Thay thế (hỏi xác nhận)",
+      "policySkip": "Bỏ qua",
+      "policySkipDuplicates": "Bỏ qua bản trùng lặp",
+      "policySkipIfPresent": "Bỏ qua nếu đã có",
+      "preparingPayload": "Đang chuẩn bị dữ liệu bảng nhớ tạm...",
+      "privateClipboard": "Bảng nhớ tạm riêng tư",
+      "readAgainBtn": "Đọc lại",
+      "readDeviceBtn": "Đọc Bảng nhớ tạm Thiết bị",
+      "readDeviceReadyDesc": "Nhấp \"Đọc Bảng nhớ tạm Thiết bị\" ở trên để kiểm tra và chọn nhập văn bản, liên kết hoặc hình ảnh được sao chép trên thiết bị này.",
+      "readingBtn": "Đang đọc...",
+      "readingDevice": "Đang đọc mục hiện tại từ bảng nhớ tạm thiết bị của bạn...",
+      "readyTitle": "Sẵn sàng khi bạn cần",
+      "recentHint": "Đang hiển thị các bảng nhớ tạm đã mở trước đây từ lịch sử cục bộ. Không có gì được tải trước ở chế độ nền — hãy nhấp vào bất kỳ ID bảng nhớ tạm nào để tải theo yêu cầu.",
+      "recentLabel": "Gần đây:",
+      "reEncryptingText": "Đang mã hóa lại văn bản...",
+      "reloadContentsBtn": "Tải lại nội dung",
+      "remainingStorageTooltip": "Dung lượng bảng nhớ tạm còn lại",
+      "remoteEmptyDesc": "Không tìm thấy ghi chú văn bản, hình ảnh hoặc tệp có thể nhập nào trong #{{code}}.",
+      "remoteEmptyTitle": "Bảng nhớ tạm từ xa trống",
+      "remoteExportFailed": "Xuất sang bảng nhớ tạm đích thất bại.",
+      "remoteExportSummary": "Đã gửi tới bảng nhớ tạm #{{code}}: đã xuất {{ok}}, bỏ qua {{skip}}, thất bại {{fail}}.",
+      "remoteImportCompleteTitle": "Hoàn tất nhập từ xa",
+      "remoteImportSummary": "Đã nhập {{ok}}, bỏ qua {{skip}}, thất bại {{fail}}.",
+      "remoteTransferFailed": "Truyền từ xa thất bại. Bạn có thể thử lại các mục bị lỗi.",
+      "removeFromRecentAria": "Xóa khỏi danh sách gần đây",
+      "requestingAccess": "Đang yêu cầu quyền truy cập bảng nhớ tạm trình duyệt cho nội dung hiện tại...",
+      "retryFailedCount": "Thử lại mục lỗi ({{count}})",
+      "roomPinPlaceholder": "PIN Phòng",
+      "sameExportTarget": "Bảng nhớ tạm nguồn và đích không thể giống nhau.",
+      "sameSourceTargetError": "Đó là bảng nhớ tạm đang mở. Hãy nhập một ID bảng nhớ tạm khác để nhập.",
+      "saveBeforeExporting": "Hãy lưu nội dung bảng nhớ tạm hiện tại của bạn trước khi xuất sang bảng nhớ tạm khác.",
+      "searchFailed": "Hiện không thể tìm kiếm bảng nhớ tạm.",
+      "searchingBtn": "Đang tìm kiếm...",
+      "searchMetadataBtn": "Tìm kiếm Siêu dữ liệu",
+      "searchMetadataHint": "Tìm kiếm chỉ lấy siêu dữ liệu bảng nhớ tạm. Nội dung không bao giờ được đồng bộ cho đến khi bạn chọn tải rõ ràng.",
+      "searchPlaceholder": "Nhập ID hoặc mã bảng nhớ tạm (vd. ab12c)",
+      "selectAllSupported": "Chọn tất cả mục được hỗ trợ",
+      "selectDestinationFirst": "Hãy tìm và chọn một bảng nhớ tạm đích trước.",
+      "selectedSize": "Đã chọn {{size}}",
+      "selectOneExport": "Chọn ít nhất một mục để xuất.",
+      "sendingToDest": "Đang gửi tới bảng nhớ tạm đích...",
+      "sendToDestinationBtn": "Gửi tới Đích",
+      "sharedByCode": "Chia sẻ theo mã",
+      "skippedDuplicateFile": "Đã bỏ qua tệp trùng lặp khớp với \"{{name}}\".",
+      "skippedDuplicateName": "Đã bỏ qua bản trùng lặp \"{{name}}\".",
+      "skippedExistingText": "Đã bỏ qua vì văn bản bảng nhớ tạm đã tồn tại.",
+      "skippedPart": ", bỏ qua {{count}}",
+      "sourceDevice": "Bảng nhớ tạm Thiết bị",
+      "sourceEmpty": "Trống",
+      "sourceFiles": "Tệp",
+      "sourceMixed": "Hỗn hợp",
+      "sourceRecent": "Dùng gần đây",
+      "sourceSearch": "Tìm Bảng nhớ tạm khác",
+      "sourceText": "Văn bản",
+      "statusActive": "Đang hoạt động",
+      "statusDisconnected": "Đã ngắt kết nối",
+      "statusExpired": "Đã hết hạn",
+      "statusFailed": "Thất bại",
+      "statusImported": "Đã nhập",
+      "statusImporting": "Đang nhập...",
+      "statusNotFound": "Không tìm thấy",
+      "statusPinRequired": "Yêu cầu PIN",
+      "statusSkipped": "Đã bỏ qua",
+      "statusUnauthorized": "Không có quyền",
+      "step1SelectItems": "1. Chọn mục ({{selected}} / {{total}})",
+      "step2ChooseDest": "2. Chọn đích",
+      "tabExport": "Xuất",
+      "tabImport": "Nhập",
+      "targetCodeHeading": "Đích #{{code}}",
+      "textContentName": "Nội dung Văn bản Bảng nhớ tạm",
+      "textExceeds50Mb": "Văn bản vượt quá giới hạn 50 MB.",
+      "textImportedSaved": "Đã nhập và lưu văn bản.",
+      "textNoteName": "Ghi chú Văn bản Bảng nhớ tạm",
+      "title": "Nhập & Xuất Bảng nhớ tạm",
+      "transferInProgressSubtitle": "Vui lòng đợi mục đang chạy hoàn tất.",
+      "transferInProgressTitle": "Đang truyền tải",
+      "transferringCas": "Đang truyền qua CAS...",
+      "tryReadingAgain": "Thử đọc lại",
+      "unavailableDeviceClipboard": "Không khả dụng để sao chép trực tiếp vào bảng nhớ tạm OS (dùng Tải xuống hoặc Bảng nhớ tạm khác)",
+      "validatingUploading": "Đang xác thực & tải lên...",
+      "verifyClipboardFailed": "Không thể xác minh bảng nhớ tạm \"{{code}}\".",
+      "visibilityPrivateSignedIn": "Riêng tư (Chỉ chủ sở hữu đã đăng nhập)",
+      "writeDeviceFailed": "Không thể ghi vào bảng nhớ tạm thiết bị của bạn.",
+      "wrongPassphrase": "Được mã hóa bằng cụm mật khẩu khác. Nhập khóa E2EE ở trên và tải lại.",
+      "importedCountPlural_one": "Đã nhập {{count}} mục",
+      "importedCountPlural_other": "Đã nhập {{count}} mục",
+      "itemsWithSizePlural_one": "{{count}} mục ({{size}})",
+      "itemsWithSizePlural_other": "{{count}} mục ({{size}})",
+      "savedItemsPlural_one": "{{count}} mục đã lưu",
+      "savedItemsPlural_other": "{{count}} mục đã lưu",
+      "downloadedZipPlural_one": "Đã tải xuống tệp ZIP với {{count}} mục.",
+      "downloadedZipPlural_other": "Đã tải xuống tệp ZIP với {{count}} mục.",
+      "downloadedDecryptedZipPlural_one": "Đã tải xuống ZIP đã giải mã với {{count}} mục.",
+      "downloadedDecryptedZipPlural_other": "Đã tải xuống ZIP đã giải mã với {{count}} mục."
+    },
+    "relative": {
+      "justNow": "vừa xong"
+    },
+    "settingsModal": {
+      "accessDesc": "Đặt tiêu đề tùy chọn, phạm vi hiển thị hoặc mã PIN truy cập cho #{{code}}.",
+      "accessForbidden": "Đăng nhập hoặc dùng phiên của chủ sở hữu để thay đổi chế độ hiển thị hoặc mã PIN.",
+      "accessSaved": "Đã lưu cài đặt truy cập bảng nhớ tạm.",
+      "accessTitle": "Quyền truy cập & Sở hữu Bảng nhớ tạm",
+      "accessUpdateFailed": "Không thể cập nhật cài đặt bảng nhớ tạm.",
+      "clearPin": "Xóa PIN",
+      "pinPlaceholder": "PIN mới (tùy chọn)",
+      "retention10Days": "10 ngày",
+      "retention20Days": "20 ngày",
+      "retention7Days": "7 ngày",
+      "retentionDesc": "Tự động xóa nội dung và tệp bảng nhớ tạm đã hết hạn.",
+      "retentionTitle": "Thời gian tự động xóa",
+      "saveAccess": "Lưu quyền truy cập",
+      "titlePlaceholder": "Tiêu đề bảng nhớ tạm tùy chọn",
+      "visibilityPrivate": "Riêng tư (Chỉ chủ sở hữu)",
+      "visibilityPublic": "Công khai theo mã"
+    },
+    "switching": {
+      "openingPrefix": "Đang mở bảng nhớ tạm",
+      "title": "Đang kết nối tới Bảng nhớ tạm"
+    },
+    "textTab": {
+      "clearAria": "Xóa văn bản",
+      "clearTooltip": "Xóa văn bản (có hoàn tác)",
+      "copiedExclaim": "Đã sao chép!",
+      "copyAllAria": "Sao chép toàn bộ văn bản",
+      "copyAllTooltip": "Sao chép toàn bộ văn bản vào bảng nhớ tạm",
+      "discard": "Hủy bỏ",
+      "discardTooltip": "Hủy bỏ thay đổi chưa lưu và quay lại phiên bản đã lưu cuối cùng",
+      "importExportAria": "Nhập hoặc xuất bảng nhớ tạm",
+      "importExportLabel": "Nhập / Xuất",
+      "importExportTooltip": "Nhập hoặc xuất nội dung bảng nhớ tạm",
+      "localEditsBadge": "Chỉnh sửa cục bộ của bạn (Chưa lưu)",
+      "refreshTooltip": "Làm mới từ máy chủ",
+      "revisions": "Phiên bản",
+      "revisionsAria": "Xem phiên bản",
+      "revisionsTooltip": "Xem các phiên bản sửa đổi & khôi phục thay đổi trước đây",
+      "saveChangesAria": "Lưu thay đổi",
+      "saveChangesTooltip": "Lưu thay đổi",
+      "saveFailedRetryTooltip": "Lưu thất bại: nhấp để thử lại",
+      "serverVersionBadge": "Phiên bản được máy chủ xác nhận",
+      "wrap": "Ngắt dòng",
+      "wrapDisabledTooltip": "Đã tắt ngắt dòng (nhấp để bật)",
+      "wrapEnabledTooltip": "Đã bật ngắt dòng (nhấp để tắt)",
+      "wrapToggleAria": "Bật/tắt ngắt dòng"
+    },
+    "toasts": {
+      "changesDiscarded": "Đã hủy bỏ thay đổi",
+      "fileUploaded": "Tải tệp lên thành công",
+      "folderEmpty": "Thư mục \"{{name}}\" trống",
+      "idTaken": "ID Bảng nhớ tạm \"{{id}}\" đã được dùng. Hãy chọn một ID khác.",
+      "idUpdated": "Đã cập nhật ID bảng nhớ tạm thành \"{{id}}\"",
+      "idUpdateFailed": "Không thể cập nhật ID bảng nhớ tạm",
+      "invalidIdRange": "ID phải gồm 3-16 chữ cái, chữ số hoặc dấu gạch ngang",
+      "pasteDirectHint": "Dùng Ctrl+V / Cmd+V để dán văn bản trực tiếp.",
+      "pastedText": "Đã dán văn bản từ bảng nhớ tạm",
+      "pasteShortcutHint": "Nhấn Ctrl+V hoặc Cmd+V để dán vào bảng nhớ tạm này.",
+      "removedHistory": "Đã xóa \"{{code}}\" khỏi lịch sử",
+      "renamedByDevice": "Bảng nhớ tạm đã được đổi tên thành \"{{code}}\" bởi thiết bị khác",
+      "renameDenied": "Quyền bị từ chối khi đổi tên bảng nhớ tạm này",
+      "reselectUpload": "Vui lòng chọn lại tệp để tiếp tục tải lên",
+      "restoreFailed": "Không thể khôi phục phiên bản",
+      "systemEmpty": "Bảng nhớ tạm hệ thống trống",
+      "undo": "Hoàn tác",
+      "updatedToServer": "Đã cập nhật lên phiên bản máy chủ",
+      "zipFailed": "Không thể nén thư mục \"{{name}}\": {{error}}",
+      "zippingFolderPlural_one": "Đang chuyển thư mục \"{{name}}\" thành zip ({{count}} tệp)...",
+      "zippingFolderPlural_other": "Đang chuyển thư mục \"{{name}}\" thành zip ({{count}} tệp)...",
+      "itemsDeletedPlural_one": "Đã xóa {{count}} mục",
+      "itemsDeletedPlural_other": "Đã xóa {{count}} mục"
+    },
+    "upload": {
+      "interrupted": "Bị gián đoạn",
+      "resume": "Tiếp tục",
+      "resumeTooltip": "Tiếp tục tải lên"
+    }
+  },
+  "timezone": {
+    "announce": {
+      "addedClock": "Đã thêm {{city}} vào Đồng hồ thế giới.",
+      "addedTarget": "Đã thêm {{city}} vào các múi giờ đích.",
+      "applied": "Đã áp dụng: {{summary}}",
+      "copiedAll": "Đã sao chép {{count}} thời gian quy đổi vào bảng nhớ tạm.",
+      "copiedLink": "Đã sao chép liên kết chia sẻ vào bảng nhớ tạm.",
+      "copiedZone": "Đã sao chép giờ {{city}} vào bảng nhớ tạm.",
+      "removedClock": "Đã xóa {{city}} khỏi Đồng hồ thế giới.",
+      "removedZone": "Đã xóa {{city}}.",
+      "resetNow": "Đã đặt lại ngày và giờ về thời điểm hiện tại.",
+      "swappedZones": "Đã hoán đổi {{from}} và {{to}} mà vẫn giữ {{date}}."
+    },
+    "common": {
+      "addZone": "Thêm múi giờ",
+      "clear": "Xóa",
+      "copied": "Đã sao chép",
+      "copy": "Sao chép",
+      "date": "Ngày",
+      "dst": "DST",
+      "dstActive": "Giờ tiết kiệm ánh sáng ban ngày đang bật",
+      "removeCity": "Xóa {{city}}",
+      "time": "Giờ",
+      "yourZone": "Múi giờ của bạn",
+      "durH": "{{hours}}g",
+      "durHm": "{{hours}}g {{mins}}p",
+      "durM": "{{mins}}p",
+      "offsetH": "{{sign}}{{hours}}g",
+      "offsetHm": "{{sign}}{{hours}}g {{mins}}p",
+      "offsetM": "{{sign}}{{mins}}p"
+    },
+    "convert": {
+      "addTargetToSwap": "Thêm một múi giờ đích để hoán đổi",
+      "addTokyo": "Thêm Tokyo",
+      "addZoneAria": "Thêm múi giờ đích",
+      "addZoneTooltip": "Thêm múi giờ đích khác",
+      "clearQuickInput": "Xóa nhập nhanh",
+      "clearTooltip": "Xóa dữ liệu ngày và giờ",
+      "convertedCardAria": "Thời gian quy đổi của {{city}}",
+      "copiedAll": "Đã sao chép tất cả",
+      "copyAll": "Sao chép tất cả",
+      "copyAllTooltip": "Sao chép tất cả thời gian đã quy đổi",
+      "copyFormattedTooltip": "Sao chép giờ đã định dạng",
+      "copyResultAria": "Sao chép kết quả {{city}}",
+      "dstActiveSelectedDate": "Giờ mùa hè đang hoạt động vào ngày đã chọn",
+      "dstNoticeTitle": "Thông báo chuyển tiếp DST",
+      "enterValidPrompt": "Nhập ngày và giờ nguồn hợp lệ để xem kết quả quy đổi.",
+      "from": "Từ",
+      "fromSourceLabel": "So với nguồn: {{diff}}",
+      "fromYouLabel": "So với bạn: {{diff}}",
+      "hint": "Chọn ngày, giờ và múi giờ nguồn để quy đổi sang nhiều múi giờ IANA với DST tự động.",
+      "invalidInputTitle": "Đầu vào không hợp lệ",
+      "liveLabel": "Trực tiếp: {{time}}",
+      "liveNow": "Trực tiếp ngay",
+      "noTargetsDesc": "Thêm thành phố hoặc múi giờ IANA để xem thời gian đã quy đổi.",
+      "noTargetsTitle": "Chưa có múi giờ đích",
+      "parse": "Phân tích",
+      "parseTooltip": "Phân tích biểu thức thành ngày, giờ và múi giờ",
+      "quickInputAria": "Biểu thức thời gian ngôn ngữ tự nhiên",
+      "quickInputPlaceholder": "Nhập nhanh: vd. 3pm tomorrow in Tokyo hoặc 10:30 am IST to London",
+      "shortcutsShort": "Phím tắt: 1–3 · S · N · T · L",
+      "shortcutsTooltip": "Phím tắt bàn phím: 1–3 chuyển tab, S hoán đổi múi giờ, N đặt giờ hiện tại, T chuyển 12h/24h, L sao chép liên kết",
+      "sourceDateAria": "Ngày nguồn",
+      "sourceTimeAria": "Giờ nguồn",
+      "sourceZoneLabel": "Múi giờ nguồn",
+      "sourceZoneTooltip": "Tìm và đổi múi giờ nguồn",
+      "swap": "Hoán đổi",
+      "swapCityTooltip": "Hoán đổi {{city}} với nguồn",
+      "swapTooltip": "Hoán đổi múi giờ nguồn và múi giờ đích đầu tiên",
+      "to": "Sang",
+      "useCurrentTime": "Dùng giờ hiện tại",
+      "useCurrentTimeTooltip": "Đặt ngày và giờ thành hiện tại ở {{city}}",
+      "daysMinus": "-{{count}}n",
+      "daysPlus": "+{{count}}n",
+      "nextDay": "Ngày hôm sau",
+      "prevDay": "Ngày hôm trước",
+      "sameAsSource": "Giống nguồn",
+      "sameDay": "Cùng ngày"
+    },
+    "errors": {
+      "dateFormat": "Ngày phải theo định dạng YYYY-MM-DD.",
+      "dateNotExist": "Ngày lịch {{date}} không tồn tại.",
+      "dateRange": "Ngày nằm ngoài phạm vi lịch hợp lệ.",
+      "dstRepeated": "{{time}} xảy ra hai lần tại {{city}} (lùi giờ DST: {{firstAbbr}} / {{secondAbbr}}). Đang hiển thị lần đầu tiên ({{firstAbbr}}).",
+      "dstSkipped": "{{time}} không tồn tại tại {{city}} (đồng hồ chỉnh nhanh thêm {{gapMinutes}} phút). Đã điều chỉnh thành {{adjusted}} {{abbr}}.",
+      "enterMeetingDate": "Nhập ngày họp hợp lệ.",
+      "enterValidDate": "Nhập ngày hợp lệ (YYYY-MM-DD).",
+      "enterValidTime": "Nhập giờ hợp lệ (HH:MM).",
+      "invalidDateTime": "Ngày hoặc giờ không hợp lệ.",
+      "nlEmpty": "Nhập cụm từ như \"3pm tomorrow in Tokyo\".",
+      "nlIncludeTime": "Bao gồm thời gian như \"3pm\", \"10:30 am\", \"15:00\" hoặc \"noon\".",
+      "nlRange12h": "Giờ nằm ngoài phạm vi 12 giờ hợp lệ.",
+      "nlRange24h": "Giờ nằm ngoài phạm vi 24 giờ hợp lệ.",
+      "nlUnknownPhrase": "Không thể hiểu \"{{phrase}}\". Hãy thử \"3pm tomorrow in Tokyo\".",
+      "nlZoneNotFound": "Không tìm thấy múi giờ \"{{zone}}\".",
+      "parseFailed": "Không thể phân tích biểu thức.",
+      "timeFormat": "Giờ phải theo định dạng HH:MM.",
+      "timeRange": "Giờ phải nằm trong khoảng từ 00:00 đến 23:59.",
+      "unknownBaseZone": "Múi giờ cơ sở không xác định \"{{zone}}\".",
+      "unknownZone": "Múi giờ không xác định \"{{zone}}\"."
+    },
+    "header": {
+      "format12hTooltip": "Đồng hồ 12 giờ (Phím tắt: T)",
+      "format24hTooltip": "Đồng hồ 24 giờ (Phím tắt: T)",
+      "localTooltip": "Múi giờ hệ thống được phát hiện của bạn: {{zone}}",
+      "timeFormatAria": "Định dạng giờ",
+      "youLabel": "Bạn: {{city}}"
+    },
+    "planner": {
+      "addZoneAria": "Thêm múi giờ người tham gia",
+      "addZoneTooltip": "Thêm múi giờ của người tham gia",
+      "availableSlots": "Khung giờ trùng nhau khả dụng",
+      "bestOverlap": "Trùng khớp tốt nhất",
+      "bestOverlapRegionAria": "Khung giờ họp trùng khớp tốt nhất",
+      "bestPartial": "Khớp một phần tốt nhất: {{available}} trên {{total}} múi giờ khả dụng từ {{range}} ({{city}}).",
+      "copyBestTooltip": "Sao chép tóm tắt khung giờ họp tốt nhất",
+      "copySlotAria": "Sao chép khung giờ {{range}}",
+      "copySlotTooltip": "Sao chép giờ khung họp",
+      "currentTime": "Giờ hiện tại",
+      "emptyDesc": "Thêm ít nhất hai múi giờ để so sánh giờ làm việc.",
+      "emptyTitle": "Chưa có múi giờ nào trong trình lập lịch",
+      "end": "Kết thúc",
+      "endHourAria": "Giờ kết thúc của {{city}}",
+      "exportBestAria": "Xuất khung giờ họp tốt nhất thành tệp lịch .ics",
+      "exportBestTooltip": "Xuất khung giờ họp này thành tệp lịch .ics",
+      "exportIcs": "Xuất .ics",
+      "exportIcsAria": "Xuất khung giờ {{range}} thành .ics",
+      "exportIcsTooltip": "Xuất khung giờ thành tệp lịch .ics",
+      "hint": "Đặt giờ làm việc cho từng múi giờ để tô sáng thời gian họp trùng nhau.",
+      "icsCopyHeader": "Khung giờ họp ({{date}} · {{duration}})",
+      "icsTitle": "Họp nhóm (Trình lập lịch múi giờ Acklet)",
+      "invalidDateTitle": "Ngày họp không hợp lệ",
+      "legendAria": "Chú giải dòng thời gian",
+      "loadSampleTeam": "Tải nhóm mẫu (NY, London, Berlin)",
+      "longest": "Dài nhất",
+      "meetingDateAria": "Ngày họp",
+      "needMoreDesc": "Chọn ít nhất hai múi giờ để tìm giờ họp trùng nhau.",
+      "needMoreTitle": "Thêm một múi giờ nữa",
+      "noOverlapTitle": "Không tìm thấy khoảng trùng nhau. Hãy thử mở rộng giờ làm việc hoặc bớt múi giờ.",
+      "overlap": "Trùng nhau",
+      "overlapTip": "Trùng nhau ({{city}}): {{start}} – {{end}} ({{duration}})",
+      "start": "Bắt đầu",
+      "startHourAria": "Giờ bắt đầu của {{city}}",
+      "timelineTitle": "Dòng thời gian trùng khớp 24 giờ ({{city}})",
+      "timelineZone": "Múi giờ dòng thời gian",
+      "timelineZoneAria": "Múi giờ tham chiếu dòng thời gian",
+      "workingHours": "Giờ làm việc",
+      "zoneLabel": "Múi giờ"
+    },
+    "tabs": {
+      "convert": "Quy đổi",
+      "convertTooltip": "Quy đổi ngày và giờ giữa các múi giờ",
+      "meetingPlanner": "Lập lịch họp",
+      "meetingPlannerTooltip": "Tìm giờ họp trùng nhau giữa các múi giờ",
+      "viewsAria": "Chế độ xem múi giờ",
+      "worldClock": "Đồng hồ thế giới",
+      "worldClockTooltip": "Đồng hồ thế giới trực tiếp với chỉ báo ngày/đêm"
+    },
+    "worldClock": {
+      "addClock": "Thêm đồng hồ",
+      "addClockTooltip": "Thêm thành phố hoặc múi giờ IANA",
+      "addZoneAria": "Thêm múi giờ vào Đồng hồ thế giới",
+      "addZoneTooltip": "Thêm thành phố hoặc múi giờ IANA vào Đồng hồ thế giới",
+      "cardAria": "Đồng hồ trực tiếp {{city}}",
+      "currentLocalTime": "Giờ địa phương hiện tại ({{time}})",
+      "day": "Ban ngày",
+      "daylight24h": "Ban ngày 24h",
+      "daylightSr": "Tiến trình ban ngày: Mặt trời mọc {{sunrise}}, Mặt trời lặn {{sunset}}",
+      "daytimeTooltip": "Ban ngày (06:00–17:59 giờ địa phương)",
+      "emptyDesc": "Thêm múi giờ để theo dõi giờ địa phương trực tiếp.",
+      "emptyTitle": "Chưa thêm đồng hồ nào",
+      "hint": "Theo dõi giờ địa phương trực tiếp, trạng thái ngày/đêm và độ lệch UTC trên các múi giờ đã lưu.",
+      "midnightSun": "Mặt trời lúc nửa đêm",
+      "moveEarlier": "Di chuyển {{city}} sớm hơn",
+      "moveLater": "Di chuyển {{city}} muộn hơn",
+      "night": "Ban đêm",
+      "nighttimeTooltip": "Ban đêm (18:00–05:59 giờ địa phương)",
+      "noSunset": "Không có hoàng hôn",
+      "polarNight": "Đêm vùng cực",
+      "sunriseLabel": "Mặt trời mọc {{time}}",
+      "sunsetLabel": "Mặt trời lặn {{time}}"
+    },
+    "picker": {
+      "addDefault": "Thêm",
+      "noMatchingOptions": "Không có tùy chọn phù hợp",
+      "resetSearch": "Đặt lại tìm kiếm",
+      "searchDefault": "Tìm kiếm...",
+      "searchPlaceholder": "Thành phố, múi giờ hoặc mã (vd. Tokyo, IST)...",
+      "selectDefault": "Chọn..."
+    }
+  },
+  "tools": {
+    "timezone-converter": {
+      "name": "Trình chuyển đổi múi giờ",
+      "shortDescription": "Quy đổi ngày và giờ giữa các múi giờ IANA với nhận biết DST và đồng hồ địa phương trực tiếp.",
+      "hubDescription": "Quy đổi giờ giữa các múi giờ IANA với DST và đồng hồ trực tiếp.",
+      "description": "Quy đổi ngày và giờ giữa các múi giờ IANA toàn cầu mà không cần tự tính độ lệch. Tìm kiếm theo thành phố, tên múi giờ hoặc chữ viết tắt, so sánh nhiều đích cùng lúc, chuyển đổi định dạng 12h/24h và xử lý tin cậy chuyển tiếp DST, đường đổi ngày quốc tế cũng như múi giờ lệch nửa giờ/45 phút.",
+      "about": "Trình chuyển đổi múi giờ giúp bạn quy đổi bất kỳ ngày giờ nào giữa các múi giờ IANA toàn cầu với xử lý Giờ tiết kiệm ánh sáng ban ngày (DST) chính xác, so sánh đa múi giờ và đồng hồ địa phương trực tiếp — được tính toán 100% cục bộ trong trình duyệt của bạn.",
+      "features": [
+        "Trình chọn múi giờ IANA có thể tìm kiếm hỗ trợ thành phố, ID múi giờ và chữ viết tắt",
+        "Quy đổi một ngày giờ nguồn sang nhiều múi giờ đích cùng lúc",
+        "Hoán đổi một nhấp chuột giữa múi giờ nguồn và đích mà vẫn giữ nguyên ngày",
+        "Xử lý Giờ tiết kiệm ánh sáng ban ngày (DST) tự động và phát hiện chuyển tiếp",
+        "Chuyển đổi định dạng hiển thị 12 giờ và 24 giờ",
+        "Hiển thị giờ địa phương trực tiếp và chênh lệch so với múi giờ của chính bạn"
+      ],
+      "howTo": [
+        "Chọn múi giờ nguồn, ngày và giờ của bạn.",
+        "Thêm một hoặc nhiều múi giờ đích để so sánh.",
+        "Xem lại thời gian quy đổi, độ lệch UTC, thay đổi ngày và chênh lệch so với múi giờ địa phương.",
+        "Sao chép bất kỳ kết quả quy đổi nào vào bảng nhớ tạm chỉ bằng một cú nhấp chuột."
+      ],
+      "faqs": [
+        {
+          "id": "faq-dst",
+          "question": "Giờ tiết kiệm ánh sáng ban ngày (DST) hoạt động như thế nào?",
+          "answer": "Mọi phép quy đổi đều đánh giá ngày giờ chính xác dựa trên cơ sở dữ liệu múi giờ IANA của trình duyệt, tự động điều chỉnh độ lệch cho các chuyển tiếp DST và gắn cờ các giờ bị bỏ qua hoặc lặp lại."
+        },
+        {
+          "id": "faq-privacy",
+          "question": "Công cụ này có gửi dữ liệu nào lên máy chủ không?",
+          "answer": "Không. Mọi thao tác tra cứu và quy đổi múi giờ đều chạy cục bộ trong bộ nhớ trình duyệt của bạn."
+        }
+      ]
+    },
+    "clipboard": {
+      "name": "Bảng nhớ tạm Trực tuyến",
+      "shortDescription": "Chia sẻ văn bản, liên kết, hình ảnh và tệp giữa hai thiết bị bất kỳ bằng mã 5 chữ số.",
+      "hubDescription": "Chia sẻ văn bản, liên kết, hình ảnh và tệp giữa các thiết bị bằng mã 5 chữ số.",
+      "description": "Bảng nhớ tạm Trực tuyến là công cụ miễn phí để chuyển nội dung từ thiết bị này sang thiết bị khác mà không cần email, dây cáp hay ứng dụng nhắn tin. Dán văn bản hoặc liên kết, hoặc thêm hình ảnh và tệp, bạn sẽ nhận được một mã 5 chữ số. Nhập mã đó trên điện thoại, máy tính bảng hoặc máy tính khác và mọi thứ bạn đã chia sẻ sẽ xuất hiện ngay lập tức.\n\nCông cụ hoạt động trên mọi trình duyệt hiện đại và không cần tài khoản. Các mục được chia sẻ chỉ lưu trên máy chủ của chúng tôi để thiết bị nhận có thể tải về và tự động xóa sau 7 ngày. Bạn cũng có thể tự xóa bất cứ lúc nào.\n\nHãy dùng để gửi liên kết từ máy tính xách tay sang điện thoại, chuyển ảnh sang máy tính không cần cáp hoặc gửi tài liệu cho đồng nghiệp ở mạng khác. Mỗi tệp có thể lớn tới 200 MB.",
+      "about": "Bảng nhớ tạm Trực tuyến là không gian làm việc nhẹ nhàng, riêng tư để chuyển đoạn văn bản, liên kết, hình ảnh và tệp giữa hai thiết bị bất kỳ trong vài giây. Không cần tạo tài khoản, không cần cài ứng dụng và hoàn toàn không theo dõi hay quảng cáo.\n\nNhập nhanh mã 5 chữ số để ghép nối các thiết bị của bạn qua mạng. Nội dung chỉ nằm trong bộ nhớ và lưu trữ tạm thời cho đến khi được nhận hoặc hết hạn, đảm bảo bí mật cho dữ liệu của bạn.",
+      "features": [
+        "Chạy trên trình duyệt của bạn",
+        "Không cần đăng ký tài khoản",
+        "Không theo dõi & không quảng cáo",
+        "Mã đồng bộ 5 chữ số tức thì",
+        "Lên tới 200 MB mỗi tệp",
+        "Tự động xóa"
+      ],
+      "howTo": [
+        "Dán đoạn văn bản, liên kết hoặc thả tệp vào tab Gửi.",
+        "Một mã ghép nối 5 chữ số an toàn được tạo ngay lập tức.",
+        "Mở Bảng nhớ tạm Trực tuyến trên thiết bị nhận và chọn Nhận.",
+        "Nhập mã 5 chữ số để xem trước và tải xuống các mục của bạn ngay lập tức."
+      ],
+      "faqs": [
+        {
+          "id": "faq-free",
+          "question": "Bảng nhớ tạm Trực tuyến có hoàn toàn miễn phí không?",
+          "answer": "Có. Bảng nhớ tạm Trực tuyến hoàn toàn miễn phí, không có tường thu phí ẩn, gói đăng ký hay giới hạn sử dụng."
+        },
+        {
+          "id": "faq-privacy",
+          "question": "Bạn có thu thập dữ liệu cá nhân hay hiển thị quảng cáo không?",
+          "answer": "Không. Acklet giữ cam kết quyền riêng tư nghiêm ngặt: không quảng cáo, không mã theo dõi và không thu thập dữ liệu cá nhân. Bạn không bao giờ cần cung cấp địa chỉ email hay đăng ký."
+        },
+        {
+          "id": "faq-max-size",
+          "question": "Kích thước tệp tối đa được hỗ trợ là bao nhiêu?",
+          "answer": "Bạn có thể chuyển tệp có dung lượng lên đến 200 MB mỗi tệp. Quá trình tải lên sử dụng tính năng chia đoạn có thể tiếp tục để truyền tải luôn tin cậy ngay cả khi kết nối không ổn định."
+        },
+        {
+          "id": "faq-retention",
+          "question": "Nội dung đã chia sẻ tồn tại trong bao lâu?",
+          "answer": "Nội dung được lưu trữ tạm thời để truyền tải và tự động xóa sau 7 ngày (hoặc sớm hơn nếu người gửi tự xóa)."
+        },
+        {
+          "id": "faq-devices",
+          "question": "Những thiết bị và trình duyệt nào được hỗ trợ?",
+          "answer": "Bảng nhớ tạm Trực tuyến chạy trực tiếp trên mọi trình duyệt web hiện đại trên macOS, Windows, Linux, iOS và Android mà không cần cài đặt ứng dụng."
+        }
+      ]
+    },
+    "qr-generator": {
+      "name": "Trình tạo Mã QR",
+      "shortDescription": "Tạo, tùy chỉnh và tải xuống mã QR độ phân giải cao cục bộ trên trình duyệt của bạn.",
+      "hubDescription": "Tạo, tùy chỉnh và tải xuống mã QR độ phân giải cao cục bộ.",
+      "description": "Tạo mã QR cho trang web, văn bản thuần túy, tin nhắn email và số điện thoại. Tùy chỉnh mức sửa lỗi và kích thước, kiểm tra độ tương phản màu sắc, xem trước theo thời gian thực và tải xuống tệp PNG sắc nét mà không gửi dữ liệu lên máy chủ từ xa.",
+      "about": "Trình tạo QR là tiện ích nhẹ, ưu tiên quyền riêng tư để tạo và tùy chỉnh mã QR cho văn bản, URL, địa chỉ email và số điện thoại. Mọi thứ được tính toán 100% phía máy khách không có đo từ xa.",
+      "features": [
+        "Xử lý cục bộ trong trình duyệt của bạn — không theo dõi",
+        "Hỗ trợ Văn bản, URL, email mailto: và số điện thoại tel:",
+        "Xem trước tức thì theo thời gian thực ngay khi gõ phím",
+        "Tải xuống PNG độ phân giải cao chỉ với một cú nhấp chuột",
+        "Hỗ trợ giao diện kép gọn gàng (Tối & Sáng)"
+      ],
+      "howTo": [
+        "Chọn loại nội dung của bạn: Văn bản, URL, Email hoặc Điện thoại.",
+        "Nhập văn bản hoặc liên kết của bạn vào ô nhập liệu.",
+        "Kiểm tra bản xem trước mã QR trực tiếp ở bên phải.",
+        "Nhấp Tải xuống PNG để lưu mã của bạn ngay lập tức."
+      ],
+      "faqs": [
+        {
+          "id": "faq-privacy",
+          "question": "Trình tạo QR này có gửi dữ liệu của tôi lên máy chủ không?",
+          "answer": "Không. Toàn bộ quá trình tạo mã QR diễn ra 100% phía máy khách trên trình duyệt của bạn. Không có văn bản, liên kết, email hay số điện thoại nào rời khỏi thiết bị của bạn."
+        },
+        {
+          "id": "faq-formats",
+          "question": "Những loại nội dung nào được hỗ trợ?",
+          "answer": "Bạn có thể tạo mã QR cho văn bản thuần túy, URL trang web, địa chỉ email RFC 5322 (mailto:) và số điện thoại quốc tế (tel:)."
+        },
+        {
+          "id": "faq-commercial",
+          "question": "Tôi có thể sử dụng mã QR đã tạo cho các dự án thương mại và in ấn không?",
+          "answer": "Có! Mã QR được tạo ra hoàn toàn miễn phí và không bị ràng buộc cho mục đích sử dụng cá nhân hoặc thương mại."
+        }
+      ]
+    },
+    "barcode-generator": {
+      "name": "Trình tạo Mã vạch",
+      "shortDescription": "Tạo mã vạch 1D và 2D đạt chuẩn cục bộ trong trình duyệt với khả năng xuất vector.",
+      "hubDescription": "Tạo mã vạch 1D và 2D đạt chuẩn cục bộ trong trình duyệt của bạn.",
+      "description": "Tạo mã vạch bán lẻ, hậu cần và công nghiệp đạt chuẩn. Tự động tính chữ số kiểm tra, tùy chỉnh kích thước, màu sắc và văn bản đọc được, đồng thời xuất tệp PNG, SVG hoặc PDF sắc nét hoàn toàn trong trình duyệt.",
+      "about": "Mã vạch là biểu diễn quang học có thể đọc bằng máy của dữ liệu dưới dạng các vạch song song hoặc ma trận hai chiều. Trình tạo này hỗ trợ các chuẩn bán lẻ, công nghiệp và hậu cần phổ biến bao gồm Code 128, EAN-13, UPC-A, UPC-E, EAN-8, ISBN-13, Code 39, Code 93, ITF-14, Interleaved 2 of 5 và Codabar, cùng mã vạch tạm thời có thời hạn.\n\nMã vạch tiêu chuẩn và tệp hàng loạt được xử lý 100% trong bộ nhớ trình duyệt của bạn: không có dữ liệu nào rời khỏi thiết bị. Mã vạch tạm thời lưu thông tin xác minh được mã hóa trên máy chủ Acklet cho đến khi hết hạn, sau đó bị xóa vĩnh viễn.",
+      "features": [
+        "Hỗ trợ 11 chuẩn mã vạch bán lẻ, hậu cần và công nghiệp",
+        "Tự động tính chữ số kiểm tra GS1 modulo-10 kèm xác thực",
+        "Định kích thước theo tiêu chuẩn với điều khiển milimet, inch và độ phóng đại",
+        "Màu vạch và nền tùy chỉnh kèm kiểm tra độ tương phản tích hợp",
+        "Định dạng văn bản đọc được, tùy chỉnh phông chữ và nhóm chữ số theo chuẩn",
+        "Xuất SVG không mất dữ liệu, PNG 300 DPI, PDF vector và sao chép ảnh vào bảng nhớ tạm",
+        "Lịch sử cục bộ giúp gọi lại nhanh và liên kết tham số có thể chia sẻ",
+        "Không gửi yêu cầu máy chủ, không theo dõi và bảo mật sẵn sàng ngoại tuyến 100%"
+      ],
+      "howTo": [
+        "Chọn chuẩn mã vạch mục tiêu từ bộ chọn định dạng đã nhóm.",
+        "Nhập giá trị dữ liệu hoặc mã số của bạn vào trường giá trị.",
+        "Điều chỉnh kích thước, màu sắc, vùng trống hoặc tùy chọn văn bản trong tab tùy chỉnh.",
+        "Tải xuống mã vạch dưới dạng PNG, SVG vector hoặc PDF sẵn sàng để in."
+      ],
+      "faqs": [
+        {
+          "id": "faq-format-choice",
+          "question": "Tôi nên sử dụng định dạng nào?",
+          "answer": "Đối với sản phẩm bán lẻ tại Bắc Mỹ, hãy dùng UPC-A. Đối với hàng bán lẻ tại châu Âu và quốc tế, dùng EAN-13. Đối với sách, dùng ISBN-13. Đối với thùng vận chuyển và đóng gói hậu cần, dùng ITF-14 hoặc Code 128. Đối với kiểm kê chung, theo dõi nội bộ và dữ liệu chữ-số, dùng Code 128."
+        },
+        {
+          "id": "faq-ean-vs-upc",
+          "question": "Sự khác biệt giữa EAN-13 và UPC-A là gì?",
+          "answer": "UPC-A gồm 12 chữ số và chủ yếu được sử dụng tại Hoa Kỳ và Canada. EAN-13 gồm 13 chữ số và là chuẩn bán lẻ toàn cầu. Mã vạch UPC-A về mặt chức năng tương đương với mã vạch EAN-13 có thêm số 0 ở đầu."
+        },
+        {
+          "id": "faq-gs1-prefix",
+          "question": "Tôi có cần đăng ký số cho sản phẩm bán tại cửa hàng không?",
+          "answer": "Có. Nếu bạn dự định bán hàng hóa vật lý thông qua các nhà bán lẻ thương mại hoặc siêu thị, bạn phải xin tiền tố công ty GS1 chính thức từ GS1 (gs1.org). Đối với theo dõi nội bộ, kho kín hoặc thẻ thành viên, bạn có thể dùng bất kỳ chuỗi số hợp lệ nào mà không cần đăng ký."
+        },
+        {
+          "id": "faq-check-digit",
+          "question": "Chữ số kiểm tra là gì?",
+          "answer": "Chữ số kiểm tra là chữ số cuối cùng trong mã vạch được tính bằng công thức toán học (như GS1 modulo 10) dựa trên các chữ số đứng trước. Nó giúp ngăn máy quét đọc sai mã vạch bị hỏng hoặc thiếu nét thông qua xác thực toán học."
+        },
+        {
+          "id": "faq-scanning-issues",
+          "question": "Tại sao mã vạch của tôi không quét được?",
+          "answer": "Các nguyên nhân thường gặp bao gồm thiếu khoảng trống vùng yên tĩnh quanh các vạch, độ tương phản màu kém (như vạch sáng trên nền tối), in nhỏ hơn kích thước tối thiểu khuyến nghị hoặc nhập ký tự không hợp lệ với chuẩn đã chọn."
+        },
+        {
+          "id": "faq-print-size",
+          "question": "Tôi nên in ở kích thước nào?",
+          "answer": "Đối với mã vạch bán lẻ EAN-13 và UPC-A, chiều rộng chuẩn danh định 100% xấp xỉ 37,29 mm (1,47 inch) và chiều cao 25,93 mm (1,02 inch). Quy chuẩn GS1 cho phép phóng đại từ 80% đến 200%. Với nhãn vận chuyển, kích thước lớn hơn giúp quét tin cậy từ khoảng cách xa hơn."
+        },
+        {
+          "id": "faq-colors",
+          "question": "Tôi có thể dùng màu sắc không?",
+          "answer": "Hầu hết máy quét mã vạch quang học sử dụng tia laser đỏ hoặc cảm biến ánh sáng đỏ. Các vạch tối (đen, xanh dương đậm, xanh lá đậm) trên nền sáng (trắng, vàng nhạt) quét rất ổn định. Không bao giờ dùng vạch màu đỏ hoặc cam, và tránh vạch sáng trên nền tối."
+        },
+        {
+          "id": "faq-bulk",
+          "question": "Tôi có thể tạo nhiều mã cùng lúc không?",
+          "answer": "Giai đoạn 1 tập trung vào tạo và tùy chỉnh từng mã vạch đơn lẻ độ chính xác cao. Tạo hàng loạt, đánh số tuần tự và tải lên CSV được lên kế hoạch cho Giai đoạn 2."
+        },
+        {
+          "id": "faq-privacy",
+          "question": "Dữ liệu của tôi có bị lưu lại không?",
+          "answer": "Mã vạch tiêu chuẩn được tạo hoàn toàn phía máy khách trong bộ nhớ trình duyệt; không có số, tên hay giá trị nào được gửi tới bất kỳ máy chủ nào. Khi bạn tạo mã vạch tạm thời, bản ghi xác minh của nó được lưu mã hóa trên Acklet cho đến ngày hết hạn bạn chọn, sau đó tự động xóa."
+        },
+        {
+          "id": "faq-barcode-vs-qr",
+          "question": "Sự khác biệt giữa mã vạch và mã QR là gì?",
+          "answer": "Mã vạch tuyến tính 1D truyền thống chứa từ 1 đến 80 ký tự chữ-số trong các vạch dọc, lý tưởng để tra cứu nhanh sản phẩm và mã kho. Mã QR 2D lưu trữ hàng nghìn ký tự trong lưới vuông, hỗ trợ URL trang web, danh thiếp và quét bằng camera điện thoại từ mọi góc độ."
+        }
+      ]
+    },
+    "datalens": {
+      "name": "DataLens",
+      "shortDescription": "Bàn làm việc dữ liệu có cấu trúc đa định dạng để định dạng, kiểm tra, xác thực, so sánh và trực quan hóa JSON, YAML, XML và hơn thế nữa.",
+      "hubDescription": "Định dạng, kiểm tra, xác thực và so sánh dữ liệu JSON, YAML, XML và CSV.",
+      "description": "Làm sạch dữ liệu lộn xộn, xác thực cú pháp với chỉ báo lỗi từng dòng, so sánh tài liệu bằng diff chia đôi hoặc hợp nhất, làm phẳng dữ liệu phân cấp thành bảng, khám phá cây AST tương tác và tạo mô hình hợp đồng kiểu bằng 9 ngôn ngữ lập trình.\n\nDataLens hoạt động với JSON, YAML, XML, CSV, TOML và lệnh cURL, kèm chuyển đổi định dạng trực tiếp và tự động sửa các lỗi định dạng phổ biến.",
+      "about": "DataLens là bàn làm việc dữ liệu có cấu trúc nhanh, thân thiện bàn phím để định dạng, xác thực, kiểm tra, so sánh và chuyển đổi payload JSON, YAML, XML, CSV, TOML và cURL mà không truyền lên máy chủ.\n\nMọi quá trình phân tích, xác thực AST, làm phẳng lược đồ, dựng đồ thị và so sánh diff đều chạy hoàn toàn trong bộ nhớ trình duyệt cục bộ của bạn.",
+      "features": [
+        "Thực thi ngoại tuyến 100% phía máy khách — không truyền dữ liệu lên máy chủ",
+        "Hỗ trợ đa định dạng cho JSON, YAML, XML, CSV, TOML và cURL",
+        "Làm đẹp, thu gọn, sắp xếp khóa, thoát/bỏ thoát ký tự và sửa lỗi tức thì",
+        "Trình trực quan hóa cây AST tương tác với tìm kiếm nút và công cụ sao chép",
+        "Chế độ xem bảng làm phẳng với cột có thể sắp xếp và xuất CSV/HTML",
+        "Công cụ diff chia đôi & hợp nhất nâng cao với tách token ở cấp độ từ",
+        "Trình tạo mã hợp đồng kiểu cho 9 ngôn ngữ (TypeScript, Python, Go, Rust, Java, v.v.)"
+      ],
+      "howTo": [
+        "Dán dữ liệu JSON, YAML, XML, CSV, TOML hoặc cURL thô vào trình chỉnh sửa.",
+        "Nhấp Định dạng để làm đẹp hoặc sử dụng các công cụ chuyển đổi phụ.",
+        "Kiểm tra dữ liệu qua các chế độ xem Cây, Bảng, Đồ thị, Thống kê hoặc Tạo mã.",
+        "Chuyển sang So sánh & Diff để xem xét các thay đổi giữa hai payload."
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "Dữ liệu của tôi có được truyền hoặc lưu trữ từ xa không?",
+          "answer": "Không. Mọi thao tác phân tích, xác thực, chuyển đổi và so sánh đều thực thi hoàn toàn trong bộ nhớ cục bộ trình duyệt của bạn."
+        },
+        {
+          "id": "formats",
+          "question": "Những định dạng dữ liệu nào được hỗ trợ?",
+          "answer": "DataLens phân tích và chuyển đổi trực tiếp giữa JSON, YAML, XML, CSV, TOML và lệnh cURL."
+        }
+      ]
+    },
+    "color-studio": {
+      "name": "Color Studio",
+      "shortDescription": "Bộ công cụ màu hợp nhất: bộ chọn nâng cao, trích xuất màu từ ảnh, tạo dải chuyển sắc, kiểm tra tương phản WCAG, tạo bảng màu và mô phỏng thị giác.",
+      "hubDescription": "Sáu công cụ màu trên trình duyệt để chọn màu, tạo bảng màu, gradient và kiểm tra WCAG.",
+      "description": "Thiết kế, trích xuất, kiểm tra và xuất các hệ thống màu dễ tiếp cận mà không tải lên máy chủ. Bao gồm Bộ chọn Nâng cao, Trình trích xuất từ ảnh, Trình tạo CSS Gradient, Kiểm tra Tương phản WCAG, Tạo Bảng màu hài hòa và Mô phỏng Mù màu.",
+      "about": "Acklet Color Studio kết hợp sáu công cụ màu thiết yếu thành một trạm làm việc sáng tạo trên trình duyệt.\n\nChuyển đổi định dạng theo thời gian thực giữa HEX, RGB, HSL, HSV và CMYK; lấy mẫu màu chủ đạo từ hình ảnh; tạo dải màu CSS gradient mượt mà; kiểm tra khả năng tiếp cận theo WCAG 2.1; tổng hợp bảng màu hài hòa; và mô phỏng 8 dạng khiếm khuyết thị giác màu — tất cả xử lý 100% cục bộ trong bộ nhớ trình duyệt.",
+      "features": [
+        "Bộ chọn màu nâng cao với bảng phổ màu 2D, thanh trượt sắc độ và độ mờ alpha",
+        "Chuyển đổi theo thời gian thực giữa các định dạng HEX, RGB, HSL, HSV và CMYK",
+        "Trích xuất màu từ ảnh phía trình duyệt qua canvas HTML5 kèm kính lúp tương tác",
+        "Trình tạo CSS gradient tương tác với đĩa xoay góc và các điểm màu kéo thả được",
+        "Trình kiểm tra độ tương phản WCAG 2.1 AA & AAA với tự động điều chỉnh độ sáng thông minh",
+        "Trình tạo bảng màu hài hòa (Tương đồng, Bổ túc, Bộ ba, Bộ bốn)",
+        "Mô phỏng mù màu cho cả 8 dạng khiếm khuyết bằng ma trận Brettel & Vienot",
+        "Thực thi riêng tư 100% trong bộ nhớ máy khách, không theo dõi"
+      ],
+      "howTo": [
+        "Chọn một mô-đun từ thanh điều hướng trên cùng hoặc thanh chuyển phân đoạn.",
+        "Chọn, trích xuất hoặc tạo màu bằng các điều khiển tương tác.",
+        "Nhấp vào bất kỳ ô màu mẫu nào để sao chép giá trị ở dạng HEX, RGB hoặc HSL.",
+        "Chuyển tiếp màu giữa các mô-đun chỉ bằng một cú nhấp để kiểm tra tương phản hoặc tạo gradient."
+      ],
+      "faqs": [
+        {
+          "id": "faq-privacy",
+          "question": "Hình ảnh hoặc màu sắc tôi tải lên có được gửi tới máy chủ không?",
+          "answer": "Không. Mọi thứ trong Color Studio chạy hoàn toàn trên thiết bị của bạn trong bộ nhớ trình duyệt. Hình ảnh được giải mã cục bộ trên canvas HTML5 và không bao giờ rời khỏi máy tính."
+        },
+        {
+          "id": "faq-wcag",
+          "question": "Cần tỷ lệ tương phản nào để đảm bảo khả năng tiếp cận?",
+          "answer": "WCAG 2.1 yêu cầu tỷ lệ tương phản tối thiểu 4,5:1 cho văn bản thường và 3:1 cho văn bản lớn (18pt hoặc 14pt in đậm) để đạt Mức AA. Mức AAA yêu cầu 7:1 cho văn bản thường và 4,5:1 cho văn bản lớn."
+        },
+        {
+          "id": "faq-sharing",
+          "question": "Tôi có thể chuyển màu giữa các mô-đun khác nhau không?",
+          "answer": "Có. Mỗi mẫu màu đều có nút thao tác nhanh để gửi ngay màu đó sang Kiểm tra tương phản, Tạo Gradient, Tạo bảng màu hoặc Bộ chọn màu."
+        }
+      ]
+    },
+    "device-studio": {
+      "name": "Device Studio",
+      "shortDescription": "Bộ chẩn đoán trình duyệt hợp nhất: webcam, micrô, loa, tốc độ internet, IP công cộng và chia sẻ màn hình.",
+      "hubDescription": "Kiểm tra webcam, micrô, loa, tốc độ internet, IP công cộng và màn hình.",
+      "description": "Kiểm tra, hiệu chỉnh và chẩn đoán camera, micrô, đầu ra âm thanh, tốc độ internet, IP công cộng và chia sẻ màn hình mà không theo dõi từ máy chủ. Bao gồm 6 mô-đun kiểm tra độc lập, kiểm tra mức độ sẵn sàng họp, điểm sức khỏe thiết bị và báo cáo chẩn đoán.",
+      "about": "Acklet Device Studio tập hợp sáu công cụ chẩn đoán thiết yếu vào một trạm kiểm tra phần cứng và mạng trên trình duyệt.\n\nKiểm tra và hiệu chỉnh webcam với phát hiện độ phân giải và FPS trực tiếp; xác minh độ nhạy micrô bằng đồng hồ đo decibel, dao động ký và phát lại vòng lặp 5 giây; kiểm tra kênh âm thanh nổi của loa và tai nghe, quét tần số và nhiễu; đo tốc độ tải xuống, tải lên, ping và jitter trực tiếp; kiểm tra IP công cộng, ISP và rò rỉ WebRTC; và kiểm tra chia sẻ màn hình — tất cả 100% cục bộ.",
+      "features": [
+        "Kiểm tra webcam trực tiếp với phát hiện độ phân giải (4K/1080p/720p/VGA), đo FPS, phân tích độ sáng và chụp ảnh nhanh",
+        "Trình phân tích micrô thời gian thực với đồng hồ đo decibel (dBFS), dao động ký âm thanh, phổ tần số FFT và phát lại vòng lặp 5 giây",
+        "Bộ chẩn đoán loa và tai nghe với tách kênh stereo trái/phải, quét tần số 20Hz-20kHz và bộ tạo nhiễu",
+        "Kiểm tra tốc độ internet trên trình duyệt chính xác đo băng thông tải xuống, tải lên, độ trễ ping và jitter",
+        "Kiểm tra IP công cộng và thông tin mạng hiển thị IPv4/IPv6, ISP, ASN, vị trí địa lý, kiểm tra rò rỉ LAN cục bộ và chi tiết mạng",
+        "Chẩn đoán chia sẻ màn hình xác minh lựa chọn bề mặt hiển thị, độ phân giải ghi, tốc độ khung hình trực tiếp và thu âm thanh hệ thống",
+        "Kiểm tra Sẵn sàng Họp 1 cú nhấp xác minh toàn bộ tình trạng âm thanh, hình ảnh và mạng cho Zoom, Google Meet và Microsoft Teams",
+        "Cam kết quyền riêng tư 100% phía máy khách, không truyền dữ liệu video, âm thanh hay bản ghi nào tới máy chủ bên ngoài"
+      ],
+      "howTo": [
+        "Chọn một mô-đun phần cứng hoặc mạng từ các tab điều hướng trên cùng hoặc thẻ trang chủ.",
+        "Cấp quyền trình duyệt khi được hỏi đối với Camera, Micrô hoặc Chia sẻ màn hình.",
+        "Làm theo hướng dẫn kiểm tra trực tiếp để kiểm tra phản hồi phần cứng, mức âm lượng hoặc tốc độ mạng.",
+        "Chạy Kiểm tra Sẵn sàng Họp trước các cuộc họp video quan trọng để kiểm tra toàn diện hệ thống."
+      ],
+      "faqs": [
+        {
+          "id": "faq-privacy",
+          "question": "Video camera hoặc luồng âm thanh micrô của tôi có bị lưu hay gửi lên máy chủ không?",
+          "answer": "Không. Mọi thứ trong Device Studio đều chạy hoàn toàn trong hộp cát trình duyệt của bạn. Không có khung hình video, bản ghi âm thanh hay ảnh chụp màn hình nào được gửi tới bất kỳ dịch vụ máy chủ hay bên thứ ba nào."
+        },
+        {
+          "id": "faq-permissions",
+          "question": "Tại sao trình duyệt lại yêu cầu quyền camera, micrô hoặc chia sẻ màn hình?",
+          "answer": "Trình duyệt web yêu cầu sự cho phép rõ ràng của người dùng trước khi cho phép trang web truy cập phần cứng vật lý hoặc chụp nội dung màn hình. Bạn có thể thu hồi các quyền này bất kỳ lúc nào trong cài đặt thanh địa chỉ trình duyệt."
+        },
+        {
+          "id": "faq-speed-accuracy",
+          "question": "Kiểm tra tốc độ internet trên trình duyệt chính xác đến mức nào?",
+          "answer": "Bài kiểm tra tốc độ đo thông lượng duy trì và Thời gian khứ hồi (RTT) bằng luồng HTTPS tiêu chuẩn tới các điểm cuối CDN toàn cầu công suất cao, cho phép đo băng thông thực tế mà không cần Flash hay trình bổ trợ bên thứ ba."
+        },
+        {
+          "id": "faq-loopback",
+          "question": "Kiểm tra vòng lặp (loopback) micrô là gì?",
+          "answer": "Kiểm tra vòng lặp ghi lại một mẫu giọng nói dài 5 giây của bạn và phát lại qua loa hoặc tai nghe. Điều này giúp bạn nghe chính xác giọng mình nghe như thế nào đối với những người khác trong cuộc họp."
+        }
+      ]
+    },
+    "temp-email": {
+      "name": "Email Tạm thời",
+      "shortDescription": "Tạo hộp thư đến email tạm thời dùng một lần, nhận tin nhắn theo thời gian thực và tự động trích xuất mã OTP cùng liên kết xác minh.",
+      "hubDescription": "Tạo hộp thư tạm thời dùng một lần và trích xuất OTP theo thời gian thực.",
+      "description": "Tạo địa chỉ email tạm thời tức thì, nhận thư đến theo thời gian thực với làm mới tự động thông minh và tự động trích xuất mã xác minh OTP cùng liên kết xác nhận chỉ với một cú nhấp sao chép.\n\nQuản lý nhiều hộp thư dùng một lần cùng lúc, chia sẻ qua các thiết bị bằng mã QR và đọc email HTML an toàn có chống theo dõi. Không cần đăng ký.",
+      "about": "Email Tạm thời là dịch vụ hộp thư dùng một lần riêng tư được hỗ trợ bởi Mail.tm API. Dịch vụ cung cấp hộp thư ẩn danh tức thì để nhận email kích hoạt, mã xác minh và mật khẩu dùng một lần mà không làm lộ email cá nhân.\n\nTất cả thư và hộp thư đều mang tính tạm thời và tự động hết hạn, bảo vệ quyền riêng tư của bạn khi đăng ký và kiểm thử ứng dụng.",
+      "features": [
+        "Tạo email tạm thời ngay lập tức khi tải trang",
+        "Vận hành bởi hạ tầng công cộng và API của Mail.tm",
+        "Hộp thư đến trực tiếp với tần suất tự làm mới tùy chỉnh (5s, 10s, 15s, 30s hoặc thủ công)",
+        "Trình trích xuất OTP thông minh phát hiện mã xác minh 4-8 chữ số kèm sao chép 1 nhấp",
+        "Trình phát hiện liên kết xác minh tự động với quyền mở xác nhận 1 nhấp",
+        "Hiển thị email HTML trong hộp cát an toàn ngăn rò rỉ CSS",
+        "Bảo vệ chống theo dõi chú trọng quyền riêng tư, chặn pixel gián điệp từ xa",
+        "Nhiều hộp thư tạm thời hoạt động đồng thời dễ dàng chuyển đổi",
+        "Chia sẻ mã QR để xem cùng hộp thư đến trên thiết bị di động",
+        "Tìm kiếm và lọc tức thì theo người gửi, tiêu đề, OTP và tệp đính kèm",
+        "Hỗ trợ hai giao diện độ tương phản cao (Tối & Sáng) đạt chuẩn WCAG AA",
+        "Bố cục di động đáp ứng với trình xem thư trượt vào riêng biệt"
+      ],
+      "howTo": [
+        "Sao chép địa chỉ email tạm thời vừa tạo chỉ bằng một cú nhấp.",
+        "Sử dụng địa chỉ này khi đăng ký trên bất kỳ trang web nào hoặc kiểm thử luồng email.",
+        "Đợi vài giây để thư đến xuất hiện trong hộp thư trực tiếp của bạn.",
+        "Nhấp vào email để xem nội dung, hoặc sao chép ngay mã OTP được tô sáng.",
+        "Khi hoàn tất, hãy chuyển hộp thư, đổi địa chỉ hoặc xóa hoàn toàn hộp thư."
+      ],
+      "faqs": [
+        {
+          "id": "faq-what-is-temp-email",
+          "question": "Địa chỉ email tạm thời là gì?",
+          "answer": "Địa chỉ email tạm thời (dùng một lần) là hộp thư dùng tạm được tạo ra để nhận email mà không tiết lộ địa chỉ email cá nhân thật của bạn. Nó giúp bảo vệ hộp thư chính khỏi thư rác và rò rỉ dữ liệu."
+        },
+        {
+          "id": "faq-how-long-active",
+          "question": "Địa chỉ email tạm thời tồn tại trong bao lâu?",
+          "answer": "Hộp thư và tin nhắn tạm thời có thời hạn ngắn. Miễn là còn hoạt động trong phiên trình duyệt, chúng vẫn truy cập được và tự động làm mới. Mail.tm lưu giữ thư tạm thời trước khi tự động hết hạn và dọn dẹp."
+        },
+        {
+          "id": "faq-can-i-send-email",
+          "question": "Tôi có thể gửi email từ địa chỉ tạm thời này không?",
+          "answer": "Không. Để ngăn thư rác và lạm dụng, Mail.tm và Acklet chỉ hỗ trợ nhận email đến. Bạn không thể gửi thư đi."
+        },
+        {
+          "id": "faq-otp-detection",
+          "question": "Trình trích xuất OTP Thông minh hoạt động như thế nào?",
+          "answer": "Khi có email đến, trình phân tích thông minh phía máy khách của chúng tôi sẽ quét tiêu đề, văn bản thuần và nội dung HTML để tìm mã xác minh, mã PIN bảo mật và mật khẩu một lần. Nếu thấy, mã sẽ được làm nổi bật kèm nút sao chép 1 nhấp."
+        },
+        {
+          "id": "faq-privacy-security",
+          "question": "Dịch vụ email tạm thời này có riêng tư và an toàn không?",
+          "answer": "Có. Chúng tôi không yêu cầu tài khoản, mật khẩu hay thông tin danh tính cá nhân. Pixel theo dõi bị chặn mặc định. Tuy nhiên, vì tên miền tạm thời là công khai, đừng bao giờ dùng email tạm thời cho tài khoản ngân hàng, tài chính hay chính phủ quan trọng."
+        },
+        {
+          "id": "faq-multiple-inboxes",
+          "question": "Tôi có thể quản lý nhiều email tạm thời cùng lúc không?",
+          "answer": "Có! Bạn có thể tạo tối đa 5 hộp thư tạm thời cùng lúc và chuyển đổi qua lại bằng bộ chuyển hộp thư ở phía trên công cụ."
+        }
+      ]
+    },
+    "file-converter": {
+      "name": "Trình chuyển đổi Tệp",
+      "shortDescription": "Chuyển đổi tài liệu, bảng tính, bản trình bày và tệp với độ trung thực cao, kiểm tra cấu trúc và bảo mật.",
+      "hubDescription": "Chuyển đổi tài liệu, bảng tính, bản trình bày và tệp một cách riêng tư.",
+      "description": "Tải lên tối đa 20 tài liệu, kiểm tra các thành phần cấu trúc, cấu hình độ trung thực bố cục và phạm vi trang, rồi tải xuống từng tệp hoặc một tệp lưu trữ ZIP thống nhất không có hình mờ.",
+      "about": "Trình chuyển đổi Tệp cung cấp khả năng chuyển đổi tài liệu hàng loạt đa định dạng giữa DOCX, XLSX, PDF và các định dạng phổ biến khác.\n\nTích hợp kiểm tra cấu trúc sâu, các thiết lập độ trung thực bố cục, hỗ trợ OCR và tự động dọn dẹp theo lịch trình.",
+      "features": [
+        "Chuyển đổi tối đa 20 tài liệu đồng thời với hàng đợi hàng loạt",
+        "Kiểm tra cấu trúc phát hiện tiêu đề, bảng, cột và đồ họa nhúng",
+        "Các mức độ trung thực bố cục: Văn bản chỉnh sửa được, Luồng cân bằng và Bố cục chính xác",
+        "Chuyển đổi phạm vi trang tùy chọn (vd. 1-3, 5)",
+        "Tạo tệp nén ZIP duy nhất hoặc tải xuống từng tài liệu riêng lẻ",
+        "Tự động xóa sau 1 giờ, không theo dõi hay chèn hình mờ"
+      ],
+      "howTo": [
+        "Chọn hoặc thả tối đa 20 tài liệu vào vùng tải lên.",
+        "Chọn định dạng đích, độ trung thực bố cục và phạm vi trang tùy chọn.",
+        "Nhấp Chuyển đổi để xử lý tệp bất đồng bộ và tải xuống khi hoàn tất."
+      ],
+      "faqs": [
+        {
+          "id": "formats",
+          "question": "Những định dạng nào được hỗ trợ?",
+          "answer": "Microsoft Word (.docx, .doc), Excel (.xlsx, .xls, .csv), PowerPoint (.pptx, .ppt), OpenDocument (.odt, .ods, .odp), Văn bản thuần túy (.txt) và đầu ra PDF."
+        },
+        {
+          "id": "structure-check",
+          "question": "Tính năng Kiểm tra Cấu trúc là gì?",
+          "answer": "Kiểm tra Cấu trúc tự động quét tài liệu của bạn để phát hiện tiêu đề, bảng biểu, cột và đồ họa, hiển thị chúng dưới dạng nhãn trực quan hữu ích trước khi chuyển đổi."
+        },
+        {
+          "id": "retention",
+          "question": "Tệp đã tải lên được lưu giữ trong bao lâu?",
+          "answer": "Mọi tệp đã tải lên và kết quả chuyển đổi đều tự động bị xóa khỏi bộ nhớ máy chủ sau 1 giờ."
+        }
+      ]
+    },
+    "url-shortener": {
+      "name": "Trình rút gọn URL",
+      "shortDescription": "Rút gọn một liên kết dài thành liên kết ngắn gọn để bạn chia sẻ.",
+      "hubDescription": "Rút gọn liên kết dài thành URL ngắn gọn để bạn chia sẻ.",
+      "description": "Rút gọn liên kết dài thành liên kết gọn nhẹ với bí danh tùy chọn và ngày hết hạn. Bạn có thể đặt thời hạn hiệu lực, xem trước đích đến và theo dõi tổng lượt nhấp mà không cần tạo tài khoản.\n\nMọi liên kết được quản lý trực tiếp trong trình duyệt của bạn không có theo dõi hay cookie.",
+      "about": "Trình rút gọn URL chuyển liên kết dài thành các URL ngắn gọn. Hỗ trợ bí danh tùy chỉnh, ngày hết hạn, xem trước liên kết và tạo mã QR.\n\nLiên kết chuyển hướng thẳng tới đích và có thể được kiểm tra trước khi truy cập bằng cách thêm dấu cộng (+) vào cuối.",
+      "features": [
+        "Chạy trên trình duyệt với quản lý theo thiết bị",
+        "Mã ngắn Base62 (6-7 ký tự)",
+        "Bí danh tùy chỉnh có kiểm tra tính khả dụng",
+        "Mức hết hạn cài sẵn (7 ngày, 30 ngày, 1 năm hoặc không bao giờ)",
+        "Trang xem trước bằng cách thêm dấu cộng (+)",
+        "Tạo mã QR cho liên kết rút gọn",
+        "Xác thực liên kết đích",
+        "Không yêu cầu tài khoản hay đăng ký"
+      ],
+      "howTo": [
+        "Dán một liên kết vào ô nhập liệu.",
+        "Đặt bí danh hoặc ngày hết hạn nếu muốn.",
+        "Chọn Rút gọn.",
+        "Sao chép liên kết rút gọn hoặc tạo mã QR."
+      ],
+      "faqs": [
+        {
+          "id": "faq-tracking",
+          "question": "Lượt nhấp có bị theo dõi không?",
+          "answer": "Chỉ tổng số lượt nhấp được ghi nhận. Không lưu địa chỉ IP, mã nhận dạng người dùng hay cookie."
+        },
+        {
+          "id": "faq-alias",
+          "question": "Tôi có thể chọn bí danh tùy chỉnh không?",
+          "answer": "Có. Bí danh có thể dài từ 3 đến 30 ký tự gồm chữ cái, chữ số, dấu gạch ngang và dấu gạch dưới."
+        },
+        {
+          "id": "faq-expiry",
+          "question": "Liên kết hoạt động trong bao lâu?",
+          "answer": "Liên kết có thể đặt hết hạn sau 7 ngày, 30 ngày, 1 năm hoặc không bao giờ. Sau khi hết hạn, liên kết sẽ ngừng chuyển hướng."
+        },
+        {
+          "id": "faq-preview",
+          "question": "Trang xem trước là gì?",
+          "answer": "Thêm dấu cộng (+) vào cuối bất kỳ liên kết rút gọn nào để xem địa chỉ đích, kiểm tra an toàn và số lượt nhấp trước khi truy cập."
+        },
+        {
+          "id": "faq-qr",
+          "question": "Tôi có thể tạo mã QR cho liên kết rút gọn không?",
+          "answer": "Có. Chọn Tạo QR trên bất kỳ liên kết rút gọn nào để mở nó trong Trình tạo QR."
+        }
+      ]
+    },
+    "watermark-remover": {
+      "name": "Xóa Hình mờ",
+      "shortDescription": "Xóa hình mờ, logo, con dấu và lớp phủ không mong muốn khỏi ảnh bằng AI inpainting.",
+      "hubDescription": "Xóa hình mờ, logo và con dấu không mong muốn khỏi ảnh cục bộ.",
+      "description": "Làm sạch ảnh có hình mờ bằng tính năng tự động phát hiện AI hoặc cọ vẽ và vùng chọn chữ nhật thủ công chính xác. Công cụ phân tích họa tiết xung quanh và tái tạo lại phần nền bên dưới một cách tự nhiên.\n\nKiểm tra kết quả với thanh trượt so sánh trước/sau tương tác và tải xuống ảnh sạch nguyên kích thước ở định dạng PNG, JPG hoặc WebP. Mọi thứ chạy an toàn không lưu trữ ảnh vĩnh viễn.",
+      "about": "Xóa Hình mờ là tiện ích dùng AI phát hiện và loại bỏ hình mờ, dấu bản quyền, chữ và lớp phủ không mong muốn khỏi ảnh mà không làm giảm chất lượng.\n\nSử dụng kỹ thuật inpainting tiên tiến và tái tạo nền đa phân giải, công cụ lấp đầy vùng chọn tự nhiên bằng kết cấu và màu sắc xung quanh mà không ảnh hưởng các vùng khác.",
+      "features": [
+        "Tái tạo nền bằng AI sử dụng kỹ thuật exemplar inpainting và tổng hợp kết cấu",
+        "Tự động phát hiện hình mờ cho chữ, con dấu, logo và hoa văn lưới lặp lại",
+        "Chọn bằng cọ thủ công tương tác với bán kính chỉnh được và nội suy nét mượt mà",
+        "Công cụ chọn hình chữ nhật giúp đánh dấu nhanh vùng hình mờ lớn",
+        "Thanh trượt so sánh Trước và Sau tương tác để kiểm tra chất lượng phục chế",
+        "Giữ nguyên 100% kích thước ảnh gốc và độ nét các điểm ảnh ngoài vùng chọn",
+        "Xuất đa định dạng hỗ trợ PNG (không mất dữ liệu), JPG (chất lượng cao) và WebP",
+        "Hỗ trợ đầy đủ kéo-thả tệp, duyệt tệp và dán ảnh từ bảng nhớ tạm (⌘V / Ctrl+V)",
+        "Thực thi tạm thời 100% trên trình duyệt không lưu ảnh từ xa"
+      ],
+      "howTo": [
+        "Tải lên ảnh có hình mờ bằng kéo-thả, duyệt tệp hoặc dán từ bảng nhớ tạm.",
+        "Dùng AI Tự động phát hiện hoặc tô đè lên hình mờ bằng Cọ vẽ hay Hình chữ nhật.",
+        "Nhấp Xóa Hình mờ để chạy tái tạo nền AI inpainting.",
+        "Kiểm tra kết quả với thanh trượt so sánh Trước/Sau.",
+        "Tải xuống ảnh đã làm sạch ở định dạng PNG, JPG hoặc WebP."
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "Ảnh tôi tải lên có bị lưu hoặc ghi nhật ký trên máy chủ không?",
+          "answer": "Không. Mọi thao tác xử lý và phục chế ảnh đều chạy tạm thời trong phiên trình duyệt của bạn. Ảnh của bạn không bao giờ lưu vào cơ sở dữ liệu, ổ đĩa hay chia sẻ cho bên thứ ba."
+        },
+        {
+          "id": "formats",
+          "question": "Tôi có thể tải lên và xuất những định dạng ảnh nào?",
+          "answer": "Bạn có thể tải lên ảnh JPG, JPEG, PNG và WebP, đồng thời xuất ảnh hoàn chỉnh dưới dạng PNG, JPG hoặc WebP với nguyên kích thước gốc."
+        },
+        {
+          "id": "quality",
+          "question": "Việc xóa hình mờ có làm mờ hay giảm chất lượng phần còn lại của ảnh không?",
+          "answer": "Không. Thuật toán chỉ sửa đổi các điểm ảnh bên trong mặt nạ hình mờ bạn đã chọn. Mọi vùng không bị ảnh hưởng ngoài mặt nạ được giữ nguyên chất lượng gốc 100%."
+        },
+        {
+          "id": "selection",
+          "question": "Tôi có thể kết hợp tự động phát hiện và tô cọ thủ công không?",
+          "answer": "Có! Bạn có thể chạy AI Tự động phát hiện để đánh dấu hình mờ phát hiện được, sau đó dùng Cọ vẽ hoặc Hình chữ nhật để thêm hoặc tẩy bớt phần mặt nạ trước khi xóa."
+        }
+      ]
+    },
+    "image-converter": {
+      "name": "Trình chuyển đổi Ảnh",
+      "shortDescription": "Chuyển đổi, nén và đổi kích thước ảnh ngay trong trình duyệt mà không cần tải lên.",
+      "hubDescription": "Chuyển đổi, nén và đổi kích thước ảnh ngay trong trình duyệt mà không cần tải lên.",
+      "description": "Chuyển đổi qua lại giữa ảnh WebP, JPG, PNG, AVIF và SVG với nén chất lượng tùy chỉnh và đổi kích thước trực tiếp trên trình duyệt.",
+      "about": "Trình chuyển đổi Ảnh cho phép bạn chuyển đổi, tối ưu và đổi kích thước hình ảnh ngay trên trình duyệt mà không phải tải tệp lên máy chủ bên ngoài.",
+      "features": [
+        "Chuyển đổi giữa JPG, PNG, WebP, AVIF và SVG",
+        "Thanh trượt chất lượng tùy chỉnh cho nén có mất dữ liệu",
+        "Xử lý hình ảnh hàng loạt",
+        "Xử lý riêng tư 100% trong trình duyệt"
+      ],
+      "howTo": [
+        "Chọn hoặc thả hình ảnh của bạn.",
+        "Chọn định dạng ảnh đích và chất lượng.",
+        "Tải xuống ảnh đã chuyển đổi từng chiếc hoặc dưới dạng tệp nén ZIP."
+      ],
+      "faqs": [
+        {
+          "id": "img-privacy",
+          "question": "Ảnh của tôi có bị tải lên máy chủ nào không?",
+          "answer": "Không. Quá trình xử lý ảnh chạy 100% cục bộ trong trình duyệt của bạn."
+        }
+      ]
+    },
+    "image-compressor": {
+      "name": "Trình nén Ảnh",
+      "shortDescription": "Nén và tối ưu hình ảnh trực tiếp trong trình duyệt mà không tải lên máy chủ.",
+      "hubDescription": "Nén và tối ưu hình ảnh trong trình duyệt mà không tải lên máy chủ.",
+      "description": "Nén ảnh PNG, JPG, WebP, AVIF và GIF trực tiếp trong trình duyệt. Tùy chỉnh chất lượng chung hoặc từng ảnh, định dạng đầu ra đích, đổi kích thước theo tỷ lệ và giữ hay xóa siêu dữ liệu mà không gửi lên máy chủ ngoài.",
+      "about": "Trình nén Ảnh giảm kích thước tệp ảnh mà vẫn giữ độ rõ nét. Chạy 100% cục bộ trên trình duyệt để bảo mật tuyệt đối, không độ trễ và không cần đăng ký.",
+      "features": [
+        "Kéo-thả tải lên hàng loạt tối đa 50 ảnh cùng lúc (tối đa 50 MB mỗi ảnh)",
+        "Kiểm tra chữ ký nhị phân magic byte ngăn tệp hỏng hoặc tệp giả mạo",
+        "Không gian làm việc tương tác với ảnh thu nhỏ, kiểm tra kích thước và dung lượng tệp",
+        "Cửa sổ xem trước ảnh đầy đủ tính năng với điều hướng bàn phím (Esc, mũi tên Trái, Phải)",
+        "Bảng cài đặt nén chung: chế độ Thông minh & Tùy chỉnh, thanh trượt chất lượng (1-100), định dạng đầu ra và đổi kích thước",
+        "Ghi đè cài đặt riêng cho từng ảnh với tính kế thừa rõ ràng",
+        "Đổi kích thước theo tỷ lệ và thu phóng phần trăm có khóa tỷ lệ khung hình",
+        "Kiểm soát giữ lại siêu dữ liệu (giữ nguyên hoặc xóa sạch)",
+        "Xử lý phía máy khách riêng tư 100%, không tải lên máy chủ",
+        "Giao diện tương phản cao hai chế độ đạt chuẩn khả năng tiếp cận WCAG AA"
+      ],
+      "howTo": [
+        "Kéo và thả ảnh hoặc nhấp \"Chọn ảnh\" để chọn tệp.",
+        "Chọn mức nén có sẵn hoặc điều chỉnh chất lượng, định dạng và kích thước.",
+        "Xem lại các ảnh đã tải lên trong thư viện và tùy chỉnh riêng từng ảnh nếu cần.",
+        "Nhấp \"Nén tất cả\" để làm nhẹ ảnh mà không tải lên máy chủ.",
+        "Tải xuống từng ảnh đã tối ưu hoặc tải tất cả thành một tệp nén ZIP."
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "Ảnh của tôi có bị tải lên máy chủ nào không?",
+          "answer": "Không. Mọi bước kiểm tra, xác thực và nén ảnh đều diễn ra 100% cục bộ trong bộ nhớ trình duyệt. Ảnh của bạn không bao giờ chạm tới máy chủ ngoài."
+        },
+        {
+          "id": "quality",
+          "question": "Trình nén Ảnh làm nhẹ ảnh mà không mất chất lượng như thế nào?",
+          "answer": "Công cụ loại bỏ siêu dữ liệu thừa, áp dụng nén nhận thức tiên tiến và tối ưu mã hóa ảnh để giảm mạnh dung lượng tệp trong khi vẫn giữ độ sắc nét."
+        },
+        {
+          "id": "limits",
+          "question": "Giới hạn số lượng và dung lượng tệp là bao nhiêu?",
+          "answer": "Bạn có thể nén tối đa 50 ảnh trong một phiên, với dung lượng tối đa 50 MB mỗi tệp."
+        },
+        {
+          "id": "formats",
+          "question": "Những định dạng nào được hỗ trợ?",
+          "answer": "Trình nén Ảnh hỗ trợ trực tiếp PNG, JPG, JPEG, WebP, AVIF, HEIC, GIF và BMP trên trình duyệt."
+        },
+        {
+          "id": "overrides",
+          "question": "Tôi có thể đặt thiết lập nén khác nhau cho từng ảnh riêng lẻ không?",
+          "answer": "Có. Mỗi thẻ ảnh cho phép bạn ghi đè độc lập chất lượng chung, định dạng đích và kích thước."
+        }
+      ]
+    },
+    "passport-photo": {
+      "name": "Chỉnh kích thước Ảnh Hộ chiếu & Thẻ ID",
+      "shortDescription": "Cắt, đổi kích thước và nén ảnh hộ chiếu hoặc hồ sơ hành chính trực tiếp trên trình duyệt.",
+      "hubDescription": "Cắt, đổi kích thước và định dạng ảnh hộ chiếu & thẻ ID trên trình duyệt.",
+      "description": "Chuẩn bị ảnh hộ chiếu, thị thực, hồ sơ thi, tem và thẻ căn cước ngay trong trình duyệt. Gồm hơn 34 mẫu cài sẵn (Hộ chiếu Ấn Độ, UPSC/SSC/NEET, PAN, Tem & Chữ ký, Hộ chiếu Hoa Kỳ & DV Lottery Thẻ Xanh, Anh, Schengen, Canada, UAE, Indonesia, Việt Nam/Thái Lan, Thổ Nhĩ Kỳ, Hồng Kông, Bangladesh, Pakistan, Philippines và nhiều quốc gia khác) với khóa tỷ lệ cắt, lật ngang, khung căn khuôn mặt, trang in 4×6, siêu dữ liệu 300 DPI và tự động nén dung lượng tệp.",
+      "about": "Công cụ Chỉnh kích thước Ảnh Hộ chiếu & Thẻ ID giúp bạn chuẩn bị ảnh đạt chuẩn trong vài giây mà không tải lên bất kỳ máy chủ nào.\n\nChọn từ 34 mẫu quốc gia hoặc giấy tờ (hoặc tự nhập kích thước), căn khuôn mặt vào khung oval hướng dẫn, chỉnh thu phóng, lật hoặc xoay và xuất một tệp kỹ thuật số hoặc tờ in nhiều ảnh 4×6 inch chuẩn kích thước pixel ở 300 DPI.",
+      "features": [
+        "Xử lý 100% cục bộ trên trình duyệt không tải lên máy chủ",
+        "34 mẫu cài sẵn bao gồm Ấn Độ (Hộ chiếu, OCI, PAN, UPSC/SSC/NEET, Tem, Chữ ký), Hoa Kỳ (Hộ chiếu & DV Green Card), Anh, Schengen, Canada, UAE, Indonesia, Việt Nam, Hồng Kông, Thổ Nhĩ Kỳ, Pakistan, Bangladesh, Philippines, Nigeria, Nam Phi và nhiều nơi khác",
+        "Kích thước tùy chỉnh theo mm, cm, inch hoặc pixel với mức DPI nhanh (72, 150, 300, 600) và giới hạn KB tùy chỉnh",
+        "Khung cắt khóa tỷ lệ tương tác kèm hướng dẫn căn mặt hình oval, lật gương ngang, xoay 90° và cảnh báo mờ độ phân giải thấp",
+        "Trình tạo tờ in 4×6 inch nhiều ảnh tích hợp bên cạnh tải ảnh kỹ thuật số đơn",
+        "Vòng lặp nén JPEG tự động đáp ứng giới hạn dung lượng khắt khe của các cổng nộp hồ sơ",
+        "Nhúng chính xác siêu dữ liệu DPI (JFIF & pHYs) vào tệp JPG và PNG xuất ra"
+      ],
+      "howTo": [
+        "Tải lên một ảnh chân dung (JPG, PNG, WebP hoặc HEIC được trình duyệt hỗ trợ).",
+        "Tìm hoặc chọn mẫu quốc gia/giấy tờ của bạn, hoặc thiết lập kích thước tùy chỉnh.",
+        "Căn khung chủ thể bằng cách thu phóng, xoay hoặc lật ngang theo khung oval.",
+        "Nhấp Tiếp theo và tải về tệp kỹ thuật số đơn lẻ hoặc tờ in 4×6."
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "Ảnh hộ chiếu của tôi có bị tải lên máy chủ nào không?",
+          "answer": "Không. Mọi bước — tải ảnh, cắt, đổi kích thước, ghép tờ 4×6, nhúng DPI và nén — đều chạy cục bộ trên trình duyệt của bạn. Ảnh của bạn không bao giờ rời khỏi thiết bị."
+        },
+        {
+          "id": "presets",
+          "question": "Có những kích thước hộ chiếu, thị thực và mẫu đơn nào?",
+          "answer": "Bao gồm 34 mẫu tích hợp tại Ấn Độ (Hộ chiếu 35×35 mm, OCI 2×2 in, PAN 25×35 mm, UPSC/SSC/NEET 35×45 mm, Tem 20×25 mm, Chữ ký 50×20 mm), Hoa Kỳ (Hộ chiếu 2×2 in & Thẻ xanh DV 600×600 px), Anh, Schengen, Canada, UAE, Singapore, Malaysia, Indonesia, Việt Nam/Thái Lan, Philippines, Hồng Kông, Trung Quốc, Nhật Bản, Đức, Pháp, Ireland, Hàn Quốc, Ả Rập Xê Út, Thổ Nhĩ Kỳ, Pakistan, Bangladesh, New Zealand, Brazil, Nigeria, Nam Phi, Thẻ ID Chuẩn cùng Kích thước Tùy chỉnh."
+        },
+        {
+          "id": "filesize",
+          "question": "Giới hạn kích thước tệp tối đa hoạt động ra sao?",
+          "answer": "Khi xuất dưới dạng JPG, công cụ tự động điều chỉnh chất lượng JPEG để giữ tệp cuối cùng dưới mức KB mục tiêu của bạn mà vẫn giữ lại tối đa độ chi tiết."
+        },
+        {
+          "id": "dpi",
+          "question": "Siêu dữ liệu 300 DPI có được ghi vào tệp không?",
+          "answer": "Có. Các tệp JPG xuất ra chứa tiêu đề DPI JFIF và các tệp PNG chứa khối phân giải pHYs khớp với DPI bạn chọn."
+        }
+      ]
+    },
+    "pdf-merge": {
+      "name": "Gộp PDF",
+      "shortDescription": "Kết hợp tối đa 20 tệp PDF theo thứ tự bạn chọn.",
+      "hubDescription": "Kết hợp tối đa 20 tệp PDF theo thứ tự bạn chọn.",
+      "description": "Kết hợp tối đa 20 tệp PDF theo thứ tự bạn chọn ngay trên trình duyệt của bạn.",
+      "features": [],
+      "howTo": [],
+      "faqs": []
+    },
+    "photo-metadata": {
+      "name": "Xem & Xóa Siêu dữ liệu Ảnh",
+      "shortDescription": "Xem thông tin máy ảnh, ngày chụp và vị trí GPS ẩn trong ảnh rồi xóa chúng không mất chất lượng trên trình duyệt.",
+      "hubDescription": "Xem siêu dữ liệu EXIF và GPS ẩn trong ảnh và xóa sạch cục bộ.",
+      "description": "Kiểm tra thông tin máy ảnh, phơi sáng, ngày tháng, phần mềm và vị trí GPS trong ảnh JPEG, PNG, APNG, WebP, GIF, BMP, SVG, TIFF, AVIF, HEIC, JXL, ICO và Camera RAW trên trình duyệt rồi xóa siêu dữ liệu không làm giảm chất lượng.",
+      "about": "Xem & Xóa Siêu dữ liệu Ảnh giúp bạn kiểm tra dữ liệu EXIF, XMP, IPTC và ghi chú ẩn bên trong tệp JPEG, PNG, APNG, WebP, GIF, BMP, SVG, TIFF, AVIF, HEIC, JPEG XL, ICO và Camera RAW và gỡ bỏ gọn gàng mà không mã hóa lại điểm ảnh.\n\nMọi thứ chạy 100% cục bộ trên trình duyệt. Tệp gốc không bao giờ bị tải lên hay chỉnh sửa, và tệp tải về sau khi làm sạch được tự động kiểm tra lại.",
+      "features": [
+        "Tải lên kéo-thả và nhiều tệp cho JPEG, PNG, APNG, WebP, GIF, BMP, SVG, TIFF, AVIF, HEIC, JXL, ICO và Camera RAW (DNG, CR2, CR3, NEF, ARW, RAF, ORF, RW2, PEF, SRW) tối đa 100 MB mỗi tệp",
+        "Nhóm siêu dữ liệu dễ hiểu: Máy ảnh & Thiết bị, Phơi sáng, Ngày & Giờ, Thông tin ảnh, Vị trí, Phần mềm và Khác",
+        "Tự động phát hiện vị trí GPS kèm vĩ độ, kinh độ, độ cao, cảnh báo và liên kết OpenStreetMap",
+        "Bảng thẻ kỹ thuật đầy đủ có thể tìm kiếm để xem chi tiết thô của EXIF, XMP, IPTC và các khối dữ liệu",
+        "Xóa phân đoạn siêu dữ liệu không mất dữ liệu mà không mã hóa lại điểm ảnh (kèm tùy chọn xuất bản xem trước JPEG sạch cho ảnh RAW)",
+        "Chọn giữa \"Xóa tất cả siêu dữ liệu\" hoặc \"Chỉ xóa vị trí\"",
+        "Tùy chọn giữ lại cấu hình màu ICC và hướng ảnh",
+        "Tự động xác minh sau khi làm sạch trước khi tải xuống tệp đơn hoặc tệp nén ZIP hàng loạt"
+      ],
+      "howTo": [
+        "Kéo và thả ảnh (JPEG, PNG, WebP, GIF, SVG, TIFF, AVIF, HEIC, RAW, v.v.) hoặc nhấp Chọn tệp.",
+        "Xem tóm tắt dễ hiểu, cảnh báo vị trí hoặc bảng Tất cả Thẻ có thể tìm kiếm.",
+        "Chọn \"Xóa tất cả siêu dữ liệu\" hoặc \"Chỉ xóa vị trí\", và quyết định có giữ lại cấu hình màu cũng như hướng ảnh hay không.",
+        "Nhấp Xóa Siêu dữ liệu để xác minh và tải về ảnh sạch hoặc tệp ZIP của bạn."
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "Ảnh của tôi có bị tải lên máy chủ nào không?",
+          "answer": "Không. Toàn bộ quá trình kiểm tra siêu dữ liệu, xóa phân đoạn, xác minh và đóng gói ZIP diễn ra 100% cục bộ trong trình duyệt. Không có gì rời khỏi thiết bị hoặc được lưu lại sau phiên làm việc."
+        },
+        {
+          "id": "lossless",
+          "question": "Xóa siêu dữ liệu có làm giảm chất lượng ảnh không?",
+          "answer": "Không. Theo mặc định, các phân đoạn, khối, hộp và thẻ siêu dữ liệu được loại bỏ trực tiếp ở cấp nhị phân mà không giải mã hay mã hóa lại điểm ảnh."
+        },
+        {
+          "id": "verification",
+          "question": "Làm sao để biết siêu dữ liệu đã thực sự biến mất?",
+          "answer": "Sau khi làm sạch từng tệp, công cụ tự động đọc lại tệp đầu ra từ đầu để xác nhận không còn thẻ EXIF, XMP, IPTC hoặc GPS nào sót lại trước khi cho bạn tải xuống."
+        },
+        {
+          "id": "formats",
+          "question": "Những định dạng ảnh và dung lượng tệp nào được hỗ trợ?",
+          "answer": "Hỗ trợ JPEG, PNG, APNG, WebP, GIF, BMP, SVG, TIFF, AVIF, HEIC/HEIF, JPEG XL (JXL), ICO/CUR và Camera RAW (DNG, CR2, CR3, NEF, ARW, RAF, ORF, RW2, PEF, SRW) tối đa 100 MB mỗi tệp."
+        }
+      ]
+    },
+    "pdf-split": {
+      "name": "Tách PDF",
+      "shortDescription": "Trích xuất phạm vi trang, tách mỗi N trang hoặc lưu riêng từng trang.",
+      "hubDescription": "Trích xuất phạm vi trang hoặc lưu gọn gàng từng trang PDF riêng lẻ.",
+      "description": "Trích xuất phạm vi trang, tách mỗi N trang hoặc lưu riêng từng trang trực tiếp trên trình duyệt.",
+      "features": [],
+      "howTo": [],
+      "faqs": []
+    },
+    "audio-trimmer": {
+      "name": "Cắt Âm thanh",
+      "shortDescription": "Cắt đoạn âm thanh trên dạng sóng tương tác và xuất cục bộ trong trình duyệt.",
+      "hubDescription": "Cắt đoạn âm thanh trên dạng sóng tương tác và xuất cục bộ.",
+      "description": "Cắt các tệp âm thanh MP3, WAV, OGG (Vorbis), M4A, AAC, FLAC, AIFF và Opus trực tiếp trên trình duyệt với thanh kéo dạng sóng tương tác và không tải lên máy chủ.",
+      "about": "Cắt Âm thanh cho phép bạn tải lên bản nhạc, xem dạng sóng, kéo thanh đánh dấu đầu và cuối chính xác đến mili giây, nghe thử vùng chọn và xuất tệp gọn gàng.\n\nMọi bước giải mã, cắt và mã hóa chạy 100% cục bộ bằng FFmpeg WebAssembly nên âm thanh của bạn không bao giờ rời khỏi thiết bị.",
+      "features": [
+        "Kéo-thả và chọn tệp cho MP3, WAV, OGG, M4A, AAC, FLAC, AIFF và Opus tối đa 100 MB",
+        "Trực quan hóa dạng sóng tương tác chạy bởi wavesurfer.js",
+        "Thanh kéo cắt đầu và cuối đồng bộ với ô nhập mốc thời gian mm:ss.ms",
+        "Phát xem trước vùng đã chọn và tự dừng chính xác tại điểm kết thúc",
+        "Xử lý phía máy khách 100% qua ffmpeg.wasm không tải lên máy chủ"
+      ],
+      "howTo": [
+        "Chọn Cắt một đoạn trên trang chủ công cụ.",
+        "Thả một tệp âm thanh hoặc chọn một tệp từ thiết bị của bạn.",
+        "Kéo các thanh đánh dấu đầu và cuối trên dạng sóng hoặc nhập chính xác thời gian mm:ss.ms.",
+        "Nhấp Cắt & Xuất và tải về đoạn âm thanh đã cắt (<original>_trimmed.<ext>)."
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "Âm thanh của tôi có bị tải lên máy chủ không?",
+          "answer": "Không. Quá trình cắt và mã hóa chạy trực tiếp trong trình duyệt bằng FFmpeg WebAssembly."
+        },
+        {
+          "id": "formats",
+          "question": "Những định dạng đầu vào và đầu ra nào được hỗ trợ?",
+          "answer": "MP3, WAV, OGG (Vorbis), M4A, AAC, FLAC, AIFF và Opus tối đa 100 MB."
+        }
+      ]
+    },
+    "pdf-compress": {
+      "name": "Nén PDF",
+      "shortDescription": "Chọn mức độ nén và xem dung lượng trước và sau khi nén.",
+      "hubDescription": "Giảm dung lượng tệp PDF gọn gàng kèm so sánh trước và sau.",
+      "description": "Chọn mức độ nén và xem dung lượng trước và sau ngay trên trình duyệt của bạn.",
+      "features": [],
+      "howTo": [],
+      "faqs": []
+    },
+    "audio-converter": {
+      "name": "Chuyển đổi Âm thanh",
+      "shortDescription": "Chuyển đổi âm thanh giữa MP3, OGG (Vorbis), Opus, M4A, WAV, FLAC và AIFF riêng tư trên trình duyệt.",
+      "hubDescription": "Chuyển đổi âm thanh giữa MP3, OGG, Opus, M4A, WAV, FLAC và AIFF.",
+      "description": "Chuyển đổi các tệp âm thanh MP3, WAV, OGG (Vorbis), Opus, M4A, AAC, FLAC và AIFF trực tiếp trên trình duyệt không cần tải lên máy chủ.",
+      "about": "Chuyển đổi Âm thanh chuyển các tệp âm thanh qua lại giữa các định dạng phổ biến có mất dữ liệu và không mất dữ liệu ngay trên trình duyệt.\n\nChọn tốc độ bit 128, 192 hoặc 320 kbps cho MP3, OGG (Vorbis), Opus và M4A (AAC), hoặc cấu hình độ sâu 16-bit/24-bit và tần số lấy mẫu 44,1/48 kHz cho WAV, FLAC, AIFF và M4A (ALAC). Mọi xử lý chạy cục bộ qua FFmpeg WebAssembly.",
+      "features": [
+        "Kéo-thả và chọn tệp cho MP3, WAV, OGG, M4A, AAC, FLAC, AIFF và Opus tối đa 100 MB",
+        "Xuất có mất dữ liệu sang MP3, OGG (Vorbis), Opus và M4A (AAC) với tùy chọn 128 / 192 / 320 kbps",
+        "Xuất không mất dữ liệu sang WAV, FLAC, AIFF và M4A (ALAC) với tùy chọn 16/24-bit và 44,1/48 kHz",
+        "Xử lý phía máy khách 100% qua ffmpeg.wasm không tải lên máy chủ"
+      ],
+      "howTo": [
+        "Chọn Âm thanh trên trang chủ công cụ.",
+        "Tải lên một tệp âm thanh (tối đa 100 MB).",
+        "Chọn định dạng đầu ra đích và cài đặt chất lượng, sau đó nhấp Chuyển đổi.",
+        "Tải về tệp đã chuyển đổi (<original>_converted.<ext>)."
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "Âm thanh của tôi có bị tải lên máy chủ không?",
+          "answer": "Không. Việc chuyển đổi âm thanh chạy 100% cục bộ trong trình duyệt bằng FFmpeg WebAssembly."
+        },
+        {
+          "id": "formats",
+          "question": "Những định dạng đầu ra nào được hỗ trợ?",
+          "answer": "MP3, OGG (Vorbis), Opus, M4A (AAC), WAV, FLAC, AIFF và M4A (ALAC)."
+        }
+      ]
+    },
+    "color-studio/color-picker": {
+      "name": "Bộ chọn Màu",
+      "shortDescription": "Chọn một màu và điều chỉnh độ sáng cũng như độ trong suốt của nó.",
+      "hubDescription": "Chọn một màu và điều chỉnh độ sáng cũng như độ trong suốt của nó."
+    },
+    "color-studio/image-extractor": {
+      "name": "Trích xuất Màu từ Ảnh",
+      "shortDescription": "Tải lên hình ảnh để trích xuất các màu chủ đạo.",
+      "hubDescription": "Tải lên hình ảnh để trích xuất các màu chủ đạo."
+    },
+    "color-studio/gradient-generator": {
+      "name": "Trình tạo Gradient",
+      "shortDescription": "Tạo dải màu chuyển sắc CSS tuyến tính, xuyên tâm và hình nón.",
+      "hubDescription": "Tạo dải màu chuyển sắc CSS tuyến tính, xuyên tâm và hình nón."
+    },
+    "color-studio/contrast-checker": {
+      "name": "Kiểm tra Tương phản",
+      "shortDescription": "Kiểm tra độ tương phản màu và đánh giá mức tuân thủ khả năng tiếp cận WCAG.",
+      "hubDescription": "Kiểm tra độ tương phản màu và đánh giá mức tuân thủ khả năng tiếp cận WCAG."
+    },
+    "color-studio/palette-generator": {
+      "name": "Trình tạo Bảng màu",
+      "shortDescription": "Tạo bảng màu theo các quy tắc hài hòa trên vòng tròn màu.",
+      "hubDescription": "Tạo bảng màu theo các quy tắc hài hòa trên vòng tròn màu."
+    },
+    "color-studio/vision-simulator": {
+      "name": "Mô phỏng Thị giác",
+      "shortDescription": "Mô phỏng các dạng khiếm khuyết thị giác màu trên hình ảnh và bảng màu.",
+      "hubDescription": "Mô phỏng các dạng khiếm khuyết thị giác màu trên hình ảnh và bảng màu."
+    },
+    "device-studio/webcam": {
+      "name": "Kiểm tra Webcam",
+      "shortDescription": "Kiểm tra video từ camera, độ phân giải và ánh sáng.",
+      "hubDescription": "Kiểm tra video từ camera, độ phân giải và ánh sáng."
+    },
+    "device-studio/microphone": {
+      "name": "Kiểm tra Micrô",
+      "shortDescription": "Kiểm tra mức âm lượng đầu vào micrô và độ rõ của âm thanh.",
+      "hubDescription": "Kiểm tra mức âm lượng đầu vào micrô và độ rõ của âm thanh."
+    },
+    "device-studio/speaker": {
+      "name": "Loa & Âm thanh",
+      "shortDescription": "Kiểm tra âm thanh stereo trái phải và âm lượng.",
+      "hubDescription": "Kiểm tra âm thanh stereo trái phải và âm lượng."
+    },
+    "device-studio/speed": {
+      "name": "Tốc độ Internet",
+      "shortDescription": "Đo tốc độ tải xuống, tốc độ tải lên và độ trễ ping.",
+      "hubDescription": "Đo tốc độ tải xuống, tốc độ tải lên và độ trễ ping."
+    },
+    "device-studio/ip": {
+      "name": "Tra cứu IP Công cộng",
+      "shortDescription": "Tìm địa chỉ IP công cộng, nhà cung cấp mạng và vị trí của bạn.",
+      "hubDescription": "Tìm địa chỉ IP công cộng, nhà cung cấp mạng và vị trí của bạn."
+    },
+    "device-studio/screen": {
+      "name": "Chia sẻ Màn hình",
+      "shortDescription": "Kiểm tra việc chia sẻ màn hình, cửa sổ hoặc tab trình duyệt của bạn.",
+      "hubDescription": "Kiểm tra việc chia sẻ màn hình, cửa sổ hoặc tab trình duyệt của bạn."
+    },
+    "url-shortener/links": {
+      "name": "Liên kết của tôi",
+      "shortDescription": "Xem và quản lý các URL đã rút gọn của bạn.",
+      "hubDescription": "Xem và quản lý các URL đã rút gọn của bạn."
+    }
+  }
+}

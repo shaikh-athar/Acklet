@@ -3,6 +3,7 @@ import { Component, ChangeDetectionStrategy, inject, HostListener } from '@angul
 import { CommonModule } from '@angular/common';
 import { ToolSettingsService } from '../../services/tool-settings.service';
 import { ToolThemeService } from '../../services/tool-theme.service';
+import { ToolI18nService } from '../../services/tool-i18n.service';
 import { TsIconComponent } from '../icon/ts-icon.component';
 
 @Component({
@@ -22,12 +23,12 @@ import { TsIconComponent } from '../icon/ts-icon.component';
         <div class="ts-settings-card" (click)="$event.stopPropagation()">
           <!-- Header (ChatGPT Style Clean) -->
           <div class="ts-settings-header">
-            <h2 id="ts-settings-title" class="ts-settings-title">Settings</h2>
+            <h2 id="ts-settings-title" class="ts-settings-title">{{ i18n.t('shell.settings.title') }}</h2>
             <button 
               type="button" 
               class="ts-settings-close-btn" 
               (click)="settingsService.close()"
-              aria-label="Close settings"
+              [attr.aria-label]="i18n.t('shell.settings.closeAria')"
             >
               <ts-icon name="x" [size]="16" />
             </button>
@@ -37,7 +38,7 @@ import { TsIconComponent } from '../icon/ts-icon.component';
           <div class="ts-settings-body">
             <!-- Theme Mode Row -->
             <div class="ts-settings-row">
-              <span class="ts-row-label">Theme</span>
+              <span class="ts-row-label">{{ i18n.t('shell.settings.themeLabel') }}</span>
               <div class="ts-theme-segmented">
                 <button
                   type="button"
@@ -46,7 +47,7 @@ import { TsIconComponent } from '../icon/ts-icon.component';
                   (click)="themeService.setTheme('light')"
                 >
                   <ts-icon name="sun" [size]="14" />
-                  <span>Light</span>
+                  <span>{{ i18n.t('shell.settings.themeLight') }}</span>
                 </button>
                 <button
                   type="button"
@@ -55,7 +56,7 @@ import { TsIconComponent } from '../icon/ts-icon.component';
                   (click)="themeService.setTheme('dark')"
                 >
                   <ts-icon name="moon" [size]="14" />
-                  <span>Dark</span>
+                  <span>{{ i18n.t('shell.settings.themeDark') }}</span>
                 </button>
                 <button
                   type="button"
@@ -64,7 +65,7 @@ import { TsIconComponent } from '../icon/ts-icon.component';
                   (click)="themeService.setTheme('system')"
                 >
                   <ts-icon name="monitor" [size]="14" />
-                  <span>System</span>
+                  <span>{{ i18n.t('shell.settings.themeSystem') }}</span>
                 </button>
               </div>
             </div>
@@ -73,7 +74,7 @@ import { TsIconComponent } from '../icon/ts-icon.component';
 
             <!-- Reduce Transparency Row -->
             <div class="ts-settings-row">
-              <span class="ts-row-label">Reduce transparency</span>
+              <span class="ts-row-label">{{ i18n.t('shell.settings.reduceTransparency') }}</span>
               <button
                 type="button"
                 class="ts-toggle-switch"
@@ -81,7 +82,7 @@ import { TsIconComponent } from '../icon/ts-icon.component';
                 (click)="themeService.toggleReduceTransparency()"
                 role="switch"
                 [attr.aria-checked]="themeService.reduceTransparency()"
-                aria-label="Reduce transparency"
+                [attr.aria-label]="i18n.t('shell.settings.reduceTransparency')"
               >
                 <span class="ts-toggle-thumb"></span>
               </button>
@@ -91,7 +92,7 @@ import { TsIconComponent } from '../icon/ts-icon.component';
 
             <!-- Reduce Motion Row -->
             <div class="ts-settings-row">
-              <span class="ts-row-label">Reduce motion</span>
+              <span class="ts-row-label">{{ i18n.t('shell.settings.reduceMotion') }}</span>
               <button
                 type="button"
                 class="ts-toggle-switch"
@@ -99,7 +100,7 @@ import { TsIconComponent } from '../icon/ts-icon.component';
                 (click)="themeService.toggleReduceMotion()"
                 role="switch"
                 [attr.aria-checked]="themeService.reduceMotion()"
-                aria-label="Reduce motion"
+                [attr.aria-label]="i18n.t('shell.settings.reduceMotion')"
               >
                 <span class="ts-toggle-thumb"></span>
               </button>
@@ -113,7 +114,7 @@ import { TsIconComponent } from '../icon/ts-icon.component';
               class="ts-settings-done-btn" 
               (click)="settingsService.close()"
             >
-              Done
+              {{ i18n.t('shell.settings.done') }}
             </button>
           </div>
         </div>
@@ -373,6 +374,7 @@ import { TsIconComponent } from '../icon/ts-icon.component';
 export class TsSettingsModalComponent {
   readonly settingsService = inject(ToolSettingsService);
   readonly themeService = inject(ToolThemeService);
+  readonly i18n = inject(ToolI18nService);
 
   @HostListener('document:keydown.escape')
   onEscape(): void {
