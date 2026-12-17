@@ -63,7 +63,7 @@ describe('HubHomeComponent - Clean Background & Tool Accent Preservation', () =>
 
     expect(joinedStyles).toContain('translateY(-4px)');
     expect(joinedStyles).toContain('min-height: 162px');
-    expect(joinedStyles).toContain('var(--row-tile-hover');
+    expect(joinedStyles).toContain('var(--row-tile-bg');
     expect(joinedStyles).toContain('color: #FFFFFF !important');
     expect(joinedStyles).not.toContain('var(--row-accent-glow)');
     expect(joinedStyles).not.toContain('background: #000000 !important');

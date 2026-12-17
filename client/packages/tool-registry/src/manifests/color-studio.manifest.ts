@@ -19,6 +19,12 @@ export const COLOR_STUDIO_MANIFEST: ToolRegistryItem = {
   order: 4,
   executionMode: 'browser',
   layout: 'fullBleed',
+  capabilities: {
+    accepts: ['color', 'image'],
+    produces: ['color', 'text', 'image'],
+    tags: ['color', 'palette', 'contrast', 'gradient', 'wcag', 'extract'],
+    intent: 'inspect'
+  },
   addedAt: '2026-11-08',
   updatedAt: '2026-11-09',
   accent: 'blue',

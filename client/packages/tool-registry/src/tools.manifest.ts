@@ -16,7 +16,9 @@ import { WATERMARK_REMOVER_MANIFEST } from './manifests/watermark-remover.manife
 import {
   PDF_MERGE_MANIFEST,
   PDF_SPLIT_MANIFEST,
-  PDF_COMPRESS_MANIFEST
+  PDF_COMPRESS_MANIFEST,
+  PDF_ORGANIZE_MANIFEST,
+  PDF_CROP_MANIFEST
 } from './manifests/pdf.manifest';
 import { PASSPORT_PHOTO_MANIFEST } from './manifests/passport-photo.manifest';
 import { PHOTO_METADATA_MANIFEST } from './manifests/photo-metadata.manifest';
@@ -39,7 +41,9 @@ export { WATERMARK_REMOVER_MANIFEST } from './manifests/watermark-remover.manife
 export {
   PDF_MERGE_MANIFEST,
   PDF_SPLIT_MANIFEST,
-  PDF_COMPRESS_MANIFEST
+  PDF_COMPRESS_MANIFEST,
+  PDF_ORGANIZE_MANIFEST,
+  PDF_CROP_MANIFEST
 } from './manifests/pdf.manifest';
 export { PASSPORT_PHOTO_MANIFEST } from './manifests/passport-photo.manifest';
 export { PHOTO_METADATA_MANIFEST } from './manifests/photo-metadata.manifest';
@@ -66,6 +70,12 @@ export const URL_SHORTENER_MANIFEST: ToolRegistryItem = {
   ],
   executionMode: 'browser',
   layout: 'fullBleed',
+  capabilities: {
+    accepts: ['url'],
+    produces: ['url'],
+    tags: ['url', 'link', 'shorten', 'share', 'alias'],
+    intent: 'share'
+  },
   addedAt: '2026-10-28',
   updatedAt: '2026-10-28',
   accent: 'blue',
@@ -160,6 +170,10 @@ export const TOOL_REGISTRY: Record<string, ToolRegistryItem> = {
   'pdf-merge': PDF_MERGE_MANIFEST,
   'pdf-split': PDF_SPLIT_MANIFEST,
   'pdf-compress': PDF_COMPRESS_MANIFEST,
+  'pdf-organize': PDF_ORGANIZE_MANIFEST,
+  'organize-pdf': PDF_ORGANIZE_MANIFEST,
+  'pdf-crop': PDF_CROP_MANIFEST,
+  'crop-pdf': PDF_CROP_MANIFEST,
   'colorstudio': COLOR_STUDIO_MANIFEST,
   'color-studio': COLOR_STUDIO_MANIFEST,
   'file-converter': CONVERTER_MANIFEST,

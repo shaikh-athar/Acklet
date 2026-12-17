@@ -16,7 +16,9 @@ import {
   ChipGridComponent,
   PresetChipItem,
   DropZoneDirective,
-  FeedbackContextService
+  FeedbackContextService,
+  TsNextStepSuggestionsComponent,
+  type SuggestionResultContext
 } from '@acklet/tool-shell';
 import { ToolMappedIconComponent } from '@acklet/icons';
 import { resolveActiveOperationFromLocation } from '@acklet/shared';
@@ -93,7 +95,8 @@ export interface ConverterToast {
     FileListComponent,
     ConversionSettingsComponent,
     FileCardComponent,
-    CustomizeModalComponent
+    CustomizeModalComponent,
+    TsNextStepSuggestionsComponent
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './converter.component.html',
@@ -115,6 +118,25 @@ export class FileConverterComponent implements OnInit, OnDestroy {
     const op = resolveActiveOperationFromLocation();
     return op?.toolSlug === 'file-converter' ? op : null;
   })();
+
+  readonly suggestionContext = computed<SuggestionResultContext | null>(() => {
+    if (this.currentScreen() !== 'output') return null;
+    const ready = this.files().filter((f) => f.status === 'ready');
+    if (ready.length === 0) return null;
+    const fmt = (ready[0].targetFormat || '').toLowerCase();
+    const totalBytes = ready.reduce((sum, f) => sum + (f.convertedSizeBytes ?? f.sizeBytes ?? 0), 0);
+    let producedType: SuggestionResultContext['producedType'] = 'file-any';
+    if (fmt === 'pdf') producedType = 'pdf';
+    else if (['png', 'jpg', 'jpeg', 'webp', 'avif', 'gif', 'bmp', 'svg', 'ico'].includes(fmt)) producedType = 'image';
+    else if (['txt', 'md', 'csv', 'json', 'yaml', 'xml', 'srt', 'vtt', 'html'].includes(fmt)) producedType = 'text';
+    return {
+      sourceToolId: 'file-converter',
+      producedType,
+      outputSizeBytes: totalBytes,
+      outputFormat: fmt || null,
+      completedIntent: 'convert',
+    };
+  });
 
   readonly heroLines = this.activeOperation
     ? [{ text: this.activeOperation.h1 }]

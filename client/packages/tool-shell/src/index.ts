@@ -6,9 +6,12 @@ export * from './models/tool-config.models';
 
 // Services & Config
 export * from './config/feedback.config';
+export * from './config/suggestions.config';
 export * from './i18n/languages.config';
 export * from './i18n/en';
 export * from './services/feedback-context.service';
+export * from './services/suggestion-scoring';
+export * from './services/tool-suggestions.service';
 export * from './services/tool-i18n.service';
 export * from './services/responsive.service';
 export * from './services/tool-theme.service';
@@ -38,6 +41,7 @@ export * from './components/cloud/ts-cloud-source-item.component';
 export * from './components/cloud/ts-dropbox-modal.component';
 export * from './components/cloud/ts-dropbox-button.component';
 export * from './components/settings/ts-settings-modal.component';
+export * from './components/suggestions/ts-next-step-suggestions.component';
 
 // Icons & Primitives
 export * from './components/tool-suite';

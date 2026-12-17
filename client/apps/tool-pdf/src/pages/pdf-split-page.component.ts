@@ -27,6 +27,7 @@ import {
   TsDropboxButtonComponent,
   TsErrorBannerComponent,
   TsIconComponent,
+  TsNextStepSuggestionsComponent,
   TsProgressBarComponent,
   TsTooltipDirective
 } from '@acklet/tool-shell';
@@ -94,7 +95,8 @@ import { PDF_WORKSPACE_SHARED_STYLES } from './pdf-workspace.styles';
     TsTooltipDirective,
     PdfSystemPreviewOverlayComponent,
     PdfPageEditorComponent,
-    PdfOutputOptionsComponent
+    PdfOutputOptionsComponent,
+    TsNextStepSuggestionsComponent
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -349,6 +351,18 @@ import { PDF_WORKSPACE_SHARED_STYLES } from './pdf-workspace.styles';
               }
             </div>
           }
+
+          <ts-next-step-suggestions
+            [resultReady]="!!result()"
+            [context]="{
+              sourceToolId: 'pdf-split',
+              producedType: res.outputFormat === 'pdf' ? 'pdf' : 'file-any',
+              outputSizeBytes: res.sizeBytes,
+              pageCount: res.totalOutputPages,
+              completedIntent: 'extract'
+            }"
+            [completionKey]="res.outputFileName + ':' + res.sizeBytes"
+          />
         </section>
       } @else if (isEditingPages() && selectedFile(); as editDoc) {
         <!-- IN-PLACE PAGE EDITOR VIEW -->

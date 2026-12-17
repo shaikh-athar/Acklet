@@ -21,6 +21,12 @@ export const CONVERTER_MANIFEST: ToolRegistryItem = {
   order: 7,
   executionMode: 'cloud',
   layout: 'fullBleed',
+  capabilities: {
+    accepts: ['pdf', 'image', 'text', 'file-any'],
+    produces: ['pdf', 'image', 'text', 'file-any'],
+    tags: ['convert', 'document', 'spreadsheet', 'export', 'format'],
+    intent: 'convert'
+  },
   addedAt: '2026-11-06',
   updatedAt: '2026-11-06',
   accent: 'blue',

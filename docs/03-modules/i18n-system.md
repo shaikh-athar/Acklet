@@ -1,13 +1,17 @@
 ---
-title: "Runtime Key-Based i18n System & Translator Guide"
-type: module # feature | module | decision | overview | operations | changelog
-status: done # planned | in-progress | done | deprecated
+title: "Translate (Runtime Key-Based i18n System & Translator Guide)"
+type: module
+status: done
 created: 2026-12-16
 last_updated: 2026-12-16
 owner: "platform-engineering"
 related:
+  - "[[00-index/features-map]]"
   - "[[00-index/modules-moc]]"
   - "[[03-modules/tool-shell-and-registry]]"
+  - "[[03-modules/share]]"
+  - "[[03-modules/feedback-system]]"
+  - "[[03-modules/smart-next-step-suggestions]]"
   - "[[02-features/temp-email/README]]"
   - "[[05-changelog/CHANGELOG]]"
 depends_on:
@@ -15,65 +19,144 @@ depends_on:
 tags:
   - acklet
   - i18n
+  - translate
   - localization
   - rtl
   - tool-shell
 ---
 
-# Runtime Key-Based i18n System & Translator Guide
+# Translate (Runtime Key-Based i18n System & Translator Guide)
 
-## 1. Basic Information
-- **Summary:** Runtime key-based localization system powering `@acklet/tool-shell` (topbar, utility bar, profile menu, Bento drawer, sidebar, command palette, `HubHomeComponent`, Explore drawer, Cloud/Clipboard pickers, Feedback journey, tool-suite headers/tabs/panels, footer), `@acklet/tool-registry` metadata helpers (`resolveToolName`, `resolveToolText`, `resolveToolArray`, `resolveCategory`), and Acklet tools (`tool-temp-email`, `tool-online-clipboard`, `tool-timezone-converter`, `tool-device-studio`, `tool-file-converter`, `tool-image-compressor`, `tool-qr-generator`) across **26 languages** (`en`, `es`, `fr`, `de`, `it`, `pt`, `ja`, `ru`, `ko`, `zh-CN`, `zh-TW`, `ar`, `bg`, `ca`, `nl`, `el`, `hi`, `id`, `ms`, `pl`, `sv`, `th`, `tr`, `uk`, `vi`, `sw`; **1,946 leaf keys** in `en.json`) without resetting active tool state or translating user-generated content.
-- **Canonical Source of Truth:** `client/public/assets/i18n/en.json` — `client/packages/tool-shell/src/i18n/en.ts` re-exports `en.json` directly so the bundled fallback and runtime English dictionary never diverge.
-- **Core Files:**
-  - Config: `client/packages/tool-shell/src/i18n/languages.config.ts`
-  - Service: `client/packages/tool-shell/src/services/tool-i18n.service.ts` (`ToolI18nService`)
-  - Dictionaries: `client/public/assets/i18n/<locale>.json` (26 files)
-  - Checker & CI Gate: `scripts/check-i18n.mjs` (`npm run check:i18n` & `scripts/verify.mjs` Level A)
+## 1. Overview
+- **Purpose:** Provide instant runtime interface localization across 26 languages without page reloads, state loss, or translation of user-generated content (UGC).
+- **Who uses it:** All tool users on `tools.acklet.com` (via More drawer -> Languages), shared shell modules (`@acklet/tool-shell`), manifest metadata (`@acklet/tool-registry`), and localized tools (`tool-temp-email`, `tool-online-clipboard`, `tool-timezone-converter`, `tool-pdf`, `tool-audio-trimmer`, `tool-audio-converter`, `tool-image-compressor`, `tool-file-converter`, `tool-urlshortener`, `tool-device-studio`, `tool-qr-generator`).
+- **Status:** **Done** — **1,988 leaf keys** (`1,628` top-level keys) across **26 JSON locale files** with automated CI parity checks (`scripts/check-i18n.mjs`).
 
-## 2. How It Works
-- **Runtime Switching Without Reload:** Calling `ToolI18nService.setLocale(code)` fetches `/assets/i18n/<code>.json` on demand (cached in a signal map), updates `locale`, sets `<html lang="<code>" dir="ltr|rtl">`, persists the choice in `localStorage` (`acklet_locale_v1`), and leaves all component/service signals untouched (active mailbox, countdown timer, inbox messages, search query, filter, open menu, and feedback draft remain intact).
-- **Safe Fallback Chain:** `t()`, `getArray()`, and `plural()` resolve keys against the active locale dictionary and fall back to English (`en.json`). In development mode (`isDevMode()`), a missing key logs one console warning per `locale:key`; in production mode, warnings are suppressed.
-- **Intl Formatting:** Dates (`Intl.DateTimeFormat`), numbers (`Intl.NumberFormat`), relative timestamps (`Intl.RelativeTimeFormat`), and pluralized labels (`Intl.PluralRules` via `i18n.plural(count, keyPrefix)`) format natively per locale (`intlLocale`).
-- **Direction & Layout Safety:** Arabic (`ar`) sets `dir="rtl"` and mirrors directional UI (popovers, floating toasts, search field inline padding, back arrows) via logical CSS and `:host-context([dir='rtl'])` rules while keeping LTR layout intact for the other 25 locales. User-generated content (email addresses, sender names, subjects, bodies, OTP codes) is rendered with `dir="ltr"` where appropriate and is never translated.
+## 2. How It Works (User Journey)
+1. **Startup Hydration:** `ToolI18nService` initializes `loadedDictionaries` with bundled English (`EN_TRANSLATIONS`, re-exporting `client/public/assets/i18n/en.json`), reads `localStorage['acklet.tool.locale.v1']`, applies `<html lang dir>` immediately via `applyDocumentAttributes()`, and calls `setLocale(code, false)` if non-English.
+2. **In-Place Language Switch:** User opens More drawer -> **Languages** (`TsSecondaryDrawerComponent`, 2-column scrollable radiogroup) and selects a language.
+3. **Lazy Fetch & Signal Update:** `setLocale()` deduplicates in-flight requests (`inFlightLoads`), fetches `/assets/i18n/<code>.json`, updates `loadedDictionaries`, updates `locale`, updates `<html lang dir>`, and persists `acklet.tool.locale.v1`. Active tool state (files, timers, drafts, suggestions, dismissals) stays intact.
+4. **Formatting & Direction:** `t()`, `plural()` (`Intl.PluralRules`), `getArray()`, `formatNumber()`, `formatDate()`, `formatDateTime()`, `formatRelativeTime()`, and manifest helpers (`resolveToolName`, `resolveToolText`, `resolveToolArray`, `resolveCategory`) recompute reactively. Arabic (`ar`) sets `dir="rtl"`.
 
-## 3. How to Add a Key
-1. Add the key in `client/public/assets/i18n/en.json` under the matching namespace (`shell.*`, `aboutPanel.*`, or `<toolName>.*`).
-   - For counts requiring pluralization, add `<keyPrefix>_one` and `<keyPrefix>_other` with `{{count}}` (optionally `_zero`, `_two`, `_few`, `_many` across all locales if needed for exact parity).
-2. Add the same key (keeping identical `{{placeholder}}` names) to every other `<locale>.json` file in `client/public/assets/i18n/`.
-3. Reference the key in templates/code via `i18n.t('your.key', { ... })`, `i18n.plural(count, 'your.keyPrefix')`, or `i18n.getArray('your.arrayKey')`.
-4. Run `node scripts/check-i18n.mjs` to confirm zero missing keys, zero extra keys, matching placeholders, and zero unused-key warnings.
+## 3. Architecture Flowchart
 
-## 4. How to Add a Language
-1. Copy `client/public/assets/i18n/en.json` to `client/public/assets/i18n/<code>.json` and translate all values while leaving keys and `{{...}}` tokens unchanged.
-2. Add one entry to `SUPPORTED_LANGUAGES` in `client/packages/tool-shell/src/i18n/languages.config.ts` (`code`, `nativeLabel`, `englishLabel`, `dir`, `intlLocale`) and include `code` in `SupportedLocale`.
-3. Update `resolveSupportedLanguage()` if regional fallback mapping is needed (e.g. `zh-CN` vs `zh-TW`), and update test assertions in `client/apps/tool-temp-email/src/temp-email-i18n-share.spec.ts`.
-4. Run `node scripts/check-i18n.mjs` and the unit test suite.
+```mermaid
+flowchart TD
+  Init["ToolI18nService constructor"] --> Storage["Read localStorage acklet.tool.locale.v1"]
+  Storage --> Fetch["Lazy fetch /assets/i18n/code.json"]
+  Drawer["More -> Languages Panel"] -->|"selectLocale(code)"| Fetch
+  Fetch -->|"OK"| Dict["loadedDictionaries[code]"]
+  Fetch -->|"Error fallback"| EnDict["EN_TRANSLATIONS (en.json)"]
+  Dict --> Lookup["t() / plural() / getArray()"]
+  Lookup -->|"Missing key"| EnDict
+  Lookup -->|"Missing + isDevMode()"| Warn["Console warn once per locale:key"]
+  Dict --> Attrs["Set html lang + dir (rtl for ar, ltr otherwise)"]
+```
 
-## 5. How the Translator Checker Works (`scripts/check-i18n.mjs`)
-- Registered in `client/package.json` (`"check:i18n": "node ../scripts/check-i18n.mjs"`) and `scripts/verify.mjs` (Level A frontend checks).
-- Validation rules:
-  1. **Missing keys (Fail):** Fails exit 1 if any locale in `languages.config.ts` lacks a JSON file or is missing any leaf key / array item present in `en.json`.
-  2. **Extra keys (Fail):** Fails exit 1 if any locale has keys not defined in `en.json` or an unregistered JSON file exists.
-  3. **Placeholder parity (Fail):** Fails exit 1 if extracted `{{...}}` placeholder tokens differ from `en.json` for any key.
-  4. **Unused keys (Warn):** Scans `.ts`/`.html` files under `client/` (including `i18n.plural(...)` prefixes and dynamic template prefixes) and emits warnings for `en.json` keys unused in code (`--strict-unused` turns warnings into errors).
+## 4. Data Model & Supported Locales
 
-## 6. Translator Guide (Edit Only JSON Files)
-- **Only edit files inside `client/public/assets/i18n/*.json`.** Never edit `.ts`, `.html`, or `.css` files when adding or updating translations.
-- Keep all JSON object keys (left side of `:`) in English exactly as in `en.json`.
-- **Do not translate or alter text inside `{{...}}`** (for example `{{duration}}`, `{{count}}`, `{{name}}`, `{{sender}}`, `{{subject}}`). You may reorder where `{{...}}` appears inside a translated sentence to match target grammar.
-- Keep strings concise so compact controls (buttons, filter pills, 360px mobile headers) fit comfortably without clipping.
-- Before finishing, run `node scripts/check-i18n.mjs` from the repo root (or `npm run check:i18n` inside `client/`) to verify JSON syntax, key parity, and placeholder safety.
+### 4.1 Core Types (`client/packages/tool-shell/src/i18n/languages.config.ts`)
+- `LanguageOption`: `{ code: SupportedLocale; name: string; nativeName: string; dir: 'ltr' | 'rtl'; intlLocale: string }`
+- `DEFAULT_LOCALE = 'en'`, `LOCALE_STORAGE_KEY = 'acklet.tool.locale.v1'`
+- **7 Namespaces in `en.json`:** `shell`, `aboutPanel`, `tempEmail`, `clipboard`, `timezone`, `tools`, `suggestions`.
 
-## 7. Goals
-- Allow any translator or engineer to add/update locales via JSON edits alone with automated CI parity verification.
+### 4.2 Supported Locales (26 Active Files)
+All 26 files pass `node scripts/check-i18n.mjs` with `1,988` leaf keys and matching `{{placeholders}}`.
 
-## 8. Future Plans
-- Wire any newly built Acklet standalone tools into `en.json` (`tools.<slug>`, `<toolNamespace>.*`) and `ToolI18nService` as part of standard tool scaffolding, enforced via `scripts/check-i18n.mjs --strict-unused`.
+| Code | Name | Native Name | Dir | `intlLocale` | Status |
+|---|---|---|---|---|---|
+| `en` | English | English | `ltr` | `en-US` | Canonical source (`en.json`) |
+| `es` | Spanish | Español | `ltr` | `es-ES` | Native (all namespaces incl. `suggestions`) |
+| `fr` | French | Français | `ltr` | `fr-FR` | Native (all namespaces incl. `suggestions`) |
+| `de` | German | Deutsch | `ltr` | `de-DE` | Native (all namespaces incl. `suggestions`) |
+| `ar` | Arabic | العربية | `rtl` | `ar-SA` | Native + RTL (all namespaces incl. `suggestions`) |
+| `it` | Italian | Italiano | `ltr` | `it-IT` | Native core/tools; `suggestions.*` English parity |
+| `pt` | Portuguese | Português | `ltr` | `pt-PT` | Native core/tools; `suggestions.*` English parity |
+| `ja` | Japanese | 日本語 | `ltr` | `ja-JP` | Native core/tools; `suggestions.*` English parity |
+| `ru` | Russian | Русский | `ltr` | `ru-RU` | Native core/tools; `suggestions.*` English parity |
+| `ko` | Korean | 한국어 | `ltr` | `ko-KR` | Native core/tools; `suggestions.*` English parity |
+| `zh-CN` | Chinese (Simplified) | 中文 (简体) | `ltr` | `zh-CN` | Native core/tools; `suggestions.*` English parity |
+| `zh-TW` | Chinese (Traditional) | 中文 (繁體) | `ltr` | `zh-TW` | Native core/tools; `suggestions.*` English parity |
+| `bg` | Bulgarian | Български | `ltr` | `bg-BG` | Native core/tools; `suggestions.*` English parity |
+| `ca` | Catalan | Català | `ltr` | `ca-ES` | Native core/tools; `suggestions.*` English parity |
+| `nl` | Dutch | Nederlands | `ltr` | `nl-NL` | Native core/tools; `suggestions.*` English parity |
+| `el` | Greek | Ελληνικά | `ltr` | `el-GR` | Native core/tools; `suggestions.*` English parity |
+| `hi` | Hindi | हिन्दी | `ltr` | `hi-IN` | Native core/tools; `suggestions.*` English parity |
+| `id` | Indonesian | Bahasa Indonesia | `ltr` | `id-ID` | Native core/tools; `suggestions.*` English parity |
+| `ms` | Malay | Bahasa Melayu | `ltr` | `ms-MY` | Native core/tools; `suggestions.*` English parity |
+| `pl` | Polish | Polski | `ltr` | `pl-PL` | Native core/tools; `suggestions.*` English parity |
+| `sv` | Swedish | Svenska | `ltr` | `sv-SE` | Native core/tools; `suggestions.*` English parity |
+| `th` | Thai | ภาษาไทย | `ltr` | `th-TH` | Native core/tools; `suggestions.*` English parity |
+| `tr` | Turkish | Türkçe | `ltr` | `tr-TR` | Native core/tools; `suggestions.*` English parity |
+| `uk` | Ukrainian | Українська | `ltr` | `uk-UA` | Native core/tools; `suggestions.*` English parity |
+| `vi` | Vietnamese | Tiếng Việt | `ltr` | `vi-VN` | Native core/tools; `suggestions.*` English parity |
+| `sw` | Swahili | Kiswahili | `ltr` | `sw-KE` | Native core/tools; `suggestions.*` English parity |
 
-## 9. Change History
+## 5. Rules and Edge Cases
+- **Locale Resolution (`resolveSupportedLanguage`):** Normalizes `_` to `-`; maps `zh-hk`, `zh-mo`, or `*hant*` to `zh-TW`, and `zh`, `zh-sg`, or `*hans*` to `zh-CN`; falls back by base subtag and then `en`.
+- **Fallback & Dev Warnings:** Missing keys or failed runtime fetches silently fall back to `en.json` (or raw key string if absent in `en.json`). Console warnings emit once per `locale:key` only when `isDevMode()` is true.
+- **RTL & UGC:** Only `ar` sets `dir="rtl"`, mirroring popovers, floating toasts, search padding, and suggestion rows via logical CSS and `:host-context([dir='rtl'])`. User-supplied content (emails, OTPs, clipboard text, filenames) keeps `dir="ltr"` where needed and is never translated.
+- **Offline / Guest:** Works without login; `acklet.tool.locale.v1` lives in `localStorage`.
 
-| date | change | requirement or reason | files affected | how to revert |
+## 6. How to Add Keys, Languages & Validate
+
+### 6.1 How to Add a Key
+1. Add the key to `client/public/assets/i18n/en.json` under the appropriate namespace (`shell.*`, `aboutPanel.*`, `suggestions.*`, `tools.*`, or tool namespace). For plurals, add `<keyPrefix>_one` and `<keyPrefix>_other` with `{{count}}`.
+2. Add the same key and identical `{{placeholders}}` to all 25 sibling JSON files under `client/public/assets/i18n/`.
+3. Reference it via `i18n.t(...)`, `i18n.plural(...)`, or `i18n.getArray(...)`.
+4. Run `node scripts/check-i18n.mjs` to confirm zero missing/extra/placeholder/unused issues.
+
+### 6.2 How to Add a Language
+1. Create `client/public/assets/i18n/<code>.json` matching `en.json` structure.
+2. Add `code` to `SupportedLocale` and `{ code, name, nativeName, dir, intlLocale }` to `SUPPORTED_LANGUAGES` in `client/packages/tool-shell/src/i18n/languages.config.ts`.
+3. Update `resolveSupportedLanguage()` if regional aliases are needed and update `expectedCodes` in `client/apps/tool-temp-email/src/temp-email-i18n-share.spec.ts`.
+4. Run `node scripts/check-i18n.mjs` and the unit tests.
+
+### 6.3 How `scripts/check-i18n.mjs` Works
+Wired into `client/package.json` (`npm run check:i18n`) and `scripts/verify.mjs` Level A:
+1. Fails if any configured locale lacks `<code >.json` or an unregistered `.json` file exists.
+2. Fails if any locale is missing keys from `en.json` or defines extra keys.
+3. Fails if `{{placeholder}}` token sets differ between `en.json` and any locale.
+4. Scans `.ts`/`.html` files under `client/` (excluding `*.spec.ts` and `i18n/en.ts`, recognizing `plural()` and template prefixes) and warns on unused keys (fails with `--strict-unused`).
+
+### 6.4 Translator Guide (Edit Only JSON Files)
+- **Only edit JSON files inside `client/public/assets/i18n/*.json`.** Never edit `.ts`, `.html`, or `.css` files when translating.
+- Keep all JSON keys (left of `:`) identical to `en.json`.
+- **Never translate or alter text inside `{{...}}`** (such as `{{count}}`, `{{sizeMb}}`, `{{pages}}`, `{{name}}`). Reorder tokens within the sentence as grammar requires.
+- Keep UI labels concise so 360px mobile chips and headers fit without clipping.
+- Run `node scripts/check-i18n.mjs` from repo root (or `npm run check:i18n` in `client/`) before committing.
+
+## 7. Configuration
+- `client/packages/tool-shell/src/i18n/languages.config.ts` (`SUPPORTED_LANGUAGES`, `LOCALE_STORAGE_KEY`).
+- `client/packages/tool-shell/src/i18n/en.ts` (re-exports `en.json`).
+- `client/public/assets/i18n/*.json` (26 runtime locale files).
+
+## 8. Tests
+- `client/packages/tool-shell/src/services/tool-i18n-platform.spec.ts` — category/tool/hub localization, `ar` RTL attributes, `localStorage` persistence.
+- `client/apps/tool-temp-email/src/temp-email-i18n-share.spec.ts` — 26-locale parity, `check-i18n.mjs` failure check, dev vs prod warning, `Intl.PluralRules`/date/time, state preservation, RTL.
+- `client/apps/tool-online-clipboard/src/clipboard-i18n.spec.ts` — `Intl.RelativeTimeFormat`, RTL, UGC non-translation.
+- `client/apps/tool-timezone-converter/src/timezone-i18n.spec.ts` — `ar-SA` `Intl.DateTimeFormat`, input state preservation.
+- `client/packages/tool-shell/src/components/suggestions/ts-next-step-suggestions.component.spec.ts` — live language switch preserving suggestion row and dismissed state.
+
+## 9. Known Limits and Open Items
+- The 21 non-English files outside `en`, `es`, `fr`, `de`, `ar` currently hold English parity strings for the newly added `suggestions.*` and `shell.settings.smartSuggestions*` keys awaiting native translation.
+- `ToolAuthService` notice strings (`tool-auth.service.ts`) are not yet keyed in `en.json`.
+
+## 10. Change History
+
+| date | change | reason | files affected | how to revert |
 |---|---|---|---|---|
-| 2026-12-16 | **Full-Platform Runtime i18n Across 26 Locales (1,946 Keys):** expanded `en.json` and all 25 translated locale JSONs across sidebar, `HubHomeComponent`, topbar/drawer, shared shell primitives, `tool-registry` manifest metadata (`resolveToolName`/`resolveToolText`/`resolveToolArray`/`resolveCategory`), `tool-online-clipboard`, `tool-timezone-converter`, `tool-temp-email`, and sibling tool surfaces; added numeric `(value, unit)` overload on `ToolI18nService.formatRelativeTime`, guarded `ToolThemeService` `window.matchMedia` for `jsdom`, added cross-app Vitest i18n suites, and verified 0 missing/extra/unused/placeholder errors via `check-i18n.mjs --strict-unused` | Eliminate partial translation where sidebar, hub, clipboard, and timezone converter remained in English when switching languages | `client/public/assets/i18n/*.json` (26 files), `client/packages/tool-shell/src/**`, `client/apps/{tool-temp-email,tool-online-clipboard,tool-timezone-converter,tool-device-studio,tool-file-converter,tool-image-compressor,tool-qr-generator}/**`, `docs/` | Revert `client/public/assets/i18n/*.json` and `ToolI18nService` wiring in `@acklet/tool-shell` and affected `client/apps/tool-*` packages |
-| 2026-12-16 | Created i18n module doc, documented `en.json` single source of truth via `resolveJsonModule` re-export, `Intl.PluralRules` support, `scripts/check-i18n.mjs`, translator guide, remaining shell chrome keys, and RTL/layout hardening | Standardize key-based i18n maintenance and CI parity verification across all 26 supported languages | `docs/03-modules/i18n-system.md`, `client/packages/tool-shell/src/i18n/en.ts`, `client/tsconfig.json`, `scripts/check-i18n.mjs`, `scripts/verify.mjs`, `client/package.json` | Delete `docs/03-modules/i18n-system.md` & `scripts/check-i18n.mjs`, revert `verify.mjs`/`package.json` hooks, and restore prior `en.ts` |
+| 2026-12-16 | Updated leaf key count (`1,988`), corrected `localStorage` key (`acklet.tool.locale.v1`) and `LanguageOption` fields (`name`, `nativeName`), added 26-locale status table, Flowchart diagram, and `suggestions` namespace docs | Align doc with current `languages.config.ts`, `en.json`, and `check-i18n.mjs` | `docs/03-modules/i18n-system.md`, `docs/05-changelog/CHANGELOG.md` | Restore prior `docs/03-modules/i18n-system.md` from git history |
+| 2026-12-16 | Synced `suggestions.*` and `shell.settings.*` keys across all 26 locales (`1,988` leaf keys) | Smart Next-Step Suggestions Phase 4 i18n | `client/public/assets/i18n/*.json`, `docs/03-modules/i18n-system.md` | Remove `suggestions` and suggestion settings keys from the 26 JSON files |
+| 2026-12-16 | Full-Platform Runtime i18n & `check-i18n.mjs` standardization | Runtime localization across 26 locales | `client/public/assets/i18n/*.json`, `client/packages/tool-shell/src/**`, `scripts/check-i18n.mjs`, `docs/` | Revert `check-i18n.mjs` and `@acklet/tool-shell` i18n bindings |
+
+**Previous behavior (superseded 2026-12-16):** Earlier revision of this doc reported `1,946` leaf keys, listed `acklet_locale_v1` instead of `acklet.tool.locale.v1`, and listed `nativeLabel`/`englishLabel` instead of `nativeName`/`name`.
+
+## Related
+- [[00-index/features-map]]
+- [[00-index/modules-moc]]
+- [[03-modules/share]]
+- [[03-modules/feedback-system]]
+- [[03-modules/smart-next-step-suggestions]]
+- [[03-modules/tool-shell-and-registry]]
+- [[02-features/temp-email/README]]

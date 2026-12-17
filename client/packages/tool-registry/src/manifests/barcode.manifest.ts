@@ -18,6 +18,12 @@ export const BARCODE_MANIFEST: ToolRegistryItem = {
   featured: true,
   order: 3,
   layout: 'fullBleed',
+  capabilities: {
+    accepts: ['text', 'url'],
+    produces: ['image', 'pdf', 'url'],
+    tags: ['barcode', 'labels', 'print', 'generate', 'bulk'],
+    intent: 'generate'
+  },
   addedAt: '2026-10-30',
   updatedAt: '2026-10-30',
   accent: 'blue',

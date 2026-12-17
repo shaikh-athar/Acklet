@@ -29,6 +29,7 @@ import {
   TsDropboxButtonComponent,
   TsErrorBannerComponent,
   TsIconComponent,
+  TsNextStepSuggestionsComponent,
   TsProgressBarComponent,
   TsTooltipDirective
 } from '@acklet/tool-shell';
@@ -107,7 +108,8 @@ export interface MergeFileItem extends ValidatedPdfEntry {
     TsTooltipDirective,
     PdfSystemPreviewOverlayComponent,
     PdfPageEditorComponent,
-    PdfOutputOptionsComponent
+    PdfOutputOptionsComponent,
+    TsNextStepSuggestionsComponent
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -307,6 +309,18 @@ export interface MergeFileItem extends ValidatedPdfEntry {
               </div>
             </div>
           }
+
+          <ts-next-step-suggestions
+            [resultReady]="!!result()"
+            [context]="{
+              sourceToolId: 'pdf-merge',
+              producedType: 'pdf',
+              outputSizeBytes: res.sizeBytes,
+              pageCount: res.totalPages,
+              completedIntent: 'edit'
+            }"
+            [completionKey]="res.outputFileName + ':' + res.sizeBytes"
+          />
         </section>
       } @else if (pickingTarget(); as pick) {
         <!-- CUSTOM MERGE PICK PAGES GRID -->

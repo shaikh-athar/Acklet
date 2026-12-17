@@ -26,6 +26,7 @@ import {
   TsDropboxButtonComponent,
   TsErrorBannerComponent,
   TsIconComponent,
+  TsNextStepSuggestionsComponent,
   TsProgressBarComponent,
   TsTooltipDirective
 } from '@acklet/tool-shell';
@@ -66,7 +67,8 @@ import { PDF_WORKSPACE_SHARED_STYLES } from './pdf-workspace.styles';
     TsErrorBannerComponent,
     TsProgressBarComponent,
     TsTooltipDirective,
-    PdfSystemPreviewOverlayComponent
+    PdfSystemPreviewOverlayComponent,
+    TsNextStepSuggestionsComponent
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -288,6 +290,17 @@ import { PDF_WORKSPACE_SHARED_STYLES } from './pdf-workspace.styles';
               </div>
             </div>
           }
+
+          <ts-next-step-suggestions
+            [resultReady]="!!result()"
+            [context]="{
+              sourceToolId: 'pdf-compress',
+              producedType: 'pdf',
+              outputSizeBytes: res.compressedBytes,
+              completedIntent: 'compress'
+            }"
+            [completionKey]="res.outputFileName + ':' + res.compressedBytes"
+          />
         </section>
       } @else {
         <!-- 2. INPUT WORKSPACE VIEW -->

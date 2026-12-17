@@ -3,7 +3,7 @@ title: "Features Map of Content (MOC)"
 type: overview # feature | module | decision | overview | operations | changelog
 status: done # planned | in-progress | done | deprecated
 created: 2026-12-09
-last_updated: 2026-12-09
+last_updated: 2026-12-17
 owner: "vault-architect"
 related:
   - "[[00-index/README]]"
@@ -22,12 +22,12 @@ tags:
 # Features Map of Content (MOC)
 
 ## 1. Basic Information
-- **Summary:** Authoritative index of all **17 feature documentation folders** under `02-features/`, covering all **20 live `TOOL_REGISTRY` IDs** in Acklet.
+- **Summary:** Authoritative index of all **17 feature documentation folders** under `02-features/`, covering all **22 live `TOOL_REGISTRY` IDs** in Acklet.
 - **Purpose:** Replace the outdated `Acklet Vault/Acklet/Tools/README.md` index (which listed only 9 tools including retired AirVault) with a complete map grounded in the live codebase.
 - **Scope:** Every active tool in `client/apps/tool-*` and `client/packages/tool-registry/`. Returned to [[00-index/README]] for platform navigation.
 
 ## 2. Advanced Information
-### 2.1 Live Tool Catalog (17 Feature Folders / 20 Registry IDs)
+### 2.1 Live Tool Catalog (17 Feature Folders / 22 Registry IDs)
 
 | Tool / Suite | Registry `id` (`aliases`) | Subdomain / Origin | Angular App | Execution Mode | Primary Doc & Key Specs |
 |---|---|---|---|---|---|
@@ -41,7 +41,7 @@ tags:
 | **Image Converter** | `image-converter` (`img-converter`) | `image-converter.acklet.com` | `tool-file-converter` | `hybrid` | [[02-features/image-converter/README]] |
 | **Online Clipboard** | `clipboard` | `clipboard.acklet.com` | `tool-online-clipboard` | `hybrid` | [[02-features/online-clipboard/README]], [[02-features/online-clipboard/0-Requirements/api-contract]], [[02-features/online-clipboard/2-Implementation/service-design]] |
 | **Passport Photo Resizer** | `passport-photo` (`passport`, `passport-resizer`) | `passport-photo.acklet.com` | `tool-passport-photo` | `browser` | [[02-features/passport-photo/README]] |
-| **PDF Tools** | `pdf-merge`, `pdf-split`, `pdf-compress` | `<slug>.acklet.com` | `tool-pdf` | `browser` | [[02-features/pdf-tools/README]] |
+| **PDF Tools** | `pdf-merge`, `pdf-split`, `pdf-compress`, `pdf-organize`, `pdf-crop` | `<slug>.acklet.com` | `tool-pdf` | `browser` | [[02-features/pdf-tools/README]] |
 | **Photo Metadata** | `photo-metadata` (`photo-metadata-viewer`, `metadata-remover`, `exif-remover`) | `photo-metadata.acklet.com` | `tool-photo-metadata` | `browser` | [[02-features/photo-metadata/README]] |
 | **QR Generator** | `qr` (`qr-generator`) | `qr.acklet.com` | `tool-qr-generator` | `hybrid` | [[02-features/qr-generator/README]], [[02-features/qr-generator/description]], [[02-features/qr-generator/feature]], [[02-features/qr-generator/UI_REFERENCE]], [[02-features/qr-generator/LEGEND]], [[02-features/qr-generator/temporary-qr-codes]] |
 | **Temp Email** | `temp-email` (`temp-mail`, `mail`, `tempmail`) | `temp-email.acklet.com` | `tool-temp-email` | `browser` | [[02-features/temp-email/README]], [[02-features/temp-email/2-Implementation/service-design]] |

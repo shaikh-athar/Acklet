@@ -30,13 +30,9 @@ import { TsIconComponent } from '../icon/ts-icon.component';
         [style.height.px]="size()"
         [style.border-radius.px]="size() <= 28 ? 8 : 12"
         [style.--tile-bg]="variant() === 'solid' ? tilePalette()?.solidBg : null"
-        [style.--tile-hover-bg]="variant() === 'solid' ? tilePalette()?.solidHover : null"
         [style.--tile-fg]="variant() === 'solid' ? tilePalette()?.solidInk : null"
         [attr.aria-hidden]="true"
       >
-        @if (variant() === 'solid') {
-          <span class="ts-tile-grad-layer" aria-hidden="true"></span>
-        }
         <span class="ts-tile-mark-wrap">
           @if (hasMappedIcon()) {
             <app-tool-mapped-icon [toolId]="mappedToolId()!" [size]="iconSize()" [active]="active()" />
@@ -67,23 +63,6 @@ import { TsIconComponent } from '../icon/ts-icon.component';
       box-shadow: none;
       flex-shrink: 0;
     }
-    .ts-tile-grad-layer {
-      position: absolute;
-      inset: 0;
-      border-radius: inherit;
-      background: linear-gradient(
-        135deg,
-        var(--cat-from, var(--tile-bg, #2563EB)),
-        var(--cat-to, var(--tile-hover-bg, #1D4ED8))
-      );
-      background-size: 200% 200%;
-      background-position: 0% 50%;
-      opacity: 0;
-      transform: scale(0.92);
-      will-change: transform, opacity;
-      pointer-events: none;
-      z-index: 0;
-    }
     .ts-tile-mark-wrap {
       position: relative;
       z-index: 1;
@@ -110,12 +89,13 @@ import { TsIconComponent } from '../icon/ts-icon.component';
       color: var(--cat-ink, var(--tile-fg, var(--row-tile-ink, #FFFFFF)));
       box-shadow: none;
     }
-    .ts-tile-box.is-categorized:hover .ts-tile-grad-layer,
-    .ts-tile-box.is-categorized:focus-visible .ts-tile-grad-layer,
-    .ts-tile-box.is-categorized.is-active .ts-tile-grad-layer {
-      opacity: 1;
-      transform: scale(1);
-      background-position: 100% 50%;
+    @media (prefers-reduced-motion: no-preference) {
+      .ts-tile-box.is-categorized:hover,
+      .ts-tile-box.is-categorized:focus-visible,
+      .ts-tile-box.is-categorized.is-active {
+        transform: translateY(-1px) scale(1.03);
+        box-shadow: 0 4px 10px -3px rgba(15, 23, 42, 0.14);
+      }
     }
     .ts-tile-box.is-neutral {
       background: var(--ts-surface-inset, #F1F5F9);
@@ -141,24 +121,14 @@ import { TsIconComponent } from '../icon/ts-icon.component';
 
     @media (prefers-reduced-motion: no-preference) {
       .ts-tile-box {
-        transition: background-color 180ms ease, color 180ms ease, transform 180ms ease;
-      }
-      .ts-tile-grad-layer {
-        transition:
-          opacity 320ms cubic-bezier(0.22, 1, 0.36, 1),
-          transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
-          background-position 600ms ease-in-out;
+        transition: box-shadow 180ms ease, transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
       }
     }
 
     @media (prefers-reduced-motion: reduce) {
       .ts-tile-box {
         transition: none !important;
-      }
-      .ts-tile-grad-layer {
-        transition: none !important;
         transform: none !important;
-        background-position: 50% 50% !important;
       }
     }
 

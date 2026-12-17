@@ -18,6 +18,12 @@ export const TEMP_EMAIL_MANIFEST: ToolRegistryItem = {
   featured: true,
   order: 5,
   layout: 'fullBleed',
+  capabilities: {
+    accepts: ['none'],
+    produces: ['text', 'url', 'file-any'],
+    tags: ['email', 'otp', 'disposable', 'inbox', 'privacy'],
+    intent: 'generate'
+  },
   addedAt: '2026-11-04',
   updatedAt: '2026-11-04',
   accent: 'blue',

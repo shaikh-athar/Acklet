@@ -529,6 +529,12 @@
           />
         }
       </div>
+
+      <ts-next-step-suggestions
+        [resultReady]="currentScreen() === 'output' && state.completedCount() > 0"
+        [context]="suggestionContext()"
+        [completionKey]="state.completedCount()"
+      />
     </div>
   }
 

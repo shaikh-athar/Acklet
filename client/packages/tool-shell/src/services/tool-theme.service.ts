@@ -57,7 +57,9 @@ export const CENTERED_TOOLS = new Set<string>([
   'barcode-generator',
   'pdf-merge',
   'pdf-split',
-  'pdf-compress'
+  'pdf-compress',
+  'pdf-organize',
+  'pdf-crop'
 ]);
 
 export const CENTERED_BACKGROUND_POOL: ToolBackgroundVariant[] = [
@@ -96,7 +98,9 @@ export const TOOL_EXPLICIT_BACKGROUND_MAP: Record<string, ToolBackgroundVariant>
   'tempemail': 'diagonal-stream',
   'pdf-merge': 'ambient-orb',
   'pdf-split': 'top-wash',
-  'pdf-compress': 'dual-spotlight'
+  'pdf-compress': 'dual-spotlight',
+  'pdf-organize': 'ambient-orb',
+  'pdf-crop': 'top-wash'
 };
 
 export function isCenteredTool(toolIdOrSlug?: string, layout?: string): boolean {

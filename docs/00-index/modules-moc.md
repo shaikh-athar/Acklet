@@ -3,10 +3,11 @@ title: "Modules Map of Content (MOC)"
 type: overview # feature | module | decision | overview | operations | changelog
 status: done # planned | in-progress | done | deprecated
 created: 2026-12-09
-last_updated: 2026-12-09
+last_updated: 2026-12-16
 owner: "vault-architect"
 related:
   - "[[00-index/README]]"
+  - "[[00-index/features-map]]"
   - "[[01-overview/architecture-overview]]"
   - "[[00-index/features-moc]]"
 depends_on:
@@ -21,7 +22,7 @@ tags:
 # Modules Map of Content (MOC)
 
 ## 1. Basic Information
-- **Summary:** Central index of all **12 shared frontend, cross-cutting UI, portal, and backend module documents** in `03-modules/`.
+- **Summary:** Central index of all **15 shared frontend, cross-cutting UI, portal, and backend module documents** in `03-modules/`.
 - **Purpose:** Map every workspace package (`client/packages/*`), portal (`client/src/`), `tools-hub`, Spring Boot package (`com.code.acklet.*`), and worker subsystem to a single living doc.
 - **Scope:** Platform and shared technical modules supporting the 20 live tools; linked from [[00-index/README]].
 
@@ -38,6 +39,9 @@ tags:
 | [[03-modules/acklet-portal]] | `client/src/` (`acklet-portal` in `angular.json`) | Portal public pages, OAuth/GitHub auth flows, and authenticated `/workspace` routes |
 | [[03-modules/audio-shared-lib]] | `client/packages/audio/` (`@acklet/audio`) | Shared FFmpeg WASM service, in-memory `AudioFileStoreService`, validation, and zero-crossing utilities |
 | [[03-modules/i18n-system]] | `client/public/assets/i18n/`, `client/packages/tool-shell/src/{i18n,services/tool-i18n.service.ts}`, `scripts/check-i18n.mjs` | Key-based runtime 26-language i18n, `Intl.*` plurals/formatting, RTL support, and translator parity checker |
+| [[03-modules/smart-next-step-suggestions]] | `client/packages/{tool-registry,tool-shell}/`, `client/apps/tool-*` | Capability-driven Smart Next-Step Suggestions engine, privacy-safe local scoring, chip UI, and dev score breakdown |
+| [[03-modules/share]] | `client/packages/tool-shell/src/components/topbar/ts-secondary-drawer*` | Bento More drawer & Share sub-panel (copy link, native `navigator.share`, lazy QR) |
+| [[03-modules/login]] | `client/packages/tool-shell/src/services/tool-auth.service.ts`, `client/src/app/pages/auth/`, `com.code.acklet.auth` | Cross-host Google OAuth PKCE redirect login, HttpOnly cookie session, and guest vs portal sync |
 
 ### 2.2 Backend & Cross-Layer Modules
 
@@ -54,6 +58,7 @@ tags:
 ## 4. What We Have Done
 - `2026-12-09` — Consolidated 11 module specs covering 100% of `client/packages/*`, `acklet-portal`, `tools-hub`, and `server/acklet/` + `backend/file-converter/`.
 - `2026-12-16` — Added [[03-modules/i18n-system]] covering runtime JSON localization, `Intl.PluralRules`, RTL layout rules, `scripts/check-i18n.mjs`, and translator workflow.
+- `2026-12-16` — Added [[03-modules/smart-next-step-suggestions]] (Phases 1–6 implemented), [[03-modules/share]], [[03-modules/login]], and [[00-index/features-map]].
 
 ## 5. What Remains
 - Keep module docs synchronized when new shared packages or Spring Boot packages are introduced.
@@ -72,3 +77,5 @@ tags:
 | date | change | requirement or reason | files affected | how to revert |
 |---|---|---|---|---|
 | 2026-12-09 | Created Modules MOC indexing all 11 platform & backend module docs | Phase 2 vault restructuring | `00-index/modules-moc.md` | Remove file if reverting vault structure |
+| 2026-12-16 | Linked `smart-next-step-suggestions` module doc | Smart Next-Step Suggestions Phase 1 audit | `docs/00-index/modules-moc.md` | Remove table row, bullet, and history row |
+| 2026-12-16 | Added `share`, `login`, and `features-map` links, updated module count (`15`), and updated `smart-next-step-suggestions` description | Documented all 5 cross-cutting platform features accurately | `docs/00-index/modules-moc.md` | Revert added rows and module count in `modules-moc.md` |

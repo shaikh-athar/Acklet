@@ -183,7 +183,7 @@ function bootstrapToolBySlug(slug: string): void {
         bootstrapApplication(AppComponent, { providers: [provideHttpClient(withFetch())] })
       )
       .catch((err) => console.error('[Tool Watermark Remover Bootstrap Error]', err));
-  } else if (slug === 'pdf-merge' || slug === 'pdf-split' || slug === 'pdf-compress') {
+  } else if (slug === 'pdf-merge' || slug === 'pdf-split' || slug === 'pdf-compress' || slug === 'pdf-organize' || slug === 'pdf-crop') {
     Promise.all([
       import('../apps/tool-pdf/src/app/app.component'),
       import('@angular/common/http')

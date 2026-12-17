@@ -603,13 +603,12 @@ html[data-theme="light"] body:has(.ts-root),
   color: var(--accent-strong) !important;
 }
 
-/* Parent row/card hover pops up the icon tile slightly with clean elevation */
+/* Parent row/card hover pops up the icon tile slightly with clean elevation, preserving its exact color */
 .ts-tool-item:hover .ts-tile-box:not(.is-neutral),
 .ts-related-item-link:hover .ts-tile-box:not(.is-neutral),
 .ts-header-card:hover .ts-header-icon-tile,
 .file-drop-zone:hover .drop-icon-tile {
-  background-color: var(--tile-hover-bg, var(--accent-strong)) !important;
-  box-shadow: 0 8px 16px -4px rgba(15, 23, 42, 0.22) !important;
+  box-shadow: 0 4px 10px -3px rgba(15, 23, 42, 0.14) !important;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -617,7 +616,7 @@ html[data-theme="light"] body:has(.ts-root),
   .ts-related-item-link:hover .ts-tile-box:not(.is-neutral),
   .ts-header-card:hover .ts-header-icon-tile,
   .file-drop-zone:hover .drop-icon-tile {
-    transform: translateY(-2px) scale(1.06);
+    transform: translateY(-1px) scale(1.03);
   }
 }
 

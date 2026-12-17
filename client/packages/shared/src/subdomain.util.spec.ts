@@ -113,6 +113,10 @@ describe('Central URL Builder & Path Routing (tools.config + subdomain.util)', (
       expect(resolveToolSlugFromPath('/qr')).toBe('qr-generator');
       expect(resolveToolSlugFromPath('/color-studio/color-picker')).toBe('color-studio');
       expect(resolveToolSlugFromPath('/urlshortener/links')).toBe('url-shortener');
+      expect(resolveToolSlugFromPath('/pdf-organize')).toBe('pdf-organize');
+      expect(resolveToolSlugFromPath('/tools/pdf-organize')).toBe('pdf-organize');
+      expect(resolveToolSlugFromPath('/pdf-crop')).toBe('pdf-crop');
+      expect(resolveToolSlugFromPath('/tools/pdf-crop')).toBe('pdf-crop');
       expect(resolveToolSlugFromPath('/airvault')).toBeNull();
       expect(resolveToolSlugFromPath('/airvault', true)).toBe('airvault');
     });
@@ -141,7 +145,7 @@ describe('Central URL Builder & Path Routing (tools.config + subdomain.util)', (
 
     it('keeps AirVault out of active tools list unless enabled', () => {
       const active = getActiveToolsConfig(false);
-      expect(active).toHaveLength(20);
+      expect(active).toHaveLength(22);
       expect(active.some(t => t.slug === 'airvault')).toBe(false);
       expect(resolveToolConfig('airvault', false)).toBeUndefined();
       expect(resolveToolConfig('airvault', true)?.slug).toBe('airvault');

@@ -299,7 +299,13 @@
       "themeDark": "Sombre",
       "themeSystem": "Système",
       "reduceMotion": "Réduire les animations",
-      "reduceTransparency": "Réduire la transparence"
+      "reduceTransparency": "Réduire la transparence",
+      "smartSuggestions": "Suggestions intelligentes d'étape suivante",
+      "suggestionInterests": "Centres d'intérêt",
+      "suggestionSignalsLabel": "Signaux stockés (sur cet appareil)",
+      "suggestionSignalsSummary": "{{completions}} exécutions · {{transitions}} transitions · {{blocked}} masqués · {{chain}} dans la session",
+      "clearSuggestionData": "Effacer mes données de suggestion",
+      "suggestionDataCleared": "Effacé"
     },
     "navbar": {
       "exploreMore": "Explorer plus",
@@ -2433,6 +2439,50 @@
       "name": "Mes liens",
       "shortDescription": "Consultez et gérez vos URLs raccourcies.",
       "hubDescription": "Consultez et gérez vos URLs raccourcies."
+    }
+  },
+  "suggestions": {
+    "heading": "Étape suivante suggérée",
+    "regionAria": "Étapes suivantes suggérées",
+    "hideAction": "Masquer les suggestions",
+    "dismissAria": "Ignorer la suggestion {{name}}",
+    "whyThis": "Pourquoi ?",
+    "notUseful": "Pas utile",
+    "dontSuggestAgain": "Ne plus suggérer",
+    "debugTitle": "Détail du score (dev)",
+    "interests": {
+      "documents": "Documents",
+      "images": "Images",
+      "audio": "Audio",
+      "links": "Liens et partage",
+      "data": "Données et formats"
+    },
+    "reasons": {
+      "largePdfCompressWithSize": "Fichier de {{sizeMb}} Mo. Le compresser ?",
+      "largePdfCompress": "Fichier volumineux. Compresser le PDF ?",
+      "manyPagesSplit": "{{pages}} pages. Extraire ou diviser ?",
+      "compressPdf": "Réduire la taille du PDF ?",
+      "splitPdf": "Extraire certaines pages ?",
+      "largeImageCompressWithSize": "Image de {{sizeMb}} Mo. La compresser ?",
+      "largeImageCompress": "Image encore volumineuse. La compresser ?",
+      "compressImage": "Optimiser la taille du fichier ?",
+      "stripMetadata": "Supprimer les données EXIF et GPS ?",
+      "sendToClipboard": "Envoyer entre appareils avec un code",
+      "makeQr": "Transformer en code QR scannable",
+      "shortenLink": "Créer un lien court à partager",
+      "audioTrim": "Couper le début ou la fin ?",
+      "audioConvert": "Convertir vers un autre format audio ?",
+      "shareOutput": "Partager via le Presse-papiers",
+      "compatibleNextStep": "Ouvrir l'outil suivant compatible"
+    },
+    "why": {
+      "contextMatch": "Recommandé car cet outil accepte votre sortie et convient à ce fichier.",
+      "coldStartCapability": "Recommandé car cet outil accepte la sortie que vous venez de créer.",
+      "contextSignal": "Suggéré selon la taille ou structure de sortie et le type compatible.",
+      "frequentPair": "Suggéré car vous utilisez souvent cet outil après cette étape.",
+      "matchesInterests": "Suggéré car il accepte votre sortie et correspond à vos intérêts.",
+      "recentUsage": "Suggéré car il accepte votre sortie et vous l'avez utilisé récemment.",
+      "capabilityMatch": "Suggéré car il accepte le type de sortie généré."
     }
   }
 }

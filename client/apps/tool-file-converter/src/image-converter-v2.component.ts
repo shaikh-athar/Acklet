@@ -12,7 +12,7 @@ import {
   OnDestroy
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { TsIconComponent, FileTransferService, CloudDropboxService, CloudGoogleDriveService, CloudClipboardService, createAnimatedDisclosure } from '@acklet/tool-shell';
+import { TsIconComponent, TsNextStepSuggestionsComponent, FileTransferService, CloudDropboxService, CloudGoogleDriveService, CloudClipboardService, createAnimatedDisclosure, type SuggestionResultContext } from '@acklet/tool-shell';
 import { ToolMappedIconComponent } from '@acklet/icons';
 import { resolveActiveOperationFromLocation } from '@acklet/shared';
 import {
@@ -39,7 +39,8 @@ import { ImageItem } from '../../tool-image-compressor/src/models/compressor.mod
     ConverterCardV2Component,
     ConverterPanelV2Component,
     ConverterCustomizeModalV2Component,
-    PreviewModalComponent
+    PreviewModalComponent,
+    TsNextStepSuggestionsComponent
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './image-converter-v2.component.html',
@@ -58,6 +59,21 @@ export class ImageConverterV2Component implements OnInit, OnDestroy {
     const op = resolveActiveOperationFromLocation();
     return op?.toolSlug === 'image-converter' ? op : null;
   })();
+
+  readonly suggestionContext = computed<SuggestionResultContext | null>(() => {
+    if (this.state.currentScreen() !== 'output') return null;
+    const completed = this.state.completedJobs();
+    if (completed.length === 0) return null;
+    const fmt = (completed[0].targetFormat?.format || this.state.targetFormat() || '').toLowerCase();
+    const totalBytes = completed.reduce((sum, j) => sum + (j.resultSize ?? j.resultBlob?.size ?? 0), 0);
+    return {
+      sourceToolId: 'image-converter',
+      producedType: fmt === 'pdf' ? 'pdf' : 'image',
+      outputSizeBytes: totalBytes,
+      outputFormat: fmt || null,
+      completedIntent: 'convert',
+    };
+  });
 
   // Hero headline rotation
   readonly heroRotatingWords = ['PNG to JPG', 'JPG to WebP', 'PNG to WebP', 'HEIC to JPG', 'AVIF to PNG', 'WebP to PNG'];

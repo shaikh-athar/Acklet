@@ -21,6 +21,12 @@ export const WATERMARK_REMOVER_MANIFEST: ToolRegistryItem = {
   order: 8,
   executionMode: 'browser',
   layout: 'fullBleed',
+  capabilities: {
+    accepts: ['image'],
+    produces: ['image'],
+    tags: ['image', 'watermark', 'clean', 'inpaint', 'remove'],
+    intent: 'edit'
+  },
   addedAt: '2026-11-13',
   updatedAt: '2026-11-13',
   accent: 'blue',

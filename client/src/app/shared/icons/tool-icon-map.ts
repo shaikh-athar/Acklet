@@ -33,7 +33,9 @@ import { FileConverterIconComponent } from './file-converter-icon.component';
 import { ImageConverterIconComponent } from './image-converter-icon.component';
 import { ImageExtractorIconComponent } from './image-extractor-icon.component';
 import { PdfCompressIconComponent } from './pdf-compress-icon.component';
+import { PdfCropIconComponent } from './pdf-crop-icon.component';
 import { PdfMergeIconComponent } from './pdf-merge-icon.component';
+import { PdfOrganizeIconComponent } from './pdf-organize-icon.component';
 import { PdfSplitIconComponent } from './pdf-split-icon.component';
 import { PhotoMetadataIconComponent } from './photo-metadata-icon.component';
 import { TimezoneConverterIconComponent } from './timezone-converter-icon.component';
@@ -299,6 +301,30 @@ export const TOOL_ICON_ENTRIES: readonly ToolIconEntry[] = [
     accentColor: 'teal',
     source: 'composed-svg',
     composedComponent: PdfCompressIconComponent,
+  },
+  {
+    toolId: 'pdf-organize',
+    displayName: 'PDF Organize',
+    category: 'Utilities',
+    baseIcon: 'LayoutGrid',
+    overlayIcon: 'ArrowUpDown',
+    compositionType: 'combined',
+    accentColor: 'blue',
+    source: 'composed-svg',
+    composedComponent: PdfOrganizeIconComponent,
+    aliases: ['organize-pdf'],
+  },
+  {
+    toolId: 'pdf-crop',
+    displayName: 'PDF Crop',
+    category: 'Utilities',
+    baseIcon: 'Frame',
+    overlayIcon: 'Crop',
+    compositionType: 'combined',
+    accentColor: 'amber',
+    source: 'composed-svg',
+    composedComponent: PdfCropIconComponent,
+    aliases: ['crop-pdf'],
   },
 
   // ── Developer ────────────────────────────────────────────────

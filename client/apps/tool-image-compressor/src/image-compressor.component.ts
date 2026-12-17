@@ -16,7 +16,7 @@ import {
   NgZone
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { TsIconComponent, FileTransferService, CloudDropboxService, CloudGoogleDriveService, CloudClipboardService, FeedbackContextService, TsErrorReportLinkComponent } from '@acklet/tool-shell';
+import { TsIconComponent, TsNextStepSuggestionsComponent, FileTransferService, CloudDropboxService, CloudGoogleDriveService, CloudClipboardService, FeedbackContextService, TsErrorReportLinkComponent, type SuggestionResultContext } from '@acklet/tool-shell';
 import { ToolMappedIconComponent } from '@acklet/icons';
 import { resolveActiveOperationFromLocation } from '@acklet/shared';
 import { CompressorStateService } from './services/compressor-state.service';
@@ -64,7 +64,8 @@ export type CompressorScreen = 'home' | 'working' | 'output';
     FeedbackModalComponent,
     ProfileModalComponent,
     DownloadReportModalComponent,
-    TsErrorReportLinkComponent
+    TsErrorReportLinkComponent,
+    TsNextStepSuggestionsComponent
   ],
   host: {
     '[class.has-images]': 'state.hasImages()',
@@ -516,6 +517,19 @@ export class ImageCompressorComponent implements OnInit, AfterViewInit, OnDestro
     return this.state.images().filter(
       img => img.status === 'completed' || img.status === 'processing' || img.status === 'pending' || !!img.result
     );
+  });
+
+  readonly suggestionContext = computed<SuggestionResultContext | null>(() => {
+    if (this.currentScreen() !== 'output') return null;
+    const completed = this.state.images().filter((img) => img.status === 'completed' && img.result);
+    if (completed.length === 0) return null;
+    const totalBytes = completed.reduce((sum, img) => sum + (img.result?.compressedSize ?? 0), 0);
+    return {
+      sourceToolId: 'image-compressor',
+      producedType: 'image',
+      outputSizeBytes: totalBytes,
+      completedIntent: 'compress',
+    };
   });
 
   readonly outputHeadline = computed<string>(() => {

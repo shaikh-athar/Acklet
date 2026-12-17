@@ -299,7 +299,13 @@
       "themeDark": "داكن",
       "themeSystem": "النظام",
       "reduceMotion": "تقليل الحركة",
-      "reduceTransparency": "تقليل الشفافية"
+      "reduceTransparency": "تقليل الشفافية",
+      "smartSuggestions": "اقتراحات الخطوة التالية الذكية",
+      "suggestionInterests": "اهتمامات سير العمل",
+      "suggestionSignalsLabel": "الإشارات المحفوظة (على هذا الجهاز)",
+      "suggestionSignalsSummary": "{{completions}} عمليات · {{transitions}} انتقالات · {{blocked}} مخفية · {{chain}} في الجلسة",
+      "clearSuggestionData": "مسح بيانات الاقتراحات",
+      "suggestionDataCleared": "تم المسح"
     },
     "navbar": {
       "exploreMore": "استكشف المزيد",
@@ -2433,6 +2439,50 @@
       "name": "روابطي",
       "shortDescription": "عرض وإدارة روابطك المختصرة.",
       "hubDescription": "عرض وإدارة روابطك المختصرة."
+    }
+  },
+  "suggestions": {
+    "heading": "الخطوة التالية المقترحة",
+    "regionAria": "الخطوات التالية المقترحة",
+    "hideAction": "إخفاء الاقتراحات",
+    "dismissAria": "تجاهل اقتراح {{name}}",
+    "whyThis": "لماذا هذا؟",
+    "notUseful": "غير مفيد",
+    "dontSuggestAgain": "لا تقترح مجدداً",
+    "debugTitle": "تفاصيل التقييم (تطوير)",
+    "interests": {
+      "documents": "المستندات",
+      "images": "الصور",
+      "audio": "الصوتيات",
+      "links": "الروابط والمشاركة",
+      "data": "البيانات والتنسيقات"
+    },
+    "reasons": {
+      "largePdfCompressWithSize": "حجم الملف {{sizeMb}} م.ب. هل تريد ضغطه؟",
+      "largePdfCompress": "الملف كبير. هل تريد ضغط PDF؟",
+      "manyPagesSplit": "{{pages}} صفحة. استخراج أو تقسيم؟",
+      "compressPdf": "تقليل حجم ملف PDF للمشاركة؟",
+      "splitPdf": "استخراج صفحات محددة؟",
+      "largeImageCompressWithSize": "حجم الصورة {{sizeMb}} م.ب. هل تريد ضغطها؟",
+      "largeImageCompress": "الصورة لا تزال كبيرة. ضغطها؟",
+      "compressImage": "تحسين حجم الملف؟",
+      "stripMetadata": "إزالة بيانات EXIF و GPS؟",
+      "sendToClipboard": "إرسال بين الأجهزة عبر رمز",
+      "makeQr": "تحويل إلى رمز QR قابل للمسح",
+      "shortenLink": "إنشاء رابط قصير للمشاركة",
+      "audioTrim": "قص بداية أو نهاية المقطع؟",
+      "audioConvert": "التحويل إلى صيغة صوتية أخرى؟",
+      "shareOutput": "مشاركة عبر الحافظة السحابية",
+      "compatibleNextStep": "فتح الأداة المتوافقة التالية"
+    },
+    "why": {
+      "contextMatch": "موصى به لأن هذه الأداة تقبل نتيجتك وتناسب سياق الملف.",
+      "coldStartCapability": "موصى به لأن هذه الأداة تقبل المخرجات التي أنشأتها للتو.",
+      "contextSignal": "مقترح بناءً على حجم أو بنية المخرجات وتوافق الإدخال.",
+      "frequentPair": "مقترح لأنك غالباً ما تستخدم هذه الأداة بعد هذه الخطوة.",
+      "matchesInterests": "مقترح لأنه يقبل مخرجاتك ويطابق اهتماماتك المحددة.",
+      "recentUsage": "مقترح لأنه يقبل مخرجاتك واستخدمته مؤخراً.",
+      "capabilityMatch": "مقترح لأنه يقبل نوع المخرجات الذي أنشأته."
     }
   }
 }

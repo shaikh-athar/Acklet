@@ -171,6 +171,8 @@ export const FEEDBACK_SUCCESS_EVENTS_BY_TOOL: Readonly<Record<string, readonly s
   'pdf-merge': ['pdf_merge_success'],
   'pdf-split': ['pdf_split_success'],
   'pdf-compress': ['pdf_compress_success'],
+  'pdf-organize': ['pdf_organize_success'],
+  'pdf-crop': ['pdf_crop_success'],
   'audio-trimmer': ['audio_trim_download_success'],
   'audio-converter': ['audio_convert_download_success'],
 };
@@ -216,6 +218,8 @@ export const FEEDBACK_ERROR_CODES_BY_TOOL: Readonly<Record<string, readonly Feed
   'pdf-merge': ['FILE_TOO_LARGE', 'UNSUPPORTED_FORMAT', 'PROCESSING_FAILED'],
   'pdf-split': ['FILE_TOO_LARGE', 'UNSUPPORTED_FORMAT', 'PROCESSING_FAILED'],
   'pdf-compress': ['FILE_TOO_LARGE', 'UNSUPPORTED_FORMAT', 'COMPRESSION_FAILED'],
+  'pdf-organize': ['FILE_TOO_LARGE', 'UNSUPPORTED_FORMAT', 'PROCESSING_FAILED'],
+  'pdf-crop': ['FILE_TOO_LARGE', 'UNSUPPORTED_FORMAT', 'PROCESSING_FAILED'],
   'audio-trimmer': ['FILE_TOO_LARGE', 'UNSUPPORTED_FORMAT', 'PROCESSING_FAILED'],
   'audio-converter': ['FILE_TOO_LARGE', 'UNSUPPORTED_FORMAT', 'CONVERSION_FAILED'],
 };

@@ -10,5 +10,7 @@ export * from './audio-converter-icon.component';
 export * from './pdf-merge-icon.component';
 export * from './pdf-split-icon.component';
 export * from './pdf-compress-icon.component';
+export * from './pdf-organize-icon.component';
+export * from './pdf-crop-icon.component';
 export * from './image-extractor-icon.component';
 export * from './photo-metadata-icon.component';

@@ -53,6 +53,8 @@ const COMPACT_HUB_DESCRIPTIONS: Readonly<Record<string, string>> = {
   'pdf-split': 'Extract page ranges or save individual PDF pages cleanly.',
   'photo-metadata': 'View hidden EXIF and GPS metadata in photos and strip it locally.',
   'pdf-compress': 'Reduce PDF file size cleanly with before-and-after comparison.',
+  'pdf-organize': 'Reorder, rotate, and delete PDF pages in a visual grid.',
+  'pdf-crop': 'Crop PDF page margins visually or by size and rotate pages.',
   'audio-trimmer': 'Trim audio clips on an interactive waveform and export locally.',
   'audio-converter': 'Convert audio between MP3, OGG, Opus, M4A, WAV, FLAC, and AIFF.',
 };
@@ -796,13 +798,13 @@ function expandStudioSubTools(parent: ToolRegistryItem): ToolRegistryItem[] {
                     0 4px 12px -2px rgba(0, 0, 0, 0.3);
       }
 
-      .hub-tool-row-link:hover .hub-row-icon-tile :first-child {
-        background: var(--row-tile-hover, var(--row-tile-bg, #1D4ED8)) !important;
+      .hub-tool-row-link:hover .hub-row-icon-tile > :first-child {
+        background: var(--row-tile-bg, #1D4ED8) !important;
         border-color: transparent !important;
         color: #FFFFFF !important;
-        box-shadow: 0 6px 14px -4px rgba(15, 23, 42, 0.22) !important;
-        transform: scale(1.06);
-        transition: background-color 180ms ease, box-shadow 200ms ease, transform 200ms cubic-bezier(0.22, 1, 0.36, 1) !important;
+        box-shadow: 0 4px 10px -3px rgba(15, 23, 42, 0.14) !important;
+        transform: translateY(-1px) scale(1.03);
+        transition: box-shadow 180ms ease, transform 200ms cubic-bezier(0.22, 1, 0.36, 1) !important;
       }
 
       .hub-tool-row-link:hover .hub-star-btn {
@@ -822,7 +824,7 @@ function expandStudioSubTools(parent: ToolRegistryItem): ToolRegistryItem[] {
 
     @media (prefers-reduced-motion: reduce) {
       .hub-tool-row-link:hover,
-      .hub-tool-row-link:hover .hub-row-icon-tile :first-child {
+      .hub-tool-row-link:hover .hub-row-icon-tile > :first-child {
         transform: none !important;
         box-shadow: none !important;
       }

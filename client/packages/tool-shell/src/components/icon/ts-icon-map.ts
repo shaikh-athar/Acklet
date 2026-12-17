@@ -1593,6 +1593,14 @@ export const TS_ICON_MAP: Record<string, IconDefinition> = {
     lucide: LucideMinimize2,
     notes: 'PDF Compress tool identity'
   },
+  'pdf-organize': {
+    lucide: LucideLayoutGrid,
+    notes: 'PDF Organize tool identity'
+  },
+  'pdf-crop': {
+    lucide: LucideCrop,
+    notes: 'PDF Crop tool identity'
+  },
   'audio-trimmer': {
     lucide: LucideScissors,
     notes: 'Audio Trimmer tool identity'

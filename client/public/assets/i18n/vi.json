@@ -299,7 +299,13 @@
       "themeDark": "Tối",
       "themeSystem": "Hệ thống",
       "reduceMotion": "Giảm chuyển động",
-      "reduceTransparency": "Giảm độ trong suốt"
+      "reduceTransparency": "Giảm độ trong suốt",
+      "smartSuggestions": "Smart next-step suggestions",
+      "suggestionInterests": "Workflow interests",
+      "suggestionSignalsLabel": "Stored signals (on this device)",
+      "suggestionSignalsSummary": "{{completions}} runs · {{transitions}} transitions · {{blocked}} hidden · {{chain}} in session",
+      "clearSuggestionData": "Clear my suggestion data",
+      "suggestionDataCleared": "Cleared"
     },
     "navbar": {
       "exploreMore": "Khám phá thêm",
@@ -2433,6 +2439,50 @@
       "name": "Liên kết của tôi",
       "shortDescription": "Xem và quản lý các URL đã rút gọn của bạn.",
       "hubDescription": "Xem và quản lý các URL đã rút gọn của bạn."
+    }
+  },
+  "suggestions": {
+    "heading": "Suggested next step",
+    "regionAria": "Suggested next steps",
+    "hideAction": "Hide suggestions",
+    "dismissAria": "Dismiss {{name}} suggestion",
+    "whyThis": "Why this?",
+    "notUseful": "Not useful",
+    "dontSuggestAgain": "Don't suggest again",
+    "debugTitle": "Score breakdown (dev)",
+    "interests": {
+      "documents": "Documents",
+      "images": "Images",
+      "audio": "Audio",
+      "links": "Links & Sharing",
+      "data": "Data & Formats"
+    },
+    "reasons": {
+      "largePdfCompressWithSize": "File is {{sizeMb}} MB. Compress it?",
+      "largePdfCompress": "File is large. Compress PDF?",
+      "manyPagesSplit": "{{pages}} pages. Extract or split pages?",
+      "compressPdf": "Reduce PDF size for sharing?",
+      "splitPdf": "Extract specific pages?",
+      "largeImageCompressWithSize": "Image is {{sizeMb}} MB. Compress it?",
+      "largeImageCompress": "Image is still large. Compress it?",
+      "compressImage": "Optimize file size?",
+      "stripMetadata": "Remove EXIF & GPS data?",
+      "sendToClipboard": "Send across devices with a code",
+      "makeQr": "Turn into a scannable QR code",
+      "shortenLink": "Create a short shareable link",
+      "audioTrim": "Trim clip start or end?",
+      "audioConvert": "Convert to another audio format?",
+      "shareOutput": "Share via Online Clipboard",
+      "compatibleNextStep": "Open compatible next tool"
+    },
+    "why": {
+      "contextMatch": "Recommended because this tool accepts your output and fits this file context.",
+      "coldStartCapability": "Recommended because this tool accepts the output you just created.",
+      "contextSignal": "Suggested from your output size or structure and compatible input type.",
+      "frequentPair": "Suggested because you often use this tool next after this step.",
+      "matchesInterests": "Suggested because it accepts your output and matches your selected interests.",
+      "recentUsage": "Suggested because it accepts your output and you used it recently.",
+      "capabilityMatch": "Suggested because it accepts the output type you just generated."
     }
   }
 }

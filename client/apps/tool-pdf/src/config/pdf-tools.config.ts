@@ -1,9 +1,17 @@
 // apps/tool-pdf/src/config/pdf-tools.config.ts
 import { AdConfig, HeroLine, PresetChipItem } from '@acklet/tool-shell';
 
-export type PdfToolId = 'pdf-merge' | 'pdf-split' | 'pdf-compress';
+export type PdfToolId = 'pdf-merge' | 'pdf-split' | 'pdf-compress' | 'pdf-organize' | 'pdf-crop';
 export type PdfSplitMode = 'range' | 'every-n' | 'each-page';
 export type PdfCompressLevel = 'low' | 'medium' | 'high';
+export type PdfOrganizePresetAction =
+  | 'reverse'
+  | 'rotate-all-right'
+  | 'move-last-first'
+  | 'delete-even'
+  | 'reorder';
+export type PdfCropSection = 'crop' | 'rotate' | 'fine-tune';
+export type PdfCropRotateScope = 'all' | 'selected' | 'odd' | 'even' | 'landscape';
 
 export interface PdfLimitsConfig {
   maxFiles: number;
@@ -52,6 +60,17 @@ export interface PdfSplitPresetPayload {
 
 export interface PdfCompressPresetPayload {
   level: PdfCompressLevel;
+}
+
+export interface PdfOrganizePresetPayload {
+  action?: PdfOrganizePresetAction;
+}
+
+export interface PdfCropPresetPayload {
+  section: PdfCropSection;
+  equalMarginMm?: number;
+  rotation?: 0 | 90 | 180 | 270;
+  rotateScope?: PdfCropRotateScope;
 }
 
 export type PdfPresetChip<TChipPayload> = PresetChipItem & { payload: TChipPayload };
@@ -218,6 +237,108 @@ export const PDF_COMPRESS_LANDING_CONFIG: PdfToolLandingConfig<PdfCompressPreset
       { id: 'compress-slides', label: 'Shrink slide deck', payload: { level: 'medium' } },
       { id: 'compress-notes', label: 'Compact scan', payload: { level: 'high' } },
       { id: 'compress-archive', label: 'Archive PDF', payload: { level: 'low' } }
+    ]
+  ]
+};
+
+export const PDF_ORGANIZE_LANDING_CONFIG: PdfToolLandingConfig<PdfOrganizePresetPayload> = {
+  id: 'pdf-organize',
+  breadcrumbLabel: 'PDF Organize',
+  heading: 'Put your PDF pages in order.',
+  accentWord: 'in order.',
+  headlines: [
+    { text: 'Put your PDF pages in order.', highlight: 'in order.' },
+    { text: 'Reorder, rotate, and delete pages.', highlight: 'delete pages.' },
+    { text: 'Fix upside-down PDF scans fast.', highlight: 'scans fast.' },
+    { text: 'Flip or rearrange long PDFs cleanly.', highlight: 'long PDFs' },
+    { text: 'Shape one PDF exactly your way.', highlight: 'your way.' }
+  ],
+  subtext: 'One file, up to 500 pages, 50 MB.',
+  popularLabel: 'POPULAR TASKS',
+  dropOverlayText: 'Drop PDF here',
+  chips: [
+    { id: 'org-reverse', label: 'Reverse page order', payload: { action: 'reverse' } },
+    { id: 'org-rotate-all', label: 'Rotate all pages', payload: { action: 'rotate-all-right' } },
+    { id: 'org-last-first', label: 'Move last page first', payload: { action: 'move-last-first' } },
+    { id: 'org-delete-even', label: 'Delete every other page', payload: { action: 'delete-even' } },
+    { id: 'org-reorder-large', label: 'Reorder large PDF', payload: { action: 'reorder' } },
+    { id: 'org-rotate-scanned', label: 'Rotate scanned PDF', payload: { action: 'rotate-all-right' } }
+  ],
+  chipGroups: [
+    [
+      { id: 'org-reverse', label: 'Reverse page order', payload: { action: 'reverse' } },
+      { id: 'org-rotate-all', label: 'Rotate all pages', payload: { action: 'rotate-all-right' } },
+      { id: 'org-last-first', label: 'Move last page first', payload: { action: 'move-last-first' } },
+      { id: 'org-delete-even', label: 'Delete every other page', payload: { action: 'delete-even' } },
+      { id: 'org-reorder-large', label: 'Reorder large PDF', payload: { action: 'reorder' } },
+      { id: 'org-rotate-scanned', label: 'Rotate scanned PDF', payload: { action: 'rotate-all-right' } }
+    ],
+    [
+      { id: 'org-flip-back', label: 'Flip back to front', payload: { action: 'reverse' } },
+      { id: 'org-fix-landscape', label: 'Fix rotated pages', payload: { action: 'rotate-all-right' } },
+      { id: 'org-promote-end', label: 'Bring appendix to front', payload: { action: 'move-last-first' } },
+      { id: 'org-odd-only', label: 'Keep odd pages only', payload: { action: 'delete-even' } },
+      { id: 'org-sort-report', label: 'Rearrange report', payload: { action: 'reorder' } },
+      { id: 'org-turn-90', label: 'Turn PDF 90° right', payload: { action: 'rotate-all-right' } }
+    ],
+    [
+      { id: 'org-tidy-scan', label: 'Tidy scanned deck', payload: { action: 'rotate-all-right' } },
+      { id: 'org-invert-pages', label: 'Invert page sequence', payload: { action: 'reverse' } },
+      { id: 'org-summary-first', label: 'Put summary first', payload: { action: 'move-last-first' } },
+      { id: 'org-trim-alternating', label: 'Remove alternating pages', payload: { action: 'delete-even' } },
+      { id: 'org-manual-sort', label: 'Organize chapters', payload: { action: 'reorder' } },
+      { id: 'org-clean-packet', label: 'Sort packet pages', payload: { action: 'reorder' } }
+    ]
+  ]
+};
+
+export const PDF_CROP_LANDING_CONFIG: PdfToolLandingConfig<PdfCropPresetPayload> = {
+  id: 'pdf-crop',
+  breadcrumbLabel: 'PDF Crop',
+  heading: 'Trim and turn your PDF pages.',
+  accentWord: 'turn your PDF pages.',
+  headlines: [
+    { text: 'Trim and turn your PDF pages.', highlight: 'turn your PDF pages.' },
+    { text: 'Crop wide PDF margins visually.', highlight: 'margins visually.' },
+    { text: 'Rotate sideways PDF scans cleanly.', highlight: 'scans cleanly.' },
+    { text: 'Remove scanner borders in seconds.', highlight: 'in seconds.' },
+    { text: 'Resize page framing in your browser.', highlight: 'your browser.' }
+  ],
+  subtext: 'Crop margins or rotate pages. One file, up to 500 pages.',
+  popularLabel: 'POPULAR TASKS',
+  dropOverlayText: 'Drop PDF here',
+  chips: [
+    { id: 'crop-margins', label: 'Crop margins', payload: { section: 'crop', equalMarginMm: 10 } },
+    { id: 'crop-tight', label: 'Crop to A4', payload: { section: 'crop', equalMarginMm: 12 } },
+    { id: 'crop-rotate-all', label: 'Rotate all pages', payload: { section: 'rotate', rotation: 90, rotateScope: 'all' } },
+    { id: 'crop-rotate-landscape', label: 'Rotate landscape pages', payload: { section: 'rotate', rotation: 90, rotateScope: 'landscape' } },
+    { id: 'crop-scanner-border', label: 'Remove scanner border', payload: { section: 'crop', equalMarginMm: 8 } },
+    { id: 'crop-rotate-scanned', label: 'Rotate scanned PDF', payload: { section: 'rotate', rotation: 90, rotateScope: 'all' } }
+  ],
+  chipGroups: [
+    [
+      { id: 'crop-margins', label: 'Crop margins', payload: { section: 'crop', equalMarginMm: 10 } },
+      { id: 'crop-tight', label: 'Crop to A4', payload: { section: 'crop', equalMarginMm: 12 } },
+      { id: 'crop-rotate-all', label: 'Rotate all pages', payload: { section: 'rotate', rotation: 90, rotateScope: 'all' } },
+      { id: 'crop-rotate-landscape', label: 'Rotate landscape pages', payload: { section: 'rotate', rotation: 90, rotateScope: 'landscape' } },
+      { id: 'crop-scanner-border', label: 'Remove scanner border', payload: { section: 'crop', equalMarginMm: 8 } },
+      { id: 'crop-rotate-scanned', label: 'Rotate scanned PDF', payload: { section: 'rotate', rotation: 90, rotateScope: 'all' } }
+    ],
+    [
+      { id: 'crop-white-space', label: 'Trim white margins', payload: { section: 'crop', equalMarginMm: 15 } },
+      { id: 'crop-180', label: 'Flip upside-down PDF', payload: { section: 'rotate', rotation: 180, rotateScope: 'all' } },
+      { id: 'crop-rotate-left', label: 'Rotate 90° left', payload: { section: 'rotate', rotation: 270, rotateScope: 'all' } },
+      { id: 'crop-odd-pages', label: 'Rotate odd pages', payload: { section: 'rotate', rotation: 90, rotateScope: 'odd' } },
+      { id: 'crop-even-pages', label: 'Rotate even pages', payload: { section: 'rotate', rotation: 90, rotateScope: 'even' } },
+      { id: 'crop-light-trim', label: 'Light 5 mm trim', payload: { section: 'crop', equalMarginMm: 5 } }
+    ],
+    [
+      { id: 'crop-book-edges', label: 'Trim book scan edges', payload: { section: 'crop', equalMarginMm: 14 } },
+      { id: 'crop-selected', label: 'Crop selected pages', payload: { section: 'crop' } },
+      { id: 'crop-rotate-right', label: 'Rotate 90° right', payload: { section: 'rotate', rotation: 90, rotateScope: 'all' } },
+      { id: 'crop-clean-receipt', label: 'Trim receipt scan', payload: { section: 'crop', equalMarginMm: 6 } },
+      { id: 'crop-fix-slides', label: 'Fix slide orientation', payload: { section: 'rotate', rotation: 90, rotateScope: 'all' } },
+      { id: 'crop-heavy-trim', label: 'Trim 20 mm borders', payload: { section: 'crop', equalMarginMm: 20 } }
     ]
   ]
 };

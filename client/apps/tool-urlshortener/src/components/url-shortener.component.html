@@ -1526,6 +1526,16 @@
                   </button>
                 </div>
 
+                <ts-next-step-suggestions
+                  [resultReady]="!!lastResult()"
+                  [context]="{
+                    sourceToolId: 'url-shortener',
+                    producedType: 'url',
+                    completedIntent: 'share'
+                  }"
+                  [completionKey]="lastResult()!.code || lastResult()!.shortUrl || ''"
+                />
+
               </div>
             </div>
           }

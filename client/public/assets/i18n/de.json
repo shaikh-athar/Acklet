@@ -299,7 +299,13 @@
       "themeDark": "Dunkel",
       "themeSystem": "System",
       "reduceMotion": "Bewegung reduzieren",
-      "reduceTransparency": "Transparenz reduzieren"
+      "reduceTransparency": "Transparenz reduzieren",
+      "smartSuggestions": "Intelligente nächste Schritte",
+      "suggestionInterests": "Workflow-Interessen",
+      "suggestionSignalsLabel": "Gespeicherte Signale (auf diesem Gerät)",
+      "suggestionSignalsSummary": "{{completions}} Läufe · {{transitions}} Übergänge · {{blocked}} ausgeblendet · {{chain}} in Sitzung",
+      "clearSuggestionData": "Vorschlagsdaten löschen",
+      "suggestionDataCleared": "Gelöscht"
     },
     "navbar": {
       "exploreMore": "Mehr entdecken",
@@ -2433,6 +2439,50 @@
       "name": "Meine Links",
       "shortDescription": "Ihre gekürzten URLs ansehen und verwalten.",
       "hubDescription": "Ihre gekürzten URLs ansehen und verwalten."
+    }
+  },
+  "suggestions": {
+    "heading": "Vorgeschlagener nächster Schritt",
+    "regionAria": "Vorgeschlagene nächste Schritte",
+    "hideAction": "Vorschläge ausblenden",
+    "dismissAria": "Vorschlag {{name}} schließen",
+    "whyThis": "Warum das?",
+    "notUseful": "Nicht hilfreich",
+    "dontSuggestAgain": "Nicht mehr vorschlagen",
+    "debugTitle": "Score-Aufschlüsselung (Dev)",
+    "interests": {
+      "documents": "Dokumente",
+      "images": "Bilder",
+      "audio": "Audio",
+      "links": "Links & Teilen",
+      "data": "Daten & Formate"
+    },
+    "reasons": {
+      "largePdfCompressWithSize": "Datei ist {{sizeMb}} MB groß. Komprimieren?",
+      "largePdfCompress": "Datei ist groß. PDF komprimieren?",
+      "manyPagesSplit": "{{pages}} Seiten. Seiten extrahieren?",
+      "compressPdf": "PDF-Größe zum Teilen reduzieren?",
+      "splitPdf": "Bestimmte Seiten extrahieren?",
+      "largeImageCompressWithSize": "Bild ist {{sizeMb}} MB groß. Komprimieren?",
+      "largeImageCompress": "Bild ist noch groß. Komprimieren?",
+      "compressImage": "Dateigröße optimieren?",
+      "stripMetadata": "EXIF- & GPS-Daten entfernen?",
+      "sendToClipboard": "Mit Code geräteübergreifend senden",
+      "makeQr": "In scanbaren QR-Code umwandeln",
+      "shortenLink": "Kurzen teilbaren Link erstellen",
+      "audioTrim": "Anfang oder Ende zuschneiden?",
+      "audioConvert": "In ein anderes Audioformat konvertieren?",
+      "shareOutput": "Über Online-Zwischenablage teilen",
+      "compatibleNextStep": "Kompatibles nächstes Tool öffnen"
+    },
+    "why": {
+      "contextMatch": "Empfohlen, da dieses Tool Ihre Ausgabe akzeptiert und zum Dateikontext passt.",
+      "coldStartCapability": "Empfohlen, da dieses Tool Ihre erzeugte Ausgabe akzeptiert.",
+      "contextSignal": "Basierend auf Dateigröße oder Struktur und kompatiblem Eingabetyp.",
+      "frequentPair": "Vorgeschlagen, da Sie dieses Tool oft nach diesem Schritt nutzen.",
+      "matchesInterests": "Vorgeschlagen, da es Ihre Ausgabe akzeptiert und zu Ihren Interessen passt.",
+      "recentUsage": "Vorgeschlagen, da es Ihre Ausgabe akzeptiert und kürzlich genutzt wurde.",
+      "capabilityMatch": "Vorgeschlagen, da es den erzeugten Ausgabetyp akzeptiert."
     }
   }
 }

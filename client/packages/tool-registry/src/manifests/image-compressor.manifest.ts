@@ -20,6 +20,12 @@ export const IMAGE_COMPRESSOR_MANIFEST: ToolRegistryItem = {
   featured: true,
   order: 9,
   layout: 'fullBleed',
+  capabilities: {
+    accepts: ['image'],
+    produces: ['image'],
+    tags: ['image', 'compress', 'optimize', 'shrink', 'size'],
+    intent: 'compress'
+  },
   addedAt: '2026-11-11',
   updatedAt: '2026-11-11',
   accent: 'blue',

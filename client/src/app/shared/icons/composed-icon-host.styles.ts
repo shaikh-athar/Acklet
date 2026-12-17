@@ -45,36 +45,72 @@ export const COMPOSED_ICON_BASE_CSS = `
 
   :host(:hover) .ci-nudge-right,
   :host(:focus-visible) .ci-nudge-right,
+  :host-context(.ts-tool-item:hover) .ci-nudge-right,
+  :host-context(.ts-sug-chip:hover) .ci-nudge-right,
+  :host-context(.ts-tile-box:hover) .ci-nudge-right,
+  :host-context(.tool-card:hover) .ci-nudge-right,
+  :host-context(.hub-tool-card:hover) .ci-nudge-right,
+  :host-context(.ts-rel-card:hover) .ci-nudge-right,
   .is-active .ci-nudge-right {
     animation: ciNudgeRight 300ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   :host(:hover) .ci-nudge-left,
   :host(:focus-visible) .ci-nudge-left,
+  :host-context(.ts-tool-item:hover) .ci-nudge-left,
+  :host-context(.ts-sug-chip:hover) .ci-nudge-left,
+  :host-context(.ts-tile-box:hover) .ci-nudge-left,
+  :host-context(.tool-card:hover) .ci-nudge-left,
+  :host-context(.hub-tool-card:hover) .ci-nudge-left,
+  :host-context(.ts-rel-card:hover) .ci-nudge-left,
   .is-active .ci-nudge-left {
     animation: ciNudgeLeft 300ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   :host(:hover) .ci-split-up,
   :host(:focus-visible) .ci-split-up,
+  :host-context(.ts-tool-item:hover) .ci-split-up,
+  :host-context(.ts-sug-chip:hover) .ci-split-up,
+  :host-context(.ts-tile-box:hover) .ci-split-up,
+  :host-context(.tool-card:hover) .ci-split-up,
+  :host-context(.hub-tool-card:hover) .ci-split-up,
+  :host-context(.ts-rel-card:hover) .ci-split-up,
   .is-active .ci-split-up {
     transform: translateY(-1.2px);
   }
 
   :host(:hover) .ci-split-down,
   :host(:focus-visible) .ci-split-down,
+  :host-context(.ts-tool-item:hover) .ci-split-down,
+  :host-context(.ts-sug-chip:hover) .ci-split-down,
+  :host-context(.ts-tile-box:hover) .ci-split-down,
+  :host-context(.tool-card:hover) .ci-split-down,
+  :host-context(.hub-tool-card:hover) .ci-split-down,
+  :host-context(.ts-rel-card:hover) .ci-split-down,
   .is-active .ci-split-down {
     transform: translateY(1.2px);
   }
 
   :host(:hover) .ci-compress-tl,
   :host(:focus-visible) .ci-compress-tl,
+  :host-context(.ts-tool-item:hover) .ci-compress-tl,
+  :host-context(.ts-sug-chip:hover) .ci-compress-tl,
+  :host-context(.ts-tile-box:hover) .ci-compress-tl,
+  :host-context(.tool-card:hover) .ci-compress-tl,
+  :host-context(.hub-tool-card:hover) .ci-compress-tl,
+  :host-context(.ts-rel-card:hover) .ci-compress-tl,
   .is-active .ci-compress-tl {
     transform: translate(1.2px, 1.2px);
   }
 
   :host(:hover) .ci-compress-br,
   :host(:focus-visible) .ci-compress-br,
+  :host-context(.ts-tool-item:hover) .ci-compress-br,
+  :host-context(.ts-sug-chip:hover) .ci-compress-br,
+  :host-context(.ts-tile-box:hover) .ci-compress-br,
+  :host-context(.tool-card:hover) .ci-compress-br,
+  :host-context(.hub-tool-card:hover) .ci-compress-br,
+  :host-context(.ts-rel-card:hover) .ci-compress-br,
   .is-active .ci-compress-br {
     transform: translate(-1.2px, -1.2px);
   }

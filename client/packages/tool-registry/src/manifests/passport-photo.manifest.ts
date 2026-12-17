@@ -21,6 +21,12 @@ export const PASSPORT_PHOTO_MANIFEST: ToolRegistryItem = {
   order: 10,
   executionMode: 'browser',
   layout: 'fullBleed',
+  capabilities: {
+    accepts: ['image'],
+    produces: ['image', 'pdf'],
+    tags: ['image', 'crop', 'resize', 'passport', 'id-photo', 'print'],
+    intent: 'edit'
+  },
   addedAt: '2026-12-05',
   updatedAt: '2026-12-05',
   accent: 'blue',

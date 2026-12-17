@@ -15,7 +15,7 @@ import {
 } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { HlmButtonImports, HlmInputImports, HlmTooltipImports, TsIconComponent, EmptyDropStateComponent } from '@acklet/tool-shell';
+import { HlmButtonImports, HlmInputImports, HlmTooltipImports, TsIconComponent, TsNextStepSuggestionsComponent, EmptyDropStateComponent } from '@acklet/tool-shell';
 import { ToolMappedIconComponent } from '@acklet/icons';
 import { ActionDropdownComponent, ActionMenuItem } from './action-dropdown/action-dropdown.component';
 import {
@@ -59,7 +59,8 @@ export type FilterStatus = 'ALL' | LinkStatus;
     TsIconComponent,
     ToolMappedIconComponent,
     EmptyDropStateComponent,
-    ActionDropdownComponent
+    ActionDropdownComponent,
+    TsNextStepSuggestionsComponent
   ],
   templateUrl: './url-shortener.component.html',
   styleUrls: ['./url-shortener.component.css']

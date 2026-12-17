@@ -18,6 +18,12 @@ export const QR_MANIFEST: ToolRegistryItem = {
   featured: true,
   order: 2,
   layout: 'fullBleed',
+  capabilities: {
+    accepts: ['url', 'text'],
+    produces: ['image', 'url'],
+    tags: ['qr', 'share', 'scan', 'code', 'generate'],
+    intent: 'generate'
+  },
   addedAt: '2026-10-20',
   updatedAt: '2026-10-20',
   accent: 'blue',

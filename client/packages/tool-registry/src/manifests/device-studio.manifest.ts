@@ -19,6 +19,12 @@ export const DEVICE_STUDIO_MANIFEST: ToolRegistryItem = {
   order: 5,
   executionMode: 'browser',
   layout: 'fullBleed',
+  capabilities: {
+    accepts: ['none'],
+    produces: ['image', 'audio', 'text'],
+    tags: ['diagnostics', 'webcam', 'microphone', 'speaker', 'speed', 'network'],
+    intent: 'inspect'
+  },
   addedAt: '2026-11-12',
   updatedAt: '2026-11-12',
   accent: 'blue',

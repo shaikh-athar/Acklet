@@ -9,7 +9,7 @@ import {
   untracked,
 } from '@angular/core';
 import { Router } from '@angular/router';
-import { FileTransferService, TsErrorBannerComponent } from '@acklet/tool-shell';
+import { FileTransferService, TsErrorBannerComponent, TsNextStepSuggestionsComponent } from '@acklet/tool-shell';
 import { AudioFileStoreService, AudioOutputViewComponent, navigateToAudioScreen } from '@acklet/audio';
 import { AUDIO_TRIMMER_CONTENT } from '../config/audio-trimmer.content';
 import { AudioTrimmerStateService } from '../services/audio-trimmer-state.service';
@@ -17,7 +17,7 @@ import { AudioTrimmerStateService } from '../services/audio-trimmer-state.servic
 @Component({
   selector: 'app-audio-trimmer-output',
   standalone: true,
-  imports: [AudioOutputViewComponent, TsErrorBannerComponent],
+  imports: [AudioOutputViewComponent, TsErrorBannerComponent, TsNextStepSuggestionsComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (state.errorMessage(); as err) {
@@ -51,6 +51,20 @@ import { AudioTrimmerStateService } from '../services/audio-trimmer-state.servic
         (openInOtherTool)="state.openOutputInConverter(router)"
         (renameOutput)="state.renameOutputFilename($event)"
       />
+      <div style="max-width: 780px; margin: 0 auto;">
+        <ts-next-step-suggestions
+          [resultReady]="!!state.exportResult()"
+          [context]="{
+            sourceToolId: 'audio-trimmer',
+            producedType: 'audio',
+            outputSizeBytes: res.sizeBytes,
+            outputFormat: res.format,
+            requestedFormat: state.outputFormat(),
+            completedIntent: 'edit'
+          }"
+          [completionKey]="res.filename + ':' + res.sizeBytes"
+        />
+      </div>
     }
   `,
 })
