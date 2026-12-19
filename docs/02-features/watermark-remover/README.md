@@ -3,7 +3,7 @@ title: "Watermark Remover"
 type: feature
 status: done
 created: 2026-11-18
-last_updated: 2026-12-09
+last_updated: 2026-12-20
 owner: "acklet-tools"
 related:
   - "[[00-index/features-moc]]"
@@ -65,6 +65,9 @@ tags:
 ## 4. What We Have Done
 - `2026-11-18` — Shipped Phases 1–5: multi-type watermark detection, Criminisi + pyramid inpainting, objective quality evaluator, batch queue + `JSZip` export, 8K tiled Hann blending, `SubjectProtectionService`, alpha reconstruction, EXIF preservation, and 83 Vitest tests.
 - `2026-12-09` — Migrated `watermark-remover` doc to Master Template, replaced legacy root links with Obsidian wikilinks, and converted all 7 absolute `file://` links to relative `../../../client/...` paths.
+- `2026-12-17` — Migrated Watermark Remover to a 3-page routed Angular app (`/watermark-remover`, `/watermark-remover/upload`, `/watermark-remover/result`) backed by Java Spring Boot ONNX/OpenCV (`com.code.acklet.wmremover`: PaddleOCR `ppocr-det.onnx` + crop-only `lama.onnx` with feathered paste + batch semi-transparent blend inversion + 1×–6× zoomed comparison).
+- `2026-12-18` — Updated `tool-watermark-remover` to match Acklet UI parity: 6 cycling presets per group, removed 1-hour privacy banners and `W×H` dimension ratio labels, transparent batch queue grid, 100dvh equal-height workspace panels, IndexedDB result persistence, and immediate server purge after fetch.
+- `2026-12-20` — Applied matching smooth eased progress bar, transparent `Watermark Cleaned` panel, valid `arrow-left-right` slider icon, fixed Download hover contrast, and removed raw `ms` badge.
 
 ## 5. What Remains
 - Evaluate optional Web Worker offloading for Ultra-Quality 8K tiled passes on low-core mobile devices.
@@ -83,3 +86,6 @@ tags:
 | date | change | requirement or reason | files affected | how to revert |
 |---|---|---|---|---|
 | 2026-12-09 | Converted to Master Template, replaced legacy standalone & root doc links with Obsidian wikilinks, converted 7 `file://` URLs to `../../../client/` paths | Phase 2/3 vault migration & link hygiene | `docs/02-features/watermark-remover/README.md` | `git checkout -- docs/02-features/watermark-remover/README.md` |
+| 2026-12-17 | Added Java Spring Boot ONNX/OpenCV backend (`wmremover` with `lama.onnx` crop inpainting, `ppocr-det.onnx` OCR, semi-transparent batch blend inversion) and refactored `tool-watermark-remover` to 3-page routed layout | Server-backed LaMa + OCR + zoomed comparison upgrade | `server/acklet/src/main/java/com/code/acklet/wmremover/`, `client/apps/tool-watermark-remover/`, `client/packages/tool-registry/src/manifests/watermark-remover.manifest.ts` | `git checkout` affected `wmremover`, `tool-watermark-remover`, and manifest files |
+| 2026-12-18 | Refined `tool-watermark-remover` UI (6 cycling presets per group, 100dvh equal-height panels, transparent batch queue, size-only labels, removed 1-hour privacy guarantees, IndexedDB storage + immediate server purge) | User UI/privacy/viewport refinements | `client/apps/tool-watermark-remover/`, `client/packages/tool-registry/src/manifests/watermark-remover.manifest.ts`, `docs/02-features/watermark-remover/README.md` | Revert affected `tool-watermark-remover` and manifest edits |
+| 2026-12-20 | Added smooth eased progress curve, transparent output panel, valid slider icon, Download hover text contrast fix, and removed raw `ms` badge | UI parity & contrast fix | `client/apps/tool-watermark-remover/src/services/wm-remover-state.service.ts`, `client/apps/tool-watermark-remover/src/pages/wm-remover-output.component.ts` | Revert `wm-remover-state.service.ts` and `wm-remover-output.component.ts` edits |

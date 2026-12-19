@@ -3,7 +3,7 @@ title: "Features Map of Content (MOC)"
 type: overview # feature | module | decision | overview | operations | changelog
 status: done # planned | in-progress | done | deprecated
 created: 2026-12-09
-last_updated: 2026-12-09
+last_updated: 2026-12-17
 owner: "vault-architect"
 related:
   - "[[00-index/README]]"
@@ -32,6 +32,7 @@ tags:
 | Tool / Suite | Registry `id` (`aliases`) | Subdomain / Origin | Angular App | Execution Mode | Primary Doc & Key Specs |
 |---|---|---|---|---|---|
 | **Audio Tools** | `audio-converter`, `audio-trimmer` (`trim-audio`) | Same-origin portal (`/<slug>`) | `tool-audio-converter`, `tool-audio-trimmer` | `browser` | [[02-features/audio-tools/README]] |
+| **Background Remover** | `background-remover` (`remove-bg`) | Same-origin portal (`/background-remover`) | `tool-background-remover` | `cloud` | [[02-features/background-remover/README]] |
 | **Barcode Generator** | `barcode` (`barcode-generator`) | `barcode.acklet.com` | `tool-barcode-generator` | `hybrid` | [[02-features/barcode-generator/README]], [[02-features/barcode-generator/spec]], [[02-features/barcode-generator/bulk-spec]], [[02-features/barcode-generator/temporary-codes]], [[02-features/barcode-generator/responsive-architecture]], [[02-features/barcode-generator/changelog]] |
 | **Color Studio** | `colorstudio` (`color-studio`) | `colorstudio.acklet.com` | `tool-color-studio` | `browser` | [[02-features/color-studio/README]] |
 | **DataLens** | `datalens` (`json-formatter`, `data-lens`) | `datalens.acklet.com` | `tool-datalens` | `browser` | [[02-features/data-lens/README]], [[02-features/data-lens/feature]], [[02-features/data-lens/multi-format]], [[02-features/data-lens/UI_REFERENCE]], [[02-features/data-lens/LEGEND]] |
@@ -47,7 +48,7 @@ tags:
 | **Temp Email** | `temp-email` (`temp-mail`, `mail`, `tempmail`) | `temp-email.acklet.com` | `tool-temp-email` | `browser` | [[02-features/temp-email/README]], [[02-features/temp-email/2-Implementation/service-design]] |
 | **Time Zone Converter** | `timezone-converter` (`timezone`, `tz`) | `timezone-converter.acklet.com` | `tool-timezone-converter` | `browser` | [[02-features/timezone-converter/README]] |
 | **URL Shortener** | `urlshortener` (`short`) | `urlshortener.acklet.com` | `tool-urlshortener` | `hybrid` | [[02-features/url-shortener/README]], [[02-features/url-shortener/dev-notes]], [[02-features/url-shortener/2-Implementation/service-design]] |
-| **Watermark Remover** | `watermark-remover` (`watermark`) | `watermark-remover.acklet.com` | `tool-watermark-remover` | `browser` | [[02-features/watermark-remover/README]] |
+| **Watermark Remover** | `watermark-remover` (`watermark`) | Same-origin portal (`/watermark-remover`) | `tool-watermark-remover` | `cloud` | [[02-features/watermark-remover/README]] |
 
 ### 2.2 Retired Tool Note
 - **AirVault** (`/tools/app/airvault`) was retired and redirects to `/tools/clipboard` ([[02-features/online-clipboard/README]]). Historical AirVault documentation is preserved in `08-archive/tools/airvault/` and documented in [[04-decisions/ADR-002-retire-airvault-to-online-clipboard]] (indexed in [[08-archive/README]]).

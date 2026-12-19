@@ -12,6 +12,7 @@ import { COLOR_STUDIO_MANIFEST } from './manifests/color-studio.manifest';
 import { TIMEZONE_CONVERTER_MANIFEST } from './manifests/timezone-converter.manifest';
 import { AMBER_ACCENT, BLUE_ACCENT, ROSE_ACCENT, VIOLET_ACCENT, EMERALD_ACCENT, INDIGO_ACCENT, ORANGE_ACCENT, STEEL_BLUE_ACCENT, OLIVE_ACCENT } from './accent-presets';
 import { DEVICE_STUDIO_MANIFEST } from './manifests/device-studio.manifest';
+import { BACKGROUND_REMOVER_MANIFEST } from './manifests/background-remover.manifest';
 import { WATERMARK_REMOVER_MANIFEST } from './manifests/watermark-remover.manifest';
 import {
   PDF_MERGE_MANIFEST,
@@ -35,6 +36,7 @@ export { COLOR_STUDIO_MANIFEST } from './manifests/color-studio.manifest';
 export { TIMEZONE_CONVERTER_MANIFEST } from './manifests/timezone-converter.manifest';
 export { ORANGE_ACCENT, STEEL_BLUE_ACCENT, OLIVE_ACCENT } from './accent-presets';
 export { DEVICE_STUDIO_MANIFEST } from './manifests/device-studio.manifest';
+export { BACKGROUND_REMOVER_MANIFEST } from './manifests/background-remover.manifest';
 export { WATERMARK_REMOVER_MANIFEST } from './manifests/watermark-remover.manifest';
 export {
   PDF_MERGE_MANIFEST,
@@ -61,6 +63,8 @@ export const TOOL_REGISTRY: Record<string, ToolRegistryItem> = {
   'passport-resizer': PASSPORT_PHOTO_MANIFEST,
   'devicestudio': DEVICE_STUDIO_MANIFEST,
   'device-studio': DEVICE_STUDIO_MANIFEST,
+  'background-remover': BACKGROUND_REMOVER_MANIFEST,
+  'remove-bg': BACKGROUND_REMOVER_MANIFEST,
   'watermark-remover': WATERMARK_REMOVER_MANIFEST,
   'watermark': WATERMARK_REMOVER_MANIFEST,
   'pdf-merge': PDF_MERGE_MANIFEST,

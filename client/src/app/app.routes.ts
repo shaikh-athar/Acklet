@@ -190,17 +190,32 @@ export const routes: Routes = [
   },
   { path: 'tools/device-studio', redirectTo: 'tools/devicestudio', pathMatch: 'full' },
   {
+    path: 'background-remover',
+    loadComponent: () => import('../../apps/tool-background-remover/src/app/app.component').then(m => m.AppComponent),
+    loadChildren: () => import('../../apps/tool-background-remover/src/routes').then(m => m.BACKGROUND_REMOVER_SCREEN_ROUTES),
+    title: 'Background Remover — Acklet'
+  },
+  { path: 'remove-bg', redirectTo: 'background-remover', pathMatch: 'prefix' },
+  {
+    path: 'tools/background-remover',
+    loadComponent: () => import('../../apps/tool-background-remover/src/app/app.component').then(m => m.AppComponent),
+    loadChildren: () => import('../../apps/tool-background-remover/src/routes').then(m => m.BACKGROUND_REMOVER_SCREEN_ROUTES),
+    title: 'Background Remover — Acklet'
+  },
+  {
     path: 'watermark-remover',
     loadComponent: () => import('../../apps/tool-watermark-remover/src/app/app.component').then(m => m.AppComponent),
+    loadChildren: () => import('../../apps/tool-watermark-remover/src/routes').then(m => m.WATERMARK_REMOVER_SCREEN_ROUTES),
     title: 'Watermark Remover — AI Image Cleaner | Acklet'
   },
-  { path: 'watermark', redirectTo: 'watermark-remover', pathMatch: 'full' },
+  { path: 'watermark', redirectTo: 'watermark-remover', pathMatch: 'prefix' },
   {
     path: 'tools/watermark-remover',
     loadComponent: () => import('../../apps/tool-watermark-remover/src/app/app.component').then(m => m.AppComponent),
+    loadChildren: () => import('../../apps/tool-watermark-remover/src/routes').then(m => m.WATERMARK_REMOVER_SCREEN_ROUTES),
     title: 'Watermark Remover — AI Image Cleaner | Acklet'
   },
-  { path: 'tools/watermark', redirectTo: 'tools/watermark-remover', pathMatch: 'full' },
+  { path: 'tools/watermark', redirectTo: 'tools/watermark-remover', pathMatch: 'prefix' },
   {
     path: 'pdf-merge',
     loadComponent: () => import('../../apps/tool-pdf/src/app/app.component').then(m => m.AppComponent),

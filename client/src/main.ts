@@ -25,7 +25,8 @@ const isColorStudioPath = pathname === '/colorstudio' || pathname === '/color-st
 const isTimezonePath = pathname === '/timezone-converter' || pathname === '/timezone' || pathname === '/tz' || pathname.startsWith('/tools/timezone-converter') || pathname.startsWith('/tools/timezone');
 const DEVICE_STUDIO_MODULE_PATHS = ['/webcam', '/webcam-test', '/microphone', '/mic-test', '/microphone-test', '/speaker', '/speaker-test', '/audio-test', '/speed', '/speed-test', '/ip', '/ip-lookup', '/ip-checker', '/screen', '/screen-test', '/screenshare-test'];
 const isDeviceStudioPath = pathname === '/devicestudio' || pathname === '/device-studio' || pathname.startsWith('/devicestudio/') || pathname.startsWith('/device-studio/') || pathname.startsWith('/tools/devicestudio') || pathname.startsWith('/tools/device-studio') || DEVICE_STUDIO_MODULE_PATHS.some(p => pathname === p || pathname.startsWith(p + '/'));
-const isWatermarkPath = pathname === '/watermark-remover' || pathname === '/watermark' || pathname.startsWith('/tools/watermark-remover') || pathname.startsWith('/tools/watermark');
+const isBackgroundRemoverPath = pathname === '/background-remover' || pathname.startsWith('/background-remover/') || pathname === '/remove-bg' || pathname.startsWith('/remove-bg/') || pathname.startsWith('/tools/background-remover');
+const isWatermarkPath = pathname === '/watermark-remover' || pathname.startsWith('/watermark-remover/') || pathname === '/watermark' || pathname.startsWith('/watermark/') || pathname.startsWith('/tools/watermark-remover') || pathname.startsWith('/tools/watermark');
 const isPdfMergePath = pathname === '/pdf-merge' || pathname === '/merge-pdf' || pathname.startsWith('/tools/pdf-merge');
 const isPdfSplitPath = pathname === '/pdf-split' || pathname === '/split-pdf' || pathname.startsWith('/tools/pdf-split');
 const isPdfCompressPath = pathname === '/pdf-compress' || pathname === '/compress-pdf' || pathname.startsWith('/tools/pdf-compress');
@@ -39,7 +40,7 @@ const validQueryTools = [
   'temp-email', 'temp-mail', 'tempmail', 'file-converter', 'converter',
   'image-converter', 'img-converter', 'image-compressor', 'img-compressor', 'imagecompressor',
   'colorstudio', 'color-studio', 'timezone-converter', 'timezone', 'tz',
-  'devicestudio', 'device-studio', 'watermark-remover', 'watermark',
+  'devicestudio', 'device-studio', 'background-remover', 'remove-bg', 'watermark-remover', 'watermark',
   'pdf-merge', 'pdf-split', 'pdf-compress',
   'passport-photo', 'passport', 'passport-resizer',
   'photo-metadata', 'metadata-remover', 'exif-remover',
@@ -207,15 +208,37 @@ if (isToolsHubHostname(hostname) || queryTool === 'hub' || queryTool === 'tools'
       });
     })
     .catch((err) => console.error('[Tool Device Studio Bootstrap Error]', err));
+} else if (toolSlug === 'background-remover' || toolSlug === 'remove-bg' || isBackgroundRemoverPath) {
+  // Bootstrap Background Remover tool (apps/tool-background-remover)
+  Promise.all([
+    import('../apps/tool-background-remover/src/app/app.component'),
+    import('../apps/tool-background-remover/src/routes'),
+    import('@angular/router'),
+    import('@angular/common/http')
+  ])
+    .then(([{ AppComponent }, { backgroundRemoverRoutes }, { provideRouter }, { provideHttpClient, withFetch }]) => {
+      return bootstrapApplication(AppComponent, {
+        providers: [
+          provideHttpClient(withFetch()),
+          provideRouter(backgroundRemoverRoutes)
+        ]
+      });
+    })
+    .catch((err) => console.error('[Tool Background Remover Bootstrap Error]', err));
 } else if (toolSlug === 'watermark-remover' || toolSlug === 'watermark' || isWatermarkPath) {
   // Bootstrap Watermark Remover tool (apps/tool-watermark-remover)
   Promise.all([
     import('../apps/tool-watermark-remover/src/app/app.component'),
+    import('../apps/tool-watermark-remover/src/routes'),
+    import('@angular/router'),
     import('@angular/common/http')
   ])
-    .then(([{ AppComponent }, { provideHttpClient, withFetch }]) => {
+    .then(([{ AppComponent }, { watermarkRemoverRoutes }, { provideRouter }, { provideHttpClient, withFetch }]) => {
       return bootstrapApplication(AppComponent, {
-        providers: [provideHttpClient(withFetch())]
+        providers: [
+          provideHttpClient(withFetch()),
+          provideRouter(watermarkRemoverRoutes)
+        ]
       });
     })
     .catch((err) => console.error('[Tool Watermark Remover Bootstrap Error]', err));

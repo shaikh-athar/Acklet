@@ -79,3 +79,13 @@ app:
     job-ttl-minutes: 60
     cleanup-cron: "0 */15 * * * *"
     beta-similarity-threshold: 0.85
+  vision:
+    max-file-size-bytes: 26214400 # 25 MB
+    max-dimension-px: 8000
+    max-pixels: 64000000
+    max-batch-files: 20
+    retention-minutes: 5
+    worker-threads: 2
+    max-concurrent-jobs: 4
+    models-dir: models
+    temp-dir: ""

@@ -112,6 +112,10 @@ const SAME_ORIGIN_ROUTE_TOOLS: Readonly<Record<string, string>> = {
   'audio-trimmer': 'audio-trimmer',
   'trim-audio': 'audio-trimmer',
   'audio-converter': 'audio-converter',
+  'background-remover': 'background-remover',
+  'remove-bg': 'background-remover',
+  'watermark-remover': 'watermark-remover',
+  'watermark': 'watermark-remover',
 };
 
 /**

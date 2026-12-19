@@ -20,10 +20,11 @@ export const WATERMARK_REMOVER_MANIFEST: ToolRegistryItem = {
   featured: true,
   order: 8,
   subdomain: 'watermark-remover',
-  executionMode: 'browser',
+  executionMode: 'cloud',
+  requiresBackend: true,
   layout: 'fullBleed',
   addedAt: '2026-11-13',
-  updatedAt: '2026-11-13',
+  updatedAt: '2026-12-18',
   accent: 'blue',
   accentHue: 221,
   supports: ['shield-check', 'zap', 'download'],
@@ -40,15 +41,15 @@ export const WATERMARK_REMOVER_MANIFEST: ToolRegistryItem = {
     surfaceStyle: 'solid'
   },
   facts: [
-    { label: 'Privacy', value: '100% Client-Side' },
-    { label: 'Engine', value: 'AI Inpainting' },
-    { label: 'Formats', value: 'PNG, JPG, WebP' }
+    { label: 'Models', value: 'LaMa + PaddleOCR' },
+    { label: 'Max Resolution', value: '8000 px / 25 MB' },
+    { label: 'Retention', value: 'Purged immediately after processing' }
   ],
   highlights: [
-    { label: 'AI Auto-Detect', value: '1-Click', tooltip: 'Automatically identify visible watermark regions and overlays' },
-    { label: 'Precision Brush', value: '4-100px', tooltip: 'Manual brush and rectangle selection tools for full control' },
-    { label: 'Before/After', value: 'Interactive Slider', tooltip: 'Compare original and cleaned images with pixel precision' },
-    { label: 'Zero Storage', value: 'In-Memory', tooltip: 'Images are never uploaded or permanently stored on remote servers' }
+    { label: 'OCR + Edge Detect', value: 'Auto-Detect', tooltip: 'Detects text watermarks via OCR and logo overlays automatically' },
+    { label: 'Crop-Only LaMa', value: 'Full-Res Crisp', tooltip: 'Only the masked crop is inpainted so unmasked areas stay bit-exact' },
+    { label: 'Semi-Transparent', value: 'Batch Inversion', tooltip: 'Estimates and inverts shared translucent watermark layers across batches' },
+    { label: 'Zoom Inspection', value: '1× – 6× Sync', tooltip: 'Compare original vs cleaned pixels side-by-side before downloading' }
   ],
   tabs: [
     { id: 'editor', label: 'Remover Workspace', icon: 'wand-2' }
@@ -57,50 +58,47 @@ export const WATERMARK_REMOVER_MANIFEST: ToolRegistryItem = {
     { id: 'editor', label: 'Editor' }
   ],
   features: [
-    'AI-powered background reconstruction using exemplar inpainting and texture synthesis',
-    'Automatic watermark detection for text, stamps, logos, and repetitive grid patterns',
-    'Interactive manual brush selection with adjustable radius and smooth stroke interpolation',
-    'Rectangle selection tool for quickly marking large rectangular watermark regions',
-    'Before and after interactive comparison slider to inspect inpainting quality',
-    'Preserves 100% original image dimensions and unmasked pixel clarity',
-    'Multi-format export supporting PNG (lossless), JPG (high quality), and WebP',
-    'Full drag-and-drop file upload, file browsing, and clipboard image pasting (⌘V / Ctrl+V)',
-    '100% ephemeral in-browser execution with zero remote image retention'
+    'Crop-based LaMa ONNX inpainting that never downscales the full image',
+    'Automatic watermark detection using PaddleOCR text detection and OpenCV edge/template analysis',
+    'Manual brush, rectangle, and eraser tools to adjust or refine the mask',
+    'Semi-transparent batch mode that estimates and inverts shared translucent watermark overlays',
+    'Split slider and synchronized zoomed side-by-side comparison (1×–6×)',
+    'Download cleaned images in their original format (JPG, PNG, WebP) or as a batch ZIP',
+    'Privacy-first: temporary job files are deleted immediately once downloaded to your browser IndexedDB storage'
   ],
   howTo: [
-    'Upload your watermarked image by drag-and-drop, browsing files, or pasting from clipboard.',
-    'Use AI Auto-Detect or paint over the watermark using the Brush or Rectangle tool.',
-    'Click Remove Watermark to run the AI inpainting background reconstruction.',
-    'Inspect the result with the Before/After comparison slider.',
-    'Download the cleaned image in PNG, JPG, or WebP format.'
+    'Upload your watermarked JPG, PNG, or WebP images on the landing page.',
+    'Review the auto-detected OCR/edge regions and refine the mask with Brush, Rectangle, or Eraser.',
+    'Choose Crop Inpaint or Semi-Transparent mode, then click Remove Watermark.',
+    'Inspect the result with the split slider or zoomed side-by-side comparison and download.'
   ],
   howItWorks: [
-    'Upload an image to create an in-memory bitmap workspace.',
-    'Select watermark areas to generate a binary mask identifying the reconstruction target.',
-    'The AI inpainting engine identifies boundary isophotes and searches surrounding textures for optimal donor patches.',
-    'Donor textures are blended seamlessly into the target area, reconstructing background patterns without altering unaffected pixels.',
-    'The cleaned image is rendered at full original resolution ready for export.'
+    'Reads the image, normalizes EXIF orientation, and preserves the color profile.',
+    'Detects text and overlay watermarks via PaddleOCR ONNX and OpenCV, or uses your manual mask.',
+    'Dilates the mask, crops a padded region around it, and runs LaMa ONNX at 512×512 on the crop only.',
+    'Resizes the inpainted crop back to original crop resolution and pastes it with feathered edges.',
+    'For batches with shared semi-transparent marks, estimates the watermark layer and inverts the alpha blend.'
   ],
   faqs: [
     {
       id: 'privacy',
-      question: 'Are my uploaded images stored or logged on a server?',
-      answer: 'No. All image processing and inpainting execute ephemerally in your browser session. Your images are never saved to a database, retained on disks, or shared with third parties.'
+      question: 'Are my uploaded images stored on the server?',
+      answer: 'No. Cleaned outputs are fetched into your browser (saved locally in IndexedDB) and temporary server job files are purged immediately upon completion.'
     },
     {
       id: 'formats',
-      question: 'What image formats can I upload and export?',
-      answer: 'You can upload JPG, JPEG, PNG, and WebP images. You can export the final cleaned image as PNG, JPG, or WebP while preserving the exact original image dimensions.'
+      question: 'What image formats can I upload and download?',
+      answer: 'You can upload JPG, PNG, and WebP images up to 8000 px and 25 MB. By default, cleaned images download in their original format.'
     },
     {
       id: 'quality',
-      question: 'Does watermark removal blur or degrade the rest of the image?',
-      answer: 'No. The inpainting algorithm only modifies the pixels inside your selected watermark mask. All unaffected regions outside the mask are preserved with 100% bit-exact original quality.'
+      question: 'Does watermark removal blur the rest of the image?',
+      answer: 'No. Only a padded crop around the watermark mask is sent through LaMa ONNX, then resized back and pasted with feathered borders so unmasked pixels remain bit-exact.'
     },
     {
       id: 'selection',
-      question: 'Can I combine automatic detection and manual brush selection?',
-      answer: 'Yes! You can run AI Auto-Detect to highlight detected watermarks, and then use the Brush or Rectangle tools to add or erase parts of the mask before running the removal.'
+      question: 'Can I fix missed or wrong watermark detections?',
+      answer: 'Yes. You can edit the auto-detected mask with Brush, Rectangle, or Eraser before running, and use Adjust Mask & Re-run on the result page.'
     }
   ],
   related: ['image-converter', 'colorstudio', 'file-converter', 'datalens'],

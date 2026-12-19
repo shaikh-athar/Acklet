@@ -1526,6 +1526,14 @@ export const TS_ICON_MAP: Record<string, IconDefinition> = {
     lucide: LucideRedo,
     notes: 'Redo action'
   },
+  'background-remover': {
+    lucide: LucideEraser,
+    notes: 'Background Remover tool'
+  },
+  'remove-bg': {
+    lucide: LucideEraser,
+    notes: 'Background Remover tool alias'
+  },
   'watermark-remover': {
     lucide: LucideWand2,
     notes: 'Watermark Remover tool'

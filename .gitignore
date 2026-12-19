@@ -75,3 +75,12 @@ __pycache__/
 *.pyc
 *.dist-info/
 site-packages/
+
+# ML ONNX model weights (downloaded/exported locally; see docs/07-operations/third-party-notices-and-licenses.md)
+server/acklet/models/*.onnx
+server/acklet/models/*.onnx.data
+server/acklet/models/*.safetensors
+server/acklet/models/*.pt
+server/acklet/models/*.pth
+tests/vision-benchmark/data/
+tests/vision-benchmark/reports/*.png
