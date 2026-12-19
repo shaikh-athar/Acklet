@@ -1595,6 +1595,6 @@ export class SpeedTestModuleComponent implements OnInit, OnDestroy {
   public goBackToStudio(): void {
     this.speed.cancelTest();
     this.state.setActiveTab('landing');
-    this.router.navigate(['/devicestudio']);
+    this.router.navigate(['/device-studio']);
   }
 }

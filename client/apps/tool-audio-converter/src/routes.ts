@@ -26,6 +26,13 @@ export const AUDIO_CONVERTER_SCREEN_ROUTES: Routes = [
       ),
     title: 'Audio Converter — Output | Acklet',
   },
+  {
+    path: ':operationSlug',
+    loadComponent: () =>
+      import('./pages/audio-converter-landing.component').then(
+        (m) => m.AudioConverterLandingComponent
+      ),
+  },
 ];
 
 export const audioConverterRoutes: Routes = [

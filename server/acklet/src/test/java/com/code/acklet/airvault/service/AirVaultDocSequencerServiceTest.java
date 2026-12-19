@@ -11,7 +11,9 @@ import java.util.List;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
+import org.junit.jupiter.api.Disabled;
 
+@Disabled("AirVault is soft-deleted (AIRVAULT_ENABLED=false); see archive/airvault and ADR-002")
 class AirVaultDocSequencerServiceTest {
 
     private AirVaultDocSequencerService sequencerService;

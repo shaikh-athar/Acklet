@@ -15,9 +15,15 @@ import {
 } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { HlmButtonImports, HlmInputImports, HlmTooltipImports, TsIconComponent, EmptyDropStateComponent } from '@acklet/tool-shell';
+import { HlmButtonImports, HlmInputImports, HlmTooltipImports, TsIconComponent, TsNextStepSuggestionsComponent, EmptyDropStateComponent } from '@acklet/tool-shell';
+import { ToolMappedIconComponent } from '@acklet/icons';
 import { ActionDropdownComponent, ActionMenuItem } from './action-dropdown/action-dropdown.component';
-import { getToolsHubUrl } from '@acklet/shared';
+import {
+  OperationConfig,
+  applyOperationSeoTags,
+  getToolsHubUrl,
+  resolveActiveOperationFromLocation,
+} from '@acklet/shared';
 import { ShortenerService, ShortenResult, ResolutionStatus } from '../services/shortener.service';
 import { ShortenerSecurityService } from '../services/shortener-security.service';
 import { ShortenerStorageService, ShortLinkRecord, LinkStatus, computeLinkStatus } from '../services/shortener-storage.service';
@@ -51,8 +57,10 @@ export type FilterStatus = 'ALL' | LinkStatus;
     HlmInputImports,
     HlmTooltipImports,
     TsIconComponent,
+    ToolMappedIconComponent,
     EmptyDropStateComponent,
-    ActionDropdownComponent
+    ActionDropdownComponent,
+    TsNextStepSuggestionsComponent
   ],
   templateUrl: './url-shortener.component.html',
   styleUrls: ['./url-shortener.component.css']
@@ -65,6 +73,7 @@ export class UrlShortenerComponent implements OnInit, OnDestroy {
   private readonly storage = inject(ShortenerStorageService);
 
   readonly hubUrl = getToolsHubUrl();
+  readonly makeQrHovered = signal<boolean>(false);
   readonly expiryOptions: ExpiryOption[] = SHORTENER_CONFIG.expiryOptions;
   readonly maxClicksOptions = SHORTENER_CONFIG.maxClicksOptions;
   readonly minPasswordLength = SHORTENER_CONFIG.minPasswordLength;
@@ -74,6 +83,10 @@ export class UrlShortenerComponent implements OnInit, OnDestroy {
   readonly unlockPasswordInputRef = viewChild<ElementRef<HTMLInputElement>>('unlockPasswordInput');
 
   // Navigation / Page State
+  readonly activeOperation: OperationConfig | null = (() => {
+    const op = resolveActiveOperationFromLocation();
+    return op?.toolSlug === 'url-shortener' ? op : null;
+  })();
   readonly activePage = signal<ToolPage>('MAIN');
 
   // Core Form State (Main Page)
@@ -482,16 +495,27 @@ export class UrlShortenerComponent implements OnInit, OnDestroy {
   navigateTo(page: ToolPage): void {
     if (!isPlatformBrowser(this.platformId)) return;
 
+    const base = this.getShortenerBasePath();
     if (page === 'LINKS') {
       this.closeEditDrawer();
-      window.history.pushState(null, '', '/links');
+      window.history.pushState(null, '', `${base}/links`);
       this.activePage.set('LINKS');
       this.refreshMyLinks();
     } else if (page === 'MAIN') {
       this.closeEditDrawer();
-      window.history.pushState(null, '', '/');
+      window.history.pushState(null, '', base || '/');
       this.activePage.set('MAIN');
     }
+  }
+
+  private getShortenerBasePath(): string {
+    if (typeof window === 'undefined') return '';
+    const segments = window.location.pathname.replace(/^\/+|\/+$/g, '').split('/').filter(Boolean);
+    const first = segments[0]?.toLowerCase();
+    if (first === 'url-shortener' || first === 'urlshortener' || first === 'short' || first === 'tools') {
+      return '/url-shortener';
+    }
+    return '';
   }
 
   /**
@@ -500,7 +524,15 @@ export class UrlShortenerComponent implements OnInit, OnDestroy {
   private async inspectRouteAndRedirect(): Promise<void> {
     if (!isPlatformBrowser(this.platformId)) return;
 
-    const pathname = window.location.pathname.replace(/^\/+|\/+$/g, '');
+    if (this.activeOperation?.toolSlug === 'url-shortener') {
+      applyOperationSeoTags(this.activeOperation);
+      this.activePage.set('MAIN');
+      this.applyOperationPrefill(this.activeOperation.prefill);
+      return;
+    }
+
+    let pathname = window.location.pathname.replace(/^\/+|\/+$/g, '');
+    pathname = pathname.replace(/^(?:tools\/)?(?:url-shortener|urlshortener|short)\/?/i, '');
     const params = new URLSearchParams(window.location.search);
     const queryCode = params.get('code') || params.get('c');
     const isExplicitPreview = params.get('preview') === 'true';
@@ -532,6 +564,18 @@ export class UrlShortenerComponent implements OnInit, OnDestroy {
       window.location.replace('/s/' + encodeURIComponent(cleanCode) + '+');
     } else {
       window.location.replace('/s/' + encodeURIComponent(cleanCode));
+    }
+  }
+
+  applyOperationPrefill(prefill: Record<string, unknown>): void {
+    if (prefill['showOptions']) {
+      this.showOptions.set(true);
+    }
+    if (prefill['formIsOneTime']) {
+      this.formIsOneTime.set(true);
+    }
+    if (prefill['focusField'] === 'utm') {
+      this.showUtmSection.set(true);
     }
   }
 

@@ -1,0 +1,122 @@
+# Production Reverse Proxy & 301 Subdomain Redirect Configuration (Caddy)
+# DNS Prerequisites:
+#   - A / ALIAS  acklet.com        -> <EDGE_IP>
+#   - CNAME      www.acklet.com    -> acklet.com
+#   - CNAME      tools.acklet.com  -> acklet.com
+#   - Keep legacy <tool>.acklet.com DNS records (or wildcard *.acklet.com) active during the 301 transition.
+# TLS: Ensure certificate covers acklet.com, www.acklet.com, tools.acklet.com, and legacy subdomains during transition.
+
+www.acklet.com {
+    redir https://acklet.com{uri} permanent
+}
+
+# Main Acklet Portal
+acklet.com {
+    handle /api/* {
+        reverse_proxy backend:8080
+    }
+    handle /q/* {
+        reverse_proxy backend:8080
+    }
+    handle /s/* {
+        reverse_proxy backend:8080
+    }
+    # Soft-disabled AirVault returns 404
+    handle /airvault* {
+        respond "Not Found" 404
+    }
+    handle {
+        root * /srv/acklet-portal/browser
+        try_files {path} {path}/index.html /index.html
+        file_server
+    }
+}
+
+# Single Path-Based Tools Host
+tools.acklet.com {
+    handle /api/* {
+        reverse_proxy backend:8080
+    }
+    handle /q/* {
+        reverse_proxy backend:8080
+    }
+    handle /s/* {
+        reverse_proxy backend:8080
+    }
+    # Soft-disabled AirVault returns 404
+    handle /airvault* {
+        respond "Not Found" 404
+    }
+    handle {
+        root * /srv/acklet-portal/browser
+        try_files {path} {path}/index.html /index.html
+        file_server
+    }
+}
+
+# Permanent 301 Redirects: https://<toolname>.acklet.com/<anything> -> https://tools.acklet.com/<canonical>/<anything>
+clipboard.acklet.com, online-clipboard.acklet.com {
+    redir https://tools.acklet.com/clipboard{uri} permanent
+}
+qr.acklet.com, qr-generator.acklet.com {
+    redir https://tools.acklet.com/qr-generator{uri} permanent
+}
+datalens.acklet.com, data-lens.acklet.com, json-formatter.acklet.com {
+    redir https://tools.acklet.com/datalens{uri} permanent
+}
+barcode.acklet.com, barcode-generator.acklet.com {
+    redir https://tools.acklet.com/barcode-generator{uri} permanent
+}
+colorstudio.acklet.com, color-studio.acklet.com {
+    redir https://tools.acklet.com/color-studio{uri} permanent
+}
+devicestudio.acklet.com, device-studio.acklet.com {
+    redir https://tools.acklet.com/device-studio{uri} permanent
+}
+temp-email.acklet.com, temp-mail.acklet.com, tempmail.acklet.com {
+    redir https://tools.acklet.com/temp-email{uri} permanent
+}
+urlshortener.acklet.com, url-shortener.acklet.com, short.acklet.com {
+    redir https://tools.acklet.com/url-shortener{uri} permanent
+}
+timezone-converter.acklet.com, timezone.acklet.com, tz.acklet.com {
+    redir https://tools.acklet.com/timezone-converter{uri} permanent
+}
+file-converter.acklet.com, converter.acklet.com {
+    redir https://tools.acklet.com/file-converter{uri} permanent
+}
+image-converter.acklet.com, img-converter.acklet.com {
+    redir https://tools.acklet.com/image-converter{uri} permanent
+}
+imagecompressor.acklet.com, image-compressor.acklet.com, img-compressor.acklet.com {
+    redir https://tools.acklet.com/image-compressor{uri} permanent
+}
+watermark-remover.acklet.com, watermark.acklet.com {
+    redir https://tools.acklet.com/watermark-remover{uri} permanent
+}
+passport-photo.acklet.com, passport.acklet.com, passport-resizer.acklet.com {
+    redir https://tools.acklet.com/passport-photo{uri} permanent
+}
+photo-metadata.acklet.com, metadata-remover.acklet.com, exif-remover.acklet.com {
+    redir https://tools.acklet.com/photo-metadata{uri} permanent
+}
+pdf-merge.acklet.com, merge-pdf.acklet.com {
+    redir https://tools.acklet.com/pdf-merge{uri} permanent
+}
+pdf-split.acklet.com, split-pdf.acklet.com {
+    redir https://tools.acklet.com/pdf-split{uri} permanent
+}
+pdf-compress.acklet.com, compress-pdf.acklet.com {
+    redir https://tools.acklet.com/pdf-compress{uri} permanent
+}
+audio-trimmer.acklet.com, trim-audio.acklet.com {
+    redir https://tools.acklet.com/audio-trimmer{uri} permanent
+}
+audio-converter.acklet.com {
+    redir https://tools.acklet.com/audio-converter{uri} permanent
+}
+
+# Unknown subdomains (and disabled airvault.acklet.com) return 404, not home redirect
+*.acklet.com {
+    respond "Not Found" 404
+}

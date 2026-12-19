@@ -4,7 +4,9 @@ import com.code.acklet.event.config.RabbitMqConfig;
 import org.springframework.amqp.core.*;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 
+@ConditionalOnProperty(name = "airvault.enabled", havingValue = "true", matchIfMissing = false)
 @Configuration
 public class AirVaultRabbitMqConfig {
 

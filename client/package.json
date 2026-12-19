@@ -8,7 +8,10 @@
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "check:scope": "node ../scripts/check-surface-scope.mjs",
-    "check:glass": "node ../scripts/check-glass.mjs"
+    "check:glass": "node ../scripts/check-glass.mjs",
+    "check:i18n": "node ../scripts/check-i18n.mjs",
+    "generate:sitemap": "node ../scripts/generate-sitemap.mjs",
+    "prerender:operations": "node ../scripts/prerender-operations.mjs"
   },
   "private": true,
   "packageManager": "npm@11.16.0",
@@ -23,6 +26,7 @@
     "@angular/forms": "^22.0.0",
     "@angular/platform-browser": "^22.0.0",
     "@angular/router": "^22.0.0",
+    "@animateicons/angular": "^0.2.1",
     "@ffmpeg/core": "^0.12.10",
     "@ffmpeg/ffmpeg": "^0.12.15",
     "@ffmpeg/util": "^0.12.2",

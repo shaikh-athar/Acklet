@@ -11,6 +11,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { TsIconComponent } from '@acklet/tool-shell';
+import { ToolMappedIconComponent } from '@acklet/icons';
 import { DiagnosticHistoryService } from '../../services/diagnostic-history.service';
 import { DiagnosticReportService } from '../../services/diagnostic-report.service';
 import { DeviceStudioStateService, resetDeviceStudioScroll } from '../../services/device-studio-state.service';
@@ -28,7 +29,7 @@ type DashboardTab = 'history' | 'compare' | 'reports';
 @Component({
   selector: 'app-history-reports-module',
   standalone: true,
-  imports: [CommonModule, FormsModule, TsIconComponent, AckletDropdownComponent],
+  imports: [CommonModule, FormsModule, TsIconComponent, ToolMappedIconComponent, AckletDropdownComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="history-module-root">
@@ -39,8 +40,12 @@ type DashboardTab = 'history' | 'compare' | 'reports';
       <header class="history-page-header">
         <!-- Row 1: History Icon, Title, Subtitle (No duplicate count badge) -->
         <div class="hdr-title-row">
-          <div class="hdr-icon-badge">
-            <ts-icon name="history" [size]="20" />
+          <div
+            class="hdr-icon-badge"
+            (pointerenter)="badgeHovered.set(true)"
+            (pointerleave)="badgeHovered.set(false)"
+          >
+            <app-tool-mapped-icon toolId="device-studio/history" [size]="20" [active]="badgeHovered()" />
           </div>
           <div class="hdr-title-meta">
             <h1 class="hdr-title">History & Reports</h1>
@@ -2598,6 +2603,7 @@ export class HistoryReportsModuleComponent implements OnInit {
   public readonly selectedDetailRecord = signal<DiagnosticHistoryRecord | null>(null);
   public readonly recordToDelete = signal<DiagnosticHistoryRecord | null>(null);
   public readonly showClearConfirm = signal<boolean>(false);
+  public readonly badgeHovered = signal<boolean>(false);
 
   // Filter option items
   public readonly moduleFilterOptions: DropdownOption[] = [
@@ -2675,7 +2681,7 @@ export class HistoryReportsModuleComponent implements OnInit {
 
   public goBackToStudio(): void {
     this.state.setActiveTab('landing');
-    this.router.navigate(['/devicestudio']);
+    this.router.navigate(['/device-studio']);
   }
 
   public getModuleIcon(moduleType: DiagnosticModuleType): string {

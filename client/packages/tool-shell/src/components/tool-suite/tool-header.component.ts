@@ -1,31 +1,70 @@
 // packages/tool-shell/src/components/tool-suite/tool-header.component.ts
-import { Component, ChangeDetectionStrategy, input, output, signal } from '@angular/core';
+import {
+  AfterViewInit,
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  HostListener,
+  computed,
+  effect,
+  inject,
+  input,
+  output,
+  signal,
+  viewChild,
+  viewChildren
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TsIconComponent } from '../icon/ts-icon.component';
+import { TsAckletLogoComponent } from '../icon/ts-acklet-logo.component';
+import { ToolMappedIconComponent, resolveToolIconEntry } from '@acklet/icons';
+import { ToolI18nService } from '../../services/tool-i18n.service';
 
 export type ToolHeaderTab = 'tool' | 'about' | 'how-to-use' | 'faq' | 'related';
 
 @Component({
   selector: 'app-tool-header',
   standalone: true,
-  imports: [CommonModule, TsIconComponent],
+  imports: [CommonModule, TsIconComponent, TsAckletLogoComponent, ToolMappedIconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <header class="tool-header-bar">
       <!-- Left: Breadcrumb -->
       <div class="tool-breadcrumb">
-        <a href="/" class="crumb-brand" aria-label="Acklet Home">
-          <ts-icon name="zap" [size]="18" class="crumb-icon" />
+        <a href="/" class="crumb-brand" [attr.aria-label]="i18n.t('shell.topbar.hubLabel')">
+          <ts-acklet-logo [size]="18" class="crumb-icon" />
           <span class="crumb-brand-text">Acklet</span>
         </a>
         <span class="crumb-sep">/</span>
-        <span class="crumb-tool-name">{{ toolName() }}</span>
+        <span
+          class="crumb-tool"
+          (pointerenter)="toolHovered.set(true)"
+          (pointerleave)="toolHovered.set(false)"
+        >
+          @if (resolvedToolIconId(); as iconId) {
+            <app-tool-mapped-icon [toolId]="iconId" [size]="17" [active]="toolHovered()" class="crumb-tool-icon" />
+          }
+          <span class="crumb-tool-name">{{ resolvedDisplayName() }}</span>
+        </span>
       </div>
 
       <!-- Center: Fixed 5 Canonical Tabs -->
-      <nav class="tool-nav-tabs" aria-label="Tool sections">
-        @for (tab of tabs; track tab.id) {
+      <nav
+        #navTrack
+        class="tool-nav-tabs"
+        [class.has-pill]="isPillReady()"
+        [attr.aria-label]="i18n.t('shell.topbar.sectionsAria')"
+      >
+        <div
+          class="nav-tab-active-pill"
+          [class.is-ready]="isPillReady()"
+          [style.transform]="pillTransform()"
+          [style.width.px]="pillWidth()"
+          aria-hidden="true"
+        ></div>
+        @for (tab of tabs(); track tab.id) {
           <button
+            #navTabBtns
             type="button"
             class="nav-tab-btn"
             [class.is-active]="activeTab() === tab.id"
@@ -43,11 +82,11 @@ export type ToolHeaderTab = 'tool' | 'about' | 'how-to-use' | 'faq' | 'related';
           type="button"
           class="header-action-btn btn-share"
           (click)="shareClicked.emit()"
-          title="Share tool"
-          aria-label="Share tool"
+          [title]="i18n.t('shell.toolHeader.shareTitle')"
+          [attr.aria-label]="i18n.t('shell.toolHeader.shareTitle')"
         >
           <ts-icon name="share-2" [size]="15" />
-          <span class="action-label hide-xs">Share</span>
+          <span class="action-label hide-xs">{{ i18n.t('shell.drawer.shareTitle') }}</span>
         </button>
 
         <button
@@ -55,7 +94,7 @@ export type ToolHeaderTab = 'tool' | 'about' | 'how-to-use' | 'faq' | 'related';
           class="header-action-btn btn-save"
           [class.is-saved]="isSaved()"
           (click)="saveToggled.emit(!isSaved())"
-          [title]="isSaved() ? 'Saved to Favorites' : 'Save tool to favorites'"
+          [title]="isSaved() ? i18n.t('shell.toolHeader.savedFavTitle') : i18n.t('shell.toolHeader.saveFavTitle')"
           [attr.aria-label]="isSaved() ? 'Saved to Favorites' : 'Save tool'"
         >
           <ts-icon [name]="isSaved() ? 'star' : 'star'" [size]="15" [class.is-filled]="isSaved()" />
@@ -112,24 +151,37 @@ export type ToolHeaderTab = 'tool' | 'about' | 'how-to-use' | 'faq' | 'related';
     }
 
     .crumb-icon {
-      color: var(--tool-accent, #2563EB);
+      color: inherit;
     }
 
     .crumb-sep {
       color: var(--text-muted, #94A3B8);
     }
 
-    .crumb-tool-name {
-      color: var(--text-secondary, #475569);
+    .crumb-tool {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text, #0F172A);
     }
 
-    :host-context([data-theme="dark"]) .crumb-tool-name,
-    [data-theme="dark"] .crumb-tool-name {
-      color: #CBD5E1;
+    :host-context([data-theme="dark"]) .crumb-tool,
+    [data-theme="dark"] .crumb-tool {
+      color: #F8FAFC;
+    }
+
+    .crumb-tool-icon {
+      color: inherit;
+      flex-shrink: 0;
+    }
+
+    .crumb-tool-name {
+      color: inherit;
     }
 
     /* ── Tabs (Strict 5 Canonical) ── */
     .tool-nav-tabs {
+      position: relative;
       display: flex;
       align-items: center;
       gap: 4px;
@@ -145,7 +197,35 @@ export type ToolHeaderTab = 'tool' | 'about' | 'how-to-use' | 'faq' | 'related';
       border-color: rgba(255, 255, 255, 0.08);
     }
 
+    .nav-tab-active-pill {
+      position: absolute;
+      top: 3px;
+      left: 0;
+      height: calc(100% - 6px);
+      border-radius: var(--tool-radius-pill, 999px);
+      background: #FFFFFF;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+      pointer-events: none;
+      opacity: 0;
+      z-index: 1;
+      transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+                  width 260ms cubic-bezier(0.22, 1, 0.36, 1),
+                  opacity 160ms ease;
+    }
+
+    .nav-tab-active-pill.is-ready {
+      opacity: 1;
+    }
+
+    :host-context([data-theme="dark"]) .nav-tab-active-pill,
+    [data-theme="dark"] .nav-tab-active-pill {
+      background: #27272A;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+    }
+
     .nav-tab-btn {
+      position: relative;
+      z-index: 2;
       height: 30px;
       padding: 0 14px;
       border-radius: var(--tool-radius-pill, 999px);
@@ -156,8 +236,12 @@ export type ToolHeaderTab = 'tool' | 'about' | 'how-to-use' | 'faq' | 'related';
       font-size: 13px;
       font-weight: 500;
       cursor: pointer;
-      transition: all 150ms cubic-bezier(0.16, 1, 0.3, 1);
+      transition: color 150ms ease, background-color 150ms ease, transform 120ms cubic-bezier(0.22, 1, 0.36, 1);
       white-space: nowrap;
+    }
+
+    .nav-tab-btn:active {
+      transform: scale(0.97);
     }
 
     :host-context([data-theme="dark"]) .nav-tab-btn,
@@ -183,11 +267,29 @@ export type ToolHeaderTab = 'tool' | 'about' | 'how-to-use' | 'faq' | 'related';
       box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
     }
 
+    .tool-nav-tabs.has-pill .nav-tab-btn.is-active {
+      background: transparent;
+      box-shadow: none;
+    }
+
     :host-context([data-theme="dark"]) .nav-tab-btn.is-active,
     [data-theme="dark"] .nav-tab-btn.is-active {
       background: #27272A;
       color: #FFFFFF;
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+    }
+
+    :host-context([data-theme="dark"]) .tool-nav-tabs.has-pill .nav-tab-btn.is-active,
+    [data-theme="dark"] .tool-nav-tabs.has-pill .nav-tab-btn.is-active {
+      background: transparent;
+      box-shadow: none;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .nav-tab-active-pill,
+      .nav-tab-btn {
+        transition: none !important;
+      }
     }
 
     /* ── Right Actions: Share & Save ── */
@@ -278,22 +380,78 @@ export type ToolHeaderTab = 'tool' | 'about' | 'how-to-use' | 'faq' | 'related';
     }
   `]
 })
-export class ToolHeaderComponent {
+export class ToolHeaderComponent implements AfterViewInit {
+  readonly i18n = inject(ToolI18nService);
   readonly toolName = input.required<string>();
+  readonly toolId = input<string | null>(null);
   readonly activeTab = input<ToolHeaderTab>('tool');
+  readonly toolHovered = signal<boolean>(false);
+  readonly resolvedDisplayName = computed<string>(() => {
+    this.i18n.locale();
+    const id = this.toolId();
+    if (id && this.i18n.hasKey(`tools.${id}.name`)) {
+      return this.i18n.t(`tools.${id}.name`);
+    }
+    return this.toolName();
+  });
+  readonly resolvedToolIconId = computed<string>(() => {
+    const id = this.toolId();
+    if (id && resolveToolIconEntry(id)) return id;
+    const byName = this.toolName()?.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-');
+    if (byName && resolveToolIconEntry(byName)) return byName;
+    return '';
+  });
   readonly isSaved = input<boolean>(false);
 
   readonly tabSelected = output<ToolHeaderTab>();
   readonly shareClicked = output<void>();
   readonly saveToggled = output<boolean>();
 
-  readonly tabs: Array<{ id: ToolHeaderTab; label: string }> = [
-    { id: 'tool', label: 'Tool' },
-    { id: 'about', label: 'About' },
-    { id: 'how-to-use', label: 'How to use' },
-    { id: 'faq', label: 'FAQ' },
-    { id: 'related', label: 'Related' }
-  ];
+  readonly navTrack = viewChild<ElementRef<HTMLElement>>('navTrack');
+  readonly navTabBtns = viewChildren<ElementRef<HTMLButtonElement>>('navTabBtns');
+
+  readonly pillX = signal<number>(0);
+  readonly pillWidth = signal<number>(0);
+  readonly isPillReady = signal<boolean>(false);
+  readonly pillTransform = computed<string>(() => `translate3d(${this.pillX()}px, 0, 0)`);
+
+  readonly tabs = computed<Array<{ id: ToolHeaderTab; label: string }>>(() => {
+    this.i18n.locale();
+    return [
+      { id: 'tool', label: this.i18n.t('shell.nav.tool') },
+      { id: 'about', label: this.i18n.t('shell.nav.about') },
+      { id: 'how-to-use', label: this.i18n.t('shell.nav.howToUse') },
+      { id: 'faq', label: this.i18n.t('shell.nav.faq') },
+      { id: 'related', label: this.i18n.t('shell.nav.related') }
+    ];
+  });
+
+  constructor() {
+    effect(() => {
+      void this.activeTab();
+      void this.tabs();
+      queueMicrotask(() => this.updateActivePill());
+    });
+  }
+
+  ngAfterViewInit(): void {
+    this.updateActivePill();
+  }
+
+  @HostListener('window:resize')
+  onWindowResize(): void {
+    this.updateActivePill();
+  }
+
+  private updateActivePill(): void {
+    const idx = this.tabs().findIndex((t) => t.id === this.activeTab());
+    const btns = this.navTabBtns();
+    const activeEl = idx >= 0 ? btns[idx]?.nativeElement : undefined;
+    if (!activeEl || activeEl.offsetWidth === 0) return;
+    this.pillX.set(activeEl.offsetLeft);
+    this.pillWidth.set(activeEl.offsetWidth);
+    this.isPillReady.set(true);
+  }
 
   selectTab(tabId: ToolHeaderTab): void {
     this.tabSelected.emit(tabId);

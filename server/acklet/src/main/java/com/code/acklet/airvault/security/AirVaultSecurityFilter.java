@@ -14,8 +14,10 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 
 @Slf4j
+@ConditionalOnProperty(name = "airvault.enabled", havingValue = "true", matchIfMissing = false)
 @Component
 @RequiredArgsConstructor
 public class AirVaultSecurityFilter extends OncePerRequestFilter {

@@ -19,9 +19,14 @@ export const TIMEZONE_CONVERTER_MANIFEST: ToolRegistryItem = {
   badge: 'new',
   featured: true,
   order: 8,
-  subdomain: 'timezone-converter',
   executionMode: 'browser',
   layout: 'fullBleed',
+  capabilities: {
+    accepts: ['text'],
+    produces: ['text', 'url', 'file-any'],
+    tags: ['timezone', 'time', 'meeting', 'schedule', 'convert'],
+    intent: 'convert'
+  },
   addedAt: '2026-12-07',
   updatedAt: '2026-12-07',
   accent: 'blue',

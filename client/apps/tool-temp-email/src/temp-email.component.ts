@@ -1,5 +1,5 @@
 // apps/tool-temp-email/src/temp-email.component.ts
-import { Component, inject, OnInit, OnDestroy, ChangeDetectionStrategy, signal } from '@angular/core';
+import { Component, inject, OnInit, OnDestroy, ChangeDetectionStrategy, signal, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TempEmailService } from './services/temp-email.service';
@@ -10,7 +10,12 @@ import { CustomAddressModalComponent } from './components/custom-address-modal/c
 import { QrModalComponent } from './components/qr-modal/qr-modal.component';
 import { LinkPreviewModalComponent } from './components/link-preview-modal/link-preview-modal.component';
 import { WipeDataModalComponent } from './components/wipe-data-modal/wipe-data-modal.component';
-import { TsIconComponent } from '@acklet/tool-shell';
+import { TsIconComponent, ToolI18nService } from '@acklet/tool-shell';
+import {
+  OperationConfig,
+  applyOperationSeoTags,
+  resolveActiveOperationFromLocation,
+} from '@acklet/shared';
 
 @Component({
   selector: 'app-temp-email-tool',
@@ -33,13 +38,38 @@ import { TsIconComponent } from '@acklet/tool-shell';
 })
 export class TempEmailComponent implements OnInit, OnDestroy {
   readonly emailService = inject(TempEmailService);
+  readonly i18n = inject(ToolI18nService);
+  readonly activeOperation: OperationConfig | null = (() => {
+    const op = resolveActiveOperationFromLocation();
+    return op?.toolSlug === 'temp-email' ? op : null;
+  })();
 
   readonly showCustomModal = signal<boolean>(false);
   readonly showQrModal = signal<boolean>(false);
   readonly showWipeModal = signal<boolean>(false);
 
+  constructor() {
+    effect(() => {
+      this.i18n.locale();
+      if (!this.activeOperation) {
+        this.i18n.applyDocumentMeta('tempEmail.seo.title', 'tempEmail.seo.description');
+      }
+    });
+  }
+
   ngOnInit(): void {
+    if (this.activeOperation?.toolSlug === 'temp-email') {
+      applyOperationSeoTags(this.activeOperation);
+      this.applyOperationPrefill(this.activeOperation.prefill);
+    }
     this.emailService.initialize();
+  }
+
+  applyOperationPrefill(prefill: Record<string, unknown>): void {
+    if (!prefill) return;
+    if (typeof prefill['showCustomModal'] === 'boolean') {
+      this.showCustomModal.set(prefill['showCustomModal']);
+    }
   }
 
   ngOnDestroy(): void {

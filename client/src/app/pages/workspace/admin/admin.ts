@@ -7,6 +7,7 @@ import { Tool } from '../../../core/models/tool.model';
 import { IconComponent } from '../../../shared/components/icon/icon';
 import { LoadingSkeletonComponent } from '../../../shared/components/loading-skeleton/loading-skeleton';
 import { ToastService } from '../../../core/services/toast.service';
+import { FeatureService } from '../../../core/services/feature.service';
 
 @Component({
   selector: 'app-admin-workspace',
@@ -99,7 +100,9 @@ import { ToastService } from '../../../core/services/toast.service';
               >
                 <option value="">All Tools & Platform</option>
                 <option value="platform">Acklet Platform</option>
-                <option value="airvault">AirVault</option>
+                @if (featureSvc.isEnabled('airvaultEnabled')) {
+                  <option value="airvault">AirVault</option>
+                }
                 <option value="datalens">DataLens</option>
                 <option value="json-lens">JSONLens</option>
               </select>
@@ -331,7 +334,9 @@ import { ToastService } from '../../../core/services/toast.service';
                     <label class="section-label-sm">Reassign Tool</label>
                     <select class="filter-select w-full" [(ngModel)]="editToolId">
                       <option value="platform">Acklet Platform</option>
-                      <option value="airvault">AirVault</option>
+                      @if (featureSvc.isEnabled('airvaultEnabled')) {
+                        <option value="airvault">AirVault</option>
+                      }
                       <option value="datalens">DataLens</option>
                       <option value="json-lens">JSONLens</option>
                     </select>
@@ -882,6 +887,7 @@ export class AdminWorkspaceComponent implements OnInit {
   private readonly adminSvc = inject(AdminService);
   private readonly feedbackSvc = inject(FeedbackService);
   private readonly toastSvc = inject(ToastService);
+  protected readonly featureSvc = inject(FeatureService);
 
   readonly activeTab = signal<'feedback' | 'tools' | 'system'>('feedback');
 

@@ -9,20 +9,21 @@ import {
   ElementRef,
   viewChild,
   inject,
-  effect,
-  NgZone
+  NgZone,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { getAllTools, ToolRegistryItem, resolveToolAccent } from '@acklet/tool-registry';
-import { getToolUrl } from '@acklet/shared';
+import { getAllTools, ToolRegistryItem } from '@acklet/tool-registry';
+import { getToolUrl, matchOperationSearch, OperationSearchDecision } from '@acklet/shared';
+import { getCategoryAccent, resolveToolIconEntry } from '@acklet/icons';
 import { TsIconComponent } from '../components/icon/ts-icon.component';
 import { TsPillTabsComponent, PillTabItem } from '../components/primitive/ts-pill-tabs.component';
 import { TsEmptyStateComponent } from '../components/primitive/ts-empty-state.component';
 import { TsToolTileComponent } from '../components/primitive/ts-tool-tile.component';
-import { TsThemeToggleComponent } from '../components/theme/ts-theme-toggle.component';
+import { TsHeaderUtilityBarComponent } from '../components/topbar/ts-header-utility-bar.component';
 import { ToolCapsuleService } from '../services/tool-capsule.service';
 import { ToolThemeService } from '../services/tool-theme.service';
+import { ToolI18nService } from '../services/tool-i18n.service';
 import { HlmItemImports } from '../helm/item';
 import { HlmBadgeImports } from '../helm/badge';
 import { HlmKbdImports } from '../helm/kbd';
@@ -31,6 +32,71 @@ import { HlmInputGroupImports } from '../helm/input-group';
 
 const FAVORITES_KEY = 'acklet.tools.favorites';
 const RECENT_KEY = 'acklet.tools.recent';
+const STUDIO_PARENT_SLUGS = new Set(['color-studio', 'device-studio']);
+
+const COMPACT_HUB_DESCRIPTIONS: Readonly<Record<string, string>> = {
+  clipboard: 'Share text, links, images, and files across devices with a 5-digit code.',
+  'qr-generator': 'Create, customize, and download high-resolution QR codes locally.',
+  'barcode-generator': 'Generate standards-compliant 1D and 2D barcodes locally in your browser.',
+  datalens: 'Format, inspect, validate, and compare JSON, YAML, XML, and CSV data.',
+  'color-studio': 'Six browser-side color tools for picking, palettes, gradients, and WCAG.',
+  'device-studio': 'Test webcam, microphone, speakers, internet speed, public IP, and screen.',
+  'temp-email': 'Create disposable temporary inboxes and extract OTPs in real time.',
+  'file-converter': 'Convert documents, spreadsheets, presentations, and files privately.',
+  'url-shortener': 'Shorten a long link into a compact URL you can share.',
+  'timezone-converter': 'Convert times across IANA time zones with DST and live clocks.',
+  'watermark-remover': 'Remove watermarks, logos, and unwanted stamps from images locally.',
+  'image-converter': 'Convert, compress, and resize images in your browser with zero uploads.',
+  'image-compressor': 'Compress and optimize images in your browser with zero server uploads.',
+  'passport-photo': 'Crop, resize, and format passport and ID photos in your browser.',
+  'pdf-merge': 'Combine up to 20 PDF files in the order you choose.',
+  'pdf-split': 'Extract page ranges or save individual PDF pages cleanly.',
+  'photo-metadata': 'View hidden EXIF and GPS metadata in photos and strip it locally.',
+  'pdf-compress': 'Reduce PDF file size cleanly with before-and-after comparison.',
+  'pdf-organize': 'Reorder, rotate, and delete PDF pages in a visual grid.',
+  'pdf-crop': 'Crop PDF page margins visually or by size and rotate pages.',
+  'audio-trimmer': 'Trim audio clips on an interactive waveform and export locally.',
+  'audio-converter': 'Convert audio between MP3, OGG, Opus, M4A, WAV, FLAC, and AIFF.',
+};
+
+const STUDIO_SUBTOOL_DESCRIPTIONS: Readonly<Record<string, string>> = {
+  'color-studio/color-picker': 'Choose a color and adjust its brightness and transparency.',
+  'color-studio/image-extractor': 'Upload an image to extract its main colors.',
+  'color-studio/gradient-generator': 'Create linear, radial, and conic CSS gradients.',
+  'color-studio/contrast-checker': 'Check color contrast and evaluate WCAG accessibility compliance.',
+  'color-studio/palette-generator': 'Generate color palettes using color wheel harmony rules.',
+  'color-studio/vision-simulator': 'Simulate color vision deficiencies on images and palettes.',
+  'device-studio/webcam': 'Check your camera video, resolution, and lighting.',
+  'device-studio/microphone': 'Test your microphone input level and sound clarity.',
+  'device-studio/speaker': 'Test left and right stereo sound and volume.',
+  'device-studio/speed': 'Measure your download speed, upload speed, and ping.',
+  'device-studio/ip': 'Find your public IP address, provider, and location.',
+  'device-studio/screen': 'Test sharing your screen, window, or browser tab.',
+};
+
+function expandStudioSubTools(parent: ToolRegistryItem): ToolRegistryItem[] {
+  const baseOrder = parent.slug === 'color-studio' ? 4 : 4.8;
+  return (parent.subItems ?? []).map((sub, idx) => {
+    const slug = `${parent.slug}${sub.path}`;
+    const shortDescription = STUDIO_SUBTOOL_DESCRIPTIONS[slug] ?? parent.shortDescription;
+    return {
+      ...parent,
+      id: `${parent.id}-${sub.id}`,
+      name: sub.label,
+      slug,
+      shortDescription,
+      description: shortDescription,
+      icon: sub.icon ?? parent.icon,
+      order: Number((baseOrder + (idx + 1) * 0.01).toFixed(2)),
+      subItems: undefined,
+      seo: {
+        title: sub.label,
+        description: shortDescription,
+        keywords: [sub.label.toLowerCase(), parent.name.toLowerCase(), parent.category.toLowerCase()],
+      },
+    };
+  });
+}
 
 @Component({
   selector: 'hub-home',
@@ -42,7 +108,7 @@ const RECENT_KEY = 'acklet.tools.recent';
     TsPillTabsComponent,
     TsEmptyStateComponent,
     TsToolTileComponent,
-    TsThemeToggleComponent,
+    TsHeaderUtilityBarComponent,
     HlmItemImports,
     HlmBadgeImports,
     HlmKbdImports,
@@ -64,44 +130,42 @@ const RECENT_KEY = 'acklet.tools.recent';
           <!-- 1. Page Title & 2. Subtitle + Quick Theme Toggle -->
           <div class="hub-header-top-row">
             <div class="hub-titles">
-              <h1 class="hub-heading">Tools</h1>
+              <h1 class="hub-heading">{{ t('shell.hub.heading', 'Tools') }}</h1>
               <p class="hub-subheading">
-                Simple, private tools for everyday work. No sign-up.
+                {{ t('shell.hub.subheading', 'Simple, private tools for everyday work. No sign-up.') }}
               </p>
             </div>
             <div class="hub-header-actions">
-              <ts-theme-toggle />
+              <ts-header-utility-bar />
             </div>
           </div>
 
-          <!-- 3. Search Bar with Kbd Hint -->
+          <!-- Search Bar with Kbd Hint -->
           <div class="hub-search-box">
             <div hlmInputGroup class="hub-input-group">
-              <!-- Search Icon Start Addon -->
               <div hlmInputGroupAddon align="inline-start" class="hub-search-start-addon">
                 <ts-icon name="search" [size]="16" class="hub-search-icon" />
               </div>
 
-              <!-- Input -->
               <input
                 #searchInput
                 hlmInputGroupInput
                 type="text"
-                placeholder="Search tools"
+                [placeholder]="t('shell.hub.searchPlaceholder', 'Search tools')"
                 [ngModel]="searchQuery()"
                 (ngModelChange)="onSearchInput($event)"
-                aria-label="Search tools"
-                class="hub-search-input"
+                (keydown.enter)="onSearchSubmit($event)"
+                [attr.aria-label]="t('shell.hub.searchAria', 'Search tools and operations')"
+                class="hub-search-input no-focus-ring"
               />
 
-              <!-- End Addons: Clear Button or "/" Keyboard Hint -->
               <div hlmInputGroupAddon align="inline-end" class="hub-search-end-addon">
                 @if (searchQuery()) {
                   <button
                     type="button"
                     class="hub-clear-btn"
                     (click)="clearSearch()"
-                    aria-label="Clear search"
+                    [attr.aria-label]="t('shell.hub.clearSearch', 'Clear search')"
                   >
                     <ts-icon name="x" [size]="14" />
                   </button>
@@ -112,21 +176,41 @@ const RECENT_KEY = 'acklet.tools.recent';
             </div>
           </div>
 
+          @if (debouncedQuery().trim() && operationDecision().matches.length > 0) {
+            <div class="hub-op-suggestions" role="region" [attr.aria-label]="t('shell.hub.matchingOperationsAria', 'Matching operations')">
+              <span class="hub-op-suggest-label">
+                {{ operationDecision().outcome === 'disambiguate' ? t('shell.hub.chooseMatchingTask', 'Choose matching task:') : t('shell.hub.directTask', 'Direct task:') }}
+              </span>
+              <div class="hub-op-chips">
+                @for (item of operationDecision().matches; track item.operation.id) {
+                  <a
+                    class="hub-op-chip"
+                    [href]="item.url"
+                    [title]="item.operation.title"
+                  >
+                    <ts-icon name="arrow-right" [size]="12" />
+                    <span>{{ item.operation.h1 }}</span>
+                  </a>
+                }
+              </div>
+            </div>
+          }
+
           <!-- 4. One Tab Row Only (Segmented Pill Tabs) + Small Result Count with Fade Swap -->
           <div class="hub-tabs-row">
             <div class="hub-tabs-track">
               <ts-pill-tabs
                 [tabs]="tabsList()"
                 [activeTabId]="activeTab()"
-                ariaLabel="Filter tools"
+                [ariaLabel]="t('shell.hub.filterToolsAria', 'Filter tools')"
                 (tabChange)="selectTab($event)"
               />
             </div>
             <div class="hub-result-count" aria-hidden="true">
               <span class="hub-count-num">
-                {{ displayedTools().length }}
+                {{ formatNumber(displayedTools().length) }}
               </span>
-              <span>{{ displayedTools().length === 1 ? 'tool' : 'tools' }}</span>
+              <span>{{ pluralWord(displayedTools().length, 'shell.hub.toolCountWord', 'tool', 'tools') }}</span>
             </div>
           </div>
         </div>
@@ -155,21 +239,21 @@ const RECENT_KEY = 'acklet.tools.recent';
             @if (activeTab() === 'favorites') {
               <ts-empty-state
                 icon="star"
-                title="No favorites yet"
-                description="Tap the star on any tool to save it here for quick access."
+                [title]="t('shell.hub.emptyFavTitle', 'No favorites yet')"
+                [description]="t('shell.hub.emptyFavDesc', 'Tap the star on any tool to save it here for quick access.')"
               />
             } @else if (activeTab() === 'recent') {
               <ts-empty-state
                 icon="history"
-                title="No recent tools"
-                description="Tools you open will show here."
+                [title]="t('shell.hub.emptyRecentTitle', 'No recent tools')"
+                [description]="t('shell.hub.emptyRecentDesc', 'Tools you open will show here.')"
               />
             } @else {
               <ts-empty-state
                 icon="search"
-                title="No tools found"
-                [description]="searchQuery().trim() ? 'No tools match &quot;' + searchQuery() + '&quot;. Try another search keyword.' : 'No tools available in this category.'"
-                actionLabel="Clear search"
+                [title]="t('shell.hub.emptySearchTitle', 'No tools found')"
+                [description]="getEmptySearchDescription()"
+                [actionLabel]="t('shell.hub.clearSearch', 'Clear search')"
                 (action)="clearAllFilters()"
               />
             }
@@ -199,6 +283,9 @@ const RECENT_KEY = 'acklet.tools.recent';
                 [style.--row-accent-soft]="getToolAccent(tool).soft"
                 [style.--row-accent-border]="getToolAccent(tool).border"
                 [style.--row-accent-glow]="getToolAccent(tool).glow"
+                [style.--row-tile-bg]="getToolAccent(tool).solidBg"
+                [style.--row-tile-hover]="getToolAccent(tool).solidHover"
+                [style.--row-tile-ink]="getToolAccent(tool).solidInk"
                 [style.--accent]="getToolAccent(tool).base"
                 [style.--accent-strong]="getToolAccent(tool).strong"
                 [style.--accent-soft]="getToolAccent(tool).soft"
@@ -206,82 +293,64 @@ const RECENT_KEY = 'acklet.tools.recent';
                 [style.--accent-glow]="getToolAccent(tool).glow"
                 (click)="onToolClick($event, tool)"
                 (keydown)="onRowKeyDown($event, idx)"
+                (pointerenter)="onToolHover(tool)"
+                (pointerleave)="hoveredToolSlug.set(null)"
+                (focusin)="onToolFocus(tool)"
+                (focusout)="onRowFocusOut($event, tool.slug)"
               >
-                <!-- Icon Tile (turns solid black on hover with white icon) -->
-                <hlm-item-media>
-                  <ts-tool-tile
-                    [icon]="tool.icon"
-                    [name]="tool.name"
-                    [category]="tool.category"
-                    [size]="42"
-                    class="hub-row-icon-tile"
-                  />
-                </hlm-item-media>
+                <!-- Component Card Header: Icon Tile + Right Actions -->
+                <div class="hub-card-header-row">
+                  <hlm-item-media>
+                    <ts-tool-tile
+                      [toolId]="tool.slug"
+                      [icon]="tool.icon"
+                      [name]="getToolName(tool)"
+                      [category]="tool.category"
+                      [size]="46"
+                      [active]="hoveredToolSlug() === tool.slug || focusedToolSlug() === tool.slug"
+                      class="hub-row-icon-tile"
+                    />
+                  </hlm-item-media>
 
-                <!-- Tool Name + Description + Badge -->
+                  <!-- Top-Right Actions: Favorite Star Button + Open Arrow Icon -->
+                  <hlm-item-actions>
+                    <button
+                      type="button"
+                      class="hub-star-btn"
+                      [class.is-favorite]="isFavorite(tool.slug)"
+                      (click)="toggleFavorite($event, tool.slug)"
+                      [attr.aria-label]="isFavorite(tool.slug) ? t('shell.hub.removeFavoriteAria', 'Remove ' + getToolName(tool) + ' from favorites', { name: getToolName(tool) }) : t('shell.hub.addFavoriteAria', 'Add ' + getToolName(tool) + ' to favorites', { name: getToolName(tool) })"
+                      [title]="t('shell.hub.toggleFavoriteTitle', 'Toggle favorite')"
+                    >
+                      <svg
+                        class="hub-star-icon"
+                        viewBox="0 0 24 24"
+                        width="16"
+                        height="16"
+                        aria-hidden="true"
+                      >
+                        <polygon
+                          points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"
+                          stroke-width="2"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                        />
+                      </svg>
+                    </button>
+
+                    <div class="hub-open-arrow" aria-hidden="true">
+                      <ts-icon name="arrow-up-right" [size]="16" />
+                    </div>
+                  </hlm-item-actions>
+                </div>
+
+                <!-- Component Card Body: Full-Width Title + Clean 1-2 Line Description -->
                 <hlm-item-content>
                   <div class="hub-row-title-line">
-                    <span hlmItemTitle class="hub-tool-name" [innerHTML]="highlightMatch(tool.name)"></span>
+                    <span hlmItemTitle class="hub-tool-name" [innerHTML]="highlightMatch(getToolName(tool))"></span>
                   </div>
-                  <p hlmItemDescription class="hub-tool-desc" [innerHTML]="highlightMatch(tool.shortDescription)"></p>
-                  @if (tool.subItems && tool.subItems.length > 0) {
-                    <div class="hub-sub-items-bar">
-                      @for (sub of tool.subItems; track sub.id) {
-                        <a
-                          [href]="getToolHref(tool.slug) + sub.path"
-                          class="hub-sub-item-badge"
-                          (click)="$event.stopPropagation()"
-                          (keydown)="$event.stopPropagation()"
-                        >
-                          @if (sub.icon) {
-                            <ts-icon [name]="sub.icon" [size]="12" />
-                          }
-                          <span>{{ sub.label }}</span>
-                        </a>
-                      }
-                    </div>
-                  }
+                  <p hlmItemDescription class="hub-tool-desc" [innerHTML]="highlightMatch(getToolShortDescription(tool))"></p>
                 </hlm-item-content>
-
-                <!-- Right Side Actions: Favorite Star Button + Open Arrow Icon -->
-                <hlm-item-actions>
-                  <button
-                    type="button"
-                    class="hub-star-btn"
-                    [class.is-favorite]="isFavorite(tool.slug)"
-                    [style.--star-gradient]="'url(#hub-star-grad-' + tool.slug + ')'"
-                    (click)="toggleFavorite($event, tool.slug)"
-                    [attr.aria-label]="isFavorite(tool.slug) ? 'Remove ' + tool.name + ' from favorites' : 'Add ' + tool.name + ' to favorites'"
-                    title="Toggle favorite"
-                  >
-                    <svg
-                      class="hub-star-icon"
-                      viewBox="0 0 24 24"
-                      width="16"
-                      height="16"
-                      aria-hidden="true"
-                    >
-                      <defs>
-                        <linearGradient [id]="'hub-star-grad-' + tool.slug" x1="0%" y1="0%" x2="100%" y2="100%">
-                          <stop offset="0%" [attr.stop-color]="getToolAccent(tool).base" />
-                          <stop offset="100%" [attr.stop-color]="getToolAccent(tool).strong" />
-                        </linearGradient>
-                      </defs>
-                      <polygon
-                        points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"
-                        [attr.fill]="isFavorite(tool.slug) ? 'url(#hub-star-grad-' + tool.slug + ')' : 'none'"
-                        [attr.stroke]="isFavorite(tool.slug) ? 'url(#hub-star-grad-' + tool.slug + ')' : 'currentColor'"
-                        stroke-width="2"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                      />
-                    </svg>
-                  </button>
-
-                  <div class="hub-open-arrow" aria-hidden="true">
-                    <ts-icon name="arrow-up-right" [size]="16" />
-                  </div>
-                </hlm-item-actions>
               </a>
             }
           </div>
@@ -293,7 +362,6 @@ const RECENT_KEY = 'acklet.tools.recent';
     :host {
       display: block;
       width: 100%;
-      min-width: 0;
       color: var(--text, #18181B);
       font-family: var(--font-body, "Scoutie Sans", sans-serif);
       position: relative;
@@ -414,6 +482,10 @@ const RECENT_KEY = 'acklet.tools.recent';
       color: var(--text-muted, #71717A);
       margin: 0;
       line-height: 1.45;
+    }
+
+    :host-context([data-theme="dark"]) .hub-subheading {
+      color: var(--text-muted, #A1A1AA);
     }
 
     /* Search Input Pill */
@@ -539,6 +611,57 @@ const RECENT_KEY = 'acklet.tools.recent';
       color: var(--text-muted, #A1A1AA);
     }
 
+    .hub-op-suggestions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .hub-op-suggest-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted, #71717A);
+    }
+
+    .hub-op-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .hub-op-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      text-decoration: none;
+      color: var(--text, #18181B);
+      background: var(--surface, #FFFFFF);
+      border: 1px solid var(--border, rgba(0, 0, 0, 0.08));
+      transition: border-color 140ms ease, background-color 140ms ease;
+    }
+
+    .hub-op-chip:hover {
+      background: var(--surface-hover, #F4F4F5);
+      border-color: var(--border-strong, rgba(0, 0, 0, 0.18));
+    }
+
+    :host-context([data-theme="dark"]) .hub-op-chip {
+      color: var(--text, #FCFCFC);
+      background: var(--surface, #18181B);
+      border-color: var(--border, rgba(255, 255, 255, 0.1));
+    }
+
+    :host-context([data-theme="dark"]) .hub-op-chip:hover {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
     /* Tabs Row */
     .hub-tabs-row {
       display: flex;
@@ -582,7 +705,7 @@ const RECENT_KEY = 'acklet.tools.recent';
     }
 
     /* ══════════════════════════════════════════════════════════ */
-    /* B) SCROLLABLE CONTAINER-QUERIED GRID (Min 1, Max 2 tools) */
+    /* B) SCROLLABLE CONTAINER-QUERIED GRID (1 -> 2 -> 3 Columns) */
     /* ══════════════════════════════════════════════════════════ */
     .hub-content-scrollable {
       width: 100%;
@@ -594,45 +717,58 @@ const RECENT_KEY = 'acklet.tools.recent';
     .hub-tools-grid {
       display: grid;
       grid-template-columns: 1fr;
-      gap: 15px;
+      gap: 16px;
       width: 100%;
       position: relative;
+      padding-top: 4px;
     }
 
-    /* Strict Container Query: 1 column below 720px, 2 columns from 720px */
-    @container hub-grid-wrapper (min-width: 720px) {
+    @container hub-grid-wrapper (min-width: 600px) {
       .hub-tools-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
       }
     }
 
-    /* Spartan Item Row Link Overrides & Grayscale Calm Styling */
+    @container hub-grid-wrapper (min-width: 920px) {
+      .hub-tools-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 20px;
+      }
+    }
+
+    /* Spacious Component Card Layout & Clean Neutral Surfaces */
     .hub-tool-row-link {
       text-decoration: none;
-      display: flex;
-      align-items: center;
-      height : 120px;
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: stretch !important;
+      justify-content: flex-start !important;
+      min-height: 162px;
+      height: 100%;
       gap: 14px;
-      padding: 14px 16px;
-      border-radius: 14px;
+      padding: 20px !important;
+      border-radius: 16px;
       background: var(--surface, #FFFFFF);
-      border: 1px solid var(--border, rgba(0, 0, 0, 0.07));
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02);
+      border: 1px solid var(--border, rgba(15, 23, 42, 0.08));
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
       color: var(--text, #18181B);
       cursor: pointer;
       position: relative;
       user-select: none;
       outline: none;
-      overflow: hidden;
-      transition: border-color 150ms ease;
+      box-sizing: border-box;
+      transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 200ms cubic-bezier(0.22, 1, 0.36, 1),
+                  border-color 180ms ease;
       will-change: transform, opacity;
     }
 
     :host-context([data-theme="dark"]) .hub-tool-row-link {
-      background: var(--surface, #141414);
+      background: var(--surface, #161920);
       border-color: var(--border, rgba(255, 255, 255, 0.08));
       color: var(--text, #FCFCFC);
-      box-shadow: none;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
     }
 
     /* FLIP Entering & Leaving states */
@@ -646,59 +782,87 @@ const RECENT_KEY = 'acklet.tools.recent';
       pointer-events: none;
     }
 
-    /* Hover state: 1px outline using --border-strong (no background change beyond surface, no shadow) */
+    /* Hover state: card gently pops up without any colored border */
     @media (hover: hover) {
       .hub-tool-row-link:hover {
-        border-color: var(--border-strong, rgba(0, 0, 0, 0.22));
+        transform: translateY(-4px);
+        border-color: var(--border, rgba(15, 23, 42, 0.1)) !important;
+        box-shadow: 0 14px 28px -10px rgba(15, 23, 42, 0.14),
+                    0 4px 10px -2px rgba(15, 23, 42, 0.06);
       }
 
       :host-context([data-theme="dark"]) .hub-tool-row-link:hover {
-        border-color: var(--border-strong, rgba(255, 255, 255, 0.24));
+        transform: translateY(-4px);
+        border-color: var(--border, rgba(255, 255, 255, 0.14)) !important;
+        box-shadow: 0 16px 32px -10px rgba(0, 0, 0, 0.55),
+                    0 4px 12px -2px rgba(0, 0, 0, 0.3);
       }
 
-      /* Keep the accent color of that tool on hover */
-      .hub-tool-row-link:hover .hub-row-icon-tile :first-child {
-        background: var(--row-accent-soft, var(--accent-soft)) !important;
-        border-color: var(--row-accent, var(--accent-strong)) !important;
-        color: var(--row-accent-strong, var(--accent-strong)) !important;
-        box-shadow: 0 0 0 3px var(--row-accent-soft, var(--accent-soft)), 0 4px 12px var(--row-accent-glow, var(--accent-glow)) !important;
-        transform: scale(1.03);
-        transition: all 220ms cubic-bezier(0.16, 1, 0.3, 1) !important;
+      .hub-tool-row-link:hover .hub-row-icon-tile > :first-child {
+        background: var(--row-tile-bg, #1D4ED8) !important;
+        border-color: transparent !important;
+        color: #FFFFFF !important;
+        box-shadow: 0 4px 10px -3px rgba(15, 23, 42, 0.14) !important;
+        transform: translateY(-1px) scale(1.03);
+        transition: box-shadow 180ms ease, transform 200ms cubic-bezier(0.22, 1, 0.36, 1) !important;
       }
 
       .hub-tool-row-link:hover .hub-star-btn {
         opacity: 1;
       }
 
-      /* Arrow icon shifts slightly and adopts tool accent color */
       .hub-tool-row-link:hover .hub-open-arrow {
-        color: var(--row-accent-strong, var(--accent-strong, var(--text)));
+        color: var(--text, #18181B);
         opacity: 1;
         transform: translate(2px, -2px);
+      }
+
+      :host-context([data-theme="dark"]) .hub-tool-row-link:hover .hub-open-arrow {
+        color: #FCFCFC;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .hub-tool-row-link:hover,
+      .hub-tool-row-link:hover .hub-row-icon-tile > :first-child {
+        transform: none !important;
+        box-shadow: none !important;
       }
     }
 
     /* Press Effect (Both Touch & Pointer devices) */
     .hub-tool-row-link:active {
-      transform: scale(0.98);
-      transition: transform 150ms ease-out;
+      transform: translateY(-1px) scale(0.99);
+      transition: transform 140ms ease-out;
     }
 
-    /* Keyboard focus-visible ring: 2px outline using tool's own accent with 2px offset */
+    /* Keyboard focus-visible ring: subtle neutral outline (no blue border) */
     .hub-tool-row-link:focus:not(:focus-visible) {
       outline: none;
     }
 
     .hub-tool-row-link:focus-visible {
-      outline: 2px solid var(--row-accent, var(--accent, #2563EB)) !important;
+      outline: 2px solid rgba(15, 23, 42, 0.24) !important;
       outline-offset: 2px;
       z-index: 2;
+    }
+
+    :host-context([data-theme="dark"]) .hub-tool-row-link:focus-visible {
+      outline-color: rgba(255, 255, 255, 0.3) !important;
     }
 
     @media (prefers-reduced-motion: reduce) {
       .hub-tool-row-link {
         transition: none !important;
       }
+    }
+
+    .hub-card-header-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      width: 100%;
     }
 
     /* Spartan hlm-item slot layout rules */
@@ -716,9 +880,11 @@ const RECENT_KEY = 'acklet.tools.recent';
     .hub-tool-row-link [data-slot="item-content"] {
       display: flex;
       flex-direction: column;
-      justify-content: center;
-      flex: 1 1 0%;
+      justify-content: flex-start;
+      flex: 1 1 auto;
+      gap: 6px;
       min-width: 0;
+      width: 100%;
       max-width: 100%;
       overflow: hidden;
       position: relative;
@@ -729,7 +895,7 @@ const RECENT_KEY = 'acklet.tools.recent';
     .hub-tool-row-link [data-slot="item-actions"] {
       display: flex;
       align-items: center;
-      gap: 4px;
+      gap: 2px;
       flex-shrink: 0;
       margin-left: auto;
       position: relative;
@@ -765,16 +931,17 @@ const RECENT_KEY = 'acklet.tools.recent';
     }
 
     .hub-tool-desc {
-      display: block;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
       font-size: 13px;
       color: var(--text-muted, #71717A);
-      line-height: 1.4;
-      white-space: nowrap;
+      line-height: 1.42;
+      white-space: normal;
       overflow: hidden;
-      text-overflow: ellipsis;
       min-width: 0;
       max-width: 100%;
-      margin: 2px 0 0;
+      margin: 3px 0 0;
       position: relative;
       z-index: 2;
     }
@@ -800,48 +967,6 @@ const RECENT_KEY = 'acklet.tools.recent';
       color: #A1A1AA;
     }
 
-    .hub-sub-items-bar {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      margin-top: 6px;
-      position: relative;
-      z-index: 2;
-    }
-
-    .hub-sub-item-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      padding: 2px 7px;
-      border-radius: 4px;
-      font-size: 11.5px;
-      font-weight: 500;
-      color: var(--text-muted, #71717A);
-      background: var(--surface-hover, rgba(0, 0, 0, 0.04));
-      border: 1px solid var(--border, rgba(0, 0, 0, 0.08));
-      text-decoration: none;
-      transition: all 120ms ease;
-    }
-
-    .hub-sub-item-badge:hover {
-      background: var(--surface-active, rgba(0, 0, 0, 0.08));
-      color: var(--text, #111111);
-      border-color: var(--border-strong, rgba(0, 0, 0, 0.2));
-    }
-
-    :host-context([data-theme="dark"]) .hub-sub-item-badge {
-      color: var(--text-muted, #A1A1AA);
-      background: rgba(255, 255, 255, 0.06);
-      border-color: rgba(255, 255, 255, 0.1);
-    }
-
-    :host-context([data-theme="dark"]) .hub-sub-item-badge:hover {
-      background: rgba(255, 255, 255, 0.12);
-      color: #FCFCFC;
-      border-color: rgba(255, 255, 255, 0.25);
-    }
-
     /* Actions: Star & Arrow */
     .hub-star-btn {
       display: inline-flex;
@@ -859,7 +984,7 @@ const RECENT_KEY = 'acklet.tools.recent';
       position: relative;
       z-index: 3;
       flex-shrink: 0;
-      transition: color 150ms ease, transform 150ms ease, background-color 150ms ease, opacity 150ms ease;
+      transition: all 150ms ease;
     }
 
     .hub-star-btn:hover {
@@ -882,39 +1007,39 @@ const RECENT_KEY = 'acklet.tools.recent';
       transform: scale(0.9);
     }
 
-    .hub-tool-row-link.is-favorite {
-      background: color-mix(in srgb, var(--row-accent) 4.5%, var(--surface)) !important;
-      border-color: color-mix(in srgb, var(--row-accent) 30%, var(--border)) !important;
-    }
-
-    :host-context([data-theme="dark"]) .hub-tool-row-link.is-favorite {
-      background: color-mix(in srgb, var(--row-accent) 6%, var(--surface)) !important;
-      border-color: color-mix(in srgb, var(--row-accent) 35%, var(--border)) !important;
-    }
-
     .hub-star-btn.is-favorite {
       background: transparent !important;
       border: none !important;
       opacity: 1 !important;
+      color: var(--ts-accent, #2563EB) !important;
       animation: starPop 280ms cubic-bezier(0.175, 0.885, 0.32, 1.275);
     }
 
+    :host-context([data-theme="dark"]) .hub-star-btn.is-favorite {
+      color: var(--ts-accent, #3B82F6) !important;
+    }
+
     .hub-star-btn.is-favorite:hover {
-      background: rgba(0, 0, 0, 0.05) !important;
+      background: rgba(37, 99, 235, 0.08) !important;
     }
 
     :host-context([data-theme="dark"]) .hub-star-btn.is-favorite:hover {
-      background: rgba(255, 255, 255, 0.07) !important;
+      background: rgba(59, 130, 246, 0.14) !important;
     }
 
-    .hub-star-btn.is-favorite svg,
-    .hub-star-btn.is-favorite .hub-star-icon {
-      filter: drop-shadow(0 1px 2px color-mix(in srgb, var(--row-accent) 35%, transparent));
+    .hub-star-btn .hub-star-icon polygon {
+      fill: none;
+      stroke: currentColor;
     }
 
-    .hub-star-btn.is-favorite polygon {
-      fill: var(--star-gradient) !important;
-      stroke: var(--star-gradient) !important;
+    .hub-star-btn.is-favorite .hub-star-icon polygon {
+      fill: var(--ts-accent, #2563EB) !important;
+      stroke: var(--ts-accent, #2563EB) !important;
+    }
+
+    :host-context([data-theme="dark"]) .hub-star-btn.is-favorite .hub-star-icon polygon {
+      fill: var(--ts-accent, #3B82F6) !important;
+      stroke: var(--ts-accent, #3B82F6) !important;
     }
 
     .hub-open-arrow {
@@ -1057,7 +1182,35 @@ const RECENT_KEY = 'acklet.tools.recent';
 export class HubHomeComponent implements OnInit, OnDestroy {
   private readonly zone: NgZone;
   private readonly el: ElementRef<HTMLElement>;
-  private readonly themeService = inject(ToolThemeService);
+  private readonly themeService = inject(ToolThemeService, { optional: true });
+  private readonly capsuleService = inject(ToolCapsuleService, { optional: true });
+  readonly i18n = inject(ToolI18nService, { optional: true });
+
+  t(key: string, fallback: string, params?: Record<string, string | number>): string {
+    return this.i18n ? this.i18n.t(key, params) : fallback;
+  }
+
+  getEmptySearchDescription(): string {
+    const q = this.searchQuery().trim();
+    return q
+      ? this.t('shell.hub.emptySearchQueryDesc', `No tools match "${q}". Try another search keyword.`, { query: q })
+      : this.t('shell.hub.emptyCategoryDesc', 'No tools available in this category.');
+  }
+
+  formatNumber(n: number): string {
+    return this.i18n ? this.i18n.formatNumber(n) : String(n);
+  }
+
+  pluralWord(count: number, prefix: string, oneFallback: string, otherFallback: string): string {
+    if (this.i18n) {
+      return this.i18n.plural(count, prefix);
+    }
+    return count === 1 ? oneFallback : otherFallback;
+  }
+
+  getToolName(tool: ToolRegistryItem): string {
+    return this.i18n ? this.i18n.resolveToolName(tool) : tool.name;
+  }
 
   getToolAccent(tool: ToolRegistryItem) {
     let mode: 'dark' | 'light' = 'light';
@@ -1067,7 +1220,7 @@ export class HubHomeComponent implements OnInit, OnDestroy {
       mode = (document.documentElement.getAttribute('data-theme') === 'dark' ||
               document.body?.getAttribute('data-theme') === 'dark') ? 'dark' : 'light';
     }
-    return resolveToolAccent(tool, mode);
+    return getCategoryAccent(tool.slug || tool.category, mode);
   }
 
   constructor(zone?: NgZone, el?: ElementRef<HTMLElement>) {
@@ -1090,7 +1243,34 @@ export class HubHomeComponent implements OnInit, OnDestroy {
     }
   }
 
-  // Backward-compatibility properties for test suites & consumers
+  private readonly activeRegistryTools = computed<ToolRegistryItem[]>(() =>
+    getAllTools().filter(t => t.status === 'live' || t.status === 'beta')
+  );
+
+  readonly studioSuiteTools = computed<ToolRegistryItem[]>(() =>
+    this.activeRegistryTools().filter(t => STUDIO_PARENT_SLUGS.has(t.slug))
+  );
+
+  readonly studioSubTools = computed<ToolRegistryItem[]>(() =>
+    this.studioSuiteTools().flatMap(studio => expandStudioSubTools(studio))
+  );
+
+  readonly studioTabTools = computed<ToolRegistryItem[]>(() =>
+    this.studioSuiteTools().map(s => ({ ...s, subItems: undefined }))
+  );
+
+  // Individual hub cards only (all standalone tools + separated studio tools, no parent studio chip-cards)
+  readonly allLiveTools = computed<ToolRegistryItem[]>(() => {
+    const standalone = this.activeRegistryTools()
+      .filter(t => !STUDIO_PARENT_SLUGS.has(t.slug))
+      .map(t => ({ ...t, subItems: undefined }));
+    return [...standalone, ...this.studioSubTools()].sort((a, b) => (a.order ?? 99) - (b.order ?? 99));
+  });
+
+  readonly allSearchableTools = computed<ToolRegistryItem[]>(() => [
+    ...this.allLiveTools(),
+    ...this.studioSuiteTools(),
+  ]);
   readonly liveTools = computed(() => this.allLiveTools());
   readonly filteredTools = computed(() => this.displayedTools());
   readonly selectedCategory = computed(() => this.activeTab() === 'all' ? 'ALL' : this.activeTab());
@@ -1119,6 +1299,9 @@ export class HubHomeComponent implements OnInit, OnDestroy {
 
   // Query & Tab state
   readonly searchQuery = signal<string>('');
+  readonly operationDecision = computed<OperationSearchDecision>(() =>
+    matchOperationSearch(this.debouncedQuery(), { maxDisambiguate: 5 }),
+  );
   readonly debouncedQuery = signal<string>('');
   readonly activeTab = signal<string>('all');
   readonly searchVersion = signal<number>(0);
@@ -1130,31 +1313,29 @@ export class HubHomeComponent implements OnInit, OnDestroy {
   readonly enteringSlugs = signal<Set<string>>(new Set());
   readonly leavingSlugs = signal<Set<string>>(new Set());
 
-  // Storage states
+  // Storage & hover/focus icon animation states
   readonly favoriteSlugs = signal<string[]>([]);
   readonly recentSlugs = signal<string[]>([]);
+  readonly hoveredToolSlug = signal<string | null>(null);
+  readonly focusedToolSlug = signal<string | null>(null);
 
   private debounceTimer?: any;
-  private navigationTimer?: any;
   private failsafeTimer?: any;
   private previousPositions = new Map<string, DOMRect>();
 
-  // All tools from registry (excluding hidden and upcoming)
-  readonly allLiveTools = computed<ToolRegistryItem[]>(() => {
-    return getAllTools().filter(t => t.status === 'live' || t.status === 'beta');
-  });
-
-  // Tab definitions: All | Utilities | Developer | Diagnostics | Design | Security | Favorites | Recent
+  // Tab definitions: All | Utilities | Developer | Diagnostics | Design | Security | Studios | Favorites | Recent
   readonly tabsList = computed<PillTabItem[]>(() => {
+    this.i18n?.locale();
     return [
-      { id: 'all', label: 'All' },
-      { id: 'utilities', label: 'Utilities' },
-      { id: 'developer', label: 'Developer' },
-      { id: 'diagnostics', label: 'Diagnostics' },
-      { id: 'design', label: 'Design' },
-      { id: 'security', label: 'Security' },
-      { id: 'favorites', label: 'Favorites', count: this.favoriteSlugs().length },
-      { id: 'recent', label: 'Recent', count: this.recentSlugs().length },
+      { id: 'all', label: this.t('shell.categories.all', 'All') },
+      { id: 'utilities', label: this.t('shell.categories.utilities', 'Utilities') },
+      { id: 'developer', label: this.t('shell.categories.developer', 'Developer') },
+      { id: 'diagnostics', label: this.t('shell.categories.diagnostics', 'Diagnostics') },
+      { id: 'design', label: this.t('shell.categories.design', 'Design') },
+      { id: 'security', label: this.t('shell.categories.security', 'Security') },
+      { id: 'studios', label: this.t('shell.categories.studios', 'Studios') },
+      { id: 'favorites', label: this.t('shell.categories.favorites', 'Favorites'), count: this.favoriteSlugs().length },
+      { id: 'recent', label: this.t('shell.categories.recent', 'Recent'), count: this.recentSlugs().length },
     ];
   });
 
@@ -1163,21 +1344,23 @@ export class HubHomeComponent implements OnInit, OnDestroy {
     const q = this.debouncedQuery().toLowerCase().trim();
     const tab = this.activeTab().toLowerCase();
     const all = this.allLiveTools();
+    const lookupPool = this.allSearchableTools();
 
     let list: ToolRegistryItem[] = [];
 
     if (tab === 'all') {
       list = all;
+    } else if (tab === 'studios') {
+      list = this.studioTabTools();
     } else if (tab === 'favorites') {
       const favSet = new Set(this.favoriteSlugs());
-      list = all.filter(t => favSet.has(t.slug));
+      list = lookupPool.filter(t => favSet.has(t.slug));
     } else if (tab === 'recent') {
       const recentList = this.recentSlugs();
-      const toolMap = new Map(all.map(t => [t.slug, t]));
+      const toolMap = new Map(lookupPool.map(t => [t.slug, t]));
       list = recentList.map(slug => toolMap.get(slug)).filter((t): t is ToolRegistryItem => !!t);
     } else {
-      // Category match (utilities, developer, security)
-      list = all.filter(t => t.category.toLowerCase() === tab);
+      list = all.filter(t => (resolveToolIconEntry(t.slug)?.category ?? t.category).toLowerCase() === tab);
     }
 
     if (!q) {
@@ -1185,10 +1368,16 @@ export class HubHomeComponent implements OnInit, OnDestroy {
     }
 
     return list.filter(tool => {
+      const localName = this.getToolName(tool).toLowerCase();
+      const localDesc = this.getToolShortDescription(tool).toLowerCase();
+      const localCat = (this.i18n ? this.i18n.resolveCategory(tool.category) : tool.category).toLowerCase();
       return (
         tool.name.toLowerCase().includes(q) ||
         tool.shortDescription.toLowerCase().includes(q) ||
         tool.category.toLowerCase().includes(q) ||
+        localName.includes(q) ||
+        localDesc.includes(q) ||
+        localCat.includes(q) ||
         tool.seo?.keywords?.some(k => k.toLowerCase().includes(q))
       );
     });
@@ -1200,18 +1389,13 @@ export class HubHomeComponent implements OnInit, OnDestroy {
 
     if (typeof window !== 'undefined') {
       this.syncStateFromUrl();
-
-      // Listen to popstate (Back/Forward browser buttons)
       window.addEventListener('popstate', this.onPopState);
-
-      // Handle pageshow event (bfcache restoration)
       window.addEventListener('pageshow', this.onPageShow);
     }
   }
 
   ngOnDestroy(): void {
     if (this.debounceTimer) clearTimeout(this.debounceTimer);
-    if (this.navigationTimer) clearTimeout(this.navigationTimer);
     if (this.failsafeTimer) clearTimeout(this.failsafeTimer);
 
     if (typeof window !== 'undefined') {
@@ -1227,8 +1411,7 @@ export class HubHomeComponent implements OnInit, OnDestroy {
     });
   };
 
-  private onPageShow = (event: PageTransitionEvent): void => {
-    // When restored from bfcache, clear any frozen navigation/animation state
+  private onPageShow = (_event: PageTransitionEvent): void => {
     this.zone.run(() => {
       this.isNavigating.set(false);
       this.enteringSlugs.set(new Set());
@@ -1248,11 +1431,27 @@ export class HubHomeComponent implements OnInit, OnDestroy {
     this.activeTab.set(tab.toLowerCase());
   }
 
+  onRowFocusOut(event: FocusEvent, slug: string): void {
+    const el = event.currentTarget as HTMLElement | null;
+    const next = event.relatedTarget as Node | null;
+    if (el && next && el.contains(next)) return;
+    if (this.focusedToolSlug() === slug) {
+      this.focusedToolSlug.set(null);
+    }
+  }
+
+  getToolShortDescription(tool: ToolRegistryItem): string {
+    const fallback = COMPACT_HUB_DESCRIPTIONS[tool.slug] ?? tool.shortDescription;
+    return this.i18n ? this.i18n.resolveToolText(tool.slug, 'hubDescription', fallback) : fallback;
+  }
+
   // Keyboard Navigation: '/' to focus search, 'Escape' to clear
   @HostListener('window:keydown', ['$event'])
   handleGlobalKeyboard(event: KeyboardEvent): void {
     const target = event.target as HTMLElement;
-    const isEditing = target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable);
+    const isEditing =
+      target &&
+      (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable);
 
     if (event.key === '/' && !isEditing) {
       event.preventDefault();
@@ -1285,18 +1484,32 @@ export class HubHomeComponent implements OnInit, OnDestroy {
     this.debounceTimer = setTimeout(() => {
       this.captureFLIPPositions();
       this.debouncedQuery.set(val);
-      this.searchVersion.update(v => v + 1);
+      this.searchVersion.update((v) => v + 1);
       this.updateUrlParams();
       this.announceResults();
       this.executeFlipTransition();
     }, 150);
   }
 
+  onSearchSubmit(event: Event): void {
+    event.preventDefault();
+    const decision = matchOperationSearch(this.searchQuery(), { maxDisambiguate: 5 });
+    if (decision.outcome === 'operation' || decision.outcome === 'tool') {
+      if (typeof window !== 'undefined') {
+        window.location.assign(decision.url);
+      }
+      return;
+    }
+    this.debouncedQuery.set(this.searchQuery());
+    this.updateUrlParams();
+    this.announceResults();
+  }
+
   clearSearch(): void {
     this.captureFLIPPositions();
     this.searchQuery.set('');
     this.debouncedQuery.set('');
-    this.searchVersion.update(v => v + 1);
+    this.searchVersion.update((v) => v + 1);
     this.updateUrlParams();
     this.announceResults();
     this.searchInput()?.nativeElement.focus();
@@ -1322,35 +1535,42 @@ export class HubHomeComponent implements OnInit, OnDestroy {
     this.executeFlipTransition();
   }
 
-  private readonly capsuleService = inject(ToolCapsuleService);
-
   getToolHref(slug: string): string {
     return getToolUrl(slug);
   }
 
+  onToolHover(tool: ToolRegistryItem): void {
+    this.hoveredToolSlug.set(tool.slug);
+    this.capsuleService?.prefetchUrl(getToolUrl(tool.slug));
+  }
+
+  onToolFocus(tool: ToolRegistryItem): void {
+    this.focusedToolSlug.set(tool.slug);
+    this.capsuleService?.prefetchUrl(getToolUrl(tool.slug));
+  }
+
   onToolClick(event: MouseEvent, tool: ToolRegistryItem): void {
-    // 1. If middle click, Ctrl/Cmd/Shift click, or opens in new tab: let normal link work
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.button === 1) {
       this.recordRecent(tool.slug);
       return;
     }
 
     event.preventDefault();
-    // Save tool in Recent before navigating
     this.recordRecent(tool.slug);
-
     this.isNavigating.set(true);
 
+    const isDark = this.themeService
+      ? this.themeService.effectiveTheme() === 'dark'
+      : (typeof document !== 'undefined' && document.documentElement.getAttribute('data-theme') === 'dark');
     const rowEl = (event.currentTarget as HTMLElement) || (event.target as HTMLElement).closest('.hub-tool-row-link') as HTMLElement;
-    const isDark = this.themeService.effectiveTheme() === 'dark';
 
-    if (rowEl) {
+    if (rowEl && this.capsuleService) {
       this.capsuleService.playHubExpand(rowEl, isDark, (hashParam: string) => {
         const baseUrl = getToolUrl(tool.slug);
         const finalUrl = hashParam ? `${baseUrl}#${hashParam}` : baseUrl;
         window.location.assign(finalUrl);
       });
-    } else {
+    } else if (typeof window !== 'undefined') {
       window.location.assign(getToolUrl(tool.slug));
     }
   }
@@ -1375,7 +1595,7 @@ export class HubHomeComponent implements OnInit, OnDestroy {
 
   private recordRecent(slug: string): void {
     const current = this.recentSlugs().filter(s => s !== slug);
-    const updated = [slug, ...current].slice(0, 8); // Max 8 recent tools
+    const updated = [slug, ...current].slice(0, 8);
     this.recentSlugs.set(updated);
     this.saveRecentsToStorage(updated);
   }
@@ -1388,7 +1608,7 @@ export class HubHomeComponent implements OnInit, OnDestroy {
           this.favoriteSlugs.set(JSON.parse(raw));
         }
       }
-    } catch (e) {
+    } catch {
       // Storage unavailable / quota exceeded
     }
   }
@@ -1398,7 +1618,7 @@ export class HubHomeComponent implements OnInit, OnDestroy {
       if (typeof window !== 'undefined' && window.localStorage) {
         window.localStorage.setItem(FAVORITES_KEY, JSON.stringify(favorites));
       }
-    } catch (e) {
+    } catch {
       // Storage unavailable
     }
   }
@@ -1411,7 +1631,7 @@ export class HubHomeComponent implements OnInit, OnDestroy {
           this.recentSlugs.set(JSON.parse(raw));
         }
       }
-    } catch (e) {
+    } catch {
       // Storage unavailable
     }
   }
@@ -1421,7 +1641,7 @@ export class HubHomeComponent implements OnInit, OnDestroy {
       if (typeof window !== 'undefined' && window.localStorage) {
         window.localStorage.setItem(RECENT_KEY, JSON.stringify(recents));
       }
-    } catch (e) {
+    } catch {
       // Storage unavailable
     }
   }
@@ -1502,19 +1722,16 @@ export class HubHomeComponent implements OnInit, OnDestroy {
       if (!this.el?.nativeElement) return;
       const root = this.el.nativeElement;
       const rows = Array.from(root.querySelectorAll('.hub-tool-row-link[data-slug]')) as HTMLElement[];
-      const currentSlugs = new Set<string>();
       const entering = new Set<string>();
 
       rows.forEach((row: HTMLElement) => {
         const slug = row.getAttribute('data-slug');
         if (!slug) return;
-        currentSlugs.add(slug);
 
         const first = this.previousPositions.get(slug);
         const last = row.getBoundingClientRect();
 
         if (first) {
-          // Existing element moved: Invert & Play
           const deltaX = first.left - last.left;
           const deltaY = first.top - last.top;
 
@@ -1535,14 +1752,12 @@ export class HubHomeComponent implements OnInit, OnDestroy {
             });
           }
         } else {
-          // Newly entering element
           entering.add(slug);
         }
       });
 
       this.enteringSlugs.set(entering);
 
-      // Clean entering animation tags after animation duration
       setTimeout(() => {
         this.enteringSlugs.set(new Set());
         this.resetFailsafe();
@@ -1550,7 +1765,6 @@ export class HubHomeComponent implements OnInit, OnDestroy {
     });
   }
 
-  // Failsafe timer: forces all animation states to resolved within 1s
   private startFailsafe(): void {
     if (this.failsafeTimer) clearTimeout(this.failsafeTimer);
     this.failsafeTimer = setTimeout(() => {

@@ -58,12 +58,12 @@ describe('Color Studio Routes', () => {
     expect(rootRoute?.title).toBe('Acklet Color Studio — Professional Color Tools');
   });
 
-  it('should support /colorstudio prefixed routes with child module routes', () => {
-    const colorstudioPrefix = colorStudioRoutes.find(r => r.path === 'colorstudio');
-    expect(colorstudioPrefix).toBeDefined();
-    expect(colorstudioPrefix?.children).toBeDefined();
+  it('should support /color-studio prefixed routes with child module routes', () => {
+    const colorStudioPrefix = colorStudioRoutes.find(r => r.path === 'color-studio');
+    expect(colorStudioPrefix).toBeDefined();
+    expect(colorStudioPrefix?.children).toBeDefined();
 
-    const childPaths = colorstudioPrefix?.children?.map((c: Route) => c.path);
+    const childPaths = colorStudioPrefix?.children?.map((c: Route) => c.path);
     expect(childPaths).toContain('color-picker');
     expect(childPaths).toContain('image-extractor');
     expect(childPaths).toContain('gradient-generator');
@@ -72,15 +72,15 @@ describe('Color Studio Routes', () => {
     expect(childPaths).toContain('vision-simulator');
   });
 
-  it('should redirect /color-studio and /tools/ variants to /colorstudio', () => {
-    const hyphenRoute = colorStudioRoutes.find(r => r.path === 'color-studio');
-    expect(hyphenRoute?.redirectTo).toBe('colorstudio');
+  it('should redirect /colorstudio and /tools/ variants to /color-studio', () => {
+    const legacyRoute = colorStudioRoutes.find(r => r.path === 'colorstudio');
+    expect(legacyRoute?.redirectTo).toBe('color-studio');
 
     const toolsRoute = colorStudioRoutes.find(r => r.path === 'tools/colorstudio');
-    expect(toolsRoute?.redirectTo).toBe('colorstudio');
+    expect(toolsRoute?.redirectTo).toBe('color-studio');
 
     const toolsHyphenRoute = colorStudioRoutes.find(r => r.path === 'tools/color-studio');
-    expect(toolsHyphenRoute?.redirectTo).toBe('colorstudio');
+    expect(toolsHyphenRoute?.redirectTo).toBe('color-studio');
   });
 
   it('should include wildcard fallback redirecting to root landing', () => {

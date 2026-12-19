@@ -13,7 +13,9 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import org.junit.jupiter.api.Disabled;
 
+@Disabled("AirVault is soft-deleted (AIRVAULT_ENABLED=false); see archive/airvault and ADR-002")
 class AirVaultStorageAdapterRangeTest {
 
     @TempDir

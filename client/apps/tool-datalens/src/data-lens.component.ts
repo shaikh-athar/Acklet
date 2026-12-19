@@ -2,6 +2,7 @@ import { Component, ChangeDetectionStrategy, signal, computed, ViewChild, HostLi
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ToolThemeService } from '@acklet/tool-shell';
+import { resolveActiveOperationFromLocation, applyOperationSeoTags } from '@acklet/shared';
 import { DataLensService, JsonLensOptions, JsonLensResult, DiffResult } from './services/data-lens.service';
 import { DataLensHistoryService, HistoryGroup, HistoryItem } from './services/data-lens-history.service';
 import { FormatRegistryService, FormatId, FormatDefinition, FormatCapabilities } from './services/format-registry.service';
@@ -59,6 +60,12 @@ export class JsonLensComponent implements OnInit {
     return this.toolThemeService ? this.toolThemeService.effectiveTheme() : this.localTheme();
   });
 
+
+  readonly activeOperation = (() => {
+    const op = resolveActiveOperationFromLocation();
+    return op?.toolSlug === 'datalens' ? op : null;
+  })();
+  readonly preferredConvertTarget = signal<'yaml' | 'xml' | 'csv' | null>(null);
 
   rawInput = signal<string>('');
   formattedOutput = signal<string>('');
@@ -916,6 +923,11 @@ export class JsonLensComponent implements OnInit {
   }
 
   ngOnInit() {
+    if (this.activeOperation?.toolSlug === 'datalens') {
+      applyOperationSeoTags(this.activeOperation);
+      this.applyOperationPrefill(this.activeOperation.prefill);
+    }
+
     try {
       const savedSize = localStorage.getItem('datalens-font-size') || localStorage.getItem('json-lens-font-size');
       if (savedSize) {
@@ -926,6 +938,39 @@ export class JsonLensComponent implements OnInit {
       }
     } catch {}
     this.refreshHistory();
+  }
+
+  applyOperationPrefill(prefill: Record<string, unknown>): void {
+    if (!prefill) return;
+    if (
+      prefill['activeFormat'] === 'json' ||
+      prefill['activeFormat'] === 'yaml' ||
+      prefill['activeFormat'] === 'xml' ||
+      prefill['activeFormat'] === 'csv' ||
+      prefill['activeFormat'] === 'toml' ||
+      prefill['activeFormat'] === 'curl'
+    ) {
+      this.activeFormat.set(prefill['activeFormat']);
+    }
+    if (prefill['operation'] === 'minify') {
+      this.minify.set(true);
+    } else if (prefill['operation'] === 'format') {
+      this.minify.set(false);
+    }
+    if (prefill['inspectorTab'] === 'diff') {
+      this.isDiffMode.set(true);
+      this.activeTabChange.emit('diff');
+    }
+    if (
+      prefill['convertTo'] === 'yaml' ||
+      prefill['convertTo'] === 'xml' ||
+      prefill['convertTo'] === 'csv'
+    ) {
+      this.preferredConvertTarget.set(prefill['convertTo']);
+      if (this.result()?.parsedData) {
+        this.convertPayload(prefill['convertTo']);
+      }
+    }
   }
 
   toggleCommandPalette() {
@@ -1181,7 +1226,12 @@ export class JsonLensComponent implements OnInit {
     this.isProcessing.set(false);
 
     if (res.success && res.formattedJson) {
-      this.formattedOutput.set(res.formattedJson);
+      const target = this.preferredConvertTarget();
+      if (target && res.parsedData) {
+        this.formattedOutput.set(this.jsonLensService.convertTo(res.parsedData, target));
+      } else {
+        this.formattedOutput.set(res.formattedJson);
+      }
       if (res.extractedFromFormat) {
         this.triggerToast(`⚡ Extracted JSON from ${res.extractedFromFormat}`);
       }

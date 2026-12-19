@@ -558,39 +558,66 @@ html[data-theme="light"] body:has(.ts-root),
 
 
 /* ══ ICON AND SURFACE HIGHLIGHTS ═════════════════════════════════
-   - Icon tile (tool icon, empty-state icon): --accent-soft background, --accent-strong icon.
-     On hover of its parent row/card: tile gets a soft glow:
-     (box-shadow: 0 0 0 6px var(--accent-soft), 0 8px 24px -8px var(--accent-glow))
+   - Tool icon tiles: solid opaque background with crisp icon ink and zero neon/glow shadows.
+   - Empty-state icon (`[hlmEmptyIcon]`): subtle soft tint for calm neutral empty feedback.
 */
-.ts-tile-box,
+.ts-tile-box:not(.is-neutral),
 .ts-header-icon-tile,
-.drop-icon-tile,
+.drop-icon-tile {
+  background-color: var(--tile-bg, var(--accent)) !important;
+  color: var(--tile-fg, var(--accent-ink, #FFFFFF)) !important;
+  border: 1px solid transparent !important;
+  box-shadow: none !important;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ts-tile-box:not(.is-neutral),
+  .ts-header-icon-tile,
+  .drop-icon-tile {
+    transition: background-color 180ms ease, transform 220ms ease;
+  }
+}
+
 [hlmEmptyIcon] {
   background-color: var(--accent-soft) !important;
   color: var(--accent-strong) !important;
   border: 1px solid var(--accent-border) !important;
-  transition: box-shadow 220ms ease, transform 220ms ease, filter 220ms ease;
+  transition: background-color 180ms ease, transform 220ms ease;
 }
 
-.ts-tile-box svg,
+.ts-tile-box:not(.is-neutral) svg,
 .ts-header-icon-tile svg,
 .drop-icon-tile svg,
-[hlmEmptyIcon] svg,
-.ts-tile-box lib-tool-icon,
+.ts-tile-box:not(.is-neutral) lib-tool-icon,
 .ts-header-icon-tile lib-tool-icon,
 .drop-icon-tile lib-tool-icon,
-[hlmEmptyIcon] lib-tool-icon,
-.ts-tile-box ts-icon,
-.ts-header-icon-tile ts-icon {
+.ts-tile-box:not(.is-neutral) ts-icon,
+.ts-header-icon-tile ts-icon,
+.ts-tile-box:not(.is-neutral) app-tool-mapped-icon,
+.ts-tile-box:not(.is-neutral) animate-icons {
+  color: var(--tile-fg, var(--accent-ink, #FFFFFF)) !important;
+}
+
+[hlmEmptyIcon] svg,
+[hlmEmptyIcon] lib-tool-icon {
   color: var(--accent-strong) !important;
 }
 
-/* Parent row/card hover triggers soft glow on icon tile */
-.ts-tool-item:hover .ts-tile-box,
-.ts-related-item-link:hover .ts-tile-box,
+/* Parent row/card hover pops up the icon tile slightly with clean elevation, preserving its exact color */
+.ts-tool-item:hover .ts-tile-box:not(.is-neutral),
+.ts-related-item-link:hover .ts-tile-box:not(.is-neutral),
 .ts-header-card:hover .ts-header-icon-tile,
 .file-drop-zone:hover .drop-icon-tile {
-  box-shadow: 0 0 0 6px var(--accent-soft), 0 8px 24px -8px var(--accent-glow) !important;
+  box-shadow: 0 4px 10px -3px rgba(15, 23, 42, 0.14) !important;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ts-tool-item:hover .ts-tile-box:not(.is-neutral),
+  .ts-related-item-link:hover .ts-tile-box:not(.is-neutral),
+  .ts-header-card:hover .ts-header-icon-tile,
+  .file-drop-zone:hover .drop-icon-tile {
+    transform: translateY(-1px) scale(1.03);
+  }
 }
 
 /* ══ CHIPS & BADGES ══════════════════════════════════════════════
@@ -795,13 +822,13 @@ html[data-theme="light"] body:has(.ts-root),
   }
 }
 
-/* Hover-only effects: Ensure spotlights and hover glows run ONLY when supported */
-@media (hover: none) {
-
+/* Hover-only effects: Keep tiles transform/shadow-free on touch devices and reduced motion */
+@media (hover: none), (prefers-reduced-motion: reduce) {
   .ts-tool-item:hover .ts-tile-box,
   .ts-related-item-link:hover .ts-tile-box,
   .ts-header-card:hover .ts-header-icon-tile,
   .file-drop-zone:hover .drop-icon-tile {
+    transform: none !important;
     box-shadow: none !important;
   }
 }
@@ -821,17 +848,51 @@ html[data-theme="light"] body:has(.ts-root),
   -webkit-overflow-scrolling: touch;
 }
 
-/* ══ VIEW TRANSITIONS: Circular Flower-Open Theme Reveal ═══════════ */
+/* ══ VIEW TRANSITIONS: Smooth Atomic Theme Cross-Fade ═════════════════ */
+html.ts-theme-vt-snap *,
+html.ts-theme-vt-snap *::before,
+html.ts-theme-vt-snap *::after {
+  transition: none !important;
+}
+
+html.ts-theme-switching *,
+html.ts-theme-switching *::before,
+html.ts-theme-switching *::after {
+  transition: background-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+              color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 180ms cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
 ::view-transition-old(root),
 ::view-transition-new(root) {
-  animation: none;
+  animation-duration: 210ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
   mix-blend-mode: normal;
 }
 
 ::view-transition-old(root) {
   z-index: 1;
+  animation-name: tsThemeCrossFadeOut;
 }
 
 ::view-transition-new(root) {
   z-index: 2;
+  animation-name: tsThemeCrossFadeIn;
+}
+
+@keyframes tsThemeCrossFadeOut {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes tsThemeCrossFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none !important;
+  }
 }

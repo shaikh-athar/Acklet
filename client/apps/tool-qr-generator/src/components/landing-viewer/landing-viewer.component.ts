@@ -12,6 +12,7 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { TsIconComponent } from '@acklet/tool-shell';
+import { getPortalUrl } from '@acklet/shared';
 import { QrDynamicService } from '../../services/qr-dynamic.service';
 import {
   QrPublicInfoDto,
@@ -31,7 +32,7 @@ import {
     <div class="landing-container">
       <!-- Minimalist Header -->
       <header class="landing-header">
-        <a routerLink="/tools/qr-generator" class="landing-brand">
+        <a routerLink="/qr-generator" class="landing-brand">
           <span class="brand-badge">Acklet</span>
           <span class="brand-divider">/</span>
           <span class="brand-title">QR Hub</span>
@@ -54,7 +55,7 @@ import {
             <ts-icon name="alert-triangle" class="status-icon error-icon" />
             <h2 class="status-title">QR Code Not Found</h2>
             <p class="status-desc">{{ error() }}</p>
-            <a routerLink="/tools/qr-generator" class="btn-primary">
+            <a routerLink="/qr-generator" class="btn-primary">
               <ts-icon name="arrow-left" />
               <span>Go to QR Generator</span>
             </a>
@@ -400,7 +401,7 @@ import {
       </main>
 
       <footer class="landing-footer">
-        <p>Powered by <a routerLink="/" class="footer-link">Acklet</a> &bull; Privacy-First Online Tools</p>
+        <p>Powered by <a [href]="portalUrl" class="footer-link">Acklet</a> &bull; Privacy-First Online Tools</p>
       </footer>
     </div>
   `,
@@ -1082,6 +1083,7 @@ export class QrLandingViewerComponent implements OnInit {
   }
 
   readonly code = signal<string>('');
+  readonly portalUrl = getPortalUrl();
   readonly info = signal<QrPublicInfoDto | null>(null);
   readonly isLoading = signal<boolean>(true);
   readonly error = signal<string | null>(null);

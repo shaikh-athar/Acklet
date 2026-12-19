@@ -204,6 +204,8 @@
       [hasAlpha]="currentImage()?.hasAlpha ?? false"
       [exifDetected]="currentImage()?.exifDetected ?? false"
       (download)="onExecuteDownload($event)"
+      (saveDropbox)="onExportToCloud('dropbox', $event)"
+      (saveGoogleDrive)="onExportToCloud('google', $event)"
       (close)="showExportModal.set(false)"
     />
   }

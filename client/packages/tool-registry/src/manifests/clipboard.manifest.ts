@@ -17,9 +17,14 @@ export const CLIPBOARD_MANIFEST: ToolRegistryItem = {
   badge: 'updated',
   featured: true,
   order: 1,
-  subdomain: 'clipboard',
   executionMode: 'browser',
   layout: 'fullBleed',
+  capabilities: {
+    accepts: ['pdf', 'image', 'audio', 'text', 'url', 'file-any'],
+    produces: ['text', 'url', 'file-any'],
+    tags: ['share', 'transfer', 'sync', 'clipboard', 'cross-device'],
+    intent: 'share'
+  },
   addedAt: '2026-01-15',
   updatedAt: '2026-10-07',
   accent: 'blue',

@@ -6,6 +6,7 @@ import { Title } from '@angular/platform-browser';
 import { filter } from 'rxjs/operators';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ToolAdService, ToolLayoutComponent, ToolShellConfig } from '@acklet/tool-shell';
+import { resolveActiveOperationFromLocation, applyOperationSeoTags } from '@acklet/shared';
 import { TOOL_REGISTRY, ToolRegistryItem } from '@acklet/tool-registry';
 import { AUDIO_TRIMMER_CONTENT } from '../config/audio-trimmer.content';
 
@@ -67,19 +68,23 @@ export class AppComponent {
 
   private syncManifestFromUrl(url: string): void {
     const normalized = (url || (typeof window !== 'undefined' ? window.location.pathname : '')).toLowerCase();
-    const host = typeof window !== 'undefined' ? window.location.hostname.toLowerCase() : '';
-
-    // URL path takes precedence so cross-tool navigation works cleanly even from legacy subdomains
-    const isTrimmerPath = normalized.includes('/audio-trimmer') || normalized.includes('/trim-audio');
-    const isConverterPath = normalized.includes('/audio-converter');
-    const isConverter = isConverterPath || (!isTrimmerPath && host.startsWith('audio-converter.'));
+    const isConverter = normalized.includes('/audio-converter');
+    const activeOp = resolveActiveOperationFromLocation(normalized);
 
     if (isConverter) {
       this.activeManifest.set(TOOL_REGISTRY['audio-converter']);
-      this.titleService.setTitle('Audio Converter — Acklet');
+      if (activeOp?.toolSlug === 'audio-converter') {
+        applyOperationSeoTags(activeOp);
+      } else {
+        this.titleService.setTitle('Audio Converter — Acklet');
+      }
     } else {
       this.activeManifest.set(TOOL_REGISTRY['audio-trimmer']);
-      this.titleService.setTitle(AUDIO_TRIMMER_CONTENT.toolTitle);
+      if (activeOp?.toolSlug === 'audio-trimmer') {
+        applyOperationSeoTags(activeOp);
+      } else {
+        this.titleService.setTitle(AUDIO_TRIMMER_CONTENT.toolTitle);
+      }
     }
   }
 }

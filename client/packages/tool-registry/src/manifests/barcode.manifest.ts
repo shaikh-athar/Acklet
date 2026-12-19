@@ -5,7 +5,7 @@ import { BLUE_ACCENT } from '../accent-presets';
 export const BARCODE_MANIFEST: ToolRegistryItem = {
   id: 'barcode',
   name: 'Barcode Generator',
-  slug: 'barcode',
+  slug: 'barcode-generator',
   category: 'Utilities',
   categorySlug: 'utilities',
   shortDescription: 'Generate standards-compliant 1D and 2D barcodes locally in your browser with vector export.',
@@ -17,8 +17,13 @@ export const BARCODE_MANIFEST: ToolRegistryItem = {
   badge: 'new',
   featured: true,
   order: 3,
-  subdomain: 'barcode',
   layout: 'fullBleed',
+  capabilities: {
+    accepts: ['text', 'url'],
+    produces: ['image', 'pdf', 'url'],
+    tags: ['barcode', 'labels', 'print', 'generate', 'bulk'],
+    intent: 'generate'
+  },
   addedAt: '2026-10-30',
   updatedAt: '2026-10-30',
   accent: 'blue',

@@ -5,7 +5,7 @@ export const MOCK_TOOLS: Tool[] = [
   {
     id: 'tool-devicestudio',
     name: 'Device Studio',
-    slug: 'devicestudio',
+    slug: 'device-studio',
     categoryId: 'cat-11',
     categoryName: 'Diagnostics',
     categoryIcon: 'activity',
@@ -25,7 +25,7 @@ export const MOCK_TOOLS: Tool[] = [
   {
     id: 'tool-colorstudio',
     name: 'Color Studio',
-    slug: 'colorstudio',
+    slug: 'color-studio',
     categoryId: 'cat-12',
     categoryName: 'Design',
     categoryIcon: 'palette',
@@ -125,7 +125,7 @@ export const MOCK_TOOLS: Tool[] = [
   {
     id: 'tool-qr',
     name: 'QR Code Generator',
-    slug: 'qr',
+    slug: 'qr-generator',
     categoryId: 'cat-8',
     categoryName: 'Generators',
     categoryIcon: 'qr-code',
@@ -145,7 +145,7 @@ export const MOCK_TOOLS: Tool[] = [
   {
     id: 'tool-barcode',
     name: 'Barcode Generator',
-    slug: 'barcode',
+    slug: 'barcode-generator',
     categoryId: 'cat-8',
     categoryName: 'Generators',
     categoryIcon: 'barcode',
@@ -185,7 +185,7 @@ export const MOCK_TOOLS: Tool[] = [
   {
     id: 'tool-urlshortener',
     name: 'URL Shortener',
-    slug: 'urlshortener',
+    slug: 'url-shortener',
     categoryId: 'cat-4',
     categoryName: 'Productivity',
     categoryIcon: 'link',

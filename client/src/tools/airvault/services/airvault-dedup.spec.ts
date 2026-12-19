@@ -1,6 +1,7 @@
 import { normalizeUrlForDedup, normalizeTextForDedup, computeDedupKey, computeDedupKeySync, checkDuplicateResource } from './airvault-action-detector';
 
-describe('AirVault Semantic Deduplication', () => {
+// Skipped while AirVault is soft-deleted (AIRVAULT_ENABLED=false); see archive/airvault and ADR-002.
+describe.skip('AirVault Semantic Deduplication', () => {
   describe('URL Normalization', () => {
     it('Scenario 1: should normalize same URL with and without trailing slash', async () => {
       const urlA = 'https://example.com/blog/article/';

@@ -2,13 +2,14 @@
 import { Component, ChangeDetectionStrategy, input, output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TsIconComponent } from '../../icon/ts-icon.component';
+import { TsErrorReportLinkComponent } from '../../feedback/ts-error-report-link.component';
 
 export type ErrorBannerVariant = 'error' | 'warning' | 'info';
 
 @Component({
   selector: 'ts-error-banner',
   standalone: true,
-  imports: [CommonModule, TsIconComponent],
+  imports: [CommonModule, TsIconComponent, TsErrorReportLinkComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div
@@ -29,6 +30,9 @@ export type ErrorBannerVariant = 'error' | 'warning' | 'info';
           <strong class="ts-banner-title">{{ title() }}</strong>
         }
         <span class="ts-banner-msg">{{ message() }}</span>
+        @if (variant() === 'error' && showErrorReport()) {
+          <ts-error-report-link [errorCode]="errorCode()" />
+        }
       </div>
       @if (actionLabel()) {
         <button type="button" class="ts-banner-action" (click)="action.emit()">
@@ -154,6 +158,8 @@ export class TsErrorBannerComponent {
   readonly message = input.required<string>();
   readonly dismissible = input<boolean>(true);
   readonly actionLabel = input<string>('');
+  readonly errorCode = input<string>('PROCESSING_FAILED');
+  readonly showErrorReport = input<boolean>(true);
 
   readonly dismiss = output<void>();
   readonly action = output<void>();

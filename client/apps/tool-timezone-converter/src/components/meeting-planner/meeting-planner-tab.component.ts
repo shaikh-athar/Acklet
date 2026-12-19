@@ -17,6 +17,7 @@ import {
   HlmEmptyImports,
   HlmInputImports,
   HlmTooltipImports,
+  ToolI18nService,
   TsIconComponent,
 } from '@acklet/tool-shell';
 import {
@@ -118,15 +119,15 @@ function formatDurationCompact(minutes: number): string {
     <section class="mp-root" aria-labelledby="mp-heading">
       <div class="mp-header">
         <div class="mp-header-text">
-          <h3 id="mp-heading" class="mp-title">Meeting Planner</h3>
+          <h3 id="mp-heading" class="mp-title">{{ t('timezone.tabs.meetingPlanner', 'Meeting Planner') }}</h3>
           <p class="mp-hint">
-            Set working hours for each zone to highlight overlapping meeting times.
+            {{ t('timezone.planner.hint', 'Set working hours for each zone to highlight overlapping meeting times.') }}
           </p>
         </div>
 
         <div class="mp-controls">
           <label class="mp-inline-field" for="mp-date-input">
-            <span class="mp-inline-label">Date</span>
+            <span class="mp-inline-label">{{ t('timezone.common.date', 'Date') }}</span>
             <input
               id="mp-date-input"
               type="date"
@@ -134,19 +135,19 @@ function formatDurationCompact(minutes: number): string {
               class="mp-date-input"
               [ngModel]="meetingDate()"
               (ngModelChange)="dateChange.emit($event)"
-              aria-label="Meeting date"
+              [attr.aria-label]="t('timezone.planner.meetingDateAria', 'Meeting date')"
             />
           </label>
 
           @if (participants().length > 0) {
             <div class="mp-inline-field mp-zone-select-field">
-              <span id="mp-timeline-zone-label" class="mp-inline-label">Timeline zone</span>
+              <span id="mp-timeline-zone-label" class="mp-inline-label">{{ t('timezone.planner.timelineZone', 'Timeline zone') }}</span>
               <div class="mp-timeline-dropdown-wrap">
                 <app-dropdown
                   [options]="baseZoneDropdownOptions()"
                   [selectedValue]="baseZone()"
                   leadingIcon="globe"
-                  ariaLabel="Timeline reference time zone"
+                  [ariaLabel]="t('timezone.planner.timelineZoneAria', 'Timeline reference time zone')"
                   ariaLabelledBy="mp-timeline-zone-label"
                   (valueSelected)="baseZoneChange.emit($event)"
                 />
@@ -156,13 +157,13 @@ function formatDurationCompact(minutes: number): string {
 
           <app-zone-picker
             mode="add"
-            buttonLabel="Add zone"
+            [buttonLabel]="t('timezone.common.addZone', 'Add zone')"
             align="right"
             [excludedZoneIds]="excludedZones()"
             [format]="format()"
             [nowMs]="nowMs()"
-            ariaLabel="Add participant time zone"
-            tooltip="Add a participant time zone"
+            [ariaLabel]="t('timezone.planner.addZoneAria', 'Add participant time zone')"
+            [tooltip]="t('timezone.planner.addZoneTooltip', 'Add a participant time zone')"
             (zoneSelected)="addParticipant.emit($event)"
           />
         </div>
@@ -174,8 +175,8 @@ function formatDurationCompact(minutes: number): string {
             <div hlmEmptyMedia variant="icon">
               <ts-icon name="calendar" [size]="22" />
             </div>
-            <h4 hlmEmptyTitle>No zones in planner</h4>
-            <p hlmEmptyDescription>Add at least two time zones to compare working hours.</p>
+            <h4 hlmEmptyTitle>{{ t('timezone.planner.emptyTitle', 'No zones in planner') }}</h4>
+            <p hlmEmptyDescription>{{ t('timezone.planner.emptyDesc', 'Add at least two time zones to compare working hours.') }}</p>
           </div>
           <div hlmEmptyContent>
             <button
@@ -186,7 +187,7 @@ function formatDurationCompact(minutes: number): string {
               (click)="addDefaultSet.emit()"
             >
               <ts-icon name="plus" [size]="15" />
-              <span>Load sample team (NY, London, Berlin)</span>
+              <span>{{ t('timezone.planner.loadSampleTeam', 'Load sample team (NY, London, Berlin)') }}</span>
             </button>
           </div>
         </div>
@@ -211,12 +212,12 @@ function formatDurationCompact(minutes: number): string {
                 <div class="mp-p-controls">
                   <div class="mp-p-hours">
                     <div class="mp-hour-field">
-                      <span [id]="'mp-start-lbl-' + $index" class="mp-hour-label">Start</span>
+                      <span [id]="'mp-start-lbl-' + $index" class="mp-hour-label">{{ t('timezone.planner.start', 'Start') }}</span>
                       <app-dropdown
                         [options]="startHourDropdownOptions()"
                         [selectedValue]="'' + p.startHour"
                         leadingIcon="clock"
-                        [ariaLabel]="cityOf(p.zoneId) + ' start hour'"
+                        [ariaLabel]="t('timezone.planner.startHourAria', '{city} start hour', { city: cityOf(p.zoneId) })"
                         [ariaLabelledBy]="'mp-start-lbl-' + $index"
                         [minPanelWidth]="156"
                         (valueSelected)="updateHours.emit({ zoneId: p.zoneId, startHour: +$event, endHour: p.endHour })"
@@ -224,12 +225,12 @@ function formatDurationCompact(minutes: number): string {
                     </div>
 
                     <div class="mp-hour-field">
-                      <span [id]="'mp-end-lbl-' + $index" class="mp-hour-label">End</span>
+                      <span [id]="'mp-end-lbl-' + $index" class="mp-hour-label">{{ t('timezone.planner.end', 'End') }}</span>
                       <app-dropdown
                         [options]="endHourDropdownOptions()"
                         [selectedValue]="'' + p.endHour"
                         leadingIcon="clock"
-                        [ariaLabel]="cityOf(p.zoneId) + ' end hour'"
+                        [ariaLabel]="t('timezone.planner.endHourAria', '{city} end hour', { city: cityOf(p.zoneId) })"
                         [ariaLabelledBy]="'mp-end-lbl-' + $index"
                         [minPanelWidth]="176"
                         (valueSelected)="updateHours.emit({ zoneId: p.zoneId, startHour: p.startHour, endHour: +$event })"
@@ -240,8 +241,8 @@ function formatDurationCompact(minutes: number): string {
                   <button
                     type="button"
                     class="mp-remove-btn"
-                    [hlmTooltip]="'Remove ' + cityOf(p.zoneId)"
-                    [attr.aria-label]="'Remove ' + cityOf(p.zoneId)"
+                    [hlmTooltip]="t('timezone.common.removeCity', 'Remove {city}', { city: cityOf(p.zoneId) })"
+                    [attr.aria-label]="t('timezone.common.removeCity', 'Remove {city}', { city: cityOf(p.zoneId) })"
                     (click)="removeParticipant.emit(p.zoneId)"
                   >
                     <ts-icon name="trash-2" [size]="15" />
@@ -256,23 +257,23 @@ function formatDurationCompact(minutes: number): string {
           <div hlmAlert variant="info" class="mp-alert">
             <ts-icon name="alert-circle" [size]="16" />
             <div>
-              <h5 hlmAlertTitle>Add one more zone</h5>
-              <p hlmAlertDescription>Select at least two zones to find overlapping meeting times.</p>
+              <h5 hlmAlertTitle>{{ t('timezone.planner.needMoreTitle', 'Add one more zone') }}</h5>
+              <p hlmAlertDescription>{{ t('timezone.planner.needMoreDesc', 'Select at least two zones to find overlapping meeting times.') }}</p>
             </div>
           </div>
         } @else if (!plan().valid) {
           <div hlmAlert variant="destructive" class="mp-alert">
             <ts-icon name="alert-circle" [size]="16" />
             <div>
-              <h5 hlmAlertTitle>Invalid meeting date</h5>
-              <p hlmAlertDescription>{{ plan().error }}</p>
+              <h5 hlmAlertTitle>{{ t('timezone.planner.invalidDateTitle', 'Invalid meeting date') }}</h5>
+              <p hlmAlertDescription>{{ plan().errorKey && i18n ? i18n.t(plan().errorKey!, plan().errorParams) : plan().error }}</p>
             </div>
           </div>
         } @else {
           <!-- 24-Hour Timeline Visualization Card (Always Visible When Valid) -->
           <div class="mp-card mp-timeline-card">
             <div class="mp-timeline-header">
-              <span class="mp-timeline-title">24-hour overlap timeline ({{ cityOf(baseZone()) }})</span>
+              <span class="mp-timeline-title">{{ t('timezone.planner.timelineTitle', '24-hour overlap timeline ({city})', { city: cityOf(baseZone()) }) }}</span>
               <span class="mp-timeline-date-chip">{{ meetingDate() }}</span>
             </div>
 
@@ -289,7 +290,7 @@ function formatDurationCompact(minutes: number): string {
 
                 <!-- Shared 0 to 24 Axis in Timeline Zone -->
                 <div class="mp-tl-axis-row">
-                  <div class="mp-tl-label-spacer">Zone</div>
+                  <div class="mp-tl-label-spacer">{{ t('timezone.planner.zoneLabel', 'Zone') }}</div>
                   <div class="mp-tl-axis-track" aria-hidden="true">
                     @for (tick of timelineTicks(); track tick.hour) {
                       <div class="mp-tl-tick" [style.left.%]="tick.leftPct">
@@ -363,7 +364,7 @@ function formatDurationCompact(minutes: number): string {
                   <!-- Shared Overlap Row with Interactive Overlap Bands -->
                   <div class="mp-tl-row mp-tl-overlap-row">
                     <div class="mp-tl-label-col">
-                      <span class="mp-tl-overlap-title">Overlap</span>
+                      <span class="mp-tl-overlap-title">{{ t('timezone.planner.overlap', 'Overlap') }}</span>
                     </div>
                     <div class="mp-tl-track is-overlap-summary-track">
                       @for (band of overlapBands(); track band.window.id) {
@@ -385,19 +386,19 @@ function formatDurationCompact(minutes: number): string {
             </div>
 
             <!-- Legend Below the Timeline -->
-            <div class="mp-legend" aria-label="Timeline legend">
+            <div class="mp-legend" [attr.aria-label]="t('timezone.planner.legendAria', 'Timeline legend')">
               <span class="mp-legend-item">
                 <span class="mp-swatch is-work" aria-hidden="true"></span>
-                <span>Working hours</span>
+                <span>{{ t('timezone.planner.workingHours', 'Working hours') }}</span>
               </span>
               <span class="mp-legend-item">
                 <span class="mp-swatch is-overlap" aria-hidden="true"></span>
-                <span>Overlap</span>
+                <span>{{ t('timezone.planner.overlap', 'Overlap') }}</span>
               </span>
               @if (currentTimePct() !== null) {
                 <span class="mp-legend-item">
                   <span class="mp-swatch-line" aria-hidden="true"></span>
-                  <span>Current time</span>
+                  <span>{{ t('timezone.planner.currentTime', 'Current time') }}</span>
                 </span>
               }
             </div>
@@ -410,10 +411,10 @@ function formatDurationCompact(minutes: number): string {
                 <div hlmEmptyMedia variant="icon">
                   <ts-icon name="calendar" [size]="22" />
                 </div>
-                <h4 hlmEmptyTitle>No overlap found. Try wider hours or fewer zones.</h4>
+                <h4 hlmEmptyTitle>{{ t('timezone.planner.noOverlapTitle', 'No overlap found. Try wider hours or fewer zones.') }}</h4>
                 @if (plan().bestPartialWindow; as partial) {
                   <p hlmEmptyDescription>
-                    Best partial match: {{ partial.availableCount }} of {{ partial.totalCount }} zones available from {{ partial.baseTimeRange }} ({{ cityOf(baseZone()) }}).
+                    {{ t('timezone.planner.bestPartial', 'Best partial match: {available} of {total} zones available from {range} ({city}).', { available: partial.availableCount, total: partial.totalCount, range: partial.baseTimeRange, city: cityOf(baseZone()) }) }}
                   </p>
                 }
               </div>
@@ -422,7 +423,7 @@ function formatDurationCompact(minutes: number): string {
             <!-- All Free Overlap Slots Listed as Rows -->
             <div class="mp-card mp-slots-card">
               <div class="mp-slots-header">
-                <h4 class="mp-slots-title">Available overlap slots</h4>
+                <h4 class="mp-slots-title">{{ t('timezone.planner.availableSlots', 'Available overlap slots') }}</h4>
                 <app-tz-badge [label]="'' + plan().windows.length" variant="neutral" />
               </div>
 
@@ -432,9 +433,9 @@ function formatDurationCompact(minutes: number): string {
                     <div class="mp-slot-main">
                       <div class="mp-slot-time-line">
                         <span class="mp-slot-range">{{ row.startLabel }} – {{ row.endLabel }}</span>
-                        <app-tz-badge [label]="row.window.durationLabel" variant="neutral" />
+                        <app-tz-badge [label]="formatDur(row.window.durationMinutes, row.window.durationLabel)" variant="neutral" />
                         @if (longestWindow()?.id === row.window.id) {
-                          <app-tz-badge label="Longest" variant="accent" />
+                          <app-tz-badge [label]="t('timezone.planner.longest', 'Longest')" variant="accent" />
                         }
                       </div>
                       <div class="mp-slot-zones-inline">
@@ -453,12 +454,12 @@ function formatDurationCompact(minutes: number): string {
                         hlmBtn
                         variant="outline"
                         size="sm"
-                        [hlmTooltip]="'Export slot as .ics calendar file'"
-                        [attr.aria-label]="'Export slot ' + row.window.baseTimeRange + ' as .ics'"
+                        [hlmTooltip]="t('timezone.planner.exportIcsTooltip', 'Export slot as .ics calendar file')"
+                        [attr.aria-label]="t('timezone.planner.exportIcsAria', 'Export slot {range} as .ics', { range: row.window.baseTimeRange })"
                         (click)="exportIcs(row.window)"
                       >
                         <ts-icon name="download" [size]="14" />
-                        <span>Export .ics</span>
+                        <span>{{ t('timezone.planner.exportIcs', 'Export .ics') }}</span>
                       </button>
 
                       <button
@@ -466,12 +467,12 @@ function formatDurationCompact(minutes: number): string {
                         hlmBtn
                         variant="outline"
                         size="sm"
-                        [hlmTooltip]="'Copy slot times'"
-                        [attr.aria-label]="'Copy slot ' + row.window.baseTimeRange"
+                        [hlmTooltip]="t('timezone.planner.copySlotTooltip', 'Copy slot times')"
+                        [attr.aria-label]="t('timezone.planner.copySlotAria', 'Copy slot {range}', { range: row.window.baseTimeRange })"
                         (click)="copyWindow(row.window)"
                       >
                         <ts-icon [name]="copiedWindowId() === row.window.id ? 'check' : 'copy'" [size]="14" />
-                        <span>{{ copiedWindowId() === row.window.id ? 'Copied' : 'Copy' }}</span>
+                        <span>{{ copiedWindowId() === row.window.id ? t('timezone.common.copied', 'Copied') : t('timezone.common.copy', 'Copy') }}</span>
                       </button>
                     </div>
                   </div>
@@ -481,16 +482,16 @@ function formatDurationCompact(minutes: number): string {
 
             <!-- Best Overlap Card (Longest Slot Only) -->
             @if (longestWindow(); as best) {
-              <div class="mp-card mp-best-card" role="region" aria-label="Best overlapping meeting slot">
+              <div class="mp-card mp-best-card" role="region" [attr.aria-label]="t('timezone.planner.bestOverlapRegionAria', 'Best overlapping meeting slot')">
                 <div class="mp-best-top">
                   <div class="mp-best-heading">
                     <app-tz-badge
-                      label="Best overlap"
+                      [label]="t('timezone.planner.bestOverlap', 'Best overlap')"
                       variant="accent"
                       icon="sparkles"
                     />
                     <span class="mp-best-time">{{ best.baseTimeRange }}</span>
-                    <span class="mp-best-duration">{{ best.durationLabel }} · {{ cityOf(baseZone()) }}</span>
+                    <span class="mp-best-duration">{{ formatDur(best.durationMinutes, best.durationLabel) }} · {{ cityOf(baseZone()) }}</span>
                   </div>
 
                   <div class="mp-best-actions">
@@ -499,12 +500,12 @@ function formatDurationCompact(minutes: number): string {
                       hlmBtn
                       variant="outline"
                       size="sm"
-                      [hlmTooltip]="'Export this meeting slot as an .ics calendar file'"
-                      [attr.aria-label]="'Export best meeting slot as .ics calendar file'"
+                      [hlmTooltip]="t('timezone.planner.exportBestTooltip', 'Export this meeting slot as an .ics calendar file')"
+                      [attr.aria-label]="t('timezone.planner.exportBestAria', 'Export best meeting slot as .ics calendar file')"
                       (click)="exportIcs(best)"
                     >
                       <ts-icon name="download" [size]="14" />
-                      <span>Export .ics</span>
+                      <span>{{ t('timezone.planner.exportIcs', 'Export .ics') }}</span>
                     </button>
 
                     <button
@@ -512,11 +513,11 @@ function formatDurationCompact(minutes: number): string {
                       hlmBtn
                       variant="outline"
                       size="sm"
-                      [hlmTooltip]="'Copy best meeting slot summary'"
+                      [hlmTooltip]="t('timezone.planner.copyBestTooltip', 'Copy best meeting slot summary')"
                       (click)="copyWindow(best)"
                     >
                       <ts-icon [name]="copiedWindowId() === best.id ? 'check' : 'copy'" [size]="14" />
-                      <span>{{ copiedWindowId() === best.id ? 'Copied' : 'Copy' }}</span>
+                      <span>{{ copiedWindowId() === best.id ? t('timezone.common.copied', 'Copied') : t('timezone.common.copy', 'Copy') }}</span>
                     </button>
                   </div>
                 </div>
@@ -536,8 +537,8 @@ function formatDurationCompact(minutes: number): string {
                       <div class="mp-bz-footer">
                         <span class="mp-bz-offset">{{ detail.offsetLabel }}</span>
                         <app-tz-badge
-                          [label]="detail.dayDeltaLabel"
-                          [variant]="detail.dayDeltaLabel === 'Same day' ? 'neutral' : 'shifted'"
+                          [label]="formatDayDelta(detail.dayDelta ?? 0, detail.dayDeltaLabel)"
+                          [variant]="(detail.dayDelta ?? 0) === 0 ? 'neutral' : 'shifted'"
                         />
                       </div>
                     </div>
@@ -1305,6 +1306,32 @@ function formatDurationCompact(minutes: number): string {
 })
 export class MeetingPlannerTabComponent {
   private readonly platformId = inject(PLATFORM_ID);
+  readonly i18n = inject(ToolI18nService, { optional: true });
+
+  t(key: string, fallback: string, params?: Record<string, string | number>): string {
+    if (this.i18n) return this.i18n.t(key, params);
+    if (!params) return fallback;
+    return fallback.replace(/\{(\w+)\}/g, (_m, k) => String(params[k] ?? ''));
+  }
+
+  formatDur(minutes: number, fallback: string): string {
+    if (!this.i18n) return fallback;
+    const hrs = Math.floor(minutes / 60);
+    const mins = minutes % 60;
+    if (hrs > 0 && mins > 0) return this.i18n.t('timezone.common.durHm', { hours: hrs, mins });
+    if (hrs > 0) return this.i18n.t('timezone.common.durH', { hours: hrs });
+    return this.i18n.t('timezone.common.durM', { mins });
+  }
+
+  formatDayDelta(delta: number, fallback: string): string {
+    if (!this.i18n) return fallback;
+    if (delta === 0) return this.i18n.t('timezone.convert.sameDay');
+    if (delta === 1) return this.i18n.t('timezone.convert.nextDay');
+    if (delta === -1) return this.i18n.t('timezone.convert.prevDay');
+    return delta > 0
+      ? this.i18n.t('timezone.convert.daysPlus', { count: delta })
+      : this.i18n.t('timezone.convert.daysMinus', { count: Math.abs(delta) });
+  }
 
   readonly participants = input.required<MeetingParticipantConfig[]>();
   readonly baseZone = input.required<string>();
@@ -1338,17 +1365,24 @@ export class MeetingPlannerTabComponent {
 
   readonly startHourDropdownOptions = computed<DropdownOption[]>(() => {
     const fmt = this.format();
+    const intlLocale = this.i18n?.intlLocale() ?? 'en-US';
     return this.startHourOptions.map((h) => ({
       value: String(h),
-      label: formatHourOption(h, fmt),
+      label: formatHourOption(h, fmt, intlLocale),
     }));
   });
 
   readonly endHourDropdownOptions = computed<DropdownOption[]>(() => {
     const fmt = this.format();
+    const intlLocale = this.i18n?.intlLocale() ?? 'en-US';
     return this.endHourOptions.map((h) => ({
       value: String(h),
-      label: h === 24 ? (fmt === '24h' ? '24:00' : '12:00 AM (+1d)') : formatHourOption(h, fmt),
+      label:
+        h === 24
+          ? (fmt === '24h'
+              ? '24:00'
+              : `${formatHourOption(0, fmt, intlLocale)} (+1d)`)
+          : formatHourOption(h, fmt, intlLocale),
     }));
   });
 
@@ -1357,7 +1391,8 @@ export class MeetingPlannerTabComponent {
       this.meetingDate(),
       this.baseZone(),
       this.participants(),
-      this.format()
+      this.format(),
+      this.i18n?.intlLocale() ?? 'en-US'
     );
   });
 
@@ -1452,12 +1487,12 @@ export class MeetingPlannerTabComponent {
         const leftPct = ((seg.visStart - dayStartMs) / totalMs) * 100;
         const widthPct = ((seg.visEnd - seg.visStart) / totalMs) * 100;
         const anchorPct = Math.max(10, Math.min(90, leftPct + widthPct / 2));
-        const localStartLabel = formatTimeDisplay(seg.sMs, p.zoneId, fmt);
-        const localEndLabel = formatTimeDisplay(seg.eMs, p.zoneId, fmt);
-        const baseStartLabel = formatTimeDisplay(seg.visStart, base, fmt);
-        const baseEndLabel = formatTimeDisplay(seg.visEnd, base, fmt);
+        const localStartLabel = formatTimeDisplay(seg.sMs, p.zoneId, fmt, this.i18n?.intlLocale() ?? 'en-US');
+        const localEndLabel = formatTimeDisplay(seg.eMs, p.zoneId, fmt, this.i18n?.intlLocale() ?? 'en-US');
+        const baseStartLabel = formatTimeDisplay(seg.visStart, base, fmt, this.i18n?.intlLocale() ?? 'en-US');
+        const baseEndLabel = formatTimeDisplay(seg.visEnd, base, fmt, this.i18n?.intlLocale() ?? 'en-US');
         const fullDurMins = Math.round((seg.eMs - seg.sMs) / 60_000);
-        const durationLabel = formatDurationCompact(fullDurMins);
+        const durationLabel = this.formatDur(fullDurMins, formatDurationCompact(fullDurMins));
         const tooltipText = `${city} (${abbr}): ${localStartLabel} – ${localEndLabel} (${durationLabel})`;
         return {
           leftPct,
@@ -1493,8 +1528,9 @@ export class MeetingPlannerTabComponent {
       const leftPct = ((visStart - dayStartMs) / totalMs) * 100;
       const widthPct = ((visEnd - visStart) / totalMs) * 100;
       const anchorPct = Math.max(10, Math.min(90, leftPct + widthPct / 2));
-      const startLabel = formatTimeDisplay(win.startMs, base, fmt);
-      const endLabel = formatTimeDisplay(win.endMs, base, fmt);
+      const startLabel = formatTimeDisplay(win.startMs, base, fmt, this.i18n?.intlLocale() ?? 'en-US');
+      const endLabel = formatTimeDisplay(win.endMs, base, fmt, this.i18n?.intlLocale() ?? 'en-US');
+      const durText = this.formatDur(win.durationMinutes, win.durationLabel);
       return {
         window: win,
         leftPct,
@@ -1502,7 +1538,12 @@ export class MeetingPlannerTabComponent {
         anchorPct,
         startLabel,
         endLabel,
-        tooltipText: `Overlap (${baseCity}): ${startLabel} – ${endLabel} (${win.durationLabel})`,
+        tooltipText: this.t('timezone.planner.overlapTip', 'Overlap ({city}): {start} – {end} ({duration})', {
+          city: baseCity,
+          start: startLabel,
+          end: endLabel,
+          duration: durText,
+        }),
       };
     });
   });
@@ -1510,10 +1551,11 @@ export class MeetingPlannerTabComponent {
   readonly overlapSlotRows = computed(() => {
     const fmt = this.format();
     const base = this.baseZone();
+    const intlLocale = this.i18n?.intlLocale() ?? 'en-US';
     return this.plan().windows.map((win) => ({
       window: win,
-      startLabel: formatTimeDisplay(win.startMs, base, fmt),
-      endLabel: formatTimeDisplay(win.endMs, base, fmt),
+      startLabel: formatTimeDisplay(win.startMs, base, fmt, intlLocale),
+      endLabel: formatTimeDisplay(win.endMs, base, fmt, intlLocale),
     }));
   });
 
@@ -1551,8 +1593,12 @@ export class MeetingPlannerTabComponent {
 
   async copyWindow(win: OverlapWindow): Promise<void> {
     if (!isPlatformBrowser(this.platformId)) return;
+    const dur = this.formatDur(win.durationMinutes, win.durationLabel);
     const lines = [
-      `Meeting Slot (${this.meetingDate()} · ${win.durationLabel})`,
+      this.t('timezone.planner.icsCopyHeader', 'Meeting Slot ({date} · {duration})', {
+        date: this.meetingDate(),
+        duration: dur,
+      }),
       ...win.zoneDetails.map((d) => `${d.city}: ${d.timeRange} (${d.offsetLabel})`),
     ];
     const text = lines.join('\n');
@@ -1569,7 +1615,7 @@ export class MeetingPlannerTabComponent {
 
   exportIcs(win: OverlapWindow): void {
     if (!isPlatformBrowser(this.platformId)) return;
-    const ics = buildIcsCalendarEvent(win);
+    const ics = buildIcsCalendarEvent(win, this.t('timezone.planner.icsTitle', 'Team Meeting (Acklet Time Zone Planner)'));
     const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');

@@ -1,15 +1,18 @@
 <div class="clipboard-container">
+  @if (activeOperation) {
+    <h1 class="sr-only">{{ activeOperation.h1 }}</h1>
+  }
 
   <!-- ═══════════════════════════════════════════════════════════ -->
   <!-- ZONE 1: CLIPBOARD IDENTITY STRIP (Klipit Top Strip)         -->
   <!-- ═══════════════════════════════════════════════════════════ -->
-  <header class="clipboard-identity-strip" role="banner" aria-label="Shared clipboard identity">
+  <header class="clipboard-identity-strip" role="banner" [attr.aria-label]="t('clipboard.aria.sharedIdentity', 'Shared clipboard identity')">
     <div class="identity-main-row">
       <!-- Left: ID Monospace Highlight Box & Live Status -->
       <div class="identity-left-cluster">
         <span class="identity-label-text">
           <span class="hide-mobile-xs">{{ copy.identity.codeLabel }}:</span>
-          <span class="show-mobile-xs">ID:</span>
+          <span class="show-mobile-xs">{{ t('clipboard.identity.mobileIdLabel', 'ID:') }}</span>
         </span>
         
         @if (isEditingCode()) {
@@ -20,7 +23,7 @@
               [(ngModel)]="editingCodeInput" 
               (keyup.enter)="saveCustomCode()" 
               (keyup.escape)="cancelEditCode()"
-              placeholder="e.g. project-x"
+              [placeholder]="t('clipboard.identity.editPlaceholder', 'e.g. project-x')"
               maxlength="16"
               autofocus
             />
@@ -29,8 +32,8 @@
               class="code-edit-confirm-btn" 
               (click)="saveCustomCode()" 
               [disabled]="isSavingCustomCode()"
-              title="Save custom ID"
-              aria-label="Save custom ID"
+              [title]="t('clipboard.identity.saveCustomId', 'Save custom ID')"
+              [attr.aria-label]="t('clipboard.identity.saveCustomId', 'Save custom ID')"
             >
               @if (isSavingCustomCode()) {
                 <span class="spinner-circle-xs" aria-hidden="true"></span>
@@ -42,8 +45,8 @@
               type="button" 
               class="code-edit-cancel-btn" 
               (click)="cancelEditCode()" 
-              title="Cancel"
-              aria-label="Cancel"
+              [title]="t('clipboard.actions.cancel', 'Cancel')"
+              [attr.aria-label]="t('clipboard.actions.cancel', 'Cancel')"
             >
               <ts-icon name="x" [size]="14" />
             </button>
@@ -53,12 +56,12 @@
             class="identity-code-box" 
             [class.is-copied]="copiedCode()"
             role="group" 
-            [attr.aria-label]="'Clipboard ID: ' + (shareCode() || 'generating')"
+            [attr.aria-label]="t('clipboard.identity.clipboardIdAria', 'Clipboard ID: {id}', { id: shareCode() || t('clipboard.identity.generating', 'generating') })"
           >
             <span 
               class="identity-code-mono" 
               (click)="copyShareId()" 
-              title="Click to copy ID"
+              [title]="t('clipboard.identity.clickToCopyId', 'Click to copy ID')"
               tabindex="0"
               role="button"
             >
@@ -68,8 +71,8 @@
               type="button" 
               class="code-box-action-icon" 
               (click)="copyShareId()" 
-              title="Copy ID"
-              aria-label="Copy ID"
+              [title]="t('clipboard.identity.copyId', 'Copy ID')"
+              [attr.aria-label]="t('clipboard.identity.copyId', 'Copy ID')"
             >
               <ts-icon [name]="copiedCode() ? 'check' : 'copy'" [size]="15" />
             </button>
@@ -77,8 +80,8 @@
               type="button" 
               class="code-box-action-icon code-edit-trigger" 
               (click)="startEditCode()" 
-              title="Edit Clipboard ID (Customize)"
-              aria-label="Edit Clipboard ID"
+              [title]="t('clipboard.identity.editIdTooltip', 'Edit Clipboard ID (Customize)')"
+              [attr.aria-label]="t('clipboard.identity.editIdAria', 'Edit Clipboard ID')"
             >
               <ts-icon name="pencil" [size]="13" />
             </button>
@@ -89,7 +92,7 @@
         }
 
         @if (isProtectedShare() || isPrivateMode()) {
-          <span class="private-mode-chip" title="Private mode active: Not saved in device history">
+          <span class="private-mode-chip" [title]="t('clipboard.identity.privateTooltip', 'Private mode active: Not saved in device history')">
             <ts-icon name="lock" [size]="12" />
             <span>{{ copy.identity.privateChip }}</span>
           </span>
@@ -103,7 +106,7 @@
           class="identity-action-link-btn" 
           [disabled]="isCreatingShare()"
           (click)="confirmCreateNewClipboard()"
-          title="Start a fresh clipboard session"
+          [title]="t('clipboard.identity.newClipboardTooltip', 'Start a fresh clipboard session')"
         >
           @if (isCreatingShare()) {
             <span class="spinner-circle-xs" aria-hidden="true"></span>
@@ -123,10 +126,10 @@
             (click)="showQrModal.set(true)" 
             role="button" 
             tabindex="0"
-            title="Scan this QR code with mobile camera"
-            aria-label="Scan QR code"
+            [title]="t('clipboard.identity.qrThumbnailTitle', 'Scan this QR code with mobile camera')"
+            [attr.aria-label]="t('clipboard.identity.qrThumbnailAria', 'Scan QR code')"
           >
-            <img [src]="qrDataUrl()" alt="QR Code" class="qr-thumbnail-img" />
+            <img [src]="qrDataUrl()" [alt]="t('clipboard.identity.qrAlt', 'QR Code')" class="qr-thumbnail-img" />
             <div class="qr-zoom-hint" aria-hidden="true">
               <ts-icon name="scan-qr-code" [size]="14" />
             </div>
@@ -139,8 +142,8 @@
           class="icon-action-btn show-below-640" 
           [disabled]="isCreatingShare()"
           (click)="confirmCreateNewClipboard()" 
-          title="New clipboard"
-          aria-label="New clipboard"
+          [title]="copy.identity.newClipboard"
+          [attr.aria-label]="copy.identity.newClipboard"
         >
           @if (isCreatingShare()) {
             <span class="spinner-circle-xs" aria-hidden="true"></span>
@@ -154,8 +157,8 @@
           type="button" 
           class="icon-action-btn show-below-640" 
           (click)="showQrModal.set(true)" 
-          title="Scan QR Code"
-          aria-label="Show QR Code"
+          [title]="t('clipboard.identity.qrThumbnailAria', 'Scan QR Code')"
+          [attr.aria-label]="t('clipboard.identity.showQrAria', 'Show QR Code')"
         >
           <ts-icon name="qr-code" [size]="18" />
         </button>
@@ -166,20 +169,31 @@
             type="button" 
             class="icon-action-btn" 
             (click)="showMobileJoinPopover.set(!showMobileJoinPopover())" 
-            title="Open another clipboard"
-            aria-label="Open another clipboard"
+            [title]="t('clipboard.identity.openAnotherTooltip', 'Open another clipboard')"
+            [attr.aria-label]="t('clipboard.identity.openAnotherTooltip', 'Open another clipboard')"
           >
             <ts-icon name="log-in" [size]="18" />
           </button>
         </div>
+
+        <!-- Import / Export Manager Button -->
+        <button
+          type="button"
+          class="icon-action-btn"
+          (click)="openClipboardManager('import', 'device', false)"
+          [title]="t('clipboard.identity.importExportTooltip', 'Import & Export Clipboard')"
+          [attr.aria-label]="t('clipboard.identity.importExportAria', 'Import and Export Clipboard')"
+        >
+          <ts-icon name="upload" [size]="18" />
+        </button>
 
         <!-- Settings & History Buttons -->
         <button 
           type="button" 
           class="icon-action-btn" 
           (click)="showSettingsModal.set(true)" 
-          title="Settings"
-          aria-label="Settings"
+          [title]="copy.identity.settings"
+          [attr.aria-label]="copy.identity.settings"
         >
           <ts-icon name="settings-2" [size]="18" />
         </button>
@@ -188,8 +202,8 @@
           type="button" 
           class="icon-action-btn" 
           (click)="openRecentClipboardsDrawer()" 
-          title="Recent clipboards"
-          aria-label="Recent clipboards"
+          [title]="t('clipboard.identity.recentTooltip', 'Recent clipboards')"
+          [attr.aria-label]="t('clipboard.identity.recentTooltip', 'Recent clipboards')"
         >
           <ts-icon name="clock" [size]="18" />
         </button>
@@ -236,7 +250,7 @@
   <!-- ZONE 2: TAB BAR & QUICK JOIN ROW                           -->
   <!-- ═══════════════════════════════════════════════════════════ -->
   <div class="clipboard-tab-row">
-    <nav class="clipboard-main-tab-bar" role="tablist" aria-label="Clipboard sections">
+    <nav class="clipboard-main-tab-bar" role="tablist" [attr.aria-label]="t('clipboard.aria.sections', 'Clipboard sections')">
       <button 
         type="button" 
         role="tab" 
@@ -281,15 +295,15 @@
           maxlength="24"
           autocomplete="off"
           spellcheck="false"
-          aria-label="Enter clipboard code to join"
+          [attr.aria-label]="t('clipboard.identity.joinAria', 'Enter clipboard code to join')"
         />
         @if (joinCodeInput.trim()) {
           <button 
             type="button" 
             class="join-clear-btn" 
             (click)="joinCodeInput = ''; joinError.set(null); pendingJoinNewCode.set(null)"
-            title="Clear"
-            aria-label="Clear input"
+            [title]="t('clipboard.actions.clear', 'Clear')"
+            [attr.aria-label]="t('clipboard.identity.clearJoinAria', 'Clear input')"
           >
             <ts-icon name="x" [size]="12" />
           </button>
@@ -300,7 +314,7 @@
           data-variant="primary"
           [disabled]="isJoining()" 
           (click)="joinClipboard()"
-          title="Open clipboard"
+          [title]="t('clipboard.identity.openClipboardTooltip', 'Open clipboard')"
         >
           @if (isJoining()) {
             <span class="spinner-circle-xs" aria-hidden="true"></span>
@@ -331,9 +345,9 @@
           <div class="switching-info-box">
             <div class="switching-title-row">
               <span class="spinner-circle-xs" aria-hidden="true"></span>
-              <h3 class="switching-title">Connecting to Clipboard</h3>
+              <h3 class="switching-title">{{ t('clipboard.switching.title', 'Connecting to Clipboard') }}</h3>
             </div>
-            <p class="switching-desc">Opening clipboard <code class="switching-code-badge">{{ switchingCode() }}</code>...</p>
+            <p class="switching-desc">{{ t('clipboard.switching.openingPrefix', 'Opening clipboard') }} <code class="switching-code-badge">{{ switchingCode() }}</code>...</p>
           </div>
         </div>
       </div>
@@ -347,7 +361,7 @@
         class="tab-content-pane text-pane-layout" 
         [class.slide-from-left]="tabDirection() === 'left'"
         [class.slide-from-right]="tabDirection() === 'right'"
-        aria-label="Text & Links Editor"
+        [attr.aria-label]="t('clipboard.aria.textEditor', 'Text & Links Editor')"
       >
         
         <!-- Local Draft Recovery Banner -->
@@ -420,7 +434,7 @@
 
           <!-- Floating Glassmorphism Formatting Toolbar (Bottom-Right of Editor Canvas) -->
           @if (!isAnyModalOpen()) {
-            <div class="editor-formatting-toolbar" (mousedown)="$event.preventDefault()" role="toolbar" aria-label="Formatting tools">
+            <div class="editor-formatting-toolbar" (mousedown)="$event.preventDefault()" role="toolbar" [attr.aria-label]="t('clipboard.aria.formattingTools', 'Formatting tools')">
             <!-- Text Formatting Group (Bold, Italic, Underline) -->
             <div class="toolbar-btn-group">
               <!-- 1. Bold -->
@@ -428,8 +442,8 @@
                 type="button" 
                 class="toolbar-glass-btn" 
                 (click)="applyFormatting('bold')" 
-                title="Bold (Ctrl+B / Cmd+B)" 
-                aria-label="Bold"
+                [title]="t('clipboard.editor.boldTooltip', 'Bold (Ctrl+B / Cmd+B)')"
+                [attr.aria-label]="t('clipboard.editor.bold', 'Bold')"
               >
                 <ts-icon name="bold" [size]="15" />
               </button>
@@ -439,8 +453,8 @@
                 type="button" 
                 class="toolbar-glass-btn" 
                 (click)="applyFormatting('italic')" 
-                title="Italic (Ctrl+I / Cmd+I)" 
-                aria-label="Italic"
+                [title]="t('clipboard.editor.italicTooltip', 'Italic (Ctrl+I / Cmd+I)')"
+                [attr.aria-label]="t('clipboard.editor.italic', 'Italic')"
               >
                 <ts-icon name="italic" [size]="15" />
               </button>
@@ -450,8 +464,8 @@
                 type="button" 
                 class="toolbar-glass-btn" 
                 (click)="applyFormatting('underline')" 
-                title="Underline (Ctrl+U / Cmd+U)" 
-                aria-label="Underline"
+                [title]="t('clipboard.editor.underlineTooltip', 'Underline (Ctrl+U / Cmd+U)')"
+                [attr.aria-label]="t('clipboard.editor.underline', 'Underline')"
               >
                 <ts-icon name="underline" [size]="15" />
               </button>
@@ -467,8 +481,8 @@
                 class="toolbar-glass-btn" 
                 [class.is-active]="showColorPicker()"
                 (click)="showColorPicker.set(!showColorPicker()); showFormattingMore.set(false)" 
-                title="Text Color & Highlights" 
-                aria-label="Text Color"
+                [title]="t('clipboard.editor.textColorTooltip', 'Text Color & Highlights')"
+                [attr.aria-label]="t('clipboard.editor.textColor', 'Text Color')"
               >
                 <ts-icon name="palette" [size]="15" />
               </button>
@@ -476,25 +490,25 @@
               @if (showColorPicker()) {
                 <div class="formatting-backdrop" (click)="showColorPicker.set(false)"></div>
                 <div class="toolbar-glass-popover color-picker-popover" (mousedown)="$event.preventDefault(); $event.stopPropagation()">
-                  <div class="color-palette-title">Text Color</div>
+                  <div class="color-palette-title">{{ t('clipboard.editor.textColor', 'Text Color') }}</div>
                   <div class="color-swatches-grid">
-                    <button type="button" class="color-swatch-dot" style="background: #0d9488;" (mousedown)="$event.preventDefault()" (click)="applyFormatting('color', '#0d9488')" title="Teal"></button>
-                    <button type="button" class="color-swatch-dot" style="background: #3b82f6;" (mousedown)="$event.preventDefault()" (click)="applyFormatting('color', '#3b82f6')" title="Blue"></button>
-                    <button type="button" class="color-swatch-dot" style="background: #8b5cf6;" (mousedown)="$event.preventDefault()" (click)="applyFormatting('color', '#8b5cf6')" title="Purple"></button>
-                    <button type="button" class="color-swatch-dot" style="background: #ec4899;" (mousedown)="$event.preventDefault()" (click)="applyFormatting('color', '#ec4899')" title="Pink"></button>
-                    <button type="button" class="color-swatch-dot" style="background: #ef4444;" (mousedown)="$event.preventDefault()" (click)="applyFormatting('color', '#ef4444')" title="Red"></button>
-                    <button type="button" class="color-swatch-dot" style="background: #f59e0b;" (mousedown)="$event.preventDefault()" (click)="applyFormatting('color', '#f59e0b')" title="Amber"></button>
-                    <button type="button" class="color-swatch-dot" style="background: #10b981;" (mousedown)="$event.preventDefault()" (click)="applyFormatting('color', '#10b981')" title="Emerald"></button>
-                    <button type="button" class="color-swatch-dot" style="background: #64748b;" (mousedown)="$event.preventDefault()" (click)="applyFormatting('color', '#64748b')" title="Slate"></button>
+                    <button type="button" class="color-swatch-dot" style="background: #0d9488;" (mousedown)="$event.preventDefault()" (click)="applyFormatting('color', '#0d9488')" [title]="t('clipboard.editor.colors.teal', 'Teal')"></button>
+                    <button type="button" class="color-swatch-dot" style="background: #3b82f6;" (mousedown)="$event.preventDefault()" (click)="applyFormatting('color', '#3b82f6')" [title]="t('clipboard.editor.colors.blue', 'Blue')"></button>
+                    <button type="button" class="color-swatch-dot" style="background: #8b5cf6;" (mousedown)="$event.preventDefault()" (click)="applyFormatting('color', '#8b5cf6')" [title]="t('clipboard.editor.colors.purple', 'Purple')"></button>
+                    <button type="button" class="color-swatch-dot" style="background: #ec4899;" (mousedown)="$event.preventDefault()" (click)="applyFormatting('color', '#ec4899')" [title]="t('clipboard.editor.colors.pink', 'Pink')"></button>
+                    <button type="button" class="color-swatch-dot" style="background: #ef4444;" (mousedown)="$event.preventDefault()" (click)="applyFormatting('color', '#ef4444')" [title]="t('clipboard.editor.colors.red', 'Red')"></button>
+                    <button type="button" class="color-swatch-dot" style="background: #f59e0b;" (mousedown)="$event.preventDefault()" (click)="applyFormatting('color', '#f59e0b')" [title]="t('clipboard.editor.colors.amber', 'Amber')"></button>
+                    <button type="button" class="color-swatch-dot" style="background: #10b981;" (mousedown)="$event.preventDefault()" (click)="applyFormatting('color', '#10b981')" [title]="t('clipboard.editor.colors.emerald', 'Emerald')"></button>
+                    <button type="button" class="color-swatch-dot" style="background: #64748b;" (mousedown)="$event.preventDefault()" (click)="applyFormatting('color', '#64748b')" [title]="t('clipboard.editor.colors.slate', 'Slate')"></button>
                   </div>
-                  <div class="color-palette-title" style="margin-top: 8px;">Highlight</div>
+                  <div class="color-palette-title" style="margin-top: 8px;">{{ t('clipboard.editor.highlight', 'Highlight') }}</div>
                   <div class="color-swatches-grid">
-                    <button type="button" class="color-swatch-dot" style="background: #fef08a;" (mousedown)="$event.preventDefault()" (click)="applyFormatting('hiliteColor', '#fef08a')" title="Yellow Highlight"></button>
-                    <button type="button" class="color-swatch-dot" style="background: #bbf7d0;" (mousedown)="$event.preventDefault()" (click)="applyFormatting('hiliteColor', '#bbf7d0')" title="Green Highlight"></button>
-                    <button type="button" class="color-swatch-dot" style="background: #bae6fd;" (mousedown)="$event.preventDefault()" (click)="applyFormatting('hiliteColor', '#bae6fd')" title="Blue Highlight"></button>
-                    <button type="button" class="color-swatch-dot" style="background: #fbcfe8;" (mousedown)="$event.preventDefault()" (click)="applyFormatting('hiliteColor', '#fbcfe8')" title="Pink Highlight"></button>
-                    <button type="button" class="color-swatch-dot" style="background: #fed7aa;" (mousedown)="$event.preventDefault()" (click)="applyFormatting('hiliteColor', '#fed7aa')" title="Orange Highlight"></button>
-                    <button type="button" class="color-swatch-dot" style="background: #e2e8f0;" (mousedown)="$event.preventDefault()" (click)="applyFormatting('hiliteColor', '#e2e8f0')" title="Gray Highlight"></button>
+                    <button type="button" class="color-swatch-dot" style="background: #fef08a;" (mousedown)="$event.preventDefault()" (click)="applyFormatting('hiliteColor', '#fef08a')" [title]="t('clipboard.editor.highlights.yellow', 'Yellow Highlight')"></button>
+                    <button type="button" class="color-swatch-dot" style="background: #bbf7d0;" (mousedown)="$event.preventDefault()" (click)="applyFormatting('hiliteColor', '#bbf7d0')" [title]="t('clipboard.editor.highlights.green', 'Green Highlight')"></button>
+                    <button type="button" class="color-swatch-dot" style="background: #bae6fd;" (mousedown)="$event.preventDefault()" (click)="applyFormatting('hiliteColor', '#bae6fd')" [title]="t('clipboard.editor.highlights.blue', 'Blue Highlight')"></button>
+                    <button type="button" class="color-swatch-dot" style="background: #fbcfe8;" (mousedown)="$event.preventDefault()" (click)="applyFormatting('hiliteColor', '#fbcfe8')" [title]="t('clipboard.editor.highlights.pink', 'Pink Highlight')"></button>
+                    <button type="button" class="color-swatch-dot" style="background: #fed7aa;" (mousedown)="$event.preventDefault()" (click)="applyFormatting('hiliteColor', '#fed7aa')" [title]="t('clipboard.editor.highlights.orange', 'Orange Highlight')"></button>
+                    <button type="button" class="color-swatch-dot" style="background: #e2e8f0;" (mousedown)="$event.preventDefault()" (click)="applyFormatting('hiliteColor', '#e2e8f0')" [title]="t('clipboard.editor.highlights.gray', 'Gray Highlight')"></button>
                   </div>
                 </div>
               }
@@ -510,8 +524,8 @@
                 class="toolbar-glass-btn" 
                 [class.is-active]="showFormattingMore()"
                 (click)="showFormattingMore.set(!showFormattingMore()); showColorPicker.set(false)" 
-                title="More formatting options" 
-                aria-label="More formatting options"
+                [title]="t('clipboard.editor.moreOptions', 'More formatting options')"
+                [attr.aria-label]="t('clipboard.editor.moreOptions', 'More formatting options')"
               >
                 <ts-icon name="layout-grid-circles" [size]="15" />
               </button>
@@ -520,72 +534,72 @@
                 <div class="formatting-backdrop" (click)="showFormattingMore.set(false)"></div>
                 <div class="toolbar-glass-popover more-menu-popover" (mousedown)="$event.preventDefault(); $event.stopPropagation()">
                   <!-- Text Styles Section -->
-                  <div class="popover-section-label">Typography & Style</div>
+                  <div class="popover-section-label">{{ t('clipboard.editor.typographyStyle', 'Typography & Style') }}</div>
                   <div class="popover-btn-grid">
                     <button type="button" class="popover-menu-item" (mousedown)="$event.preventDefault()" (click)="applyFormatting('heading1')">
                       <ts-icon name="heading-1" [size]="14" />
-                      <span>Heading 1</span>
+                      <span>{{ t('clipboard.editor.heading1', 'Heading 1') }}</span>
                     </button>
                     <button type="button" class="popover-menu-item" (mousedown)="$event.preventDefault()" (click)="applyFormatting('heading2')">
                       <ts-icon name="heading-2" [size]="14" />
-                      <span>Heading 2</span>
+                      <span>{{ t('clipboard.editor.heading2', 'Heading 2') }}</span>
                     </button>
                     <button type="button" class="popover-menu-item" (mousedown)="$event.preventDefault()" (click)="applyFormatting('heading3')">
                       <ts-icon name="heading-3" [size]="14" />
-                      <span>Heading 3</span>
+                      <span>{{ t('clipboard.editor.heading3', 'Heading 3') }}</span>
                     </button>
                     <button type="button" class="popover-menu-item" (mousedown)="$event.preventDefault()" (click)="applyFormatting('underline')">
                       <ts-icon name="underline" [size]="14" />
-                      <span>Underline</span>
+                      <span>{{ t('clipboard.editor.underline', 'Underline') }}</span>
                     </button>
                     <button type="button" class="popover-menu-item" (mousedown)="$event.preventDefault()" (click)="applyFormatting('strikethrough')">
                       <ts-icon name="strikethrough" [size]="14" />
-                      <span>Strikethrough</span>
+                      <span>{{ t('clipboard.editor.strikethrough', 'Strikethrough') }}</span>
                     </button>
                     <button type="button" class="popover-menu-item" (mousedown)="$event.preventDefault()" (click)="applyFormatting('code')">
                       <ts-icon name="code" [size]="14" />
-                      <span>Inline Code</span>
+                      <span>{{ t('clipboard.editor.inlineCode', 'Inline Code') }}</span>
                     </button>
                     <button type="button" class="popover-menu-item" (mousedown)="$event.preventDefault()" (click)="applyFormatting('clear')">
                       <ts-icon name="remove-formatting" [size]="14" />
-                      <span>Clear format</span>
+                      <span>{{ t('clipboard.editor.clearFormat', 'Clear format') }}</span>
                     </button>
                   </div>
 
                   <!-- Lists & Blocks Section -->
-                  <div class="popover-section-label">Lists & Blocks</div>
+                  <div class="popover-section-label">{{ t('clipboard.editor.listsBlocks', 'Lists & Blocks') }}</div>
                   <div class="popover-btn-grid">
                     <button type="button" class="popover-menu-item" (mousedown)="$event.preventDefault()" (click)="applyFormatting('bullet')">
                       <ts-icon name="list" [size]="14" />
-                      <span>Bullet List</span>
+                      <span>{{ t('clipboard.editor.bulletList', 'Bullet List') }}</span>
                     </button>
                     <button type="button" class="popover-menu-item" (mousedown)="$event.preventDefault()" (click)="applyFormatting('number')">
                       <ts-icon name="list-ordered" [size]="14" />
-                      <span>Numbered List</span>
+                      <span>{{ t('clipboard.editor.numberedList', 'Numbered List') }}</span>
                     </button>
                     <button type="button" class="popover-menu-item" (mousedown)="$event.preventDefault()" (click)="applyFormatting('quote')">
                       <ts-icon name="quote" [size]="14" />
-                      <span>Blockquote</span>
+                      <span>{{ t('clipboard.editor.blockquote', 'Blockquote') }}</span>
                     </button>
                     <button type="button" class="popover-menu-item" (mousedown)="$event.preventDefault()" (click)="applyFormatting('codeblock')">
                       <ts-icon name="square-terminal" [size]="14" />
-                      <span>Code Block</span>
+                      <span>{{ t('clipboard.editor.codeBlock', 'Code Block') }}</span>
                     </button>
                     <button type="button" class="popover-menu-item" (mousedown)="$event.preventDefault()" (click)="applyFormatting('link')">
                       <ts-icon name="link" [size]="14" />
-                      <span>Hyperlink</span>
+                      <span>{{ t('clipboard.editor.hyperlink', 'Hyperlink') }}</span>
                     </button>
                     <button type="button" class="popover-menu-item" (mousedown)="$event.preventDefault()" (click)="applyFormatting('hr')">
                       <ts-icon name="minus" [size]="14" />
-                      <span>Divider</span>
+                      <span>{{ t('clipboard.editor.divider', 'Divider') }}</span>
                     </button>
                   </div>
 
                   <!-- Editor Metrics Section -->
                   <div class="popover-metrics-footer">
-                    <span>{{ editorWordCount() }} words</span>
+                    <span>{{ t('clipboard.editor.wordsCount', '{count} words', { count: editorWordCount() }) }}</span>
                     <span class="metrics-dot">•</span>
-                    <span>{{ editorCharCount() }} characters</span>
+                    <span>{{ t('clipboard.editor.charsCount', '{count} characters', { count: editorCharCount() }) }}</span>
                   </div>
                 </div>
               }
@@ -615,11 +629,22 @@
                 [class.is-copied]="copiedText()"
                 (click)="copyEntireText()"
                 [disabled]="!sharedText()"
-                title="Copy all text to clipboard"
-                aria-label="Copy all text"
+                [title]="t('clipboard.textTab.copyAllTooltip', 'Copy all text to clipboard')"
+                [attr.aria-label]="t('clipboard.textTab.copyAllAria', 'Copy all text')"
               >
                 <ts-icon [name]="copiedText() ? 'check' : 'copy'" [size]="16" />
-                <span>{{ copiedText() ? 'Copied!' : copy.textTab.copy }}</span>
+                <span>{{ copiedText() ? t('clipboard.textTab.copiedExclaim', 'Copied!') : copy.textTab.copy }}</span>
+              </button>
+
+              <button
+                type="button"
+                class="text-action-pill-btn btn-secondary"
+                (click)="openClipboardManager('import', 'device', false)"
+                [title]="t('clipboard.textTab.importExportTooltip', 'Import or export clipboard content')"
+                [attr.aria-label]="t('clipboard.textTab.importExportAria', 'Import or export clipboard')"
+              >
+                <ts-icon name="upload" [size]="16" />
+                <span class="btn-label-desktop">{{ t('clipboard.textTab.importExportLabel', 'Import / Export') }}</span>
               </button>
 
               <!-- Save / Retry Button -->
@@ -630,8 +655,8 @@
                 [class.is-failed]="saveFailed()"
                 (click)="saveTextContent()"
                 [disabled]="(!isTextDirty() && !saveFailed()) || isSavingText()"
-                [title]="saveFailed() ? 'Save failed: click to retry' : 'Save changes'"
-                aria-label="Save changes"
+                [title]="saveFailed() ? t('clipboard.textTab.saveFailedRetryTooltip', 'Save failed: click to retry') : t('clipboard.textTab.saveChangesTooltip', 'Save changes')"
+                [attr.aria-label]="t('clipboard.textTab.saveChangesAria', 'Save changes')"
               >
                 @if (isSavingText()) {
                   <span class="spinner-circle-sm" aria-hidden="true"></span>
@@ -647,18 +672,18 @@
             </div>
 
             <!-- Row 2 (Mobile) / Secondary (Desktop): Wrap, Refresh, Revisions, Clear -->
-            <div class="text-actions-row-icons" role="toolbar" aria-label="Editor actions">
+            <div class="text-actions-row-icons" role="toolbar" [attr.aria-label]="t('clipboard.aria.editorActions', 'Editor actions')">
               <!-- 1. Word Wrap Toggle -->
               <button 
                 type="button" 
                 class="text-icon-btn btn-wrap-toggle" 
                 [class.is-active]="isWordWrap()"
                 (click)="isWordWrap.set(!isWordWrap())"
-                [title]="isWordWrap() ? 'Word wrap enabled (click to disable)' : 'Word wrap disabled (click to enable)'"
-                aria-label="Toggle word wrap"
+                [title]="isWordWrap() ? t('clipboard.textTab.wrapEnabledTooltip', 'Word wrap enabled (click to disable)') : t('clipboard.textTab.wrapDisabledTooltip', 'Word wrap disabled (click to enable)')"
+                [attr.aria-label]="t('clipboard.textTab.wrapToggleAria', 'Toggle word wrap')"
               >
                 <ts-icon name="text-wrap" [size]="16" />
-                <span class="btn-label-desktop">Wrap</span>
+                <span class="btn-label-desktop">{{ t('clipboard.textTab.wrap', 'Wrap') }}</span>
               </button>
 
               <!-- 2. Refresh from Server -->
@@ -668,8 +693,8 @@
                 [class.is-refreshing]="isRefreshing()"
                 (click)="refreshTextContent()"
                 [disabled]="isRefreshing()"
-                title="Refresh from server"
-                aria-label="Refresh from server"
+                [title]="t('clipboard.textTab.refreshTooltip', 'Refresh from server')"
+                [attr.aria-label]="t('clipboard.textTab.refreshTooltip', 'Refresh from server')"
               >
                 <ts-icon name="refresh-cw" [size]="16" [class.animate-spin]="isRefreshing()" />
                 <span class="btn-label-desktop">{{ copy.textTab.refresh }}</span>
@@ -680,11 +705,11 @@
                 type="button" 
                 class="text-icon-btn btn-secondary" 
                 (click)="openRevisionsDrawer()"
-                title="View version revisions & restore past changes"
-                aria-label="View revisions"
+                [title]="t('clipboard.textTab.revisionsTooltip', 'View version revisions & restore past changes')"
+                [attr.aria-label]="t('clipboard.textTab.revisionsAria', 'View revisions')"
               >
                 <ts-icon name="history" [size]="16" />
-                <span class="btn-label-desktop">Revisions</span>
+                <span class="btn-label-desktop">{{ t('clipboard.textTab.revisions', 'Revisions') }}</span>
               </button>
 
               <!-- 4. Clear Text (with undo) -->
@@ -693,8 +718,8 @@
                 class="text-icon-btn btn-quiet-clear" 
                 (click)="clearTextContent()"
                 [disabled]="!sharedText()"
-                title="Clear text (with undo)"
-                aria-label="Clear text"
+                [title]="t('clipboard.textTab.clearTooltip', 'Clear text (with undo)')"
+                [attr.aria-label]="t('clipboard.textTab.clearAria', 'Clear text')"
               >
                 <ts-icon name="trash-2" [size]="16" />
                 <span class="btn-label-desktop">{{ copy.textTab.clear }}</span>
@@ -723,9 +748,9 @@
                 type="button" 
                 class="discard-changes-link" 
                 (click)="confirmDiscardChanges()"
-                title="Discard unsaved changes and revert to last saved version"
+                [title]="t('clipboard.textTab.discardTooltip', 'Discard unsaved changes and revert to last saved version')"
               >
-                Discard
+                {{ t('clipboard.textTab.discard', 'Discard') }}
               </button>
             } @else if (lastSavedTime()) {
               <span>{{ copy.textTab.savedRelative(getRelativeTimeString(lastSavedTime()!)) }}</span>
@@ -747,7 +772,7 @@
         [class.slide-from-left]="tabDirection() === 'left'"
         [class.slide-from-right]="tabDirection() === 'right'"
         [class.is-drag-active]="isDragOver()"
-        aria-label="Shared Files Library"
+        [attr.aria-label]="t('clipboard.aria.filesLibrary', 'Shared Files Library')"
       >
         
         <!-- Hidden file picker -->
@@ -764,7 +789,7 @@
           <!-- 1. DESKTOP Toolbar Row (>=640px) -->
           <div class="files-toolbar-row hide-below-640">
             <!-- Left: Sub-Category Filter Chips -->
-            <div class="sub-filter-chips-bar" role="tablist" aria-label="Category sub-filter">
+            <div class="sub-filter-chips-bar" role="tablist" [attr.aria-label]="t('clipboard.aria.categoryFilter', 'Category sub-filter')">
               <button 
                 type="button" 
                 class="sub-pill-chip" 
@@ -815,7 +840,7 @@
               @if (!searchQuery()) {
                 <kbd class="search-shortcut-kbd">/</kbd>
               } @else {
-                <button type="button" class="search-clear-btn" (click)="searchQuery.set('')" aria-label="Clear search">
+                <button type="button" class="search-clear-btn" (click)="searchQuery.set('')" [attr.aria-label]="t('clipboard.filesTab.clearSearchAria', 'Clear search')">
                   <ts-icon name="x" [size]="14" />
                 </button>
               }
@@ -829,12 +854,12 @@
                 class="toolbar-filter-btn" 
                 [class.is-active]="hasActiveFilters()"
                 (click)="showFilterPopover.set(!showFilterPopover())" 
-                title="Filter files"
-                aria-label="Filter files"
+                [title]="t('clipboard.filesTab.filterFilesTooltip', 'Filter files')"
+                [attr.aria-label]="t('clipboard.filesTab.filterFilesTooltip', 'Filter files')"
               >
                 <ts-icon name="filter" [size]="18" />
                 @if (hasActiveFilters()) {
-                  <span class="filter-active-dot" aria-label="Filters active"></span>
+                  <span class="filter-active-dot" [attr.aria-label]="copy.filesTab.filterActiveDot"></span>
                 }
               </button>
 
@@ -843,21 +868,21 @@
                 type="button" 
                 class="toolbar-sort-btn" 
                 (click)="showSortPopover.set(!showSortPopover())"
-                title="Sort options"
-                aria-label="Sort options"
+                [title]="t('clipboard.filesTab.sortOptionsTooltip', 'Sort options')"
+                [attr.aria-label]="t('clipboard.filesTab.sortOptionsTooltip', 'Sort options')"
               >
                 <ts-icon name="sliders-horizontal" [size]="18" />
               </button>
 
               <!-- Grid / List Toggle -->
-              <div class="view-mode-toggle-group" role="group" aria-label="View layout">
+              <div class="view-mode-toggle-group" role="group" [attr.aria-label]="t('clipboard.aria.viewLayout', 'View layout')">
                 <button 
                   type="button" 
                   class="view-toggle-btn" 
                   [class.active]="viewMode() === 'grid'"
                   (click)="setViewMode('grid')"
-                  title="Grid view"
-                  aria-label="Grid view"
+                  [title]="copy.filesTab.viewGrid"
+                  [attr.aria-label]="copy.filesTab.viewGrid"
                 >
                   <ts-icon name="layout-grid" [size]="16" />
                 </button>
@@ -866,8 +891,8 @@
                   class="view-toggle-btn" 
                   [class.active]="viewMode() === 'list'"
                   (click)="setViewMode('list')"
-                  title="List view"
-                  aria-label="List view"
+                  [title]="copy.filesTab.viewList"
+                  [attr.aria-label]="copy.filesTab.viewList"
                 >
                   <ts-icon name="list" [size]="16" />
                 </button>
@@ -880,7 +905,7 @@
                   class="dark-pill-add-btn" 
                   data-variant="primary"
                   (click)="showAddMenu.set(!showAddMenu())"
-                  title="Add files"
+                  [title]="t('clipboard.filesTab.addFilesTooltip', 'Add files')"
                 >
                   <ts-icon name="plus" [size]="16" />
                   <span>{{ copy.filesTab.addButton }}</span>
@@ -898,7 +923,7 @@
                       type="button" 
                       class="add-menu-item" 
                       (click)="openFolderPicker(); showAddMenu.set(false)"
-                      title="Upload folder"
+                      [title]="copy.filesTab.addFolder"
                     >
                       <ts-icon name="folder-up" [size]="16" />
                       <span>{{ copy.filesTab.addFolder }}</span>
@@ -907,6 +932,44 @@
                       <ts-icon name="clipboard-paste" [size]="16" />
                       <span>{{ copy.filesTab.addPasteClipboard }}</span>
                     </button>
+                    <button type="button" class="add-menu-item" (click)="openClipboardManager('import', 'search', false); showAddMenu.set(false)">
+                      <ts-icon name="search" [size]="16" />
+                      <span>{{ t('clipboard.filesTab.importFromAnother', 'Import from Another Clipboard') }}</span>
+                    </button>
+                    <button type="button" class="add-menu-item" (click)="openClipboardManager('export', 'device', false); showAddMenu.set(false)">
+                      <ts-icon name="download" [size]="16" />
+                      <span>{{ t('clipboard.filesTab.exportItems', 'Export Clipboard Items') }}</span>
+                    </button>
+                    @if (cloudDropbox?.isConfigured()) {
+                      <ts-cloud-source-item
+                        provider="dropbox"
+                        [label]="t('clipboard.filesTab.addFromDropbox', 'Add from Dropbox')"
+                        [isConfigured]="true"
+                        (pickDefault)="importFilesFromCloud('dropbox'); showAddMenu.set(false)"
+                        (pickAccount)="importFilesFromCloud('dropbox', $event.id); showAddMenu.set(false)"
+                        (accountAdded)="importFilesFromCloud('dropbox', $event?.id); showAddMenu.set(false)"
+                      />
+                    }
+                    @if (cloudGoogleDrive?.isConfigured()) {
+                      <ts-cloud-source-item
+                        provider="google"
+                        [label]="t('clipboard.filesTab.addFromGoogleDrive', 'Add from Google Drive')"
+                        [isConfigured]="true"
+                        (pickDefault)="importFilesFromCloud('google'); showAddMenu.set(false)"
+                        (pickAccount)="importFilesFromCloud('google', $event.id); showAddMenu.set(false)"
+                        (accountAdded)="importFilesFromCloud('google', $event?.id); showAddMenu.set(false)"
+                      />
+                    }
+                    @if (cloudOneDrive?.isConfigured()) {
+                      <ts-cloud-source-item
+                        provider="onedrive"
+                        [label]="t('clipboard.filesTab.addFromOneDrive', 'Add from OneDrive')"
+                        [isConfigured]="true"
+                        (pickDefault)="importFilesFromCloud('onedrive'); showAddMenu.set(false)"
+                        (pickAccount)="importFilesFromCloud('onedrive', $event.id); showAddMenu.set(false)"
+                        (accountAdded)="importFilesFromCloud('onedrive', $event?.id); showAddMenu.set(false)"
+                      />
+                    }
                   </div>
                 }
               </div>
@@ -924,7 +987,7 @@
                 [(ngModel)]="searchQuery"
               />
               @if (searchQuery()) {
-                <button type="button" class="search-clear-btn" (click)="searchQuery.set('')" aria-label="Clear search">
+                <button type="button" class="search-clear-btn" (click)="searchQuery.set('')" [attr.aria-label]="t('clipboard.filesTab.clearSearchAria', 'Clear search')">
                   <ts-icon name="x" [size]="13" />
                 </button>
               }
@@ -936,7 +999,7 @@
                 class="dark-pill-add-btn mobile-add-btn" 
                 data-variant="primary"
                 (click)="showAddMenu.set(!showAddMenu())"
-                title="Add files"
+                [title]="t('clipboard.filesTab.addFilesTooltip', 'Add files')"
               >
                 <ts-icon name="plus" [size]="15" />
                 <span>{{ copy.filesTab.addButton }}</span>
@@ -961,6 +1024,44 @@
                     <ts-icon name="clipboard-paste" [size]="16" />
                     <span>{{ copy.filesTab.addPasteClipboard }}</span>
                   </button>
+                  <button type="button" class="add-menu-item" (click)="openClipboardManager('import', 'search', false); showAddMenu.set(false)">
+                    <ts-icon name="search" [size]="16" />
+                    <span>{{ t('clipboard.filesTab.importFromAnother', 'Import from Another Clipboard') }}</span>
+                  </button>
+                  <button type="button" class="add-menu-item" (click)="openClipboardManager('export', 'device', false); showAddMenu.set(false)">
+                    <ts-icon name="download" [size]="16" />
+                    <span>{{ t('clipboard.filesTab.exportItems', 'Export Clipboard Items') }}</span>
+                  </button>
+                  @if (cloudDropbox?.isConfigured()) {
+                    <ts-cloud-source-item
+                      provider="dropbox"
+                      [label]="t('clipboard.filesTab.addFromDropbox', 'Add from Dropbox')"
+                      [isConfigured]="true"
+                      (pickDefault)="importFilesFromCloud('dropbox'); showAddMenu.set(false)"
+                      (pickAccount)="importFilesFromCloud('dropbox', $event.id); showAddMenu.set(false)"
+                      (accountAdded)="importFilesFromCloud('dropbox', $event?.id); showAddMenu.set(false)"
+                    />
+                  }
+                  @if (cloudGoogleDrive?.isConfigured()) {
+                    <ts-cloud-source-item
+                      provider="google"
+                      [label]="t('clipboard.filesTab.addFromGoogleDrive', 'Add from Google Drive')"
+                      [isConfigured]="true"
+                      (pickDefault)="importFilesFromCloud('google'); showAddMenu.set(false)"
+                      (pickAccount)="importFilesFromCloud('google', $event.id); showAddMenu.set(false)"
+                      (accountAdded)="importFilesFromCloud('google', $event?.id); showAddMenu.set(false)"
+                    />
+                  }
+                  @if (cloudOneDrive?.isConfigured()) {
+                    <ts-cloud-source-item
+                      provider="onedrive"
+                      [label]="t('clipboard.filesTab.addFromOneDrive', 'Add from OneDrive')"
+                      [isConfigured]="true"
+                      (pickDefault)="importFilesFromCloud('onedrive'); showAddMenu.set(false)"
+                      (pickAccount)="importFilesFromCloud('onedrive', $event.id); showAddMenu.set(false)"
+                      (accountAdded)="importFilesFromCloud('onedrive', $event?.id); showAddMenu.set(false)"
+                    />
+                  }
                 </div>
               }
             </div>
@@ -968,7 +1069,7 @@
 
           <!-- 3. MOBILE LINE 2: Sub-Category Chips (Left) + Options 3-Dots Dropdown (Right) (<640px) -->
           <div class="files-subfilter-controls-row show-below-640">
-            <div class="sub-filter-chips-bar" role="tablist" aria-label="Category sub-filter">
+            <div class="sub-filter-chips-bar" role="tablist" [attr.aria-label]="t('clipboard.aria.categoryFilter', 'Category sub-filter')">
               <button 
                 type="button" 
                 class="sub-pill-chip" 
@@ -1013,14 +1114,14 @@
                 class="files-more-options-btn" 
                 [class.is-active]="showFilesMoreMenu() || hasActiveFilters()"
                 (click)="showFilesMoreMenu.set(!showFilesMoreMenu())"
-                title="View & filter options"
-                aria-label="View & filter options"
+                [title]="t('clipboard.filesTab.viewFilterOptionsTooltip', 'View & filter options')"
+                [attr.aria-label]="t('clipboard.filesTab.viewFilterOptionsTooltip', 'View & filter options')"
                 aria-haspopup="true"
                 [attr.aria-expanded]="showFilesMoreMenu()"
               >
                 <ts-icon name="ellipsis-vertical" [size]="18" />
                 @if (hasActiveFilters()) {
-                  <span class="filter-active-dot" aria-label="Filters active"></span>
+                  <span class="filter-active-dot" [attr.aria-label]="copy.filesTab.filterActiveDot"></span>
                 }
               </button>
 
@@ -1028,7 +1129,7 @@
                 <div class="files-more-backdrop" (click)="showFilesMoreMenu.set(false)"></div>
                 <div class="files-more-dropdown-card" role="menu">
                   <!-- Section: View Mode -->
-                  <div class="more-menu-heading">View</div>
+                  <div class="more-menu-heading">{{ t('clipboard.filesTab.viewHeading', 'View') }}</div>
                   <button 
                     type="button" 
                     class="more-menu-row" 
@@ -1039,7 +1140,7 @@
                   >
                     <div class="row-left">
                       <ts-icon name="layout-grid" [size]="16" />
-                      <span>Card item view</span>
+                      <span>{{ t('clipboard.filesTab.cardView', 'Card item view') }}</span>
                     </div>
                     @if (viewMode() === 'grid') {
                       <ts-icon name="check" [size]="16" class="row-check" />
@@ -1056,7 +1157,7 @@
                   >
                     <div class="row-left">
                       <ts-icon name="list" [size]="16" />
-                      <span>List view</span>
+                      <span>{{ copy.filesTab.viewList }}</span>
                     </div>
                     @if (viewMode() === 'list') {
                       <ts-icon name="check" [size]="16" class="row-check" />
@@ -1066,7 +1167,7 @@
                   <div class="more-menu-divider"></div>
 
                   <!-- Section: Filter & Sort -->
-                  <div class="more-menu-heading">Filter & Sort</div>
+                  <div class="more-menu-heading">{{ t('clipboard.filesTab.filterSortHeading', 'Filter & Sort') }}</div>
                   <button 
                     type="button" 
                     class="more-menu-row" 
@@ -1076,10 +1177,10 @@
                   >
                     <div class="row-left">
                       <ts-icon name="filter" [size]="16" />
-                      <span>Filter files...</span>
+                      <span>{{ t('clipboard.filesTab.filterEllipsis', 'Filter files...') }}</span>
                     </div>
                     @if (hasActiveFilters()) {
-                      <span class="more-active-tag">Active</span>
+                      <span class="more-active-tag">{{ t('clipboard.filesTab.activeTag', 'Active') }}</span>
                     }
                   </button>
 
@@ -1091,7 +1192,7 @@
                   >
                     <div class="row-left">
                       <ts-icon name="sliders-horizontal" [size]="16" />
-                      <span>Sort files...</span>
+                      <span>{{ t('clipboard.filesTab.sortEllipsis', 'Sort files...') }}</span>
                     </div>
                   </button>
                 </div>
@@ -1119,15 +1220,15 @@
                   </div>
                   <div class="upload-meta-right">
                     @if (up.status === 'error') {
-                      <span class="upload-status-badge error">Interrupted</span>
-                      <button type="button" class="upload-action-btn retry" (click)="retryUpload(up.id)" title="Resume Upload">
+                      <span class="upload-status-badge error">{{ t('clipboard.upload.interrupted', 'Interrupted') }}</span>
+                      <button type="button" class="upload-action-btn retry" (click)="retryUpload(up.id)" [title]="t('clipboard.upload.resumeTooltip', 'Resume Upload')">
                         <ts-icon name="rotate-cw" [size]="13" />
-                        <span class="btn-label">Resume</span>
+                        <span class="btn-label">{{ t('clipboard.upload.resume', 'Resume') }}</span>
                       </button>
                     } @else {
                       <span class="upload-percent">{{ up.progress }}%</span>
                     }
-                    <button type="button" class="upload-cancel-btn" (click)="cancelUpload(up.id)" title="Cancel">
+                    <button type="button" class="upload-cancel-btn" (click)="cancelUpload(up.id)" [title]="t('clipboard.actions.cancel', 'Cancel')">
                       <ts-icon name="x" [size]="14" />
                     </button>
                   </div>
@@ -1138,6 +1239,7 @@
                 @if (up.status === 'error' && up.errorMessage) {
                   <div class="upload-error-msg">
                     <span>{{ up.errorMessage }}</span>
+                    <ts-error-report-link errorCode="PROCESSING_FAILED" />
                   </div>
                 }
               </div>
@@ -1162,9 +1264,9 @@
               <!-- Default Empty State (Shared Empty Drop State) -->
               <shared-empty-drop-state
                 icon="upload-cloud"
-                heading="Add anything"
-                subtext="Drop files, folders or text to get started."
-                actionLabel="Browse files"
+                [heading]="copy.filesTab.emptyTitle"
+                [subtext]="copy.filesTab.emptySubtitle"
+                [actionLabel]="copy.filesTab.emptyAddButton"
                 (action)="openFilePicker()"
                 (filesDropped)="processFilesUpload($event)"
               />
@@ -1200,7 +1302,7 @@
                       class="card-check-badge" 
                       [class.checked]="selectedItemIds().has(item.id)"
                       (click)="toggleItemSelection(item.id, $event)"
-                      title="Select item"
+                      [title]="t('clipboard.filesTab.selectItemTooltip', 'Select item')"
                       role="checkbox"
                       [attr.aria-checked]="selectedItemIds().has(item.id)"
                     >
@@ -1216,8 +1318,8 @@
                       class="card-header-icon"
                       [style.color]="resolveItemMeta(item).color"
                     />
-                    <span class="card-header-filename" [title]="item.originalName || 'file'">
-                      {{ item.originalName || 'file' }}
+                    <span class="card-header-filename" [title]="item.originalName || t('clipboard.filesTab.fallbackFileName', 'file')">
+                      {{ item.originalName || t('clipboard.filesTab.fallbackFileName', 'file') }}
                     </span>
                   </div>
 
@@ -1235,7 +1337,7 @@
                       class="card-check-badge" 
                       [class.checked]="selectedItemIds().has(item.id)"
                       (click)="toggleItemSelection(item.id, $event)"
-                      title="Select item"
+                      [title]="t('clipboard.filesTab.selectItemTooltip', 'Select item')"
                       role="checkbox"
                       [attr.aria-checked]="selectedItemIds().has(item.id)"
                     >
@@ -1277,8 +1379,8 @@
                   }
                 </div>
 
-                <span class="row-name-text" [title]="item.originalName || 'file'">
-                  {{ item.originalName || 'file' }}
+                <span class="row-name-text" [title]="item.originalName || t('clipboard.filesTab.fallbackFileName', 'file')">
+                  {{ item.originalName || t('clipboard.filesTab.fallbackFileName', 'file') }}
                 </span>
               </div>
             }
@@ -1294,7 +1396,7 @@
   <!-- FLOATING SELECTION ACTION BAR (Image 3 Dark Pill at Bottom) -->
   <!-- ═══════════════════════════════════════════════════════════ -->
   @if (activeTab() === 'files' && selectedItemIds().size > 0) {
-    <div class="floating-selection-bar" role="toolbar" aria-label="Selection actions">
+    <div class="floating-selection-bar" role="toolbar" [attr.aria-label]="t('clipboard.aria.selectionActions', 'Selection actions')">
       <span class="selection-count-text">
         {{ copy.filesTab.selectionBar.selectedCount(selectedItemIds().size) }}
       </span>
@@ -1307,6 +1409,17 @@
       >
         <ts-icon name="download" [size]="16" />
         <span>{{ copy.filesTab.selectionBar.primaryDownload }}</span>
+      </button>
+
+      <!-- Export Selected Items Button -->
+      <button
+        type="button"
+        class="selection-white-pill-btn"
+        (click)="openSelectionExportManager()"
+        [title]="t('clipboard.filesTab.selectionBar.exportTooltip', 'Export selected items to device or another clipboard')"
+      >
+        <ts-icon name="upload" [size]="16" />
+        <span>{{ t('clipboard.filesTab.selectionBar.export', 'Export') }}</span>
       </button>
 
       <!-- Red Pill Delete Button -->
@@ -1324,7 +1437,7 @@
         type="button" 
         class="selection-icon-pill-btn" 
         (click)="selectAllFiles()"
-        title="Select all"
+        [title]="copy.filesTab.selectionBar.selectAll"
       >
         <ts-icon name="check-check" [size]="16" />
       </button>
@@ -1334,7 +1447,7 @@
         type="button" 
         class="selection-close-btn" 
         (click)="clearSelection()"
-        title="Clear selection"
+        [title]="copy.filesTab.selectionBar.clearSelection"
       >
         <ts-icon name="x" [size]="16" />
       </button>
@@ -1346,7 +1459,7 @@
   <!-- ═══════════════════════════════════════════════════════════ -->
   @if (showFilterPopover()) {
     <div class="filter-popover-backdrop" (click)="showFilterPopover.set(false)"></div>
-    <div class="filter-popover-card" role="dialog" aria-label="Filter files">
+    <div class="filter-popover-card" role="dialog" [attr.aria-label]="t('clipboard.filesTab.filterFilesTooltip', 'Filter files')">
       <div class="popover-section-label">{{ copy.filesTab.filterSections.fileType }}</div>
       
       <div class="filter-rows-list">
@@ -1544,13 +1657,13 @@
   <!-- ═══════════════════════════════════════════════════════════ -->
   @if (showQrModal()) {
     <div class="modal-backdrop-blur" (click)="showQrModal.set(false)">
-      <div class="qr-modal-dialog" (click)="$event.stopPropagation()" role="dialog" aria-label="QR Code">
+      <div class="qr-modal-dialog" (click)="$event.stopPropagation()" role="dialog" [attr.aria-label]="t('clipboard.identity.qrAlt', 'QR Code')">
         <h3 class="qr-modal-heading">{{ copy.identity.qrTitle }}</h3>
         <p class="qr-modal-hint">{{ copy.identity.qrScanHint }}</p>
 
         @if (qrDataUrl()) {
           <div class="qr-large-frame">
-            <img [src]="qrDataUrl()" alt="Clipboard QR code" class="qr-large-img" />
+            <img [src]="qrDataUrl()" [alt]="t('clipboard.identity.qrModalAlt', 'Clipboard QR code')" class="qr-large-img" />
           </div>
         }
 
@@ -1564,7 +1677,7 @@
             <span>{{ copiedLink() ? copy.identity.copied : copy.identity.copyLink }}</span>
           </button>
           <button type="button" class="qr-close-btn" (click)="showQrModal.set(false)">
-            Close
+            {{ copy.filesTab.lightbox.close }}
           </button>
         </div>
       </div>
@@ -1584,7 +1697,7 @@
             <ts-icon name="download" [size]="18" />
             <span>{{ copy.filesTab.lightbox.download }}</span>
           </button>
-          <button type="button" class="lightbox-close-icon" (click)="closeLightbox()" title="Close" aria-label="Close">
+          <button type="button" class="lightbox-close-icon" (click)="closeLightbox()" [title]="copy.filesTab.lightbox.close" [attr.aria-label]="copy.filesTab.lightbox.close">
             <ts-icon name="x" [size]="20" />
           </button>
         </div>
@@ -1595,8 +1708,8 @@
         type="button" 
         class="lightbox-nav-btn prev" 
         (click)="$event.stopPropagation(); navigateLightbox(-1)" 
-        title="Previous image"
-        aria-label="Previous image"
+        [title]="t('clipboard.filesTab.lightbox.prevImage', 'Previous image')"
+        [attr.aria-label]="t('clipboard.filesTab.lightbox.prevImage', 'Previous image')"
       >
         <ts-icon name="chevron-left" [size]="28" />
       </button>
@@ -1605,15 +1718,15 @@
         type="button" 
         class="lightbox-nav-btn next" 
         (click)="$event.stopPropagation(); navigateLightbox(1)" 
-        title="Next image"
-        aria-label="Next image"
+        [title]="t('clipboard.filesTab.lightbox.nextImage', 'Next image')"
+        [attr.aria-label]="t('clipboard.filesTab.lightbox.nextImage', 'Next image')"
       >
         <ts-icon name="chevron-right" [size]="28" />
       </button>
 
       <!-- Center Image Stage -->
       <div class="lightbox-stage" (click)="$event.stopPropagation()">
-        <img [src]="getItemThumbnailUrl(imgItem)" [alt]="imgItem.originalName || 'image'" class="lightbox-full-img" />
+        <img [src]="getItemThumbnailUrl(imgItem)" [alt]="imgItem.originalName || t('clipboard.filesTab.fallbackImageAlt', 'image')" class="lightbox-full-img" />
       </div>
     </div>
   }
@@ -1630,7 +1743,7 @@
           </div>
           <div class="details-sheet-title-col">
             <h4 class="details-filename">{{ fileItem.originalName }}</h4>
-            <span class="details-file-meta">{{ formatBytes(fileItem.sizeBytes) }} • {{ resolveItemMeta(fileItem).label }}</span>
+            <span class="details-file-meta">{{ formatBytes(fileItem.sizeBytes) }} • {{ resolveItemTypeLabel(fileItem) }}</span>
           </div>
           <button type="button" class="details-close-btn" (click)="detailsSheetItem.set(null)">
             <ts-icon name="x" [size]="18" />
@@ -1640,7 +1753,7 @@
         <div class="details-properties-grid">
           <div class="details-prop-cell">
             <span class="prop-label">{{ copy.filesTab.detailsSheet.typeLabel }}</span>
-            <span class="prop-val">{{ resolveItemMeta(fileItem).label }}</span>
+            <span class="prop-val">{{ resolveItemTypeLabel(fileItem) }}</span>
           </div>
           <div class="details-prop-cell">
             <span class="prop-label">{{ copy.filesTab.detailsSheet.sizeLabel }}</span>
@@ -1657,6 +1770,18 @@
             <ts-icon name="download" [size]="16" />
             <span>{{ copy.filesTab.detailsSheet.download }}</span>
           </button>
+          @if (cloudDropbox?.isConfigured()) {
+            <button type="button" class="details-download-primary" (click)="saveItemToCloud('dropbox', fileItem)">
+              <ts-icon name="dropbox" [size]="16" />
+              <span>{{ t('clipboard.cloud.saveToDropbox', 'Save to Dropbox') }}</span>
+            </button>
+          }
+          @if (cloudGoogleDrive?.isConfigured()) {
+            <button type="button" class="details-download-primary" (click)="saveItemToCloud('google', fileItem)">
+              <ts-icon name="google-drive" [size]="16" />
+              <span>{{ t('clipboard.cloud.saveToGoogleDrive', 'Save to Google Drive') }}</span>
+            </button>
+          }
         </div>
       </div>
     </div>
@@ -1667,10 +1792,10 @@
   <!-- ═══════════════════════════════════════════════════════════ -->
   @if (showSettingsModal()) {
     <div class="modal-backdrop-blur" (click)="showSettingsModal.set(false)">
-      <div class="settings-modal-dialog" (click)="$event.stopPropagation()" role="dialog" aria-label="Settings">
+      <div class="settings-modal-dialog" (click)="$event.stopPropagation()" role="dialog" [attr.aria-label]="copy.identity.settings">
         <div class="settings-header-row">
           <h3 class="settings-title">{{ copy.settingsModal.title }}</h3>
-          <button type="button" class="settings-close-btn" (click)="showSettingsModal.set(false)">
+          <button type="button" class="settings-close-btn" (click)="showSettingsModal.set(false)" [attr.aria-label]="copy.filesTab.lightbox.close">
             <ts-icon name="x" [size]="18" />
           </button>
         </div>
@@ -1700,18 +1825,72 @@
 
           <div class="settings-option-item">
             <div class="option-text-col">
-              <span class="option-name">Auto-Delete Retention</span>
-              <span class="option-desc">Automatically purge expired clipboard contents and files.</span>
+              <span class="option-name">{{ t('clipboard.settingsModal.retentionTitle', 'Auto-Delete Retention') }}</span>
+              <span class="option-desc">{{ t('clipboard.settingsModal.retentionDesc', 'Automatically purge expired clipboard contents and files.') }}</span>
             </div>
             <select 
               class="settings-select-control"
               [(ngModel)]="selectedRetentionHours"
               (ngModelChange)="retentionHours.set($event)"
             >
-              <option [ngValue]="168">7 Days</option>
-              <option [ngValue]="240">10 Days</option>
-              <option [ngValue]="480">20 Days</option>
+              <option [ngValue]="168">{{ t('clipboard.settingsModal.retention7Days', '7 Days') }}</option>
+              <option [ngValue]="240">{{ t('clipboard.settingsModal.retention10Days', '10 Days') }}</option>
+              <option [ngValue]="480">{{ t('clipboard.settingsModal.retention20Days', '20 Days') }}</option>
             </select>
+          </div>
+
+          <div class="settings-option-item settings-access-card">
+            <div class="option-text-col" style="width: 100%">
+              <span class="option-name">{{ t('clipboard.settingsModal.accessTitle', 'Clipboard Access & Ownership') }}</span>
+              <span class="option-desc">{{ t('clipboard.settingsModal.accessDesc', 'Set an optional title, visibility scope, or access PIN for #{code}.', { code: shareCode()?.toUpperCase() || '' }) }}</span>
+              <div class="settings-access-fields">
+                <input
+                  type="text"
+                  class="settings-input-control"
+                  [placeholder]="t('clipboard.settingsModal.titlePlaceholder', 'Optional clipboard title')"
+                  [ngModel]="settingsTitleInput()"
+                  (ngModelChange)="settingsTitleInput.set($event)"
+                />
+                <select
+                  class="settings-select-control"
+                  [ngModel]="settingsVisibilityInput()"
+                  (ngModelChange)="settingsVisibilityInput.set($event)"
+                >
+                  <option value="PUBLIC_CODE">{{ t('clipboard.settingsModal.visibilityPublic', 'Public by Code') }}</option>
+                  <option value="PRIVATE">{{ t('clipboard.settingsModal.visibilityPrivate', 'Private (Owner Only)') }}</option>
+                </select>
+                <div class="settings-pin-row">
+                  <input
+                    type="password"
+                    class="settings-input-control"
+                    [placeholder]="t('clipboard.settingsModal.pinPlaceholder', 'New PIN (optional)')"
+                    [ngModel]="settingsPinInput()"
+                    (ngModelChange)="settingsPinInput.set($event)"
+                  />
+                  @if (activeShare()?.hasPin) {
+                    <button
+                      type="button"
+                      class="settings-secondary-btn"
+                      [disabled]="isSavingShareSettings()"
+                      (click)="saveShareAccessSettings(true)"
+                    >
+                      {{ t('clipboard.settingsModal.clearPin', 'Clear PIN') }}
+                    </button>
+                  }
+                  <button
+                    type="button"
+                    class="settings-done-btn"
+                    [disabled]="isSavingShareSettings()"
+                    (click)="saveShareAccessSettings(false)"
+                  >
+                    {{ isSavingShareSettings() ? copy.textTab.saving : t('clipboard.settingsModal.saveAccess', 'Save Access') }}
+                  </button>
+                </div>
+                @if (settingsSaveMessage()) {
+                  <span class="settings-feedback-text">{{ settingsSaveMessage() }}</span>
+                }
+              </div>
+            </div>
           </div>
         </div>
 
@@ -1729,7 +1908,7 @@
   <!-- ═══════════════════════════════════════════════════════════ -->
   @if (showHistoryDrawer()) {
     <div class="drawer-backdrop" (click)="showHistoryDrawer.set(false)"></div>
-    <aside class="history-drawer-panel" role="dialog" aria-label="History and Revisions">
+    <aside class="history-drawer-panel" role="dialog" [attr.aria-label]="copy.historyDrawer.title">
       <div class="drawer-header-row">
         <h3 class="drawer-title">
           {{ historyDrawerTab() === 'recent' ? copy.historyDrawer.tabRecent : copy.historyDrawer.tabVersions }}
@@ -1778,7 +1957,7 @@
                   <div class="history-code-row">
                     <span class="history-code-mono">{{ rec.code }}</span>
                     @if (shareCode() && rec.code.toLowerCase() === (shareCode() || '').toLowerCase()) {
-                      <span class="history-current-pill">Active</span>
+                      <span class="history-current-pill">{{ t('clipboard.filesTab.activeTag', 'Active') }}</span>
                     }
                   </div>
                   <span class="history-time-meta">{{ getRelativeTimeString(rec.createdAt) }}</span>
@@ -1792,8 +1971,8 @@
                         type="button" 
                         class="history-item-remove-btn" 
                         (click)="removeClipboardFromHistory(rec.code, $event)"
-                        title="Remove from history"
-                        aria-label="Remove from history"
+                        [title]="t('clipboard.historyDrawer.removeTooltip', 'Remove from history')"
+                        [attr.aria-label]="t('clipboard.historyDrawer.removeTooltip', 'Remove from history')"
                       >
                         <ts-icon name="trash-2" [size]="14" />
                       </button>
@@ -1821,7 +2000,7 @@
           @if (isLoadingRevisions()) {
             <div class="drawer-empty-state">
               <span class="spinner-circle-sm" aria-hidden="true"></span>
-              <p>Loading version history...</p>
+              <p>{{ t('clipboard.historyDrawer.loadingVersions', 'Loading version history...') }}</p>
             </div>
           } @else if (textRevisions().length === 0) {
             <div class="drawer-empty-state">
@@ -1837,14 +2016,14 @@
                     <span class="revision-time">{{ getRelativeTimeString(rev.createdAt) }}</span>
                   </div>
                   @if (rev.isCurrent) {
-                    <span class="revision-current-badge">Current Version</span>
+                    <span class="revision-current-badge">{{ t('clipboard.historyDrawer.currentVersion', 'Current Version') }}</span>
                   } @else {
                     <button 
                       type="button" 
                       class="revision-restore-btn"
                       [disabled]="isRestoringRevision() === rev.id"
                       (click)="restoreRevision(rev)"
-                      title="Restore this saved version"
+                      [title]="t('clipboard.historyDrawer.restoreTooltip', 'Restore this saved version')"
                     >
                       @if (isRestoringRevision() === rev.id) {
                         <span class="spinner-circle-xs mr-1" aria-hidden="true"></span>
@@ -1856,9 +2035,9 @@
                   }
                 </div>
                 <div class="revision-meta-info">
-                  <span>{{ rev.charCount }} chars</span>
+                  <span>{{ t('clipboard.historyDrawer.charsShort', '{count} chars', { count: rev.charCount ?? 0 }) }}</span>
                   <span class="meta-dot">•</span>
-                  <span>{{ rev.lineCount }} lines</span>
+                  <span>{{ t('clipboard.historyDrawer.linesShort', '{count} lines', { count: rev.lineCount ?? 0 }) }}</span>
                 </div>
                 @if (rev.textPreview) {
                   <p class="revision-preview-snippet">{{ rev.textPreview }}</p>
@@ -1910,7 +2089,7 @@
                   type="text" 
                   class="confirm-dialog-input" 
                   [(ngModel)]="confirmDialogInput" 
-                  [placeholder]="dialog.inputPlaceholder || 'Enter clipboard ID...'"
+                  [placeholder]="dialog.inputPlaceholder || t('clipboard.dialogs.inputPlaceholder', 'Enter clipboard ID...')"
                   (keyup.enter)="dialog.onActionWithInput ? dialog.onActionWithInput(confirmDialogInput) : dialog.action(); confirmDialog.set(null)"
                   autofocus
                 />
@@ -1925,7 +2104,7 @@
             class="confirm-cancel-btn" 
             (click)="dialog.onCancel ? dialog.onCancel() : null; confirmDialog.set(null)"
           >
-            {{ dialog.cancelText || 'Cancel' }}
+            {{ dialog.cancelText || t('clipboard.actions.cancel', 'Cancel') }}
           </button>
 
           @if (dialog.secondaryText && dialog.secondaryAction) {
@@ -1945,7 +2124,7 @@
             [class.btn-danger]="dialog.isDestructive"
             (click)="dialog.withInput && dialog.onActionWithInput ? dialog.onActionWithInput(confirmDialogInput) : dialog.action(); confirmDialog.set(null)"
           >
-            {{ dialog.confirmText || 'Confirm' }}
+            {{ dialog.confirmText || t('clipboard.actions.confirm', 'Confirm') }}
           </button>
         </div>
       </div>
@@ -1957,13 +2136,13 @@
   <!-- ═══════════════════════════════════════════════════════════ -->
   @if (isComparingConflict()) {
     <div class="modal-backdrop-blur" (click)="closeCompareConflict()">
-      <div class="compare-conflict-dialog" (click)="$event.stopPropagation()" role="dialog" aria-modal="true" aria-label="Compare Versions">
+      <div class="compare-conflict-dialog" (click)="$event.stopPropagation()" role="dialog" aria-modal="true" [attr.aria-label]="copy.textTab.compareConflict">
         <div class="compare-dialog-header">
           <div class="compare-title-row">
             <ts-icon name="git-compare" [size]="20" class="text-amber-500" />
             <h3 class="compare-dialog-title">{{ copy.textTab.compareConflict }}</h3>
           </div>
-          <button type="button" class="drawer-close-btn" (click)="closeCompareConflict()">
+          <button type="button" class="drawer-close-btn" (click)="closeCompareConflict()" [attr.aria-label]="copy.filesTab.lightbox.close">
             <ts-icon name="x" [size]="18" />
           </button>
         </div>
@@ -1971,7 +2150,7 @@
         <div class="compare-dialog-body">
           <div class="compare-pane mine-pane">
             <div class="compare-pane-header">
-              <span class="compare-pane-badge is-mine">Your Local Edits (Unsaved)</span>
+              <span class="compare-pane-badge is-mine">{{ t('clipboard.textTab.localEditsBadge', 'Your Local Edits (Unsaved)') }}</span>
               <button type="button" class="compare-use-btn is-primary" (click)="resolveConflictKeepMine()">
                 {{ copy.textTab.keepMine }}
               </button>
@@ -1981,7 +2160,7 @@
 
           <div class="compare-pane server-pane">
             <div class="compare-pane-header">
-              <span class="compare-pane-badge is-server">Server Confirmed Version</span>
+              <span class="compare-pane-badge is-server">{{ t('clipboard.textTab.serverVersionBadge', 'Server Confirmed Version') }}</span>
               <button type="button" class="compare-use-btn is-secondary" (click)="resolveConflictAcceptServer()">
                 {{ copy.textTab.acceptServer }}
               </button>
@@ -1992,11 +2171,34 @@
 
         <div class="compare-dialog-footer">
           <button type="button" class="confirm-cancel-btn" (click)="closeCompareConflict()">
-            Close
+            {{ copy.filesTab.lightbox.close }}
           </button>
         </div>
       </div>
     </div>
   }
+
+  <app-clipboard-manager-modal
+    [isOpen]="showClipboardManager()"
+    [initialMode]="managerInitialMode()"
+    [initialImportTab]="managerInitialImportTab()"
+    [autoReadDeviceOnOpen]="managerAutoReadDevice()"
+    [activeCode]="shareCode() || ''"
+    [activeTitle]="activeShare()?.title || ''"
+    [activePin]="activeRoomPin()"
+    [ownerToken]="ownerToken() || ''"
+    [e2eeEnabled]="e2eeEnabled()"
+    [encryptionKey]="encryptionKey()"
+    [sharedText]="sharedText()"
+    [items]="activeShare()?.items || []"
+    [remainingBytes]="remainingShareBytes()"
+    [preselectedExportIds]="managerPreselectedExportIds()"
+    [resolveExportBlobHandler]="resolveExportBlob"
+    [importDeviceCandidateHandler]="handleImportDeviceCandidate"
+    [importRemoteCandidateHandler]="handleImportRemoteCandidate"
+    (closeModal)="showClipboardManager.set(false)"
+    (remoteTransferCompleted)="onRemoteTransferCompleted($event)"
+    (statusToast)="onManagerToast($event)"
+  />
 
 </div>

@@ -2,6 +2,7 @@
 import { Component, ChangeDetectionStrategy, inject, viewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Title } from '@angular/platform-browser';
+import { resolveActiveOperationFromLocation, applyOperationSeoTags } from '@acklet/shared';
 import { ToolLayoutComponent, ToolShellConfig } from '@acklet/tool-shell';
 import { TOOL_REGISTRY, ToolRegistryItem } from '@acklet/tool-registry';
 import { PhotoMetadataComponent } from '../photo-metadata.component';
@@ -32,7 +33,12 @@ export class AppComponent {
   readonly metadataTool = viewChild<PhotoMetadataComponent>('metadataTool');
 
   constructor() {
-    this.titleService.setTitle('Photo Metadata Viewer & Remover | Acklet');
+    const activeOp = resolveActiveOperationFromLocation();
+    if (activeOp) {
+      applyOperationSeoTags(activeOp);
+    } else {
+      this.titleService.setTitle('Photo Metadata Viewer & Remover | Acklet');
+    }
   }
 
   onFilesDropped(files: File[]): void {

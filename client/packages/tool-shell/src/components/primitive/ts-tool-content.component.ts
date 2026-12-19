@@ -1,13 +1,16 @@
 // packages/tool-shell/src/components/primitive/ts-tool-content.component.ts
-import { Component, input, computed, ElementRef, inject, OnInit, OnDestroy, effect, NgZone, ChangeDetectionStrategy } from '@angular/core';
+import { Component, input, computed, signal, ElementRef, inject, OnInit, OnDestroy, effect, NgZone, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule, DOCUMENT } from '@angular/common';
 import { ToolRegistryItem, getAllTools, ToolFaq } from '@acklet/tool-registry';
 import { getToolUrl } from '@acklet/shared';
 import { HlmBadgeImports } from '../../helm/badge';
 import { HlmItemImports } from '../../helm/item';
 import { TsIconComponent } from '../icon/ts-icon.component';
+import { TsToolTileComponent } from './ts-tool-tile.component';
 import { TsFaqComponent } from './ts-faq.component';
 import { TsRevealDirective } from '../../directives/ts-reveal.directive';
+import { TsHelpfulRatingRowComponent } from '../feedback/ts-helpful-rating-row.component';
+import { ToolI18nService } from '../../services/tool-i18n.service';
 
 @Component({
   selector: 'ts-tool-content',
@@ -18,8 +21,10 @@ import { TsRevealDirective } from '../../directives/ts-reveal.directive';
     HlmBadgeImports,
     HlmItemImports,
     TsIconComponent,
+    TsToolTileComponent,
     TsFaqComponent,
-    TsRevealDirective
+    TsRevealDirective,
+    TsHelpfulRatingRowComponent
   ],
   template: `
     @if (tool(); as currentTool) {
@@ -28,15 +33,15 @@ import { TsRevealDirective } from '../../directives/ts-reveal.directive';
         <!-- ══════════════════════════════════════════════════════ -->
         <!-- 1. About Section                                      -->
         <!-- ══════════════════════════════════════════════════════ -->
-        @if (aboutParagraphs().length > 0 || (currentTool.features && currentTool.features.length > 0)) {
+        @if (aboutParagraphs().length > 0 || featuresList().length > 0) {
           <div class="ts-section-divider" role="separator"></div>
           <section 
             id="about" 
             class="ts-content-section" 
-            [attr.aria-label]="'About ' + currentTool.name"
+            [attr.aria-label]="i18n.t('aboutPanel.aboutTool', { name: toolDisplayName() })"
           >
             <div class="ts-section-header" appReveal [revealDelay]="0">
-              <h2 class="ts-section-title">About {{ currentTool.name }}</h2>
+              <h2 class="ts-section-title">{{ i18n.t('aboutPanel.aboutTool', { name: toolDisplayName() }) }}</h2>
             </div>
 
             @if (aboutParagraphs().length > 0) {
@@ -47,9 +52,9 @@ import { TsRevealDirective } from '../../directives/ts-reveal.directive';
               </div>
             }
 
-            @if (currentTool.features && currentTool.features.length > 0) {
-              <div class="ts-feature-chips-wrap" aria-label="Key features">
-                @for (feature of currentTool.features; track feature; let fIdx = $index) {
+            @if (featuresList().length > 0) {
+              <div class="ts-feature-chips-wrap" [attr.aria-label]="i18n.t('aboutPanel.keyFeatures')">
+                @for (feature of featuresList(); track feature; let fIdx = $index) {
                   <span 
                     hlmBadge 
                     appReveal 
@@ -75,11 +80,11 @@ import { TsRevealDirective } from '../../directives/ts-reveal.directive';
           <section 
             id="how-to-use" 
             class="ts-content-section" 
-            aria-label="How to use this tool"
+            [attr.aria-label]="i18n.t('aboutPanel.howToUse')"
           >
             <div class="ts-section-header" appReveal [revealDelay]="0">
-              <h2 class="ts-section-title">How to use</h2>
-              <span class="ts-section-subtitle">Follow these quick steps to get started immediately.</span>
+              <h2 class="ts-section-title">{{ i18n.t('aboutPanel.howToUse') }}</h2>
+              <span class="ts-section-subtitle">{{ i18n.t('aboutPanel.howToSubtitle') }}</span>
             </div>
 
             <div class="ts-steps-list" role="list">
@@ -102,24 +107,26 @@ import { TsRevealDirective } from '../../directives/ts-reveal.directive';
                 </div>
               }
             </div>
+            <ts-helpful-rating-row />
           </section>
         }
 
         <!-- ══════════════════════════════════════════════════════ -->
         <!-- 3. FAQ Section                                        -->
         <!-- ══════════════════════════════════════════════════════ -->
-        @if (currentTool.faqs && currentTool.faqs.length > 0) {
+        @if (faqList().length > 0) {
           <div class="ts-section-divider" role="separator"></div>
           <section 
             id="faq" 
             class="ts-content-section" 
-            aria-label="Frequently Asked Questions"
+            [attr.aria-label]="i18n.t('aboutPanel.faqHeading')"
           >
-            <ts-faq 
-              [faqs]="currentTool.faqs" 
-              title="Frequently Asked Questions" 
+            <ts-faq
+              [faqs]="faqList()"
+              [title]="i18n.t('aboutPanel.faqHeading')"
               [multiple]="false"
             />
+            <ts-helpful-rating-row />
           </section>
         }
 
@@ -131,11 +138,11 @@ import { TsRevealDirective } from '../../directives/ts-reveal.directive';
           <section 
             id="related" 
             class="ts-content-section" 
-            aria-label="Related tools"
+            [attr.aria-label]="i18n.t('aboutPanel.relatedTools')"
           >
             <div class="ts-section-header" appReveal [revealDelay]="0">
-              <h2 class="ts-section-title">Related tools</h2>
-              <span class="ts-section-subtitle">Discover more utilities in the Acklet ecosystem.</span>
+              <h2 class="ts-section-title">{{ i18n.t('aboutPanel.relatedTools') }}</h2>
+              <span class="ts-section-subtitle">{{ i18n.t('aboutPanel.relatedSubtitle') }}</span>
             </div>
 
             <div class="ts-related-grid" role="list">
@@ -144,18 +151,30 @@ import { TsRevealDirective } from '../../directives/ts-reveal.directive';
                   [href]="getToolSubdomainUrl(relTool.slug)" 
                   class="ts-related-link-wrapper"
                   role="listitem"
-                  [attr.aria-label]="relTool.name"
+                  [attr.aria-label]="i18n.resolveToolName(relTool)"
                   appReveal
                   [revealVariant]="'fade-up'"
                   [revealDelay]="idx * 45"
+                  (pointerenter)="hoveredRelatedSlug.set(relTool.slug)"
+                  (pointerleave)="clearHoveredRelated(relTool.slug)"
+                  (focusin)="focusedRelatedSlug.set(relTool.slug)"
+                  (focusout)="clearFocusedRelated(relTool.slug)"
                 >
                   <hlm-item variant="outline" class="ts-related-item-card">
                     <hlm-item-media>
-                      <ts-icon [name]="relTool.icon" [size]="24" class="ts-related-icon" />
+                      <ts-tool-tile
+                        [toolId]="relTool.slug"
+                        [icon]="relTool.icon"
+                        [name]="i18n.resolveToolName(relTool)"
+                        [category]="relTool.category"
+                        [size]="36"
+                        variant="neutral"
+                        [active]="hoveredRelatedSlug() === relTool.slug || focusedRelatedSlug() === relTool.slug"
+                      />
                     </hlm-item-media>
                     <hlm-item-content>
-                      <span class="ts-related-title">{{ relTool.name }}</span>
-                      <p class="ts-related-desc">{{ relTool.shortDescription }}</p>
+                      <span class="ts-related-title">{{ i18n.resolveToolName(relTool) }}</span>
+                      <p class="ts-related-desc">{{ i18n.resolveToolText(relTool.slug, 'shortDescription', relTool.shortDescription) }}</p>
                     </hlm-item-content>
                     <hlm-item-actions>
                       <div class="ts-related-arrow-btn" aria-hidden="true">
@@ -546,6 +565,7 @@ import { TsRevealDirective } from '../../directives/ts-reveal.directive';
 export class TsToolContentComponent implements OnInit, OnDestroy {
   readonly tool = input<ToolRegistryItem | null>(null);
 
+  readonly i18n = inject(ToolI18nService);
   private readonly el = inject(ElementRef<HTMLElement>);
   private readonly document = inject(DOCUMENT);
   private readonly zone = inject(NgZone);
@@ -555,21 +575,49 @@ export class TsToolContentComponent implements OnInit, OnDestroy {
   constructor() {
     // Dynamically inject/update FAQPage JSON-LD schema into head
     effect(() => {
-      const t = this.tool();
-      this.updateFaqSchema(t?.faqs);
+      this.updateFaqSchema(this.faqList());
     });
   }
 
+  readonly toolDisplayName = computed(() => {
+    this.i18n.locale();
+    const t = this.tool();
+    if (!t) return '';
+    return this.i18n.resolveToolName(t);
+  });
+
   readonly aboutParagraphs = computed<string[]>(() => {
-    const desc = this.tool()?.about || this.tool()?.description;
+    this.i18n.locale();
+    const t = this.tool();
+    if (!t) return [];
+    const desc = this.i18n.resolveToolText(t.slug, 'about', t.about || t.description || '');
     if (!desc) return [];
     return desc.split('\n\n').map(p => p.trim()).filter(p => p.length > 0);
   });
 
-  readonly howToSteps = computed<string[]>(() => {
+  readonly featuresList = computed<readonly string[]>(() => {
+    this.i18n.locale();
     const t = this.tool();
     if (!t) return [];
-    return (t.howTo && t.howTo.length > 0) ? t.howTo : (t.howItWorks || []);
+    return this.i18n.resolveToolArray<string>(t.slug, 'features', t.features || []);
+  });
+
+  readonly howToSteps = computed<readonly string[]>(() => {
+    this.i18n.locale();
+    const t = this.tool();
+    if (!t) return [];
+    return this.i18n.resolveToolArray<string>(
+      t.slug,
+      'howTo',
+      (t.howTo && t.howTo.length > 0) ? t.howTo : (t.howItWorks || [])
+    );
+  });
+
+  readonly faqList = computed<ToolFaq[]>(() => {
+    this.i18n.locale();
+    const t = this.tool();
+    if (!t) return [];
+    return [...this.i18n.resolveToolArray<ToolFaq>(t.slug, 'faqs', t.faqs || [])];
   });
 
   readonly relatedTools = computed<ToolRegistryItem[]>(() => {
@@ -597,6 +645,17 @@ export class TsToolContentComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.removeFaqSchema();
+  }
+
+  readonly hoveredRelatedSlug = signal<string | null>(null);
+  readonly focusedRelatedSlug = signal<string | null>(null);
+
+  clearHoveredRelated(slug: string): void {
+    if (this.hoveredRelatedSlug() === slug) this.hoveredRelatedSlug.set(null);
+  }
+
+  clearFocusedRelated(slug: string): void {
+    if (this.focusedRelatedSlug() === slug) this.focusedRelatedSlug.set(null);
   }
 
   formatStepIndex(index: number): string {

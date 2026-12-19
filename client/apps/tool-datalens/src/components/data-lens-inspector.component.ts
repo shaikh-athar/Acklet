@@ -1,6 +1,7 @@
 import { Component, ChangeDetectionStrategy, input, output, signal, computed, ViewChild, ElementRef, inject, HostListener, AfterViewChecked } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { CLOUD_BRAND_ICONS, CloudDropboxService, CloudGoogleDriveService } from '@acklet/tool-shell';
 import { JsonLensResult, JsonStats, DataLensService, GraphNode } from '../services/data-lens.service';
 import { IconComponent } from './icon.component';
 import { InspectorEmptyStateComponent } from './inspector-empty-state.component';
@@ -215,6 +216,18 @@ import { InspectorEmptyStateComponent } from './inspector-empty-state.component'
           <button class="panel-btn icon-only-btn" (click)="copyClick.emit()" [title]="copied() ? 'Copied!' : 'Copy Output'">
             <app-icon [name]="copied() ? 'check-check' : 'copy'" class="icon-xs"></app-icon>
           </button>
+          @if (cloudDropbox?.isConfigured()) {
+            <button class="panel-btn" (click)="saveOutputToCloud('dropbox')" title="Save output to Dropbox">
+              <img [src]="brandIcons.dropbox" width="14" height="14" alt="" aria-hidden="true" style="width:14px;height:14px;object-fit:contain;display:block" />
+              <span class="btn-text">Dropbox</span>
+            </button>
+          }
+          @if (cloudGoogleDrive?.isConfigured()) {
+            <button class="panel-btn" (click)="saveOutputToCloud('google')" title="Save output to Google Drive">
+              <img [src]="brandIcons.googleDrive" width="14" height="14" alt="" aria-hidden="true" style="width:14px;height:14px;object-fit:contain;display:block" />
+              <span class="btn-text">Drive</span>
+            </button>
+          }
         </div>
       </div>
 
@@ -1203,6 +1216,25 @@ export class JsonLensInspectorComponent implements AfterViewChecked {
       dart: '.dart'
     };
     return map[lang] || '.txt';
+  }
+
+  readonly brandIcons = CLOUD_BRAND_ICONS;
+  readonly cloudDropbox = inject(CloudDropboxService, { optional: true });
+  readonly cloudGoogleDrive = inject(CloudGoogleDriveService, { optional: true });
+
+  async saveOutputToCloud(provider: 'dropbox' | 'google'): Promise<void> {
+    const cloud = provider === 'google' ? this.cloudGoogleDrive : this.cloudDropbox;
+    const providerLabel = provider === 'google' ? 'Google Drive' : 'Dropbox';
+    if (!cloud) return;
+    const fmt = this.effectiveFormat() || 'json';
+    const raw = this.displayOutput() || (this.result()?.parsedData ? JSON.stringify(this.result()!.parsedData, null, 2) : '');
+    if (!raw) return;
+    const ext = fmt === 'stringify' ? 'txt' : fmt;
+    const blob = new Blob([raw], { type: 'text/plain;charset=utf-8' });
+    await cloud.openExportModal({
+      title: `Save DataLens output to ${providerLabel}`,
+      files: [{ blob, fileName: `datalens-output.${ext}` }]
+    });
   }
 
   private downloadFile(content: string, filename: string, mimeType: string) {

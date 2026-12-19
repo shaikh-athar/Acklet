@@ -3,7 +3,7 @@ title: "Time Zone Converter"
 type: feature
 status: done
 created: 2026-12-07
-last_updated: 2026-12-09
+last_updated: 2026-12-16
 owner: "acklet-tools"
 related:
   - "[[00-index/features-moc]]"
@@ -61,6 +61,7 @@ tags:
 ## 4. What We Have Done
 - `2026-12-07` — Shipped `tool-timezone-converter` with `TIMEZONE_CONVERTER_MANIFEST`, three-tab workspace (`Convert`, `World Clock`, `Meeting Planner`), natural-language parser, solar day/night bars, and unit/component Vitest suites.
 - `2026-12-09` — Created canonical `02-features/timezone-converter/README.md` under the restructured Obsidian vault.
+- `2026-12-16` — Wired 26-language runtime `ToolI18nService` translation and `Intl` date/time locale formatting across `TimezoneConverterComponent`, `WorldClockTabComponent`, `MeetingPlannerTabComponent`, `ZonePickerComponent`, `DropdownComponent`, `timezone-engine.ts`, and `timezone-extras.ts` while preserving selected zones and natural-language queries (`timezone-i18n.spec.ts`).
 
 ## 5. What Remains
 - Add dedicated Playwright E2E coverage inside the repository verification suite for DST transition dates and share-link hydration.
@@ -79,4 +80,5 @@ tags:
 
 | date | change | requirement or reason | files affected | how to revert |
 |---|---|---|---|---|
+| 2026-12-16 | Wired 26-language runtime `ToolI18nService` translation (`timezone.*` keys, `formatDayDelta`, `formatDiffLabel`, `Intl` locale date formatting, child tabs & zone pickers) while preserving zones/inputs; added `timezone-i18n.spec.ts` ([[03-modules/i18n-system]]) | Translate Time Zone Converter tabs, quick input controls, World Clock, and Meeting Planner dynamically across all 26 locales | `client/apps/tool-timezone-converter/src/{components/**,models/timezone.models.ts,services/{timezone-engine,timezone-extras}.ts,timezone-i18n.spec.ts}`, `client/public/assets/i18n/*.json` | Revert `ToolI18nService` bindings in `tool-timezone-converter` components and engine/extras error keys |
 | 2026-12-09 | Created `README.md` matching Master Template and mapped `client/apps/tool-timezone-converter/` | Phase 2/3 vault restructuring — document undocumented live tool | `docs/02-features/timezone-converter/README.md` | `rm docs/02-features/timezone-converter/README.md` |

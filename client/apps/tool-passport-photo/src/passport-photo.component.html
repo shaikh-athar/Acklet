@@ -1234,6 +1234,36 @@
           </span>
         </button>
 
+        @if (cloudDropbox?.isConfigured()) {
+          <button
+            hlmBtn
+            type="button"
+            variant="outline"
+            size="lg"
+            class="pp-btn"
+            [disabled]="outputMode() === 'sheet' && !sheetLayout().fits"
+            (click)="saveToDropboxFromOutputPage()"
+          >
+            <ts-icon name="dropbox" [size]="16" />
+            <span>Save to Dropbox</span>
+          </button>
+        }
+
+        @if (cloudGoogleDrive?.isConfigured()) {
+          <button
+            hlmBtn
+            type="button"
+            variant="outline"
+            size="lg"
+            class="pp-btn"
+            [disabled]="outputMode() === 'sheet' && !sheetLayout().fits"
+            (click)="saveToGoogleDriveFromOutputPage()"
+          >
+            <ts-icon name="google-drive" [size]="16" />
+            <span>Save to Drive</span>
+          </button>
+        }
+
         <button
           hlmBtn
           type="button"

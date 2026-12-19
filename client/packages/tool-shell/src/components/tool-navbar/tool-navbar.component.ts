@@ -4,6 +4,7 @@ import { ToolRegistryItem, getToolsByCategory } from '@acklet/tool-registry';
 import { getToolUrl, getPortalUrl } from '@acklet/shared';
 import { ResponsiveService } from '../../services/responsive.service';
 import { ToolThemeService } from '../../services/tool-theme.service';
+import { ToolI18nService } from '../../services/tool-i18n.service';
 import { TsIconComponent } from '../icon/ts-icon.component';
 
 @Component({
@@ -22,29 +23,29 @@ import { TsIconComponent } from '../icon/ts-icon.component';
               type="button"
               class="btn-nav-icon drawer-trigger-btn"
               (click)="exploreClick.emit()"
-              aria-label="Open tool navigation drawer"
-              title="Explore all tools"
+              [attr.aria-label]="i18n.t('shell.navbar.openDrawerAria')"
+              [title]="i18n.t('shell.navbar.exploreToolsTitle')"
             >
               <ts-icon name="menu" [size]="20" />
             </button>
           } @else {
-            <a [href]="portalUrl" class="btn-portal-back" title="Back to Acklet Portal" aria-label="Back to Acklet Portal">
+            <a [href]="portalUrl" class="btn-portal-back" [title]="i18n.t('shell.commandPalette.navPortalTitle')" [attr.aria-label]="i18n.t('shell.commandPalette.navPortalTitle')">
               <span>←</span>
             </a>
           }
 
           <div class="brand-icon-box">
-            <span class="tool-brand-glyph">{{ tool().name.charAt(0) }}</span>
+            <span class="tool-brand-glyph">{{ i18n.resolveToolName(tool()).charAt(0) }}</span>
           </div>
-          <span class="tool-brand-name">{{ tool().name }}</span>
+          <span class="tool-brand-name">{{ i18n.resolveToolName(tool()) }}</span>
         </div>
 
         <!-- 2. Center: Category Peers (Desktop / Tablet Landscape only) -->
         @if (!responsive.isPhone() && !responsive.isTabletPortrait()) {
-          <nav class="tool-category-peers" aria-label="Related tools">
+          <nav class="tool-category-peers" [attr.aria-label]="i18n.t('aboutPanel.relatedTools')">
             @for (peer of peerTools(); track peer.slug) {
               <a [href]="getToolUrl(peer)" class="peer-tool-link">
-                {{ peer.name }}
+                {{ i18n.resolveToolName(peer) }}
               </a>
             }
           </nav>
@@ -57,9 +58,9 @@ import { TsIconComponent } from '../icon/ts-icon.component';
               type="button" 
               class="btn-explore-drawer" 
               (click)="exploreClick.emit()"
-              aria-label="Explore more tools"
+              [attr.aria-label]="i18n.t('shell.navbar.exploreMoreAria')"
             >
-              <span class="explore-text">Explore more</span>
+              <span class="explore-text">{{ i18n.t('shell.navbar.exploreMore') }}</span>
               <span class="explore-icon">☰</span>
             </button>
           } @else {
@@ -70,7 +71,7 @@ import { TsIconComponent } from '../icon/ts-icon.component';
                 class="btn-nav-icon overflow-trigger-btn"
                 [class.active]="isOverflowOpen()"
                 (click)="toggleOverflow($event)"
-                aria-label="Tool options (Share, Theme, Home)"
+                [attr.aria-label]="i18n.t('shell.navbar.optionsAria')"
                 [attr.aria-expanded]="isOverflowOpen()"
                 aria-haspopup="menu"
               >
@@ -83,13 +84,13 @@ import { TsIconComponent } from '../icon/ts-icon.component';
                   <!-- Share Action -->
                   <button type="button" role="menuitem" class="overflow-menu-btn" (click)="onShareTool()">
                     <ts-icon name="share-2" [size]="16" class="menu-btn-icon" />
-                    <span>{{ shareButtonText() }}</span>
+                    <span>{{ shareJustCopied() ? i18n.t('shell.share.copiedConfirm') : i18n.t('shell.navbar.shareTool') }}</span>
                   </button>
 
                   <!-- Theme Toggle Action -->
                   <button type="button" role="menuitem" class="overflow-menu-btn" (click)="onToggleTheme()">
                     <ts-icon [name]="themeService.effectiveTheme() === 'dark' ? 'sun' : 'moon'" [size]="16" class="menu-btn-icon" />
-                    <span>Switch to {{ themeService.effectiveTheme() === 'dark' ? 'Light' : 'Dark' }} mode</span>
+                    <span>{{ themeService.effectiveTheme() === 'dark' ? i18n.t('shell.theme.switchToLight') : i18n.t('shell.theme.switchToDark') }}</span>
                   </button>
 
                   <div class="menu-divider"></div>
@@ -97,7 +98,7 @@ import { TsIconComponent } from '../icon/ts-icon.component';
                   <!-- Back to Portal Home -->
                   <a [href]="portalUrl" class="overflow-menu-btn link-btn" (click)="isOverflowOpen.set(false)">
                     <ts-icon name="arrow-left" [size]="16" class="menu-btn-icon" />
-                    <span>Back to Acklet Portal</span>
+                    <span>{{ i18n.t('shell.commandPalette.navPortalTitle') }}</span>
                   </a>
                 </div>
               }
@@ -373,10 +374,11 @@ export class ToolNavbarComponent {
 
   readonly responsive = inject(ResponsiveService);
   readonly themeService = inject(ToolThemeService);
+  readonly i18n = inject(ToolI18nService);
 
   readonly portalUrl = getPortalUrl();
   readonly isOverflowOpen = signal<boolean>(false);
-  readonly shareButtonText = signal<string>('Share this tool');
+  readonly shareJustCopied = signal<boolean>(false);
 
   readonly peerTools = computed(() => {
     const current = this.tool();
@@ -391,19 +393,20 @@ export class ToolNavbarComponent {
 
   async onShareTool(): Promise<void> {
     this.isOverflowOpen.set(false);
+    const t = this.tool();
     if (typeof navigator !== 'undefined' && navigator.share) {
       try {
         await navigator.share({
-          title: this.tool().name,
-          text: this.tool().shortDescription,
+          title: this.i18n.resolveToolName(t),
+          text: this.i18n.resolveToolText(t.slug, 'shortDescription', t.shortDescription),
           url: window.location.href
         });
       } catch (_) {}
     } else if (typeof navigator !== 'undefined' && navigator.clipboard) {
       try {
         await navigator.clipboard.writeText(window.location.href);
-        this.shareButtonText.set('Link copied!');
-        setTimeout(() => this.shareButtonText.set('Share this tool'), 2000);
+        this.shareJustCopied.set(true);
+        setTimeout(() => this.shareJustCopied.set(false), 2000);
       } catch (_) {}
     }
   }
@@ -414,6 +417,6 @@ export class ToolNavbarComponent {
   }
 
   getToolUrl(item: ToolRegistryItem): string {
-    return getToolUrl(item.subdomain || item.slug);
+    return getToolUrl(item.slug);
   }
 }

@@ -20,9 +20,13 @@
       <div class="landing-hero-area">
         <!-- 1. Single Rotating Hero Headline -->
         <div class="rotating-headline-container">
-          <h1 class="hero-main-title">
-            Convert <span class="rotating-word-accent font-bold">{{ heroRotatingWords[currentRotatingIndex()] }}</span>
-          </h1>
+          @if (activeOperation) {
+            <h1 class="hero-main-title">{{ activeOperation.h1 }}</h1>
+          } @else {
+            <h1 class="hero-main-title">
+              Convert <span class="rotating-word-accent font-bold">{{ heroRotatingWords[currentRotatingIndex()] }}</span>
+            </h1>
+          }
           <p class="hero-subtitle">
             Universal client-side image conversion. 100% private in your browser.
           </p>
@@ -57,8 +61,8 @@
           </div>
 
           <!-- Source Dropdown Menu (This device, Google Drive, Dropbox, Clipboard) -->
-          @if (isSourceMenuOpen()) {
-            <div class="source-dropdown-menu" role="menu">
+          @if (sourceMenu.rendered()) {
+            <div class="source-dropdown-menu" [class.is-closing]="sourceMenu.closing()" role="menu">
               <!-- 1. This device -->
               <button
                 type="button"
@@ -74,16 +78,18 @@
               <button
                 type="button"
                 role="menuitem"
-                class="source-menu-item is-disabled"
-                [title]="!isGoogleDriveConfigured ? 'Not set up yet' : 'Google Drive'"
-                [attr.aria-disabled]="!isGoogleDriveConfigured"
+                class="source-menu-item"
+                [class.is-disabled]="!isGoogleDriveImportConfigured"
+                [disabled]="!isGoogleDriveImportConfigured"
+                [title]="!isGoogleDriveImportConfigured ? 'Not set up yet' : 'Google Drive'"
+                [attr.aria-disabled]="!isGoogleDriveImportConfigured"
                 (click)="onSelectSource('drive')"
               >
                 <span class="item-icon-circle">
                   <img [src]="sourceIcons.googleDrive" alt="" aria-hidden="true" class="item-brand-logo" />
                 </span>
                 <span class="item-label">Google Drive</span>
-                @if (!isGoogleDriveConfigured) {
+                @if (!isGoogleDriveImportConfigured) {
                   <span class="not-set-up-badge">Not set up yet</span>
                 }
               </button>
@@ -92,7 +98,9 @@
               <button
                 type="button"
                 role="menuitem"
-                class="source-menu-item is-disabled"
+                class="source-menu-item"
+                [class.is-disabled]="!isDropboxConfigured"
+                [disabled]="!isDropboxConfigured"
                 [title]="!isDropboxConfigured ? 'Not set up yet' : 'Dropbox'"
                 [attr.aria-disabled]="!isDropboxConfigured"
                 (click)="onSelectSource('dropbox')"
@@ -111,9 +119,13 @@
                 type="button"
                 role="menuitem"
                 class="source-menu-item"
+                (pointerenter)="clipboardSourceHovered.set(true)"
+                (pointerleave)="clipboardSourceHovered.set(false)"
+                (focusin)="clipboardSourceHovered.set(true)"
+                (focusout)="clipboardSourceHovered.set(false)"
                 (click)="onSelectSource('clipboard')"
               >
-                <ts-icon name="clipboard" [size]="16" class="item-icon" />
+                <app-tool-mapped-icon toolId="clipboard" [size]="16" [active]="clipboardSourceHovered()" class="item-icon" />
                 <span class="item-label">Paste from clipboard</span>
               </button>
             </div>
@@ -259,8 +271,8 @@
             </div>
 
             <!-- Save To Menu (4 items in exact order) -->
-            @if (isSaveToMenuOpen()) {
-              <div class="save-to-menu-dropdown" role="menu">
+            @if (saveToMenu.rendered()) {
+              <div class="save-to-menu-dropdown" [class.is-closing]="saveToMenu.closing()" role="menu">
                 <!-- 1. Download to device -->
                 <button
                   type="button"
@@ -276,7 +288,9 @@
                 <button
                   type="button"
                   role="menuitem"
-                  class="save-to-menu-item is-disabled"
+                  class="save-to-menu-item"
+                  [class.is-disabled]="!isGoogleDriveConfigured"
+                  [disabled]="!isGoogleDriveConfigured"
                   [title]="!isGoogleDriveConfigured ? 'Not set up yet' : 'Google Drive'"
                   [attr.aria-disabled]="!isGoogleDriveConfigured"
                   (click)="onSaveToDestination('drive')"
@@ -294,7 +308,9 @@
                 <button
                   type="button"
                   role="menuitem"
-                  class="save-to-menu-item is-disabled"
+                  class="save-to-menu-item"
+                  [class.is-disabled]="!isDropboxConfigured"
+                  [disabled]="!isDropboxConfigured"
                   [title]="!isDropboxConfigured ? 'Not set up yet' : 'Dropbox'"
                   [attr.aria-disabled]="!isDropboxConfigured"
                   (click)="onSaveToDestination('dropbox')"
@@ -312,7 +328,9 @@
                 <button
                   type="button"
                   role="menuitem"
-                  class="save-to-menu-item is-disabled"
+                  class="save-to-menu-item"
+                  [class.is-disabled]="!isOneDriveConfigured"
+                  [disabled]="!isOneDriveConfigured"
                   [title]="!isOneDriveConfigured ? 'Not set up yet' : 'OneDrive'"
                   [attr.aria-disabled]="!isOneDriveConfigured"
                   (click)="onSaveToDestination('onedrive')"
@@ -344,6 +362,12 @@
           }
         </div>
       </main>
+
+      <ts-next-step-suggestions
+        [resultReady]="state.currentScreen() === 'output' && state.completedCount() > 0"
+        [context]="suggestionContext()"
+        [completionKey]="state.completedCount()"
+      />
     </div>
   }
 

@@ -1,12 +1,13 @@
 import { Component, input, signal, computed, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ToolRegistryItem, getToolsByCategory } from '@acklet/tool-registry';
-import { getToolUrl } from '@acklet/shared';
+import { getToolUrl, resolveActiveOperationFromLocation, applyOperationSeoTags } from '@acklet/shared';
 import { ToolNavbarComponent } from '../tool-navbar/tool-navbar.component';
 import { ExploreDrawerComponent } from '../explore-drawer/explore-drawer.component';
 import { ToolAdSlotComponent } from '../ad-slot/tool-ad-slot.component';
 import { ToolFooterComponent } from '../tool-footer/tool-footer.component';
 import { ResponsiveService } from '../../services/responsive.service';
+import { TsHelpfulRatingRowComponent } from '../feedback/ts-helpful-rating-row.component';
 
 export type ToolViewTab = 'tool' | 'about' | 'how-it-works' | 'faq' | 'related';
 
@@ -18,7 +19,8 @@ export type ToolViewTab = 'tool' | 'about' | 'how-it-works' | 'faq' | 'related';
     ToolNavbarComponent,
     ExploreDrawerComponent,
     ToolAdSlotComponent,
-    ToolFooterComponent
+    ToolFooterComponent,
+    TsHelpfulRatingRowComponent
   ],
   template: `
     <div class="tool-shell-container">
@@ -165,6 +167,7 @@ export type ToolViewTab = 'tool' | 'about' | 'how-it-works' | 'faq' | 'related';
                         </li>
                       }
                     </ol>
+                    <ts-helpful-rating-row />
                   </article>
                 }
               </div>
@@ -195,6 +198,7 @@ export type ToolViewTab = 'tool' | 'about' | 'how-it-works' | 'faq' | 'related';
                         </div>
                       }
                     </div>
+                    <ts-helpful-rating-row />
                   </article>
                 }
               </div>
@@ -264,6 +268,7 @@ export type ToolViewTab = 'tool' | 'about' | 'how-it-works' | 'faq' | 'related';
                       </li>
                     }
                   </ol>
+                  <ts-helpful-rating-row />
                 </article>
               }
 
@@ -291,6 +296,7 @@ export type ToolViewTab = 'tool' | 'about' | 'how-it-works' | 'faq' | 'related';
                       </div>
                     }
                   </div>
+                  <ts-helpful-rating-row />
                 </article>
               }
 
@@ -738,8 +744,36 @@ export class ToolLayoutComponent implements OnInit {
 
   ngOnInit(): void {
     if (typeof document !== 'undefined') {
+      const activeOperation = resolveActiveOperationFromLocation();
+      if (activeOperation) {
+        applyOperationSeoTags(activeOperation, document);
+        return;
+      }
+
       const seoTitle = this.tool().seo?.title || `${this.tool().name} — Free Online Tool`;
       document.title = seoTitle;
+
+      const canonicalUrl = getToolUrl(this.tool().slug, {
+        isProduction: true,
+        baseDomain: 'acklet.com',
+        protocol: 'https'
+      });
+
+      let canonicalLink = document.querySelector('link[rel="canonical"]') as HTMLLinkElement | null;
+      if (!canonicalLink) {
+        canonicalLink = document.createElement('link');
+        canonicalLink.setAttribute('rel', 'canonical');
+        document.head.appendChild(canonicalLink);
+      }
+      canonicalLink.setAttribute('href', canonicalUrl);
+
+      let ogUrl = document.querySelector('meta[property="og:url"]') as HTMLMetaElement | null;
+      if (!ogUrl) {
+        ogUrl = document.createElement('meta');
+        ogUrl.setAttribute('property', 'og:url');
+        document.head.appendChild(ogUrl);
+      }
+      ogUrl.setAttribute('content', canonicalUrl);
     }
   }
 
@@ -756,6 +790,6 @@ export class ToolLayoutComponent implements OnInit {
   }
 
   getToolUrl(tool: ToolRegistryItem): string {
-    return getToolUrl(tool.subdomain || tool.slug);
+    return getToolUrl(tool.slug);
   }
 }

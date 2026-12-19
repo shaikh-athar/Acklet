@@ -11,14 +11,18 @@
         <span class="tzc-title-icon" aria-hidden="true">
           <ts-icon name="clock" [size]="20" />
         </span>
-        <h2 class="tzc-title">Time Zone Converter</h2>
+        @if (activeOperation) {
+          <h1 class="tzc-title">{{ activeOperation.h1 }}</h1>
+        } @else {
+          <h2 class="tzc-title">{{ t('tools.timezone-converter.name', 'Time Zone Converter') }}</h2>
+        }
       </div>
     </div>
 
     <div class="tzc-toolbar">
-      <div class="tzc-local-pill" [hlmTooltip]="'Your detected system time zone: ' + userLocalZone()">
+      <div class="tzc-local-pill" [hlmTooltip]="t('timezone.header.localTooltip', 'Your detected system time zone: {zone}', { zone: userLocalZone() })">
         <ts-icon name="globe" [size]="14" class="tzc-local-icon" />
-        <span class="tzc-local-label">You: {{ userLocalInfo().city }}</span>
+        <span class="tzc-local-label">{{ t('timezone.header.youLabel', 'You: {city}', { city: userLocalInfo().city }) }}</span>
         <app-tz-badge
           [label]="userLocalInfo().abbreviation"
           variant="accent"
@@ -26,13 +30,13 @@
         />
       </div>
 
-      <div class="tzc-format-toggle" role="group" aria-label="Time format">
+      <div class="tzc-format-toggle" role="group" [attr.aria-label]="t('timezone.header.timeFormatAria', 'Time format')">
         <button
           type="button"
           class="tzc-format-btn"
           [class.is-active]="timeFormat() === '12h'"
           [attr.aria-pressed]="timeFormat() === '12h'"
-          [hlmTooltip]="'12-hour clock (Shortcut: T)'"
+          [hlmTooltip]="t('timezone.header.format12hTooltip', '12-hour clock (Shortcut: T)')"
           (click)="setFormat('12h')"
         >
           12h
@@ -42,7 +46,7 @@
           class="tzc-format-btn"
           [class.is-active]="timeFormat() === '24h'"
           [attr.aria-pressed]="timeFormat() === '24h'"
-          [hlmTooltip]="'24-hour clock (Shortcut: T)'"
+          [hlmTooltip]="t('timezone.header.format24hTooltip', '24-hour clock (Shortcut: T)')"
           (click)="setFormat('24h')"
         >
           24h
@@ -54,17 +58,17 @@
   <!-- Three-Tab Workbench -->
   <hlm-tabs [tab]="activeTab()" (tabChange)="onTabChange($event)" class="tzc-tabs">
     <div class="tzc-tablist-scroll">
-      <hlm-tabs-list variant="underline" aria-label="Time zone views" class="tzc-tabs-list">
+      <hlm-tabs-list variant="underline" [attr.aria-label]="t('timezone.tabs.viewsAria', 'Time zone views')" class="tzc-tabs-list">
         <button
           type="button"
           hlmTabsTrigger
           triggerFor="convert"
           variant="underline"
           class="tzc-tab-trigger"
-          [hlmTooltip]="'Convert a date and time across zones'"
+          [hlmTooltip]="t('timezone.tabs.convertTooltip', 'Convert a date and time across zones')"
         >
           <ts-icon name="arrow-left-right" [size]="15" class="tzc-tab-icon" />
-          <span class="tzc-tab-label">Convert</span>
+          <span class="tzc-tab-label">{{ t('timezone.tabs.convert', 'Convert') }}</span>
         </button>
         <button
           type="button"
@@ -72,10 +76,10 @@
           triggerFor="clock"
           variant="underline"
           class="tzc-tab-trigger"
-          [hlmTooltip]="'Live world clocks with day/night indicators'"
+          [hlmTooltip]="t('timezone.tabs.worldClockTooltip', 'Live world clocks with day/night indicators')"
         >
           <ts-icon name="globe" [size]="15" class="tzc-tab-icon" />
-          <span class="tzc-tab-label">World Clock</span>
+          <span class="tzc-tab-label">{{ t('timezone.tabs.worldClock', 'World Clock') }}</span>
           <span class="tzc-tab-count">{{ worldClockZones().length }}</span>
         </button>
         <button
@@ -84,10 +88,10 @@
           triggerFor="planner"
           variant="underline"
           class="tzc-tab-trigger"
-          [hlmTooltip]="'Find overlapping meeting hours across zones'"
+          [hlmTooltip]="t('timezone.tabs.meetingPlannerTooltip', 'Find overlapping meeting hours across zones')"
         >
           <ts-icon name="calendar" [size]="15" class="tzc-tab-icon" />
-          <span class="tzc-tab-label">Meeting Planner</span>
+          <span class="tzc-tab-label">{{ t('timezone.tabs.meetingPlanner', 'Meeting Planner') }}</span>
           <span class="tzc-tab-count">{{ plannerParticipants().length }}</span>
         </button>
       </hlm-tabs-list>
@@ -99,16 +103,16 @@
         <div class="tzc-tab-panel">
           <div class="tzc-convert-bar">
             <p class="tzc-tab-hint">
-              Pick a source date, time, and zone to convert across multiple IANA time zones with automatic DST.
+              {{ t('timezone.convert.hint', 'Pick a source date, time, and zone to convert across multiple IANA time zones with automatic DST.') }}
             </p>
 
             <span
               class="tzc-shortcut-hint"
-              hlmTooltip="Keyboard shortcuts: 1–3 switch tabs, S swaps zones, N sets current time, T toggles 12h/24h, L copies link"
+              [hlmTooltip]="t('timezone.convert.shortcutsTooltip', 'Keyboard shortcuts: 1–3 switch tabs, S swaps zones, N sets current time, T toggles 12h/24h, L copies link')"
               tabindex="0"
-              aria-label="Keyboard shortcuts: 1 to 3 switch tabs, S swaps zones, N sets current time, T toggles 12h or 24h, L copies link"
+              [attr.aria-label]="t('timezone.convert.shortcutsTooltip', 'Keyboard shortcuts: 1–3 switch tabs, S swaps zones, N sets current time, T toggles 12h/24h, L copies link')"
             >
-              Shortcuts: 1–3 · S · N · T · L
+              {{ t('timezone.convert.shortcutsShort', 'Shortcuts: 1–3 · S · N · T · L') }}
             </span>
           </div>
 
@@ -123,15 +127,15 @@
                 [ngModel]="naturalQuery()"
                 (ngModelChange)="naturalQuery.set($event); naturalError.set(null)"
                 name="naturalQuery"
-                placeholder='Quick input: e.g. "3pm tomorrow in Tokyo" or "10:30 am IST to London"'
-                aria-label="Natural language time expression"
+                [placeholder]="t('timezone.convert.quickInputPlaceholder', 'Quick input: e.g. 3pm tomorrow in Tokyo or 10:30 am IST to London')"
+                [attr.aria-label]="t('timezone.convert.quickInputAria', 'Natural language time expression')"
                 autocomplete="off"
               />
               @if (naturalQuery()) {
                 <button
                   type="button"
                   class="tzc-nl-clear"
-                  aria-label="Clear quick input"
+                  [attr.aria-label]="t('timezone.convert.clearQuickInput', 'Clear quick input')"
                   (click)="clearNaturalQuery()"
                 >
                   <ts-icon name="x" [size]="14" />
@@ -144,9 +148,9 @@
               variant="default"
               size="sm"
               class="tzc-nl-submit"
-              [hlmTooltip]="'Parse expression into date, time, and zone'"
+              [hlmTooltip]="t('timezone.convert.parseTooltip', 'Parse expression into date, time, and zone')"
             >
-              <span>Parse</span>
+              <span>{{ t('timezone.convert.parse', 'Parse') }}</span>
             </button>
           </form>
 
@@ -159,7 +163,7 @@
             <section class="tzc-card tzc-source-card" aria-labelledby="source-heading">
               <div class="tzc-card-header">
                 <div class="tzc-card-heading-wrap">
-                  <h3 id="source-heading" class="tzc-card-title">From</h3>
+                  <h3 id="source-heading" class="tzc-card-title">{{ t('timezone.convert.from', 'From') }}</h3>
                   <app-tz-badge
                     [label]="sourceLiveInfo().abbreviation"
                     variant="neutral"
@@ -167,9 +171,9 @@
                   />
                   @if (sourceLiveInfo().isDst) {
                     <app-tz-badge
-                      label="DST"
+                      [label]="t('timezone.common.dst', 'DST')"
                       variant="accent"
-                      tooltip="Daylight Saving Time currently active"
+                      [tooltip]="t('timezone.common.dstActive', 'Daylight Saving Time currently active')"
                     />
                   }
                 </div>
@@ -180,25 +184,25 @@
                   variant="outline"
                   size="sm"
                   [disabled]="targetZones().length === 0"
-                  [hlmTooltip]="targetZones().length === 0 ? 'Add a target zone to swap' : 'Swap source and first target zone'"
-                  aria-label="Swap source and first target zone"
+                  [hlmTooltip]="targetZones().length === 0 ? t('timezone.convert.addTargetToSwap', 'Add a target zone to swap') : t('timezone.convert.swapTooltip', 'Swap source and first target zone')"
+                  [attr.aria-label]="t('timezone.convert.swapTooltip', 'Swap source and first target zone')"
                   (click)="swapWithTarget()"
                 >
                   <ts-icon name="arrow-left-right" [size]="15" />
-                  <span>Swap</span>
+                  <span>{{ t('timezone.convert.swap', 'Swap') }}</span>
                 </button>
               </div>
 
               <div class="tzc-field">
-                <label class="tzc-label" for="source-zone-picker">Source time zone</label>
+                <label class="tzc-label" for="source-zone-picker">{{ t('timezone.convert.sourceZoneLabel', 'Source time zone') }}</label>
                 <app-zone-picker
                   id="source-zone-picker"
                   mode="select"
                   [selectedZoneId]="sourceZone()"
                   [format]="timeFormat()"
                   [nowMs]="nowMs()"
-                  ariaLabel="Source time zone"
-                  tooltip="Search and change source time zone"
+                  [ariaLabel]="t('timezone.convert.sourceZoneLabel', 'Source time zone')"
+                  [tooltip]="t('timezone.convert.sourceZoneTooltip', 'Search and change source time zone')"
                   (zoneSelected)="onSourceZoneChange($event)"
                 />
               </div>
@@ -206,7 +210,7 @@
               <div class="tzc-live-strip">
                 <div class="tzc-live-left">
                   <span class="tzc-live-dot" aria-hidden="true"></span>
-                  <span class="tzc-live-label">Live now</span>
+                  <span class="tzc-live-label">{{ t('timezone.convert.liveNow', 'Live now') }}</span>
                   <span class="tzc-live-time">{{ sourceLiveInfo().liveTime }}</span>
                   <span class="tzc-live-date">{{ sourceLiveInfo().liveDate }}</span>
                 </div>
@@ -217,7 +221,7 @@
                 <div class="tzc-field">
                   <label class="tzc-label" for="tzc-date-input">
                     <ts-icon name="calendar" [size]="14" />
-                    <span>Date</span>
+                    <span>{{ t('timezone.common.date', 'Date') }}</span>
                   </label>
                   <input
                     #dateInput
@@ -227,7 +231,7 @@
                     class="tzc-input"
                     [ngModel]="selectedDate()"
                     (ngModelChange)="selectedDate.set($event)"
-                    aria-label="Source date"
+                    [attr.aria-label]="t('timezone.convert.sourceDateAria', 'Source date')"
                     [attr.aria-invalid]="!sourceResolution().valid"
                   />
                 </div>
@@ -235,7 +239,7 @@
                 <div class="tzc-field">
                   <label class="tzc-label" for="tzc-time-input">
                     <ts-icon name="clock" [size]="14" />
-                    <span>Time</span>
+                    <span>{{ t('timezone.common.time', 'Time') }}</span>
                   </label>
                   <input
                     #timeInput
@@ -245,7 +249,7 @@
                     class="tzc-input"
                     [ngModel]="selectedTime()"
                     (ngModelChange)="selectedTime.set($event)"
-                    aria-label="Source time"
+                    [attr.aria-label]="t('timezone.convert.sourceTimeAria', 'Source time')"
                     [attr.aria-invalid]="!sourceResolution().valid"
                   />
                 </div>
@@ -257,11 +261,11 @@
                   hlmBtn
                   variant="outline"
                   size="sm"
-                  [hlmTooltip]="'Set date and time to right now in ' + sourceLiveInfo().city"
+                  [hlmTooltip]="t('timezone.convert.useCurrentTimeTooltip', 'Set date and time to right now in {city}', { city: sourceLiveInfo().city })"
                   (click)="setToNow()"
                 >
                   <ts-icon name="clock" [size]="14" />
-                  <span>Use current time</span>
+                  <span>{{ t('timezone.convert.useCurrentTime', 'Use current time') }}</span>
                 </button>
 
                 @if (selectedDate() || selectedTime()) {
@@ -270,11 +274,11 @@
                     hlmBtn
                     variant="outline"
                     size="sm"
-                    [hlmTooltip]="'Clear date and time inputs'"
+                    [hlmTooltip]="t('timezone.convert.clearTooltip', 'Clear date and time inputs')"
                     (click)="clearDateOrTime()"
                   >
                     <ts-icon name="x" [size]="14" />
-                    <span>Clear</span>
+                    <span>{{ t('timezone.common.clear', 'Clear') }}</span>
                   </button>
                 }
               </div>
@@ -283,16 +287,16 @@
                 <div hlmAlert variant="destructive" class="tzc-alert">
                   <ts-icon name="alert-circle" [size]="16" class="tzc-alert-icon" />
                   <div class="tzc-alert-body">
-                    <h5 hlmAlertTitle>Invalid input</h5>
-                    <p hlmAlertDescription>{{ sourceResolution().error }}</p>
+                    <h5 hlmAlertTitle>{{ t('timezone.convert.invalidInputTitle', 'Invalid input') }}</h5>
+                    <p hlmAlertDescription>{{ sourceResolution().errorKey && i18n ? i18n.t(sourceResolution().errorKey!, sourceResolution().errorParams) : sourceResolution().error }}</p>
                   </div>
                 </div>
               } @else if (sourceResolution().dstStatus !== 'normal' && sourceResolution().dstNotice) {
                 <div hlmAlert variant="info" class="tzc-alert">
                   <ts-icon name="alert-circle" [size]="16" class="tzc-alert-icon" />
                   <div class="tzc-alert-body">
-                    <h5 hlmAlertTitle>DST transition notice</h5>
-                    <p hlmAlertDescription>{{ sourceResolution().dstNotice }}</p>
+                    <h5 hlmAlertTitle>{{ t('timezone.convert.dstNoticeTitle', 'DST transition notice') }}</h5>
+                    <p hlmAlertDescription>{{ sourceResolution().dstNoticeKey && i18n ? i18n.t(sourceResolution().dstNoticeKey!, sourceResolution().dstNoticeParams) : sourceResolution().dstNotice }}</p>
                   </div>
                 </div>
               }
@@ -302,7 +306,7 @@
             <section class="tzc-card tzc-targets-card" aria-labelledby="targets-heading">
               <div class="tzc-card-header">
                 <div class="tzc-card-heading-wrap">
-                  <h3 id="targets-heading" class="tzc-card-title">To</h3>
+                  <h3 id="targets-heading" class="tzc-card-title">{{ t('timezone.convert.to', 'To') }}</h3>
                   <app-tz-badge [label]="'' + targetZones().length" variant="neutral" />
                 </div>
 
@@ -313,24 +317,24 @@
                       hlmBtn
                       variant="outline"
                       size="sm"
-                      [hlmTooltip]="'Copy all converted times'"
-                      aria-label="Copy all converted times"
+                      [hlmTooltip]="t('timezone.convert.copyAllTooltip', 'Copy all converted times')"
+                      [attr.aria-label]="t('timezone.convert.copyAllTooltip', 'Copy all converted times')"
                       (click)="copyAllResults()"
                     >
                       <ts-icon [name]="copiedAll() ? 'check' : 'copy'" [size]="14" />
-                      <span>{{ copiedAll() ? 'Copied all' : 'Copy all' }}</span>
+                      <span>{{ copiedAll() ? t('timezone.convert.copiedAll', 'Copied all') : t('timezone.convert.copyAll', 'Copy all') }}</span>
                     </button>
                   }
 
                   <app-zone-picker
                     mode="add"
-                    buttonLabel="Add zone"
+                    [buttonLabel]="t('timezone.common.addZone', 'Add zone')"
                     align="right"
                     [excludedZoneIds]="excludedTargetIds()"
                     [format]="timeFormat()"
                     [nowMs]="nowMs()"
-                    ariaLabel="Add target time zone"
-                    tooltip="Add another target time zone"
+                    [ariaLabel]="t('timezone.convert.addZoneAria', 'Add target time zone')"
+                    [tooltip]="t('timezone.convert.addZoneTooltip', 'Add another target time zone')"
                     (zoneSelected)="onAddTargetZone($event)"
                   />
                 </div>
@@ -342,8 +346,8 @@
                     <div hlmEmptyMedia variant="icon">
                       <ts-icon name="globe" [size]="22" />
                     </div>
-                    <h4 hlmEmptyTitle>No target time zones</h4>
-                    <p hlmEmptyDescription>Add a city or IANA zone to see the converted time.</p>
+                    <h4 hlmEmptyTitle>{{ t('timezone.convert.noTargetsTitle', 'No target time zones') }}</h4>
+                    <p hlmEmptyDescription>{{ t('timezone.convert.noTargetsDesc', 'Add a city or IANA zone to see the converted time.') }}</p>
                   </div>
                   <div hlmEmptyContent>
                     <button
@@ -354,19 +358,19 @@
                       (click)="addSuggestedTarget('Asia/Tokyo')"
                     >
                       <ts-icon name="plus" [size]="15" />
-                      <span>Add Tokyo</span>
+                      <span>{{ t('timezone.convert.addTokyo', 'Add Tokyo') }}</span>
                     </button>
                   </div>
                 </div>
               } @else if (!sourceResolution().valid) {
                 <div class="tzc-invalid-placeholder">
                   <ts-icon name="alert-circle" [size]="20" />
-                  <span>Enter a valid source date and time to view converted results.</span>
+                  <span>{{ t('timezone.convert.enterValidPrompt', 'Enter a valid source date and time to view converted results.') }}</span>
                 </div>
               } @else {
                 <div class="tzc-results-list">
                   @for (item of convertedTargets(); track item.zoneId) {
-                    <article class="tzc-result-item" [attr.aria-label]="item.city + ' converted time'">
+                    <article class="tzc-result-item" [attr.aria-label]="t('timezone.convert.convertedCardAria', '{city} converted time', { city: item.city })">
                       <div class="tzc-result-top">
                         <div class="tzc-result-zone">
                           <div class="tzc-result-city-row">
@@ -378,9 +382,9 @@
                             />
                             @if (item.isDst) {
                               <app-tz-badge
-                                label="DST"
+                                [label]="t('timezone.common.dst', 'DST')"
                                 variant="accent"
-                                tooltip="Daylight Saving Time active on selected date"
+                                [tooltip]="t('timezone.convert.dstActiveSelectedDate', 'Daylight Saving Time active on selected date')"
                               />
                             }
                           </div>
@@ -391,8 +395,8 @@
                           <button
                             type="button"
                             class="tzc-icon-btn"
-                            [hlmTooltip]="'Swap ' + item.city + ' with source'"
-                            [attr.aria-label]="'Swap ' + item.city + ' with source'"
+                            [hlmTooltip]="t('timezone.convert.swapCityTooltip', 'Swap {city} with source', { city: item.city })"
+                            [attr.aria-label]="t('timezone.convert.swapCityTooltip', 'Swap {city} with source', { city: item.city })"
                             (click)="swapWithTarget(item.zoneId)"
                           >
                             <ts-icon name="arrow-left-right" [size]="15" />
@@ -404,19 +408,19 @@
                             variant="outline"
                             size="sm"
                             [class.is-copied-btn]="copiedZoneId() === item.zoneId"
-                            [hlmTooltip]="'Copy formatted time'"
-                            [attr.aria-label]="'Copy ' + item.city + ' result'"
+                            [hlmTooltip]="t('timezone.convert.copyFormattedTooltip', 'Copy formatted time')"
+                            [attr.aria-label]="t('timezone.convert.copyResultAria', 'Copy {city} result', { city: item.city })"
                             (click)="copyResult(item)"
                           >
                             <ts-icon [name]="copiedZoneId() === item.zoneId ? 'check' : 'copy'" [size]="14" />
-                            <span>{{ copiedZoneId() === item.zoneId ? 'Copied' : 'Copy' }}</span>
+                            <span>{{ copiedZoneId() === item.zoneId ? t('timezone.common.copied', 'Copied') : t('timezone.common.copy', 'Copy') }}</span>
                           </button>
 
                           <button
                             type="button"
                             class="tzc-icon-btn is-danger"
-                            [hlmTooltip]="'Remove ' + item.city"
-                            [attr.aria-label]="'Remove ' + item.city"
+                            [hlmTooltip]="t('timezone.common.removeCity', 'Remove {city}', { city: item.city })"
+                            [attr.aria-label]="t('timezone.common.removeCity', 'Remove {city}', { city: item.city })"
                             (click)="removeTargetZone(item.zoneId)"
                           >
                             <ts-icon name="trash-2" [size]="15" />
@@ -429,18 +433,18 @@
                         <div class="tzc-result-date-group">
                           <span class="tzc-result-date">{{ item.formattedWeekday }}, {{ item.formattedDate }}</span>
                           <app-tz-badge
-                            [label]="item.dayDeltaLabel"
+                            [label]="formatDayDelta(item.dayDelta, item.dayDeltaLabel)"
                             [variant]="item.dayDelta !== 0 ? 'shifted' : 'neutral'"
                           />
                         </div>
                       </div>
 
                       <div class="tzc-result-meta">
-                        <span>From source: {{ item.diffFromSourceLabel }}</span>
+                        <span>{{ t('timezone.convert.fromSourceLabel', 'From source: {diff}', { diff: formatDiffLabel(item.diffFromSourceMinutes, 'timezone.convert.sameAsSource', item.diffFromSourceLabel) }) }}</span>
                         <span aria-hidden="true">·</span>
-                        <span>From you: {{ item.diffFromUserLabel }}</span>
+                        <span>{{ t('timezone.convert.fromYouLabel', 'From you: {diff}', { diff: formatDiffLabel(item.diffFromUserMinutes, 'timezone.common.yourZone', item.diffFromUserLabel) }) }}</span>
                         <span aria-hidden="true">·</span>
-                        <span>Live: {{ item.liveTimeFormatted }}</span>
+                        <span>{{ t('timezone.convert.liveLabel', 'Live: {time}', { time: item.liveTimeFormatted }) }}</span>
                       </div>
                     </article>
                   }

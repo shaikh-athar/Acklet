@@ -17,9 +17,14 @@ export const DATALENS_MANIFEST: ToolRegistryItem = {
   badge: 'updated',
   featured: true,
   order: 3,
-  subdomain: 'datalens',
   executionMode: 'browser',
   layout: 'fullBleed',
+  capabilities: {
+    accepts: ['text'],
+    produces: ['text', 'image'],
+    tags: ['json', 'yaml', 'xml', 'csv', 'format', 'validate', 'diff', 'inspect'],
+    intent: 'inspect'
+  },
   addedAt: '2026-02-01',
   updatedAt: '2026-10-28',
   accent: 'blue',

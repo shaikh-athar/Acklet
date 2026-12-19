@@ -97,7 +97,8 @@ describe('Separated PDF Subdomain Routing & Manifests', () => {
 
     for (const slug of ['pdf-merge', 'pdf-split', 'pdf-compress']) {
       const m = TOOL_REGISTRY[slug];
-      expect(m.subdomain).toBe(slug);
+      expect(m.slug).toBe(slug);
+      expect(m.subdomain).toBeUndefined();
       expect(m.executionMode).toBe('browser');
       expect(m.layout).toBe('fullBleed');
       expect(m.about).toBeUndefined();
@@ -108,16 +109,19 @@ describe('Separated PDF Subdomain Routing & Manifests', () => {
     }
   });
 
-  it('builds distinct subdomain URLs and resolves subdomains without path params', () => {
+  it('builds path-based tools host URLs and resolves PDF tools by path and legacy hostname', () => {
     expect(getToolUrl('pdf-merge', { baseDomain: 'localhost', isProduction: false, portMap: { portal: 4200 } })).toBe(
-      'http://pdf-merge.localhost:4200'
+      'http://tools.localhost:4200/pdf-merge'
     );
     expect(getToolUrl('pdf-split', { baseDomain: 'localhost', isProduction: false, portMap: { portal: 4200 } })).toBe(
-      'http://pdf-split.localhost:4200'
+      'http://tools.localhost:4200/pdf-split'
     );
     expect(getToolUrl('pdf-compress', { baseDomain: 'localhost', isProduction: false, portMap: { portal: 4200 } })).toBe(
-      'http://pdf-compress.localhost:4200'
+      'http://tools.localhost:4200/pdf-compress'
     );
+    expect(resolveActivePdfToolId('tools.localhost', '/pdf-merge', '')).toBe('pdf-merge');
+    expect(resolveActivePdfToolId('tools.localhost', '/pdf-split', '')).toBe('pdf-split');
+    expect(resolveActivePdfToolId('tools.localhost', '/pdf-compress', '')).toBe('pdf-compress');
     expect(resolveActivePdfToolId('pdf-merge.localhost', '/', '')).toBe('pdf-merge');
     expect(resolveActivePdfToolId('pdf-split.localhost', '/', '')).toBe('pdf-split');
     expect(resolveActivePdfToolId('pdf-compress.localhost', '/', '')).toBe('pdf-compress');

@@ -1,5 +1,5 @@
 // packages/tool-shell/src/components/primitive/ts-tool-row.component.ts
-import { Component, input, output, computed } from '@angular/core';
+import { Component, input, output, computed, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ToolRegistryItem } from '@acklet/tool-registry';
 import { getToolUrl } from '@acklet/shared';
@@ -17,7 +17,7 @@ import { TsToolTileComponent } from './ts-tool-tile.component';
         [attr.aria-disabled]="true"
       >
         <div class="ts-media-box">
-          <ts-tool-tile [icon]="tool().icon" [name]="tool().name" [category]="tool().category" [size]="44" />
+          <ts-tool-tile [toolId]="tool().slug" [icon]="tool().icon" [name]="tool().name" [category]="tool().category" [size]="44" variant="neutral" />
         </div>
 
         <div class="ts-card-info">
@@ -38,9 +38,21 @@ import { TsToolTileComponent } from './ts-tool-tile.component';
         [attr.data-tool-slug]="tool().slug"
         [class.is-maintenance]="tool().status === 'maintenance'"
         (click)="onRowClick($event, cardLink)"
+        (pointerenter)="isHovered.set(true)"
+        (pointerleave)="isHovered.set(false)"
+        (focusin)="isFocused.set(true)"
+        (focusout)="isFocused.set(false)"
       >
         <div class="ts-media-box">
-          <ts-tool-tile [icon]="tool().icon" [name]="tool().name" [category]="tool().category" [size]="44" />
+          <ts-tool-tile
+            [toolId]="tool().slug"
+            [icon]="tool().icon"
+            [name]="tool().name"
+            [category]="tool().category"
+            [size]="44"
+            variant="neutral"
+            [active]="isHovered() || isFocused()"
+          />
         </div>
 
         <div class="ts-card-info">
@@ -229,6 +241,8 @@ export class TsToolRowComponent {
   readonly tool = input.required<ToolRegistryItem>();
   readonly rowClick = output<{ tool: ToolRegistryItem; rect: DOMRect; mouseEvent: MouseEvent }>();
 
+  readonly isHovered = signal<boolean>(false);
+  readonly isFocused = signal<boolean>(false);
   readonly isComingSoon = computed(() => this.tool().status === 'coming-soon');
   readonly toolUrl = computed(() => getToolUrl(this.tool().slug));
 

@@ -12,9 +12,13 @@ export const environment = {
     return 'https://acklet.com';
   },
   getAirVaultUrl(): string {
-    return `${this.getOrigin()}/tools/app/airvault`;
+    return this.features.airvaultEnabled
+      ? `${this.getOrigin()}/tools/app/airvault`
+      : `${this.getOrigin()}/tools`;
   },
   features: {
-    adsEnabled: true
+    adsEnabled: true,
+    // Mirrors backend AIRVAULT_ENABLED (default false); set true to re-enable AirVault
+    airvaultEnabled: false
   }
 };

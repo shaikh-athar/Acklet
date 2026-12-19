@@ -49,7 +49,7 @@ export class SeoService {
   setToolKnowledgeSeo(hub: ToolKnowledgeHub | null, toolName: string, categoryName: string): void {
     const pageTitle = `${toolName} - Features, Privacy, Technical Details & Resources | Acklet`;
     const description = hub?.overview || `${toolName} online utility on Acklet`;
-    const url = hub ? `https://acklet.io/tools/${hub.toolId}` : `https://acklet.io/tools`;
+    const url = hub ? `https://tools.acklet.com/${hub.toolId}` : `https://tools.acklet.com/`;
 
     this.title.setTitle(pageTitle);
     this.meta.updateTag({ name: 'description', content: description });

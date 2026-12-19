@@ -16,7 +16,7 @@ import { FormsModule } from '@angular/forms';
 import { ColorStudioStateService } from '../../services/color-studio-state.service';
 import { ColorEngineService } from '../../services/color-engine.service';
 import { ExtractedColor, SavedPalette, RgbColor } from '../../models/color.models';
-import { TsIconComponent } from '@acklet/tool-shell';
+import { CloudDropboxService, CloudGoogleDriveService, TsDropboxButtonComponent, TsIconComponent } from '@acklet/tool-shell';
 import {
   SavedPalettesPopoverComponent,
   WorkingPalettePopoverComponent
@@ -63,6 +63,7 @@ export const SAMPLE_IMAGES = [
     CommonModule,
     FormsModule,
     TsIconComponent,
+    TsDropboxButtonComponent,
     SavedPalettesPopoverComponent,
     WorkingPalettePopoverComponent
   ],
@@ -236,6 +237,31 @@ export const SAMPLE_IMAGES = [
             <ts-icon name="upload" [size]="14" />
             <span>Upload Image</span>
           </button>
+
+          @if (cloudDropbox?.isConfigured() || cloudGoogleDrive?.isPickerConfigured()) {
+            <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:8px" (click)="$event.stopPropagation()">
+              @if (cloudGoogleDrive?.isPickerConfigured()) {
+                <ts-cloud-button
+                  provider="google"
+                  mode="import"
+                  label="Google Drive"
+                  [acceptExtensions]="['png','jpg','jpeg','webp']"
+                  [multiple]="false"
+                  (filesImported)="onCloudFilesImported($event)"
+                />
+              }
+              @if (cloudDropbox?.isConfigured()) {
+                <ts-cloud-button
+                  provider="dropbox"
+                  mode="import"
+                  label="Dropbox"
+                  [acceptExtensions]="['png','jpg','jpeg','webp']"
+                  [multiple]="false"
+                  (filesImported)="onCloudFilesImported($event)"
+                />
+              }
+            </div>
+          }
 
           <span class="upload-formats-hint">Supports PNG, JPG, JPEG, and WebP up to 25 MB</span>
 
@@ -2226,6 +2252,8 @@ export const SAMPLE_IMAGES = [
   `]
 })
 export class ImageExtractorModuleComponent implements AfterViewInit, OnDestroy {
+  public readonly cloudDropbox = inject(CloudDropboxService, { optional: true });
+  public readonly cloudGoogleDrive = inject(CloudGoogleDriveService, { optional: true });
   private _canvasRef: ElementRef<HTMLCanvasElement> | null = null;
 
   @ViewChild('imageCanvas')
@@ -2433,6 +2461,12 @@ export class ImageExtractorModuleComponent implements AfterViewInit, OnDestroy {
     const input = e.target as HTMLInputElement;
     if (input.files && input.files[0]) {
       this.processFile(input.files[0]);
+    }
+  }
+
+  public onCloudFilesImported(files: File[]): void {
+    if (files.length > 0) {
+      this.processFile(files[0]);
     }
   }
 

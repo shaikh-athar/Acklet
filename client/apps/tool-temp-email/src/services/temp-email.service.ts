@@ -1,6 +1,7 @@
 // apps/tool-temp-email/src/services/temp-email.service.ts
-import { Injectable, inject, signal, computed } from '@angular/core';
+import { Injectable, inject, signal, computed, effect } from '@angular/core';
 import { createToolLogger } from '@acklet/shared';
+import { ToolI18nService } from '@acklet/tool-shell';
 import { TempEmailApiService } from './temp-email-api.service';
 import { TempEmailStorageService } from './temp-email-storage.service';
 import { TempEmailOtpService } from './temp-email-otp.service';
@@ -36,6 +37,7 @@ export class TempEmailService {
   private readonly api = inject(TempEmailApiService);
   private readonly storage = inject(TempEmailStorageService);
   private readonly otpService = inject(TempEmailOtpService);
+  private readonly i18n = inject(ToolI18nService);
 
   // Tab Sync & Polling Leader Election
   private readonly tabId = Math.random().toString(36).substring(2, 9);
@@ -129,6 +131,10 @@ export class TempEmailService {
   });
 
   constructor() {
+    effect(() => {
+      this.i18n.locale();
+      this.updateExpiryStatus();
+    });
     this.setupPageVisibilityListener();
     this.initAudioAndNotificationSettings();
     this.initMultiTabSync();
@@ -340,7 +346,7 @@ export class TempEmailService {
    */
   async toggleBrowserAlerts(): Promise<void> {
     if (typeof Notification === 'undefined') {
-      this.showToast('Browser notifications are not supported by this browser.');
+      this.showToast(this.i18n.t('tempEmail.messages.toastAlertsUnsupported'));
       return;
     }
 
@@ -348,12 +354,16 @@ export class TempEmailService {
       const next = !this.browserAlertsEnabled();
       this.browserAlertsEnabled.set(next);
       this.storage.setAlertsEnabled(next);
-      this.showToast(next ? 'Browser alerts enabled' : 'Browser alerts muted');
+      this.showToast(
+        next
+          ? this.i18n.t('tempEmail.messages.toastAlertsEnabled')
+          : this.i18n.t('tempEmail.messages.toastAlertsMuted')
+      );
       return;
     }
 
     if (Notification.permission === 'denied') {
-      this.showToast('Notifications are blocked in your browser settings. Please allow them for alerts.');
+      this.showToast(this.i18n.t('tempEmail.messages.toastAlertsBlocked'));
       this.notificationPermission.set('denied');
       return;
     }
@@ -364,13 +374,13 @@ export class TempEmailService {
       if (permission === 'granted') {
         this.browserAlertsEnabled.set(true);
         this.storage.setAlertsEnabled(true);
-        this.showToast('Browser alerts enabled!');
+        this.showToast(this.i18n.t('tempEmail.messages.toastAlertsEnabled'));
         this.playNotificationSound();
       } else {
-        this.showToast('Notifications were not granted.');
+        this.showToast(this.i18n.t('tempEmail.messages.toastAlertsDenied'));
       }
     } catch {
-      this.showToast('Unable to request notification permission.');
+      this.showToast(this.i18n.t('tempEmail.messages.toastAlertsError'));
     }
   }
 
@@ -381,7 +391,11 @@ export class TempEmailService {
     const next = !this.soundEnabled();
     this.soundEnabled.set(next);
     this.storage.setSoundEnabled(next);
-    this.showToast(next ? 'Notification sound enabled' : 'Notification sound muted');
+    this.showToast(
+      next
+        ? this.i18n.t('tempEmail.messages.toastSoundEnabled')
+        : this.i18n.t('tempEmail.messages.toastSoundMuted')
+    );
     if (next) this.playNotificationSound();
   }
 
@@ -432,7 +446,7 @@ export class TempEmailService {
       }
 
       if (domainList.length === 0) {
-        throw new Error('Temporary email service is temporarily unavailable. Please try again in a moment.');
+        throw new Error(this.i18n.t('tempEmail.messages.providerUnavailable'));
       }
 
       const domainIndex = retryCount % domainList.length;
@@ -455,7 +469,7 @@ export class TempEmailService {
         token: tokenRes.token,
         createdAt: created.createdAt || new Date().toISOString(),
         expiresAt: Date.now() + 24 * 60 * 60 * 1000,
-        label: `Inbox ${this.inboxes().length + 1}`
+        label: this.i18n.t('tempEmail.header.inboxDefaultLabel', { index: this.inboxes().length + 1 })
       };
 
       this.storage.upsertAccount(newAccount);
@@ -468,7 +482,7 @@ export class TempEmailService {
 
       this.updateExpiryStatus();
       log.info(`New random temporary mailbox ready: ${newAccount.address}`);
-      this.showToast(`Generated: ${registeredAddress}`);
+      this.showToast(this.i18n.t('tempEmail.messages.toastGenerated', { address: registeredAddress }));
       this.startCountdownTimer();
       this.startExpiryTimer();
       this.broadcastState();
@@ -479,7 +493,7 @@ export class TempEmailService {
         await new Promise(r => setTimeout(r, 600));
         return this.generateRandomAccount(retryCount + 1);
       }
-      this.error.set(e.message || 'Failed to generate temporary email');
+      this.error.set(e.message || this.i18n.t('tempEmail.messages.errGenerate'));
     } finally {
       this.isGeneratingAccount.set(false);
     }
@@ -494,12 +508,12 @@ export class TempEmailService {
     try {
       const cleanUser = username.trim().toLowerCase().replace(/[^a-z0-9._-]/g, '');
       if (cleanUser.length < 3) {
-        return { success: false, error: 'Username must be at least 3 characters.' };
+        return { success: false, error: this.i18n.t('tempEmail.customModal.invalidLength') };
       }
 
       const address = `${cleanUser}@${domainName}`;
       if (this.inboxes().some(a => a.address.toLowerCase() === address.toLowerCase())) {
-        return { success: false, error: `The address "${address}" is already in your active inboxes list.` };
+        return { success: false, error: this.i18n.t('tempEmail.customModal.unavailable') };
       }
 
       log.info(`Creating custom mailbox: ${address}`);
@@ -527,14 +541,14 @@ export class TempEmailService {
       this.updateExpiryStatus();
 
       log.info(`Custom mailbox active: ${registeredAddress}`);
-      this.showToast(`Custom inbox ready: ${address}`);
+      this.showToast(this.i18n.t('tempEmail.messages.toastCustomReady', { address }));
       this.startCountdownTimer();
       this.startExpiryTimer();
       this.broadcastState();
       return { success: true };
     } catch (e: any) {
       log.error(`Could not create custom address ${username}@${domainName}:`, e);
-      const msg = e.message || 'Could not create custom address.';
+      const msg = e.message || this.i18n.t('tempEmail.customModal.unavailable');
       return { success: false, error: msg };
     } finally {
       this.isGeneratingAccount.set(false);
@@ -552,7 +566,7 @@ export class TempEmailService {
       this.activeAccount.set(updated);
       this.inboxes.set(this.storage.getSavedAccounts());
       this.updateExpiryStatus();
-      this.showToast('Inbox expiry extended by 24 hours');
+      this.showToast(this.i18n.t('tempEmail.messages.toastExtended'));
       this.broadcastState();
     }
   }
@@ -563,14 +577,14 @@ export class TempEmailService {
   private updateExpiryStatus(): void {
     const acc = this.activeAccount();
     if (!acc || !acc.expiresAt) {
-      this.timeUntilExpiry.set('24h');
+      this.timeUntilExpiry.set(this.i18n.t('tempEmail.header.durationDefault'));
       this.isExpired.set(false);
       return;
     }
 
     const diff = acc.expiresAt - Date.now();
     if (diff <= 0) {
-      this.timeUntilExpiry.set('Expired');
+      this.timeUntilExpiry.set(this.i18n.t('tempEmail.header.expired'));
       this.isExpired.set(true);
       return;
     }
@@ -580,11 +594,7 @@ export class TempEmailService {
     const hours = Math.floor(totalMinutes / 60);
     const mins = totalMinutes % 60;
 
-    if (hours > 0) {
-      this.timeUntilExpiry.set(`${hours}h ${mins}m`);
-    } else {
-      this.timeUntilExpiry.set(`${mins} min`);
-    }
+    this.timeUntilExpiry.set(this.i18n.formatDurationHoursMins(hours, mins));
   }
 
   private startExpiryTimer(): void {
@@ -616,7 +626,7 @@ export class TempEmailService {
       });
     }
 
-    this.showToast('All temporary addresses and data cleared');
+    this.showToast(this.i18n.t('tempEmail.messages.toastWiped'));
     await this.generateRandomAccount();
   }
 
@@ -660,10 +670,10 @@ export class TempEmailService {
 
       const updated = this.storage.removeAccount(target.id);
       this.inboxes.set(updated);
-      this.showToast('Inbox removed');
+      this.showToast(this.i18n.t('tempEmail.messages.toastInboxRemoved'));
       this.broadcastState();
     } catch {
-      this.error.set('Failed to delete inbox');
+      this.error.set(this.i18n.t('tempEmail.messages.errDeleteInbox'));
     } finally {
       this.isLoading.set(false);
     }
@@ -696,10 +706,10 @@ export class TempEmailService {
         await this.generateRandomAccount();
       }
 
-      this.showToast('Inbox deleted');
+      this.showToast(this.i18n.t('tempEmail.messages.toastInboxDeleted'));
       this.broadcastState();
     } catch {
-      this.error.set('Failed to delete inbox');
+      this.error.set(this.i18n.t('tempEmail.messages.errDeleteInbox'));
     } finally {
       this.isLoading.set(false);
     }
@@ -726,7 +736,7 @@ export class TempEmailService {
     const slowTimer = setTimeout(() => {
       this.providerStatus.set({
         type: 'slow',
-        message: 'Mail provider response is slow, waiting...'
+        message: this.i18n.t('tempEmail.messages.providerSlow')
       });
     }, 3500);
 
@@ -759,7 +769,7 @@ export class TempEmailService {
       this.secondsUntilRefresh.set(this.autoRefreshInterval());
 
       if (isManual) {
-        this.showToast('Inbox up to date');
+        this.showToast(this.i18n.t('tempEmail.messages.toastUpToDate'));
       }
 
       // Sync state to other tabs
@@ -781,7 +791,7 @@ export class TempEmailService {
         log.warn('Provider rate limit reached. Pausing refresh for 30 seconds...');
         this.providerStatus.set({
           type: 'rate-limited',
-          message: 'Provider rate limit reached (max 30 req/min). Pausing refresh for 30s...',
+          message: this.i18n.t('tempEmail.messages.providerRateLimited'),
           retryInSeconds: 30
         });
         if (this.rateLimitPauseTimeout) clearTimeout(this.rateLimitPauseTimeout);
@@ -812,11 +822,11 @@ export class TempEmailService {
           await this.generateRandomAccount();
         }
       } else if (isManual) {
-        this.error.set(e.message || 'Failed to refresh inbox');
+        this.error.set(e.message || this.i18n.t('tempEmail.messages.errRefresh'));
       } else {
         this.providerStatus.set({
           type: 'unavailable',
-          message: 'Email provider temporarily unavailable. Retrying automatically...',
+          message: this.i18n.t('tempEmail.messages.providerUnavailable'),
           retryInSeconds: 15
         });
       }
@@ -861,7 +871,7 @@ export class TempEmailService {
       this.api.markAsSeen(acc.token, messageId);
       this.broadcastState();
     } catch (e: any) {
-      this.error.set(e.message || 'Could not load email content');
+      this.error.set(e.message || this.i18n.t('tempEmail.messages.errLoadMsg'));
     } finally {
       this.isLoading.set(false);
     }
@@ -892,10 +902,10 @@ export class TempEmailService {
         this.selectedMessage.set(null);
       }
 
-      this.showToast('Message deleted');
+      this.showToast(this.i18n.t('tempEmail.messages.toastMsgDeleted'));
       this.broadcastState();
     } catch (e: any) {
-      this.error.set(e.message || 'Failed to delete message');
+      this.error.set(e.message || this.i18n.t('tempEmail.messages.errDeleteMsg'));
     }
   }
 

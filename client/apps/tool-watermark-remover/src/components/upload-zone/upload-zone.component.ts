@@ -1,14 +1,15 @@
 // apps/tool-watermark-remover/src/components/upload-zone/upload-zone.component.ts
-import { Component, output, ChangeDetectionStrategy } from '@angular/core';
+import { Component, output, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { TsIconComponent } from '@acklet/tool-shell';
+import { TsIconComponent, CloudDropboxService, CloudGoogleDriveService, TsDropboxButtonComponent } from '@acklet/tool-shell';
+import { resolveActiveOperationFromLocation } from '@acklet/shared';
 import { SAMPLE_WATERMARK_IMAGES } from '../../models/sample-images.data';
 import { SampleWatermarkImage } from '../../models/watermark.models';
 
 @Component({
   selector: 'app-upload-zone',
   standalone: true,
-  imports: [CommonModule, TsIconComponent],
+  imports: [CommonModule, TsIconComponent, TsDropboxButtonComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div 
@@ -24,7 +25,11 @@ import { SampleWatermarkImage } from '../../models/watermark.models';
           <ts-icon name="wand-2" [size]="32" class="upload-main-icon" />
         </div>
 
-        <h2 class="upload-title">Drop images here to remove watermarks</h2>
+        @if (activeOperation) {
+          <h1 class="upload-title">{{ activeOperation.h1 }}</h1>
+        } @else {
+          <h2 class="upload-title">Drop images here to remove watermarks</h2>
+        }
         <p class="upload-subtitle">
           Supports single or bulk image uploads (JPG, PNG, and WebP up to 50 MB each). Zero server uploads — 100% private in-browser AI.
         </p>
@@ -44,6 +49,25 @@ import { SampleWatermarkImage } from '../../models/watermark.models';
               (change)="onFileSelected($event)" 
             />
           </label>
+          @if (cloudDropbox?.isConfigured()) {
+            <ts-dropbox-button
+              mode="import"
+              label="Import from Dropbox"
+              [acceptExtensions]="['jpg', 'jpeg', 'png', 'webp']"
+              [multiple]="true"
+              (filesImported)="onCloudImported($event)"
+            />
+          }
+          @if (cloudGoogleDrive?.isConfigured()) {
+            <ts-dropbox-button
+              provider="google"
+              mode="import"
+              label="Import from Drive"
+              [acceptExtensions]="['jpg', 'jpeg', 'png', 'webp']"
+              [multiple]="true"
+              (filesImported)="onCloudImported($event)"
+            />
+          }
         </div>
 
         <!-- Clipboard Paste & Quick Specs -->
@@ -266,12 +290,25 @@ import { SampleWatermarkImage } from '../../models/watermark.models';
   `]
 })
 export class UploadZoneComponent {
+  readonly activeOperation = (() => {
+    const op = resolveActiveOperationFromLocation();
+    return op?.toolSlug === 'watermark-remover' ? op : null;
+  })();
+  readonly cloudDropbox = inject(CloudDropboxService, { optional: true });
+  readonly cloudGoogleDrive = inject(CloudGoogleDriveService, { optional: true });
   readonly fileDropped = output<File>();
   readonly filesDropped = output<File[]>();
   readonly sampleSelected = output<SampleWatermarkImage>();
 
   readonly sampleImages = SAMPLE_WATERMARK_IMAGES;
   isDragging = false;
+
+  onCloudImported(files: File[]): void {
+    if (files.length > 0) {
+      this.fileDropped.emit(files[0]);
+      this.filesDropped.emit(files);
+    }
+  }
 
   onFileSelected(event: Event): void {
     const input = event.target as HTMLInputElement;

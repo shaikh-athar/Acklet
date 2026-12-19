@@ -1,0 +1,2488 @@
+{
+  "shell": {
+    "nav": {
+      "tool": "Zana",
+      "about": "Kuhusu",
+      "howToUse": "Jinsi ya kutumia",
+      "faq": "Maswali",
+      "related": "Vinavyohusiana",
+      "signIn": "Ingia",
+      "menu": "Menyu",
+      "toolsSuffix": "Zana"
+    },
+    "drawer": {
+      "saveTool": "Hifadhi zana",
+      "saved": "Imehifadhiwa",
+      "savedOnDevice": "Imehifadhiwa kwenye kifaa hiki",
+      "manage": "Dhibiti ({{count}})",
+      "savedToolsTitle": "Zana zilizohifadhiwa",
+      "savedToolsDesc": "Zana zilizowekwa alama kwenye kifaa hiki",
+      "shareTitle": "Shiriki",
+      "shareDesc": "Nakili kiungo, msimbo wa QR au shiriki ukurasa",
+      "languagesTitle": "Lugha",
+      "languagesDesc": "Badilisha lugha ya ukurasa huu",
+      "feedbackTitle": "Maoni",
+      "feedbackDescTool": "Maoni ya haraka hatua kwa hatua",
+      "feedbackDescApp": "Maoni ya haraka kuhusu Acklet",
+      "getHelpTitle": "Pata msaada",
+      "getHelpDesc": "Mikato ya kibodi, faragha na msaada",
+      "allToolsTitle": "Zana zote",
+      "allToolsDesc": "Vinjari orodha kamili ya Acklet",
+      "openCue": "Fungua",
+      "back": "Rudi",
+      "active": "Inatumika",
+      "quickJump": "Ufikiaji wa haraka",
+      "moreTools": "Zana zaidi",
+      "openPortal": "Fungua Acklet",
+      "savedEmptyTitle": "Hakuna zana zilizohifadhiwa bado",
+      "savedEmptyCopy": "Hifadhi zana kwa ufikiaji wa haraka kutoka menyu hii.",
+      "savedToggleRemove": "Ondoa zana hii kwenye zilizohifadhiwa",
+      "savedToggleAdd": "Hifadhi zana ya sasa",
+      "shortcutClose": "Funga menyu",
+      "ackletToolsFallback": "Zana za Acklet"
+    },
+    "share": {
+      "title": "Shiriki zana hii",
+      "subtitle": "Nakili kiungo moja kwa moja, shiriki kupitia kifaa au skani msimbo wa QR.",
+      "currentLinkLabel": "Kiungo cha ukurasa wa sasa",
+      "copyLink": "Nakili kiungo",
+      "copiedConfirm": "Imenakiliwa!",
+      "nativeShare": "Shiriki kupitia kifaa",
+      "qrTitle": "Skani msimbo wa QR",
+      "qrSubtitle": "Fungua kiungo hiki kwenye simu au tableti yako.",
+      "qrGenerating": "Inaunda QR...",
+      "copiedShort": "Imenakiliwa"
+    },
+    "helpful": {
+      "prompt": "Je, zana hii ilikuwa na msaada?",
+      "yes": "Ndiyo",
+      "no": "Hapana",
+      "thanks": "Asante kwa maoni yako",
+      "tellUsMore": "Tuambie zaidi",
+      "yesAria": "Ndiyo, zana ilikuwa na msaada",
+      "noAria": "Hapana, haikuwa na msaada"
+    },
+    "toast": {
+      "prompt": "Je, ilifanya kazi vizuri?",
+      "yes": "Ndiyo",
+      "no": "Hapana",
+      "thanks": "Asante kwa maoni yako",
+      "yesAria": "Ndiyo, ilifanya kazi vizuri",
+      "noAria": "Hapana, nilipata tatizo",
+      "dismissAria": "Funga ombi la maoni",
+      "closeAria": "Funga arifa"
+    },
+    "errorReport": {
+      "label": "Ripoti tatizo"
+    },
+    "feedback": {
+      "toolFeedbackSubtitle": "Maoni ya zana",
+      "platformFeedbackSubtitle": "Maoni ya mfumo",
+      "stepProgress": "Swali {{current}} kati ya takriban {{total}}",
+      "reviewProgress": "Kagua na utume",
+      "back": "Rudi",
+      "continue": "Endelea",
+      "skip": "Ruka",
+      "submit": "Tuma maoni",
+      "submitting": "Inatuma...",
+      "retry": "Jaribu tena",
+      "cancel": "Ghairi",
+      "close": "Funga",
+      "edit": "Hariri",
+      "startFresh": "Anza upya",
+      "resumedNote": "Imeendelea kutoka majibu yako yaliyohifadhiwa.",
+      "anonymousNote": "Maoni yako ni ya siri isipokuwa ukiongeza barua pepe yako.",
+      "privacyNotice": "Tunahifadhi ujumbe wako ili kuboresha Acklet. Usiweke taarifa binafsi.",
+      "emailLabel": "Barua pepe (hiari)",
+      "emailPlaceholder": "wewe@mfano.com",
+      "emailHelper": "Ikiwa tu unahitaji jibu.",
+      "charsCount": "{{count}} / {{max}}",
+      "q_rating": "Unakadiri vipi uzoefu wako?",
+      "q_ratingHint": "Gusa nyota kuendelea au ruka.",
+      "q_wrong": "Nini kilienda vibaya?",
+      "q_liked": "Nini kilikufurahisha zaidi?",
+      "q_topic": "Ungependa kushiriki maoni ya aina gani?",
+      "q_bug_action": "Ulikuwa ukifanya nini tatizo lilipotokea?",
+      "q_bug_actionPlaceholder": "Kwa mfano: kusasisha kikasha au kunakili msimbo...",
+      "q_bug_env": "Unatumia kivinjari au kifaa gani?",
+      "q_feature_idea": "Ni kipengele kipi kingekusaidia?",
+      "q_feature_ideaPlaceholder": "Eleza kile ungependa zana hii ifanye...",
+      "q_details": "Kuna kingine cha kuongeza? (Hiari)",
+      "q_detailsPlaceholderTool": "Ulikuwa ukijaribu kufanya nini?",
+      "q_detailsPlaceholderApp": "Tuambie unachofikiri kuhusu Acklet.",
+      "q_evidence": "Una picha ya skrini au faili inayoonyesha tatizo? (Hiari)",
+      "chooseFile": "Chagua faili",
+      "uploadFile": "Pakia kiambatisho",
+      "uploadingFile": "Inapakia...",
+      "evidenceUploaded": "Imepakiwa na iko tayari kutumwa na maoni yako.",
+      "evidencePending": "Imechaguliwa ndani — bofya Pakia kiambatisho au Ruka.",
+      "removeFile": "Ondoa faili",
+      "evidenceInvalidType": "Aina ya faili haikubaliki. Chagua PNG, JPG, WEBP au PDF.",
+      "evidenceTooLarge": "Faili ni kubwa mno. Kiwango cha juu ni MB 5.",
+      "evidenceUploadFailed": "Imeshindwa kupakia faili. Jaribu tena au ruka hatua hii.",
+      "q_email": "Ungependa kupata jibu? (Hiari)",
+      "q_review": "Kagua majibu yako",
+      "q_reviewEmpty": "Hakuna maelezo yaliyoongezwa bado — unaweza kurudi au kutuma moja kwa moja.",
+      "thankYouTitle": "Asante!",
+      "thankYouBody": "Maoni yako yametumwa.",
+      "summaryRating": "Ukadiriaji",
+      "summaryFocus": "Mada",
+      "summaryQuestionsAnswered": "Maswali yaliyojibiwa",
+      "summaryEvidence": "Kiambatisho",
+      "yesValue": "Ndiyo",
+      "noValue": "Hakuna",
+      "starsLabel": "Nyota {{count}} kati ya 5",
+      "microRatingHigh": "Tunafurahi inafanya kazi vizuri kwako.",
+      "microRatingLow": "Asante kwa kutufahamisha — tueleze tatizo kwa ufupi.",
+      "microRatingMid": "Tumekupata — maelezo mafupi yanasaidia sana.",
+      "microWrong": "Asante — inatusaidia kupanga kipaumbele cha marekebisho.",
+      "microLiked": "Asante! Hatua moja au mbili tu zimebaki.",
+      "microSaved": "Imehifadhiwa. Karibu kukamilika.",
+      "validationRatingOrSkip": "Tafadhali chagua nyota au chagua Ruka.",
+      "validationChoice": "Tafadhali chagua jibu moja au chagua Ruka.",
+      "validationEmail": "Tafadhali weka barua pepe halali au acha wazi.",
+      "submitFailed": "Haikuweza kutuma sasa hivi. Majibu yamehifadhiwa ili ujaribu tena.",
+      "rateLimited": "Umetuma maoni mengi hivi karibuni. Jaribu tena baadaye.",
+      "opt_slow": "Polepole",
+      "opt_confusing": "Inachanganya",
+      "opt_bug": "Hitilafu",
+      "opt_missingFeature": "Kipengele kinakosekana",
+      "opt_other": "Nyingine",
+      "opt_fastSimple": "Haraka na rahisi",
+      "opt_cleanDesign": "Muundo safi",
+      "opt_accurate": "Matokeo sahihi",
+      "opt_privacyFirst": "Faragha kwanza",
+      "opt_worksWell": "Inafanya kazi vizuri",
+      "opt_bugOrError": "Hitilafu au tatizo",
+      "opt_featureRequest": "Ombi la kipengele",
+      "opt_unclear": "Maelekezo hayako wazi",
+      "opt_somethingWorksWell": "Kitu kinafanya kazi vizuri",
+      "opt_somethingNotWorking": "Kitu hakifanyi kazi",
+      "opt_suggestionAcklet": "Pendekezo kwa Acklet",
+      "env_chromeDesktop": "Chrome (Kompyuta)",
+      "env_safari": "Safari (Mac / iPhone)",
+      "env_firefox": "Firefox",
+      "env_mobileAndroid": "Kivinjari cha Android",
+      "env_other": "Kivinjari / kifaa kingine"
+    },
+    "topbar": {
+      "hubLabel": "Kituo cha Zana za Acklet",
+      "sectionsAria": "Sehemu za zana",
+      "parentToolAria": "Zana kuu: {{name}}",
+      "subToolAria": "Zana ndogo ya sasa: {{name}}",
+      "signInTitle": "Ingia au jiunge na Acklet",
+      "getStarted": "Anza"
+    },
+    "theme": {
+      "switchToLight": "Badilisha hadi mandhari angavu",
+      "switchToDark": "Badilisha hadi mandhari meusi",
+      "toggleTitle": "Badilisha mandhari"
+    },
+    "profile": {
+      "accountMenuAria": "Menyu ya akaunti kwa {{name}}",
+      "profileInfo": "Maelezo ya wasifu",
+      "savedTools": "Zana zilizohifadhiwa",
+      "signOut": "Toka",
+      "signingOut": "Inatoka…",
+      "closeProfileAria": "Funga maelezo ya wasifu",
+      "dismissNoticeAria": "Ondoa arifa ya kuingia",
+      "nameLabel": "Jina",
+      "emailLabel": "Barua pepe",
+      "providerLabel": "Mtoa huduma wa kuingia",
+      "createdLabel": "Akaunti imeundwa",
+      "closeBtn": "Funga",
+      "accountFallback": "Akaunti"
+    },
+    "categories": {
+      "all": "Zote",
+      "design": "Ubunifu",
+      "developer": "Msanidi Programu",
+      "diagnostics": "Uchunguzi",
+      "favorites": "Vipendwa",
+      "recent": "Za Hivi Karibuni",
+      "security": "Usalama",
+      "studios": "Studio",
+      "utilities": "Huduma",
+      "documents": "Nyaraka",
+      "converters": "Vigeuzi",
+      "formatters": "Viundaji Umbizo",
+      "media": "Midia",
+      "images": "Picha",
+      "linksWeb": "Viungo/Wavuti",
+      "actions": "Vitendo",
+      "navigation": "Urambazaji",
+      "operations": "Shughuli"
+    },
+    "hub": {
+      "chooseMatchingTask": "Chagua kazi inayolingana:",
+      "clearSearch": "Futa utafutaji",
+      "directTask": "Kazi ya moja kwa moja:",
+      "emptyCategoryDesc": "Hakuna zana zinazopatikana katika kategoria hii.",
+      "emptyFavDesc": "Gusa nyota kwenye zana yoyote ili kuihifadhi hapa kwa ufikiaji wa haraka.",
+      "emptyFavTitle": "Hakuna vipendwa bado",
+      "emptyRecentDesc": "Zana unazofungua zitaonekana hapa.",
+      "emptyRecentTitle": "Hakuna zana za hivi karibuni",
+      "emptySearchQueryDesc": "Hakuna zana zinazolingana na \"{{query}}\". Jaribu neno lingine la utafutaji.",
+      "emptySearchTitle": "Hakuna zana zilizopatikana",
+      "filterToolsAria": "Chuja zana",
+      "heading": "Zana",
+      "matchingOperationsAria": "Shughuli zinazolingana",
+      "removeFavoriteAria": "Ondoa {{name}} kutoka kwa vipendwa",
+      "searchAria": "Tafuta zana na shughuli",
+      "searchPlaceholder": "Tafuta zana",
+      "subheading": "Zana rahisi na za faragha kwa kazi za kila siku. Hakuna usajili.",
+      "toggleFavoriteTitle": "Badilisha kipendwa",
+      "openTool": "Fungua zana →",
+      "addFavoriteAria": "Ongeza {{name}} kwa vipendwa",
+      "toolCountWord_one": "zana",
+      "toolCountWord_other": "zana"
+    },
+    "a11y": {
+      "skipToContent": "Ruka hadi maudhui",
+      "edgeHintPrefix": "Elea ukingoni au bonyeza",
+      "edgeHintSuffix": "kwa zana",
+      "dismissHint": "Funga kidokezo",
+      "goToTool": "Nenda kwa {{name}}"
+    },
+    "toolHeader": {
+      "aboutAria": "Kuhusu zana hii",
+      "actionsAria": "Vitendo vya zana",
+      "copyLinkAria": "Nakili kiungo cha zana",
+      "linkCopiedAria": "Kiungo kimenakiliwa kwenye ubao wa kunakili",
+      "savedFavTitle": "Imehifadhiwa kwenye Vipendwa",
+      "saveFavTitle": "Hifadhi zana kwenye vipendwa",
+      "shareTitle": "Shiriki zana"
+    },
+    "aboutCard": {
+      "readMore": "Soma zaidi",
+      "readMoreAria": "Soma nyaraka kamili na Maswali Yanayoulizwa Mara kwa Mara"
+    },
+    "details": {
+      "aria": "Maelezo ya kiufundi na maelezo ya zana",
+      "title": "Maelezo",
+      "category": "Kategoria",
+      "price": "Bei",
+      "free": "Bure",
+      "platform": "Jukwaa",
+      "webBrowser": "Kivinjari cha wavuti",
+      "signUp": "Usajili",
+      "notRequired": "Hauhitajiki"
+    },
+    "footer": {
+      "animatedIconsBy": "Ikoni zilizohuishwa na",
+      "by": "na",
+      "iconsBy": "Ikoni na",
+      "privacy": "Faragha",
+      "terms": "Masharti",
+      "contact": "Wasiliana",
+      "feedback": "Maoni"
+    },
+    "sidebar": {
+      "browseAllTools": "Vinjari zana zote",
+      "categoriesHeading": "Kategoria",
+      "directoryAria": "Orodha ya Urambazaji wa Zana",
+      "filterPlaceholder": "Tafuta zana...",
+      "helpTooltip": "Msaada na Usaidizi",
+      "mobileMenuAria": "Menyu ya Urambazaji",
+      "searchTools": "Tafuta zana",
+      "toolsNavAria": "Urambazaji wa zana",
+      "viewAll": "Tazama zote",
+      "toolsFound_one": "Zana {{count}} imepatikana",
+      "toolsFound_other": "Zana {{count}} zimepatikana"
+    },
+    "settings": {
+      "title": "Mipangilio",
+      "closeAria": "Funga mipangilio",
+      "done": "Imekamilika",
+      "themeLabel": "Mandhari",
+      "themeLight": "Angavu",
+      "themeDark": "Giza",
+      "themeSystem": "Mfumo",
+      "reduceMotion": "Punguza mwendo",
+      "reduceTransparency": "Punguza uwazi",
+      "smartSuggestions": "Smart next-step suggestions",
+      "suggestionInterests": "Workflow interests",
+      "suggestionSignalsLabel": "Stored signals (on this device)",
+      "suggestionSignalsSummary": "{{completions}} runs · {{transitions}} transitions · {{blocked}} hidden · {{chain}} in session",
+      "clearSuggestionData": "Clear my suggestion data",
+      "suggestionDataCleared": "Cleared"
+    },
+    "navbar": {
+      "exploreMore": "Gundua zaidi",
+      "exploreMoreAria": "Gundua zana zaidi",
+      "exploreToolsTitle": "Gundua zana zote",
+      "openDrawerAria": "Fungua droo ya urambazaji wa zana",
+      "optionsAria": "Chaguo za zana (Shiriki, Mandhari, Nyumbani)",
+      "shareTool": "Shiriki zana"
+    },
+    "exploreDrawer": {
+      "title": "Gundua Zana Zote",
+      "closeAria": "Funga droo ya ugunduzi",
+      "searchPlaceholder": "Tafuta zana kwa jina, kategoria, kipengele...",
+      "currentBadge": "Ya sasa",
+      "emptyResults": "Hakuna zana zinazolingana zilizopatikana kwa \"{{query}}\"",
+      "viewAllOnHub": "Tazama zana zote kwenye Kituo →"
+    },
+    "commandPalette": {
+      "ariaLabel": "Paleti ya Amri",
+      "placeholder": "Tafuta zana, huduma na vitendo...",
+      "searchAria": "Tafuta zana na vitendo",
+      "emptyResults": "Hakuna zana au vitendo vilivyopatikana kwa \"{{query}}\"",
+      "shortcutNavigate": "Abiri",
+      "shortcutSelect": "Chagua",
+      "actionThemeTitle": "Badilisha Mandhari",
+      "actionThemeDesc": "Badilisha kati ya hali angavu na giza",
+      "actionSidebarTitle": "Badilisha Upau wa Pembeni",
+      "actionSidebarDesc": "Panua au kunja upau wa pembeni wa orodha ya zana",
+      "navHubTitle": "Nenda kwenye Kituo cha Zana",
+      "navHubDesc": "Vinjari huduma na programu-jalizi zote zinazopatikana",
+      "navPortalTitle": "Rudi kwenye Lango la Acklet",
+      "navPortalDesc": "Fungua lango kuu la Acklet kwenye kichupo kipya",
+      "resultsCount_one": "Tokeo {{count}}",
+      "resultsCount_other": "Matokeo {{count}}"
+    },
+    "workspace": {
+      "defaultTitle": "Faili za Kuchakata",
+      "configAria": "Usanidi wa zana",
+      "filesQueueAria": "Foleni ya faili",
+      "addFiles": "Ongeza faili",
+      "addMoreTitle": "Ongeza faili zaidi kwenye kundi",
+      "clear": "Futa",
+      "clearAllTitle": "Futa faili zote",
+      "more": "Zaidi",
+      "moreActions": "Vitendo zaidi",
+      "selectAll": "Chagua zote",
+      "resetAll": "Weka upya zote"
+    },
+    "fileCard": {
+      "clickToRename": "Bofya ili kubadilisha jina la faili",
+      "failed": "Imeshindwa",
+      "options": "Chaguo",
+      "previewTitle": "Hakiki {{name}}",
+      "removeFile": "Ondoa faili",
+      "renameFile": "Badilisha jina la faili",
+      "retry": "Jaribu tena",
+      "save": "Hifadhi"
+    },
+    "dropzone": {
+      "dropFilesAria": "Dondosha faili",
+      "landHere": "Dondosha hapa...",
+      "moreUploadOptions": "Chaguo zaidi za kupakia",
+      "moreSources": "Vyanzo zaidi",
+      "fileSourceOptions": "Chaguo za chanzo cha faili",
+      "comingSoon": "Inakuja hivi karibuni",
+      "privacyBadge": "Faili zinachakatwa ndani ya kivinjari chako",
+      "selectFiles": "Chagua faili",
+      "dropPdfsOverlay": "Dondosha PDF hapa",
+      "popularConversions": "MAGEUZI MAARUFU",
+      "popularOptionsAria": "Chaguo maarufu",
+      "thisDevice": "Kifaa hiki",
+      "uploadFromDeviceAria": "Pakia kutoka kifaa hiki",
+      "chooseFromDevice": "Chagua faili kutoka kifaa hiki",
+      "clipboard": "Ubao wa kunakili",
+      "importFromClipboard": "Leta kutoka ubao wa kunakili",
+      "importClipboardTooltip": "Leta kutoka Ubao wa Kunakili wa Acklet au ubao wa kunakili wa kifaa",
+      "dropPdfHeading": "Dondosha PDF hapa",
+      "deviceSubtext": "Au chagua faili kutoka kifaa chako",
+      "selectPdf": "Chagua PDF",
+      "dropPdfAria": "Dondosha faili za PDF hapa au bonyeza Enter kuvinjari"
+    },
+    "cloud": {
+      "dropbox": "Dropbox",
+      "googleDrive": "Google Drive",
+      "microsoftOneDrive": "Microsoft OneDrive",
+      "oneDrive": "OneDrive",
+      "addFromDropboxAria": "Ongeza kutoka Dropbox",
+      "addFromGoogleDriveAria": "Ongeza kutoka Google Drive",
+      "addFromOneDriveAria": "Ongeza kutoka Microsoft OneDrive",
+      "importFromDropbox": "Leta faili kutoka Dropbox",
+      "importFromGoogleDrive": "Leta faili kutoka Google Drive",
+      "importFromOneDrive": "Leta faili kutoka Microsoft OneDrive",
+      "importFromProvider": "Leta kutoka {{provider}}",
+      "saveToProvider": "Hifadhi kwenye {{provider}}",
+      "exportDestination": "Mahali pa kuhamishia",
+      "selectFiles": "Chagua faili",
+      "closePickerAria": "Funga kichagua cha {{provider}}",
+      "tryAgain": "Jaribu tena",
+      "oneDriveSetupTitle": "Usanidi wa Microsoft OneDrive unahitajika",
+      "oneDriveSetupCopy": "Uunganishaji wa OneDrive umetengwa na unabaki umezimwa hadi ONEDRIVE_CLIENT_ID na ONEDRIVE_CLIENT_SECRET zisanidiwe kwenye seva.",
+      "connectDropboxTitle": "Unganisha Dropbox",
+      "connectDropboxCopy": "Ingia kwa akaunti yako ya Dropbox ili kuleta faili au kuhifadhi uhamishaji moja kwa moja.",
+      "dropboxSetupRequired": "Usanidi wa Dropbox Unahitajika",
+      "connectOneDriveTitle": "Unganisha Microsoft OneDrive",
+      "connectOneDriveCopy": "Idhinisha akaunti yako ya Microsoft kwa kutumia ruhusa chache zaidi za OneDrive.",
+      "connectOneDriveBtn": "Unganisha OneDrive",
+      "connectGoogleTitle": "Unganisha Google Drive",
+      "connectGoogleCopy": "Idhinisha akaunti yako ya Google ili kufungua Google Picker au kuhifadhi uhamishaji (ufikiaji wa drive.file pekee).",
+      "connectGoogleBtn": "Unganisha akaunti ya Google",
+      "googleSetupRequired": "Usanidi wa Google Drive Unahitajika",
+      "savedToProvider": "Imehifadhiwa kwenye {{provider}}",
+      "openInProvider": "Fungua katika {{provider}}",
+      "done": "Imekamilika",
+      "chooseAccount": "Chagua akaunti ya {{provider}}",
+      "addAccount": "+ Ongeza akaunti",
+      "expired": "Muda umeisha",
+      "reconnectRequired": "Kuunganisha tena kunahitajika",
+      "reconnect": "Unganisha tena",
+      "reconnectDropbox": "Unganisha tena Dropbox",
+      "reconnectOneDrive": "Unganisha tena OneDrive",
+      "reconnectGoogle": "Unganisha tena Google",
+      "removeAccount": "Ondoa {{email}}",
+      "importingSelected": "Inaleta faili zilizochaguliwa...",
+      "openingGooglePicker": "Inafungua Google Picker...",
+      "savingTo": "Inahifadhi kwenye:",
+      "switchAccount": "Badilisha akaunti",
+      "destinationFolder": "Folda lengwa",
+      "fileName": "Jina la faili",
+      "uploadingFilesNote": "Inapakia faili {{count}} kwenda {{destination}}",
+      "backParentAria": "Rudi kwenye folda kuu",
+      "folderNavAria": "Urambazaji wa folda",
+      "searchFilesInAria": "Tafuta faili katika {{provider}}",
+      "searchPlaceholder": "Tafuta {{provider}}...",
+      "filesAndFoldersAria": "Faili na folda za {{provider}}",
+      "loadingFiles": "Inapakia faili za {{provider}}...",
+      "noFilesMatch": "Hakuna faili zinazolingana na \"{{query}}\".",
+      "noMatchingFiles": "Hakuna faili zinazolingana katika folda hii.",
+      "emptyFolder": "Folda hii iko tupu.",
+      "folder": "Folda",
+      "loadingMore": "Inapakia zaidi...",
+      "loadMoreFiles": "Pakia faili zaidi",
+      "accountStepHint": "Chagua akaunti, ongeza mpya, au ondoa ufikiaji uliopo",
+      "selectMultipleFilesPrompt": "Chagua faili moja au zaidi za kuleta",
+      "selectSingleFilePrompt": "Chagua faili ya kuleta",
+      "destinationLabel": "Mahali lengwa: {{destination}}",
+      "importing": "Inaleta...",
+      "selectCount": "Chagua ({{count}})",
+      "select": "Chagua",
+      "saving": "Inahifadhi...",
+      "saveHere": "Hifadhi hapa",
+      "myDrive": "Hifadhi Yangu",
+      "selectedAccountAnnounce": "Akaunti ya {{provider}} {{email}} imechaguliwa",
+      "disconnectedAccountAnnounce": "Akaunti ya {{provider}} imetenganishwa",
+      "connectedAnnounce": "Imeunganishwa na {{provider}}",
+      "filesSelectedPlural_one": "Faili {{count}} imechaguliwa",
+      "filesSelectedPlural_other": "Faili {{count}} zimechaguliwa"
+    },
+    "clipboardPicker": {
+      "subtitle": "Chagua faili zinazolingana kutoka Ubao wa Kunakili Mtandaoni au kifaa chako",
+      "closeAria": "Funga kichagua ubao wa kunakili",
+      "sourcesAria": "Vyanzo vya ubao wa kunakili",
+      "onlineTab": "Ubao wa Kunakili Mtandaoni",
+      "recentTab": "Zilizotumika Hivi Karibuni",
+      "deviceTab": "Ubao wa Kunakili wa Kifaa",
+      "codePlaceholder": "Weka kitambulisho cha Ubao (mf. 7gkrr)",
+      "opening": "Inafungua...",
+      "pinRequiredPrefix": "Ubao wa kunakili",
+      "pinRequiredSuffix": "inahitaji PIN:",
+      "enterPinPlaceholder": "Weka PIN",
+      "unlock": "Fungua kufuli",
+      "loadingFiles": "Inapakia faili za ubao wa kunakili...",
+      "useCode": "Tumia #{{code}}",
+      "refresh": "Onyesha upya",
+      "noMatchingFilesTitle": "Hakuna faili zinazolingana katika #{{code}}",
+      "noMatchingFilesDesc": "Pakia faili inayotumika katika Ubao wa Kunakili Mtandaoni au fungua kitambulisho kingine hapo juu.",
+      "enterCodeTitle": "Weka kitambulisho cha Ubao wa Kunakili Mtandaoni ili kuleta faili",
+      "enterCodeDesc": "Faili za ubao wako unaotumika hupakia kiotomatiki zinapopatikana.",
+      "noRecentTitle": "Hakuna ubao wa hivi karibuni uliopatikana",
+      "noRecentDesc": "Fungua au unda Ubao wa Kunakili Mtandaoni, au weka msimbo katika kichupo cha kwanza.",
+      "deviceBannerTitle": "Ubao wa Kunakili wa Mfumo wa Kifaa",
+      "deviceBannerDesc": "Sawazisha kipengee kilichonakiliwa sasa kwenye kifaa chako.",
+      "syncing": "Inasawazisha...",
+      "sync": "Sawazisha",
+      "noDeviceItemsTitle": "Hakuna vipengee vinavyolingana kwenye ubao wa kifaa",
+      "noDeviceItemsDesc": "Nakili faili au picha inayotumika kwenye kifaa chako, kisha bofya Sawazisha.",
+      "notFound": "Hakuna ubao uliopatikana kwa \"{{query}}\".",
+      "searchFailed": "Haikuweza kutafuta mbao za kunakili.",
+      "loadFailed": "Haikuweza kupakia ubao wa kunakili.",
+      "downloadFailed": "Imeshindwa kupakua faili za ubao wa kunakili.",
+      "importCount": "Leta ({{count}})",
+      "selectedCount": "{{count}} zimechaguliwa",
+      "selectItemPrompt": "Chagua kipengee cha kuleta",
+      "selectFilesPrompt": "Chagua faili za kuleta",
+      "itemsPlural_one": "Kipengee {{count}}",
+      "itemsPlural_other": "Vipengee {{count}}"
+    }
+  },
+  "aboutPanel": {
+    "overview": "Muhtasari",
+    "keyFeatures": "Sifa Kuu",
+    "howToUse": "Jinsi ya kutumia",
+    "howItWorks": "Jinsi Inavyofanya Kazi",
+    "howToSubtitle": "Fuata hatua hizi za haraka ili kuanza mara moja.",
+    "faqHeading": "Maswali Yanayoulizwa Mara kwa Mara",
+    "relatedTools": "Zana Zinazohusiana",
+    "relatedSubtitle": "Gundua zana zinazosaidiana kwa kazi hii.",
+    "aboutTool": "Kuhusu {{name}}"
+  },
+  "tempEmail": {
+    "seo": {
+      "title": "Muundaji wa Barua Pepe ya Muda & Kikasha cha Muda | Acklet",
+      "description": "Unda anwani za barua pepe za muda bure. Pokea barua pepe papo hapo, chukua misimbo ya OTP kiotomatiki na zuia taka."
+    },
+    "header": {
+      "regionAria": "Usimamizi wa Barua Pepe ya Muda",
+      "yourAddress": "Anwani Yako ya Muda:",
+      "expiresIn": "Inaisha baada ya {{duration}}",
+      "expired": "Kikasha Kimeisha Muda",
+      "extend": "Ongeza Muda",
+      "extendTitle": "Ongeza muda kwa saa 24",
+      "new": "Mpya",
+      "newTitle": "Unda anwani mpya ya muda",
+      "generating": "Inaunda anwani ya muda...",
+      "noActiveAddress": "Hakuna anwani inayotumika",
+      "copy": "Nakili",
+      "copied": "Imenakiliwa!",
+      "copyTitle": "Bofya kunakili anwani",
+      "activeInboxes": "Vikasha Vinavyotumika ({{count}}/5)",
+      "activeBadge": "Inatumika",
+      "inboxDefaultLabel": "Kikasha {{index}}",
+      "newRandom": "Mpya ya Nasibu",
+      "customAddress": "Anwani Maalum",
+      "wipeAll": "Futa Yote (Weka Upya Faragha)",
+      "refresh": "Onyesha Upya",
+      "refreshTitle": "Angalia barua pepe mpya",
+      "custom": "Maalum",
+      "customTitle": "Unda anwani yenye jina ulilochagua",
+      "qrCode": "Msimbo wa QR",
+      "qrTitle": "Skani QR kufungua kwenye simu",
+      "delete": "Futa",
+      "deleteTitle": "Futa kikasha hiki kabisa",
+      "deleteThisInbox": "Futa kikasha hiki",
+      "muteSound": "Zima sauti ya arifa",
+      "enableSound": "Washa sauti ya arifa",
+      "disableAlerts": "Arifa za kivinjari zimewashwa (bofya kuzima)",
+      "enableAlerts": "Washa arifa za kivinjari",
+      "unitHoursShort": "s",
+      "unitMinsShort": "d",
+      "unitMinLong": "dak",
+      "durationDefault": "24s"
+    },
+    "inbox": {
+      "regionAria": "Orodha ya Barua Pepe Zinazoingia",
+      "searchPlaceholder": "Tafuta mtumaji, mada au msimbo...",
+      "searchAria": "Tafuta ujumbe unaoingia",
+      "clearSearch": "Futa utafutaji",
+      "intervalTitle": "Muda wa kujisasisha",
+      "intervalAria": "Weka kasi ya kusasisha",
+      "refresh5": "Sasisha kila sek 5",
+      "refresh10": "Sasisha kila sek 10",
+      "refresh15": "Sasisha kila sek 15",
+      "refresh30": "Sasisha kila sek 30",
+      "refreshManual": "Sasisha mwenyewe",
+      "all": "Zote",
+      "unread": "Hazijasomwa",
+      "withOtp": "Zenye OTP",
+      "hasLink": "Zenye Kiungo",
+      "attachments": "Viambatisho",
+      "noMatchesTitle": "Hakuna ujumbe unaolingana",
+      "noMatchesDesc": "Jaribu kufuta utafutaji au kubadilisha vichujio.",
+      "emptyHeading": "Inasubiri barua pepe zinazoingia",
+      "emptySubtext": "Tumia anwani yako ya muda hapo juu. Ujumbe na misimbo ya OTP itaonekana kiotomatiki.",
+      "noSubject": "(Hakuna mada)",
+      "noPreview": "Hakuna hakikisho",
+      "unreadTooltip": "Barua pepe haijasomwa",
+      "copyCode": "Nakili Msimbo",
+      "copied": "Imenakiliwa",
+      "deleteMessage": "Futa ujumbe huu",
+      "justNow": "Sasa hivi",
+      "emailRowAria": "Barua pepe kutoka {{sender}}, mada: {{subject}}"
+    },
+    "viewer": {
+      "regionAria": "Maudhui ya Barua Pepe",
+      "backToInbox": "Rudi kwenye Kikasha",
+      "copyText": "Nakili Maandishi",
+      "copied": "Imenakiliwa",
+      "export": "Hamisha",
+      "exportTitle": "Pakua faili halisi (.eml)",
+      "delete": "Futa",
+      "deleteTitle": "Futa ujumbe huu",
+      "verificationCode": "Msimbo wa Uthibitisho:",
+      "copyCode": "Nakili Msimbo",
+      "to": "kwa",
+      "me": "mimi",
+      "iframeTitle": "Maudhui ya ujumbe",
+      "attachmentsPlural_one": "Kiambatisho {{count}}",
+      "attachmentsPlural_other": "Viambatisho {{count}}"
+    },
+    "customModal": {
+      "title": "Unda Anwani Maalum",
+      "subtitle": "Chagua jina la mtumiaji kwenye kikoa kinachotumika",
+      "usernameLabel": "Jina la Mtumiaji",
+      "placeholder": "mf. testing.app",
+      "fullAddress": "Anwani Kamili:",
+      "takenTitle": "Anwani Tayari Imesajiliwa",
+      "takenDescPrefix": "tayari inatumika. Tafadhali chagua jina lingine au mapendekezo:",
+      "disclaimer": "Anwani za muda ni za wazi kwa umma na huisha muda wake. Usitumie kamwe kwa benki au akaunti muhimu.",
+      "cancel": "Ghairi",
+      "creating": "Inaunda...",
+      "createInbox": "Unda Kikasha",
+      "closeModal": "Funga dirisha",
+      "invalidLength": "Jina lazima liwe na herufi 3 hadi 32.",
+      "invalidChars": "Herufi, nambari, nukta (.), kistari (-) na mistari chini (_) pekee ndizo zinazoruhusiwa.",
+      "unavailable": "Haikuweza kuunda anwani hiyo. Jaribu nyingine."
+    },
+    "qrModal": {
+      "title": "Skani kwenye Kifaa Kingine",
+      "subtitle": "Elekeza kamera ya simu kuhamisha anwani hii",
+      "generating": "Inaunda QR...",
+      "instructions": "Kuskani kunafungua anwani hii moja kwa moja kwenye simu yako.",
+      "copy": "Nakili",
+      "copied": "Imenakiliwa",
+      "done": "Imekamilika",
+      "altText": "Msimbo wa QR wa barua pepe ya muda"
+    },
+    "linkModal": {
+      "title": "Mkaguzi wa Kiungo",
+      "suspiciousTitle": "Tofauti Inayowezekana ya Kiungo",
+      "suspiciousDesc": "Maandishi yanayoonekana ({{visibleText}}) yanaelekeza kwenye kikoa tofauti ({{displayHost}}). Endelea kwa tahadhari.",
+      "targetDomain": "Kikoa Lengwa:",
+      "fullUrl": "URL Kamili:",
+      "privacyNote": "Acklet hukagua viungo ili kulinda dhidi ya ulaghai kabla hujaondoka.",
+      "cancel": "Ghairi",
+      "copyLink": "Nakili Kiungo",
+      "copied": "Imenakiliwa",
+      "openLink": "Fungua Kiungo"
+    },
+    "wipeModal": {
+      "title": "Futa Data Zote za Muda?",
+      "statement": "Hii itaondoa mara moja vikasha vyote vya muda, barua pepe, tokeni na mapendeleo kutoka kwenye kivinjari.",
+      "warning": "Hatua hii ni ya kudumu na haiwezi kubatilishwa.",
+      "keepData": "Weka Data",
+      "wipeEverything": "Futa Yote"
+    },
+    "messages": {
+      "toastAlertsUnsupported": "Arifa hazikubaliwi na kivinjari hiki.",
+      "toastAlertsEnabled": "Arifa zimewashwa!",
+      "toastAlertsMuted": "Arifa zimezimwa",
+      "toastAlertsBlocked": "Arifa zimezuiwa kwenye mipangilio ya kivinjari.",
+      "toastAlertsDenied": "Ruhusa ya arifa haikutolewa.",
+      "toastAlertsError": "Imeshindwa kuomba ruhusa.",
+      "toastSoundEnabled": "Sauti imewashwa",
+      "toastSoundMuted": "Sauti imezimwa",
+      "toastGenerated": "Imeundwa: {{address}}",
+      "toastCustomReady": "Kikasha maalum tayari: {{address}}",
+      "toastExtended": "Muda umeongezwa kwa saa 24",
+      "toastWiped": "Anwani zote na data zimefutwa",
+      "toastInboxRemoved": "Kikasha kimeondolewa",
+      "toastInboxDeleted": "Kikasha kimefutwa",
+      "toastUpToDate": "Kikasha kimesasishwa",
+      "toastMsgDeleted": "Ujumbe umefutwa",
+      "errGenerate": "Imeshindwa kuunda barua pepe ya muda",
+      "errDeleteInbox": "Imeshindwa kufuta kikasha",
+      "errRefresh": "Imeshindwa kusasisha",
+      "errLoadMsg": "Imeshindwa kupakia ujumbe",
+      "errDeleteMsg": "Imeshindwa kufuta ujumbe",
+      "providerSlow": "Seva ya barua pepe inajibu polepole.",
+      "providerRateLimited": "Inasubiri kwa muda mfupi kuepuka kikomo.",
+      "providerUnavailable": "Seva haipatikani kwa muda.",
+      "errGetDomains": "Imeshindwa kupata vikoa vinavyopatikana",
+      "errCreateAccount": "Imeshindwa kuunda akaunti ya barua pepe",
+      "errAuth": "Imeshindwa kuthibitisha akaunti ya barua pepe",
+      "errAuthRetries": "Uthibitishaji umeshindwa baada ya majaribio tena",
+      "errSessionInvalid": "Kipindi cha akaunti kimeisha au si sahihi",
+      "errCheckMessages": "Imeshindwa kukagua ujumbe wa kikasha pokezi",
+      "errFetchAttachment": "Imeshindwa kuleta faili ya kiambatisho",
+      "errDeleteAccount": "Imeshindwa kufuta akaunti kwenye seva",
+      "errRateLimit": "Kikomo cha kasi kimefikiwa (maombi 30/dakika kwa juu). Kusitisha uonyeshaji upya kwa muda.",
+      "errAuthInvalid": "Uthibitishaji umeshindwa: Vitambulisho batili au akaunti inasubiri.",
+      "errSessionExpired": "Kipindi cha akaunti kimeisha. Tafadhali unda anwani mpya ya muda.",
+      "errNotFound": "Rasilimali au ujumbe ulioombwa haupatikani.",
+      "errAddressInUse": "Anwani hii ya barua pepe tayari inatumika. Tafadhali chagua jina lingine la mtumiaji.",
+      "errInvalidAddress": "Anwani ya barua pepe au kikoa batili."
+    },
+    "manifest": {
+      "name": "Barua Pepe ya Muda",
+      "about": "Barua Pepe ya Muda inaendeshwa na Mail.tm API kupokea uthibitisho na misimbo ya OTP bila kufichua barua pepe yako binafsi.\n\nData zote huisha muda wake kiotomatiki.",
+      "description": "Unda barua pepe za muda papo hapo na unakili misimbo ya OTP kwa mbofyo mmoja.",
+      "features": [
+        "Uundaji wa papo hapo ukurasa unapofunguliwa",
+        "Usasishaji kiotomatiki unaoweza kurekebishwa",
+        "Utambuzi bora wa OTP na kunakili kwa mbofyo 1",
+        "Ukaguzi wa viungo hatarishi",
+        "Mwonekano salama wa HTML bila wafuatiliaji",
+        "Hadi vikasha 5 kwa wakati mmoja na kushiriki QR"
+      ],
+      "howTo": [
+        "Nakili anwani yako ya muda kwa mbofyo mmoja.",
+        "Itumie unapojisajili au kufanya majaribio.",
+        "Subiri sekunde chache barua pepe iwasili.",
+        "Bofya kusoma au nakili msimbo wa OTP ulioangaziwa.",
+        "Badilisha au futa kikasha ukimaliza."
+      ],
+      "faqs": [
+        {
+          "id": "faq-what-is-temp-email",
+          "question": "Barua pepe ya muda ni nini?",
+          "answer": "Ni kikasha cha muda kinachopokea ujumbe bila kufichua anwani yako halisi."
+        },
+        {
+          "id": "faq-how-long-active",
+          "question": "Hudumu kwa muda gani?",
+          "answer": "Huwa hai muda wote wa kikao chako hadi muda wake uishe."
+        },
+        {
+          "id": "faq-can-i-send-email",
+          "question": "Je, naweza kutuma barua pepe?",
+          "answer": "Hapana, inapokea pekee ili kuzuia barua taka."
+        },
+        {
+          "id": "faq-otp-detection",
+          "question": "Kichukua OTP hufanyaje kazi?",
+          "answer": "Huchanganua mada na ujumbe ili kuangazia misimbo ya uthibitisho."
+        },
+        {
+          "id": "faq-privacy-security",
+          "question": "Je, huduma hii ni salama?",
+          "answer": "Ndiyo, haihitaji akaunti na huzuia pikseli za ufuatiliaji."
+        },
+        {
+          "id": "faq-multiple-inboxes",
+          "question": "Je, naweza kudhibiti vikasha vingi?",
+          "answer": "Ndiyo, hadi vikasha 5 kwa wakati mmoja."
+        }
+      ]
+    }
+  },
+  "clipboard": {
+    "actions": {
+      "cancel": "Ghairi",
+      "clear": "Futa",
+      "close": "Funga",
+      "confirm": "Thibitisha"
+    },
+    "aria": {
+      "categoryFilter": "Kichujio kidogo cha kategoria",
+      "editorActions": "Vitendo vya kihariri",
+      "filesLibrary": "Maktaba ya Faili Zinazoshirikiwa",
+      "formattingTools": "Zana za uumbizaji",
+      "sections": "Sehemu za ubao wa kunakili",
+      "selectionActions": "Vitendo vya uteuzi",
+      "sharedIdentity": "Utambulisho wa ubao ulioshirikiwa",
+      "textEditor": "Kihariri cha Maandishi na Viungo",
+      "viewLayout": "Mpangilio wa mwonekano"
+    },
+    "cloud": {
+      "addFilesTitle": "Ongeza faili kutoka {{provider}} kwenda Ubao wa Kunakili",
+      "readFileError": "Imeshindwa kusoma faili ya ubao wa kunakili kwa {{provider}}.",
+      "saveFileTitle": "Hifadhi faili ya ubao wa kunakili kwenye {{provider}}",
+      "saveToDropbox": "Hifadhi kwenye Dropbox",
+      "saveToGoogleDrive": "Hifadhi kwenye Google Drive"
+    },
+    "copy": {
+      "header": {
+        "title": "Ubao wako wa kunakili",
+        "subtitle": "Shiriki msimbo huu au skani QR kwenye kifaa kingine."
+      },
+      "identity": {
+        "codeLabel": "Kiungo cha ubao huu",
+        "copyCode": "Nakili",
+        "copyLink": "Nakili kiungo",
+        "copied": "Imenakiliwa",
+        "newClipboard": "Ubao mpya",
+        "confirmNew": "Anza ubao mpya? Mabadiliko yoyote ambayo hayajahifadhiwa yatapotea.",
+        "statusLive": "Moja kwa moja",
+        "statusReconnecting": "Inaunganisha tena...",
+        "privateChip": "Binafsi",
+        "qrTitle": "Skani msimbo huu wa QR",
+        "qrButton": "QR",
+        "qrScanHint": "Skani kwa kamera yako au kifaa kingine ili kufungua ubao huu papo hapo.",
+        "joinPlaceholder": "Una msimbo?",
+        "joinButton": "Fungua",
+        "openAnother": "Fungua mwingine",
+        "errorInvalidCode": "Msimbo huu haupo.",
+        "errorExpiredCode": "Muda wa ubao huu umeisha.",
+        "errorTooLarge": "Faili imezidi kikomo cha 200 MB.",
+        "startNewPrompt": "Unda kama ubao mpya?",
+        "settings": "Mipangilio",
+        "history": "Historia"
+      },
+      "tabs": {
+        "allChip": "Zote",
+        "text": "Maandishi na Viungo",
+        "files": "Faili na Picha",
+        "imagesChip": "Picha",
+        "filesChip": "Faili"
+      },
+      "textTab": {
+        "placeholder": "Bandika au andika chochote. Kila mtu aliye kwenye ubao huu anakiona.",
+        "copy": "Nakili",
+        "paste": "Bandika",
+        "refresh": "Onyesha upya",
+        "save": "Hifadhi",
+        "saving": "Inahifadhi...",
+        "saveFailed": "Kuhifadhi kumeshindwa",
+        "retry": "Jaribu tena",
+        "clear": "Futa",
+        "allSaved": "Mabadiliko yote yamehifadhiwa",
+        "unsaved": "Mabadiliko hayajahifadhiwa",
+        "savedJustNow": "Imehifadhiwa sasa hivi",
+        "remoteUpdateBanner": "Imesasishwa kwenye kifaa kingine.",
+        "refreshToSee": "Onyesha upya ili kuona",
+        "draftRecoveryBanner": "Rasimu ya ndani isiyohifadhiwa imepatikana kutoka kipindi chako kilichopita.",
+        "restoreDraft": "Rejesha Rasimu",
+        "discardDraft": "Tupa Rasimu",
+        "conflictTitle": "Mgongano umegunduliwa: Toleo jipya zaidi lilihifadhiwa kutoka kipindi kingine.",
+        "keepMine": "Weka Langu",
+        "acceptServer": "Kubali Linalokuja",
+        "compareConflict": "Linganisha Matoleo",
+        "viewRevisions": "Historia ya Matoleo",
+        "limitHint": "Uwezo wa 500 MB",
+        "openLink": "Fungua kiungo",
+        "openLinks": "Fungua viungo",
+        "detectedLinksTitle": "Viungo vilivyogunduliwa",
+        "refreshFailed": "Imeshindwa kuonyesha upya ubao wa kunakili kutoka kwenye seva.",
+        "confirmRefreshDiscard": "Una mabadiliko ambayo hayajahifadhiwa. Kuonyesha upya kutoka kwenye seva kutayatupa. Endelea?",
+        "duplicateFileSkipped": "Faili yenye maudhui yanayofanana tayari ipo kwenye ubao huu.",
+        "toastCopied": "Imenakiliwa",
+        "toastClearedUndo": "Imefutwa. Tendua",
+        "toastSaved": "Imehifadhiwa",
+        "toastSaveFailed": "Kuhifadhi kumeshindwa. Tafadhali jaribu tena.",
+        "toastDraftRestored": "Rasimu ya ndani imerejeshwa.",
+        "toastDraftDiscarded": "Rasimu ya ndani imetupwa.",
+        "toastConflictDetected": "Mgongano umegunduliwa: Toleo jipya zaidi lilihifadhiwa mahali pengine.",
+        "savedRelative": "Imehifadhiwa {{time}}",
+        "toastVersionRestored": "Toleo #{{num}} limerejeshwa."
+      },
+      "filesTab": {
+        "filterButton": "Chuja",
+        "filterActiveDot": "Vichujio vinavyotumika",
+        "viewGrid": "Mwonekano wa gridi",
+        "viewList": "Mwonekano wa orodha",
+        "searchPlaceholder": "Tafuta faili",
+        "addButton": "Ongeza",
+        "addFromDevice": "Kutoka kifaa chako",
+        "addFolder": "Pakia folda",
+        "addPasteClipboard": "Pakia kutoka Ubao wa Kunakili",
+        "sortButton": "Panga",
+        "sortNewest": "Mpya zaidi",
+        "sortOldest": "Zamani zaidi",
+        "sortNameAZ": "Jina A-Z",
+        "sortLargest": "Kubwa zaidi",
+        "dropOverlay": "Ongeza chochote",
+        "dropOverlayTitle": "Ongeza chochote",
+        "dropOverlaySubtitle": "Dondosha faili, folda au maandishi ili kuanza.",
+        "emptyTitle": "Ongeza chochote",
+        "emptySubtitle": "Dondosha faili, folda au maandishi ili kuanza.",
+        "emptyAddButton": "Vinjari faili",
+        "noMatchesTitle": "Hakuna zinazolingana",
+        "noMatchesSubtitle": "Jaribu utafutaji tofauti au futa vichujio.",
+        "clearFilters": "Futa vichujio",
+        "filterSections": {
+          "fileType": "Aina ya faili",
+          "addedBy": "Imeongezwa na"
+        },
+        "filterCategories": {
+          "images": "Picha",
+          "documents": "Nyaraka",
+          "spreadsheets": "Lahajedwali",
+          "presentations": "Mawasilisho",
+          "pdfs": "PDF",
+          "videos": "Video",
+          "audio": "Sauti",
+          "archives": "Kumbukumbu zilizobanwa",
+          "code": "Msimbo na maandishi",
+          "other": "Nyingine"
+        },
+        "filterSources": {
+          "uploaded": "Imepakiwa",
+          "pasted": "Imebandikwa"
+        },
+        "selectionBar": {
+          "primaryDownload": "Pakua",
+          "delete": "Futa",
+          "selectAll": "Chagua zote",
+          "copyLink": "Nakili kiungo",
+          "clearSelection": "Futa uteuzi",
+          "selectedCount": "{{count}} zimechaguliwa"
+        },
+        "toastDeletedUndo": "Imefutwa. Tendua",
+        "lightbox": {
+          "download": "Pakua",
+          "prev": "Iliyotangulia",
+          "next": "Inayofuata",
+          "close": "Funga"
+        },
+        "detailsSheet": {
+          "title": "Maelezo ya faili",
+          "download": "Pakua",
+          "close": "Funga",
+          "nameLabel": "Jina",
+          "sizeLabel": "Ukubwa",
+          "typeLabel": "Aina",
+          "addedLabel": "Imeongezwa"
+        }
+      },
+      "settingsModal": {
+        "title": "Mipangilio ya Ubao wa Kunakili",
+        "privateModeTitle": "Hali ya Faragha",
+        "privateModeDesc": "Usihifadhi mbao za kunakili katika historia ya kifaa.",
+        "e2eeTitle": "Usimbaji Fiche wa Mwanzo hadi Mwisho",
+        "e2eeDesc": "Simba maandishi na faili katika kivinjari chako kwa AES-GCM kabla ya kutuma.",
+        "done": "Imekamilika"
+      },
+      "historyDrawer": {
+        "title": "Historia na Marekebisho",
+        "tabRecent": "Mbao za Hivi Karibuni",
+        "tabVersions": "Historia ya Matoleo",
+        "empty": "Hakuna mbao za hivi karibuni kwenye kifaa hiki.",
+        "versionsEmpty": "Hakuna marekebisho yaliyohifadhiwa kwa ubao huu bado.",
+        "restore": "Rejesha",
+        "clearAll": "Futa historia",
+        "close": "Funga"
+      }
+    },
+    "device": {
+      "allUnsupported": "Data iliyogunduliwa ya ubao wa kunakili haiko katika umbizo linalotumika au imezidi mipaka.",
+      "binaryUnsupported": "Faili za mfumo wa jozi haziwezi kuwekwa kwenye ubao wa kunakili wa kivinjari. Chagua \"Pakua kwenye Kifaa\" au tuma kwenye ubao mwingine wa Acklet.",
+      "copiedTextBytes": "Maandishi yaliyonakiliwa (baiti {{bytes}})",
+      "dataLabel": "Data ya ubao wa kunakili ({{mime}})",
+      "duplicateFile": "Faili yenye jina na ukubwa sawa tayari ipo.",
+      "duplicateText": "Maandishi yanayofanana tayari yapo kwenye ubao huu.",
+      "empty": "Ubao wako wa mfumo hauna kitu kwa sasa. Nakili maandishi, viungo au picha kisha bofya Soma Tena.",
+      "exceedsFileLimit": "Inazidi kikomo cha 200 MB kwa faili moja.",
+      "imageCopied": "\"{{name}}\" imenakiliwa kwenye ubao wa kunakili wa kifaa chako.",
+      "imageFormat": "Picha ya {{ext}}",
+      "imageLoadFailed": "Data ya picha haikuweza kupakiwa kwa nakala ya ubao wa kunakili.",
+      "insecureContext": "Ufikiaji wa ubao wa kunakili wa kivinjari unahitaji HTTPS au localhost.",
+      "insecureRead": "Kusoma ubao wa kunakili kunahitaji HTTPS au localhost.",
+      "insecureWrite": "Kuandika kwenye ubao wa kunakili wa kifaa kunahitaji HTTPS au localhost.",
+      "permissionDenied": "Ruhusa ya ubao wa kunakili imekataliwa. Ruhusu ufikiaji wa ubao kwenye upau wa anwani wa kivinjari chako, au bonyeza Ctrl+V / Cmd+V moja kwa moja.",
+      "plainText": "Maandishi Wazi",
+      "readError": "Haikuweza kusoma ubao wa mfumo. Bofya \"Soma Ubao\" tena au bandika kwa Ctrl+V / Cmd+V.",
+      "textCopied": "Maandishi yamenakiliwa kwenye ubao wa kunakili wa kifaa chako.",
+      "textEmpty": "Kipengee cha maandishi kilichochaguliwa hakina kitu.",
+      "textExceedsLimit": "Maandishi yanazidi kikomo cha maandishi ya ubao cha 50 MB.",
+      "unsupportedBrowser": "Usomaji wa moja kwa moja wa ubao wa kunakili hautumiki katika kivinjari hiki. Bado unaweza kubandika moja kwa moja kwa Ctrl+V / Cmd+V.",
+      "unsupportedFormat": "Umbizo la \"{{mime}}\" halitumiki na Ubao wa Kunakili Mtandaoni.",
+      "unsupportedImage": "Umbizo la picha \"{{mime}}\" halitumiki.",
+      "unsupportedOnly": "Ubao wako wa mfumo una umbizo ambalo vivinjari haviwezi kufichua kwa usalama hapa.",
+      "urlLink": "Kiungo cha URL",
+      "writeImageBlocked": "Kivinjari kilizuia kuandika picha hii kwenye ubao wa kunakili. Jaribu kuipakua kwenye kifaa chako badala yake.",
+      "writeImageUnsupported": "Kivinjari hiki hakitumii kuandika picha moja kwa moja kwenye ubao wa kunakili. Pakua picha badala yake.",
+      "writeTextDenied": "Ruhusa imekataliwa wakati wa kuandika maandishi kwenye ubao wa kunakili wa kifaa chako.",
+      "writeTextUnsupported": "Kivinjari hakitumii kuandika maandishi kwenye ubao wa kunakili.",
+      "foundSupportedPlural_one": "Kipengee {{count}} kinachotumika kimepatikana kwenye ubao wa kunakili wa kifaa chako sasa.",
+      "foundSupportedPlural_other": "Vipengee {{count}} vinavyotumika vimepatikana kwenye ubao wa kunakili wa kifaa chako sasa."
+    },
+    "dialogs": {
+      "cancel": "Ghairi",
+      "createNew": "Unda Ubao Mpya",
+      "discardChanges": "Tupa Mabadiliko",
+      "discardMsg": "Je, una uhakika unataka kutupa mabadiliko yako ambayo hayajahifadhiwa? Maandishi yako yatarudi kwenye toleo la mwisho lililohifadhiwa.",
+      "discardRefresh": "Tupa na Onyesha Upya",
+      "discardRestore": "Tupa na Rejesha",
+      "discardTitle": "Tupa Mabadiliko",
+      "enterIdMsg": "Tafadhali weka kitambulisho chako cha ubao wa kunakili ili kuendelea na:",
+      "enterIdPlaceholder": "mf. 29ypw au msimbo-wangu",
+      "enterIdTitle": "Weka Kitambulisho cha Ubao",
+      "haveId": "Nina Kitambulisho cha Ubao",
+      "inputPlaceholder": "Weka kitambulisho cha ubao...",
+      "insert": "Chomeka",
+      "insertLinkMsg": "Weka URL ya kiungo:",
+      "insertLinkTitle": "Chomeka Kiungo",
+      "keepEditing": "Endelea Kuhariri",
+      "newClipboardConfirm": "Ubao Mpya",
+      "newClipboardUnsavedMsg": "Una mabadiliko ambayo hayajahifadhiwa kwenye maandishi ya ubao. Je, ungependa kuhifadhi mabadiliko yako kabla ya kuanza ubao mpya, au kuyatupa?",
+      "noClipboardMsg": "Hakuna ubao uliotolewa kwa sasa. Je, ungependa kuendelea na ubao mpya, au tayari una kitambulisho cha ubao cha kuendelea nacho?",
+      "noClipboardTitle": "Hakuna Ubao Uliowekwa",
+      "openClipboardUnsavedMsg": "Una mabadiliko ambayo hayajahifadhiwa kwenye maandishi ya ubao. Je, ungependa kuhifadhi mabadiliko yako kabla ya kufungua ubao \"{{code}}\", au kuyatupa?",
+      "openContinue": "Fungua na Endelea",
+      "refreshUnsavedMsg": "Una marekebisho ambayo hayajahifadhiwa. Kuonyesha upya kutoka kwenye seva kutayafuta. Je, ungependa kuyahifadhi kwanza au kutupa na kuonyesha upya?",
+      "restoreRevisionMsg": "Una marekebisho ambayo hayajahifadhiwa. Kurejesha toleo #{{num}} kutayatupa. Je, ungependa kuhifadhi maandishi yako ya sasa kwanza au kutupa na kurejesha?",
+      "saveContinue": "Hifadhi na Endelea",
+      "saveFirst": "Hifadhi Ya Sasa Kwanza",
+      "saveOpen": "Hifadhi na Fungua",
+      "saveRefresh": "Hifadhi na Onyesha Upya",
+      "startNewMsg": "Je, una uhakika unataka kuanza kipindi kipya cha ubao wa kunakili?",
+      "startNewTitle": "Anza Ubao Mpya",
+      "unsavedTitle": "Mabadiliko Hayajahifadhiwa"
+    },
+    "editor": {
+      "blockquote": "Nukuu",
+      "bold": "Koze",
+      "boldTooltip": "Koze (Ctrl+B / Cmd+B)",
+      "bulletList": "Orodha ya Nukta",
+      "charsCount": "Herufi {{count}}",
+      "clearFormat": "Futa umbizo",
+      "codeBlock": "Kipande cha Msimbo",
+      "colors": {
+        "amber": "Kaharabu",
+        "blue": "Bluu",
+        "emerald": "Zumaridi",
+        "pink": "Waridi",
+        "purple": "Zambarau",
+        "red": "Nyekundu",
+        "slate": "Kijivu cha Jiwe",
+        "teal": "Bluu ya Bahari"
+      },
+      "divider": "Kigawanyaji",
+      "heading1": "Kichwa 1",
+      "heading2": "Kichwa 2",
+      "heading3": "Kichwa 3",
+      "highlight": "Mwangaza",
+      "highlights": {
+        "blue": "Mwangaza wa Bluu",
+        "gray": "Mwangaza wa Kijivu",
+        "green": "Mwangaza wa Kijani",
+        "orange": "Mwangaza wa Chungwa",
+        "pink": "Mwangaza wa Waridi",
+        "yellow": "Mwangaza wa Njano"
+      },
+      "hyperlink": "Kiungo",
+      "inlineCode": "Msimbo wa Ndani ya Mstari",
+      "italic": "Italiki",
+      "italicTooltip": "Italiki (Ctrl+I / Cmd+I)",
+      "listsBlocks": "Orodha na Vipande",
+      "moreOptions": "Chaguo zaidi za uumbizaji",
+      "numberedList": "Orodha Yenye Namba",
+      "strikethrough": "Mkato wa Kati",
+      "textColor": "Rangi ya Maandishi",
+      "textColorTooltip": "Rangi ya Maandishi na Mwangaza",
+      "typographyStyle": "Uchapaji na Mtindo",
+      "underline": "Pigia Mstari",
+      "underlineTooltip": "Pigia Mstari (Ctrl+U / Cmd+U)",
+      "wordsCount": "Maneno {{count}}"
+    },
+    "errors": {
+      "accessRestricted": "Ufikiaji umezuiwa au PIN inahitajika kwa ubao huu.",
+      "codeEmptyConfirm": "Msimbo \"{{code}}\" uko tupu. Bonyeza Fungua tena kuendelea, au weka msimbo uliopo.",
+      "codeNotExistConfirm": "Msimbo \"{{code}}\" haupo. Bonyeza Fungua tena kuuunda, au weka msimbo uliopo.",
+      "combinedTextTooLarge": "Maandishi yaliyounganishwa yanazidi kikomo cha 50 MB.",
+      "creatingArchive": "Hitilafu wakati wa kuunda kumbukumbu",
+      "enterCode": "Weka msimbo wa ubao ili kuendelea",
+      "fetchItemHttp": "Haikuweza kuleta \"{{name}}\" (HTTP {{status}}).",
+      "joinIdRange": "Kitambulisho lazima kiwe na herufi, namba au vistari 3-24",
+      "noFilePayload": "Kipengee cha ubao hakina data ya faili inayoweza kuhamishwa.",
+      "noPayload": "Hakuna data inayoweza kuhamishwa iliyorejeshwa.",
+      "saveImportedTextFailed": "Haikuweza kuhifadhi maandishi yaliyoletwa kwenye ubao.",
+      "uploadAssemblyFailed": "Muunganisho wa mwisho umeshindwa. Bofya jaribu tena kuendelea.",
+      "uploadInitFailed": "Upakiaji haukuweza kuanzishwa. Bofya jaribu tena kuendelea.",
+      "uploadInterrupted": "Upakiaji umekatizwa. Bofya endelea ili kuendelea."
+    },
+    "filesTab": {
+      "activeTag": "Inatumika",
+      "addFilesTooltip": "Ongeza faili",
+      "addFromDropbox": "Ongeza kutoka Dropbox",
+      "addFromGoogleDrive": "Ongeza kutoka Google Drive",
+      "addFromOneDrive": "Ongeza kutoka OneDrive",
+      "cardView": "Mwonekano wa kadi",
+      "clearSearchAria": "Futa utafutaji",
+      "exportItems": "Hamisha Vipengee vya Ubao",
+      "fallbackFileName": "faili",
+      "fallbackImageAlt": "picha",
+      "filterEllipsis": "Chuja faili...",
+      "filterFilesTooltip": "Chuja faili",
+      "filterSortHeading": "Chuja na Panga",
+      "importFromAnother": "Leta kutoka Ubao Mwingine",
+      "lightbox": {
+        "nextImage": "Picha inayofuata",
+        "prevImage": "Picha iliyotangulia"
+      },
+      "selectionBar": {
+        "export": "Hamisha",
+        "exportTooltip": "Hamisha vipengee vilivyochaguliwa kwenda kifaa au ubao mwingine"
+      },
+      "selectItemTooltip": "Chagua kipengee",
+      "sortEllipsis": "Panga faili...",
+      "sortOptionsTooltip": "Chaguo za kupanga",
+      "viewFilterOptionsTooltip": "Chaguo za mwonekano na kichujio",
+      "viewHeading": "Mwonekano"
+    },
+    "historyDrawer": {
+      "charsShort": "Herufi {{count}}",
+      "currentVersion": "Toleo la Sasa",
+      "linesShort": "Mistari {{count}}",
+      "loadingVersions": "Inapakia historia ya matoleo...",
+      "removeTooltip": "Ondoa kutoka kwenye historia",
+      "restoreTooltip": "Rejesha toleo hili lililohifadhiwa"
+    },
+    "identity": {
+      "clearJoinAria": "Futa ingizo",
+      "clickToCopyId": "Bofya ili kunakili Kitambulisho",
+      "clipboardIdAria": "Kitambulisho cha Ubao: {{id}}",
+      "copyId": "Nakili ID",
+      "editIdAria": "Hariri Kitambulisho cha Ubao",
+      "editIdTooltip": "Hariri Kitambulisho cha Ubao (Geuza kukufaa)",
+      "editPlaceholder": "mf. mradi-x",
+      "generating": "inazalisha",
+      "importExportAria": "Leta na Hamisha Ubao wa Kunakili",
+      "importExportTooltip": "Uletaji na Uhamishaji wa Ubao",
+      "joinAria": "Weka msimbo wa ubao ili kujiunga",
+      "mobileIdLabel": "ID:",
+      "newClipboardTooltip": "Anza kipindi kipya cha ubao wa kunakili",
+      "openAnotherTooltip": "Fungua ubao mwingine",
+      "openClipboardTooltip": "Fungua ubao",
+      "privateTooltip": "Hali ya faragha inatumika: Haihifadhiwi katika historia ya kifaa",
+      "qrAlt": "Msimbo wa QR",
+      "qrModalAlt": "Msimbo wa QR wa ubao",
+      "qrThumbnailAria": "Skani Msimbo wa QR",
+      "qrThumbnailTitle": "Skani msimbo huu wa QR kwa kamera ya simu",
+      "recentTooltip": "Mbao za hivi karibuni",
+      "saveCustomId": "Hifadhi ID maalum",
+      "showQrAria": "Onyesha Msimbo wa QR"
+    },
+    "manager": {
+      "activeCodeTooltip": "Msimbo wa ubao unaotumika",
+      "badgeBlocked": "Imezuiwa",
+      "badgeDuplicate": "Nakala rudufu",
+      "badgeUnsupported": "Haitumiki",
+      "binaryExportNote": "Faili za jozi haziwezi kuwekwa moja kwa moja kwenye ubao wa OS; tumia Pakua au Tuma kwenye Ubao.",
+      "checkBtn": "Kagua",
+      "checkClipboardFailed": "Imeshindwa kukagua ubao \"{{code}}\".",
+      "checkingBtn": "Inakagua...",
+      "closeAria": "Funga kidhibiti cha ubao",
+      "confirmOverwriteText": "Ninathibitisha kufuta na kuandika juu ya maandishi yaliyopo ya ubao",
+      "confirmReplaceBeforeImport": "Tafadhali thibitisha kubadilisha maandishi yaliyopo ya ubao kabla ya kuleta.",
+      "confirmReplaceBeforeImportReplace": "Tafadhali thibitisha kuandika juu ya maandishi yaliyopo kabla ya kuleta kwa BADILISHA.",
+      "confirmReplaceDestText": "Tafadhali thibitisha kubadilisha maandishi yoyote yaliyopo kwenye ubao lengwa.",
+      "confirmReplaceShort": "Thibitisha kubadilisha maandishi yaliyopo",
+      "confirmReplaceTargetText": "Thibitisha kubadilisha maandishi yaliyopo kwenye ubao lengwa",
+      "conflictFilesLabel": "Faili:",
+      "conflictHandlingLabel": "Ushughulikiaji wa migongano:",
+      "conflictNeverOverwrite": "Ushughulikiaji wa migongano (kamwe haiandiki juu kimyakimya):",
+      "conflictTextLabel": "Maandishi:",
+      "copiedToDeviceTitle": "Imenakiliwa kwenye ubao wa kifaa",
+      "copyToDeviceClipboardBtn": "Nakili kwenye Ubao wa Kifaa",
+      "createNewClipboardTab": "Unda Ubao Mpya",
+      "decryptedPackaged": "Imesimbuliwa na kufungashwa",
+      "decryptImportFailed": "Imeshindwa kusimbua au kuleta maandishi yaliyosimbwa.",
+      "decryptNamedFailed": "Imeshindwa kusimbua \"{{name}}\".",
+      "destClipboardIdPlaceholder": "Kitambulisho cha ubao lengwa...",
+      "destDeviceClipboardDesc": "Nakili dokezo 1 la maandishi au picha 1 iliyogeuzwa PNG moja kwa moja",
+      "destDeviceClipboardTitle": "Ubao wa Kunakili wa Kifaa",
+      "destDeviceDownloadDesc": "Pakua faili moja au kumbukumbu ya ZIP iliyofungashwa",
+      "destDeviceDownloadTitle": "Pakua kwenye Kifaa",
+      "destPinPlaceholder": "PIN Lengwa",
+      "destRemoteDesc": "Tuma kwa usalama kwenye ubao mwingine wa Acklet",
+      "destRemoteTitle": "Ubao Mwingine",
+      "detectedContentCount": "Maudhui Yaliyogunduliwa ({{count}})",
+      "deviceClipboardSingleOnly": "Mbao za vifaa hukubali kipengee kimoja kwa wakati. Chagua dokezo moja la maandishi au picha, au tumia \"Pakua kwenye Kifaa\" kwa kumbukumbu ya ZIP.",
+      "deviceImportedTitle": "Ubao wa kifaa umeletwa",
+      "deviceOnlyDesc": "Ruhusa za kivinjari huonyesha tu kilichonakiliwa sasa kwenye ubao wako (historia ya ubao wa mfumo haifikiki).",
+      "deviceOnlyTitle": "Ubao wa Sasa wa Kifaa Pekee",
+      "devicePromptDefault": "Bofya \"Soma Ubao wa Kifaa\" kukagua kipengee chako kilichonakiliwa sasa.",
+      "downloadedNamedSummary": "\"{{name}}\" imepakuliwa kwenye kifaa chako.",
+      "downloadedTextItem": "Imepakuliwa kama faili ya maandishi",
+      "downloadedTextSummary": "Maandishi ya ubao yamepakuliwa kama .txt.",
+      "downloadedToDeviceStatus": "Imepakuliwa kwenye kifaa",
+      "downloadFailedRetry": "Upakuaji umeshindwa. Unaweza kujaribu tena vipengee vilivyoshindwa.",
+      "downloadingFile": "Inapakua faili...",
+      "downloadSelectedBtn": "Pakua Vilivyochaguliwa",
+      "e2eeBadge": "E2EE",
+      "e2eePassphrasePlaceholder": "Kaulisiri ya hiari ya E2EE",
+      "encryptedBadge": "Imesimbwa kwa njia fiche",
+      "enterDestinationPin": "Weka PIN ya ubao lengwa ili kuhamishia ndani yake.",
+      "err401": "Kipindi kimeisha au PIN si sahihi. Thibitisha tena au kagua PIN.",
+      "err403": "Huna ruhusa ya kufikia ubao huu wa faragha.",
+      "err404": "Ubao au kipengee kilifutwa au hakipo.",
+      "err409": "Mgongano umegunduliwa. Data iliyopo imehifadhiwa kwa usalama.",
+      "err410": "Muda wa ubao huu umeisha.",
+      "err413": "Uhamishaji umekataliwa kwa sababu ukubwa wa faili au mgawo wa ubao wa 500 MB umezidiwa.",
+      "err429": "Maombi mengi mno kwa muda mfupi. Tafadhali subiri sekunde chache kisha jaribu tena.",
+      "errNetwork": "Muunganisho wa mtandao umekatika. Hakikisha seva inafikika na jaribu tena.",
+      "errTimeout": "Muda wa ombi umekwisha. Angalia muunganisho wako na jaribu tena.",
+      "errTitleDenied": "Ruhusa ya ubao wa kunakili imekataliwa",
+      "errTitleEmpty": "Ubao wa kunakili wa kifaa hauna kitu",
+      "errTitleFailed": "Usomaji wa ubao umeshindwa",
+      "errTitleInsecure": "Chanzo salama cha HTTPS kinahitajika",
+      "errTitleUnsupported": "Usomaji wa moja kwa moja wa ubao haupatikani",
+      "exceedsDestQuota": "Vipengee vilivyochaguliwa vinazidi nafasi iliyosalia ya kuhifadhi kwenye ubao lengwa.",
+      "exceedsRemainingQuota": "Vipengee vilivyochaguliwa vinazidi mgawo wako uliosalia wa {{mb}} MB.",
+      "executableBlocked": "Kiendelezi kinachoweza kutekelezwa \".{{ext}}\" kimezuiwa.",
+      "existingClipboardTab": "Ubao Uliopo",
+      "expiresAt": "Muda unaisha {{date}}",
+      "exportedToTitle": "Imehamishwa kwenda #{{code}}",
+      "exportingBtn": "Inahamisha...",
+      "failedPartRetry": ", {{count}} imeshindwa (unaweza kujaribu tena vipengee vilivyoshindwa)",
+      "fileContentDownloadFailed": "Maudhui ya faili hayakuweza kupakuliwa.",
+      "fileExceeds200Mb": "Faili inazidi kikomo cha 200 MB.",
+      "fileExceedsLimit": "Faili inazidi kikomo cha ukubwa cha 200 MB.",
+      "freeQuota": "{{size}} huru",
+      "identicalTextExists": "Maandishi yanayofanana tayari yapo kwenye ubao huu.",
+      "ifTextExistsIn": "Ikiwa maandishi tayari yapo katika #{{code}}:",
+      "imageCouldNotLoad": "Picha haikuweza kupakiwa.",
+      "importedItem": "\"{{name}}\" imeletwa.",
+      "importFailedRetry": "Uletaji umeshindwa; jaribu tena ukiwa tayari.",
+      "importSelectedCount": "Leta Vilivyochaguliwa ({{count}})",
+      "importSourcesAria": "Vyanzo vya kuleta",
+      "includedInZip": "Imejumuishwa katika upakuaji wa ZIP",
+      "inspectorItemsCount": "Vipengee: {{count}}",
+      "inspectorSize": "Ukubwa: {{size}}",
+      "inspectorStatusPrefix": "Hali:",
+      "inspectorTitle": "Ubao #{{code}}",
+      "itemTypeNotWritableToDevice": "Aina hii ya kipengee haiwezi kuandikwa moja kwa moja kwenye ubao wa kifaa.",
+      "kindFile": "FAILI",
+      "kindImage": "PICHA",
+      "kindLink": "KIUNGO",
+      "kindText": "MAANDISHI",
+      "loadContentsBtn": "Pakia Maudhui",
+      "loadContentsFailed": "Haikuweza kupakia maudhui kwa \"{{code}}\".",
+      "loadingBtn": "Inapakia...",
+      "lookupDestinationFailed": "Imeshindwa kutafuta ubao lengwa.",
+      "matchesExistingFile": "Inalingana na faili iliyopo \"{{name}}\".",
+      "metaDisconnected": "Muunganisho huu wa ubao wa nje haupatikani kwa sasa.",
+      "metaExpired": "Muda wa ubao huu umeisha na haupatikani tena.",
+      "metaNotFound": "Ubao huu ulifutwa au haupo.",
+      "metaPinRequired": "Weka PIN ya ubao hapo juu ili kufungua na kupakia maudhui yake.",
+      "metaUnauthorized": "Ubao huu ni wa faragha. Ingia ukitumia akaunti ya Acklet ya mmiliki au toa tokeni ya mmiliki.",
+      "modeAria": "Hali ya kidhibiti",
+      "newCodeParenPrefix": "(Msimbo mpya:",
+      "noExportTargetFound": "Hakuna ubao uliopatikana unaolingana na \"{{query}}\". Badilisha kwenda \"Unda Mpya\" ili kuhamishia kwenye msimbo mpya kabisa.",
+      "noneBtn": "Hakuna",
+      "noRecentDesc": "Mbao unazounda au kutembelea katika hali ya kawaida huonekana hapa kwa uletaji wa haraka inapohitajika.",
+      "noRecentTitle": "Hakuna mbao nyingine za hivi karibuni zilizohifadhiwa",
+      "noSearchMetadata": "Hakuna metadata ya ubao iliyopatikana kwa \"{{query}}\".",
+      "nothingToExportDesc": "Ongeza maandishi, picha au faili kwenye ubao huu kwanza.",
+      "nothingToExportTitle": "Hakuna cha kuhamisha bado",
+      "optionalCustomCodePlaceholder": "Msimbo maalum wa hiari (tupu = nasibu)",
+      "ownerName": "Mmiliki: {{name}}",
+      "packagingArchive": "Inafungasha kumbukumbu...",
+      "partialExportTitle": "Uhamishaji wa sehemu umekamilika",
+      "partialImportTitle": "Uletaji wa sehemu wa ubao",
+      "partialRemoteImportTitle": "Uletaji wa sehemu wa mbali",
+      "pinProtectedInspect": "Ubao huu unalindwa na PIN. Weka PIN ili kukagua maudhui yake.",
+      "policyAppend": "Ongeza mwishoni",
+      "policyKeepBoth": "Weka zote mbili (Badilisha jina)",
+      "policyReplace": "Badilisha",
+      "policyReplaceConfirmOpt": "Badilisha (omba uthibitisho)",
+      "policySkip": "Ruka",
+      "policySkipDuplicates": "Ruka nakala rudufu",
+      "policySkipIfPresent": "Ruka ikiwa ipo",
+      "preparingPayload": "Inaandaa data ya ubao...",
+      "privateClipboard": "Ubao wa faragha",
+      "readAgainBtn": "Soma Tena",
+      "readDeviceBtn": "Soma Ubao wa Kifaa",
+      "readDeviceReadyDesc": "Bofya \"Soma Ubao wa Kifaa\" hapo juu kukagua na kuleta kwa kuchagua maandishi, viungo au picha zilizonakiliwa kwenye kifaa hiki.",
+      "readingBtn": "Inasoma...",
+      "readingDevice": "Inasoma kipengee cha sasa kutoka kwenye ubao wa kifaa chako...",
+      "readyTitle": "Tayari unapokuwa tayari",
+      "recentHint": "Inaonyesha mbao zilizofunguliwa awali kutoka historia ya ndani. Hakuna kinacholetwa kimyakimya — bofya kitambulisho chochote cha ubao kupakia inapohitajika.",
+      "recentLabel": "Za hivi karibuni:",
+      "reEncryptingText": "Inasimba maandishi tena...",
+      "reloadContentsBtn": "Pakia Maudhui Upya",
+      "remainingStorageTooltip": "Nafasi iliyosalia ya ubao",
+      "remoteEmptyDesc": "Hakuna maelezo ya maandishi, picha au faili zinazoweza kuletwa zilizopatikana katika #{{code}}.",
+      "remoteEmptyTitle": "Ubao wa mbali hauna kitu",
+      "remoteExportFailed": "Uhamishaji kwenda ubao lengwa umeshindwa.",
+      "remoteExportSummary": "Imetumwa kwenye ubao #{{code}}: {{ok}} zimehamishwa, {{skip}} zimerukwa, {{fail}} zimeshindwa.",
+      "remoteImportCompleteTitle": "Uletaji wa mbali umekamilika",
+      "remoteImportSummary": "Zimeletwa {{ok}}, zimerukwa {{skip}}, zimeshindwa {{fail}}.",
+      "remoteTransferFailed": "Uhamishaji wa mbali umeshindwa. Unaweza kujaribu tena vipengee vilivyoshindwa.",
+      "removeFromRecentAria": "Ondoa kwenye orodha ya hivi karibuni",
+      "requestingAccess": "Inaomba ufikiaji wa ubao wa kivinjari kwa maudhui ya sasa...",
+      "retryFailedCount": "Jaribu Tena Zilizoshindwa ({{count}})",
+      "roomPinPlaceholder": "PIN ya Chumba",
+      "sameExportTarget": "Ubao chanzo na lengwa haviwezi kuwa sawa.",
+      "sameSourceTargetError": "Huo ndio ubao uliofunguliwa sasa. Weka kitambulisho kingine cha ubao wa kuleta kutoka.",
+      "saveBeforeExporting": "Hifadhi kwanza maudhui ya ubao wako wa sasa kabla ya kuhamisha kwenda ubao mwingine.",
+      "searchFailed": "Haikuweza kutafuta mbao za kunakili kwa sasa.",
+      "searchingBtn": "Inatafuta...",
+      "searchMetadataBtn": "Tafuta Metadata",
+      "searchMetadataHint": "Utafutaji huleta metadata ya ubao pekee. Maudhui hayasawazishwi kamwe hadi uchague wazi kuyapakia.",
+      "searchPlaceholder": "Weka kitambulisho au msimbo wa ubao (mf. ab12c)",
+      "selectAllSupported": "Chagua zote zinazotumika",
+      "selectDestinationFirst": "Tafuta na chagua ubao lengwa kwanza.",
+      "selectedSize": "{{size}} imechaguliwa",
+      "selectOneExport": "Chagua angalau kipengee kimoja cha kuhamisha.",
+      "sendingToDest": "Inatuma kwenye ubao lengwa...",
+      "sendToDestinationBtn": "Tuma kwa Lengwa",
+      "sharedByCode": "Imeshirikiwa kwa msimbo",
+      "skippedDuplicateFile": "Imeruka faili rudufu inayolingana na \"{{name}}\".",
+      "skippedDuplicateName": "Imeruka nakala \"{{name}}\".",
+      "skippedExistingText": "Imerukwa kwa sababu maandishi ya ubao tayari yapo.",
+      "skippedPart": ", {{count}} zimerukwa",
+      "sourceDevice": "Ubao wa Kunakili wa Kifaa",
+      "sourceEmpty": "Tupu",
+      "sourceFiles": "Faili",
+      "sourceMixed": "Mchanganyiko",
+      "sourceRecent": "Zilizotumika Hivi Karibuni",
+      "sourceSearch": "Tafuta Ubao Mwingine",
+      "sourceText": "Maandishi",
+      "statusActive": "Inatumika",
+      "statusDisconnected": "Imetenganishwa",
+      "statusExpired": "Muda umeisha",
+      "statusFailed": "Imeshindwa",
+      "statusImported": "Imeletwa",
+      "statusImporting": "Inaleta...",
+      "statusNotFound": "Haijapatikana",
+      "statusPinRequired": "PIN Inahitajika",
+      "statusSkipped": "Imerukwa",
+      "statusUnauthorized": "Haijaidhinishwa",
+      "step1SelectItems": "1. Chagua Vipengee ({{selected}} / {{total}})",
+      "step2ChooseDest": "2. Chagua Lengwa",
+      "tabExport": "Hamisha",
+      "tabImport": "Leta",
+      "targetCodeHeading": "Lengwa #{{code}}",
+      "textContentName": "Maudhui ya Maandishi ya Ubao",
+      "textExceeds50Mb": "Maandishi yanazidi kikomo cha 50 MB.",
+      "textImportedSaved": "Maandishi yameletwa na kuhifadhiwa.",
+      "textNoteName": "Dokezo la Maandishi la Ubao",
+      "title": "Uletaji na Uhamishaji wa Ubao",
+      "transferInProgressSubtitle": "Tafadhali subiri kipengee kinachoendelea kikamilike.",
+      "transferInProgressTitle": "Uhamishaji unaendelea",
+      "transferringCas": "Inahamisha kupitia CAS...",
+      "tryReadingAgain": "Jaribu Kusoma Tena",
+      "unavailableDeviceClipboard": "Haipatikani kwa nakala ya moja kwa moja ya ubao wa OS (tumia Pakua au Ubao Mwingine)",
+      "validatingUploading": "Inathibitisha na kupakia...",
+      "verifyClipboardFailed": "Imeshindwa kuthibitisha ubao \"{{code}}\".",
+      "visibilityPrivateSignedIn": "Binafsi (Mmiliki Aliyeingia Pekee)",
+      "writeDeviceFailed": "Imeshindwa kuandika kwenye ubao wa kifaa chako.",
+      "wrongPassphrase": "Imesimbwa kwa kaulisiri tofauti. Weka ufunguo wa E2EE hapo juu na upakie upya.",
+      "importedCountPlural_one": "Imeleta kipengee {{count}}",
+      "importedCountPlural_other": "Imeleta vipengee {{count}}",
+      "itemsWithSizePlural_one": "Kipengee {{count}} ({{size}})",
+      "itemsWithSizePlural_other": "Vipengee {{count}} ({{size}})",
+      "savedItemsPlural_one": "Kipengee {{count}} kilichohifadhiwa",
+      "savedItemsPlural_other": "Vipengee {{count}} vilivyohifadhiwa",
+      "downloadedZipPlural_one": "Kumbukumbu ya ZIP yenye kipengee {{count}} imepakuliwa.",
+      "downloadedZipPlural_other": "Kumbukumbu ya ZIP yenye vipengee {{count}} imepakuliwa.",
+      "downloadedDecryptedZipPlural_one": "ZIP iliyosimbuliwa yenye kipengee {{count}} imepakuliwa.",
+      "downloadedDecryptedZipPlural_other": "ZIP iliyosimbuliwa yenye vipengee {{count}} imepakuliwa."
+    },
+    "relative": {
+      "justNow": "sasa hivi"
+    },
+    "settingsModal": {
+      "accessDesc": "Weka kichwa cha hiari, upeo wa mwonekano, au PIN ya ufikiaji kwa #{{code}}.",
+      "accessForbidden": "Ingia au tumia kipindi cha mmiliki ili kubadilisha mwonekano au PIN.",
+      "accessSaved": "Mipangilio ya ufikiaji wa ubao imehifadhiwa.",
+      "accessTitle": "Ufikiaji na Umiliki wa Ubao",
+      "accessUpdateFailed": "Haikuweza kusasisha mipangilio ya ubao.",
+      "clearPin": "Futa PIN",
+      "pinPlaceholder": "PIN Mpya (hiari)",
+      "retention10Days": "Siku 10",
+      "retention20Days": "Siku 20",
+      "retention7Days": "Siku 7",
+      "retentionDesc": "Safisha kiotomatiki maudhui na faili za ubao zilizoisha muda wake.",
+      "retentionTitle": "Muda wa Kufuta Kiotomatiki",
+      "saveAccess": "Hifadhi Ufikiaji",
+      "titlePlaceholder": "Kichwa cha hiari cha ubao",
+      "visibilityPrivate": "Binafsi (Mmiliki Pekee)",
+      "visibilityPublic": "Ya Umma kwa Msimbo"
+    },
+    "switching": {
+      "openingPrefix": "Inafungua ubao wa kunakili",
+      "title": "Inaunganisha kwenye Ubao wa Kunakili"
+    },
+    "textTab": {
+      "clearAria": "Futa maandishi",
+      "clearTooltip": "Futa maandishi (na kutendua)",
+      "copiedExclaim": "Imenakiliwa!",
+      "copyAllAria": "Nakili maandishi yote",
+      "copyAllTooltip": "Nakili maandishi yote kwenye ubao",
+      "discard": "Tupa",
+      "discardTooltip": "Tupa mabadiliko ambayo hayajahifadhiwa na rudi kwenye toleo la mwisho lililohifadhiwa",
+      "importExportAria": "Leta au hamisha ubao wa kunakili",
+      "importExportLabel": "Leta / Hamisha",
+      "importExportTooltip": "Leta au hamisha maudhui ya ubao",
+      "localEditsBadge": "Marekebisho Yako ya Ndani (Hayajahifadhiwa)",
+      "refreshTooltip": "Onyesha upya kutoka seva",
+      "revisions": "Marekebisho",
+      "revisionsAria": "Tazama marekebisho",
+      "revisionsTooltip": "Tazama marekebisho ya matoleo na rejesha mabadiliko ya awali",
+      "saveChangesAria": "Hifadhi mabadiliko",
+      "saveChangesTooltip": "Hifadhi mabadiliko",
+      "saveFailedRetryTooltip": "Kuhifadhi kumeshindwa: bofya ili kujaribu tena",
+      "serverVersionBadge": "Toleo Lililothibitishwa na Seva",
+      "wrap": "Kunja mistari",
+      "wrapDisabledTooltip": "Kukunja maneno kumezimwa (bofya kuwasha)",
+      "wrapEnabledTooltip": "Kukunja maneno kumewashwa (bofya kuzima)",
+      "wrapToggleAria": "Badilisha kukunja maneno"
+    },
+    "toasts": {
+      "changesDiscarded": "Mabadiliko yametupwa",
+      "fileUploaded": "Faili imepakiwa kwa mafanikio",
+      "folderEmpty": "Folda \"{{name}}\" iko tupu",
+      "idTaken": "Kitambulisho cha ubao \"{{id}}\" tayari kinatumika. Chagua kilicho cha kipekee.",
+      "idUpdated": "Kitambulisho cha ubao kimesasishwa kuwa \"{{id}}\"",
+      "idUpdateFailed": "Imeshindwa kusasisha kitambulisho cha ubao",
+      "invalidIdRange": "Kitambulisho lazima kiwe na herufi, namba au vistari 3-16",
+      "pasteDirectHint": "Tumia Ctrl+V / Cmd+V kubandika maandishi moja kwa moja.",
+      "pastedText": "Maandishi yamebandikwa kutoka ubao wa kunakili",
+      "pasteShortcutHint": "Bonyeza Ctrl+V au Cmd+V kubandika kwenye ubao huu.",
+      "removedHistory": "\"{{code}}\" imeondolewa kwenye historia",
+      "renamedByDevice": "Ubao ulibadilishwa jina kuwa \"{{code}}\" na kifaa kingine",
+      "renameDenied": "Ruhusa imekataliwa kubadilisha jina la ubao huu",
+      "reselectUpload": "Tafadhali chagua tena faili ili kuendelea kupakia",
+      "restoreFailed": "Imeshindwa kurejesha toleo",
+      "systemEmpty": "Ubao wa mfumo hauna kitu",
+      "undo": "Tendua",
+      "updatedToServer": "Imesasishwa kwa toleo la seva",
+      "zipFailed": "Imeshindwa kubana folda \"{{name}}\": {{error}}",
+      "zippingFolderPlural_one": "Inageuza folda \"{{name}}\" kuwa zip (faili {{count}})...",
+      "zippingFolderPlural_other": "Inageuza folda \"{{name}}\" kuwa zip (faili {{count}})...",
+      "itemsDeletedPlural_one": "Kipengee {{count}} kimefutwa",
+      "itemsDeletedPlural_other": "Vipengee {{count}} vimefutwa"
+    },
+    "upload": {
+      "interrupted": "Imekatizwa",
+      "resume": "Endelea",
+      "resumeTooltip": "Endelea Kupakia"
+    }
+  },
+  "timezone": {
+    "announce": {
+      "addedClock": "{{city}} imeongezwa kwenye Saa ya Dunia.",
+      "addedTarget": "{{city}} imeongezwa kwenye kanda lengwa.",
+      "applied": "Imetumika: {{summary}}",
+      "copiedAll": "Saa {{count}} zilizogeuzwa zimenakiliwa kwenye ubao.",
+      "copiedLink": "Kiungo kinachoweza kushirikiwa kimenakiliwa kwenye ubao.",
+      "copiedZone": "Saa ya {{city}} imenakiliwa kwenye ubao.",
+      "removedClock": "{{city}} imeondolewa kwenye Saa ya Dunia.",
+      "removedZone": "{{city}} imeondolewa.",
+      "resetNow": "Tarehe na saa zimewekwa upya kwa wakati wa sasa.",
+      "swappedZones": "Imebadilisha {{from}} na {{to}} huku ikihifadhi {{date}}."
+    },
+    "common": {
+      "addZone": "Ongeza kanda",
+      "clear": "Futa",
+      "copied": "Imenakiliwa",
+      "copy": "Nakili",
+      "date": "Tarehe",
+      "dst": "DST",
+      "dstActive": "Saa za Mchana zinatumika",
+      "removeCity": "Ondoa {{city}}",
+      "time": "Saa",
+      "yourZone": "Kanda yako",
+      "durH": "saa {{hours}}",
+      "durHm": "saa {{hours}} dk {{mins}}",
+      "durM": "dk {{mins}}",
+      "offsetH": "{{sign}}saa {{hours}}",
+      "offsetHm": "{{sign}}saa {{hours}} dk {{mins}}",
+      "offsetM": "{{sign}}dk {{mins}}"
+    },
+    "convert": {
+      "addTargetToSwap": "Ongeza kanda lengwa ili kubadilishana",
+      "addTokyo": "Ongeza Tokyo",
+      "addZoneAria": "Ongeza kanda ya saa lengwa",
+      "addZoneTooltip": "Ongeza kanda nyingine ya saa lengwa",
+      "clearQuickInput": "Futa ingizo la haraka",
+      "clearTooltip": "Futa maingizo ya tarehe na saa",
+      "convertedCardAria": "Saa iliyogeuzwa ya {{city}}",
+      "copiedAll": "Zote zimenakiliwa",
+      "copyAll": "Nakili zote",
+      "copyAllTooltip": "Nakili saa zote zilizogeuzwa",
+      "copyFormattedTooltip": "Nakili saa iliyoumbizwa",
+      "copyResultAria": "Nakili matokeo ya {{city}}",
+      "dstActiveSelectedDate": "Saa za Mchana zinatumika katika tarehe iliyochaguliwa",
+      "dstNoticeTitle": "Notisi ya mpito wa DST",
+      "enterValidPrompt": "Weka tarehe na saa sahihi ya chanzo ili kuona matokeo yaliyogeuzwa.",
+      "from": "Kutoka",
+      "fromSourceLabel": "Kutoka chanzo: {{diff}}",
+      "fromYouLabel": "Kutoka kwako: {{diff}}",
+      "hint": "Chagua tarehe ya chanzo, saa na kanda ili kugeuza katika kanda nyingi za saa za IANA zenye DST otomatiki.",
+      "invalidInputTitle": "Ingizo batili",
+      "liveLabel": "Moja kwa moja: {{time}}",
+      "liveNow": "Moja kwa moja sasa",
+      "noTargetsDesc": "Ongeza jiji au kanda ya IANA ili kuona saa iliyogeuzwa.",
+      "noTargetsTitle": "Hakuna kanda za saa lengwa",
+      "parse": "Changanua",
+      "parseTooltip": "Changanua usemi kuwa tarehe, saa na kanda",
+      "quickInputAria": "Usemi wa muda wa lugha asilia",
+      "quickInputPlaceholder": "Ingizo la haraka: mf. 3pm tomorrow in Tokyo au 10:30 am IST to London",
+      "shortcutsShort": "Njia za mkato: 1–3 · S · N · T · L",
+      "shortcutsTooltip": "Njia za mkato za kibodi: 1–3 badilisha vichupo, S badilishana kanda, N weka saa ya sasa, T badili 12h/24h, L nakili kiungo",
+      "sourceDateAria": "Tarehe ya chanzo",
+      "sourceTimeAria": "Saa ya chanzo",
+      "sourceZoneLabel": "Kanda ya saa ya chanzo",
+      "sourceZoneTooltip": "Tafuta na ubadilishe kanda ya saa ya chanzo",
+      "swap": "Badilisha",
+      "swapCityTooltip": "Badilishana {{city}} na chanzo",
+      "swapTooltip": "Badilishana kanda ya chanzo na kanda lengwa ya kwanza",
+      "to": "Kwenda",
+      "useCurrentTime": "Tumia saa ya sasa",
+      "useCurrentTimeTooltip": "Weka tarehe na saa iwe sasa hivi katika {{city}}",
+      "daysMinus": "-s{{count}}",
+      "daysPlus": "+s{{count}}",
+      "nextDay": "Siku inayofuata",
+      "prevDay": "Siku iliyopita",
+      "sameAsSource": "Sawa na chanzo",
+      "sameDay": "Siku hiyo hiyo"
+    },
+    "errors": {
+      "dateFormat": "Tarehe lazima iwe katika muundo wa YYYY-MM-DD.",
+      "dateNotExist": "Tarehe ya kalenda {{date}} haipo.",
+      "dateRange": "Tarehe iko nje ya masafa sahihi ya kalenda.",
+      "dstRepeated": "{{time}} hutokea mara mbili katika {{city}} (saa za DST kurudishwa nyuma: {{firstAbbr}} / {{secondAbbr}}). Inaonyesha tukio la kwanza ({{firstAbbr}}).",
+      "dstSkipped": "{{time}} haipo katika {{city}} (saa husogezwa mbele kwa dakika {{gapMinutes}}). Imerekebishwa kuwa {{adjusted}} {{abbr}}.",
+      "enterMeetingDate": "Weka tarehe sahihi ya mkutano.",
+      "enterValidDate": "Weka tarehe sahihi (YYYY-MM-DD).",
+      "enterValidTime": "Weka saa sahihi (HH:MM).",
+      "invalidDateTime": "Tarehe au saa batili.",
+      "nlEmpty": "Andika kirai kama \"3pm tomorrow in Tokyo\".",
+      "nlIncludeTime": "Jumuisha saa kama \"3pm\", \"10:30 am\", \"15:00\", au \"noon\".",
+      "nlRange12h": "Saa iko nje ya masafa sahihi ya saa 12.",
+      "nlRange24h": "Saa iko nje ya masafa sahihi ya saa 24.",
+      "nlUnknownPhrase": "Haikuweza kuelewa \"{{phrase}}\". Jaribu \"3pm tomorrow in Tokyo\".",
+      "nlZoneNotFound": "Haikuweza kupata kanda ya saa \"{{zone}}\".",
+      "parseFailed": "Haikuweza kuchanganua usemi.",
+      "timeFormat": "Saa lazima iwe katika muundo wa HH:MM.",
+      "timeRange": "Saa lazima iwe kati ya 00:00 na 23:59.",
+      "unknownBaseZone": "Kanda ya saa ya msingi isiyojulikana \"{{zone}}\".",
+      "unknownZone": "Kanda ya saa isiyojulikana \"{{zone}}\"."
+    },
+    "header": {
+      "format12hTooltip": "Saa ya saa 12 (Njia ya mkato: T)",
+      "format24hTooltip": "Saa ya saa 24 (Njia ya mkato: T)",
+      "localTooltip": "Kanda ya saa ya mfumo wako iliyogunduliwa: {{zone}}",
+      "timeFormatAria": "Umbizo la saa",
+      "youLabel": "Wewe: {{city}}"
+    },
+    "planner": {
+      "addZoneAria": "Ongeza kanda ya saa ya mshiriki",
+      "addZoneTooltip": "Ongeza kanda ya saa ya mshiriki",
+      "availableSlots": "Nafasi zinazopatikana za muingiliano",
+      "bestOverlap": "Muingiliano bora",
+      "bestOverlapRegionAria": "Nafasi bora ya mkutano inayoingiliana",
+      "bestPartial": "Ulinganifu bora wa sehemu: kanda {{available}} kati ya {{total}} zinapatikana kuanzia {{range}} ({{city}}).",
+      "copyBestTooltip": "Nakili muhtasari wa nafasi bora ya mkutano",
+      "copySlotAria": "Nakili nafasi {{range}}",
+      "copySlotTooltip": "Nakili saa za nafasi",
+      "currentTime": "Saa ya sasa",
+      "emptyDesc": "Ongeza angalau kanda mbili za saa ili kulinganisha saa za kazi.",
+      "emptyTitle": "Hakuna kanda katika kipangaji",
+      "end": "Mwisho",
+      "endHourAria": "Saa ya mwisho ya {{city}}",
+      "exportBestAria": "Hamisha nafasi bora ya mkutano kama faili ya kalenda ya .ics",
+      "exportBestTooltip": "Hamisha nafasi hii ya mkutano kama faili ya kalenda ya .ics",
+      "exportIcs": "Hamisha .ics",
+      "exportIcsAria": "Hamisha nafasi {{range}} kama .ics",
+      "exportIcsTooltip": "Hamisha nafasi kama faili ya kalenda ya .ics",
+      "hint": "Weka saa za kazi kwa kila kanda ili kuangazia saa za mkutano zinazoingiliana.",
+      "icsCopyHeader": "Nafasi ya Mkutano ({{date}} · {{duration}})",
+      "icsTitle": "Mkutano wa Timu (Kipangaji cha Kanda za Saa cha Acklet)",
+      "invalidDateTitle": "Tarehe ya mkutano si sahihi",
+      "legendAria": "Ufunguo wa ratiba",
+      "loadSampleTeam": "Pakia timu ya mfano (NY, London, Berlin)",
+      "longest": "Ndefu zaidi",
+      "meetingDateAria": "Tarehe ya mkutano",
+      "needMoreDesc": "Chagua angalau kanda mbili ili kupata saa za mkutano zinazoingiliana.",
+      "needMoreTitle": "Ongeza kanda moja zaidi",
+      "noOverlapTitle": "Hakuna muingiliano uliopatikana. Jaribu saa pana zaidi au kanda chache zaidi.",
+      "overlap": "Muingiliano",
+      "overlapTip": "Muingiliano ({{city}}): {{start}} – {{end}} ({{duration}})",
+      "start": "Mwanzo",
+      "startHourAria": "Saa ya kuanza ya {{city}}",
+      "timelineTitle": "Ratiba ya muingiliano wa saa 24 ({{city}})",
+      "timelineZone": "Kanda ya ratiba",
+      "timelineZoneAria": "Kanda ya saa ya marejeleo ya ratiba",
+      "workingHours": "Saa za kazi",
+      "zoneLabel": "Kanda"
+    },
+    "tabs": {
+      "convert": "Geuza",
+      "convertTooltip": "Geuza tarehe na saa katika kanda mbalimbali",
+      "meetingPlanner": "Kipangaji cha Mikutano",
+      "meetingPlannerTooltip": "Pata saa za mikutano zinazoingiliana katika kanda mbalimbali",
+      "viewsAria": "Mionekano ya kanda za saa",
+      "worldClock": "Saa ya Dunia",
+      "worldClockTooltip": "Saa za dunia za moja kwa moja zenye viashiria vya mchana/usiku"
+    },
+    "worldClock": {
+      "addClock": "Ongeza saa",
+      "addClockTooltip": "Ongeza jiji au kanda ya saa ya IANA",
+      "addZoneAria": "Ongeza kanda kwenye Saa ya Dunia",
+      "addZoneTooltip": "Ongeza jiji au kanda ya IANA kwenye Saa ya Dunia",
+      "cardAria": "Saa ya moja kwa moja ya {{city}}",
+      "currentLocalTime": "Saa ya sasa ya mahali ({{time}})",
+      "day": "Mchana",
+      "daylight24h": "Mwangaza wa mchana 24h",
+      "daylightSr": "Maendeleo ya mchana: Kuchomoza {{sunrise}}, Kuzama {{sunset}}",
+      "daytimeTooltip": "Mchana (06:00–17:59 saa za mahali)",
+      "emptyDesc": "Ongeza kanda ya saa ili kufuatilia saa yake ya moja kwa moja ya mahali.",
+      "emptyTitle": "Hakuna saa zilizoongezwa bado",
+      "hint": "Fuatilia saa ya moja kwa moja ya mahali, hali ya mchana au usiku, na tofauti za UTC katika kanda zako ulizohifadhi.",
+      "midnightSun": "Jua la usiku wa manane",
+      "moveEarlier": "Sogeza {{city}} mapema zaidi",
+      "moveLater": "Sogeza {{city}} baadaye",
+      "night": "Usiku",
+      "nighttimeTooltip": "Usiku (18:00–05:59 saa za mahali)",
+      "noSunset": "Hakuna machweo",
+      "polarNight": "Usiku wa ncha",
+      "sunriseLabel": "Kuchomoza {{time}}",
+      "sunsetLabel": "Kuzama {{time}}"
+    },
+    "picker": {
+      "addDefault": "Ongeza",
+      "noMatchingOptions": "Hakuna chaguo zinazolingana",
+      "resetSearch": "Weka upya utafutaji",
+      "searchDefault": "Tafuta...",
+      "searchPlaceholder": "Jiji, kanda, au msimbo (mf. Tokyo, IST)...",
+      "selectDefault": "Chagua..."
+    }
+  },
+  "tools": {
+    "timezone-converter": {
+      "name": "Kigeuzi cha Kanda za Saa",
+      "shortDescription": "Geuza tarehe na saa katika kanda za saa za IANA kwa ufahamu wa DST na saa za mahali za moja kwa moja.",
+      "hubDescription": "Geuza saa katika kanda za saa za IANA na DST na saa za moja kwa moja.",
+      "description": "Geuza tarehe na saa kati ya kanda za saa za IANA za kimataifa bila kukokotoa tofauti kwa mkono. Tafuta kwa jiji, jina la kanda, au kifupi, linganisha lengwa nyingi kwa wakati mmoja, badilisha umbizo la 12h/24h, na ushughulikie mabadiliko ya DST, kuvuka mstari wa tarehe, na kanda za nusu saa/dakika 45 kwa uhakika.",
+      "about": "Kigeuzi cha Kanda za Saa hukuwezesha kugeuza tarehe na saa yoyote katika kanda za saa za IANA za kimataifa kwa ushughulikiaji sahihi wa Saa za Mchana (DST), ulinganisho wa kanda nyingi, na saa za mahali za moja kwa moja — ikikokotolewa 100% ndani ya kivinjari chako.",
+      "features": [
+        "Kichagua kanda ya saa ya IANA kinachotafutika kinachotumia miji, vitambulisho vya kanda na vifupi",
+        "Geuza tarehe na saa moja ya chanzo kwenda kanda nyingi lengwa kwa wakati mmoja",
+        "Kubadilishana kwa kubofya mara moja kati ya kanda za saa za chanzo na lengwa huku ikihifadhi tarehe",
+        "Ushughulikiaji otomatiki wa Saa za Mchana (DST) na ugunduzi wa mpito",
+        "Kibadilishaji cha umbizo la maonyesho ya saa 12 na saa 24",
+        "Usomaji wa saa ya mahali ya moja kwa moja na tofauti kutoka kwa kanda yako mwenyewe ya saa"
+      ],
+      "howTo": [
+        "Chagua kanda yako ya saa ya chanzo, tarehe na saa.",
+        "Ongeza kanda moja au zaidi ya saa lengwa ili kulinganisha.",
+        "Kagua saa zilizogeuzwa, tofauti za UTC, mabadiliko ya siku, na tofauti kutoka kwa kanda yako ya mahali.",
+        "Nakili tokeo lolote lililogeuzwa kwenye ubao wako wa kunakili kwa kubofya mara moja."
+      ],
+      "faqs": [
+        {
+          "id": "faq-dst",
+          "question": "Saa za Mchana (DST) hufanya kazi vipi?",
+          "answer": "Mageuzi yote hutathmini tarehe na saa kamili dhidi ya hifadhidata ya kanda za saa ya IANA ya kivinjari, yakirekebisha kiotomatiki tofauti kwa mabadiliko ya DST na kuweka alama saa zilizorukwa au kurudiwa."
+        },
+        {
+          "id": "faq-privacy",
+          "question": "Je, zana hii hutuma data yoyote kwenye seva?",
+          "answer": "Hapana. Kila utafutaji na ugeuzaji wa kanda ya saa huendeshwa ndani katika kumbukumbu ya kivinjari chako."
+        }
+      ]
+    },
+    "clipboard": {
+      "name": "Ubao wa Kunakili Mtandaoni",
+      "shortDescription": "Shiriki maandishi, viungo, picha na faili kati ya vifaa vyovyote viwili kwa msimbo wa tarakimu 5.",
+      "hubDescription": "Shiriki maandishi, viungo, picha na faili kati ya vifaa kwa msimbo wa tarakimu 5.",
+      "description": "Ubao wa Kunakili Mtandaoni ni zana ya bure ya kuhamisha maudhui kutoka kifaa kimoja kwenda kingine bila barua pepe, nyaya au programu za kutuma ujumbe. Bandika maandishi au kiungo, au ongeza picha na faili, na utapata msimbo wa tarakimu 5. Weka msimbo huo kwenye simu, kompyuta kibao au kompyuta nyingine na kila kitu ulichoshiriki kitaonekana mara moja.\n\nInafanya kazi katika kivinjari chochote cha kisasa na haihitaji akaunti. Vipengee vilivyoshirikiwa huhifadhiwa kwenye seva zetu ili kifaa kinachopokea kiweze kuvipata pekee, na hufutwa kiotomatiki baada ya siku 7. Unaweza pia kufuta vipengee mwenyewe wakati wowote.\n\nItumie kutuma kiungo kutoka kompyuta yako mpakato kwenda simu yako, kuhamisha picha kwenda kompyuta bila waya, au kumpa mfanyakazi mwenzako hati kwenye mtandao tofauti. Kila faili inaweza kuwa hadi 200 MB.",
+      "about": "Ubao wa Kunakili Mtandaoni ni nafasi ya kazi ya faragha na nyepesi ya kuhamisha vipande vya maandishi, viungo, picha na faili kati ya vifaa vyovyote viwili ndani ya sekunde. Hakuna akaunti ya kuunda, hakuna programu ya kusakinisha, na hakuna ufuatiliaji au matangazo.\n\nKuweka msimbo wa haraka wa tarakimu 5 huoanisha vifaa vyako kwenye mitandao. Maudhui hukaa kwenye kumbukumbu na hifadhi ya muda hadi yatakapowasilishwa au kuisha muda wake pekee, yakiweka data yako kwa usiri.",
+      "features": [
+        "Inafanya kazi katika kivinjari chako",
+        "Hakuna kujiunga au usajili",
+        "Hakuna ufuatiliaji na hakuna matangazo",
+        "Msimbo wa usawazishaji wa papo hapo wa tarakimu 5",
+        "Hadi 200 MB kwa kila faili",
+        "Kufuta kiotomatiki"
+      ],
+      "howTo": [
+        "Bandika kipande chako cha maandishi, kiungo, au dondosha faili kwenye kichupo cha Tuma.",
+        "Msimbo salama wa kuoanisha wa tarakimu 5 hutengenezwa papo hapo.",
+        "Fungua Ubao wa Kunakili Mtandaoni kwenye kifaa chako kinachopokea na uchague Pokea.",
+        "Weka msimbo wa tarakimu 5 ili kuhakiki na kupakua vipengee vyako mara moja."
+      ],
+      "faqs": [
+        {
+          "id": "faq-free",
+          "question": "Je, Ubao wa Kunakili Mtandaoni ni bure kabisa kutumia?",
+          "answer": "Ndiyo. Ubao wa Kunakili Mtandaoni ni bure kabisa bila kuta zilizofichwa za malipo, usajili wa kulipia, au vikomo vya matumizi."
+        },
+        {
+          "id": "faq-privacy",
+          "question": "Je, mnakusanya data binafsi au kuonyesha matangazo?",
+          "answer": "Hapana. Acklet inazingatia ahadi kali ya faragha: hakuna matangazo, hakuna hati za ufuatiliaji, na hakuna ukusanyaji wa data binafsi. Huna haja ya kutoa anwani ya barua pepe au kujiandikisha."
+        },
+        {
+          "id": "faq-max-size",
+          "question": "Ukubwa wa juu zaidi wa faili unaotumika ni upi?",
+          "answer": "Unaweza kuhamisha faili hadi 200 MB kila moja. Upakiaji hutumia ugawaji unaoweza kuendelezwa ili uhamishaji ubaki wa kuaminika hata kwenye miunganisho isiyo imara."
+        },
+        {
+          "id": "faq-retention",
+          "question": "Maudhui yaliyoshirikiwa hubaki kupatikana kwa muda gani?",
+          "answer": "Maudhui huhifadhiwa kwa muda kwa ajili ya uhamishaji na husafishwa kiotomatiki baada ya siku 7 (au mapema zaidi yakifutwa kwa mkono na mtumaji)."
+        },
+        {
+          "id": "faq-devices",
+          "question": "Ni vifaa na vivinjari vipi vinavyotumika?",
+          "answer": "Ubao wa Kunakili Mtandaoni hufanya kazi moja kwa moja katika kivinjari chochote cha kisasa kwenye macOS, Windows, Linux, iOS na Android bila kuhitaji usakinishaji wa programu."
+        }
+      ]
+    },
+    "qr-generator": {
+      "name": "Kitengenezaji cha Msimbo wa QR",
+      "shortDescription": "Unda, geuza kukufaa na upakue misimbo ya QR yenye mwonekano wa juu ndani ya kivinjari chako.",
+      "hubDescription": "Unda, geuza kukufaa na upakue misimbo ya QR yenye mwonekano wa juu ndani ya kifaa.",
+      "description": "Unda misimbo ya QR kwa tovuti, maandishi wazi, ujumbe wa barua pepe na nambari za simu. Rekebisha usahihishaji wa hitilafu na ukubwa, jaribu utofautishaji wa rangi, hakiki katika muda halisi na pakua faili safi za PNG bila kutuma data kwenye seva ya mbali.",
+      "about": "Kitengenezaji cha QR ni huduma nyepesi inayotanguliza faragha ili kutengeneza na kugeuza kukufaa misimbo ya QR kwa maandishi, URL, anwani za barua pepe na nambari za simu. Kila kitu hukokotolewa 100% upande wa mteja bila ufuatiliaji.",
+      "features": [
+        "Inachakatwa ndani ya kivinjari chako — hakuna ufuatiliaji",
+        "Inatumia Maandishi, URL, barua pepe za mailto: na nambari za simu za tel:",
+        "Uhakiki wa papo hapo wa muda halisi kwa kila mbonyezo wa kitufe",
+        "Upakuaji wa PNG ya mwonekano wa juu kwa kubofya mara moja",
+        "Usaidizi safi wa mandhari mbili (Giza na Angavu)"
+      ],
+      "howTo": [
+        "Chagua aina ya maudhui yako: Maandishi, URL, Barua pepe au Simu.",
+        "Weka maandishi au kiungo chako kwenye sehemu ya kuingizia.",
+        "Angalia uhakiki wa moja kwa moja wa msimbo wa QR upande wa kulia.",
+        "Bofya Pakua PNG ili kuhifadhi msimbo wako papo hapo."
+      ],
+      "faqs": [
+        {
+          "id": "faq-privacy",
+          "question": "Je, Kitengenezaji hiki cha QR hutuma data yangu kwenye seva?",
+          "answer": "Hapana. Mchakato wote wa kutengeneza QR hufanyika 100% upande wa mteja katika kivinjari chako. Hakuna maandishi, kiungo, barua pepe au nambari ya simu inayotoka kwenye kifaa chako."
+        },
+        {
+          "id": "faq-formats",
+          "question": "Ni aina gani za maudhui zinazotumika?",
+          "answer": "Unaweza kutengeneza misimbo ya QR kwa maandishi wazi, URL za tovuti, anwani za barua pepe za RFC 5322 (mailto:) na nambari za kimataifa za simu (tel:)."
+        },
+        {
+          "id": "faq-commercial",
+          "question": "Je, ninaweza kutumia misimbo ya QR iliyotengenezwa kwa miradi ya kibiashara na uchapishaji?",
+          "answer": "Ndiyo! Misimbo ya QR iliyotengenezwa ni bure kabisa na haina vizuizi kwa matumizi ya kibinafsi au ya kibiashara."
+        }
+      ]
+    },
+    "barcode-generator": {
+      "name": "Kitengenezaji cha Msimbo Pau",
+      "shortDescription": "Tengeneza misimbo pau ya 1D na 2D inayofuata viwango ndani ya kivinjari chako pamoja na uhamishaji wa vekta.",
+      "hubDescription": "Tengeneza misimbo pau ya 1D na 2D inayofuata viwango ndani ya kivinjari chako.",
+      "description": "Unda misimbo pau ya rejareja, usafirishaji na viwandani inayofuata viwango. Kokotoa tarakimu za ukaguzi kiotomatiki, rekebisha vipimo, rangi na maandishi yanayosomeka na binadamu, na hamisha faili safi za PNG, SVG au PDF ndani ya kivinjari.",
+      "about": "Msimbo pau ni uwakilishi wa macho unaosomeka na mashine wa data katika mistari sambamba au matriki za pande mbili. Kitengenezaji hiki kinatumia alama za kawaida za rejareja, viwanda na usafirishaji zikiwemo Code 128, EAN-13, UPC-A, UPC-E, EAN-8, ISBN-13, Code 39, Code 93, ITF-14, Interleaved 2 of 5 na Codabar, pamoja na misimbo pau ya muda inayoisha.\n\nMisimbo pau ya kawaida na faili za kundi huchakatwa 100% katika kumbukumbu ya kivinjari chako: hakuna data inayotoka kwenye kifaa chako. Misimbo pau ya muda huhifadhi maelezo ya uthibitishaji yakiwa yamesimbwa kwenye seva za Acklet hadi muda wake wa kuisha, kisha hufutwa kabisa.",
+      "features": [
+        "Inatumia alama 11 za kawaida za rejareja, usafirishaji na viwandani",
+        "Ukotoaji otomatiki wa GS1 modulo-10 na tarakimu ya ukaguzi pamoja na uthibitishaji",
+        "Upimaji unaotegemea viwango kwa udhibiti wa milimita, inchi na ukuzaji",
+        "Rangi za mistari na mandharinyuma zinazoweza kugeuzwa kukufaa zenye uthibitishaji wa utofautishaji",
+        "Uumbizaji wa maandishi yanayosomeka, udhibiti wa fonti na upangaji wa tarakimu wa kawaida",
+        "SVG isiyopoteza ubora, PNG ya 300 DPI, uhamishaji wa PDF ya vekta na kunakili picha kwenye ubao",
+        "Historia ya ndani yenye urejeshaji wa haraka na viungo vya vigezo vinavyoshirikiwa",
+        "Hakuna mawasiliano ya seva, hakuna ufuatiliaji, na faragha ya nje ya mtandao ya 100%"
+      ],
+      "howTo": [
+        "Chagua alama yako lengwa kutoka kwenye kichagua umbizo kilichopangwa.",
+        "Weka thamani yako ya data au msimbo wa namba kwenye sehemu ya thamani.",
+        "Rekebisha ukubwa, rangi, eneo tulivu au chaguo za maandishi kwenye kichupo cha ubinafsishaji.",
+        "Pakua msimbo pau wako kama PNG, SVG ya vekta au PDF iliyo tayari kuchapishwa."
+      ],
+      "faqs": [
+        {
+          "id": "faq-format-choice",
+          "question": "Nitumiage umbizo gani?",
+          "answer": "Kwa bidhaa za rejareja zinazouzwa Amerika Kaskazini, tumia UPC-A. Kwa bidhaa za rejareja zinazouzwa Ulaya na kimataifa, tumia EAN-13. Kwa vitabu, tumia ISBN-13. Kwa katoni za usafirishaji na vifungashio, tumia ITF-14 au Code 128. Kwa hesabu ya jumla, ufuatiliaji wa ndani na data ya herufi na namba, tumia Code 128."
+        },
+        {
+          "id": "faq-ean-vs-upc",
+          "question": "Tofauti kati ya EAN-13 na UPC-A ni ipi?",
+          "answer": "UPC-A ina tarakimu 12 za namba na hutumika zaidi Marekani na Kanada. EAN-13 ina tarakimu 13 za namba na ni kiwango cha kimataifa cha rejareja. Msimbo pau wa UPC-A unafanana kikazi na msimbo pau wa EAN-13 wenye sifuri mwanzoni."
+        },
+        {
+          "id": "faq-gs1-prefix",
+          "question": "Je, ninahitaji kusajili namba kwa bidhaa zinazouzwa madukani?",
+          "answer": "Ndiyo. Ikiwa unapanga kuuza bidhaa halisi kupitia wauzaji wa rejareja au maduka makubwa, lazima upate kiambishi awali rasmi cha kampuni ya GS1 kutoka GS1 (gs1.org). Kwa ufuatiliaji wa ndani, ghala lililofungwa, au kadi za uanachama, unaweza kutumia mfuatano wowote sahihi wa namba bila usajili."
+        },
+        {
+          "id": "faq-check-digit",
+          "question": "Tarakimu ya ukaguzi ni nini?",
+          "answer": "Tarakimu ya ukaguzi ni tarakimu ya mwisho katika namba ya msimbo pau inayokokotolewa kutokana na kanuni ya hesabu (kama GS1 modulo 10) inayotumika kwa tarakimu zilizotangulia. Huzuia viskanaji visisome vibaya misimbo pau iliyoharibika au isiyokamilika."
+        },
+        {
+          "id": "faq-scanning-issues",
+          "question": "Kwa nini msimbo pau wangu hauskaniki?",
+          "answer": "Sababu za kawaida ni pamoja na pambizo zisizotosha za eneo tulivu kuzunguka mistari, utofautishaji hafifu wa rangi (kama mistari angavu kwenye mandharinyuma meusi), kuchapisha chini ya ukubwa wa chini unaopendekezwa, au kuingiza herufi batili kwa alama iliyochaguliwa."
+        },
+        {
+          "id": "faq-print-size",
+          "question": "Nichapishe kwa ukubwa gani?",
+          "answer": "Kwa misimbo pau ya rejareja ya EAN-13 na UPC-A, upana wa kawaida wa 100% ni takriban 37.29 mm (inchi 1.47) na urefu wa 25.93 mm (inchi 1.02). Vipimo vya GS1 vinaruhusu ukuzaji kati ya 80% na 200%. Kwa lebo za usafirishaji, vipimo vikubwa huhakikisha uskanaji wa kuaminika kutoka mbali zaidi."
+        },
+        {
+          "id": "faq-colors",
+          "question": "Je, ninaweza kutumia rangi?",
+          "answer": "Viskanaji vingi vya macho vya msimbo pau hutumia leza za mwanga mwekundu au vihisi vyekundu. Mistari myeusi (nyeusi, bluu iliyokolea, kijani iliyokolea) kwenye mandharinyuma angavu (nyeupe, manjano hafifu) huskanika kwa uhakika. Kamwe usitumie mistari myekundu au ya rangi ya chungwa, na epuka mistari angavu kwenye mandharinyuma meusi."
+        },
+        {
+          "id": "faq-bulk",
+          "question": "Je, ninaweza kutengeneza mingi kwa wakati mmoja?",
+          "answer": "Awamu ya 1 inalenga kutengeneza na kubinafsisha msimbo pau mmoja wa ubora wa juu. Utengenezaji wa kundi, uhesabuji wa mfuatano na upakiaji wa CSV vimepangwa kwa Awamu ya 2."
+        },
+        {
+          "id": "faq-privacy",
+          "question": "Je, data yangu huhifadhiwa?",
+          "answer": "Misimbo pau ya kawaida hutengenezwa kikamilifu upande wa mteja katika kumbukumbu ya kivinjari chako; hakuna namba, majina au thamani zinazotumwa kwenye seva yoyote. Unapounda msimbo pau wa muda, rekodi yake ya uthibitishaji huhifadhiwa ikiwa imesimbwa kwenye Acklet hadi tarehe ya mwisho uliyochagua, kisha hufutwa kiotomatiki."
+        },
+        {
+          "id": "faq-barcode-vs-qr",
+          "question": "Tofauti kati ya msimbo pau na msimbo wa QR ni ipi?",
+          "answer": "Misimbo pau ya mstari ya 1D ya jadi hushikilia herufi 1 hadi 80 za alfanumeriki katika mistari wima na inafaa kwa utafutaji wa haraka wa bidhaa. Misimbo ya QR ya 2D huhifadhi maelfu ya herufi katika gridi ya mraba, ikisaidia URL za tovuti, kadi za mawasiliano na uskanaji wa kamera ya simu kutoka pembe yoyote."
+        }
+      ]
+    },
+    "datalens": {
+      "name": "DataLens",
+      "shortDescription": "Meza ya kazi ya data iliyopangwa ya miundo mingi ya kuumbiza, kukagua, kuthibitisha, kulinganisha na kuona JSON, YAML, XML na zaidi.",
+      "hubDescription": "Umbiza, kagua, thibitisha na linganisha data ya JSON, YAML, XML na CSV.",
+      "description": "Safisha data iliyovurugika, thibitisha sintaksia kwa viashiria vya makosa ya mstari, linganisha nyaraka kwa tofauti zilizogawanywa au kuunganishwa, sawazisha data ya kihierarkia kuwa majedwali, chunguza miti shirikishi ya AST na utengeneze miundo ya aina katika lugha 9 za programu.\n\nDataLens hufanya kazi na JSON, YAML, XML, CSV, TOML na amri za cURL, ikiwa na mageuzi ya moja kwa moja na urekebishaji otomatiki kwa makosa ya kawaida.",
+      "about": "DataLens ni meza ya kazi ya data iliyopangwa yenye kasi na rafiki kwa kibodi ya kuumbiza, kuthibitisha, kukagua, kulinganisha na kubadilisha JSON, YAML, XML, CSV, TOML na cURL bila kutuma data kwenye seva.\n\nUchanganuzi wote, uthibitishaji wa AST, usawazishaji wa muundo, uchoraji wa grafu na ulinganishaji huendeshwa ndani ya kumbukumbu ya kivinjari chako.",
+      "features": [
+        "Uendeshaji wa nje ya mtandao 100% upande wa mteja — hakuna utumaji wa seva",
+        "Usaidizi wa miundo mingi kwa JSON, YAML, XML, CSV, TOML na cURL",
+        "Urembeshaji wa haraka, ufupishaji, upangaji wa funguo, ukimbizaji na urekebishaji",
+        "Kionyeshi shirikishi cha mti wa AST chenye utafutaji wa fundo na zana za kunakili",
+        "Mwonekano wa jedwali bapa wenye safuwima zinazopangika na uhamishaji wa CSV/HTML",
+        "Injini ya kisasa ya kulinganisha tofauti iliyogawanywa na kuunganishwa katika ngazi ya neno",
+        "Kitengenezaji msimbo cha mikataba ya aina katika lugha 9 (TypeScript, Python, Go, Rust, Java, n.k.)"
+      ],
+      "howTo": [
+        "Bandika JSON, YAML, XML, CSV, TOML au cURL ghafi kwenye kihariri.",
+        "Bofya Umbiza ili kurembesha au tumia zana za ziada za ubadilishaji.",
+        "Kagua data katika mionekano ya Mti, Jedwali, Grafu, Takwimu au Tengeneza Msimbo.",
+        "Badili kwenda Linganisha & Tofauti ili kukagua mabadiliko kati ya data mbili."
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "Je, data yangu hutumwa au kuhifadhiwa kwa mbali?",
+          "answer": "Hapana. Uchanganuzi wote, uthibitishaji, ubadilishaji na ulinganishaji huendeshwa kikamilifu katika kumbukumbu ya kivinjari chako."
+        },
+        {
+          "id": "formats",
+          "question": "Ni miundo gani ya data inayotumika?",
+          "answer": "DataLens huchanganua na kugeuza moja kwa moja kati ya amri za JSON, YAML, XML, CSV, TOML na cURL."
+        }
+      ]
+    },
+    "color-studio": {
+      "name": "Color Studio",
+      "shortDescription": "Kifurushi kimoja cha rangi: kichagua cha kisasa, kitoa rangi kutoka picha, kiunda mteremko, kikagua utofautishaji wa WCAG, kitengenezaji paleti na kiigaji cha uoni.",
+      "hubDescription": "Zana sita za rangi ndani ya kivinjari za kuchagua, paleti, mteremko na WCAG.",
+      "description": "Buni, toa, jaribu na hamisha mifumo ya rangi inayofikika bila kupakia kwenye seva. Inajumuisha Kichagua cha Kisasa, Kitoa Rangi cha Picha, Kitengenezaji Mteremko wa CSS, Kikagua Utofautishaji wa WCAG, Kitengenezaji Paleti na Kiigaji cha Upofu wa Rangi.",
+      "about": "Acklet Color Studio huleta pamoja zana sita muhimu za rangi katika kituo kimoja cha ubunifu ndani ya kivinjari.\n\nGeuza miundo katika muda halisi kati ya HEX, RGB, HSL, HSV na CMYK; chukua sampuli ya rangi kuu kutoka picha; unda miteremko laini ya CSS; kagua ufikivu kwa WCAG 2.1; tengeneza paleti zinazoendana; na uige matatizo manane ya uoni wa rangi — yote yakichakatwa 100% ndani ya kumbukumbu ya kivinjari chako.",
+      "features": [
+        "Kichagua rangi cha kisasa chenye turubai ya wigo wa 2D, vitelezi vya rangi na uwazi",
+        "Ugeuzaji wa muda halisi kati ya miundo ya HEX, RGB, HSL, HSV na CMYK",
+        "Utoaji rangi wa picha upande wa kivinjari kupitia turubai ya HTML5 na lenzi shirikishi",
+        "Kitengenezaji mteremko wa CSS shirikishi chenye piga ya pembe na vituo vya rangi vinavyobururwa",
+        "Kikagua utofautishaji cha WCAG 2.1 AA & AAA chenye marekebisho mahiri ya mwangaza papo hapo",
+        "Kitengenezaji paleti ya rangi ya uwiano (Analogous, Complementary, Triadic, Tetradic)",
+        "Uigaji wa upofu wa rangi kwa upungufu wote 8 kwa kutumia matriki za Brettel & Vienot",
+        "Utekelezaji wa kumbukumbu wa faragha wa 100% upande wa mteja bila ufuatiliaji"
+      ],
+      "howTo": [
+        "Chagua moduli kutoka kwenye upau wa juu wa urambazaji au swichi ya sehemu.",
+        "Chagua, toa au tengeneza rangi kwa kutumia vidhibiti shirikishi.",
+        "Bofya sampuli yoyote ya rangi ili kunakili thamani yake katika HEX, RGB au HSL.",
+        "Shiriki rangi kati ya moduli kwa kubofya mara moja ili kujaribu utofautishaji au kuunda miteremko."
+      ],
+      "faqs": [
+        {
+          "id": "faq-privacy",
+          "question": "Je, picha au rangi ninazopakia hutumwa kwenye seva?",
+          "answer": "Hapana. Kila kitu katika Color Studio hufanya kazi kikamilifu kwenye kifaa chako ndani ya kumbukumbu ya kivinjari. Picha husimbwa ndani kwenye turubai ya HTML5 na kamwe hazitoki kwenye kompyuta yako."
+        },
+        {
+          "id": "faq-wcag",
+          "question": "Ni uwiano upi wa utofautishaji unaohitajika kwa ufikivu?",
+          "answer": "WCAG 2.1 inahitaji uwiano wa chini wa utofautishaji wa 4.5:1 kwa maandishi ya kawaida na 3:1 kwa maandishi makubwa (18pt au 14pt koze) ili kufikia Kiwango cha AA. Kiwango cha AAA kinahitaji 7:1 kwa maandishi ya kawaida na 4.5:1 kwa maandishi makubwa."
+        },
+        {
+          "id": "faq-sharing",
+          "question": "Je, ninaweza kuhamisha rangi kati ya moduli tofauti?",
+          "answer": "Ndiyo. Kila sampuli ya rangi ina vitufe vya hatua za haraka ili kutuma rangi hiyo mara moja kwenye Kikagua Utofautishaji, Kiunda Mteremko, Kitengenezaji Paleti au Kichagua Rangi."
+        }
+      ]
+    },
+    "device-studio": {
+      "name": "Device Studio",
+      "shortDescription": "Kifurushi kimoja cha uchunguzi wa kivinjari: kamera ya wavuti, maikrofoni, spika, kasi ya intaneti, IP ya umma na kushiriki skrini.",
+      "hubDescription": "Jaribu kamera, maikrofoni, spika, kasi ya intaneti, IP ya umma na skrini.",
+      "description": "Jaribu, rekebisha na uchunguze kamera yako, maikrofoni, sauti ya nje, kasi ya intaneti, IP ya umma na kushiriki skrini bila ufuatiliaji wa seva. Inajumuisha moduli 6 huru za majaribio, ukaguzi wa utayari wa mkutano, alama ya afya ya kifaa na ripoti za uchunguzi.",
+      "about": "Acklet Device Studio huleta pamoja zana sita muhimu za uchunguzi katika kituo kimoja cha kupima maunzi na mtandao ndani ya kivinjari.\n\nJaribu na rekebisha kamera yako ya wavuti kwa utambuzi wa moja kwa moja wa ubora na FPS; thibitisha unyeti wa maikrofoni kwa kipima desibeli, osiloskopu na uchezaji tena wa sekunde 5; kagua njia za stereo za spika na vipokea sauti, mzunguko wa masafa na kelele; pima upakuaji, upakiaji, ping na jitter katika muda halisi; kagua IP ya umma, ISP na usalama wa uvujaji wa WebRTC; na jaribu kushiriki skrini — yote yakichakatwa 100% ndani bila ufuatiliaji.",
+      "features": [
+        "Jaribio la moja kwa moja la kamera lenye utambuzi wa ubora (4K/1080p/720p/VGA), kipima FPS, uchanganuzi wa mwangaza na kupiga picha",
+        "Kichanganuzi maikrofoni cha muda halisi chenye kipima desibeli (dBFS), osiloskopu ya sauti, wigo wa FFT na uchezaji wa sekunde 5",
+        "Zana za uchunguzi wa spika na vipokea sauti zenye utengaji wa stereo kushoto/kulia, masafa ya 20Hz-20kHz na vizalisha kelele",
+        "Jaribio sahihi la kasi ya intaneti kwenye kivinjari linalopima upakuaji, upakiaji, ucheleweshaji wa ping na jitter",
+        "Kikagua IP ya umma na taarifa za mtandao kinachoonyesha IPv4/IPv6, ISP, ASN, eneo la kijiografia na ukaguzi wa uvujaji wa LAN",
+        "Uchunguzi wa kushiriki skrini unaothibitisha uteuzi wa uso wa skrini, ubora wa kunasa, kasi ya fremu na sauti ya mfumo",
+        "Jaribio la Utayari wa Mkutano la kubofya 1 linalothibitisha hali kamili ya sauti, video na mtandao kwa Zoom, Google Meet na Microsoft Teams",
+        "Dhamana ya faragha ya 100% upande wa mteja bila data ya video, sauti au rekodi inayotumwa kwenye seva za nje"
+      ],
+      "howTo": [
+        "Chagua moduli ya maunzi au mtandao kutoka kwenye vichupo vya juu au kadi za ukurasa wa mwanzo.",
+        "Toa ruhusa za kivinjari unapoombwa kwa Kamera, Maikrofoni au Kushiriki Skrini.",
+        "Fuata mwongozo wa jaribio la moja kwa moja ili kukagua mwitikio wa maunzi, viwango vya sauti au kasi ya mtandao.",
+        "Endesha Jaribio la Utayari wa Mkutano kabla ya mikutano muhimu ya video kwa ukaguzi kamili wa mfumo."
+      ],
+      "faqs": [
+        {
+          "id": "faq-privacy",
+          "question": "Je, video ya kamera yangu au sauti ya maikrofoni huhifadhiwa au kutumwa kwenye seva?",
+          "answer": "Hapana. Kila kitu katika Device Studio hufanya kazi kabisa ndani ya kisanduku salama cha kivinjari chako. Hakuna fremu za video, rekodi za sauti au picha za skrini zinazowahi kutumwa kwa huduma yoyote au mtu wa tatu."
+        },
+        {
+          "id": "faq-permissions",
+          "question": "Kwa nini kivinjari changu huomba ruhusa za kamera, maikrofoni au kushiriki skrini?",
+          "answer": "Vivinjari vya wavuti huhitaji ruhusa ya wazi ya mtumiaji kabla ya kuruhusu kurasa za wavuti kufikia maunzi halisi au kunasa maudhui ya skrini. Unaweza kubatilisha ruhusa hizi wakati wowote katika mipangilio ya upau wa anwani."
+        },
+        {
+          "id": "faq-speed-accuracy",
+          "question": "Jaribio la kasi ya intaneti kwenye kivinjari ni sahihi kiasi gani?",
+          "answer": "Jaribio la kasi hupima upitishaji endelevu na Muda wa Kwenda na Kurudi (RTT) kwa kutumia utiririshaji wa kawaida wa HTTPS dhidi ya seva za kimataifa za CDN zenye uwezo mkubwa, likitoa kipimo halisi cha kipimo data bila Flash au programu-jalizi za nje."
+        },
+        {
+          "id": "faq-loopback",
+          "question": "Jaribio la mzunguko wa maikrofoni (loopback) ni nini?",
+          "answer": "Jaribio la loopback hurekodi sampuli ya sekunde 5 ya sauti yako na kuicheza tena kwako kupitia spika au vipokea sauti vyako. Hii inakuwezesha kusikia jinsi sauti yako inavyosikika kwa washiriki wengine katika mkutano."
+        }
+      ]
+    },
+    "temp-email": {
+      "name": "Barua pepe ya Muda",
+      "shortDescription": "Unda vikasha vya barua pepe ya muda vya kutumia mara moja, pokea ujumbe kwa wakati halisi na utoe misimbo ya OTP na viungo vya uthibitishaji kiotomatiki.",
+      "hubDescription": "Unda vikasha vya muda vya kutumia mara moja na utoe OTP kwa wakati halisi.",
+      "description": "Unda anwani za barua pepe za muda papo hapo, pokea ujumbe unaoingia katika muda halisi kwa kuonyesha upya kiotomatiki na utoe kiotomatiki misimbo ya OTP na viungo vya uthibitishaji kwa kubofya mara moja.\n\nSimamia vikasha vingi vya muda kwa wakati mmoja, shiriki kati ya vifaa kwa misimbo ya QR na usome barua pepe za HTML kwa usalama ukiwa na ulinzi wa ufuatiliaji. Hakuna usajili unaohitajika.",
+      "about": "Barua pepe ya Muda ni huduma ya faragha ya kikasha cha kutumia mara moja inayowezeshwa na Mail.tm API. Hutoa visanduku vya barua visivyojulikana papo hapo ili kupokea barua pepe za kuamilisha, misimbo ya uthibitishaji na nywila za mara moja bila kufichua barua pepe yako binafsi.\n\nUjumbe na vikasha vyote ni vya muda tu na huisha kiotomatiki, vikilinda faragha yako wakati wa usajili na majaribio ya programu.",
+      "features": [
+        "Uundaji wa barua pepe ya muda papo hapo ukurasa unapopakiwa",
+        "Inawezeshwa na miundombinu ya umma na API ya Mail.tm",
+        "Kikasha pokezi cha moja kwa moja chenye uonyeshaji upya otomatiki (sek 5, 10, 15, 30 au kwa mkono)",
+        "Kitoa OTP mahiri hutambua misimbo ya uthibitishaji ya tarakimu 4-8 kwa nakala ya kubofya 1",
+        "Kitambua viungo vya uthibitishaji kiotomatiki chenye ufikiaji wa kubofya 1",
+        "Uonyeshaji salama wa barua pepe za HTML ndani ya sandbox bila uvujaji wa CSS",
+        "Ulinzi wa faragha unaozuia pikseli za upelelezi za mbali",
+        "Vikasha vingi vya muda kwa wakati mmoja vyenye kubadilisha kwa urahisi",
+        "Kushiriki kwa msimbo wa QR ili kutazama kikasha kile kile kwenye simu",
+        "Utafutaji na uchujaji wa papo hapo kwa mtumaji, mada, OTP na viambatisho",
+        "Usaidizi wa mandhari mbili yenye utofautishaji wa juu (Giza & Angavu) kwa viwango vya WCAG AA",
+        "Mpangilio wa simu unaojibika wenye kionyeshi maalum cha ujumbe kinachoteleza"
+      ],
+      "howTo": [
+        "Nakili anwani yako ya barua pepe ya muda iliyoundwa kwa kubofya mara moja.",
+        "Tumia anwani hiyo unapojisajili kwenye tovuti yoyote au unapojaribu mtiririko wa barua pepe.",
+        "Subiri sekunde chache ili ujumbe unaoingia uonekane kwenye kikasha chako cha moja kwa moja.",
+        "Bofya barua pepe kuona maudhui yake, au nakili msimbo wa OTP ulioangaziwa mara moja.",
+        "Ukimaliza, badilisha vikasha, badilisha anwani yako, au futa kisanduku cha barua kabisa."
+      ],
+      "faqs": [
+        {
+          "id": "faq-what-is-temp-email",
+          "question": "Anwani ya barua pepe ya muda ni nini?",
+          "answer": "Anwani ya barua pepe ya muda (ya kutupa) ni kisanduku cha barua kilichoundwa kupokea barua pepe bila kufichua anwani yako halisi ya kibinafsi. Hulinda kikasha chako kikuu dhidi ya barua taka na uvujaji wa data."
+        },
+        {
+          "id": "faq-how-long-active",
+          "question": "Anwani za barua pepe za muda hudumu kwa muda gani?",
+          "answer": "Vikasha na ujumbe wa muda ni vya muda mfupi. Maadamu vinatumika katika kipindi chako cha kivinjari, vinabaki kupatikana na kujionyesha upya. Mail.tm huhifadhi ujumbe kwa muda kabla ya kuisha na kusafishwa kiotomatiki. Havikusudiwi kwa uhifadhi wa kudumu."
+        },
+        {
+          "id": "faq-can-i-send-email",
+          "question": "Je, ninaweza kutuma barua pepe kutoka kwa anwani hii ya muda?",
+          "answer": "Hapana. Ili kuzuia barua taka na matumizi mabaya, Mail.tm na Acklet zinatumia kupokea barua pepe zinazoingia pekee. Huwezi kutuma ujumbe unaotoka."
+        },
+        {
+          "id": "faq-otp-detection",
+          "question": "Kitoa OTP Mahiri hufanya kazi vipi?",
+          "answer": "Barua pepe inapowasili, kichanganuzi chetu mahiri upande wa mteja hukagua mada, maandishi wazi na maudhui ya HTML kutafuta misimbo ya uthibitishaji, PIN za usalama na nywila za mara moja. Ikipatikana, huiangazia kwa kitufe cha kunakili cha kubofya mara moja."
+        },
+        {
+          "id": "faq-privacy-security",
+          "question": "Je, huduma hii ya barua pepe ya muda ni ya faragha na salama?",
+          "answer": "Ndiyo. Hatuhitaji akaunti, nywila au maelezo ya utambulisho wa kibinafsi. Pikseli za ufuatiliaji huzuiwa kwa chaguomsingi. Hata hivyo, kwa kuwa vikoa vya muda ni vya umma na vya muda mfupi, kamwe usitumie barua pepe ya muda kwa akaunti nyeti za benki, fedha au serikali."
+        },
+        {
+          "id": "faq-multiple-inboxes",
+          "question": "Je, ninaweza kudhibiti barua pepe zaidi ya moja ya muda kwa wakati mmoja?",
+          "answer": "Ndiyo! Unaweza kutengeneza hadi vikasha 5 vya muda kwa wakati mmoja na kubadilisha kati yake kwa kutumia kibadilishaji kikasha kilicho juu ya zana."
+        }
+      ]
+    },
+    "file-converter": {
+      "name": "Kigeuzi cha Faili",
+      "shortDescription": "Geuza nyaraka, lahajedwali, mawasilisho na faili kwa uaminifu wa muundo, ukaguzi wa muundo na faragha.",
+      "hubDescription": "Geuza nyaraka, lahajedwali, mawasilisho na faili kwa faragha.",
+      "description": "Pakia hadi nyaraka 20, kagua vipengele vya muundo, sanidi uaminifu wa mpangilio na safu za kurasa, na pakua faili moja moja au kumbukumbu moja ya ZIP bila alama za maji.",
+      "about": "Kigeuzi cha Faili hutoa ubadilishaji wa kundi wa nyaraka za miundo mingi kati ya DOCX, XLSX, PDF na miundo mingine maarufu.\n\nKinajumuisha ukaguzi wa kina wa muundo, mipangilio ya uaminifu wa mpangilio, usaidizi wa OCR na usafishaji otomatiki uliopangwa.",
+      "features": [
+        "Geuza hadi nyaraka 20 kwa wakati mmoja kwa foleni ya kundi",
+        "Ukaguzi wa muundo hutambua vichwa, majedwali, safuwima na michoro iliyopachikwa",
+        "Mipangilio ya uaminifu wa mpangilio: Maandishi Yanayoharirika, Mtiririko Sawa na Mpangilio Halisi",
+        "Ugeuzaji teule wa safu za kurasa (mf. 1-3, 5)",
+        "Uundaji wa kumbukumbu moja ya ZIP au upakuaji wa nyaraka mojamoja",
+        "Hufutwa kiotomatiki baada ya saa 1 bila ufuatiliaji au alama za maji"
+      ],
+      "howTo": [
+        "Chagua au dondosha hadi nyaraka 20 kwenye eneo la kupakia.",
+        "Chagua umbizo lengwa, uaminifu wa mpangilio na safu za kurasa za hiari.",
+        "Bofya Geuza ili kuchakata faili zako na upakue zikikamilika."
+      ],
+      "faqs": [
+        {
+          "id": "formats",
+          "question": "Ni miundo gani inayotumika?",
+          "answer": "Microsoft Word (.docx, .doc), Excel (.xlsx, .xls, .csv), PowerPoint (.pptx, .ppt), OpenDocument (.odt, .ods, .odp), Maandishi Wazi (.txt) na tokeo la PDF."
+        },
+        {
+          "id": "structure-check",
+          "question": "Kipengele cha Ukaguzi wa Muundo ni nini?",
+          "answer": "Ukaguzi wa Muundo hukagua hati yako kiotomatiki ili kutambua vichwa, majedwali, safuwima na michoro, na kuzionyesha kama lebo za taarifa kabla ya kugeuza."
+        },
+        {
+          "id": "retention",
+          "question": "Faili zilizopakiwa huhifadhiwa kwa muda gani?",
+          "answer": "Faili zote zilizopakiwa na matokeo yaliyogeuzwa hufutwa kiotomatiki kutoka kwenye hifadhi ya seva baada ya saa 1."
+        }
+      ]
+    },
+    "url-shortener": {
+      "name": "Kifupishaji cha URL",
+      "shortDescription": "Fupisha kiungo kirefu kuwa kiungo kifupi unachoweza kushiriki.",
+      "hubDescription": "Fupisha kiungo kirefu kuwa URL fupi unayoweza kushiriki.",
+      "description": "Fupisha viungo virefu kuwa vifupi vyenye jina mbadala la hiari na tarehe za kuisha muda. Unaweza kuweka vipindi vya kuisha, hakiki lengwa na kufuatilia jumla ya mibofyo bila kuunda akaunti.\n\nViungo vyote hudhibitiwa moja kwa moja kwenye kivinjari chako bila ufuatiliaji au vidakuzi.",
+      "about": "Kifupishaji cha URL hufupisha viungo kuwa URL ndogo. Kinatumia majina mbadala maalum, tarehe za kuisha muda, uhakiki wa viungo na utengenezaji wa msimbo wa QR.\n\nViungo huelekeza moja kwa moja kwenye lengwa lake, na vinaweza kukaguliwa kabla ya kutembelea kwa kuongeza alama ya kuongeza (+).",
+      "features": [
+        "Inafanya kazi kwenye kivinjari chako na usimamizi kwa kila kifaa",
+        "Misimbo fupi ya Base62 (herufi 6-7)",
+        "Majina mbadala maalum yenye ukaguzi wa upatikanaji",
+        "Mipangilio ya kuisha muda (siku 7, siku 30, mwaka 1 au kamwe)",
+        "Ukurasa wa uhakiki kwa kuongeza alama ya kuongeza (+)",
+        "Utengenezaji wa msimbo wa QR kwa viungo vilivyofupishwa",
+        "Uthibitishaji wa kiungo lengwa",
+        "Hakuna akaunti au usajili unaohitajika"
+      ],
+      "howTo": [
+        "Bandika kiungo kwenye sehemu ya kuingizia.",
+        "Kwa hiari weka jina mbadala au tarehe ya kuisha muda.",
+        "Chagua Fupisha.",
+        "Nakili kiungo kilichofupishwa au tengeneza msimbo wa QR."
+      ],
+      "faqs": [
+        {
+          "id": "faq-tracking",
+          "question": "Je, mibofyo hufuatiliwa?",
+          "answer": "Jumla ya idadi ya mibofyo pekee ndiyo hurekodiwa. Hakuna anwani za IP, vitambulisho vya mtumiaji au vidakuzi vinavyohifadhiwa."
+        },
+        {
+          "id": "faq-alias",
+          "question": "Je, ninaweza kuchagua jina mbadala maalum?",
+          "answer": "Ndiyo. Majina mbadala yanaweza kuwa herufi 3 hadi 30 kwa kutumia herufi, namba, vistari na mistari chini."
+        },
+        {
+          "id": "faq-expiry",
+          "question": "Viungo hubaki vikifanya kazi kwa muda gani?",
+          "answer": "Viungo vinaweza kuwekwa kuisha muda baada ya siku 7, siku 30, mwaka 1 au kamwe. Baada ya kuisha muda, viungo havielekezi tena."
+        },
+        {
+          "id": "faq-preview",
+          "question": "Ukurasa wa uhakiki ni nini?",
+          "answer": "Ongeza alama ya kuongeza (+) mwishoni mwa kiungo chochote kilichofupishwa ili kuona anwani lengwa, ukaguzi wa usalama na idadi ya mibofyo kabla ya kutembelea."
+        },
+        {
+          "id": "faq-qr",
+          "question": "Je, ninaweza kutengeneza msimbo wa QR kwa kiungo kilichofupishwa?",
+          "answer": "Ndiyo. Chagua Unda QR kwenye kiungo chochote kilichofupishwa ili kukifungua katika Kitengenezaji cha QR."
+        }
+      ]
+    },
+    "watermark-remover": {
+      "name": "Kiondoa Alama ya Maji",
+      "shortDescription": "Ondoa alama za maji, nembo, mihuri na maandishi yasiyotakikana kutoka kwenye picha kwa kutumia AI inpainting.",
+      "hubDescription": "Ondoa alama za maji, nembo na mihuri isiyotakikana kutoka kwenye picha ndani ya kifaa.",
+      "description": "Safisha picha zenye alama ya maji kwa utambuzi otomatiki wa AI au brashi na uteuzi sahihi wa mstatili kwa mkono. Kiondoa Alama ya Maji huchanganua mifumo ya picha inayozunguka na kujenga upya mandharinyuma kwa asili.\n\nKagua matokeo yako kwa kitelezi shirikishi cha kulinganisha kabla-na-baada, na pakua picha iliyosafishwa katika vipimo halisi katika umbizo la PNG, JPG au WebP. Kila kitu hufanya kazi kwa usalama bila uhifadhi wa kudumu wa picha.",
+      "about": "Kiondoa Alama ya Maji ni huduma inayoendeshwa na AI inayotambua na kuondoa alama za maji, mihuri ya hakimiliki, maandishi na vipako visivyotakikana kutoka kwenye picha bila kupoteza ubora.\n\nKwa kutumia urekebishaji wa kisasa na ujenzi upya wa mandharinyuma wa ubora mwingi, hujaza maeneo yaliyochaguliwa kiasili bila kubadilisha sehemu nyingine.",
+      "features": [
+        "Ujenzi upya wa mandharinyuma kwa AI ukitumia exemplar inpainting na usanisi wa umbile",
+        "Utambuzi otomatiki wa alama za maji kwa maandishi, mihuri, nembo na mifumo ya gridi inayojirudia",
+        "Uteuzi wa brashi ya mkono shirikishi yenye kipenyo kinachoweza kurekebishwa na mipigo laini",
+        "Zana ya uteuzi wa mstatili ili kuweka alama haraka maeneo makubwa ya alama za maji",
+        "Kitelezi shirikishi cha kulinganisha Kabla na Baada ili kukagua ubora wa urekebishaji",
+        "Huhifadhi 100% ya vipimo halisi vya picha na uwazi wa pikseli zisizofunikwa",
+        "Uhamishaji wa miundo mingi unaotumia PNG (bila hasara), JPG (ubora wa juu) na WebP",
+        "Upakiaji kamili wa buruta-na-dondosha, kuvinjari faili na kubandika picha kutoka ubao (⌘V / Ctrl+V)",
+        "Utekelezaji wa muda wa 100% ndani ya kivinjari bila uhifadhi wa picha wa mbali"
+      ],
+      "howTo": [
+        "Pakia picha yako yenye alama ya maji kwa kuburuta-na-dondosha, kuvinjari faili au kubandika kutoka ubao.",
+        "Tumia Utambuzi Otomatiki wa AI au paka rangi juu ya alama ya maji kwa zana ya Brashi au Mstatili.",
+        "Bofya Ondoa Alama ya Maji ili kuendesha ujenzi upya wa mandharinyuma wa AI.",
+        "Kagua tokeo kwa kitelezi cha kulinganisha Kabla/Baada.",
+        "Pakua picha iliyosafishwa katika umbizo la PNG, JPG au WebP."
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "Je, picha zangu zilizopakiwa huhifadhiwa au kurekodiwa kwenye seva?",
+          "answer": "Hapana. Uchakataji wote wa picha huendeshwa kwa muda tu katika kipindi chako cha kivinjari. Picha zako kamwe hazihifadhiwi kwenye hifadhidata, diski au kushirikiwa na wahusika wengine."
+        },
+        {
+          "id": "formats",
+          "question": "Ni miundo gani ya picha ninaweza kupakia na kuhamisha?",
+          "answer": "Unaweza kupakia picha za JPG, JPEG, PNG na WebP. Unaweza kuhamisha picha safi ya mwisho kama PNG, JPG au WebP huku ukihifadhi vipimo halisi vya awali."
+        },
+        {
+          "id": "quality",
+          "question": "Je, kuondoa alama ya maji kunafifisha au kupunguza ubora wa sehemu nyingine ya picha?",
+          "answer": "Hapana. Kanuni hubadilisha pikseli zilizo ndani ya kinyago cha alama ya maji uliyochagua pekee. Sehemu zote nje ya kinyago huhifadhiwa kwa ubora halisi wa 100%."
+        },
+        {
+          "id": "selection",
+          "question": "Je, ninaweza kuchanganya utambuzi otomatiki na uteuzi wa brashi ya mkono?",
+          "answer": "Ndiyo! Unaweza kuendesha Utambuzi Otomatiki wa AI kuangazia alama za maji, kisha utumie zana za Brashi au Mstatili kuongeza au kufuta sehemu za kinyago kabla ya kuondoa."
+        }
+      ]
+    },
+    "image-converter": {
+      "name": "Kigeuzi cha Picha",
+      "shortDescription": "Geuza, bana na badilisha ukubwa wa picha ndani ya kivinjari chako bila kupakia.",
+      "hubDescription": "Geuza, bana na badilisha ukubwa wa picha ndani ya kivinjari chako bila kupakia.",
+      "description": "Geuza kati ya picha za WebP, JPG, PNG, AVIF na SVG kwa mgandamizo maalum wa ubora na ubadilishaji ukubwa moja kwa moja katika kivinjari chako.",
+      "about": "Kigeuzi cha Picha hukuwezesha kugeuza, kuboresha na kubadilisha ukubwa wa picha moja kwa moja ndani ya kivinjari bila kupakia faili kwenye seva yoyote ya nje.",
+      "features": [
+        "Geuza kati ya JPG, PNG, WebP, AVIF na SVG",
+        "Kitelezi maalum cha ubora kwa mgandamizo wenye upunguzaji",
+        "Uchakataji wa picha kwa kundi",
+        "Uchakataji wa faragha wa 100% ndani ya kivinjari"
+      ],
+      "howTo": [
+        "Chagua au dondosha picha zako.",
+        "Chagua umbizo lengwa la picha na ubora.",
+        "Pakua picha zilizogeuzwa moja moja au kama kumbukumbu ya ZIP."
+      ],
+      "faqs": [
+        {
+          "id": "img-privacy",
+          "question": "Je, picha zangu hupakiwa kwenye seva yoyote?",
+          "answer": "Hapana. Uchakataji wa picha hufanya kazi 100% ndani katika kivinjari chako."
+        }
+      ]
+    },
+    "image-compressor": {
+      "name": "Kibana Picha",
+      "shortDescription": "Bana na boresha picha moja kwa moja katika kivinjari chako bila kupakia kwenye seva.",
+      "hubDescription": "Bana na boresha picha ndani ya kivinjari chako bila kupakia kwenye seva.",
+      "description": "Bana picha za PNG, JPG, WebP, AVIF na GIF moja kwa moja katika kivinjari chako. Sanidi ubora wa jumla au wa kibinafsi, umbizo lengwa, ubadilishaji ukubwa wa uwiano na uhifadhi wa metadata bila data yoyote kupakiwa kwenye seva za nje.",
+      "about": "Kibana Picha hupunguza ukubwa wa faili za picha huku kikihifadhi uwazi wa kuona. Huendeshwa 100% ndani ya kivinjari chako kwa faragha kamili, bila kuchelewa na matokeo yaliyothibitishwa bila usajili.",
+      "features": [
+        "Upakiaji wa kundi wa buruta-na-dondosha hadi picha 50 kwa wakati mmoja (kiwango cha juu 50 MB kila moja)",
+        "Ukaguzi wa sahihi ya jozi ya magic byte kuzuia faili zilizoharibika au zilizofichwa",
+        "Eneo la kazi shirikishi lenye uhakiki wa vijipicha, ukaguzi wa vipimo na ukubwa wa faili",
+        "Dirisha kamili la uhakiki wa picha lenye urambazaji wa kibodi (Esc, mishale ya Kushoto na Kulia)",
+        "Paneli ya mipangilio ya jumla ya kubana: hali ya Mahiri na Maalum, kitelezi cha ubora (1-100), umbizo na ukubwa",
+        "Urekebishaji wa mipangilio ya kibinafsi kwa kila picha wenye urithi unaotabirika",
+        "Ubadilishaji wa vipimo kwa uwiano na ukuzaji wa asilimia wenye kufuli ya uwiano",
+        "Udhibiti wa kuhifadhi metadata (weka au ondoa)",
+        "Uchakataji wa faragha wa 100% upande wa mteja bila kupakia kwenye seva",
+        "Kiolesura cha mandhari mbili cha utofautishaji wa juu kinachokidhi viwango vya WCAG AA"
+      ],
+      "howTo": [
+        "Buruta na dondosha picha zako au bofya \"Chagua picha\" kuchagua faili.",
+        "Chagua mpangilio wa awali wa kubana au rekebisha ubora, umbizo na vipimo.",
+        "Kagua picha zilizopakiwa kwenye ghala na ubinafsishe picha moja moja ikihitajika.",
+        "Bofya \"Bana zote\" ili kupunguza ukubwa wa picha zako bila kupakia kwenye seva.",
+        "Pakua picha zako zilizoboreshwa moja moja au pakua zote kama kumbukumbu moja ya ZIP."
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "Je, picha zangu hupakiwa kwenye seva yoyote?",
+          "answer": "Hapana. Uthibitishaji wote, ukaguzi na ubanaji wa picha hufanyika 100% ndani katika kumbukumbu ya kivinjari chako. Picha zako kamwe hazigusi seva ya nje."
+        },
+        {
+          "id": "quality",
+          "question": "Kibana Picha hupunguzaje ukubwa wa picha bila kupoteza ubora?",
+          "answer": "Huondoa metadata isiyo ya lazima, hutumia ubanaji wa hali ya juu na huboresha usimbaji wa picha ili kupunguza sana ukubwa wa faili huku ikihifadhi ukali wa picha."
+        },
+        {
+          "id": "limits",
+          "question": "Vikomo vya kundi na ukubwa wa faili ni vipi?",
+          "answer": "Unaweza kubana hadi picha 50 katika kipindi kimoja, kwa ukubwa wa juu wa faili wa 50 MB kwa faili."
+        },
+        {
+          "id": "formats",
+          "question": "Ni miundo gani inayotumika?",
+          "answer": "Kibana Picha kinatumia PNG, JPG, JPEG, WebP, AVIF, HEIC, GIF na BMP moja kwa moja ndani ya kivinjari chako."
+        },
+        {
+          "id": "overrides",
+          "question": "Je, ninaweza kuweka mipangilio tofauti ya kubana kwa picha mojamoja?",
+          "answer": "Ndiyo. Kila kadi ya picha hukuruhusu kubadilisha ubora wa jumla, umbizo lengwa na vipimo kwa kujitegemea."
+        }
+      ]
+    },
+    "passport-photo": {
+      "name": "Kirekebisha Ukubwa wa Picha ya Pasipoti na Kitambulisho",
+      "shortDescription": "Kata, badilisha ukubwa na bana picha za pasipoti au fomu za serikali moja kwa moja ndani ya kivinjari chako.",
+      "hubDescription": "Kata, badilisha ukubwa na umbiza picha za pasipoti na kitambulisho katika kivinjari chako.",
+      "description": "Andaa picha za pasipoti, viza, fomu za mitihani, stempu na vitambulisho moja kwa moja ndani ya kivinjari chako. Inajumuisha mipangilio 34+ (Pasipoti ya India, UPSC/SSC/NEET, PAN, Stempu na Sahihi, Pasipoti ya Marekani na Bahati Nasibu ya Green Card DV, Uingereza, Schengen, Kanada, UAE, Indonesia, Vietnam/Thailand, Uturuki, Hong Kong, Bangladesh, Pakistan, Ufilipino na zaidi) yenye kukata kwa uwiano uliofungwa, kugeuza mlalo, miongozo ya uso, karatasi za kuchapisha 4×6, metadata ya 300 DPI na ubanaji otomatiki wa ukubwa wa faili.",
+      "about": "Kirekebisha Ukubwa wa Picha ya Pasipoti na Kitambulisho hukusaidia kuandaa picha zinazokubalika kwa sekunde bila kupakia chochote kwenye seva.\n\nChagua kati ya mipangilio 34 ya nchi au nyaraka (au weka vipimo maalum), weka uso ndani ya mwongozo wa duara, rekebisha kukuza, kugeuza au kuzungusha, na hamisha faili moja ya kidijitali au karatasi ya kuchapisha ya picha nyingi ya inchi 4×6 katika vipimo kamili na 300 DPI.",
+      "features": [
+        "Uchakataji wa 100% ndani ya kivinjari bila kupakia kwenye seva",
+        "Mipangilio 34 iliyojengewa ndani inayojumuisha India (Pasipoti, OCI, PAN, UPSC/SSC/NEET, Stempu, Sahihi), Marekani (Pasipoti & DV Green Card), Uingereza, Schengen, Kanada, UAE, Indonesia, Vietnam, Hong Kong, Uturuki, Pakistan, Bangladesh, Ufilipino, Nigeria, Afrika Kusini na zaidi",
+        "Vipimo maalum katika mm, cm, inchi au pikseli vyenye mipangilio ya haraka ya DPI (72, 150, 300, 600) na KB ya juu maalum",
+        "Kisanduku shirikishi cha kukata chenye uwiano uliofungwa na mwongozo wa uso wa mviringo, kugeuza mlalo, mzunguko wa 90° na onyo la ukungu wa ubora mdogo",
+        "Kitengenezaji kilichojengewa ndani cha karatasi ya kuchapisha picha nyingi ya inchi 4×6 pamoja na upakuaji wa picha moja ya kidijitali",
+        "Mzunguko otomatiki wa ubanaji wa JPEG ili kukidhi vikomo vikali vya ukubwa wa faili",
+        "Hupachika metadata sahihi ya DPI (JFIF & pHYs) katika faili za JPG na PNG zilizohamishwa"
+      ],
+      "howTo": [
+        "Pakia picha ya uso (JPG, PNG, WebP au HEIC inayotumika na kivinjari).",
+        "Tafuta au chagua mpangilio wako wa nchi/hati, au sanidi vipimo maalum.",
+        "Weka picha yako vizuri kwa kukuza, kuzungusha au kugeuza mlalo ukitumia mwongozo wa mviringo.",
+        "Bofya Inayofuata kisha pakua faili moja ya kidijitali au karatasi ya kuchapisha ya 4×6."
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "Je, picha zangu za pasipoti hupakiwa kwenye seva yoyote?",
+          "answer": "Hapana. Kila hatua — kupakia, kukata, kubadilisha ukubwa, kupanga karatasi ya 4×6, kupachika DPI na kubana — huendeshwa ndani katika kivinjari chako. Picha zako hazitoki kamwe kwenye kifaa chako."
+        },
+        {
+          "id": "presets",
+          "question": "Ni ukubwa gani wa pasipoti, viza na fomu uliojumuishwa?",
+          "answer": "Mipangilio 34 iliyojengewa ndani imejumuishwa kwa India (Pasipoti 35×35 mm, OCI 2×2 in, PAN 25×35 mm, UPSC/SSC/NEET 35×45 mm, Stempu 20×25 mm, Sahihi 50×20 mm), Marekani (Pasipoti 2×2 in & DV Green Card 600×600 px), Uingereza, Schengen, Kanada, UAE, Singapore, Malaysia, Indonesia, Vietnam/Thailand, Ufilipino, Hong Kong, Uchina, Japani, Ujerumani, Ufaransa, Ireland, Korea Kusini, Saudi Arabia, Uturuki, Pakistan, Bangladesh, New Zealand, Brazil, Nigeria, Afrika Kusini, Kitambulisho cha Kawaida, pamoja na Ukubwa Maalum."
+        },
+        {
+          "id": "filesize",
+          "question": "Kikomo cha ukubwa wa juu wa faili hufanya kazi vipi?",
+          "answer": "Unapohamisha kama JPG, zana hurekebisha ubora wa JPEG kiotomatiki ili kuweka faili ya mwisho chini ya kikomo chako cha KB lengwa huku ikihifadhi maelezo mengi iwezekanavyo."
+        },
+        {
+          "id": "dpi",
+          "question": "Je, metadata ya 300 DPI huandikwa ndani ya faili?",
+          "answer": "Ndiyo. Faili za JPG zilizohamishwa zinajumuisha vichwa vya JFIF DPI na faili za PNG zinajumuisha sehemu ya ubora ya pHYs inayolingana na DPI uliyochagua."
+        }
+      ]
+    },
+    "pdf-merge": {
+      "name": "Unganisha PDF",
+      "shortDescription": "Unganisha hadi faili 20 za PDF kwa mpangilio unaochagua.",
+      "hubDescription": "Unganisha hadi faili 20 za PDF kwa mpangilio unaochagua.",
+      "description": "Unganisha hadi faili 20 za PDF kwa mpangilio unaochagua moja kwa moja ndani ya kivinjari chako.",
+      "features": [],
+      "howTo": [],
+      "faqs": []
+    },
+    "photo-metadata": {
+      "name": "Kionyeshi na Kiondoa Metadata ya Picha",
+      "shortDescription": "Tazama data iliyofichwa ya kamera, tarehe na eneo la GPS katika picha kisha uiondoe bila hasara ndani ya kivinjari chako.",
+      "hubDescription": "Tazama metadata iliyofichwa ya EXIF na GPS katika picha kisha uiondoe ndani ya kifaa.",
+      "description": "Kagua metadata ya kamera, mwangaza, tarehe, programu na eneo la GPS katika picha za JPEG, PNG, APNG, WebP, GIF, BMP, SVG, TIFF, AVIF, HEIC, JXL, ICO na Camera RAW ndani ya kivinjari chako kisha uondoe metadata bila kupoteza ubora.",
+      "about": "Kionyeshi na Kiondoa Metadata ya Picha hukuwezesha kukagua data iliyofichwa ya EXIF, XMP, IPTC na maoni ndani ya faili za JPEG, PNG, APNG, WebP, GIF, BMP, SVG, TIFF, AVIF, HEIC, JPEG XL, ICO na Camera RAW na kuiondoa kwa usafi bila kusimba pikseli zako upya.\n\nKila kitu huendeshwa 100% ndani ya kivinjari chako. Faili zako halisi hazipakiwi wala kubadilishwa kamwe, na upakuaji uliosafishwa huthibitishwa tena kiotomatiki.",
+      "features": [
+        "Upakiaji wa buruta-na-dondosha na faili nyingi kwa JPEG, PNG, APNG, WebP, GIF, BMP, SVG, TIFF, AVIF, HEIC, JXL, ICO na Camera RAW (DNG, CR2, CR3, NEF, ARW, RAF, ORF, RW2, PEF, SRW) hadi 100 MB kila moja",
+        "Upangaji wa metadata kwa lugha rahisi: Kamera na Kifaa, Mwangaza, Tarehe na Saa, Maelezo ya Picha, Eneo, Programu na Nyingine",
+        "Utambuzi otomatiki wa eneo la GPS wenye latitudo, longitudo, mwinuko, onyo na kiungo cha OpenStreetMap",
+        "Jedwali kamili la lebo za kiufundi linalotafutika kwa kukagua maelezo ghafi ya EXIF, XMP, IPTC na sehemu",
+        "Uondoaji wa sehemu za metadata bila hasara na bila kusimba pikseli za picha upya (pamoja na chaguo la kuhamisha JPEG safi kwa RAW)",
+        "Chagua kati ya \"Ondoa metadata yote\" au \"Ondoa eneo pekee\"",
+        "Chaguo la kuhifadhi wasifu wa rangi wa ICC na mwelekeo",
+        "Uthibitishaji otomatiki baada ya kusafisha kabla ya kutoa upakuaji wa faili moja au ZIP ya kundi"
+      ],
+      "howTo": [
+        "Buruta na dondosha picha (JPEG, PNG, WebP, GIF, SVG, TIFF, AVIF, HEIC, RAW na zaidi), au bofya Chagua faili.",
+        "Kagua muhtasari wa lugha rahisi, maonyo ya eneo, au jedwali la Lebo Zote linalotafutika.",
+        "Chagua \"Ondoa metadata yote\" au \"Ondoa eneo pekee\", na kama utahifadhi wasifu wa rangi na mwelekeo.",
+        "Bofya Ondoa Metadata ili kuthibitisha na kupakua picha yako safi au kumbukumbu ya ZIP."
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "Je, picha zangu hupakiwa kwenye seva yoyote?",
+          "answer": "Hapana. Ukaguzi wote wa metadata, uondoaji wa sehemu, uthibitishaji na ufungashaji wa ZIP hufanyika 100% ndani ya kivinjari chako. Hakuna kinachotoka kwenye kifaa chako au kuhifadhiwa baada ya kipindi chako kuisha."
+        },
+        {
+          "id": "lossless",
+          "question": "Je, kuondoa metadata kunapunguza ubora wa picha?",
+          "answer": "Hapana. Kwa chaguomsingi, sehemu, vipande, visanduku na lebo za metadata huondolewa moja kwa moja katika ngazi ya jozi bila kusimbua au kusimba upya pikseli za picha."
+        },
+        {
+          "id": "verification",
+          "question": "Nitajuaje kwamba metadata imeondoka kweli?",
+          "answer": "Baada ya kusafisha kila faili, zana husoma tena kiotomatiki faili iliyotolewa tangu mwanzo ili kuthibitisha kuwa hakuna lebo za EXIF, XMP, IPTC au GPS zilizosalia kabla ya kukuruhusu kuipakua."
+        },
+        {
+          "id": "formats",
+          "question": "Ni miundo gani ya picha na ukubwa wa faili unaotumika?",
+          "answer": "JPEG, PNG, APNG, WebP, GIF, BMP, SVG, TIFF, AVIF, HEIC/HEIF, JPEG XL (JXL), ICO/CUR na Camera RAW (DNG, CR2, CR3, NEF, ARW, RAF, ORF, RW2, PEF, SRW) hadi 100 MB kwa kila faili zinatumika."
+        }
+      ]
+    },
+    "pdf-split": {
+      "name": "Gawanya PDF",
+      "shortDescription": "Toa safu za kurasa, gawanya kila kurasa N, au hifadhi kila ukurasa kando.",
+      "hubDescription": "Toa safu za kurasa au hifadhi kurasa mojamoja za PDF kwa usafi.",
+      "description": "Toa safu za kurasa, gawanya kila kurasa N, au hifadhi kila ukurasa kando moja kwa moja ndani ya kivinjari chako.",
+      "features": [],
+      "howTo": [],
+      "faqs": []
+    },
+    "audio-trimmer": {
+      "name": "Kikata Sauti",
+      "shortDescription": "Kata klipu za sauti kwenye wimbi la sauti shirikishi na hamisha ndani ya kivinjari chako.",
+      "hubDescription": "Kata klipu za sauti kwenye wimbi la sauti shirikishi na hamisha ndani ya kifaa.",
+      "description": "Kata faili za sauti za MP3, WAV, OGG (Vorbis), M4A, AAC, FLAC, AIFF na Opus moja kwa moja katika kivinjari chako kwa vishikio vya wimbi shirikishi bila kupakia kwenye seva.",
+      "about": "Kikata Sauti hukuwezesha kupakia wimbo wa sauti, kukagua wimbi lake, kuburuta vishikio vya mwanzo na mwisho kwa usahihi wa milisekunde, kusikiliza uteuzi wako na kuhamisha kwa usafi.\n\nUsimbuaji, ukataji na usimbaji wote huendeshwa 100% ndani kwa FFmpeg WebAssembly.",
+      "features": [
+        "Upakiaji wa buruta-na-dondosha na kichagua faili kwa MP3, WAV, OGG, M4A, AAC, FLAC, AIFF na Opus hadi 100 MB",
+        "Onyesho shirikishi la wimbi la sauti linalowezeshwa na wavesurfer.js",
+        "Vishikio vya kukata vya mwanzo na mwisho vinavyobururwa vilivyooanishwa na ingizo la muda wa mm:ss.ms",
+        "Uchezaji wa hakiki wa eneo lililochaguliwa unaosimama barabara kwenye kishikio cha mwisho",
+        "Uchakataji wa 100% upande wa mteja kupitia ffmpeg.wasm bila kupakia kwenye seva"
+      ],
+      "howTo": [
+        "Chagua Kata klipu kwenye ukurasa wa mwanzo.",
+        "Dondosha faili ya sauti au chagua moja kutoka kifaa chako.",
+        "Buruta vishikio vya mwanzo na mwisho kwenye wimbi au weka muda kamili wa mm:ss.ms.",
+        "Bofya Kata & Hamisha na pakua klipu yako iliyokatwa (<original>_trimmed.<ext>)."
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "Je, sauti yangu hupakiwa kwenye seva?",
+          "answer": "Hapana. Ukataji na usimbaji huendeshwa moja kwa moja katika kivinjari chako kwa kutumia FFmpeg WebAssembly."
+        },
+        {
+          "id": "formats",
+          "question": "Ni miundo gani ya kuingiza na kutoa inayotumika?",
+          "answer": "MP3, WAV, OGG (Vorbis), M4A, AAC, FLAC, AIFF na Opus hadi 100 MB."
+        }
+      ]
+    },
+    "pdf-compress": {
+      "name": "Bana PDF",
+      "shortDescription": "Chagua kiwango cha kubana na uone ukubwa kabla na baada.",
+      "hubDescription": "Punguza ukubwa wa faili ya PDF kwa usafi pamoja na ulinganisho wa kabla na baada.",
+      "description": "Chagua kiwango cha kubana na uone ukubwa kabla na baada moja kwa moja ndani ya kivinjari chako.",
+      "features": [],
+      "howTo": [],
+      "faqs": []
+    },
+    "audio-converter": {
+      "name": "Kigeuzi cha Sauti",
+      "shortDescription": "Geuza sauti kati ya MP3, OGG (Vorbis), Opus, M4A, WAV, FLAC na AIFF kwa faragha ndani ya kivinjari chako.",
+      "hubDescription": "Geuza sauti kati ya MP3, OGG, Opus, M4A, WAV, FLAC na AIFF.",
+      "description": "Geuza faili za sauti za MP3, WAV, OGG (Vorbis), Opus, M4A, AAC, FLAC na AIFF moja kwa moja katika kivinjari chako bila kupakia kwenye seva.",
+      "about": "Kigeuzi cha Sauti hubadilisha faili za sauti kati ya miundo maarufu yenye hasara na isiyo na hasara moja kwa moja ndani ya kivinjari chako.\n\nChagua viwango vya biti 128, 192 au 320 kbps kwa MP3, OGG (Vorbis), Opus na M4A (AAC), au sanidi kina cha 16-bit/24-bit na viwango vya sampuli 44.1/48 kHz kwa WAV, FLAC, AIFF na M4A (ALAC). Uchakataji wote huendeshwa ndani kupitia FFmpeg WebAssembly.",
+      "features": [
+        "Upakiaji wa buruta-na-dondosha na kichagua faili kwa MP3, WAV, OGG, M4A, AAC, FLAC, AIFF na Opus hadi 100 MB",
+        "Uhamishaji wenye hasara kwenda MP3, OGG (Vorbis), Opus na M4A (AAC) wenye chaguo za 128 / 192 / 320 kbps",
+        "Uhamishaji usio na hasara kwenda WAV, FLAC, AIFF na M4A (ALAC) wenye chaguo za 16/24-bit na 44.1/48 kHz",
+        "Uchakataji wa 100% upande wa mteja kupitia ffmpeg.wasm bila kupakia kwenye seva"
+      ],
+      "howTo": [
+        "Chagua Sauti kwenye ukurasa wa mwanzo.",
+        "Pakia faili ya sauti (hadi 100 MB).",
+        "Chagua umbizo lengwa la tokeo na mipangilio ya ubora, kisha bofya Geuza.",
+        "Pakua faili yako iliyogeuzwa (<original>_converted.<ext>)."
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "Je, sauti yangu hupakiwa kwenye seva?",
+          "answer": "Hapana. Ugeuzaji wa sauti huendeshwa 100% ndani katika kivinjari chako kwa kutumia FFmpeg WebAssembly."
+        },
+        {
+          "id": "formats",
+          "question": "Ni miundo gani ya tokeo inayotumika?",
+          "answer": "MP3, OGG (Vorbis), Opus, M4A (AAC), WAV, FLAC, AIFF na M4A (ALAC)."
+        }
+      ]
+    },
+    "color-studio/color-picker": {
+      "name": "Kichagua Rangi",
+      "shortDescription": "Chagua rangi na urekebishe mwangaza na uwazi wake.",
+      "hubDescription": "Chagua rangi na urekebishe mwangaza na uwazi wake."
+    },
+    "color-studio/image-extractor": {
+      "name": "Kitoa Rangi cha Picha",
+      "shortDescription": "Pakia picha ili kutoa rangi zake kuu.",
+      "hubDescription": "Pakia picha ili kutoa rangi zake kuu."
+    },
+    "color-studio/gradient-generator": {
+      "name": "Kitengenezaji Mteremko",
+      "shortDescription": "Unda miteremko ya CSS ya mstari, duara na koni.",
+      "hubDescription": "Unda miteremko ya CSS ya mstari, duara na koni."
+    },
+    "color-studio/contrast-checker": {
+      "name": "Kikagua Utofautishaji",
+      "shortDescription": "Kagua utofautishaji wa rangi na tathmini utiifu wa ufikivu wa WCAG.",
+      "hubDescription": "Kagua utofautishaji wa rangi na tathmini utiifu wa ufikivu wa WCAG."
+    },
+    "color-studio/palette-generator": {
+      "name": "Kitengenezaji Paleti",
+      "shortDescription": "Tengeneza paleti za rangi kwa kutumia sheria za uwiano wa gurudumu la rangi.",
+      "hubDescription": "Tengeneza paleti za rangi kwa kutumia sheria za uwiano wa gurudumu la rangi."
+    },
+    "color-studio/vision-simulator": {
+      "name": "Kiigaji cha Uoni",
+      "shortDescription": "Iga upungufu wa uoni wa rangi kwenye picha na paleti.",
+      "hubDescription": "Iga upungufu wa uoni wa rangi kwenye picha na paleti."
+    },
+    "device-studio/webcam": {
+      "name": "Jaribio la Kamera ya Wavuti",
+      "shortDescription": "Kagua video ya kamera yako, ubora na mwanga.",
+      "hubDescription": "Kagua video ya kamera yako, ubora na mwanga."
+    },
+    "device-studio/microphone": {
+      "name": "Jaribio la Maikrofoni",
+      "shortDescription": "Jaribu kiwango cha sauti inayoingia ya maikrofoni na uwazi wa sauti.",
+      "hubDescription": "Jaribu kiwango cha sauti inayoingia ya maikrofoni na uwazi wa sauti."
+    },
+    "device-studio/speaker": {
+      "name": "Spika na Sauti",
+      "shortDescription": "Jaribu sauti ya stereo ya kushoto na kulia pamoja na sauti.",
+      "hubDescription": "Jaribu sauti ya stereo ya kushoto na kulia pamoja na sauti."
+    },
+    "device-studio/speed": {
+      "name": "Kasi ya Intaneti",
+      "shortDescription": "Pima kasi yako ya upakuaji, kasi ya upakiaji na ping.",
+      "hubDescription": "Pima kasi yako ya upakuaji, kasi ya upakiaji na ping."
+    },
+    "device-studio/ip": {
+      "name": "Uchunguzi wa IP ya Umma",
+      "shortDescription": "Pata anwani yako ya IP ya umma, mtoa huduma na eneo.",
+      "hubDescription": "Pata anwani yako ya IP ya umma, mtoa huduma na eneo."
+    },
+    "device-studio/screen": {
+      "name": "Kushiriki Skrini",
+      "shortDescription": "Jaribu kushiriki skrini yako, dirisha au kichupo cha kivinjari.",
+      "hubDescription": "Jaribu kushiriki skrini yako, dirisha au kichupo cha kivinjari."
+    },
+    "url-shortener/links": {
+      "name": "Viungo Vyangu",
+      "shortDescription": "Tazama na udhibiti URL zako zilizofupishwa.",
+      "hubDescription": "Tazama na udhibiti URL zako zilizofupishwa."
+    }
+  },
+  "suggestions": {
+    "heading": "Suggested next step",
+    "regionAria": "Suggested next steps",
+    "hideAction": "Hide suggestions",
+    "dismissAria": "Dismiss {{name}} suggestion",
+    "whyThis": "Why this?",
+    "notUseful": "Not useful",
+    "dontSuggestAgain": "Don't suggest again",
+    "debugTitle": "Score breakdown (dev)",
+    "interests": {
+      "documents": "Documents",
+      "images": "Images",
+      "audio": "Audio",
+      "links": "Links & Sharing",
+      "data": "Data & Formats"
+    },
+    "reasons": {
+      "largePdfCompressWithSize": "File is {{sizeMb}} MB. Compress it?",
+      "largePdfCompress": "File is large. Compress PDF?",
+      "manyPagesSplit": "{{pages}} pages. Extract or split pages?",
+      "compressPdf": "Reduce PDF size for sharing?",
+      "splitPdf": "Extract specific pages?",
+      "largeImageCompressWithSize": "Image is {{sizeMb}} MB. Compress it?",
+      "largeImageCompress": "Image is still large. Compress it?",
+      "compressImage": "Optimize file size?",
+      "stripMetadata": "Remove EXIF & GPS data?",
+      "sendToClipboard": "Send across devices with a code",
+      "makeQr": "Turn into a scannable QR code",
+      "shortenLink": "Create a short shareable link",
+      "audioTrim": "Trim clip start or end?",
+      "audioConvert": "Convert to another audio format?",
+      "shareOutput": "Share via Online Clipboard",
+      "compatibleNextStep": "Open compatible next tool"
+    },
+    "why": {
+      "contextMatch": "Recommended because this tool accepts your output and fits this file context.",
+      "coldStartCapability": "Recommended because this tool accepts the output you just created.",
+      "contextSignal": "Suggested from your output size or structure and compatible input type.",
+      "frequentPair": "Suggested because you often use this tool next after this step.",
+      "matchesInterests": "Suggested because it accepts your output and matches your selected interests.",
+      "recentUsage": "Suggested because it accepts your output and you used it recently.",
+      "capabilityMatch": "Suggested because it accepts the output type you just generated."
+    }
+  }
+}

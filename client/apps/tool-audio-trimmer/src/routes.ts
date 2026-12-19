@@ -26,6 +26,13 @@ export const AUDIO_TRIMMER_SCREEN_ROUTES: Routes = [
       ),
     title: 'Audio Trimmer — Output | Acklet',
   },
+  {
+    path: ':operationSlug',
+    loadComponent: () =>
+      import('./pages/audio-trimmer-landing.component').then(
+        (m) => m.AudioTrimmerLandingComponent
+      ),
+  },
 ];
 
 /**

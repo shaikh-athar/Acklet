@@ -1,0 +1,2488 @@
+{
+  "shell": {
+    "nav": {
+      "tool": "Εργαλείο",
+      "about": "Σχετικά",
+      "howToUse": "Χρήση",
+      "faq": "Συχνές ερωτήσεις",
+      "related": "Σχετικά εργαλεία",
+      "signIn": "Σύνδεση",
+      "menu": "Μενού",
+      "toolsSuffix": "Εργαλεία"
+    },
+    "drawer": {
+      "saveTool": "Αποθήκευση",
+      "saved": "Αποθηκεύτηκε",
+      "savedOnDevice": "Αποθηκευμένα σε αυτή τη συσκευή",
+      "manage": "Διαχείριση ({{count}})",
+      "savedToolsTitle": "Αποθηκευμένα εργαλεία",
+      "savedToolsDesc": "Αγαπημένα εργαλεία σε αυτή τη συσκευή",
+      "shareTitle": "Κοινοποίηση",
+      "shareDesc": "Αντιγραφή συνδέσμου, QR ή κοινοποίηση",
+      "languagesTitle": "Γλώσσες",
+      "languagesDesc": "Αλλαγή γλώσσας διεπαφής",
+      "feedbackTitle": "Σχόλια",
+      "feedbackDescTool": "Γρήγορη αξιολόγηση βήμα προς βήμα",
+      "feedbackDescApp": "Γρήγορα σχόλια για το Acklet",
+      "getHelpTitle": "Βοήθεια",
+      "getHelpDesc": "Συντομεύσεις, απόρρητο & υποστήριξη",
+      "allToolsTitle": "Όλα τα εργαλεία",
+      "allToolsDesc": "Περιήγηση σε όλο τον κατάλογο Acklet",
+      "openCue": "Άνοιγμα",
+      "back": "Πίσω",
+      "active": "Ενεργή",
+      "quickJump": "Γρήγορη μετάβαση",
+      "moreTools": "Περισσότερα εργαλεία",
+      "openPortal": "Άνοιγμα του Acklet",
+      "savedEmptyTitle": "Δεν υπάρχουν αποθηκευμένα εργαλεία",
+      "savedEmptyCopy": "Προσθέστε εργαλεία στα αγαπημένα για γρήγορη πρόσβαση.",
+      "savedToggleRemove": "Αφαίρεση από τα αποθηκευμένα",
+      "savedToggleAdd": "Αποθήκευση τρέχοντος εργαλείου",
+      "shortcutClose": "Κλείσιμο μενού",
+      "ackletToolsFallback": "Εργαλεία Acklet"
+    },
+    "share": {
+      "title": "Κοινοποίηση εργαλείου",
+      "subtitle": "Αντιγράψτε τον σύνδεσμο, μοιραστείτε από τη συσκευή ή σαρώστε το QR.",
+      "currentLinkLabel": "Σύνδεσμος τρέχουσας σελίδας",
+      "copyLink": "Αντιγραφή συνδέσμου",
+      "copiedConfirm": "Αντιγράφηκε!",
+      "nativeShare": "Κοινοποίηση μέσω συσκευής",
+      "qrTitle": "Σάρωση κωδικού QR",
+      "qrSubtitle": "Ανοίξτε τον σύνδεσμο στο κινητό ή το tablet σας.",
+      "qrGenerating": "Δημιουργία QR...",
+      "copiedShort": "Αντιγράφηκε"
+    },
+    "helpful": {
+      "prompt": "Ήταν χρήσιμο αυτό το εργαλείο;",
+      "yes": "Ναι",
+      "no": "Όχι",
+      "thanks": "Ευχαριστούμε για τα σχόλια",
+      "tellUsMore": "Πείτε μας περισσότερα",
+      "yesAria": "Ναι, ήταν χρήσιμο",
+      "noAria": "Όχι, δεν ήταν χρήσιμο"
+    },
+    "toast": {
+      "prompt": "Λειτούργησε σωστά;",
+      "yes": "Ναι",
+      "no": "Όχι",
+      "thanks": "Ευχαριστούμε για τα σχόλια",
+      "yesAria": "Ναι, λειτούργησε σωστά",
+      "noAria": "Όχι, υπήρξε πρόβλημα",
+      "dismissAria": "Απόρριψη αιτήματος",
+      "closeAria": "Κλείσιμο ειδοποίησης"
+    },
+    "errorReport": {
+      "label": "Αναφορά προβλήματος"
+    },
+    "feedback": {
+      "toolFeedbackSubtitle": "Σχόλια εργαλείου",
+      "platformFeedbackSubtitle": "Σχόλια πλατφόρμας",
+      "stepProgress": "Ερώτηση {{current}} από περίπου {{total}}",
+      "reviewProgress": "Έλεγχος & αποστολή",
+      "back": "Πίσω",
+      "continue": "Συνέχεια",
+      "skip": "Παράλειψη",
+      "submit": "Αποστολή σχολίων",
+      "submitting": "Αποστολή...",
+      "retry": "Δοκιμή ξανά",
+      "cancel": "Ακύρωση",
+      "close": "Κλείσιμο",
+      "edit": "Επεξεργασία",
+      "startFresh": "Εκκίνηση από την αρχή",
+      "resumedNote": "Συνέχιση από τις αποθηκευμένες απαντήσεις.",
+      "anonymousNote": "Τα σχόλιά σας είναι ανώνυμα εκτός αν προσθέσετε email.",
+      "privacyNotice": "Αποθηκεύουμε το μήνυμά σας για βελτίωση του Acklet. Μην περιλαμβάνετε προσωπικά δεδομένα.",
+      "emailLabel": "Email (προαιρετικό)",
+      "emailPlaceholder": "you@example.com",
+      "emailHelper": "Μόνο εάν επιθυμείτε απάντηση.",
+      "charsCount": "{{count}} / {{max}}",
+      "q_rating": "Πώς θα αξιολογούσατε την εμπειρία σας;",
+      "q_ratingHint": "Επιλέξτε αστέρι για συνέχεια ή παραλείψτε.",
+      "q_wrong": "Τι πήγε στραβά;",
+      "q_liked": "Τι σας άρεσε περισσότερο;",
+      "q_topic": "Τι είδους σχόλιο θέλετε να μοιραστείτε;",
+      "q_bug_action": "Τι κάνατε όταν συνέβη;",
+      "q_bug_actionPlaceholder": "Π.χ. ανανέωση εισερχομένων ή αντιγραφή κωδικού...",
+      "q_bug_env": "Ποιο πρόγραμμα περιήγησης ή συσκευή;",
+      "q_feature_idea": "Ποια λειτουργία θα σας βοηθούσε;",
+      "q_feature_ideaPlaceholder": "Περιγράψτε τι θα θέλατε να κάνει το εργαλείο...",
+      "q_details": "Θέλετε να προσθέσετε κάτι άλλο; (Προαιρετικό)",
+      "q_detailsPlaceholderTool": "Τι προσπαθούσατε να κάνετε;",
+      "q_detailsPlaceholderApp": "Πείτε μας τη γνώμη σας για το Acklet.",
+      "q_evidence": "Έχετε στιγμιότυπο οθόνης ή αρχείο; (Προαιρετικό)",
+      "chooseFile": "Επιλογή αρχείου",
+      "uploadFile": "Μεταφόρτωση συνημμένου",
+      "uploadingFile": "Μεταφόρτωση...",
+      "evidenceUploaded": "Μεταφορτώθηκε και είναι έτοιμο για αποστολή.",
+      "evidencePending": "Επιλέχθηκε τοπικά — πατήστε Μεταφόρτωση ή Παράλειψη.",
+      "removeFile": "Αφαίρεση αρχείου",
+      "evidenceInvalidType": "Μη υποστηριζόμενη μορφή. Επιλέξτε PNG, JPG, WEBP ή PDF.",
+      "evidenceTooLarge": "Πολύ μεγάλο αρχείο. Μέγιστο όριο 5 MB.",
+      "evidenceUploadFailed": "Αποτυχία μεταφόρτωσης. Δοκιμάστε ξανά ή παραλείψτε.",
+      "q_email": "Θέλετε απάντηση; (Προαιρετικό)",
+      "q_review": "Ελέγξτε τις απαντήσεις σας",
+      "q_reviewEmpty": "Δεν προστέθηκαν λεπτομέρειες — μπορείτε να επιστρέψετε ή να στείλετε.",
+      "thankYouTitle": "Ευχαριστούμε!",
+      "thankYouBody": "Τα σχόλιά σας εστάλησαν.",
+      "summaryRating": "Βαθμολογία",
+      "summaryFocus": "Θέμα",
+      "summaryQuestionsAnswered": "Απαντήσεις",
+      "summaryEvidence": "Συνημμένο",
+      "yesValue": "Ναι",
+      "noValue": "Κανένα",
+      "starsLabel": "{{count}} από 5 αστέρια",
+      "microRatingHigh": "Χαιρόμαστε που σας εξυπηρετεί καλά.",
+      "microRatingLow": "Ευχαριστούμε για την ενημέρωση — ας εντοπίσουμε το πρόβλημα.",
+      "microRatingMid": "Εντάξει — μια σύντομη λεπτομέρεια βοηθά πολύ.",
+      "microWrong": "Ευχαριστούμε — βοηθά στην ιεράρχηση των διορθώσεων.",
+      "microLiked": "Ευχαριστούμε! Απομένουν 1-2 σύντομα βήματα.",
+      "microSaved": "Αποθηκεύτηκε. Σχεδόν έτοιμο.",
+      "validationRatingOrSkip": "Επιλέξτε βαθμολογία ή Παράλειψη.",
+      "validationChoice": "Επιλέξτε μια απάντηση ή Παράλειψη.",
+      "validationEmail": "Εισαγάγετε έγκυρο email ή αφήστε κενό.",
+      "submitFailed": "Αποτυχία αποστολής. Οι απαντήσεις παραμένουν αποθηκευμένες.",
+      "rateLimited": "Στείλατε πολλά σχόλια πρόσφατα. Δοκιμάστε αργότερα.",
+      "opt_slow": "Αργό",
+      "opt_confusing": "Μπερδεμένο",
+      "opt_bug": "Σφάλμα (Bug)",
+      "opt_missingFeature": "Λείπει λειτουργία",
+      "opt_other": "Άλλο",
+      "opt_fastSimple": "Γρήγορο & απλό",
+      "opt_cleanDesign": "Καθαρός σχεδιασμός",
+      "opt_accurate": "Ακριβή αποτελέσματα",
+      "opt_privacyFirst": "Εστίαση στο απόρρητο",
+      "opt_worksWell": "Λειτουργεί καλά",
+      "opt_bugOrError": "Σφάλμα ή πρόβλημα",
+      "opt_featureRequest": "Αίτημα λειτουργίας",
+      "opt_unclear": "Ασαφείς οδηγίες",
+      "opt_somethingWorksWell": "Κάτι λειτουργεί καλά",
+      "opt_somethingNotWorking": "Κάτι δεν λειτουργεί",
+      "opt_suggestionAcklet": "Πρόταση για το Acklet",
+      "env_chromeDesktop": "Chrome (Υπολογιστής)",
+      "env_safari": "Safari (Mac / iPhone)",
+      "env_firefox": "Firefox",
+      "env_mobileAndroid": "Πρόγραμμα Android",
+      "env_other": "Άλλο πρόγραμμα / συσκευή"
+    },
+    "topbar": {
+      "hubLabel": "Κέντρο εργαλείων Acklet",
+      "sectionsAria": "Ενότητες εργαλείου",
+      "parentToolAria": "Κύριο εργαλείο: {{name}}",
+      "subToolAria": "Τρέχον υποεργαλείο: {{name}}",
+      "signInTitle": "Συνδεθείτε ή εγγραφείτε στο Acklet",
+      "getStarted": "Ξεκινήστε"
+    },
+    "theme": {
+      "switchToLight": "Εναλλαγή σε ανοιχτό θέμα",
+      "switchToDark": "Εναλλαγή σε σκούρο θέμα",
+      "toggleTitle": "Εναλλαγή θέματος"
+    },
+    "profile": {
+      "accountMenuAria": "Μενού λογαριασμού για {{name}}",
+      "profileInfo": "Πληροφορίες προφίλ",
+      "savedTools": "Αποθηκευμένα εργαλεία",
+      "signOut": "Αποσύνδεση",
+      "signingOut": "Αποσύνδεση…",
+      "closeProfileAria": "Κλείσιμο πληροφοριών προφίλ",
+      "dismissNoticeAria": "Απόρριψη ειδοποίησης σύνδεσης",
+      "nameLabel": "Όνομα",
+      "emailLabel": "Email",
+      "providerLabel": "Πάροχος σύνδεσης",
+      "createdLabel": "Δημιουργία λογαριασμού",
+      "closeBtn": "Κλείσιμο",
+      "accountFallback": "Λογαριασμός"
+    },
+    "categories": {
+      "all": "Όλα",
+      "design": "Σχεδιασμός",
+      "developer": "Προγραμματιστής",
+      "diagnostics": "Διαγνωστικά",
+      "favorites": "Αγαπημένα",
+      "recent": "Πρόσφατα",
+      "security": "Ασφάλεια",
+      "studios": "Στούντιο",
+      "utilities": "Βοηθήματα",
+      "documents": "Έγγραφα",
+      "converters": "Μετατροπείς",
+      "formatters": "Μορφοποιητές",
+      "media": "Πολυμέσα",
+      "images": "Εικόνες",
+      "linksWeb": "Σύνδεσμοι/Ιστός",
+      "actions": "Ενέργειες",
+      "navigation": "Πλοήγηση",
+      "operations": "Λειτουργίες"
+    },
+    "hub": {
+      "chooseMatchingTask": "Επιλέξτε αντίστοιχη εργασία:",
+      "clearSearch": "Εκκαθάριση αναζήτησης",
+      "directTask": "Άμεση εργασία:",
+      "emptyCategoryDesc": "Δεν υπάρχουν διαθέσιμα εργαλεία σε αυτήν την κατηγορία.",
+      "emptyFavDesc": "Πατήστε το αστέρι σε οποιοδήποτε εργαλείο για να το αποθηκεύσετε εδώ για γρήγορη πρόσβαση.",
+      "emptyFavTitle": "Δεν υπάρχουν αγαπημένα ακόμη",
+      "emptyRecentDesc": "Τα εργαλεία που ανοίγετε θα εμφανίζονται εδώ.",
+      "emptyRecentTitle": "Δεν υπάρχουν πρόσφατα εργαλεία",
+      "emptySearchQueryDesc": "Κανένα εργαλείο δεν ταιριάζει με το \"{{query}}\". Δοκιμάστε άλλη λέξη-κλειδί.",
+      "emptySearchTitle": "Δεν βρέθηκαν εργαλεία",
+      "filterToolsAria": "Φιλτράρισμα εργαλείων",
+      "heading": "Εργαλεία",
+      "matchingOperationsAria": "Αντίστοιχες λειτουργίες",
+      "removeFavoriteAria": "Αφαίρεση {{name}} από τα αγαπημένα",
+      "searchAria": "Αναζήτηση εργαλείων και λειτουργιών",
+      "searchPlaceholder": "Αναζήτηση εργαλείων",
+      "subheading": "Απλά, ιδιωτικά εργαλεία για καθημερινή εργασία. Χωρίς εγγραφή.",
+      "toggleFavoriteTitle": "Εναλλαγή αγαπημένου",
+      "openTool": "Άνοιγμα εργαλείου →",
+      "addFavoriteAria": "Προσθήκη {{name}} στα αγαπημένα",
+      "toolCountWord_one": "εργαλείο",
+      "toolCountWord_other": "εργαλεία"
+    },
+    "a11y": {
+      "skipToContent": "Μετάβαση στο περιεχόμενο",
+      "edgeHintPrefix": "Τοποθετήστε τον δείκτη στην άκρη ή πατήστε",
+      "edgeHintSuffix": "για εργαλεία",
+      "dismissHint": "Απόρριψη υπόδειξης",
+      "goToTool": "Μετάβαση στο {{name}}"
+    },
+    "toolHeader": {
+      "aboutAria": "Σχετικά με αυτό το εργαλείο",
+      "actionsAria": "Ενέργειες εργαλείου",
+      "copyLinkAria": "Αντιγραφή συνδέσμου εργαλείου",
+      "linkCopiedAria": "Ο σύνδεσμος αντιγράφηκε στο πρόχειρο",
+      "savedFavTitle": "Αποθηκεύτηκε στα Αγαπημένα",
+      "saveFavTitle": "Αποθήκευση εργαλείου στα αγαπημένα",
+      "shareTitle": "Κοινοποίηση εργαλείου"
+    },
+    "aboutCard": {
+      "readMore": "Διαβάστε περισσότερα",
+      "readMoreAria": "Διαβάστε την πλήρη τεκμηρίωση και τις συχνές ερωτήσεις"
+    },
+    "details": {
+      "aria": "Προδιαγραφές και λεπτομέρειες εργαλείου",
+      "title": "Λεπτομέρειες",
+      "category": "Κατηγορία",
+      "price": "Τιμή",
+      "free": "Δωρεάν",
+      "platform": "Πλατφόρμα",
+      "webBrowser": "Πρόγραμμα περιήγησης",
+      "signUp": "Εγγραφή",
+      "notRequired": "Δεν απαιτείται"
+    },
+    "footer": {
+      "animatedIconsBy": "Κινούμενα εικονίδια από",
+      "by": "από",
+      "iconsBy": "Εικονίδια από",
+      "privacy": "Απόρρητο",
+      "terms": "Όροι",
+      "contact": "Επικοινωνία",
+      "feedback": "Σχόλια"
+    },
+    "sidebar": {
+      "browseAllTools": "Περιήγηση σε όλα τα εργαλεία",
+      "categoriesHeading": "Κατηγορίες",
+      "directoryAria": "Κατάλογος πλοήγησης εργαλείων",
+      "filterPlaceholder": "Αναζήτηση εργαλείων...",
+      "helpTooltip": "Βοήθεια & Υποστήριξη",
+      "mobileMenuAria": "Μενού πλοήγησης",
+      "searchTools": "Αναζήτηση εργαλείων",
+      "toolsNavAria": "Πλοήγηση εργαλείων",
+      "viewAll": "Προβολή όλων",
+      "toolsFound_one": "Βρέθηκε {{count}} εργαλείο",
+      "toolsFound_other": "Βρέθηκαν {{count}} εργαλεία"
+    },
+    "settings": {
+      "title": "Ρυθμίσεις",
+      "closeAria": "Κλείσιμο ρυθμίσεων",
+      "done": "Τέλος",
+      "themeLabel": "Θέμα",
+      "themeLight": "Φωτεινό",
+      "themeDark": "Σκούρο",
+      "themeSystem": "Σύστημα",
+      "reduceMotion": "Μείωση κίνησης",
+      "reduceTransparency": "Μείωση διαφάνειας",
+      "smartSuggestions": "Smart next-step suggestions",
+      "suggestionInterests": "Workflow interests",
+      "suggestionSignalsLabel": "Stored signals (on this device)",
+      "suggestionSignalsSummary": "{{completions}} runs · {{transitions}} transitions · {{blocked}} hidden · {{chain}} in session",
+      "clearSuggestionData": "Clear my suggestion data",
+      "suggestionDataCleared": "Cleared"
+    },
+    "navbar": {
+      "exploreMore": "Εξερεύνηση περισσότερων",
+      "exploreMoreAria": "Εξερεύνηση περισσότερων εργαλείων",
+      "exploreToolsTitle": "Εξερεύνηση όλων των εργαλείων",
+      "openDrawerAria": "Άνοιγμα συρταριού πλοήγησης εργαλείων",
+      "optionsAria": "Επιλογές εργαλείου (Κοινοποίηση, Θέμα, Αρχική)",
+      "shareTool": "Κοινοποίηση εργαλείου"
+    },
+    "exploreDrawer": {
+      "title": "Εξερεύνηση όλων των εργαλείων",
+      "closeAria": "Κλείσιμο συρταριού εξερεύνησης",
+      "searchPlaceholder": "Αναζήτηση εργαλείων κατά όνομα, κατηγορία, λειτουργία...",
+      "currentBadge": "Τρέχον",
+      "emptyResults": "Δεν βρέθηκαν αντίστοιχα εργαλεία για \"{{query}}\"",
+      "viewAllOnHub": "Προβολή όλων των εργαλείων στο Κέντρο →"
+    },
+    "commandPalette": {
+      "ariaLabel": "Παλέτα εντολών",
+      "placeholder": "Αναζήτηση εργαλείων, βοηθημάτων και ενεργειών...",
+      "searchAria": "Αναζήτηση εργαλείων και ενεργειών",
+      "emptyResults": "Δεν βρέθηκαν εργαλεία ή ενέργειες για \"{{query}}\"",
+      "shortcutNavigate": "Πλοήγηση",
+      "shortcutSelect": "Επιλογή",
+      "actionThemeTitle": "Εναλλαγή θέματος",
+      "actionThemeDesc": "Εναλλαγή μεταξύ φωτεινής και σκούρας λειτουργίας",
+      "actionSidebarTitle": "Εναλλαγή πλευρικής γραμμής",
+      "actionSidebarDesc": "Ανάπτυξη ή σύμπτυξη της πλευρικής γραμμής καταλόγου εργαλείων",
+      "navHubTitle": "Μετάβαση στο Κέντρο Εργαλείων",
+      "navHubDesc": "Περιήγηση σε όλα τα διαθέσιμα εργαλεία και πρόσθετα",
+      "navPortalTitle": "Επιστροφή στην πύλη Acklet",
+      "navPortalDesc": "Άνοιγμα της κύριας πύλης Acklet σε νέα καρτέλα",
+      "resultsCount_one": "{{count}} αποτέλεσμα",
+      "resultsCount_other": "{{count}} αποτελέσματα"
+    },
+    "workspace": {
+      "defaultTitle": "Αρχεία προς επεξεργασία",
+      "configAria": "Διαμόρφωση εργαλείου",
+      "filesQueueAria": "Ουρά αρχείων",
+      "addFiles": "Προσθήκη αρχείων",
+      "addMoreTitle": "Προσθήκη περισσότερων αρχείων στη δέσμη",
+      "clear": "Εκκαθάριση",
+      "clearAllTitle": "Εκκαθάριση όλων των αρχείων",
+      "more": "Περισσότερα",
+      "moreActions": "Περισσότερες ενέργειες",
+      "selectAll": "Επιλογή όλων",
+      "resetAll": "Επαναφορά όλων"
+    },
+    "fileCard": {
+      "clickToRename": "Κάντε κλικ για μετονομασία αρχείου",
+      "failed": "Απέτυχε",
+      "options": "Επιλογές",
+      "previewTitle": "Προεπισκόπηση {{name}}",
+      "removeFile": "Αφαίρεση αρχείου",
+      "renameFile": "Μετονομασία αρχείου",
+      "retry": "Επανάληψη",
+      "save": "Αποθήκευση"
+    },
+    "dropzone": {
+      "dropFilesAria": "Απόθεση αρχείων",
+      "landHere": "Αποθέστε εδώ...",
+      "moreUploadOptions": "Περισσότερες επιλογές μεταφόρτωσης",
+      "moreSources": "Περισσότερες πηγές",
+      "fileSourceOptions": "Επιλογές πηγής αρχείων",
+      "comingSoon": "Σύντομα",
+      "privacyBadge": "Τα αρχεία υποβάλλονται σε επεξεργασία στο πρόγραμμα περιήγησής σας",
+      "selectFiles": "Επιλογή αρχείων",
+      "dropPdfsOverlay": "Αποθέστε αρχεία PDF εδώ",
+      "popularConversions": "ΔΗΜΟΦΙΛΕΙΣ ΜΕΤΑΤΡΟΠΕΣ",
+      "popularOptionsAria": "Δημοφιλείς επιλογές",
+      "thisDevice": "Αυτή η συσκευή",
+      "uploadFromDeviceAria": "Μεταφόρτωση από αυτήν τη συσκευή",
+      "chooseFromDevice": "Επιλογή αρχείων από αυτήν τη συσκευή",
+      "clipboard": "Πρόχειρο",
+      "importFromClipboard": "Εισαγωγή από πρόχειρο",
+      "importClipboardTooltip": "Εισαγωγή από το Πρόχειρο Acklet ή το πρόχειρο συσκευής",
+      "dropPdfHeading": "Αποθέστε PDF εδώ",
+      "deviceSubtext": "Ή επιλέξτε ένα αρχείο από τη συσκευή σας",
+      "selectPdf": "Επιλογή PDF",
+      "dropPdfAria": "Αποθέστε αρχεία PDF εδώ ή πατήστε Enter για περιήγηση"
+    },
+    "cloud": {
+      "dropbox": "Dropbox",
+      "googleDrive": "Google Drive",
+      "microsoftOneDrive": "Microsoft OneDrive",
+      "oneDrive": "OneDrive",
+      "addFromDropboxAria": "Προσθήκη από Dropbox",
+      "addFromGoogleDriveAria": "Προσθήκη από Google Drive",
+      "addFromOneDriveAria": "Προσθήκη από Microsoft OneDrive",
+      "importFromDropbox": "Εισαγωγή αρχείων από Dropbox",
+      "importFromGoogleDrive": "Εισαγωγή αρχείων από Google Drive",
+      "importFromOneDrive": "Εισαγωγή αρχείων από Microsoft OneDrive",
+      "importFromProvider": "Εισαγωγή από {{provider}}",
+      "saveToProvider": "Αποθήκευση στο {{provider}}",
+      "exportDestination": "Προορισμός εξαγωγής",
+      "selectFiles": "Επιλογή αρχείων",
+      "closePickerAria": "Κλείσιμο επιλογέα {{provider}}",
+      "tryAgain": "Δοκιμάστε ξανά",
+      "oneDriveSetupTitle": "Απαιτείται ρύθμιση Microsoft OneDrive",
+      "oneDriveSetupCopy": "Η ενοποίηση του OneDrive είναι απομονωμένη και παραμένει απενεργοποιημένη έως ότου ρυθμιστούν τα ONEDRIVE_CLIENT_ID και ONEDRIVE_CLIENT_SECRET στον διακομιστή.",
+      "connectDropboxTitle": "Σύνδεση Dropbox",
+      "connectDropboxCopy": "Συνδεθείτε με τον λογαριασμό σας Dropbox για να εισάγετε αρχεία ή να αποθηκεύετε εξαγωγές απευθείας.",
+      "dropboxSetupRequired": "Απαιτείται ρύθμιση Dropbox",
+      "connectOneDriveTitle": "Σύνδεση Microsoft OneDrive",
+      "connectOneDriveCopy": "Εξουσιοδοτήστε τον λογαριασμό σας Microsoft χρησιμοποιώντας τα ελάχιστα απαιτούμενα δικαιώματα OneDrive.",
+      "connectOneDriveBtn": "Σύνδεση OneDrive",
+      "connectGoogleTitle": "Σύνδεση Google Drive",
+      "connectGoogleCopy": "Εξουσιοδοτήστε τον λογαριασμό σας Google για να ανοίξετε το Google Picker ή να αποθηκεύσετε εξαγωγές (μόνο πρόσβαση drive.file).",
+      "connectGoogleBtn": "Σύνδεση λογαριασμού Google",
+      "googleSetupRequired": "Απαιτείται ρύθμιση Google Drive",
+      "savedToProvider": "Αποθηκεύτηκε στο {{provider}}",
+      "openInProvider": "Άνοιγμα στο {{provider}}",
+      "done": "Τέλος",
+      "chooseAccount": "Επιλέξτε έναν λογαριασμό {{provider}}",
+      "addAccount": "+ Προσθήκη λογαριασμού",
+      "expired": "Έληξε",
+      "reconnectRequired": "Απαιτείται επανασύνδεση",
+      "reconnect": "Επανασύνδεση",
+      "reconnectDropbox": "Επανασύνδεση Dropbox",
+      "reconnectOneDrive": "Επανασύνδεση OneDrive",
+      "reconnectGoogle": "Επανασύνδεση Google",
+      "removeAccount": "Αφαίρεση {{email}}",
+      "importingSelected": "Εισαγωγή επιλεγμένων αρχείων...",
+      "openingGooglePicker": "Άνοιγμα Google Picker...",
+      "savingTo": "Αποθήκευση σε:",
+      "switchAccount": "Αλλαγή λογαριασμού",
+      "destinationFolder": "Φάκελος προορισμού",
+      "fileName": "Όνομα αρχείου",
+      "uploadingFilesNote": "Μεταφόρτωση {{count}} αρχείων στο {{destination}}",
+      "backParentAria": "Επιστροφή στον γονικό φάκελο",
+      "folderNavAria": "Πλοήγηση φακέλων",
+      "searchFilesInAria": "Αναζήτηση αρχείων στο {{provider}}",
+      "searchPlaceholder": "Αναζήτηση στο {{provider}}...",
+      "filesAndFoldersAria": "Αρχεία και φάκελοι {{provider}}",
+      "loadingFiles": "Φόρτωση αρχείων {{provider}}...",
+      "noFilesMatch": "Κανένα αρχείο δεν ταιριάζει με το \"{{query}}\".",
+      "noMatchingFiles": "Δεν υπάρχουν αντίστοιχα αρχεία σε αυτόν τον φάκελο.",
+      "emptyFolder": "Αυτός ο φάκελος είναι κενός.",
+      "folder": "Φάκελος",
+      "loadingMore": "Φόρτωση περισσότερων...",
+      "loadMoreFiles": "Φόρτωση περισσότερων αρχείων",
+      "accountStepHint": "Επιλέξτε έναν λογαριασμό, προσθέστε έναν νέο ή αφαιρέστε την υπάρχουσα πρόσβαση",
+      "selectMultipleFilesPrompt": "Επιλέξτε ένα ή περισσότερα αρχεία για εισαγωγή",
+      "selectSingleFilePrompt": "Επιλέξτε ένα αρχείο για εισαγωγή",
+      "destinationLabel": "Προορισμός: {{destination}}",
+      "importing": "Εισαγωγή...",
+      "selectCount": "Επιλογή ({{count}})",
+      "select": "Επιλογή",
+      "saving": "Αποθήκευση...",
+      "saveHere": "Αποθήκευση εδώ",
+      "myDrive": "Το Drive μου",
+      "selectedAccountAnnounce": "Επιλέχθηκε ο λογαριασμός {{provider}} {{email}}",
+      "disconnectedAccountAnnounce": "Αποσυνδέθηκε ο λογαριασμός {{provider}}",
+      "connectedAnnounce": "Συνδέθηκε με το {{provider}}",
+      "filesSelectedPlural_one": "Επιλέχθηκε {{count}} αρχείο",
+      "filesSelectedPlural_other": "Επιλέχθηκαν {{count}} αρχεία"
+    },
+    "clipboardPicker": {
+      "subtitle": "Επιλέξτε αντίστοιχα αρχεία από το Online Πρόχειρο ή τη συσκευή σας",
+      "closeAria": "Κλείσιμο επιλογέα προχείρου",
+      "sourcesAria": "Πηγές προχείρου",
+      "onlineTab": "Online Πρόχειρο",
+      "recentTab": "Πρόσφατα",
+      "deviceTab": "Πρόχειρο συσκευής",
+      "codePlaceholder": "Εισαγάγετε αναγνωριστικό προχείρου (π.χ. 7gkrr)",
+      "opening": "Άνοιγμα...",
+      "pinRequiredPrefix": "Πρόχειρο",
+      "pinRequiredSuffix": "απαιτεί PIN:",
+      "enterPinPlaceholder": "Εισαγάγετε PIN",
+      "unlock": "Ξεκλείδωμα",
+      "loadingFiles": "Φόρτωση αρχείων προχείρου...",
+      "useCode": "Χρήση #{{code}}",
+      "refresh": "Ανανέωση",
+      "noMatchingFilesTitle": "Δεν υπάρχουν αντίστοιχα αρχεία στο #{{code}}",
+      "noMatchingFilesDesc": "Ανεβάστε ένα υποστηριζόμενο αρχείο στο Online Πρόχειρο ή ανοίξτε άλλο αναγνωριστικό παραπάνω.",
+      "enterCodeTitle": "Εισαγάγετε ένα αναγνωριστικό Online Προχείρου για εισαγωγή αρχείων",
+      "enterCodeDesc": "Τα αρχεία του ενεργού σας προχείρου φορτώνονται αυτόματα όταν είναι διαθέσιμα.",
+      "noRecentTitle": "Δεν βρέθηκαν πρόσφατα πρόχειρα",
+      "noRecentDesc": "Ανοίξτε ή δημιουργήστε ένα Online Πρόχειρο ή εισαγάγετε έναν κωδικό στην πρώτη καρτέλα.",
+      "deviceBannerTitle": "Πρόχειρο συστήματος συσκευής",
+      "deviceBannerDesc": "Συγχρονίστε το στοιχείο που είναι αντιγραμμένο αυτήν τη στιγμή στη συσκευή σας.",
+      "syncing": "Συγχρονισμός...",
+      "sync": "Συγχρονισμός",
+      "noDeviceItemsTitle": "Δεν υπάρχουν αντίστοιχα στοιχεία στο πρόχειρο συσκευής",
+      "noDeviceItemsDesc": "Αντιγράψτε ένα υποστηριζόμενο αρχείο ή εικόνα στη συσκευή σας και έπειτα κάντε κλικ στο Συγχρονισμός.",
+      "notFound": "Δεν βρέθηκε πρόχειρο για \"{{query}}\".",
+      "searchFailed": "Δεν ήταν δυνατή η αναζήτηση προχείρων.",
+      "loadFailed": "Δεν ήταν δυνατή η φόρτωση του προχείρου.",
+      "downloadFailed": "Αποτυχία λήψης αρχείων προχείρου.",
+      "importCount": "Εισαγωγή ({{count}})",
+      "selectedCount": "{{count}} επιλεγμένα",
+      "selectItemPrompt": "Επιλέξτε ένα στοιχείο για εισαγωγή",
+      "selectFilesPrompt": "Επιλέξτε αρχείο(α) για εισαγωγή",
+      "itemsPlural_one": "{{count}} στοιχείο",
+      "itemsPlural_other": "{{count}} στοιχεία"
+    }
+  },
+  "aboutPanel": {
+    "overview": "Επισκόπηση",
+    "keyFeatures": "Βασικές δυνατότητες",
+    "howToUse": "Τρόπος χρήσης",
+    "howItWorks": "Πώς λειτουργεί",
+    "howToSubtitle": "Ακολουθήστε αυτά τα βήματα για να ξεκινήσετε αμέσως.",
+    "faqHeading": "Συχνές ερωτήσεις",
+    "relatedTools": "Σχετικά εργαλεία",
+    "relatedSubtitle": "Ανακαλύψτε συμπληρωματικά εργαλεία.",
+    "aboutTool": "Σχετικά με το {{name}}"
+  },
+  "tempEmail": {
+    "seo": {
+      "title": "Δημιουργία Προσωρινού Email & Ασφαλής Θυρίδα | Acklet",
+      "description": "Δημιουργήστε δωρεάν προσωρινές διευθύνσεις email. Λάβετε μηνύματα σε πραγματικό χρόνο και εξάγετε αυτόματα κωδικούς OTP."
+    },
+    "header": {
+      "regionAria": "Διαχείριση προσωρινού email",
+      "yourAddress": "Η προσωρινή σας διεύθυνση:",
+      "expiresIn": "Λήγει σε {{duration}}",
+      "expired": "Η θυρίδα έληξε",
+      "extend": "Επέκταση",
+      "extendTitle": "Επέκταση κατά 24 ώρες",
+      "new": "Νέο",
+      "newTitle": "Δημιουργία νέας προσωρινής διεύθυνσης",
+      "generating": "Δημιουργία διεύθυνσης...",
+      "noActiveAddress": "Καμία ενεργή διεύθυνση",
+      "copy": "Αντιγραφή",
+      "copied": "Αντιγράφηκε!",
+      "copyTitle": "Κλικ για αντιγραφή διεύθυνσης",
+      "activeInboxes": "Ενεργές θυρίδες ({{count}}/5)",
+      "activeBadge": "Ενεργή",
+      "inboxDefaultLabel": "Θυρίδα {{index}}",
+      "newRandom": "Νέα τυχαία",
+      "customAddress": "Προσαρμοσμένη",
+      "wipeAll": "Εκκαθάριση όλων (Απόρρητο)",
+      "refresh": "Ανανέωση",
+      "refreshTitle": "Έλεγχος για νέα email",
+      "custom": "Προσαρμογή",
+      "customTitle": "Δημιουργία προσαρμοσμένης διεύθυνσης",
+      "qrCode": "Κωδικός QR",
+      "qrTitle": "Σάρωση QR για άνοιγμα στο κινητό",
+      "delete": "Διαγραφή",
+      "deleteTitle": "Οριστική διαγραφή θυρίδας",
+      "deleteThisInbox": "Διαγραφή θυρίδας",
+      "muteSound": "Σίγαση ήχου",
+      "enableSound": "Ενεργοποίηση ήχου",
+      "disableAlerts": "Ειδοποιήσεις ενεργές (κλικ για απενεργοποίηση)",
+      "enableAlerts": "Ενεργοποίηση ειδοποιήσεων προγράμματος",
+      "unitHoursShort": "ω",
+      "unitMinsShort": "λ",
+      "unitMinLong": "λεπτά",
+      "durationDefault": "24ω"
+    },
+    "inbox": {
+      "regionAria": "Λίστα εισερχομένων",
+      "searchPlaceholder": "Αναζήτηση αποστολέα, θέματος ή κωδικού...",
+      "searchAria": "Αναζήτηση μηνυμάτων",
+      "clearSearch": "Καθαρισμός αναζήτησης",
+      "intervalTitle": "Διάστημα αυτόματης ανανέωσης",
+      "intervalAria": "Ορισμός συχνότητας",
+      "refresh5": "Κάθε 5 δευτ.",
+      "refresh10": "Κάθε 10 δευτ.",
+      "refresh15": "Κάθε 15 δευτ.",
+      "refresh30": "Κάθε 30 δευτ.",
+      "refreshManual": "Χειροκίνητα",
+      "all": "Όλα",
+      "unread": "Αδιάβαστα",
+      "withOtp": "Με OTP",
+      "hasLink": "Με σύνδεσμο",
+      "attachments": "Συνημμένα",
+      "noMatchesTitle": "Δεν βρέθηκαν μηνύματα",
+      "noMatchesDesc": "Καθαρίστε την αναζήτηση ή αλλάξτε φίλτρα.",
+      "emptyHeading": "Αναμονή για εισερχόμενα email",
+      "emptySubtext": "Χρησιμοποιήστε τη διεύθυνση επάνω. Τα μηνύματα και οι κωδικοί OTP εμφανίζονται αυτόματα.",
+      "noSubject": "(Χωρίς θέμα)",
+      "noPreview": "Χωρίς προεπισκόπηση",
+      "unreadTooltip": "Αδιάβαστο",
+      "copyCode": "Αντιγραφή κωδικού",
+      "copied": "Αντιγράφηκε",
+      "deleteMessage": "Διαγραφή μηνύματος",
+      "justNow": "Μόλις τώρα",
+      "emailRowAria": "Email από {{sender}}, θέμα: {{subject}}"
+    },
+    "viewer": {
+      "regionAria": "Περιεχόμενο μηνύματος",
+      "backToInbox": "Πίσω στα εισερχόμενα",
+      "copyText": "Αντιγραφή κειμένου",
+      "copied": "Αντιγράφηκε",
+      "export": "Εξαγωγή",
+      "exportTitle": "Λήψη αρχείου (.eml)",
+      "delete": "Διαγραφή",
+      "deleteTitle": "Διαγραφή μηνύματος",
+      "verificationCode": "Κωδικός επαλήθευσης:",
+      "copyCode": "Αντιγραφή κωδικού",
+      "to": "προς",
+      "me": "εμένα",
+      "iframeTitle": "Σώμα email",
+      "attachmentsPlural_one": "{{count}} συνημμένο",
+      "attachmentsPlural_other": "{{count}} συνημμένα"
+    },
+    "customModal": {
+      "title": "Προσαρμοσμένη Διεύθυνση",
+      "subtitle": "Επιλέξτε όνομα χρήστη σε ενεργό τομέα",
+      "usernameLabel": "Όνομα χρήστη",
+      "placeholder": "π.χ. testing.app",
+      "fullAddress": "Πλήρης διεύθυνση:",
+      "takenTitle": "Η διεύθυνση χρησιμοποιείται ήδη",
+      "takenDescPrefix": "είναι ήδη δεσμευμένη. Επιλέξτε άλλο όνομα ή πρόταση:",
+      "disclaimer": "Οι προσωρινές διευθύνσεις είναι δημόσιες και λήγουν αυτόματα. Μην τις χρησιμοποιείτε για τράπεζες.",
+      "cancel": "Ακύρωση",
+      "creating": "Δημιουργία...",
+      "createInbox": "Δημιουργία",
+      "closeModal": "Κλείσιμο",
+      "invalidLength": "Πρέπει να είναι από 3 έως 32 χαρακτήρες.",
+      "invalidChars": "Επιτρέπονται μόνο γράμματα, αριθμοί, τελείες (.), παύλες (-) και κάτω παύλες (_).",
+      "unavailable": "Αδύνατη η δημιουργία. Δοκιμάστε άλλο όνομα."
+    },
+    "qrModal": {
+      "title": "Σάρωση σε άλλη συσκευή",
+      "subtitle": "Στρέψτε την κάμερα του κινητού για μεταφορά",
+      "generating": "Δημιουργία QR...",
+      "instructions": "Η σάρωση ανοίγει τη διεύθυνση στο κινητό σας.",
+      "copy": "Αντιγραφή",
+      "copied": "Αντιγράφηκε",
+      "done": "Τέλος",
+      "altText": "Κωδικός QR προσωρινού email"
+    },
+    "linkModal": {
+      "title": "Έλεγχος προορισμού συνδέσμου",
+      "suspiciousTitle": "Πιθανή αναντιστοιχία συνδέσμου",
+      "suspiciousDesc": "Το κείμενο ({{visibleText}}) οδηγεί σε άλλο τομέα ({{displayHost}}). Προχωρήστε με προσοχή.",
+      "targetDomain": "Τομέας προορισμού:",
+      "fullUrl": "Πλήρης διεύθυνση URL:",
+      "privacyNote": "Το Acklet ελέγχει τους προορισμούς για προστασία από phishing.",
+      "cancel": "Ακύρωση",
+      "copyLink": "Αντιγραφή συνδέσμου",
+      "copied": "Αντιγράφηκε",
+      "openLink": "Άνοιγμα συνδέσμου"
+    },
+    "wipeModal": {
+      "title": "Εκκαθάριση όλων των δεδομένων;",
+      "statement": "Θα διαγραφούν αμέσως όλες οι προσωρινές θυρίδες, τα μηνύματα και οι προτιμήσεις.",
+      "warning": "Η ενέργεια αυτή δεν αναιρείται.",
+      "keepData": "Διατήρηση",
+      "wipeEverything": "Διαγραφή όλων"
+    },
+    "messages": {
+      "toastAlertsUnsupported": "Οι ειδοποιήσεις δεν υποστηρίζονται.",
+      "toastAlertsEnabled": "Οι ειδοποιήσεις ενεργοποιήθηκαν!",
+      "toastAlertsMuted": "Οι ειδοποιήσεις σίγασαν",
+      "toastAlertsBlocked": "Οι ειδοποιήσεις είναι αποκλεισμένες στις ρυθμίσεις.",
+      "toastAlertsDenied": "Δεν δόθηκε άδεια ειδοποιήσεων.",
+      "toastAlertsError": "Αδυναμία αιτήματος άδειας.",
+      "toastSoundEnabled": "Ήχος ειδοποίησης ενεργός",
+      "toastSoundMuted": "Ήχος σε σίγαση",
+      "toastGenerated": "Δημιουργήθηκε: {{address}}",
+      "toastCustomReady": "Έτοιμο: {{address}}",
+      "toastExtended": "Παράταση κατά 24 ώρες",
+      "toastWiped": "Όλα τα δεδομένα καθαρίστηκαν",
+      "toastInboxRemoved": "Η θυρίδα αφαιρέθηκε",
+      "toastInboxDeleted": "Η θυρίδα διαγράφηκε",
+      "toastUpToDate": "Ενημερωμένο",
+      "toastMsgDeleted": "Το μήνυμα διαγράφηκε",
+      "errGenerate": "Αποτυχία δημιουργίας email",
+      "errDeleteInbox": "Αποτυχία διαγραφής θυρίδας",
+      "errRefresh": "Αποτυχία ανανέωσης",
+      "errLoadMsg": "Αδυναμία φόρτωσης μηνύματος",
+      "errDeleteMsg": "Αποτυχία διαγραφής",
+      "providerSlow": "Αργή απόκριση διακομιστή.",
+      "providerRateLimited": "Σύντομη αναμονή.",
+      "providerUnavailable": "Διακομιστής προσωρινά μη διαθέσιμος.",
+      "errGetDomains": "Αποτυχία ανάκτησης διαθέσιμων τομέων",
+      "errCreateAccount": "Αποτυχία δημιουργίας λογαριασμού email",
+      "errAuth": "Αποτυχία ελέγχου ταυτότητας λογαριασμού email",
+      "errAuthRetries": "Ο έλεγχος ταυτότητας απέτυχε μετά από επαναλήψεις",
+      "errSessionInvalid": "Η συνεδρία λογαριασμού έληξε ή δεν είναι έγκυρη",
+      "errCheckMessages": "Αποτυχία ελέγχου μηνυμάτων εισερχομένων",
+      "errFetchAttachment": "Αποτυχία λήψης συνημμένου αρχείου",
+      "errDeleteAccount": "Αποτυχία διαγραφής λογαριασμού στον διακομιστή",
+      "errRateLimit": "Συμπληρώθηκε το όριο ρυθμού (μέγ. 30 αιτήματα/λεπτό). Προσωρινή παύση ανανέωσης.",
+      "errAuthInvalid": "Αποτυχία ελέγχου ταυτότητας: Μη έγκυρα διαπιστευτήρια ή λογαριασμός σε εκκρεμότητα.",
+      "errSessionExpired": "Η συνεδρία λογαριασμού έληξε. Δημιουργήστε μια νέα προσωρινή διεύθυνση.",
+      "errNotFound": "Ο ζητούμενος πόρος ή το μήνυμα δεν βρέθηκε.",
+      "errAddressInUse": "Αυτή η διεύθυνση email χρησιμοποιείται ήδη. Επιλέξτε διαφορετικό όνομα χρήστη.",
+      "errInvalidAddress": "Μη έγκυρη διεύθυνση email ή τομέας."
+    },
+    "manifest": {
+      "name": "Προσωρινό Email",
+      "about": "Το Προσωρινό Email χρησιμοποιεί το Mail.tm API για ανώνυμη λήψη μηνυμάτων χωρίς έκθεση του προσωπικού σας email.\n\nΌλα τα δεδομένα λήγουν αυτόματα.",
+      "description": "Δημιουργήστε άμεσα προσωρινό email με αυτόματη εξαγωγή OTP.",
+      "features": [
+        "Άμεση δημιουργία με το φόρτωμα",
+        "Προσαρμοζόμενη αυτόματη ανανέωση",
+        "Έξυπνη εξαγωγή OTP με ένα κλικ",
+        "Έλεγχος ύποπτων συνδέσμων",
+        "Ασφαλής προβολή HTML χωρίς trackers",
+        "Έως 5 ταυτόχρονες θυρίδες με QR"
+      ],
+      "howTo": [
+        "Αντιγράψτε τη διεύθυνση με ένα κλικ.",
+        "Χρησιμοποιήστε τη σε εγγραφές ή δοκιμές.",
+        "Περιμένετε λίγα δευτερόλεπτα.",
+        "Ανοίξτε το email ή αντιγράψτε τον κωδικό OTP.",
+        "Στη συνέχεια αλλάξτε ή διαγράψτε τη θυρίδα."
+      ],
+      "faqs": [
+        {
+          "id": "faq-what-is-temp-email",
+          "question": "Τι είναι το προσωρινό email;",
+          "answer": "Μια προσωρινή θυρίδα που προστατεύει το πραγματικό σας email από spam."
+        },
+        {
+          "id": "faq-how-long-active",
+          "question": "Πόσο διαρκεί;",
+          "answer": "Παραμένει ενεργό κατά τη διάρκεια της συνεδρίας."
+        },
+        {
+          "id": "faq-can-i-send-email",
+          "question": "Μπορώ να στείλω email;",
+          "answer": "Όχι, υποστηρίζεται μόνο λήψη."
+        },
+        {
+          "id": "faq-otp-detection",
+          "question": "Πώς ανιχνεύονται τα OTP;",
+          "answer": "Εντοπίζει αυτόματα κωδικούς επαλήθευσης στο θέμα και το σώμα."
+        },
+        {
+          "id": "faq-privacy-security",
+          "question": "Είναι ασφαλές;",
+          "answer": "Ναι, χωρίς λογαριασμό και με φραγή trackers."
+        },
+        {
+          "id": "faq-multiple-inboxes",
+          "question": "Μπορώ να έχω πολλές θυρίδες;",
+          "answer": "Ναι, έως 5 ταυτόχρονα."
+        }
+      ]
+    }
+  },
+  "clipboard": {
+    "actions": {
+      "cancel": "Ακύρωση",
+      "clear": "Εκκαθάριση",
+      "close": "Κλείσιμο",
+      "confirm": "Επιβεβαίωση"
+    },
+    "aria": {
+      "categoryFilter": "Υποφίλτρο κατηγορίας",
+      "editorActions": "Ενέργειες επεξεργαστή",
+      "filesLibrary": "Βιβλιοθήκη κοινόχρηστων αρχείων",
+      "formattingTools": "Εργαλεία μορφοποίησης",
+      "sections": "Ενότητες προχείρου",
+      "selectionActions": "Ενέργειες επιλογής",
+      "sharedIdentity": "Ταυτότητα κοινόχρηστου προχείρου",
+      "textEditor": "Επεξεργαστής κειμένου και συνδέσμων",
+      "viewLayout": "Διάταξη προβολής"
+    },
+    "cloud": {
+      "addFilesTitle": "Προσθήκη αρχείων από {{provider}} στο Πρόχειρο",
+      "readFileError": "Αδυναμία ανάγνωσης αρχείου προχείρου για {{provider}}.",
+      "saveFileTitle": "Αποθήκευση αρχείου προχείρου στο {{provider}}",
+      "saveToDropbox": "Αποθήκευση στο Dropbox",
+      "saveToGoogleDrive": "Αποθήκευση στο Google Drive"
+    },
+    "copy": {
+      "header": {
+        "title": "Το πρόχειρό σας",
+        "subtitle": "Κοινοποιήστε αυτόν τον κωδικό ή σαρώστε το QR σε άλλη συσκευή."
+      },
+      "identity": {
+        "codeLabel": "Σύνδεσμος προς αυτό το πρόχειρο",
+        "copyCode": "Αντιγραφή",
+        "copyLink": "Αντιγραφή συνδέσμου",
+        "copied": "Αντιγράφηκε",
+        "newClipboard": "Νέο πρόχειρο",
+        "confirmNew": "Έναρξη νέου προχείρου; Τυχόν μη αποθηκευμένες αλλαγές θα χαθούν.",
+        "statusLive": "Ζωντανά",
+        "statusReconnecting": "Επανασύνδεση...",
+        "privateChip": "Ιδιωτικό",
+        "qrTitle": "Σαρώστε αυτόν τον κωδικό QR",
+        "qrButton": "QR",
+        "qrScanHint": "Σαρώστε με την κάμερά σας ή άλλη συσκευή για να ανοίξετε αυτό το πρόχειρο αμέσως.",
+        "joinPlaceholder": "Έχετε κωδικό;",
+        "joinButton": "Άνοιγμα",
+        "openAnother": "Άνοιγμα άλλου",
+        "errorInvalidCode": "Αυτός ο κωδικός δεν υπάρχει.",
+        "errorExpiredCode": "Αυτό το πρόχειρο έχει λήξει.",
+        "errorTooLarge": "Το αρχείο υπερβαίνει το όριο των 200 MB.",
+        "startNewPrompt": "Δημιουργία ως νέο πρόχειρο;",
+        "settings": "Ρυθμίσεις",
+        "history": "Ιστορικό"
+      },
+      "tabs": {
+        "allChip": "Όλα",
+        "text": "Κείμενο & Σύνδεσμοι",
+        "files": "Αρχεία & Εικόνες",
+        "imagesChip": "Εικόνες",
+        "filesChip": "Αρχεία"
+      },
+      "textTab": {
+        "placeholder": "Επικολλήστε ή πληκτρολογήστε οτιδήποτε. Όλοι σε αυτό το πρόχειρο το βλέπουν.",
+        "copy": "Αντιγραφή",
+        "paste": "Επικόλληση",
+        "refresh": "Ανανέωση",
+        "save": "Αποθήκευση",
+        "saving": "Αποθήκευση...",
+        "saveFailed": "Η αποθήκευση απέτυχε",
+        "retry": "Επανάληψη",
+        "clear": "Εκκαθάριση",
+        "allSaved": "Όλες οι αλλαγές αποθηκεύτηκαν",
+        "unsaved": "Μη αποθηκευμένες αλλαγές",
+        "savedJustNow": "Αποθηκεύτηκε μόλις τώρα",
+        "remoteUpdateBanner": "Ενημερώθηκε σε άλλη συσκευή.",
+        "refreshToSee": "Ανανέωση για προβολή",
+        "draftRecoveryBanner": "Βρέθηκε μη αποθηκευμένο τοπικό πρόχειρο από την προηγούμενη συνεδρία σας.",
+        "restoreDraft": "Επαναφορά πρόχειρου",
+        "discardDraft": "Απόρριψη πρόχειρου",
+        "conflictTitle": "Εντοπίστηκε διένεξη: Αποθηκεύτηκε νεότερη έκδοση από άλλη συνεδρία.",
+        "keepMine": "Διατήρηση του δικού μου",
+        "acceptServer": "Αποδοχή εισερχόμενου",
+        "compareConflict": "Σύγκριση εκδόσεων",
+        "viewRevisions": "Ιστορικό εκδόσεων",
+        "limitHint": "Χωρητικότητα 500 MB",
+        "openLink": "Άνοιγμα συνδέσμου",
+        "openLinks": "Άνοιγμα συνδέσμων",
+        "detectedLinksTitle": "Εντοπισμένοι σύνδεσμοι",
+        "refreshFailed": "Αποτυχία ανανέωσης προχείρου από τον διακομιστή.",
+        "confirmRefreshDiscard": "Έχετε μη αποθηκευμένες αλλαγές. Η ανανέωση από τον διακομιστή θα τις απορρίψει. Συνέχεια;",
+        "duplicateFileSkipped": "Υπάρχει ήδη ένα αρχείο με πανομοιότυπο περιεχόμενο σε αυτό το πρόχειρο.",
+        "toastCopied": "Αντιγράφηκε",
+        "toastClearedUndo": "Εκκαθαρίστηκε. Αναίρεση",
+        "toastSaved": "Αποθηκεύτηκε",
+        "toastSaveFailed": "Η αποθήκευση απέτυχε. Προσπαθήστε ξανά.",
+        "toastDraftRestored": "Το τοπικό πρόχειρο επαναφέρθηκε.",
+        "toastDraftDiscarded": "Το τοπικό πρόχειρο απορρίφθηκε.",
+        "toastConflictDetected": "Εντοπίστηκε διένεξη: Αποθηκεύτηκε νεότερη έκδοση αλλού.",
+        "savedRelative": "Αποθηκεύτηκε {{time}}",
+        "toastVersionRestored": "Επαναφέρθηκε η έκδοση #{{num}}."
+      },
+      "filesTab": {
+        "filterButton": "Φίλτρο",
+        "filterActiveDot": "Ενεργά φίλτρα",
+        "viewGrid": "Προβολή πλέγματος",
+        "viewList": "Προβολή λίστας",
+        "searchPlaceholder": "Αναζήτηση αρχείων",
+        "addButton": "Προσθήκη",
+        "addFromDevice": "Από τη συσκευή σας",
+        "addFolder": "Μεταφόρτωση φακέλου",
+        "addPasteClipboard": "Μεταφόρτωση από Πρόχειρο",
+        "sortButton": "Ταξινόμηση",
+        "sortNewest": "Νεότερα",
+        "sortOldest": "Παλαιότερα",
+        "sortNameAZ": "Όνομα Α-Ω",
+        "sortLargest": "Μεγαλύτερα",
+        "dropOverlay": "Προσθέστε οτιδήποτε",
+        "dropOverlayTitle": "Προσθέστε οτιδήποτε",
+        "dropOverlaySubtitle": "Αποθέστε αρχεία, φακέλους ή κείμενο για να ξεκινήσετε.",
+        "emptyTitle": "Προσθέστε οτιδήποτε",
+        "emptySubtitle": "Αποθέστε αρχεία, φακέλους ή κείμενο για να ξεκινήσετε.",
+        "emptyAddButton": "Περιήγηση αρχείων",
+        "noMatchesTitle": "Δεν υπάρχουν αντιστοιχίσεις",
+        "noMatchesSubtitle": "Δοκιμάστε διαφορετική αναζήτηση ή εκκαθαρίστε τα φίλτρα.",
+        "clearFilters": "Εκκαθάριση φίλτρων",
+        "filterSections": {
+          "fileType": "Τύπος αρχείου",
+          "addedBy": "Προστέθηκε από"
+        },
+        "filterCategories": {
+          "images": "Εικόνες",
+          "documents": "Έγγραφα",
+          "spreadsheets": "Υπολογιστικά φύλλα",
+          "presentations": "Παρουσιάσεις",
+          "pdfs": "Αρχεία PDF",
+          "videos": "Βίντεο",
+          "audio": "Ήχος",
+          "archives": "Συμπιεσμένα",
+          "code": "Κώδικας και κείμενο",
+          "other": "Άλλα"
+        },
+        "filterSources": {
+          "uploaded": "Μεταφορτώθηκε",
+          "pasted": "Επικολλήθηκε"
+        },
+        "selectionBar": {
+          "primaryDownload": "Λήψη",
+          "delete": "Διαγραφή",
+          "selectAll": "Επιλογή όλων",
+          "copyLink": "Αντιγραφή συνδέσμου",
+          "clearSelection": "Εκκαθάριση επιλογής",
+          "selectedCount": "{{count}} επιλεγμένα"
+        },
+        "toastDeletedUndo": "Διαγράφηκε. Αναίρεση",
+        "lightbox": {
+          "download": "Λήψη",
+          "prev": "Προηγούμενο",
+          "next": "Επόμενο",
+          "close": "Κλείσιμο"
+        },
+        "detailsSheet": {
+          "title": "Λεπτομέρειες αρχείου",
+          "download": "Λήψη",
+          "close": "Κλείσιμο",
+          "nameLabel": "Όνομα",
+          "sizeLabel": "Μέγεθος",
+          "typeLabel": "Τύπος",
+          "addedLabel": "Προστέθηκε"
+        }
+      },
+      "settingsModal": {
+        "title": "Ρυθμίσεις προχείρου",
+        "privateModeTitle": "Ιδιωτική λειτουργία",
+        "privateModeDesc": "Να μην αποθηκεύονται πρόχειρα στο ιστορικό συσκευής.",
+        "e2eeTitle": "Κρυπτογράφηση από άκρο σε άκρο",
+        "e2eeDesc": "Κρυπτογραφήστε κείμενο και αρχεία στο πρόγραμμα περιήγησής σας με AES-GCM πριν από την αποστολή.",
+        "done": "Τέλος"
+      },
+      "historyDrawer": {
+        "title": "Ιστορικό & Αναθεωρήσεις",
+        "tabRecent": "Πρόσφατα πρόχειρα",
+        "tabVersions": "Ιστορικό εκδόσεων",
+        "empty": "Δεν υπάρχουν πρόσφατα πρόχειρα σε αυτήν τη συσκευή.",
+        "versionsEmpty": "Δεν υπάρχουν αποθηκευμένες αναθεωρήσεις για αυτό το πρόχειρο ακόμη.",
+        "restore": "Επαναφορά",
+        "clearAll": "Εκκαθάριση ιστορικού",
+        "close": "Κλείσιμο"
+      }
+    },
+    "device": {
+      "allUnsupported": "Τα εντοπισμένα δεδομένα προχείρου δεν είναι σε υποστηριζόμενη μορφή ή υπερβαίνουν τα όρια.",
+      "binaryUnsupported": "Τα δυαδικά αρχεία δεν μπορούν να τοποθετηθούν στο πρόχειρο του προγράμματος περιήγησης. Επιλέξτε \"Λήψη στη συσκευή\" ή στείλτε σε άλλο πρόχειρο Acklet.",
+      "copiedTextBytes": "Αντιγραμμένο κείμενο ({{bytes}} byte)",
+      "dataLabel": "Δεδομένα προχείρου ({{mime}})",
+      "duplicateFile": "Υπάρχει ήδη αρχείο με το ίδιο όνομα και μέγεθος.",
+      "duplicateText": "Υπάρχει ήδη πανομοιότυπο κείμενο σε αυτό το πρόχειρο.",
+      "empty": "Το πρόχειρο του συστήματός σας είναι κενό αυτήν τη στιγμή. Αντιγράψτε κείμενο, συνδέσμους ή εικόνα και κάντε κλικ στο Ανάγνωση ξανά.",
+      "exceedsFileLimit": "Υπερβαίνει το όριο των 200 MB ανά αρχείο.",
+      "imageCopied": "Το \"{{name}}\" αντιγράφηκε στο πρόχειρο της συσκευής σας.",
+      "imageFormat": "Εικόνα {{ext}}",
+      "imageLoadFailed": "Δεν ήταν δυνατή η φόρτωση των δεδομένων εικόνας για αντιγραφή στο πρόχειρο.",
+      "insecureContext": "Η πρόσβαση στο πρόχειρο του προγράμματος περιήγησης απαιτεί HTTPS ή localhost.",
+      "insecureRead": "Η ανάγνωση προχείρου απαιτεί HTTPS ή localhost.",
+      "insecureWrite": "Η εγγραφή στο πρόχειρο της συσκευής απαιτεί HTTPS ή localhost.",
+      "permissionDenied": "Η άδεια προχείρου απορρίφθηκε. Επιτρέψτε την πρόσβαση στη γραμμή διευθύνσεων του προγράμματος περιήγησης ή πατήστε Ctrl+V / Cmd+V απευθείας.",
+      "plainText": "Απλό κείμενο",
+      "readError": "Δεν ήταν δυνατή η ανάγνωση του προχείρου συστήματος. Κάντε κλικ στο \"Ανάγνωση προχείρου\" ξανά ή επικολλήστε με Ctrl+V / Cmd+V.",
+      "textCopied": "Το κείμενο αντιγράφηκε στο πρόχειρο της συσκευής σας.",
+      "textEmpty": "Το επιλεγμένο στοιχείο κειμένου είναι κενό.",
+      "textExceedsLimit": "Το κείμενο υπερβαίνει το όριο κειμένου προχείρου των 50 MB.",
+      "unsupportedBrowser": "Η άμεση ανάγνωση προχείρου δεν υποστηρίζεται σε αυτό το πρόγραμμα περιήγησης. Μπορείτε ακόμη να επικολλήσετε απευθείας με Ctrl+V / Cmd+V.",
+      "unsupportedFormat": "Η μορφή \"{{mime}}\" δεν υποστηρίζεται από το Online Πρόχειρο.",
+      "unsupportedImage": "Η μορφή εικόνας \"{{mime}}\" δεν υποστηρίζεται.",
+      "unsupportedOnly": "Το πρόχειρο του συστήματός σας περιέχει μια μορφή που τα προγράμματα περιήγησης δεν μπορούν να εκθέσουν με ασφάλεια εδώ.",
+      "urlLink": "Σύνδεσμος URL",
+      "writeImageBlocked": "Το πρόγραμμα περιήγησης απέκλεισε την εγγραφή αυτής της εικόνας στο πρόχειρο. Δοκιμάστε να τη κατεβάσετε στη συσκευή σας.",
+      "writeImageUnsupported": "Αυτό το πρόγραμμα περιήγησης δεν υποστηρίζει την άμεση εγγραφή εικόνων στο πρόχειρο. Κατεβάστε την εικόνα.",
+      "writeTextDenied": "Η άδεια απορρίφθηκε κατά την εγγραφή κειμένου στο πρόχειρο της συσκευής σας.",
+      "writeTextUnsupported": "Το πρόγραμμα περιήγησης δεν υποστηρίζει την εγγραφή κειμένου στο πρόχειρο.",
+      "foundSupportedPlural_one": "Βρέθηκε {{count}} υποστηριζόμενο στοιχείο στο πρόχειρο της συσκευής σας.",
+      "foundSupportedPlural_other": "Βρέθηκαν {{count}} υποστηριζόμενα στοιχεία στο πρόχειρο της συσκευής σας."
+    },
+    "dialogs": {
+      "cancel": "Ακύρωση",
+      "createNew": "Δημιουργία νέου προχείρου",
+      "discardChanges": "Απόρριψη αλλαγών",
+      "discardMsg": "Είστε βέβαιοι ότι θέλετε να απορρίψετε τις μη αποθηκευμένες αλλαγές σας; Το κείμενό σας θα επανέλθει στην τελευταία αποθηκευμένη έκδοση.",
+      "discardRefresh": "Απόρριψη & Ανανέωση",
+      "discardRestore": "Απόρριψη & Επαναφορά",
+      "discardTitle": "Απόρριψη αλλαγών",
+      "enterIdMsg": "Εισαγάγετε το αναγνωριστικό προχείρου σας για να συνεχίσετε με:",
+      "enterIdPlaceholder": "π.χ. 29ypw ή ο-κωδικός-μου",
+      "enterIdTitle": "Εισαγωγή αναγνωριστικού προχείρου",
+      "haveId": "Έχω αναγνωριστικό προχείρου",
+      "inputPlaceholder": "Εισαγωγή αναγνωριστικού προχείρου...",
+      "insert": "Εισαγωγή",
+      "insertLinkMsg": "Εισαγάγετε URL για την υπερσύνδεση:",
+      "insertLinkTitle": "Εισαγωγή συνδέσμου",
+      "keepEditing": "Συνέχιση επεξεργασίας",
+      "newClipboardConfirm": "Νέο πρόχειρο",
+      "newClipboardUnsavedMsg": "Έχετε μη αποθηκευμένες αλλαγές στο κείμενο του προχείρου σας. Θέλετε να αποθηκεύσετε τις αλλαγές πριν ξεκινήσετε νέο πρόχειρο ή να τις απορρίψετε;",
+      "noClipboardMsg": "Δεν έχει εκχωρηθεί κανένα πρόχειρο αυτήν τη στιγμή. Θέλετε να συνεχίσετε με νέο πρόχειρο ή έχετε ήδη αναγνωριστικό προχείρου;",
+      "noClipboardTitle": "Δεν εκχωρήθηκε πρόχειρο",
+      "openClipboardUnsavedMsg": "Έχετε μη αποθηκευμένες αλλαγές στο κείμενο του προχείρου σας. Θέλετε να αποθηκεύσετε τις αλλαγές πριν ανοίξετε το πρόχειρο \"{{code}}\" ή να τις απορρίψετε;",
+      "openContinue": "Άνοιγμα & Συνέχεια",
+      "refreshUnsavedMsg": "Έχετε μη αποθηκευμένες αλλαγές. Η ανανέωση από τον διακομιστή θα τις αντικαταστήσει. Θέλετε να τις αποθηκεύσετε πρώτα ή να τις απορρίψετε και να ανανεώσετε;",
+      "restoreRevisionMsg": "Έχετε μη αποθηκευμένες αλλαγές. Η επαναφορά της έκδοσης #{{num}} θα τις απορρίψει. Θέλετε να αποθηκεύσετε το τρέχον κείμενό σας πρώτα ή να τις απορρίψετε και να επαναφέρετε;",
+      "saveContinue": "Αποθήκευση & Συνέχεια",
+      "saveFirst": "Αποθήκευση τρέχοντος πρώτα",
+      "saveOpen": "Αποθήκευση & Άνοιγμα",
+      "saveRefresh": "Αποθήκευση & Ανανέωση",
+      "startNewMsg": "Είστε βέβαιοι ότι θέλετε να ξεκινήσετε μια νέα συνεδρία προχείρου;",
+      "startNewTitle": "Έναρξη νέου προχείρου",
+      "unsavedTitle": "Μη αποθηκευμένες αλλαγές"
+    },
+    "editor": {
+      "blockquote": "Παράθεση",
+      "bold": "Έντονη γραφή",
+      "boldTooltip": "Έντονη γραφή (Ctrl+B / Cmd+B)",
+      "bulletList": "Λίστα με κουκκίδες",
+      "charsCount": "{{count}} χαρακτήρες",
+      "clearFormat": "Εκκαθάριση μορφοποίησης",
+      "codeBlock": "Μπλοκ κώδικα",
+      "colors": {
+        "amber": "Κεχριμπαρί",
+        "blue": "Μπλε",
+        "emerald": "Σμαραγδί",
+        "pink": "Ροζ",
+        "purple": "Μωβ",
+        "red": "Κόκκινο",
+        "slate": "Σχιστόλιθος",
+        "teal": "Κυανοπράσινο"
+      },
+      "divider": "Διαχωριστικό",
+      "heading1": "Επικεφαλίδα 1",
+      "heading2": "Επικεφαλίδα 2",
+      "heading3": "Επικεφαλίδα 3",
+      "highlight": "Επισήμανση",
+      "highlights": {
+        "blue": "Μπλε επισήμανση",
+        "gray": "Γκρι επισήμανση",
+        "green": "Πράσινη επισήμανση",
+        "orange": "Πορτοκαλί επισήμανση",
+        "pink": "Ροζ επισήμανση",
+        "yellow": "Κίτρινη επισήμανση"
+      },
+      "hyperlink": "Υπερσύνδεση",
+      "inlineCode": "Ενσωματωμένος κώδικας",
+      "italic": "Πλάγια γραφή",
+      "italicTooltip": "Πλάγια γραφή (Ctrl+I / Cmd+I)",
+      "listsBlocks": "Λίστες & Μπλοκ",
+      "moreOptions": "Περισσότερες επιλογές μορφοποίησης",
+      "numberedList": "Αριθμημένη λίστα",
+      "strikethrough": "Διακριτή διαγραφή",
+      "textColor": "Χρώμα κειμένου",
+      "textColorTooltip": "Χρώμα κειμένου & Επισημάνσεις",
+      "typographyStyle": "Τυπογραφία & Στυλ",
+      "underline": "Υπογράμμιση",
+      "underlineTooltip": "Υπογράμμιση (Ctrl+U / Cmd+U)",
+      "wordsCount": "{{count}} λέξεις"
+    },
+    "errors": {
+      "accessRestricted": "Η πρόσβαση είναι περιορισμένη ή απαιτείται PIN για αυτό το πρόχειρο.",
+      "codeEmptyConfirm": "Ο κωδικός \"{{code}}\" είναι κενός. Πατήστε Άνοιγμα ξανά για συνέχεια ή εισαγάγετε υπάρχοντα κωδικό.",
+      "codeNotExistConfirm": "Ο κωδικός \"{{code}}\" δεν υπάρχει. Πατήστε Άνοιγμα ξανά για δημιουργία ή εισαγάγετε υπάρχοντα κωδικό.",
+      "combinedTextTooLarge": "Το συνδυασμένο κείμενο υπερβαίνει το όριο των 50 MB.",
+      "creatingArchive": "Σφάλμα δημιουργίας αρχείου",
+      "enterCode": "Εισαγάγετε έναν κωδικό προχείρου για συνέχεια",
+      "fetchItemHttp": "Δεν ήταν δυνατή η ανάκτηση του \"{{name}}\" (HTTP {{status}}).",
+      "joinIdRange": "Το αναγνωριστικό πρέπει να είναι 3-24 γράμματα, αριθμοί ή παύλες",
+      "noFilePayload": "Το στοιχείο προχείρου δεν έχει μεταβιβάσιμα δεδομένα αρχείου.",
+      "noPayload": "Δεν επιστράφηκε μεταβιβάσιμο φορτίο δεδομένων.",
+      "saveImportedTextFailed": "Δεν ήταν δυνατή η αποθήκευση του εισαγόμενου κειμένου στο πρόχειρο.",
+      "uploadAssemblyFailed": "Η τελική συναρμολόγηση απέτυχε. Κάντε κλικ στο Επανάληψη για συνέχιση.",
+      "uploadInitFailed": "Δεν ήταν δυνατή η εκκίνηση της μεταφόρτωσης. Κάντε κλικ στο Επανάληψη για συνέχιση.",
+      "uploadInterrupted": "Η μεταφόρτωση διακόπηκε. Κάντε κλικ στο Συνέχιση για να συνεχίσετε."
+    },
+    "filesTab": {
+      "activeTag": "Ενεργό",
+      "addFilesTooltip": "Προσθήκη αρχείων",
+      "addFromDropbox": "Προσθήκη από Dropbox",
+      "addFromGoogleDrive": "Προσθήκη από Google Drive",
+      "addFromOneDrive": "Προσθήκη από OneDrive",
+      "cardView": "Προβολή κάρτας στοιχείου",
+      "clearSearchAria": "Εκκαθάριση αναζήτησης",
+      "exportItems": "Εξαγωγή στοιχείων προχείρου",
+      "fallbackFileName": "αρχείο",
+      "fallbackImageAlt": "εικόνα",
+      "filterEllipsis": "Φιλτράρισμα αρχείων...",
+      "filterFilesTooltip": "Φιλτράρισμα αρχείων",
+      "filterSortHeading": "Φίλτρο & Ταξινόμηση",
+      "importFromAnother": "Εισαγωγή από άλλο πρόχειρο",
+      "lightbox": {
+        "nextImage": "Επόμενη εικόνα",
+        "prevImage": "Προηγούμενη εικόνα"
+      },
+      "selectionBar": {
+        "export": "Εξαγωγή",
+        "exportTooltip": "Εξαγωγή επιλεγμένων στοιχείων στη συσκευή ή σε άλλο πρόχειρο"
+      },
+      "selectItemTooltip": "Επιλογή στοιχείου",
+      "sortEllipsis": "Ταξινόμηση αρχείων...",
+      "sortOptionsTooltip": "Επιλογές ταξινόμησης",
+      "viewFilterOptionsTooltip": "Επιλογές προβολής & φίλτρου",
+      "viewHeading": "Προβολή"
+    },
+    "historyDrawer": {
+      "charsShort": "{{count}} χαρ.",
+      "currentVersion": "Τρέχουσα έκδοση",
+      "linesShort": "{{count}} γραμμές",
+      "loadingVersions": "Φόρτωση ιστορικού εκδόσεων...",
+      "removeTooltip": "Αφαίρεση από ιστορικό",
+      "restoreTooltip": "Επαναφορά αυτής της αποθηκευμένης έκδοσης"
+    },
+    "identity": {
+      "clearJoinAria": "Εκκαθάριση πεδίου",
+      "clickToCopyId": "Κάντε κλικ για αντιγραφή αναγνωριστικού",
+      "clipboardIdAria": "Αναγνωριστικό προχείρου: {{id}}",
+      "copyId": "Αντιγραφή ID",
+      "editIdAria": "Επεξεργασία αναγνωριστικού προχείρου",
+      "editIdTooltip": "Επεξεργασία αναγνωριστικού προχείρου (Προσαρμογή)",
+      "editPlaceholder": "π.χ. project-x",
+      "generating": "δημιουργία",
+      "importExportAria": "Εισαγωγή και εξαγωγή προχείρου",
+      "importExportTooltip": "Εισαγωγή & Εξαγωγή προχείρου",
+      "joinAria": "Εισαγάγετε κωδικό προχείρου για συμμετοχή",
+      "mobileIdLabel": "ID:",
+      "newClipboardTooltip": "Έναρξη νέας συνεδρίας προχείρου",
+      "openAnotherTooltip": "Άνοιγμα άλλου προχείρου",
+      "openClipboardTooltip": "Άνοιγμα προχείρου",
+      "privateTooltip": "Ιδιωτική λειτουργία ενεργή: Δεν αποθηκεύεται στο ιστορικό συσκευής",
+      "qrAlt": "Κωδικός QR",
+      "qrModalAlt": "Κωδικός QR προχείρου",
+      "qrThumbnailAria": "Σάρωση κωδικού QR",
+      "qrThumbnailTitle": "Σαρώστε αυτόν τον κωδικό QR με κάμερα κινητού",
+      "recentTooltip": "Πρόσφατα πρόχειρα",
+      "saveCustomId": "Αποθήκευση προσαρμοσμένου ID",
+      "showQrAria": "Εμφάνιση κωδικού QR"
+    },
+    "manager": {
+      "activeCodeTooltip": "Κωδικός ενεργού προχείρου",
+      "badgeBlocked": "Αποκλεισμένο",
+      "badgeDuplicate": "Διπλότυπο",
+      "badgeUnsupported": "Μη υποστηριζόμενο",
+      "binaryExportNote": "Τα δυαδικά αρχεία δεν μπορούν να τοποθετηθούν απευθείας στο πρόχειρο συστήματος· χρησιμοποιήστε Λήψη ή Αποστολή σε πρόχειρο.",
+      "checkBtn": "Έλεγχος",
+      "checkClipboardFailed": "Αποτυχία ελέγχου προχείρου \"{{code}}\".",
+      "checkingBtn": "Έλεγχος...",
+      "closeAria": "Κλείσιμο διαχειριστή προχείρου",
+      "confirmOverwriteText": "Επιβεβαιώνω την αντικατάσταση του υπάρχοντος κειμένου προχείρου",
+      "confirmReplaceBeforeImport": "Επιβεβαιώστε την αντικατάσταση του υπάρχοντος κειμένου προχείρου πριν από την εισαγωγή.",
+      "confirmReplaceBeforeImportReplace": "Επιβεβαιώστε την αντικατάσταση του υπάρχοντος κειμένου πριν από την εισαγωγή με ΑΝΤΙΚΑΤΑΣΤΑΣΗ.",
+      "confirmReplaceDestText": "Επιβεβαιώστε την αντικατάσταση τυχόν υπάρχοντος κειμένου στο πρόχειρο προορισμού.",
+      "confirmReplaceShort": "Επιβεβαίωση αντικατάστασης υπάρχοντος κειμένου",
+      "confirmReplaceTargetText": "Επιβεβαίωση αντικατάστασης υπάρχοντος κειμένου στο πρόχειρο προορισμού",
+      "conflictFilesLabel": "Αρχεία:",
+      "conflictHandlingLabel": "Χειρισμός διενέξεων:",
+      "conflictNeverOverwrite": "Χειρισμός διενέξεων (ποτέ σιωπηρή αντικατάσταση):",
+      "conflictTextLabel": "Κείμενο:",
+      "copiedToDeviceTitle": "Αντιγράφηκε στο πρόχειρο συσκευής",
+      "copyToDeviceClipboardBtn": "Αντιγραφή στο πρόχειρο συσκευής",
+      "createNewClipboardTab": "Δημιουργία νέου προχείρου",
+      "decryptedPackaged": "Αποκρυπτογραφήθηκε & συσκευάστηκε",
+      "decryptImportFailed": "Αποτυχία αποκρυπτογράφησης ή εισαγωγής κρυπτογραφημένου κειμένου.",
+      "decryptNamedFailed": "Αποτυχία αποκρυπτογράφησης \"{{name}}\".",
+      "destClipboardIdPlaceholder": "Αναγνωριστικό προχείρου προορισμού...",
+      "destDeviceClipboardDesc": "Αντιγραφή 1 σημείωσης κειμένου ή 1 εικόνας μετατρεπόμενης σε PNG απευθείας",
+      "destDeviceClipboardTitle": "Πρόχειρο συσκευής",
+      "destDeviceDownloadDesc": "Λήψη μεμονωμένου αρχείου ή συσκευασμένου αρχείου ZIP",
+      "destDeviceDownloadTitle": "Λήψη στη συσκευή",
+      "destPinPlaceholder": "PIN προορισμού",
+      "destRemoteDesc": "Ασφαλής αποστολή σε άλλο πρόχειρο Acklet",
+      "destRemoteTitle": "Άλλο πρόχειρο",
+      "detectedContentCount": "Εντοπισμένο περιεχόμενο ({{count}})",
+      "deviceClipboardSingleOnly": "Τα πρόχειρα συσκευής δέχονται ένα στοιχείο κάθε φορά. Επιλέξτε μία σημείωση κειμένου ή εικόνα ή χρησιμοποιήστε \"Λήψη στη συσκευή\" για αρχείο ZIP.",
+      "deviceImportedTitle": "Το πρόχειρο συσκευής εισήχθη",
+      "deviceOnlyDesc": "Τα δικαιώματα του προγράμματος περιήγησης εκθέτουν μόνο ό,τι είναι αντιγραμμένο αυτήν τη στιγμή στο πρόχειρό σας (το ιστορικό προχείρου συστήματος δεν είναι προσβάσιμο).",
+      "deviceOnlyTitle": "Μόνο τρέχον πρόχειρο συσκευής",
+      "devicePromptDefault": "Κάντε κλικ στο \"Ανάγνωση προχείρου συσκευής\" για να ελέγξετε το στοιχείο που έχετε αντιγράψει τώρα.",
+      "downloadedNamedSummary": "Έγινε λήψη του \"{{name}}\" στη συσκευή σας.",
+      "downloadedTextItem": "Έγινε λήψη ως αρχείο κειμένου",
+      "downloadedTextSummary": "Έγινε λήψη του κειμένου προχείρου ως .txt.",
+      "downloadedToDeviceStatus": "Έγινε λήψη στη συσκευή",
+      "downloadFailedRetry": "Η λήψη απέτυχε. Μπορείτε να επαναλάβετε τα αποτυχημένα στοιχεία.",
+      "downloadingFile": "Λήψη αρχείου...",
+      "downloadSelectedBtn": "Λήψη επιλεγμένων",
+      "e2eeBadge": "E2EE",
+      "e2eePassphrasePlaceholder": "Προαιρετική φράση πρόσβασης E2EE",
+      "encryptedBadge": "Κρυπτογραφημένο",
+      "enterDestinationPin": "Εισαγάγετε το PIN του προχείρου προορισμού για εξαγωγή σε αυτό.",
+      "err401": "Η συνεδρία έληξε ή το PIN δεν είναι έγκυρο. Κάντε έλεγχο ταυτότητας ξανά ή ελέγξτε το PIN.",
+      "err403": "Δεν έχετε άδεια πρόσβασης σε αυτό το ιδιωτικό πρόχειρο.",
+      "err404": "Το πρόχειρο ή το στοιχείο διαγράφηκε ή δεν υπάρχει.",
+      "err409": "Εντοπίστηκε διένεξη. Τα υπάρχοντα δεδομένα διατηρήθηκαν με ασφάλεια.",
+      "err410": "Αυτό το πρόχειρο έχει λήξει.",
+      "err413": "Η μεταφορά απορρίφθηκε επειδή έγινε υπέρβαση του μεγέθους αρχείου ή του ορίου 500 MB του προχείρου.",
+      "err429": "Πάρα πολλά αιτήματα σε σύντομο χρόνο. Περιμένετε λίγα δευτερόλεπτα και δοκιμάστε ξανά.",
+      "errNetwork": "Η σύνδεση δικτύου διακόπηκε. Βεβαιωθείτε ότι ο διακομιστής είναι προσβάσιμος και δοκιμάστε ξανά.",
+      "errTimeout": "Το αίτημα έληξε. Ελέγξτε τη σύνδεσή σας και δοκιμάστε ξανά.",
+      "errTitleDenied": "Η άδεια προχείρου απορρίφθηκε",
+      "errTitleEmpty": "Το πρόχειρο συσκευής είναι κενό",
+      "errTitleFailed": "Η ανάγνωση προχείρου απέτυχε",
+      "errTitleInsecure": "Απαιτείται ασφαλής προέλευση HTTPS",
+      "errTitleUnsupported": "Η άμεση ανάγνωση προχείρου δεν είναι διαθέσιμη",
+      "exceedsDestQuota": "Τα επιλεγμένα στοιχεία υπερβαίνουν το υπόλοιπο όριο αποθήκευσης του προχείρου προορισμού.",
+      "exceedsRemainingQuota": "Τα επιλεγμένα στοιχεία υπερβαίνουν το υπόλοιπο όριο {{mb}} MB του προχείρου σας.",
+      "executableBlocked": "Η εκτελέσιμη επέκταση \".{{ext}}\" έχει αποκλειστεί.",
+      "existingClipboardTab": "Υπάρχον πρόχειρο",
+      "expiresAt": "Λήγει {{date}}",
+      "exportedToTitle": "Εξήχθη στο #{{code}}",
+      "exportingBtn": "Εξαγωγή...",
+      "failedPartRetry": ", απέτυχαν {{count}} (μπορείτε να επαναλάβετε τα αποτυχημένα στοιχεία)",
+      "fileContentDownloadFailed": "Δεν ήταν δυνατή η λήψη του περιεχομένου του αρχείου.",
+      "fileExceeds200Mb": "Το αρχείο υπερβαίνει το όριο των 200 MB.",
+      "fileExceedsLimit": "Το αρχείο υπερβαίνει το όριο μεγέθους των 200 MB.",
+      "freeQuota": "{{size}} ελεύθερα",
+      "identicalTextExists": "Υπάρχει ήδη πανομοιότυπο κείμενο σε αυτό το πρόχειρο.",
+      "ifTextExistsIn": "Αν υπάρχει ήδη κείμενο στο #{{code}}:",
+      "imageCouldNotLoad": "Δεν ήταν δυνατή η φόρτωση της εικόνας.",
+      "importedItem": "Εισήχθη το \"{{name}}\".",
+      "importFailedRetry": "Η εισαγωγή απέτυχε· δοκιμάστε ξανά όταν είστε έτοιμοι.",
+      "importSelectedCount": "Εισαγωγή επιλεγμένων ({{count}})",
+      "importSourcesAria": "Πηγές εισαγωγής",
+      "includedInZip": "Περιλαμβάνεται στη λήψη ZIP",
+      "inspectorItemsCount": "Στοιχεία: {{count}}",
+      "inspectorSize": "Μέγεθος: {{size}}",
+      "inspectorStatusPrefix": "Κατάσταση:",
+      "inspectorTitle": "Πρόχειρο #{{code}}",
+      "itemTypeNotWritableToDevice": "Αυτός ο τύπος στοιχείου δεν μπορεί να εγγραφεί απευθείας στο πρόχειρο συσκευής.",
+      "kindFile": "ΑΡΧΕΙΟ",
+      "kindImage": "ΕΙΚΟΝΑ",
+      "kindLink": "ΣΥΝΔΕΣΜΟΣ",
+      "kindText": "ΚΕΙΜΕΝΟ",
+      "loadContentsBtn": "Φόρτωση περιεχομένου",
+      "loadContentsFailed": "Δεν ήταν δυνατή η φόρτωση περιεχομένου για το \"{{code}}\".",
+      "loadingBtn": "Φόρτωση...",
+      "lookupDestinationFailed": "Αποτυχία αναζήτησης του προχείρου προορισμού.",
+      "matchesExistingFile": "Ταιριάζει με το υπάρχον αρχείο \"{{name}}\".",
+      "metaDisconnected": "Αυτή η εξωτερική σύνδεση προχείρου δεν είναι διαθέσιμη αυτήν τη στιγμή.",
+      "metaExpired": "Αυτό το πρόχειρο έχει λήξει και δεν είναι πλέον διαθέσιμο.",
+      "metaNotFound": "Αυτό το πρόχειρο διαγράφηκε ή δεν υπάρχει.",
+      "metaPinRequired": "Εισαγάγετε το PIN προχείρου παραπάνω για να ξεκλειδώσετε και να φορτώσετε το περιεχόμενό του.",
+      "metaUnauthorized": "Αυτό το πρόχειρο είναι ιδιωτικό. Συνδεθείτε με τον λογαριασμό Acklet του κατόχου ή δώστε ένα διακριτικό κατόχου.",
+      "modeAria": "Λειτουργία διαχείρισης",
+      "newCodeParenPrefix": "(Νέος κωδικός:",
+      "noExportTargetFound": "Δεν βρέθηκε πρόχειρο που να ταιριάζει με \"{{query}}\". Μεταβείτε στο \"Δημιουργία νέου\" για εξαγωγή σε έναν ολοκαίνουργιο κωδικό.",
+      "noneBtn": "Κανένα",
+      "noRecentDesc": "Τα πρόχειρα που δημιουργείτε ή επισκέπτεστε σε κανονική λειτουργία εμφανίζονται εδώ για γρήγορη εισαγωγή κατ' απαίτηση.",
+      "noRecentTitle": "Δεν υπάρχουν άλλα αποθηκευμένα πρόσφατα πρόχειρα",
+      "noSearchMetadata": "Δεν βρέθηκαν μεταδεδομένα προχείρου για \"{{query}}\".",
+      "nothingToExportDesc": "Προσθέστε πρώτα κείμενο, εικόνες ή αρχεία σε αυτό το πρόχειρο.",
+      "nothingToExportTitle": "Τίποτα για εξαγωγή ακόμη",
+      "optionalCustomCodePlaceholder": "Προαιρετικός προσαρμοσμένος κωδικός (κενό = τυχαίος)",
+      "ownerName": "Κάτοχος: {{name}}",
+      "packagingArchive": "Συσκευασία αρχείου...",
+      "partialExportTitle": "Ολοκληρώθηκε μερική εξαγωγή",
+      "partialImportTitle": "Μερική εισαγωγή προχείρου",
+      "partialRemoteImportTitle": "Μερική απομακρυσμένη εισαγωγή",
+      "pinProtectedInspect": "Αυτό το πρόχειρο προστατεύεται με PIN. Εισαγάγετε το PIN για να ελέγξετε το περιεχόμενό του.",
+      "policyAppend": "Προσάρτηση",
+      "policyKeepBoth": "Διατήρηση και των δύο (Μετονομασία)",
+      "policyReplace": "Αντικατάσταση",
+      "policyReplaceConfirmOpt": "Αντικατάσταση (αίτημα επιβεβαίωσης)",
+      "policySkip": "Παράλειψη",
+      "policySkipDuplicates": "Παράλειψη διπλοτύπων",
+      "policySkipIfPresent": "Παράλειψη εάν υπάρχει",
+      "preparingPayload": "Προετοιμασία φορτίου προχείρου...",
+      "privateClipboard": "Ιδιωτικό πρόχειρο",
+      "readAgainBtn": "Ανάγνωση ξανά",
+      "readDeviceBtn": "Ανάγνωση προχείρου συσκευής",
+      "readDeviceReadyDesc": "Κάντε κλικ στο \"Ανάγνωση προχείρου συσκευής\" παραπάνω για να ελέγξετε και να εισαγάγετε επιλεκτικά κείμενο, συνδέσμους ή εικόνες που έχουν αντιγραφεί σε αυτήν τη συσκευή.",
+      "readingBtn": "Ανάγνωση...",
+      "readingDevice": "Ανάγνωση τρέχοντος στοιχείου από το πρόχειρο της συσκευής σας...",
+      "readyTitle": "Έτοιμο όποτε είστε",
+      "recentHint": "Εμφάνιση προχείρων που άνοιξαν προηγουμένως από το τοπικό ιστορικό. Τίποτα δεν προφορτώνεται στο παρασκήνιο — κάντε κλικ σε οποιοδήποτε αναγνωριστικό προχείρου για φόρτωση κατ' απαίτηση.",
+      "recentLabel": "Πρόσφατα:",
+      "reEncryptingText": "Επανακρυπτογράφηση κειμένου...",
+      "reloadContentsBtn": "Επαναφόρτωση περιεχομένου",
+      "remainingStorageTooltip": "Υπόλοιπος χώρος αποθήκευσης προχείρου",
+      "remoteEmptyDesc": "Δεν βρέθηκαν εισαγώγιμες σημειώσεις κειμένου, εικόνες ή αρχεία στο #{{code}}.",
+      "remoteEmptyTitle": "Το απομακρυσμένο πρόχειρο είναι κενό",
+      "remoteExportFailed": "Η εξαγωγή στο πρόχειρο προορισμού απέτυχε.",
+      "remoteExportSummary": "Απεστάλη στο πρόχειρο #{{code}}: {{ok}} εξήχθησαν, {{skip}} παραλείφθηκαν, {{fail}} απέτυχαν.",
+      "remoteImportCompleteTitle": "Η απομακρυσμένη εισαγωγή ολοκληρώθηκε",
+      "remoteImportSummary": "Εισήχθησαν {{ok}}, παραλείφθηκαν {{skip}}, απέτυχαν {{fail}}.",
+      "remoteTransferFailed": "Η απομακρυσμένη μεταφορά απέτυχε. Μπορείτε να επαναλάβετε τα αποτυχημένα στοιχεία.",
+      "removeFromRecentAria": "Αφαίρεση από τη λίστα πρόσφατων",
+      "requestingAccess": "Αίτημα πρόσβασης στο πρόχειρο του προγράμματος περιήγησης για το τρέχον περιεχόμενο...",
+      "retryFailedCount": "Επανάληψη αποτυχημένων ({{count}})",
+      "roomPinPlaceholder": "PIN δωματίου",
+      "sameExportTarget": "Το πρόχειρο προέλευσης και προορισμού δεν μπορούν να είναι ίδια.",
+      "sameSourceTargetError": "Αυτό είναι το τρέχον ανοιχτό πρόχειρο. Εισαγάγετε διαφορετικό αναγνωριστικό προχείρου για εισαγωγή.",
+      "saveBeforeExporting": "Αποθηκεύστε πρώτα το τρέχον περιεχόμενο του προχείρου σας πριν κάνετε εξαγωγή σε άλλο πρόχειρο.",
+      "searchFailed": "Δεν ήταν δυνατή η αναζήτηση προχείρων αυτήν τη στιγμή.",
+      "searchingBtn": "Αναζήτηση...",
+      "searchMetadataBtn": "Αναζήτηση μεταδεδομένων",
+      "searchMetadataHint": "Η αναζήτηση ανακτά μόνο μεταδεδομένα προχείρου. Τα περιεχόμενα δεν συγχρονίζονται ποτέ μέχρι να επιλέξετε ρητά να τα φορτώσετε.",
+      "searchPlaceholder": "Εισαγάγετε αναγνωριστικό ή κωδικό προχείρου (π.χ. ab12c)",
+      "selectAllSupported": "Επιλογή όλων των υποστηριζόμενων",
+      "selectDestinationFirst": "Αναζητήστε και επιλέξτε πρώτα ένα πρόχειρο προορισμού.",
+      "selectedSize": "{{size}} επιλεγμένο",
+      "selectOneExport": "Επιλέξτε τουλάχιστον ένα στοιχείο για εξαγωγή.",
+      "sendingToDest": "Αποστολή στο πρόχειρο προορισμού...",
+      "sendToDestinationBtn": "Αποστολή στον προορισμό",
+      "sharedByCode": "Κοινόχρηστο με κωδικό",
+      "skippedDuplicateFile": "Παραλείφθηκε διπλότυπο αρχείο που ταιριάζει με \"{{name}}\".",
+      "skippedDuplicateName": "Παραλείφθηκε το διπλότυπο \"{{name}}\".",
+      "skippedExistingText": "Παραλείφθηκε επειδή το κείμενο προχείρου υπάρχει ήδη.",
+      "skippedPart": ", παραλείφθηκαν {{count}}",
+      "sourceDevice": "Πρόχειρο συσκευής",
+      "sourceEmpty": "Κενό",
+      "sourceFiles": "Αρχεία",
+      "sourceMixed": "Μικτό",
+      "sourceRecent": "Πρόσφατα",
+      "sourceSearch": "Αναζήτηση άλλου προχείρου",
+      "sourceText": "Κείμενο",
+      "statusActive": "Ενεργό",
+      "statusDisconnected": "Αποσυνδεδεμένο",
+      "statusExpired": "Έληξε",
+      "statusFailed": "Απέτυχε",
+      "statusImported": "Εισήχθη",
+      "statusImporting": "Εισαγωγή...",
+      "statusNotFound": "Δεν βρέθηκε",
+      "statusPinRequired": "Απαιτείται PIN",
+      "statusSkipped": "Παραλείφθηκε",
+      "statusUnauthorized": "Μη εξουσιοδοτημένο",
+      "step1SelectItems": "1. Επιλογή στοιχείων ({{selected}} / {{total}})",
+      "step2ChooseDest": "2. Επιλογή προορισμού",
+      "tabExport": "Εξαγωγή",
+      "tabImport": "Εισαγωγή",
+      "targetCodeHeading": "Προορισμός #{{code}}",
+      "textContentName": "Περιεχόμενο κειμένου προχείρου",
+      "textExceeds50Mb": "Το κείμενο υπερβαίνει το όριο των 50 MB.",
+      "textImportedSaved": "Το κείμενο εισήχθη και αποθηκεύτηκε.",
+      "textNoteName": "Σημείωση κειμένου προχείρου",
+      "title": "Εισαγωγή & Εξαγωγή προχείρου",
+      "transferInProgressSubtitle": "Περιμένετε να ολοκληρωθεί το ενεργό στοιχείο.",
+      "transferInProgressTitle": "Μεταφορά σε εξέλιξη",
+      "transferringCas": "Μεταφορά μέσω CAS...",
+      "tryReadingAgain": "Δοκιμάστε ανάγνωση ξανά",
+      "unavailableDeviceClipboard": "Μη διαθέσιμο για άμεση αντιγραφή στο πρόχειρο συστήματος (χρησιμοποιήστε Λήψη ή Άλλο πρόχειρο)",
+      "validatingUploading": "Επικύρωση & μεταφόρτωση...",
+      "verifyClipboardFailed": "Αποτυχία επαλήθευσης προχείρου \"{{code}}\".",
+      "visibilityPrivateSignedIn": "Ιδιωτικό (Μόνο συνδεδεμένος κάτοχος)",
+      "writeDeviceFailed": "Αποτυχία εγγραφής στο πρόχειρο της συσκευής σας.",
+      "wrongPassphrase": "Κρυπτογραφήθηκε με διαφορετική φράση πρόσβασης. Εισαγάγετε το κλειδί E2EE παραπάνω και επαναφορτώστε.",
+      "importedCountPlural_one": "Εισήχθη {{count}} στοιχείο",
+      "importedCountPlural_other": "Εισήχθησαν {{count}} στοιχεία",
+      "itemsWithSizePlural_one": "{{count}} στοιχείο ({{size}})",
+      "itemsWithSizePlural_other": "{{count}} στοιχεία ({{size}})",
+      "savedItemsPlural_one": "{{count}} αποθηκευμένο στοιχείο",
+      "savedItemsPlural_other": "{{count}} αποθηκευμένα στοιχεία",
+      "downloadedZipPlural_one": "Έγινε λήψη αρχείου ZIP με {{count}} στοιχείο.",
+      "downloadedZipPlural_other": "Έγινε λήψη αρχείου ZIP με {{count}} στοιχεία.",
+      "downloadedDecryptedZipPlural_one": "Έγινε λήψη αποκρυπτογραφημένου ZIP με {{count}} στοιχείο.",
+      "downloadedDecryptedZipPlural_other": "Έγινε λήψη αποκρυπτογραφημένου ZIP με {{count}} στοιχεία."
+    },
+    "relative": {
+      "justNow": "μόλις τώρα"
+    },
+    "settingsModal": {
+      "accessDesc": "Ορίστε προαιρετικό τίτλο, εμβέλεια ορατότητας ή PIN πρόσβασης για #{{code}}.",
+      "accessForbidden": "Συνδεθείτε ή χρησιμοποιήστε τη συνεδρία του κατόχου για να αλλάξετε την ορατότητα ή το PIN.",
+      "accessSaved": "Οι ρυθμίσεις πρόσβασης προχείρου αποθηκεύτηκαν.",
+      "accessTitle": "Πρόσβαση & Ιδιοκτησία προχείρου",
+      "accessUpdateFailed": "Δεν ήταν δυνατή η ενημέρωση των ρυθμίσεων προχείρου.",
+      "clearPin": "Εκκαθάριση PIN",
+      "pinPlaceholder": "Νέο PIN (προαιρετικό)",
+      "retention10Days": "10 ημέρες",
+      "retention20Days": "20 ημέρες",
+      "retention7Days": "7 ημέρες",
+      "retentionDesc": "Αυτόματη εκκαθάριση ληγμένου περιεχομένου και αρχείων προχείρου.",
+      "retentionTitle": "Διατήρηση αυτόματης διαγραφής",
+      "saveAccess": "Αποθήκευση πρόσβασης",
+      "titlePlaceholder": "Προαιρετικός τίτλος προχείρου",
+      "visibilityPrivate": "Ιδιωτικό (Μόνο κάτοχος)",
+      "visibilityPublic": "Δημόσιο με κωδικό"
+    },
+    "switching": {
+      "openingPrefix": "Άνοιγμα προχείρου",
+      "title": "Σύνδεση στο Πρόχειρο"
+    },
+    "textTab": {
+      "clearAria": "Εκκαθάριση κειμένου",
+      "clearTooltip": "Εκκαθάριση κειμένου (με αναίρεση)",
+      "copiedExclaim": "Αντιγράφηκε!",
+      "copyAllAria": "Αντιγραφή όλου του κειμένου",
+      "copyAllTooltip": "Αντιγραφή όλου του κειμένου στο πρόχειρο",
+      "discard": "Απόρριψη",
+      "discardTooltip": "Απόρριψη μη αποθηκευμένων αλλαγών και επιστροφή στην τελευταία αποθηκευμένη έκδοση",
+      "importExportAria": "Εισαγωγή ή εξαγωγή προχείρου",
+      "importExportLabel": "Εισαγωγή / Εξαγωγή",
+      "importExportTooltip": "Εισαγωγή ή εξαγωγή περιεχομένου προχείρου",
+      "localEditsBadge": "Οι τοπικές σας αλλαγές (μη αποθηκευμένες)",
+      "refreshTooltip": "Ανανέωση από διακομιστή",
+      "revisions": "Αναθεωρήσεις",
+      "revisionsAria": "Προβολή αναθεωρήσεων",
+      "revisionsTooltip": "Προβολή αναθεωρήσεων έκδοσης & επαναφορά προηγούμενων αλλαγών",
+      "saveChangesAria": "Αποθήκευση αλλαγών",
+      "saveChangesTooltip": "Αποθήκευση αλλαγών",
+      "saveFailedRetryTooltip": "Η αποθήκευση απέτυχε: κάντε κλικ για επανάληψη",
+      "serverVersionBadge": "Έκδοση επιβεβαιωμένη από διακομιστή",
+      "wrap": "Αναδίπλωση",
+      "wrapDisabledTooltip": "Αναδίπλωση λέξεων ανενεργή (κάντε κλικ για ενεργοποίηση)",
+      "wrapEnabledTooltip": "Αναδίπλωση λέξεων ενεργή (κάντε κλικ για απενεργοποίηση)",
+      "wrapToggleAria": "Εναλλαγή αναδίπλωσης λέξεων"
+    },
+    "toasts": {
+      "changesDiscarded": "Οι αλλαγές απορρίφθηκαν",
+      "fileUploaded": "Το αρχείο μεταφορτώθηκε με επιτυχία",
+      "folderEmpty": "Ο φάκελος \"{{name}}\" είναι κενός",
+      "idTaken": "Το αναγνωριστικό προχείρου \"{{id}}\" χρησιμοποιείται ήδη. Επιλέξτε ένα μοναδικό.",
+      "idUpdated": "Το αναγνωριστικό προχείρου ενημερώθηκε σε \"{{id}}\"",
+      "idUpdateFailed": "Αποτυχία ενημέρωσης αναγνωριστικού προχείρου",
+      "invalidIdRange": "Το ID πρέπει να είναι 3-16 γράμματα, αριθμοί ή παύλες",
+      "pasteDirectHint": "Χρησιμοποιήστε Ctrl+V / Cmd+V για απευθείας επικόλληση κειμένου.",
+      "pastedText": "Επικολλήθηκε κείμενο από το πρόχειρο",
+      "pasteShortcutHint": "Πατήστε Ctrl+V ή Cmd+V για επικόλληση σε αυτό το πρόχειρο.",
+      "removedHistory": "Αφαιρέθηκε το \"{{code}}\" από το ιστορικό",
+      "renamedByDevice": "Το πρόχειρο μετονομάστηκε σε \"{{code}}\" από άλλη συσκευή",
+      "renameDenied": "Απορρίφθηκε η άδεια μετονομασίας αυτού του προχείρου",
+      "reselectUpload": "Επιλέξτε ξανά το αρχείο για συνέχιση της μεταφόρτωσης",
+      "restoreFailed": "Αποτυχία επαναφοράς έκδοσης",
+      "systemEmpty": "Το πρόχειρο συστήματος είναι κενό",
+      "undo": "Αναίρεση",
+      "updatedToServer": "Ενημερώθηκε στην έκδοση διακομιστή",
+      "zipFailed": "Αποτυχία συμπίεσης φακέλου \"{{name}}\": {{error}}",
+      "zippingFolderPlural_one": "Μετατροπή φακέλου \"{{name}}\" σε zip ({{count}} αρχείο)...",
+      "zippingFolderPlural_other": "Μετατροπή φακέλου \"{{name}}\" σε zip ({{count}} αρχεία)...",
+      "itemsDeletedPlural_one": "Διαγράφηκε {{count}} στοιχείο",
+      "itemsDeletedPlural_other": "Διαγράφηκαν {{count}} στοιχεία"
+    },
+    "upload": {
+      "interrupted": "Διακόπηκε",
+      "resume": "Συνέχιση",
+      "resumeTooltip": "Συνέχιση μεταφόρτωσης"
+    }
+  },
+  "timezone": {
+    "announce": {
+      "addedClock": "Προστέθηκε η πόλη {{city}} στο Παγκόσμιο Ρολόι.",
+      "addedTarget": "Προστέθηκε η πόλη {{city}} στις ζώνες προορισμού.",
+      "applied": "Εφαρμόστηκε: {{summary}}",
+      "copiedAll": "Αντιγράφηκαν {{count}} μετατρεπόμενες ώρες στο πρόχειρο.",
+      "copiedLink": "Αντιγράφηκε ο κοινόχρηστος σύνδεσμος στο πρόχειρο.",
+      "copiedZone": "Αντιγράφηκε η ώρα {{city}} στο πρόχειρο.",
+      "removedClock": "Αφαιρέθηκε η πόλη {{city}} από το Παγκόσμιο Ρολόι.",
+      "removedZone": "Αφαιρέθηκε η πόλη {{city}}.",
+      "resetNow": "Επαναφορά ημερομηνίας και ώρας στην τρέχουσα στιγμή.",
+      "swappedZones": "Έγινε εναλλαγή {{from}} και {{to}} διατηρώντας {{date}}."
+    },
+    "common": {
+      "addZone": "Προσθήκη ζώνης",
+      "clear": "Εκκαθάριση",
+      "copied": "Αντιγράφηκε",
+      "copy": "Αντιγραφή",
+      "date": "Ημερομηνία",
+      "dst": "DST",
+      "dstActive": "Θερινή ώρα ενεργή",
+      "removeCity": "Αφαίρεση {{city}}",
+      "time": "Ώρα",
+      "yourZone": "Η ζώνη σας",
+      "durH": "{{hours}} ω",
+      "durHm": "{{hours}} ω {{mins}} λ",
+      "durM": "{{mins}} λ",
+      "offsetH": "{{sign}}{{hours}} ω",
+      "offsetHm": "{{sign}}{{hours}} ω {{mins}} λ",
+      "offsetM": "{{sign}}{{mins}} λ"
+    },
+    "convert": {
+      "addTargetToSwap": "Προσθέστε μια ζώνη προορισμού για εναλλαγή",
+      "addTokyo": "Προσθήκη Τόκιο",
+      "addZoneAria": "Προσθήκη ζώνης ώρας προορισμού",
+      "addZoneTooltip": "Προσθήκη άλλης ζώνης ώρας προορισμού",
+      "clearQuickInput": "Εκκαθάριση γρήγορης εισαγωγής",
+      "clearTooltip": "Εκκαθάριση πεδίων ημερομηνίας και ώρας",
+      "convertedCardAria": "Μετατρεπόμενη ώρα {{city}}",
+      "copiedAll": "Αντιγράφηκαν όλα",
+      "copyAll": "Αντιγραφή όλων",
+      "copyAllTooltip": "Αντιγραφή όλων των μετατρεπόμενων ωρών",
+      "copyFormattedTooltip": "Αντιγραφή μορφοποιημένης ώρας",
+      "copyResultAria": "Αντιγραφή αποτελέσματος {{city}}",
+      "dstActiveSelectedDate": "Θερινή ώρα ενεργή στην επιλεγμένη ημερομηνία",
+      "dstNoticeTitle": "Ειδοποίηση μετάβασης DST",
+      "enterValidPrompt": "Εισαγάγετε έγκυρη ημερομηνία και ώρα προέλευσης για προβολή των μετατρεπόμενων αποτελεσμάτων.",
+      "from": "Από",
+      "fromSourceLabel": "Από προέλευση: {{diff}}",
+      "fromYouLabel": "Από εσάς: {{diff}}",
+      "hint": "Επιλέξτε ημερομηνία, ώρα και ζώνη προέλευσης για μετατροπή σε πολλαπλές ζώνες ώρας IANA με αυτόματο DST.",
+      "invalidInputTitle": "Μη έγκυρη είσοδος",
+      "liveLabel": "Ζωντανά: {{time}}",
+      "liveNow": "Ζωντανά τώρα",
+      "noTargetsDesc": "Προσθέστε μια πόλη ή ζώνη IANA για να δείτε τη μετατρεπόμενη ώρα.",
+      "noTargetsTitle": "Δεν υπάρχουν ζώνες ώρας προορισμού",
+      "parse": "Ανάλυση",
+      "parseTooltip": "Ανάλυση έκφρασης σε ημερομηνία, ώρα και ζώνη",
+      "quickInputAria": "Έκφραση ώρας σε φυσική γλώσσα",
+      "quickInputPlaceholder": "Γρήγορη εισαγωγή: π.χ. 3pm tomorrow in Tokyo ή 10:30 am IST to London",
+      "shortcutsShort": "Συντομεύσεις: 1–3 · S · N · T · L",
+      "shortcutsTooltip": "Συντομεύσεις πληκτρολογίου: 1–3 αλλαγή καρτέλας, S εναλλαγή ζωνών, N τρέχουσα ώρα, T εναλλαγή 12ω/24ω, L αντιγραφή συνδέσμου",
+      "sourceDateAria": "Ημερομηνία προέλευσης",
+      "sourceTimeAria": "Ώρα προέλευσης",
+      "sourceZoneLabel": "Ζώνη ώρας προέλευσης",
+      "sourceZoneTooltip": "Αναζήτηση και αλλαγή ζώνης ώρας προέλευσης",
+      "swap": "Εναλλαγή",
+      "swapCityTooltip": "Εναλλαγή {{city}} με προέλευση",
+      "swapTooltip": "Εναλλαγή προέλευσης και πρώτης ζώνης προορισμού",
+      "to": "Προς",
+      "useCurrentTime": "Χρήση τρέχουσας ώρας",
+      "useCurrentTimeTooltip": "Ορισμός ημερομηνίας και ώρας στο τώρα για {{city}}",
+      "daysMinus": "-{{count}} ημ",
+      "daysPlus": "+{{count}} ημ",
+      "nextDay": "Επόμενη ημέρα",
+      "prevDay": "Προηγούμενη ημέρα",
+      "sameAsSource": "Ίδια με την προέλευση",
+      "sameDay": "Ίδια ημέρα"
+    },
+    "errors": {
+      "dateFormat": "Η ημερομηνία πρέπει να είναι σε μορφή ΕΕΕΕ-ΜΜ-ΗΗ.",
+      "dateNotExist": "Η ημερολογιακή ημερομηνία {{date}} δεν υπάρχει.",
+      "dateRange": "Η ημερομηνία είναι εκτός έγκυρου ημερολογιακού εύρους.",
+      "dstRepeated": "Η ώρα {{time}} εμφανίζεται δύο φορές στην πόλη {{city}} (αλλαγή σε χειμερινή ώρα: {{firstAbbr}} / {{secondAbbr}}). Εμφανίζεται η πρώτη εμφάνιση ({{firstAbbr}}).",
+      "dstSkipped": "Η ώρα {{time}} δεν υπάρχει στην πόλη {{city}} (τα ρολόγια προχωρούν {{gapMinutes}}λ μπροστά). Προσαρμόστηκε σε {{adjusted}} {{abbr}}.",
+      "enterMeetingDate": "Εισαγάγετε μια έγκυρη ημερομηνία συνάντησης.",
+      "enterValidDate": "Εισαγάγετε μια έγκυρη ημερομηνία (ΕΕΕΕ-ΜΜ-ΗΗ).",
+      "enterValidTime": "Εισαγάγετε μια έγκυρη ώρα (ΩΩ:ΛΛ).",
+      "invalidDateTime": "Μη έγκυρη ημερομηνία ή ώρα.",
+      "nlEmpty": "Πληκτρολογήστε μια φράση όπως «3pm αύριο στο Τόκιο».",
+      "nlIncludeTime": "Συμπεριλάβετε μια ώρα όπως «3pm», «10:30 am», «15:00» ή «μεσημέρι».",
+      "nlRange12h": "Η ώρα είναι εκτός έγκυρου 12ωρου εύρους.",
+      "nlRange24h": "Η ώρα είναι εκτός έγκυρου 24ωρου εύρους.",
+      "nlUnknownPhrase": "Δεν ήταν δυνατή η κατανόηση του «{{phrase}}». Δοκιμάστε «3pm αύριο στο Τόκιο».",
+      "nlZoneNotFound": "Δεν βρέθηκε η ζώνη ώρας «{{zone}}».",
+      "parseFailed": "Δεν ήταν δυνατή η ανάλυση της έκφρασης.",
+      "timeFormat": "Η ώρα πρέπει να είναι σε μορφή ΩΩ:ΛΛ.",
+      "timeRange": "Η ώρα πρέπει να είναι μεταξύ 00:00 και 23:59.",
+      "unknownBaseZone": "Άγνωστη βασική ζώνη ώρας «{{zone}}».",
+      "unknownZone": "Άγνωστη ζώνη ώρας «{{zone}}»."
+    },
+    "header": {
+      "format12hTooltip": "Ρολόι 12 ωρών (Συντόμευση: T)",
+      "format24hTooltip": "Ρολόι 24 ωρών (Συντόμευση: T)",
+      "localTooltip": "Η εντοπισμένη ζώνη ώρας του συστήματός σας: {{zone}}",
+      "timeFormatAria": "Μορφή ώρας",
+      "youLabel": "Εσείς: {{city}}"
+    },
+    "planner": {
+      "addZoneAria": "Προσθήκη ζώνης ώρας συμμετέχοντα",
+      "addZoneTooltip": "Προσθήκη ζώνης ώρας ενός συμμετέχοντα",
+      "availableSlots": "Διαθέσιμες επικαλυπτόμενες ώρες",
+      "bestOverlap": "Καλύτερη επικάλυψη",
+      "bestOverlapRegionAria": "Καλύτερο επικαλυπτόμενο διάστημα σύσκεψης",
+      "bestPartial": "Καλύτερη μερική αντιστοίχιση: {{available}} από {{total}} ζώνες διαθέσιμες {{range}} ({{city}}).",
+      "copyBestTooltip": "Αντιγραφή σύνοψης καλύτερου διαστήματος σύσκεψης",
+      "copySlotAria": "Αντιγραφή διαστήματος {{range}}",
+      "copySlotTooltip": "Αντιγραφή ωρών διαστήματος",
+      "currentTime": "Τρέχουσα ώρα",
+      "emptyDesc": "Προσθέστε τουλάχιστον δύο ζώνες ώρας για σύγκριση ωρών εργασίας.",
+      "emptyTitle": "Δεν υπάρχουν ζώνες στον σχεδιαστή",
+      "end": "Λήξη",
+      "endHourAria": "Ώρα λήξης {{city}}",
+      "exportBestAria": "Εξαγωγή καλύτερου διαστήματος σύσκεψης ως αρχείο ημερολογίου .ics",
+      "exportBestTooltip": "Εξαγωγή αυτού του διαστήματος σύσκεψης ως αρχείο ημερολογίου .ics",
+      "exportIcs": "Εξαγωγή .ics",
+      "exportIcsAria": "Εξαγωγή διαστήματος {{range}} ως .ics",
+      "exportIcsTooltip": "Εξαγωγή διαστήματος ως αρχείο ημερολογίου .ics",
+      "hint": "Ορίστε ώρες εργασίας για κάθε ζώνη ώστε να επισημανθούν οι επικαλυπτόμενες ώρες σύσκεψης.",
+      "icsCopyHeader": "Διάστημα σύσκεψης ({{date}} · {{duration}})",
+      "icsTitle": "Ομαδική σύσκεψη (Σχεδιαστής ζώνης ώρας Acklet)",
+      "invalidDateTitle": "Μη έγκυρη ημερομηνία σύσκεψης",
+      "legendAria": "Υπόμνημα χρονογραμμής",
+      "loadSampleTeam": "Φόρτωση δείγματος ομάδας (NY, Λονδίνο, Βερολίνο)",
+      "longest": "Μεγαλύτερο",
+      "meetingDateAria": "Ημερομηνία σύσκεψης",
+      "needMoreDesc": "Επιλέξτε τουλάχιστον δύο ζώνες για εύρεση επικαλυπτόμενων ωρών σύσκεψης.",
+      "needMoreTitle": "Προσθήκη άλλης μίας ζώνης",
+      "noOverlapTitle": "Δεν βρέθηκε επικάλυψη. Δοκιμάστε ευρύτερες ώρες ή λιγότερες ζώνες.",
+      "overlap": "Επικάλυψη",
+      "overlapTip": "Επικάλυψη ({{city}}): {{start}} – {{end}} ({{duration}})",
+      "start": "Έναρξη",
+      "startHourAria": "Ώρα έναρξης {{city}}",
+      "timelineTitle": "24ωρη χρονογραμμή επικάλυψης ({{city}})",
+      "timelineZone": "Ζώνη χρονογραμμής",
+      "timelineZoneAria": "Ζώνη ώρας αναφοράς χρονογραμμής",
+      "workingHours": "Ώρες εργασίας",
+      "zoneLabel": "Ζώνη"
+    },
+    "tabs": {
+      "convert": "Μετατροπή",
+      "convertTooltip": "Μετατροπή ημερομηνίας και ώρας μεταξύ ζωνών",
+      "meetingPlanner": "Σχεδιαστής συσκέψεων",
+      "meetingPlannerTooltip": "Εύρεση επικαλυπτόμενων ωρών σύσκεψης μεταξύ ζωνών",
+      "viewsAria": "Προβολές ζώνης ώρας",
+      "worldClock": "Παγκόσμιο ρολόι",
+      "worldClockTooltip": "Ζωντανά παγκόσμια ρολόγια με δείκτες ημέρας/νύχτας"
+    },
+    "worldClock": {
+      "addClock": "Προσθήκη ρολογιού",
+      "addClockTooltip": "Προσθήκη πόλης ή ζώνης ώρας IANA",
+      "addZoneAria": "Προσθήκη ζώνης στο Παγκόσμιο ρολόι",
+      "addZoneTooltip": "Προσθήκη πόλης ή ζώνης IANA στο Παγκόσμιο ρολόι",
+      "cardAria": "Ζωντανό ρολόι {{city}}",
+      "currentLocalTime": "Τρέχουσα τοπική ώρα ({{time}})",
+      "day": "Ημέρα",
+      "daylight24h": "24ω φως ημέρας",
+      "daylightSr": "Πρόοδος φωτός ημέρας: Ανατολή {{sunrise}}, Δύση {{sunset}}",
+      "daytimeTooltip": "Ημέρα (06:00–17:59 τοπική)",
+      "emptyDesc": "Προσθέστε μια ζώνη ώρας για να παρακολουθείτε τη ζωντανή τοπική της ώρα.",
+      "emptyTitle": "Δεν προστέθηκαν ρολόγια ακόμη",
+      "hint": "Παρακολουθήστε τη ζωντανή τοπική ώρα, την κατάσταση ημέρας ή νύχτας και τις μετατοπίσεις UTC στις αποθηκευμένες ζώνες σας.",
+      "midnightSun": "Ήλιος του μεσονυχτίου",
+      "moveEarlier": "Μετακίνηση {{city}} νωρίτερα",
+      "moveLater": "Μετακίνηση {{city}} αργότερα",
+      "night": "Νύχτα",
+      "nighttimeTooltip": "Νύχτα (18:00–05:59 τοπική)",
+      "noSunset": "Χωρίς ηλιοβασίλεμα",
+      "polarNight": "Πολική νύχτα",
+      "sunriseLabel": "Ανατολή {{time}}",
+      "sunsetLabel": "Δύση {{time}}"
+    },
+    "picker": {
+      "addDefault": "Προσθήκη",
+      "noMatchingOptions": "Δεν υπάρχουν αντίστοιχες επιλογές",
+      "resetSearch": "Επαναφορά αναζήτησης",
+      "searchDefault": "Αναζήτηση...",
+      "searchPlaceholder": "Πόλη, ζώνη ή κωδικός (π.χ. Tokyo, IST)...",
+      "selectDefault": "Επιλογή..."
+    }
+  },
+  "tools": {
+    "timezone-converter": {
+      "name": "Μετατροπέας ζώνης ώρας",
+      "shortDescription": "Μετατρέψτε ημερομηνίες και ώρες μεταξύ ζωνών ώρας IANA με επίγνωση DST και ζωντανά τοπικά ρολόγια.",
+      "hubDescription": "Μετατρέψτε ώρες μεταξύ ζωνών ώρας IANA με DST και ζωντανά ρολόγια.",
+      "description": "Μετατρέψτε ημερομηνίες και ώρες μεταξύ παγκόσμιων ζωνών ώρας IANA χωρίς χειροκίνητους υπολογισμούς. Αναζητήστε κατά πόλη, όνομα ζώνης ή συντομογραφία, συγκρίνετε πολλούς προορισμούς ταυτόχρονα, εναλλάξτε μορφές 12ω/24ω και χειριστείτε αξιόπιστα μεταβάσεις DST, αλλαγές ημερομηνίας και ζώνες μισής ώρας/45 λεπτών.",
+      "about": "Ο Μετατροπέας ζώνης ώρας σάς επιτρέπει να μετατρέπετε οποιαδήποτε ημερομηνία και ώρα μεταξύ παγκόσμιων ζωνών ώρας IANA με ακριβή διαχείριση θερινής ώρας (DST), συγκρίσεις πολλαπλών ζωνών και ζωντανά τοπικά ρολόγια — υπολογισμένα 100% τοπικά στο πρόγραμμα περιήγησής σας.",
+      "features": [
+        "Επιλογέας ζώνης ώρας IANA με δυνατότητα αναζήτησης πόλεων, αναγνωριστικών ζώνης και συντομογραφιών",
+        "Μετατρέψτε μία ημερομηνία και ώρα προέλευσης σε πολλές ζώνες προορισμού ταυτόχρονα",
+        "Εναλλαγή με ένα κλικ μεταξύ ζώνης προέλευσης και προορισμού διατηρώντας την ημερομηνία",
+        "Αυτόματη διαχείριση θερινής ώρας (DST) και ανίχνευση μεταβάσεων",
+        "Εναλλαγή μορφής προβολής 12 ωρών και 24 ωρών",
+        "Ζωντανή ένδειξη τοπικής ώρας και διαφορά από τη δική σας ζώνη ώρας"
+      ],
+      "howTo": [
+        "Επιλέξτε τη ζώνη ώρας προέλευσης, την ημερομηνία και την ώρα.",
+        "Προσθέστε μία ή περισσότερες ζώνες ώρας προορισμού για σύγκριση.",
+        "Ελέγξτε τις μετατρεπόμενες ώρες, τις μετατοπίσεις UTC, τις αλλαγές ημέρας και τη διαφορά από την τοπική σας ζώνη.",
+        "Αντιγράψτε οποιοδήποτε μετατρεπόμενο αποτέλεσμα στο πρόχειρό σας με ένα κλικ."
+      ],
+      "faqs": [
+        {
+          "id": "faq-dst",
+          "question": "Πώς λειτουργεί η θερινή ώρα (DST);",
+          "answer": "Όλες οι μετατροπές αξιολογούν την ακριβή ημερομηνία και ώρα βάσει της βάσης δεδομένων ζωνών ώρας IANA του προγράμματος περιήγησης, προσαρμόζοντας αυτόματα τις μετατοπίσεις για μεταβάσεις DST και επισημαίνοντας παραλειπόμενες ή επαναλαμβανόμενες ώρες."
+        },
+        {
+          "id": "faq-privacy",
+          "question": "Στέλνει αυτό το εργαλείο δεδομένα σε κάποιον διακομιστή;",
+          "answer": "Όχι. Κάθε αναζήτηση και μετατροπή ζώνης ώρας εκτελείται τοπικά στη μνήμη του προγράμματος περιήγησής σας."
+        }
+      ]
+    },
+    "clipboard": {
+      "name": "Online Πρόχειρο",
+      "shortDescription": "Κοινοποιήστε κείμενο, συνδέσμους, εικόνες και αρχεία μεταξύ δύο συσκευών με έναν 5ψήφιο κωδικό.",
+      "hubDescription": "Κοινοποιήστε κείμενο, συνδέσμους, εικόνες και αρχεία μεταξύ συσκευών με έναν 5ψήφιο κωδικό.",
+      "description": "Το Online Πρόχειρο είναι ένα δωρεάν εργαλείο για τη μεταφορά περιεχομένου από μια συσκευή σε άλλη χωρίς email, καλώδια ή εφαρμογές ανταλλαγής μηνυμάτων. Επικολλήστε κείμενο ή σύνδεσμο, ή προσθέστε εικόνες και αρχεία, και θα λάβετε έναν 5ψήφιο κωδικό. Εισαγάγετε αυτόν τον κωδικό σε άλλο τηλέφωνο, tablet ή υπολογιστή και όσα κοινοποιήσατε εμφανίζονται αμέσως.\n\nΛειτουργεί σε κάθε σύγχρονο πρόγραμμα περιήγησης και δεν απαιτεί λογαριασμό. Τα κοινόχρηστα στοιχεία διατηρούνται στους διακομιστές μας μόνο ώστε η συσκευή λήψης να μπορεί να τα ανακτήσει και διαγράφονται αυτόματα μετά από 7 ημέρες. Μπορείτε επίσης να τα διαγράψετε μόνοι σας ανά πάσα στιγμή.\n\nΧρησιμοποιήστε το για να στείλετε έναν σύνδεσμο από το laptop στο κινητό σας, να μεταφέρετε φωτογραφίες σε υπολογιστή χωρίς καλώδιο ή να παραδώσετε ένα έγγραφο σε συνάδελφο σε διαφορετικό δίκτυο. Κάθε αρχείο μπορεί να είναι έως 200 MB.",
+      "about": "Το Online Πρόχειρο είναι ένας ιδιωτικός, ελαφρύς χώρος εργασίας για τη μεταφορά αποσπασμάτων κειμένου, συνδέσμων, εικόνων και αρχείων μεταξύ δύο συσκευών σε δευτερόλεπτα. Χωρίς λογαριασμό, χωρίς εγκατάσταση εφαρμογής και χωρίς καμία παρακολούθηση ή διαφήμιση.\n\nΗ εισαγωγή ενός γρήγορου 5ψήφιου κωδικού συζευγνύει τις συσκευές σας μέσω δικτύων. Το περιεχόμενο παραμένει στη μνήμη και σε προσωρινό χώρο αποθήκευσης αυστηρά μέχρι να παραδοθεί ή να λήξει, διατηρώντας τα δεδομένα σας εμπιστευτικά.",
+      "features": [
+        "Εκτελείται στο πρόγραμμα περιήγησής σας",
+        "Χωρίς εγγραφή ή δημιουργία λογαριασμού",
+        "Χωρίς παρακολούθηση και χωρίς διαφημίσεις",
+        "Άμεσος 5ψήφιος κωδικός συγχρονισμού",
+        "Έως 200 MB ανά αρχείο",
+        "Αυτόματη διαγραφή"
+      ],
+      "howTo": [
+        "Επικολλήστε το απόσπασμα κειμένου, τον σύνδεσμο ή αποθέστε αρχεία στην καρτέλα Αποστολή.",
+        "Δημιουργείται αμέσως ένας ασφαλής 5ψήφιος κωδικός σύζευξης.",
+        "Ανοίξτε το Online Πρόχειρο στη συσκευή λήψης και επιλέξτε Λήψη.",
+        "Εισαγάγετε τον 5ψήφιο κωδικό για να δείτε και να κατεβάσετε τα στοιχεία σας αμέσως."
+      ],
+      "faqs": [
+        {
+          "id": "faq-free",
+          "question": "Είναι το Online Πρόχειρο εντελώς δωρεάν στη χρήση;",
+          "answer": "Ναι. Το Online Πρόχειρο είναι εντελώς δωρεάν χωρίς κρυφές χρεώσεις, συνδρομές ή όρια χρήσης."
+        },
+        {
+          "id": "faq-privacy",
+          "question": "Συλλέγετε προσωπικά δεδομένα ή προβάλλετε διαφημίσεις;",
+          "answer": "Όχι. Η Acklet τηρεί αυστηρή υπόσχεση απορρήτου: χωρίς διαφημίσεις, χωρίς σενάρια παρακολούθησης και χωρίς συλλογή προσωπικών δεδομένων. Δεν χρειάζεται ποτέ να δώσετε διεύθυνση email ή να εγγραφείτε."
+        },
+        {
+          "id": "faq-max-size",
+          "question": "Ποιο είναι το μέγιστο υποστηριζόμενο μέγεθος αρχείου;",
+          "answer": "Μπορείτε να μεταφέρετε αρχεία έως 200 MB το καθένα. Οι μεταφορτώσεις χρησιμοποιούν τμηματοποίηση με δυνατότητα συνέχισης, ώστε οι μεταφορές να παραμένουν αξιόπιστες ακόμα και σε ασταθείς συνδέσεις."
+        },
+        {
+          "id": "faq-retention",
+          "question": "Πόσο διατηρείται διαθέσιμο το κοινόχρηστο περιεχόμενο;",
+          "answer": "Το περιεχόμενο αποθηκεύεται προσωρινά για μεταφορά και διαγράφεται αυτόματα μετά από 7 ημέρες (ή νωρίτερα αν διαγραφεί χειροκίνητα από τον αποστολέα)."
+        },
+        {
+          "id": "faq-devices",
+          "question": "Ποιες συσκευές και προγράμματα περιήγησης υποστηρίζονται;",
+          "answer": "Το Online Πρόχειρο εκτελείται απευθείας σε κάθε σύγχρονο πρόγραμμα περιήγησης σε macOS, Windows, Linux, iOS και Android χωρίς να χρειάζεται εγκατάσταση εφαρμογής."
+        }
+      ]
+    },
+    "qr-generator": {
+      "name": "Δημιουργός κωδικών QR",
+      "shortDescription": "Δημιουργήστε, προσαρμόστε και κατεβάστε κωδικούς QR υψηλής ανάλυσης τοπικά στο πρόγραμμα περιήγησής σας.",
+      "hubDescription": "Δημιουργήστε, προσαρμόστε και κατεβάστε κωδικούς QR υψηλής ανάλυσης τοπικά.",
+      "description": "Δημιουργήστε κωδικούς QR για ιστότοπους, απλό κείμενο, μηνύματα email και αριθμούς τηλεφώνου. Προσαρμόστε τη διόρθωση σφαλμάτων και το μέγεθος, ελέγξτε την αντίθεση χρωμάτων, δείτε προεπισκόπηση σε πραγματικό χρόνο και κατεβάστε ευκρινή αρχεία PNG χωρίς να στέλνετε δεδομένα σε απομακρυσμένο διακομιστή.",
+      "about": "Ο Δημιουργός QR είναι ένα ελαφρύ βοηθητικό εργαλείο με προτεραιότητα στο απόρρητο για τη δημιουργία και προσαρμογή κωδικών QR για κείμενο, URL, διευθύνσεις email και αριθμούς τηλεφώνου. Όλα υπολογίζονται 100% στην πλευρά του πελάτη χωρίς τηλεμετρία.",
+      "features": [
+        "Επεξεργασία τοπικά στο πρόγραμμα περιήγησής σας — μηδενική παρακολούθηση",
+        "Υποστηρίζει κείμενο, URL, email mailto: και τηλέφωνα tel:",
+        "Άμεση προεπισκόπηση σε πραγματικό χρόνο με κάθε πληκτρολόγηση",
+        "Λήψη PNG υψηλής ανάλυσης με ένα κλικ",
+        "Καθαρή υποστήριξη διπλού θέματος (Σκούρο & Φωτεινό)"
+      ],
+      "howTo": [
+        "Επιλέξτε τον τύπο περιεχομένου σας: Κείμενο, URL, Email ή Τηλέφωνο.",
+        "Εισαγάγετε το κείμενο ή τον σύνδεσμό σας στο πεδίο εισαγωγής.",
+        "Ελέγξτε τη ζωντανή προεπισκόπηση κωδικού QR στα δεξιά.",
+        "Κάντε κλικ στο Λήψη PNG για άμεση αποθήκευση του κωδικού σας."
+      ],
+      "faqs": [
+        {
+          "id": "faq-privacy",
+          "question": "Στέλνει αυτός ο Δημιουργός QR τα δεδομένα μου σε διακομιστή;",
+          "answer": "Όχι. Ολόκληρη η διαδικασία δημιουργίας QR πραγματοποιείται 100% τοπικά στο πρόγραμμα περιήγησής σας. Κανένα κείμενο, σύνδεσμος, email ή αριθμός τηλεφώνου δεν φεύγει ποτέ από τη συσκευή σας."
+        },
+        {
+          "id": "faq-formats",
+          "question": "Ποιοι τύποι περιεχομένου υποστηρίζονται;",
+          "answer": "Μπορείτε να δημιουργήσετε κωδικούς QR για απλό κείμενο, διευθύνσεις ιστότοπων, διευθύνσεις email RFC 5322 (mailto:) και διεθνείς αριθμούς τηλεφώνου (tel:)."
+        },
+        {
+          "id": "faq-commercial",
+          "question": "Μπορώ να χρησιμοποιήσω τους παραγόμενους κωδικούς QR για εμπορικά έργα και εκτύπωση;",
+          "answer": "Ναι! Οι παραγόμενοι κωδικοί QR είναι εντελώς δωρεάν και ελεύθεροι για προσωπική ή εμπορική χρήση."
+        }
+      ]
+    },
+    "barcode-generator": {
+      "name": "Δημιουργός γραμμωτών κωδίκων",
+      "shortDescription": "Δημιουργήστε γραμμωτούς κώδικες 1D και 2D συμβατούς με πρότυπα τοπικά στο πρόγραμμα περιήγησής σας με διανυσματική εξαγωγή.",
+      "hubDescription": "Δημιουργήστε γραμμωτούς κώδικες 1D και 2D συμβατούς με πρότυπα τοπικά στο πρόγραμμα περιήγησής σας.",
+      "description": "Δημιουργήστε γραμμωτούς κώδικες συμβατούς με πρότυπα για λιανική, εφοδιαστική και βιομηχανία. Υπολογίστε αυτόματα ψηφία ελέγχου, προσαρμόστε διαστάσεις, χρώματα και αναγνώσιμο κείμενο και εξαγάγετε ευκρινή αρχεία PNG, SVG ή PDF εξ ολοκλήρου στο πρόγραμμα περιήγησης.",
+      "about": "Ο γραμμωτός κώδικας είναι μια οπτική, αναγνώσιμη από μηχανή αναπαράσταση δεδομένων σε παράλληλες γραμμές ή δισδιάστατους πίνακες. Αυτός ο δημιουργός υποστηρίζει τυπικές συμβολογίες λιανικής, βιομηχανίας και εφοδιαστικής, όπως Code 128, EAN-13, UPC-A, UPC-E, EAN-8, ISBN-13, Code 39, Code 93, ITF-14, Interleaved 2 of 5 και Codabar, καθώς και προσωρινούς κώδικες με ημερομηνία λήξης.\n\nΟι τυπικοί γραμμωτοί κώδικες και τα μαζικά αρχεία υποβάλλονται σε επεξεργασία 100% στη μνήμη του προγράμματος περιήγησής σας: κανένα δεδομένο δεν φεύγει από τη συσκευή σας. Οι προσωρινοί γραμμωτοί κώδικες αποθηκεύουν κρυπτογραφημένα στοιχεία επαλήθευσης στους διακομιστές Acklet έως τον χρόνο λήξης τους, οπότε διαγράφονται οριστικά.",
+      "features": [
+        "Υποστηρίζει 11 τυπικές συμβολογίες λιανικής, εφοδιαστικής και βιομηχανίας",
+        "Αυτόματος υπολογισμός GS1 modulo-10 και ψηφίου ελέγχου με επικύρωση",
+        "Μεγέθυνση βάσει προτύπων με στοιχεία ελέγχου σε χιλιοστά, ίντσες και μεγέθυνση",
+        "Προσαρμόσιμα χρώματα γραμμών και φόντου με ενσωματωμένη επικύρωση αντίθεσης",
+        "Μορφοποίηση αναγνώσιμου κειμένου, έλεγχοι γραμματοσειράς και τυπική ομαδοποίηση ψηφίων",
+        "Μη απωλεστικό SVG, PNG 300 DPI, εξαγωγή διανυσματικού PDF και αντιγραφή εικόνας στο πρόχειρο",
+        "Τοπικό ιστορικό με γρήγορη ανάκληση και κοινόχρηστους συνδέσμους παραμέτρων",
+        "Μηδενικές κλήσεις διακομιστή, μηδενική τηλεμετρία και 100% απόρρητο εκτός σύνδεσης"
+      ],
+      "howTo": [
+        "Επιλέξτε τη συμβολογία προορισμού από τον ομαδοποιημένο επιλογέα μορφών.",
+        "Εισαγάγετε την τιμή δεδομένων ή τον αριθμητικό κωδικό σας στο πεδίο τιμής.",
+        "Προσαρμόστε μέγεθος, χρώματα, ήσυχη ζώνη ή επιλογές κειμένου στην καρτέλα προσαρμογής.",
+        "Κατεβάστε τον γραμμωτό κώδικά σας ως PNG, διανυσματικό SVG ή έτοιμο για εκτύπωση PDF."
+      ],
+      "faqs": [
+        {
+          "id": "faq-format-choice",
+          "question": "Ποια μορφή πρέπει να χρησιμοποιήσω;",
+          "answer": "Για καταναλωτικά προϊόντα λιανικής στη Βόρεια Αμερική χρησιμοποιήστε UPC-A. Για προϊόντα στην Ευρώπη και διεθνώς χρησιμοποιήστε EAN-13. Για βιβλία χρησιμοποιήστε ISBN-13. Για κιβώτια αποστολής και εφοδιαστική συσκευασία χρησιμοποιήστε ITF-14 ή Code 128. Για γενική απογραφή, εσωτερική παρακολούθηση και αλφαριθμητικά δεδομένα χρησιμοποιήστε Code 128."
+        },
+        {
+          "id": "faq-ean-vs-upc",
+          "question": "Ποια είναι η διαφορά μεταξύ EAN-13 και UPC-A;",
+          "answer": "Το UPC-A αποτελείται από 12 αριθμητικά ψηφία και χρησιμοποιείται κυρίως στις ΗΠΑ και τον Καναδά. Το EAN-13 αποτελείται από 13 αριθμητικά ψηφία και αποτελεί το παγκόσμιο πρότυπο λιανικής. Ένας κώδικας UPC-A είναι λειτουργικά ισοδύναμος με έναν κώδικα EAN-13 με αρχικό μηδενικό."
+        },
+        {
+          "id": "faq-gs1-prefix",
+          "question": "Χρειάζεται να καταχωρίσω αριθμούς για προϊόντα που πωλούνται σε καταστήματα;",
+          "answer": "Ναι. Εάν σκοπεύετε να πουλήσετε φυσικά εμπορεύματα μέσω εμπορικών καταστημάτων ή σούπερ μάρκετ, πρέπει να αποκτήσετε επίσημο πρόθεμα εταιρείας GS1 από τον οργανισμό GS1 (gs1.org). Για εσωτερική παρακολούθηση, κλειστή αποθήκη ή κάρτες μέλους μπορείτε να χρησιμοποιήσετε οποιαδήποτε έγκυρη ακολουθία αριθμών."
+        },
+        {
+          "id": "faq-check-digit",
+          "question": "Τι είναι το ψηφίο ελέγχου;",
+          "answer": "Το ψηφίο ελέγχου είναι το τελευταίο ψηφίο σε έναν αριθμό γραμμωτού κώδικα που υπολογίζεται από έναν αριθμητικό τύπο (όπως GS1 modulo 10) επί των προηγούμενων ψηφίων. Αποτρέπει την εσφαλμένη ανάγνωση κατεστραμμένων ή ελλιπών γραμμωτών κωδίκων από τους σαρωτές."
+        },
+        {
+          "id": "faq-scanning-issues",
+          "question": "Γιατί δεν σαρώνεται ο γραμμωτός κώδικάς μου;",
+          "answer": "Συχνές αιτίες είναι τα ανεπαρκή περιθώρια ήσυχης ζώνης γύρω από τις γραμμές, η χαμηλή χρωματική αντίθεση (όπως ανοιχτόχρωμες γραμμές σε σκούρο φόντο), η εκτύπωση κάτω από το ελάχιστο συνιστώμενο μέγεθος ή η εισαγωγή μη έγκυρων χαρακτήρων για την επιλεγμένη συμβολογία."
+        },
+        {
+          "id": "faq-print-size",
+          "question": "Σε τι μέγεθος πρέπει να εκτυπώσω;",
+          "answer": "Για τους λιανικούς κώδικες EAN-13 και UPC-A, το ονομαστικό τυπικό πλάτος 100% είναι περίπου 37,29 mm (1,47 in) με ύψος 25,93 mm (1,02 in). Οι προδιαγραφές GS1 επιτρέπουν μεγέθυνση μεταξύ 80% και 200%. Για ετικέτες αποστολής, μεγαλύτερες διαστάσεις εξασφαλίζουν αξιόπιστη σάρωση από μεγαλύτερη απόσταση."
+        },
+        {
+          "id": "faq-colors",
+          "question": "Μπορώ να χρησιμοποιήσω χρώματα;",
+          "answer": "Οι περισσότεροι οπτικοί σαρωτές γραμμωτών κωδίκων χρησιμοποιούν λέιζερ ή αισθητήρες κόκκινου φωτός. Οι σκούρες γραμμές (μαύρο, σκούρο μπλε, σκούρο πράσινο) σε ανοιχτό φόντο (λευκό, ανοιχτό κίτρινο) σαρώνουν αξιόπιστα. Μην χρησιμοποιείτε ποτέ κόκκινες ή πορτοκαλί γραμμές και αποφύγετε ανοιχτές γραμμές σε σκούρο φόντο."
+        },
+        {
+          "id": "faq-bulk",
+          "question": "Μπορώ να δημιουργήσω πολλούς ταυτόχρονα;",
+          "answer": "Η Φάση 1 εστιάζει στη δημιουργία και προσαρμογή μεμονωμένων γραμμωτών κωδίκων υψηλής πιστότητας. Η μαζική δημιουργία δέσμης, η διαδοχική αρίθμηση και η μεταφόρτωση CSV προγραμματίζονται για τη Φάση 2."
+        },
+        {
+          "id": "faq-privacy",
+          "question": "Αποθηκεύονται τα δεδομένα μου;",
+          "answer": "Οι τυπικοί γραμμωτοί κώδικες δημιουργούνται εξ ολοκλήρου στον πελάτη, στη μνήμη του προγράμματος περιήγησης· κανένας αριθμός, όνομα ή τιμή δεν αποστέλλεται σε διακομιστή. Όταν δημιουργείτε έναν προσωρινό γραμμωτό κώδικα, το αρχείο επαλήθευσής του αποθηκεύεται κρυπτογραφημένο στο Acklet έως την ημερομηνία λήξης που επιλέξατε και κατόπιν διαγράφεται αυτόματα."
+        },
+        {
+          "id": "faq-barcode-vs-qr",
+          "question": "Ποια είναι η διαφορά μεταξύ γραμμωτού κώδικα και κωδικού QR;",
+          "answer": "Οι παραδοσιακοί γραμμικοί κώδικες 1D περιέχουν από 1 έως 80 αλφαριθμητικούς χαρακτήρες σε κάθετες γραμμές και είναι ιδανικοί για γρήγορες αναζητήσεις προϊόντων και κωδικούς αποθέματος. Οι κωδικοί QR 2D αποθηκεύουν χιλιάδες χαρακτήρες σε τετράγωνο πλέγμα, υποστηρίζοντας συνδέσμους ιστότοπων, κάρτες επαφής και σάρωση από κάμερα κινητού από κάθε γωνία."
+        }
+      ]
+    },
+    "datalens": {
+      "name": "DataLens",
+      "shortDescription": "Πάγκος εργασίας δομημένων δεδομένων πολλαπλών μορφών για μορφοποίηση, έλεγχο, επικύρωση, σύγκριση και οπτικοποίηση JSON, YAML, XML και άλλων.",
+      "hubDescription": "Μορφοποιήστε, ελέγξτε, επικυρώστε και συγκρίνετε δεδομένα JSON, YAML, XML και CSV.",
+      "description": "Καθαρίστε ακατάστατα δεδομένα, επικυρώστε τη σύνταξη με ενδείξεις σφαλμάτων ανά γραμμή, συγκρίνετε έγγραφα με διαχωρισμένες ή ενοποιημένες διαφορές, ισοπεδώστε ιεραρχικά δεδομένα σε πίνακες, εξερευνήστε διαδραστικά δέντρα AST και δημιουργήστε μοντέλα τύπων σε 9 γλώσσες προγραμματισμού.\n\nΤο DataLens λειτουργεί με εντολές JSON, YAML, XML, CSV, TOML και cURL, με ζωντανές μετατροπές μορφών και αυτόματη επιδιόρθωση κοινών συντακτικών λαθών.",
+      "about": "Το DataLens είναι ένας γρήγορος, φιλικός προς το πληκτρολόγιο πάγκος εργασίας δομημένων δεδομένων για μορφοποίηση, επικύρωση, έλεγχο, σύγκριση και μετασχηματισμό δεδομένων JSON, YAML, XML, CSV, TOML και cURL με μηδενική μετάδοση σε διακομιστή.\n\nΌλη η ανάλυση, η επικύρωση AST, η ισοπέδωση σχημάτων, η σχεδίαση γραφημάτων και οι συγκρίσεις diff εκτελούνται αυστηρά στη μνήμη του τοπικού σας προγράμματος περιήγησης.",
+      "features": [
+        "Εκτέλεση 100% εκτός σύνδεσης στην πλευρά του πελάτη — μηδενική μετάδοση σε διακομιστή",
+        "Υποστήριξη πολλαπλών μορφών για JSON, YAML, XML, CSV, TOML και cURL",
+        "Άμεση μορφοποίηση, ελαχιστοποίηση, ταξινόμηση κλειδιών, διαφυγή χαρακτήρων και επιδιόρθωση",
+        "Διαδραστικό πρόγραμμα προβολής δέντρου AST με αναζήτηση κόμβων και εργαλεία αντιγραφής",
+        "Επίπεδη προβολή πίνακα με ταξινομήσιμες στήλες και εξαγωγή σε CSV/HTML",
+        "Προηγμένη μηχανή σύγκρισης diff διαχωρισμένη και ενοποιημένη σε επίπεδο λέξης",
+        "Δημιουργός κώδικα συμβάσεων τύπων σε 9 γλώσσες (TypeScript, Python, Go, Rust, Java κ.ά.)"
+      ],
+      "howTo": [
+        "Επικολλήστε ακατέργαστο JSON, YAML, XML, CSV, TOML ή cURL στον επεξεργαστή.",
+        "Κάντε κλικ στο Μορφοποίηση για εξωραϊσμό ή χρησιμοποιήστε δευτερεύοντα εργαλεία μετασχηματισμού.",
+        "Επιθεωρήστε τα δεδομένα στις προβολές Δέντρο, Πίνακας, Γράφημα, Στατιστικά ή Δημιουργία κώδικα.",
+        "Μεταβείτε στο Σύγκριση & Diff για να ελέγξετε τις αλλαγές μεταξύ δύο συνόλων δεδομένων."
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "Μεταδίδονται ή αποθηκεύονται απομακρυσμένα τα δεδομένα μου;",
+          "answer": "Όχι. Όλη η ανάλυση, επικύρωση, μετασχηματισμός και σύγκριση εκτελούνται αυστηρά στη μνήμη εκτέλεσης του τοπικού προγράμματος περιήγησής σας."
+        },
+        {
+          "id": "formats",
+          "question": "Ποιες μορφές δεδομένων υποστηρίζονται;",
+          "answer": "Το DataLens αναλύει και μετατρέπει εγγενώς μεταξύ JSON, YAML, XML, CSV, TOML και εντολών cURL."
+        }
+      ]
+    },
+    "color-studio": {
+      "name": "Color Studio",
+      "shortDescription": "Ενοποιημένη σουίτα χρωμάτων: προηγμένος επιλογέας, εξαγωγή από εικόνα, δημιουργός διαβαθμίσεων, ελεγκτής αντίθεσης WCAG, γεννήτρια παλετών και προσομοιωτής όρασης.",
+      "hubDescription": "Έξι εργαλεία χρώματος στο πρόγραμμα περιήγησης για επιλογή, παλέτες, διαβαθμίσεις και WCAG.",
+      "description": "Σχεδιάστε, εξαγάγετε, δοκιμάστε και εξαγάγετε προσβάσιμα χρωματικά συστήματα χωρίς μεταφορτώσεις στον διακομιστή. Περιλαμβάνει Προηγμένο Επιλογέα, Εξαγωγέα Εικόνας, Δημιουργό Διαβαθμίσεων CSS, Ελεγκτή Αντίθεσης WCAG, Δημιουργό Αρμονικής Παλέτας και Προσομοιωτή Αχρωματοψίας.",
+      "about": "Το Acklet Color Studio συγκεντρώνει έξι βασικά εργαλεία χρώματος σε έναν ενιαίο δημιουργικό σταθμό εργασίας στο πρόγραμμα περιήγησης.\n\nΜετατρέψτε μορφές σε πραγματικό χρόνο μεταξύ HEX, RGB, HSL, HSV και CMYK· δειγματίστε κυρίαρχα χρώματα από εικόνες· συνθέστε ομαλές διαβαθμίσεις CSS· ελέγξτε την προσβασιμότητα με WCAG 2.1· δημιουργήστε αρμονικές παλέτες και προσομοιώστε οκτώ διαταραχές έγχρωμης όρασης — όλα τοπικά στη μνήμη του προγράμματος περιήγησής σας.",
+      "features": [
+        "Προηγμένος επιλογέας χρώματος με καμβά φάσματος 2D, ρυθμιστικά απόχρωσης και διαφάνειας",
+        "Μετατροπή σε πραγματικό χρόνο μεταξύ των μορφών HEX, RGB, HSL, HSV και CMYK",
+        "Εξαγωγή χρωμάτων εικόνας στο πρόγραμμα περιήγησης μέσω καμβά HTML5 με διαδραστικό μεγεθυντικό φακό",
+        "Διαδραστικός δημιουργός διαβαθμίσεων CSS με επιλογέα γωνίας και μετακινούμενα σημεία χρώματος",
+        "Ελεγκτής αντίθεσης WCAG 2.1 AA & AAA με άμεση έξυπνη ρύθμιση φωτεινότητας",
+        "Δημιουργός αρμονικής παλέτας χρωμάτων (Ανάλογη, Συμπληρωματική, Τριαδική, Τετραδική)",
+        "Προσομοίωση αχρωματοψίας για όλες τις 8 διαταραχές με χρήση πινάκων Brettel & Vienot",
+        "100% ιδιωτική εκτέλεση στη μνήμη πελάτη με μηδενική παρακολούθηση"
+      ],
+      "howTo": [
+        "Επιλέξτε μια ενότητα από την επάνω γραμμή πλοήγησης ή τον τμηματοποιημένο διακόπτη.",
+        "Επιλέξτε, εξαγάγετε ή δημιουργήστε χρώματα χρησιμοποιώντας τα διαδραστικά στοιχεία ελέγχου.",
+        "Κάντε κλικ σε οποιοδήποτε δείγμα χρώματος για να αντιγράψετε την τιμή του σε HEX, RGB ή HSL.",
+        "Κοινοποιήστε χρώματα μεταξύ ενοτήτων με ένα κλικ για να δοκιμάσετε την αντίθεση ή να δημιουργήσετε διαβαθμίσεις."
+      ],
+      "faqs": [
+        {
+          "id": "faq-privacy",
+          "question": "Αποστέλλονται οι εικόνες ή τα χρώματά μου σε κάποιον διακομιστή;",
+          "answer": "Όχι. Τα πάντα στο Color Studio εκτελούνται εξ ολοκλήρου στη συσκευή σας μέσα στη μνήμη του προγράμματος περιήγησης. Οι εικόνες αποκωδικοποιούνται τοπικά σε έναν καμβά HTML5 και δεν φεύγουν ποτέ από τον υπολογιστή σας."
+        },
+        {
+          "id": "faq-wcag",
+          "question": "Ποιες αναλογίες αντίθεσης απαιτούνται για προσβασιμότητα;",
+          "answer": "Το WCAG 2.1 απαιτεί ελάχιστη αναλογία αντίθεσης 4,5:1 για κανονικό κείμενο και 3:1 για μεγάλο κείμενο (18pt ή 14pt έντονο) για το Επίπεδο AA. Το Επίπεδο AAA απαιτεί 7:1 για κανονικό κείμενο και 4,5:1 για μεγάλο κείμενο."
+        },
+        {
+          "id": "faq-sharing",
+          "question": "Μπορώ να μεταφέρω χρώματα μεταξύ διαφορετικών ενοτήτων;",
+          "answer": "Ναι. Κάθε δείγμα χρώματος περιλαμβάνει κουμπιά γρήγορης ενέργειας για να στείλετε αμέσως αυτό το χρώμα στον Ελεγκτή Αντίθεσης, τον Δημιουργό Διαβαθμίσεων, τη Γεννήτρια Παλετών ή τον Επιλογέα Χρωμάτων."
+        }
+      ]
+    },
+    "device-studio": {
+      "name": "Device Studio",
+      "shortDescription": "Ενοποιημένη σουίτα διαγνωστικών προγράμματος περιήγησης: κάμερα web, μικρόφωνο, ηχεία, ταχύτητα internet, δημόσια IP και κοινοποίηση οθόνης.",
+      "hubDescription": "Δοκιμάστε κάμερα, μικρόφωνο, ηχεία, ταχύτητα internet, δημόσια IP και οθόνη.",
+      "description": "Δοκιμάστε, βαθμονομήστε και διαγνώστε την κάμερα, το μικρόφωνο, την έξοδο ήχου, την ταχύτητα internet, τη δημόσια IP και την κοινοποίηση οθόνης χωρίς παρακολούθηση. Διαθέτει 6 ανεξάρτητες ενότητες δοκιμών, έλεγχο ετοιμότητας σύσκεψης, βαθμολογία υγείας συσκευής και διαγνωστικές αναφορές.",
+      "about": "Το Acklet Device Studio συγκεντρώνει έξι βασικά διαγνωστικά εργαλεία σε έναν ενιαίο σταθμό δοκιμών υλικού και δικτύου στο πρόγραμμα περιήγησης.\n\nΔοκιμάστε και βαθμονομήστε την κάμερα web με ζωντανή ανίχνευση ανάλυσης και FPS· επαληθεύστε την ευαισθησία μικροφώνου με μετρητή ντεσιμπέλ, παλμογράφο και αναπαραγωγή 5 δευτερολέπτων· ελέγξτε στερεοφωνικά κανάλια ηχείων και ακουστικών, σαρώσεις συχνοτήτων και προφίλ θορύβου· μετρήστε λήψη, αποστολή, ping και jitter σε πραγματικό χρόνο· ελέγξτε τη δημόσια IP, τον ISP και τη διαρροή WebRTC· και δοκιμάστε την κοινοποίηση οθόνης — όλα 100% τοπικά.",
+      "features": [
+        "Ζωντανή δοκιμή κάμερας web με ανίχνευση ανάλυσης (4K/1080p/720p/VGA), μετρητή FPS, ανάλυση φωτεινότητας και λήψη στιγμιότυπου",
+        "Αναλυτής μικροφώνου πραγματικού χρόνου με μετρητή dBFS, παλμογράφο ήχου, φάσμα συχνοτήτων FFT και αναπαραγωγή βρόχου 5 δευτ.",
+        "Διαγνωστική σουίτα ηχείων και ακουστικών με απομόνωση αριστερού/δεξιού καναλιού, σαρώσεις 20Hz-20kHz και γεννήτριες θορύβου",
+        "Ακριβής δοκιμή ταχύτητας internet στο πρόγραμμα περιήγησης που μετρά λήψη, αποστολή, καθυστέρηση ping και jitter",
+        "Έλεγχος δημόσιας IP και δικτύου που εμφανίζει IPv4/IPv6, ISP, ASN, γεωγραφική θέση, έλεγχο διαρροής τοπικού LAN και λεπτομέρειες δικτύου",
+        "Διαγνωστικός έλεγχος κοινοποίησης οθόνης που επαληθεύει την επιφάνεια εμφάνισης, ανάλυση καταγραφής, ρυθμό καρέ και ήχο συστήματος",
+        "Δοκιμή ετοιμότητας σύσκεψης με 1 κλικ για επαλήθευση ήχου, εικόνας και δικτύου για Zoom, Google Meet και Microsoft Teams",
+        "Εγγύηση 100% απορρήτου στην πλευρά του πελάτη χωρίς μετάδοση βίντεο, ήχου ή εγγραφών σε εξωτερικούς διακομιστές"
+      ],
+      "howTo": [
+        "Επιλέξτε μια ενότητα υλικού ή δικτύου από τις επάνω καρτέλες πλοήγησης ή τις κάρτες αρχικής σελίδας.",
+        "Χορηγήστε δικαιώματα στο πρόγραμμα περιήγησης όταν ζητηθούν για Κάμερα, Μικρόφωνο ή Κοινοποίηση οθόνης.",
+        "Ακολουθήστε τις οδηγίες ζωντανής δοκιμής για να ελέγξετε την απόκριση υλικού, τα επίπεδα έντασης ή τις ταχύτητες δικτύου.",
+        "Εκτελέστε τη Δοκιμή Ετοιμότητας Σύσκεψης πριν από σημαντικές βιντεοδιασκέψεις για έναν πλήρη έλεγχο συστήματος."
+      ],
+      "faqs": [
+        {
+          "id": "faq-privacy",
+          "question": "Αποθηκεύονται ή αποστέλλονται οι ροές βίντεο κάμερας ή ήχου μικροφώνου σε διακομιστή;",
+          "answer": "Όχι. Τα πάντα στο Device Studio εκτελούνται εξ ολοκλήρου στο sandbox του προγράμματος περιήγησής σας. Κανένα καρέ βίντεο, ηχογράφηση ή καταγραφή οθόνης δεν μεταδίδεται ποτέ σε καμία υπηρεσία ή τρίτο μέρος."
+        },
+        {
+          "id": "faq-permissions",
+          "question": "Γιατί το πρόγραμμα περιήγησής μου ζητά άδειες κάμερας, μικροφώνου ή κοινοποίησης οθόνης;",
+          "answer": "Τα προγράμματα περιήγησης απαιτούν ρητή άδεια χρήστη προτού επιτρέψουν σε ιστοσελίδες την πρόσβαση σε φυσικό υλικό ή τη λήψη περιεχομένου οθόνης. Μπορείτε να ανακαλέσετε αυτές τις άδειες ανά πάσα στιγμή από τη γραμμή διευθύνσεων."
+        },
+        {
+          "id": "faq-speed-accuracy",
+          "question": "Πόσο ακριβής είναι η δοκιμή ταχύτητας internet στο πρόγραμμα περιήγησης;",
+          "answer": "Η δοκιμή ταχύτητας μετρά τη σταθερή απόδοση και τον χρόνο μετ' επιστροφής (RTT) χρησιμοποιώντας τυπική ροή HTTPS προς παγκόσμιους κόμβους CDN υψηλής χωρητικότητας, παρέχοντας πραγματική μέτρηση εύρους ζώνης χωρίς Flash ή πρόσθετα."
+        },
+        {
+          "id": "faq-loopback",
+          "question": "Τι είναι η δοκιμή βρόχου μικροφώνου;",
+          "answer": "Η δοκιμή βρόχου καταγράφει ένα δείγμα 5 δευτερολέπτων της φωνής σας και το αναπαράγει πίσω σε εσάς μέσω των ηχείων ή των ακουστικών σας, ώστε να ακούσετε ακριβώς πώς ακούγεστε στους άλλους συμμετέχοντες."
+        }
+      ]
+    },
+    "temp-email": {
+      "name": "Προσωρινό Email",
+      "shortDescription": "Δημιουργήστε προσωρινά εισερχόμενα email μίας χρήσης, λάβετε μηνύματα σε πραγματικό χρόνο και εξαγάγετε αυτόματα κωδικούς OTP και συνδέσμους επαλήθευσης.",
+      "hubDescription": "Δημιουργήστε προσωρινά εισερχόμενα μίας χρήσης και εξαγάγετε OTP σε πραγματικό χρόνο.",
+      "description": "Δημιουργήστε άμεσα προσωρινές διευθύνσεις email, λάβετε εισερχόμενα μηνύματα σε πραγματικό χρόνο με έξυπνη αυτόματη ανανέωση και εξαγάγετε αυτόματα κωδικούς επαλήθευσης OTP και συνδέσμους επιβεβαίωσης με αντιγραφή ενός κλικ.\n\nΔιαχειριστείτε πολλά προσωρινά εισερχόμενα ταυτόχρονα, κοινοποιήστε τα μεταξύ συσκευών με κωδικούς QR και διαβάστε μηνύματα HTML με ασφάλεια και προστασία από παρακολούθηση. Δεν απαιτείται εγγραφή.",
+      "about": "Το Προσωρινό Email είναι μια ιδιωτική υπηρεσία εισερχομένων μίας χρήσης που υποστηρίζεται από το API Mail.tm. Παρέχει άμεσα, ανώνυμα γραμματοκιβώτια για λήψη email ενεργοποίησης, κωδικών επαλήθευσης και κωδικών μίας χρήσης χωρίς να αποκαλύπτετε το προσωπικό σας email.\n\nΌλα τα μηνύματα και τα εισερχόμενα είναι εφήμερα και λήγουν αυτόματα, προστατεύοντας το απόρρητό σας κατά τις εγγραφές και τις δοκιμές εφαρμογών.",
+      "features": [
+        "Άμεση δημιουργία προσωρινού email κατά τη φόρτωση της σελίδας",
+        "Υποστηρίζεται από τη δημόσια υποδομή και το API του Mail.tm",
+        "Ζωντανά εισερχόμενα με ρυθμιζόμενη αυτόματη ανανέωση (5δ, 10δ, 15δ, 30δ ή χειροκίνητη)",
+        "Ο έξυπνος εξαγωγέας OTP ανιχνεύει κωδικούς επαλήθευσης 4-8 ψηφίων με αντιγραφή 1 κλικ",
+        "Αυτόματος ανιχνευτής συνδέσμων επαλήθευσης με πρόσβαση επιβεβαίωσης 1 κλικ",
+        "Ασφαλής απόδοση email HTML σε sandbox με αποτροπή διαρροής CSS",
+        "Προστασία παρακολούθησης που αποκλείει απομακρυσμένα pixel κατασκοπείας",
+        "Πολλαπλά ταυτόχρονα προσωρινά εισερχόμενα με εύκολη εναλλαγή",
+        "Κοινοποίηση κωδικού QR για προβολή των ίδιων εισερχομένων σε κινητές συσκευές",
+        "Άμεση αναζήτηση και φιλτράρισμα κατά αποστολέα, θέμα, OTP και συνημμένα",
+        "Υποστήριξη διπλού θέματος υψηλής αντίθεσης (Σκούρο & Φωτεινό) κατά WCAG AA",
+        "Προσαρμοστική διάταξη για κινητά με ειδικό συρόμενο προβολέα μηνυμάτων"
+      ],
+      "howTo": [
+        "Αντιγράψτε την παραγόμενη προσωρινή διεύθυνση email σας με ένα κλικ.",
+        "Χρησιμοποιήστε τη διεύθυνση κατά την εγγραφή σε οποιονδήποτε ιστότοπο ή κατά τη δοκιμή ροών email.",
+        "Περιμένετε λίγα δευτερόλεπτα ώστε να εμφανιστεί το εισερχόμενο μήνυμα στα ζωντανά εισερχόμενά σας.",
+        "Κάντε κλικ στο email για να δείτε το περιεχόμενό του ή αντιγράψτε αμέσως τον επισημασμένο κωδικό OTP.",
+        "Όταν τελειώσετε, αλλάξτε εισερχόμενα, τροποποιήστε τη διεύθυνση ή διαγράψτε εντελώς το γραμματοκιβώτιο."
+      ],
+      "faqs": [
+        {
+          "id": "faq-what-is-temp-email",
+          "question": "Τι είναι μια προσωρινή διεύθυνση email;",
+          "answer": "Μια προσωρινή διεύθυνση email (μίας χρήσης) είναι ένα γραμματοκιβώτιο που δημιουργείται για λήψη email χωρίς να εκθέτετε την πραγματική προσωπική σας διεύθυνση email. Προστατεύει τα κύρια εισερχόμενά σας από spam και διαρροές δεδομένων."
+        },
+        {
+          "id": "faq-how-long-active",
+          "question": "Πόσο διαρκούν οι προσωρινές διευθύνσεις email;",
+          "answer": "Τα προσωρινά εισερχόμενα και μηνύματα είναι εφήμερα. Όσο είναι ενεργά στη συνεδρία του προγράμματος περιήγησής σας, παραμένουν προσβάσιμα και ανανεώνονται αυτόματα. Το Mail.tm διατηρεί μηνύματα προσωρινά πριν την αυτόματη λήξη και εκκαθάριση."
+        },
+        {
+          "id": "faq-can-i-send-email",
+          "question": "Μπορώ να στείλω email από αυτήν την προσωρινή διεύθυνση;",
+          "answer": "Όχι. Για την αποτροπή spam και κατάχρησης, το Mail.tm και η Acklet υποστηρίζουν μόνο τη λήψη εισερχόμενων email. Δεν μπορείτε να στείλετε εξερχόμενα μηνύματα."
+        },
+        {
+          "id": "faq-otp-detection",
+          "question": "Πώς λειτουργεί ο Έξυπνος Εξαγωγέας OTP;",
+          "answer": "Όταν φτάνει ένα εισερχόμενο email, ο έξυπνος αναλυτής μας στην πλευρά του πελάτη σαρώνει το θέμα, το απλό κείμενο και το σώμα HTML για κωδικούς επαλήθευσης, PIN ασφαλείας και κωδικούς μίας χρήσης. Εάν βρεθεί, τον επισημαίνει με κουμπί αντιγραφής ενός κλικ."
+        },
+        {
+          "id": "faq-privacy-security",
+          "question": "Είναι αυτή η υπηρεσία προσωρινού email ιδιωτική και ασφαλής;",
+          "answer": "Ναι. Δεν απαιτούμε λογαριασμούς, κωδικούς πρόσβασης ή προσωπικά στοιχεία. Τα pixel παρακολούθησης αποκλείονται από προεπιλογή. Ωστόσο, επειδή οι προσωρινοί τομείς είναι δημόσιοι και εφήμεροι, μην χρησιμοποιείτε ποτέ email μίας χρήσης για τραπεζικούς ή επίσημους κρατικούς λογαριασμούς."
+        },
+        {
+          "id": "faq-multiple-inboxes",
+          "question": "Μπορώ να διαχειρίζομαι περισσότερα από ένα προσωρινά email ταυτόχρονα;",
+          "answer": "Ναι! Μπορείτε να δημιουργήσετε έως 5 ταυτόχρονα προσωρινά εισερχόμενα και να εναλλάσσεστε μεταξύ τους χρησιμοποιώντας τον επιλογέα εισερχομένων στο επάνω μέρος του εργαλείου."
+        }
+      ]
+    },
+    "file-converter": {
+      "name": "Μετατροπέας αρχείων",
+      "shortDescription": "Μετατρέψτε έγγραφα, υπολογιστικά φύλλα, παρουσιάσεις και αρχεία με πιστότητα, ελέγχους δομής και απόρρητο.",
+      "hubDescription": "Μετατρέψτε έγγραφα, υπολογιστικά φύλλα, παρουσιάσεις και αρχεία ιδιωτικά.",
+      "description": "Ανεβάστε έως 20 έγγραφα, ελέγξτε δομικά στοιχεία, ρυθμίστε την πιστότητα διάταξης και τα εύρη σελίδων και κατεβάστε μεμονωμένα αρχεία ή ένα ενοποιημένο αρχείο ZIP χωρίς υδατογραφήματα.",
+      "about": "Ο Μετατροπέας αρχείων παρέχει μαζικό μετασχηματισμό εγγράφων πολλαπλών μορφών μεταξύ DOCX, XLSX, PDF και δημοφιλών μορφών.\n\nΔιαθέτει βαθύ έλεγχο δομής, προεπιλογές πιστότητας διάταξης, υποστήριξη OCR και προγραμματισμένο αυτόματο καθαρισμό.",
+      "features": [
+        "Μετατρέψτε έως 20 έγγραφα ταυτόχρονα με μαζική ουρά",
+        "Ο έλεγχος δομής ανιχνεύει επικεφαλίδες, πίνακες, στήλες και ενσωματωμένα γραφικά",
+        "Προεπιλογές πιστότητας διάταξης: Επεξεργάσιμο κείμενο, Ισορροπημένη ροή και Ακριβής διάταξη",
+        "Επιλεκτική μετατροπή εύρους σελίδων (π.χ. 1-3, 5)",
+        "Δημιουργία μεμονωμένου αρχείου ZIP ή λήψεις ξεχωριστών εγγράφων",
+        "Διαγράφονται αυτόματα μετά από 1 ώρα χωρίς παρακολούθηση ή υδατογραφήματα"
+      ],
+      "howTo": [
+        "Επιλέξτε ή αποθέστε έως 20 έγγραφα στη ζώνη μεταφόρτωσης.",
+        "Επιλέξτε μορφή προορισμού, πιστότητα διάταξης και προαιρετικά εύρη σελίδων.",
+        "Κάντε κλικ στο Μετατροπή για ασύγχρονη επεξεργασία και λήψη μόλις είναι έτοιμα."
+      ],
+      "faqs": [
+        {
+          "id": "formats",
+          "question": "Ποιες μορφές υποστηρίζονται;",
+          "answer": "Microsoft Word (.docx, .doc), Excel (.xlsx, .xls, .csv), PowerPoint (.pptx, .ppt), OpenDocument (.odt, .ods, .odp), Απλό κείμενο (.txt) και έξοδος PDF."
+        },
+        {
+          "id": "structure-check",
+          "question": "Τι είναι η λειτουργία Ελέγχου δομής;",
+          "answer": "Ο Έλεγχος δομής επιθεωρεί αυτόματα το έγγραφό σας για ανίχνευση επικεφαλίδων, πινάκων, στηλών και γραφικών, εμφανίζοντάς τα ως ενημερωτικές ετικέτες πριν από τη μετατροπή."
+        },
+        {
+          "id": "retention",
+          "question": "Πόσο καιρό διατηρούνται τα μεταφορτωμένα αρχεία;",
+          "answer": "Όλα τα μεταφορτωμένα αρχεία και οι μετατρεπόμενες έξοδοι διαγράφονται αυτόματα από τον διακομιστή μετά από 1 ώρα."
+        }
+      ]
+    },
+    "url-shortener": {
+      "name": "Συντομευτής URL",
+      "shortDescription": "Συντομεύστε έναν μακρύ σύνδεσμο σε έναν συμπαγή που μπορείτε να κοινοποιήσετε.",
+      "hubDescription": "Συντομεύστε έναν μακρύ σύνδεσμο σε ένα συμπαγές URL προς κοινοποίηση.",
+      "description": "Συντομεύστε μακρείς συνδέσμους σε συμπαγείς με προαιρετικά ψευδώνυμα και ημερομηνίες λήξης. Μπορείτε να ορίσετε περιόδους λήξης, να κάνετε προεπισκόπηση προορισμών και να παρακολουθείτε τα συνολικά κλικ χωρίς λογαριασμό.\n\nΌλοι οι σύνδεσμοι διαχειρίζονται απευθείας στο πρόγραμμα περιήγησής σας χωρίς παρακολούθηση ή cookies.",
+      "about": "Ο Συντομευτής URL συντομεύει συνδέσμους σε συμπαγείς διευθύνσεις URL. Υποστηρίζει προσαρμοσμένα ψευδώνυμα, ημερομηνίες λήξης, προεπισκοπήσεις συνδέσμων και δημιουργία κωδικού QR.\n\nΟι σύνδεσμοι ανακατευθύνουν απευθείας στον προορισμό τους και μπορούν να ελεγχθούν πριν από την επίσκεψη προσθέτοντας ένα σύμβολο συν (+).",
+      "features": [
+        "Εκτελείται στο πρόγραμμα περιήγησής σας με διαχείριση ανά συσκευή",
+        "Σύντομοι κωδικοί Base62 (6-7 χαρακτήρες)",
+        "Προσαρμοσμένα ψευδώνυμα με έλεγχο διαθεσιμότητας",
+        "Προεπιλογές λήξης (7 ημέρες, 30 ημέρες, 1 έτος ή ποτέ)",
+        "Σελίδα προεπισκόπησης με προσθήκη συμβόλου συν (+)",
+        "Δημιουργία κωδικού QR για συντομευμένους συνδέσμους",
+        "Επικύρωση συνδέσμου προορισμού",
+        "Δεν απαιτείται λογαριασμός ή εγγραφή"
+      ],
+      "howTo": [
+        "Επικολλήστε έναν σύνδεσμο στο πεδίο εισαγωγής.",
+        "Προαιρετικά ορίστε ψευδώνυμο ή ημερομηνία λήξης.",
+        "Επιλέξτε Συντόμευση.",
+        "Αντιγράψτε τον συντομευμένο σύνδεσμο ή δημιουργήστε έναν κωδικό QR."
+      ],
+      "faqs": [
+        {
+          "id": "faq-tracking",
+          "question": "Παρακολουθούνται τα κλικ;",
+          "answer": "Καταγράφεται μόνο ο συνολικός αριθμός κλικ. Δεν αποθηκεύονται διευθύνσεις IP, αναγνωριστικά χρηστών ή cookies."
+        },
+        {
+          "id": "faq-alias",
+          "question": "Μπορώ να επιλέξω προσαρμοσμένο ψευδώνυμο;",
+          "answer": "Ναι. Τα ψευδώνυμα μπορούν να έχουν 3 έως 30 χαρακτήρες με γράμματα, αριθμούς, παύλες και κάτω παύλες."
+        },
+        {
+          "id": "faq-expiry",
+          "question": "Πόσο καιρό παραμένουν ενεργοί οι σύνδεσμοι;",
+          "answer": "Οι σύνδεσμοι μπορούν να ρυθμιστούν να λήγουν μετά από 7 ημέρες, 30 ημέρες, 1 έτος ή ποτέ. Μετά τη λήξη δεν ανακατευθύνουν πλέον."
+        },
+        {
+          "id": "faq-preview",
+          "question": "Τι είναι η σελίδα προεπισκόπησης;",
+          "answer": "Προσθέστε ένα σύμβολο συν (+) σε οποιονδήποτε συντομευμένο σύνδεσμο για να δείτε τη διεύθυνση προορισμού, ελέγχους ασφαλείας και πλήθος κλικ πριν επισκεφθείτε."
+        },
+        {
+          "id": "faq-qr",
+          "question": "Μπορώ να δημιουργήσω κωδικό QR για έναν συντομευμένο σύνδεσμο;",
+          "answer": "Ναι. Επιλέξτε Δημιουργία QR σε οποιονδήποτε συντομευμένο σύνδεσμο για να τον ανοίξετε στον Δημιουργό QR."
+        }
+      ]
+    },
+    "watermark-remover": {
+      "name": "Αφαίρεση υδατογραφήματος",
+      "shortDescription": "Αφαιρέστε υδατογραφήματα, λογότυπα, σφραγίδες και ανεπιθύμητες επικαλύψεις από εικόνες με AI inpainting.",
+      "hubDescription": "Αφαιρέστε υδατογραφήματα, λογότυπα και ανεπιθύμητες σφραγίδες από εικόνες τοπικά.",
+      "description": "Καθαρίστε εικόνες με υδατογράφημα χρησιμοποιώντας αυτόματη ανίχνευση AI ή ακριβές χειροκίνητο πινέλο και επιλογή ορθογωνίου. Η Αφαίρεση υδατογραφήματος αναλύει τα γύρω μοτίβα εικόνας και ανακατασκευάζει φυσικά το υποκείμενο φόντο.\n\nΕλέγξτε τα αποτελέσματά σας με ένα διαδραστικό ρυθμιστικό σύγκρισης πριν/μετά και κατεβάστε την καθαρισμένη εικόνα στις αρχικές διαστάσεις σε PNG, JPG ή WebP. Όλα εκτελούνται με ασφάλεια χωρίς μόνιμη διατήρηση εικόνων.",
+      "about": "Η Αφαίρεση υδατογραφήματος είναι ένα εργαλείο με υποστήριξη AI που ανιχνεύει και αφαιρεί υδατογραφήματα, σφραγίδες πνευματικών δικαιωμάτων, κείμενο και ανεπιθύμητες επικαλύψεις από φωτογραφίες χωρίς απώλεια ποιότητας.\n\nΧρησιμοποιώντας προηγμένη αποκατάσταση παραδειγμάτων και ανακατασκευή φόντου πολλαπλών αναλύσεων, γεμίζει φυσικά τις επιλεγμένες περιοχές με γύρω υφές και χρώματα χωρίς να αλλοιώνει τις υπόλοιπες περιοχές.",
+      "features": [
+        "Ανακατασκευή φόντου με AI χρησιμοποιώντας αποκατάσταση παραδειγμάτων και σύνθεση υφής",
+        "Αυτόματη ανίχνευση υδατογραφήματος για κείμενο, σφραγίδες, λογότυπα και επαναλαμβανόμενα πλέγματα",
+        "Διαδραστικό χειροκίνητο πινέλο επιλογής με ρυθμιζόμενη ακτίνα και ομαλή παρεμβολή",
+        "Εργαλείο επιλογής ορθογωνίου για γρήγορη επισήμανση μεγάλων περιοχών υδατογραφήματος",
+        "Διαδραστικό ρυθμιστικό σύγκρισης Πριν και Μετά για έλεγχο της ποιότητας αποκατάστασης",
+        "Διατηρεί 100% τις αρχικές διαστάσεις εικόνας και την ευκρίνεια των μη μασκαρισμένων pixel",
+        "Εξαγωγή πολλαπλών μορφών με υποστήριξη PNG (μη απωλεστικό), JPG (υψηλή ποιότητα) και WebP",
+        "Πλήρης μεταφόρτωση drag-and-drop, περιήγηση αρχείων και επικόλληση εικόνας από πρόχειρο (⌘V / Ctrl+V)",
+        "100% εφήμερη εκτέλεση στο πρόγραμμα περιήγησης με μηδενική απομακρυσμένη διατήρηση εικόνας"
+      ],
+      "howTo": [
+        "Μεταφορτώστε την εικόνα με υδατογράφημα μέσω drag-and-drop, επιλογής αρχείου ή επικόλλησης από πρόχειρο.",
+        "Χρησιμοποιήστε Αυτόματη ανίχνευση AI ή βάψτε πάνω από το υδατογράφημα με το Πινέλο ή το Ορθογώνιο.",
+        "Κάντε κλικ στο Αφαίρεση υδατογραφήματος για να εκτελέσετε την ανακατασκευή φόντου AI.",
+        "Ελέγξτε το αποτέλεσμα με το ρυθμιστικό σύγκρισης Πριν/Μετά.",
+        "Κατεβάστε την καθαρισμένη εικόνα σε μορφή PNG, JPG ή WebP."
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "Αποθηκεύονται ή καταγράφονται οι εικόνες μου σε κάποιον διακομιστή;",
+          "answer": "Όχι. Όλη η επεξεργασία και αποκατάσταση εικόνας εκτελείται προσωρινά στη συνεδρία του προγράμματος περιήγησης. Οι εικόνες σας δεν αποθηκεύονται ποτέ σε βάση δεδομένων, δίσκο ή τρίτους."
+        },
+        {
+          "id": "formats",
+          "question": "Ποιες μορφές εικόνας μπορώ να ανεβάσω και να εξαγάγω;",
+          "answer": "Μπορείτε να ανεβάσετε εικόνες JPG, JPEG, PNG και WebP. Μπορείτε να εξαγάγετε την τελική καθαρισμένη εικόνα ως PNG, JPG ή WebP διατηρώντας τις ακριβείς αρχικές διαστάσεις."
+        },
+        {
+          "id": "quality",
+          "question": "Η αφαίρεση υδατογραφήματος θολώνει ή υποβαθμίζει την υπόλοιπη εικόνα;",
+          "answer": "Όχι. Ο αλγόριθμος επεξεργάζεται μόνο τα pixel μέσα στη μάσκα υδατογραφήματος που επιλέξατε. Όλες οι περιοχές εκτός μάσκας διατηρούνται με 100% ακριβή αρχική ποιότητα."
+        },
+        {
+          "id": "selection",
+          "question": "Μπορώ να συνδυάσω αυτόματη ανίχνευση και χειροκίνητο πινέλο;",
+          "answer": "Ναι! Μπορείτε να εκτελέσετε Αυτόματη ανίχνευση AI για επισήμανση υδατογραφημάτων και έπειτα να χρησιμοποιήσετε το Πινέλο ή το Ορθογώνιο για προσθήκη ή διαγραφή τμημάτων της μάσκας."
+        }
+      ]
+    },
+    "image-converter": {
+      "name": "Μετατροπέας εικόνων",
+      "shortDescription": "Μετατρέψτε, συμπιέστε και αλλάξτε μέγεθος εικόνων στο πρόγραμμα περιήγησής σας χωρίς μεταφορτώσεις.",
+      "hubDescription": "Μετατρέψτε, συμπιέστε και αλλάξτε μέγεθος εικόνων στο πρόγραμμα περιήγησής σας χωρίς μεταφορτώσεις.",
+      "description": "Μετατρέψτε μεταξύ WebP, JPG, PNG, AVIF και SVG με προσαρμοσμένη συμπίεση ποιότητας και αλλαγή μεγέθους απευθείας στο πρόγραμμα περιήγησής σας.",
+      "about": "Ο Μετατροπέας εικόνων σάς επιτρέπει να μετατρέπετε, να βελτιστοποιείτε και να αλλάζετε μέγεθος εικόνων απευθείας στο πρόγραμμα περιήγησής σας χωρίς μεταφόρτωση αρχείων σε εξωτερικό διακομιστή.",
+      "features": [
+        "Μετατροπή μεταξύ JPG, PNG, WebP, AVIF και SVG",
+        "Προσαρμοσμένο ρυθμιστικό ποιότητας για απωλεστική συμπίεση",
+        "Μαζική επεξεργασία εικόνων",
+        "100% ιδιωτική επεξεργασία στο πρόγραμμα περιήγησης"
+      ],
+      "howTo": [
+        "Επιλέξτε ή αποθέστε τις εικόνες σας.",
+        "Επιλέξτε μορφή εικόνας προορισμού και ποιότητα.",
+        "Κατεβάστε τις μετατρεπόμενες εικόνες ξεχωριστά ή ως αρχείο ZIP."
+      ],
+      "faqs": [
+        {
+          "id": "img-privacy",
+          "question": "Μεταφορτώνονται οι εικόνες μου σε κάποιον διακομιστή;",
+          "answer": "Όχι. Η επεξεργασία εικόνων εκτελείται 100% τοπικά στο πρόγραμμα περιήγησής σας."
+        }
+      ]
+    },
+    "image-compressor": {
+      "name": "Συμπιεστής εικόνων",
+      "shortDescription": "Συμπιέστε και βελτιστοποιήστε εικόνες απευθείας στο πρόγραμμα περιήγησής σας χωρίς μεταφορτώσεις.",
+      "hubDescription": "Συμπιέστε και βελτιστοποιήστε εικόνες στο πρόγραμμα περιήγησής σας χωρίς μεταφορτώσεις.",
+      "description": "Συμπιέστε εικόνες PNG, JPG, WebP, AVIF και GIF απευθείας στο πρόγραμμα περιήγησής σας. Ρυθμίστε καθολική ή ατομική ποιότητα, μορφή εξόδου, αναλογική αλλαγή μεγέθους και διατήρηση μεταδεδομένων χωρίς καμία αποστολή σε εξωτερικούς διακομιστές.",
+      "about": "Ο Συμπιεστής εικόνων μειώνει το μέγεθος αρχείων εικόνας διατηρώντας την οπτική καθαρότητα. Εκτελείται 100% τοπικά στο πρόγραμμα περιήγησης για απόλυτο απόρρητο, μηδενική καθυστέρηση και επαληθευμένα αποτελέσματα.",
+      "features": [
+        "Μαζική μεταφόρτωση drag-and-drop έως 50 εικόνων ταυτόχρονα (μέγ. 50 MB καθεμία)",
+        "Δυαδικός έλεγχος υπογραφής magic byte για αποτροπή κατεστραμμένων ή μεταμφιεσμένων αρχείων",
+        "Διαδραστικός χώρος εργασίας με μικρογραφίες προεπισκόπησης, έλεγχο διαστάσεων και μεγέθη",
+        "Πλήρης λειτουργία προεπισκόπησης εικόνας με πλοήγηση πληκτρολογίου (Esc, αριστερό/δεξί βέλος)",
+        "Πίνακας καθολικών ρυθμίσεων συμπίεσης: Έξυπνη & Προσαρμοσμένη λειτουργία, ρυθμιστικό ποιότητας (1-100), μορφή εξόδου και αλλαγή μεγέθους",
+        "Ατομικές παρακάμψεις ρυθμίσεων ανά εικόνα με προβλέψιμη κληρονομικότητα",
+        "Αναλογική αλλαγή διαστάσεων και ποσοστιαία κλιμάκωση με κλείδωμα αναλογίας",
+        "Έλεγχος διατήρησης μεταδεδομένων (διατήρηση ή αφαίρεση)",
+        "100% ιδιωτική επεξεργασία πελάτη χωρίς μεταφορτώσεις σε διακομιστή",
+        "Διπλό θέμα υψηλής αντίθεσης συμβατό με τα πρότυπα προσβασιμότητας WCAG AA"
+      ],
+      "howTo": [
+        "Σύρετε και αποθέστε τις εικόνες σας ή κάντε κλικ στο \"Επιλογή εικόνων\" για επιλογή αρχείων.",
+        "Επιλέξτε προεπιλογή συμπίεσης ή ρυθμίστε ποιότητα, μορφή και διαστάσεις.",
+        "Ελέγξτε τις μεταφορτωμένες εικόνες στη συλλογή και προσαρμόστε μεμονωμένες εικόνες αν χρειάζεται.",
+        "Κάντε κλικ στο \"Συμπίεση όλων\" για να μικρύνετε τις εικόνες σας χωρίς μεταφόρτωση.",
+        "Κατεβάστε τις βελτιστοποιημένες εικόνες ξεχωριστά ή όλες μαζί ως ένα αρχείο ZIP."
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "Μεταφορτώνονται οι εικόνες μου σε κάποιον διακομιστή;",
+          "answer": "Όχι. Όλη η επικύρωση, επιθεώρηση και συμπίεση εικόνων γίνεται 100% τοπικά στη μνήμη του προγράμματος περιήγησης. Οι εικόνες σας δεν αγγίζουν ποτέ εξωτερικό διακομιστή."
+        },
+        {
+          "id": "quality",
+          "question": "Πώς μικραίνει ο Συμπιεστής εικόνων τις εικόνες χωρίς απώλεια ποιότητας;",
+          "answer": "Αφαιρεί περιττά μεταδεδομένα, εφαρμόζει προηγμένη αντιληπτική συμπίεση και βελτιστοποιεί την κωδικοποίηση εικόνας ώστε να μειώσει δραστικά το μέγεθος διατηρώντας ευκρίνεια."
+        },
+        {
+          "id": "limits",
+          "question": "Ποια είναι τα όρια δέσμης και μεγέθους αρχείων;",
+          "answer": "Μπορείτε να συμπιέσετε έως 50 εικόνες σε μία συνεδρία, με μέγιστο μέγεθος 50 MB ανά αρχείο."
+        },
+        {
+          "id": "formats",
+          "question": "Ποιες μορφές υποστηρίζονται;",
+          "answer": "Ο Συμπιεστής εικόνων υποστηρίζει PNG, JPG, JPEG, WebP, AVIF, HEIC, GIF και BMP απευθείας στο πρόγραμμα περιήγησης."
+        },
+        {
+          "id": "overrides",
+          "question": "Μπορώ να ορίσω διαφορετικές ρυθμίσεις συμπίεσης για μεμονωμένες εικόνες;",
+          "answer": "Ναι. Κάθε κάρτα εικόνας σάς επιτρέπει να παρακάμψετε ανεξάρτητα την καθολική ποιότητα, μορφή προορισμού και διαστάσεις."
+        }
+      ]
+    },
+    "passport-photo": {
+      "name": "Αλλαγή μεγέθους φωτογραφίας διαβατηρίου & ταυτότητας",
+      "shortDescription": "Περικόψτε, αλλάξτε μέγεθος και συμπιέστε φωτογραφίες διαβατηρίου ή επίσημων αιτήσεων απευθείας στο πρόγραμμα περιήγησής σας.",
+      "hubDescription": "Περικόψτε, αλλάξτε μέγεθος και μορφοποιήστε φωτογραφίες διαβατηρίου & ταυτότητας στο πρόγραμμα περιήγησης.",
+      "description": "Ετοιμάστε φωτογραφίες διαβατηρίου, βίζας, εξετάσεων, χαρτοσήμων και ταυτότητας απευθείας στο πρόγραμμα περιήγησής σας. Περιλαμβάνει 34+ προεπιλογές (Ινδία Διαβατήριο, UPSC/SSC/NEET, PAN, Σφραγίδα & Υπογραφή, ΗΠΑ Διαβατήριο & Green Card DV Lottery, Ηνωμένο Βασίλειο, Σένγκεν, Καναδάς, ΗΑΕ, Ινδονησία, Βιετνάμ/Ταϊλάνδη, Τουρκία, Χονγκ Κονγκ, Μπαγκλαντές, Πακιστάν, Φιλιππίνες κ.ά.) με κλειδωμένη αναλογία περικοπής, οριζόντια αναστροφή, οδηγούς ευθυγράμμισης προσώπου, φύλλα εκτύπωσης 4×6, μεταδεδομένα 300 DPI και αυτόματη συμπίεση μεγέθους αρχείου.",
+      "about": "Το εργαλείο φωτογραφιών διαβατηρίου και ταυτότητας σάς βοηθά να ετοιμάσετε συμβατές φωτογραφίες σε δευτερόλεπτα χωρίς να ανεβάσετε τίποτα σε διακομιστή.\n\nΕπιλέξτε από 34 προεπιλογές χωρών ή εγγράφων (ή εισαγάγετε προσαρμοσμένες διαστάσεις), τοποθετήστε το πρόσωπο μέσα στον οβάλ οδηγό, ρυθμίστε ζουμ, αναστροφή ή περιστροφή και εξαγάγετε είτε ένα ψηφιακό αρχείο είτε ένα εκτυπώσιμο φύλλο 4×6 ιντσών στα 300 DPI.",
+      "features": [
+        "100% τοπική επεξεργασία στο πρόγραμμα περιήγησης χωρίς μεταφορτώσεις",
+        "34 ενσωματωμένες προεπιλογές που καλύπτουν Ινδία (Διαβατήριο, OCI, PAN, UPSC/SSC/NEET, Χαρτόσημο, Υπογραφή), ΗΠΑ (Διαβατήριο & DV Green Card), Ηνωμένο Βασίλειο, Σένγκεν, Καναδά, ΗΑΕ, Ινδονησία, Βιετνάμ, Χονγκ Κονγκ, Τουρκία, Πακιστάν, Μπαγκλαντές, Φιλιππίνες, Νιγηρία, Νότια Αφρική κ.ά.",
+        "Προσαρμοσμένες διαστάσεις σε mm, cm, ίντσες ή pixel με γρήγορες προεπιλογές DPI (72, 150, 300, 600) και μέγιστο KB",
+        "Διαδραστικό πλαίσιο περικοπής κλειδωμένης αναλογίας με οβάλ οδηγό προσώπου, οριζόντια αναστροφή, περιστροφή 90° και προειδοποίηση χαμηλής ανάλυσης",
+        "Ενσωματωμένη γεννήτρια εκτυπώσιμου φύλλου πολλαπλών φωτογραφιών 4×6 ιντσών δίπλα στη λήψη μεμονωμένης φωτογραφίας",
+        "Αυτόματος βρόχος συμπίεσης JPEG για τήρηση αυστηρών ορίων μεγέθους πυλών",
+        "Ενσωματώνει ακριβή μεταδεδομένα DPI (JFIF & pHYs) στα εξαγόμενα αρχεία JPG και PNG"
+      ],
+      "howTo": [
+        "Μεταφορτώστε μια φωτογραφία πορτρέτου (JPG, PNG, WebP ή υποστηριζόμενο HEIC).",
+        "Αναζητήστε ή επιλέξτε τη χώρα/έγγραφο ή ρυθμίστε προσαρμοσμένες διαστάσεις.",
+        "Καδράρετε το θέμα με ζουμ, περιστροφή ή οριζόντια αναστροφή χρησιμοποιώντας τον οβάλ οδηγό.",
+        "Κάντε κλικ στο Επόμενο και κατεβάστε είτε το ψηφιακό αρχείο είτε ένα εκτυπώσιμο φύλλο 4×6."
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "Μεταφορτώνονται οι φωτογραφίες διαβατηρίου μου σε κάποιον διακομιστή;",
+          "answer": "Όχι. Κάθε βήμα — φόρτωση, περικοπή, αλλαγή μεγέθους, διάταξη φύλλου 4×6, ενσωμάτωση DPI και συμπίεση — εκτελείται τοπικά στο πρόγραμμα περιήγησής σας."
+        },
+        {
+          "id": "presets",
+          "question": "Ποια μεγέθη διαβατηρίου, βίζας και αιτήσεων περιλαμβάνονται;",
+          "answer": "Περιλαμβάνονται 34 ενσωματωμένες προεπιλογές σε Ινδία (Διαβατήριο 35×35 mm, OCI 2×2 in, PAN 25×35 mm, UPSC/SSC/NEET 35×45 mm, Χαρτόσημο 20×25 mm, Υπογραφή 50×20 mm), ΗΠΑ (Διαβατήριο 2×2 in & DV Green Card 600×600 px), Ηνωμένο Βασίλειο, Σένγκεν, Καναδάς, ΗΑΕ, Σιγκαπούρη, Μαλαισία, Ινδονησία, Βιετνάμ/Ταϊλάνδη, Φιλιππίνες, Χονγκ Κονγκ, Κίνα, Ιαπωνία, Γερμανία, Γαλλία, Ιρλανδία, Νότια Κορέα, Σαουδική Αραβία, Τουρκία, Πακιστάν, Μπαγκλαντές, Νέα Ζηλανδία, Βραζιλία, Νιγηρία, Νότια Αφρική, Τυπική Ταυτότητα και Προσαρμοσμένο Μέγεθος."
+        },
+        {
+          "id": "filesize",
+          "question": "Πώς λειτουργεί το όριο μέγιστου μεγέθους αρχείου;",
+          "answer": "Κατά την εξαγωγή ως JPG, το εργαλείο προσαρμόζει αυτόματα την ποιότητα JPEG ώστε το τελικό αρχείο να παραμείνει κάτω από το όριο KB στόχο διατηρώντας όσο το δυνατόν περισσότερες λεπτομέρειες."
+        },
+        {
+          "id": "dpi",
+          "question": "Εγγράφονται μεταδεδομένα 300 DPI στο αρχείο;",
+          "answer": "Ναι. Τα εξαγόμενα αρχεία JPG περιλαμβάνουν κεφαλίδες DPI JFIF και τα αρχεία PNG περιλαμβάνουν τμήμα ανάλυσης pHYs αντίστοιχο με το επιλεγμένο DPI."
+        }
+      ]
+    },
+    "pdf-merge": {
+      "name": "Συγχώνευση PDF",
+      "shortDescription": "Συνδυάστε έως 20 αρχεία PDF με τη σειρά που επιλέγετε.",
+      "hubDescription": "Συνδυάστε έως 20 αρχεία PDF με τη σειρά που επιλέγετε.",
+      "description": "Συνδυάστε έως 20 αρχεία PDF με τη σειρά που επιλέγετε απευθείας στο πρόγραμμα περιήγησής σας.",
+      "features": [],
+      "howTo": [],
+      "faqs": []
+    },
+    "photo-metadata": {
+      "name": "Προβολή & αφαίρεση μεταδεδομένων φωτογραφιών",
+      "shortDescription": "Δείτε κρυφά δεδομένα κάμερας, ημερομηνίας και τοποθεσίας GPS σε φωτογραφίες και αφαιρέστε τα χωρίς απώλειες στο πρόγραμμα περιήγησής σας.",
+      "hubDescription": "Δείτε κρυφά μεταδεδομένα EXIF και GPS σε φωτογραφίες και αφαιρέστε τα τοπικά.",
+      "description": "Επιθεωρήστε μεταδεδομένα κάμερας, έκθεσης, ημερομηνίας, λογισμικού και τοποθεσίας GPS σε φωτογραφίες JPEG, PNG, APNG, WebP, GIF, BMP, SVG, TIFF, AVIF, HEIC, JXL, ICO και Camera RAW στο πρόγραμμα περιήγησής σας και αφαιρέστε τα χωρίς απώλειες.",
+      "about": "Η Προβολή & αφαίρεση μεταδεδομένων φωτογραφιών σάς επιτρέπει να επιθεωρείτε κρυφά δεδομένα EXIF, XMP, IPTC και σχολίων σε αρχεία JPEG, PNG, APNG, WebP, GIF, BMP, SVG, TIFF, AVIF, HEIC, JPEG XL, ICO και Camera RAW και να τα αφαιρείτε καθαρά χωρίς επανακωδικοποίηση των pixel.\n\nΌλα εκτελούνται 100% τοπικά στο πρόγραμμα περιήγησής σας. Τα αρχικά σας αρχεία δεν μεταφορτώνονται ούτε τροποποιούνται ποτέ, και οι καθαρισμένες λήψεις επανελέγχονται αυτόματα.",
+      "features": [
+        "Drag-and-drop και μεταφόρτωση πολλαπλών αρχείων για JPEG, PNG, APNG, WebP, GIF, BMP, SVG, TIFF, AVIF, HEIC, JXL, ICO και Camera RAW (DNG, CR2, CR3, NEF, ARW, RAF, ORF, RW2, PEF, SRW) έως 100 MB έκαστο",
+        "Κατανοητή ομαδοποίηση μεταδεδομένων: Κάμερα & Συσκευή, Έκθεση, Ημερομηνία & Ώρα, Πληροφορίες εικόνας, Τοποθεσία, Λογισμικό και Άλλα",
+        "Αυτόματος εντοπισμός τοποθεσίας GPS με γεωγραφικό πλάτος, μήκος, υψόμετρο, ειδοποίηση και σύνδεσμο OpenStreetMap",
+        "Πλήρης αναζητήσιμος πίνακας τεχνικών ετικετών για επιθεώρηση ακατέργαστων EXIF, XMP, IPTC και τμημάτων",
+        "Μη απωλεστική αφαίρεση τμημάτων μεταδεδομένων χωρίς επανακωδικοποίηση pixel (συν προαιρετική καθαρή εξαγωγή JPEG για RAW)",
+        "Επιλογή μεταξύ \"Αφαίρεση όλων των μεταδεδομένων\" ή \"Αφαίρεση μόνο τοποθεσίας\"",
+        "Επιλογή διατήρησης προφίλ χρώματος ICC και προσανατολισμού",
+        "Αυτόματη επαλήθευση μετά τον καθαρισμό πριν από λήψη μεμονωμένου αρχείου ή μαζικού ZIP"
+      ],
+      "howTo": [
+        "Σύρετε και αποθέστε φωτογραφίες (JPEG, PNG, WebP, GIF, SVG, TIFF, AVIF, HEIC, RAW κ.ά.) ή κάντε κλικ στο Επιλογή αρχείων.",
+        "Ελέγξτε την απλή σύνοψη, τις προειδοποιήσεις τοποθεσίας ή τον αναζητήσιμο πίνακα Όλες οι ετικέτες.",
+        "Επιλέξτε \"Αφαίρεση όλων των μεταδεδομένων\" ή \"Αφαίρεση μόνο τοποθεσίας\" και αν θα διατηρηθούν το προφίλ χρώματος και ο προσανατολισμός.",
+        "Κάντε κλικ στο Αφαίρεση μεταδεδομένων για επαλήθευση και λήψη της καθαρής φωτογραφίας ή του αρχείου ZIP."
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "Μεταφορτώνονται οι φωτογραφίες μου σε κάποιον διακομιστή;",
+          "answer": "Όχι. Όλη η επιθεώρηση μεταδεδομένων, αφαίρεση τμημάτων, επαλήθευση και συσκευασία ZIP γίνεται 100% τοπικά στο πρόγραμμα περιήγησής σας."
+        },
+        {
+          "id": "lossless",
+          "question": "Μειώνει η αφαίρεση μεταδεδομένων την ποιότητα της εικόνας;",
+          "answer": "Όχι. Από προεπιλογή, τα τμήματα, μπλοκ, πλαίσια και ετικέτες μεταδεδομένων αφαιρούνται απευθείας σε δυαδικό επίπεδο χωρίς αποκωδικοποίηση ή επανακωδικοποίηση των pixel."
+        },
+        {
+          "id": "verification",
+          "question": "Πώς ξέρω ότι τα μεταδεδομένα έχουν όντως αφαιρεθεί;",
+          "answer": "Μετά τον καθαρισμό κάθε αρχείου, το εργαλείο διαβάζει αυτόματα ξανά το αρχείο εξόδου από την αρχή για να επιβεβαιώσει ότι δεν απομένουν ετικέτες EXIF, XMP, IPTC ή GPS."
+        },
+        {
+          "id": "formats",
+          "question": "Ποιες μορφές εικόνας και μεγέθη αρχείων υποστηρίζονται;",
+          "answer": "Υποστηρίζονται JPEG, PNG, APNG, WebP, GIF, BMP, SVG, TIFF, AVIF, HEIC/HEIF, JPEG XL (JXL), ICO/CUR και Camera RAW (DNG, CR2, CR3, NEF, ARW, RAF, ORF, RW2, PEF, SRW) έως 100 MB ανά αρχείο."
+        }
+      ]
+    },
+    "pdf-split": {
+      "name": "Διαίρεση PDF",
+      "shortDescription": "Εξαγάγετε εύρη σελίδων, διαχωρίστε ανά N σελίδες ή αποθηκεύστε κάθε σελίδα ξεχωριστά.",
+      "hubDescription": "Εξαγάγετε εύρη σελίδων ή αποθηκεύστε καθαρά μεμονωμένες σελίδες PDF.",
+      "description": "Εξαγάγετε εύρη σελίδων, διαχωρίστε ανά N σελίδες ή αποθηκεύστε κάθε σελίδα ξεχωριστά απευθείας στο πρόγραμμα περιήγησής σας.",
+      "features": [],
+      "howTo": [],
+      "faqs": []
+    },
+    "audio-trimmer": {
+      "name": "Περικοπή ήχου",
+      "shortDescription": "Περικόψτε αποσπάσματα ήχου σε διαδραστική κυματομορφή και εξαγάγετε τοπικά στο πρόγραμμα περιήγησής σας.",
+      "hubDescription": "Περικόψτε αποσπάσματα ήχου σε διαδραστική κυματομορφή και εξαγάγετε τοπικά.",
+      "description": "Περικόψτε αρχεία ήχου MP3, WAV, OGG (Vorbis), M4A, AAC, FLAC, AIFF και Opus απευθείας στο πρόγραμμα περιήγησής σας με διαδραστικές λαβές κυματομορφής και μηδενικές μεταφορτώσεις.",
+      "about": "Η Περικοπή ήχου σάς επιτρέπει να ανεβάσετε ένα κομμάτι ήχου, να δείτε την κυματομορφή του, να σύρετε λαβές έναρξης και λήξης με ακρίβεια χιλιοστού του δευτερολέπτου, να προεπισκοπήσετε την επιλογή και να εξαγάγετε καθαρά.\n\nΌλη η αποκωδικοποίηση, περικοπή και κωδικοποίηση εκτελείται 100% τοπικά με FFmpeg WebAssembly.",
+      "features": [
+        "Μεταφόρτωση drag-and-drop και επιλογής αρχείου για MP3, WAV, OGG, M4A, AAC, FLAC, AIFF και Opus έως 100 MB",
+        "Διαδραστική οπτικοποίηση κυματομορφής με wavesurfer.js",
+        "Συρόμενες λαβές έναρξης και λήξης συγχρονισμένες με πεδία χρόνου mm:ss.ms",
+        "Αναπαραγωγή προεπισκόπησης της επιλεγμένης περιοχής που σταματά καθαρά στη λαβή λήξης",
+        "100% επεξεργασία πελάτη μέσω ffmpeg.wasm με μηδενικές μεταφορτώσεις"
+      ],
+      "howTo": [
+        "Επιλέξτε Περικοπή αποσπάσματος στη σελίδα προορισμού.",
+        "Αποθέστε ένα αρχείο ήχου ή επιλέξτε ένα από τη συσκευή σας.",
+        "Σύρετε τις λαβές έναρξης και λήξης στην κυματομορφή ή εισαγάγετε ακριβείς χρόνους mm:ss.ms.",
+        "Κάντε κλικ στο Περικοπή & Εξαγωγή και κατεβάστε το περικομμένο απόσπασμα (<original>_trimmed.<ext>)."
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "Μεταφορτώνεται ο ήχος μου σε διακομιστή;",
+          "answer": "Όχι. Η περικοπή και η κωδικοποίηση εκτελούνται απευθείας στο πρόγραμμα περιήγησής σας με χρήση FFmpeg WebAssembly."
+        },
+        {
+          "id": "formats",
+          "question": "Ποιες μορφές εισόδου και εξόδου υποστηρίζονται;",
+          "answer": "MP3, WAV, OGG (Vorbis), M4A, AAC, FLAC, AIFF και Opus έως 100 MB."
+        }
+      ]
+    },
+    "pdf-compress": {
+      "name": "Συμπίεση PDF",
+      "shortDescription": "Επιλέξτε επίπεδο συμπίεσης και δείτε το μέγεθος πριν και μετά.",
+      "hubDescription": "Μειώστε καθαρά το μέγεθος αρχείου PDF με σύγκριση πριν και μετά.",
+      "description": "Επιλέξτε επίπεδο συμπίεσης και δείτε το μέγεθος πριν και μετά απευθείας στο πρόγραμμα περιήγησής σας.",
+      "features": [],
+      "howTo": [],
+      "faqs": []
+    },
+    "audio-converter": {
+      "name": "Μετατροπέας ήχου",
+      "shortDescription": "Μετατρέψτε ήχο μεταξύ MP3, OGG (Vorbis), Opus, M4A, WAV, FLAC και AIFF ιδιωτικά στο πρόγραμμα περιήγησής σας.",
+      "hubDescription": "Μετατρέψτε ήχο μεταξύ MP3, OGG, Opus, M4A, WAV, FLAC και AIFF.",
+      "description": "Μετατρέψτε αρχεία ήχου MP3, WAV, OGG (Vorbis), Opus, M4A, AAC, FLAC και AIFF απευθείας στο πρόγραμμα περιήγησής σας χωρίς μεταφορτώσεις.",
+      "about": "Ο Μετατροπέας ήχου μετατρέπει αρχεία ήχου μεταξύ δημοφιλών απωλεστικών και μη απωλεστικών μορφών απευθείας στο πρόγραμμα περιήγησής σας.\n\nΕπιλέξτε ρυθμούς bit 128, 192 ή 320 kbps για MP3, OGG (Vorbis), Opus και M4A (AAC), ή ρυθμίστε βάθος 16-bit/24-bit και ρυθμούς δειγματοληψίας 44.1/48 kHz για WAV, FLAC, AIFF και M4A (ALAC). Όλη η επεξεργασία εκτελείται τοπικά μέσω FFmpeg WebAssembly.",
+      "features": [
+        "Μεταφόρτωση drag-and-drop και επιλογής αρχείου για MP3, WAV, OGG, M4A, AAC, FLAC, AIFF και Opus έως 100 MB",
+        "Απωλεστική εξαγωγή σε MP3, OGG (Vorbis), Opus και M4A (AAC) με επιλογές 128 / 192 / 320 kbps",
+        "Μη απωλεστική εξαγωγή σε WAV, FLAC, AIFF και M4A (ALAC) με επιλογές 16/24-bit και 44.1/48 kHz",
+        "100% επεξεργασία πελάτη μέσω ffmpeg.wasm με μηδενικές μεταφορτώσεις"
+      ],
+      "howTo": [
+        "Επιλέξτε Ήχος στη σελίδα προορισμού.",
+        "Μεταφορτώστε ένα αρχείο ήχου (έως 100 MB).",
+        "Επιλέξτε τη μορφή εξόδου προορισμού και τις ρυθμίσεις ποιότητας και έπειτα κάντε κλικ στο Μετατροπή.",
+        "Κατεβάστε το μετατρεπόμενο αρχείο σας (<original>_converted.<ext>)."
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "Μεταφορτώνεται ο ήχος μου σε διακομιστή;",
+          "answer": "Όχι. Η μετατροπή ήχου εκτελείται 100% τοπικά στο πρόγραμμα περιήγησής σας με χρήση FFmpeg WebAssembly."
+        },
+        {
+          "id": "formats",
+          "question": "Ποιες μορφές εξόδου υποστηρίζονται;",
+          "answer": "MP3, OGG (Vorbis), Opus, M4A (AAC), WAV, FLAC, AIFF και M4A (ALAC)."
+        }
+      ]
+    },
+    "color-studio/color-picker": {
+      "name": "Επιλογέας χρώματος",
+      "shortDescription": "Επιλέξτε ένα χρώμα και ρυθμίστε τη φωτεινότητα και τη διαφάνειά του.",
+      "hubDescription": "Επιλέξτε ένα χρώμα και ρυθμίστε τη φωτεινότητα και τη διαφάνειά του."
+    },
+    "color-studio/image-extractor": {
+      "name": "Εξαγωγέας εικόνας",
+      "shortDescription": "Μεταφορτώστε μια εικόνα για να εξαγάγετε τα κύρια χρώματά της.",
+      "hubDescription": "Μεταφορτώστε μια εικόνα για να εξαγάγετε τα κύρια χρώματά της."
+    },
+    "color-studio/gradient-generator": {
+      "name": "Δημιουργός διαβαθμίσεων",
+      "shortDescription": "Δημιουργήστε γραμμικές, ακτινικές και κωνικές διαβαθμίσεις CSS.",
+      "hubDescription": "Δημιουργήστε γραμμικές, ακτινικές και κωνικές διαβαθμίσεις CSS."
+    },
+    "color-studio/contrast-checker": {
+      "name": "Ελεγκτής αντίθεσης",
+      "shortDescription": "Ελέγξτε την αντίθεση χρωμάτων και αξιολογήστε τη συμμόρφωση προσβασιμότητας WCAG.",
+      "hubDescription": "Ελέγξτε την αντίθεση χρωμάτων και αξιολογήστε τη συμμόρφωση προσβασιμότητας WCAG."
+    },
+    "color-studio/palette-generator": {
+      "name": "Δημιουργός παλετών",
+      "shortDescription": "Δημιουργήστε χρωματικές παλέτες χρησιμοποιώντας κανόνες αρμονίας χρωματικού κύκλου.",
+      "hubDescription": "Δημιουργήστε χρωματικές παλέτες χρησιμοποιώντας κανόνες αρμονίας χρωματικού κύκλου."
+    },
+    "color-studio/vision-simulator": {
+      "name": "Προσομοιωτής όρασης",
+      "shortDescription": "Προσομοιώστε ανεπάρκειες έγχρωμης όρασης σε εικόνες και παλέτες.",
+      "hubDescription": "Προσομοιώστε ανεπάρκειες έγχρωμης όρασης σε εικόνες και παλέτες."
+    },
+    "device-studio/webcam": {
+      "name": "Δοκιμή κάμερας",
+      "shortDescription": "Ελέγξτε το βίντεο της κάμερας, την ανάλυση και τον φωτισμό.",
+      "hubDescription": "Ελέγξτε το βίντεο της κάμερας, την ανάλυση και τον φωτισμό."
+    },
+    "device-studio/microphone": {
+      "name": "Δοκιμή μικροφώνου",
+      "shortDescription": "Δοκιμάστε το επίπεδο εισόδου μικροφώνου και την καθαρότητα ήχου.",
+      "hubDescription": "Δοκιμάστε το επίπεδο εισόδου μικροφώνου και την καθαρότητα ήχου."
+    },
+    "device-studio/speaker": {
+      "name": "Ηχεία & Ήχος",
+      "shortDescription": "Δοκιμάστε αριστερό και δεξί στερεοφωνικό ήχο και ένταση.",
+      "hubDescription": "Δοκιμάστε αριστερό και δεξί στερεοφωνικό ήχο και ένταση."
+    },
+    "device-studio/speed": {
+      "name": "Ταχύτητα Internet",
+      "shortDescription": "Μετρήστε την ταχύτητα λήψης, την ταχύτητα αποστολής και το ping.",
+      "hubDescription": "Μετρήστε την ταχύτητα λήψης, την ταχύτητα αποστολής και το ping."
+    },
+    "device-studio/ip": {
+      "name": "Αναζήτηση δημόσιας IP",
+      "shortDescription": "Βρείτε τη δημόσια διεύθυνση IP, τον πάροχο και την τοποθεσία σας.",
+      "hubDescription": "Βρείτε τη δημόσια διεύθυνση IP, τον πάροχο και την τοποθεσία σας."
+    },
+    "device-studio/screen": {
+      "name": "Κοινοποίηση οθόνης",
+      "shortDescription": "Δοκιμάστε την κοινοποίηση της οθόνης, του παραθύρου ή της καρτέλας σας.",
+      "hubDescription": "Δοκιμάστε την κοινοποίηση της οθόνης, του παραθύρου ή της καρτέλας σας."
+    },
+    "url-shortener/links": {
+      "name": "Οι σύνδεσμοί μου",
+      "shortDescription": "Προβάλετε και διαχειριστείτε τις συντομευμένες διευθύνσεις URL σας.",
+      "hubDescription": "Προβάλετε και διαχειριστείτε τις συντομευμένες διευθύνσεις URL σας."
+    }
+  },
+  "suggestions": {
+    "heading": "Suggested next step",
+    "regionAria": "Suggested next steps",
+    "hideAction": "Hide suggestions",
+    "dismissAria": "Dismiss {{name}} suggestion",
+    "whyThis": "Why this?",
+    "notUseful": "Not useful",
+    "dontSuggestAgain": "Don't suggest again",
+    "debugTitle": "Score breakdown (dev)",
+    "interests": {
+      "documents": "Documents",
+      "images": "Images",
+      "audio": "Audio",
+      "links": "Links & Sharing",
+      "data": "Data & Formats"
+    },
+    "reasons": {
+      "largePdfCompressWithSize": "File is {{sizeMb}} MB. Compress it?",
+      "largePdfCompress": "File is large. Compress PDF?",
+      "manyPagesSplit": "{{pages}} pages. Extract or split pages?",
+      "compressPdf": "Reduce PDF size for sharing?",
+      "splitPdf": "Extract specific pages?",
+      "largeImageCompressWithSize": "Image is {{sizeMb}} MB. Compress it?",
+      "largeImageCompress": "Image is still large. Compress it?",
+      "compressImage": "Optimize file size?",
+      "stripMetadata": "Remove EXIF & GPS data?",
+      "sendToClipboard": "Send across devices with a code",
+      "makeQr": "Turn into a scannable QR code",
+      "shortenLink": "Create a short shareable link",
+      "audioTrim": "Trim clip start or end?",
+      "audioConvert": "Convert to another audio format?",
+      "shareOutput": "Share via Online Clipboard",
+      "compatibleNextStep": "Open compatible next tool"
+    },
+    "why": {
+      "contextMatch": "Recommended because this tool accepts your output and fits this file context.",
+      "coldStartCapability": "Recommended because this tool accepts the output you just created.",
+      "contextSignal": "Suggested from your output size or structure and compatible input type.",
+      "frequentPair": "Suggested because you often use this tool next after this step.",
+      "matchesInterests": "Suggested because it accepts your output and matches your selected interests.",
+      "recentUsage": "Suggested because it accepts your output and you used it recently.",
+      "capabilityMatch": "Suggested because it accepts the output type you just generated."
+    }
+  }
+}

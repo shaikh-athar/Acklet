@@ -19,7 +19,7 @@ import { DeviceStudioComponent } from '../components/device-studio.component';
       [tool]="manifest" 
       [config]="shellConfig"
       [subTool]="currentSubTool()"
-      [parentToolUrl]="'/devicestudio'"
+      [parentToolUrl]="'/device-studio'"
       [activeTab]="activeTab()"
       (tabChange)="onTabChange($event)"
     >

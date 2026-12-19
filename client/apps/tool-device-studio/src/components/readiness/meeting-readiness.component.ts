@@ -3,6 +3,8 @@ import { Component, inject, signal, computed, ChangeDetectionStrategy, OnInit } 
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { TsIconComponent } from '@acklet/tool-shell';
+import { ToolMappedIconComponent } from '@acklet/icons';
+import { PlatformBrandIconComponent } from '../shared/platform-brand-icon.component';
 import { DeviceStudioStateService, resetDeviceStudioScroll } from '../../services/device-studio-state.service';
 import { WebcamService } from '../../services/webcam.service';
 import { MicrophoneService } from '../../services/microphone.service';
@@ -14,7 +16,7 @@ import { CheckStatus, DeviceStudioTab, MeetingReadinessResult } from '../../mode
 @Component({
   selector: 'app-meeting-readiness',
   standalone: true,
-  imports: [CommonModule, TsIconComponent],
+  imports: [CommonModule, TsIconComponent, ToolMappedIconComponent, PlatformBrandIconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="readiness-card">
@@ -49,13 +51,21 @@ import { CheckStatus, DeviceStudioTab, MeetingReadinessResult } from '../../mode
         <div
           class="check-item"
           [attr.data-status]="result().camera"
-          (click)="openModule('webcam', '/devicestudio/webcam')"
+          (click)="openModule('webcam', '/device-studio/webcam')"
+          (pointerenter)="hoveredCheckId.set('webcam')"
+          (pointerleave)="clearHoveredCheck('webcam')"
+          (focusin)="focusedCheckId.set('webcam')"
+          (focusout)="clearFocusedCheck('webcam')"
           role="button"
           tabindex="0"
           title="Click to open Webcam Test"
         >
           <div class="check-icon-wrap">
-            <ts-icon name="camera" [size]="16" />
+            <app-tool-mapped-icon
+              toolId="device-studio/webcam"
+              [size]="17"
+              [active]="hoveredCheckId() === 'webcam' || focusedCheckId() === 'webcam'"
+            />
           </div>
           <div class="check-body">
             <div class="check-title-row">
@@ -70,13 +80,21 @@ import { CheckStatus, DeviceStudioTab, MeetingReadinessResult } from '../../mode
         <div
           class="check-item"
           [attr.data-status]="result().mic"
-          (click)="openModule('microphone', '/devicestudio/microphone')"
+          (click)="openModule('microphone', '/device-studio/microphone')"
+          (pointerenter)="hoveredCheckId.set('microphone')"
+          (pointerleave)="clearHoveredCheck('microphone')"
+          (focusin)="focusedCheckId.set('microphone')"
+          (focusout)="clearFocusedCheck('microphone')"
           role="button"
           tabindex="0"
           title="Click to open Microphone Test"
         >
           <div class="check-icon-wrap">
-            <ts-icon name="mic" [size]="16" />
+            <app-tool-mapped-icon
+              toolId="device-studio/microphone"
+              [size]="17"
+              [active]="hoveredCheckId() === 'microphone' || focusedCheckId() === 'microphone'"
+            />
           </div>
           <div class="check-body">
             <div class="check-title-row">
@@ -91,13 +109,21 @@ import { CheckStatus, DeviceStudioTab, MeetingReadinessResult } from '../../mode
         <div
           class="check-item"
           [attr.data-status]="result().speaker"
-          (click)="openModule('speaker', '/devicestudio/speaker')"
+          (click)="openModule('speaker', '/device-studio/speaker')"
+          (pointerenter)="hoveredCheckId.set('speaker')"
+          (pointerleave)="clearHoveredCheck('speaker')"
+          (focusin)="focusedCheckId.set('speaker')"
+          (focusout)="clearFocusedCheck('speaker')"
           role="button"
           tabindex="0"
           title="Click to open Speaker Test"
         >
           <div class="check-icon-wrap">
-            <ts-icon name="headphones" [size]="16" />
+            <app-tool-mapped-icon
+              toolId="device-studio/speaker"
+              [size]="17"
+              [active]="hoveredCheckId() === 'speaker' || focusedCheckId() === 'speaker'"
+            />
           </div>
           <div class="check-body">
             <div class="check-title-row">
@@ -112,13 +138,21 @@ import { CheckStatus, DeviceStudioTab, MeetingReadinessResult } from '../../mode
         <div
           class="check-item"
           [attr.data-status]="result().network"
-          (click)="openModule('speed', '/devicestudio/speed')"
+          (click)="openModule('speed', '/device-studio/speed')"
+          (pointerenter)="hoveredCheckId.set('speed')"
+          (pointerleave)="clearHoveredCheck('speed')"
+          (focusin)="focusedCheckId.set('speed')"
+          (focusout)="clearFocusedCheck('speed')"
           role="button"
           tabindex="0"
           title="Click to open Internet Speed Test"
         >
           <div class="check-icon-wrap">
-            <ts-icon name="wifi" [size]="16" />
+            <app-tool-mapped-icon
+              toolId="device-studio/speed"
+              [size]="17"
+              [active]="hoveredCheckId() === 'speed' || focusedCheckId() === 'speed'"
+            />
           </div>
           <div class="check-body">
             <div class="check-title-row">
@@ -133,13 +167,21 @@ import { CheckStatus, DeviceStudioTab, MeetingReadinessResult } from '../../mode
         <div
           class="check-item"
           [attr.data-status]="result().screenShare"
-          (click)="openModule('screen', '/devicestudio/screen')"
+          (click)="openModule('screen', '/device-studio/screen')"
+          (pointerenter)="hoveredCheckId.set('screen')"
+          (pointerleave)="clearHoveredCheck('screen')"
+          (focusin)="focusedCheckId.set('screen')"
+          (focusout)="clearFocusedCheck('screen')"
           role="button"
           tabindex="0"
           title="Click to open Screen Share Test"
         >
           <div class="check-icon-wrap">
-            <ts-icon name="screen" [size]="16" />
+            <app-tool-mapped-icon
+              toolId="device-studio/screen"
+              [size]="17"
+              [active]="hoveredCheckId() === 'screen' || focusedCheckId() === 'screen'"
+            />
           </div>
           <div class="check-body">
             <div class="check-title-row">
@@ -209,20 +251,32 @@ import { CheckStatus, DeviceStudioTab, MeetingReadinessResult } from '../../mode
         <span class="matrix-label">Platform Compatibility:</span>
         <div class="matrix-badges">
           <div class="app-pill" [class.ready]="result().appsReadiness.zoom">
-            <ts-icon [name]="result().appsReadiness.zoom ? 'check' : 'clock'" [size]="13" />
+            <app-platform-brand-icon platform="zoom" [size]="15" />
             <span>Zoom</span>
+            @if (result().appsReadiness.zoom) {
+              <ts-icon name="check" [size]="12" class="app-ready-check" />
+            }
           </div>
           <div class="app-pill" [class.ready]="result().appsReadiness.meet">
-            <ts-icon [name]="result().appsReadiness.meet ? 'check' : 'clock'" [size]="13" />
+            <app-platform-brand-icon platform="meet" [size]="15" />
             <span>Google Meet</span>
+            @if (result().appsReadiness.meet) {
+              <ts-icon name="check" [size]="12" class="app-ready-check" />
+            }
           </div>
           <div class="app-pill" [class.ready]="result().appsReadiness.teams">
-            <ts-icon [name]="result().appsReadiness.teams ? 'check' : 'clock'" [size]="13" />
+            <app-platform-brand-icon platform="teams" [size]="15" />
             <span>MS Teams</span>
+            @if (result().appsReadiness.teams) {
+              <ts-icon name="check" [size]="12" class="app-ready-check" />
+            }
           </div>
           <div class="app-pill" [class.ready]="result().appsReadiness.webex">
-            <ts-icon [name]="result().appsReadiness.webex ? 'check' : 'clock'" [size]="13" />
+            <app-platform-brand-icon platform="webex" [size]="15" />
             <span>Cisco Webex</span>
+            @if (result().appsReadiness.webex) {
+              <ts-icon name="check" [size]="12" class="app-ready-check" />
+            }
           </div>
         </div>
       </div>
@@ -403,6 +457,16 @@ import { CheckStatus, DeviceStudioTab, MeetingReadinessResult } from '../../mode
       background: #FFFFFF;
       border-color: #E2E8F0;
       color: #2563EB;
+    }
+
+    .check-item:hover .check-icon-wrap {
+      background: rgba(59, 130, 246, 0.14);
+      border-color: rgba(59, 130, 246, 0.28);
+    }
+
+    :host-context([data-theme="light"]) .check-item:hover .check-icon-wrap {
+      background: #EFF6FF;
+      border-color: #BFDBFE;
     }
 
     .check-body {
@@ -840,6 +904,10 @@ import { CheckStatus, DeviceStudioTab, MeetingReadinessResult } from '../../mode
       border-color: rgba(5, 150, 105, 0.22);
       color: #059669;
     }
+
+    .app-ready-check {
+      flex-shrink: 0;
+    }
   `]
 })
 export class MeetingReadinessComponent implements OnInit {
@@ -854,6 +922,16 @@ export class MeetingReadinessComponent implements OnInit {
   public readonly isRunning = signal<boolean>(false);
   public readonly currentStepText = signal<string>('');
   public readonly result = this.state.meetingReadiness;
+  public readonly hoveredCheckId = signal<string | null>(null);
+  public readonly focusedCheckId = signal<string | null>(null);
+
+  public clearHoveredCheck(id: string): void {
+    if (this.hoveredCheckId() === id) this.hoveredCheckId.set(null);
+  }
+
+  public clearFocusedCheck(id: string): void {
+    if (this.focusedCheckId() === id) this.focusedCheckId.set(null);
+  }
 
   public async ngOnInit(): Promise<void> {
     resetDeviceStudioScroll();
@@ -930,7 +1008,7 @@ export class MeetingReadinessComponent implements OnInit {
         icon: 'wifi',
         status: 'fail',
         tab: 'speed',
-        route: '/devicestudio/speed',
+        route: '/device-studio/speed',
         reason: `${res.networkDetail || 'Connection needs attention'}. Latency above 200ms or packet loss causes audio stutter, voice delay, and frozen video in calls.`,
         recommendation: 'Switch to a 5GHz Wi-Fi band or plug in a wired Ethernet cable, move closer to your router, and pause heavy background downloads or streaming.',
         actionLabel: 'Test Speed'
@@ -942,7 +1020,7 @@ export class MeetingReadinessComponent implements OnInit {
         icon: 'wifi',
         status: 'warn',
         tab: 'speed',
-        route: '/devicestudio/speed',
+        route: '/device-studio/speed',
         reason: `${res.networkDetail || 'Connection is slower than ideal'}. May cause minor audio sync delays in multi-party meetings.`,
         recommendation: 'Close bandwidth-heavy background applications or move closer to your Wi-Fi access point for lower latency.',
         actionLabel: 'Test Speed'
@@ -957,7 +1035,7 @@ export class MeetingReadinessComponent implements OnInit {
         icon: 'camera',
         status: 'fail',
         tab: 'webcam',
-        route: '/devicestudio/webcam',
+        route: '/device-studio/webcam',
         reason: `${res.cameraDetail || 'Camera permission blocked or in use'}. Meeting participants will not see your video stream.`,
         recommendation: 'Click the site permission settings in your browser address bar to allow camera access, and quit other apps using the camera (Zoom, Teams, FaceTime).',
         actionLabel: 'Open Webcam'
@@ -969,7 +1047,7 @@ export class MeetingReadinessComponent implements OnInit {
         icon: 'camera',
         status: 'warn',
         tab: 'webcam',
-        route: '/devicestudio/webcam',
+        route: '/device-studio/webcam',
         reason: `${res.cameraDetail || 'No camera hardware detected'}. Video meetings will run in audio-only mode.`,
         recommendation: 'Connect an external USB camera or ensure your webcam privacy shutter is open and hardware is recognized.',
         actionLabel: 'Open Webcam'
@@ -984,7 +1062,7 @@ export class MeetingReadinessComponent implements OnInit {
         icon: 'mic',
         status: 'fail',
         tab: 'microphone',
-        route: '/devicestudio/microphone',
+        route: '/device-studio/microphone',
         reason: `${res.micDetail || 'Microphone permission blocked or busy'}. Meeting participants will not be able to hear you speak.`,
         recommendation: 'Allow microphone access in browser settings, verify your headset hardware mute switch is off, and select the correct input in audio settings.',
         actionLabel: 'Open Mic Test'
@@ -996,7 +1074,7 @@ export class MeetingReadinessComponent implements OnInit {
         icon: 'mic',
         status: 'warn',
         tab: 'microphone',
-        route: '/devicestudio/microphone',
+        route: '/device-studio/microphone',
         reason: `${res.micDetail || 'No physical microphone detected'}.`,
         recommendation: 'Plug in a headset or microphone and verify sound input levels.',
         actionLabel: 'Open Mic Test'
@@ -1011,7 +1089,7 @@ export class MeetingReadinessComponent implements OnInit {
         icon: 'headphones',
         status: res.speaker,
         tab: 'speaker',
-        route: '/devicestudio/speaker',
+        route: '/device-studio/speaker',
         reason: `${res.speakerDetail || 'Audio output unverified or blocked'}. You may not hear meeting audio or other participants.`,
         recommendation: 'Ensure system audio is unmuted, verify your headphones/speakers are selected, and click to allow browser audio playback.',
         actionLabel: 'Open Speaker Test'
@@ -1026,7 +1104,7 @@ export class MeetingReadinessComponent implements OnInit {
         icon: 'screen',
         status: res.screenShare,
         tab: 'screen',
-        route: '/devicestudio/screen',
+        route: '/device-studio/screen',
         reason: `${res.screenShareDetail || 'Screen sharing not permitted'}. You cannot present your desktop or browser tabs.`,
         recommendation: 'On macOS, ensure Screen Recording permission is granted for your browser in System Settings > Privacy & Security.',
         actionLabel: 'Open Screen Share'

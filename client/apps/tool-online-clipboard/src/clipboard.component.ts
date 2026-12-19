@@ -13,8 +13,14 @@ import {
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
-import { Subscription } from 'rxjs';
+import { Subscription, firstValueFrom } from 'rxjs';
 import { HttpEvent, HttpEventType, HttpResponse } from '@angular/common/http';
+import {
+  OperationConfig,
+  applyOperationSeoTags,
+  getToolUrl,
+  resolveActiveOperationFromLocation,
+} from '@acklet/shared';
 
 import {
   ClipboardApiService,
@@ -34,7 +40,20 @@ import { QrLoaderService } from './services/qr-loader.service';
 import { FormatBytesPipe } from './pipes/format-bytes.pipe';
 import { ZipBuilder } from './services/zip-builder';
 import { CLIPBOARD_CONFIG, FileCategory, FileTypeMetadata, resolveFileMetadata } from './clipboard.config';
-import { CLIPBOARD_COPY } from './clipboard.copy';
+import { CLIPBOARD_COPY, buildLocalizedClipboardCopy } from './clipboard.copy';
+import {
+  ClipboardManagerModalComponent,
+  DeviceImportExecutionResult,
+  ImportDeviceCandidateFn,
+  ImportRemoteClientFn,
+  ResolveBlobFn
+} from './components/clipboard-manager-modal/clipboard-manager-modal.component';
+import type {
+  ClipboardImportSourceTab,
+  ClipboardManagerMode,
+  ClipboardTransferResponse,
+  TextConflictPolicy
+} from './models/clipboard-manager.models';
 
 import {
   TsIconComponent,
@@ -42,7 +61,14 @@ import {
   HlmBadge,
   HlmInput,
   HlmTooltipImports,
-  EmptyDropStateComponent
+  EmptyDropStateComponent,
+  CloudDropboxService,
+  CloudGoogleDriveService,
+  CloudOneDriveService,
+  TsCloudSourceItemComponent,
+  FeedbackContextService,
+  TsErrorReportLinkComponent,
+  ToolI18nService
 } from '@acklet/tool-shell';
 
 export type MainTab = 'text' | 'files';
@@ -81,8 +107,11 @@ export interface ToastMessage {
     CommonModule,
     FormsModule,
     TsIconComponent,
+    TsCloudSourceItemComponent,
     HlmTooltipImports,
-    EmptyDropStateComponent
+    EmptyDropStateComponent,
+    ClipboardManagerModalComponent,
+    TsErrorReportLinkComponent
   ],
   templateUrl: './clipboard.component.html',
   styleUrls: ['./clipboard.component.css']
@@ -92,15 +121,33 @@ export class ClipboardComponent implements OnInit, OnDestroy {
   private readonly syncService = inject(ClipboardSyncService);
   private readonly historyService = inject(ClipboardHistoryService);
   private readonly qrLoader = inject(QrLoaderService);
+  readonly cloudDropbox = inject(CloudDropboxService, { optional: true });
+  readonly cloudGoogleDrive = inject(CloudGoogleDriveService, { optional: true });
+  readonly cloudOneDrive = inject(CloudOneDriveService, { optional: true });
+  private readonly feedbackCtx = inject(FeedbackContextService, { optional: true });
+  readonly i18n = inject(ToolI18nService, { optional: true });
 
-  readonly copy = CLIPBOARD_COPY;
+  private readonly localizedCopy = computed(() => buildLocalizedClipboardCopy(this.i18n));
+  get copy() {
+    return this.localizedCopy();
+  }
   readonly configConstants = CLIPBOARD_CONFIG;
+
+  t(key: string, fallback: string, params?: Record<string, string | number>): string {
+    if (this.i18n) return this.i18n.t(key, params);
+    if (!params) return fallback;
+    return fallback.replace(/\{(\w+)\}/g, (_m, k) => String(params[k] ?? ''));
+  }
 
   private syncSub?: Subscription;
   private pollInterval?: any;
   private toastTimeout?: any;
 
   // Active Main Tab: Text & Links vs Files
+  readonly activeOperation: OperationConfig | null = (() => {
+    const op = resolveActiveOperationFromLocation();
+    return op?.toolSlug === 'clipboard' ? op : null;
+  })();
   readonly activeTab = signal<MainTab>('text');
   readonly tabDirection = signal<'left' | 'right'>('right');
 
@@ -111,6 +158,14 @@ export class ClipboardComponent implements OnInit, OnDestroy {
     this.isFilesScrolled.set(false);
     if (tab === 'text') {
       this.clearSelection();
+    }
+  }
+
+  applyOperationPrefill(prefill: Record<string, unknown>): void {
+    if (!prefill) return;
+    const tab = prefill['activeTab'];
+    if (tab === 'text' || tab === 'files') {
+      this.setTab(tab);
     }
   }
 
@@ -141,6 +196,17 @@ export class ClipboardComponent implements OnInit, OnDestroy {
   // Settings & History Overlays
   readonly showSettingsModal = signal<boolean>(false);
   readonly showHistoryDrawer = signal<boolean>(false);
+  readonly showClipboardManager = signal<boolean>(false);
+  readonly managerInitialMode = signal<ClipboardManagerMode>('import');
+  readonly managerInitialImportTab = signal<ClipboardImportSourceTab>('device');
+  readonly managerAutoReadDevice = signal<boolean>(false);
+  readonly managerPreselectedExportIds = signal<string[]>([]);
+  readonly activeRoomPin = signal<string>('');
+  readonly settingsTitleInput = signal<string>('');
+  readonly settingsVisibilityInput = signal<'PUBLIC_CODE' | 'PRIVATE'>('PUBLIC_CODE');
+  readonly settingsPinInput = signal<string>('');
+  readonly isSavingShareSettings = signal<boolean>(false);
+  readonly settingsSaveMessage = signal<string>('');
   readonly isPrivateMode = signal<boolean>(false);
   readonly isProtectedShare = signal<boolean>(false);
   readonly e2eeEnabled = signal<boolean>(false);
@@ -148,6 +214,9 @@ export class ClipboardComponent implements OnInit, OnDestroy {
   readonly retentionHours = signal<number>(CLIPBOARD_CONFIG.defaultExpiryHours);
   selectedRetentionHours: number = CLIPBOARD_CONFIG.defaultExpiryHours;
   readonly recentClipboards = signal<LocalClipboardRecord[]>([]);
+  readonly remainingShareBytes = computed(() =>
+    Math.max(0, CLIPBOARD_CONFIG.maxTotalShareSizeBytes - (this.activeShare()?.totalSizeBytes || 0))
+  );
 
   // Custom Acklet-designed Confirmation Dialog (replaces browser confirm())
   readonly confirmDialog = signal<{
@@ -528,6 +597,11 @@ export class ClipboardComponent implements OnInit, OnDestroy {
   // LIFECYCLE
   // -------------------------------------------------------------
   ngOnInit(): void {
+    if (this.activeOperation?.toolSlug === 'clipboard') {
+      applyOperationSeoTags(this.activeOperation);
+      this.applyOperationPrefill(this.activeOperation.prefill);
+    }
+
     // Restore persistent user choices
     if (typeof localStorage !== 'undefined') {
       const savedView = localStorage.getItem('acklet_clipboard_view_mode') as ViewMode;
@@ -551,8 +625,8 @@ export class ClipboardComponent implements OnInit, OnDestroy {
       incomingCode = urlParams.get('code') || '';
       incomingKey = urlParams.get('key') || '';
 
-      // Support clean path-based IDs (/29ypw or /custom-id)
-      const pathname = window.location.pathname.replace(/^\/+/, '').split('/')[0]?.trim();
+      // Support clean path-based IDs (/clipboard/29ypw or /29ypw on root mount)
+      const pathname = this.extractPathShareCode();
       if (!incomingCode && pathname && pathname.length >= 3) {
         incomingCode = pathname;
       }
@@ -574,7 +648,7 @@ export class ClipboardComponent implements OnInit, OnDestroy {
         this.e2eeEnabled.set(true);
         // Clean key parameter from visible URL address bar
         if (incomingCode && window.history) {
-          window.history.replaceState({}, '', `${window.location.origin}/${incomingCode}`);
+          window.history.replaceState({}, '', this.buildClipboardPath(incomingCode));
         }
       } else if (incomingCode && typeof localStorage !== 'undefined') {
         const storedKey = localStorage.getItem(`acklet_clip_key_${incomingCode}`);
@@ -916,18 +990,27 @@ export class ClipboardComponent implements OnInit, OnDestroy {
 
   private async zipAndUploadFolder(folderName: string, entries: { path: string; file: File }[]): Promise<void> {
     if (!entries || entries.length === 0) {
-      this.showToast(`Folder "${folderName}" is empty`);
+      this.showToast(this.t('clipboard.toasts.folderEmpty', 'Folder "{name}" is empty', { name: folderName }));
       return;
     }
 
-    this.showToast(`Converting folder "${folderName}" to zip (${entries.length} file${entries.length > 1 ? 's' : ''})...`);
+    this.showToast(
+      this.i18n
+        ? this.i18n.plural(entries.length, 'clipboard.toasts.zippingFolderPlural', { name: folderName })
+        : `Converting folder "${folderName}" to zip (${entries.length} file${entries.length > 1 ? 's' : ''})...`
+    );
 
     try {
       const zipFile = await ZipBuilder.createZipFile(folderName, entries);
       this.processFilesUpload([zipFile]);
     } catch (err: any) {
       console.error('[Clipboard] Failed to convert folder to zip', err);
-      this.showToast(`Failed to zip folder "${folderName}": ${err?.message || 'Error creating archive'}`);
+      this.showToast(
+        this.t('clipboard.toasts.zipFailed', 'Failed to zip folder "{name}": {error}', {
+          name: folderName,
+          error: err?.message || this.t('clipboard.errors.creatingArchive', 'Error creating archive'),
+        })
+      );
     }
   }
 
@@ -978,7 +1061,13 @@ export class ClipboardComponent implements OnInit, OnDestroy {
     const isNewRoom = this.shareCode() !== share.code;
     if (isNewRoom) {
       this.encryptionKey.set('');
+      this.activeRoomPin.set('');
     }
+    this.settingsTitleInput.set(share.title || '');
+    this.settingsVisibilityInput.set(share.visibility === 'PRIVATE' ? 'PRIVATE' : 'PUBLIC_CODE');
+    this.settingsPinInput.set('');
+    this.settingsSaveMessage.set('');
+    this.isProtectedShare.set(Boolean(share.hasPin || share.visibility === 'PRIVATE'));
 
     // Load key specifically for this room: URL param -> localStorage -> code derivation
     let roomKey = '';
@@ -1008,9 +1097,9 @@ export class ClipboardComponent implements OnInit, OnDestroy {
     this.ownerToken.set(share.ownerToken || null);
     this.activeShare.set(share);
 
-    // Keep clean path variable in address bar (/code) without leaking encryption key in URL query
-    if (typeof window !== 'undefined' && window.history) {
-      const cleanUrl = `${window.location.origin}/${share.code}`;
+    // Keep clean path variable in address bar (/clipboard/<code>) without leaking encryption key in URL query
+    if (typeof window !== 'undefined' && window.history && !this.activeOperation) {
+      const cleanUrl = this.buildClipboardPath(share.code);
       window.history.replaceState({}, '', cleanUrl);
     }
 
@@ -1125,11 +1214,35 @@ export class ClipboardComponent implements OnInit, OnDestroy {
   getDirectLinkUrl(): string {
     const code = this.shareCode();
     if (!code || typeof window === 'undefined') return '';
-    let url = `${window.location.origin}/${code}`;
+    let url = `${getToolUrl('clipboard')}/${encodeURIComponent(code)}`;
     if (this.e2eeEnabled() && this.encryptionKey()) {
       url += `?key=${this.encryptionKey()}`;
     }
     return url;
+  }
+
+  private extractPathShareCode(): string {
+    if (typeof window === 'undefined' || this.activeOperation?.toolSlug === 'clipboard') return '';
+    const segments = window.location.pathname.replace(/^\/+|\/+$/g, '').split('/').filter(Boolean);
+    if (segments.length === 0) return '';
+    const first = segments[0].toLowerCase();
+    if (first === 'clipboard' || first === 'online-clipboard') {
+      return segments[1]?.trim() || '';
+    }
+    if (first === 'tools' && (segments[1]?.toLowerCase() === 'clipboard' || segments[1]?.toLowerCase() === 'online-clipboard')) {
+      return segments[2]?.trim() || '';
+    }
+    return segments[0]?.trim() || '';
+  }
+
+  private buildClipboardPath(code: string): string {
+    if (typeof window === 'undefined') return `/${code}`;
+    const segments = window.location.pathname.replace(/^\/+|\/+$/g, '').split('/').filter(Boolean);
+    const first = segments[0]?.toLowerCase();
+    if (first === 'clipboard' || first === 'online-clipboard' || first === 'tools') {
+      return `/clipboard/${encodeURIComponent(code)}`;
+    }
+    return `/${encodeURIComponent(code)}`;
   }
 
   copyShareId(): void {
@@ -1163,7 +1276,7 @@ export class ClipboardComponent implements OnInit, OnDestroy {
 
     // Format validation: 3-16 alphanumeric or dash characters
     if (!/^[a-z0-9_-]{3,16}$/.test(desired)) {
-      this.showToast('ID must be 3-16 letters, numbers, or dashes');
+      this.showToast(this.t('clipboard.toasts.invalidIdRange', 'ID must be 3-16 letters, numbers, or dashes'));
       return;
     }
 
@@ -1229,18 +1342,18 @@ export class ClipboardComponent implements OnInit, OnDestroy {
         }
 
         this.applyShareSession(renamedShare);
-        this.showToast(`Clipboard ID updated to "${desired}"`);
+        this.showToast(this.t('clipboard.toasts.idUpdated', 'Clipboard ID updated to "{id}"', { id: desired }));
       },
       error: (err) => {
         this.isSavingCustomCode.set(false);
         const errorMsg: string = err?.error?.message || err?.message || '';
         if (err.status === 409 || errorMsg.toLowerCase().includes('already taken') || errorMsg.toLowerCase().includes('already in use')) {
-          this.showToast(`Clipboard ID "${desired}" is already taken. Choose a unique one.`);
+          this.showToast(this.t('clipboard.toasts.idTaken', 'Clipboard ID "{id}" is already taken. Choose a unique one.', { id: desired }));
         } else if (err.status === 403 || errorMsg.toLowerCase().includes('owner') || errorMsg.toLowerCase().includes('permission')) {
-          this.showToast('Permission denied to rename this clipboard');
+          this.showToast(this.t('clipboard.toasts.renameDenied', 'Permission denied to rename this clipboard'));
           this.cancelEditCode();
         } else {
-          this.showToast('Failed to update clipboard ID');
+          this.showToast(this.t('clipboard.toasts.idUpdateFailed', 'Failed to update clipboard ID'));
           this.cancelEditCode();
         }
       }
@@ -1259,12 +1372,12 @@ export class ClipboardComponent implements OnInit, OnDestroy {
   confirmCreateNewClipboard(): void {
     if (this.isTextDirty()) {
       this.confirmDialog.set({
-        title: 'Unsaved Changes',
-        message: 'You have unsaved changes in your clipboard text. Would you like to save your changes before starting a new clipboard, or discard them?',
-        confirmText: 'Save & Continue',
-        secondaryText: 'Discard Changes',
+        title: this.t('clipboard.dialogs.unsavedTitle', 'Unsaved Changes'),
+        message: this.t('clipboard.dialogs.newClipboardUnsavedMsg', 'You have unsaved changes in your clipboard text. Would you like to save your changes before starting a new clipboard, or discard them?'),
+        confirmText: this.t('clipboard.dialogs.saveContinue', 'Save & Continue'),
+        secondaryText: this.t('clipboard.dialogs.discardChanges', 'Discard Changes'),
         secondaryDestructive: true,
-        cancelText: 'Cancel',
+        cancelText: this.t('clipboard.dialogs.cancel', 'Cancel'),
         isDestructive: false,
         action: async () => {
           const saved = await this.saveTextContent();
@@ -1282,10 +1395,10 @@ export class ClipboardComponent implements OnInit, OnDestroy {
 
     if (this.sharedText().trim() || this.allFileItems().length > 0) {
       this.confirmDialog.set({
-        title: 'Start New Clipboard',
-        message: 'Are you sure you want to start a fresh clipboard session?',
-        confirmText: 'New Clipboard',
-        cancelText: 'Cancel',
+        title: this.t('clipboard.dialogs.startNewTitle', 'Start New Clipboard'),
+        message: this.t('clipboard.dialogs.startNewMsg', 'Are you sure you want to start a fresh clipboard session?'),
+        confirmText: this.t('clipboard.dialogs.newClipboardConfirm', 'New Clipboard'),
+        cancelText: this.t('clipboard.dialogs.cancel', 'Cancel'),
         isDestructive: false,
         action: () => {
           this.executeCreateNewClipboard();
@@ -1318,25 +1431,25 @@ export class ClipboardComponent implements OnInit, OnDestroy {
   joinClipboard(codeToJoin?: string, fromUrlInit = false): void {
     const code = (codeToJoin || this.joinCodeInput).trim().toLowerCase();
     if (!code) {
-      this.joinError.set('Enter a clipboard code to continue');
+      this.joinError.set(this.t('clipboard.errors.enterCode', 'Enter a clipboard code to continue'));
       return;
     }
 
     // Format validation: 3-24 alphanumeric or dash/underscore
     if (!/^[a-z0-9_-]{3,24}$/.test(code)) {
-      this.joinError.set('ID must be 3-24 letters, numbers, or dashes');
+      this.joinError.set(this.t('clipboard.errors.joinIdRange', 'ID must be 3-24 letters, numbers, or dashes'));
       return;
     }
 
     // If user has unsaved edits in current room, ask before switching
     if (!fromUrlInit && this.isTextDirty() && code !== this.shareCode()) {
       this.confirmDialog.set({
-        title: 'Unsaved Changes',
-        message: `You have unsaved changes in your clipboard text. Would you like to save your changes before opening clipboard "${code}", or discard them?`,
-        confirmText: 'Save & Open',
-        secondaryText: 'Discard Changes',
+        title: this.t('clipboard.dialogs.unsavedTitle', 'Unsaved Changes'),
+        message: this.t('clipboard.dialogs.openClipboardUnsavedMsg', 'You have unsaved changes in your clipboard text. Would you like to save your changes before opening clipboard "{code}", or discard them?', { code }),
+        confirmText: this.t('clipboard.dialogs.saveOpen', 'Save & Open'),
+        secondaryText: this.t('clipboard.dialogs.discardChanges', 'Discard Changes'),
         secondaryDestructive: true,
-        cancelText: 'Cancel',
+        cancelText: this.t('clipboard.dialogs.cancel', 'Cancel'),
         isDestructive: false,
         action: async () => {
           const saved = await this.saveTextContent();
@@ -1383,7 +1496,7 @@ export class ClipboardComponent implements OnInit, OnDestroy {
           }
           // Suggest inline without popping up a disruptive dialog modal
           this.pendingJoinNewCode.set(code);
-          this.joinError.set(`Code "${code}" is empty. Press Open again to continue, or enter an existing code.`);
+          this.joinError.set(this.t('clipboard.errors.codeEmptyConfirm', 'Code "{code}" is empty. Press Open again to continue, or enter an existing code.', { code }));
           return;
         }
 
@@ -1410,10 +1523,13 @@ export class ClipboardComponent implements OnInit, OnDestroy {
           }
           // Suggest inline without popping up a disruptive dialog modal
           this.pendingJoinNewCode.set(code);
-          this.joinError.set(`Code "${code}" does not exist. Press Open again to create it, or enter an existing code.`);
+          this.joinError.set(this.t('clipboard.errors.codeNotExistConfirm', 'Code "{code}" does not exist. Press Open again to create it, or enter an existing code.', { code }));
         } else if (isExpired) {
           this.pendingJoinNewCode.set(null);
           this.joinError.set(this.copy.identity.errorExpiredCode);
+        } else if (err.status === 401 || err.status === 403) {
+          this.pendingJoinNewCode.set(null);
+          this.joinError.set(err.error?.message || this.t('clipboard.errors.accessRestricted', 'Access restricted or PIN required for this clipboard.'));
         } else {
           this.pendingJoinNewCode.set(null);
           this.joinError.set(this.copy.identity.errorInvalidCode);
@@ -1459,16 +1575,16 @@ export class ClipboardComponent implements OnInit, OnDestroy {
         localStorage.removeItem(`acklet_draft_text_${this.shareCode()}`);
       } catch (_) {}
     }
-    this.showToast('Changes discarded');
+    this.showToast(this.t('clipboard.toasts.changesDiscarded', 'Changes discarded'));
   }
 
   confirmDiscardChanges(): void {
     if (!this.isTextDirty()) return;
     this.confirmDialog.set({
-      title: 'Discard Changes',
-      message: 'Are you sure you want to discard your unsaved changes? Your text will revert back to the last saved version.',
-      confirmText: 'Discard Changes',
-      cancelText: 'Keep Editing',
+      title: this.t('clipboard.dialogs.discardTitle', 'Discard Changes'),
+      message: this.t('clipboard.dialogs.discardMsg', 'Are you sure you want to discard your unsaved changes? Your text will revert back to the last saved version.'),
+      confirmText: this.t('clipboard.dialogs.discardChanges', 'Discard Changes'),
+      cancelText: this.t('clipboard.dialogs.keepEditing', 'Keep Editing'),
       isDestructive: true,
       action: () => {
         this.discardTextChanges();
@@ -1482,11 +1598,11 @@ export class ClipboardComponent implements OnInit, OnDestroy {
       // Case 1: If no clipboard is assigned / empty clipboard session
       if (!code) {
         this.confirmDialog.set({
-          title: 'No Clipboard Assigned',
-          message: 'No clipboard is currently assigned. Would you like to continue with a new clipboard, or do you already have a clipboard ID to continue with?',
-          confirmText: 'Create New Clipboard',
-          secondaryText: 'I Have a Clipboard ID',
-          cancelText: 'Cancel',
+          title: this.t('clipboard.dialogs.noClipboardTitle', 'No Clipboard Assigned'),
+          message: this.t('clipboard.dialogs.noClipboardMsg', 'No clipboard is currently assigned. Would you like to continue with a new clipboard, or do you already have a clipboard ID to continue with?'),
+          confirmText: this.t('clipboard.dialogs.createNew', 'Create New Clipboard'),
+          secondaryText: this.t('clipboard.dialogs.haveId', 'I Have a Clipboard ID'),
+          cancelText: this.t('clipboard.dialogs.cancel', 'Cancel'),
           isDestructive: false,
           action: () => {
             this.initSharedClipboard().then(() => {
@@ -1499,12 +1615,12 @@ export class ClipboardComponent implements OnInit, OnDestroy {
           },
           secondaryAction: () => {
             this.confirmDialog.set({
-              title: 'Enter Clipboard ID',
-              message: 'Please enter your clipboard ID to continue with:',
-              confirmText: 'Open & Continue',
-              cancelText: 'Cancel',
+              title: this.t('clipboard.dialogs.enterIdTitle', 'Enter Clipboard ID'),
+              message: this.t('clipboard.dialogs.enterIdMsg', 'Please enter your clipboard ID to continue with:'),
+              confirmText: this.t('clipboard.dialogs.openContinue', 'Open & Continue'),
+              cancelText: this.t('clipboard.dialogs.cancel', 'Cancel'),
               withInput: true,
-              inputPlaceholder: 'e.g. 29ypw or my-code',
+              inputPlaceholder: this.t('clipboard.dialogs.enterIdPlaceholder', 'e.g. 29ypw or my-code'),
               action: () => { resolve(false); },
               onActionWithInput: (enteredCode) => {
                 const trimmed = (enteredCode || '').trim();
@@ -1654,7 +1770,7 @@ export class ClipboardComponent implements OnInit, OnDestroy {
         localStorage.removeItem(`acklet_draft_text_${this.shareCode()}`);
       } catch (_) {}
     }
-    this.showToast('Updated to server version');
+    this.showToast(this.t('clipboard.toasts.updatedToServer', 'Updated to server version'));
   }
 
   openCompareConflict(): void {
@@ -1672,7 +1788,7 @@ export class ClipboardComponent implements OnInit, OnDestroy {
   }
 
   private async ensureCurrentRoomInHistory(): Promise<void> {
-    const raw = this.shareCode() || (typeof window !== 'undefined' ? window.location.pathname.replace(/^\/+/, '').split('/')[0]?.trim() : '');
+    const raw = this.shareCode() || this.extractPathShareCode();
     const code = raw ? raw.trim().toLowerCase() : '';
     if (!code || code.length < 3) return;
     await this.historyService.saveRecord({
@@ -1696,7 +1812,7 @@ export class ClipboardComponent implements OnInit, OnDestroy {
   }
 
   loadTextRevisions(): void {
-    const raw = this.shareCode() || (typeof window !== 'undefined' ? window.location.pathname.replace(/^\/+/, '').split('/')[0]?.trim() : '');
+    const raw = this.shareCode() || this.extractPathShareCode();
     const code = raw ? raw.trim().toLowerCase() : '';
     if (!code || code.length < 3) return;
     this.isLoadingRevisions.set(true);
@@ -1767,12 +1883,12 @@ export class ClipboardComponent implements OnInit, OnDestroy {
 
     if (this.isTextDirty()) {
       this.confirmDialog.set({
-        title: 'Unsaved Changes',
-        message: `You have unsaved edits. Restoring version #${rev.revisionNumber || rev.version} will discard them. Would you like to save your current text first or discard and restore?`,
-        confirmText: 'Save Current First',
-        secondaryText: 'Discard & Restore',
+        title: this.t('clipboard.dialogs.unsavedTitle', 'Unsaved Changes'),
+        message: this.t('clipboard.dialogs.restoreRevisionMsg', 'You have unsaved edits. Restoring version #{num} will discard them. Would you like to save your current text first or discard and restore?', { num: rev.revisionNumber || rev.version }),
+        confirmText: this.t('clipboard.dialogs.saveFirst', 'Save Current First'),
+        secondaryText: this.t('clipboard.dialogs.discardRestore', 'Discard & Restore'),
         secondaryDestructive: true,
-        cancelText: 'Cancel',
+        cancelText: this.t('clipboard.dialogs.cancel', 'Cancel'),
         isDestructive: false,
         action: async () => {
           const saved = await this.saveTextContent();
@@ -1819,7 +1935,7 @@ export class ClipboardComponent implements OnInit, OnDestroy {
       },
       error: () => {
         this.isRestoringRevision.set(null);
-        this.showToast('Failed to restore version');
+        this.showToast(this.t('clipboard.toasts.restoreFailed', 'Failed to restore version'));
       }
     });
   }
@@ -1834,12 +1950,12 @@ export class ClipboardComponent implements OnInit, OnDestroy {
     // Preserve unsaved local edits using custom designed modal dialog
     if (!force && this.isTextDirty()) {
       this.confirmDialog.set({
-        title: 'Unsaved Changes',
-        message: 'You have unsaved edits. Refreshing from the server will overwrite them. Would you like to save them first or discard and refresh?',
-        confirmText: 'Save & Refresh',
-        secondaryText: 'Discard & Refresh',
+        title: this.t('clipboard.dialogs.unsavedTitle', 'Unsaved Changes'),
+        message: this.t('clipboard.dialogs.refreshUnsavedMsg', 'You have unsaved edits. Refreshing from the server will overwrite them. Would you like to save them first or discard and refresh?'),
+        confirmText: this.t('clipboard.dialogs.saveRefresh', 'Save & Refresh'),
+        secondaryText: this.t('clipboard.dialogs.discardRefresh', 'Discard & Refresh'),
         secondaryDestructive: true,
-        cancelText: 'Cancel',
+        cancelText: this.t('clipboard.dialogs.cancel', 'Cancel'),
         isDestructive: false,
         action: async () => {
           const saved = await this.saveTextContent();
@@ -1897,7 +2013,7 @@ export class ClipboardComponent implements OnInit, OnDestroy {
     this.setEditorHtml('');
     this.isTextDirty.set(true);
 
-    this.showToast(this.copy.textTab.toastClearedUndo, 'Undo', () => {
+    this.showToast(this.copy.textTab.toastClearedUndo, this.t('clipboard.toasts.undo', 'Undo'), () => {
       if (this.textUndoSnapshot !== null) {
         this.sharedText.set(this.textUndoSnapshot);
         this.setEditorHtml(this.formatContentForEditor(this.textUndoSnapshot));
@@ -1932,12 +2048,13 @@ export class ClipboardComponent implements OnInit, OnDestroy {
     }
     this.copiedText.set(true);
     this.showToast(this.copy.textTab.toastCopied);
+    this.feedbackCtx?.triggerSuccessEvent('clipboard_copy_success');
     setTimeout(() => this.copiedText.set(false), 2000);
   }
 
   async pasteTextFromClipboard(): Promise<void> {
     if (typeof navigator === 'undefined' || !navigator.clipboard) {
-      this.showToast('Press Ctrl+V or Cmd+V to paste into this clipboard.');
+      this.showToast(this.t('clipboard.toasts.pasteShortcutHint', 'Press Ctrl+V or Cmd+V to paste into this clipboard.'));
       return;
     }
     try {
@@ -1956,12 +2073,12 @@ export class ClipboardComponent implements OnInit, OnDestroy {
         } else {
           this.onTextChanged(this.sharedText() + text);
         }
-        this.showToast('Pasted text from clipboard');
+        this.showToast(this.t('clipboard.toasts.pastedText', 'Pasted text from clipboard'));
       } else {
-        this.showToast('System clipboard is empty');
+        this.showToast(this.t('clipboard.toasts.systemEmpty', 'System clipboard is empty'));
       }
     } catch {
-      this.showToast('Use Ctrl+V / Cmd+V to paste text directly.');
+      this.showToast(this.t('clipboard.toasts.pasteDirectHint', 'Use Ctrl+V / Cmd+V to paste text directly.'));
     }
   }
 
@@ -2382,10 +2499,10 @@ export class ClipboardComponent implements OnInit, OnDestroy {
         const selectedText = sel ? sel.toString().trim() : '';
         const rangeToUse = this.savedSelectionRange ? this.savedSelectionRange.cloneRange() : null;
         this.confirmDialog.set({
-          title: 'Insert Link',
-          message: 'Enter URL for the hyperlink:',
-          confirmText: 'Insert',
-          cancelText: 'Cancel',
+          title: this.t('clipboard.dialogs.insertLinkTitle', 'Insert Link'),
+          message: this.t('clipboard.dialogs.insertLinkMsg', 'Enter URL for the hyperlink:'),
+          confirmText: this.t('clipboard.dialogs.insert', 'Insert'),
+          cancelText: this.t('clipboard.dialogs.cancel', 'Cancel'),
           withInput: true,
           inputPlaceholder: 'https://example.com',
           inputInitialValue: selectedText.startsWith('http') ? selectedText : '',
@@ -2576,68 +2693,191 @@ export class ClipboardComponent implements OnInit, OnDestroy {
   }
 
   /**
-   * Reads the system clipboard using navigator.clipboard API.
-   * Extracts images or text and processes them into the clipboard.
+   * Opens the dedicated Clipboard Import & Export Manager popup on explicit "Upload from Clipboard" click.
    */
-  async pasteFromClipboard(): Promise<void> {
-    if (typeof navigator === 'undefined' || !navigator.clipboard) {
-      this.showToast('Clipboard access not supported in this browser. Use Ctrl+V instead.');
-      return;
+  pasteFromClipboard(): void {
+    this.openClipboardManager('import', 'device', true);
+  }
+
+  openClipboardManager(
+    mode: ClipboardManagerMode = 'import',
+    importTab: ClipboardImportSourceTab = 'device',
+    autoReadDevice = false,
+    preselectExportIds: string[] = []
+  ): void {
+    this.managerInitialMode.set(mode);
+    this.managerInitialImportTab.set(importTab);
+    this.managerAutoReadDevice.set(autoReadDevice);
+    this.managerPreselectedExportIds.set(preselectExportIds);
+    this.showClipboardManager.set(true);
+  }
+
+  openSelectionExportManager(): void {
+    const ids = Array.from(this.selectedItemIds());
+    this.openClipboardManager('export', 'device', false, ids);
+  }
+
+  onManagerToast(ev: { title: string; subtitle?: string; kind: 'success' | 'info' | 'warning' | 'error' }): void {
+    this.showToast(ev.subtitle ? `${ev.title}: ${ev.subtitle}` : ev.title);
+  }
+
+  onRemoteTransferCompleted(resp: ClipboardTransferResponse): void {
+    const code = this.shareCode();
+    if (!code) return;
+    this.api.getShare(code, this.activeRoomPin() || undefined, this.ownerToken() || undefined, false).subscribe({
+      next: async share => {
+        await this.applyShareSession(share);
+        if (resp.succeededCount > 0) {
+          this.syncService.notifyLocalChange({
+            shareCode: code,
+            eventType: 'ITEM_ADDED'
+          });
+        }
+      },
+      error: () => {
+        // Fallback: append returned items directly if share reload failed
+        for (const r of resp.results) {
+          if (r.item && r.item.itemType !== 'TEXT') {
+            this.appendItemLocally(r.item);
+          }
+        }
+      }
+    });
+  }
+
+  async saveShareAccessSettings(clearPin = false): Promise<void> {
+    const code = this.shareCode();
+    if (!code || this.isSavingShareSettings()) return;
+    this.isSavingShareSettings.set(true);
+    this.settingsSaveMessage.set('');
+    try {
+      const nextPin = this.settingsPinInput().trim();
+      const updated = await firstValueFrom(
+        this.api.updateShareSettings(
+          code,
+          {
+            title: this.settingsTitleInput().trim(),
+            visibility: this.settingsVisibilityInput(),
+            pin: !clearPin && nextPin ? nextPin : undefined,
+            clearPin
+          },
+          this.ownerToken() || undefined
+        )
+      );
+      if (clearPin) {
+        this.activeRoomPin.set('');
+        this.settingsPinInput.set('');
+      } else if (nextPin) {
+        this.activeRoomPin.set(nextPin);
+        this.settingsPinInput.set('');
+      }
+      await this.applyShareSession(updated);
+      this.settingsSaveMessage.set(this.t('clipboard.settingsModal.accessSaved', 'Clipboard access settings saved.'));
+    } catch (err: unknown) {
+      const anyErr = err as { error?: { message?: string }; status?: number };
+      this.settingsSaveMessage.set(
+        anyErr?.error?.message ||
+          (anyErr?.status === 403
+            ? this.t('clipboard.settingsModal.accessForbidden', 'Sign in or use the owning session to change visibility or PIN.')
+            : this.t('clipboard.settingsModal.accessUpdateFailed', 'Could not update clipboard settings.'))
+      );
+    } finally {
+      this.isSavingShareSettings.set(false);
+    }
+  }
+
+  readonly handleImportDeviceCandidate: ImportDeviceCandidateFn = async (candidate, textMode) => {
+    if (candidate.kind === 'text' || candidate.kind === 'link') {
+      return this.applyImportedTextWithPolicy(candidate.textContent || '', textMode);
+    }
+
+    if (!candidate.file) {
+      return { status: 'error', message: this.t('clipboard.errors.noFilePayload', 'Clipboard item has no transferable file payload.') };
+    }
+
+    const existingItems = this.activeShare()?.items || [];
+    const nameMatch = existingItems.some(
+      (i) => (i.originalName || '').toLowerCase() === candidate.file!.name.toLowerCase() && i.sizeBytes === candidate.file!.size
+    );
+    if (nameMatch) {
+      return { status: 'skipped', message: this.t('clipboard.manager.skippedDuplicateName', 'Skipped duplicate "{name}".', { name: candidate.file.name }) };
     }
 
     try {
-      // Modern Clipboard Items API (supports images and files)
-      if (typeof navigator.clipboard.read === 'function') {
-        const clipboardItems = await navigator.clipboard.read();
-        let foundMedia = false;
-
-        for (const item of clipboardItems) {
-          const imageType = item.types.find(t => t.startsWith('image/'));
-          if (imageType) {
-            const blob = await item.getType(imageType);
-            const ext = imageType.split('/')[1] || 'png';
-            const pastedFile = new File([blob], `Pasted image ${new Date().toLocaleTimeString().replace(/:/g, '-')}.${ext}`, {
-              type: imageType
-            });
-            this.setTab('files');
-            await this.processFilesUpload([pastedFile]);
-            foundMedia = true;
-            this.showToast('Pasted image added to files');
-            break;
-          }
-        }
-
-        if (foundMedia) return;
+      const hash = await ClipboardCrypto.computeFileHash(candidate.file);
+      if (existingItems.some((i) => i.contentHash && i.contentHash === hash)) {
+        return { status: 'skipped', message: this.t('clipboard.manager.skippedDuplicateFile', 'Skipped duplicate file matching "{name}".', { name: candidate.file.name }) };
       }
+    } catch {
+      // ignore hash fallback failure
+    }
 
-      // Text fallback via readText()
-      const text = await navigator.clipboard.readText();
-      if (text && text.trim()) {
-        if (this.activeTab() === 'text') {
-          const current = this.sharedText();
-          const separator = current && !current.endsWith('\n') ? '\n' : '';
-          this.onTextChanged(current + separator + text);
-          this.showToast('Pasted text into editor');
-        } else {
-          // If on files tab, create a text snippet file
-          const textBlob = new Blob([text], { type: 'text/plain' });
-          const textFile = new File([textBlob], `Pasted snippet ${new Date().toLocaleTimeString().replace(/:/g, '-')}.txt`, {
-            type: 'text/plain'
-          });
-          await this.processFilesUpload([textFile]);
-          this.showToast('Pasted text saved as file');
-        }
-      } else {
-        this.showToast('Clipboard is empty or contains unsupported content');
+    this.setTab('files');
+    await this.processFilesUpload([candidate.file]);
+    return { status: 'done', message: this.t('clipboard.manager.importedItem', 'Imported "{name}".', { name: candidate.file.name }) };
+  };
+
+  readonly handleImportRemoteCandidate: ImportRemoteClientFn = async (_candidate, payload, textMode) => {
+    if (typeof payload.text === 'string') {
+      return this.applyImportedTextWithPolicy(payload.text, textMode);
+    }
+    if (payload.file) {
+      this.setTab('files');
+      await this.processFilesUpload([payload.file]);
+      return { status: 'done', message: this.t('clipboard.manager.importedItem', 'Imported "{name}".', { name: payload.file.name }) };
+    }
+    return { status: 'error', message: this.t('clipboard.errors.noPayload', 'No transferable payload returned.') };
+  };
+
+  readonly resolveExportBlob: ResolveBlobFn = async (item) => {
+    const code = this.shareCode();
+    if (!code) return null;
+    const url = this.api.getDownloadUrl(code, item.id, this.activeRoomPin() || undefined);
+    const headers: Record<string, string> = {};
+    if (this.ownerToken()) headers['X-Owner-Token'] = this.ownerToken()!;
+    if (typeof localStorage !== 'undefined') {
+      const tok = localStorage.getItem('acklet_access_token');
+      if (tok) headers['Authorization'] = `Bearer ${tok}`;
+    }
+    const resp = await fetch(url, { headers, credentials: 'include' });
+    if (!resp.ok) {
+      throw new Error(this.t('clipboard.errors.fetchItemHttp', 'Could not fetch "{name}" (HTTP {status}).', {
+        name: item.originalName || 'item',
+        status: resp.status,
+      }));
+    }
+    return await resp.blob();
+  };
+
+  private async applyImportedTextWithPolicy(
+    incomingText: string,
+    textMode: TextConflictPolicy
+  ): Promise<DeviceImportExecutionResult> {
+    const existing = this.sharedText() || '';
+    if (existing.trim().length > 0) {
+      if (textMode === 'SKIP') {
+        return { status: 'skipped', message: this.t('clipboard.manager.skippedExistingText', 'Skipped because clipboard text already exists.') };
       }
-    } catch (err: unknown) {
-      const errorMsg = err instanceof Error ? err.message : '';
-      if (errorMsg.includes('denied') || errorMsg.includes('permission')) {
-        this.showToast('Clipboard permission was denied. Use Ctrl+V / Cmd+V to paste directly.');
-      } else {
-        this.showToast('Press Ctrl+V or Cmd+V to paste into this clipboard.');
+      if (existing.trim() === incomingText.trim()) {
+        return { status: 'skipped', message: this.t('clipboard.manager.identicalTextExists', 'Identical text is already in this clipboard.') };
       }
     }
+
+    const nextText =
+      existing.trim().length > 0 && textMode === 'APPEND'
+        ? `${existing}\n\n${incomingText}`
+        : incomingText;
+
+    if (new TextEncoder().encode(nextText).length > CLIPBOARD_CONFIG.maxTextSizeBytes) {
+      return { status: 'error', message: this.t('clipboard.errors.combinedTextTooLarge', 'Combined text exceeds the 50 MB limit.') };
+    }
+
+    this.setEditorHtml(this.formatContentForEditor(nextText));
+    this.onTextChanged(nextText);
+    const saved = await this.saveTextContent(true, true);
+    return saved
+      ? { status: 'done', message: this.t('clipboard.manager.textImportedSaved', 'Text imported and saved.') }
+      : { status: 'error', message: this.t('clipboard.errors.saveImportedTextFailed', 'Could not save imported text to clipboard.') };
   }
 
   onFileSelected(event: Event): void {
@@ -2646,6 +2886,38 @@ export class ClipboardComponent implements OnInit, OnDestroy {
       this.processFilesUpload(Array.from(input.files));
       input.value = '';
     }
+  }
+
+  async importFilesFromCloud(provider: 'dropbox' | 'google' | 'onedrive', accountId?: string): Promise<void> {
+    const providerLabel = provider === 'google' ? 'Google Drive' : provider === 'onedrive' ? 'Microsoft OneDrive' : 'Dropbox';
+    const pickerTitle = this.t('clipboard.cloud.addFilesTitle', 'Add files from {provider} to Clipboard', { provider: providerLabel });
+    const files = provider === 'google'
+      ? await (this.cloudGoogleDrive?.openImportPicker({ title: pickerTitle, multiple: true, accountId }) ?? Promise.resolve([]))
+      : provider === 'onedrive'
+        ? await (this.cloudOneDrive?.openImportPicker({ title: pickerTitle, multiple: true }, accountId) ?? Promise.resolve([]))
+        : await (this.cloudDropbox?.openImportPicker({ title: pickerTitle, multiple: true, accountId }) ?? Promise.resolve([]));
+    if (files.length > 0) {
+      await this.processFilesUpload(files);
+    }
+  }
+
+  async saveItemToCloud(provider: 'dropbox' | 'google', item: ClipboardItem): Promise<void> {
+    const cloud = provider === 'google' ? this.cloudGoogleDrive : this.cloudDropbox;
+    const providerLabel = provider === 'google' ? 'Google Drive' : 'Dropbox';
+    if (!cloud) return;
+    const code = this.shareCode();
+    if (!code) return;
+    const url = this.api.getDownloadUrl(code, item.id);
+    const resp = await fetch(url);
+    if (!resp.ok) {
+      this.showToast(this.t('clipboard.cloud.readFileError', 'Unable to read clipboard file for {provider}.', { provider: providerLabel }));
+      return;
+    }
+    const blob = await resp.blob();
+    await cloud.openExportModal({
+      title: this.t('clipboard.cloud.saveFileTitle', 'Save clipboard file to {provider}', { provider: providerLabel }),
+      files: [{ blob, fileName: item.originalName || 'clipboard-file' }]
+    });
   }
 
   onFileDrop(event: DragEvent): void {
@@ -2771,7 +3043,7 @@ export class ClipboardComponent implements OnInit, OnDestroy {
         this.uploadingFiles.update(list => list.map(u => u.id === clientUploadId ? {
           ...u,
           status: 'error',
-          errorMessage: err.error?.message || 'Upload could not be initialized. Click retry to resume.'
+          errorMessage: err.error?.message || this.t('clipboard.errors.uploadInitFailed', 'Upload could not be initialized. Click retry to resume.')
         } : u));
       }
     });
@@ -2828,7 +3100,7 @@ export class ClipboardComponent implements OnInit, OnDestroy {
         this.uploadingFiles.update(list => list.map(u => u.id === clientUploadId ? {
           ...u,
           status: 'error',
-          errorMessage: 'Upload interrupted. Click resume to continue.'
+          errorMessage: this.t('clipboard.errors.uploadInterrupted', 'Upload interrupted. Click resume to continue.')
         } : u));
       }
     });
@@ -2853,13 +3125,13 @@ export class ClipboardComponent implements OnInit, OnDestroy {
           eventType: 'ITEM_ADDED',
           item
         });
-        this.showToast('File uploaded successfully');
+        this.showToast(this.t('clipboard.toasts.fileUploaded', 'File uploaded successfully'));
       },
       error: err => {
         this.uploadingFiles.update(list => list.map(u => u.id === clientUploadId ? {
           ...u,
           status: 'error',
-          errorMessage: err.error?.message || 'Final assembly failed. Click retry to resume.'
+          errorMessage: err.error?.message || this.t('clipboard.errors.uploadAssemblyFailed', 'Final assembly failed. Click retry to resume.')
         } : u));
       }
     });
@@ -2868,7 +3140,7 @@ export class ClipboardComponent implements OnInit, OnDestroy {
   retryUpload(id: string): void {
     const current = this.uploadingFiles().find(u => u.id === id);
     if (!current || !current.file) {
-      this.showToast('Please re-select the file to resume upload');
+      this.showToast(this.t('clipboard.toasts.reselectUpload', 'Please re-select the file to resume upload'));
       return;
     }
 
@@ -3037,7 +3309,11 @@ export class ClipboardComponent implements OnInit, OnDestroy {
     });
 
     const count = itemsToDelete.length;
-    this.showToast(count === 1 ? '1 item deleted' : `${count} items deleted`);
+    this.showToast(
+      this.i18n
+        ? this.i18n.plural(count, 'clipboard.toasts.itemsDeletedPlural')
+        : (count === 1 ? '1 item deleted' : `${count} items deleted`)
+    );
   }
 
   triggerDirectDownload(item: ClipboardItem): void {
@@ -3129,6 +3405,11 @@ export class ClipboardComponent implements OnInit, OnDestroy {
     return resolveFileMetadata(item.originalName || '', item.detectedMime);
   }
 
+  resolveItemTypeLabel(item: ClipboardItem): string {
+    const meta = this.resolveItemMeta(item);
+    return this.copy.filesTab.filterCategories[meta.category] || meta.label;
+  }
+
   isImageItem(item: ClipboardItem): boolean {
     if (item.itemType === 'IMAGE') return true;
     if (item.detectedMime && item.detectedMime.startsWith('image/')) return true;
@@ -3161,7 +3442,7 @@ export class ClipboardComponent implements OnInit, OnDestroy {
           try {
             const parsed = JSON.parse(content);
             if (parsed.__acklet_redirect__ && parsed.__acklet_redirect__ !== this.shareCode()) {
-              this.showToast(`Clipboard renamed to "${parsed.__acklet_redirect__}" by another device`);
+              this.showToast(this.t('clipboard.toasts.renamedByDevice', 'Clipboard renamed to "{code}" by another device', { code: parsed.__acklet_redirect__ }));
               this.joinClipboard(parsed.__acklet_redirect__);
               return;
             }
@@ -3210,7 +3491,7 @@ export class ClipboardComponent implements OnInit, OnDestroy {
                 try {
                   const parsed = JSON.parse(textItem.textContent);
                   if (parsed.__acklet_redirect__ && parsed.__acklet_redirect__ !== this.shareCode()) {
-                    this.showToast(`Clipboard renamed to "${parsed.__acklet_redirect__}" by another device`);
+                    this.showToast(this.t('clipboard.toasts.renamedByDevice', 'Clipboard renamed to "{code}" by another device', { code: parsed.__acklet_redirect__ }));
                     this.joinClipboard(parsed.__acklet_redirect__);
                     return;
                   }
@@ -3324,7 +3605,7 @@ export class ClipboardComponent implements OnInit, OnDestroy {
     event.stopPropagation();
     await this.historyService.deleteRecord(code);
     await this.loadHistory();
-    this.showToast(`Removed "${code}" from history`);
+    this.showToast(this.t('clipboard.toasts.removedHistory', 'Removed "{code}" from history', { code }));
   }
 
   clearHistory(): void {
@@ -3335,8 +3616,15 @@ export class ClipboardComponent implements OnInit, OnDestroy {
   getRelativeTimeString(timestamp: number | string): string {
     const time = typeof timestamp === 'string' ? new Date(timestamp).getTime() : timestamp;
     const diffSec = Math.floor((Date.now() - time) / 1000);
-    if (diffSec < 60) return 'just now';
+    if (diffSec < 60) return this.t('clipboard.relative.justNow', 'just now');
     const diffMin = Math.floor(diffSec / 60);
+    if (this.i18n) {
+      if (diffMin < 60) return this.i18n.formatRelativeTime(-diffMin, 'minute');
+      const diffHours = Math.floor(diffMin / 60);
+      if (diffHours < 24) return this.i18n.formatRelativeTime(-diffHours, 'hour');
+      const diffDays = Math.floor(diffHours / 24);
+      return this.i18n.formatRelativeTime(-diffDays, 'day');
+    }
     if (diffMin < 60) return `${diffMin} min ago`;
     const diffHours = Math.floor(diffMin / 60);
     if (diffHours < 24) return `${diffHours} hr ago`;

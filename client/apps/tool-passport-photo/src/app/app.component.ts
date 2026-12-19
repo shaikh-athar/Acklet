@@ -2,6 +2,7 @@
 import { Component, ChangeDetectionStrategy, inject, viewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Title } from '@angular/platform-browser';
+import { resolveActiveOperationFromLocation, applyOperationSeoTags } from '@acklet/shared';
 import { ToolLayoutComponent, ToolShellConfig } from '@acklet/tool-shell';
 import { TOOL_REGISTRY, ToolRegistryItem } from '@acklet/tool-registry';
 import { PassportPhotoComponent } from '../passport-photo.component';
@@ -32,7 +33,12 @@ export class AppComponent {
   readonly passportComp = viewChild<PassportPhotoComponent>('passportComp');
 
   constructor() {
-    this.titleService.setTitle('Passport & ID Photo Resizer | Acklet');
+    const activeOp = resolveActiveOperationFromLocation();
+    if (activeOp) {
+      applyOperationSeoTags(activeOp);
+    } else {
+      this.titleService.setTitle('Passport & ID Photo Resizer | Acklet');
+    }
   }
 
   onFilesDropped(files: File[]): void {

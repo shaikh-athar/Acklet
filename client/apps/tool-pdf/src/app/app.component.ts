@@ -12,13 +12,15 @@ import {
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Title } from '@angular/platform-browser';
-import { extractToolSlugFromHostname, getToolUrl } from '@acklet/shared';
+import { resolveToolSlugFromPath, getToolUrl, resolveActiveOperationFromLocation, applyOperationSeoTags } from '@acklet/shared';
 import { TOOL_REGISTRY, ToolRegistryItem } from '@acklet/tool-registry';
 import { FileTransferService, ToolAdService } from '@acklet/tool-shell';
 import { PDF_AD_CONFIG, PdfToolId } from '../config/pdf-tools.config';
 import { PdfMergePageComponent } from '../pages/pdf-merge-page.component';
 import { PdfSplitPageComponent } from '../pages/pdf-split-page.component';
 import { PdfCompressPageComponent } from '../pages/pdf-compress-page.component';
+import { PdfOrganizePageComponent } from '../pages/pdf-organize-page.component';
+import { PdfCropPageComponent } from '../pages/pdf-crop-page.component';
 import {
   PdfBoundaryErrorHandler,
   PdfToolErrorService
@@ -50,37 +52,39 @@ export function resolveActivePdfToolId(
   pathname = typeof window !== 'undefined' ? window.location.pathname : '',
   search = typeof window !== 'undefined' ? window.location.search : ''
 ): PdfToolId {
-  const slug = extractToolSlugFromHostname(hostname);
-  if (slug === 'pdf-merge' || slug === 'pdf-split' || slug === 'pdf-compress') {
-    return slug;
+  const pathSlug = resolveToolSlugFromPath(pathname);
+  if (pathSlug === 'pdf-merge' || pathSlug === 'pdf-split' || pathSlug === 'pdf-compress' || pathSlug === 'pdf-organize' || pathSlug === 'pdf-crop') {
+    return pathSlug;
   }
 
   const normalizedPath = pathname.toLowerCase().replace(/\/+$/, '');
-  if (
-    normalizedPath === '/pdf-split' ||
-    normalizedPath === '/split-pdf' ||
-    normalizedPath.startsWith('/tools/pdf-split')
-  ) {
+  if (normalizedPath.includes('split-pdf') || normalizedPath.includes('pdf-split')) {
     return 'pdf-split';
   }
-  if (
-    normalizedPath === '/pdf-compress' ||
-    normalizedPath === '/compress-pdf' ||
-    normalizedPath.startsWith('/tools/pdf-compress')
-  ) {
+  if (normalizedPath.includes('compress-pdf') || normalizedPath.includes('pdf-compress')) {
     return 'pdf-compress';
   }
-  if (
-    normalizedPath === '/pdf-merge' ||
-    normalizedPath === '/merge-pdf' ||
-    normalizedPath.startsWith('/tools/pdf-merge')
-  ) {
+  if (normalizedPath.includes('organize-pdf') || normalizedPath.includes('pdf-organize')) {
+    return 'pdf-organize';
+  }
+  if (normalizedPath.includes('crop-pdf') || normalizedPath.includes('pdf-crop')) {
+    return 'pdf-crop';
+  }
+  if (normalizedPath.includes('merge-pdf') || normalizedPath.includes('pdf-merge')) {
     return 'pdf-merge';
+  }
+
+  // Legacy hostname support for unit tests / transition checks
+  const hostPrefix = hostname.toLowerCase().split('.')[0];
+  if (hostPrefix === 'pdf-split' || hostPrefix === 'pdf-compress' || hostPrefix === 'pdf-merge' || hostPrefix === 'pdf-organize' || hostPrefix === 'pdf-crop') {
+    return hostPrefix;
   }
 
   const queryTool = new URLSearchParams(search).get('tool')?.toLowerCase();
   if (queryTool === 'pdf-split') return 'pdf-split';
   if (queryTool === 'pdf-compress') return 'pdf-compress';
+  if (queryTool === 'pdf-organize') return 'pdf-organize';
+  if (queryTool === 'pdf-crop') return 'pdf-crop';
   return 'pdf-merge';
 }
 
@@ -91,7 +95,9 @@ export function resolveActivePdfToolId(
     CommonModule,
     PdfMergePageComponent,
     PdfSplitPageComponent,
-    PdfCompressPageComponent
+    PdfCompressPageComponent,
+    PdfOrganizePageComponent,
+    PdfCropPageComponent
   ],
   providers: [
     PdfToolErrorService,
@@ -103,6 +109,10 @@ export function resolveActivePdfToolId(
       <app-pdf-split-page #splitPage (openToolWithFile)="onOpenToolWithFile($event.toolId, $event.file)" />
     } @else if (activeToolId() === 'pdf-compress') {
       <app-pdf-compress-page #compressPage (openToolWithFile)="onOpenToolWithFile($event.toolId, $event.file)" />
+    } @else if (activeToolId() === 'pdf-organize') {
+      <app-pdf-organize-page #organizePage (openToolWithFile)="onOpenToolWithFile($event.toolId, $event.file)" />
+    } @else if (activeToolId() === 'pdf-crop') {
+      <app-pdf-crop-page #cropPage (openToolWithFile)="onOpenToolWithFile($event.toolId, $event.file)" />
     } @else {
       <app-pdf-merge-page #mergePage (openToolWithFile)="onOpenToolWithFile($event.toolId, $event.file)" />
     }
@@ -116,6 +126,8 @@ export class AppComponent implements OnInit, OnDestroy {
   private readonly mergePage = viewChild<PdfMergePageComponent>('mergePage');
   private readonly splitPage = viewChild<PdfSplitPageComponent>('splitPage');
   private readonly compressPage = viewChild<PdfCompressPageComponent>('compressPage');
+  private readonly organizePage = viewChild<PdfOrganizePageComponent>('organizePage');
+  private readonly cropPage = viewChild<PdfCropPageComponent>('cropPage');
 
   private readonly routeOverrideToolId = signal<PdfToolId | null>(null);
   private readonly pendingWindowTransfer = new Map<Window, { file: File; targetOrigin: string }>();
@@ -158,6 +170,8 @@ export class AppComponent implements OnInit, OnDestroy {
         this.mergePage()?.consumeTransferredFiles();
         this.splitPage()?.consumeTransferredFiles();
         this.compressPage()?.consumeTransferredFiles();
+        this.organizePage()?.consumeTransferredFiles();
+        this.cropPage()?.consumeTransferredFiles();
       }
     }
   };
@@ -205,9 +219,9 @@ export class AppComponent implements OnInit, OnDestroy {
         }
       }
 
-      // Same-origin fallback (e.g., /tools/pdf-merge -> /tools/pdf-split)
+      // Same-origin tools host navigation (/pdf-merge -> /pdf-split)
       if (typeof window.history?.pushState === 'function') {
-        window.history.pushState({}, '', `/tools/${toolId}`);
+        window.history.pushState({}, '', `/${toolId}`);
       }
     }
 
@@ -216,6 +230,11 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   private syncDocumentTitle(): void {
+    const activeOp = resolveActiveOperationFromLocation();
+    if (activeOp && activeOp.toolSlug === this.activeToolId()) {
+      applyOperationSeoTags(activeOp);
+      return;
+    }
     const title = this.manifest().seo?.title || `${this.manifest().name} | Acklet`;
     this.titleService.setTitle(title);
   }

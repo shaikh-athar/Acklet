@@ -43,8 +43,10 @@ export interface WorldClockCardData {
   isDst: boolean;
   isDaytime: boolean;
   diffFromUserLabel: string;
+  diffFromUserMinutes?: number;
   sunriseLabel?: string;
   sunsetLabel?: string;
+  polarStatus?: 'day' | 'night' | null;
   sunrisePct?: number;
   sunsetPct?: number;
   nowPct?: number;
@@ -60,6 +62,8 @@ export interface NaturalTimeParseResult {
   targetZone?: string;
   summary?: string;
   error?: string;
+  errorKey?: string;
+  errorParams?: Record<string, string | number>;
 }
 
 export interface PersistedTimezoneState {
@@ -101,6 +105,7 @@ export interface OverlapWindowZoneDetail {
   zoneId: string;
   city: string;
   timeRange: string;
+  dayDelta?: number;
   dayDeltaLabel: string;
   offsetLabel: string;
   abbreviation?: string;
@@ -121,6 +126,8 @@ export interface OverlapWindow {
 export interface MeetingPlanResult {
   valid: boolean;
   error?: string;
+  errorKey?: string;
+  errorParams?: Record<string, string | number>;
   baseZone: string;
   dateStr: string;
   slots: PlannerTimelineSlot[];
@@ -145,9 +152,13 @@ export interface ParsedDateTimeInput {
 export interface SourceResolutionResult {
   valid: boolean;
   error?: string;
+  errorKey?: string;
+  errorParams?: Record<string, string | number>;
   epochMs?: number;
   dstStatus: DstTransitionStatus;
   dstNotice?: string;
+  dstNoticeKey?: string;
+  dstNoticeParams?: Record<string, string | number>;
   resolvedDate?: string;
   resolvedTime24?: string;
   sourceParts?: {
@@ -172,6 +183,8 @@ export interface ConvertedZoneResult {
   isDst: boolean;
   diffFromSourceLabel: string;
   diffFromUserLabel: string;
+  diffFromSourceMinutes?: number;
+  diffFromUserMinutes?: number;
   dayDelta: number;
   dayDeltaLabel: string;
   liveTimeFormatted: string;

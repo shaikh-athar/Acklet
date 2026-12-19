@@ -12,7 +12,7 @@ describe('File Converter Tool Shell & Manifest Integrity', () => {
     expect(manifest.name).toBe('File Converter');
     expect(manifest.sidebarLabel).toBe('File Converter');
     expect(manifest.breadcrumbLabel).toBe('File Converter');
-    expect(manifest.subdomain).toBe('file-converter');
+    expect(manifest.subdomain).toBeUndefined();
     expect(manifest.accent).toBe('blue');
   });
 

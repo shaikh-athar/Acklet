@@ -1,0 +1,2488 @@
+{
+  "shell": {
+    "nav": {
+      "tool": "工具",
+      "about": "关于",
+      "howToUse": "使用方法",
+      "faq": "常见问题",
+      "related": "相关工具",
+      "signIn": "登录",
+      "menu": "菜单",
+      "toolsSuffix": "工具"
+    },
+    "drawer": {
+      "saveTool": "收藏工具",
+      "saved": "已收藏",
+      "savedOnDevice": "已保存在此设备",
+      "manage": "管理 ({{count}})",
+      "savedToolsTitle": "已收藏工具",
+      "savedToolsDesc": "保存在此设备上的常用工具",
+      "shareTitle": "分享",
+      "shareDesc": "复制链接、二维码或分享页面",
+      "languagesTitle": "语言",
+      "languagesDesc": "切换当前页面语言",
+      "feedbackTitle": "反馈",
+      "feedbackDescTool": "分步快速提交工具反馈",
+      "feedbackDescApp": "快速提交 Acklet 反馈",
+      "getHelpTitle": "获取帮助",
+      "getHelpDesc": "快捷键、隐私与支持",
+      "allToolsTitle": "所有工具",
+      "allToolsDesc": "浏览完整的 Acklet 目录",
+      "openCue": "打开",
+      "back": "返回",
+      "active": "当前",
+      "quickJump": "快速跳转",
+      "moreTools": "更多工具",
+      "openPortal": "打开 Acklet",
+      "savedEmptyTitle": "暂无收藏工具",
+      "savedEmptyCopy": "收藏常用工具以便在此快速打开。",
+      "savedToggleRemove": "取消收藏当前工具",
+      "savedToggleAdd": "收藏当前工具",
+      "shortcutClose": "关闭菜单",
+      "ackletToolsFallback": "Acklet 工具"
+    },
+    "share": {
+      "title": "分享此工具",
+      "subtitle": "复制直达链接、通过设备分享或扫描二维码。",
+      "currentLinkLabel": "当前页面链接",
+      "copyLink": "复制链接",
+      "copiedConfirm": "已复制！",
+      "nativeShare": "通过设备分享",
+      "qrTitle": "扫描二维码",
+      "qrSubtitle": "在手机或平板电脑上打开此链接。",
+      "qrGenerating": "正在生成二维码...",
+      "copiedShort": "已复制"
+    },
+    "helpful": {
+      "prompt": "此工具对您有帮助吗？",
+      "yes": "有帮助",
+      "no": "没帮助",
+      "thanks": "感谢您的反馈",
+      "tellUsMore": "告诉我们更多",
+      "yesAria": "是的，这个工具有帮助",
+      "noAria": "不，这个工具没帮助"
+    },
+    "toast": {
+      "prompt": "使用体验如何？",
+      "yes": "很好",
+      "no": "有问题",
+      "thanks": "感谢您的反馈",
+      "yesAria": "体验很好",
+      "noAria": "遇到了问题",
+      "dismissAria": "关闭反馈提示",
+      "closeAria": "关闭通知"
+    },
+    "errorReport": {
+      "label": "报告问题"
+    },
+    "feedback": {
+      "toolFeedbackSubtitle": "工具反馈",
+      "platformFeedbackSubtitle": "平台反馈",
+      "stepProgress": "第 {{current}} 题（共约 {{total}} 题）",
+      "reviewProgress": "检查并提交",
+      "back": "上一步",
+      "continue": "继续",
+      "skip": "跳过",
+      "submit": "提交反馈",
+      "submitting": "正在提交...",
+      "retry": "重试",
+      "cancel": "取消",
+      "close": "关闭",
+      "edit": "修改",
+      "startFresh": "重新开始",
+      "resumedNote": "已从您上次保存的进度恢复。",
+      "anonymousNote": "除非填写邮箱，否则您的反馈保持匿名。",
+      "privacyNotice": "我们会保存您的留言以改进 Acklet，请勿包含个人敏感信息。",
+      "emailLabel": "电子邮箱（可选）",
+      "emailPlaceholder": "you@example.com",
+      "emailHelper": "仅当您希望收到回复时填写。",
+      "charsCount": "{{count}} / {{max}}",
+      "q_rating": "您对此次体验的评分是？",
+      "q_ratingHint": "点击星级继续，或选择跳过。",
+      "q_wrong": "遇到了什么问题？",
+      "q_liked": "您最喜欢哪一点？",
+      "q_topic": "您想分享哪方面的反馈？",
+      "q_bug_action": "发生问题时您正在进行什么操作？",
+      "q_bug_actionPlaceholder": "例如：刷新收件箱或复制验证码...",
+      "q_bug_env": "您使用的是哪种浏览器或设备？",
+      "q_feature_idea": "您需要什么新功能？",
+      "q_feature_ideaPlaceholder": "描述您希望该工具支持的功能...",
+      "q_details": "还有其他补充说明吗？（可选）",
+      "q_detailsPlaceholderTool": "您当时尝试做什么？",
+      "q_detailsPlaceholderApp": "告诉我们您对 Acklet 的看法。",
+      "q_evidence": "有展示该问题的截图或文件吗？（可选）",
+      "chooseFile": "选择文件",
+      "uploadFile": "上传附件",
+      "uploadingFile": "正在上传...",
+      "evidenceUploaded": "已上传，可随反馈一并提交。",
+      "evidencePending": "已在本地选择 — 点击「上传附件」发送，或跳过。",
+      "removeFile": "移除文件",
+      "evidenceInvalidType": "不支持的文件格式，请选择 PNG、JPG、WEBP 或 PDF。",
+      "evidenceTooLarge": "文件过大，最大允许 5 MB。",
+      "evidenceUploadFailed": "上传失败，您可以重试或跳过此步骤。",
+      "q_email": "需要我们回复吗？（可选）",
+      "q_review": "检查您的回答",
+      "q_reviewEmpty": "暂未填写详细说明 — 您可以返回补充或直接提交。",
+      "thankYouTitle": "谢谢！",
+      "thankYouBody": "您的反馈已发送。",
+      "summaryRating": "评分",
+      "summaryFocus": "主题",
+      "summaryQuestionsAnswered": "已答问题",
+      "summaryEvidence": "附件",
+      "yesValue": "有",
+      "noValue": "无",
+      "starsLabel": "{{count}} / 5 星",
+      "microRatingHigh": "很高兴这个工具帮到了您。",
+      "microRatingLow": "感谢告知 — 让我们进一步定位问题。",
+      "microRatingMid": "收到 — 简短说明会非常有帮助。",
+      "microWrong": "感谢 — 这能帮助我们优先修复问题。",
+      "microLiked": "感谢支持！只剩最后几步。",
+      "microSaved": "已保存，即将完成。",
+      "validationRatingOrSkip": "请选择星级评分或点击跳过。",
+      "validationChoice": "请选择一项或点击跳过。",
+      "validationEmail": "请输入有效的电子邮箱或留空。",
+      "submitFailed": "暂时无法发送反馈，您的回答已保存以便重试。",
+      "rateLimited": "您近期提交过于频繁，请稍后再试。",
+      "opt_slow": "速度较慢",
+      "opt_confusing": "不够直观",
+      "opt_bug": "程序错误",
+      "opt_missingFeature": "缺少功能",
+      "opt_other": "其他",
+      "opt_fastSimple": "快捷简单",
+      "opt_cleanDesign": "界面简洁",
+      "opt_accurate": "结果准确",
+      "opt_privacyFirst": "注重隐私",
+      "opt_worksWell": "运行良好",
+      "opt_bugOrError": "错误或故障",
+      "opt_featureRequest": "功能建议",
+      "opt_unclear": "说明不够清楚",
+      "opt_somethingWorksWell": "整体不错",
+      "opt_somethingNotWorking": "遇到无法使用的问题",
+      "opt_suggestionAcklet": "对 Acklet 的建议",
+      "env_chromeDesktop": "Chrome（桌面端）",
+      "env_safari": "Safari（Mac / iPhone）",
+      "env_firefox": "Firefox",
+      "env_mobileAndroid": "Android 浏览器",
+      "env_other": "其他浏览器 / 设备"
+    },
+    "topbar": {
+      "hubLabel": "Acklet 工具中心",
+      "sectionsAria": "工具部分",
+      "parentToolAria": "主工具：{{name}}",
+      "subToolAria": "当前子工具：{{name}}",
+      "signInTitle": "登录或加入 Acklet",
+      "getStarted": "开始使用"
+    },
+    "theme": {
+      "switchToLight": "切换到浅色主题",
+      "switchToDark": "切换到深色主题",
+      "toggleTitle": "切换主题"
+    },
+    "profile": {
+      "accountMenuAria": "{{name}} 的账户菜单",
+      "profileInfo": "个人资料",
+      "savedTools": "已保存的工具",
+      "signOut": "退出登录",
+      "signingOut": "正在退出…",
+      "closeProfileAria": "关闭个人资料",
+      "dismissNoticeAria": "关闭登录提示",
+      "nameLabel": "姓名",
+      "emailLabel": "电子邮箱",
+      "providerLabel": "登录方式",
+      "createdLabel": "创建日期",
+      "closeBtn": "关闭",
+      "accountFallback": "账户"
+    },
+    "categories": {
+      "all": "全部",
+      "design": "设计",
+      "developer": "开发者",
+      "diagnostics": "诊断",
+      "favorites": "收藏",
+      "recent": "最近使用",
+      "security": "安全",
+      "studios": "工作室",
+      "utilities": "实用工具",
+      "documents": "文档",
+      "converters": "转换器",
+      "formatters": "格式化工具",
+      "media": "媒体",
+      "images": "图片",
+      "linksWeb": "链接/网页",
+      "actions": "操作",
+      "navigation": "导航",
+      "operations": "功能"
+    },
+    "hub": {
+      "chooseMatchingTask": "选择匹配的任务：",
+      "clearSearch": "清除搜索",
+      "directTask": "直达任务：",
+      "emptyCategoryDesc": "此分类中暂无可用工具。",
+      "emptyFavDesc": "点击任意工具上的星标即可保存到此处，方便快速访问。",
+      "emptyFavTitle": "暂无收藏",
+      "emptyRecentDesc": "您打开的工具将显示在此处。",
+      "emptyRecentTitle": "暂无最近使用的工具",
+      "emptySearchQueryDesc": "没有匹配“{{query}}”的工具。请尝试其他搜索关键词。",
+      "emptySearchTitle": "未找到工具",
+      "filterToolsAria": "筛选工具",
+      "heading": "工具",
+      "matchingOperationsAria": "匹配的操作",
+      "removeFavoriteAria": "从收藏中移除 {{name}}",
+      "searchAria": "搜索工具和操作",
+      "searchPlaceholder": "搜索工具",
+      "subheading": "简单、私密的日常办公工具，无需注册。",
+      "toggleFavoriteTitle": "切换收藏",
+      "openTool": "打开工具 →",
+      "addFavoriteAria": "将 {{name}} 添加到收藏",
+      "toolCountWord_one": "个工具",
+      "toolCountWord_other": "个工具"
+    },
+    "a11y": {
+      "skipToContent": "跳至正文",
+      "edgeHintPrefix": "悬停边缘或按",
+      "edgeHintSuffix": "打开工具",
+      "dismissHint": "关闭提示",
+      "goToTool": "前往 {{name}}"
+    },
+    "toolHeader": {
+      "aboutAria": "关于此工具",
+      "actionsAria": "工具操作",
+      "copyLinkAria": "复制工具链接",
+      "linkCopiedAria": "链接已复制到剪贴板",
+      "savedFavTitle": "已保存到收藏",
+      "saveFavTitle": "将工具保存到收藏",
+      "shareTitle": "分享工具"
+    },
+    "aboutCard": {
+      "readMore": "阅读更多",
+      "readMoreAria": "阅读完整文档和常见问题"
+    },
+    "details": {
+      "aria": "工具规格和详情",
+      "title": "详情",
+      "category": "分类",
+      "price": "价格",
+      "free": "免费",
+      "platform": "平台",
+      "webBrowser": "网页浏览器",
+      "signUp": "注册",
+      "notRequired": "无需注册"
+    },
+    "footer": {
+      "animatedIconsBy": "动态图标提供方：",
+      "by": "作者：",
+      "iconsBy": "图标提供方：",
+      "privacy": "隐私政策",
+      "terms": "服务条款",
+      "contact": "联系我们",
+      "feedback": "反馈"
+    },
+    "sidebar": {
+      "browseAllTools": "浏览全部工具",
+      "categoriesHeading": "分类",
+      "directoryAria": "工具导航目录",
+      "filterPlaceholder": "搜索工具...",
+      "helpTooltip": "帮助与支持",
+      "mobileMenuAria": "导航菜单",
+      "searchTools": "搜索工具",
+      "toolsNavAria": "工具导航",
+      "viewAll": "查看全部",
+      "toolsFound_one": "找到 {{count}} 个工具",
+      "toolsFound_other": "找到 {{count}} 个工具"
+    },
+    "settings": {
+      "title": "设置",
+      "closeAria": "关闭设置",
+      "done": "完成",
+      "themeLabel": "主题",
+      "themeLight": "浅色",
+      "themeDark": "深色",
+      "themeSystem": "跟随系统",
+      "reduceMotion": "减少动态效果",
+      "reduceTransparency": "降低透明度",
+      "smartSuggestions": "Smart next-step suggestions",
+      "suggestionInterests": "Workflow interests",
+      "suggestionSignalsLabel": "Stored signals (on this device)",
+      "suggestionSignalsSummary": "{{completions}} runs · {{transitions}} transitions · {{blocked}} hidden · {{chain}} in session",
+      "clearSuggestionData": "Clear my suggestion data",
+      "suggestionDataCleared": "Cleared"
+    },
+    "navbar": {
+      "exploreMore": "探索更多",
+      "exploreMoreAria": "探索更多工具",
+      "exploreToolsTitle": "探索全部工具",
+      "openDrawerAria": "打开工具导航抽屉",
+      "optionsAria": "工具选项（分享、主题、首页）",
+      "shareTool": "分享工具"
+    },
+    "exploreDrawer": {
+      "title": "探索全部工具",
+      "closeAria": "关闭探索抽屉",
+      "searchPlaceholder": "按名称、分类或功能搜索工具...",
+      "currentBadge": "当前",
+      "emptyResults": "未找到与“{{query}}”匹配的工具",
+      "viewAllOnHub": "在工具中心查看全部工具 →"
+    },
+    "commandPalette": {
+      "ariaLabel": "命令面板",
+      "placeholder": "搜索工具、实用程序和操作...",
+      "searchAria": "搜索工具和操作",
+      "emptyResults": "未找到与“{{query}}”匹配的工具或操作",
+      "shortcutNavigate": "导航",
+      "shortcutSelect": "选择",
+      "actionThemeTitle": "切换主题",
+      "actionThemeDesc": "在浅色和深色模式之间切换",
+      "actionSidebarTitle": "切换侧边栏",
+      "actionSidebarDesc": "展开或收起工具目录侧边栏",
+      "navHubTitle": "前往工具中心",
+      "navHubDesc": "浏览所有可用工具和插件",
+      "navPortalTitle": "返回 Acklet 门户",
+      "navPortalDesc": "在新标签页中打开 Acklet 主门户",
+      "resultsCount_one": "{{count}} 条结果",
+      "resultsCount_other": "{{count}} 条结果"
+    },
+    "workspace": {
+      "defaultTitle": "待处理文件",
+      "configAria": "工具配置",
+      "filesQueueAria": "文件队列",
+      "addFiles": "添加文件",
+      "addMoreTitle": "向队列添加更多文件",
+      "clear": "清除",
+      "clearAllTitle": "清除所有文件",
+      "more": "更多",
+      "moreActions": "更多操作",
+      "selectAll": "全选",
+      "resetAll": "全部重置"
+    },
+    "fileCard": {
+      "clickToRename": "点击重命名文件",
+      "failed": "失败",
+      "options": "选项",
+      "previewTitle": "预览 {{name}}",
+      "removeFile": "移除文件",
+      "renameFile": "重命名文件",
+      "retry": "重试",
+      "save": "保存"
+    },
+    "dropzone": {
+      "dropFilesAria": "拖放文件",
+      "landHere": "拖放到此处...",
+      "moreUploadOptions": "更多上传选项",
+      "moreSources": "更多来源",
+      "fileSourceOptions": "文件来源选项",
+      "comingSoon": "即将推出",
+      "privacyBadge": "文件在您的浏览器中本地处理",
+      "selectFiles": "选择文件",
+      "dropPdfsOverlay": "将 PDF 拖放到此处",
+      "popularConversions": "热门转换",
+      "popularOptionsAria": "热门选项",
+      "thisDevice": "本设备",
+      "uploadFromDeviceAria": "从此设备上传",
+      "chooseFromDevice": "从此设备选择文件",
+      "clipboard": "剪贴板",
+      "importFromClipboard": "从剪贴板导入",
+      "importClipboardTooltip": "从 Acklet 剪贴板或设备剪贴板导入",
+      "dropPdfHeading": "将 PDF 拖放到此处",
+      "deviceSubtext": "或从您的设备中选择文件",
+      "selectPdf": "选择 PDF",
+      "dropPdfAria": "将 PDF 文件拖放到此处或按 Enter 键浏览"
+    },
+    "cloud": {
+      "dropbox": "Dropbox",
+      "googleDrive": "Google Drive",
+      "microsoftOneDrive": "Microsoft OneDrive",
+      "oneDrive": "OneDrive",
+      "addFromDropboxAria": "从 Dropbox 添加",
+      "addFromGoogleDriveAria": "从 Google Drive 添加",
+      "addFromOneDriveAria": "从 Microsoft OneDrive 添加",
+      "importFromDropbox": "从 Dropbox 导入文件",
+      "importFromGoogleDrive": "从 Google Drive 导入文件",
+      "importFromOneDrive": "从 Microsoft OneDrive 导入文件",
+      "importFromProvider": "从 {{provider}} 导入",
+      "saveToProvider": "保存到 {{provider}}",
+      "exportDestination": "导出目标",
+      "selectFiles": "选择文件",
+      "closePickerAria": "关闭 {{provider}} 选择器",
+      "tryAgain": "再试一次",
+      "oneDriveSetupTitle": "需要配置 Microsoft OneDrive",
+      "oneDriveSetupCopy": "OneDrive 集成已隔离，在后端配置 ONEDRIVE_CLIENT_ID 和 ONEDRIVE_CLIENT_SECRET 之前保持禁用。",
+      "connectDropboxTitle": "连接 Dropbox",
+      "connectDropboxCopy": "登录您的 Dropbox 账号以导入文件或直接保存导出结果。",
+      "dropboxSetupRequired": "需要配置 Dropbox",
+      "connectOneDriveTitle": "连接 Microsoft OneDrive",
+      "connectOneDriveCopy": "使用最小权限的 OneDrive 权限授权您的 Microsoft 账号。",
+      "connectOneDriveBtn": "连接 OneDrive",
+      "connectGoogleTitle": "连接 Google Drive",
+      "connectGoogleCopy": "授权您的 Google 账号以打开 Google 选择器或保存导出结果（仅限 drive.file 访问权限）。",
+      "connectGoogleBtn": "连接 Google 账号",
+      "googleSetupRequired": "需要配置 Google Drive",
+      "savedToProvider": "已保存到 {{provider}}",
+      "openInProvider": "在 {{provider}} 中打开",
+      "done": "完成",
+      "chooseAccount": "选择 {{provider}} 账号",
+      "addAccount": "+ 添加账号",
+      "expired": "已过期",
+      "reconnectRequired": "需要重新连接",
+      "reconnect": "重新连接",
+      "reconnectDropbox": "重新连接 Dropbox",
+      "reconnectOneDrive": "重新连接 OneDrive",
+      "reconnectGoogle": "重新连接 Google",
+      "removeAccount": "移除 {{email}}",
+      "importingSelected": "正在导入所选文件...",
+      "openingGooglePicker": "正在打开 Google 选择器...",
+      "savingTo": "保存至：",
+      "switchAccount": "切换账号",
+      "destinationFolder": "目标文件夹",
+      "fileName": "文件名",
+      "uploadingFilesNote": "正在将 {{count}} 个文件上传到 {{destination}}",
+      "backParentAria": "返回上级文件夹",
+      "folderNavAria": "文件夹导航",
+      "searchFilesInAria": "在 {{provider}} 中搜索文件",
+      "searchPlaceholder": "搜索 {{provider}}...",
+      "filesAndFoldersAria": "{{provider}} 文件和文件夹",
+      "loadingFiles": "正在加载 {{provider}} 文件...",
+      "noFilesMatch": "没有匹配“{{query}}”的文件。",
+      "noMatchingFiles": "此文件夹中没有匹配的文件。",
+      "emptyFolder": "此文件夹为空。",
+      "folder": "文件夹",
+      "loadingMore": "正在加载更多...",
+      "loadMoreFiles": "加载更多文件",
+      "accountStepHint": "选择账号、添加新账号或移除现有访问权限",
+      "selectMultipleFilesPrompt": "选择一个或多个文件进行导入",
+      "selectSingleFilePrompt": "选择一个文件进行导入",
+      "destinationLabel": "目标位置：{{destination}}",
+      "importing": "正在导入...",
+      "selectCount": "选择 ({{count}})",
+      "select": "选择",
+      "saving": "正在保存...",
+      "saveHere": "保存到此处",
+      "myDrive": "我的云端硬盘",
+      "selectedAccountAnnounce": "已选择 {{provider}} 账号 {{email}}",
+      "disconnectedAccountAnnounce": "已断开 {{provider}} 账号连接",
+      "connectedAnnounce": "已连接到 {{provider}}",
+      "filesSelectedPlural_one": "已选择 {{count}} 个文件",
+      "filesSelectedPlural_other": "已选择 {{count}} 个文件"
+    },
+    "clipboardPicker": {
+      "subtitle": "从在线剪贴板或您的设备中选择匹配文件",
+      "closeAria": "关闭剪贴板选择器",
+      "sourcesAria": "剪贴板来源",
+      "onlineTab": "在线剪贴板",
+      "recentTab": "最近使用",
+      "deviceTab": "设备剪贴板",
+      "codePlaceholder": "输入剪贴板 ID（例如 7gkrr）",
+      "opening": "正在打开...",
+      "pinRequiredPrefix": "剪贴板",
+      "pinRequiredSuffix": "需要 PIN 码：",
+      "enterPinPlaceholder": "输入 PIN 码",
+      "unlock": "解锁",
+      "loadingFiles": "正在加载剪贴板文件...",
+      "useCode": "使用 #{{code}}",
+      "refresh": "刷新",
+      "noMatchingFilesTitle": "#{{code}} 中没有匹配的文件",
+      "noMatchingFilesDesc": "在在线剪贴板中上传支持的文件，或在上方打开其他 ID。",
+      "enterCodeTitle": "输入在线剪贴板 ID 以导入文件",
+      "enterCodeDesc": "可用时将自动加载您当前活跃剪贴板的文件。",
+      "noRecentTitle": "未找到最近的剪贴板",
+      "noRecentDesc": "打开或创建一个在线剪贴板，或在第一个标签页中输入代码。",
+      "deviceBannerTitle": "设备系统剪贴板",
+      "deviceBannerDesc": "同步设备上当前复制的内容。",
+      "syncing": "正在同步...",
+      "sync": "同步",
+      "noDeviceItemsTitle": "设备剪贴板中没有匹配的项目",
+      "noDeviceItemsDesc": "在设备上复制支持的文件或图片，然后点击“同步”。",
+      "notFound": "未找到“{{query}}”对应的剪贴板。",
+      "searchFailed": "无法搜索剪贴板。",
+      "loadFailed": "无法加载剪贴板。",
+      "downloadFailed": "下载剪贴板文件失败。",
+      "importCount": "导入 ({{count}})",
+      "selectedCount": "已选择 {{count}} 项",
+      "selectItemPrompt": "选择要导入的项目",
+      "selectFilesPrompt": "选择要导入的文件",
+      "itemsPlural_one": "{{count}} 项",
+      "itemsPlural_other": "{{count}} 项"
+    }
+  },
+  "aboutPanel": {
+    "overview": "概述",
+    "keyFeatures": "核心特性",
+    "howToUse": "使用方法",
+    "howItWorks": "工作原理",
+    "howToSubtitle": "按以下简单步骤即可立即开始。",
+    "faqHeading": "常见问题",
+    "relatedTools": "相关工具",
+    "relatedSubtitle": "探索适合当前工作流的其他工具。",
+    "aboutTool": "关于{{name}}"
+  },
+  "tempEmail": {
+    "seo": {
+      "title": "临时邮箱生成器 & 一次性收件箱 | Acklet",
+      "description": "免费生成临时一次性邮箱地址。实时接收邮件、自动提取 OTP 验证码并拦截垃圾邮件。"
+    },
+    "header": {
+      "regionAria": "临时邮箱管理",
+      "yourAddress": "您的一次性邮箱地址：",
+      "expiresIn": "{{duration}}后过期",
+      "expired": "邮箱已过期",
+      "extend": "延长",
+      "extendTitle": "延长有效期 24 小时",
+      "new": "新建",
+      "newTitle": "生成新临时邮箱地址",
+      "generating": "正在生成临时地址...",
+      "noActiveAddress": "暂无可用地址",
+      "copy": "复制",
+      "copied": "已复制！",
+      "copyTitle": "点击复制邮箱地址",
+      "activeInboxes": "当前收件箱 ({{count}}/5)",
+      "activeBadge": "使用中",
+      "inboxDefaultLabel": "收件箱 {{index}}",
+      "newRandom": "随机新建",
+      "customAddress": "自定义地址",
+      "wipeAll": "清空所有数据（隐私重置）",
+      "refresh": "刷新",
+      "refreshTitle": "检查新邮件",
+      "custom": "自定义",
+      "customTitle": "自定义用户名生成邮箱",
+      "qrCode": "二维码",
+      "qrTitle": "扫码在手机打开此邮箱地址",
+      "delete": "删除",
+      "deleteTitle": "永久删除此邮箱及邮件",
+      "deleteThisInbox": "删除此邮箱",
+      "muteSound": "静音通知音",
+      "enableSound": "开启通知音",
+      "disableAlerts": "桌面通知已开启（点击关闭）",
+      "enableAlerts": "开启新邮件桌面通知",
+      "unitHoursShort": "小时",
+      "unitMinsShort": "分钟",
+      "unitMinLong": "分钟",
+      "durationDefault": "24小时"
+    },
+    "inbox": {
+      "regionAria": "收件箱邮件列表",
+      "searchPlaceholder": "搜索发件人、主题或验证码...",
+      "searchAria": "搜索收到的邮件",
+      "clearSearch": "清除搜索",
+      "intervalTitle": "自动刷新间隔",
+      "intervalAria": "设置自动刷新频率",
+      "refresh5": "每 5 秒刷新",
+      "refresh10": "每 10 秒刷新",
+      "refresh15": "每 15 秒刷新",
+      "refresh30": "每 30 秒刷新",
+      "refreshManual": "手动刷新",
+      "all": "全部",
+      "unread": "未读",
+      "withOtp": "含验证码",
+      "hasLink": "含链接",
+      "attachments": "含附件",
+      "noMatchesTitle": "没有匹配的邮件",
+      "noMatchesDesc": "请尝试清空搜索词或切换筛选条件。",
+      "emptyHeading": "等待新邮件进入",
+      "emptySubtext": "请使用上方临时地址接收邮件，新邮件和验证码将自动显示在这里。",
+      "noSubject": "（无主题）",
+      "noPreview": "暂无预览",
+      "unreadTooltip": "未读邮件",
+      "copyCode": "复制验证码",
+      "copied": "已复制",
+      "deleteMessage": "删除此邮件",
+      "justNow": "刚刚",
+      "emailRowAria": "来自 {{sender}} 的邮件，主题：{{subject}}"
+    },
+    "viewer": {
+      "regionAria": "邮件正文内容",
+      "backToInbox": "返回收件箱",
+      "copyText": "复制纯文本",
+      "copied": "已复制",
+      "export": "导出",
+      "exportTitle": "下载原始邮件 (.eml)",
+      "delete": "删除",
+      "deleteTitle": "删除此邮件",
+      "verificationCode": "验证码：",
+      "copyCode": "复制验证码",
+      "to": "收件人：",
+      "me": "我",
+      "iframeTitle": "邮件正文",
+      "attachmentsPlural_one": "{{count}} 个附件",
+      "attachmentsPlural_other": "{{count}} 个附件"
+    },
+    "customModal": {
+      "title": "创建自定义邮箱",
+      "subtitle": "在可用域名下选择您喜欢的用户名",
+      "usernameLabel": "自定义用户名",
+      "placeholder": "例如 testing.app",
+      "fullAddress": "完整地址：",
+      "takenTitle": "该地址已被使用",
+      "takenDescPrefix": "已被占用。请换一个名称或点击下方推荐：",
+      "disclaimer": "一次性邮箱为公开访问且会自动过期，请勿用于银行或重要永久账号。",
+      "cancel": "取消",
+      "creating": "正在创建...",
+      "createInbox": "创建收件箱",
+      "closeModal": "关闭弹窗",
+      "invalidLength": "用户名长度需为 3 到 32 个字符。",
+      "invalidChars": "仅允许字母、数字、点(.)、连字符(-) 和下划线(_)。",
+      "unavailable": "无法创建该地址，请更换其他名称。"
+    },
+    "qrModal": {
+      "title": "在其他设备扫描",
+      "subtitle": "使用手机相机扫码快速传输此邮箱地址",
+      "generating": "正在生成二维码...",
+      "instructions": "扫码后将在手机上快速打开此邮箱地址。",
+      "copy": "复制",
+      "copied": "已复制",
+      "done": "完成",
+      "altText": "临时邮箱二维码"
+    },
+    "linkModal": {
+      "title": "链接安全检查",
+      "suspiciousTitle": "潜在链接不匹配",
+      "suspiciousDesc": "显示的链接文字 ({{visibleText}}) 实际指向不同域名 ({{displayHost}})，请谨慎打开。",
+      "targetDomain": "目标域名：",
+      "fullUrl": "完整目标链接：",
+      "privacyNote": "在您离开页面前，Acklet 会检查链接目标以防范钓鱼网站。",
+      "cancel": "取消",
+      "copyLink": "复制链接",
+      "copied": "已复制",
+      "openLink": "打开链接"
+    },
+    "wipeModal": {
+      "title": "清空所有临时邮箱数据？",
+      "statement": "这将立即清除此浏览器中保存的所有临时邮箱、邮件、凭证及偏好设置。",
+      "warning": "此操作不可撤销。",
+      "keepData": "保留数据",
+      "wipeEverything": "全部清空"
+    },
+    "messages": {
+      "toastAlertsUnsupported": "当前浏览器不支持系统通知。",
+      "toastAlertsEnabled": "浏览器通知已开启！",
+      "toastAlertsMuted": "浏览器通知已静音",
+      "toastAlertsBlocked": "通知已被浏览器阻止，请在设置中允许。",
+      "toastAlertsDenied": "未授予通知权限。",
+      "toastAlertsError": "无法请求通知权限。",
+      "toastSoundEnabled": "提示音已开启",
+      "toastSoundMuted": "提示音已静音",
+      "toastGenerated": "已生成：{{address}}",
+      "toastCustomReady": "自定义邮箱已就绪：{{address}}",
+      "toastExtended": "有效期已延长 24 小时",
+      "toastWiped": "已清除所有临时邮箱与数据",
+      "toastInboxRemoved": "收件箱已移除",
+      "toastInboxDeleted": "收件箱已删除",
+      "toastUpToDate": "已是最新邮件",
+      "toastMsgDeleted": "邮件已删除",
+      "errGenerate": "生成临时邮箱失败",
+      "errDeleteInbox": "删除收件箱失败",
+      "errRefresh": "刷新失败",
+      "errLoadMsg": "无法加载邮件内容",
+      "errDeleteMsg": "删除邮件失败",
+      "providerSlow": "邮件服务器响应较慢，请稍候。",
+      "providerRateLimited": "为避免限流，正在短暂等待。",
+      "providerUnavailable": "邮件服务暂时不可用，稍后重试。",
+      "errGetDomains": "获取可用域名失败",
+      "errCreateAccount": "创建邮箱账号失败",
+      "errAuth": "验证邮箱账号失败",
+      "errAuthRetries": "重试后验证仍然失败",
+      "errSessionInvalid": "账号会话已过期或无效",
+      "errCheckMessages": "检查收件箱邮件失败",
+      "errFetchAttachment": "获取附件文件失败",
+      "errDeleteAccount": "删除服务器上的账号失败",
+      "errRateLimit": "已达请求上限（每分钟最多 30 次）。暂停刷新片刻。",
+      "errAuthInvalid": "身份验证失败：凭据无效或账号待处理。",
+      "errSessionExpired": "账号会话已过期。请生成新的临时邮箱地址。",
+      "errNotFound": "未找到请求的资源或消息。",
+      "errAddressInUse": "此邮箱地址已被占用。请选择其他用户名。",
+      "errInvalidAddress": "无效的邮箱地址或域名。"
+    },
+    "manifest": {
+      "name": "临时邮箱",
+      "about": "临时邮箱基于 Mail.tm API 提供匿名、一次性收件服务，在不暴露真实个人邮箱的前提下安全接收激活邮件与验证码。\n\n所有数据均会在到期后自动销毁。",
+      "description": "打开即用临时邮箱，支持实时收信与一键复制 OTP 验证码。",
+      "features": [
+        "加载页面即刻生成临时邮箱",
+        "支持 5秒/10秒/15秒/30秒或手动刷新",
+        "智能提取 OTP 验证码并一键复制",
+        "链接安全检查防范钓鱼跳转",
+        "沙箱隔离渲染 HTML 并拦截追踪像素",
+        "最多同时管理 5 个邮箱及扫码传输"
+      ],
+      "howTo": [
+        "一键复制生成的临时邮箱地址。",
+        "在网站注册或测试流程中使用该地址。",
+        "等待数秒即可在收件箱查看新邮件。",
+        "点击邮件阅读正文或直接复制高亮的 OTP 验证码。",
+        "完成后可切换新地址或直接删除销毁。"
+      ],
+      "faqs": [
+        {
+          "id": "faq-what-is-temp-email",
+          "question": "什么是临时邮箱地址？",
+          "answer": "它是一种一次性收件箱，无需泄露真实邮箱即可收信，保护主力邮箱免受垃圾邮件骚扰。"
+        },
+        {
+          "id": "faq-how-long-active",
+          "question": "临时邮箱可以用多久？",
+          "answer": "在当前浏览器会话期间可持续使用，过期前可随时延长。"
+        },
+        {
+          "id": "faq-can-i-send-email",
+          "question": "可以用这个地址发邮件吗？",
+          "answer": "不可以，为防止滥用和垃圾邮件，本工具仅支持接收邮件。"
+        },
+        {
+          "id": "faq-otp-detection",
+          "question": "智能 OTP 提取如何工作？",
+          "answer": "自动扫描邮件主题、纯文本与 HTML 正文，识别并高亮验证码。"
+        },
+        {
+          "id": "faq-privacy-security",
+          "question": "服务是否安全私密？",
+          "answer": "无需注册，默认拦截追踪像素，请勿用于重要金融或个人核心账号。"
+        },
+        {
+          "id": "faq-multiple-inboxes",
+          "question": "可以同时管理多个邮箱吗？",
+          "answer": "支持同时创建并切换最多 5 个临时邮箱。"
+        }
+      ]
+    }
+  },
+  "clipboard": {
+    "actions": {
+      "cancel": "取消",
+      "clear": "清除",
+      "close": "关闭",
+      "confirm": "确认"
+    },
+    "aria": {
+      "categoryFilter": "分类子筛选器",
+      "editorActions": "编辑器操作",
+      "filesLibrary": "共享文件库",
+      "formattingTools": "格式工具",
+      "sections": "剪贴板分区",
+      "selectionActions": "选择操作",
+      "sharedIdentity": "共享剪贴板身份标识",
+      "textEditor": "文本与链接编辑器",
+      "viewLayout": "视图布局"
+    },
+    "cloud": {
+      "addFilesTitle": "从 {{provider}} 添加文件到剪贴板",
+      "readFileError": "无法读取 {{provider}} 的剪贴板文件。",
+      "saveFileTitle": "将剪贴板文件保存到 {{provider}}",
+      "saveToDropbox": "保存到 Dropbox",
+      "saveToGoogleDrive": "保存到 Google Drive"
+    },
+    "copy": {
+      "header": {
+        "title": "您的剪贴板",
+        "subtitle": "分享此代码或在另一台设备上扫描二维码。"
+      },
+      "identity": {
+        "codeLabel": "此剪贴板链接",
+        "copyCode": "复制",
+        "copyLink": "复制链接",
+        "copied": "已复制",
+        "newClipboard": "新建剪贴板",
+        "confirmNew": "开始新的剪贴板？任何未保存的编辑都将丢失。",
+        "statusLive": "实时",
+        "statusReconnecting": "正在重连...",
+        "privateChip": "私密",
+        "qrTitle": "扫描此二维码",
+        "qrButton": "二维码",
+        "qrScanHint": "使用相机或另一台设备扫描即可立即打开此剪贴板。",
+        "joinPlaceholder": "已有代码？",
+        "joinButton": "打开",
+        "openAnother": "打开其他",
+        "errorInvalidCode": "此代码不存在。",
+        "errorExpiredCode": "此剪贴板已过期。",
+        "errorTooLarge": "文件超过 200 MB 限制。",
+        "startNewPrompt": "创建为新剪贴板？",
+        "settings": "设置",
+        "history": "历史记录"
+      },
+      "tabs": {
+        "allChip": "全部",
+        "text": "文本与链接",
+        "files": "文件与图片",
+        "imagesChip": "图片",
+        "filesChip": "文件"
+      },
+      "textTab": {
+        "placeholder": "粘贴或输入任何内容。此剪贴板上的所有人都能看到。",
+        "copy": "复制",
+        "paste": "粘贴",
+        "refresh": "刷新",
+        "save": "保存",
+        "saving": "正在保存...",
+        "saveFailed": "保存失败",
+        "retry": "重试",
+        "clear": "清除",
+        "allSaved": "所有更改已保存",
+        "unsaved": "未保存的更改",
+        "savedJustNow": "刚刚保存",
+        "remoteUpdateBanner": "已在另一台设备上更新。",
+        "refreshToSee": "刷新以查看",
+        "draftRecoveryBanner": "发现上次会话未保存的本地草稿。",
+        "restoreDraft": "恢复草稿",
+        "discardDraft": "丢弃草稿",
+        "conflictTitle": "检测到冲突：另一会话已保存较新版本。",
+        "keepMine": "保留我的",
+        "acceptServer": "接受传入版本",
+        "compareConflict": "比较版本",
+        "viewRevisions": "版本历史",
+        "limitHint": "500 MB 容量",
+        "openLink": "打开链接",
+        "openLinks": "打开链接",
+        "detectedLinksTitle": "检测到的链接",
+        "refreshFailed": "从服务器刷新剪贴板失败。",
+        "confirmRefreshDiscard": "您有未保存的更改。从服务器刷新将丢弃这些更改。继续吗？",
+        "duplicateFileSkipped": "此剪贴板中已存在内容相同的文件。",
+        "toastCopied": "已复制",
+        "toastClearedUndo": "已清除。撤销",
+        "toastSaved": "已保存",
+        "toastSaveFailed": "保存失败。请重试。",
+        "toastDraftRestored": "已恢复本地草稿。",
+        "toastDraftDiscarded": "已丢弃本地草稿。",
+        "toastConflictDetected": "检测到冲突：其他位置已保存较新版本。",
+        "savedRelative": "保存于 {{time}}",
+        "toastVersionRestored": "已恢复版本 #{{num}}。"
+      },
+      "filesTab": {
+        "filterButton": "筛选",
+        "filterActiveDot": "筛选已启用",
+        "viewGrid": "网格视图",
+        "viewList": "列表视图",
+        "searchPlaceholder": "搜索文件",
+        "addButton": "添加",
+        "addFromDevice": "从您的设备",
+        "addFolder": "上传文件夹",
+        "addPasteClipboard": "从剪贴板上传",
+        "sortButton": "排序",
+        "sortNewest": "最新",
+        "sortOldest": "最早",
+        "sortNameAZ": "名称 A-Z",
+        "sortLargest": "最大",
+        "dropOverlay": "添加任何内容",
+        "dropOverlayTitle": "添加任何内容",
+        "dropOverlaySubtitle": "拖放文件、文件夹或文本即可开始。",
+        "emptyTitle": "添加任何内容",
+        "emptySubtitle": "拖放文件、文件夹或文本即可开始。",
+        "emptyAddButton": "浏览文件",
+        "noMatchesTitle": "无匹配项",
+        "noMatchesSubtitle": "请尝试其他搜索词或清除筛选条件。",
+        "clearFilters": "清除筛选",
+        "filterSections": {
+          "fileType": "文件类型",
+          "addedBy": "添加方式"
+        },
+        "filterCategories": {
+          "images": "图片",
+          "documents": "文档",
+          "spreadsheets": "电子表格",
+          "presentations": "演示文稿",
+          "pdfs": "PDF 文档",
+          "videos": "视频",
+          "audio": "音频",
+          "archives": "压缩包",
+          "code": "代码和文本",
+          "other": "其他"
+        },
+        "filterSources": {
+          "uploaded": "已上传",
+          "pasted": "已粘贴"
+        },
+        "selectionBar": {
+          "primaryDownload": "下载",
+          "delete": "删除",
+          "selectAll": "全选",
+          "copyLink": "复制链接",
+          "clearSelection": "清除选择",
+          "selectedCount": "已选择 {{count}} 项"
+        },
+        "toastDeletedUndo": "已删除。撤销",
+        "lightbox": {
+          "download": "下载",
+          "prev": "上一个",
+          "next": "下一个",
+          "close": "关闭"
+        },
+        "detailsSheet": {
+          "title": "文件详情",
+          "download": "下载",
+          "close": "关闭",
+          "nameLabel": "名称",
+          "sizeLabel": "大小",
+          "typeLabel": "类型",
+          "addedLabel": "添加时间"
+        }
+      },
+      "settingsModal": {
+        "title": "剪贴板设置",
+        "privateModeTitle": "隐私模式",
+        "privateModeDesc": "不在设备历史记录中保存剪贴板。",
+        "e2eeTitle": "端到端加密",
+        "e2eeDesc": "发送前在浏览器中使用 AES-GCM 对文本和文件加密。",
+        "done": "完成"
+      },
+      "historyDrawer": {
+        "title": "历史记录与修订版本",
+        "tabRecent": "最近剪贴板",
+        "tabVersions": "版本历史",
+        "empty": "此设备上暂无最近剪贴板。",
+        "versionsEmpty": "此剪贴板暂无保存的修订版本。",
+        "restore": "恢复",
+        "clearAll": "清除历史",
+        "close": "关闭"
+      }
+    },
+    "device": {
+      "allUnsupported": "检测到的剪贴板数据格式不受支持或超出限制。",
+      "binaryUnsupported": "二进制文件无法直接放入浏览器剪贴板。请选择“下载到设备”或发送到另一个 Acklet 剪贴板。",
+      "copiedTextBytes": "已复制文本 ({{bytes}} 字节)",
+      "dataLabel": "剪贴板数据 ({{mime}})",
+      "duplicateFile": "已存在同名且大小相同的文件。",
+      "duplicateText": "此剪贴板中已存在完全相同的文本。",
+      "empty": "系统剪贴板当前为空。复制文本、链接或图片后点击“重新读取”。",
+      "exceedsFileLimit": "超过单文件 200 MB 限制。",
+      "imageCopied": "已将“{{name}}”复制到您的设备剪贴板。",
+      "imageFormat": "{{ext}} 图片",
+      "imageLoadFailed": "无法加载图片数据以复制到剪贴板。",
+      "insecureContext": "浏览器剪贴板访问需要 HTTPS 或 localhost。",
+      "insecureRead": "读取剪贴板需要 HTTPS 或 localhost。",
+      "insecureWrite": "写入设备剪贴板需要 HTTPS 或 localhost。",
+      "permissionDenied": "剪贴板权限已被拒绝。请在浏览器地址栏中允许剪贴板访问，或直接按 Ctrl+V / Cmd+V。",
+      "plainText": "纯文本",
+      "readError": "无法读取系统剪贴板。请再次点击“读取剪贴板”或使用 Ctrl+V / Cmd+V 粘贴。",
+      "textCopied": "已将文本复制到您的设备剪贴板。",
+      "textEmpty": "所选文本项目为空。",
+      "textExceedsLimit": "文本超过 50 MB 剪贴板文本限制。",
+      "unsupportedBrowser": "此浏览器不支持直接读取剪贴板。您仍可使用 Ctrl+V / Cmd+V 直接粘贴。",
+      "unsupportedFormat": "在线剪贴板不支持格式“{{mime}}”。",
+      "unsupportedImage": "不支持图片格式“{{mime}}”。",
+      "unsupportedOnly": "系统剪贴板包含浏览器无法在此安全公开的格式。",
+      "urlLink": "URL 链接",
+      "writeImageBlocked": "浏览器阻止将此图片写入剪贴板。请尝试下载到您的设备。",
+      "writeImageUnsupported": "此浏览器不支持直接将图片写入剪贴板。请改为下载图片。",
+      "writeTextDenied": "向设备剪贴板写入文本时权限被拒绝。",
+      "writeTextUnsupported": "浏览器不支持将文本写入剪贴板。",
+      "foundSupportedPlural_one": "当前设备剪贴板中发现 {{count}} 个支持的项目。",
+      "foundSupportedPlural_other": "当前设备剪贴板中发现 {{count}} 个支持的项目。"
+    },
+    "dialogs": {
+      "cancel": "取消",
+      "createNew": "创建新剪贴板",
+      "discardChanges": "丢弃更改",
+      "discardMsg": "确定要丢弃未保存的更改吗？文本将恢复到上次保存的版本。",
+      "discardRefresh": "丢弃并刷新",
+      "discardRestore": "丢弃并恢复",
+      "discardTitle": "丢弃更改",
+      "enterIdMsg": "请输入要继续使用的剪贴板 ID：",
+      "enterIdPlaceholder": "例如 29ypw 或 my-code",
+      "enterIdTitle": "输入剪贴板 ID",
+      "haveId": "我有剪贴板 ID",
+      "inputPlaceholder": "输入剪贴板 ID...",
+      "insert": "插入",
+      "insertLinkMsg": "输入超链接的 URL：",
+      "insertLinkTitle": "插入链接",
+      "keepEditing": "继续编辑",
+      "newClipboardConfirm": "新建剪贴板",
+      "newClipboardUnsavedMsg": "您的剪贴板文本中有未保存的更改。您要在开始新剪贴板前保存这些更改，还是丢弃它们？",
+      "noClipboardMsg": "当前未分配剪贴板。您想继续使用新剪贴板，还是已有剪贴板 ID？",
+      "noClipboardTitle": "未分配剪贴板",
+      "openClipboardUnsavedMsg": "您的剪贴板文本中有未保存的更改。在打开剪贴板“{{code}}”前您要保存更改，还是丢弃它们？",
+      "openContinue": "打开并继续",
+      "refreshUnsavedMsg": "您有未保存的编辑。从服务器刷新将覆盖它们。您想先保存还是丢弃并刷新？",
+      "restoreRevisionMsg": "您有未保存的编辑。恢复版本 #{{num}} 将丢弃它们。您想先保存当前文本还是丢弃并恢复？",
+      "saveContinue": "保存并继续",
+      "saveFirst": "先保存当前内容",
+      "saveOpen": "保存并打开",
+      "saveRefresh": "保存并刷新",
+      "startNewMsg": "确定要开始新的剪贴板会话吗？",
+      "startNewTitle": "开始新剪贴板",
+      "unsavedTitle": "未保存的更改"
+    },
+    "editor": {
+      "blockquote": "引用块",
+      "bold": "粗体",
+      "boldTooltip": "粗体 (Ctrl+B / Cmd+B)",
+      "bulletList": "无序列表",
+      "charsCount": "{{count}} 个字符",
+      "clearFormat": "清除格式",
+      "codeBlock": "代码块",
+      "colors": {
+        "amber": "琥珀色",
+        "blue": "蓝色",
+        "emerald": "祖母绿",
+        "pink": "粉色",
+        "purple": "紫色",
+        "red": "红色",
+        "slate": "石板灰",
+        "teal": "青色"
+      },
+      "divider": "分隔线",
+      "heading1": "标题 1",
+      "heading2": "标题 2",
+      "heading3": "标题 3",
+      "highlight": "高亮",
+      "highlights": {
+        "blue": "蓝色高亮",
+        "gray": "灰色高亮",
+        "green": "绿色高亮",
+        "orange": "橙色高亮",
+        "pink": "粉色高亮",
+        "yellow": "黄色高亮"
+      },
+      "hyperlink": "超链接",
+      "inlineCode": "行内代码",
+      "italic": "斜体",
+      "italicTooltip": "斜体 (Ctrl+I / Cmd+I)",
+      "listsBlocks": "列表和区块",
+      "moreOptions": "更多格式选项",
+      "numberedList": "有序列表",
+      "strikethrough": "删除线",
+      "textColor": "文字颜色",
+      "textColorTooltip": "文字颜色与高亮",
+      "typographyStyle": "排版与样式",
+      "underline": "下划线",
+      "underlineTooltip": "下划线 (Ctrl+U / Cmd+U)",
+      "wordsCount": "{{count}} 词"
+    },
+    "errors": {
+      "accessRestricted": "此剪贴板访问受限或需要 PIN 码。",
+      "codeEmptyConfirm": "代码“{{code}}”为空。再次点击“打开”继续，或输入现有代码。",
+      "codeNotExistConfirm": "代码“{{code}}”不存在。再次点击“打开”创建它，或输入现有代码。",
+      "combinedTextTooLarge": "合并后的文本超过 50 MB 限制。",
+      "creatingArchive": "创建压缩包出错",
+      "enterCode": "输入剪贴板代码以继续",
+      "fetchItemHttp": "无法获取“{{name}}” (HTTP {{status}})。",
+      "joinIdRange": "ID 必须为 3-24 个字母、数字或短横线",
+      "noFilePayload": "剪贴板项目不包含可传输的文件数据。",
+      "noPayload": "未返回可传输数据。",
+      "saveImportedTextFailed": "无法将导入的文本保存到剪贴板。",
+      "uploadAssemblyFailed": "最终组装失败。点击重试以继续。",
+      "uploadInitFailed": "无法初始化上传。点击重试以继续。",
+      "uploadInterrupted": "上传已中断。点击恢复以继续。"
+    },
+    "filesTab": {
+      "activeTag": "活跃",
+      "addFilesTooltip": "添加文件",
+      "addFromDropbox": "从 Dropbox 添加",
+      "addFromGoogleDrive": "从 Google Drive 添加",
+      "addFromOneDrive": "从 OneDrive 添加",
+      "cardView": "卡片视图",
+      "clearSearchAria": "清除搜索",
+      "exportItems": "导出剪贴板项目",
+      "fallbackFileName": "文件",
+      "fallbackImageAlt": "图片",
+      "filterEllipsis": "筛选文件...",
+      "filterFilesTooltip": "筛选文件",
+      "filterSortHeading": "筛选与排序",
+      "importFromAnother": "从其他剪贴板导入",
+      "lightbox": {
+        "nextImage": "下一张图片",
+        "prevImage": "上一张图片"
+      },
+      "selectionBar": {
+        "export": "导出",
+        "exportTooltip": "将所选项目导出到设备或另一个剪贴板"
+      },
+      "selectItemTooltip": "选择项目",
+      "sortEllipsis": "排序文件...",
+      "sortOptionsTooltip": "排序选项",
+      "viewFilterOptionsTooltip": "视图与筛选选项",
+      "viewHeading": "视图"
+    },
+    "historyDrawer": {
+      "charsShort": "{{count}} 字符",
+      "currentVersion": "当前版本",
+      "linesShort": "{{count}} 行",
+      "loadingVersions": "正在加载版本历史...",
+      "removeTooltip": "从历史记录移除",
+      "restoreTooltip": "恢复此已保存版本"
+    },
+    "identity": {
+      "clearJoinAria": "清除输入",
+      "clickToCopyId": "点击复制 ID",
+      "clipboardIdAria": "剪贴板 ID：{{id}}",
+      "copyId": "复制 ID",
+      "editIdAria": "编辑剪贴板 ID",
+      "editIdTooltip": "编辑剪贴板 ID（自定义）",
+      "editPlaceholder": "例如 project-x",
+      "generating": "生成中",
+      "importExportAria": "导入和导出剪贴板",
+      "importExportTooltip": "剪贴板导入与导出",
+      "joinAria": "输入剪贴板代码加入",
+      "mobileIdLabel": "ID:",
+      "newClipboardTooltip": "开始新的剪贴板会话",
+      "openAnotherTooltip": "打开其他剪贴板",
+      "openClipboardTooltip": "打开剪贴板",
+      "privateTooltip": "隐私模式已开启：不保存到设备历史记录",
+      "qrAlt": "二维码",
+      "qrModalAlt": "剪贴板二维码",
+      "qrThumbnailAria": "扫描二维码",
+      "qrThumbnailTitle": "使用手机相机扫描此二维码",
+      "recentTooltip": "最近的剪贴板",
+      "saveCustomId": "保存自定义 ID",
+      "showQrAria": "显示二维码"
+    },
+    "manager": {
+      "activeCodeTooltip": "当前剪贴板代码",
+      "badgeBlocked": "已拦截",
+      "badgeDuplicate": "重复",
+      "badgeUnsupported": "不支持",
+      "binaryExportNote": "二进制文件无法直接复制到系统剪贴板；请使用“下载”或“发送到剪贴板”。",
+      "checkBtn": "检查",
+      "checkClipboardFailed": "验证剪贴板“{{code}}”失败。",
+      "checkingBtn": "检查中...",
+      "closeAria": "关闭剪贴板管理器",
+      "confirmOverwriteText": "我确认覆盖现有剪贴板文本",
+      "confirmReplaceBeforeImport": "导入前请确认替换现有的剪贴板文本。",
+      "confirmReplaceBeforeImportReplace": "使用“替换”模式导入前请确认覆盖现有文本。",
+      "confirmReplaceDestText": "请确认替换目标剪贴板中的任何现有文本。",
+      "confirmReplaceShort": "确认替换现有文本",
+      "confirmReplaceTargetText": "确认替换目标剪贴板中的现有文本",
+      "conflictFilesLabel": "文件：",
+      "conflictHandlingLabel": "冲突处理：",
+      "conflictNeverOverwrite": "冲突处理（绝不静默覆盖）：",
+      "conflictTextLabel": "文本：",
+      "copiedToDeviceTitle": "已复制到设备剪贴板",
+      "copyToDeviceClipboardBtn": "复制到设备剪贴板",
+      "createNewClipboardTab": "创建新剪贴板",
+      "decryptedPackaged": "已解密并打包",
+      "decryptImportFailed": "解密或导入加密文本失败。",
+      "decryptNamedFailed": "解密“{{name}}”失败。",
+      "destClipboardIdPlaceholder": "目标剪贴板 ID...",
+      "destDeviceClipboardDesc": "直接复制 1 条文本笔记或 1 张转换后的 PNG 图片",
+      "destDeviceClipboardTitle": "设备剪贴板",
+      "destDeviceDownloadDesc": "下载单个文件或打包的 ZIP 压缩包",
+      "destDeviceDownloadTitle": "下载到设备",
+      "destPinPlaceholder": "目标 PIN 码",
+      "destRemoteDesc": "安全发送到另一个 Acklet 剪贴板",
+      "destRemoteTitle": "其他剪贴板",
+      "detectedContentCount": "检测到的内容 ({{count}})",
+      "deviceClipboardSingleOnly": "设备剪贴板每次仅接受一项。请选择单条文本笔记或单张图片，或使用“下载到设备”获取 ZIP 压缩包。",
+      "deviceImportedTitle": "已导入设备剪贴板",
+      "deviceOnlyDesc": "浏览器权限仅公开当前剪贴板中复制的内容（无法访问系统剪贴板历史）。",
+      "deviceOnlyTitle": "仅限当前设备剪贴板",
+      "devicePromptDefault": "点击“读取设备剪贴板”以检查您当前复制的项目。",
+      "downloadedNamedSummary": "已将“{{name}}”下载到您的设备。",
+      "downloadedTextItem": "已下载为文本文件",
+      "downloadedTextSummary": "已将剪贴板文本下载为 .txt。",
+      "downloadedToDeviceStatus": "已下载到设备",
+      "downloadFailedRetry": "下载失败。您可以重试失败的项目。",
+      "downloadingFile": "正在下载文件...",
+      "downloadSelectedBtn": "下载所选",
+      "e2eeBadge": "E2EE",
+      "e2eePassphrasePlaceholder": "可选端到端加密密码",
+      "encryptedBadge": "已加密",
+      "enterDestinationPin": "输入目标剪贴板的 PIN 码以导出至其中。",
+      "err401": "会话已过期或 PIN 码无效。请重新验证或检查 PIN 码。",
+      "err403": "您无权访问此私密剪贴板。",
+      "err404": "剪贴板或项目已被删除或不存在。",
+      "err409": "检测到冲突。现有数据已安全保留。",
+      "err410": "此剪贴板已过期。",
+      "err413": "因超出文件大小或 500 MB 剪贴板配额，传输被拒绝。",
+      "err429": "短时间内请求过多。请等待几秒后重试。",
+      "errNetwork": "网络连接中断。请确认服务器可访问后重试。",
+      "errTimeout": "请求超时。请检查您的连接并重试。",
+      "errTitleDenied": "剪贴板权限被拒绝",
+      "errTitleEmpty": "设备剪贴板为空",
+      "errTitleFailed": "剪贴板读取失败",
+      "errTitleInsecure": "需要安全的 HTTPS 来源",
+      "errTitleUnsupported": "无法直接读取剪贴板",
+      "exceedsDestQuota": "所选项目超出目标剪贴板剩余存储配额。",
+      "exceedsRemainingQuota": "所选项目超出您剩余的 {{mb}} MB 剪贴板配额。",
+      "executableBlocked": "可执行扩展名“.{{ext}}”已被拦截。",
+      "existingClipboardTab": "现有剪贴板",
+      "expiresAt": "过期时间：{{date}}",
+      "exportedToTitle": "已导出到 #{{code}}",
+      "exportingBtn": "正在导出...",
+      "failedPartRetry": "，{{count}} 个失败（您可以重试失败项）",
+      "fileContentDownloadFailed": "无法下载文件内容。",
+      "fileExceeds200Mb": "文件超过 200 MB 限制。",
+      "fileExceedsLimit": "文件超过 200 MB 大小限制。",
+      "freeQuota": "剩余 {{size}}",
+      "identicalTextExists": "此剪贴板中已存在完全相同的文本。",
+      "ifTextExistsIn": "如果 #{{code}} 中已存在文本：",
+      "imageCouldNotLoad": "无法加载图片。",
+      "importedItem": "已导入“{{name}}”。",
+      "importFailedRetry": "导入失败；准备好后请重试。",
+      "importSelectedCount": "导入所选 ({{count}})",
+      "importSourcesAria": "导入来源",
+      "includedInZip": "包含在 ZIP 下载中",
+      "inspectorItemsCount": "项目数：{{count}}",
+      "inspectorSize": "大小：{{size}}",
+      "inspectorStatusPrefix": "状态：",
+      "inspectorTitle": "剪贴板 #{{code}}",
+      "itemTypeNotWritableToDevice": "此项目类型无法直接写入设备剪贴板。",
+      "kindFile": "文件",
+      "kindImage": "图片",
+      "kindLink": "链接",
+      "kindText": "文本",
+      "loadContentsBtn": "加载内容",
+      "loadContentsFailed": "无法加载“{{code}}”的内容。",
+      "loadingBtn": "正在加载...",
+      "lookupDestinationFailed": "查找目标剪贴板失败。",
+      "matchesExistingFile": "与现有文件“{{name}}”匹配。",
+      "metaDisconnected": "此外部剪贴板连接当前不可用。",
+      "metaExpired": "此剪贴板已过期，不再可用。",
+      "metaNotFound": "此剪贴板已被删除或不存在。",
+      "metaPinRequired": "在上方输入剪贴板 PIN 码以解锁并加载内容。",
+      "metaUnauthorized": "此剪贴板为私密状态。请使用所属 Acklet 账号登录或提供所有者令牌。",
+      "modeAria": "管理器模式",
+      "newCodeParenPrefix": "（新代码：",
+      "noExportTargetFound": "未找到匹配“{{query}}”的剪贴板。请切换到“新建”以导出到全新代码。",
+      "noneBtn": "无",
+      "noRecentDesc": "您在常规模式下创建或访问的剪贴板会显示在此处，便于按需快速导入。",
+      "noRecentTitle": "没有其他已保存的最近剪贴板",
+      "noSearchMetadata": "未找到“{{query}}”的剪贴板元数据。",
+      "nothingToExportDesc": "请先向此剪贴板添加文本、图片或文件。",
+      "nothingToExportTitle": "暂无可导出的内容",
+      "optionalCustomCodePlaceholder": "可选自定义代码（留空则随机生成）",
+      "ownerName": "所有者：{{name}}",
+      "packagingArchive": "正在打包压缩包...",
+      "partialExportTitle": "部分导出完成",
+      "partialImportTitle": "部分剪贴板导入",
+      "partialRemoteImportTitle": "部分远程导入",
+      "pinProtectedInspect": "此剪贴板受 PIN 码保护。请输入 PIN 码以查看内容。",
+      "policyAppend": "追加",
+      "policyKeepBoth": "两者都保留（重命名）",
+      "policyReplace": "替换",
+      "policyReplaceConfirmOpt": "替换（询问确认）",
+      "policySkip": "跳过",
+      "policySkipDuplicates": "跳过重复项",
+      "policySkipIfPresent": "存在时跳过",
+      "preparingPayload": "正在准备剪贴板数据...",
+      "privateClipboard": "私密剪贴板",
+      "readAgainBtn": "重新读取",
+      "readDeviceBtn": "读取设备剪贴板",
+      "readDeviceReadyDesc": "点击上方“读取设备剪贴板”以检查并选择性导入此设备上复制的文本、链接或图片。",
+      "readingBtn": "正在读取...",
+      "readingDevice": "正在读取设备剪贴板中的当前项目...",
+      "readyTitle": "随时就绪",
+      "recentHint": "显示本地历史记录中先前打开的剪贴板。不会在后台预取任何内容 — 点击任意剪贴板 ID 即可按需加载。",
+      "recentLabel": "最近：",
+      "reEncryptingText": "正在重新加密文本...",
+      "reloadContentsBtn": "重新加载内容",
+      "remainingStorageTooltip": "剩余剪贴板存储空间",
+      "remoteEmptyDesc": "在 #{{code}} 中未找到可导入的文本笔记、图片或文件。",
+      "remoteEmptyTitle": "远程剪贴板为空",
+      "remoteExportFailed": "导出到目标剪贴板失败。",
+      "remoteExportSummary": "已发送到剪贴板 #{{code}}：导出 {{ok}} 项，跳过 {{skip}} 项，失败 {{fail}} 项。",
+      "remoteImportCompleteTitle": "远程导入完成",
+      "remoteImportSummary": "已导入 {{ok}} 项，跳过 {{skip}} 项，失败 {{fail}} 项。",
+      "remoteTransferFailed": "远程传输失败。您可以重试失败的项目。",
+      "removeFromRecentAria": "从最近列表中移除",
+      "requestingAccess": "正在请求浏览器剪贴板访问权限以读取当前内容...",
+      "retryFailedCount": "重试失败项 ({{count}})",
+      "roomPinPlaceholder": "房间 PIN 码",
+      "sameExportTarget": "源剪贴板和目标剪贴板不能相同。",
+      "sameSourceTargetError": "这是当前打开的剪贴板。请输入另一个剪贴板 ID 进行导入。",
+      "saveBeforeExporting": "请先保存当前剪贴板内容，然后再导出到另一个剪贴板。",
+      "searchFailed": "暂时无法搜索剪贴板。",
+      "searchingBtn": "搜索中...",
+      "searchMetadataBtn": "搜索元数据",
+      "searchMetadataHint": "搜索仅获取剪贴板元数据。除非您明确选择加载，否则绝不会同步内容。",
+      "searchPlaceholder": "输入剪贴板 ID 或代码（例如 ab12c）",
+      "selectAllSupported": "全选支持项",
+      "selectDestinationFirst": "请先搜索并选择一个目标剪贴板。",
+      "selectedSize": "已选择 {{size}}",
+      "selectOneExport": "请至少选择一个要导出的项目。",
+      "sendingToDest": "正在发送到目标剪贴板...",
+      "sendToDestinationBtn": "发送到目标",
+      "sharedByCode": "通过代码分享",
+      "skippedDuplicateFile": "已跳过与“{{name}}”匹配的重复文件。",
+      "skippedDuplicateName": "已跳过重复项“{{name}}”。",
+      "skippedExistingText": "已跳过，因为剪贴板文本已存在。",
+      "skippedPart": "，跳过 {{count}} 项",
+      "sourceDevice": "设备剪贴板",
+      "sourceEmpty": "空",
+      "sourceFiles": "文件",
+      "sourceMixed": "混合",
+      "sourceRecent": "最近使用",
+      "sourceSearch": "搜索其他剪贴板",
+      "sourceText": "文本",
+      "statusActive": "活跃",
+      "statusDisconnected": "已断开",
+      "statusExpired": "已过期",
+      "statusFailed": "失败",
+      "statusImported": "已导入",
+      "statusImporting": "正在导入...",
+      "statusNotFound": "未找到",
+      "statusPinRequired": "需要 PIN 码",
+      "statusSkipped": "已跳过",
+      "statusUnauthorized": "未授权",
+      "step1SelectItems": "1. 选择项目 ({{selected}} / {{total}})",
+      "step2ChooseDest": "2. 选择目标位置",
+      "tabExport": "导出",
+      "tabImport": "导入",
+      "targetCodeHeading": "目标 #{{code}}",
+      "textContentName": "剪贴板文本内容",
+      "textExceeds50Mb": "文本超过 50 MB 限制。",
+      "textImportedSaved": "文本已导入并保存。",
+      "textNoteName": "剪贴板文本笔记",
+      "title": "剪贴板导入与导出",
+      "transferInProgressSubtitle": "请等待当前活动项目完成。",
+      "transferInProgressTitle": "正在传输",
+      "transferringCas": "正在通过 CAS 传输...",
+      "tryReadingAgain": "重新尝试读取",
+      "unavailableDeviceClipboard": "无法直接复制到系统剪贴板（请使用“下载”或“其他剪贴板”）",
+      "validatingUploading": "正在验证并上传...",
+      "verifyClipboardFailed": "验证剪贴板“{{code}}”失败。",
+      "visibilityPrivateSignedIn": "私密（仅限登录的所有者）",
+      "writeDeviceFailed": "写入设备剪贴板失败。",
+      "wrongPassphrase": "使用不同的密码加密。请在上方输入端到端加密密钥并重新加载。",
+      "importedCountPlural_one": "已导入 {{count}} 个项目",
+      "importedCountPlural_other": "已导入 {{count}} 个项目",
+      "itemsWithSizePlural_one": "{{count}} 项 ({{size}})",
+      "itemsWithSizePlural_other": "{{count}} 项 ({{size}})",
+      "savedItemsPlural_one": "{{count}} 个已保存项目",
+      "savedItemsPlural_other": "{{count}} 个已保存项目",
+      "downloadedZipPlural_one": "已下载包含 {{count}} 个项目的 ZIP 压缩包。",
+      "downloadedZipPlural_other": "已下载包含 {{count}} 个项目的 ZIP 压缩包。",
+      "downloadedDecryptedZipPlural_one": "已下载包含 {{count}} 个项目的已解密 ZIP。",
+      "downloadedDecryptedZipPlural_other": "已下载包含 {{count}} 个项目的已解密 ZIP。"
+    },
+    "relative": {
+      "justNow": "刚刚"
+    },
+    "settingsModal": {
+      "accessDesc": "为 #{{code}} 设置可选标题、可见范围或访问 PIN 码。",
+      "accessForbidden": "请登录或使用所有者会话更改可见性或 PIN 码。",
+      "accessSaved": "剪贴板访问设置已保存。",
+      "accessTitle": "剪贴板访问与所有权",
+      "accessUpdateFailed": "无法更新剪贴板设置。",
+      "clearPin": "清除 PIN 码",
+      "pinPlaceholder": "新 PIN 码（可选）",
+      "retention10Days": "10 天",
+      "retention20Days": "20 天",
+      "retention7Days": "7 天",
+      "retentionDesc": "自动清除过期的剪贴板内容和文件。",
+      "retentionTitle": "自动删除保留期限",
+      "saveAccess": "保存访问设置",
+      "titlePlaceholder": "可选剪贴板标题",
+      "visibilityPrivate": "私密（仅所有者）",
+      "visibilityPublic": "凭代码公开"
+    },
+    "switching": {
+      "openingPrefix": "正在打开剪贴板",
+      "title": "正在连接剪贴板"
+    },
+    "textTab": {
+      "clearAria": "清除文本",
+      "clearTooltip": "清除文本（支持撤销）",
+      "copiedExclaim": "已复制！",
+      "copyAllAria": "复制全部文本",
+      "copyAllTooltip": "将全部文本复制到剪贴板",
+      "discard": "放弃",
+      "discardTooltip": "放弃未保存的更改并恢复到上次保存的版本",
+      "importExportAria": "导入或导出剪贴板",
+      "importExportLabel": "导入 / 导出",
+      "importExportTooltip": "导入或导出剪贴板内容",
+      "localEditsBadge": "您的本地编辑（未保存）",
+      "refreshTooltip": "从服务器刷新",
+      "revisions": "历史版本",
+      "revisionsAria": "查看历史版本",
+      "revisionsTooltip": "查看版本历史并恢复过往更改",
+      "saveChangesAria": "保存更改",
+      "saveChangesTooltip": "保存更改",
+      "saveFailedRetryTooltip": "保存失败：点击重试",
+      "serverVersionBadge": "服务器确认版本",
+      "wrap": "自动换行",
+      "wrapDisabledTooltip": "自动换行已关闭（点击启用）",
+      "wrapEnabledTooltip": "自动换行已开启（点击禁用）",
+      "wrapToggleAria": "切换自动换行"
+    },
+    "toasts": {
+      "changesDiscarded": "已放弃更改",
+      "fileUploaded": "文件上传成功",
+      "folderEmpty": "文件夹“{{name}}”为空",
+      "idTaken": "剪贴板 ID“{{id}}”已被占用。请选择一个唯一 ID。",
+      "idUpdated": "剪贴板 ID 已更新为“{{id}}”",
+      "idUpdateFailed": "更新剪贴板 ID 失败",
+      "invalidIdRange": "ID 必须为 3-16 个字母、数字或短横线",
+      "pasteDirectHint": "请使用 Ctrl+V / Cmd+V 直接粘贴文本。",
+      "pastedText": "已从剪贴板粘贴文本",
+      "pasteShortcutHint": "按 Ctrl+V 或 Cmd+V 粘贴到此剪贴板。",
+      "removedHistory": "已从历史记录中移除“{{code}}”",
+      "renamedByDevice": "另一设备已将剪贴板重命名为“{{code}}”",
+      "renameDenied": "无权将此剪贴板重命名",
+      "reselectUpload": "请重新选择文件以继续上传",
+      "restoreFailed": "恢复版本失败",
+      "systemEmpty": "系统剪贴板为空",
+      "undo": "撤销",
+      "updatedToServer": "已更新至服务器版本",
+      "zipFailed": "压缩文件夹“{{name}}”失败：{{error}}",
+      "zippingFolderPlural_one": "正在将文件夹“{{name}}”打包为 ZIP ({{count}} 个文件)...",
+      "zippingFolderPlural_other": "正在将文件夹“{{name}}”打包为 ZIP ({{count}} 个文件)...",
+      "itemsDeletedPlural_one": "已删除 {{count}} 个项目",
+      "itemsDeletedPlural_other": "已删除 {{count}} 个项目"
+    },
+    "upload": {
+      "interrupted": "已中断",
+      "resume": "继续",
+      "resumeTooltip": "继续上传"
+    }
+  },
+  "timezone": {
+    "announce": {
+      "addedClock": "已将 {{city}} 添加到世界时钟。",
+      "addedTarget": "已将 {{city}} 添加到目标时区。",
+      "applied": "已应用：{{summary}}",
+      "copiedAll": "已将 {{count}} 个转换时间复制到剪贴板。",
+      "copiedLink": "已将分享链接复制到剪贴板。",
+      "copiedZone": "已将 {{city}} 时间复制到剪贴板。",
+      "removedClock": "已从世界时钟中移除 {{city}}。",
+      "removedZone": "已移除 {{city}}。",
+      "resetNow": "已将日期和时间重置为当前时刻。",
+      "swappedZones": "已在保持 {{date}} 的情况下交换 {{from}} 和 {{to}}。"
+    },
+    "common": {
+      "addZone": "添加时区",
+      "clear": "清除",
+      "copied": "已复制",
+      "copy": "复制",
+      "date": "日期",
+      "dst": "夏令时",
+      "dstActive": "夏令时生效中",
+      "removeCity": "移除 {{city}}",
+      "time": "时间",
+      "yourZone": "您的时区",
+      "durH": "{{hours}}小时",
+      "durHm": "{{hours}}小时 {{mins}}分钟",
+      "durM": "{{mins}}分钟",
+      "offsetH": "{{sign}}{{hours}}小时",
+      "offsetHm": "{{sign}}{{hours}}小时 {{mins}}分钟",
+      "offsetM": "{{sign}}{{mins}}分钟"
+    },
+    "convert": {
+      "addTargetToSwap": "添加目标时区以便交换",
+      "addTokyo": "添加东京",
+      "addZoneAria": "添加目标时区",
+      "addZoneTooltip": "添加另一个目标时区",
+      "clearQuickInput": "清除快速输入",
+      "clearTooltip": "清除日期和时间输入",
+      "convertedCardAria": "{{city}} 转换后的时间",
+      "copiedAll": "已复制全部",
+      "copyAll": "复制全部",
+      "copyAllTooltip": "复制所有转换时间",
+      "copyFormattedTooltip": "复制格式化时间",
+      "copyResultAria": "复制 {{city}} 结果",
+      "dstActiveSelectedDate": "所选日期适用夏令时",
+      "dstNoticeTitle": "夏令时切换提示",
+      "enterValidPrompt": "请输入有效的源日期和时间以查看转换结果。",
+      "from": "从",
+      "fromSourceLabel": "相对源时区：{{diff}}",
+      "fromYouLabel": "相对您：{{diff}}",
+      "hint": "选择源日期、时间和时区，在自动处理夏令时的多个 IANA 时区之间转换。",
+      "invalidInputTitle": "无效输入",
+      "liveLabel": "实时：{{time}}",
+      "liveNow": "实时当前",
+      "noTargetsDesc": "添加城市或 IANA 时区以查看转换时间。",
+      "noTargetsTitle": "无目标时区",
+      "parse": "解析",
+      "parseTooltip": "将表达式解析为日期、时间和时区",
+      "quickInputAria": "自然语言时间表达式",
+      "quickInputPlaceholder": "快速输入：如 3pm tomorrow in Tokyo 或 10:30 am IST to London",
+      "shortcutsShort": "快捷键：1–3 · S · N · T · L",
+      "shortcutsTooltip": "键盘快捷键：1–3 切换标签，S 交换时区，N 当前时间，T 切换 12h/24h，L 复制链接",
+      "sourceDateAria": "源日期",
+      "sourceTimeAria": "源时间",
+      "sourceZoneLabel": "源时区",
+      "sourceZoneTooltip": "搜索并更改源时区",
+      "swap": "交换",
+      "swapCityTooltip": "将 {{city}} 与源时区交换",
+      "swapTooltip": "交换源时区和第一个目标时区",
+      "to": "至",
+      "useCurrentTime": "使用当前时间",
+      "useCurrentTimeTooltip": "将日期和时间设为 {{city}} 的当前时刻",
+      "daysMinus": "-{{count}}天",
+      "daysPlus": "+{{count}}天",
+      "nextDay": "次日",
+      "prevDay": "前一日",
+      "sameAsSource": "与源时区相同",
+      "sameDay": "同一天"
+    },
+    "errors": {
+      "dateFormat": "日期必须采用 YYYY-MM-DD 格式。",
+      "dateNotExist": "日历日期 {{date}} 不存在。",
+      "dateRange": "日期超出有效日历范围。",
+      "dstRepeated": "{{time}} 在 {{city}} 会出现两次（夏令时结束回拨：{{firstAbbr}} / {{secondAbbr}}）。当前显示第一次出现的时间（{{firstAbbr}}）。",
+      "dstSkipped": "{{time}} 在 {{city}} 不存在（夏令时开始拨快 {{gapMinutes}} 分钟）。已调整为 {{adjusted}} {{abbr}}。",
+      "enterMeetingDate": "请输入有效的会议日期。",
+      "enterValidDate": "请输入有效日期（YYYY-MM-DD）。",
+      "enterValidTime": "请输入有效时间（HH:MM）。",
+      "invalidDateTime": "日期或时间无效。",
+      "nlEmpty": "请输入诸如“3pm tomorrow in Tokyo”的短语。",
+      "nlIncludeTime": "请包含诸如“3pm”、“10:30 am”、“15:00”或“noon”的时间。",
+      "nlRange12h": "时间超出有效 12 小时制范围。",
+      "nlRange24h": "时间超出有效 24 小时制范围。",
+      "nlUnknownPhrase": "无法理解“{{phrase}}”。请尝试“3pm tomorrow in Tokyo”。",
+      "nlZoneNotFound": "找不到时区“{{zone}}”。",
+      "parseFailed": "无法解析表达式。",
+      "timeFormat": "时间必须采用 HH:MM 格式。",
+      "timeRange": "时间必须在 00:00 到 23:59 之间。",
+      "unknownBaseZone": "未知基准时区“{{zone}}”。",
+      "unknownZone": "未知时区“{{zone}}”。"
+    },
+    "header": {
+      "format12hTooltip": "12 小时制（快捷键：T）",
+      "format24hTooltip": "24 小时制（快捷键：T）",
+      "localTooltip": "检测到的系统时区：{{zone}}",
+      "timeFormatAria": "时间格式",
+      "youLabel": "您所在位置：{{city}}"
+    },
+    "planner": {
+      "addZoneAria": "添加参与者时区",
+      "addZoneTooltip": "添加一位参与者的时区",
+      "availableSlots": "可用重叠时段",
+      "bestOverlap": "最佳重叠",
+      "bestOverlapRegionAria": "最佳重叠会议时段",
+      "bestPartial": "最佳部分匹配：在 {{range}} ({{city}}) 时段内，{{total}} 个时区中有 {{available}} 个可用。",
+      "copyBestTooltip": "复制最佳会议时段摘要",
+      "copySlotAria": "复制时段 {{range}}",
+      "copySlotTooltip": "复制时段起止时间",
+      "currentTime": "当前时间",
+      "emptyDesc": "请至少添加两个时区以比较工作时间。",
+      "emptyTitle": "规划器中没有时区",
+      "end": "结束",
+      "endHourAria": "{{city}} 结束时间",
+      "exportBestAria": "将最佳会议时段导出为 .ics 日历文件",
+      "exportBestTooltip": "将此会议时段导出为 .ics 日历文件",
+      "exportIcs": "导出 .ics",
+      "exportIcsAria": "将时段 {{range}} 导出为 .ics",
+      "exportIcsTooltip": "将时段导出为 .ics 日历文件",
+      "hint": "为每个时区设置工作时间，以突出显示重叠的会议时段。",
+      "icsCopyHeader": "会议时段 ({{date}} · {{duration}})",
+      "icsTitle": "团队会议 (Acklet 时区规划器)",
+      "invalidDateTitle": "会议日期无效",
+      "legendAria": "时间线图例",
+      "loadSampleTeam": "加载示例团队（纽约、伦敦、柏林）",
+      "longest": "最长",
+      "meetingDateAria": "会议日期",
+      "needMoreDesc": "请至少选择两个时区以查找重叠会议时间。",
+      "needMoreTitle": "再添加一个时区",
+      "noOverlapTitle": "未找到重叠时段。请尝试放宽工作时间或减少时区。",
+      "overlap": "重叠",
+      "overlapTip": "重叠 ({{city}})：{{start}} – {{end}} ({{duration}})",
+      "start": "开始",
+      "startHourAria": "{{city}} 开始时间",
+      "timelineTitle": "24 小时重叠时间线 ({{city}})",
+      "timelineZone": "时间线时区",
+      "timelineZoneAria": "时间线参考时区",
+      "workingHours": "工作时间",
+      "zoneLabel": "时区"
+    },
+    "tabs": {
+      "convert": "转换",
+      "convertTooltip": "在不同时区之间转换日期和时间",
+      "meetingPlanner": "会议规划器",
+      "meetingPlannerTooltip": "查找跨时区的重叠会议时间",
+      "viewsAria": "时区视图",
+      "worldClock": "世界时钟",
+      "worldClockTooltip": "带昼夜指示的实时世界时钟"
+    },
+    "worldClock": {
+      "addClock": "添加时钟",
+      "addClockTooltip": "添加城市或 IANA 时区",
+      "addZoneAria": "向世界时钟添加时区",
+      "addZoneTooltip": "向世界时钟添加城市或 IANA 时区",
+      "cardAria": "{{city}} 实时时钟",
+      "currentLocalTime": "当前当地时间 ({{time}})",
+      "day": "白天",
+      "daylight24h": "24小时白昼",
+      "daylightSr": "日照进度：日出 {{sunrise}}，日落 {{sunset}}",
+      "daytimeTooltip": "白天 (当地时间 06:00–17:59)",
+      "emptyDesc": "添加一个时区以追踪其实时当地时间。",
+      "emptyTitle": "尚未添加时钟",
+      "hint": "追踪已保存时区的实时当地时间、昼夜状态和 UTC 偏移量。",
+      "midnightSun": "极昼",
+      "moveEarlier": "将 {{city}} 前移",
+      "moveLater": "将 {{city}} 后移",
+      "night": "夜晚",
+      "nighttimeTooltip": "夜晚 (当地时间 18:00–05:59)",
+      "noSunset": "无日落",
+      "polarNight": "极夜",
+      "sunriseLabel": "日出 {{time}}",
+      "sunsetLabel": "日落 {{time}}"
+    },
+    "picker": {
+      "addDefault": "添加",
+      "noMatchingOptions": "无匹配选项",
+      "resetSearch": "重置搜索",
+      "searchDefault": "搜索...",
+      "searchPlaceholder": "城市、时区或简称（如 Tokyo, IST）...",
+      "selectDefault": "选择..."
+    }
+  },
+  "tools": {
+    "timezone-converter": {
+      "name": "时区转换器",
+      "shortDescription": "支持夏令时识别和实时本地时钟的 IANA 时区日期时间转换器。",
+      "hubDescription": "带夏令时与实时时钟的 IANA 时区转换。",
+      "description": "无需手动换算时差，即可在全球 IANA 时区之间转换日期和时间。支持按城市、时区名称或缩写搜索，同时对比多个目标时区，切换 12/24 小时制，并可靠处理夏令时切换、国际日期变更线以及半小时/45分钟时区。",
+      "about": "时区转换器可让您在浏览器内 100% 本地完成全球 IANA 时区之间的任意日期时间转换，提供准确的夏令时 (DST) 处理、多时区对比和实时本地时钟。",
+      "features": [
+        "支持城市、时区 ID 和缩写的可搜索 IANA 时区选择器",
+        "同时将单个源日期时间转换为多个目标时区",
+        "保留日期的一键源时区与目标时区互换",
+        "自动夏令时 (DST) 处理及切换检测",
+        "12 小时制与 24 小时制显示格式切换",
+        "实时当地时间显示及与您所在时区的时差"
+      ],
+      "howTo": [
+        "选择源时区、日期和时间。",
+        "添加一个或多个目标时区进行对比。",
+        "查看转换后的时间、UTC 偏移、日期变化以及与本地时间的差值。",
+        "一键将任意转换结果复制到剪贴板。"
+      ],
+      "faqs": [
+        {
+          "id": "faq-dst",
+          "question": "夏令时 (DST) 是如何运作的？",
+          "answer": "所有转换都会根据浏览器的 IANA 时区数据库评估准确日期和时间，自动调整夏令时转换偏移量，并标记跳过或重复的小时。"
+        },
+        {
+          "id": "faq-privacy",
+          "question": "该工具会将数据发送到服务器吗？",
+          "answer": "不会。所有时区查询和转换均在浏览器内存中本地运行。"
+        }
+      ]
+    },
+    "clipboard": {
+      "name": "在线剪贴板",
+      "shortDescription": "通过 5 位数字代码在任意两台设备之间分享文本、链接、图片和文件。",
+      "hubDescription": "使用 5 位数代码在设备之间分享文本、链接、图片和文件。",
+      "description": "在线剪贴板是一款免费工具，无需邮件、数据线或聊天软件即可将内容从一台设备传到另一台设备。粘贴文本或链接，或添加图片和文件，即可获得一个 5 位代码。在另一台手机、平板或电脑上输入该代码，分享的一切就会立即出现。\n\n它适用于所有现代浏览器，无需账号。分享的内容仅保存在我们的服务器上以便接收设备获取，并在 7 天后自动删除。您也可以随时手动删除。\n\n用它把链接从笔记本发送到手机、无线把照片传到电脑，或把文档传给另一网络中的同事。单个文件最大支持 200 MB。",
+      "about": "在线剪贴板是一个私密轻巧的工作区，可在几秒钟内于任意两台设备间传输文本片段、链接、图片和文件。无需注册账号、无需安装应用，零追踪、零广告。\n\n输入简单的 5 位代码即可跨网络配对设备。内容仅保留在内存与临时存储中直至提取或过期，充分保障您的数据隐私。",
+      "features": [
+        "在浏览器中直接运行",
+        "无需登录或注册",
+        "零追踪、无广告",
+        "即时生成 5 位同步码",
+        "单文件最大 200 MB",
+        "到期自动删除"
+      ],
+      "howTo": [
+        "在“发送”标签页粘贴文本片段、链接或拖入文件。",
+        "系统将立即生成一个安全的 5 位配对代码。",
+        "在接收设备上打开在线剪贴板并选择“接收”。",
+        "输入 5 位代码即可立即预览并下载您的项目。"
+      ],
+      "faqs": [
+        {
+          "id": "faq-free",
+          "question": "在线剪贴板完全免费吗？",
+          "answer": "是的。在线剪贴板完全免费，没有任何隐藏付费墙、订阅分级或使用次数限制。"
+        },
+        {
+          "id": "faq-privacy",
+          "question": "你们会收集个人数据或展示广告吗？",
+          "answer": "不会。Acklet 坚守严格的隐私承诺：无广告、无追踪脚本、不收集个人数据。您永远无需提供邮箱或注册账号。"
+        },
+        {
+          "id": "faq-max-size",
+          "question": "支持的最大文件大小是多少？",
+          "answer": "每个文件最高支持传输 200 MB。上传采用可断点续传的分片技术，即使网络不稳定也能可靠传输。"
+        },
+        {
+          "id": "faq-retention",
+          "question": "分享的内容会保留多久？",
+          "answer": "内容仅为传输而临时存储，7 天后自动清除（如发送方提前手动删除则会更早清除）。"
+        },
+        {
+          "id": "faq-devices",
+          "question": "支持哪些设备和浏览器？",
+          "answer": "在线剪贴板直接在 macOS、Windows、Linux、iOS 和 Android 的现代网页浏览器中运行，无需安装任何应用。"
+        }
+      ]
+    },
+    "qr-generator": {
+      "name": "二维码生成器",
+      "shortDescription": "在浏览器本地创建、自定义并下载高分辨率二维码。",
+      "hubDescription": "本地创建、自定义并下载高分辨率二维码。",
+      "description": "为网站、纯文本、电子邮件消息和电话号码生成二维码。可自定义容错率和尺寸，检测色彩对比度并实时预览，无需向远程服务器发送任何数据即可下载高清 PNG 图片。",
+      "about": "二维码生成器是一款轻量且注重隐私的工具，用于为文本、网址、电子邮箱和电话号码生成并定制二维码。所有计算 100% 在客户端完成，零遥测收集。",
+      "features": [
+        "在浏览器本地处理 — 零追踪",
+        "支持文本、网址、mailto: 邮件和 tel: 电话号码",
+        "每次按键即刻实时预览",
+        "一键下载高分辨率 PNG",
+        "完善的深色与浅色双主题支持"
+      ],
+      "howTo": [
+        "选择内容类型：文本、网址、邮箱或电话。",
+        "在输入区填写您的文本或链接。",
+        "在右侧查看二维码实时预览。",
+        "点击“下载 PNG”即可立即保存二维码。"
+      ],
+      "faqs": [
+        {
+          "id": "faq-privacy",
+          "question": "此二维码生成器会将我的数据发送到服务器吗？",
+          "answer": "不会。整个二维码生成过程 100% 在浏览器客户端完成。没有任何文本、链接、邮箱或电话号码会离开您的设备。"
+        },
+        {
+          "id": "faq-formats",
+          "question": "支持哪些内容类型？",
+          "answer": "您可以为纯文本、网站 URL、RFC 5322 电子邮箱 (mailto:) 和国际电话号码 (tel:) 生成二维码。"
+        },
+        {
+          "id": "faq-commercial",
+          "question": "生成的二维码可以用于商业项目和印刷吗？",
+          "answer": "可以！生成的二维码完全免费且不受任何限制，可用于个人或商业用途。"
+        }
+      ]
+    },
+    "barcode-generator": {
+      "name": "条形码生成器",
+      "shortDescription": "在浏览器本地生成符合标准的 1D 与 2D 条形码，支持矢量导出。",
+      "hubDescription": "在浏览器本地生成符合标准的 1D 和 2D 条形码。",
+      "description": "生成符合零售、物流和工业标准的条形码。自动计算校验位，自定义尺寸、颜色和可读文字，并完全在浏览器中导出清晰的 PNG、SVG 或 PDF 文件。",
+      "about": "条形码是利用平行线或二维矩阵表示数据的光学机读图形。本生成器支持常见的零售、工业和物流码制，包括 Code 128、EAN-13、UPC-A、UPC-E、EAN-8、ISBN-13、Code 39、Code 93、ITF-14、交叉 25 码 (Interleaved 2 of 5) 和 Codabar，以及带到期时间的临时条形码。\n\n标准条形码和批量文件 100% 在浏览器内存中处理：数据不离开设备，也不连接服务器。创建临时条形码时，验证信息会在到期前加密保存在 Acklet 服务器，到期后永久删除。",
+      "features": [
+        "支持 11 种标准零售、物流和工业码制",
+        "自动计算 GS1 模 10 及校验位并进行校验",
+        "基于标准的毫米、英寸和放大倍率尺寸控制",
+        "内置对比度验证的可定制条码及背景颜色",
+        "可读文本格式、字体控制和标准数字分组",
+        "支持无损 SVG、300 DPI PNG、矢量 PDF 导出和剪贴板图片复制",
+        "本地历史记录快速调用与可分享参数链接",
+        "零服务器往返、零遥测、100% 离线隐私保护"
+      ],
+      "howTo": [
+        "从分组格式选择器中挑选目标码制。",
+        "在数值框中输入您的数据内容或数字代码。",
+        "在自定义标签页中调整大小、颜色、静区留白或文字选项。",
+        "以 PNG、矢量 SVG 或可打印 PDF 格式下载条形码。"
+      ],
+      "faqs": [
+        {
+          "id": "faq-format-choice",
+          "question": "我应该使用哪种格式？",
+          "answer": "北美零售消费品请用 UPC-A；欧洲及国际零售商品请用 EAN-13；图书请用 ISBN-13；外箱和物流包装请用 ITF-14 或 Code 128；通用库存、内部追踪和字母数字数据请用 Code 128。"
+        },
+        {
+          "id": "faq-ean-vs-upc",
+          "question": "EAN-13 和 UPC-A 有什么区别？",
+          "answer": "UPC-A 由 12 位数字组成，主要用于美国和加拿大；EAN-13 由 13 位数字组成，是全球零售标准。UPC-A 在功能上等价于前面补零的 EAN-13 条形码。"
+        },
+        {
+          "id": "faq-gs1-prefix",
+          "question": "商店销售的商品需要注册条码号吗？",
+          "answer": "是的。如果您计划通过商业零售店或超市销售实体商品，必须向 GS1 (gs1.org) 申请官方厂商识别代码。若是内部盘点、封闭仓库或会员卡用途，则无需注册即可使用有效编码。"
+        },
+        {
+          "id": "faq-check-digit",
+          "question": "什么是校验位？",
+          "answer": "校验位是条形码数字的最后一位，通过特定算术公式（如 GS1 模 10）根据前面数字计算得出，用于验证数学完整性，防止破损或残缺条码被误读。"
+        },
+        {
+          "id": "faq-scanning-issues",
+          "question": "为什么我的条形码无法扫描？",
+          "answer": "常见原因包括条码周围留白（静区）不足、颜色对比度太差（如深底浅条）、打印尺寸小于建议最小值，或输入了所选码制不支持的字符。"
+        },
+        {
+          "id": "faq-print-size",
+          "question": "应该按多大尺寸打印？",
+          "answer": "对于零售 EAN-13 和 UPC-A 条码，100% 标准宽度约为 37.29 毫米（1.47 英寸），高度 25.93 毫米（1.02 英寸）。GS1 规范允许 80% 到 200% 的缩放比例。物流标签建议更大尺寸以确保远距离可靠识读。"
+        },
+        {
+          "id": "faq-colors",
+          "question": "可以使用彩色吗？",
+          "answer": "大多数光学扫码器使用红光激光或红色感光元件。浅色背景（白、淡黄）配合深色条纹（黑、深蓝、深绿）识别最稳定。切勿使用红色或橙色条纹，也不要使用深底浅条。"
+        },
+        {
+          "id": "faq-bulk",
+          "question": "可以一次生成多个条形码吗？",
+          "answer": "第一阶段专注于高精度单个条形码的生成和定制。批量生成、顺序编号和 CSV 上传功能已排入第二阶段开发计划。"
+        },
+        {
+          "id": "faq-privacy",
+          "question": "我的数据会被存储吗？",
+          "answer": "标准条形码完全在浏览器内存中本地生成，没有任何号码或内容发送到服务器。创建临时条形码时，仅其验证记录会在所选过期时间前加密保存在 Acklet 上，过期后自动销毁。"
+        },
+        {
+          "id": "faq-barcode-vs-qr",
+          "question": "条形码和二维码有什么区别？",
+          "answer": "传统 1D 一维条形码在竖线条中存储 1 至 80 个字母数字字符，适合快速商品查询和库存编号；2D 二维码在方形网格中存储数千字符，支持网址、名片及手机任意角度扫码。"
+        }
+      ]
+    },
+    "datalens": {
+      "name": "DataLens",
+      "shortDescription": "多格式结构化数据工作台，用于格式化、检查、校验、对比和可视化 JSON、YAML、XML 等数据。",
+      "hubDescription": "格式化、检查、校验并对比 JSON、YAML、XML 和 CSV 数据。",
+      "description": "整理杂乱的数据载荷，提供精准到行的语法报错校验，支持分屏或统一视图的文档差异对比，将层级数据展平为表格，浏览交互式 AST 语法树，并生成 9 种编程语言的类型契约代码。\n\nDataLens 支持 JSON、YAML、XML、CSV、TOML 和 cURL 命令，内置实时格式互转和常见语法错误自动修复。",
+      "about": "DataLens 是一款高速且对键盘友好的结构化数据工作台，可零服务器传输完成 JSON、YAML、XML、CSV、TOML 和 cURL 的格式化、校验、检查、对比和转换。\n\n所有解析、AST 校验、结构展平、图形渲染和差异对比均严格在您的本地浏览器内存中运行，为敏感数据结构提供彻底的隐私保障。",
+      "features": [
+        "100% 客户端离线运行 — 零服务器传输",
+        "支持 JSON、YAML、XML、CSV、TOML 和 cURL 多格式",
+        "即时美化、压缩、键排序、转义/反转义及错误修复",
+        "带节点搜索和复制功能的交互式 AST 树视图",
+        "带可排序列和 CSV/HTML 导出的展平表格视图",
+        "支持词级分词的高级分栏与统一差异对比引擎",
+        "9 种编程语言类型契约代码生成器（TypeScript、Python、Go、Rust、Java 等）"
+      ],
+      "howTo": [
+        "将原始 JSON、YAML、XML、CSV、TOML 或 cURL 粘贴到编辑器中。",
+        "点击“格式化”或使用辅助转换工具。",
+        "在树形、表格、图表、统计或代码生成视图中检查数据。",
+        "切换到“对比与差异”查看两份数据之间的变化。"
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "我的数据会被传输或远程保存吗？",
+          "answer": "不会。所有解析、校验、转换和对比均严格在您浏览器的本地内存中完成。"
+        },
+        {
+          "id": "formats",
+          "question": "支持哪些数据格式？",
+          "answer": "DataLens 原生解析并在 JSON、YAML、XML、CSV、TOML 和 cURL 命令之间相互转换。"
+        }
+      ]
+    },
+    "color-studio": {
+      "name": "色彩工作室",
+      "shortDescription": "一体化色彩套件：高级拾色器、图片取色器、渐变生成器、WCAG 对比度检测、调色板生成与色觉模拟器。",
+      "hubDescription": "六款浏览器本地色彩工具，涵盖取色、调色板、渐变和 WCAG 检测。",
+      "description": "无需上传至服务器，即可设计、提取、测试并导出无障碍色彩系统。集成了高级拾色器、图片取色器、CSS 渐变生成器、WCAG 对比度检测器、和谐调色板生成器和色盲模拟器。",
+      "about": "Acklet 色彩工作室将六款核心色彩工具融为一体，打造流畅的浏览器本地创意工作台。\n\n支持 HEX、RGB、HSL、HSV 和 CMYK 实时转换；从图片采集主色调；制作平滑的多色标 CSS 渐变；依照 WCAG 2.1 标准审查对比度；生成和谐调色方案；并模拟 8 种色觉障碍——全程 100% 在本地浏览器内存处理。",
+      "features": [
+        "配备 2D 色谱画布、色相与透明度滑块的高级拾色器",
+        "HEX、RGB、HSL、HSV 与 CMYK 格式实时互转",
+        "基于 HTML5 Canvas 与交互式放大镜的浏览器端图片取色",
+        "配备角度拨盘与可拖拽色标的交互式 CSS 渐变生成器",
+        "支持智能亮度即时微调的 WCAG 2.1 AA/AAA 对比度检查器",
+        "和谐配色方案生成器（邻近色、互补色、三元色、四元色）",
+        "采用 Brettel & Vienot 矩阵的全 8 种色觉缺陷模拟",
+        "100% 私密本地内存运行，零追踪"
+      ],
+      "howTo": [
+        "从顶部导航栏或分段开关中选择一个功能模块。",
+        "使用交互控件挑选、提取或生成色彩。",
+        "点击任意色卡即可复制 HEX、RGB 或 HSL 色值。",
+        "一键在各模块间传递颜色，方便检验对比度或制作渐变。"
+      ],
+      "faqs": [
+        {
+          "id": "faq-privacy",
+          "question": "我上传的图片或颜色会被发送到服务器吗？",
+          "answer": "不会。色彩工作室的所有操作完全在您设备的浏览器内存中运行。图片仅在本地 HTML5 Canvas 中解码，绝不会离开您的电脑。"
+        },
+        {
+          "id": "faq-wcag",
+          "question": "无障碍规范要求多高的对比度？",
+          "answer": "WCAG 2.1 要求 AA 级正文至少达到 4.5:1、大号文本（18pt 或 14pt 粗体）至少 3:1；AAA 级要求正文达到 7:1、大号文本达到 4.5:1。"
+        },
+        {
+          "id": "faq-sharing",
+          "question": "我可以在不同模块间传送颜色吗？",
+          "answer": "可以。每个色卡都附带快捷操作按钮，可一键将该颜色发送至对比度检测、渐变生成、调色板生成或拾色器。"
+        }
+      ]
+    },
+    "device-studio": {
+      "name": "设备工作室",
+      "shortDescription": "一体化浏览器硬件诊断套件：摄像头、麦克风、扬声器、网速、公网 IP 与屏幕共享测试。",
+      "hubDescription": "测试摄像头、麦克风、扬声器、网速、公网 IP 及屏幕共享。",
+      "description": "无需后台追踪即可测试、校准并诊断摄像头、麦克风、音频输出、网络速度、公网 IP 和屏幕共享。包含 6 个独立测试模块、会议就绪检测、设备健康评分和诊断报告。",
+      "about": "Acklet 设备工作室将六款核心硬件与网络检测工具集于一身，全部在浏览器本地完成。\n\n通过实时分辨率与帧率检测测试摄像头；用分贝计、示波器和 5 秒回环回放验证麦克风灵敏度；测试左右立体声道、扫频及噪音样本；实时测量下载、上传、延迟与抖动；检查公网 IP、ISP 与 WebRTC 泄漏防护；并测试屏幕共享采集——100% 本地运行，零追踪。",
+      "features": [
+        "实时摄像头检测，支持分辨率识别 (4K/1080p/720p/VGA)、FPS 帧率计、亮度分析及快照拍摄",
+        "实时麦克风分析仪，集成 dBFS 分贝计、音频示波器、FFT 频谱和 5 秒回听回放",
+        "扬声器与耳机诊断套件，支持左右声道隔离、20Hz-20kHz 扫频和噪声发生器",
+        "精确的浏览器测速工具，测量下载速率、上传速率、Ping 延迟和网络抖动",
+        "公网 IP 与网络情报检查，展示 IPv4/IPv6、ISP、ASN、地理位置、局域网泄漏检测及网络详情",
+        "屏幕共享诊断，验证共享画面选择、采集分辨率、实时帧率和系统音频捕获",
+        "一键会议就绪检测，全面检验 Zoom、Google Meet 和 Microsoft Teams 所需音视频与网络状态",
+        "100% 客户端隐私保障，绝不向外部服务器发送任何视频、音频或录制数据"
+      ],
+      "howTo": [
+        "从顶部导航标签页或首页卡片中选择硬件或网络模块。",
+        "出现提示时，授予浏览器访问摄像头、麦克风或屏幕共享的权限。",
+        "按照实时测试指引检查硬件响应、音量水平或网络速率。",
+        "在重要视频会议前运行“会议就绪检测”进行全面系统检查。"
+      ],
+      "faqs": [
+        {
+          "id": "faq-privacy",
+          "question": "我的摄像头画面或麦克风音频会保存或发送到服务器吗？",
+          "answer": "不会。设备工作室的一切都在浏览器的沙箱环境内本地运行。任何视频帧、录音或屏幕画面都不会发送给后台服务或第三方。"
+        },
+        {
+          "id": "faq-permissions",
+          "question": "为什么浏览器要请求摄像头、麦克风或屏幕共享权限？",
+          "answer": "网页浏览器规定网页在访问物理硬件或捕获屏幕前必须获得用户明确授权。您随时可以在浏览器地址栏设置中撤销这些权限。"
+        },
+        {
+          "id": "faq-speed-accuracy",
+          "question": "浏览器端的网速测试准确吗？",
+          "answer": "测速通过标准 HTTPS 流式传输连接大容量全球 CDN 节点来测量持续吞吐量与往返时间 (RTT)，无需 Flash 或第三方插件即可反映真实带宽。"
+        },
+        {
+          "id": "faq-loopback",
+          "question": "什么是麦克风回环测试？",
+          "answer": "回环测试会录制您 5 秒钟的声音并通过扬声器或耳机播放回来，让您准确听到自己在视频会议中呈现给他人的声音效果。"
+        }
+      ]
+    },
+    "temp-email": {
+      "name": "临时邮箱",
+      "shortDescription": "生成一次性临时邮箱收件箱，实时接收邮件并自动提取 OTP 验证码和确认链接。",
+      "hubDescription": "创建一次性临时收件箱并实时提取验证码。",
+      "description": "即刻生成临时邮箱地址，通过智能自动刷新实时收取邮件，并自动提取 OTP 验证码和确认链接以便一键复制。\n\n同时管理多个一次性收件箱，通过二维码跨设备共享，并在防追踪保护下安全阅读 HTML 邮件。无需注册。",
+      "about": "临时邮箱是由 Mail.tm API 驱动的私密一次性收件箱服务，为您即时提供匿名邮箱以接收激活邮件、验证码和一次性密码，避免泄露个人邮箱或收到垃圾邮件。\n\n所有邮件和收件箱均为临时性质，到期自动失效，全力守护您在注册、测试和应用验证期间的隐私。",
+      "features": [
+        "页面加载即可生成临时邮箱",
+        "由 Mail.tm 公共基础设施与 API 强力驱动",
+        "实时收件箱，支持可配自动刷新频率（5秒、10秒、15秒、30秒或手动）",
+        "智能 OTP 提取器自动识别 4–8 位验证码并支持一键复制",
+        "自动识别验证链接，支持一键直达确认页面",
+        "安全沙箱渲染 HTML 邮件，防止 CSS 样式泄漏",
+        "隐私追踪防护，默认拦截远程间谍追踪像素",
+        "支持同时管理与便捷切换多个临时邮箱",
+        "支持二维码分享，方便在手机上查看同一收件箱",
+        "按发件人、主题、验证码及附件进行即时搜索与筛选",
+        "符合 WCAG AA 标准的高对比度深色/浅色双主题",
+        "自适应移动端布局，配备专用滑入式邮件阅读器"
+      ],
+      "howTo": [
+        "一键复制系统为您生成的临时邮箱地址。",
+        "在任意网站注册或测试邮件流程时填写该地址。",
+        "等待数秒，新邮件将自动显示在实时收件箱中。",
+        "点击邮件查看正文内容，或立即复制高亮显示的 OTP 验证码。",
+        "完成后可切换收件箱、更换新地址或彻底删除当前邮箱。"
+      ],
+      "faqs": [
+        {
+          "id": "faq-what-is-temp-email",
+          "question": "什么是临时邮箱地址？",
+          "answer": "临时（一次性）邮箱地址是一个即用即弃的中转收件箱，用于在不暴露真实个人邮箱的前提下接收邮件，保护主力邮箱免受垃圾邮件、广告列表和数据泄露骚扰。"
+        },
+        {
+          "id": "faq-how-long-active",
+          "question": "临时邮箱能保留多久？",
+          "answer": "临时邮箱及其邮件均为短期临时存储。只要在当前浏览器会话中保持活跃即可访问并自动刷新；Mail.tm 会临时保存邮件直至自动过期清理，因此不适合长期存储重要信息。"
+        },
+        {
+          "id": "faq-can-i-send-email",
+          "question": "我可以用这个临时邮箱发邮件吗？",
+          "answer": "不能。为防止垃圾邮件和滥用，Mail.tm 与 Acklet 仅支持接收来信，不支持对外发送邮件。"
+        },
+        {
+          "id": "faq-otp-detection",
+          "question": "智能 OTP 提取器是如何工作的？",
+          "answer": "收到新邮件时，我们的本地解析器会扫描主题、纯文本与 HTML 正文中的验证码、安全 PIN 码和一次性密码。一旦识别，即在醒目横幅中展示并提供一键复制按钮。"
+        },
+        {
+          "id": "faq-privacy-security",
+          "question": "这款临时邮箱服务私密安全吗？",
+          "answer": "是的。我们不需要账号、密码或个人身份信息，并默认拦截追踪像素。但由于临时域名属于公开临时资源，切勿用于银行、金融、支付或政务等核心敏感账号。"
+        },
+        {
+          "id": "faq-multiple-inboxes",
+          "question": "我可以同时管理多个临时邮箱吗？",
+          "answer": "可以！您最多可以同时创建 5 个临时收件箱，并通过工具顶部的切换器自由切换。"
+        }
+      ]
+    },
+    "file-converter": {
+      "name": "文件转换器",
+      "shortDescription": "高保真、带结构检查且安全私密地转换文档、电子表格、演示文稿等文件。",
+      "hubDescription": "私密转换文档、表格、演示文稿及各类文件。",
+      "description": "最多上传 20 个文档，检查文档结构元素，配置版面保真度和页码范围，并下载无水印的单个文件或合并 ZIP 压缩包。",
+      "about": "文件转换器提供跨 DOCX、XLSX、PDF 及常见格式的多格式批量文档转换。\n\n具备深度结构检查、版面保真度预设、OCR 识别支持与定时自动清理功能。",
+      "features": [
+        "通过批量队列一次同时转换多达 20 个文档",
+        "结构检查可自动识别标题、表格、分栏与嵌入图像",
+        "版面保真预设：可编辑文本、均衡排版与精确布局",
+        "支持选择特定页码范围转换（如 1-3, 5）",
+        "生成单一 ZIP 压缩包或单独下载各个文档",
+        "1 小时后自动清理删除，零追踪、零水印"
+      ],
+      "howTo": [
+        "选择或拖入最多 20 个文档至上传区。",
+        "选择目标格式、版面保真度及可选的页码范围。",
+        "点击“转换”进行异步处理，完成后即可下载。"
+      ],
+      "faqs": [
+        {
+          "id": "formats",
+          "question": "支持哪些文件格式？",
+          "answer": "Microsoft Word (.docx, .doc)、Excel (.xlsx, .xls, .csv)、PowerPoint (.pptx, .ppt)、OpenDocument (.odt, .ods, .odp)、纯文本 (.txt) 以及 PDF 输出。"
+        },
+        {
+          "id": "structure-check",
+          "question": "什么是“结构检查”功能？",
+          "answer": "结构检查会在转换前自动检测您的文档，识别出标题、表格、分栏和图片等元素，并以直观标签形式提前展示。"
+        },
+        {
+          "id": "retention",
+          "question": "上传的文件会在服务器上保存多久？",
+          "answer": "所有上传文件和转换生成的结果均会在 1 小时后从服务器存储中自动永久删除。"
+        }
+      ]
+    },
+    "url-shortener": {
+      "name": "短链接生成器",
+      "shortDescription": "将长链接缩短为易于分享的紧凑短链。",
+      "hubDescription": "将长网址缩短为便于分享的短链接。",
+      "description": "将冗长的链接缩短为带有可选自定义别名和过期时间的简短网址。无需注册即可设置有效期、预览目标网址并查看总点击量。\n\n所有链接直接在浏览器中管理，无追踪或 Cookie。",
+      "about": "短链接生成器可将长网址压缩为简短链接，支持自定义别名、过期时间、目标预览和二维码生成。\n\n访问短链接将直接跳转至目标地址；在短链末尾加上加号 (+) 可在访问前先行预览目标详情。",
+      "features": [
+        "在浏览器中直接运行并按设备管理",
+        "Base62 短码（6-7 个字符）",
+        "带可用性实时检测的自定义别名",
+        "多种有效期预设（7 天、30 天、1 年或永久有效）",
+        "链接后加加号 (+) 即可访问预览页",
+        "支持为短链接一键生成二维码",
+        "目标跳转链接有效性校验",
+        "无需注册账号"
+      ],
+      "howTo": [
+        "将长链接粘贴到输入框中。",
+        "按需设置自定义别名或过期时间。",
+        "点击“缩短”。",
+        "复制生成的短链接或制作对应二维码。"
+      ],
+      "faqs": [
+        {
+          "id": "faq-tracking",
+          "question": "会追踪点击行为吗？",
+          "answer": "系统仅统计总点击次数，绝不记录 IP 地址、用户身份信息或 Cookie。"
+        },
+        {
+          "id": "faq-alias",
+          "question": "我可以自定义别名吗？",
+          "answer": "可以。别名长度可为 3 至 30 个字符，支持字母、数字、连字符和下划线。"
+        },
+        {
+          "id": "faq-expiry",
+          "question": "短链接能保持有效多久？",
+          "answer": "链接可设置为 7 天、30 天、1 年后过期或永不过期。过期后将不再执行跳转。"
+        },
+        {
+          "id": "faq-preview",
+          "question": "什么是预览页面？",
+          "answer": "在任意短链接末尾加上加号 (+)，即可在正式跳转前查看目标网址、安全状态和点击统计。"
+        },
+        {
+          "id": "faq-qr",
+          "question": "能为短链接生成二维码吗？",
+          "answer": "可以。在任意短链接条目选择“生成二维码”，即可在二维码生成器中打开。"
+        }
+      ]
+    },
+    "watermark-remover": {
+      "name": "去水印工具",
+      "shortDescription": "利用 AI 图像修复技术从图片中自然消除水印、徽标、印章和多余文字覆盖。",
+      "hubDescription": "本地清除图片中的水印、Logo 和多余印记。",
+      "description": "借助 AI 自动检测或精细的手动笔刷与矩形框选清理带水印图片。去水印工具会智能分析周围图像纹理并自然重建底层背景。\n\n通过交互式“前后对比”滑块检查修复效果，并以原图尺寸下载 PNG、JPG 或 WebP 成品。全程安全处理，不留存任何图像。",
+      "about": "去水印工具是一款 AI 驱动的图像处理工具，可无损画质地识别并移除照片中的水印、版权印章、文字及多余遮挡。\n\n结合示例块修复与多分辨率背景重建算法，仅填充所选区域并保持其余画质分毫不损。",
+      "features": [
+        "基于示例块修复与纹理合成的 AI 背景重建",
+        "自动检测文字、印章、徽标以及重复平铺水印图案",
+        "可调半径与平滑笔触的交互式手动涂抹画笔",
+        "矩形框选工具，快速标记大片矩形水印区域",
+        "实时检查修复质量的交互式前后对比滑块",
+        "100% 保留原始尺寸与未涂抹区域像素清晰度",
+        "支持无损 PNG、高清 JPG 与 WebP 多格式导出",
+        "完整支持拖拽上传、文件选择与剪贴板粘贴图片 (⌘V / Ctrl+V)",
+        "100% 临时浏览器会话处理，不在服务器留存图片"
+      ],
+      "howTo": [
+        "拖拽图片、点击选文件或从剪贴板粘贴上传带水印图片。",
+        "使用 AI 自动检测，或用画笔、矩形工具涂抹覆盖水印区域。",
+        "点击“去除水印”运行 AI 背景智能重建。",
+        "拖动前后对比滑块查看并微调效果。",
+        "以 PNG、JPG 或 WebP 格式下载处理后的高清图片。"
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "我上传的图片会被服务器保存或记录吗？",
+          "answer": "不会。所有图像处理与修复均仅在您的当前浏览器会话中临时执行，绝不写入数据库或分享给第三方。"
+        },
+        {
+          "id": "formats",
+          "question": "支持上传和导出哪些图片格式？",
+          "answer": "支持上传 JPG、JPEG、PNG 和 WebP 图片，并可按完全一致的原始宽高导出为 PNG、JPG 或 WebP。"
+        },
+        {
+          "id": "quality",
+          "question": "去水印会让照片其他部分变模糊或降低画质吗？",
+          "answer": "不会。修复算法只改动您选定蒙版内的像素，蒙版以外的全部区域均按逐比特原始画质完整保留。"
+        },
+        {
+          "id": "selection",
+          "question": "可以结合使用自动检测和手动涂抹吗？",
+          "answer": "可以！您可以先运行 AI 自动检测标出水印，再用画笔或矩形工具增减修补选区后执行去除。"
+        }
+      ]
+    },
+    "image-converter": {
+      "name": "图片格式转换器",
+      "shortDescription": "无需上传即可在浏览器中直接转换、压缩并调整图片尺寸。",
+      "hubDescription": "无需上传即可在浏览器中直接转换、压缩并调整图片尺寸。",
+      "description": "直接在浏览器内以自定义质量和尺寸在 WebP、JPG、PNG、AVIF 与 SVG 图片间自由转换。",
+      "about": "图片格式转换器让您在本地浏览器中完成格式转换、体积优化与缩放调整，无需将文件上传到外部服务器。",
+      "features": [
+        "支持 JPG、PNG、WebP、AVIF 与 SVG 互转",
+        "自定义有损压缩质量滑块",
+        "多图批量并行处理",
+        "100% 私密本地浏览器处理"
+      ],
+      "howTo": [
+        "选择或拖入您的图片。",
+        "选定目标图片格式与输出质量。",
+        "逐张下载转换后的图片，或一键打包 ZIP 下载。"
+      ],
+      "faqs": [
+        {
+          "id": "img-privacy",
+          "question": "我的图片会被上传到服务器吗？",
+          "answer": "不会。所有图像处理完全在您的浏览器本地执行。"
+        }
+      ]
+    },
+    "image-compressor": {
+      "name": "图片压缩器",
+      "shortDescription": "直接在浏览器中高效压缩与优化图片，无需上传服务器。",
+      "hubDescription": "无须上传服务器，在浏览器本地压缩优化图片。",
+      "description": "在浏览器中直接压缩 PNG、JPG、WebP、AVIF 和 GIF 图片。可配置全局或单图质量、目标输出格式、等比缩放及元数据保留选项，全程不上传至任何外部服务器。",
+      "about": "图片压缩器在保持视觉清晰度的同时显著减小文件体积。100% 在本地浏览器运行，确保绝对隐私、零网络延迟，免注册即用。",
+      "features": [
+        "支持拖拽批量上传多达 50 张图片（单张上限 50 MB）",
+        "通过魔数二进制特征检测拦截损坏文件或伪装文件",
+        "直观的交互工作区，实时展示缩略图、分辨率与体积对比",
+        "功能齐全的大图预览弹窗，支持键盘快捷键（Esc、左右方向键）",
+        "全局压缩设置面板：智能与自定义模式、质量滑块 (1-100)、输出格式与尺寸缩放",
+        "支持为单张图片单独覆盖全局设置，继承关系清晰可预测",
+        "锁定纵横比的等比例尺寸修改与百分比缩放",
+        "灵活控制图像元数据保留（保留或彻底清除）",
+        "100% 私密客户端处理，零服务器上传",
+        "符合 WCAG AA 无障碍标准的高对比度双主题界面"
+      ],
+      "howTo": [
+        "拖放图片或点击“选择图片”按钮挑选文件。",
+        "选择压缩预设，或自行调整质量、格式和分辨率参数。",
+        "在图库中检查已加载图片，按需微调单张设置。",
+        "点击“全部压缩”，无需上传服务器即可缩小图片体积。",
+        "单独下载优化后的图片，或一键打包下载为 ZIP 文件。"
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "我的图片会被上传到服务器吗？",
+          "answer": "不会。所有图片校验、解析和压缩过程 100% 在您的浏览器内存中本地进行，图片从不触及任何外部服务器。"
+        },
+        {
+          "id": "quality",
+          "question": "图片压缩器如何在不明显损失画质的情况下缩小体积？",
+          "answer": "它会剔除冗余元数据，结合先进感知压缩算法并优化图像编码，在保证画面锐利的同时大幅缩减体积。"
+        },
+        {
+          "id": "limits",
+          "question": "批量数量和单文件大小上限是多少？",
+          "answer": "单次会话最多可处理 50 张图片，单张图片上限为 50 MB。"
+        },
+        {
+          "id": "formats",
+          "question": "支持哪些文件格式？",
+          "answer": "图片压缩器在浏览器内直接支持 PNG、JPG、JPEG、WebP、AVIF、HEIC、GIF 和 BMP 格式。"
+        },
+        {
+          "id": "overrides",
+          "question": "能为不同图片分别设置不同的压缩参数吗？",
+          "answer": "可以。每张图片卡片均可独立覆盖全局质量、输出格式及分辨率设置。"
+        }
+      ]
+    },
+    "passport-photo": {
+      "name": "证件照与护照照片裁剪",
+      "shortDescription": "直接在浏览器内裁剪、调整尺寸并压缩护照或各类考试报名证件照。",
+      "hubDescription": "直接在浏览器中裁剪、调尺寸并排版护照及证件照。",
+      "description": "在浏览器中快速制作护照、签证、公考、印章和证件照片。内置超过 34 种规格预设（印度护照、UPSC/SSC/NEET、PAN、印章与签名、美国护照与绿卡抽签、英国、申根、加拿大、阿联酋、印尼、越南/泰国、土耳其、中国香港、孟加拉国、巴基斯坦、菲律宾等），支持锁定纵横比裁剪、水平镜像翻转、人脸对齐引导线、4×6 寸冲印排版、300 DPI 元数据写入与自动体积压缩。",
+      "about": "证件照与护照照片裁剪助您在几秒钟内完成合规证件照制作，全程无需上传服务器。\n\n从 34 种国家与证件规格中挑选（或自定义尺寸），依据椭圆人像引导线调整缩放、镜像或旋转角度，即可导出单张电子照或精准像素与 300 DPI 的 4×6 寸可冲印排版页。",
+      "features": [
+        "100% 本地浏览器处理，零服务器上传",
+        "内置 34 种预设，覆盖印度（护照、OCI、PAN、UPSC/SSC/NEET、印章、签名）、美国（护照与 DV 绿卡）、英国、申根、加拿大、阿联酋、印尼、越南、香港、土耳其、巴基斯坦、孟加拉国、菲律宾、尼日利亚、南非等",
+        "支持毫米、厘米、英寸或像素自定义尺寸，预设常用 DPI (72, 150, 300, 600) 及最大 KB 文件大小限制",
+        "锁定比例交互式裁剪框、椭圆人脸对齐参考线、水平镜像、90° 旋转与低分辨率模糊警告",
+        "除单张电子照片外，内置 4×6 英寸多张合版冲印页生成器",
+        "自动 JPEG 体积逼近压缩循环，满足严苛官网上传大小上限",
+        "自动在导出的 JPG 与 PNG 文件中写入精准 DPI 分辨率元数据（JFIF 与 pHYs）"
+      ],
+      "howTo": [
+        "上传一张正面人像照片（JPG、PNG、WebP 或浏览器支持的 HEIC）。",
+        "搜索或选择国家/证件预设，或手动设置自定义尺寸。",
+        "参照椭圆引导框调整缩放、旋转或水平镜像来居中对齐人像。",
+        "点击“下一步”下载单张电子版照片或 4×6 冲印排版页。"
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "我的护照证件照会上传到任何服务器吗？",
+          "answer": "不会。加载、裁剪、缩放、4×6 拼版、写入 DPI 和压缩全过程均在您的浏览器本地执行，照片绝不会离开您的设备。"
+        },
+        {
+          "id": "presets",
+          "question": "包含了哪些护照、签证和报名表尺寸？",
+          "answer": "涵盖 34 种内置预设：印度（护照 35×35mm、OCI 2×2in、PAN 25×35mm、UPSC/SSC/NEET 35×45mm、印章 20×25mm、签名 50×20mm）、美国（护照 2×2in 与 DV 绿卡 600×600px）、英国、申根、加拿大、阿联酋、新加坡、马来西亚、印尼、越南/泰国、菲律宾、香港、中国、日本、德国、法国、爱尔兰、韩国、沙特、土耳其、巴基斯坦、孟加拉国、新西兰、巴西、尼日利亚、南非、标准证件及自定义尺寸。"
+        },
+        {
+          "id": "filesize",
+          "question": "最大文件大小限制是如何实现的？",
+          "answer": "当导出为 JPG 时，工具会自动调整压缩质量，在尽量保留清晰细节的前提下使输出文件严格低于您设定的 KB 上限。"
+        },
+        {
+          "id": "dpi",
+          "question": "300 DPI 元数据会写入照片文件中吗？",
+          "answer": "是的。导出的 JPG 文件包含 JFIF DPI 头部信息，PNG 文件包含与所选 DPI 一致的 pHYs 分辨率数据块。"
+        }
+      ]
+    },
+    "pdf-merge": {
+      "name": "PDF 合并",
+      "shortDescription": "按照您选择的顺序合并最多 20 个 PDF 文件。",
+      "hubDescription": "按照您选择的顺序合并最多 20 个 PDF 文件。",
+      "description": "直接在浏览器内按自定顺序合并多达 20 个 PDF 文件。",
+      "features": [],
+      "howTo": [],
+      "faqs": []
+    },
+    "photo-metadata": {
+      "name": "照片元数据查看与清除器",
+      "shortDescription": "查看照片中隐藏的相机、日期和 GPS 位置信息，并在浏览器中无损抹除。",
+      "hubDescription": "查看照片隐藏的 EXIF 和 GPS 元数据并在本地彻底清除。",
+      "description": "在浏览器内检查 JPEG、PNG、APNG、WebP、GIF、BMP、SVG、TIFF、AVIF、HEIC、JXL、ICO 和相机 RAW 照片中的相机、曝光、日期、软件及 GPS 位置信息，并无损抹除元数据。",
+      "about": "照片元数据查看与清除器可让您深入查看 JPEG、PNG、APNG、WebP、GIF、BMP、SVG、TIFF、AVIF、HEIC、JPEG XL、ICO 与相机 RAW 文件内藏匿的 EXIF、XMP、IPTC 和注释数据，并在不重编码像素的情况下干净抹除。\n\n全部操作 100% 在浏览器本地完成。原文件不会被上传或改动，清理后导出的文件还会经过自动复检，确保无任何隐私标签残留。",
+      "features": [
+        "支持拖拽与多文件上传 JPEG、PNG、APNG、WebP、GIF、BMP、SVG、TIFF、AVIF、HEIC、JXL、ICO 及相机 RAW (DNG, CR2, CR3, NEF, ARW, RAF, ORF, RW2, PEF, SRW)，单文件最高 100 MB",
+        "通俗直观的元数据分组展示：相机与设备、曝光参数、日期与时间、图像信息、地理位置、软件及其他",
+        "自动检测 GPS 坐标，显示经纬度、海拔、隐私警告横幅及 OpenStreetMap 地图链接",
+        "支持搜索的全部技术标签明细表，用于排查原始 EXIF、XMP、IPTC 与数据块信息",
+        "二进制级别无损删除元数据段，不重编码图像像素（RAW 亦支持导出干净预览 JPG）",
+        "可选“清除所有元数据”或“仅清除位置信息”",
+        "支持选择保留 ICC 色彩配置文件与方向标记",
+        "单文件或批量 ZIP 下载前自动执行清洗后二次校验"
+      ],
+      "howTo": [
+        "拖放照片（JPEG、PNG、WebP、GIF、SVG、TIFF、AVIF、HEIC、RAW 等）或点击“选择文件”。",
+        "查看通俗易懂的摘要面板、位置警示或可搜索的“全部标签”表格。",
+        "选择“清除所有元数据”或“仅清除位置信息”，并决定是否保留色彩配置文件与方向。",
+        "点击“移除元数据”完成验证并下载纯净照片或 ZIP 压缩包。"
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "我的照片会被上传到服务器吗？",
+          "answer": "不会。所有元数据解析、数据段清除、验证和 ZIP 打包过程 100% 在您的浏览器本地执行，没有任何信息离开您的设备。"
+        },
+        {
+          "id": "lossless",
+          "question": "删除元数据会降低照片画质吗？",
+          "answer": "不会。默认模式下工具直接在二进制层面剔除元数据段、块和标签，完全不解码或重编码图像像素。"
+        },
+        {
+          "id": "verification",
+          "question": "我如何确认元数据已被彻底删掉？",
+          "answer": "每个文件清理完成后，工具都会在供下载前从头重新解析一次输出文件，核实确认其中已无任何 EXIF、XMP、IPTC 或 GPS 标签。"
+        },
+        {
+          "id": "formats",
+          "question": "支持哪些图片格式与文件大小？",
+          "answer": "支持 JPEG、PNG、APNG、WebP、GIF、BMP、SVG、TIFF、AVIF、HEIC/HEIF、JPEG XL (JXL)、ICO/CUR 以及相机 RAW (DNG, CR2, CR3, NEF, ARW, RAF, ORF, RW2, PEF, SRW)，单文件上限 100 MB。"
+        }
+      ]
+    },
+    "pdf-split": {
+      "name": "PDF 拆分",
+      "shortDescription": "提取指定页码范围、按每 N 页拆分，或将每一页单独保存。",
+      "hubDescription": "干净利落地提取 PDF 页面范围或拆分为单页文档。",
+      "description": "直接在浏览器内提取页面范围、按每 N 页拆分或将每页保存为独立文件。",
+      "features": [],
+      "howTo": [],
+      "faqs": []
+    },
+    "audio-trimmer": {
+      "name": "音频裁剪器",
+      "shortDescription": "在交互式声波波形上裁剪音频片段并在浏览器本地导出。",
+      "hubDescription": "在交互波形上精准裁剪音频片段并本地导出。",
+      "description": "无需服务器上传，在浏览器中通过交互式波形手柄直接裁剪 MP3、WAV、OGG (Vorbis)、M4A、AAC、FLAC、AIFF 和 Opus 音频文件。",
+      "about": "音频裁剪器让您可以上传音轨、观察可视化声波、以毫秒级精度拖动起点与终点滑块、试听选中片段并干净导出。\n\n所有解码、剪辑与编码均依托 FFmpeg WebAssembly 在您的浏览器本地 100% 完成。",
+      "features": [
+        "支持拖拽与文件选择器导入 MP3、WAV、OGG、M4A、AAC、FLAC、AIFF 和 Opus，上限 100 MB",
+        "基于 wavesurfer.js 的交互式波形可视化",
+        "与 mm:ss.ms 时间戳输入框实时同步的可拖拽起点与终点手把",
+        "选中区域预听播放并在终点位置精确自动停止",
+        "基于 ffmpeg.wasm 的 100% 客户端本地处理，零服务器上传"
+      ],
+      "howTo": [
+        "在工具首页选择“裁剪片段”。",
+        "拖入音频文件或从您的设备中选取。",
+        "在波形图上拖动起止手柄或输入精确的 mm:ss.ms 时间。",
+        "点击“裁剪并导出”以下载剪辑后的音频 (<original>_trimmed.<ext>)。"
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "我的音频会上传到服务器吗？",
+          "answer": "不会。裁剪与编码全部利用 FFmpeg WebAssembly 在您的浏览器内直接完成。"
+        },
+        {
+          "id": "formats",
+          "question": "支持哪些输入和输出格式？",
+          "answer": "支持 MP3、WAV、OGG (Vorbis)、M4A、AAC、FLAC、AIFF 和 Opus，文件最大 100 MB。"
+        }
+      ]
+    },
+    "pdf-compress": {
+      "name": "PDF 压缩",
+      "shortDescription": "选择压缩等级并直观查看压缩前后的文件大小变化。",
+      "hubDescription": "附带压缩前后对比的智能 PDF 体积压缩。",
+      "description": "直接在浏览器中选择压缩级别并比较压缩前后的文件体积。",
+      "features": [],
+      "howTo": [],
+      "faqs": []
+    },
+    "audio-converter": {
+      "name": "音频格式转换器",
+      "shortDescription": "在浏览器本地私密转换 MP3、OGG (Vorbis)、Opus、M4A、WAV、FLAC 与 AIFF 音频。",
+      "hubDescription": "在 MP3、OGG、Opus、M4A、WAV、FLAC 与 AIFF 间自由转换音频。",
+      "description": "无需上传服务器，在浏览器中直接转换 MP3、WAV、OGG (Vorbis)、Opus、M4A、AAC、FLAC 和 AIFF 音频文件。",
+      "about": "音频格式转换器可直接在浏览器里将音频在常见有损与无损格式间相互转换。\n\n您可为 MP3、OGG (Vorbis)、Opus、M4A (AAC) 挑选 128、192 或 320 kbps 比特率，也可为 WAV、FLAC、AIFF、M4A (ALAC) 设定 16/24 位深度与 44.1/48 kHz 采样率。全程经由 FFmpeg WebAssembly 在本地运行。",
+      "features": [
+        "支持拖拽与文件选择器导入 MP3、WAV、OGG、M4A、AAC、FLAC、AIFF 和 Opus，上限 100 MB",
+        "支持有损导出 MP3、OGG (Vorbis)、Opus 与 M4A (AAC)，可选 128 / 192 / 320 kbps",
+        "支持无损导出 WAV、FLAC、AIFF 与 M4A (ALAC)，可选 16/24-bit 和 44.1/48 kHz",
+        "基于 ffmpeg.wasm 的 100% 客户端本地处理，零服务器上传"
+      ],
+      "howTo": [
+        "在首页选择“音频”。",
+        "上传一个音频文件（最大 100 MB）。",
+        "选好目标输出格式和音质参数，然后点击“转换”。",
+        "下载转换完成的文件 (<original>_converted.<ext>)。"
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "我的音频会上传到服务器吗？",
+          "answer": "不会。音频转换 100% 在浏览器内使用 FFmpeg WebAssembly 本地运行。"
+        },
+        {
+          "id": "formats",
+          "question": "支持哪些输出格式？",
+          "answer": "支持 MP3、OGG (Vorbis)、Opus、M4A (AAC)、WAV、FLAC、AIFF 与 M4A (ALAC)。"
+        }
+      ]
+    },
+    "color-studio/color-picker": {
+      "name": "拾色器",
+      "shortDescription": "选取颜色并精细调节亮度和透明度。",
+      "hubDescription": "选取颜色并精细调节亮度和透明度。"
+    },
+    "color-studio/image-extractor": {
+      "name": "图片取色器",
+      "shortDescription": "上传图片即可提取其中的主要代表色。",
+      "hubDescription": "上传图片即可提取其中的主要代表色。"
+    },
+    "color-studio/gradient-generator": {
+      "name": "渐变生成器",
+      "shortDescription": "打造线性、径向和锥形 CSS 渐变效果。",
+      "hubDescription": "打造线性、径向和锥形 CSS 渐变效果。"
+    },
+    "color-studio/contrast-checker": {
+      "name": "对比度检测器",
+      "shortDescription": "检测色彩对比度并评估 WCAG 无障碍合规标准。",
+      "hubDescription": "检测色彩对比度并评估 WCAG 无障碍合规标准。"
+    },
+    "color-studio/palette-generator": {
+      "name": "调色板生成器",
+      "shortDescription": "依据色环和谐搭配规律生成配色调色板。",
+      "hubDescription": "依据色环和谐搭配规律生成配色调色板。"
+    },
+    "color-studio/vision-simulator": {
+      "name": "色觉模拟器",
+      "shortDescription": "在图片和调色板上模拟不同色觉障碍的视觉效果。",
+      "hubDescription": "在图片和调色板上模拟不同色觉障碍的视觉效果。"
+    },
+    "device-studio/webcam": {
+      "name": "摄像头测试",
+      "shortDescription": "检查摄像头画面、分辨率与光线环境。",
+      "hubDescription": "检查摄像头画面、分辨率与光线环境。"
+    },
+    "device-studio/microphone": {
+      "name": "麦克风测试",
+      "shortDescription": "测试麦克风输入电平与收音清晰度。",
+      "hubDescription": "测试麦克风输入电平与收音清晰度。"
+    },
+    "device-studio/speaker": {
+      "name": "扬声器与音频",
+      "shortDescription": "测试左右立体声道及音量输出。",
+      "hubDescription": "测试左右立体声道及音量输出。"
+    },
+    "device-studio/speed": {
+      "name": "网络测速",
+      "shortDescription": "测量您的下载速度、上传速度与 Ping 延迟。",
+      "hubDescription": "测量您的下载速度、上传速度与 Ping 延迟。"
+    },
+    "device-studio/ip": {
+      "name": "公网 IP 查询",
+      "shortDescription": "查看您的公网 IP 地址、运营商及地理位置。",
+      "hubDescription": "查看您的公网 IP 地址、运营商及地理位置。"
+    },
+    "device-studio/screen": {
+      "name": "屏幕共享测试",
+      "shortDescription": "测试共享整个屏幕、应用窗口或浏览器标签页。",
+      "hubDescription": "测试共享整个屏幕、应用窗口或浏览器标签页。"
+    },
+    "url-shortener/links": {
+      "name": "我的链接",
+      "shortDescription": "查看并管理您创建的短链接。",
+      "hubDescription": "查看并管理您创建的短链接。"
+    }
+  },
+  "suggestions": {
+    "heading": "Suggested next step",
+    "regionAria": "Suggested next steps",
+    "hideAction": "Hide suggestions",
+    "dismissAria": "Dismiss {{name}} suggestion",
+    "whyThis": "Why this?",
+    "notUseful": "Not useful",
+    "dontSuggestAgain": "Don't suggest again",
+    "debugTitle": "Score breakdown (dev)",
+    "interests": {
+      "documents": "Documents",
+      "images": "Images",
+      "audio": "Audio",
+      "links": "Links & Sharing",
+      "data": "Data & Formats"
+    },
+    "reasons": {
+      "largePdfCompressWithSize": "File is {{sizeMb}} MB. Compress it?",
+      "largePdfCompress": "File is large. Compress PDF?",
+      "manyPagesSplit": "{{pages}} pages. Extract or split pages?",
+      "compressPdf": "Reduce PDF size for sharing?",
+      "splitPdf": "Extract specific pages?",
+      "largeImageCompressWithSize": "Image is {{sizeMb}} MB. Compress it?",
+      "largeImageCompress": "Image is still large. Compress it?",
+      "compressImage": "Optimize file size?",
+      "stripMetadata": "Remove EXIF & GPS data?",
+      "sendToClipboard": "Send across devices with a code",
+      "makeQr": "Turn into a scannable QR code",
+      "shortenLink": "Create a short shareable link",
+      "audioTrim": "Trim clip start or end?",
+      "audioConvert": "Convert to another audio format?",
+      "shareOutput": "Share via Online Clipboard",
+      "compatibleNextStep": "Open compatible next tool"
+    },
+    "why": {
+      "contextMatch": "Recommended because this tool accepts your output and fits this file context.",
+      "coldStartCapability": "Recommended because this tool accepts the output you just created.",
+      "contextSignal": "Suggested from your output size or structure and compatible input type.",
+      "frequentPair": "Suggested because you often use this tool next after this step.",
+      "matchesInterests": "Suggested because it accepts your output and matches your selected interests.",
+      "recentUsage": "Suggested because it accepts your output and you used it recently.",
+      "capabilityMatch": "Suggested because it accepts the output type you just generated."
+    }
+  }
+}

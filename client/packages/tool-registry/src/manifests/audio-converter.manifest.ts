@@ -22,6 +22,12 @@ export const AUDIO_CONVERTER_MANIFEST: ToolRegistryItem = {
   order: 13,
   executionMode: 'browser',
   layout: 'fullBleed',
+  capabilities: {
+    accepts: ['audio'],
+    produces: ['audio'],
+    tags: ['audio', 'convert', 'transcode', 'format', 'bitrate'],
+    intent: 'convert',
+  },
   addedAt: '2026-12-08',
   updatedAt: '2026-12-08',
   accent: 'blue',

@@ -1,7 +1,7 @@
 // apps/tool-temp-email/src/components/qr-modal/qr-modal.component.ts
-import { Component, input, output, signal, OnInit } from '@angular/core';
+import { Component, input, output, signal, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { TsIconComponent } from '@acklet/tool-shell';
+import { TsIconComponent, ToolI18nService } from '@acklet/tool-shell';
 
 @Component({
   selector: 'app-qr-modal',
@@ -17,11 +17,11 @@ import { TsIconComponent } from '@acklet/tool-shell';
               <ts-icon name="qr-code" [size]="18" />
             </span>
             <div>
-              <h3 id="qr-modal-title" class="modal-title">Scan on Another Device</h3>
-              <p class="modal-subtitle">Point your phone camera to transfer this email address</p>
+              <h3 id="qr-modal-title" class="modal-title">{{ i18n.t('tempEmail.qrModal.title') }}</h3>
+              <p class="modal-subtitle">{{ i18n.t('tempEmail.qrModal.subtitle') }}</p>
             </div>
           </div>
-          <button type="button" class="modal-close-btn" (click)="close.emit()" aria-label="Close modal">
+          <button type="button" class="modal-close-btn" (click)="close.emit()" [attr.aria-label]="i18n.t('tempEmail.customModal.closeModal')">
             <ts-icon name="x" [size]="16" />
           </button>
         </div>
@@ -30,37 +30,37 @@ import { TsIconComponent } from '@acklet/tool-shell';
         <div class="modal-body">
           <div class="qr-canvas-container">
             @if (qrDataUrl()) {
-              <img [src]="qrDataUrl()" alt="QR Code for temporary email" class="qr-image" />
+              <img [src]="qrDataUrl()" [alt]="i18n.t('tempEmail.qrModal.altText')" class="qr-image" />
             } @else {
               <div class="qr-loading-placeholder">
                 <span class="spinner-circle-sm" aria-hidden="true"></span>
-                <span>Generating QR...</span>
+                <span>{{ i18n.t('tempEmail.qrModal.generating') }}</span>
               </div>
             }
           </div>
 
           <div class="email-pill">
-            <span class="email-text font-mono">{{ address() }}</span>
+            <span class="email-text font-mono" dir="ltr">{{ address() }}</span>
             <button
               type="button"
               class="copy-mini-btn"
               (click)="copyAddress()"
-              [title]="copied() ? 'Copied!' : 'Copy to clipboard'"
+              [title]="copied() ? i18n.t('tempEmail.qrModal.copied') : i18n.t('tempEmail.qrModal.copy')"
             >
               <ts-icon [name]="copied() ? 'check' : 'copy'" [size]="14" />
-              <span>{{ copied() ? 'Copied' : 'Copy' }}</span>
+              <span>{{ copied() ? i18n.t('tempEmail.qrModal.copied') : i18n.t('tempEmail.qrModal.copy') }}</span>
             </button>
           </div>
 
           <p class="qr-instructions">
-            Scanning opens a <code>mailto:</code> link or text prompt on your mobile phone to use this address instantly.
+            {{ i18n.t('tempEmail.qrModal.instructions') }}
           </p>
         </div>
 
         <!-- Footer -->
         <div class="modal-footer">
           <button type="button" class="close-done-btn" (click)="close.emit()">
-            Done
+            {{ i18n.t('tempEmail.qrModal.done') }}
           </button>
         </div>
       </div>
@@ -353,6 +353,7 @@ import { TsIconComponent } from '@acklet/tool-shell';
   `]
 })
 export class QrModalComponent implements OnInit {
+  readonly i18n = inject(ToolI18nService);
   readonly address = input.required<string>();
   readonly close = output<void>();
 

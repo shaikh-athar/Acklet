@@ -1,6 +1,7 @@
 import { Component, input, output, signal, computed, effect, inject, HostListener, OnInit, AfterViewInit, OnDestroy, NgZone, ElementRef, viewChild, isDevMode, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ToolRegistryItem, getAllTools } from '@acklet/tool-registry';
+import { resolveActiveOperationFromLocation, applyOperationSeoTags } from '@acklet/shared';
 import { ToolShellConfig, ToolTab } from '../../models/tool-shell.models';
 import { ToolSidebarService } from '../../services/tool-sidebar.service';
 import { SidebarStateService, FIRST_HINT_KEY, readCookie, writeCookie, resolveCookieDomain } from '../../services/sidebar-state.service';
@@ -18,8 +19,15 @@ import { TsIconComponent } from '../icon/ts-icon.component';
 import { RevealDirective } from '../../directives/reveal.directive';
 import { PerfFlagsService } from '../../services/perf-flags.service';
 import { TsSettingsModalComponent } from '../settings/ts-settings-modal.component';
+import { TsDropboxModalComponent } from '../cloud/ts-dropbox-modal.component';
+import { TsSecondaryDrawerComponent } from '../topbar/ts-secondary-drawer.component';
+import { TsFeedbackDialogComponent } from '../feedback/ts-feedback-dialog.component';
+import { TsPostActionFeedbackToastComponent } from '../feedback/ts-post-action-feedback-toast.component';
+import { ToolAuthService } from '../../services/tool-auth.service';
+import { FeedbackContextService } from '../../services/feedback-context.service';
 import { DrawerGestureService } from '../../services/drawer-gesture.service';
 import { FileTransferService } from '../../services/file-transfer.service';
+import { ToolI18nService } from '../../services/tool-i18n.service';
 
 @Component({
   selector: 'ts-shell, lib-tool-layout',
@@ -36,7 +44,11 @@ import { FileTransferService } from '../../services/file-transfer.service';
     TsToolContentComponent,
     TsIconComponent,
     RevealDirective,
-    TsSettingsModalComponent
+    TsSettingsModalComponent,
+    TsDropboxModalComponent,
+    TsSecondaryDrawerComponent,
+    TsFeedbackDialogComponent,
+    TsPostActionFeedbackToastComponent
   ],
   template: `
     <div 
@@ -53,7 +65,7 @@ import { FileTransferService } from '../../services/file-transfer.service';
     >
       
       <!-- Skip to main content accessibility link -->
-      <a href="#main-content" class="ts-skip-to-content">Skip to content</a>
+      <a href="#main-content" class="ts-skip-to-content">{{ i18n.t('shell.a11y.skipToContent') }}</a>
 
       <!-- Background Ambient Glow (Contained within viewport, non-scrolling) -->
       <ts-backdrop [accentHue]="tool()?.accentHue ?? null" />
@@ -75,8 +87,8 @@ import { FileTransferService } from '../../services/file-transfer.service';
       @if (showFirstHint() && showSidebar()) {
         <div class="ts-sidebar-edge-hint" role="status" aria-live="polite">
           <span class="ts-hint-dot" aria-hidden="true"></span>
-          <span class="ts-hint-text">Hover edge or press <kbd class="ts-hint-kbd">⌘B</kbd> for tools</span>
-          <button type="button" class="ts-hint-close-btn" (click)="dismissFirstHint()" aria-label="Dismiss hint">
+          <span class="ts-hint-text">{{ i18n.t('shell.a11y.edgeHintPrefix') }} <kbd class="ts-hint-kbd">⌘B</kbd> {{ i18n.t('shell.a11y.edgeHintSuffix') }}</span>
+          <button type="button" class="ts-hint-close-btn" (click)="dismissFirstHint()" [attr.aria-label]="i18n.t('shell.a11y.dismissHint')">
             <ts-icon name="x" [size]="12" />
           </button>
         </div>
@@ -159,7 +171,7 @@ import { FileTransferService } from '../../services/file-transfer.service';
                 <section 
                   appReveal [revealDelay]="70"
                   class="ts-tool-description-section" 
-                  aria-label="About this tool"
+                  [attr.aria-label]="i18n.t('shell.toolHeader.aboutAria')"
                 >
                   <ts-about-card 
                     [tool]="tool()!" 
@@ -176,7 +188,7 @@ import { FileTransferService } from '../../services/file-transfer.service';
               class="ts-goto-tool-btn" 
               [class.is-visible]="showBackToTool()" 
               (click)="scrollToTool()" 
-              [attr.aria-label]="'Go to ' + (tool()?.name || 'Tool')"
+              [attr.aria-label]="i18n.t('shell.a11y.goToTool', { name: i18n.resolveToolName(tool()) || i18n.t('shell.nav.tool') })"
               [attr.tabindex]="showBackToTool() ? 0 : -1"
               tooltipPosition="left"
             >
@@ -203,6 +215,16 @@ import { FileTransferService } from '../../services/file-transfer.service';
       <!-- Global Shell Settings Modal -->
       <ts-settings-modal />
 
+      <!-- Global Cloud Storage Modal (Dropbox Import / Export) -->
+      <ts-dropbox-modal />
+
+      <!-- Global Secondary Drawer, Profile Info Modal, and Auth Notice Overlay -->
+      <ts-secondary-drawer [currentToolSlug]="tool()?.slug" />
+
+      <!-- Global Two-Scope Feedback Dialog & Post-Action Toast -->
+      <ts-feedback-dialog />
+      <ts-post-action-feedback-toast />
+
       <!-- Universal Full-Screen Drag-and-Drop Overlay (ChatGPT exact match) -->
       @if (isUniversalDragActive()) {
         <div 
@@ -211,7 +233,7 @@ import { FileTransferService } from '../../services/file-transfer.service';
           (dragleave)="onDragLeaveUniversal($event)"
           (drop)="onDropUniversal($event)"
           role="region"
-          aria-label="Drop files"
+          [attr.aria-label]="i18n.t('shell.dropzone.dropFilesAria')"
         >
           <div class="ts-drag-blur-backdrop" aria-hidden="true"></div>
           <div class="ts-drag-content-container">
@@ -226,7 +248,7 @@ import { FileTransferService } from '../../services/file-transfer.service';
                 <ts-icon name="image" [size]="26" />
               </div>
             </div>
-            <h2 class="ts-drag-title">Land here...</h2>
+            <h2 class="ts-drag-title">{{ i18n.t('shell.dropzone.landHere') }}</h2>
             <p class="ts-drag-subtitle">{{ universalDragSubtitle() }}</p>
           </div>
         </div>
@@ -1551,6 +1573,9 @@ export class ToolLayoutComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   private readonly drawerGesture = inject(DrawerGestureService);
+  private readonly toolAuth = inject(ToolAuthService);
+  private readonly feedbackContext = inject(FeedbackContextService);
+  readonly i18n = inject(ToolI18nService);
 
   // Pointer & Touch Swipe Gesture for Mobile / Tablet to reveal sidebar on touch devices
   @HostListener('pointerdown', ['$event'])
@@ -1622,6 +1647,7 @@ export class ToolLayoutComponent implements OnInit, AfterViewInit, OnDestroy {
   constructor() {
     effect(() => {
       const currentTool = this.tool();
+      this.feedbackContext.syncFromRoute(currentTool);
       if (currentTool) {
         this.themeService.initForTool(
           currentTool.slug || currentTool.id,
@@ -1629,9 +1655,27 @@ export class ToolLayoutComponent implements OnInit, AfterViewInit, OnDestroy {
         );
       }
     });
+
+    effect(() => {
+      this.i18n.locale();
+      const currentTool = this.tool();
+      if (currentTool && currentTool.slug !== 'temp-email' && typeof document !== 'undefined') {
+        const activeOp = resolveActiveOperationFromLocation();
+        if (!activeOp) {
+          document.title = `${this.i18n.resolveToolName(currentTool)} — Acklet`;
+        }
+      }
+    });
   }
 
   ngOnInit(): void {
+    this.toolAuth.init();
+    this.feedbackContext.syncFromRoute(this.tool());
+    const activeOperation = resolveActiveOperationFromLocation();
+    if (activeOperation && typeof document !== 'undefined') {
+      applyOperationSeoTags(activeOperation, document);
+    }
+
     const currentTool = this.tool();
     if (currentTool) {
       this.themeService.initForTool(

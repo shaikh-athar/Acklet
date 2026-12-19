@@ -1,0 +1,2488 @@
+{
+  "shell": {
+    "nav": {
+      "tool": "ツール",
+      "about": "概要",
+      "howToUse": "使い方",
+      "faq": "よくある質問",
+      "related": "関連ツール",
+      "signIn": "ログイン",
+      "menu": "メニュー",
+      "toolsSuffix": "ツール"
+    },
+    "drawer": {
+      "saveTool": "ツールを保存",
+      "saved": "保存済み",
+      "savedOnDevice": "この端末に保存済み",
+      "manage": "管理 ({{count}})",
+      "savedToolsTitle": "保存したツール",
+      "savedToolsDesc": "この端末にブックマークされたツール",
+      "shareTitle": "共有",
+      "shareDesc": "リンクコピー、QRコード、または共有",
+      "languagesTitle": "言語",
+      "languagesDesc": "このページの言語を切り替え",
+      "feedbackTitle": "フィードバック",
+      "feedbackDescTool": "ステップ形式で簡単に送信",
+      "feedbackDescApp": "Ackletへのフィードバック",
+      "getHelpTitle": "ヘルプ",
+      "getHelpDesc": "ショートカット、プライバシー、サポート",
+      "allToolsTitle": "すべてのツール",
+      "allToolsDesc": "Ackletのツール一覧を見る",
+      "openCue": "開く",
+      "back": "戻る",
+      "active": "有効",
+      "quickJump": "クイック移動",
+      "moreTools": "もっと見る",
+      "openPortal": "Ackletを開く",
+      "savedEmptyTitle": "保存したツールはありません",
+      "savedEmptyCopy": "よく使うツールをブックマークして素早く開けます。",
+      "savedToggleRemove": "保存済みから削除",
+      "savedToggleAdd": "現在のツールを保存",
+      "shortcutClose": "メニューを閉じる",
+      "ackletToolsFallback": "Ackletツール"
+    },
+    "share": {
+      "title": "このツールを共有",
+      "subtitle": "リンクをコピー、端末から共有、またはQRコードをスキャンします。",
+      "currentLinkLabel": "現在のページURL",
+      "copyLink": "リンクをコピー",
+      "copiedConfirm": "コピーしました！",
+      "nativeShare": "端末で共有",
+      "qrTitle": "QRコードをスキャン",
+      "qrSubtitle": "スマホやタブレットでこのページを開きます。",
+      "qrGenerating": "QR生成中...",
+      "copiedShort": "コピー済み"
+    },
+    "helpful": {
+      "prompt": "このツールは役に立ちましたか？",
+      "yes": "はい",
+      "no": "いいえ",
+      "thanks": "ご意見ありがとうございます",
+      "tellUsMore": "詳しく教えてください",
+      "yesAria": "はい、役に立ちました",
+      "noAria": "いいえ、役に立ちませんでした"
+    },
+    "toast": {
+      "prompt": "うまく機能しましたか？",
+      "yes": "はい",
+      "no": "いいえ",
+      "thanks": "ご意見ありがとうございます",
+      "yesAria": "はい、うまく機能しました",
+      "noAria": "いいえ、問題がありました",
+      "dismissAria": "フィードバック案内を閉じる",
+      "closeAria": "通知を閉じる"
+    },
+    "errorReport": {
+      "label": "問題を報告"
+    },
+    "feedback": {
+      "toolFeedbackSubtitle": "ツールへのフィードバック",
+      "platformFeedbackSubtitle": "プラットフォームへのフィードバック",
+      "stepProgress": "質問 {{current}} / 約 {{total}}",
+      "reviewProgress": "確認して送信",
+      "back": "戻る",
+      "continue": "続ける",
+      "skip": "スキップ",
+      "submit": "送信する",
+      "submitting": "送信中...",
+      "retry": "再試行",
+      "cancel": "キャンセル",
+      "close": "閉じる",
+      "edit": "編集",
+      "startFresh": "最初からやり直す",
+      "resumedNote": "保存した回答から再開しました。",
+      "anonymousNote": "メールアドレスを入力しない限り匿名で送信されます。",
+      "privacyNotice": "Acklet改善のため内容を保存します。個人情報は含めないでください。",
+      "emailLabel": "メールアドレス（任意）",
+      "emailPlaceholder": "you@example.com",
+      "emailHelper": "返信が必要な場合のみご入力ください。",
+      "charsCount": "{{count}} / {{max}}",
+      "q_rating": "使い心地はいかがでしたか？",
+      "q_ratingHint": "星を選んで進むか、スキップしてください。",
+      "q_wrong": "どのような点がうまくいきませんでしたか？",
+      "q_liked": "特に良かった点はどこですか？",
+      "q_topic": "どのようなご意見ですか？",
+      "q_bug_action": "問題が起きたとき何をされていましたか？",
+      "q_bug_actionPlaceholder": "例：受信トレイを更新したとき、コードをコピーしたとき...",
+      "q_bug_env": "お使いのブラウザまたは端末は？",
+      "q_feature_idea": "どのような機能があると助かりますか？",
+      "q_feature_ideaPlaceholder": "追加してほしい機能をご記入ください...",
+      "q_details": "他に伝えたいことはありますか？（任意）",
+      "q_detailsPlaceholderTool": "何をしようとしていましたか？",
+      "q_detailsPlaceholderApp": "Ackletについてご意見をお聞かせください。",
+      "q_evidence": "問題のスクリーンショットやファイルはありますか？（任意）",
+      "chooseFile": "ファイルを選択",
+      "uploadFile": "添付をアップロード",
+      "uploadingFile": "アップロード中...",
+      "evidenceUploaded": "アップロード完了。フィードバックと一緒に送信されます。",
+      "evidencePending": "選択済み —「添付をアップロード」を押すかスキップしてください。",
+      "removeFile": "ファイルを削除",
+      "evidenceInvalidType": "未対応の形式です。PNG、JPG、WEBP、PDFを選択してください。",
+      "evidenceTooLarge": "ファイルが大きすぎます。上限は5 MBです。",
+      "evidenceUploadFailed": "アップロードに失敗しました。再試行またはスキップできます。",
+      "q_email": "返信をご希望ですか？（任意）",
+      "q_review": "回答内容の確認",
+      "q_reviewEmpty": "詳細はまだありません。戻るか、そのまま送信できます。",
+      "thankYouTitle": "ありがとうございます！",
+      "thankYouBody": "フィードバックを送信しました。",
+      "summaryRating": "評価",
+      "summaryFocus": "内容",
+      "summaryQuestionsAnswered": "回答数",
+      "summaryEvidence": "添付",
+      "yesValue": "あり",
+      "noValue": "なし",
+      "starsLabel": "5つ星中 {{count}}",
+      "microRatingHigh": "ご満足いただけて嬉しいです。",
+      "microRatingLow": "ご報告ありがとうございます。原因を絞り込みましょう。",
+      "microRatingMid": "承知しました。少しの詳細が大きな助けになります。",
+      "microWrong": "ありがとうございます。修正の優先度付けに役立ちます。",
+      "microLiked": "ありがとうございます！あと少しで完了です。",
+      "microSaved": "保存しました。まもなく完了です。",
+      "validationRatingOrSkip": "星を選択するかスキップを押してください。",
+      "validationChoice": "選択肢を選ぶかスキップを押してください。",
+      "validationEmail": "有効なメールアドレスを入力するか空欄にしてください。",
+      "submitFailed": "現在送信できませんでした。回答は保存されていますので再試行できます。",
+      "rateLimited": "短時間に送信が集中しています。しばらくしてからお試しください。",
+      "opt_slow": "動作が遅い",
+      "opt_confusing": "分かりにくい",
+      "opt_bug": "バグ・不具合",
+      "opt_missingFeature": "機能不足",
+      "opt_other": "その他",
+      "opt_fastSimple": "速くて簡単",
+      "opt_cleanDesign": "見やすいデザイン",
+      "opt_accurate": "正確な結果",
+      "opt_privacyFirst": "プライバシー重視",
+      "opt_worksWell": "快適に動作",
+      "opt_bugOrError": "バグやエラー",
+      "opt_featureRequest": "機能リクエスト",
+      "opt_unclear": "説明が分かりにくい",
+      "opt_somethingWorksWell": "良い点がある",
+      "opt_somethingNotWorking": "動かない点がある",
+      "opt_suggestionAcklet": "Ackletへの提案",
+      "env_chromeDesktop": "Chrome（PC）",
+      "env_safari": "Safari（Mac / iPhone）",
+      "env_firefox": "Firefox",
+      "env_mobileAndroid": "Androidブラウザ",
+      "env_other": "その他のブラウザ / 端末"
+    },
+    "topbar": {
+      "hubLabel": "Acklet ツールハブ",
+      "sectionsAria": "ツールセクション",
+      "parentToolAria": "親ツール: {{name}}",
+      "subToolAria": "現在のサブツール: {{name}}",
+      "signInTitle": "Acklet にサインインまたは登録",
+      "getStarted": "始める"
+    },
+    "theme": {
+      "switchToLight": "ライトテーマに切り替え",
+      "switchToDark": "ダークテーマに切り替え",
+      "toggleTitle": "テーマを切り替え"
+    },
+    "profile": {
+      "accountMenuAria": "{{name}} のアカウントメニュー",
+      "profileInfo": "プロフィール情報",
+      "savedTools": "保存したツール",
+      "signOut": "サインアウト",
+      "signingOut": "サインアウト中…",
+      "closeProfileAria": "プロフィール情報を閉じる",
+      "dismissNoticeAria": "サインイン通知を閉じる",
+      "nameLabel": "名前",
+      "emailLabel": "メール",
+      "providerLabel": "サインインプロバイダー",
+      "createdLabel": "アカウント作成日",
+      "closeBtn": "閉じる",
+      "accountFallback": "アカウント"
+    },
+    "categories": {
+      "all": "すべて",
+      "design": "デザイン",
+      "developer": "開発者",
+      "diagnostics": "診断",
+      "favorites": "お気に入り",
+      "recent": "最近使ったツール",
+      "security": "セキュリティ",
+      "studios": "スタジオ",
+      "utilities": "ユーティリティ",
+      "documents": "ドキュメント",
+      "converters": "コンバーター",
+      "formatters": "フォーマッター",
+      "media": "メディア",
+      "images": "画像",
+      "linksWeb": "リンク/Web",
+      "actions": "アクション",
+      "navigation": "ナビゲーション",
+      "operations": "操作"
+    },
+    "hub": {
+      "chooseMatchingTask": "一致するタスクを選択:",
+      "clearSearch": "検索をクリア",
+      "directTask": "ダイレクトタスク:",
+      "emptyCategoryDesc": "このカテゴリには利用できるツールがありません。",
+      "emptyFavDesc": "ツールの星アイコンをタップすると、ここに保存してすばやくアクセスできます。",
+      "emptyFavTitle": "お気に入りはまだありません",
+      "emptyRecentDesc": "開いたツールがここに表示されます。",
+      "emptyRecentTitle": "最近使ったツールはありません",
+      "emptySearchQueryDesc": "「{{query}}」に一致するツールはありません。別のキーワードを試してください。",
+      "emptySearchTitle": "ツールが見つかりません",
+      "filterToolsAria": "ツールを絞り込む",
+      "heading": "ツール",
+      "matchingOperationsAria": "一致する操作",
+      "removeFavoriteAria": "{{name}}をお気に入りから削除",
+      "searchAria": "ツールと操作を検索",
+      "searchPlaceholder": "ツールを検索",
+      "subheading": "毎日の作業のためのシンプルでプライベートなツール。登録不要。",
+      "toggleFavoriteTitle": "お気に入りを切り替え",
+      "openTool": "ツールを開く →",
+      "addFavoriteAria": "{{name}}をお気に入りに追加",
+      "toolCountWord_one": "個のツール",
+      "toolCountWord_other": "個のツール"
+    },
+    "a11y": {
+      "skipToContent": "コンテンツへ移動",
+      "edgeHintPrefix": "端にカーソルを合わせるか押す:",
+      "edgeHintSuffix": "でツール表示",
+      "dismissHint": "ヒントを閉じる",
+      "goToTool": "{{name}}へ移動"
+    },
+    "toolHeader": {
+      "aboutAria": "このツールについて",
+      "actionsAria": "ツールアクション",
+      "copyLinkAria": "ツールへのリンクをコピー",
+      "linkCopiedAria": "リンクをクリップボードにコピーしました",
+      "savedFavTitle": "お気に入りに保存済み",
+      "saveFavTitle": "ツールをお気に入りに保存",
+      "shareTitle": "ツールを共有"
+    },
+    "aboutCard": {
+      "readMore": "続きを読む",
+      "readMoreAria": "完全なドキュメントとよくある質問を読む"
+    },
+    "details": {
+      "aria": "ツールの仕様と詳細",
+      "title": "詳細",
+      "category": "カテゴリ",
+      "price": "価格",
+      "free": "無料",
+      "platform": "プラットフォーム",
+      "webBrowser": "Webブラウザ",
+      "signUp": "登録",
+      "notRequired": "不要"
+    },
+    "footer": {
+      "animatedIconsBy": "アニメーションアイコン提供:",
+      "by": "制作:",
+      "iconsBy": "アイコン提供:",
+      "privacy": "プライバシー",
+      "terms": "利用規約",
+      "contact": "お問い合わせ",
+      "feedback": "フィードバック"
+    },
+    "sidebar": {
+      "browseAllTools": "すべてのツールを見る",
+      "categoriesHeading": "カテゴリ",
+      "directoryAria": "ツールナビゲーション一覧",
+      "filterPlaceholder": "ツールを検索...",
+      "helpTooltip": "ヘルプとサポート",
+      "mobileMenuAria": "ナビゲーションメニュー",
+      "searchTools": "ツールを検索",
+      "toolsNavAria": "ツールナビゲーション",
+      "viewAll": "すべて表示",
+      "toolsFound_one": "{{count}}件のツールが見つかりました",
+      "toolsFound_other": "{{count}}件のツールが見つかりました"
+    },
+    "settings": {
+      "title": "設定",
+      "closeAria": "設定を閉じる",
+      "done": "完了",
+      "themeLabel": "テーマ",
+      "themeLight": "ライト",
+      "themeDark": "ダーク",
+      "themeSystem": "システム",
+      "reduceMotion": "視差効果を減らす",
+      "reduceTransparency": "透明度を下げる",
+      "smartSuggestions": "Smart next-step suggestions",
+      "suggestionInterests": "Workflow interests",
+      "suggestionSignalsLabel": "Stored signals (on this device)",
+      "suggestionSignalsSummary": "{{completions}} runs · {{transitions}} transitions · {{blocked}} hidden · {{chain}} in session",
+      "clearSuggestionData": "Clear my suggestion data",
+      "suggestionDataCleared": "Cleared"
+    },
+    "navbar": {
+      "exploreMore": "さらに探す",
+      "exploreMoreAria": "他のツールを探す",
+      "exploreToolsTitle": "すべてのツールを探す",
+      "openDrawerAria": "ツールナビゲーションドロワーを開く",
+      "optionsAria": "ツールオプション（共有、テーマ、ホーム）",
+      "shareTool": "ツールを共有"
+    },
+    "exploreDrawer": {
+      "title": "すべてのツールを探す",
+      "closeAria": "エクスプローラードロワーを閉じる",
+      "searchPlaceholder": "名前、カテゴリ、機能でツールを検索...",
+      "currentBadge": "現在",
+      "emptyResults": "「{{query}}」に一致するツールが見つかりません",
+      "viewAllOnHub": "ハブですべてのツールを見る →"
+    },
+    "commandPalette": {
+      "ariaLabel": "コマンドパレット",
+      "placeholder": "ツール、ユーティリティ、アクションを検索...",
+      "searchAria": "ツールとアクションを検索",
+      "emptyResults": "「{{query}}」に一致するツールやアクションが見つかりません",
+      "shortcutNavigate": "移動",
+      "shortcutSelect": "選択",
+      "actionThemeTitle": "テーマを切り替え",
+      "actionThemeDesc": "ライトモードとダークモードを切り替え",
+      "actionSidebarTitle": "サイドバーを切り替え",
+      "actionSidebarDesc": "ツール一覧サイドバーを展開または折りたたむ",
+      "navHubTitle": "ツールハブへ移動",
+      "navHubDesc": "利用可能なすべてのユーティリティとプラグインを見る",
+      "navPortalTitle": "Ackletポータルに戻る",
+      "navPortalDesc": "新しいタブでAckletメインポータルを開く",
+      "resultsCount_one": "{{count}}件の結果",
+      "resultsCount_other": "{{count}}件の結果"
+    },
+    "workspace": {
+      "defaultTitle": "処理するファイル",
+      "configAria": "ツール設定",
+      "filesQueueAria": "ファイルキュー",
+      "addFiles": "ファイルを追加",
+      "addMoreTitle": "バッチにファイルを追加",
+      "clear": "クリア",
+      "clearAllTitle": "すべてのファイルをクリア",
+      "more": "その他",
+      "moreActions": "その他のアクション",
+      "selectAll": "すべて選択",
+      "resetAll": "すべてリセット"
+    },
+    "fileCard": {
+      "clickToRename": "クリックしてファイル名を変更",
+      "failed": "失敗",
+      "options": "オプション",
+      "previewTitle": "{{name}}をプレビュー",
+      "removeFile": "ファイルを削除",
+      "renameFile": "ファイル名を変更",
+      "retry": "再試行",
+      "save": "保存"
+    },
+    "dropzone": {
+      "dropFilesAria": "ファイルをドロップ",
+      "landHere": "ここにドロップ...",
+      "moreUploadOptions": "その他のアップロードオプション",
+      "moreSources": "その他のソース",
+      "fileSourceOptions": "ファイルソースのオプション",
+      "comingSoon": "近日公開",
+      "privacyBadge": "ファイルはブラウザ内で処理されます",
+      "selectFiles": "ファイルを選択",
+      "dropPdfsOverlay": "ここにPDFをドロップ",
+      "popularConversions": "人気の変換",
+      "popularOptionsAria": "人気のオプション",
+      "thisDevice": "このデバイス",
+      "uploadFromDeviceAria": "このデバイスからアップロード",
+      "chooseFromDevice": "このデバイスからファイルを選択",
+      "clipboard": "クリップボード",
+      "importFromClipboard": "クリップボードからインポート",
+      "importClipboardTooltip": "Ackletクリップボードまたはデバイスのクリップボードからインポート",
+      "dropPdfHeading": "ここにPDFをドロップ",
+      "deviceSubtext": "またはデバイスからファイルを選択",
+      "selectPdf": "PDFを選択",
+      "dropPdfAria": "ここにPDFファイルをドロップするかEnterキーで選択"
+    },
+    "cloud": {
+      "dropbox": "Dropbox",
+      "googleDrive": "Google Drive",
+      "microsoftOneDrive": "Microsoft OneDrive",
+      "oneDrive": "OneDrive",
+      "addFromDropboxAria": "Dropboxから追加",
+      "addFromGoogleDriveAria": "Google Driveから追加",
+      "addFromOneDriveAria": "Microsoft OneDriveから追加",
+      "importFromDropbox": "Dropboxからファイルをインポート",
+      "importFromGoogleDrive": "Google Driveからファイルをインポート",
+      "importFromOneDrive": "Microsoft OneDriveからファイルをインポート",
+      "importFromProvider": "{{provider}}からインポート",
+      "saveToProvider": "{{provider}}に保存",
+      "exportDestination": "エクスポート先",
+      "selectFiles": "ファイルを選択",
+      "closePickerAria": "{{provider}}ピッカーを閉じる",
+      "tryAgain": "もう一度試す",
+      "oneDriveSetupTitle": "Microsoft OneDriveの設定が必要です",
+      "oneDriveSetupCopy": "OneDrive連携は分離されており、バックエンドでONEDRIVE_CLIENT_IDとONEDRIVE_CLIENT_SECRETが設定されるまで無効のままになります。",
+      "connectDropboxTitle": "Dropboxを連携",
+      "connectDropboxCopy": "Dropboxアカウントでログインして、ファイルのインポートやエクスポートの直接保存を行います。",
+      "dropboxSetupRequired": "Dropboxの設定が必要です",
+      "connectOneDriveTitle": "Microsoft OneDriveを連携",
+      "connectOneDriveCopy": "最小限のOneDrive権限でMicrosoftアカウントを認可します。",
+      "connectOneDriveBtn": "OneDriveを連携",
+      "connectGoogleTitle": "Google Driveを連携",
+      "connectGoogleCopy": "Googleアカウントを認可してGoogle Pickerを開くかエクスポートを保存します（drive.fileアクセスのみ）。",
+      "connectGoogleBtn": "Googleアカウントを連携",
+      "googleSetupRequired": "Google Driveの設定が必要です",
+      "savedToProvider": "{{provider}}に保存しました",
+      "openInProvider": "{{provider}}で開く",
+      "done": "完了",
+      "chooseAccount": "{{provider}}アカウントを選択",
+      "addAccount": "+ アカウントを追加",
+      "expired": "期限切れ",
+      "reconnectRequired": "再接続が必要です",
+      "reconnect": "再接続",
+      "reconnectDropbox": "Dropboxに再接続",
+      "reconnectOneDrive": "OneDriveに再接続",
+      "reconnectGoogle": "Googleに再接続",
+      "removeAccount": "{{email}}を削除",
+      "importingSelected": "選択したファイルをインポート中...",
+      "openingGooglePicker": "Google Pickerを開いています...",
+      "savingTo": "保存先:",
+      "switchAccount": "アカウントを切り替え",
+      "destinationFolder": "保存先フォルダ",
+      "fileName": "ファイル名",
+      "uploadingFilesNote": "{{count}}個のファイルを{{destination}}へアップロード中",
+      "backParentAria": "親フォルダへ戻る",
+      "folderNavAria": "フォルダナビゲーション",
+      "searchFilesInAria": "{{provider}}内のファイルを検索",
+      "searchPlaceholder": "{{provider}}を検索...",
+      "filesAndFoldersAria": "{{provider}}のファイルとフォルダ",
+      "loadingFiles": "{{provider}}のファイルを読み込み中...",
+      "noFilesMatch": "「{{query}}」に一致するファイルはありません。",
+      "noMatchingFiles": "このフォルダに一致するファイルはありません。",
+      "emptyFolder": "このフォルダは空です。",
+      "folder": "フォルダ",
+      "loadingMore": "さらに読み込み中...",
+      "loadMoreFiles": "さらにファイルを読み込む",
+      "accountStepHint": "アカウントを選択、新規追加、または既存のアクセス権を削除",
+      "selectMultipleFilesPrompt": "インポートするファイルを1つ以上選択",
+      "selectSingleFilePrompt": "インポートするファイルを1つ選択",
+      "destinationLabel": "保存先: {{destination}}",
+      "importing": "インポート中...",
+      "selectCount": "選択 ({{count}})",
+      "select": "選択",
+      "saving": "保存中...",
+      "saveHere": "ここに保存",
+      "myDrive": "マイドライブ",
+      "selectedAccountAnnounce": "{{provider}}アカウント {{email}} を選択しました",
+      "disconnectedAccountAnnounce": "{{provider}}アカウントの連携を解除しました",
+      "connectedAnnounce": "{{provider}}に接続しました",
+      "filesSelectedPlural_one": "{{count}}個のファイルを選択中",
+      "filesSelectedPlural_other": "{{count}}個のファイルを選択中"
+    },
+    "clipboardPicker": {
+      "subtitle": "オンラインクリップボードまたはデバイスから一致するファイルを選択",
+      "closeAria": "クリップボードピッカーを閉じる",
+      "sourcesAria": "クリップボードのソース",
+      "onlineTab": "オンラインクリップボード",
+      "recentTab": "最近使用",
+      "deviceTab": "デバイスのクリップボード",
+      "codePlaceholder": "クリップボードIDを入力 (例: 7gkrr)",
+      "opening": "開いています...",
+      "pinRequiredPrefix": "クリップボード",
+      "pinRequiredSuffix": "PINが必要です:",
+      "enterPinPlaceholder": "PINを入力",
+      "unlock": "ロック解除",
+      "loadingFiles": "クリップボードファイルを読み込み中...",
+      "useCode": "#{{code}}を使用",
+      "refresh": "更新",
+      "noMatchingFilesTitle": "#{{code}}に一致するファイルがありません",
+      "noMatchingFilesDesc": "オンラインクリップボードで対応ファイルをアップロードするか、上で別のIDを開いてください。",
+      "enterCodeTitle": "ファイルをインポートするオンラインクリップボードIDを入力してください",
+      "enterCodeDesc": "利用可能な場合、アクティブなクリップボードのファイルは自動的に読み込まれます。",
+      "noRecentTitle": "最近のクリップボードが見つかりません",
+      "noRecentDesc": "オンラインクリップボードを開くか作成するか、最初のタブでコードを入力してください。",
+      "deviceBannerTitle": "デバイスOSのクリップボード",
+      "deviceBannerDesc": "デバイスで現在コピーされている項目を同期します。",
+      "syncing": "同期中...",
+      "sync": "同期",
+      "noDeviceItemsTitle": "デバイスのクリップボードに一致する項目がありません",
+      "noDeviceItemsDesc": "デバイスで対応するファイルや画像をコピーしてから「同期」をクリックしてください。",
+      "notFound": "「{{query}}」のクリップボードが見つかりません。",
+      "searchFailed": "クリップボードを検索できませんでした。",
+      "loadFailed": "クリップボードを読み込めませんでした。",
+      "downloadFailed": "クリップボードファイルのダウンロードに失敗しました。",
+      "importCount": "インポート ({{count}})",
+      "selectedCount": "{{count}}件選択中",
+      "selectItemPrompt": "インポートする項目を選択",
+      "selectFilesPrompt": "インポートするファイルを選択",
+      "itemsPlural_one": "{{count}}件",
+      "itemsPlural_other": "{{count}}件"
+    }
+  },
+  "aboutPanel": {
+    "overview": "概要",
+    "keyFeatures": "主な機能",
+    "howToUse": "使い方",
+    "howItWorks": "仕組み",
+    "howToSubtitle": "以下の手順ですぐに使い始められます。",
+    "faqHeading": "よくある質問",
+    "relatedTools": "関連ツール",
+    "relatedSubtitle": "この作業と相性の良いツールをご覧ください。",
+    "aboutTool": "{{name}} について"
+  },
+  "tempEmail": {
+    "seo": {
+      "title": "一時メール生成・使い捨て受信トレイ | Acklet",
+      "description": "無料の使い捨て一時メールアドレスを即座に発行。リアルタイム受信、OTP認証コードの自動抽出、スパム防止に対応。"
+    },
+    "header": {
+      "regionAria": "一時メールアドレス管理",
+      "yourAddress": "使い捨てメールアドレス:",
+      "expiresIn": "残り {{duration}}",
+      "expired": "有効期限切れ",
+      "extend": "延長",
+      "extendTitle": "受信トレイの有効期限を24時間延長",
+      "new": "新規",
+      "newTitle": "新しい一時アドレスを生成",
+      "generating": "一時アドレスを生成中...",
+      "noActiveAddress": "有効なアドレスがありません",
+      "copy": "コピー",
+      "copied": "コピー完了！",
+      "copyTitle": "クリックしてアドレスをコピー",
+      "activeInboxes": "利用中の受信トレイ ({{count}}/5)",
+      "activeBadge": "使用中",
+      "inboxDefaultLabel": "受信トレイ {{index}}",
+      "newRandom": "ランダム作成",
+      "customAddress": "カスタム作成",
+      "wipeAll": "すべて消去（プライバシーリセット）",
+      "refresh": "更新",
+      "refreshTitle": "新着メールを確認",
+      "custom": "カスタム",
+      "customTitle": "好きなユーザー名で作成",
+      "qrCode": "QRコード",
+      "qrTitle": "スマホで開くためのQRコードを表示",
+      "delete": "削除",
+      "deleteTitle": "この受信トレイとメールを完全削除",
+      "deleteThisInbox": "この受信トレイを削除",
+      "muteSound": "通知音をミュート",
+      "enableSound": "通知音をオン",
+      "disableAlerts": "ブラウザ通知オン（クリックでオフ）",
+      "enableAlerts": "新着メールのブラウザ通知をオン",
+      "unitHoursShort": "時間",
+      "unitMinsShort": "分",
+      "unitMinLong": "分",
+      "durationDefault": "24時間"
+    },
+    "inbox": {
+      "regionAria": "受信メール一覧",
+      "searchPlaceholder": "送信元、件名、コードで検索...",
+      "searchAria": "受信メッセージを検索",
+      "clearSearch": "検索をクリア",
+      "intervalTitle": "自動更新間隔",
+      "intervalAria": "自動更新頻度を設定",
+      "refresh5": "5秒ごとに更新",
+      "refresh10": "10秒ごとに更新",
+      "refresh15": "15秒ごとに更新",
+      "refresh30": "30秒ごとに更新",
+      "refreshManual": "手動更新",
+      "all": "すべて",
+      "unread": "未読",
+      "withOtp": "OTPあり",
+      "hasLink": "リンクあり",
+      "attachments": "添付あり",
+      "noMatchesTitle": "一致するメールがありません",
+      "noMatchesDesc": "検索語を消去するかフィルターを切り替えてください。",
+      "emptyHeading": "メールの到着を待っています",
+      "emptySubtext": "上の一時メールアドレスをご利用ください。受信メッセージやOTPコードが自動で表示されます。",
+      "noSubject": "(件名なし)",
+      "noPreview": "プレビューなし",
+      "unreadTooltip": "未読メール",
+      "copyCode": "コードをコピー",
+      "copied": "コピー済み",
+      "deleteMessage": "このメッセージを削除",
+      "justNow": "たった今",
+      "emailRowAria": "{{sender}} からのメール、件名: {{subject}}"
+    },
+    "viewer": {
+      "regionAria": "メール本文",
+      "backToInbox": "受信トレイに戻る",
+      "copyText": "テキストコピー",
+      "copied": "コピー済み",
+      "export": "保存",
+      "exportTitle": "生メールファイルをダウンロード (.eml)",
+      "delete": "削除",
+      "deleteTitle": "このメッセージを削除",
+      "verificationCode": "確認コード:",
+      "copyCode": "コードをコピー",
+      "to": "宛先:",
+      "me": "自分",
+      "iframeTitle": "メール本文",
+      "attachmentsPlural_one": "{{count}} 件の添付ファイル",
+      "attachmentsPlural_other": "{{count}} 件の添付ファイル"
+    },
+    "customModal": {
+      "title": "カスタムアドレスを作成",
+      "subtitle": "利用可能なドメインで任意のユーザー名を選択",
+      "usernameLabel": "ユーザー名",
+      "placeholder": "例: testing.app",
+      "fullAddress": "アドレス:",
+      "takenTitle": "このアドレスは使用されています",
+      "takenDescPrefix": "は既に使用中です。別の名前または候補を選択してください:",
+      "disclaimer": "使い捨てアドレスは公開されており自動的に失効します。銀行や重要なアカウントには絶対に使用しないでください。",
+      "cancel": "キャンセル",
+      "creating": "作成中...",
+      "createInbox": "作成する",
+      "closeModal": "閉じる",
+      "invalidLength": "ユーザー名は3〜32文字で入力してください。",
+      "invalidChars": "英数字・ドット(.)・ハイフン(-)・アンダースコア(_)のみ使用できます。",
+      "unavailable": "このアドレスは作成できませんでした。別をお試しください。"
+    },
+    "qrModal": {
+      "title": "他の端末でスキャン",
+      "subtitle": "スマホのカメラで読み取りアドレスを転送します",
+      "generating": "QR生成中...",
+      "instructions": "スキャンするとスマホですぐにこのアドレスを利用できます。",
+      "copy": "コピー",
+      "copied": "コピー済み",
+      "done": "完了",
+      "altText": "一時メール用QRコード"
+    },
+    "linkModal": {
+      "title": "リンク先インスペクター",
+      "suspiciousTitle": "リンク先の不一致の可能性",
+      "suspiciousDesc": "表示テキスト ({{visibleText}}) と実際の移動先ドメイン ({{displayHost}}) が異なります。ご注意ください。",
+      "targetDomain": "移動先ドメイン:",
+      "fullUrl": "移動先URL:",
+      "privacyNote": "フィッシング対策のため、ページを離れる前にリンク先を確認しています。",
+      "cancel": "キャンセル",
+      "copyLink": "リンクをコピー",
+      "copied": "コピー済み",
+      "openLink": "リンクを開く"
+    },
+    "wipeModal": {
+      "title": "すべてのデータを消去しますか？",
+      "statement": "ブラウザ上のすべての一時受信トレイ、メール、認証情報、設定が直ちに削除されます。",
+      "warning": "この操作は元に戻せません。",
+      "keepData": "保持する",
+      "wipeEverything": "すべて消去"
+    },
+    "messages": {
+      "toastAlertsUnsupported": "このブラウザは通知機能に対応していません。",
+      "toastAlertsEnabled": "ブラウザ通知をオンにしました！",
+      "toastAlertsMuted": "ブラウザ通知をオフにしました",
+      "toastAlertsBlocked": "ブラウザ設定で通知がブロックされています。",
+      "toastAlertsDenied": "通知が許可されませんでした。",
+      "toastAlertsError": "通知許可のリクエストに失敗しました。",
+      "toastSoundEnabled": "通知音をオンにしました",
+      "toastSoundMuted": "通知音をオフにしました",
+      "toastGenerated": "生成しました: {{address}}",
+      "toastCustomReady": "カスタム受信トレイ準備完了: {{address}}",
+      "toastExtended": "有効期限を24時間延長しました",
+      "toastWiped": "すべての一時アドレスとデータを消去しました",
+      "toastInboxRemoved": "受信トレイを削除しました",
+      "toastInboxDeleted": "受信トレイを削除しました",
+      "toastUpToDate": "最新状態です",
+      "toastMsgDeleted": "メッセージを削除しました",
+      "errGenerate": "一時メールの作成に失敗しました",
+      "errDeleteInbox": "受信トレイの削除に失敗しました",
+      "errRefresh": "更新に失敗しました",
+      "errLoadMsg": "メール内容を読み込めませんでした",
+      "errDeleteMsg": "削除に失敗しました",
+      "providerSlow": "メールサーバーの応答が遅延しています。",
+      "providerRateLimited": "制限回避のため少し待機しています。",
+      "providerUnavailable": "メールサーバーに一時的に接続できません。",
+      "errGetDomains": "利用可能なドメインの取得に失敗しました",
+      "errCreateAccount": "メールアカウントの作成に失敗しました",
+      "errAuth": "メールアカウントの認証に失敗しました",
+      "errAuthRetries": "リトライ後も認証に失敗しました",
+      "errSessionInvalid": "アカウントセッションが期限切れまたは無効です",
+      "errCheckMessages": "受信トレイの確認に失敗しました",
+      "errFetchAttachment": "添付ファイルの取得に失敗しました",
+      "errDeleteAccount": "サーバー上のアカウント削除に失敗しました",
+      "errRateLimit": "リクエスト制限に達しました（最大30件/分）。少しの間更新を一時停止します。",
+      "errAuthInvalid": "認証失敗: 認証情報が無効かアカウントが保留中です。",
+      "errSessionExpired": "アカウントセッションが切れました。新しい一時メールアドレスを生成してください。",
+      "errNotFound": "要求されたリソースまたはメッセージが見つかりません。",
+      "errAddressInUse": "このメールアドレスは既に使用されています。別のユーザー名を選択してください。",
+      "errInvalidAddress": "メールアドレスまたはドメインが無効です。"
+    },
+    "manifest": {
+      "name": "一時メール",
+      "about": "一時メールはMail.tm APIを利用した匿名・使い捨て受信トレイサービスです。本アドレスを明かさずに認証メールやOTPを受け取れます。\n\nすべてのデータは自動で期限切れになります。",
+      "description": "登録不要の一時メールアドレスを作成し、リアルタイム受信とOTPワンクリックコピーを利用できます。",
+      "features": [
+        "ページを開くだけで即座に発行",
+        "設定可能な自動更新（5秒/10秒/15秒/30秒/手動）",
+        "OTP認証コードを自動検出しワンクリックコピー",
+        "偽装リンクを検知するインスペクター",
+        "トラッキング保護付きサンドボックスHTML表示",
+        "最大5つまでの同時アドレス管理とQR共有"
+      ],
+      "howTo": [
+        "生成された一時アドレスをワンクリックでコピーします。",
+        "サイト登録やテスト入力に使用します。",
+        "数秒待って受信メールが表示されるのを確認します。",
+        "メールを開くか強調表示されたOTPコードをコピーします。",
+        "終了後は別のアドレスへ切り替えるか削除してください。"
+      ],
+      "faqs": [
+        {
+          "id": "faq-what-is-temp-email",
+          "question": "一時メールアドレスとは何ですか？",
+          "answer": "本メールアドレスを隠して受信専用として使える使い捨てアドレスで、迷惑メール対策に有効です。"
+        },
+        {
+          "id": "faq-how-long-active",
+          "question": "どのくらいの期間使えますか？",
+          "answer": "セッション中に利用でき、期限前に自動延長や自動更新が行われます。"
+        },
+        {
+          "id": "faq-can-i-send-email",
+          "question": "メールを送信できますか？",
+          "answer": "いいえ。スパム防止のため受信専用となっています。"
+        },
+        {
+          "id": "faq-otp-detection",
+          "question": "OTP抽出機能はどのように動きますか？",
+          "answer": "件名・本文から確認コードを解析し、すぐコピーできるよう表示します。"
+        },
+        {
+          "id": "faq-privacy-security",
+          "question": "安全性とプライバシーは保護されますか？",
+          "answer": "はい。アカウント登録不要でトラッキング画像もブロックします。"
+        },
+        {
+          "id": "faq-multiple-inboxes",
+          "question": "複数のアドレスを同時に管理できますか？",
+          "answer": "はい、最大5つまで同時に利用できます。"
+        }
+      ]
+    }
+  },
+  "clipboard": {
+    "actions": {
+      "cancel": "キャンセル",
+      "clear": "クリア",
+      "close": "閉じる",
+      "confirm": "確認"
+    },
+    "aria": {
+      "categoryFilter": "カテゴリサブフィルター",
+      "editorActions": "エディタアクション",
+      "filesLibrary": "共有ファイルライブラリ",
+      "formattingTools": "書式設定ツール",
+      "sections": "クリップボードセクション",
+      "selectionActions": "選択アクション",
+      "sharedIdentity": "共有クリップボードID",
+      "textEditor": "テキスト＆リンクエディタ",
+      "viewLayout": "表示レイアウト"
+    },
+    "cloud": {
+      "addFilesTitle": "{{provider}}からクリップボードへファイルを追加",
+      "readFileError": "{{provider}}用のクリップボードファイルを読み取れません。",
+      "saveFileTitle": "クリップボードファイルを{{provider}}に保存",
+      "saveToDropbox": "Dropboxに保存",
+      "saveToGoogleDrive": "Google Driveに保存"
+    },
+    "copy": {
+      "header": {
+        "title": "あなたのクリップボード",
+        "subtitle": "このコードを共有するか、別のデバイスでQRをスキャンしてください。"
+      },
+      "identity": {
+        "codeLabel": "このクリップボードへのリンク",
+        "copyCode": "コピー",
+        "copyLink": "リンクをコピー",
+        "copied": "コピー済み",
+        "newClipboard": "新しいクリップボード",
+        "confirmNew": "新しいクリップボードを開始しますか？未保存の編集内容は失われます。",
+        "statusLive": "ライブ",
+        "statusReconnecting": "再接続中...",
+        "privateChip": "プライベート",
+        "qrTitle": "このQRコードをスキャン",
+        "qrButton": "QR",
+        "qrScanHint": "カメラまたは別のデバイスでスキャンしてこのクリップボードをすぐに開けます。",
+        "joinPlaceholder": "コードをお持ちですか？",
+        "joinButton": "開く",
+        "openAnother": "別を開く",
+        "errorInvalidCode": "このコードは存在しません。",
+        "errorExpiredCode": "このクリップボードは期限切れです。",
+        "errorTooLarge": "ファイルが200 MBの上限を超えています。",
+        "startNewPrompt": "新しいクリップボードとして作成しますか？",
+        "settings": "設定",
+        "history": "履歴"
+      },
+      "tabs": {
+        "allChip": "すべて",
+        "text": "テキスト＆リンク",
+        "files": "ファイル＆画像",
+        "imagesChip": "画像",
+        "filesChip": "ファイル"
+      },
+      "textTab": {
+        "placeholder": "何でも貼り付けたり入力したりできます。このクリップボード上の全員に表示されます。",
+        "copy": "コピー",
+        "paste": "貼り付け",
+        "refresh": "更新",
+        "save": "保存",
+        "saving": "保存中...",
+        "saveFailed": "保存に失敗しました",
+        "retry": "再試行",
+        "clear": "クリア",
+        "allSaved": "すべての変更を保存済み",
+        "unsaved": "未保存の変更があります",
+        "savedJustNow": "たった今保存されました",
+        "remoteUpdateBanner": "別のデバイスで更新されました。",
+        "refreshToSee": "更新して表示",
+        "draftRecoveryBanner": "前回のセッションから未保存のローカル下書きが見つかりました。",
+        "restoreDraft": "下書きを復元",
+        "discardDraft": "下書きを破棄",
+        "conflictTitle": "競合を検出: 別のセッションから新しいバージョンが保存されました。",
+        "keepMine": "自分のものを保持",
+        "acceptServer": "新しいものを適用",
+        "compareConflict": "バージョンを比較",
+        "viewRevisions": "バージョン履歴",
+        "limitHint": "容量 500 MB",
+        "openLink": "リンクを開く",
+        "openLinks": "リンクを開く",
+        "detectedLinksTitle": "検出されたリンク",
+        "refreshFailed": "サーバーからクリップボードを更新できませんでした。",
+        "confirmRefreshDiscard": "未保存の変更があります。サーバーから更新すると破棄されます。続行しますか？",
+        "duplicateFileSkipped": "同じ内容のファイルが既にこのクリップボードに存在します。",
+        "toastCopied": "コピー済み",
+        "toastClearedUndo": "消去しました。元に戻す",
+        "toastSaved": "保存しました",
+        "toastSaveFailed": "保存に失敗しました。再試行してください。",
+        "toastDraftRestored": "ローカルの下書きを復元しました。",
+        "toastDraftDiscarded": "ローカルの下書きを破棄しました。",
+        "toastConflictDetected": "競合を検出: 別の場所で新しいバージョンが保存されました。",
+        "savedRelative": "{{time}}に保存",
+        "toastVersionRestored": "バージョン #{{num}} を復元しました。"
+      },
+      "filesTab": {
+        "filterButton": "フィルター",
+        "filterActiveDot": "フィルター有効",
+        "viewGrid": "グリッド表示",
+        "viewList": "リスト表示",
+        "searchPlaceholder": "ファイルを検索",
+        "addButton": "追加",
+        "addFromDevice": "お使いのデバイスから",
+        "addFolder": "フォルダをアップロード",
+        "addPasteClipboard": "クリップボードからアップロード",
+        "sortButton": "並び替え",
+        "sortNewest": "新しい順",
+        "sortOldest": "古い順",
+        "sortNameAZ": "名前 A-Z",
+        "sortLargest": "サイズが大きい順",
+        "dropOverlay": "何でも追加",
+        "dropOverlayTitle": "何でも追加",
+        "dropOverlaySubtitle": "ファイル、フォルダ、またはテキストをドロップして始めましょう。",
+        "emptyTitle": "何でも追加",
+        "emptySubtitle": "ファイル、フォルダ、またはテキストをドロップして始めましょう。",
+        "emptyAddButton": "ファイルを参照",
+        "noMatchesTitle": "一致なし",
+        "noMatchesSubtitle": "別の検索語を試すか、フィルターを解除してください。",
+        "clearFilters": "フィルターを解除",
+        "filterSections": {
+          "fileType": "ファイルの種類",
+          "addedBy": "追加方法"
+        },
+        "filterCategories": {
+          "images": "画像",
+          "documents": "ドキュメント",
+          "spreadsheets": "スプレッドシート",
+          "presentations": "プレゼンテーション",
+          "pdfs": "PDF",
+          "videos": "動画",
+          "audio": "音声",
+          "archives": "アーカイブ",
+          "code": "コードとテキスト",
+          "other": "その他"
+        },
+        "filterSources": {
+          "uploaded": "アップロード済み",
+          "pasted": "貼り付け済み"
+        },
+        "selectionBar": {
+          "primaryDownload": "ダウンロード",
+          "delete": "削除",
+          "selectAll": "すべて選択",
+          "copyLink": "リンクをコピー",
+          "clearSelection": "選択解除",
+          "selectedCount": "{{count}}件選択中"
+        },
+        "toastDeletedUndo": "削除しました。元に戻す",
+        "lightbox": {
+          "download": "ダウンロード",
+          "prev": "前へ",
+          "next": "次へ",
+          "close": "閉じる"
+        },
+        "detailsSheet": {
+          "title": "ファイルの詳細",
+          "download": "ダウンロード",
+          "close": "閉じる",
+          "nameLabel": "名前",
+          "sizeLabel": "サイズ",
+          "typeLabel": "種類",
+          "addedLabel": "追加日時"
+        }
+      },
+      "settingsModal": {
+        "title": "クリップボード設定",
+        "privateModeTitle": "プライベートモード",
+        "privateModeDesc": "デバイスの履歴にクリップボードを保存しません。",
+        "e2eeTitle": "エンドツーエンド暗号化",
+        "e2eeDesc": "送信前にブラウザ内でAES-GCMを使ってテキストやファイルを暗号化します。",
+        "done": "完了"
+      },
+      "historyDrawer": {
+        "title": "履歴とリビジョン",
+        "tabRecent": "最近のクリップボード",
+        "tabVersions": "バージョン履歴",
+        "empty": "このデバイスに最近のクリップボードはありません。",
+        "versionsEmpty": "このクリップボードの保存済みリビジョンはまだありません。",
+        "restore": "復元",
+        "clearAll": "履歴をクリア",
+        "close": "閉じる"
+      }
+    },
+    "device": {
+      "allUnsupported": "検出されたクリップボードデータは対応形式ではないか上限を超えています。",
+      "binaryUnsupported": "バイナリファイルはブラウザのクリップボードに直接置けません。「デバイスにダウンロード」または別のAckletクリップボードへの送信をご利用ください。",
+      "copiedTextBytes": "コピーしたテキスト ({{bytes}} バイト)",
+      "dataLabel": "クリップボードデータ ({{mime}})",
+      "duplicateFile": "同じ名前とサイズのファイルが既に存在します。",
+      "duplicateText": "同一のテキストが既にこのクリップボードに存在します。",
+      "empty": "システムクリップボードは現在空です。テキスト、リンク、または画像をコピーして「再読み込み」をクリックしてください。",
+      "exceedsFileLimit": "単一ファイル上限の200 MBを超えています。",
+      "imageCopied": "「{{name}}」をデバイスのクリップボードにコピーしました。",
+      "imageFormat": "{{ext}} 画像",
+      "imageLoadFailed": "クリップボードコピー用に画像データを読み込めませんでした。",
+      "insecureContext": "ブラウザのクリップボードアクセスにはHTTPSまたはlocalhostが必要です。",
+      "insecureRead": "クリップボードの読み取りにはHTTPSまたはlocalhostが必要です。",
+      "insecureWrite": "デバイスのクリップボードへの書き込みにはHTTPSまたはlocalhostが必要です。",
+      "permissionDenied": "クリップボード権限が拒否されました。ブラウザのアドレスバーで許可するか、Ctrl+V / Cmd+V で直接貼り付けてください。",
+      "plainText": "プレーンテキスト",
+      "readError": "システムクリップボードを読み取れませんでした。「クリップボードを読み取る」を再度クリックするか Ctrl+V / Cmd+V で貼り付けてください。",
+      "textCopied": "テキストをデバイスのクリップボードにコピーしました。",
+      "textEmpty": "選択されたテキスト項目は空です。",
+      "textExceedsLimit": "テキストがクリップボードのテキスト上限 50 MB を超えています。",
+      "unsupportedBrowser": "このブラウザではクリップボードの直接読み取りに対応していません。Ctrl+V / Cmd+V で直接貼り付けることは可能です。",
+      "unsupportedFormat": "形式「{{mime}}」はオンラインクリップボードでサポートされていません。",
+      "unsupportedImage": "画像形式「{{mime}}」はサポートされていません。",
+      "unsupportedOnly": "システムクリップボードにブラウザがここで安全に公開できない形式が含まれています。",
+      "urlLink": "URLリンク",
+      "writeImageBlocked": "ブラウザがこの画像のクリップボードへの書き込みをブロックしました。デバイスへのダウンロードをお試しください。",
+      "writeImageUnsupported": "このブラウザはクリップボードへの画像直接書き込みに対応していません。代わりに画像をダウンロードしてください。",
+      "writeTextDenied": "デバイスのクリップボードへのテキスト書き込み権限が拒否されました。",
+      "writeTextUnsupported": "ブラウザがクリップボードへのテキスト書き込みに対応していません。",
+      "foundSupportedPlural_one": "デバイスのクリップボードに現在{{count}}件の対応項目が見つかりました。",
+      "foundSupportedPlural_other": "デバイスのクリップボードに現在{{count}}件の対応項目が見つかりました。"
+    },
+    "dialogs": {
+      "cancel": "キャンセル",
+      "createNew": "新しいクリップボードを作成",
+      "discardChanges": "変更を破棄",
+      "discardMsg": "未保存の変更を破棄してもよろしいですか？テキストは最後に保存されたバージョンに戻ります。",
+      "discardRefresh": "破棄して更新",
+      "discardRestore": "破棄して復元",
+      "discardTitle": "変更を破棄",
+      "enterIdMsg": "続行するクリップボードIDを入力してください:",
+      "enterIdPlaceholder": "例: 29ypw または my-code",
+      "enterIdTitle": "クリップボードIDを入力",
+      "haveId": "クリップボードIDを持っている",
+      "inputPlaceholder": "クリップボードIDを入力...",
+      "insert": "挿入",
+      "insertLinkMsg": "ハイパーリンクのURLを入力:",
+      "insertLinkTitle": "リンクを挿入",
+      "keepEditing": "編集を続ける",
+      "newClipboardConfirm": "新しいクリップボード",
+      "newClipboardUnsavedMsg": "クリップボードテキストに未保存の変更があります。新しいクリップボードを開始する前に保存しますか、それとも破棄しますか？",
+      "noClipboardMsg": "現在クリップボードが割り当てられていません。新しいクリップボードで続行しますか、それとも既存のクリップボードIDを使用しますか？",
+      "noClipboardTitle": "クリップボード未割り当て",
+      "openClipboardUnsavedMsg": "クリップボードテキストに未保存の変更があります。クリップボード「{{code}}」を開く前に保存しますか、それとも破棄しますか？",
+      "openContinue": "開いて続行",
+      "refreshUnsavedMsg": "未保存の編集があります。サーバーから更新すると上書きされます。先に保存しますか、それとも破棄して更新しますか？",
+      "restoreRevisionMsg": "未保存の編集があります。バージョン #{{num}} を復元すると破棄されます。現在のテキストを先に保存しますか、それとも破棄して復元しますか？",
+      "saveContinue": "保存して続行",
+      "saveFirst": "現在の内容を先に保存",
+      "saveOpen": "保存して開く",
+      "saveRefresh": "保存して更新",
+      "startNewMsg": "新しいクリップボードセッションを開始してもよろしいですか？",
+      "startNewTitle": "新しいクリップボードを開始",
+      "unsavedTitle": "未保存の変更"
+    },
+    "editor": {
+      "blockquote": "引用",
+      "bold": "太字",
+      "boldTooltip": "太字 (Ctrl+B / Cmd+B)",
+      "bulletList": "箇条書きリスト",
+      "charsCount": "{{count}}文字",
+      "clearFormat": "書式をクリア",
+      "codeBlock": "コードブロック",
+      "colors": {
+        "amber": "アンバー",
+        "blue": "ブルー",
+        "emerald": "エメラルド",
+        "pink": "ピンク",
+        "purple": "パープル",
+        "red": "レッド",
+        "slate": "スレート",
+        "teal": "ティール"
+      },
+      "divider": "区切り線",
+      "heading1": "見出し 1",
+      "heading2": "見出し 2",
+      "heading3": "見出し 3",
+      "highlight": "ハイライト",
+      "highlights": {
+        "blue": "青ハイライト",
+        "gray": "グレーハイライト",
+        "green": "緑ハイライト",
+        "orange": "オレンジハイライト",
+        "pink": "ピンクハイライト",
+        "yellow": "黄色ハイライト"
+      },
+      "hyperlink": "ハイパーリンク",
+      "inlineCode": "インラインコード",
+      "italic": "斜体",
+      "italicTooltip": "斜体 (Ctrl+I / Cmd+I)",
+      "listsBlocks": "リストとブロック",
+      "moreOptions": "その他の書式オプション",
+      "numberedList": "番号付きリスト",
+      "strikethrough": "取り消し線",
+      "textColor": "テキストの色",
+      "textColorTooltip": "テキストの色とハイライト",
+      "typographyStyle": "タイポグラフィ＆スタイル",
+      "underline": "下線",
+      "underlineTooltip": "下線 (Ctrl+U / Cmd+U)",
+      "wordsCount": "{{count}}語"
+    },
+    "errors": {
+      "accessRestricted": "このクリップボードへのアクセスが制限されているかPINが必要です。",
+      "codeEmptyConfirm": "コード「{{code}}」は空です。続行するにはもう一度「開く」を押すか、既存のコードを入力してください。",
+      "codeNotExistConfirm": "コード「{{code}}」は存在しません。作成するにはもう一度「開く」を押すか、既存のコードを入力してください。",
+      "combinedTextTooLarge": "結合後のテキストが50 MBの上限を超えています。",
+      "creatingArchive": "アーカイブの作成エラー",
+      "enterCode": "続行するにはクリップボードコードを入力してください",
+      "fetchItemHttp": "「{{name}}」を取得できませんでした (HTTP {{status}})。",
+      "joinIdRange": "IDは3〜24文字の英数字またはハイフンである必要があります",
+      "noFilePayload": "クリップボード項目に転送可能なファイルデータがありません。",
+      "noPayload": "転送可能なデータが返されませんでした。",
+      "saveImportedTextFailed": "インポートしたテキストをクリップボードに保存できませんでした。",
+      "uploadAssemblyFailed": "最終結合に失敗しました。再開するには「再試行」をクリックしてください。",
+      "uploadInitFailed": "アップロードを開始できませんでした。再開するには「再試行」をクリックしてください。",
+      "uploadInterrupted": "アップロードが中断されました。続行するには「再開」をクリックしてください。"
+    },
+    "filesTab": {
+      "activeTag": "アクティブ",
+      "addFilesTooltip": "ファイルを追加",
+      "addFromDropbox": "Dropboxから追加",
+      "addFromGoogleDrive": "Google Driveから追加",
+      "addFromOneDrive": "OneDriveから追加",
+      "cardView": "カード項目表示",
+      "clearSearchAria": "検索をクリア",
+      "exportItems": "クリップボード項目をエクスポート",
+      "fallbackFileName": "ファイル",
+      "fallbackImageAlt": "画像",
+      "filterEllipsis": "ファイルを絞り込み...",
+      "filterFilesTooltip": "ファイルを絞り込み",
+      "filterSortHeading": "絞り込みと並び替え",
+      "importFromAnother": "別のクリップボードからインポート",
+      "lightbox": {
+        "nextImage": "次の画像",
+        "prevImage": "前の画像"
+      },
+      "selectionBar": {
+        "export": "エクスポート",
+        "exportTooltip": "選択した項目をデバイスまたは別のクリップボードへエクスポート"
+      },
+      "selectItemTooltip": "項目を選択",
+      "sortEllipsis": "ファイルを並び替え...",
+      "sortOptionsTooltip": "並び替えオプション",
+      "viewFilterOptionsTooltip": "表示と絞り込みオプション",
+      "viewHeading": "表示"
+    },
+    "historyDrawer": {
+      "charsShort": "{{count}}文字",
+      "currentVersion": "現在のバージョン",
+      "linesShort": "{{count}}行",
+      "loadingVersions": "バージョン履歴を読み込み中...",
+      "removeTooltip": "履歴から削除",
+      "restoreTooltip": "この保存済みバージョンを復元"
+    },
+    "identity": {
+      "clearJoinAria": "入力をクリア",
+      "clickToCopyId": "クリックしてIDをコピー",
+      "clipboardIdAria": "クリップボードID: {{id}}",
+      "copyId": "IDをコピー",
+      "editIdAria": "クリップボードIDを編集",
+      "editIdTooltip": "クリップボードIDを編集（カスタマイズ）",
+      "editPlaceholder": "例: project-x",
+      "generating": "生成中",
+      "importExportAria": "クリップボードのインポートとエクスポート",
+      "importExportTooltip": "クリップボード インポート＆エクスポート",
+      "joinAria": "参加するクリップボードコードを入力",
+      "mobileIdLabel": "ID:",
+      "newClipboardTooltip": "新しいクリップボードセッションを開始",
+      "openAnotherTooltip": "別のクリップボードを開く",
+      "openClipboardTooltip": "クリップボードを開く",
+      "privateTooltip": "プライベートモード有効: デバイス履歴に保存されません",
+      "qrAlt": "QRコード",
+      "qrModalAlt": "クリップボードQRコード",
+      "qrThumbnailAria": "QRコードをスキャン",
+      "qrThumbnailTitle": "スマホカメラでこのQRコードをスキャン",
+      "recentTooltip": "最近のクリップボード",
+      "saveCustomId": "カスタムIDを保存",
+      "showQrAria": "QRコードを表示"
+    },
+    "manager": {
+      "activeCodeTooltip": "有効なクリップボードコード",
+      "badgeBlocked": "ブロック済み",
+      "badgeDuplicate": "重複",
+      "badgeUnsupported": "非対応",
+      "binaryExportNote": "バイナリファイルはOSクリップボードに直接置けません。ダウンロードまたは別クリップボードへの送信を使用してください。",
+      "checkBtn": "確認",
+      "checkClipboardFailed": "クリップボード「{{code}}」の確認に失敗しました。",
+      "checkingBtn": "確認中...",
+      "closeAria": "クリップボードマネージャーを閉じる",
+      "confirmOverwriteText": "既存のクリップボードテキストを上書きすることを確認しました",
+      "confirmReplaceBeforeImport": "インポート前に既存のクリップボードテキストの置換を確認してください。",
+      "confirmReplaceBeforeImportReplace": "「置換」でインポートする前に既存テキストの上書きを確認してください。",
+      "confirmReplaceDestText": "送信先クリップボード内の既存テキストを置換することを確認してください。",
+      "confirmReplaceShort": "既存テキストの置換を確認",
+      "confirmReplaceTargetText": "送信先クリップボードの既存テキスト置換を確認",
+      "conflictFilesLabel": "ファイル:",
+      "conflictHandlingLabel": "競合時の処理:",
+      "conflictNeverOverwrite": "競合時の処理（サイレント上書きなし）:",
+      "conflictTextLabel": "テキスト:",
+      "copiedToDeviceTitle": "デバイスクリップボードにコピーしました",
+      "copyToDeviceClipboardBtn": "デバイスのクリップボードにコピー",
+      "createNewClipboardTab": "新しいクリップボードを作成",
+      "decryptedPackaged": "復号・パッケージ化済み",
+      "decryptImportFailed": "暗号化テキストの復号またはインポートに失敗しました。",
+      "decryptNamedFailed": "「{{name}}」の復号に失敗しました。",
+      "destClipboardIdPlaceholder": "送信先クリップボードID...",
+      "destDeviceClipboardDesc": "テキストメモ1件またはPNG変換画像1件を直接コピー",
+      "destDeviceClipboardTitle": "デバイスのクリップボード",
+      "destDeviceDownloadDesc": "単一ファイルまたはZIPアーカイブをダウンロード",
+      "destDeviceDownloadTitle": "デバイスにダウンロード",
+      "destPinPlaceholder": "送信先PIN",
+      "destRemoteDesc": "別のAckletクリップボードへ安全に送信",
+      "destRemoteTitle": "別のクリップボード",
+      "detectedContentCount": "検出されたコンテンツ ({{count}})",
+      "deviceClipboardSingleOnly": "デバイスのクリップボードは一度に1項目のみ受け付けます。単一のテキストメモか画像を選ぶか、ZIPアーカイブ用に「デバイスにダウンロード」をご利用ください。",
+      "deviceImportedTitle": "デバイスのクリップボードをインポートしました",
+      "deviceOnlyDesc": "ブラウザの権限では現在コピーされている内容のみ公開されます（システム履歴にはアクセスできません）。",
+      "deviceOnlyTitle": "現在のデバイスクリップボードのみ",
+      "devicePromptDefault": "現在コピーされている項目を確認するには「デバイスのクリップボードを読み取る」をクリックしてください。",
+      "downloadedNamedSummary": "「{{name}}」をデバイスにダウンロードしました。",
+      "downloadedTextItem": "テキストファイルとしてダウンロードしました",
+      "downloadedTextSummary": "クリップボードテキストを .txt としてダウンロードしました。",
+      "downloadedToDeviceStatus": "デバイスにダウンロードしました",
+      "downloadFailedRetry": "ダウンロードに失敗しました。失敗した項目を再試行できます。",
+      "downloadingFile": "ファイルをダウンロード中...",
+      "downloadSelectedBtn": "選択項目をダウンロード",
+      "e2eeBadge": "E2EE",
+      "e2eePassphrasePlaceholder": "任意のE2EEパスフレーズ",
+      "encryptedBadge": "暗号化済み",
+      "enterDestinationPin": "エクスポートするには送信先クリップボードのPINを入力してください。",
+      "err401": "セッションが期限切れかPINが無効です。再認証するかPINを確認してください。",
+      "err403": "このプライベートクリップボードへのアクセス権限がありません。",
+      "err404": "クリップボードまたは項目が削除されたか存在しません。",
+      "err409": "競合を検出しました。既存データは安全に保持されました。",
+      "err410": "このクリップボードは期限切れです。",
+      "err413": "ファイルサイズまたは500 MBクリップボード容量上限を超えたため転送が拒否されました。",
+      "err429": "短時間にリクエストが多すぎます。数秒待ってから再試行してください。",
+      "errNetwork": "ネットワーク接続が中断されました。サーバーへの接続を確認して再試行してください。",
+      "errTimeout": "リクエストがタイムアウトしました。接続を確認して再試行してください。",
+      "errTitleDenied": "クリップボード権限が拒否されました",
+      "errTitleEmpty": "デバイスのクリップボードは空です",
+      "errTitleFailed": "クリップボードの読み取りに失敗しました",
+      "errTitleInsecure": "安全なHTTPSオリジンが必要です",
+      "errTitleUnsupported": "直接のクリップボード読み取りは利用できません",
+      "exceedsDestQuota": "選択した項目が送信先クリップボードの空き容量を超えています。",
+      "exceedsRemainingQuota": "選択した項目が残り {{mb}} MB のクリップボード上限を超えています。",
+      "executableBlocked": "実行可能拡張子「.{{ext}}」はブロックされています。",
+      "existingClipboardTab": "既存のクリップボード",
+      "expiresAt": "有効期限 {{date}}",
+      "exportedToTitle": "#{{code}} へエクスポートしました",
+      "exportingBtn": "エクスポート中...",
+      "failedPartRetry": "、{{count}}件失敗（失敗項目を再試行できます）",
+      "fileContentDownloadFailed": "ファイル内容をダウンロードできませんでした。",
+      "fileExceeds200Mb": "ファイルが200 MBの上限を超えています。",
+      "fileExceedsLimit": "ファイルが200 MBのサイズ上限を超えています。",
+      "freeQuota": "空き {{size}}",
+      "identicalTextExists": "同一のテキストが既にこのクリップボードに存在します。",
+      "ifTextExistsIn": "#{{code}} に既にテキストが存在する場合:",
+      "imageCouldNotLoad": "画像を読み込めませんでした。",
+      "importedItem": "「{{name}}」をインポートしました。",
+      "importFailedRetry": "インポートに失敗しました。準備ができたら再試行してください。",
+      "importSelectedCount": "選択項目をインポート ({{count}})",
+      "importSourcesAria": "インポート元",
+      "includedInZip": "ZIPダウンロードに含まれます",
+      "inspectorItemsCount": "項目数: {{count}}",
+      "inspectorSize": "サイズ: {{size}}",
+      "inspectorStatusPrefix": "ステータス:",
+      "inspectorTitle": "クリップボード #{{code}}",
+      "itemTypeNotWritableToDevice": "この項目タイプはデバイスクリップボードに直接書き込めません。",
+      "kindFile": "ファイル",
+      "kindImage": "画像",
+      "kindLink": "リンク",
+      "kindText": "テキスト",
+      "loadContentsBtn": "内容を読み込む",
+      "loadContentsFailed": "「{{code}}」の内容を読み込めませんでした。",
+      "loadingBtn": "読み込み中...",
+      "lookupDestinationFailed": "送信先クリップボードの検索に失敗しました。",
+      "matchesExistingFile": "既存ファイル「{{name}}」と一致します。",
+      "metaDisconnected": "この外部クリップボード接続は現在利用できません。",
+      "metaExpired": "このクリップボードは期限切れとなり利用できません。",
+      "metaNotFound": "このクリップボードは削除されたか存在しません。",
+      "metaPinRequired": "上にクリップボードPINを入力してロック解除し、内容を読み込んでください。",
+      "metaUnauthorized": "このクリップボードはプライベートです。所有者のAckletアカウントでサインインするか、所有者トークンを指定してください。",
+      "modeAria": "マネージャーモード",
+      "newCodeParenPrefix": "(新コード:",
+      "noExportTargetFound": "「{{query}}」に一致するクリップボードが見つかりません。真新しいコードへエクスポートするには「新規作成」に切り替えてください。",
+      "noneBtn": "なし",
+      "noRecentDesc": "通常モードで作成または開いたクリップボードが、オンデマンドのクイックインポート用にここに表示されます。",
+      "noRecentTitle": "他に保存された最近のクリップボードはありません",
+      "noSearchMetadata": "「{{query}}」のクリップボードメタデータが見つかりません。",
+      "nothingToExportDesc": "先にこのクリップボードにテキスト、画像、またはファイルを追加してください。",
+      "nothingToExportTitle": "エクスポートするものがまだありません",
+      "optionalCustomCodePlaceholder": "任意のカスタムコード（空欄＝ランダム）",
+      "ownerName": "所有者: {{name}}",
+      "packagingArchive": "アーカイブをパッケージ化中...",
+      "partialExportTitle": "一部エクスポート完了",
+      "partialImportTitle": "クリップボードの一部インポート",
+      "partialRemoteImportTitle": "リモートの一部インポート",
+      "pinProtectedInspect": "このクリップボードはPINで保護されています。内容を確認するにはPINを入力してください。",
+      "policyAppend": "末尾に追記",
+      "policyKeepBoth": "両方保持（名前変更）",
+      "policyReplace": "置換",
+      "policyReplaceConfirmOpt": "置換（確認を求める）",
+      "policySkip": "スキップ",
+      "policySkipDuplicates": "重複をスキップ",
+      "policySkipIfPresent": "存在する場合はスキップ",
+      "preparingPayload": "クリップボードデータを準備中...",
+      "privateClipboard": "プライベートクリップボード",
+      "readAgainBtn": "再読み取り",
+      "readDeviceBtn": "デバイスのクリップボードを読み取る",
+      "readDeviceReadyDesc": "上の「デバイスのクリップボードを読み取る」をクリックして、このデバイスでコピーしたテキスト、リンク、または画像を確認し選択的にインポートします。",
+      "readingBtn": "読み取り中...",
+      "readingDevice": "デバイスのクリップボードから現在の項目を読み取り中...",
+      "readyTitle": "準備完了",
+      "recentHint": "ローカル履歴から以前開いたクリップボードを表示しています。バックグラウンドで事前取得はされません — 任意のIDをクリックしてオンデマンドで読み込みます。",
+      "recentLabel": "最近:",
+      "reEncryptingText": "テキストを再暗号化中...",
+      "reloadContentsBtn": "内容を再読み込み",
+      "remainingStorageTooltip": "クリップボードの残り容量",
+      "remoteEmptyDesc": "#{{code}} にインポート可能なテキストメモ、画像、またはファイルが見つかりませんでした。",
+      "remoteEmptyTitle": "リモートクリップボードは空です",
+      "remoteExportFailed": "送信先クリップボードへのエクスポートに失敗しました。",
+      "remoteExportSummary": "クリップボード #{{code}} へ送信完了: {{ok}}件エクスポート、{{skip}}件スキップ、{{fail}}件失敗。",
+      "remoteImportCompleteTitle": "リモートインポート完了",
+      "remoteImportSummary": "{{ok}}件インポート、{{skip}}件スキップ、{{fail}}件失敗。",
+      "remoteTransferFailed": "リモート転送に失敗しました。失敗した項目を再試行できます。",
+      "removeFromRecentAria": "最近のリストから削除",
+      "requestingAccess": "現在のコンテンツ用にブラウザクリップボードへのアクセスを要求中...",
+      "retryFailedCount": "失敗を再試行 ({{count}})",
+      "roomPinPlaceholder": "ルームPIN",
+      "sameExportTarget": "送信元と送信先のクリップボードを同じにすることはできません。",
+      "sameSourceTargetError": "それは現在開いているクリップボードです。インポート元の別のクリップボードIDを入力してください。",
+      "saveBeforeExporting": "別のクリップボードへエクスポートする前に、現在のクリップボード内容を先に保存してください。",
+      "searchFailed": "現在クリップボードを検索できませんでした。",
+      "searchingBtn": "検索中...",
+      "searchMetadataBtn": "メタデータを検索",
+      "searchMetadataHint": "検索ではクリップボードのメタデータのみを取得します。明示的に読み込みを選ぶまで内容は同期されません。",
+      "searchPlaceholder": "クリップボードIDまたはコードを入力（例: ab12c）",
+      "selectAllSupported": "対応項目をすべて選択",
+      "selectDestinationFirst": "先に送信先クリップボードを検索して選択してください。",
+      "selectedSize": "{{size}} 選択中",
+      "selectOneExport": "エクスポートする項目を少なくとも1つ選択してください。",
+      "sendingToDest": "送信先クリップボードへ送信中...",
+      "sendToDestinationBtn": "送信先へ送る",
+      "sharedByCode": "コードで共有",
+      "skippedDuplicateFile": "「{{name}}」と一致する重複ファイルをスキップしました。",
+      "skippedDuplicateName": "重複「{{name}}」をスキップしました。",
+      "skippedExistingText": "クリップボードテキストが既に存在するためスキップしました。",
+      "skippedPart": "、{{count}}件スキップ",
+      "sourceDevice": "デバイスのクリップボード",
+      "sourceEmpty": "空",
+      "sourceFiles": "ファイル",
+      "sourceMixed": "混在",
+      "sourceRecent": "最近使用",
+      "sourceSearch": "別のクリップボードを検索",
+      "sourceText": "テキスト",
+      "statusActive": "アクティブ",
+      "statusDisconnected": "切断済み",
+      "statusExpired": "期限切れ",
+      "statusFailed": "失敗",
+      "statusImported": "インポート済み",
+      "statusImporting": "インポート中...",
+      "statusNotFound": "見つかりません",
+      "statusPinRequired": "PINが必要",
+      "statusSkipped": "スキップ済み",
+      "statusUnauthorized": "未認可",
+      "step1SelectItems": "1. 項目を選択 ({{selected}} / {{total}})",
+      "step2ChooseDest": "2. 送信先を選択",
+      "tabExport": "エクスポート",
+      "tabImport": "インポート",
+      "targetCodeHeading": "送信先 #{{code}}",
+      "textContentName": "クリップボードのテキスト内容",
+      "textExceeds50Mb": "テキストが50 MBの上限を超えています。",
+      "textImportedSaved": "テキストをインポートして保存しました。",
+      "textNoteName": "クリップボードテキストメモ",
+      "title": "クリップボードのインポート＆エクスポート",
+      "transferInProgressSubtitle": "実行中の項目の完了をお待ちください。",
+      "transferInProgressTitle": "転送中",
+      "transferringCas": "CAS経由で転送中...",
+      "tryReadingAgain": "再度読み取る",
+      "unavailableDeviceClipboard": "OSクリップボードへの直接コピーは利用できません（ダウンロードまたは別のクリップボードを使用）",
+      "validatingUploading": "検証＆アップロード中...",
+      "verifyClipboardFailed": "クリップボード「{{code}}」の確認に失敗しました。",
+      "visibilityPrivateSignedIn": "プライベート（ログイン済み所有者のみ）",
+      "writeDeviceFailed": "デバイスのクリップボードへの書き込みに失敗しました。",
+      "wrongPassphrase": "別のパスフレーズで暗号化されています。上にE2EEキーを入力して再読み込みしてください。",
+      "importedCountPlural_one": "{{count}}件の項目をインポートしました",
+      "importedCountPlural_other": "{{count}}件の項目をインポートしました",
+      "itemsWithSizePlural_one": "{{count}}件 ({{size}})",
+      "itemsWithSizePlural_other": "{{count}}件 ({{size}})",
+      "savedItemsPlural_one": "{{count}}件の保存済み項目",
+      "savedItemsPlural_other": "{{count}}件の保存済み項目",
+      "downloadedZipPlural_one": "{{count}}件の項目を含むZIPアーカイブをダウンロードしました。",
+      "downloadedZipPlural_other": "{{count}}件の項目を含むZIPアーカイブをダウンロードしました。",
+      "downloadedDecryptedZipPlural_one": "{{count}}件の項目を含む復号済みZIPをダウンロードしました。",
+      "downloadedDecryptedZipPlural_other": "{{count}}件の項目を含む復号済みZIPをダウンロードしました。"
+    },
+    "relative": {
+      "justNow": "たった今"
+    },
+    "settingsModal": {
+      "accessDesc": "#{{code}} に任意のタイトル、公開範囲、またはアクセスPINを設定します。",
+      "accessForbidden": "公開設定やPINを変更するには、ログインするか所有者セッションを使用してください。",
+      "accessSaved": "クリップボードのアクセス設定を保存しました。",
+      "accessTitle": "クリップボードのアクセスと所有権",
+      "accessUpdateFailed": "クリップボード設定を更新できませんでした。",
+      "clearPin": "PINをクリア",
+      "pinPlaceholder": "新しいPIN（任意）",
+      "retention10Days": "10日間",
+      "retention20Days": "20日間",
+      "retention7Days": "7日間",
+      "retentionDesc": "期限切れのクリップボード内容とファイルを自動削除します。",
+      "retentionTitle": "自動削除保持期間",
+      "saveAccess": "アクセス設定を保存",
+      "titlePlaceholder": "任意のクリップボードタイトル",
+      "visibilityPrivate": "プライベート（所有者のみ）",
+      "visibilityPublic": "コードで公開"
+    },
+    "switching": {
+      "openingPrefix": "クリップボードを開いています",
+      "title": "クリップボードに接続中"
+    },
+    "textTab": {
+      "clearAria": "テキストをクリア",
+      "clearTooltip": "テキストをクリア（元に戻す可能）",
+      "copiedExclaim": "コピーしました！",
+      "copyAllAria": "テキストをすべてコピー",
+      "copyAllTooltip": "すべてのテキストをクリップボードにコピー",
+      "discard": "破棄",
+      "discardTooltip": "未保存の変更を破棄して最後に保存されたバージョンに戻す",
+      "importExportAria": "クリップボードをインポートまたはエクスポート",
+      "importExportLabel": "インポート / エクスポート",
+      "importExportTooltip": "クリップボードの内容をインポートまたはエクスポート",
+      "localEditsBadge": "ローカル編集（未保存）",
+      "refreshTooltip": "サーバーから更新",
+      "revisions": "履歴版",
+      "revisionsAria": "履歴版を表示",
+      "revisionsTooltip": "バージョン履歴を表示して過去の変更を復元",
+      "saveChangesAria": "変更を保存",
+      "saveChangesTooltip": "変更を保存",
+      "saveFailedRetryTooltip": "保存失敗: クリックして再試行",
+      "serverVersionBadge": "サーバー確認済みバージョン",
+      "wrap": "折り返し",
+      "wrapDisabledTooltip": "自動折り返し無効（クリックして有効化）",
+      "wrapEnabledTooltip": "自動折り返し有効（クリックして無効化）",
+      "wrapToggleAria": "テキスト折り返しを切り替え"
+    },
+    "toasts": {
+      "changesDiscarded": "変更を破棄しました",
+      "fileUploaded": "ファイルをアップロードしました",
+      "folderEmpty": "フォルダ「{{name}}」は空です",
+      "idTaken": "クリップボードID「{{id}}」は既に使用されています。一意のIDを選んでください。",
+      "idUpdated": "クリップボードIDを「{{id}}」に更新しました",
+      "idUpdateFailed": "クリップボードIDの更新に失敗しました",
+      "invalidIdRange": "IDは3〜16文字の英数字またはハイフンである必要があります",
+      "pasteDirectHint": "テキストを直接貼り付けるには Ctrl+V / Cmd+V を使用してください。",
+      "pastedText": "クリップボードからテキストを貼り付けました",
+      "pasteShortcutHint": "このクリップボードに貼り付けるには Ctrl+V または Cmd+V を押してください。",
+      "removedHistory": "履歴から「{{code}}」を削除しました",
+      "renamedByDevice": "別のデバイスによりクリップボード名が「{{code}}」に変更されました",
+      "renameDenied": "このクリップボードの名前を変更する権限がありません",
+      "reselectUpload": "アップロードを再開するにはファイルを再選択してください",
+      "restoreFailed": "バージョンの復元に失敗しました",
+      "systemEmpty": "システムクリップボードは空です",
+      "undo": "元に戻す",
+      "updatedToServer": "サーバーバージョンに更新しました",
+      "zipFailed": "フォルダ「{{name}}」のZIP圧縮に失敗しました: {{error}}",
+      "zippingFolderPlural_one": "フォルダ「{{name}}」をZIPに変換中 ({{count}}ファイル)...",
+      "zippingFolderPlural_other": "フォルダ「{{name}}」をZIPに変換中 ({{count}}ファイル)...",
+      "itemsDeletedPlural_one": "{{count}}件の項目を削除しました",
+      "itemsDeletedPlural_other": "{{count}}件の項目を削除しました"
+    },
+    "upload": {
+      "interrupted": "中断",
+      "resume": "再開",
+      "resumeTooltip": "アップロードを再開"
+    }
+  },
+  "timezone": {
+    "announce": {
+      "addedClock": "{{city}}を世界時計に追加しました。",
+      "addedTarget": "{{city}}を変換先タイムゾーンに追加しました。",
+      "applied": "適用: {{summary}}",
+      "copiedAll": "{{count}}件の変換時刻をクリップボードにコピーしました。",
+      "copiedLink": "共有リンクをクリップボードにコピーしました。",
+      "copiedZone": "{{city}}の時刻をクリップボードにコピーしました。",
+      "removedClock": "{{city}}を世界時計から削除しました。",
+      "removedZone": "{{city}}を削除しました。",
+      "resetNow": "日付と時刻を現在時刻にリセットしました。",
+      "swappedZones": "{{date}}を保持したまま{{from}}と{{to}}を入れ替えました。"
+    },
+    "common": {
+      "addZone": "ゾーン追加",
+      "clear": "クリア",
+      "copied": "コピー済み",
+      "copy": "コピー",
+      "date": "日付",
+      "dst": "夏時間",
+      "dstActive": "夏時間適用中",
+      "removeCity": "{{city}}を削除",
+      "time": "時刻",
+      "yourZone": "あなたの地域",
+      "durH": "{{hours}}時間",
+      "durHm": "{{hours}}時間{{mins}}分",
+      "durM": "{{mins}}分",
+      "offsetH": "{{sign}}{{hours}}時間",
+      "offsetHm": "{{sign}}{{hours}}時間{{mins}}分",
+      "offsetM": "{{sign}}{{mins}}分"
+    },
+    "convert": {
+      "addTargetToSwap": "入れ替える変換先タイムゾーンを追加",
+      "addTokyo": "東京を追加",
+      "addZoneAria": "変換先タイムゾーンを追加",
+      "addZoneTooltip": "別の変換先タイムゾーンを追加",
+      "clearQuickInput": "クイック入力をクリア",
+      "clearTooltip": "日付と時刻の入力をクリア",
+      "convertedCardAria": "{{city}}の変換済み時刻",
+      "copiedAll": "すべてコピー済み",
+      "copyAll": "すべてコピー",
+      "copyAllTooltip": "すべての変換時刻をコピー",
+      "copyFormattedTooltip": "書式付き時刻をコピー",
+      "copyResultAria": "{{city}}の結果をコピー",
+      "dstActiveSelectedDate": "選択日に夏時間が有効です",
+      "dstNoticeTitle": "夏時間切り替え通知",
+      "enterValidPrompt": "変換結果を表示するには有効な変換元の日付と時刻を入力してください。",
+      "from": "変換元",
+      "fromSourceLabel": "変換元との差: {{diff}}",
+      "fromYouLabel": "現地との差: {{diff}}",
+      "hint": "自動夏時間対応で複数のIANAタイムゾーンへ変換するため、変換元の日付、時刻、タイムゾーンを選択してください。",
+      "invalidInputTitle": "無効な入力",
+      "liveLabel": "ライブ: {{time}}",
+      "liveNow": "ライブ中",
+      "noTargetsDesc": "変換された時刻を見るには都市またはIANAゾーンを追加してください。",
+      "noTargetsTitle": "変換先タイムゾーンなし",
+      "parse": "解析",
+      "parseTooltip": "表現を日付、時刻、ゾーンに解析",
+      "quickInputAria": "自然言語の時刻表現",
+      "quickInputPlaceholder": "クイック入力: 例 3pm tomorrow in Tokyo または 10:30 am IST to London",
+      "shortcutsShort": "ショートカット: 1–3 · S · N · T · L",
+      "shortcutsTooltip": "キーボードショートカット: 1–3 タブ切替、S ゾーン入替、N 現在時刻、T 12h/24h切替、L リンクコピー",
+      "sourceDateAria": "変換元の日付",
+      "sourceTimeAria": "変換元の時刻",
+      "sourceZoneLabel": "変換元のタイムゾーン",
+      "sourceZoneTooltip": "変換元のタイムゾーンを検索して変更",
+      "swap": "入れ替え",
+      "swapCityTooltip": "{{city}}と変換元を入れ替え",
+      "swapTooltip": "変換元と最初の変換先ゾーンを入れ替え",
+      "to": "変換先",
+      "useCurrentTime": "現在時刻を使用",
+      "useCurrentTimeTooltip": "日付と時刻を{{city}}の現在時刻に設定",
+      "daysMinus": "-{{count}}日",
+      "daysPlus": "+{{count}}日",
+      "nextDay": "翌日",
+      "prevDay": "前日",
+      "sameAsSource": "変換元と同じ",
+      "sameDay": "同日"
+    },
+    "errors": {
+      "dateFormat": "日付は YYYY-MM-DD 形式で入力してください。",
+      "dateNotExist": "日付 {{date}} はカレンダー上に存在しません。",
+      "dateRange": "日付が有効な範囲外です。",
+      "dstRepeated": "{{city}} では {{time}} が2回発生します（夏時間終了: {{firstAbbr}} / {{secondAbbr}}）。最初の時刻（{{firstAbbr}}）を表示しています。",
+      "dstSkipped": "{{city}} では {{time}} は存在しません（夏時間開始により {{gapMinutes}} 分進みます）。{{adjusted}} {{abbr}} に調整しました。",
+      "enterMeetingDate": "有効な会議の日付を入力してください。",
+      "enterValidDate": "有効な日付（YYYY-MM-DD）を入力してください。",
+      "enterValidTime": "有効な時刻（HH:MM）を入力してください。",
+      "invalidDateTime": "日付または時刻が無効です。",
+      "nlEmpty": "「3pm tomorrow in Tokyo」のように入力してください。",
+      "nlIncludeTime": "「3pm」「10:30 am」「15:00」「noon」などの時刻を含めてください。",
+      "nlRange12h": "時刻が有効な12時間制の範囲外です。",
+      "nlRange24h": "時刻が有効な24時間制の範囲外です。",
+      "nlUnknownPhrase": "「{{phrase}}」を解釈できませんでした。「3pm tomorrow in Tokyo」のように試してください。",
+      "nlZoneNotFound": "タイムゾーン「{{zone}}」が見つかりませんでした。",
+      "parseFailed": "表現を解析できませんでした。",
+      "timeFormat": "時刻は HH:MM 形式で入力してください。",
+      "timeRange": "時刻は 00:00 から 23:59 の間で指定してください。",
+      "unknownBaseZone": "基準のタイムゾーン「{{zone}}」が不明です。",
+      "unknownZone": "タイムゾーン「{{zone}}」が不明です。"
+    },
+    "header": {
+      "format12hTooltip": "12時間制 (ショートカット: T)",
+      "format24hTooltip": "24時間制 (ショートカット: T)",
+      "localTooltip": "検出されたシステムタイムゾーン: {{zone}}",
+      "timeFormatAria": "時刻形式",
+      "youLabel": "現在地: {{city}}"
+    },
+    "planner": {
+      "addZoneAria": "参加者のタイムゾーンを追加",
+      "addZoneTooltip": "参加者のタイムゾーンを追加",
+      "availableSlots": "利用可能な重複時間帯",
+      "bestOverlap": "最適な時間帯",
+      "bestOverlapRegionAria": "最も重なりの良い会議時間帯",
+      "bestPartial": "最適な部分一致: {{range}} ({{city}}) で {{total}} 中 {{available}} ゾーンが参加可能。",
+      "copyBestTooltip": "最適な会議枠の概要をコピー",
+      "copySlotAria": "時間枠 {{range}} をコピー",
+      "copySlotTooltip": "時間枠の時刻をコピー",
+      "currentTime": "現在時刻",
+      "emptyDesc": "勤務時間を比較するには少なくとも2つのタイムゾーンを追加してください。",
+      "emptyTitle": "プランナーにゾーンがありません",
+      "end": "終了",
+      "endHourAria": "{{city}}の終了時刻",
+      "exportBestAria": "最適な会議枠を .ics カレンダーファイルとしてエクスポート",
+      "exportBestTooltip": "この会議枠を .ics カレンダーファイルとしてエクスポート",
+      "exportIcs": ".ics 出力",
+      "exportIcsAria": "時間枠 {{range}} を .ics としてエクスポート",
+      "exportIcsTooltip": "時間枠を .ics カレンダーファイルとしてエクスポート",
+      "hint": "各ゾーンの勤務時間を設定して、重なり合う会議可能時間を強調表示します。",
+      "icsCopyHeader": "会議時間枠 ({{date}} · {{duration}})",
+      "icsTitle": "チームミーティング (Acklet タイムゾーンプランナー)",
+      "invalidDateTitle": "無効な会議日",
+      "legendAria": "タイムライン凡例",
+      "loadSampleTeam": "サンプルチームを読み込む (NY、ロンドン、ベルリン)",
+      "longest": "最長",
+      "meetingDateAria": "会議日",
+      "needMoreDesc": "重なり合う会議時間を見つけるには少なくとも2つのゾーンを選択してください。",
+      "needMoreTitle": "もう1つゾーンを追加",
+      "noOverlapTitle": "重なる時間が見つかりません。時間帯を広げるかゾーン数を減らしてください。",
+      "overlap": "重複",
+      "overlapTip": "重複 ({{city}}): {{start}} – {{end}} ({{duration}})",
+      "start": "開始",
+      "startHourAria": "{{city}}の開始時刻",
+      "timelineTitle": "24時間重複タイムライン ({{city}})",
+      "timelineZone": "タイムライン基準ゾーン",
+      "timelineZoneAria": "タイムライン基準タイムゾーン",
+      "workingHours": "勤務時間",
+      "zoneLabel": "ゾーン"
+    },
+    "tabs": {
+      "convert": "変換",
+      "convertTooltip": "タイムゾーン間で日付と時刻を変換",
+      "meetingPlanner": "会議プランナー",
+      "meetingPlannerTooltip": "複数タイムゾーンで重なる会議可能時間を検索",
+      "viewsAria": "タイムゾーン表示",
+      "worldClock": "世界時計",
+      "worldClockTooltip": "昼夜インジケーター付きライブ世界時計"
+    },
+    "worldClock": {
+      "addClock": "時計を追加",
+      "addClockTooltip": "都市またはIANAタイムゾーンを追加",
+      "addZoneAria": "世界時計にゾーンを追加",
+      "addZoneTooltip": "都市またはIANAゾーンを世界時計に追加",
+      "cardAria": "{{city}} ライブ時計",
+      "currentLocalTime": "現在の現地時刻 ({{time}})",
+      "day": "昼",
+      "daylight24h": "24時間昼",
+      "daylightSr": "日照経過: 日の出 {{sunrise}}、日の入 {{sunset}}",
+      "daytimeTooltip": "日中 (現地 06:00–17:59)",
+      "emptyDesc": "ライブ現地時刻を追跡するにはタイムゾーンを追加してください。",
+      "emptyTitle": "時計はまだ追加されていません",
+      "hint": "保存したゾーンのライブ現地時刻、昼夜ステータス、UTC時差を追跡します。",
+      "midnightSun": "白夜",
+      "moveEarlier": "{{city}}を前へ移動",
+      "moveLater": "{{city}}を後ろへ移動",
+      "night": "夜",
+      "nighttimeTooltip": "夜間 (現地 18:00–05:59)",
+      "noSunset": "日の入なし",
+      "polarNight": "極夜",
+      "sunriseLabel": "日の出 {{time}}",
+      "sunsetLabel": "日の入 {{time}}"
+    },
+    "picker": {
+      "addDefault": "追加",
+      "noMatchingOptions": "一致する選択肢がありません",
+      "resetSearch": "検索をリセット",
+      "searchDefault": "検索...",
+      "searchPlaceholder": "都市、ゾーン、またはコード (例: Tokyo, IST)...",
+      "selectDefault": "選択..."
+    }
+  },
+  "tools": {
+    "timezone-converter": {
+      "name": "タイムゾーン変換",
+      "shortDescription": "夏時間対応とライブ現地時計付きでIANAタイムゾーン間の日時を変換します。",
+      "hubDescription": "夏時間とライブ時計付きでIANAタイムゾーン間の時刻を変換。",
+      "description": "手動の時差計算なしで世界中のIANAタイムゾーン間の日時を変換します。都市名、ゾーン名、または略語で検索し、複数の変換先を同時に比較し、12時間/24時間表示を切り替え、夏時間の切り替え、日付変更線、30分・45分単位の時差も正確に処理します。",
+      "about": "タイムゾーン変換は、正確な夏時間（DST）処理、複数ゾーン比較、ライブ現地時計を備え、世界中のIANAタイムゾーン間で任意の日時を変換できます。すべてブラウザ内で100%ローカル計算されます。",
+      "features": [
+        "都市、ゾーンID、略語に対応した検索可能なIANAタイムゾーン選択",
+        "1つの変換元日時を複数の変換先タイムゾーンへ同時に変換",
+        "日付を保持したまま変換元と変換先をワンクリックで入れ替え",
+        "自動夏時間（DST）処理と移行日時の検出",
+        "12時間制と24時間制の表示形式切り替え",
+        "現地時刻のライブ表示と自分のタイムゾーンとの時差"
+      ],
+      "howTo": [
+        "変換元のタイムゾーン、日付、時刻を選択します。",
+        "比較したい変換先タイムゾーンを1つ以上追加します。",
+        "変換後の時刻、UTC時差、日付変化、現地との差を確認します。",
+        "変換結果をワンクリックでクリップボードにコピーします。"
+      ],
+      "faqs": [
+        {
+          "id": "faq-dst",
+          "question": "夏時間（DST）はどのように機能しますか？",
+          "answer": "すべての変換はブラウザのIANAタイムゾーンデータベースに対して正確な日時を評価し、夏時間切り替えのオフセットを自動調整してスキップや重複した時間を明示します。"
+        },
+        {
+          "id": "faq-privacy",
+          "question": "このツールはサーバーにデータを送信しますか？",
+          "answer": "いいえ。すべてのタイムゾーン検索と変換はブラウザメモリ内でローカル実行されます。"
+        }
+      ]
+    },
+    "clipboard": {
+      "name": "オンラインクリップボード",
+      "shortDescription": "5桁のコードで2つのデバイス間にテキスト、リンク、画像、ファイルを共有できます。",
+      "hubDescription": "5桁のコードでデバイス間にテキスト、リンク、画像、ファイルを共有。",
+      "description": "オンラインクリップボードは、メールやケーブル、チャットアプリを使わずにデバイス間でコンテンツをやり取りできる無料ツールです。テキストやリンクを貼り付けたり画像・ファイルを追加したりすると、5桁のコードが発行されます。別のスマートフォン、タブレット、パソコンでそのコードを入力すれば、共有した内容がすぐに表示されます。\n\n最新のあらゆるブラウザで動作しアカウント不要です。共有された項目は受信デバイスが取得できるようにのみサーバーに保持され、7日後に自動削除されます。いつでも手動削除も可能です。\n\nノートPCからスマホへリンクを送ったり、ケーブルなしでPCに写真を移したり、別ネットワークの同僚へ資料を渡すのに最適です。1ファイル最大200 MBまで対応します。",
+      "about": "オンラインクリップボードは、テキスト、リンク、画像、ファイルを数秒で2台のデバイス間に移せるプライベートで軽量なワークスペースです。アカウント作成もアプリインストールも不要、トラッキングや広告も一切ありません。\n\n5桁のコードを入力するだけでネットワークを越えてデバイスを接続します。内容は配信または期限切れになるまでメモリと一時保管領域のみに保持され、機密性が守られます。",
+      "features": [
+        "ブラウザ内で完結して動作",
+        "サインイン・登録不要",
+        "トラッキング・広告なし",
+        "即座に5桁の同期コードを発行",
+        "1ファイル最大 200 MB",
+        "期限後の自動削除機能"
+      ],
+      "howTo": [
+        "送信タブにテキスト、リンクを貼り付けるかファイルをドロップします。",
+        "安全な5桁のペアリングコードが即座に生成されます。",
+        "受信側デバイスでオンラインクリップボードを開き、「受信」を選びます。",
+        "5桁のコードを入力すると項目を即座にプレビュー・ダウンロードできます。"
+      ],
+      "faqs": [
+        {
+          "id": "faq-free",
+          "question": "オンラインクリップボードは完全無料ですか？",
+          "answer": "はい。オンラインクリップボードは隠れた課金やサブスクリプション、利用制限のない完全無料サービスです。"
+        },
+        {
+          "id": "faq-privacy",
+          "question": "個人データの収集や広告表示はありますか？",
+          "answer": "いいえ。Ackletは厳格なプライバシー保護を徹底しており、広告、トラッキングスクリプト、個人データ収集は一切行いません。メールアドレスの入力も登録も不要です。"
+        },
+        {
+          "id": "faq-max-size",
+          "question": "対応している最大ファイルサイズは？",
+          "answer": "1ファイルあたり最大200 MBまで転送できます。アップロードは再開可能なチャンク分割方式を採用しているため不安定な回線でも確実に転送されます。"
+        },
+        {
+          "id": "faq-retention",
+          "question": "共有された内容はどのくらい保持されますか？",
+          "answer": "内容は転送用に一時保管され、7日後に自動消去されます（送信者が手動で削除した場合はそれより早く消去されます）。"
+        },
+        {
+          "id": "faq-devices",
+          "question": "対応しているデバイスとブラウザは？",
+          "answer": "オンラインクリップボードはmacOS、Windows、Linux、iOS、Android上の最新Webブラウザでアプリ不要のまま直接動作します。"
+        }
+      ]
+    },
+    "qr-generator": {
+      "name": "QRコード生成ツール",
+      "shortDescription": "高解像度QRコードをブラウザ内でローカル作成・カスタマイズ・ダウンロード。",
+      "hubDescription": "高解像度QRコードをローカルで作成・カスタマイズ・保存。",
+      "description": "Webサイト、プレーンテキスト、メールメッセージ、電話番号用のQRコードを作成できます。誤り訂正レベルやサイズを調整し、配色コントラストを確認しながらリアルタイムプレビューし、サーバーへ一切送信せず鮮明なPNG画像をダウンロードできます。",
+      "about": "QR生成ツールはテキスト、URL、メールアドレス、電話番号向けのQRコードを作成・調整できる軽量かつプライバシー重視のツールです。テレメトリなしで100%クライアント側で計算されます。",
+      "features": [
+        "ブラウザ内でローカル処理 — トラッキングなし",
+        "テキスト、URL、mailto: メール、tel: 電話番号に対応",
+        "キー入力ごとのリアルタイム即時プレビュー",
+        "ワンクリックで高解像度PNGダウンロード",
+        "見やすいデュアルテーマ対応（ダーク＆ライト）"
+      ],
+      "howTo": [
+        "コンテンツ種別（テキスト、URL、メール、電話）を選択します。",
+        "入力欄にテキストまたはリンクを入力します。",
+        "右側のライブQRコードプレビューを確認します。",
+        "「PNGをダウンロード」をクリックしてコードをすぐ保存します。"
+      ],
+      "faqs": [
+        {
+          "id": "faq-privacy",
+          "question": "このQR生成ツールはデータをサーバーに送信しますか？",
+          "answer": "いいえ。QRコード生成の全工程はお使いのブラウザ内で100%完結します。テキスト、リンク、メール、電話番号が端末外に送信されることは一切ありません。"
+        },
+        {
+          "id": "faq-formats",
+          "question": "どのコンテンツ種別に対応していますか？",
+          "answer": "プレーンテキスト、WebサイトURL、RFC 5322メールアドレス (mailto:)、国際電話番号 (tel:) のQRコードを生成できます。"
+        },
+        {
+          "id": "faq-commercial",
+          "question": "生成したQRコードを商用プロジェクトや印刷物に利用できますか？",
+          "answer": "はい。生成したQRコードは個人利用・商用利用を問わず完全無料で制限なくお使いいただけます。"
+        }
+      ]
+    },
+    "barcode-generator": {
+      "name": "バーコード生成ツール",
+      "shortDescription": "規格準拠の1D/2Dバーコードをブラウザ内でローカル生成しベクター形式で出力。",
+      "hubDescription": "規格準拠の1D/2Dバーコードをブラウザ内でローカル生成。",
+      "description": "小売、物流、産業規格に準拠したバーコードを作成します。チェックデジットの自動計算、寸法・配色・可読文字の調整を行い、PNG、SVG、PDFファイルをブラウザ内だけで鮮明に出力できます。",
+      "about": "バーコードは平行線や二次元マトリクスでデータを表現する光学式機械可読シンボルです。本ツールはCode 128、EAN-13、UPC-A、UPC-E、EAN-8、ISBN-13、Code 39、Code 93、ITF-14、Interleaved 2 of 5、Codabarのほか有効期限付き一時バーコードに対応しています。\n\n標準バーコードや一括データは100%ブラウザメモリ内で処理され外部送信されません。一時バーコードのみ確認用データが期限までAckletサーバーに暗号化保存され、期限後に完全削除されます。",
+      "features": [
+        "小売・物流・産業向け11種類の標準規格に対応",
+        "GS1モジュロ10およびチェックデジットの自動計算と検証",
+        "ミリメートル・インチ・倍率設定による規格準拠サイジング",
+        "コントラスト検証付きでバーと背景の色を自由にカスタマイズ",
+        "可読文字の書式・フォント・標準桁区切り設定",
+        "劣化なしSVG、300 DPI PNG、ベクターPDF出力、クリップボード画像コピー",
+        "すぐ呼び出せるローカル履歴と設定共有リンク",
+        "サーバー通信ゼロ、テレメトリゼロ、100%オフライン対応プライバシー"
+      ],
+      "howTo": [
+        "形式別セレクタから目的のバーコード規格を選びます。",
+        "データ値または数値コードを値フィールドに入力します。",
+        "カスタマイズタブでサイズ、色、クワイエットゾーン、文字設定を調整します。",
+        "PNG、ベクターSVG、または印刷用PDFとしてバーコードをダウンロードします。"
+      ],
+      "faqs": [
+        {
+          "id": "faq-format-choice",
+          "question": "どの形式を使えばよいですか？",
+          "answer": "北米の小売商品には UPC-A、欧州や国際流通商品には EAN-13、書籍には ISBN-13、輸送箱や物流梱包には ITF-14 または Code 128、一般在庫・社内管理・英数字データには Code 128 をおすすめします。"
+        },
+        {
+          "id": "faq-ean-vs-upc",
+          "question": "EAN-13 と UPC-A の違いは何ですか？",
+          "answer": "UPC-A は主に米国・カナダで使われる12桁の数字コードです。EAN-13 は世界標準の13桁数字コードです。先頭に0を付けた EAN-13 は機能的に UPC-A と同等です。"
+        },
+        {
+          "id": "faq-gs1-prefix",
+          "question": "店舗販売する商品の番号登録は必要ですか？",
+          "answer": "はい。商業小売店やスーパーで販売する物理商品の場合、GS1 (gs1.org) から公式のGS1事業者コードを取得する必要があります。社内管理、閉鎖倉庫、会員カードには登録不要で有効な番号列を使用できます。"
+        },
+        {
+          "id": "faq-check-digit",
+          "question": "チェックデジットとは何ですか？",
+          "answer": "チェックデジットは先行桁に対して算術式（GS1モジュロ10など）で計算される末尾の検証用数字です。損傷や不完全なバーコードの誤読を数学的に防ぎます。"
+        },
+        {
+          "id": "faq-scanning-issues",
+          "question": "バーコードが読み取れないのはなぜですか？",
+          "answer": "主な原因はバー周囲の余白（クワイエットゾーン）不足、配色コントラスト不足（暗い背景に明るいバーなど）、推奨最小寸法未満での印刷、または選択規格で無効な文字の使用です。"
+        },
+        {
+          "id": "faq-print-size",
+          "question": "どのくらいのサイズで印刷すべきですか？",
+          "answer": "小売用 EAN-13 および UPC-A では、100%標準幅が約 37.29 mm (1.47インチ)、高さ 25.93 mm (1.02インチ) です。GS1規格では80%〜200%の倍率が認められています。配送ラベルでは大きめサイズにすると遠距離でも確実にスキャンできます。"
+        },
+        {
+          "id": "faq-colors",
+          "question": "色付きのバーコードにできますか？",
+          "answer": "ほとんどの光学スキャナーは赤色レーザーや赤色光センサーを使用します。明るい背景（白・淡黄色）に暗いバー（黒・濃紺・深緑）の組み合わせで確実に読み取れます。赤やオレンジのバー、暗い背景に明るいバーは避けてください。"
+        },
+        {
+          "id": "faq-bulk",
+          "question": "一度に大量生成できますか？",
+          "answer": "フェーズ1では単一バーコードの高精度生成とカスタマイズに注力しています。一括バッチ生成、連番発行、CSVアップロードはフェーズ2で実装予定です。"
+        },
+        {
+          "id": "faq-privacy",
+          "question": "データは保存されますか？",
+          "answer": "標準バーコードはブラウザメモリ内だけで生成され、番号や値がサーバーへ送られることはありません。一時バーコードを作成した場合のみ、指定した有効期限まで検証レコードがAcklet上に暗号化保存され、期限後に自動削除されます。"
+        },
+        {
+          "id": "faq-barcode-vs-qr",
+          "question": "バーコードとQRコードの違いは何ですか？",
+          "answer": "従来の一次元バーコードは縦線の並びで1〜80文字程度の英数字を保持し、商品検索や在庫IDに適しています。二次元QRコードは正方形グリッドに数千文字を格納でき、Web URLや連絡先カード、スマホカメラでの全方向スキャンに対応します。"
+        }
+      ]
+    },
+    "datalens": {
+      "name": "DataLens",
+      "shortDescription": "JSON、YAML、XMLなどを整形・検査・検証・比較・可視化するマルチフォーマット構造化データワークベンチ。",
+      "hubDescription": "JSON、YAML、XML、CSVデータの整形、検査、検証、比較を実行。",
+      "description": "乱雑なペイロードを整え、行単位のエラー表示で構文を検証し、分割・統合差分で文書を比較し、階層データをテーブルにフラット化し、対話的ASTツリーを探索して9つのプログラミング言語向けに型定義コードを生成できます。\n\nDataLensはJSON、YAML、XML、CSV、TOML、cURLコマンドに対応し、リアルタイム変換や一般的な構文エラーの自動修復も備えています。",
+      "about": "DataLensはサーバー送信ゼロでJSON、YAML、XML、CSV、TOML、cURLを整形・検証・検査・比較・変換できる高速かつキーボード操作に優れた構造化データワークベンチです。\n\nすべての解析、AST検証、スキーマ平坦化、グラフ描画、差分比較はお使いのブラウザのローカルメモリ内のみで実行され、機密データのプライバシーを完全に保護します。",
+      "features": [
+        "100%クライアント側オフライン実行 — サーバー送信ゼロ",
+        "JSON、YAML、XML、CSV、TOML、cURLのマルチフォーマット対応",
+        "即座に整形、圧縮、キー並び替え、エスケープ/アンエスケープ、修復",
+        "ノード検索とコピー機能付き対話的ASTツリービジュアライザー",
+        "ソート可能列とCSV/HTML出力付きフラットテーブル表示",
+        "単語単位トークン化対応の高機能分割・統合Diffエンジン",
+        "9言語対応の型コントラクトコード生成（TypeScript、Python、Go、Rust、Javaなど）"
+      ],
+      "howTo": [
+        "生のJSON、YAML、XML、CSV、TOML、またはcURLをエディタに貼り付けます。",
+        "「整形」をクリックするか補助変換ツールを使用します。",
+        "ツリー、テーブル、グラフ、統計、CodeGenの各ビューでデータを調べます。",
+        "2つのペイロード間の差分を確認するには「比較＆Diff」へ切り替えます。"
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "データが外部へ送信・保存されることはありますか？",
+          "answer": "いいえ。すべての解析、検証、変換、比較はお使いのブラウザのローカルメモリ内でのみ実行されます。"
+        },
+        {
+          "id": "formats",
+          "question": "どのデータ形式に対応していますか？",
+          "answer": "DataLensはJSON、YAML、XML、CSV、TOML、cURLコマンドをネイティブに解析し相互変換します。"
+        }
+      ]
+    },
+    "color-studio": {
+      "name": "Color Studio",
+      "shortDescription": "統合カラーツール群: 高機能カラーピッカー、画像カラー抽出、グラデーション生成、WCAGコントラストチェッカー、パレット生成、色覚シミュレーター。",
+      "hubDescription": "色選び、パレット、グラデーション、WCAG検証向けの6種のブラウザツール。",
+      "description": "サーバーへのアップロード一切なしでアクセシブルな配色システムを設計、抽出、テスト、出力できます。高機能ピッカー、画像抽出、CSSグラデーション作成、WCAGコントラスト検証、調和パレット生成、色覚特性シミュレーターを搭載。",
+      "about": "Acklet Color Studioは6つの必須カラーツールを1つのブラウザ完結型クリエイティブ環境に統合しています。\n\nHEX、RGB、HSL、HSV、CMYKのリアルタイム変換、画像からの代表色抽出、マルチストップCSSグラデーション作成、WCAG 2.1準拠のアクセシビリティ検査、調和カラーパレット生成、8種類の色覚多様性シミュレーションをすべてブラウザ内で100%ローカル処理します。",
+      "features": [
+        "2Dスペクトラムキャンバス・色相・透明度スライダー付き高機能カラーピッカー",
+        "HEX、RGB、HSL、HSV、CMYK形式間のリアルタイム相互変換",
+        "HTML5 Canvasと拡大鏡を使ったブラウザ内での画像カラー抽出",
+        "角度ダイヤルとドラッグ可能なカラーストップを備えた対話的CSSグラデーション作成",
+        "スマート明度自動調整付きのWCAG 2.1 AA・AAAコントラストチェッカー",
+        "調和カラーパレット生成（類似色、補色、トライアド、テトラード）",
+        "Brettel＆Vienot行列による全8種の色覚特性シミュレーション",
+        "トラッキングゼロの100%プライベートなローカルメモリ実行"
+      ],
+      "howTo": [
+        "上部ナビゲーションバーまたはセグメント切り替えからモジュールを選択します。",
+        "対話型コントロールを使って色を選択、抽出、または生成します。",
+        "任意の色見本をクリックするとHEX、RGB、またはHSLの値をコピーできます。",
+        "コントラスト確認やグラデーション作成のためワンクリックでモジュール間に色を受け渡せます。"
+      ],
+      "faqs": [
+        {
+          "id": "faq-privacy",
+          "question": "アップロードした画像や色はサーバーに送信されますか？",
+          "answer": "いいえ。Color Studioのすべてはお使いのデバイスのブラウザメモリ内で動作します。画像はHTML5 Canvas上でローカルデコードされ、パソコンの外に出ることはありません。"
+        },
+        {
+          "id": "faq-wcag",
+          "question": "アクセシビリティにはどのくらいのコントラスト比が必要ですか？",
+          "answer": "WCAG 2.1ではレベルAAで通常テキストに最低4.5:1、大きいテキスト（18pt以上または太字14pt以上）に3:1が求められます。レベルAAAでは通常テキスト7:1、大きいテキスト4.5:1が必要です。"
+        },
+        {
+          "id": "faq-sharing",
+          "question": "異なるモジュール間で色を受け渡せますか？",
+          "answer": "はい。すべての色見本にはコントラストチェッカー、グラデーション生成、パレット生成、カラーピッカーへワンクリックで送るクイックボタンが付いています。"
+        }
+      ]
+    },
+    "device-studio": {
+      "name": "Device Studio",
+      "shortDescription": "統合ブラウザ診断スイート: Webカメラ、マイク、スピーカー、回線速度、グローバルIP、画面共有。",
+      "hubDescription": "Webカメラ、マイク、スピーカー、回線速度、IP、画面共有をテスト。",
+      "description": "サーバー追跡なしでカメラ、マイク、音声出力、インターネット速度、公開IP、画面共有をテスト・調整・診断します。6つの独立テストモジュール、会議準備チェック、デバイス健全性スコア、診断レポート機能を備えています。",
+      "about": "Acklet Device Studioは6つの必須ハードウェア・ネットワーク診断ツールを1つのブラウザ環境へ統合しました。\n\n解像度とFPSをライブ検出するWebカメラテスト、dBメーター・オシロスコープ・5秒ループバック再生付きマイクテスト、左右ステレオ分離・周波数スイープ・ノイズ検証ができるスピーカーテスト、ダウンロード・アップロード・Ping・ジッター測定、公開IP・ISP・WebRTC漏洩チェック、画面共有テストをすべてローカルで実行します。",
+      "features": [
+        "解像度検出（4K/1080p/720p/VGA）、FPS計測、明るさ分析、スナップショット保存付きライブWebカメラテスト",
+        "デシベル(dBFS)メーター、波形オシロスコープ、FFT周波数スペクトラム、5秒ループバック再生付きマイク解析",
+        "左右ステレオ分離、20Hz–20kHz周波数スイープ、ノイズ発生機能付きスピーカー＆ヘッドホン診断",
+        "ダウンロード速度、アップロード速度、Ping遅延、ジッターを計測する正確な回線速度テスト",
+        "IPv4/IPv6、ISP、ASN、地理情報、ローカルLAN漏洩チェック、ネットワーク詳細を表示する公開IP検査",
+        "共有対象選択、取得解像度、ライブFPS、システム音声取得を検証する画面共有診断",
+        "Zoom、Google Meet、Microsoft Teams向けに映像・音声・回線を一括チェックするワンクリック会議準備テスト",
+        "映像・音声・録画データを外部サーバーへ一切送信しない100%クライアント側プライバシー保証"
+      ],
+      "howTo": [
+        "上部タブまたはランディングページのカードからハードウェアまたはネットワークモジュールを選択します。",
+        "カメラ、マイク、または画面共有の権限確認が出たらブラウザで許可してください。",
+        "ライブテストの案内に従ってデバイスの応答、音量レベル、または回線速度を確認します。",
+        "大切なビデオ会議の前には「会議準備テスト」で総合システムチェックを実行してください。"
+      ],
+      "faqs": [
+        {
+          "id": "faq-privacy",
+          "question": "カメラ映像やマイク音声はサーバーに保存または送信されますか？",
+          "answer": "いいえ。Device Studioのすべてはブラウザのサンドボックス内で完結します。映像フレーム、音声録音、画面キャプチャが外部サーバーや第三者へ送信されることは一切ありません。"
+        },
+        {
+          "id": "faq-permissions",
+          "question": "なぜブラウザはカメラ、マイク、画面共有の許可を求めるのですか？",
+          "answer": "Webブラウザでは、Webページが物理ハードウェアにアクセスしたり画面をキャプチャしたりする前にユーザーの明示的な許可が必要です。権限はいつでもアドレスバーの設定から取り消せます。"
+        },
+        {
+          "id": "faq-speed-accuracy",
+          "question": "ブラウザでのインターネット速度テストの精度はどの程度ですか？",
+          "answer": "大容量のグローバルCDNエンドポイントに対し標準HTTPSストリーミングで持続スループットと往復時間（RTT）を測定するため、Flashやプラグイン不要で実環境に近い帯域を計測します。"
+        },
+        {
+          "id": "faq-loopback",
+          "question": "マイクループバックテストとは何ですか？",
+          "answer": "ループバックテストでは声を5秒間録音し、スピーカーまたはヘッドホンからそのまま再生します。通話相手から自分の声がどう聞こえているかを正確に確認できます。"
+        }
+      ]
+    },
+    "temp-email": {
+      "name": "使い捨てメール",
+      "shortDescription": "使い捨ての一時メールアドレスを発行し、リアルタイムで受信してOTPコードや認証リンクを自動抽出します。",
+      "hubDescription": "使い捨て一時受信トレイを作成しリアルタイムでOTPを抽出。",
+      "description": "ワンクリックコピー付きの一時メールアドレスを即座に作成し、スマート自動更新で新着メールをリアルタイム受信し、OTP確認コードや認証リンクを自動抽出します。\n\n複数の一時受信トレイの同時管理、QRコードを使った別デバイスとの共有、トラッキング防止付きの安全なHTMLメール表示にも対応。登録や個人情報は不要です。",
+      "about": "使い捨てメールは Mail.tm API を利用したプライベートな一時受信ボックスサービスです。個人のメールアドレスをさらしたり迷惑メールを受け取ったりせずに、登録確認メールやOTPコードを受信できます。\n\nすべてのメッセージと受信トレイは一時的で自動的に期限切れとなり、テストや検証時のプライバシーを守ります。",
+      "features": [
+        "ページ読み込み時に一時メールを即時発行",
+        "Mail.tm の公開インフラおよびAPIを採用",
+        "更新間隔を設定可能なライブ受信トレイ（5秒、10秒、15秒、30秒、手動）",
+        "4〜8桁の確認コードを検出して1クリックでコピーできるスマートOTP抽出",
+        "1クリックで開ける認証リンク自動検出機能",
+        "CSS漏れを防ぐ安全なサンドボックスHTMLメール描画",
+        "遠隔スパイピクセルをブロックするプライバシー保護機能",
+        "複数の一時受信トレイを簡単に切り替えられるマルチ管理",
+        "モバイル端末で同じ受信トレイを開けるQRコード共有",
+        "送信者、件名、OTP、添付ファイルによる即時検索とフィルタリング",
+        "WCAG AA準拠の高コントラストなダーク＆ライトテーマ対応",
+        "専用スライド表示付きレスポンシブモバイルレイアウト"
+      ],
+      "howTo": [
+        "生成された一時メールアドレスをワンクリックでコピーします。",
+        "Webサイト登録やメール送信テスト時にそのアドレスを使用します。",
+        "受信トレイに新着メールが届くまで数秒待ちます。",
+        "メールをクリックして内容を読むか、強調表示されたOTPコードをすぐにコピーします。",
+        "完了したら受信トレイを切り替えたりアドレスを変更したり、メールボックスを削除できます。"
+      ],
+      "faqs": [
+        {
+          "id": "faq-what-is-temp-email",
+          "question": "一時メールアドレスとは何ですか？",
+          "answer": "一時（使い捨て）メールアドレスは、本物の個人アドレスを公開せずにメールを受け取るための仮の受信トレイです。メインの受信トレイを迷惑メール、広告配信、情報漏洩から守ります。"
+        },
+        {
+          "id": "faq-how-long-active",
+          "question": "一時メールアドレスはどのくらい維持されますか？",
+          "answer": "一時受信トレイとメールは揮発性です。ブラウザセッションでアクティブな間は引き続きアクセスおよび自動更新されます。Mail.tmでは自動期限切れと削除まで一時保持されますが、長期保管目的には適していません。"
+        },
+        {
+          "id": "faq-can-i-send-email",
+          "question": "この一時アドレスからメールを送信できますか？",
+          "answer": "いいえ。スパムや悪用を防ぐため、Mail.tmとAckletでは受信のみ対応しており、メールを送信することはできません。"
+        },
+        {
+          "id": "faq-otp-detection",
+          "question": "スマートOTP抽出はどのように動作しますか？",
+          "answer": "メールが届くと、ローカルパーサーが件名、プレーンテキスト、HTML本文から認証コードやPIN、ワンタイムパスワードを検索します。見つかるとバナー上に大きく表示し、ワンクリックでコピーできるようにします。"
+        },
+        {
+          "id": "faq-privacy-security",
+          "question": "この一時メールサービスは安全でプライベートですか？",
+          "answer": "はい。アカウントやパスワード、個人情報の入力は不要で、追跡ピクセルも既定でブロックされます。ただし一時ドメインは公開・一時的な性質上、銀行・金融・官公庁などの重要アカウントには絶対に使用しないでください。"
+        },
+        {
+          "id": "faq-multiple-inboxes",
+          "question": "複数の一時メールを同時に管理できますか？",
+          "answer": "はい。最大5つの一時受信トレイを同時に発行し、ツール上部の切り替えメニューで自由に行き来できます。"
+        }
+      ]
+    },
+    "file-converter": {
+      "name": "ファイルコンバーター",
+      "shortDescription": "文書、表計算、プレゼン資料などのファイルを構造チェック付きで忠実かつ安全に変換。",
+      "hubDescription": "文書、表計算、プレゼン、各種ファイルをプライベートに変換。",
+      "description": "最大20件のドキュメントをアップロードし、構造要素を確認し、レイアウト忠実度とページ範囲を設定して、透かしなしの個別ファイルまたは一括ZIPアーカイブをダウンロードできます。",
+      "about": "ファイルコンバーターはDOCX、XLSX、PDFなど主要形式間のマルチフォーマット一括変換に対応しています。\n\n高度な構造チェック、レイアウト忠実度プリセット、OCR対応、自動クリーンアップを備えています。",
+      "features": [
+        "バッチキューにより最大20件の文書を同時変換",
+        "構造チェックが見出し、表、段組、埋め込み画像を自動検出",
+        "レイアウト忠実度プリセット: 編集可能テキスト、バランス配置、完全レイアウト",
+        "指定ページ範囲のみの変換に対応（例: 1-3, 5）",
+        "一括ZIPアーカイブ生成または個別ドキュメントのダウンロード",
+        "1時間後に自動削除、トラッキングや透かしは一切なし"
+      ],
+      "howTo": [
+        "最大20件のドキュメントを選択またはドロップしてアップロードします。",
+        "変換先形式、レイアウト忠実度、必要に応じてページ範囲を選択します。",
+        "「変換」をクリックして非同期処理を実行し、完了後にダウンロードします。"
+      ],
+      "faqs": [
+        {
+          "id": "formats",
+          "question": "どのファイル形式に対応していますか？",
+          "answer": "Microsoft Word (.docx, .doc)、Excel (.xlsx, .xls, .csv)、PowerPoint (.pptx, .ppt)、OpenDocument (.odt, .ods, .odp)、プレーンテキスト (.txt)、およびPDF出力に対応しています。"
+        },
+        {
+          "id": "structure-check",
+          "question": "構造チェック機能とは何ですか？",
+          "answer": "構造チェックは変換前にドキュメント内の見出し、表、段組、画像を自動解析し、わかりやすいラベルチップとして事前表示する機能です。"
+        },
+        {
+          "id": "retention",
+          "question": "アップロードされたファイルはどのくらい保存されますか？",
+          "answer": "アップロードされたファイルおよび変換後の出力ファイルはすべて、1時間後にサーバーストレージから自動削除されます。"
+        }
+      ]
+    },
+    "url-shortener": {
+      "name": "URL短縮ツール",
+      "shortDescription": "長いリンクを共有しやすいコンパクトな短縮URLに変換します。",
+      "hubDescription": "長いリンクを共有しやすい短いURLに短縮。",
+      "description": "長いリンクを任意のエイリアスや有効期限付きでコンパクトなURLに短縮します。アカウント作成不要で有効期限設定、遷移先の事前確認、合計クリック数の計測が可能です。\n\nトラッキングやCookieなしでブラウザから直接管理できます。",
+      "about": "URL短縮ツールはリンクをコンパクトなURLに変換します。カスタムエイリアス、有効期限、リンクプレビュー、QRコード生成に対応しています。\n\nリンクは宛先へ直接リダイレクトし、末尾にプラス記号 (+) を付けると訪問前にリンク先を確認できます。",
+      "features": [
+        "デバイス別管理によりブラウザで快適に動作",
+        "Base62短縮コード（6〜7文字）",
+        "空き状況確認付きカスタムエイリアス",
+        "有効期限プリセット（7日、30日、1年、無期限）",
+        "末尾に「+」を付けるだけのプレビューページ機能",
+        "短縮リンクのQRコード生成機能",
+        "リダイレクト先URLの安全性検証",
+        "アカウントや登録は一切不要"
+      ],
+      "howTo": [
+        "入力欄にリンクを貼り付けます。",
+        "必要に応じてエイリアスまたは有効期限を設定します。",
+        "「短縮」を選択します。",
+        "短縮されたリンクをコピーするかQRコードを生成します。"
+      ],
+      "faqs": [
+        {
+          "id": "faq-tracking",
+          "question": "クリックは追跡されますか？",
+          "answer": "総クリック数のみが記録されます。IPアドレス、ユーザー識別子、Cookieは一切保存されません。"
+        },
+        {
+          "id": "faq-alias",
+          "question": "独自のエイリアスを指定できますか？",
+          "answer": "はい。英字、数字、ハイフン、アンダースコアを使って3〜30文字のエイリアスを設定できます。"
+        },
+        {
+          "id": "faq-expiry",
+          "question": "リンクはどのくらいの期間有効ですか？",
+          "answer": "リンクは7日、30日、1年、または無期限に設定できます。期限が切れるとリダイレクトされなくなります。"
+        },
+        {
+          "id": "faq-preview",
+          "question": "プレビューページとは何ですか？",
+          "answer": "任意の短縮リンクの末尾にプラス記号 (+) を追加すると、アクセス前に宛先URL、安全性チェック、クリック数を確認できます。"
+        },
+        {
+          "id": "faq-qr",
+          "question": "短縮リンクのQRコードを作成できますか？",
+          "answer": "はい。任意の短縮リンクで「QRを作成」を選ぶとQR生成ツールで開けます。"
+        }
+      ]
+    },
+    "watermark-remover": {
+      "name": "透かし除去ツール",
+      "shortDescription": "AIインペインティングを使って画像から透かし、ロゴ、スタンプ、不要な重ね文字を除去。",
+      "hubDescription": "画像から透かし、ロゴ、スタンプをローカルで綺麗に除去。",
+      "description": "AI自動検出またはブラシ・矩形による精密な手動選択で透かし入り画像を修復します。周囲の背景パターンを解析し自然な背景を再構築します。\n\n比較スライダーでBefore/Afterを確認し、元の解像度を保ったままPNG、JPG、WebP形式でダウンロードできます。",
+      "about": "透かし除去ツールは画質を落とさずに写真からウォーターマーク、著作権スタンプ、テキスト、不要なオーバーレイを検出・消去するAIツールです。\n\n高度なパッチ補完と多重解像度背景再構築により、未選択部分の画質はそのまま保ちつつ選択領域を周囲になじませます。",
+      "features": [
+        "パッチ補完およびテクスチャ合成を用いたAI背景再構築",
+        "文字・スタンプ・ロゴ・反復パターン向け自動透かし検出",
+        "太さ調整と滑らかなストロークを備えた手動ブラシ選択",
+        "広範囲の四角い透かしを素早く囲める矩形選択ツール",
+        "修復品質を確認できる対話的Before/After比較スライダー",
+        "マスク外ピクセルの鮮明さと元の画像サイズを100%保持",
+        "PNG（可逆）、JPG（高画質）、WebPのマルチフォーマット書き出し",
+        "ドラッグ＆ドロップ、ファイル選択、クリップボード貼り付け (⌘V / Ctrl+V) に完全対応",
+        "リモート画像保存を行わない100%一時的ブラウザ処理"
+      ],
+      "howTo": [
+        "ドラッグ＆ドロップ、ファイル選択、またはクリップボード貼り付けで画像を読み込みます。",
+        "AI自動検出を使うか、ブラシまたは矩形ツールで透かしの上を塗りつぶします。",
+        "「透かしを除去」をクリックしてAI背景再構築を実行します。",
+        "Before/After比較スライダーで仕上がりを確認します。",
+        "除去後の画像をPNG、JPG、またはWebP形式でダウンロードします。"
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "アップロードした画像はサーバーに保存または記録されますか？",
+          "answer": "いいえ。すべての画像処理と補完はブラウザセッション内で一時的に実行されます。画像がデータベースに保存されたり第三者に共有されたりすることはありません。"
+        },
+        {
+          "id": "formats",
+          "question": "どの画像形式の読み込みと書き出しに対応していますか？",
+          "answer": "JPG、JPEG、PNG、WebP画像を読み込め、元の解像度をそのまま維持したPNG、JPG、またはWebPとして書き出せます。"
+        },
+        {
+          "id": "quality",
+          "question": "透かし除去によって画像の他の部分までぼやけたり劣化したりしますか？",
+          "answer": "いいえ。補完アルゴリズムは選択マスク内のピクセルのみを変更します。マスク外の領域はビット単位で元の品質のまま保持されます。"
+        },
+        {
+          "id": "selection",
+          "question": "自動検出と手動ブラシ選択を組み合わせられますか？",
+          "answer": "はい。AI自動検出で透かしをハイライトした後、除去を実行する前にブラシや矩形ツールでマスクを追加・消去できます。"
+        }
+      ]
+    },
+    "image-converter": {
+      "name": "画像変換ツール",
+      "shortDescription": "アップロードなしでブラウザ上で画像を変換・圧縮・リサイズ。",
+      "hubDescription": "アップロードなしでブラウザ上で画像を変換・圧縮・リサイズ。",
+      "description": "WebP、JPG、PNG、AVIF、SVG画像をブラウザ内でカスタム品質圧縮やリサイズ付きで相互変換。",
+      "about": "画像変換ツールを使えば外部サーバーへファイルを送信せずブラウザ上で画像を直接変換、最適化、サイズ変更できます。",
+      "features": [
+        "JPG、PNG、WebP、AVIF、SVG間の相互変換",
+        "非可逆圧縮向けのカスタム品質スライダー",
+        "複数画像の一括バッチ処理",
+        "100%プライベートなブラウザ内処理"
+      ],
+      "howTo": [
+        "画像を選択するかドロップします。",
+        "変換先の画像形式と品質を選択します。",
+        "変換された画像を個別またはZIPアーカイブでダウンロードします。"
+      ],
+      "faqs": [
+        {
+          "id": "img-privacy",
+          "question": "画像はどこかのサーバーにアップロードされますか？",
+          "answer": "いいえ。画像処理は100%お使いのブラウザ内でローカル実行されます。"
+        }
+      ]
+    },
+    "image-compressor": {
+      "name": "画像圧縮ツール",
+      "shortDescription": "サーバーへのアップロードなしでブラウザ上から直接画像を圧縮・最適化。",
+      "hubDescription": "サーバーアップロードなしでブラウザ内で画像を圧縮・最適化。",
+      "description": "PNG、JPG、WebP、AVIF、GIF画像をブラウザ上で直接圧縮します。全体または個別の品質設定、出力形式、縦横比を保ったリサイズ、メタデータ保持などを外部送信なしで設定できます。",
+      "about": "画像圧縮ツールは見た目の鮮明さを維持したままファイルサイズを削減します。登録不要・遅延ゼロ・完全プライバシーで100%ブラウザ内動作します。",
+      "features": [
+        "最大50枚の画像（各50 MBまで）をドラッグ＆ドロップで一括アップロード",
+        "破損ファイルや偽装バイナリを防ぐマジックバイト署名検査",
+        "サムネイル、解像度、ファイルサイズが見える対話的ワークスペース",
+        "キーボード操作対応（Esc、左右矢印キー）のフル画像プレビューモーダル",
+        "全体設定パネル: スマート＆カスタムモード、品質(1-100)、出力形式、リサイズ",
+        "画像ごとの個別設定上書き（わかりやすい継承動作）",
+        "縦横比固定での比例リサイズおよびパーセント拡大縮小",
+        "メタデータ管理（保持または削除）",
+        "サーバー送信ゼロの100%プライベートクライアント処理",
+        "WCAG AA準拠の高コントラストなライト・ダーク両テーマ対応UI"
+      ],
+      "howTo": [
+        "画像をドラッグ＆ドロップするか「画像を選択」をクリックしてファイルを選びます。",
+        "圧縮プリセットを選ぶか品質・形式・サイズ設定を調整します。",
+        "ギャラリーで画像を確認し、必要に応じて個別設定を変更します。",
+        "「すべて圧縮」をクリックしてサーバー送信なしで画像を軽量化します。",
+        "最適化した画像を個別に、または1つのZIPアーカイブとしてまとめてダウンロードします。"
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "画像はどこかのサーバーにアップロードされますか？",
+          "answer": "いいえ。画像の検証、検査、圧縮はすべてブラウザメモリ内で100%完結します。画像が外部サーバーに触れることはありません。"
+        },
+        {
+          "id": "quality",
+          "question": "画像圧縮ツールはどうやって画質を落とさずサイズを小さくしていますか？",
+          "answer": "冗長なメタデータを取り除き、知覚品質を重視した高度な圧縮とエンコード最適化によって鮮明さを保ちつつファイルサイズを大幅に減らします。"
+        },
+        {
+          "id": "limits",
+          "question": "一括枚数とファイルサイズの上限は？",
+          "answer": "1セッションにつき最大50枚、1ファイルあたり最大50 MBまで圧縮できます。"
+        },
+        {
+          "id": "formats",
+          "question": "どのファイル形式に対応していますか？",
+          "answer": "画像圧縮ツールはブラウザ上でPNG、JPG、JPEG、WebP、AVIF、HEIC、GIF、BMPに対応しています。"
+        },
+        {
+          "id": "overrides",
+          "question": "画像ごとに異なる圧縮設定を適用できますか？",
+          "answer": "はい。各画像カードから全体品質、出力形式、寸法を個別に上書きできます。"
+        }
+      ]
+    },
+    "passport-photo": {
+      "name": "証明写真・パスポート写真リサイズ",
+      "shortDescription": "パスポートや公的申請用写真をブラウザ内で直接切り抜き、リサイズ、圧縮。",
+      "hubDescription": "証明写真・パスポート写真をブラウザ内で切り抜き・サイズ調整。",
+      "description": "パスポート、ビザ、受験票、印鑑、身分証用の写真をブラウザ内で直接作成できます。34以上の規格プリセット（日本、インド、UPSC/SSC/NEET、PAN、スタンプ＆署名、米国パスポート＆DVグリーンカード、英国、シェンゲン、カナダ、UAE、インドネシア、ベトナム/タイ、トルコ、香港、バングラデシュ、パキスタン、フィリピン他）に加え、比率固定トリミング、左右反転、顔位置ガイド、4×6インチ印刷シート、300 DPIメタデータ、自動容量圧縮に対応。",
+      "about": "証明写真・パスポート写真リサイズはサーバーへ一切送信せず数秒で規定サイズの証明写真を作成できます。\n\n34種類の国別・用途別プリセット（またはカスタム寸法）から選び、楕円ガイドに合わせて位置・拡大率・反転・回転を調整すれば、単一デジタルファイルまたは正確なピクセル数・300 DPIの4×6インチ印刷用シートを書き出せます。",
+      "features": [
+        "サーバーアップロードゼロの100%ローカルブラウザ処理",
+        "34種のプリセットを収録: インド（パスポート、OCI、PAN、UPSC/SSC/NEET、スタンプ、署名）、米国（パスポート＆DVグリーンカード）、英国、シェンゲン、カナダ、UAE、インドネシア、ベトナム、香港、トルコ、パキスタン、バングラデシュ、フィリピン、ナイジェリア、南アフリカほか多数",
+        "mm、cm、インチ、ピクセル単位のカスタム寸法、クイックDPI（72, 150, 300, 600）、上限KB指定",
+        "アスペクト比固定の切り抜き枠、顔位置ガイド楕円、左右反転、90°回転、低解像度ぼやけ警告",
+        "単一デジタル写真ダウンロードに加え、4×6インチ複数面付け印刷シート生成機能",
+        "オンライン申請の厳しいファイルサイズ上限を満たす自動JPEG圧縮ループ",
+        "書き出したJPGおよびPNGファイルに正確なDPIメタデータ（JFIF・pHYs）を埋め込み"
+      ],
+      "howTo": [
+        "人物写真（JPG、PNG、WebP、またはブラウザ対応HEIC）をアップロードします。",
+        "国別・申請書類プリセットを検索・選択するか、カスタム寸法を設定します。",
+        "楕円ガイドを見ながらズーム、回転、左右反転で顔の向きを整えます。",
+        "「次へ」をクリックして単一ファイルまたは4×6印刷シートをダウンロードします。"
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "パスポート写真がサーバーにアップロードされることはありますか？",
+          "answer": "いいえ。読み込み、切り抜き、リサイズ、4×6配置、DPI埋め込み、圧縮のすべての工程がブラウザ上でローカル実行されます。"
+        },
+        {
+          "id": "presets",
+          "question": "どのパスポート・ビザ・証明写真サイズが含まれていますか？",
+          "answer": "インド（パスポート 35×35mm、OCI 2×2in、PAN 25×35mm、UPSC/SSC/NEET 35×45mm、スタンプ 20×25mm、署名 50×20mm）、米国（パスポート 2×2in、DVグリーンカード 600×600px）、英国、シェンゲン、カナダ、UAE、シンガポール、マレーシア、インドネシア、ベトナム/タイ、フィリピン、香港、中国、日本、ドイツ、フランス、アイルランド、韓国、サウジアラビア、トルコ、パキスタン、バングラデシュ、ニュージーランド、ブラジル、ナイジェリア、南アフリカ、標準ID、およびカスタムサイズの全34プリセットを収録しています。"
+        },
+        {
+          "id": "filesize",
+          "question": "最大ファイルサイズ制限はどのように機能しますか？",
+          "answer": "JPG書き出し時、可能な限り精細さを維持しながら指定のKB上限以下に収まるようJPEG品質を自動調整します。"
+        },
+        {
+          "id": "dpi",
+          "question": "300 DPIのメタデータはファイルに書き込まれますか？",
+          "answer": "はい。書き出されたJPGにはJFIF DPIヘッダー、PNGには選択DPIに一致するpHYs解像度チャンクが記録されます。"
+        }
+      ]
+    },
+    "pdf-merge": {
+      "name": "PDF結合",
+      "shortDescription": "最大20個のPDFファイルを好きな順番で1つに結合します。",
+      "hubDescription": "最大20個のPDFファイルを好きな順番で1つに結合します。",
+      "description": "最大20個のPDFファイルをブラウザ内で自由な順序で結合。",
+      "features": [],
+      "howTo": [],
+      "faqs": []
+    },
+    "photo-metadata": {
+      "name": "写真メタデータ確認・削除",
+      "shortDescription": "写真に隠れたカメラ情報・撮影日時・GPS位置情報を確認し、ブラウザ内で劣化なく削除。",
+      "hubDescription": "写真のEXIFとGPSメタデータを確認してローカルで消去。",
+      "description": "JPEG、PNG、APNG、WebP、GIF、BMP、SVG、TIFF、AVIF、HEIC、JXL、ICO、Camera RAW写真のカメラ、露出、撮影日、ソフト、GPS位置情報をブラウザ内で確認し、可逆のままメタデータを消去します。",
+      "about": "写真メタデータ確認・削除ツールは、JPEG、PNG、APNG、WebP、GIF、BMP、SVG、TIFF、AVIF、HEIC、JPEG XL、ICO、Camera RAW内の隠しEXIF、XMP、IPTC、コメント情報を確認し、ピクセルを再圧縮せずに綺麗に消去します。\n\nすべてブラウザ内で100%ローカル処理されます。元ファイルは送信・変更されず、消去後の出力ファイルも自動再検証して完全に削除されたことを確認します。",
+      "features": [
+        "JPEG、PNG、APNG、WebP、GIF、BMP、SVG、TIFF、AVIF、HEIC、JXL、ICO、Camera RAW (DNG, CR2, CR3, NEF, ARW, RAF, ORF, RW2, PEF, SRW) の各100 MBまで複数ドラッグ＆ドロップ対応",
+        "わかりやすい項目分類: カメラとデバイス、露出、日時、画像情報、位置情報、ソフトウェア、その他",
+        "緯度・経度・高度・警告アラート・OpenStreetMapリンク付きの自動GPS位置検出",
+        "生のEXIF・XMP・IPTC・チャンク詳細を検索できる技術タグ一覧表",
+        "ピクセル再圧縮を行わない非破壊メタデータセグメント除去（RAW向けクリーンJPEG書き出し対応）",
+        "「すべてのメタデータを削除」または「位置情報のみ削除」を選択可能",
+        "ICCカラープロファイルと画像の向き（Orientation）を保持するオプション",
+        "個別ダウンロードまたはZIP一括ダウンロード前の自動消去検証"
+      ],
+      "howTo": [
+        "写真（JPEG、PNG、WebP、GIF、SVG、TIFF、AVIF、HEIC、RAWなど）をドロップするか「ファイルを選択」をクリックします。",
+        "わかりやすい要約、位置情報警告、または検索可能な全タグ一覧表を確認します。",
+        "「すべてのメタデータを削除」または「位置情報のみ削除」とカラープロファイル・向きの保持設定を選びます。",
+        "「メタデータを削除」をクリックして検証済みのクリーンな写真またはZIPアーカイブをダウンロードします。"
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "写真がサーバーにアップロードされることはありますか？",
+          "answer": "いいえ。すべてのメタデータ検査、セグメント消去、検証、ZIP圧縮はブラウザ内で100%ローカル完結します。"
+        },
+        {
+          "id": "lossless",
+          "question": "メタデータを削除すると画質が落ちますか？",
+          "answer": "いいえ。既定では画像ピクセルをデコード・再エンコードせずバイナリレベルで直接メタデータセグメントやタグだけを取り除きます。"
+        },
+        {
+          "id": "verification",
+          "question": "本当にメタデータが消えたかどうすればわかりますか？",
+          "answer": "クリーニング後、ダウンロード前にツールが生成ファイルを最初から自動で再読み込みし、EXIF、XMP、IPTC、GPSタグが残っていないことを確認します。"
+        },
+        {
+          "id": "formats",
+          "question": "対応している画像形式とファイルサイズは？",
+          "answer": "JPEG、PNG、APNG、WebP、GIF、BMP、SVG、TIFF、AVIF、HEIC/HEIF、JPEG XL (JXL)、ICO/CUR、Camera RAW (DNG, CR2, CR3, NEF, ARW, RAF, ORF, RW2, PEF, SRW) の1ファイル最大100 MBまで対応します。"
+        }
+      ]
+    },
+    "pdf-split": {
+      "name": "PDF分割",
+      "shortDescription": "ページ範囲抽出、Nページごとの分割、または全ページ個別保存を行います。",
+      "hubDescription": "ページ範囲抽出またはPDF各ページの個別保存をスムーズに実行。",
+      "description": "ページ範囲の抽出、Nページごとの分割、または各ページ個別の保存をブラウザ内で直接行えます。",
+      "features": [],
+      "howTo": [],
+      "faqs": []
+    },
+    "audio-trimmer": {
+      "name": "音声トリマー",
+      "shortDescription": "対話的波形上で音声クリップを切り抜き、ブラウザ内でローカル書き出し。",
+      "hubDescription": "対話的波形上で音声クリップを切り抜きローカルで書き出し。",
+      "description": "MP3、WAV、OGG (Vorbis)、M4A、AAC、FLAC、AIFF、Opus音声ファイルをサーバー送信ゼロのままブラウザ上の対話的波形ハンドルで正確にトリミングします。",
+      "about": "音声トリマーでは音声トラックを読み込み、波形を確認しながら開始・終了ハンドルをミリ秒単位で調整し、選択範囲を試聴して綺麗に切り出せます。\n\nFFmpeg WebAssemblyによりデコード・トリミング・エンコードがすべてブラウザ内で100%ローカル完結します。",
+      "features": [
+        "最大100 MBまでのMP3、WAV、OGG、M4A、AAC、FLAC、AIFF、Opusをドラッグ＆ドロップおよびファイル選択",
+        "wavesurfer.jsによる対話的な音声波形の可視化",
+        "mm:ss.ms時間入力欄と連動するドラッグ可能な開始・終了ハンドル",
+        "終了位置で正確に自動停止する選択範囲のプレビュー再生",
+        "サーバー送信ゼロのffmpeg.wasmによる100%クライアント側処理"
+      ],
+      "howTo": [
+        "トップページで「クリップを切り抜く」を選択します。",
+        "音声ファイルをドロップするかデバイスから選択します。",
+        "波形上の開始・終了ハンドルをドラッグするか正確な mm:ss.ms 時刻を入力します。",
+        "「トリミングして書き出し」をクリックし、出力ファイル (<original>_trimmed.<ext>) をダウンロードします。"
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "音声ファイルがサーバーにアップロードされますか？",
+          "answer": "いいえ。トリミングとエンコードはFFmpeg WebAssemblyを用いてブラウザ内で直接実行されます。"
+        },
+        {
+          "id": "formats",
+          "question": "どの入出力形式に対応していますか？",
+          "answer": "最大100 MBまでのMP3、WAV、OGG (Vorbis)、M4A、AAC、FLAC、AIFF、Opusに対応しています。"
+        }
+      ]
+    },
+    "pdf-compress": {
+      "name": "PDF圧縮",
+      "shortDescription": "圧縮レベルを選択し、処理前後のファイルサイズを比較できます。",
+      "hubDescription": "前後比較付きでPDFファイルサイズをスマートに削減。",
+      "description": "圧縮レベルを選び、処理前後のファイルサイズ比較をブラウザ内で直接確認できます。",
+      "features": [],
+      "howTo": [],
+      "faqs": []
+    },
+    "audio-converter": {
+      "name": "音声変換ツール",
+      "shortDescription": "MP3、OGG (Vorbis)、Opus、M4A、WAV、FLAC、AIFF間でブラウザ内プライベート音声変換。",
+      "hubDescription": "MP3、OGG、Opus、M4A、WAV、FLAC、AIFF間で音声変換。",
+      "description": "MP3、WAV、OGG (Vorbis)、Opus、M4A、AAC、FLAC、AIFF音声ファイルをサーバー送信ゼロでブラウザ上から直接変換します。",
+      "about": "音声変換ツールは一般的な非可逆・可逆音声形式をブラウザ内で直接相互変換します。\n\nMP3、OGG (Vorbis)、Opus、M4A (AAC) では128/192/320 kbpsビットレートを選べ、WAV、FLAC、AIFF、M4A (ALAC) では16/24ビット深度と44.1/48 kHzサンプリングレートを設定できます。すべてFFmpeg WebAssemblyでローカル動作します。",
+      "features": [
+        "最大100 MBまでのMP3、WAV、OGG、M4A、AAC、FLAC、AIFF、Opusをドラッグ＆ドロップおよびファイル選択",
+        "MP3、OGG (Vorbis)、Opus、M4A (AAC) 向け 128 / 192 / 320 kbps 非可逆書き出し",
+        "WAV、FLAC、AIFF、M4A (ALAC) 向け 16/24-bit・44.1/48 kHz 可逆書き出し",
+        "サーバー送信ゼロのffmpeg.wasmによる100%クライアント側処理"
+      ],
+      "howTo": [
+        "トップページで「音声」を選択します。",
+        "音声ファイルをアップロードします（最大100 MB）。",
+        "目的の出力形式と音質設定を選び、「変換」をクリックします。",
+        "変換済みファイル (<original>_converted.<ext>) をダウンロードします。"
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "音声ファイルがサーバーにアップロードされますか？",
+          "answer": "いいえ。音声変換はFFmpeg WebAssemblyを使ってブラウザ内で100%ローカル実行されます。"
+        },
+        {
+          "id": "formats",
+          "question": "どの出力形式に対応していますか？",
+          "answer": "MP3、OGG (Vorbis)、Opus、M4A (AAC)、WAV、FLAC、AIFF、M4A (ALAC) に対応しています。"
+        }
+      ]
+    },
+    "color-studio/color-picker": {
+      "name": "カラーピッカー",
+      "shortDescription": "色を選択し、明るさや透明度を細かく調整します。",
+      "hubDescription": "色を選択し、明るさや透明度を細かく調整します。"
+    },
+    "color-studio/image-extractor": {
+      "name": "画像カラー抽出",
+      "shortDescription": "画像をアップロードして主要な色を抽出します。",
+      "hubDescription": "画像をアップロードして主要な色を抽出します。"
+    },
+    "color-studio/gradient-generator": {
+      "name": "グラデーション生成",
+      "shortDescription": "線形・放射状・扇形のCSSグラデーションを作成します。",
+      "hubDescription": "線形・放射状・扇形のCSSグラデーションを作成します。"
+    },
+    "color-studio/contrast-checker": {
+      "name": "コントラストチェッカー",
+      "shortDescription": "色のコントラスト比を測りWCAG準拠性を評価します。",
+      "hubDescription": "色のコントラスト比を測りWCAG準拠性を評価します。"
+    },
+    "color-studio/palette-generator": {
+      "name": "パレット生成",
+      "shortDescription": "色相環の調和ルールを使って配色パレットを生成します。",
+      "hubDescription": "色相環の調和ルールを使って配色パレットを生成します。"
+    },
+    "color-studio/vision-simulator": {
+      "name": "色覚シミュレーター",
+      "shortDescription": "画像やパレット上で色覚特性の見え方をシミュレーションします。",
+      "hubDescription": "画像やパレット上で色覚特性の見え方をシミュレーションします。"
+    },
+    "device-studio/webcam": {
+      "name": "Webカメラテスト",
+      "shortDescription": "カメラの映像、解像度、明るさを確認します。",
+      "hubDescription": "カメラの映像、解像度、明るさを確認します。"
+    },
+    "device-studio/microphone": {
+      "name": "マイクテスト",
+      "shortDescription": "マイクの入力レベルと音声の明瞭さをテストします。",
+      "hubDescription": "マイクの入力レベルと音声の明瞭さをテストします。"
+    },
+    "device-studio/speaker": {
+      "name": "スピーカー＆オーディオ",
+      "shortDescription": "左右のステレオ音声と音量をテストします。",
+      "hubDescription": "左右のステレオ音声と音量をテストします。"
+    },
+    "device-studio/speed": {
+      "name": "インターネット速度",
+      "shortDescription": "ダウンロード速度、アップロード速度、Pingを計測します。",
+      "hubDescription": "ダウンロード速度、アップロード速度、Pingを計測します。"
+    },
+    "device-studio/ip": {
+      "name": "グローバルIP確認",
+      "shortDescription": "公開IPアドレス、プロバイダ、現在位置を確認します。",
+      "hubDescription": "公開IPアドレス、プロバイダ、現在位置を確認します。"
+    },
+    "device-studio/screen": {
+      "name": "画面共有",
+      "shortDescription": "画面全体、ウィンドウ、ブラウザタブの共有をテストします。",
+      "hubDescription": "画面全体、ウィンドウ、ブラウザタブの共有をテストします。"
+    },
+    "url-shortener/links": {
+      "name": "マイリンク",
+      "shortDescription": "短縮したURLを確認・管理します。",
+      "hubDescription": "短縮したURLを確認・管理します。"
+    }
+  },
+  "suggestions": {
+    "heading": "Suggested next step",
+    "regionAria": "Suggested next steps",
+    "hideAction": "Hide suggestions",
+    "dismissAria": "Dismiss {{name}} suggestion",
+    "whyThis": "Why this?",
+    "notUseful": "Not useful",
+    "dontSuggestAgain": "Don't suggest again",
+    "debugTitle": "Score breakdown (dev)",
+    "interests": {
+      "documents": "Documents",
+      "images": "Images",
+      "audio": "Audio",
+      "links": "Links & Sharing",
+      "data": "Data & Formats"
+    },
+    "reasons": {
+      "largePdfCompressWithSize": "File is {{sizeMb}} MB. Compress it?",
+      "largePdfCompress": "File is large. Compress PDF?",
+      "manyPagesSplit": "{{pages}} pages. Extract or split pages?",
+      "compressPdf": "Reduce PDF size for sharing?",
+      "splitPdf": "Extract specific pages?",
+      "largeImageCompressWithSize": "Image is {{sizeMb}} MB. Compress it?",
+      "largeImageCompress": "Image is still large. Compress it?",
+      "compressImage": "Optimize file size?",
+      "stripMetadata": "Remove EXIF & GPS data?",
+      "sendToClipboard": "Send across devices with a code",
+      "makeQr": "Turn into a scannable QR code",
+      "shortenLink": "Create a short shareable link",
+      "audioTrim": "Trim clip start or end?",
+      "audioConvert": "Convert to another audio format?",
+      "shareOutput": "Share via Online Clipboard",
+      "compatibleNextStep": "Open compatible next tool"
+    },
+    "why": {
+      "contextMatch": "Recommended because this tool accepts your output and fits this file context.",
+      "coldStartCapability": "Recommended because this tool accepts the output you just created.",
+      "contextSignal": "Suggested from your output size or structure and compatible input type.",
+      "frequentPair": "Suggested because you often use this tool next after this step.",
+      "matchesInterests": "Suggested because it accepts your output and matches your selected interests.",
+      "recentUsage": "Suggested because it accepts your output and you used it recently.",
+      "capabilityMatch": "Suggested because it accepts the output type you just generated."
+    }
+  }
+}

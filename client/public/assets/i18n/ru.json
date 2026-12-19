@@ -1,0 +1,2488 @@
+{
+  "shell": {
+    "nav": {
+      "tool": "Инструмент",
+      "about": "О сервисе",
+      "howToUse": "Как использовать",
+      "faq": "FAQ",
+      "related": "Похожие",
+      "signIn": "Войти",
+      "menu": "Меню",
+      "toolsSuffix": "Инструменты"
+    },
+    "drawer": {
+      "saveTool": "Сохранить",
+      "saved": "Сохранено",
+      "savedOnDevice": "Сохранено на устройстве",
+      "manage": "Управление ({{count}})",
+      "savedToolsTitle": "Сохранённые инструменты",
+      "savedToolsDesc": "Закладки на этом устройстве",
+      "shareTitle": "Поделиться",
+      "shareDesc": "Копировать ссылку, QR-код или отправить",
+      "languagesTitle": "Языки",
+      "languagesDesc": "Переключить язык интерфейса",
+      "feedbackTitle": "Отзыв",
+      "feedbackDescTool": "Быстрый пошаговый отзыв",
+      "feedbackDescApp": "Отзыв о платформе Acklet",
+      "getHelpTitle": "Помощь",
+      "getHelpDesc": "Горячие клавиши, приватность и поддержка",
+      "allToolsTitle": "Все инструменты",
+      "allToolsDesc": "Открыть полный каталог Acklet",
+      "openCue": "Открыть",
+      "back": "Назад",
+      "active": "Активен",
+      "quickJump": "Быстрый доступ",
+      "moreTools": "Ещё инструменты",
+      "openPortal": "Открыть Acklet",
+      "savedEmptyTitle": "Нет сохранённых инструментов",
+      "savedEmptyCopy": "Добавляйте инструменты в закладки для быстрого доступа.",
+      "savedToggleRemove": "Удалить текущий из сохранённых",
+      "savedToggleAdd": "Сохранить текущий инструмент",
+      "shortcutClose": "Закрыть меню",
+      "ackletToolsFallback": "Инструменты Acklet"
+    },
+    "share": {
+      "title": "Поделиться инструментом",
+      "subtitle": "Скопируйте прямую ссылку, отправьте с устройства или отсканируйте QR-код.",
+      "currentLinkLabel": "Ссылка на текущую страницу",
+      "copyLink": "Копировать ссылку",
+      "copiedConfirm": "Скопировано!",
+      "nativeShare": "Поделиться с устройства",
+      "qrTitle": "Сканировать QR-код",
+      "qrSubtitle": "Откройте эту ссылку на телефоне или планшете.",
+      "qrGenerating": "Создание QR...",
+      "copiedShort": "Скопировано"
+    },
+    "helpful": {
+      "prompt": "Был ли инструмент полезен?",
+      "yes": "Да",
+      "no": "Нет",
+      "thanks": "Спасибо за отзыв",
+      "tellUsMore": "Подробнее",
+      "yesAria": "Да, инструмент полезен",
+      "noAria": "Нет, инструмент не помог"
+    },
+    "toast": {
+      "prompt": "Всё сработало как нужно?",
+      "yes": "Да",
+      "no": "Нет",
+      "thanks": "Спасибо за отзыв",
+      "yesAria": "Да, всё сработало хорошо",
+      "noAria": "Нет, возникла проблема",
+      "dismissAria": "Скрыть запрос отзыва",
+      "closeAria": "Закрыть уведомление"
+    },
+    "errorReport": {
+      "label": "Сообщить об ошибке"
+    },
+    "feedback": {
+      "toolFeedbackSubtitle": "Отзыв об инструменте",
+      "platformFeedbackSubtitle": "Отзыв о платформе",
+      "stepProgress": "Вопрос {{current}} из ~{{total}}",
+      "reviewProgress": "Проверка и отправка",
+      "back": "Назад",
+      "continue": "Продолжить",
+      "skip": "Пропустить",
+      "submit": "Отправить отзыв",
+      "submitting": "Отправка...",
+      "retry": "Повторить",
+      "cancel": "Отмена",
+      "close": "Закрыть",
+      "edit": "Изменить",
+      "startFresh": "Начать заново",
+      "resumedNote": "Продолжено с сохранённых ответов.",
+      "anonymousNote": "Ваш отзыв анонимен, если вы не укажете email.",
+      "privacyNotice": "Мы сохраняем сообщение для улучшения Acklet. Не добавляйте личные данные.",
+      "emailLabel": "Email (необязательно)",
+      "emailPlaceholder": "you@example.com",
+      "emailHelper": "Только если вам нужен ответ.",
+      "charsCount": "{{count}} / {{max}}",
+      "q_rating": "Как вы оцениваете свой опыт?",
+      "q_ratingHint": "Выберите звезду или нажмите «Пропустить».",
+      "q_wrong": "Что пошло не так?",
+      "q_liked": "Что вам понравилось больше всего?",
+      "q_topic": "Какой отзыв вы хотите оставить?",
+      "q_bug_action": "Что вы делали в момент ошибки?",
+      "q_bug_actionPlaceholder": "Например: обновлял входящие или копировал код...",
+      "q_bug_env": "Какой браузер или устройство?",
+      "q_feature_idea": "Какая функция вам помогла бы?",
+      "q_feature_ideaPlaceholder": "Опишите желаемую возможность...",
+      "q_details": "Хотите добавить детали? (Необязательно)",
+      "q_detailsPlaceholderTool": "Что вы пытались сделать?",
+      "q_detailsPlaceholderApp": "Расскажите, что вы думаете об Acklet.",
+      "q_evidence": "Есть скриншот или файл с проблемой? (Необязательно)",
+      "chooseFile": "Выбрать файл",
+      "uploadFile": "Загрузить вложение",
+      "uploadingFile": "Загрузка...",
+      "evidenceUploaded": "Файл загружен и готов к отправке с отзывом.",
+      "evidencePending": "Выбран локально — нажмите «Загрузить вложение» или «Пропустить».",
+      "removeFile": "Удалить файл",
+      "evidenceInvalidType": "Формат не поддерживается. Выберите PNG, JPG, WEBP или PDF.",
+      "evidenceTooLarge": "Файл слишком большой. Максимум 5 МБ.",
+      "evidenceUploadFailed": "Ошибка загрузки. Попробуйте ещё раз или пропустите шаг.",
+      "q_email": "Хотите получить ответ? (Необязательно)",
+      "q_review": "Проверьте ответы",
+      "q_reviewEmpty": "Детали не добавлены — можно вернуться или отправить краткий отзыв.",
+      "thankYouTitle": "Спасибо!",
+      "thankYouBody": "Ваш отзыв отправлен.",
+      "summaryRating": "Оценка",
+      "summaryFocus": "Тема",
+      "summaryQuestionsAnswered": "Ответов",
+      "summaryEvidence": "Вложение",
+      "yesValue": "Да",
+      "noValue": "Нет",
+      "starsLabel": "{{count}} из 5 звёзд",
+      "microRatingHigh": "Рады, что вам всё понравилось.",
+      "microRatingLow": "Спасибо за сигнал — давайте уточним проблему.",
+      "microRatingMid": "Понятно — пара деталей очень поможет.",
+      "microWrong": "Спасибо — это поможет быстрее выпустить исправление.",
+      "microLiked": "Спасибо! Осталось буквально 1–2 шага.",
+      "microSaved": "Сохранено. Почти готово.",
+      "validationRatingOrSkip": "Выберите оценку или нажмите «Пропустить».",
+      "validationChoice": "Выберите вариант или нажмите «Пропустить».",
+      "validationEmail": "Введите корректный email или оставьте поле пустым.",
+      "submitFailed": "Не удалось отправить отзыв сейчас. Ответы сохранены.",
+      "rateLimited": "Вы отправили несколько отзывов подряд. Попробуйте позже.",
+      "opt_slow": "Медленно",
+      "opt_confusing": "Непонятно",
+      "opt_bug": "Ошибка (Баг)",
+      "opt_missingFeature": "Нет нужной функции",
+      "opt_other": "Другое",
+      "opt_fastSimple": "Быстро и просто",
+      "opt_cleanDesign": "Чистый дизайн",
+      "opt_accurate": "Точные результаты",
+      "opt_privacyFirst": "Фокус на приватности",
+      "opt_worksWell": "Работает отлично",
+      "opt_bugOrError": "Ошибка или сбой",
+      "opt_featureRequest": "Предложение функции",
+      "opt_unclear": "Непонятная инструкция",
+      "opt_somethingWorksWell": "Что-то работает отлично",
+      "opt_somethingNotWorking": "Что-то не работает",
+      "opt_suggestionAcklet": "Идея для Acklet",
+      "env_chromeDesktop": "Chrome (ПК)",
+      "env_safari": "Safari (Mac / iPhone)",
+      "env_firefox": "Firefox",
+      "env_mobileAndroid": "Браузер Android",
+      "env_other": "Другой браузер / устройство"
+    },
+    "topbar": {
+      "hubLabel": "Центр инструментов Acklet",
+      "sectionsAria": "Разделы инструмента",
+      "parentToolAria": "Основной инструмент: {{name}}",
+      "subToolAria": "Текущий подинструмент: {{name}}",
+      "signInTitle": "Войти или присоединиться к Acklet",
+      "getStarted": "Начать"
+    },
+    "theme": {
+      "switchToLight": "Переключить на светлую тему",
+      "switchToDark": "Переключить на тёмную тему",
+      "toggleTitle": "Переключить тему"
+    },
+    "profile": {
+      "accountMenuAria": "Меню аккаунта {{name}}",
+      "profileInfo": "Данные профиля",
+      "savedTools": "Сохранённые инструменты",
+      "signOut": "Выйти",
+      "signingOut": "Выход…",
+      "closeProfileAria": "Закрыть данные профиля",
+      "dismissNoticeAria": "Скрыть уведомление о входе",
+      "nameLabel": "Имя",
+      "emailLabel": "Эл. почта",
+      "providerLabel": "Провайдер входа",
+      "createdLabel": "Аккаунт создан",
+      "closeBtn": "Закрыть",
+      "accountFallback": "Аккаунт"
+    },
+    "categories": {
+      "all": "Все",
+      "design": "Дизайн",
+      "developer": "Разработчику",
+      "diagnostics": "Диагностика",
+      "favorites": "Избранное",
+      "recent": "Недавние",
+      "security": "Безопасность",
+      "studios": "Студии",
+      "utilities": "Утилиты",
+      "documents": "Документы",
+      "converters": "Конвертеры",
+      "formatters": "Форматтеры",
+      "media": "Медиа",
+      "images": "Изображения",
+      "linksWeb": "Ссылки/Веб",
+      "actions": "Действия",
+      "navigation": "Навигация",
+      "operations": "Операции"
+    },
+    "hub": {
+      "chooseMatchingTask": "Выберите подходящую задачу:",
+      "clearSearch": "Очистить поиск",
+      "directTask": "Прямая задача:",
+      "emptyCategoryDesc": "В этой категории нет доступных инструментов.",
+      "emptyFavDesc": "Нажмите на звёздочку у любого инструмента, чтобы сохранить его здесь для быстрого доступа.",
+      "emptyFavTitle": "Пока нет избранного",
+      "emptyRecentDesc": "Открытые вами инструменты появятся здесь.",
+      "emptyRecentTitle": "Нет недавних инструментов",
+      "emptySearchQueryDesc": "Нет инструментов по запросу «{{query}}». Попробуйте другое ключевое слово.",
+      "emptySearchTitle": "Инструменты не найдены",
+      "filterToolsAria": "Фильтр инструментов",
+      "heading": "Инструменты",
+      "matchingOperationsAria": "Подходящие операции",
+      "removeFavoriteAria": "Удалить {{name}} из избранного",
+      "searchAria": "Поиск инструментов и операций",
+      "searchPlaceholder": "Поиск инструментов",
+      "subheading": "Простые и приватные инструменты на каждый день. Без регистрации.",
+      "toggleFavoriteTitle": "Переключить избранное",
+      "openTool": "Открыть инструмент →",
+      "addFavoriteAria": "Добавить {{name}} в избранное",
+      "toolCountWord_one": "инструмент",
+      "toolCountWord_other": "инструментов"
+    },
+    "a11y": {
+      "skipToContent": "Перейти к содержимому",
+      "edgeHintPrefix": "Наведите на край или нажмите",
+      "edgeHintSuffix": "для инструментов",
+      "dismissHint": "Скрыть подсказку",
+      "goToTool": "Перейти к {{name}}"
+    },
+    "toolHeader": {
+      "aboutAria": "Об этом инструменте",
+      "actionsAria": "Действия инструмента",
+      "copyLinkAria": "Копировать ссылку на инструмент",
+      "linkCopiedAria": "Ссылка скопирована в буфер обмена",
+      "savedFavTitle": "Сохранено в избранное",
+      "saveFavTitle": "Сохранить инструмент в избранное",
+      "shareTitle": "Поделиться инструментом"
+    },
+    "aboutCard": {
+      "readMore": "Подробнее",
+      "readMoreAria": "Читать полную документацию и FAQ"
+    },
+    "details": {
+      "aria": "Характеристики и детали инструмента",
+      "title": "Детали",
+      "category": "Категория",
+      "price": "Цена",
+      "free": "Бесплатно",
+      "platform": "Платформа",
+      "webBrowser": "Веб-браузер",
+      "signUp": "Регистрация",
+      "notRequired": "Не требуется"
+    },
+    "footer": {
+      "animatedIconsBy": "Анимированные иконки от",
+      "by": "от",
+      "iconsBy": "Иконки от",
+      "privacy": "Конфиденциальность",
+      "terms": "Условия",
+      "contact": "Контакты",
+      "feedback": "Отзыв"
+    },
+    "sidebar": {
+      "browseAllTools": "Все инструменты",
+      "categoriesHeading": "Категории",
+      "directoryAria": "Каталог навигации по инструментам",
+      "filterPlaceholder": "Поиск инструментов...",
+      "helpTooltip": "Помощь и поддержка",
+      "mobileMenuAria": "Меню навигации",
+      "searchTools": "Поиск инструментов",
+      "toolsNavAria": "Навигация по инструментам",
+      "viewAll": "Показать все",
+      "toolsFound_one": "Найден {{count}} инструмент",
+      "toolsFound_other": "Найдено инструментов: {{count}}"
+    },
+    "settings": {
+      "title": "Настройки",
+      "closeAria": "Закрыть настройки",
+      "done": "Готово",
+      "themeLabel": "Тема",
+      "themeLight": "Светлая",
+      "themeDark": "Тёмная",
+      "themeSystem": "Системная",
+      "reduceMotion": "Уменьшить анимацию",
+      "reduceTransparency": "Уменьшить прозрачность",
+      "smartSuggestions": "Smart next-step suggestions",
+      "suggestionInterests": "Workflow interests",
+      "suggestionSignalsLabel": "Stored signals (on this device)",
+      "suggestionSignalsSummary": "{{completions}} runs · {{transitions}} transitions · {{blocked}} hidden · {{chain}} in session",
+      "clearSuggestionData": "Clear my suggestion data",
+      "suggestionDataCleared": "Cleared"
+    },
+    "navbar": {
+      "exploreMore": "Смотреть ещё",
+      "exploreMoreAria": "Смотреть другие инструменты",
+      "exploreToolsTitle": "Все инструменты",
+      "openDrawerAria": "Открыть панель навигации инструментов",
+      "optionsAria": "Параметры инструмента (Поделиться, Тема, Главная)",
+      "shareTool": "Поделиться инструментом"
+    },
+    "exploreDrawer": {
+      "title": "Все инструменты",
+      "closeAria": "Закрыть панель обзора",
+      "searchPlaceholder": "Поиск инструментов по названию, категории, функции...",
+      "currentBadge": "Текущий",
+      "emptyResults": "Не найдено инструментов по запросу «{{query}}»",
+      "viewAllOnHub": "Все инструменты в каталоге →"
+    },
+    "commandPalette": {
+      "ariaLabel": "Палитра команд",
+      "placeholder": "Поиск инструментов, утилит и действий...",
+      "searchAria": "Поиск инструментов и действий",
+      "emptyResults": "Инструменты или действия по запросу «{{query}}» не найдены",
+      "shortcutNavigate": "Навигация",
+      "shortcutSelect": "Выбрать",
+      "actionThemeTitle": "Переключить тему",
+      "actionThemeDesc": "Переключиться между светлой и тёмной темой",
+      "actionSidebarTitle": "Переключить боковую панель",
+      "actionSidebarDesc": "Развернуть или свернуть боковую панель каталога",
+      "navHubTitle": "Перейти в каталог инструментов",
+      "navHubDesc": "Просмотреть все доступные утилиты и модули",
+      "navPortalTitle": "Вернуться на портал Acklet",
+      "navPortalDesc": "Открыть главный портал Acklet в новой вкладке",
+      "resultsCount_one": "{{count}} результат",
+      "resultsCount_other": "Результатов: {{count}}"
+    },
+    "workspace": {
+      "defaultTitle": "Файлы для обработки",
+      "configAria": "Настройки инструмента",
+      "filesQueueAria": "Очередь файлов",
+      "addFiles": "Добавить файлы",
+      "addMoreTitle": "Добавить ещё файлы в пакет",
+      "clear": "Очистить",
+      "clearAllTitle": "Удалить все файлы",
+      "more": "Ещё",
+      "moreActions": "Другие действия",
+      "selectAll": "Выбрать все",
+      "resetAll": "Сбросить все"
+    },
+    "fileCard": {
+      "clickToRename": "Нажмите, чтобы переименовать файл",
+      "failed": "Ошибка",
+      "options": "Параметры",
+      "previewTitle": "Предпросмотр {{name}}",
+      "removeFile": "Удалить файл",
+      "renameFile": "Переименовать файл",
+      "retry": "Повторить",
+      "save": "Сохранить"
+    },
+    "dropzone": {
+      "dropFilesAria": "Перетащите файлы",
+      "landHere": "Перетащите сюда...",
+      "moreUploadOptions": "Дополнительные способы загрузки",
+      "moreSources": "Другие источники",
+      "fileSourceOptions": "Параметры источника файлов",
+      "comingSoon": "Скоро",
+      "privacyBadge": "Файлы обрабатываются прямо в браузере",
+      "selectFiles": "Выбрать файлы",
+      "dropPdfsOverlay": "Перетащите PDF-файлы сюда",
+      "popularConversions": "ПОПУЛЯРНЫЕ КОНВЕРТАЦИИ",
+      "popularOptionsAria": "Популярные варианты",
+      "thisDevice": "Это устройство",
+      "uploadFromDeviceAria": "Загрузить с этого устройства",
+      "chooseFromDevice": "Выбрать файлы на этом устройстве",
+      "clipboard": "Буфер обмена",
+      "importFromClipboard": "Импорт из буфера обмена",
+      "importClipboardTooltip": "Импорт из Acklet Буфера или буфера устройства",
+      "dropPdfHeading": "Перетащите PDF сюда",
+      "deviceSubtext": "Или выберите файл на вашем устройстве",
+      "selectPdf": "Выбрать PDF",
+      "dropPdfAria": "Перетащите PDF-файлы сюда или нажмите Enter для обзора"
+    },
+    "cloud": {
+      "dropbox": "Dropbox",
+      "googleDrive": "Google Drive",
+      "microsoftOneDrive": "Microsoft OneDrive",
+      "oneDrive": "OneDrive",
+      "addFromDropboxAria": "Добавить из Dropbox",
+      "addFromGoogleDriveAria": "Добавить из Google Drive",
+      "addFromOneDriveAria": "Добавить из Microsoft OneDrive",
+      "importFromDropbox": "Импортировать файлы из Dropbox",
+      "importFromGoogleDrive": "Импортировать файлы из Google Drive",
+      "importFromOneDrive": "Импортировать файлы из Microsoft OneDrive",
+      "importFromProvider": "Импорт из {{provider}}",
+      "saveToProvider": "Сохранить в {{provider}}",
+      "exportDestination": "Место экспорта",
+      "selectFiles": "Выбрать файлы",
+      "closePickerAria": "Закрыть окно {{provider}}",
+      "tryAgain": "Попробовать снова",
+      "oneDriveSetupTitle": "Требуется настройка Microsoft OneDrive",
+      "oneDriveSetupCopy": "Интеграция с OneDrive изолирована и остаётся отключённой, пока на сервере не настроены ONEDRIVE_CLIENT_ID и ONEDRIVE_CLIENT_SECRET.",
+      "connectDropboxTitle": "Подключить Dropbox",
+      "connectDropboxCopy": "Войдите в аккаунт Dropbox, чтобы импортировать файлы или сохранять результаты напрямую.",
+      "dropboxSetupRequired": "Требуется настройка Dropbox",
+      "connectOneDriveTitle": "Подключить Microsoft OneDrive",
+      "connectOneDriveCopy": "Авторизуйте аккаунт Microsoft с минимальными разрешениями OneDrive.",
+      "connectOneDriveBtn": "Подключить OneDrive",
+      "connectGoogleTitle": "Подключить Google Drive",
+      "connectGoogleCopy": "Авторизуйте аккаунт Google для открытия Google Picker или сохранения файлов (только доступ drive.file).",
+      "connectGoogleBtn": "Подключить аккаунт Google",
+      "googleSetupRequired": "Требуется настройка Google Drive",
+      "savedToProvider": "Сохранено в {{provider}}",
+      "openInProvider": "Открыть в {{provider}}",
+      "done": "Готово",
+      "chooseAccount": "Выберите аккаунт {{provider}}",
+      "addAccount": "+ Добавить аккаунт",
+      "expired": "Срок истёк",
+      "reconnectRequired": "Требуется повторное подключение",
+      "reconnect": "Переподключить",
+      "reconnectDropbox": "Переподключить Dropbox",
+      "reconnectOneDrive": "Переподключить OneDrive",
+      "reconnectGoogle": "Переподключить Google",
+      "removeAccount": "Удалить {{email}}",
+      "importingSelected": "Импорт выбранных файлов...",
+      "openingGooglePicker": "Открытие Google Picker...",
+      "savingTo": "Сохранение в:",
+      "switchAccount": "Сменить аккаунт",
+      "destinationFolder": "Папка назначения",
+      "fileName": "Имя файла",
+      "uploadingFilesNote": "Загрузка {{count}} файлов в {{destination}}",
+      "backParentAria": "В родительскую папку",
+      "folderNavAria": "Навигация по папкам",
+      "searchFilesInAria": "Поиск файлов в {{provider}}",
+      "searchPlaceholder": "Поиск в {{provider}}...",
+      "filesAndFoldersAria": "Файлы и папки {{provider}}",
+      "loadingFiles": "Загрузка файлов {{provider}}...",
+      "noFilesMatch": "Нет файлов по запросу «{{query}}».",
+      "noMatchingFiles": "В этой папке нет подходящих файлов.",
+      "emptyFolder": "Эта папка пуста.",
+      "folder": "Папка",
+      "loadingMore": "Загрузка ещё...",
+      "loadMoreFiles": "Загрузить ещё файлы",
+      "accountStepHint": "Выберите аккаунт, добавьте новый или удалите текущий доступ",
+      "selectMultipleFilesPrompt": "Выберите один или несколько файлов для импорта",
+      "selectSingleFilePrompt": "Выберите файл для импорта",
+      "destinationLabel": "Назначение: {{destination}}",
+      "importing": "Импорт...",
+      "selectCount": "Выбрать ({{count}})",
+      "select": "Выбрать",
+      "saving": "Сохранение...",
+      "saveHere": "Сохранить сюда",
+      "myDrive": "Мой диск",
+      "selectedAccountAnnounce": "Выбран аккаунт {{provider}}: {{email}}",
+      "disconnectedAccountAnnounce": "Аккаунт {{provider}} отключён",
+      "connectedAnnounce": "Подключено к {{provider}}",
+      "filesSelectedPlural_one": "Выбран {{count}} файл",
+      "filesSelectedPlural_other": "Выбрано файлов: {{count}}"
+    },
+    "clipboardPicker": {
+      "subtitle": "Выберите подходящие файлы из Онлайн-буфера или с устройства",
+      "closeAria": "Закрыть выбор буфера обмена",
+      "sourcesAria": "Источники буфера обмена",
+      "onlineTab": "Онлайн-буфер",
+      "recentTab": "Недавно использованные",
+      "deviceTab": "Буфер устройства",
+      "codePlaceholder": "Введите ID буфера (напр. 7gkrr)",
+      "opening": "Открытие...",
+      "pinRequiredPrefix": "Буфер обмена",
+      "pinRequiredSuffix": "требует PIN-код:",
+      "enterPinPlaceholder": "Введите PIN-код",
+      "unlock": "Разблокировать",
+      "loadingFiles": "Загрузка файлов буфера...",
+      "useCode": "Использовать #{{code}}",
+      "refresh": "Обновить",
+      "noMatchingFilesTitle": "В #{{code}} нет подходящих файлов",
+      "noMatchingFilesDesc": "Загрузите поддерживаемый файл в Онлайн-буфер или откройте другой ID выше.",
+      "enterCodeTitle": "Введите ID Онлайн-буфера для импорта файлов",
+      "enterCodeDesc": "Файлы вашего активного буфера загружаются автоматически при наличии.",
+      "noRecentTitle": "Недавние буферы не найдены",
+      "noRecentDesc": "Откройте или создайте Онлайн-буфер, либо введите код на первой вкладке.",
+      "deviceBannerTitle": "Системный буфер устройства",
+      "deviceBannerDesc": "Синхронизировать элемент, скопированный на вашем устройстве сейчас.",
+      "syncing": "Синхронизация...",
+      "sync": "Синхронизировать",
+      "noDeviceItemsTitle": "В буфере устройства нет подходящих элементов",
+      "noDeviceItemsDesc": "Скопируйте поддерживаемый файл или изображение на устройстве и нажмите «Синхронизировать».",
+      "notFound": "Буфер обмена по запросу «{{query}}» не найден.",
+      "searchFailed": "Не удалось выполнить поиск по буферам.",
+      "loadFailed": "Не удалось загрузить буфер обмена.",
+      "downloadFailed": "Не удалось скачать файлы буфера обмена.",
+      "importCount": "Импорт ({{count}})",
+      "selectedCount": "Выбрано: {{count}}",
+      "selectItemPrompt": "Выберите элемент для импорта",
+      "selectFilesPrompt": "Выберите файл(ы) для импорта",
+      "itemsPlural_one": "{{count}} элемент",
+      "itemsPlural_other": "Элементов: {{count}}"
+    }
+  },
+  "aboutPanel": {
+    "overview": "Обзор",
+    "keyFeatures": "Основные функции",
+    "howToUse": "Как использовать",
+    "howItWorks": "Как это работает",
+    "howToSubtitle": "Выполните эти шаги, чтобы сразу начать работу.",
+    "faqHeading": "Частые вопросы",
+    "relatedTools": "Похожие инструменты",
+    "relatedSubtitle": "Другие полезные утилиты для этой задачи.",
+    "aboutTool": "О {{name}}"
+  },
+  "tempEmail": {
+    "seo": {
+      "title": "Генератор Временной Почты и Одноразовый Ящик | Acklet",
+      "description": "Создавайте бесплатные одноразовые email-адреса. Получайте письма в реальном времени, извлекайте OTP-коды и защищайтесь от спама."
+    },
+    "header": {
+      "regionAria": "Управление временным адресом",
+      "yourAddress": "Ваш временный адрес:",
+      "expiresIn": "Истекает через {{duration}}",
+      "expired": "Срок истёк",
+      "extend": "Продлить",
+      "extendTitle": "Продлить ящик на 24 часа",
+      "new": "Новый",
+      "newTitle": "Создать новый временный адрес",
+      "generating": "Создание адреса...",
+      "noActiveAddress": "Нет активного адреса",
+      "copy": "Копировать",
+      "copied": "Скопировано!",
+      "copyTitle": "Нажмите для копирования",
+      "activeInboxes": "Активные ящики ({{count}}/5)",
+      "activeBadge": "Активен",
+      "inboxDefaultLabel": "Ящик {{index}}",
+      "newRandom": "Случайный",
+      "customAddress": "Свой адрес",
+      "wipeAll": "Стереть всё (Сброс данных)",
+      "refresh": "Обновить",
+      "refreshTitle": "Проверить новые письма",
+      "custom": "Свой",
+      "customTitle": "Создать адрес со своим именем",
+      "qrCode": "QR-код",
+      "qrTitle": "Отсканируйте для открытия на телефоне",
+      "delete": "Удалить",
+      "deleteTitle": "Удалить ящик и все письма",
+      "deleteThisInbox": "Удалить этот ящик",
+      "muteSound": "Отключить звук",
+      "enableSound": "Включить звук",
+      "disableAlerts": "Уведомления вкл. (нажмите чтобы выкл.)",
+      "enableAlerts": "Включить уведомления браузера",
+      "unitHoursShort": "ч",
+      "unitMinsShort": "м",
+      "unitMinLong": "мин",
+      "durationDefault": "24ч"
+    },
+    "inbox": {
+      "regionAria": "Список входящих писем",
+      "searchPlaceholder": "Поиск по отправителю, теме или коду...",
+      "searchAria": "Поиск писем",
+      "clearSearch": "Очистить поиск",
+      "intervalTitle": "Интервал автообновления",
+      "intervalAria": "Частота автообновления",
+      "refresh5": "Каждые 5с",
+      "refresh10": "Каждые 10с",
+      "refresh15": "Каждые 15с",
+      "refresh30": "Каждые 30с",
+      "refreshManual": "Вручную",
+      "all": "Все",
+      "unread": "Непрочитанные",
+      "withOtp": "С OTP",
+      "hasLink": "Со ссылкой",
+      "attachments": "Вложения",
+      "noMatchesTitle": "Нет совпадений",
+      "noMatchesDesc": "Очистите запрос или смените фильтр.",
+      "emptyHeading": "Ожидание входящих писем",
+      "emptySubtext": "Используйте адрес выше. Письма и коды подтверждения появятся автоматически.",
+      "noSubject": "(Без темы)",
+      "noPreview": "Нет предпросмотра",
+      "unreadTooltip": "Непрочитанное письмо",
+      "copyCode": "Копировать код",
+      "copied": "Скопировано",
+      "deleteMessage": "Удалить письмо",
+      "justNow": "Только что",
+      "emailRowAria": "Письмо от {{sender}}, тема: {{subject}}"
+    },
+    "viewer": {
+      "regionAria": "Содержимое письма",
+      "backToInbox": "К списку писем",
+      "copyText": "Копировать текст",
+      "copied": "Скопировано",
+      "export": "Экспорт",
+      "exportTitle": "Скачать оригинал (.eml)",
+      "delete": "Удалить",
+      "deleteTitle": "Удалить письмо",
+      "verificationCode": "Код подтверждения:",
+      "copyCode": "Копировать код",
+      "to": "кому:",
+      "me": "мне",
+      "iframeTitle": "Текст письма",
+      "attachmentsPlural_one": "{{count}} вложение",
+      "attachmentsPlural_other": "{{count}} вложений"
+    },
+    "customModal": {
+      "title": "Создать свой адрес",
+      "subtitle": "Выберите имя пользователя на доступном домене",
+      "usernameLabel": "Имя пользователя",
+      "placeholder": "напр. testing.app",
+      "fullAddress": "Полный адрес:",
+      "takenTitle": "Адрес уже занят",
+      "takenDescPrefix": "уже используется. Выберите другое имя или вариант:",
+      "disclaimer": "Одноразовые адреса общедоступны и автоматически удаляются. Не используйте их для банков или важных аккаунтов.",
+      "cancel": "Отмена",
+      "creating": "Создание...",
+      "createInbox": "Создать ящик",
+      "closeModal": "Закрыть",
+      "invalidLength": "Имя должно содержать от 3 до 32 символов.",
+      "invalidChars": "Разрешены только латинские буквы, цифры, точки, дефисы и подчёркивания.",
+      "unavailable": "Не удалось создать этот адрес. Попробуйте другой."
+    },
+    "qrModal": {
+      "title": "Сканировать на другом устройстве",
+      "subtitle": "Наведите камеру телефона для передачи адреса",
+      "generating": "Создание QR...",
+      "instructions": "Сканирование откроет ссылку mailto на телефоне.",
+      "copy": "Копировать",
+      "copied": "Скопировано",
+      "done": "Готово",
+      "altText": "QR-код временной почты"
+    },
+    "linkModal": {
+      "title": "Проверка ссылки",
+      "suspiciousTitle": "Возможная подмена ссылки",
+      "suspiciousDesc": "Текст ссылки ({{visibleText}}) ведёт на другой домен ({{displayHost}}). Будьте осторожны.",
+      "targetDomain": "Целевой домен:",
+      "fullUrl": "Полный адрес URL:",
+      "privacyNote": "Acklet проверяет ссылки перед переходом для защиты от фишинга.",
+      "cancel": "Отмена",
+      "copyLink": "Копировать ссылку",
+      "copied": "Скопировано",
+      "openLink": "Открыть ссылку"
+    },
+    "wipeModal": {
+      "title": "Удалить все данные временной почты?",
+      "statement": "Все временные ящики, письма, токены и настройки в этом браузере будут удалены немедленно.",
+      "warning": "Это действие необратимо.",
+      "keepData": "Оставить",
+      "wipeEverything": "Удалить всё"
+    },
+    "messages": {
+      "toastAlertsUnsupported": "Ваш браузер не поддерживает уведомления.",
+      "toastAlertsEnabled": "Уведомления включены!",
+      "toastAlertsMuted": "Уведомления отключены",
+      "toastAlertsBlocked": "Уведомления заблокированы в настройках браузера.",
+      "toastAlertsDenied": "Доступ к уведомлениям отклонён.",
+      "toastAlertsError": "Не удалось запросить разрешение.",
+      "toastSoundEnabled": "Звук уведомлений включён",
+      "toastSoundMuted": "Звук выключен",
+      "toastGenerated": "Создано: {{address}}",
+      "toastCustomReady": "Ящик готов: {{address}}",
+      "toastExtended": "Срок продлён на 24 часа",
+      "toastWiped": "Все адреса и данные удалены",
+      "toastInboxRemoved": "Ящик удалён",
+      "toastInboxDeleted": "Ящик удалён",
+      "toastUpToDate": "Новых писем нет",
+      "toastMsgDeleted": "Письмо удалено",
+      "errGenerate": "Ошибка создания временной почты",
+      "errDeleteInbox": "Не удалось удалить ящик",
+      "errRefresh": "Не удалось обновить список",
+      "errLoadMsg": "Не удалось загрузить письмо",
+      "errDeleteMsg": "Не удалось удалить письмо",
+      "providerSlow": "Почтовый сервер отвечает медленно...",
+      "providerRateLimited": "Краткая пауза перед следующей проверкой.",
+      "providerUnavailable": "Сервер временно недоступен.",
+      "errGetDomains": "Не удалось получить доступные домены",
+      "errCreateAccount": "Не удалось создать почтовый аккаунт",
+      "errAuth": "Не удалось аутентифицировать почтовый аккаунт",
+      "errAuthRetries": "Аутентификация не удалась после повторных попыток",
+      "errSessionInvalid": "Сессия аккаунта истекла или недействительна",
+      "errCheckMessages": "Не удалось проверить входящие сообщения",
+      "errFetchAttachment": "Не удалось получить файл вложения",
+      "errDeleteAccount": "Не удалось удалить аккаунт на сервере",
+      "errRateLimit": "Достигнут лимит запросов (макс. 30/мин). Обновление приостановлено на несколько секунд.",
+      "errAuthInvalid": "Ошибка аутентификации: неверные данные или аккаунт ожидает активации.",
+      "errSessionExpired": "Сессия аккаунта истекла. Создайте новый временный адрес.",
+      "errNotFound": "Запрошенный ресурс или сообщение не найдены.",
+      "errAddressInUse": "Этот адрес электронной почты уже занят. Выберите другое имя пользователя.",
+      "errInvalidAddress": "Недопустимый адрес электронной почты или домен."
+    },
+    "manifest": {
+      "name": "Временная почта",
+      "about": "Временная почта работает на базе Mail.tm API и позволяет анонимно получать письма активации и коды подтверждения без раскрытия основного адреса.\n\nВсе ящики автоматически истекают.",
+      "description": "Создавайте одноразовые email-адреса и копируйте OTP-коды в один клик.",
+      "features": [
+        "Мгновенное создание адреса при открытии",
+        "Гибкое автообновление (5с, 10с, 15с, 30с или вручную)",
+        "Умный поиск OTP-кодов с копированием в 1 клик",
+        "Проверка ссылок на фишинг",
+        "Безопасный просмотр HTML без трекеров",
+        "До 5 ящиков одновременно и QR-обмен"
+      ],
+      "howTo": [
+        "Скопируйте созданный адрес одним кликом.",
+        "Укажите его при регистрации или тестировании.",
+        "Подождите несколько секунд до появления письма.",
+        "Откройте письмо или сразу скопируйте OTP-код.",
+        "Затем переключитесь на другой ящик или удалите его."
+      ],
+      "faqs": [
+        {
+          "id": "faq-what-is-temp-email",
+          "question": "Что такое временный email?",
+          "answer": "Одноразовый ящик для приёма писем без раскрытия вашего личного адреса."
+        },
+        {
+          "id": "faq-how-long-active",
+          "question": "Как долго он работает?",
+          "answer": "Пока активна ваша сессия в браузере и до истечения срока хранения."
+        },
+        {
+          "id": "faq-can-i-send-email",
+          "question": "Можно ли отправлять письма?",
+          "answer": "Нет, во избежание спама поддерживается только приём."
+        },
+        {
+          "id": "faq-otp-detection",
+          "question": "Как работает извлечение OTP?",
+          "answer": "Парсер проверяет тему и текст и выделяет коды подтверждения."
+        },
+        {
+          "id": "faq-privacy-security",
+          "question": "Насколько это безопасно?",
+          "answer": "Регистрация не нужна, а трекеры блокируются автоматически."
+        },
+        {
+          "id": "faq-multiple-inboxes",
+          "question": "Можно ли иметь несколько ящиков?",
+          "answer": "Да, до 5 одновременных ящиков."
+        }
+      ]
+    }
+  },
+  "clipboard": {
+    "actions": {
+      "cancel": "Отмена",
+      "clear": "Очистить",
+      "close": "Закрыть",
+      "confirm": "Подтвердить"
+    },
+    "aria": {
+      "categoryFilter": "Подфильтр категорий",
+      "editorActions": "Действия редактора",
+      "filesLibrary": "Библиотека общих файлов",
+      "formattingTools": "Инструменты форматирования",
+      "sections": "Разделы буфера обмена",
+      "selectionActions": "Действия с выбранным",
+      "sharedIdentity": "Идентификатор общего буфера",
+      "textEditor": "Редактор текста и ссылок",
+      "viewLayout": "Вид отображения"
+    },
+    "cloud": {
+      "addFilesTitle": "Добавить файлы из {{provider}} в Буфер",
+      "readFileError": "Не удалось прочитать файл буфера для {{provider}}.",
+      "saveFileTitle": "Сохранить файл буфера в {{provider}}",
+      "saveToDropbox": "Сохранить в Dropbox",
+      "saveToGoogleDrive": "Сохранить в Google Drive"
+    },
+    "copy": {
+      "header": {
+        "title": "Ваш буфер обмена",
+        "subtitle": "Поделитесь этим кодом или отсканируйте QR на другом устройстве."
+      },
+      "identity": {
+        "codeLabel": "Ссылка на этот буфер",
+        "copyCode": "Копировать",
+        "copyLink": "Копировать ссылку",
+        "copied": "Скопировано",
+        "newClipboard": "Новый буфер",
+        "confirmNew": "Начать новый буфер? Все несохранённые изменения будут потеряны.",
+        "statusLive": "Онлайн",
+        "statusReconnecting": "Переподключение...",
+        "privateChip": "Приватный",
+        "qrTitle": "Сканируйте этот QR-код",
+        "qrButton": "QR",
+        "qrScanHint": "Отсканируйте камерой или другим устройством, чтобы сразу открыть этот буфер.",
+        "joinPlaceholder": "Есть код?",
+        "joinButton": "Открыть",
+        "openAnother": "Открыть другой",
+        "errorInvalidCode": "Такого кода не существует.",
+        "errorExpiredCode": "Срок действия этого буфера истёк.",
+        "errorTooLarge": "Файл превышает лимит в 200 МБ.",
+        "startNewPrompt": "Создать как новый буфер?",
+        "settings": "Настройки",
+        "history": "История"
+      },
+      "tabs": {
+        "allChip": "Все",
+        "text": "Текст и ссылки",
+        "files": "Файлы и фото",
+        "imagesChip": "Изображения",
+        "filesChip": "Файлы"
+      },
+      "textTab": {
+        "placeholder": "Вставьте или введите что угодно. Это увидят все участники этого буфера.",
+        "copy": "Копировать",
+        "paste": "Вставить",
+        "refresh": "Обновить",
+        "save": "Сохранить",
+        "saving": "Сохранение...",
+        "saveFailed": "Ошибка сохранения",
+        "retry": "Повторить",
+        "clear": "Очистить",
+        "allSaved": "Все изменения сохранены",
+        "unsaved": "Несохранённые изменения",
+        "savedJustNow": "Сохранено только что",
+        "remoteUpdateBanner": "Обновлено на другом устройстве.",
+        "refreshToSee": "Обновить для просмотра",
+        "draftRecoveryBanner": "Найден несохранённый локальный черновик с прошлой сессии.",
+        "restoreDraft": "Восстановить черновик",
+        "discardDraft": "Удалить черновик",
+        "conflictTitle": "Обнаружен конфликт: с другой сессии сохранена более новая версия.",
+        "keepMine": "Оставить мою",
+        "acceptServer": "Принять входящую",
+        "compareConflict": "Сравнить версии",
+        "viewRevisions": "История версий",
+        "limitHint": "Объём 500 МБ",
+        "openLink": "Открыть ссылку",
+        "openLinks": "Открыть ссылки",
+        "detectedLinksTitle": "Обнаруженные ссылки",
+        "refreshFailed": "Не удалось обновить буфер с сервера.",
+        "confirmRefreshDiscard": "Есть несохранённые изменения. Обновление с сервера их отменит. Продолжить?",
+        "duplicateFileSkipped": "Файл с таким же содержимым уже есть в этом буфере.",
+        "toastCopied": "Скопировано",
+        "toastClearedUndo": "Очищено. Отменить",
+        "toastSaved": "Сохранено",
+        "toastSaveFailed": "Не удалось сохранить. Повторите попытку.",
+        "toastDraftRestored": "Локальный черновик восстановлен.",
+        "toastDraftDiscarded": "Локальный черновик удалён.",
+        "toastConflictDetected": "Обнаружен конфликт: в другом месте сохранена более новая версия.",
+        "savedRelative": "Сохранено {{time}}",
+        "toastVersionRestored": "Версия #{{num}} восстановлена."
+      },
+      "filesTab": {
+        "filterButton": "Фильтр",
+        "filterActiveDot": "Фильтры активны",
+        "viewGrid": "Сеткой",
+        "viewList": "Списком",
+        "searchPlaceholder": "Поиск файлов",
+        "addButton": "Добавить",
+        "addFromDevice": "С вашего устройства",
+        "addFolder": "Загрузить папку",
+        "addPasteClipboard": "Загрузить из буфера",
+        "sortButton": "Сортировка",
+        "sortNewest": "Сначала новые",
+        "sortOldest": "Сначала старые",
+        "sortNameAZ": "Имя А-Я / A-Z",
+        "sortLargest": "Самые крупные",
+        "dropOverlay": "Добавьте что угодно",
+        "dropOverlayTitle": "Добавьте что угодно",
+        "dropOverlaySubtitle": "Перетащите файлы, папки или текст, чтобы начать.",
+        "emptyTitle": "Добавьте что угодно",
+        "emptySubtitle": "Перетащите файлы, папки или текст, чтобы начать.",
+        "emptyAddButton": "Выбрать файлы",
+        "noMatchesTitle": "Нет совпадений",
+        "noMatchesSubtitle": "Попробуйте другой запрос или сбросьте фильтры.",
+        "clearFilters": "Сбросить фильтры",
+        "filterSections": {
+          "fileType": "Тип файла",
+          "addedBy": "Добавлено"
+        },
+        "filterCategories": {
+          "images": "Изображения",
+          "documents": "Документы",
+          "spreadsheets": "Таблицы",
+          "presentations": "Презентации",
+          "pdfs": "PDF-документы",
+          "videos": "Видео",
+          "audio": "Аудио",
+          "archives": "Архивы",
+          "code": "Код и текст",
+          "other": "Другое"
+        },
+        "filterSources": {
+          "uploaded": "Загружено",
+          "pasted": "Вставлено"
+        },
+        "selectionBar": {
+          "primaryDownload": "Скачать",
+          "delete": "Удалить",
+          "selectAll": "Выбрать все",
+          "copyLink": "Копировать ссылку",
+          "clearSelection": "Снять выделение",
+          "selectedCount": "Выбрано: {{count}}"
+        },
+        "toastDeletedUndo": "Удалено. Отменить",
+        "lightbox": {
+          "download": "Скачать",
+          "prev": "Назад",
+          "next": "Далее",
+          "close": "Закрыть"
+        },
+        "detailsSheet": {
+          "title": "Сведения о файле",
+          "download": "Скачать",
+          "close": "Закрыть",
+          "nameLabel": "Имя",
+          "sizeLabel": "Размер",
+          "typeLabel": "Тип",
+          "addedLabel": "Добавлен"
+        }
+      },
+      "settingsModal": {
+        "title": "Настройки буфера обмена",
+        "privateModeTitle": "Приватный режим",
+        "privateModeDesc": "Не сохранять буферы в истории устройства.",
+        "e2eeTitle": "Сквозное шифрование",
+        "e2eeDesc": "Шифровать текст и файлы в браузере алгоритмом AES-GCM перед отправкой.",
+        "done": "Готово"
+      },
+      "historyDrawer": {
+        "title": "История и ревизии",
+        "tabRecent": "Недавние буферы",
+        "tabVersions": "История версий",
+        "empty": "На этом устройстве нет недавних буферов.",
+        "versionsEmpty": "Для этого буфера пока нет сохранённых версий.",
+        "restore": "Восстановить",
+        "clearAll": "Очистить историю",
+        "close": "Закрыть"
+      }
+    },
+    "device": {
+      "allUnsupported": "Обнаруженные данные буфера обмена имеют неподдерживаемый формат или превышают лимит.",
+      "binaryUnsupported": "Двоичные файлы нельзя напрямую поместить в буфер браузера. Выберите «Скачать на устройство» или отправьте в другой буфер Acklet.",
+      "copiedTextBytes": "Скопированный текст ({{bytes}} байт)",
+      "dataLabel": "Данные буфера ({{mime}})",
+      "duplicateFile": "Файл с таким же именем и размером уже существует.",
+      "duplicateText": "Идентичный текст уже находится в этом буфере.",
+      "empty": "Системный буфер сейчас пуст. Скопируйте текст, ссылки или изображение и нажмите «Прочитать снова».",
+      "exceedsFileLimit": "Превышен лимит 200 МБ на один файл.",
+      "imageCopied": "«{{name}}» скопировано в буфер устройства.",
+      "imageFormat": "Изображение {{ext}}",
+      "imageLoadFailed": "Не удалось загрузить содержимое изображения для копирования в буфер.",
+      "insecureContext": "Для доступа к буферу браузера требуется HTTPS или localhost.",
+      "insecureRead": "Для чтения буфера обмена требуется HTTPS или localhost.",
+      "insecureWrite": "Для записи в буфер устройства требуется HTTPS или localhost.",
+      "permissionDenied": "Доступ к буферу обмена отклонён. Разрешите доступ в адресной строке браузера или вставьте напрямую через Ctrl+V / Cmd+V.",
+      "plainText": "Обычный текст",
+      "readError": "Не удалось прочитать системный буфер. Нажмите «Прочитать буфер» снова или вставьте через Ctrl+V / Cmd+V.",
+      "textCopied": "Текст скопирован в буфер устройства.",
+      "textEmpty": "Выбранный текстовый элемент пуст.",
+      "textExceedsLimit": "Текст превышает лимит 50 МБ для текстового буфера.",
+      "unsupportedBrowser": "Прямое чтение буфера не поддерживается в этом браузере. Вы всё равно можете вставить напрямую через Ctrl+V / Cmd+V.",
+      "unsupportedFormat": "Формат «{{mime}}» не поддерживается Онлайн-буфером.",
+      "unsupportedImage": "Формат изображения «{{mime}}» не поддерживается.",
+      "unsupportedOnly": "В системном буфере содержится формат, который браузер не может безопасно передать сюда.",
+      "urlLink": "URL-ссылка",
+      "writeImageBlocked": "Браузер заблокировал запись изображения в буфер. Попробуйте скачать его на устройство.",
+      "writeImageUnsupported": "Этот браузер не поддерживает прямую запись изображений в буфер обмена. Скачайте изображение вместо этого.",
+      "writeTextDenied": "Отказано в доступе при записи текста в буфер устройства.",
+      "writeTextUnsupported": "Браузер не поддерживает запись текста в буфер обмена.",
+      "foundSupportedPlural_one": "В буфере устройства найден {{count}} поддерживаемый элемент.",
+      "foundSupportedPlural_other": "В буфере устройства найдено поддерживаемых элементов: {{count}}."
+    },
+    "dialogs": {
+      "cancel": "Отмена",
+      "createNew": "Создать новый буфер",
+      "discardChanges": "Отменить изменения",
+      "discardMsg": "Вы уверены, что хотите отменить несохранённые изменения? Текст вернётся к последней сохранённой версии.",
+      "discardRefresh": "Отменить и обновить",
+      "discardRestore": "Отменить и восстановить",
+      "discardTitle": "Отменить изменения",
+      "enterIdMsg": "Введите ID буфера для продолжения:",
+      "enterIdPlaceholder": "напр. 29ypw или my-code",
+      "enterIdTitle": "Введите ID буфера",
+      "haveId": "У меня есть ID буфера",
+      "inputPlaceholder": "Введите ID буфера...",
+      "insert": "Вставить",
+      "insertLinkMsg": "Введите URL для гиперссылки:",
+      "insertLinkTitle": "Вставить ссылку",
+      "keepEditing": "Продолжить редактирование",
+      "newClipboardConfirm": "Новый буфер",
+      "newClipboardUnsavedMsg": "У вас есть несохранённые изменения в тексте буфера. Сохранить их перед созданием нового буфера или отменить?",
+      "noClipboardMsg": "Сейчас никакой буфер не назначен. Продолжить с новым буфером или у вас уже есть ID?",
+      "noClipboardTitle": "Буфер не назначен",
+      "openClipboardUnsavedMsg": "У вас есть несохранённые изменения в тексте буфера. Сохранить их перед открытием «{{code}}» или отменить?",
+      "openContinue": "Открыть и продолжить",
+      "refreshUnsavedMsg": "У вас есть несохранённые правки. Обновление с сервера перезапишет их. Сохранить их сначала или отменить и обновить?",
+      "restoreRevisionMsg": "У вас есть несохранённые правки. Восстановление версии #{{num}} отменит их. Сначала сохранить текущий текст или отменить и восстановить?",
+      "saveContinue": "Сохранить и продолжить",
+      "saveFirst": "Сначала сохранить текущий",
+      "saveOpen": "Сохранить и открыть",
+      "saveRefresh": "Сохранить и обновить",
+      "startNewMsg": "Вы уверены, что хотите начать новую сессию буфера обмена?",
+      "startNewTitle": "Начать новый буфер",
+      "unsavedTitle": "Несохранённые изменения"
+    },
+    "editor": {
+      "blockquote": "Цитата",
+      "bold": "Полужирный",
+      "boldTooltip": "Полужирный (Ctrl+B / Cmd+B)",
+      "bulletList": "Маркированный список",
+      "charsCount": "Символов: {{count}}",
+      "clearFormat": "Очистить формат",
+      "codeBlock": "Блок кода",
+      "colors": {
+        "amber": "Янтарный",
+        "blue": "Синий",
+        "emerald": "Изумрудный",
+        "pink": "Розовый",
+        "purple": "Фиолетовый",
+        "red": "Красный",
+        "slate": "Сланцевый",
+        "teal": "Бирюзовый"
+      },
+      "divider": "Разделитель",
+      "heading1": "Заголовок 1",
+      "heading2": "Заголовок 2",
+      "heading3": "Заголовок 3",
+      "highlight": "Выделение",
+      "highlights": {
+        "blue": "Синее выделение",
+        "gray": "Серое выделение",
+        "green": "Зелёное выделение",
+        "orange": "Оранжевое выделение",
+        "pink": "Розовое выделение",
+        "yellow": "Жёлтое выделение"
+      },
+      "hyperlink": "Гиперссылка",
+      "inlineCode": "Строчный код",
+      "italic": "Курсив",
+      "italicTooltip": "Курсив (Ctrl+I / Cmd+I)",
+      "listsBlocks": "Списки и блоки",
+      "moreOptions": "Дополнительные параметры форматирования",
+      "numberedList": "Нумерованный список",
+      "strikethrough": "Зачёркнутый",
+      "textColor": "Цвет текста",
+      "textColorTooltip": "Цвет текста и выделение",
+      "typographyStyle": "Типографика и стиль",
+      "underline": "Подчёркнутый",
+      "underlineTooltip": "Подчёркнутый (Ctrl+U / Cmd+U)",
+      "wordsCount": "Слов: {{count}}"
+    },
+    "errors": {
+      "accessRestricted": "Доступ к этому буферу ограничен или требуется PIN-код.",
+      "codeEmptyConfirm": "Код «{{code}}» пуст. Нажмите «Открыть» ещё раз, чтобы продолжить, или введите существующий код.",
+      "codeNotExistConfirm": "Кода «{{code}}» не существует. Нажмите «Открыть» ещё раз, чтобы создать его, или введите существующий код.",
+      "combinedTextTooLarge": "Объединённый текст превышает лимит 50 МБ.",
+      "creatingArchive": "Ошибка создания архива",
+      "enterCode": "Введите код буфера для продолжения",
+      "fetchItemHttp": "Не удалось загрузить «{{name}}» (HTTP {{status}}).",
+      "joinIdRange": "ID должен содержать 3–24 буквы, цифры или дефисы",
+      "noFilePayload": "Элемент буфера не содержит передаваемых данных файла.",
+      "noPayload": "Передаваемые данные не возвращены.",
+      "saveImportedTextFailed": "Не удалось сохранить импортированный текст в буфер.",
+      "uploadAssemblyFailed": "Финальная сборка не удалась. Нажмите «Повторить» для продолжения.",
+      "uploadInitFailed": "Не удалось начать загрузку. Нажмите «Повторить» для продолжения.",
+      "uploadInterrupted": "Загрузка прервана. Нажмите «Продолжить» для возобновления."
+    },
+    "filesTab": {
+      "activeTag": "Активен",
+      "addFilesTooltip": "Добавить файлы",
+      "addFromDropbox": "Добавить из Dropbox",
+      "addFromGoogleDrive": "Добавить из Google Drive",
+      "addFromOneDrive": "Добавить из OneDrive",
+      "cardView": "Вид карточек",
+      "clearSearchAria": "Очистить поиск",
+      "exportItems": "Экспорт элементов буфера",
+      "fallbackFileName": "файл",
+      "fallbackImageAlt": "изображение",
+      "filterEllipsis": "Фильтр файлов...",
+      "filterFilesTooltip": "Фильтровать файлы",
+      "filterSortHeading": "Фильтр и сортировка",
+      "importFromAnother": "Импорт из другого буфера",
+      "lightbox": {
+        "nextImage": "Следующее изображение",
+        "prevImage": "Предыдущее изображение"
+      },
+      "selectionBar": {
+        "export": "Экспорт",
+        "exportTooltip": "Экспортировать выбранные элементы на устройство или в другой буфер"
+      },
+      "selectItemTooltip": "Выбрать элемент",
+      "sortEllipsis": "Сортировать файлы...",
+      "sortOptionsTooltip": "Параметры сортировки",
+      "viewFilterOptionsTooltip": "Параметры вида и фильтра",
+      "viewHeading": "Вид"
+    },
+    "historyDrawer": {
+      "charsShort": "Знаков: {{count}}",
+      "currentVersion": "Текущая версия",
+      "linesShort": "Строк: {{count}}",
+      "loadingVersions": "Загрузка истории версий...",
+      "removeTooltip": "Удалить из истории",
+      "restoreTooltip": "Восстановить эту сохранённую версию"
+    },
+    "identity": {
+      "clearJoinAria": "Очистить поле",
+      "clickToCopyId": "Нажмите, чтобы скопировать ID",
+      "clipboardIdAria": "ID буфера: {{id}}",
+      "copyId": "Копировать ID",
+      "editIdAria": "Изменить ID буфера",
+      "editIdTooltip": "Изменить ID буфера (настроить)",
+      "editPlaceholder": "напр. project-x",
+      "generating": "создаётся",
+      "importExportAria": "Импорт и экспорт буфера",
+      "importExportTooltip": "Импорт и экспорт буфера",
+      "joinAria": "Введите код буфера для подключения",
+      "mobileIdLabel": "ID:",
+      "newClipboardTooltip": "Начать новую сессию буфера",
+      "openAnotherTooltip": "Открыть другой буфер",
+      "openClipboardTooltip": "Открыть буфер",
+      "privateTooltip": "Приватный режим активен: не сохраняется в истории устройства",
+      "qrAlt": "QR-код",
+      "qrModalAlt": "QR-код буфера обмена",
+      "qrThumbnailAria": "Сканировать QR-код",
+      "qrThumbnailTitle": "Отсканируйте этот QR-код камерой телефона",
+      "recentTooltip": "Недавние буферы",
+      "saveCustomId": "Сохранить свой ID",
+      "showQrAria": "Показать QR-код"
+    },
+    "manager": {
+      "activeCodeTooltip": "Активный код буфера",
+      "badgeBlocked": "Заблокировано",
+      "badgeDuplicate": "Дубликат",
+      "badgeUnsupported": "Не поддерживается",
+      "binaryExportNote": "Двоичные файлы нельзя скопировать прямо в системный буфер; используйте «Скачать» или «Отправить в буфер».",
+      "checkBtn": "Проверить",
+      "checkClipboardFailed": "Не удалось проверить буфер «{{code}}».",
+      "checkingBtn": "Проверка...",
+      "closeAria": "Закрыть менеджер буфера",
+      "confirmOverwriteText": "Я подтверждаю перезапись существующего текста в буфере",
+      "confirmReplaceBeforeImport": "Пожалуйста, подтвердите замену существующего текста буфера перед импортом.",
+      "confirmReplaceBeforeImportReplace": "Пожалуйста, подтвердите перезапись существующего текста перед импортом с заменой.",
+      "confirmReplaceDestText": "Пожалуйста, подтвердите замену существующего текста в целевом буфере.",
+      "confirmReplaceShort": "Подтвердить замену существующего текста",
+      "confirmReplaceTargetText": "Подтвердить замену текста в целевом буфере",
+      "conflictFilesLabel": "Файлы:",
+      "conflictHandlingLabel": "Обработка конфликтов:",
+      "conflictNeverOverwrite": "Обработка конфликтов (никогда не перезаписывать молча):",
+      "conflictTextLabel": "Текст:",
+      "copiedToDeviceTitle": "Скопировано в буфер устройства",
+      "copyToDeviceClipboardBtn": "Копировать в буфер устройства",
+      "createNewClipboardTab": "Создать новый буфер",
+      "decryptedPackaged": "Расшифровано и упаковано",
+      "decryptImportFailed": "Не удалось расшифровать или импортировать зашифрованный текст.",
+      "decryptNamedFailed": "Не удалось расшифровать «{{name}}».",
+      "destClipboardIdPlaceholder": "ID целевого буфера...",
+      "destDeviceClipboardDesc": "Прямое копирование 1 текстовой заметки или 1 изображения в PNG",
+      "destDeviceClipboardTitle": "Буфер устройства",
+      "destDeviceDownloadDesc": "Скачивание отдельного файла или ZIP-архива",
+      "destDeviceDownloadTitle": "Скачать на устройство",
+      "destPinPlaceholder": "PIN получателя",
+      "destRemoteDesc": "Безопасно отправить в другой буфер Acklet",
+      "destRemoteTitle": "Другой буфер",
+      "detectedContentCount": "Обнаруженное содержимое ({{count}})",
+      "deviceClipboardSingleOnly": "Буфер устройства принимает только один элемент за раз. Выберите одну текстовую заметку или изображение, либо используйте «Скачать на устройство» для ZIP-архива.",
+      "deviceImportedTitle": "Буфер устройства импортирован",
+      "deviceOnlyDesc": "Разрешения браузера открывают доступ только к скопированному сейчас содержимому (история системы недоступна).",
+      "deviceOnlyTitle": "Только текущий буфер устройства",
+      "devicePromptDefault": "Нажмите «Прочитать буфер устройства», чтобы просмотреть скопированный сейчас элемент.",
+      "downloadedNamedSummary": "«{{name}}» скачан на ваше устройство.",
+      "downloadedTextItem": "Скачано как текстовый файл",
+      "downloadedTextSummary": "Текст буфера скачан как .txt.",
+      "downloadedToDeviceStatus": "Скачано на устройство",
+      "downloadFailedRetry": "Ошибка скачивания. Вы можете повторить попытку для неудавшихся элементов.",
+      "downloadingFile": "Скачивание файла...",
+      "downloadSelectedBtn": "Скачать выбранное",
+      "e2eeBadge": "E2EE",
+      "e2eePassphrasePlaceholder": "Необязательная парольная фраза E2EE",
+      "encryptedBadge": "Зашифровано",
+      "enterDestinationPin": "Введите PIN целевого буфера для экспорта в него.",
+      "err401": "Сессия истекла или неверный PIN. Повторите вход или проверьте PIN.",
+      "err403": "У вас нет прав доступа к этому приватному буферу.",
+      "err404": "Буфер или элемент был удалён либо не существует.",
+      "err409": "Обнаружен конфликт. Существующие данные надёжно сохранены.",
+      "err410": "Срок действия этого буфера истёк.",
+      "err413": "Передача отклонена из-за превышения размера файла или квоты буфера 500 МБ.",
+      "err429": "Слишком много запросов за короткое время. Подождите несколько секунд и повторите.",
+      "errNetwork": "Сетевое соединение прервано. Проверьте доступность сервера и повторите.",
+      "errTimeout": "Время ожидания запроса истекло. Проверьте соединение и повторите.",
+      "errTitleDenied": "Доступ к буферу отклонён",
+      "errTitleEmpty": "Буфер устройства пуст",
+      "errTitleFailed": "Не удалось прочитать буфер",
+      "errTitleInsecure": "Требуется защищённое соединение HTTPS",
+      "errTitleUnsupported": "Прямое чтение буфера недоступно",
+      "exceedsDestQuota": "Выбранные элементы превышают остаток квоты целевого буфера.",
+      "exceedsRemainingQuota": "Выбранные элементы превышают ваш остаток квоты ({{mb}} МБ).",
+      "executableBlocked": "Исполняемое расширение «.{{ext}}» заблокировано.",
+      "existingClipboardTab": "Существующий буфер",
+      "expiresAt": "Истекает: {{date}}",
+      "exportedToTitle": "Экспортировано в #{{code}}",
+      "exportingBtn": "Экспорт...",
+      "failedPartRetry": ", ошибок: {{count}} (можно повторить)",
+      "fileContentDownloadFailed": "Не удалось скачать содержимое файла.",
+      "fileExceeds200Mb": "Файл превышает лимит 200 МБ.",
+      "fileExceedsLimit": "Файл превышает ограничение размера 200 МБ.",
+      "freeQuota": "свободно {{size}}",
+      "identicalTextExists": "Идентичный текст уже находится в этом буфере.",
+      "ifTextExistsIn": "Если в #{{code}} уже есть текст:",
+      "imageCouldNotLoad": "Не удалось загрузить изображение.",
+      "importedItem": "Импортировано «{{name}}».",
+      "importFailedRetry": "Ошибка импорта; повторите, когда будете готовы.",
+      "importSelectedCount": "Импортировать выбранные ({{count}})",
+      "importSourcesAria": "Источники импорта",
+      "includedInZip": "Включено в ZIP-архив",
+      "inspectorItemsCount": "Элементов: {{count}}",
+      "inspectorSize": "Размер: {{size}}",
+      "inspectorStatusPrefix": "Статус:",
+      "inspectorTitle": "Буфер #{{code}}",
+      "itemTypeNotWritableToDevice": "Элемент этого типа нельзя записать напрямую в буфер устройства.",
+      "kindFile": "ФАЙЛ",
+      "kindImage": "ИЗОБРАЖЕНИЕ",
+      "kindLink": "ССЫЛКА",
+      "kindText": "ТЕКСТ",
+      "loadContentsBtn": "Загрузить содержимое",
+      "loadContentsFailed": "Не удалось загрузить содержимое для «{{code}}».",
+      "loadingBtn": "Загрузка...",
+      "lookupDestinationFailed": "Не удалось найти целевой буфер обмена.",
+      "matchesExistingFile": "Совпадает с существующим файлом «{{name}}».",
+      "metaDisconnected": "Это внешнее подключение буфера сейчас недоступно.",
+      "metaExpired": "Срок действия этого буфера истёк, он больше недоступен.",
+      "metaNotFound": "Этот буфер был удалён или не существует.",
+      "metaPinRequired": "Введите PIN-код буфера выше, чтобы разблокировать и загрузить содержимое.",
+      "metaUnauthorized": "Этот буфер приватный. Войдите в аккаунт владельца Acklet или укажите токен владельца.",
+      "modeAria": "Режим менеджера",
+      "newCodeParenPrefix": "(Новый код:",
+      "noExportTargetFound": "Буфер по запросу «{{query}}» не найден. Переключитесь на «Создать новый» для экспорта в новый код.",
+      "noneBtn": "Нет",
+      "noRecentDesc": "Буферы, созданные или открытые вами в обычном режиме, появляются здесь для быстрого импорта по требованию.",
+      "noRecentTitle": "Других сохранённых недавних буферов нет",
+      "noSearchMetadata": "Метаданные буфера для «{{query}}» не найдены.",
+      "nothingToExportDesc": "Сначала добавьте текст, изображения или файлы в этот буфер.",
+      "nothingToExportTitle": "Пока нечего экспортировать",
+      "optionalCustomCodePlaceholder": "Свой код по желанию (пусто = случайный)",
+      "ownerName": "Владелец: {{name}}",
+      "packagingArchive": "Упаковка архива...",
+      "partialExportTitle": "Частичный экспорт завершён",
+      "partialImportTitle": "Частичный импорт буфера",
+      "partialRemoteImportTitle": "Частичный удалённый импорт",
+      "pinProtectedInspect": "Этот буфер защищён PIN-кодом. Введите PIN для просмотра содержимого.",
+      "policyAppend": "Добавить в конец",
+      "policyKeepBoth": "Оставить оба (Переименовать)",
+      "policyReplace": "Заменить",
+      "policyReplaceConfirmOpt": "Заменить (спросить подтверждение)",
+      "policySkip": "Пропустить",
+      "policySkipDuplicates": "Пропустить дубликаты",
+      "policySkipIfPresent": "Пропустить, если есть",
+      "preparingPayload": "Подготовка данных буфера...",
+      "privateClipboard": "Приватный буфер",
+      "readAgainBtn": "Прочитать снова",
+      "readDeviceBtn": "Прочитать буфер устройства",
+      "readDeviceReadyDesc": "Нажмите «Прочитать буфер устройства» выше, чтобы просмотреть и выборочно импортировать текст, ссылки или изображения с этого устройства.",
+      "readingBtn": "Чтение...",
+      "readingDevice": "Чтение текущего элемента из буфера устройства...",
+      "readyTitle": "Готово к работе",
+      "recentHint": "Показаны ранее открытые буферы из локальной истории. Ничего не загружается заранее в фоне — нажмите на любой ID для загрузки по запросу.",
+      "recentLabel": "Недавние:",
+      "reEncryptingText": "Повторное шифрование текста...",
+      "reloadContentsBtn": "Перезагрузить содержимое",
+      "remainingStorageTooltip": "Оставшееся место в буфере",
+      "remoteEmptyDesc": "В #{{code}} не найдено пригодных для импорта заметок, изображений или файлов.",
+      "remoteEmptyTitle": "Удалённый буфер пуст",
+      "remoteExportFailed": "Не удалось экспортировать в целевой буфер.",
+      "remoteExportSummary": "Отправлено в буфер #{{code}}: экспорт {{ok}}, пропущено {{skip}}, ошибок {{fail}}.",
+      "remoteImportCompleteTitle": "Удалённый импорт завершён",
+      "remoteImportSummary": "Импортировано {{ok}}, пропущено {{skip}}, ошибок {{fail}}.",
+      "remoteTransferFailed": "Удалённая передача не удалась. Вы можете повторить неудавшиеся элементы.",
+      "removeFromRecentAria": "Удалить из списка недавних",
+      "requestingAccess": "Запрос доступа браузера к буферу для текущего содержимого...",
+      "retryFailedCount": "Повторить ошибки ({{count}})",
+      "roomPinPlaceholder": "PIN комнаты",
+      "sameExportTarget": "Исходный и целевой буфер не могут совпадать.",
+      "sameSourceTargetError": "Этот буфер открыт сейчас. Введите другой ID буфера для импорта.",
+      "saveBeforeExporting": "Сначала сохраните текущее содержимое буфера перед экспортом в другой буфер.",
+      "searchFailed": "Сейчас не удалось выполнить поиск буферов.",
+      "searchingBtn": "Поиск...",
+      "searchMetadataBtn": "Искать метаданные",
+      "searchMetadataHint": "Поиск получает только метаданные буфера. Содержимое никогда не синхронизируется без вашего явного выбора загрузки.",
+      "searchPlaceholder": "Введите ID или код буфера (напр., ab12c)",
+      "selectAllSupported": "Выбрать все поддерживаемые",
+      "selectDestinationFirst": "Сначала найдите и выберите целевой буфер.",
+      "selectedSize": "Выбрано: {{size}}",
+      "selectOneExport": "Выберите хотя бы один элемент для экспорта.",
+      "sendingToDest": "Отправка в целевой буфер...",
+      "sendToDestinationBtn": "Отправить в назначение",
+      "sharedByCode": "Доступ по коду",
+      "skippedDuplicateFile": "Пропущен дубликат файла «{{name}}».",
+      "skippedDuplicateName": "Пропущен дубликат «{{name}}».",
+      "skippedExistingText": "Пропущено, так как текст буфера уже существует.",
+      "skippedPart": ", пропущено: {{count}}",
+      "sourceDevice": "Буфер устройства",
+      "sourceEmpty": "Пусто",
+      "sourceFiles": "Файлы",
+      "sourceMixed": "Смешанное",
+      "sourceRecent": "Недавно использованные",
+      "sourceSearch": "Найти другой буфер",
+      "sourceText": "Текст",
+      "statusActive": "Активен",
+      "statusDisconnected": "Отключён",
+      "statusExpired": "Срок истёк",
+      "statusFailed": "Ошибка",
+      "statusImported": "Импортировано",
+      "statusImporting": "Импорт...",
+      "statusNotFound": "Не найден",
+      "statusPinRequired": "Требуется PIN",
+      "statusSkipped": "Пропущено",
+      "statusUnauthorized": "Нет доступа",
+      "step1SelectItems": "1. Выберите элементы ({{selected}} / {{total}})",
+      "step2ChooseDest": "2. Выберите назначение",
+      "tabExport": "Экспорт",
+      "tabImport": "Импорт",
+      "targetCodeHeading": "Цель #{{code}}",
+      "textContentName": "Текстовое содержимое буфера",
+      "textExceeds50Mb": "Текст превышает лимит 50 МБ.",
+      "textImportedSaved": "Текст импортирован и сохранён.",
+      "textNoteName": "Текстовая заметка буфера",
+      "title": "Импорт и экспорт буфера",
+      "transferInProgressSubtitle": "Дождитесь завершения текущего элемента.",
+      "transferInProgressTitle": "Идёт передача",
+      "transferringCas": "Передача через CAS...",
+      "tryReadingAgain": "Повторить чтение",
+      "unavailableDeviceClipboard": "Недоступно для прямой вставки в системный буфер (используйте «Скачать» или «Другой буфер»)",
+      "validatingUploading": "Проверка и загрузка...",
+      "verifyClipboardFailed": "Не удалось проверить буфер «{{code}}».",
+      "visibilityPrivateSignedIn": "Приватный (Только вошедший владелец)",
+      "writeDeviceFailed": "Не удалось записать в буфер устройства.",
+      "wrongPassphrase": "Зашифровано другой парольной фразой. Введите ключ E2EE выше и перезагрузите.",
+      "importedCountPlural_one": "Импортирован {{count}} элемент",
+      "importedCountPlural_other": "Импортировано элементов: {{count}}",
+      "itemsWithSizePlural_one": "{{count}} элемент ({{size}})",
+      "itemsWithSizePlural_other": "Элементов: {{count}} ({{size}})",
+      "savedItemsPlural_one": "{{count}} сохранённый элемент",
+      "savedItemsPlural_other": "Сохранённых элементов: {{count}}",
+      "downloadedZipPlural_one": "Скачан ZIP-архив с {{count}} элементом.",
+      "downloadedZipPlural_other": "Скачан ZIP-архив (элементов: {{count}}).",
+      "downloadedDecryptedZipPlural_one": "Скачан расшифрованный ZIP с {{count}} элементом.",
+      "downloadedDecryptedZipPlural_other": "Скачан расшифрованный ZIP (элементов: {{count}})."
+    },
+    "relative": {
+      "justNow": "только что"
+    },
+    "settingsModal": {
+      "accessDesc": "Укажите необязательное название, уровень видимости или PIN доступа для #{{code}}.",
+      "accessForbidden": "Войдите в аккаунт или используйте сессию владельца, чтобы изменить видимость или PIN.",
+      "accessSaved": "Настройки доступа буфера сохранены.",
+      "accessTitle": "Доступ и владение буфером",
+      "accessUpdateFailed": "Не удалось обновить настройки буфера.",
+      "clearPin": "Сбросить PIN",
+      "pinPlaceholder": "Новый PIN (необязательно)",
+      "retention10Days": "10 дней",
+      "retention20Days": "20 дней",
+      "retention7Days": "7 дней",
+      "retentionDesc": "Автоматически удалять просроченное содержимое и файлы буфера.",
+      "retentionTitle": "Срок автоудаления",
+      "saveAccess": "Сохранить доступ",
+      "titlePlaceholder": "Необязательное название буфера",
+      "visibilityPrivate": "Приватный (Только владелец)",
+      "visibilityPublic": "Публичный по коду"
+    },
+    "switching": {
+      "openingPrefix": "Открытие буфера",
+      "title": "Подключение к буферу"
+    },
+    "textTab": {
+      "clearAria": "Очистить текст",
+      "clearTooltip": "Очистить текст (с возможностью отмены)",
+      "copiedExclaim": "Скопировано!",
+      "copyAllAria": "Копировать весь текст",
+      "copyAllTooltip": "Скопировать весь текст в буфер",
+      "discard": "Отменить",
+      "discardTooltip": "Отменить несохранённые изменения и вернуться к последней сохранённой версии",
+      "importExportAria": "Импорт или экспорт буфера",
+      "importExportLabel": "Импорт / Экспорт",
+      "importExportTooltip": "Импортировать или экспортировать содержимое буфера",
+      "localEditsBadge": "Ваши локальные правки (не сохранены)",
+      "refreshTooltip": "Обновить с сервера",
+      "revisions": "Версии",
+      "revisionsAria": "Показать версии",
+      "revisionsTooltip": "Просмотр истории версий и восстановление прошлых изменений",
+      "saveChangesAria": "Сохранить изменения",
+      "saveChangesTooltip": "Сохранить изменения",
+      "saveFailedRetryTooltip": "Ошибка сохранения: нажмите для повтора",
+      "serverVersionBadge": "Версия, подтверждённая сервером",
+      "wrap": "Перенос строк",
+      "wrapDisabledTooltip": "Перенос слов отключён (нажмите для включения)",
+      "wrapEnabledTooltip": "Перенос слов включён (нажмите для отключения)",
+      "wrapToggleAria": "Переключить перенос слов"
+    },
+    "toasts": {
+      "changesDiscarded": "Изменения отменены",
+      "fileUploaded": "Файл успешно загружен",
+      "folderEmpty": "Папка «{{name}}» пуста",
+      "idTaken": "ID буфера «{{id}}» уже занят. Выберите уникальный.",
+      "idUpdated": "ID буфера обновлён на «{{id}}»",
+      "idUpdateFailed": "Не удалось обновить ID буфера",
+      "invalidIdRange": "ID должен содержать 3–16 букв, цифр или дефисов",
+      "pasteDirectHint": "Используйте Ctrl+V / Cmd+V для прямой вставки текста.",
+      "pastedText": "Текст вставлен из буфера обмена",
+      "pasteShortcutHint": "Нажмите Ctrl+V или Cmd+V, чтобы вставить в этот буфер.",
+      "removedHistory": "«{{code}}» удалён из истории",
+      "renamedByDevice": "Буфер переименован в «{{code}}» с другого устройства",
+      "renameDenied": "Нет прав для переименования этого буфера",
+      "reselectUpload": "Выберите файл заново, чтобы возобновить загрузку",
+      "restoreFailed": "Не удалось восстановить версию",
+      "systemEmpty": "Системный буфер обмена пуст",
+      "undo": "Отменить",
+      "updatedToServer": "Обновлено до серверной версии",
+      "zipFailed": "Не удалось сжать папку «{{name}}» в ZIP: {{error}}",
+      "zippingFolderPlural_one": "Упаковка папки «{{name}}» в ZIP ({{count}} файл)...",
+      "zippingFolderPlural_other": "Упаковка папки «{{name}}» в ZIP (файлов: {{count}})...",
+      "itemsDeletedPlural_one": "Удалён {{count}} элемент",
+      "itemsDeletedPlural_other": "Удалено элементов: {{count}}"
+    },
+    "upload": {
+      "interrupted": "Прервано",
+      "resume": "Продолжить",
+      "resumeTooltip": "Возобновить загрузку"
+    }
+  },
+  "timezone": {
+    "announce": {
+      "addedClock": "{{city}} добавлен в Мировые часы.",
+      "addedTarget": "{{city}} добавлен в целевые зоны.",
+      "applied": "Применено: {{summary}}",
+      "copiedAll": "Скопировано преобразованных значений времени: {{count}}.",
+      "copiedLink": "Ссылка для обмена скопирована в буфер.",
+      "copiedZone": "Время для {{city}} скопировано в буфер.",
+      "removedClock": "{{city}} удалён из Мировых часов.",
+      "removedZone": "{{city}} удалён.",
+      "resetNow": "Дата и время сброшены на текущий момент.",
+      "swappedZones": "Поменяли местами {{from}} и {{to}}, сохранив {{date}}."
+    },
+    "common": {
+      "addZone": "Добавить зону",
+      "clear": "Очистить",
+      "copied": "Скопировано",
+      "copy": "Копировать",
+      "date": "Дата",
+      "dst": "Летнее время",
+      "dstActive": "Действует летнее время",
+      "removeCity": "Удалить {{city}}",
+      "time": "Время",
+      "yourZone": "Ваш пояс",
+      "durH": "{{hours}}ч",
+      "durHm": "{{hours}}ч {{mins}}м",
+      "durM": "{{mins}}м",
+      "offsetH": "{{sign}}{{hours}}ч",
+      "offsetHm": "{{sign}}{{hours}}ч {{mins}}м",
+      "offsetM": "{{sign}}{{mins}}м"
+    },
+    "convert": {
+      "addTargetToSwap": "Добавьте целевую зону для обмена",
+      "addTokyo": "Добавить Токио",
+      "addZoneAria": "Добавить целевой часовой пояс",
+      "addZoneTooltip": "Добавить ещё целевой часовой пояс",
+      "clearQuickInput": "Очистить быстрый ввод",
+      "clearTooltip": "Очистить поля даты и времени",
+      "convertedCardAria": "Пересчитанное время для {{city}}",
+      "copiedAll": "Скопировано всё",
+      "copyAll": "Копировать всё",
+      "copyAllTooltip": "Копировать все пересчитанные времена",
+      "copyFormattedTooltip": "Копировать отформатированное время",
+      "copyResultAria": "Копировать результат {{city}}",
+      "dstActiveSelectedDate": "На выбранную дату действует летнее время",
+      "dstNoticeTitle": "Уведомление о переводе часов",
+      "enterValidPrompt": "Введите корректную исходную дату и время для просмотра результатов.",
+      "from": "Из",
+      "fromSourceLabel": "От исходного: {{diff}}",
+      "fromYouLabel": "От вас: {{diff}}",
+      "hint": "Выберите исходную дату, время и часовой пояс для перевода в несколько зон IANA с учётом летнего времени.",
+      "invalidInputTitle": "Некорректный ввод",
+      "liveLabel": "Сейчас: {{time}}",
+      "liveNow": "Прямо сейчас",
+      "noTargetsDesc": "Добавьте город или зону IANA, чтобы увидеть пересчитанное время.",
+      "noTargetsTitle": "Нет целевых часовых поясов",
+      "parse": "Разобрать",
+      "parseTooltip": "Разобрать выражение в дату, время и часовой пояс",
+      "quickInputAria": "Выражение времени на естественном языке",
+      "quickInputPlaceholder": "Быстрый ввод: напр. 3pm tomorrow in Tokyo или 10:30 am IST to London",
+      "shortcutsShort": "Клавиши: 1–3 · S · N · T · L",
+      "shortcutsTooltip": "Горячие клавиши: 1–3 смена вкладок, S обмен зон, N текущее время, T 12ч/24ч, L копировать ссылку",
+      "sourceDateAria": "Исходная дата",
+      "sourceTimeAria": "Исходное время",
+      "sourceZoneLabel": "Исходный часовой пояс",
+      "sourceZoneTooltip": "Найти и изменить исходный часовой пояс",
+      "swap": "Поменять",
+      "swapCityTooltip": "Поменять {{city}} с исходным",
+      "swapTooltip": "Поменять местами исходный и первый целевой пояса",
+      "to": "В",
+      "useCurrentTime": "Текущее время",
+      "useCurrentTimeTooltip": "Установить дату и время на текущий момент в {{city}}",
+      "daysMinus": "-{{count}} дн.",
+      "daysPlus": "+{{count}} дн.",
+      "nextDay": "Следующий день",
+      "prevDay": "Предыдущий день",
+      "sameAsSource": "Совпадает с исходным",
+      "sameDay": "Тот же день"
+    },
+    "errors": {
+      "dateFormat": "Дата должна быть в формате ГГГГ-ММ-ДД.",
+      "dateNotExist": "Календарная дата {{date}} не существует.",
+      "dateRange": "Дата выходит за пределы допустимого календарного диапазона.",
+      "dstRepeated": "Время {{time}} в городе {{city}} повторяется дважды (переход на зимнее время: {{firstAbbr}} / {{secondAbbr}}). Показано первое совпадение ({{firstAbbr}}).",
+      "dstSkipped": "Время {{time}} в городе {{city}} не существует (перевод часов вперёд на {{gapMinutes}} мин). Скорректировано на {{adjusted}} {{abbr}}.",
+      "enterMeetingDate": "Введите корректную дату встречи.",
+      "enterValidDate": "Введите корректную дату (ГГГГ-ММ-ДД).",
+      "enterValidTime": "Введите корректное время (ЧЧ:ММ).",
+      "invalidDateTime": "Некорректная дата или время.",
+      "nlEmpty": "Введите фразу, например «3pm завтра в Токио».",
+      "nlIncludeTime": "Укажите время, например «3pm», «10:30 am», «15:00» или «полдень».",
+      "nlRange12h": "Время выходит за пределы 12-часового диапазона.",
+      "nlRange24h": "Время выходит за пределы 24-часового диапазона.",
+      "nlUnknownPhrase": "Не удалось распознать фразу «{{phrase}}». Попробуйте «3pm завтра в Токио».",
+      "nlZoneNotFound": "Не удалось найти часовой пояс «{{zone}}».",
+      "parseFailed": "Не удалось распознать выражение.",
+      "timeFormat": "Время должно быть в формате ЧЧ:ММ.",
+      "timeRange": "Время должно быть от 00:00 до 23:59.",
+      "unknownBaseZone": "Неизвестный базовый часовой пояс «{{zone}}».",
+      "unknownZone": "Неизвестный часовой пояс «{{zone}}»."
+    },
+    "header": {
+      "format12hTooltip": "12-часовой формат (Клавиша: T)",
+      "format24hTooltip": "24-часовой формат (Клавиша: T)",
+      "localTooltip": "Определён системный часовой пояс: {{zone}}",
+      "timeFormatAria": "Формат времени",
+      "youLabel": "Вы: {{city}}"
+    },
+    "planner": {
+      "addZoneAria": "Добавить пояс участника",
+      "addZoneTooltip": "Добавить часовой пояс участника",
+      "availableSlots": "Доступные пересечения слотов",
+      "bestOverlap": "Лучшее пересечение",
+      "bestOverlapRegionAria": "Наиболее удобный общий слот для встречи",
+      "bestPartial": "Лучшее частичное совпадение: {{available}} из {{total}} зон свободны с {{range}} ({{city}}).",
+      "copyBestTooltip": "Копировать сводку лучшего слота встречи",
+      "copySlotAria": "Копировать слот {{range}}",
+      "copySlotTooltip": "Копировать время слота",
+      "currentTime": "Текущее время",
+      "emptyDesc": "Добавьте хотя бы два часовых пояса для сравнения рабочих часов.",
+      "emptyTitle": "В планировщике нет зон",
+      "end": "Конец",
+      "endHourAria": "Час окончания для {{city}}",
+      "exportBestAria": "Экспортировать лучший слот встречи как файл календаря .ics",
+      "exportBestTooltip": "Экспортировать этот слот встречи как файл календаря .ics",
+      "exportIcs": "Экспорт .ics",
+      "exportIcsAria": "Экспортировать слот {{range}} в .ics",
+      "exportIcsTooltip": "Экспортировать слот как файл календаря .ics",
+      "hint": "Задайте рабочие часы для каждого пояса, чтобы подсветить общее время для встреч.",
+      "icsCopyHeader": "Слот встречи ({{date}} · {{duration}})",
+      "icsTitle": "Командная встреча (Планировщик поясов Acklet)",
+      "invalidDateTitle": "Неверная дата встречи",
+      "legendAria": "Легенда шкалы",
+      "loadSampleTeam": "Загрузить пример команды (Нью-Йорк, Лондон, Берлин)",
+      "longest": "Самый длинный",
+      "meetingDateAria": "Дата встречи",
+      "needMoreDesc": "Выберите минимум два пояса, чтобы найти пересекающиеся часы встреч.",
+      "needMoreTitle": "Добавить ещё пояс",
+      "noOverlapTitle": "Пересечений не найдено. Попробуйте расширить часы или убрать часть зон.",
+      "overlap": "Пересечение",
+      "overlapTip": "Пересечение ({{city}}): {{start}} – {{end}} ({{duration}})",
+      "start": "Начало",
+      "startHourAria": "Час начала для {{city}}",
+      "timelineTitle": "24-часовая шкала пересечений ({{city}})",
+      "timelineZone": "Пояс шкалы",
+      "timelineZoneAria": "Опорный часовой пояс шкалы",
+      "workingHours": "Рабочие часы",
+      "zoneLabel": "Пояс"
+    },
+    "tabs": {
+      "convert": "Конвертер",
+      "convertTooltip": "Пересчёт даты и времени между часовыми поясами",
+      "meetingPlanner": "Планировщик встреч",
+      "meetingPlannerTooltip": "Поиск общих рабочих часов между часовыми поясами",
+      "viewsAria": "Режимы просмотра поясов",
+      "worldClock": "Мировые часы",
+      "worldClockTooltip": "Живые мировые часы с индикаторами дня и ночи"
+    },
+    "worldClock": {
+      "addClock": "Добавить часы",
+      "addClockTooltip": "Добавить город или часовой пояс IANA",
+      "addZoneAria": "Добавить пояс в Мировые часы",
+      "addZoneTooltip": "Добавить город или зону IANA в Мировые часы",
+      "cardAria": "Живые часы {{city}}",
+      "currentLocalTime": "Текущее местное время ({{time}})",
+      "day": "День",
+      "daylight24h": "Полярный день (24 ч)",
+      "daylightSr": "Световой день: рассвет {{sunrise}}, закат {{sunset}}",
+      "daytimeTooltip": "Дневное время (06:00–17:59 местн.)",
+      "emptyDesc": "Добавьте часовой пояс, чтобы следить за местным временем в реальном времени.",
+      "emptyTitle": "Часы ещё не добавлены",
+      "hint": "Отслеживайте точное местное время, время суток и смещения UTC по сохранённым поясам.",
+      "midnightSun": "Полуночное солнце",
+      "moveEarlier": "Переместить {{city}} раньше",
+      "moveLater": "Переместить {{city}} позже",
+      "night": "Ночь",
+      "nighttimeTooltip": "Ночное время (18:00–05:59 местн.)",
+      "noSunset": "Без заката",
+      "polarNight": "Полярная ночь",
+      "sunriseLabel": "Восход {{time}}",
+      "sunsetLabel": "Закат {{time}}"
+    },
+    "picker": {
+      "addDefault": "Добавить",
+      "noMatchingOptions": "Нет подходящих вариантов",
+      "resetSearch": "Сбросить поиск",
+      "searchDefault": "Поиск...",
+      "searchPlaceholder": "Город, пояс или код (напр. Tokyo, IST)...",
+      "selectDefault": "Выбрать..."
+    }
+  },
+  "tools": {
+    "timezone-converter": {
+      "name": "Конвертер часовых поясов",
+      "shortDescription": "Пересчитывайте даты и время между часовыми поясами IANA с учётом летнего времени и живых местных часов.",
+      "hubDescription": "Пересчёт времени по зонам IANA с учётом DST и живых часов.",
+      "description": "Переводите дату и время между мировыми часовыми поясами IANA без ручных расчётов. Ищите по городу, названию пояса или аббревиатуре, сравнивайте несколько целевых зон сразу, переключайте форматы 12ч/24ч и надёжно учитывайте перевод часов, линию перемены дат и смещения на полчаса и 45 минут.",
+      "about": "Конвертер часовых поясов позволяет точно переводить любую дату и время по базе IANA с автоматическим учётом летнего времени (DST), сравнением множества зон и живыми местными часами — на 100% локально в браузере.",
+      "features": [
+        "Удобный поиск поясов IANA по городам, ID зон и аббревиатурам",
+        "Одновременный пересчёт одной исходной даты и времени в несколько целевых зон",
+        "Обмен исходного и целевого поясов в один клик с сохранением даты",
+        "Автоматический учёт летнего времени (DST) и переходов",
+        "Переключатель 12-часового и 24-часового формата отображения",
+        "Живое отображение местного времени и разницы с вашим поясом"
+      ],
+      "howTo": [
+        "Выберите исходный часовой пояс, дату и время.",
+        "Добавьте один или несколько целевых поясов для сравнения.",
+        "Изучите пересчитанное время, смещения UTC, смены суток и разницу с вашим временем.",
+        "Скопируйте любой результат в буфер обмена в один клик."
+      ],
+      "faqs": [
+        {
+          "id": "faq-dst",
+          "question": "Как работает летнее время (DST)?",
+          "answer": "Все преобразования рассчитывают точную дату и время по базе данных IANA в браузере, автоматически корректируя смещения при переходе на летнее время и отмечая пропущенные или повторяющиеся часы."
+        },
+        {
+          "id": "faq-privacy",
+          "question": "Отправляет ли этот инструмент какие-либо данные на сервер?",
+          "answer": "Нет. Каждый поиск и пересчёт часовых поясов выполняется локально в памяти вашего браузера."
+        }
+      ]
+    },
+    "clipboard": {
+      "name": "Онлайн-буфер",
+      "shortDescription": "Передавайте текст, ссылки, изображения и файлы между двумя любыми устройствами по 5-значному коду.",
+      "hubDescription": "Обмен текстом, ссылками, изображениями и файлами между устройствами по 5-значному коду.",
+      "description": "Онлайн-буфер — бесплатный инструмент для переноса содержимого с одного устройства на другое без почты, кабелей и мессенджеров. Вставьте текст или ссылку, добавьте фото или файлы — и получите 5-значный код. Введите этот код на другом смартфоне, планшете или компьютере, и всё отправленное появится сразу.\n\nОн работает в любом современном браузере и не требует регистрации. Общие данные хранятся на наших серверах только для передачи получателю и автоматически удаляются через 7 дней. Вы также можете удалить их сами в любой момент.\n\nУдобно, чтобы перекинуть ссылку с ноутбука на телефон, перенести фото на ПК без провода или передать документ коллеге. Максимальный размер файла — 200 МБ.",
+      "about": "Онлайн-буфер — это приватное и лёгкое пространство для переноса фрагментов текста, ссылок, картинок и файлов между любыми двумя устройствами за секунды. Никакой регистрации, установки приложений, рекламы и слежки.\n\nКороткий 5-значный код связывает устройства через разные сети. Данные находятся в памяти и временном хранилище только до получения или истечения срока, сохраняя конфиденциальность.",
+      "features": [
+        "Работает прямо в браузере",
+        "Без входа и регистрации",
+        "Без слежки и без рекламы",
+        "Мгновенный 5-значный код синхронизации",
+        "До 200 МБ на каждый файл",
+        "Автоматическое удаление по расписанию"
+      ],
+      "howTo": [
+        "Вставьте текст, ссылку или перетащите файлы на вкладку «Отправка».",
+        "Мгновенно создаётся защищённый 5-значный код сопряжения.",
+        "Откройте Онлайн-буфер на принимающем устройстве и выберите «Получение».",
+        "Введите 5-значный код для мгновенного предпросмотра и скачивания файлов."
+      ],
+      "faqs": [
+        {
+          "id": "faq-free",
+          "question": "Онлайн-буфер полностью бесплатный?",
+          "answer": "Да. Онлайн-буфер полностью бесплатен без скрытых платных функций, подписок и лимитов использования."
+        },
+        {
+          "id": "faq-privacy",
+          "question": "Собираете ли вы личные данные или показываете рекламу?",
+          "answer": "Нет. Acklet строго придерживается политики приватности: никакой рекламы, скриптов отслеживания и сбора персональных данных. Вам не нужно указывать почту или регистрироваться."
+        },
+        {
+          "id": "faq-max-size",
+          "question": "Какой максимальный размер файла поддерживается?",
+          "answer": "Вы можете передавать файлы размером до 200 МБ каждый. Загрузка использует докачку фрагментами для стабильной передачи даже при слабом соединении."
+        },
+        {
+          "id": "faq-retention",
+          "question": "Как долго доступно отправленное содержимое?",
+          "answer": "Данные хранятся временно для передачи и автоматически удаляются через 7 дней (или раньше, если отправитель удалит их вручную)."
+        },
+        {
+          "id": "faq-devices",
+          "question": "Какие устройства и браузеры поддерживаются?",
+          "answer": "Онлайн-буфер работает напрямую в любом современном браузере на macOS, Windows, Linux, iOS и Android без установки приложений."
+        }
+      ]
+    },
+    "qr-generator": {
+      "name": "Генератор QR-кодов",
+      "shortDescription": "Создавайте, настраивайте и скачивайте QR-коды высокого разрешения локально в браузере.",
+      "hubDescription": "Создавайте, настраивайте и скачивайте QR-коды высокого разрешения локально.",
+      "description": "Создавайте QR-коды для сайтов, обычного текста, писем и номеров телефонов. Настраивайте уровень коррекции ошибок и размер, проверяйте контраст цветов в реальном времени и скачивайте чёткие PNG без отправки данных на сервер.",
+      "about": "Генератор QR — лёгкая и приватная утилита для создания и настройки QR-кодов для текста, URL, почты и номеров телефонов. Все расчёты на 100% выполняются на стороне клиента без телеметрии.",
+      "features": [
+        "Локальная обработка в браузере — ноль отслеживания",
+        "Поддержка текста, URL, почты mailto: и телефонов tel:",
+        "Мгновенный предпросмотр при каждом нажатии клавиши",
+        "Скачивание чёткого PNG в один клик",
+        "Поддержка светлой и тёмной тем оформления"
+      ],
+      "howTo": [
+        "Выберите тип содержимого: Текст, URL, Email или Телефон.",
+        "Введите текст или ссылку в область ввода.",
+        "Проверьте живой предпросмотр QR-кода справа.",
+        "Нажмите «Скачать PNG», чтобы мгновенно сохранить код."
+      ],
+      "faqs": [
+        {
+          "id": "faq-privacy",
+          "question": "Отправляет ли этот генератор QR-кодов мои данные на сервер?",
+          "answer": "Нет. Весь процесс создания QR-кода на 100% происходит в вашем браузере. Ни текст, ни ссылки, ни почта, ни номера не покидают ваше устройство."
+        },
+        {
+          "id": "faq-formats",
+          "question": "Какие типы содержимого поддерживаются?",
+          "answer": "Вы можете создавать QR-коды для обычного текста, URL сайтов, адресов RFC 5322 (mailto:) и международных номеров (tel:)."
+        },
+        {
+          "id": "faq-commercial",
+          "question": "Можно ли использовать созданные QR-коды в коммерческих проектах и печати?",
+          "answer": "Да! Созданные QR-коды полностью бесплатны и не имеют ограничений для личного и коммерческого использования."
+        }
+      ]
+    },
+    "barcode-generator": {
+      "name": "Генератор штрихкодов",
+      "shortDescription": "Создавайте стандартные 1D- и 2D-штрихкоды локально в браузере с векторным экспортом.",
+      "hubDescription": "Генерируйте стандартные 1D и 2D штрихкоды локально в браузере.",
+      "description": "Создавайте штрихкоды для розницы, логистики и промышленности по стандартам. Автоматически рассчитывайте контрольные цифры, настраивайте размеры, цвета и подписи и экспортируйте чёткие PNG, SVG или PDF прямо в браузере.",
+      "about": "Штрихкод — оптическое машиночитаемое представление данных в виде параллельных линий или двумерных матриц. Генератор поддерживает популярные стандарты: Code 128, EAN-13, UPC-A, UPC-E, EAN-8, ISBN-13, Code 39, Code 93, ITF-14, Interleaved 2 of 5 и Codabar, а также временные коды со сроком действия.\n\nСтандартные коды и пакеты на 100% обрабатываются в памяти браузера без отправки на сервер. Только для временных штрихкодов данные проверки шифруются на серверах Acklet до истечения срока, а затем удаляются навсегда.",
+      "features": [
+        "Поддержка 11 стандартных форматов для ритейла, логистики и промышленности",
+        "Авторасчёт и проверка контрольного числа по GS1 модуль-10",
+        "Масштабирование по стандартам в миллиметрах, дюймах и процентах",
+        "Настройка цветов штрихов и фона со встроенной проверкой контраста",
+        "Оформление читаемого текста, шрифт и стандартная группировка цифр",
+        "Экспорт в SVG без потерь, PNG 300 DPI, векторный PDF и копирование изображения",
+        "Локальная история с быстрым возвратом и ссылками на параметры",
+        "Ноль обращений к серверу, ноль телеметрии и 100% офлайн-приватность"
+      ],
+      "howTo": [
+        "Выберите нужный стандарт штрихкода из сгруппированного списка.",
+        "Введите значение или числовой код в поле данных.",
+        "Настройте размер, цвета, отступы или подпись во вкладке настройки.",
+        "Скачайте штрихкод в PNG, векторном SVG или готовом к печати PDF."
+      ],
+      "faqs": [
+        {
+          "id": "faq-format-choice",
+          "question": "Какой формат мне использовать?",
+          "answer": "Для розничных товаров в Северной Америке используйте UPC-A. Для Европы и международного рынка — EAN-13. Для книг — ISBN-13. Для коробок и логистики — ITF-14 или Code 128. Для общего учёта, внутреннего трекинга и буквенно-цифровых данных — Code 128."
+        },
+        {
+          "id": "faq-ean-vs-upc",
+          "question": "В чём разница между EAN-13 и UPC-A?",
+          "answer": "UPC-A состоит из 12 цифр и применяется в основном в США и Канаде. EAN-13 содержит 13 цифр и является мировым розничным стандартом. По сути UPC-A эквивалентен EAN-13 с ведущим нулём."
+        },
+        {
+          "id": "faq-gs1-prefix",
+          "question": "Нужно ли регистрировать номера для товаров в магазинах?",
+          "answer": "Да. Для продажи физических товаров через торговые сети и супермаркеты нужен официальный префикс компании в GS1 (gs1.org). Для внутреннего склада или клубных карт можно использовать любые корректные номера без регистрации."
+        },
+        {
+          "id": "faq-check-digit",
+          "question": "Что такое контрольная цифра?",
+          "answer": "Контрольная цифра — последняя цифра штрихкода, вычисляемая по арифметической формуле (например, GS1 модуль-10) на основе предыдущих цифр. Она защищает от ошибок при повреждении кода."
+        },
+        {
+          "id": "faq-scanning-issues",
+          "question": "Почему мой штрихкод не сканируется?",
+          "answer": "Частые причины: недостаточные белые поля по краям (тихая зона), слабый контраст (светлые полосы на тёмном фоне), печать меньше минимального размера или недопустимые символы для выбранного типа."
+        },
+        {
+          "id": "faq-print-size",
+          "question": "Какого размера печатать штрихкод?",
+          "answer": "Для розничных EAN-13 и UPC-A стандартная 100%-я ширина около 37,29 мм (1,47 дюйма) при высоте 25,93 мм (1,02 дюйма). Спецификации GS1 допускают масштаб от 80% до 200%. Для транспортных этикеток лучше печатать крупнее."
+        },
+        {
+          "id": "faq-colors",
+          "question": "Можно ли использовать цвета?",
+          "answer": "Большинство оптических сканеров используют красный лазер. Тёмные штрихи (чёрные, тёмно-синие, тёмно-зелёные) на светлом фоне (белом, светло-жёлтом) читаются надёжнее всего. Избегайте красных или оранжевых штрихов и светлых штрихов на тёмном фоне."
+        },
+        {
+          "id": "faq-bulk",
+          "question": "Можно ли сгенерировать много кодов сразу?",
+          "answer": "Фаза 1 посвящена высокоточному созданию и настройке одиночных штрихкодов. Пакетная генерация, нумерация и загрузка CSV запланированы на Фазу 2."
+        },
+        {
+          "id": "faq-privacy",
+          "question": "Сохраняются ли мои данные?",
+          "answer": "Обычные штрихкоды создаются полностью в памяти браузера — ни цифры, ни значения никуда не отправляются. Только для временных штрихкодов проверочная запись зашифрованно хранится в Acklet до даты истечения, а затем автоматически удаляется."
+        },
+        {
+          "id": "faq-barcode-vs-qr",
+          "question": "В чём разница между штрихкодом и QR-кодом?",
+          "answer": "Обычные линейные 1D-штрихкоды хранят от 1 до 80 символов в вертикальных полосах и подходят для быстрого поиска товаров. Двумерные QR-коды вмещают тысячи символов в квадратной сетке, поддерживая ссылки, визитки и сканирование камерой под любым углом."
+        }
+      ]
+    },
+    "datalens": {
+      "name": "DataLens",
+      "shortDescription": "Многоформатная среда для структурированных данных: форматирование, инспекция, валидация, сравнение и визуализация JSON, YAML, XML и др.",
+      "hubDescription": "Форматируйте, проверяйте и сравнивайте данные JSON, YAML, XML и CSV.",
+      "description": "Приводите в порядок сложные структуры, проверяйте синтаксис с указанием строк с ошибками, сравнивайте документы в раздельном или едином diff-режиме, преобразуйте иерархии в плоские таблицы, изучайте интерактивное AST-дерево и генерируйте контракты типов для 9 языков программирования.\n\nDataLens работает с JSON, YAML, XML, CSV, TOML и командами cURL, поддерживая живую конвертацию и автоисправление частых ошибок.",
+      "about": "DataLens — быстрый, удобный для работы с клавиатуры редактор структурированных данных для форматирования, проверки, инспекции, сравнения и преобразования JSON, YAML, XML, CSV, TOML и cURL без передачи данных на сервер.\n\nВесь разбор, AST-валидация, построение таблиц, графов и сравнение версий выполняются строго в локальной памяти браузера.",
+      "features": [
+        "100% офлайн-работа на клиенте — без отправки на сервер",
+        "Поддержка форматов JSON, YAML, XML, CSV, TOML и cURL",
+        "Мгновенное форматирование, минификация, сортировка ключей, экранирование и авторемонт",
+        "Интерактивный просмотр AST-дерева с поиском узлов и копированием",
+        "Плоский табличный вид с сортировкой столбцов и экспортом CSV/HTML",
+        "Продвинутый diff-движок со сравнением на уровне слов",
+        "Генератор моделей типов на 9 языках (TypeScript, Python, Go, Rust, Java и др.)"
+      ],
+      "howTo": [
+        "Вставьте необработанный JSON, YAML, XML, CSV, TOML или cURL в редактор.",
+        "Нажмите «Форматировать» или используйте дополнительные преобразования.",
+        "Изучайте структуру в режимах Дерево, Таблица, Граф, Статистика или Генерация кода.",
+        "Переключитесь на «Сравнение и Diff» для анализа различий между двумя объектами."
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "Передаются ли мои данные на удалённый сервер?",
+          "answer": "Нет. Весь разбор, валидация, преобразование и сравнение выполняются исключительно в локальной памяти браузера."
+        },
+        {
+          "id": "formats",
+          "question": "Какие форматы данных поддерживаются?",
+          "answer": "DataLens нативно разбирает и преобразует JSON, YAML, XML, CSV, TOML и команды cURL."
+        }
+      ]
+    },
+    "color-studio": {
+      "name": "Color Studio",
+      "shortDescription": "Единый пакет для работы с цветом: пипетка, извлечение из фото, градиенты, проверка контраста WCAG, палитры и симулятор зрения.",
+      "hubDescription": "Шесть браузерных инструментов для подбора цветов, палитр, градиентов и WCAG.",
+      "description": "Проектируйте, извлекайте, проверяйте и экспортируйте доступные цветовые системы без загрузки на сервер. Включает продвинутую палитру, экстрактор из изображений, генератор CSS-градиентов, проверку контрастности WCAG, генератор гармоничных палитр и симулятор цветовосприятия.",
+      "about": "Acklet Color Studio объединяет шесть ключевых инструментов работы с цветом в единой творческой станции внутри браузера.\n\nКонвертируйте форматы HEX, RGB, HSL, HSV и CMYK в реальном времени, выделяйте основные цвета из картинок, собирайте плавные CSS-градиенты, проверяйте доступность WCAG 2.1, подбирайте гармоничные палитры и моделируйте 8 видов дальтонизма — на 100% локально.",
+      "features": [
+        "Продвинутая палитра с 2D-спектром, ползунками оттенка и альфа-канала",
+        "Мгновенная конвертация между форматами HEX, RGB, HSL, HSV и CMYK",
+        "Извлечение цветов из изображений через HTML5 Canvas с интерактивной лупой",
+        "Интерактивный генератор CSS-градиентов с угловой шкалой и перетаскиванием стопов",
+        "Проверка контрастности WCAG 2.1 AA и AAA с умной подстройкой светлоты",
+        "Генератор гармоничных палитр (Аналоговая, Комплементарная, Триада, Тетрада)",
+        "Симуляция всех 8 видов цветослепоты по матрицам Бреттеля и Вьено",
+        "100% приватное выполнение в локальной памяти без отслеживания"
+      ],
+      "howTo": [
+        "Выберите модуль на верхней панели навигации или в переключателе.",
+        "Подбирайте, извлекайте или генерируйте цвета с помощью интерактивных элементов.",
+        "Нажмите на любой образец цвета, чтобы скопировать HEX, RGB или HSL.",
+        "Передавайте цвета между модулями в один клик для проверки контраста или градиентов."
+      ],
+      "faqs": [
+        {
+          "id": "faq-privacy",
+          "question": "Отправляются ли мои изображения или цвета на сервер?",
+          "answer": "Нет. Всё в Color Studio работает целиком на вашем устройстве в памяти браузера. Изображения декодируются локально на HTML5 Canvas и не покидают ваш компьютер."
+        },
+        {
+          "id": "faq-wcag",
+          "question": "Какие коэффициенты контрастности нужны для доступности?",
+          "answer": "WCAG 2.1 требует минимум 4.5:1 для обычного текста и 3:1 для крупного (18pt или 14pt жирный) для уровня AA. Для уровня AAA — 7:1 и 4.5:1 соответственно."
+        },
+        {
+          "id": "faq-sharing",
+          "question": "Могу ли я передавать цвета между разными модулями?",
+          "answer": "Да. На каждом образце цвета есть кнопки быстрого перехода для мгновенной отправки цвета в Проверку контраста, Градиенты, Палитры или Палитру цветов."
+        }
+      ]
+    },
+    "device-studio": {
+      "name": "Device Studio",
+      "shortDescription": "Единый набор диагностики в браузере: веб-камера, микрофон, динамики, скорость интернета, внешний IP и демонстрация экрана.",
+      "hubDescription": "Тестируйте камеру, микрофон, звук, скорость интернета, IP и экран.",
+      "description": "Проверяйте, настраивайте и диагностируйте камеру, микрофон, вывод звука, скорость сети, публичный IP и захват экрана без серверной слежки. Включает 6 независимых модулей, тест готовности к созвонам, оценку состояния и отчёты.",
+      "about": "Acklet Device Studio объединяет шесть необходимых диагностических утилит для проверки оборудования и сети прямо в браузере.\n\nПроверяйте веб-камеру с измерением разрешения и FPS; оценивайте микрофон по децибелам, осциллографу и 5-секундному прослушиванию; тестируйте левый/правый стереоканалы и частоты динамиков; измеряйте загрузку, отдачу, пинг и джиттер; проверяйте внешний IP и утечки WebRTC; тестируйте трансляцию экрана — на 100% локально.",
+      "features": [
+        "Живой тест веб-камеры с определением разрешения (4K/1080p/720p/VGA), FPS, яркости и снимками",
+        "Анализатор микрофона в реальном времени с измерителем dBFS, осциллографом, FFT-спектром и 5-сек. петлёй",
+        "Диагностика динамиков и наушников с раздельными каналами Л/П, частотами 20 Гц–20 кГц и шумом",
+        "Точный тест скорости интернета: измерение скачивания, отдачи, пинга и джиттера",
+        "Проверка внешнего IP и сети: IPv4/IPv6, провайдер, ASN, геолокация и проверка утечек LAN",
+        "Диагностика показа экрана: выбор области, разрешение захвата, FPS и системный звук",
+        "Тест готовности к встрече в 1 клик для Zoom, Google Meet и Microsoft Teams",
+        "100% приватность на стороне клиента без отправки видео, звука и записей на внешние серверы"
+      ],
+      "howTo": [
+        "Выберите модуль оборудования или сети в верхних вкладках или карточках.",
+        "Предоставьте браузеру запрошенные разрешения для камеры, микрофона или экрана.",
+        "Следуйте подсказкам теста для проверки отклика оборудования, громкости или скорости сети.",
+        "Перед важной видеоконференцией запустите тест готовности к встрече для комплексной проверки."
+      ],
+      "faqs": [
+        {
+          "id": "faq-privacy",
+          "question": "Сохраняются ли видео с камеры или звук микрофона на сервере?",
+          "answer": "Нет. Всё в Device Studio работает исключительно в изолированной среде браузера. Ни один кадр видео, аудиозапись или скриншот не отправляются на сервер или третьим лицам."
+        },
+        {
+          "id": "faq-permissions",
+          "question": "Почему браузер запрашивает доступ к камере, микрофону или экрану?",
+          "answer": "Веб-браузеры требуют явного согласия пользователя, прежде чем разрешить странице доступ к устройствам или захвату экрана. Вы в любой момент можете отозвать эти права в адресной строке."
+        },
+        {
+          "id": "faq-speed-accuracy",
+          "question": "Насколько точен тест скорости интернета в браузере?",
+          "answer": "Тест измеряет устойчивую пропускную способность и время отклика (RTT) через стандартную потоковую передачу HTTPS к глобальным узлам CDN, давая реальные показатели без Flash и плагинов."
+        },
+        {
+          "id": "faq-loopback",
+          "question": "Что такое тест обратной петли микрофона?",
+          "answer": "Тест записывает 5-секундный фрагмент вашего голоса и воспроизводит его через динамики или наушники, чтобы вы услышали себя точно так же, как собеседники на созвоне."
+        }
+      ]
+    },
+    "temp-email": {
+      "name": "Временная почта",
+      "shortDescription": "Создавайте одноразовые временные почтовые ящики, получайте письма в реальном времени и автоматически извлекайте OTP-коды и ссылки подтверждения.",
+      "hubDescription": "Создавайте одноразовые ящики и мгновенно извлекайте OTP-коды.",
+      "description": "Мгновенно создавайте временные адреса почты, принимайте письма в реальном времени с умным автообновлением и автоматически извлекайте коды подтверждения OTP и ссылки активации с копированием в один клик.\n\nУправляйте несколькими ящиками сразу, делитесь ими по QR-коду и безопасно читайте HTML-письма без слежки. Без регистрации.",
+      "about": "Временная почта — приватный сервис одноразовых ящиков на базе API Mail.tm. Он мгновенно выдаёт анонимный адрес для писем активации, кодов подтверждения и одноразовых паролей без раскрытия вашей личной почты и спама.\n\nВсе сообщения и ящики эфемерны и автоматически удаляются по истечении срока, защищая вашу приватность.",
+      "features": [
+        "Мгновенное создание временного адреса при открытии страницы",
+        "Работает на базе публичной инфраструктуры и API Mail.tm",
+        "Живой почтовый ящик с настраиваемым автообновлением (5, 10, 15, 30 с или вручную)",
+        "Умный экстрактор OTP распознаёт коды из 4–8 цифр с копированием в 1 клик",
+        "Автоматический поиск ссылок подтверждения с быстрым переходом",
+        "Безопасный рендеринг HTML-писем в песочнице без утечки CSS",
+        "Защита от трекинга с блокировкой удалённых шпионских пикселей",
+        "Несколько временных ящиков одновременно с быстрым переключением",
+        "Обмен через QR-код для открытия того же ящика на смартфоне",
+        "Мгновенный поиск и фильтрация по отправителю, теме, OTP и вложениям",
+        "Высококонтрастная светлая и тёмная темы по стандарту WCAG AA",
+        "Адаптивный мобильный интерфейс с отдельной выдвижной панелью писем"
+      ],
+      "howTo": [
+        "Скопируйте созданный временный адрес электронной почты в один клик.",
+        "Укажите этот адрес при регистрации на сайте или проверке рассылок.",
+        "Подождите несколько секунд, пока входящее письмо появится в списке.",
+        "Нажмите на письмо для чтения или сразу скопируйте выделенный OTP-код.",
+        "Закончив работу, переключите ящик, смените адрес или полностью удалите ящик."
+      ],
+      "faqs": [
+        {
+          "id": "faq-what-is-temp-email",
+          "question": "Что такое временный адрес электронной почты?",
+          "answer": "Временный (одноразовый) адрес — это анонимный почтовый ящик для приёма писем без раскрытия вашей настоящей почты. Он защищает основной ящик от спама, рекламных рассылок и утечек данных."
+        },
+        {
+          "id": "faq-how-long-active",
+          "question": "Сколько живут временные адреса почты?",
+          "answer": "Временные ящики и письма эфемерны. Пока они активны в сессии браузера, они доступны и автоматически обновляются. Mail.tm временно хранит письма до истечения срока и очистки; сервис не предназначен для долгосрочного хранения."
+        },
+        {
+          "id": "faq-can-i-send-email",
+          "question": "Могу ли я отправлять письма с этого временного адреса?",
+          "answer": "Нет. Для предотвращения спама и злоупотреблений Mail.tm и Acklet поддерживают только приём входящих писем. Отправка исходящих сообщений недоступна."
+        },
+        {
+          "id": "faq-otp-detection",
+          "question": "Как работает умный экстрактор OTP?",
+          "answer": "При получении письма встроенный локальный анализатор сканирует тему, обычный текст и HTML-тело в поисках кодов подтверждения, PIN и одноразовых паролей, выделяя код баннером с кнопкой копирования в один клик."
+        },
+        {
+          "id": "faq-privacy-security",
+          "question": "Безопасен и приватен ли этот сервис временной почты?",
+          "answer": "Да. Мы не требуем учётных записей, паролей или личных данных, а пиксели слежения заблокированы по умолчанию. Однако, поскольку временные домены публичны и недолговечны, никогда не используйте их для банковских, финансовых или государственных аккаунтов."
+        },
+        {
+          "id": "faq-multiple-inboxes",
+          "question": "Могу ли я использовать несколько временных адресов одновременно?",
+          "answer": "Да! Вы можете создать до 5 одновременных временных ящиков и переключаться между ними в верхней части инструмента."
+        }
+      ]
+    },
+    "file-converter": {
+      "name": "Конвертер файлов",
+      "shortDescription": "Конвертируйте документы, таблицы, презентации и файлы с сохранением разметки, проверкой структуры и приватностью.",
+      "hubDescription": "Приватная конвертация документов, таблиц, презентаций и файлов.",
+      "description": "Загрузите до 20 документов, проверьте элементы структуры, настройте точность макета и диапазоны страниц и скачайте отдельные файлы или общий ZIP-архив без водяных знаков.",
+      "about": "Конвертер файлов обеспечивает пакетное преобразование между DOCX, XLSX, PDF и популярными форматами.\n\nВключает глубокую проверку структуры, профили точности макета, поддержку OCR и автоматическую очистку по расписанию.",
+      "features": [
+        "Одновременная пакетная конвертация до 20 документов",
+        "Проверка структуры распознаёт заголовки, таблицы, колонки и встроенную графику",
+        "Профили точности макета: Редактируемый текст, Сбалансированный и Точный макет",
+        "Выборочная конвертация диапазонов страниц (напр. 1-3, 5)",
+        "Единый ZIP-архив или скачивание документов по отдельности",
+        "Автоудаление через 1 час без отслеживания и водяных знаков"
+      ],
+      "howTo": [
+        "Выберите или перетащите до 20 документов в область загрузки.",
+        "Укажите целевой формат, точность макета и при необходимости диапазоны страниц.",
+        "Нажмите «Конвертировать» и скачайте готовые файлы после обработки."
+      ],
+      "faqs": [
+        {
+          "id": "formats",
+          "question": "Какие форматы поддерживаются?",
+          "answer": "Microsoft Word (.docx, .doc), Excel (.xlsx, .xls, .csv), PowerPoint (.pptx, .ppt), OpenDocument (.odt, .ods, .odp), обычный текст (.txt) и экспорт в PDF."
+        },
+        {
+          "id": "structure-check",
+          "question": "Что такое функция «Проверка структуры»?",
+          "answer": "Проверка структуры автоматически анализирует документ и находит заголовки, таблицы, колонки и графику, отображая их наглядными метками до начала конвертации."
+        },
+        {
+          "id": "retention",
+          "question": "Как долго хранятся загруженные файлы?",
+          "answer": "Все загруженные файлы и результаты конвертации автоматически удаляются с сервера через 1 час."
+        }
+      ]
+    },
+    "url-shortener": {
+      "name": "Сокращатель URL",
+      "shortDescription": "Сократите длинную ссылку в компактный адрес, которым удобно делиться.",
+      "hubDescription": "Превратите длинную ссылку в короткий удобный адрес.",
+      "description": "Сокращайте длинные ссылки с помощью необязательных псевдонимов и сроков действия. Можно задавать период жизни ссылки, проверять назначение перед переходом и отслеживать общее число кликов без аккаунта.\n\nВсе ссылки управляются прямо в браузере без куки и слежки.",
+      "about": "Сокращатель URL преобразует длинные ссылки в компактные адреса. Поддерживает свои алиасы, сроки действия, предпросмотр ссылок и генерацию QR-кодов.\n\nСсылки перенаправляют напрямую к цели, а добавление знака плюс (+) позволяет проверить адрес заранее.",
+      "features": [
+        "Работает в браузере с управлением на устройстве",
+        "Короткие коды Base62 (6–7 символов)",
+        "Свои алиасы с проверкой доступности",
+        "Сроки действия (7 дней, 30 дней, 1 год или бессрочно)",
+        "Страница предпросмотра при добавлении знака плюс (+)",
+        "Создание QR-кода для коротких ссылок",
+        "Проверка целевого URL",
+        "Без аккаунта и регистрации"
+      ],
+      "howTo": [
+        "Вставьте ссылку в поле ввода.",
+        "При желании задайте псевдоним или срок действия.",
+        "Нажмите «Сократить».",
+        "Скопируйте короткую ссылку или создайте QR-код."
+      ],
+      "faqs": [
+        {
+          "id": "faq-tracking",
+          "question": "Отслеживаются ли переходы?",
+          "answer": "Фиксируется только общее число переходов. IP-адреса, идентификаторы и cookies не сохраняются."
+        },
+        {
+          "id": "faq-alias",
+          "question": "Могу ли я выбрать свой псевдоним?",
+          "answer": "Да. Псевдоним может содержать от 3 до 30 символов: буквы, цифры, дефисы и подчёркивания."
+        },
+        {
+          "id": "faq-expiry",
+          "question": "Как долго ссылки остаются активными?",
+          "answer": "Ссылки можно настроить на 7 дней, 30 дней, 1 год или бессрочно. После истечения срока переадресация прекращается."
+        },
+        {
+          "id": "faq-preview",
+          "question": "Что такое страница предпросмотра?",
+          "answer": "Добавьте знак плюс (+) в конец любой короткой ссылки, чтобы увидеть конечный адрес, результаты проверки безопасности и число переходов перед переходом."
+        },
+        {
+          "id": "faq-qr",
+          "question": "Можно ли сделать QR-код для короткой ссылки?",
+          "answer": "Да. Нажмите «Создать QR» у любой сокращённой ссылки, чтобы открыть её в Генераторе QR."
+        }
+      ]
+    },
+    "watermark-remover": {
+      "name": "Удаление водяных знаков",
+      "shortDescription": "Удаляйте водяные знаки, логотипы, штампы и лишние наложения с фото с помощью ИИ-дорисовки.",
+      "hubDescription": "Удаление водяных знаков, логотипов и штампов с фото локально.",
+      "description": "Очищайте изображения с помощью автоматического ИИ-распознавания или точного ручного выделения кистью и прямоугольником. Инструмент анализирует окружающие узоры и естественно восстанавливает фон.\n\nСравните результат слайдером «До / После» и скачайте чистое фото в исходном разрешении в PNG, JPG или WebP без сохранения файлов на сервере.",
+      "about": "Инструмент удаления водяных знаков использует алгоритмы ИИ для выявления и бесшовного удаления водяных знаков, штампов, текста и лишних элементов с фотографий без потери качества.\n\nМногоуровневая реконструкция заполняет выделенные области естественными текстурами из окружения, не затрагивая остальные участки кадра.",
+      "features": [
+        "ИИ-реконструкция фона методом синтеза текстур и примеров",
+        "Автообнаружение текста, штампов, логотипов и повторяющихся сеток водяных знаков",
+        "Интерактивная кисть с настраиваемым радиусом и плавными мазками",
+        "Прямоугольное выделение для быстрой разметки крупных водяных знаков",
+        "Интерактивный слайдер «До и После» для оценки качества восстановления",
+        "100% сохранение исходных размеров и чёткости вне маски",
+        "Экспорт в PNG (без потерь), JPG (высокое качество) и WebP",
+        "Загрузка перетаскиванием, выбор файлов и вставка из буфера обмена (⌘V / Ctrl+V)",
+        "100% эфемерное выполнение в браузере без хранения фото на серверах"
+      ],
+      "howTo": [
+        "Загрузите изображение перетаскиванием, выбором файла или вставкой из буфера.",
+        "Используйте ИИ-автопоиск или закрасьте водяной знак Кистью или Прямоугольником.",
+        "Нажмите «Удалить водяной знак» для запуска ИИ-реконструкции фона.",
+        "Проверьте результат с помощью слайдера сравнения До/После.",
+        "Скачайте очищенное изображение в формате PNG, JPG или WebP."
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "Сохраняются ли мои изображения на сервере?",
+          "answer": "Нет. Вся обработка и реконструкция выполняются временно в текущей сессии браузера. Изображения никогда не попадают в базы данных и не передаются третьим лицам."
+        },
+        {
+          "id": "formats",
+          "question": "Какие форматы изображений поддерживаются для загрузки и экспорта?",
+          "answer": "Поддерживается загрузка JPG, JPEG, PNG и WebP и экспорт в PNG, JPG или WebP с точным сохранением исходного разрешения."
+        },
+        {
+          "id": "quality",
+          "question": "Размывается ли остальная часть фото при удалении водяного знака?",
+          "answer": "Нет. Алгоритм изменяет только пиксели внутри выделенной вами маски. Все остальные области сохраняются с побитовой точностью оригинала."
+        },
+        {
+          "id": "selection",
+          "question": "Можно ли совмещать автопоиск и ручное выделение кистью?",
+          "answer": "Да! Вы можете запустить ИИ-автопоиск для выделения водяных знаков, а затем подкорректировать маску кистью или прямоугольником перед удалением."
+        }
+      ]
+    },
+    "image-converter": {
+      "name": "Конвертер изображений",
+      "shortDescription": "Конвертируйте, сжимайте и меняйте размер изображений в браузере без отправки на сервер.",
+      "hubDescription": "Конвертируйте, сжимайте и меняйте размер изображений в браузере без отправки на сервер.",
+      "description": "Конвертируйте между WebP, JPG, PNG, AVIF и SVG с настройкой качества сжатия и размера прямо в браузере.",
+      "about": "Конвертер изображений позволяет преобразовывать, оптимизировать и масштабировать картинки прямо в браузере без загрузки файлов на внешние серверы.",
+      "features": [
+        "Конвертация между JPG, PNG, WebP, AVIF и SVG",
+        "Точный ползунок качества для сжатия с потерями",
+        "Пакетная обработка изображений",
+        "100% приватная обработка в браузере"
+      ],
+      "howTo": [
+        "Выберите или перетащите изображения.",
+        "Выберите целевой формат и качество.",
+        "Скачайте преобразованные файлы по отдельности или одним ZIP-архивом."
+      ],
+      "faqs": [
+        {
+          "id": "img-privacy",
+          "question": "Отправляются ли мои изображения на сервер?",
+          "answer": "Нет. Обработка изображений на 100% выполняется локально в вашем браузере."
+        }
+      ]
+    },
+    "image-compressor": {
+      "name": "Сжатие изображений",
+      "shortDescription": "Сжимайте и оптимизируйте изображения прямо в браузере без загрузки на сервер.",
+      "hubDescription": "Сжатие и оптимизация изображений в браузере без серверов.",
+      "description": "Сжимайте PNG, JPG, WebP, AVIF и GIF прямо в браузере. Настраивайте общее или индивидуальное качество, формат вывода, пропорциональный размер и метаданные без отправки на внешние серверы.",
+      "about": "Сжатие изображений уменьшает размер файлов при сохранении визуальной чёткости. Работает на 100% локально в браузере без задержек, регистрации и утечек данных.",
+      "features": [
+        "Пакетная загрузка перетаскиванием до 50 изображений за раз (до 50 МБ каждое)",
+        "Проверка сигнатур файлов (magic bytes) против повреждённых и подменённых файлов",
+        "Интерактивная рабочая область с миниатюрами, размерами и весом файлов",
+        "Полноэкранный предпросмотр с навигацией с клавиатуры (Esc, стрелки влево/вправо)",
+        "Общая панель сжатия: Умный и Пользовательский режимы, качество (1–100), формат и размер",
+        "Индивидуальные переопределения настроек для отдельных изображений",
+        "Пропорциональное изменение размеров и масштабирование в процентах с блокировкой пропорций",
+        "Управление метаданными (сохранить или удалить)",
+        "100% приватная обработка у клиента без загрузки на сервер",
+        "Контрастный интерфейс для светлой и тёмной тем по стандартам WCAG AA"
+      ],
+      "howTo": [
+        "Перетащите изображения или нажмите «Выбрать изображения».",
+        "Выберите профиль сжатия или настройте качество, формат и размеры.",
+        "Проверьте изображения в галерее и при необходимости измените настройки отдельных файлов.",
+        "Нажмите «Сжать все», чтобы уменьшить файлы без отправки на сервер.",
+        "Скачайте оптимизированные изображения по одному или общим ZIP-архивом."
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "Отправляются ли мои изображения на сервер?",
+          "answer": "Нет. Вся проверка, анализ и сжатие выполняются на 100% локально в памяти браузера. Ваши файлы не касаются внешних серверов."
+        },
+        {
+          "id": "quality",
+          "question": "Как сжатие изображений уменьшает размер без потери качества?",
+          "answer": "Инструмент удаляет лишние метаданные, применяет перцептивное сжатие и оптимизирует кодирование, заметно снижая размер при сохранении резкости."
+        },
+        {
+          "id": "limits",
+          "question": "Какие действуют ограничения на пакет и размер?",
+          "answer": "За одну сессию можно сжать до 50 изображений максимальным размером 50 МБ каждое."
+        },
+        {
+          "id": "formats",
+          "question": "Какие форматы поддерживаются?",
+          "answer": "Сжатие изображений поддерживает PNG, JPG, JPEG, WebP, AVIF, HEIC, GIF и BMP прямо в браузере."
+        },
+        {
+          "id": "overrides",
+          "question": "Можно ли задать разные настройки сжатия для отдельных фото?",
+          "answer": "Да. Для каждой карточки изображения можно независимо переопределить качество, формат и разрешение."
+        }
+      ]
+    },
+    "passport-photo": {
+      "name": "Фото на паспорт и документы",
+      "shortDescription": "Обрезайте, масштабируйте и сжимайте фото на паспорт или анкеты прямо в браузере.",
+      "hubDescription": "Обрезка, размер и форматирование фото на документы в браузере.",
+      "description": "Готовьте фото на паспорт, визу, экзамены, штампы и удостоверения прямо в браузере. Более 34 готовых шаблонов (Паспорт Индии, UPSC/SSC/NEET, PAN, штамп и подпись, Паспорт США и лотерея Green Card, Великобритания, Шенген, Канада, ОАЭ, Индонезия, Вьетнам/Таиланд, Турция, Гонконг, Бангладеш, Пакистан, Филиппины и др.) с рамкой фиксированных пропорций, зеркальным отражением, направляющими для лица, листом печати 4×6, метаданными 300 DPI и автосжатием размера.",
+      "about": "Инструмент позволяет за секунды подготовить фото по стандарту без загрузки снимков на сервер.\n\nВыберите один из 34 шаблонов стран и документов (или задайте свои размеры), разместите лицо в овальной разметке, настройте масштаб, поворот или отражение и экспортируйте одиночный файл или лист для печати 4×6 дюйма с точными пикселями и 300 DPI.",
+      "features": [
+        "100% локальная обработка в браузере без отправки на сервер",
+        "34 встроенных пресета: Индия (Паспорт, OCI, PAN, UPSC/SSC/NEET, штамп, подпись), США (Паспорт и DV Green Card), Великобритания, Шенген, Канада, ОАЭ, Индонезия, Вьетнам, Гонконг, Турция, Пакистан, Бангладеш, Филиппины, Нигерия, ЮАР и другие",
+        "Пользовательские размеры в мм, см, дюймах или пикселях с быстрым DPI (72, 150, 300, 600) и лимитом в КБ",
+        "Интерактивная рамка обрезки с фиксацией пропорций, овалом для лица, зеркалом, поворотом на 90° и проверкой резкости",
+        "Встроенный генератор многофотопечатного листа 4×6 дюйма и скачивание одного снимка",
+        "Автоподбор сжатия JPEG для соблюдения строгих ограничений порталов по весу файла",
+        "Запись точных метаданных DPI (JFIF и pHYs) в экспортируемые JPG и PNG"
+      ],
+      "howTo": [
+        "Загрузите портретное фото (JPG, PNG, WebP или поддерживаемый браузером HEIC).",
+        "Найдите и выберите формат страны/документа либо задайте свой размер.",
+        "Выровняйте лицо по овальной разметке с помощью масштаба, поворота или отражения.",
+        "Нажмите «Далее» и скачайте одиночный цифровой файл или печатный лист 4×6."
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "Отправляются ли мои фото на паспорт на сервер?",
+          "answer": "Нет. Каждый шаг — загрузка, кадрирование, изменение размера, лист 4×6, запись DPI и сжатие — выполняется локально в браузере. Фото не покидают устройство."
+        },
+        {
+          "id": "presets",
+          "question": "Какие размеры паспортов, виз и анкет включены?",
+          "answer": "Доступно 34 пресета: Индия (Паспорт 35×35 мм, OCI 2×2 дюйма, PAN 25×35 мм, UPSC/SSC/NEET 35×45 мм, Штамп 20×25 мм, Подпись 50×20 мм), США (Паспорт 2×2 дюйма и DV Green Card 600×600 пкс), Великобритания, Шенген, Канада, ОАЭ, Сингапур, Малайзия, Индонезия, Вьетнам/Таиланд, Филиппины, Гонконг, Китай, Япония, Германия, Франция, Ирландия, Южная Корея, Саудовская Аравия, Турция, Пакистан, Бангладеш, Новая Зеландия, Бразилия, Нигерия, ЮАР, Стандартный ID и Свой размер."
+        },
+        {
+          "id": "filesize",
+          "question": "Как работает ограничение максимального размера файла?",
+          "answer": "При экспорте в JPG инструмент автоматически подбирает степень сжатия JPEG так, чтобы итоговый файл уложился в указанный лимит КБ с минимальными потерями деталей."
+        },
+        {
+          "id": "dpi",
+          "question": "Записываются ли метаданные 300 DPI в файл?",
+          "answer": "Да. Экспортированные файлы JPG содержат заголовки JFIF DPI, а файлы PNG — блок разрешения pHYs с выбранным значением DPI."
+        }
+      ]
+    },
+    "pdf-merge": {
+      "name": "Объединение PDF",
+      "shortDescription": "Объедините до 20 PDF-файлов в нужном вам порядке.",
+      "hubDescription": "Объедините до 20 PDF-файлов в нужном вам порядке.",
+      "description": "Объединяйте до 20 PDF-файлов в нужном порядке прямо в браузере.",
+      "features": [],
+      "howTo": [],
+      "faqs": []
+    },
+    "photo-metadata": {
+      "name": "Просмотр и удаление метаданных фото",
+      "shortDescription": "Просматривайте скрытые данные камеры, даты и GPS-координат в фото и удаляйте их без потерь в браузере.",
+      "hubDescription": "Просмотр скрытых EXIF и GPS метаданных фото и локальное удаление.",
+      "description": "Изучайте параметры камеры, экспозиции, даты, ПО и геолокации GPS в файлах JPEG, PNG, APNG, WebP, GIF, BMP, SVG, TIFF, AVIF, HEIC, JXL, ICO и Camera RAW в браузере и удаляйте метаданные без потери качества.",
+      "about": "Инструмент позволяет просматривать скрытые данные EXIF, XMP, IPTC и комментарии внутри JPEG, PNG, APNG, WebP, GIF, BMP, SVG, TIFF, AVIF, HEIC, JPEG XL, ICO и Camera RAW и аккуратно очищать их без перекодирования пикселей.\n\nВсё работает на 100% локально в браузере. Исходники не отправляются и не меняются, а очищенные файлы автоматически перепроверяются перед скачиванием.",
+      "features": [
+        "Загрузка перетаскиванием и пакетно для JPEG, PNG, APNG, WebP, GIF, BMP, SVG, TIFF, AVIF, HEIC, JXL, ICO и Camera RAW (DNG, CR2, CR3, NEF, ARW, RAF, ORF, RW2, PEF, SRW) до 100 МБ каждый",
+        "Понятная группировка метаданных: Камера и устройство, Экспозиция, Дата и время, Сведения о кадре, Местоположение, ПО и Прочее",
+        "Автоопределение GPS-координат: широта, долгота, высота, предупреждение о приватности и ссылка на OpenStreetMap",
+        "Полная техническая таблица с поиском по всем сырым тегам EXIF, XMP, IPTC и чанкам",
+        "Удаление сегментов метаданных без перекодирования пикселей (плюс опциональный чистый JPEG-экспорт для RAW)",
+        "Выбор между «Удалить все метаданные» и «Удалить только геолокацию»",
+        "Опция сохранения цветового профиля ICC и ориентации",
+        "Автоматическая перепроверка чистоты файла перед выдачей одного снимка или ZIP-архива"
+      ],
+      "howTo": [
+        "Перетащите фотографии (JPEG, PNG, WebP, GIF, SVG, TIFF, AVIF, HEIC, RAW и др.) или нажмите «Выбрать файлы».",
+        "Изучите понятную сводку, предупреждения о геолокации или таблицу «Все теги» с поиском.",
+        "Выберите «Удалить все метаданные» или «Удалить только геолокацию» и решите, оставлять ли профиль цвета и ориентацию.",
+        "Нажмите «Удалить метаданные» для проверки и скачивания чистого снимка или ZIP-архива."
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "Загружаются ли мои фото на сервер?",
+          "answer": "Нет. Весь анализ метаданных, очистка сегментов, проверка и упаковка в ZIP происходят на 100% локально в вашем браузере."
+        },
+        {
+          "id": "lossless",
+          "question": "Снижает ли удаление метаданных качество изображения?",
+          "answer": "Нет. По умолчанию блоки, сегменты и теги метаданных удаляются напрямую на двоичном уровне без декодирования и пересжатия пикселей."
+        },
+        {
+          "id": "verification",
+          "question": "Как убедиться, что метаданные действительно удалены?",
+          "answer": "После очистки каждого файла инструмент заново считывает итоговый файл с нуля, подтверждая отсутствие любых тегов EXIF, XMP, IPTC и GPS перед скачиванием."
+        },
+        {
+          "id": "formats",
+          "question": "Какие форматы изображений и размеры поддерживаются?",
+          "answer": "Поддерживаются JPEG, PNG, APNG, WebP, GIF, BMP, SVG, TIFF, AVIF, HEIC/HEIF, JPEG XL (JXL), ICO/CUR и Camera RAW (DNG, CR2, CR3, NEF, ARW, RAF, ORF, RW2, PEF, SRW) размером до 100 МБ на файл."
+        }
+      ]
+    },
+    "pdf-split": {
+      "name": "Разделение PDF",
+      "shortDescription": "Извлекайте диапазоны страниц, делите каждые N страниц или сохраняйте каждую страницу отдельно.",
+      "hubDescription": "Аккуратно извлекайте нужные страницы или разбивайте PDF постранично.",
+      "description": "Извлекайте диапазоны страниц, делите документ по N страниц или сохраняйте каждую страницу отдельно прямо в браузере.",
+      "features": [],
+      "howTo": [],
+      "faqs": []
+    },
+    "audio-trimmer": {
+      "name": "Обрезка аудио",
+      "shortDescription": "Обрезайте аудиоклипы на интерактивной волне и экспортируйте локально в браузере.",
+      "hubDescription": "Обрезка аудио на интерактивной волне и локальный экспорт.",
+      "description": "Обрезайте аудиофайлы MP3, WAV, OGG (Vorbis), M4A, AAC, FLAC, AIFF и Opus прямо в браузере с интерактивными маркерами на волне без загрузки на сервер.",
+      "about": "Инструмент позволяет загрузить аудиодорожку, увидеть её звуковую волну, перетянуть маркеры начала и конца с точностью до миллисекунды, прослушать фрагмент и аккуратно сохранить его.\n\nДекодирование, обрезка и кодирование на 100% выполняются локально в браузере на базе FFmpeg WebAssembly.",
+      "features": [
+        "Загрузка перетаскиванием и выбором файлов MP3, WAV, OGG, M4A, AAC, FLAC, AIFF и Opus до 100 МБ",
+        "Интерактивная визуализация звуковой волны на базе wavesurfer.js",
+        "Перетаскиваемые ползунки начала и конца, синхронизированные с полями мм:сс.мс",
+        "Предпрослушивание выделенного фрагмента с автоматической остановкой на концевом маркере",
+        "100% локальная обработка на клиенте через ffmpeg.wasm без отправки на сервер"
+      ],
+      "howTo": [
+        "На главной странице выберите «Обрезать клип».",
+        "Перетащите аудиофайл или выберите его с устройства.",
+        "Перетяните ползунки начала и конца на волне или введите точное время мм:сс.мс.",
+        "Нажмите «Обрезать и экспортировать» и скачайте файл (<original>_trimmed.<ext>)."
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "Загружается ли моё аудио на сервер?",
+          "answer": "Нет. Обрезка и кодирование выполняются прямо в браузере с помощью FFmpeg WebAssembly."
+        },
+        {
+          "id": "formats",
+          "question": "Какие форматы входа и выхода поддерживаются?",
+          "answer": "MP3, WAV, OGG (Vorbis), M4A, AAC, FLAC, AIFF и Opus объёмом до 100 МБ."
+        }
+      ]
+    },
+    "pdf-compress": {
+      "name": "Сжатие PDF",
+      "shortDescription": "Выберите степень сжатия и сравните размер файла до и после.",
+      "hubDescription": "Аккуратное уменьшение веса PDF со сравнением до и после.",
+      "description": "Выберите уровень сжатия и сравните размер до и после прямо в браузере.",
+      "features": [],
+      "howTo": [],
+      "faqs": []
+    },
+    "audio-converter": {
+      "name": "Конвертер аудио",
+      "shortDescription": "Конвертируйте аудио между MP3, OGG (Vorbis), Opus, M4A, WAV, FLAC и AIFF приватно в браузере.",
+      "hubDescription": "Конвертация аудио между MP3, OGG, Opus, M4A, WAV, FLAC и AIFF.",
+      "description": "Преобразуйте аудиофайлы MP3, WAV, OGG (Vorbis), Opus, M4A, AAC, FLAC и AIFF прямо в браузере без отправки на сервер.",
+      "about": "Конвертер аудио преобразует звуковые файлы между популярными форматами с потерями и без потерь прямо в вашем браузере.\n\nВыбирайте битрейт 128, 192 или 320 кбит/с для MP3, OGG (Vorbis), Opus и M4A (AAC), либо 16/24 бит и 44,1/48 кГц для WAV, FLAC, AIFF и M4A (ALAC). Всё работает локально на FFmpeg WebAssembly.",
+      "features": [
+        "Загрузка перетаскиванием и выбором файлов MP3, WAV, OGG, M4A, AAC, FLAC, AIFF и Opus до 100 МБ",
+        "Экспорт с потерями в MP3, OGG (Vorbis), Opus и M4A (AAC) с битрейтом 128 / 192 / 320 kbps",
+        "Экспорт без потерь в WAV, FLAC, AIFF и M4A (ALAC) с выбором 16/24 бит и 44,1/48 кГц",
+        "100% локальная обработка на клиенте через ffmpeg.wasm без отправки на сервер"
+      ],
+      "howTo": [
+        "На главной странице выберите «Аудио».",
+        "Загрузите аудиофайл (до 100 МБ).",
+        "Выберите нужный формат и параметры качества, затем нажмите «Конвертировать».",
+        "Скачайте готовый файл (<original>_converted.<ext>)."
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "Загружается ли моё аудио на сервер?",
+          "answer": "Нет. Конвертация аудио на 100% выполняется локально в браузере через FFmpeg WebAssembly."
+        },
+        {
+          "id": "formats",
+          "question": "Какие форматы вывода поддерживаются?",
+          "answer": "MP3, OGG (Vorbis), Opus, M4A (AAC), WAV, FLAC, AIFF и M4A (ALAC)."
+        }
+      ]
+    },
+    "color-studio/color-picker": {
+      "name": "Палитра цветов",
+      "shortDescription": "Выберите цвет и настройте его яркость и прозрачность.",
+      "hubDescription": "Выберите цвет и настройте его яркость и прозрачность."
+    },
+    "color-studio/image-extractor": {
+      "name": "Извлечение из изображения",
+      "shortDescription": "Загрузите картинку, чтобы извлечь её основные цвета.",
+      "hubDescription": "Загрузите картинку, чтобы извлечь её основные цвета."
+    },
+    "color-studio/gradient-generator": {
+      "name": "Генератор градиентов",
+      "shortDescription": "Создавайте линейные, радиальные и конические CSS-градиенты.",
+      "hubDescription": "Создавайте линейные, радиальные и конические CSS-градиенты."
+    },
+    "color-studio/contrast-checker": {
+      "name": "Проверка контраста",
+      "shortDescription": "Проверяйте контраст цветов и соответствие стандартам WCAG.",
+      "hubDescription": "Проверяйте контраст цветов и соответствие стандартам WCAG."
+    },
+    "color-studio/palette-generator": {
+      "name": "Генератор палитр",
+      "shortDescription": "Создавайте цветовые палитры по законам гармонии цветового круга.",
+      "hubDescription": "Создавайте цветовые палитры по законам гармонии цветового круга."
+    },
+    "color-studio/vision-simulator": {
+      "name": "Симулятор зрения",
+      "shortDescription": "Моделируйте особенности цветовосприятия на изображениях и палитрах.",
+      "hubDescription": "Моделируйте особенности цветовосприятия на изображениях и палитрах."
+    },
+    "device-studio/webcam": {
+      "name": "Тест веб-камеры",
+      "shortDescription": "Проверьте видео с камеры, разрешение и освещение.",
+      "hubDescription": "Проверьте видео с камеры, разрешение и освещение."
+    },
+    "device-studio/microphone": {
+      "name": "Тест микрофона",
+      "shortDescription": "Проверьте уровень входного сигнала и чистоту звука микрофона.",
+      "hubDescription": "Проверьте уровень входного сигнала и чистоту звука микрофона."
+    },
+    "device-studio/speaker": {
+      "name": "Динамики и звук",
+      "shortDescription": "Проверьте левый и правый стереоканалы и громкость.",
+      "hubDescription": "Проверьте левый и правый стереоканалы и громкость."
+    },
+    "device-studio/speed": {
+      "name": "Скорость интернета",
+      "shortDescription": "Измерьте скорость загрузки, отдачи и пинг.",
+      "hubDescription": "Измерьте скорость загрузки, отдачи и пинг."
+    },
+    "device-studio/ip": {
+      "name": "Проверка внешнего IP",
+      "shortDescription": "Узнайте ваш публичный IP-адрес, провайдера и местоположение.",
+      "hubDescription": "Узнайте ваш публичный IP-адрес, провайдера и местоположение."
+    },
+    "device-studio/screen": {
+      "name": "Демонстрация экрана",
+      "shortDescription": "Проверьте трансляцию экрана, окна или вкладки браузера.",
+      "hubDescription": "Проверьте трансляцию экрана, окна или вкладки браузера."
+    },
+    "url-shortener/links": {
+      "name": "Мои ссылки",
+      "shortDescription": "Просматривайте и управляйте сокращёнными URL.",
+      "hubDescription": "Просматривайте и управляйте сокращёнными URL."
+    }
+  },
+  "suggestions": {
+    "heading": "Suggested next step",
+    "regionAria": "Suggested next steps",
+    "hideAction": "Hide suggestions",
+    "dismissAria": "Dismiss {{name}} suggestion",
+    "whyThis": "Why this?",
+    "notUseful": "Not useful",
+    "dontSuggestAgain": "Don't suggest again",
+    "debugTitle": "Score breakdown (dev)",
+    "interests": {
+      "documents": "Documents",
+      "images": "Images",
+      "audio": "Audio",
+      "links": "Links & Sharing",
+      "data": "Data & Formats"
+    },
+    "reasons": {
+      "largePdfCompressWithSize": "File is {{sizeMb}} MB. Compress it?",
+      "largePdfCompress": "File is large. Compress PDF?",
+      "manyPagesSplit": "{{pages}} pages. Extract or split pages?",
+      "compressPdf": "Reduce PDF size for sharing?",
+      "splitPdf": "Extract specific pages?",
+      "largeImageCompressWithSize": "Image is {{sizeMb}} MB. Compress it?",
+      "largeImageCompress": "Image is still large. Compress it?",
+      "compressImage": "Optimize file size?",
+      "stripMetadata": "Remove EXIF & GPS data?",
+      "sendToClipboard": "Send across devices with a code",
+      "makeQr": "Turn into a scannable QR code",
+      "shortenLink": "Create a short shareable link",
+      "audioTrim": "Trim clip start or end?",
+      "audioConvert": "Convert to another audio format?",
+      "shareOutput": "Share via Online Clipboard",
+      "compatibleNextStep": "Open compatible next tool"
+    },
+    "why": {
+      "contextMatch": "Recommended because this tool accepts your output and fits this file context.",
+      "coldStartCapability": "Recommended because this tool accepts the output you just created.",
+      "contextSignal": "Suggested from your output size or structure and compatible input type.",
+      "frequentPair": "Suggested because you often use this tool next after this step.",
+      "matchesInterests": "Suggested because it accepts your output and matches your selected interests.",
+      "recentUsage": "Suggested because it accepts your output and you used it recently.",
+      "capabilityMatch": "Suggested because it accepts the output type you just generated."
+    }
+  }
+}

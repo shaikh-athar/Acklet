@@ -1,6 +1,14 @@
 import { inject } from '@angular/core';
-import { CanActivateFn, Router } from '@angular/router';
+import { CanActivateFn, CanMatchFn, Router } from '@angular/router';
 import { AuthService } from '../services/auth.service';
+import { FeatureService } from '../services/feature.service';
+
+/**
+ * Gates AirVault routes behind AIRVAULT_ENABLED (default false).
+ */
+export const airvaultEnabledGuard: CanMatchFn = () => {
+  return inject(FeatureService).isEnabled('airvaultEnabled');
+};
 
 /**
  * Protects routes that require authentication.

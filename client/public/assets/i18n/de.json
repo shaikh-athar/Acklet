@@ -1,0 +1,2488 @@
+{
+  "shell": {
+    "nav": {
+      "tool": "Tool",
+      "about": "Über",
+      "howToUse": "Anleitung",
+      "faq": "FAQ",
+      "related": "Ähnliche Tools",
+      "signIn": "Anmelden",
+      "menu": "Menü",
+      "toolsSuffix": "Werkzeuge"
+    },
+    "drawer": {
+      "saveTool": "Tool speichern",
+      "saved": "Gespeichert",
+      "savedOnDevice": "Auf diesem Gerät gespeichert",
+      "manage": "Verwalten ({{count}})",
+      "savedToolsTitle": "Gespeicherte Tools",
+      "savedToolsDesc": "Auf diesem Gerät gespeicherte Lesezeichen",
+      "shareTitle": "Teilen",
+      "shareDesc": "Link kopieren, QR-Code oder Seite teilen",
+      "languagesTitle": "Sprachen",
+      "languagesDesc": "Sprache dieser Seite wechseln",
+      "feedbackTitle": "Feedback",
+      "feedbackDescTool": "Schnelles Schritt-für-Schritt-Feedback",
+      "feedbackDescApp": "Schnelles Feedback zu Acklet",
+      "getHelpTitle": "Hilfe",
+      "getHelpDesc": "Tastenkürzel, Datenschutz & Support",
+      "allToolsTitle": "Alle Tools",
+      "allToolsDesc": "Gesamtes Acklet-Verzeichnis durchsuchen",
+      "openCue": "Öffnen",
+      "back": "Zurück",
+      "active": "Aktiv",
+      "quickJump": "Schnellzugriff",
+      "moreTools": "Mehr Tools",
+      "openPortal": "Acklet öffnen",
+      "savedEmptyTitle": "Noch keine gespeicherten Tools",
+      "savedEmptyCopy": "Speichern Sie Tools als Lesezeichen für schnellen Zugriff.",
+      "savedToggleRemove": "Aktuelles Tool aus Gespeicherten entfernen",
+      "savedToggleAdd": "Aktuelles Tool speichern",
+      "shortcutClose": "Menü schließen",
+      "ackletToolsFallback": "Acklet Tools"
+    },
+    "share": {
+      "title": "Dieses Tool teilen",
+      "subtitle": "Direkten Link kopieren, über Ihr Gerät teilen oder QR-Code scannen.",
+      "currentLinkLabel": "Aktueller Seitenlink",
+      "copyLink": "Link kopieren",
+      "copiedConfirm": "Kopiert!",
+      "nativeShare": "Über Gerät teilen",
+      "qrTitle": "QR-Code scannen",
+      "qrSubtitle": "Diesen Link auf Ihrem Smartphone oder Tablet öffnen.",
+      "qrGenerating": "QR-Code wird erstellt...",
+      "copiedShort": "Kopiert"
+    },
+    "helpful": {
+      "prompt": "War dieses Tool hilfreich?",
+      "yes": "Ja",
+      "no": "Nein",
+      "thanks": "Vielen Dank für Ihr Feedback",
+      "tellUsMore": "Mehr erzählen",
+      "yesAria": "Ja, dieses Tool war hilfreich",
+      "noAria": "Nein, dieses Tool war nicht hilfreich"
+    },
+    "toast": {
+      "prompt": "Hat das gut funktioniert?",
+      "yes": "Ja",
+      "no": "Nein",
+      "thanks": "Vielen Dank für Ihr Feedback",
+      "yesAria": "Ja, es hat gut funktioniert",
+      "noAria": "Nein, es gab ein Problem",
+      "dismissAria": "Feedback-Hinweis schließen",
+      "closeAria": "Feedback-Benachrichtigung schließen"
+    },
+    "errorReport": {
+      "label": "Problem melden"
+    },
+    "feedback": {
+      "toolFeedbackSubtitle": "Tool-Feedback",
+      "platformFeedbackSubtitle": "Plattform-Feedback",
+      "stepProgress": "Frage {{current}} von etwa {{total}}",
+      "reviewProgress": "Prüfen & senden",
+      "back": "Zurück",
+      "continue": "Fortfahren",
+      "skip": "Überspringen",
+      "submit": "Feedback senden",
+      "submitting": "Wird gesendet...",
+      "retry": "Erneut versuchen",
+      "cancel": "Abbrechen",
+      "close": "Schließen",
+      "edit": "Bearbeiten",
+      "startFresh": "Neu beginnen",
+      "resumedNote": "Aus Ihren gespeicherten Antworten fortgesetzt.",
+      "anonymousNote": "Ihr Feedback ist anonym, sofern Sie keine E-Mail angeben.",
+      "privacyNotice": "Wir speichern Ihre Nachricht zur Verbesserung von Acklet. Bitte keine persönlichen Daten angeben.",
+      "emailLabel": "E-Mail (optional)",
+      "emailPlaceholder": "sie@beispiel.de",
+      "emailHelper": "Nur, wenn Sie eine Antwort wünschen.",
+      "charsCount": "{{count}} / {{max}}",
+      "q_rating": "Wie bewerten Sie Ihre Erfahrung?",
+      "q_ratingHint": "Wählen Sie einen Stern zum Fortfahren oder überspringen Sie.",
+      "q_wrong": "Was ist schiefgelaufen?",
+      "q_liked": "Was hat Ihnen am besten gefallen?",
+      "q_topic": "Welche Art von Feedback möchten Sie teilen?",
+      "q_bug_action": "Was haben Sie getan, als der Fehler auftrat?",
+      "q_bug_actionPlaceholder": "Zum Beispiel: Posteingang aktualisieren oder Code kopieren...",
+      "q_bug_env": "Welcher Browser oder welches Gerät?",
+      "q_feature_idea": "Welche Funktion würde Ihnen helfen?",
+      "q_feature_ideaPlaceholder": "Beschreiben Sie, was dieses Tool können sollte...",
+      "q_details": "Möchten Sie noch etwas hinzufügen? (Optional)",
+      "q_detailsPlaceholderTool": "Was wollten Sie tun?",
+      "q_detailsPlaceholderApp": "Sagen Sie uns, was Sie über Acklet denken.",
+      "q_evidence": "Haben Sie einen Screenshot oder eine Datei zum Problem? (Optional)",
+      "chooseFile": "Datei auswählen",
+      "uploadFile": "Anhang hochladen",
+      "uploadingFile": "Wird hochgeladen...",
+      "evidenceUploaded": "Hochgeladen und bereit zum Senden mit Ihrem Feedback.",
+      "evidencePending": "Lokal ausgewählt — klicken Sie auf Anhang hochladen oder Überspringen.",
+      "removeFile": "Datei entfernen",
+      "evidenceInvalidType": "Nicht unterstütztes Dateiformat. Bitte PNG, JPG, WEBP oder PDF wählen.",
+      "evidenceTooLarge": "Datei ist zu groß. Maximal erlaubte Größe beträgt 5 MB.",
+      "evidenceUploadFailed": "Datei konnte nicht hochgeladen werden. Versuchen Sie es erneut oder überspringen Sie diesen Schritt.",
+      "q_email": "Möchten Sie eine Antwort? (Optional)",
+      "q_review": "Ihre Antworten prüfen",
+      "q_reviewEmpty": "Noch keine Details hinzugefügt — Sie können zurückgehen oder Ihr schnelles Feedback senden.",
+      "thankYouTitle": "Vielen Dank!",
+      "thankYouBody": "Ihr Feedback wurde gesendet.",
+      "summaryRating": "Bewertung",
+      "summaryFocus": "Thema",
+      "summaryQuestionsAnswered": "Beantwortete Fragen",
+      "summaryEvidence": "Anhang",
+      "yesValue": "Ja",
+      "noValue": "Keine",
+      "starsLabel": "{{count}} von 5 Sternen",
+      "microRatingHigh": "Schön zu hören, dass es gut funktioniert.",
+      "microRatingLow": "Danke für den Hinweis — grenzen wir das Problem ein.",
+      "microRatingMid": "Verstanden — ein kurzes Detail hilft sehr.",
+      "microWrong": "Danke — das hilft uns bei der Priorisierung der Korrektur.",
+      "microLiked": "Vielen Dank! Nur noch ein oder zwei kurze Schritte.",
+      "microSaved": "Gespeichert. Fast fertig.",
+      "validationRatingOrSkip": "Bitte wählen Sie eine Sternebewertung oder Überspringen.",
+      "validationChoice": "Bitte wählen Sie eine Option oder Überspringen.",
+      "validationEmail": "Bitte geben Sie eine gültige E-Mail-Adresse ein oder lassen Sie das Feld leer.",
+      "submitFailed": "Ihr Feedback konnte derzeit nicht gesendet werden. Ihre Antworten bleiben für einen neuen Versuch gespeichert.",
+      "rateLimited": "Sie haben kürzlich mehrere Feedbacks gesendet. Bitte versuchen Sie es später erneut.",
+      "opt_slow": "Langsam",
+      "opt_confusing": "Verwirrend",
+      "opt_bug": "Fehler (Bug)",
+      "opt_missingFeature": "Fehlende Funktion",
+      "opt_other": "Sonstiges",
+      "opt_fastSimple": "Schnell & einfach",
+      "opt_cleanDesign": "Klares Design",
+      "opt_accurate": "Genaue Ergebnisse",
+      "opt_privacyFirst": "Datenschutz-orientiert",
+      "opt_worksWell": "Funktioniert gut",
+      "opt_bugOrError": "Fehler oder Problem",
+      "opt_featureRequest": "Funktionswunsch",
+      "opt_unclear": "Unklare Anleitung",
+      "opt_somethingWorksWell": "Etwas funktioniert gut",
+      "opt_somethingNotWorking": "Etwas funktioniert nicht",
+      "opt_suggestionAcklet": "Vorschlag für Acklet",
+      "env_chromeDesktop": "Chrome (Desktop)",
+      "env_safari": "Safari (Mac / iPhone)",
+      "env_firefox": "Firefox",
+      "env_mobileAndroid": "Android-Browser",
+      "env_other": "Anderer Browser / Gerät"
+    },
+    "topbar": {
+      "hubLabel": "Acklet-Tool-Hub",
+      "sectionsAria": "Tool-Bereiche",
+      "parentToolAria": "Übergeordnetes Tool: {{name}}",
+      "subToolAria": "Aktuelles Unter-Tool: {{name}}",
+      "signInTitle": "Bei Acklet anmelden oder beitreten",
+      "getStarted": "Loslegen"
+    },
+    "theme": {
+      "switchToLight": "Zum hellen Design wechseln",
+      "switchToDark": "Zum dunklen Design wechseln",
+      "toggleTitle": "Design wechseln"
+    },
+    "profile": {
+      "accountMenuAria": "Kontomenü für {{name}}",
+      "profileInfo": "Profilinformationen",
+      "savedTools": "Gespeicherte Tools",
+      "signOut": "Abmelden",
+      "signingOut": "Abmeldung…",
+      "closeProfileAria": "Profilinformationen schließen",
+      "dismissNoticeAria": "Anmeldehinweis schließen",
+      "nameLabel": "Name",
+      "emailLabel": "E-Mail",
+      "providerLabel": "Anmeldeanbieter",
+      "createdLabel": "Konto erstellt",
+      "closeBtn": "Schließen",
+      "accountFallback": "Konto"
+    },
+    "categories": {
+      "all": "Alle",
+      "design": "Design",
+      "developer": "Entwickler",
+      "diagnostics": "Diagnose",
+      "favorites": "Favoriten",
+      "recent": "Zuletzt",
+      "security": "Sicherheit",
+      "studios": "Studios",
+      "utilities": "Dienstprogramme",
+      "documents": "Dokumente",
+      "converters": "Konverter",
+      "formatters": "Formatierer",
+      "media": "Medien",
+      "images": "Bilder",
+      "linksWeb": "Links/Web",
+      "actions": "Aktionen",
+      "navigation": "Navigation",
+      "operations": "Vorgänge"
+    },
+    "hub": {
+      "chooseMatchingTask": "Passende Aufgabe wählen:",
+      "clearSearch": "Suche löschen",
+      "directTask": "Direkte Aufgabe:",
+      "emptyCategoryDesc": "Keine Werkzeuge in dieser Kategorie verfügbar.",
+      "emptyFavDesc": "Tippen Sie auf den Stern eines Werkzeugs, um es hier für den Schnellzugriff zu speichern.",
+      "emptyFavTitle": "Noch keine Favoriten",
+      "emptyRecentDesc": "Geöffnete Werkzeuge erscheinen hier.",
+      "emptyRecentTitle": "Keine zuletzt verwendeten Werkzeuge",
+      "emptySearchQueryDesc": "Keine Werkzeuge für \"{{query}}\". Versuchen Sie ein anderes Suchwort.",
+      "emptySearchTitle": "Keine Werkzeuge gefunden",
+      "filterToolsAria": "Werkzeuge filtern",
+      "heading": "Werkzeuge",
+      "matchingOperationsAria": "Passende Vorgänge",
+      "removeFavoriteAria": "{{name}} aus Favoriten entfernen",
+      "searchAria": "Werkzeuge und Vorgänge suchen",
+      "searchPlaceholder": "Werkzeuge suchen",
+      "subheading": "Einfache, private Werkzeuge für den Alltag. Ohne Anmeldung.",
+      "toggleFavoriteTitle": "Favorit umschalten",
+      "openTool": "Werkzeug öffnen →",
+      "addFavoriteAria": "{{name}} zu Favoriten hinzufügen",
+      "toolCountWord_one": "Werkzeug",
+      "toolCountWord_other": "Werkzeuge"
+    },
+    "a11y": {
+      "skipToContent": "Zum Inhalt springen",
+      "edgeHintPrefix": "Rand berühren oder drücken",
+      "edgeHintSuffix": "für Werkzeuge",
+      "dismissHint": "Hinweis ausblenden",
+      "goToTool": "Gehe zu {{name}}"
+    },
+    "toolHeader": {
+      "aboutAria": "Über dieses Werkzeug",
+      "actionsAria": "Werkzeugaktionen",
+      "copyLinkAria": "Link zum Werkzeug kopieren",
+      "linkCopiedAria": "Link in die Zwischenablage kopiert",
+      "savedFavTitle": "In Favoriten gespeichert",
+      "saveFavTitle": "Werkzeug in Favoriten speichern",
+      "shareTitle": "Werkzeug teilen"
+    },
+    "aboutCard": {
+      "readMore": "Mehr lesen",
+      "readMoreAria": "Vollständige Dokumentation und FAQ lesen"
+    },
+    "details": {
+      "aria": "Spezifikationen und Details zum Werkzeug",
+      "title": "Details",
+      "category": "Kategorie",
+      "price": "Preis",
+      "free": "Kostenlos",
+      "platform": "Plattform",
+      "webBrowser": "Webbrowser",
+      "signUp": "Anmeldung",
+      "notRequired": "Nicht erforderlich"
+    },
+    "footer": {
+      "animatedIconsBy": "Animierte Icons von",
+      "by": "von",
+      "iconsBy": "Icons von",
+      "privacy": "Datenschutz",
+      "terms": "Bedingungen",
+      "contact": "Kontakt",
+      "feedback": "Feedback"
+    },
+    "sidebar": {
+      "browseAllTools": "Alle Werkzeuge durchsuchen",
+      "categoriesHeading": "Kategorien",
+      "directoryAria": "Werkzeug-Navigationsverzeichnis",
+      "filterPlaceholder": "Werkzeuge suchen...",
+      "helpTooltip": "Hilfe & Support",
+      "mobileMenuAria": "Navigationsmenü",
+      "searchTools": "Werkzeuge suchen",
+      "toolsNavAria": "Werkzeugnavigation",
+      "viewAll": "Alle anzeigen",
+      "toolsFound_one": "{{count}} Werkzeug gefunden",
+      "toolsFound_other": "{{count}} Werkzeuge gefunden"
+    },
+    "settings": {
+      "title": "Einstellungen",
+      "closeAria": "Einstellungen schließen",
+      "done": "Fertig",
+      "themeLabel": "Design",
+      "themeLight": "Hell",
+      "themeDark": "Dunkel",
+      "themeSystem": "System",
+      "reduceMotion": "Bewegung reduzieren",
+      "reduceTransparency": "Transparenz reduzieren",
+      "smartSuggestions": "Intelligente nächste Schritte",
+      "suggestionInterests": "Workflow-Interessen",
+      "suggestionSignalsLabel": "Gespeicherte Signale (auf diesem Gerät)",
+      "suggestionSignalsSummary": "{{completions}} Läufe · {{transitions}} Übergänge · {{blocked}} ausgeblendet · {{chain}} in Sitzung",
+      "clearSuggestionData": "Vorschlagsdaten löschen",
+      "suggestionDataCleared": "Gelöscht"
+    },
+    "navbar": {
+      "exploreMore": "Mehr entdecken",
+      "exploreMoreAria": "Weitere Werkzeuge entdecken",
+      "exploreToolsTitle": "Alle Werkzeuge entdecken",
+      "openDrawerAria": "Werkzeug-Navigationsleiste öffnen",
+      "optionsAria": "Werkzeugoptionen (Teilen, Design, Startseite)",
+      "shareTool": "Werkzeug teilen"
+    },
+    "exploreDrawer": {
+      "title": "Alle Werkzeuge entdecken",
+      "closeAria": "Entdecker-Leiste schließen",
+      "searchPlaceholder": "Werkzeuge nach Name, Kategorie, Funktion suchen...",
+      "currentBadge": "Aktuell",
+      "emptyResults": "Keine Werkzeuge für \"{{query}}\" gefunden",
+      "viewAllOnHub": "Alle Werkzeuge im Hub ansehen →"
+    },
+    "commandPalette": {
+      "ariaLabel": "Befehlspalette",
+      "placeholder": "Werkzeuge, Programme und Aktionen suchen...",
+      "searchAria": "Werkzeuge und Aktionen suchen",
+      "emptyResults": "Keine Werkzeuge oder Aktionen für \"{{query}}\" gefunden",
+      "shortcutNavigate": "Navigieren",
+      "shortcutSelect": "Auswählen",
+      "actionThemeTitle": "Design umschalten",
+      "actionThemeDesc": "Zwischen hellem und dunklem Modus wechseln",
+      "actionSidebarTitle": "Seitenleiste umschalten",
+      "actionSidebarDesc": "Seitenleiste mit dem Werkzeugverzeichnis ein- oder ausklappen",
+      "navHubTitle": "Zum Tools Hub",
+      "navHubDesc": "Alle verfügbaren Dienstprogramme und Plugins durchsuchen",
+      "navPortalTitle": "Zurück zum Acklet Portal",
+      "navPortalDesc": "Das Acklet-Hauptportal in einem neuen Tab öffnen",
+      "resultsCount_one": "{{count}} Ergebnis",
+      "resultsCount_other": "{{count}} Ergebnisse"
+    },
+    "workspace": {
+      "defaultTitle": "Zu verarbeitende Dateien",
+      "configAria": "Werkzeugkonfiguration",
+      "filesQueueAria": "Dateiwahl-Warteschlange",
+      "addFiles": "Dateien hinzufügen",
+      "addMoreTitle": "Weitere Dateien zum Stapel hinzufügen",
+      "clear": "Leeren",
+      "clearAllTitle": "Alle Dateien entfernen",
+      "more": "Mehr",
+      "moreActions": "Weitere Aktionen",
+      "selectAll": "Alle auswählen",
+      "resetAll": "Alle zurücksetzen"
+    },
+    "fileCard": {
+      "clickToRename": "Klicken, um Datei umzubenennen",
+      "failed": "Fehlgeschlagen",
+      "options": "Optionen",
+      "previewTitle": "Vorschau für {{name}}",
+      "removeFile": "Datei entfernen",
+      "renameFile": "Datei umbenennen",
+      "retry": "Erneut versuchen",
+      "save": "Speichern"
+    },
+    "dropzone": {
+      "dropFilesAria": "Dateien ablegen",
+      "landHere": "Hier ablegen...",
+      "moreUploadOptions": "Weitere Upload-Optionen",
+      "moreSources": "Weitere Quellen",
+      "fileSourceOptions": "Dateiquell-Optionen",
+      "comingSoon": "Demnächst",
+      "privacyBadge": "Dateien werden in Ihrem Browser verarbeitet",
+      "selectFiles": "Dateien auswählen",
+      "dropPdfsOverlay": "PDFs hier ablegen",
+      "popularConversions": "BELIEBTE KONVERTIERUNGEN",
+      "popularOptionsAria": "Beliebte Optionen",
+      "thisDevice": "Dieses Gerät",
+      "uploadFromDeviceAria": "Von diesem Gerät hochladen",
+      "chooseFromDevice": "Dateien von diesem Gerät wählen",
+      "clipboard": "Zwischenablage",
+      "importFromClipboard": "Aus Zwischenablage importieren",
+      "importClipboardTooltip": "Aus Acklet Clipboard oder Geräte-Zwischenablage importieren",
+      "dropPdfHeading": "PDF hier ablegen",
+      "deviceSubtext": "Oder wählen Sie eine Datei von Ihrem Gerät",
+      "selectPdf": "PDF auswählen",
+      "dropPdfAria": "PDF-Dateien hier ablegen oder Eingabe drücken zum Durchsuchen"
+    },
+    "cloud": {
+      "dropbox": "Dropbox",
+      "googleDrive": "Google Drive",
+      "microsoftOneDrive": "Microsoft OneDrive",
+      "oneDrive": "OneDrive",
+      "addFromDropboxAria": "Aus Dropbox hinzufügen",
+      "addFromGoogleDriveAria": "Aus Google Drive hinzufügen",
+      "addFromOneDriveAria": "Aus Microsoft OneDrive hinzufügen",
+      "importFromDropbox": "Dateien aus Dropbox importieren",
+      "importFromGoogleDrive": "Dateien aus Google Drive importieren",
+      "importFromOneDrive": "Dateien aus Microsoft OneDrive importieren",
+      "importFromProvider": "Importieren aus {{provider}}",
+      "saveToProvider": "Speichern in {{provider}}",
+      "exportDestination": "Exportziel",
+      "selectFiles": "Dateien auswählen",
+      "closePickerAria": "{{provider}}-Auswahl schließen",
+      "tryAgain": "Erneut versuchen",
+      "oneDriveSetupTitle": "Einrichtung von Microsoft OneDrive erforderlich",
+      "oneDriveSetupCopy": "Die OneDrive-Integration ist isoliert und bleibt deaktiviert, bis ONEDRIVE_CLIENT_ID und ONEDRIVE_CLIENT_SECRET auf dem Server konfiguriert sind.",
+      "connectDropboxTitle": "Dropbox verbinden",
+      "connectDropboxCopy": "Melden Sie sich mit Ihrem Dropbox-Konto an, um Dateien direkt zu importieren oder Exporte zu speichern.",
+      "dropboxSetupRequired": "Dropbox-Einrichtung erforderlich",
+      "connectOneDriveTitle": "Microsoft OneDrive verbinden",
+      "connectOneDriveCopy": "Autorisieren Sie Ihr Microsoft-Konto mit minimal erforderlichen OneDrive-Berechtigungen.",
+      "connectOneDriveBtn": "OneDrive verbinden",
+      "connectGoogleTitle": "Google Drive verbinden",
+      "connectGoogleCopy": "Autorisieren Sie Ihr Google-Konto, um den Google Picker zu öffnen oder Exporte zu speichern (nur drive.file-Zugriff).",
+      "connectGoogleBtn": "Google-Konto verbinden",
+      "googleSetupRequired": "Google-Drive-Einrichtung erforderlich",
+      "savedToProvider": "In {{provider}} gespeichert",
+      "openInProvider": "In {{provider}} öffnen",
+      "done": "Fertig",
+      "chooseAccount": "{{provider}}-Konto auswählen",
+      "addAccount": "+ Konto hinzufügen",
+      "expired": "Abgelaufen",
+      "reconnectRequired": "Erneute Verbindung erforderlich",
+      "reconnect": "Erneut verbinden",
+      "reconnectDropbox": "Dropbox erneut verbinden",
+      "reconnectOneDrive": "OneDrive erneut verbinden",
+      "reconnectGoogle": "Google erneut verbinden",
+      "removeAccount": "{{email}} entfernen",
+      "importingSelected": "Ausgewählte Dateien werden importiert...",
+      "openingGooglePicker": "Google Picker wird geöffnet...",
+      "savingTo": "Speichern in:",
+      "switchAccount": "Konto wechseln",
+      "destinationFolder": "Zielordner",
+      "fileName": "Dateiname",
+      "uploadingFilesNote": "Lade {{count}} Dateien nach {{destination}} hoch",
+      "backParentAria": "Zurück zum übergeordneten Ordner",
+      "folderNavAria": "Ordnernavigation",
+      "searchFilesInAria": "Dateien in {{provider}} suchen",
+      "searchPlaceholder": "{{provider}} durchsuchen...",
+      "filesAndFoldersAria": "{{provider}}-Dateien und -Ordner",
+      "loadingFiles": "{{provider}}-Dateien werden geladen...",
+      "noFilesMatch": "Keine Dateien entsprechen \"{{query}}\".",
+      "noMatchingFiles": "Keine passenden Dateien in diesem Ordner.",
+      "emptyFolder": "Dieser Ordner ist leer.",
+      "folder": "Ordner",
+      "loadingMore": "Weitere werden geladen...",
+      "loadMoreFiles": "Weitere Dateien laden",
+      "accountStepHint": "Wählen Sie ein Konto, fügen Sie ein neues hinzu oder entfernen Sie einen bestehenden Zugriff",
+      "selectMultipleFilesPrompt": "Eine oder mehrere Dateien zum Importieren auswählen",
+      "selectSingleFilePrompt": "Eine Datei zum Importieren auswählen",
+      "destinationLabel": "Ziel: {{destination}}",
+      "importing": "Importieren...",
+      "selectCount": "Auswählen ({{count}})",
+      "select": "Auswählen",
+      "saving": "Speichern...",
+      "saveHere": "Hier speichern",
+      "myDrive": "Meine Ablage",
+      "selectedAccountAnnounce": "{{provider}}-Konto {{email}} ausgewählt",
+      "disconnectedAccountAnnounce": "{{provider}}-Konto getrennt",
+      "connectedAnnounce": "Verbunden mit {{provider}}",
+      "filesSelectedPlural_one": "{{count}} Datei ausgewählt",
+      "filesSelectedPlural_other": "{{count}} Dateien ausgewählt"
+    },
+    "clipboardPicker": {
+      "subtitle": "Passende Dateien aus Online Clipboard oder von Ihrem Gerät auswählen",
+      "closeAria": "Zwischenablage-Auswahl schließen",
+      "sourcesAria": "Quellen der Zwischenablage",
+      "onlineTab": "Online Clipboard",
+      "recentTab": "Zuletzt verwendet",
+      "deviceTab": "Geräte-Zwischenablage",
+      "codePlaceholder": "Clipboard-ID eingeben (z. B. 7gkrr)",
+      "opening": "Wird geöffnet...",
+      "pinRequiredPrefix": "Zwischenablage",
+      "pinRequiredSuffix": "erfordert eine PIN:",
+      "enterPinPlaceholder": "PIN eingeben",
+      "unlock": "Entsperren",
+      "loadingFiles": "Dateien aus Zwischenablage werden geladen...",
+      "useCode": "#{{code}} verwenden",
+      "refresh": "Aktualisieren",
+      "noMatchingFilesTitle": "Keine passenden Dateien in #{{code}}",
+      "noMatchingFilesDesc": "Laden Sie eine unterstützte Datei in Online Clipboard hoch oder öffnen Sie oben eine andere ID.",
+      "enterCodeTitle": "Geben Sie eine Online-Clipboard-ID ein, um Dateien zu importieren",
+      "enterCodeDesc": "Ihre aktiven Clipboard-Dateien werden automatisch geladen, sofern verfügbar.",
+      "noRecentTitle": "Keine kürzlich verwendeten Clipboards gefunden",
+      "noRecentDesc": "Öffnen oder erstellen Sie ein Online Clipboard oder geben Sie im ersten Tab einen Code ein.",
+      "deviceBannerTitle": "System-Zwischenablage des Geräts",
+      "deviceBannerDesc": "Synchronisieren Sie das aktuell auf Ihrem Gerät kopierte Element.",
+      "syncing": "Synchronisieren...",
+      "sync": "Synchronisieren",
+      "noDeviceItemsTitle": "Keine passenden Elemente in der Geräte-Zwischenablage",
+      "noDeviceItemsDesc": "Kopieren Sie eine unterstützte Datei oder ein Bild auf Ihrem Gerät und klicken Sie auf Synchronisieren.",
+      "notFound": "Kein Clipboard für \"{{query}}\" gefunden.",
+      "searchFailed": "Clipboards konnten nicht durchsucht werden.",
+      "loadFailed": "Clipboard konnte nicht geladen werden.",
+      "downloadFailed": "Download der Clipboard-Dateien fehlgeschlagen.",
+      "importCount": "Importieren ({{count}})",
+      "selectedCount": "{{count}} ausgewählt",
+      "selectItemPrompt": "Element zum Importieren auswählen",
+      "selectFilesPrompt": "Datei(en) zum Importieren auswählen",
+      "itemsPlural_one": "{{count}} Element",
+      "itemsPlural_other": "{{count}} Elemente"
+    }
+  },
+  "aboutPanel": {
+    "overview": "Überblick",
+    "keyFeatures": "Hauptfunktionen",
+    "howToUse": "Anleitung",
+    "howItWorks": "So funktioniert es",
+    "howToSubtitle": "Folgen Sie diesen kurzen Schritten, um sofort loszulegen.",
+    "faqHeading": "Häufig gestellte Fragen",
+    "relatedTools": "Ähnliche Tools",
+    "relatedSubtitle": "Entdecken Sie passende Tools für diesen Workflow.",
+    "aboutTool": "Über {{name}}"
+  },
+  "tempEmail": {
+    "seo": {
+      "title": "Temporärer E-Mail-Generator & Wegwerf-Postfach | Acklet",
+      "description": "Erstellen Sie kostenlose Wegwerf-E-Mail-Adressen. Empfangen Sie E-Mails in Echtzeit, extrahieren Sie OTP-Codes automatisch und blockieren Sie Spam."
+    },
+    "header": {
+      "regionAria": "Verwaltung temporärer E-Mail-Adressen",
+      "yourAddress": "Ihre Wegwerf-Adresse:",
+      "expiresIn": "Läuft ab in {{duration}}",
+      "expired": "Postfach abgelaufen",
+      "extend": "Verlängern",
+      "extendTitle": "Laufzeit des Postfachs um 24 Stunden verlängern",
+      "new": "Neu",
+      "newTitle": "Neue temporäre Adresse erstellen",
+      "generating": "Temporäre Adresse wird erstellt...",
+      "noActiveAddress": "Keine aktive Adresse",
+      "copy": "Kopieren",
+      "copied": "Kopiert!",
+      "copyTitle": "Klicken zum Kopieren der Adresse",
+      "activeInboxes": "Aktive Postfächer ({{count}}/5)",
+      "activeBadge": "Aktiv",
+      "inboxDefaultLabel": "Postfach {{index}}",
+      "newRandom": "Neue Zufallsadresse",
+      "customAddress": "Eigene Adresse",
+      "wipeAll": "Alles löschen (Datenschutz-Reset)",
+      "refresh": "Aktualisieren",
+      "refreshTitle": "Auf neue E-Mails prüfen",
+      "custom": "Anpassen",
+      "customTitle": "Eigene Adresse mit gewünschtem Benutzernamen erstellen",
+      "qrCode": "QR-Code",
+      "qrTitle": "QR-Code scannen, um die Adresse auf dem Handy zu öffnen",
+      "delete": "Löschen",
+      "deleteTitle": "Dieses Postfach und alle Nachrichten dauerhaft löschen",
+      "deleteThisInbox": "Dieses Postfach löschen",
+      "muteSound": "Benachrichtigungston stummschalten",
+      "enableSound": "Benachrichtigungston aktivieren",
+      "disableAlerts": "Browser-Hinweise aktiv (klicken zum Deaktivieren)",
+      "enableAlerts": "Browser-Hinweise für neue E-Mails aktivieren",
+      "unitHoursShort": "Std",
+      "unitMinsShort": "Min",
+      "unitMinLong": "Min.",
+      "durationDefault": "24 Std"
+    },
+    "inbox": {
+      "regionAria": "Eingehende E-Mail-Liste",
+      "searchPlaceholder": "Absender, Betreff oder Code suchen...",
+      "searchAria": "Eingehende Nachrichten suchen",
+      "clearSearch": "Suche löschen",
+      "intervalTitle": "Intervall für automatische Aktualisierung",
+      "intervalAria": "Aktualisierungsintervall festlegen",
+      "refresh5": "Alle 5s aktualisieren",
+      "refresh10": "Alle 10s aktualisieren",
+      "refresh15": "Alle 15s aktualisieren",
+      "refresh30": "Alle 30s aktualisieren",
+      "refreshManual": "Manuelle Aktualisierung",
+      "all": "Alle",
+      "unread": "Ungelesen",
+      "withOtp": "Mit OTP",
+      "hasLink": "Mit Link",
+      "attachments": "Anhänge",
+      "noMatchesTitle": "Keine passenden Nachrichten",
+      "noMatchesDesc": "Löschen Sie den Suchbegriff oder wechseln Sie den Filter.",
+      "emptyHeading": "Warten auf eingehende E-Mails",
+      "emptySubtext": "Verwenden Sie Ihre temporäre Adresse oben. Nachrichten und OTP-Codes erscheinen hier automatisch.",
+      "noSubject": "(Kein Betreff)",
+      "noPreview": "Keine Vorschau verfügbar",
+      "unreadTooltip": "Ungelesene E-Mail",
+      "copyCode": "Code kopieren",
+      "copied": "Kopiert",
+      "deleteMessage": "Diese Nachricht löschen",
+      "justNow": "Gerade eben",
+      "emailRowAria": "E-Mail von {{sender}}, Betreff: {{subject}}"
+    },
+    "viewer": {
+      "regionAria": "Inhalt der E-Mail-Nachricht",
+      "backToInbox": "Zurück zum Posteingang",
+      "copyText": "Text kopieren",
+      "copied": "Kopiert",
+      "export": "Exportieren",
+      "exportTitle": "Roh-E-Mail herunterladen (.eml)",
+      "delete": "Löschen",
+      "deleteTitle": "Diese Nachricht löschen",
+      "verificationCode": "Bestätigungscode:",
+      "copyCode": "Code kopieren",
+      "to": "an",
+      "me": "mich",
+      "iframeTitle": "Inhalt der E-Mail",
+      "attachmentsPlural_one": "{{count}} Anhang",
+      "attachmentsPlural_other": "{{count}} Anhänge"
+    },
+    "customModal": {
+      "title": "Eigene Adresse erstellen",
+      "subtitle": "Wählen Sie einen Benutzernamen auf einer aktiven Domain",
+      "usernameLabel": "Eigener Benutzername",
+      "placeholder": "z. B. testing.app",
+      "fullAddress": "Vollständige Adresse:",
+      "takenTitle": "Adresse bereits vergeben",
+      "takenDescPrefix": "wird bereits verwendet. Bitte wählen Sie einen anderen Namen oder einen dieser Vorschläge:",
+      "disclaimer": "Wegwerf-Adressen sind öffentlich zugänglich und laufen automatisch ab. Niemals für dauerhafte Konten oder Banking verwenden.",
+      "cancel": "Abbrechen",
+      "creating": "Postfach wird erstellt...",
+      "createInbox": "Postfach erstellen",
+      "closeModal": "Dialog schließen",
+      "invalidLength": "Der Benutzername muss 3 bis 32 Zeichen lang sein.",
+      "invalidChars": "Nur Buchstaben, Ziffern, Punkte (.), Bindestriche (-) und Unterstriche (_) erlaubt.",
+      "unavailable": "Diese Adresse konnte nicht erstellt werden. Bitte eine andere versuchen."
+    },
+    "qrModal": {
+      "title": "Auf anderem Gerät scannen",
+      "subtitle": "Handykamera auf den Code richten, um diese E-Mail-Adresse zu übertragen",
+      "generating": "QR-Code wird erstellt...",
+      "instructions": "Beim Scannen wird auf dem Mobilgerät ein mailto-Link oder eine Textaufforderung geöffnet.",
+      "copy": "Kopieren",
+      "copied": "Kopiert",
+      "done": "Fertig",
+      "altText": "QR-Code für temporäre E-Mail"
+    },
+    "linkModal": {
+      "title": "Link-Ziel-Inspektor",
+      "suspiciousTitle": "Möglicher Link-Unterschied",
+      "suspiciousDesc": "Der sichtbare Linktext ({{visibleText}}) verweist auf eine andere Domain ({{displayHost}}). Bitte mit Vorsicht fortfahren.",
+      "targetDomain": "Ziel-Domain:",
+      "fullUrl": "Vollständige Ziel-URL:",
+      "privacyNote": "Acklet prüft Linkziele vor dem Verlassen der Seite zum Schutz vor Phishing und unerwünschten Weiterleitungen.",
+      "cancel": "Abbrechen",
+      "copyLink": "Link kopieren",
+      "copied": "Kopiert",
+      "openLink": "Link öffnen"
+    },
+    "wipeModal": {
+      "title": "Alle temporären E-Mail-Daten löschen?",
+      "statement": "Dadurch werden sofort alle temporären Postfächer, empfangenen E-Mails, Token und Einstellungen aus diesem Browser entfernt.",
+      "warning": "Dieser Vorgang ist endgültig und kann nicht rückgängig gemacht werden.",
+      "keepData": "Daten behalten",
+      "wipeEverything": "Alles löschen"
+    },
+    "messages": {
+      "toastAlertsUnsupported": "Browser-Benachrichtigungen werden von diesem Browser nicht unterstützt.",
+      "toastAlertsEnabled": "Browser-Hinweise aktiviert!",
+      "toastAlertsMuted": "Browser-Hinweise stummgeschaltet",
+      "toastAlertsBlocked": "Benachrichtigungen sind in Ihren Browsereinstellungen blockiert. Bitte erlauben Sie diese.",
+      "toastAlertsDenied": "Benachrichtigungen wurden nicht erlaubt.",
+      "toastAlertsError": "Benachrichtigungsberechtigung konnte nicht angefordert werden.",
+      "toastSoundEnabled": "Benachrichtigungston aktiviert",
+      "toastSoundMuted": "Benachrichtigungston stummgeschaltet",
+      "toastGenerated": "Erstellt: {{address}}",
+      "toastCustomReady": "Eigenes Postfach bereit: {{address}}",
+      "toastExtended": "Laufzeit um 24 Stunden verlängert",
+      "toastWiped": "Alle temporären Adressen und Daten gelöscht",
+      "toastInboxRemoved": "Postfach entfernt",
+      "toastInboxDeleted": "Postfach gelöscht",
+      "toastUpToDate": "Posteingang ist aktuell",
+      "toastMsgDeleted": "Nachricht gelöscht",
+      "errGenerate": "Temporäre E-Mail konnte nicht erstellt werden",
+      "errDeleteInbox": "Postfach konnte nicht gelöscht werden",
+      "errRefresh": "Posteingang konnte nicht aktualisiert werden",
+      "errLoadMsg": "E-Mail-Inhalt konnte nicht geladen werden",
+      "errDeleteMsg": "Nachricht konnte nicht gelöscht werden",
+      "providerSlow": "Der E-Mail-Server reagiert langsam. Nachrichten können einen Moment dauern.",
+      "providerRateLimited": "Kurze Wartezeit zur Vermeidung von Ratenlimits vor der nächsten Prüfung.",
+      "providerUnavailable": "E-Mail-Server vorübergehend nicht erreichbar. Neuer Versuch folgt in Kürze.",
+      "errGetDomains": "Abruf verfügbarer Domains fehlgeschlagen",
+      "errCreateAccount": "E-Mail-Konto konnte nicht erstellt werden",
+      "errAuth": "Authentifizierung des E-Mail-Kontos fehlgeschlagen",
+      "errAuthRetries": "Authentifizierung nach mehreren Versuchen fehlgeschlagen",
+      "errSessionInvalid": "Kontositzung abgelaufen oder ungültig",
+      "errCheckMessages": "Abruf der Posteingangs-Nachrichten fehlgeschlagen",
+      "errFetchAttachment": "Anhang konnte nicht abgerufen werden",
+      "errDeleteAccount": "Konto konnte auf dem Server nicht gelöscht werden",
+      "errRateLimit": "Ratenlimit erreicht (max. 30 Anfragen/Min). Aktualisierung wird kurz pausiert.",
+      "errAuthInvalid": "Authentifizierung fehlgeschlagen: Ungültige Zugangsdaten oder Konto ausstehend.",
+      "errSessionExpired": "Kontositzung abgelaufen. Bitte generieren Sie eine neue temporäre Adresse.",
+      "errNotFound": "Angeforderte Ressource oder Nachricht nicht gefunden.",
+      "errAddressInUse": "Diese E-Mail-Adresse wird bereits verwendet. Bitte wählen Sie einen anderen Benutzernamen.",
+      "errInvalidAddress": "Ungültige E-Mail-Adresse oder Domain."
+    },
+    "manifest": {
+      "name": "Temporäre E-Mail",
+      "about": "Temporäre E-Mail ist ein privater Wegwerf-Postfachdienst auf Basis der Mail.tm API. Er bietet sofortige anonyme Postfächer für Aktivierungs-E-Mails, Bestätigungscodes und Einmalpasswörter, ohne Ihre persönliche E-Mail-Adresse preiszugeben.\n\nAlle Nachrichten und Postfächer sind kurzlebig und laufen automatisch ab, um Ihre Privatsphäre bei Registrierungen und Tests zu schützen.",
+      "description": "Erstellen Sie sofort temporäre E-Mail-Adressen, empfangen Sie Nachrichten in Echtzeit mit automatischer Aktualisierung und kopieren Sie erkannte OTP-Codes mit einem Klick.",
+      "features": [
+        "Sofortige Erstellung temporärer E-Mails beim Laden der Seite",
+        "Live-Posteingang mit anpassbarer Aktualisierung (5s, 10s, 15s, 30s oder manuell)",
+        "Smarter OTP-Extraktor erkennt Bestätigungscodes mit 1-Klick-Kopie",
+        "Link-Ziel-Inspektor warnt vor irreführenden URLs",
+        "Sichere Sandbox-HTML-Anzeige mit Tracking-Schutz",
+        "Mehrere gleichzeitige temporäre Postfächer (bis zu 5) mit QR-Übertragung"
+      ],
+      "howTo": [
+        "Kopieren Sie Ihre erstellte temporäre E-Mail-Adresse mit einem Klick.",
+        "Verwenden Sie die Adresse bei Website-Registrierungen oder E-Mail-Tests.",
+        "Warten Sie wenige Sekunden, bis die Nachricht im Live-Posteingang erscheint.",
+        "Klicken Sie auf die E-Mail zum Lesen oder kopieren Sie den hervorgehobenen OTP-Code sofort.",
+        "Wechseln Sie danach das Postfach, passen Sie die Adresse an oder löschen Sie es vollständig."
+      ],
+      "faqs": [
+        {
+          "id": "faq-what-is-temp-email",
+          "question": "Was ist eine temporäre E-Mail-Adresse?",
+          "answer": "Eine temporäre (Wegwerf-)E-Mail-Adresse ist ein kurzlebiges Postfach zum Empfangen von E-Mails, ohne Ihre echte persönliche Adresse preiszugeben. Sie schützt Ihren Haupt-Posteingang vor Spam und Datenlecks."
+        },
+        {
+          "id": "faq-how-long-active",
+          "question": "Wie lange bleiben temporäre E-Mail-Adressen aktiv?",
+          "answer": "Temporäre Postfächer und Nachrichten sind vergänglich. Solange sie in Ihrer Browser-Sitzung aktiv sind, bleiben sie erreichbar und aktualisieren sich automatisch vor Ablauf."
+        },
+        {
+          "id": "faq-can-i-send-email",
+          "question": "Kann ich von dieser temporären Adresse E-Mails senden?",
+          "answer": "Nein. Um Spam und Missbrauch zu verhindern, unterstützt Temporäre E-Mail ausschließlich den Empfang eingehender E-Mails."
+        },
+        {
+          "id": "faq-otp-detection",
+          "question": "Wie funktioniert der smarte OTP-Extraktor?",
+          "answer": "Beim Eintreffen einer neuen E-Mail durchsucht der Parser Betreff, Klartext und HTML nach Bestätigungscodes und hebt sie mit einer Ein-Klick-Schaltfläche hervor."
+        },
+        {
+          "id": "faq-privacy-security",
+          "question": "Ist dieser Dienst privat und sicher?",
+          "answer": "Ja. Es sind kein Konto und keine persönlichen Daten erforderlich, und Zählpixel werden standardmäßig blockiert. Nutzen Sie Wegwerf-Postfächer niemals für Banking oder sensible Konten."
+        },
+        {
+          "id": "faq-multiple-inboxes",
+          "question": "Kann ich mehrere temporäre E-Mails gleichzeitig verwalten?",
+          "answer": "Ja. Sie können bis zu 5 gleichzeitige Postfächer erstellen und über den Postfach-Umschalter bequem wechseln."
+        }
+      ]
+    }
+  },
+  "clipboard": {
+    "actions": {
+      "cancel": "Abbrechen",
+      "clear": "Leeren",
+      "close": "Schließen",
+      "confirm": "Bestätigen"
+    },
+    "aria": {
+      "categoryFilter": "Kategorie-Unterfilter",
+      "editorActions": "Editor-Aktionen",
+      "filesLibrary": "Geteilte Dateibibliothek",
+      "formattingTools": "Formatierungswerkzeuge",
+      "sections": "Clipboard-Bereiche",
+      "selectionActions": "Auswahlaktionen",
+      "sharedIdentity": "Geteilte Clipboard-Identität",
+      "textEditor": "Text- & Link-Editor",
+      "viewLayout": "Ansichtslayout"
+    },
+    "cloud": {
+      "addFilesTitle": "Dateien aus {{provider}} zum Clipboard hinzufügen",
+      "readFileError": "Clipboard-Datei für {{provider}} konnte nicht gelesen werden.",
+      "saveFileTitle": "Clipboard-Datei in {{provider}} speichern",
+      "saveToDropbox": "In Dropbox speichern",
+      "saveToGoogleDrive": "In Google Drive speichern"
+    },
+    "copy": {
+      "header": {
+        "title": "Ihr Clipboard",
+        "subtitle": "Teilen Sie diesen Code oder scannen Sie den QR-Code auf einem anderen Gerät."
+      },
+      "identity": {
+        "codeLabel": "Link zu diesem Clipboard",
+        "copyCode": "Kopieren",
+        "copyLink": "Link kopieren",
+        "copied": "Kopiert",
+        "newClipboard": "Neues Clipboard",
+        "confirmNew": "Neues Clipboard starten? Nicht gespeicherte Änderungen gehen verloren.",
+        "statusLive": "Live",
+        "statusReconnecting": "Verbindung wird wiederhergestellt...",
+        "privateChip": "Privat",
+        "qrTitle": "Diesen QR-Code scannen",
+        "qrButton": "QR",
+        "qrScanHint": "Scannen Sie mit Ihrer Kamera oder einem anderen Gerät, um dieses Clipboard sofort zu öffnen.",
+        "joinPlaceholder": "Code vorhanden?",
+        "joinButton": "Öffnen",
+        "openAnother": "Anderes öffnen",
+        "errorInvalidCode": "Dieser Code existiert nicht.",
+        "errorExpiredCode": "Dieses Clipboard ist abgelaufen.",
+        "errorTooLarge": "Datei überschreitet das Limit von 200 MB.",
+        "startNewPrompt": "Als neues Clipboard erstellen?",
+        "settings": "Einstellungen",
+        "history": "Verlauf"
+      },
+      "tabs": {
+        "allChip": "Alle",
+        "text": "Text & Links",
+        "files": "Dateien & Bilder",
+        "imagesChip": "Bilder",
+        "filesChip": "Dateien"
+      },
+      "textTab": {
+        "placeholder": "Alles einfügen oder eingeben. Jeder in diesem Clipboard sieht es.",
+        "copy": "Kopieren",
+        "paste": "Einfügen",
+        "refresh": "Aktualisieren",
+        "save": "Speichern",
+        "saving": "Speichern...",
+        "saveFailed": "Speichern fehlgeschlagen",
+        "retry": "Erneut versuchen",
+        "clear": "Leeren",
+        "allSaved": "Alle Änderungen gespeichert",
+        "unsaved": "Ungespeicherte Änderungen",
+        "savedJustNow": "Gerade eben gespeichert",
+        "remoteUpdateBanner": "Auf einem anderen Gerät aktualisiert.",
+        "refreshToSee": "Zum Anzeigen aktualisieren",
+        "draftRecoveryBanner": "Nicht gespeicherter lokaler Entwurf aus Ihrer vorherigen Sitzung gefunden.",
+        "restoreDraft": "Entwurf wiederherstellen",
+        "discardDraft": "Entwurf verwerfen",
+        "conflictTitle": "Konflikt erkannt: Eine neuere Version wurde in einer anderen Sitzung gespeichert.",
+        "keepMine": "Meine behalten",
+        "acceptServer": "Eingehende übernehmen",
+        "compareConflict": "Versionen vergleichen",
+        "viewRevisions": "Versionsverlauf",
+        "limitHint": "500 MB Kapazität",
+        "openLink": "Link öffnen",
+        "openLinks": "Links öffnen",
+        "detectedLinksTitle": "Erkannte Links",
+        "refreshFailed": "Aktualisierung des Clipboards vom Server fehlgeschlagen.",
+        "confirmRefreshDiscard": "Sie haben ungespeicherte Änderungen. Durch das Aktualisieren vom Server werden sie verworfen. Fortfahren?",
+        "duplicateFileSkipped": "Eine Datei mit identischem Inhalt befindet sich bereits in diesem Clipboard.",
+        "toastCopied": "Kopiert",
+        "toastClearedUndo": "Geleert. Rückgängig",
+        "toastSaved": "Gespeichert",
+        "toastSaveFailed": "Speichern fehlgeschlagen. Bitte erneut versuchen.",
+        "toastDraftRestored": "Lokaler Entwurf wiederhergestellt.",
+        "toastDraftDiscarded": "Lokaler Entwurf verworfen.",
+        "toastConflictDetected": "Konflikt erkannt: Eine neuere Version wurde anderweitig gespeichert.",
+        "savedRelative": "Gespeichert {{time}}",
+        "toastVersionRestored": "Version #{{num}} wiederhergestellt."
+      },
+      "filesTab": {
+        "filterButton": "Filtern",
+        "filterActiveDot": "Filter aktiv",
+        "viewGrid": "Rasteransicht",
+        "viewList": "Listenansicht",
+        "searchPlaceholder": "Dateien suchen",
+        "addButton": "Hinzufügen",
+        "addFromDevice": "Von Ihrem Gerät",
+        "addFolder": "Ordner hochladen",
+        "addPasteClipboard": "Aus Zwischenablage hochladen",
+        "sortButton": "Sortieren",
+        "sortNewest": "Neueste",
+        "sortOldest": "Älteste",
+        "sortNameAZ": "Name A-Z",
+        "sortLargest": "Größte",
+        "dropOverlay": "Beliebiges hinzufügen",
+        "dropOverlayTitle": "Beliebiges hinzufügen",
+        "dropOverlaySubtitle": "Dateien, Ordner oder Text hier ablegen, um zu starten.",
+        "emptyTitle": "Beliebiges hinzufügen",
+        "emptySubtitle": "Dateien, Ordner oder Text hier ablegen, um zu starten.",
+        "emptyAddButton": "Dateien durchsuchen",
+        "noMatchesTitle": "Keine Treffer",
+        "noMatchesSubtitle": "Versuchen Sie eine andere Suche oder setzen Sie die Filter zurück.",
+        "clearFilters": "Filter zurücksetzen",
+        "filterSections": {
+          "fileType": "Dateityp",
+          "addedBy": "Hinzugefügt von"
+        },
+        "filterCategories": {
+          "images": "Bilder",
+          "documents": "Dokumente",
+          "spreadsheets": "Tabellen",
+          "presentations": "Präsentationen",
+          "pdfs": "PDFs",
+          "videos": "Videos",
+          "audio": "Audio",
+          "archives": "Archive",
+          "code": "Code & Text",
+          "other": "Sonstiges"
+        },
+        "filterSources": {
+          "uploaded": "Hochgeladen",
+          "pasted": "Eingefügt"
+        },
+        "selectionBar": {
+          "primaryDownload": "Herunterladen",
+          "delete": "Löschen",
+          "selectAll": "Alle auswählen",
+          "copyLink": "Link kopieren",
+          "clearSelection": "Auswahl aufheben",
+          "selectedCount": "{{count}} ausgewählt"
+        },
+        "toastDeletedUndo": "Gelöscht. Rückgängig",
+        "lightbox": {
+          "download": "Herunterladen",
+          "prev": "Zurück",
+          "next": "Weiter",
+          "close": "Schließen"
+        },
+        "detailsSheet": {
+          "title": "Dateidetails",
+          "download": "Herunterladen",
+          "close": "Schließen",
+          "nameLabel": "Name",
+          "sizeLabel": "Größe",
+          "typeLabel": "Typ",
+          "addedLabel": "Hinzugefügt"
+        }
+      },
+      "settingsModal": {
+        "title": "Clipboard-Einstellungen",
+        "privateModeTitle": "Privater Modus",
+        "privateModeDesc": "Clipboards nicht im Geräteverlauf speichern.",
+        "e2eeTitle": "Ende-zu-Ende-Verschlüsselung",
+        "e2eeDesc": "Texte und Dateien vor dem Senden mit AES-GCM im Browser verschlüsseln.",
+        "done": "Fertig"
+      },
+      "historyDrawer": {
+        "title": "Verlauf & Versionen",
+        "tabRecent": "Letzte Clipboards",
+        "tabVersions": "Versionsverlauf",
+        "empty": "Keine kürzlichen Clipboards auf diesem Gerät.",
+        "versionsEmpty": "Noch keine gespeicherten Versionen für dieses Clipboard.",
+        "restore": "Wiederherstellen",
+        "clearAll": "Verlauf löschen",
+        "close": "Schließen"
+      }
+    },
+    "device": {
+      "allUnsupported": "Erkannte Daten der Zwischenablage haben ein nicht unterstütztes Format oder überschreiten Limits.",
+      "binaryUnsupported": "Binärdateien können nicht direkt in die Browser-Zwischenablage gelegt werden. Wählen Sie \"Auf Gerät herunterladen\" oder senden Sie sie an ein anderes Acklet Clipboard.",
+      "copiedTextBytes": "Kopierter Text ({{bytes}} Bytes)",
+      "dataLabel": "Zwischenablagedaten ({{mime}})",
+      "duplicateFile": "Eine Datei mit demselben Namen und derselben Größe existiert bereits.",
+      "duplicateText": "Identischer Text befindet sich bereits in diesem Clipboard.",
+      "empty": "Ihre System-Zwischenablage ist derzeit leer. Kopieren Sie Text, Links oder ein Bild und klicken Sie auf Erneut lesen.",
+      "exceedsFileLimit": "Überschreitet das Einzellimit von 200 MB.",
+      "imageCopied": "\"{{name}}\" in die Geräte-Zwischenablage kopiert.",
+      "imageFormat": "{{ext}}-Bild",
+      "imageLoadFailed": "Bilddaten konnten für die Zwischenablage nicht geladen werden.",
+      "insecureContext": "Der Zugriff auf die Browser-Zwischenablage erfordert HTTPS oder localhost.",
+      "insecureRead": "Das Lesen der Zwischenablage erfordert HTTPS oder localhost.",
+      "insecureWrite": "Das Schreiben in die Geräte-Zwischenablage erfordert HTTPS oder localhost.",
+      "permissionDenied": "Zwischenablage-Berechtigung verweigert. Erlauben Sie den Zugriff in der Adressleiste oder fügen Sie direkt mit Strg+V / Cmd+V ein.",
+      "plainText": "Reintext",
+      "readError": "System-Zwischenablage konnte nicht gelesen werden. Klicken Sie erneut auf \"Zwischenablage lesen\" oder nutzen Sie Strg+V / Cmd+V.",
+      "textCopied": "Text in die Geräte-Zwischenablage kopiert.",
+      "textEmpty": "Das ausgewählte Textelement ist leer.",
+      "textExceedsLimit": "Der Text überschreitet das Textlimit von 50 MB.",
+      "unsupportedBrowser": "Direktes Lesen der Zwischenablage wird in diesem Browser nicht unterstützt. Sie können weiterhin mit Strg+V / Cmd+V einfügen.",
+      "unsupportedFormat": "Format \"{{mime}}\" wird von Online Clipboard nicht unterstützt.",
+      "unsupportedImage": "Bildformat \"{{mime}}\" wird nicht unterstützt.",
+      "unsupportedOnly": "Ihre System-Zwischenablage enthält ein Format, das Browser hier nicht sicher bereitstellen können.",
+      "urlLink": "URL-Link",
+      "writeImageBlocked": "Der Browser hat das Schreiben dieses Bildes in die Zwischenablage blockiert. Laden Sie es stattdessen auf Ihr Gerät herunter.",
+      "writeImageUnsupported": "Dieser Browser unterstützt kein direktes Schreiben von Bildern in die Zwischenablage. Laden Sie das Bild stattdessen herunter.",
+      "writeTextDenied": "Berechtigung beim Schreiben von Text in Ihre Geräte-Zwischenablage verweigert.",
+      "writeTextUnsupported": "Der Browser unterstützt das Schreiben von Text in die Zwischenablage nicht.",
+      "foundSupportedPlural_one": "{{count}} unterstütztes Element in Ihrer Geräte-Zwischenablage gefunden.",
+      "foundSupportedPlural_other": "{{count}} unterstützte Elemente in Ihrer Geräte-Zwischenablage gefunden."
+    },
+    "dialogs": {
+      "cancel": "Abbrechen",
+      "createNew": "Neues Clipboard erstellen",
+      "discardChanges": "Änderungen verwerfen",
+      "discardMsg": "Möchten Sie Ihre ungespeicherten Änderungen wirklich verwerfen? Ihr Text kehrt zur zuletzt gespeicherten Version zurück.",
+      "discardRefresh": "Verwerfen & aktualisieren",
+      "discardRestore": "Verwerfen & wiederherstellen",
+      "discardTitle": "Änderungen verwerfen",
+      "enterIdMsg": "Bitte geben Sie Ihre Clipboard-ID ein, um fortzufahren:",
+      "enterIdPlaceholder": "z. B. 29ypw oder mein-code",
+      "enterIdTitle": "Clipboard-ID eingeben",
+      "haveId": "Ich habe eine Clipboard-ID",
+      "inputPlaceholder": "Clipboard-ID eingeben...",
+      "insert": "Einfügen",
+      "insertLinkMsg": "URL für den Hyperlink eingeben:",
+      "insertLinkTitle": "Link einfügen",
+      "keepEditing": "Weiter bearbeiten",
+      "newClipboardConfirm": "Neues Clipboard",
+      "newClipboardUnsavedMsg": "Sie haben ungespeicherte Änderungen in Ihrem Text. Möchten Sie diese speichern, bevor Sie ein neues Clipboard starten, oder verwerfen?",
+      "noClipboardMsg": "Derzeit ist kein Clipboard zugewiesen. Möchten Sie mit einem neuen Clipboard fortfahren oder haben Sie bereits eine Clipboard-ID?",
+      "noClipboardTitle": "Kein Clipboard zugewiesen",
+      "openClipboardUnsavedMsg": "Sie haben ungespeicherte Änderungen in Ihrem Text. Möchten Sie diese vor dem Öffnen von Clipboard \"{{code}}\" speichern oder verwerfen?",
+      "openContinue": "Öffnen & fortfahren",
+      "refreshUnsavedMsg": "Sie haben ungespeicherte Bearbeitungen. Beim Aktualisieren vom Server werden sie überschrieben. Möchten Sie zuerst speichern oder verwerfen und aktualisieren?",
+      "restoreRevisionMsg": "Sie haben ungespeicherte Bearbeitungen. Beim Wiederherstellen von Version #{{num}} gehen sie verloren. Zuerst speichern oder verwerfen und wiederherstellen?",
+      "saveContinue": "Speichern & fortfahren",
+      "saveFirst": "Aktuelles zuerst speichern",
+      "saveOpen": "Speichern & öffnen",
+      "saveRefresh": "Speichern & aktualisieren",
+      "startNewMsg": "Möchten Sie wirklich eine neue Clipboard-Sitzung starten?",
+      "startNewTitle": "Neues Clipboard starten",
+      "unsavedTitle": "Ungespeicherte Änderungen"
+    },
+    "editor": {
+      "blockquote": "Zitatblock",
+      "bold": "Fett",
+      "boldTooltip": "Fett (Strg+B / Cmd+B)",
+      "bulletList": "Aufzählung",
+      "charsCount": "{{count}} Zeichen",
+      "clearFormat": "Formatierung löschen",
+      "codeBlock": "Codeblock",
+      "colors": {
+        "amber": "Bernstein",
+        "blue": "Blau",
+        "emerald": "Smaragd",
+        "pink": "Rosa",
+        "purple": "Violett",
+        "red": "Rot",
+        "slate": "Schiefer",
+        "teal": "Türkis"
+      },
+      "divider": "Trennlinie",
+      "heading1": "Überschrift 1",
+      "heading2": "Überschrift 2",
+      "heading3": "Überschrift 3",
+      "highlight": "Hervorhebung",
+      "highlights": {
+        "blue": "Blaue Hervorhebung",
+        "gray": "Graue Hervorhebung",
+        "green": "Grüne Hervorhebung",
+        "orange": "Orangefarbene Hervorhebung",
+        "pink": "Rosa Hervorhebung",
+        "yellow": "Gelbe Hervorhebung"
+      },
+      "hyperlink": "Hyperlink",
+      "inlineCode": "Inline-Code",
+      "italic": "Kursiv",
+      "italicTooltip": "Kursiv (Strg+I / Cmd+I)",
+      "listsBlocks": "Listen & Blöcke",
+      "moreOptions": "Weitere Formatierungsoptionen",
+      "numberedList": "Nummerierte Liste",
+      "strikethrough": "Durchgestrichen",
+      "textColor": "Textfarbe",
+      "textColorTooltip": "Textfarbe & Hervorhebungen",
+      "typographyStyle": "Typografie & Stil",
+      "underline": "Unterstrichen",
+      "underlineTooltip": "Unterstrichen (Strg+U / Cmd+U)",
+      "wordsCount": "{{count}} Wörter"
+    },
+    "errors": {
+      "accessRestricted": "Zugriff eingeschränkt oder PIN für dieses Clipboard erforderlich.",
+      "codeEmptyConfirm": "Code \"{{code}}\" ist leer. Drücken Sie erneut auf Öffnen zum Fortfahren oder geben Sie einen bestehenden Code ein.",
+      "codeNotExistConfirm": "Code \"{{code}}\" existiert nicht. Drücken Sie erneut auf Öffnen zum Erstellen oder geben Sie einen bestehenden Code ein.",
+      "combinedTextTooLarge": "Kombinierter Text überschreitet das 50-MB-Limit.",
+      "creatingArchive": "Fehler beim Erstellen des Archivs",
+      "enterCode": "Clipboard-Code eingeben, um fortzufahren",
+      "fetchItemHttp": "\"{{name}}\" konnte nicht abgerufen werden (HTTP {{status}}).",
+      "joinIdRange": "Die ID muss 3–24 Buchstaben, Zahlen oder Bindestriche enthalten",
+      "noFilePayload": "Clipboard-Element enthält keine übertragbaren Dateidaten.",
+      "noPayload": "Keine übertragbaren Daten zurückgegeben.",
+      "saveImportedTextFailed": "Importierter Text konnte nicht im Clipboard gespeichert werden.",
+      "uploadAssemblyFailed": "Abschließende Zusammensetzung fehlgeschlagen. Zum Fortsetzen erneut versuchen.",
+      "uploadInitFailed": "Upload konnte nicht gestartet werden. Zum Fortsetzen erneut versuchen.",
+      "uploadInterrupted": "Upload unterbrochen. Zum Fortfahren auf Fortsetzen klicken."
+    },
+    "filesTab": {
+      "activeTag": "Aktiv",
+      "addFilesTooltip": "Dateien hinzufügen",
+      "addFromDropbox": "Aus Dropbox hinzufügen",
+      "addFromGoogleDrive": "Aus Google Drive hinzufügen",
+      "addFromOneDrive": "Aus OneDrive hinzufügen",
+      "cardView": "Kartenansicht",
+      "clearSearchAria": "Suche löschen",
+      "exportItems": "Clipboard-Elemente exportieren",
+      "fallbackFileName": "Datei",
+      "fallbackImageAlt": "Bild",
+      "filterEllipsis": "Dateien filtern...",
+      "filterFilesTooltip": "Dateien filtern",
+      "filterSortHeading": "Filtern & Sortieren",
+      "importFromAnother": "Aus einem anderen Clipboard importieren",
+      "lightbox": {
+        "nextImage": "Nächstes Bild",
+        "prevImage": "Vorheriges Bild"
+      },
+      "selectionBar": {
+        "export": "Exportieren",
+        "exportTooltip": "Ausgewählte Elemente auf Gerät oder in ein anderes Clipboard exportieren"
+      },
+      "selectItemTooltip": "Element auswählen",
+      "sortEllipsis": "Dateien sortieren...",
+      "sortOptionsTooltip": "Sortieroptionen",
+      "viewFilterOptionsTooltip": "Ansichts- & Filteroptionen",
+      "viewHeading": "Ansicht"
+    },
+    "historyDrawer": {
+      "charsShort": "{{count}} Zeichen",
+      "currentVersion": "Aktuelle Version",
+      "linesShort": "{{count}} Zeilen",
+      "loadingVersions": "Versionsverlauf wird geladen...",
+      "removeTooltip": "Aus dem Verlauf entfernen",
+      "restoreTooltip": "Diese gespeicherte Version wiederherstellen"
+    },
+    "identity": {
+      "clearJoinAria": "Eingabe löschen",
+      "clickToCopyId": "Klicken, um ID zu kopieren",
+      "clipboardIdAria": "Clipboard-ID: {{id}}",
+      "copyId": "ID kopieren",
+      "editIdAria": "Clipboard-ID bearbeiten",
+      "editIdTooltip": "Clipboard-ID bearbeiten (Anpassen)",
+      "editPlaceholder": "z. B. projekt-x",
+      "generating": "wird erstellt",
+      "importExportAria": "Clipboard importieren und exportieren",
+      "importExportTooltip": "Clipboard importieren & exportieren",
+      "joinAria": "Clipboard-Code zum Beitreten eingeben",
+      "mobileIdLabel": "ID:",
+      "newClipboardTooltip": "Neue Clipboard-Sitzung starten",
+      "openAnotherTooltip": "Anderes Clipboard öffnen",
+      "openClipboardTooltip": "Clipboard öffnen",
+      "privateTooltip": "Privater Modus aktiv: Nicht im Geräteverlauf gespeichert",
+      "qrAlt": "QR-Code",
+      "qrModalAlt": "Clipboard-QR-Code",
+      "qrThumbnailAria": "QR-Code scannen",
+      "qrThumbnailTitle": "Diesen QR-Code mit der Handykamera scannen",
+      "recentTooltip": "Letzte Clipboards",
+      "saveCustomId": "Benutzerdefinierte ID speichern",
+      "showQrAria": "QR-Code anzeigen"
+    },
+    "manager": {
+      "activeCodeTooltip": "Aktiver Clipboard-Code",
+      "badgeBlocked": "Blockiert",
+      "badgeDuplicate": "Duplikat",
+      "badgeUnsupported": "Nicht unterstützt",
+      "binaryExportNote": "Binärdateien können nicht direkt in die System-Zwischenablage gelegt werden; verwenden Sie Herunterladen oder An Clipboard senden.",
+      "checkBtn": "Prüfen",
+      "checkClipboardFailed": "Überprüfung von Clipboard \"{{code}}\" fehlgeschlagen.",
+      "checkingBtn": "Wird geprüft...",
+      "closeAria": "Clipboard-Manager schließen",
+      "confirmOverwriteText": "Ich bestätige das Überschreiben des vorhandenen Clipboard-Textes",
+      "confirmReplaceBeforeImport": "Bitte bestätigen Sie vor dem Importieren das Ersetzen des vorhandenen Clipboard-Textes.",
+      "confirmReplaceBeforeImportReplace": "Bitte bestätigen Sie das Überschreiben Ihres vorhandenen Textes vor dem Import mit REPLACE.",
+      "confirmReplaceDestText": "Bitte bestätigen Sie das Ersetzen des vorhandenen Textes im Ziel-Clipboard.",
+      "confirmReplaceShort": "Ersetzen des vorhandenen Textes bestätigen",
+      "confirmReplaceTargetText": "Ersetzen des vorhandenen Textes im Ziel-Clipboard bestätigen",
+      "conflictFilesLabel": "Dateien:",
+      "conflictHandlingLabel": "Konfliktbehandlung:",
+      "conflictNeverOverwrite": "Konfliktbehandlung (nie stillschweigend überschreiben):",
+      "conflictTextLabel": "Text:",
+      "copiedToDeviceTitle": "In Geräte-Zwischenablage kopiert",
+      "copyToDeviceClipboardBtn": "In Geräte-Zwischenablage kopieren",
+      "createNewClipboardTab": "Neues Clipboard erstellen",
+      "decryptedPackaged": "Entschlüsselt & verpackt",
+      "decryptImportFailed": "Entschlüsselung oder Import des verschlüsselten Textes fehlgeschlagen.",
+      "decryptNamedFailed": "Entschlüsselung von \"{{name}}\" fehlgeschlagen.",
+      "destClipboardIdPlaceholder": "Ziel-Clipboard-ID...",
+      "destDeviceClipboardDesc": "1 Textnotiz oder 1 PNG-konvertiertes Bild direkt kopieren",
+      "destDeviceClipboardTitle": "Geräte-Zwischenablage",
+      "destDeviceDownloadDesc": "Einzeldatei oder ZIP-Archiv herunterladen",
+      "destDeviceDownloadTitle": "Auf Gerät herunterladen",
+      "destPinPlaceholder": "Ziel-PIN",
+      "destRemoteDesc": "Sicher an ein anderes Acklet Clipboard senden",
+      "destRemoteTitle": "Anderes Clipboard",
+      "detectedContentCount": "Erkannter Inhalt ({{count}})",
+      "deviceClipboardSingleOnly": "Geräte-Zwischenablagen nehmen immer nur ein Element auf. Wählen Sie eine einzelne Textnotiz oder ein Bild aus, oder nutzen Sie \"Auf Gerät herunterladen\" für ein ZIP-Archiv.",
+      "deviceImportedTitle": "Geräte-Zwischenablage importiert",
+      "deviceOnlyDesc": "Browser-Berechtigungen legen nur den aktuell kopierten Inhalt frei (auf den Systemverlauf kann nicht zugegriffen werden).",
+      "deviceOnlyTitle": "Nur aktuelle Geräte-Zwischenablage",
+      "devicePromptDefault": "Klicken Sie auf \"Geräte-Zwischenablage lesen\", um Ihren aktuell kopierten Inhalt zu prüfen.",
+      "downloadedNamedSummary": "\"{{name}}\" auf Ihr Gerät heruntergeladen.",
+      "downloadedTextItem": "Als Textdatei heruntergeladen",
+      "downloadedTextSummary": "Clipboard-Text als .txt heruntergeladen.",
+      "downloadedToDeviceStatus": "Auf Gerät heruntergeladen",
+      "downloadFailedRetry": "Download fehlgeschlagen. Sie können fehlgeschlagene Elemente erneut versuchen.",
+      "downloadingFile": "Datei wird heruntergeladen...",
+      "downloadSelectedBtn": "Auswahl herunterladen",
+      "e2eeBadge": "E2EE",
+      "e2eePassphrasePlaceholder": "Optionale E2EE-Passphrase",
+      "encryptedBadge": "Verschlüsselt",
+      "enterDestinationPin": "Geben Sie die PIN des Ziel-Clipboards für den Export ein.",
+      "err401": "Sitzung abgelaufen oder ungültige PIN. Erneut anmelden oder PIN prüfen.",
+      "err403": "Sie haben keine Berechtigung für den Zugriff auf dieses private Clipboard.",
+      "err404": "Clipboard oder Element wurde gelöscht oder existiert nicht.",
+      "err409": "Konflikt erkannt. Vorhandene Daten wurden sicher beibehalten.",
+      "err410": "Dieses Clipboard ist abgelaufen.",
+      "err413": "Übertragung abgelehnt, da Dateigröße oder 500-MB-Clipboard-Kontingent überschritten wurde.",
+      "err429": "Zu viele Anfragen in kurzer Zeit. Bitte warten Sie einige Sekunden und versuchen Sie es erneut.",
+      "errNetwork": "Netzwerkverbindung unterbrochen. Prüfen Sie die Server-Erreichbarkeit und versuchen Sie es erneut.",
+      "errTimeout": "Zeitüberschreitung der Anfrage. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
+      "errTitleDenied": "Zwischenablage-Berechtigung verweigert",
+      "errTitleEmpty": "Geräte-Zwischenablage ist leer",
+      "errTitleFailed": "Lesen der Zwischenablage fehlgeschlagen",
+      "errTitleInsecure": "Sicherer HTTPS-Ursprung erforderlich",
+      "errTitleUnsupported": "Direktes Lesen der Zwischenablage nicht verfügbar",
+      "exceedsDestQuota": "Ausgewählte Elemente überschreiten das verbleibende Speicherkontingent des Ziel-Clipboards.",
+      "exceedsRemainingQuota": "Ausgewählte Elemente überschreiten Ihr verbleibendes {{mb}}-MB-Kontingent.",
+      "executableBlocked": "Ausführbare Erweiterung \".{{ext}}\" ist blockiert.",
+      "existingClipboardTab": "Bestehendes Clipboard",
+      "expiresAt": "Läuft ab: {{date}}",
+      "exportedToTitle": "Exportiert nach #{{code}}",
+      "exportingBtn": "Wird exportiert...",
+      "failedPartRetry": ", {{count}} fehlgeschlagen (erneuter Versuch möglich)",
+      "fileContentDownloadFailed": "Dateiinhalt konnte nicht heruntergeladen werden.",
+      "fileExceeds200Mb": "Datei überschreitet das Limit von 200 MB.",
+      "fileExceedsLimit": "Datei überschreitet das Größenlimit von 200 MB.",
+      "freeQuota": "{{size}} frei",
+      "identicalTextExists": "Identischer Text befindet sich bereits in diesem Clipboard.",
+      "ifTextExistsIn": "Wenn bereits Text in #{{code}} vorhanden ist:",
+      "imageCouldNotLoad": "Bild konnte nicht geladen werden.",
+      "importedItem": "\"{{name}}\" importiert.",
+      "importFailedRetry": "Import fehlgeschlagen; bei Bereitschaft erneut versuchen.",
+      "importSelectedCount": "Auswahl importieren ({{count}})",
+      "importSourcesAria": "Importquellen",
+      "includedInZip": "Im ZIP-Download enthalten",
+      "inspectorItemsCount": "Elemente: {{count}}",
+      "inspectorSize": "Größe: {{size}}",
+      "inspectorStatusPrefix": "Status:",
+      "inspectorTitle": "Clipboard #{{code}}",
+      "itemTypeNotWritableToDevice": "Dieser Elementtyp kann nicht direkt in die Geräte-Zwischenablage geschrieben werden.",
+      "kindFile": "DATEI",
+      "kindImage": "BILD",
+      "kindLink": "LINK",
+      "kindText": "TEXT",
+      "loadContentsBtn": "Inhalt laden",
+      "loadContentsFailed": "Inhalt für \"{{code}}\" konnte nicht geladen werden.",
+      "loadingBtn": "Wird geladen...",
+      "lookupDestinationFailed": "Ziel-Clipboard konnte nicht gesucht werden.",
+      "matchesExistingFile": "Stimmt mit vorhandener Datei \"{{name}}\" überein.",
+      "metaDisconnected": "Diese externe Clipboard-Verbindung ist derzeit nicht verfügbar.",
+      "metaExpired": "Dieses Clipboard ist abgelaufen und nicht mehr verfügbar.",
+      "metaNotFound": "Dieses Clipboard wurde gelöscht oder existiert nicht.",
+      "metaPinRequired": "Geben Sie oben die Clipboard-PIN ein, um es zu entsperren und Inhalte zu laden.",
+      "metaUnauthorized": "Dieses Clipboard ist privat. Melden Sie sich mit dem Eigentümer-Acklet-Konto an oder geben Sie ein Eigentümer-Token an.",
+      "modeAria": "Manager-Modus",
+      "newCodeParenPrefix": "(Neuer Code:",
+      "noExportTargetFound": "Kein Clipboard passend zu \"{{query}}\" gefunden. Wechseln Sie zu \"Neu erstellen\", um in einen brandneuen Code zu exportieren.",
+      "noneBtn": "Keine",
+      "noRecentDesc": "Clipboards, die Sie im normalen Modus erstellen oder besuchen, erscheinen hier für den schnellen Abruf bei Bedarf.",
+      "noRecentTitle": "Keine weiteren kürzlichen Clipboards gespeichert",
+      "noSearchMetadata": "Keine Clipboard-Metadaten für \"{{query}}\" gefunden.",
+      "nothingToExportDesc": "Fügen Sie diesem Clipboard zuerst Text, Bilder oder Dateien hinzu.",
+      "nothingToExportTitle": "Noch nichts zu exportieren",
+      "optionalCustomCodePlaceholder": "Optionaler eigener Code (leer = zufällig)",
+      "ownerName": "Eigentümer: {{name}}",
+      "packagingArchive": "Archiv wird erstellt...",
+      "partialExportTitle": "Teilexport abgeschlossen",
+      "partialImportTitle": "Teilweiser Clipboard-Import",
+      "partialRemoteImportTitle": "Teilweiser Remote-Import",
+      "pinProtectedInspect": "Dieses Clipboard ist durch eine PIN geschützt. Geben Sie die PIN ein, um den Inhalt zu prüfen.",
+      "policyAppend": "Anhängen",
+      "policyKeepBoth": "Beide behalten (Umbenennen)",
+      "policyReplace": "Ersetzen",
+      "policyReplaceConfirmOpt": "Ersetzen (Bestätigung anfordern)",
+      "policySkip": "Überspringen",
+      "policySkipDuplicates": "Duplikate überspringen",
+      "policySkipIfPresent": "Überspringen falls vorhanden",
+      "preparingPayload": "Clipboard-Daten werden vorbereitet...",
+      "privateClipboard": "Privates Clipboard",
+      "readAgainBtn": "Erneut lesen",
+      "readDeviceBtn": "Geräte-Zwischenablage lesen",
+      "readDeviceReadyDesc": "Klicken Sie oben auf \"Geräte-Zwischenablage lesen\", um kopierten Text, Links oder Bilder dieses Geräts zu prüfen und gezielt zu importieren.",
+      "readingBtn": "Wird gelesen...",
+      "readingDevice": "Aktuelles Element aus Ihrer Geräte-Zwischenablage wird gelesen...",
+      "readyTitle": "Bereit, wenn Sie es sind",
+      "recentHint": "Zuvor geöffnete Clipboards aus dem lokalen Verlauf werden angezeigt. Nichts wird im Hintergrund geladen — klicken Sie auf eine ID, um sie bei Bedarf zu laden.",
+      "recentLabel": "Zuletzt:",
+      "reEncryptingText": "Text wird neu verschlüsselt...",
+      "reloadContentsBtn": "Inhalt neu laden",
+      "remainingStorageTooltip": "Verbleibender Clipboard-Speicher",
+      "remoteEmptyDesc": "Keine importierbaren Textnotizen, Bilder oder Dateien in #{{code}} gefunden.",
+      "remoteEmptyTitle": "Entferntes Clipboard ist leer",
+      "remoteExportFailed": "Export in das Ziel-Clipboard fehlgeschlagen.",
+      "remoteExportSummary": "An Clipboard #{{code}} gesendet: {{ok}} exportiert, {{skip}} übersprungen, {{fail}} fehlgeschlagen.",
+      "remoteImportCompleteTitle": "Remote-Import abgeschlossen",
+      "remoteImportSummary": "{{ok}} importiert, {{skip}} übersprungen, {{fail}} fehlgeschlagen.",
+      "remoteTransferFailed": "Remote-Übertragung fehlgeschlagen. Sie können fehlgeschlagene Elemente erneut versuchen.",
+      "removeFromRecentAria": "Aus der Liste zuletzt verwendeter entfernen",
+      "requestingAccess": "Browser-Zugriff auf die Zwischenablage für aktuellen Inhalt wird angefordert...",
+      "retryFailedCount": "Fehlgeschlagene erneut versuchen ({{count}})",
+      "roomPinPlaceholder": "Raum-PIN",
+      "sameExportTarget": "Quell- und Ziel-Clipboard dürfen nicht identisch sein.",
+      "sameSourceTargetError": "Dies ist das aktuell geöffnete Clipboard. Geben Sie eine andere ID zum Importieren ein.",
+      "saveBeforeExporting": "Speichern Sie zuerst den aktuellen Inhalt Ihres Clipboards, bevor Sie ihn in ein anderes exportieren.",
+      "searchFailed": "Clipboards konnten derzeit nicht durchsucht werden.",
+      "searchingBtn": "Wird gesucht...",
+      "searchMetadataBtn": "Metadaten suchen",
+      "searchMetadataHint": "Die Suche ruft nur Clipboard-Metadaten ab. Inhalte werden erst synchronisiert, wenn Sie sie ausdrücklich laden.",
+      "searchPlaceholder": "Clipboard-ID oder Code eingeben (z. B. ab12c)",
+      "selectAllSupported": "Alle unterstützten auswählen",
+      "selectDestinationFirst": "Suchen und wählen Sie zuerst ein Ziel-Clipboard aus.",
+      "selectedSize": "{{size}} ausgewählt",
+      "selectOneExport": "Wählen Sie mindestens ein Element für den Export aus.",
+      "sendingToDest": "Wird an Ziel-Clipboard gesendet...",
+      "sendToDestinationBtn": "An Ziel senden",
+      "sharedByCode": "Per Code geteilt",
+      "skippedDuplicateFile": "Doppelte Datei übereinstimmend mit \"{{name}}\" übersprungen.",
+      "skippedDuplicateName": "Duplikat \"{{name}}\" übersprungen.",
+      "skippedExistingText": "Übersprungen, da Clipboard-Text bereits existiert.",
+      "skippedPart": ", {{count}} übersprungen",
+      "sourceDevice": "Geräte-Zwischenablage",
+      "sourceEmpty": "Leer",
+      "sourceFiles": "Dateien",
+      "sourceMixed": "Gemischt",
+      "sourceRecent": "Zuletzt verwendet",
+      "sourceSearch": "Anderes Clipboard suchen",
+      "sourceText": "Text",
+      "statusActive": "Aktiv",
+      "statusDisconnected": "Getrennt",
+      "statusExpired": "Abgelaufen",
+      "statusFailed": "Fehlgeschlagen",
+      "statusImported": "Importiert",
+      "statusImporting": "Importieren...",
+      "statusNotFound": "Nicht gefunden",
+      "statusPinRequired": "PIN erforderlich",
+      "statusSkipped": "Übersprungen",
+      "statusUnauthorized": "Nicht autorisiert",
+      "step1SelectItems": "1. Elemente auswählen ({{selected}} / {{total}})",
+      "step2ChooseDest": "2. Ziel wählen",
+      "tabExport": "Exportieren",
+      "tabImport": "Importieren",
+      "targetCodeHeading": "Ziel #{{code}}",
+      "textContentName": "Clipboard-Textinhalt",
+      "textExceeds50Mb": "Text überschreitet das Limit von 50 MB.",
+      "textImportedSaved": "Text importiert und gespeichert.",
+      "textNoteName": "Clipboard-Textnotiz",
+      "title": "Clipboard-Import & -Export",
+      "transferInProgressSubtitle": "Bitte warten Sie, bis das aktive Element abgeschlossen ist.",
+      "transferInProgressTitle": "Übertragung läuft",
+      "transferringCas": "Übertragung über CAS...",
+      "tryReadingAgain": "Erneut lesen",
+      "unavailableDeviceClipboard": "Für direktes Kopieren in die System-Zwischenablage nicht verfügbar (Herunterladen oder Anderes Clipboard verwenden)",
+      "validatingUploading": "Validieren & hochladen...",
+      "verifyClipboardFailed": "Clipboard \"{{code}}\" konnte nicht verifiziert werden.",
+      "visibilityPrivateSignedIn": "Privat (Nur angemeldeter Eigentümer)",
+      "writeDeviceFailed": "Schreiben in Ihre Geräte-Zwischenablage fehlgeschlagen.",
+      "wrongPassphrase": "Mit einer anderen Passphrase verschlüsselt. Geben Sie oben den E2EE-Schlüssel ein und laden Sie neu.",
+      "importedCountPlural_one": "{{count}} Element importiert",
+      "importedCountPlural_other": "{{count}} Elemente importiert",
+      "itemsWithSizePlural_one": "{{count}} Element ({{size}})",
+      "itemsWithSizePlural_other": "{{count}} Elemente ({{size}})",
+      "savedItemsPlural_one": "{{count}} gespeichertes Element",
+      "savedItemsPlural_other": "{{count}} gespeicherte Elemente",
+      "downloadedZipPlural_one": "ZIP-Archiv mit {{count}} Element heruntergeladen.",
+      "downloadedZipPlural_other": "ZIP-Archiv mit {{count}} Elementen heruntergeladen.",
+      "downloadedDecryptedZipPlural_one": "Entschlüsseltes ZIP mit {{count}} Element heruntergeladen.",
+      "downloadedDecryptedZipPlural_other": "Entschlüsseltes ZIP mit {{count}} Elementen heruntergeladen."
+    },
+    "relative": {
+      "justNow": "gerade eben"
+    },
+    "settingsModal": {
+      "accessDesc": "Legen Sie einen optionalen Titel, Sichtbarkeit oder eine Zugriffs-PIN für #{{code}} fest.",
+      "accessForbidden": "Melden Sie sich an oder verwenden Sie die Eigentümer-Sitzung, um Sichtbarkeit oder PIN zu ändern.",
+      "accessSaved": "Clipboard-Zugriffseinstellungen gespeichert.",
+      "accessTitle": "Clipboard-Zugriff & Eigentümerschaft",
+      "accessUpdateFailed": "Clipboard-Einstellungen konnten nicht aktualisiert werden.",
+      "clearPin": "PIN löschen",
+      "pinPlaceholder": "Neue PIN (optional)",
+      "retention10Days": "10 Tage",
+      "retention20Days": "20 Tage",
+      "retention7Days": "7 Tage",
+      "retentionDesc": "Abgelaufene Clipboard-Inhalte und Dateien automatisch bereinigen.",
+      "retentionTitle": "Aufbewahrung vor automatischer Löschung",
+      "saveAccess": "Zugriff speichern",
+      "titlePlaceholder": "Optionaler Clipboard-Titel",
+      "visibilityPrivate": "Privat (Nur Eigentümer)",
+      "visibilityPublic": "Öffentlich per Code"
+    },
+    "switching": {
+      "openingPrefix": "Clipboard wird geöffnet",
+      "title": "Verbindung zum Clipboard wird hergestellt"
+    },
+    "textTab": {
+      "clearAria": "Text leeren",
+      "clearTooltip": "Text leeren (mit Rückgängig)",
+      "copiedExclaim": "Kopiert!",
+      "copyAllAria": "Gesamten Text kopieren",
+      "copyAllTooltip": "Gesamten Text in Zwischenablage kopieren",
+      "discard": "Verwerfen",
+      "discardTooltip": "Ungespeicherte Änderungen verwerfen und zur zuletzt gespeicherten Version zurückkehren",
+      "importExportAria": "Clipboard importieren oder exportieren",
+      "importExportLabel": "Importieren / Exportieren",
+      "importExportTooltip": "Clipboard-Inhalte importieren oder exportieren",
+      "localEditsBadge": "Ihre lokalen Bearbeitungen (ungespeichert)",
+      "refreshTooltip": "Vom Server aktualisieren",
+      "revisions": "Versionen",
+      "revisionsAria": "Versionen anzeigen",
+      "revisionsTooltip": "Versionsverlauf anzeigen & frühere Änderungen wiederherstellen",
+      "saveChangesAria": "Änderungen speichern",
+      "saveChangesTooltip": "Änderungen speichern",
+      "saveFailedRetryTooltip": "Speichern fehlgeschlagen: Klicken zum Wiederholen",
+      "serverVersionBadge": "Vom Server bestätigte Version",
+      "wrap": "Zeilenumbruch",
+      "wrapDisabledTooltip": "Zeilenumbruch deaktiviert (Klicken zum Aktivieren)",
+      "wrapEnabledTooltip": "Zeilenumbruch aktiviert (Klicken zum Deaktivieren)",
+      "wrapToggleAria": "Zeilenumbruch umschalten"
+    },
+    "toasts": {
+      "changesDiscarded": "Änderungen verworfen",
+      "fileUploaded": "Datei erfolgreich hochgeladen",
+      "folderEmpty": "Ordner \"{{name}}\" ist leer",
+      "idTaken": "Clipboard-ID \"{{id}}\" ist bereits vergeben. Wählen Sie eine eindeutige.",
+      "idUpdated": "Clipboard-ID aktualisiert auf \"{{id}}\"",
+      "idUpdateFailed": "Aktualisieren der Clipboard-ID fehlgeschlagen",
+      "invalidIdRange": "Die ID muss 3–16 Buchstaben, Zahlen oder Bindestriche enthalten",
+      "pasteDirectHint": "Verwenden Sie Strg+V / Cmd+V, um Text direkt einzufügen.",
+      "pastedText": "Text aus Zwischenablage eingefügt",
+      "pasteShortcutHint": "Drücken Sie Strg+V oder Cmd+V, um in dieses Clipboard einzufügen.",
+      "removedHistory": "\"{{code}}\" aus dem Verlauf entfernt",
+      "renamedByDevice": "Clipboard wurde von einem anderen Gerät in \"{{code}}\" umbenannt",
+      "renameDenied": "Keine Berechtigung zum Umbenennen dieses Clipboards",
+      "reselectUpload": "Bitte wählen Sie die Datei erneut aus, um den Upload fortzusetzen",
+      "restoreFailed": "Wiederherstellen der Version fehlgeschlagen",
+      "systemEmpty": "System-Zwischenablage ist leer",
+      "undo": "Rückgängig",
+      "updatedToServer": "Auf Serverversion aktualisiert",
+      "zipFailed": "Ordner \"{{name}}\" konnte nicht gezippt werden: {{error}}",
+      "zippingFolderPlural_one": "Ordner \"{{name}}\" wird gezippt ({{count}} Datei)...",
+      "zippingFolderPlural_other": "Ordner \"{{name}}\" wird gezippt ({{count}} Dateien)...",
+      "itemsDeletedPlural_one": "{{count}} Element gelöscht",
+      "itemsDeletedPlural_other": "{{count}} Elemente gelöscht"
+    },
+    "upload": {
+      "interrupted": "Unterbrochen",
+      "resume": "Fortsetzen",
+      "resumeTooltip": "Upload fortsetzen"
+    }
+  },
+  "timezone": {
+    "announce": {
+      "addedClock": "{{city}} zur Weltuhr hinzugefügt.",
+      "addedTarget": "{{city}} zu Zielzonen hinzugefügt.",
+      "applied": "Angewendet: {{summary}}",
+      "copiedAll": "{{count}} konvertierte Zeiten in die Zwischenablage kopiert.",
+      "copiedLink": "Teilbaren Link in die Zwischenablage kopiert.",
+      "copiedZone": "Uhrzeit für {{city}} in die Zwischenablage kopiert.",
+      "removedClock": "{{city}} aus der Weltuhr entfernt.",
+      "removedZone": "{{city}} entfernt.",
+      "resetNow": "Datum und Uhrzeit auf den aktuellen Zeitpunkt zurückgesetzt.",
+      "swappedZones": "{{from}} und {{to}} unter Beibehaltung von {{date}} getauscht."
+    },
+    "common": {
+      "addZone": "Zone hinzufügen",
+      "clear": "Leeren",
+      "copied": "Kopiert",
+      "copy": "Kopieren",
+      "date": "Datum",
+      "dst": "MESZ/SZ",
+      "dstActive": "Sommerzeit aktiv",
+      "removeCity": "{{city}} entfernen",
+      "time": "Uhrzeit",
+      "yourZone": "Ihre Zone",
+      "durH": "{{hours}} Std.",
+      "durHm": "{{hours}} Std. {{mins}} Min.",
+      "durM": "{{mins}} Min.",
+      "offsetH": "{{sign}}{{hours}} Std.",
+      "offsetHm": "{{sign}}{{hours}} Std. {{mins}} Min.",
+      "offsetM": "{{sign}}{{mins}} Min."
+    },
+    "convert": {
+      "addTargetToSwap": "Zielzone zum Tauschen hinzufügen",
+      "addTokyo": "Tokio hinzufügen",
+      "addZoneAria": "Ziel-Zeitzone hinzufügen",
+      "addZoneTooltip": "Weitere Ziel-Zeitzone hinzufügen",
+      "clearQuickInput": "Schnelleingabe leeren",
+      "clearTooltip": "Datums- und Uhrzeiteingaben leeren",
+      "convertedCardAria": "Konvertierte Uhrzeit für {{city}}",
+      "copiedAll": "Alle kopiert",
+      "copyAll": "Alle kopieren",
+      "copyAllTooltip": "Alle konvertierten Zeiten kopieren",
+      "copyFormattedTooltip": "Formatierte Uhrzeit kopieren",
+      "copyResultAria": "Ergebnis für {{city}} kopieren",
+      "dstActiveSelectedDate": "Sommerzeit am ausgewählten Datum aktiv",
+      "dstNoticeTitle": "Hinweis zur Zeitumstellung",
+      "enterValidPrompt": "Geben Sie ein gültiges Ausgangsdatum und eine gültige Uhrzeit ein, um konvertierte Ergebnisse anzuzeigen.",
+      "from": "Von",
+      "fromSourceLabel": "Von Quelle: {{diff}}",
+      "fromYouLabel": "Von Ihnen: {{diff}}",
+      "hint": "Wählen Sie Ausgangsdatum, -uhrzeit und -zone, um mit automatischer Sommerzeit über mehrere IANA-Zeitzonen hinweg umzurechnen.",
+      "invalidInputTitle": "Ungültige Eingabe",
+      "liveLabel": "Live: {{time}}",
+      "liveNow": "Jetzt live",
+      "noTargetsDesc": "Fügen Sie eine Stadt oder IANA-Zone hinzu, um die umgerechnete Uhrzeit zu sehen.",
+      "noTargetsTitle": "Keine Ziel-Zeitzonen",
+      "parse": "Analysieren",
+      "parseTooltip": "Ausdruck in Datum, Uhrzeit und Zone umwandeln",
+      "quickInputAria": "Zeitausdruck in natürlicher Sprache",
+      "quickInputPlaceholder": "Schnelleingabe: z. B. 3pm tomorrow in Tokyo oder 10:30 am IST to London",
+      "shortcutsShort": "Kürzel: 1–3 · S · N · T · L",
+      "shortcutsTooltip": "Tastaturkürzel: 1–3 Tabs wechseln, S Zonen tauschen, N aktuelle Zeit, T 12h/24h umschalten, L Link kopieren",
+      "sourceDateAria": "Ausgangsdatum",
+      "sourceTimeAria": "Ausgangsuhrzeit",
+      "sourceZoneLabel": "Ausgangs-Zeitzone",
+      "sourceZoneTooltip": "Ausgangs-Zeitzone suchen und ändern",
+      "swap": "Tauschen",
+      "swapCityTooltip": "{{city}} mit Quelle tauschen",
+      "swapTooltip": "Ausgangs- und erste Zielzone tauschen",
+      "to": "Nach",
+      "useCurrentTime": "Aktuelle Zeit verwenden",
+      "useCurrentTimeTooltip": "Datum und Uhrzeit auf jetzt in {{city}} setzen",
+      "daysMinus": "-{{count}} T.",
+      "daysPlus": "+{{count}} T.",
+      "nextDay": "Nächster Tag",
+      "prevDay": "Vorheriger Tag",
+      "sameAsSource": "Wie Quelle",
+      "sameDay": "Gleicher Tag"
+    },
+    "errors": {
+      "dateFormat": "Das Datum muss im Format YYYY-MM-DD vorliegen.",
+      "dateNotExist": "Das Kalenderdatum {{date}} existiert nicht.",
+      "dateRange": "Das Datum liegt außerhalb des gültigen Kalenderbereichs.",
+      "dstRepeated": "{{time}} tritt in {{city}} zweimal auf (Zeitumstellung Winterzeit: {{firstAbbr}} / {{secondAbbr}}). Erstes Auftreten wird angezeigt ({{firstAbbr}}).",
+      "dstSkipped": "{{time}} existiert in {{city}} nicht (Uhren werden um {{gapMinutes}} Min. vorgestellt). Angepasst auf {{adjusted}} {{abbr}}.",
+      "enterMeetingDate": "Geben Sie ein gültiges Besprechungsdatum ein.",
+      "enterValidDate": "Geben Sie ein gültiges Datum ein (YYYY-MM-DD).",
+      "enterValidTime": "Geben Sie eine gültige Uhrzeit ein (HH:MM).",
+      "invalidDateTime": "Ungültiges Datum oder ungültige Uhrzeit.",
+      "nlEmpty": "Geben Sie einen Ausdruck wie \"3pm morgen in Tokio\" ein.",
+      "nlIncludeTime": "Geben Sie eine Uhrzeit wie \"3pm\", \"10:30 am\", \"15:00\" oder \"Mittag\" an.",
+      "nlRange12h": "Uhrzeit außerhalb des gültigen 12-Stunden-Bereichs.",
+      "nlRange24h": "Uhrzeit außerhalb des gültigen 24-Stunden-Bereichs.",
+      "nlUnknownPhrase": "\"{{phrase}}\" konnte nicht verstanden werden. Versuchen Sie \"3pm morgen in Tokio\".",
+      "nlZoneNotFound": "Zeitzone \"{{zone}}\" konnte nicht gefunden werden.",
+      "parseFailed": "Ausdruck konnte nicht analysiert werden.",
+      "timeFormat": "Die Uhrzeit muss im Format HH:MM vorliegen.",
+      "timeRange": "Die Uhrzeit muss zwischen 00:00 und 23:59 liegen.",
+      "unknownBaseZone": "Unbekannte Basiszeitzone \"{{zone}}\".",
+      "unknownZone": "Unbekannte Zeitzone \"{{zone}}\"."
+    },
+    "header": {
+      "format12hTooltip": "12-Stunden-Uhr (Kürzel: T)",
+      "format24hTooltip": "24-Stunden-Uhr (Kürzel: T)",
+      "localTooltip": "Ihre erkannte System-Zeitzone: {{zone}}",
+      "timeFormatAria": "Zeitformat",
+      "youLabel": "Sie: {{city}}"
+    },
+    "planner": {
+      "addZoneAria": "Teilnehmer-Zeitzone hinzufügen",
+      "addZoneTooltip": "Eine Teilnehmer-Zeitzone hinzufügen",
+      "availableSlots": "Verfügbare Überschneidungsfenster",
+      "bestOverlap": "Beste Überschneidung",
+      "bestOverlapRegionAria": "Bestes überschneidendes Meeting-Zeitfenster",
+      "bestPartial": "Beste Teilübereinstimmung: {{available}} von {{total}} Zonen verfügbar von {{range}} ({{city}}).",
+      "copyBestTooltip": "Zusammenfassung des besten Zeitfensters kopieren",
+      "copySlotAria": "Zeitfenster {{range}} kopieren",
+      "copySlotTooltip": "Zeitfenster-Zeiten kopieren",
+      "currentTime": "Aktuelle Uhrzeit",
+      "emptyDesc": "Fügen Sie mindestens zwei Zeitzonen hinzu, um Arbeitszeiten zu vergleichen.",
+      "emptyTitle": "Keine Zonen im Planer",
+      "end": "Ende",
+      "endHourAria": "Endstunde für {{city}}",
+      "exportBestAria": "Bestes Meeting-Zeitfenster als .ics-Kalenderdatei exportieren",
+      "exportBestTooltip": "Dieses Meeting-Zeitfenster als .ics-Kalenderdatei exportieren",
+      "exportIcs": ".ics exportieren",
+      "exportIcsAria": "Zeitfenster {{range}} als .ics exportieren",
+      "exportIcsTooltip": "Zeitfenster als .ics-Kalenderdatei exportieren",
+      "hint": "Legen Sie Arbeitszeiten für jede Zone fest, um gemeinsame Meeting-Zeiten hervorzuheben.",
+      "icsCopyHeader": "Meeting-Zeitfenster ({{date}} · {{duration}})",
+      "icsTitle": "Team-Meeting (Acklet Zeitzonen-Planer)",
+      "invalidDateTitle": "Ungültiges Meeting-Datum",
+      "legendAria": "Zeitleisten-Legende",
+      "loadSampleTeam": "Beispielteam laden (NY, London, Berlin)",
+      "longest": "Längstes",
+      "meetingDateAria": "Meeting-Datum",
+      "needMoreDesc": "Wählen Sie mindestens zwei Zonen, um gemeinsame Meeting-Zeiten zu finden.",
+      "needMoreTitle": "Eine weitere Zone hinzufügen",
+      "noOverlapTitle": "Keine Überschneidung gefunden. Versuchen Sie breitere Zeiten oder weniger Zonen.",
+      "overlap": "Überschneidung",
+      "overlapTip": "Überschneidung ({{city}}): {{start}} – {{end}} ({{duration}})",
+      "start": "Start",
+      "startHourAria": "Startstunde für {{city}}",
+      "timelineTitle": "24-Stunden-Überschneidungszeitleiste ({{city}})",
+      "timelineZone": "Zeitleisten-Zone",
+      "timelineZoneAria": "Referenz-Zeitzone der Zeitleiste",
+      "workingHours": "Arbeitszeiten",
+      "zoneLabel": "Zone"
+    },
+    "tabs": {
+      "convert": "Umrechnen",
+      "convertTooltip": "Datum und Uhrzeit über Zeitzonen hinweg umrechnen",
+      "meetingPlanner": "Meeting-Planer",
+      "meetingPlannerTooltip": "Gemeinsame Meeting-Zeiten über Zeitzonen hinweg finden",
+      "viewsAria": "Zeitzonen-Ansichten",
+      "worldClock": "Weltuhr",
+      "worldClockTooltip": "Live-Weltuhren mit Tag-/Nacht-Anzeige"
+    },
+    "worldClock": {
+      "addClock": "Uhr hinzufügen",
+      "addClockTooltip": "Stadt oder IANA-Zeitzone hinzufügen",
+      "addZoneAria": "Zone zur Weltuhr hinzufügen",
+      "addZoneTooltip": "Stadt oder IANA-Zone zur Weltuhr hinzufügen",
+      "cardAria": "Live-Uhr für {{city}}",
+      "currentLocalTime": "Aktuelle Ortszeit ({{time}})",
+      "day": "Tag",
+      "daylight24h": "24h Tageslicht",
+      "daylightSr": "Tageslichtverlauf: Sonnenaufgang {{sunrise}}, Sonnenuntergang {{sunset}}",
+      "daytimeTooltip": "Tagzeit (06:00–17:59 Ortszeit)",
+      "emptyDesc": "Fügen Sie eine Zeitzone hinzu, um deren aktuelle Ortszeit zu verfolgen.",
+      "emptyTitle": "Noch keine Uhren hinzugefügt",
+      "hint": "Verfolgen Sie aktuelle Ortszeiten, Tag-/Nachtstatus und UTC-Abweichungen für Ihre gespeicherten Zonen.",
+      "midnightSun": "Mitternachtssonne",
+      "moveEarlier": "{{city}} nach vorne verschieben",
+      "moveLater": "{{city}} nach hinten verschieben",
+      "night": "Nacht",
+      "nighttimeTooltip": "Nachtzeit (18:00–05:59 Ortszeit)",
+      "noSunset": "Kein Sonnenuntergang",
+      "polarNight": "Polarnacht",
+      "sunriseLabel": "Sonnenaufgang {{time}}",
+      "sunsetLabel": "Sonnenuntergang {{time}}"
+    },
+    "picker": {
+      "addDefault": "Hinzufügen",
+      "noMatchingOptions": "Keine passenden Optionen",
+      "resetSearch": "Suche zurücksetzen",
+      "searchDefault": "Suchen...",
+      "searchPlaceholder": "Stadt, Zone oder Kürzel (z. B. Tokio, IST)...",
+      "selectDefault": "Auswählen..."
+    }
+  },
+  "tools": {
+    "timezone-converter": {
+      "name": "Zeitzonen-Umrechner",
+      "shortDescription": "Rechnen Sie Daten und Uhrzeiten über IANA-Zeitzonen hinweg mit Sommerzeit-Erkennung und Live-Ortszeiten um.",
+      "hubDescription": "Zeiten über IANA-Zeitzonen hinweg mit Sommerzeit und Live-Uhren umrechnen.",
+      "description": "Rechnen Sie Daten und Uhrzeiten zwischen globalen IANA-Zeitzonen ohne manuelle Rechnerei um. Suchen Sie nach Stadt, Zonenname oder Kürzel, vergleichen Sie mehrere Zielzonen gleichzeitig, wechseln Sie zwischen 12h/24h und behandeln Sie Zeitumstellungen, Datumsgrenzen sowie halbe/Dreiviertelstunden-Zonen zuverlässig.",
+      "about": "Mit dem Zeitzonen-Umrechner rechnen Sie jedes Datum und jede Uhrzeit über globale IANA-Zeitzonen hinweg mit präziser Sommerzeit-Erkennung (DST), Mehrzonenvergleich und Live-Ortszeiten um – zu 100 % lokal in Ihrem Browser berechnet.",
+      "features": [
+        "Durchsuchbarer IANA-Zeitzonenwähler für Städte, Zonen-IDs und Abkürzungen",
+        "Ein einzelnes Ausgangsdatum und -uhrzeit gleichzeitig in mehrere Zielzonen umrechnen",
+        "Ein-Klick-Tausch zwischen Ausgangs- und Zielzeitzonen unter Beibehaltung des Datums",
+        "Automatische Sommerzeit-Erkennung (DST) und Erkennung von Zeitumstellungen",
+        "Umschaltung zwischen 12-Stunden- und 24-Stunden-Anzeigeformat",
+        "Live-Ortszeitanzeige und Zeitunterschied zu Ihrer eigenen Zeitzone"
+      ],
+      "howTo": [
+        "Wählen Sie Ausgangs-Zeitzone, Datum und Uhrzeit.",
+        "Fügen Sie eine oder mehrere Ziel-Zeitzonen zum Vergleichen hinzu.",
+        "Prüfen Sie die umgerechneten Zeiten, UTC-Abweichungen, Tageswechsel und den Unterschied zu Ihrer Ortszeit.",
+        "Kopieren Sie jedes umgerechnete Ergebnis mit einem Klick in Ihre Zwischenablage."
+      ],
+      "faqs": [
+        {
+          "id": "faq-dst",
+          "question": "Wie funktioniert die Sommerzeit (DST)?",
+          "answer": "Alle Umrechnungen werten das genaue Datum und die Uhrzeit gegen die IANA-Zeitzonendatenbank des Browsers aus, passen Abweichungen für Sommerzeitumstellungen automatisch an und kennzeichnen übersprungene oder doppelte Stunden."
+        },
+        {
+          "id": "faq-privacy",
+          "question": "Sendet dieses Tool Daten an einen Server?",
+          "answer": "Nein. Jede Zeitzonenabfrage und Umrechnung läuft lokal im Arbeitsspeicher Ihres Browsers."
+        }
+      ]
+    },
+    "clipboard": {
+      "name": "Online Clipboard",
+      "shortDescription": "Teilen Sie Text, Links, Bilder und Dateien zwischen zwei beliebigen Geräten per 5-stelligem Code.",
+      "hubDescription": "Teilen Sie Text, Links, Bilder und Dateien per 5-stelligem Code geräteübergreifend.",
+      "description": "Online-Clipboard ist ein kostenloses Tool, mit dem Sie Inhalte ohne E-Mail, Kabel oder Messenger von einem Gerät auf ein anderes übertragen können. Fügen Sie Text oder einen Link ein oder fügen Sie Bilder und Dateien hinzu, und Sie erhalten einen 5-stelligen Code. Geben Sie diesen Code auf einem anderen Smartphone, Tablet oder Computer ein, und alles Geteilte erscheint sofort.\n\nEs funktioniert in jedem modernen Browser und erfordert kein Konto. Geteilte Elemente werden nur auf unseren Servern aufbewahrt, damit das empfangende Gerät sie abrufen kann, und nach 7 Tagen automatisch gelöscht. Sie können Elemente auch jederzeit selbst löschen.\n\nNutzen Sie es, um einen Link vom Laptop ans Handy zu senden, Fotos ohne Kabel auf den Computer zu übertragen oder einem Kollegen im anderen Netzwerk ein Dokument zu übergeben. Jede Datei darf bis zu 200 MB groß sein.",
+      "about": "Online-Clipboard ist ein privater, schlanker Arbeitsbereich, um Textausschnitte, Links, Bilder und Dateien in Sekunden zwischen zwei beliebigen Geräten auszutauschen. Kein Konto erforderlich, keine App-Installation und keinerlei Tracking oder Werbung.\n\nEin kurzer 5-stelliger Code koppelt Ihre Geräte über Netzwerke hinweg. Inhalte bleiben nur bis zur Auslieferung oder zum Ablauf im Speicher und in temporärer Ablage, sodass Ihre Daten vertraulich bleiben.",
+      "features": [
+        "Läuft in Ihrem Browser",
+        "Keine Anmeldung oder Registrierung",
+        "Kein Tracking & keine Werbung",
+        "Sofortiger 5-stelliger Sync-Code",
+        "Bis zu 200 MB pro Datei",
+        "Automatische Löschung"
+      ],
+      "howTo": [
+        "Fügen Sie Ihren Textausschnitt oder Link ein oder ziehen Sie Dateien in den Tab Senden.",
+        "Ein sicherer 5-stelliger Kopplungscode wird sofort generiert.",
+        "Öffnen Sie Online-Clipboard auf dem empfangenden Gerät und wählen Sie Empfangen.",
+        "Geben Sie den 5-stelligen Code ein, um Ihre Elemente sofort anzuzeigen und herunterzuladen."
+      ],
+      "faqs": [
+        {
+          "id": "faq-free",
+          "question": "Ist Online-Clipboard komplett kostenlos nutzbar?",
+          "answer": "Ja. Online-Clipboard ist vollständig kostenlos – ohne versteckte Bezahlschranken, Abos oder Nutzungslimits."
+        },
+        {
+          "id": "faq-privacy",
+          "question": "Erfassen Sie personenbezogene Daten oder zeigen Sie Werbung?",
+          "answer": "Nein. Acklet hält ein strenges Datenschutzversprechen: keine Werbung, keine Tracking-Skripte und keine Erhebung personenbezogener Daten. Sie müssen niemals eine E-Mail-Adresse angeben oder sich anmelden."
+        },
+        {
+          "id": "faq-max-size",
+          "question": "Wie groß dürfen Dateien maximal sein?",
+          "answer": "Sie können Dateien bis zu je 200 MB übertragen. Uploads nutzen fortsetzbares Chunking, damit Übertragungen auch bei instabilen Verbindungen zuverlässig bleiben."
+        },
+        {
+          "id": "faq-retention",
+          "question": "Wie lange bleiben geteilte Inhalte verfügbar?",
+          "answer": "Inhalte werden für den Transfer vorübergehend gespeichert und nach 7 Tagen automatisch gelöscht (oder früher, falls vom Absender manuell entfernt)."
+        },
+        {
+          "id": "faq-devices",
+          "question": "Welche Geräte und Browser werden unterstützt?",
+          "answer": "Online-Clipboard läuft direkt in jedem modernen Webbrowser unter macOS, Windows, Linux, iOS und Android ohne App-Installation."
+        }
+      ]
+    },
+    "qr-generator": {
+      "name": "QR-Code-Generator",
+      "shortDescription": "Erstellen, gestalten und laden Sie hochauflösende QR-Codes lokal in Ihrem Browser herunter.",
+      "hubDescription": "Hochauflösende QR-Codes lokal erstellen, anpassen und herunterladen.",
+      "description": "Erstellen Sie QR-Codes für Websites, Klartext, E-Mail-Nachrichten und Telefonnummern. Passen Sie Fehlerkorrektur und Größe an, prüfen Sie den Farbkontrast, sehen Sie die Vorschau in Echtzeit und laden Sie gestochen scharfe PNG-Dateien herunter – ohne Daten an einen Server zu senden.",
+      "about": "Der QR-Generator ist ein leichtgewichtiges Datenschutz-Tool zum Erstellen und Anpassen von QR-Codes für Text, URLs, E-Mail-Adressen und Telefonnummern. Alles wird zu 100 % clientseitig ohne Telemetrie berechnet.",
+      "features": [
+        "Lokal in Ihrem Browser verarbeitet — null Tracking",
+        "Unterstützt Text, URLs, mailto:-E-Mails und tel:-Telefonnummern",
+        "Sofortige Echtzeit-Vorschau bei jedem Tastenanschlag",
+        "Ein-Klick-Download als hochauflösendes PNG",
+        "Klare Unterstützung für beide Designs (Dunkel & Hell)"
+      ],
+      "howTo": [
+        "Wählen Sie den Inhaltstyp: Text, URL, E-Mail oder Telefon.",
+        "Geben Sie Ihren Text oder Link in das Eingabefeld ein.",
+        "Prüfen Sie die Live-QR-Code-Vorschau auf der rechten Seite.",
+        "Klicken Sie auf PNG herunterladen, um Ihren Code sofort zu sichern."
+      ],
+      "faqs": [
+        {
+          "id": "faq-privacy",
+          "question": "Sendet dieser QR-Generator meine Daten an einen Server?",
+          "answer": "Nein. Die gesamte QR-Erzeugung findet zu 100 % clientseitig in Ihrem Browser statt. Kein Text, Link, keine E-Mail oder Telefonnummer verlässt jemals Ihr Gerät."
+        },
+        {
+          "id": "faq-formats",
+          "question": "Welche Inhaltstypen werden unterstützt?",
+          "answer": "Sie können QR-Codes für Klartext, Website-URLs, RFC-5322-E-Mail-Adressen (mailto:) und internationale Telefonnummern (tel:) erstellen."
+        },
+        {
+          "id": "faq-commercial",
+          "question": "Darf ich erstellte QR-Codes für kommerzielle Projekte und Drucksachen verwenden?",
+          "answer": "Ja! Erstellte QR-Codes sind für die private wie gewerbliche Nutzung vollkommen frei und unbeschränkt."
+        }
+      ]
+    },
+    "barcode-generator": {
+      "name": "Barcode-Generator",
+      "shortDescription": "Erzeugen Sie normgerechte 1D- und 2D-Barcodes lokal in Ihrem Browser samt Vektorexport.",
+      "hubDescription": "Normgerechte 1D- und 2D-Barcodes lokal im Browser erzeugen.",
+      "description": "Erstellen Sie normgerechte Einzelhandels-, Logistik- und Industrie-Barcodes. Berechnen Sie Prüfziffern automatisch, passen Sie Maße, Farben und Klartextschrift an und exportieren Sie gestochen scharfe PNG-, SVG- oder PDF-Dateien komplett im Browser.",
+      "about": "Ein Barcode ist eine optische, maschinenlesbare Darstellung von Daten in parallelen Balken oder zweidimensionalen Matrizen. Dieser Generator unterstützt Standard-Symbologien für Handel, Industrie und Logistik einschließlich Code 128, EAN-13, UPC-A, UPC-E, EAN-8, ISBN-13, Code 39, Code 93, ITF-14, Interleaved 2 of 5 und Codabar sowie temporäre ablaufende Barcodes.\n\nStandard-Barcodes und Stapeldateien werden zu 100 % im Arbeitsspeicher Ihres Browsers verarbeitet: Es verlassen keine Daten Ihr Gerät und es wird kein Server kontaktiert. Temporäre ablaufende Barcodes speichern Verifizierungsdaten verschlüsselt auf Acklet-Servern bis zu ihrem Ablaufzeitpunkt und werden danach dauerhaft gelöscht.",
+      "features": [
+        "Unterstützt 11 Standard-Symbologien für Handel, Logistik und Industrie",
+        "Automatische GS1-Modulo-10- und Prüfziffernberechnung mit Validierung",
+        "Normgerechte Größensteuerung mit Millimeter-, Zoll- und Vergrößerungsreglern",
+        "Anpassbare Balken- und Hintergrundfarben mit integrierter Kontrastprüfung",
+        "Klartext-Formatierung, Schriftartsteuerung und standardmäßige Zifferngruppierung",
+        "Verlustfreies SVG, 300-DPI-PNG, Vektor-PDF-Export und Bildkopie in die Zwischenablage",
+        "Lokaler Verlauf mit schnellem Wiederaufruf und teilbaren Parameter-Links",
+        "Keine Server-Anfragen, keine Telemetrie und 100 % offlinefähiger Datenschutz"
+      ],
+      "howTo": [
+        "Wählen Sie Ihre Zielsymbologie in der gruppierten Formatauswahl.",
+        "Geben Sie Ihren Datenwert oder Zahlencode in das Wertefeld ein.",
+        "Passen Sie Größe, Farben, Ruhezone oder Textoptionen im Tab Anpassen an.",
+        "Laden Sie Ihren Barcode als PNG, Vektor-SVG oder druckfertiges PDF herunter."
+      ],
+      "faqs": [
+        {
+          "id": "faq-format-choice",
+          "question": "Welches Format sollte ich verwenden?",
+          "answer": "Für Konsumgüter im nordamerikanischen Einzelhandel verwenden Sie UPC-A. Für Handelswaren in Europa und international verwenden Sie EAN-13. Für Bücher nutzen Sie ISBN-13. Für Versandkartons und Logistikverpackungen nutzen Sie ITF-14 oder Code 128. Für allgemeine Lagerbestände, interne Verfolgung und alphanumerische Daten eignet sich Code 128."
+        },
+        {
+          "id": "faq-ean-vs-upc",
+          "question": "Was ist der Unterschied zwischen EAN-13 und UPC-A?",
+          "answer": "UPC-A besteht aus 12 Ziffern und wird hauptsächlich in den USA und Kanada eingesetzt. EAN-13 umfasst 13 Ziffern und ist der weltweite Handelsstandard. Ein UPC-A-Barcode entspricht funktional einem EAN-13-Barcode mit führender Null."
+        },
+        {
+          "id": "faq-gs1-prefix",
+          "question": "Muss ich Nummern für Produkte im Einzelhandel registrieren?",
+          "answer": "Ja. Wenn Sie physische Waren über den gewerblichen Einzelhandel oder Supermärkte vertreiben möchten, benötigen Sie ein offizielles GS1-Unternehmenspräfix von GS1 (gs1.org). Für interne Nachverfolgung, geschlossene Lagerbestände oder Mitgliedskarten können Sie beliebige gültige Nummernfolgen ohne Registrierung nutzen."
+        },
+        {
+          "id": "faq-check-digit",
+          "question": "Was ist eine Prüfziffer?",
+          "answer": "Eine Prüfziffer ist die letzte Ziffer einer Barcode-Nummer, berechnet über eine arithmetische Formel (wie GS1 Modulo 10) aus den vorangehenden Ziffern. Sie verhindert Fehllesungen bei beschädigten oder unvollständigen Barcodes."
+        },
+        {
+          "id": "faq-scanning-issues",
+          "question": "Warum wird mein Barcode nicht gescannt?",
+          "answer": "Häufige Ursachen sind zu schmale Ruhezonen um die Balken, schwacher Farbkontrast (z. B. helle Balken auf dunklem Hintergrund), ein Druck unterhalb der empfohlenen Mindestgröße oder ungültige Zeichen für die gewählte Symbologie."
+        },
+        {
+          "id": "faq-print-size",
+          "question": "In welcher Größe sollte ich drucken?",
+          "answer": "Für EAN-13- und UPC-A-Einzelhandelsbarcodes beträgt die nominale 100-%-Standardbreite rund 37,29 mm (1,47 Zoll) bei 25,93 mm (1,02 Zoll) Höhe. GS1-Spezifikationen erlauben Vergrößerungen zwischen 80 % und 200 %. Bei Versandetiketten sichern größere Abmessungen zuverlässiges Scannen auf Distanz."
+        },
+        {
+          "id": "faq-colors",
+          "question": "Kann ich Farben verwenden?",
+          "answer": "Die meisten optischen Barcodescanner arbeiten mit rotem Laserlicht oder roter Beleuchtung. Dunkle Balken (Schwarz, Dunkelblau, Dunkelgrün) auf hellem Hintergrund (Weiß, Hellgelb) scannen zuverlässig. Nutzen Sie niemals rote oder orange Balken und vermeiden Sie helle Balken auf dunklem Grund."
+        },
+        {
+          "id": "faq-bulk",
+          "question": "Kann ich viele Barcodes auf einmal erstellen?",
+          "answer": "Phase 1 konzentriert sich auf das Erstellen und Anpassen einzelner Barcodes in hoher Präzision. Stapelverarbeitung, fortlaufende Nummerierung und CSV-Upload sind für Phase 2 vorgesehen."
+        },
+        {
+          "id": "faq-privacy",
+          "question": "Werden meine Daten gespeichert?",
+          "answer": "Standard-Barcodes werden vollständig clientseitig im Arbeitsspeicher Ihres Browsers erzeugt; es werden keine Zahlen, Namen oder Werte an einen Server gesendet. Wenn Sie einen temporären Barcode anlegen, wird sein Prüfdatensatz bis zum gewählten Ablaufdatum verschlüsselt auf Acklet gespeichert und danach automatisch gelöscht."
+        },
+        {
+          "id": "faq-barcode-vs-qr",
+          "question": "Was ist der Unterschied zwischen einem Barcode und einem QR-Code?",
+          "answer": "Klassische lineare 1D-Barcodes fassen 1 bis 80 alphanumerische Zeichen in senkrechten Balken und eignen sich ideal für schnelle Artikelabfragen und Inventar-IDs. Zweidimensionale QR-Codes speichern tausende Zeichen in einem Quadratraster und unterstützen Website-URLs, Kontaktkarten sowie das Scannen per Handykamera aus jedem Winkel."
+        }
+      ]
+    },
+    "datalens": {
+      "name": "DataLens",
+      "shortDescription": "Formatübergreifende Workbench für strukturierte Daten zum Formatieren, Prüfen, Validieren, Vergleichen und Visualisieren von JSON, YAML, XML und mehr.",
+      "hubDescription": "JSON-, YAML-, XML- und CSV-Daten formatieren, prüfen, validieren und vergleichen.",
+      "description": "Bereinigen Sie unübersichtliche Payloads, prüfen Sie Syntax mit zeilengenauen Fehlerhinweisen, vergleichen Sie Dokumente per Split- oder Unified-Diff, verflachen Sie verschachtelte Daten in Tabellen, erkunden Sie interaktive AST-Bäume und generieren Sie Typverträge in 9 Programmiersprachen.\n\nDataLens unterstützt JSON, YAML, XML, CSV, TOML und cURL-Befehle samt Live-Formatkonvertierung und automatischer Reparatur gängiger Syntaxfehler.",
+      "about": "DataLens ist eine schnelle, tastaturfreundliche Workbench für strukturierte Daten zum Formatieren, Validieren, Prüfen, Vergleichen und Transformieren von JSON, YAML, XML, CSV, TOML und cURL ohne Serverübertragung.\n\nSämtliches Parsen, AST-Validieren, Verflachen von Schemata, Graph-Rendering und Diffing läuft strikt lokal im Browserspeicher – für vollständige Vertraulichkeit Ihrer sensiblen Datenstrukturen.",
+      "features": [
+        "100 % clientseitige Offline-Ausführung — keine Serverübertragung",
+        "Multiformat-Unterstützung für JSON, YAML, XML, CSV, TOML und cURL",
+        "Sofortiges Verschönern, Minimieren, Sortieren von Schlüsseln, Maskieren/Demaskieren und Reparieren",
+        "Interaktiver AST-Baum-Visualizer mit Knotensuche und Kopierwerkzeugen",
+        "Verflachte Tabellenansicht mit sortierbaren Spalten und CSV-/HTML-Export",
+        "Fortschrittliche Split- & Unified-Diff-Engine mit wortgenauer Tokenisierung",
+        "Typvertrags-Codegenerator für 9 Sprachen (TypeScript, Python, Go, Rust, Java usw.)"
+      ],
+      "howTo": [
+        "Fügen Sie rohes JSON, YAML, XML, CSV, TOML oder cURL in den Editor ein.",
+        "Klicken Sie auf Formatieren oder nutzen Sie die weiteren Transformationswerkzeuge.",
+        "Untersuchen Sie Daten in den Ansichten Baum, Tabelle, Graph, Statistik oder CodeGen.",
+        "Wechseln Sie zu Vergleichen & Diff, um Unterschiede zwischen zwei Payloads zu prüfen."
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "Werden meine Daten übertragen oder extern gespeichert?",
+          "answer": "Nein. Sämtliches Parsen, Validieren, Transformieren und Vergleichen erfolgt strikt lokal im Speicher Ihres Browsers."
+        },
+        {
+          "id": "formats",
+          "question": "Welche Datenformate werden unterstützt?",
+          "answer": "DataLens verarbeitet nativ JSON, YAML, XML, CSV, TOML sowie cURL-Befehle und konvertiert zwischen ihnen."
+        }
+      ]
+    },
+    "color-studio": {
+      "name": "Color Studio",
+      "shortDescription": "Einheitliche Farb-Suite: erweiterte Pipette, Bildextraktor, Verlaufsgenerator, WCAG-Kontrastprüfer, Palettengenerator und Farbsehsimulator.",
+      "hubDescription": "Sechs lokale Farbwerkzeuge für Farbauswahl, Paletten, Verläufe und WCAG.",
+      "description": "Entwerfen, extrahieren, testen und exportieren Sie barrierefreie Farbsysteme ganz ohne Server-Uploads. Mit erweiterter Farbauswahl, Bildextraktor, CSS-Verlaufsgenerator, WCAG-Kontrastprüfer, harmonischem Palettengenerator und Farbenblindheits-Simulator.",
+      "about": "Acklet Color Studio vereint sechs unverzichtbare Farbwerkzeuge in einer durchgängigen, browserbasierten Kreativ-Suite.\n\nRechnen Sie Formate in Echtzeit zwischen HEX, RGB, HSL, HSV und CMYK um; entnehmen Sie dominante Farben aus Bildern; gestalten Sie weiche CSS-Verläufe mit mehreren Stopps; prüfen Sie Barrierefreiheit gemäß WCAG 2.1; erzeugen Sie harmonische Paletten und simulieren Sie acht Farbsehschwächen – alles zu 100 % lokal in Ihrem Browserspeicher verarbeitet.",
+      "features": [
+        "Erweiterte Farbauswahl mit 2D-Spektrumsfläche, Farbton- und Alpha-Reglern",
+        "Echtzeit-Umrechnung zwischen HEX, RGB, HSL, HSV und CMYK",
+        "Browserseitige Farbextraktion aus Bildern über HTML5-Canvas mit interaktiver Lupe",
+        "Interaktiver CSS-Verlaufsgenerator mit Winkelrad und verschiebbaren Farbstopps",
+        "WCAG-2.1-AA- & AAA-Kontrastprüfer mit sofortiger intelligenter Helligkeitsanpassung",
+        "Harmonischer Farbpaletten-Generator (Analog, Komplementär, Triadisch, Tetradisch)",
+        "Simulation von Farbenblindheit für alle 8 Sehschwächen mittels Brettel- & Vienot-Matrizen",
+        "100 % private Verarbeitung im lokalen Speicher ohne jegliches Tracking"
+      ],
+      "howTo": [
+        "Wählen Sie ein Modul über die obere Navigationsleiste oder das Segmentmenü.",
+        "Wählen, extrahieren oder generieren Sie Farben mit den interaktiven Steuerelementen.",
+        "Klicken Sie auf ein beliebiges Farbfeld, um dessen Wert als HEX, RGB oder HSL zu kopieren.",
+        "Übertragen Sie Farben mit einem Klick zwischen Modulen für Kontrasttests oder Verläufe."
+      ],
+      "faqs": [
+        {
+          "id": "faq-privacy",
+          "question": "Werden meine hochgeladenen Bilder oder Farben an einen Server gesendet?",
+          "answer": "Nein. Alles in Color Studio läuft vollständig auf Ihrem Gerät im Browserspeicher. Bilder werden lokal auf einem HTML5-Canvas dekodiert und verlassen Ihren Rechner nie."
+        },
+        {
+          "id": "faq-wcag",
+          "question": "Welche Kontrastverhältnisse sind für Barrierefreiheit erforderlich?",
+          "answer": "WCAG 2.1 verlangt für Stufe AA mindestens 4,5:1 bei normalem Text und 3:1 bei großem Text (18pt oder 14pt fett). Stufe AAA erfordert 7:1 bei normalem Text und 4,5:1 bei großem Text."
+        },
+        {
+          "id": "faq-sharing",
+          "question": "Kann ich Farben zwischen verschiedenen Modulen übertragen?",
+          "answer": "Ja. Jedes Farbfeld bietet Schnellaktionen, um die Farbe direkt an den Kontrastprüfer, Verlaufsgenerator, Palettengenerator oder Farbwähler zu senden."
+        }
+      ]
+    },
+    "device-studio": {
+      "name": "Device Studio",
+      "shortDescription": "Einheitliche Browser-Diagnosesuite: Webcam, Mikrofon, Lautsprecher, Internetgeschwindigkeit, öffentliche IP und Bildschirmfreigabe.",
+      "hubDescription": "Webcam, Mikrofon, Lautsprecher, Internetgeschwindigkeit, öffentliche IP und Bildschirm testen.",
+      "description": "Testen, kalibrieren und prüfen Sie Kamera, Mikrofon, Audioausgabe, Internetgeschwindigkeit, öffentliche IP und Bildschirmfreigabe ohne Backend-Tracking. Mit 6 unabhängigen Testmodulen, Meeting-Bereitschaftscheck, Gerätezustands-Score und Diagnoseberichten.",
+      "about": "Acklet Device Studio bündelt sechs wesentliche Diagnosewerkzeuge in einer einheitlichen browserseitigen Hardware- und Netzwerk-Prüfstation.\n\nTesten und kalibrieren Sie Ihre Webcam mit Live-Auflösungs- und FPS-Erkennung; prüfen Sie die Mikrofonempfindlichkeit mit Dezibelmeter, Oszilloskop und 5-Sekunden-Loopback; kontrollieren Sie Stereo-Kanäle von Lautsprechern und Kopfhörern, Frequenz-Sweeps und Rauschprofile; messen Sie Download, Upload, Ping und Jitter in Echtzeit; prüfen Sie öffentliche IP, ISP und WebRTC-Leak-Sicherheit; und testen Sie Bildschirmfreigaben – alles zu 100 % lokal in Ihrem Browserspeicher ohne Tracking.",
+      "features": [
+        "Live-Webcam-Test mit Auflösungserkennung (4K/1080p/720p/VGA), FPS-Anzeige, Helligkeitsanalyse und Schnappschussfunktion",
+        "Echtzeit-Mikrofonanalyse mit Dezibelmeter (dBFS), Audio-Oszilloskop, FFT-Frequenzspektrum und 5s-Loopback-Wiedergabe",
+        "Lautsprecher- und Kopfhörer-Diagnose mit Links-/Rechts-Kanaltrennung, 20Hz–20kHz-Frequenzdurchläufen und Rauschgeneratoren",
+        "Präziser browserbasierter Internet-Speedtest für Download-Durchsatz, Upload-Durchsatz, Ping-Latenz und Jitter",
+        "Prüfer für öffentliche IP und Netzwerkdaten mit IPv4/IPv6, ISP, ASN, Standort, lokalem LAN-Leak-Check und Netzwerkdetails",
+        "Bildschirmfreigabe-Diagnose zur Überprüfung von Flächenauswahl, Aufnahmeauflösung, Live-Bildrate und Systemaudio-Erfassung",
+        "1-Klick-Meeting-Bereitschaftstest zur Prüfung von Bild, Ton und Netzwerk für Zoom, Google Meet und Microsoft Teams",
+        "100 % clientseitige Datenschutzgarantie ohne Übertragung von Video-, Audio- oder Aufnahmedaten an externe Server"
+      ],
+      "howTo": [
+        "Wählen Sie ein Hardware- oder Netzwerkmodul über die oberen Tabs oder Startseitenkarten.",
+        "Erteilen Sie die Browser-Berechtigungen für Kamera, Mikrofon oder Bildschirmfreigabe bei Nachfrage.",
+        "Folgen Sie den Live-Testhinweisen, um Hardware-Reaktion, Lautstärkepegel oder Netzwerkleistung zu prüfen.",
+        "Führen Sie vor wichtigen Videokonferenzen den Meeting-Bereitschaftstest für eine vollständige Systemprüfung aus."
+      ],
+      "faqs": [
+        {
+          "id": "faq-privacy",
+          "question": "Werden meine Kamerabilder oder Mikrofonaufnahmen gespeichert oder an einen Server gesendet?",
+          "answer": "Nein. Alles in Device Studio läuft vollständig in der Sandbox Ihres Browsers. Keine Videobilder, Audioaufnahmen oder Bildschirmmitschnitte werden je an einen Backend-Dienst oder Dritte übertragen."
+        },
+        {
+          "id": "faq-permissions",
+          "question": "Warum fragt mein Browser nach Berechtigungen für Kamera, Mikrofon oder Bildschirmfreigabe?",
+          "answer": "Webbrowser verlangen eine ausdrückliche Zustimmung des Nutzers, bevor Webseiten auf physische Hardware zugreifen oder Bildschirminhalte erfassen dürfen. Sie können diese Berechtigungen jederzeit in der Adressleiste Ihres Browsers widerrufen."
+        },
+        {
+          "id": "faq-speed-accuracy",
+          "question": "Wie genau ist der browserbasierte Internet-Speedtest?",
+          "answer": "Der Speedtest misst den anhaltenden Datendurchsatz und die Round-Trip-Time (RTT) per Standard-HTTPS-Streaming gegen leistungsstarke globale CDN-Endpunkte und liefert praxisnahe Bandbreitenwerte ohne Flash oder Plugins."
+        },
+        {
+          "id": "faq-loopback",
+          "question": "Was ist der Mikrofon-Loopback-Test?",
+          "answer": "Der Loopback-Test zeichnet eine 5-sekündige Probe Ihrer Stimme auf und gibt sie über Ihre Lautsprecher oder Kopfhörer wieder. So hören Sie genau, wie Sie für andere Teilnehmer einer Konferenz klingen."
+        }
+      ]
+    },
+    "temp-email": {
+      "name": "Temporäre E-Mail",
+      "shortDescription": "Erstellen Sie Wegwerf-Postfächer, empfangen Sie Nachrichten in Echtzeit und extrahieren Sie automatisch OTP-Codes und Bestätigungslinks.",
+      "hubDescription": "Wegwerf-Postfächer erstellen und OTPs in Echtzeit extrahieren.",
+      "description": "Erzeugen Sie sofort temporäre E-Mail-Adressen, empfangen Sie eingehende Nachrichten in Echtzeit mit intelligenter automatischer Aktualisierung und extrahieren Sie OTP-Codes sowie Bestätigungslinks automatisch per Ein-Klick-Kopie.\n\nVerwalten Sie mehrere Wegwerf-Postfächer gleichzeitig, teilen Sie diese per QR-Code zwischen Geräten und lesen Sie HTML-E-Mails sicher mit Trackingschutz. Keine Registrierung oder persönlichen Daten erforderlich.",
+      "about": "Temporäre E-Mail ist ein privater Wegwerf-Postfachdienst auf Basis der Mail.tm-API. Er stellt sofortige anonyme Postfächer bereit, um Aktivierungs-Mails, Bestätigungscodes und Einmalpasswörter zu empfangen, ohne Ihre private Adresse preiszugeben oder Spam zu erhalten.\n\nAlle Nachrichten und Postfächer sind flüchtig und laufen automatisch ab, was Ihre Privatsphäre bei Registrierungen, Diensttests und App-Prüfungen schützt.",
+      "features": [
+        "Sofortige Erstellung einer temporären E-Mail beim Laden der Seite",
+        "Betrieben mit öffentlicher Infrastruktur und API von Mail.tm",
+        "Live-Posteingang mit konfigurierbarer automatischer Aktualisierung (5s, 10s, 15s, 30s oder manuell)",
+        "Intelligenter OTP-Extraktor erkennt 4–8-stellige Bestätigungscodes mit 1-Klick-Kopie",
+        "Automatische Erkennung von Bestätigungslinks mit direktem Zugriff",
+        "Sicheres HTML-E-Mail-Rendering in einer Sandbox ohne CSS-Leaks",
+        "Datenschutzorientierter Trackingschutz blockiert entfernte Zählpixel",
+        "Mehrere gleichzeitige Wegwerf-Postfächer mit einfachem Umschalten",
+        "QR-Code-Teilen, um denselben Posteingang auf Mobilgeräten zu öffnen",
+        "Sofortige Suche und Filterung nach Absender, Betreff, OTP und Anhängen",
+        "Kontrastreiche Unterstützung für Dunkel- & Hellmodus nach WCAG-AA-Standard",
+        "Responsives mobiles Layout mit eigener einschiebbarer Nachrichtenansicht"
+      ],
+      "howTo": [
+        "Kopieren Sie Ihre erzeugte temporäre E-Mail-Adresse mit einem Klick.",
+        "Verwenden Sie die Adresse beim Registrieren auf Websites oder beim Testen von E-Mail-Abläufen.",
+        "Warten Sie wenige Sekunden, bis die eingehende Nachricht in Ihrem Live-Posteingang erscheint.",
+        "Klicken Sie auf die E-Mail, um den Inhalt anzusehen, oder kopieren Sie den hervorgehobenen OTP-Code sofort.",
+        "Danach können Sie Postfächer wechseln, Ihre Adresse ändern oder das Postfach vollständig löschen."
+      ],
+      "faqs": [
+        {
+          "id": "faq-what-is-temp-email",
+          "question": "Was ist eine temporäre E-Mail-Adresse?",
+          "answer": "Eine temporäre (Wegwerf-)E-Mail-Adresse ist ein Einmal-Postfach zum Empfang von E-Mails, ohne Ihre echte private E-Mail-Adresse offenzulegen. Sie schützt Ihren Hauptposteingang vor Spam, Werbelisten und Datenlecks."
+        },
+        {
+          "id": "faq-how-long-active",
+          "question": "Wie lange bleiben temporäre E-Mail-Adressen aktiv?",
+          "answer": "Temporäre Postfächer und Nachrichten sind flüchtig. Solange sie in Ihrer Browsersitzung aktiv sind, bleiben sie erreichbar und aktualisieren sich automatisch. Mail.tm bewahrt Nachrichten vorübergehend vor automatischem Ablauf und Bereinigung auf; sie sind nicht für dauerhafte Speicherung gedacht."
+        },
+        {
+          "id": "faq-can-i-send-email",
+          "question": "Kann ich von dieser temporären Adresse E-Mails senden?",
+          "answer": "Nein. Um Spam und Missbrauch zu verhindern, unterstützen Mail.tm und Acklet nur den Empfang eingehender E-Mails. Sie können keine ausgehenden Nachrichten versenden."
+        },
+        {
+          "id": "faq-otp-detection",
+          "question": "Wie funktioniert der intelligente OTP-Extraktor?",
+          "answer": "Sobald eine E-Mail eintrifft, durchsucht unser lokaler Parser Betreff, Klartext und HTML-Textkörper nach Bestätigungscodes, Sicherheits-PINs und Einmalpasswörtern. Wird ein Code erkannt, hebt er ihn in einem Banner mit Ein-Klick-Kopierbutton hervor."
+        },
+        {
+          "id": "faq-privacy-security",
+          "question": "Ist dieser temporäre E-Mail-Dienst privat und sicher?",
+          "answer": "Ja. Wir verlangen weder Konten noch Passwörter oder persönliche Angaben. Zählpixel und externe Tracking-Bilder sind standardmäßig blockiert. Da temporäre Domains jedoch öffentlich und flüchtig sind, sollten Sie Wegwerf-E-Mails niemals für sensible Finanz-, Bank- oder Behördenkonten nutzen."
+        },
+        {
+          "id": "faq-multiple-inboxes",
+          "question": "Kann ich mehr als eine temporäre E-Mail gleichzeitig verwalten?",
+          "answer": "Ja! Sie können bis zu 5 gleichzeitige Wegwerf-Postfächer anlegen und über den Postfach-Umschalter oben im Tool zwischen ihnen wechseln."
+        }
+      ]
+    },
+    "file-converter": {
+      "name": "Dateikonverter",
+      "shortDescription": "Konvertieren Sie Dokumente, Tabellenkalkulationen, Präsentationen und Dateien präzise, strukturgeprüft und vertraulich.",
+      "hubDescription": "Dokumente, Tabellen, Präsentationen und Dateien vertraulich konvertieren.",
+      "description": "Laden Sie bis zu 20 Dokumente hoch, prüfen Sie Strukturelemente, wählen Sie Layouttreue und Seitenbereiche und laden Sie Einzeldateien oder ein gemeinsames ZIP-Archiv ohne Wasserzeichen herunter.",
+      "about": "Der Dateikonverter bietet stapelweise Multiformat-Konvertierung für DOCX, XLSX, PDF und weitere verbreitete Formate.\n\nMit tiefgehender Strukturprüfung, Layouttreue-Profilen, OCR-Unterstützung und geplanter automatischer Bereinigung.",
+      "features": [
+        "Bis zu 20 Dokumente gleichzeitig per Stapelverarbeitung konvertieren",
+        "Strukturprüfung erkennt Überschriften, Tabellen, Spalten und eingebettete Grafiken",
+        "Layouttreue-Profile: Bearbeitbarer Text, Ausgewogener Fluss und Exaktes Layout",
+        "Gezielte Konvertierung von Seitenbereichen (z. B. 1–3, 5)",
+        "Erstellung eines gemeinsamen ZIP-Archivs oder einzelner Dokumentdownloads",
+        "Automatische Löschung nach 1 Stunde ohne Tracking oder Wasserzeichen"
+      ],
+      "howTo": [
+        "Wählen oder ziehen Sie bis zu 20 Dokumente in den Upload-Bereich.",
+        "Wählen Sie Zielformat, Layouttreue und optionale Seitenbereiche.",
+        "Klicken Sie auf Konvertieren, um die Dateien asynchron zu verarbeiten und herunterzuladen."
+      ],
+      "faqs": [
+        {
+          "id": "formats",
+          "question": "Welche Formate werden unterstützt?",
+          "answer": "Microsoft Word (.docx, .doc), Excel (.xlsx, .xls, .csv), PowerPoint (.pptx, .ppt), OpenDocument (.odt, .ods, .odp), Klartext (.txt) sowie PDF-Ausgabe."
+        },
+        {
+          "id": "structure-check",
+          "question": "Was ist die Funktion Strukturprüfung?",
+          "answer": "Die Strukturprüfung untersucht Ihr Dokument automatisch auf Überschriften, Tabellen, Spalten und Grafiken und zeigt sie vor der Konvertierung als übersichtliche Hinweis-Chips an."
+        },
+        {
+          "id": "retention",
+          "question": "Wie lange werden hochgeladene Dateien aufbewahrt?",
+          "answer": "Alle hochgeladenen Dateien und konvertierten Ausgaben werden nach 1 Stunde automatisch vom Server gelöscht."
+        }
+      ]
+    },
+    "url-shortener": {
+      "name": "URL-Kürzer",
+      "shortDescription": "Kürzen Sie einen langen Link zu einer kompakten, teilbaren URL.",
+      "hubDescription": "Einen langen Link in eine kompakte teilbare URL kürzen.",
+      "description": "Kürzen Sie lange Links in kompakte URLs mit optionalen Aliasen und Ablaufdaten. Sie können Laufzeiten festlegen, Ziele vorab prüfen und Gesamtklicks ganz ohne Konto verfolgen.\n\nAlle Links werden direkt in Ihrem Browser ohne Tracking oder Cookies verwaltet.",
+      "about": "Der URL-Kürzer verkürzt Links zu kompakten Adressen. Er unterstützt eigene Aliase, Ablaufdaten, Link-Vorschauen und QR-Code-Erstellung.\n\nLinks leiten direkt weiter und lassen sich vor dem Öffnen durch Anhängen eines Pluszeichens (+) inspizieren.",
+      "features": [
+        "Läuft im Browser mit gerätebezogener Verwaltung",
+        "Base62-Kurzcodes (6–7 Zeichen)",
+        "Eigene Aliase mit Verfügbarkeitsprüfung",
+        "Ablaufvorgaben (7 Tage, 30 Tage, 1 Jahr oder nie)",
+        "Vorschauseite durch Anhängen eines Pluszeichens (+)",
+        "QR-Code-Erstellung für gekürzte Links",
+        "Prüfung der Zieladresse",
+        "Kein Konto und keine Registrierung erforderlich"
+      ],
+      "howTo": [
+        "Fügen Sie einen Link in das Eingabefeld ein.",
+        "Legen Sie optional einen Alias oder ein Ablaufdatum fest.",
+        "Wählen Sie Kürzen.",
+        "Kopieren Sie den gekürzten Link oder erzeugen Sie einen QR-Code."
+      ],
+      "faqs": [
+        {
+          "id": "faq-tracking",
+          "question": "Werden Klicks erfasst?",
+          "answer": "Es wird ausschließlich die Gesamtklickzahl gezählt. Keine IP-Adressen, Nutzerkennungen oder Cookies werden gespeichert."
+        },
+        {
+          "id": "faq-alias",
+          "question": "Kann ich einen eigenen Alias wählen?",
+          "answer": "Ja. Aliase können 3 bis 30 Zeichen aus Buchstaben, Ziffern, Bindestrichen und Unterstrichen umfassen."
+        },
+        {
+          "id": "faq-expiry",
+          "question": "Wie lange bleiben Links aktiv?",
+          "answer": "Links können nach 7 Tagen, 30 Tagen, 1 Jahr oder nie ablaufen. Nach Ablauf leiten Links nicht mehr weiter."
+        },
+        {
+          "id": "faq-preview",
+          "question": "Was ist die Vorschauseite?",
+          "answer": "Hängen Sie ein Pluszeichen (+) an jeden gekürzten Link an, um Zieladresse, Sicherheitsprüfungen und Klickanzahl vor dem Besuch anzusehen."
+        },
+        {
+          "id": "faq-qr",
+          "question": "Kann ich für einen gekürzten Link einen QR-Code erstellen?",
+          "answer": "Ja. Wählen Sie bei einem gekürzten Link QR erstellen, um ihn im QR-Generator zu öffnen."
+        }
+      ]
+    },
+    "watermark-remover": {
+      "name": "Wasserzeichen-Entferner",
+      "shortDescription": "Entfernen Sie Wasserzeichen, Logos, Stempel und unerwünschte Überlagerungen per KI-Inpainting aus Bildern.",
+      "hubDescription": "Wasserzeichen, Logos und Stempel lokal aus Bildern entfernen.",
+      "description": "Bereinigen Sie Bilder mit Wasserzeichen per KI-Erkennung oder präzisem Pinsel- und Rechteckwerkzeug. Der Wasserzeichen-Entferner analysiert umliegende Bildmuster und rekonstruiert den Hintergrund natürlich.\n\nPrüfen Sie das Ergebnis mit dem interaktiven Vorher/Nachher-Schieberegler und laden Sie das bereinigte Bild in Originalgröße als PNG, JPG oder WebP herunter. Alles läuft sicher ohne dauerhafte Bildspeicherung.",
+      "about": "Der Wasserzeichen-Entferner ist ein KI-gestütztes Werkzeug, das Wasserzeichen, Copyright-Stempel, Text und störende Überlagerungen verlustfrei aus Fotos erkennt und entfernt.\n\nMittels moderner Exemplar-Inpainting-Verfahren und mehrstufiger Hintergrundrekonstruktion füllt er markierte Bereiche natürlich anhand umliegender Texturen und Farben, ohne unberührte Bereiche zu verändern.",
+      "features": [
+        "KI-gestützte Hintergrundrekonstruktion mittels Exemplar-Inpainting und Textursynthese",
+        "Automatische Wasserzeichen-Erkennung für Text, Stempel, Logos und sich wiederholende Raster",
+        "Interaktives manuelles Pinselwerkzeug mit einstellbarem Radius und glatter Strichführung",
+        "Rechteck-Auswahlwerkzeug zum schnellen Markieren größerer Wasserzeichen-Bereiche",
+        "Interaktiver Vorher-Nachher-Vergleichsregler zur Qualitätskontrolle",
+        "Erhält 100 % der Originalauflösung und unveränderte Bildschärfe außerhalb der Maske",
+        "Multiformat-Export für PNG (verlustfrei), JPG (hohe Qualität) und WebP",
+        "Drag-and-Drop-Upload, Dateiauswahl und Bild-Einfügen aus der Zwischenablage (⌘V / Strg+V)",
+        "100 % flüchtige Browser-Ausführung ohne dauerhafte Speicherung auf Servern"
+      ],
+      "howTo": [
+        "Laden Sie Ihr Bild per Drag-and-Drop, Dateiauswahl oder aus der Zwischenablage hoch.",
+        "Nutzen Sie die KI-Auto-Erkennung oder übermalen Sie das Wasserzeichen mit Pinsel oder Rechteck.",
+        "Klicken Sie auf Wasserzeichen entfernen, um die KI-Rekonstruktion auszuführen.",
+        "Prüfen Sie das Ergebnis mit dem Vorher/Nachher-Vergleichsregler.",
+        "Laden Sie das bereinigte Bild als PNG, JPG oder WebP herunter."
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "Werden meine hochgeladenen Bilder auf einem Server gespeichert oder protokolliert?",
+          "answer": "Nein. Die gesamte Bildverarbeitung läuft flüchtig in Ihrer Browsersitzung. Ihre Bilder werden weder in einer Datenbank gespeichert noch auf Datenträgern abgelegt oder an Dritte weitergegeben."
+        },
+        {
+          "id": "formats",
+          "question": "Welche Bildformate kann ich hochladen und exportieren?",
+          "answer": "Sie können JPG-, JPEG-, PNG- und WebP-Bilder hochladen. Das bereinigte Bild lässt sich als PNG, JPG oder WebP unter Beibehaltung der exakt gleichen Originalmaße exportieren."
+        },
+        {
+          "id": "quality",
+          "question": "Macht die Entfernung das restliche Bild unscharf oder schlechter?",
+          "answer": "Nein. Der Inpainting-Algorithmus verändert ausschließlich Pixel innerhalb der gewählten Wasserzeichen-Maske. Alle umliegenden Bereiche bleiben bitgenau im Originalzustand."
+        },
+        {
+          "id": "selection",
+          "question": "Kann ich automatische Erkennung und manuelle Pinselauswahl kombinieren?",
+          "answer": "Ja! Sie können die KI-Auto-Erkennung nutzen und anschließend mit Pinsel oder Rechteck Bereiche der Maske ergänzen oder radieren, bevor Sie die Entfernung starten."
+        }
+      ]
+    },
+    "image-converter": {
+      "name": "Bildkonverter",
+      "shortDescription": "Konvertieren, komprimieren und skalieren Sie Bilder direkt im Browser ohne Upload.",
+      "hubDescription": "Konvertieren, komprimieren und skalieren Sie Bilder direkt im Browser ohne Upload.",
+      "description": "Konvertieren Sie zwischen WebP-, JPG-, PNG-, AVIF- und SVG-Bildern mit benutzerdefinierter Qualitätsstufe und Größenänderung direkt im Browser.",
+      "about": "Mit dem Bildkonverter können Sie Bilder direkt im Browser umwandeln, optimieren und in der Größe ändern, ohne Dateien auf externe Server hochzuladen.",
+      "features": [
+        "Zwischen JPG, PNG, WebP, AVIF und SVG konvertieren",
+        "Individueller Qualitätsregler für verlustbehaftete Komprimierung",
+        "Stapelverarbeitung für mehrere Bilder",
+        "100 % private Verarbeitung im Browser"
+      ],
+      "howTo": [
+        "Wählen Sie Ihre Bilder aus oder ziehen Sie sie hinein.",
+        "Wählen Sie Zielbildformat und Qualität.",
+        "Laden Sie konvertierte Bilder einzeln oder als ZIP-Archiv herunter."
+      ],
+      "faqs": [
+        {
+          "id": "img-privacy",
+          "question": "Werden meine Bilder auf einen Server hochgeladen?",
+          "answer": "Nein. Die Bildverarbeitung läuft zu 100 % lokal in Ihrem Browser."
+        }
+      ]
+    },
+    "image-compressor": {
+      "name": "Bildkomprimierer",
+      "shortDescription": "Komprimieren und optimieren Sie Bilder direkt in Ihrem Browser ohne Server-Uploads.",
+      "hubDescription": "Bilder lokal im Browser komprimieren und optimieren ohne Uploads.",
+      "description": "Komprimieren Sie PNG-, JPG-, WebP-, AVIF- und GIF-Bilder direkt im Browser. Konfigurieren Sie globale oder individuelle Qualität, Zielformat, proportionale Skalierung und Metadaten-Erhalt ohne Datenübertragung an externe Server.",
+      "about": "Der Bildkomprimierer verkleinert Bilddateien bei Erhalt der visuellen Schärfe. Läuft zu 100 % lokal in Ihrem Browser – für volle Privatsphäre, null Latenz und geprüfte Ergebnisse ohne Registrierung.",
+      "features": [
+        "Drag-and-Drop-Stapel-Upload für bis zu 50 Bilder gleichzeitig (max. je 50 MB)",
+        "Binärsignatur-Prüfung (Magic Bytes) zum Schutz vor beschädigten oder getarnten Dateien",
+        "Interaktiver Arbeitsbereich mit Miniaturansichten, Abmessungen und Dateigrößen",
+        "Vollständiges Bildvorschau-Fenster mit Tastatursteuerung (Esc, Pfeil links/rechts)",
+        "Globale Komprimierungseinstellungen: Smart & Benutzerdefiniert, Qualitätsregler (1–100), Ausgabeformat und Skalierung",
+        "Individuelle Überschreibungen pro Bild mit nachvollziehbarer Vererbung",
+        "Proportionale Größenänderung und prozentuale Skalierung mit Seitenverhältnis-Sperre",
+        "Steuerung für Metadaten-Aufbewahrung (behalten oder entfernen)",
+        "100 % private clientseitige Verarbeitung ohne Server-Uploads",
+        "Kontraststarke Oberfläche im Dunkel- & Hellmodus nach WCAG AA"
+      ],
+      "howTo": [
+        "Ziehen Sie Ihre Bilder per Drag-and-Drop hinein oder klicken Sie auf \"Bilder wählen\".",
+        "Wählen Sie eine Komprimierungsvorgabe oder passen Sie Qualität, Format und Maße an.",
+        "Prüfen Sie die Bilder in der Galerie und passen Sie einzelne Bilder bei Bedarf an.",
+        "Klicken Sie auf \"Alle komprimieren\", um Ihre Bilder ohne Server-Upload zu verkleinern.",
+        "Laden Sie Ihre optimierten Bilder einzeln oder gesammelt als ZIP-Archiv herunter."
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "Werden meine Bilder auf einen Server hochgeladen?",
+          "answer": "Nein. Alle Bildprüfungen, Analysen und Komprimierungen laufen zu 100 % lokal im Browserspeicher. Ihre Bilder berühren keinen externen Server."
+        },
+        {
+          "id": "quality",
+          "question": "Wie verkleinert der Bildkomprimierer Bilder ohne sichtbaren Qualitätsverlust?",
+          "answer": "Er entfernt überflüssige Metadaten, wendet wahrnehmungsoptimierte Komprimierung an und verfeinert die Bildkodierung, um die Dateigröße deutlich bei klarer Schärfe zu senken."
+        },
+        {
+          "id": "limits",
+          "question": "Welche Stapel- und Dateigrößenlimits gelten?",
+          "answer": "Sie können bis zu 50 Bilder pro Sitzung mit einer maximalen Dateigröße von 50 MB je Datei komprimieren."
+        },
+        {
+          "id": "formats",
+          "question": "Welche Formate werden unterstützt?",
+          "answer": "Der Bildkomprimierer unterstützt PNG, JPG, JPEG, WebP, AVIF, HEIC, GIF und BMP direkt im Browser."
+        },
+        {
+          "id": "overrides",
+          "question": "Kann ich für einzelne Bilder eigene Komprimierungseinstellungen festlegen?",
+          "answer": "Ja. Jede Bildkarte erlaubt es, globale Qualität, Zielformat und Abmessungen unabhängig anzupassen."
+        }
+      ]
+    },
+    "passport-photo": {
+      "name": "Pass- & Ausweisfoto-Zuschnitt",
+      "shortDescription": "Schneiden, skalieren und komprimieren Sie Pass- oder Antragsfotos direkt in Ihrem Browser.",
+      "hubDescription": "Pass- und Ausweisfotos lokal im Browser zuschneiden, skalieren und formatieren.",
+      "description": "Bereiten Sie Pass-, Visum-, Prüfungsantrags-, Stempel- und Ausweisfotos direkt in Ihrem Browser vor. Mit über 34 Vorgaben (Indien Reisepass, UPSC/SSC/NEET, PAN, Stempel & Unterschrift, US-Pass & Green-Card-Lotterie, UK, Schengen, Kanada, VAE, Indonesien, Vietnam/Thailand, Türkei, Hongkong, Bangladesch, Pakistan, Philippinen u. v. m.), festem Seitenverhältnis, horizontaler Spiegelung, Gesichtshilfslinien, 4×6-Druckbögen, 300-DPI-Metadaten und automatischer Größenkomprimierung.",
+      "about": "Der Pass- & Ausweisfoto-Zuschnitt hilft Ihnen in Sekunden, konforme Pass-, Visum-, Antrags- und Signaturfotos vorzubereiten – ganz ohne Server-Upload.\n\nWählen Sie aus 34 Länder- oder Dokumentvorgaben (oder geben Sie eigene Maße ein), richten Sie Ihr Gesicht an den Hilfslinien aus, passen Sie Zoom, Spiegelung oder Drehung an und exportieren Sie eine einzelne Digitaldatei oder einen 4×6-Zoll-Druckbogen mit exakten Pixelmaßen und 300 DPI.",
+      "features": [
+        "100 % lokale Verarbeitung im Browser ohne Server-Uploads",
+        "34 integrierte Vorgaben für Indien (Reisepass, OCI, PAN, UPSC/SSC/NEET, Stempel, Unterschrift), USA (Pass & DV Green Card), UK, Schengen, Kanada, VAE, Indonesien, Vietnam, Hongkong, Türkei, Pakistan, Bangladesch, Philippinen, Nigeria, Südafrika und weitere",
+        "Benutzerdefinierte Maße in mm, cm, Zoll oder Pixeln mit Schnell-DPI (72, 150, 300, 600) und eigenem KB-Limit",
+        "Interaktiver Zuschnittrahmen mit gesperrtem Seitenverhältnis, ovaler Gesichtshilfe, horizontaler Spiegelung, 90°-Drehung und Unschärfewarnung",
+        "Integrierter Generator für 4×6-Zoll-Mehrfachdruckbögen zusätzlich zum digitalen Einzelbild-Download",
+        "Automatische JPEG-Komprimierungsschleife zur Einhaltung strenger Portal-Dateigrößenlimits",
+        "Bettet exakte DPI-Metadaten (JFIF & pHYs) in exportierte JPG- und PNG-Dateien ein"
+      ],
+      "howTo": [
+        "Laden Sie ein Porträtfoto hoch (JPG, PNG, WebP oder browserunterstütztes HEIC).",
+        "Suchen oder wählen Sie Ihre Länder-/Dokumentvorgabe oder stellen Sie eigene Maße ein.",
+        "Richten Sie das Motiv mit Zoom, Drehung oder Spiegelung an der ovalen Schablone aus.",
+        "Klicken Sie auf Weiter und laden Sie das digitale Einzelbild oder den 4×6-Druckbogen herunter."
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "Werden meine Passfotos auf einen Server hochgeladen?",
+          "answer": "Nein. Jeder Schritt – Laden, Zuschneiden, Skalieren, 4×6-Bogenaufbau, DPI-Einbettung und Komprimierung – läuft lokal in Ihrem Browser. Ihre Fotos verlassen niemals Ihr Gerät."
+        },
+        {
+          "id": "presets",
+          "question": "Welche Pass-, Visum- und Antragsgrößen sind enthalten?",
+          "answer": "34 integrierte Vorgaben umfassen Indien (Reisepass 35×35 mm, OCI 2×2 Zoll, PAN 25×35 mm, UPSC/SSC/NEET 35×45 mm, Stempel 20×25 mm, Unterschrift 50×20 mm), USA (Pass 2×2 Zoll & DV Green Card 600×600 px), UK, Schengen, Kanada, VAE, Singapur, Malaysia, Indonesien, Vietnam/Thailand, Philippinen, Hongkong, China, Japan, Deutschland, Frankreich, Irland, Südkorea, Saudi-Arabien, Türkei, Pakistan, Bangladesch, Neuseeland, Brasilien, Nigeria, Südafrika, Standard-ID sowie Eigene Größe."
+        },
+        {
+          "id": "filesize",
+          "question": "Wie funktioniert das maximale Dateigrößenlimit?",
+          "answer": "Beim JPG-Export passt das Tool automatisch die JPEG-Qualität an, um unter dem gewünschten KB-Limit zu bleiben und möglichst viele Details zu bewahren."
+        },
+        {
+          "id": "dpi",
+          "question": "Werden 300-DPI-Metadaten in die Datei geschrieben?",
+          "answer": "Ja. Exportierte JPG-Dateien enthalten JFIF-DPI-Header und PNG-Dateien enthalten einen pHYs-Auflösungsblock passend zur gewählten DPI."
+        }
+      ]
+    },
+    "pdf-merge": {
+      "name": "PDF zusammenfügen",
+      "shortDescription": "Fügen Sie bis zu 20 PDF-Dateien in der gewünschten Reihenfolge zusammen.",
+      "hubDescription": "Fügen Sie bis zu 20 PDF-Dateien in der gewünschten Reihenfolge zusammen.",
+      "description": "Bis zu 20 PDF-Dateien lokal im Browser beliebig zusammenfügen.",
+      "features": [],
+      "howTo": [],
+      "faqs": []
+    },
+    "photo-metadata": {
+      "name": "Foto-Metadaten-Betrachter & Entferner",
+      "shortDescription": "Sehen Sie versteckte Kamera-, Datums- und GPS-Standortdaten in Fotos ein und entfernen Sie diese verlustfrei in Ihrem Browser.",
+      "hubDescription": "Versteckte EXIF- und GPS-Metadaten in Fotos anzeigen und lokal entfernen.",
+      "description": "Prüfen Sie Kamera-, Belichtungs-, Datums-, Software- und GPS-Standortdaten in JPEG-, PNG-, APNG-, WebP-, GIF-, BMP-, SVG-, TIFF-, AVIF-, HEIC-, JXL-, ICO- und Camera-RAW-Fotos im Browser und entfernen Sie Metadaten verlustfrei.",
+      "about": "Mit dem Foto-Metadaten-Betrachter & Entferner prüfen Sie verborgene EXIF-, XMP-, IPTC- und Kommentardaten in JPEG, PNG, APNG, WebP, GIF, BMP, SVG, TIFF, AVIF, HEIC, JPEG XL, ICO und Camera RAW und entfernen sie sauber ohne Neukodierung Ihrer Pixel.\n\nAlles läuft zu 100 % lokal in Ihrem Browser. Ihre Originaldateien werden weder hochgeladen noch verändert, und bereinigte Downloads werden automatisch nachgeprüft.",
+      "features": [
+        "Drag-and-Drop und Mehrfach-Upload für JPEG, PNG, APNG, WebP, GIF, BMP, SVG, TIFF, AVIF, HEIC, JXL, ICO und Camera RAW (DNG, CR2, CR3, NEF, ARW, RAF, ORF, RW2, PEF, SRW) bis 100 MB je Datei",
+        "Verständliche Gruppierung der Metadaten: Kamera & Gerät, Belichtung, Datum & Zeit, Bildinfo, Standort, Software und Sonstiges",
+        "Automatische GPS-Standorterkennung mit Breiten-/Längengrad, Höhe, Warnhinweis und OpenStreetMap-Link",
+        "Durchsuchbare technische Tag-Tabelle zur Prüfung roher EXIF-, XMP-, IPTC- und Chunk-Details",
+        "Verlustfreies Entfernen von Metadatensegmenten ohne Neukodierung der Bildpixel (sowie optional sauberer JPEG-Vorschauexport für RAW)",
+        "Wählen zwischen \"Alle Metadaten entfernen\" oder \"Nur Standort entfernen\"",
+        "Option zum Beibehalten von ICC-Farbprofil und Ausrichtung",
+        "Automatische Nachprüfung nach der Bereinigung vor Einzel- oder ZIP-Download"
+      ],
+      "howTo": [
+        "Ziehen Sie Fotos hinein (JPEG, PNG, WebP, GIF, SVG, TIFF, AVIF, HEIC, RAW usw.) oder klicken Sie auf Dateien wählen.",
+        "Prüfen Sie die verständliche Zusammenfassung, Standortwarnungen oder die durchsuchbare Alle-Tags-Tabelle.",
+        "Wählen Sie \"Alle Metadaten entfernen\" oder \"Nur Standort entfernen\" sowie Farbprofil- und Ausrichtungsoptionen.",
+        "Klicken Sie auf Metadaten entfernen, um Ihr bereinigtes Foto oder ZIP-Archiv zu prüfen und herunterzuladen."
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "Werden meine Fotos auf einen Server hochgeladen?",
+          "answer": "Nein. Sämtliche Metadatenprüfung, Segmententfernung, Verifizierung und ZIP-Packung erfolgt zu 100 % lokal im Browser. Nichts verlässt Ihr Gerät."
+        },
+        {
+          "id": "lossless",
+          "question": "Verringert das Entfernen der Metadaten die Bildqualität?",
+          "answer": "Nein. Standardmäßig werden Metadaten-Segmente, Chunks, Boxes und Tags direkt auf Binärebene entfernt, ohne Bildpixel neu zu dekodieren oder zu komprimieren."
+        },
+        {
+          "id": "verification",
+          "question": "Woher weiß ich, dass die Metadaten wirklich weg sind?",
+          "answer": "Nach dem Bereinigen jeder Datei liest das Tool die Ausgabedatei automatisch von Grund auf neu ein, um zu bestätigen, dass keine EXIF-, XMP-, IPTC- oder GPS-Tags verbleiben."
+        },
+        {
+          "id": "formats",
+          "question": "Welche Bildformate und Dateigrößen werden unterstützt?",
+          "answer": "Unterstützt werden JPEG, PNG, APNG, WebP, GIF, BMP, SVG, TIFF, AVIF, HEIC/HEIF, JPEG XL (JXL), ICO/CUR sowie Camera RAW (DNG, CR2, CR3, NEF, ARW, RAF, ORF, RW2, PEF, SRW) bis zu 100 MB pro Datei."
+        }
+      ]
+    },
+    "pdf-split": {
+      "name": "PDF teilen",
+      "shortDescription": "Seitenbereiche extrahieren, alle N Seiten teilen oder jede Seite einzeln speichern.",
+      "hubDescription": "Seitenbereiche extrahieren oder einzelne PDF-Seiten sauber speichern.",
+      "description": "Seitenbereiche extrahieren, alle N Seiten teilen oder jede Seite einzeln direkt in Ihrem Browser speichern.",
+      "features": [],
+      "howTo": [],
+      "faqs": []
+    },
+    "audio-trimmer": {
+      "name": "Audio-Trimmer",
+      "shortDescription": "Schneiden Sie Audioclips auf einer interaktiven Wellenform zu und exportieren Sie lokal in Ihrem Browser.",
+      "hubDescription": "Audioclips auf einer interaktiven Wellenform lokal zuschneiden und exportieren.",
+      "description": "Schneiden Sie MP3-, WAV-, OGG-(Vorbis)-, M4A-, AAC-, FLAC-, AIFF- und Opus-Audiodateien direkt im Browser mit interaktiven Wellenform-Reglern ohne Server-Upload zu.",
+      "about": "Mit Audio-Trimmer laden Sie eine Audiospur hoch, betrachten ihre Wellenform, verschieben Start- und Endmarkierungen millimetergenau auf die Millisekunde, hören die Auswahl probe und exportieren sauber.\n\nDekodierung, Zuschnitt und Kodierung laufen zu 100 % lokal über FFmpeg WebAssembly, sodass Ihre Audiodaten Ihr Gerät nie verlassen.",
+      "features": [
+        "Drag-and-Drop und Dateiauswahl für MP3, WAV, OGG, M4A, AAC, FLAC, AIFF und Opus bis 100 MB",
+        "Interaktive Wellenform-Darstellung mit wavesurfer.js",
+        "Verschiebbare Start- und End-Schnittregler synchronisiert mit mm:ss.ms-Zeitfeldern",
+        "Vorschauwiedergabe des markierten Bereichs mit automatischem Stopp am Endpunkt",
+        "100 % clientseitige Verarbeitung über ffmpeg.wasm ohne Server-Uploads"
+      ],
+      "howTo": [
+        "Wählen Sie auf der Startseite Clip zuschneiden.",
+        "Ziehen Sie eine Audiodatei hinein oder wählen Sie eine vom Gerät.",
+        "Ziehen Sie Start- und Endregler auf der Wellenform oder geben Sie exakte mm:ss.ms-Zeiten ein.",
+        "Klicken Sie auf Zuschneiden & Exportieren und laden Sie den Clip (<original>_trimmed.<ext>) herunter."
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "Wird mein Audio auf einen Server hochgeladen?",
+          "answer": "Nein. Zuschnitt und Kodierung laufen direkt in Ihrem Browser mittels FFmpeg WebAssembly."
+        },
+        {
+          "id": "formats",
+          "question": "Welche Ein- und Ausgabeformate werden unterstützt?",
+          "answer": "MP3, WAV, OGG (Vorbis), M4A, AAC, FLAC, AIFF und Opus bis 100 MB."
+        }
+      ]
+    },
+    "pdf-compress": {
+      "name": "PDF komprimieren",
+      "shortDescription": "Wählen Sie eine Komprimierungsstufe und vergleichen Sie die Dateigröße vorher und nachher.",
+      "hubDescription": "PDF-Dateigröße sauber reduzieren mit Vorher-Nachher-Vergleich.",
+      "description": "Wählen Sie eine Komprimierungsstufe und prüfen Sie die Dateigröße vor und nach der Optimierung direkt im Browser.",
+      "features": [],
+      "howTo": [],
+      "faqs": []
+    },
+    "audio-converter": {
+      "name": "Audio-Konverter",
+      "shortDescription": "Konvertieren Sie Audio zwischen MP3, OGG (Vorbis), Opus, M4A, WAV, FLAC und AIFF vertraulich im Browser.",
+      "hubDescription": "Audio zwischen MP3, OGG, Opus, M4A, WAV, FLAC und AIFF konvertieren.",
+      "description": "Konvertieren Sie MP3-, WAV-, OGG-(Vorbis)-, Opus-, M4A-, AAC-, FLAC- und AIFF-Audiodateien direkt in Ihrem Browser ohne Server-Uploads.",
+      "about": "Der Audio-Konverter wandelt Audiodateien direkt im Browser zwischen beliebten verlustbehafteten und verlustfreien Formaten um.\n\nWählen Sie 128, 192 oder 320 kbps Bitrate für MP3, OGG (Vorbis), Opus und M4A (AAC) oder konfigurieren Sie 16-Bit/24-Bit-Tiefe und 44,1/48 kHz Abtastrate für WAV, FLAC, AIFF und M4A (ALAC). Alle Berechnungen laufen lokal über FFmpeg WebAssembly.",
+      "features": [
+        "Drag-and-Drop und Dateiauswahl für MP3, WAV, OGG, M4A, AAC, FLAC, AIFF und Opus bis 100 MB",
+        "Verlustbehafteter Export nach MP3, OGG (Vorbis), Opus und M4A (AAC) mit 128 / 192 / 320 kbps",
+        "Verlustfreier Export nach WAV, FLAC, AIFF und M4A (ALAC) mit 16/24-Bit und 44,1/48 kHz",
+        "100 % clientseitige Verarbeitung über ffmpeg.wasm ohne Server-Uploads"
+      ],
+      "howTo": [
+        "Wählen Sie auf der Startseite Audio aus.",
+        "Laden Sie eine Audiodatei hoch (bis zu 100 MB).",
+        "Wählen Sie Zielformat und Qualitätseinstellungen und klicken Sie dann auf Konvertieren.",
+        "Laden Sie Ihre konvertierte Datei (<original>_converted.<ext>) herunter."
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "Wird mein Audio auf einen Server hochgeladen?",
+          "answer": "Nein. Die Audiokonvertierung läuft zu 100 % lokal in Ihrem Browser über FFmpeg WebAssembly."
+        },
+        {
+          "id": "formats",
+          "question": "Welche Ausgabeformate werden unterstützt?",
+          "answer": "MP3, OGG (Vorbis), Opus, M4A (AAC), WAV, FLAC, AIFF und M4A (ALAC)."
+        }
+      ]
+    },
+    "color-studio/color-picker": {
+      "name": "Farbauswahl",
+      "shortDescription": "Wählen Sie eine Farbe und passen Sie Helligkeit sowie Transparenz an.",
+      "hubDescription": "Wählen Sie eine Farbe und passen Sie Helligkeit sowie Transparenz an."
+    },
+    "color-studio/image-extractor": {
+      "name": "Bild-Farbextraktor",
+      "shortDescription": "Laden Sie ein Bild hoch, um seine Hauptfarben zu extrahieren.",
+      "hubDescription": "Laden Sie ein Bild hoch, um seine Hauptfarben zu extrahieren."
+    },
+    "color-studio/gradient-generator": {
+      "name": "Verlaufsgenerator",
+      "shortDescription": "Erstellen Sie lineare, radiale und konische CSS-Verläufe.",
+      "hubDescription": "Erstellen Sie lineare, radiale und konische CSS-Verläufe."
+    },
+    "color-studio/contrast-checker": {
+      "name": "Kontrastprüfer",
+      "shortDescription": "Prüfen Sie Farbkontraste und bewerten Sie die WCAG-Barrierefreiheit.",
+      "hubDescription": "Prüfen Sie Farbkontraste und bewerten Sie die WCAG-Barrierefreiheit."
+    },
+    "color-studio/palette-generator": {
+      "name": "Palettengenerator",
+      "shortDescription": "Erzeugen Sie Farbpaletten mithilfe harmonischer Regeln des Farbkreises.",
+      "hubDescription": "Erzeugen Sie Farbpaletten mithilfe harmonischer Regeln des Farbkreises."
+    },
+    "color-studio/vision-simulator": {
+      "name": "Farbsehsimulator",
+      "shortDescription": "Simulieren Sie Farbsehschwächen auf Bildern und Paletten.",
+      "hubDescription": "Simulieren Sie Farbsehschwächen auf Bildern und Paletten."
+    },
+    "device-studio/webcam": {
+      "name": "Webcam-Test",
+      "shortDescription": "Prüfen Sie Kamerabild, Auflösung und Beleuchtung.",
+      "hubDescription": "Prüfen Sie Kamerabild, Auflösung und Beleuchtung."
+    },
+    "device-studio/microphone": {
+      "name": "Mikrofon-Test",
+      "shortDescription": "Testen Sie Mikrofon-Eingangspegel und Klangklarheit.",
+      "hubDescription": "Testen Sie Mikrofon-Eingangspegel und Klangklarheit."
+    },
+    "device-studio/speaker": {
+      "name": "Lautsprecher & Audio",
+      "shortDescription": "Prüfen Sie linken und rechten Stereokanal sowie Lautstärke.",
+      "hubDescription": "Prüfen Sie linken und rechten Stereokanal sowie Lautstärke."
+    },
+    "device-studio/speed": {
+      "name": "Internetgeschwindigkeit",
+      "shortDescription": "Messen Sie Download-Geschwindigkeit, Upload-Geschwindigkeit und Ping.",
+      "hubDescription": "Messen Sie Download-Geschwindigkeit, Upload-Geschwindigkeit und Ping."
+    },
+    "device-studio/ip": {
+      "name": "Öffentliche IP-Abfrage",
+      "shortDescription": "Ermitteln Sie Ihre öffentliche IP-Adresse, Ihren Anbieter und Standort.",
+      "hubDescription": "Ermitteln Sie Ihre öffentliche IP-Adresse, Ihren Anbieter und Standort."
+    },
+    "device-studio/screen": {
+      "name": "Bildschirmfreigabe",
+      "shortDescription": "Testen Sie die Freigabe Ihres Bildschirms, Fensters oder Browser-Tabs.",
+      "hubDescription": "Testen Sie die Freigabe Ihres Bildschirms, Fensters oder Browser-Tabs."
+    },
+    "url-shortener/links": {
+      "name": "Meine Links",
+      "shortDescription": "Ihre gekürzten URLs ansehen und verwalten.",
+      "hubDescription": "Ihre gekürzten URLs ansehen und verwalten."
+    }
+  },
+  "suggestions": {
+    "heading": "Vorgeschlagener nächster Schritt",
+    "regionAria": "Vorgeschlagene nächste Schritte",
+    "hideAction": "Vorschläge ausblenden",
+    "dismissAria": "Vorschlag {{name}} schließen",
+    "whyThis": "Warum das?",
+    "notUseful": "Nicht hilfreich",
+    "dontSuggestAgain": "Nicht mehr vorschlagen",
+    "debugTitle": "Score-Aufschlüsselung (Dev)",
+    "interests": {
+      "documents": "Dokumente",
+      "images": "Bilder",
+      "audio": "Audio",
+      "links": "Links & Teilen",
+      "data": "Daten & Formate"
+    },
+    "reasons": {
+      "largePdfCompressWithSize": "Datei ist {{sizeMb}} MB groß. Komprimieren?",
+      "largePdfCompress": "Datei ist groß. PDF komprimieren?",
+      "manyPagesSplit": "{{pages}} Seiten. Seiten extrahieren?",
+      "compressPdf": "PDF-Größe zum Teilen reduzieren?",
+      "splitPdf": "Bestimmte Seiten extrahieren?",
+      "largeImageCompressWithSize": "Bild ist {{sizeMb}} MB groß. Komprimieren?",
+      "largeImageCompress": "Bild ist noch groß. Komprimieren?",
+      "compressImage": "Dateigröße optimieren?",
+      "stripMetadata": "EXIF- & GPS-Daten entfernen?",
+      "sendToClipboard": "Mit Code geräteübergreifend senden",
+      "makeQr": "In scanbaren QR-Code umwandeln",
+      "shortenLink": "Kurzen teilbaren Link erstellen",
+      "audioTrim": "Anfang oder Ende zuschneiden?",
+      "audioConvert": "In ein anderes Audioformat konvertieren?",
+      "shareOutput": "Über Online-Zwischenablage teilen",
+      "compatibleNextStep": "Kompatibles nächstes Tool öffnen"
+    },
+    "why": {
+      "contextMatch": "Empfohlen, da dieses Tool Ihre Ausgabe akzeptiert und zum Dateikontext passt.",
+      "coldStartCapability": "Empfohlen, da dieses Tool Ihre erzeugte Ausgabe akzeptiert.",
+      "contextSignal": "Basierend auf Dateigröße oder Struktur und kompatiblem Eingabetyp.",
+      "frequentPair": "Vorgeschlagen, da Sie dieses Tool oft nach diesem Schritt nutzen.",
+      "matchesInterests": "Vorgeschlagen, da es Ihre Ausgabe akzeptiert und zu Ihren Interessen passt.",
+      "recentUsage": "Vorgeschlagen, da es Ihre Ausgabe akzeptiert und kürzlich genutzt wurde.",
+      "capabilityMatch": "Vorgeschlagen, da es den erzeugten Ausgabetyp akzeptiert."
+    }
+  }
+}

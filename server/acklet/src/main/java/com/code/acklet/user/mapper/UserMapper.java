@@ -15,5 +15,7 @@ public interface UserMapper {
     @Mapping(target = "notificationSettings", source = "profile.notificationSettings")
     @Mapping(target = "role", expression = "java(user.getRole().name())")
     @Mapping(target = "status", expression = "java(user.getStatus().name())")
+    @Mapping(target = "provider", source = "provider")
+    @Mapping(target = "createdAt", source = "createdAt")
     UserProfileResponse toProfileResponse(User user);
 }

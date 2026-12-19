@@ -11,7 +11,7 @@ describe('Image Compressor Home Screen Source Row v2 (Hover Below Button)', () =
           label: 'Google Drive',
           ariaLabel: 'Add from Google Drive',
           tooltip: 'Google Drive',
-          icon: 'hard-drive',
+          icon: 'google-drive',
           get isConfigured(): boolean {
             return Boolean(COMPRESSOR_CONFIG.cloudSources?.googleDrive?.apiKey && COMPRESSOR_CONFIG.cloudSources?.googleDrive?.clientId);
           }
@@ -21,7 +21,7 @@ describe('Image Compressor Home Screen Source Row v2 (Hover Below Button)', () =
           label: 'Dropbox',
           ariaLabel: 'Add from Dropbox',
           tooltip: 'Dropbox',
-          icon: 'folder-up',
+          icon: 'dropbox',
           get isConfigured(): boolean {
             return Boolean(COMPRESSOR_CONFIG.cloudSources?.dropbox?.appKey);
           }
@@ -38,11 +38,11 @@ describe('Image Compressor Home Screen Source Row v2 (Hover Below Button)', () =
 
       expect(mockSources.length).toBe(3);
       expect(mockSources[0].id).toBe('drive');
-      expect(mockSources[0].icon).toBe('hard-drive');
+      expect(mockSources[0].icon).toBe('google-drive');
       expect(mockSources[0].label).toBe('Google Drive');
 
       expect(mockSources[1].id).toBe('dropbox');
-      expect(mockSources[1].icon).toBe('folder-up');
+      expect(mockSources[1].icon).toBe('dropbox');
       expect(mockSources[1].label).toBe('Dropbox');
 
       expect(mockSources[2].id).toBe('clipboard');
