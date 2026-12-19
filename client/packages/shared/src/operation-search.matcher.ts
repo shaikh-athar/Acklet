@@ -47,7 +47,6 @@ export type OperationSearchDecision =
 export interface MatchOperationOptions {
   operations?: readonly OperationConfig[];
   tools?: readonly ToolRouteConfig[];
-  includeAirvault?: boolean;
   urlConfig?: SubdomainConfig;
   maxDisambiguate?: number;
 }
@@ -230,11 +229,10 @@ export function matchOperationSearch(
     return { outcome: 'none', matches: [], query: rawQuery };
   }
 
-  const includeAirvault = options.includeAirvault ?? false;
   const operations = options.operations
     ? [...options.operations]
-    : getReadyOperations(includeAirvault);
-  const tools = options.tools ?? getActiveToolsConfig(includeAirvault);
+    : getReadyOperations();
+  const tools = options.tools ?? getActiveToolsConfig();
   const maxDisambiguate = Math.min(Math.max(options.maxDisambiguate ?? 5, 1), 5);
 
   const queryTokens = tokenizeNormalized(normQuery);
@@ -260,7 +258,7 @@ export function matchOperationSearch(
     return {
       outcome: 'tool',
       tool: toolMatch.tool,
-      url: getToolUrl(toolMatch.tool.slug, options.urlConfig, includeAirvault),
+      url: getToolUrl(toolMatch.tool.slug, options.urlConfig),
       matches: scored.slice(0, maxDisambiguate),
       query: rawQuery,
     };
@@ -311,7 +309,7 @@ export function matchOperationSearch(
     return {
       outcome: 'tool',
       tool: toolMatch.tool,
-      url: getToolUrl(toolMatch.tool.slug, options.urlConfig, includeAirvault),
+      url: getToolUrl(toolMatch.tool.slug, options.urlConfig),
       matches: scored.slice(0, maxDisambiguate),
       query: rawQuery,
     };

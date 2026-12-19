@@ -1,8 +1,15 @@
-import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, ChangeDetectionStrategy, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Router, RouterOutlet } from '@angular/router';
+import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { Title } from '@angular/platform-browser';
-import { ToolLayoutComponent, ToolShellConfig } from '@acklet/tool-shell';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { filter } from 'rxjs';
+import {
+  FeedbackContextService,
+  FileTransferService,
+  ToolLayoutComponent,
+  ToolShellConfig,
+} from '@acklet/tool-shell';
 import { TOOL_REGISTRY, ToolRegistryItem } from '@acklet/tool-registry';
 import { TranslateStateService } from '../services/translate-state.service';
 
@@ -31,10 +38,12 @@ import { TranslateStateService } from '../services/translate-state.service';
     }
   `],
 })
-export class AppComponent {
+export class AppComponent implements OnInit {
   private readonly titleService = inject(Title);
   private readonly router = inject(Router);
   private readonly state = inject(TranslateStateService);
+  private readonly fileTransfer = inject(FileTransferService, { optional: true });
+  private readonly feedbackCtx = inject(FeedbackContextService, { optional: true });
 
   readonly manifest: ToolRegistryItem = TOOL_REGISTRY['translate-files'];
   readonly shellConfig: ToolShellConfig = {
@@ -44,6 +53,29 @@ export class AppComponent {
 
   constructor() {
     this.titleService.setTitle('Translate Files — Acklet');
+    this.router.events
+      .pipe(
+        filter((e): e is NavigationEnd => e instanceof NavigationEnd),
+        takeUntilDestroyed()
+      )
+      .subscribe((e) => {
+        this.feedbackCtx?.syncFromRoute(this.manifest, e.urlAfterRedirects || e.url);
+        if (typeof document !== 'undefined') {
+          setTimeout(() => {
+            const heading = document.querySelector<HTMLElement>(
+              '.tf-shell-stage h1[tabindex="-1"], #main-content h1'
+            );
+            heading?.focus({ preventScroll: true });
+          }, 0);
+        }
+      });
+  }
+
+  ngOnInit(): void {
+    const transferred = this.fileTransfer?.consumePendingFiles() ?? [];
+    if (transferred.length > 0) {
+      void this.handleShellDrop(transferred);
+    }
   }
 
   onShellFilesDropped(files: File[]): void {

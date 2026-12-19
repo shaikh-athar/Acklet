@@ -163,7 +163,9 @@
       "env_safari": "Safari (Mac / iPhone)",
       "env_firefox": "Firefox",
       "env_mobileAndroid": "Android-webbläsare",
-      "env_other": "Annan webbläsare / enhet"
+      "env_other": "Annan webbläsare / enhet",
+      "signInRequired": "Please sign in with Google to submit feedback.",
+      "signInCta": "Sign in with Google"
     },
     "topbar": {
       "hubLabel": "Acklet verktygshubb",
@@ -2439,6 +2441,36 @@
       "name": "Mina länkar",
       "shortDescription": "Visa och hantera dina förkortade URL:er.",
       "hubDescription": "Visa och hantera dina förkortade URL:er."
+    },
+    "translate-files": {
+      "name": "Translate Files",
+      "shortDescription": "Translate PDF, DOCX, PPTX, Markdown, subtitles, and structured files with layout and glossary preservation.",
+      "hubDescription": "Translate PDF, DOCX, PPTX, and docs cleanly with glossary and layout preservation.",
+      "description": "Upload documents up to 25 MB (500 pages max), auto-detect source languages per segment, translate with whole-document context, preview side-by-side, and download or save to cloud storage.",
+      "about": "Translate Files translates multi-format documents while keeping layouts, tables, code blocks, timestamps, and locked glossary terms intact.",
+      "features": [
+        "Translate PDF, DOCX, PPTX, XLSX, MD, TXT, RTF, ODT, HTML, EPUB, SRT, VTT, and CSV",
+        "In-place DOCX, PPTX, XLSX, and PDF text replacement preserving original structure",
+        "Automatic source language detection per document and mixed-language segment",
+        "Glossary term locking, tone presets, and bilingual preview"
+      ],
+      "howTo": [
+        "Select, drop, paste (Ctrl+V), or import a file from Google Drive, OneDrive, or Dropbox.",
+        "Verify the auto-detected source language, choose your target language, and pick Mode A or Mode B.",
+        "Review the side-by-side preview, download locally, or save to cloud storage."
+      ],
+      "faqs": [
+        {
+          "id": "formats",
+          "question": "Which formats are supported?",
+          "answer": "PDF, DOCX, PPTX, XLSX, MD, TXT, RTF, ODT, HTML, EPUB, SRT, VTT, and CSV up to 25 MB or 500 PDF pages."
+        },
+        {
+          "id": "privacy",
+          "question": "How long are uploaded files kept?",
+          "answer": "Files stay strictly within the job retention window and are automatically deleted; document text is never logged."
+        }
+      ]
     }
   },
   "suggestions": {
@@ -2484,5 +2516,42 @@
       "recentUsage": "Suggested because it accepts your output and you used it recently.",
       "capabilityMatch": "Suggested because it accepts the output type you just generated."
     }
+  },
+  "translateFiles": {
+    "subtext": "Supports PDF, DOCX, PPTX, XLSX, MD, TXT, RTF, ODT, HTML, EPUB, SRT, VTT & CSV.",
+    "selectFiles": "Select Files",
+    "selectFilesAria": "Select files to translate",
+    "popularLabel": "POPULAR TRANSLATIONS",
+    "popularAria": "Popular target languages",
+    "backAria": "Back to Translate Files",
+    "replace": "Replace",
+    "sourceLabel": "From (Source Language)",
+    "targetLabel": "Translate to",
+    "selectTarget": "Select target language...",
+    "outputMode": "Output Mode",
+    "modeATitle": "Mode A · Text-Only",
+    "modeADesc": "Export clean translated text as TXT or MD",
+    "modeBTitle": "Mode B · Keep Layout",
+    "modeBPdfDesc": "Replaces PDF text inside original boxes",
+    "exportFormat": "Export format:",
+    "advancedOptions": "Advanced options",
+    "tone": "Tone",
+    "preparingCta": "Preparing translation...",
+    "chooseTargetCta": "Choose target language",
+    "chooseModeCta": "Choose output mode",
+    "translateCta": "Translate to {{language}}",
+    "download": "Download",
+    "downloadZip": "Download ZIP",
+    "saveToDrive": "Save to Google Drive",
+    "saveToDropbox": "Save to Dropbox",
+    "translateAnother": "Translate Another",
+    "sideBySidePreview": "Side-by-Side Preview",
+    "compare": "Compare",
+    "viewText": "Text",
+    "viewPages": "Pages",
+    "cloudAuthRequired": "Please sign in with Google to export translated files to cloud storage.",
+    "signInGoogle": "Sign in with Google",
+    "emptyState": "No active translation job.",
+    "startTranslating": "Start translating"
   }
 }

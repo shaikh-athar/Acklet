@@ -242,29 +242,26 @@ export const TOOLS_CONFIG: readonly ToolRouteConfig[] = [
     status: 'live',
     aliases: [],
   },
+  {
+    id: 'translate-files',
+    slug: 'translate-files',
+    route: '/translate-files',
+    title: 'Translate Files',
+    category: 'Documents',
+    status: 'live',
+    aliases: ['file-translator'],
+  },
 ];
 
-/** Soft-disabled legacy tool config (excluded unless AIRVAULT_ENABLED is true). */
-export const AIRVAULT_TOOL_CONFIG: ToolRouteConfig = {
-  id: 'airvault',
-  slug: 'airvault',
-  route: '/airvault',
-  title: 'AirVault',
-  category: 'Productivity',
-  status: 'hidden',
-  aliases: ['air-vault'],
-};
-
-export function getActiveToolsConfig(includeAirvault = false): readonly ToolRouteConfig[] {
-  return includeAirvault ? [...TOOLS_CONFIG, AIRVAULT_TOOL_CONFIG] : TOOLS_CONFIG;
+export function getActiveToolsConfig(): readonly ToolRouteConfig[] {
+  return TOOLS_CONFIG;
 }
 
-export function resolveToolConfig(slugOrAlias: string, includeAirvault = false): ToolRouteConfig | undefined {
+export function resolveToolConfig(slugOrAlias: string): ToolRouteConfig | undefined {
   const normalized = slugOrAlias.toLowerCase().trim().replace(/^\/+|\/+$/g, '');
   if (!normalized) return undefined;
 
-  const list = getActiveToolsConfig(includeAirvault);
-  for (const tool of list) {
+  for (const tool of TOOLS_CONFIG) {
     if (
       tool.slug === normalized ||
       tool.id === normalized ||
@@ -276,13 +273,13 @@ export function resolveToolConfig(slugOrAlias: string, includeAirvault = false):
   return undefined;
 }
 
-export function getCanonicalToolSlug(slugOrAlias: string, includeAirvault = false): string | undefined {
-  return resolveToolConfig(slugOrAlias, includeAirvault)?.slug;
+export function getCanonicalToolSlug(slugOrAlias: string): string | undefined {
+  return resolveToolConfig(slugOrAlias)?.slug;
 }
 
-export function getAllToolRoutes(includeSubTools = true, includeAirvault = false): string[] {
+export function getAllToolRoutes(includeSubTools = true): string[] {
   const routes: string[] = [];
-  for (const tool of getActiveToolsConfig(includeAirvault)) {
+  for (const tool of TOOLS_CONFIG) {
     routes.push(tool.route);
     if (includeSubTools && tool.subTools) {
       for (const sub of tool.subTools) {

@@ -1,14 +1,12 @@
 import { bootstrapApplication } from '@angular/platform-browser';
 import {
   isToolsHubHostname,
-  resolveToolSlugFromPath,
   resolveToolConfig,
   buildLegacySubdomainRedirectUrl,
   isUnknownToolSubdomain,
   resolveOperationRouteFromPath,
   applyOperationSeoTags,
 } from '@acklet/shared';
-import { environment } from './environments/environment';
 
 // Clear any stale static-data cache so all data is fetched live from the server
 try {
@@ -24,7 +22,6 @@ const search = typeof window !== 'undefined' ? window.location.search : '';
 const hash = typeof window !== 'undefined' ? window.location.hash : '';
 const urlParams = typeof window !== 'undefined' ? new URLSearchParams(search) : null;
 const queryTool = urlParams?.get('tool')?.toLowerCase() ?? null;
-const airvaultEnabled = environment.features?.airvaultEnabled ?? false;
 
 function bootstrapNotFound(): void {
   import('./app/pages/not-found/not-found')
@@ -249,13 +246,6 @@ function bootstrapToolBySlug(slug: string): void {
         })
       )
       .catch((err) => console.error('[Translate Files Bootstrap Error]', err));
-  } else if (slug === 'airvault' && airvaultEnabled) {
-    Promise.all([
-      import('./app/app.config'),
-      import('./app/app')
-    ])
-      .then(([{ appConfig }, { App }]) => bootstrapApplication(App, appConfig))
-      .catch((err) => console.error('[AirVault Bootstrap Error]', err));
   } else {
     bootstrapNotFound();
   }
@@ -263,20 +253,20 @@ function bootstrapToolBySlug(slug: string): void {
 
 // 1. Legacy subdomain fallback redirect (when proxy/edge 301 is bypassed in local dev)
 const legacyRedirect = typeof window !== 'undefined'
-  ? buildLegacySubdomainRedirectUrl(hostname, pathname, search, hash, undefined, airvaultEnabled)
+  ? buildLegacySubdomainRedirectUrl(hostname, pathname, search, hash)
   : null;
 
 if (legacyRedirect && typeof window !== 'undefined') {
   window.location.replace(legacyRedirect);
-} else if (typeof window !== 'undefined' && isUnknownToolSubdomain(hostname, airvaultEnabled)) {
+} else if (typeof window !== 'undefined' && isUnknownToolSubdomain(hostname)) {
   // 2. Unknown subdomains render 404 (never redirect to home)
   bootstrapNotFound();
 } else if (isToolsHubHostname(hostname)) {
   // 3. Single path-based Tools Host (tools.acklet.com / tools.localhost:4200)
-  const routeResolution = resolveOperationRouteFromPath(pathname, airvaultEnabled);
+  const routeResolution = resolveOperationRouteFromPath(pathname);
 
-  if (routeResolution.kind === 'hub' && queryTool && resolveToolConfig(queryTool, airvaultEnabled)) {
-    bootstrapToolBySlug(resolveToolConfig(queryTool, airvaultEnabled)!.slug);
+  if (routeResolution.kind === 'hub' && queryTool && resolveToolConfig(queryTool)) {
+    bootstrapToolBySlug(resolveToolConfig(queryTool)!.slug);
   } else if (routeResolution.kind === 'hub') {
     import('../apps/tools-hub/src/app/app.component')
       .then(({ AppComponent }) => bootstrapApplication(AppComponent))
@@ -313,8 +303,8 @@ if (legacyRedirect && typeof window !== 'undefined') {
   import('../apps/tools-hub/src/app/app.component')
     .then(({ AppComponent }) => bootstrapApplication(AppComponent))
     .catch((err) => console.error('[ToolsHub Bootstrap Error]', err));
-} else if (queryTool && resolveToolConfig(queryTool, airvaultEnabled)) {
-  const slug = resolveToolConfig(queryTool, airvaultEnabled)!.slug;
+} else if (queryTool && resolveToolConfig(queryTool)) {
+  const slug = resolveToolConfig(queryTool)!.slug;
   bootstrapToolBySlug(slug);
 } else {
   // 4. Acklet Portal (acklet.com / localhost:4200)

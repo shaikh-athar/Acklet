@@ -58,19 +58,6 @@ export interface StoreItem {
 const API_BASE = environment.apiBaseUrl;
 
 export const DEFAULT_WORKSPACE_TOOLS: WorkspaceTool[] = [
-  ...(DEFAULT_FEATURE_FLAGS.airvaultEnabled && environment.features.airvaultEnabled
-    ? [{
-        id: 'airvault',
-        name: 'AirVault',
-        description: 'Real-time, zero-knowledge cross-device clipboard and content sync.',
-        lang: 'TypeScript',
-        langColor: '#00D2B4',
-        status: 'Published' as const,
-        downloads: 15000,
-        stars: 342,
-        lastUpdated: 'Just now'
-      }]
-    : []),
   {
     id: 'datalens',
     name: 'DataLens',

@@ -887,7 +887,9 @@
             ],
             "allowedCommonJsDependencies": [
               "lottie-web",
-              "jszip"
+              "jszip",
+              "qrcode",
+              "dijkstrajs"
             ]
           },
           "configurations": {
@@ -904,7 +906,7 @@
                 {
                   "type": "initial",
                   "maximumWarning": "1.5MB",
-                  "maximumError": "2.5MB"
+                  "maximumError": "3.2MB"
                 }
               ],
               "outputHashing": "all"
@@ -952,7 +954,9 @@
             ],
             "allowedCommonJsDependencies": [
               "lottie-web",
-              "jszip"
+              "jszip",
+              "qrcode",
+              "dijkstrajs"
             ]
           },
           "configurations": {
@@ -969,7 +973,7 @@
                 {
                   "type": "initial",
                   "maximumWarning": "1.5MB",
-                  "maximumError": "2.5MB"
+                  "maximumError": "3.2MB"
                 }
               ],
               "outputHashing": "all"
@@ -1012,7 +1016,9 @@
             ],
             "allowedCommonJsDependencies": [
               "lottie-web",
-              "jszip"
+              "jszip",
+              "qrcode",
+              "dijkstrajs"
             ]
           },
           "configurations": {
@@ -1029,7 +1035,7 @@
                 {
                   "type": "initial",
                   "maximumWarning": "1.5MB",
-                  "maximumError": "2.5MB"
+                  "maximumError": "3.2MB"
                 }
               ],
               "outputHashing": "all"

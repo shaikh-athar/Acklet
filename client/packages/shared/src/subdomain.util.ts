@@ -115,7 +115,7 @@ export function getToolsHubUrl(categorySlug?: string, config?: SubdomainConfig):
  * - Local:      http://tools.localhost:4200/<toolname>
  * Supports nested tool paths like 'color-studio/color-picker'.
  */
-export function getToolUrl(slug: string, config?: SubdomainConfig, includeAirvault = false): string {
+export function getToolUrl(slug: string, config?: SubdomainConfig): string {
   const cleaned = slug.toLowerCase().trim().replace(/^\/+|\/+$/g, '');
   const [basePart, ...restParts] = cleaned.split('/');
 
@@ -123,7 +123,7 @@ export function getToolUrl(slug: string, config?: SubdomainConfig, includeAirvau
     throw new Error(`Cannot build tool URL for reserved subdomain: "${basePart}"`);
   }
 
-  const resolved = resolveToolConfig(basePart, includeAirvault);
+  const resolved = resolveToolConfig(basePart);
   const canonicalSlug = resolved ? resolved.slug : basePart;
   const subPath = restParts.length > 0 ? '/' + restParts.join('/') : '';
 
@@ -185,7 +185,7 @@ export function extractLegacyToolSubdomain(hostname?: string): string | null {
  * Resolves a canonical tool slug from a URL pathname (e.g. '/qr-generator/view/abc' -> 'qr-generator').
  * Supports optional legacy '/tools/<slug>' prefix and '/convert/...' aliases.
  */
-export function resolveToolSlugFromPath(pathname: string, includeAirvault = false): string | null {
+export function resolveToolSlugFromPath(pathname: string): string | null {
   const clean = pathname.toLowerCase().trim().replace(/^\/+|\/+$/g, '');
   if (!clean) return null;
 
@@ -199,12 +199,13 @@ export function resolveToolSlugFromPath(pathname: string, includeAirvault = fals
     candidate = 'file-converter';
   }
 
-  const resolved = resolveToolConfig(candidate, includeAirvault);
+  const resolved = resolveToolConfig(candidate);
   return resolved ? resolved.slug : null;
 }
 
 /**
- * Builds a redirect target URL for legacy <toolname>.acklet.com / <toolname>.localhost:4200 hosts.
+ * Builds a redirect target URL for legacy <toolname>.acklet.com / <toolname>.localhost:4200
+ * or tool.acklet.com / tool.localhost hosts.
  * Returns null for unknown subdomains (which should 404) or non-legacy hosts.
  */
 export function buildLegacySubdomainRedirectUrl(
@@ -212,26 +213,30 @@ export function buildLegacySubdomainRedirectUrl(
   pathname = '/',
   search = '',
   hash = '',
-  config?: SubdomainConfig,
-  includeAirvault = false
+  config?: SubdomainConfig
 ): string | null {
   const legacySub = extractLegacyToolSubdomain(hostname);
   if (!legacySub) return null;
 
-  const tool = resolveToolConfig(legacySub, includeAirvault);
+  const cleanPath = pathname === '/' ? '' : pathname;
+  if (legacySub === 'tool') {
+    return `${getToolsHubUrl(undefined, config)}${cleanPath}${search}${hash}`;
+  }
+
+  const tool = resolveToolConfig(legacySub);
   if (!tool) return null;
 
-  const cleanPath = pathname === '/' ? '' : pathname;
   return `${getToolsHubUrl(undefined, config)}${tool.route}${cleanPath}${search}${hash}`;
 }
 
 /**
  * Returns true if the hostname has a non-reserved subdomain that does not map to any known active tool.
  */
-export function isUnknownToolSubdomain(hostname: string, includeAirvault = false): boolean {
+export function isUnknownToolSubdomain(hostname: string): boolean {
   const legacySub = extractLegacyToolSubdomain(hostname);
   if (!legacySub) return false;
-  return !resolveToolConfig(legacySub, includeAirvault);
+  if (legacySub === 'tool') return false;
+  return !resolveToolConfig(legacySub);
 }
 
 // Backward compatibility aliases

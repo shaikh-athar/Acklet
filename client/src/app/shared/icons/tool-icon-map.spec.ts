@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import '@angular/compiler';
 import { describe, it, expect } from 'vitest';
-import { TOOLS_CONFIG, AIRVAULT_TOOL_CONFIG } from '@acklet/shared';
+import { TOOLS_CONFIG } from '@acklet/shared';
 import {
   CATEGORY_ACCENTS,
   DOMAIN_SOLID_PALETTES,
@@ -18,7 +18,7 @@ describe('tool-icon-map uniqueness & coverage', () => {
     expect(report.duplicateCombinations).toEqual([]);
   });
 
-  it('covers every active tool and sub-tool from TOOLS_CONFIG plus soft-disabled airvault', () => {
+  it('covers every active tool and sub-tool from TOOLS_CONFIG and excludes removed airvault', () => {
     for (const tool of TOOLS_CONFIG) {
       const entry = resolveToolIconEntry(tool.slug);
       expect(entry, `Missing icon entry for ${tool.slug}`).not.toBeNull();
@@ -30,7 +30,8 @@ describe('tool-icon-map uniqueness & coverage', () => {
       }
     }
 
-    expect(resolveToolIconEntry(AIRVAULT_TOOL_CONFIG.slug)).not.toBeNull();
+    expect(resolveToolIconEntry('airvault')).toBeNull();
+    expect(resolveToolIconEntry('translate-files')?.baseIcon).toBe('Languages');
   });
 
   it('keeps single-icon animation timelines strictly under 400ms and maps valid solid palettes', () => {

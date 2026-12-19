@@ -28,6 +28,12 @@ export const TRANSLATE_FILES_MANIFEST: ToolRegistryItem = {
   accent: 'blue',
   accentHue: 217,
   supports: ['shield-check', 'zap', 'globe'],
+  capabilities: {
+    accepts: ['pdf', 'text', 'file-any'],
+    produces: ['pdf', 'text', 'file-any'],
+    tags: ['translate', 'pdf', 'docx', 'pptx', 'multilingual', 'ocr', 'rtl'],
+    intent: 'convert',
+  },
   theme: {
     accent: BLUE_ACCENT,
     font: {

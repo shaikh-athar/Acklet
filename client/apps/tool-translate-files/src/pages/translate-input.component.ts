@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  HostListener,
   OnInit,
   computed,
   effect,
@@ -12,9 +13,13 @@ import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import {
   AdaptiveDropdownComponent,
+  FileTransferService,
   HlmButton,
   TsErrorBannerComponent,
   TsIconComponent,
+  ToolI18nService,
+  extractClipboardFiles,
+  isEditablePasteTarget,
 } from '@acklet/tool-shell';
 import { formatBytes } from '@acklet/shared';
 import { QueuedLocalFile, TranslateTone } from '../models/translate.models';
@@ -77,14 +82,14 @@ const CLIENT_TEXT_PREVIEW_FORMATS = new Set([
                   type="button"
                   class="tf-icon-back-btn"
                   (click)="goLanding()"
-                  aria-label="Back to Translate Files"
-                  title="Back"
+                  [attr.aria-label]="i18n.t('translateFiles.backAria')"
+                  [title]="i18n.t('translateFiles.backAria')"
                 >
                   <ts-icon name="arrow-left" [size]="16" />
                 </button>
                 <span class="tf-ext-pill">{{ current.format.toUpperCase() }}</span>
                 <div class="tf-file-meta-col">
-                  <span class="tf-file-name">{{ current.file.name }}</span>
+                  <h1 id="tf-input-heading" class="tf-file-name tf-input-h1" tabindex="-1">{{ current.file.name }}</h1>
                   <span class="tf-file-sub">
                     {{ formatSize(current.file.size) }}
                     @if (current.detecting) {
@@ -98,7 +103,7 @@ const CLIENT_TEXT_PREVIEW_FORMATS = new Set([
 
               <button type="button" class="tf-ghost-btn" (click)="replaceFileInput.click()">
                 <ts-icon name="refresh-cw" [size]="14" />
-                <span>Replace</span>
+                <span>{{ i18n.t('translateFiles.replace') }}</span>
               </button>
             </div>
 
@@ -151,7 +156,7 @@ const CLIENT_TEXT_PREVIEW_FORMATS = new Set([
               <!-- 1. From (Source Language) -->
               <div class="tf-field">
                 <div class="tf-label-row">
-                  <span class="tf-label">From (Source Language)</span>
+                  <span class="tf-label">{{ i18n.t('translateFiles.sourceLabel') }}</span>
                   @if (state.detectedPrimaryLanguage(); as det) {
                     <span class="tf-detected-pill">Detected: {{ det.name }}</span>
                   }
@@ -259,7 +264,7 @@ const CLIENT_TEXT_PREVIEW_FORMATS = new Set([
 
               <!-- 2. Translate to (single-row quick suggestions + dropdown) -->
               <div class="tf-field">
-                <span class="tf-label">Translate to</span>
+                <span class="tf-label">{{ i18n.t('translateFiles.targetLabel') }}</span>
 
                 <div class="tf-quick-chips" role="group" aria-label="Quick target languages">
                   @for (lang of state.quickTargetLanguages(); track lang.code) {
@@ -355,7 +360,7 @@ const CLIENT_TEXT_PREVIEW_FORMATS = new Set([
 
               <!-- 3. Output Mode (required before starting) -->
               <div class="tf-field">
-                <span class="tf-label">Output Mode</span>
+                <span class="tf-label">{{ i18n.t('translateFiles.outputMode') }}</span>
 
                 <div class="tf-mode-grid" role="radiogroup" aria-label="Output mode">
                   <button
@@ -367,9 +372,9 @@ const CLIENT_TEXT_PREVIEW_FORMATS = new Set([
                     (click)="state.outputMode.set('TEXT_ONLY')"
                   >
                     <div class="tf-mode-top">
-                      <span class="tf-mode-name">Mode A · Text-Only</span>
+                      <span class="tf-mode-name">{{ i18n.t('translateFiles.modeATitle') }}</span>
                     </div>
-                    <span class="tf-mode-desc">Export clean translated text as TXT or MD</span>
+                    <span class="tf-mode-desc">{{ i18n.t('translateFiles.modeADesc') }}</span>
                   </button>
 
                   <button
@@ -381,14 +386,14 @@ const CLIENT_TEXT_PREVIEW_FORMATS = new Set([
                     (click)="state.outputMode.set('PRESERVE_LAYOUT')"
                   >
                     <div class="tf-mode-top">
-                      <span class="tf-mode-name">Mode B · Keep Layout</span>
+                      <span class="tf-mode-name">{{ i18n.t('translateFiles.modeBTitle') }}</span>
                       <span class="tf-mode-tag">
                         {{ current.format === 'pdf' ? 'In-place PDF' : 'Full fidelity' }}
                       </span>
                     </div>
                     <span class="tf-mode-desc">
                       {{ current.format === 'pdf'
-                        ? 'Replaces PDF text inside original boxes'
+                        ? i18n.t('translateFiles.modeBPdfDesc')
                         : 'Replaces text inside ' + current.format.toUpperCase() + ' format' }}
                     </span>
                   </button>
@@ -396,7 +401,7 @@ const CLIENT_TEXT_PREVIEW_FORMATS = new Set([
 
                 @if (state.outputMode() === 'TEXT_ONLY') {
                   <div class="tf-export-fmt-row">
-                    <span class="tf-export-label">Export format:</span>
+                    <span class="tf-export-label">{{ i18n.t('translateFiles.exportFormat') }}</span>
                     <button
                       type="button"
                       class="tf-chip"
@@ -458,7 +463,7 @@ const CLIENT_TEXT_PREVIEW_FORMATS = new Set([
                   [attr.aria-expanded]="showAdvanced()"
                   (click)="showAdvanced.set(!showAdvanced())"
                 >
-                  <span>Advanced options</span>
+                  <span>{{ i18n.t('translateFiles.advancedOptions') }}</span>
                   <ts-icon
                     name="chevron-down"
                     [size]="15"
@@ -476,7 +481,7 @@ const CLIENT_TEXT_PREVIEW_FORMATS = new Set([
                   <div class="tf-advanced-collapse-inner">
                     <div class="tf-advanced-body">
                       <div class="tf-field">
-                        <span class="tf-label">Tone</span>
+                        <span class="tf-label">{{ i18n.t('translateFiles.tone') }}</span>
                         <div class="tf-tone-row" role="radiogroup" aria-label="Translation tone">
                           @for (t of tones; track t) {
                             <button
@@ -608,6 +613,7 @@ const CLIENT_TEXT_PREVIEW_FORMATS = new Set([
                                 <button
                                   type="button"
                                   class="tf-tag-x"
+                                  aria-label="Remove glossary pair"
                                   (click)="state.removeGlossaryPair(g.id)"
                                 >
                                   ×
@@ -633,13 +639,13 @@ const CLIENT_TEXT_PREVIEW_FORMATS = new Set([
             >
               @if (state.submitting()) {
                 <ts-icon name="loader" [size]="16" class="tf-spin" />
-                <span>Preparing translation...</span>
+                <span>{{ i18n.t('translateFiles.preparingCta') }}</span>
               } @else if (!state.selectedTargetInfo()) {
-                <span>Choose target language</span>
+                <span>{{ i18n.t('translateFiles.chooseTargetCta') }}</span>
               } @else if (!state.outputMode()) {
-                <span>Choose output mode</span>
+                <span>{{ i18n.t('translateFiles.chooseModeCta') }}</span>
               } @else {
-                <span>Translate to {{ state.selectedTargetInfo()!.name }}</span>
+                <span>{{ i18n.t('translateFiles.translateCta', { language: state.selectedTargetInfo()!.name }) }}</span>
                 <ts-icon name="arrow-right" [size]="16" />
               }
             </button>
@@ -759,6 +765,7 @@ const CLIENT_TEXT_PREVIEW_FORMATS = new Set([
     }
 
     .tf-file-name {
+      margin: 0;
       font-size: 14px;
       font-weight: 650;
       color: var(--text);
@@ -1477,6 +1484,8 @@ const CLIENT_TEXT_PREVIEW_FORMATS = new Set([
 })
 export class TranslateInputComponent implements OnInit {
   private readonly router = inject(Router);
+  private readonly fileTransfer = inject(FileTransferService, { optional: true });
+  readonly i18n = inject(ToolI18nService);
   readonly state = inject(TranslateStateService);
 
   readonly tones: TranslateTone[] = ['formal', 'neutral', 'casual'];
@@ -1515,7 +1524,7 @@ export class TranslateInputComponent implements OnInit {
     const tgt = this.state.selectedTargetInfo();
     return tgt
       ? `${tgt.name} (${tgt.nativeName})${tgt.rtl ? ' — RTL' : ''}`
-      : 'Select target language...';
+      : this.i18n.t('translateFiles.selectTarget');
   });
 
   readonly sourceDropdownGroups = computed(() =>
@@ -1559,9 +1568,23 @@ export class TranslateInputComponent implements OnInit {
 
   ngOnInit(): void {
     this.state.loadCapabilities();
+    const pending = this.fileTransfer?.consumePendingFiles() ?? [];
+    if (pending.length > 0) {
+      void this.state.replaceAllFiles(pending);
+      return;
+    }
     if (this.state.files().length === 0) {
       void this.router.navigateByUrl(this.state.buildScreenUrl(this.router, ''));
     }
+  }
+
+  @HostListener('window:paste', ['$event'])
+  onWindowPaste(event: ClipboardEvent): void {
+    if (isEditablePasteTarget(event.target)) return;
+    const pasted = extractClipboardFiles(event.clipboardData);
+    if (pasted.length === 0) return;
+    event.preventDefault();
+    void this.state.replaceAllFiles(pasted);
   }
 
   private async renderPdfPages(file: File, token: number): Promise<void> {

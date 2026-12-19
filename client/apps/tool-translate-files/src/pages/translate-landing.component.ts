@@ -3,8 +3,10 @@ import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import {
   DropZoneRejectedFile,
+  FileTransferService,
   PresetChipItem,
   ToolHeroComponent,
+  ToolI18nService,
 } from '@acklet/tool-shell';
 import { SUPPORTED_TRANSLATE_EXTENSIONS } from '../utils/file-precheck.util';
 import { buildLandingChipGroups, DynamicPresetChip } from '../utils/language-registry.util';
@@ -22,18 +24,18 @@ import { TranslateStateService } from '../services/translate-state.service';
       [headlines]="content.landing.heroHeadlines"
       [headlineIntervalMs]="3800"
       [fillViewport]="true"
-      [subtext]="content.landing.subtext"
+      [subtext]="i18n.t('translateFiles.subtext')"
       [showPrivacyBadge]="false"
-      [selectButtonLabel]="content.landing.selectButtonLabel"
-      [selectButtonAriaLabel]="content.landing.selectButtonAriaLabel"
+      [selectButtonLabel]="i18n.t('translateFiles.selectFiles')"
+      [selectButtonAriaLabel]="i18n.t('translateFiles.selectFilesAria')"
       [multiple]="false"
       [acceptedFormats]="acceptedFormatsAttr"
       [acceptedExtensions]="acceptedExtensions"
       [maxFileSizeBytes]="state.limits().maxFileSizeBytes"
       [maxFiles]="1"
       [showDropOverlay]="false"
-      [popularLabel]="content.landing.popularLabel"
-      [popularAriaLabel]="content.landing.popularAriaLabel"
+      [popularLabel]="i18n.t('translateFiles.popularLabel')"
+      [popularAriaLabel]="i18n.t('translateFiles.popularAria')"
       [chipGroups]="popularChipGroups()"
       [chipCycleIntervalMs]="4200"
       [activeChipId]="activePresetId()"
@@ -47,6 +49,8 @@ import { TranslateStateService } from '../services/translate-state.service';
 })
 export class TranslateLandingComponent implements OnInit {
   private readonly router = inject(Router);
+  private readonly fileTransfer = inject(FileTransferService, { optional: true });
+  readonly i18n = inject(ToolI18nService);
   readonly state = inject(TranslateStateService);
   readonly content = TRANSLATE_FILES_CONTENT;
 
@@ -56,6 +60,10 @@ export class TranslateLandingComponent implements OnInit {
 
   ngOnInit(): void {
     this.state.loadCapabilities();
+    const pending = this.fileTransfer?.consumePendingFiles() ?? [];
+    if (pending.length > 0) {
+      void this.handleFilesAndNavigate(pending);
+    }
   }
 
   activePresetId(): string | null {

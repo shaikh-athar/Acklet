@@ -1635,10 +1635,10 @@ export const OPERATIONS_CONFIG: readonly OperationConfig[] = [
   },
 ];
 
-export function getReadyOperations(includeAirvault = false): OperationConfig[] {
+export function getReadyOperations(): OperationConfig[] {
   return OPERATIONS_CONFIG.filter(op => {
     if (op.status !== 'ready') return false;
-    const tool = resolveToolConfig(op.toolSlug, includeAirvault);
+    const tool = resolveToolConfig(op.toolSlug);
     return Boolean(tool);
   });
 }
@@ -1652,10 +1652,9 @@ export function getOperationsForTool(toolSlug: string, includePlanned = false): 
 
 export function resolveReadyOperation(
   toolSlugOrAlias: string,
-  operationSlug: string,
-  includeAirvault = false
+  operationSlug: string
 ): OperationConfig | undefined {
-  const tool = resolveToolConfig(toolSlugOrAlias, includeAirvault);
+  const tool = resolveToolConfig(toolSlugOrAlias);
   if (!tool) return undefined;
   const normalizedOp = operationSlug.toLowerCase().trim().replace(/^\/+|\/+$/g, '');
   if (!normalizedOp) return undefined;
@@ -1670,8 +1669,7 @@ export function resolveReadyOperation(
  * unknown-operation redirect (under a valid tool), or 404 (unknown tool).
  */
 export function resolveOperationRouteFromPath(
-  pathname: string,
-  includeAirvault = false
+  pathname: string
 ): OperationPathResolution {
   const clean = (pathname || '/').toLowerCase().trim().replace(/^\/+|\/+$/g, '');
   if (!clean) {
@@ -1698,7 +1696,7 @@ export function resolveOperationRouteFromPath(
     return { kind: 'tool', toolSlug: 'file-converter' };
   }
 
-  const resolvedTool = resolveToolConfig(firstSeg, includeAirvault);
+  const resolvedTool = resolveToolConfig(firstSeg);
   if (!resolvedTool) {
     return { kind: 'not-found' };
   }
@@ -1708,7 +1706,7 @@ export function resolveOperationRouteFromPath(
   }
 
   const secondSeg = segments[1];
-  const readyOp = resolveReadyOperation(resolvedTool.slug, secondSeg, includeAirvault);
+  const readyOp = resolveReadyOperation(resolvedTool.slug, secondSeg);
   if (readyOp && segments.length === 2) {
     return { kind: 'operation', toolSlug: resolvedTool.slug, operation: readyOp };
   }
@@ -1736,13 +1734,12 @@ export function getCanonicalOperationUrl(op: OperationConfig): string {
 }
 
 export function resolveActiveOperationFromLocation(
-  pathname?: string,
-  includeAirvault = false
+  pathname?: string
 ): OperationConfig | null {
   const path = pathname !== undefined
     ? pathname
     : (typeof window !== 'undefined' ? window.location.pathname : '/');
-  const res = resolveOperationRouteFromPath(path, includeAirvault);
+  const res = resolveOperationRouteFromPath(path);
   return res.kind === 'operation' ? res.operation : null;
 }
 

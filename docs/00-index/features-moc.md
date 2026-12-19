@@ -3,7 +3,7 @@ title: "Features Map of Content (MOC)"
 type: overview # feature | module | decision | overview | operations | changelog
 status: done # planned | in-progress | done | deprecated
 created: 2026-12-09
-last_updated: 2026-12-17
+last_updated: 2026-12-20
 owner: "vault-architect"
 related:
   - "[[00-index/README]]"
@@ -46,7 +46,7 @@ tags:
 | **QR Generator** | `qr` (`qr-generator`) | `qr.acklet.com` | `tool-qr-generator` | `hybrid` | [[02-features/qr-generator/README]], [[02-features/qr-generator/description]], [[02-features/qr-generator/feature]], [[02-features/qr-generator/UI_REFERENCE]], [[02-features/qr-generator/LEGEND]], [[02-features/qr-generator/temporary-qr-codes]] |
 | **Temp Email** | `temp-email` (`temp-mail`, `mail`, `tempmail`) | `temp-email.acklet.com` | `tool-temp-email` | `browser` | [[02-features/temp-email/README]], [[02-features/temp-email/2-Implementation/service-design]] |
 | **Time Zone Converter** | `timezone-converter` (`timezone`, `tz`) | `timezone-converter.acklet.com` | `tool-timezone-converter` | `browser` | [[02-features/timezone-converter/README]] |
-| **Translate Files** | `translate-files` (`file-translator`) | `translate-files.acklet.com` | `tool-translate-files` | `cloud` | [[02-features/translate-files/README]] |
+| **Translate Files** | `translate-files` (`file-translator`) | `tools.acklet.com/translate-files` (`translate-files.*` -> 301) | `tool-translate-files` | `cloud` | [[02-features/translate-files/README]], [[02-features/translate-files/merge-report]] |
 | **URL Shortener** | `urlshortener` (`short`) | `urlshortener.acklet.com` | `tool-urlshortener` | `hybrid` | [[02-features/url-shortener/README]], [[02-features/url-shortener/dev-notes]], [[02-features/url-shortener/2-Implementation/service-design]] |
 | **Watermark Remover** | `watermark-remover` (`watermark`) | `watermark-remover.acklet.com` | `tool-watermark-remover` | `browser` | [[02-features/watermark-remover/README]] |
 
@@ -76,5 +76,6 @@ tags:
 
 | date | change | requirement or reason | files affected | how to revert |
 |---|---|---|---|---|
+| 2026-12-20 | Updated Translate Files entry to `tools.acklet.com/translate-files` and linked merge report after `origin/develop` merge + AirVault code removal | Post-merge platform alignment | `00-index/features-moc.md` | Restore `translate-files.acklet.com` row |
 | 2026-12-17 | Added Translate Files to Features MOC | New `tool-translate-files` feature | `00-index/features-moc.md` | Remove `translate-files` row from table |
 | 2026-12-09 | Created unified Features MOC covering all 20 live tools | Phase 2 vault restructuring | `00-index/features-moc.md` | Restore `08-archive/platform/legacy-tools-readme.md` |

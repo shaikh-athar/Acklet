@@ -1,7 +1,7 @@
 ---
 title: "Merge Discovery Report: origin/develop -> tools/TranslateFiles"
 type: operations
-status: in-progress
+status: completed
 created: 2026-12-20
 last_updated: 2026-12-20
 owner: "translate-files"
@@ -98,7 +98,37 @@ related:
 
 ---
 
-## 6. Feature Branch Pre-Merge Baseline (Verified Before Changes)
-- **Java (`TranslatePipelineUnitTest, TranslateJobServiceIntegrationTest, TranslateFormatsIntegrationTest, TranslateNllbEngineIntegrationTest, ModeBAllFormatsIntegrationTest`):** `34 passed, 0 failed, 0 skipped`
-- **Python (`backend/translate-nllb` pytest):** `26 passed`
-- **Frontend (`tool-translate-files` Vitest):** `2 test files, 11 tests passed`
+## 6. Feature Branch & Post-Merge Verification Matrix
+- **Pre-Merge `origin/develop` (`73f56fc`) Baseline (verified in clean worktree before merge):**
+  - Java (`CloudStorageServiceTest, GoogleDriveApiClientTest, GoogleIntegrationControllerTest, UnifiedMultiAccountCloudTest, AuthControllerSessionLogoutTest, AuthServiceLogoutCloudTest, PublicFeedbackControllerTest, ClipboardImportExportAndSecurityTest`): `29 passed, 0 failed, 0 skipped`
+  - Vitest (6 shared/tool-shell non-icon specs): `36 passed, 0 failed` (`tool-i18n-platform.spec.ts` required `npm install` for `@animateicons/angular`)
+- **Pre-Merge `tools/TranslateFiles` Baseline:**
+  - Java (`TranslatePipelineUnitTest, TranslateJobServiceIntegrationTest, TranslateFormatsIntegrationTest, TranslateNllbEngineIntegrationTest, ModeBAllFormatsIntegrationTest`): `34 passed, 0 failed, 0 skipped`
+  - Python (`backend/translate-nllb/.venv/bin/pytest -q`): `26 passed, 0 failed`
+  - Frontend (`translate-precheck.spec.ts, language-registry.util.spec.ts`): `2 files, 11 tests passed`
+- **Post-Merge Baseline (`568537d`, before AirVault removal & STEP 3 changes):**
+  - Java (13-class combined golden + platform suite): `63 passed, 0 failed, 0 skipped`
+  - Python (`pytest -q`): `26 passed, 0 failed`
+  - Frontend (8 core Vitest specs): `8 files, 47 tests passed`
+
+---
+
+## 7. Conflict Log & Resolutions (`origin/develop` -> `tools/TranslateFiles`)
+| File | Feature Intent | `origin/develop` Intent | Resolution & Reason |
+|---|---|---|---|
+| `client/src/app/app.routes.ts` | Portal redirect for `translate-files` / `file-translator` | Gate AirVault (`airvaultEnabledGuard`), add `pdf-organize` & `pdf-crop` redirects | Combined all portal tool redirect routes on `ToolsRedirectComponent`; subsequently removed `airvault` routes in STEP 3c |
+| `client/src/main.ts` | Bootstrap `tool-translate-files` on `translate-files.*` / `/translate-files` | Consolidated `tools.acklet.com/<slug>` (`bootstrapToolBySlug`) + `airvaultEnabled` gating | Kept `origin/develop` ADR-009 host dispatch and added `else if (slug === 'translate-files')` loader; removed `airvaultEnabled` in STEP 3c |
+| `server/acklet/src/main/java/com/code/acklet/shared/security/SecurityConfig.java` | Permit/CSRF-ignore `/api/v1/translate/**` | Permit/CSRF-ignore `/api/v1/cloud/**`, `/integrations/**`, `/api/feedback/**` + `tools.*` CSP | Kept combined CSRF ignore patterns, CSP origins, and endpoint permissions without loosening any auth rule |
+| `server/acklet/src/main/resources/application.properties` | NLLB/OCR/500-page Translate Files config properties | Shared cloud storage connector & AI provider properties | Preserved both configuration blocks verbatim without altering Translate Files engine settings |
+| `docs/00-index/features-moc.md` | Index `translate-files` | Index `pdf-organize`, `pdf-crop`, updated catalog | Combined all entries cleanly (`translate-files` + updated platform tools) |
+| `docs/03-modules/tool-shell-and-registry.md` | Document `translate-files` registration (`21` -> `23` live IDs) | Document `@acklet/icons`, Feedback, i18n, Smart Suggestions, and Logo polish | Combined both doc histories chronologically |
+| `docs/05-changelog/CHANGELOG.md` | Chronological `Translate Files` entries (`2026-12-17..20`) | Chronological platform feature entries (`tools.acklet.com`, icons, feedback, i18n) | Kept all dated entries chronologically without dropping either branch's history |
+| `server/acklet/target/classes/application.properties` | Build artifact | Build artifact | Reset and regenerated via Maven build instead of hand-merging |
+
+---
+
+## 8. Post-STEP 3 Final State & Unresolved/Deferred Items
+- **Branch Consolidation:** `origin/develop` (`73f56fc`) was merged cleanly into **`tools/TranslateFiles`** (`568537d`, parent feature checkpoint `4953138`), and the temporary `merge/develop-into-translate-files` branch was deleted. Final post-merge changes remain uncommitted in the `tools/TranslateFiles` working tree for manual review and commit.
+- **AirVault Removal (STEP 3c):** Removed 82 frontend files (`client/src/tools/airvault/`), 99 backend main+test files (`server/acklet/src/*/java/com/code/acklet/airvault/`), `k6-ws-100k-loadtest.js`, `test-share.html`, active AirVault routes/guards/flags/icon entries; decoupled `ClipboardService.java` (`checkAirVaultShareAsDto`, `buildAirVaultSearchMetadata`), `ClipboardSearchMetadataDto.java`, `clipboard-manager.models.ts`, and `clipboard-manager-modal.component.ts`. Archived Flyway migrations `V31`–`V50` in place without dropping DB tables.
+- **STEP 3a–i Integration Summary:** Aligned `translate-files` onto `tools.acklet.com/translate-files` (+ `301` redirects from `translate-files.*`, `file-translator.*`, and `tool.*` in `Caddyfile` / `infra/Caddyfile.prod` / `subdomain.util.ts`), connected cross-tool transfers (`FileTransferService` + `manifest.capabilities` + `<ts-next-step-suggestions>`), added `translate-files` to `ToolFeedbackService` allowlist (`401` Google login gate on `/api/feedback*` & cloud export endpoints `/api/v1/cloud/*/export*` & `/api/v1/integrations/google/upload`), added `TranslateFilesIconComponent`, wired Google Drive / Dropbox export & OneDrive/Drive/Dropbox import, enabled shared `Ctrl+V` file paste (`DropZoneDirective` + `TranslateInputComponent`), ensured unique route titles / focus-managed `<h1>` headings / accessible labels, and wired `ToolI18nService` across all 26 locale JSON files (`check:i18n` clean).
+- **Deferred:** OneDrive upload/export (`Files.ReadWrite` scope + Microsoft Graph PUT upload) remains deferred while OneDrive import uses minimal `Files.Read` scope; saved-history server persistence remains gated on `/workspace/history` (`authGuard`).

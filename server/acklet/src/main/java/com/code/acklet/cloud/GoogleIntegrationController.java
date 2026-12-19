@@ -197,8 +197,12 @@ public class GoogleIntegrationController {
             HttpServletRequest request,
             HttpServletResponse response
     ) {
+        if (currentUser == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(Map.of("code", "LOGIN_REQUIRED", "message", "Please sign in with Google to export files to Google Drive."));
+        }
         String sessionId = httpSupport.getOrCreateSessionId(request, response);
-        UUID userId = currentUser != null ? currentUser.getId() : null;
+        UUID userId = currentUser.getId();
         try {
             String effectiveName = (fileName != null && !fileName.isBlank()) ? fileName : file.getOriginalFilename();
             DropboxApiClient.UploadedFile uploaded = cloudService.exportBytesToGoogleDriveFolder(
@@ -219,8 +223,12 @@ public class GoogleIntegrationController {
             HttpServletRequest request,
             HttpServletResponse response
     ) {
+        if (currentUser == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(Map.of("code", "LOGIN_REQUIRED", "message", "Please sign in with Google to export files to Google Drive."));
+        }
         String sessionId = httpSupport.getOrCreateSessionId(request, response);
-        UUID userId = currentUser != null ? currentUser.getId() : null;
+        UUID userId = currentUser.getId();
         if (body == null || body.jobId() == null || body.fileId() == null) {
             return ResponseEntity.badRequest()
                     .body(Map.of("code", "INVALID_REQUEST", "message", "jobId and fileId are required."));

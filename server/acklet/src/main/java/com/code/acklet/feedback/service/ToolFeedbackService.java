@@ -55,7 +55,7 @@ public class ToolFeedbackService {
 
     /**
      * Canonical active tool registry allowlist (mirrors client TOOLS_CONFIG).
-     * Aliases resolve to their canonical slug; unknown or soft-disabled tools (e.g. airvault) are rejected.
+     * Aliases resolve to their canonical slug; unknown or removed tools are rejected.
      */
     private static final Map<String, String> ACTIVE_TOOL_ALLOWLIST = Map.ofEntries(
             Map.entry("clipboard", "clipboard"),
@@ -98,7 +98,9 @@ public class ToolFeedbackService {
             Map.entry("pdf-split", "pdf-split"),
             Map.entry("pdf-compress", "pdf-compress"),
             Map.entry("audio-trimmer", "audio-trimmer"),
-            Map.entry("audio-converter", "audio-converter")
+            Map.entry("audio-converter", "audio-converter"),
+            Map.entry("translate-files", "translate-files"),
+            Map.entry("file-translator", "translate-files")
     );
 
     private static final Map<String, String> TOOL_VARIANT_TYPES = Map.ofEntries(

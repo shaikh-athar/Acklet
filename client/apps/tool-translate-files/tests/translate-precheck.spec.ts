@@ -3,6 +3,10 @@ import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { TOOL_REGISTRY } from '../../../packages/tool-registry/src/tools.manifest';
 import {
+  extractClipboardFiles,
+  isEditablePasteTarget,
+} from '../../../packages/tool-shell/src/directives/drop-zone.directive';
+import {
   DEFAULT_LIMITS,
   estimatePdfPageCountFromBytes,
   parseGlossaryCsv,
@@ -165,11 +169,19 @@ describe('Translate Files pre-upload validation, glossary CSV, and registry', ()
     const headLeftEnd = previewHeadSlice.indexOf('tf-preview-head-right');
     const headLeftSlice = previewHeadSlice.slice(0, headLeftEnd);
     expect(headLeftSlice).toContain('tf-route-badge');
-    expect(headLeftSlice).toContain('Side-by-Side Preview');
-    expect(previewHeadSlice).toContain('Text');
-    expect(previewHeadSlice).toContain('Pages');
+    expect(headLeftSlice).toContain("translateFiles.sideBySidePreview");
+    expect(previewHeadSlice).toContain("translateFiles.viewText");
+    expect(previewHeadSlice).toContain("translateFiles.viewPages");
     expect(previewHeadSlice).not.toContain('>Blocks<');
-    expect(previewHeadSlice).toContain('Compare');
+    expect(previewHeadSlice).toContain("translateFiles.compare");
+
+    const enJson = JSON.parse(
+      readFileSync(resolve(__dirname, '../../../public/assets/i18n/en.json'), 'utf8')
+    ) as { translateFiles?: Record<string, string> };
+    expect(enJson.translateFiles?.['sideBySidePreview']).toBe('Side-by-Side Preview');
+    expect(enJson.translateFiles?.['viewText']).toBe('Text');
+    expect(enJson.translateFiles?.['viewPages']).toBe('Pages');
+    expect(enJson.translateFiles?.['compare']).toBe('Compare');
   });
 
   it('drives quick chips, dropdown sorting/grouping, regional hiding, filename tags, and exclusions strictly from the canonical registry', () => {
@@ -313,5 +325,41 @@ describe('Translate Files pre-upload validation, glossary CSV, and registry', ()
     );
     expect(stateSrc).toContain('this.activeStreamJobId === jobId');
     expect(stateSrc).toContain('lastSeenVersion');
+  });
+
+  it('exposes capabilities, unique route titles/h1s, focus move on navigation, paste file handling, and cloud/feedback auth gates', () => {
+    const manifest = TOOL_REGISTRY['translate-files'];
+    expect(manifest.capabilities?.accepts).toContain('pdf');
+    expect(manifest.capabilities?.produces).toContain('pdf');
+
+    const routesSrc = readFileSync(resolve(__dirname, '../src/routes.ts'), 'utf8');
+    expect(routesSrc).toContain("title: 'Translate Files — Acklet'");
+    expect(routesSrc).toContain("title: 'Translate Files — Upload & Configure | Acklet'");
+    expect(routesSrc).toContain("title: 'Translate Files — Results & QA | Acklet'");
+
+    const appSrc = readFileSync(resolve(__dirname, '../src/app/app.component.ts'), 'utf8');
+    expect(appSrc).toContain('NavigationEnd');
+    expect(appSrc).toContain('consumePendingFiles');
+
+    const inputSrc = readFileSync(resolve(__dirname, '../src/pages/translate-input.component.ts'), 'utf8');
+    expect(inputSrc).toContain('id="tf-input-heading"');
+    expect(inputSrc).toContain("window:paste");
+    expect(inputSrc).toContain('isEditablePasteTarget');
+
+    const outputSrc = readFileSync(resolve(__dirname, '../src/pages/translate-output.component.ts'), 'utf8');
+    expect(outputSrc).toContain('id="tf-output-heading"');
+    expect(outputSrc).toContain('exportToCloud');
+    expect(outputSrc).toContain('cloudAuthPrompt');
+    expect(outputSrc).toContain('ts-next-step-suggestions');
+
+    // Paste helper validation (JSDOM not required for null/fake objects; editable guard covered cleanly)
+    const mockFile = new File(['hello'], 'sample.txt', { type: 'text/plain' });
+    const files = extractClipboardFiles({
+      files: [mockFile] as unknown as FileList,
+      items: [] as unknown as DataTransferItemList,
+    } as unknown as DataTransfer);
+    expect(files).toHaveLength(1);
+    expect(files[0].name).toBe('sample.txt');
+    expect(isEditablePasteTarget(null)).toBe(false);
   });
 });

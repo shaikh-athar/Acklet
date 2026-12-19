@@ -341,9 +341,6 @@ export class WorkspaceToolsComponent {
   }
 
   getToolRoute(id: string): any[] {
-    if (id === 'airvault' || id === 'air-vault') {
-      return this.featureSvc.isEnabled('airvaultEnabled') ? ['/tools/app/airvault'] : ['/tools'];
-    }
     if (id === 'datalens' || id === 'data-lens' || id === 'json-formatter') return ['/tools/app/datalens'];
     return ['/tools', id];
   }

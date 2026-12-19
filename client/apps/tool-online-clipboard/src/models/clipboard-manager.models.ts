@@ -52,7 +52,7 @@ export interface ClipboardSearchMetadata {
   ownerDisplayName?: string;
   ownedByCurrentUser: boolean;
   visibility?: 'PUBLIC_CODE' | 'PRIVATE';
-  sourceType: 'ACKLET' | 'AIRVAULT';
+  sourceType: 'ACKLET';
   status: 'ACTIVE' | 'EXPIRED' | 'PIN_REQUIRED' | 'UNAUTHORIZED' | 'NOT_FOUND' | 'DISCONNECTED';
   hasPin: boolean;
   isEncrypted: boolean;

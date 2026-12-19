@@ -21,10 +21,6 @@ acklet.com {
     handle /s/* {
         reverse_proxy backend:8080
     }
-    # Soft-disabled AirVault returns 404
-    handle /airvault* {
-        respond "Not Found" 404
-    }
     handle {
         root * /srv/acklet-portal/browser
         try_files {path} {path}/index.html /index.html
@@ -42,10 +38,6 @@ tools.acklet.com {
     }
     handle /s/* {
         reverse_proxy backend:8080
-    }
-    # Soft-disabled AirVault returns 404
-    handle /airvault* {
-        respond "Not Found" 404
     }
     handle {
         root * /srv/acklet-portal/browser
@@ -115,8 +107,14 @@ audio-trimmer.acklet.com, trim-audio.acklet.com {
 audio-converter.acklet.com {
     redir https://tools.acklet.com/audio-converter{uri} permanent
 }
+translate-files.acklet.com, file-translator.acklet.com {
+    redir https://tools.acklet.com/translate-files{uri} permanent
+}
+tool.acklet.com {
+    redir https://tools.acklet.com{uri} permanent
+}
 
-# Unknown subdomains (and disabled airvault.acklet.com) return 404, not home redirect
+# Unknown subdomains return 404, not home redirect
 *.acklet.com {
     respond "Not Found" 404
 }

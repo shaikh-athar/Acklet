@@ -5,12 +5,14 @@ import com.code.acklet.feedback.dto.ToolFeedbackResponse;
 import com.code.acklet.feedback.service.ToolFeedbackService;
 import com.code.acklet.shared.dto.ApiResponse;
 import com.code.acklet.shared.exception.BadRequestException;
+import com.code.acklet.user.entity.User;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -27,8 +29,13 @@ public class PublicFeedbackController {
     public ResponseEntity<ApiResponse<ToolFeedbackResponse>> submitFeedback(
             @RequestBody(required = false) ToolFeedbackRequest request,
             @RequestHeader(value = "User-Agent", required = false) String userAgentHeader,
+            @AuthenticationPrincipal User currentUser,
             HttpServletRequest httpRequest
     ) {
+        if (currentUser == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(ApiResponse.error("Please sign in with Google to submit feedback.", null));
+        }
         String clientIp = resolveClientIp(httpRequest);
         ToolFeedbackResponse saved = toolFeedbackService.submit(request, userAgentHeader, clientIp);
         return ResponseEntity.status(HttpStatus.CREATED)
@@ -38,8 +45,13 @@ public class PublicFeedbackController {
     @PostMapping(value = "/evidence", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<ApiResponse<Map<String, Object>>> uploadEvidence(
             @RequestPart("file") MultipartFile file,
+            @AuthenticationPrincipal User currentUser,
             HttpServletRequest httpRequest
     ) {
+        if (currentUser == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(ApiResponse.error("Please sign in with Google to upload feedback evidence.", null));
+        }
         String clientIp = resolveClientIp(httpRequest);
         Map<String, Object> result = toolFeedbackService.uploadEvidence(file, clientIp);
         return ResponseEntity.status(HttpStatus.CREATED)

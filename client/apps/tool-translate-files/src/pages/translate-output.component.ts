@@ -12,9 +12,18 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import {
+  CloudDropboxService,
+  CloudGoogleDriveService,
+  FileTransferService,
   HlmButton,
+  TsDropboxButtonComponent,
   TsErrorBannerComponent,
   TsIconComponent,
+  TsNextStepSuggestionsComponent,
+  ToolAuthService,
+  ToolI18nService,
+  type ScoredSuggestion,
+  type SuggestionResultContext,
 } from '@acklet/tool-shell';
 import { formatBytes } from '@acklet/shared';
 import { PageResultSummary, TargetTranslationTask } from '../models/translate.models';
@@ -31,6 +40,8 @@ import { formatLanguageFileTag, parseOutputFileName, validateOutputBaseName } fr
     HlmButton,
     TsIconComponent,
     TsErrorBannerComponent,
+    TsDropboxButtonComponent,
+    TsNextStepSuggestionsComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -52,7 +63,7 @@ import { formatLanguageFileTag, parseOutputFileName, validateOutputBaseName } fr
               <div class="tf-title-meta">
                 <div class="tf-title-row">
                   @if (job.files.length === 1 && primaryTask(); as task) {
-                    <h1 id="tf-output-heading" class="tf-title tf-title-inline">
+                    <h1 id="tf-output-heading" class="tf-title tf-title-inline" tabindex="-1">
                       @if (editingOutputName()) {
                         <input
                           type="text"
@@ -75,7 +86,7 @@ import { formatLanguageFileTag, parseOutputFileName, validateOutputBaseName } fr
                       }
                     </h1>
                   } @else {
-                    <h1 id="tf-output-heading" class="tf-title">
+                    <h1 id="tf-output-heading" class="tf-title" tabindex="-1">
                       {{ primaryFileTitle() }}
                     </h1>
                   }
@@ -106,8 +117,24 @@ import { formatLanguageFileTag, parseOutputFileName, validateOutputBaseName } fr
                   [attr.download]="resolvedOutputFileName(primaryTask()!)"
                 >
                   <ts-icon name="download" [size]="15" />
-                  <span>Download</span>
+                  <span>{{ i18n.t('translateFiles.download') }}</span>
                 </a>
+                @if (cloudGoogleDrive?.isConfigured()) {
+                  <ts-dropbox-button
+                    provider="google"
+                    mode="export"
+                    [label]="i18n.t('translateFiles.saveToDrive')"
+                    (exportRequested)="exportToCloud('google')"
+                  />
+                }
+                @if (cloudDropbox?.isConfigured()) {
+                  <ts-dropbox-button
+                    provider="dropbox"
+                    mode="export"
+                    [label]="i18n.t('translateFiles.saveToDropbox')"
+                    (exportRequested)="exportToCloud('dropbox')"
+                  />
+                }
               } @else if (hasDoneTasks() && zipHref()) {
                 <a
                   [href]="zipHref()!"
@@ -116,12 +143,12 @@ import { formatLanguageFileTag, parseOutputFileName, validateOutputBaseName } fr
                   download="translated-files.zip"
                 >
                   <ts-icon name="download" [size]="15" />
-                  <span>Download ZIP</span>
+                  <span>{{ i18n.t('translateFiles.downloadZip') }}</span>
                 </a>
               }
               <button type="button" hlmBtn variant="outline" (click)="state.startNewJob(router)">
                 <ts-icon name="plus" [size]="15" />
-                <span>Translate Another</span>
+                <span>{{ i18n.t('translateFiles.translateAnother') }}</span>
               </button>
             </div>
           </div>
@@ -174,6 +201,18 @@ import { formatLanguageFileTag, parseOutputFileName, validateOutputBaseName } fr
             [message]="err"
             [dismissible]="true"
             (dismiss)="state.errorMessage.set(null)"
+          />
+        }
+
+        @if (cloudAuthPrompt()) {
+          <ts-error-banner
+            variant="warning"
+            [title]="i18n.t('translateFiles.signInGoogle')"
+            [message]="i18n.t('translateFiles.cloudAuthRequired')"
+            [actionLabel]="i18n.t('translateFiles.signInGoogle')"
+            [dismissible]="true"
+            (action)="toolAuth?.signIn('google')"
+            (dismiss)="cloudAuthPrompt.set(false)"
           />
         }
 
@@ -243,7 +282,7 @@ import { formatLanguageFileTag, parseOutputFileName, validateOutputBaseName } fr
             <div class="tf-preview-card">
               <div class="tf-preview-head">
                 <div class="tf-preview-head-left">
-                  <h2 class="tf-section-title">Side-by-Side Preview</h2>
+                  <h2 class="tf-section-title">{{ i18n.t('translateFiles.sideBySidePreview') }}</h2>
                   <span class="tf-route-badge">
                     {{ primarySourceCode().toUpperCase() }} → {{ activeTask.targetLanguage.toUpperCase() }}
                   </span>
@@ -258,7 +297,7 @@ import { formatLanguageFileTag, parseOutputFileName, validateOutputBaseName } fr
                       (click)="toggleCompareMode()"
                     >
                       <ts-icon name="columns" [size]="13" />
-                      <span>Compare</span>
+                      <span>{{ i18n.t('translateFiles.compare') }}</span>
                     </button>
                   }
                   @if (supportsPageRenderPreview()) {
@@ -269,7 +308,7 @@ import { formatLanguageFileTag, parseOutputFileName, validateOutputBaseName } fr
                         [class.is-active]="previewMode() === 'text'"
                         (click)="setPreviewMode('text')"
                       >
-                        Text
+                        {{ i18n.t('translateFiles.viewText') }}
                       </button>
                       <button
                         type="button"
@@ -277,7 +316,7 @@ import { formatLanguageFileTag, parseOutputFileName, validateOutputBaseName } fr
                         [class.is-active]="previewMode() === 'pages'"
                         (click)="setPreviewMode('pages')"
                       >
-                        Pages
+                        {{ i18n.t('translateFiles.viewPages') }}
                       </button>
                     </div>
                   }
@@ -453,10 +492,18 @@ import { formatLanguageFileTag, parseOutputFileName, validateOutputBaseName } fr
             </div>
           }
         }
+        @if (isSettled() && primaryTask()?.status === 'DONE' && suggestionContext(); as sugCtx) {
+          <ts-next-step-suggestions
+            [resultReady]="true"
+            [context]="sugCtx"
+            [completionKey]="primaryTask()!.taskId"
+            (suggestionClick)="onSuggestionClicked($event)"
+          />
+        }
       } @else {
         <div class="tf-empty">
-          <p>No active translation job.</p>
-          <button type="button" hlmBtn (click)="state.startNewJob(router)">Start translating</button>
+          <p>{{ i18n.t('translateFiles.emptyState') }}</p>
+          <button type="button" hlmBtn (click)="state.startNewJob(router)">{{ i18n.t('translateFiles.startTranslating') }}</button>
         </div>
       }
     </section>
@@ -1360,6 +1407,13 @@ export class TranslateOutputComponent implements OnInit, OnDestroy {
   readonly router = inject(Router);
   readonly route = inject(ActivatedRoute);
   readonly state = inject(TranslateStateService);
+  readonly i18n = inject(ToolI18nService);
+  readonly toolAuth = inject(ToolAuthService, { optional: true });
+  readonly cloudGoogleDrive = inject(CloudGoogleDriveService, { optional: true });
+  readonly cloudDropbox = inject(CloudDropboxService, { optional: true });
+  private readonly fileTransfer = inject(FileTransferService, { optional: true });
+
+  readonly cloudAuthPrompt = signal<boolean>(false);
 
   readonly Math = Math;
   readonly customOutputFileName = signal<string | null>(null);
@@ -1831,6 +1885,76 @@ export class TranslateOutputComponent implements OnInit, OnDestroy {
     }
     this.renameError.set(null);
     this.customOutputFileName.set(validation.fullName);
+  }
+
+  readonly suggestionContext = computed<SuggestionResultContext | null>(() => {
+    const task = this.primaryTask();
+    const file = this.primaryFileItem();
+    if (!task || task.status !== 'DONE' || !file) return null;
+    const fmt = (file.format || '').toLowerCase();
+    const producedType = task.outputMode === 'TEXT_ONLY'
+      ? 'text'
+      : fmt === 'pdf'
+        ? 'pdf'
+        : fmt === 'txt' || fmt === 'md' || fmt === 'csv' || fmt === 'html' || fmt === 'srt' || fmt === 'vtt'
+          ? 'text'
+          : 'file-any';
+    return {
+      sourceToolId: 'translate-files',
+      producedType,
+      outputSizeBytes: task.outputSizeBytes || file.fileSizeBytes,
+      pageCount: file.pageCount,
+      outputFormat: task.outputMode === 'TEXT_ONLY' ? (task.textExportFormat || 'txt') : fmt,
+      completedIntent: 'convert',
+    };
+  });
+
+  async exportToCloud(provider: 'google' | 'dropbox'): Promise<void> {
+    if (!this.toolAuth?.isAuthenticated()) {
+      this.cloudAuthPrompt.set(true);
+      return;
+    }
+    this.cloudAuthPrompt.set(false);
+    const task = this.primaryTask();
+    if (!task || task.status !== 'DONE') return;
+
+    const blob = await this.resolveTaskBlob(task);
+    if (!blob) {
+      this.state.errorMessage.set('Could not load translated file for cloud export.');
+      return;
+    }
+    const fileName = this.resolvedOutputFileName(task);
+    const cloud = provider === 'google' ? this.cloudGoogleDrive : this.cloudDropbox;
+    if (!cloud) return;
+    await cloud.openExportModal({
+      title: provider === 'google' ? this.i18n.t('translateFiles.saveToDrive') : this.i18n.t('translateFiles.saveToDropbox'),
+      files: [{ blob, fileName }],
+    });
+  }
+
+  onSuggestionClicked(_item: ScoredSuggestion): void {
+    const task = this.primaryTask();
+    if (!task || !this.fileTransfer) return;
+    const blob = this.state.cachedOutputBlobs()[task.taskId];
+    if (!blob) return;
+    const fileName = this.resolvedOutputFileName(task);
+    this.fileTransfer.setPendingFiles([
+      new File([blob], fileName, { type: blob.type || 'application/octet-stream' }),
+    ]);
+  }
+
+  private async resolveTaskBlob(task: TargetTranslationTask): Promise<Blob | null> {
+    const cached = this.state.cachedOutputBlobs()[task.taskId];
+    if (cached) return cached;
+    const url = task.downloadUrl;
+    if (!url) return null;
+    try {
+      const resp = await fetch(url, { credentials: 'include' });
+      if (!resp.ok) return null;
+      return await resp.blob();
+    } catch {
+      return null;
+    }
   }
 
   cancelRename(): void {

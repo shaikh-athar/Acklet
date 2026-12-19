@@ -117,8 +117,9 @@ describe('Central URL Builder & Path Routing (tools.config + subdomain.util)', (
       expect(resolveToolSlugFromPath('/tools/pdf-organize')).toBe('pdf-organize');
       expect(resolveToolSlugFromPath('/pdf-crop')).toBe('pdf-crop');
       expect(resolveToolSlugFromPath('/tools/pdf-crop')).toBe('pdf-crop');
+      expect(resolveToolSlugFromPath('/translate-files')).toBe('translate-files');
+      expect(resolveToolSlugFromPath('/file-translator')).toBe('translate-files');
       expect(resolveToolSlugFromPath('/airvault')).toBeNull();
-      expect(resolveToolSlugFromPath('/airvault', true)).toBe('airvault');
     });
 
     it('builds legacy subdomain redirect URLs preserving path, query, and hash', () => {
@@ -131,6 +132,14 @@ describe('Central URL Builder & Path Routing (tools.config + subdomain.util)', (
       ).toBe('http://tools.localhost:4200/url-shortener/links?page=2');
 
       expect(
+        buildLegacySubdomainRedirectUrl('tool.acklet.com', '/translate-files', '?lang=hi', '', prodConfig)
+      ).toBe('https://tools.acklet.com/translate-files?lang=hi');
+
+      expect(
+        buildLegacySubdomainRedirectUrl('translate-files.localhost', '/input', '', '', devConfig)
+      ).toBe('http://tools.localhost:4200/translate-files/input');
+
+      expect(
         buildLegacySubdomainRedirectUrl('unknown-tool.acklet.com', '/', '', '', prodConfig)
       ).toBeNull();
     });
@@ -140,15 +149,17 @@ describe('Central URL Builder & Path Routing (tools.config + subdomain.util)', (
       expect(isUnknownToolSubdomain('airvault.acklet.com')).toBe(true);
       expect(isUnknownToolSubdomain('qr.acklet.com')).toBe(false);
       expect(isUnknownToolSubdomain('tools.acklet.com')).toBe(false);
+      expect(isUnknownToolSubdomain('tool.acklet.com')).toBe(false);
       expect(isUnknownToolSubdomain('www.acklet.com')).toBe(false);
     });
 
-    it('keeps AirVault out of active tools list unless enabled', () => {
-      const active = getActiveToolsConfig(false);
-      expect(active).toHaveLength(22);
+    it('keeps removed airvault out of active tools list and includes translate-files', () => {
+      const active = getActiveToolsConfig();
+      expect(active).toHaveLength(23);
       expect(active.some(t => t.slug === 'airvault')).toBe(false);
-      expect(resolveToolConfig('airvault', false)).toBeUndefined();
-      expect(resolveToolConfig('airvault', true)?.slug).toBe('airvault');
+      expect(resolveToolConfig('airvault')).toBeUndefined();
+      expect(resolveToolConfig('translate-files')?.slug).toBe('translate-files');
+      expect(resolveToolConfig('file-translator')?.slug).toBe('translate-files');
     });
   });
 });

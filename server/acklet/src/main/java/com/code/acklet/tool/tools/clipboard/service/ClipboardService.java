@@ -1,9 +1,5 @@
 package com.code.acklet.tool.tools.clipboard.service;
 
-import com.code.acklet.airvault.entity.AirVaultClipboardItem;
-import com.code.acklet.airvault.entity.AirVaultSharedClipboard;
-import com.code.acklet.airvault.repository.AirVaultClipboardItemRepository;
-import com.code.acklet.airvault.repository.AirVaultSharedClipboardRepository;
 import com.code.acklet.shared.exception.BadRequestException;
 import com.code.acklet.shared.exception.ConflictException;
 import com.code.acklet.shared.exception.ForbiddenException;
@@ -26,8 +22,6 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.ObjectProvider;
-import org.springframework.core.env.Environment;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -62,15 +56,8 @@ public class ClipboardService {
     private final ClipboardFileStorageService storageService;
     private final ClipboardStorageProperties properties;
     private final ObjectMapper objectMapper;
-    private final Environment environment;
-    private final ObjectProvider<AirVaultSharedClipboardRepository> airVaultShareRepoProvider;
-    private final ObjectProvider<AirVaultClipboardItemRepository> airVaultItemRepoProvider;
 
     private final Map<String, List<SseEmitter>> sseEmitters = new ConcurrentHashMap<>();
-
-    private boolean isAirVaultEnabled() {
-        return Boolean.TRUE.equals(environment.getProperty("airvault.enabled", Boolean.class, false));
-    }
 
     public SseEmitter subscribeEvents(String code) {
         String clean = code.trim().toLowerCase();
@@ -342,7 +329,7 @@ public class ClipboardService {
         ClipboardShareEntity share;
         if (shareOpt.isEmpty()) {
             if (!createIfMissing) {
-                return checkAirVaultShareAsDto(clean, currentUser);
+                return Optional.empty();
             }
             share = autoProvisionShare(clean, currentUser);
         } else {
@@ -394,24 +381,6 @@ public class ClipboardService {
             }
         }
 
-        // 3. Connected AirVault clipboards only if AIRVAULT_ENABLED=true
-        if (isAirVaultEnabled() && currentUser != null) {
-            AirVaultSharedClipboardRepository avRepo = airVaultShareRepoProvider.getIfAvailable();
-            if (avRepo != null) {
-                avRepo.findByIdAndDeletedAtIsNull(clean).ifPresent(av ->
-                        results.putIfAbsent(av.getId(), buildAirVaultSearchMetadata(av, currentUser, now))
-                );
-                List<AirVaultSharedClipboard> avList = avRepo.findAllByOwnerIdentityIdAndDeletedAtIsNullOrderByCreatedAtDesc(currentUser.getId());
-                for (AirVaultSharedClipboard av : avList) {
-                    boolean matches = (av.getId() != null && av.getId().toLowerCase().contains(clean))
-                            || (av.getTitle() != null && av.getTitle().toLowerCase().contains(clean));
-                    if (matches) {
-                        results.putIfAbsent(av.getId(), buildAirVaultSearchMetadata(av, currentUser, now));
-                    }
-                }
-            }
-        }
-
         return new ArrayList<>(results.values());
     }
 
@@ -427,16 +396,6 @@ public class ClipboardService {
 
         if (shareOpt.isPresent()) {
             return buildSearchMetadata(shareOpt.get(), pin, currentUser, ownerToken, now);
-        }
-
-        if (isAirVaultEnabled() && currentUser != null) {
-            AirVaultSharedClipboardRepository avRepo = airVaultShareRepoProvider.getIfAvailable();
-            if (avRepo != null) {
-                Optional<AirVaultSharedClipboard> avOpt = avRepo.findByIdAndDeletedAtIsNull(clean);
-                if (avOpt.isPresent()) {
-                    return buildAirVaultSearchMetadata(avOpt.get(), currentUser, now);
-                }
-            }
         }
 
         return ClipboardSearchMetadataDto.builder()
@@ -1536,102 +1495,6 @@ public class ClipboardService {
                 .createdAt(share.getCreatedAt().toString())
                 .updatedAt(share.getUpdatedAt().toString())
                 .expiresAt(share.getExpiresAt().toString())
-                .build();
-    }
-
-    private Optional<ClipboardShareDto> checkAirVaultShareAsDto(String code, User currentUser) {
-        if (!isAirVaultEnabled() || currentUser == null) return Optional.empty();
-        AirVaultSharedClipboardRepository avShareRepo = airVaultShareRepoProvider.getIfAvailable();
-        AirVaultClipboardItemRepository avItemRepo = airVaultItemRepoProvider.getIfAvailable();
-        if (avShareRepo == null || avItemRepo == null) return Optional.empty();
-
-        Optional<AirVaultSharedClipboard> avOpt = avShareRepo.findByIdAndDeletedAtIsNull(code);
-        if (avOpt.isEmpty()) return Optional.empty();
-        AirVaultSharedClipboard av = avOpt.get();
-        if (av.getOwnerIdentityId() == null || !av.getOwnerIdentityId().equals(currentUser.getId())) {
-            throw new ForbiddenException("Unauthorized to access this AirVault clipboard");
-        }
-        if (av.getExpiresAt() != null && av.getExpiresAt().isBefore(Instant.now())) {
-            return Optional.empty();
-        }
-
-        List<AirVaultClipboardItem> avItems = avItemRepo.findByClipboardIdAndDeletedAtIsNullOrderBySeqAsc(av.getId());
-        List<ClipboardItemDto> mapped = avItems.stream().map(it -> {
-            String payload = it.getPayload() != null ? it.getPayload() : "";
-            long byteLen = payload.getBytes(StandardCharsets.UTF_8).length;
-            return ClipboardItemDto.builder()
-                    .id(it.getId() != null ? it.getId().toString() : UUID.randomUUID().toString())
-                    .shareCode(av.getId())
-                    .itemType("TEXT")
-                    .textContent(payload)
-                    .originalName(it.getAuthorName() != null ? it.getAuthorName() : ("AirVault item #" + it.getSeq()))
-                    .sizeBytes(byteLen)
-                    .detectedMime("text/plain")
-                    .createdAt(it.getCreatedAt() != null ? it.getCreatedAt().toString() : Instant.now().toString())
-                    .isEncrypted(false)
-                    .build();
-        }).toList();
-
-        long totalBytes = mapped.stream().mapToLong(ClipboardItemDto::getSizeBytes).sum();
-        int textCount = (int) mapped.stream().filter(i -> "TEXT".equalsIgnoreCase(i.getItemType())).count();
-        int imageCount = (int) mapped.stream().filter(i -> "IMAGE".equalsIgnoreCase(i.getItemType())).count();
-        int fileCount = (int) mapped.stream().filter(i -> "FILE".equalsIgnoreCase(i.getItemType())).count();
-
-        return Optional.of(ClipboardShareDto.builder()
-                .code(av.getId())
-                .title(av.getTitle())
-                .ownerDisplayName(av.getOwnerUsername())
-                .ownedByCurrentUser(true)
-                .visibility("PRIVATE")
-                .createdAt(av.getCreatedAt().toString())
-                .expiresAt(av.getExpiresAt() != null ? av.getExpiresAt().toString() : Instant.now().plus(7, ChronoUnit.DAYS).toString())
-                .liveMode(true)
-                .hasPin(false)
-                .items(mapped)
-                .textCount(textCount)
-                .imageCount(imageCount)
-                .fileCount(fileCount)
-                .totalSizeBytes(totalBytes)
-                .build());
-    }
-
-    private ClipboardSearchMetadataDto buildAirVaultSearchMetadata(AirVaultSharedClipboard av, User currentUser, Instant now) {
-        if (av.getExpiresAt() != null && av.getExpiresAt().isBefore(now)) {
-            return ClipboardSearchMetadataDto.builder()
-                    .code(av.getId())
-                    .sourceType("AIRVAULT")
-                    .status("EXPIRED")
-                    .maxTotalShareSizeBytes(properties.getMaxTotalShareSizeBytes())
-                    .expiresAt(av.getExpiresAt().toString())
-                    .build();
-        }
-        boolean owned = av.getOwnerIdentityId() != null && av.getOwnerIdentityId().equals(currentUser.getId());
-        if (!owned) {
-            return ClipboardSearchMetadataDto.builder()
-                    .code(av.getId())
-                    .sourceType("AIRVAULT")
-                    .status("UNAUTHORIZED")
-                    .visibility("PRIVATE")
-                    .ownedByCurrentUser(false)
-                    .maxTotalShareSizeBytes(properties.getMaxTotalShareSizeBytes())
-                    .build();
-        }
-        AirVaultClipboardItemRepository avItemRepo = airVaultItemRepoProvider.getIfAvailable();
-        long count = avItemRepo != null ? avItemRepo.countByClipboardIdAndDeletedAtIsNull(av.getId()) : 0L;
-        return ClipboardSearchMetadataDto.builder()
-                .code(av.getId())
-                .title(av.getTitle())
-                .ownerDisplayName(av.getOwnerUsername())
-                .ownedByCurrentUser(true)
-                .visibility("PRIVATE")
-                .sourceType("AIRVAULT")
-                .status("ACTIVE")
-                .itemCount((int) count)
-                .maxTotalShareSizeBytes(properties.getMaxTotalShareSizeBytes())
-                .remainingBytes(properties.getMaxTotalShareSizeBytes())
-                .createdAt(av.getCreatedAt().toString())
-                .updatedAt(av.getUpdatedAt().toString())
-                .expiresAt(av.getExpiresAt() != null ? av.getExpiresAt().toString() : null)
                 .build();
     }
 

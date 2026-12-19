@@ -21,7 +21,6 @@ import {
   Rainbow,
   ScreenShare,
   Shrink,
-  Vault,
   Webcam,
 } from '@animateicons/angular/lucide';
 import { Passport } from '@animateicons/angular/huge';
@@ -39,6 +38,7 @@ import { PdfOrganizeIconComponent } from './pdf-organize-icon.component';
 import { PdfSplitIconComponent } from './pdf-split-icon.component';
 import { PhotoMetadataIconComponent } from './photo-metadata-icon.component';
 import { TimezoneConverterIconComponent } from './timezone-converter-icon.component';
+import { TranslateFilesIconComponent } from './translate-files-icon.component';
 
 export type ToolIconCategory = 'Utilities' | 'Developer' | 'Design' | 'Diagnostics' | 'Security';
 
@@ -588,17 +588,15 @@ export const TOOL_ICON_ENTRIES: readonly ToolIconEntry[] = [
     aliases: ['photo-metadata-viewer', 'metadata-remover', 'exif-remover'],
   },
   {
-    toolId: 'airvault',
-    displayName: 'AirVault',
-    category: 'Security',
-    baseIcon: 'Vault',
+    toolId: 'translate-files',
+    displayName: 'Translate Files',
+    category: 'Utilities',
+    baseIcon: 'Languages',
     compositionType: 'single',
-    accentColor: 'red',
-    source: '@animateicons/angular/lucide',
-    animateIcon: Vault,
-    durationMultiplier: 0.45,
-    aliases: ['air-vault'],
-    isHiddenTool: true,
+    accentColor: 'blue',
+    source: 'ng-animated-icons',
+    composedComponent: TranslateFilesIconComponent,
+    aliases: ['file-translator'],
   },
 ];
 

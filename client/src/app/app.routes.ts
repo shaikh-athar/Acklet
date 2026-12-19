@@ -1,23 +1,9 @@
 // src/app/app.routes.ts
 import { Routes } from '@angular/router';
-import { authGuard, publisherGuard, adminGuard, airvaultEnabledGuard } from './core/auth/auth.guard';
+import { authGuard, publisherGuard, adminGuard } from './core/auth/auth.guard';
 import { ToolsRedirectComponent } from './pages/tools-redirect/tools-redirect';
 
 export const routes: Routes = [
-  // --- AirVault (Gated by AIRVAULT_ENABLED; disabled -> /airvault returns 404, /tools/app/airvault redirects to Tools Hub) ---
-  {
-    path: 'airvault',
-    canMatch: [airvaultEnabledGuard],
-    loadComponent: () => import('../tools/airvault/airvault.component').then(m => m.AirVaultComponent),
-    title: 'AirVault — Acklet'
-  },
-  {
-    path: 'tools/app/airvault',
-    canMatch: [airvaultEnabledGuard],
-    loadComponent: () => import('../tools/airvault/airvault.component').then(m => m.AirVaultComponent),
-    title: 'AirVault — Acklet'
-  },
-
   // --- Legacy Portal Tool Paths → Forward to Single Path-Based Tools Host (tools.acklet.com/<toolname>) ---
   { path: 'qr', component: ToolsRedirectComponent },
   { path: 'qr-generator', component: ToolsRedirectComponent },

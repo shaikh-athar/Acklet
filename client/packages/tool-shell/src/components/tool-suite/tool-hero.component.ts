@@ -98,6 +98,7 @@ export const DEFAULT_HERO_SOURCES: HeroSourceOption[] = [
       [class.is-drag-over]="showDropOverlay() && isDragActive()"
       [class.fill-viewport]="fillViewport()"
       tsDropZone
+      [acceptPaste]="true"
       [acceptedExtensions]="acceptedExtensions()"
       [acceptedMimeTypes]="acceptedMimeTypes()"
       [maxFileSizeBytes]="maxFileSizeBytes()"

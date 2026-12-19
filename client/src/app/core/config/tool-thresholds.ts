@@ -13,13 +13,6 @@ export interface ToolThresholdConfig {
 }
 
 export const ACKLET_TOOL_THRESHOLDS: Record<string, ToolThresholdConfig> = {
-  airvault: {
-    toolId: 'airvault',
-    primaryThresholdBytes: 100 * 1024, // 100 KB
-    maxRecommendedBytes: 1024 * 1024 * 1024, // 1 GB (Max single file)
-    degradationDescription: 'Live regex and AST detection paused to prevent main-thread lag. Payload is ready to beam immediately.',
-    optInLabel: 'Enable Deep Scanning Anyway'
-  },
   'data-lens': {
     toolId: 'data-lens',
     primaryThresholdBytes: 2 * 1024 * 1024, // 2 MB

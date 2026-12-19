@@ -100,9 +100,6 @@ import { FeatureService } from '../../../core/services/feature.service';
               >
                 <option value="">All Tools & Platform</option>
                 <option value="platform">Acklet Platform</option>
-                @if (featureSvc.isEnabled('airvaultEnabled')) {
-                  <option value="airvault">AirVault</option>
-                }
                 <option value="datalens">DataLens</option>
                 <option value="json-lens">JSONLens</option>
               </select>
@@ -334,9 +331,6 @@ import { FeatureService } from '../../../core/services/feature.service';
                     <label class="section-label-sm">Reassign Tool</label>
                     <select class="filter-select w-full" [(ngModel)]="editToolId">
                       <option value="platform">Acklet Platform</option>
-                      @if (featureSvc.isEnabled('airvaultEnabled')) {
-                        <option value="airvault">AirVault</option>
-                      }
                       <option value="datalens">DataLens</option>
                       <option value="json-lens">JSONLens</option>
                     </select>
@@ -991,7 +985,6 @@ export class AdminWorkspaceComponent implements OnInit {
 
   getToolIcon(toolId: string): string {
     if (!toolId || toolId === 'platform') return 'layout';
-    if (toolId.includes('airvault')) return 'zap';
     if (toolId.includes('data-lens') || toolId.includes('json')) return 'search';
     return 'box';
   }

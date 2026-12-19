@@ -44,6 +44,7 @@ export interface FeedbackSubmitInput {
 
 export interface FeedbackEvidenceUploadResult {
   readonly ok: boolean;
+  readonly requiresAuth?: boolean;
   readonly evidenceId?: string;
   readonly filename?: string;
   readonly contentType?: string;
@@ -53,6 +54,7 @@ export interface FeedbackEvidenceUploadResult {
 
 export interface FeedbackApiResult {
   readonly ok: boolean;
+  readonly requiresAuth?: boolean;
   readonly message: string;
 }
 
@@ -96,7 +98,7 @@ export function resolveFeedbackContextFromRoute(
     candidateSlug = 'file-converter';
   }
 
-  const routeConfig = candidateSlug ? resolveToolConfig(candidateSlug, false) : undefined;
+  const routeConfig = candidateSlug ? resolveToolConfig(candidateSlug) : undefined;
   const manifestActive = tool && tool.status !== 'hidden' ? tool : null;
 
   if (routeConfig) {
@@ -126,7 +128,7 @@ export function resolveFeedbackContextFromRoute(
   }
 
   if (manifestActive) {
-    const manifestConfig = resolveToolConfig(manifestActive.slug, false);
+    const manifestConfig = resolveToolConfig(manifestActive.slug);
     if (manifestConfig) {
       return {
         scope: 'tool',
@@ -511,6 +513,14 @@ export class FeedbackContextService {
         body: formData,
       });
 
+      if (response.status === 401) {
+        return {
+          ok: false,
+          requiresAuth: true,
+          message: this.i18n.t('shell.feedback.signInRequired'),
+        };
+      }
+
       if (response.status === 429) {
         return { ok: false, message: this.i18n.t('shell.feedback.rateLimited') };
       }
@@ -556,6 +566,14 @@ export class FeedbackContextService {
         credentials: 'include',
         body: JSON.stringify(payload),
       });
+
+      if (response.status === 401) {
+        return {
+          ok: false,
+          requiresAuth: true,
+          message: this.i18n.t('shell.feedback.signInRequired'),
+        };
+      }
 
       if (response.status === 429) {
         return {

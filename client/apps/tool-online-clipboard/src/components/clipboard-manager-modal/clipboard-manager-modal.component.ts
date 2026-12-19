@@ -262,7 +262,7 @@ export class ClipboardManagerModalComponent implements OnChanges, OnDestroy {
   readonly exportError = signal<string>('');
   readonly exportProgressPercent = signal<number>(0);
 
-  // Destination 3: Another Acklet / AirVault clipboard
+  // Destination 3: Another Acklet clipboard
   readonly exportTargetMode = signal<'existing' | 'create'>('existing');
   readonly exportSearchQuery = signal<string>('');
   readonly isSearchingExportTarget = signal<boolean>(false);
