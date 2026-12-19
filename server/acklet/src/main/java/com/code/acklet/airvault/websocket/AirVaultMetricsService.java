@@ -9,11 +9,13 @@ import org.springframework.stereotype.Service;
 
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 
 /**
  * Service providing real-time Micrometer metrics for AirVault WebSocket connection scaling,
  * active connection counts, connect/disconnect churn rates, and message throughput.
  */
+@ConditionalOnProperty(name = "airvault.enabled", havingValue = "true", matchIfMissing = false)
 @Service
 @Slf4j
 public class AirVaultMetricsService {

@@ -22,6 +22,12 @@ export const AUDIO_TRIMMER_MANIFEST: ToolRegistryItem = {
   order: 12,
   executionMode: 'browser',
   layout: 'fullBleed',
+  capabilities: {
+    accepts: ['audio'],
+    produces: ['audio'],
+    tags: ['audio', 'trim', 'cut', 'clip', 'waveform'],
+    intent: 'edit',
+  },
   addedAt: '2026-12-08',
   updatedAt: '2026-12-08',
   accent: 'blue',

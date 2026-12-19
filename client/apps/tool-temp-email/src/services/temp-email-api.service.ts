@@ -4,6 +4,7 @@ import { HttpClient, HttpHeaders, HttpErrorResponse } from '@angular/common/http
 import { Observable, throwError, firstValueFrom } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { createToolLogger } from '@acklet/shared';
+import { ToolI18nService } from '@acklet/tool-shell';
 import { MailDomain, MailAccount, MessageSummary, MessageDetail } from '../models/temp-email.models';
 import { ITempEmailProvider } from './temp-email-provider.interface';
 
@@ -26,6 +27,11 @@ export class TempEmailApiService implements ITempEmailProvider {
   readonly providerId = 'mail.tm';
   readonly providerName = 'Mail.tm';
   private readonly http = inject(HttpClient);
+  private readonly i18n = inject(ToolI18nService, { optional: true });
+
+  private msg(key: string, fallback: string): string {
+    return this.i18n ? this.i18n.t(key) : fallback;
+  }
 
   /**
    * Fetches active domains available for new accounts.
@@ -44,7 +50,13 @@ export class TempEmailApiService implements ITempEmailProvider {
       return active;
     } catch (err) {
       log.error('Failed to retrieve domains:', err);
-      throw this.handleError(err, 'Unable to retrieve available temporary domains. Please try again shortly.');
+      throw this.handleError(
+        err,
+        this.msg(
+          'tempEmail.messages.errGetDomains',
+          'Unable to retrieve available temporary domains. Please try again shortly.'
+        )
+      );
     }
   }
 
@@ -64,7 +76,10 @@ export class TempEmailApiService implements ITempEmailProvider {
       return response;
     } catch (err) {
       log.error(`Account creation failed for ${address}:`, err);
-      throw this.handleError(err, 'Failed to create email account');
+      throw this.handleError(
+        err,
+        this.msg('tempEmail.messages.errCreateAccount', 'Failed to create email account')
+      );
     }
   }
 
@@ -91,10 +106,13 @@ export class TempEmailApiService implements ITempEmailProvider {
           continue;
         }
         log.error(`Authentication failed for ${address}:`, err);
-        throw this.handleError(err, 'Failed to authenticate email account');
+        throw this.handleError(
+          err,
+          this.msg('tempEmail.messages.errAuth', 'Failed to authenticate email account')
+        );
       }
     }
-    throw new Error('Authentication failed after retries');
+    throw new Error(this.msg('tempEmail.messages.errAuthRetries', 'Authentication failed after retries'));
   }
 
   /**
@@ -116,7 +134,10 @@ export class TempEmailApiService implements ITempEmailProvider {
       };
     } catch (err) {
       log.warn('Account session token expired or invalid');
-      throw this.handleError(err, 'Account session expired or invalid');
+      throw this.handleError(
+        err,
+        this.msg('tempEmail.messages.errSessionInvalid', 'Account session expired or invalid')
+      );
     }
   }
 
@@ -144,7 +165,10 @@ export class TempEmailApiService implements ITempEmailProvider {
         totalItems: total
       };
     } catch (err) {
-      throw this.handleError(err, 'Failed to check inbox messages');
+      throw this.handleError(
+        err,
+        this.msg('tempEmail.messages.errCheckMessages', 'Failed to check inbox messages')
+      );
     }
   }
 
@@ -159,7 +183,10 @@ export class TempEmailApiService implements ITempEmailProvider {
       );
       return response;
     } catch (err) {
-      throw this.handleError(err, 'Failed to load email content');
+      throw this.handleError(
+        err,
+        this.msg('tempEmail.messages.errLoadMsg', 'Failed to load email content')
+      );
     }
   }
 
@@ -194,7 +221,10 @@ export class TempEmailApiService implements ITempEmailProvider {
         this.http.get(fullUrl, { headers, responseType: 'blob' })
       );
     } catch (err) {
-      throw this.handleError(err, 'Failed to fetch attachment file');
+      throw this.handleError(
+        err,
+        this.msg('tempEmail.messages.errFetchAttachment', 'Failed to fetch attachment file')
+      );
     }
   }
 
@@ -208,7 +238,10 @@ export class TempEmailApiService implements ITempEmailProvider {
         this.http.delete(`${getApiBase()}/messages/${messageId}`, { headers })
       );
     } catch (err) {
-      throw this.handleError(err, 'Failed to delete message');
+      throw this.handleError(
+        err,
+        this.msg('tempEmail.messages.errDeleteMsg', 'Failed to delete message')
+      );
     }
   }
 
@@ -222,23 +255,43 @@ export class TempEmailApiService implements ITempEmailProvider {
         this.http.delete(`${getApiBase()}/accounts/${accountId}`, { headers })
       );
     } catch (err) {
-      throw this.handleError(err, 'Failed to delete account on server');
+      throw this.handleError(
+        err,
+        this.msg('tempEmail.messages.errDeleteAccount', 'Failed to delete account on server')
+      );
     }
   }
 
   private handleError(err: any, fallbackMessage: string): Error {
     if (err instanceof HttpErrorResponse) {
       if (err.status === 429) {
-        return new Error('Rate limit reached (max 30 requests/min). Pausing refresh for a moment.');
+        return new Error(
+          this.msg(
+            'tempEmail.messages.errRateLimit',
+            'Rate limit reached (max 30 requests/min). Pausing refresh for a moment.'
+          )
+        );
       }
       if (err.status === 401) {
         if (err.url && err.url.includes('/token')) {
-          return new Error('Authentication failed: Invalid credentials or account pending.');
+          return new Error(
+            this.msg(
+              'tempEmail.messages.errAuthInvalid',
+              'Authentication failed: Invalid credentials or account pending.'
+            )
+          );
         }
-        return new Error('Account session expired. Please generate a new temporary address.');
+        return new Error(
+          this.msg(
+            'tempEmail.messages.errSessionExpired',
+            'Account session expired. Please generate a new temporary address.'
+          )
+        );
       }
       if (err.status === 404) {
-        return new Error('Requested resource or message not found.');
+        return new Error(
+          this.msg('tempEmail.messages.errNotFound', 'Requested resource or message not found.')
+        );
       }
       if (err.status === 422) {
         const hydraDesc = err.error?.['hydra:description'];
@@ -246,9 +299,16 @@ export class TempEmailApiService implements ITempEmailProvider {
         const detail = err.error?.detail;
         const msg = violation || hydraDesc || detail || err.error?.message;
         if (msg && msg.toLowerCase().includes('already used')) {
-          return new Error('This email address is already in use. Please choose a different username.');
+          return new Error(
+            this.msg(
+              'tempEmail.messages.errAddressInUse',
+              'This email address is already in use. Please choose a different username.'
+            )
+          );
         }
-        return new Error(msg || 'Invalid email address or domain.');
+        return new Error(
+          msg || this.msg('tempEmail.messages.errInvalidAddress', 'Invalid email address or domain.')
+        );
       }
       if (err.error?.message) {
         return new Error(err.error.message);

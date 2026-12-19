@@ -58,6 +58,55 @@ export const DEVICE_STUDIO_MODULE_ROUTES: Routes = [
       ),
     title: 'Diagnostic History & Reports — Acklet Device Studio'
   },
+  // Operation pages (canonical English slugs, no "Acklet" in title)
+  {
+    path: 'online-webcam-test',
+    loadComponent: () =>
+      import('../components/webcam/webcam-module.component').then(
+        m => m.WebcamModuleComponent
+      ),
+    title: 'Online Webcam & Camera Test | Device Studio'
+  },
+  {
+    path: 'online-mic-test',
+    loadComponent: () =>
+      import('../components/microphone/microphone-module.component').then(
+        m => m.MicrophoneModuleComponent
+      ),
+    title: 'Online Microphone Test | Device Studio'
+  },
+  {
+    path: 'speaker-sound-test',
+    loadComponent: () =>
+      import('../components/speaker/speaker-module.component').then(
+        m => m.SpeakerModuleComponent
+      ),
+    title: 'Speaker & Headphone Audio Test | Device Studio'
+  },
+  {
+    path: 'internet-speed-test',
+    loadComponent: () =>
+      import('../components/speed/speed-test-module.component').then(
+        m => m.SpeedTestModuleComponent
+      ),
+    title: 'Internet Speed Test | Device Studio'
+  },
+  {
+    path: 'check-my-ip-address',
+    loadComponent: () =>
+      import('../components/ip/ip-checker-module.component').then(
+        m => m.IpCheckerModuleComponent
+      ),
+    title: 'Public IP Address Lookup | Device Studio'
+  },
+  {
+    path: 'screen-share-test',
+    loadComponent: () =>
+      import('../components/screen/screen-share-module.component').then(
+        m => m.ScreenShareModuleComponent
+      ),
+    title: 'Screen Sharing & Display Test | Device Studio'
+  },
   // Shorthand aliases
   { path: 'reports', redirectTo: 'history', pathMatch: 'full' },
   { path: 'diagnostic-history', redirectTo: 'history', pathMatch: 'full' },
@@ -91,9 +140,9 @@ export const deviceStudioRoutes: Routes = [
     pathMatch: 'full'
   },
   ...DEVICE_STUDIO_MODULE_ROUTES,
-  // Support /devicestudio and /device-studio prefixes
+  // Canonical /device-studio prefix on tools host (tools.acklet.com/device-studio/...)
   {
-    path: 'devicestudio',
+    path: 'device-studio',
     children: [
       {
         path: '',
@@ -107,16 +156,16 @@ export const deviceStudioRoutes: Routes = [
     ]
   },
   {
-    path: 'device-studio',
-    redirectTo: 'devicestudio'
+    path: 'devicestudio',
+    redirectTo: 'device-studio'
   },
   {
     path: 'tools/devicestudio',
-    redirectTo: 'devicestudio'
+    redirectTo: 'device-studio'
   },
   {
     path: 'tools/device-studio',
-    redirectTo: 'devicestudio'
+    redirectTo: 'device-studio'
   },
   {
     path: '**',

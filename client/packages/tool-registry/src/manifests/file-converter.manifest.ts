@@ -20,8 +20,13 @@ export const FILE_CONVERTER_MANIFEST: ToolRegistryItem = {
   badge: 'updated',
   featured: true,
   order: 6,
-  subdomain: 'file-converter',
   layout: 'fullBleed',
+  capabilities: {
+    accepts: ['pdf', 'image', 'text', 'file-any'],
+    produces: ['pdf', 'image', 'text', 'file-any'],
+    tags: ['convert', 'document', 'spreadsheet', 'export', 'format'],
+    intent: 'convert'
+  },
   addedAt: '2026-11-06',
   updatedAt: '2026-11-06',
   accent: 'blue',
@@ -143,8 +148,13 @@ export const IMAGE_CONVERTER_MANIFEST: ToolRegistryItem = {
   badge: 'new',
   featured: false,
   order: 8,
-  subdomain: 'image-converter',
   layout: 'fullBleed',
+  capabilities: {
+    accepts: ['image'],
+    produces: ['image', 'pdf'],
+    tags: ['image', 'convert', 'format', 'resize', 'webp', 'png', 'jpg'],
+    intent: 'convert'
+  },
   addedAt: '2026-11-06',
   updatedAt: '2026-11-06',
   accent: 'blue',

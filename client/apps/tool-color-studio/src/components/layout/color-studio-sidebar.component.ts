@@ -1,9 +1,10 @@
 // apps/tool-color-studio/src/components/layout/color-studio-sidebar.component.ts
-import { Component, inject, computed, ChangeDetectionStrategy } from '@angular/core';
+import { Component, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ColorStudioStateService } from '../../services/color-studio-state.service';
 import { ColorStudioTab } from '../../models/color.models';
 import { TsIconComponent } from '@acklet/tool-shell';
+import { ToolMappedIconComponent } from '@acklet/icons';
 import { ColorSwatchComponent } from '../shared/color-swatch.component';
 
 interface NavModuleItem {
@@ -62,7 +63,7 @@ const SIDEBAR_MODULES: NavModuleItem[] = [
 @Component({
   selector: 'app-color-studio-sidebar',
   standalone: true,
-  imports: [CommonModule, TsIconComponent, ColorSwatchComponent],
+  imports: [CommonModule, TsIconComponent, ToolMappedIconComponent, ColorSwatchComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <!-- Mobile Backdrop Overlay -->
@@ -85,7 +86,7 @@ const SIDEBAR_MODULES: NavModuleItem[] = [
       <!-- Mobile Drawer Header -->
       <div class="sidebar-drawer-top">
         <div class="drawer-title-group">
-          <ts-icon name="palette" [size]="18" class="drawer-logo-icon" />
+          <app-tool-mapped-icon toolId="color-studio" [size]="18" class="drawer-logo-icon" />
           <span class="drawer-title">Color Studio</span>
         </div>
         <button 
@@ -112,9 +113,17 @@ const SIDEBAR_MODULES: NavModuleItem[] = [
             [class.active]="state.activeTab() === item.id"
             [attr.aria-selected]="state.activeTab() === item.id"
             (click)="selectModule(item.id)"
+            (pointerenter)="hoveredModuleId.set(item.id)"
+            (pointerleave)="clearHovered(item.id)"
+            (focusin)="focusedModuleId.set(item.id)"
+            (focusout)="clearFocused(item.id)"
           >
             <div class="module-icon-box">
-              <ts-icon [name]="item.icon" [size]="17" />
+              <app-tool-mapped-icon
+                [toolId]="'color-studio' + item.route"
+                [size]="18"
+                [active]="hoveredModuleId() === item.id || focusedModuleId() === item.id"
+              />
             </div>
             <div class="module-text-group">
               <span class="module-title">{{ item.title }}</span>
@@ -637,6 +646,16 @@ const SIDEBAR_MODULES: NavModuleItem[] = [
 export class ColorStudioSidebarComponent {
   public state = inject(ColorStudioStateService);
   public modules = SIDEBAR_MODULES;
+  public readonly hoveredModuleId = signal<ColorStudioTab | null>(null);
+  public readonly focusedModuleId = signal<ColorStudioTab | null>(null);
+
+  public clearHovered(id: ColorStudioTab): void {
+    if (this.hoveredModuleId() === id) this.hoveredModuleId.set(null);
+  }
+
+  public clearFocused(id: ColorStudioTab): void {
+    if (this.focusedModuleId() === id) this.focusedModuleId.set(null);
+  }
 
   public selectModule(id: ColorStudioTab): void {
     this.state.setActiveTab(id);

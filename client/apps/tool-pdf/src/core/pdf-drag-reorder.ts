@@ -8,6 +8,7 @@ export interface PointerDragStartParams {
   keyAttribute: string;
   scrollContainer?: HTMLElement | null;
   tiltDegrees?: number;
+  touchHoldDelayMs?: number;
   /**
    * Must update state AND synchronously flush DOM (e.g., via ChangeDetectorRef.detectChanges())
    * so FLIP after-rects can be measured before browser paint with zero flash.
@@ -47,6 +48,8 @@ export class PdfPointerDragSession {
   private settleTimer: ReturnType<typeof setTimeout> | null = null;
   private activeFlipAnims: Animation[] = [];
   private params: PointerDragStartParams | null = null;
+  private touchHoldTimer: ReturnType<typeof setTimeout> | null = null;
+  private awaitingTouchHold = false;
 
   private readonly boundMove = (ev: PointerEvent) => this.handlePointerMove(ev);
   private readonly boundUp = (ev: PointerEvent) => this.handlePointerUp(ev);
@@ -64,11 +67,17 @@ export class PdfPointerDragSession {
     const sourceEl = items[params.index];
     if (!sourceEl) return;
 
-    params.event.preventDefault();
+    const holdDelay =
+      params.event.pointerType === 'touch' ? (params.touchHoldDelayMs ?? 0) : 0;
+
+    if (holdDelay <= 0) {
+      params.event.preventDefault();
+    }
     params.event.stopPropagation();
 
     this.params = params;
     this.active = true;
+    this.awaitingTouchHold = holdDelay > 0;
     this.hasActivatedThreshold = false;
     this.activeIndex = params.index;
     this.activeKey = sourceEl.getAttribute(params.keyAttribute);
@@ -77,6 +86,15 @@ export class PdfPointerDragSession {
     this.lastX = params.event.clientX;
     this.lastY = params.event.clientY;
     this.originViewportRect = sourceEl.getBoundingClientRect();
+
+    if (holdDelay > 0) {
+      this.touchHoldTimer = setTimeout(() => {
+        this.touchHoldTimer = null;
+        if (!this.active || !this.awaitingTouchHold) return;
+        this.awaitingTouchHold = false;
+        this.activateFloatingDrag();
+      }, holdDelay);
+    }
 
     window.addEventListener('pointermove', this.boundMove, { passive: false });
     window.addEventListener('pointerup', this.boundUp);
@@ -168,6 +186,14 @@ export class PdfPointerDragSession {
 
     const dx = this.lastX - this.startX;
     const dy = this.lastY - this.startY;
+
+    if (this.awaitingTouchHold) {
+      if (Math.hypot(dx, dy) > 8) {
+        // User scrolled/moved before long-press hold completed; cancel drag cleanly
+        this.destroy();
+      }
+      return;
+    }
 
     if (!this.hasActivatedThreshold) {
       if (Math.hypot(dx, dy) < DRAG_ACTIVATION_THRESHOLD_PX) return;
@@ -437,6 +463,11 @@ export class PdfPointerDragSession {
 
   destroy(): void {
     this.detachListeners();
+    if (this.touchHoldTimer) {
+      clearTimeout(this.touchHoldTimer);
+      this.touchHoldTimer = null;
+    }
+    this.awaitingTouchHold = false;
     if (this.settleTimer) {
       clearTimeout(this.settleTimer);
       this.settleTimer = null;

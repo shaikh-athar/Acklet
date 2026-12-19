@@ -19,8 +19,13 @@ export const IMAGE_COMPRESSOR_MANIFEST: ToolRegistryItem = {
   badge: 'new',
   featured: true,
   order: 9,
-  subdomain: 'imagecompressor',
   layout: 'fullBleed',
+  capabilities: {
+    accepts: ['image'],
+    produces: ['image'],
+    tags: ['image', 'compress', 'optimize', 'shrink', 'size'],
+    intent: 'compress'
+  },
   addedAt: '2026-11-11',
   updatedAt: '2026-11-11',
   accent: 'blue',

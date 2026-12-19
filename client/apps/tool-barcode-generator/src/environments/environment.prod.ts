@@ -2,7 +2,7 @@
 export const environment = {
   production: true,
   apiBaseUrl: '/api/v1',
-  verifyBaseUrl: 'https://acklet.com/tool/barcode',
+  verifyBaseUrl: 'https://tools.acklet.com/barcode-generator',
   baseDomain: 'acklet.com',
   protocol: 'https',
   port: 443,

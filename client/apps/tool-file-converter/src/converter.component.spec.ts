@@ -437,15 +437,13 @@ describe('Landing Page Harmonization & Source Dropdown Specs', () => {
     expect(comp.availableSources[2].label).toBe('Dropbox');
     expect(comp.availableSources[3].label).toBe('Clipboard');
 
-    // Only 'This device' is configured/enabled
+    // 'This device' and 'Clipboard' are always enabled; cloud providers depend on configuration
     expect(comp.availableSources[0].isConfigured).toBe(true);
     expect(comp.availableSources[1].isConfigured).toBe(false);
     expect(comp.availableSources[2].isConfigured).toBe(false);
-    expect(comp.availableSources[3].isConfigured).toBe(false);
+    expect(comp.availableSources[3].isConfigured).toBe(true);
 
-    expect(comp.availableSources[1].tooltip).toBe('Coming soon');
-    expect(comp.availableSources[2].tooltip).toBe('Coming soon');
-    expect(comp.availableSources[3].tooltip).toBe('Coming soon');
+    expect(comp.availableSources[3].tooltip).toBe('Import from Acklet Clipboard or device clipboard');
   });
 
   it('source menu toggle, open, and close behavior works correctly', () => {

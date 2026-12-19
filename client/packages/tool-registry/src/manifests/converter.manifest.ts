@@ -19,9 +19,14 @@ export const CONVERTER_MANIFEST: ToolRegistryItem = {
   badge: 'new',
   featured: true,
   order: 7,
-  subdomain: 'file-converter',
   executionMode: 'cloud',
   layout: 'fullBleed',
+  capabilities: {
+    accepts: ['pdf', 'image', 'text', 'file-any'],
+    produces: ['pdf', 'image', 'text', 'file-any'],
+    tags: ['convert', 'document', 'spreadsheet', 'export', 'format'],
+    intent: 'convert'
+  },
   addedAt: '2026-11-06',
   updatedAt: '2026-11-06',
   accent: 'blue',

@@ -5,6 +5,7 @@ import { IconComponent } from '../../../../shared/components/icon/icon';
 import { ToolsService } from '../../../../core/services/tools.service';
 import { Tool } from '../../../../core/models/tool.model';
 import { FormsModule } from '@angular/forms';
+import { getToolUrl } from '@acklet/shared';
 
 @Component({
   selector: 'app-tool-manage',
@@ -57,7 +58,7 @@ import { FormsModule } from '@angular/forms';
                 <span>Trigger Re-sync</span>
               }
             </button>
-            <a [href]="'https://' + tool()?.subdomain" target="_blank" class="tm-btn tm-btn-primary">
+            <a [href]="getLiveToolUrl()" target="_blank" class="tm-btn tm-btn-primary">
               Visit Live Tool ↗
             </a>
           </div>
@@ -83,8 +84,8 @@ import { FormsModule } from '@angular/forms';
                 <div class="tm-metric-value">{{ tool()?.usageCount }}</div>
               </div>
               <div class="tm-metric-card">
-                <div class="tm-metric-label">Subdomain Domain</div>
-                <div class="tm-metric-value font-mono text-indigo">{{ tool()?.subdomain }}</div>
+                <div class="tm-metric-label">Tool URL</div>
+                <div class="tm-metric-value font-mono text-indigo">{{ getLiveToolUrl() }}</div>
               </div>
               <div class="tm-metric-card">
                 <div class="tm-metric-label">Runtime Engine</div>
@@ -195,8 +196,8 @@ import { FormsModule } from '@angular/forms';
             <div class="tm-code-block">
               # {{ tool()?.name }}<br/>
               {{ tool()?.description }}<br/><br/>
-              ## Deployed Subdomain<br/>
-              https://{{ tool()?.subdomain }}<br/><br/>
+              ## Deployed URL<br/>
+              {{ getLiveToolUrl() }}<br/><br/>
               ## Execution Specification<br/>
               Mode: {{ tool()?.executionMode }}<br/>
               Runtime: {{ tool()?.runtime }}
@@ -806,6 +807,11 @@ export class ToolManageComponent implements OnInit {
   getInitials(name?: string): string {
     if (!name) return 'AT';
     return name.split(' ').map(n => n[0]).slice(0, 2).join('').toUpperCase();
+  }
+
+  getLiveToolUrl(): string {
+    const slug = this.tool()?.slug;
+    return slug ? getToolUrl(slug) : '';
   }
 
   triggerResync(): void {

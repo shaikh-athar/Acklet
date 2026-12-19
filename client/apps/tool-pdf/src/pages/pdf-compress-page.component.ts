@@ -14,6 +14,8 @@ import {
 import { CommonModule } from '@angular/common';
 import { DomSanitizer } from '@angular/platform-browser';
 import {
+  CloudDropboxService,
+  CloudGoogleDriveService,
   DropZoneDirective,
   DropZoneRejectedFile,
   FileTransferService,
@@ -21,13 +23,15 @@ import {
   PresetChipItem,
   ToolHeroComponent,
   ToolShellComponent,
+  TsDropboxButtonComponent,
   TsErrorBannerComponent,
   TsIconComponent,
+  TsNextStepSuggestionsComponent,
   TsProgressBarComponent,
   TsTooltipDirective
 } from '@acklet/tool-shell';
 import { TOOL_REGISTRY, ToolRegistryItem } from '@acklet/tool-registry';
-import { downloadBlob, formatBytes } from '@acklet/shared';
+import { downloadBlob, formatBytes, resolveActiveOperationFromLocation } from '@acklet/shared';
 import {
   PDF_COMPRESS_LANDING_CONFIG,
   PDF_TOOL_LIMITS,
@@ -59,10 +63,12 @@ import { PDF_WORKSPACE_SHARED_STYLES } from './pdf-workspace.styles';
     ToolHeroComponent,
     DropZoneDirective,
     TsIconComponent,
+    TsDropboxButtonComponent,
     TsErrorBannerComponent,
     TsProgressBarComponent,
     TsTooltipDirective,
-    PdfSystemPreviewOverlayComponent
+    PdfSystemPreviewOverlayComponent,
+    TsNextStepSuggestionsComponent
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -86,8 +92,8 @@ import { PDF_WORKSPACE_SHARED_STYLES } from './pdf-workspace.styles';
       @if (!selectedFile() && !result()) {
         <ts-tool-hero
           headingId="pdf-compress-hero-heading"
-          [headlines]="landing.headlines"
-          [headlineIntervalMs]="4000"
+          [headlines]="heroHeadlines"
+          [headlineIntervalMs]="activeOperation ? 0 : 4000"
           [fillViewport]="true"
           [subtext]="landing.subtext"
           [showPrivacyBadge]="false"
@@ -212,6 +218,24 @@ import { PDF_WORKSPACE_SHARED_STYLES } from './pdf-workspace.styles';
               <span>{{ res.usedOriginalFallback ? 'Download Original PDF' : 'Download' }}</span>
             </button>
 
+            @if (cloudDropbox?.isConfigured()) {
+              <ts-dropbox-button
+                mode="export"
+                label="Save to Dropbox"
+                [disabled]="!!filenameError()"
+                (exportRequested)="saveResultToCloud('dropbox')"
+              />
+            }
+            @if (cloudGoogleDrive?.isConfigured()) {
+              <ts-dropbox-button
+                provider="google"
+                mode="export"
+                label="Save to Drive"
+                [disabled]="!!filenameError()"
+                (exportRequested)="saveResultToCloud('google')"
+              />
+            }
+
             <button
               type="button"
               hlmBtn
@@ -266,6 +290,17 @@ import { PDF_WORKSPACE_SHARED_STYLES } from './pdf-workspace.styles';
               </div>
             </div>
           }
+
+          <ts-next-step-suggestions
+            [resultReady]="!!result()"
+            [context]="{
+              sourceToolId: 'pdf-compress',
+              producedType: 'pdf',
+              outputSizeBytes: res.compressedBytes,
+              completedIntent: 'compress'
+            }"
+            [completionKey]="res.outputFileName + ':' + res.compressedBytes"
+          />
         </section>
       } @else {
         <!-- 2. INPUT WORKSPACE VIEW -->
@@ -444,8 +479,17 @@ import { PDF_WORKSPACE_SHARED_STYLES } from './pdf-workspace.styles';
 export class PdfCompressPageComponent implements OnInit, OnDestroy {
   readonly manifest: ToolRegistryItem = TOOL_REGISTRY['pdf-compress'];
   readonly landing = PDF_COMPRESS_LANDING_CONFIG;
+  readonly activeOperation = (() => {
+    const op = resolveActiveOperationFromLocation();
+    return op?.toolSlug === 'pdf-compress' ? op : null;
+  })();
+  readonly heroHeadlines = this.activeOperation
+    ? [{ text: this.activeOperation.h1 }]
+    : this.landing.headlines;
   readonly limits = PDF_TOOL_LIMITS;
   private readonly fileTransfer = inject(FileTransferService, { optional: true });
+  readonly cloudDropbox = inject(CloudDropboxService, { optional: true });
+  readonly cloudGoogleDrive = inject(CloudGoogleDriveService, { optional: true });
   private readonly sanitizer = inject(DomSanitizer, { optional: true });
   readonly previewController = new PdfSystemPreviewController(this.sanitizer);
 
@@ -472,7 +516,17 @@ export class PdfCompressPageComponent implements OnInit, OnDestroy {
   private thumbAbortController: AbortController | null = null;
 
   ngOnInit(): void {
+    if (this.activeOperation?.toolSlug === 'pdf-compress') {
+      this.applyOperationPrefill(this.activeOperation.prefill);
+    }
     this.consumeTransferredFiles();
+  }
+
+  applyOperationPrefill(prefill: Record<string, unknown>): void {
+    if (!prefill) return;
+    if (prefill['level'] === 'low' || prefill['level'] === 'medium' || prefill['level'] === 'high') {
+      this.level.set(prefill['level']);
+    }
   }
 
   ngOnDestroy(): void {
@@ -652,6 +706,18 @@ export class PdfCompressPageComponent implements OnInit, OnDestroy {
     this.outputFilenameInput.set(check.filename);
     downloadBlob(res.blob, check.filename);
     this.hasDownloaded.set(true);
+  }
+
+  async saveResultToCloud(provider: 'dropbox' | 'google'): Promise<void> {
+    const cloud = provider === 'google' ? this.cloudGoogleDrive : this.cloudDropbox;
+    const providerLabel = provider === 'google' ? 'Google Drive' : 'Dropbox';
+    const res = this.result();
+    const check = this.filenameCheck();
+    if (!res || !check.filename || !cloud) return;
+    await cloud.openExportModal({
+      title: `Save compressed PDF to ${providerLabel}`,
+      files: [{ blob: res.blob, fileName: check.filename }]
+    });
   }
 
   handoffToTool(targetTool: 'pdf-split' | 'pdf-merge'): void {

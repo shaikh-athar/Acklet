@@ -4,11 +4,12 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { IconComponent } from '../../../shared/components/icon/icon';
 import { WorkspaceStateService, StoreItem } from '../../../core/services/workspace-state.service';
+import { ToolMappedIconComponent, resolveToolIconEntry } from '@acklet/icons';
 
 @Component({
   selector: 'app-workspace-store',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, IconComponent],
+  imports: [CommonModule, FormsModule, RouterLink, IconComponent, ToolMappedIconComponent],
   template: `
     <div class="st-wrapper">
       <!-- Header -->
@@ -173,9 +174,17 @@ import { WorkspaceStateService, StoreItem } from '../../../core/services/workspa
                       'transform': 'translateY(' + (idx * 10) + 'px) scale(' + (1 - idx * 0.04) + ')',
                       'opacity': 1 - (idx * 0.15)
                     }"
+                    (pointerenter)="hoveredDeckToolId.set(tool.id)"
+                    (pointerleave)="hoveredDeckToolId.set(null)"
+                    (focusin)="hoveredDeckToolId.set(tool.id)"
+                    (focusout)="hoveredDeckToolId.set(null)"
                   >
                     <div class="st-deck-card-top">
-                      <app-icon name="box" class="st-deck-tool-icon" />
+                      @if (hasMappedIcon(tool.slug)) {
+                        <app-tool-mapped-icon [toolId]="tool.slug" [size]="20" [active]="hoveredDeckToolId() === tool.id" class="st-deck-tool-icon" />
+                      } @else {
+                        <app-icon name="box" class="st-deck-tool-icon" />
+                      }
                       <span class="st-deck-tool-cat">{{ tool.category }}</span>
                     </div>
                     <h4 class="st-deck-tool-name">{{ tool.name }}</h4>
@@ -776,7 +785,12 @@ export class WorkspaceStoreComponent {
   readonly searchQuery = signal('');
   readonly activeTab = signal<'all' | 'tool_used' | 'file_downloaded' | 'file_edited' | 'working_on' | 'collections'>('all');
   readonly showSimPanel = signal(false);
+  readonly hoveredDeckToolId = signal<string | null>(null);
   readonly collections = this.stateSvc.collections;
+
+  hasMappedIcon(slug?: string): boolean {
+    return Boolean(slug && resolveToolIconEntry(slug));
+  }
 
   // Form values for simulation
   newItemName = '';

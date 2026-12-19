@@ -3,7 +3,7 @@ title: "Acklet Subdomain Routing & Host Dispatch"
 type: module
 status: done
 created: 2026-10-20
-last_updated: 2026-12-09
+last_updated: 2026-12-12
 owner: "Acklet Platform Team"
 related:
   - "[[00-index/modules-moc]]"
@@ -12,39 +12,41 @@ related:
   - "[[03-modules/audio-shared-lib]]"
   - "[[07-operations/setup-and-local-dev]]"
 depends_on:
-  - "[[04-decisions/ADR-001-subdomain-routing-and-same-origin-audio]]"
-tags: [module, routing, subdomains, dns, angular, shared]
+  - "[[04-decisions/ADR-009-path-based-tools-host-migration]]"
+tags: [module, routing, tools-host, dns, angular, shared]
 ---
 
-# Acklet Subdomain Routing & Host Dispatch
+# Acklet Path-Based Tools Host & Redirect Routing
 
 ## 1. Basic Information
-- **Summary:** Hostname- and path-based dispatch layer routing each standalone Acklet tool to its dedicated subdomain (`https://<slug>.acklet.com` / `http://<slug>.localhost:4200`), Tools Hub (`tools.acklet.com`), or same-origin portal route.
-- **Purpose:** Isolates tool runtime origins, SEO metadata, and application bundles while supporting zero-config local development over RFC 6761 `*.localhost`.
-- **Scope:** Covers `@acklet/shared` subdomain utilities, `client/src/main.ts` bootstrap dispatch, `RESERVED_SUBDOMAINS`, wildcard DNS/TLS setup, and same-origin exceptions (`audio-trimmer`, `audio-converter`).
-- **Entry Point / URL:** Production `https://<slug>.acklet.com` and `https://tools.acklet.com`; local `http://<slug>.localhost:4200` and `http://tools.localhost:4200`; indexed via [[00-index/modules-moc]].
+- **Summary:** Single-source config (`tools.config.ts`) and path-based dispatch layer routing every Acklet tool to `https://tools.acklet.com/<toolname>` (`http://tools.localhost:4200/<toolname>` locally), with permanent `301` redirects from legacy per-tool subdomains and `404` on unknown hosts or disabled AirVault.
+- **Purpose:** Consolidates origins, cookies, CORS, CSP, and SEO (`sitemap.xml`, `robots.txt`, canonical/OG URLs) onto `tools.acklet.com` while preserving in-memory audio and PDF suite handoffs on the same origin.
+- **Scope:** Covers `client/packages/shared/src/{tools.config.ts,subdomain.util.ts}`, `client/src/main.ts`, `client/src/app/app.routes.ts`, `ToolsRedirectComponent`, `Caddyfile`, and `infra/Caddyfile.prod`.
+- **Entry Point / URL:** Production `https://tools.acklet.com/<slug>` (Tools Hub at `https://tools.acklet.com/`); local `http://tools.localhost:4200/<slug>` (or Caddy `:3000`); indexed via [[00-index/modules-moc]].
 
 ## 2. Advanced Information
 - **Code Roots & Surface:**
   - `slug:` `subdomain-routing`
   - `surface:` `shared`
   - `execution_mode:` `browser`
-  - `code_roots:` [subdomain.util.ts](../../client/packages/shared/src/subdomain.util.ts), [main.ts](../../client/src/main.ts), [app.routes.ts](../../client/src/app/app.routes.ts)
+  - `code_roots:` [tools.config.ts](../../client/packages/shared/src/tools.config.ts), [subdomain.util.ts](../../client/packages/shared/src/subdomain.util.ts), [main.ts](../../client/src/main.ts), [app.routes.ts](../../client/src/app/app.routes.ts), [Caddyfile](../../Caddyfile), [Caddyfile.prod](../../infra/Caddyfile.prod)
 - **Architecture & Component Map:**
-  - **URL Builders (`@acklet/shared`):**
+  - **Single Source Config ([tools.config.ts](../../client/packages/shared/src/tools.config.ts)):**
+    - `TOOLS_CONFIG`: canonical slug, `/<slug>` route, title, category, aliases, sub-tool paths (Color Studio & Device Studio), and status (`active` vs disabled AirVault).
+  - **URL Builders ([subdomain.util.ts](../../client/packages/shared/src/subdomain.util.ts)):**
     - `getPortalUrl(config?)` -> `https://acklet.com` (prod) / `http://localhost:4200` (local).
     - `getToolsHubUrl(categorySlug?, config?)` -> `https://tools.acklet.com` / `http://tools.localhost:4200` with optional `?category=`.
-    - `getToolUrl(slug, config?)` -> rejects `RESERVED_SUBDOMAINS`; returns same-origin portal URL (`https://acklet.com/<slug>`) for `SAME_ORIGIN_ROUTE_TOOLS` (`audio-trimmer`, `trim-audio`, `audio-converter`), otherwise `https://<slug>.acklet.com` or `http://<slug>.localhost:4200`.
-    - `isToolsHubHostname(hostname?)` & `extractToolSlugFromHostname(hostname?)` -> resolves tool slug from `window.location.hostname`.
+    - `getToolUrl(slug, config?)` -> resolves canonical hyphenated slug via `getCanonicalToolSlug()`, rejects `RESERVED_SUBDOMAINS`, and returns `https://tools.acklet.com/<slug>` (prod) or `http://tools.localhost:4200/<slug>` (local).
+    - `resolveToolSlugFromPath(pathname?)`, `buildLegacySubdomainRedirectUrl(...)`, and `isUnknownToolSubdomain(...)`. `extractToolSlugFromHostname()` now returns `null` for `tools.*` path-based dispatch.
   - **Bootstrap Dispatch ([main.ts](../../client/src/main.ts)):**
-    - Evaluates `extractToolSlugFromHostname(hostname)`, `?tool=<slug>` query param (`validQueryTools`), and fallback path matchers (e.g. `/qr`, `/tools/clipboard`, `/convert`, `/audio-trimmer`) to lazy-bootstrap the exact standalone tool `AppComponent` or `tools-hub`, falling back to `acklet-portal` (`App`).
-  - **Same-Origin Exception ([[04-decisions/ADR-001-subdomain-routing-and-same-origin-audio]]):**
-    - `audio-trimmer`, `trim-audio`, and `audio-converter` intentionally share the portal origin so in-memory `File`/`AudioBuffer` handoffs (`AudioFileStoreService`) never cross origins or touch persistent storage.
+    - Legacy tool subdomains redirect client-side via `buildLegacySubdomainRedirectUrl()`; unknown subdomains render `NotFoundComponent` (404); `tools.*` dispatches `/<slug>` (plus `/<suite>/<subtool>`) or Tools Hub (`/`), returning 404 for unknown paths or disabled `/airvault`.
+  - **HTTP `301` Edge Redirects ([Caddyfile.prod](../../infra/Caddyfile.prod) & [Caddyfile](../../Caddyfile)):**
+    - Every legacy `<tool>.acklet.com` and alias (`qr`, `urlshortener`, `short`, `colorstudio`, `devicestudio`, `imagecompressor`, `barcode`, `converter`, `tempmail`, `timezone`, `trim-audio`, etc.) issues a `301` redirect to `tools.acklet.com/<canonical-slug>{uri}` preserving path + query string; `*.acklet.com` catch-all returns `404`.
 - **Interfaces, APIs & Data Model:**
   - `RESERVED_SUBDOMAINS`: `tools`, `www`, `api`, `app`, `admin`, `static`, `cdn`, `assets`, `mail`, `dev`.
-  - **Local `*.localhost` Resolution:** Modern browsers resolve `*.localhost` to `127.0.0.1` without `/etc/hosts` edits. Run `ng serve` (via [Caddyfile](../../Caddyfile) on `:3000` or direct `:4200`) and visit `http://<slug>.localhost:4200`.
-  - **Production DNS & TLS:** `A @ -> <EDGE_IP>` and `CNAME * -> acklet.com` with wildcard TLS covering `acklet.com` and `*.acklet.com`.
-  - **Backend Persistence:** `V51__add_tools_runtime_and_subdomain_fields.sql` adds runtime and subdomain metadata to the catalog schema.
+  - **Local Resolution:** Browsers resolve `tools.localhost` -> `127.0.0.1` via RFC 6761 without `/etc/hosts` edits. Run `npm start` (`:4200`) or Caddy (`:3000`) and visit `http://tools.localhost:4200/<slug>`.
+  - **Production DNS & TLS:** `tools.acklet.com` points to edge proxy; wildcard cert covers `acklet.com`, `tools.acklet.com`, and `*.acklet.com` for `301` termination.
+  - **Same-Origin Suites:** Audio Trimmer/Converter and PDF Merge/Split/Compress all run on `tools.acklet.com` so in-memory `File`/`Uint8Array` handoffs remain same-origin.
 - **Dependencies & Licensing:**
   - Pure TypeScript module inside `@acklet/shared` with Vitest unit tests (`subdomain.util.spec.ts`); zero external runtime dependencies.
 - **Design System, Accessibility & Responsive Constraints:**
@@ -64,6 +66,8 @@ tags: [module, routing, subdomains, dns, angular, shared]
 - `2026-10-20` — Replaced legacy `/tools/app/:id` architecture with wildcard subdomain routing (`subdomain.util.ts`) and `main.ts` host/path dispatch.
 - `2026-11-10` — Added `SAME_ORIGIN_ROUTE_TOOLS` exception for `audio-trimmer` and `audio-converter` per [[04-decisions/ADR-001-subdomain-routing-and-same-origin-audio]].
 - `2026-12-09` — Migrated and updated doc to reflect `client/packages/shared/src/subdomain.util.ts` and `main.ts` dispatch.
+- `2026-12-11` — Migrated all tools from per-tool subdomains to `https://tools.acklet.com/<toolname>` (`tools.config.ts`, path-based `main.ts` dispatch, `Caddyfile.prod` 301s, unknown subdomain 404, `sitemap.xml`, `robots.txt`) per [[04-decisions/ADR-009-path-based-tools-host-migration]].
+- `2026-12-12` — Extended path dispatch in `client/src/main.ts` and `infra/Caddyfile.prod` (`try_files {path} {path}/index.html /index.html`) for operation pages (`/<tool-slug>/<operation-slug>`) with unknown-operation redirect to `/<tool-slug>` and prerender HTML serving ([[07-operations/operation-pages]]).
 
 ## 5. What Remains
 - Align manifest subdomain edge case (`image-compressor` uses `subdomain: 'imagecompressor'` without hyphen) or document alias redirects in edge ingress.
@@ -84,3 +88,5 @@ tags: [module, routing, subdomains, dns, angular, shared]
 | date | change | requirement or reason | files affected | how to revert |
 |---|---|---|---|---|
 | 2026-12-09 | Migrated to Master Template; documented `@acklet/shared/subdomain.util.ts`, `main.ts` dispatch, `RESERVED_SUBDOMAINS`, and same-origin audio exception | Phase 2 vault migration and ADR-001 alignment | `docs/03-modules/subdomain-routing.md` | Restore from `git checkout HEAD -- docs/` |
+| 2026-12-11 | Migrated module doc from per-tool subdomains to path-based `tools.acklet.com/<slug>` host, `tools.config.ts`, 301 edge redirects, and unknown subdomain 404 | Single path-based tools host migration ([[04-decisions/ADR-009-path-based-tools-host-migration]]) | `client/packages/shared/src/{tools.config.ts,subdomain.util.ts}`, `client/src/{main.ts,app/app.routes.ts}`, `Caddyfile`, `infra/Caddyfile.prod`, `docs/03-modules/subdomain-routing.md` | Revert path-based routing commits listed in `ADR-009` |
+| 2026-12-12 | Documented `/<tool-slug>/<operation-slug>` dispatch, unknown-operation redirect fallback, and Caddy prerender `try_files` rule | Operation pages Phase 1 routing & prerender ([[07-operations/operation-pages]]) | `client/packages/shared/src/operations.config.ts`, `client/src/main.ts`, `infra/Caddyfile.prod`, `docs/03-modules/subdomain-routing.md` | Revert `operations.config.ts`, `main.ts`, and `Caddyfile.prod` operation routing changes |

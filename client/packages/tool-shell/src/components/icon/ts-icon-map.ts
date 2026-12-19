@@ -1,5 +1,6 @@
 // packages/tool-shell/src/components/icon/ts-icon-map.ts
 import { Type } from '@angular/core';
+import { CLOUD_BRAND_ICONS } from './cloud-brand-icons';
 import {
   LucideCopy,
   LucideClipboard,
@@ -208,7 +209,9 @@ import {
   LucideFileSliders,
   LucideFileSpreadsheet,
   LucideEarth,
-  LucideLandPlot
+  LucideLandPlot,
+  LucideThumbsUp,
+  LucideThumbsDown
 } from '@lucide/angular';
 import { FORMAT_ICONS_DATA } from '../icons/format-icons.data';
 
@@ -272,6 +275,7 @@ export interface IconDefinition {
   animated?: Type<any>;       // ng-animated-icons component
   lucide?: any;               // Lucide fallback component
   customSrc?: string;         // Custom image or SVG data URI / URL
+  preserveColor?: boolean;    // Keep full brand colors in dark theme instead of monochrome invert
   svgPaths?: {                // Inline SVG paths colored cleanly via currentColor
     viewBox: string;
     paths: string[];
@@ -1235,6 +1239,12 @@ export const TS_ICON_MAP: Record<string, IconDefinition> = {
   'message-square': {
     lucide: LucideMessageSquare
   },
+  'thumbs-up': {
+    lucide: LucideThumbsUp
+  },
+  'thumbs-down': {
+    lucide: LucideThumbsDown
+  },
   wifi: {
     lucide: LucideWifi
   },
@@ -1583,6 +1593,14 @@ export const TS_ICON_MAP: Record<string, IconDefinition> = {
     lucide: LucideMinimize2,
     notes: 'PDF Compress tool identity'
   },
+  'pdf-organize': {
+    lucide: LucideLayoutGrid,
+    notes: 'PDF Organize tool identity'
+  },
+  'pdf-crop': {
+    lucide: LucideCrop,
+    notes: 'PDF Crop tool identity'
+  },
   'audio-trimmer': {
     lucide: LucideScissors,
     notes: 'Audio Trimmer tool identity'
@@ -1590,5 +1608,29 @@ export const TS_ICON_MAP: Record<string, IconDefinition> = {
   'audio-converter': {
     lucide: LucideArrowLeftRight,
     notes: 'Audio Converter tool identity'
+  },
+  'google-drive': {
+    customSrc: CLOUD_BRAND_ICONS.googleDrive,
+    preserveColor: true,
+    category: 'brand',
+    notes: 'Official Google Drive logo'
+  },
+  drive: {
+    customSrc: CLOUD_BRAND_ICONS.googleDrive,
+    preserveColor: true,
+    category: 'brand',
+    notes: 'Official Google Drive logo alias'
+  },
+  dropbox: {
+    customSrc: CLOUD_BRAND_ICONS.dropbox,
+    preserveColor: true,
+    category: 'brand',
+    notes: 'Official Dropbox logo'
+  },
+  onedrive: {
+    customSrc: CLOUD_BRAND_ICONS.oneDrive,
+    preserveColor: true,
+    category: 'brand',
+    notes: 'Official OneDrive logo'
   }
 };

@@ -12,6 +12,7 @@ import {
   SimpleChanges, 
   OnDestroy,
   NgZone,
+  effect,
   inject
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -46,6 +47,7 @@ export interface PillTabItem {
               #tabButtons
               class="ts-pill-tab-btn"
               [class.active]="activeTabId() === tab.id"
+              [class.has-indicator]="isIndicatorReady()"
               [attr.aria-selected]="activeTabId() === tab.id"
               [attr.tabindex]="activeTabId() === tab.id ? 0 : -1"
               (click)="selectTab(tab.id)"
@@ -97,15 +99,17 @@ export interface PillTabItem {
       min-width: min-content;
     }
     
-    /* Sliding Indicator matching reference pill button look */
+    /* Sliding Active Indicator (Clean white pill badge with blue text only, no blue border) */
     .ts-pill-active-indicator {
       position: absolute;
       top: 4px;
       left: 0;
       height: calc(100% - 8px);
       border-radius: var(--ts-radius-full, 9999px);
-      background: var(--surface-hover, #EFEFEF);
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+      background: #FFFFFF;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+      box-sizing: border-box;
       z-index: 1;
       pointer-events: none;
       opacity: 0;
@@ -114,8 +118,9 @@ export interface PillTabItem {
                   opacity 150ms ease;
     }
     :host-context([data-theme="dark"]) .ts-pill-active-indicator {
-      background: #27272A;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+      background: #1C2029;
+      border-color: rgba(255, 255, 255, 0.14);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
     }
     .ts-pill-active-indicator.is-ready {
       opacity: 1;
@@ -128,16 +133,16 @@ export interface PillTabItem {
       align-items: center;
       justify-content: center;
       gap: 5px;
-      padding: 8px 16px;
-      min-height: 40px;
+      padding: 7px 15px;
+      min-height: 36px;
       font-family: var(--ts-font-sans, "DM Sans", sans-serif);
       font-size: 13.5px;
       font-weight: 500;
       border-radius: var(--ts-radius-full, 9999px);
       background: transparent;
-      border: none;
+      border: 1px solid transparent;
       outline: none;
-      color: var(--text-muted, #71717A);
+      color: var(--text-muted, #52525B);
       cursor: pointer;
       scroll-snap-align: start;
       flex-shrink: 0;
@@ -146,23 +151,49 @@ export interface PillTabItem {
     }
     .ts-pill-tab-btn:hover:not(.active) {
       color: var(--text, #09090B);
-      background: var(--surface-hover, rgba(0, 0, 0, 0.04));
+      background: rgba(15, 23, 42, 0.05);
     }
     :host-context([data-theme="dark"]) .ts-pill-tab-btn:hover:not(.active) {
       color: var(--text, #FCFCFC);
-      background: rgba(255, 255, 255, 0.05);
+      background: rgba(255, 255, 255, 0.07);
     }
     .ts-pill-tab-btn.active {
-      color: var(--text, #09090B);
+      color: #2563EB !important;
       font-weight: 600;
+      background: #FFFFFF;
+      border-color: rgba(15, 23, 42, 0.08);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+    }
+    .ts-pill-tab-btn.active.has-indicator {
+      background: transparent;
+      border-color: transparent;
+      box-shadow: none;
+    }
+    .ts-pill-tab-btn.active .ts-pill-count {
+      color: #2563EB;
+      opacity: 0.85;
     }
     :host-context([data-theme="dark"]) .ts-pill-tab-btn.active {
-      color: #FCFCFC;
+      color: #60A5FA !important;
+      background: #1C2029;
+      border-color: rgba(255, 255, 255, 0.14);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+    }
+    :host-context([data-theme="dark"]) .ts-pill-tab-btn.active.has-indicator {
+      background: transparent;
+      border-color: transparent;
+      box-shadow: none;
+    }
+    :host-context([data-theme="dark"]) .ts-pill-tab-btn.active .ts-pill-count {
+      color: #93C5FD;
     }
     .ts-pill-tab-btn:focus-visible {
-      outline: 2px solid var(--ts-focus-ring) !important;
+      outline: 2px solid rgba(15, 23, 42, 0.28) !important;
       outline-offset: 2px;
       z-index: 3;
+    }
+    :host-context([data-theme="dark"]) .ts-pill-tab-btn:focus-visible {
+      outline-color: rgba(255, 255, 255, 0.35) !important;
     }
     .ts-pill-count {
       opacity: 0.75;
@@ -193,6 +224,18 @@ export class TsPillTabsComponent implements AfterViewInit, OnChanges, OnDestroy 
   readonly isIndicatorReady = signal<boolean>(false);
 
   private resizeObserver?: ResizeObserver;
+
+  constructor() {
+    effect(() => {
+      this.activeTabId();
+      this.tabs();
+      if (typeof requestAnimationFrame === 'function') {
+        requestAnimationFrame(() => this.updateIndicator(false));
+      } else {
+        setTimeout(() => this.updateIndicator(false), 0);
+      }
+    });
+  }
 
   ngAfterViewInit(): void {
     this.updateIndicator(true);

@@ -14,20 +14,20 @@ import java.util.List;
 public class TempCodeProperties {
 
     /**
-     * Public base URL for temporary verification links for barcodes (e.g. http://barcode.localhost:4200).
+     * Public base URL for temporary verification links for barcodes (e.g. http://tools.localhost:4200/barcode-generator).
      */
-    private String verifyBaseUrl = "http://barcode.localhost:4200";
+    private String verifyBaseUrl = "http://tools.localhost:4200/barcode-generator";
 
     /**
-     * Public base URL for temporary verification links for QR codes (e.g. http://qr.localhost:4200).
+     * Public base URL for temporary verification links for QR codes (e.g. http://tools.localhost:4200/qr-generator).
      */
-    private String qrVerifyBaseUrl = "http://qr.localhost:4200";
+    private String qrVerifyBaseUrl = "http://tools.localhost:4200/qr-generator";
 
     public String resolveVerifyBaseUrl(String barcodeFormat) {
         if ("qrcode".equalsIgnoreCase(barcodeFormat)) {
-            return qrVerifyBaseUrl != null && !qrVerifyBaseUrl.isBlank() ? qrVerifyBaseUrl : "http://qr.localhost:4200";
+            return qrVerifyBaseUrl != null && !qrVerifyBaseUrl.isBlank() ? qrVerifyBaseUrl : "http://tools.localhost:4200/qr-generator";
         }
-        return verifyBaseUrl != null && !verifyBaseUrl.isBlank() ? verifyBaseUrl : "http://barcode.localhost:4200";
+        return verifyBaseUrl != null && !verifyBaseUrl.isBlank() ? verifyBaseUrl : "http://tools.localhost:4200/barcode-generator";
     }
 
     /**

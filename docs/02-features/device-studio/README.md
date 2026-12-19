@@ -3,7 +3,7 @@ title: "Acklet Device Studio"
 type: feature
 status: done
 created: 2026-10-15
-last_updated: 2026-12-09
+last_updated: 2026-12-14
 owner: "tools-engineering"
 related:
   - "[[00-index/features-moc]]"
@@ -618,6 +618,7 @@ node scripts/check-surface-scope.mjs tools HEAD
 - `2026-11-10` — Shipped all 6 diagnostic modules, Meeting Readiness Quick Check, and Diagnostic History/Reports with 51 passing Vitest specs across 5 suites and 22 internal ADRs (indexed via [[04-decisions/ADR-007-device-studio-architecture-decisions]]).
 - `2026-11-20` — Completed mobile layout boundaries, 500ms `TechnicalDetailsComponent` grid animations, `NavigationEnd` scroll reset, and `/s/` Vite proxy scoping fix (`ADR-019`–`ADR-022`).
 - `2026-12-09` — Migrated to `02-features/device-studio/README.md` under Master Template, converted `file://` links to repo-relative paths, and added Obsidian wikilinks.
+- `2026-12-14` — Applied `@acklet/icons` `ToolMappedIconComponent` (`device-studio/*`) with hover/focus animation and preserved studio blue/neutral tile styling across [device-studio-landing.component.ts](../../../client/apps/tool-device-studio/src/components/landing/device-studio-landing.component.ts), [module-header.component.ts](../../../client/apps/tool-device-studio/src/components/shared/module-header.component.ts), [history-reports-module.component.ts](../../../client/apps/tool-device-studio/src/components/history/history-reports-module.component.ts), and [meeting-readiness.component.ts](../../../client/apps/tool-device-studio/src/components/readiness/meeting-readiness.component.ts), and added [platform-brand-icon.component.ts](../../../client/apps/tool-device-studio/src/components/shared/platform-brand-icon.component.ts) vector logos (`Zoom`, `Google Meet`, `MS Teams`, `Cisco Webex`) to Platform Compatibility pills.
 
 ## 5. What Remains
 - Register `tool-device-studio` in `client/angular.json` if standalone subdomain builds are separated from lazy portal bootstrap.
@@ -639,5 +640,6 @@ node scripts/check-surface-scope.mjs tools HEAD
 
 | date | change | requirement or reason | files affected | how to revert |
 |---|---|---|---|---|
+| 2026-12-14 | Applied `@acklet/icons` `ToolMappedIconComponent` (`device-studio/*`) with hover animation across Device Studio landing cards, module headers, history header, and Meeting Readiness checklist, plus crisp SVG `PlatformBrandIconComponent` brand logos for Zoom, Google Meet, MS Teams, and Cisco Webex | Apply animated tool logos across Device Studio while preserving studio styles and show real platform logos in compatibility badges | `client/apps/tool-device-studio/src/components/{landing/device-studio-landing,shared/{module-header,platform-brand-icon},history/history-reports-module,readiness/meeting-readiness}.component.ts`, `docs/` | Remove `platform-brand-icon.component.ts` and restore `<ts-icon>` in those Device Studio components |
 | 2026-12-09 | Migrated to `02-features/device-studio/README.md` with Master Template, 9-key frontmatter, Obsidian wikilinks, and fixed relative code links | Docs vault restructuring (Stage B) | `docs/02-features/device-studio/README.md` | `git checkout -- docs/02-features/device-studio/README.md` |
 | 2026-11-20 | Added ADR-019..022 mobile layout, scroll normalization, and proxy scoping fixes | Mobile QA & routing bugfix | `client/apps/tool-device-studio/*`, `client/proxy.conf.json` | Revert Device Studio November UI commits |

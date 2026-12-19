@@ -3,8 +3,10 @@ package com.code.acklet.airvault.config;
 import lombok.Data;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 
 @Data
+@ConditionalOnProperty(name = "airvault.enabled", havingValue = "true", matchIfMissing = false)
 @Configuration
 @ConfigurationProperties(prefix = "airvault.limits")
 public class AirVaultLimitsProperties {

@@ -15,6 +15,7 @@ import java.time.Instant;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.locks.ReentrantLock;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 
 /**
  * High-Performance Bounded LRU Cache for Decompressed File Streams.
@@ -30,6 +31,7 @@ import java.util.concurrent.locks.ReentrantLock;
  *   <li><b>Automatic Invalidation</b>: Cleans cached files immediately upon deletion/reset.</li>
  * </ul>
  */
+@ConditionalOnProperty(name = "airvault.enabled", havingValue = "true", matchIfMissing = false)
 @Component
 @Slf4j
 public class AirVaultDecompressedFileCache {

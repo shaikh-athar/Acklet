@@ -5,6 +5,7 @@ import { Router } from '@angular/router';
 import { ColorStudioStateService } from '../../services/color-studio-state.service';
 import { ColorStudioTab } from '../../models/color.models';
 import { TsIconComponent } from '@acklet/tool-shell';
+import { ToolMappedIconComponent } from '@acklet/icons';
 import {
   ColorHistoryPopoverComponent,
   SavedColorsPopoverComponent,
@@ -25,6 +26,7 @@ interface ModuleItem {
   imports: [
     CommonModule,
     TsIconComponent,
+    ToolMappedIconComponent,
     ColorHistoryPopoverComponent,
     SavedColorsPopoverComponent,
     WorkingPalettePopoverComponent,
@@ -44,8 +46,17 @@ interface ModuleItem {
             [class.open]="showSwitcher()"
             [attr.aria-expanded]="showSwitcher()"
             title="Switch Color Studio tool"
+            (pointerenter)="triggerHovered.set(true)"
+            (pointerleave)="triggerHovered.set(false)"
+            (focusin)="triggerFocused.set(true)"
+            (focusout)="triggerFocused.set(false)"
           >
-            <ts-icon [name]="currentModuleIcon()" [size]="14" class="module-icon" />
+            <app-tool-mapped-icon
+              [toolId]="'color-studio/' + currentModuleRoute()"
+              [size]="15"
+              [active]="triggerHovered() || triggerFocused()"
+              class="module-icon"
+            />
             <span class="module-current-name">{{ currentTitle() }}</span>
             <ts-icon name="chevron-down" [size]="12" class="chevron-icon" />
           </button>
@@ -60,8 +71,17 @@ interface ModuleItem {
                   [class.active]="m.id === state.activeTab()"
                   (click)="selectModule(m.id)"
                   role="menuitem"
+                  (pointerenter)="hoveredMenuModule.set(m.id)"
+                  (pointerleave)="clearHoveredMenu(m.id)"
+                  (focusin)="focusedMenuModule.set(m.id)"
+                  (focusout)="clearFocusedMenu(m.id)"
                 >
-                  <ts-icon [name]="m.icon" [size]="14" class="switcher-item-icon" />
+                  <app-tool-mapped-icon
+                    [toolId]="'color-studio/' + m.route"
+                    [size]="15"
+                    [active]="hoveredMenuModule() === m.id || focusedMenuModule() === m.id"
+                    class="switcher-item-icon"
+                  />
                   <span class="switcher-item-title">{{ m.title }}</span>
                   @if (m.id === state.activeTab()) {
                     <ts-icon name="check" [size]="13" class="check-icon" />
@@ -471,6 +491,18 @@ export class ColorStudioHeaderComponent {
 
   public showSwitcher = signal<boolean>(false);
   public activePopover = signal<'history' | 'saved' | 'palette' | 'harmony' | null>(null);
+  public triggerHovered = signal<boolean>(false);
+  public triggerFocused = signal<boolean>(false);
+  public hoveredMenuModule = signal<ColorStudioTab | null>(null);
+  public focusedMenuModule = signal<ColorStudioTab | null>(null);
+
+  public clearHoveredMenu(id: ColorStudioTab): void {
+    if (this.hoveredMenuModule() === id) this.hoveredMenuModule.set(null);
+  }
+
+  public clearFocusedMenu(id: ColorStudioTab): void {
+    if (this.focusedMenuModule() === id) this.focusedMenuModule.set(null);
+  }
 
   public readonly modules: ModuleItem[] = [
     { id: 'picker', route: 'color-picker', title: 'Color Picker', icon: 'pipette' },
@@ -491,10 +523,10 @@ export class ColorStudioHeaderComponent {
     return match ? match.title : 'Color Picker';
   });
 
-  public currentModuleIcon = computed(() => {
+  public currentModuleRoute = computed(() => {
     const tab = this.state.activeTab();
     const match = this.modules.find(m => m.id === tab);
-    return match ? match.icon : 'pipette';
+    return match ? match.route : 'color-picker';
   });
 
   public toggleSwitcher(): void {
@@ -506,11 +538,7 @@ export class ColorStudioHeaderComponent {
     this.state.setActiveModule(modId);
     const mod = this.modules.find(m => m.id === modId);
     if (mod) {
-      let target = `/colorstudio/${mod.route}`;
-      if (this.router.url.includes('/tools/colorstudio') || this.router.url.includes('/tools/color-studio')) {
-        target = `/tools/colorstudio/${mod.route}`;
-      }
-      this.router.navigateByUrl(target).catch(() => {});
+      this.router.navigateByUrl(`/color-studio/${mod.route}`).catch(() => {});
     }
   }
 

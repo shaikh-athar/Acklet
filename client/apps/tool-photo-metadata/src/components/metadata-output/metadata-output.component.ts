@@ -6,9 +6,10 @@ import {
   output,
   computed,
   signal,
+  inject,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { TsIconComponent, HlmBadge } from '@acklet/tool-shell';
+import { TsIconComponent, HlmBadge, CloudDropboxService, CloudGoogleDriveService, TsDropboxButtonComponent } from '@acklet/tool-shell';
 import { RemovalOptions } from '../../engine/metadata.models';
 import { formatByteSize } from '../../engine/binary-reader.util';
 import { PhotoMetadataItem } from '../../services/photo-metadata-state.service';
@@ -16,7 +17,7 @@ import { PhotoMetadataItem } from '../../services/photo-metadata-state.service';
 @Component({
   selector: 'app-metadata-output',
   standalone: true,
-  imports: [CommonModule, TsIconComponent, HlmBadge],
+  imports: [CommonModule, TsIconComponent, HlmBadge, TsDropboxButtonComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="pm-output-wrapper pm-screen-enter">
@@ -66,6 +67,23 @@ import { PhotoMetadataItem } from '../../services/photo-metadata-state.service';
               <ts-icon name="download" [size]="16" class="pm-dl-icon" />
               <span>{{ isPackagingZip() ? 'Creating ZIP…' : 'Download All' }}</span>
             </button>
+          }
+
+          @if (verifiedItems().length > 0 && cloudDropbox?.isConfigured()) {
+            <ts-dropbox-button
+              mode="export"
+              label="Save to Dropbox"
+              (exportRequested)="saveVerifiedToDropbox()"
+            />
+          }
+
+          @if (verifiedItems().length > 0 && cloudGoogleDrive?.isConfigured()) {
+            <ts-cloud-button
+              provider="google"
+              mode="export"
+              label="Save to Drive"
+              (exportRequested)="saveVerifiedToGoogleDrive()"
+            />
           }
 
           <button
@@ -825,6 +843,32 @@ export class MetadataOutputComponent {
   readonly downloadZip = output<void>();
   readonly backToInput = output<void>();
   readonly startOver = output<void>();
+
+  readonly cloudDropbox = inject(CloudDropboxService, { optional: true });
+  readonly cloudGoogleDrive = inject(CloudGoogleDriveService, { optional: true });
+
+  async saveVerifiedToDropbox(): Promise<void> {
+    await this.saveVerifiedToCloud('dropbox');
+  }
+
+  async saveVerifiedToGoogleDrive(): Promise<void> {
+    await this.saveVerifiedToCloud('google');
+  }
+
+  private async saveVerifiedToCloud(provider: 'dropbox' | 'google'): Promise<void> {
+    const files = this.verifiedItems()
+      .filter((item) => Boolean(item.cleaningResult?.cleanedBlob))
+      .map((item) => ({
+        blob: item.cleaningResult!.cleanedBlob,
+        fileName: item.cleaningResult!.outputFileName || item.fileName
+      }));
+    if (files.length === 0) return;
+    if (provider === 'google' && this.cloudGoogleDrive) {
+      await this.cloudGoogleDrive.openExportModal({ title: 'Save cleaned photos to Google Drive', files });
+    } else if (provider === 'dropbox' && this.cloudDropbox) {
+      await this.cloudDropbox.openExportModal({ title: 'Save cleaned photos to Dropbox', files });
+    }
+  }
 
   readonly expandedIds = signal<Set<string>>(new Set());
   readonly failedPreviewIds = signal<Set<string>>(new Set());

@@ -1,5 +1,6 @@
 // packages/tool-shell/src/services/tool-theme.service.ts
-import { Injectable, signal, computed, effect } from '@angular/core';
+import { ApplicationRef, Injectable, inject, signal, computed, effect } from '@angular/core';
+import { resolveToolSlugFromPath } from '@acklet/shared';
 import { readCookie, writeCookie, resolveCookieDomain } from './sidebar-state.service';
 
 export type ThemeMode = 'dark' | 'light' | 'system';
@@ -56,7 +57,9 @@ export const CENTERED_TOOLS = new Set<string>([
   'barcode-generator',
   'pdf-merge',
   'pdf-split',
-  'pdf-compress'
+  'pdf-compress',
+  'pdf-organize',
+  'pdf-crop'
 ]);
 
 export const CENTERED_BACKGROUND_POOL: ToolBackgroundVariant[] = [
@@ -95,7 +98,9 @@ export const TOOL_EXPLICIT_BACKGROUND_MAP: Record<string, ToolBackgroundVariant>
   'tempemail': 'diagonal-stream',
   'pdf-merge': 'ambient-orb',
   'pdf-split': 'top-wash',
-  'pdf-compress': 'dual-spotlight'
+  'pdf-compress': 'dual-spotlight',
+  'pdf-organize': 'ambient-orb',
+  'pdf-crop': 'top-wash'
 };
 
 export function isCenteredTool(toolIdOrSlug?: string, layout?: string): boolean {
@@ -173,6 +178,10 @@ export class ToolThemeService {
     return TOOL_ACCENT_PRESETS.find(p => p.id === acc) || TOOL_ACCENT_PRESETS[0];
   });
 
+  private readonly appRef = inject(ApplicationRef, { optional: true });
+  private activeThemeTransition: { skipTransition?: () => void; finished?: Promise<unknown> } | null = null;
+  private fallbackSwitchTimer: ReturnType<typeof setTimeout> | null = null;
+
   private readStorage(key: string): string | null {
     try {
       return typeof window !== 'undefined' && window.localStorage ? window.localStorage.getItem(key) : null;
@@ -201,16 +210,8 @@ export class ToolThemeService {
         localStorage.removeItem(this.BACKGROUND_KEY);
       } catch (_) {}
 
-      // Automatically detect tool from hostname or path and apply designated background
-      let detectedSlug: string | undefined;
-      const hostname = window.location.hostname.toLowerCase();
-      const parts = hostname.split('.');
-      if (parts.length > 1 && parts[0] !== 'localhost' && parts[0] !== 'www' && parts[0] !== 'tools') {
-        detectedSlug = parts[0];
-      } else {
-        const match = window.location.pathname.match(/\/(?:tools|apps)\/([a-zA-Z0-9_-]+)/);
-        if (match) detectedSlug = match[1];
-      }
+      // Automatically detect tool from path on tools host and apply designated background
+      const detectedSlug = resolveToolSlugFromPath(window.location.pathname) ?? undefined;
       if (detectedSlug) {
         this.initForTool(detectedSlug);
       } else {
@@ -220,7 +221,8 @@ export class ToolThemeService {
       const savedTransparency = this.readStorage(this.TRANSPARENCY_KEY) === 'true';
       this.reduceTransparency.set(savedTransparency);
 
-      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const matchMediaFn = typeof window.matchMedia === 'function' ? window.matchMedia.bind(window) : null;
+      const prefersReducedMotion = Boolean(matchMediaFn?.('(prefers-reduced-motion: reduce)')?.matches);
       const savedMotion = this.readStorage(this.MOTION_KEY);
       this.reduceMotion.set(savedMotion !== null ? savedMotion === 'true' : prefersReducedMotion);
 
@@ -228,13 +230,13 @@ export class ToolThemeService {
       this.pointerGlowEnabled.set(savedPointerGlow !== null ? savedPointerGlow === 'true' : true);
 
       // Listen for system preference changes
-      window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+      matchMediaFn?.('(prefers-color-scheme: dark)')?.addEventListener?.('change', () => {
         if (this.currentTheme() === 'system') {
           this.resolveEffectiveTheme();
         }
       });
 
-      window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', (e) => {
+      matchMediaFn?.('(prefers-reduced-motion: reduce)')?.addEventListener?.('change', (e) => {
         if (this.readStorage(this.MOTION_KEY) === null) {
           this.reduceMotion.set(e.matches);
         }
@@ -299,19 +301,64 @@ export class ToolThemeService {
     });
   }
 
-  setTheme(theme: ThemeMode): void {
-    this.currentTheme.set(theme);
-    if (typeof window !== 'undefined') {
+  setTheme(theme: ThemeMode, animate = false): void {
+    const nextEffective = this.computeEffectiveTheme(theme);
+    const shouldAnimate =
+      animate &&
+      !this.reduceMotion() &&
+      nextEffective !== this.effectiveTheme() &&
+      typeof document !== 'undefined';
+
+    if (shouldAnimate && typeof (document as any).startViewTransition === 'function') {
+      // Cancel any in-flight ViewTransition so rapid toggles never overlap or fluctuate
       try {
-        localStorage.setItem(this.THEME_KEY, theme);
-      } catch (_) { }
+        this.activeThemeTransition?.skipTransition?.();
+      } catch {
+        // Ignore skipped transition errors
+      }
+
+      const transition = (document as any).startViewTransition(() => {
+        document.documentElement.classList.add('ts-theme-vt-snap');
+        this.commitThemeChange(theme, nextEffective);
+        try {
+          this.appRef?.tick();
+        } catch {
+          // Ignore tick errors inside isolated test environments
+        }
+        // Flush styles synchronously before ViewTransition captures the target bitmap
+        void document.documentElement.offsetHeight;
+      });
+      this.activeThemeTransition = transition;
+
+      Promise.resolve(transition?.updateCallbackDone).finally(() => {
+        if (typeof document !== 'undefined') {
+          document.documentElement.classList.remove('ts-theme-vt-snap');
+        }
+      });
+
+      Promise.resolve(transition?.finished).finally(() => {
+        if (this.activeThemeTransition === transition) {
+          this.activeThemeTransition = null;
+        }
+      });
+      return;
     }
-    this.resolveEffectiveTheme();
+
+    if (shouldAnimate && typeof document !== 'undefined') {
+      document.documentElement.classList.add('ts-theme-switching');
+      if (this.fallbackSwitchTimer) clearTimeout(this.fallbackSwitchTimer);
+      this.fallbackSwitchTimer = setTimeout(() => {
+        document.documentElement.classList.remove('ts-theme-switching');
+        this.fallbackSwitchTimer = null;
+      }, 210);
+    }
+
+    this.commitThemeChange(theme, nextEffective);
   }
 
   toggleTheme(): void {
     const next: ThemeMode = this.effectiveTheme() === 'dark' ? 'light' : 'dark';
-    this.setTheme(next);
+    this.setTheme(next, true);
   }
 
   setAccent(_accent?: ToolAccentPreset): void {
@@ -384,16 +431,39 @@ export class ToolThemeService {
     this.setPointerGlowEnabled(!this.pointerGlowEnabled());
   }
 
-  private resolveEffectiveTheme(): void {
-    const mode = this.currentTheme();
+  private computeEffectiveTheme(mode: ThemeMode): 'dark' | 'light' {
     if (mode === 'system') {
-      if (typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: light)').matches) {
-        this.effectiveTheme.set('light');
-      } else {
-        this.effectiveTheme.set('dark');
+      if (typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-color-scheme: light)')?.matches) {
+        return 'light';
       }
-    } else {
-      this.effectiveTheme.set(mode);
+      return 'dark';
     }
+    return mode;
+  }
+
+  private commitThemeChange(theme: ThemeMode, nextEffective: 'dark' | 'light'): void {
+    this.currentTheme.set(theme);
+    if (typeof window !== 'undefined') {
+      try {
+        localStorage.setItem(this.THEME_KEY, theme);
+      } catch (_) {}
+    }
+    this.applyEffectiveThemeSync(nextEffective);
+  }
+
+  private applyEffectiveThemeSync(nextEffective: 'dark' | 'light'): void {
+    this.effectiveTheme.set(nextEffective);
+    if (typeof document !== 'undefined') {
+      // Keep html, .ts-root, and ts-backdrop synchronized atomically on the exact same frame
+      document.documentElement.setAttribute('data-theme', nextEffective);
+      document.querySelectorAll('.ts-root, ts-backdrop').forEach((el) => {
+        el.setAttribute('data-theme', nextEffective);
+      });
+    }
+  }
+
+  private resolveEffectiveTheme(): void {
+    const next = this.computeEffectiveTheme(this.currentTheme());
+    this.applyEffectiveThemeSync(next);
   }
 }

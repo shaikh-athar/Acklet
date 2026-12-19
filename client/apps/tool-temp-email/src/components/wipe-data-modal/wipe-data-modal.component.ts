@@ -1,7 +1,7 @@
 // apps/tool-temp-email/src/components/wipe-data-modal/wipe-data-modal.component.ts
-import { Component, output } from '@angular/core';
+import { Component, output, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { TsIconComponent } from '@acklet/tool-shell';
+import { TsIconComponent, ToolI18nService } from '@acklet/tool-shell';
 
 @Component({
   selector: 'app-wipe-data-modal',
@@ -16,31 +16,31 @@ import { TsIconComponent } from '@acklet/tool-shell';
             <span class="warning-icon-badge">
               <ts-icon name="trash" [size]="18" />
             </span>
-            <h3 id="wipe-title" class="modal-title">Wipe All Temporary Email Data?</h3>
+            <h3 id="wipe-title" class="modal-title">{{ i18n.t('tempEmail.wipeModal.title') }}</h3>
           </div>
-          <button type="button" class="modal-close-btn" (click)="close.emit()" aria-label="Close modal">
+          <button type="button" class="modal-close-btn" (click)="close.emit()" [attr.aria-label]="i18n.t('tempEmail.customModal.closeModal')">
             <ts-icon name="x" [size]="16" />
           </button>
         </div>
 
         <div class="modal-body">
           <p class="wipe-statement">
-            This will immediately remove all temporary inboxes, received emails, authentication tokens, and saved preferences from this browser.
+            {{ i18n.t('tempEmail.wipeModal.statement') }}
           </p>
 
           <div class="warning-callout">
             <ts-icon name="alert-triangle" [size]="16" class="callout-icon" />
-            <span>This action is permanent and cannot be undone.</span>
+            <span>{{ i18n.t('tempEmail.wipeModal.warning') }}</span>
           </div>
         </div>
 
         <div class="modal-footer">
           <button type="button" class="btn-cancel" (click)="close.emit()">
-            Keep My Data
+            {{ i18n.t('tempEmail.wipeModal.keepData') }}
           </button>
           <button type="button" class="btn-confirm-wipe" (click)="confirm.emit()">
             <ts-icon name="trash" [size]="14" />
-            <span>Wipe Everything</span>
+            <span>{{ i18n.t('tempEmail.wipeModal.wipeEverything') }}</span>
           </button>
         </div>
 
@@ -267,6 +267,7 @@ import { TsIconComponent } from '@acklet/tool-shell';
   `]
 })
 export class WipeDataModalComponent {
+  readonly i18n = inject(ToolI18nService);
   readonly close = output<void>();
   readonly confirm = output<void>();
 }

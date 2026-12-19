@@ -4,9 +4,18 @@ export * from './models/tool-shell.models';
 export * from './models/tool-responsive.models';
 export * from './models/tool-config.models';
 
-// Services
+// Services & Config
+export * from './config/feedback.config';
+export * from './config/suggestions.config';
+export * from './i18n/languages.config';
+export * from './i18n/en';
+export * from './services/feedback-context.service';
+export * from './services/suggestion-scoring';
+export * from './services/tool-suggestions.service';
+export * from './services/tool-i18n.service';
 export * from './services/responsive.service';
 export * from './services/tool-theme.service';
+export * from './services/tool-auth.service';
 export * from './services/tool-sidebar.service';
 export * from './services/tool-storage.service';
 export * from './services/tool-context.service';
@@ -19,7 +28,20 @@ export * from './services/tool-theme-provider.service';
 export * from './services/tool-settings.service';
 export * from './services/file-transfer.service';
 export * from './services/navbar-open-in.service';
+export * from './services/cloud-accept-filter';
+export * from './services/cloud-accounts.service';
+export * from './services/cloud-file-import.service';
+export * from './services/cloud-dropbox.service';
+export * from './services/cloud-google-drive.service';
+export * from './services/cloud-onedrive.service';
+export * from './services/cloud-clipboard.service';
+export * from './components/cloud/acklet-clipboard-picker.component';
+export * from './components/cloud/cloud-file-picker.component';
+export * from './components/cloud/ts-cloud-source-item.component';
+export * from './components/cloud/ts-dropbox-modal.component';
+export * from './components/cloud/ts-dropbox-button.component';
 export * from './components/settings/ts-settings-modal.component';
+export * from './components/suggestions/ts-next-step-suggestions.component';
 
 // Icons & Primitives
 export * from './components/tool-suite';
@@ -31,10 +53,21 @@ export * from './components/ui/error-banner/error-banner.component';
 export * from './components/ui/result-card/result-card.component';
 export * from './components/icon/tool-icon.component';
 export * from './components/icon/ts-icon.component';
+export * from './components/icon/ts-animated-icon.component';
+export * from './components/icon/ts-acklet-logo.component';
 export * from './components/icon/ts-icon-map';
+export * from './components/icon/cloud-brand-icons';
 export * from './components/theme/ts-theme-toggle.component';
 export * from './components/tabs/ts-tabs.component';
 export * from './components/topbar/ts-topbar.component';
+export * from './components/topbar/ts-secondary-drawer.config';
+export * from './components/topbar/ts-profile-menu.component';
+export * from './components/topbar/ts-secondary-drawer.component';
+export * from './components/topbar/ts-header-utility-bar.component';
+export * from './components/feedback/ts-feedback-dialog.component';
+export * from './components/feedback/ts-helpful-rating-row.component';
+export * from './components/feedback/ts-post-action-feedback-toast.component';
+export * from './components/feedback/ts-error-report-link.component';
 export * from './components/sidebar/ts-sidebar.component';
 export * from './components/sidebar/ts-tool-list.component';
 export * from './components/sidebar/ts-resize-handle.component';
@@ -94,4 +127,5 @@ export * from './services/haptic.service';
 export * from './services/drawer-gesture.service';
 export * from './directives/ts-long-press.directive';
 export * from './directives/ts-double-tap.directive';
+export * from './utils/menu-motion';
 

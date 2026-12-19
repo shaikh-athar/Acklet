@@ -1,16 +1,16 @@
 // packages/tool-shell/src/components/primitive/ts-spotlight-card.component.ts
-import { Component, input, output, computed } from '@angular/core';
+import { Component, input, output, computed, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ToolRegistryItem } from '@acklet/tool-registry';
 import { getToolUrl } from '@acklet/shared';
-import { TsIconComponent } from '../icon/ts-icon.component';
+import { TsToolTileComponent } from './ts-tool-tile.component';
 import { TsSpotlightDirective } from '../../directives/ts-spotlight.directive';
 import { TsRevealDirective } from '../../directives/ts-reveal.directive';
 
 @Component({
   selector: 'ts-spotlight-card',
   standalone: true,
-  imports: [CommonModule, TsIconComponent, TsSpotlightDirective, TsRevealDirective],
+  imports: [CommonModule, TsToolTileComponent, TsSpotlightDirective, TsRevealDirective],
   template: `
     @if (isComingSoon()) {
       <div 
@@ -22,11 +22,7 @@ import { TsRevealDirective } from '../../directives/ts-reveal.directive';
       >
         <!-- 48px Icon Tile -->
         <div class="ts-card-icon-tile">
-          @if (tool().icon) {
-            <ts-icon [name]="tool().icon!" [size]="24" class="ts-tile-icon" />
-          } @else {
-            <span class="ts-tile-fallback">{{ fallbackChar() }}</span>
-          }
+          <ts-tool-tile [toolId]="tool().slug" [icon]="tool().icon" [name]="tool().name" [size]="24" [flat]="true" />
         </div>
 
         <!-- Text Stack: Title + Description -->
@@ -45,14 +41,21 @@ import { TsRevealDirective } from '../../directives/ts-reveal.directive';
         [revealIndex]="revealIndex()"
         [attr.data-tool-slug]="tool().slug"
         (click)="onCardClick($event, cardLink)"
+        (pointerenter)="hovered.set(true)"
+        (pointerleave)="hovered.set(false)"
+        (focusin)="focused.set(true)"
+        (focusout)="focused.set(false)"
       >
         <!-- 48px Icon Tile -->
         <div class="ts-card-icon-tile">
-          @if (tool().icon) {
-            <ts-icon [name]="tool().icon!" [size]="24" class="ts-tile-icon" />
-          } @else {
-            <span class="ts-tile-fallback">{{ fallbackChar() }}</span>
-          }
+          <ts-tool-tile
+            [toolId]="tool().slug"
+            [icon]="tool().icon"
+            [name]="tool().name"
+            [size]="24"
+            [flat]="true"
+            [active]="hovered() || focused()"
+          />
         </div>
 
         <!-- Text Stack: Title (Scoutie Sans 18px semibold) + Description (Scoutie Sans 14-15px, up to 3 lines) -->
@@ -187,7 +190,8 @@ export class TsSpotlightCardComponent {
 
   readonly isComingSoon = computed(() => this.tool().status === 'coming-soon');
   readonly toolUrl = computed(() => getToolUrl(this.tool().slug));
-  readonly fallbackChar = computed(() => (this.tool().name ? this.tool().name.charAt(0) : 'T'));
+  readonly hovered = signal<boolean>(false);
+  readonly focused = signal<boolean>(false);
 
   onCardClick(event: MouseEvent, cardEl: HTMLElement): void {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) {

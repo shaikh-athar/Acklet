@@ -21,13 +21,14 @@ import { CommonModule } from '@angular/common';
 import { ToolSidebarService } from '../../services/tool-sidebar.service';
 import { SidebarStateService } from '../../services/sidebar-state.service';
 import { ToolThemeService } from '../../services/tool-theme.service';
+import { ToolI18nService } from '../../services/tool-i18n.service';
 import { getToolsHubUrl, getPortalUrl } from '@acklet/shared';
 import { ToolRegistryItem } from '@acklet/tool-registry';
 import { TsIconComponent } from '../icon/ts-icon.component';
+import { TsAckletLogoComponent } from '../icon/ts-acklet-logo.component';
 import { TS_ICON_MAP } from '../icon/ts-icon-map';
 import { TsNavbarOpenInService } from '../../services/navbar-open-in.service';
-import { TsThemeToggleComponent } from '../theme/ts-theme-toggle.component';
-import { TsTooltipDirective } from '../primitive/ts-tooltip.directive';
+import { TsHeaderUtilityBarComponent } from './ts-header-utility-bar.component';
 import { HlmKbdImports } from '../../helm/kbd';
 import { FAVORITES_KEY } from '../sidebar/ts-tool-list.component';
 
@@ -43,8 +44,8 @@ export interface SectionNavLink {
   imports: [
     CommonModule,
     TsIconComponent,
-    TsThemeToggleComponent,
-    TsTooltipDirective,
+    TsAckletLogoComponent,
+    TsHeaderUtilityBarComponent,
     HlmKbdImports
   ],
   template: `
@@ -53,30 +54,44 @@ export interface SectionNavLink {
       <!-- Left Zone: Logo / Name + Current Tool Chip Breadcrumb   -->
       <!-- ══════════════════════════════════════════════════════ -->
       <div class="ts-zone-left">
-        <!-- Acklet Tools Brand Link to Tools Hub -->
-        <a [href]="hubUrl" class="ts-brand-link" title="Acklet Tools Hub">
-          <ts-icon name="zap" [size]="22" class="ts-brand-mark" />
-          <span class="ts-brand-wordmark">Acklet</span>
+        <!-- Acklet Brand Mark Link to Tools Hub (Logo only, blue gradient on hover) -->
+        <a
+          [href]="hubUrl"
+          class="ts-brand-link"
+          [title]="i18n.t('shell.topbar.hubLabel')"
+          [attr.aria-label]="i18n.t('shell.topbar.hubLabel')"
+          (pointerenter)="brandHovered.set(true)"
+          (pointerleave)="brandHovered.set(false)"
+          (focusin)="brandHovered.set(true)"
+          (focusout)="brandHovered.set(false)"
+        >
+          <ts-acklet-logo [size]="34" [active]="brandHovered()" class="ts-brand-mark" />
         </a>
 
-        <!-- Current Tool Chip / Breadcrumb -->
+        <!-- Current Tool Heading Title (typography matched to tool header, hairline divider) -->
         @if (tool(); as currentTool) {
-          <div class="ts-breadcrumb-separator" aria-hidden="true">/</div>
+          <span class="ts-breadcrumb-divider" aria-hidden="true"></span>
           @if (subTool()) {
             <a
               [href]="parentToolUrl() || (portalUrl + '/' + currentTool.slug)"
               class="ts-tool-chip ts-tool-chip-link"
-              [attr.aria-label]="'Parent tool: ' + (currentTool.breadcrumbLabel || currentTool.sidebarLabel || currentTool.name)"
+              [attr.aria-label]="i18n.t('shell.topbar.parentToolAria', { name: i18n.resolveToolName(currentTool, true) })"
             >
-              <span class="ts-tool-chip-name">{{ currentTool.breadcrumbLabel || currentTool.sidebarLabel || currentTool.name }}</span>
+              <span class="ts-tool-chip-name">{{ i18n.resolveToolName(currentTool, true) }}</span>
             </a>
-            <div class="ts-breadcrumb-separator" aria-hidden="true">/</div>
-            <div class="ts-tool-chip ts-subtool-chip" [attr.aria-label]="'Current sub-tool: ' + subTool()">
-              <span class="ts-tool-chip-name">{{ subTool() }}</span>
+            <ts-icon name="chevron-right" [size]="15" class="ts-subtool-chevron" />
+            <div
+              class="ts-tool-chip ts-subtool-chip"
+              [attr.aria-label]="i18n.t('shell.topbar.subToolAria', { name: displaySubToolName() })"
+            >
+              <span class="ts-tool-chip-name">{{ displaySubToolName() }}</span>
             </div>
           } @else {
-            <div class="ts-tool-chip" [attr.aria-label]="'Current tool: ' + (currentTool.breadcrumbLabel || currentTool.sidebarLabel || currentTool.name)">
-              <span class="ts-tool-chip-name">{{ currentTool.breadcrumbLabel || currentTool.sidebarLabel || currentTool.name }}</span>
+            <div
+              class="ts-tool-chip"
+              [attr.aria-label]="displayToolName()"
+            >
+              <span class="ts-tool-chip-name">{{ displayToolName() }}</span>
             </div>
           }
         }
@@ -85,7 +100,7 @@ export interface SectionNavLink {
       <!-- ══════════════════════════════════════════════════════ -->
       <!-- Center Zone: Tool Section Anchor Links + Scroll Spy   -->
       <!-- ══════════════════════════════════════════════════════ -->
-      <nav class="ts-zone-center" aria-label="Tool sections">
+      <nav class="ts-zone-center" [attr.aria-label]="i18n.t('shell.topbar.sectionsAria')">
         @if (sectionLinks().length > 0) {
           <div class="ts-nav-links-track" #navTrack>
             <!-- Sliding Active Pill Indicator -->
@@ -113,194 +128,24 @@ export interface SectionNavLink {
       </nav>
 
       <!-- ══════════════════════════════════════════════════════ -->
-      <!-- Right Zone: Open in, Share, Save, Theme, Tools Drawer -->
+      <!-- Right Zone: Theme Toggle, Sign In / Avatar, Menu       -->
       <!-- ══════════════════════════════════════════════════════ -->
       <div class="ts-zone-right">
-        <!-- Share / Copy Link Button -->
-        <button 
-          type="button" 
-          class="ts-nav-action-btn hide-xs"
-          (click)="copyShareLink()"
-          [attr.aria-label]="copiedLink() ? 'Link copied to clipboard' : 'Copy link to tool'"
-          [tsTooltip]="copiedLink() ? 'Copied!' : 'Copy link'"
-        >
-          <ts-icon [name]="copiedLink() ? 'check' : 'link'" [size]="20" />
-          <span class="ts-action-label hide-below-1100">{{ copiedLink() ? 'Copied' : 'Share' }}</span>
-        </button>
-
-        <!-- Save / Favorite Button with Jewel Accent Gradient & Celebration Sparkles -->
-        <button 
-          type="button" 
-          class="ts-nav-action-btn ts-save-btn hide-xs"
-          [class.is-favorited]="isFavorited()"
-          [class.is-celebrating]="isCelebrating()"
-          (click)="toggleFavorite()"
-          [attr.aria-label]="isFavorited() ? 'Remove from favorites' : 'Add to favorites'"
-          [tsTooltip]="isFavorited() ? 'Saved' : 'Save tool'"
-        >
-          <div class="ts-star-stage" aria-hidden="true">
-            <svg class="ts-nav-star-svg" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <polygon 
-                points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"
-                [attr.fill]="isFavorited() ? 'currentColor' : 'transparent'"
-                stroke="currentColor"
-              />
-            </svg>
-            <svg class="ts-star-sparkle sp-1" viewBox="0 0 24 24"><path d="M12 0L14.5 9.5L24 12L14.5 14.5L12 24L9.5 14.5L0 12L9.5 9.5L12 0Z" fill="currentColor"/></svg>
-            <svg class="ts-star-sparkle sp-2" viewBox="0 0 24 24"><path d="M12 0L14.5 9.5L24 12L14.5 14.5L12 24L9.5 14.5L0 12L9.5 9.5L12 0Z" fill="currentColor"/></svg>
-            <svg class="ts-star-sparkle sp-3" viewBox="0 0 24 24"><path d="M12 0L14.5 9.5L24 12L14.5 14.5L12 24L9.5 14.5L0 12L9.5 9.5L12 0Z" fill="currentColor"/></svg>
-            <svg class="ts-star-sparkle sp-4" viewBox="0 0 24 24"><path d="M12 0L14.5 9.5L24 12L14.5 14.5L12 24L9.5 14.5L0 12L9.5 9.5L12 0Z" fill="currentColor"/></svg>
-          </div>
-          <span class="ts-action-label hide-below-1100">{{ isFavorited() ? 'Saved' : 'Save' }}</span>
-        </button>
-
-        <!-- ONE Single Theme Toggle (Desktop Only; moved to Navigation Sheet on Mobile/Tablet) -->
-        <ts-theme-toggle />
-
-        <!-- Navigation Menu Button (4 circles grid) -->
-        <button
-          type="button"
-          class="ts-tools-grid-btn"
-          [class.active]="isNavMenuOpen()"
-          (click)="toggleNavMenu($event)"
-          [attr.aria-expanded]="isNavMenuOpen()"
-          aria-label="Navigation menu"
-          tsTooltip="Navigation"
-        >
-          <ts-icon name="layout-grid-circles" [size]="18" />
-        </button>
+        <ts-header-utility-bar />
 
         <!-- Optional Primary Action Button if configured -->
         @if (showPrimaryAction()) {
-          <a 
-            [href]="portalUrl + '/auth/login'" 
+          <a
+            [href]="portalUrl + '/auth/login'"
             class="ts-btn-primary-cta"
-            title="Sign in or join Acklet"
+            [title]="i18n.t('shell.topbar.signInTitle')"
           >
-            <span>Get Started</span>
+            <span>{{ i18n.t('shell.topbar.getStarted') }}</span>
             <ts-icon name="arrow-right" [size]="13" class="hide-mobile" />
           </a>
         }
       </div>
     </header>
-
-    <!-- Navigation Menu: Tablet Anchored Popover / Mobile Clean Sheet -->
-    @if (isNavMenuOpen() || isNavMenuClosing()) {
-      <div 
-        class="ts-nav-backdrop"
-        [class.is-closing]="isNavMenuClosing()"
-        (click)="closeNavMenu()" 
-        aria-hidden="true"
-      ></div>
-
-      <nav 
-        class="ts-nav-panel"
-        [class.has-openin]="!!openInCtx()"
-        [class.is-closing]="isNavMenuClosing()"
-        role="dialog" 
-        aria-modal="true" 
-        aria-label="Navigation menu"
-        (click)="$event.stopPropagation()"
-        (touchstart)="onTouchStart($event)"
-        (touchmove)="onTouchMove($event)"
-        (touchend)="onTouchEnd($event)"
-        tabindex="-1"
-      >
-        <!-- Mobile Sheet Handle & Header (Visible on phone) -->
-        <div class="ts-nav-sheet-header">
-          <div class="ts-nav-sheet-handle" aria-hidden="true"></div>
-          <div class="ts-nav-sheet-title-row">
-            <span class="ts-nav-sheet-title">Navigation</span>
-            <button 
-              type="button" 
-              class="ts-nav-sheet-close-btn" 
-              (click)="closeNavMenu()"
-              aria-label="Close navigation menu"
-            >
-              <ts-icon name="x" [size]="18" />
-            </button>
-          </div>
-        </div>
-
-        <!-- Section Navigation Links -->
-        <div class="ts-nav-panel-links" role="menu">
-          @for (link of sectionLinks(); track link.id) {
-            <button 
-              type="button" 
-              role="menuitem"
-              class="ts-nav-panel-item" 
-              [class.active]="activeSection() === link.id"
-              (click)="onNavMenuItemClick($event, link.id)"
-            >
-              <span class="ts-nav-item-text">{{ link.label }}</span>
-              @if (activeSection() === link.id) {
-                <span class="ts-nav-item-active-pill">Active</span>
-              }
-            </button>
-          }
-        </div>
-
-        <div class="ts-nav-panel-divider" role="separator"></div>
-
-        <!-- Secondary Actions: Share & Save Tool & Acklet Tools -->
-        <div class="ts-nav-panel-actions">
-
-          <button 
-            type="button" 
-            role="menuitem"
-            class="ts-nav-panel-item ts-nav-action-row" 
-            (click)="onNavShareClick()"
-          >
-            <ts-icon [name]="copiedLink() ? 'check' : 'link'" [size]="18" class="ts-nav-action-icon" />
-            <span class="ts-nav-item-text">{{ copiedLink() ? 'Link Copied!' : 'Share Tool' }}</span>
-          </button>
-
-          <button 
-            type="button" 
-            role="menuitem"
-            class="ts-nav-panel-item ts-nav-action-row" 
-            [class.is-favorited]="isFavorited()"
-            (click)="onNavSaveClick()"
-          >
-            <ts-icon name="star" [size]="18" class="ts-nav-action-icon" [class.is-fav]="isFavorited()" />
-            <span class="ts-nav-item-text">{{ isFavorited() ? 'Saved to Favorites' : 'Save Tool' }}</span>
-          </button>
-
-          @if (showSidebar()) {
-            <button 
-              type="button" 
-              role="menuitem"
-              class="ts-nav-panel-item ts-nav-action-row" 
-              (click)="openToolsDrawerFromNav()"
-            >
-              <ts-icon name="grid" [size]="18" class="ts-nav-action-icon" />
-              <span class="ts-nav-item-text">Acklet Tools</span>
-            </button>
-          }
-        </div>
-
-        <div class="ts-nav-panel-divider" role="separator"></div>
-
-        <!-- Dark Mode Toggle Switch in Navigation Sheet -->
-        <div class="ts-nav-theme-row" (click)="toggleTheme()" role="menuitem">
-          <div class="ts-nav-theme-left">
-            <ts-icon name="moon" [size]="18" class="ts-nav-action-icon" />
-            <span class="ts-nav-item-text">Dark Mode</span>
-          </div>
-          <button
-            type="button"
-            class="ts-nav-theme-toggle-switch"
-            [class.is-dark]="isDark()"
-            (click)="$event.stopPropagation(); toggleTheme()"
-            role="switch"
-            [attr.aria-checked]="isDark()"
-            aria-label="Toggle dark mode"
-          >
-            <span class="ts-nav-switch-knob"></span>
-          </button>
-        </div>
-      </nav>
-    }
   `,
   styles: [`
     :host {
@@ -366,20 +211,19 @@ export interface SectionNavLink {
     .ts-brand-link {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
+      justify-content: center;
+      padding: 4px;
+      margin: -4px 0;
+      border-radius: 10px;
       text-decoration: none;
       color: var(--text, #18181B);
       outline: none;
       flex-shrink: 0;
-      transition: opacity var(--ts-dur-fast, 150ms) var(--ts-ease);
+      transition: transform var(--ts-dur-fast, 150ms) var(--ts-ease);
     }
 
     :host-context([data-theme="dark"]) .ts-brand-link {
       color: var(--text, #FCFCFC);
-    }
-
-    .ts-brand-link:hover {
-      opacity: 0.95;
     }
 
     .ts-brand-mark {
@@ -387,68 +231,88 @@ export interface SectionNavLink {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 22px;
-      height: 22px;
+      width: 34px;
+      height: 34px;
       flex-shrink: 0;
-      transition: transform var(--ts-dur-fast, 150ms) var(--ts-ease),
-                  color var(--ts-dur-fast, 150ms) var(--ts-ease);
+      transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    .ts-brand-link:hover .ts-brand-mark {
-      transform: scale(1.1);
-      color: var(--accent);
+    .ts-brand-link:hover .ts-brand-mark,
+    .ts-brand-link:focus-visible .ts-brand-mark {
+      transform: scale(1.07);
     }
 
-    .ts-brand-wordmark {
-      font-family: var(--font-heading, "Scoutie Sans", sans-serif);
-      font-size: 18px;
-      font-weight: 800;
-      color: var(--text);
-      letter-spacing: -0.02em;
-      line-height: 1;
-      display: inline-flex;
-      align-items: center;
-    }
-
-    .ts-breadcrumb-separator {
-      color: var(--text-muted, #71717A);
-      font-size: 13px;
+    /* Hairline Vertical Divider between Acklet mark and active tool name */
+    .ts-breadcrumb-divider {
+      display: inline-block;
+      width: 1.5px;
+      height: 22px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.14);
+      flex-shrink: 0;
       user-select: none;
     }
 
-    /* Current Tool Chip */
+    [data-theme="dark"] .ts-breadcrumb-divider {
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    .ts-subtool-chevron {
+      color: var(--text-muted, #94A3B8);
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    /* Current Tool Title (heading-matched typography, no icon, no pill badge) */
     .ts-tool-chip {
       display: inline-flex;
       align-items: center;
-      padding: 3px 10px;
-      border-radius: var(--ts-radius-full, 9999px);
-      background: var(--surface-hover, #F4F4F5);
-      border: 1px solid var(--border, rgba(0, 0, 0, 0.08));
-      color: var(--text, #18181B);
-      font-size: 12.5px;
-      font-weight: 600;
+      padding: 0;
+      background: transparent;
+      border: none;
+      color: var(--text, #0F172A);
+      font-family: var(--font-heading, "Scoutie Sans", sans-serif);
+      font-size: 23px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.15;
       white-space: nowrap;
       overflow: hidden;
-      text-overflow: ellipsis;
-      max-width: 180px;
+      max-width: 300px;
+      min-width: 0;
     }
 
     [data-theme="dark"] .ts-tool-chip {
-      background: #1E1E22;
-      border-color: rgba(255, 255, 255, 0.08);
-      color: var(--text, #FCFCFC);
+      background: transparent;
+      border-color: transparent;
+      color: var(--text, #F4F4F5);
+    }
+
+    .ts-tool-chip-name {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     a.ts-tool-chip-link {
       text-decoration: none;
       cursor: pointer;
-      transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-secondary, #64748B);
+      transition: color 0.15s ease;
     }
 
-    a.ts-tool-chip-link:hover {
-      background: var(--surface-2, #E2E8F0);
-      border-color: var(--tool-accent, #2563EB);
-      color: var(--tool-accent, #2563EB);
+    [data-theme="dark"] a.ts-tool-chip-link {
+      color: #94A3B8;
+    }
+
+    a.ts-tool-chip-link:hover,
+    a.ts-tool-chip-link:focus-visible {
+      color: var(--accent, #2563EB);
     }
 
     /* Center Zone */
@@ -1620,7 +1484,8 @@ export interface SectionNavLink {
     /* Small screens (<640px): Breadcrumb shows only current tool; Share & Save remain icon buttons */
     @media (max-width: 639px) {
       .ts-brand-link,
-      .ts-breadcrumb-separator,
+      .ts-breadcrumb-divider,
+      .ts-subtool-chevron,
       .ts-tool-chip-link {
         display: none !important;
       }
@@ -1661,16 +1526,14 @@ export interface SectionNavLink {
         align-items: center;
         justify-content: space-between;
       }
-      .ts-brand-wordmark {
-        display: none;
-      }
       .ts-zone-left {
-        gap: 6px;
+        gap: 10px;
         min-width: 0;
         flex: 0 1 auto;
       }
       .ts-tool-chip {
-        max-width: 120px;
+        max-width: 210px;
+        font-size: 18px;
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
@@ -1693,24 +1556,10 @@ export interface SectionNavLink {
       }
     }
 
-    /* Small screens (Mobile <768px): Hide center navigation tabs, display tool chip, Share, Save, Theme and Menu button */
+    /* Small screens (Mobile <768px): Hide center navigation tabs, display tool chip and right utility bar */
     @media (max-width: 767px) {
       .hide-xs {
         display: none !important;
-      }
-      .ts-tools-grid-btn {
-        display: inline-flex !important;
-        width: 44px;
-        min-width: 44px;
-        height: 44px;
-        min-height: 44px;
-      }
-      ts-theme-toggle {
-        display: inline-flex !important;
-        width: 44px;
-        min-width: 44px;
-        height: 44px;
-        min-height: 44px;
       }
       .ts-zone-center {
         display: none !important;
@@ -1728,10 +1577,12 @@ export interface SectionNavLink {
         overflow: hidden;
       }
       .ts-tool-chip:not(.ts-tool-chip-link) {
-        max-width: clamp(100px, 40vw, 160px);
+        max-width: clamp(100px, 34vw, 190px);
+        font-size: 17px;
         overflow: hidden;
         display: inline-flex !important;
       }
+      .ts-subtool-chevron,
       .ts-tool-chip-link,
       a.ts-tool-chip-link {
         display: none !important;
@@ -1742,7 +1593,7 @@ export interface SectionNavLink {
         white-space: nowrap;
       }
       .ts-zone-right {
-        gap: 4px;
+        gap: 6px;
         flex-shrink: 0;
       }
       .hide-mobile {
@@ -1782,7 +1633,29 @@ export class TsTopbarComponent implements OnInit, AfterViewInit, OnDestroy {
   readonly sidebarState = inject(SidebarStateService);
   readonly themeService = inject(ToolThemeService, { optional: true });
   readonly openInService = inject(TsNavbarOpenInService, { optional: true });
+  readonly i18n = inject(ToolI18nService);
   readonly openInCtx = computed(() => this.openInService?.context() ?? null);
+
+  readonly displayToolName = computed(() => {
+    this.i18n.locale();
+    const t = this.tool();
+    if (!t) return '';
+    return this.i18n.resolveToolName(t, true) || t.breadcrumbLabel || t.sidebarLabel || t.name;
+  });
+
+  readonly displaySubToolName = computed(() => {
+    this.i18n.locale();
+    const sub = this.subTool();
+    const t = this.tool();
+    if (!sub) return '';
+    if (t) {
+      const matched = (t.subItems || []).find(s => s.label === sub || s.id === sub);
+      if (matched) {
+        return this.i18n.resolveToolName({ slug: t.slug + matched.path, name: matched.label });
+      }
+    }
+    return sub;
+  });
   readonly portalUrl = getPortalUrl();
   readonly hubUrl = getToolsHubUrl();
   private readonly zone = inject(NgZone);
@@ -1800,6 +1673,7 @@ export class TsTopbarComponent implements OnInit, AfterViewInit, OnDestroy {
   readonly isIndicatorReady = signal<boolean>(false);
   readonly copiedLink = signal<boolean>(false);
   readonly isFavorited = signal<boolean>(false);
+  readonly brandHovered = signal<boolean>(false);
 
   private readonly elementRef = inject(ElementRef);
   readonly isNavMenuOpen = signal<boolean>(false);
@@ -2063,7 +1937,7 @@ export class TsTopbarComponent implements OnInit, AfterViewInit, OnDestroy {
     const sub = this.subTool();
     const title = sub ? `${sub} — ${this.tool()?.name || 'Acklet'}` : (this.tool()?.name || 'Acklet Tool');
     if (typeof navigator !== 'undefined' && navigator.share) {
-      navigator.share({ title, url }).catch(() => {});
+      navigator.share({ title, url }).catch(() => { });
     } else {
       this.copyShareLink();
     }
@@ -2074,7 +1948,7 @@ export class TsTopbarComponent implements OnInit, AfterViewInit, OnDestroy {
     const target = event.target as HTMLElement;
     if (this.isNavMenuOpen()) {
       if (!this.elementRef.nativeElement.querySelector('.ts-nav-panel')?.contains(target) &&
-          !this.elementRef.nativeElement.querySelector('.ts-tools-grid-btn')?.contains(target)) {
+        !this.elementRef.nativeElement.querySelector('.ts-tools-grid-btn')?.contains(target)) {
         this.closeNavMenu();
       }
     }
@@ -2122,7 +1996,7 @@ export class TsTopbarComponent implements OnInit, AfterViewInit, OnDestroy {
         const list: string[] = raw ? JSON.parse(raw) : [];
         this.isFavorited.set(list.includes(slug) || (!sub && baseSlug ? list.includes(baseSlug) : false));
       }
-    } catch {}
+    } catch { }
   }
 
   toggleFavorite(): void {
@@ -2149,7 +2023,7 @@ export class TsTopbarComponent implements OnInit, AfterViewInit, OnDestroy {
           window.dispatchEvent(new Event('storage'));
         }
       }
-    } catch {}
+    } catch { }
   }
 
   private intersectionObserver?: IntersectionObserver;
@@ -2165,6 +2039,7 @@ export class TsTopbarComponent implements OnInit, AfterViewInit, OnDestroy {
 
     effect(() => {
       const links = this.sectionLinks();
+      this.i18n.locale();
       const tabId = this.activeTabId();
       if (tabId) {
         this.activeSection.set(tabId);
@@ -2212,20 +2087,20 @@ export class TsTopbarComponent implements OnInit, AfterViewInit, OnDestroy {
     }
 
     const links: SectionNavLink[] = [
-      { id: 'tool', label: 'Tool' }
+      { id: 'tool', label: this.i18n.t('shell.nav.tool') }
     ];
 
     if (t.about || t.description || t.shortDescription || (t.features && t.features.length > 0)) {
-      links.push({ id: 'about', label: 'About' });
+      links.push({ id: 'about', label: this.i18n.t('shell.nav.about') });
     }
     if ((t.howTo && t.howTo.length > 0) || (t.howItWorks && t.howItWorks.length > 0)) {
-      links.push({ id: 'how-to-use', label: 'How to use' });
+      links.push({ id: 'how-to-use', label: this.i18n.t('shell.nav.howToUse') });
     }
     if (t.faqs && t.faqs.length > 0) {
-      links.push({ id: 'faq', label: 'FAQ' });
+      links.push({ id: 'faq', label: this.i18n.t('shell.nav.faq') });
     }
     if ((t.related && t.related.length > 0) || (t.suggestedTools && t.suggestedTools.length > 0)) {
-      links.push({ id: 'related', label: 'Related' });
+      links.push({ id: 'related', label: this.i18n.t('shell.nav.related') });
     }
 
     return links;

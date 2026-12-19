@@ -1,0 +1,2488 @@
+{
+  "shell": {
+    "nav": {
+      "tool": "เครื่องมือ",
+      "about": "เกี่ยวกับ",
+      "howToUse": "วิธีใช้",
+      "faq": "คำถามที่พบบ่อย",
+      "related": "เครื่องมือที่เกี่ยวข้อง",
+      "signIn": "เข้าสู่ระบบ",
+      "menu": "เมนู",
+      "toolsSuffix": "เครื่องมือ"
+    },
+    "drawer": {
+      "saveTool": "บันทึกเครื่องมือ",
+      "saved": "บันทึกแล้ว",
+      "savedOnDevice": "บันทึกไว้ในอุปกรณ์นี้",
+      "manage": "จัดการ ({{count}})",
+      "savedToolsTitle": "เครื่องมือที่บันทึก",
+      "savedToolsDesc": "เครื่องมือที่บุ๊กมาร์กไว้บนอุปกรณ์นี้",
+      "shareTitle": "แชร์",
+      "shareDesc": "คัดลอกลิงก์ รหัส QR หรือแชร์หน้า",
+      "languagesTitle": "ภาษา",
+      "languagesDesc": "เปลี่ยนภาษาของหน้านี้",
+      "feedbackTitle": "ข้อเสนอแนะ",
+      "feedbackDescTool": "ส่งความเห็นแบบทีละขั้นตอน",
+      "feedbackDescApp": "ส่งความเห็นเกี่ยวกับ Acklet",
+      "getHelpTitle": "ช่วยเหลือ",
+      "getHelpDesc": "คีย์ลัด ความเป็นส่วนตัว และการสนับสนุน",
+      "allToolsTitle": "เครื่องมือทั้งหมด",
+      "allToolsDesc": "ดูรายการเครื่องมือ Acklet ทั้งหมด",
+      "openCue": "เปิด",
+      "back": "กลับ",
+      "active": "ใช้งานอยู่",
+      "quickJump": "ทางลัด",
+      "moreTools": "เครื่องมือเพิ่มเติม",
+      "openPortal": "เปิด Acklet",
+      "savedEmptyTitle": "ยังไม่มีเครื่องมือที่บันทึก",
+      "savedEmptyCopy": "บันทึกเครื่องมือเพื่อเข้าใช้งานอย่างรวดเร็วจากเมนูนี้",
+      "savedToggleRemove": "นำออกจากรายการที่บันทึก",
+      "savedToggleAdd": "บันทึกเครื่องมือนี้",
+      "shortcutClose": "ปิดเมนู",
+      "ackletToolsFallback": "เครื่องมือ Acklet"
+    },
+    "share": {
+      "title": "แชร์เครื่องมือนี้",
+      "subtitle": "คัดลอกลิงก์โดยตรง แชร์จากอุปกรณ์ หรือสแกนรหัส QR",
+      "currentLinkLabel": "ลิงก์หน้าปัจจุบัน",
+      "copyLink": "คัดลอกลิงก์",
+      "copiedConfirm": "คัดลอกแล้ว!",
+      "nativeShare": "แชร์ผ่านอุปกรณ์",
+      "qrTitle": "สแกนรหัส QR",
+      "qrSubtitle": "เปิดลิงก์นี้บนมือถือหรือแท็บเล็ตของคุณ",
+      "qrGenerating": "กำลังสร้าง QR...",
+      "copiedShort": "คัดลอกแล้ว"
+    },
+    "helpful": {
+      "prompt": "เครื่องมือนี้มีประโยชน์หรือไม่?",
+      "yes": "ใช่",
+      "no": "ไม่",
+      "thanks": "ขอบคุณสำหรับข้อเสนอแนะ",
+      "tellUsMore": "บอกเราเพิ่มเติม",
+      "yesAria": "ใช่ เครื่องมือนี้มีประโยชน์",
+      "noAria": "ไม่ เครื่องมือนี้ไม่มีประโยชน์"
+    },
+    "toast": {
+      "prompt": "ใช้งานได้ราบรื่นหรือไม่?",
+      "yes": "ใช่",
+      "no": "ไม่",
+      "thanks": "ขอบคุณสำหรับข้อเสนอแนะ",
+      "yesAria": "ใช่ ทำงานได้ดี",
+      "noAria": "ไม่ ฉันพบปัญหา",
+      "dismissAria": "ปิดกล่องถามความเห็น",
+      "closeAria": "ปิดการแจ้งเตือน"
+    },
+    "errorReport": {
+      "label": "รายงานปัญหา"
+    },
+    "feedback": {
+      "toolFeedbackSubtitle": "ความเห็นเกี่ยวกับเครื่องมือ",
+      "platformFeedbackSubtitle": "ความเห็นเกี่ยวกับแพลตฟอร์ม",
+      "stepProgress": "คำถามที่ {{current}} จากประมาณ {{total}}",
+      "reviewProgress": "ตรวจสอบและส่ง",
+      "back": "กลับ",
+      "continue": "ดำเนินการต่อ",
+      "skip": "ข้าม",
+      "submit": "ส่งข้อเสนอแนะ",
+      "submitting": "กำลังส่ง...",
+      "retry": "ลองใหม่",
+      "cancel": "ยกเลิก",
+      "close": "ปิด",
+      "edit": "แก้ไข",
+      "startFresh": "เริ่มใหม่",
+      "resumedNote": "ทำต่อจากคำตอบที่บันทึกไว้ของคุณ",
+      "anonymousNote": "ข้อเสนอแนะของคุณจะไม่ระบุตัวตน เว้นแต่คุณจะกรอกอีเมล",
+      "privacyNotice": "เราบันทึกข้อความเพื่อปรับปรุง Acklet โปรดอย่าใส่ข้อมูลส่วนบุคคล",
+      "emailLabel": "อีเมล (ไม่บังคับ)",
+      "emailPlaceholder": "you@example.com",
+      "emailHelper": "เฉพาะกรณีที่ต้องการรับคำตอบ",
+      "charsCount": "{{count}} / {{max}}",
+      "q_rating": "คุณให้คะแนนประสบการณ์การใช้งานเท่าใด?",
+      "q_ratingHint": "แตะดาวเพื่อไปต่อหรือกดข้าม",
+      "q_wrong": "เกิดปัญหาอะไรขึ้น?",
+      "q_liked": "คุณชอบส่วนใดมากที่สุด?",
+      "q_topic": "คุณต้องการส่งข้อเสนอแนะประเภทใด?",
+      "q_bug_action": "คุณกำลังทำอะไรตอนที่เกิดปัญหา?",
+      "q_bug_actionPlaceholder": "เช่น รีเฟรชกล่องข้อความ หรือคัดลอกรหัส...",
+      "q_bug_env": "ใช้เบราว์เซอร์หรืออุปกรณ์ใด?",
+      "q_feature_idea": "ฟีเจอร์ใดที่จะช่วยคุณได้?",
+      "q_feature_ideaPlaceholder": "อธิบายสิ่งที่อยากให้เครื่องมือนี้ทำได้...",
+      "q_details": "มีอะไรเพิ่มเติมหรือไม่? (ไม่บังคับ)",
+      "q_detailsPlaceholderTool": "คุณกำลังพยายามทำอะไร?",
+      "q_detailsPlaceholderApp": "บอกความเห็นของคุณเกี่ยวกับ Acklet",
+      "q_evidence": "มีภาพหน้าจอหรือไฟล์แสดงปัญหาหรือไม่? (ไม่บังคับ)",
+      "chooseFile": "เลือกไฟล์",
+      "uploadFile": "อัปโหลดไฟล์แนบ",
+      "uploadingFile": "กำลังอัปโหลด...",
+      "evidenceUploaded": "อัปโหลดแล้วและพร้อมส่งพร้อมความเห็น",
+      "evidencePending": "เลือกไว้ในเครื่องแล้ว — คลิกอัปโหลดไฟล์แนบ หรือกดข้าม",
+      "removeFile": "ลบไฟล์",
+      "evidenceInvalidType": "รูปแบบไฟล์ไม่รองรับ โปรดเลือก PNG, JPG, WEBP หรือ PDF",
+      "evidenceTooLarge": "ไฟล์ใหญ่เกินไป ขนาดสูงสุดคือ 5 MB",
+      "evidenceUploadFailed": "อัปโหลดไม่สำเร็จ ลองใหม่หรือข้ามขั้นตอนนี้",
+      "q_email": "ต้องการรับคำตอบหรือไม่? (ไม่บังคับ)",
+      "q_review": "ตรวจสอบคำตอบของคุณ",
+      "q_reviewEmpty": "ยังไม่ได้กรอกรายละเอียด — สามารถย้อนกลับหรือส่งทันที",
+      "thankYouTitle": "ขอบคุณ!",
+      "thankYouBody": "ส่งข้อเสนอแนะของคุณเรียบร้อยแล้ว",
+      "summaryRating": "คะแนน",
+      "summaryFocus": "หัวข้อ",
+      "summaryQuestionsAnswered": "จำนวนคำตอบ",
+      "summaryEvidence": "ไฟล์แนบ",
+      "yesValue": "มี",
+      "noValue": "ไม่มี",
+      "starsLabel": "{{count}} จาก 5 ดาว",
+      "microRatingHigh": "ยินดีที่ใช้งานได้อย่างราบรื่น",
+      "microRatingLow": "ขอบคุณที่แจ้งให้ทราบ — มาช่วยกันระบุปัญหากัน",
+      "microRatingMid": "รับทราบ — รายละเอียดสั้นๆ ช่วยได้มาก",
+      "microWrong": "ขอบคุณ — ช่วยให้เราจัดลำดับการแก้ไขได้เร็วขึ้น",
+      "microLiked": "ขอบคุณ! เหลืออีกเพียง 1–2 ขั้นตอน",
+      "microSaved": "บันทึกแล้ว เกือบเสร็จสมบูรณ์",
+      "validationRatingOrSkip": "โปรดเลือกคะแนนดาวหรือกดข้าม",
+      "validationChoice": "โปรดเลือกตัวเลือกหรือกดข้าม",
+      "validationEmail": "โปรดกรอกอีเมลที่ถูกต้องหรือเว้นว่างไว้",
+      "submitFailed": "ไม่สามารถส่งได้ในขณะนี้ ระบบได้บันทึกคำตอบของคุณไว้แล้ว",
+      "rateLimited": "คุณส่งข้อเสนอแนะบ่อยเกินไป โปรดลองใหม่ภายหลัง",
+      "opt_slow": "ช้า",
+      "opt_confusing": "สับสน",
+      "opt_bug": "บั๊ก / ข้อผิดพลาด",
+      "opt_missingFeature": "ขาดฟีเจอร์",
+      "opt_other": "อื่นๆ",
+      "opt_fastSimple": "รวดเร็วและใช้งานง่าย",
+      "opt_cleanDesign": "ดีไซน์สะอาดตา",
+      "opt_accurate": "ผลลัพธ์แม่นยำ",
+      "opt_privacyFirst": "เน้นความเป็นส่วนตัว",
+      "opt_worksWell": "ใช้งานได้ดี",
+      "opt_bugOrError": "บั๊กหรือข้อผิดพลาด",
+      "opt_featureRequest": "ขอฟีเจอร์เพิ่มเติม",
+      "opt_unclear": "คำแนะนำไม่ชัดเจน",
+      "opt_somethingWorksWell": "บางส่วนใช้งานได้ดี",
+      "opt_somethingNotWorking": "บางอย่างใช้งานไม่ได้",
+      "opt_suggestionAcklet": "ข้อเสนอแนะสำหรับ Acklet",
+      "env_chromeDesktop": "Chrome (คอมพิวเตอร์)",
+      "env_safari": "Safari (Mac / iPhone)",
+      "env_firefox": "Firefox",
+      "env_mobileAndroid": "เบราว์เซอร์ Android",
+      "env_other": "เบราว์เซอร์ / อุปกรณ์อื่น"
+    },
+    "topbar": {
+      "hubLabel": "ศูนย์รวมเครื่องมือ Acklet",
+      "sectionsAria": "ส่วนของเครื่องมือ",
+      "parentToolAria": "เครื่องมือหลัก: {{name}}",
+      "subToolAria": "เครื่องมือย่อยปัจจุบัน: {{name}}",
+      "signInTitle": "ลงชื่อเข้าใช้หรือเข้าร่วม Acklet",
+      "getStarted": "เริ่มต้นใช้งาน"
+    },
+    "theme": {
+      "switchToLight": "เปลี่ยนเป็นธีมสว่าง",
+      "switchToDark": "เปลี่ยนเป็นธีมมืด",
+      "toggleTitle": "สลับธีม"
+    },
+    "profile": {
+      "accountMenuAria": "เมนูบัญชีสำหรับ {{name}}",
+      "profileInfo": "ข้อมูลโปรไฟล์",
+      "savedTools": "เครื่องมือที่บันทึกไว้",
+      "signOut": "ออกจากระบบ",
+      "signingOut": "กำลังออกจากระบบ…",
+      "closeProfileAria": "ปิดข้อมูลโปรไฟล์",
+      "dismissNoticeAria": "ปิดการแจ้งเตือนการลงชื่อเข้าใช้",
+      "nameLabel": "ชื่อ",
+      "emailLabel": "อีเมล",
+      "providerLabel": "ผู้ให้บริการลงชื่อเข้าใช้",
+      "createdLabel": "สร้างบัญชีเมื่อ",
+      "closeBtn": "ปิด",
+      "accountFallback": "บัญชี"
+    },
+    "categories": {
+      "all": "ทั้งหมด",
+      "design": "การออกแบบ",
+      "developer": "นักพัฒนา",
+      "diagnostics": "การวินิจฉัย",
+      "favorites": "รายการโปรด",
+      "recent": "ล่าสุด",
+      "security": "ความปลอดภัย",
+      "studios": "สตูดิโอ",
+      "utilities": "ยูทิลิตี้",
+      "documents": "เอกสาร",
+      "converters": "ตัวแปลง",
+      "formatters": "ตัวจัดรูปแบบ",
+      "media": "สื่อ",
+      "images": "รูปภาพ",
+      "linksWeb": "ลิงก์/เว็บ",
+      "actions": "การดำเนินการ",
+      "navigation": "การนำทาง",
+      "operations": "การทำงาน"
+    },
+    "hub": {
+      "chooseMatchingTask": "เลือกงานที่ตรงกัน:",
+      "clearSearch": "ล้างการค้นหา",
+      "directTask": "งานโดยตรง:",
+      "emptyCategoryDesc": "ไม่มีเครื่องมือในหมวดหมู่นี้",
+      "emptyFavDesc": "แตะรูปดาวบนเครื่องมือใดก็ได้เพื่อบันทึกไว้ที่นี่สำหรับการเข้าถึงอย่างรวดเร็ว",
+      "emptyFavTitle": "ยังไม่มีรายการโปรด",
+      "emptyRecentDesc": "เครื่องมือที่คุณเปิดจะแสดงที่นี่",
+      "emptyRecentTitle": "ไม่มีเครื่องมือล่าสุด",
+      "emptySearchQueryDesc": "ไม่มีเครื่องมือที่ตรงกับ \"{{query}}\" ลองใช้คำค้นหาอื่น",
+      "emptySearchTitle": "ไม่พบเครื่องมือ",
+      "filterToolsAria": "กรองเครื่องมือ",
+      "heading": "เครื่องมือ",
+      "matchingOperationsAria": "การทำงานที่ตรงกัน",
+      "removeFavoriteAria": "นำ {{name}} ออกจากรายการโปรด",
+      "searchAria": "ค้นหาเครื่องมือและการทำงาน",
+      "searchPlaceholder": "ค้นหาเครื่องมือ",
+      "subheading": "เครื่องมือที่เรียบง่ายและเป็นส่วนตัวสำหรับงานประจำวัน ไม่ต้องสมัครสมาชิก",
+      "toggleFavoriteTitle": "สลับรายการโปรด",
+      "openTool": "เปิดเครื่องมือ →",
+      "addFavoriteAria": "เพิ่ม {{name}} ในรายการโปรด",
+      "toolCountWord_one": "เครื่องมือ",
+      "toolCountWord_other": "เครื่องมือ"
+    },
+    "a11y": {
+      "skipToContent": "ข้ามไปยังเนื้อหา",
+      "edgeHintPrefix": "เลื่อนเมาส์ไปที่ขอบหรือกด",
+      "edgeHintSuffix": "สำหรับเครื่องมือ",
+      "dismissHint": "ปิดคำแนะนำ",
+      "goToTool": "ไปที่ {{name}}"
+    },
+    "toolHeader": {
+      "aboutAria": "เกี่ยวกับเครื่องมือนี้",
+      "actionsAria": "การดำเนินการของเครื่องมือ",
+      "copyLinkAria": "คัดลอกลิงก์ไปยังเครื่องมือ",
+      "linkCopiedAria": "คัดลอกลิงก์ไปยังคลิปบอร์ดแล้ว",
+      "savedFavTitle": "บันทึกในรายการโปรดแล้ว",
+      "saveFavTitle": "บันทึกเครื่องมือในรายการโปรด",
+      "shareTitle": "แชร์เครื่องมือ"
+    },
+    "aboutCard": {
+      "readMore": "อ่านเพิ่มเติม",
+      "readMoreAria": "อ่านเอกสารฉบับเต็มและคำถามที่พบบ่อย"
+    },
+    "details": {
+      "aria": "ข้อมูลจำเพาะและรายละเอียดเครื่องมือ",
+      "title": "รายละเอียด",
+      "category": "หมวดหมู่",
+      "price": "ราคา",
+      "free": "ฟรี",
+      "platform": "แพลตฟอร์ม",
+      "webBrowser": "เว็บเบราว์เซอร์",
+      "signUp": "การสมัครสมาชิก",
+      "notRequired": "ไม่จำเป็น"
+    },
+    "footer": {
+      "animatedIconsBy": "ไอคอนแอนิเมชันโดย",
+      "by": "โดย",
+      "iconsBy": "ไอคอนโดย",
+      "privacy": "ความเป็นส่วนตัว",
+      "terms": "ข้อกำหนด",
+      "contact": "ติดต่อ",
+      "feedback": "ข้อเสนอแนะ"
+    },
+    "sidebar": {
+      "browseAllTools": "เรียกดูเครื่องมือทั้งหมด",
+      "categoriesHeading": "หมวดหมู่",
+      "directoryAria": "สารบบการนำทางเครื่องมือ",
+      "filterPlaceholder": "ค้นหาเครื่องมือ...",
+      "helpTooltip": "ความช่วยเหลือและสนับสนุน",
+      "mobileMenuAria": "เมนูนำทาง",
+      "searchTools": "ค้นหาเครื่องมือ",
+      "toolsNavAria": "การนำทางเครื่องมือ",
+      "viewAll": "ดูทั้งหมด",
+      "toolsFound_one": "พบ {{count}} เครื่องมือ",
+      "toolsFound_other": "พบ {{count}} เครื่องมือ"
+    },
+    "settings": {
+      "title": "การตั้งค่า",
+      "closeAria": "ปิดการตั้งค่า",
+      "done": "เสร็จสิ้น",
+      "themeLabel": "ธีม",
+      "themeLight": "สว่าง",
+      "themeDark": "มืด",
+      "themeSystem": "ระบบ",
+      "reduceMotion": "ลดการเคลื่อนไหว",
+      "reduceTransparency": "ลดความโปร่งใส",
+      "smartSuggestions": "Smart next-step suggestions",
+      "suggestionInterests": "Workflow interests",
+      "suggestionSignalsLabel": "Stored signals (on this device)",
+      "suggestionSignalsSummary": "{{completions}} runs · {{transitions}} transitions · {{blocked}} hidden · {{chain}} in session",
+      "clearSuggestionData": "Clear my suggestion data",
+      "suggestionDataCleared": "Cleared"
+    },
+    "navbar": {
+      "exploreMore": "สำรวจเพิ่มเติม",
+      "exploreMoreAria": "สำรวจเครื่องมือเพิ่มเติม",
+      "exploreToolsTitle": "สำรวจเครื่องมือทั้งหมด",
+      "openDrawerAria": "เปิดลิ้นชักการนำทางเครื่องมือ",
+      "optionsAria": "ตัวเลือกเครื่องมือ (แชร์, ธีม, หน้าแรก)",
+      "shareTool": "แชร์เครื่องมือ"
+    },
+    "exploreDrawer": {
+      "title": "สำรวจเครื่องมือทั้งหมด",
+      "closeAria": "ปิดลิ้นชักสำรวจ",
+      "searchPlaceholder": "ค้นหาเครื่องมือตามชื่อ หมวดหมู่ ฟีเจอร์...",
+      "currentBadge": "ปัจจุบัน",
+      "emptyResults": "ไม่พบเครื่องมือที่ตรงกันสำหรับ \"{{query}}\"",
+      "viewAllOnHub": "ดูเครื่องมือทั้งหมดในศูนย์รวม →"
+    },
+    "commandPalette": {
+      "ariaLabel": "จานสีคำสั่ง",
+      "placeholder": "ค้นหาเครื่องมือ ยูทิลิตี้ และการดำเนินการ...",
+      "searchAria": "ค้นหาเครื่องมือและการดำเนินการ",
+      "emptyResults": "ไม่พบเครื่องมือหรือการดำเนินการสำหรับ \"{{query}}\"",
+      "shortcutNavigate": "นำทาง",
+      "shortcutSelect": "เลือก",
+      "actionThemeTitle": "สลับธีม",
+      "actionThemeDesc": "สลับระหว่างโหมดสว่างและโหมดมืด",
+      "actionSidebarTitle": "สลับแถบด้านข้าง",
+      "actionSidebarDesc": "ขยายหรือยุบแถบด้านข้างสารบบเครื่องมือ",
+      "navHubTitle": "ไปที่ศูนย์รวมเครื่องมือ",
+      "navHubDesc": "เรียกดูยูทิลิตี้และปลั๊กอินทั้งหมดที่มี",
+      "navPortalTitle": "กลับไปที่พอร์ทัล Acklet",
+      "navPortalDesc": "เปิดพอร์ทัลหลักของ Acklet ในแท็บใหม่",
+      "resultsCount_one": "{{count}} ผลลัพธ์",
+      "resultsCount_other": "{{count}} ผลลัพธ์"
+    },
+    "workspace": {
+      "defaultTitle": "ไฟล์ที่จะประมวลผล",
+      "configAria": "การกำหนดค่าเครื่องมือ",
+      "filesQueueAria": "คิวไฟล์",
+      "addFiles": "เพิ่มไฟล์",
+      "addMoreTitle": "เพิ่มไฟล์ลงในชุดเพิ่มเติม",
+      "clear": "ล้าง",
+      "clearAllTitle": "ล้างไฟล์ทั้งหมด",
+      "more": "เพิ่มเติม",
+      "moreActions": "การดำเนินการเพิ่มเติม",
+      "selectAll": "เลือกทั้งหมด",
+      "resetAll": "รีเซ็ตทั้งหมด"
+    },
+    "fileCard": {
+      "clickToRename": "คลิกเพื่อเปลี่ยนชื่อไฟล์",
+      "failed": "ล้มเหลว",
+      "options": "ตัวเลือก",
+      "previewTitle": "ดูตัวอย่าง {{name}}",
+      "removeFile": "นำไฟล์ออก",
+      "renameFile": "เปลี่ยนชื่อไฟล์",
+      "retry": "ลองใหม่",
+      "save": "บันทึก"
+    },
+    "dropzone": {
+      "dropFilesAria": "วางไฟล์",
+      "landHere": "วางที่นี่...",
+      "moreUploadOptions": "ตัวเลือกการอัปโหลดเพิ่มเติม",
+      "moreSources": "แหล่งที่มาเพิ่มเติม",
+      "fileSourceOptions": "ตัวเลือกแหล่งที่มาของไฟล์",
+      "comingSoon": "เร็วๆ นี้",
+      "privacyBadge": "ไฟล์ถูกประมวลผลในเบราว์เซอร์ของคุณ",
+      "selectFiles": "เลือกไฟล์",
+      "dropPdfsOverlay": "วาง PDF ที่นี่",
+      "popularConversions": "การแปลงยอดนิยม",
+      "popularOptionsAria": "ตัวเลือกยอดนิยม",
+      "thisDevice": "อุปกรณ์นี้",
+      "uploadFromDeviceAria": "อัปโหลดจากอุปกรณ์นี้",
+      "chooseFromDevice": "เลือกไฟล์จากอุปกรณ์นี้",
+      "clipboard": "คลิปบอร์ด",
+      "importFromClipboard": "นำเข้าจากคลิปบอร์ด",
+      "importClipboardTooltip": "นำเข้าจาก Acklet คลิปบอร์ด หรือคลิปบอร์ดของอุปกรณ์",
+      "dropPdfHeading": "วาง PDF ที่นี่",
+      "deviceSubtext": "หรือเลือกไฟล์จากอุปกรณ์ของคุณ",
+      "selectPdf": "เลือก PDF",
+      "dropPdfAria": "วางไฟล์ PDF ที่นี่ หรือกด Enter เพื่อเรียกดู"
+    },
+    "cloud": {
+      "dropbox": "Dropbox",
+      "googleDrive": "Google Drive",
+      "microsoftOneDrive": "Microsoft OneDrive",
+      "oneDrive": "OneDrive",
+      "addFromDropboxAria": "เพิ่มจาก Dropbox",
+      "addFromGoogleDriveAria": "เพิ่มจาก Google Drive",
+      "addFromOneDriveAria": "เพิ่มจาก Microsoft OneDrive",
+      "importFromDropbox": "นำเข้าไฟล์จาก Dropbox",
+      "importFromGoogleDrive": "นำเข้าไฟล์จาก Google Drive",
+      "importFromOneDrive": "นำเข้าไฟล์จาก Microsoft OneDrive",
+      "importFromProvider": "นำเข้าจาก {{provider}}",
+      "saveToProvider": "บันทึกไปยัง {{provider}}",
+      "exportDestination": "ปลายทางการส่งออก",
+      "selectFiles": "เลือกไฟล์",
+      "closePickerAria": "ปิดตัวเลือก {{provider}}",
+      "tryAgain": "ลองอีกครั้ง",
+      "oneDriveSetupTitle": "จำเป็นต้องตั้งค่า Microsoft OneDrive",
+      "oneDriveSetupCopy": "การเชื่อมต่อ OneDrive ถูกแยกไว้และปิดใช้งานอยู่จนกว่าจะกำหนดค่า ONEDRIVE_CLIENT_ID และ ONEDRIVE_CLIENT_SECRET บนแบ็กเอนด์",
+      "connectDropboxTitle": "เชื่อมต่อ Dropbox",
+      "connectDropboxCopy": "ลงชื่อเข้าใช้ด้วยบัญชี Dropbox ของคุณเพื่อนำเข้าไฟล์หรือบันทึกการส่งออกโดยตรง",
+      "dropboxSetupRequired": "จำเป็นต้องตั้งค่า Dropbox",
+      "connectOneDriveTitle": "เชื่อมต่อ Microsoft OneDrive",
+      "connectOneDriveCopy": "ให้สิทธิ์บัญชี Microsoft ของคุณโดยใช้สิทธิ์ OneDrive เท่าที่จำเป็นน้อยที่สุด",
+      "connectOneDriveBtn": "เชื่อมต่อ OneDrive",
+      "connectGoogleTitle": "เชื่อมต่อ Google Drive",
+      "connectGoogleCopy": "ให้สิทธิ์บัญชี Google ของคุณเพื่อเปิด Google Picker หรือบันทึกการส่งออก (สิทธิ์การเข้าถึง drive.file เท่านั้น)",
+      "connectGoogleBtn": "เชื่อมต่อบัญชี Google",
+      "googleSetupRequired": "จำเป็นต้องตั้งค่า Google Drive",
+      "savedToProvider": "บันทึกไปยัง {{provider}} แล้ว",
+      "openInProvider": "เปิดใน {{provider}}",
+      "done": "เสร็จสิ้น",
+      "chooseAccount": "เลือกบัญชี {{provider}}",
+      "addAccount": "+ เพิ่มบัญชี",
+      "expired": "หมดอายุแล้ว",
+      "reconnectRequired": "จำเป็นต้องเชื่อมต่อใหม่",
+      "reconnect": "เชื่อมต่อใหม่",
+      "reconnectDropbox": "เชื่อมต่อ Dropbox ใหม่",
+      "reconnectOneDrive": "เชื่อมต่อ OneDrive ใหม่",
+      "reconnectGoogle": "เชื่อมต่อ Google ใหม่",
+      "removeAccount": "นำ {{email}} ออก",
+      "importingSelected": "กำลังนำเข้าไฟล์ที่เลือก...",
+      "openingGooglePicker": "กำลังเปิด Google Picker...",
+      "savingTo": "กำลังบันทึกไปยัง:",
+      "switchAccount": "สลับบัญชี",
+      "destinationFolder": "โฟลเดอร์ปลายทาง",
+      "fileName": "ชื่อไฟล์",
+      "uploadingFilesNote": "กำลังอัปโหลด {{count}} ไฟล์ไปยัง {{destination}}",
+      "backParentAria": "กลับไปยังโฟลเดอร์หลัก",
+      "folderNavAria": "การนำทางโฟลเดอร์",
+      "searchFilesInAria": "ค้นหาไฟล์ใน {{provider}}",
+      "searchPlaceholder": "ค้นหาใน {{provider}}...",
+      "filesAndFoldersAria": "ไฟล์และโฟลเดอร์ใน {{provider}}",
+      "loadingFiles": "กำลังโหลดไฟล์จาก {{provider}}...",
+      "noFilesMatch": "ไม่มีไฟล์ที่ตรงกับ \"{{query}}\"",
+      "noMatchingFiles": "ไม่มีไฟล์ที่ตรงกันในโฟลเดอร์นี้",
+      "emptyFolder": "โฟลเดอร์นี้ว่างเปล่า",
+      "folder": "โฟลเดอร์",
+      "loadingMore": "กำลังโหลดเพิ่มเติม...",
+      "loadMoreFiles": "โหลดไฟล์เพิ่มเติม",
+      "accountStepHint": "เลือกบัญชี เพิ่มบัญชีใหม่ หรือลบการเข้าถึงที่มีอยู่",
+      "selectMultipleFilesPrompt": "เลือกไฟล์อย่างน้อยหนึ่งไฟล์เพื่อนำเข้า",
+      "selectSingleFilePrompt": "เลือกไฟล์เพื่อนำเข้า",
+      "destinationLabel": "ปลายทาง: {{destination}}",
+      "importing": "กำลังนำเข้า...",
+      "selectCount": "เลือก ({{count}})",
+      "select": "เลือก",
+      "saving": "กำลังบันทึก...",
+      "saveHere": "บันทึกที่นี่",
+      "myDrive": "ไดรฟ์ของฉัน",
+      "selectedAccountAnnounce": "เลือกบัญชี {{provider}} {{email}} แล้ว",
+      "disconnectedAccountAnnounce": "ยกเลิกการเชื่อมต่อบัญชี {{provider}} แล้ว",
+      "connectedAnnounce": "เชื่อมต่อกับ {{provider}} แล้ว",
+      "filesSelectedPlural_one": "เลือก {{count}} ไฟล์แล้ว",
+      "filesSelectedPlural_other": "เลือก {{count}} ไฟล์แล้ว"
+    },
+    "clipboardPicker": {
+      "subtitle": "เลือกไฟล์ที่ตรงกันจากคลิปบอร์ดออนไลน์หรืออุปกรณ์ของคุณ",
+      "closeAria": "ปิดตัวเลือกคลิปบอร์ด",
+      "sourcesAria": "แหล่งที่มาของคลิปบอร์ด",
+      "onlineTab": "คลิปบอร์ดออนไลน์",
+      "recentTab": "ใช้ล่าสุด",
+      "deviceTab": "คลิปบอร์ดของอุปกรณ์",
+      "codePlaceholder": "ป้อนรหัสคลิปบอร์ด (เช่น 7gkrr)",
+      "opening": "กำลังเปิด...",
+      "pinRequiredPrefix": "คลิปบอร์ด",
+      "pinRequiredSuffix": "ต้องใช้รหัส PIN:",
+      "enterPinPlaceholder": "ป้อน PIN",
+      "unlock": "ปลดล็อก",
+      "loadingFiles": "กำลังโหลดไฟล์คลิปบอร์ด...",
+      "useCode": "ใช้ #{{code}}",
+      "refresh": "รีเฟรช",
+      "noMatchingFilesTitle": "ไม่มีไฟล์ที่ตรงกันใน #{{code}}",
+      "noMatchingFilesDesc": "อัปโหลดไฟล์ที่รองรับในคลิปบอร์ดออนไลน์ หรือเปิดรหัสอื่นด้านบน",
+      "enterCodeTitle": "ป้อนรหัสคลิปบอร์ดออนไลน์เพื่อนำเข้าไฟล์",
+      "enterCodeDesc": "ไฟล์คลิปบอร์ดที่ใช้งานอยู่ของคุณจะโหลดโดยอัตโนมัติเมื่อพร้อมใช้งาน",
+      "noRecentTitle": "ไม่พบคลิปบอร์ดล่าสุด",
+      "noRecentDesc": "เปิดหรือสร้างคลิปบอร์ดออนไลน์ หรือป้อนรหัสในแท็บแรก",
+      "deviceBannerTitle": "คลิปบอร์ดระบบของอุปกรณ์",
+      "deviceBannerDesc": "ซิงค์รายการที่คัดลอกไว้ในอุปกรณ์ของคุณในขณะนี้",
+      "syncing": "กำลังซิงค์...",
+      "sync": "ซิงค์",
+      "noDeviceItemsTitle": "ไม่มีรายการที่ตรงกันในคลิปบอร์ดของอุปกรณ์",
+      "noDeviceItemsDesc": "คัดลอกไฟล์หรือรูปภาพที่รองรับบนอุปกรณ์ของคุณ จากนั้นคลิก ซิงค์",
+      "notFound": "ไม่พบคลิปบอร์ดสำหรับ \"{{query}}\"",
+      "searchFailed": "ไม่สามารถค้นหาคลิปบอร์ดได้",
+      "loadFailed": "ไม่สามารถโหลดคลิปบอร์ดได้",
+      "downloadFailed": "ดาวน์โหลดไฟล์คลิปบอร์ดไม่สำเร็จ",
+      "importCount": "นำเข้า ({{count}})",
+      "selectedCount": "เลือกแล้ว {{count}}",
+      "selectItemPrompt": "เลือกรายการเพื่อนำเข้า",
+      "selectFilesPrompt": "เลือกไฟล์เพื่อนำเข้า",
+      "itemsPlural_one": "{{count}} รายการ",
+      "itemsPlural_other": "{{count}} รายการ"
+    }
+  },
+  "aboutPanel": {
+    "overview": "ภาพรวม",
+    "keyFeatures": "ฟีเจอร์หลัก",
+    "howToUse": "วิธีใช้",
+    "howItWorks": "หลักการทำงาน",
+    "howToSubtitle": "ทำตามขั้นตอนสั้นๆ เหล่านี้เพื่อเริ่มต้นทันที",
+    "faqHeading": "คำถามที่พบบ่อย",
+    "relatedTools": "เครื่องมือที่เกี่ยวข้อง",
+    "relatedSubtitle": "สำรวจเครื่องมือเสริมสำหรับงานนี้",
+    "aboutTool": "เกี่ยวกับ {{name}}"
+  },
+  "tempEmail": {
+    "seo": {
+      "title": "เครื่องมือสร้างอีเมลชั่วคราว & กล่องข้อความใช้แล้วทิ้ง | Acklet",
+      "description": "สร้างที่อยู่อีเมลชั่วคราวฟรี รับอีเมลแบบเรียลไทม์ ดึงรหัส OTP อัตโนมัติ และป้องกันสแปม"
+    },
+    "header": {
+      "regionAria": "จัดการอีเมลชั่วคราว",
+      "yourAddress": "ที่อยู่อีเมลชั่วคราวของคุณ:",
+      "expiresIn": "หมดอายุใน {{duration}}",
+      "expired": "กล่องข้อความหมดอายุแล้ว",
+      "extend": "ต่อเวลา",
+      "extendTitle": "ขยายเวลาใช้งานเพิ่ม 24 ชั่วโมง",
+      "new": "ใหม่",
+      "newTitle": "สร้างอีเมลชั่วคราวใหม่",
+      "generating": "กำลังสร้างที่อยู่ชั่วคราว...",
+      "noActiveAddress": "ไม่มีที่อยู่ที่ใช้งาน",
+      "copy": "คัดลอก",
+      "copied": "คัดลอกแล้ว!",
+      "copyTitle": "คลิกเพื่อคัดลอกที่อยู่",
+      "activeInboxes": "กล่องข้อความที่ใช้งาน ({{count}}/5)",
+      "activeBadge": "ใช้งานอยู่",
+      "inboxDefaultLabel": "กล่องข้อความ {{index}}",
+      "newRandom": "สุ่มใหม่",
+      "customAddress": "กำหนดเอง",
+      "wipeAll": "ล้างทั้งหมด (รีเซ็ตความเป็นส่วนตัว)",
+      "refresh": "รีเฟรช",
+      "refreshTitle": "ตรวจสอบอีเมลใหม่",
+      "custom": "กำหนดเอง",
+      "customTitle": "สร้างอีเมลด้วยชื่อผู้ใช้ที่ต้องการ",
+      "qrCode": "รหัส QR",
+      "qrTitle": "สแกนรหัส QR เพื่อเปิดบนมือถือ",
+      "delete": "ลบ",
+      "deleteTitle": "ลบกล่องข้อความนี้และข้อความทั้งหมดถาวร",
+      "deleteThisInbox": "ลบกล่องข้อความนี้",
+      "muteSound": "ปิดเสียงแจ้งเตือน",
+      "enableSound": "เปิดเสียงแจ้งเตือน",
+      "disableAlerts": "เปิดแจ้งเตือนเบราว์เซอร์อยู่ (คลิกเพื่อปิด)",
+      "enableAlerts": "เปิดแจ้งเตือนเบราว์เซอร์สำหรับอีเมลใหม่",
+      "unitHoursShort": "ชม.",
+      "unitMinsShort": "น.",
+      "unitMinLong": "นาที",
+      "durationDefault": "24 ชม."
+    },
+    "inbox": {
+      "regionAria": "รายการอีเมลขาเข้า",
+      "searchPlaceholder": "ค้นหาผู้ส่ง หัวข้อ หรือรหัส...",
+      "searchAria": "ค้นหาข้อความขาเข้า",
+      "clearSearch": "ล้างการค้นหา",
+      "intervalTitle": "ช่วงเวลารีเฟรชอัตโนมัติ",
+      "intervalAria": "ตั้งความถี่การรีเฟรช",
+      "refresh5": "อัปเดตทุก 5 วิ",
+      "refresh10": "อัปเดตทุก 10 วิ",
+      "refresh15": "อัปเดตทุก 15 วิ",
+      "refresh30": "อัปเดตทุก 30 วิ",
+      "refreshManual": "รีเฟรชเอง",
+      "all": "ทั้งหมด",
+      "unread": "ยังไม่อ่าน",
+      "withOtp": "มี OTP",
+      "hasLink": "มีลิงก์",
+      "attachments": "ไฟล์แนบ",
+      "noMatchesTitle": "ไม่พบข้อความที่ตรงกัน",
+      "noMatchesDesc": "ลองล้างคำค้นหาหรือสลับตัวกรอง",
+      "emptyHeading": "กำลังรออีเมลเข้า",
+      "emptySubtext": "ใช้ที่อยู่อีเมลชั่วคราวด้านบน ข้อความและรหัส OTP จะแสดงอัตโนมัติ",
+      "noSubject": "(ไม่มีหัวข้อ)",
+      "noPreview": "ไม่มีตัวอย่างข้อความ",
+      "unreadTooltip": "อีเมลที่ยังไม่อ่าน",
+      "copyCode": "คัดลอกรหัส",
+      "copied": "คัดลอกแล้ว",
+      "deleteMessage": "ลบข้อความนี้",
+      "justNow": "เมื่อสักครู่",
+      "emailRowAria": "อีเมลจาก {{sender}} หัวข้อ: {{subject}}"
+    },
+    "viewer": {
+      "regionAria": "เนื้อหาอีเมล",
+      "backToInbox": "กลับไปกล่องข้อความ",
+      "copyText": "คัดลอกข้อความ",
+      "copied": "คัดลอกแล้ว",
+      "export": "ส่งออก",
+      "exportTitle": "ดาวน์โหลดไฟล์ต้นฉบับ (.eml)",
+      "delete": "ลบ",
+      "deleteTitle": "ลบข้อความนี้",
+      "verificationCode": "รหัสยืนยัน:",
+      "copyCode": "คัดลอกรหัส",
+      "to": "ถึง",
+      "me": "ฉัน",
+      "iframeTitle": "เนื้อหาอีเมล",
+      "attachmentsPlural_one": "ไฟล์แนบ {{count}} ไฟล์",
+      "attachmentsPlural_other": "ไฟล์แนบ {{count}} ไฟล์"
+    },
+    "customModal": {
+      "title": "สร้างอีเมลกำหนดเอง",
+      "subtitle": "เลือกชื่อผู้ใช้บนโดเมนที่ใช้งานได้",
+      "usernameLabel": "ชื่อผู้ใช้",
+      "placeholder": "เช่น testing.app",
+      "fullAddress": "ที่อยู่เต็ม:",
+      "takenTitle": "ที่อยู่นี้ถูกใช้งานแล้ว",
+      "takenDescPrefix": "มีผู้ใช้อยู่แล้ว โปรดเลือกชื่ออื่นหรือคลิกคำแนะนำ:",
+      "disclaimer": "ที่อยู่ชั่วคราวเป็นสาธารณะและจะหมดอายุอัตโนมัติ ห้ามใช้กับบัญชีธนาคารหรือบัญชีสำคัญ",
+      "cancel": "ยกเลิก",
+      "creating": "กำลังสร้าง...",
+      "createInbox": "สร้างกล่องข้อความ",
+      "closeModal": "ปิดหน้าต่าง",
+      "invalidLength": "ชื่อผู้ใช้ต้องมีความยาว 3 ถึง 32 ตัวอักษร",
+      "invalidChars": "อนุญาตเฉพาะตัวอักษร ตัวเลข จุด (.) ขีด (-) และขีดล่าง (_)",
+      "unavailable": "ไม่สามารถสร้างที่อยู่นี้ได้ โปรดลองชื่ออื่น"
+    },
+    "qrModal": {
+      "title": "สแกนบนอุปกรณ์อื่น",
+      "subtitle": "หันกล้องมือถือเพื่อส่งต่ออีเมลนี้",
+      "generating": "กำลังสร้าง QR...",
+      "instructions": "การสแกนจะเปิดลิงก์ mailto บนมือถือของคุณ",
+      "copy": "คัดลอก",
+      "copied": "คัดลอกแล้ว",
+      "done": "เสร็จสิ้น",
+      "altText": "รหัส QR อีเมลชั่วคราว"
+    },
+    "linkModal": {
+      "title": "ตรวจสอบปลายทางลิงก์",
+      "suspiciousTitle": "พบความไม่ตรงกันของลิงก์",
+      "suspiciousDesc": "ข้อความที่แสดง ({{visibleText}}) ชี้ไปยังโดเมนอื่น ({{displayHost}}) โปรดระมัดระวัง",
+      "targetDomain": "โดเมนปลายทาง:",
+      "fullUrl": "URL เต็ม:",
+      "privacyNote": "Acklet ตรวจสอบปลายทางลิงก์เพื่อป้องกันฟิชชิงก่อนที่คุณจะออกจากหน้านี้",
+      "cancel": "ยกเลิก",
+      "copyLink": "คัดลอกลิงก์",
+      "copied": "คัดลอกแล้ว",
+      "openLink": "เปิดลิงก์"
+    },
+    "wipeModal": {
+      "title": "ล้างข้อมูลอีเมลชั่วคราวทั้งหมด?",
+      "statement": "การดำเนินการนี้จะลบกล่องข้อความ อีเมล โทเค็น และการตั้งค่าทั้งหมดออกจากเบราว์เซอร์ทันที",
+      "warning": "การกระทำนี้ถาวรและไม่สามารถย้อนกลับได้",
+      "keepData": "เก็บข้อมูลไว้",
+      "wipeEverything": "ล้างทั้งหมด"
+    },
+    "messages": {
+      "toastAlertsUnsupported": "เบราว์เซอร์นี้ไม่รองรับการแจ้งเตือน",
+      "toastAlertsEnabled": "เปิดการแจ้งเตือนแล้ว!",
+      "toastAlertsMuted": "ปิดเสียงแจ้งเตือนเบราว์เซอร์แล้ว",
+      "toastAlertsBlocked": "การแจ้งเตือนถูกบล็อกในการตั้งค่าเบราว์เซอร์",
+      "toastAlertsDenied": "ไม่ได้รับอนุญาตให้แจ้งเตือน",
+      "toastAlertsError": "ไม่สามารถขอสิทธิ์แจ้งเตือนได้",
+      "toastSoundEnabled": "เปิดเสียงแจ้งเตือนแล้ว",
+      "toastSoundMuted": "ปิดเสียงแจ้งเตือนแล้ว",
+      "toastGenerated": "สร้างแล้ว: {{address}}",
+      "toastCustomReady": "พร้อมใช้งาน: {{address}}",
+      "toastExtended": "ขยายเวลาใช้งานเพิ่ม 24 ชั่วโมง",
+      "toastWiped": "ล้างข้อมูลและที่อยู่ชั่วคราวทั้งหมดแล้ว",
+      "toastInboxRemoved": "นำกล่องข้อความออกแล้ว",
+      "toastInboxDeleted": "ลบกล่องข้อความแล้ว",
+      "toastUpToDate": "อัปเดตล่าสุดแล้ว",
+      "toastMsgDeleted": "ลบข้อความแล้ว",
+      "errGenerate": "สร้างอีเมลชั่วคราวไม่สำเร็จ",
+      "errDeleteInbox": "ลบกล่องข้อความไม่สำเร็จ",
+      "errRefresh": "รีเฟรชไม่สำเร็จ",
+      "errLoadMsg": "ไม่สามารถโหลดเนื้อหาอีเมล",
+      "errDeleteMsg": "ลบข้อความไม่สำเร็จ",
+      "providerSlow": "เซิร์ฟเวอร์อีเมลตอบสนองช้า",
+      "providerRateLimited": "กำลังรอสักครู่เพื่อหลีกเลี่ยงการจำกัดคำขอ",
+      "providerUnavailable": "เซิร์ฟเวอร์อีเมลไม่พร้อมใช้งานชั่วคราว",
+      "errGetDomains": "ไม่สามารถดึงโดเมนที่ใช้ได้",
+      "errCreateAccount": "ไม่สามารถสร้างบัญชีอีเมลได้",
+      "errAuth": "ไม่สามารถยืนยันตัวตนบัญชีอีเมลได้",
+      "errAuthRetries": "การยืนยันตัวตนล้มเหลวหลังจากลองใหม่",
+      "errSessionInvalid": "เซสชันบัญชีหมดอายุหรือไม่ถูกต้อง",
+      "errCheckMessages": "ไม่สามารถตรวจสอบข้อความในกล่องจดหมายได้",
+      "errFetchAttachment": "ไม่สามารถดึงไฟล์แนบได้",
+      "errDeleteAccount": "ไม่สามารถลบบัญชีบนเซิร์ฟเวอร์ได้",
+      "errRateLimit": "ถึงขีดจำกัดอัตราแล้ว (สูงสุด 30 คำขอ/นาที) กำลังหยุดการรีเฟรชชั่วคราว",
+      "errAuthInvalid": "การยืนยันตัวตนล้มเหลว: ข้อมูลรับรองไม่ถูกต้องหรือบัญชีรอดำเนินการ",
+      "errSessionExpired": "เซสชันบัญชีหมดอายุแล้ว โปรดสร้างที่อยู่ชั่วคราวใหม่",
+      "errNotFound": "ไม่พบทรัพยากรหรือข้อความที่ร้องขอ",
+      "errAddressInUse": "ที่อยู่อีเมลนี้ถูกใช้งานแล้ว โปรดเลือกชื่อผู้ใช้อื่น",
+      "errInvalidAddress": "ที่อยู่อีเมลหรือโดเมนไม่ถูกต้อง"
+    },
+    "manifest": {
+      "name": "อีเมลชั่วคราว",
+      "about": "อีเมลชั่วคราวขับเคลื่อนโดย Mail.tm API เพื่อให้คุณรับเมลยืนยันตัวตนและรหัส OTP แบบไม่ระบุตัวตนโดยไม่ต้องเปิดเผยอีเมลจริง\n\nข้อมูลทั้งหมดจะหมดอายุอัตโนมัติ",
+      "description": "สร้างอีเมลชั่วคราวทันที พร้อมรับข้อความเรียลไทม์และคัดลอก OTP ในคลิกเดียว",
+      "features": [
+        "สร้างทันทีเมื่อเปิดหน้าเว็บ",
+        "รีเฟรชอัตโนมัติเลือกได้ (5s/10s/15s/30s/เอง)",
+        "ดึงรหัส OTP อัจฉริยะพร้อมปุ่มคัดลอก",
+        "ตรวจจับลิงก์หลอกลวง",
+        "แสดงผล HTML อย่างปลอดภัยในแซนด์บ็อกซ์",
+        "รองรับสูงสุด 5 กล่องพร้อมกันและแชร์ผ่าน QR"
+      ],
+      "howTo": [
+        "คลิกเพื่อคัดลอกอีเมลชั่วคราวของคุณ",
+        "นำไปใช้ลงทะเบียนหรือทดสอบ",
+        "รอสักครู่ให้ข้อความปรากฏ",
+        "เปิดอ่านหรือคัดลอกรหัส OTP ที่ไฮไลต์",
+        "สลับกล่องหรือลบทิ้งเมื่อใช้งานเสร็จ"
+      ],
+      "faqs": [
+        {
+          "id": "faq-what-is-temp-email",
+          "question": "อีเมลชั่วคราวคืออะไร?",
+          "answer": "กล่องรับจดหมายแบบใช้แล้วทิ้งเพื่อรับข้อความโดยไม่เปิดเผยอีเมลจริง"
+        },
+        {
+          "id": "faq-how-long-active",
+          "question": "ใช้งานได้นานเท่าใด?",
+          "answer": "ใช้งานได้ตลอดเซสชันเบราว์เซอร์จนกว่าจะหมดอายุอัตโนมัติ"
+        },
+        {
+          "id": "faq-can-i-send-email",
+          "question": "สามารถส่งอีเมลออกได้หรือไม่?",
+          "answer": "ไม่ได้ รองรับเฉพาะการรับอีเมลเพื่อป้องกันสแปม"
+        },
+        {
+          "id": "faq-otp-detection",
+          "question": "ตัวดึง OTP ทำงานอย่างไร?",
+          "answer": "สแกนหัวข้อและเนื้อหาเพื่อเน้นรหัสยืนยันให้อัตโนมัติ"
+        },
+        {
+          "id": "faq-privacy-security",
+          "question": "ปลอดภัยและเป็นส่วนตัวหรือไม่?",
+          "answer": "ปลอดภัย ไม่ต้องสมัคร และบล็อกตัวติดตามโดยอัตโนมัติ"
+        },
+        {
+          "id": "faq-multiple-inboxes",
+          "question": "จัดการหลายกล่องพร้อมกันได้ไหม?",
+          "answer": "ได้ สูงสุด 5 กล่องพร้อมกัน"
+        }
+      ]
+    }
+  },
+  "clipboard": {
+    "actions": {
+      "cancel": "ยกเลิก",
+      "clear": "ล้าง",
+      "close": "ปิด",
+      "confirm": "ยืนยัน"
+    },
+    "aria": {
+      "categoryFilter": "ตัวกรองย่อยของหมวดหมู่",
+      "editorActions": "การดำเนินการของตัวแก้ไข",
+      "filesLibrary": "คลังไฟล์ที่แชร์",
+      "formattingTools": "เครื่องมือจัดรูปแบบ",
+      "sections": "ส่วนของคลิปบอร์ด",
+      "selectionActions": "การดำเนินการที่เลือก",
+      "sharedIdentity": "ข้อมูลประจำตัวคลิปบอร์ดที่แชร์",
+      "textEditor": "ตัวแก้ไขข้อความและลิงก์",
+      "viewLayout": "เค้าโครงมุมมอง"
+    },
+    "cloud": {
+      "addFilesTitle": "เพิ่มไฟล์จาก {{provider}} ไปยังคลิปบอร์ด",
+      "readFileError": "ไม่สามารถอ่านไฟล์คลิปบอร์ดสำหรับ {{provider}} ได้",
+      "saveFileTitle": "บันทึกไฟล์คลิปบอร์ดไปยัง {{provider}}",
+      "saveToDropbox": "บันทึกไปยัง Dropbox",
+      "saveToGoogleDrive": "บันทึกไปยัง Google Drive"
+    },
+    "copy": {
+      "header": {
+        "title": "คลิปบอร์ดของคุณ",
+        "subtitle": "แชร์รหัสนี้หรือสแกน QR บนอุปกรณ์อื่น"
+      },
+      "identity": {
+        "codeLabel": "ลิงก์ไปยังคลิปบอร์ดนี้",
+        "copyCode": "คัดลอก",
+        "copyLink": "คัดลอกลิงก์",
+        "copied": "คัดลอกแล้ว",
+        "newClipboard": "คลิปบอร์ดใหม่",
+        "confirmNew": "เริ่มคลิปบอร์ดใหม่หรือไม่? การแก้ไขที่ยังไม่ได้บันทึกจะสูญหาย",
+        "statusLive": "สด",
+        "statusReconnecting": "กำลังเชื่อมต่อใหม่...",
+        "privateChip": "ส่วนตัว",
+        "qrTitle": "สแกนรหัส QR นี้",
+        "qrButton": "QR",
+        "qrScanHint": "สแกนด้วยกล้องของคุณหรืออุปกรณ์อื่นเพื่อเปิดคลิปบอร์ดนี้ทันที",
+        "joinPlaceholder": "มีรหัสหรือไม่?",
+        "joinButton": "เปิด",
+        "openAnother": "เปิดรายการอื่น",
+        "errorInvalidCode": "ไม่มีรหัสนี้อยู่",
+        "errorExpiredCode": "คลิปบอร์ดนี้หมดอายุแล้ว",
+        "errorTooLarge": "ไฟล์มีขนาดเกินขีดจำกัด 200 MB",
+        "startNewPrompt": "สร้างเป็นคลิปบอร์ดใหม่หรือไม่?",
+        "settings": "การตั้งค่า",
+        "history": "ประวัติ"
+      },
+      "tabs": {
+        "allChip": "ทั้งหมด",
+        "text": "ข้อความและลิงก์",
+        "files": "ไฟล์และรูปภาพ",
+        "imagesChip": "รูปภาพ",
+        "filesChip": "ไฟล์"
+      },
+      "textTab": {
+        "placeholder": "วางหรือพิมพ์อะไรก็ได้ ทุกคนในคลิปบอร์ดนี้จะเห็น",
+        "copy": "คัดลอก",
+        "paste": "วาง",
+        "refresh": "รีเฟรช",
+        "save": "บันทึก",
+        "saving": "กำลังบันทึก...",
+        "saveFailed": "บันทึกล้มเหลว",
+        "retry": "ลองใหม่",
+        "clear": "ล้าง",
+        "allSaved": "บันทึกการเปลี่ยนแปลงทั้งหมดแล้ว",
+        "unsaved": "มีการเปลี่ยนแปลงที่ยังไม่ได้บันทึก",
+        "savedJustNow": "บันทึกเมื่อสักครู่",
+        "remoteUpdateBanner": "อัปเดตบนอุปกรณ์อื่นแล้ว",
+        "refreshToSee": "รีเฟรชเพื่อดู",
+        "draftRecoveryBanner": "พบร่างในเครื่องที่ยังไม่ได้บันทึกจากเซสชันก่อนหน้าของคุณ",
+        "restoreDraft": "กู้คืนร่าง",
+        "discardDraft": "ละทิ้งร่าง",
+        "conflictTitle": "ตรวจพบความขัดแย้ง: มีการบันทึกเวอร์ชันใหม่กว่าจากเซสชันอื่น",
+        "keepMine": "เก็บของฉันไว้",
+        "acceptServer": "ยอมรับเวอร์ชันที่เข้ามา",
+        "compareConflict": "เปรียบเทียบเวอร์ชัน",
+        "viewRevisions": "ประวัติเวอร์ชัน",
+        "limitHint": "ความจุ 500 MB",
+        "openLink": "เปิดลิงก์",
+        "openLinks": "เปิดลิงก์",
+        "detectedLinksTitle": "ลิงก์ที่ตรวจพบ",
+        "refreshFailed": "รีเฟรชคลิปบอร์ดจากเซิร์ฟเวอร์ไม่สำเร็จ",
+        "confirmRefreshDiscard": "คุณมีการเปลี่ยนแปลงที่ยังไม่ได้บันทึก การรีเฟรชจากเซิร์ฟเวอร์จะละทิ้งการเปลี่ยนแปลงเหล่านั้น ดำเนินการต่อหรือไม่?",
+        "duplicateFileSkipped": "มีไฟล์ที่มีเนื้อหาเหมือนกันอยู่ในคลิปบอร์ดนี้แล้ว",
+        "toastCopied": "คัดลอกแล้ว",
+        "toastClearedUndo": "ล้างแล้ว เลิกทำ",
+        "toastSaved": "บันทึกแล้ว",
+        "toastSaveFailed": "บันทึกล้มเหลว โปรดลองอีกครั้ง",
+        "toastDraftRestored": "กู้คืนร่างในเครื่องแล้ว",
+        "toastDraftDiscarded": "ละทิ้งร่างในเครื่องแล้ว",
+        "toastConflictDetected": "ตรวจพบความขัดแย้ง: มีการบันทึกเวอร์ชันใหม่กว่าที่อื่น",
+        "savedRelative": "บันทึกเมื่อ {{time}}",
+        "toastVersionRestored": "กู้คืนเวอร์ชัน #{{num}} แล้ว"
+      },
+      "filesTab": {
+        "filterButton": "ตัวกรอง",
+        "filterActiveDot": "ตัวกรองที่ใช้งานอยู่",
+        "viewGrid": "มุมมองตาราง",
+        "viewList": "มุมมองรายการ",
+        "searchPlaceholder": "ค้นหาไฟล์",
+        "addButton": "เพิ่ม",
+        "addFromDevice": "จากอุปกรณ์ของคุณ",
+        "addFolder": "อัปโหลดโฟลเดอร์",
+        "addPasteClipboard": "อัปโหลดจากคลิปบอร์ด",
+        "sortButton": "เรียงลำดับ",
+        "sortNewest": "ใหม่สุด",
+        "sortOldest": "เก่าสุด",
+        "sortNameAZ": "ชื่อ A-Z",
+        "sortLargest": "ใหญ่สุด",
+        "dropOverlay": "เพิ่มอะไรก็ได้",
+        "dropOverlayTitle": "เพิ่มอะไรก็ได้",
+        "dropOverlaySubtitle": "วางไฟล์ โฟลเดอร์ หรือข้อความเพื่อเริ่มต้น",
+        "emptyTitle": "เพิ่มอะไรก็ได้",
+        "emptySubtitle": "วางไฟล์ โฟลเดอร์ หรือข้อความเพื่อเริ่มต้น",
+        "emptyAddButton": "เรียกดูไฟล์",
+        "noMatchesTitle": "ไม่พบรายการที่ตรงกัน",
+        "noMatchesSubtitle": "ลองค้นหาด้วยคำอื่นหรือล้างตัวกรอง",
+        "clearFilters": "ล้างตัวกรอง",
+        "filterSections": {
+          "fileType": "ประเภทไฟล์",
+          "addedBy": "เพิ่มโดย"
+        },
+        "filterCategories": {
+          "images": "รูปภาพ",
+          "documents": "เอกสาร",
+          "spreadsheets": "สเปรดชีต",
+          "presentations": "งานนำเสนอ",
+          "pdfs": "PDF",
+          "videos": "วิดีโอ",
+          "audio": "เสียง",
+          "archives": "ไฟล์บีบอัด",
+          "code": "โค้ดและข้อความ",
+          "other": "อื่นๆ"
+        },
+        "filterSources": {
+          "uploaded": "อัปโหลดแล้ว",
+          "pasted": "วางแล้ว"
+        },
+        "selectionBar": {
+          "primaryDownload": "ดาวน์โหลด",
+          "delete": "ลบ",
+          "selectAll": "เลือกทั้งหมด",
+          "copyLink": "คัดลอกลิงก์",
+          "clearSelection": "ล้างการเลือก",
+          "selectedCount": "เลือกแล้ว {{count}}"
+        },
+        "toastDeletedUndo": "ลบแล้ว เลิกทำ",
+        "lightbox": {
+          "download": "ดาวน์โหลด",
+          "prev": "ก่อนหน้า",
+          "next": "ถัดไป",
+          "close": "ปิด"
+        },
+        "detailsSheet": {
+          "title": "รายละเอียดไฟล์",
+          "download": "ดาวน์โหลด",
+          "close": "ปิด",
+          "nameLabel": "ชื่อ",
+          "sizeLabel": "ขนาด",
+          "typeLabel": "ประเภท",
+          "addedLabel": "เพิ่มเมื่อ"
+        }
+      },
+      "settingsModal": {
+        "title": "การตั้งค่าคลิปบอร์ด",
+        "privateModeTitle": "โหมดส่วนตัว",
+        "privateModeDesc": "ไม่บันทึกคลิปบอร์ดลงในประวัติของอุปกรณ์",
+        "e2eeTitle": "การเข้ารหัสจากต้นทางถึงปลายทาง",
+        "e2eeDesc": "เข้ารหัสข้อความและไฟล์ในเบราว์เซอร์ของคุณด้วย AES-GCM ก่อนส่ง",
+        "done": "เสร็จสิ้น"
+      },
+      "historyDrawer": {
+        "title": "ประวัติและการแก้ไข",
+        "tabRecent": "คลิปบอร์ดล่าสุด",
+        "tabVersions": "ประวัติเวอร์ชัน",
+        "empty": "ไม่มีคลิปบอร์ดล่าสุดบนอุปกรณ์นี้",
+        "versionsEmpty": "ยังไม่มีการแก้ไขที่บันทึกไว้สำหรับคลิปบอร์ดนี้",
+        "restore": "กู้คืน",
+        "clearAll": "ล้างประวัติ",
+        "close": "ปิด"
+      }
+    },
+    "device": {
+      "allUnsupported": "ข้อมูลคลิปบอร์ดที่ตรวจพบไม่อยู่ในรูปแบบที่รองรับหรือเกินขีดจำกัด",
+      "binaryUnsupported": "ไม่สามารถวางไฟล์ไบนารีลงในคลิปบอร์ดของเบราว์เซอร์ได้ เลือก \"ดาวน์โหลดไปยังอุปกรณ์\" หรือส่งไปยังคลิปบอร์ด Acklet อื่น",
+      "copiedTextBytes": "คัดลอกข้อความแล้ว ({{bytes}} ไบต์)",
+      "dataLabel": "ข้อมูลคลิปบอร์ด ({{mime}})",
+      "duplicateFile": "มีไฟล์ที่มีชื่อและขนาดเดียวกันอยู่แล้ว",
+      "duplicateText": "มีข้อความเหมือนกันนี้อยู่ในคลิปบอร์ดนี้แล้ว",
+      "empty": "คลิปบอร์ดของระบบว่างเปล่าอยู่ในขณะนี้ คัดลอกข้อความ ลิงก์ หรือรูปภาพ แล้วคลิก อ่านอีกครั้ง",
+      "exceedsFileLimit": "เกินขีดจำกัดไฟล์เดียว 200 MB",
+      "imageCopied": "คัดลอก \"{{name}}\" ไปยังคลิปบอร์ดของอุปกรณ์คุณแล้ว",
+      "imageFormat": "รูปภาพ {{ext}}",
+      "imageLoadFailed": "ไม่สามารถโหลดข้อมูลรูปภาพเพื่อคัดลอกไปยังคลิปบอร์ดได้",
+      "insecureContext": "การเข้าถึงคลิปบอร์ดของเบราว์เซอร์ต้องใช้ HTTPS หรือ localhost",
+      "insecureRead": "การอ่านคลิปบอร์ดต้องใช้ HTTPS หรือ localhost",
+      "insecureWrite": "การเขียนไปยังคลิปบอร์ดของอุปกรณ์ต้องใช้ HTTPS หรือ localhost",
+      "permissionDenied": "สิทธิ์การเข้าถึงคลิปบอร์ดถูกปฏิเสธ โปรดอนุญาตการเข้าถึงคลิปบอร์ดในแถบที่อยู่ของเบราว์เซอร์ หรือกด Ctrl+V / Cmd+V โดยตรง",
+      "plainText": "ข้อความธรรมดา",
+      "readError": "ไม่สามารถอ่านคลิปบอร์ดของระบบได้ คลิก \"อ่านคลิปบอร์ด\" อีกครั้ง หรือวางด้วย Ctrl+V / Cmd+V",
+      "textCopied": "คัดลอกข้อความไปยังคลิปบอร์ดของอุปกรณ์คุณแล้ว",
+      "textEmpty": "รายการข้อความที่เลือกว่างเปล่า",
+      "textExceedsLimit": "ข้อความเกินขีดจำกัดข้อความคลิปบอร์ด 50 MB",
+      "unsupportedBrowser": "เบราว์เซอร์นี้ไม่รองรับการอ่านคลิปบอร์ดโดยตรง คุณยังสามารถวางโดยตรงด้วย Ctrl+V / Cmd+V ได้",
+      "unsupportedFormat": "รูปแบบ \"{{mime}}\" ไม่รองรับโดยคลิปบอร์ดออนไลน์",
+      "unsupportedImage": "รูปแบบรูปภาพ \"{{mime}}\" ไม่รองรับ",
+      "unsupportedOnly": "คลิปบอร์ดระบบของคุณมีรูปแบบที่เบราว์เซอร์ไม่สามารถเปิดเผยได้อย่างปลอดภัยที่นี่",
+      "urlLink": "ลิงก์ URL",
+      "writeImageBlocked": "เบราว์เซอร์บล็อกการเขียนรูปภาพนี้ลงในคลิปบอร์ด ลองดาวน์โหลดลงอุปกรณ์ของคุณแทน",
+      "writeImageUnsupported": "เบราว์เซอร์นี้ไม่รองรับการเขียนรูปภาพลงในคลิปบอร์ดโดยตรง ดาวน์โหลดรูปภาพแทน",
+      "writeTextDenied": "สิทธิ์ถูกปฏิเสธขณะเขียนข้อความไปยังคลิปบอร์ดของอุปกรณ์คุณ",
+      "writeTextUnsupported": "เบราว์เซอร์ไม่รองรับการเขียนข้อความลงในคลิปบอร์ด",
+      "foundSupportedPlural_one": "พบ {{count}} รายการที่รองรับในคลิปบอร์ดอุปกรณ์ของคุณอยู่ในขณะนี้",
+      "foundSupportedPlural_other": "พบ {{count}} รายการที่รองรับในคลิปบอร์ดอุปกรณ์ของคุณอยู่ในขณะนี้"
+    },
+    "dialogs": {
+      "cancel": "ยกเลิก",
+      "createNew": "สร้างคลิปบอร์ดใหม่",
+      "discardChanges": "ละทิ้งการเปลี่ยนแปลง",
+      "discardMsg": "คุณแน่ใจหรือไม่ว่าต้องการละทิ้งการเปลี่ยนแปลงที่ยังไม่ได้บันทึก? ข้อความของคุณจะกลับไปเป็นเวอร์ชันที่บันทึกล่าสุด",
+      "discardRefresh": "ละทิ้งและรีเฟรช",
+      "discardRestore": "ละทิ้งและกู้คืน",
+      "discardTitle": "ละทิ้งการเปลี่ยนแปลง",
+      "enterIdMsg": "โปรดป้อนรหัสคลิปบอร์ดของคุณเพื่อดำเนินการต่อ:",
+      "enterIdPlaceholder": "เช่น 29ypw หรือ รหัสของฉัน",
+      "enterIdTitle": "ป้อนรหัสคลิปบอร์ด",
+      "haveId": "ฉันมีรหัสคลิปบอร์ด",
+      "inputPlaceholder": "ป้อนรหัสคลิปบอร์ด...",
+      "insert": "แทรก",
+      "insertLinkMsg": "ป้อน URL สำหรับไฮเปอร์ลิงก์:",
+      "insertLinkTitle": "แทรกลิงก์",
+      "keepEditing": "แก้ไขต่อ",
+      "newClipboardConfirm": "คลิปบอร์ดใหม่",
+      "newClipboardUnsavedMsg": "คุณมีการเปลี่ยนแปลงที่ยังไม่ได้บันทึกในข้อความคลิปบอร์ด คุณต้องการบันทึกการเปลี่ยนแปลงก่อนเริ่มคลิปบอร์ดใหม่ หรือละทิ้ง?",
+      "noClipboardMsg": "ยังไม่ได้กำหนดคลิปบอร์ดในขณะนี้ คุณต้องการดำเนินการต่อด้วยคลิปบอร์ดใหม่ หรือคุณมีรหัสคลิปบอร์ดอยู่แล้ว?",
+      "noClipboardTitle": "ยังไม่ได้กำหนดคลิปบอร์ด",
+      "openClipboardUnsavedMsg": "คุณมีการเปลี่ยนแปลงที่ยังไม่ได้บันทึกในข้อความคลิปบอร์ด คุณต้องการบันทึกการเปลี่ยนแปลงก่อนเปิดคลิปบอร์ด \"{{code}}\" หรือละทิ้ง?",
+      "openContinue": "เปิดและดำเนินการต่อ",
+      "refreshUnsavedMsg": "คุณมีการแก้ไขที่ยังไม่ได้บันทึก การรีเฟรชจากเซิร์ฟเวอร์จะเขียนทับ คุณต้องการบันทึกก่อนหรือละทิ้งและรีเฟรช?",
+      "restoreRevisionMsg": "คุณมีการแก้ไขที่ยังไม่ได้บันทึก การกู้คืนเวอร์ชัน #{{num}} จะละทิ้งการแก้ไขเหล่านั้น คุณต้องการบันทึกข้อความปัจจุบันก่อนหรือละทิ้งและกู้คืน?",
+      "saveContinue": "บันทึกและดำเนินการต่อ",
+      "saveFirst": "บันทึกปัจจุบันก่อน",
+      "saveOpen": "บันทึกและเปิด",
+      "saveRefresh": "บันทึกและรีเฟรช",
+      "startNewMsg": "คุณแน่ใจหรือไม่ว่าต้องการเริ่มเซสชันคลิปบอร์ดใหม่?",
+      "startNewTitle": "เริ่มคลิปบอร์ดใหม่",
+      "unsavedTitle": "การเปลี่ยนแปลงที่ยังไม่ได้บันทึก"
+    },
+    "editor": {
+      "blockquote": "คำพูดอ้างอิง",
+      "bold": "ตัวหนา",
+      "boldTooltip": "ตัวหนา (Ctrl+B / Cmd+B)",
+      "bulletList": "รายการสัญลักษณ์แสดงหัวข้อย่อย",
+      "charsCount": "{{count}} ตัวอักษร",
+      "clearFormat": "ล้างการจัดรูปแบบ",
+      "codeBlock": "บล็อกโค้ด",
+      "colors": {
+        "amber": "สีเหลืองอำพัน",
+        "blue": "สีน้ำเงิน",
+        "emerald": "สีมรกต",
+        "pink": "สีชมพู",
+        "purple": "สีม่วง",
+        "red": "สีแดง",
+        "slate": "สีเทาหินชนวน",
+        "teal": "สีเขียวน้ำทะเล"
+      },
+      "divider": "เส้นคั่น",
+      "heading1": "หัวเรื่อง 1",
+      "heading2": "หัวเรื่อง 2",
+      "heading3": "หัวเรื่อง 3",
+      "highlight": "ไฮไลต์",
+      "highlights": {
+        "blue": "ไฮไลต์สีน้ำเงิน",
+        "gray": "ไฮไลต์สีเทา",
+        "green": "ไฮไลต์สีเขียว",
+        "orange": "ไฮไลต์สีส้ม",
+        "pink": "ไฮไลต์สีชมพู",
+        "yellow": "ไฮไลต์สีเหลือง"
+      },
+      "hyperlink": "ไฮเปอร์ลิงก์",
+      "inlineCode": "โค้ดในบรรทัด",
+      "italic": "ตัวเอียง",
+      "italicTooltip": "ตัวเอียง (Ctrl+I / Cmd+I)",
+      "listsBlocks": "รายการและบล็อก",
+      "moreOptions": "ตัวเลือกการจัดรูปแบบเพิ่มเติม",
+      "numberedList": "รายการลำดับเลข",
+      "strikethrough": "ขีดทับ",
+      "textColor": "สีข้อความ",
+      "textColorTooltip": "สีข้อความและไฮไลต์",
+      "typographyStyle": "การจัดตัวอักษรและสไตล์",
+      "underline": "ขีดเส้นใต้",
+      "underlineTooltip": "ขีดเส้นใต้ (Ctrl+U / Cmd+U)",
+      "wordsCount": "{{count}} คำ"
+    },
+    "errors": {
+      "accessRestricted": "การเข้าถึงถูกจำกัดหรือต้องใช้รหัส PIN สำหรับคลิปบอร์ดนี้",
+      "codeEmptyConfirm": "รหัส \"{{code}}\" ว่างเปล่า กด เปิด อีกครั้งเพื่อดำเนินการต่อ หรือป้อนรหัสที่มีอยู่",
+      "codeNotExistConfirm": "ไม่มีรหัส \"{{code}}\" กด เปิด อีกครั้งเพื่อสร้าง หรือป้อนรหัสที่มีอยู่",
+      "combinedTextTooLarge": "ข้อความรวมเกินขีดจำกัด 50 MB",
+      "creatingArchive": "เกิดข้อผิดพลาดขณะสร้างไฟล์บีบอัด",
+      "enterCode": "ป้อนรหัสคลิปบอร์ดเพื่อดำเนินการต่อ",
+      "fetchItemHttp": "ไม่สามารถดึง \"{{name}}\" (HTTP {{status}})",
+      "joinIdRange": "รหัสต้องเป็นตัวอักษร ตัวเลข หรือเครื่องหมายขีดกลาง 3-24 ตัว",
+      "noFilePayload": "รายการคลิปบอร์ดไม่มีข้อมูลไฟล์ที่ถ่ายโอนได้",
+      "noPayload": "ไม่มีข้อมูลที่ถ่ายโอนได้ส่งกลับมา",
+      "saveImportedTextFailed": "ไม่สามารถบันทึกข้อความที่นำเข้าลงในคลิปบอร์ดได้",
+      "uploadAssemblyFailed": "การประกอบขั้นสุดท้ายล้มเหลว คลิก ลองใหม่ เพื่อดำเนินการต่อ",
+      "uploadInitFailed": "ไม่สามารถเริ่มต้นการอัปโหลดได้ คลิก ลองใหม่ เพื่อดำเนินการต่อ",
+      "uploadInterrupted": "การอัปโหลดหยุดชะงัก คลิก ทำต่อ เพื่อดำเนินการต่อ"
+    },
+    "filesTab": {
+      "activeTag": "ใช้งานอยู่",
+      "addFilesTooltip": "เพิ่มไฟล์",
+      "addFromDropbox": "เพิ่มจาก Dropbox",
+      "addFromGoogleDrive": "เพิ่มจาก Google Drive",
+      "addFromOneDrive": "เพิ่มจาก OneDrive",
+      "cardView": "มุมมองการ์ดรายการ",
+      "clearSearchAria": "ล้างการค้นหา",
+      "exportItems": "ส่งออกรายการคลิปบอร์ด",
+      "fallbackFileName": "ไฟล์",
+      "fallbackImageAlt": "รูปภาพ",
+      "filterEllipsis": "กรองไฟล์...",
+      "filterFilesTooltip": "กรองไฟล์",
+      "filterSortHeading": "กรองและเรียงลำดับ",
+      "importFromAnother": "นำเข้าจากคลิปบอร์ดอื่น",
+      "lightbox": {
+        "nextImage": "รูปภาพถัดไป",
+        "prevImage": "รูปภาพก่อนหน้า"
+      },
+      "selectionBar": {
+        "export": "ส่งออก",
+        "exportTooltip": "ส่งออกรายการที่เลือกไปยังอุปกรณ์หรือคลิปบอร์ดอื่น"
+      },
+      "selectItemTooltip": "เลือกรายการ",
+      "sortEllipsis": "เรียงลำดับไฟล์...",
+      "sortOptionsTooltip": "ตัวเลือกการเรียงลำดับ",
+      "viewFilterOptionsTooltip": "ตัวเลือกมุมมองและตัวกรอง",
+      "viewHeading": "มุมมอง"
+    },
+    "historyDrawer": {
+      "charsShort": "{{count}} ตัวอักษร",
+      "currentVersion": "เวอร์ชันปัจจุบัน",
+      "linesShort": "{{count}} บรรทัด",
+      "loadingVersions": "กำลังโหลดประวัติเวอร์ชัน...",
+      "removeTooltip": "นำออกจากประวัติ",
+      "restoreTooltip": "กู้คืนเวอร์ชันที่บันทึกไว้นี้"
+    },
+    "identity": {
+      "clearJoinAria": "ล้างข้อมูลที่ป้อน",
+      "clickToCopyId": "คลิกเพื่อคัดลอกรหัส",
+      "clipboardIdAria": "รหัสคลิปบอร์ด: {{id}}",
+      "copyId": "คัดลอกรหัส",
+      "editIdAria": "แก้ไขรหัสคลิปบอร์ด",
+      "editIdTooltip": "แก้ไขรหัสคลิปบอร์ด (กำหนดเอง)",
+      "editPlaceholder": "เช่น project-x",
+      "generating": "กำลังสร้าง",
+      "importExportAria": "นำเข้าและส่งออกคลิปบอร์ด",
+      "importExportTooltip": "นำเข้าและส่งออกคลิปบอร์ด",
+      "joinAria": "ป้อนรหัสคลิปบอร์ดเพื่อเข้าร่วม",
+      "mobileIdLabel": "รหัส:",
+      "newClipboardTooltip": "เริ่มเซสชันคลิปบอร์ดใหม่",
+      "openAnotherTooltip": "เปิดคลิปบอร์ดอื่น",
+      "openClipboardTooltip": "เปิดคลิปบอร์ด",
+      "privateTooltip": "โหมดส่วนตัวทำงานอยู่: ไม่บันทึกในประวัติอุปกรณ์",
+      "qrAlt": "รหัส QR",
+      "qrModalAlt": "รหัส QR ของคลิปบอร์ด",
+      "qrThumbnailAria": "สแกนรหัส QR",
+      "qrThumbnailTitle": "สแกนรหัส QR นี้ด้วยกล้องมือถือ",
+      "recentTooltip": "คลิปบอร์ดล่าสุด",
+      "saveCustomId": "บันทึกรหัสที่กำหนดเอง",
+      "showQrAria": "แสดงรหัส QR"
+    },
+    "manager": {
+      "activeCodeTooltip": "รหัสคลิปบอร์ดที่ใช้งานอยู่",
+      "badgeBlocked": "ถูกบล็อก",
+      "badgeDuplicate": "ซ้ำกัน",
+      "badgeUnsupported": "ไม่รองรับ",
+      "binaryExportNote": "ไม่สามารถวางไฟล์ไบนารีลงในคลิปบอร์ดของระบบปฏิบัติการโดยตรง ใช้ ดาวน์โหลด หรือ ส่งไปยังคลิปบอร์ด",
+      "checkBtn": "ตรวจสอบ",
+      "checkClipboardFailed": "ตรวจสอบคลิปบอร์ด \"{{code}}\" ไม่สำเร็จ",
+      "checkingBtn": "กำลังตรวจสอบ...",
+      "closeAria": "ปิดตัวจัดการคลิปบอร์ด",
+      "confirmOverwriteText": "ฉันยืนยันการเขียนทับข้อความคลิปบอร์ดที่มีอยู่",
+      "confirmReplaceBeforeImport": "โปรดยืนยันการแทนที่ข้อความคลิปบอร์ดที่มีอยู่ก่อนนำเข้า",
+      "confirmReplaceBeforeImportReplace": "โปรดยืนยันการเขียนทับข้อความที่มีอยู่ก่อนนำเข้าด้วย แทนที่",
+      "confirmReplaceDestText": "โปรดยืนยันการแทนที่ข้อความที่มีอยู่ในคลิปบอร์ดปลายทาง",
+      "confirmReplaceShort": "ยืนยันการแทนที่ข้อความที่มีอยู่",
+      "confirmReplaceTargetText": "ยืนยันการแทนที่ข้อความที่มีอยู่ในคลิปบอร์ดเป้าหมาย",
+      "conflictFilesLabel": "ไฟล์:",
+      "conflictHandlingLabel": "การจัดการข้อขัดแย้ง:",
+      "conflictNeverOverwrite": "การจัดการข้อขัดแย้ง (ไม่มีวันเขียนทับโดยไม่แจ้ง):",
+      "conflictTextLabel": "ข้อความ:",
+      "copiedToDeviceTitle": "คัดลอกไปยังคลิปบอร์ดของอุปกรณ์แล้ว",
+      "copyToDeviceClipboardBtn": "คัดลอกไปยังคลิปบอร์ดอุปกรณ์",
+      "createNewClipboardTab": "สร้างคลิปบอร์ดใหม่",
+      "decryptedPackaged": "ถอดรหัสและจัดแพ็กเกจแล้ว",
+      "decryptImportFailed": "ถอดรหัสหรือนำเข้าข้อความที่เข้ารหัสไม่สำเร็จ",
+      "decryptNamedFailed": "ถอดรหัส \"{{name}}\" ไม่สำเร็จ",
+      "destClipboardIdPlaceholder": "รหัสคลิปบอร์ดปลายทาง...",
+      "destDeviceClipboardDesc": "คัดลอกบันทึกข้อความ 1 รายการ หรือรูปภาพที่แปลงเป็น PNG 1 รูปโดยตรง",
+      "destDeviceClipboardTitle": "คลิปบอร์ดของอุปกรณ์",
+      "destDeviceDownloadDesc": "ดาวน์โหลดไฟล์เดียวหรือไฟล์บีบอัด ZIP",
+      "destDeviceDownloadTitle": "ดาวน์โหลดไปยังอุปกรณ์",
+      "destPinPlaceholder": "PIN ปลายทาง",
+      "destRemoteDesc": "ส่งไปยังคลิปบอร์ด Acklet อื่นอย่างปลอดภัย",
+      "destRemoteTitle": "คลิปบอร์ดอื่น",
+      "detectedContentCount": "เนื้อหาที่ตรวจพบ ({{count}})",
+      "deviceClipboardSingleOnly": "คลิปบอร์ดของอุปกรณ์รับได้ครั้งละหนึ่งรายการ เลือกบันทึกข้อความหรือรูปภาพเดียว หรือใช้ \"ดาวน์โหลดไปยังอุปกรณ์\" สำหรับไฟล์บีบอัด ZIP",
+      "deviceImportedTitle": "นำเข้าคลิปบอร์ดของอุปกรณ์แล้ว",
+      "deviceOnlyDesc": "สิทธิ์ของเบราว์เซอร์จะแสดงเฉพาะสิ่งที่คัดลอกไว้ในคลิปบอร์ดขณะนี้เท่านั้น (ไม่สามารถเข้าถึงประวัติคลิปบอร์ดของระบบได้)",
+      "deviceOnlyTitle": "คลิปบอร์ดอุปกรณ์ปัจจุบันเท่านั้น",
+      "devicePromptDefault": "คลิก \"อ่านคลิปบอร์ดอุปกรณ์\" เพื่อตรวจสอบรายการที่คัดลอกไว้ในขณะนี้",
+      "downloadedNamedSummary": "ดาวน์โหลด \"{{name}}\" ไปยังอุปกรณ์ของคุณแล้ว",
+      "downloadedTextItem": "ดาวน์โหลดเป็นไฟล์ข้อความแล้ว",
+      "downloadedTextSummary": "ดาวน์โหลดข้อความคลิปบอร์ดเป็น .txt แล้ว",
+      "downloadedToDeviceStatus": "ดาวน์โหลดไปยังอุปกรณ์แล้ว",
+      "downloadFailedRetry": "การดาวน์โหลดล้มเหลว คุณสามารถลองใหม่กับรายการที่ล้มเหลวได้",
+      "downloadingFile": "กำลังดาวน์โหลดไฟล์...",
+      "downloadSelectedBtn": "ดาวน์โหลดที่เลือก",
+      "e2eeBadge": "E2EE",
+      "e2eePassphrasePlaceholder": "รหัสผ่าน E2EE (ไม่บังคับ)",
+      "encryptedBadge": "เข้ารหัสแล้ว",
+      "enterDestinationPin": "ป้อน PIN ของคลิปบอร์ดปลายทางเพื่อส่งออกไปยังที่นั่น",
+      "err401": "เซสชันหมดอายุหรือ PIN ไม่ถูกต้อง โปรดยืนยันตัวตนใหม่หรือตรวจสอบ PIN",
+      "err403": "คุณไม่มีสิทธิ์เข้าถึงคลิปบอร์ดส่วนตัวนี้",
+      "err404": "คลิปบอร์ดหรือรายการถูกลบหรือไม่มีอยู่",
+      "err409": "ตรวจพบความขัดแย้ง ข้อมูลที่มีอยู่ถูกเก็บรักษาไว้อย่างปลอดภัย",
+      "err410": "คลิปบอร์ดนี้หมดอายุแล้ว",
+      "err413": "การถ่ายโอนถูกปฏิเสธเนื่องจากเกินขนาดไฟล์หรือโควตาคลิปบอร์ด 500 MB",
+      "err429": "มีคำขอมากเกินไปในเวลาสั้นๆ โปรดรอสักครู่แล้วลองใหม่",
+      "errNetwork": "การเชื่อมต่อเครือข่ายขาดหาย ตรวจสอบว่าเซิร์ฟเวอร์เข้าถึงได้แล้วลองใหม่",
+      "errTimeout": "คำขอหมดเวลา ตรวจสอบการเชื่อมต่อของคุณแล้วลองใหม่",
+      "errTitleDenied": "สิทธิ์คลิปบอร์ดถูกปฏิเสธ",
+      "errTitleEmpty": "คลิปบอร์ดของอุปกรณ์ว่างเปล่า",
+      "errTitleFailed": "การอ่านคลิปบอร์ดล้มเหลว",
+      "errTitleInsecure": "ต้องใช้ต้นทาง HTTPS ที่ปลอดภัย",
+      "errTitleUnsupported": "ไม่สามารถอ่านคลิปบอร์ดโดยตรงได้",
+      "exceedsDestQuota": "รายการที่เลือกเกินโควตาพื้นที่เก็บข้อมูลที่เหลือของคลิปบอร์ดปลายทาง",
+      "exceedsRemainingQuota": "รายการที่เลือกเกินโควตาคลิปบอร์ดที่เหลือ {{mb}} MB ของคุณ",
+      "executableBlocked": "นามสกุลไฟล์ปฏิบัติการ \".{{ext}}\" ถูกบล็อก",
+      "existingClipboardTab": "คลิปบอร์ดที่มีอยู่",
+      "expiresAt": "หมดอายุ {{date}}",
+      "exportedToTitle": "ส่งออกไปยัง #{{code}} แล้ว",
+      "exportingBtn": "กำลังส่งออก...",
+      "failedPartRetry": ", ล้มเหลว {{count}} (คุณสามารถลองใหม่กับรายการที่ล้มเหลวได้)",
+      "fileContentDownloadFailed": "ไม่สามารถดาวน์โหลดเนื้อหาไฟล์ได้",
+      "fileExceeds200Mb": "ไฟล์เกินขีดจำกัด 200 MB",
+      "fileExceedsLimit": "ไฟล์เกินขีดจำกัดขนาด 200 MB",
+      "freeQuota": "ว่าง {{size}}",
+      "identicalTextExists": "มีข้อความเหมือนกันนี้อยู่ในคลิปบอร์ดนี้แล้ว",
+      "ifTextExistsIn": "หากมีข้อความอยู่แล้วใน #{{code}}:",
+      "imageCouldNotLoad": "ไม่สามารถโหลดรูปภาพได้",
+      "importedItem": "นำเข้า \"{{name}}\" แล้ว",
+      "importFailedRetry": "การนำเข้าล้มเหลว ลองใหม่เมื่อพร้อม",
+      "importSelectedCount": "นำเข้าที่เลือก ({{count}})",
+      "importSourcesAria": "แหล่งนำเข้า",
+      "includedInZip": "รวมอยู่ในไฟล์ดาวน์โหลด ZIP",
+      "inspectorItemsCount": "รายการ: {{count}}",
+      "inspectorSize": "ขนาด: {{size}}",
+      "inspectorStatusPrefix": "สถานะ:",
+      "inspectorTitle": "คลิปบอร์ด #{{code}}",
+      "itemTypeNotWritableToDevice": "ไม่สามารถเขียนรายการประเภทนี้ลงในคลิปบอร์ดอุปกรณ์โดยตรงได้",
+      "kindFile": "ไฟล์",
+      "kindImage": "รูปภาพ",
+      "kindLink": "ลิงก์",
+      "kindText": "ข้อความ",
+      "loadContentsBtn": "โหลดเนื้อหา",
+      "loadContentsFailed": "ไม่สามารถโหลดเนื้อหาสำหรับ \"{{code}}\"",
+      "loadingBtn": "กำลังโหลด...",
+      "lookupDestinationFailed": "ค้นหาคลิปบอร์ดปลายทางไม่สำเร็จ",
+      "matchesExistingFile": "ตรงกับไฟล์ที่มีอยู่ \"{{name}}\"",
+      "metaDisconnected": "การเชื่อมต่อคลิปบอร์ดภายนอกนี้ไม่พร้อมใช้งานในขณะนี้",
+      "metaExpired": "คลิปบอร์ดนี้หมดอายุแล้วและไม่สามารถใช้งานได้อีกต่อไป",
+      "metaNotFound": "คลิปบอร์ดนี้ถูกลบหรือไม่มีอยู่",
+      "metaPinRequired": "ป้อน PIN คลิปบอร์ดด้านบนเพื่อปลดล็อกและโหลดเนื้อหา",
+      "metaUnauthorized": "คลิปบอร์ดนี้เป็นส่วนตัว ลงชื่อเข้าใช้ด้วยบัญชี Acklet ของเจ้าของหรือระบุโทเค็นของเจ้าของ",
+      "modeAria": "โหมดตัวจัดการ",
+      "newCodeParenPrefix": "(รหัสใหม่:",
+      "noExportTargetFound": "ไม่พบคลิปบอร์ดที่ตรงกับ \"{{query}}\" สลับไปที่ \"สร้างใหม่\" เพื่อส่งออกไปยังรหัสใหม่",
+      "noneBtn": "ไม่มี",
+      "noRecentDesc": "คลิปบอร์ดที่คุณสร้างหรือเยี่ยมชมในโหมดปกติจะปรากฏที่นี่เพื่อการนำเข้าตามต้องการอย่างรวดเร็ว",
+      "noRecentTitle": "ไม่มีคลิปบอร์ดล่าสุดอื่นที่บันทึกไว้",
+      "noSearchMetadata": "ไม่พบเมตาดาตาคลิปบอร์ดสำหรับ \"{{query}}\"",
+      "nothingToExportDesc": "เพิ่มข้อความ รูปภาพ หรือไฟล์ลงในคลิปบอร์ดนี้ก่อน",
+      "nothingToExportTitle": "ยังไม่มีสิ่งที่จะส่งออก",
+      "optionalCustomCodePlaceholder": "รหัสที่กำหนดเอง (ไม่บังคับ, ว่าง = สุ่ม)",
+      "ownerName": "เจ้าของ: {{name}}",
+      "packagingArchive": "กำลังจัดแพ็กเกจไฟล์บีบอัด...",
+      "partialExportTitle": "ส่งออกบางส่วนเสร็จสมบูรณ์",
+      "partialImportTitle": "นำเข้าคลิปบอร์ดบางส่วน",
+      "partialRemoteImportTitle": "นำเข้าจากระยะไกลบางส่วน",
+      "pinProtectedInspect": "คลิปบอร์ดนี้ป้องกันด้วย PIN ป้อน PIN เพื่อตรวจสอบเนื้อหา",
+      "policyAppend": "ต่อท้าย",
+      "policyKeepBoth": "เก็บไว้ทั้งคู่ (เปลี่ยนชื่อ)",
+      "policyReplace": "แทนที่",
+      "policyReplaceConfirmOpt": "แทนที่ (ถามยืนยัน)",
+      "policySkip": "ข้าม",
+      "policySkipDuplicates": "ข้ามรายการซ้ำ",
+      "policySkipIfPresent": "ข้ามหากมีอยู่แล้ว",
+      "preparingPayload": "กำลังเตรียมข้อมูลคลิปบอร์ด...",
+      "privateClipboard": "คลิปบอร์ดส่วนตัว",
+      "readAgainBtn": "อ่านอีกครั้ง",
+      "readDeviceBtn": "อ่านคลิปบอร์ดอุปกรณ์",
+      "readDeviceReadyDesc": "คลิก \"อ่านคลิปบอร์ดอุปกรณ์\" ด้านบนเพื่อตรวจสอบและเลือกนำเข้าข้อความ ลิงก์ หรือรูปภาพที่คัดลอกไว้บนอุปกรณ์นี้",
+      "readingBtn": "กำลังอ่าน...",
+      "readingDevice": "กำลังอ่านรายการปัจจุบันจากคลิปบอร์ดอุปกรณ์ของคุณ...",
+      "readyTitle": "พร้อมเมื่อคุณพร้อม",
+      "recentHint": "แสดงคลิปบอร์ดที่เคยเปิดก่อนหน้านี้จากประวัติในเครื่อง ไม่มีการดึงข้อมูลล่วงหน้าในพื้นหลัง — คลิกที่รหัสคลิปบอร์ดใดก็ได้เพื่อโหลดตามต้องการ",
+      "recentLabel": "ล่าสุด:",
+      "reEncryptingText": "กำลังเข้ารหัสข้อความซ้ำ...",
+      "reloadContentsBtn": "โหลดเนื้อหาใหม่",
+      "remainingStorageTooltip": "พื้นที่เก็บข้อมูลคลิปบอร์ดที่เหลือ",
+      "remoteEmptyDesc": "ไม่พบบันทึกข้อความ รูปภาพ หรือไฟล์ที่นำเข้าได้ใน #{{code}}",
+      "remoteEmptyTitle": "คลิปบอร์ดระยะไกลว่างเปล่า",
+      "remoteExportFailed": "ส่งออกไปยังคลิปบอร์ดปลายทางไม่สำเร็จ",
+      "remoteExportSummary": "ส่งไปยังคลิปบอร์ด #{{code}} แล้ว: ส่งออก {{ok}}, ข้าม {{skip}}, ล้มเหลว {{fail}}",
+      "remoteImportCompleteTitle": "นำเข้าจากระยะไกลเสร็จสมบูรณ์",
+      "remoteImportSummary": "นำเข้า {{ok}}, ข้าม {{skip}}, ล้มเหลว {{fail}}",
+      "remoteTransferFailed": "การถ่ายโอนระยะไกลล้มเหลว คุณสามารถลองใหม่กับรายการที่ล้มเหลวได้",
+      "removeFromRecentAria": "นำออกจากรายการล่าสุด",
+      "requestingAccess": "กำลังขอสิทธิ์เข้าถึงคลิปบอร์ดเบราว์เซอร์สำหรับเนื้อหาปัจจุบัน...",
+      "retryFailedCount": "ลองใหม่ที่ล้มเหลว ({{count}})",
+      "roomPinPlaceholder": "PIN ห้อง",
+      "sameExportTarget": "คลิปบอร์ดต้นทางและปลายทางต้องไม่เหมือนกัน",
+      "sameSourceTargetError": "นั่นคือคลิปบอร์ดที่กำลังเปิดอยู่ ป้อนรหัสคลิปบอร์ดอื่นเพื่อนำเข้า",
+      "saveBeforeExporting": "บันทึกเนื้อหาคลิปบอร์ดปัจจุบันของคุณก่อนส่งออกไปยังคลิปบอร์ดอื่น",
+      "searchFailed": "ไม่สามารถค้นหาคลิปบอร์ดได้ในขณะนี้",
+      "searchingBtn": "กำลังค้นหา...",
+      "searchMetadataBtn": "ค้นหาเมตาดาตา",
+      "searchMetadataHint": "การค้นหาจะดึงเฉพาะเมตาดาตาคลิปบอร์ด เนื้อหาจะไม่ถูกซิงค์จนกว่าคุณจะเลือกโหลดอย่างชัดเจน",
+      "searchPlaceholder": "ป้อน ID หรือรหัสคลิปบอร์ด (เช่น ab12c)",
+      "selectAllSupported": "เลือกทั้งหมดที่รองรับ",
+      "selectDestinationFirst": "ค้นหาและเลือกคลิปบอร์ดปลายทางก่อน",
+      "selectedSize": "เลือกแล้ว {{size}}",
+      "selectOneExport": "เลือกอย่างน้อยหนึ่งรายการเพื่อส่งออก",
+      "sendingToDest": "กำลังส่งไปยังคลิปบอร์ดปลายทาง...",
+      "sendToDestinationBtn": "ส่งไปยังปลายทาง",
+      "sharedByCode": "แชร์ด้วยรหัส",
+      "skippedDuplicateFile": "ข้ามไฟล์ที่ซ้ำกันซึ่งตรงกับ \"{{name}}\"",
+      "skippedDuplicateName": "ข้ามรายการซ้ำ \"{{name}}\"",
+      "skippedExistingText": "ข้ามเนื่องจากมีข้อความคลิปบอร์ดอยู่แล้ว",
+      "skippedPart": ", ข้าม {{count}}",
+      "sourceDevice": "คลิปบอร์ดของอุปกรณ์",
+      "sourceEmpty": "ว่างเปล่า",
+      "sourceFiles": "ไฟล์",
+      "sourceMixed": "ผสม",
+      "sourceRecent": "ใช้ล่าสุด",
+      "sourceSearch": "ค้นหาคลิปบอร์ดอื่น",
+      "sourceText": "ข้อความ",
+      "statusActive": "ใช้งานอยู่",
+      "statusDisconnected": "ตัดการเชื่อมต่อแล้ว",
+      "statusExpired": "หมดอายุแล้ว",
+      "statusFailed": "ล้มเหลว",
+      "statusImported": "นำเข้าแล้ว",
+      "statusImporting": "กำลังนำเข้า...",
+      "statusNotFound": "ไม่พบ",
+      "statusPinRequired": "ต้องใช้ PIN",
+      "statusSkipped": "ข้ามแล้ว",
+      "statusUnauthorized": "ไม่ได้รับอนุญาต",
+      "step1SelectItems": "1. เลือกรายการ ({{selected}} / {{total}})",
+      "step2ChooseDest": "2. เลือกปลายทาง",
+      "tabExport": "ส่งออก",
+      "tabImport": "นำเข้า",
+      "targetCodeHeading": "เป้าหมาย #{{code}}",
+      "textContentName": "เนื้อหาข้อความคลิปบอร์ด",
+      "textExceeds50Mb": "ข้อความเกินขีดจำกัด 50 MB",
+      "textImportedSaved": "นำเข้าและบันทึกข้อความแล้ว",
+      "textNoteName": "บันทึกข้อความคลิปบอร์ด",
+      "title": "นำเข้าและส่งออกคลิปบอร์ด",
+      "transferInProgressSubtitle": "โปรดรอให้รายการที่ใช้งานอยู่เสร็จสิ้น",
+      "transferInProgressTitle": "กำลังถ่ายโอน",
+      "transferringCas": "กำลังถ่ายโอนผ่าน CAS...",
+      "tryReadingAgain": "ลองอ่านอีกครั้ง",
+      "unavailableDeviceClipboard": "ไม่พร้อมใช้งานสำหรับการคัดลอกคลิปบอร์ด OS โดยตรง (ใช้ ดาวน์โหลด หรือ คลิปบอร์ดอื่น)",
+      "validatingUploading": "กำลังตรวจสอบและอัปโหลด...",
+      "verifyClipboardFailed": "ยืนยันคลิปบอร์ด \"{{code}}\" ไม่สำเร็จ",
+      "visibilityPrivateSignedIn": "ส่วนตัว (เฉพาะเจ้าของที่ลงชื่อเข้าใช้)",
+      "writeDeviceFailed": "เขียนไปยังคลิปบอร์ดอุปกรณ์ของคุณไม่สำเร็จ",
+      "wrongPassphrase": "เข้ารหัสด้วยรหัสผ่านอื่น ป้อนคีย์ E2EE ด้านบนแล้วโหลดใหม่",
+      "importedCountPlural_one": "นำเข้า {{count}} รายการแล้ว",
+      "importedCountPlural_other": "นำเข้า {{count}} รายการแล้ว",
+      "itemsWithSizePlural_one": "{{count}} รายการ ({{size}})",
+      "itemsWithSizePlural_other": "{{count}} รายการ ({{size}})",
+      "savedItemsPlural_one": "{{count}} รายการที่บันทึกไว้",
+      "savedItemsPlural_other": "{{count}} รายการที่บันทึกไว้",
+      "downloadedZipPlural_one": "ดาวน์โหลดไฟล์บีบอัด ZIP พร้อม {{count}} รายการแล้ว",
+      "downloadedZipPlural_other": "ดาวน์โหลดไฟล์บีบอัด ZIP พร้อม {{count}} รายการแล้ว",
+      "downloadedDecryptedZipPlural_one": "ดาวน์โหลด ZIP ที่ถอดรหัสแล้วพร้อม {{count}} รายการแล้ว",
+      "downloadedDecryptedZipPlural_other": "ดาวน์โหลด ZIP ที่ถอดรหัสแล้วพร้อม {{count}} รายการแล้ว"
+    },
+    "relative": {
+      "justNow": "เมื่อสักครู่"
+    },
+    "settingsModal": {
+      "accessDesc": "ตั้งชื่อเพิ่มเติม ขอบเขตการมองเห็น หรือ PIN การเข้าถึงสำหรับ #{{code}}",
+      "accessForbidden": "ลงชื่อเข้าใช้หรือใช้เซสชันเจ้าของเพื่อเปลี่ยนการมองเห็นหรือ PIN",
+      "accessSaved": "บันทึกการตั้งค่าการเข้าถึงคลิปบอร์ดแล้ว",
+      "accessTitle": "การเข้าถึงและความเป็นเจ้าของคลิปบอร์ด",
+      "accessUpdateFailed": "ไม่สามารถอัปเดตการตั้งค่าคลิปบอร์ดได้",
+      "clearPin": "ล้าง PIN",
+      "pinPlaceholder": "PIN ใหม่ (ไม่บังคับ)",
+      "retention10Days": "10 วัน",
+      "retention20Days": "20 วัน",
+      "retention7Days": "7 วัน",
+      "retentionDesc": "ล้างเนื้อหาและไฟล์คลิปบอร์ดที่หมดอายุโดยอัตโนมัติ",
+      "retentionTitle": "ระยะเวลาการลบอัตโนมัติ",
+      "saveAccess": "บันทึกการเข้าถึง",
+      "titlePlaceholder": "ชื่อคลิปบอร์ด (ไม่บังคับ)",
+      "visibilityPrivate": "ส่วนตัว (เจ้าของเท่านั้น)",
+      "visibilityPublic": "สาธารณะด้วยรหัส"
+    },
+    "switching": {
+      "openingPrefix": "กำลังเปิดคลิปบอร์ด",
+      "title": "กำลังเชื่อมต่อกับคลิปบอร์ด"
+    },
+    "textTab": {
+      "clearAria": "ล้างข้อความ",
+      "clearTooltip": "ล้างข้อความ (พร้อมเลิกทำ)",
+      "copiedExclaim": "คัดลอกแล้ว!",
+      "copyAllAria": "คัดลอกข้อความทั้งหมด",
+      "copyAllTooltip": "คัดลอกข้อความทั้งหมดไปยังคลิปบอร์ด",
+      "discard": "ละทิ้ง",
+      "discardTooltip": "ละทิ้งการเปลี่ยนแปลงที่ยังไม่ได้บันทึกและย้อนกลับเป็นเวอร์ชันที่บันทึกล่าสุด",
+      "importExportAria": "นำเข้าหรือส่งออกคลิปบอร์ด",
+      "importExportLabel": "นำเข้า / ส่งออก",
+      "importExportTooltip": "นำเข้าหรือส่งออกเนื้อหาคลิปบอร์ด",
+      "localEditsBadge": "การแก้ไขในเครื่องของคุณ (ยังไม่ได้บันทึก)",
+      "refreshTooltip": "รีเฟรชจากเซิร์ฟเวอร์",
+      "revisions": "การแก้ไขย้อนหลัง",
+      "revisionsAria": "ดูการแก้ไขย้อนหลัง",
+      "revisionsTooltip": "ดูการแก้ไขเวอร์ชันและกู้คืนการเปลี่ยนแปลงที่ผ่านมา",
+      "saveChangesAria": "บันทึกการเปลี่ยนแปลง",
+      "saveChangesTooltip": "บันทึกการเปลี่ยนแปลง",
+      "saveFailedRetryTooltip": "บันทึกล้มเหลว: คลิกเพื่อลองใหม่",
+      "serverVersionBadge": "เวอร์ชันที่เซิร์ฟเวอร์ยืนยันแล้ว",
+      "wrap": "ตัดคำ",
+      "wrapDisabledTooltip": "ปิดใช้งานการตัดคำ (คลิกเพื่อเปิด)",
+      "wrapEnabledTooltip": "เปิดใช้งานการตัดคำ (คลิกเพื่อปิด)",
+      "wrapToggleAria": "สลับการตัดคำ"
+    },
+    "toasts": {
+      "changesDiscarded": "ละทิ้งการเปลี่ยนแปลงแล้ว",
+      "fileUploaded": "อัปโหลดไฟล์สำเร็จ",
+      "folderEmpty": "โฟลเดอร์ \"{{name}}\" ว่างเปล่า",
+      "idTaken": "รหัสคลิปบอร์ด \"{{id}}\" ถูกใช้ไปแล้ว เลือกรหัสที่ไม่ซ้ำกัน",
+      "idUpdated": "อัปเดตรหัสคลิปบอร์ดเป็น \"{{id}}\" แล้ว",
+      "idUpdateFailed": "อัปเดตรหัสคลิปบอร์ดไม่สำเร็จ",
+      "invalidIdRange": "รหัสต้องเป็นตัวอักษร ตัวเลข หรือขีดกลาง 3-16 ตัว",
+      "pasteDirectHint": "ใช้ Ctrl+V / Cmd+V เพื่อวางข้อความโดยตรง",
+      "pastedText": "วางข้อความจากคลิปบอร์ดแล้ว",
+      "pasteShortcutHint": "กด Ctrl+V หรือ Cmd+V เพื่อวางลงในคลิปบอร์ดนี้",
+      "removedHistory": "นำ \"{{code}}\" ออกจากประวัติแล้ว",
+      "renamedByDevice": "คลิปบอร์ดถูกเปลี่ยนชื่อเป็น \"{{code}}\" โดยอุปกรณ์อื่น",
+      "renameDenied": "ปฏิเสธสิทธิ์ในการเปลี่ยนชื่อคลิปบอร์ดนี้",
+      "reselectUpload": "โปรดเลือกไฟล์อีกครั้งเพื่อดำเนินการอัปโหลดต่อ",
+      "restoreFailed": "กู้คืนเวอร์ชันไม่สำเร็จ",
+      "systemEmpty": "คลิปบอร์ดของระบบว่างเปล่า",
+      "undo": "เลิกทำ",
+      "updatedToServer": "อัปเดตเป็นเวอร์ชันเซิร์ฟเวอร์แล้ว",
+      "zipFailed": "บีบอัดโฟลเดอร์ \"{{name}}\" ไม่สำเร็จ: {{error}}",
+      "zippingFolderPlural_one": "กำลังแปลงโฟลเดอร์ \"{{name}}\" เป็น zip ({{count}} ไฟล์)...",
+      "zippingFolderPlural_other": "กำลังแปลงโฟลเดอร์ \"{{name}}\" เป็น zip ({{count}} ไฟล์)...",
+      "itemsDeletedPlural_one": "ลบ {{count}} รายการแล้ว",
+      "itemsDeletedPlural_other": "ลบ {{count}} รายการแล้ว"
+    },
+    "upload": {
+      "interrupted": "หยุดชะงัก",
+      "resume": "ทำต่อ",
+      "resumeTooltip": "อัปโหลดต่อ"
+    }
+  },
+  "timezone": {
+    "announce": {
+      "addedClock": "เพิ่ม {{city}} ลงในนาฬิกาโลกแล้ว",
+      "addedTarget": "เพิ่ม {{city}} ลงในโซนเป้าหมายแล้ว",
+      "applied": "นำไปใช้แล้ว: {{summary}}",
+      "copiedAll": "คัดลอกเวลาที่แปลงแล้ว {{count}} รายการไปยังคลิปบอร์ด",
+      "copiedLink": "คัดลอกลิงก์ที่แชร์ได้ไปยังคลิปบอร์ดแล้ว",
+      "copiedZone": "คัดลอกเวลาของ {{city}} ไปยังคลิปบอร์ดแล้ว",
+      "removedClock": "นำ {{city}} ออกจากนาฬิกาโลกแล้ว",
+      "removedZone": "นำ {{city}} ออกแล้ว",
+      "resetNow": "รีเซ็ตวันที่และเวลาเป็นขณะปัจจุบันแล้ว",
+      "swappedZones": "สลับ {{from}} และ {{to}} โดยยังคงวันที่ {{date}} ไว้"
+    },
+    "common": {
+      "addZone": "เพิ่มโซน",
+      "clear": "ล้าง",
+      "copied": "คัดลอกแล้ว",
+      "copy": "คัดลอก",
+      "date": "วันที่",
+      "dst": "DST",
+      "dstActive": "เวลาออมแสงใช้งานอยู่",
+      "removeCity": "นำ {{city}} ออก",
+      "time": "เวลา",
+      "yourZone": "โซนของคุณ",
+      "durH": "{{hours}} ชม.",
+      "durHm": "{{hours}} ชม. {{mins}} น.",
+      "durM": "{{mins}} น.",
+      "offsetH": "{{sign}}{{hours}} ชม.",
+      "offsetHm": "{{sign}}{{hours}} ชม. {{mins}} น.",
+      "offsetM": "{{sign}}{{mins}} น."
+    },
+    "convert": {
+      "addTargetToSwap": "เพิ่มโซนเป้าหมายเพื่อสลับ",
+      "addTokyo": "เพิ่มโตเกียว",
+      "addZoneAria": "เพิ่มเขตเวลาเป้าหมาย",
+      "addZoneTooltip": "เพิ่มเขตเวลาเป้าหมายอื่น",
+      "clearQuickInput": "ล้างการป้อนด่วน",
+      "clearTooltip": "ล้างช่องป้อนวันที่และเวลา",
+      "convertedCardAria": "เวลาที่แปลงแล้วของ {{city}}",
+      "copiedAll": "คัดลอกทั้งหมดแล้ว",
+      "copyAll": "คัดลอกทั้งหมด",
+      "copyAllTooltip": "คัดลอกเวลาที่แปลงทั้งหมด",
+      "copyFormattedTooltip": "คัดลอกเวลาที่จัดรูปแบบ",
+      "copyResultAria": "คัดลอกผลลัพธ์ของ {{city}}",
+      "dstActiveSelectedDate": "เวลาออมแสงใช้งานอยู่ในวันที่เลือก",
+      "dstNoticeTitle": "ประกาศการเปลี่ยนผ่าน DST",
+      "enterValidPrompt": "ป้อนวันที่และเวลาต้นทางที่ถูกต้องเพื่อดูผลลัพธ์ที่แปลงแล้ว",
+      "from": "จาก",
+      "fromSourceLabel": "จากต้นทาง: {{diff}}",
+      "fromYouLabel": "จากคุณ: {{diff}}",
+      "hint": "เลือกวันที่ เวลา และโซนต้นทางเพื่อแปลงข้ามเขตเวลา IANA หลายเขตพร้อม DST อัตโนมัติ",
+      "invalidInputTitle": "ข้อมูลไม่ถูกต้อง",
+      "liveLabel": "สด: {{time}}",
+      "liveNow": "สดตอนนี้",
+      "noTargetsDesc": "เพิ่มเมืองหรือโซน IANA เพื่อดูเวลาที่แปลงแล้ว",
+      "noTargetsTitle": "ไม่มีเขตเวลาเป้าหมาย",
+      "parse": "แยกวิเคราะห์",
+      "parseTooltip": "แยกวิเคราะห์ข้อความเป็นวันที่ เวลา และโซน",
+      "quickInputAria": "ข้อความเวลาแบบภาษาธรรมชาติ",
+      "quickInputPlaceholder": "ป้อนด่วน: เช่น 3pm tomorrow in Tokyo หรือ 10:30 am IST to London",
+      "shortcutsShort": "ทางลัด: 1–3 · S · N · T · L",
+      "shortcutsTooltip": "แป้นพิมพ์ลัด: 1–3 สลับแท็บ, S สลับโซน, N ตั้งเวลาปัจจุบัน, T สลับ 12 ชม./24 ชม., L คัดลอกลิงก์",
+      "sourceDateAria": "วันที่ต้นทาง",
+      "sourceTimeAria": "เวลาต้นทาง",
+      "sourceZoneLabel": "เขตเวลาต้นทาง",
+      "sourceZoneTooltip": "ค้นหาและเปลี่ยนเขตเวลาต้นทาง",
+      "swap": "สลับ",
+      "swapCityTooltip": "สลับ {{city}} กับต้นทาง",
+      "swapTooltip": "สลับโซนต้นทางและโซนเป้าหมายแรก",
+      "to": "ถึง",
+      "useCurrentTime": "ใช้เวลาปัจจุบัน",
+      "useCurrentTimeTooltip": "ตั้งวันที่และเวลาเป็นตอนนี้ใน {{city}}",
+      "daysMinus": "-{{count}} วัน",
+      "daysPlus": "+{{count}} วัน",
+      "nextDay": "วันถัดไป",
+      "prevDay": "วันก่อนหน้า",
+      "sameAsSource": "เหมือนต้นทาง",
+      "sameDay": "วันเดียวกัน"
+    },
+    "errors": {
+      "dateFormat": "วันที่ต้องอยู่ในรูปแบบ YYYY-MM-DD",
+      "dateNotExist": "ไม่มีวันที่ {{date}} ในปฏิทิน",
+      "dateRange": "วันที่อยู่นอกช่วงปฏิทินที่ถูกต้อง",
+      "dstRepeated": "{{time}} เกิดขึ้นสองครั้งใน{{city}} (ปรับเวลา DST ถอยหลัง: {{firstAbbr}} / {{secondAbbr}}) กำลังแสดงครั้งที่หนึ่ง ({{firstAbbr}})",
+      "dstSkipped": "ไม่มีเวลา {{time}} ใน{{city}} (นาฬิกาเลื่อนไปข้างหน้า {{gapMinutes}} นาที) ปรับเป็น {{adjusted}} {{abbr}}",
+      "enterMeetingDate": "ป้อนวันที่ประชุมที่ถูกต้อง",
+      "enterValidDate": "ป้อนวันที่ที่ถูกต้อง (YYYY-MM-DD)",
+      "enterValidTime": "ป้อนเวลาที่ถูกต้อง (HH:MM)",
+      "invalidDateTime": "วันที่หรือเวลาไม่ถูกต้อง",
+      "nlEmpty": "พิมพ์วลีเช่น \"3pm tomorrow in Tokyo\"",
+      "nlIncludeTime": "ระบุเวลา เช่น \"3pm\", \"10:30 am\", \"15:00\" หรือ \"noon\"",
+      "nlRange12h": "เวลาอยู่นอกช่วง 12 ชั่วโมงที่ถูกต้อง",
+      "nlRange24h": "เวลาอยู่นอกช่วง 24 ชั่วโมงที่ถูกต้อง",
+      "nlUnknownPhrase": "ไม่เข้าใจ \"{{phrase}}\" ลองใช้ \"3pm tomorrow in Tokyo\"",
+      "nlZoneNotFound": "ไม่พบเขตเวลา \"{{zone}}\"",
+      "parseFailed": "ไม่สามารถแยกวิเคราะห์ข้อความได้",
+      "timeFormat": "เวลาต้องอยู่ในรูปแบบ HH:MM",
+      "timeRange": "เวลาต้องอยู่ระหว่าง 00:00 ถึง 23:59",
+      "unknownBaseZone": "ไม่รู้จักเขตเวลาหลัก \"{{zone}}\"",
+      "unknownZone": "ไม่รู้จักเขตเวลา \"{{zone}}\""
+    },
+    "header": {
+      "format12hTooltip": "นาฬิกา 12 ชั่วโมง (ทางลัด: T)",
+      "format24hTooltip": "นาฬิกา 24 ชั่วโมง (ทางลัด: T)",
+      "localTooltip": "เขตเวลาระบบที่ตรวจพบของคุณ: {{zone}}",
+      "timeFormatAria": "รูปแบบเวลา",
+      "youLabel": "คุณ: {{city}}"
+    },
+    "planner": {
+      "addZoneAria": "เพิ่มเขตเวลาผู้เข้าร่วม",
+      "addZoneTooltip": "เพิ่มเขตเวลาของผู้เข้าร่วม",
+      "availableSlots": "ช่วงเวลาที่ตรงกันที่ใช้ได้",
+      "bestOverlap": "ช่วงซ้อนทับดีที่สุด",
+      "bestOverlapRegionAria": "ช่วงเวลาประชุมที่ตรงกันดีที่สุด",
+      "bestPartial": "ตรงกันบางส่วนดีที่สุด: {{available}} จาก {{total}} โซนว่างช่วง {{range}} ({{city}})",
+      "copyBestTooltip": "คัดลอกสรุปช่วงเวลาประชุมดีที่สุด",
+      "copySlotAria": "คัดลอกช่วงเวลา {{range}}",
+      "copySlotTooltip": "คัดลอกช่วงเวลา",
+      "currentTime": "เวลาปัจจุบัน",
+      "emptyDesc": "เพิ่มเขตเวลาอย่างน้อยสองเขตเพื่อเปรียบเทียบเวลาทำงาน",
+      "emptyTitle": "ไม่มีโซนในเครื่องมือวางแผน",
+      "end": "สิ้นสุด",
+      "endHourAria": "ชั่วโมงสิ้นสุดของ {{city}}",
+      "exportBestAria": "ส่งออกช่วงเวลาประชุมดีที่สุดเป็นไฟล์ปฏิทิน .ics",
+      "exportBestTooltip": "ส่งออกช่วงเวลาประชุมนี้เป็นไฟล์ปฏิทิน .ics",
+      "exportIcs": "ส่งออก .ics",
+      "exportIcsAria": "ส่งออกช่วงเวลา {{range}} เป็น .ics",
+      "exportIcsTooltip": "ส่งออกช่วงเวลาเป็นไฟล์ปฏิทิน .ics",
+      "hint": "ตั้งเวลาทำงานสำหรับแต่ละโซนเพื่อเน้นเวลาประชุมที่ตรงกัน",
+      "icsCopyHeader": "ช่วงเวลาประชุม ({{date}} · {{duration}})",
+      "icsTitle": "การประชุมทีม (Acklet ตัววางแผนเขตเวลา)",
+      "invalidDateTitle": "วันที่ประชุมไม่ถูกต้อง",
+      "legendAria": "คำอธิบายไทม์ไลน์",
+      "loadSampleTeam": "โหลดทีมตัวอย่าง (NY, ลอนดอน, เบอร์ลิน)",
+      "longest": "ยาวที่สุด",
+      "meetingDateAria": "วันที่ประชุม",
+      "needMoreDesc": "เลือกอย่างน้อยสองโซนเพื่อค้นหาเวลาประชุมที่ตรงกัน",
+      "needMoreTitle": "เพิ่มอีกหนึ่งโซน",
+      "noOverlapTitle": "ไม่พบช่วงเวลาที่ตรงกัน ลองขยายชั่วโมงทำงานหรือลดจำนวนโซน",
+      "overlap": "ช่วงเวลาที่ตรงกัน",
+      "overlapTip": "ช่วงเวลาที่ตรงกัน ({{city}}): {{start}} – {{end}} ({{duration}})",
+      "start": "เริ่มต้น",
+      "startHourAria": "ชั่วโมงเริ่มต้นของ {{city}}",
+      "timelineTitle": "ไทม์ไลน์การซ้อนทับ 24 ชั่วโมง ({{city}})",
+      "timelineZone": "โซนไทม์ไลน์",
+      "timelineZoneAria": "เขตเวลาอ้างอิงของไทม์ไลน์",
+      "workingHours": "เวลาทำงาน",
+      "zoneLabel": "โซน"
+    },
+    "tabs": {
+      "convert": "แปลง",
+      "convertTooltip": "แปลงวันที่และเวลาข้ามเขตเวลา",
+      "meetingPlanner": "ตัววางแผนการประชุม",
+      "meetingPlannerTooltip": "ค้นหาชั่วโมงประชุมที่ตรงกันข้ามเขตเวลา",
+      "viewsAria": "มุมมองเขตเวลา",
+      "worldClock": "นาฬิกาโลก",
+      "worldClockTooltip": "นาฬิกาโลกสดพร้อมตัวบ่งชี้กลางวัน/กลางคืน"
+    },
+    "worldClock": {
+      "addClock": "เพิ่มนาฬิกา",
+      "addClockTooltip": "เพิ่มเมืองหรือเขตเวลา IANA",
+      "addZoneAria": "เพิ่มโซนลงในนาฬิกาโลก",
+      "addZoneTooltip": "เพิ่มเมืองหรือโซน IANA ลงในนาฬิกาโลก",
+      "cardAria": "นาฬิกาสดของ {{city}}",
+      "currentLocalTime": "เวลาท้องถิ่นปัจจุบัน ({{time}})",
+      "day": "กลางวัน",
+      "daylight24h": "กลางวัน 24 ชม.",
+      "daylightSr": "ความคืบหน้ากลางวัน: พระอาทิตย์ขึ้น {{sunrise}}, พระอาทิตย์ตก {{sunset}}",
+      "daytimeTooltip": "เวลากลางวัน (06:00–17:59 ตามเวลาท้องถิ่น)",
+      "emptyDesc": "เพิ่มเขตเวลาเพื่อติดตามเวลาท้องถิ่นแบบสด",
+      "emptyTitle": "ยังไม่ได้เพิ่มนาฬิกา",
+      "hint": "ติดตามเวลาท้องถิ่นแบบสด สถานะกลางวันหรือกลางคืน และออฟเซ็ต UTC ในโซนที่คุณบันทึกไว้",
+      "midnightSun": "พระอาทิตย์เที่ยงคืน",
+      "moveEarlier": "เลื่อน {{city}} ให้เร็วขึ้น",
+      "moveLater": "เลื่อน {{city}} ให้ช้าลง",
+      "night": "กลางคืน",
+      "nighttimeTooltip": "เวลากลางคืน (18:00–05:59 ตามเวลาท้องถิ่น)",
+      "noSunset": "ไม่มีพระอาทิตย์ตก",
+      "polarNight": "กลางคืนขั้วโลก",
+      "sunriseLabel": "พระอาทิตย์ขึ้น {{time}}",
+      "sunsetLabel": "พระอาทิตย์ตก {{time}}"
+    },
+    "picker": {
+      "addDefault": "เพิ่ม",
+      "noMatchingOptions": "ไม่มีตัวเลือกที่ตรงกัน",
+      "resetSearch": "รีเซ็ตการค้นหา",
+      "searchDefault": "ค้นหา...",
+      "searchPlaceholder": "เมือง โซน หรือรหัส (เช่น Tokyo, IST)...",
+      "selectDefault": "เลือก..."
+    }
+  },
+  "tools": {
+    "timezone-converter": {
+      "name": "ตัวแปลงเขตเวลา",
+      "shortDescription": "แปลงวันที่และเวลาข้ามเขตเวลา IANA พร้อมรองรับ DST และนาฬิกาท้องถิ่นสด",
+      "hubDescription": "แปลงเวลาข้ามเขตเวลา IANA พร้อม DST และนาฬิกาสด",
+      "description": "แปลงวันที่และเวลาระหว่างเขตเวลา IANA ทั่วโลกโดยไม่ต้องคำนวณส่วนต่างด้วยตนเอง ค้นหาตามเมือง ชื่อโซน หรือตัวย่อ เปรียบเทียบหลายเป้าหมายพร้อมกัน สลับรูปแบบ 12 ชม./24 ชม. และจัดการการเปลี่ยนผ่าน DST เส้นแบ่งเขตวัน และโซนครึ่งชั่วโมง/45 นาทีได้อย่างแม่นยำ",
+      "about": "ตัวแปลงเขตเวลาช่วยให้คุณแปลงวันที่และเวลาใดๆ ข้ามเขตเวลา IANA ทั่วโลกพร้อมการจัดการเวลาออมแสง (DST) ที่แม่นยำ การเปรียบเทียบหลายโซน และนาฬิกาท้องถิ่นสด — คำนวณในเบราว์เซอร์ของคุณ 100%",
+      "features": [
+        "ตัวเลือกเขตเวลา IANA ที่ค้นหาได้ รองรับเมือง รหัสโซน และตัวย่อ",
+        "แปลงวันที่และเวลาต้นทางเดียวเป็นหลายโซนเป้าหมายพร้อมกัน",
+        "สลับระหว่างเขตเวลาต้นทางและเป้าหมายด้วยคลิกเดียวโดยคงวันที่เดิมไว้",
+        "การจัดการเวลาออมแสง (DST) อัตโนมัติและการตรวจจับการเปลี่ยนผ่าน",
+        "สลับรูปแบบการแสดงผล 12 ชั่วโมงและ 24 ชั่วโมง",
+        "การแสดงเวลาท้องถิ่นสดและส่วนต่างจากเขตเวลาของคุณเอง"
+      ],
+      "howTo": [
+        "เลือกเขตเวลาต้นทาง วันที่ และเวลาของคุณ",
+        "เพิ่มเขตเวลาเป้าหมายอย่างน้อยหนึ่งเขตเพื่อเปรียบเทียบ",
+        "ตรวจสอบเวลาที่แปลงแล้ว ออฟเซ็ต UTC การเปลี่ยนวัน และส่วนต่างจากโซนท้องถิ่นของคุณ",
+        "คัดลอกผลลัพธ์ที่แปลงแล้วรายการใดก็ได้ไปยังคลิปบอร์ดด้วยคลิกเดียว"
+      ],
+      "faqs": [
+        {
+          "id": "faq-dst",
+          "question": "เวลาออมแสง (DST) ทำงานอย่างไร?",
+          "answer": "การแปลงทั้งหมดจะประเมินวันที่และเวลาที่แน่นอนเทียบกับฐานข้อมูลเขตเวลา IANA ของเบราว์เซอร์ ปรับค่าชดเชยสำหรับการเปลี่ยนผ่าน DST โดยอัตโนมัติ และทำเครื่องหมายชั่วโมงที่ข้ามไปหรือซ้ำกัน"
+        },
+        {
+          "id": "faq-privacy",
+          "question": "เครื่องมือนี้ส่งข้อมูลไปยังเซิร์ฟเวอร์หรือไม่?",
+          "answer": "ไม่ การค้นหาและการแปลงเขตเวลาทุกครั้งทำงานในหน่วยความจำเบราว์เซอร์ของคุณเท่านั้น"
+        }
+      ]
+    },
+    "clipboard": {
+      "name": "คลิปบอร์ดออนไลน์",
+      "shortDescription": "แชร์ข้อความ ลิงก์ รูปภาพ และไฟล์ระหว่างอุปกรณ์สองเครื่องด้วยรหัส 5 หลัก",
+      "hubDescription": "แชร์ข้อความ ลิงก์ รูปภาพ และไฟล์ข้ามอุปกรณ์ด้วยรหัส 5 หลัก",
+      "description": "คลิปบอร์ดออนไลน์เป็นเครื่องมือฟรีสำหรับย้ายเนื้อหาจากอุปกรณ์หนึ่งไปยังอีกอุปกรณ์หนึ่งโดยไม่ต้องใช้อีเมล สายเคเบิล หรือแอปส่งข้อความ วางข้อความหรือลิงก์ หรือเพิ่มรูปภาพและไฟล์ แล้วคุณจะได้รับรหัส 5 หลัก ป้อนรหัสนั้นบนโทรศัพท์ แท็บเล็ต หรือคอมพิวเตอร์เครื่องอื่น แล้วทุกสิ่งที่คุณแชร์จะปรากฏขึ้นทันที\n\nใช้งานได้ในเบราว์เซอร์สมัยใหม่ทุกตัวและไม่ต้องใช้บัญชี รายการที่แชร์จะถูกเก็บไว้บนเซิร์ฟเวอร์ของเราเพื่อให้เครื่องรับดึงข้อมูลได้เท่านั้น และจะถูกลบโดยอัตโนมัติหลังจาก 7 วัน คุณสามารถลบรายการด้วยตนเองได้ตลอดเวลา\n\nใช้เพื่อส่งลิงก์จากแล็ปท็อปไปยังโทรศัพท์ ย้ายรูปภาพไปยังคอมพิวเตอร์โดยไม่ต้องใช้สาย หรือส่งเอกสารให้เพื่อนร่วมงานบนเครือข่ายอื่น แต่ละไฟล์มีขนาดได้สูงสุด 200 MB",
+      "about": "คลิปบอร์ดออนไลน์เป็นพื้นที่ทำงานส่วนตัวน้ำหนักเบาสำหรับย้ายข้อความ ลิงก์ รูปภาพ และไฟล์ระหว่างอุปกรณ์สองเครื่องในไม่กี่วินาที ไม่ต้องสร้างบัญชี ไม่ต้องติดตั้งแอป และไม่มีการติดตามหรือโฆษณา\n\nการป้อนรหัส 5 หลักอย่างรวดเร็วจะจับคู่อุปกรณ์ของคุณข้ามเครือข่าย เนื้อหาจะอยู่ในหน่วยความจำและพื้นที่เก็บข้อมูลชั่วคราวจนกว่าจะส่งมอบหรือหมดอายุเท่านั้น เพื่อรักษาความลับของข้อมูลคุณ",
+      "features": [
+        "ทำงานในเบราว์เซอร์ของคุณ",
+        "ไม่ต้องสมัครหรือลงทะเบียน",
+        "ไม่มีการติดตามและไม่มีโฆษณา",
+        "รหัสซิงค์ 5 หลักทันที",
+        "สูงสุด 200 MB ต่อไฟล์",
+        "การลบอัตโนมัติ"
+      ],
+      "howTo": [
+        "วางข้อความ ลิงก์ หรือวางไฟล์ลงในแท็บ ส่ง",
+        "รหัสจับคู่ 5 หลักที่ปลอดภัยจะถูกสร้างขึ้นทันที",
+        "เปิดคลิปบอร์ดออนไลน์บนอุปกรณ์ผู้รับและเลือก รับ",
+        "ป้อนรหัส 5 หลักเพื่อดูตัวอย่างและดาวน์โหลดรายการของคุณได้ทันที"
+      ],
+      "faqs": [
+        {
+          "id": "faq-free",
+          "question": "คลิปบอร์ดออนไลน์ใช้งานได้ฟรีทั้งหมดหรือไม่?",
+          "answer": "ใช่ คลิปบอร์ดออนไลน์ฟรีทั้งหมดโดยไม่มีค่าใช้จ่ายแอบแฝง แพ็กเกจสมัครสมาชิก หรือขีดจำกัดการใช้งาน"
+        },
+        {
+          "id": "faq-privacy",
+          "question": "คุณเก็บรวบรวมข้อมูลส่วนบุคคลหรือแสดงโฆษณาหรือไม่?",
+          "answer": "ไม่ Acklet ยึดมั่นในคำมั่นสัญญาด้านความเป็นส่วนตัวอย่างเคร่งครัด: ไม่มีโฆษณา ไม่มีสคริปต์ติดตาม และไม่มีการเก็บข้อมูลส่วนบุคคล คุณไม่จำเป็นต้องให้ที่อยู่อีเมลหรือลงทะเบียน"
+        },
+        {
+          "id": "faq-max-size",
+          "question": "ขนาดไฟล์สูงสุดที่รองรับคือเท่าใด?",
+          "answer": "คุณสามารถถ่ายโอนไฟล์ขนาดสูงสุด 200 MB ต่อไฟล์ การอัปโหลดใช้การแบ่งส่วนที่ทำต่อได้เพื่อให้การโอนย้ายเชื่อถือได้แม้บนการเชื่อมต่อที่ไม่เสถียร"
+        },
+        {
+          "id": "faq-retention",
+          "question": "เนื้อหาที่แชร์จะใช้งานได้นานแค่ไหน?",
+          "answer": "เนื้อหาจะถูกจัดเก็บชั่วคราวเพื่อการถ่ายโอนและถูกล้างโดยอัตโนมัติหลังจาก 7 วัน (หรือเร็วกว่านั้นหากผู้ส่งลบด้วยตนเอง)"
+        },
+        {
+          "id": "faq-devices",
+          "question": "รองรับอุปกรณ์และเบราว์เซอร์ใดบ้าง?",
+          "answer": "คลิปบอร์ดออนไลน์ทำงานโดยตรงในเว็บเบราว์เซอร์สมัยใหม่บน macOS, Windows, Linux, iOS และ Android โดยไม่ต้องติดตั้งแอป"
+        }
+      ]
+    },
+    "qr-generator": {
+      "name": "เครื่องมือสร้างรหัส QR",
+      "shortDescription": "สร้าง ปรับแต่ง และดาวน์โหลดรหัส QR ความละเอียดสูงในเบราว์เซอร์ของคุณ",
+      "hubDescription": "สร้าง ปรับแต่ง และดาวน์โหลดรหัส QR ความละเอียดสูงในเครื่อง",
+      "description": "สร้างรหัส QR สำหรับเว็บไซต์ ข้อความธรรมดา ข้อความอีเมล และหมายเลขโทรศัพท์ ปรับแต่งการแก้ไขข้อผิดพลาดและขนาด ทดสอบความต่างของสี ดูตัวอย่างแบบเรียลไทม์ และดาวน์โหลดไฟล์ PNG ที่คมชัดโดยไม่ต้องส่งข้อมูลไปยังเซิร์ฟเวอร์ระยะไกล",
+      "about": "เครื่องมือสร้าง QR เป็นยูทิลิตี้น้ำหนักเบาที่เน้นความเป็นส่วนตัวเพื่อสร้างและปรับแต่งรหัส QR สำหรับข้อความ URL ที่อยู่อีเมล และหมายเลขโทรศัพท์ ทุกอย่างคำนวณ 100% ฝั่งไคลเอ็นต์โดยไม่มีการเก็บข้อมูลระยะไกล",
+      "features": [
+        "ประมวลผลในเบราว์เซอร์ของคุณ — ไม่มีการติดตาม",
+        "รองรับข้อความ, URL, อีเมล mailto: และหมายเลขโทรศัพท์ tel:",
+        "ดูตัวอย่างแบบเรียลไทม์ทันทีทุกครั้งที่พิมพ์",
+        "ดาวน์โหลด PNG ความละเอียดสูงด้วยคลิกเดียว",
+        "รองรับสองธีมอย่างสะอาดตา (มืดและสว่าง)"
+      ],
+      "howTo": [
+        "เลือกประเภทเนื้อหาของคุณ: ข้อความ, URL, อีเมล หรือ โทรศัพท์",
+        "ป้อนข้อความหรือลิงก์ของคุณลงในช่องป้อนข้อมูล",
+        "ตรวจสอบตัวอย่างรหัส QR สดทางด้านขวา",
+        "คลิก ดาวน์โหลด PNG เพื่อบันทึกรหัสของคุณทันที"
+      ],
+      "faqs": [
+        {
+          "id": "faq-privacy",
+          "question": "เครื่องมือสร้าง QR นี้ส่งข้อมูลของฉันไปยังเซิร์ฟเวอร์หรือไม่?",
+          "answer": "ไม่ กระบวนการสร้าง QR ทั้งหมดเกิดขึ้นฝั่งไคลเอ็นต์ 100% ในเบราว์เซอร์ของคุณ ไม่มีข้อความ ลิงก์ อีเมล หรือหมายเลขโทรศัพท์ใดออกจากอุปกรณ์ของคุณ"
+        },
+        {
+          "id": "faq-formats",
+          "question": "รองรับเนื้อหาประเภทใดบ้าง?",
+          "answer": "คุณสามารถสร้างรหัส QR สำหรับข้อความธรรมดา URL เว็บไซต์ ที่อยู่อีเมล RFC 5322 (mailto:) และหมายเลขโทรศัพท์ระหว่างประเทศ (tel:)"
+        },
+        {
+          "id": "faq-commercial",
+          "question": "ฉันสามารถใช้รหัส QR ที่สร้างขึ้นสำหรับโครงการเชิงพาณิชย์และงานพิมพ์ได้หรือไม่?",
+          "answer": "ได้! รหัส QR ที่สร้างขึ้นฟรีทั้งหมดและไม่มีข้อจำกัดสำหรับการใช้งานส่วนตัวหรือเชิงพาณิชย์"
+        }
+      ]
+    },
+    "barcode-generator": {
+      "name": "เครื่องมือสร้างบาร์โค้ด",
+      "shortDescription": "สร้างบาร์โค้ด 1D และ 2D ตามมาตรฐานในเบราว์เซอร์ของคุณพร้อมการส่งออกเวกเตอร์",
+      "hubDescription": "สร้างบาร์โค้ด 1D และ 2D ตามมาตรฐานในเบราว์เซอร์ของคุณ",
+      "description": "สร้างบาร์โค้ดสำหรับค้าปลีก โลจิสติกส์ และอุตสาหกรรมที่สอดคล้องตามมาตรฐาน คำนวณเลขตรวจสอบอัตโนมัติ ปรับแต่งขนาด สี และข้อความที่มนุษย์อ่านได้ และส่งออกไฟล์ PNG, SVG หรือ PDF ที่คมชัดทั้งหมดภายในเบราว์เซอร์",
+      "about": "บาร์โค้ดคือการแสดงข้อมูลเชิงแสงที่เครื่องอ่านได้ในรูปแบบเส้นขนานหรือเมทริกซ์สองมิติ เครื่องมือสร้างนี้รองรับสัญลักษณ์มาตรฐานด้านค้าปลีก อุตสาหกรรม และโลจิสติกส์ ได้แก่ Code 128, EAN-13, UPC-A, UPC-E, EAN-8, ISBN-13, Code 39, Code 93, ITF-14, Interleaved 2 of 5 และ Codabar รวมถึงบาร์โค้ดชั่วคราวที่หมดอายุได้\n\nบาร์โค้ดมาตรฐานและไฟล์ชุดประมวลผล 100% ในหน่วยความจำเบราว์เซอร์ของคุณ บาร์โค้ดชั่วคราวจะเก็บรายละเอียดการยืนยันแบบเข้ารหัสบนเซิร์ฟเวอร์ Acklet จนกว่าจะถึงเวลาหมดอายุ จากนั้นจะถูกลบถาวร",
+      "features": [
+        "รองรับ 11 สัญลักษณ์มาตรฐานด้านค้าปลีก โลจิสติกส์ และอุตสาหกรรม",
+        "คำนวณ GS1 modulo-10 และเลขตรวจสอบอัตโนมัติพร้อมการตรวจสอบความถูกต้อง",
+        "การกำหนดขนาดตามมาตรฐานพร้อมตัวควบคุมมิลลิเมตร นิ้ว และการขยาย",
+        "ปรับแต่งสีแท่งและพื้นหลังได้พร้อมการตรวจสอบความต่างสีในตัว",
+        "การจัดรูปแบบข้อความที่อ่านได้ ตัวควบคุมฟอนต์ และการจัดกลุ่มตัวเลขมาตรฐาน",
+        "SVG ไม่สูญเสียข้อมูล, PNG 300 DPI, ส่งออก PDF เวกเตอร์ และคัดลอกภาพไปยังคลิปบอร์ด",
+        "ประวัติในเครื่องพร้อมการเรียกคืนอย่างรวดเร็วและลิงก์พารามิเตอร์ที่แชร์ได้",
+        "ไม่มีการส่งข้อมูลไปยังเซิร์ฟเวอร์ ไม่มีข้อมูลระยะไกล และความเป็นส่วนตัวออฟไลน์ 100%"
+      ],
+      "howTo": [
+        "เลือกสัญลักษณ์เป้าหมายของคุณจากตัวเลือกรูปแบบที่จัดกลุ่มไว้",
+        "ป้อนค่าข้อมูลหรือรหัสตัวเลขของคุณในช่องค่า",
+        "ปรับขนาด สี พื้นที่ว่างรอบขอบ หรือตัวเลือกข้อความในแท็บปรับแต่ง",
+        "ดาวน์โหลดบาร์โค้ดของคุณเป็น PNG, SVG เวกเตอร์ หรือ PDF พร้อมพิมพ์"
+      ],
+      "faqs": [
+        {
+          "id": "faq-format-choice",
+          "question": "ฉันควรใช้รูปแบบใด?",
+          "answer": "สำหรับสินค้าปลีกที่จำหน่ายในอเมริกาเหนือ ใช้ UPC-A สำหรับสินค้าในยุโรปและนานาชาติ ใช้ EAN-13 สำหรับหนังสือ ใช้ ISBN-13 สำหรับกล่องขนส่งและบรรจุภัณฑ์โลจิสติกส์ ใช้ ITF-14 หรือ Code 128 สำหรับสินค้าคงคลังทั่วไป การติดตามภายใน และข้อมูลตัวอักษรและตัวเลข ใช้ Code 128"
+        },
+        {
+          "id": "faq-ean-vs-upc",
+          "question": "EAN-13 และ UPC-A แตกต่างกันอย่างไร?",
+          "answer": "UPC-A ประกอบด้วยตัวเลข 12 หลักและใช้เป็นหลักในสหรัฐอเมริกาและแคนาดา EAN-13 ประกอบด้วยตัวเลข 13 หลักและเป็นมาตรฐานค้าปลีกระดับโลก บาร์โค้ด UPC-A เทียบเท่ากับการใช้งานบาร์โค้ด EAN-13 ที่มีเลขศูนย์นำหน้า"
+        },
+        {
+          "id": "faq-gs1-prefix",
+          "question": "ฉันจำเป็นต้องจดทะเบียนหมายเลขสำหรับสินค้าที่ขายในร้านหรือไม่?",
+          "answer": "ใช่ หากคุณวางแผนจะจำหน่ายสินค้าจริงผ่านร้านค้าปลีกหรือซูเปอร์มาร์เก็ต คุณต้องขอรับรหัสนำหน้าบริษัท GS1 อย่างเป็นทางการจาก GS1 (gs1.org) สำหรับการติดตามภายใน คลังสินค้าปิด หรือบัตรสมาชิก คุณสามารถใช้ลำดับหมายเลขที่ถูกต้องใดก็ได้โดยไม่ต้องจดทะเบียน"
+        },
+        {
+          "id": "faq-check-digit",
+          "question": "เลขตรวจสอบ (Check Digit) คืออะไร?",
+          "answer": "เลขตรวจสอบคือตัวเลขหลักสุดท้ายในหมายเลขบาร์โค้ดที่คำนวณจากสูตรคณิตศาสตร์ (เช่น GS1 modulo 10) บนตัวเลขก่อนหน้า ช่วยป้องกันไม่ให้เครื่องสแกนอ่านบาร์โค้ดที่เสียหายหรือไม่สมบูรณ์ผิดพลาด"
+        },
+        {
+          "id": "faq-scanning-issues",
+          "question": "ทำไมบาร์โค้ดของฉันจึงสแกนไม่ได้?",
+          "answer": "สาเหตุที่พบบ่อย ได้แก่ ขอบพื้นที่ว่างรอบแท่งไม่เพียงพอ ความต่างของสีไม่ดี (เช่น แท่งสีอ่อนบนพื้นหลังสีเข้ม) การพิมพ์เล็กกว่าขนาดจริงขั้นต่ำที่แนะนำ หรือการป้อนอักขระที่ไม่ถูกต้องสำหรับสัญลักษณ์ที่เลือก"
+        },
+        {
+          "id": "faq-print-size",
+          "question": "ฉันควรพิมพ์ขนาดเท่าใด?",
+          "answer": "สำหรับบาร์โค้ดค้าปลีก EAN-13 และ UPC-A ความกว้างมาตรฐาน 100% อยู่ที่ประมาณ 37.29 มม. (1.47 นิ้ว) และสูง 25.93 มม. (1.02 นิ้ว) ข้อกำหนด GS1 อนุญาตให้ขยายได้ระหว่าง 80% ถึง 200% สำหรับฉลากขนส่ง ขนาดที่ใหญ่กว่าช่วยให้สแกนได้แม่นยำในระยะไกลขึ้น"
+        },
+        {
+          "id": "faq-colors",
+          "question": "ฉันสามารถใช้สีได้หรือไม่?",
+          "answer": "เครื่องสแกนบาร์โค้ดแบบแสงส่วนใหญ่ใช้เลเซอร์แสงสีแดงหรือเซนเซอร์แสงสีแดง แท่งสีเข้ม (ดำ น้ำเงินเข้ม เขียวเข้ม) บนพื้นหลังสีอ่อน (ขาว เหลืองอ่อน) จะสแกนได้อย่างเชื่อถือได้ อย่าใช้แท่งสีแดงหรือสีส้ม และหลีกเลี่ยงแท่งสีอ่อนบนพื้นหลังสีเข้ม"
+        },
+        {
+          "id": "faq-bulk",
+          "question": "ฉันสามารถสร้างทีละหลายรายการพร้อมกันได้หรือไม่?",
+          "answer": "ระยะที่ 1 มุ่งเน้นไปที่การสร้างและปรับแต่งบาร์โค้ดเดี่ยวคุณภาพสูง การสร้างแบบกลุ่ม การรันเลขลำดับ และการอัปโหลด CSV อยู่ในแผนระยะที่ 2"
+        },
+        {
+          "id": "faq-privacy",
+          "question": "ข้อมูลของฉันถูกจัดเก็บไว้หรือไม่?",
+          "answer": "บาร์โค้ดมาตรฐานสร้างขึ้นฝั่งไคลเอ็นต์ทั้งหมดในหน่วยความจำเบราว์เซอร์ของคุณ ไม่มีการส่งตัวเลข ชื่อ หรือค่าใดไปยังเซิร์ฟเวอร์ เมื่อคุณสร้างบาร์โค้ดชั่วคราว บันทึกการยืนยันจะถูกเก็บแบบเข้ารหัสบน Acklet จนถึงวันที่หมดอายุที่คุณเลือก แล้วจะถูกลบโดยอัตโนมัติ"
+        },
+        {
+          "id": "faq-barcode-vs-qr",
+          "question": "บาร์โค้ดและรหัส QR แตกต่างกันอย่างไร?",
+          "answer": "บาร์โค้ดเชิงเส้น 1D แบบดั้งเดิมเก็บอักขระได้ 1 ถึง 80 ตัวในเส้นแนวตั้ง เหมาะสำหรับการค้นหาสินค้าอย่างรวดเร็ว รหัส QR แบบ 2D เก็บอักขระได้หลายพันตัวในตารางสี่เหลี่ยม รองรับ URL เว็บไซต์ นามบัตร และการสแกนด้วยกล้องมือถือจากทุกมุม"
+        }
+      ]
+    },
+    "datalens": {
+      "name": "DataLens",
+      "shortDescription": "เวิร์กเบนช์ข้อมูลที่มีโครงสร้างหลายรูปแบบสำหรับจัดรูปแบบ ตรวจสอบ ยืนยัน เปรียบเทียบ และแสดงภาพ JSON, YAML, XML และอื่นๆ",
+      "hubDescription": "จัดรูปแบบ ตรวจสอบ ยืนยัน และเปรียบเทียบข้อมูล JSON, YAML, XML และ CSV",
+      "description": "จัดระเบียบเพย์โหลดที่ยุ่งเหยิง ตรวจสอบไวยากรณ์พร้อมตัวชี้ข้อผิดพลาดระดับบรรทัด เปรียบเทียบเอกสารด้วย diff แบบแยกหรือรวม แปลงข้อมูลลำดับชั้นเป็นตาราง สำรวจแผนผัง AST แบบโต้ตอบ และสร้างโมเดล Type Contract ใน 9 ภาษาโปรแกรม\n\nDataLens ทำงานร่วมกับคำสั่ง JSON, YAML, XML, CSV, TOML และ cURL พร้อมการแปลงรูปแบบสดและการซ่อมแซมข้อผิดพลาดทั่วไปโดยอัตโนมัติ",
+      "about": "DataLens คือเวิร์กเบนช์ข้อมูลที่มีโครงสร้างที่รวดเร็วและรองรับคีย์บอร์ดสำหรับจัดรูปแบบ ตรวจสอบ เปรียบเทียบ และแปลง JSON, YAML, XML, CSV, TOML และ cURL โดยไม่ส่งข้อมูลไปยังเซิร์ฟเวอร์\n\nการแยกวิเคราะห์ การตรวจสอบ AST การจัดตาราง การวาดกราฟ และการเปรียบเทียบทั้งหมดทำงานในหน่วยความจำเบราว์เซอร์ของคุณเท่านั้น",
+      "features": [
+        "ทำงานออฟไลน์ฝั่งไคลเอ็นต์ 100% — ไม่ส่งข้อมูลไปยังเซิร์ฟเวอร์",
+        "รองรับหลายรูปแบบทั้ง JSON, YAML, XML, CSV, TOML และ cURL",
+        "จัดรูปแบบสวยงาม ย่อขนาด เรียงคีย์ หลีกอักขระ และซ่อมแซมทันที",
+        "ตัวแสดงแผนผัง AST แบบโต้ตอบพร้อมเครื่องมือค้นหาโหนดและคัดลอก",
+        "มุมมองตารางแบบแบนพร้อมคอลัมน์ที่เรียงได้และการส่งออก CSV/HTML",
+        "เครื่องมือ diff แบบแยกและรวมขั้นสูงพร้อมการแยกโทเค็นระดับคำ",
+        "ตัวสร้างโค้ด Type Contract 9 ภาษา (TypeScript, Python, Go, Rust, Java ฯลฯ)"
+      ],
+      "howTo": [
+        "วางข้อมูล JSON, YAML, XML, CSV, TOML หรือ cURL ดิบลงในตัวแก้ไข",
+        "คลิก จัดรูปแบบ เพื่อจัดระเบียบ หรือใช้เครื่องมือแปลงรอง",
+        "ตรวจสอบข้อมูลในมุมมอง แผนผัง ตาราง กราฟ สถิติ หรือสร้างโค้ด",
+        "สลับไปที่ เปรียบเทียบและ Diff เพื่อตรวจสอบความแตกต่างระหว่างข้อมูลสองชุด"
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "ข้อมูลของฉันถูกส่งหรือจัดเก็บไว้ระยะไกลหรือไม่?",
+          "answer": "ไม่ การแยกวิเคราะห์ การตรวจสอบ การแปลง และการเปรียบเทียบทั้งหมดทำงานในหน่วยความจำเบราว์เซอร์ในเครื่องของคุณเท่านั้น"
+        },
+        {
+          "id": "formats",
+          "question": "รองรับรูปแบบข้อมูลใดบ้าง?",
+          "answer": "DataLens แยกวิเคราะห์และแปลงโดยตรงระหว่าง JSON, YAML, XML, CSV, TOML และคำสั่ง cURL"
+        }
+      ]
+    },
+    "color-studio": {
+      "name": "Color Studio",
+      "shortDescription": "ชุดเครื่องมือสีครบวงจร: ตัวเลือกสีขั้นสูง ตัวดึงสีจากภาพ ตัวสร้างไล่ระดับสี ตัวตรวจสอบคอนทราสต์ WCAG ตัวสร้างพาเลต และตัวจำลองการมองเห็น",
+      "hubDescription": "หกเครื่องมือสีบนเบราว์เซอร์สำหรับการเลือกสี พาเลต ไล่ระดับสี และ WCAG",
+      "description": "ออกแบบ ดึงสี ทดสอบ และส่งออกระบบสีที่เข้าถึงได้โดยไม่ต้องอัปโหลดไปยังเซิร์ฟเวอร์ ประกอบด้วยตัวเลือกสีขั้นสูง ตัวดึงสีจากภาพ ตัวสร้าง CSS Gradient ตัวตรวจสอบคอนทราสต์ WCAG ตัวสร้างพาเลตสี และตัวจำลองตาบอดสี",
+      "about": "Acklet Color Studio รวมหกเครื่องมือสีที่จำเป็นไว้ในเวิร์กสเตชันสร้างสรรค์บนเบราว์เซอร์เดียว\n\nแปลงรูปแบบแบบเรียลไทม์ระหว่าง HEX, RGB, HSL, HSV และ CMYK ดึงสีเด่นจากรูปภาพ สร้าง CSS Gradient หลายจุด ตรวจสอบการเข้าถึงตาม WCAG 2.1 สร้างพาเลตที่กลมกลืน และจำลองภาวะตาบอดสี 8 รูปแบบ — ทั้งหมดประมวลผล 100% ในเบราว์เซอร์ของคุณ",
+      "features": [
+        "ตัวเลือกสีขั้นสูงพร้อมแคนวาสสเปกตรัม 2D และแถบเลื่อนเฉดสีและความโปร่งใส",
+        "แปลงค่าแบบเรียลไทม์ระหว่างรูปแบบ HEX, RGB, HSL, HSV และ CMYK",
+        "ดึงสีจากรูปภาพบนเบราว์เซอร์ผ่าน HTML5 canvas พร้อมแว่นขยายแบบโต้ตอบ",
+        "ตัวสร้าง CSS Gradient แบบโต้ตอบพร้อมแป้นหมุนมุมและจุดสีที่ลากได้",
+        "ตัวตรวจสอบคอนทราสต์ WCAG 2.1 AA & AAA พร้อมการปรับความสว่างอัจฉริยะทันที",
+        "ตัวสร้างพาเลตสีที่กลมกลืน (ข้างเคียง คู่ตรงข้าม สามเส้า สี่เส้า)",
+        "จำลองภาวะตาบอดสีทั้ง 8 รูปแบบด้วยเมทริกซ์ Brettel & Vienot",
+        "ประมวลผลในหน่วยความจำฝั่งไคลเอ็นต์ที่เป็นส่วนตัว 100% โดยไม่มีการติดตาม"
+      ],
+      "howTo": [
+        "เลือกโมดูลจากแถบนำทางด้านบนหรือตัวสลับแบบแบ่งส่วน",
+        "เลือก ดึงสี หรือสร้างสีโดยใช้ตัวควบคุมแบบโต้ตอบ",
+        "คลิกที่ตัวอย่างสีใดก็ได้เพื่อคัดลอกค่าในรูปแบบ HEX, RGB หรือ HSL",
+        "ส่งต่อสีระหว่างโมดูลได้ด้วยคลิกเดียวเพื่อทดสอบคอนทราสต์หรือสร้างการไล่ระดับสี"
+      ],
+      "faqs": [
+        {
+          "id": "faq-privacy",
+          "question": "รูปภาพหรือสีที่ฉันอัปโหลดถูกส่งไปยังเซิร์ฟเวอร์หรือไม่?",
+          "answer": "ไม่ ทุกอย่างใน Color Studio ทำงานบนอุปกรณ์ของคุณภายในหน่วยความจำเบราว์เซอร์ รูปภาพจะถูกถอดรหัสในเครื่องบน HTML5 canvas และไม่ออกจากคอมพิวเตอร์ของคุณ"
+        },
+        {
+          "id": "faq-wcag",
+          "question": "ต้องใช้อัตราส่วนคอนทราสต์เท่าใดสำหรับการเข้าถึง?",
+          "answer": "WCAG 2.1 กำหนดอัตราส่วนคอนทราสต์ขั้นต่ำ 4.5:1 สำหรับข้อความปกติ และ 3:1 สำหรับข้อความขนาดใหญ่ (18pt หรือ 14pt ตัวหนา) เพื่อให้ผ่านระดับ AA ระดับ AAA กำหนด 7:1 สำหรับข้อความปกติ และ 4.5:1 สำหรับข้อความขนาดใหญ่"
+        },
+        {
+          "id": "faq-sharing",
+          "question": "ฉันสามารถถ่ายโอนสีระหว่างโมดูลต่างๆ ได้หรือไม่?",
+          "answer": "ได้ ตัวอย่างสีทุกอันมีปุ่มด่วนเพื่อส่งสีนั้นไปยังตัวตรวจสอบคอนทราสต์ ตัวสร้างไล่ระดับสี ตัวสร้างพาเลต หรือตัวเลือกสีทันที"
+        }
+      ]
+    },
+    "device-studio": {
+      "name": "Device Studio",
+      "shortDescription": "ชุดเครื่องมือวินิจฉัยเบราว์เซอร์ครบวงจร: เว็บแคม ไมโครโฟน ลำโพง ความเร็วอินเทอร์เน็ต IP สาธารณะ และการแชร์หน้าจอ",
+      "hubDescription": "ทดสอบเว็บแคม ไมโครโฟน ลำโพง ความเร็วอินเทอร์เน็ต IP สาธารณะ และหน้าจอ",
+      "description": "ทดสอบ ปรับเทียบ และวินิจฉัยกล้อง ไมโครโฟน เอาต์พุตเสียง ความเร็วอินเทอร์เน็ต IP สาธารณะ และการแชร์หน้าจอโดยไม่มีการติดตามจากแบ็กเอนด์ มาพร้อมโมดูลทดสอบอิสระ 6 ชุด การตรวจสอบความพร้อมประชุม คะแนนสุขภาพอุปกรณ์ และรายงานการวินิจฉัย",
+      "about": "Acklet Device Studio รวมหกเครื่องมือวินิจฉัยที่จำเป็นไว้ในสถานีทดสอบฮาร์ดแวร์และเครือข่ายบนเบราว์เซอร์\n\nทดสอบและปรับเทียบเว็บแคมพร้อมการตรวจจับความละเอียดและ FPS สด ตรวจสอบความไวไมโครโฟนด้วยเครื่องวัดเดซิเบล ออสซิลโลสโคป และการเล่นวนซ้ำ 5 วินาที ตรวจสอบช่องเสียงสเตอริโอลำโพงและหูฟัง วัดความเร็วดาวน์โหลด อัปโหลด ping และ jitter ตรวจสอบ IP สาธารณะ ISP และการรั่วไหล WebRTC และทดสอบการแชร์หน้าจอ — ทั้งหมด 100% ในเบราว์เซอร์",
+      "features": [
+        "ทดสอบเว็บแคมสดพร้อมตรวจจับความละเอียด (4K/1080p/720p/VGA), มิเตอร์ FPS, ตัววิเคราะห์ความสว่าง และการถ่ายภาพนิ่ง",
+        "ตัววิเคราะห์ไมโครโฟนเรียลไทม์พร้อมมิเตอร์เดซิเบล (dBFS), ออสซิลโลสโคป, สเปกตรัม FFT และเล่นซ้ำ 5 วินาที",
+        "ชุดวินิจฉัยลำโพงและหูฟังพร้อมการแยกช่องสเตอริโอซ้าย/ขวา การกวาดความถี่ 20Hz-20kHz และตัวสร้างสัญญาณรบกวน",
+        "ทดสอบความเร็วอินเทอร์เน็ตบนเบราว์เซอร์ที่แม่นยำ วัดความเร็วดาวน์โหลด อัปโหลด ping latency และ jitter",
+        "ตัวตรวจสอบ IP สาธารณะและข้อมูลเครือข่ายแสดง IPv4/IPv6, ISP, ASN, ตำแหน่งทางภูมิศาสตร์ และตรวจสอบการรั่วไหล LAN",
+        "การวินิจฉัยการแชร์หน้าจอตรวจสอบการเลือกพื้นผิวแสดงผล ความละเอียดการจับภาพ เฟรมเรตสด และเสียงระบบ",
+        "ทดสอบความพร้อมการประชุมด้วย 1 คลิก ตรวจสอบภาพ เสียง และเครือข่ายสำหรับ Zoom, Google Meet และ Microsoft Teams",
+        "รับประกันความเป็นส่วนตัวฝั่งไคลเอ็นต์ 100% โดยไม่ส่งข้อมูลวิดีโอ เสียง หรือการบันทึกไปยังเซิร์ฟเวอร์ภายนอก"
+      ],
+      "howTo": [
+        "เลือกโมดูลฮาร์ดแวร์หรือเครือข่ายจากแท็บนำทางด้านบนหรือการ์ดหน้าแรก",
+        "อนุญาตสิทธิ์เบราว์เซอร์เมื่อระบบขอสำหรับกล้อง ไมโครโฟน หรือการแชร์หน้าจอ",
+        "ทำตามคำแนะนำการทดสอบสดเพื่อตรวจสอบการตอบสนองของฮาร์ดแวร์ ระดับเสียง หรือความเร็วเครือข่าย",
+        "เรียกใช้การทดสอบความพร้อมการประชุมก่อนการประชุมวิดีโอสำคัญเพื่อตรวจสอบระบบอย่างครบถ้วน"
+      ],
+      "faqs": [
+        {
+          "id": "faq-privacy",
+          "question": "วิดีโอกล้องหรือเสียงไมโครโฟนของฉันถูกบันทึกหรือส่งไปยังเซิร์ฟเวอร์หรือไม่?",
+          "answer": "ไม่ ทุกอย่างใน Device Studio ทำงานภายในแซนด์บ็อกซ์ของเบราว์เซอร์ของคุณเท่านั้น ไม่มีการส่งเฟรมวิดีโอ บันทึกเสียง หรือภาพหน้าจอไปยังบริการแบ็กเอนด์หรือบุคคลที่สามใดๆ"
+        },
+        {
+          "id": "faq-permissions",
+          "question": "ทำไมเบราว์เซอร์จึงขอสิทธิ์กล้อง ไมโครโฟน หรือการแชร์หน้าจอ?",
+          "answer": "เว็บเบราว์เซอร์ต้องได้รับอนุญาตอย่างชัดแจ้งจากผู้ใช้ก่อนอนุญาตให้หน้าเว็บเข้าถึงฮาร์ดแวร์จริงหรือจับภาพหน้าจอ คุณสามารถเพิกถอนสิทธิ์เหล่านี้ได้ตลอดเวลาในการตั้งค่าแถบที่อยู่"
+        },
+        {
+          "id": "faq-speed-accuracy",
+          "question": "การทดสอบความเร็วอินเทอร์เน็ตบนเบราว์เซอร์แม่นยำเพียงใด?",
+          "answer": "การทดสอบความเร็ววัดปริมาณงานต่อเนื่องและเวลาไป-กลับ (RTT) โดยใช้การสตรีม HTTPS มาตรฐานกับจุดเชื่อมต่อ CDN ความจุสูงทั่วโลก ให้ค่าแบนด์วิดท์จริงโดยไม่ต้องใช้ Flash หรือปลั๊กอินอื่น"
+        },
+        {
+          "id": "faq-loopback",
+          "question": "การทดสอบวนซ้ำไมโครโฟน (Loopback) คืออะไร?",
+          "answer": "การทดสอบวนซ้ำจะบันทึกเสียงของคุณ 5 วินาทีและเล่นกลับให้คุณฟังผ่านลำโพงหรือหูฟัง เพื่อให้คุณได้ยินว่าเสียงของคุณเป็นอย่างไรสำหรับผู้เข้าร่วมประชุมคนอื่น"
+        }
+      ]
+    },
+    "temp-email": {
+      "name": "อีเมลชั่วคราว",
+      "shortDescription": "สร้างกล่องจดหมายอีเมลชั่วคราวแบบใช้แล้วทิ้ง รับข้อความแบบเรียลไทม์ และดึง OTP รวมถึงลิงก์ยืนยันโดยอัตโนมัติ",
+      "hubDescription": "สร้างกล่องจดหมายชั่วคราวแบบใช้แล้วทิ้งและดึง OTP แบบเรียลไทม์",
+      "description": "สร้างที่อยู่อีเมลชั่วคราวได้ทันที รับข้อความเข้าแบบเรียลไทม์พร้อมการรีเฟรชอัตโนมัติอัจฉริยะ และดึงรหัสยืนยัน OTP รวมถึงลิงก์ยืนยันโดยอัตโนมัติด้วยการคัดลอกคลิกเดียว\n\nจัดการกล่องจดหมายแบบใช้แล้วทิ้งหลายกล่องพร้อมกัน แชร์ข้ามอุปกรณ์ด้วยรหัส QR และอ่านอีเมล HTML อย่างปลอดภัยพร้อมการป้องกันการติดตาม ไม่ต้องลงทะเบียน",
+      "about": "อีเมลชั่วคราวเป็นบริการกล่องจดหมายแบบใช้แล้วทิ้งส่วนตัวที่ขับเคลื่อนโดย Mail.tm API มอบกล่องจดหมายนิรนามทันทีสำหรับรับอีเมลเปิดใช้งาน รหัสยืนยัน และรหัสผ่านใช้ครั้งเดียวโดยไม่เปิดเผยอีเมลส่วนตัวของคุณ\n\nข้อความและกล่องจดหมายทั้งหมดเป็นแบบชั่วคราวและหมดอายุโดยอัตโนมัติ ช่วยปกป้องความเป็นส่วนตัวของคุณระหว่างการสมัครและทดสอบ",
+      "features": [
+        "สร้างอีเมลชั่วคราวทันทีเมื่อโหลดหน้าเว็บ",
+        "ขับเคลื่อนโดยโครงสร้างพื้นฐานสาธารณะและ API ของ Mail.tm",
+        "กล่องจดหมายสดพร้อมรีเฟรชอัตโนมัติที่ปรับแต่งได้ (5 วิ, 10 วิ, 15 วิ, 30 วิ หรือด้วยตนเอง)",
+        "ตัวดึง OTP อัจฉริยะตรวจจับรหัสยืนยัน 4-8 หลักพร้อมคัดลอกใน 1 คลิก",
+        "ตัวตรวจจับลิงก์ยืนยันอัตโนมัติพร้อมการเข้าถึงใน 1 คลิก",
+        "การแสดงผลอีเมล HTML ในแซนด์บ็อกซ์ปลอดภัยป้องกัน CSS รั่วไหล",
+        "การป้องกันการติดตามที่เน้นความเป็นส่วนตัว บล็อกพิกเซลสอดแนมระยะไกล",
+        "กล่องจดหมายชั่วคราวพร้อมกันหลายกล่องพร้อมสลับใช้งานง่าย",
+        "แชร์รหัส QR เพื่อดูกล่องจดหมายเดียวกันบนอุปกรณ์มือถือ",
+        "ค้นหาและกรองทันทีตามผู้ส่ง หัวข้อ OTP และไฟล์แนบ",
+        "รองรับสองธีมคอนทราสต์สูง (มืดและสว่าง) ตามมาตรฐาน WCAG AA",
+        "เค้าโครงมือถือแบบตอบสนองพร้อมตัวแสดงข้อความแบบเลื่อนเข้าเฉพาะ"
+      ],
+      "howTo": [
+        "คัดลอกที่อยู่อีเมลชั่วคราวที่สร้างขึ้นได้ด้วยคลิกเดียว",
+        "ใช้ที่อยู่นี้เมื่อสมัครเว็บไซต์ใดๆ หรือทดสอบเวิร์กโฟลว์อีเมล",
+        "รอสักครู่เพื่อให้ข้อความขาเข้าปรากฏในกล่องจดหมายสดของคุณ",
+        "คลิกอีเมลเพื่อดูเนื้อหา หรือคัดลอกรหัส OTP ที่ไฮไลต์ไว้ได้ทันที",
+        "เมื่อเสร็จสิ้น ให้สลับกล่องจดหมาย เปลี่ยนที่อยู่ หรือลบกล่องจดหมายออกทั้งหมด"
+      ],
+      "faqs": [
+        {
+          "id": "faq-what-is-temp-email",
+          "question": "ที่อยู่อีเมลชั่วคราวคืออะไร?",
+          "answer": "ที่อยู่อีเมลชั่วคราว (แบบใช้แล้วทิ้ง) คือกล่องจดหมายชั่วคราวที่สร้างขึ้นเพื่อรับอีเมลโดยไม่เปิดเผยอีเมลส่วนตัวจริงของคุณ ช่วยปกป้องกล่องจดหมายหลักจากสแปมและข้อมูลรั่วไหล"
+        },
+        {
+          "id": "faq-how-long-active",
+          "question": "ที่อยู่อีเมลชั่วคราวใช้งานได้นานแค่ไหน?",
+          "answer": "กล่องจดหมายและข้อความชั่วคราวเป็นแบบชั่วคราว ตราบใดที่ใช้งานอยู่ในเซสชันเบราว์เซอร์ จะยังเข้าถึงและรีเฟรชอัตโนมัติ Mail.tm เก็บข้อความชั่วคราวก่อนหมดอายุและล้างอัตโนมัติ ไม่ได้มีไว้สำหรับเก็บถาวร"
+        },
+        {
+          "id": "faq-can-i-send-email",
+          "question": "ฉันสามารถส่งอีเมลจากที่อยู่ชั่วคราวนี้ได้หรือไม่?",
+          "answer": "ไม่ได้ เพื่อป้องกันสแปมและการใช้งานในทางที่ผิด Mail.tm และ Acklet รองรับเฉพาะการรับอีเมลขาเข้าเท่านั้น ไม่สามารถส่งข้อความออกได้"
+        },
+        {
+          "id": "faq-otp-detection",
+          "question": "ตัวดึง OTP อัจฉริยะทำงานอย่างไร?",
+          "answer": "เมื่อมีอีเมลเข้ามา ตัวแยกวิเคราะห์ฝั่งไคลเอ็นต์ของเราจะสแกนหัวข้อ ข้อความธรรมดา และเนื้อหา HTML เพื่อหารหัสยืนยัน PIN ความปลอดภัย และ OTP หากพบ จะเน้นรหัสนั้นพร้อมปุ่มคัดลอกคลิกเดียว"
+        },
+        {
+          "id": "faq-privacy-security",
+          "question": "บริการอีเมลชั่วคราวนี้เป็นส่วนตัวและปลอดภัยหรือไม่?",
+          "answer": "ใช่ เราไม่ต้องการบัญชี รหัสผ่าน หรือข้อมูลส่วนบุคคล พิกเซลติดตามถูกบล็อกตามค่าเริ่มต้น อย่างไรก็ตาม เนื่องจากโดเมนชั่วคราวเป็นสาธารณะ อย่าใช้อีเมลใช้แล้วทิ้งกับบัญชีธนาคาร การเงิน หรือหน่วยงานรัฐที่สำคัญ"
+        },
+        {
+          "id": "faq-multiple-inboxes",
+          "question": "ฉันสามารถจัดการอีเมลชั่วคราวมากกว่าหนึ่งรายการพร้อมกันได้หรือไม่?",
+          "answer": "ได้! คุณสามารถสร้างกล่องจดหมายชั่วคราวพร้อมกันได้สูงสุด 5 กล่อง และสลับไปมาระหว่างกันได้โดยใช้ตัวสลับที่ด้านบนของเครื่องมือ"
+        }
+      ]
+    },
+    "file-converter": {
+      "name": "ตัวแปลงไฟล์",
+      "shortDescription": "แปลงเอกสาร สเปรดชีต งานนำเสนอ และไฟล์อย่างเที่ยงตรง ตรวจสอบโครงสร้าง และเป็นส่วนตัว",
+      "hubDescription": "แปลงเอกสาร สเปรดชีต งานนำเสนอ และไฟล์อย่างเป็นส่วนตัว",
+      "description": "อัปโหลดเอกสารได้สูงสุด 20 ไฟล์ ตรวจสอบองค์ประกอบโครงสร้าง กำหนดความเที่ยงตรงของเค้าโครงและช่วงหน้า และดาวน์โหลดทีละไฟล์หรือเป็นไฟล์ ZIP รวมโดยไม่มีลายน้ำ",
+      "about": "ตัวแปลงไฟล์รองรับการแปลงเอกสารหลายรูปแบบเป็นชุดระหว่าง DOCX, XLSX, PDF และรูปแบบยอดนิยมอื่นๆ\n\nมาพร้อมการตรวจสอบโครงสร้างเชิงลึก ค่าที่ตั้งล่วงหน้าความเที่ยงตรงของเค้าโครง การรองรับ OCR และการล้างข้อมูลอัตโนมัติตามกำหนด",
+      "features": [
+        "แปลงเอกสารได้สูงสุด 20 ไฟล์พร้อมกันด้วยคิวแบบชุด",
+        "การตรวจสอบโครงสร้างตรวจจับหัวเรื่อง ตาราง คอลัมน์ และกราฟิกที่ฝังอยู่",
+        "ค่าที่ตั้งล่วงหน้าความเที่ยงตรง: ข้อความแก้ไขได้ การไหลสมดุล และเค้าโครงตรงเป๊ะ",
+        "เลือกแปลงเฉพาะช่วงหน้าได้ (เช่น 1-3, 5)",
+        "สร้างเป็นไฟล์ ZIP เดียวหรือดาวน์โหลดแยกทีละเอกสาร",
+        "ลบอัตโนมัติหลัง 1 ชั่วโมงโดยไม่มีการติดตามหรือลายน้ำ"
+      ],
+      "howTo": [
+        "เลือกหรือวางเอกสารสูงสุด 20 ไฟล์ลงในโซนอัปโหลด",
+        "เลือกรูปแบบปลายทาง ความเที่ยงตรงของเค้าโครง และช่วงหน้า (ไม่บังคับ)",
+        "คลิก แปลง เพื่อประมวลผลไฟล์ของคุณและดาวน์โหลดเมื่อพร้อม"
+      ],
+      "faqs": [
+        {
+          "id": "formats",
+          "question": "รองรับรูปแบบใดบ้าง?",
+          "answer": "Microsoft Word (.docx, .doc), Excel (.xlsx, .xls, .csv), PowerPoint (.pptx, .ppt), OpenDocument (.odt, .ods, .odp), ข้อความธรรมดา (.txt) และเอาต์พุต PDF"
+        },
+        {
+          "id": "structure-check",
+          "question": "ฟีเจอร์ตรวจสอบโครงสร้างคืออะไร?",
+          "answer": "การตรวจสอบโครงสร้างจะตรวจเอกสารของคุณอัตโนมัติเพื่อค้นหาหัวเรื่อง ตาราง คอลัมน์ และกราฟิก แล้วแสดงเป็นชิปข้อมูลก่อนการแปลง"
+        },
+        {
+          "id": "retention",
+          "question": "ไฟล์ที่อัปโหลดจะถูกเก็บไว้นานแค่ไหน?",
+          "answer": "ไฟล์ที่อัปโหลดทั้งหมดและผลลัพธ์ที่แปลงแล้วจะถูกลบออกจากที่เก็บข้อมูลเซิร์ฟเวอร์โดยอัตโนมัติหลังจาก 1 ชั่วโมง"
+        }
+      ]
+    },
+    "url-shortener": {
+      "name": "ตัวย่อ URL",
+      "shortDescription": "ย่อลิงก์ยาวให้เป็นลิงก์สั้นที่แชร์ได้ง่าย",
+      "hubDescription": "ย่อลิงก์ยาวให้เป็น URL สั้นที่แชร์ได้ง่าย",
+      "description": "ย่อลิงก์ยาวให้เป็นลิงก์กะทัดรัดพร้อมนามแฝงและวันหมดอายุที่เลือกได้ คุณสามารถตั้งระยะเวลาหมดอายุ ดูตัวอย่างปลายทาง และติดตามยอดคลิกรวมได้โดยไม่ต้องสร้างบัญชี\n\nลิงก์ทั้งหมดจัดการโดยตรงในเบราว์เซอร์ของคุณโดยไม่มีการติดตามหรือคุกกี้",
+      "about": "ตัวย่อ URL ช่วยย่อลิงก์ให้เป็น URL สั้น รองรับนามแฝงกำหนดเอง วันหมดอายุ การดูตัวอย่างลิงก์ และการสร้างรหัส QR\n\nลิงก์จะเปลี่ยนเส้นทางไปยังปลายทางโดยตรง และสามารถตรวจสอบก่อนเข้าชมได้โดยต่อท้ายด้วยเครื่องหมายบวก (+)",
+      "features": [
+        "ทำงานในเบราว์เซอร์ของคุณพร้อมการจัดการตามอุปกรณ์",
+        "รหัสสั้น Base62 (6-7 ตัวอักษร)",
+        "นามแฝงกำหนดเองพร้อมการตรวจสอบความพร้อมใช้",
+        "ค่าหมดอายุล่วงหน้า (7 วัน, 30 วัน, 1 ปี หรือไม่หมดอายุ)",
+        "หน้าดูตัวอย่างโดยเพิ่มเครื่องหมายบวก (+)",
+        "การสร้างรหัส QR สำหรับลิงก์ที่ย่อแล้ว",
+        "การตรวจสอบลิงก์ปลายทาง",
+        "ไม่ต้องใช้บัญชีหรือลงทะเบียน"
+      ],
+      "howTo": [
+        "วางลิงก์ลงในช่องป้อนข้อมูล",
+        "ตั้งนามแฝงหรือวันหมดอายุ (ไม่บังคับ)",
+        "เลือก ย่อลิงก์",
+        "คัดลอกลิงก์ที่ย่อแล้วหรือสร้างรหัส QR"
+      ],
+      "faqs": [
+        {
+          "id": "faq-tracking",
+          "question": "มีการติดตามการคลิกหรือไม่?",
+          "answer": "บันทึกเฉพาะยอดรวมการคลิกเท่านั้น ไม่มีการเก็บที่อยู่ IP รหัสผู้ใช้ หรือคุกกี้"
+        },
+        {
+          "id": "faq-alias",
+          "question": "ฉันสามารถเลือกนามแฝงเองได้หรือไม่?",
+          "answer": "ได้ นามแฝงสามารถยาว 3 ถึง 30 ตัวอักษร โดยใช้ตัวอักษร ตัวเลข ยัติภังค์ และขีดล่าง"
+        },
+        {
+          "id": "faq-expiry",
+          "question": "ลิงก์จะใช้งานได้นานแค่ไหน?",
+          "answer": "สามารถตั้งค่าให้ลิงก์หมดอายุหลังจาก 7 วัน, 30 วัน, 1 ปี หรือไม่หมดอายุ หลังจากหมดอายุ ลิงก์จะไม่เปลี่ยนเส้นทางอีกต่อไป"
+        },
+        {
+          "id": "faq-preview",
+          "question": "หน้าดูตัวอย่างคืออะไร?",
+          "answer": "ต่อท้ายเครื่องหมายบวก (+) บนลิงก์ย่อใดก็ได้เพื่อดูที่อยู่ปลายทาง การตรวจสอบความปลอดภัย และจำนวนคลิกก่อนเข้าชม"
+        },
+        {
+          "id": "faq-qr",
+          "question": "ฉันสามารถสร้างรหัส QR สำหรับลิงก์ที่ย่อแล้วได้หรือไม่?",
+          "answer": "ได้ เลือก สร้าง QR บนลิงก์ย่อใดก็ได้เพื่อเปิดในเครื่องมือสร้าง QR"
+        }
+      ]
+    },
+    "watermark-remover": {
+      "name": "ตัวลบลายน้ำ",
+      "shortDescription": "ลบลายน้ำ โลโก้ ตราประทับ และข้อความทับซ้อนที่ไม่ต้องการออกจากรูปภาพด้วย AI inpainting",
+      "hubDescription": "ลบลายน้ำ โลโก้ และตราประทับที่ไม่ต้องการออกจากรูปภาพในเครื่อง",
+      "description": "ทำความสะอาดภาพที่มีลายน้ำด้วยการตรวจจับอัตโนมัติของ AI หรือแปรงและการเลือกสี่เหลี่ยมด้วยตนเองที่แม่นยำ ตัวลบลายน้ำจะวิเคราะห์ลวดลายรอบข้างและสร้างพื้นหลังขึ้นมาใหม่อย่างเป็นธรรมชาติ\n\nตรวจสอบผลลัพธ์ด้วยแถบเลื่อนเปรียบเทียบก่อนและหลัง แล้วดาวน์โหลดภาพที่สะอาดในขนาดเดิมเป็น PNG, JPG หรือ WebP ทุกอย่างทำงานอย่างปลอดภัยโดยไม่เก็บภาพถาวร",
+      "about": "ตัวลบลายน้ำเป็นยูทิลิตี้ที่ขับเคลื่อนด้วย AI ซึ่งตรวจจับและลบลายน้ำ ตราประทับลิขสิทธิ์ ข้อความ และโอเวอร์เลย์ที่ไม่ต้องการออกจากภาพถ่ายโดยไม่สูญเสียคุณภาพ\n\nใช้การเติมภาพขั้นสูงและการสร้างพื้นหลังใหม่หลายความละเอียด เพื่อเติมพื้นที่ที่เลือกด้วยพื้นผิวและสีรอบข้างอย่างเป็นธรรมชาติโดยไม่เปลี่ยนบริเวณอื่น",
+      "features": [
+        "การสร้างพื้นหลังใหม่ด้วย AI โดยใช้ exemplar inpainting และการสังเคราะห์พื้นผิว",
+        "การตรวจจับลายน้ำอัตโนมัติสำหรับข้อความ ตราประทับ โลโก้ และลวดลายตารางซ้ำ",
+        "การเลือกด้วยแปรงแบบโต้ตอบพร้อมรัศมีที่ปรับได้และการเกลี่ยเส้นที่นุ่มนวล",
+        "เครื่องมือเลือกสี่เหลี่ยมเพื่อทำเครื่องหมายบริเวณลายน้ำขนาดใหญ่ได้อย่างรวดเร็ว",
+        "แถบเลื่อนเปรียบเทียบก่อนและหลังแบบโต้ตอบเพื่อตรวจสอบคุณภาพการลบ",
+        "คงขนาดภาพเดิมและความคมชัดของพิกเซลนอกมาสก์ไว้ 100%",
+        "ส่งออกหลายรูปแบบรองรับ PNG (ไม่สูญเสียข้อมูล), JPG (คุณภาพสูง) และ WebP",
+        "รองรับการลากและวางไฟล์ การเลือกไฟล์ และการวางภาพจากคลิปบอร์ด (⌘V / Ctrl+V)",
+        "ทำงานชั่วคราวในเบราว์เซอร์ 100% โดยไม่เก็บภาพไว้ระยะไกล"
+      ],
+      "howTo": [
+        "อัปโหลดภาพที่มีลายน้ำของคุณด้วยการลากและวาง เลือกไฟล์ หรือวางจากคลิปบอร์ด",
+        "ใช้ AI ตรวจจับอัตโนมัติ หรือระบายทับลายน้ำด้วยเครื่องมือแปรงหรือสี่เหลี่ยม",
+        "คลิก ลบลายน้ำ เพื่อรันการสร้างพื้นหลังใหม่ด้วย AI",
+        "ตรวจสอบผลลัพธ์ด้วยแถบเลื่อนเปรียบเทียบ ก่อน/หลัง",
+        "ดาวน์โหลดภาพที่สะอาดแล้วในรูปแบบ PNG, JPG หรือ WebP"
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "ภาพที่ฉันอัปโหลดถูกจัดเก็บหรือบันทึกไว้บนเซิร์ฟเวอร์หรือไม่?",
+          "answer": "ไม่ การประมวลผลภาพทั้งหมดทำงานชั่วคราวในเซสชันเบราว์เซอร์ของคุณ ภาพของคุณไม่เคยถูกบันทึกลงฐานข้อมูล ดิสก์ หรือแชร์กับบุคคลที่สาม"
+        },
+        {
+          "id": "formats",
+          "question": "ฉันสามารถอัปโหลดและส่งออกภาพรูปแบบใดได้บ้าง?",
+          "answer": "คุณสามารถอัปโหลดภาพ JPG, JPEG, PNG และ WebP และส่งออกภาพที่สะอาดแล้วเป็น PNG, JPG หรือ WebP โดยคงขนาดภาพเดิมไว้ทั้งหมด"
+        },
+        {
+          "id": "quality",
+          "question": "การลบลายน้ำทำให้ส่วนอื่นของภาพเบลอหรือคุณภาพลดลงหรือไม่?",
+          "answer": "ไม่ อัลกอริทึมจะแก้ไขเฉพาะพิกเซลภายในมาสก์ลายน้ำที่คุณเลือก บริเวณอื่นนอกมาสก์ยังคงคุณภาพเดิมครบ 100%"
+        },
+        {
+          "id": "selection",
+          "question": "ฉันสามารถใช้การตรวจจับอัตโนมัติร่วมกับการระบายแปรงด้วยตนเองได้หรือไม่?",
+          "answer": "ได้! คุณสามารถรัน AI ตรวจจับอัตโนมัติเพื่อไฮไลต์ลายน้ำ แล้วใช้เครื่องมือแปรงหรือสี่เหลี่ยมเพื่อเพิ่มหรือลบส่วนของมาสก์ก่อนลบได้"
+        }
+      ]
+    },
+    "image-converter": {
+      "name": "ตัวแปลงรูปภาพ",
+      "shortDescription": "แปลง บีบอัด และปรับขนาดรูปภาพในเบราว์เซอร์ของคุณโดยไม่ต้องอัปโหลด",
+      "hubDescription": "แปลง บีบอัด และปรับขนาดรูปภาพในเบราว์เซอร์ของคุณโดยไม่ต้องอัปโหลด",
+      "description": "แปลงระหว่างภาพ WebP, JPG, PNG, AVIF และ SVG พร้อมการบีบอัดคุณภาพกำหนดเองและปรับขนาดโดยตรงในเบราว์เซอร์",
+      "about": "ตัวแปลงรูปภาพช่วยให้คุณแปลง เพิ่มประสิทธิภาพ และปรับขนาดรูปภาพโดยตรงในเบราว์เซอร์โดยไม่ต้องอัปโหลดไฟล์ไปยังเซิร์ฟเวอร์ภายนอก",
+      "features": [
+        "แปลงระหว่าง JPG, PNG, WebP, AVIF และ SVG",
+        "แถบเลื่อนคุณภาพกำหนดเองสำหรับการบีบอัดแบบสูญเสียข้อมูล",
+        "การประมวลผลภาพเป็นชุด",
+        "ประมวลผลในเบราว์เซอร์ที่เป็นส่วนตัว 100%"
+      ],
+      "howTo": [
+        "เลือกหรือวางรูปภาพของคุณ",
+        "เลือกรูปแบบภาพเป้าหมายและคุณภาพ",
+        "ดาวน์โหลดภาพที่แปลงแล้วทีละภาพหรือเป็นไฟล์ ZIP"
+      ],
+      "faqs": [
+        {
+          "id": "img-privacy",
+          "question": "รูปภาพของฉันถูกอัปโหลดไปยังเซิร์ฟเวอร์ใดหรือไม่?",
+          "answer": "ไม่ การประมวลผลภาพทำงานในเครื่อง 100% ภายในเบราว์เซอร์ของคุณ"
+        }
+      ]
+    },
+    "image-compressor": {
+      "name": "ตัวบีบอัดรูปภาพ",
+      "shortDescription": "บีบอัดและปรับแต่งรูปภาพโดยตรงในเบราว์เซอร์ของคุณโดยไม่ส่งขึ้นเซิร์ฟเวอร์",
+      "hubDescription": "บีบอัดและปรับแต่งรูปภาพในเบราว์เซอร์ของคุณโดยไม่ส่งขึ้นเซิร์ฟเวอร์",
+      "description": "บีบอัดภาพ PNG, JPG, WebP, AVIF และ GIF โดยตรงในเบราว์เซอร์ของคุณ กำหนดคุณภาพรวมหรือรายภาพ รูปแบบเอาต์พุต การปรับขนาดตามสัดส่วน และการเก็บเมตาดาตาโดยไม่อัปโหลดข้อมูลไปยังเซิร์ฟเวอร์ภายนอก",
+      "about": "ตัวบีบอัดรูปภาพช่วยลดขนาดไฟล์ภาพโดยคงความคมชัดของภาพ ทำงานในเครื่อง 100% ในเบราว์เซอร์ของคุณเพื่อความเป็นส่วนตัวสูงสุด รวดเร็ว และได้ผลลัพธ์ที่ตรวจสอบได้โดยไม่ต้องสมัครสมาชิก",
+      "features": [
+        "อัปโหลดแบบลากและวางเป็นชุดได้สูงสุด 50 ภาพพร้อมกัน (สูงสุด 50 MB ต่อภาพ)",
+        "การตรวจสอบลายเซ็นไบนารี magic byte เพื่อป้องกันไฟล์เสียหายหรือปลอมแปลง",
+        "พื้นที่ทำงานแบบโต้ตอบพร้อมตัวอย่างภาพขนาดย่อ การตรวจสอบขนาด และขนาดไฟล์",
+        "หน้าต่างดูตัวอย่างภาพเต็มรูปแบบพร้อมการนำทางด้วยคีย์บอร์ด (Esc, ลูกศรซ้าย/ขวา)",
+        "แผงตั้งค่าการบีบอัดส่วนกลาง: โหมดอัจฉริยะและกำหนดเอง แถบคุณภาพ (1-100) รูปแบบเอาต์พุต และการปรับขนาด",
+        "การปรับแต่งการตั้งค่ารายภาพแบบอิสระพร้อมการสืบทอดค่าที่คาดเดาได้",
+        "การปรับขนาดตามสัดส่วนและการปรับขนาดเป็นเปอร์เซ็นต์พร้อมล็อกอัตราส่วนภาพ",
+        "ตัวควบคุมการเก็บเมตาดาตา (เก็บไว้หรือลบออก)",
+        "การประมวลผลฝั่งไคลเอ็นต์ที่เป็นส่วนตัว 100% โดยไม่อัปโหลดขึ้นเซิร์ฟเวอร์",
+        "UI สองธีมคอนทราสต์สูงตามมาตรฐานการเข้าถึง WCAG AA"
+      ],
+      "howTo": [
+        "ลากและวางรูปภาพของคุณ หรือคลิก \"เลือกรูปภาพ\" เพื่อเลือกไฟล์",
+        "เลือกค่าที่ตั้งล่วงหน้าการบีบอัด หรือปรับคุณภาพ รูปแบบ และขนาด",
+        "ตรวจสอบรูปภาพที่อัปโหลดในแกลเลอรีและปรับแต่งแต่ละภาพหากต้องการ",
+        "คลิก \"บีบอัดทั้งหมด\" เพื่อลดขนาดภาพโดยไม่ต้องอัปโหลดขึ้นเซิร์ฟเวอร์",
+        "ดาวน์โหลดภาพที่ปรับแต่งแล้วทีละไฟล์หรือทั้งหมดรวมเป็นไฟล์ ZIP เดียว"
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "รูปภาพของฉันถูกอัปโหลดไปยังเซิร์ฟเวอร์ใดหรือไม่?",
+          "answer": "ไม่ การตรวจสอบและบีบอัดภาพทั้งหมดเกิดขึ้นในหน่วยความจำเบราว์เซอร์ 100% ภาพของคุณไม่เคยสัมผัสเซิร์ฟเวอร์ภายนอก"
+        },
+        {
+          "id": "quality",
+          "question": "ตัวบีบอัดรูปภาพทำให้ไฟล์เล็กลงโดยไม่เสียคุณภาพได้อย่างไร?",
+          "answer": "เครื่องมือจะลบเมตาดาตาที่ไม่จำเป็น ใช้การบีบอัดเชิงการรับรู้ขั้นสูง และปรับปรุงการเข้ารหัสภาพเพื่อลดขนาดไฟล์อย่างมากโดยคงความคมชัด"
+        },
+        {
+          "id": "limits",
+          "question": "ขีดจำกัดจำนวนและขนาดไฟล์คือเท่าใด?",
+          "answer": "คุณสามารถบีบอัดได้สูงสุด 50 ภาพในหนึ่งเซสชัน โดยมีขนาดไฟล์สูงสุด 50 MB ต่อไฟล์"
+        },
+        {
+          "id": "formats",
+          "question": "รองรับรูปแบบใดบ้าง?",
+          "answer": "ตัวบีบอัดรูปภาพรองรับ PNG, JPG, JPEG, WebP, AVIF, HEIC, GIF และ BMP โดยตรงในเบราว์เซอร์ของคุณ"
+        },
+        {
+          "id": "overrides",
+          "question": "ฉันสามารถตั้งค่าการบีบอัดที่แตกต่างกันสำหรับแต่ละภาพได้หรือไม่?",
+          "answer": "ได้ การ์ดรูปภาพแต่ละใบให้คุณกำหนดคุณภาพ รูปแบบเป้าหมาย และขนาดแยกอิสระจากค่าส่วนกลางได้"
+        }
+      ]
+    },
+    "passport-photo": {
+      "name": "ตัวปรับขนาดภาพถ่ายพาสปอร์ตและบัตรประจำตัว",
+      "shortDescription": "ครอบตัด ปรับขนาด และบีบอัดภาพถ่ายพาสปอร์ตหรือแบบฟอร์มราชการโดยตรงในเบราว์เซอร์ของคุณ",
+      "hubDescription": "ครอบตัด ปรับขนาด และจัดรูปแบบภาพพาสปอร์ตและบัตรประจำตัวในเบราว์เซอร์",
+      "description": "เตรียมภาพถ่ายพาสปอร์ต วีซ่า แบบฟอร์มสอบ แสตมป์ และบัตรประจำตัวโดยตรงในเบราว์เซอร์ของคุณ มีค่าตั้งล่วงหน้ากว่า 34 แบบ (พาสปอร์ตอินเดีย, UPSC/SSC/NEET, PAN, แสตมป์และลายเซ็น, พาสปอร์ตสหรัฐฯ และ Green Card DV Lottery, สหราชอาณาจักร, เชงเก้น, แคนาดา, ยูเออี, อินโดนีเซีย, เวียดนาม/ไทย, ตุรกี, ฮ่องกง, บังกลาเทศ, ปากีสถาน, ฟิลิปปินส์ และอื่นๆ) พร้อมการครอบตัดล็อกอัตราส่วน การพลิกแนวนอน เส้นนำจัดตำแหน่งใบหน้า แผ่นพิมพ์ 4×6 เมตาดาตา 300 DPI และการบีบอัดขนาดไฟล์อัตโนมัติ",
+      "about": "ตัวปรับขนาดภาพถ่ายพาสปอร์ตและบัตรช่วยคุณเตรียมภาพถ่ายพาสปอร์ต วีซ่า แบบฟอร์มสอบ แสตมป์ และลายเซ็นที่ได้มาตรฐานในไม่กี่วินาทีโดยไม่ต้องอัปโหลดไปยังเซิร์ฟเวอร์\n\nเลือกจากค่าตั้งล่วงหน้า 34 ประเทศ/เอกสาร (หรือกรอกขนาดเอง) จัดใบหน้าในเส้นวงรี ปรับซูม พลิก หรือหมุน แล้วส่งออกเป็นไฟล์ดิจิทัลเดี่ยวหรือแผ่นพิมพ์หลายภาพขนาด 4×6 นิ้วที่ความละเอียด 300 DPI",
+      "features": [
+        "ประมวลผลในเบราว์เซอร์ 100% โดยไม่มีการอัปโหลดไปยังเซิร์ฟเวอร์",
+        "ค่าตั้งล่วงหน้าในตัว 34 แบบครอบคลุมอินเดีย (พาสปอร์ต, OCI, PAN, UPSC/SSC/NEET, แสตมป์, ลายเซ็น), สหรัฐฯ (พาสปอร์ต & DV Green Card), สหราชอาณาจักร, เชงเก้น, แคนาดา, ยูเออี, อินโดนีเซีย, เวียดนาม, ฮ่องกง, ตุรกี, ปากีสถาน, บังกลาเทศ, ฟิลิปปินส์, ไนจีเรีย, แอฟริกาใต้ และอื่นๆ",
+        "กำหนดขนาดเองเป็น มม., ซม., นิ้ว หรือพิกเซล พร้อมค่า DPI ด่วน (72, 150, 300, 600) และขนาด KB สูงสุดที่กำหนดเอง",
+        "กรอบครอบตัดล็อกสัดส่วนแบบโต้ตอบพร้อมวงรีจัดตำแหน่งใบหน้า พลิกแนวนอน หมุน 90° และคำเตือนความละเอียดต่ำ",
+        "ตัวสร้างแผ่นพิมพ์หลายภาพขนาด 4×6 นิ้วในตัวควบคู่กับการดาวน์โหลดภาพดิจิทัลเดี่ยว",
+        "การบีบอัด JPEG อัตโนมัติเพื่อให้ตรงตามขีดจำกัดขนาดไฟล์ที่เข้มงวดของพอร์ทัล",
+        "ฝังเมตาดาตา DPI ที่แม่นยำ (JFIF & pHYs) ลงในไฟล์ JPG และ PNG ที่ส่งออก"
+      ],
+      "howTo": [
+        "อัปโหลดภาพถ่ายบุคคล (JPG, PNG, WebP หรือ HEIC ที่เบราว์เซอร์รองรับ)",
+        "ค้นหาหรือเลือกค่าตั้งล่วงหน้าของประเทศ/เอกสาร หรือกำหนดขนาดเอง",
+        "จัดกรอบภาพด้วยการซูม หมุน หรือพลิกแนวนอนโดยใช้เส้นนำวงรี",
+        "คลิก ถัดไป แล้วดาวน์โหลดไฟล์ดิจิทัลเดี่ยวหรือแผ่นพิมพ์ 4×6"
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "ภาพถ่ายพาสปอร์ตของฉันถูกอัปโหลดไปยังเซิร์ฟเวอร์ใดหรือไม่?",
+          "answer": "ไม่ ทุกขั้นตอน — การโหลด ครอบตัด ปรับขนาด จัดแผ่น 4×6 ฝัง DPI และบีบอัด — ทำงานในเบราว์เซอร์ของคุณเท่านั้น ภาพถ่ายของคุณไม่เคยออกจากอุปกรณ์"
+        },
+        {
+          "id": "presets",
+          "question": "มีขนาดพาสปอร์ต วีซ่า และแบบฟอร์มใดบ้าง?",
+          "answer": "รวมค่าตั้งล่วงหน้า 34 แบบในอินเดีย (พาสปอร์ต 35×35 มม., OCI 2×2 นิ้ว, PAN 25×35 มม., UPSC/SSC/NEET 35×45 มม., แสตมป์ 20×25 มม., ลายเซ็น 50×20 มม.), สหรัฐฯ (พาสปอร์ต 2×2 นิ้ว & DV Green Card 600×600 px), สหราชอาณาจักร, เชงเก้น, แคนาดา, ยูเออี, สิงคโปร์, มาเลเซีย, อินโดนีเซีย, เวียดนาม/ไทย, ฟิลิปปินส์, ฮ่องกง, จีน, ญี่ปุ่น, เยอรมนี, ฝรั่งเศส, ไอร์แลนด์, เกาหลีใต้, ซาอุดีอาระเบีย, ตุรกี, ปากีสถาน, บังกลาเทศ, นิวซีแลนด์, บราซิล, ไนจีเรีย, แอฟริกาใต้, บัตรมาตรฐาน และกำหนดขนาดเอง"
+        },
+        {
+          "id": "filesize",
+          "question": "ขีดจำกัดขนาดไฟล์สูงสุดทำงานอย่างไร?",
+          "answer": "เมื่อส่งออกเป็น JPG เครื่องมือจะปรับคุณภาพ JPEG โดยอัตโนมัติเพื่อให้ไฟล์สุดท้ายมีขนาดต่ำกว่าขีดจำกัด KB เป้าหมายโดยคงรายละเอียดไว้มากที่สุด"
+        },
+        {
+          "id": "dpi",
+          "question": "มีการเขียนเมตาดาตา 300 DPI ลงในไฟล์หรือไม่?",
+          "answer": "ใช่ ไฟล์ JPG ที่ส่งออกมีส่วนหัว JFIF DPI และไฟล์ PNG มีส่วนความละเอียด pHYs ที่ตรงกับ DPI ที่คุณเลือก"
+        }
+      ]
+    },
+    "pdf-merge": {
+      "name": "รวม PDF",
+      "shortDescription": "รวมไฟล์ PDF สูงสุด 20 ไฟล์ตามลำดับที่คุณเลือก",
+      "hubDescription": "รวมไฟล์ PDF สูงสุด 20 ไฟล์ตามลำดับที่คุณเลือก",
+      "description": "รวมไฟล์ PDF สูงสุด 20 ไฟล์ตามลำดับที่คุณเลือกโดยตรงในเบราว์เซอร์ของคุณ",
+      "features": [],
+      "howTo": [],
+      "faqs": []
+    },
+    "photo-metadata": {
+      "name": "ตัวดูและลบเมตาดาตาภาพถ่าย",
+      "shortDescription": "ดูข้อมูลกล้อง วันที่ และตำแหน่ง GPS ที่ซ่อนอยู่ในภาพถ่าย และลบออกโดยไม่สูญเสียคุณภาพในเบราว์เซอร์ของคุณ",
+      "hubDescription": "ดูเมตาดาตา EXIF และ GPS ที่ซ่อนอยู่ในภาพถ่ายแล้วลบออกในเครื่อง",
+      "description": "ตรวจสอบเมตาดาตากล้อง การเปิดรับแสง วันที่ ซอฟต์แวร์ และตำแหน่ง GPS ในไฟล์ JPEG, PNG, APNG, WebP, GIF, BMP, SVG, TIFF, AVIF, HEIC, JXL, ICO และ Camera RAW ในเบราว์เซอร์ และลบเมตาดาตาออกโดยไม่สูญเสียคุณภาพ",
+      "about": "ตัวดูและลบเมตาดาตาภาพถ่ายช่วยให้คุณตรวจสอบข้อมูล EXIF, XMP, IPTC และความคิดเห็นที่ซ่อนอยู่ในไฟล์ JPEG, PNG, APNG, WebP, GIF, BMP, SVG, TIFF, AVIF, HEIC, JPEG XL, ICO และ Camera RAW แล้วลบออกอย่างสะอาดหมดจดโดยไม่เข้ารหัสพิกเซลใหม่\n\nทุกอย่างทำงานในเบราว์เซอร์ 100% ไฟล์ต้นฉบับไม่เคยถูกอัปโหลดหรือแก้ไข และไฟล์ที่ล้างแล้วจะถูกตรวจสอบซ้ำอัตโนมัติ",
+      "features": [
+        "อัปโหลดแบบลากและวางและหลายไฟล์สำหรับ JPEG, PNG, APNG, WebP, GIF, BMP, SVG, TIFF, AVIF, HEIC, JXL, ICO และ Camera RAW (DNG, CR2, CR3, NEF, ARW, RAF, ORF, RW2, PEF, SRW) สูงสุด 100 MB ต่อไฟล์",
+        "จัดกลุ่มเมตาดาตาด้วยภาษาที่เข้าใจง่าย: กล้องและอุปกรณ์, การเปิดรับแสง, วันที่และเวลา, ข้อมูลภาพ, ตำแหน่ง, ซอฟต์แวร์ และอื่นๆ",
+        "ตรวจจับตำแหน่ง GPS อัตโนมัติพร้อมละติจูด ลองจิจูด ระดับความสูง คำเตือน และลิงก์ OpenStreetMap",
+        "ตารางแท็กทางเทคนิคฉบับเต็มที่ค้นหาได้สำหรับตรวจสอบ EXIF, XMP, IPTC และส่วนข้อมูลดิบ",
+        "การลบส่วนเมตาดาตาแบบไม่สูญเสียข้อมูลโดยไม่เข้ารหัสพิกเซลใหม่ (พร้อมตัวเลือกส่งออกตัวอย่าง JPEG ที่สะอาดสำหรับ RAW)",
+        "เลือกระหว่าง \"ลบเมตาดาตาทั้งหมด\" หรือ \"ลบเฉพาะตำแหน่ง\"",
+        "ตัวเลือกในการเก็บโปรไฟล์สี ICC และการวางแนวภาพ",
+        "การตรวจสอบอัตโนมัติหลังทำความสะอาดก่อนให้ดาวน์โหลดไฟล์เดี่ยวหรือ ZIP แบบชุด"
+      ],
+      "howTo": [
+        "ลากและวางภาพถ่าย (JPEG, PNG, WebP, GIF, SVG, TIFF, AVIF, HEIC, RAW และอื่นๆ) หรือคลิก เลือกไฟล์",
+        "ตรวจสอบสรุปที่อ่านง่าย คำเตือนตำแหน่ง หรือตารางแท็กทั้งหมดที่ค้นหาได้",
+        "เลือก \"ลบเมตาดาตาทั้งหมด\" หรือ \"ลบเฉพาะตำแหน่ง\" และเลือกว่าจะเก็บโปรไฟล์สีและการวางแนวหรือไม่",
+        "คลิก ลบเมตาดาตา เพื่อตรวจสอบและดาวน์โหลดภาพที่สะอาดหรือไฟล์ ZIP"
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "ภาพถ่ายของฉันถูกอัปโหลดไปยังเซิร์ฟเวอร์ใดหรือไม่?",
+          "answer": "ไม่ การตรวจสอบเมตาดาตา การลบส่วนข้อมูล การยืนยัน และการบีบอัด ZIP ทั้งหมดเกิดขึ้นในเบราว์เซอร์ 100% ไม่มีสิ่งใดออกจากอุปกรณ์หรือถูกเก็บหลังจบเซสชัน"
+        },
+        {
+          "id": "lossless",
+          "question": "การลบเมตาดาตาทำให้คุณภาพภาพลดลงหรือไม่?",
+          "answer": "ไม่ ตามค่าเริ่มต้น ส่วนข้อมูล ชังก์ กล่อง และแท็กเมตาดาตาจะถูกลบโดยตรงในระดับไบนารีโดยไม่ถอดรหัสหรือเข้ารหัสพิกเซลภาพใหม่"
+        },
+        {
+          "id": "verification",
+          "question": "ฉันจะรู้ได้อย่างไรว่าเมตาดาตาหายไปจริงๆ?",
+          "answer": "หลังจากทำความสะอาดแต่ละไฟล์ เครื่องมือจะอ่านไฟล์เอาต์พุตใหม่อีกครั้งโดยอัตโนมัติเพื่อยืนยันว่าไม่มีแท็ก EXIF, XMP, IPTC หรือ GPS เหลืออยู่ก่อนให้ดาวน์โหลด"
+        },
+        {
+          "id": "formats",
+          "question": "รองรับรูปแบบภาพและขนาดไฟล์ใดบ้าง?",
+          "answer": "รองรับ JPEG, PNG, APNG, WebP, GIF, BMP, SVG, TIFF, AVIF, HEIC/HEIF, JPEG XL (JXL), ICO/CUR และ Camera RAW (DNG, CR2, CR3, NEF, ARW, RAF, ORF, RW2, PEF, SRW) สูงสุด 100 MB ต่อไฟล์"
+        }
+      ]
+    },
+    "pdf-split": {
+      "name": "แยก PDF",
+      "shortDescription": "แยกช่วงหน้า แบ่งทุก N หน้า หรือบันทึกแต่ละหน้าแยกกัน",
+      "hubDescription": "แยกช่วงหน้าหรือบันทึกหน้า PDF แต่ละหน้าอย่างสะอาดตา",
+      "description": "แยกช่วงหน้า แบ่งทุก N หน้า หรือบันทึกแต่ละหน้าแยกกันโดยตรงในเบราว์เซอร์ของคุณ",
+      "features": [],
+      "howTo": [],
+      "faqs": []
+    },
+    "audio-trimmer": {
+      "name": "ตัวตัดแต่งเสียง",
+      "shortDescription": "ตัดแต่งคลิปเสียงบนรูปคลื่นเสียงแบบโต้ตอบและส่งออกในเบราว์เซอร์ของคุณ",
+      "hubDescription": "ตัดแต่งคลิปเสียงบนรูปคลื่นเสียงแบบโต้ตอบและส่งออกในเครื่อง",
+      "description": "ตัดแต่งไฟล์เสียง MP3, WAV, OGG (Vorbis), M4A, AAC, FLAC, AIFF และ Opus โดยตรงในเบราว์เซอร์ด้วยตัวจับรูปคลื่นแบบโต้ตอบและไม่อัปโหลดขึ้นเซิร์ฟเวอร์",
+      "about": "ตัวตัดแต่งเสียงช่วยให้คุณอัปโหลดแทร็กเสียง ตรวจสอบรูปคลื่น ลากตัวจับจุดเริ่มต้นและสิ้นสุดด้วยความละเอียดระดับมิลลิวินาที ฟังตัวอย่างที่เลือก และส่งออกอย่างสะอาด\n\nการถอดรหัส การตัดแต่ง และการเข้ารหัสทั้งหมดทำงานในเบราว์เซอร์ 100% โดยใช้ FFmpeg WebAssembly",
+      "features": [
+        "อัปโหลดแบบลากและวางและตัวเลือกไฟล์สำหรับ MP3, WAV, OGG, M4A, AAC, FLAC, AIFF และ Opus สูงสุด 100 MB",
+        "การแสดงผลรูปคลื่นแบบโต้ตอบขับเคลื่อนโดย wavesurfer.js",
+        "ตัวจับจุดตัดเริ่มต้นและสิ้นสุดแบบลากได้ซึ่งซิงค์กับช่องเวลา mm:ss.ms",
+        "การเล่นตัวอย่างช่วงที่เลือกซึ่งจะหยุดพอดีที่ตัวจับจุดสิ้นสุด",
+        "ประมวลผลฝั่งไคลเอ็นต์ 100% ผ่าน ffmpeg.wasm โดยไม่อัปโหลดขึ้นเซิร์ฟเวอร์"
+      ],
+      "howTo": [
+        "เลือก ตัดแต่งคลิป บนหน้าเริ่มต้น",
+        "วางไฟล์เสียงหรือเลือกจากอุปกรณ์ของคุณ",
+        "ลากตัวจับเริ่มต้นและสิ้นสุดบนรูปคลื่น หรือป้อนเวลา mm:ss.ms ที่แน่นอน",
+        "คลิก ตัดแต่งและส่งออก และดาวน์โหลดคลิปที่ตัดแล้ว (<original>_trimmed.<ext>)"
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "เสียงของฉันถูกอัปโหลดไปยังเซิร์ฟเวอร์หรือไม่?",
+          "answer": "ไม่ การตัดแต่งและการเข้ารหัสทำงานโดยตรงในเบราว์เซอร์ของคุณด้วย FFmpeg WebAssembly"
+        },
+        {
+          "id": "formats",
+          "question": "รองรับรูปแบบอินพุตและเอาต์พุตใดบ้าง?",
+          "answer": "MP3, WAV, OGG (Vorbis), M4A, AAC, FLAC, AIFF และ Opus สูงสุด 100 MB"
+        }
+      ]
+    },
+    "pdf-compress": {
+      "name": "บีบอัด PDF",
+      "shortDescription": "เลือกระดับการบีบอัดและดูขนาดก่อนและหลัง",
+      "hubDescription": "ลดขนาดไฟล์ PDF อย่างสะอาดตาพร้อมการเปรียบเทียบก่อนและหลัง",
+      "description": "เลือกระดับการบีบอัดและดูขนาดก่อนและหลังโดยตรงในเบราว์เซอร์ของคุณ",
+      "features": [],
+      "howTo": [],
+      "faqs": []
+    },
+    "audio-converter": {
+      "name": "ตัวแปลงเสียง",
+      "shortDescription": "แปลงเสียงระหว่าง MP3, OGG (Vorbis), Opus, M4A, WAV, FLAC และ AIFF อย่างเป็นส่วนตัวในเบราว์เซอร์ของคุณ",
+      "hubDescription": "แปลงเสียงระหว่าง MP3, OGG, Opus, M4A, WAV, FLAC และ AIFF",
+      "description": "แปลงไฟล์เสียง MP3, WAV, OGG (Vorbis), Opus, M4A, AAC, FLAC และ AIFF โดยตรงในเบราว์เซอร์โดยไม่อัปโหลดขึ้นเซิร์ฟเวอร์",
+      "about": "ตัวแปลงเสียงเปลี่ยนไฟล์เสียงระหว่างรูปแบบสูญเสียและไม่สูญเสียข้อมูลยอดนิยมโดยตรงในเบราว์เซอร์ของคุณ\n\nเลือกบิตเรต 128, 192 หรือ 320 kbps สำหรับ MP3, OGG (Vorbis), Opus และ M4A (AAC) หรือกำหนดค่าความลึก 16-bit/24-bit และอัตราสุ่ม 44.1/48 kHz สำหรับ WAV, FLAC, AIFF และ M4A (ALAC) การประมวลผลทั้งหมดทำงานในเครื่องผ่าน FFmpeg WebAssembly",
+      "features": [
+        "อัปโหลดแบบลากและวางและตัวเลือกไฟล์สำหรับ MP3, WAV, OGG, M4A, AAC, FLAC, AIFF และ Opus สูงสุด 100 MB",
+        "ส่งออกแบบ lossy เป็น MP3, OGG (Vorbis), Opus และ M4A (AAC) ด้วยตัวเลือก 128 / 192 / 320 kbps",
+        "ส่งออกแบบ lossless เป็น WAV, FLAC, AIFF และ M4A (ALAC) ด้วยตัวเลือก 16/24-bit และ 44.1/48 kHz",
+        "ประมวลผลฝั่งไคลเอ็นต์ 100% ผ่าน ffmpeg.wasm โดยไม่อัปโหลดขึ้นเซิร์ฟเวอร์"
+      ],
+      "howTo": [
+        "เลือก เสียง บนหน้าเริ่มต้น",
+        "อัปโหลดไฟล์เสียง (สูงสุด 100 MB)",
+        "เลือกรูปแบบเอาต์พุตเป้าหมายและการตั้งค่าคุณภาพ แล้วคลิก แปลง",
+        "ดาวน์โหลดไฟล์ที่แปลงแล้ว (<original>_converted.<ext>)"
+      ],
+      "faqs": [
+        {
+          "id": "privacy",
+          "question": "เสียงของฉันถูกอัปโหลดไปยังเซิร์ฟเวอร์หรือไม่?",
+          "answer": "ไม่ การแปลงเสียงทำงานในเครื่อง 100% ในเบราว์เซอร์ของคุณด้วย FFmpeg WebAssembly"
+        },
+        {
+          "id": "formats",
+          "question": "รองรับรูปแบบเอาต์พุตใดบ้าง?",
+          "answer": "MP3, OGG (Vorbis), Opus, M4A (AAC), WAV, FLAC, AIFF และ M4A (ALAC)"
+        }
+      ]
+    },
+    "color-studio/color-picker": {
+      "name": "ตัวเลือกสี",
+      "shortDescription": "เลือกสีและปรับความสว่างและความโปร่งใส",
+      "hubDescription": "เลือกสีและปรับความสว่างและความโปร่งใส"
+    },
+    "color-studio/image-extractor": {
+      "name": "ตัวดึงสีจากภาพ",
+      "shortDescription": "อัปโหลดรูปภาพเพื่อดึงสีหลักออกมา",
+      "hubDescription": "อัปโหลดรูปภาพเพื่อดึงสีหลักออกมา"
+    },
+    "color-studio/gradient-generator": {
+      "name": "ตัวสร้างไล่ระดับสี",
+      "shortDescription": "สร้างการไล่ระดับสี CSS แบบเชิงเส้น รัศมี และกรวย",
+      "hubDescription": "สร้างการไล่ระดับสี CSS แบบเชิงเส้น รัศมี และกรวย"
+    },
+    "color-studio/contrast-checker": {
+      "name": "ตัวตรวจสอบคอนทราสต์",
+      "shortDescription": "ตรวจสอบคอนทราสต์ของสีและประเมินความสอดคล้องตามมาตรฐานการเข้าถึง WCAG",
+      "hubDescription": "ตรวจสอบคอนทราสต์ของสีและประเมินความสอดคล้องตามมาตรฐานการเข้าถึง WCAG"
+    },
+    "color-studio/palette-generator": {
+      "name": "ตัวสร้างพาเลต",
+      "shortDescription": "สร้างพาเลตสีโดยใช้กฎความกลมกลืนของวงล้อสี",
+      "hubDescription": "สร้างพาเลตสีโดยใช้กฎความกลมกลืนของวงล้อสี"
+    },
+    "color-studio/vision-simulator": {
+      "name": "ตัวจำลองการมองเห็น",
+      "shortDescription": "จำลองภาวะบกพร่องในการมองเห็นสีบนรูปภาพและพาเลต",
+      "hubDescription": "จำลองภาวะบกพร่องในการมองเห็นสีบนรูปภาพและพาเลต"
+    },
+    "device-studio/webcam": {
+      "name": "ทดสอบเว็บแคม",
+      "shortDescription": "ตรวจสอบวิดีโอกล้อง ความละเอียด และแสงของคุณ",
+      "hubDescription": "ตรวจสอบวิดีโอกล้อง ความละเอียด และแสงของคุณ"
+    },
+    "device-studio/microphone": {
+      "name": "ทดสอบไมโครโฟน",
+      "shortDescription": "ทดสอบระดับอินพุตไมโครโฟนและความชัดเจนของเสียง",
+      "hubDescription": "ทดสอบระดับอินพุตไมโครโฟนและความชัดเจนของเสียง"
+    },
+    "device-studio/speaker": {
+      "name": "ลำโพงและเสียง",
+      "shortDescription": "ทดสอบเสียงสเตอริโอซ้ายและขวาและระดับเสียง",
+      "hubDescription": "ทดสอบเสียงสเตอริโอซ้ายและขวาและระดับเสียง"
+    },
+    "device-studio/speed": {
+      "name": "ความเร็วอินเทอร์เน็ต",
+      "shortDescription": "วัดความเร็วดาวน์โหลด ความเร็วอัปโหลด และ ping ของคุณ",
+      "hubDescription": "วัดความเร็วดาวน์โหลด ความเร็วอัปโหลด และ ping ของคุณ"
+    },
+    "device-studio/ip": {
+      "name": "ตรวจสอบ IP สาธารณะ",
+      "shortDescription": "ค้นหาที่อยู่ IP สาธารณะ ผู้ให้บริการ และตำแหน่งของคุณ",
+      "hubDescription": "ค้นหาที่อยู่ IP สาธารณะ ผู้ให้บริการ และตำแหน่งของคุณ"
+    },
+    "device-studio/screen": {
+      "name": "การแชร์หน้าจอ",
+      "shortDescription": "ทดสอบการแชร์หน้าจอ หน้าต่าง หรือแท็บเบราว์เซอร์ของคุณ",
+      "hubDescription": "ทดสอบการแชร์หน้าจอ หน้าต่าง หรือแท็บเบราว์เซอร์ของคุณ"
+    },
+    "url-shortener/links": {
+      "name": "ลิงก์ของฉัน",
+      "shortDescription": "ดูและจัดการ URL ที่คุณย่อไว้",
+      "hubDescription": "ดูและจัดการ URL ที่คุณย่อไว้"
+    }
+  },
+  "suggestions": {
+    "heading": "Suggested next step",
+    "regionAria": "Suggested next steps",
+    "hideAction": "Hide suggestions",
+    "dismissAria": "Dismiss {{name}} suggestion",
+    "whyThis": "Why this?",
+    "notUseful": "Not useful",
+    "dontSuggestAgain": "Don't suggest again",
+    "debugTitle": "Score breakdown (dev)",
+    "interests": {
+      "documents": "Documents",
+      "images": "Images",
+      "audio": "Audio",
+      "links": "Links & Sharing",
+      "data": "Data & Formats"
+    },
+    "reasons": {
+      "largePdfCompressWithSize": "File is {{sizeMb}} MB. Compress it?",
+      "largePdfCompress": "File is large. Compress PDF?",
+      "manyPagesSplit": "{{pages}} pages. Extract or split pages?",
+      "compressPdf": "Reduce PDF size for sharing?",
+      "splitPdf": "Extract specific pages?",
+      "largeImageCompressWithSize": "Image is {{sizeMb}} MB. Compress it?",
+      "largeImageCompress": "Image is still large. Compress it?",
+      "compressImage": "Optimize file size?",
+      "stripMetadata": "Remove EXIF & GPS data?",
+      "sendToClipboard": "Send across devices with a code",
+      "makeQr": "Turn into a scannable QR code",
+      "shortenLink": "Create a short shareable link",
+      "audioTrim": "Trim clip start or end?",
+      "audioConvert": "Convert to another audio format?",
+      "shareOutput": "Share via Online Clipboard",
+      "compatibleNextStep": "Open compatible next tool"
+    },
+    "why": {
+      "contextMatch": "Recommended because this tool accepts your output and fits this file context.",
+      "coldStartCapability": "Recommended because this tool accepts the output you just created.",
+      "contextSignal": "Suggested from your output size or structure and compatible input type.",
+      "frequentPair": "Suggested because you often use this tool next after this step.",
+      "matchesInterests": "Suggested because it accepts your output and matches your selected interests.",
+      "recentUsage": "Suggested because it accepts your output and you used it recently.",
+      "capabilityMatch": "Suggested because it accepts the output type you just generated."
+    }
+  }
+}

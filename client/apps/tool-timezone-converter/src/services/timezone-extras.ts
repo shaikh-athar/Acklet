@@ -84,10 +84,24 @@ export interface SunBarMetrics {
   isApproximate: boolean;
 }
 
-function formatMinuteOfDay(totalMinutes: number, format: TimeFormatMode): string {
+function formatMinuteOfDay(totalMinutes: number, format: TimeFormatMode, locale = 'en-US'): string {
   const wrapped = ((Math.round(totalMinutes) % 1440) + 1440) % 1440;
   const h = Math.floor(wrapped / 60);
   const m = wrapped % 60;
+  if (locale && locale !== 'en-US') {
+    try {
+      const sample = new Date(Date.UTC(2026, 0, 1, h, m, 0));
+      return new Intl.DateTimeFormat(locale, {
+        timeZone: 'UTC',
+        hour: format === '12h' ? 'numeric' : '2-digit',
+        minute: '2-digit',
+        hour12: format === '12h',
+        hourCycle: format === '24h' ? 'h23' : undefined,
+      }).format(sample);
+    } catch {
+      // fall back to default formatting
+    }
+  }
   if (format === '24h') {
     return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
   }
@@ -99,7 +113,8 @@ function formatMinuteOfDay(totalMinutes: number, format: TimeFormatMode): string
 export function computeSunTimesForZone(
   epochMs: number,
   zoneId: string,
-  format: TimeFormatMode
+  format: TimeFormatMode,
+  locale = 'en-US'
 ): SunBarMetrics {
   const parts = getZonedWallParts(epochMs, zoneId);
   const currentMinutes = parts.hour * 60 + parts.minute;
@@ -178,9 +193,9 @@ export function computeSunTimesForZone(
   const sunriseMinutes = ((Math.round(sunriseUtcMin + offsetMin) % 1440) + 1440) % 1440;
   const sunsetMinutes = ((Math.round(sunsetUtcMin + offsetMin) % 1440) + 1440) % 1440;
 
-  return {
-    sunriseLabel: (isApproximate ? '~' : '') + formatMinuteOfDay(sunriseMinutes, format),
-    sunsetLabel: (isApproximate ? '~' : '') + formatMinuteOfDay(sunsetMinutes, format),
+    return {
+      sunriseLabel: (isApproximate ? '~' : '') + formatMinuteOfDay(sunriseMinutes, format, locale),
+      sunsetLabel: (isApproximate ? '~' : '') + formatMinuteOfDay(sunsetMinutes, format, locale),
     sunriseMinutes,
     sunsetMinutes,
     currentMinutes,
@@ -252,7 +267,11 @@ export function parseNaturalTimeQuery(
 ): NaturalTimeParseResult {
   const trimmed = (rawQuery ?? '').trim();
   if (!trimmed) {
-    return { ok: false, error: 'Type a phrase like "3pm tomorrow in Tokyo".' };
+    return {
+      ok: false,
+      error: 'Type a phrase like "3pm tomorrow in Tokyo".',
+      errorKey: 'timezone.errors.nlEmpty',
+    };
   }
 
   let working = trimmed;
@@ -274,7 +293,13 @@ export function parseNaturalTimeQuery(
   if (inMatch) {
     const candidateSrc = resolveZonePhrase(inMatch[1]);
     if (!candidateSrc) {
-      return { ok: false, error: `Could not find time zone "${inMatch[1].trim()}".` };
+      const zoneQuery = inMatch[1].trim();
+      return {
+        ok: false,
+        error: `Could not find time zone "${zoneQuery}".`,
+        errorKey: 'timezone.errors.nlZoneNotFound',
+        errorParams: { zone: zoneQuery },
+      };
     }
     sourceZone = candidateSrc;
     working = working.slice(0, inMatch.index).trim();
@@ -299,7 +324,7 @@ export function parseNaturalTimeQuery(
       const rawM = ampmMatch[2] ? Number(ampmMatch[2]) : 0;
       const meridiem = ampmMatch[3].toLowerCase();
       if (rawH < 1 || rawH > 12 || rawM > 59) {
-        return { ok: false, error: 'Time out of valid 12-hour range.' };
+        return { ok: false, error: 'Time out of valid 12-hour range.', errorKey: 'timezone.errors.nlRange12h' };
       }
       hour = meridiem === 'pm' ? (rawH === 12 ? 12 : rawH + 12) : (rawH === 12 ? 0 : rawH);
       minute = rawM;
@@ -310,7 +335,7 @@ export function parseNaturalTimeQuery(
         const rawH = Number(h24Match[1]);
         const rawM = Number(h24Match[2]);
         if (rawH > 23 || rawM > 59) {
-          return { ok: false, error: 'Time out of valid 24-hour range.' };
+          return { ok: false, error: 'Time out of valid 24-hour range.', errorKey: 'timezone.errors.nlRange24h' };
         }
         hour = rawH;
         minute = rawM;
@@ -323,6 +348,7 @@ export function parseNaturalTimeQuery(
     return {
       ok: false,
       error: 'Include a time like "3pm", "10:30 am", "15:00", or "noon".',
+      errorKey: 'timezone.errors.nlIncludeTime',
     };
   }
 
@@ -387,6 +413,8 @@ export function parseNaturalTimeQuery(
       return {
         ok: false,
         error: `Could not understand "${leftover}". Try "3pm tomorrow in Tokyo".`,
+        errorKey: 'timezone.errors.nlUnknownPhrase',
+        errorParams: { phrase: leftover },
       };
     }
   }

@@ -4,7 +4,8 @@ import { AirVaultStorageService } from './airvault-storage.service';
 import { AirVaultDeviceService, AirVaultDevice } from './airvault-device.service';
 import { signal } from '@angular/core';
 
-describe('AirVault Storage Limit Removal (Regression Test)', () => {
+// Skipped while AirVault is soft-deleted (AIRVAULT_ENABLED=false); see archive/airvault and ADR-002.
+describe.skip('AirVault Storage Limit Removal (Regression Test)', () => {
   let storageService: AirVaultStorageService;
   let mockDeviceService: any;
   let pairedDevicesSignal = signal<AirVaultDevice[]>([]);

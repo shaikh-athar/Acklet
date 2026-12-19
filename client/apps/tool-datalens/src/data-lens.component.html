@@ -5,6 +5,9 @@
   [style.--jl-code-font-size.px]="fontSize()"
   [style.--jl-code-line-height.px]="getLineHeight(fontSize())"
 >
+  @if (activeOperation) {
+    <h1 class="sr-only">{{ activeOperation.h1 }}</h1>
+  }
 
   <!-- Navbar Row 2: Secondary Controls Bar (Only in Editor mode, removed in Diff mode) -->
   @if (!isDiffMode()) {

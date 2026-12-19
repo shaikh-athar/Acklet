@@ -10,6 +10,7 @@ import {
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import { TsIconComponent } from '@acklet/tool-shell';
+import { getPortalUrl } from '@acklet/shared';
 import { QrNotesService } from '../../services/qr-notes.service';
 
 @Component({
@@ -21,7 +22,7 @@ import { QrNotesService } from '../../services/qr-notes.service';
     <div class="notes-page-root">
       <!-- Minimalist Header -->
       <header class="notes-header">
-        <a routerLink="/tools/qr-generator" class="notes-brand" title="Acklet QR Hub">
+        <a routerLink="/qr-generator" class="notes-brand" title="Acklet QR Hub">
           <span class="brand-badge">Acklet</span>
           <span class="brand-divider">/</span>
           <span class="brand-title">Notes</span>
@@ -44,7 +45,7 @@ import { QrNotesService } from '../../services/qr-notes.service';
             <ts-icon name="alert-circle" class="status-icon error-icon" />
             <h2 class="status-title">Note Unavailable</h2>
             <p class="status-desc">{{ error() }}</p>
-            <a routerLink="/tools/qr-generator" class="btn-action btn-primary">
+            <a routerLink="/qr-generator" class="btn-action btn-primary">
               <ts-icon name="arrow-left" />
               <span>Generate a QR Code</span>
             </a>
@@ -113,7 +114,7 @@ import { QrNotesService } from '../../services/qr-notes.service';
       </main>
 
       <footer class="notes-footer">
-        <p>Private &amp; Instant &bull; Powered by <a routerLink="/" class="footer-link">Acklet</a></p>
+        <p>Private &amp; Instant &bull; Powered by <a [href]="portalUrl" class="footer-link">Acklet</a></p>
       </footer>
     </div>
   `,
@@ -408,6 +409,7 @@ export class QrNotesViewerComponent implements OnInit {
   }
 
   readonly noteCode = signal<string>('');
+  readonly portalUrl = getPortalUrl();
   readonly noteText = signal<string>('');
   readonly isLoading = signal<boolean>(true);
   readonly error = signal<string | null>(null);

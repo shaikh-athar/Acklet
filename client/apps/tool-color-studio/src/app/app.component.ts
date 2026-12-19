@@ -18,7 +18,7 @@ import { ColorStudioComponent } from '../components/color-studio.component';
       [tool]="manifest" 
       [config]="shellConfig"
       [subTool]="currentSubTool()"
-      [parentToolUrl]="'/colorstudio'"
+      [parentToolUrl]="'/color-studio'"
       [activeTab]="activeTab()"
       (tabChange)="onTabChange($event)"
     >

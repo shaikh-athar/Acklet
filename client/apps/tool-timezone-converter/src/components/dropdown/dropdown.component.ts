@@ -19,6 +19,7 @@ import {
   HlmButtonImports,
   HlmInputImports,
   HlmTooltipImports,
+  ToolI18nService,
   TsIconComponent,
 } from '@acklet/tool-shell';
 import { TimezoneBadgeComponent } from '../tz-badge/tz-badge.component';
@@ -144,53 +145,53 @@ let nextDropdownId = 0;
                 [ngModel]="query()"
                 (ngModelChange)="onQueryChange($event)"
                 (keydown)="onPanelKeydown($event)"
-                [placeholder]="searchPlaceholder()"
-                [attr.aria-label]="searchPlaceholder()"
-                [attr.aria-activedescendant]="activeOptionDomId()"
-                [attr.aria-controls]="listboxId"
-                role="combobox"
-                [attr.aria-expanded]="true"
-                aria-autocomplete="list"
-                autocomplete="off"
-                spellcheck="false"
-              />
-              @if (query()) {
-                <button
-                  type="button"
-                  class="dd-clear-btn"
-                  aria-label="Clear search"
-                  (click)="clearSearch()"
-                >
-                  <ts-icon name="x" [size]="14" />
-                </button>
-              }
-            </div>
-          }
-
-          <div
-            #listboxEl
-            class="dd-list"
-            role="listbox"
-            tabindex="-1"
-            [id]="listboxId"
-            [attr.aria-label]="ariaLabel() || buttonLabel() || 'Options'"
-            (keydown)="onPanelKeydown($event)"
-          >
-            @if (filteredOptions().length === 0) {
-              <div class="dd-empty">
-                <p class="dd-empty-text">No matching options</p>
+                  [placeholder]="resolvedSearchPlaceholder()"
+                  [attr.aria-label]="resolvedSearchPlaceholder()"
+                  [attr.aria-activedescendant]="activeOptionDomId()"
+                  [attr.aria-controls]="listboxId"
+                  role="combobox"
+                  [attr.aria-expanded]="true"
+                  aria-autocomplete="list"
+                  autocomplete="off"
+                  spellcheck="false"
+                />
                 @if (query()) {
                   <button
                     type="button"
-                    hlmBtn
-                    variant="outline"
-                    size="sm"
+                    class="dd-clear-btn"
+                    [attr.aria-label]="i18n ? i18n.t('shell.hub.clearSearch') : 'Clear search'"
                     (click)="clearSearch()"
                   >
-                    Reset search
+                    <ts-icon name="x" [size]="14" />
                   </button>
                 }
               </div>
+            }
+
+            <div
+              #listboxEl
+              class="dd-list"
+              role="listbox"
+              tabindex="-1"
+              [id]="listboxId"
+              [attr.aria-label]="ariaLabel() || resolvedButtonLabel() || (i18n ? i18n.t('shell.fileCard.options') : 'Options')"
+              (keydown)="onPanelKeydown($event)"
+            >
+              @if (filteredOptions().length === 0) {
+                <div class="dd-empty">
+                  <p class="dd-empty-text">{{ i18n ? i18n.t('timezone.picker.noMatchingOptions') : 'No matching options' }}</p>
+                  @if (query()) {
+                    <button
+                      type="button"
+                      hlmBtn
+                      variant="outline"
+                      size="sm"
+                      (click)="clearSearch()"
+                    >
+                      {{ i18n ? i18n.t('timezone.picker.resetSearch') : 'Reset search' }}
+                    </button>
+                  }
+                </div>
             } @else {
               @for (opt of filteredOptions(); track opt.value; let idx = $index) {
                 <div
@@ -504,6 +505,17 @@ export class DropdownComponent {
   private readonly hostRef = inject(ElementRef<HTMLElement>);
   private readonly platformId = inject(PLATFORM_ID);
   private readonly destroyRef = inject(DestroyRef);
+  readonly i18n = inject(ToolI18nService, { optional: true });
+
+  resolvedSearchPlaceholder(): string {
+    const raw = this.searchPlaceholder();
+    return raw === 'Search...' && this.i18n ? this.i18n.t('timezone.picker.searchDefault') : raw;
+  }
+
+  resolvedButtonLabel(): string {
+    const raw = this.buttonLabel();
+    return raw === 'Add' && this.i18n ? this.i18n.t('timezone.picker.addDefault') : raw;
+  }
 
   readonly instanceId = ++nextDropdownId;
   readonly triggerId = `tzc-dd-trigger-${this.instanceId}`;
@@ -567,7 +579,9 @@ export class DropdownComponent {
   readonly selectedLabel = computed(() => {
     const val = this.selectedValue();
     const found = this.options().find((o) => o.value === val);
-    return found ? found.label : this.placeholder();
+    if (found) return found.label;
+    const ph = this.placeholder();
+    return ph === 'Select...' && this.i18n ? this.i18n.t('timezone.picker.selectDefault') : ph;
   });
 
   readonly filteredOptions = computed(() => {

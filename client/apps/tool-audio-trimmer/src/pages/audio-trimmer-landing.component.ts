@@ -16,6 +16,7 @@ import {
 } from '@acklet/audio';
 import { AUDIO_TRIMMER_CONTENT } from '../config/audio-trimmer.content';
 import { AudioTrimmerStateService } from '../services/audio-trimmer-state.service';
+import { resolveActiveOperationFromLocation, applyOperationSeoTags } from '@acklet/shared';
 
 @Component({
   selector: 'app-audio-trimmer-landing',
@@ -35,8 +36,8 @@ import { AudioTrimmerStateService } from '../services/audio-trimmer-state.servic
     }
     <ts-tool-hero
       headingId="audio-trimmer-hero-heading"
-      [headlines]="content.landing.heroHeadlines"
-      [headlineIntervalMs]="4000"
+      [headlines]="heroHeadlines"
+      [headlineIntervalMs]="activeOperation ? 0 : 4000"
       [fillViewport]="true"
       [subtext]="content.landing.subtext"
       [showPrivacyBadge]="false"
@@ -70,6 +71,13 @@ export class AudioTrimmerLandingComponent implements OnInit {
 
   readonly content = AUDIO_TRIMMER_CONTENT;
   readonly limits = AUDIO_LIMITS;
+  readonly activeOperation = (() => {
+    const op = resolveActiveOperationFromLocation();
+    return op?.toolSlug === 'audio-trimmer' ? op : null;
+  })();
+  readonly heroHeadlines = this.activeOperation
+    ? [{ text: this.activeOperation.h1 }]
+    : this.content.landing.heroHeadlines;
 
   constructor() {
     effect(() => {
@@ -92,10 +100,24 @@ export class AudioTrimmerLandingComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    if (this.activeOperation?.toolSlug === 'audio-trimmer') {
+      applyOperationSeoTags(this.activeOperation);
+      this.applyOperationPrefill(this.activeOperation.id, this.activeOperation.h1, this.activeOperation.prefill);
+    }
+
     const handoff = this.store.consumeHandoffFile();
     if (handoff) {
       void this.handleIncomingAndNavigate(handoff);
     }
+  }
+
+  applyOperationPrefill(id: string, label: string, prefill: Record<string, unknown>): void {
+    if (!prefill) return;
+    this.state.applyPreset({
+      id,
+      label,
+      payload: prefill as AudioHeroPresetChip['payload'],
+    });
   }
 
   onPresetSelected(chip: PresetChipItem): void {

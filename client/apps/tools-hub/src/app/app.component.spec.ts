@@ -46,4 +46,32 @@ describe('ToolsHub HubHomeComponent', () => {
     expect(hub.selectedCategory()).toBe('ALL');
     expect(hub.searchQuery()).toBe('');
   });
+
+  it('keeps All individual-only with separated studio tools and groups Studios tab with both studios + sub-tools', () => {
+    const hub = createHub();
+    const allSlugs = hub.allLiveTools().map(t => t.slug);
+    expect(allSlugs.length).toBe(30);
+    expect(allSlugs).not.toContain('color-studio');
+    expect(allSlugs).not.toContain('device-studio');
+    expect(allSlugs).toContain('color-studio/color-picker');
+    expect(allSlugs).toContain('device-studio/webcam');
+    expect(hub.allLiveTools().every(t => !t.subItems || t.subItems.length === 0)).toBe(true);
+
+    expect(hub.tabsList().some(tab => tab.id === 'studios' && tab.label === 'Studios')).toBe(true);
+
+    hub.selectTab('design');
+    expect(hub.displayedTools().length).toBe(8);
+
+    hub.selectTab('diagnostics');
+    expect(hub.displayedTools().length).toBe(6);
+
+    hub.selectTab('studios');
+    const studioSlugs = hub.displayedTools().map(t => t.slug);
+    expect(studioSlugs).toEqual(['color-studio', 'device-studio']);
+    expect(hub.displayedTools().every(t => !t.subItems || t.subItems.length === 0)).toBe(true);
+
+    for (const t of hub.allLiveTools()) {
+      expect(hub.getToolShortDescription(t).length).toBeLessThanOrEqual(80);
+    }
+  });
 });

@@ -14,4 +14,5 @@ public class OAuthPkceState {
     private String state;
     private String codeVerifier;
     private String codeChallenge;
+    private String safeReturnUrl;
 }

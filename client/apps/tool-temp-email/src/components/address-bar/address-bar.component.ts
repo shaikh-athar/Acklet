@@ -1,7 +1,7 @@
 // apps/tool-temp-email/src/components/address-bar/address-bar.component.ts
 import { Component, input, output, signal, ElementRef, inject, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { TsIconComponent } from '@acklet/tool-shell';
+import { TsIconComponent, ToolI18nService } from '@acklet/tool-shell';
 import { MailAccount } from '../../models/temp-email.models';
 
 @Component({
@@ -9,38 +9,38 @@ import { MailAccount } from '../../models/temp-email.models';
   standalone: true,
   imports: [CommonModule, TsIconComponent],
   template: `
-    <div class="address-bar-root" role="region" aria-label="Temporary Email Address Management">
+    <div class="address-bar-root" role="region" [attr.aria-label]="i18n.t('tempEmail.header.regionAria')">
       
       <!-- Main Address Hero Card -->
       <div class="address-hero-card">
         <!-- Left: Address Display & Inboxes Dropdown -->
         <div class="address-cluster">
           <div class="cluster-meta-row">
-            <span class="cluster-label">Your Disposable Address:</span>
+            <span class="cluster-label">{{ i18n.t('tempEmail.header.yourAddress') }}</span>
 
             <!-- Expiry Countdown Pill with Extend/New actions -->
             <div class="expiry-indicator-pill" [class.is-expired]="isExpired()">
               <ts-icon name="clock" [size]="12" class="expiry-clock-icon" />
-              <span class="expiry-text">{{ isExpired() ? 'Inbox Expired' : ('Expires in ' + timeUntilExpiry()) }}</span>
+              <span class="expiry-text">{{ isExpired() ? i18n.t('tempEmail.header.expired') : i18n.t('tempEmail.header.expiresIn', { duration: timeUntilExpiry() }) }}</span>
               @if (!isExpired()) {
                 <button
                   type="button"
                   class="expiry-action-chip btn-accent-chip"
                   (click)="extendExpiry.emit()"
-                  title="Extend inbox expiry by 24 hours"
-                  aria-label="Extend inbox expiry"
+                  [title]="i18n.t('tempEmail.header.extendTitle')"
+                  [attr.aria-label]="i18n.t('tempEmail.header.extend')"
                 >
-                  Extend
+                  {{ i18n.t('tempEmail.header.extend') }}
                 </button>
               } @else {
                 <button
                   type="button"
                   class="expiry-action-chip is-new btn-accent-chip"
                   (click)="generateNew.emit()"
-                  title="Generate a new temporary address"
-                  aria-label="New temporary address"
+                  [title]="i18n.t('tempEmail.header.newTitle')"
+                  [attr.aria-label]="i18n.t('tempEmail.header.new')"
                 >
-                  New
+                  {{ i18n.t('tempEmail.header.new') }}
                 </button>
               }
             </div>
@@ -52,8 +52,8 @@ import { MailAccount } from '../../models/temp-email.models';
                 class="alert-toggle-btn"
                 [class.is-active]="soundEnabled()"
                 (click)="toggleSound.emit()"
-                [title]="soundEnabled() ? 'Mute notification sound' : 'Enable notification sound'"
-                aria-label="Toggle notification sound"
+                [title]="soundEnabled() ? i18n.t('tempEmail.header.muteSound') : i18n.t('tempEmail.header.enableSound')"
+                [attr.aria-label]="soundEnabled() ? i18n.t('tempEmail.header.muteSound') : i18n.t('tempEmail.header.enableSound')"
               >
                 <ts-icon [name]="soundEnabled() ? 'volume-2' : 'volume-x'" [size]="13" />
               </button>
@@ -63,8 +63,8 @@ import { MailAccount } from '../../models/temp-email.models';
                 class="alert-toggle-btn"
                 [class.is-active]="browserAlertsEnabled()"
                 (click)="toggleAlerts.emit()"
-                [title]="browserAlertsEnabled() ? 'Browser alerts on (click to disable)' : 'Enable browser alerts for new emails'"
-                aria-label="Toggle browser alerts"
+                [title]="browserAlertsEnabled() ? i18n.t('tempEmail.header.disableAlerts') : i18n.t('tempEmail.header.enableAlerts')"
+                [attr.aria-label]="browserAlertsEnabled() ? i18n.t('tempEmail.header.disableAlerts') : i18n.t('tempEmail.header.enableAlerts')"
               >
                 <ts-icon [name]="browserAlertsEnabled() ? 'bell' : 'bell-off'" [size]="13" />
               </button>
@@ -84,13 +84,13 @@ import { MailAccount } from '../../models/temp-email.models';
               <div 
                 class="email-address-wrapper is-clickable"
                 (click)="toggleDropdown($event)"
-                title="{{ inboxes().length > 1 ? 'Click to switch active inbox (' + inboxes().length + ' active)' : 'Manage inboxes' }}"
+                [title]="i18n.t('tempEmail.header.activeInboxes', { count: inboxes().length })"
               >
-                <span class="email-address font-mono">
+                <span class="email-address font-mono" dir="ltr">
                   @if (isGenerating()) {
-                    <span class="address-loading-pulse">Generating temporary address...</span>
+                    <span class="address-loading-pulse">{{ i18n.t('tempEmail.header.generating') }}</span>
                   } @else {
-                    {{ activeAccount()?.address || 'No active address' }}
+                    {{ activeAccount()?.address || i18n.t('tempEmail.header.noActiveAddress') }}
                   }
                 </span>
 
@@ -101,11 +101,11 @@ import { MailAccount } from '../../models/temp-email.models';
                   [class.is-open]="isDropdownOpen()"
                   (click)="toggleDropdown($event)"
                   [attr.aria-expanded]="isDropdownOpen()"
-                  title="{{ isDropdownOpen() ? 'Close mailbox menu' : 'Switch or manage active inboxes (' + inboxes().length + ' active)' }}"
-                  aria-label="Toggle mailbox dropdown"
+                  [title]="i18n.t('tempEmail.header.activeInboxes', { count: inboxes().length })"
+                  [attr.aria-label]="i18n.t('tempEmail.header.activeInboxes', { count: inboxes().length })"
                 >
                   @if (inboxes().length > 1) {
-                    <span class="inbox-count-badge">{{ inboxes().length }}</span>
+                    <span class="inbox-count-badge">{{ i18n.formatNumber(inboxes().length) }}</span>
                   }
                   <ts-icon [name]="isDropdownOpen() ? 'chevron-up' : 'chevron-down'" [size]="13" />
                 </button>
@@ -117,12 +117,12 @@ import { MailAccount } from '../../models/temp-email.models';
                 class="copy-indicator-badge btn-accent-chip"
                 [class.is-copied]="copied()"
                 (click)="copyAddress($event)"
-                title="Click to copy address"
+                [title]="i18n.t('tempEmail.header.copyTitle')"
                 tabindex="0"
-                [attr.aria-label]="'Copy email address ' + (activeAccount()?.address || '')"
+                [attr.aria-label]="i18n.t('tempEmail.header.copy') + ' ' + (activeAccount()?.address || '')"
               >
                 <ts-icon [name]="copied() ? 'check' : 'copy'" [size]="15" />
-                <span class="indicator-text hide-on-mobile-copy-text">{{ copied() ? 'Copied!' : 'Copy' }}</span>
+                <span class="indicator-text hide-on-mobile-copy-text">{{ copied() ? i18n.t('tempEmail.header.copied') : i18n.t('tempEmail.header.copy') }}</span>
               </button>
             </div>
 
@@ -132,14 +132,14 @@ import { MailAccount } from '../../models/temp-email.models';
                 <div class="dropdown-header">
                   <div class="dropdown-header-title">
                     <ts-icon name="mail" [size]="14" />
-                    <span>Active Inboxes ({{ inboxes().length }}/5)</span>
+                    <span>{{ i18n.t('tempEmail.header.activeInboxes', { count: inboxes().length }) }}</span>
                   </div>
                   <button
                     type="button"
                     class="dropdown-close-btn"
                     (click)="closeDropdown()"
-                    title="Close dropdown"
-                    aria-label="Close dropdown"
+                    [title]="i18n.t('shell.drawer.shortcutClose')"
+                    [attr.aria-label]="i18n.t('shell.drawer.shortcutClose')"
                   >
                     <ts-icon name="x" [size]="13" />
                   </button>
@@ -164,12 +164,12 @@ import { MailAccount } from '../../models/temp-email.models';
                         </span>
                         <div class="item-details">
                           <div class="item-label-line">
-                            <span class="item-title">{{ acc.label || ('Inbox ' + (i + 1)) }}</span>
+                            <span class="item-title">{{ acc.label || i18n.t('tempEmail.header.inboxDefaultLabel', { index: i + 1 }) }}</span>
                             @if (acc.id === activeAccount()?.id) {
-                              <span class="item-badge-active">Active</span>
+                              <span class="item-badge-active">{{ i18n.t('tempEmail.header.activeBadge') }}</span>
                             }
                           </div>
-                          <span class="item-full-addr font-mono">{{ acc.address }}</span>
+                          <span class="item-full-addr font-mono" dir="ltr">{{ acc.address }}</span>
                         </div>
                       </div>
 
@@ -178,8 +178,8 @@ import { MailAccount } from '../../models/temp-email.models';
                           type="button"
                           class="item-delete-btn"
                           (click)="onDeleteInboxFromDropdown(acc.id, $event)"
-                          title="Delete this inbox"
-                          aria-label="Delete this inbox"
+                          [title]="i18n.t('tempEmail.header.deleteThisInbox')"
+                          [attr.aria-label]="i18n.t('tempEmail.header.deleteThisInbox')"
                         >
                           <ts-icon name="trash" [size]="13" />
                         </button>
@@ -194,10 +194,10 @@ import { MailAccount } from '../../models/temp-email.models';
                     class="dropdown-action-btn"
                     (click)="onNewFromDropdown()"
                     [disabled]="inboxes().length >= 5"
-                    title="Generate another new temporary inbox"
+                    [title]="i18n.t('tempEmail.header.newTitle')"
                   >
                     <ts-icon name="plus" [size]="13" />
-                    <span>New Random</span>
+                    <span>{{ i18n.t('tempEmail.header.newRandom') }}</span>
                   </button>
 
                   <button
@@ -205,10 +205,10 @@ import { MailAccount } from '../../models/temp-email.models';
                     class="dropdown-action-btn"
                     (click)="onCustomFromDropdown()"
                     [disabled]="inboxes().length >= 5"
-                    title="Create custom address with chosen username"
+                    [title]="i18n.t('tempEmail.header.customTitle')"
                   >
                     <ts-icon name="pencil" [size]="13" />
-                    <span>Custom Address</span>
+                    <span>{{ i18n.t('tempEmail.header.customAddress') }}</span>
                   </button>
                 </div>
 
@@ -217,10 +217,10 @@ import { MailAccount } from '../../models/temp-email.models';
                     type="button"
                     class="dropdown-wipe-btn"
                     (click)="onOpenWipeModal()"
-                    title="Clear all inboxes, emails, and data from this browser"
+                    [title]="i18n.t('tempEmail.header.wipeAll')"
                   >
                     <ts-icon name="trash" [size]="12" />
-                    <span>Wipe Everything (Privacy Reset)</span>
+                    <span>{{ i18n.t('tempEmail.header.wipeAll') }}</span>
                   </button>
                 </div>
               </div>
@@ -236,11 +236,11 @@ import { MailAccount } from '../../models/temp-email.models';
             class="action-btn refresh-btn"
             (click)="refresh.emit()"
             [disabled]="isRefreshing()"
-            title="Check for new emails"
-            aria-label="Refresh inbox"
+            [title]="i18n.t('tempEmail.header.refreshTitle')"
+            [attr.aria-label]="i18n.t('tempEmail.header.refresh')"
           >
             <ts-icon name="refresh" [size]="15" [class.spinning]="isRefreshing()" />
-            <span class="btn-text hide-mobile-btn-text">Refresh</span>
+            <span class="btn-text hide-mobile-btn-text">{{ i18n.t('tempEmail.header.refresh') }}</span>
           </button>
 
           <!-- Change / Custom Address -->
@@ -249,11 +249,11 @@ import { MailAccount } from '../../models/temp-email.models';
             class="action-btn custom-btn"
             (click)="openCustomModal.emit()"
             [disabled]="isGenerating()"
-            title="Create a custom address with your choice of username"
-            aria-label="Create custom address"
+            [title]="i18n.t('tempEmail.header.customTitle')"
+            [attr.aria-label]="i18n.t('tempEmail.header.custom')"
           >
             <ts-icon name="pencil" [size]="15" />
-            <span class="btn-text hide-mobile-btn-text">Custom</span>
+            <span class="btn-text hide-mobile-btn-text">{{ i18n.t('tempEmail.header.custom') }}</span>
           </button>
 
           <!-- New Random Address -->
@@ -262,11 +262,11 @@ import { MailAccount } from '../../models/temp-email.models';
             class="action-btn new-btn"
             (click)="generateNew.emit()"
             [disabled]="isGenerating()"
-            title="Generate another new temporary email"
-            aria-label="Generate new address"
+            [title]="i18n.t('tempEmail.header.newTitle')"
+            [attr.aria-label]="i18n.t('tempEmail.header.new')"
           >
             <ts-icon name="plus" [size]="15" />
-            <span class="btn-text hide-mobile-btn-text">New</span>
+            <span class="btn-text hide-mobile-btn-text">{{ i18n.t('tempEmail.header.new') }}</span>
           </button>
 
           <!-- QR Code Button -->
@@ -275,11 +275,11 @@ import { MailAccount } from '../../models/temp-email.models';
             class="action-btn qr-btn"
             (click)="openQrModal.emit()"
             [disabled]="!activeAccount()"
-            title="Scan QR Code to open this address on your phone"
-            aria-label="Show QR code"
+            [title]="i18n.t('tempEmail.header.qrTitle')"
+            [attr.aria-label]="i18n.t('tempEmail.header.qrCode')"
           >
             <ts-icon name="qr-code" [size]="15" />
-            <span class="btn-text hide-mobile-btn-text">QR Code</span>
+            <span class="btn-text hide-mobile-btn-text">{{ i18n.t('tempEmail.header.qrCode') }}</span>
           </button>
 
           <!-- Delete Inbox Button -->
@@ -288,11 +288,11 @@ import { MailAccount } from '../../models/temp-email.models';
             class="action-btn delete-btn"
             (click)="deleteInbox.emit()"
             [disabled]="!activeAccount()"
-            title="Permanently delete this inbox and its messages"
-            aria-label="Delete this inbox"
+            [title]="i18n.t('tempEmail.header.deleteTitle')"
+            [attr.aria-label]="i18n.t('tempEmail.header.delete')"
           >
             <ts-icon name="trash" [size]="15" />
-            <span class="btn-text hide-mobile-btn-text">Delete</span>
+            <span class="btn-text hide-mobile-btn-text">{{ i18n.t('tempEmail.header.delete') }}</span>
           </button>
         </div>
       </div>
@@ -1346,6 +1346,7 @@ import { MailAccount } from '../../models/temp-email.models';
 })
 export class AddressBarComponent {
   private readonly elRef = inject(ElementRef);
+  readonly i18n = inject(ToolI18nService);
 
   readonly activeAccount = input<MailAccount | null>(null);
   readonly inboxes = input<MailAccount[]>([]);

@@ -12,6 +12,7 @@ import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.stream.Collectors;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 
 /**
  * AirVault Document Sequencer and Conflict Resolution Service.
@@ -24,6 +25,7 @@ import java.util.stream.Collectors;
  *    - Concurrent DELETEs on distinct lines: Applied independently.
  *    - Concurrent EDITs on same line: Last sequence number wins.
  */
+@ConditionalOnProperty(name = "airvault.enabled", havingValue = "true", matchIfMissing = false)
 @Service
 @RequiredArgsConstructor
 @Slf4j

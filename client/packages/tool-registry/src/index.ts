@@ -12,3 +12,4 @@ export * from './manifests/color-studio.manifest';
 export * from './manifests/device-studio.manifest';
 export * from './manifests/watermark-remover.manifest';
 export * from './tools.manifest';
+export * from './capability-graph';

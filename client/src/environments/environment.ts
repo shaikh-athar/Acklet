@@ -12,9 +12,13 @@ export const environment = {
     return 'http://localhost:4200';
   },
   getAirVaultUrl(): string {
-    return `${this.getOrigin()}/tools/app/airvault`;
+    return this.features.airvaultEnabled
+      ? `${this.getOrigin()}/tools/app/airvault`
+      : `${this.getOrigin()}/tools`;
   },
   features: {
-    adsEnabled: false
+    adsEnabled: false,
+    // Mirrors backend AIRVAULT_ENABLED (default false); set true to re-enable AirVault
+    airvaultEnabled: false
   }
 };

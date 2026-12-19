@@ -1,6 +1,7 @@
 // apps/tool-color-studio/src/services/color-state.service.ts
 import { Injectable, inject, signal, computed } from '@angular/core';
 import { Router, NavigationEnd } from '@angular/router';
+import { resolveActiveOperationFromLocation } from '@acklet/shared';
 import { ColorEngineService } from './color-engine.service';
 import { GradientService } from './gradient.service';
 import { ContrastService } from './contrast.service';
@@ -46,7 +47,7 @@ export function moduleToRoute(tab: ColorStudioTab): string {
 export function routeToModule(route: string): ColorStudioTab {
   if (!route) return 'picker';
   const clean = route.toLowerCase().replace(/^\//, '').split('?')[0].split('#')[0];
-  if (clean.includes('extractor')) return 'extractor';
+  if (clean.includes('extractor') || clean.includes('extract-colors')) return 'extractor';
   if (clean.includes('gradient')) return 'gradient';
   if (clean.includes('contrast')) return 'contrast';
   if (clean.includes('palette')) return 'palette';
@@ -239,23 +240,19 @@ export class ColorStateService {
     this.sidebarOpen.set(false);
     if (navigateRouter && this.router) {
       if (module === 'landing') {
-        const currentUrl = this.router.url || '';
-        let target = '/colorstudio';
-        if (currentUrl.includes('/tools/colorstudio')) {
-          target = '/tools/colorstudio';
-        }
-        this.router.navigateByUrl(target).catch(() => {});
+        this.router.navigateByUrl('/color-studio').catch(() => {});
         return;
       }
       const targetPath = moduleToRoute(module);
       const currentUrl = this.router.url || '';
+      const activeOp = resolveActiveOperationFromLocation(currentUrl);
+      if (activeOp?.toolSlug === 'color-studio' && activeOp.prefill['module'] === module) {
+        return;
+      }
       if (!currentUrl.includes(targetPath)) {
-        let prefix = '/';
-        if (currentUrl.includes('/tools/colorstudio')) {
-          prefix = '/tools/colorstudio/';
-        } else if (currentUrl.includes('/colorstudio')) {
-          prefix = '/colorstudio/';
-        }
+        const prefix = currentUrl.includes('/color-studio') || currentUrl.includes('/colorstudio')
+          ? '/color-studio/'
+          : '/';
         this.router.navigateByUrl(`${prefix}${targetPath}`).catch(() => {});
       }
     }

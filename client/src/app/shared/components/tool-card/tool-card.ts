@@ -1,6 +1,7 @@
 // client/src/app/shared/components/tool-card/tool-card.ts
-import { Component, input, computed } from '@angular/core';
+import { Component, input, computed, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { resolveToolIconEntry, ToolMappedIconComponent } from '@acklet/icons';
 import { Tool } from '../../../core/models/tool.model';
 import { IconComponent } from '../icon/icon';
 import { buildToolSubdomainUrl } from '../../../core/utils/subdomain.util';
@@ -8,9 +9,16 @@ import { buildToolSubdomainUrl } from '../../../core/utils/subdomain.util';
 @Component({
   selector: 'app-tool-card',
   standalone: true,
-  imports: [CommonModule, IconComponent],
+  imports: [CommonModule, IconComponent, ToolMappedIconComponent],
   template: `
-    <a [href]="toolUrl()" class="tool-card-root">
+    <a
+      [href]="toolUrl()"
+      class="tool-card-root"
+      (pointerenter)="hovered.set(true)"
+      (pointerleave)="hovered.set(false)"
+      (focusin)="focused.set(true)"
+      (focusout)="focused.set(false)"
+    >
       <!-- Top badges -->
       <div class="card-badges">
         @if (tool().isNew) { <span class="badge badge-accent">New</span> }
@@ -20,7 +28,11 @@ import { buildToolSubdomainUrl } from '../../../core/utils/subdomain.util';
 
       <!-- Icon -->
       <div class="card-icon-wrap">
-        <app-icon [name]="tool().icon || 'code'" class="card-icon size-5" />
+        @if (hasMappedIcon()) {
+          <app-tool-mapped-icon [toolId]="tool().slug" [size]="20" [active]="hovered() || focused()" class="card-icon" />
+        } @else {
+          <app-icon [name]="tool().icon || 'code'" class="card-icon size-5" />
+        }
       </div>
 
       <!-- Content -->
@@ -100,6 +112,9 @@ import { buildToolSubdomainUrl } from '../../../core/utils/subdomain.util';
 })
 export class ToolCardComponent {
   readonly tool = input.required<Tool>();
+  readonly hovered = signal<boolean>(false);
+  readonly focused = signal<boolean>(false);
+  readonly hasMappedIcon = computed(() => !!resolveToolIconEntry(this.tool().slug));
   readonly toolUrl = computed(() => buildToolSubdomainUrl(this.tool().slug));
 }
 

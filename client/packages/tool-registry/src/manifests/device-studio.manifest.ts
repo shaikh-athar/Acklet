@@ -5,7 +5,7 @@ import { BLUE_ACCENT } from '../accent-presets';
 export const DEVICE_STUDIO_MANIFEST: ToolRegistryItem = {
   id: 'devicestudio',
   name: 'Device Studio',
-  slug: 'devicestudio',
+  slug: 'device-studio',
   category: 'Diagnostics',
   categorySlug: 'diagnostics',
   shortDescription: 'Unified browser diagnostic suite: webcam, microphone, speaker, internet speed, public IP, and screen sharing.',
@@ -17,9 +17,14 @@ export const DEVICE_STUDIO_MANIFEST: ToolRegistryItem = {
   badge: 'new',
   featured: true,
   order: 5,
-  subdomain: 'devicestudio',
   executionMode: 'browser',
   layout: 'fullBleed',
+  capabilities: {
+    accepts: ['none'],
+    produces: ['image', 'audio', 'text'],
+    tags: ['diagnostics', 'webcam', 'microphone', 'speaker', 'speed', 'network'],
+    intent: 'inspect'
+  },
   addedAt: '2026-11-12',
   updatedAt: '2026-11-12',
   accent: 'blue',

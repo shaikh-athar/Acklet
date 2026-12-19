@@ -147,12 +147,13 @@ function getOffsetFormatter(timeZone: string, style: 'short' | 'shortOffset' | '
 function getDisplayFormatter(
   timeZone: string,
   optionsKey: string,
-  options: Intl.DateTimeFormatOptions
+  options: Intl.DateTimeFormatOptions,
+  locale = 'en-US'
 ): Intl.DateTimeFormat {
-  const key = `${timeZone}|${optionsKey}`;
+  const key = `${locale}|${timeZone}|${optionsKey}`;
   let fmt = displayFormatterCache.get(key);
   if (!fmt) {
-    fmt = new Intl.DateTimeFormat('en-US', { ...options, timeZone });
+    fmt = new Intl.DateTimeFormat(locale, { ...options, timeZone });
     displayFormatterCache.set(key, fmt);
   }
   return fmt;
@@ -411,20 +412,22 @@ export function isDstActive(epochMs: number, timeZone: string): boolean {
 export function parseDateTimeStrings(dateStr: string, timeStr: string): {
   parsed?: ParsedDateTimeInput;
   error?: string;
+  errorKey?: string;
+  errorParams?: Record<string, string | number>;
 } {
   const trimmedDate = (dateStr ?? '').trim();
   const trimmedTime = (timeStr ?? '').trim();
 
   if (!trimmedDate) {
-    return { error: 'Enter a valid date (YYYY-MM-DD).' };
+    return { error: 'Enter a valid date (YYYY-MM-DD).', errorKey: 'timezone.errors.enterValidDate' };
   }
   if (!trimmedTime) {
-    return { error: 'Enter a valid time (HH:MM).' };
+    return { error: 'Enter a valid time (HH:MM).', errorKey: 'timezone.errors.enterValidTime' };
   }
 
   const dateMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(trimmedDate);
   if (!dateMatch) {
-    return { error: 'Date must be in YYYY-MM-DD format.' };
+    return { error: 'Date must be in YYYY-MM-DD format.', errorKey: 'timezone.errors.dateFormat' };
   }
 
   const year = Number(dateMatch[1]);
@@ -432,7 +435,7 @@ export function parseDateTimeStrings(dateStr: string, timeStr: string): {
   const day = Number(dateMatch[3]);
 
   if (month < 1 || month > 12 || day < 1 || day > 31) {
-    return { error: 'Date is out of valid calendar range.' };
+    return { error: 'Date is out of valid calendar range.', errorKey: 'timezone.errors.dateRange' };
   }
 
   // Strict calendar verification (catches e.g. 2026-02-29, 2026-04-31)
@@ -442,18 +445,22 @@ export function parseDateTimeStrings(dateStr: string, timeStr: string): {
     check.getUTCMonth() !== month - 1 ||
     check.getUTCDate() !== day
   ) {
-    return { error: `Calendar date ${trimmedDate} does not exist.` };
+    return {
+      error: `Calendar date ${trimmedDate} does not exist.`,
+      errorKey: 'timezone.errors.dateNotExist',
+      errorParams: { date: trimmedDate },
+    };
   }
 
   const timeMatch = /^(\d{1,2}):(\d{2})$/.exec(trimmedTime);
   if (!timeMatch) {
-    return { error: 'Time must be in HH:MM format.' };
+    return { error: 'Time must be in HH:MM format.', errorKey: 'timezone.errors.timeFormat' };
   }
 
   const hour = Number(timeMatch[1]);
   const minute = Number(timeMatch[2]);
   if (hour < 0 || hour > 23 || minute < 0 || minute > 59) {
-    return { error: 'Time must be between 00:00 and 23:59.' };
+    return { error: 'Time must be between 00:00 and 23:59.', errorKey: 'timezone.errors.timeRange' };
   }
 
   return { parsed: { year, month, day, hour, minute } };
@@ -490,15 +497,19 @@ export function resolveSourceDateTime(
     return {
       valid: false,
       error: `Unknown time zone "${sourceZone}".`,
+      errorKey: 'timezone.errors.unknownZone',
+      errorParams: { zone: sourceZone },
       dstStatus: 'normal',
     };
   }
 
-  const { parsed, error } = parseDateTimeStrings(dateStr, timeStr);
+  const { parsed, error, errorKey, errorParams } = parseDateTimeStrings(dateStr, timeStr);
   if (!parsed) {
     return {
       valid: false,
       error: error ?? 'Invalid date or time.',
+      errorKey: errorKey ?? 'timezone.errors.invalidDateTime',
+      errorParams,
       dstStatus: 'normal',
     };
   }
@@ -533,12 +544,18 @@ export function resolveSourceDateTime(
 
     let dstStatus: DstTransitionStatus = 'normal';
     let dstNotice: string | undefined;
+    let dstNoticeKey: string | undefined;
+    let dstNoticeParams: Record<string, string | number> | undefined;
 
     if (sorted.length > 1) {
       dstStatus = 'repeated';
       const firstAbbr = getZoneAbbreviation(sorted[0], sourceZone);
       const secondAbbr = getZoneAbbreviation(sorted[1], sourceZone);
-      dstNotice = `${formatTime24Hm(parsed)} occurs twice in ${formatZoneCity(sourceZone)} (DST fall back: ${firstAbbr} / ${secondAbbr}). Showing first occurrence (${firstAbbr}).`;
+      const time24 = formatTime24Hm(parsed);
+      const city = formatZoneCity(sourceZone);
+      dstNotice = `${time24} occurs twice in ${city} (DST fall back: ${firstAbbr} / ${secondAbbr}). Showing first occurrence (${firstAbbr}).`;
+      dstNoticeKey = 'timezone.errors.dstRepeated';
+      dstNoticeParams = { time: time24, city, firstAbbr, secondAbbr };
     }
 
     return {
@@ -546,6 +563,8 @@ export function resolveSourceDateTime(
       epochMs: chosen,
       dstStatus,
       dstNotice,
+      dstNoticeKey,
+      dstNoticeParams,
       resolvedDate: formatDateYmd(resolvedParts),
       resolvedTime24: formatTime24Hm(resolvedParts),
       sourceParts: {
@@ -568,11 +587,17 @@ export function resolveSourceDateTime(
   const abbr = getZoneAbbreviation(gapAdjusted, sourceZone);
   const gapMinutes = Math.max(1, offsetAfter - offsetBefore);
 
+  const time24 = formatTime24Hm(parsed);
+  const adjusted24 = formatTime24Hm(resolvedParts);
+  const city = formatZoneCity(sourceZone);
+
   return {
     valid: true,
     epochMs: gapAdjusted,
     dstStatus: 'skipped',
-    dstNotice: `${formatTime24Hm(parsed)} does not exist in ${formatZoneCity(sourceZone)} (clocks spring forward ${gapMinutes}m). Adjusted to ${formatTime24Hm(resolvedParts)} ${abbr}.`,
+    dstNotice: `${time24} does not exist in ${city} (clocks spring forward ${gapMinutes}m). Adjusted to ${adjusted24} ${abbr}.`,
+    dstNoticeKey: 'timezone.errors.dstSkipped',
+    dstNoticeParams: { time: time24, city, gapMinutes, adjusted: adjusted24, abbr },
     resolvedDate: formatDateYmd(resolvedParts),
     resolvedTime24: formatTime24Hm(resolvedParts),
     sourceParts: {
@@ -596,29 +621,49 @@ export function formatMinutesDifference(diffMinutes: number, zeroLabel = 'Same t
   return `${sign}${mins}m`;
 }
 
-export function formatTimeDisplay(epochMs: number, timeZone: string, format: TimeFormatMode): string {
-  const fmt = getDisplayFormatter(timeZone, `time-${format}`, {
-    hour: format === '12h' ? 'numeric' : '2-digit',
-    minute: '2-digit',
-    hour12: format === '12h',
-    hourCycle: format === '24h' ? 'h23' : undefined,
-  });
+export function formatTimeDisplay(
+  epochMs: number,
+  timeZone: string,
+  format: TimeFormatMode,
+  locale = 'en-US'
+): string {
+  const fmt = getDisplayFormatter(
+    timeZone,
+    `time-${format}`,
+    {
+      hour: format === '12h' ? 'numeric' : '2-digit',
+      minute: '2-digit',
+      hour12: format === '12h',
+      hourCycle: format === '24h' ? 'h23' : undefined,
+    },
+    locale
+  );
   return fmt.format(new Date(epochMs));
 }
 
-export function formatDateDisplay(epochMs: number, timeZone: string): string {
-  const fmt = getDisplayFormatter(timeZone, 'date-med', {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-  });
+export function formatDateDisplay(epochMs: number, timeZone: string, locale = 'en-US'): string {
+  const fmt = getDisplayFormatter(
+    timeZone,
+    'date-med',
+    {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+    },
+    locale
+  );
   return fmt.format(new Date(epochMs));
 }
 
-export function formatWeekdayDisplay(epochMs: number, timeZone: string): string {
-  const fmt = getDisplayFormatter(timeZone, 'weekday-short', {
-    weekday: 'short',
-  });
+export function formatWeekdayDisplay(epochMs: number, timeZone: string, locale = 'en-US'): string {
+  const fmt = getDisplayFormatter(
+    timeZone,
+    'weekday-short',
+    {
+      weekday: 'short',
+    },
+    locale
+  );
   return fmt.format(new Date(epochMs));
 }
 
@@ -644,7 +689,8 @@ export function convertToTargetZone(
   targetZone: string,
   userZone: string,
   format: TimeFormatMode,
-  nowMs: number
+  nowMs: number,
+  locale = 'en-US'
 ): ConvertedZoneResult {
   const sourceParts = getZonedWallParts(epochMs, sourceZone);
   const targetParts = getZonedWallParts(epochMs, targetZone);
@@ -656,18 +702,20 @@ export function convertToTargetZone(
   const dayDelta = computeCalendarDayDelta(targetParts, sourceParts);
   const dayDeltaLabel = formatDayDeltaLabel(dayDelta);
 
-  const formattedTime = formatTimeDisplay(epochMs, targetZone, format);
-  const formattedDate = formatDateDisplay(epochMs, targetZone);
-  const formattedWeekday = formatWeekdayDisplay(epochMs, targetZone);
+  const formattedTime = formatTimeDisplay(epochMs, targetZone, format, locale);
+  const formattedDate = formatDateDisplay(epochMs, targetZone, locale);
+  const formattedWeekday = formatWeekdayDisplay(epochMs, targetZone, locale);
   const abbreviation = getZoneAbbreviation(epochMs, targetZone);
   const offsetLabel = formatOffsetLabel(targetOffset);
   const isDst = isDstActive(epochMs, targetZone);
 
-  const diffFromSourceLabel = formatMinutesDifference(targetOffset - sourceOffset, 'Same as source');
-  const diffFromUserLabel = formatMinutesDifference(targetOffset - userOffset, 'Your zone');
+  const diffFromSourceMinutes = targetOffset - sourceOffset;
+  const diffFromUserMinutes = targetOffset - userOffset;
+  const diffFromSourceLabel = formatMinutesDifference(diffFromSourceMinutes, 'Same as source');
+  const diffFromUserLabel = formatMinutesDifference(diffFromUserMinutes, 'Your zone');
 
-  const liveTimeFormatted = formatTimeDisplay(nowMs, targetZone, format);
-  const liveDateFormatted = `${formatWeekdayDisplay(nowMs, targetZone)}, ${formatDateDisplay(nowMs, targetZone)}`;
+  const liveTimeFormatted = formatTimeDisplay(nowMs, targetZone, format, locale);
+  const liveDateFormatted = `${formatWeekdayDisplay(nowMs, targetZone, locale)}, ${formatDateDisplay(nowMs, targetZone, locale)}`;
 
   const city = formatZoneCity(targetZone);
   const region = formatZoneRegion(targetZone);
@@ -687,6 +735,8 @@ export function convertToTargetZone(
     isDst,
     diffFromSourceLabel,
     diffFromUserLabel,
+    diffFromSourceMinutes,
+    diffFromUserMinutes,
     dayDelta,
     dayDeltaLabel,
     liveTimeFormatted,
@@ -695,7 +745,7 @@ export function convertToTargetZone(
   };
 }
 
-export function getZoneRuntimeInfo(zoneId: string, nowMs: number): ZoneRuntimeInfo {
+export function getZoneRuntimeInfo(zoneId: string, nowMs: number, locale = 'en-US'): ZoneRuntimeInfo {
   const offsetMinutes = getZoneOffsetMinutes(nowMs, zoneId);
   const parts = getZonedWallParts(nowMs, zoneId);
   return {
@@ -708,9 +758,9 @@ export function getZoneRuntimeInfo(zoneId: string, nowMs: number): ZoneRuntimeIn
     isDst: isDstActive(nowMs, zoneId),
     isDaytime: parts.hour >= 6 && parts.hour < 18,
     localHour: parts.hour,
-    liveTime12: formatTimeDisplay(nowMs, zoneId, '12h'),
-    liveTime24: formatTimeDisplay(nowMs, zoneId, '24h'),
-    liveDate: `${formatWeekdayDisplay(nowMs, zoneId)}, ${formatDateDisplay(nowMs, zoneId)}`,
+    liveTime12: formatTimeDisplay(nowMs, zoneId, '12h', locale),
+    liveTime24: formatTimeDisplay(nowMs, zoneId, '24h', locale),
+    liveDate: `${formatWeekdayDisplay(nowMs, zoneId, locale)}, ${formatDateDisplay(nowMs, zoneId, locale)}`,
   };
 }
 
@@ -718,10 +768,12 @@ export function buildWorldClockCard(
   zoneId: string,
   userZone: string,
   format: TimeFormatMode,
-  nowMs: number
+  nowMs: number,
+  locale = 'en-US'
 ): WorldClockCardData {
-  const info = getZoneRuntimeInfo(zoneId, nowMs);
+  const info = getZoneRuntimeInfo(zoneId, nowMs, locale);
   const userOffset = getZoneOffsetMinutes(nowMs, userZone);
+  const diffFromUserMinutes = info.offsetMinutes - userOffset;
   return {
     zoneId,
     city: info.city,
@@ -732,7 +784,8 @@ export function buildWorldClockCard(
     offsetLabel: info.offsetLabel,
     isDst: info.isDst,
     isDaytime: info.isDaytime,
-    diffFromUserLabel: formatMinutesDifference(info.offsetMinutes - userOffset, 'Your zone'),
+    diffFromUserLabel: formatMinutesDifference(diffFromUserMinutes, 'Your zone'),
+    diffFromUserMinutes,
   };
 }
 
@@ -752,8 +805,22 @@ export function isWorkingMinute(
   return current >= start || current < end;
 }
 
-export function formatHourOption(hour: number, format: TimeFormatMode): string {
+export function formatHourOption(hour: number, format: TimeFormatMode, locale = 'en-US'): string {
   const normalized = ((hour % 24) + 24) % 24;
+  if (locale && locale !== 'en-US') {
+    try {
+      const sample = new Date(Date.UTC(2026, 0, 1, normalized, 0, 0));
+      return new Intl.DateTimeFormat(locale, {
+        timeZone: 'UTC',
+        hour: format === '12h' ? 'numeric' : '2-digit',
+        minute: '2-digit',
+        hour12: format === '12h',
+        hourCycle: format === '24h' ? 'h23' : undefined,
+      }).format(sample);
+    } catch {
+      // fallback below
+    }
+  }
   if (format === '24h') {
     return `${String(normalized).padStart(2, '0')}:00`;
   }
@@ -813,12 +880,15 @@ export function computeMeetingPlan(
   dateStr: string,
   baseZone: string,
   participants: MeetingParticipantConfig[],
-  format: TimeFormatMode
+  format: TimeFormatMode,
+  locale = 'en-US'
 ): MeetingPlanResult {
   if (!isValidIanaZone(baseZone)) {
     return {
       valid: false,
       error: `Unknown base time zone "${baseZone}".`,
+      errorKey: 'timezone.errors.unknownBaseZone',
+      errorParams: { zone: baseZone },
       baseZone,
       dateStr,
       slots: [],
@@ -834,6 +904,8 @@ export function computeMeetingPlan(
     return {
       valid: false,
       error: startResolution.error ?? 'Enter a valid meeting date.',
+      errorKey: startResolution.errorKey ?? 'timezone.errors.enterMeetingDate',
+      errorParams: startResolution.errorParams,
       baseZone,
       dateStr,
       slots: [],
@@ -938,20 +1010,21 @@ export function computeMeetingPlan(
       const dayDelta = computeCalendarDayDelta(startParts, baseStartParts);
       const offsetLabel = formatOffsetLabel(getZoneOffsetMinutes(startMs, p.zoneId));
       const abbreviation = getZoneAbbreviation(startMs, p.zoneId);
-      const startStr = formatTimeDisplay(startMs, p.zoneId, format);
-      const endStr = formatTimeDisplay(endMs, p.zoneId, format);
+      const startStr = formatTimeDisplay(startMs, p.zoneId, format, locale);
+      const endStr = formatTimeDisplay(endMs, p.zoneId, format, locale);
       return {
         zoneId: p.zoneId,
         city: formatZoneCity(p.zoneId),
         timeRange: `${startStr} – ${endStr}`,
+        dayDelta,
         dayDeltaLabel: formatDayDeltaLabel(dayDelta),
         offsetLabel,
         abbreviation,
       };
     });
 
-    const baseStartStr = formatTimeDisplay(startMs, baseZone, format);
-    const baseEndStr = formatTimeDisplay(endMs, baseZone, format);
+    const baseStartStr = formatTimeDisplay(startMs, baseZone, format, locale);
+    const baseEndStr = formatTimeDisplay(endMs, baseZone, format, locale);
 
     return {
       id: `window-${idx}`,
@@ -1004,8 +1077,8 @@ export function computeMeetingPlan(
       bestEnd = slots.length - 1;
     }
     if (bestStart !== -1) {
-      const pStart = formatTimeDisplay(slots[bestStart].startMs, baseZone, format);
-      const pEnd = formatTimeDisplay(slots[bestEnd].endMs, baseZone, format);
+      const pStart = formatTimeDisplay(slots[bestStart].startMs, baseZone, format, locale);
+      const pEnd = formatTimeDisplay(slots[bestEnd].endMs, baseZone, format, locale);
       bestPartialWindow = {
         baseTimeRange: `${pStart} – ${pEnd}`,
         availableCount: maxPartialCount,

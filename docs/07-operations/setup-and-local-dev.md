@@ -57,14 +57,14 @@ tags:
   npm start   # ng serve (uses client/proxy.conf.json on port 4200)
   ```
   - [client/proxy.conf.json](../../client/proxy.conf.json) forwards `/api`, `/q/`, and `/s/` to `http://localhost:8080`, and rewrites `/mail-api` to `https://api.mail.tm`.
-  - **Local Subdomains (RFC 6761):** Modern browsers resolve `*.localhost` directly to `127.0.0.1` without `/etc/hosts` edits ([[03-modules/subdomain-routing]]):
+  - **Local Tools Host (RFC 6761):** Modern browsers resolve `tools.localhost` (and legacy `*.localhost`) directly to `127.0.0.1` without `/etc/hosts` edits (add `127.0.0.1 tools.localhost` to `/etc/hosts` only if a tool/browser fails RFC 6761 resolution) ([[03-modules/subdomain-routing]]):
     - Portal: `http://localhost:4200`
     - Tools Hub: `http://tools.localhost:4200`
-    - Any tool: `http://<slug>.localhost:4200` (e.g., `http://clipboard.localhost:4200`, `http://imagecompressor.localhost:4200`)
-    - Same-origin Audio Suite: `http://localhost:4200/audio-trimmer` and `http://localhost:4200/audio-converter`
-    - Query fallback when testing single-host: `http://localhost:4200/?tool=<slug>`
+    - Any tool: `http://tools.localhost:4200/<slug>` (e.g., `http://tools.localhost:4200/clipboard`, `http://tools.localhost:4200/image-compressor`, `http://tools.localhost:4200/color-studio/color-picker`)
+    - Legacy `<slug>.localhost:4200` URLs redirect client-side (`ng serve`) or return HTTP `301` (`Caddyfile` on `:3000`) to `http://tools.localhost:4200/<slug>`
+    - Query fallback when testing single-host: `http://localhost:4200/?tool=<slug>` (on `tools.localhost:4200`)
 - **Step 5 — Optional Caddy Unified Proxy (`Caddyfile`):**
-  - Root [Caddyfile](../../Caddyfile) listens on `:3000`, forwarding `/api/*` to `localhost:8080` and all other traffic to `localhost:4200`:
+  - Root [Caddyfile](../../Caddyfile) listens on `:3000`, serving `tools.localhost:3000`, redirecting all legacy `<tool>.localhost:3000` hosts with `301` to `tools.localhost:3000/<slug>`, returning `404` for unknown `*.localhost:3000` or `/airvault*`, and forwarding `/api/*` to `localhost:8080`:
     ```bash
     caddy run --config Caddyfile
     ```
@@ -79,6 +79,7 @@ tags:
 
 ## 4. What We Have Done
 - `2026-12-09` — Authored `setup-and-local-dev.md` grounded in `Caddyfile`, `client/proxy.conf.json`, `server/acklet/docker-compose.yml`, `.env.example` templates, and `tests/run_e2e.py`.
+- `2026-12-11` — Updated local URLs to `http://tools.localhost:4200/<slug>` and documented Caddy `:3000` `301` redirect behavior and `/etc/hosts` fallback note.
 
 ## 5. What Remains
 - Add a health-check wrapper command confirming all three Docker services + `:8080` + `:4200` are ready before running E2E suites.
@@ -97,3 +98,4 @@ tags:
 | date | change | requirement or reason | files affected | how to revert |
 |---|---|---|---|---|
 | 2026-12-09 | Created `setup-and-local-dev.md` covering Docker, Spring Boot, Angular proxy, Caddy, and E2E | Phase 2/3 docs vault creation | `docs/07-operations/setup-and-local-dev.md` | Archive doc to `08-archive/` |
+| 2026-12-11 | Updated local dev tool URLs to `http://tools.localhost:4200/<slug>` and documented Caddy `:3000` 301s | Path-based tools host migration ([[04-decisions/ADR-009-path-based-tools-host-migration]]) | `docs/07-operations/setup-and-local-dev.md`, `Caddyfile` | Revert commit updating `setup-and-local-dev.md` |

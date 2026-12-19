@@ -2,6 +2,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
+import { resolveToolIconEntry, ToolMappedIconComponent } from '@acklet/icons';
 import { IconComponent } from '../../../shared/components/icon/icon';
 import { SpotlightDirective } from '../../../shared/directives/spotlight.directive';
 import { ToolsService } from '../../../core/services/tools.service';
@@ -10,7 +11,7 @@ import { Tool } from '../../../core/models/tool.model';
 @Component({
   selector: 'app-workspace-favorites',
   standalone: true,
-  imports: [RouterLink, CommonModule, IconComponent, SpotlightDirective],
+  imports: [RouterLink, CommonModule, IconComponent, ToolMappedIconComponent, SpotlightDirective],
   template: `
     <div class="favorites-root page-enter">
       <header class="mb-8">
@@ -20,9 +21,19 @@ import { Tool } from '../../../core/models/tool.model';
 
       <div class="favorites-grid">
         @for (tool of favorites(); track tool.id) {
-          <div class="fav-card card-spotlight" appSpotlight [style.--tool-color]="tool.color">
+          <div
+            class="fav-card card-spotlight"
+            appSpotlight
+            [style.--tool-color]="tool.color"
+            (pointerenter)="hoveredSlug.set(tool.slug)"
+            (pointerleave)="clearHovered(tool.slug)"
+          >
             <div class="fav-icon-wrap" [style.background-color]="tool.color + '15'">
-              <app-icon [name]="tool.icon || 'code'" class="size-5" [style.color]="tool.color" />
+              @if (hasMappedIcon(tool.slug)) {
+                <app-tool-mapped-icon [toolId]="tool.slug" [size]="20" [active]="hoveredSlug() === tool.slug" [style.color]="tool.color" />
+              } @else {
+                <app-icon [name]="tool.icon || 'code'" class="size-5" [style.color]="tool.color" />
+              }
             </div>
             <div class="fav-meta">
               <h3 class="fav-name">{{ tool.name }}</h3>
@@ -83,6 +94,15 @@ export class WorkspaceFavoritesComponent {
   private readonly toolsSvc = inject(ToolsService);
   
   readonly favorites = signal<Tool[]>(this.toolsSvc.tools().slice(0, 4));
+  readonly hoveredSlug = signal<string | null>(null);
+
+  hasMappedIcon(slug: string): boolean {
+    return !!resolveToolIconEntry(slug);
+  }
+
+  clearHovered(slug: string): void {
+    if (this.hoveredSlug() === slug) this.hoveredSlug.set(null);
+  }
 
   unpin(t: Tool): void {
     this.favorites.update(list => list.filter(item => item.id !== t.id));

@@ -19,9 +19,14 @@ export const PHOTO_METADATA_MANIFEST: ToolRegistryItem = {
   badge: 'new',
   featured: true,
   order: 11,
-  subdomain: 'photo-metadata',
   executionMode: 'browser',
   layout: 'fullBleed',
+  capabilities: {
+    accepts: ['image'],
+    produces: ['image', 'text'],
+    tags: ['image', 'exif', 'metadata', 'privacy', 'gps', 'strip', 'inspect'],
+    intent: 'inspect'
+  },
   addedAt: '2026-12-06',
   updatedAt: '2026-12-06',
   accent: 'blue',
