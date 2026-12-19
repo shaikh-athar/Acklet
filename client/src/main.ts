@@ -33,6 +33,7 @@ const isPassportPhotoPath = pathname === '/passport-photo' || pathname === '/pas
 const isPhotoMetadataPath = pathname === '/photo-metadata' || pathname === '/metadata-remover' || pathname === '/exif-remover' || pathname.startsWith('/tools/photo-metadata') || pathname.startsWith('/tools/metadata-remover') || pathname.startsWith('/tools/exif-remover');
 const isAudioTrimmerPath = pathname === '/audio-trimmer' || pathname.startsWith('/audio-trimmer/') || pathname === '/trim-audio' || pathname.startsWith('/trim-audio/') || pathname === '/tools/audio-trimmer' || pathname.startsWith('/tools/audio-trimmer/') || pathname === '/tools/trim-audio' || pathname.startsWith('/tools/trim-audio/');
 const isAudioConverterPath = pathname === '/audio-converter' || pathname.startsWith('/audio-converter/') || pathname === '/tools/audio-converter' || pathname.startsWith('/tools/audio-converter/');
+const isTranslateFilesPath = pathname === '/translate-files' || pathname.startsWith('/translate-files/') || pathname === '/file-translator' || pathname.startsWith('/tools/translate-files');
 const validQueryTools = [
   'clipboard', 'qr', 'qr-generator', 'barcode', 'barcode-generator',
   'datalens', 'data-lens', 'json-formatter', 'urlshortener', 'short',
@@ -44,6 +45,7 @@ const validQueryTools = [
   'passport-photo', 'passport', 'passport-resizer',
   'photo-metadata', 'metadata-remover', 'exif-remover',
   'audio-trimmer', 'audio-converter', 'trim-audio',
+  'translate-files', 'file-translator',
 ];
 const toolSlug = extractToolSlugFromHostname(hostname) || (queryTool && validQueryTools.includes(queryTool) ? queryTool : null);
 
@@ -317,6 +319,23 @@ if (isToolsHubHostname(hostname) || queryTool === 'hub' || queryTool === 'tools'
       });
     })
     .catch((err) => console.error('[Audio Trimmer Suite Bootstrap Error]', err));
+} else if (toolSlug === 'translate-files' || toolSlug === 'file-translator' || isTranslateFilesPath) {
+  // Bootstrap Translate Files tool (apps/tool-translate-files)
+  Promise.all([
+    import('../apps/tool-translate-files/src/app/app.component'),
+    import('../apps/tool-translate-files/src/routes'),
+    import('@angular/router'),
+    import('@angular/common/http')
+  ])
+    .then(([{ AppComponent }, { translateFilesRoutes }, { provideRouter }, { provideHttpClient, withFetch }]) => {
+      return bootstrapApplication(AppComponent, {
+        providers: [
+          provideHttpClient(withFetch()),
+          provideRouter(translateFilesRoutes)
+        ]
+      });
+    })
+    .catch((err) => console.error('[Translate Files Bootstrap Error]', err));
 } else {
   // Bootstrap Acklet Portal (default)
   Promise.all([

@@ -113,7 +113,20 @@
 			<groupId>dev.langchain4j</groupId>
 			<artifactId>langchain4j-google-ai-gemini</artifactId>
 			<version>${langchain4j.version}</version>
-			<optional>true</optional>
+		</dependency>
+
+		<!-- Offline Language Detection (Lingua, Apache 2.0) -->
+		<dependency>
+			<groupId>com.github.pemistahl</groupId>
+			<artifactId>lingua</artifactId>
+			<version>1.2.2</version>
+		</dependency>
+
+		<!-- Unicode BiDi & Arabic/Complex Script Shaping (ICU4J) -->
+		<dependency>
+			<groupId>com.ibm.icu</groupId>
+			<artifactId>icu4j</artifactId>
+			<version>76.1</version>
 		</dependency>
 
 		<!-- JODConverter for Office documents to PDF and multi-format conversion -->

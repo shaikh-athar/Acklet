@@ -3,7 +3,7 @@ title: "Features Map of Content (MOC)"
 type: overview # feature | module | decision | overview | operations | changelog
 status: done # planned | in-progress | done | deprecated
 created: 2026-12-09
-last_updated: 2026-12-09
+last_updated: 2026-12-17
 owner: "vault-architect"
 related:
   - "[[00-index/README]]"
@@ -22,7 +22,7 @@ tags:
 # Features Map of Content (MOC)
 
 ## 1. Basic Information
-- **Summary:** Authoritative index of all **17 feature documentation folders** under `02-features/`, covering all **20 live `TOOL_REGISTRY` IDs** in Acklet.
+- **Summary:** Authoritative index of all **18 feature documentation folders** under `02-features/`, covering all **21 live `TOOL_REGISTRY` IDs** in Acklet.
 - **Purpose:** Replace the outdated `Acklet Vault/Acklet/Tools/README.md` index (which listed only 9 tools including retired AirVault) with a complete map grounded in the live codebase.
 - **Scope:** Every active tool in `client/apps/tool-*` and `client/packages/tool-registry/`. Returned to [[00-index/README]] for platform navigation.
 
@@ -46,6 +46,7 @@ tags:
 | **QR Generator** | `qr` (`qr-generator`) | `qr.acklet.com` | `tool-qr-generator` | `hybrid` | [[02-features/qr-generator/README]], [[02-features/qr-generator/description]], [[02-features/qr-generator/feature]], [[02-features/qr-generator/UI_REFERENCE]], [[02-features/qr-generator/LEGEND]], [[02-features/qr-generator/temporary-qr-codes]] |
 | **Temp Email** | `temp-email` (`temp-mail`, `mail`, `tempmail`) | `temp-email.acklet.com` | `tool-temp-email` | `browser` | [[02-features/temp-email/README]], [[02-features/temp-email/2-Implementation/service-design]] |
 | **Time Zone Converter** | `timezone-converter` (`timezone`, `tz`) | `timezone-converter.acklet.com` | `tool-timezone-converter` | `browser` | [[02-features/timezone-converter/README]] |
+| **Translate Files** | `translate-files` (`file-translator`) | `translate-files.acklet.com` | `tool-translate-files` | `cloud` | [[02-features/translate-files/README]] |
 | **URL Shortener** | `urlshortener` (`short`) | `urlshortener.acklet.com` | `tool-urlshortener` | `hybrid` | [[02-features/url-shortener/README]], [[02-features/url-shortener/dev-notes]], [[02-features/url-shortener/2-Implementation/service-design]] |
 | **Watermark Remover** | `watermark-remover` (`watermark`) | `watermark-remover.acklet.com` | `tool-watermark-remover` | `browser` | [[02-features/watermark-remover/README]] |
 
@@ -57,6 +58,7 @@ tags:
 
 ## 4. What We Have Done
 - `2026-12-09` — Indexed all 17 active feature folders (including previously unvaulted root tools and newly added `timezone-converter`).
+- `2026-12-17` — Added `translate-files` (`tool-translate-files`, `[[02-features/translate-files/README]]`) to the live tool catalog.
 
 ## 5. What Remains
 - Keep sub-file links and registry aliases aligned as new tools or sub-features ship.
@@ -74,4 +76,5 @@ tags:
 
 | date | change | requirement or reason | files affected | how to revert |
 |---|---|---|---|---|
+| 2026-12-17 | Added Translate Files to Features MOC | New `tool-translate-files` feature | `00-index/features-moc.md` | Remove `translate-files` row from table |
 | 2026-12-09 | Created unified Features MOC covering all 20 live tools | Phase 2 vault restructuring | `00-index/features-moc.md` | Restore `08-archive/platform/legacy-tools-readme.md` |

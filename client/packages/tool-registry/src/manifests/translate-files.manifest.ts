@@ -1,0 +1,87 @@
+// packages/tool-registry/src/manifests/translate-files.manifest.ts
+import type { ToolRegistryItem } from '../models';
+import { BLUE_ACCENT } from '../accent-presets';
+
+export const TRANSLATE_FILES_MANIFEST: ToolRegistryItem = {
+  id: 'translate-files',
+  name: 'Translate Files',
+  sidebarLabel: 'Translate Files',
+  breadcrumbLabel: 'Translate Files',
+  slug: 'translate-files',
+  category: 'Converters',
+  categorySlug: 'converters',
+  shortDescription: 'Translate PDF, DOCX, PPTX, Markdown, subtitles, and structured files with layout and glossary preservation.',
+  about: 'Translate Files translates multi-format documents into multiple languages simultaneously while keeping layouts, tables, code blocks, timestamps, and locked glossary terms intact.\n\nIncludes per-segment language detection, RTL & Indic script PDF font embedding, automated QA mismatch checks, side-by-side preview, and automatic file purge after retention.',
+  description: 'Upload documents up to 25 MB (500 pages max), auto-detect source languages per segment, translate with whole-document context into 23 languages, inspect QA warnings side-by-side, and download files or a ZIP archive with automatic deletion.',
+  icon: 'globe',
+  version: '1.0.0',
+  status: 'live',
+  requiresBackend: true,
+  badge: 'new',
+  featured: true,
+  order: 9,
+  subdomain: 'translate-files',
+  executionMode: 'cloud',
+  layout: 'fullBleed',
+  addedAt: '2026-12-17',
+  updatedAt: '2026-12-17',
+  accent: 'blue',
+  accentHue: 217,
+  supports: ['shield-check', 'zap', 'globe'],
+  theme: {
+    accent: BLUE_ACCENT,
+    font: {
+      family: 'Scoutie Sans',
+      fontFamily: "'Scoutie Sans', system-ui, -apple-system, sans-serif",
+      weights: [300, 400, 500, 600, 700],
+      fallback: 'system-ui, -apple-system, sans-serif',
+      source: 'google',
+    },
+    radius: '16px',
+    density: 'default',
+    surfaceStyle: 'solid',
+  },
+  facts: [
+    { label: 'Formats', value: '12 Document Types' },
+    { label: 'Max File Size', value: '25 MB / 500 Pages' },
+    { label: 'Auto-Delete', value: '30 Min TTL' },
+    { label: 'Scripts', value: 'RTL & Indic Ready' },
+  ],
+  highlights: [
+    { label: 'Context Memory', value: 'Whole-Document', tooltip: 'Translates with document-wide context and rolling terminology memory.' },
+    { label: 'Glossary Lock', value: 'CSV & Key-Value', tooltip: 'Enforces exact locked translations for product names and domain terms.' },
+    { label: 'Automated QA', value: 'Parity & OCR', tooltip: 'Flags low-confidence segments, number/placeholder mismatches, and untranslated media.' },
+  ],
+  features: [
+    'Translate PDF (with OCR for scans), DOCX, PPTX, MD, TXT, RTF, ODT, HTML, EPUB, SRT, VTT, and CSV',
+    'In-place DOCX and PPTX translation preserving tables, slide layouts, and optional header/footer protection',
+    'Markdown code-block, URL, file-path, and frontmatter preservation',
+    'RTL (Arabic, Urdu, Persian, Hebrew) and Indic (Hindi, Gujarati, Marathi, Bengali, Tamil, Telugu) support with embedded PDF fonts',
+    'Glossary term locking, tone presets, bilingual output, side-by-side preview, and automated QA report',
+    'Automatic file purge after 30 minutes with zero document content logging',
+  ],
+  howTo: [
+    'Open the upload page and drop one or more supported files.',
+    'Review auto-detected source language, pick target languages, tone, and optional glossary terms.',
+    'Inspect the side-by-side preview and QA warnings, then download individual files or a ZIP archive.',
+  ],
+  faqs: [
+    {
+      id: 'privacy',
+      question: 'Are uploaded files or translations stored permanently?',
+      answer: 'No. Uploaded files, extracted text, and translations are automatically deleted after 30 minutes (or immediately via Delete Now) and are never logged.',
+    },
+    {
+      id: 'pdf-fidelity',
+      question: 'How are PDFs handled?',
+      answer: 'Text and layout blocks are extracted (with OCR for scanned pages), translated with whole-document context, and regenerated as a Unicode-font-embedded PDF. Complex multi-column layouts may reflow.',
+    },
+  ],
+  related: ['file-converter', 'datalens', 'clipboard'],
+  suggestedTools: ['file-converter', 'datalens', 'clipboard'],
+  seo: {
+    title: 'Translate Files — Context-Aware Document Translation | Acklet',
+    description: 'Translate PDF, DOCX, PPTX, Markdown, subtitles, and CSV files with glossary locks, RTL/Indic support, QA checks, and auto-delete privacy.',
+    keywords: ['translate files', 'pdf translator', 'docx translator', 'pptx translator', 'markdown translation'],
+  },
+};

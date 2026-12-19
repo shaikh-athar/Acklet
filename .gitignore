@@ -70,8 +70,14 @@ tmp/
 
 # Python artifacts
 .venv/
+**/.venv/
 venv/
 __pycache__/
+**/__pycache__/
 *.pyc
 *.dist-info/
 site-packages/
+
+# Local ML Models (converted weights)
+models/
+**/models/

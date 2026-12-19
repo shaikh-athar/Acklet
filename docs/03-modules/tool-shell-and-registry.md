@@ -3,7 +3,7 @@ title: "Tool Shell, Tool Registry & Tools Hub"
 type: module
 status: done
 created: 2026-12-09
-last_updated: 2026-12-09
+last_updated: 2026-12-17
 owner: "Acklet Platform Team"
 related:
   - "[[00-index/modules-moc]]"
@@ -43,7 +43,7 @@ tags: [module, tool-shell, tool-registry, tools-hub, surface-isolation, spartan-
     - Renders `<ts-shell [config]="{ showTopbar: false, showSidebar: false, layout: 'fullBleed' }"><hub-home /></ts-shell>` powered by [hub-home.component.ts](../../client/packages/tool-shell/src/hub/hub-home.component.ts) and `HubToolCardComponent`.
   - **Tool Registry (`@acklet/tool-registry`):**
     - [models.ts](../../client/packages/tool-registry/src/models.ts) defines `ToolRegistryItem` (`id`, `slug`, `subdomain`, `status`, `executionMode`, `layout`, `tabs`, `subItems`, `facts`, `highlights`, `faqs`, `seo`, `theme`).
-    - [tools.manifest.ts](../../client/packages/tool-registry/src/tools.manifest.ts) registers **20 live tools** across 17 `client/apps/tool-*` apps (all `status: 'live'`, `layout: 'fullBleed'`), importing 17 manifest files (`audio-converter`, `audio-trimmer`, `barcode`, `clipboard`, `color-studio`, `converter`, `datalens`, `device-studio`, `file-converter`, `image-compressor`, `passport-photo`, `pdf`, `photo-metadata`, `qr`, `temp-email`, `timezone-converter`, `watermark-remover`) plus inline `urlshortener`. Exports `getAllTools()`, `getToolsByCategory()`, `getToolBySlug()`.
+    - [tools.manifest.ts](../../client/packages/tool-registry/src/tools.manifest.ts) registers **21 live tools** across 18 `client/apps/tool-*` apps (all `status: 'live'`, `layout: 'fullBleed'`), importing 18 manifest files (`audio-converter`, `audio-trimmer`, `barcode`, `clipboard`, `color-studio`, `converter`, `datalens`, `device-studio`, `file-converter`, `image-compressor`, `passport-photo`, `pdf`, `photo-metadata`, `qr`, `temp-email`, `timezone-converter`, `translate-files`, `watermark-remover`) plus inline `urlshortener`. Exports `getAllTools()`, `getToolsByCategory()`, `getToolBySlug()`.
   - Built on [[03-modules/design-system]], [[03-modules/responsive-design-system]], and [[03-modules/subdomain-routing]].
 - **Interfaces, APIs & Data Model:**
   - `<ts-shell [tool]="manifest" [config]="shellConfig">` projects tool content and optional below-the-fold `ts-tool-content` documentation (`About`, `How to use`, `FAQ`, `Related`).
@@ -64,7 +64,7 @@ tags: [module, tool-shell, tool-registry, tools-hub, surface-isolation, spartan-
 ## 4. What We Have Done
 - `2026-10-24` — Extracted standalone `tool-shell`, `tool-registry`, and `tools-hub` workspace packages/apps and enforced isolation via `check-shell-isolation.mjs`.
 - `2026-11-13` — Expanded `TOOL_REGISTRY` to 20 live tools across 17 `tool-*` apps with Acklet Blue presets.
-- `2026-12-09` — Created module doc consolidating `tool-shell`, `tool-registry`, `tools-hub`, and surface-isolation architecture from archived `UI-FOUNDATION.md`.
+- `2026-12-17` — Registered `translate-files` (`TRANSLATE_FILES_MANIFEST`, `client/apps/tool-translate-files/`), bringing the catalog to 21 live tools across 18 apps.
 
 ## 5. What Remains
 - Remove or deprecate legacy `client/src/app/core/tool-registry/index.ts` and `client/src/app/layout/tool-shell/` once no portal routes reference them.
@@ -84,4 +84,5 @@ tags: [module, tool-shell, tool-registry, tools-hub, surface-isolation, spartan-
 
 | date | change | requirement or reason | files affected | how to revert |
 |---|---|---|---|---|
+| 2026-12-17 | Added `translate-files` (`tool-translate-files`) to registry & module counts | New Translate Files feature | `docs/03-modules/tool-shell-and-registry.md` | Revert `translate-files` count/list updates |
 | 2026-12-09 | Created module doc for `@acklet/tool-shell`, `@acklet/tool-registry`, `tools-hub`, and `UI-FOUNDATION.md` surface isolation | Phase 2 vault creation & codebase mapping | `docs/03-modules/tool-shell-and-registry.md` | Delete `docs/03-modules/tool-shell-and-registry.md` |

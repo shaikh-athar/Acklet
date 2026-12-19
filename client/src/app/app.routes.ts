@@ -288,6 +288,18 @@ export const routes: Routes = [
     loadChildren: () => import('../../apps/tool-audio-converter/src/routes').then(m => m.AUDIO_CONVERTER_SCREEN_ROUTES),
     title: 'Audio Converter — Acklet'
   },
+  {
+    path: 'translate-files',
+    loadComponent: () => import('../../apps/tool-translate-files/src/app/app.component').then(m => m.AppComponent),
+    loadChildren: () => import('../../apps/tool-translate-files/src/routes').then(m => m.TRANSLATE_FILES_SCREEN_ROUTES),
+    title: 'Translate Files — Acklet'
+  },
+  {
+    path: 'tools/translate-files',
+    loadComponent: () => import('../../apps/tool-translate-files/src/app/app.component').then(m => m.AppComponent),
+    loadChildren: () => import('../../apps/tool-translate-files/src/routes').then(m => m.TRANSLATE_FILES_SCREEN_ROUTES),
+    title: 'Translate Files — Acklet'
+  },
 
   // --- Public Pages under main header/navbar layout ---
   {

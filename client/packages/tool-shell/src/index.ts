@@ -23,6 +23,7 @@ export * from './components/settings/ts-settings-modal.component';
 
 // Icons & Primitives
 export * from './components/tool-suite';
+export * from './components/adaptive-dropdown/adaptive-dropdown.component';
 export * from './components/ui/empty-drop-state/empty-drop-state.component';
 export * from './components/ui/drop-highlight/drop-highlight.component';
 export * from './components/ui/file-dropzone/file-dropzone.component';

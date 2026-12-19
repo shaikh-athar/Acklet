@@ -1,0 +1,4 @@
+Welcome to Acklet Translate Files.
+
+This document verifies plain text paragraph preservation across multiple sentences.
+The invoice total is $1,250.00 due on 2026-12-31.
