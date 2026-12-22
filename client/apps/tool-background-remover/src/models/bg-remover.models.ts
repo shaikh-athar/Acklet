@@ -3,6 +3,38 @@
 export type BgQualityMode = 'fast' | 'precise';
 export type BgType = 'transparent' | 'color' | 'gradient' | 'image';
 export type BgJobStatus = 'QUEUED' | 'PROCESSING' | 'COMPLETED' | 'FAILED';
+export type BgPresetId = 'product' | 'passport' | 'brand' | 'plain' | null;
+export type BgAspectRatio = 'original' | '1:1' | '4:5' | '16:9';
+export type BgPassportSize = '35x45' | '50x70' | 'custom';
+export type BgLogoPlacement = 'bottom-right' | 'bottom-left' | 'top-right' | 'top-left';
+export type BgExecutionSource = 'browser' | 'server';
+
+export interface BgBrandProfile {
+  id: string;
+  name: string;
+  bgType: 'color' | 'gradient';
+  bgValue: string;
+  logoDataUrl: string | null;
+  logoPlacement: BgLogoPlacement;
+  createdAt: number;
+}
+
+export interface BgRenderSettings {
+  preset: BgPresetId;
+  bgType: BgType;
+  bgValue: string;
+  aspectRatio: BgAspectRatio;
+  productSize: 1000 | 2000;
+  productShadow: boolean;
+  productShadowAmount: number;
+  passportSize: BgPassportSize;
+  passportWmm: number;
+  passportHmm: number;
+  passportDpi: 300 | 600;
+  passportTargetKb: number | null;
+  brandProfileId: string | null;
+  brandLogoPlacement: BgLogoPlacement;
+}
 
 export interface BgInputFile {
   id: string;
@@ -25,6 +57,10 @@ export interface BgJobItemResponse {
   foregroundUrl: string | null;
   processingMs: number;
   modelUsed: string | null;
+  needsEdgeReview?: boolean;
+  faceDetected?: boolean;
+  faceCenterX?: number;
+  faceCenterY?: number;
   warning: string | null;
   error: string | null;
 }
@@ -38,6 +74,7 @@ export interface BgJobResponse {
   failedFiles: number;
   mode: string;
   model: string;
+  autoEdge?: boolean;
   edgeCleanup: number;
   defringe: boolean;
   bgType: string;

@@ -98,4 +98,58 @@ class BgRemoverPipelineTest {
         BufferedImage outImg = ImageIO.read(new ByteArrayInputStream(res.resultPng()));
         assertNotNull(outImg);
     }
+
+    @Test
+    void autoEdgeRefinementRunsAndDtoExposesNoNumericQualityScore() throws Exception {
+        BgRemoverPipeline pipeline = createPipeline();
+        byte[] input = createSamplePngBytes(360, 280);
+
+        BgRemoverOptions opts = new BgRemoverOptions(
+                QualityMode.FAST,
+                ModelChoice.U2NET,
+                true,
+                15,
+                true,
+                BgType.TRANSPARENT,
+                ""
+        );
+        BgRemoverPipeline.ProcessedImages res = pipeline.process(input, null, opts);
+        assertEquals(360, res.width());
+        assertEquals(280, res.height());
+
+        for (java.lang.reflect.RecordComponent rc : BgRemoverItemResponse.class.getRecordComponents()) {
+            assertFalse(rc.getName().toLowerCase().contains("score"), "Must not expose numeric score in DTO");
+        }
+    }
+
+    @Test
+    void customMaskReRunBypassesOnnxAndPreservesMaskedArea() throws Exception {
+        BgRemoverPipeline pipeline = createPipeline();
+        byte[] input = createSamplePngBytes(200, 200);
+
+        BufferedImage mask = new BufferedImage(200, 200, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D mg = mask.createGraphics();
+        mg.setColor(new Color(255, 255, 255, 255));
+        mg.fillRect(50, 50, 100, 100);
+        mg.dispose();
+        ByteArrayOutputStream maskOut = new ByteArrayOutputStream();
+        ImageIO.write(mask, "png", maskOut);
+
+        BgRemoverOptions opts = new BgRemoverOptions(
+                QualityMode.FAST,
+                ModelChoice.AUTO,
+                false,
+                0,
+                false,
+                BgType.TRANSPARENT,
+                ""
+        );
+        BgRemoverPipeline.ProcessedImages res = pipeline.process(input, null, maskOut.toByteArray(), opts);
+        assertEquals("manual-mask", res.modelUsed());
+        BufferedImage fg = ImageIO.read(new ByteArrayInputStream(res.foregroundPng()));
+        assertNotNull(fg);
+        // Inside manual mask must be opaque; outside must be transparent
+        assertTrue(((fg.getRGB(100, 100) >> 24) & 0xFF) > 200);
+        assertEquals(0, (fg.getRGB(10, 10) >> 24) & 0xFF);
+    }
 }

@@ -80,15 +80,41 @@ import { TranslocoPipe } from '@jsverse/transloco';
                   <span>{{ 'common.actions.back' | transloco }}</span>
                 </button>
                 <div class="wm-stage-title-wrap">
-                  @if (state.isBatch()) {
-                    <h1 class="wm-stage-title" tabindex="-1">
-                      <span class="sr-only">{{ 'watermark-remover.wmRemoverInput.watermarkRemoverUpload' | transloco }} </span>{{ 'watermark-remover.wmRemoverInput.batchImagesCount' | transloco : { count: state.files().length } }}
-                    </h1>
-                    <span class="wm-stage-meta">{{ (state.mode() === 'semi-transparent' && state.canUseBatchClean() ? 'watermark-remover.wmRemoverInput.batchSharedMarkHint' : 'watermark-remover.wmRemoverInput.batchPerImageHint') | transloco }}</span>
+                  @if (isRenamingTitle()) {
+                    <div class="wm-rename-editor">
+                      <input
+                        #titleRenameInput
+                        type="text"
+                        class="wm-rename-input"
+                        maxlength="80"
+                        translate="no"
+                        [value]="baseFilename(primary.file.name)"
+                        [attr.aria-label]="'watermark-remover.wmRemoverOutput.renameFileAria' | transloco"
+                        (keydown.enter)="$any($event.target).blur()"
+                        (keydown.escape)="cancelRename($any($event.target), primary.file.name)"
+                        (blur)="commitRename(primary.id, $any($event.target).value, primary.file.name)"
+                      />
+                      <span class="wm-rename-ext font-mono">.{{ primary.extension || 'png' }}</span>
+                    </div>
                   } @else {
-                    <h1 class="wm-stage-title" tabindex="-1" [title]="primary.file.name">
-                      <span class="sr-only">{{ 'watermark-remover.wmRemoverInput.watermarkRemoverUpload' | transloco }} </span><span translate="no">{{ primary.file.name }}</span>
+                    <h1 class="wm-stage-title" tabindex="-1">
+                      <span class="sr-only">{{ 'watermark-remover.wmRemoverInput.watermarkRemoverUpload' | transloco }} </span>
+                      <button
+                        type="button"
+                        class="wm-rename-trigger"
+                        [disabled]="state.isProcessing()"
+                        [attr.title]="'common.actions.rename' | transloco"
+                        [attr.aria-label]="'watermark-remover.wmRemoverOutput.renameFileAria' | transloco"
+                        (click)="startRename()"
+                      >
+                        <span class="wm-rename-text" translate="no">{{ primary.file.name }}</span>
+                        <ts-icon name="pencil" [size]="12" class="wm-rename-icon" />
+                      </button>
                     </h1>
+                  }
+                  @if (state.isBatch()) {
+                    <span class="wm-stage-meta">{{ 'watermark-remover.wmRemoverInput.batchImagesCount' | transloco : { count: state.files().length } }} · {{ formatSize(primary.sizeBytes) }}</span>
+                  } @else {
                     <span class="wm-stage-meta font-mono">{{ formatSize(primary.sizeBytes) }}</span>
                   }
                 </div>
@@ -449,11 +475,11 @@ import { TranslocoPipe } from '@jsverse/transloco';
 
         <!-- Simple Per-User Saved Watermarks Library Dialog -->
         @if (libraryOpen()) {
-          <div class="wm-lib-backdrop" (click)="libraryOpen.set(false)">
-            <div class="wm-lib-dialog" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+          <div class="wm-lib-backdrop" [class.is-closing]="libraryClosing()" (click)="closeLibrary()">
+            <div class="wm-lib-dialog" [class.is-closing]="libraryClosing()" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
               <header class="wm-lib-header">
                 <h2>{{ 'watermark-remover.library.title' | transloco }}</h2>
-                <button type="button" class="wm-match-dismiss-btn" (click)="libraryOpen.set(false)">
+                <button type="button" class="wm-match-dismiss-btn" (click)="closeLibrary()">
                   <ts-icon name="x" [size]="15" />
                 </button>
               </header>
@@ -515,6 +541,11 @@ import { TranslocoPipe } from '@jsverse/transloco';
       flex-direction: column;
       gap: 12px;
       overflow: hidden;
+      animation: wmInputEnter 220ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes wmInputEnter {
+      from { opacity: 0; transform: translateY(8px) scale(0.99); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
     }
     .wm-workspace-grid {
       flex: 1 1 0%;
@@ -553,18 +584,67 @@ import { TranslocoPipe } from '@jsverse/transloco';
       min-width: 0;
       flex-wrap: wrap;
     }
-    .wm-stage-title-wrap { min-width: 0; display: flex; flex-direction: column; }
+    .wm-stage-title-wrap { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
     .wm-stage-title {
       margin: 0;
       font-size: 14px;
       font-weight: 700;
       color: var(--text);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      max-width: 240px;
+      outline: none;
+      display: flex;
+      align-items: center;
+      min-width: 0;
+    }
+    .wm-rename-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      max-width: 260px;
+      padding: 3px 7px;
+      margin: -3px -7px;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 140ms ease, border-color 140ms ease;
+    }
+    .wm-rename-trigger:hover:not(:disabled), .wm-rename-trigger:focus-visible:not(:disabled) {
+      background: color-mix(in srgb, var(--accent) 8%, transparent);
+      border-color: color-mix(in srgb, var(--accent) 30%, transparent);
       outline: none;
     }
+    .wm-rename-trigger:disabled { cursor: default; }
+    .wm-rename-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .wm-rename-icon { color: var(--text-2); flex-shrink: 0; transition: color 140ms ease; }
+    .wm-rename-trigger:hover:not(:disabled) .wm-rename-icon, .wm-rename-trigger:focus-visible:not(:disabled) .wm-rename-icon { color: var(--accent); }
+    .wm-rename-editor {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      max-width: 260px;
+      height: 28px;
+      padding: 0 7px;
+      border-radius: 8px;
+      border: 1px solid var(--accent);
+      background: var(--ts-surface-raised, var(--bg-card));
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 18%, transparent);
+    }
+    .wm-rename-input {
+      border: none;
+      outline: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 13.5px;
+      font-weight: 700;
+      width: 145px;
+      min-width: 60px;
+      max-width: 195px;
+      padding: 0;
+    }
+    .wm-rename-ext { font-size: 11.5px; color: var(--text-2); flex-shrink: 0; }
     .wm-stage-meta { font-size: 11.5px; color: var(--text-2); }
     .wm-btn-ghost { border-radius: 10px !important; font-weight: 600 !important; display: inline-flex; align-items: center; gap: 5px; }
     .wm-badge-count {
@@ -840,7 +920,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
       align-items: center;
     }
     .wm-options-panel { justify-content: space-between; gap: 14px; }
-    .wm-options-body { flex: 1 1 0%; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+    .wm-options-body { flex: 1 1 0%; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; margin-right: -16px; padding-right: 16px; scrollbar-width: thin; scrollbar-gutter: stable; }
     .wm-option-block { display: flex; flex-direction: column; gap: 8px; }
     .wm-section-label { font-size: 12px; font-weight: 700; color: var(--text); }
     .wm-segmented { display: grid; grid-template-columns: 1fr; gap: 8px; }
@@ -950,11 +1030,16 @@ import { TranslocoPipe } from '@jsverse/transloco';
       justify-content: center;
       z-index: 2000;
       padding: 16px;
+      animation: wmBackdropIn 200ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .wm-lib-backdrop.is-closing {
+      animation: wmBackdropOut 190ms ease-in forwards;
+      pointer-events: none;
     }
     .wm-lib-dialog {
       width: min(440px, 100%);
       max-height: 75vh;
-      overflow-y: auto;
+      overflow: hidden;
       background: var(--ts-surface-raised, var(--bg-card));
       border: 1px solid var(--border);
       border-radius: 16px;
@@ -963,11 +1048,41 @@ import { TranslocoPipe } from '@jsverse/transloco';
       flex-direction: column;
       gap: 12px;
       box-shadow: 0 18px 42px rgba(0, 0, 0, 0.28);
+      animation: wmDialogIn 240ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
-    .wm-lib-header { display: flex; align-items: center; justify-content: space-between; }
+    .wm-lib-dialog.is-closing {
+      animation: wmDialogOut 190ms cubic-bezier(0.4, 0, 1, 1) forwards;
+    }
+    @keyframes wmBackdropIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes wmBackdropOut { from { opacity: 1; } to { opacity: 0; } }
+    @keyframes wmDialogIn {
+      from { opacity: 0; transform: translateY(14px) scale(0.955); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes wmDialogOut {
+      from { opacity: 1; transform: translateY(0) scale(1); }
+      to { opacity: 0; transform: translateY(10px) scale(0.96); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .wm-input-layout, .wm-lib-backdrop, .wm-lib-backdrop.is-closing, .wm-lib-dialog, .wm-lib-dialog.is-closing {
+        animation: none !important;
+      }
+    }
+    .wm-lib-header { display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
     .wm-lib-header h2 { margin: 0; font-size: 15px; font-weight: 700; color: var(--text); }
     .wm-lib-empty { margin: 0; font-size: 13px; color: var(--text-2); padding: 12px 0; text-align: center; }
-    .wm-lib-list { display: flex; flex-direction: column; gap: 8px; }
+    .wm-lib-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      margin-right: -16px;
+      padding-right: 16px;
+      scrollbar-width: thin;
+      scrollbar-gutter: stable;
+    }
     .wm-lib-row {
       display: flex;
       align-items: center;
@@ -1030,6 +1145,11 @@ export class WmRemoverInputComponent implements OnInit {
   readonly noWatermarkFound = signal<boolean>(false);
 
   readonly libraryOpen = signal<boolean>(false);
+  readonly libraryClosing = signal<boolean>(false);
+  readonly titleRenameInput = viewChild<ElementRef<HTMLInputElement>>('titleRenameInput');
+  readonly isRenamingTitle = signal<boolean>(false);
+  private renameCanceled = false;
+  private libraryCloseTimer: ReturnType<typeof setTimeout> | null = null;
   readonly savedMarks = computed(() => this.library?.marks() ?? []);
   readonly matchedMark = signal<WmSavedMarkMatch | null>(null);
 
@@ -1256,8 +1376,24 @@ export class WmRemoverInputComponent implements OnInit {
   }
 
   openLibrary(): void {
+    if (this.libraryCloseTimer !== null) {
+      clearTimeout(this.libraryCloseTimer);
+      this.libraryCloseTimer = null;
+    }
+    this.libraryClosing.set(false);
     this.libraryOpen.set(true);
     void this.library?.loadMarks(false);
+  }
+
+  closeLibrary(): void {
+    if (!this.libraryOpen() || this.libraryClosing()) return;
+    this.libraryClosing.set(true);
+    if (this.libraryCloseTimer !== null) clearTimeout(this.libraryCloseTimer);
+    this.libraryCloseTimer = setTimeout(() => {
+      this.libraryOpen.set(false);
+      this.libraryClosing.set(false);
+      this.libraryCloseTimer = null;
+    }, 190);
   }
 
   renameSavedMark(id: string, name: string): void {
@@ -1266,6 +1402,35 @@ export class WmRemoverInputComponent implements OnInit {
 
   deleteSavedMark(id: string): void {
     void this.library?.deleteMark(id);
+  }
+
+  baseFilename(full: string): string {
+    return full.replace(/\.[^.]+$/, '');
+  }
+
+  startRename(): void {
+    this.renameCanceled = false;
+    this.isRenamingTitle.set(true);
+    setTimeout(() => {
+      const el = this.titleRenameInput()?.nativeElement;
+      if (el) { el.focus(); el.select(); }
+    }, 0);
+  }
+
+  cancelRename(input: HTMLInputElement, current: string): void {
+    this.renameCanceled = true;
+    input.value = this.baseFilename(current);
+    this.isRenamingTitle.set(false);
+  }
+
+  commitRename(id: string, nextRaw: string, current: string): void {
+    const canceled = this.renameCanceled;
+    this.renameCanceled = false;
+    this.isRenamingTitle.set(false);
+    if (canceled) return;
+    const cleaned = nextRaw.replace(/[\\/:*?"<>|]/g, '').replace(/\.[^.]+$/, '').trim();
+    if (!cleaned || cleaned === this.baseFilename(current)) return;
+    this.state.renameInputFile(id, cleaned);
   }
 
   async detectAndPaint(): Promise<void> {

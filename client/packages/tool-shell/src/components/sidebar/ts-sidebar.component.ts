@@ -38,10 +38,13 @@ import { TranslocoPipe } from '@jsverse/transloco';
   template: `
     <!-- Desktop Left Sidebar (Floating / Pinned Card) -->
     <aside
+      #sidebarCard
       class="ts-sidebar-card hide-mobile"
       [class.is-pinned]="sidebarState.isPinned()"
       [class.is-peek]="sidebarState.isPeek()"
       [class.is-hidden]="sidebarState.isHidden()"
+      [class.is-solid]="isSolidSurface()"
+      [attr.data-surface-mode]="isSolidSurface() ? 'solid' : 'glass'"
       [attr.aria-hidden]="sidebarState.isHidden()"
       [inert]="sidebarState.isHidden()"
       [style.width.px]="sidebarWidth()"
@@ -363,6 +366,31 @@ import { TranslocoPipe } from '@jsverse/transloco';
       opacity: 1;
       pointer-events: auto;
       box-shadow: var(--ts-edge), var(--ts-shadow);
+    }
+
+    /* Smart Solid Accent-Tinted Surface: activates automatically when peek floats over images, canvases, or low-contrast content */
+    .ts-sidebar-card.is-solid {
+      background: color-mix(in srgb, var(--tool-accent, var(--accent, #2563EB)) 6%, var(--ts-glass, #F0F3FF));
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+      border: 1px solid color-mix(in srgb, var(--tool-accent, var(--accent, #2563EB)) 20%, transparent);
+      box-shadow: 0 22px 52px -12px color-mix(in srgb, var(--tool-accent, var(--accent, #2563EB)) 22%, rgba(15, 23, 42, 0.32)),
+                  var(--ts-edge);
+    }
+
+    :host-context([data-theme="dark"]) .ts-sidebar-card.is-solid {
+      background: color-mix(in srgb, var(--tool-accent, var(--accent, #3B82F6)) 12%, #0F172A);
+      border-color: color-mix(in srgb, var(--tool-accent, var(--accent, #3B82F6)) 28%, rgba(255, 255, 255, 0.1));
+      box-shadow: 0 24px 56px -12px rgba(0, 0, 0, 0.65),
+                  var(--ts-edge);
+    }
+
+    .ts-sidebar-card.is-solid .ts-action-row {
+      color: var(--text, #0F172A);
+    }
+
+    :host-context([data-theme="dark"]) .ts-sidebar-card.is-solid .ts-action-row {
+      color: var(--text, #F1F5F9);
     }
 
     :host(.is-peek) .ts-sidebar-top-actions {
@@ -985,9 +1013,21 @@ export class TsSidebarComponent implements OnDestroy {
   readonly sidebarService = inject(ToolSidebarService);
   readonly settingsService = inject(ToolSettingsService);
   readonly i18n = inject(ToolI18nService);
+  private readonly hostRef = inject(ElementRef<HTMLElement>);
   readonly sidebarWidth = computed(() => this.sidebarService.width());
   readonly portalUrl = getPortalUrl();
   readonly hubUrl = getToolsHubUrl();
+
+  /** Automatically switches peek sidebar from translucent glass to solid accent-tinted surface when over busy/low-contrast content. */
+  readonly isSolidSurface = signal<boolean>(false);
+
+  private backdropRafId: number | null = null;
+  private themeObserver: MutationObserver | null = null;
+  private readonly onViewportChange = (): void => {
+    if (this.sidebarState.isPeek()) {
+      this.scheduleBackdropCheck();
+    }
+  };
 
   toggleSettings(): void {
     this.settingsService.toggle();
@@ -1187,6 +1227,17 @@ export class TsSidebarComponent implements OnDestroy {
     });
 
     effect(() => {
+      const peek = this.sidebarState.isPeek();
+      if (peek) {
+        this.attachBackdropListeners();
+        this.scheduleBackdropCheck();
+      } else {
+        this.detachBackdropListeners();
+        this.isSolidSurface.set(false);
+      }
+    });
+
+    effect(() => {
       const open = this.sidebarService.isMobileDrawerOpen();
       this.sidebarState.setMobileOpen(open);
       if (typeof document !== 'undefined') {
@@ -1208,9 +1259,143 @@ export class TsSidebarComponent implements OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.detachBackdropListeners();
     if (typeof document !== 'undefined') {
       document.body.style.overflow = '';
     }
+  }
+
+  private attachBackdropListeners(): void {
+    if (typeof window === 'undefined' || typeof document === 'undefined') return;
+    window.addEventListener('resize', this.onViewportChange, { passive: true });
+    document.addEventListener('scroll', this.onViewportChange, { passive: true, capture: true });
+    if (!this.themeObserver && typeof MutationObserver !== 'undefined') {
+      this.themeObserver = new MutationObserver(() => this.scheduleBackdropCheck());
+      this.themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    }
+  }
+
+  private detachBackdropListeners(): void {
+    if (this.backdropRafId !== null && typeof cancelAnimationFrame === 'function') {
+      cancelAnimationFrame(this.backdropRafId);
+      this.backdropRafId = null;
+    }
+    if (typeof window !== 'undefined') {
+      window.removeEventListener('resize', this.onViewportChange);
+    }
+    if (typeof document !== 'undefined') {
+      document.removeEventListener('scroll', this.onViewportChange, { capture: true } as EventListenerOptions);
+    }
+    if (this.themeObserver) {
+      this.themeObserver.disconnect();
+      this.themeObserver = null;
+    }
+  }
+
+  private scheduleBackdropCheck(): void {
+    if (typeof window === 'undefined' || typeof document === 'undefined') return;
+    if (this.backdropRafId !== null) return;
+    const run = () => {
+      this.backdropRafId = null;
+      this.isSolidSurface.set(this.detectBusyOrLowContrastBackdrop());
+    };
+    if (typeof requestAnimationFrame === 'function') {
+      this.backdropRafId = requestAnimationFrame(run);
+    } else {
+      run();
+    }
+  }
+
+  detectBusyOrLowContrastBackdrop(): boolean {
+    if (typeof document === 'undefined' || typeof window === 'undefined') return false;
+    if (typeof document.elementsFromPoint !== 'function') return false;
+
+    const host = this.hostRef.nativeElement;
+    const card = host.querySelector('.ts-sidebar-card') as HTMLElement | null;
+    if (!card) return false;
+
+    const rect = card.getBoundingClientRect();
+    if (rect.width < 20 || rect.height < 20) return false;
+
+    // Sample while sidebar is positioned in peek layout (even if slightly animating in, use final target edge)
+    const sampleLeft = Math.max(4, Math.min(window.innerWidth - 20, rect.left >= 0 ? rect.left + 8 : 8));
+    const sampleRight = Math.max(sampleLeft + 16, Math.min(window.innerWidth - 8, (rect.left >= 0 ? rect.right : rect.width) - 8));
+    const sampleTop = Math.max(4, rect.top + 16);
+    const sampleBottom = Math.max(sampleTop + 16, Math.min(window.innerHeight - 4, rect.bottom - 16));
+
+    const cols = 3;
+    const rows = 5;
+    const luminances: number[] = [];
+    const isDark =
+      document.documentElement.getAttribute('data-theme') === 'dark' ||
+      document.body?.getAttribute('data-theme') === 'dark';
+
+    for (let r = 0; r < rows; r++) {
+      const y = sampleTop + ((sampleBottom - sampleTop) * (r + 0.5)) / rows;
+      for (let c = 0; c < cols; c++) {
+        const x = sampleLeft + ((sampleRight - sampleLeft) * (c + 0.5)) / cols;
+        const stack = document.elementsFromPoint(x, y);
+        const lum = this.evaluatePointBackdrop(stack, host, isDark);
+        if (lum === 'busy') {
+          return true;
+        }
+        if (typeof lum === 'number') {
+          luminances.push(lum);
+        }
+      }
+    }
+
+    if (luminances.length >= 2) {
+      let minL = 1;
+      let maxL = 0;
+      for (const l of luminances) {
+        if (l < minL) minL = l;
+        if (l > maxL) maxL = l;
+      }
+      if (maxL - minL > 0.25) return true;
+      const avg = luminances.reduce((a, b) => a + b, 0) / luminances.length;
+      if (!isDark && avg < 0.72) return true;
+      if (isDark && avg > 0.32) return true;
+    }
+
+    return false;
+  }
+
+  private evaluatePointBackdrop(stack: Element[], sidebarHost: HTMLElement, isDark: boolean): number | 'busy' | null {
+    for (const el of stack) {
+      if (sidebarHost.contains(el) || el === sidebarHost) continue;
+      if (!(el instanceof HTMLElement || el instanceof SVGElement)) continue;
+
+      const tag = el.tagName.toLowerCase();
+      if (tag === 'img' || tag === 'canvas' || tag === 'video' || tag === 'iframe' || tag === 'picture') {
+        const r = el.getBoundingClientRect();
+        if (r.width >= 64 && r.height >= 64) {
+          return 'busy';
+        }
+        continue;
+      }
+      if (tag === 'svg') {
+        const r = el.getBoundingClientRect();
+        if (r.width >= 100 && r.height >= 100) {
+          return 'busy';
+        }
+        continue;
+      }
+
+      if (!(el instanceof HTMLElement)) continue;
+      const cs = window.getComputedStyle(el);
+      if (cs.backgroundImage && cs.backgroundImage.includes('url(')) {
+        return 'busy';
+      }
+      const parsed = parseRgba(cs.backgroundColor);
+      if (parsed && parsed.a >= 0.35) {
+        const lum = relativeLuminance(parsed.r, parsed.g, parsed.b);
+        if (!isDark && lum < 0.72) return 'busy';
+        if (isDark && lum > 0.32) return 'busy';
+        return lum;
+      }
+    }
+    return null;
   }
 
   private loadFavoriteState(): void {
@@ -1345,4 +1530,24 @@ export class TsSidebarComponent implements OnDestroy {
       this.sidebarService.closeMobileDrawer();
     }
   }
+}
+
+export function parseRgba(color: string): { r: number; g: number; b: number; a: number } | null {
+  if (!color || color === 'transparent') return null;
+  const match = color.match(/rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)(?:\s*,\s*([\d.]+))?\s*\)/i);
+  if (!match) return null;
+  return {
+    r: Number(match[1]),
+    g: Number(match[2]),
+    b: Number(match[3]),
+    a: match[4] !== undefined ? Number(match[4]) : 1,
+  };
+}
+
+export function relativeLuminance(r: number, g: number, b: number): number {
+  const toLinear = (c: number) => {
+    const s = c / 255;
+    return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+  };
+  return 0.2126 * toLinear(r) + 0.7152 * toLinear(g) + 0.0722 * toLinear(b);
 }

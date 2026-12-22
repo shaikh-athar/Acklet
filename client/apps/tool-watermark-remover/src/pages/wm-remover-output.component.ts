@@ -1,5 +1,5 @@
 // apps/tool-watermark-remover/src/pages/wm-remover-output.component.ts
-import { Component, ChangeDetectionStrategy, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, ChangeDetectionStrategy, ElementRef, OnDestroy, OnInit, computed, inject, signal, viewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import {
@@ -25,15 +25,45 @@ const CLEAN_AGAIN_TOOLTIP_MS = 10_000;
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (state.localSession(); as sess) {
-      <div class="wm-output-layout">
+      <div class="wm-output-layout" [class.is-leaving-to-touchup]="isPreparingNextPass()">
         <div class="wm-output-grid">
           <section class="wm-panel wm-compare-panel" [attr.aria-label]="'watermark-remover.wmRemoverOutput.beforeAndAfterInspectionAria' | transloco">
             <header class="wm-stage-header">
               <div class="wm-header-left">
                 <div class="wm-title-col">
-                  <h1 class="wm-title" tabindex="-1">
-                    <span class="sr-only">{{ 'watermark-remover.wmRemoverOutput.watermarkRemoverOutput' | transloco }} </span>{{ 'watermark-remover.wmRemoverOutput.watermarkCleaned' | transloco }}
-                  </h1>
+                  @if (selectedItem(); as curTitleItem) {
+                    @if (isRenamingTitle()) {
+                      <div class="wm-rename-editor">
+                        <input
+                          #titleRenameInput
+                          type="text"
+                          class="wm-rename-input"
+                          maxlength="80"
+                          translate="no"
+                          [value]="baseFilename(curTitleItem.originalFilename)"
+                          [attr.aria-label]="'watermark-remover.wmRemoverOutput.renameFileAria' | transloco"
+                          (keydown.enter)="$any($event.target).blur()"
+                          (keydown.escape)="cancelRename($any($event.target), curTitleItem.originalFilename)"
+                          (blur)="commitRename(curTitleItem.fileId, $any($event.target).value, curTitleItem.originalFilename)"
+                        />
+                        <span class="wm-rename-ext font-mono">.{{ curTitleItem.outputFormat || 'png' }}</span>
+                      </div>
+                    } @else {
+                      <h1 class="wm-title" tabindex="-1">
+                        <span class="sr-only">{{ 'watermark-remover.wmRemoverOutput.watermarkRemoverOutput' | transloco }} </span>
+                        <button
+                          type="button"
+                          class="wm-rename-trigger"
+                          [attr.title]="'common.actions.rename' | transloco"
+                          [attr.aria-label]="'watermark-remover.wmRemoverOutput.renameFileAria' | transloco"
+                          (click)="startRename()"
+                        >
+                          <span class="wm-rename-text" translate="no">{{ displayFilename(curTitleItem.originalFilename, curTitleItem.outputFormat) }}</span>
+                          <ts-icon name="pencil" [size]="13" class="wm-rename-icon" />
+                        </button>
+                      </h1>
+                    }
+                  }
                 </div>
               </div>
 
@@ -353,6 +383,20 @@ const CLEAN_AGAIN_TOOLTIP_MS = 10_000;
       flex-direction: column;
       gap: 12px;
       overflow: hidden;
+      animation: wmStageIn 220ms cubic-bezier(0.22, 1, 0.36, 1);
+      transition: opacity 180ms ease, transform 180ms ease;
+    }
+    .wm-output-layout.is-leaving-to-touchup {
+      opacity: 0;
+      transform: scale(0.985) translateY(6px);
+      pointer-events: none;
+    }
+    @keyframes wmStageIn {
+      from { opacity: 0; transform: translateY(8px) scale(0.99); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .wm-output-layout, .wm-output-layout.is-leaving-to-touchup { animation: none !important; transition: none !important; }
     }
     .wm-output-grid {
       flex: 1 1 0%;
@@ -441,13 +485,66 @@ const CLEAN_AGAIN_TOOLTIP_MS = 10_000;
       from { opacity: 0; transform: translateX(-50%) translateY(-4px); }
       to { opacity: 1; transform: translateX(-50%) translateY(0); }
     }
+    .wm-title-col { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
     .wm-title {
       margin: 0;
       font-size: 15px;
       font-weight: 700;
       color: var(--text);
       outline: none;
+      display: flex;
+      align-items: center;
+      min-width: 0;
     }
+    .wm-rename-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      max-width: 280px;
+      padding: 4px 8px;
+      margin: -4px -8px;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 140ms ease, border-color 140ms ease;
+    }
+    .wm-rename-trigger:hover, .wm-rename-trigger:focus-visible {
+      background: color-mix(in srgb, var(--accent) 8%, transparent);
+      border-color: color-mix(in srgb, var(--accent) 30%, transparent);
+      outline: none;
+    }
+    .wm-rename-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .wm-rename-icon { color: var(--text-2); flex-shrink: 0; transition: color 140ms ease; }
+    .wm-rename-trigger:hover .wm-rename-icon, .wm-rename-trigger:focus-visible .wm-rename-icon { color: var(--accent); }
+    .wm-rename-editor {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      max-width: 280px;
+      height: 30px;
+      padding: 0 8px;
+      border-radius: 8px;
+      border: 1px solid var(--accent);
+      background: var(--ts-surface-raised, var(--bg-card));
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 18%, transparent);
+    }
+    .wm-rename-input {
+      border: none;
+      outline: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 700;
+      width: 155px;
+      min-width: 60px;
+      max-width: 205px;
+      padding: 0;
+    }
+    .wm-rename-ext { font-size: 12px; color: var(--text-2); flex-shrink: 0; }
     .sr-only {
       position: absolute;
       width: 1px;
@@ -825,6 +922,10 @@ export class WmRemoverOutputComponent implements OnInit, OnDestroy {
   readonly sliderPct = signal<number>(50);
   readonly zoomFactor = signal<number>(2);
   readonly zoomLevels = [1, 2, 4, 6, 8];
+  readonly titleRenameInput = viewChild<ElementRef<HTMLInputElement>>('titleRenameInput');
+  readonly isRenamingTitle = signal<boolean>(false);
+  private renameCanceled = false;
+
   readonly isPreparingNextPass = signal<boolean>(false);
 
   // Show Remove Another tooltip by default for 10s, then on hover/focus
@@ -912,6 +1013,39 @@ export class WmRemoverOutputComponent implements OnInit, OnDestroy {
     return `${base}-cleaned.${fmt}`;
   }
 
+  baseFilename(full: string): string {
+    return full.replace(/\.[^.]+$/, '');
+  }
+
+  displayFilename(full: string, fmt?: string | null): string {
+    return `${this.baseFilename(full)}.${fmt || 'png'}`;
+  }
+
+  startRename(): void {
+    this.renameCanceled = false;
+    this.isRenamingTitle.set(true);
+    setTimeout(() => {
+      const el = this.titleRenameInput()?.nativeElement;
+      if (el) { el.focus(); el.select(); }
+    }, 0);
+  }
+
+  cancelRename(input: HTMLInputElement, current: string): void {
+    this.renameCanceled = true;
+    input.value = this.baseFilename(current);
+    this.isRenamingTitle.set(false);
+  }
+
+  commitRename(fileId: string, nextRaw: string, current: string): void {
+    const canceled = this.renameCanceled;
+    this.renameCanceled = false;
+    this.isRenamingTitle.set(false);
+    if (canceled) return;
+    const cleaned = nextRaw.replace(/[\\/:*?"<>|]/g, '').replace(/\.[^.]+$/, '').trim();
+    if (!cleaned || cleaned === this.baseFilename(current)) return;
+    void this.state.renameResultItem(fileId, cleaned);
+  }
+
   onDownloadClick(): void {
     this.feedbackCtx?.triggerSuccessEvent('watermark_download_success');
   }
@@ -973,6 +1107,7 @@ export class WmRemoverOutputComponent implements OnInit, OnDestroy {
     if (this.isPreparingNextPass()) return;
     this.isPreparingNextPass.set(true);
     try {
+      await new Promise((r) => setTimeout(r, 170));
       await this.state.continueCleaningFromResult(this.router);
     } finally {
       this.isPreparingNextPass.set(false);

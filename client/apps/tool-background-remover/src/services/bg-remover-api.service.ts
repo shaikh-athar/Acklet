@@ -12,23 +12,46 @@ export class BgRemoverApiService {
   submitJob(params: {
     files: File[];
     mode: BgQualityMode;
+    autoEdge: boolean;
     edgeCleanup: number;
     defringe: boolean;
     bgType: BgType;
     bgValue: string;
     bgImage: File | null;
+    maskBlob?: Blob | null;
+    perImageMasks?: (Blob | null)[];
+    perImageOptions?: {
+      mode: BgQualityMode;
+      autoEdge: boolean;
+      edgeCleanup: number;
+      defringe: boolean;
+      bgType: BgType;
+      bgValue: string;
+    }[];
   }): Promise<BgJobResponse> {
     const form = new FormData();
     for (const file of params.files) {
       form.append('images', file, file.name);
     }
     form.append('mode', params.mode);
+    form.append('autoEdge', String(params.autoEdge));
     form.append('edgeCleanup', String(params.edgeCleanup));
     form.append('defringe', String(params.defringe));
     form.append('bgType', params.bgType);
     form.append('bgValue', params.bgValue || '');
     if (params.bgType === 'image' && params.bgImage) {
       form.append('bgImage', params.bgImage, params.bgImage.name);
+    }
+    if (params.maskBlob) {
+      form.append('mask', params.maskBlob, 'mask.png');
+    }
+    if (params.perImageMasks) {
+      params.perImageMasks.forEach((b, i) => {
+        if (b) form.append(`mask_${i}`, b, `mask_${i}.png`);
+      });
+    }
+    if (params.perImageOptions) {
+      form.append('itemOptions', JSON.stringify(params.perImageOptions));
     }
     return lastValueFrom(this.http.post<BgJobResponse>(`${this.baseUrl}/jobs`, form));
   }

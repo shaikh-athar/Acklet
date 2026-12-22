@@ -62,6 +62,21 @@ public class BgRemoverJobService implements VisionCleanupScheduler.ExpirableJobR
     }
 
     public BgRemoverJobResponse createJob(List<MultipartFile> files, MultipartFile bgImage, BgRemoverOptions options) throws IOException {
+        return createJob(files, bgImage, null, null, null, options);
+    }
+
+    public BgRemoverJobResponse createJob(List<MultipartFile> files, MultipartFile bgImage, MultipartFile maskFile, BgRemoverOptions options) throws IOException {
+        return createJob(files, bgImage, maskFile, null, null, options);
+    }
+
+    public BgRemoverJobResponse createJob(
+            List<MultipartFile> files,
+            MultipartFile bgImage,
+            MultipartFile maskFile,
+            List<MultipartFile> perImageMaskFiles,
+            List<BgRemoverOptions> perImageOptions,
+            BgRemoverOptions options
+    ) throws IOException {
         if (files == null || files.isEmpty()) {
             throw new IllegalArgumentException("At least one image is required.");
         }
@@ -72,6 +87,21 @@ public class BgRemoverJobService implements VisionCleanupScheduler.ExpirableJobR
         byte[] bgImageBytes = (bgImage != null && !bgImage.isEmpty()) ? bgImage.getBytes() : null;
         if (bgImageBytes != null) {
             ImageIoHelper.detectFormatByMagicBytes(bgImageBytes);
+        }
+        byte[] customMaskBytes = (maskFile != null && !maskFile.isEmpty()) ? maskFile.getBytes() : null;
+        if (customMaskBytes != null) {
+            ImageIoHelper.detectFormatByMagicBytes(customMaskBytes);
+        }
+
+        List<byte[]> perImageMasks = null;
+        if (perImageMaskFiles != null) {
+            perImageMasks = new ArrayList<>(files.size());
+            for (int i = 0; i < files.size(); i++) {
+                MultipartFile mf = i < perImageMaskFiles.size() ? perImageMaskFiles.get(i) : null;
+                byte[] mb = (mf != null && !mf.isEmpty()) ? mf.getBytes() : null;
+                if (mb != null) ImageIoHelper.detectFormatByMagicBytes(mb);
+                perImageMasks.add(mb);
+            }
         }
 
         String jobId = UUID.randomUUID().toString();
@@ -97,7 +127,7 @@ public class BgRemoverJobService implements VisionCleanupScheduler.ExpirableJobR
             rawPayloads.add(bytes);
         }
 
-        JobState state = new JobState(jobId, jobDir, options, bgImageBytes, items, now, expiresAt);
+        JobState state = new JobState(jobId, jobDir, options, bgImageBytes, customMaskBytes, perImageMasks, perImageOptions, items, now, expiresAt);
         jobs.put(jobId, state);
 
         executor.submit(() -> executeJob(state, rawPayloads));
@@ -118,7 +148,13 @@ public class BgRemoverJobService implements VisionCleanupScheduler.ExpirableJobR
                 rawPayloads.set(i, null); // Release raw upload bytes from heap ASAP
                 item.status = JobStatus.PROCESSING;
                 try {
-                    BgRemoverPipeline.ProcessedImages res = pipeline.process(inputBytes, state.bgImageBytes, state.options);
+                    final byte[] itemMask = (state.perImageMasks != null && i < state.perImageMasks.size())
+                            ? state.perImageMasks.get(i)
+                            : state.customMaskBytes;
+                    final BgRemoverOptions itemOpts = (state.perImageOptions != null && i < state.perImageOptions.size() && state.perImageOptions.get(i) != null)
+                            ? state.perImageOptions.get(i)
+                            : state.options;
+                    BgRemoverPipeline.ProcessedImages res = pipeline.process(inputBytes, state.bgImageBytes, itemMask, itemOpts);
                     Path itemDir = state.jobDir.resolve(item.fileId);
                     Files.createDirectories(itemDir);
 
@@ -134,6 +170,10 @@ public class BgRemoverJobService implements VisionCleanupScheduler.ExpirableJobR
                     item.height = res.height();
                     item.modelUsed = res.modelUsed();
                     item.processingMs = res.processingMs();
+                    item.needsEdgeReview = res.needsEdgeReview();
+                    item.faceDetected = res.faceDetected();
+                    item.faceCenterX = res.faceCenterX();
+                    item.faceCenterY = res.faceCenterY();
                     item.warning = res.warning();
                     item.originalPath = origPath;
                     item.foregroundPath = fgPath;
@@ -183,6 +223,7 @@ public class BgRemoverJobService implements VisionCleanupScheduler.ExpirableJobR
         state.options = new BgRemoverOptions(
                 state.options.mode(),
                 state.options.model(),
+                state.options.autoEdge(),
                 state.options.edgeCleanup(),
                 state.options.defringe(),
                 bgType,
@@ -321,6 +362,10 @@ public class BgRemoverJobService implements VisionCleanupScheduler.ExpirableJobR
                     ready ? baseFileUrl + "?variant=foreground" : null,
                     it.processingMs,
                     it.modelUsed,
+                    it.needsEdgeReview,
+                    it.faceDetected,
+                    it.faceCenterX,
+                    it.faceCenterY,
                     it.warning,
                     it.error
             ));
@@ -342,6 +387,7 @@ public class BgRemoverJobService implements VisionCleanupScheduler.ExpirableJobR
                 failed,
                 state.options.mode().name().toLowerCase(),
                 state.options.model().name().toLowerCase(),
+                state.options.autoEdge(),
                 state.options.edgeCleanup(),
                 state.options.defringe(),
                 state.options.bgType().name().toLowerCase(),
@@ -370,6 +416,9 @@ public class BgRemoverJobService implements VisionCleanupScheduler.ExpirableJobR
         final Path jobDir;
         volatile BgRemoverOptions options;
         volatile byte[] bgImageBytes;
+        volatile byte[] customMaskBytes;
+        final List<byte[]> perImageMasks;
+        final List<BgRemoverOptions> perImageOptions;
         final List<ItemState> items;
         final Instant createdAt;
         final Instant expiresAt;
@@ -378,11 +427,15 @@ public class BgRemoverJobService implements VisionCleanupScheduler.ExpirableJobR
         volatile String error;
 
         JobState(String jobId, Path jobDir, BgRemoverOptions options, byte[] bgImageBytes,
+                 byte[] customMaskBytes, List<byte[]> perImageMasks, List<BgRemoverOptions> perImageOptions,
                  List<ItemState> items, Instant createdAt, Instant expiresAt) {
             this.jobId = jobId;
             this.jobDir = jobDir;
             this.options = options;
             this.bgImageBytes = bgImageBytes;
+            this.customMaskBytes = customMaskBytes;
+            this.perImageMasks = perImageMasks;
+            this.perImageOptions = perImageOptions;
             this.items = items;
             this.createdAt = createdAt;
             this.expiresAt = expiresAt;
@@ -397,6 +450,10 @@ public class BgRemoverJobService implements VisionCleanupScheduler.ExpirableJobR
         volatile int height;
         volatile long processingMs;
         volatile String modelUsed;
+        volatile boolean needsEdgeReview;
+        volatile boolean faceDetected;
+        volatile int faceCenterX;
+        volatile int faceCenterY;
         volatile String warning;
         volatile String error;
         volatile Path originalPath;

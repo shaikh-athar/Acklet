@@ -59,7 +59,7 @@ class VisionControllersTest {
         BgRemoverJobService service = new BgRemoverJobService(props, pipeline, scheduler);
         service.init();
 
-        MockMvc mvc = MockMvcBuilders.standaloneSetup(new BgRemoverController(service)).build();
+        MockMvc mvc = MockMvcBuilders.standaloneSetup(new BgRemoverController(service, mapper)).build();
 
         MockMultipartFile file = new MockMultipartFile("images", "photo.png", "image/png", makePng(320, 240, false));
         MvcResult submitRes = mvc.perform(multipart("/api/background-remover/jobs")

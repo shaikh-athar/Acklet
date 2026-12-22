@@ -54,10 +54,25 @@ public class BgRemoverPipeline {
             int height,
             String modelUsed,
             long processingMs,
+            boolean needsEdgeReview,
+            boolean faceDetected,
+            int faceCenterX,
+            int faceCenterY,
             String warning
     ) {}
 
+    private record HeadCenterResult(boolean detected, int x, int y) {}
+
     public ProcessedImages process(byte[] inputBytes, byte[] bgImageBytes, BgRemoverOptions options) throws Exception {
+        return process(inputBytes, bgImageBytes, null, options);
+    }
+
+    public ProcessedImages process(
+            byte[] inputBytes,
+            byte[] bgImageBytes,
+            byte[] customMaskBytes,
+            BgRemoverOptions options
+    ) throws Exception {
         OpenCvBootstrap.ensureLoaded();
         long tStart = System.nanoTime();
 
@@ -72,37 +87,69 @@ public class BgRemoverPipeline {
             customBgImage = ImageIoHelper.toSrgbPreservingProfile(bgDecoded.image(), bgDecoded.iccProfile());
         }
 
-        // Select segmentation model: BiRefNet preferred, U2-Net lighter fallback
-        String modelFile = resolveModelFilename(options.model());
+        // Select segmentation model: BiRefNet preferred, U2-Net lighter fallback; bypass when user supplied edited mask
+        boolean usedCustomMask = customMaskBytes != null && customMaskBytes.length > 0;
+        String modelFile = usedCustomMask ? "manual-mask" : resolveModelFilename(options.model());
         int inputRes = U2NET_MODEL.equals(modelFile) ? 320 : 1024;
 
         Mat origBgr = ImageIoHelper.bufferedImageToBgrMat(srgbImage);
         Mat alphaFull = null;
         try {
-            Mat alphaModel = runSegmentationOnnx(origBgr, modelFile, inputRes);
-            alphaFull = new Mat();
-            Imgproc.resize(alphaModel, alphaFull, new Size(origW, origH), 0, 0, Imgproc.INTER_CUBIC);
-            alphaModel.release();
+            if (usedCustomMask) {
+                alphaFull = decodeCustomAlphaMask(customMaskBytes, origW, origH);
+            } else {
+                Mat alphaModel = runSegmentationOnnx(origBgr, modelFile, inputRes);
+                alphaFull = new Mat();
+                Imgproc.resize(alphaModel, alphaFull, new Size(origW, origH), 0, 0, Imgproc.INTER_CUBIC);
+                alphaModel.release();
+            }
 
             // Clamp [0, 1]
             Core.min(alphaFull, new Scalar(1.0), alphaFull);
             Core.max(alphaFull, new Scalar(0.0), alphaFull);
 
-            if (options.mode() == QualityMode.PRECISE) {
+            int effectiveCleanup = options.edgeCleanup();
+            boolean runMatting = !usedCustomMask && options.mode() == QualityMode.PRECISE;
+            boolean softFeather = false;
+
+            // Part 1A: Auto edge refinement — detect hair/fur texture around subject boundary
+            if (options.autoEdge() && !usedCustomMask) {
+                double boundaryEdgeDensity = measureBoundaryEdgeDensity(origBgr, alphaFull);
+                boolean isFineTexture = boundaryEdgeDensity >= 0.24;
+                if (isFineTexture) {
+                    runMatting = true;
+                    effectiveCleanup = 22;
+                    softFeather = true;
+                } else {
+                    effectiveCleanup = 10;
+                }
+                log.info("BG auto-edge analysis: fineTexture={} boundaryEdgeDensity={} cleanup={}",
+                        isFineTexture, String.format(java.util.Locale.ROOT, "%.3f", boundaryEdgeDensity), effectiveCleanup);
+            }
+
+            if (runMatting) {
                 Mat matted = refineAlphaMatting(origBgr, alphaFull);
                 alphaFull.release();
                 alphaFull = matted;
             }
 
-            if (options.edgeCleanup() > 0) {
-                Mat cleaned = applyEdgeCleanup(alphaFull, options.edgeCleanup());
+            if (effectiveCleanup > 0 && !usedCustomMask) {
+                Mat cleaned = softFeather
+                        ? applySoftEdgeFeather(alphaFull, effectiveCleanup)
+                        : applyEdgeCleanup(alphaFull, effectiveCleanup);
                 alphaFull.release();
                 alphaFull = cleaned;
             }
 
+            // Part 1C: Edge quality check (boundary softness & interior mask holes); log scores internally only
+            boolean needsEdgeReview = evaluateEdgeQuality(alphaFull, origW, origH);
+
+            // Part 2C: Head center estimate for Passport/ID centering
+            HeadCenterResult head = detectSubjectHeadCenter(origBgr, alphaFull);
+
             Mat fgBgr = origBgr.clone();
             try {
-                if (options.defringe() || options.edgeCleanup() > 0) {
+                if (options.defringe() || effectiveCleanup > 0) {
                     applyColorDefringe(fgBgr, alphaFull);
                 }
 
@@ -120,7 +167,10 @@ public class BgRemoverPipeline {
                         ? "EXIF orientation was automatically normalized."
                         : null;
 
-                return new ProcessedImages(originalPng, foregroundPng, resultPng, origW, origH, modelFile, elapsedMs, warning);
+                return new ProcessedImages(
+                        originalPng, foregroundPng, resultPng, origW, origH, modelFile, elapsedMs,
+                        needsEdgeReview, head.detected(), head.x(), head.y(), warning
+                );
             } finally {
                 fgBgr.release();
             }
@@ -493,6 +543,225 @@ public class BgRemoverPipeline {
             return ImageIoHelper.bgraMatToBufferedImage(bgraMat);
         } finally {
             bgraMat.release();
+        }
+    }
+
+    private Mat decodeCustomAlphaMask(byte[] maskBytes, int targetW, int targetH) throws IOException {
+        ImageIoHelper.DecodedImage dec = ImageIoHelper.readAndNormalize(maskBytes, properties);
+        Mat bgra = ImageIoHelper.bufferedImageToBgraMat(dec.image());
+        Mat resized = new Mat();
+        try {
+            if (bgra.cols() != targetW || bgra.rows() != targetH) {
+                Imgproc.resize(bgra, resized, new Size(targetW, targetH), 0, 0, Imgproc.INTER_LINEAR);
+            } else {
+                bgra.copyTo(resized);
+            }
+            byte[] px = new byte[targetW * targetH * 4];
+            float[] alpha = new float[targetW * targetH];
+            resized.get(0, 0, px);
+            for (int i = 0; i < alpha.length; i++) {
+                int b = px[i * 4] & 0xFF;
+                int g = px[i * 4 + 1] & 0xFF;
+                int r = px[i * 4 + 2] & 0xFF;
+                int a = px[i * 4 + 3] & 0xFF;
+                // Accept either alpha-channel PNG masks or white-on-black grayscale masks
+                float lum = (0.299f * r + 0.587f * g + 0.114f * b) / 255.0f;
+                alpha[i] = (a < 250) ? (a / 255.0f) : lum;
+            }
+            Mat out = new Mat(targetH, targetW, CvType.CV_32FC1);
+            out.put(0, 0, alpha);
+            return out;
+        } finally {
+            bgra.release();
+            resized.release();
+        }
+    }
+
+    /**
+     * Measures normalized Sobel gradient density around the uncertain subject boundary band.
+     * High values indicate hair, fur, or intricate foliage requiring stronger matting and soft feathering.
+     */
+    private double measureBoundaryEdgeDensity(Mat origBgr, Mat alphaFull) {
+        int h = alphaFull.rows();
+        int w = alphaFull.cols();
+        Mat gray = new Mat();
+        Mat gx = new Mat();
+        Mat gy = new Mat();
+        Mat mag = new Mat();
+        Mat band = new Mat(h, w, CvType.CV_8UC1);
+        try {
+            Imgproc.cvtColor(origBgr, gray, Imgproc.COLOR_BGR2GRAY);
+            Imgproc.Sobel(gray, gx, CvType.CV_32F, 1, 0, 3);
+            Imgproc.Sobel(gray, gy, CvType.CV_32F, 0, 1, 3);
+            Core.magnitude(gx, gy, mag);
+
+            float[] aArr = new float[w * h];
+            alphaFull.get(0, 0, aArr);
+            byte[] bArr = new byte[w * h];
+            for (int i = 0; i < aArr.length; i++) {
+                bArr[i] = (aArr[i] > 0.05f && aArr[i] < 0.95f) ? (byte) 255 : (byte) 0;
+            }
+            band.put(0, 0, bArr);
+            Mat k = Imgproc.getStructuringElement(Imgproc.MORPH_ELLIPSE, new Size(9, 9));
+            Imgproc.dilate(band, band, k);
+            k.release();
+
+            float[] mArr = new float[w * h];
+            mag.get(0, 0, mArr);
+            band.get(0, 0, bArr);
+            long bandCount = 0;
+            long strongCount = 0;
+            for (int i = 0; i < bArr.length; i++) {
+                if (bArr[i] != 0) {
+                    bandCount++;
+                    if (mArr[i] >= 55.0f) strongCount++;
+                }
+            }
+            return bandCount == 0 ? 0.0 : (double) strongCount / bandCount;
+        } finally {
+            gray.release();
+            gx.release();
+            gy.release();
+            mag.release();
+            band.release();
+        }
+    }
+
+    /**
+     * Gentle non-eroding feather for fine hair/fur edges.
+     */
+    private Mat applySoftEdgeFeather(Mat alpha, int edgeCleanup) {
+        double sigma = 0.75 + (Math.max(0, Math.min(100, edgeCleanup)) / 100.0) * 1.4;
+        int blurK = Math.max(3, ((int) Math.ceil(sigma * 3.0)) * 2 + 1);
+        Mat feathered = new Mat();
+        Imgproc.GaussianBlur(alpha, feathered, new Size(blurK, blurK), sigma);
+        Core.min(feathered, new Scalar(1.0), feathered);
+        Core.max(feathered, new Scalar(0.0), feathered);
+        return feathered;
+    }
+
+    /**
+     * Evaluates boundary softness and interior mask holes; logs numbers server-side only.
+     */
+    private boolean evaluateEdgeQuality(Mat alphaFull, int w, int h) {
+        float[] arr = new float[w * h];
+        alphaFull.get(0, 0, arr);
+
+        long fgCount = 0;
+        long softBand = 0;
+        long anyEdge = 0;
+        byte[] bin = new byte[w * h];
+        for (int i = 0; i < arr.length; i++) {
+            float a = arr[i];
+            if (a >= 0.5f) {
+                fgCount++;
+                bin[i] = (byte) 255;
+            }
+            if (a > 0.03f && a < 0.97f) {
+                anyEdge++;
+                if (a > 0.15f && a < 0.85f) {
+                    softBand++;
+                }
+            }
+        }
+
+        double softRatio = anyEdge == 0 ? 0.0 : (double) softBand / anyEdge;
+        long holePixels = 0;
+        Mat binMat = new Mat(h, w, CvType.CV_8UC1);
+        Mat inv = new Mat();
+        Mat labels = new Mat();
+        Mat stats = new Mat();
+        Mat centroids = new Mat();
+        try {
+            binMat.put(0, 0, bin);
+            Core.bitwise_not(binMat, inv);
+            int num = Imgproc.connectedComponentsWithStats(inv, labels, stats, centroids);
+            for (int c = 1; c < num; c++) {
+                int left = (int) stats.get(c, Imgproc.CC_STAT_LEFT)[0];
+                int top = (int) stats.get(c, Imgproc.CC_STAT_TOP)[0];
+                int cw = (int) stats.get(c, Imgproc.CC_STAT_WIDTH)[0];
+                int ch = (int) stats.get(c, Imgproc.CC_STAT_HEIGHT)[0];
+                int area = (int) stats.get(c, Imgproc.CC_STAT_AREA)[0];
+                boolean touchesBorder = left <= 0 || top <= 0 || left + cw >= w || top + ch >= h;
+                if (!touchesBorder && area >= 24 && area <= Math.max(400, fgCount / 6)) {
+                    holePixels += area;
+                }
+            }
+        } finally {
+            binMat.release();
+            inv.release();
+            labels.release();
+            stats.release();
+            centroids.release();
+        }
+
+        double holeRatio = fgCount == 0 ? 0.0 : (double) holePixels / fgCount;
+        boolean needsReview = (anyEdge > 200 && softRatio > 0.58) || holeRatio > 0.02;
+        log.info("BG edge quality check: needsReview={} softRatio={} holeRatio={} fgPx={}",
+                needsReview,
+                String.format(java.util.Locale.ROOT, "%.3f", softRatio),
+                String.format(java.util.Locale.ROOT, "%.4f", holeRatio),
+                fgCount);
+        return needsReview;
+    }
+
+    /**
+     * Estimates head/face center using YCrCb skin-tone clustering inside the upper 55% of the subject mask.
+     * Falls back to top-aligned subject bbox center with detected=false when no clear face cluster exists.
+     */
+    private HeadCenterResult detectSubjectHeadCenter(Mat origBgr, Mat alphaFull) {
+        int h = alphaFull.rows();
+        int w = alphaFull.cols();
+        Mat ycrcb = new Mat();
+        try {
+            Imgproc.cvtColor(origBgr, ycrcb, Imgproc.COLOR_BGR2YCrCb);
+            float[] aArr = new float[w * h];
+            byte[] yc = new byte[w * h * 3];
+            alphaFull.get(0, 0, aArr);
+            ycrcb.get(0, 0, yc);
+
+            int minX = w, minY = h, maxX = -1, maxY = -1;
+            for (int y = 0; y < h; y++) {
+                int rowOff = y * w;
+                for (int x = 0; x < w; x++) {
+                    if (aArr[rowOff + x] >= 0.5f) {
+                        if (x < minX) minX = x;
+                        if (x > maxX) maxX = x;
+                        if (y < minY) minY = y;
+                        if (y > maxY) maxY = y;
+                    }
+                }
+            }
+            if (maxX <= minX || maxY <= minY) {
+                return new HeadCenterResult(false, w / 2, h / 3);
+            }
+
+            int upperLimitY = minY + (int) Math.round((maxY - minY) * 0.52);
+            long skinCount = 0;
+            long sumX = 0;
+            long sumY = 0;
+            for (int y = minY; y <= upperLimitY; y++) {
+                int rowOff = y * w;
+                for (int x = minX; x <= maxX; x++) {
+                    int idx = rowOff + x;
+                    if (aArr[idx] < 0.6f) continue;
+                    int cr = yc[idx * 3 + 1] & 0xFF;
+                    int cb = yc[idx * 3 + 2] & 0xFF;
+                    if (cr >= 133 && cr <= 173 && cb >= 77 && cb <= 127) {
+                        skinCount++;
+                        sumX += x;
+                        sumY += y;
+                    }
+                }
+            }
+            long subjectArea = Math.max(1L, (long) (maxX - minX) * (maxY - minY));
+            if (skinCount >= Math.max(250L, subjectArea / 120)) {
+                return new HeadCenterResult(true, (int) (sumX / skinCount), (int) (sumY / skinCount));
+            }
+            // Fallback: upper-third center of subject bounding box
+            return new HeadCenterResult(false, (minX + maxX) / 2, minY + (int) Math.round((maxY - minY) * 0.28));
+        } finally {
+            ycrcb.release();
         }
     }
 

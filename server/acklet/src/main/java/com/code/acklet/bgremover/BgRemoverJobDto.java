@@ -61,11 +61,23 @@ public final class BgRemoverJobDto {
     public record BgRemoverOptions(
             QualityMode mode,
             ModelChoice model,
+            boolean autoEdge,
             int edgeCleanup,
             boolean defringe,
             BgType bgType,
             String bgValue
-    ) {}
+    ) {
+        public BgRemoverOptions(
+                QualityMode mode,
+                ModelChoice model,
+                int edgeCleanup,
+                boolean defringe,
+                BgType bgType,
+                String bgValue
+        ) {
+            this(mode, model, false, edgeCleanup, defringe, bgType, bgValue);
+        }
+    }
 
     public record BgRemoverItemResponse(
             String fileId,
@@ -78,6 +90,10 @@ public final class BgRemoverJobDto {
             String foregroundUrl,
             long processingMs,
             String modelUsed,
+            boolean needsEdgeReview,
+            boolean faceDetected,
+            int faceCenterX,
+            int faceCenterY,
             String warning,
             String error
     ) {}
@@ -91,6 +107,7 @@ public final class BgRemoverJobDto {
             int failedFiles,
             String mode,
             String model,
+            boolean autoEdge,
             int edgeCleanup,
             boolean defringe,
             String bgType,

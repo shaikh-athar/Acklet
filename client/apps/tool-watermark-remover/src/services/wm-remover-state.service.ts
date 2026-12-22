@@ -1,6 +1,7 @@
 // apps/tool-watermark-remover/src/services/wm-remover-state.service.ts
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
+import JSZip from 'jszip';
 import {
   WM_REMOVER_LIMITS,
   WmDetectedRegion,
@@ -87,6 +88,25 @@ export class WmRemoverStateService {
     if (this.files().some((f) => f.id === id)) {
       this.activeFileId.set(id);
     }
+  }
+
+  renameInputFile(id: string, rawBaseName: string): void {
+    const cleaned = rawBaseName.replace(/[\\/:*?"<>|]/g, '').replace(/\.[^.]+$/, '').trim();
+    if (!cleaned) return;
+    this.files.update((list) =>
+      list.map((entry) => {
+        if (entry.id !== id) return entry;
+        const extMatch = entry.file.name.match(/\.[^.]+$/);
+        const ext = extMatch ? extMatch[0] : `.${entry.extension || 'png'}`;
+        const nextName = `${cleaned}${ext}`;
+        if (nextName === entry.file.name) return entry;
+        const renamed = new File([entry.file], nextName, {
+          type: entry.file.type,
+          lastModified: entry.file.lastModified,
+        });
+        return { ...entry, file: renamed };
+      })
+    );
   }
   readonly isBatch = computed(() => this.files().length > 1);
   readonly canUseBatchClean = computed(() => this.files().length >= 3);
@@ -439,6 +459,41 @@ export class WmRemoverStateService {
     } catch {
       return false;
     }
+  }
+
+  async renameResultItem(fileId: string, rawBaseName: string): Promise<void> {
+    const sess = this.localSession();
+    if (!sess) return;
+    const cleaned = rawBaseName.replace(/[\\/:*?"<>|]/g, '').replace(/\.[^.]+$/, '').trim();
+    if (!cleaned) return;
+    const updatedItems = sess.items.map((it) => {
+      if (it.fileId !== fileId) return it;
+      const extMatch = it.originalFilename.match(/\.[^.]+$/);
+      const ext = extMatch ? extMatch[0] : `.${it.outputFormat || 'png'}`;
+      return { ...it, originalFilename: `${cleaned}${ext}` };
+    });
+    let zipBlob = sess.zipBlob;
+    let zipUrl = sess.zipUrl;
+    if (updatedItems.filter((i) => i.resultBlob).length > 1) {
+      if (zipUrl) URL.revokeObjectURL(zipUrl);
+      const zip = new JSZip();
+      const used = new Set<string>();
+      for (const item of updatedItems) {
+        if (!item.resultBlob) continue;
+        const base = item.originalFilename.replace(/\.[^.]+$/, '') || item.fileId;
+        const ext = (item.outputFormat || 'png').toLowerCase();
+        let name = `${base}-cleaned.${ext}`;
+        let n = 1;
+        while (used.has(name)) name = `${base}-cleaned-${++n}.${ext}`;
+        used.add(name);
+        zip.file(name, item.resultBlob);
+      }
+      zipBlob = await zip.generateAsync({ type: 'blob' });
+      zipUrl = URL.createObjectURL(zipBlob);
+    }
+    const nextSess: WmLocalSession = { ...sess, items: updatedItems, zipBlob, zipUrl };
+    this.localSession.set(nextSess);
+    await this.saveToIndexedDb(nextSess);
   }
 
   async continueCleaningFromResult(router: Router): Promise<void> {

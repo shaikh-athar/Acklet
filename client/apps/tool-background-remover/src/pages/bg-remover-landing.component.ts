@@ -8,18 +8,20 @@ import {
   ToastService,
   ToolHeroComponent,
   ToolI18nService,
+  TsIconComponent,
   TsToolContentComponent,
 } from '@acklet/tool-shell';
 import { TOOL_REGISTRY } from '@acklet/tool-registry';
-import { BG_REMOVER_LIMITS } from '../models/bg-remover.models';
+import { BG_REMOVER_LIMITS, BgPresetId } from '../models/bg-remover.models';
 import { BG_REMOVER_CONTENT, BgPresetChip } from '../config/bg-remover.content';
 import { BgRemoverStateService } from '../services/bg-remover-state.service';
 
 import { TranslocoPipe } from '@jsverse/transloco';
+
 @Component({
   selector: 'app-bg-remover-landing',
   standalone: true,
-  imports: [ToolHeroComponent, TsToolContentComponent, TranslocoPipe],
+  imports: [ToolHeroComponent, TsToolContentComponent, TsIconComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="bg-landing-page">
@@ -28,7 +30,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
           headingId="bg-remover-hero-heading"
           [headlines]="content.landing.heroHeadlines"
           [headlineIntervalMs]="4000"
-          [fillViewport]="true"
+          [fillViewport]="false"
           [subtext]="content.landing.subtext"
           [showPrivacyBadge]="false"
           [selectButtonLabel]="content.landing.selectButtonLabel"
@@ -43,7 +45,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
           dropOverlayText="Drop JPG, PNG, or WebP images here"
           [popularLabel]="content.landing.popularLabel"
           [popularAriaLabel]="content.landing.popularAriaLabel"
-          [chipGroups]="content.landing.popularChipGroups"
+          [chipGroups]="popularPresetGroups"
           [chipCycleIntervalMs]="4000"
           [activeChipId]="state.activeChipId()"
           [openPickerOnChipSelect]="true"
@@ -71,8 +73,37 @@ import { TranslocoPipe } from '@jsverse/transloco';
     .bg-landing-page {
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 12px;
       width: 100%;
+    }
+    .bg-landing-hero-section {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: calc(100dvh - 84px);
+      width: 100%;
+    }
+    .bg-landing-hero-section ::ng-deep ts-tool-hero {
+      width: 100%;
+    }
+    .bg-landing-meta-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+      padding: 0 16px 24px;
+      z-index: 2;
+    }
+    .bg-privacy-line {
+      margin: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      color: var(--text-2);
     }
     .bg-landing-info-section {
       max-width: 1040px;
@@ -92,6 +123,32 @@ export class BgRemoverLandingComponent {
   readonly content = BG_REMOVER_CONTENT;
   readonly limits = BG_REMOVER_LIMITS;
   readonly manifest = TOOL_REGISTRY['background-remover'];
+
+  readonly popularPresetGroups: PresetChipItem[][] = (() => {
+    const core: PresetChipItem[] = [
+      { id: 'product', label: 'background-remover.presets.product', title: 'background-remover.presets.product' },
+      { id: 'passport', label: 'background-remover.presets.passport', title: 'background-remover.presets.passport' },
+      { id: 'brand', label: 'background-remover.presets.brand', title: 'background-remover.presets.brand' },
+      { id: 'plain', label: 'background-remover.presets.plain', title: 'background-remover.presets.plain' },
+    ];
+    const all: PresetChipItem[] = [
+      ...core,
+      ...this.content.landing.popularChipGroups.flat(),
+    ];
+    const chunkSize = 6;
+    const groups: PresetChipItem[][] = [];
+    for (let i = 0; i < all.length; i += chunkSize) {
+      const slice = all.slice(i, i + chunkSize);
+      // Pad the final group with top core presets so the 3×2 grid never jumps height while cycling
+      let padIdx = 0;
+      while (slice.length < chunkSize && core.length > 0) {
+        slice.push(core[padIdx % core.length]);
+        padIdx++;
+      }
+      groups.push(slice);
+    }
+    return groups;
+  })();
 
   constructor() {
     effect(() => {
@@ -156,8 +213,12 @@ export class BgRemoverLandingComponent {
   }
 
   onPresetSelected(chip: PresetChipItem): void {
-    const c = chip as BgPresetChip;
     this.state.noticeMessage.set(null);
+    if (chip.id === 'product' || chip.id === 'passport' || chip.id === 'brand' || chip.id === 'plain') {
+      this.state.selectCorePreset(chip.id as BgPresetId);
+      return;
+    }
+    const c = chip as BgPresetChip;
     this.state.applyPreset(c.id, c.payload);
   }
 
