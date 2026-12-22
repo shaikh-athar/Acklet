@@ -1,15 +1,26 @@
 // packages/tool-shell/src/components/settings/ts-settings-modal.component.ts
-import { Component, ChangeDetectionStrategy, inject, HostListener } from '@angular/core';
+import { Component, ChangeDetectionStrategy, inject, HostListener, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ToolSettingsService } from '../../services/tool-settings.service';
 import { ToolThemeService } from '../../services/tool-theme.service';
+import { ToolI18nService } from '../../services/tool-i18n.service';
+import { ToolSuggestionsService } from '../../services/tool-suggestions.service';
 import { TsIconComponent } from '../icon/ts-icon.component';
+
+import { TranslocoPipe } from '@jsverse/transloco';
+const INTEREST_OPTIONS: ReadonlyArray<{ id: string; token: string; labelKey: string }> = [
+  { id: 'documents', token: 'pdf', labelKey: 'suggestions.interests.documents' },
+  { id: 'images', token: 'image', labelKey: 'suggestions.interests.images' },
+  { id: 'audio', token: 'audio', labelKey: 'suggestions.interests.audio' },
+  { id: 'links', token: 'share', labelKey: 'suggestions.interests.links' },
+  { id: 'data', token: 'inspect', labelKey: 'suggestions.interests.data' },
+];
 
 @Component({
   selector: 'ts-settings-modal',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, TsIconComponent],
+  imports: [CommonModule, TsIconComponent, TranslocoPipe],
   template: `
     @if (settingsService.isOpen()) {
       <div 
@@ -22,12 +33,12 @@ import { TsIconComponent } from '../icon/ts-icon.component';
         <div class="ts-settings-card" (click)="$event.stopPropagation()">
           <!-- Header (ChatGPT Style Clean) -->
           <div class="ts-settings-header">
-            <h2 id="ts-settings-title" class="ts-settings-title">Settings</h2>
+            <h2 id="ts-settings-title" class="ts-settings-title">{{ i18n.t('shell.settings.title') }}</h2>
             <button 
               type="button" 
               class="ts-settings-close-btn" 
               (click)="settingsService.close()"
-              aria-label="Close settings"
+              [attr.aria-label]="i18n.t('shell.settings.closeAria')"
             >
               <ts-icon name="x" [size]="16" />
             </button>
@@ -37,7 +48,7 @@ import { TsIconComponent } from '../icon/ts-icon.component';
           <div class="ts-settings-body">
             <!-- Theme Mode Row -->
             <div class="ts-settings-row">
-              <span class="ts-row-label">Theme</span>
+              <span class="ts-row-label">{{ i18n.t('shell.settings.themeLabel') }}</span>
               <div class="ts-theme-segmented">
                 <button
                   type="button"
@@ -46,7 +57,7 @@ import { TsIconComponent } from '../icon/ts-icon.component';
                   (click)="themeService.setTheme('light')"
                 >
                   <ts-icon name="sun" [size]="14" />
-                  <span>Light</span>
+                  <span>{{ i18n.t('shell.settings.themeLight') }}</span>
                 </button>
                 <button
                   type="button"
@@ -55,7 +66,7 @@ import { TsIconComponent } from '../icon/ts-icon.component';
                   (click)="themeService.setTheme('dark')"
                 >
                   <ts-icon name="moon" [size]="14" />
-                  <span>Dark</span>
+                  <span>{{ i18n.t('shell.settings.themeDark') }}</span>
                 </button>
                 <button
                   type="button"
@@ -64,7 +75,7 @@ import { TsIconComponent } from '../icon/ts-icon.component';
                   (click)="themeService.setTheme('system')"
                 >
                   <ts-icon name="monitor" [size]="14" />
-                  <span>System</span>
+                  <span>{{ i18n.t('shell.settings.themeSystem') }}</span>
                 </button>
               </div>
             </div>
@@ -73,7 +84,7 @@ import { TsIconComponent } from '../icon/ts-icon.component';
 
             <!-- Reduce Transparency Row -->
             <div class="ts-settings-row">
-              <span class="ts-row-label">Reduce transparency</span>
+              <span class="ts-row-label">{{ i18n.t('shell.settings.reduceTransparency') }}</span>
               <button
                 type="button"
                 class="ts-toggle-switch"
@@ -81,7 +92,7 @@ import { TsIconComponent } from '../icon/ts-icon.component';
                 (click)="themeService.toggleReduceTransparency()"
                 role="switch"
                 [attr.aria-checked]="themeService.reduceTransparency()"
-                aria-label="Reduce transparency"
+                [attr.aria-label]="i18n.t('shell.settings.reduceTransparency')"
               >
                 <span class="ts-toggle-thumb"></span>
               </button>
@@ -91,7 +102,7 @@ import { TsIconComponent } from '../icon/ts-icon.component';
 
             <!-- Reduce Motion Row -->
             <div class="ts-settings-row">
-              <span class="ts-row-label">Reduce motion</span>
+              <span class="ts-row-label">{{ i18n.t('shell.settings.reduceMotion') }}</span>
               <button
                 type="button"
                 class="ts-toggle-switch"
@@ -99,10 +110,65 @@ import { TsIconComponent } from '../icon/ts-icon.component';
                 (click)="themeService.toggleReduceMotion()"
                 role="switch"
                 [attr.aria-checked]="themeService.reduceMotion()"
-                aria-label="Reduce motion"
+                [attr.aria-label]="i18n.t('shell.settings.reduceMotion')"
               >
                 <span class="ts-toggle-thumb"></span>
               </button>
+            </div>
+
+            <div class="ts-row-divider" role="separator"></div>
+
+            <!-- Smart Suggestions Toggle Row -->
+            <div class="ts-settings-row">
+              <span class="ts-row-label">{{ i18n.t('shell.settings.smartSuggestions') }}</span>
+              <button
+                type="button"
+                class="ts-toggle-switch"
+                [class.is-checked]="suggestionsService.isEnabled()"
+                (click)="toggleSuggestions()"
+                role="switch"
+                [attr.aria-checked]="suggestionsService.isEnabled()"
+                [attr.aria-label]="i18n.t('shell.settings.smartSuggestions')"
+              >
+                <span class="ts-toggle-thumb"></span>
+              </button>
+            </div>
+
+            <div class="ts-row-divider" role="separator"></div>
+
+            <!-- Workflow Interests (Optional) -->
+            <div class="ts-settings-block">
+              <span class="ts-row-label">{{ i18n.t('shell.settings.suggestionInterests') }}</span>
+              <div class="ts-interest-pills" role="group" [attr.aria-label]="i18n.t('shell.settings.suggestionInterests')">
+                @for (opt of interestOptions; track opt.id) {
+                  <button
+                    type="button"
+                    class="ts-interest-pill"
+                    [class.is-active]="hasInterest(opt.token)"
+                    [attr.aria-pressed]="hasInterest(opt.token)"
+                    (click)="toggleInterest(opt.token)"
+                  >
+                    {{ i18n.t(opt.labelKey) }}
+                  </button>
+                }
+              </div>
+            </div>
+
+            <div class="ts-row-divider" role="separator"></div>
+
+            <!-- Stored Signals (Counts Only) & Clear Action -->
+            <div class="ts-settings-block">
+              <span class="ts-row-label">{{ i18n.t('shell.settings.suggestionSignalsLabel') }}</span>
+              <span class="ts-signals-summary">{{ formattedSignalsSummary() }}</span>
+              <div class="ts-clear-row">
+                <button
+                  type="button"
+                  class="ts-clear-data-btn"
+                  (click)="onClearSuggestionData()"
+                >
+                  {{ clearedFeedback() ? i18n.t('shell.settings.suggestionDataCleared') : i18n.t('shell.settings.clearSuggestionData') }}
+                </button>
+              </div>
             </div>
           </div>
 
@@ -113,7 +179,7 @@ import { TsIconComponent } from '../icon/ts-icon.component';
               class="ts-settings-done-btn" 
               (click)="settingsService.close()"
             >
-              Done
+              {{ i18n.t('shell.settings.done') }}
             </button>
           </div>
         </div>
@@ -359,6 +425,88 @@ import { TsIconComponent } from '../icon/ts-icon.component';
       transform: translateY(0.5px);
     }
 
+    .ts-settings-block {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 12px 0;
+    }
+
+    .ts-interest-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .ts-interest-pill {
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border, rgba(0, 0, 0, 0.12));
+      background: transparent;
+      color: var(--text-2, #52525B);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 120ms ease;
+    }
+
+    :host-context([data-theme="dark"]) .ts-interest-pill {
+      border-color: rgba(255, 255, 255, 0.14);
+      color: #D4D4D8;
+    }
+
+    .ts-interest-pill.is-active {
+      border-color: var(--tool-accent, var(--accent, #2563EB));
+      background: var(--tool-accent-soft, rgba(37, 99, 235, 0.1));
+      color: var(--tool-accent, var(--accent, #2563EB));
+      font-weight: 600;
+    }
+
+    .ts-signals-summary {
+      font-size: 12px;
+      color: var(--text-3, #71717A);
+      line-height: 1.4;
+    }
+
+    :host-context([data-theme="dark"]) .ts-signals-summary {
+      color: #A1A1AA;
+    }
+
+    .ts-clear-row {
+      display: flex;
+      align-items: center;
+    }
+
+    .ts-clear-data-btn {
+      padding: 6px 12px;
+      border-radius: 7px;
+      border: 1px solid var(--border, rgba(0, 0, 0, 0.14));
+      background: transparent;
+      color: var(--text, #18181B);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: border-color 120ms ease, background 120ms ease;
+    }
+
+    :host-context([data-theme="dark"]) .ts-clear-data-btn {
+      border-color: rgba(255, 255, 255, 0.16);
+      color: #FCFCFC;
+    }
+
+    .ts-clear-data-btn:hover,
+    .ts-clear-data-btn:focus-visible {
+      border-color: var(--tool-accent, var(--accent, #2563EB));
+      background: var(--surface-2, rgba(0, 0, 0, 0.04));
+    }
+
+    :host-context([data-theme="dark"]) .ts-clear-data-btn:hover,
+    :host-context([data-theme="dark"]) .ts-clear-data-btn:focus-visible {
+      background: rgba(255, 255, 255, 0.07);
+    }
+
     @keyframes tsFadeIn {
       from { opacity: 0; }
       to { opacity: 1; }
@@ -373,6 +521,24 @@ import { TsIconComponent } from '../icon/ts-icon.component';
 export class TsSettingsModalComponent {
   readonly settingsService = inject(ToolSettingsService);
   readonly themeService = inject(ToolThemeService);
+  readonly i18n = inject(ToolI18nService);
+  readonly suggestionsService = inject(ToolSuggestionsService);
+
+  readonly interestOptions = INTEREST_OPTIONS;
+  readonly clearedFeedback = signal<boolean>(false);
+
+  readonly formattedSignalsSummary = computed(() => {
+    const counts = this.suggestionsService.storedSignalCounts();
+    const nf = new Intl.NumberFormat(this.i18n.intlLocale());
+    return this.i18n.t('shell.settings.suggestionSignalsSummary', {
+      completions: nf.format(counts.completionsCount),
+      transitions: nf.format(counts.transitionsCount),
+      blocked: nf.format(counts.blockedPairsCount),
+      chain: nf.format(counts.sessionChainLength),
+    });
+  });
+
+  private clearedTimer: ReturnType<typeof setTimeout> | null = null;
 
   @HostListener('document:keydown.escape')
   onEscape(): void {
@@ -385,5 +551,31 @@ export class TsSettingsModalComponent {
     if ((event.target as HTMLElement).classList.contains('ts-settings-backdrop')) {
       this.settingsService.close();
     }
+  }
+
+  toggleSuggestions(): void {
+    this.suggestionsService.setEnabled(!this.suggestionsService.isEnabled());
+  }
+
+  hasInterest(token: string): boolean {
+    return this.suggestionsService.interests().includes(token);
+  }
+
+  toggleInterest(token: string): void {
+    const current = this.suggestionsService.interests();
+    const next = current.includes(token)
+      ? current.filter((t) => t !== token)
+      : [...current, token];
+    this.suggestionsService.setInterests(next);
+  }
+
+  onClearSuggestionData(): void {
+    this.suggestionsService.clearSuggestionData();
+    this.clearedFeedback.set(true);
+    if (this.clearedTimer) clearTimeout(this.clearedTimer);
+    this.clearedTimer = setTimeout(() => {
+      this.clearedFeedback.set(false);
+      this.clearedTimer = null;
+    }, 2000);
   }
 }

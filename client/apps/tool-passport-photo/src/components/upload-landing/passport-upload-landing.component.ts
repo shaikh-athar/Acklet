@@ -13,7 +13,9 @@ import {
   viewChild
 } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
-import { TsIconComponent } from '@acklet/tool-shell';
+import { TsIconComponent, TsCloudSourceItemComponent, CloudDropboxService, CloudGoogleDriveService, createAnimatedDisclosure } from '@acklet/tool-shell';
+import { ToolMappedIconComponent } from '@acklet/icons';
+import { resolveActiveOperationFromLocation } from '@acklet/shared';
 import { PassportRotatingHeadingComponent } from '../rotating-heading/passport-rotating-heading.component';
 import {
   PASSPORT_HERO_LINES,
@@ -22,13 +24,16 @@ import {
 } from '../../config/hero-lines.config';
 import { PresetId } from '../../models/passport-photo.models';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-passport-upload-landing',
   standalone: true,
   imports: [
     CommonModule,
     TsIconComponent,
-    PassportRotatingHeadingComponent
+    TsCloudSourceItemComponent,
+    ToolMappedIconComponent,
+    PassportRotatingHeadingComponent, TranslocoPipe
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -42,7 +47,7 @@ import { PresetId } from '../../models/passport-photo.models';
       <!-- 1. Changeable / Rotating Hero Headline -->
       <app-passport-rotating-heading
         [lines]="heroLines"
-        [interval]="4200"
+        [interval]="activeOperation ? 0 : 4200"
         class="pp-hero-heading"
       />
 
@@ -57,7 +62,7 @@ import { PresetId } from '../../models/passport-photo.models';
               [disabled]="isLoading()"
             >
               <ts-icon name="plus" [size]="17" />
-              <span>{{ isLoading() ? 'Opening photo...' : 'Select Photo' }}</span>
+              <span>{{ (isLoading() ? 'passport-photo.uploadLanding.openingPhoto' : 'passport-photo.uploadLanding.selectPhoto') | transloco }}</span>
             </button>
 
             <span class="pp-select-divider" aria-hidden="true"></span>
@@ -69,7 +74,7 @@ import { PresetId } from '../../models/passport-photo.models';
               [disabled]="isLoading()"
               [attr.aria-expanded]="isMenuOpen()"
               aria-haspopup="menu"
-              aria-label="More photo upload sources"
+              [attr.aria-label]="'passport-photo.passportUploadLanding.morePhotoUploadSourcesAria' | transloco"
             >
               <ts-icon
                 name="chevron-down"
@@ -80,75 +85,64 @@ import { PresetId } from '../../models/passport-photo.models';
             </button>
           </div>
 
-          @if (isMenuOpen()) {
-            <div class="pp-source-menu" role="menu" aria-label="Choose photo source">
+          @if (sourceMenu.rendered()) {
+            <div class="pp-source-menu" [class.is-closing]="sourceMenu.closing()" role="menu" [attr.aria-label]="'passport-photo.passportUploadLanding.choosePhotoSourceAria' | transloco">
               <button
                 type="button"
                 class="pp-menu-item"
                 role="menuitem"
-                title="Choose a photo from this device"
+                [attr.title]="'passport-photo.passportUploadLanding.chooseAPhotoFromThisDevice' | transloco"
                 (click)="onSelectFromDevice()"
               >
                 <ts-icon name="hard-drive" [size]="16" class="pp-menu-icon" />
-                <span class="pp-menu-label">This device</span>
+                <span class="pp-menu-label">{{ 'common.sources.thisDevice' | transloco }}</span>
               </button>
 
-              <button
-                type="button"
-                class="pp-menu-item is-disabled"
-                role="menuitem"
-                disabled
-                aria-disabled="true"
-                title="Google Drive coming soon"
-              >
-                <span class="pp-menu-brand-icon" aria-hidden="true">
-                  <svg viewBox="0 0 87.3 78" width="16" height="16">
-                    <path d="m6.6 66.85 3.85 6.65c.8 1.4 1.95 2.5 3.3 3.3l13.75-23.8h-27.5c0 1.55.4 3.1 1.2 4.5z" fill="#0066da"/>
-                    <path d="m43.65 25-13.75-23.8c-1.35.8-2.5 1.9-3.3 3.3l-25.4 44a9.06 9.06 0 0 0 -1.2 4.5h27.5z" fill="#00ac47"/>
-                    <path d="m73.55 76.8c1.35-.8 2.5-1.9 3.3-3.3l1.6-2.75 7.65-13.25c.8-1.4 1.2-2.95 1.2-4.5h-27.502l5.852 11.5z" fill="#ea4335"/>
-                    <path d="m43.65 25 13.75-23.8c-1.35-.8-2.9-1.2-4.5-1.2h-18.5c-1.6 0-3.15.45-4.5 1.2z" fill="#00832d"/>
-                    <path d="m59.8 53h-32.3l-13.75 23.8c1.35.8 2.9 1.2 4.5 1.2h50.8c1.6 0 3.15-.45 4.5-1.2z" fill="#2684fc"/>
-                    <path d="m73.4 26.5-12.7-22c-.8-1.4-1.95-2.5-3.3-3.3l-13.75 23.8 16.15 28h27.45c0-1.55-.4-3.1-1.2-4.5z" fill="#ffba00"/>
-                  </svg>
-                </span>
-                <span class="pp-menu-label">Google Drive</span>
-                <span class="pp-menu-badge">Coming soon</span>
-              </button>
+              <ts-cloud-source-item
+                provider="google"
+                label="Google Drive"
+                [isConfigured]="isGoogleDriveConfigured()"
+                [unconfiguredBadge]="'common.status.setupNeeded' | transloco"
+                [tooltip]="'passport-photo.passportUploadLanding.importAPhotoFromGoogleDrive' | transloco"
+                [itemIndex]="1"
+                (pickDefault)="onSelectFromGoogleDrive()"
+                (pickAccount)="onSelectFromGoogleDrive($event.id)"
+                (accountAdded)="onSelectFromGoogleDrive($event?.id)"
+              />
 
-              <button
-                type="button"
-                class="pp-menu-item is-disabled"
-                role="menuitem"
-                disabled
-                aria-disabled="true"
-                title="Dropbox coming soon"
-              >
-                <span class="pp-menu-brand-icon" aria-hidden="true">
-                  <svg viewBox="0 0 43 40" width="16" height="16" fill="#0061FF">
-                    <path d="M12.6 0L0 8.1l8.9 7.1 12.6-7.8L12.6 0zm17.8 0l-8.9 7.4 12.6 7.8L43 8.1 30.4 0zM0 22.3l12.6 8.1 8.9-7.4-12.6-7.8L0 22.3zm34.1-7.1l-12.6 7.8 8.9 7.4L43 22.3l-8.9-7.1zM21.5 25l-8.9 7.4-3.8-2.5v2.8l12.7 7.6 12.7-7.6v-2.8l-3.8 2.5L21.5 25z"/>
-                  </svg>
-                </span>
-                <span class="pp-menu-label">Dropbox</span>
-                <span class="pp-menu-badge">Coming soon</span>
-              </button>
+              <ts-cloud-source-item
+                provider="dropbox"
+                label="Dropbox"
+                [isConfigured]="isDropboxConfigured()"
+                [unconfiguredBadge]="'common.status.setupNeeded' | transloco"
+                [tooltip]="'passport-photo.passportUploadLanding.importAPhotoFromDropbox' | transloco"
+                [itemIndex]="2"
+                (pickDefault)="onSelectFromDropbox()"
+                (pickAccount)="onSelectFromDropbox($event.id)"
+                (accountAdded)="onSelectFromDropbox($event?.id)"
+              />
 
               <button
                 type="button"
                 class="pp-menu-item"
                 role="menuitem"
-                title="Paste an image from your clipboard (Ctrl+V / ⌘V)"
+                [attr.title]="'passport-photo.passportUploadLanding.pasteAnImageFromYourClipboard' | transloco"
+                (pointerenter)="clipboardItemHovered.set(true)"
+                (pointerleave)="clipboardItemHovered.set(false)"
+                (focusin)="clipboardItemHovered.set(true)"
+                (focusout)="clipboardItemHovered.set(false)"
                 (click)="onSelectFromClipboard()"
               >
-                <ts-icon name="clipboard" [size]="16" class="pp-menu-icon" />
-                <span class="pp-menu-label">Clipboard</span>
-                <span class="pp-menu-shortcut">Ctrl+V</span>
+                <app-tool-mapped-icon toolId="clipboard" [size]="16" [active]="clipboardItemHovered()" class="pp-menu-icon" />
+                <span class="pp-menu-label">{{ 'common.sources.clipboard' | transloco }}</span>
+                <span class="pp-menu-shortcut">{{ 'passport-photo.passportUploadLanding.ctrlV' | transloco }}</span>
               </button>
             </div>
           }
         </div>
 
         <p class="pp-hero-subtitle">
-          Drag &amp; drop a photo anywhere, paste from clipboard, or browse. Supports JPG, PNG, WebP, and HEIC.
+          {{ 'passport-photo.passportUploadLanding.dragAmpDropAPhotoAnywhere' | transloco }}
         </p>
       </div>
 
@@ -160,14 +154,14 @@ import { PresetId } from '../../models/passport-photo.models';
         (focusin)="onPopularHover(true)"
         (focusout)="onPopularHover(false)"
       >
-        <span class="pp-popular-label">Popular resizers</span>
+        <span class="pp-popular-label">{{ 'passport-photo.passportUploadLanding.popularResizers' | transloco }}</span>
 
-        <div class="pp-popular-stage" role="region" aria-label="Popular passport and visa photo presets">
+        <div class="pp-popular-stage" role="region" [attr.aria-label]="'passport-photo.passportUploadLanding.popularPassportAndVisaPhotoPresets' | transloco">
           @if (previousGroupIndex() !== null && !isReducedMotion()) {
             <div class="pp-popular-grid is-exiting" aria-hidden="true">
               @for (chip of popularGroups[previousGroupIndex()!]; track chip.presetId) {
                 <button type="button" tabindex="-1" class="pp-popular-chip">
-                  <span>{{ chip.label }}</span>
+                  <span>{{ chip.label | transloco }}</span>
                 </button>
               }
             </div>
@@ -182,9 +176,9 @@ import { PresetId } from '../../models/passport-photo.models';
                 type="button"
                 class="pp-popular-chip"
                 (click)="onChipClick(chip)"
-                [title]="'Use ' + chip.label + ' and choose photo'"
+                [title]="chip.label | transloco"
               >
-                <span>{{ chip.label }}</span>
+                <span>{{ chip.label | transloco }}</span>
               </button>
             }
           </div>
@@ -194,7 +188,7 @@ import { PresetId } from '../../models/passport-photo.models';
       @if (isDragOver()) {
         <div class="pp-landing-drop-overlay" aria-hidden="true">
           <ts-icon name="upload-cloud" [size]="30" />
-          <span>Drop your photo to start resizing</span>
+          <span>{{ 'passport-photo.passportUploadLanding.dropYourPhotoToStartResizing' | transloco }}</span>
         </div>
       }
     </div>
@@ -372,7 +366,13 @@ import { PresetId } from '../../models/passport-photo.models';
       flex-direction: column;
       gap: 2px;
       z-index: 100;
-      animation: ppSourceMenuIn 160ms cubic-bezier(0.22, 1, 0.36, 1) both;
+      transform-origin: top center;
+      animation: ppSourceMenuIn 190ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .pp-source-menu.is-closing {
+      pointer-events: none;
+      animation: ppSourceMenuOut 155ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
     }
 
     .pp-menu-item {
@@ -440,11 +440,22 @@ import { PresetId } from '../../models/passport-photo.models';
     @keyframes ppSourceMenuIn {
       from {
         opacity: 0;
-        transform: translateX(-50%) translateY(-4px) scale(0.98);
+        transform: translateX(-50%) translateY(-6px) scale(0.95);
       }
       to {
         opacity: 1;
         transform: translateX(-50%) translateY(0) scale(1);
+      }
+    }
+
+    @keyframes ppSourceMenuOut {
+      from {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0) scale(1);
+      }
+      to {
+        opacity: 0;
+        transform: translateX(-50%) translateY(-6px) scale(0.95);
       }
     }
 
@@ -642,9 +653,17 @@ export class PassportUploadLandingComponent implements OnInit, OnDestroy {
   readonly popularPresetSelected = output<PresetId>();
 
   readonly selectGroupRef = viewChild<ElementRef<HTMLElement>>('selectGroupRef');
-  readonly isMenuOpen = signal<boolean>(false);
+  readonly sourceMenu = createAnimatedDisclosure(170);
+  readonly isMenuOpen = this.sourceMenu.open;
+  readonly clipboardItemHovered = signal<boolean>(false);
 
-  readonly heroLines = PASSPORT_HERO_LINES;
+  readonly activeOperation = (() => {
+    const op = resolveActiveOperationFromLocation();
+    return op?.toolSlug === 'passport-photo' ? op : null;
+  })();
+  readonly heroLines = this.activeOperation
+    ? [{ text: this.activeOperation.h1 }]
+    : PASSPORT_HERO_LINES;
   readonly popularGroups = POPULAR_RESIZER_GROUPS;
 
   readonly currentGroupIndex = signal<number>(0);
@@ -654,8 +673,18 @@ export class PassportUploadLandingComponent implements OnInit, OnDestroy {
   readonly isDragOver = signal<boolean>(false);
 
   private readonly platformId = inject(PLATFORM_ID);
+  private readonly cloudDropbox = inject(CloudDropboxService, { optional: true });
+  private readonly cloudGoogleDrive = inject(CloudGoogleDriveService, { optional: true });
   private groupTimer: ReturnType<typeof setInterval> | null = null;
   private animTimer: ReturnType<typeof setTimeout> | null = null;
+
+  isDropboxConfigured(): boolean {
+    return Boolean(this.cloudDropbox?.isConfigured());
+  }
+
+  isGoogleDriveConfigured(): boolean {
+    return Boolean(this.cloudGoogleDrive?.isPickerConfigured());
+  }
 
   ngOnInit(): void {
     if (isPlatformBrowser(this.platformId) && typeof window !== 'undefined') {
@@ -684,28 +713,53 @@ export class PassportUploadLandingComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.sourceMenu.destroy();
     if (this.groupTimer) clearInterval(this.groupTimer);
     if (this.animTimer) clearTimeout(this.animTimer);
   }
 
   onPrimarySelectClick(): void {
-    this.isMenuOpen.set(false);
+    this.sourceMenu.close();
     this.selectPhotoClick.emit();
   }
 
   toggleMenu(e: MouseEvent): void {
     e.stopPropagation();
-    this.isMenuOpen.update(open => !open);
+    this.sourceMenu.toggle();
   }
 
   onSelectFromDevice(): void {
-    this.isMenuOpen.set(false);
+    this.sourceMenu.close();
     this.selectPhotoClick.emit();
   }
 
   onSelectFromClipboard(): void {
-    this.isMenuOpen.set(false);
+    this.sourceMenu.close();
     this.clipboardPasteClick.emit();
+  }
+
+  async onSelectFromDropbox(accountId?: string): Promise<void> {
+    await this.selectFromCloud('dropbox', accountId);
+  }
+
+  async onSelectFromGoogleDrive(accountId?: string): Promise<void> {
+    await this.selectFromCloud('google', accountId);
+  }
+
+  private async selectFromCloud(provider: 'dropbox' | 'google', accountId?: string): Promise<void> {
+    this.sourceMenu.close();
+    const opts = {
+      title: provider === 'google' ? 'Import photo from Google Drive' : 'Import photo from Dropbox',
+      acceptExtensions: ['jpg', 'jpeg', 'png', 'webp', 'heic', 'heif'],
+      multiple: false,
+      accountId
+    };
+    const files = provider === 'google'
+      ? await (this.cloudGoogleDrive?.openImportPicker(opts) ?? Promise.resolve([]))
+      : await (this.cloudDropbox?.openImportPicker(opts) ?? Promise.resolve([]));
+    if (files.length > 0) {
+      this.filesDropped.emit(files);
+    }
   }
 
   onPopularHover(paused: boolean): void {
@@ -751,14 +805,14 @@ export class PassportUploadLandingComponent implements OnInit, OnDestroy {
     if (!this.isMenuOpen()) return;
     const hostEl = this.selectGroupRef()?.nativeElement;
     if (hostEl && e.target instanceof Node && !hostEl.contains(e.target)) {
-      this.isMenuOpen.set(false);
+      this.sourceMenu.close();
     }
   }
 
   @HostListener('window:keydown.escape')
   onEscapeKey(): void {
     if (this.isMenuOpen()) {
-      this.isMenuOpen.set(false);
+      this.sourceMenu.close();
     }
   }
 }

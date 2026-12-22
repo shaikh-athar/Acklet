@@ -14,11 +14,12 @@ import {
 import { CommonModule } from '@angular/common';
 import { EmptyDropStateComponent } from '../empty-drop-state/empty-drop-state.component';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'shared-drop-highlight',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, EmptyDropStateComponent],
+  imports: [CommonModule, EmptyDropStateComponent, TranslocoPipe],
   template: `
     @if (hasNoItems()) {
       <!-- Empty Drop State (Rule 4: Items count is 0) -->

@@ -6,13 +6,15 @@ import { Title } from '@angular/platform-browser';
 import { filter } from 'rxjs/operators';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ToolAdService, ToolLayoutComponent, ToolShellConfig } from '@acklet/tool-shell';
+import { resolveActiveOperationFromLocation, applyOperationSeoTags, tKey } from '@acklet/shared';
 import { TOOL_REGISTRY, ToolRegistryItem } from '@acklet/tool-registry';
 import { AUDIO_CONVERTER_CONTENT } from '../config/audio-converter.content';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [CommonModule, RouterOutlet, ToolLayoutComponent],
+  imports: [CommonModule, RouterOutlet, ToolLayoutComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <ts-shell [tool]="activeManifest()" [config]="shellConfig">
@@ -67,18 +69,23 @@ export class AppComponent {
 
   private syncManifestFromUrl(url: string): void {
     const normalized = (url || (typeof window !== 'undefined' ? window.location.pathname : '')).toLowerCase();
-    const host = typeof window !== 'undefined' ? window.location.hostname.toLowerCase() : '';
-
-    const isTrimmerPath = normalized.includes('/audio-trimmer') || normalized.includes('/trim-audio');
-    const isConverterPath = normalized.includes('/audio-converter');
-    const isTrimmer = isTrimmerPath || (!isConverterPath && (host.startsWith('audio-trimmer.') || host.startsWith('trim-audio.')));
+    const isTrimmer = normalized.includes('/audio-trimmer') || normalized.includes('/trim-audio');
+    const activeOp = resolveActiveOperationFromLocation(normalized);
 
     if (isTrimmer) {
       this.activeManifest.set(TOOL_REGISTRY['audio-trimmer']);
-      this.titleService.setTitle('Audio Trimmer — Acklet');
+      if (activeOp?.toolSlug === 'audio-trimmer') {
+        applyOperationSeoTags(activeOp);
+      } else {
+        this.titleService.setTitle(tKey('audio-converter.app.audioTrimmerAcklet'));
+      }
     } else {
       this.activeManifest.set(TOOL_REGISTRY['audio-converter']);
-      this.titleService.setTitle(AUDIO_CONVERTER_CONTENT.toolTitle);
+      if (activeOp?.toolSlug === 'audio-converter') {
+        applyOperationSeoTags(activeOp);
+      } else {
+        this.titleService.setTitle(tKey(AUDIO_CONVERTER_CONTENT.toolTitle));
+      }
     }
   }
 }

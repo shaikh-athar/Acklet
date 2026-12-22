@@ -176,9 +176,6 @@ public class FeedbackService {
             return "Acklet Platform";
         }
         switch (toolId.toLowerCase()) {
-            case "airvault":
-            case "air-vault":
-                return "AirVault";
             case "json-lens":
             case "datalens":
             case "data-lens":

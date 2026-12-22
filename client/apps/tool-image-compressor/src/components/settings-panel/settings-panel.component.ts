@@ -2,7 +2,7 @@
 import { Component, ChangeDetectionStrategy, input, output, signal, computed, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { TsIconComponent } from '@acklet/tool-shell';
+import { ToolI18nService, TsIconComponent } from '@acklet/tool-shell';
 import { ImageCapabilityService } from '../../services/image-capability.service';
 import {
   CompressionSettings,
@@ -25,6 +25,13 @@ import { COMPRESSOR_CONFIG } from '../../config/compressor.config';
 import { CompressorStateService, DEFAULT_COMPRESSION_SETTINGS } from '../../services/compressor-state.service';
 import { CustomSelectComponent, CustomSelectOption } from '../custom-select/custom-select.component';
 import {
+  formatLocalizedBytes,
+  resolveDeveloperPresetDescription,
+  resolveDeveloperPresetLabel,
+  tc,
+  tcPlural,
+} from '../../services/compressor-i18n.util';
+import {
   calculateDynamicDefaultTarget,
   suggestTargets,
   isTargetVeryLow,
@@ -32,18 +39,19 @@ import {
   TargetSuggestion
 } from '../../services/target-suggestion.util';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-settings-panel',
   standalone: true,
-  imports: [CommonModule, FormsModule, TsIconComponent, CustomSelectComponent],
+  imports: [CommonModule, FormsModule, TsIconComponent, CustomSelectComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="sidebar-inner-card" [class.is-editing-item]="!!editingItem()" [class.is-sheet-mode]="isMobileSheet()">
       <!-- Sidebar Header -->
       @if (!isMobileSheet()) {
         <div class="sidebar-header">
-          <h3 class="sidebar-title">Compression Settings</h3>
-          <span class="sidebar-subtitle">Applies to all images</span>
+          <h3 class="sidebar-title">{{ t('image-compressor.settings.title') }}</h3>
+          <span class="sidebar-subtitle">{{ t('image-compressor.settings.subtitle') }}</span>
         </div>
       }
 
@@ -53,14 +61,14 @@ import {
         <!-- Section 1: Target Format -->
         <div class="sidebar-section">
           <div class="sidebar-section-header">
-            <label class="sidebar-section-label">OUTPUT FORMAT</label>
+            <label class="sidebar-section-label">{{ t('image-compressor.settings.outputFormatLabel') }}</label>
             <span class="format-badge-recommended">
               {{ (currentSettings().outputFormat || 'original') | uppercase }}
             </span>
           </div>
 
-          <div class="format-chips-grid" role="radiogroup" aria-label="Output format">
-            @for (fmt of availableFormats; track fmt.value) {
+          <div class="format-chips-grid" role="radiogroup" [attr.aria-label]="t('image-compressor.settings.outputFormatAria')">
+            @for (fmt of availableFormats(); track fmt.value) {
               <button
                 type="button"
                 class="format-chip-btn"
@@ -79,7 +87,7 @@ import {
         <!-- Section 2: Target File Size -->
         <div class="sidebar-section">
           <div class="sidebar-section-header">
-            <label class="sidebar-section-label">TARGET FILE SIZE</label>
+            <label class="sidebar-section-label">{{ t('image-compressor.settings.targetFileSizeLabel') }}</label>
           </div>
 
           <div class="target-size-box font-mono">
@@ -92,15 +100,15 @@ import {
                 class="target-input"
                 [value]="displayTargetValue()"
                 (input)="onTargetValueInput($event)"
-                aria-label="Target file size number"
+                [attr.aria-label]="t('image-compressor.settings.targetValueAria')"
               />
               <div class="target-unit-wrapper">
                 <app-custom-select
-                  [options]="unitOptions"
+                  [options]="unitOptions()"
                   [value]="displayTargetUnit()"
                   (valueChange)="onTargetUnitSelect($event)"
                   size="sm"
-                  ariaLabel="Target file size unit"
+                  [ariaLabel]="t('image-compressor.settings.targetUnitAria')"
                 />
               </div>
             </div>
@@ -108,7 +116,7 @@ import {
             <!-- Quick Badges Row -->
             @if (singleImageSuggestions().length > 0) {
               <div class="target-presets-row">
-                <span class="quick-chips-label">Quick:</span>
+                <span class="quick-chips-label">{{ t('image-compressor.settings.quickLabel') }}</span>
                 @for (tp of singleImageSuggestions(); track tp.label) {
                   <button
                     type="button"
@@ -125,7 +133,7 @@ import {
             @if (isTargetVeryLowWarning()) {
               <div class="target-low-warning">
                 <ts-icon name="info" [size]="12" />
-                <span>Very small targets may reduce image size.</span>
+                <span>{{ t('image-compressor.settings.lowTargetWarning') }}</span>
               </div>
             }
           </div>
@@ -134,15 +142,15 @@ import {
         <!-- Section 3: Transforms (Default Visible) -->
         <div class="sidebar-section">
           <div class="sidebar-section-header">
-            <label class="sidebar-section-label">TRANSFORMS</label>
+            <label class="sidebar-section-label">{{ t('image-compressor.settings.transformsLabel') }}</label>
             <button
               type="button"
               class="reset-defaults-link"
               (click)="onResetToDefaults()"
-              title="Reset settings to defaults"
+              [title]="t('image-compressor.settings.resetDefaultsTitle')"
             >
               <ts-icon name="rotate-ccw" [size]="11" />
-              <span>Reset to defaults</span>
+              <span>{{ t('image-compressor.settings.resetDefaultsBtn') }}</span>
             </button>
           </div>
 
@@ -151,28 +159,28 @@ import {
               type="button"
               class="transform-btn"
               (click)="rotateLeft()"
-              title="Rotate 90° counter-clockwise"
+              [title]="t('image-compressor.settings.rotateLeftTitle')"
             >
               <ts-icon name="rotate-ccw" [size]="13" />
-              <span>90&deg; Left</span>
+              <span>{{ t('image-compressor.settings.rotateLeft') }}</span>
             </button>
             <button
               type="button"
               class="transform-btn"
               (click)="rotateRight()"
-              title="Rotate 90° clockwise"
+              [title]="t('image-compressor.settings.rotateRightTitle')"
             >
               <ts-icon name="rotate-cw" [size]="13" />
-              <span>90&deg; Right</span>
+              <span>{{ t('image-compressor.settings.rotateRight') }}</span>
             </button>
             <button
               type="button"
               class="transform-btn"
               (click)="flipHorizontal()"
-              title="Flip horizontally"
+              [title]="t('image-compressor.settings.flipHTitle')"
             >
               <ts-icon name="maximize-2" [size]="13" />
-              <span>Flip H</span>
+              <span>{{ t('image-compressor.settings.flipH') }}</span>
             </button>
           </div>
         </div>
@@ -183,11 +191,11 @@ import {
             type="button"
             class="profiles-text-link"
             (click)="openProfileManager.emit()"
-            title="Open optimization profiles"
-            aria-label="Optimization profiles"
+            [title]="t('image-compressor.settings.profilesLinkTitle')"
+            [attr.aria-label]="t('image-compressor.settings.profilesLinkAria')"
           >
             <ts-icon name="bookmark" [size]="12" />
-            <span>Optimization profiles</span>
+            <span>{{ t('image-compressor.settings.profilesLink') }}</span>
           </button>
         </div>
 
@@ -198,7 +206,7 @@ import {
         @if (isCompressing()) {
           <button type="button" class="sidebar-primary-cta is-converting" disabled>
             <span class="spinner-circle-sm"></span>
-            <span>Compressing...</span>
+            <span>{{ t('image-compressor.workspace.mobile.compressingBtn') }}</span>
           </button>
         } @else if (totalCount() > 0) {
           <button
@@ -206,7 +214,7 @@ import {
             class="sidebar-primary-cta btn-primary-action"
             (click)="compressAllRequested.emit()"
           >
-            <span>Compress {{ totalCount() }} {{ totalCount() === 1 ? 'image' : 'images' }}</span>
+            <span>{{ tPlural(totalCount(), 'image-compressor.workspace.mobile.compressCta') }}</span>
             <ts-icon name="arrow-right" [size]="16" />
           </button>
         }
@@ -1306,16 +1314,36 @@ export class SettingsPanelComponent {
   readonly downloadAllRequested = output<void>();
   readonly compressMoreRequested = output<void>();
 
+  private readonly i18n = inject(ToolI18nService, { optional: true });
+
+  t(key: string, params?: Record<string, string | number>): string {
+    return tc(this.i18n, key, params);
+  }
+
+  tPlural(count: number, keyPrefix: string, params?: Record<string, string | number>): string {
+    return tcPlural(this.i18n, count, keyPrefix, params);
+  }
+
   readonly advancedCodecOpen = signal<boolean>(false);
 
-  readonly resizeOptions: CustomSelectOption[] = [
-    { value: 'target-size', label: 'Target file size (KB / MB)', badge: 'Default' }
-  ];
+  readonly resizeOptions = computed<CustomSelectOption[]>(() => {
+    this.i18n?.locale();
+    return [
+      {
+        value: 'target-size',
+        label: this.t('image-compressor.customizeModal.targetSizeOptionDefault'),
+        badge: this.t('image-compressor.customizeModal.defaultBadge')
+      }
+    ];
+  });
 
-  readonly unitOptions: CustomSelectOption[] = [
-    { value: 'KB', label: 'KB' },
-    { value: 'MB', label: 'MB' }
-  ];
+  readonly unitOptions = computed<CustomSelectOption[]>(() => {
+    this.i18n?.locale();
+    return [
+      { value: 'KB', label: this.t('common.units.kb') },
+      { value: 'MB', label: this.t('common.units.mb') }
+    ];
+  });
 
   readonly singleTargetImage = computed<ImageItem | null>(() => {
     const editing = this.editingItem();
@@ -1407,22 +1435,28 @@ export class SettingsPanelComponent {
 
   readonly developerPresets = DEVELOPER_PRESETS;
 
-  readonly developerPresetOptions = computed<CustomSelectOption[]>(() => [
-    { value: 'none', label: 'None (Standard)' },
-    ...this.developerPresets.map(dp => ({
-      value: dp.key,
-      label: `${dp.label} (${dp.targetFormat.toUpperCase()}, Q${dp.quality})`,
-      sub: dp.description
-    }))
-  ]);
+  readonly developerPresetOptions = computed<CustomSelectOption[]>(() => {
+    this.i18n?.locale();
+    return [
+      { value: 'none', label: this.t('image-compressor.settings.presetNone') },
+      ...this.developerPresets.map(dp => ({
+        value: dp.key,
+        label: `${resolveDeveloperPresetLabel(this.i18n, dp.key, dp.label)} (${dp.targetFormat.toUpperCase()}, Q${dp.quality})`,
+        sub: resolveDeveloperPresetDescription(this.i18n, dp.key, dp.description)
+      }))
+    ];
+  });
 
-  readonly availableFormats: Array<{ value: OutputFormatOption; label: string; title: string }> = [
-    { value: 'original', label: 'ORIGINAL', title: 'Keep original format' },
-    { value: 'webp', label: 'WEBP', title: 'Modern high-efficiency WebP' },
-    { value: 'jpeg', label: 'JPG', title: 'Universal JPEG format' },
-    { value: 'png', label: 'PNG', title: 'Lossless PNG with transparency' },
-    { value: 'avif', label: 'AVIF', title: 'Next-gen AV1 image format' }
-  ];
+  readonly availableFormats = computed<Array<{ value: OutputFormatOption; label: string; title: string }>>(() => {
+    this.i18n?.locale();
+    return [
+      { value: 'original', label: this.t('common.formats.original'), title: this.t('image-compressor.settings.formats.originalTitle') },
+      { value: 'webp', label: this.t('common.formats.webp'), title: this.t('image-compressor.settings.formats.webpTitle') },
+      { value: 'jpeg', label: this.t('common.formats.jpg'), title: this.t('image-compressor.settings.formats.jpgTitle') },
+      { value: 'png', label: this.t('common.formats.png'), title: this.t('image-compressor.settings.formats.pngTitle') },
+      { value: 'avif', label: this.t('common.formats.avif'), title: this.t('image-compressor.settings.formats.avifTitle') }
+    ];
+  });
 
   readonly currentSettings = computed<CompressionSettings>(() => {
     const item = this.editingItem();
@@ -1438,11 +1472,12 @@ export class SettingsPanelComponent {
   });
 
   readonly qualityTierLabel = computed<string>(() => {
+    this.i18n?.locale();
     const q = this.currentQuality();
-    if (q >= 92) return 'Maximum Quality';
-    if (q >= 78) return 'Balanced (Recommended)';
-    if (q >= 50) return 'Standard Compression';
-    return 'Smallest File Size';
+    if (q >= 92) return this.t('image-compressor.settings.quality.tierPanelMax');
+    if (q >= 78) return this.t('image-compressor.settings.quality.tierBalanced');
+    if (q >= 50) return this.t('image-compressor.settings.quality.tierPanelStandard');
+    return this.t('image-compressor.settings.quality.tierPanelSmallest');
   });
 
   readonly currentVariants = computed<ImageVariantConfig[]>(() => {
@@ -1772,10 +1807,6 @@ export class SettingsPanelComponent {
   }
 
   formatBytes(bytes: number): string {
-    if (bytes === 0) return '0 B';
-    const k = 1024;
-    const sizes = ['B', 'KB', 'MB', 'GB'];
-    const i = Math.floor(Math.log(bytes) / Math.log(k));
-    return `${(bytes / Math.pow(k, i)).toFixed(i === 0 ? 0 : 1)} ${sizes[i]}`;
+    return formatLocalizedBytes(bytes, this.i18n);
   }
 }

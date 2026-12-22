@@ -1,11 +1,13 @@
 // apps/tool-color-studio/src/components/landing/color-studio-landing.component.ts
-import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
+import { Component, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { ColorStudioStateService } from '../../services/color-studio-state.service';
 import { ColorStudioTab } from '../../models/color.models';
 import { TsIconComponent } from '@acklet/tool-shell';
+import { ToolMappedIconComponent } from '@acklet/icons';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 interface UtilityModuleCard {
   id: ColorStudioTab;
   route: string;
@@ -17,19 +19,19 @@ interface UtilityModuleCard {
 @Component({
   selector: 'app-color-studio-landing',
   standalone: true,
-  imports: [CommonModule, TsIconComponent],
+  imports: [CommonModule, TsIconComponent, ToolMappedIconComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="landing-page-container">
       
       <!-- Minimal Page Heading -->
       <header class="landing-header">
-        <h1 class="landing-title">Color Studio</h1>
-        <p class="landing-description">Everything you need to choose, create and test colors.</p>
+        <h1 class="landing-title">{{ 'color-studio.colorStudioLanding.colorStudio' | transloco }}</h1>
+        <p class="landing-description">{{ 'color-studio.colorStudioLanding.everythingYouNeedToChooseCreate' | transloco }}</p>
       </header>
 
       <!-- Six Module Cards Grid -->
-      <div class="modules-grid" role="list" aria-label="Color Studio Tools">
+      <div class="modules-grid" role="list" [attr.aria-label]="'color-studio.colorStudioLanding.colorStudioToolsAria' | transloco">
         @for (card of modules; track card.id) {
           <div 
             class="module-card"
@@ -37,18 +39,26 @@ interface UtilityModuleCard {
             role="listitem"
             tabindex="0"
             (keydown.enter)="navigateToModule(card.id, card.route)"
+            (pointerenter)="hoveredModuleId.set(card.id)"
+            (pointerleave)="clearHovered(card.id)"
+            (focusin)="focusedModuleId.set(card.id)"
+            (focusout)="clearFocused(card.id)"
           >
             <div class="card-icon-box">
-              <ts-icon [name]="card.icon" [size]="20" />
+              <app-tool-mapped-icon
+                [toolId]="'color-studio/' + card.route"
+                [size]="21"
+                [active]="hoveredModuleId() === card.id || focusedModuleId() === card.id"
+              />
             </div>
 
             <div class="card-content">
-              <h2 class="card-title">{{ card.title }}</h2>
-              <p class="card-desc">{{ card.description }}</p>
+              <h2 class="card-title">{{ card.title | transloco }}</h2>
+              <p class="card-desc">{{ card.description | transloco }}</p>
             </div>
 
             <div class="card-action">
-              <span class="action-text">Open {{ card.title }}</span>
+              <span class="action-text">{{ 'color-studio.colorStudioLanding.open' | transloco : { v0: (card.title | transloco) } }}</span>
               <ts-icon name="arrow-right" [size]="14" class="action-icon" />
             </div>
           </div>
@@ -202,58 +212,65 @@ export class ColorStudioLandingComponent {
   private router = inject(Router);
   private state = inject(ColorStudioStateService);
 
+  public readonly hoveredModuleId = signal<ColorStudioTab | null>(null);
+  public readonly focusedModuleId = signal<ColorStudioTab | null>(null);
+
+  public clearHovered(id: ColorStudioTab): void {
+    if (this.hoveredModuleId() === id) this.hoveredModuleId.set(null);
+  }
+
+  public clearFocused(id: ColorStudioTab): void {
+    if (this.focusedModuleId() === id) this.focusedModuleId.set(null);
+  }
+
   public readonly modules: UtilityModuleCard[] = [
     {
       id: 'picker',
       route: 'color-picker',
-      title: 'Color Picker',
+      title: 'tools.color-studio/color-picker.name',
       icon: 'pipette',
-      description: 'Choose a color and adjust its brightness and transparency.'
+      description: 'tools.color-studio/color-picker.shortDescription'
     },
     {
       id: 'extractor',
       route: 'image-extractor',
-      title: 'Image Extractor',
+      title: 'tools.color-studio/image-extractor.name',
       icon: 'image',
-      description: 'Upload an image to extract its main colors.'
+      description: 'tools.color-studio/image-extractor.shortDescription'
     },
     {
       id: 'gradient',
       route: 'gradient-generator',
-      title: 'Gradient Generator',
+      title: 'tools.color-studio/gradient-generator.name',
       icon: 'layers',
-      description: 'Create linear, radial, and conic CSS gradients.'
+      description: 'tools.color-studio/gradient-generator.shortDescription'
     },
     {
       id: 'contrast',
       route: 'contrast-checker',
-      title: 'Contrast Checker',
+      title: 'tools.color-studio/contrast-checker.name',
       icon: 'check-circle',
-      description: 'Check color contrast and evaluate WCAG accessibility compliance.'
+      description: 'tools.color-studio/contrast-checker.shortDescription'
     },
     {
       id: 'palette',
       route: 'palette-generator',
-      title: 'Palette Generator',
+      title: 'tools.color-studio/palette-generator.name',
       icon: 'sliders',
-      description: 'Generate color palettes using color wheel harmony rules.'
+      description: 'tools.color-studio/palette-generator.shortDescription'
     },
     {
       id: 'simulator',
       route: 'vision-simulator',
-      title: 'Vision Simulator',
+      title: 'tools.color-studio/vision-simulator.name',
       icon: 'eye',
-      description: 'Simulate color vision deficiencies on images and palettes.'
+      description: 'tools.color-studio/vision-simulator.shortDescription'
     }
   ];
 
   public navigateToModule(id: ColorStudioTab, route: string): void {
     this.state.setActiveModule(id);
-    let target = `/colorstudio/${route}`;
-    if (this.router.url.includes('/tools/colorstudio') || this.router.url.includes('/tools/color-studio')) {
-      target = `/tools/colorstudio/${route}`;
-    }
-    this.router.navigateByUrl(target).catch(() => {
+    this.router.navigateByUrl(`/color-studio/${route}`).catch(() => {
       this.router.navigate([route]);
     });
   }

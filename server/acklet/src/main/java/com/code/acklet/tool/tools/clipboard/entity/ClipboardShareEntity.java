@@ -26,6 +26,19 @@ public class ClipboardShareEntity {
     @Column(name = "owner_token", length = 64)
     private String ownerToken;
 
+    @Column(name = "owner_user_id")
+    private java.util.UUID ownerUserId;
+
+    @Column(name = "owner_display_name", length = 120)
+    private String ownerDisplayName;
+
+    @Column(name = "title", length = 160)
+    private String title;
+
+    @Column(name = "visibility", length = 32, nullable = false)
+    @Builder.Default
+    private String visibility = "PUBLIC_CODE";
+
     @Column(name = "pin_hash")
     private String pinHash;
 

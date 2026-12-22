@@ -3,19 +3,23 @@ import { Component, input, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TsIconComponent } from './ts-icon.component';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 /**
  * Backward compatibility alias for lib-tool-icon, routing directly through ts-icon.
  */
 @Component({
   selector: 'lib-tool-icon',
   standalone: true,
-  imports: [CommonModule, TsIconComponent],
+  imports: [CommonModule, TsIconComponent, TranslocoPipe],
   template: `
     <ts-icon 
       [name]="name()" 
       [size]="computedSize()" 
       [tone]="'inherit'" 
-      [animateOn]="'hover'" 
+      [animateOn]="'hover'"
+      [attr.role]="ariaLabel() ? 'img' : null"
+      [attr.aria-label]="ariaLabel() || null"
+      [attr.aria-hidden]="ariaLabel() ? null : 'true'"
     />
   `,
   styles: [
@@ -33,6 +37,7 @@ export class ToolIconComponent {
   readonly name = input.required<string>();
   readonly class = input<string>('size-5');
   readonly strokeWidth = input<number>(2);
+  readonly ariaLabel = input<string | null>(null);
 
   readonly computedSize = computed<number>(() => {
     const cls = this.class() || '';

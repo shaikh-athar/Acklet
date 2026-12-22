@@ -1,15 +1,16 @@
 // packages/tool-shell/src/components/primitive/ts-tool-row.component.ts
-import { Component, input, output, computed } from '@angular/core';
+import { Component, input, output, computed, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ToolRegistryItem } from '@acklet/tool-registry';
 import { getToolUrl } from '@acklet/shared';
 import { TsIconComponent } from '../icon/ts-icon.component';
 import { TsToolTileComponent } from './ts-tool-tile.component';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'ts-tool-row',
   standalone: true,
-  imports: [CommonModule, TsIconComponent, TsToolTileComponent],
+  imports: [CommonModule, TsIconComponent, TsToolTileComponent, TranslocoPipe],
   template: `
     @if (isComingSoon()) {
       <div 
@@ -17,13 +18,13 @@ import { TsToolTileComponent } from './ts-tool-tile.component';
         [attr.aria-disabled]="true"
       >
         <div class="ts-media-box">
-          <ts-tool-tile [icon]="tool().icon" [name]="tool().name" [category]="tool().category" [size]="44" />
+          <ts-tool-tile [toolId]="tool().slug" [icon]="tool().icon" [name]="tool().name" [category]="tool().category" [size]="44" variant="neutral" />
         </div>
 
         <div class="ts-card-info">
           <div class="ts-card-title-line">
             <span class="ts-card-name">{{ tool().name }}</span>
-            <span class="ts-badge ts-badge-soon">Soon</span>
+            <span class="ts-badge ts-badge-soon">{{ 'shell.tsToolRow.soon' | transloco }}</span>
           </div>
           @if (tool().shortDescription) {
             <p class="ts-card-desc">{{ tool().shortDescription }}</p>
@@ -38,9 +39,21 @@ import { TsToolTileComponent } from './ts-tool-tile.component';
         [attr.data-tool-slug]="tool().slug"
         [class.is-maintenance]="tool().status === 'maintenance'"
         (click)="onRowClick($event, cardLink)"
+        (pointerenter)="isHovered.set(true)"
+        (pointerleave)="isHovered.set(false)"
+        (focusin)="isFocused.set(true)"
+        (focusout)="isFocused.set(false)"
       >
         <div class="ts-media-box">
-          <ts-tool-tile [icon]="tool().icon" [name]="tool().name" [category]="tool().category" [size]="44" />
+          <ts-tool-tile
+            [toolId]="tool().slug"
+            [icon]="tool().icon"
+            [name]="tool().name"
+            [category]="tool().category"
+            [size]="44"
+            variant="neutral"
+            [active]="isHovered() || isFocused()"
+          />
         </div>
 
         <div class="ts-card-info">
@@ -56,7 +69,7 @@ import { TsToolTileComponent } from './ts-tool-tile.component';
           <button 
             type="button" 
             class="ts-action-btn-circle" 
-            aria-label="Open tool"
+            [attr.aria-label]="'shell.tsToolRow.openToolAria' | transloco"
             tabindex="-1"
             (click)="onPlusClick($event)"
           >
@@ -229,6 +242,8 @@ export class TsToolRowComponent {
   readonly tool = input.required<ToolRegistryItem>();
   readonly rowClick = output<{ tool: ToolRegistryItem; rect: DOMRect; mouseEvent: MouseEvent }>();
 
+  readonly isHovered = signal<boolean>(false);
+  readonly isFocused = signal<boolean>(false);
   readonly isComingSoon = computed(() => this.tool().status === 'coming-soon');
   readonly toolUrl = computed(() => getToolUrl(this.tool().slug));
 

@@ -4,10 +4,11 @@ import { CommonModule } from '@angular/common';
 import { ToolContextService, ToastMessage } from '../../services/tool-context.service';
 import { TsIconComponent } from '../icon/ts-icon.component';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'ts-toast-container',
   standalone: true,
-  imports: [CommonModule, TsIconComponent],
+  imports: [CommonModule, TsIconComponent, TranslocoPipe],
   template: `
     <div class="ts-toast-stack" aria-live="polite" aria-atomic="true">
       @for (t of contextService.toasts(); track t.id) {
@@ -27,7 +28,7 @@ import { TsIconComponent } from '../icon/ts-icon.component';
             }
             <span class="ts-toast-msg">{{ t.message }}</span>
           </div>
-          <button type="button" class="ts-toast-close" (click)="contextService.removeToast(t.id)" aria-label="Close notification">
+          <button type="button" class="ts-toast-close" (click)="contextService.removeToast(t.id)" [attr.aria-label]="'shell.tsToast.closeNotificationAria' | transloco">
             <ts-icon name="x" [size]="12" />
           </button>
         </div>

@@ -1,21 +1,23 @@
 // packages/tool-shell/src/components/tool-suite/tool-workspace.component.ts
-import { Component, ChangeDetectionStrategy, input, output, signal } from '@angular/core';
+import { Component, ChangeDetectionStrategy, inject, input, output, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TsIconComponent } from '../icon/ts-icon.component';
+import { ToolI18nService } from '../../services/tool-i18n.service';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-tool-workspace',
   standalone: true,
-  imports: [CommonModule, TsIconComponent],
+  imports: [CommonModule, TsIconComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="tool-workspace-layout">
       <!-- LEFT COLUMN: Main Gallery Stage -->
-      <main class="tool-stage" aria-label="Files queue">
+      <main class="tool-stage" [attr.aria-label]="i18n.t('shell.workspace.filesQueueAria')">
         <!-- Stage Header: Exact same left edge as grid & topbar -->
         <div class="stage-header-row">
           <div class="stage-title-wrap">
-            <h2 class="stage-heading">{{ listTitle() }}</h2>
+            <h2 class="stage-heading">{{ resolvedListTitle() }}</h2>
             <span class="stage-count-pill">{{ count() }} / {{ limit() }}</span>
           </div>
 
@@ -25,11 +27,11 @@ import { TsIconComponent } from '../icon/ts-icon.component';
               class="stage-action-primary-btn"
               (click)="addFilesClicked.emit()"
               [disabled]="count() >= limit() || isProcessing()"
-              title="Add more files to batch"
-              aria-label="Add files"
+              [title]="i18n.t('shell.workspace.addMoreTitle')"
+              [attr.aria-label]="i18n.t('shell.workspace.addFiles')"
             >
               <ts-icon name="plus" [size]="14" />
-              <span>Add files</span>
+              <span>{{ i18n.t('shell.workspace.addFiles') }}</span>
             </button>
 
             @if (hasMoreAction()) {
@@ -39,10 +41,10 @@ import { TsIconComponent } from '../icon/ts-icon.component';
                   class="stage-action-secondary-btn"
                   (click)="isMoreOpen.set(!isMoreOpen())"
                   [attr.aria-expanded]="isMoreOpen()"
-                  title="More actions"
-                  aria-label="More actions"
+                  [title]="i18n.t('shell.workspace.moreActions')"
+                  [attr.aria-label]="i18n.t('shell.workspace.moreActions')"
                 >
-                  <span>More</span>
+                  <span>{{ i18n.t('shell.workspace.more') }}</span>
                   <ts-icon [name]="isMoreOpen() ? 'chevron-up' : 'chevron-down'" [size]="12" />
                 </button>
 
@@ -55,7 +57,7 @@ import { TsIconComponent } from '../icon/ts-icon.component';
                       (click)="selectAllClicked.emit(); isMoreOpen.set(false)"
                     >
                       <ts-icon name="check-square" [size]="14" />
-                      <span>Select all</span>
+                      <span>{{ i18n.t('shell.workspace.selectAll') }}</span>
                     </button>
                     <button
                       type="button"
@@ -64,7 +66,7 @@ import { TsIconComponent } from '../icon/ts-icon.component';
                       (click)="resetAllClicked.emit(); isMoreOpen.set(false)"
                     >
                       <ts-icon name="rotate-ccw" [size]="14" />
-                      <span>Reset all</span>
+                      <span>{{ i18n.t('shell.workspace.resetAll') }}</span>
                     </button>
                   </div>
                 }
@@ -76,11 +78,11 @@ import { TsIconComponent } from '../icon/ts-icon.component';
               class="stage-action-ghost-btn"
               (click)="clearAllClicked.emit()"
               [disabled]="isProcessing() || count() === 0"
-              title="Clear all files"
-              aria-label="Clear all files"
+              [title]="i18n.t('shell.workspace.clearAllTitle')"
+              [attr.aria-label]="i18n.t('shell.workspace.clearAllTitle')"
             >
               <ts-icon name="trash-2" [size]="14" />
-              <span>Clear</span>
+              <span>{{ i18n.t('shell.workspace.clear') }}</span>
             </button>
           </div>
         </div>
@@ -92,7 +94,7 @@ import { TsIconComponent } from '../icon/ts-icon.component';
       </main>
 
       <!-- RIGHT COLUMN: Settings Panel -->
-      <aside class="tool-sidebar-panel" aria-label="Tool configuration">
+      <aside class="tool-sidebar-panel" [attr.aria-label]="i18n.t('shell.workspace.configAria')">
         <ng-content select="[panel-slot]" />
       </aside>
     </div>
@@ -345,7 +347,13 @@ import { TsIconComponent } from '../icon/ts-icon.component';
   `]
 })
 export class ToolWorkspaceComponent {
+  readonly i18n = inject(ToolI18nService);
   readonly listTitle = input<string>('Files to Process');
+
+  resolvedListTitle(): string {
+    const raw = this.listTitle();
+    return raw === 'Files to Process' ? this.i18n.t('shell.workspace.defaultTitle') : raw;
+  }
   readonly count = input<number>(0);
   readonly limit = input<number>(50);
   readonly isProcessing = input<boolean>(false);

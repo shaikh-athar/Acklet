@@ -29,10 +29,11 @@ import {
 import { GradientService } from '../../services/gradient.service';
 import { TsIconComponent } from '@acklet/tool-shell';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-gradient-repair',
   standalone: true,
-  imports: [CommonModule, FormsModule, TsIconComponent],
+  imports: [CommonModule, FormsModule, TsIconComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (isOpen) {
@@ -53,8 +54,8 @@ import { TsIconComponent } from '@acklet/tool-shell';
                 <ts-icon name="wand-2" [size]="18" />
               </div>
               <div class="header-text-group">
-                <h2 id="repair-modal-title" class="repair-title">Intelligent Gradient Repair & Auto Improve</h2>
-                <p class="repair-subtitle">Analyze colors, stop spacing, and transitions to automatically optimize gradient quality.</p>
+                <h2 id="repair-modal-title" class="repair-title">{{ 'color-studio.gradientModule.intelligentGradientRepairAutoImproveTitl' | transloco }}</h2>
+                <p class="repair-subtitle">{{ 'color-studio.gradientRepair.analyzeColorsStopSpacingAndTransitions' | transloco }}</p>
               </div>
             </div>
 
@@ -62,8 +63,8 @@ import { TsIconComponent } from '@acklet/tool-shell';
               type="button" 
               class="close-modal-btn" 
               (click)="closeModal()"
-              title="Close Repair Dialog"
-              aria-label="Close"
+              [attr.title]="'color-studio.gradientRepair.closeRepairDialogTitle' | transloco"
+              [attr.aria-label]="'common.actions.close' | transloco"
             >
               <ts-icon name="x" [size]="16" />
             </button>
@@ -91,7 +92,7 @@ import { TsIconComponent } from '@acklet/tool-shell';
               <!-- Custom Strategy Options (When custom is active) -->
               @if (selectedStrategy() === 'custom') {
                 <div class="custom-options-panel">
-                  <span class="custom-panel-title">Select properties to repair:</span>
+                  <span class="custom-panel-title">{{ 'color-studio.gradientRepair.selectPropertiesToRepair' | transloco }}</span>
                   <div class="custom-checkboxes-grid">
                     <label class="custom-checkbox-item">
                       <input 
@@ -99,7 +100,7 @@ import { TsIconComponent } from '@acklet/tool-shell';
                         [(ngModel)]="customOptions.stopPositions"
                         (change)="recomputeRepair()" 
                       />
-                      <span>Normalize Stop Positions & Boundaries (0%–100%)</span>
+                      <span>{{ 'color-studio.gradientRepair.normalizeStopPositionsBoundaries0100' | transloco }}</span>
                     </label>
 
                     <label class="custom-checkbox-item">
@@ -108,7 +109,7 @@ import { TsIconComponent } from '@acklet/tool-shell';
                         [(ngModel)]="customOptions.colorTransitions"
                         (change)="recomputeRepair()" 
                       />
-                      <span>Smooth Transitions (ΔE Weighting)</span>
+                      <span>{{ 'color-studio.gradientRepair.smoothTransitionsEWeighting' | transloco }}</span>
                     </label>
 
                     <label class="custom-checkbox-item">
@@ -117,7 +118,7 @@ import { TsIconComponent } from '@acklet/tool-shell';
                         [(ngModel)]="customOptions.colorHarmony"
                         (change)="recomputeRepair()" 
                       />
-                      <span>Harmonize Colors with Primary Anchor</span>
+                      <span>{{ 'color-studio.gradientRepair.harmonizeColorsWithPrimaryAnchor' | transloco }}</span>
                     </label>
 
                     <label class="custom-checkbox-item">
@@ -126,7 +127,7 @@ import { TsIconComponent } from '@acklet/tool-shell';
                         [(ngModel)]="customOptions.balanceBrightnessSaturation"
                         (change)="recomputeRepair()" 
                       />
-                      <span>Balance Brightness & Saturation Extremes</span>
+                      <span>{{ 'color-studio.gradientRepair.balanceBrightnessSaturationExtremes' | transloco }}</span>
                     </label>
 
                     <label class="custom-checkbox-item">
@@ -135,7 +136,7 @@ import { TsIconComponent } from '@acklet/tool-shell';
                         [(ngModel)]="customOptions.gradientAngle"
                         (change)="recomputeRepair()" 
                       />
-                      <span>Snap Linear Angle to Clean 45° Steps</span>
+                      <span>{{ 'color-studio.gradientRepair.snapLinearAngleToClean45' | transloco }}</span>
                     </label>
 
                     <label class="custom-checkbox-item">
@@ -144,7 +145,7 @@ import { TsIconComponent } from '@acklet/tool-shell';
                         [(ngModel)]="customOptions.cssConfig"
                         (change)="recomputeRepair()" 
                       />
-                      <span>Validate Radial/Conic Coordinates & CSS</span>
+                      <span>{{ 'color-studio.gradientRepair.validateRadialConicCoordinatesCss' | transloco }}</span>
                     </label>
                   </div>
                 </div>
@@ -157,7 +158,7 @@ import { TsIconComponent } from '@acklet/tool-shell';
               <!-- Original Gradient Card -->
               <div class="comparison-card original-card">
                 <div class="comparison-header">
-                  <span class="card-badge original-badge">Original Gradient</span>
+                  <span class="card-badge original-badge">{{ 'color-studio.gradientRepair.originalGradient' | transloco }}</span>
                   <span class="spec-tag">{{ getOriginalSummary() }}</span>
                 </div>
 
@@ -179,7 +180,7 @@ import { TsIconComponent } from '@acklet/tool-shell';
               <!-- Repaired Gradient Card -->
               <div class="comparison-card repaired-card">
                 <div class="comparison-header">
-                  <span class="card-badge repaired-badge">Repaired Gradient</span>
+                  <span class="card-badge repaired-badge">{{ 'color-studio.gradientRepair.repairedGradient' | transloco }}</span>
                   <span class="spec-tag accent-spec">{{ getRepairedSummary() }}</span>
                 </div>
 
@@ -206,7 +207,7 @@ import { TsIconComponent } from '@acklet/tool-shell';
             <!-- Analysis Summary Badges -->
             <div class="analysis-summary-bar">
               <div class="summary-metric-card">
-                <span class="metric-label">Stop Positions</span>
+                <span class="metric-label">{{ 'color-studio.gradientRepair.stopPositions' | transloco }}</span>
                 <span 
                   class="status-chip"
                   [class.status-good]="repairResult()?.analysis?.summary?.stopPositionsStatus === 'good'"
@@ -217,7 +218,7 @@ import { TsIconComponent } from '@acklet/tool-shell';
               </div>
 
               <div class="summary-metric-card">
-                <span class="metric-label">Color Transitions</span>
+                <span class="metric-label">{{ 'color-studio.gradientRepair.colorTransitions' | transloco }}</span>
                 <span 
                   class="status-chip"
                   [class.status-good]="repairResult()?.analysis?.summary?.transitionsStatus === 'good'"
@@ -228,16 +229,16 @@ import { TsIconComponent } from '@acklet/tool-shell';
               </div>
 
               <div class="summary-metric-card">
-                <span class="metric-label">Color Harmony</span>
+                <span class="metric-label">{{ 'color-studio.gradientRepair.colorHarmony' | transloco }}</span>
                 <span class="status-chip status-info">
                   {{ repairResult()?.analysis?.summary?.colorHarmonyLabel || 'Cohesive' }}
                 </span>
               </div>
 
               <div class="summary-metric-card">
-                <span class="metric-label">CSS Validity</span>
+                <span class="metric-label">{{ 'color-studio.gradientRepair.cssValidity' | transloco }}</span>
                 <span class="status-chip status-good">
-                  Valid CSS
+                  {{ 'color-studio.gradientRepair.validCss' | transloco }}
                 </span>
               </div>
             </div>
@@ -285,9 +286,9 @@ import { TsIconComponent } from '@acklet/tool-shell';
 
                           @if (finding.originalValue && finding.suggestedValue) {
                             <div class="finding-diff-pill">
-                              <span class="diff-before">Original: {{ finding.originalValue }}</span>
+                              <span class="diff-before">{{ 'color-studio.gradientRepair.original' | transloco : { v0: (finding.originalValue) } }}</span>
                               <span class="diff-arrow">→</span>
-                              <span class="diff-after">Repaired: {{ finding.suggestedValue }}</span>
+                              <span class="diff-after">{{ 'color-studio.gradientRepair.repaired' | transloco : { v0: (finding.suggestedValue) } }}</span>
                             </div>
                           }
                         </div>
@@ -307,19 +308,19 @@ import { TsIconComponent } from '@acklet/tool-shell';
                 type="button" 
                 class="modal-secondary-btn" 
                 (click)="closeModal()"
-                title="Discard repair and keep original"
+                [attr.title]="'color-studio.gradientRepair.discardRepairAndKeepOriginalTitle' | transloco"
               >
-                <span>Keep Original</span>
+                <span>{{ 'color-studio.gradientRepair.keepOriginal' | transloco }}</span>
               </button>
 
               <button 
                 type="button" 
                 class="modal-secondary-btn" 
                 (click)="cycleStrategy()"
-                title="Try next repair strategy"
+                [attr.title]="'color-studio.gradientRepair.tryNextRepairStrategyTitle' | transloco"
               >
                 <ts-icon name="refresh-cw" [size]="13" />
-                <span>Try Another Strategy</span>
+                <span>{{ 'color-studio.gradientRepair.tryAnotherStrategy' | transloco }}</span>
               </button>
             </div>
 
@@ -329,10 +330,10 @@ import { TsIconComponent } from '@acklet/tool-shell';
                 class="modal-apply-btn primary" 
                 data-variant="primary"
                 (click)="applyRepair()"
-                title="Apply repaired gradient to workspace"
+                [attr.title]="'color-studio.gradientRepair.applyRepairedGradientToWorkspaceTitle' | transloco"
               >
                 <ts-icon name="check" [size]="14" />
-                <span>Apply Repair</span>
+                <span>{{ 'color-studio.gradientRepair.applyRepair' | transloco }}</span>
               </button>
             </div>
           </div>

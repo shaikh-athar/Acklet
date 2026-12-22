@@ -13,43 +13,46 @@ import {
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
-import { TsIconComponent } from '@acklet/tool-shell';
+import { TsIconComponent, TsErrorReportLinkComponent } from '@acklet/tool-shell';
 import { WebcamService } from '../../services/webcam.service';
 import { DeviceStudioStateService, resetDeviceStudioScroll } from '../../services/device-studio-state.service';
 import { DeviceModuleHeaderComponent } from '../shared/module-header.component';
 import { AckletDropdownComponent, DropdownOption } from '../shared/acklet-dropdown.component';
 import { TechnicalDetailsComponent } from '../shared/technical-details.component';
 
+import { TranslocoPipe } from '@jsverse/transloco';
+import { tKey } from '@acklet/shared';
+import { translateDeviceEnum, translateResolutionLabel } from '../../utils/device-i18n';
 @Component({
   selector: 'app-webcam-module',
   standalone: true,
-  imports: [CommonModule, TsIconComponent, DeviceModuleHeaderComponent, AckletDropdownComponent, TechnicalDetailsComponent],
+  imports: [CommonModule, TsIconComponent, TsErrorReportLinkComponent, DeviceModuleHeaderComponent, AckletDropdownComponent, TechnicalDetailsComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="webcam-module-root">
 
       <!-- Top Module Header -->
       <app-device-module-header
-        title="Webcam Test"
+        [title]="'device-studio.webcamModule.webcamTestTitle' | transloco"
         icon="camera"
-        description="Check your camera video, resolution, and frame rate."
-        [badge]="metrics().isStreaming ? 'Working' : 'Offline'"
+        [description]="'tools.device-studio/webcam.shortDescription' | transloco"
+        [badge]="(metrics().isStreaming ? 'device-studio.common.working' : 'device-studio.common.offline') | transloco"
         [badgeType]="metrics().isStreaming ? 'active' : 'default'"
         (backClicked)="goBackToStudio()"
       >
         @if (metrics().isStreaming) {
-          <button type="button" class="btn-snapshot" (click)="takeSnapshot()" title="Take Photo" aria-label="Take Photo">
+          <button type="button" class="btn-snapshot" (click)="takeSnapshot()" [attr.title]="'device-studio.webcamModule.takePhotoTitle' | transloco" [attr.aria-label]="'device-studio.webcamModule.takePhotoTitle' | transloco">
             <ts-icon name="camera" [size]="15" />
-            <span class="btn-text">Take Photo</span>
+            <span class="btn-text">{{ 'device-studio.webcamModule.takePhotoTitle' | transloco }}</span>
           </button>
-          <button type="button" class="btn-stop-header" (click)="stopCamera()" title="Stop Camera" aria-label="Stop Camera">
+          <button type="button" class="btn-stop-header" (click)="stopCamera()" [attr.title]="'device-studio.webcamModule.stopCameraTitle' | transloco" [attr.aria-label]="'device-studio.webcamModule.stopCameraTitle' | transloco">
             <ts-icon name="power-off" [size]="14" />
-            <span class="btn-text">Stop Camera</span>
+            <span class="btn-text">{{ 'device-studio.webcamModule.stopCameraTitle' | transloco }}</span>
           </button>
         } @else {
-          <button type="button" class="btn-start-header" (click)="startCamera()" title="Start Camera" aria-label="Start Camera">
+          <button type="button" class="btn-start-header" (click)="startCamera()" [attr.title]="'device-studio.webcamModule.startCameraTitle' | transloco" [attr.aria-label]="'device-studio.webcamModule.startCameraTitle' | transloco">
             <ts-icon name="camera" [size]="15" />
-            <span class="btn-text">Start Camera</span>
+            <span class="btn-text">{{ 'device-studio.webcamModule.startCameraTitle' | transloco }}</span>
           </button>
         }
       </app-device-module-header>
@@ -69,9 +72,9 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
                 [options]="cameraOptions()"
                 [value]="metrics().activeDeviceId"
                 (valueChange)="onCameraDeviceChange($event)"
-                placeholder="Select camera..."
+                [placeholder]="'device-studio.webcamModule.selectCameraPlaceholder' | transloco"
                 icon="camera"
-                emptyText="No cameras detected"
+                emptyText="device-studio.webcamModule.noCamerasDetected"
               />
             </div>
 
@@ -83,11 +86,11 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
                     type="button"
                     class="tool-btn"
                     (click)="toggleFacingMode()"
-                    title="Switch front/rear camera"
-                    aria-label="Switch camera"
+                    [attr.title]="'device-studio.webcamModule.switchFrontRearCameraTitle' | transloco"
+                    [attr.aria-label]="'device-studio.webcamModule.switchCameraAria' | transloco"
                   >
                     <ts-icon name="refresh-cw" [size]="14" />
-                    <span class="btn-text">Flip Cam</span>
+                    <span class="btn-text">{{ 'device-studio.webcamModule.flipCam' | transloco }}</span>
                   </button>
                 }
 
@@ -97,11 +100,11 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
                   class="tool-btn"
                   [class.active]="metrics().isMirrored"
                   (click)="webcam.toggleMirror()"
-                  title="Flip preview horizontally"
-                  aria-label="Mirror preview toggle"
+                  [attr.title]="'device-studio.webcamModule.flipPreviewHorizontallyTitle' | transloco"
+                  [attr.aria-label]="'device-studio.webcamModule.mirrorPreviewToggleAria' | transloco"
                 >
                   <ts-icon name="flip-horizontal" [size]="14" />
-                  <span class="btn-text">Mirror</span>
+                  <span class="btn-text">{{ 'device-studio.webcamModule.mirror' | transloco }}</span>
                 </button>
 
                 <!-- Fullscreen Toggle -->
@@ -109,8 +112,8 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
                   type="button"
                   class="tool-btn"
                   (click)="toggleFullscreen()"
-                  title="Toggle fullscreen video"
-                  aria-label="Fullscreen mode"
+                  [attr.title]="'device-studio.webcamModule.toggleFullscreenVideoTitle' | transloco"
+                  [attr.aria-label]="'device-studio.webcamModule.fullscreenModeAria' | transloco"
                 >
                   <ts-icon [name]="isFullscreen() ? 'minimize-2' : 'maximize-2'" [size]="14" />
                 </button>
@@ -134,7 +137,7 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
               <div class="hud-overlay" role="status" aria-live="off">
                 <div class="hud-tag res-tag">
                   <span class="hud-dot"></span>
-                  <span>{{ metrics().resolution.label }}</span>
+                  <span>{{ translateResolutionLabel(metrics().resolution.label) }}</span>
                 </div>
 
                 <div class="hud-tag fps-tag">
@@ -143,11 +146,11 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
 
                 <div class="hud-tag" [attr.data-exposure]="metrics().exposureRating">
                   <ts-icon name="sun" [size]="12" />
-                  <span>{{ metrics().brightness }}% ({{ metrics().exposureRating }})</span>
+                  <span>{{ metrics().brightness }}% ({{ translateDeviceEnum(metrics().exposureRating) }})</span>
                 </div>
 
                 <div class="hud-tag grade-tag">
-                  <span>Grade {{ metrics().qualityAssessment.grade }}</span>
+                  <span>{{ 'device-studio.webcamModule.grade' | transloco : { v0: (metrics().qualityAssessment.grade) } }}</span>
                 </div>
               </div>
 
@@ -155,7 +158,7 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
               @if (metrics().streamState === 'paused') {
                 <div class="stream-paused-banner">
                   <ts-icon name="circle-alert" [size]="16" />
-                  <span>Hardware stream paused or obscured by system privacy control.</span>
+                  <span>{{ 'device-studio.webcamModule.hardwareStreamPausedOrObscuredBy' | transloco }}</span>
                 </div>
               }
             } @else {
@@ -164,11 +167,11 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
                 <div class="idle-icon-wrap">
                   <ts-icon [name]="metrics().permissionStatus === 'denied' ? 'circle-alert' : 'camera'" [size]="34" />
                 </div>
-                <h3 class="idle-title">{{ metrics().permissionStatus === 'denied' ? 'Camera Permission Blocked' : 'Camera Ready to Test' }}</h3>
+                <h3 class="idle-title">{{ (metrics().permissionStatus === 'denied' ? 'device-studio.webcamModule.permissionBlockedTitle' : 'device-studio.webcamModule.cameraReadyTitle') | transloco }}</h3>
                 <p class="idle-desc">
-                  {{ metrics().permissionStatus === 'denied'
-                    ? 'Camera access was blocked by your browser. Please allow camera permissions in your address bar to continue.'
-                    : 'Click start to preview your video feed locally and inspect resolution, frame rate, and lighting.' }}
+                  {{ (metrics().permissionStatus === 'denied'
+                    ? 'device-studio.webcamModule.permissionBlockedDesc'
+                    : 'device-studio.webcamModule.cameraReadyDesc') | transloco }}
                 </p>
 
                 <!-- Detailed Error / Permission Block Alert -->
@@ -176,8 +179,9 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
                   <div class="error-banner" role="alert">
                     <ts-icon name="circle-alert" [size]="18" class="error-icon" />
                     <div class="error-content">
-                      <strong class="error-title">Camera Access Notice</strong>
+                      <strong class="error-title">{{ 'device-studio.webcamModule.cameraAccessNotice' | transloco }}</strong>
                       <p class="error-msg">{{ metrics().errorMessage }}</p>
+                      <ts-error-report-link errorCode="CAMERA_DENIED" />
                     </div>
                   </div>
                 }
@@ -185,13 +189,13 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
                 <div class="idle-actions">
                   <button type="button" class="btn-primary-start" (click)="startCamera()">
                     <ts-icon [name]="metrics().permissionStatus === 'denied' ? 'refresh-cw' : 'camera'" [size]="17" />
-                    <span>{{ metrics().permissionStatus === 'denied' ? 'Try Again' : 'Start Camera Test' }}</span>
+                    <span>{{ (metrics().permissionStatus === 'denied' ? 'device-studio.common.tryAgain' : 'device-studio.webcamModule.startCameraTest') | transloco }}</span>
                   </button>
                 </div>
 
                 <div class="privacy-reassurance">
                   <ts-icon name="shield-check" [size]="13" />
-                  <span>Zero-Upload Guarantee: Video frames stay in local browser memory.</span>
+                  <span>{{ 'device-studio.webcamModule.zeroUploadGuaranteeVideoFramesStay' | transloco }}</span>
                 </div>
               </div>
             }
@@ -202,17 +206,17 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
             <div class="viewport-footer">
               <div class="stream-status">
                 <span class="pulse-indicator"></span>
-                <span>Live Feed • {{ metrics().resolution.width }}×{{ metrics().resolution.height }} • {{ metrics().frameRate }} FPS</span>
+                <span>{{ 'device-studio.webcamModule.liveFeedFps' | transloco : { v0: (metrics().resolution.width), v1: (metrics().resolution.height), v2: (metrics().frameRate) } }}</span>
               </div>
 
               <div class="action-row">
-                <button type="button" class="btn-action-snap" (click)="takeSnapshot()" title="Take snapshot photo">
+                <button type="button" class="btn-action-snap" (click)="takeSnapshot()" [attr.title]="'device-studio.webcamModule.takeSnapshotPhotoTitle' | transloco">
                   <ts-icon name="camera" [size]="15" />
-                  <span>Take Photo</span>
+                  <span>{{ 'device-studio.webcamModule.takePhotoTitle' | transloco }}</span>
                 </button>
-                <button type="button" class="btn-action-stop" (click)="stopCamera()" title="Stop active stream">
+                <button type="button" class="btn-action-stop" (click)="stopCamera()" [attr.title]="'device-studio.webcamModule.stopActiveStreamTitle' | transloco">
                   <ts-icon name="power-off" [size]="15" />
-                  <span>Stop Camera</span>
+                  <span>{{ 'device-studio.webcamModule.stopCameraTitle' | transloco }}</span>
                 </button>
               </div>
             </div>
@@ -226,27 +230,27 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
 
           <!-- Outcome Card: Camera Status -->
           <div class="spec-card">
-            <h3 class="card-heading">Camera Status</h3>
+            <h3 class="card-heading">{{ 'device-studio.webcamModule.cameraStatus' | transloco }}</h3>
 
             <div class="outcome-list">
               <div class="outcome-row">
-                <span class="outcome-k">Status</span>
+                <span class="outcome-k">{{ 'device-studio.microphoneModule.status' | transloco }}</span>
                 <span class="outcome-v" [class.working]="metrics().isStreaming">
-                  {{ metrics().isStreaming ? 'Working' : 'Offline' }}
+                  {{ (metrics().isStreaming ? 'device-studio.common.working' : 'device-studio.common.offline') | transloco }}
                 </span>
               </div>
               <div class="outcome-row">
-                <span class="outcome-k">Resolution</span>
-                <span class="outcome-v highlight">{{ metrics().resolution.label || '--' }}</span>
+                <span class="outcome-k">{{ 'device-studio.screenShareModule.resolution' | transloco }}</span>
+                <span class="outcome-v highlight">{{ translateResolutionLabel(metrics().resolution.label) }}</span>
               </div>
               <div class="outcome-row">
-                <span class="outcome-k">Frame Rate</span>
+                <span class="outcome-k">{{ 'device-studio.screenShareModule.frameRate' | transloco }}</span>
                 <span class="outcome-v">{{ metrics().frameRate ? metrics().frameRate + ' FPS' : '--' }}</span>
               </div>
               <div class="outcome-row">
-                <span class="outcome-k">Lighting</span>
+                <span class="outcome-k">{{ 'device-studio.webcamModule.lighting' | transloco }}</span>
                 <span class="outcome-v capitalize" [attr.data-exposure]="metrics().isStreaming ? metrics().exposureRating : null">
-                  {{ metrics().isStreaming ? (metrics().exposureRating || '--') : '--' }}
+                  {{ metrics().isStreaming ? translateDeviceEnum(metrics().exposureRating) : '--' }}
                 </span>
               </div>
             </div>
@@ -254,7 +258,7 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
             @if (metrics().isStreaming) {
               <button type="button" class="btn-action-snap-full" (click)="takeSnapshot()">
                 <ts-icon name="camera" [size]="15" />
-                <span>Take Photo</span>
+                <span>{{ 'device-studio.webcamModule.takePhotoTitle' | transloco }}</span>
               </button>
             }
           </div>
@@ -264,29 +268,29 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
             <div class="spec-card snapshots-card">
               <div class="gallery-header">
                 <div class="gallery-title-wrap">
-                  <h3 class="card-heading">Photos</h3>
+                  <h3 class="card-heading">{{ 'device-studio.webcamModule.photos' | transloco }}</h3>
                   <span class="snap-count">{{ metrics().snapshots.length }}</span>
                 </div>
-                <button type="button" class="btn-clear-snaps" (click)="clearAllSnapshots()" title="Clear all photos">
-                  Clear All
+                <button type="button" class="btn-clear-snaps" (click)="clearAllSnapshots()" [attr.title]="'device-studio.webcamModule.clearAllPhotosTitle' | transloco">
+                  {{ 'device-studio.historyReportsModule.clearAll' | transloco }}
                 </button>
               </div>
 
               <div class="snaps-grid">
                 @for (snap of metrics().snapshots; track snap; let i = $index) {
                   <div class="snap-thumb-wrap">
-                    <img [src]="snap" alt="Captured Webcam Frame" class="snap-img" (click)="openLightbox(i)" />
+                    <img [src]="snap" [attr.alt]="'device-studio.webcamModule.capturedWebcamFrame' | transloco" class="snap-img" (click)="openLightbox(i)" />
                     <div class="snap-actions">
-                      <button type="button" class="snap-btn inspect" (click)="openLightbox(i)" title="Inspect photo">
+                      <button type="button" class="snap-btn inspect" (click)="openLightbox(i)" [attr.title]="'device-studio.webcamModule.inspectPhotoTitle' | transloco">
                         <ts-icon name="maximize-2" [size]="12" />
                       </button>
-                      <button type="button" class="snap-btn copy" (click)="copySnapshot(i)" title="Copy to clipboard">
+                      <button type="button" class="snap-btn copy" (click)="copySnapshot(i)" [attr.title]="'common.actions.copyToClipboard' | transloco">
                         <ts-icon name="copy" [size]="12" />
                       </button>
-                      <a [href]="snap" [download]="'acklet-snapshot-' + (i + 1) + '.png'" class="snap-btn download" title="Download PNG">
+                      <a [href]="snap" [download]="'acklet-snapshot-' + (i + 1) + '.png'" class="snap-btn download" [attr.title]="'device-studio.screenShareModule.downloadPngTitle' | transloco">
                         <ts-icon name="download" [size]="12" />
                       </a>
-                      <button type="button" class="snap-btn delete" (click)="deleteSnapshot(i)" title="Delete photo">
+                      <button type="button" class="snap-btn delete" (click)="deleteSnapshot(i)" [attr.title]="'device-studio.webcamModule.deletePhotoTitle' | transloco">
                         <ts-icon name="trash-2" [size]="12" />
                       </button>
                     </div>
@@ -299,37 +303,37 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
       </div>
 
       <!-- Progressive Disclosure: Technical Details (Full Width below camera area) -->
-      <app-technical-details title="Technical Details" icon="sliders">
+      <app-technical-details [title]="'device-studio.microphoneModule.technicalDetailsTitle' | transloco" icon="sliders">
               <div class="specs-list">
                 <div class="spec-row">
-                  <span class="spec-k">Camera Name</span>
-                  <span class="spec-v device-name-val" [title]="metrics().activeDeviceLabel">
-                    {{ metrics().activeDeviceLabel || 'Default Camera' }}
+                  <span class="spec-k">{{ 'device-studio.webcamModule.cameraName' | transloco }}</span>
+                  <span class="spec-v device-name-val" [title]="translateDeviceEnum(metrics().activeDeviceLabel || 'default camera')">
+                    {{ translateDeviceEnum(metrics().activeDeviceLabel || 'default camera') }}
                   </span>
                 </div>
                 <div class="spec-row">
-                  <span class="spec-k">Dimensions</span>
+                  <span class="spec-k">{{ 'device-studio.webcamModule.dimensions' | transloco }}</span>
                   <span class="spec-v">
                     {{ metrics().resolution.width ? metrics().resolution.width + ' × ' + metrics().resolution.height : '--' }}
                   </span>
                 </div>
                 <div class="spec-row">
-                  <span class="spec-k">Aspect Ratio</span>
+                  <span class="spec-k">{{ 'device-studio.screenShareModule.aspectRatio' | transloco }}</span>
                   <span class="spec-v">{{ metrics().resolution.aspectRatio }}</span>
                 </div>
                 <div class="spec-row">
-                  <span class="spec-k">Color Temp</span>
-                  <span class="spec-v capitalize">{{ metrics().qualityAssessment.colorTemperature }} (~{{ metrics().qualityAssessment.colorTempKelvinApprox }}K)</span>
+                  <span class="spec-k">{{ 'device-studio.webcamModule.colorTemp' | transloco }}</span>
+                  <span class="spec-v capitalize">{{ translateDeviceEnum(metrics().qualityAssessment.colorTemperature) }} (~{{ metrics().qualityAssessment.colorTempKelvinApprox }}K)</span>
                 </div>
                 <div class="spec-row">
-                  <span class="spec-k">Facing Direction</span>
-                  <span class="spec-v capitalize">{{ metrics().facingMode || 'User' }}</span>
+                  <span class="spec-k">{{ 'device-studio.webcamModule.facingDirection' | transloco }}</span>
+                  <span class="spec-v capitalize">{{ translateDeviceEnum(metrics().facingMode || 'user') }}</span>
                 </div>
               </div>
 
               @if (metrics().capabilities) {
                 <div class="capabilities-section">
-                  <span class="cap-title">Hardware Capabilities:</span>
+                  <span class="cap-title">{{ 'device-studio.webcamModule.hardwareCapabilities' | transloco }}</span>
                   <div class="caps-tags">
                     @if (metrics().capabilities?.zoom) {
                       <span class="cap-pill">Zoom ({{ metrics().capabilities?.zoom?.min }}×–{{ metrics().capabilities?.zoom?.max }}×)</span>
@@ -341,7 +345,7 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
                       <span class="cap-pill">Exposure: {{ metrics().capabilities?.exposureMode?.join(', ') }}</span>
                     }
                     @if (metrics().capabilities?.torch) {
-                      <span class="cap-pill">Torch / Flash</span>
+                      <span class="cap-pill">{{ 'device-studio.webcamModule.torchFlash' | transloco }}</span>
                     }
                   </div>
                 </div>
@@ -351,8 +355,8 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
               <div class="intel-meters">
                 <div class="meter-block">
                   <div class="meter-label-row">
-                    <span class="meter-name">Exposure Balance</span>
-                    <span class="meter-val capitalize">{{ metrics().exposureRating }} ({{ metrics().brightness }}%)</span>
+                    <span class="meter-name">{{ 'device-studio.webcamModule.exposureBalance' | transloco }}</span>
+                    <span class="meter-val capitalize">{{ translateDeviceEnum(metrics().exposureRating) }} ({{ metrics().brightness }}%)</span>
                   </div>
                   <div class="meter-track">
                     <div class="meter-fill exposure-bar" [style.width.%]="metrics().brightness"></div>
@@ -361,8 +365,8 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
 
                 <div class="meter-block">
                   <div class="meter-label-row">
-                    <span class="meter-name">Sharpness & Clarity</span>
-                    <span class="meter-val capitalize">{{ metrics().qualityAssessment.clarityRating }} ({{ metrics().qualityAssessment.clarityScore }}%)</span>
+                    <span class="meter-name">{{ 'device-studio.webcamModule.sharpnessClarity' | transloco }}</span>
+                    <span class="meter-val capitalize">{{ translateDeviceEnum(metrics().qualityAssessment.clarityRating) }} ({{ metrics().qualityAssessment.clarityScore }}%)</span>
                   </div>
                   <div class="meter-track">
                     <div class="meter-fill clarity-bar" [style.width.%]="metrics().qualityAssessment.clarityScore"></div>
@@ -372,7 +376,7 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
 
               <!-- Resolution Ladder -->
               <div class="ladder-wrap">
-                <span class="cap-title">Resolution Standards:</span>
+                <span class="cap-title">{{ 'device-studio.webcamModule.resolutionStandards' | transloco }}</span>
                 <div class="resolution-ladder">
                   @for (tier of metrics().resolutionLadder; track tier.id) {
                     <div
@@ -381,7 +385,7 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
                       [class.achieved]="tier.isAchieved"
                     >
                       <div class="tier-info">
-                        <span class="tier-label">{{ tier.label }}</span>
+                        <span class="tier-label">{{ translateResolutionLabel(tier.label) }}</span>
                         <span class="tier-sub">{{ tier.width }}×{{ tier.height }}</span>
                       </div>
                       <div class="tier-status">
@@ -398,11 +402,11 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
 
               <!-- Troubleshooting -->
               <div class="troubleshoot-sub">
-                <span class="cap-title">Troubleshooting:</span>
+                <span class="cap-title">{{ 'device-studio.microphoneModule.troubleshooting' | transloco }}</span>
                 <ul class="tip-list-simple">
-                  <li>Check if another app (Zoom, Teams, Meet) is using the camera.</li>
-                  <li>Verify the physical privacy shutter on your camera is open.</li>
-                  <li>Click the lock icon in your browser address bar to ensure camera access is allowed.</li>
+                  <li>{{ 'device-studio.webcamModule.checkIfAnotherAppZoomTeams' | transloco }}</li>
+                  <li>{{ 'device-studio.webcamModule.verifyThePhysicalPrivacyShutterOn' | transloco }}</li>
+                  <li>{{ 'device-studio.webcamModule.clickTheLockIconInYour' | transloco }}</li>
                 </ul>
               </div>
       </app-technical-details>
@@ -411,40 +415,40 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
       <!-- LIGHTBOX MODAL: Inspect Captured Snapshot -->
       <!-- ========================================== -->
       @if (activeLightboxIndex() !== null && selectedSnapshotUrl()) {
-        <div class="lightbox-backdrop" (click)="closeLightbox()" role="dialog" aria-modal="true" aria-label="Inspect Photo">
+        <div class="lightbox-backdrop" (click)="closeLightbox()" role="dialog" aria-modal="true" [attr.aria-label]="'device-studio.webcamModule.inspectPhotoAria' | transloco">
           <div class="lightbox-modal" (click)="$event.stopPropagation()">
 
             <div class="lightbox-header">
               <div class="lightbox-title-wrap">
-                <h3 class="lightbox-title">Photo Preview #{{ (activeLightboxIndex() || 0) + 1 }}</h3>
-                <span class="lightbox-meta">{{ metrics().resolution.label }}</span>
+                <h3 class="lightbox-title">{{ 'device-studio.webcamModule.photoPreviewNum' | transloco : { v0: ((activeLightboxIndex() || 0) + 1) } }}</h3>
+                <span class="lightbox-meta">{{ translateResolutionLabel(metrics().resolution.label) }}</span>
               </div>
-              <button type="button" class="btn-close-modal" (click)="closeLightbox()" title="Close (Esc)">
+              <button type="button" class="btn-close-modal" (click)="closeLightbox()" [attr.title]="'device-studio.webcamModule.closeEscTitle' | transloco">
                 <ts-icon name="rotate-ccw" [size]="14" />
-                <span>Close</span>
+                <span>{{ 'common.actions.close' | transloco }}</span>
               </button>
             </div>
 
             <div class="lightbox-body">
-              <img [src]="selectedSnapshotUrl()" alt="Enlarged Webcam Snapshot" class="lightbox-img" />
+              <img [src]="selectedSnapshotUrl()" [attr.alt]="'device-studio.webcamModule.enlargedWebcamSnapshot' | transloco" class="lightbox-img" />
             </div>
 
             <div class="lightbox-footer">
               <div class="lightbox-actions-left">
                 <button type="button" class="btn-modal-action" (click)="copySnapshot(activeLightboxIndex()!)">
                   <ts-icon name="copy" [size]="14" />
-                  <span>Copy Image</span>
+                  <span>{{ 'device-studio.webcamModule.copyImage' | transloco }}</span>
                 </button>
                 <a [href]="selectedSnapshotUrl()" [download]="'acklet-snapshot-' + (activeLightboxIndex()! + 1) + '.png'" class="btn-modal-action download">
                   <ts-icon name="download" [size]="14" />
-                  <span>Download PNG</span>
+                  <span>{{ 'device-studio.screenShareModule.downloadPngTitle' | transloco }}</span>
                 </a>
               </div>
 
               <div class="lightbox-actions-right">
                 <button type="button" class="btn-modal-delete" (click)="deleteCurrentLightboxPhoto()">
                   <ts-icon name="trash-2" [size]="14" />
-                  <span>Delete</span>
+                  <span>{{ 'device-studio.historyReportsModule.delete' | transloco }}</span>
                 </button>
               </div>
             </div>
@@ -1950,6 +1954,8 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
   `]
 })
 export class WebcamModuleComponent implements OnInit, OnDestroy {
+  public readonly translateDeviceEnum = translateDeviceEnum;
+  public readonly translateResolutionLabel = translateResolutionLabel;
   private router = inject(Router);
   public webcam = inject(WebcamService);
   private state = inject(DeviceStudioStateService);
@@ -1963,11 +1969,11 @@ export class WebcamModuleComponent implements OnInit, OnDestroy {
   public readonly cameraOptions = computed<DropdownOption[]>(() => {
     const devs = this.devices();
     if (devs.length === 0 || this.metrics().permissionStatus !== 'granted') {
-      return [{ value: '', label: 'Default System Camera', icon: 'camera' }];
+      return [{ value: '', label: tKey('device-studio.dynamic.defaults.defaultSystemCamera'), icon: 'camera' }];
     }
     return devs.map((d, index) => ({
       value: d.deviceId,
-      label: d.label && d.label.trim().length > 0 ? d.label : `Camera ${index + 1}`,
+      label: d.label && d.label.trim().length > 0 ? d.label : tKey('device-studio.webcamModule.cameraNumbered', { v0: index + 1 }),
       icon: 'camera'
     }));
   });
@@ -2021,7 +2027,7 @@ export class WebcamModuleComponent implements OnInit, OnDestroy {
       }
       this.state.markModuleTested('webcam');
       this.startFrameAnalysis();
-      this.state.showToast('Camera stream active.');
+      this.state.showToast(tKey('device-studio.webcamModule.cameraStreamActive'));
     } catch {
       // Error handled inside WebcamService state
     }
@@ -2036,7 +2042,7 @@ export class WebcamModuleComponent implements OnInit, OnDestroy {
       cancelAnimationFrame(this.frameAnalysisLoopId);
       this.frameAnalysisLoopId = null;
     }
-    this.state.showToast('Camera stopped.');
+    this.state.showToast(tKey('device-studio.webcamModule.cameraStopped'));
   }
 
   public onCameraDeviceChange(deviceId: string): void {
@@ -2070,7 +2076,7 @@ export class WebcamModuleComponent implements OnInit, OnDestroy {
     if (!this.videoElementRef?.nativeElement) return;
     const snap = this.webcam.captureSnapshot(this.videoElementRef.nativeElement);
     if (snap) {
-      this.state.showToast('Photo captured!');
+      this.state.showToast(tKey('device-studio.webcamModule.photoCaptured'));
     }
   }
 
@@ -2085,15 +2091,15 @@ export class WebcamModuleComponent implements OnInit, OnDestroy {
   public async copySnapshot(index: number): Promise<void> {
     const success = await this.webcam.copySnapshotToClipboard(index);
     if (success) {
-      this.state.showToast('Photo copied to clipboard!');
+      this.state.showToast(tKey('device-studio.webcamModule.photoCopiedToClipboard'));
     } else {
-      this.state.showToast('Unable to copy photo directly; use download instead.');
+      this.state.showToast(tKey('device-studio.webcamModule.unableToCopyPhotoDirectlyUse'));
     }
   }
 
   public deleteSnapshot(index: number): void {
     this.webcam.deleteSnapshot(index);
-    this.state.showToast('Photo deleted.');
+    this.state.showToast(tKey('device-studio.webcamModule.photoDeleted'));
   }
 
   public deleteCurrentLightboxPhoto(): void {
@@ -2101,14 +2107,14 @@ export class WebcamModuleComponent implements OnInit, OnDestroy {
     if (idx !== null) {
       this.webcam.deleteSnapshot(idx);
       this.closeLightbox();
-      this.state.showToast('Photo deleted.');
+      this.state.showToast(tKey('device-studio.webcamModule.photoDeleted'));
     }
   }
 
   public clearAllSnapshots(): void {
     this.webcam.clearAllSnapshots();
     this.closeLightbox();
-    this.state.showToast('All photos cleared.');
+    this.state.showToast(tKey('device-studio.webcamModule.allPhotosCleared'));
   }
 
   public toggleFullscreen(): void {
@@ -2123,7 +2129,7 @@ export class WebcamModuleComponent implements OnInit, OnDestroy {
 
   public goBackToStudio(): void {
     this.state.setActiveTab('landing');
-    this.router.navigate(['/devicestudio']);
+    this.router.navigate(['/device-studio']);
   }
 
   private startFrameAnalysis(): void {

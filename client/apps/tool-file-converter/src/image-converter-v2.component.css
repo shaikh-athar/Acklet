@@ -4,8 +4,8 @@
   display: block;
   width: 100%;
   min-height: calc(100vh - 80px);
-  --tool-accent: #0D9488;
-  --tool-accent-soft: rgba(13, 148, 136, 0.08);
+  --tool-accent: #2563EB;
+  --tool-accent-soft: rgba(37, 99, 235, 0.08);
   --tool-accent-contrast: #FFFFFF;
 }
 
@@ -61,7 +61,7 @@
 }
 
 .rotating-word-accent {
-  color: var(--tool-accent, #0D9488);
+  color: var(--tool-accent, #2563EB);
 }
 
 .hero-subtitle {
@@ -88,16 +88,16 @@
   align-items: stretch;
   height: 52px;
   border-radius: var(--tool-radius-pill, 999px);
-  background: var(--tool-accent, #0D9488);
+  background: var(--tool-accent, #2563EB);
   color: #FFFFFF;
-  box-shadow: 0 6px 20px rgba(13, 148, 136, 0.35);
+  box-shadow: 0 6px 20px rgba(37, 99, 235, 0.35);
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
   overflow: hidden;
 }
 
 .select-btn-group:hover {
   transform: translateY(-2px);
-  box-shadow: 0 8px 24px rgba(13, 148, 136, 0.45);
+  box-shadow: 0 8px 24px rgba(37, 99, 235, 0.45);
   filter: brightness(0.95);
 }
 
@@ -143,7 +143,13 @@
   flex-direction: column;
   gap: 2px;
   z-index: 100;
-  animation: menuDrop 0.15s ease-out;
+  transform-origin: top center;
+  animation: menuDrop 190ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.source-dropdown-menu.is-closing {
+  pointer-events: none;
+  animation: menuDropOut 155ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
 }
 
 :host-context([data-theme="dark"]) .source-dropdown-menu,
@@ -177,7 +183,7 @@
 
 .source-menu-item:hover:not(.is-disabled) {
   background: var(--bg-hover, #F1F5F9);
-  color: var(--tool-accent, #0D9488);
+  color: var(--tool-accent, #2563EB);
 }
 
 :host-context([data-theme="dark"]) .source-menu-item:hover:not(.is-disabled),
@@ -260,9 +266,9 @@
 }
 
 .popular-chip-pill:hover {
-  border-color: var(--tool-accent, #0D9488);
-  color: var(--tool-accent, #0D9488);
-  background: var(--tool-accent-soft, rgba(13, 148, 136, 0.08));
+  border-color: var(--tool-accent, #2563EB);
+  color: var(--tool-accent, #2563EB);
+  background: var(--tool-accent-soft, rgba(37, 99, 235, 0.08));
   transform: translateY(-1px);
 }
 
@@ -350,8 +356,8 @@
 
 .toolbar-btn:hover {
   background: var(--bg-hover, #F1F5F9);
-  border-color: var(--tool-accent, #0D9488);
-  color: var(--tool-accent, #0D9488);
+  border-color: var(--tool-accent, #2563EB);
+  color: var(--tool-accent, #2563EB);
 }
 
 .cards-grid {
@@ -430,16 +436,16 @@
   height: 48px;
   min-height: 44px;
   border-radius: var(--tool-radius-pill, 999px);
-  background: var(--tool-accent, #0D9488);
+  background: var(--tool-accent, #2563EB);
   color: #FFFFFF;
-  box-shadow: 0 4px 14px rgba(13, 148, 136, 0.35);
+  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
   overflow: hidden;
 }
 
 .download-pill-group:hover:not(.is-disabled) {
   transform: translateY(-1px);
-  box-shadow: 0 6px 20px rgba(13, 148, 136, 0.45);
+  box-shadow: 0 6px 20px rgba(37, 99, 235, 0.45);
   filter: brightness(0.95);
 }
 
@@ -490,7 +496,13 @@
   flex-direction: column;
   gap: 2px;
   z-index: 100;
-  animation: menuDrop 0.15s ease-out;
+  transform-origin: top right;
+  animation: menuDrop 190ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.save-to-menu-dropdown.is-closing {
+  pointer-events: none;
+  animation: menuDropOut 155ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
 }
 
 :host-context([data-theme="dark"]) .save-to-menu-dropdown,
@@ -524,7 +536,7 @@
 
 .save-to-menu-item:hover:not(.is-disabled) {
   background: var(--bg-hover, #F1F5F9);
-  color: var(--tool-accent, #0D9488);
+  color: var(--tool-accent, #2563EB);
 }
 
 :host-context([data-theme="dark"]) .save-to-menu-item:hover:not(.is-disabled),
@@ -604,11 +616,48 @@
 @keyframes menuDrop {
   from {
     opacity: 0;
-    transform: translateY(-6px);
+    translate: 0 -6px;
+    scale: 0.95;
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    translate: 0 0;
+    scale: 1;
+  }
+}
+
+@keyframes menuDropOut {
+  from {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+  }
+  to {
+    opacity: 0;
+    translate: 0 -6px;
+    scale: 0.95;
+  }
+}
+
+@keyframes menuFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes menuFadeOut {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .source-dropdown-menu,
+  .save-to-menu-dropdown {
+    animation: menuFadeIn 80ms linear forwards !important;
+  }
+
+  .source-dropdown-menu.is-closing,
+  .save-to-menu-dropdown.is-closing {
+    animation: menuFadeOut 80ms linear forwards !important;
   }
 }
 

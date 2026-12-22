@@ -2,10 +2,11 @@ import { Component, ChangeDetectionStrategy, input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { IconComponent } from '../icon/icon';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-worker-job-indicator',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, TranslocoPipe],
   template: `
     @if (isActive()) {
       <div class="worker-badge" role="status" aria-live="polite">

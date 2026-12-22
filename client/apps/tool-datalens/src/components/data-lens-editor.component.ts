@@ -1,13 +1,15 @@
 import { Component, ChangeDetectionStrategy, input, output, ElementRef, ViewChild, signal, computed, inject, HostListener, Input, AfterViewInit, AfterViewChecked } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { CLOUD_BRAND_ICONS, CloudDropboxService, CloudGoogleDriveService, ToolI18nService } from '@acklet/tool-shell';
 import { JsonLensResult, DataLensService } from '../services/data-lens.service';
 import { IconComponent } from './icon.component';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-json-lens-editor',
   standalone: true,
-  imports: [CommonModule, FormsModule, IconComponent],
+  imports: [CommonModule, FormsModule, IconComponent, TranslocoPipe],
   template: `
     <div
       class="panel input-panel"
@@ -20,46 +22,58 @@ import { IconComponent } from './icon.component';
       <div class="panel-header">
         <div class="panel-header-left">
           <app-icon name="file-input" class="icon-xs text-[var(--tool-accent,var(--accent,#2563EB))]"></app-icon>
-          <span class="panel-label">INPUT</span>
+          <span class="panel-label">{{ 'datalens.dataLensEditor.input' | transloco }}</span>
           <span class="panel-sublabel">{{ activeFormat().toUpperCase() }}</span>
         </div>
 
         <div class="panel-header-center">
           <div class="status-indicator">
             @if (isProcessing()) {
-              <span class="status-neutral-badge animate-pulse">Processing...</span>
+              <span class="status-neutral-badge animate-pulse">{{ 'datalens.dataLensEditor.processing' | transloco }}</span>
             } @else if (result(); as res) {
               @if (res.extractedFromFormat) {
-                <span class="status-extracted-badge" data-tooltip="JSON payload extracted 100% locally in browser from developer format">
+                <span class="status-extracted-badge" [attr.data-tooltip]="'datalens.dataLensEditor.jsonPayloadExtracted100LocallyIn' | transloco">
                   <app-icon name="sparkles" class="icon-xs"></app-icon>
-                  <span>Extracted from {{ res.extractedFromFormat }}</span>
+                  <span>{{ 'datalens.dataLensEditor.extractedFrom' | transloco : { v0: (res.extractedFromFormat) } }}</span>
                 </span>
               } @else if (res.success) {
-                <span class="status-valid-badge">✓ Valid {{ activeFormatLabel() }}</span>
+                <span class="status-valid-badge">{{ 'datalens.dataLensEditor.valid' | transloco : { v0: (activeFormatLabel()) } }}</span>
               } @else {
-                <span class="status-invalid-badge">× Invalid {{ activeFormatLabel() }}</span>
+                <span class="status-invalid-badge">{{ 'datalens.dataLensEditor.invalid' | transloco : { v0: (activeFormatLabel()) } }}</span>
               }
             } @else {
-              <span class="status-neutral-badge">Auto Validate ●</span>
+              <span class="status-neutral-badge">{{ 'datalens.dataLensEditor.autoValidate' | transloco }}</span>
             }
           </div>
         </div>
 
         <div class="panel-header-right">
-          <button class="panel-btn icon-only-btn" (click)="undoClick.emit()" [disabled]="!canUndo()" data-tooltip="Undo (Cmd+Z)">
+          <button class="panel-btn icon-only-btn" (click)="undoClick.emit()" [disabled]="!canUndo()" [attr.data-tooltip]="'datalens.dataLensEditor.undoCmdZ' | transloco">
             <app-icon name="rotate-ccw" class="icon-xs"></app-icon>
           </button>
-          <button class="panel-btn icon-only-btn" (click)="redoClick.emit()" [disabled]="!canRedo()" data-tooltip="Redo (Cmd+Shift+Z)">
+          <button class="panel-btn icon-only-btn" (click)="redoClick.emit()" [disabled]="!canRedo()" [attr.data-tooltip]="'datalens.dataLensEditor.redoCmdShiftZ' | transloco">
             <app-icon name="rotate-cw" class="icon-xs"></app-icon>
           </button>
-          <label class="panel-btn cursor-pointer" data-tooltip="Import JSON or TXT file from computer">
+          <label class="panel-btn cursor-pointer" [attr.data-tooltip]="'datalens.dataLensEditor.importJsonOrTxtFileFrom' | transloco">
             <app-icon name="upload" class="icon-xs"></app-icon>
-            <span class="btn-text">Import</span>
+            <span class="btn-text">{{ 'datalens.dataLensEditor.import' | transloco }}</span>
             <input #fileInput type="file" accept=".json,.txt" (change)="onFileSelected($event)" hidden />
           </label>
-          <button class="panel-btn" (click)="clearClick.emit()" data-tooltip="Clear Input">
+          @if (cloudDropbox?.isConfigured()) {
+            <button class="panel-btn" (click)="importFromCloud('dropbox')" [attr.data-tooltip]="'datalens.dataLensEditor.importFileFromDropbox' | transloco">
+              <img [src]="brandIcons.dropbox" width="14" height="14" alt="" aria-hidden="true" style="width:14px;height:14px;object-fit:contain;display:block" />
+              <span class="btn-text">Dropbox</span>
+            </button>
+          }
+          @if (cloudGoogleDrive?.isConfigured()) {
+            <button class="panel-btn" (click)="importFromCloud('google')" [attr.data-tooltip]="'datalens.dataLensEditor.importFileFromGoogleDrive' | transloco">
+              <img [src]="brandIcons.googleDrive" width="14" height="14" alt="" aria-hidden="true" style="width:14px;height:14px;object-fit:contain;display:block" />
+              <span class="btn-text">{{ 'datalens.dataLensEditor.drive' | transloco }}</span>
+            </button>
+          }
+          <button class="panel-btn" (click)="clearClick.emit()" [attr.data-tooltip]="'datalens.dataLensEditor.clearInput' | transloco">
             <app-icon name="trash-2" class="icon-xs"></app-icon>
-            <span class="btn-text">Clear</span>
+            <span class="btn-text">{{ 'common.actions.clear' | transloco }}</span>
           </button>
         </div>
       </div>
@@ -72,8 +86,8 @@ import { IconComponent } from './icon.component';
             <span class="chip-operator">{{ activeFilterCondition()!.operator | uppercase }}</span>
             <span class="chip-query">"{{ activeFilterCondition()!.query }}"</span>
             <span class="chip-scope">({{ activeFilterCondition()!.scope }})</span>
-            <span class="chip-matches">{{ localFilterMatchesCount() }} matches</span>
-            <button class="chip-clear-btn" (click)="resetFilterCondition()" data-tooltip="Clear filter">
+            <span class="chip-matches">{{ 'datalens.dataLensEditor.matches' | transloco : { v0: (localFilterMatchesCount()) } }}</span>
+            <button class="chip-clear-btn" (click)="resetFilterCondition()" [attr.data-tooltip]="'datalens.dataLensEditor.clearFilter' | transloco">
               <app-icon name="x" class="icon-xs"></app-icon>
             </button>
           </div>
@@ -87,7 +101,7 @@ import { IconComponent } from './icon.component';
           <div class="filter-popover-header">
             <div class="filter-popover-title">
               <app-icon name="filter" class="icon-xs text-[var(--tool-accent,var(--accent,#2563EB))]"></app-icon>
-              <span>Apply Input Filter Condition</span>
+              <span>{{ 'datalens.dataLensEditor.applyInputFilterCondition' | transloco }}</span>
             </div>
             <button class="filter-popover-close" (click)="closeFilterPopover()">
               <app-icon name="x" class="icon-xs"></app-icon>
@@ -96,11 +110,11 @@ import { IconComponent } from './icon.component';
 
           <div class="filter-popover-body">
             <div class="filter-field-group">
-              <label class="filter-label">Filter Value / Pattern</label>
+              <label class="filter-label">{{ 'datalens.dataLens.filterValuePattern' | transloco }}</label>
               <input
                 type="text"
                 class="filter-query-input"
-                placeholder="Enter value, text, or regex pattern..."
+                [placeholder]="'datalens.dataLensEditor.enterValueTextOrRegexPattern' | transloco"
                 [ngModel]="filterCondition().query"
                 (ngModelChange)="updateFilterQuery($event)"
                 (keydown.enter)="applyFilterCondition()"
@@ -108,55 +122,55 @@ import { IconComponent } from './icon.component';
             </div>
 
             <div class="filter-field-group">
-              <label class="filter-label">Condition Operator</label>
+              <label class="filter-label">{{ 'datalens.dataLens.conditionOperator' | transloco }}</label>
               <select
                 class="filter-select"
                 [ngModel]="filterCondition().operator"
                 (ngModelChange)="updateFilterOperator($event)"
               >
-                <option value="contains">Contains text</option>
-                <option value="equals">Exact match (Equals)</option>
-                <option value="startsWith">Starts with</option>
-                <option value="endsWith">Ends with</option>
-                <option value="keyEquals">Key name equals</option>
-                <option value="gt">Numeric Value &gt; (Greater than)</option>
-                <option value="lt">Numeric Value &lt; (Less than)</option>
-                <option value="regex">Regular Expression (Regex)</option>
+                <option value="contains">{{ 'datalens.dataLens.containsText' | transloco }}</option>
+                <option value="equals">{{ 'datalens.dataLens.exactMatchEquals' | transloco }}</option>
+                <option value="startsWith">{{ 'datalens.dataLens.startsWith' | transloco }}</option>
+                <option value="endsWith">{{ 'datalens.dataLens.endsWith' | transloco }}</option>
+                <option value="keyEquals">{{ 'datalens.dataLens.keyNameEquals' | transloco }}</option>
+                <option value="gt">{{ 'datalens.dataLens.numericValueGtGreaterThan' | transloco }}</option>
+                <option value="lt">{{ 'datalens.dataLens.numericValueLtLessThan' | transloco }}</option>
+                <option value="regex">{{ 'datalens.dataLens.regularExpressionRegex' | transloco }}</option>
               </select>
             </div>
 
             <div class="filter-field-row">
               <div class="filter-field-group flex-1">
-                <label class="filter-label">Target Scope</label>
+                <label class="filter-label">{{ 'datalens.dataLens.targetScope' | transloco }}</label>
                 <select
                   class="filter-select"
                   [ngModel]="filterCondition().scope"
                   (ngModelChange)="updateFilterScope($event)"
                 >
-                  <option value="all">Keys & Values</option>
-                  <option value="keys">Keys Only</option>
-                  <option value="values">Values Only</option>
+                  <option value="all">{{ 'datalens.dataLens.keysValues' | transloco }}</option>
+                  <option value="keys">{{ 'datalens.dataLens.keysOnly' | transloco }}</option>
+                  <option value="values">{{ 'datalens.dataLens.valuesOnly' | transloco }}</option>
                 </select>
               </div>
 
               <div class="filter-field-group">
-                <label class="filter-label">Match Case</label>
+                <label class="filter-label">{{ 'datalens.dataLens.matchCase' | transloco }}</label>
                 <button
                   class="filter-toggle-btn"
                   [class.active]="filterCondition().matchCase"
                   (click)="toggleMatchCase()"
-                  data-tooltip="Toggle case sensitivity"
+                  [attr.data-tooltip]="'datalens.dataLens.toggleCaseSensitivity' | transloco"
                 >
-                  <span class="case-badge">Aa</span>
-                  <span>{{ filterCondition().matchCase ? 'On' : 'Off' }}</span>
+                  <span class="case-badge">{{ 'datalens.dataLens.aa' | transloco }}</span>
+                  <span>{{ (filterCondition().matchCase ? 'datalens.dataLensEditor.matchOn' : 'datalens.dataLensEditor.matchOff') | transloco }}</span>
                 </button>
               </div>
             </div>
           </div>
 
           <div class="filter-popover-footer">
-            <button class="filter-btn-reset" (click)="resetFilterCondition()">Reset</button>
-            <button class="filter-btn-apply" (click)="applyFilterCondition()">Apply Filter</button>
+            <button class="filter-btn-reset" (click)="resetFilterCondition()">{{ 'datalens.dataLens.reset' | transloco }}</button>
+            <button class="filter-btn-apply" (click)="applyFilterCondition()">{{ 'datalens.dataLens.applyFilter' | transloco }}</button>
           </div>
         </div>
       }
@@ -182,8 +196,8 @@ import { IconComponent } from './icon.component';
             <div class="empty-watermark-icon-box">
               <app-icon name="upload" class="empty-watermark-icon"></app-icon>
             </div>
-            <div class="empty-watermark-title">Add anything</div>
-            <div class="empty-watermark-subtitle">Drop files, folders or text to get started.</div>
+            <div class="empty-watermark-title">{{ 'datalens.dataLensEditor.addAnything' | transloco }}</div>
+            <div class="empty-watermark-subtitle">{{ 'datalens.dataLensEditor.dropFilesFoldersOrTextTo' | transloco }}</div>
           </div>
         }
 
@@ -198,7 +212,7 @@ import { IconComponent } from './icon.component';
             (keydown)="onTextareaKeyDown($event)"
             (scroll)="onEditorScroll($event)"
             (mousemove)="onEditorMouseMove($event)"
-            [placeholder]="'Paste raw ' + activeFormatLabel() + ' content here...'"
+            [placeholder]="'datalens.dataLensEditor.pasteRawPlaceholder' | transloco : { fmt: activeFormatLabel() }"
             spellcheck="false"
           ></textarea>
         </div>
@@ -249,19 +263,39 @@ export class JsonLensEditorComponent implements AfterViewChecked {
     }
   }
 
+  readonly brandIcons = CLOUD_BRAND_ICONS;
   jsonLensService = inject(DataLensService);
+  cloudDropbox = inject(CloudDropboxService, { optional: true });
+  cloudGoogleDrive = inject(CloudGoogleDriveService, { optional: true });
+
+  async importFromCloud(provider: 'dropbox' | 'google'): Promise<void> {
+    const cloud = provider === 'google' ? this.cloudGoogleDrive : this.cloudDropbox;
+    const providerLabel = provider === 'google' ? 'Google Drive' : 'Dropbox';
+    if (!cloud) return;
+    const files = await cloud.openImportPicker({
+      title: `Import data file from ${providerLabel}`,
+      acceptExtensions: ['json', 'yaml', 'yml', 'xml', 'csv', 'toml', 'txt'],
+      multiple: false
+    });
+    if (files.length > 0) {
+      this.fileDropped.emit(files[0]);
+    }
+  }
+
+  private readonly i18n = inject(ToolI18nService, { optional: true });
 
   rawInput = input<string>('');
   activeFormat = input<string>('json');
 
   readonly activeFormatLabel = computed(() => {
+    this.i18n?.locale();
     const fmt = this.activeFormat();
     if (fmt === 'yaml') return 'YAML';
     if (fmt === 'xml') return 'XML';
     if (fmt === 'csv') return 'CSV';
     if (fmt === 'toml') return 'TOML';
-    if (fmt === 'curl') return 'cURL command';
-    return 'JSON or cURL';
+    if (fmt === 'curl') return this.i18n ? this.i18n.t('datalens.dataLensEditor.formatCurl') : 'cURL command';
+    return this.i18n ? this.i18n.t('datalens.dataLensEditor.formatJsonOrCurl') : 'JSON or cURL';
   });
 
   isProcessing = input<boolean>(false);

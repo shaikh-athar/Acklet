@@ -35,12 +35,12 @@ describe('Color Studio Routes', () => {
 
   it('should configure lazy loading and titles for all 6 modules', () => {
     const expectedModules = [
-      { path: 'color-picker', title: 'Color Picker — Acklet Color Studio' },
-      { path: 'image-extractor', title: 'Image Extractor — Acklet Color Studio' },
-      { path: 'gradient-generator', title: 'Gradient Generator — Acklet Color Studio' },
-      { path: 'contrast-checker', title: 'Contrast Checker — Acklet Color Studio' },
-      { path: 'palette-generator', title: 'Palette Generator — Acklet Color Studio' },
-      { path: 'vision-simulator', title: 'Vision Simulator — Acklet Color Studio' }
+      { path: 'color-picker', title: 'color-studio.routes.colorPickerAckletColorStudio' },
+      { path: 'image-extractor', title: 'color-studio.routes.imageExtractorAckletColorStudio' },
+      { path: 'gradient-generator', title: 'color-studio.routes.gradientGeneratorAckletColorStudio' },
+      { path: 'contrast-checker', title: 'color-studio.routes.contrastCheckerAckletColorStudio' },
+      { path: 'palette-generator', title: 'color-studio.routes.paletteGeneratorAckletColorStudio' },
+      { path: 'vision-simulator', title: 'color-studio.routes.visionSimulatorAckletColorStudio' }
     ];
 
     for (const expected of expectedModules) {
@@ -55,15 +55,15 @@ describe('Color Studio Routes', () => {
     const rootRoute = colorStudioRoutes.find(r => r.path === '');
     expect(rootRoute).toBeDefined();
     expect(typeof rootRoute?.loadComponent).toBe('function');
-    expect(rootRoute?.title).toBe('Acklet Color Studio — Professional Color Tools');
+    expect(rootRoute?.title).toBe('color-studio.routes.ackletColorStudioProfessionalColorTools');
   });
 
-  it('should support /colorstudio prefixed routes with child module routes', () => {
-    const colorstudioPrefix = colorStudioRoutes.find(r => r.path === 'colorstudio');
-    expect(colorstudioPrefix).toBeDefined();
-    expect(colorstudioPrefix?.children).toBeDefined();
+  it('should support /color-studio prefixed routes with child module routes', () => {
+    const colorStudioPrefix = colorStudioRoutes.find(r => r.path === 'color-studio');
+    expect(colorStudioPrefix).toBeDefined();
+    expect(colorStudioPrefix?.children).toBeDefined();
 
-    const childPaths = colorstudioPrefix?.children?.map((c: Route) => c.path);
+    const childPaths = colorStudioPrefix?.children?.map((c: Route) => c.path);
     expect(childPaths).toContain('color-picker');
     expect(childPaths).toContain('image-extractor');
     expect(childPaths).toContain('gradient-generator');
@@ -72,15 +72,15 @@ describe('Color Studio Routes', () => {
     expect(childPaths).toContain('vision-simulator');
   });
 
-  it('should redirect /color-studio and /tools/ variants to /colorstudio', () => {
-    const hyphenRoute = colorStudioRoutes.find(r => r.path === 'color-studio');
-    expect(hyphenRoute?.redirectTo).toBe('colorstudio');
+  it('should redirect /colorstudio and /tools/ variants to /color-studio', () => {
+    const legacyRoute = colorStudioRoutes.find(r => r.path === 'colorstudio');
+    expect(legacyRoute?.redirectTo).toBe('color-studio');
 
     const toolsRoute = colorStudioRoutes.find(r => r.path === 'tools/colorstudio');
-    expect(toolsRoute?.redirectTo).toBe('colorstudio');
+    expect(toolsRoute?.redirectTo).toBe('color-studio');
 
     const toolsHyphenRoute = colorStudioRoutes.find(r => r.path === 'tools/color-studio');
-    expect(toolsHyphenRoute?.redirectTo).toBe('colorstudio');
+    expect(toolsHyphenRoute?.redirectTo).toBe('color-studio');
   });
 
   it('should include wildcard fallback redirecting to root landing', () => {

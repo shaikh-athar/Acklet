@@ -16,13 +16,15 @@ import { SmartLinkService, LiveSmartLink } from '../../services/smart-link.servi
 import { QrDynamicService } from '../../services/qr-dynamic.service';
 import { QrSelectComponent, QrSelectOption } from '../qr-select/qr-select.component';
 
+import { TranslocoPipe } from '@jsverse/transloco';
+import { tKey } from '@acklet/shared';
 @Component({
   selector: 'app-dynamic-links',
   standalone: true,
-  imports: [CommonModule, FormsModule, TsIconComponent, QrSelectComponent, EmptyDropStateComponent],
+  imports: [CommonModule, FormsModule, TsIconComponent, QrSelectComponent, EmptyDropStateComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="dynamic-links-container" aria-label="Dynamic QR Links Studio">
+    <div class="dynamic-links-container" [attr.aria-label]="'qr-generator.dynamicLinks.dynamicQrLinksStudioAria' | transloco">
       <!-- Section Header (Pinned at top of card) -->
       <header class="dynamic-header">
         <div class="header-titles">
@@ -30,11 +32,11 @@ import { QrSelectComponent, QrSelectOption } from '../qr-select/qr-select.compon
             <span class="header-icon-badge">
               <ts-icon name="graph-star" [size]="16" />
             </span>
-            <h2 class="header-title">Dynamic QR Links</h2>
+            <h2 class="header-title">{{ 'qr-generator.dynamicLinks.dynamicQrLinks' | transloco }}</h2>
             <span class="count-pill">{{ filteredLinks().length }}</span>
           </div>
           <p class="header-subtitle">
-            Update destination content anytime without re-printing. Track real-time scan analytics.
+            {{ 'qr-generator.dynamicLinks.updateDestinationContentAnytimeWithoutRe' | transloco }}
           </p>
         </div>
 
@@ -44,20 +46,20 @@ import { QrSelectComponent, QrSelectOption } from '../qr-select/qr-select.compon
             class="refresh-btn"
             [disabled]="smartLinkService.isFetchingSummaries()"
             (click)="refreshSummaries()"
-            title="Refresh scan counts and status"
-            aria-label="Refresh scan counts"
+            [attr.title]="'qr-generator.dynamicLinks.refreshScanCountsAndStatusTitle' | transloco"
+            [attr.aria-label]="'qr-generator.dynamicLinks.refreshScanCountsAria' | transloco"
           >
             <ts-icon name="refresh-cw" [size]="14" [class.spinning]="smartLinkService.isFetchingSummaries()" />
-            <span class="refresh-text">Refresh</span>
+            <span class="refresh-text">{{ 'qr-generator.dynamicLinks.refresh' | transloco }}</span>
           </button>
           <button
             type="button"
             class="btn-new-dynamic"
             (click)="toggleCreatePanel()"
-            title="Create a new dynamic QR code directly"
+            [attr.title]="'qr-generator.dynamicLinks.createANewDynamicQrCode' | transloco"
           >
             <ts-icon name="plus" [size]="14" />
-            <span>New Dynamic QR</span>
+            <span>{{ 'qr-generator.dynamicLinks.newDynamicQr' | transloco }}</span>
           </button>
         </div>
       </header>
@@ -69,7 +71,7 @@ import { QrSelectComponent, QrSelectOption } from '../qr-select/qr-select.compon
           <div class="offline-alert" role="alert">
             <ts-icon name="circle-alert" [size]="16" class="alert-icon" />
             <div class="alert-body">
-              <strong>Offline Mode</strong>: Displaying cached links from this device. Live scan stats will sync once connected.
+              <strong>{{ 'qr-generator.dynamicLinks.offlineMode' | transloco }}</strong>: Displaying cached links from this device. Live scan stats will sync once connected.
             </div>
           </div>
         }
@@ -89,15 +91,15 @@ import { QrSelectComponent, QrSelectOption } from '../qr-select/qr-select.compon
               <div class="dynamic-box-title">
                 <ts-icon name="graph-star" [size]="18" class="dyn-icon" />
                 <div>
-                  <h4 class="dyn-heading">Convert to Hosted Dynamic QR</h4>
-                  <p class="dyn-desc">Edit destination anytime without reprinting + privacy-friendly scan analytics.</p>
+                  <h4 class="dyn-heading">{{ 'qr-generator.dynamicLinks.convertToHostedDynamicQr' | transloco }}</h4>
+                  <p class="dyn-desc">{{ 'qr-generator.dynamicLinks.editDestinationAnytimeWithoutReprintingP' | transloco }}</p>
                 </div>
               </div>
               <button
                 type="button"
                 class="btn-close-inline-create"
                 (click)="isCreateOpen.set(false)"
-                aria-label="Close form"
+                [attr.aria-label]="'qr-generator.dynamicLinks.closeFormAria' | transloco"
               >
                 <ts-icon name="x" [size]="16" />
               </button>
@@ -105,7 +107,7 @@ import { QrSelectComponent, QrSelectOption } from '../qr-select/qr-select.compon
 
             <div class="dynamic-fields-grid">
               <div class="qr-form-row full-width">
-                <label for="create-dest-url" class="qr-sub-label">Destination URL <span class="req">*</span></label>
+                <label for="create-dest-url" class="qr-sub-label">{{ 'qr-generator.dynamicLinks.destinationUrl' | transloco }} <span class="req">*</span></label>
                 <input
                   id="create-dest-url"
                   type="url"
@@ -120,24 +122,24 @@ import { QrSelectComponent, QrSelectOption } from '../qr-select/qr-select.compon
 
             <div class="dynamic-fields-grid">
               <div class="qr-form-row">
-                <label for="create-title" class="qr-sub-label">Campaign Title (optional)</label>
+                <label for="create-title" class="qr-sub-label">{{ 'qr-generator.dynamicLinks.campaignTitleOptional' | transloco }}</label>
                 <input
                   id="create-title"
                   type="text"
                   class="qr-input"
-                  placeholder="e.g. Summer Promo 2026"
+                  [placeholder]="'qr-generator.dynamicLinks.eGSummerPromo2026Placeholder' | transloco"
                   [value]="createTitle()"
                   (input)="createTitle.set($any($event.target).value)"
                   (keydown.enter)="handleInlineCreate()"
                 />
               </div>
               <div class="qr-form-row">
-                <label for="create-slug" class="qr-sub-label">Custom Slug (optional)</label>
+                <label for="create-slug" class="qr-sub-label">{{ 'qr-generator.dynamicLinks.customSlugOptional' | transloco }}</label>
                 <input
                   id="create-slug"
                   type="text"
                   class="qr-input"
-                  placeholder="e.g. summer-promo"
+                  [placeholder]="'qr-generator.dynamicLinks.eGSummerPromoPlaceholder' | transloco"
                   [value]="createSlug()"
                   (input)="createSlug.set($any($event.target).value)"
                   (keydown.enter)="handleInlineCreate()"
@@ -147,12 +149,12 @@ import { QrSelectComponent, QrSelectOption } from '../qr-select/qr-select.compon
 
             <div class="dynamic-fields-grid">
               <div class="qr-form-row">
-                <label for="create-pass" class="qr-sub-label">PIN / Password Protection (optional)</label>
+                <label for="create-pass" class="qr-sub-label">{{ 'qr-generator.dynamicLinks.pinPasswordProtectionOptional' | transloco }}</label>
                 <input
                   id="create-pass"
                   type="password"
                   class="qr-input"
-                  placeholder="Leave blank for public redirect"
+                  [placeholder]="'qr-generator.dynamicLinks.leaveBlankForPublicRedirectPlaceholder' | transloco"
                   [value]="createPassword()"
                   (input)="createPassword.set($any($event.target).value)"
                   (keydown.enter)="handleInlineCreate()"
@@ -172,14 +174,14 @@ import { QrSelectComponent, QrSelectOption } from '../qr-select/qr-select.compon
                 (click)="handleInlineCreate()"
               >
                 <ts-icon name="plus" />
-                <span>{{ isSubmittingCreate() ? 'Creating Shortlink...' : 'Create Dynamic QR Shortlink' }}</span>
+                <span>{{ (isSubmittingCreate() ? 'qr-generator.dynamicLinks.creatingShortlink' : 'qr-generator.dynamicLinks.createDynamicShortlink') | transloco }}</span>
               </button>
               <button
                 type="button"
                 class="btn-cancel-create"
                 (click)="isCreateOpen.set(false)"
               >
-                Cancel
+                {{ 'common.actions.cancel' | transloco }}
               </button>
             </div>
           </div>
@@ -193,17 +195,17 @@ import { QrSelectComponent, QrSelectOption } from '../qr-select/qr-select.compon
             <input
               type="text"
               class="search-input"
-              placeholder="Search by code, URL, or content..."
+              [placeholder]="'qr-generator.dynamicLinks.searchByCodeUrlOrContent' | transloco"
               [ngModel]="searchQuery()"
               (ngModelChange)="searchQuery.set($event)"
-              aria-label="Search dynamic links"
+              [attr.aria-label]="'qr-generator.dynamicLinks.searchDynamicLinksAria' | transloco"
             />
             @if (searchQuery()) {
               <button
                 type="button"
                 class="clear-search-btn"
                 (click)="searchQuery.set('')"
-                aria-label="Clear search input"
+                [attr.aria-label]="'qr-generator.dynamicLinks.clearSearchInputAria' | transloco"
               >
                 <ts-icon name="x" [size]="14" />
               </button>
@@ -214,42 +216,42 @@ import { QrSelectComponent, QrSelectOption } from '../qr-select/qr-select.compon
           <div class="filter-controls">
             <!-- Type Filter -->
             <div class="filter-group">
-              <label for="typeFilterSelect" class="filter-label">Type:</label>
+              <label for="typeFilterSelect" class="filter-label">{{ 'qr-generator.dynamicLinks.type' | transloco }}</label>
               <div class="filter-select-wrapper type-filter-select">
                 <app-qr-select
                   id="typeFilterSelect"
                   [options]="typeFilterOptions"
                   [value]="typeFilter()"
                   (valueChange)="typeFilter.set($event)"
-                  ariaLabel="Filter by content type"
+                  [ariaLabel]="'qr-generator.dynamicLinks.filterByContentTypeAria' | transloco"
                 />
               </div>
             </div>
 
             <!-- Status Filter -->
             <div class="filter-group">
-              <label for="statusFilterSelect" class="filter-label">Status:</label>
+              <label for="statusFilterSelect" class="filter-label">{{ 'qr-generator.dynamicLinks.status' | transloco }}</label>
               <div class="filter-select-wrapper status-filter-select">
                 <app-qr-select
                   id="statusFilterSelect"
                   [options]="statusFilterOptions"
                   [value]="statusFilter()"
                   (valueChange)="statusFilter.set($event)"
-                  ariaLabel="Filter by link status"
+                  [ariaLabel]="'qr-generator.dynamicLinks.filterByLinkStatusAria' | transloco"
                 />
               </div>
             </div>
 
             <!-- Sort Select -->
             <div class="filter-group">
-              <label for="sortBySelect" class="filter-label">Sort:</label>
+              <label for="sortBySelect" class="filter-label">{{ 'qr-generator.dynamicLinks.sort' | transloco }}</label>
               <div class="filter-select-wrapper sort-filter-select">
                 <app-qr-select
                   id="sortBySelect"
                   [options]="sortByOptions"
                   [value]="sortBy()"
                   (valueChange)="sortBy.set($event)"
-                  ariaLabel="Sort dynamic links"
+                  [ariaLabel]="'qr-generator.dynamicLinks.sortDynamicLinksAria' | transloco"
                 />
               </div>
             </div>
@@ -259,7 +261,7 @@ import { QrSelectComponent, QrSelectOption } from '../qr-select/qr-select.compon
         <!-- Main Content Area -->
         <!-- Skeletons State during initial load -->
         @if (smartLinkService.isFetchingSummaries() && smartLinkService.managedLinks().length === 0) {
-          <div class="skeletons-wrapper" aria-busy="true" aria-label="Loading dynamic links">
+          <div class="skeletons-wrapper" aria-busy="true" [attr.aria-label]="'qr-generator.dynamicLinks.loadingDynamicLinksAria' | transloco">
             @for (item of [1, 2, 3]; track item) {
               <div class="skeleton-card">
               <div class="skeleton-line skeleton-title"></div>
@@ -275,11 +277,11 @@ import { QrSelectComponent, QrSelectOption } from '../qr-select/qr-select.compon
             <div class="empty-icon-wrap">
               <ts-icon name="qr-code" [size]="32" class="empty-icon" />
             </div>
-            <h3 class="empty-title">No matching dynamic links</h3>
-            <p class="empty-desc">No dynamic links matched your active filters or search terms.</p>
+            <h3 class="empty-title">{{ 'qr-generator.dynamicLinks.noMatchingDynamicLinks' | transloco }}</h3>
+            <p class="empty-desc">{{ 'qr-generator.dynamicLinks.noDynamicLinksMatchedYourActive' | transloco }}</p>
             <button type="button" class="empty-btn secondary" (click)="resetFilters()">
               <ts-icon name="refresh-cw" [size]="14" />
-              <span>Clear Filters</span>
+              <span>{{ 'qr-generator.dynamicLinks.clearFilters' | transloco }}</span>
             </button>
           </div>
         } @else {
@@ -288,23 +290,23 @@ import { QrSelectComponent, QrSelectOption } from '../qr-select/qr-select.compon
             leftIcon="link"
             centerIcon="qr-code"
             rightIcon="scan-qr-code"
-            heading="Add anything"
-            subtext="Drop files, folders or text to get started."
-            actionLabel="Create Your First Dynamic QR"
+            heading="shell.emptyDropState.addAnything"
+            subtext="shell.emptyDropState.defaultSubtext"
+            actionLabel="qr-generator.dynamicLinks.createFirstDynamicQr"
             (action)="isCreateOpen.set(true)"
           />
         }
       } @else {
         <!-- Desktop Table View (>= 768px) -->
         <div class="table-responsive-container desktop-table-view">
-          <table class="dynamic-table" role="table" aria-label="Dynamic QR links list">
+          <table class="dynamic-table" role="table" [attr.aria-label]="'qr-generator.dynamicLinks.dynamicQrLinksListAria' | transloco">
             <thead>
               <tr>
-                <th scope="col" class="th-link">Short Link</th>
-                <th scope="col" class="th-content">Destination Content</th>
-                <th scope="col" class="th-metrics">Scans</th>
-                <th scope="col" class="th-status">Status & Retention</th>
-                <th scope="col" class="th-actions text-right">Actions</th>
+                <th scope="col" class="th-link">{{ 'qr-generator.dynamicLinks.shortLink' | transloco }}</th>
+                <th scope="col" class="th-content">{{ 'qr-generator.dynamicLinks.destinationContent' | transloco }}</th>
+                <th scope="col" class="th-metrics">{{ 'qr-generator.dynamicLinks.scans' | transloco }}</th>
+                <th scope="col" class="th-status">{{ 'qr-generator.dynamicLinks.statusRetention' | transloco }}</th>
+                <th scope="col" class="th-actions text-right">{{ 'qr-generator.dynamicLinks.actions' | transloco }}</th>
               </tr>
             </thead>
             <tbody>
@@ -319,7 +321,7 @@ import { QrSelectComponent, QrSelectOption } from '../qr-select/qr-select.compon
                         target="_blank"
                         rel="noopener noreferrer"
                         class="short-url-link"
-                        title="Open destination in new tab"
+                        [attr.title]="'qr-generator.dynamicLinks.openDestinationInNewTabTitle' | transloco"
                       >
                         <span>{{ link.shortUrl }}</span>
                         <ts-icon name="external-link" [size]="12" class="ext-icon" />
@@ -329,10 +331,10 @@ import { QrSelectComponent, QrSelectOption } from '../qr-select/qr-select.compon
                         class="copy-chip-btn"
                         [class.copied]="copiedCode() === link.code"
                         (click)="copyShortUrl(link.shortUrl, link.code)"
-                        [title]="copiedCode() === link.code ? 'Copied to clipboard!' : 'Copy short link'"
+                        [title]="(copiedCode() === link.code ? 'qr-generator.dynamicLinks.copiedShortLink' : 'qr-generator.dynamicLinks.copyShortLink') | transloco"
                       >
                         <ts-icon [name]="copiedCode() === link.code ? 'check' : 'copy'" [size]="13" />
-                        <span>{{ copiedCode() === link.code ? 'Copied' : 'Copy' }}</span>
+                        <span>{{ (copiedCode() === link.code ? 'common.actions.copied' : 'common.actions.copy') | transloco }}</span>
                       </button>
                     </div>
                   </td>
@@ -346,7 +348,7 @@ import { QrSelectComponent, QrSelectOption } from '../qr-select/qr-select.compon
                           <span>{{ formatTypeLabel(link.type) }}</span>
                         </span>
                         @if (link.contentBytes) {
-                          <span class="bytes-tag">{{ link.contentBytes }} bytes</span>
+                          <span class="bytes-tag">{{ 'qr-generator.dynamicLinks.bytes' | transloco : { v0: (link.contentBytes) } }}</span>
                         }
                       </div>
                       <p class="preview-text" [title]="link.preview || 'No preview available'">
@@ -358,16 +360,16 @@ import { QrSelectComponent, QrSelectOption } from '../qr-select/qr-select.compon
                   <!-- Scans & Metrics Column -->
                   <td class="td-metrics">
                     <div class="metrics-cell">
-                      <div class="scan-count-badge" title="Total scans tracked">
+                      <div class="scan-count-badge" [attr.title]="'qr-generator.dynamicLinks.totalScansTrackedTitle' | transloco">
                         <ts-icon name="zap" [size]="13" class="zap-icon" />
                         <strong>{{ link.scanCount }}</strong>
                         <span class="scans-label">{{ link.scanCount === 1 ? 'scan' : 'scans' }}</span>
                       </div>
                       <div class="timestamp-subtext">
                         @if (link.lastScanAt) {
-                          <span>Last: {{ formatDate(link.lastScanAt) }}</span>
+                          <span>{{ 'qr-generator.dynamicLinks.last' | transloco : { v0: (formatDate(link.lastScanAt)) } }}</span>
                         } @else {
-                          <span class="no-scans-text">Never scanned</span>
+                          <span class="no-scans-text">{{ 'qr-generator.dynamicLinks.neverScanned' | transloco }}</span>
                         }
                       </div>
                     </div>
@@ -395,17 +397,17 @@ import { QrSelectComponent, QrSelectOption } from '../qr-select/qr-select.compon
                             type="button"
                             class="confirm-del-btn"
                             (click)="executeDelete(link.code)"
-                            title="Confirm permanent deletion"
+                            [attr.title]="'qr-generator.dynamicLinks.confirmPermanentDeletionTitle' | transloco"
                           >
-                            Delete
+                            {{ 'qr-generator.dynamicLinks.delete' | transloco }}
                           </button>
                           <button
                             type="button"
                             class="cancel-del-btn"
                             (click)="deletingCode.set(null)"
-                            title="Cancel deletion"
+                            [attr.title]="'qr-generator.dynamicLinks.cancelDeletionTitle' | transloco"
                           >
-                            Cancel
+                            {{ 'common.actions.cancel' | transloco }}
                           </button>
                         </div>
                       } @else {
@@ -414,11 +416,11 @@ import { QrSelectComponent, QrSelectOption } from '../qr-select/qr-select.compon
                           type="button"
                           class="action-icon-btn highlight"
                           (click)="onOpenInGenerator(link)"
-                          title="Load into Studio to customize design or edit content"
-                          aria-label="Load into studio"
+                          [attr.title]="'qr-generator.dynamicLinks.loadIntoStudioToCustomizeDesign' | transloco"
+                          [attr.aria-label]="'qr-generator.dynamicLinks.loadIntoStudioAria' | transloco"
                         >
                           <ts-icon name="palette" [size]="14" />
-                          <span class="action-btn-text">Studio</span>
+                          <span class="action-btn-text">{{ 'qr-generator.dynamicLinks.studio' | transloco }}</span>
                         </button>
 
                         <!-- More Actions Dropdown -->
@@ -428,8 +430,8 @@ import { QrSelectComponent, QrSelectOption } from '../qr-select/qr-select.compon
                             class="action-icon-btn more-actions-trigger"
                             [class.active]="activeDropdownCode() === link.code"
                             (click)="toggleMoreMenu(link.code, $event)"
-                            title="More actions"
-                            aria-label="More actions"
+                            [attr.title]="'qr-generator.dynamicLinks.moreActionsTitle' | transloco"
+                            [attr.aria-label]="'qr-generator.dynamicLinks.moreActionsTitle' | transloco"
                             [attr.aria-expanded]="activeDropdownCode() === link.code"
                           >
                             <ts-icon name="more-horizontal" [size]="15" />
@@ -449,7 +451,7 @@ import { QrSelectComponent, QrSelectOption } from '../qr-select/qr-select.compon
                                 role="menuitem"
                               >
                                 <ts-icon name="pencil" [size]="14" />
-                                <span>Edit Destination</span>
+                                <span>{{ 'qr-generator.dynamicLinks.editDestination' | transloco }}</span>
                               </button>
 
                               <!-- Preview QR -->
@@ -460,7 +462,7 @@ import { QrSelectComponent, QrSelectOption } from '../qr-select/qr-select.compon
                                 role="menuitem"
                               >
                                 <ts-icon name="eye" [size]="14" />
-                                <span>Preview QR Code</span>
+                                <span>{{ 'qr-generator.dynamicLinks.previewQrCode' | transloco }}</span>
                               </button>
 
                               <!-- Extend Expiry (+1 yr) -->
@@ -476,7 +478,7 @@ import { QrSelectComponent, QrSelectOption } from '../qr-select/qr-select.compon
                                   [size]="14"
                                   [class.spinning]="link.isExtending"
                                 />
-                                <span>Extend Retention (+1 yr)</span>
+                                <span>{{ 'qr-generator.dynamicLinks.extendRetention1Yr' | transloco }}</span>
                               </button>
 
                               <!-- Pause / Resume -->
@@ -504,7 +506,7 @@ import { QrSelectComponent, QrSelectOption } from '../qr-select/qr-select.compon
                                 role="menuitem"
                               >
                                 <ts-icon name="trash-2" [size]="14" />
-                                <span>Delete Dynamic QR</span>
+                                <span>{{ 'qr-generator.dynamicLinks.deleteDynamicQr' | transloco }}</span>
                               </button>
                             </div>
                           }
@@ -558,7 +560,7 @@ import { QrSelectComponent, QrSelectOption } from '../qr-select/qr-select.compon
 
               <!-- Destination Preview -->
               <div class="mcard-preview-box">
-                <span class="preview-label">Target:</span>
+                <span class="preview-label">{{ 'qr-generator.dynamicLinks.target' | transloco }}</span>
                 <span class="preview-val">{{ link.preview || '(empty)' }}</span>
               </div>
 
@@ -576,10 +578,10 @@ import { QrSelectComponent, QrSelectOption } from '../qr-select/qr-select.compon
               <div class="mcard-actions">
                 @if (deletingCode() === link.code) {
                   <button type="button" class="mcard-action-btn danger-confirm" (click)="executeDelete(link.code)">
-                    Confirm Delete
+                    {{ 'qr-generator.dynamicLinks.confirmDelete' | transloco }}
                   </button>
                   <button type="button" class="mcard-action-btn" (click)="deletingCode.set(null)">
-                    Cancel
+                    {{ 'common.actions.cancel' | transloco }}
                   </button>
                 } @else {
                   <button
@@ -588,7 +590,7 @@ import { QrSelectComponent, QrSelectOption } from '../qr-select/qr-select.compon
                     (click)="onOpenInGenerator(link)"
                   >
                     <ts-icon name="palette" [size]="14" />
-                    <span>Studio</span>
+                    <span>{{ 'qr-generator.dynamicLinks.studio' | transloco }}</span>
                   </button>
 
                   <div class="more-actions-wrapper">
@@ -597,11 +599,11 @@ import { QrSelectComponent, QrSelectOption } from '../qr-select/qr-select.compon
                       class="mcard-action-btn"
                       [class.active]="activeDropdownCode() === link.code"
                       (click)="toggleMoreMenu(link.code, $event)"
-                      title="More actions"
-                      aria-label="More actions"
+                      [attr.title]="'qr-generator.dynamicLinks.moreActionsTitle' | transloco"
+                      [attr.aria-label]="'qr-generator.dynamicLinks.moreActionsTitle' | transloco"
                     >
                       <ts-icon name="more-horizontal" [size]="14" />
-                      <span>More</span>
+                      <span>{{ 'qr-generator.dynamicLinks.more' | transloco }}</span>
                     </button>
 
                     @if (activeDropdownCode() === link.code) {
@@ -616,7 +618,7 @@ import { QrSelectComponent, QrSelectOption } from '../qr-select/qr-select.compon
                           (click)="startEdit(link); closeMoreMenu()"
                         >
                           <ts-icon name="pencil" [size]="14" />
-                          <span>Edit Destination</span>
+                          <span>{{ 'qr-generator.dynamicLinks.editDestination' | transloco }}</span>
                         </button>
                         <button
                           type="button"
@@ -624,7 +626,7 @@ import { QrSelectComponent, QrSelectOption } from '../qr-select/qr-select.compon
                           (click)="previewQr.emit(link.shortUrl); closeMoreMenu()"
                         >
                           <ts-icon name="eye" [size]="14" />
-                          <span>Preview QR Code</span>
+                          <span>{{ 'qr-generator.dynamicLinks.previewQrCode' | transloco }}</span>
                         </button>
                         <button
                           type="button"
@@ -637,7 +639,7 @@ import { QrSelectComponent, QrSelectOption } from '../qr-select/qr-select.compon
                             [size]="14"
                             [class.spinning]="link.isExtending"
                           />
-                          <span>Extend Retention (+1 yr)</span>
+                          <span>{{ 'qr-generator.dynamicLinks.extendRetention1Yr' | transloco }}</span>
                         </button>
                         <button
                           type="button"
@@ -654,7 +656,7 @@ import { QrSelectComponent, QrSelectOption } from '../qr-select/qr-select.compon
                           (click)="deletingCode.set(link.code); closeMoreMenu()"
                         >
                           <ts-icon name="trash-2" [size]="14" />
-                          <span>Delete Dynamic QR</span>
+                          <span>{{ 'qr-generator.dynamicLinks.deleteDynamicQr' | transloco }}</span>
                         </button>
                       </div>
                     }
@@ -670,31 +672,31 @@ import { QrSelectComponent, QrSelectOption } from '../qr-select/qr-select.compon
       <!-- Inline Destination Edit Modal -->
       @if (editingLink()) {
         <div class="modal-backdrop" (click)="closeEditModal()">
-          <div class="edit-modal-card slide-fade-up" (click)="$event.stopPropagation()" role="dialog" aria-label="Edit destination content">
+          <div class="edit-modal-card slide-fade-up" (click)="$event.stopPropagation()" role="dialog" [attr.aria-label]="'qr-generator.dynamicLinks.editDestinationContentAria' | transloco">
             <header class="edit-modal-header">
               <div class="edit-modal-title-row">
                 <ts-icon name="pencil" [size]="18" class="edit-header-icon" />
                 <div>
-                  <h3 class="edit-modal-title">Edit Dynamic Destination</h3>
+                  <h3 class="edit-modal-title">{{ 'qr-generator.dynamicLinks.editDynamicDestination' | transloco }}</h3>
                   <p class="edit-modal-subtitle">
-                    The QR code image stays identical. Changing this payload updates what scanners see.
+                    {{ 'qr-generator.dynamicLinks.theQrCodeImageStaysIdentical' | transloco }}
                   </p>
                 </div>
               </div>
-              <button type="button" class="close-modal-btn" (click)="closeEditModal()" aria-label="Close edit dialog">
+              <button type="button" class="close-modal-btn" (click)="closeEditModal()" [attr.aria-label]="'qr-generator.dynamicLinks.closeEditDialogAria' | transloco">
                 <ts-icon name="x" [size]="18" />
               </button>
             </header>
 
             <div class="edit-modal-body">
               <div class="immutable-link-row">
-                <span class="immutable-label">Short Link (Locked):</span>
+                <span class="immutable-label">{{ 'qr-generator.dynamicLinks.shortLinkLocked' | transloco }}</span>
                 <span class="immutable-url">{{ editingLink()?.shortUrl }}</span>
               </div>
 
               <div class="form-group">
                 <label for="editPayloadInput" class="input-label">
-                  Destination Payload ({{ formatTypeLabel(editingLink()?.type || 'URL') }}):
+                  {{ 'qr-generator.dynamicLinks.destinationPayloadWithType' | transloco : { type: formatTypeLabel(editingLink()?.type || 'URL') } }}
                 </label>
                 <textarea
                   id="editPayloadInput"
@@ -703,12 +705,12 @@ import { QrSelectComponent, QrSelectOption } from '../qr-select/qr-select.compon
                   rows="5"
                   [ngModel]="editPayload()"
                   (ngModelChange)="editPayload.set($event)"
-                  placeholder="Enter new destination URL or text..."
+                  [placeholder]="'qr-generator.dynamicLinks.enterNewDestinationUrlOrText' | transloco"
                   autofocus
                 ></textarea>
 
                 <div class="textarea-footer">
-                  <span class="char-counter">{{ editPayload().length }} characters</span>
+                  <span class="char-counter">{{ 'qr-generator.dynamicLinks.characters' | transloco : { v0: (editPayload().length) } }}</span>
                   @if (editError()) {
                     <span class="edit-error">{{ editError() }}</span>
                   }
@@ -718,7 +720,7 @@ import { QrSelectComponent, QrSelectOption } from '../qr-select/qr-select.compon
 
             <footer class="edit-modal-footer">
               <button type="button" class="btn-cancel" (click)="closeEditModal()" [disabled]="isSavingEdit()">
-                Cancel
+                {{ 'common.actions.cancel' | transloco }}
               </button>
               <button
                 type="button"
@@ -728,10 +730,10 @@ import { QrSelectComponent, QrSelectOption } from '../qr-select/qr-select.compon
               >
                 @if (isSavingEdit()) {
                   <ts-icon name="refresh-cw" [size]="14" class="spinning" />
-                  <span>Saving...</span>
+                  <span>{{ 'qr-generator.dynamicLinks.saving' | transloco }}</span>
                 } @else {
                   <ts-icon name="check" [size]="14" />
-                  <span>Save Changes</span>
+                  <span>{{ 'qr-generator.dynamicLinks.saveChanges' | transloco }}</span>
                 }
               </button>
             </footer>
@@ -2462,23 +2464,23 @@ export class DynamicLinksComponent implements OnInit {
   readonly sortBy = signal<'recent' | 'scans'>('recent');
 
   readonly typeFilterOptions: QrSelectOption<string>[] = [
-    { value: 'ALL', label: 'All Types', icon: 'layers' },
-    { value: 'URL', label: 'Website (URL)', icon: 'globe' },
-    { value: 'TEXT', label: 'Plain Text', icon: 'type' },
-    { value: 'VCARD', label: 'Contact (vCard)', icon: 'user' },
-    { value: 'OTHER', label: 'Other', icon: 'more-horizontal' }
+    { value: 'ALL', label: 'qr-generator.dynamicLinks.typeAll', icon: 'layers' },
+    { value: 'URL', label: 'qr-generator.dynamicLinks.typeUrl', icon: 'globe' },
+    { value: 'TEXT', label: 'qr-generator.dynamicLinks.typeText', icon: 'type' },
+    { value: 'VCARD', label: 'qr-generator.dynamicLinks.typeVcard', icon: 'user' },
+    { value: 'OTHER', label: 'qr-generator.dynamicLinks.typeOther', icon: 'more-horizontal' }
   ];
 
   readonly statusFilterOptions: QrSelectOption<string>[] = [
-    { value: 'ALL', label: 'All Status', icon: 'gallery-vertical-end' },
-    { value: 'ACTIVE', label: 'Active', icon: 'check-circle' },
-    { value: 'DISABLED', label: 'Disabled', icon: 'link-2-off' },
-    { value: 'EXPIRED', label: 'Expired', icon: 'clock' }
+    { value: 'ALL', label: 'qr-generator.dynamicLinks.statusAll', icon: 'gallery-vertical-end' },
+    { value: 'ACTIVE', label: 'qr-generator.dynamicLinks.statusActive', icon: 'check-circle' },
+    { value: 'DISABLED', label: 'qr-generator.dynamicLinks.statusDisabled', icon: 'link-2-off' },
+    { value: 'EXPIRED', label: 'qr-generator.dynamicLinks.statusExpired', icon: 'clock' }
   ];
 
   readonly sortByOptions: QrSelectOption<'recent' | 'scans'>[] = [
-    { value: 'recent', label: 'Most Recent', icon: 'calendar' },
-    { value: 'scans', label: 'Most Scanned', icon: 'scan-eye' }
+    { value: 'recent', label: 'qr-generator.dynamicLinks.sortRecent', icon: 'calendar' },
+    { value: 'scans', label: 'qr-generator.dynamicLinks.sortScans', icon: 'scan-eye' }
   ];
 
   readonly copiedCode = signal<string | null>(null);
@@ -2592,7 +2594,7 @@ export class DynamicLinksComponent implements OnInit {
       });
 
       this.refreshSummaries();
-      this.showToast(`Dynamic link ${created.code} created successfully!`);
+      this.showToast(tKey('qr-generator.dynamicLinks.createdSuccess', { code: created.code }));
 
       // Reset form
       this.createUrl.set('');
@@ -2674,8 +2676,8 @@ export class DynamicLinksComponent implements OnInit {
   toggleStatus(link: LiveSmartLink): void {
     this.smartLinkService.toggleLinkStatus(link.code).subscribe({
       next: () => {
-        const nextStatus = link.status === 'ACTIVE' ? 'Paused' : 'Active';
-        this.showToast(`Link ${link.code} marked as ${nextStatus}`, 'success');
+        const nextStatus = tKey(link.status === 'ACTIVE' ? 'qr-generator.dynamicLinks.statusDisabled' : 'qr-generator.dynamicLinks.statusActive');
+        this.showToast(tKey('qr-generator.dynamicLinks.markedStatus', { code: link.code, status: nextStatus }), 'success');
       },
       error: (err) => {
         this.showToast(err?.error?.message || 'Failed to toggle status', 'error');
@@ -2686,7 +2688,7 @@ export class DynamicLinksComponent implements OnInit {
   extendLink(link: LiveSmartLink): void {
     this.smartLinkService.extendLink(link.code).subscribe({
       next: () => {
-        this.showToast(`Link ${link.code} retention extended by 1 year`, 'success');
+        this.showToast(tKey('qr-generator.dynamicLinks.extendedRetention', { code: link.code }), 'success');
       },
       error: (err) => {
         this.showToast(err?.error?.message || 'Failed to extend link', 'error');
@@ -2698,7 +2700,7 @@ export class DynamicLinksComponent implements OnInit {
     this.smartLinkService.deleteLink(code).subscribe({
       next: () => {
         this.deletingCode.set(null);
-        this.showToast(`Dynamic link ${code} deleted`, 'success');
+        this.showToast(tKey('qr-generator.dynamicLinks.deletedSuccess', { code }), 'success');
       },
       error: (err) => {
         this.deletingCode.set(null);
@@ -2750,7 +2752,7 @@ export class DynamicLinksComponent implements OnInit {
       next: () => {
         this.isSavingEdit.set(false);
         this.closeEditModal();
-        this.showToast('Destination updated! Your QR code remains unchanged.');
+        this.showToast(tKey('qr-generator.dynamicLinks.destinationUpdatedYourQrCodeRemains'));
       },
       error: (err) => {
         this.isSavingEdit.set(false);
@@ -2811,13 +2813,13 @@ export class DynamicLinksComponent implements OnInit {
   formatTypeLabel(type: string): string {
     switch (type?.toUpperCase()) {
       case 'URL':
-        return 'Website';
+        return tKey('qr-generator.dynamicLinks.typeWebsiteShort');
       case 'TEXT':
-        return 'Plain Text';
+        return tKey('qr-generator.dynamicLinks.typeText');
       case 'VCARD':
         return 'vCard';
       default:
-        return type || 'Other';
+        return type || tKey('qr-generator.dynamicLinks.typeOtherShort');
     }
   }
 
@@ -2836,16 +2838,16 @@ export class DynamicLinksComponent implements OnInit {
   }
 
   formatExpiry(isoDate?: string): string {
-    if (!isoDate) return 'No expiration set';
+    if (!isoDate) return tKey('qr-generator.dynamicLinks.noExpirationSet');
     try {
       const exp = new Date(isoDate).getTime();
       const now = Date.now();
       const diffMs = exp - now;
-      if (diffMs <= 0) return 'Expired';
+      if (diffMs <= 0) return tKey('qr-generator.dynamicLinks.statusExpired');
       const days = Math.round(diffMs / (1000 * 60 * 60 * 24));
-      if (days < 30) return `Expires in ${days} days`;
+      if (days < 30) return tKey('qr-generator.dynamicLinks.expiresInDays', { days });
       const months = Math.round(days / 30);
-      return `Expires in ~${months} mos`;
+      return tKey('qr-generator.dynamicLinks.expiresInMonths', { months });
     } catch {
       return '';
     }

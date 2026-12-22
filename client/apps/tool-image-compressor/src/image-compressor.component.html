@@ -3,7 +3,7 @@
   <!-- Screen Reader Live Status Region -->
   <div class="sr-only" aria-live="polite" role="status">
     @if (state.isCompressingAny()) {
-      <span>Compressing images...</span>
+      <span>{{ t('image-compressor.workspace.srCompressing') }}</span>
     }
   </div>
 
@@ -25,6 +25,9 @@
         class="toast-icon"
       />
       <span class="toast-message">{{ t.message }}</span>
+      @if (t.type === 'error') {
+        <ts-error-report-link errorCode="COMPRESSION_FAILED" />
+      }
     </div>
   }
 
@@ -32,8 +35,7 @@
   <input
     #workspaceFileInput
     type="file"
-    multiple
-    accept="image/*,.jpg,.jpeg,.png,.webp,.gif,.bmp,.avif,.svg,.svgz,.heic,.heif,.jxl,.tiff,.tif,.psd,.psb,.eps,.ps,.ai,.cdr,.cmx,.ico,.icns,.cur,.dng,.cr2,.cr3,.nef,.arw,.raf,.orf,.rw2,.pef,.tga,.dds,.pcx,.qoi,.ppm,.pgm,.pbm,.hdr,.exr,.fits,.fit,.xcf,.ora,.kra"
+    multiple accept="image/*,.jpg,.jpeg,.png,.webp,.gif,.bmp,.avif,.svg,.svgz,.heic,.heif,.jxl,.tiff,.tif,.psd,.psb,.eps,.ps,.ai,.cdr,.cmx,.ico,.icns,.cur,.dng,.cr2,.cr3,.nef,.arw,.raf,.orf,.rw2,.pef,.tga,.dds,.pcx,.qoi,.ppm,.pgm,.pbm,.hdr,.exr,.fits,.fit,.xcf,.ora,.kra"
     class="hidden-file-input"
     (change)="onFilesSelected($event.target ? ($any($event.target).files || []) : [])"
     aria-hidden="true"
@@ -55,12 +57,12 @@
     <div class="workspace-layout animate-fade-slide-up">
 
       <!-- LEFT COLUMN: Main Gallery Stage -->
-      <main class="workspace-stage" aria-label="Images to compress">
+      <main class="workspace-stage" [attr.aria-label]="t('image-compressor.workspace.stageRegionAria')">
 
         <!-- Stage Header Bar (Clean, single row matching Image Converter) -->
         <div class="stage-header-bar" [class.is-scrolled]="isHeaderScrolled()">
           <div class="stage-title-group">
-            <h2 tabindex="-1" class="stage-title">Images to Compress</h2>
+            <h2 tabindex="-1" class="stage-title">{{ t('image-compressor.workspace.stageTitle') }}</h2>
             <span class="stage-count-badge">{{ state.totalCount() }} / {{ state.config.limits.maxFiles }}</span>
           </div>
 
@@ -76,11 +78,11 @@
                   class="add-files-label-btn"
                   (click)="openWorkspaceFilePicker()"
                   [disabled]="state.totalCount() >= state.config.limits.maxFiles || state.isCompressingAny()"
-                  title="Add files from this device"
-                  aria-label="Add files"
+                  [title]="t('image-compressor.workspace.addFilesTitle')"
+                  [attr.aria-label]="t('image-compressor.workspace.addFilesAria')"
                 >
                   <ts-icon name="plus" [size]="14" />
-                  <span class="btn-text">Add Images</span>
+                  <span class="btn-text">{{ t('image-compressor.workspace.addImagesBtn') }}</span>
                 </button>
                 <button
                   type="button"
@@ -90,8 +92,8 @@
                   aria-haspopup="menu"
                   [attr.aria-expanded]="activeAddSourceMenu() === 'header'"
                   aria-controls="working-source-vertical-menu"
-                  aria-label="Choose image source"
-                  title="Choose image source"
+                  [attr.aria-label]="t('image-compressor.workspace.chooseSourceAria')"
+                  [title]="t('image-compressor.workspace.chooseSourceAria')"
                 >
                   <ts-icon [name]="activeAddSourceMenu() === 'header' ? 'chevron-up' : 'chevron-down'" [size]="14" />
                 </button>
@@ -102,23 +104,29 @@
                   id="working-source-vertical-menu"
                   class="source-vertical-menu working-source-menu"
                   role="menu"
-                  aria-label="Add image sources"
+                  [attr.aria-label]="t('image-compressor.workspace.sourceMenuAria')"
                   (click)="$event.stopPropagation()"
                 >
-                  @for (src of workingSourceOptions; track src.id; let idx = $index) {
+                  @for (src of workingSourceOptions(); track src.id; let idx = $index) {
                     <div class="menu-item-row" [style.--item-index]="idx">
                       <button
                         type="button"
                         class="menu-item-btn"
                         role="menuitem"
                         [attr.aria-label]="src.ariaLabel"
-                        [title]="src.isConfigured ? src.tooltip : 'Not set up yet'"
+                        [title]="src.isConfigured ? src.tooltip : t('common.status.notSetUpYet')"
                         [class.is-unconfigured]="!src.isConfigured"
+                        (pointerenter)="hoveredWorkingSourceId.set(src.id)"
+                        (pointerleave)="hoveredWorkingSourceId.set(null)"
+                        (focusin)="hoveredWorkingSourceId.set(src.id)"
+                        (focusout)="hoveredWorkingSourceId.set(null)"
                         (click)="onWorkingSourceClick(src, $event)"
                       >
                         <span class="item-icon-circle">
                           @if (src.logo) {
-                            <img [src]="src.logo" [alt]="src.label + ' logo'" class="item-brand-logo" />
+                            <img [src]="src.logo" [alt]="t('image-compressor.hero.brandLogoAlt', { name: src.label })" class="item-brand-logo" />
+                          } @else if (src.id === 'clipboard') {
+                            <app-tool-mapped-icon toolId="clipboard" [size]="16" [active]="hoveredWorkingSourceId() === src.id" />
                           } @else {
                             <ts-icon [name]="src.icon" [size]="16" />
                           }
@@ -138,11 +146,11 @@
               class="clear-all-header-btn"
               (click)="requestStartOver()"
               [disabled]="state.isCompressingAny()"
-              title="Clear all images"
-              aria-label="Clear all images"
+              [title]="t('image-compressor.workspace.clearAllTitle')"
+              [attr.aria-label]="t('image-compressor.workspace.clearAllAria')"
             >
               <ts-icon name="trash-2" [size]="13" />
-              <span class="btn-text">Clear</span>
+              <span class="btn-text">{{ t('common.actions.clear') }}</span>
             </button>
           </div>
         </div>
@@ -171,14 +179,14 @@
                 class="add-tile-card"
                 [class.is-menu-open]="activeAddSourceMenu() === 'tile'"
                 (click)="toggleAddSourceMenu('tile', $event)"
-                title="Add more images"
+                [title]="t('image-compressor.workspace.addMoreTitle')"
                 aria-haspopup="menu"
                 [attr.aria-expanded]="activeAddSourceMenu() === 'tile'"
               >
                 <div class="add-circle-icon">
                   <ts-icon name="plus" [size]="24" />
                 </div>
-                <span class="add-tile-text">Add More</span>
+                <span class="add-tile-text">{{ t('image-compressor.workspace.addMoreText') }}</span>
               </button>
 
               @if (activeAddSourceMenu() === 'tile') {
@@ -186,23 +194,29 @@
                   id="tile-source-vertical-menu"
                   class="source-vertical-menu tile-source-menu"
                   role="menu"
-                  aria-label="Add image sources"
+                  [attr.aria-label]="t('image-compressor.workspace.sourceMenuAria')"
                   (click)="$event.stopPropagation()"
                 >
-                  @for (src of workingSourceOptions; track src.id; let idx = $index) {
+                  @for (src of workingSourceOptions(); track src.id; let idx = $index) {
                     <div class="menu-item-row" [style.--item-index]="idx">
                       <button
                         type="button"
                         class="menu-item-btn"
                         role="menuitem"
                         [attr.aria-label]="src.ariaLabel"
-                        [title]="src.isConfigured ? src.tooltip : 'Not set up yet'"
+                        [title]="src.isConfigured ? src.tooltip : t('common.status.notSetUpYet')"
                         [class.is-unconfigured]="!src.isConfigured"
+                        (pointerenter)="hoveredWorkingSourceId.set(src.id)"
+                        (pointerleave)="hoveredWorkingSourceId.set(null)"
+                        (focusin)="hoveredWorkingSourceId.set(src.id)"
+                        (focusout)="hoveredWorkingSourceId.set(null)"
                         (click)="onWorkingSourceClick(src, $event)"
                       >
                         <span class="item-icon-circle">
                           @if (src.logo) {
-                            <img [src]="src.logo" [alt]="src.label + ' logo'" class="item-brand-logo" />
+                            <img [src]="src.logo" [alt]="t('image-compressor.hero.brandLogoAlt', { name: src.label })" class="item-brand-logo" />
+                          } @else if (src.id === 'clipboard') {
+                            <app-tool-mapped-icon toolId="clipboard" [size]="16" [active]="hoveredWorkingSourceId() === src.id" />
                           } @else {
                             <ts-icon [name]="src.icon" [size]="16" />
                           }
@@ -220,7 +234,7 @@
       </main>
 
       <!-- RIGHT COLUMN: Compression Settings Sidebar (Applies to all images) -->
-      <aside class="workspace-sidebar" aria-label="Compression settings">
+      <aside class="workspace-sidebar" [attr.aria-label]="t('image-compressor.workspace.settingsSidebarAria')">
         <app-settings-panel
           [images]="state.images()"
           [globalSettings]="state.globalSettings()"
@@ -247,15 +261,15 @@
     </div>
 
     <!-- Mobile Fixed Bottom Action Bar (< 1024px) -->
-    <div class="mobile-bottom-bar" role="toolbar" aria-label="Compression actions">
+    <div class="mobile-bottom-bar" role="toolbar" [attr.aria-label]="t('image-compressor.workspace.mobile.actionsToolbarAria')">
       <button
         type="button"
         class="mobile-settings-btn"
         (click)="openMobileSettingsSheet()"
-        aria-label="Open compression settings"
+        [attr.aria-label]="t('image-compressor.workspace.mobile.openSettingsAria')"
       >
         <ts-icon name="sliders" [size]="16" />
-        <span class="mobile-settings-label">Settings</span>
+        <span class="mobile-settings-label">{{ t('image-compressor.workspace.mobile.settingsLabel') }}</span>
         <span class="mobile-format-pill font-mono">{{ (state.globalSettings().outputFormat || 'original') | uppercase }}</span>
       </button>
 
@@ -263,7 +277,7 @@
         @if (state.isCompressingAny()) {
           <button type="button" class="mobile-primary-cta is-converting" disabled>
             <span class="spinner-circle-sm"></span>
-            <span>Compressing...</span>
+            <span>{{ t('image-compressor.workspace.mobile.compressingBtn') }}</span>
           </button>
         } @else {
           <button
@@ -271,7 +285,7 @@
             class="mobile-primary-cta"
             (click)="onCompressAll()"
           >
-            <span>Compress {{ state.totalCount() }} {{ state.totalCount() === 1 ? 'image' : 'images' }}</span>
+            <span>{{ tPlural(state.totalCount(), 'image-compressor.workspace.mobile.compressCta') }}</span>
             <ts-icon name="arrow-right" [size]="16" />
           </button>
         }
@@ -289,15 +303,15 @@
         class="mobile-settings-sheet animate-slide-up"
         role="dialog"
         aria-modal="true"
-        aria-label="Compression settings"
+        [attr.aria-label]="t('image-compressor.workspace.settingsSidebarAria')"
       >
         <div class="mobile-sheet-header">
-          <h3 class="mobile-sheet-title">Compression settings</h3>
+          <h3 class="mobile-sheet-title">{{ t('image-compressor.workspace.mobile.sheetTitle') }}</h3>
           <button
             type="button"
             class="mobile-sheet-close-btn"
             (click)="closeMobileSettingsSheet()"
-            aria-label="Close settings"
+            [attr.aria-label]="t('image-compressor.workspace.mobile.closeSettingsAria')"
           >
             <ts-icon name="x" [size]="18" />
           </button>
@@ -355,11 +369,11 @@
                     class="output-download-main-btn"
                     (click)="downloadAllToDevice()"
                     [disabled]="state.isPackagingZip()"
-                    aria-label="Download compressed images"
-                    title="Download to device"
+                    [attr.aria-label]="t('image-compressor.output.downloadAria')"
+                    [title]="t('image-compressor.output.downloadTitle')"
                   >
                     <ts-icon name="download" [size]="16" class="btn-icon" />
-                    <span class="btn-label-text">{{ state.isPackagingZip() ? 'Packaging ZIP...' : (state.completedCount() === 1 ? 'Download' : 'Download all') }}</span>
+                    <span class="btn-label-text">{{ state.isPackagingZip() ? t('common.actions.packagingZip') : (state.completedCount() === 1 ? t('common.actions.download') : t('common.actions.downloadAll')) }}</span>
                   </button>
                   <button
                     type="button"
@@ -370,8 +384,8 @@
                     aria-haspopup="menu"
                     [attr.aria-expanded]="isDownloadSaveDropdownOpen()"
                     aria-controls="output-download-save-menu"
-                    aria-label="More save options"
-                    title="More save options"
+                    [attr.aria-label]="t('common.sources.moreSaveOptions')"
+                    [title]="t('common.sources.moreSaveOptions')"
                   >
                     <ts-icon [name]="isDownloadSaveDropdownOpen() ? 'chevron-up' : 'chevron-down'" [size]="14" />
                   </button>
@@ -382,7 +396,7 @@
                     id="output-download-save-menu"
                     class="save-to-dropdown-panel animate-scale-up"
                     role="menu"
-                    aria-label="Save destinations"
+                    [attr.aria-label]="t('image-compressor.output.saveDestinationsAria')"
                     (click)="$event.stopPropagation()"
                     (keydown)="onDownloadDropdownKeydown($event)"
                   >
@@ -397,7 +411,7 @@
                       <span class="item-icon-circle">
                         <ts-icon name="monitor-smartphone" [size]="16" />
                       </span>
-                      <span class="item-label">Download to device</span>
+                      <span class="item-label">{{ t('common.sources.downloadToDevice') }}</span>
                     </button>
 
                     <!-- 2. Google Drive -->
@@ -406,7 +420,7 @@
                       role="menuitem"
                       class="save-dropdown-item"
                       [class.is-disabled]="!isGoogleDriveConfigured"
-                      [title]="!isGoogleDriveConfigured ? 'Not set up yet' : 'Save to Google Drive'"
+                      [title]="!isGoogleDriveConfigured ? t('common.status.notSetUpYet') : t('common.sources.googleDriveSaveAria')"
                       [attr.aria-disabled]="!isGoogleDriveConfigured"
                       tabindex="0"
                       (click)="onDownloadSaveItemClick('drive')"
@@ -414,9 +428,9 @@
                       <span class="item-icon-circle">
                         <img [src]="sourceIcons.googleDrive" alt="" aria-hidden="true" class="item-brand-logo" />
                       </span>
-                      <span class="item-label">Google Drive</span>
+                      <span class="item-label">{{ t('common.sources.googleDrive') }}</span>
                       @if (!isGoogleDriveConfigured) {
-                        <span class="not-set-up-tag">Not set up yet</span>
+                        <span class="not-set-up-tag">{{ t('common.status.notSetUpYet') }}</span>
                       }
                     </button>
 
@@ -426,7 +440,7 @@
                       role="menuitem"
                       class="save-dropdown-item"
                       [class.is-disabled]="!isDropboxConfigured"
-                      [title]="!isDropboxConfigured ? 'Not set up yet' : 'Save to Dropbox'"
+                      [title]="!isDropboxConfigured ? t('common.status.notSetUpYet') : t('common.sources.dropboxSaveAria')"
                       [attr.aria-disabled]="!isDropboxConfigured"
                       tabindex="0"
                       (click)="onDownloadSaveItemClick('dropbox')"
@@ -434,9 +448,9 @@
                       <span class="item-icon-circle">
                         <img [src]="sourceIcons.dropbox" alt="" aria-hidden="true" class="item-brand-logo" />
                       </span>
-                      <span class="item-label">Dropbox</span>
+                      <span class="item-label">{{ t('common.sources.dropbox') }}</span>
                       @if (!isDropboxConfigured) {
-                        <span class="not-set-up-tag">Not set up yet</span>
+                        <span class="not-set-up-tag">{{ t('common.status.notSetUpYet') }}</span>
                       }
                     </button>
 
@@ -446,7 +460,7 @@
                       role="menuitem"
                       class="save-dropdown-item"
                       [class.is-disabled]="!isOneDriveConfigured"
-                      [title]="!isOneDriveConfigured ? 'Not set up yet' : 'Save to OneDrive'"
+                      [title]="!isOneDriveConfigured ? t('common.status.notSetUpYet') : t('common.sources.oneDriveSaveAria')"
                       [attr.aria-disabled]="!isOneDriveConfigured"
                       tabindex="0"
                       (click)="onDownloadSaveItemClick('onedrive')"
@@ -454,9 +468,9 @@
                       <span class="item-icon-circle">
                         <img [src]="sourceIcons.oneDrive" alt="" aria-hidden="true" class="item-brand-logo" />
                       </span>
-                      <span class="item-label">OneDrive</span>
+                      <span class="item-label">{{ t('common.sources.oneDrive') }}</span>
                       @if (!isOneDriveConfigured) {
-                        <span class="not-set-up-tag">Not set up yet</span>
+                        <span class="not-set-up-tag">{{ t('common.status.notSetUpYet') }}</span>
                       }
                     </button>
 
@@ -471,7 +485,7 @@
                       <span class="item-icon-circle">
                         <ts-icon [name]="isOutputCopiedToClipboard() ? 'check' : 'copy'" [size]="16" />
                       </span>
-                      <span class="item-label">{{ isOutputCopiedToClipboard() ? 'Copied to clipboard' : 'Copy to clipboard' }}</span>
+                      <span class="item-label">{{ isOutputCopiedToClipboard() ? t('common.actions.copiedToClipboard') : t('common.actions.copyToClipboard') }}</span>
                     </button>
                   </div>
                 }
@@ -490,17 +504,17 @@
               type="button"
               class="nav-text-btn"
               (click)="requestStartOver()"
-              title="Return to main landing page with new session"
+              [title]="t('image-compressor.output.backTitle')"
             >
               <ts-icon name="arrow-left" [size]="13" />
-              <span>Back</span>
+              <span>{{ t('common.actions.back') }}</span>
             </button>
           </div>
         </div>
       </header>
 
       <!-- Output Gallery Grid of Image Cards (Same card style as Working, NO settings panel!) -->
-      <div class="image-gallery-grid output-cards-grid" role="list" aria-label="Compressed files list">
+      <div class="image-gallery-grid output-cards-grid" role="list" [attr.aria-label]="t('image-compressor.output.listAria')">
         @for (img of outputGalleryImages(); track img.id) {
           <app-image-card
             [item]="img"
@@ -514,6 +528,12 @@
           />
         }
       </div>
+
+      <ts-next-step-suggestions
+        [resultReady]="currentScreen() === 'output' && state.completedCount() > 0"
+        [context]="suggestionContext()"
+        [completionKey]="state.completedCount()"
+      />
     </div>
   }
 

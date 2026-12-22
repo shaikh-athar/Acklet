@@ -10,10 +10,19 @@ import {
   TsNavbarOpenInService,
   NavbarOpenInContext,
   FileTransferService,
+  CloudDropboxService,
+  CloudGoogleDriveService,
+  CloudClipboardService,
   ChipGridComponent,
   PresetChipItem,
-  DropZoneDirective
+  DropZoneDirective,
+  FeedbackContextService,
+  ToolI18nService,
+  TsNextStepSuggestionsComponent,
+  type SuggestionResultContext
 } from '@acklet/tool-shell';
+import { ToolMappedIconComponent } from '@acklet/icons';
+import { resolveActiveOperationFromLocation, tKey } from '@acklet/shared';
 import { RotatingHeadingComponent } from './components/rotating-heading/rotating-heading.component';
 import { FILE_CONVERTER_HERO_LINES } from './config/converter-hero-lines.config';
 import { SOURCE_ICONS, PLATFORM_ICONS } from './config/source-icons.config';
@@ -68,6 +77,7 @@ import {
   isPostConversionActionFormat
 } from './services/post-conversion-actions.service';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 export interface ConverterToast {
   type: 'success' | 'error' | 'warning' | 'info';
   message: string;
@@ -80,13 +90,15 @@ export interface ConverterToast {
   imports: [
     CommonModule,
     TsIconComponent,
+    ToolMappedIconComponent,
     RotatingHeadingComponent,
     ChipGridComponent,
     DropZoneDirective,
     FileListComponent,
     ConversionSettingsComponent,
     FileCardComponent,
-    CustomizeModalComponent
+    CustomizeModalComponent,
+    TsNextStepSuggestionsComponent, TranslocoPipe
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './converter.component.html',
@@ -104,13 +116,47 @@ export class FileConverterComponent implements OnInit, OnDestroy {
   @ViewChild('sourceMenu') sourceMenu?: ElementRef<HTMLElement>;
   @ViewChild('selectBtn') selectBtn?: ElementRef<HTMLButtonElement>;
 
-  readonly heroLines = FILE_CONVERTER_HERO_LINES;
+  readonly activeOperation = (() => {
+    const op = resolveActiveOperationFromLocation();
+    return op?.toolSlug === 'file-converter' ? op : null;
+  })();
+
+  readonly suggestionContext = computed<SuggestionResultContext | null>(() => {
+    if (this.currentScreen() !== 'output') return null;
+    const ready = this.files().filter((f) => f.status === 'ready');
+    if (ready.length === 0) return null;
+    const fmt = (ready[0].targetFormat || '').toLowerCase();
+    const totalBytes = ready.reduce((sum, f) => sum + (f.convertedSizeBytes ?? f.sizeBytes ?? 0), 0);
+    let producedType: SuggestionResultContext['producedType'] = 'file-any';
+    if (fmt === 'pdf') producedType = 'pdf';
+    else if (['png', 'jpg', 'jpeg', 'webp', 'avif', 'gif', 'bmp', 'svg', 'ico'].includes(fmt)) producedType = 'image';
+    else if (['txt', 'md', 'csv', 'json', 'yaml', 'xml', 'srt', 'vtt', 'html'].includes(fmt)) producedType = 'text';
+    return {
+      sourceToolId: 'file-converter',
+      producedType,
+      outputSizeBytes: totalBytes,
+      outputFormat: fmt || null,
+      completedIntent: 'convert',
+    };
+  });
+
+  readonly heroLines = this.activeOperation
+    ? [{ text: this.activeOperation.h1 }]
+    : FILE_CONVERTER_HERO_LINES;
 
   readonly isMenuOpen = signal<boolean>(false);
   readonly isMenuClosing = signal<boolean>(false);
   private closeMenuTimer: any = null;
 
-  readonly availableSources = [
+  readonly availableSources: Array<{
+    id: string;
+    label: string;
+    ariaLabel: string;
+    tooltip: string;
+    icon: string;
+    logo?: string;
+    isConfigured: boolean;
+  }> = [
     {
       id: 'device',
       label: 'This device',
@@ -119,35 +165,40 @@ export class FileConverterComponent implements OnInit, OnDestroy {
       icon: 'monitor-smartphone',
       isConfigured: true
     },
-    {
+    ((self) => ({
       id: 'drive',
       label: 'Google Drive',
       ariaLabel: 'Add from Google Drive',
-      tooltip: 'Coming soon',
+      tooltip: 'Add files from Google Drive',
       logo: SOURCE_ICONS.googleDrive,
-      icon: 'hard-drive',
-      isConfigured: false
-    },
-    {
+      icon: 'google-drive',
+      get isConfigured(): boolean {
+        return Boolean(self.cloudGoogleDrive?.isPickerConfigured());
+      }
+    }))(this),
+    ((self) => ({
       id: 'dropbox',
       label: 'Dropbox',
       ariaLabel: 'Add from Dropbox',
-      tooltip: 'Coming soon',
+      tooltip: 'Add files from Dropbox',
       logo: SOURCE_ICONS.dropbox,
-      icon: 'folder-up',
-      isConfigured: false
-    },
+      icon: 'dropbox',
+      get isConfigured(): boolean {
+        return self.isDropboxConfigured;
+      }
+    }))(this),
     {
       id: 'clipboard',
       label: 'Clipboard',
-      ariaLabel: 'Paste from clipboard',
-      tooltip: 'Coming soon',
+      ariaLabel: 'Import from clipboard',
+      tooltip: 'Import from Acklet Clipboard or device clipboard',
       icon: 'clipboard-paste',
-      isConfigured: false
+      isConfigured: true
     }
   ];
 
   readonly activePickerAccept = signal<string>('');
+  readonly hoveredSourceId = signal<string | null>(null);
 
   readonly allTestedInputExtensions = computed<string[]>(() => {
     const caps = this.capabilities();
@@ -217,17 +268,44 @@ export class FileConverterComponent implements OnInit, OnDestroy {
     return groups.length > 0 ? groups : [formatted.slice(0, 6)];
   });
 
-  readonly popularChipGroups = computed<PresetChipItem[][]>(() =>
-    this.popularGroups().map(group =>
+  readonly popularChipGroups = computed<PresetChipItem[][]>(() => {
+    this.i18n?.locale();
+    return this.popularGroups().map(group =>
       group.map(pair => ({
         id: `${pair.source}-${pair.target}`,
         label: pair.label,
-        title: `Apply ${pair.label} conversion preset and choose files`,
-        ariaLabel: `${pair.label} conversion preset`,
+        title: tKey('file-converter.converter.applyPresetTitle', { v0: pair.label }),
+        ariaLabel: tKey('file-converter.converter.conversionPresetAria', { v0: pair.label }),
         payload: pair
       }))
-    )
-  );
+    );
+  });
+
+  private readonly i18n = inject(ToolI18nService, { optional: true });
+
+  getSourceLabel(src: { id: string; label: string }): string {
+    if (src.id === 'device') return 'common.sources.thisDevice';
+    if (src.id === 'drive') return 'common.sources.googleDrive';
+    if (src.id === 'dropbox') return 'common.sources.dropbox';
+    if (src.id === 'clipboard') return 'common.sources.clipboard';
+    return src.label;
+  }
+
+  getSourceAriaLabel(src: { id: string; ariaLabel: string }): string {
+    if (src.id === 'device') return 'common.sources.thisDeviceUploadAria';
+    if (src.id === 'drive') return 'common.sources.googleDriveAddAria';
+    if (src.id === 'dropbox') return 'common.sources.dropboxAddAria';
+    if (src.id === 'clipboard') return 'common.sources.clipboardPasteAria';
+    return src.ariaLabel;
+  }
+
+  getSourceTooltip(src: { id: string; tooltip: string }): string {
+    if (src.id === 'device') return 'common.sources.thisDeviceTooltip';
+    if (src.id === 'drive') return 'common.sources.googleDriveTooltip';
+    if (src.id === 'dropbox') return 'common.sources.dropboxTooltip';
+    if (src.id === 'clipboard') return 'common.sources.clipboardPasteTooltip';
+    return src.tooltip;
+  }
 
   readonly currentGroupIndex = signal<number>(0);
   readonly previousGroupIndex = signal<number | null>(null);
@@ -277,13 +355,17 @@ export class FileConverterComponent implements OnInit, OnDestroy {
 
   private readonly sanitizer = inject(DomSanitizer);
   private readonly navbarOpenIn = inject(TsNavbarOpenInService);
+  private readonly cloudDropbox = inject(CloudDropboxService, { optional: true });
+  readonly cloudGoogleDrive = inject(CloudGoogleDriveService, { optional: true });
+  readonly cloudClipboard = inject(CloudClipboardService, { optional: true });
+  private readonly feedbackCtx = inject(FeedbackContextService, { optional: true });
   readonly sourceIcons = SOURCE_ICONS;
   readonly platformIcons = PLATFORM_ICONS;
   readonly platformStatus = signal<PlatformStatusResponse>({
     google: { configured: false, connected: false }
   });
-  get isGoogleDriveConfigured(): boolean { return this.platformStatus().google.configured; }
-  readonly isDropboxConfigured = false;
+  get isGoogleDriveConfigured(): boolean { return this.platformStatus().google.configured || Boolean(this.cloudGoogleDrive?.isConfigured()); }
+  get isDropboxConfigured(): boolean { return Boolean(this.cloudDropbox?.isConfigured()); }
   get isGoogleDocsConfigured(): boolean { return this.platformStatus().google.configured; }
   get isGoogleSheetsConfigured(): boolean { return this.platformStatus().google.configured; }
   get isGoogleSlidesConfigured(): boolean { return this.platformStatus().google.configured; }
@@ -1149,6 +1231,10 @@ export class FileConverterComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    if (this.activeOperation?.toolSlug === 'file-converter') {
+      this.applyOperationPrefill(this.activeOperation.prefill);
+    }
+
     const initialPending = this.fileTransfer?.consumePendingFiles() ?? [];
     if (initialPending.length > 0) {
       this.onFilesDropped(initialPending);
@@ -1286,6 +1372,40 @@ export class FileConverterComponent implements OnInit, OnDestroy {
     if (src.id === 'device') {
       this.closeMenu(true);
       this.openSelectFiles();
+    } else if (src.id === 'clipboard') {
+      this.closeMenu(true);
+      void this.importFromClipboard();
+    } else if (src.id === 'dropbox') {
+      this.closeMenu(true);
+      void this.importFromCloud('dropbox');
+    } else if (src.id === 'drive') {
+      this.closeMenu(true);
+      void this.importFromCloud('drive');
+    }
+  }
+
+  private async importFromClipboard(): Promise<void> {
+    const files = await (this.cloudClipboard?.openImportPicker({
+      title: 'Import files from Clipboard',
+      acceptExtensions: this.allTestedInputExtensions(),
+      multiple: true
+    }) ?? Promise.resolve([]));
+    if (files.length > 0) {
+      this.onFilesDropped(files);
+    }
+  }
+
+  private async importFromCloud(provider: 'dropbox' | 'drive'): Promise<void> {
+    const opts = {
+      title: provider === 'drive' ? 'Import files from Google Drive' : 'Import files from Dropbox',
+      acceptExtensions: this.allTestedInputExtensions(),
+      multiple: true
+    };
+    const files = provider === 'drive'
+      ? await (this.cloudGoogleDrive?.openImportPicker(opts) ?? Promise.resolve([]))
+      : await (this.cloudDropbox?.openImportPicker(opts) ?? Promise.resolve([]));
+    if (files.length > 0) {
+      this.onFilesDropped(files);
     }
   }
 
@@ -1866,6 +1986,7 @@ export class FileConverterComponent implements OnInit, OnDestroy {
           if (prog.status === 'ready') {
             this.activeFileSubs.delete(fileId);
             this.currentScreen.set('output');
+            this.feedbackCtx?.triggerSuccessEvent('file_convert_success');
             const updated = this.files().find(f => f.fileId === fileId);
             if (updated) {
               void this.validatePostConversionOutputs([updated]);
@@ -2025,6 +2146,14 @@ export class FileConverterComponent implements OnInit, OnDestroy {
       }
       return f;
     }));
+  }
+
+  applyOperationPrefill(prefill: Record<string, unknown>): void {
+    if (!prefill) return;
+    if (typeof prefill['targetFormat'] === 'string') {
+      const target = normalizeTargetFormat(prefill['targetFormat']);
+      this.options.update(o => ({ ...o, targetFormat: target }));
+    }
   }
 
   private ensureValidTargetFormat(): void {
@@ -2693,6 +2822,7 @@ export class FileConverterComponent implements OnInit, OnDestroy {
     } else {
       this.downloadAllZip();
     }
+    this.feedbackCtx?.triggerSuccessEvent('file_download_success');
   }
 
   downloadAllZip(): void {
@@ -3266,7 +3396,7 @@ export class FileConverterComponent implements OnInit, OnDestroy {
       if (this.previewCopyTimer) clearTimeout(this.previewCopyTimer);
       this.previewCopyTimer = setTimeout(() => this.previewCodeCopied.set(false), 1800);
     } catch {
-      this.showToast('error', 'Could not copy content to clipboard');
+      this.showToast('error', tKey('file-converter.converter.couldNotCopyContentToClipboard'));
     }
   }
 
@@ -3852,7 +3982,7 @@ export class FileConverterComponent implements OnInit, OnDestroy {
   onShareCardItem(fileId: string): void {
     const file = this.files().find(f => f.fileId === fileId);
     if (!file) return;
-    this.showToast('success', 'File ready to share');
+    this.showToast('success', tKey('file-converter.converter.fileReadyToShare'));
   }
 
   @HostListener('window:keydown.escape', ['$event'])
@@ -3932,32 +4062,55 @@ export class FileConverterComponent implements OnInit, OnDestroy {
     closeMenu: () => void,
     targetFile?: FileJobItem
   ): Promise<void> {
-    if (destination === 'drive') {
+    if (destination === 'drive' && (!this.isGoogleDriveConfigured || !this.cloudGoogleDrive)) {
       if (!this.isGoogleDriveConfigured) return;
-      closeMenu();
-      const resolvedFile = targetFile
-        || this.selectedOutputFile()
-        || this.files().find(f => f.status === 'ready');
-      if (!resolvedFile) {
-        this.showToast('info', 'No converted file available to save.');
-        return;
-      }
-      if (!this.hasPlatformConsent()) {
-        this.pendingConsentAction.set({
-          app: 'gdrive',
-          provider: 'google',
-          file: resolvedFile,
-          label: 'Save to Google Drive'
-        });
-        return;
-      }
-      this.executePlatformOpen('gdrive', 'google', resolvedFile);
+    }
+    if (destination === 'dropbox' && (!this.isDropboxConfigured || !this.cloudDropbox)) {
       return;
     }
-    if (destination === 'dropbox') {
-      if (!this.isDropboxConfigured) return;
-      closeMenu();
-      this.showToast('info', 'Connecting to Dropbox...');
+    closeMenu();
+
+    const targetList: FileJobItem[] = targetFile
+      ? [targetFile]
+      : (this.selectedOutputFile()
+          ? [this.selectedOutputFile()!]
+          : this.files().filter(f => f.status === 'ready'));
+    if (targetList.length === 0) {
+      this.showToast('info', tKey('file-converter.converter.noConvertedFileAvailableToSave'));
+      return;
+    }
+
+    const payloads: Array<{ blob: Blob; fileName: string }> = [];
+    for (const item of targetList) {
+      const url = this.resolveOutputDownloadUrl(item);
+      if (!url) continue;
+      try {
+        const resp = await fetch(url);
+        if (resp.ok) {
+          payloads.push({
+            blob: await resp.blob(),
+            fileName: this.getOutputDisplayName(item)
+          });
+        }
+      } catch {
+        // Skip unreadable item
+      }
+    }
+    if (payloads.length === 0) {
+      this.showToast('warning', tKey('file-converter.converter.unableToPrepareConvertedFilesFor'));
+      return;
+    }
+
+    if (destination === 'drive' && this.cloudGoogleDrive) {
+      await this.cloudGoogleDrive.openExportModal({
+        title: 'Save converted files to Google Drive',
+        files: payloads
+      });
+    } else if (destination === 'dropbox' && this.cloudDropbox) {
+      await this.cloudDropbox.openExportModal({
+        title: 'Save converted files to Dropbox',
+        files: payloads
+      });
     }
   }
 
@@ -4223,7 +4376,7 @@ export class FileConverterComponent implements OnInit, OnDestroy {
               window.open(body.url, '_blank', 'noopener,noreferrer');
             }
             if (app === 'gdrive') {
-              this.showToast('success', 'Saved to Google Drive');
+              this.showToast('success', tKey('file-converter.converter.savedToGoogleDrive'));
             }
             this.setPlatformButtonState(app, 'opened', 100);
             this.platformStageTimers.set(app, setTimeout(() => {
@@ -4307,14 +4460,14 @@ export class FileConverterComponent implements OnInit, OnDestroy {
         if (blob.type === 'image/png' && typeof ClipboardItem !== 'undefined' && navigator.clipboard?.write) {
           await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
           this.isOutputCopiedToClipboard.set(true);
-          this.showToast('success', 'Image copied to clipboard');
+          this.showToast('success', tKey('file-converter.converter.imageCopiedToClipboard'));
           setTimeout(() => this.isOutputCopiedToClipboard.set(false), 2000);
           return;
         } else if (blob.type.startsWith('text/') || ['txt', 'md', 'csv', 'json'].includes(file.targetFormat?.toLowerCase() || '')) {
           const text = await blob.text();
           await navigator.clipboard.writeText(text);
           this.isOutputCopiedToClipboard.set(true);
-          this.showToast('success', 'Content copied to clipboard');
+          this.showToast('success', tKey('file-converter.converter.contentCopiedToClipboard'));
           setTimeout(() => this.isOutputCopiedToClipboard.set(false), 2000);
           return;
         } else {
@@ -4322,12 +4475,12 @@ export class FileConverterComponent implements OnInit, OnDestroy {
           const name = `${file.originalFileName.replace(/\.[^/.]+$/, '')}.${ext}`;
           await navigator.clipboard.writeText(name);
           this.isOutputCopiedToClipboard.set(true);
-          this.showToast('success', 'File name copied to clipboard');
+          this.showToast('success', tKey('file-converter.converter.fileNameCopiedToClipboard'));
           setTimeout(() => this.isOutputCopiedToClipboard.set(false), 2000);
           return;
         }
       } catch {
-        this.showToast('info', 'Unable to copy binary file to clipboard. Use Download.');
+        this.showToast('info', tKey('file-converter.converter.unableToCopyBinaryFileTo'));
       }
     } else {
       const names = ready.map(f => {
@@ -4337,10 +4490,10 @@ export class FileConverterComponent implements OnInit, OnDestroy {
       try {
         await navigator.clipboard.writeText(names);
         this.isOutputCopiedToClipboard.set(true);
-        this.showToast('success', 'File list copied to clipboard');
+        this.showToast('success', tKey('file-converter.converter.fileListCopiedToClipboard'));
         setTimeout(() => this.isOutputCopiedToClipboard.set(false), 2000);
       } catch {
-        this.showToast('info', 'Clipboard unavailable');
+        this.showToast('info', tKey('file-converter.converter.clipboardUnavailable'));
       }
     }
   }
@@ -4510,7 +4663,7 @@ export class FileConverterComponent implements OnInit, OnDestroy {
               providerLabel: 'Google Calendar',
               message: `Your browser blocked opening Google Calendar in a new tab. Downloaded ${displayName} so you can import it manually.`
             });
-            this.showToast('warning', 'Popup blocked — downloaded .ics file instead.');
+            this.showToast('warning', tKey('file-converter.converter.popupBlockedDownloadedIcsFileInstead'));
             return;
           }
           this.postActionFeedback.set({
@@ -4558,7 +4711,7 @@ export class FileConverterComponent implements OnInit, OnDestroy {
             providerLabel: 'Google Maps',
             message: `Your browser blocked opening Google Maps in a new tab for "${selected.label}" (${selected.centroid[1].toFixed(5)}, ${selected.centroid[0].toFixed(5)}).`
           });
-          this.showToast('warning', 'Popup blocked while opening Google Maps.');
+          this.showToast('warning', tKey('file-converter.converter.popupBlockedWhileOpeningGoogleMaps'));
           return;
         }
         this.postActionFeedback.set({

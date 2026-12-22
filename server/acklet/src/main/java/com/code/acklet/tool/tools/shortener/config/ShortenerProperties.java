@@ -90,7 +90,7 @@ public class ShortenerProperties {
         /**
          * Domains considered internal short domains to prevent redirect loops.
          */
-        private List<String> shortDomains = List.of("urlshortener.localhost", "localhost", "acklet.com", "acklet.dev");
+        private List<String> shortDomains = List.of("tools.localhost", "localhost", "tools.acklet.com", "acklet.com", "acklet.dev");
 
         /**
          * Unlock cookie secret signature key.

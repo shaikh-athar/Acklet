@@ -33,6 +33,7 @@ import {
 import { PdfThumbnailSession } from '../core/pdf-thumbnails';
 import { PdfPointerDragSession } from '../core/pdf-drag-reorder';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 /**
  * In-place PDF Page Editor (used inside Merge & Split Input Workspaces).
  * Non-destructive: stores { sourcePageIndex, rotation, deleted } plan without mutating original bytes.
@@ -40,35 +41,34 @@ import { PdfPointerDragSession } from '../core/pdf-drag-reorder';
 @Component({
   selector: 'app-pdf-page-editor',
   standalone: true,
-  imports: [CommonModule, HlmButtonImports, HlmInputImports, TsIconComponent, TsTooltipDirective],
+  imports: [CommonModule, HlmButtonImports, HlmInputImports, TsIconComponent, TsTooltipDirective, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section
       #editorSection
-      [class]="inlineRangeMode() ? 'page-inline-range-shell' : 'pdf-workspace-card page-editor-card'"
+      [class]="inlineRangeMode() ? 'page-inline-range-shell' : (organizeMode() || rotateOnlyMode()) ? 'page-organize-shell' : 'pdf-workspace-card page-editor-card'"
       role="region"
-      [attr.aria-label]="inlineRangeMode() ? 'Click thumbnails to select pages' : 'Edit pages for ' + fileName()"
+      [attr.aria-label]="inlineRangeMode() ? 'Click thumbnails to select pages' : organizeMode() ? 'Organize PDF pages' : rotateOnlyMode() ? 'Rotate individual PDF pages' : 'Edit pages for ' + fileName()"
     >
-      @if (!inlineRangeMode()) {
+      @if (!inlineRangeMode() && !organizeMode() && !rotateOnlyMode()) {
         <header class="workspace-header">
           <div class="page-editor-header-left">
             <button
               type="button"
-              hlmBtn
-              variant="ghost"
+              hlmBtn variant="ghost"
               size="sm"
               (click)="back.emit()"
-              tsTooltip="Return to workspace"
+              [tsTooltip]="'pdf.pdfPageEditor.returnToWorkspace' | transloco"
             >
               <ts-icon name="arrow-left" [size]="15" />
-              <span>Back</span>
+              <span>{{ 'common.actions.back' | transloco }}</span>
             </button>
 
             <div class="workspace-title-group">
               <div class="file-row-title-row">
                 <h2 class="workspace-title page-editor-title" [title]="fileName()">{{ fileName() }}</h2>
                 @if (!pickerMode() && hasEdits()) {
-                  <span class="seq-syntax-tag">Edited</span>
+                  <span class="seq-syntax-tag">{{ 'pdf.pdfPageEditor.edited' | transloco }}</span>
                 }
               </div>
               <span class="workspace-meta-line">
@@ -83,16 +83,16 @@ import { PdfPointerDragSession } from '../core/pdf-drag-reorder';
 
           <div class="page-editor-header-hints">
             @if (!pickerMode()) {
-              <span class="pdf-hint-chip">Drag handle to reorder</span>
+              <span class="pdf-hint-chip">{{ 'pdf.pdfPageEditor.dragHandleToReorder' | transloco }}</span>
             }
-            <span class="pdf-hint-chip">Click or Shift+click to select</span>
+            <span class="pdf-hint-chip">{{ 'pdf.pdfPageEditor.clickOrShiftClickToSelect' | transloco }}</span>
           </div>
         </header>
 
         <!-- Item 2: Two-way synced range bar + single crisp selection count -->
         <div class="page-selection-panel">
           <div class="page-selection-meta-row">
-            <label class="control-label" [attr.for]="rangeInputId">Selected pages</label>
+            <label class="control-label" [attr.for]="rangeInputId">{{ 'pdf.pdfPageEditor.selectedPages' | transloco }}</label>
             <div class="page-selection-meta-right">
               <span class="seq-file-badge" aria-live="polite">
                 <span>{{ selectionCountText() }}</span>
@@ -100,31 +100,29 @@ import { PdfPointerDragSession } from '../core/pdf-drag-reorder';
               @if (selectedPages().size > 0) {
                 <button
                   type="button"
-                  hlmBtn
-                  variant="ghost"
+                  hlmBtn variant="ghost"
                   size="xs"
                   (click)="clearSelection()"
                 >
-                  Clear
+                  {{ 'common.actions.clear' | transloco }}
                 </button>
               }
             </div>
           </div>
           <input
             [id]="rangeInputId"
-            hlmInput
-            type="text"
+            hlmInput type="text"
             [value]="rangeInputText()"
             (input)="onRangeTextInput($any($event.target).value)"
-            placeholder="Click thumbnails below or type ranges (e.g. 1-3, 5)"
-            aria-label="Selected page range"
+            [placeholder]="'pdf.pdfPageEditor.clickThumbnailsBelowOrTypeRanges' | transloco"
+            [attr.aria-label]="'pdf.pdfPageEditor.selectedPageRangeAria' | transloco"
           />
         </div>
-      } @else {
+      } @else if (inlineRangeMode()) {
         <div class="inline-range-status-row">
           <div class="page-editor-header-hints">
-            <span class="pdf-hint-chip">Click or Shift+click thumbnails</span>
-            <span class="pdf-hint-chip">Tab + Space</span>
+            <span class="pdf-hint-chip">{{ 'pdf.pdfPageEditor.clickOrShiftClickThumbnails' | transloco }}</span>
+            <span class="pdf-hint-chip">{{ 'pdf.pdfPageEditor.tabSpace' | transloco }}</span>
           </div>
           <span class="seq-file-badge" aria-live="polite">
             <span>{{ selectionCountText() }}</span>
@@ -132,7 +130,7 @@ import { PdfPointerDragSession } from '../core/pdf-drag-reorder';
         </div>
       }
 
-      @if (!inlineRangeMode() && !pickerMode() && (activeCount() <= 1 || lastPageNotice())) {
+      @if (!inlineRangeMode() && !pickerMode() && !rotateOnlyMode() && (activeCount() <= 1 || lastPageNotice())) {
         <p class="field-error-text" role="status">
           {{ lastPageNotice() || 'At least 1 page must remain.' }}
         </p>
@@ -142,8 +140,9 @@ import { PdfPointerDragSession } from '../core/pdf-drag-reorder';
         #gridContainer
         class="page-editor-grid"
         [class.is-inline-compact]="inlineRangeMode()"
+        [class.is-organize-grid]="organizeMode()"
         role="list"
-        aria-label="PDF pages grid"
+        [attr.aria-label]="'pdf.pdfPageEditor.pdfPagesGridAria' | transloco"
       >
         @for (entry of visibleEntries(); track entry.sourcePageIndex; let i = $index) {
           @let activePos = activePositionMap().get(entry.sourcePageIndex) ?? null;
@@ -167,33 +166,42 @@ import { PdfPointerDragSession } from '../core/pdf-drag-reorder';
           >
             <div
               class="page-card-top-row"
-              [class.is-grab-zone]="!pickerMode() && !inlineRangeMode() && !isInactive"
+              [class.is-grab-zone]="!pickerMode() && !inlineRangeMode() && !rotateOnlyMode() && !isInactive"
               (pointerdown)="onCardPointerDown($event, i)"
             >
-              @if (entry.deleted) {
-                <span class="page-card-deleted-label">Orig #{{ entry.sourcePageIndex }} &middot; Deleted</span>
-              } @else if (isBlankExcluded) {
-                <span class="page-card-blank-label">Orig #{{ entry.sourcePageIndex }}</span>
-                <span class="page-blank-badge">Blank</span>
+              @if (organizeMode()) {
+                @if (entry.deleted) {
+                  <span class="page-card-deleted-label">{{ 'pdf.pdfPageEditor.originalPageMiddotDeleted' | transloco : { v0: (entry.sourcePageIndex) } }}</span>
+                } @else {
+                  <span class="file-index-badge" [attr.aria-label]="'Position ' + activePos">{{ activePos }}</span>
+                  <span class="page-card-orig-label">{{ 'pdf.pdfPageEditor.originalPage' | transloco : { v0: (entry.sourcePageIndex) } }}</span>
+                }
               } @else {
-                <span class="file-index-badge" [attr.aria-label]="'Edited page ' + activePos">{{ activePos }}</span>
+                @if (entry.deleted) {
+                  <span class="page-card-deleted-label">{{ 'pdf.pdfPageEditor.origMiddotDeleted' | transloco : { v0: (entry.sourcePageIndex) } }}</span>
+                } @else if (isBlankExcluded) {
+                  <span class="page-card-blank-label">{{ 'pdf.pdfPageEditor.orig' | transloco : { v0: (entry.sourcePageIndex) } }}</span>
+                  <span class="page-blank-badge">{{ 'pdf.pdfPageEditor.blank' | transloco }}</span>
+                } @else {
+                  <span class="file-index-badge" [attr.aria-label]="'Edited page ' + activePos">{{ activePos }}</span>
+                }
               }
 
               @if (entry.rotation !== 0 && !isInactive) {
-                <span class="page-rotation-badge">{{ entry.rotation }}&deg;</span>
+                <span class="page-rotation-badge">{{ 'pdf.pdfPageEditor.deg' | transloco : { v0: (entry.rotation) } }}</span>
               }
             </div>
 
             <button
               type="button"
               class="page-card-thumb-frame"
-              [class.is-selectable]="!isInactive"
+              [class.is-selectable]="!isInactive && !organizeMode() && !rotateOnlyMode()"
               [disabled]="isInactive"
-              [attr.tabindex]="isInactive ? -1 : 0"
-              [attr.aria-pressed]="isSelected"
-              [attr.aria-label]="entry.deleted ? 'Deleted page ' + entry.sourcePageIndex : isBlankExcluded ? 'Blank page ' + entry.sourcePageIndex : 'Select page ' + activePos"
-              (click)="onThumbClick($event, activePos)"
-              (keydown)="onThumbKeydown($event, activePos)"
+              [attr.tabindex]="isInactive || organizeMode() || rotateOnlyMode() ? -1 : 0"
+              [attr.aria-pressed]="organizeMode() || rotateOnlyMode() ? null : isSelected"
+              [attr.aria-label]="entry.deleted ? 'Deleted original page ' + entry.sourcePageIndex : isBlankExcluded ? 'Blank page ' + entry.sourcePageIndex : (organizeMode() || rotateOnlyMode()) ? 'Original page ' + entry.sourcePageIndex : 'Select page ' + activePos"
+              (click)="!organizeMode() && !rotateOnlyMode() && onThumbClick($event, activePos)"
+              (keydown)="!organizeMode() && !rotateOnlyMode() && onThumbKeydown($event, activePos)"
             >
               @if (thumbUrls().get(entry.sourcePageIndex); as thumbUrl) {
                 <img
@@ -215,77 +223,104 @@ import { PdfPointerDragSession } from '../core/pdf-drag-reorder';
                 @if (entry.deleted) {
                   <button
                     type="button"
-                    hlmBtn
-                    variant="outline"
+                    hlmBtn variant="outline"
                     size="xs"
                     (click)="undoDelete(i)"
                   >
                     <ts-icon name="rotate-ccw" [size]="13" />
-                    <span>Undo</span>
+                    <span>{{ 'pdf.compressPanel.undo' | transloco }}</span>
                   </button>
                 } @else if (isBlankExcluded) {
                   <button
                     type="button"
-                    hlmBtn
-                    variant="outline"
+                    hlmBtn variant="outline"
                     size="xs"
-                    tsTooltip="Keep this blank page in output"
+                    [tsTooltip]="'pdf.pdfPageEditor.keepThisBlankPageInOutput' | transloco"
                     (click)="restoreBlankPage(i)"
                   >
                     <ts-icon name="rotate-ccw" [size]="13" />
-                    <span>Restore</span>
+                    <span>{{ 'pdf.pdfPageEditor.restore' | transloco }}</span>
                   </button>
                 } @else {
-                  <button
-                    type="button"
-                    class="drag-handle-btn page-card-drag-handle"
-                    (pointerdown)="onCardPointerDown($event, i)"
-                    (touchstart)="onTouchDragStart($event, i)"
-                    (touchmove)="onTouchDragMove($event)"
-                    (touchend)="onTouchDragEnd()"
-                    [attr.aria-label]="'Drag page ' + entry.sourcePageIndex + ' to reorder'"
-                    tsTooltip="Drag to reorder"
-                  >
-                    <ts-icon name="grip-vertical" [size]="14" />
-                  </button>
+                  @if (!rotateOnlyMode()) {
+                    <button
+                      type="button"
+                      class="drag-handle-btn page-card-drag-handle"
+                      (pointerdown)="onCardPointerDown($event, i)"
+                      (touchstart)="onTouchDragStart($event, i)"
+                      (touchmove)="onTouchDragMove($event)"
+                      (touchend)="onTouchDragEnd()"
+                      [attr.aria-label]="'Drag original page ' + entry.sourcePageIndex + ' to reorder'"
+                      [tsTooltip]="'pdf.pdfPageEditor.dragToReorder' | transloco"
+                    >
+                      <ts-icon name="grip-vertical" [size]="14" />
+                    </button>
+                  }
+
+                  @if (organizeMode()) {
+                    <button
+                      type="button"
+                      hlmBtn variant="outline"
+                      size="icon-sm"
+                      class="page-touch-move-btn"
+                      [disabled]="i === 0"
+                      (click)="moveEarlier(i)"
+                      [attr.aria-label]="'Move original page ' + entry.sourcePageIndex + ' up'"
+                      [tsTooltip]="'pdf.pdfPageEditor.moveEarlier' | transloco"
+                    >
+                      <ts-icon name="arrow-up" [size]="14" />
+                    </button>
+
+                    <button
+                      type="button"
+                      hlmBtn variant="outline"
+                      size="icon-sm"
+                      class="page-touch-move-btn"
+                      [disabled]="i === visibleEntries().length - 1"
+                      (click)="moveLater(i)"
+                      [attr.aria-label]="'Move original page ' + entry.sourcePageIndex + ' down'"
+                      [tsTooltip]="'pdf.pdfPageEditor.moveLater' | transloco"
+                    >
+                      <ts-icon name="arrow-down" [size]="14" />
+                    </button>
+                  }
 
                   <button
                     type="button"
-                    hlmBtn
-                    variant="outline"
+                    hlmBtn variant="outline"
                     size="icon-sm"
                     (click)="rotateLeft(i)"
                     [attr.aria-label]="'Rotate page ' + entry.sourcePageIndex + ' left'"
-                    tsTooltip="Rotate left 90°"
+                    [tsTooltip]="'pdf.pdfPageEditor.rotateLeft90' | transloco"
                   >
                     <ts-icon name="rotate-ccw" [size]="14" />
                   </button>
 
                   <button
                     type="button"
-                    hlmBtn
-                    variant="outline"
+                    hlmBtn variant="outline"
                     size="icon-sm"
                     (click)="rotateRight(i)"
                     [attr.aria-label]="'Rotate page ' + entry.sourcePageIndex + ' right'"
-                    tsTooltip="Rotate right 90°"
+                    [tsTooltip]="'pdf.pdfPageEditor.rotateRight90' | transloco"
                   >
                     <ts-icon name="rotate-cw" [size]="14" />
                   </button>
 
-                  <button
-                    type="button"
-                    hlmBtn
-                    variant="ghost"
-                    size="icon-sm"
-                    class="pdf-danger-outline-btn is-icon-only"
-                    [disabled]="activeCount() <= 1"
-                    (click)="deletePage(i)"
-                    [attr.aria-label]="'Delete page ' + entry.sourcePageIndex"
-                    [tsTooltip]="activeCount() <= 1 ? 'At least 1 page must remain' : 'Delete page'"
-                  >
-                    <ts-icon name="trash-2" [size]="14" />
-                  </button>
+                  @if (!rotateOnlyMode()) {
+                    <button
+                      type="button"
+                      hlmBtn variant="ghost"
+                      size="icon-sm"
+                      class="pdf-danger-outline-btn is-icon-only"
+                      [disabled]="activeCount() <= 1"
+                      (click)="deletePage(i)"
+                      [attr.aria-label]="'Delete page ' + entry.sourcePageIndex"
+                      [tsTooltip]="activeCount() <= 1 ? 'At least 1 page must remain' : 'Delete page'"
+                    >
+                      <ts-icon name="trash-2" [size]="14" />
+                    </button>
+                  }
                 }
               </div>
             }
@@ -293,51 +328,47 @@ import { PdfPointerDragSession } from '../core/pdf-drag-reorder';
         }
       </div>
 
-      @if (!inlineRangeMode()) {
+      @if (!inlineRangeMode() && !organizeMode() && !rotateOnlyMode()) {
         <footer class="workspace-footer-actions">
           @if (pickerMode()) {
             <button
               type="button"
-              hlmBtn
-              variant="ghost"
+              hlmBtn variant="ghost"
               size="sm"
               (click)="back.emit()"
             >
-              <span>Cancel</span>
+              <span>{{ 'common.actions.cancel' | transloco }}</span>
             </button>
 
             <button
               type="button"
-              hlmBtn
-              variant="default"
+              hlmBtn variant="default"
               [disabled]="selectedPages().size === 0"
               (click)="confirmPickedRange()"
             >
               <ts-icon name="check" [size]="16" />
-              <span>Confirm selection</span>
+              <span>{{ 'pdf.pdfPageEditor.confirmSelection' | transloco }}</span>
             </button>
           } @else {
             <button
               type="button"
-              hlmBtn
-              variant="ghost"
+              hlmBtn variant="ghost"
               size="sm"
               class="pdf-danger-outline-btn"
               [disabled]="!hasEdits()"
               (click)="resetEdits()"
             >
               <ts-icon name="rotate-ccw" [size]="14" />
-              <span>Reset edits</span>
+              <span>{{ 'pdf.pdfPageEditor.resetEdits' | transloco }}</span>
             </button>
 
             <button
               type="button"
-              hlmBtn
-              variant="default"
+              hlmBtn variant="default"
               (click)="done.emit()"
             >
               <ts-icon name="check" [size]="16" />
-              <span>Done</span>
+              <span>{{ 'common.status.done' | transloco }}</span>
             </button>
           }
         </footer>
@@ -414,6 +445,76 @@ import { PdfPointerDragSession } from '../core/pdf-drag-reorder';
       grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
       max-height: 290px;
       gap: 8px;
+    }
+
+    .page-organize-shell {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .page-editor-grid.is-organize-grid {
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      max-height: none;
+      overflow-y: visible;
+      gap: 12px;
+      padding: 2px;
+    }
+
+    .page-card-orig-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-3, #64748B);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex: 1;
+      min-width: 0;
+    }
+
+    :host-context([data-theme="dark"]) .page-card-orig-label,
+    [data-theme="dark"] .page-card-orig-label {
+      color: #94A3B8;
+    }
+
+    .page-touch-move-btn {
+      display: none;
+    }
+
+    @media (hover: none), (pointer: coarse) {
+      .page-touch-move-btn {
+        display: inline-flex !important;
+      }
+
+      .page-editor-grid.is-organize-grid .page-card-actions-bar {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 6px;
+      }
+
+      .page-editor-grid.is-organize-grid .page-card-actions-bar button {
+        min-width: 44px;
+        min-height: 44px;
+      }
+    }
+
+    @media (max-width: 1023px) and (min-width: 640px) {
+      .page-editor-grid.is-organize-grid {
+        grid-template-columns: repeat(3, minmax(140px, 1fr));
+      }
+    }
+
+    @media (min-width: 860px) and (max-width: 1023px) {
+      .page-editor-grid.is-organize-grid {
+        grid-template-columns: repeat(4, minmax(140px, 1fr));
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .page-editor-grid.is-organize-grid {
+        grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
+      }
     }
 
     .page-inline-range-shell {
@@ -614,6 +715,26 @@ import { PdfPointerDragSession } from '../core/pdf-drag-reorder';
         grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
       }
 
+      .page-editor-grid.is-organize-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+
+      .page-editor-grid.is-organize-grid .page-card-actions-bar {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 6px;
+      }
+
+      .page-editor-grid.is-organize-grid .page-card-actions-bar button {
+        min-width: 44px;
+        min-height: 44px;
+      }
+
+      .page-touch-move-btn {
+        display: inline-flex !important;
+      }
+
       .page-editor-title {
         max-width: 180px;
       }
@@ -629,6 +750,8 @@ export class PdfPageEditorComponent implements OnChanges, AfterViewInit, OnDestr
   readonly thumbnailCache = input<Map<number, string> | undefined>(undefined);
   readonly pickerMode = input<boolean>(false);
   readonly inlineRangeMode = input<boolean>(false);
+  readonly organizeMode = input<boolean>(false);
+  readonly rotateOnlyMode = input<boolean>(false);
   readonly initialRangeText = input<string>('');
   readonly removeBlankPagesEnabled = input<boolean>(false);
   readonly rangeInputId = `page-sel-${Math.random().toString(36).slice(2, 8)}`;
@@ -819,6 +942,33 @@ export class PdfPageEditorComponent implements OnChanges, AfterViewInit, OnDestr
     this.commitEntries(updated);
   }
 
+  moveEarlier(index: number): void {
+    if (index <= 0) return;
+    this.reorderPage(index, index - 1);
+  }
+
+  moveLater(index: number): void {
+    if (index < 0 || index >= this.entries().length - 1) return;
+    this.reorderPage(index, index + 1);
+  }
+
+  reverseOrder(): void {
+    const list = this.entries();
+    if (list.length <= 1) return;
+    this.commitEntries([...list].reverse());
+  }
+
+  rotateAll(delta: number = 90): void {
+    const list = this.entries();
+    if (list.length === 0) return;
+    const updated = list.map(entry =>
+      entry.deleted
+        ? entry
+        : { ...entry, rotation: normalizeRotationDelta(entry.rotation + delta) }
+    );
+    this.commitEntries(updated);
+  }
+
   resetEdits(): void {
     this.lastPageNotice.set(null);
     const total = this.pageCount() || this.entries().length;
@@ -883,7 +1033,7 @@ export class PdfPageEditorComponent implements OnChanges, AfterViewInit, OnDestr
 
   // ── Tactile Pointer + FLIP + Drop-Settle Drag Reordering ──
   onCardPointerDown(event: PointerEvent, index: number): void {
-    if (this.pickerMode() || this.inlineRangeMode()) return;
+    if (this.pickerMode() || this.inlineRangeMode() || this.rotateOnlyMode()) return;
     const entry = this.entries()[index];
     if (!entry || entry.deleted || this.isBlankFiltered(entry)) return;
     if (this.entries().length <= 1) return;
@@ -899,6 +1049,7 @@ export class PdfPageEditorComponent implements OnChanges, AfterViewInit, OnDestr
       keyAttribute: 'data-page-src',
       scrollContainer: grid,
       tiltDegrees: 1.5,
+      touchHoldDelayMs: this.organizeMode() ? 150 : 0,
       onMove: (fromIdx, toIdx) => {
         this.reorderPage(fromIdx, toIdx);
         this.cdr?.detectChanges();

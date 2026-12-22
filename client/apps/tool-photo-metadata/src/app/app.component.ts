@@ -2,14 +2,16 @@
 import { Component, ChangeDetectionStrategy, inject, viewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Title } from '@angular/platform-browser';
+import { resolveActiveOperationFromLocation, applyOperationSeoTags, tKey } from '@acklet/shared';
 import { ToolLayoutComponent, ToolShellConfig } from '@acklet/tool-shell';
 import { TOOL_REGISTRY, ToolRegistryItem } from '@acklet/tool-registry';
 import { PhotoMetadataComponent } from '../photo-metadata.component';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [CommonModule, ToolLayoutComponent, PhotoMetadataComponent],
+  imports: [CommonModule, ToolLayoutComponent, PhotoMetadataComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <ts-shell
@@ -32,7 +34,12 @@ export class AppComponent {
   readonly metadataTool = viewChild<PhotoMetadataComponent>('metadataTool');
 
   constructor() {
-    this.titleService.setTitle('Photo Metadata Viewer & Remover | Acklet');
+    const activeOp = resolveActiveOperationFromLocation();
+    if (activeOp) {
+      applyOperationSeoTags(activeOp);
+    } else {
+      this.titleService.setTitle(tKey('photo-metadata.app.photoMetadataViewerRemoverAcklet'));
+    }
   }
 
   onFilesDropped(files: File[]): void {

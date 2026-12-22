@@ -3,10 +3,11 @@ import { CommonModule } from '@angular/common';
 import { HistoryGroup, HistoryItem } from '../services/data-lens-history.service';
 import { IconComponent } from './icon.component';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-json-lens-history-drawer',
   standalone: true,
-  imports: [CommonModule, IconComponent],
+  imports: [CommonModule, IconComponent, TranslocoPipe],
   template: `
     @if (isOpen()) {
       <div class="history-drawer-overlay" (click)="closeDrawer.emit()">
@@ -14,16 +15,16 @@ import { IconComponent } from './icon.component';
           <!-- Drawer Header -->
           <div class="drawer-header">
             <div class="drawer-title-group">
-              <h3>Local History</h3>
+              <h3>{{ 'datalens.dataLensHistoryDrawer.localHistory' | transloco }}</h3>
               <span class="privacy-tag">
                 <app-icon name="shield-check" class="icon-xs"></app-icon>
-                Stored locally on this device
+                {{ 'datalens.dataLensHistoryDrawer.storedLocallyOnThisDevice' | transloco }}
               </span>
             </div>
             @if (historyGroups().length > 0) {
-              <button class="drawer-clear-btn" (click)="clearAllClick.emit()" data-tooltip="Clear all local history">
+              <button class="drawer-clear-btn" (click)="clearAllClick.emit()" [attr.data-tooltip]="'datalens.dataLensHistoryDrawer.clearAllLocalHistory' | transloco">
                 <app-icon name="clock" class="icon-xs"></app-icon>
-                Clear All
+                {{ 'datalens.dataLensHistoryDrawer.clearAll' | transloco }}
               </button>
             }
           </div>
@@ -69,11 +70,11 @@ import { IconComponent } from './icon.component';
                         >
                           <app-icon [name]="item.isPinned ? 'pin-off' : 'pin'" class="icon-xs"></app-icon>
                         </button>
-                        <button class="card-action-btn restore-btn" (click)="$event.stopPropagation(); restoreItem.emit(item)" data-tooltip="Restore into editor">
+                        <button class="card-action-btn restore-btn" (click)="$event.stopPropagation(); restoreItem.emit(item)" [attr.data-tooltip]="'datalens.dataLensHistoryDrawer.restoreIntoEditor' | transloco">
                           <app-icon name="corner-up-left" class="icon-xs"></app-icon>
-                          Restore
+                          {{ 'datalens.dataLensHistoryDrawer.restore' | transloco }}
                         </button>
-                        <button class="card-action-btn delete-btn" (click)="$event.stopPropagation(); deleteItem.emit(item.id)" data-tooltip="Delete item">
+                        <button class="card-action-btn delete-btn" (click)="$event.stopPropagation(); deleteItem.emit(item.id)" [attr.data-tooltip]="'datalens.dataLensHistoryDrawer.deleteItem' | transloco">
                           <app-icon name="trash-2" class="icon-xs"></app-icon>
                         </button>
                       </div>
@@ -84,8 +85,8 @@ import { IconComponent } from './icon.component';
             } @empty {
               <div class="empty-history-container">
                 <app-icon name="shield" class="icon-lg opacity-40"></app-icon>
-                <div class="empty-history-title">No Local History Found</div>
-                <div class="empty-history-desc">Formatted payloads will be safely saved locally on this device.</div>
+                <div class="empty-history-title">{{ 'datalens.dataLensHistoryDrawer.noLocalHistoryFound' | transloco }}</div>
+                <div class="empty-history-desc">{{ 'datalens.dataLensHistoryDrawer.formattedPayloadsWillBeSafelySaved' | transloco }}</div>
               </div>
             }
           </div>

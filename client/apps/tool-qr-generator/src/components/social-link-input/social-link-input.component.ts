@@ -19,6 +19,7 @@ import {
   getSocialPlatform
 } from '../../utils/social-platforms.data';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 export interface SocialLinkInputValue {
   platform: string;
   handleOrUrl: string;
@@ -35,13 +36,13 @@ export interface AddCenterIconEvent {
 @Component({
   selector: 'app-social-link-input',
   standalone: true,
-  imports: [CommonModule, FormsModule, TsIconComponent, QrBrandIconComponent],
+  imports: [CommonModule, FormsModule, TsIconComponent, QrBrandIconComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="social-input-container">
       <!-- Platform Dropdown / Selector -->
       <div class="field-row">
-        <label for="social-platform-select" class="field-label">Social Platform</label>
+        <label for="social-platform-select" class="field-label">{{ 'qr-generator.socialLinkInput.socialPlatform' | transloco }}</label>
         <div class="select-wrapper">
           <select
             id="social-platform-select"
@@ -60,11 +61,11 @@ export interface AddCenterIconEvent {
       <!-- Handle or URL Input -->
       <div class="field-row">
         <div class="field-header">
-          <label for="social-handle-input" class="field-label">Profile Handle or URL</label>
+          <label for="social-handle-input" class="field-label">{{ 'qr-generator.socialLinkInput.profileHandleOrUrl' | transloco }}</label>
           @if (undoSwitchState()) {
             <div class="undo-pill slide-fade-in">
-              <span>Switched to {{ selectedPlatform().name }}</span>
-              <button type="button" class="undo-btn" (click)="undoPlatformSwitch()">Undo</button>
+              <span>{{ 'qr-generator.socialLinkInput.switchedTo' | transloco : { v0: (selectedPlatform().name) } }}</span>
+              <button type="button" class="undo-btn" (click)="undoPlatformSwitch()">{{ 'qr-generator.socialLinkInput.undo' | transloco }}</button>
             </div>
           }
         </div>
@@ -104,13 +105,13 @@ export interface AddCenterIconEvent {
             <app-qr-brand-icon [name]="selectedPlatform().iconName!" />
           </div>
           <div class="prompt-text-block">
-            <span class="prompt-title">{{ selectedPlatform().name }} logo placed in center</span>
-            <span class="prompt-desc">Logo shield is active with error correction boost.</span>
+            <span class="prompt-title">{{ 'qr-generator.socialLinkInput.logoPlacedInCenter' | transloco : { v0: (selectedPlatform().name) } }}</span>
+            <span class="prompt-desc">{{ 'qr-generator.socialLinkInput.logoShieldIsActiveWithError' | transloco }}</span>
           </div>
           <div class="prompt-actions">
             <button type="button" class="remove-icon-btn" (click)="triggerRemoveCenterIcon()">
               <ts-icon name="trash-2" />
-              <span>Remove logo</span>
+              <span>{{ 'qr-generator.socialLinkInput.removeLogo' | transloco }}</span>
             </button>
           </div>
         </div>
@@ -120,19 +121,19 @@ export interface AddCenterIconEvent {
             <app-qr-brand-icon [name]="selectedPlatform().iconName!" />
           </div>
           <div class="prompt-text-block">
-            <span class="prompt-title">Add {{ selectedPlatform().name }} logo in center?</span>
-            <span class="prompt-desc">Places official artwork with a protective shield and high scan contrast.</span>
+            <span class="prompt-title">{{ 'qr-generator.socialLinkInput.addLogoInCenter' | transloco : { v0: (selectedPlatform().name) } }}</span>
+            <span class="prompt-desc">{{ 'qr-generator.socialLinkInput.placesOfficialArtworkWithAProtective' | transloco }}</span>
           </div>
           <div class="prompt-actions">
             <button type="button" class="add-icon-btn" (click)="triggerAddCenterIcon()">
               <ts-icon name="plus" />
-              <span>Add logo</span>
+              <span>{{ 'qr-generator.socialLinkInput.addLogo' | transloco }}</span>
             </button>
             <button
               type="button"
               class="dismiss-prompt-btn"
               (click)="dismissIconPrompt()"
-              title="Dismiss"
+              [attr.title]="'qr-generator.locationInput.dismiss' | transloco"
             >
               <ts-icon name="x" />
             </button>

@@ -16,10 +16,12 @@ import { ThemeGenerationService } from '../../services/theme-generation.service'
 import { ThemeExportService } from '../../services/theme-export.service';
 import { TsIconComponent } from '@acklet/tool-shell';
 
+import { TranslocoPipe } from '@jsverse/transloco';
+import { translateSwatchRole, translateGrade, translateThemeName } from '../../utils/color-i18n';
 @Component({
   selector: 'app-theme-details',
   standalone: true,
-  imports: [CommonModule, FormsModule, TsIconComponent],
+  imports: [CommonModule, FormsModule, TsIconComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="theme-details-wrapper" [style]="activeThemeCssVars()">
@@ -31,10 +33,10 @@ import { TsIconComponent } from '@acklet/tool-shell';
             type="button" 
             class="back-btn" 
             (click)="back.emit()"
-            title="Return to Theme Discovery Gallery"
+            [attr.title]="'color-studio.themeDetails.returnToThemeDiscoveryGalleryTitle' | transloco"
           >
             <ts-icon name="arrow-right" [size]="14" style="transform: rotate(180deg);" />
-            <span>Back to Themes</span>
+            <span>{{ 'color-studio.themeDetails.backToThemes' | transloco }}</span>
           </button>
           
           <div class="title-meta">
@@ -54,37 +56,37 @@ import { TsIconComponent } from '@acklet/tool-shell';
             type="button" 
             class="action-btn"
             (click)="openVariationsDialog()"
-            title="Generate subtle variations in hue, saturation and contrast"
+            [attr.title]="'color-studio.themeDetails.generateSubtleVariationsInHueSaturation' | transloco"
           >
             <ts-icon name="sparkles" [size]="14" />
-            <span>Generate Variations</span>
+            <span>{{ 'color-studio.themeDetails.generateVariations' | transloco }}</span>
           </button>
 
           <button 
             type="button" 
             class="action-btn"
             (click)="duplicateTheme()"
-            title="Duplicate this theme"
+            [attr.title]="'color-studio.themeDetails.duplicateThisThemeTitle' | transloco"
           >
             <ts-icon name="copy" [size]="14" />
-            <span>Duplicate</span>
+            <span>{{ 'color-studio.themeDetails.duplicate' | transloco }}</span>
           </button>
 
           <button 
             type="button" 
             class="action-btn"
             (click)="exportModalOpen.set(true)"
-            title="Export CSS, JSON, Tailwind, SCSS, Tokens"
+            [attr.title]="'color-studio.themeDetails.exportCssJsonTailwindScssTokens' | transloco"
           >
             <ts-icon name="download" [size]="14" />
-            <span>Export</span>
+            <span>{{ 'common.actions.export' | transloco }}</span>
           </button>
 
           <button 
             type="button" 
             class="action-btn primary"
             (click)="applyTheme()"
-            title="Apply theme to Acklet Color Studio workspace"
+            [attr.title]="'color-studio.themeDetails.applyThemeToAckletColorStudio' | transloco"
           >
             <ts-icon name="check" [size]="14" *ngIf="appliedRecently()" />
             <ts-icon name="zap" [size]="14" *ngIf="!appliedRecently()" />
@@ -100,18 +102,18 @@ import { TsIconComponent } from '@acklet/tool-shell';
         <div class="tokens-column">
           <div class="column-header">
             <div>
-              <h3 class="column-title">Semantic Design Tokens</h3>
-              <p class="column-subtitle">23 application tokens mathematically balanced for WCAG AA compliance.</p>
+              <h3 class="column-title">{{ 'color-studio.themeDetails.semanticDesignTokens' | transloco }}</h3>
+              <p class="column-subtitle">{{ 'color-studio.themeDetails.k23ApplicationTokensMathematicallyBalanc' | transloco }}</p>
             </div>
             
             <button 
               type="button" 
               class="copy-all-btn"
               (click)="copyAllCssVars()"
-              title="Copy all tokens as CSS custom properties"
+              [attr.title]="'color-studio.themeDetails.copyAllTokensAsCssCustom' | transloco"
             >
               <ts-icon name="copy" [size]="12" />
-              <span>Copy CSS</span>
+              <span>{{ 'color-studio.gradientModule.copyCss' | transloco }}</span>
             </button>
           </div>
 
@@ -120,7 +122,7 @@ import { TsIconComponent } from '@acklet/tool-shell';
             <div *ngFor="let group of tokenGroups()" class="token-group">
               <div class="group-title-row">
                 <span class="group-label">{{ group.title }}</span>
-                <span class="group-count">{{ group.tokens.length }} tokens</span>
+                <span class="group-count">{{ 'color-studio.themeDetails.tokens' | transloco : { v0: (group.tokens.length) } }}</span>
               </div>
 
               <div class="tokens-list">
@@ -134,7 +136,7 @@ import { TsIconComponent } from '@acklet/tool-shell';
                     <div 
                       class="token-swatch"
                       [style.background-color]="token.hex"
-                      [title]="'Edit ' + token.name"
+                      [title]="'color-studio.themeDetails.editTokenTitle' | transloco : { v0: translateSwatchRole(token.name) }"
                       (click)="toggleEditToken(token)"
                     ></div>
                   </div>
@@ -142,15 +144,15 @@ import { TsIconComponent } from '@acklet/tool-shell';
                   <!-- Token Names & Key -->
                   <div class="token-identifiers">
                     <div class="name-line">
-                      <span class="token-name">{{ token.name }}</span>
+                      <span class="token-name">{{ translateSwatchRole(token.name) }}</span>
                       <span 
                         class="wcag-badge"
                         [class.aaa]="token.wcagGrade === 'AAA'"
                         [class.aa]="token.wcagGrade === 'AA'"
                         [class.fail]="token.wcagGrade === 'Fail'"
-                        [title]="token.contrastWithBg + ':1 ratio against background'"
+                        [title]="'color-studio.themeDetails.ratioAgainstBackgroundTitle' | transloco : { v0: token.contrastWithBg }"
                       >
-                        {{ token.contrastWithBg }}:1 {{ token.wcagGrade }}
+                        {{ token.contrastWithBg }}:1 {{ translateGrade(token.wcagGrade) }}
                       </span>
                     </div>
                     <code class="token-key">{{ token.key }}</code>
@@ -169,7 +171,7 @@ import { TsIconComponent } from '@acklet/tool-shell';
                       class="token-icon-btn"
                       [class.locked]="token.locked"
                       (click)="toggleLock(token)"
-                      [title]="token.locked ? 'Unlock color' : 'Lock color to preserve during regeneration'"
+                      [title]="(token.locked ? 'color-studio.themeDetails.unlockColorTitle' : 'color-studio.themeDetails.lockColorTitle') | transloco"
                     >
                       <ts-icon [name]="token.locked ? 'bookmark' : 'bookmark'" [size]="12" />
                     </button>
@@ -178,7 +180,7 @@ import { TsIconComponent } from '@acklet/tool-shell';
                       type="button" 
                       class="token-icon-btn"
                       (click)="copyHex(token.hex)"
-                      title="Copy HEX code"
+                      [attr.title]="'color-studio.themeDetails.copyHexCodeTitle' | transloco"
                     >
                       <ts-icon name="copy" [size]="12" />
                     </button>
@@ -187,7 +189,7 @@ import { TsIconComponent } from '@acklet/tool-shell';
                       type="button" 
                       class="token-icon-btn"
                       (click)="toggleEditToken(token)"
-                      title="Customize color"
+                      [attr.title]="'color-studio.themeDetails.customizeColorTitle' | transloco"
                     >
                       <ts-icon name="palette" [size]="12" />
                     </button>
@@ -213,10 +215,10 @@ import { TsIconComponent } from '@acklet/tool-shell';
                         type="button" 
                         class="reset-btn"
                         (click)="resetTokenColor(token.key)"
-                        title="Reset to generated default"
+                        [attr.title]="'color-studio.themeDetails.resetToGeneratedDefaultTitle' | transloco"
                       >
                         <ts-icon name="rotate-ccw" [size]="12" />
-                        <span>Reset</span>
+                        <span>{{ 'color-studio.gradientModule.reset' | transloco }}</span>
                       </button>
                       <button 
                         type="button" 
@@ -240,8 +242,8 @@ import { TsIconComponent } from '@acklet/tool-shell';
           <!-- Preview Control Toolbar -->
           <div class="preview-toolbar">
             <div class="preview-title-box">
-              <h3 class="preview-title">Live Application Preview</h3>
-              <span class="preview-desc">Realistic SaaS dashboard responding to theme token changes.</span>
+              <h3 class="preview-title">{{ 'color-studio.themeDetails.liveApplicationPreview' | transloco }}</h3>
+              <span class="preview-desc">{{ 'color-studio.themeDetails.realisticSaasDashboardRespondingToTheme' | transloco }}</span>
             </div>
 
             <div class="preview-toggles">
@@ -253,7 +255,7 @@ import { TsIconComponent } from '@acklet/tool-shell';
                   [class.active]="previewMode() === 'light'"
                   (click)="setPreviewMode('light')"
                 >
-                  Light
+                  {{ 'color-studio.paletteModule.light' | transloco }}
                 </button>
                 <button 
                   type="button" 
@@ -261,7 +263,7 @@ import { TsIconComponent } from '@acklet/tool-shell';
                   [class.active]="previewMode() === 'dark'"
                   (click)="setPreviewMode('dark')"
                 >
-                  Dark
+                  {{ 'color-studio.paletteModule.dark' | transloco }}
                 </button>
               </div>
 
@@ -273,7 +275,7 @@ import { TsIconComponent } from '@acklet/tool-shell';
                   [class.active]="previewDevice() === 'desktop'"
                   (click)="previewDevice.set('desktop')"
                 >
-                  Desktop
+                  {{ 'color-studio.themeDetails.desktop' | transloco }}
                 </button>
                 <button 
                   type="button" 
@@ -281,7 +283,7 @@ import { TsIconComponent } from '@acklet/tool-shell';
                   [class.active]="previewDevice() === 'mobile'"
                   (click)="previewDevice.set('mobile')"
                 >
-                  Mobile
+                  {{ 'color-studio.themeDetails.mobile' | transloco }}
                 </button>
               </div>
             </div>
@@ -304,36 +306,36 @@ import { TsIconComponent } from '@acklet/tool-shell';
                   <div class="sidebar-top-section">
                     <div class="app-brand-area">
                       <div class="app-brand-icon"></div>
-                      <span class="app-brand-name">Acme Studio</span>
+                      <span class="app-brand-name">{{ 'color-studio.themeDetails.acmeStudio' | transloco }}</span>
                       <span class="app-env-badge">v2.4</span>
                     </div>
 
                     <div class="app-nav-list">
                       <div class="app-nav-item active">
                         <ts-icon name="layers" [size]="14" />
-                        <span>Overview</span>
+                        <span>{{ 'color-studio.themeDetails.overview' | transloco }}</span>
                       </div>
                       <div class="app-nav-item">
                         <ts-icon name="bar-chart-2" [size]="14" />
-                        <span>Analytics</span>
+                        <span>{{ 'color-studio.themeDetails.analytics' | transloco }}</span>
                       </div>
                       <div class="app-nav-item">
                         <ts-icon name="shield-check" [size]="14" />
-                        <span>Security</span>
+                        <span>{{ 'color-studio.themeDetails.security' | transloco }}</span>
                       </div>
                       <div class="app-nav-item">
                         <ts-icon name="sliders" [size]="14" />
-                        <span>Settings</span>
+                        <span>{{ 'color-studio.themeDetails.settings' | transloco }}</span>
                       </div>
                     </div>
                   </div>
 
                   <div class="sidebar-footer-card">
-                    <div class="footer-card-title">Enterprise Plan</div>
+                    <div class="footer-card-title">{{ 'color-studio.themeDetails.enterprisePlan' | transloco }}</div>
                     <div class="footer-card-bar">
                       <div class="footer-bar-fill" style="width: 78%"></div>
                     </div>
-                    <span class="footer-card-text">78% of monthly quota</span>
+                    <span class="footer-card-text">{{ 'color-studio.themeDetails.k78OfMonthlyQuota' | transloco }}</span>
                   </div>
                 </aside>
 
@@ -343,13 +345,13 @@ import { TsIconComponent } from '@acklet/tool-shell';
                   <header class="app-topbar">
                     <div class="app-brand-area mobile-only" *ngIf="previewDevice() === 'mobile'">
                       <div class="app-brand-icon"></div>
-                      <span class="app-brand-name">Acme</span>
+                      <span class="app-brand-name">{{ 'color-studio.themeDetails.acme' | transloco }}</span>
                     </div>
 
                     <div class="app-topbar-center" *ngIf="previewDevice() === 'desktop'">
                       <div class="app-search-input">
                         <ts-icon name="search" [size]="12" />
-                        <span>Search metrics, APIs, logs...</span>
+                        <span>{{ 'color-studio.themeDetails.searchMetricsApisLogs' | transloco }}</span>
                         <kbd>⌘K</kbd>
                       </div>
                     </div>
@@ -358,7 +360,7 @@ import { TsIconComponent } from '@acklet/tool-shell';
                       <div class="app-icon-badge">
                         <ts-icon name="bell" [size]="13" />
                       </div>
-                      <div class="app-avatar-badge">AD</div>
+                      <div class="app-avatar-badge">{{ 'color-studio.themeDetails.ad' | transloco }}</div>
                     </div>
                   </header>
 
@@ -368,18 +370,18 @@ import { TsIconComponent } from '@acklet/tool-shell';
                     <!-- Page Header Action Row -->
                     <div class="dashboard-head-row">
                       <div>
-                        <h4 class="page-title">Executive Overview</h4>
-                        <p class="page-subtitle">Real-time system telemetry and commercial transactions.</p>
+                        <h4 class="page-title">{{ 'color-studio.themeDetails.executiveOverview' | transloco }}</h4>
+                        <p class="page-subtitle">{{ 'color-studio.themeDetails.realTimeSystemTelemetryAndCommercial' | transloco }}</p>
                       </div>
 
                     <div class="header-action-btns">
                       <button type="button" class="app-btn-secondary">
                         <ts-icon name="download" [size]="12" />
-                        <span>Export</span>
+                        <span>{{ 'common.actions.export' | transloco }}</span>
                       </button>
                       <button type="button" class="app-btn-primary">
                         <ts-icon name="plus" [size]="12" />
-                        <span>New Project</span>
+                        <span>{{ 'color-studio.themeDetails.newProject' | transloco }}</span>
                       </button>
                     </div>
                   </div>
@@ -388,7 +390,7 @@ import { TsIconComponent } from '@acklet/tool-shell';
                   <div class="metric-cards-grid">
                     <div class="metric-card">
                       <div class="card-meta">
-                        <span class="card-label">Monthly Revenue</span>
+                        <span class="card-label">{{ 'color-studio.themeDetails.monthlyRevenue' | transloco }}</span>
                         <span class="status-pill success">+14.2%</span>
                       </div>
                       <div class="card-value">$48,290.00</div>
@@ -403,7 +405,7 @@ import { TsIconComponent } from '@acklet/tool-shell';
 
                     <div class="metric-card">
                       <div class="card-meta">
-                        <span class="card-label">Active Users</span>
+                        <span class="card-label">{{ 'color-studio.themeDetails.activeUsers' | transloco }}</span>
                         <span class="status-pill info">+8.4%</span>
                       </div>
                       <div class="card-value">3,842</div>
@@ -418,8 +420,8 @@ import { TsIconComponent } from '@acklet/tool-shell';
 
                     <div class="metric-card" *ngIf="previewDevice() === 'desktop'">
                       <div class="card-meta">
-                        <span class="card-label">Uptime Status</span>
-                        <span class="status-pill success">Operational</span>
+                        <span class="card-label">{{ 'color-studio.themeDetails.uptimeStatus' | transloco }}</span>
+                        <span class="status-pill success">{{ 'color-studio.themeDetails.operational' | transloco }}</span>
                       </div>
                       <div class="card-value">99.98%</div>
                       <div class="card-sparkline">
@@ -434,14 +436,14 @@ import { TsIconComponent } from '@acklet/tool-shell';
 
                   <!-- Recent Transactions Data Table -->
                   <div class="data-table-container">
-                    <div class="table-header-title">Recent Cloud Deployments</div>
+                    <div class="table-header-title">{{ 'color-studio.themeDetails.recentCloudDeployments' | transloco }}</div>
                     <table class="preview-table">
                       <thead>
                         <tr>
-                          <th>Service</th>
-                          <th>Status</th>
-                          <th *ngIf="previewDevice() === 'desktop'">Region</th>
-                          <th>Latency</th>
+                          <th>{{ 'color-studio.themeDetails.service' | transloco }}</th>
+                          <th>{{ 'color-studio.themeDetails.status' | transloco }}</th>
+                          <th *ngIf="previewDevice() === 'desktop'">{{ 'color-studio.themeDetails.region' | transloco }}</th>
+                          <th>{{ 'color-studio.themeDetails.latency' | transloco }}</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -449,34 +451,34 @@ import { TsIconComponent } from '@acklet/tool-shell';
                           <td>
                             <div class="service-cell">
                               <span class="service-dot success"></span>
-                              <strong>Auth Gateway</strong>
+                              <strong>{{ 'color-studio.themeDetails.authGateway' | transloco }}</strong>
                             </div>
                           </td>
-                          <td><span class="badge success">Active</span></td>
+                          <td><span class="badge success">{{ 'color-studio.imageExtractorModule.active' | transloco }}</span></td>
                           <td *ngIf="previewDevice() === 'desktop'">us-east-1</td>
-                          <td>24ms</td>
+                          <td>{{ 'color-studio.themeDetails.k24ms' | transloco }}</td>
                         </tr>
                         <tr>
                           <td>
                             <div class="service-cell">
                               <span class="service-dot warning"></span>
-                              <strong>Queue Worker</strong>
+                              <strong>{{ 'color-studio.themeDetails.queueWorker' | transloco }}</strong>
                             </div>
                           </td>
-                          <td><span class="badge warning">Syncing</span></td>
+                          <td><span class="badge warning">{{ 'color-studio.themeDetails.syncing' | transloco }}</span></td>
                           <td *ngIf="previewDevice() === 'desktop'">eu-central-1</td>
-                          <td>48ms</td>
+                          <td>{{ 'color-studio.themeDetails.k48ms' | transloco }}</td>
                         </tr>
                         <tr>
                           <td>
                             <div class="service-cell">
                               <span class="service-dot info"></span>
-                              <strong>Image Pipeline</strong>
+                              <strong>{{ 'color-studio.themeDetails.imagePipeline' | transloco }}</strong>
                             </div>
                           </td>
-                          <td><span class="badge info">Deployed</span></td>
+                          <td><span class="badge info">{{ 'color-studio.themeDetails.deployed' | transloco }}</span></td>
                           <td *ngIf="previewDevice() === 'desktop'">ap-south-1</td>
-                          <td>31ms</td>
+                          <td>{{ 'color-studio.themeDetails.k31ms' | transloco }}</td>
                         </tr>
                       </tbody>
                     </table>
@@ -499,8 +501,8 @@ import { TsIconComponent } from '@acklet/tool-shell';
         <div class="variations-modal" (click)="$event.stopPropagation()">
           <div class="modal-header">
             <div>
-              <h3 class="modal-title">Theme Variations</h3>
-              <p class="modal-subtitle">Subtle hue shifts, harmonic saturation, and contrast profiles based on {{ activeTheme().name }}.</p>
+              <h3 class="modal-title">{{ 'color-studio.themeDetails.themeVariations' | transloco }}</h3>
+              <p class="modal-subtitle">{{ 'color-studio.themeDetails.subtleHueShiftsHarmonicSaturationAnd' | transloco : { v0: (activeTheme().name) } }}</p>
             </div>
             <button type="button" class="close-modal-btn" (click)="variationsModalOpen.set(false)">
               <ts-icon name="x" [size]="16" />
@@ -530,11 +532,11 @@ import { TsIconComponent } from '@acklet/tool-shell';
               <!-- Micro UI Card -->
               <div class="var-micro-box" [style]="getThemeCssVars(variation)">
                 <div class="v-bar"></div>
-                <div class="v-btn">Preview</div>
+                <div class="v-btn">{{ 'color-studio.themeDetails.preview' | transloco }}</div>
               </div>
 
               <button type="button" class="choose-var-btn">
-                <span>Select Variation</span>
+                <span>{{ 'color-studio.themeDetails.selectVariation' | transloco }}</span>
               </button>
             </div>
           </div>
@@ -546,8 +548,8 @@ import { TsIconComponent } from '@acklet/tool-shell';
         <div class="export-modal" (click)="$event.stopPropagation()">
           <div class="modal-header">
             <div>
-              <h3 class="modal-title">Export Theme Tokens</h3>
-              <p class="modal-subtitle">Export {{ activeTheme().name }} to production formats.</p>
+              <h3 class="modal-title">{{ 'color-studio.themeDetails.exportThemeTokens' | transloco }}</h3>
+              <p class="modal-subtitle">{{ 'color-studio.themeDetails.exportToProductionFormats' | transloco : { v0: (activeTheme().name) } }}</p>
             </div>
             <button type="button" class="close-modal-btn" (click)="exportModalOpen.set(false)">
               <ts-icon name="x" [size]="16" />
@@ -562,7 +564,7 @@ import { TsIconComponent } from '@acklet/tool-shell';
               [class.active]="selectedExportFormat() === 'css'"
               (click)="selectedExportFormat.set('css')"
             >
-              CSS Variables
+              {{ 'color-studio.paletteModule.cssVariables' | transloco }}
             </button>
             <button 
               type="button" 
@@ -570,7 +572,7 @@ import { TsIconComponent } from '@acklet/tool-shell';
               [class.active]="selectedExportFormat() === 'tailwind'"
               (click)="selectedExportFormat.set('tailwind')"
             >
-              Tailwind
+              {{ 'color-studio.paletteModule.tailwind' | transloco }}
             </button>
             <button 
               type="button" 
@@ -586,7 +588,7 @@ import { TsIconComponent } from '@acklet/tool-shell';
               [class.active]="selectedExportFormat() === 'scss'"
               (click)="selectedExportFormat.set('scss')"
             >
-              SCSS
+              {{ 'color-studio.themeDetails.scss' | transloco }}
             </button>
             <button 
               type="button" 
@@ -594,7 +596,7 @@ import { TsIconComponent } from '@acklet/tool-shell';
               [class.active]="selectedExportFormat() === 'design-tokens'"
               (click)="selectedExportFormat.set('design-tokens')"
             >
-              Design Tokens (W3C)
+              {{ 'color-studio.themeDetails.designTokensW3c' | transloco }}
             </button>
           </div>
 
@@ -607,12 +609,12 @@ import { TsIconComponent } from '@acklet/tool-shell';
           <div class="export-footer">
             <button type="button" class="action-btn" (click)="copyExportCode()">
               <ts-icon name="copy" [size]="13" />
-              <span>Copy to Clipboard</span>
+              <span>{{ 'common.actions.copyToClipboard' | transloco }}</span>
             </button>
 
             <button type="button" class="action-btn primary" (click)="downloadExportFile()">
               <ts-icon name="download" [size]="13" />
-              <span>Download File</span>
+              <span>{{ 'color-studio.paletteModule.downloadFile' | transloco }}</span>
             </button>
           </div>
         </div>
@@ -1915,6 +1917,9 @@ import { TsIconComponent } from '@acklet/tool-shell';
   `]
 })
 export class ThemeDetailsComponent {
+  public readonly translateSwatchRole = translateSwatchRole;
+  public readonly translateGrade = translateGrade;
+  public readonly translateThemeName = translateThemeName;
   @Input({ required: true }) set theme(val: UiTheme) {
     this.activeTheme.set(val);
     this.previewMode.set(val.mode);

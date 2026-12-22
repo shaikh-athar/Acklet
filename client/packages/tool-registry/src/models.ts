@@ -4,6 +4,33 @@ export type ToolStatus = 'live' | 'beta' | 'coming-soon' | 'maintenance' | 'hidd
 export type ToolBadgeType = 'new' | 'beta' | 'updated';
 export type ToolLayoutMode = 'standard' | 'fullBleed';
 
+export type ToolArtifactType =
+  | 'pdf'
+  | 'image'
+  | 'audio'
+  | 'video'
+  | 'text'
+  | 'url'
+  | 'color'
+  | 'file-any'
+  | 'none';
+
+export type ToolIntent =
+  | 'compress'
+  | 'convert'
+  | 'extract'
+  | 'inspect'
+  | 'share'
+  | 'edit'
+  | 'generate';
+
+export interface ToolCapabilities {
+  accepts: readonly ToolArtifactType[];
+  produces: readonly ToolArtifactType[];
+  tags: readonly string[];
+  intent?: ToolIntent;
+}
+
 export interface ToolFaq {
   id: string;
   question: string;
@@ -73,6 +100,7 @@ export interface ToolRegistryItem {
   howItWorks?: string[];
   faqs?: ToolFaq[];
   suggestedTools?: string[];
+  capabilities?: ToolCapabilities;
   executionMode?: 'browser' | 'offline' | 'cloud';
   navLinks?: { id: string; label: string }[];
   seo?: ToolSeo;

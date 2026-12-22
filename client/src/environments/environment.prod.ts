@@ -11,9 +11,6 @@ export const environment = {
     }
     return 'https://acklet.com';
   },
-  getAirVaultUrl(): string {
-    return `${this.getOrigin()}/tools/app/airvault`;
-  },
   features: {
     adsEnabled: true
   }

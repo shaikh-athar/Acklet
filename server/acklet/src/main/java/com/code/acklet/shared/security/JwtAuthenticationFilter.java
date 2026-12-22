@@ -6,6 +6,7 @@ import com.code.acklet.user.entity.User.UserStatus;
 import com.code.acklet.user.repository.UserRepository;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
+import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
@@ -43,12 +44,28 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         final String authHeader = request.getHeader("Authorization");
         final String jwt;
 
-        if (authHeader == null || !authHeader.startsWith("Bearer ")) {
+        if (authHeader != null && authHeader.startsWith("Bearer ")) {
+            jwt = authHeader.substring(7);
+        } else {
+            String cookieJwt = null;
+            Cookie[] cookies = request.getCookies();
+            if (cookies != null) {
+                for (Cookie cookie : cookies) {
+                    if ("acklet_access_token".equals(cookie.getName())
+                            && cookie.getValue() != null
+                            && !cookie.getValue().isBlank()) {
+                        cookieJwt = cookie.getValue();
+                        break;
+                    }
+                }
+            }
+            jwt = cookieJwt;
+        }
+
+        if (jwt == null || jwt.isBlank()) {
             filterChain.doFilter(request, response);
             return;
         }
-
-        jwt = authHeader.substring(7);
 
         // Support demo/dev session token for instant workspace access as default Acklet User (local/dev/test profiles only)
         if ("demo_dev_access_token".equals(jwt)) {

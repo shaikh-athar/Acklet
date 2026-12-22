@@ -20,10 +20,11 @@ import {
   ExportFormat
 } from '../../models/watermark.models';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-batch-dashboard',
   standalone: true,
-  imports: [CommonModule, TsIconComponent],
+  imports: [CommonModule, TsIconComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="batch-dashboard-container">
@@ -32,9 +33,9 @@ import {
       <header class="batch-header">
         <div class="batch-header-left">
           <div class="batch-title-group">
-            <h2 class="batch-heading">Batch Watermark Remover</h2>
+            <h2 class="batch-heading">{{ 'watermark-remover.batchDashboard.batchWatermarkRemover' | transloco }}</h2>
             <div class="batch-count-pill">
-              <span>{{ batchService.totalCount() }} images</span>
+              <span>{{ 'watermark-remover.batchDashboard.images' | transloco : { v0: (batchService.totalCount()) } }}</span>
               <span class="pill-dot">•</span>
               <span>{{ formattedTotalSize() }}</span>
             </div>
@@ -43,13 +44,13 @@ import {
 
         <div class="batch-header-actions">
           <!-- View Mode Toggle -->
-          <div class="view-mode-toggle" role="group" aria-label="View Layout">
+          <div class="view-mode-toggle" role="group" [attr.aria-label]="'watermark-remover.batchDashboard.viewLayoutAria' | transloco">
             <button
               type="button"
               class="view-btn"
               [class.is-active]="batchService.viewMode() === 'grid'"
               (click)="batchService.setViewMode('grid')"
-              title="Grid View"
+              [attr.title]="'watermark-remover.batchDashboard.gridViewTitle' | transloco"
             >
               <ts-icon name="layout-grid" [size]="16" />
             </button>
@@ -58,7 +59,7 @@ import {
               class="view-btn"
               [class.is-active]="batchService.viewMode() === 'list'"
               (click)="batchService.setViewMode('list')"
-              title="List View"
+              [attr.title]="'watermark-remover.batchDashboard.listViewTitle' | transloco"
             >
               <ts-icon name="list" [size]="16" />
             </button>
@@ -67,11 +68,10 @@ import {
           <!-- Add More Images Button -->
           <label class="ts-btn ts-btn-secondary" tabindex="0">
             <ts-icon name="plus" [size]="16" />
-            <span>Add Images</span>
+            <span>{{ 'watermark-remover.batchDashboard.addImages' | transloco }}</span>
             <input
               type="file"
-              multiple
-              accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+              multiple accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
               class="sr-only"
               (change)="onAddMoreFiles($event)"
             />
@@ -83,10 +83,10 @@ import {
             class="ts-btn ts-btn-ghost danger"
             (click)="onClearQueue()"
             [disabled]="batchService.isProcessing()"
-            title="Clear all images in queue"
+            [attr.title]="'watermark-remover.batchDashboard.clearAllImagesInQueueTitle' | transloco"
           >
             <ts-icon name="trash-2" [size]="16" />
-            <span>Clear Queue</span>
+            <span>{{ 'watermark-remover.batchDashboard.clearQueue' | transloco }}</span>
           </button>
         </div>
       </header>
@@ -101,13 +101,13 @@ import {
               (change)="onToggleAutoDetect($event)"
             />
             <ts-icon name="sparkles" [size]="15" class="config-icon" />
-            <span>Auto-Detect Watermarks</span>
+            <span>{{ 'watermark-remover.batchDashboard.autoDetectWatermarks' | transloco }}</span>
           </label>
         </div>
 
         <!-- Sensitivity Selector -->
         <div class="config-item">
-          <span class="config-label">Sensitivity:</span>
+          <span class="config-label">{{ 'watermark-remover.batchDashboard.sensitivity' | transloco }}</span>
           <div class="pill-selector">
             @for (s of sensitivities; track s) {
               <button
@@ -124,7 +124,7 @@ import {
 
         <!-- AI Mode Selector -->
         <div class="config-item">
-          <span class="config-label">AI Engine:</span>
+          <span class="config-label">{{ 'watermark-remover.batchDashboard.aiEngine' | transloco }}</span>
           <div class="pill-selector">
             @for (m of inpaintingModes; track m) {
               <button
@@ -141,7 +141,7 @@ import {
 
         <!-- Output Format Selector -->
         <div class="config-item">
-          <span class="config-label">Export:</span>
+          <span class="config-label">{{ 'watermark-remover.batchDashboard.export' | transloco }}</span>
           <div class="pill-selector">
             @for (fmt of exportFormats; track fmt) {
               <button
@@ -182,7 +182,7 @@ import {
                 (click)="onPauseBatch()"
               >
                 <ts-icon name="pause" [size]="16" />
-                <span>Pause</span>
+                <span>{{ 'watermark-remover.batchDashboard.pause' | transloco }}</span>
               </button>
             } @else {
               <button
@@ -191,7 +191,7 @@ import {
                 (click)="onResumeBatch()"
               >
                 <ts-icon name="play" [size]="16" />
-                <span>Resume</span>
+                <span>{{ 'watermark-remover.batchDashboard.resume' | transloco }}</span>
               </button>
             }
 
@@ -201,7 +201,7 @@ import {
               (click)="onCancelBatch()"
             >
               <ts-icon name="x" [size]="16" />
-              <span>Cancel</span>
+              <span>{{ 'common.actions.cancel' | transloco }}</span>
             </button>
           }
 
@@ -213,7 +213,7 @@ import {
               (click)="onRetryFailed()"
             >
               <ts-icon name="refresh-cw" [size]="15" />
-              <span>Retry Failed ({{ batchService.failedCount() }})</span>
+              <span>{{ 'watermark-remover.batchDashboard.retryFailed' | transloco : { v0: (batchService.failedCount()) } }}</span>
             </button>
           }
 
@@ -227,10 +227,10 @@ import {
             >
               @if (isZipping()) {
                 <span class="spinner-sm"></span>
-                <span>Compressing ZIP ({{ zipPercent() }}%)...</span>
+                <span>{{ 'watermark-remover.batchDashboard.compressingZip' | transloco : { v0: (zipPercent()) } }}</span>
               } @else {
                 <ts-icon name="folder-archive" [size]="16" />
-                <span>Download ZIP ({{ batchService.selectedCompletedItems().length }})</span>
+                <span>{{ 'watermark-remover.batchDashboard.downloadZip' | transloco : { v0: (batchService.selectedCompletedItems().length) } }}</span>
               }
             </button>
           }
@@ -245,7 +245,7 @@ import {
                 [checked]="batchService.allCompletedSelected()"
                 (change)="onToggleSelectAll($event)"
               />
-              <span>Select all completed</span>
+              <span>{{ 'watermark-remover.batchDashboard.selectAllCompleted' | transloco }}</span>
             </label>
           }
         </div>
@@ -263,11 +263,11 @@ import {
           <div class="batch-progress-info">
             <span class="progress-status-text">
               @if (batchService.isProcessing()) {
-                Processing: {{ batchService.completedCount() }} of {{ batchService.totalCount() }} completed
-                @if (batchService.isPaused()) { (Paused) }
+                {{ 'watermark-remover.batch.processingStatus' | transloco : { done: batchService.completedCount(), total: batchService.totalCount() } }}
+                @if (batchService.isPaused()) { {{ 'watermark-remover.batch.paused' | transloco }} }
               } @else {
-                Batch finished: {{ batchService.completedCount() }} completed
-                @if (batchService.failedCount() > 0) { • {{ batchService.failedCount() }} failed }
+                {{ 'watermark-remover.batch.finishedStatus' | transloco : { done: batchService.completedCount() } }}
+                @if (batchService.failedCount() > 0) { {{ 'watermark-remover.batch.failedCount' | transloco : { count: batchService.failedCount() } }} }
               }
             </span>
             <span class="progress-percent-text">{{ batchService.overallProgress().percent }}%</span>
@@ -299,15 +299,15 @@ import {
                 <div class="status-badge" [class]="'badge-' + item.status">
                   @switch (item.status) {
                     @case ('pending') {
-                      <span>Pending</span>
+                      <span>{{ 'watermark-remover.batchDashboard.pending' | transloco }}</span>
                     }
                     @case ('detecting') {
                       <span class="spinner-xs"></span>
-                      <span>Detecting...</span>
+                      <span>{{ 'watermark-remover.batchDashboard.detecting' | transloco }}</span>
                     }
                     @case ('detected') {
                       <ts-icon name="sparkles" [size]="12" />
-                      <span>Ready ({{ item.regions.length }})</span>
+                      <span>{{ 'watermark-remover.batchDashboard.ready' | transloco : { v0: (item.regions.length) } }}</span>
                     }
                     @case ('processing') {
                       <span class="spinner-xs"></span>
@@ -315,11 +315,11 @@ import {
                     }
                     @case ('completed') {
                       <ts-icon name="check" [size]="12" />
-                      <span>Done</span>
+                      <span>{{ 'common.status.done' | transloco }}</span>
                     }
                     @case ('failed') {
                       <ts-icon name="x" [size]="12" />
-                      <span>Failed</span>
+                      <span>{{ 'common.status.failed' | transloco }}</span>
                     }
                   }
                 </div>
@@ -343,7 +343,7 @@ import {
                 }
 
                 @if (item.status === 'completed') {
-                  <span class="cleaned-badge">Cleaned</span>
+                  <span class="cleaned-badge">{{ 'watermark-remover.batchDashboard.cleaned' | transloco }}</span>
                 }
               </div>
 
@@ -371,9 +371,9 @@ import {
                       }
                     </span>
                   } @else if (item.status === 'completed') {
-                    <span class="wm-clean-pill">Clean</span>
+                    <span class="wm-clean-pill">{{ 'watermark-remover.batchDashboard.clean' | transloco }}</span>
                   } @else {
-                    <span class="wm-pending-pill">Awaiting analysis</span>
+                    <span class="wm-pending-pill">{{ 'watermark-remover.batchDashboard.awaitingAnalysis' | transloco }}</span>
                   }
                 </div>
 
@@ -390,10 +390,10 @@ import {
                   type="button"
                   class="action-pill-btn"
                   (click)="onEditItem(item)"
-                  title="Open manual brush & rectangle editor"
+                  [attr.title]="'watermark-remover.batchDashboard.openManualBrushRectangleEditorTitle' | transloco"
                 >
                   <ts-icon name="square-pen" [size]="13" />
-                  <span>Edit Mask</span>
+                  <span>{{ 'watermark-remover.batchDashboard.editMaskTitle' | transloco }}</span>
                 </button>
 
                 @if (item.status === 'completed' && item.processedImageData) {
@@ -401,7 +401,7 @@ import {
                     type="button"
                     class="action-pill-btn"
                     (click)="onDownloadItem(item)"
-                    title="Download cleaned image"
+                    [attr.title]="'watermark-remover.batchDashboard.downloadCleanedImageTitle' | transloco"
                   >
                     <ts-icon name="download" [size]="13" />
                   </button>
@@ -412,7 +412,7 @@ import {
                     type="button"
                     class="action-pill-btn"
                     (click)="onRetryItem(item.id)"
-                    title="Retry processing"
+                    [attr.title]="'watermark-remover.batchDashboard.retryProcessingTitle' | transloco"
                   >
                     <ts-icon name="refresh-cw" [size]="13" />
                   </button>
@@ -422,7 +422,7 @@ import {
                   type="button"
                   class="action-pill-btn remove-btn"
                   (click)="onRemoveItem(item.id)"
-                  title="Remove image"
+                  [attr.title]="'watermark-remover.batchDashboard.removeImageTitle' | transloco"
                   [disabled]="item.status === 'processing' || item.status === 'detecting'"
                 >
                   <ts-icon name="trash-2" [size]="13" />
@@ -441,13 +441,13 @@ import {
             <thead>
               <tr>
                 <th class="th-check"></th>
-                <th class="th-preview">Preview</th>
-                <th>Filename</th>
-                <th>Dimensions</th>
-                <th>Size</th>
-                <th>Watermarks</th>
-                <th>Status</th>
-                <th class="th-actions">Actions</th>
+                <th class="th-preview">{{ 'watermark-remover.batchDashboard.preview' | transloco }}</th>
+                <th>{{ 'watermark-remover.batchDashboard.filename' | transloco }}</th>
+                <th>{{ 'watermark-remover.batchDashboard.dimensions' | transloco }}</th>
+                <th>{{ 'watermark-remover.batchDashboard.size' | transloco }}</th>
+                <th>{{ 'watermark-remover.batchDashboard.watermarks' | transloco }}</th>
+                <th>{{ 'watermark-remover.batchDashboard.status' | transloco }}</th>
+                <th class="th-actions">{{ 'watermark-remover.batchDashboard.actions' | transloco }}</th>
               </tr>
             </thead>
             <tbody>
@@ -491,7 +491,7 @@ import {
                         type="button"
                         class="table-icon-btn"
                         (click)="onEditItem(item)"
-                        title="Edit Mask"
+                        [attr.title]="'watermark-remover.batchDashboard.editMaskTitle' | transloco"
                       >
                         <ts-icon name="square-pen" [size]="14" />
                       </button>
@@ -501,7 +501,7 @@ import {
                           type="button"
                           class="table-icon-btn"
                           (click)="onDownloadItem(item)"
-                          title="Download"
+                          [attr.title]="'common.actions.download' | transloco"
                         >
                           <ts-icon name="download" [size]="14" />
                         </button>
@@ -512,7 +512,7 @@ import {
                           type="button"
                           class="table-icon-btn"
                           (click)="onRetryItem(item.id)"
-                          title="Retry"
+                          [attr.title]="'common.actions.retry' | transloco"
                         >
                           <ts-icon name="refresh-cw" [size]="14" />
                         </button>
@@ -522,7 +522,7 @@ import {
                         type="button"
                         class="table-icon-btn danger"
                         (click)="onRemoveItem(item.id)"
-                        title="Remove"
+                        [attr.title]="'watermark-remover.batchDashboard.removeTitle' | transloco"
                       >
                         <ts-icon name="trash-2" [size]="14" />
                       </button>

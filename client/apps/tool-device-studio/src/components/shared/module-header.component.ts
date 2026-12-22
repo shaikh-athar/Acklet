@@ -1,12 +1,24 @@
 // apps/tool-device-studio/src/components/shared/module-header.component.ts
-import { Component, input, output, ChangeDetectionStrategy } from '@angular/core';
+import { Component, input, output, computed, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TsIconComponent } from '@acklet/tool-shell';
+import { ToolMappedIconComponent } from '@acklet/icons';
+
+import { TranslocoPipe } from '@jsverse/transloco';
+const DEVICE_ICON_TO_TOOL_ID: Readonly<Record<string, string>> = {
+  camera: 'device-studio/webcam',
+  mic: 'device-studio/microphone',
+  headphones: 'device-studio/speaker',
+  speed: 'device-studio/speed',
+  globe: 'device-studio/ip',
+  screen: 'device-studio/screen',
+  history: 'device-studio/history',
+};
 
 @Component({
   selector: 'app-device-module-header',
   standalone: true,
-  imports: [CommonModule, TsIconComponent],
+  imports: [CommonModule, TsIconComponent, ToolMappedIconComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <header
@@ -15,8 +27,16 @@ import { TsIconComponent } from '@acklet/tool-shell';
       [class.full-width-actions]="fullWidthActionsOnMobile()"
     >
       <div class="title-wrap">
-        <div class="icon-badge">
-          <ts-icon [name]="icon()" [size]="20" />
+        <div
+          class="icon-badge"
+          (pointerenter)="badgeHovered.set(true)"
+          (pointerleave)="badgeHovered.set(false)"
+        >
+          @if (resolvedToolId(); as mappedId) {
+            <app-tool-mapped-icon [toolId]="mappedId" [size]="21" [active]="badgeHovered()" />
+          } @else {
+            <ts-icon [name]="icon()" [size]="20" />
+          }
         </div>
         <div class="title-meta">
           <div class="title-row">
@@ -33,11 +53,11 @@ import { TsIconComponent } from '@acklet/tool-shell';
         type="button"
         class="back-btn"
         (click)="backClicked.emit()"
-        title="All Tools"
-        aria-label="All Tools"
+        [attr.title]="'device-studio.historyReportsModule.allToolsTitle' | transloco"
+        [attr.aria-label]="'device-studio.historyReportsModule.allToolsTitle' | transloco"
       >
         <ts-icon name="arrow-left" [size]="16" />
-        <span class="back-text">All Tools</span>
+        <span class="back-text">{{ 'device-studio.historyReportsModule.allToolsTitle' | transloco }}</span>
       </button>
 
       <div class="header-actions">
@@ -283,6 +303,7 @@ import { TsIconComponent } from '@acklet/tool-shell';
 export class DeviceModuleHeaderComponent {
   public readonly title = input.required<string>();
   public readonly icon = input.required<string>();
+  public readonly toolId = input<string | null>(null);
   public readonly description = input.required<string>();
   public readonly badge = input<string>();
   public readonly badgeType = input<'default' | 'active' | 'warn'>('default');
@@ -290,4 +311,11 @@ export class DeviceModuleHeaderComponent {
   public readonly fullWidthActionsOnMobile = input<boolean>(false);
 
   public readonly backClicked = output<void>();
+  public readonly badgeHovered = signal<boolean>(false);
+
+  public readonly resolvedToolId = computed(() => {
+    const explicit = this.toolId();
+    if (explicit) return explicit;
+    return DEVICE_ICON_TO_TOOL_ID[this.icon()] ?? null;
+  });
 }

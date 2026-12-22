@@ -4,25 +4,30 @@ import { BLUE_ACCENT } from '../accent-presets';
 
 export const WATERMARK_REMOVER_MANIFEST: ToolRegistryItem = {
   id: 'watermark-remover',
-  name: 'Watermark Remover',
-  sidebarLabel: 'Watermark Remover',
-  breadcrumbLabel: 'Watermark Remover',
+  name: 'tools.watermark-remover.name',
+  sidebarLabel: 'tools.watermark-remover.sidebarLabel',
+  breadcrumbLabel: 'tools.watermark-remover.breadcrumbLabel',
   slug: 'watermark-remover',
   category: 'Images',
   categorySlug: 'images',
-  shortDescription: 'Remove watermarks, logos, stamps, and unwanted overlays from images using AI inpainting.',
-  about: 'Watermark Remover is an AI-powered utility that detects and removes watermarks, copyright stamps, text, and unwanted overlays from photos with zero quality loss.\n\nUsing advanced exemplar inpainting and multi-resolution background reconstruction, it fills the selected areas naturally using surrounding textures and colors without altering unaffected regions.',
-  description: 'Clean watermarked images with AI-powered automatic detection or precise manual brush and rectangle selection. Watermark Remover analyzes surrounding image patterns and reconstructs the underlying background naturally.\n\nInspect your results with an interactive before-and-after comparison slider, and download the cleaned image in original dimensions in PNG, JPG, or WebP format. Everything runs securely with zero persistent image retention.',
+  shortDescription: 'tools.watermark-remover.shortDescription',
+  about: 'tools.watermark-remover.about',
+  description: 'tools.watermark-remover.description',
   icon: 'wand-2',
   version: '1.0.0',
   status: 'live',
   badge: 'new',
   featured: true,
   order: 8,
-  subdomain: 'watermark-remover',
   executionMode: 'cloud',
   requiresBackend: true,
   layout: 'fullBleed',
+  capabilities: {
+    accepts: ['image'],
+    produces: ['image'],
+    tags: ['image', 'watermark', 'clean', 'inpaint', 'remove'],
+    intent: 'edit'
+  },
   addedAt: '2026-11-13',
   updatedAt: '2026-12-18',
   accent: 'blue',
@@ -41,71 +46,71 @@ export const WATERMARK_REMOVER_MANIFEST: ToolRegistryItem = {
     surfaceStyle: 'solid'
   },
   facts: [
-    { label: 'Models', value: 'LaMa + PaddleOCR' },
-    { label: 'Max Resolution', value: '8000 px / 25 MB' },
-    { label: 'Retention', value: 'Purged immediately after processing' }
+    { label: 'tools.watermark-remover.facts.0.label', value: 'tools.watermark-remover.facts.0.value' },
+    { label: 'tools.watermark-remover.facts.1.label', value: 'tools.watermark-remover.facts.1.value' },
+    { label: 'tools.watermark-remover.facts.2.label', value: 'tools.watermark-remover.facts.2.value' }
   ],
   highlights: [
-    { label: 'OCR + Edge Detect', value: 'Auto-Detect', tooltip: 'Detects text watermarks via OCR and logo overlays automatically' },
-    { label: 'Crop-Only LaMa', value: 'Full-Res Crisp', tooltip: 'Only the masked crop is inpainted so unmasked areas stay bit-exact' },
-    { label: 'Semi-Transparent', value: 'Batch Inversion', tooltip: 'Estimates and inverts shared translucent watermark layers across batches' },
-    { label: 'Zoom Inspection', value: '1× – 6× Sync', tooltip: 'Compare original vs cleaned pixels side-by-side before downloading' }
+    { label: 'tools.watermark-remover.highlights.0.label', value: 'tools.watermark-remover.highlights.0.value', tooltip: 'tools.watermark-remover.highlights.0.tooltip' },
+    { label: 'tools.watermark-remover.highlights.1.label', value: 'tools.watermark-remover.highlights.1.value', tooltip: 'tools.watermark-remover.highlights.1.tooltip' },
+    { label: 'tools.watermark-remover.highlights.2.label', value: 'tools.watermark-remover.highlights.2.value', tooltip: 'tools.watermark-remover.highlights.2.tooltip' },
+    { label: 'tools.watermark-remover.highlights.3.label', value: 'tools.watermark-remover.highlights.3.value', tooltip: 'tools.watermark-remover.highlights.3.tooltip' }
   ],
   tabs: [
-    { id: 'editor', label: 'Remover Workspace', icon: 'wand-2' }
+    { id: 'editor', label: 'tools.watermark-remover.tabs.editor.label', icon: 'wand-2' }
   ],
   navLinks: [
-    { id: 'editor', label: 'Editor' }
+    { id: 'editor', label: 'tools.watermark-remover.tabs.editor.label' }
   ],
   features: [
-    'Crop-based LaMa ONNX inpainting that never downscales the full image',
-    'Automatic watermark detection using PaddleOCR text detection and OpenCV edge/template analysis',
-    'Manual brush, rectangle, and eraser tools to adjust or refine the mask',
-    'Semi-transparent batch mode that estimates and inverts shared translucent watermark overlays',
-    'Split slider and synchronized zoomed side-by-side comparison (1×–6×)',
-    'Download cleaned images in their original format (JPG, PNG, WebP) or as a batch ZIP',
-    'Privacy-first: temporary job files are deleted immediately once downloaded to your browser IndexedDB storage'
+    'tools.watermark-remover.features.0',
+    'tools.watermark-remover.features.1',
+    'tools.watermark-remover.features.2',
+    'tools.watermark-remover.features.3',
+    'tools.watermark-remover.features.4',
+    'tools.watermark-remover.features.5',
+    'tools.watermark-remover.features.6'
   ],
   howTo: [
-    'Upload your watermarked JPG, PNG, or WebP images on the landing page.',
-    'Review the auto-detected OCR/edge regions and refine the mask with Brush, Rectangle, or Eraser.',
-    'Choose Crop Inpaint or Semi-Transparent mode, then click Remove Watermark.',
-    'Inspect the result with the split slider or zoomed side-by-side comparison and download.'
+    'tools.watermark-remover.howTo.0',
+    'tools.watermark-remover.howTo.1',
+    'tools.watermark-remover.howTo.2',
+    'tools.watermark-remover.howTo.3'
   ],
   howItWorks: [
-    'Reads the image, normalizes EXIF orientation, and preserves the color profile.',
-    'Detects text and overlay watermarks via PaddleOCR ONNX and OpenCV, or uses your manual mask.',
-    'Dilates the mask, crops a padded region around it, and runs LaMa ONNX at 512×512 on the crop only.',
-    'Resizes the inpainted crop back to original crop resolution and pastes it with feathered edges.',
-    'For batches with shared semi-transparent marks, estimates the watermark layer and inverts the alpha blend.'
+    'tools.watermark-remover.howItWorks.0',
+    'tools.watermark-remover.howItWorks.1',
+    'tools.watermark-remover.howItWorks.2',
+    'tools.watermark-remover.howItWorks.3',
+    'tools.watermark-remover.howItWorks.4'
   ],
   faqs: [
     {
       id: 'privacy',
-      question: 'Are my uploaded images stored on the server?',
-      answer: 'No. Cleaned outputs are fetched into your browser (saved locally in IndexedDB) and temporary server job files are purged immediately upon completion.'
+      question: 'tools.watermark-remover.faqs.0.question',
+      answer: 'tools.watermark-remover.faqs.0.answer'
     },
     {
       id: 'formats',
-      question: 'What image formats can I upload and download?',
-      answer: 'You can upload JPG, PNG, and WebP images up to 8000 px and 25 MB. By default, cleaned images download in their original format.'
+      question: 'tools.watermark-remover.faqs.1.question',
+      answer: 'tools.watermark-remover.faqs.1.answer'
     },
     {
       id: 'quality',
-      question: 'Does watermark removal blur the rest of the image?',
-      answer: 'No. Only a padded crop around the watermark mask is sent through LaMa ONNX, then resized back and pasted with feathered borders so unmasked pixels remain bit-exact.'
+      question: 'tools.watermark-remover.faqs.2.question',
+      answer: 'tools.watermark-remover.faqs.2.answer'
     },
     {
       id: 'selection',
-      question: 'Can I fix missed or wrong watermark detections?',
-      answer: 'Yes. You can edit the auto-detected mask with Brush, Rectangle, or Eraser before running, and use Adjust Mask & Re-run on the result page.'
+      question: 'tools.watermark-remover.faqs.3.question',
+      answer: 'tools.watermark-remover.faqs.3.answer'
     }
   ],
   related: ['image-converter', 'colorstudio', 'file-converter', 'datalens'],
   suggestedTools: ['image-converter', 'colorstudio', 'file-converter'],
   seo: {
-    title: 'AI Watermark Remover — Clean Images Online Free | Acklet',
-    description: 'Remove watermarks, logos, stamps, and text from photos with AI inpainting. 100% private, free, in-browser image watermark remover with before-and-after comparison.',
+    title: 'tools.watermark-remover.seo.title',
+    description: 'tools.watermark-remover.seo.description',
     keywords: ['watermark remover', 'ai watermark remover', 'remove watermark from photo', 'image inpainting', 'remove logo from image', 'clean image online']
   }
 };

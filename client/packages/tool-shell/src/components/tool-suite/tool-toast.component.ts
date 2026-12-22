@@ -3,6 +3,7 @@ import { Component, ChangeDetectionStrategy, input, output, signal } from '@angu
 import { CommonModule } from '@angular/common';
 import { TsIconComponent } from '../icon/ts-icon.component';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 export interface ToolToastData {
   message: string;
   type: 'success' | 'error' | 'warning' | 'info';
@@ -12,7 +13,7 @@ export interface ToolToastData {
 @Component({
   selector: 'app-tool-toast',
   standalone: true,
-  imports: [CommonModule, TsIconComponent],
+  imports: [CommonModule, TsIconComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (toast(); as t) {

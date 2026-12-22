@@ -1,7 +1,9 @@
-import { Component, input, computed, ChangeDetectionStrategy } from '@angular/core';
+import { Component, input, computed, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ToolRegistryItem } from '@acklet/tool-registry';
+import { ToolI18nService } from '../../services/tool-i18n.service';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 interface DetailRow {
   label: string;
   value: string;
@@ -11,11 +13,11 @@ interface DetailRow {
   selector: 'ts-tool-details',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule],
+  imports: [CommonModule, TranslocoPipe],
   template: `
     @if (tool(); as currentTool) {
-      <div class="ts-details-panel" role="region" aria-label="Tool specifications and details">
-        <h3 class="ts-details-title">Details</h3>
+      <div class="ts-details-panel" role="region" [attr.aria-label]="i18n.t('shell.details.aria')">
+        <h3 class="ts-details-title">{{ i18n.t('shell.details.title') }}</h3>
 
         <div class="ts-details-table" role="table">
           @for (row of detailRows(); track row.label; let idx = $index) {
@@ -98,6 +100,7 @@ interface DetailRow {
   `]
 })
 export class TsToolDetailsComponent {
+  readonly i18n = inject(ToolI18nService);
   readonly tool = input<ToolRegistryItem | null>(null);
 
   readonly detailRows = computed<DetailRow[]>(() => {
@@ -105,25 +108,29 @@ export class TsToolDetailsComponent {
     if (!t) return [];
 
     const rows: DetailRow[] = [
-      { label: 'Category', value: t.category || 'Utilities' },
-      { label: 'Price', value: 'Free' },
-      { label: 'Platform', value: 'Web browser' },
-      { label: 'Sign-up', value: 'Not required' }
+      { label: this.i18n.t('shell.details.category'), value: this.i18n.resolveCategory(t.category || 'Utilities') },
+      { label: this.i18n.t('shell.details.price'), value: this.i18n.t('shell.details.free') },
+      { label: this.i18n.t('shell.details.platform'), value: this.i18n.t('shell.details.webBrowser') },
+      { label: this.i18n.t('shell.details.signUp'), value: this.i18n.t('shell.details.notRequired') }
     ];
 
     // Tool facts from registry (e.g., Max file size, Auto delete, Encryption)
     if (t.facts && t.facts.length > 0) {
       for (const fact of t.facts) {
+        const label = this.i18n.hasKey(fact.label) ? this.i18n.t(fact.label) : fact.label;
+        const value = this.i18n.hasKey(fact.value) ? this.i18n.t(fact.value) : fact.value;
         // Avoid duplicate label if already present in standard rows
-        if (!rows.some(r => r.label.toLowerCase() === fact.label.toLowerCase())) {
-          rows.push({ label: fact.label, value: fact.value });
+        if (!rows.some(r => r.label.toLowerCase() === label.toLowerCase())) {
+          rows.push({ label, value });
         }
       }
     } else if (t.highlights && t.highlights.length > 0) {
       // Fallback to highlights if facts not explicitly passed
       for (const h of t.highlights) {
-        if (!rows.some(r => r.label.toLowerCase() === h.label.toLowerCase())) {
-          rows.push({ label: h.label, value: h.value });
+        const label = this.i18n.hasKey(h.label) ? this.i18n.t(h.label) : h.label;
+        const value = this.i18n.hasKey(h.value) ? this.i18n.t(h.value) : h.value;
+        if (!rows.some(r => r.label.toLowerCase() === label.toLowerCase())) {
+          rows.push({ label, value });
         }
       }
     }

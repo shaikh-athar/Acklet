@@ -4,18 +4,19 @@ import { CommonModule } from '@angular/common';
 import { ColorStudioStateService } from '../../services/color-studio-state.service';
 import { TsIconComponent } from '@acklet/tool-shell';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-color-history-popover',
   standalone: true,
-  imports: [CommonModule, TsIconComponent],
+  imports: [CommonModule, TsIconComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="popover-backdrop" (click)="close.emit()"></div>
-    <div class="popover-panel animate-scale-in" role="dialog" aria-label="Color History">
+    <div class="popover-panel animate-scale-in" role="dialog" [attr.aria-label]="'color-studio.colorHistoryPopover.colorHistoryAria' | transloco">
       <div class="popover-header">
         <div class="popover-title-row">
           <ts-icon name="clock" [size]="15" class="popover-icon" />
-          <h4 class="popover-title">Recent Colors</h4>
+          <h4 class="popover-title">{{ 'color-studio.colorStudioSidebar.recentColors' | transloco }}</h4>
           <span class="count-badge">{{ state.recentlyUsedColors().length }}</span>
         </div>
         <div class="header-actions">
@@ -24,16 +25,16 @@ import { TsIconComponent } from '@acklet/tool-shell';
               type="button" 
               class="text-action-btn danger" 
               (click)="state.clearColorHistory()"
-              title="Clear all recent colors"
+              [attr.title]="'color-studio.colorHistoryPopover.clearAllRecentColorsTitle' | transloco"
             >
-              Clear
+              {{ 'common.actions.clear' | transloco }}
             </button>
           }
           <button 
             type="button" 
             class="close-btn" 
             (click)="close.emit()" 
-            aria-label="Close popover"
+            [attr.aria-label]="'color-studio.colorHistoryPopover.closePopoverAria' | transloco"
           >
             <ts-icon name="x" [size]="14" />
           </button>
@@ -44,8 +45,8 @@ import { TsIconComponent } from '@acklet/tool-shell';
         @if (state.recentlyUsedColors().length === 0) {
           <div class="empty-state">
             <ts-icon name="clock" [size]="24" class="empty-icon" />
-            <p class="empty-text">No recent colors yet.</p>
-            <span class="empty-subtext">Colors you pick or edit will automatically appear here.</span>
+            <p class="empty-text">{{ 'color-studio.colorHistoryPopover.noRecentColorsYet' | transloco }}</p>
+            <span class="empty-subtext">{{ 'color-studio.colorHistoryPopover.colorsYouPickOrEditWill' | transloco }}</span>
           </div>
         } @else {
           <div class="history-list">
@@ -57,7 +58,7 @@ import { TsIconComponent } from '@acklet/tool-shell';
                 role="button"
                 tabindex="0"
                 (keydown.enter)="selectColor(hex)"
-                [title]="'Restore ' + hex"
+                [title]="'color-studio.colorHistoryPopover.restoreColorTitle' | transloco : { v0: hex }"
               >
                 <div class="history-swatch" [style.background-color]="hex"></div>
                 <span class="history-hex font-mono">{{ hex.toUpperCase() }}</span>
@@ -66,8 +67,8 @@ import { TsIconComponent } from '@acklet/tool-shell';
                     type="button" 
                     class="icon-tiny-btn" 
                     (click)="copyHex(hex, $event)"
-                    title="Copy HEX"
-                    aria-label="Copy HEX"
+                    [attr.title]="'color-studio.imageExtractorModule.copyHexTitle' | transloco"
+                    [attr.aria-label]="'color-studio.imageExtractorModule.copyHexTitle' | transloco"
                   >
                     <ts-icon name="copy" [size]="12" />
                   </button>
@@ -75,8 +76,8 @@ import { TsIconComponent } from '@acklet/tool-shell';
                     type="button" 
                     class="icon-tiny-btn danger" 
                     (click)="removeHistory(idx, $event)"
-                    title="Remove from history"
-                    aria-label="Remove from history"
+                    [attr.title]="'color-studio.colorHistoryPopover.removeFromHistoryTitle' | transloco"
+                    [attr.aria-label]="'color-studio.colorHistoryPopover.removeFromHistoryTitle' | transloco"
                   >
                     <ts-icon name="x" [size]="12" />
                   </button>

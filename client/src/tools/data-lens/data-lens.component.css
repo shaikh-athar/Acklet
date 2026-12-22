@@ -15,7 +15,7 @@
   --jl-accent-light: #6FCF97;
   --jl-bg-light: #EEEEEE;
 
-  --jl-font-ui: 'Inter', system-ui, -apple-system, sans-serif;
+  --jl-font-ui: var(--font-sans, inherit);
   --jl-font-mono: 'JetBrains Mono', 'Fira Code', monospace;
 
   /* Layout tokens */
@@ -697,7 +697,7 @@
   padding: 0 0.5rem !important;
   font-size: 0.75rem !important;
   font-weight: 500 !important;
-  font-family: var(--jl-font-ui), system-ui, -apple-system, sans-serif !important;
+  font-family: var(--jl-font-ui) !important;
   border-radius: 6px;
   outline: none;
   line-height: 1 !important;
@@ -713,7 +713,7 @@
   padding: 0 0.65rem;
   font-size: 0.75rem !important;
   font-weight: 500 !important;
-  font-family: var(--jl-font-ui), system-ui, -apple-system, sans-serif !important;
+  font-family: var(--jl-font-ui) !important;
   border-radius: 6px;
   cursor: pointer;
   display: inline-flex !important;
@@ -1398,7 +1398,7 @@ app-json-lens-diff {
   padding: 0 0.55rem !important;
   font-size: 0.75rem !important;
   font-weight: 500 !important;
-  font-family: var(--jl-font-ui), system-ui, -apple-system, sans-serif !important;
+  font-family: var(--jl-font-ui) !important;
   border-radius: 6px;
   outline: none;
   line-height: 1 !important;
@@ -1630,7 +1630,7 @@ app-json-lens-diff {
   padding: 0 0.55rem;
   font-size: 0.72rem !important;
   font-weight: 500 !important;
-  font-family: var(--jl-font-ui), system-ui, -apple-system, sans-serif !important;
+  font-family: var(--jl-font-ui) !important;
   border-radius: 5px;
   cursor: pointer;
   display: inline-flex !important;
@@ -3298,7 +3298,7 @@ app-inspector-empty-state {
   padding: 0.6rem 0.75rem;
   border-radius: 6px;
   font-size: 0.8rem;
-  font-family: var(--jl-font-sans, system-ui);
+  font-family: var(--jl-font-sans);
   outline: none;
   box-sizing: border-box;
   transition: border-color 0.12s ease;
@@ -7121,7 +7121,7 @@ select:focus-visible {
   top: calc(100% + 4px);
   bottom: auto;
   transform: translateY(-4px);
-  font-family: var(--jl-font-sans, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif) !important;
+  font-family: var(--jl-font-sans);
   font-size: 0.72rem !important;
   font-weight: 500 !important;
   line-height: 1.2 !important;
@@ -7140,7 +7140,7 @@ select:focus-visible {
   top: calc(100% + 4px);
   bottom: auto;
   transform: translateY(-4px);
-  font-family: var(--jl-font-sans, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif) !important;
+  font-family: var(--jl-font-sans);
   font-size: 0.72rem !important;
   font-weight: 500 !important;
   line-height: 1.2 !important;

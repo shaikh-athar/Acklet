@@ -3,6 +3,7 @@ import {
   Component,
   ChangeDetectionStrategy,
   ElementRef,
+  HostListener,
   OnInit,
   inject,
   signal,
@@ -27,17 +28,17 @@ import {
 } from '../models/wm-remover.models';
 import { WmRemoverStateService } from '../services/wm-remover-state.service';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-wm-remover-input',
   standalone: true,
-  imports: [CommonModule, HlmButton, TsIconComponent, TsProgressBarComponent, TsErrorBannerComponent],
+  imports: [CommonModule, HlmButton, TsIconComponent, TsProgressBarComponent, TsErrorBannerComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <input
       #addImagesInput
       type="file"
-      multiple
-      [accept]="limits.acceptedFormatsAttr"
+      multiple [accept]="limits.acceptedFormatsAttr"
       class="wm-hidden-input"
       (change)="onAddFiles($event)"
       aria-hidden="true"
@@ -49,7 +50,7 @@ import { WmRemoverStateService } from '../services/wm-remover-state.service';
         @if (state.errorMessage(); as err) {
           <ts-error-banner
             variant="error"
-            title="Detection / Processing Error"
+            [title]="'watermark-remover.wmRemoverInput.detectionProcessingErrorTitle' | transloco"
             [message]="err"
             (dismiss)="state.errorMessage.set(null)"
           />
@@ -60,28 +61,31 @@ import { WmRemoverStateService } from '../services/wm-remover-state.service';
           <section
             class="wm-panel wm-stage-panel"
             [class.is-batch]="state.isBatch() && stageTab() === 'queue'"
-            aria-label="Watermark mask editor"
+            [attr.aria-label]="'watermark-remover.wmRemoverInput.watermarkMaskEditorAria' | transloco"
           >
             <header class="wm-stage-header">
               <div class="wm-stage-header-left">
                 <button
                   type="button"
-                  hlmBtn
-                  variant="outline"
+                  hlmBtn variant="outline"
                   size="sm"
                   class="wm-btn-ghost"
                   [disabled]="state.isProcessing()"
                   (click)="goBack()"
                 >
                   <ts-icon name="arrow-left" [size]="15" />
-                  <span>Back</span>
+                  <span>{{ 'common.actions.back' | transloco }}</span>
                 </button>
                 <div class="wm-stage-title-wrap">
                   @if (state.isBatch()) {
-                    <h2 class="wm-stage-title">{{ state.files().length }} images queued</h2>
-                    <span class="wm-stage-meta">Batch mode · ZIP download ready after cleaning</span>
+                    <h1 class="wm-stage-title" tabindex="-1">
+                      <span class="sr-only">{{ 'watermark-remover.wmRemoverInput.watermarkRemoverUpload' | transloco }} </span>{{ state.files().length }} {{ 'watermark-remover.input.imagesQueued' | transloco }}
+                    </h1>
+                    <span class="wm-stage-meta">{{ 'watermark-remover.wmRemoverInput.batchModeZipDownloadReadyAfter' | transloco }}</span>
                   } @else {
-                    <h2 class="wm-stage-title" [title]="primary.file.name">{{ primary.file.name }}</h2>
+                    <h1 class="wm-stage-title" tabindex="-1" [title]="primary.file.name">
+                      <span class="sr-only">{{ 'watermark-remover.wmRemoverInput.watermarkRemoverUpload' | transloco }} </span><span translate="no">{{ primary.file.name }}</span>
+                    </h1>
                     <span class="wm-stage-meta font-mono">{{ formatSize(primary.sizeBytes) }}</span>
                   }
                 </div>
@@ -96,7 +100,7 @@ import { WmRemoverStateService } from '../services/wm-remover-state.service';
                       [class.is-active]="stageTab() === 'queue'"
                       (click)="stageTab.set('queue')"
                     >
-                      Queue ({{ state.files().length }})
+                      {{ 'watermark-remover.wmRemoverInput.queue' | transloco : { v0: (state.files().length) } }}
                     </button>
                     <button
                       type="button"
@@ -104,15 +108,14 @@ import { WmRemoverStateService } from '../services/wm-remover-state.service';
                       [class.is-active]="stageTab() === 'canvas'"
                       (click)="stageTab.set('canvas')"
                     >
-                      Mask Editor
+                      {{ 'watermark-remover.wmRemoverInput.maskEditor' | transloco }}
                     </button>
                   </div>
                 }
 
                 <button
                   type="button"
-                  hlmBtn
-                  variant="outline"
+                  hlmBtn variant="outline"
                   size="sm"
                   class="wm-btn-ghost"
                   [disabled]="state.isProcessing() || state.isDetecting()"
@@ -123,27 +126,25 @@ import { WmRemoverStateService } from '../services/wm-remover-state.service';
                 </button>
                 <button
                   type="button"
-                  hlmBtn
-                  variant="outline"
+                  hlmBtn variant="outline"
                   size="sm"
                   class="wm-btn-ghost"
                   [disabled]="state.isProcessing() || state.files().length >= limits.maxBatchFiles"
                   (click)="addImagesInput.click()"
                 >
                   <ts-icon name="plus" [size]="14" />
-                  <span>Add Images</span>
+                  <span>{{ 'watermark-remover.batchDashboard.addImages' | transloco }}</span>
                 </button>
                 <button
                   type="button"
-                  hlmBtn
-                  variant="outline"
+                  hlmBtn variant="outline"
                   size="sm"
                   class="wm-btn-ghost"
                   [disabled]="state.isProcessing()"
                   (click)="startOver()"
                 >
                   <ts-icon name="rotate-ccw" [size]="14" />
-                  <span>Reset</span>
+                  <span>{{ 'watermark-remover.comparisonSlider.reset' | transloco }}</span>
                 </button>
               </div>
             </header>
@@ -161,14 +162,14 @@ import { WmRemoverStateService } from '../services/wm-remover-state.service';
                             class="wm-remove-btn"
                             (click)="removeFile(item.id)"
                             [attr.aria-label]="'Remove ' + item.file.name"
-                            title="Remove image"
+                            [attr.title]="'watermark-remover.batchDashboard.removeImageTitle' | transloco"
                           >
                             <ts-icon name="x" [size]="13" />
                           </button>
                         }
                       </div>
                       <div class="wm-thumb-meta">
-                        <span class="wm-thumb-name" [title]="item.file.name">{{ item.file.name }}</span>
+                        <span class="wm-thumb-name" translate="no" [title]="item.file.name">{{ item.file.name }}</span>
                         <span class="wm-thumb-specs font-mono">{{ formatSize(item.sizeBytes) }}</span>
                       </div>
                     </article>
@@ -185,7 +186,7 @@ import { WmRemoverStateService } from '../services/wm-remover-state.service';
                     (click)="activeTool.set('brush')"
                   >
                     <ts-icon name="brush" [size]="14" />
-                    <span>Brush</span>
+                    <span>{{ 'watermark-remover.watermarkToolbar.brush' | transloco }}</span>
                   </button>
                   <button
                     type="button"
@@ -194,7 +195,7 @@ import { WmRemoverStateService } from '../services/wm-remover-state.service';
                     (click)="activeTool.set('rect')"
                   >
                     <ts-icon name="square" [size]="14" />
-                    <span>Rectangle</span>
+                    <span>{{ 'watermark-remover.watermarkToolbar.rectangle' | transloco }}</span>
                   </button>
                   <button
                     type="button"
@@ -203,13 +204,13 @@ import { WmRemoverStateService } from '../services/wm-remover-state.service';
                     (click)="activeTool.set('eraser')"
                   >
                     <ts-icon name="eraser" [size]="14" />
-                    <span>Eraser</span>
+                    <span>{{ 'watermark-remover.watermarkToolbar.eraser' | transloco }}</span>
                   </button>
                 </div>
 
                 @if (activeTool() !== 'rect') {
                   <label class="wm-brush-size">
-                    <span>Size</span>
+                    <span>{{ 'watermark-remover.batchDashboard.size' | transloco }}</span>
                     <input
                       type="range"
                       min="8"
@@ -229,11 +230,11 @@ import { WmRemoverStateService } from '../services/wm-remover-state.service';
                     (click)="undo()"
                   >
                     <ts-icon name="undo" [size]="14" />
-                    <span>Undo</span>
+                    <span>{{ 'watermark-remover.watermarkToolbar.undoAria' | transloco }}</span>
                   </button>
                   <button type="button" class="wm-tool-btn" (click)="clearMask()">
                     <ts-icon name="trash-2" [size]="14" />
-                    <span>Clear</span>
+                    <span>{{ 'common.actions.clear' | transloco }}</span>
                   </button>
                 </div>
               </div>
@@ -244,7 +245,7 @@ import { WmRemoverStateService } from '../services/wm-remover-state.service';
                     <img
                       #sourceImg
                       [src]="primary.previewUrl"
-                      alt="Image to clean"
+                      [attr.alt]="'watermark-remover.wmRemoverInput.imageToClean' | transloco"
                       class="wm-source-img"
                       (load)="onImageReady()"
                     />
@@ -262,7 +263,7 @@ import { WmRemoverStateService } from '../services/wm-remover-state.service';
 
               @if (state.detectedRegions().length > 0) {
                 <div class="wm-regions-strip">
-                  <span class="wm-regions-label">Detected: {{ state.detectedRegions().length }} region(s)</span>
+                  <span class="wm-regions-label">{{ 'watermark-remover.wmRemoverInput.detectedRegionS' | transloco : { v0: (state.detectedRegions().length) } }}</span>
                   @for (reg of state.detectedRegions(); track $index) {
                     <span class="wm-region-pill font-mono">{{ reg.source | uppercase }}</span>
                   }
@@ -272,10 +273,10 @@ import { WmRemoverStateService } from '../services/wm-remover-state.service';
           </section>
 
           <!-- Right Controls Panel (Exact equal fixed height) -->
-          <aside class="wm-panel wm-options-panel" aria-label="Watermark removal settings">
+          <aside class="wm-panel wm-options-panel" [attr.aria-label]="'watermark-remover.wmRemoverInput.watermarkRemovalSettingsAria' | transloco">
             <div class="wm-options-body">
               <div class="wm-option-block">
-                <span class="wm-section-label">Removal Mode</span>
+                <span class="wm-section-label">{{ 'watermark-remover.wmRemoverInput.removalMode' | transloco }}</span>
                 <div class="wm-segmented">
                   <button
                     type="button"
@@ -284,8 +285,8 @@ import { WmRemoverStateService } from '../services/wm-remover-state.service';
                     [disabled]="state.isProcessing()"
                     (click)="setMode('inpaint')"
                   >
-                    <strong>Crop Inpaint</strong>
-                    <span>LaMa ONNX on crop only</span>
+                    <strong>{{ 'watermark-remover.wmRemoverInput.cropInpaint' | transloco }}</strong>
+                    <span>{{ 'watermark-remover.wmRemoverInput.lamaOnnxOnCropOnly' | transloco }}</span>
                   </button>
                   <button
                     type="button"
@@ -294,8 +295,8 @@ import { WmRemoverStateService } from '../services/wm-remover-state.service';
                     [disabled]="state.isProcessing()"
                     (click)="setMode('semi-transparent')"
                   >
-                    <strong>Semi-Transparent</strong>
-                    <span>Invert shared batch mark</span>
+                    <strong>{{ 'watermark-remover.wmRemoverInput.semiTransparent' | transloco }}</strong>
+                    <span>{{ 'watermark-remover.wmRemoverInput.invertSharedBatchMark' | transloco }}</span>
                   </button>
                 </div>
               </div>
@@ -305,8 +306,8 @@ import { WmRemoverStateService } from '../services/wm-remover-state.service';
               <div class="wm-option-block">
                 <label class="wm-switch-row" [class.is-disabled]="state.isProcessing()">
                   <span class="wm-switch-text">
-                    <strong>OCR Text Detection</strong>
-                    <span>Auto-locate text watermarks</span>
+                    <strong>{{ 'watermark-remover.wmRemoverInput.ocrTextDetection' | transloco }}</strong>
+                    <span>{{ 'watermark-remover.wmRemoverInput.autoLocateTextWatermarks' | transloco }}</span>
                   </span>
                   <input
                     type="checkbox"
@@ -320,7 +321,7 @@ import { WmRemoverStateService } from '../services/wm-remover-state.service';
                   </span>
                 </label>
 
-                <span class="wm-section-label">Auto-Detect Sensitivity</span>
+                <span class="wm-section-label">{{ 'watermark-remover.wmRemoverInput.autoDetectSensitivity' | transloco }}</span>
                 <div class="wm-pills">
                   @for (s of sensitivities; track s) {
                     <button
@@ -339,7 +340,7 @@ import { WmRemoverStateService } from '../services/wm-remover-state.service';
               <div class="wm-divider"></div>
 
               <div class="wm-option-block">
-                <span class="wm-section-label">Download Format</span>
+                <span class="wm-section-label">{{ 'watermark-remover.wmRemoverInput.downloadFormat' | transloco }}</span>
                 <div class="wm-format-pills">
                   @for (fmt of formatOptions; track fmt.id) {
                     <button
@@ -361,13 +362,12 @@ import { WmRemoverStateService } from '../services/wm-remover-state.service';
                 <ts-progress-bar
                   [value]="state.progress()"
                   label="Inpainting masked crops at full resolution..."
-                  ariaLabel="Watermark removal progress"
+                  [ariaLabel]="'watermark-remover.wmRemoverInput.watermarkRemovalProgressAria' | transloco"
                 />
               } @else {
                 <button
                   type="button"
-                  hlmBtn
-                  class="wm-primary-cta"
+                  hlmBtn class="wm-primary-cta"
                   (click)="submit()"
                 >
                   <ts-icon name="wand-2" [size]="16" />
@@ -465,6 +465,18 @@ import { WmRemoverStateService } from '../services/wm-remover-state.service';
       overflow: hidden;
       text-overflow: ellipsis;
       max-width: 280px;
+      outline: none;
+    }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
     }
     .wm-stage-meta {
       font-size: 12px;
@@ -981,6 +993,41 @@ export class WmRemoverInputComponent implements OnInit {
 
   setSensitivity(s: WmSensitivity): void {
     this.state.sensitivity.set(s);
+  }
+
+  @HostListener('window:paste', ['$event'])
+  onPaste(event: ClipboardEvent): void {
+    if (this.state.isProcessing()) return;
+    const target = event.target as HTMLElement | null;
+    if (
+      target &&
+      (target.tagName === 'INPUT' ||
+        target.tagName === 'TEXTAREA' ||
+        target.tagName === 'SELECT' ||
+        target.isContentEditable)
+    ) {
+      return;
+    }
+    const items = event.clipboardData?.items;
+    const files: File[] = [];
+    if (items) {
+      for (let i = 0; i < items.length; i++) {
+        if (items[i].kind === 'file') {
+          const f = items[i].getAsFile();
+          if (f) files.push(f);
+        }
+      }
+    } else if (event.clipboardData?.files?.length) {
+      files.push(...Array.from(event.clipboardData.files));
+    }
+    if (files.length > 0) {
+      event.preventDefault();
+      void this.state.addFiles(files, false).then((ok) => {
+        if (ok && this.state.isBatch()) {
+          this.stageTab.set('queue');
+        }
+      });
+    }
   }
 
   onAddFiles(event: Event): void {

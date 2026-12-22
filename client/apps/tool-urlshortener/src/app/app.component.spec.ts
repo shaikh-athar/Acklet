@@ -3,11 +3,12 @@ import { describe, it, expect } from 'vitest';
 import { TOOL_REGISTRY, ToolRegistryItem } from '@acklet/tool-registry';
 
 describe('URL Shortener Tool Shell & Manifest Integrity', () => {
-  const manifest: ToolRegistryItem = TOOL_REGISTRY['urlshortener'];
+  const manifest: ToolRegistryItem = TOOL_REGISTRY['url-shortener'];
 
-  it('should have a registered urlshortener tool manifest', () => {
+  it('should have a registered url-shortener tool manifest', () => {
     expect(manifest).toBeDefined();
-    expect(manifest.slug).toBe('urlshortener');
+    expect(manifest.slug).toBe('url-shortener');
+    expect(TOOL_REGISTRY['urlshortener']).toBe(manifest);
     expect(manifest.name).toBe('URL Shortener');
     expect(manifest.category).toBe('Links/Web');
     expect(manifest.accent).toBe('blue');

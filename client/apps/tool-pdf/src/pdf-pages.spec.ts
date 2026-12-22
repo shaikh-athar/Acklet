@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 import { PDFDocument, rgb } from 'pdf-lib';
 import JSZip from 'jszip';
 import { TOOL_REGISTRY } from '@acklet/tool-registry';
-import { getToolUrl } from '@acklet/shared';
+import { getToolUrl, tKey } from '@acklet/shared';
 import { FileTransferService, buttonVariants } from '@acklet/tool-shell';
 import { resolveActivePdfToolId } from './app/app.component';
 import { PDF_AD_CONFIG, PDF_TOOL_LIMITS } from './config/pdf-tools.config';
@@ -97,7 +97,8 @@ describe('Separated PDF Subdomain Routing & Manifests', () => {
 
     for (const slug of ['pdf-merge', 'pdf-split', 'pdf-compress']) {
       const m = TOOL_REGISTRY[slug];
-      expect(m.subdomain).toBe(slug);
+      expect(m.slug).toBe(slug);
+      expect(m.subdomain).toBeUndefined();
       expect(m.executionMode).toBe('browser');
       expect(m.layout).toBe('fullBleed');
       expect(m.about).toBeUndefined();
@@ -108,16 +109,19 @@ describe('Separated PDF Subdomain Routing & Manifests', () => {
     }
   });
 
-  it('builds distinct subdomain URLs and resolves subdomains without path params', () => {
+  it('builds path-based tools host URLs and resolves PDF tools by path and legacy hostname', () => {
     expect(getToolUrl('pdf-merge', { baseDomain: 'localhost', isProduction: false, portMap: { portal: 4200 } })).toBe(
-      'http://pdf-merge.localhost:4200'
+      'http://tools.localhost:4200/pdf-merge'
     );
     expect(getToolUrl('pdf-split', { baseDomain: 'localhost', isProduction: false, portMap: { portal: 4200 } })).toBe(
-      'http://pdf-split.localhost:4200'
+      'http://tools.localhost:4200/pdf-split'
     );
     expect(getToolUrl('pdf-compress', { baseDomain: 'localhost', isProduction: false, portMap: { portal: 4200 } })).toBe(
-      'http://pdf-compress.localhost:4200'
+      'http://tools.localhost:4200/pdf-compress'
     );
+    expect(resolveActivePdfToolId('tools.localhost', '/pdf-merge', '')).toBe('pdf-merge');
+    expect(resolveActivePdfToolId('tools.localhost', '/pdf-split', '')).toBe('pdf-split');
+    expect(resolveActivePdfToolId('tools.localhost', '/pdf-compress', '')).toBe('pdf-compress');
     expect(resolveActivePdfToolId('pdf-merge.localhost', '/', '')).toBe('pdf-merge');
     expect(resolveActivePdfToolId('pdf-split.localhost', '/', '')).toBe('pdf-split');
     expect(resolveActivePdfToolId('pdf-compress.localhost', '/', '')).toBe('pdf-compress');
@@ -344,8 +348,8 @@ describe('Tasks 2-6: PdfMergePageComponent Full Workflow', () => {
 describe('PdfSplitPageComponent & PdfCompressPageComponent (3-Page Flow & Session Memory Handoff)', () => {
   it('omits multi-file limits from PDF Split landing subtext', () => {
     const page = createInContext(() => new PdfSplitPageComponent());
-    expect(page.landing.subtext).toBe('Extract page ranges, split every N pages, or save each page separately.');
-    expect(page.landing.subtext).not.toContain('Up to 20 files');
+    expect(tKey(page.landing.subtext)).toBe('Extract page ranges, split every N pages, or save each page separately.');
+    expect(tKey(page.landing.subtext)).not.toContain('Up to 20 files');
   });
 
   it('runs full 3-page Split workflow: input preview/filename, range split/ZIP parts, output rename, Back, Split again, and handoff', async () => {

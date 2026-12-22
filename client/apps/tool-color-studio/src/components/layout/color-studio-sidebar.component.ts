@@ -1,11 +1,13 @@
 // apps/tool-color-studio/src/components/layout/color-studio-sidebar.component.ts
-import { Component, inject, computed, ChangeDetectionStrategy } from '@angular/core';
+import { Component, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ColorStudioStateService } from '../../services/color-studio-state.service';
 import { ColorStudioTab } from '../../models/color.models';
 import { TsIconComponent } from '@acklet/tool-shell';
+import { ToolMappedIconComponent } from '@acklet/icons';
 import { ColorSwatchComponent } from '../shared/color-swatch.component';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 interface NavModuleItem {
   id: ColorStudioTab;
   title: string;
@@ -17,44 +19,44 @@ interface NavModuleItem {
 const SIDEBAR_MODULES: NavModuleItem[] = [
   {
     id: 'picker',
-    title: 'Color Picker',
+    title: 'tools.color-studio/color-picker.name',
     icon: 'pipette',
-    desc: 'Choose, customize and convert formats',
+    desc: 'tools.color-studio/color-picker.shortDescription',
     route: '/color-picker'
   },
   {
     id: 'extractor',
-    title: 'Image Extractor',
+    title: 'tools.color-studio/image-extractor.name',
     icon: 'image',
-    desc: 'Upload an image and discover colors',
+    desc: 'tools.color-studio/image-extractor.shortDescription',
     route: '/image-extractor'
   },
   {
     id: 'gradient',
-    title: 'Gradient Generator',
+    title: 'tools.color-studio/gradient-generator.name',
     icon: 'layers',
-    desc: 'Create gradients with CSS export',
+    desc: 'tools.color-studio/gradient-generator.shortDescription',
     route: '/gradient-generator'
   },
   {
     id: 'contrast',
-    title: 'Contrast Checker',
+    title: 'tools.color-studio/contrast-checker.name',
     icon: 'check-circle',
-    desc: 'Audit foreground and background WCAG',
+    desc: 'tools.color-studio/contrast-checker.shortDescription',
     route: '/contrast-checker'
   },
   {
     id: 'palette',
-    title: 'Palette Generator',
+    title: 'tools.color-studio/palette-generator.name',
     icon: 'palette',
-    desc: 'Generate harmonic palettes and schemes',
+    desc: 'tools.color-studio/palette-generator.shortDescription',
     route: '/palette-generator'
   },
   {
     id: 'simulator',
-    title: 'Vision Simulator',
+    title: 'tools.color-studio/vision-simulator.name',
     icon: 'eye',
-    desc: 'Simulate color vision deficiencies',
+    desc: 'tools.color-studio/vision-simulator.shortDescription',
     route: '/vision-simulator'
   }
 ];
@@ -62,7 +64,7 @@ const SIDEBAR_MODULES: NavModuleItem[] = [
 @Component({
   selector: 'app-color-studio-sidebar',
   standalone: true,
-  imports: [CommonModule, TsIconComponent, ColorSwatchComponent],
+  imports: [CommonModule, TsIconComponent, ToolMappedIconComponent, ColorSwatchComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <!-- Mobile Backdrop Overlay -->
@@ -79,19 +81,19 @@ const SIDEBAR_MODULES: NavModuleItem[] = [
       class="studio-sidebar" 
       [class.open]="state.sidebarOpen()"
       role="navigation"
-      aria-label="Color Studio Modules"
+      [attr.aria-label]="'color-studio.colorStudioSidebar.colorStudioModulesAria' | transloco"
     >
       
       <!-- Mobile Drawer Header -->
       <div class="sidebar-drawer-top">
         <div class="drawer-title-group">
-          <ts-icon name="palette" [size]="18" class="drawer-logo-icon" />
-          <span class="drawer-title">Color Studio</span>
+          <app-tool-mapped-icon toolId="color-studio" [size]="18" class="drawer-logo-icon" />
+          <span class="drawer-title">{{ 'color-studio.colorStudioLanding.colorStudio' | transloco }}</span>
         </div>
         <button 
           type="button" 
           class="drawer-close-btn" 
-          aria-label="Close navigation"
+          [attr.aria-label]="'color-studio.colorStudioSidebar.closeNavigationAria' | transloco"
           (click)="state.closeSidebar()"
         >
           <ts-icon name="x" [size]="18" />
@@ -100,7 +102,7 @@ const SIDEBAR_MODULES: NavModuleItem[] = [
 
       <!-- Main Module Navigation List -->
       <div class="sidebar-section-header">
-        <span class="section-title">Studio Modules</span>
+        <span class="section-title">{{ 'color-studio.colorStudioSidebar.studioModules' | transloco }}</span>
       </div>
 
       <nav class="modules-nav-list" role="tablist">
@@ -112,13 +114,21 @@ const SIDEBAR_MODULES: NavModuleItem[] = [
             [class.active]="state.activeTab() === item.id"
             [attr.aria-selected]="state.activeTab() === item.id"
             (click)="selectModule(item.id)"
+            (pointerenter)="hoveredModuleId.set(item.id)"
+            (pointerleave)="clearHovered(item.id)"
+            (focusin)="focusedModuleId.set(item.id)"
+            (focusout)="clearFocused(item.id)"
           >
             <div class="module-icon-box">
-              <ts-icon [name]="item.icon" [size]="17" />
+              <app-tool-mapped-icon
+                [toolId]="'color-studio' + item.route"
+                [size]="18"
+                [active]="hoveredModuleId() === item.id || focusedModuleId() === item.id"
+              />
             </div>
             <div class="module-text-group">
-              <span class="module-title">{{ item.title }}</span>
-              <span class="module-desc">{{ item.desc }}</span>
+              <span class="module-title">{{ item.title | transloco }}</span>
+              <span class="module-desc">{{ item.desc | transloco }}</span>
             </div>
           </button>
         }
@@ -127,15 +137,15 @@ const SIDEBAR_MODULES: NavModuleItem[] = [
       <!-- Quick Harmonies Preview -->
       <div class="sidebar-harmonies-section">
         <div class="sidebar-section-header">
-          <span class="section-title">Active Harmonies</span>
-          <span class="section-badge">Live</span>
+          <span class="section-title">{{ 'color-studio.colorStudioSidebar.activeHarmonies' | transloco }}</span>
+          <span class="section-badge">{{ 'color-studio.colorStudioSidebar.live' | transloco }}</span>
         </div>
 
         <div class="harmonies-grid">
           
           <!-- Complementary -->
           <div class="harmony-row">
-            <span class="harmony-label">Complement:</span>
+            <span class="harmony-label">{{ 'color-studio.colorStudioSidebar.complement' | transloco }}</span>
             <div class="harmony-swatches">
               @for (hex of state.activeHarmonies().complementary.slice(0, 2); track hex) {
                 <app-color-swatch [hex]="hex" size="sm" [tooltip]="'Complementary: ' + hex" />
@@ -145,7 +155,7 @@ const SIDEBAR_MODULES: NavModuleItem[] = [
 
           <!-- Analogous -->
           <div class="harmony-row">
-            <span class="harmony-label">Analogous:</span>
+            <span class="harmony-label">{{ 'color-studio.colorStudioSidebar.analogous' | transloco }}</span>
             <div class="harmony-swatches">
               @for (hex of state.activeHarmonies().analogous.slice(0, 3); track hex) {
                 <app-color-swatch [hex]="hex" size="sm" [tooltip]="'Analogous: ' + hex" />
@@ -155,7 +165,7 @@ const SIDEBAR_MODULES: NavModuleItem[] = [
 
           <!-- Triadic -->
           <div class="harmony-row">
-            <span class="harmony-label">Triadic:</span>
+            <span class="harmony-label">{{ 'color-studio.colorStudioSidebar.triadic' | transloco }}</span>
             <div class="harmony-swatches">
               @for (hex of state.activeHarmonies().triadic.slice(0, 3); track hex) {
                 <app-color-swatch [hex]="hex" size="sm" [tooltip]="'Triadic: ' + hex" />
@@ -170,14 +180,14 @@ const SIDEBAR_MODULES: NavModuleItem[] = [
       @if (state.savedColors().length > 0) {
         <div class="sidebar-saved-section">
           <div class="sidebar-section-header">
-            <span class="section-title">Saved Colors ({{ state.savedColors().length }})</span>
+            <span class="section-title">{{ 'color-studio.colorStudioSidebar.savedColors' | transloco : { v0: (state.savedColors().length) } }}</span>
             <button 
               type="button" 
               class="clear-history-btn" 
-              title="Clear saved colors"
+              [attr.title]="'color-studio.colorStudioSidebar.clearSavedColorsTitle' | transloco"
               (click)="state.clearSavedColors()"
             >
-              Clear
+              {{ 'common.actions.clear' | transloco }}
             </button>
           </div>
 
@@ -192,15 +202,15 @@ const SIDEBAR_MODULES: NavModuleItem[] = [
       <!-- Recent History Swatches -->
       <div class="sidebar-history-section">
         <div class="sidebar-section-header">
-          <span class="section-title">Recent Colors</span>
+          <span class="section-title">{{ 'color-studio.colorStudioSidebar.recentColors' | transloco }}</span>
           @if (state.colorHistory().length > 0) {
             <button 
               type="button" 
               class="clear-history-btn" 
-              title="Clear color history"
+              [attr.title]="'color-studio.colorStudioSidebar.clearColorHistoryTitle' | transloco"
               (click)="state.clearHistory()"
             >
-              Clear
+              {{ 'common.actions.clear' | transloco }}
             </button>
           }
         </div>
@@ -214,8 +224,8 @@ const SIDEBAR_MODULES: NavModuleItem[] = [
 
       <!-- Quick Hint Footer -->
       <div class="sidebar-footer-hint">
-        <span class="hint-key">Space</span>
-        <span class="hint-text">Re-rolls palette in Generator</span>
+        <span class="hint-key">{{ 'color-studio.colorStudioSidebar.space' | transloco }}</span>
+        <span class="hint-text">{{ 'color-studio.colorStudioSidebar.reRollsPaletteInGenerator' | transloco }}</span>
       </div>
 
     </aside>
@@ -637,6 +647,16 @@ const SIDEBAR_MODULES: NavModuleItem[] = [
 export class ColorStudioSidebarComponent {
   public state = inject(ColorStudioStateService);
   public modules = SIDEBAR_MODULES;
+  public readonly hoveredModuleId = signal<ColorStudioTab | null>(null);
+  public readonly focusedModuleId = signal<ColorStudioTab | null>(null);
+
+  public clearHovered(id: ColorStudioTab): void {
+    if (this.hoveredModuleId() === id) this.hoveredModuleId.set(null);
+  }
+
+  public clearFocused(id: ColorStudioTab): void {
+    if (this.focusedModuleId() === id) this.focusedModuleId.set(null);
+  }
 
   public selectModule(id: ColorStudioTab): void {
     this.state.setActiveTab(id);

@@ -3,7 +3,7 @@ title: "Acklet Image Compressor"
 type: feature
 status: done
 created: 2026-10-01
-last_updated: 2026-12-09
+last_updated: 2026-12-21
 owner: "tools-engineering"
 related:
   - "[[00-index/features-moc]]"
@@ -83,6 +83,7 @@ Part of [[00-index/features-moc]]. Runs inside [[03-modules/tool-shell-and-regis
 - Keep UI plain-language, clutter-free, and responsive from 360px mobile to 1440px+ desktop.
 
 ## 4. What We Have Done
+- `2026-12-21` — Completed runtime i18n string extraction (`image-compressor.*` + `operations.image-compressor.*`), keyed TypeScript configs (`tool.config.ts`, `developerPresets`, `systemProfiles`), fixed `.hero-subtitle` `line-height: 1.55` for Devanagari matras, and verified Hindi (`Noto Sans Devanagari`) and English rendering in `image-compressor-i18n.spec.ts` and browser QA.
 - `2026-11-29` — Completed WASM codec integration (`@jsquash/jpeg`, `@jsquash/oxipng`, `@jsquash/webp`), 8-step candidate optimization engine, `AchievableSizeDiscoveryService`, TIFF/transforms support, and responsive overhaul (53 Vitest suites / 477 tests passing).
 - `2026-12-09` — Consolidated 13 archived root docs ([[08-archive/tools/image-compressor/root-image-compressor]] et al.) into clean modular docs (`README`, `architecture`, `responsive-ui`, `changelog`, `3-Reference/benchmarks`, `1-Progress/ui-audit-findings`) under Master Template with Obsidian wikilinks.
 
@@ -105,5 +106,6 @@ Part of [[00-index/features-moc]]. Runs inside [[03-modules/tool-shell-and-regis
 
 | date | change | requirement or reason | files affected | how to revert |
 |---|---|---|---|---|
+| 2026-12-21 | Keyed `tool.config.ts`, `developerPresets` (all 26 locales), and `systemProfiles` helpers; updated `.hero-subtitle` `line-height: 1.55`; verified Hindi (`Noto Sans Devanagari`) and English UI | Phase 2 Tool #1 (`image-compressor`) i18n completion | `client/apps/tool-image-compressor/src/**`, `client/public/assets/i18n/*.json`, `docs/02-features/image-compressor/README.md` | Revert `tool.config.ts`, `compressor-i18n.util.ts`, `profile-modal.component.ts`, `settings-panel.component.ts`, `compressor-state.service.ts`, and `developerPresets` keys |
 | 2026-12-09 | Built clean modular docs (`README`, `architecture`, `responsive-ui`, `changelog`, `3-Reference/benchmarks`, `ui-audit-findings`) from `08-archive/tools/image-compressor/` | Docs vault restructuring (Stage B) | `docs/02-features/image-compressor/**` | `git checkout -- docs/02-features/image-compressor/` |
 | 2026-11-29 | Shipped 3-tier priority flow, transforms, TIFF support, `AchievableSizeDiscoveryService`, and combined Download pill | Phase 4 & flow overhaul | `client/apps/tool-image-compressor/src/*` | Revert Phase 4 commits in `tool-image-compressor` |

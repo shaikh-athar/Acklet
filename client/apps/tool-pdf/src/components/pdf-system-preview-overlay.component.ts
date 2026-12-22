@@ -12,6 +12,7 @@ import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { HlmButtonImports, TsIconComponent } from '@acklet/tool-shell';
 import { formatBytes } from '@acklet/shared';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 export interface PdfSystemPreviewTarget {
   title: string;
   url: string;
@@ -94,13 +95,14 @@ export class PdfSystemPreviewController {
 @Component({
   selector: 'app-pdf-system-preview-overlay',
   standalone: true,
-  imports: [CommonModule, HlmButtonImports, TsIconComponent],
+  imports: [CommonModule, HlmButtonImports, TsIconComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (preview(); as item) {
       <div
         class="pdf-preview-backdrop"
         [class.is-closing]="isClosing()"
+        [class.is-mobile-fullscreen]="fullScreenMobile()"
         role="dialog"
         aria-modal="true"
         [attr.aria-label]="'Preview ' + item.title"
@@ -116,12 +118,11 @@ export class PdfSystemPreviewController {
 
             <button
               type="button"
-              hlmBtn
-              variant="ghost"
+              hlmBtn variant="ghost"
               size="icon-sm"
               class="pdf-preview-close-btn"
-              aria-label="Close preview"
-              title="Close (Esc)"
+              [attr.aria-label]="'pdf.pdfSystemPreviewOverlay.closePreviewAria' | transloco"
+              [attr.title]="'pdf.pdfSystemPreviewOverlay.closeEscTitle' | transloco"
               (click)="closed.emit()"
             >
               <ts-icon name="x" [size]="16" />
@@ -274,6 +275,25 @@ export class PdfSystemPreviewController {
       to { opacity: 0; transform: scale(0.96) translateY(8px); }
     }
 
+    @media (max-width: 640px) {
+      .pdf-preview-backdrop.is-mobile-fullscreen {
+        padding: 0;
+      }
+
+      .pdf-preview-backdrop.is-mobile-fullscreen .pdf-preview-dialog {
+        width: 100vw;
+        width: 100dvw;
+        height: 100dvh;
+        max-height: 100dvh;
+        border-radius: 0;
+      }
+
+      .pdf-preview-backdrop.is-mobile-fullscreen .pdf-preview-close-btn {
+        min-width: 44px;
+        min-height: 44px;
+      }
+    }
+
     @media (prefers-reduced-motion: reduce) {
       .pdf-preview-backdrop,
       .pdf-preview-dialog {
@@ -285,6 +305,7 @@ export class PdfSystemPreviewController {
 export class PdfSystemPreviewOverlayComponent {
   readonly preview = input<PdfSystemPreviewTarget | null>(null);
   readonly isClosing = input<boolean>(false);
+  readonly fullScreenMobile = input<boolean>(false);
   readonly closed = output<void>();
 
   @HostListener('document:keydown.escape')

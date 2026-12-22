@@ -24,6 +24,7 @@ import {
   validateOutputMarks
 } from '../core/pdf-output-marks';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 /**
  * Shared collapsed-by-default "Output options" section under "Advanced"
  * for Merge and Split workspaces (Page numbers, Header text, Watermark).
@@ -31,26 +32,25 @@ import {
 @Component({
   selector: 'app-pdf-output-options',
   standalone: true,
-  imports: [CommonModule, HlmButtonImports, HlmInputImports, TsIconComponent],
+  imports: [CommonModule, HlmButtonImports, HlmInputImports, TsIconComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="advanced-options-wrapper">
       <div class="advanced-toggle-row">
         <button
           type="button"
-          hlmBtn
-          variant="ghost"
+          hlmBtn variant="ghost"
           size="sm"
           [attr.aria-expanded]="isExpanded()"
           (click)="toggleExpanded()"
         >
           <ts-icon name="sliders-horizontal" [size]="14" />
-          <span>Advanced: Output options</span>
+          <span>{{ 'pdf.pdfOutputOptions.advancedOutputOptions' | transloco }}</span>
           <ts-icon [name]="isExpanded() ? 'chevron-up' : 'chevron-down'" [size]="14" />
         </button>
 
         @if (activeSummaryBadges().length > 0) {
-          <div class="output-opt-summary-chips" aria-label="Active output options">
+          <div class="output-opt-summary-chips" [attr.aria-label]="'pdf.pdfOutputOptions.activeOutputOptionsAria' | transloco">
             @for (badge of activeSummaryBadges(); track badge) {
               <span class="seq-syntax-tag">{{ badge }}</span>
             }
@@ -59,7 +59,7 @@ import {
       </div>
 
       @if (isExpanded()) {
-        <section class="output-options-card" aria-label="Output options">
+        <section class="output-options-card" [attr.aria-label]="'pdf.pdfOutputOptions.outputOptionsAria' | transloco">
           <!-- Remove blank pages toggle (Item 4) -->
           <div class="output-opt-section">
             <div class="output-opt-switch-row">
@@ -69,7 +69,7 @@ import {
                   [checked]="removeBlankPages()"
                   (change)="removeBlankPagesChange.emit($any($event.target).checked)"
                 />
-                <span>Remove blank pages</span>
+                <span>{{ 'pdf.pdfOutputOptions.removeBlankPages' | transloco }}</span>
               </label>
 
               @if (removeBlankPages()) {
@@ -93,22 +93,22 @@ import {
                   [checked]="options().pageNumbersEnabled"
                   (change)="patch({ pageNumbersEnabled: $any($event.target).checked })"
                 />
-                <span>Page numbers</span>
+                <span>{{ 'pdf.pdfOutputOptions.pageNumbers' | transloco }}</span>
               </label>
             </div>
 
             @if (options().pageNumbersEnabled) {
               <div class="output-opt-subgrid">
                 <div class="output-opt-field">
-                  <span class="output-opt-sublabel">Position</span>
-                  <div class="output-opt-pills" role="group" aria-label="Page number position">
+                  <span class="output-opt-sublabel">{{ 'pdf.pdfOutputOptions.position' | transloco }}</span>
+                  <div class="output-opt-pills" role="group" [attr.aria-label]="'pdf.pdfOutputOptions.pageNumberPositionAria' | transloco">
                     <button
                       type="button"
                       class="output-opt-pill-btn"
                       [class.is-active]="options().pageNumberPosition === 'bottom-center'"
                       (click)="setNumberPosition('bottom-center')"
                     >
-                      Bottom center
+                      {{ 'pdf.pdfOutputOptions.bottomCenter' | transloco }}
                     </button>
                     <button
                       type="button"
@@ -116,14 +116,14 @@ import {
                       [class.is-active]="options().pageNumberPosition === 'bottom-right'"
                       (click)="setNumberPosition('bottom-right')"
                     >
-                      Bottom right
+                      {{ 'pdf.pdfOutputOptions.bottomRight' | transloco }}
                     </button>
                   </div>
                 </div>
 
                 <div class="output-opt-field">
-                  <span class="output-opt-sublabel">Format</span>
-                  <div class="output-opt-pills" role="group" aria-label="Page number format">
+                  <span class="output-opt-sublabel">{{ 'pdf.pdfOutputOptions.format' | transloco }}</span>
+                  <div class="output-opt-pills" role="group" [attr.aria-label]="'pdf.pdfOutputOptions.pageNumberFormatAria' | transloco">
                     <button
                       type="button"
                       class="output-opt-pill-btn"
@@ -138,7 +138,7 @@ import {
                       [class.is-active]="options().pageNumberFormat === 'page-of-total'"
                       (click)="setNumberFormat('page-of-total')"
                     >
-                      Page &#123;n&#125; of &#123;total&#125;
+                      {{ 'pdf.pdfOutputOptions.page123N125Of123' | transloco }}
                     </button>
                   </div>
                 </div>
@@ -151,19 +151,18 @@ import {
             <div class="output-opt-field">
               <div class="output-opt-label-row">
                 <label class="control-label" [attr.for]="idPrefix() + '-header-text'">
-                  Header text (top center)
+                  {{ 'pdf.pdfOutputOptions.headerTextTopCenter' | transloco }}
                 </label>
                 <span class="output-opt-counter">{{ options().headerText.length }}/{{ headerMaxLen }}</span>
               </div>
               <input
                 [id]="idPrefix() + '-header-text'"
-                hlmInput
-                type="text"
+                hlmInput type="text"
                 [attr.maxlength]="headerMaxLen"
                 [class.is-invalid]="!!validation().headerError"
                 [value]="options().headerText"
                 (input)="patch({ headerText: $any($event.target).value })"
-                placeholder="Optional document header"
+                [placeholder]="'pdf.pdfOutputOptions.optionalDocumentHeaderPlaceholder' | transloco"
               />
               @if (validation().headerError; as hErr) {
                 <p class="field-error-text" role="alert">{{ hErr }}</p>
@@ -176,19 +175,18 @@ import {
             <div class="output-opt-field">
               <div class="output-opt-label-row">
                 <label class="control-label" [attr.for]="idPrefix() + '-watermark-text'">
-                  Watermark
+                  {{ 'pdf.pdfOutputOptions.watermark' | transloco }}
                 </label>
                 <span class="output-opt-counter">{{ options().watermarkText.length }}/{{ watermarkMaxLen }}</span>
               </div>
               <input
                 [id]="idPrefix() + '-watermark-text'"
-                hlmInput
-                type="text"
+                hlmInput type="text"
                 [attr.maxlength]="watermarkMaxLen"
                 [class.is-invalid]="!!validation().watermarkError"
                 [value]="options().watermarkText"
                 (input)="patch({ watermarkText: $any($event.target).value })"
-                placeholder="e.g. CONFIDENTIAL"
+                [placeholder]="'pdf.pdfOutputOptions.eGConfidentialPlaceholder' | transloco"
               />
               @if (validation().watermarkError; as wErr) {
                 <p class="field-error-text" role="alert">{{ wErr }}</p>
@@ -199,7 +197,7 @@ import {
               <div class="output-opt-field">
                 <div class="output-opt-label-row">
                   <label class="output-opt-sublabel" [attr.for]="idPrefix() + '-wm-opacity'">
-                    Opacity
+                    {{ 'pdf.pdfOutputOptions.opacity' | transloco }}
                   </label>
                   <span class="output-opt-counter">{{ options().watermarkOpacityPercent }}%</span>
                 </div>
@@ -216,15 +214,15 @@ import {
               </div>
 
               <div class="output-opt-field">
-                <span class="output-opt-sublabel">Rotation</span>
-                <div class="output-opt-pills" role="group" aria-label="Watermark rotation">
+                <span class="output-opt-sublabel">{{ 'pdf.pdfOutputOptions.rotation' | transloco }}</span>
+                <div class="output-opt-pills" role="group" [attr.aria-label]="'pdf.pdfOutputOptions.watermarkRotationAria' | transloco">
                   <button
                     type="button"
                     class="output-opt-pill-btn"
                     [class.is-active]="options().watermarkRotation === 0"
                     (click)="setWatermarkRotation(0)"
                   >
-                    0&deg;
+                    {{ 'pdf.pdfOutputOptions.k0Deg' | transloco }}
                   </button>
                   <button
                     type="button"
@@ -232,7 +230,7 @@ import {
                     [class.is-active]="options().watermarkRotation === 45"
                     (click)="setWatermarkRotation(45)"
                   >
-                    45&deg;
+                    {{ 'pdf.pdfOutputOptions.k45Deg' | transloco }}
                   </button>
                 </div>
               </div>

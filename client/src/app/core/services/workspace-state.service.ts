@@ -58,17 +58,6 @@ const API_BASE = environment.apiBaseUrl;
 
 export const DEFAULT_WORKSPACE_TOOLS: WorkspaceTool[] = [
   {
-    id: 'airvault',
-    name: 'AirVault',
-    description: 'Real-time, zero-knowledge cross-device clipboard and content sync.',
-    lang: 'TypeScript',
-    langColor: '#00D2B4',
-    status: 'Published',
-    downloads: 15000,
-    stars: 342,
-    lastUpdated: 'Just now'
-  },
-  {
     id: 'datalens',
     name: 'DataLens',
     description: 'Multi-format workspace for formatting, validating, diffing & querying data.',

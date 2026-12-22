@@ -8,7 +8,7 @@
   min-height: 0;
   color: var(--text, #F1F5F9);
   background: transparent;
-  font-family: var(--ts-font-sans, 'Nunito', sans-serif);
+  font-family: var(--ts-font-sans);
 
   /* Motion Tokens */
   --motion-dur-fast: 180ms;

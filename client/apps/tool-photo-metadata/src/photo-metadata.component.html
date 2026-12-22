@@ -6,8 +6,7 @@
   <input
     #workspaceFileInput
     type="file"
-    multiple
-    [attr.accept]="fileAccept"
+    multiple [attr.accept]="fileAccept"
     class="sr-only"
     aria-hidden="true"
     tabindex="-1"
@@ -29,7 +28,7 @@
         type="button"
         class="pm-error-dismiss"
         (click)="state.dismissErrors()"
-        aria-label="Dismiss upload errors"
+        [attr.aria-label]="'photo-metadata.photoMetadata.dismissUploadErrorsAria' | transloco"
       >
         <ts-icon name="x" [size]="15" />
       </button>
@@ -60,11 +59,11 @@
       (drop)="onWorkspaceDrop($event)"
     >
       <!-- LEFT / MAIN COLUMN: Photo Queue + Metadata Review -->
-      <main class="pm-main-stage" aria-label="Photo metadata inspection">
+      <main class="pm-main-stage" [attr.aria-label]="'photo-metadata.photoMetadata.photoMetadataInspectionAria' | transloco">
         <!-- Stage Header Bar (matches Image Compressor) -->
         <div class="pm-stage-header">
           <div class="pm-stage-title-group">
-            <h2 class="pm-stage-title">Photos to Clean</h2>
+            <h2 class="pm-stage-title">{{ 'photo-metadata.photoMetadata.photosToClean' | transloco }}</h2>
             <span class="pm-count-badge">
               {{ state.items().length }} {{ state.items().length === 1 ? 'photo' : 'photos' }}
             </span>
@@ -76,10 +75,10 @@
               class="pm-action-btn"
               (click)="openWorkspaceFilePicker()"
               [disabled]="state.isCleaning() || state.isLoading()"
-              aria-label="Add photos"
+              [attr.aria-label]="'photo-metadata.photoMetadata.addPhotosAria' | transloco"
             >
               <ts-icon name="plus" [size]="14" />
-              <span>Add Photos</span>
+              <span>{{ 'photo-metadata.photoMetadata.addPhotos' | transloco }}</span>
             </button>
 
             <button
@@ -87,17 +86,17 @@
               class="pm-clear-btn"
               (click)="state.clearAll()"
               [disabled]="state.isCleaning()"
-              aria-label="Clear all photos"
+              [attr.aria-label]="'photo-metadata.photoMetadata.clearAllPhotosAria' | transloco"
             >
               <ts-icon name="trash-2" [size]="14" />
-              <span>Clear</span>
+              <span>{{ 'common.actions.clear' | transloco }}</span>
             </button>
           </div>
         </div>
 
         <!-- Multi-Photo Queue Strip -->
         @if (state.items().length > 1) {
-          <div class="pm-file-strip" role="list" aria-label="Uploaded photos">
+          <div class="pm-file-strip" role="list" [attr.aria-label]="'photo-metadata.photoMetadata.uploadedPhotosAria' | transloco">
             @for (item of state.items(); track item.id) {
               <div
                 class="pm-file-chip"
@@ -117,9 +116,9 @@
                     <span class="pm-chip-name" [title]="item.fileName">{{ item.fileName }}</span>
                     <span class="pm-chip-sub">
                       @if (item.parsed.gps) {
-                        <span class="pm-chip-gps">Location</span>
+                        <span class="pm-chip-gps">{{ 'photo-metadata.photoMetadata.location' | transloco }}</span>
                       } @else if (!item.parsed.hasHiddenMetadata) {
-                        <span>No hidden data</span>
+                        <span>{{ 'photo-metadata.photoMetadata.noHiddenData' | transloco }}</span>
                       } @else {
                         <span>{{ item.parsed.formatLabel || (item.parsed.format | uppercase) }}</span>
                       }
@@ -130,8 +129,8 @@
                   type="button"
                   class="pm-chip-remove"
                   (click)="state.removeItem(item.id)"
-                  aria-label="Remove photo"
-                  title="Remove photo"
+                  [attr.aria-label]="'photo-metadata.photoMetadata.removePhotoAria' | transloco"
+                  [attr.title]="'photo-metadata.photoMetadata.removePhotoAria' | transloco"
                 >
                   <ts-icon name="x" [size]="12" />
                 </button>
@@ -144,7 +143,7 @@
         @if (state.isLoading()) {
           <div class="pm-inline-loading" role="status" aria-live="polite">
             <span class="pm-inline-spinner" aria-hidden="true"></span>
-            <span>Reading photo metadata…</span>
+            <span>{{ 'photo-metadata.photoMetadata.readingPhotoMetadata' | transloco }}</span>
           </div>
         }
 
@@ -158,7 +157,7 @@
       </main>
 
       <!-- RIGHT SIDEBAR: Removal Options -->
-      <aside class="pm-sidebar" aria-label="Metadata removal options">
+      <aside class="pm-sidebar" [attr.aria-label]="'photo-metadata.photoMetadata.metadataRemovalOptionsAria' | transloco">
         <app-removal-panel
           [items]="state.items()"
           [selectedItem]="state.selectedItem()"
@@ -178,14 +177,14 @@
     </div>
 
     <!-- Mobile Sticky Bottom Action Bar (< 1024px) -->
-    <div class="pm-mobile-bar" role="toolbar" aria-label="Metadata actions">
+    <div class="pm-mobile-bar" role="toolbar" [attr.aria-label]="'photo-metadata.photoMetadata.metadataActionsAria' | transloco">
       <button
         type="button"
         class="pm-mobile-options-btn"
         (click)="isMobileSheetOpen.set(true)"
       >
         <ts-icon name="sliders" [size]="15" />
-        <span>Options</span>
+        <span>{{ 'photo-metadata.photoMetadata.options' | transloco }}</span>
       </button>
 
       <button
@@ -202,14 +201,14 @@
     <!-- Mobile Removal Options Sheet (< 1024px) -->
     @if (isMobileSheetOpen()) {
       <div class="pm-sheet-backdrop" (click)="isMobileSheetOpen.set(false)" aria-hidden="true"></div>
-      <div class="pm-mobile-sheet" role="dialog" aria-modal="true" aria-label="Metadata removal options">
+      <div class="pm-mobile-sheet" role="dialog" aria-modal="true" [attr.aria-label]="'photo-metadata.photoMetadata.metadataRemovalOptionsAria' | transloco">
         <div class="pm-sheet-header">
-          <h3>Remove Metadata</h3>
+          <h3>{{ 'photo-metadata.photoMetadata.removeMetadata' | transloco }}</h3>
           <button
             type="button"
             class="pm-sheet-close"
             (click)="isMobileSheetOpen.set(false)"
-            aria-label="Close options"
+            [attr.aria-label]="'photo-metadata.photoMetadata.closeOptionsAria' | transloco"
           >
             <ts-icon name="x" [size]="18" />
           </button>

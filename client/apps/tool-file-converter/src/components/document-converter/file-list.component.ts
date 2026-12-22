@@ -1,19 +1,21 @@
 // apps/tool-file-converter/src/components/document-converter/file-list.component.ts
 import { Component, ChangeDetectionStrategy, input, output, computed, signal, ElementRef, ViewChild, HostListener, inject, NgZone, ChangeDetectorRef, AfterViewInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { TsIconComponent } from '@acklet/tool-shell';
+import { TsIconComponent, CloudDropboxService, CloudGoogleDriveService, CloudClipboardService } from '@acklet/tool-shell';
+import { ToolMappedIconComponent } from '@acklet/icons';
 import { FileJobItem } from '../../converter.models';
 import { DOCUMENT_CONVERTER_CONFIG } from '../../converter.config';
 import { SOURCE_ICONS } from '../../config/source-icons.config';
 import { FileCardComponent } from './file-card.component';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-file-list',
   standalone: true,
-  imports: [CommonModule, TsIconComponent, FileCardComponent],
+  imports: [CommonModule, TsIconComponent, ToolMappedIconComponent, FileCardComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <section class="workspace-stage" aria-label="Selected files to convert">
+    <section class="workspace-stage" [attr.aria-label]="'file-converter.fileList.selectedFilesToConvertAria' | transloco">
       <!-- Stage Header Bar (Matches Image Compressor Reference with Frosted Sticky Support) -->
       @if (files().length > 0 && !isOutputScreen()) {
         <div class="stage-header-bar" [class.is-scrolled]="isHeaderScrolled()">
@@ -35,13 +37,13 @@ import { FileCardComponent } from './file-card.component';
                   class="add-files-label-btn"
                   (click)="openPicker()"
                   [disabled]="files().length >= maxFiles || isConverting()"
-                  title="Add files from this device"
-                  aria-label="Add files"
+                  [attr.title]="'file-converter.fileList.addFilesFromThisDeviceTitle' | transloco"
+                  [attr.aria-label]="'file-converter.fileList.addFilesAria' | transloco"
                 >
                   <ts-icon name="plus" [size]="14" />
                   <span class="btn-text">
-                    <span class="text-desktop">Add Files</span>
-                    <span class="text-mobile">Add</span>
+                    <span class="text-desktop">{{ 'file-converter.fileList.addFiles' | transloco }}</span>
+                    <span class="text-mobile">{{ 'file-converter.fileList.add' | transloco }}</span>
                   </span>
                 </button>
                 <button
@@ -52,8 +54,8 @@ import { FileCardComponent } from './file-card.component';
                   aria-haspopup="menu"
                   [attr.aria-expanded]="isAddMenuOpen()"
                   aria-controls="workspace-add-source-menu"
-                  aria-label="Choose file source"
-                  title="Choose file source"
+                  [attr.aria-label]="'file-converter.fileList.chooseFileSourceAria' | transloco"
+                  [attr.title]="'file-converter.fileList.chooseFileSourceAria' | transloco"
                 >
                   <ts-icon name="chevron-down" [size]="14" class="add-files-chevron" [class.is-rotated]="isAddMenuOpen()" />
                 </button>
@@ -65,7 +67,7 @@ import { FileCardComponent } from './file-card.component';
                   class="source-vertical-menu working-source-menu"
                   [class.is-closing]="isAddMenuClosing()"
                   role="menu"
-                  aria-label="Add file sources"
+                  [attr.aria-label]="'file-converter.fileList.addFileSourcesAria' | transloco"
                   (click)="$event.stopPropagation()"
                 >
                   @for (src of sourceOptions; track src.id; let idx = $index) {
@@ -74,22 +76,28 @@ import { FileCardComponent } from './file-card.component';
                         type="button"
                         class="menu-item-btn"
                         role="menuitem"
-                        [attr.aria-label]="src.ariaLabel"
-                        [title]="src.isConfigured ? src.tooltip : 'Coming soon'"
+                        [attr.aria-label]="getSourceAriaLabel(src) | transloco"
+                        [title]="src.isConfigured ? (getSourceTooltip(src) | transloco) : ('shell.dropzone.comingSoon' | transloco)"
                         [class.is-unconfigured]="!src.isConfigured"
                         [disabled]="!src.isConfigured"
+                        (pointerenter)="hoveredSourceId.set(src.id)"
+                        (pointerleave)="hoveredSourceId.set(null)"
+                        (focusin)="hoveredSourceId.set(src.id)"
+                        (focusout)="hoveredSourceId.set(null)"
                         (click)="onSourceClick(src, $event)"
                       >
                         <span class="item-icon-circle">
                           @if (src.logo) {
                             <img [src]="src.logo" [alt]="src.label + ' logo'" class="item-brand-logo" />
+                          } @else if (src.id === 'clipboard') {
+                            <app-tool-mapped-icon toolId="clipboard" [size]="16" [active]="hoveredSourceId() === src.id" />
                           } @else {
                             <ts-icon [name]="src.icon" [size]="16" />
                           }
                         </span>
-                        <span class="item-label">{{ src.label }}</span>
+                        <span class="item-label">{{ getSourceLabel(src) | transloco }}</span>
                         @if (!src.isConfigured) {
-                          <span class="item-badge-coming-soon">Coming soon</span>
+                          <span class="item-badge-coming-soon">{{ 'file-converter.converter.comingSoon' | transloco }}</span>
                         }
                       </button>
                     </div>
@@ -104,11 +112,11 @@ import { FileCardComponent } from './file-card.component';
               class="clear-all-header-btn"
               (click)="clear.emit()"
               [disabled]="isConverting()"
-              title="Remove all files"
-              aria-label="Clear all files"
+              [attr.title]="'file-converter.fileList.removeAllFilesTitle' | transloco"
+              [attr.aria-label]="'file-converter.fileList.clearAllFilesAria' | transloco"
             >
               <ts-icon name="trash-2" [size]="13" />
-              <span class="btn-text">Clear</span>
+              <span class="btn-text">{{ 'common.actions.clear' | transloco }}</span>
             </button>
           </div>
         </div>
@@ -145,13 +153,13 @@ import { FileCardComponent } from './file-card.component';
             (click)="openPicker()"
             (keydown.enter)="openPicker()"
             (keydown.space)="openPicker(); $event.preventDefault()"
-            title="Add more files"
-            aria-label="Add more files"
+            [attr.title]="'file-converter.fileList.addMoreFilesTitle' | transloco"
+            [attr.aria-label]="'file-converter.fileList.addMoreFilesTitle' | transloco"
           >
             <div class="add-circle-icon">
               <ts-icon name="plus" [size]="24" />
             </div>
-            <span class="add-tile-text">Add More</span>
+            <span class="add-tile-text">{{ 'file-converter.fileList.addMore' | transloco }}</span>
           </button>
         }
       </div>
@@ -733,6 +741,9 @@ import { FileCardComponent } from './file-card.component';
 export class FileListComponent implements AfterViewInit, OnDestroy {
   private readonly ngZone = inject(NgZone);
   private readonly cdr = inject(ChangeDetectorRef);
+  private readonly cloudDropbox = inject(CloudDropboxService, { optional: true });
+  private readonly cloudGoogleDrive = inject(CloudGoogleDriveService, { optional: true });
+  private readonly cloudClipboard = inject(CloudClipboardService, { optional: true });
 
   readonly files = input.required<FileJobItem[]>();
   readonly isConverting = input<boolean>(false);
@@ -760,6 +771,7 @@ export class FileListComponent implements AfterViewInit, OnDestroy {
 
   readonly isAddMenuOpen = signal<boolean>(false);
   readonly isHeaderScrolled = signal<boolean>(false);
+  readonly hoveredSourceId = signal<string | null>(null);
   private scrollCleanups: (() => void)[] = [];
 
   ngAfterViewInit(): void {
@@ -796,42 +808,70 @@ export class FileListComponent implements AfterViewInit, OnDestroy {
     this.scrollCleanups = [];
   }
 
-  readonly sourceOptions = [
-    {
-      id: 'device',
-      label: 'This device',
-      ariaLabel: 'Upload from this device',
-      tooltip: 'Choose files from this device',
-      icon: 'monitor-smartphone',
-      isConfigured: true
-    },
-    {
-      id: 'drive',
-      label: 'Google Drive',
-      ariaLabel: 'Add from Google Drive',
-      tooltip: 'Coming soon',
-      logo: SOURCE_ICONS.googleDrive,
-      icon: 'hard-drive',
-      isConfigured: false
-    },
-    {
-      id: 'dropbox',
-      label: 'Dropbox',
-      ariaLabel: 'Add from Dropbox',
-      tooltip: 'Coming soon',
-      logo: SOURCE_ICONS.dropbox,
-      icon: 'folder-up',
-      isConfigured: false
-    },
-    {
-      id: 'clipboard',
-      label: 'Clipboard',
-      ariaLabel: 'Paste from clipboard',
-      tooltip: 'Coming soon',
-      icon: 'clipboard-paste',
-      isConfigured: false
-    }
-  ];
+  get sourceOptions() {
+    const driveReady = Boolean(this.cloudGoogleDrive?.isPickerConfigured());
+    const dbxReady = Boolean(this.cloudDropbox?.isConfigured());
+    return [
+      {
+        id: 'device',
+        label: 'This device',
+        ariaLabel: 'Upload from this device',
+        tooltip: 'Choose files from this device',
+        icon: 'monitor-smartphone',
+        isConfigured: true
+      },
+      {
+        id: 'drive',
+        label: 'Google Drive',
+        ariaLabel: 'Add from Google Drive',
+        tooltip: driveReady ? 'Import files from Google Drive' : 'Google Drive setup required',
+        logo: SOURCE_ICONS.googleDrive,
+        icon: 'google-drive',
+        isConfigured: driveReady
+      },
+      {
+        id: 'dropbox',
+        label: 'Dropbox',
+        ariaLabel: 'Add from Dropbox',
+        tooltip: dbxReady ? 'Import files from Dropbox' : 'Dropbox setup required',
+        logo: SOURCE_ICONS.dropbox,
+        icon: 'dropbox',
+        isConfigured: dbxReady
+      },
+      {
+        id: 'clipboard',
+        label: 'Clipboard',
+        ariaLabel: 'Import from clipboard',
+        tooltip: 'Import from Acklet Clipboard or device clipboard',
+        icon: 'clipboard-paste',
+        isConfigured: true
+      }
+    ];
+  }
+
+  getSourceLabel(src: { id: string; label: string }): string {
+    if (src.id === 'device') return 'common.sources.thisDevice';
+    if (src.id === 'drive') return 'common.sources.googleDrive';
+    if (src.id === 'dropbox') return 'common.sources.dropbox';
+    if (src.id === 'clipboard') return 'common.sources.clipboard';
+    return src.label;
+  }
+
+  getSourceAriaLabel(src: { id: string; ariaLabel: string }): string {
+    if (src.id === 'device') return 'common.sources.thisDeviceUploadAria';
+    if (src.id === 'drive') return 'common.sources.googleDriveAddAria';
+    if (src.id === 'dropbox') return 'common.sources.dropboxAddAria';
+    if (src.id === 'clipboard') return 'common.sources.clipboardPasteAria';
+    return src.ariaLabel;
+  }
+
+  getSourceTooltip(src: { id: string; tooltip: string }): string {
+    if (src.id === 'device') return 'common.sources.thisDeviceTooltip';
+    if (src.id === 'drive') return 'common.sources.googleDriveTooltip';
+    if (src.id === 'dropbox') return 'common.sources.dropboxTooltip';
+    if (src.id === 'clipboard') return 'common.sources.clipboardPasteTooltip';
+    return src.tooltip;
+  }
 
   readonly availableSlots = computed<number>(() => {
     return Math.max(0, this.maxFiles - this.files().length);
@@ -895,10 +935,34 @@ export class FileListComponent implements AfterViewInit, OnDestroy {
     }, this.isReducedMotion() ? 80 : 240);
   }
 
-  onSourceClick(src: any, event: Event): void {
+  async onSourceClick(src: any, event: Event): Promise<void> {
     event.stopPropagation();
     if (!src.isConfigured) return;
     this.closeAddMenu(true);
+    if (src.id === 'clipboard' && this.cloudClipboard) {
+      const imported = await this.cloudClipboard.openImportPicker({
+        title: 'Import files from Clipboard',
+        multiple: true
+      });
+      if (imported.length > 0) this.addFiles.emit(imported);
+      return;
+    }
+    if (src.id === 'drive' && this.cloudGoogleDrive) {
+      const imported = await this.cloudGoogleDrive.openImportPicker({
+        title: 'Import files from Google Drive',
+        multiple: true
+      });
+      if (imported.length > 0) this.addFiles.emit(imported);
+      return;
+    }
+    if (src.id === 'dropbox' && this.cloudDropbox) {
+      const imported = await this.cloudDropbox.openImportPicker({
+        title: 'Import files from Dropbox',
+        multiple: true
+      });
+      if (imported.length > 0) this.addFiles.emit(imported);
+      return;
+    }
     this.openPicker();
   }
 

@@ -2,7 +2,7 @@
 // Unified Tool Design System Tokens for Acklet Platform
 // Canonical reference for Image Compressor, Image Converter, and File Converter.
 
-$font-family-ui: 'Scoutie Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+$font-family-ui: var(--ts-font-sans, 'Scoutie Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif);
 $font-family-mono: 'Geist Mono Variable', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
 // Type scale
@@ -62,7 +62,7 @@ $content-padding-desktop: 24px;
 $content-padding-mobile: 16px;
 
 :root {
-  --tool-font-family: #{$font-family-ui};
+  --tool-font-family: var(--ts-font-sans, #{$font-family-ui});
   --tool-font-mono: #{$font-family-mono};
 
   /* Type Scale */

@@ -3,24 +3,28 @@ import { Component, input, output, signal, computed, HostListener, AfterViewInit
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ToolRegistryItem } from '@acklet/tool-registry';
-import { getToolUrl, getToolsHubUrl, getPortalUrl } from '@acklet/shared';
+import { getToolUrl, getToolsHubUrl, getPortalUrl, matchOperationSearch } from '@acklet/shared';
 import { ToolThemeService } from '../../services/tool-theme.service';
 import { ToolSidebarService } from '../../services/tool-sidebar.service';
+import { ToolI18nService } from '../../services/tool-i18n.service';
 import { TsIconComponent } from '../icon/ts-icon.component';
+import { resolveToolIconEntry, ToolMappedIconComponent } from '@acklet/icons';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 export interface CommandAction {
   id: string;
   title: string;
   subtitle: string;
   icon: string;
-  category: 'Actions' | 'Navigation';
+  toolId?: string;
+  category: 'Operations' | 'Actions' | 'Navigation' | string;
   perform: () => void;
 }
 
 @Component({
   selector: 'ts-command-palette',
   standalone: true,
-  imports: [CommonModule, FormsModule, TsIconComponent],
+  imports: [CommonModule, FormsModule, TsIconComponent, ToolMappedIconComponent, TranslocoPipe],
   template: `
     @if (isOpen()) {
       <div 
@@ -28,7 +32,7 @@ export interface CommandAction {
         (click)="close.emit()" 
         role="dialog" 
         aria-modal="true" 
-        aria-label="Command Palette"
+        [attr.aria-label]="i18n.t('shell.commandPalette.ariaLabel')"
       >
         <div class="ts-cmd-panel" (click)="$event.stopPropagation()">
           <div class="ts-cmd-input-row">
@@ -37,10 +41,10 @@ export interface CommandAction {
               #searchInput
               type="text"
               class="ts-cmd-input"
-              placeholder="Search tools, utilities and actions..."
+              [placeholder]="i18n.t('shell.commandPalette.placeholder')"
               [(ngModel)]="searchQuery"
               (keydown)="onKeydown($event)"
-              aria-label="Search tools and actions"
+              [attr.aria-label]="i18n.t('shell.commandPalette.searchAria')"
             />
             <kbd class="ts-esc-pill">ESC</kbd>
           </div>
@@ -48,7 +52,7 @@ export interface CommandAction {
           <div class="ts-cmd-results-list" role="listbox">
             @if (filteredItems().length === 0) {
               <div class="ts-cmd-empty">
-                <span>No tools or actions found for "{{ searchQuery }}"</span>
+                <span>{{ i18n.t('shell.commandPalette.emptyResults', { query: searchQuery }) }}</span>
               </div>
             } @else {
               @for (item of filteredItems(); track item.id; let idx = $index) {
@@ -61,7 +65,11 @@ export interface CommandAction {
                   (click)="executeItem(item)"
                 >
                   <div class="ts-cmd-item-icon">
-                    <ts-icon [name]="item.icon" [size]="16" />
+                    @if (hasMappedIcon(item.toolId)) {
+                      <app-tool-mapped-icon [toolId]="item.toolId!" [size]="16" [active]="idx === selectedIndex()" />
+                    } @else {
+                      <ts-icon [name]="item.icon" [size]="16" />
+                    }
                   </div>
                   <div class="ts-cmd-item-info">
                     <span class="ts-cmd-item-title">{{ item.title }}</span>
@@ -75,11 +83,11 @@ export interface CommandAction {
 
           <div class="ts-cmd-footer">
             <div class="ts-cmd-shortcuts">
-              <span><kbd>↑</kbd><kbd>↓</kbd> Navigate</span>
-              <span><kbd>↵</kbd> Select</span>
-              <span><kbd>ESC</kbd> Close</span>
+              <span><kbd>↑</kbd><kbd>↓</kbd> {{ i18n.t('shell.commandPalette.shortcutNavigate') }}</span>
+              <span><kbd>↵</kbd> {{ i18n.t('shell.commandPalette.shortcutSelect') }}</span>
+              <span><kbd>ESC</kbd> {{ i18n.t('shell.drawer.shortcutClose') }}</span>
             </div>
-            <span class="ts-cmd-results-count">{{ filteredItems().length }} results</span>
+            <span class="ts-cmd-results-count">{{ i18n.plural(filteredItems().length, 'shell.commandPalette.resultsCount') }}</span>
           </div>
         </div>
       </div>
@@ -241,46 +249,50 @@ export class TsCommandPaletteComponent implements AfterViewInit {
 
   private readonly themeService = inject(ToolThemeService);
   private readonly sidebarService = inject(ToolSidebarService);
+  readonly i18n = inject(ToolI18nService);
 
   searchQuery = '';
   readonly selectedIndex = signal<number>(0);
 
   @ViewChild('searchInput') searchInput?: ElementRef<HTMLInputElement>;
 
-  readonly actions: CommandAction[] = [
-    {
-      id: 'action-theme-toggle',
-      title: 'Toggle Theme',
-      subtitle: 'Switch between light and dark mode',
-      icon: 'sun',
-      category: 'Actions',
-      perform: () => this.themeService.toggleTheme()
-    },
-    {
-      id: 'action-sidebar-toggle',
-      title: 'Toggle Sidebar',
-      subtitle: 'Expand or collapse the tool directory sidebar',
-      icon: 'panel-right-open',
-      category: 'Actions',
-      perform: () => this.sidebarService.toggleCollapse()
-    },
-    {
-      id: 'nav-tools-home',
-      title: 'Go to Tools Hub',
-      subtitle: 'Browse all available utilities and plugins',
-      icon: 'search',
-      category: 'Navigation',
-      perform: () => { window.location.href = getToolsHubUrl(); }
-    },
-    {
-      id: 'nav-portal-home',
-      title: 'Back to Acklet Portal',
-      subtitle: 'Open the main Acklet portal in a new tab',
-      icon: 'external-link',
-      category: 'Navigation',
-      perform: () => { window.open(getPortalUrl(), '_blank', 'noopener,noreferrer'); }
-    }
-  ];
+  readonly actions = computed<CommandAction[]>(() => {
+    this.i18n.locale();
+    return [
+      {
+        id: 'action-theme-toggle',
+        title: this.i18n.t('shell.commandPalette.actionThemeTitle'),
+        subtitle: this.i18n.t('shell.commandPalette.actionThemeDesc'),
+        icon: 'sun',
+        category: this.i18n.resolveCategory('Actions'),
+        perform: () => this.themeService.toggleTheme()
+      },
+      {
+        id: 'action-sidebar-toggle',
+        title: this.i18n.t('shell.commandPalette.actionSidebarTitle'),
+        subtitle: this.i18n.t('shell.commandPalette.actionSidebarDesc'),
+        icon: 'panel-right-open',
+        category: this.i18n.resolveCategory('Actions'),
+        perform: () => this.sidebarService.toggleCollapse()
+      },
+      {
+        id: 'nav-tools-home',
+        title: this.i18n.t('shell.commandPalette.navHubTitle'),
+        subtitle: this.i18n.t('shell.commandPalette.navHubDesc'),
+        icon: 'search',
+        category: this.i18n.resolveCategory('Navigation'),
+        perform: () => { window.location.href = getToolsHubUrl(); }
+      },
+      {
+        id: 'nav-portal-home',
+        title: this.i18n.t('shell.commandPalette.navPortalTitle'),
+        subtitle: this.i18n.t('shell.commandPalette.navPortalDesc'),
+        icon: 'external-link',
+        category: this.i18n.resolveCategory('Navigation'),
+        perform: () => { window.open(getPortalUrl(), '_blank', 'noopener,noreferrer'); }
+      }
+    ];
+  });
 
   readonly liveTools = computed(() => this.tools().filter(t => t.status === 'live' || t.status === 'beta'));
 
@@ -288,21 +300,43 @@ export class TsCommandPaletteComponent implements AfterViewInit {
     const q = this.searchQuery.toLowerCase().trim();
     const toolItems = this.liveTools().map(tool => ({
       id: `tool-${tool.slug}`,
-      title: tool.name,
-      subtitle: tool.shortDescription,
+      title: this.i18n.resolveToolName(tool),
+      subtitle: this.i18n.resolveToolText(tool.slug, 'shortDescription', tool.shortDescription || ''),
       icon: tool.icon || 'file',
-      category: tool.category,
+      toolId: tool.slug,
+      category: this.i18n.resolveCategory(tool.category),
       perform: () => { window.location.href = getToolUrl(tool.slug); }
     }));
 
-    const all = [...toolItems, ...this.actions];
+    const all = [...toolItems, ...this.actions()];
     if (!q) return all;
 
-    return all.filter(item =>
+    const opDecision = matchOperationSearch(this.searchQuery, { maxDisambiguate: 5 });
+    const opItems = opDecision.matches.map(m => ({
+      id: `op-${m.operation.id}`,
+      title: m.operation.h1,
+      subtitle: `${m.operation.title} (${m.operation.toolSlug}/${m.operation.operationSlug})`,
+      icon: 'arrow-right',
+      toolId: m.operation.toolSlug,
+      category: this.i18n.resolveCategory('Operations'),
+      perform: () => { window.location.href = m.url; }
+    }));
+
+    const matchingBase = all.filter(item =>
       item.title.toLowerCase().includes(q) ||
       item.subtitle.toLowerCase().includes(q) ||
       item.category.toLowerCase().includes(q)
     );
+
+    if (opDecision.outcome === 'operation') {
+      return [...opItems, ...matchingBase];
+    }
+    if (opDecision.outcome === 'tool') {
+      const exactToolId = `tool-${opDecision.tool.slug}`;
+      const prioritized = matchingBase.sort((a, b) => (a.id === exactToolId ? -1 : b.id === exactToolId ? 1 : 0));
+      return [...prioritized, ...opItems];
+    }
+    return [...opItems, ...matchingBase];
   });
 
   ngAfterViewInit(): void {
@@ -335,6 +369,10 @@ export class TsCommandPaletteComponent implements AfterViewInit {
         this.executeItem(selected);
       }
     }
+  }
+
+  hasMappedIcon(toolId?: string): boolean {
+    return !!(toolId && resolveToolIconEntry(toolId));
   }
 
   executeItem(item: { perform: () => void }): void {

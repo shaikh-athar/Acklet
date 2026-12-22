@@ -8,7 +8,7 @@ export const WATERMARK_REMOVER_SCREEN_ROUTES: Routes = [
       import('./pages/wm-remover-landing.component').then(
         (m) => m.WmRemoverLandingComponent
       ),
-    title: 'Watermark Remover — Acklet',
+    title: 'watermark-remover.wmRemover.watermarkRemoverAcklet',
   },
   {
     path: 'upload',
@@ -16,7 +16,7 @@ export const WATERMARK_REMOVER_SCREEN_ROUTES: Routes = [
       import('./pages/wm-remover-input.component').then(
         (m) => m.WmRemoverInputComponent
       ),
-    title: 'Watermark Remover — Mask & Clean | Acklet',
+    title: 'watermark-remover.routes.watermarkRemoverUploadAcklet',
   },
   {
     path: 'result',
@@ -24,7 +24,7 @@ export const WATERMARK_REMOVER_SCREEN_ROUTES: Routes = [
       import('./pages/wm-remover-output.component').then(
         (m) => m.WmRemoverOutputComponent
       ),
-    title: 'Watermark Remover — Result | Acklet',
+    title: 'watermark-remover.routes.watermarkRemoverOutputAcklet',
   },
 ];
 

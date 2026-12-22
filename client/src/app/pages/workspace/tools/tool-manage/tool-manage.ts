@@ -5,24 +5,26 @@ import { IconComponent } from '../../../../shared/components/icon/icon';
 import { ToolsService } from '../../../../core/services/tools.service';
 import { Tool } from '../../../../core/models/tool.model';
 import { FormsModule } from '@angular/forms';
+import { getToolUrl } from '@acklet/shared';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-tool-manage',
   standalone: true,
-  imports: [CommonModule, RouterLink, IconComponent, FormsModule],
+  imports: [CommonModule, RouterLink, IconComponent, FormsModule, TranslocoPipe],
   template: `
     <div class="tm-wrapper">
       @if (loading()) {
         <div class="tm-loading-state">
           <div class="tm-spinner"></div>
-          <p>Loading developer workspace...</p>
+          <p>{{ 'portal.toolManage.loadingDeveloperWorkspace' | transloco }}</p>
         </div>
       } @else if (!tool()) {
         <div class="tm-error-state">
           <app-icon name="alert-triangle" class="tm-error-icon" />
-          <h2>Tool Workspace Not Found</h2>
-          <p>We couldn't locate the specified developer tool profile. Make sure the ID or slug is correct.</p>
-          <a routerLink="/workspace" class="tm-btn tm-btn-primary">Return to Workspace</a>
+          <h2>{{ 'portal.toolManage.toolWorkspaceNotFound' | transloco }}</h2>
+          <p>{{ 'portal.toolManage.weCouldnTLocateTheSpecified' | transloco }}</p>
+          <a routerLink="/workspace" class="tm-btn tm-btn-primary">{{ 'portal.toolManage.returnToWorkspace' | transloco }}</a>
         </div>
       } @else {
         <!-- Tool Header -->
@@ -52,24 +54,24 @@ import { FormsModule } from '@angular/forms';
             <button class="tm-btn tm-btn-secondary" (click)="triggerResync()" [disabled]="syncStatus() === 'BUILDING'">
               @if (syncStatus() === 'BUILDING') {
                 <span class="tm-spinner sm"></span>
-                <span>Building...</span>
+                <span>{{ 'portal.toolManage.building' | transloco }}</span>
               } @else {
-                <span>Trigger Re-sync</span>
+                <span>{{ 'portal.toolManage.triggerReSync' | transloco }}</span>
               }
             </button>
-            <a [href]="'https://' + tool()?.subdomain" target="_blank" class="tm-btn tm-btn-primary">
-              Visit Live Tool ↗
+            <a [href]="getLiveToolUrl()" target="_blank" class="tm-btn tm-btn-primary">
+              {{ 'portal.toolManage.visitLiveTool' | transloco }}
             </a>
           </div>
         </div>
      
         <!-- Navigation Tabs (Vercel Style) -->
         <div class="tm-tabs">
-          <button (click)="activeTab.set('overview')" [class.active-tab]="activeTab() === 'overview'" class="tab-btn">Overview</button>
-          <button (click)="activeTab.set('sandbox')" [class.active-tab]="activeTab() === 'sandbox'" class="tab-btn">Sandbox Execution</button>
-          <button (click)="activeTab.set('docs')" [class.active-tab]="activeTab() === 'docs'" class="tab-btn">Documentation</button>
-          <button (click)="activeTab.set('versions')" [class.active-tab]="activeTab() === 'versions'" class="tab-btn">Versions</button>
-          <button (click)="activeTab.set('settings')" [class.active-tab]="activeTab() === 'settings'" class="tab-btn">Settings</button>
+          <button (click)="activeTab.set('overview')" [class.active-tab]="activeTab() === 'overview'" class="tab-btn">{{ 'portal.toolDetail.overview' | transloco }}</button>
+          <button (click)="activeTab.set('sandbox')" [class.active-tab]="activeTab() === 'sandbox'" class="tab-btn">{{ 'portal.toolManage.sandboxExecution' | transloco }}</button>
+          <button (click)="activeTab.set('docs')" [class.active-tab]="activeTab() === 'docs'" class="tab-btn">{{ 'portal.toolDetail.documentation' | transloco }}</button>
+          <button (click)="activeTab.set('versions')" [class.active-tab]="activeTab() === 'versions'" class="tab-btn">{{ 'portal.toolManage.versions' | transloco }}</button>
+          <button (click)="activeTab.set('settings')" [class.active-tab]="activeTab() === 'settings'" class="tab-btn">{{ 'portal.toolManage.settings' | transloco }}</button>
         </div>
      
         <!-- Tab Contents -->
@@ -79,41 +81,41 @@ import { FormsModule } from '@angular/forms';
           <div *ngSwitchCase="'overview'" class="tm-tab-pane">
             <div class="tm-metrics-grid">
               <div class="tm-metric-card">
-                <div class="tm-metric-label">Execution Count</div>
+                <div class="tm-metric-label">{{ 'portal.toolManage.executionCount' | transloco }}</div>
                 <div class="tm-metric-value">{{ tool()?.usageCount }}</div>
               </div>
               <div class="tm-metric-card">
-                <div class="tm-metric-label">Subdomain Domain</div>
-                <div class="tm-metric-value font-mono text-indigo">{{ tool()?.subdomain }}</div>
+                <div class="tm-metric-label">{{ 'portal.toolManage.toolUrl' | transloco }}</div>
+                <div class="tm-metric-value font-mono text-indigo">{{ getLiveToolUrl() }}</div>
               </div>
               <div class="tm-metric-card">
-                <div class="tm-metric-label">Runtime Engine</div>
+                <div class="tm-metric-label">{{ 'portal.toolManage.runtimeEngine' | transloco }}</div>
                 <div class="tm-metric-value cyan">{{ tool()?.runtime }}</div>
               </div>
               <div class="tm-metric-card">
-                <div class="tm-metric-label">Sandbox Status</div>
-                <div class="tm-metric-value emerald">HEALTHY</div>
+                <div class="tm-metric-label">{{ 'portal.toolManage.sandboxStatus' | transloco }}</div>
+                <div class="tm-metric-value emerald">{{ 'portal.toolManage.healthy' | transloco }}</div>
               </div>
             </div>
      
             <div class="tm-details-card">
-              <h3 class="tm-card-title">Orchestration & Deploy Specs</h3>
+              <h3 class="tm-card-title">{{ 'portal.toolManage.orchestrationDeploySpecs' | transloco }}</h3>
               <div class="tm-meta-grid">
                 <div class="tm-meta-item">
-                  <span class="tm-meta-label">Build Command:</span>
+                  <span class="tm-meta-label">{{ 'portal.toolManage.buildCommand' | transloco }}</span>
                   <span class="tm-meta-val font-mono">{{ tool()?.buildCommand || 'N/A' }}</span>
                 </div>
                 <div class="tm-meta-item">
-                  <span class="tm-meta-label">Start Command:</span>
+                  <span class="tm-meta-label">{{ 'portal.toolManage.startCommand' | transloco }}</span>
                   <span class="tm-meta-val font-mono">{{ tool()?.startCommand || 'N/A' }}</span>
                 </div>
                 <div class="tm-meta-item">
-                  <span class="tm-meta-label">Sandbox Port:</span>
+                  <span class="tm-meta-label">{{ 'portal.toolManage.sandboxPort' | transloco }}</span>
                   <span class="tm-meta-val font-mono">{{ tool()?.port || 'N/A' }}</span>
                 </div>
                 <div class="tm-meta-item">
-                  <span class="tm-meta-label">Git Sync Status:</span>
-                  <span class="tm-meta-val text-emerald">Connected</span>
+                  <span class="tm-meta-label">{{ 'portal.toolManage.gitSyncStatus' | transloco }}</span>
+                  <span class="tm-meta-val text-emerald">{{ 'portal.toolManage.connected' | transloco }}</span>
                 </div>
               </div>
             </div>
@@ -124,24 +126,24 @@ import { FormsModule } from '@angular/forms';
             <div class="sandbox-grid">
               <!-- Left: Form inputs -->
               <div class="tm-details-card sandbox-input">
-                <h3 class="tm-card-title">Sandbox Inputs</h3>
-                <p class="tm-card-desc">Provide parameter fields below to trigger execution simulation in the sandbox container.</p>
+                <h3 class="tm-card-title">{{ 'portal.toolManage.sandboxInputs' | transloco }}</h3>
+                <p class="tm-card-desc">{{ 'portal.toolManage.provideParameterFieldsBelowToTrigger' | transloco }}</p>
                 
                 <div class="form-group">
-                  <label class="form-label">Input Text / Payload</label>
-                  <textarea class="form-textarea" [(ngModel)]="sandboxInputText" placeholder="Enter file payload, JSON configs, or raw string data..."></textarea>
+                  <label class="form-label">{{ 'portal.toolManage.inputTextPayload' | transloco }}</label>
+                  <textarea class="form-textarea" [(ngModel)]="sandboxInputText" [placeholder]="'portal.toolManage.enterFilePayloadJsonConfigsOr' | transloco"></textarea>
                 </div>
 
                 <div class="form-row">
                   <div class="form-group">
-                    <label class="form-label">Payload Size</label>
-                    <input type="text" class="form-input" [(ngModel)]="sandboxPayloadSize" placeholder="e.g. 4.2 MB" />
+                    <label class="form-label">{{ 'portal.toolManage.payloadSize' | transloco }}</label>
+                    <input type="text" class="form-input" [(ngModel)]="sandboxPayloadSize" [placeholder]="'portal.toolManage.eG42MbPlaceholder' | transloco" />
                   </div>
                   <div class="form-group">
-                    <label class="form-label">Mock Execution Mode</label>
+                    <label class="form-label">{{ 'portal.toolManage.mockExecutionMode' | transloco }}</label>
                     <select class="form-select" [(ngModel)]="sandboxExecMode">
-                      <option value="standard">Standard Run</option>
-                      <option value="verbose">Verbose Logs</option>
+                      <option value="standard">{{ 'portal.toolManage.standardRun' | transloco }}</option>
+                      <option value="verbose">{{ 'portal.toolManage.verboseLogs' | transloco }}</option>
                     </select>
                   </div>
                 </div>
@@ -149,10 +151,10 @@ import { FormsModule } from '@angular/forms';
                 <button class="tm-btn tm-btn-primary run-btn" (click)="runSandboxTool()" [disabled]="runningExecution()">
                   @if (runningExecution()) {
                     <span class="tm-spinner sm"></span>
-                    <span>Running in Sandbox...</span>
+                    <span>{{ 'portal.toolManage.runningInSandbox' | transloco }}</span>
                   } @else {
                     <app-icon name="play" class="run-icon" />
-                    <span>Run Tool Action</span>
+                    <span>{{ 'portal.toolManage.runToolAction' | transloco }}</span>
                   }
                 </button>
               </div>
@@ -160,14 +162,14 @@ import { FormsModule } from '@angular/forms';
               <!-- Right: Logs & Terminal output -->
               <div class="tm-details-card sandbox-console">
                 <div class="console-header">
-                  <h3 class="tm-card-title console-title">Sandbox Console Logs</h3>
-                  <button class="console-clear-btn" (click)="clearConsole()">Clear</button>
+                  <h3 class="tm-card-title console-title">{{ 'portal.toolManage.sandboxConsoleLogs' | transloco }}</h3>
+                  <button class="console-clear-btn" (click)="clearConsole()">{{ 'common.actions.clear' | transloco }}</button>
                 </div>
                 <div class="console-body" #consoleScroll>
                   @if (consoleLogs().length === 0) {
                     <div class="console-placeholder">
                       <app-icon name="terminal" class="console-icon" />
-                      <p>Console idle. Click "Run Tool Action" to execute container sandbox.</p>
+                      <p>{{ 'portal.toolManage.consoleIdleClickRunToolAction' | transloco }}</p>
                     </div>
                   } @else {
                     @for (log of consoleLogs(); track log) {
@@ -178,7 +180,7 @@ import { FormsModule } from '@angular/forms';
 
                 @if (executionResult()) {
                   <div class="console-result">
-                    <div class="result-title">Result Output:</div>
+                    <div class="result-title">{{ 'portal.toolManage.resultOutput' | transloco }}</div>
                     <pre class="result-raw">{{ executionResult() | json }}</pre>
                   </div>
                 }
@@ -189,15 +191,15 @@ import { FormsModule } from '@angular/forms';
           <!-- DOCS TAB -->
           <div *ngSwitchCase="'docs'" class="tm-details-card">
             <div class="tm-card-header-row">
-              <h3 class="tm-card-title">AI-Generated Tool Documentation</h3>
-              <button class="tm-btn tm-btn-sm tm-btn-secondary">Regenerate Docs</button>
+              <h3 class="tm-card-title">{{ 'portal.toolManage.aiGeneratedToolDocumentation' | transloco }}</h3>
+              <button class="tm-btn tm-btn-sm tm-btn-secondary">{{ 'portal.toolManage.regenerateDocs' | transloco }}</button>
             </div>
             <div class="tm-code-block">
               # {{ tool()?.name }}<br/>
               {{ tool()?.description }}<br/><br/>
-              ## Deployed Subdomain<br/>
-              https://{{ tool()?.subdomain }}<br/><br/>
-              ## Execution Specification<br/>
+              {{ 'portal.toolManage.deployedUrl' | transloco }}<br/>
+              {{ getLiveToolUrl() }}<br/><br/>
+              {{ 'portal.toolManage.executionSpecification' | transloco }}<br/>
               Mode: {{ tool()?.executionMode }}<br/>
               Runtime: {{ tool()?.runtime }}
             </div>
@@ -205,25 +207,25 @@ import { FormsModule } from '@angular/forms';
      
           <!-- VERSIONS TAB -->
           <div *ngSwitchCase="'versions'" class="tm-details-card">
-            <h3 class="tm-card-title">Release Version Timeline</h3>
+            <h3 class="tm-card-title">{{ 'portal.toolManage.releaseVersionTimeline' | transloco }}</h3>
             <div class="tm-timeline">
               <div class="tm-timeline-item">
                 <div class="tm-timeline-info">
                   <span class="tm-timeline-version">v1.0.0</span>
-                  <span class="tm-timeline-desc">Initial container deployment and runtime mapping</span>
+                  <span class="tm-timeline-desc">{{ 'portal.toolManage.initialContainerDeploymentAndRuntimeMapp' | transloco }}</span>
                 </div>
-                <span class="tm-timeline-date">Just now</span>
+                <span class="tm-timeline-date">{{ 'portal.sessionManager.justNow' | transloco }}</span>
               </div>
             </div>
           </div>
 
           <!-- SETTINGS TAB -->
           <div *ngSwitchCase="'settings'" class="tm-details-card">
-            <h3 class="tm-card-title">Tool Configuration</h3>
+            <h3 class="tm-card-title">{{ 'portal.toolManage.toolConfiguration' | transloco }}</h3>
             <div class="form-group">
-              <label class="form-label">Live Tool Subdomain Prefix</label>
+              <label class="form-label">{{ 'portal.toolManage.liveToolSubdomainPrefix' | transloco }}</label>
               <input type="text" class="form-input" [ngModel]="tool()?.slug" readonly />
-              <p class="form-hint">Changes to subdomains must be verified against active routing tables.</p>
+              <p class="form-hint">{{ 'portal.toolManage.changesToSubdomainsMustBeVerified' | transloco }}</p>
             </div>
           </div>
         </div>
@@ -806,6 +808,11 @@ export class ToolManageComponent implements OnInit {
   getInitials(name?: string): string {
     if (!name) return 'AT';
     return name.split(' ').map(n => n[0]).slice(0, 2).join('').toUpperCase();
+  }
+
+  getLiveToolUrl(): string {
+    const slug = this.tool()?.slug;
+    return slug ? getToolUrl(slug) : '';
   }
 
   triggerResync(): void {

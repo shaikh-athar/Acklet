@@ -4,13 +4,15 @@ import { CommonModule } from '@angular/common';
 import { Title, Meta } from '@angular/platform-browser';
 import { ToolLayoutComponent, ToolShellConfig } from '@acklet/tool-shell';
 import { TOOL_REGISTRY, ToolRegistryItem } from '@acklet/tool-registry';
+import { applyOperationSeoTags, resolveActiveOperationFromLocation, tKey } from '@acklet/shared';
 import { BarcodeGeneratorComponent } from '../components/barcode-generator.component';
 import { FormatRegistryService } from '../services/format-registry.service';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [CommonModule, ToolLayoutComponent, BarcodeGeneratorComponent],
+  imports: [CommonModule, ToolLayoutComponent, BarcodeGeneratorComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <ts-shell [tool]="manifest" [config]="shellConfig">
@@ -48,9 +50,16 @@ export class AppComponent implements OnInit, OnDestroy {
 
   private updateSeoMetadata(): void {
     if (typeof window === 'undefined') return;
+    const activeOperation = resolveActiveOperationFromLocation();
+    if (activeOperation?.toolSlug === 'barcode-generator') {
+      applyOperationSeoTags(activeOperation);
+      return;
+    }
+
     const path = window.location.pathname;
     const parts = path.split('/').filter(Boolean);
-    const slug = parts[parts.length - 1];
+    const last = parts[parts.length - 1]?.toLowerCase();
+    const slug = last && last !== 'barcode-generator' && last !== 'barcode' ? parts[parts.length - 1] : null;
 
     const item = slug ? this.formatRegistry.getFormat(slug) : null;
     if (item && item.enabled) {
@@ -61,7 +70,7 @@ export class AppComponent implements OnInit, OnDestroy {
       });
       this.injectStructuredData(item);
     } else {
-      this.titleService.setTitle('Barcode Generator — Acklet');
+      this.titleService.setTitle(tKey('barcode-generator.app.barcodeGeneratorAcklet'));
       this.metaService.updateTag({
         name: 'description',
         content: 'Generate standard 1D and 2D barcodes locally in your browser. Calculate check digits, customize dimensions and colors, and export PNG, SVG, or PDF.'

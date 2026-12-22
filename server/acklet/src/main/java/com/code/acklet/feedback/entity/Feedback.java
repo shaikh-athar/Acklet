@@ -33,10 +33,10 @@ public class Feedback {
     private String category; // 'BUG', 'FEATURE_REQUEST', 'IMPROVEMENT', 'USABILITY', 'GENERAL', 'PERFORMANCE'
 
     @Column(name = "tool_id", length = 100, nullable = false)
-    private String toolId; // e.g. 'json-lens', 'airvault', 'platform'
+    private String toolId; // e.g. 'json-lens', 'background-remover', 'platform'
 
     @Column(name = "tool_name", length = 150)
-    private String toolName; // e.g. 'JSONLens', 'AirVault', 'Acklet Platform'
+    private String toolName; // e.g. 'DataLens', 'Background Remover', 'Acklet Platform'
 
     @Column(length = 255)
     private String email;

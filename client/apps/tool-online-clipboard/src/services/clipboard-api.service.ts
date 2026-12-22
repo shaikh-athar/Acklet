@@ -2,7 +2,13 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpHeaders, HttpEvent } from '@angular/common/http';
 import { Observable, of } from 'rxjs';
 import { map, catchError } from 'rxjs/operators';
+import { CLOUD_AUTH_TOKEN_PROVIDER } from '@acklet/tool-shell';
 import { environment } from '../environments/environment';
+import type {
+  ClipboardSearchMetadata,
+  ClipboardTransferRequest,
+  ClipboardTransferResponse
+} from '../models/clipboard-manager.models';
 
 export interface ClipboardConfigDto {
   codeLength: number;
@@ -36,6 +42,10 @@ export interface ClipboardShare {
   code: string;
   wordCode?: string;
   ownerToken?: string;
+  title?: string;
+  ownerDisplayName?: string;
+  ownedByCurrentUser?: boolean;
+  visibility?: 'PUBLIC_CODE' | 'PRIVATE';
   createdAt: string;
   expiresAt: string;
   burnAfterReading?: boolean;
@@ -69,6 +79,8 @@ export interface CreateShareOptions {
   burnAfterReading?: boolean;
   liveMode?: boolean;
   requestedCode?: string;
+  title?: string;
+  visibility?: 'PUBLIC_CODE' | 'PRIVATE';
 }
 
 export interface UploadSessionResponse {
@@ -101,7 +113,24 @@ export interface ApiResponse<T> {
 })
 export class ClipboardApiService {
   private readonly http = inject(HttpClient);
+  private readonly authTokenProvider = inject(CLOUD_AUTH_TOKEN_PROVIDER, { optional: true });
   private readonly baseUrl = `${environment.apiBaseUrl}/clipboard`;
+
+  private buildHeaders(extra?: Record<string, string | undefined>): HttpHeaders {
+    let headers = new HttpHeaders();
+    const token = this.authTokenProvider?.() || (typeof localStorage !== 'undefined' ? localStorage.getItem('acklet_access_token') : null);
+    if (token && token.trim()) {
+      headers = headers.set('Authorization', `Bearer ${token.trim()}`);
+    }
+    if (extra) {
+      for (const [k, v] of Object.entries(extra)) {
+        if (v !== undefined && v !== null && v.trim() !== '') {
+          headers = headers.set(k, v.trim());
+        }
+      }
+    }
+    return headers;
+  }
 
   // Local in-memory mock store for offline/development fallback
   private mockStore = new Map<string, ClipboardShare>();
@@ -155,20 +184,32 @@ export class ClipboardApiService {
   }
 
   createShare(options?: CreateShareOptions): Observable<ClipboardShare> {
-    return this.http.post<ApiResponse<ClipboardShare>>(`${this.baseUrl}/shares`, options || {}).pipe(
+    return this.http.post<ApiResponse<ClipboardShare>>(
+      `${this.baseUrl}/shares`,
+      options || {},
+      { headers: this.buildHeaders(), withCredentials: true }
+    ).pipe(
       map(res => res.data),
-      catchError(() => {
-        // Fallback to local session if backend returns 403, 404, or 500
-        const mock = this.getOrCreateMockShare(options?.requestedCode);
-        return of(mock);
+      catchError((err) => {
+        if (err.status === 0) {
+          const mock = this.getOrCreateMockShare(options?.requestedCode);
+          return of(mock);
+        }
+        throw err;
       })
     );
   }
 
-  getShare(code: string, pin?: string): Observable<ClipboardShare> {
+  getShare(code: string, pin?: string, ownerToken?: string, createIfMissing = false): Observable<ClipboardShare> {
     const clean = code.trim().toLowerCase();
-    const pinParam = pin ? `?pin=${encodeURIComponent(pin)}` : '';
-    return this.http.get<ApiResponse<ClipboardShare>>(`${this.baseUrl}/shares/${clean}${pinParam}`).pipe(
+    const params = new URLSearchParams();
+    if (pin) params.set('pin', pin);
+    if (createIfMissing) params.set('createIfMissing', 'true');
+    const qs = params.toString() ? `?${params.toString()}` : '';
+    return this.http.get<ApiResponse<ClipboardShare>>(
+      `${this.baseUrl}/shares/${clean}${qs}`,
+      { headers: this.buildHeaders({ 'X-Owner-Token': ownerToken }), withCredentials: true }
+    ).pipe(
       map(res => res.data),
       catchError(err => {
         if (err.status === 0) {
@@ -178,6 +219,95 @@ export class ClipboardApiService {
         throw err;
       })
     );
+  }
+
+  searchClipboards(query: string, ownerToken?: string): Observable<ClipboardSearchMetadata[]> {
+    const cleanQ = query.trim();
+    return this.http.get<ApiResponse<ClipboardSearchMetadata[]>>(
+      `${this.baseUrl}/shares/search?query=${encodeURIComponent(cleanQ)}`,
+      { headers: this.buildHeaders({ 'X-Owner-Token': ownerToken }), withCredentials: true }
+    ).pipe(
+      map(res => res.data || [])
+    );
+  }
+
+  getShareMetadata(code: string, pin?: string, ownerToken?: string): Observable<ClipboardSearchMetadata> {
+    const clean = code.trim().toLowerCase();
+    const qs = pin ? `?pin=${encodeURIComponent(pin)}` : '';
+    return this.http.get<ApiResponse<ClipboardSearchMetadata>>(
+      `${this.baseUrl}/shares/${clean}/metadata${qs}`,
+      { headers: this.buildHeaders({ 'X-Owner-Token': ownerToken }), withCredentials: true }
+    ).pipe(
+      map(res => res.data)
+    );
+  }
+
+  updateShareSettings(
+    code: string,
+    settings: { title?: string; visibility?: 'PUBLIC_CODE' | 'PRIVATE'; pin?: string; clearPin?: boolean },
+    ownerToken?: string
+  ): Observable<ClipboardShare> {
+    const clean = code.trim().toLowerCase();
+    return this.http.patch<ApiResponse<ClipboardShare>>(
+      `${this.baseUrl}/shares/${clean}/settings`,
+      settings,
+      { headers: this.buildHeaders({ 'X-Owner-Token': ownerToken }), withCredentials: true }
+    ).pipe(map(res => res.data));
+  }
+
+  importFromClipboard(
+    targetCode: string,
+    request: ClipboardTransferRequest,
+    sourceOwnerToken?: string,
+    targetOwnerToken?: string
+  ): Observable<ClipboardTransferResponse> {
+    const cleanTarget = targetCode.trim().toLowerCase();
+    return this.http.post<ApiResponse<ClipboardTransferResponse>>(
+      `${this.baseUrl}/shares/${cleanTarget}/import`,
+      request,
+      {
+        headers: this.buildHeaders({
+          'X-Source-Owner-Token': sourceOwnerToken,
+          'X-Owner-Token': targetOwnerToken
+        }),
+        withCredentials: true
+      }
+    ).pipe(map(res => res.data));
+  }
+
+  exportToClipboard(
+    sourceCode: string,
+    request: ClipboardTransferRequest,
+    sourceOwnerToken?: string,
+    targetOwnerToken?: string
+  ): Observable<ClipboardTransferResponse> {
+    const cleanSource = sourceCode.trim().toLowerCase();
+    return this.http.post<ApiResponse<ClipboardTransferResponse>>(
+      `${this.baseUrl}/shares/${cleanSource}/export`,
+      request,
+      {
+        headers: this.buildHeaders({
+          'X-Owner-Token': sourceOwnerToken,
+          'X-Target-Owner-Token': targetOwnerToken
+        }),
+        withCredentials: true
+      }
+    ).pipe(map(res => res.data));
+  }
+
+  downloadZipBlob(
+    code: string,
+    itemIds?: string[],
+    includeText = false,
+    pin?: string,
+    ownerToken?: string
+  ): Observable<Blob> {
+    const url = this.getZipDownloadUrl(code, pin, itemIds, includeText);
+    return this.http.get(url, {
+      headers: this.buildHeaders({ 'X-Owner-Token': ownerToken }),
+      responseType: 'blob',
+      withCredentials: true
+    });
   }
 
   renameShare(currentCode: string, newCode: string, ownerToken?: string): Observable<ClipboardShare> {
@@ -434,10 +564,14 @@ export class ClipboardApiService {
     return `${this.baseUrl}/shares/${clean}/items/${itemId}/preview${pinParam}`;
   }
 
-  getZipDownloadUrl(code: string, pin?: string): string {
+  getZipDownloadUrl(code: string, pin?: string, itemIds?: string[], includeText = false): string {
     const clean = code.trim().toLowerCase();
-    const pinParam = pin ? `?pin=${encodeURIComponent(pin)}` : '';
-    return `${this.baseUrl}/shares/${clean}/zip${pinParam}`;
+    const params = new URLSearchParams();
+    if (pin) params.set('pin', pin);
+    if (itemIds && itemIds.length > 0) params.set('itemIds', itemIds.join(','));
+    if (includeText) params.set('includeText', 'true');
+    const qs = params.toString() ? `?${params.toString()}` : '';
+    return `${this.baseUrl}/shares/${clean}/zip${qs}`;
   }
 
   reportShare(code: string, reason: string): Observable<void> {

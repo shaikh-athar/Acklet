@@ -1,14 +1,18 @@
 // apps/tool-image-compressor/src/components/upload-landing/upload-landing.component.ts
-import { Component, ChangeDetectionStrategy, output, ElementRef, viewChild, OnInit, OnDestroy, signal, inject, HostListener } from '@angular/core';
+import { Component, ChangeDetectionStrategy, output, ElementRef, viewChild, OnInit, OnDestroy, signal, computed, inject, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { TsIconComponent } from '@acklet/tool-shell';
+import { TsIconComponent, TsCloudSourceItemComponent, ToolI18nService, CloudDropboxService, CloudGoogleDriveService, CloudOneDriveService, CloudClipboardService, CloudProviderId, UnifiedCloudAccount } from '@acklet/tool-shell';
+import { ToolMappedIconComponent } from '@acklet/icons';
+import { resolveActiveOperationFromLocation } from '@acklet/shared';
 import { RotatingHeadingComponent } from '../rotating-heading/rotating-heading.component';
 import { DeveloperPresetKey } from '../../models/compressor.models';
 import { COMPRESSOR_CONFIG } from '../../config/compressor.config';
-import { HERO_LINES } from '../../config/hero-lines.config';
+import { HERO_LINES, HeroLine } from '../../config/hero-lines.config';
 import { CompressorTelemetryService } from '../../services/compressor-telemetry.service';
+import { tc, tcArray } from '../../services/compressor-i18n.util';
 import { SOURCE_ICONS } from '../../config/source-icons.config';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 export interface PopularPresetChip {
   key: DeveloperPresetKey;
   label: string;
@@ -17,7 +21,7 @@ export interface PopularPresetChip {
 @Component({
   selector: 'app-upload-landing',
   standalone: true,
-  imports: [CommonModule, TsIconComponent, RotatingHeadingComponent],
+  imports: [CommonModule, TsIconComponent, TsCloudSourceItemComponent, ToolMappedIconComponent, RotatingHeadingComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     '[class.touch-device]': 'isTouchDevice()'
@@ -28,8 +32,7 @@ export interface PopularPresetChip {
       <input
         #fileInput
         type="file"
-        multiple
-        accept="image/*,.jpg,.jpeg,.png,.webp,.gif,.bmp,.avif,.svg,.svgz,.heic,.heif,.jxl,.tiff,.tif,.psd,.psb,.eps,.ps,.ai,.cdr,.cmx,.ico,.icns,.cur,.dng,.cr2,.cr3,.nef,.arw,.raf,.orf,.rw2,.pef,.tga,.dds,.pcx,.qoi,.ppm,.pgm,.pbm,.hdr,.exr,.fits,.fit,.xcf,.ora,.kra"
+        multiple accept="image/*,.jpg,.jpeg,.png,.webp,.gif,.bmp,.avif,.svg,.svgz,.heic,.heif,.jxl,.tiff,.tif,.psd,.psb,.eps,.ps,.ai,.cdr,.cmx,.ico,.icns,.cur,.dng,.cr2,.cr3,.nef,.arw,.raf,.orf,.rw2,.pef,.tga,.dds,.pcx,.qoi,.ppm,.pgm,.pbm,.hdr,.exr,.fits,.fit,.xcf,.ora,.kra"
         class="hidden-file-input"
         (change)="onFileSelected($event)"
         aria-hidden="true"
@@ -38,8 +41,8 @@ export interface PopularPresetChip {
 
       <!-- 1. Single Rotating Hero Headline -->
       <app-rotating-heading
-        [lines]="heroLines"
-        [interval]="5000"
+        [lines]="heroLines()"
+        [interval]="activeOperation ? 0 : 5000"
         class="hero-rotating-heading"
       ></app-rotating-heading>
 
@@ -63,10 +66,10 @@ export interface PopularPresetChip {
                   type="button"
                   class="hero-select-btn"
                   (click)="openFilePicker()"
-                  aria-label="Select Images to compress"
+                  [attr.aria-label]="t('image-compressor.hero.selectImagesAria')"
                 >
                   <ts-icon name="plus" [size]="16" class="btn-icon" />
-                  <span class="btn-label-text">Select Images</span>
+                  <span class="btn-label-text">{{ t('image-compressor.hero.selectImages') }}</span>
                 </button>
 
                 <button
@@ -78,8 +81,8 @@ export interface PopularPresetChip {
                   aria-haspopup="menu"
                   [attr.aria-expanded]="isMenuOpen()"
                   aria-controls="home-source-vertical-menu"
-                  aria-label="More upload options"
-                  title="More sources"
+                  [attr.aria-label]="t('image-compressor.hero.moreUploadOptionsAria')"
+                  [title]="t('image-compressor.hero.moreSourcesTitle')"
                 >
                   <ts-icon [name]="isMenuOpen() ? 'chevron-up' : 'chevron-down'" [size]="14" />
                 </button>
@@ -94,31 +97,54 @@ export interface PopularPresetChip {
                   [class.is-closing]="isMenuClosing()"
                   [class.reduced-motion]="isReducedMotion()"
                   role="menu"
-                  aria-label="Image source options"
+                  [attr.aria-label]="t('image-compressor.hero.sourceOptionsAria')"
                   (click)="$event.stopPropagation()"
                   (keydown)="onMenuKeydown($event)"
                 >
-                  @for (src of availableSources; track src.id; let idx = $index) {
-                    <div class="menu-item-row" [style.--item-index]="idx" role="none">
-                      <button
-                        type="button"
-                        class="menu-item-btn"
-                        role="menuitem"
-                        [attr.aria-label]="src.ariaLabel"
-                        [title]="src.isConfigured ? src.tooltip : 'Not set up yet'"
-                        [class.is-unconfigured]="!src.isConfigured"
-                        (click)="onSourceClick(src, $event)"
-                      >
-                        <span class="item-icon-circle">
-                          @if (src.logo) {
-                            <img [src]="src.logo" [alt]="" aria-hidden="true" class="item-brand-logo" />
-                          } @else {
-                            <ts-icon [name]="src.icon" [size]="16" />
-                          }
-                        </span>
-                        <span class="item-label">{{ src.label }}</span>
-                      </button>
-                    </div>
+                  @for (src of availableSources(); track src.id; let idx = $index) {
+                    @if (cloudProviderForSource(src.id); as cloudProvider) {
+                      <div class="menu-item-row" [style.--item-index]="idx" role="none">
+                        <ts-cloud-source-item
+                          [provider]="cloudProvider"
+                          [label]="src.label"
+                          [logo]="src.logo || ''"
+                          [isConfigured]="src.isConfigured"
+                          [tooltip]="src.isConfigured ? src.tooltip : t('common.status.notSetUpYet')"
+                          [unconfiguredBadge]="t('common.status.setupNeeded')"
+                          [itemIndex]="idx"
+                          (pickDefault)="onSourceClick(src)"
+                          (pickAccount)="onCloudAccountPicked(src.id, $event)"
+                          (accountAdded)="onCloudAccountPicked(src.id, $event)"
+                        />
+                      </div>
+                    } @else {
+                      <div class="menu-item-row" [style.--item-index]="idx" role="none">
+                        <button
+                          type="button"
+                          class="menu-item-btn"
+                          role="menuitem"
+                          [attr.aria-label]="src.ariaLabel"
+                          [title]="src.isConfigured ? src.tooltip : t('common.status.notSetUpYet')"
+                          [class.is-unconfigured]="!src.isConfigured"
+                          (pointerenter)="hoveredSourceId.set(src.id)"
+                          (pointerleave)="hoveredSourceId.set(null)"
+                          (focusin)="hoveredSourceId.set(src.id)"
+                          (focusout)="hoveredSourceId.set(null)"
+                          (click)="onSourceClick(src, $event)"
+                        >
+                          <span class="item-icon-circle">
+                            @if (src.logo) {
+                              <img [src]="src.logo" [alt]="" aria-hidden="true" class="item-brand-logo" />
+                            } @else if (src.id === 'clipboard') {
+                              <app-tool-mapped-icon toolId="clipboard" [size]="16" [active]="hoveredSourceId() === src.id" />
+                            } @else {
+                              <ts-icon [name]="src.icon" [size]="16" />
+                            }
+                          </span>
+                          <span class="item-label">{{ src.label }}</span>
+                        </button>
+                      </div>
+                    }
                   }
                 </div>
               }
@@ -132,7 +158,7 @@ export interface PopularPresetChip {
           </div>
         }
 
-        <p class="hero-subtitle">Works with PNG, JPG, WebP, AVIF, HEIC and other.</p>
+        <p class="hero-subtitle">{{ t('image-compressor.hero.subtitle') }}</p>
       </div>
 
       <!-- 3. Popular Presets Crossfade Stage (Synchronized 3-Second Cycle matching Image Converter) -->
@@ -143,12 +169,12 @@ export interface PopularPresetChip {
         (focusin)="onPopularFocusIn()"
         (focusout)="onPopularFocusOut()"
       >
-        <span class="popular-section-label">POPULAR COMPRESSIONS</span>
-        <div class="popular-crossfade-stage" role="region" aria-label="Popular image compressions">
+        <span class="popular-section-label">{{ t('image-compressor.hero.popularLabel') }}</span>
+        <div class="popular-crossfade-stage" role="region" [attr.aria-label]="t('image-compressor.hero.popularRegionAria')">
           <!-- Previous Group (Fading & Drifting Out during transition) -->
           @if (previousGroupIndex() !== null && !isReducedMotion()) {
             <div class="popular-grid-group is-exiting" aria-hidden="true">
-              @for (chip of popularGroups[previousGroupIndex()!]; track chip.key) {
+              @for (chip of popularGroups()[previousGroupIndex()!]; track chip.key) {
                 <button
                   type="button"
                   tabindex="-1"
@@ -165,13 +191,13 @@ export interface PopularPresetChip {
             class="popular-grid-group"
             [class.is-entering]="previousGroupIndex() !== null && !isReducedMotion()"
           >
-            @for (chip of popularGroups[currentGroupIndex()]; track chip.key) {
+            @for (chip of popularGroups()[currentGroupIndex()]; track chip.key) {
               <button
                 type="button"
                 class="popular-chip-btn"
                 (click)="onSelectChip(chip.key)"
-                [title]="'Apply ' + chip.label + ' preset and choose images'"
-                [attr.aria-label]="chip.label + ' compression preset'"
+                [title]="t('image-compressor.hero.applyPresetTitle', { label: chip.label })"
+                [attr.aria-label]="t('image-compressor.hero.presetAria', { label: chip.label })"
               >
                 <span class="popular-chip-name">{{ chip.label }}</span>
               </button>
@@ -808,7 +834,7 @@ export interface PopularPresetChip {
       margin: 0;
       letter-spacing: -0.01em;
       max-width: 600px;
-      line-height: 1.4;
+      line-height: 1.55;
     }
 
     :host-context([data-theme="dark"]) .hero-subtitle,
@@ -1132,6 +1158,11 @@ export interface PopularPresetChip {
 })
 export class UploadLandingComponent implements OnInit, OnDestroy {
   private readonly telemetry = inject(CompressorTelemetryService);
+  private readonly i18n = inject(ToolI18nService, { optional: true });
+
+  t(key: string, params?: Record<string, string | number>): string {
+    return tc(this.i18n, key, params);
+  }
 
   readonly config = COMPRESSOR_CONFIG;
   readonly fileInput = viewChild<ElementRef<HTMLInputElement>>('fileInput');
@@ -1139,7 +1170,19 @@ export class UploadLandingComponent implements OnInit, OnDestroy {
   readonly filesSelected = output<FileList | File[]>();
   readonly examplePresetSelected = output<DeveloperPresetKey>();
 
-  readonly heroLines = HERO_LINES;
+  readonly activeOperation = (() => {
+    const op = resolveActiveOperationFromLocation();
+    return op?.toolSlug === 'image-compressor' ? op : null;
+  })();
+  readonly heroLines = computed<HeroLine[]>(() => {
+    this.i18n?.locale();
+    if (this.activeOperation) {
+      const seo = this.i18n ? this.i18n.resolveOperationSeo(this.activeOperation) : this.activeOperation;
+      return [{ text: seo.h1 }];
+    }
+    const localized = tcArray<HeroLine>(this.i18n, 'image-compressor.hero.lines');
+    return localized.length > 0 ? [...localized] : HERO_LINES;
+  });
 
   readonly selectBtn = viewChild<ElementRef<HTMLButtonElement>>('selectBtn');
   readonly cornerPlusBtn = viewChild<ElementRef<HTMLButtonElement>>('cornerPlusBtn');
@@ -1147,13 +1190,23 @@ export class UploadLandingComponent implements OnInit, OnDestroy {
   readonly interactiveArea = viewChild<ElementRef<HTMLDivElement>>('interactiveArea');
 
   readonly sourceIcons = SOURCE_ICONS;
+  readonly hoveredSourceId = signal<string | null>(null);
 
-  isConfigured(id: 'drive' | 'dropbox' | string): boolean {
+  private readonly cloudDropbox = inject(CloudDropboxService, { optional: true });
+  private readonly cloudGoogleDrive = inject(CloudGoogleDriveService, { optional: true });
+  private readonly cloudOneDrive = inject(CloudOneDriveService, { optional: true });
+  private readonly cloudClipboard = inject(CloudClipboardService, { optional: true });
+
+  isConfigured(id: 'drive' | 'dropbox' | 'onedrive' | string): boolean {
     if (id === 'drive') {
-      return Boolean(COMPRESSOR_CONFIG.cloudSources?.googleDrive?.apiKey && COMPRESSOR_CONFIG.cloudSources?.googleDrive?.clientId);
+      return Boolean(COMPRESSOR_CONFIG.cloudSources?.googleDrive?.apiKey && COMPRESSOR_CONFIG.cloudSources?.googleDrive?.clientId)
+        || Boolean(this.cloudGoogleDrive?.isPickerConfigured());
     }
     if (id === 'dropbox') {
-      return Boolean(COMPRESSOR_CONFIG.cloudSources?.dropbox?.appKey);
+      return Boolean(COMPRESSOR_CONFIG.cloudSources?.dropbox?.appKey) || Boolean(this.cloudDropbox?.isConfigured());
+    }
+    if (id === 'onedrive') {
+      return Boolean(this.cloudOneDrive?.isConfigured());
     }
     if (id === 'clipboard') {
       return true;
@@ -1161,8 +1214,34 @@ export class UploadLandingComponent implements OnInit, OnDestroy {
     return false;
   }
 
-  openCloudPicker(id: 'drive' | 'dropbox' | string): void {
-    console.log(`Open cloud picker: ${id}`);
+  cloudProviderForSource(id: string): CloudProviderId | null {
+    if (id === 'drive') return 'google';
+    if (id === 'dropbox') return 'dropbox';
+    if (id === 'onedrive') return 'onedrive';
+    return null;
+  }
+
+  onCloudAccountPicked(sourceId: string, account: UnifiedCloudAccount | null): void {
+    this.closeMenu(true);
+    void this.openCloudPicker(sourceId, account?.id);
+  }
+
+  async openCloudPicker(id: 'drive' | 'dropbox' | 'onedrive' | string, accountId?: string): Promise<void> {
+    const opts = {
+      acceptExtensions: ['png', 'jpg', 'jpeg', 'webp', 'avif', 'heic', 'svg', 'gif', 'tiff', 'bmp'],
+      multiple: true,
+      accountId
+    };
+    const files = id === 'drive'
+      ? await (this.cloudGoogleDrive?.openImportPicker({ ...opts, title: this.t('image-compressor.toast.importDriveTitle') }) ?? Promise.resolve([]))
+      : id === 'onedrive'
+        ? await (this.cloudOneDrive?.openImportPicker({ ...opts, title: this.t('image-compressor.toast.importOneDriveTitle') }, accountId) ?? Promise.resolve([]))
+        : id === 'dropbox'
+          ? await (this.cloudDropbox?.openImportPicker({ ...opts, title: this.t('image-compressor.toast.importDropboxTitle') }) ?? Promise.resolve([]))
+          : [];
+    if (files.length > 0) {
+      this.filesSelected.emit(files);
+    }
   }
 
   readonly isPlusVisible = signal<boolean>(false);
@@ -1175,87 +1254,87 @@ export class UploadLandingComponent implements OnInit, OnDestroy {
   private hidePlusTimer: any = null;
   private closeMenuTimer: any = null;
 
-  readonly availableSources = [
-    {
-      id: 'device',
-      label: 'This device',
-      ariaLabel: 'Upload from this device',
-      tooltip: 'Choose files from this device',
-      icon: 'monitor-smartphone',
-      isConfigured: true
-    },
-    {
-      id: 'drive',
-      label: 'Google Drive',
-      ariaLabel: 'Add from Google Drive',
-      tooltip: 'Add from Google Drive',
-      logo: SOURCE_ICONS.googleDrive,
-      icon: 'hard-drive',
-      get isConfigured(): boolean {
-        return Boolean(COMPRESSOR_CONFIG.cloudSources?.googleDrive?.apiKey && COMPRESSOR_CONFIG.cloudSources?.googleDrive?.clientId);
+  readonly availableSources = computed(() => {
+    this.i18n?.locale();
+    return [
+      {
+        id: 'device',
+        label: this.t('common.sources.thisDevice'),
+        ariaLabel: this.t('common.sources.thisDeviceUploadAria'),
+        tooltip: this.t('common.sources.thisDeviceTooltip'),
+        icon: 'monitor-smartphone',
+        isConfigured: true
+      },
+      {
+        id: 'drive',
+        label: this.t('common.sources.googleDrive'),
+        ariaLabel: this.t('common.sources.googleDriveAddAria'),
+        tooltip: this.t('common.sources.googleDriveTooltip'),
+        logo: SOURCE_ICONS.googleDrive,
+        icon: 'google-drive',
+        isConfigured: this.isConfigured('drive')
+      },
+      {
+        id: 'dropbox',
+        label: this.t('common.sources.dropbox'),
+        ariaLabel: this.t('common.sources.dropboxAddAria'),
+        tooltip: this.t('common.sources.dropboxTooltip'),
+        logo: SOURCE_ICONS.dropbox,
+        icon: 'dropbox',
+        isConfigured: this.isConfigured('dropbox')
+      },
+      {
+        id: 'onedrive',
+        label: this.t('common.sources.oneDrive'),
+        ariaLabel: this.t('common.sources.oneDriveAddAria'),
+        tooltip: this.t('common.sources.oneDrive'),
+        logo: SOURCE_ICONS.oneDrive,
+        icon: 'onedrive',
+        isConfigured: this.isConfigured('onedrive')
+      },
+      {
+        id: 'clipboard',
+        label: this.t('common.sources.clipboard'),
+        ariaLabel: this.t('common.sources.clipboardPasteAria'),
+        tooltip: this.t('common.sources.clipboardPasteTooltip'),
+        icon: 'clipboard-paste',
+        isConfigured: true
       }
-    },
-    {
-      id: 'dropbox',
-      label: 'Dropbox',
-      ariaLabel: 'Add from Dropbox',
-      tooltip: 'Add from Dropbox',
-      logo: SOURCE_ICONS.dropbox,
-      icon: 'folder-up',
-      get isConfigured(): boolean {
-        return Boolean(COMPRESSOR_CONFIG.cloudSources?.dropbox?.appKey);
-      }
-    },
-    {
-      id: 'onedrive',
-      label: 'OneDrive',
-      ariaLabel: 'Add from OneDrive',
-      tooltip: 'OneDrive',
-      logo: SOURCE_ICONS.oneDrive,
-      icon: 'cloud',
-      get isConfigured(): boolean {
-        return Boolean(COMPRESSOR_CONFIG.cloudSources?.oneDrive?.clientId);
-      }
-    },
-    {
-      id: 'clipboard',
-      label: 'Clipboard',
-      ariaLabel: 'Paste from clipboard',
-      tooltip: 'Paste from clipboard',
-      icon: 'clipboard-paste',
-      isConfigured: true
-    }
-  ];
+    ];
+  });
 
-  readonly popularGroups: PopularPresetChip[][] = [
-    // Group 1: Web Performance & Publishing (Classic 3x2 Grid)
-    [
-      { key: 'website', label: 'Website' },
-      { key: 'blog', label: 'Blog post' },
-      { key: 'ecommerce', label: 'Online store' },
-      { key: 'social', label: 'Social post' },
-      { key: 'thumbnails', label: 'Thumbnail' },
-      { key: 'retina', label: 'Retina display' }
-    ],
-    // Group 2: Modern Formats & Device Targets
-    [
-      { key: 'webp-lossy', label: 'WebP Web' },
-      { key: 'avif-photo', label: 'AVIF Photo' },
-      { key: 'jpeg-standard', label: 'JPEG Photo' },
-      { key: 'png-lossless', label: 'PNG Graphic' },
-      { key: 'email', label: 'Email size' },
-      { key: 'mobile', label: 'Mobile app' }
-    ],
-    // Group 3: Savings Goals & High-Impact Targets
-    [
-      { key: 'reduce-50', label: 'Reduce 50%' },
-      { key: 'reduce-70', label: 'Reduce 70%' },
-      { key: 'under-100kb', label: 'Under 100 KB' },
-      { key: 'hero', label: 'Hero banner' },
-      { key: 'portfolio', label: 'Photo gallery' },
-      { key: 'avatar', label: 'Discord / Avatar' }
-    ]
-  ];
+  readonly popularGroups = computed<PopularPresetChip[][]>(() => {
+    this.i18n?.locale();
+    return [
+      // Group 1: Web Performance & Publishing (Classic 3x2 Grid)
+      [
+        { key: 'website', label: this.t('image-compressor.hero.popularChips.website') },
+        { key: 'blog', label: this.t('image-compressor.hero.popularChips.blog') },
+        { key: 'ecommerce', label: this.t('image-compressor.hero.popularChips.ecommerce') },
+        { key: 'social', label: this.t('image-compressor.hero.popularChips.social') },
+        { key: 'thumbnails', label: this.t('image-compressor.hero.popularChips.thumbnails') },
+        { key: 'retina', label: this.t('image-compressor.hero.popularChips.retina') }
+      ],
+      // Group 2: Modern Formats & Device Targets
+      [
+        { key: 'webp-lossy', label: this.t('image-compressor.hero.popularChips.webpLossy') },
+        { key: 'avif-photo', label: this.t('image-compressor.hero.popularChips.avifPhoto') },
+        { key: 'jpeg-standard', label: this.t('image-compressor.hero.popularChips.jpegStandard') },
+        { key: 'png-lossless', label: this.t('image-compressor.hero.popularChips.pngLossless') },
+        { key: 'email', label: this.t('image-compressor.hero.popularChips.email') },
+        { key: 'mobile', label: this.t('image-compressor.hero.popularChips.mobile') }
+      ],
+      // Group 3: Savings Goals & High-Impact Targets
+      [
+        { key: 'reduce-50', label: this.t('image-compressor.hero.popularChips.reduce50') },
+        { key: 'reduce-70', label: this.t('image-compressor.hero.popularChips.reduce70') },
+        { key: 'under-100kb', label: this.t('image-compressor.hero.popularChips.under100kb') },
+        { key: 'hero', label: this.t('image-compressor.hero.popularChips.hero') },
+        { key: 'portfolio', label: this.t('image-compressor.hero.popularChips.portfolio') },
+        { key: 'avatar', label: this.t('image-compressor.hero.popularChips.avatar') }
+      ]
+    ];
+  });
 
   readonly currentGroupIndex = signal<number>(0);
   readonly previousGroupIndex = signal<number | null>(null);
@@ -1286,7 +1365,7 @@ export class UploadLandingComponent implements OnInit, OnDestroy {
       if (this.isPopularPaused) return;
 
       const prev = this.currentGroupIndex();
-      const next = (prev + 1) % this.popularGroups.length;
+      const next = (prev + 1) % this.popularGroups().length;
 
       this.previousGroupIndex.set(prev);
       this.currentGroupIndex.set(next);
@@ -1446,7 +1525,7 @@ export class UploadLandingComponent implements OnInit, OnDestroy {
       return;
     }
     const buttons = Array.from(
-      (this.sourceMenu()?.nativeElement as HTMLElement)?.querySelectorAll<HTMLButtonElement>('.menu-item-btn') || []
+      (this.sourceMenu()?.nativeElement as HTMLElement)?.querySelectorAll<HTMLButtonElement>('.menu-item-btn, .csi-main-btn') || []
     );
     if (buttons.length === 0) return;
     const currentIndex = buttons.indexOf(document.activeElement as HTMLButtonElement);
@@ -1500,7 +1579,19 @@ export class UploadLandingComponent implements OnInit, OnDestroy {
     if (src.id === 'device') {
       this.openFilePicker();
     } else if (src.id === 'clipboard') {
-      this.handleClipboardPaste();
+      if (this.cloudClipboard) {
+        void this.cloudClipboard.openImportPicker({
+          title: this.t('image-compressor.toast.importClipboardTitle'),
+          acceptExtensions: ['png', 'jpg', 'jpeg', 'webp', 'avif', 'heic', 'svg', 'gif', 'tiff', 'bmp'],
+          multiple: true
+        }).then((files) => {
+          if (files.length > 0) {
+            this.filesSelected.emit(files);
+          }
+        });
+      } else {
+        this.handleClipboardPaste();
+      }
     } else if (src.id === 'drive' || src.id === 'dropbox' || src.id === 'onedrive') {
       this.openCloudPicker(src.id);
     }
@@ -1509,7 +1600,7 @@ export class UploadLandingComponent implements OnInit, OnDestroy {
   async handleClipboardPaste(): Promise<void> {
     try {
       if (typeof navigator === 'undefined' || !navigator.clipboard || !navigator.clipboard.read) {
-        this.showPasteToast('Clipboard access not supported');
+        this.showPasteToast(this.t('image-compressor.toast.clipboardUnsupported'));
         return;
       }
       const items = await navigator.clipboard.read();
@@ -1527,10 +1618,10 @@ export class UploadLandingComponent implements OnInit, OnDestroy {
       if (files.length > 0) {
         this.filesSelected.emit(files);
       } else {
-        this.showPasteToast('No image found in clipboard');
+        this.showPasteToast(this.t('image-compressor.toast.clipboardEmpty'));
       }
     } catch {
-      this.showPasteToast('No image found in clipboard');
+      this.showPasteToast(this.t('image-compressor.toast.clipboardEmpty'));
     }
   }
 

@@ -1,7 +1,8 @@
 // apps/tool-device-studio/src/components/device-studio.component.ts
-import { Component, inject, input, output, effect, ChangeDetectionStrategy } from '@angular/core';
+import { Component, inject, input, output, effect, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterOutlet } from '@angular/router';
+import { OperationConfig, applyOperationSeoTags, resolveActiveOperationFromLocation } from '@acklet/shared';
 import { DeviceStudioStateService, resetDeviceStudioScroll } from '../services/device-studio-state.service';
 import { DeviceStudioTab } from '../models/device.models';
 import { DeviceStudioLandingComponent } from './landing/device-studio-landing.component';
@@ -14,6 +15,7 @@ import { IpCheckerModuleComponent } from './ip/ip-checker-module.component';
 import { ScreenShareModuleComponent } from './screen/screen-share-module.component';
 import { TsIconComponent } from '@acklet/tool-shell';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-device-studio',
   standalone: true,
@@ -29,7 +31,7 @@ import { TsIconComponent } from '@acklet/tool-shell';
     SpeedTestModuleComponent,
     IpCheckerModuleComponent,
     ScreenShareModuleComponent,
-    TsIconComponent
+    TsIconComponent, TranslocoPipe
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -42,6 +44,9 @@ import { TsIconComponent } from '@acklet/tool-shell';
 
       <!-- Main Workspace Container -->
       <main class="centralized-workspace-container" role="main">
+        @if (activeOperation) {
+          <h1 class="sr-only">{{ activeOperation.h1 | transloco }}</h1>
+        }
         <router-outlet #outlet="outlet" (activate)="onRouteActivate()" />
 
         <!-- Non-routed fallback for unit tests and direct embeds -->
@@ -177,12 +182,40 @@ import { TsIconComponent } from '@acklet/tool-shell';
     }
   `]
 })
-export class DeviceStudioComponent {
+export class DeviceStudioComponent implements OnInit {
   public readonly state = inject(DeviceStudioStateService);
   public readonly adConfig = inject(AdConfigService);
+  public readonly activeOperation: OperationConfig | null = (() => {
+    const op = resolveActiveOperationFromLocation();
+    return op?.toolSlug === 'device-studio' ? op : null;
+  })();
 
   public readonly externalActiveTab = input<string>();
   public readonly activeTabChange = output<string>();
+
+  ngOnInit(): void {
+    if (this.activeOperation?.toolSlug === 'device-studio') {
+      applyOperationSeoTags(this.activeOperation);
+      this.applyOperationPrefill(this.activeOperation.prefill);
+    }
+  }
+
+  public applyOperationPrefill(prefill: Record<string, unknown>): void {
+    if (!prefill) return;
+    const mod = prefill['module'];
+    if (
+      mod === 'webcam' ||
+      mod === 'microphone' ||
+      mod === 'speaker' ||
+      mod === 'speed' ||
+      mod === 'ip' ||
+      mod === 'screen' ||
+      mod === 'history' ||
+      mod === 'landing'
+    ) {
+      this.state.setActiveTab(mod);
+    }
+  }
 
   public onRouteActivate(): void {
     resetDeviceStudioScroll();

@@ -1,25 +1,26 @@
 // apps/tool-temp-email/src/components/email-viewer/email-viewer.component.ts
 import { Component, input, output, signal, computed, effect, inject, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { TsIconComponent, EmptyDropStateComponent } from '@acklet/tool-shell';
+import { TsIconComponent, EmptyDropStateComponent, ToolI18nService } from '@acklet/tool-shell';
 import { MessageDetail, EmailScanResults, MessageAttachment } from '../../models/temp-email.models';
 import { TempEmailService } from '../../services/temp-email.service';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-email-viewer',
   standalone: true,
-  imports: [CommonModule, TsIconComponent, EmptyDropStateComponent],
+  imports: [CommonModule, TsIconComponent, EmptyDropStateComponent, TranslocoPipe],
   template: `
-    <div class="email-viewer-container" role="region" aria-label="Email Message Content">
+    <div class="email-viewer-container" role="region" [attr.aria-label]="i18n.t('tempEmail.viewer.regionAria')">
       
       @if (!message()) {
-        <!-- Empty Selection State (Image 2 Style) -->
+        <!-- Empty Selection State -->
         <shared-empty-drop-state
           leftIcon="mail"
           centerIcon="file-text"
           rightIcon="inbox"
-          heading="Add anything"
-          subtext="Drop files, folders or text to get started."
+          [heading]="i18n.t('tempEmail.inbox.emptyHeading')"
+          [subtext]="i18n.t('tempEmail.inbox.emptySubtext')"
         />
       } @else {
         <!-- Active Email View -->
@@ -31,10 +32,10 @@ import { TempEmailService } from '../../services/temp-email.service';
               type="button"
               class="back-to-inbox-btn"
               (click)="backToList.emit()"
-              aria-label="Back to inbox list"
+              [attr.aria-label]="i18n.t('tempEmail.viewer.backToInbox')"
             >
               <ts-icon name="arrow-left" [size]="16" />
-              <span>Back to Inbox</span>
+              <span>{{ i18n.t('tempEmail.viewer.backToInbox') }}</span>
             </button>
           </div>
 
@@ -42,7 +43,7 @@ import { TempEmailService } from '../../services/temp-email.service';
           <div class="email-header-card">
             <!-- Title & Actions Row -->
             <div class="header-top-row">
-              <h2 class="email-subject-title">{{ message()?.subject || '(No subject)' }}</h2>
+              <h2 class="email-subject-title">{{ message()?.subject || i18n.t('tempEmail.inbox.noSubject') }}</h2>
 
               <!-- Action Toolbar (ALWAYS VISIBLE) -->
               <div class="viewer-action-bar">
@@ -50,46 +51,46 @@ import { TempEmailService } from '../../services/temp-email.service';
                   type="button"
                   class="viewer-btn"
                   (click)="copyRawText()"
-                  title="Copy plain text body"
-                  aria-label="Copy plain text"
+                  [title]="i18n.t('tempEmail.viewer.copyText')"
+                  [attr.aria-label]="i18n.t('tempEmail.viewer.copyText')"
                 >
                   <ts-icon [name]="copiedBody() ? 'check' : 'copy'" [size]="14" />
-                  <span class="btn-text hide-on-mobile">{{ copiedBody() ? 'Copied' : 'Copy Text' }}</span>
+                  <span class="btn-text hide-on-mobile">{{ copiedBody() ? i18n.t('tempEmail.viewer.copied') : i18n.t('tempEmail.viewer.copyText') }}</span>
                 </button>
 
                 <button
                   type="button"
                   class="viewer-btn"
                   (click)="downloadEmail()"
-                  title="Download raw email message (.eml)"
-                  aria-label="Download raw message"
+                  [title]="i18n.t('tempEmail.viewer.exportTitle')"
+                  [attr.aria-label]="i18n.t('tempEmail.viewer.export')"
                 >
                   <ts-icon name="download" [size]="14" />
-                  <span class="btn-text hide-on-mobile">Export</span>
+                  <span class="btn-text hide-on-mobile">{{ i18n.t('tempEmail.viewer.export') }}</span>
                 </button>
 
                 <button
                   type="button"
                   class="viewer-btn delete-action-btn"
                   (click)="deleteMessage.emit(message()!.id)"
-                  title="Delete this message"
-                  aria-label="Delete message"
+                  [title]="i18n.t('tempEmail.viewer.deleteTitle')"
+                  [attr.aria-label]="i18n.t('tempEmail.viewer.delete')"
                 >
                   <ts-icon name="trash" [size]="14" />
-                  <span class="btn-text hide-on-mobile">Delete</span>
+                  <span class="btn-text hide-on-mobile">{{ i18n.t('tempEmail.viewer.delete') }}</span>
                 </button>
               </div>
             </div>
 
             <!-- Subtle OTP Quick-Copy Strip (Non-intrusive header pill) -->
             @if (scanResults()?.otp; as otp) {
-              <div class="subtle-otp-strip animate-fade-in" role="region" aria-label="Detected verification code">
+              <div class="subtle-otp-strip animate-fade-in" role="region" [attr.aria-label]="i18n.t('tempEmail.viewer.verificationCode')">
                 <div class="subtle-otp-left">
                   <ts-icon name="zap" [size]="15" class="subtle-otp-icon" />
-                  <span class="subtle-otp-label">Verification Code:</span>
-                  <span class="subtle-otp-code font-mono">{{ otp.code }}</span>
+                  <span class="subtle-otp-label">{{ i18n.t('tempEmail.viewer.verificationCode') }}</span>
+                  <span class="subtle-otp-code font-mono" dir="ltr">{{ otp.code }}</span>
                   @if (otp.contextPhrase) {
-                    <span class="subtle-otp-context">({{ otp.contextPhrase }})</span>
+                    <span class="subtle-otp-context" dir="ltr">({{ otp.contextPhrase }})</span>
                   }
                 </div>
                 <button
@@ -97,11 +98,11 @@ import { TempEmailService } from '../../services/temp-email.service';
                   class="subtle-otp-copy-btn"
                   (click)="copyOtpCode(otp.code)"
                   [class.is-copied]="copiedOtp()"
-                  [title]="copiedOtp() ? 'Code Copied' : 'Copy verification code'"
-                  aria-label="Copy verification code"
+                  [title]="copiedOtp() ? i18n.t('tempEmail.viewer.copied') : i18n.t('tempEmail.viewer.copyCode')"
+                  [attr.aria-label]="i18n.t('tempEmail.viewer.copyCode')"
                 >
                   <ts-icon [name]="copiedOtp() ? 'check' : 'copy'" [size]="13" />
-                  <span>{{ copiedOtp() ? 'Copied' : 'Copy Code' }}</span>
+                  <span>{{ copiedOtp() ? i18n.t('tempEmail.viewer.copied') : i18n.t('tempEmail.viewer.copyCode') }}</span>
                 </button>
               </div>
             }
@@ -116,11 +117,11 @@ import { TempEmailService } from '../../services/temp-email.service';
                   <span class="sender-name-text">
                     {{ message()!.from.name || message()!.from.address }}
                   </span>
-                  <span class="sender-addr-text font-mono">
-                    &lt;{{ message()!.from.address }}&gt;
+                  <span class="sender-addr-text font-mono" dir="ltr">
+                    {{ 'tempEmail.emailViewer.ltGt' | transloco : { v0: (message()!.from.address) } }}
                   </span>
                   <span class="to-recipient-text">
-                    to {{ getToAddresses() }}
+                    {{ i18n.t('tempEmail.viewer.to') }} {{ getToAddresses() }}
                   </span>
                 </div>
               </div>
@@ -141,7 +142,7 @@ import { TempEmailService } from '../../services/temp-email.service';
             <div class="attachments-container">
               <span class="attachments-label">
                 <ts-icon name="folder" [size]="14" />
-                <span>{{ message()!.attachments.length }} Attachment(s):</span>
+                <span>{{ i18n.plural(message()!.attachments.length, 'tempEmail.viewer.attachmentsPlural') }}</span>
               </span>
               <div class="attachments-pills-row">
                 @for (att of message()!.attachments; track att.id) {
@@ -149,11 +150,11 @@ import { TempEmailService } from '../../services/temp-email.service';
                     type="button"
                     class="attachment-pill"
                     (click)="downloadAttachment(att)"
-                    [title]="'Download ' + att.filename"
+                    [title]="att.filename"
                   >
                     <ts-icon name="download" [size]="12" />
-                    <span class="att-name text-truncate">{{ att.filename }}</span>
-                    <span class="att-size">{{ formatBytes(att.size) }}</span>
+                    <span class="att-name text-truncate" dir="ltr">{{ att.filename }}</span>
+                    <span class="att-size" dir="ltr">{{ formatBytes(att.size) }}</span>
                   </button>
                 }
               </div>
@@ -168,7 +169,7 @@ import { TempEmailService } from '../../services/temp-email.service';
               [srcdoc]="sanitizedHtmlDoc()"
               sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"
               referrerpolicy="no-referrer"
-              title="Email message body"
+              [title]="i18n.t('tempEmail.viewer.iframeTitle')"
             ></iframe>
           </div>
 
@@ -359,6 +360,14 @@ import { TempEmailService } from '../../services/temp-email.service';
       background: var(--accent-soft, color-mix(in srgb, var(--tool-accent, var(--accent, #3B82F6)) 22%, transparent));
       border-color: var(--accent, #3B82F6);
       transform: translateX(-2px);
+    }
+
+    :host-context([dir='rtl']) .back-to-inbox-btn ts-icon {
+      transform: scaleX(-1);
+    }
+
+    :host-context([dir='rtl']) .back-to-inbox-btn:hover {
+      transform: translateX(2px);
     }
 
     :host-context([data-theme="light"]) .back-to-inbox-btn,
@@ -848,6 +857,7 @@ import { TempEmailService } from '../../services/temp-email.service';
 })
 export class EmailViewerComponent {
   private readonly emailService = inject(TempEmailService);
+  readonly i18n = inject(ToolI18nService);
 
   readonly message = input<MessageDetail | null>(null);
   readonly scanResults = input<EmailScanResults | null>(null);
@@ -1105,33 +1115,16 @@ export class EmailViewerComponent {
 
   getToAddresses(): string {
     const to = this.message()?.to;
-    if (!to || to.length === 0) return 'me';
+    if (!to || to.length === 0) return this.i18n.t('tempEmail.viewer.me');
     return to.map(t => t.name || t.address).join(', ');
   }
 
   formatFullDate(isoDate: string): string {
-    if (!isoDate) return '';
-    try {
-      return new Date(isoDate).toLocaleString(undefined, {
-        dateStyle: 'medium',
-        timeStyle: 'short'
-      });
-    } catch {
-      return isoDate;
-    }
+    return this.i18n.formatDateTime(isoDate);
   }
 
   formatRelativeTime(isoDate: string): string {
-    if (!isoDate) return '';
-    try {
-      const diffSec = Math.floor((Date.now() - new Date(isoDate).getTime()) / 1000);
-      if (diffSec < 60) return 'Just now';
-      if (diffSec < 3600) return `${Math.floor(diffSec / 60)}m ago`;
-      if (diffSec < 86400) return `${Math.floor(diffSec / 3600)}h ago`;
-      return `${Math.floor(diffSec / 86400)}d ago`;
-    } catch {
-      return '';
-    }
+    return this.i18n.formatRelativeTime(isoDate);
   }
 
   formatBytes(bytes: number): string {

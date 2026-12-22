@@ -1,30 +1,32 @@
 // packages/tool-shell/src/components/search/ts-search.component.ts
-import { Component, input, output } from '@angular/core';
+import { Component, inject, input, output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TsIconComponent } from '../icon/ts-icon.component';
+import { ToolI18nService } from '../../services/tool-i18n.service';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'ts-search',
   standalone: true,
-  imports: [CommonModule, FormsModule, TsIconComponent],
+  imports: [CommonModule, FormsModule, TsIconComponent, TranslocoPipe],
   template: `
     <div class="ts-search-field-wrap">
       <ts-icon name="search" [size]="14" class="ts-search-input-icon" />
       <input
         type="text"
         class="ts-search-input"
-        [placeholder]="placeholder()"
+        [placeholder]="placeholder() || i18n.t('shell.sidebar.filterPlaceholder')"
         [ngModel]="value()"
         (ngModelChange)="valueChange.emit($event)"
-        aria-label="Search tools"
+        [attr.aria-label]="i18n.t('shell.sidebar.searchTools')"
       />
       @if (value()) {
         <button 
           type="button" 
           class="ts-search-clear-btn" 
           (click)="valueChange.emit('')"
-          aria-label="Clear search"
+          [attr.aria-label]="i18n.t('shell.hub.clearSearch')"
         >
           <ts-icon name="x" [size]="12" />
         </button>
@@ -40,14 +42,16 @@ import { TsIconComponent } from '../icon/ts-icon.component';
     }
     .ts-search-input-icon {
       position: absolute;
-      left: 10px;
+      inset-inline-start: 10px;
       color: var(--ts-text-subtle);
       pointer-events: none;
     }
     .ts-search-input {
       width: 100%;
       height: 36px;
-      padding: 0 28px 0 32px;
+      padding-block: 0;
+      padding-inline-start: 32px;
+      padding-inline-end: 28px;
       background: var(--ts-surface-inset, #F6F7F7);
       border: 1px solid var(--ts-surface-inset-border, rgba(15, 23, 42, 0.06));
       border-radius: 10px;
@@ -73,7 +77,7 @@ import { TsIconComponent } from '../icon/ts-icon.component';
     }
     .ts-search-clear-btn {
       position: absolute;
-      right: 6px;
+      inset-inline-end: 6px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -92,7 +96,8 @@ import { TsIconComponent } from '../icon/ts-icon.component';
   `]
 })
 export class TsSearchComponent {
+  readonly i18n = inject(ToolI18nService);
   readonly value = input<string>('');
-  readonly placeholder = input<string>('Filter tools...');
+  readonly placeholder = input<string>('');
   readonly valueChange = output<string>();
 }

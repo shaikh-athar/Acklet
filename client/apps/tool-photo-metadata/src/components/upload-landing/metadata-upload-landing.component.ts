@@ -14,7 +14,9 @@ import {
   inject,
 } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
-import { TsIconComponent } from '@acklet/tool-shell';
+import { TsIconComponent, TsCloudSourceItemComponent, CloudDropboxService, CloudGoogleDriveService, UnifiedCloudAccount, createAnimatedDisclosure } from '@acklet/tool-shell';
+import { ToolMappedIconComponent } from '@acklet/icons';
+import { resolveActiveOperationFromLocation } from '@acklet/shared';
 import { MetadataRotatingHeadingComponent } from '../rotating-heading/metadata-rotating-heading.component';
 import { FILE_PICKER_ACCEPT } from '../../engine/binary-reader.util';
 import {
@@ -23,10 +25,11 @@ import {
   PopularMetadataTaskChip,
 } from '../../config/hero-lines.config';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-metadata-upload-landing',
   standalone: true,
-  imports: [CommonModule, TsIconComponent, MetadataRotatingHeadingComponent],
+  imports: [CommonModule, TsIconComponent, TsCloudSourceItemComponent, ToolMappedIconComponent, MetadataRotatingHeadingComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div
@@ -39,17 +42,16 @@ import {
       <input
         #fileInput
         type="file"
-        multiple
-        [attr.accept]="fileAccept"
+        multiple [attr.accept]="fileAccept"
         class="sr-only"
-        aria-label="Choose photos to inspect and clean"
+        [attr.aria-label]="'photo-metadata.metadataUploadLanding.choosePhotosToInspectAndClean' | transloco"
         (change)="onFileInputChange($event)"
       />
 
       <!-- 1. Changeable / Rotating Hero Headline -->
       <app-metadata-rotating-heading
         [lines]="heroLines"
-        [interval]="4200"
+        [interval]="activeOperation ? 0 : 4200"
         class="pm-hero-heading"
       />
 
@@ -62,14 +64,14 @@ import {
               class="pm-hero-select-btn"
               (click)="openPicker()"
               [disabled]="isLoading()"
-              aria-label="Select files from this device"
+              [attr.aria-label]="'photo-metadata.metadataUploadLanding.selectFilesFromThisDeviceAria' | transloco"
             >
               @if (isLoading()) {
                 <span class="pm-btn-spinner" aria-hidden="true"></span>
-                <span>Reading photos…</span>
+                <span>{{ 'photo-metadata.metadataUploadLanding.readingPhotos' | transloco }}</span>
               } @else {
                 <ts-icon name="plus" [size]="17" />
-                <span>Select files</span>
+                <span>{{ 'photo-metadata.metadataUploadLanding.selectFiles' | transloco }}</span>
               }
             </button>
 
@@ -82,8 +84,8 @@ import {
               [disabled]="isLoading()"
               [attr.aria-expanded]="isMenuOpen()"
               aria-haspopup="menu"
-              aria-label="More file sources"
-              title="More sources"
+              [attr.aria-label]="'photo-metadata.metadataUploadLanding.moreFileSourcesAria' | transloco"
+              [attr.title]="'photo-metadata.metadataUploadLanding.moreSourcesTitle' | transloco"
             >
               <ts-icon
                 name="chevron-down"
@@ -94,75 +96,64 @@ import {
             </button>
           </div>
 
-          @if (isMenuOpen()) {
-            <div class="pm-source-menu" role="menu" aria-label="Choose photo source">
+          @if (sourceMenu.rendered()) {
+            <div class="pm-source-menu" [class.is-closing]="sourceMenu.closing()" role="menu" [attr.aria-label]="'photo-metadata.metadataUploadLanding.choosePhotoSourceAria' | transloco">
               <button
                 type="button"
                 class="pm-menu-item"
                 role="menuitem"
-                title="Choose photos from this device"
+                [attr.title]="'photo-metadata.metadataUploadLanding.choosePhotosFromThisDeviceTitle' | transloco"
                 (click)="onSelectFromDevice()"
               >
                 <ts-icon name="hard-drive" [size]="16" class="pm-menu-icon" />
-                <span class="pm-menu-label">This device</span>
+                <span class="pm-menu-label">{{ 'common.sources.thisDevice' | transloco }}</span>
               </button>
 
-              <button
-                type="button"
-                class="pm-menu-item is-disabled"
-                role="menuitem"
-                disabled
-                aria-disabled="true"
-                title="Google Drive coming soon"
-              >
-                <span class="pm-menu-brand-icon" aria-hidden="true">
-                  <svg viewBox="0 0 87.3 78" width="16" height="16">
-                    <path d="m6.6 66.85 3.85 6.65c.8 1.4 1.95 2.5 3.3 3.3l13.75-23.8h-27.5c0 1.55.4 3.1 1.2 4.5z" fill="#0066da"/>
-                    <path d="m43.65 25-13.75-23.8c-1.35.8-2.5 1.9-3.3 3.3l-25.4 44a9.06 9.06 0 0 0 -1.2 4.5h27.5z" fill="#00ac47"/>
-                    <path d="m73.55 76.8c1.35-.8 2.5-1.9 3.3-3.3l1.6-2.75 7.65-13.25c.8-1.4 1.2-2.95 1.2-4.5h-27.502l5.852 11.5z" fill="#ea4335"/>
-                    <path d="m43.65 25 13.75-23.8c-1.35-.8-2.9-1.2-4.5-1.2h-18.5c-1.6 0-3.15.45-4.5 1.2z" fill="#00832d"/>
-                    <path d="m59.8 53h-32.3l-13.75 23.8c1.35.8 2.9 1.2 4.5 1.2h50.8c1.6 0 3.15-.45 4.5-1.2z" fill="#2684fc"/>
-                    <path d="m73.4 26.5-12.7-22c-.8-1.4-1.95-2.5-3.3-3.3l-13.75 23.8 16.15 28h27.45c0-1.55-.4-3.1-1.2-4.5z" fill="#ffba00"/>
-                  </svg>
-                </span>
-                <span class="pm-menu-label">Google Drive</span>
-                <span class="pm-menu-badge">Coming soon</span>
-              </button>
+              <ts-cloud-source-item
+                provider="google"
+                label="Google Drive"
+                [isConfigured]="isGoogleDriveConfigured()"
+                [unconfiguredBadge]="'common.status.setupNeeded' | transloco"
+                [tooltip]="'photo-metadata.metadataUploadLanding.importPhotosFromGoogleDrive' | transloco"
+                [itemIndex]="1"
+                (pickDefault)="onSelectFromGoogleDrive()"
+                (pickAccount)="onSelectFromGoogleDrive($event.id)"
+                (accountAdded)="onSelectFromGoogleDrive($event?.id)"
+              />
 
-              <button
-                type="button"
-                class="pm-menu-item is-disabled"
-                role="menuitem"
-                disabled
-                aria-disabled="true"
-                title="Dropbox coming soon"
-              >
-                <span class="pm-menu-brand-icon" aria-hidden="true">
-                  <svg viewBox="0 0 43 40" width="16" height="16" fill="#0061FF">
-                    <path d="M12.6 0L0 8.1l8.9 7.1 12.6-7.8L12.6 0zm17.8 0l-8.9 7.4 12.6 7.8L43 8.1 30.4 0zM0 22.3l12.6 8.1 8.9-7.4-12.6-7.8L0 22.3zm34.1-7.1l-12.6 7.8 8.9 7.4L43 22.3l-8.9-7.1zM21.5 25l-8.9 7.4-3.8-2.5v2.8l12.7 7.6 12.7-7.6v-2.8l-3.8 2.5L21.5 25z"/>
-                  </svg>
-                </span>
-                <span class="pm-menu-label">Dropbox</span>
-                <span class="pm-menu-badge">Coming soon</span>
-              </button>
+              <ts-cloud-source-item
+                provider="dropbox"
+                label="Dropbox"
+                [isConfigured]="isDropboxConfigured()"
+                [unconfiguredBadge]="'common.status.setupNeeded' | transloco"
+                [tooltip]="'photo-metadata.metadataUploadLanding.importPhotosFromDropbox' | transloco"
+                [itemIndex]="2"
+                (pickDefault)="onSelectFromDropbox()"
+                (pickAccount)="onSelectFromDropbox($event.id)"
+                (accountAdded)="onSelectFromDropbox($event?.id)"
+              />
 
               <button
                 type="button"
                 class="pm-menu-item"
                 role="menuitem"
-                title="Paste an image from your clipboard (Ctrl+V / ⌘V)"
+                [attr.title]="'photo-metadata.metadataUploadLanding.pasteAnImageFromYourClipboard' | transloco"
+                (pointerenter)="clipboardItemHovered.set(true)"
+                (pointerleave)="clipboardItemHovered.set(false)"
+                (focusin)="clipboardItemHovered.set(true)"
+                (focusout)="clipboardItemHovered.set(false)"
                 (click)="onSelectFromClipboard()"
               >
-                <ts-icon name="clipboard" [size]="16" class="pm-menu-icon" />
-                <span class="pm-menu-label">Clipboard</span>
-                <span class="pm-menu-shortcut">Ctrl+V</span>
+                <app-tool-mapped-icon toolId="clipboard" [size]="16" [active]="clipboardItemHovered()" class="pm-menu-icon" />
+                <span class="pm-menu-label">{{ 'common.sources.clipboard' | transloco }}</span>
+                <span class="pm-menu-shortcut">{{ 'photo-metadata.metadataUploadLanding.ctrlV' | transloco }}</span>
               </button>
             </div>
           }
         </div>
 
         <p class="pm-hero-subtitle">
-        Works with JPEG, PNG, APNG, WebP, GIF, BMP, SVG, TIFF, AVIF, HEIC, JXL, ICO &amp; RAW.
+        {{ 'photo-metadata.metadataUploadLanding.worksWithJpegPngApngWebp' | transloco }}
         </p>
       </div>
 
@@ -174,14 +165,14 @@ import {
         (focusin)="onPopularHover(true)"
         (focusout)="onPopularHover(false)"
       >
-        <span class="pm-popular-label">Popular tasks</span>
+        <span class="pm-popular-label">{{ 'photo-metadata.metadataUploadLanding.popularTasks' | transloco }}</span>
 
-        <div class="pm-popular-stage" role="region" aria-label="Popular photo metadata tasks">
+        <div class="pm-popular-stage" role="region" [attr.aria-label]="'photo-metadata.metadataUploadLanding.popularPhotoMetadataTasksAria' | transloco">
           @if (previousGroupIndex() !== null && !isReducedMotion()) {
             <div class="pm-popular-grid is-exiting" aria-hidden="true">
               @for (chip of popularGroups[previousGroupIndex()!]; track chip.id) {
                 <button type="button" tabindex="-1" class="pm-popular-chip">
-                  <span>{{ chip.label }}</span>
+                  <span>{{ chip.label | transloco }}</span>
                 </button>
               }
             </div>
@@ -196,9 +187,9 @@ import {
                 type="button"
                 class="pm-popular-chip"
                 (click)="onChipClick(chip)"
-                [title]="'Start &quot;' + chip.label + '&quot; and select photos'"
+                [title]="chip.label | transloco"
               >
-                <span>{{ chip.label }}</span>
+                <span>{{ chip.label | transloco }}</span>
               </button>
             }
           </div>
@@ -208,7 +199,7 @@ import {
       @if (isDragOver()) {
         <div class="pm-landing-drop-overlay" aria-hidden="true">
           <ts-icon name="upload-cloud" [size]="30" />
-          <span>Drop photos (JPEG, PNG, WebP, GIF, SVG, TIFF, AVIF, HEIC, RAW) to inspect &amp; clean</span>
+          <span>{{ 'photo-metadata.metadataUploadLanding.dropPhotosJpegPngWebpGif' | transloco }}</span>
         </div>
       }
     </div>
@@ -398,7 +389,13 @@ import {
       flex-direction: column;
       gap: 2px;
       z-index: 100;
-      animation: pmSourceMenuIn 160ms cubic-bezier(0.22, 1, 0.36, 1) both;
+      transform-origin: top center;
+      animation: pmSourceMenuIn 190ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .pm-source-menu.is-closing {
+      pointer-events: none;
+      animation: pmSourceMenuOut 155ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
     }
 
     .pm-menu-item {
@@ -461,11 +458,22 @@ import {
     @keyframes pmSourceMenuIn {
       from {
         opacity: 0;
-        transform: translateX(-50%) translateY(-4px) scale(0.98);
+        transform: translateX(-50%) translateY(-6px) scale(0.95);
       }
       to {
         opacity: 1;
         transform: translateX(-50%) translateY(0) scale(1);
+      }
+    }
+
+    @keyframes pmSourceMenuOut {
+      from {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0) scale(1);
+      }
+      to {
+        opacity: 0;
+        transform: translateX(-50%) translateY(-6px) scale(0.95);
       }
     }
 
@@ -667,19 +675,37 @@ export class MetadataUploadLandingComponent implements OnInit, OnDestroy {
   readonly selectGroupRef = viewChild<ElementRef<HTMLElement>>('selectGroupRef');
 
   readonly isDragOver = signal<boolean>(false);
-  readonly isMenuOpen = signal<boolean>(false);
+  readonly sourceMenu = createAnimatedDisclosure(170);
+  readonly isMenuOpen = this.sourceMenu.open;
+  readonly clipboardItemHovered = signal<boolean>(false);
   readonly currentGroupIndex = signal<number>(0);
   readonly previousGroupIndex = signal<number | null>(null);
   readonly isReducedMotion = signal<boolean>(false);
   readonly isPopularPaused = signal<boolean>(false);
 
-  readonly heroLines = PHOTO_METADATA_HERO_LINES;
+  readonly activeOperation = (() => {
+    const op = resolveActiveOperationFromLocation();
+    return op?.toolSlug === 'photo-metadata' ? op : null;
+  })();
+  readonly heroLines = this.activeOperation
+    ? [{ text: this.activeOperation.h1 }]
+    : PHOTO_METADATA_HERO_LINES;
   readonly popularGroups = POPULAR_METADATA_TASK_GROUPS;
   readonly fileAccept = FILE_PICKER_ACCEPT;
 
   private readonly platformId = inject(PLATFORM_ID);
+  private readonly cloudDropbox = inject(CloudDropboxService, { optional: true });
+  private readonly cloudGoogleDrive = inject(CloudGoogleDriveService, { optional: true });
   private groupTimerId: ReturnType<typeof setInterval> | null = null;
   private animTimerId: ReturnType<typeof setTimeout> | null = null;
+
+  isDropboxConfigured(): boolean {
+    return Boolean(this.cloudDropbox?.isConfigured());
+  }
+
+  isGoogleDriveConfigured(): boolean {
+    return Boolean(this.cloudGoogleDrive?.isPickerConfigured());
+  }
 
   ngOnInit(): void {
     if (isPlatformBrowser(this.platformId) && typeof window !== 'undefined') {
@@ -707,18 +733,19 @@ export class MetadataUploadLandingComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.sourceMenu.destroy();
     if (this.groupTimerId) clearInterval(this.groupTimerId);
     if (this.animTimerId) clearTimeout(this.animTimerId);
   }
 
   openPicker(): void {
-    this.isMenuOpen.set(false);
+    this.sourceMenu.close();
     this.fileInput()?.nativeElement.click();
   }
 
   toggleMenu(event: Event): void {
     event.stopPropagation();
-    this.isMenuOpen.update((v) => !v);
+    this.sourceMenu.toggle();
   }
 
   onSelectFromDevice(): void {
@@ -726,8 +753,32 @@ export class MetadataUploadLandingComponent implements OnInit, OnDestroy {
   }
 
   onSelectFromClipboard(): void {
-    this.isMenuOpen.set(false);
+    this.sourceMenu.close();
     this.clipboardPasteClick.emit();
+  }
+
+  async onSelectFromDropbox(accountId?: string): Promise<void> {
+    await this.selectFromCloud('dropbox', accountId);
+  }
+
+  async onSelectFromGoogleDrive(accountId?: string): Promise<void> {
+    await this.selectFromCloud('google', accountId);
+  }
+
+  private async selectFromCloud(provider: 'dropbox' | 'google', accountId?: string): Promise<void> {
+    this.sourceMenu.close();
+    const opts = {
+      title: provider === 'google' ? 'Import photos from Google Drive' : 'Import photos from Dropbox',
+      acceptExtensions: ['jpg', 'jpeg', 'png', 'webp', 'gif', 'bmp', 'svg', 'tiff', 'tif', 'avif', 'heic', 'heif', 'ico'],
+      multiple: true,
+      accountId
+    };
+    const files = provider === 'google'
+      ? await (this.cloudGoogleDrive?.openImportPicker(opts) ?? Promise.resolve([]))
+      : await (this.cloudDropbox?.openImportPicker(opts) ?? Promise.resolve([]));
+    if (files.length > 0) {
+      this.filesSelected.emit(files);
+    }
   }
 
   onChipClick(chip: PopularMetadataTaskChip): void {
@@ -774,13 +825,13 @@ export class MetadataUploadLandingComponent implements OnInit, OnDestroy {
     if (!this.isMenuOpen()) return;
     const host = this.selectGroupRef()?.nativeElement;
     if (host && !host.contains(event.target as Node)) {
-      this.isMenuOpen.set(false);
+      this.sourceMenu.close();
     }
   }
 
   @HostListener('window:keydown.escape')
   onEscape(): void {
-    this.isMenuOpen.set(false);
+    this.sourceMenu.close();
   }
 
   @HostListener('window:dragend')

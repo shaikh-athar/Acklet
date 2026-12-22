@@ -8,7 +8,7 @@ export const BACKGROUND_REMOVER_SCREEN_ROUTES: Routes = [
       import('./pages/bg-remover-landing.component').then(
         (m) => m.BgRemoverLandingComponent
       ),
-    title: 'Background Remover — Acklet',
+    title: 'background-remover.bgRemover.backgroundRemoverAcklet',
   },
   {
     path: 'upload',
@@ -16,7 +16,7 @@ export const BACKGROUND_REMOVER_SCREEN_ROUTES: Routes = [
       import('./pages/bg-remover-input.component').then(
         (m) => m.BgRemoverInputComponent
       ),
-    title: 'Background Remover — Upload & Configure | Acklet',
+    title: 'background-remover.routes.backgroundRemoverUploadAcklet',
   },
   {
     path: 'result',
@@ -24,7 +24,7 @@ export const BACKGROUND_REMOVER_SCREEN_ROUTES: Routes = [
       import('./pages/bg-remover-output.component').then(
         (m) => m.BgRemoverOutputComponent
       ),
-    title: 'Background Remover — Result | Acklet',
+    title: 'background-remover.routes.backgroundRemoverOutputAcklet',
   },
 ];
 

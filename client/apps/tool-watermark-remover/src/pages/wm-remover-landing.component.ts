@@ -14,20 +14,21 @@ import { WM_REMOVER_LIMITS } from '../models/wm-remover.models';
 import { WM_REMOVER_CONTENT, WmPresetChip } from '../config/wm-remover.content';
 import { WmRemoverStateService } from '../services/wm-remover-state.service';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-wm-remover-landing',
   standalone: true,
-  imports: [ToolHeroComponent, TsErrorBannerComponent, TsToolContentComponent],
+  imports: [ToolHeroComponent, TsErrorBannerComponent, TsToolContentComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="wm-landing-page">
       <!-- Section 1: Deep-link / Validation Banner -->
-      <section class="wm-landing-notice-section" aria-label="Status notice">
+      <section class="wm-landing-notice-section" [attr.aria-label]="'watermark-remover.wmRemoverLanding.statusNoticeAria' | transloco">
         @if (state.noticeMessage(); as notice) {
           <div class="wm-notice-wrap">
             <ts-error-banner
               variant="info"
-              title="No Image Loaded"
+              [title]="'watermark-remover.wmRemoverLanding.noImageLoadedTitle' | transloco"
               [message]="notice"
               (dismiss)="state.noticeMessage.set(null)"
             />
@@ -36,7 +37,7 @@ import { WmRemoverStateService } from '../services/wm-remover-state.service';
       </section>
 
       <!-- Section 2: Hero Upload Workspace -->
-      <section class="wm-landing-hero-section" aria-label="Upload image for watermark removal">
+      <section class="wm-landing-hero-section" [attr.aria-label]="'watermark-remover.wmRemoverLanding.uploadImageForWatermarkRemovalAria' | transloco">
         <ts-tool-hero
           headingId="wm-remover-hero-heading"
           [headlines]="content.landing.heroHeadlines"
@@ -68,7 +69,7 @@ import { WmRemoverStateService } from '../services/wm-remover-state.service';
       </section>
 
       <!-- Section 3: Tool Guide, Features & FAQ -->
-      <section class="wm-landing-info-section" aria-label="About Watermark Remover">
+      <section class="wm-landing-info-section" [attr.aria-label]="'watermark-remover.wmRemoverLanding.aboutWatermarkRemoverAria' | transloco">
         <ts-tool-content [tool]="manifest" />
       </section>
     </div>
@@ -126,14 +127,27 @@ export class WmRemoverLandingComponent {
 
   @HostListener('window:paste', ['$event'])
   onPaste(event: ClipboardEvent): void {
+    const target = event.target as HTMLElement | null;
+    if (
+      target &&
+      (target.tagName === 'INPUT' ||
+        target.tagName === 'TEXTAREA' ||
+        target.tagName === 'SELECT' ||
+        target.isContentEditable)
+    ) {
+      return;
+    }
     const items = event.clipboardData?.items;
-    if (!items) return;
     const files: File[] = [];
-    for (let i = 0; i < items.length; i++) {
-      if (items[i].type.startsWith('image/')) {
-        const f = items[i].getAsFile();
-        if (f) files.push(f);
+    if (items) {
+      for (let i = 0; i < items.length; i++) {
+        if (items[i].kind === 'file') {
+          const f = items[i].getAsFile();
+          if (f) files.push(f);
+        }
       }
+    } else if (event.clipboardData?.files?.length) {
+      files.push(...Array.from(event.clipboardData.files));
     }
     if (files.length > 0) {
       event.preventDefault();

@@ -1,5 +1,6 @@
 // apps/tool-device-studio/src/services/ip-checker.service.ts
-import { Injectable, signal } from '@angular/core';
+import { Injectable, inject, signal } from '@angular/core';
+import { ToolI18nService } from '@acklet/tool-shell';
 import {
   DualStackStatus,
   IpInfoMetrics,
@@ -90,7 +91,20 @@ interface FreeIpApiResponse {
   providedIn: 'root'
 })
 export class IpCheckerService {
+  private readonly i18n: ToolI18nService | null = (() => {
+    try {
+      return inject(ToolI18nService, { optional: true });
+    } catch {
+      return null;
+    }
+  })();
+
   public readonly metrics = signal<IpInfoMetrics>(DEFAULT_METRICS);
+
+  private tOrFallback(key: string, fallback: string): string {
+    const translated = this.i18n?.t(key);
+    return translated && translated !== key ? translated : fallback;
+  }
 
   public async fetchIpDetails(): Promise<IpInfoMetrics> {
     this.metrics.update(m => ({ ...m, isLoading: true, errorMessage: undefined }));
@@ -407,17 +421,18 @@ export class IpCheckerService {
     let score = 0;
 
     // 1. WebRTC Local LAN Protection (Up to 35 pts)
+    const webrtcLabel = this.tOrFallback('device-studio.ip.webrtcMasking', 'WebRTC Local LAN Masking');
     if (params.isWebRtcLeakProtected) {
       score += 35;
       factors.push({
-        label: 'WebRTC Local LAN Masking',
+        label: webrtcLabel,
         score: 35,
         status: 'pass',
         detail: 'Protected. Your browser shields internal LAN IP topology using mDNS (.local) candidate randomization.'
       });
     } else {
       factors.push({
-        label: 'WebRTC Local LAN Masking',
+        label: webrtcLabel,
         score: 0,
         status: 'fail',
         detail: 'Exposed. Active private network interface addresses were directly reported via WebRTC.'
@@ -425,10 +440,11 @@ export class IpCheckerService {
     }
 
     // 2. Protocol Footprint & Exposure (Up to 25 pts)
+    const protocolLabel = this.tOrFallback('device-studio.ip.protocolFootprint', 'Protocol Surface Footprint');
     if (params.dualStackStatus === 'ipv4-only' || params.dualStackStatus === 'ipv6-only') {
       score += 25;
       factors.push({
-        label: 'Protocol Surface Footprint',
+        label: protocolLabel,
         score: 25,
         status: 'pass',
         detail: `Single active protocol (${params.dualStackStatus.toUpperCase()}). Reduced correlation surface across dual networks.`
@@ -436,7 +452,7 @@ export class IpCheckerService {
     } else if (params.dualStackStatus === 'dual-stack') {
       score += 15;
       factors.push({
-        label: 'Protocol Surface Footprint',
+        label: protocolLabel,
         score: 15,
         status: 'check',
         detail: 'Dual-stack connection. Both public IPv4 and IPv6 addresses are concurrently addressable by remote hosts.'
@@ -444,7 +460,7 @@ export class IpCheckerService {
     } else {
       score += 10;
       factors.push({
-        label: 'Protocol Surface Footprint',
+        label: protocolLabel,
         score: 10,
         status: 'check',
         detail: 'Baseline IP address resolution verified.'
@@ -452,10 +468,11 @@ export class IpCheckerService {
     }
 
     // 3. Network Masking & ISP Visibility (Up to 20 pts)
+    const ispLabel = this.tOrFallback('device-studio.ip.ispMasking', 'ISP Intermediary Masking');
     if (params.isProxyOrVpn) {
       score += 20;
       factors.push({
-        label: 'ISP Intermediary Masking',
+        label: ispLabel,
         score: 20,
         status: 'pass',
         detail: 'Intermediary network detected. Traffic routes through a datacenter, proxy, or relay ASN, shielding residential ISP.'
@@ -463,7 +480,7 @@ export class IpCheckerService {
     } else {
       score += 10;
       factors.push({
-        label: 'ISP Intermediary Masking',
+        label: ispLabel,
         score: 10,
         status: 'check',
         detail: 'Residential broadband ISP exposed. Visited websites can identify your internet provider organization.'
@@ -473,7 +490,7 @@ export class IpCheckerService {
     // 4. Geolocation Granularity (Up to 20 pts)
     score += 20;
     factors.push({
-      label: 'Geolocation Regional Masking',
+      label: this.tOrFallback('device-studio.ip.geolocationMasking', 'Geolocation Regional Masking'),
       score: 20,
       status: 'pass',
       detail: 'Protected. IP coordinates point to your provider regional point-of-presence (PoP), not your exact residential address.'

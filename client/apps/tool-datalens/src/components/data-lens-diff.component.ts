@@ -6,6 +6,7 @@ import { IconComponent } from './icon.component';
 import { DataLensDiffService, DiffComputationResult, DiffLineItem, DiffFoldRegion, StructuralDiffNode, DiffOptions, DiffWordToken, LineDecorationSegment, DiffHunk } from '../services/data-lens-diff.service';
 import { DataLensService } from '../services/data-lens.service';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 export type DiffViewMode = 'split' | 'summaryTable';
 export type ChangeFilterType = 'all' | 'added' | 'removed' | 'changed' | 'moved';
 
@@ -28,7 +29,7 @@ export interface DiffPaneDisplayLine {
 @Component({
   selector: 'app-json-lens-diff',
   standalone: true,
-  imports: [CommonModule, FormsModule, IconComponent],
+  imports: [CommonModule, FormsModule, IconComponent, TranslocoPipe],
   template: `
     <div class="git-diff-container" #diffContainerTab tabindex="0">
       <!-- Top Engine Toolbar Strip -->
@@ -39,19 +40,19 @@ export interface DiffPaneDisplayLine {
             class="diff-mode-btn"
             [class.active]="diffMode() === 'textual'"
             (click)="diffMode.set('textual')"
-            data-tooltip="View raw line-by-line git-style differences"
+            [attr.data-tooltip]="'datalens.dataLensDiff.viewRawLineByLineGit' | transloco"
           >
             <app-icon name="file-code" class="icon-xs"></app-icon>
-            <span>Textual Diff</span>
+            <span>{{ 'datalens.dataLensDiff.textualDiff' | transloco }}</span>
           </button>
           <button
             class="diff-mode-btn"
             [class.active]="diffMode() === 'structural'"
             (click)="diffMode.set('structural')"
-            data-tooltip="Compare JSON abstract syntax tree ignoring key order and spacing"
+            [attr.data-tooltip]="'datalens.dataLensDiff.compareJsonAbstractSyntaxTreeIgnoring' | transloco"
           >
             <app-icon name="network" class="icon-xs"></app-icon>
-            <span>Structural AST Diff</span>
+            <span>{{ 'datalens.dataLensDiff.structuralAstDiff' | transloco }}</span>
           </button>
         </div>
 
@@ -63,19 +64,19 @@ export interface DiffPaneDisplayLine {
             class="diff-mode-btn"
             [class.active]="viewMode() === 'split'"
             (click)="viewMode.set('split')"
-            data-tooltip="Compare original and modified documents in dual side-by-side editable panes"
+            [attr.data-tooltip]="'datalens.dataLensDiff.compareOriginalAndModifiedDocumentsIn' | transloco"
           >
             <app-icon name="columns" class="icon-xs"></app-icon>
-            <span>Side-by-Side</span>
+            <span>{{ 'datalens.dataLensDiff.sideBySide' | transloco }}</span>
           </button>
           <button
             class="diff-mode-btn"
             [class.active]="viewMode() === 'summaryTable'"
             (click)="viewMode.set('summaryTable')"
-            data-tooltip="View sortable table of all detected changes with CSV export"
+            [attr.data-tooltip]="'datalens.dataLensDiff.viewSortableTableOfAllDetected' | transloco"
           >
             <app-icon name="table" class="icon-xs"></app-icon>
-            <span>Summary Table</span>
+            <span>{{ 'datalens.dataLensDiff.summaryTable' | transloco }}</span>
           </button>
         </div>
 
@@ -87,10 +88,10 @@ export interface DiffPaneDisplayLine {
             class="diff-option-btn ops-trigger-btn"
             [class.active]="showOpsMenu()"
             (click)="showOpsMenu.set(!showOpsMenu())"
-            data-tooltip="Configure comparison rules, display preferences, and sensitive masking"
+            [attr.data-tooltip]="'datalens.dataLensDiff.configureComparisonRulesDisplayPreferenc' | transloco"
           >
             <app-icon name="sliders" class="icon-xs"></app-icon>
-            <span>Diff Operations</span>
+            <span>{{ 'datalens.dataLensDiff.diffOperations' | transloco }}</span>
             @if (activeOptionsCount() > 0) {
               <span class="ops-active-badge">{{ activeOptionsCount() }}</span>
             }
@@ -103,39 +104,39 @@ export interface DiffPaneDisplayLine {
               <div class="ops-menu-header">
                 <div class="ops-header-title">
                   <app-icon name="sliders" class="icon-xs text-cyan-400"></app-icon>
-                  <span>Diff & Comparison Options</span>
+                  <span>{{ 'datalens.dataLensDiff.diffComparisonOptions' | transloco }}</span>
                 </div>
                 <!-- Presets selector -->
                 <div class="ops-presets-bar">
-                  <span class="ops-preset-label">Presets:</span>
-                  <button class="ops-preset-btn" (click)="applyPreset('strict')">Strict</button>
-                  <button class="ops-preset-btn" (click)="applyPreset('lenient')">Lenient API</button>
+                  <span class="ops-preset-label">{{ 'datalens.dataLensDiff.presets' | transloco }}</span>
+                  <button class="ops-preset-btn" (click)="applyPreset('strict')">{{ 'datalens.dataLensDiff.strict' | transloco }}</button>
+                  <button class="ops-preset-btn" (click)="applyPreset('lenient')">{{ 'datalens.dataLensDiff.lenientApi' | transloco }}</button>
                 </div>
               </div>
 
               <!-- Group 1: Comparison Logic -->
               <div class="ops-section">
-                <div class="ops-section-title">1. Comparison Logic</div>
+                <div class="ops-section-title">{{ 'datalens.dataLensDiff.k1ComparisonLogic' | transloco }}</div>
                 <label class="ops-checkbox-label">
                   <input type="checkbox" [ngModel]="options().ignoreKeyOrder" (ngModelChange)="updateOption('ignoreKeyOrder', $event)" />
-                  <span>Ignore Key Order (&#123;a,b&#125; == &#123;b,a&#125;)</span>
+                  <span>{{ 'datalens.dataLensDiff.ignoreKeyOrder123AB' | transloco }}</span>
                 </label>
 
                 <label class="ops-checkbox-label">
                   <input type="checkbox" [ngModel]="options().ignoreArrayOrder" (ngModelChange)="updateOption('ignoreArrayOrder', $event)" />
-                  <span>Ignore Array Order</span>
+                  <span>{{ 'datalens.dataLensDiff.ignoreArrayOrder' | transloco }}</span>
                 </label>
 
                 <!-- Match Arrays by Key with Auto-Detect -->
                 <div class="ops-input-row match-key-row">
-                  <span class="ops-input-label">Array Key Identity:</span>
+                  <span class="ops-input-label">{{ 'datalens.dataLensDiff.arrayKeyIdentity' | transloco }}</span>
                   <div class="match-key-input-wrap">
                     <input
                       type="text"
                       class="ops-text-input match-key-input"
                       [ngModel]="options().arrayMatchKey"
                       (ngModelChange)="updateOption('arrayMatchKey', $event)"
-                      placeholder="e.g. id, _id, email"
+                      [placeholder]="'datalens.dataLensDiff.eGIdIdEmailPlaceholder' | transloco"
                     />
                     @if (suggestedArrayKey()) {
                       <button
@@ -143,7 +144,7 @@ export interface DiffPaneDisplayLine {
                         (click)="updateOption('arrayMatchKey', suggestedArrayKey())"
                         [attr.data-tooltip]="'Auto-detected primary identity key from payload: ' + suggestedArrayKey()"
                       >
-                        Auto: {{ suggestedArrayKey() }}
+                        {{ 'datalens.dataLensDiff.auto' | transloco : { v0: (suggestedArrayKey()) } }}
                       </button>
                     }
                   </div>
@@ -151,23 +152,23 @@ export interface DiffPaneDisplayLine {
 
                 <label class="ops-checkbox-label">
                   <input type="checkbox" [ngModel]="options().caseInsensitive" (ngModelChange)="updateOption('caseInsensitive', $event)" />
-                  <span>Case-Insensitive String Comparison ("ABC" == "abc")</span>
+                  <span>{{ 'datalens.dataLensDiff.caseInsensitiveStringComparisonAbcAbc' | transloco }}</span>
                 </label>
 
                 <label class="ops-checkbox-label">
                   <input type="checkbox" [ngModel]="options().ignoreWhitespace" (ngModelChange)="updateOption('ignoreWhitespace', $event)" />
-                  <span>Ignore Whitespace Differences</span>
+                  <span>{{ 'datalens.dataLensDiff.ignoreWhitespaceDifferences' | transloco }}</span>
                 </label>
 
                 <label class="ops-checkbox-label">
                   <input type="checkbox" [ngModel]="options().typeCoercion" (ngModelChange)="updateOption('typeCoercion', $event)" />
-                  <span>Type Coercion ("5" == 5)</span>
+                  <span>{{ 'datalens.dataLensDiff.typeCoercion55' | transloco }}</span>
                 </label>
 
                 <!-- Numeric Tolerance Epsilon (Enabled when Type Coercion is ON) -->
                 @if (options().typeCoercion) {
                   <div class="ops-input-row tolerance-row">
-                    <span class="ops-input-label">Numeric Tolerance (±ε):</span>
+                    <span class="ops-input-label">{{ 'datalens.dataLensDiff.numericTolerance' | transloco }}</span>
                     <input
                       type="number"
                       step="0.001"
@@ -182,67 +183,67 @@ export interface DiffPaneDisplayLine {
 
                 <label class="ops-checkbox-label">
                   <input type="checkbox" [ngModel]="options().detectMoves" (ngModelChange)="updateOption('detectMoves', $event)" />
-                  <span>Detect Moved / Renamed Keys</span>
+                  <span>{{ 'datalens.dataLensDiff.detectMovedRenamedKeys' | transloco }}</span>
                 </label>
 
                 <!-- Exclude Paths Input -->
                 <div class="ops-input-col">
-                  <span class="ops-input-label">Exclude Paths (glob or comma-separated):</span>
+                  <span class="ops-input-label">{{ 'datalens.dataLensDiff.excludePathsGlobOrCommaSeparated' | transloco }}</span>
                   <input
                     type="text"
                     class="ops-text-input exclude-paths-input"
                     [ngModel]="options().excludePaths"
                     (ngModelChange)="updateOption('excludePaths', $event)"
-                    placeholder="e.g. **.timestamp, **.requestId, $.meta.*"
+                    [placeholder]="'datalens.dataLensDiff.eGTimestampRequestidMetaPlaceholder' | transloco"
                   />
                 </div>
               </div>
 
               <!-- Group 2: Display Preferences -->
               <div class="ops-section">
-                <div class="ops-section-title">2. Display Preferences</div>
+                <div class="ops-section-title">{{ 'datalens.dataLensDiff.k2DisplayPreferences' | transloco }}</div>
                 <label class="ops-checkbox-label">
                   <input type="checkbox" [ngModel]="displayOptions().wordTokenHighlighting" (ngModelChange)="updateDisplayOption('wordTokenHighlighting', $event)" />
-                  <span>Word / Token Inline Highlighting</span>
+                  <span>{{ 'datalens.dataLensDiff.wordTokenInlineHighlighting' | transloco }}</span>
                 </label>
 
                 <label class="ops-checkbox-label">
                   <input type="checkbox" [ngModel]="displayOptions().showIndentGuides" (ngModelChange)="updateDisplayOption('showIndentGuides', $event)" />
-                  <span>Show Indentation Guides</span>
+                  <span>{{ 'datalens.dataLensDiff.showIndentationGuides' | transloco }}</span>
                 </label>
 
                 <label class="ops-checkbox-label">
                   <input type="checkbox" [ngModel]="displayOptions().showWhitespace" (ngModelChange)="updateDisplayOption('showWhitespace', $event)" />
-                  <span>Show Whitespace Characters</span>
+                  <span>{{ 'datalens.dataLensDiff.showWhitespaceCharacters' | transloco }}</span>
                 </label>
 
                 <div class="ops-input-row">
-                  <span class="ops-input-label">Tab Size:</span>
+                  <span class="ops-input-label">{{ 'datalens.dataLensDiff.tabSize' | transloco }}</span>
                   <select class="ops-select-input" [ngModel]="tabSize()" (ngModelChange)="tabSize.set($event)">
-                    <option [value]="2">2 spaces</option>
-                    <option [value]="4">4 spaces</option>
-                    <option [value]="8">8 spaces</option>
+                    <option [value]="2">{{ 'datalens.dataLens.k2Spaces' | transloco }}</option>
+                    <option [value]="4">{{ 'datalens.dataLens.k4Spaces' | transloco }}</option>
+                    <option [value]="8">{{ 'datalens.dataLensDiff.k8Spaces' | transloco }}</option>
                   </select>
                 </div>
               </div>
 
               <!-- Group 3: Privacy & Security -->
               <div class="ops-section">
-                <div class="ops-section-title">3. Privacy & Security</div>
+                <div class="ops-section-title">{{ 'datalens.dataLensDiff.k3PrivacySecurity' | transloco }}</div>
                 <label class="ops-checkbox-label">
                   <input type="checkbox" [ngModel]="options().maskSensitive" (ngModelChange)="updateOption('maskSensitive', $event)" />
-                  <span>Mask Sensitive Fields (password, token → ••••••)</span>
+                  <span>{{ 'datalens.dataLensDiff.maskSensitiveFieldsPasswordToken' | transloco }}</span>
                 </label>
 
                 @if (options().maskSensitive) {
                   <div class="ops-input-col">
-                    <span class="ops-input-label">Custom Sensitive Field Patterns:</span>
+                    <span class="ops-input-label">{{ 'datalens.dataLensDiff.customSensitiveFieldPatterns' | transloco }}</span>
                     <input
                       type="text"
                       class="ops-text-input"
                       [ngModel]="options().customSensitivePatterns"
                       (ngModelChange)="updateOption('customSensitivePatterns', $event)"
-                      placeholder="e.g. ssn, creditCard, customSecret"
+                      [placeholder]="'datalens.dataLensDiff.eGSsnCreditcardCustomsecretPlaceholder' | transloco"
                     />
                   </div>
                 }
@@ -259,7 +260,7 @@ export interface DiffPaneDisplayLine {
               <div class="ops-footer">
                 <button class="ops-reset-btn" (click)="resetOptionsToDefaults()">
                   <app-icon name="rotate-ccw" class="icon-xs"></app-icon>
-                  <span>Reset to Defaults</span>
+                  <span>{{ 'datalens.dataLensDiff.resetToDefaults' | transloco }}</span>
                 </button>
               </div>
             </div>
@@ -283,10 +284,10 @@ export interface DiffPaneDisplayLine {
           class="diff-option-btn"
           [class.active]="foldUnchanged()"
           (click)="foldUnchanged.set(!foldUnchanged())"
-          [attr.data-tooltip]="foldUnchanged() ? 'Collapse unchanged lines to focus on differences' : 'Show full document with all unchanged lines expanded'"
+          [attr.data-tooltip]="(foldUnchanged() ? 'datalens.diff.foldUnchangedTooltip' : 'datalens.diff.showAllTooltip') | transloco"
         >
           <app-icon [name]="foldUnchanged() ? 'minimize-2' : 'chevrons-up-down'" class="icon-xs"></app-icon>
-          <span>{{ foldUnchanged() ? 'Fold Unchanged' : 'Show All' }}</span>
+          <span>{{ (foldUnchanged() ? 'datalens.diff.foldUnchanged' : 'datalens.diff.showAll') | transloco }}</span>
         </button>
 
         <!-- Change Navigation Controls -->
@@ -296,18 +297,18 @@ export interface DiffPaneDisplayLine {
               class="diff-nav-btn"
               [disabled]="currentChangeIdx() <= 0"
               (click)="goToPrevChange()"
-              data-tooltip="Jump to previous difference (Cmd/Ctrl + Up)"
+              [attr.data-tooltip]="'datalens.dataLensDiff.jumpToPreviousDifferenceCmdCtrl' | transloco"
             >
               <app-icon name="chevron-up" class="icon-xs"></app-icon>
             </button>
             <span class="diff-nav-badge">
-              Change {{ currentChangeIdx() + 1 }} of {{ activeStats().totalChanges }}
+              {{ 'datalens.dataLensDiff.changeOf' | transloco : { v0: (currentChangeIdx() + 1), v1: (activeStats().totalChanges) } }}
             </span>
             <button
               class="diff-nav-btn"
               [disabled]="currentChangeIdx() >= activeStats().totalChanges - 1"
               (click)="goToNextChange()"
-              data-tooltip="Jump to next difference (Cmd/Ctrl + Down)"
+              [attr.data-tooltip]="'datalens.dataLensDiff.jumpToNextDifferenceCmdCtrl' | transloco"
             >
               <app-icon name="chevron-down" class="icon-xs"></app-icon>
             </button>
@@ -320,20 +321,20 @@ export interface DiffPaneDisplayLine {
       <!-- Diff Stats Bar & Filter Pills -->
       <div class="diff-stats-bar">
         @if (activeStats().identical) {
-          <span class="diff-stat-badge diff-stat-identical">✓ Identical — no differences found</span>
+          <span class="diff-stat-badge diff-stat-identical">{{ 'datalens.dataLensDiff.identicalNoDifferencesFound' | transloco }}</span>
         } @else {
           <div class="diff-stat-counts">
             @if (activeStats().addedCount > 0) {
-              <span class="diff-stat-badge diff-stat-added">+{{ activeStats().addedCount }} additions</span>
+              <span class="diff-stat-badge diff-stat-added">{{ 'datalens.dataLensDiff.additions2' | transloco : { v0: (activeStats().addedCount) } }}</span>
             }
             @if (activeStats().removedCount > 0) {
-              <span class="diff-stat-badge diff-stat-removed">−{{ activeStats().removedCount }} deletions</span>
+              <span class="diff-stat-badge diff-stat-removed">{{ 'datalens.dataLensDiff.deletions2' | transloco : { v0: (activeStats().removedCount) } }}</span>
             }
             @if (activeStats().modifiedCount > 0) {
-              <span class="diff-stat-badge diff-stat-modified">~ {{ activeStats().modifiedCount }} modified</span>
+              <span class="diff-stat-badge diff-stat-modified">{{ 'datalens.dataLensDiff.modified2' | transloco : { v0: (activeStats().modifiedCount) } }}</span>
             }
             @if (activeStats().movedCount > 0) {
-              <span class="diff-stat-badge diff-stat-moved">→ {{ activeStats().movedCount }} moved</span>
+              <span class="diff-stat-badge diff-stat-moved">{{ 'datalens.dataLensDiff.moved2' | transloco : { v0: (activeStats().movedCount) } }}</span>
             }
           </div>
         }
@@ -344,42 +345,42 @@ export interface DiffPaneDisplayLine {
             class="filter-pill"
             [class.active]="changeFilter() === 'all'"
             (click)="setFilter('all')"
-            data-tooltip="Show all change types and lines"
+            [attr.data-tooltip]="'datalens.dataLensDiff.showAllChangeTypesAndLines' | transloco"
           >
-            All
+            {{ 'datalens.dataLensDiff.all' | transloco }}
           </button>
           <button
             class="filter-pill pill-added"
             [class.active]="changeFilter() === 'added'"
             (click)="setFilter('added')"
-            data-tooltip="Filter view to show only added lines (+)"
+            [attr.data-tooltip]="'datalens.dataLensDiff.filterViewToShowOnlyAdded' | transloco"
           >
-            Additions (+)
+            {{ 'datalens.dataLensDiff.additions' | transloco }}
           </button>
           <button
             class="filter-pill pill-removed"
             [class.active]="changeFilter() === 'removed'"
             (click)="setFilter('removed')"
-            data-tooltip="Filter view to show only deleted lines (−)"
+            [attr.data-tooltip]="'datalens.dataLensDiff.filterViewToShowOnlyDeleted' | transloco"
           >
-            Deletions (−)
+            {{ 'datalens.dataLensDiff.deletions' | transloco }}
           </button>
           <button
             class="filter-pill pill-changed"
             [class.active]="changeFilter() === 'changed'"
             (click)="setFilter('changed')"
-            data-tooltip="Filter view to show only modified lines (~)"
+            [attr.data-tooltip]="'datalens.dataLensDiff.filterViewToShowOnlyModified' | transloco"
           >
-            Modified (~)
+            {{ 'datalens.dataLensDiff.modified' | transloco }}
           </button>
           @if (activeStats().movedCount > 0) {
             <button
               class="filter-pill pill-moved"
               [class.active]="changeFilter() === 'moved'"
               (click)="setFilter('moved')"
-              data-tooltip="Filter view to show only moved and renamed keys (→)"
+              [attr.data-tooltip]="'datalens.dataLensDiff.filterViewToShowOnlyMoved' | transloco"
             >
-              Moved (→)
+              {{ 'datalens.dataLensDiff.moved' | transloco }}
             </button>
           }
         </div>
@@ -402,8 +403,8 @@ export interface DiffPaneDisplayLine {
                 <div class="diff-pane-header">
                   <div class="header-left">
                     <app-icon name="file-code" class="icon-xs text-brand-400"></app-icon>
-                    <span>Original (Left)</span>
-                    <span class="line-count-badge">{{ leftPaneLines().length }} lines</span>
+                    <span>{{ 'datalens.dataLensDiff.originalLeft' | transloco }}</span>
+                    <span class="line-count-badge">{{ 'datalens.dataLensDiff.lines' | transloco : { v0: (leftPaneLines().length) } }}</span>
                     @if (leftDetectedFormatLabel()) {
                       <div class="diff-format-detect-badge" [attr.data-tooltip]="'Detected format: ' + leftDetectedFormatLabel()">
                         <span class="detect-dot"></span>
@@ -412,13 +413,13 @@ export interface DiffPaneDisplayLine {
                     }
                   </div>
                   <div class="header-right">
-                    <button class="panel-btn icon-only-btn" (click)="onCopyLeft()" data-tooltip="Copy Original text" [disabled]="!leftText()">
+                    <button class="panel-btn icon-only-btn" (click)="onCopyLeft()" [attr.data-tooltip]="'datalens.dataLensDiff.copyOriginalText' | transloco" [disabled]="!leftText()">
                       <app-icon name="copy" class="icon-xs"></app-icon>
                     </button>
-                    <button class="panel-btn icon-only-btn" (click)="onExportLeft()" data-tooltip="Export Original file" [disabled]="!leftText()">
+                    <button class="panel-btn icon-only-btn" (click)="onExportLeft()" [attr.data-tooltip]="'datalens.dataLensDiff.exportOriginalFile' | transloco" [disabled]="!leftText()">
                       <app-icon name="download" class="icon-xs"></app-icon>
                     </button>
-                    <button class="panel-btn icon-only-btn diff-clear-btn" (click)="onClearLeft()" data-tooltip="Clear Original input text" [disabled]="!leftText()">
+                    <button class="panel-btn icon-only-btn diff-clear-btn" (click)="onClearLeft()" [attr.data-tooltip]="'datalens.dataLensDiff.clearOriginalInputText' | transloco" [disabled]="!leftText()">
                       <app-icon name="trash-2" class="icon-xs"></app-icon>
                     </button>
                   </div>
@@ -460,8 +461,8 @@ export interface DiffPaneDisplayLine {
                         <div class="empty-watermark-icon-box">
                           <app-icon name="file-text" class="empty-watermark-icon"></app-icon>
                         </div>
-                        <div class="empty-watermark-title">Original (Base JSON)</div>
-                        <div class="empty-watermark-subtitle">Paste, type, or drop the baseline JSON document here</div>
+                        <div class="empty-watermark-title">{{ 'datalens.dataLensDiff.originalBaseJson' | transloco }}</div>
+                        <div class="empty-watermark-subtitle">{{ 'datalens.dataLensDiff.pasteTypeOrDropTheBaseline' | transloco }}</div>
                       </div>
                     }
 
@@ -469,13 +470,13 @@ export interface DiffPaneDisplayLine {
                       @if (visibleLeftLines().length === 0 && leftText().trim() !== '') {
                         <div class="diff-filtered-empty">
                           <app-icon name="check-circle" class="icon-sm text-emerald-500"></app-icon>
-                          <span>No {{ changeFilterLabel() }} in original document</span>
+                          <span>{{ 'datalens.dataLensDiff.noInOriginalDocument' | transloco : { v0: (changeFilterLabel()) } }}</span>
                         </div>
                       } @else {
                         @for (line of visibleLeftLines(); track $index) {
                           @if (line.isFoldPlaceholder) {
                             <div class="diff-hl-line fold-strip" (click)="expandAllFolds()">
-                              <span class="fold-text">⋯ {{ line.foldCount }} lines hidden (click to expand) ⋯</span>
+                              <span class="fold-text">{{ 'datalens.dataLensDiff.linesHiddenClickToExpand' | transloco : { v0: (line.foldCount) } }}</span>
                             </div>
                           } @else {
                             <div
@@ -521,7 +522,7 @@ export interface DiffPaneDisplayLine {
                       (input)="onLeftInput($any($event.target).value)"
                       (scroll)="onLeftScroll($event)"
                       (click)="onLeftTextareaClick($event)"
-                      placeholder="Paste, type, or drop original JSON..."
+                      [placeholder]="'datalens.dataLensDiff.pasteTypeOrDropOriginalJson' | transloco"
                       spellcheck="false"
                     ></textarea>
                   </div>
@@ -539,8 +540,8 @@ export interface DiffPaneDisplayLine {
                 <div class="diff-pane-header">
                   <div class="header-left">
                     <app-icon name="file-code-2" class="icon-xs text-[var(--tool-accent,var(--accent,#2563EB))]"></app-icon>
-                    <span>Modified (Right)</span>
-                    <span class="line-count-badge">{{ rightPaneLines().length }} lines</span>
+                    <span>{{ 'datalens.dataLensDiff.modifiedRight' | transloco }}</span>
+                    <span class="line-count-badge">{{ 'datalens.dataLensDiff.lines' | transloco : { v0: (rightPaneLines().length) } }}</span>
                     @if (rightDetectedFormatLabel()) {
                       <div class="diff-format-detect-badge" [attr.data-tooltip]="'Detected format: ' + rightDetectedFormatLabel()">
                         <span class="detect-dot"></span>
@@ -549,13 +550,13 @@ export interface DiffPaneDisplayLine {
                     }
                   </div>
                   <div class="header-right">
-                    <button class="panel-btn icon-only-btn" (click)="onCopyRight()" data-tooltip="Copy Modified text" [disabled]="!rightText()">
+                    <button class="panel-btn icon-only-btn" (click)="onCopyRight()" [attr.data-tooltip]="'datalens.dataLensDiff.copyModifiedText' | transloco" [disabled]="!rightText()">
                       <app-icon name="copy" class="icon-xs"></app-icon>
                     </button>
-                    <button class="panel-btn icon-only-btn" (click)="onExportRight()" data-tooltip="Export Modified file" [disabled]="!rightText()">
+                    <button class="panel-btn icon-only-btn" (click)="onExportRight()" [attr.data-tooltip]="'datalens.dataLensDiff.exportModifiedFile' | transloco" [disabled]="!rightText()">
                       <app-icon name="download" class="icon-xs"></app-icon>
                     </button>
-                    <button class="panel-btn icon-only-btn diff-clear-btn" (click)="onClearRight()" data-tooltip="Clear Modified input text" [disabled]="!rightText()">
+                    <button class="panel-btn icon-only-btn diff-clear-btn" (click)="onClearRight()" [attr.data-tooltip]="'datalens.dataLensDiff.clearModifiedInputText' | transloco" [disabled]="!rightText()">
                       <app-icon name="trash-2" class="icon-xs"></app-icon>
                     </button>
                   </div>
@@ -597,8 +598,8 @@ export interface DiffPaneDisplayLine {
                         <div class="empty-watermark-icon-box">
                           <app-icon name="file-code" class="empty-watermark-icon"></app-icon>
                         </div>
-                        <div class="empty-watermark-title">Modified (Comparison JSON)</div>
-                        <div class="empty-watermark-subtitle">Paste, type, or drop the revised JSON document here</div>
+                        <div class="empty-watermark-title">{{ 'datalens.dataLensDiff.modifiedComparisonJson' | transloco }}</div>
+                        <div class="empty-watermark-subtitle">{{ 'datalens.dataLensDiff.pasteTypeOrDropTheRevised' | transloco }}</div>
                       </div>
                     }
 
@@ -606,13 +607,13 @@ export interface DiffPaneDisplayLine {
                       @if (visibleRightLines().length === 0 && rightText().trim() !== '') {
                         <div class="diff-filtered-empty">
                           <app-icon name="check-circle" class="icon-sm text-emerald-500"></app-icon>
-                          <span>No {{ changeFilterLabel() }} in modified document</span>
+                          <span>{{ 'datalens.dataLensDiff.noInModifiedDocument' | transloco : { v0: (changeFilterLabel()) } }}</span>
                         </div>
                       } @else {
                         @for (line of visibleRightLines(); track $index) {
                           @if (line.isFoldPlaceholder) {
                             <div class="diff-hl-line fold-strip" (click)="expandAllFolds()">
-                              <span class="fold-text">⋯ {{ line.foldCount }} lines hidden (click to expand) ⋯</span>
+                              <span class="fold-text">{{ 'datalens.dataLensDiff.linesHiddenClickToExpand' | transloco : { v0: (line.foldCount) } }}</span>
                             </div>
                           } @else {
                             <div
@@ -658,7 +659,7 @@ export interface DiffPaneDisplayLine {
                       (input)="onRightInput($any($event.target).value)"
                       (scroll)="onRightScroll($event)"
                       (click)="onRightTextareaClick($event)"
-                      placeholder="Paste, type, or drop modified JSON..."
+                      [placeholder]="'datalens.dataLensDiff.pasteTypeOrDropModifiedJson' | transloco"
                       spellcheck="false"
                     ></textarea>
                   </div>
@@ -676,7 +677,7 @@ export interface DiffPaneDisplayLine {
                     <span class="node-icon">{{ node.type === 'added' ? '+' : node.type === 'removed' ? '−' : node.type === 'moved' ? '→' : '~' }}</span>
                     <span class="node-path">{{ node.path }}</span>
                     @if (node.type === 'moved') {
-                      <span class="node-moved-from">(moved from {{ node.fromPath }})</span>
+                      <span class="node-moved-from">{{ 'datalens.dataLensDiff.movedFrom' | transloco : { v0: (node.fromPath) } }}</span>
                     }
                     @if (node.type === 'removed' || node.type === 'changed') {
                       <span class="node-val old-val">{{ node.leftValue | json }}</span>
@@ -709,10 +710,10 @@ export interface DiffPaneDisplayLine {
         <!-- Change Summary Table View -->
         <div class="summary-table-workspace">
           <div class="summary-table-toolbar">
-            <span class="summary-table-title">Change Summary Table ({{ filteredStructuralNodes().length }} entries)</span>
-            <button class="diff-action-btn" (click)="exportSummaryCsv()" [disabled]="filteredStructuralNodes().length === 0" data-tooltip="Export change summary as CSV spreadsheet">
+            <span class="summary-table-title">{{ 'datalens.dataLensDiff.changeSummaryTableEntries' | transloco : { v0: (filteredStructuralNodes().length) } }}</span>
+            <button class="diff-action-btn" (click)="exportSummaryCsv()" [disabled]="filteredStructuralNodes().length === 0" [attr.data-tooltip]="'datalens.dataLensDiff.exportChangeSummaryAsCsvSpreadsheet' | transloco">
               <app-icon name="download" class="icon-xs"></app-icon>
-              <span>Export CSV</span>
+              <span>{{ 'datalens.dataLensDiff.exportCsv' | transloco }}</span>
             </button>
           </div>
 
@@ -721,10 +722,10 @@ export interface DiffPaneDisplayLine {
               <table class="summary-table">
                 <thead>
                   <tr>
-                    <th>JSON Path</th>
-                    <th>Change Type</th>
-                    <th>Original Value</th>
-                    <th>Modified Value</th>
+                    <th>{{ 'datalens.dataLensDiff.jsonPath' | transloco }}</th>
+                    <th>{{ 'datalens.dataLensDiff.changeType' | transloco }}</th>
+                    <th>{{ 'datalens.dataLensDiff.originalValue' | transloco }}</th>
+                    <th>{{ 'datalens.dataLensDiff.modifiedValue' | transloco }}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -733,7 +734,7 @@ export interface DiffPaneDisplayLine {
                       <td class="cell-path">
                         <code>{{ node.path }}</code>
                         @if (node.type === 'moved') {
-                          <span class="moved-badge">moved from {{ node.fromPath }}</span>
+                          <span class="moved-badge">{{ 'datalens.dataLensDiff.movedFrom2' | transloco : { v0: (node.fromPath) } }}</span>
                         }
                       </td>
                       <td class="cell-type">

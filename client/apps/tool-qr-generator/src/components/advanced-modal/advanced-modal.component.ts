@@ -18,6 +18,7 @@ import {
   EC_LEVEL_CONFIGS
 } from '../../models/qr-generator.models';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 const STORAGE_KEY = 'acklet_qr_advanced_settings';
 
 export interface AdvancedSettingsState {
@@ -37,7 +38,7 @@ const DEFAULT_SETTINGS: AdvancedSettingsState = {
 @Component({
   selector: 'app-qr-advanced-modal',
   standalone: true,
-  imports: [CommonModule, FormsModule, TsIconComponent],
+  imports: [CommonModule, FormsModule, TsIconComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (isOpen()) {
@@ -46,7 +47,7 @@ const DEFAULT_SETTINGS: AdvancedSettingsState = {
         (click)="onBackdropClick($event)"
         role="dialog"
         aria-modal="true"
-        aria-label="Advanced Technical Settings"
+        [attr.aria-label]="'qr-generator.advancedModal.advancedTechnicalSettingsAria' | transloco"
       >
         <div class="advanced-modal-card slide-fade-up" (click)="$event.stopPropagation()">
           <!-- Mobile Drag Handle -->
@@ -59,15 +60,15 @@ const DEFAULT_SETTINGS: AdvancedSettingsState = {
                 <ts-icon name="settings" [size]="18" />
               </span>
               <div>
-                <h3 class="modal-title">Advanced Settings</h3>
-                <p class="modal-subtitle">Technical QR parameters, quiet zone, and encoding diagnostics</p>
+                <h3 class="modal-title">{{ 'qr-generator.advancedModal.advancedSettings' | transloco }}</h3>
+                <p class="modal-subtitle">{{ 'qr-generator.advancedModal.technicalQrParametersQuietZoneAnd' | transloco }}</p>
               </div>
             </div>
             <button
               type="button"
               class="modal-close-btn"
               (click)="close.emit()"
-              aria-label="Close advanced settings dialog"
+              [attr.aria-label]="'qr-generator.advancedModal.closeAdvancedSettingsDialogAria' | transloco"
             >
               <ts-icon name="x" [size]="18" />
             </button>
@@ -81,13 +82,13 @@ const DEFAULT_SETTINGS: AdvancedSettingsState = {
               <div class="section-header-row">
                 <div class="section-title-box">
                   <ts-icon name="shield" class="section-icon" [size]="16" />
-                  <h4 id="sectionEcTitle" class="section-title">Error Correction</h4>
+                  <h4 id="sectionEcTitle" class="section-title">{{ 'qr-generator.advancedModal.errorCorrection' | transloco }}</h4>
                 </div>
-                <span class="active-badge">Level {{ activeLevel() }} ({{ activeEcConfig().recovery }})</span>
+                <span class="active-badge">{{ 'qr-generator.advancedModal.level' | transloco : { v0: (activeLevel()), v1: (activeEcConfig().recovery) } }}</span>
               </div>
 
               <!-- Mode Selection (Auto vs Manual) -->
-              <div class="ec-mode-toggle" role="radiogroup" aria-label="Error Correction Mode">
+              <div class="ec-mode-toggle" role="radiogroup" [attr.aria-label]="'qr-generator.advancedModal.errorCorrectionModeAria' | transloco">
                 <button
                   type="button"
                   class="mode-toggle-btn auto-mode-btn"
@@ -95,8 +96,8 @@ const DEFAULT_SETTINGS: AdvancedSettingsState = {
                   (click)="setAutoEc(true)"
                 >
                   <ts-icon name="sparkles" [size]="14" />
-                  <span class="auto-btn-label">Auto</span>
-                  <span class="rec-badge">Recommended</span>
+                  <span class="auto-btn-label">{{ 'qr-generator.advancedModal.auto' | transloco }}</span>
+                  <span class="rec-badge">{{ 'qr-generator.advancedModal.recommended' | transloco }}</span>
                 </button>
                 <button
                   type="button"
@@ -105,7 +106,7 @@ const DEFAULT_SETTINGS: AdvancedSettingsState = {
                   (click)="setAutoEc(false)"
                 >
                   <ts-icon name="sliders" [size]="14" />
-                  <span>Manual Override</span>
+                  <span>{{ 'qr-generator.advancedModal.manualOverride' | transloco }}</span>
                 </button>
               </div>
 
@@ -121,7 +122,7 @@ const DEFAULT_SETTINGS: AdvancedSettingsState = {
               </div>
 
               <!-- Manual Level Selection Buttons -->
-              <div class="ec-segmented-grid" role="radiogroup" aria-label="Select Error Correction Level">
+              <div class="ec-segmented-grid" role="radiogroup" [attr.aria-label]="'qr-generator.advancedModal.selectErrorCorrectionLevelAria' | transloco">
                 @for (lvl of ecLevels; track lvl) {
                   <button
                     type="button"
@@ -144,7 +145,7 @@ const DEFAULT_SETTINGS: AdvancedSettingsState = {
               <div class="section-header-row">
                 <div class="section-title-box">
                   <ts-icon name="maximize-2" class="section-icon" [size]="16" />
-                  <h4 id="sectionResTitle" class="section-title">Export Resolution</h4>
+                  <h4 id="sectionResTitle" class="section-title">{{ 'qr-generator.advancedModal.exportResolution' | transloco }}</h4>
                 </div>
                 <div class="resolution-input-wrap">
                   <input
@@ -155,14 +156,14 @@ const DEFAULT_SETTINGS: AdvancedSettingsState = {
                     step="32"
                     [ngModel]="size()"
                     (ngModelChange)="onSizeChange($event)"
-                    aria-label="Export pixel width"
+                    [attr.aria-label]="'qr-generator.advancedModal.exportPixelWidthAria' | transloco"
                   />
                   <span class="px-suffix">px</span>
                 </div>
               </div>
 
               <!-- Resolution Presets -->
-              <div class="preset-chips-row" role="group" aria-label="Resolution Presets">
+              <div class="preset-chips-row" role="group" [attr.aria-label]="'qr-generator.advancedModal.resolutionPresetsAria' | transloco">
                 @for (preset of sizePresets; track preset) {
                   <button
                     type="button"
@@ -185,13 +186,13 @@ const DEFAULT_SETTINGS: AdvancedSettingsState = {
                   step="32"
                   [ngModel]="size()"
                   (ngModelChange)="onSizeChange($event)"
-                  aria-label="Resolution slider"
+                  [attr.aria-label]="'qr-generator.advancedModal.resolutionSliderAria' | transloco"
                 />
                 <div class="slider-labels">
-                  <span>256px (Web)</span>
-                  <span>1024px (Print)</span>
-                  <span>2048px (Ultra)</span>
-                  <span>4096px (Billboard)</span>
+                  <span>{{ 'qr-generator.advancedModal.k256pxWeb' | transloco }}</span>
+                  <span>{{ 'qr-generator.advancedModal.k1024pxPrint' | transloco }}</span>
+                  <span>{{ 'qr-generator.advancedModal.k2048pxUltra' | transloco }}</span>
+                  <span>{{ 'qr-generator.advancedModal.k4096pxBillboard' | transloco }}</span>
                 </div>
               </div>
             </section>
@@ -201,7 +202,7 @@ const DEFAULT_SETTINGS: AdvancedSettingsState = {
               <div class="section-header-row">
                 <div class="section-title-box">
                   <ts-icon name="frame" class="section-icon" [size]="16" />
-                  <h4 id="sectionMarginTitle" class="section-title">Margin (Quiet Zone)</h4>
+                  <h4 id="sectionMarginTitle" class="section-title">{{ 'qr-generator.advancedModal.marginQuietZone' | transloco }}</h4>
                 </div>
                 <span class="margin-badge" [class.warning-badge]="margin() < 4">
                   {{ margin() }} {{ margin() === 1 ? 'module' : 'modules' }}
@@ -215,7 +216,7 @@ const DEFAULT_SETTINGS: AdvancedSettingsState = {
                   class="margin-step-btn"
                   [disabled]="margin() <= 0"
                   (click)="onMarginChange(margin() - 1)"
-                  aria-label="Decrease margin"
+                  [attr.aria-label]="'qr-generator.advancedModal.decreaseMarginAria' | transloco"
                 >
                   <ts-icon name="minus" [size]="14" />
                 </button>
@@ -228,7 +229,7 @@ const DEFAULT_SETTINGS: AdvancedSettingsState = {
                   step="1"
                   [ngModel]="margin()"
                   (ngModelChange)="onMarginChange($event)"
-                  aria-label="Quiet zone margin in modules"
+                  [attr.aria-label]="'qr-generator.advancedModal.quietZoneMarginInModulesAria' | transloco"
                 />
 
                 <button
@@ -236,7 +237,7 @@ const DEFAULT_SETTINGS: AdvancedSettingsState = {
                   class="margin-step-btn"
                   [disabled]="margin() >= 10"
                   (click)="onMarginChange(margin() + 1)"
-                  aria-label="Increase margin"
+                  [attr.aria-label]="'qr-generator.advancedModal.increaseMarginAria' | transloco"
                 >
                   <ts-icon name="plus" [size]="14" />
                 </button>
@@ -249,7 +250,7 @@ const DEFAULT_SETTINGS: AdvancedSettingsState = {
               <div class="section-header-row">
                 <div class="section-title-box">
                   <ts-icon name="activity" class="section-icon" [size]="16" />
-                  <h4 id="sectionSmartTitle" class="section-title">Smart Link Management</h4>
+                  <h4 id="sectionSmartTitle" class="section-title">{{ 'qr-generator.advancedModal.smartLinkManagement' | transloco }}</h4>
                 </div>
               </div>
 
@@ -274,7 +275,7 @@ const DEFAULT_SETTINGS: AdvancedSettingsState = {
                   (click)="onOpenDynamicLinksTab()"
                 >
                   <ts-icon name="graph-star" [size]="14" />
-                  <span>Open Dynamic Links Tab</span>
+                  <span>{{ 'qr-generator.advancedModal.openDynamicLinksTab' | transloco }}</span>
                 </button>
               </div>
             </section>
@@ -287,11 +288,11 @@ const DEFAULT_SETTINGS: AdvancedSettingsState = {
               type="button"
               class="footer-btn reset-btn"
               (click)="onResetDefaults()"
-              title="Reset all advanced settings to defaults"
+              [attr.title]="'qr-generator.advancedModal.resetAllAdvancedSettingsToDefaults' | transloco"
             >
               <ts-icon name="refresh-cw" [size]="14" />
-              <span class="reset-label-full">Reset to Defaults</span>
-              <span class="reset-label-short">Reset</span>
+              <span class="reset-label-full">{{ 'qr-generator.advancedModal.resetToDefaults' | transloco }}</span>
+              <span class="reset-label-short">{{ 'qr-generator.advancedModal.reset' | transloco }}</span>
             </button>
 
             <button
@@ -300,7 +301,7 @@ const DEFAULT_SETTINGS: AdvancedSettingsState = {
               (click)="close.emit()"
             >
               <ts-icon name="check" [size]="14" />
-              <span>Done</span>
+              <span>{{ 'common.status.done' | transloco }}</span>
             </button>
           </footer>
         </div>

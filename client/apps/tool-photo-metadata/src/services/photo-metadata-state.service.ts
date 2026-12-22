@@ -23,6 +23,7 @@ import { buildSafePreviewUrl } from '../engine/preview-decoder.util';
 import { PopularMetadataTaskChip } from '../config/hero-lines.config';
 import { ReviewTab } from '../components/metadata-review/metadata-review.component';
 
+import { tKey } from '@acklet/shared';
 export type PhotoMetadataScreen = 'landing' | 'input' | 'output';
 
 export interface PhotoMetadataItem {
@@ -348,7 +349,7 @@ export class PhotoMetadataStateService {
   downloadSingle(item: PhotoMetadataItem): void {
     const result = item.cleaningResult;
     if (!result || !result.verification.passed) {
-      this.showToast('Cannot download unverified output.', 'error');
+      this.showToast(tKey('photo-metadata.photoMetadataState.cannotDownloadUnverifiedOutput'), 'error');
       return;
     }
     this.triggerBlobDownload(result.cleanedBlob, result.outputFileName);
@@ -363,13 +364,13 @@ export class PhotoMetadataStateService {
         this.options()
       );
       if (!res || !res.verification.passed) {
-        this.showToast('No clean JPEG preview stream available in this RAW file.', 'warning');
+        this.showToast(tKey('photo-metadata.photoMetadataState.noCleanJpegPreviewStreamAvailable'), 'warning');
         return;
       }
       this.triggerBlobDownload(res.cleanedBlob, res.outputFileName);
       this.showToast(`Downloaded clean JPEG preview "${res.outputFileName}"`, 'success');
     } catch {
-      this.showToast('Unable to extract clean JPEG preview from this RAW file.', 'error');
+      this.showToast(tKey('photo-metadata.photoMetadataState.unableToExtractCleanJpegPreview'), 'error');
     }
   }
 
@@ -411,7 +412,7 @@ export class PhotoMetadataStateService {
       this.triggerBlobDownload(zipBlob, 'acklet-clean-photos.zip');
       this.showToast(`Downloaded ${verified.length} clean photos in ZIP`, 'success');
     } catch {
-      this.showToast('Failed to create ZIP archive.', 'error');
+      this.showToast(tKey('photo-metadata.photoMetadataState.failedToCreateZipArchive'), 'error');
     } finally {
       this.isPackagingZip.set(false);
     }

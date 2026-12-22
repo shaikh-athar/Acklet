@@ -31,7 +31,7 @@ tags:
 - **Scope:**
   - **In scope:** JPG/PNG/WebP upload (magic-byte verified, EXIF normalized, ICC color profile preserved), max 25 MB / 8000 px longest side, Fast vs Precise (alpha matting) modes, edge cleanup slider + defringe, custom color/gradient/image replacement, interactive before/after slider, batch processing up to 20 images with ZIP download, immediate post-download server purge + IndexedDB browser storage + 5-minute safety TTL.
   - **Out of scope:** Video background removal.
-- **Entry Point / URL:** Indexed in [[00-index/features-moc]]; routes `/background-remover`, `/background-remover/upload`, `/background-remover/result`.
+- **Entry Point / URL:** Indexed in [[00-index/features-moc]]; hosted on `tools.acklet.com/background-remover` (`/background-remover`, `/background-remover/upload`, `/background-remover/result`, alias `remove-bg`), with Google Drive & Dropbox import/export, `Ctrl+V` paste validation rejecting unsupported file types, route `<h1>` focus management, `FeedbackContextService`, and shared per-tool logo (`Layers`).
 
 ## 2. Advanced Information
 - **Code Roots & Surface:**
@@ -60,7 +60,7 @@ tags:
 ## 4. What We Have Done
 - `2026-12-17` — Exported `BiRefNet_lite` to ONNX, timed Java ORT inference, implemented `com.code.acklet.vision` + `com.code.acklet.bgremover`, built 3-page Angular app `tool-background-remover`, and added `tests/vision-benchmark/` dataset & PSNR/SSIM benchmark script.
 - `2026-12-18` — Refined `tool-background-remover` UI (6 cycling presets per group, removed 1-hour privacy banners & dimension ratio strings, transparent batch stage, strict 100dvh equal-height panels, instant browser canvas recompositing, IndexedDB session caching, immediate server `DELETE` after fetch, and 5-minute backend safety TTL).
-- `2026-12-20` — Made Output `Cutout Ready` panel transparent with image-bounded checkerboard comparison frame, fixed slider `arrow-left-right` icon & Download CTA hover contrast, removed `ms` badge & backdrop subtitle, added smooth eased progress tracking, upgraded color picker pill, added 10 calm multicolor profile-oriented studio gradients across Canvas 2D & Java `LinearGradientPaint`.
+- `2026-12-20` — Integrated into `origin/develop` unified `tools.acklet.com` ecosystem: `tools.config.ts`, `Caddyfile`/`Caddyfile.prod` 301 subdomain redirects, Google Drive & Dropbox export on Output, `Ctrl+V` unsupported-file validation across Landing/Upload, route `<title>`/`<h1>` focus management, `FeedbackContextService` (`background_download_success`), and `tool-icon-map.ts` (`Layers`).
 
 ## 5. What Remains
 - Run full 60-image benchmark against live server when PostgreSQL/full runtime is started.

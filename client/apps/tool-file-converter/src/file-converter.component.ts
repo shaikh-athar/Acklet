@@ -2,17 +2,42 @@
 import { Component, ChangeDetectionStrategy, inject, signal, computed, effect, HostListener, ViewChild, ElementRef, OnInit, OnDestroy, ChangeDetectorRef, NgZone } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { TsIconComponent, FileTransferService } from '@acklet/tool-shell';
+import {
+  CLOUD_BRAND_ICONS,
+  CloudDropboxService,
+  CloudGoogleDriveService,
+  CloudOneDriveService,
+  CloudClipboardService,
+  CloudProviderId,
+  FileTransferService,
+  ToolI18nService,
+  TsCloudSourceItemComponent,
+  TsDropboxButtonComponent,
+  TsIconComponent,
+  UnifiedCloudAccount,
+  createAnimatedDisclosure
+} from '@acklet/tool-shell';
+import { ToolMappedIconComponent } from '@acklet/icons';
+import { resolveActiveOperationFromLocation, applyOperationSeoTags } from '@acklet/shared';
+import {
+  formatConverterBytes,
+  registerConverterI18n,
+  tfc,
+  tfcArray,
+  tfcNum,
+  tfcPlural
+} from './services/converter-i18n.util';
 import { ConversionEngineService, MAX_FILES_PER_BATCH } from './services/conversion-engine.service';
 import { ConversionItemComponent } from './components/conversion-item/conversion-item.component';
 import { PreviewModalComponent } from './components/preview-modal/preview-modal.component';
 import { RotatingHeadingComponent } from './components/rotating-heading/rotating-heading.component';
-import { IMAGE_CONVERTER_HERO_LINES } from './config/converter-hero-lines.config';
+import { IMAGE_CONVERTER_HERO_LINES, type HeroLine } from './config/converter-hero-lines.config';
 import { ConversionJob, FormatDescriptor, ConversionPresetName } from './models/converter.models';
 import { ImageCapabilityRegistry, DeduplicatedTargetFormat } from './services/image-capability.registry';
 import { FormatComparisonService, FormatTileResult } from './services/format-comparison.service';
 import { ImageConversionAdapter } from './services/adapters/image-conversion.adapter';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 export interface ConversionPair {
   source: string;
   target: string;
@@ -42,17 +67,20 @@ interface ResizeOption {
   standalone: true,
   host: {
     '[class.has-jobs]': 'engine.hasJobs()',
-    '[style.--tool-accent]': 'isImageConverterMode() ? "#0D9488" : "#7C3AED"',
-    '[style.--tool-accent-soft]': 'isImageConverterMode() ? "rgba(13, 148, 136, 0.08)" : "rgba(124, 58, 237, 0.08)"',
+    '[style.--tool-accent]': '"#2563EB"',
+    '[style.--tool-accent-soft]': '"rgba(37, 99, 235, 0.08)"',
     '[style.--tool-accent-contrast]': '"#FFFFFF"'
   },
   imports: [
     CommonModule,
     FormsModule,
     TsIconComponent,
+    ToolMappedIconComponent,
+    TsCloudSourceItemComponent,
+    TsDropboxButtonComponent,
     ConversionItemComponent,
     PreviewModalComponent,
-    RotatingHeadingComponent
+    RotatingHeadingComponent, TranslocoPipe
   ],
   templateUrl: './file-converter.component.html',
   styleUrls: ['./file-converter.component.css'],
@@ -61,11 +89,24 @@ interface ResizeOption {
 export class FileConverterComponent implements OnInit, OnDestroy {
   readonly engine = inject(ConversionEngineService);
   private readonly fileTransfer = inject(FileTransferService);
+  readonly cloudDropbox = inject(CloudDropboxService, { optional: true });
+  readonly cloudGoogleDrive = inject(CloudGoogleDriveService, { optional: true });
+  readonly cloudOneDrive = inject(CloudOneDriveService, { optional: true });
+  readonly cloudClipboard = inject(CloudClipboardService, { optional: true });
+  readonly i18n = inject(ToolI18nService, { optional: true });
   private readonly capabilityRegistry = inject(ImageCapabilityRegistry);
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly ngZone = inject(NgZone);
   readonly maxFiles = MAX_FILES_PER_BATCH;
   readonly formatSearchQuery = signal<string>('');
+
+  t(key: string, params?: Record<string, string | number>): string {
+    return tfc(this.i18n, key, params);
+  }
+
+  tPlural(count: number, keyPrefix: string, params?: Record<string, string | number>): string {
+    return tfcPlural(this.i18n, count, keyPrefix, params);
+  }
 
   readonly previewModalJobId = signal<string | null>(null);
   readonly previewModalJob = computed(() => {
@@ -120,20 +161,25 @@ export class FileConverterComponent implements OnInit, OnDestroy {
 
   @ViewChild('workspaceFileInput') private workspaceFileInput?: ElementRef<HTMLInputElement>;
 
-  readonly qualityOptions: QualityOption[] = [
-    { label: 'Balanced', value: 0.85, badge: '85%' },
-    { label: 'Best Quality', value: 0.95, badge: '95%' },
-    { label: 'Smallest Size', value: 0.65, badge: '65%' }
-  ];
+  get qualityOptions(): QualityOption[] {
+    return [
+      { label: this.t('image-converter.settings.qualityBadges.balancedTitle'), value: 0.85, badge: '85%' },
+      { label: this.t('image-converter.settings.qualityBadges.bestQualityTitle'), value: 0.95, badge: '95%' },
+      { label: this.t('image-converter.settings.qualityBadges.smallestSizeTitle'), value: 0.65, badge: '65%' }
+    ];
+  }
 
-  readonly resizeOptions: ResizeOption[] = [
-    { label: 'Original (No resize)', value: undefined },
-    { label: '1920px (Full HD)', value: 1920 },
-    { label: '1280px (HD 720p)', value: 1280 },
-    { label: '800px (Web Optimized)', value: 800 }
-  ];
+  get resizeOptions(): ResizeOption[] {
+    return [
+      { label: this.t('image-converter.settings.resizeOriginal'), value: undefined },
+      { label: this.t('image-converter.settings.resizeFullHd'), value: 1920 },
+      { label: this.t('image-converter.settings.resizeHd'), value: 1280 },
+      { label: this.t('image-converter.settings.resizeWeb'), value: 800 }
+    ];
+  }
 
   readonly isResizeDropdownOpen = signal<boolean>(false);
+  readonly hoveredHeroSourceId = signal<string | null>(null);
 
   toggleResizeDropdown(): void {
     this.isResizeDropdownOpen.update(v => !v);
@@ -148,10 +194,11 @@ export class FileConverterComponent implements OnInit, OnDestroy {
   }
 
   readonly currentResizeLabel = computed(() => {
+    this.i18n?.locale();
     const w = this.engine.batchMaxWidth();
-    if (!w) return 'Original (No resize)';
+    if (!w) return this.t('image-converter.settings.resizeOriginal');
     const found = this.resizeOptions.find(o => o.value === w);
-    return found ? found.label : `${w}px`;
+    return found ? found.label : `${w}${this.t('common.units.px')}`;
   });
 
   isResizeSelected(val?: number): boolean {
@@ -162,10 +209,11 @@ export class FileConverterComponent implements OnInit, OnDestroy {
 
   /** Short preset label shown next to the quality % — empty string when no named preset matches */
   readonly qualityPresetLabel = computed((): string => {
+    this.i18n?.locale();
     const q = this.qualityPercent();
-    if (q <= 20)  return 'SMALL';
-    if (q === 85) return 'BALANCED';
-    if (q >= 95)  return 'BEST';
+    if (q <= 20) return this.t('image-converter.settings.qualityBadges.small');
+    if (q === 85) return this.t('image-converter.settings.qualityBadges.balanced');
+    if (q >= 95) return this.t('image-converter.settings.qualityBadges.best');
     return '';
   });
 
@@ -206,8 +254,14 @@ export class FileConverterComponent implements OnInit, OnDestroy {
       this.qualityDebounceTimer = null;
     }
     this.engine.setBatchQuality(q);
-    const label = clamped === 85 ? 'Balanced' : clamped >= 95 ? 'Best' : clamped <= 20 ? 'Small' : `${clamped}%`;
-    this.showToast('info', `Quality set to ${clamped}% (${label})`, 1500);
+    const label = clamped === 85
+      ? this.t('image-converter.settings.qualityBadges.balancedTitle')
+      : clamped >= 95
+        ? this.t('image-converter.settings.qualityBadges.best')
+        : clamped <= 20
+          ? this.t('image-converter.settings.qualityBadges.small')
+          : `${clamped}%`;
+    this.showToast('info', this.t('image-converter.toasts.qualitySet', { pct: clamped, label }), 1500);
   }
 
   // Advanced Image Processing Accordion States
@@ -306,7 +360,7 @@ export class FileConverterComponent implements OnInit, OnDestroy {
     this.engine.updateGlobalOptions({
       animation: { ...current, mode, preserveFrames: mode === 'preserve' }
     });
-    this.showToast('info', mode === 'preserve' ? 'Preserving all animation frames' : 'Exporting first frame as static image', 2000);
+    this.showToast('info', this.t(mode === 'preserve' ? 'image-converter.toasts.preserveAnim' : 'image-converter.toasts.firstFrameAnim'), 2000);
   }
 
   setAnimationLoopMode(loopMode: 'auto' | 'infinite' | 'once'): void {
@@ -314,13 +368,14 @@ export class FileConverterComponent implements OnInit, OnDestroy {
     this.engine.updateGlobalOptions({
       animation: { ...current, loopMode }
     });
-    const label = loopMode === 'auto'
-      ? 'Same as source animation'
-      : (loopMode === 'infinite' ? 'Loop continuously all the time' : 'Play initial animation once');
-    this.showToast('info', label, 2000);
+    const key = loopMode === 'auto'
+      ? 'image-converter.toasts.loopAuto'
+      : (loopMode === 'infinite' ? 'image-converter.toasts.loopInfinite' : 'image-converter.toasts.loopOnce');
+    this.showToast('info', this.t(key), 2000);
   }
 
   readonly outputPreviewInfo = computed(() => {
+    this.i18n?.locale();
     const jobs = this.engine.jobs();
     const first = jobs[0];
     const targetFmt = this.getShortSelectedTargetLabel();
@@ -333,14 +388,21 @@ export class FileConverterComponent implements OnInit, OnDestroy {
       outWidth = maxW;
       outHeight = Math.round(firstDims.height * (maxW / firstDims.width));
     }
-    const dimsStr = outWidth && outHeight ? `${outWidth} × ${outHeight} px` : (maxW ? `Max ${maxW} px` : 'Original resolution');
+    const pxUnit = this.t('common.units.px');
+    const dimsStr = outWidth && outHeight
+      ? `${outWidth} × ${outHeight} ${pxUnit}`
+      : (maxW ? `Max ${maxW} ${pxUnit}` : this.t('image-converter.settings.originalResolution'));
     return {
       format: targetFmt,
-      quality: this.isLosslessTarget() ? 'Lossless (100%)' : `${quality}%`,
+      quality: this.isLosslessTarget() ? this.t('image-converter.settings.losslessSummary') : `${quality}%`,
       dimensions: dimsStr,
-      dpi: `${this.engine.batchDpi()} DPI`,
+      dpi: this.t('image-converter.settings.dpiValue', { dpi: this.engine.batchDpi() }),
       colorProfile: this.engine.batchColorProfile().toUpperCase(),
-      privacy: this.engine.batchMetadataOptions().mode === 'preserve' ? 'Metadata preserved' : (this.engine.batchMetadataOptions().mode === 'strip-gps' ? 'GPS removed' : 'Metadata stripped')
+      privacy: this.engine.batchMetadataOptions().mode === 'preserve'
+        ? this.t('image-converter.settings.metadataPreservedSummary')
+        : (this.engine.batchMetadataOptions().mode === 'strip-gps'
+            ? this.t('image-converter.settings.gpsRemovedSummary')
+            : this.t('image-converter.settings.metadataStrippedSummary'))
     };
   });
 
@@ -377,14 +439,17 @@ export class FileConverterComponent implements OnInit, OnDestroy {
 
   onApplyPreset(name: ConversionPresetName): void {
     this.engine.applyPreset(name);
-    const labelMap: Record<ConversionPresetName, string> = {
-      web: 'Web Optimized preset applied (WebP, 82%, 1920px max, GPS stripped)',
-      quality: 'High Quality preset applied (PNG, 100% fidelity, metadata preserved)',
-      print: 'Print Ready preset applied (TIFF, 300 DPI, solid white background)',
-      small: 'Small File Size preset applied (WebP, 65%, 1280px max)',
-      transparent: 'Transparent Graphic preset applied (PNG, transparent background)'
+    const keyMap: Record<ConversionPresetName, string> = {
+      web: 'image-converter.toasts.presets.web',
+      quality: 'image-converter.toasts.presets.quality',
+      print: 'image-converter.toasts.presets.print',
+      small: 'image-converter.toasts.presets.small',
+      transparent: 'image-converter.toasts.presets.transparent'
     };
-    this.showToast('info', labelMap[name] || `Applied ${name} preset`, 2500);
+    const msg = keyMap[name]
+      ? this.t(keyMap[name])
+      : this.t('image-converter.toasts.presetAppliedFallback', { name });
+    this.showToast('info', msg, 2500);
   }
 
   rotate(deg: 90 | 180 | 270): void {
@@ -396,7 +461,7 @@ export class FileConverterComponent implements OnInit, OnDestroy {
         rotation: next === 0 ? undefined : next
       }
     });
-    this.showToast('info', `Rotation set to ${next}°`, 2000);
+    this.showToast('info', this.t('image-converter.toasts.rotationSet', { deg: next }), 2000);
   }
 
   flip(dir: 'horizontal' | 'vertical'): void {
@@ -422,7 +487,7 @@ export class FileConverterComponent implements OnInit, OnDestroy {
       this.engine.updateGlobalOptions({
         transform: { ...t, crop: { aspectRatio: ratio as any } }
       });
-      this.showToast('info', `Crop ratio set to ${ratio}`, 2000);
+      this.showToast('info', this.t('image-converter.toasts.cropSet', { ratio }), 2000);
     }
   }
 
@@ -430,7 +495,7 @@ export class FileConverterComponent implements OnInit, OnDestroy {
     this.engine.updateGlobalOptions({
       transform: {}
     });
-    this.showToast('info', 'All transformations reset', 2000);
+    this.showToast('info', this.t('image-converter.toasts.transformsReset'), 2000);
   }
 
   readonly hasActiveTransforms = computed(() => {
@@ -456,12 +521,12 @@ export class FileConverterComponent implements OnInit, OnDestroy {
     this.engine.updateGlobalOptions({
       metadata: { ...meta, mode }
     });
-    const msgs = {
-      preserve: 'All metadata will be preserved in output',
-      'strip-gps': 'GPS location removed for privacy protection',
-      'strip-all': 'All metadata stripped for minimal file size'
+    const keyMap = {
+      preserve: 'image-converter.toasts.metadataPreserve',
+      'strip-gps': 'image-converter.toasts.metadataStripGps',
+      'strip-all': 'image-converter.toasts.metadataStripAll'
     };
-    this.showToast('info', msgs[mode], 2000);
+    this.showToast('info', this.t(keyMap[mode]), 2000);
   }
 
   setDpi(dpi: number): void {
@@ -513,10 +578,14 @@ export class FileConverterComponent implements OnInit, OnDestroy {
     const next = !this.targetSizeEnabled();
     this.targetSizeEnabled.set(next);
     this.syncTargetFileSize();
+    const unitLabel = this.t(this.targetSizeUnit() === 'MB' ? 'common.units.mb' : 'common.units.kb');
     if (next) {
-      this.showToast('info', `Target file size enabled (${this.targetSizeValue()} ${this.targetSizeUnit()})`, 2000);
+      this.showToast('info', this.t('image-converter.settings.targetSizeEnabledToast', {
+        value: tfcNum(this.i18n, this.targetSizeValue()),
+        unit: unitLabel
+      }), 2000);
     } else {
-      this.showToast('info', 'Target file size disabled. Manual quality restored.', 1500);
+      this.showToast('info', this.t('image-converter.settings.targetSizeDisabledToast'), 1500);
     }
   }
 
@@ -568,7 +637,7 @@ export class FileConverterComponent implements OnInit, OnDestroy {
       if (analysis?.suggestedFormat && analysis.suggestedFormat !== currentBatchTarget) {
         return {
           format: analysis.suggestedFormat,
-          reason: analysis.reason || `Recommended format for ${job.detectedFormat.format.toUpperCase()} images.`,
+          reason: analysis.reason || this.t('image-converter.analyzer.recommendedFallback', { format: job.detectedFormat.format.toUpperCase() }),
           isBatch: false,
           count: 1
         };
@@ -583,7 +652,7 @@ export class FileConverterComponent implements OnInit, OnDestroy {
     if (photosCount >= 2 && currentBatchTarget !== 'webp' && currentBatchTarget !== 'avif') {
       return {
         format: 'webp',
-        reason: `${photosCount} photos with no transparency: WebP is about 60% smaller than PNG.`,
+        reason: this.t('image-converter.analyzer.batchPhotosReason', { count: photosCount }),
         isBatch: true,
         count: photosCount
       };
@@ -592,7 +661,7 @@ export class FileConverterComponent implements OnInit, OnDestroy {
     if (alphaCount >= 2 && currentBatchTarget !== 'webp') {
       return {
         format: 'webp',
-        reason: `${alphaCount} images have transparency: WebP keeps transparency at a fraction of PNG size.`,
+        reason: this.t('image-converter.analyzer.batchAlphaReason', { count: alphaCount }),
         isBatch: true,
         count: alphaCount
       };
@@ -603,7 +672,7 @@ export class FileConverterComponent implements OnInit, OnDestroy {
     if (first?.smartAnalysis?.suggestedFormat) {
       return {
         format: first.smartAnalysis.suggestedFormat,
-        reason: first.smartAnalysis.reason || `Recommended format for ${first.detectedFormat.format.toUpperCase()}.`,
+        reason: first.smartAnalysis.reason || this.t('image-converter.analyzer.recommendedFallback', { format: first.detectedFormat.format.toUpperCase() }),
         isBatch: false,
         count: 1
       };
@@ -616,7 +685,7 @@ export class FileConverterComponent implements OnInit, OnDestroy {
     const sug = this.activeSuggestion();
     if (!sug) return;
     this.selectTargetFormat(sug.format);
-    this.showToast('success', `Applied ${sug.format.toUpperCase()} recommendation!`);
+    this.showToast('success', this.t('image-converter.toasts.smartSuggestionApplied', { format: sug.format.toUpperCase() }));
   }
 
   dismissSmartSuggestion(): void {
@@ -666,7 +735,7 @@ export class FileConverterComponent implements OnInit, OnDestroy {
         isSmallest: false,
         fitsTarget: false,
         unsupported: isUnsupported,
-        unsupportedReason: isUnsupported ? 'Not supported in this browser' : undefined
+        unsupportedReason: isUnsupported ? this.t('image-converter.toasts.unsupportedTileReason') : undefined
       };
     });
 
@@ -723,7 +792,7 @@ export class FileConverterComponent implements OnInit, OnDestroy {
             ...t,
             loading: false,
             unsupported: true,
-            unsupportedReason: 'Encoding failed for this format'
+            unsupportedReason: this.t('image-converter.toasts.encodingFailedReason')
           } : t);
         });
       }
@@ -739,7 +808,7 @@ export class FileConverterComponent implements OnInit, OnDestroy {
   selectComparisonFormat(format: string): void {
     this.selectTargetFormat(format);
     this.closeComparisonModal();
-    this.showToast('success', `Selected ${format.toUpperCase()} as conversion target.`);
+    this.showToast('success', this.t('image-converter.toasts.comparisonSelected', { format: format.toUpperCase() }));
   }
 
   readonly isImageConverterMode = computed(() => {
@@ -751,16 +820,29 @@ export class FileConverterComponent implements OnInit, OnDestroy {
   });
 
   readonly landingTitle = computed(() => {
-    return this.isImageConverterMode() ? 'Image Converter' : 'File Converter';
+    this.i18n?.locale();
+    return this.t(this.isImageConverterMode() ? 'image-converter.hero.imageModeTitle' : 'image-converter.hero.fileModeTitle');
   });
 
   readonly landingSubtitle = computed(() => {
-    return this.isImageConverterMode()
-      ? 'Convert images to the format you need.'
-      : 'Convert files to the format you need.';
+    this.i18n?.locale();
+    return this.t(this.isImageConverterMode() ? 'image-converter.hero.imageModeSubtitle' : 'image-converter.hero.fileModeSubtitle');
   });
 
-  readonly heroLines = IMAGE_CONVERTER_HERO_LINES;
+  readonly activeOperation = (() => {
+    const op = resolveActiveOperationFromLocation();
+    return op?.toolSlug === 'image-converter' ? op : null;
+  })();
+
+  readonly heroLines = computed<HeroLine[]>(() => {
+    this.i18n?.locale();
+    if (this.activeOperation) {
+      const seo = this.i18n ? this.i18n.resolveOperationSeo(this.activeOperation) : this.activeOperation;
+      return [{ text: seo.h1 }];
+    }
+    const localized = tfcArray<HeroLine>(this.i18n, 'image-converter.hero.lines');
+    return localized.length > 0 ? [...localized] : IMAGE_CONVERTER_HERO_LINES;
+  });
 
   readonly rotatingWords = ['JPG', 'WEBP', 'PNG', 'AVIF', 'HEIC'];
 
@@ -858,19 +940,21 @@ export class FileConverterComponent implements OnInit, OnDestroy {
   });
 
   readonly fileCategoryLabel = computed(() => {
-    return this.hasImageJobs() ? 'Images' : 'Files';
+    this.i18n?.locale();
+    return this.t(this.hasImageJobs() ? 'image-converter.workspace.categoryImages' : 'image-converter.workspace.categoryFiles');
   });
 
   readonly dynamicHeading = computed<string>(() => {
+    this.i18n?.locale();
     const jobs = this.engine.jobs();
     if (jobs.length === 0) return '';
     const rawTarget = this.engine.batchTargetFormat();
     if (!rawTarget || rawTarget.toLowerCase() === 'custom' || this.engine.conversionMode() === 'CUSTOM') {
-      return 'Images to Convert';
+      return this.t('image-converter.workspace.imagesToConvert');
     }
     const cap = this.capabilityRegistry.getFormatCapability(rawTarget);
     const label = cap?.label || (rawTarget.toLowerCase() === 'jpg' ? 'JPG' : rawTarget.toUpperCase());
-    return `Images to ${label}`;
+    return this.t('image-converter.workspace.imagesToFormat', { format: label });
   });
 
   readonly acceptTypes = computed(() => {
@@ -989,7 +1073,7 @@ export class FileConverterComponent implements OnInit, OnDestroy {
 
   getSelectedCategoryName(): string {
     const cat = this.dropdownCategories().find(c => c.id === this.selectedDropdownCategory());
-    return cat ? cat.name : 'Formats';
+    return cat ? cat.name : this.t('image-converter.settings.defaultCategoryFallback');
   }
 
   getFormatPillLabel(opt: DeduplicatedTargetFormat): string {
@@ -1000,7 +1084,7 @@ export class FileConverterComponent implements OnInit, OnDestroy {
   }
 
   getShortSelectedTargetLabel(): string {
-    if (this.engine.conversionMode() === 'CUSTOM') return 'CUSTOM';
+    if (this.engine.conversionMode() === 'CUSTOM') return this.t('common.status.custom').toUpperCase();
     const opt = this.currentSelectedTargetOption();
     if (!opt) return 'WebP';
     if (opt.format === 'webp') return 'WebP';
@@ -1029,23 +1113,24 @@ export class FileConverterComponent implements OnInit, OnDestroy {
   setConversionMode(mode: 'GLOBAL' | 'CUSTOM'): void {
     if (mode === 'CUSTOM') {
       this.engine.setBatchTargetFormat('custom');
-      this.showToast('info', 'Custom Mode active: individual format per image', 2500);
+      this.showToast('info', this.t('image-converter.toasts.customModeActive'), 2500);
     } else {
       const current = this.engine.batchTargetFormat().toLowerCase();
       const preferred = (current !== 'custom' && current) ? current : (this.availableTargetOptions()[0]?.format || 'webp');
       this.engine.setBatchTargetFormat(preferred);
-      this.showToast('info', `Global Mode active: all set to ${preferred.toUpperCase()}`, 2500);
+      this.showToast('info', this.t('image-converter.toasts.globalModeActive', { format: preferred.toUpperCase() }), 2500);
     }
   }
 
   readonly currentSelectedTargetOption = computed(() => {
+    this.i18n?.locale();
     if (this.engine.conversionMode() === 'CUSTOM') {
       return {
         format: 'custom',
-        label: 'Custom',
-        extensions: 'Per image',
+        label: this.t('image-converter.settings.customLabel'),
+        extensions: this.t('image-converter.settings.customExtensions'),
         category: 'custom',
-        description: 'Individual format selected per image'
+        description: this.t('image-converter.settings.customDescription')
       };
     }
     const target = this.capabilityRegistry.resolveCanonicalFormat(this.engine.batchTargetFormat().toLowerCase());
@@ -1054,7 +1139,12 @@ export class FileConverterComponent implements OnInit, OnDestroy {
   });
 
   constructor() {
+    registerConverterI18n(this.i18n);
     try {
+      effect(() => {
+        this.i18n?.locale();
+        this.syncDocumentMeta();
+      });
       // 1. Consume any files transferred via global drop or cross-navigation
       effect(() => {
         const pending = this.fileTransfer.consumePendingFiles();
@@ -1160,6 +1250,7 @@ export class FileConverterComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.sourceMenu.destroy();
     this.stopPopularCycle();
     this.scrollCleanups.forEach(fn => fn());
     this.scrollCleanups = [];
@@ -1179,16 +1270,226 @@ export class FileConverterComponent implements OnInit, OnDestroy {
 
   private initRoutePreselection(): void {
     if (typeof window === 'undefined') return;
+    if (this.activeOperation?.toolSlug === 'image-converter') {
+      this.applyOperationPrefill(this.activeOperation.prefill);
+      this.syncDocumentMeta();
+      return;
+    }
+
     const path = window.location.pathname.toLowerCase();
     const match = path.match(/\/convert\/([a-z0-9]+)-to-([a-z0-9]+)/);
     if (match) {
       const pair: ConversionPair = { source: match[1], target: match[2] };
       this.conversionPair.set(pair);
       this.engine.setBatchTargetFormat(pair.target);
-      document.title = `${pair.source.toUpperCase()} to ${pair.target.toUpperCase()} Converter | Acklet`;
+    }
+    this.syncDocumentMeta();
+  }
+
+  private syncDocumentMeta(): void {
+    if (typeof document === 'undefined') return;
+    if (this.activeOperation?.toolSlug === 'image-converter') {
+      const seo = this.i18n ? this.i18n.resolveOperationSeo(this.activeOperation) : this.activeOperation;
+      applyOperationSeoTags(seo, document);
+      return;
+    }
+    const pair = this.conversionPair();
+    if (pair) {
+      document.title = this.t('file-converter.meta.pairTitle', {
+        source: pair.source.toUpperCase(),
+        target: pair.target.toUpperCase()
+      });
+      return;
+    }
+    if (this.i18n) {
+      const isImg = this.isImageConverterMode();
+      const slug = isImg ? 'image-converter' : 'file-converter';
+      const fallbackName = isImg ? 'Image Converter' : 'File Converter';
+      const toolName = this.i18n.resolveToolName({ slug, name: fallbackName });
+      this.i18n.applyDocumentMeta(
+        isImg ? 'image-converter.meta.title' : 'file-converter.meta.title',
+        isImg ? 'tools.image-converter.shortDescription' : 'tools.file-converter.shortDescription',
+        { tool: toolName }
+      );
     } else {
       document.title = 'File Converter | Acklet';
     }
+  }
+
+  applyOperationPrefill(prefill: Record<string, unknown>): void {
+    if (!prefill) return;
+    const target = typeof prefill['targetFormat'] === 'string' ? prefill['targetFormat'].toLowerCase() : '';
+    const source = typeof prefill['sourceFormat'] === 'string' ? prefill['sourceFormat'].toLowerCase() : '';
+    if (target) {
+      if (source) {
+        this.conversionPair.set({ source, target });
+      }
+      this.engine.setBatchTargetFormat(target);
+    }
+  }
+
+  readonly sourceMenu = createAnimatedDisclosure(170);
+  readonly isSourceMenuOpen = this.sourceMenu.open;
+
+  get heroSources(): Array<{
+    id: 'device' | 'drive' | 'dropbox' | 'onedrive' | 'clipboard';
+    label: string;
+    ariaLabel: string;
+    tooltip: string;
+    icon: string;
+    logo?: string;
+    isConfigured: boolean;
+  }> {
+    const driveReady = Boolean(this.cloudGoogleDrive?.isPickerConfigured());
+    const dbxReady = Boolean(this.cloudDropbox?.isConfigured());
+    const oneDriveReady = Boolean(this.cloudOneDrive?.isConfigured());
+    const sources: Array<{
+      id: 'device' | 'drive' | 'dropbox' | 'onedrive' | 'clipboard';
+      label: string;
+      ariaLabel: string;
+      tooltip: string;
+      icon: string;
+      logo?: string;
+      isConfigured: boolean;
+    }> = [
+      {
+        id: 'device',
+        label: this.t('common.sources.thisDevice'),
+        ariaLabel: this.t('common.sources.thisDeviceUploadAria'),
+        tooltip: this.t('common.sources.thisDeviceTooltip'),
+        icon: 'monitor-smartphone',
+        isConfigured: true,
+      },
+      {
+        id: 'drive',
+        label: this.t('common.sources.googleDrive'),
+        ariaLabel: this.t('common.sources.googleDriveAddAria'),
+        tooltip: driveReady ? this.t('common.sources.googleDriveTooltip') : this.t('image-converter.hero.sources.driveSetupRequired'),
+        logo: CLOUD_BRAND_ICONS.googleDrive,
+        icon: 'google-drive',
+        isConfigured: driveReady,
+      },
+      {
+        id: 'dropbox',
+        label: this.t('common.sources.dropbox'),
+        ariaLabel: this.t('common.sources.dropboxAddAria'),
+        tooltip: dbxReady ? this.t('common.sources.dropboxTooltip') : this.t('image-converter.hero.sources.dropboxSetupRequired'),
+        logo: CLOUD_BRAND_ICONS.dropbox,
+        icon: 'dropbox',
+        isConfigured: dbxReady,
+      },
+    ];
+    if (oneDriveReady) {
+      sources.push({
+        id: 'onedrive',
+        label: this.t('image-converter.hero.sources.oneDrive'),
+        ariaLabel: this.t('image-converter.hero.sources.oneDriveAria'),
+        tooltip: this.t('image-converter.hero.sources.oneDriveTooltip'),
+        logo: CLOUD_BRAND_ICONS.oneDrive,
+        icon: 'onedrive',
+        isConfigured: true,
+      });
+    }
+    sources.push({
+      id: 'clipboard',
+      label: this.t('common.sources.clipboard'),
+      ariaLabel: this.t('common.sources.clipboardPasteAria'),
+      tooltip: this.t('image-converter.hero.sources.clipboardTooltip'),
+      icon: 'clipboard-paste',
+      isConfigured: true,
+    });
+    return sources;
+  }
+
+  cloudProviderForSource(id: string): CloudProviderId | null {
+    if (id === 'drive') return 'google';
+    if (id === 'dropbox') return 'dropbox';
+    if (id === 'onedrive') return 'onedrive';
+    return null;
+  }
+
+  toggleSourceMenu(event: Event): void {
+    event.stopPropagation();
+    this.sourceMenu.toggle();
+  }
+
+  async onHeroSourceClick(
+    src: { id: 'device' | 'drive' | 'dropbox' | 'onedrive' | 'clipboard'; isConfigured: boolean },
+    event?: Event,
+    accountId?: string
+  ): Promise<void> {
+    event?.stopPropagation();
+    if (!src.isConfigured) return;
+    this.sourceMenu.close();
+    if (src.id === 'device') {
+      this.openFilePicker();
+      return;
+    }
+    const acceptExtensions = this.acceptTypes()
+      .split(',')
+      .map(s => s.trim())
+      .filter(Boolean);
+    const files = src.id === 'clipboard'
+      ? await (this.cloudClipboard?.openImportPicker({
+          title: this.t('image-converter.hero.sources.importClipboardTitle'),
+          acceptExtensions,
+          multiple: true
+        }) ?? Promise.resolve([]))
+      : src.id === 'drive'
+        ? await (this.cloudGoogleDrive?.openImportPicker({
+            title: this.t('image-converter.hero.sources.importDriveTitle'),
+            acceptExtensions,
+            multiple: true,
+            accountId
+          }) ?? Promise.resolve([]))
+        : src.id === 'onedrive'
+          ? await (this.cloudOneDrive?.openImportPicker({
+              title: this.t('image-converter.hero.sources.importOneDriveTitle'),
+              acceptExtensions,
+              multiple: true
+            }, accountId) ?? Promise.resolve([]))
+          : await (this.cloudDropbox?.openImportPicker({
+              title: this.t('image-converter.hero.sources.importDropboxTitle'),
+              acceptExtensions,
+              multiple: true,
+              accountId
+            }) ?? Promise.resolve([]));
+    if (files.length > 0) {
+      await this.engine.addFiles(files);
+      this.checkAndNotifyFileErrors();
+    }
+  }
+
+  async onHeroCloudAccountPicked(
+    src: { id: 'device' | 'drive' | 'dropbox' | 'onedrive' | 'clipboard'; isConfigured: boolean },
+    account: UnifiedCloudAccount | null
+  ): Promise<void> {
+    await this.onHeroSourceClick(src, undefined, account?.id);
+  }
+
+  async exportCompletedToCloud(provider: 'dropbox' | 'google'): Promise<void> {
+    const cloud = provider === 'google' ? this.cloudGoogleDrive : this.cloudDropbox;
+    if (!cloud) return;
+    const exportFiles = this.engine
+      .jobs()
+      .filter(j => j.status === 'completed' && Boolean(j.resultBlob))
+      .map(j => {
+        const ext = j.targetFormat?.format || 'webp';
+        const fallbackName = `${j.file.name.replace(/\.[^.]+$/, '')}.${ext}`;
+        return {
+          blob: j.resultBlob!,
+          fileName: j.resultFileName || fallbackName,
+          mimeType: j.resultBlob!.type || 'application/octet-stream',
+        };
+      });
+    if (exportFiles.length === 0) return;
+    const label = provider === 'google' ? this.t('common.sources.googleDrive') : this.t('common.sources.dropbox');
+    await cloud.openExportModal({
+      title: exportFiles.length === 1
+        ? this.t('image-converter.workspace.exportSingleTitle', { provider: label })
+        : this.t('image-converter.workspace.exportBatchTitle', { count: exportFiles.length, provider: label }),
+      files: exportFiles,
+    });
   }
 
   openFilePicker(): void {
@@ -1260,7 +1561,7 @@ export class FileConverterComponent implements OnInit, OnDestroy {
     if (errorJob) {
       const isUnsupported = errorJob.errorMessage?.toLowerCase().includes('unsupported') ||
                             errorJob.detectedFormat.format === 'unknown';
-      this.showToast('error', isUnsupported ? 'Unsupported image format.' : (errorJob.errorMessage || 'Failed to inspect image file.'));
+      this.showToast('error', isUnsupported ? this.t('image-converter.toasts.unsupportedFormat') : (errorJob.errorMessage || this.t('image-converter.toasts.inspectFailed')));
     }
   }
 
@@ -1361,7 +1662,7 @@ export class FileConverterComponent implements OnInit, OnDestroy {
     this.isFormatDropdownOpen.set(false);
     this.formatSearchQuery.set('');
     if (format.toLowerCase() === 'custom') {
-      this.showToast('info', 'Custom Mode enabled: customize format per image', 2500);
+      this.showToast('info', this.t('image-converter.toasts.customModeEnabled'), 2500);
     }
   }
 
@@ -1375,12 +1676,16 @@ export class FileConverterComponent implements OnInit, OnDestroy {
     if (this.isResizeDropdownOpen() && !target.closest('.resize-dropdown-wrapper')) {
       this.isResizeDropdownOpen.set(false);
     }
+    if (this.isSourceMenuOpen() && !target.closest('.select-btn-anchor-wrapper')) {
+      this.sourceMenu.close();
+    }
   }
 
   @HostListener('document:keydown.escape')
   onEscapeKey(): void {
     this.isFormatDropdownOpen.set(false);
     this.isResizeDropdownOpen.set(false);
+    this.sourceMenu.close();
     this.formatSearchQuery.set('');
   }
 
@@ -1435,9 +1740,9 @@ export class FileConverterComponent implements OnInit, OnDestroy {
     await this.engine.convertJob(jobId);
     const job = this.engine.jobs().find(j => j.id === jobId);
     if (job?.status === 'completed') {
-      this.showToast('success', 'Image converted successfully.');
+      this.showToast('success', this.t('image-converter.toasts.imageConverted'));
     } else if (job?.status === 'error') {
-      this.showToast('error', job.errorMessage || 'Conversion failed. Please try again.');
+      this.showToast('error', job.errorMessage || this.t('image-converter.toasts.conversionFailedRetry'));
     }
   }
 
@@ -1450,11 +1755,16 @@ export class FileConverterComponent implements OnInit, OnDestroy {
     const errors = this.engine.errorCount();
 
     if (errors === 0 && completed > 0) {
-      this.showToast('success', readyCount > 1 ? `All ${completed} files converted successfully.` : 'File converted successfully.');
+      this.showToast(
+        'success',
+        readyCount > 1
+          ? this.t('image-converter.toasts.allFilesConverted', { count: completed })
+          : this.t('image-converter.toasts.singleFileConverted')
+      );
     } else if (errors > 0 && completed === 0) {
-      this.showToast('error', 'Conversion failed. Please try again.');
+      this.showToast('error', this.t('image-converter.toasts.conversionFailedRetry'));
     } else if (errors > 0 && completed > 0) {
-      this.showToast('info', `Converted ${completed} files. ${errors} failed.`);
+      this.showToast('info', this.t('image-converter.toasts.partialConverted', { completed, errors }));
     }
   }
 
@@ -1474,7 +1784,7 @@ export class FileConverterComponent implements OnInit, OnDestroy {
     const wasGlobal = this.engine.conversionMode() === 'GLOBAL';
     this.engine.setTargetFormat(event.jobId, event.format);
     if (wasGlobal) {
-      this.showToast('info', 'Switched to Custom Mode (file format updated)', 2500);
+      this.showToast('info', this.t('image-converter.toasts.customModeFileUpdated'), 2500);
     }
   }
 
@@ -1488,15 +1798,11 @@ export class FileConverterComponent implements OnInit, OnDestroy {
 
   onRenameJob(jobId: string, newBaseName: string): void {
     this.engine.renameJob(jobId, newBaseName);
-    this.showToast('info', `Renamed file to "${newBaseName}"`, 2000);
+    this.showToast('info', this.t('image-converter.toasts.renamedFile', { name: newBaseName }), 2000);
   }
 
   formatBytes(bytes: number): string {
-    if (!bytes || bytes === 0) return '0 B';
-    const k = 1024;
-    const sizes = ['B', 'KB', 'MB', 'GB'];
-    const i = Math.floor(Math.log(bytes) / Math.log(k));
-    return `${(bytes / Math.pow(k, i)).toFixed(1)} ${sizes[i]}`;
+    return formatConverterBytes(bytes, this.i18n);
   }
 
   formatFileSize(bytes: number): string {

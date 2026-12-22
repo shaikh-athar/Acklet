@@ -10,10 +10,11 @@ import {
 import { CommonModule } from '@angular/common';
 import { TsIconComponent } from '@acklet/tool-shell';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-barcode-settings-modal',
   standalone: true,
-  imports: [CommonModule, TsIconComponent],
+  imports: [CommonModule, TsIconComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (isOpen()) {
@@ -35,14 +36,14 @@ import { TsIconComponent } from '@acklet/tool-shell';
         <div class="dialog-header">
           <div class="header-left">
             <ts-icon name="settings" class="header-icon" />
-            <h2 id="settings-dialog-title" class="dialog-title">Barcode Settings</h2>
+            <h2 id="settings-dialog-title" class="dialog-title">{{ 'barcode-generator.settingsModal.barcodeSettings' | transloco }}</h2>
           </div>
 
           <button
             type="button"
             class="close-btn"
             (click)="onClose()"
-            aria-label="Close settings"
+            [attr.aria-label]="'barcode-generator.settingsModal.closeSettingsAria' | transloco"
           >
             <ts-icon name="x" [size]="18" />
           </button>
@@ -52,26 +53,26 @@ import { TsIconComponent } from '@acklet/tool-shell';
         <div class="dialog-body">
           <div class="setting-item">
             <div class="setting-info">
-              <span class="setting-title">Client-Side Privacy Guarantee</span>
-              <span class="setting-desc">All barcode encoding, rendering, and vector exports run locally in browser memory. No data is sent across the network.</span>
+              <span class="setting-title">{{ 'barcode-generator.settingsModal.clientSidePrivacyGuarantee' | transloco }}</span>
+              <span class="setting-desc">{{ 'barcode-generator.settingsModal.allBarcodeEncodingRenderingAndVector' | transloco }}</span>
             </div>
-            <div class="badge-active">Active</div>
+            <div class="badge-active">{{ 'barcode-generator.previewPanel.active' | transloco }}</div>
           </div>
 
           <div class="setting-item">
             <div class="setting-info">
-              <span class="setting-title">Silent Verification</span>
-              <span class="setting-desc">Automatically decodes generated barcodes in the background using the browser's native BarcodeDetector API to ensure scanner readability.</span>
+              <span class="setting-title">{{ 'barcode-generator.settingsModal.silentVerification' | transloco }}</span>
+              <span class="setting-desc">{{ 'barcode-generator.settingsModal.automaticallyDecodesGeneratedBarcodesInT' | transloco }}</span>
             </div>
-            <div class="badge-active">Enabled</div>
+            <div class="badge-active">{{ 'barcode-generator.settingsModal.enabled' | transloco }}</div>
           </div>
 
           <div class="setting-item">
             <div class="setting-info">
-              <span class="setting-title">Default Export Resolution</span>
-              <span class="setting-desc">PNG rasterization renders at 300 DPI by default to conform to GS1 and commercial printing standards.</span>
+              <span class="setting-title">{{ 'barcode-generator.settingsModal.defaultExportResolution' | transloco }}</span>
+              <span class="setting-desc">{{ 'barcode-generator.settingsModal.pngRasterizationRendersAt300Dpi' | transloco }}</span>
             </div>
-            <span class="setting-value">300 DPI</span>
+            <span class="setting-value">{{ 'barcode-generator.settingsModal.k300Dpi' | transloco }}</span>
           </div>
 
           <div class="divider"></div>
@@ -79,15 +80,15 @@ import { TsIconComponent } from '@acklet/tool-shell';
           <!-- Reset All Preferences -->
           <div class="danger-zone">
             <div class="danger-info">
-              <span class="danger-title">Reset Tool Preferences</span>
-              <span class="danger-desc">Restore all sizing, color, font, and symbology preferences to defaults.</span>
+              <span class="danger-title">{{ 'barcode-generator.settingsModal.resetToolPreferences' | transloco }}</span>
+              <span class="danger-desc">{{ 'barcode-generator.settingsModal.restoreAllSizingColorFontAnd' | transloco }}</span>
             </div>
             <button
               type="button"
               class="reset-btn"
               (click)="resetAll.emit(); close.emit()"
             >
-              Reset to Defaults
+              {{ 'barcode-generator.settingsModal.resetToDefaults' | transloco }}
             </button>
           </div>
         </div>

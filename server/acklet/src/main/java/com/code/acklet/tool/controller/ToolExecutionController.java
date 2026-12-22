@@ -45,7 +45,7 @@ public class ToolExecutionController {
                     .slug("jwt-inspector")
                     .runtime("nodejs")
                     .executionMode(Tool.ExecutionMode.BROWSER)
-                    .subdomain("jwt-inspector.acklet.app")
+                    .subdomain("tools.acklet.com/jwt-inspector")
                     .buildCommand("npm install")
                     .startCommand("npm start")
                     .port(3000)

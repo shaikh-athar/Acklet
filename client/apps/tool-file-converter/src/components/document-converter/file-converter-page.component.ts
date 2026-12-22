@@ -10,6 +10,7 @@ import { FileDropZoneComponent } from './file-drop-zone.component';
 import { FileListComponent } from './file-list.component';
 import { ConversionSettingsComponent } from './conversion-settings.component';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-file-converter-page',
   standalone: true,
@@ -19,14 +20,14 @@ import { ConversionSettingsComponent } from './conversion-settings.component';
     TsErrorBannerComponent,
     FileDropZoneComponent,
     FileListComponent,
-    ConversionSettingsComponent
+    ConversionSettingsComponent, TranslocoPipe
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div
       class="converter-page-wrapper"
       role="region"
-      aria-label="File Converter workspace"
+      [attr.aria-label]="'file-converter.fileConverterPage.fileConverterWorkspaceAria' | transloco"
       (dragover)="onPageDragOver($event)"
       (dragleave)="onPageDragLeave($event)"
       (drop)="onPageDrop($event)"
@@ -35,7 +36,7 @@ import { ConversionSettingsComponent } from './conversion-settings.component';
       @if (isPageDragOver()) {
         <div class="fullpage-drag-overlay" aria-hidden="true">
           <ts-icon name="upload-cloud" [size]="32" class="alert-icon" />
-          <span class="drag-overlay-text">Drop to add files</span>
+          <span class="drag-overlay-text">{{ 'file-converter.fileConverterPage.dropToAddFiles' | transloco }}</span>
         </div>
       }
 

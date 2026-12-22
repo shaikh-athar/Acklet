@@ -2,35 +2,47 @@
 import { Component, ChangeDetectionStrategy, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
-import { HlmButton, TsErrorBannerComponent, TsIconComponent } from '@acklet/tool-shell';
+import {
+  CloudDropboxService,
+  CloudGoogleDriveService,
+  FeedbackContextService,
+  HlmButton,
+  TsDropboxButtonComponent,
+  TsErrorBannerComponent,
+  TsIconComponent,
+} from '@acklet/tool-shell';
 import { WmRemoverStateService } from '../services/wm-remover-state.service';
 
+import { TranslocoPipe } from '@jsverse/transloco';
+import { tKey } from '@acklet/shared';
 @Component({
   selector: 'app-wm-remover-output',
   standalone: true,
-  imports: [CommonModule, HlmButton, TsIconComponent, TsErrorBannerComponent],
+  imports: [CommonModule, HlmButton, TsIconComponent, TsErrorBannerComponent, TsDropboxButtonComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (state.localSession(); as sess) {
       <div class="wm-output-layout">
         <div class="wm-output-grid">
           <!-- Left: Comparison Stage -->
-          <section class="wm-panel wm-compare-panel" aria-label="Before and after inspection">
+          <section class="wm-panel wm-compare-panel" [attr.aria-label]="'watermark-remover.wmRemoverOutput.beforeAndAfterInspectionAria' | transloco">
             <header class="wm-stage-header">
               <div class="wm-header-left">
                 <button type="button" hlmBtn variant="outline" size="sm" class="wm-btn-ghost" (click)="adjustMask()">
                   <ts-icon name="arrow-left" [size]="15" />
-                  <span>Adjust</span>
+                  <span>{{ 'watermark-remover.wmRemoverOutput.adjust' | transloco }}</span>
                 </button>
                 <div class="wm-title-col">
-                  <h2 class="wm-title">Watermark Cleaned</h2>
+                  <h1 class="wm-title" tabindex="-1">
+                    <span class="sr-only">{{ 'watermark-remover.wmRemoverOutput.watermarkRemoverOutput' | transloco }} </span>{{ 'watermark-remover.wmRemoverOutput.watermarkCleaned' | transloco }}
+                  </h1>
                 </div>
               </div>
 
               <div class="wm-header-actions">
                 <button type="button" hlmBtn variant="outline" size="sm" class="wm-btn-ghost" (click)="startOver()">
                   <ts-icon name="rotate-ccw" [size]="14" />
-                  <span>Start Over</span>
+                  <span>{{ 'watermark-remover.wmRemoverOutput.startOver' | transloco }}</span>
                 </button>
 
                 @if (selectedItem()?.resultUrl; as resUrl) {
@@ -38,17 +50,40 @@ import { WmRemoverStateService } from '../services/wm-remover-state.service';
                     [href]="resUrl"
                     [download]="downloadFilename(selectedItem()!.originalFilename, selectedItem()!.outputFormat)"
                     class="wm-download-btn"
+                    (click)="onDownloadClick()"
                   >
                     <ts-icon name="download" [size]="15" />
-                    <span>Download ({{ selectedItem()!.outputFormat | uppercase }})</span>
+                    <span>{{ 'watermark-remover.output.downloadCount' | transloco : { count: (selectedItem()!.outputFormat | uppercase) } }}</span>
                   </a>
                 }
 
                 @if (sess.zipUrl) {
-                  <a [href]="sess.zipUrl" download="watermark-removed-batch.zip" class="wm-download-btn is-zip">
+                  <a
+                    [href]="sess.zipUrl"
+                    download="watermark-removed-batch.zip"
+                    class="wm-download-btn is-zip"
+                    (click)="onDownloadClick()"
+                  >
                     <ts-icon name="download" [size]="15" />
-                    <span>All (ZIP)</span>
+                    <span>{{ 'watermark-remover.wmRemoverOutput.allZip' | transloco }}</span>
                   </a>
+                }
+
+                @if (selectedItem()?.resultUrl && cloudGoogleDrive?.isPickerConfigured()) {
+                  <ts-cloud-button
+                    provider="google"
+                    mode="export"
+                    label="Drive"
+                    (exportRequested)="saveToCloud('google')"
+                  />
+                }
+                @if (selectedItem()?.resultUrl && cloudDropbox?.isConfigured()) {
+                  <ts-dropbox-button
+                    provider="dropbox"
+                    mode="export"
+                    label="Dropbox"
+                    (exportRequested)="saveToCloud('dropbox')"
+                  />
                 }
               </div>
             </header>
@@ -63,7 +98,7 @@ import { WmRemoverStateService } from '../services/wm-remover-state.service';
                       [class.is-active]="viewMode() === 'slider'"
                       (click)="viewMode.set('slider')"
                     >
-                      Split Slider
+                      {{ 'watermark-remover.comparisonSlider.splitSlider' | transloco }}
                     </button>
                     <button
                       type="button"
@@ -71,7 +106,7 @@ import { WmRemoverStateService } from '../services/wm-remover-state.service';
                       [class.is-active]="viewMode() === 'zoom'"
                       (click)="viewMode.set('zoom')"
                     >
-                      Zoomed Side-by-Side
+                      {{ 'watermark-remover.wmRemoverOutput.zoomedSideBySide' | transloco }}
                     </button>
                   </div>
 
@@ -105,14 +140,14 @@ import { WmRemoverStateService } from '../services/wm-remover-state.service';
                       >
                         <img
                           [src]="item.resultUrl"
-                          alt="Cleaned output image"
+                          [attr.alt]="'watermark-remover.wmRemoverOutput.cleanedOutputImage' | transloco"
                           class="wm-compare-img"
                           draggable="false"
                         />
                         <div class="wm-before-clip" [style.clip-path]="'inset(0 ' + (100 - sliderPct()) + '% 0 0)'">
                           <img
                             [src]="item.originalUrl"
-                            alt="Original watermarked image"
+                            [attr.alt]="'watermark-remover.wmRemoverOutput.originalWatermarkedImage' | transloco"
                             class="wm-compare-img"
                             draggable="false"
                           />
@@ -122,15 +157,15 @@ import { WmRemoverStateService } from '../services/wm-remover-state.service';
                             <ts-icon name="arrow-left-right" [size]="14" />
                           </div>
                         </div>
-                        <span class="wm-corner-tag is-left">Original</span>
-                        <span class="wm-corner-tag is-right">Cleaned</span>
+                        <span class="wm-corner-tag is-left">{{ 'common.formats.original' | transloco }}</span>
+                        <span class="wm-corner-tag is-right">{{ 'watermark-remover.batchDashboard.cleaned' | transloco }}</span>
                       </div>
                     </div>
                   </div>
                 } @else {
                   <div class="wm-side-by-side">
                     <div class="wm-zoom-pane">
-                      <span class="wm-pane-label">Original</span>
+                      <span class="wm-pane-label">{{ 'common.formats.original' | transloco }}</span>
                       <div
                         #leftScroll
                         class="wm-scroll-viewport"
@@ -138,7 +173,7 @@ import { WmRemoverStateService } from '../services/wm-remover-state.service';
                       >
                         <img
                           [src]="item.originalUrl"
-                          alt="Original watermarked image zoomed"
+                          [attr.alt]="'watermark-remover.wmRemoverOutput.originalWatermarkedImageZoomed' | transloco"
                           [style.width.px]="item.width * zoomFactor()"
                           [style.height.px]="item.height * zoomFactor()"
                           class="wm-pixel-img"
@@ -146,7 +181,7 @@ import { WmRemoverStateService } from '../services/wm-remover-state.service';
                       </div>
                     </div>
                     <div class="wm-zoom-pane">
-                      <span class="wm-pane-label">Cleaned</span>
+                      <span class="wm-pane-label">{{ 'watermark-remover.batchDashboard.cleaned' | transloco }}</span>
                       <div
                         #rightScroll
                         class="wm-scroll-viewport"
@@ -154,7 +189,7 @@ import { WmRemoverStateService } from '../services/wm-remover-state.service';
                       >
                         <img
                           [src]="item.resultUrl"
-                          alt="Cleaned image zoomed"
+                          [attr.alt]="'watermark-remover.wmRemoverOutput.cleanedImageZoomed' | transloco"
                           [style.width.px]="item.width * zoomFactor()"
                           [style.height.px]="item.height * zoomFactor()"
                           class="wm-pixel-img"
@@ -171,7 +206,7 @@ import { WmRemoverStateService } from '../services/wm-remover-state.service';
             }
 
             @if (sess.items.length > 1) {
-              <div class="wm-batch-strip" aria-label="Batch results">
+              <div class="wm-batch-strip" [attr.aria-label]="'watermark-remover.wmRemoverOutput.batchResultsAria' | transloco">
                 @for (it of sess.items; track it.fileId; let i = $index) {
                   <button
                     type="button"
@@ -179,7 +214,7 @@ import { WmRemoverStateService } from '../services/wm-remover-state.service';
                     [class.is-active]="state.selectedResultIndex() === i"
                     (click)="state.selectedResultIndex.set(i)"
                   >
-                    <span>{{ it.originalFilename }}</span>
+                    <span translate="no">{{ it.originalFilename }}</span>
                   </button>
                 }
               </div>
@@ -187,17 +222,17 @@ import { WmRemoverStateService } from '../services/wm-remover-state.service';
           </section>
 
           <!-- Right: Details & Export Panel (Exact equal fixed height) -->
-          <aside class="wm-panel wm-details-panel" aria-label="Watermark cleaning details">
+          <aside class="wm-panel wm-details-panel" [attr.aria-label]="'watermark-remover.wmRemoverOutput.watermarkCleaningDetailsAria' | transloco">
             <div class="wm-details-body">
               <div>
-                <h3 class="wm-panel-title">Cleaning Summary</h3>
-                <p class="wm-subtitle">Processed cleanly and saved in your browser.</p>
+                <h3 class="wm-panel-title">{{ 'watermark-remover.wmRemoverOutput.cleaningSummary' | transloco }}</h3>
+                <p class="wm-subtitle">{{ 'watermark-remover.wmRemoverOutput.processedCleanlyAndSavedInYour' | transloco }}</p>
               </div>
 
               @if (selectedItem()?.warning; as warn) {
                 <ts-error-banner
                   variant="warning"
-                  title="Inspect Detail"
+                  [title]="'watermark-remover.wmRemoverOutput.inspectDetailTitle' | transloco"
                   [message]="warn"
                 />
               }
@@ -205,26 +240,26 @@ import { WmRemoverStateService } from '../services/wm-remover-state.service';
               @if (selectedItem(); as item) {
                 <div class="wm-info-list">
                   <div class="wm-info-row">
-                    <span>File</span>
-                    <strong class="wm-ellipsis" [title]="item.originalFilename">{{ item.originalFilename }}</strong>
+                    <span>{{ 'watermark-remover.wmRemoverOutput.file' | transloco }}</span>
+                    <strong class="wm-ellipsis" translate="no" [title]="item.originalFilename">{{ item.originalFilename }}</strong>
                   </div>
                   <div class="wm-info-row">
-                    <span>Pipeline</span>
+                    <span>{{ 'watermark-remover.wmRemoverOutput.pipeline' | transloco }}</span>
                     <strong>{{ item.methodUsed || sess.mode }}</strong>
                   </div>
                   <div class="wm-info-row">
-                    <span>Format</span>
+                    <span>{{ 'watermark-remover.exportModal.format' | transloco }}</span>
                     <strong class="font-mono uppercase">{{ item.outputFormat }}</strong>
                   </div>
                   <div class="wm-info-row">
-                    <span>Batch Count</span>
+                    <span>{{ 'watermark-remover.wmRemoverOutput.batchCount' | transloco }}</span>
                     <strong class="font-mono">{{ sess.completedFiles }} / {{ sess.totalFiles }}</strong>
                   </div>
                 </div>
 
                 @if (item.detectedRegions.length > 0) {
                   <div class="wm-sub-block">
-                    <span class="wm-sub-label">Masked Regions ({{ item.detectedRegions.length }})</span>
+                    <span class="wm-sub-label">{{ 'watermark-remover.wmRemoverOutput.maskedRegions' | transloco : { v0: (item.detectedRegions.length) } }}</span>
                     <div class="wm-regions-wrap">
                       @for (r of item.detectedRegions; track $index) {
                         <span class="wm-region-pill font-mono">{{ r.source | uppercase }}</span>
@@ -235,18 +270,17 @@ import { WmRemoverStateService } from '../services/wm-remover-state.service';
               }
 
               <div class="wm-reedit-box">
-                <span class="wm-sub-label">Need another pass?</span>
-                <p class="wm-subtitle">Adjust your brush or rectangle mask and re-run without re-uploading.</p>
+                <span class="wm-sub-label">{{ 'watermark-remover.wmRemoverOutput.needAnotherPass' | transloco }}</span>
+                <p class="wm-subtitle">{{ 'watermark-remover.wmRemoverOutput.adjustYourBrushOrRectangleMask' | transloco }}</p>
                 <button
                   type="button"
-                  hlmBtn
-                  variant="outline"
+                  hlmBtn variant="outline"
                   size="sm"
                   class="wm-btn-ghost"
                   (click)="adjustMask()"
                 >
                   <ts-icon name="brush" [size]="14" />
-                  <span>Adjust Mask &amp; Re-run</span>
+                  <span>{{ 'watermark-remover.wmRemoverOutput.adjustMaskAmpReRun' | transloco }}</span>
                 </button>
               </div>
             </div>
@@ -256,9 +290,10 @@ import { WmRemoverStateService } from '../services/wm-remover-state.service';
                 [href]="resUrl"
                 [download]="downloadFilename(selectedItem()!.originalFilename, selectedItem()!.outputFormat)"
                 class="wm-primary-cta"
+                (click)="onDownloadClick()"
               >
                 <ts-icon name="download" [size]="16" />
-                <span>Download ({{ selectedItem()!.outputFormat | uppercase }})</span>
+                <span>{{ 'watermark-remover.output.downloadCount' | transloco : { count: (selectedItem()!.outputFormat | uppercase) } }}</span>
               </a>
             }
           </aside>
@@ -341,6 +376,18 @@ import { WmRemoverStateService } from '../services/wm-remover-state.service';
       align-items: center;
       gap: 8px;
       flex-wrap: wrap;
+      outline: none;
+    }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
     }
     .wm-meta-badge {
       font-size: 11.5px;
@@ -644,6 +691,9 @@ import { WmRemoverStateService } from '../services/wm-remover-state.service';
 })
 export class WmRemoverOutputComponent implements OnInit {
   private readonly router = inject(Router);
+  private readonly feedbackCtx = inject(FeedbackContextService, { optional: true });
+  readonly cloudGoogleDrive = inject(CloudGoogleDriveService, { optional: true });
+  readonly cloudDropbox = inject(CloudDropboxService, { optional: true });
   readonly state = inject(WmRemoverStateService);
   readonly selectedItem = computed(() => this.state.selectedResultItem());
 
@@ -668,6 +718,28 @@ export class WmRemoverOutputComponent implements OnInit {
   downloadFilename(original: string, fmt: string): string {
     const base = original.replace(/\.[^.]+$/, '');
     return `${base}-cleaned.${fmt}`;
+  }
+
+  onDownloadClick(): void {
+    this.feedbackCtx?.triggerSuccessEvent('watermark_download_success');
+  }
+
+  async saveToCloud(provider: 'google' | 'dropbox'): Promise<void> {
+    const item = this.selectedItem();
+    if (!item?.resultUrl) return;
+    try {
+      const resp = await fetch(item.resultUrl);
+      if (!resp.ok) return;
+      const blob = await resp.blob();
+      const fileName = this.downloadFilename(item.originalFilename, item.outputFormat);
+      if (provider === 'google' && this.cloudGoogleDrive) {
+        await this.cloudGoogleDrive.openExportModal({ title: 'Save cleaned image to Google Drive', files: [{ blob, fileName }] });
+      } else if (provider === 'dropbox' && this.cloudDropbox) {
+        await this.cloudDropbox.openExportModal({ title: 'Save cleaned image to Dropbox', files: [{ blob, fileName }] });
+      }
+    } catch {
+      this.state.errorMessage.set(tKey('watermark-remover.wmRemoverOutput.couldNotPrepareImageForCloud'));
+    }
   }
 
   onSliderPointerDown(event: PointerEvent): void {

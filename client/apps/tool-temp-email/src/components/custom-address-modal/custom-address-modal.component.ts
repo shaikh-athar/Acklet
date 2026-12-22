@@ -2,14 +2,15 @@
 import { Component, input, output, signal, computed, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { TsIconComponent } from '@acklet/tool-shell';
+import { TsIconComponent, ToolI18nService } from '@acklet/tool-shell';
 import { MailDomain } from '../../models/temp-email.models';
 import { TempEmailService } from '../../services/temp-email.service';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-custom-address-modal',
   standalone: true,
-  imports: [CommonModule, FormsModule, TsIconComponent],
+  imports: [CommonModule, FormsModule, TsIconComponent, TranslocoPipe],
   template: `
     <div class="modal-backdrop" (click)="onBackdropClick($event)" role="dialog" aria-modal="true" aria-labelledby="modal-title">
       <div class="modal-card animate-scale-in" (click)="$event.stopPropagation()">
@@ -20,19 +21,19 @@ import { TempEmailService } from '../../services/temp-email.service';
               <ts-icon name="mail" [size]="18" />
             </span>
             <div>
-              <h3 id="modal-title" class="modal-title">Create Custom Address</h3>
-              <p class="modal-subtitle">Choose a custom username on an active domain</p>
+              <h3 id="modal-title" class="modal-title">{{ i18n.t('tempEmail.customModal.title') }}</h3>
+              <p class="modal-subtitle">{{ i18n.t('tempEmail.customModal.subtitle') }}</p>
             </div>
           </div>
-          <button type="button" class="modal-close-btn" (click)="close.emit()" aria-label="Close modal">
+          <button type="button" class="modal-close-btn" (click)="close.emit()" [attr.aria-label]="i18n.t('tempEmail.customModal.closeModal')">
             <ts-icon name="x" [size]="16" />
           </button>
         </div>
 
         <!-- Body -->
         <div class="modal-body">
-          <label class="input-label" for="username-input">Custom Username</label>
-          <div class="address-input-group">
+          <label class="input-label" for="username-input">{{ i18n.t('tempEmail.customModal.usernameLabel') }}</label>
+          <div class="address-input-group" dir="ltr">
             <input
               id="username-input"
               type="text"
@@ -41,7 +42,7 @@ import { TempEmailService } from '../../services/temp-email.service';
               [(ngModel)]="username"
               (ngModelChange)="onUsernameChange()"
               (keyup.enter)="onSubmit()"
-              placeholder="e.g. testing.app"
+              [placeholder]="i18n.t('tempEmail.customModal.placeholder')"
               maxlength="32"
               autofocus
             />
@@ -56,8 +57,8 @@ import { TempEmailService } from '../../services/temp-email.service';
           <!-- Live Preview Box -->
           <div class="preview-box" [class.is-taken]="isAlreadyTaken()">
             <div class="preview-text-cluster">
-              <span class="preview-label">Full Address:</span>
-              <span class="preview-address font-mono">{{ fullAddress() }}</span>
+              <span class="preview-label">{{ i18n.t('tempEmail.customModal.fullAddress') }}</span>
+              <span class="preview-address font-mono" dir="ltr">{{ fullAddress() }}</span>
             </div>
           </div>
 
@@ -74,10 +75,10 @@ import { TempEmailService } from '../../services/temp-email.service';
             <div class="taken-alert-card animate-fade-in" role="alert">
               <div class="taken-alert-header">
                 <ts-icon name="alert-triangle" [size]="15" class="taken-alert-icon" />
-                <span class="taken-alert-title">Address Already Registered</span>
+                <span class="taken-alert-title">{{ i18n.t('tempEmail.customModal.takenTitle') }}</span>
               </div>
               <p class="taken-alert-desc">
-                <strong>{{ fullAddress() }}</strong> is already in use. Please pick another name or click one of these suggestions:
+                <strong dir="ltr">{{ fullAddress() }}</strong> {{ i18n.t('tempEmail.customModal.takenDescPrefix') }}
               </p>
               @if (suggestions().length > 0) {
                 <div class="suggestions-cluster">
@@ -86,10 +87,10 @@ import { TempEmailService } from '../../services/temp-email.service';
                       type="button"
                       class="suggestion-pill-btn btn-accent-chip"
                       (click)="applySuggestion(sug)"
-                      title="Use {{ sug }} as your username"
+                      [title]="sug"
                     >
                       <ts-icon name="plus" [size]="12" class="sug-icon" />
-                      <span class="sug-text font-mono">{{ sug }}</span>
+                      <span class="sug-text font-mono" dir="ltr">{{ sug }}</span>
                     </button>
                   }
                 </div>
@@ -98,14 +99,14 @@ import { TempEmailService } from '../../services/temp-email.service';
           }
 
           <p class="disclaimer-text">
-            Disposable addresses are publicly accessible and will automatically expire. Never use for permanent accounts or sensitive banking.
+            {{ i18n.t('tempEmail.customModal.disclaimer') }}
           </p>
         </div>
 
         <!-- Footer -->
         <div class="modal-footer">
           <button type="button" class="cancel-btn" (click)="close.emit()" [disabled]="isSubmitting()">
-            Cancel
+            {{ i18n.t('tempEmail.customModal.cancel') }}
           </button>
           <button
             type="button"
@@ -115,10 +116,10 @@ import { TempEmailService } from '../../services/temp-email.service';
           >
             @if (isSubmitting()) {
               <span class="spinner-circle-xs" aria-hidden="true"></span>
-              <span>Creating Inbox...</span>
+              <span>{{ i18n.t('tempEmail.customModal.creating') }}</span>
             } @else {
               <ts-icon name="check" [size]="15" />
-              <span>Create Inbox</span>
+              <span>{{ i18n.t('tempEmail.customModal.createInbox') }}</span>
             }
           </button>
         </div>
@@ -650,6 +651,7 @@ import { TempEmailService } from '../../services/temp-email.service';
 })
 export class CustomAddressModalComponent implements OnInit {
   private readonly emailService = inject(TempEmailService);
+  readonly i18n = inject(ToolI18nService);
 
   readonly domains = input.required<MailDomain[]>();
   readonly create = output<{ username: string; domain: string }>();
@@ -695,11 +697,11 @@ export class CustomAddressModalComponent implements OnInit {
       return;
     }
     if (u.length < 3) {
-      this.validationError.set('Username must be at least 3 characters.');
+      this.validationError.set(this.i18n.t('tempEmail.customModal.invalidLength'));
       return;
     }
     if (!/^[a-z0-9._-]+$/i.test(u)) {
-      this.validationError.set('Only letters, numbers, dots, hyphens and underscores allowed.');
+      this.validationError.set(this.i18n.t('tempEmail.customModal.invalidChars'));
       return;
     }
 
@@ -716,7 +718,7 @@ export class CustomAddressModalComponent implements OnInit {
     const exists = this.emailService.inboxes().some(a => a.address.toLowerCase() === full.toLowerCase());
     if (exists) {
       this.isAlreadyTaken.set(true);
-      this.validationError.set(`"${full}" is already in your active inboxes list.`);
+      this.validationError.set(this.i18n.t('tempEmail.customModal.takenTitle'));
       this.suggestions.set(this.generateSuggestions(cleanUser));
       return true;
     }
@@ -768,7 +770,7 @@ export class CustomAddressModalComponent implements OnInit {
       this.close.emit();
     } else {
       this.isAlreadyTaken.set(true);
-      this.validationError.set(res.error || `The address "${cleanUser}@${domain}" is already registered.`);
+      this.validationError.set(res.error || this.i18n.t('tempEmail.customModal.unavailable'));
       this.suggestions.set(this.generateSuggestions(cleanUser));
     }
   }

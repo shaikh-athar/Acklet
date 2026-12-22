@@ -28,19 +28,19 @@ tags:
 # Watermark Remover
 
 ## 1. Basic Information
-- **Summary:** 100% browser-based watermark detector and multi-scale structure-aware inpainting studio supporting single-image restoration, batch ZIP processing, 8K tiled reconstruction, face/subject protection, alpha reconstruction, and EXIF preservation.
+- **Summary:** Server-backed AI watermark remover (`com.code.acklet.wmremover`) and 3-page routed Angular workspace (`/watermark-remover`, `/watermark-remover/upload`, `/watermark-remover/result` on `tools.acklet.com/watermark-remover`) using PaddleOCR (`ppocr-det.onnx`), crop-only LaMa (`lama.onnx`) ONNX inpainting with feathered seam blending, semi-transparent batch layer inversion, synchronized 1×–6× pixel inspection, `Ctrl+V` paste validation, Google Drive & Dropbox import/export, and immediate server cleanup + IndexedDB persistence.
 - **Purpose:** Enables creators and designers to remove unwanted text stamps, logos, and tiled watermarks cleanly on-device without cloud uploads or generative hallucinations.
 - **Scope:**
   - **In scope:** JPEG/PNG/WebP ingestion (up to 50 MB, 8,192 px edge, 64 MP decompression bomb cap), multi-type watermark detection (`Low`/`Medium`/`High` sensitivity), brush/eraser/rectangle/protect mask tools, Fast/Balanced/Ultra/Detail/Large-8K inpainting modes, objective quality scoring, split/side-by-side/difference-heatmap inspection, batch queue (`MAX_CONCURRENT_BATCH_JOBS = 2`) with `JSZip` export, and JPEG APP1 EXIF preservation.
   - **Out of scope:** Remote GPU neural inference (evaluated LaMa/MAT/ZITS/SD-Inpaint in §2, kept client-side only).
-- **Entry Point / URL:** Indexed in [[00-index/features-moc]]. Canonical `TOOL_REGISTRY` slugs `watermark-remover`, `watermark`, subdomain `https://watermark-remover.acklet.com` (`http://watermark-remover.localhost:4200`), related image tools [[02-features/image-converter/README]] and [[02-features/file-converter/README]].
+- **Entry Point / URL:** Indexed in [[00-index/features-moc]]. Canonical `TOOLS_CONFIG` / `TOOL_REGISTRY` slug `watermark-remover` (alias `watermark`) on `https://tools.acklet.com/watermark-remover` (`http://tools.localhost:4200/watermark-remover`) with 301 legacy subdomain redirects.
 
 ## 2. Advanced Information
 - **Code Roots & Surface:**
   - `slug:` `watermark-remover`
-  - `surface:` `tools`
-  - `execution_mode:` `browser`
-  - `code_roots:` `client/apps/tool-watermark-remover/`, `client/packages/tool-registry/src/manifests/watermark-remover.manifest.ts`
+  - `surface:` `tools` + `server`
+  - `execution_mode:` `cloud` (`requiresBackend: true`)
+  - `code_roots:` `client/apps/tool-watermark-remover/`, `client/packages/tool-registry/src/manifests/watermark-remover.manifest.ts`, `server/acklet/src/main/java/com/code/acklet/wmremover/`, `server/acklet/src/main/java/com/code/acklet/vision/`
 - **Architecture & Component Map:**
   - Hosted inside `<ts-shell>` ([[03-modules/tool-shell-and-registry]]) and served on dedicated subdomain routing ([[03-modules/subdomain-routing]], [[04-decisions/ADR-001-subdomain-routing-and-same-origin-audio]]).
   - **Ingestion & Validation:** Drag-and-drop, file browser, `⌘V`/`Ctrl+V` clipboard paste, and 3 built-in samples (`Coastal Sunset`, `Abstract Studio`, `Minimalist Architecture`). Caps: `52,428,800` bytes (50 MB), `8,192 px` edge, `64,000,000` pixels.
@@ -67,7 +67,7 @@ tags:
 - `2026-12-09` — Migrated `watermark-remover` doc to Master Template, replaced legacy root links with Obsidian wikilinks, and converted all 7 absolute `file://` links to relative `../../../client/...` paths.
 - `2026-12-17` — Migrated Watermark Remover to a 3-page routed Angular app (`/watermark-remover`, `/watermark-remover/upload`, `/watermark-remover/result`) backed by Java Spring Boot ONNX/OpenCV (`com.code.acklet.wmremover`: PaddleOCR `ppocr-det.onnx` + crop-only `lama.onnx` with feathered paste + batch semi-transparent blend inversion + 1×–6× zoomed comparison).
 - `2026-12-18` — Updated `tool-watermark-remover` to match Acklet UI parity: 6 cycling presets per group, removed 1-hour privacy banners and `W×H` dimension ratio labels, transparent batch queue grid, 100dvh equal-height workspace panels, IndexedDB result persistence, and immediate server purge after fetch.
-- `2026-12-20` — Applied matching smooth eased progress bar, transparent `Watermark Cleaned` panel, valid `arrow-left-right` slider icon, fixed Download hover contrast, and removed raw `ms` badge.
+- `2026-12-20` — Added matching smooth eased progress bar, transparent `Watermark Cleaned` panel, valid `arrow-left-right` slider icon, fixed Download hover contrast, removed raw `ms` badge, and integrated with `origin/develop` (`tools.acklet.com`, Google Drive/Dropbox export, `Ctrl+V` unsupported-file validation, route `<h1>` focus management, and `FeedbackContextService`).
 
 ## 5. What Remains
 - Evaluate optional Web Worker offloading for Ultra-Quality 8K tiled passes on low-core mobile devices.

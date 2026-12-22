@@ -17,6 +17,7 @@ import { CommonModule } from '@angular/common';
 import { TsIconComponent, TsTooltipDirective } from '@acklet/tool-shell';
 import { formatTimeMmSsMs } from '../audio-time.util';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 const PLAYBACK_SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 2] as const;
 
 interface WaveRibbonSpec {
@@ -40,7 +41,7 @@ const WAVE_RIBBONS: readonly WaveRibbonSpec[] = [
 @Component({
   selector: 'acklet-audio-player',
   standalone: true,
-  imports: [CommonModule, TsIconComponent, TsTooltipDirective],
+  imports: [CommonModule, TsIconComponent, TsTooltipDirective, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div
@@ -76,14 +77,13 @@ const WAVE_RIBBONS: readonly WaveRibbonSpec[] = [
       <!-- Center: Animated Multi-Ribbon Flowing Wave Canvas (Seekable) -->
       <div
         class="aap-wave-wrap"
-        #waveWrap
-        (pointerdown)="onWavePointerDown($event)"
+        #waveWrap (pointerdown)="onWavePointerDown($event)"
         (pointermove)="onWavePointerMove($event)"
         (pointerup)="onWavePointerUp($event)"
         (pointercancel)="onWavePointerUp($event)"
         role="slider"
         tabindex="0"
-        aria-label="Audio playback progress"
+        [attr.aria-label]="'audioShared.ackletAudioPlayer.audioPlaybackProgressAria' | transloco"
         [attr.aria-valuemin]="0"
         [attr.aria-valuemax]="effectiveDuration()"
         [attr.aria-valuenow]="currentTime()"
@@ -100,7 +100,7 @@ const WAVE_RIBBONS: readonly WaveRibbonSpec[] = [
           <span class="aap-speed-badge font-mono">{{ playbackRate() }}x</span>
         }
 
-        <div class="aap-time font-mono" aria-label="Elapsed and total time">
+        <div class="aap-time font-mono" [attr.aria-label]="'audioShared.ackletAudioPlayer.elapsedAndTotalTimeAria' | transloco">
           <span>{{ formattedCurrentTime() }}</span>
           <span class="aap-time-sep">/</span>
           <span>{{ formattedDuration() }}</span>
@@ -122,8 +122,8 @@ const WAVE_RIBBONS: readonly WaveRibbonSpec[] = [
             class="aap-icon-btn"
             [class.is-active]="isMoreOpen()"
             (click)="toggleMoreMenu($event)"
-            tsTooltip="Speed & options"
-            aria-label="Playback speed and audio options"
+            [tsTooltip]="'audioShared.ackletAudioPlayer.speedOptions' | transloco"
+            [attr.aria-label]="'audioShared.ackletAudioPlayer.playbackSpeedAndAudioOptionsAria' | transloco"
             aria-haspopup="menu"
             [attr.aria-expanded]="isMoreOpen()"
           >
@@ -131,9 +131,9 @@ const WAVE_RIBBONS: readonly WaveRibbonSpec[] = [
           </button>
 
           @if (isMoreOpen()) {
-            <div class="aap-more-popover" role="menu" aria-label="Playback options">
+            <div class="aap-more-popover" role="menu" [attr.aria-label]="'audioShared.ackletAudioPlayer.playbackOptionsAria' | transloco">
               <div class="aap-pop-section">
-                <span class="aap-pop-label">Playback speed</span>
+                <span class="aap-pop-label">{{ 'audioShared.ackletAudioPlayer.playbackSpeed' | transloco }}</span>
                 <div class="aap-speed-grid">
                   @for (spd of speeds; track spd) {
                     <button
@@ -152,7 +152,7 @@ const WAVE_RIBBONS: readonly WaveRibbonSpec[] = [
 
               <div class="aap-pop-section">
                 <div class="aap-pop-row">
-                  <span class="aap-pop-label">Volume</span>
+                  <span class="aap-pop-label">{{ 'audioShared.ackletAudioPlayer.volume' | transloco }}</span>
                   <span class="aap-pop-val font-mono">{{ Math.round((isMuted() ? 0 : volume()) * 100) }}%</span>
                 </div>
                 <input
@@ -164,7 +164,7 @@ const WAVE_RIBBONS: readonly WaveRibbonSpec[] = [
                   step="0.02"
                   [value]="isMuted() ? 0 : volume()"
                   (input)="onVolumeSlider($any($event.target).value)"
-                  aria-label="Playback volume"
+                  [attr.aria-label]="'audioShared.ackletAudioPlayer.playbackVolumeAria' | transloco"
                 />
               </div>
 
@@ -194,7 +194,7 @@ const WAVE_RIBBONS: readonly WaveRibbonSpec[] = [
                   (click)="isLooping.update(v => !v)"
                 >
                   <ts-icon name="repeat" [size]="13" />
-                  <span>Loop</span>
+                  <span>{{ 'audioShared.ackletAudioPlayer.loop' | transloco }}</span>
                 </button>
               </div>
             </div>
@@ -203,7 +203,7 @@ const WAVE_RIBBONS: readonly WaveRibbonSpec[] = [
       </div>
 
       @if (hasError()) {
-        <span class="aap-error-note">Preview unavailable for this file</span>
+        <span class="aap-error-note">{{ 'audioShared.ackletAudioPlayer.previewUnavailableForThisFile' | transloco }}</span>
       }
     </div>
   `,

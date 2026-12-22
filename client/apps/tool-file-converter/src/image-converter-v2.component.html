@@ -4,8 +4,7 @@
   <input
     #fileInput
     type="file"
-    multiple
-    accept="image/*,.png,.jpg,.jpeg,.webp,.avif,.svg,.gif,.bmp,.ico,.heic"
+    multiple accept="image/*,.png,.jpg,.jpeg,.webp,.avif,.svg,.gif,.bmp,.ico,.heic"
     class="hidden-file-input"
     (change)="onFilesSelected($event)"
     aria-hidden="true"
@@ -20,11 +19,15 @@
       <div class="landing-hero-area">
         <!-- 1. Single Rotating Hero Headline -->
         <div class="rotating-headline-container">
-          <h1 class="hero-main-title">
-            Convert <span class="rotating-word-accent font-bold">{{ heroRotatingWords[currentRotatingIndex()] }}</span>
-          </h1>
+          @if (activeOperation) {
+            <h1 class="hero-main-title">{{ activeOperationTitle() }}</h1>
+          } @else {
+            <h1 class="hero-main-title">
+              {{ t('image-converter.v2.heroPrefix') }} <span class="rotating-word-accent font-bold">{{ heroRotatingWords()[currentRotatingIndex()] }}</span>
+            </h1>
+          }
           <p class="hero-subtitle">
-            Universal client-side image conversion. 100% private in your browser.
+            {{ t('image-converter.v2.heroSubtitle') }}
           </p>
         </div>
 
@@ -39,10 +42,10 @@
               type="button"
               class="main-select-files-btn"
               (click)="openFilePicker()"
-              aria-label="Select files from this device"
+              [attr.aria-label]="t('image-converter.v2.selectFilesAria')"
             >
               <ts-icon name="upload" [size]="18" />
-              <span>Select files</span>
+              <span>{{ t('image-converter.hero.selectFiles') }}</span>
             </button>
             <button
               type="button"
@@ -50,15 +53,15 @@
               (click)="toggleSourceMenu()"
               [attr.aria-expanded]="isSourceMenuOpen()"
               aria-haspopup="menu"
-              aria-label="More file sources"
+              [attr.aria-label]="t('image-converter.v2.moreSourcesAria')"
             >
               <ts-icon [name]="isSourceMenuOpen() ? 'chevron-up' : 'chevron-down'" [size]="15" />
             </button>
           </div>
 
           <!-- Source Dropdown Menu (This device, Google Drive, Dropbox, Clipboard) -->
-          @if (isSourceMenuOpen()) {
-            <div class="source-dropdown-menu" role="menu">
+          @if (sourceMenu.rendered()) {
+            <div class="source-dropdown-menu" [class.is-closing]="sourceMenu.closing()" role="menu">
               <!-- 1. This device -->
               <button
                 type="button"
@@ -67,24 +70,26 @@
                 (click)="onSelectSource('device')"
               >
                 <ts-icon name="hard-drive" [size]="16" class="item-icon" />
-                <span class="item-label">This device</span>
+                <span class="item-label">{{ t('common.sources.thisDevice') }}</span>
               </button>
 
               <!-- 2. Google Drive -->
               <button
                 type="button"
                 role="menuitem"
-                class="source-menu-item is-disabled"
-                [title]="!isGoogleDriveConfigured ? 'Not set up yet' : 'Google Drive'"
-                [attr.aria-disabled]="!isGoogleDriveConfigured"
+                class="source-menu-item"
+                [class.is-disabled]="!isGoogleDriveImportConfigured"
+                [disabled]="!isGoogleDriveImportConfigured"
+                [title]="!isGoogleDriveImportConfigured ? t('common.status.notSetUpYet') : t('common.sources.googleDrive')"
+                [attr.aria-disabled]="!isGoogleDriveImportConfigured"
                 (click)="onSelectSource('drive')"
               >
                 <span class="item-icon-circle">
                   <img [src]="sourceIcons.googleDrive" alt="" aria-hidden="true" class="item-brand-logo" />
                 </span>
-                <span class="item-label">Google Drive</span>
-                @if (!isGoogleDriveConfigured) {
-                  <span class="not-set-up-badge">Not set up yet</span>
+                <span class="item-label">{{ t('common.sources.googleDrive') }}</span>
+                @if (!isGoogleDriveImportConfigured) {
+                  <span class="not-set-up-badge">{{ t('common.status.notSetUpYet') }}</span>
                 }
               </button>
 
@@ -92,17 +97,19 @@
               <button
                 type="button"
                 role="menuitem"
-                class="source-menu-item is-disabled"
-                [title]="!isDropboxConfigured ? 'Not set up yet' : 'Dropbox'"
+                class="source-menu-item"
+                [class.is-disabled]="!isDropboxConfigured"
+                [disabled]="!isDropboxConfigured"
+                [title]="!isDropboxConfigured ? t('common.status.notSetUpYet') : t('common.sources.dropbox')"
                 [attr.aria-disabled]="!isDropboxConfigured"
                 (click)="onSelectSource('dropbox')"
               >
                 <span class="item-icon-circle">
                   <img [src]="sourceIcons.dropbox" alt="" aria-hidden="true" class="item-brand-logo" />
                 </span>
-                <span class="item-label">Dropbox</span>
+                <span class="item-label">{{ t('common.sources.dropbox') }}</span>
                 @if (!isDropboxConfigured) {
-                  <span class="not-set-up-badge">Not set up yet</span>
+                  <span class="not-set-up-badge">{{ t('common.status.notSetUpYet') }}</span>
                 }
               </button>
 
@@ -111,10 +118,14 @@
                 type="button"
                 role="menuitem"
                 class="source-menu-item"
+                (pointerenter)="clipboardSourceHovered.set(true)"
+                (pointerleave)="clipboardSourceHovered.set(false)"
+                (focusin)="clipboardSourceHovered.set(true)"
+                (focusout)="clipboardSourceHovered.set(false)"
                 (click)="onSelectSource('clipboard')"
               >
-                <ts-icon name="clipboard" [size]="16" class="item-icon" />
-                <span class="item-label">Paste from clipboard</span>
+                <app-tool-mapped-icon toolId="clipboard" [size]="16" [active]="clipboardSourceHovered()" class="item-icon" />
+                <span class="item-label">{{ t('image-converter.v2.pasteFromClipboard') }}</span>
               </button>
             </div>
           }
@@ -122,16 +133,16 @@
 
         <!-- 3. 6 Popular Preset Chips -->
         <div class="popular-chips-wrapper">
-          <span class="popular-chips-label">Popular:</span>
+          <span class="popular-chips-label">{{ t('image-converter.v2.popularLabel') }}</span>
           <div class="popular-chips-row">
             @for (chip of popularChips; track chip.id) {
               <button
                 type="button"
                 class="popular-chip-pill"
                 (click)="onSelectPopularChip(chip)"
-                [title]="'Convert ' + chip.label"
+                [title]="t('image-converter.v2.popularConvertTitle', { label: chipLabel(chip) })"
               >
-                {{ chip.label }}
+                {{ chipLabel(chip) }}
               </button>
             }
           </div>
@@ -141,7 +152,7 @@
         <div class="privacy-badge-container">
           <div class="privacy-badge">
             <ts-icon name="shield-check" [size]="16" class="privacy-icon" />
-            <span class="privacy-text font-medium">No files leave your browser. 100% private.</span>
+            <span class="privacy-text font-medium">{{ t('image-converter.v2.privacyBadge') }}</span>
           </div>
         </div>
       </div>
@@ -154,7 +165,7 @@
   @if (state.currentScreen() === 'working') {
     <div class="working-layout animate-fade-slide-up">
       <!-- Left Column: Gallery of Cards -->
-      <main class="working-gallery-stage" aria-label="Images to convert">
+      <main class="working-gallery-stage" [attr.aria-label]="t('image-converter.v2.workingGalleryAria')">
         <!-- Top Toolbar -->
         <header class="workspace-top-bar">
           <div class="bar-left">
@@ -162,13 +173,13 @@
               type="button"
               class="toolbar-btn btn-back"
               (click)="state.startOver()"
-              title="Start over"
+              [title]="t('image-converter.v2.startOver')"
             >
               <ts-icon name="arrow-left" [size]="15" />
-              <span>Start over</span>
+              <span>{{ t('image-converter.v2.startOver') }}</span>
             </button>
             <span class="queue-counter font-medium">
-              {{ state.jobs().length }} {{ state.jobs().length === 1 ? 'image' : 'images' }}
+              {{ tPlural(state.jobs().length, 'image-converter.v2.queueCount') }}
             </span>
           </div>
 
@@ -177,10 +188,10 @@
               type="button"
               class="toolbar-btn btn-add-files"
               (click)="openFilePicker()"
-              title="Add more files"
+              [title]="t('image-converter.workspace.addMoreFilesTitle')"
             >
               <ts-icon name="plus" [size]="15" />
-              <span>Add files</span>
+              <span>{{ t('image-converter.v2.addFiles') }}</span>
             </button>
           </div>
         </header>
@@ -224,10 +235,10 @@
             type="button"
             class="toolbar-btn btn-start-over"
             (click)="state.startOver()"
-            title="Start over"
+            [title]="t('image-converter.v2.startOver')"
           >
             <ts-icon name="rotate-ccw" [size]="15" />
-            <span>Start over</span>
+            <span>{{ t('image-converter.v2.startOver') }}</span>
           </button>
 
           <!-- Combined Download Pill with Save to Menu -->
@@ -238,11 +249,11 @@
                 class="download-pill-main-btn"
                 (click)="state.downloadAll()"
                 [disabled]="state.isPackagingZip()"
-                aria-label="Download converted images"
-                title="Download to device"
+                [attr.aria-label]="t('image-converter.v2.downloadConvertedAria')"
+                [title]="t('common.sources.downloadToDevice')"
               >
                 <ts-icon name="download" [size]="16" />
-                <span>{{ state.isPackagingZip() ? 'Packaging ZIP...' : (state.completedCount() === 1 ? 'Download' : 'Download all') }}</span>
+                <span>{{ state.isPackagingZip() ? t('common.actions.packagingZip') : (state.completedCount() === 1 ? t('common.actions.download') : t('common.actions.downloadAll')) }}</span>
               </button>
               <button
                 type="button"
@@ -251,16 +262,16 @@
                 [disabled]="state.isPackagingZip()"
                 aria-haspopup="menu"
                 [attr.aria-expanded]="isSaveToMenuOpen()"
-                aria-label="More save options"
-                title="More save options"
+                [attr.aria-label]="t('common.sources.moreSaveOptions')"
+                [title]="t('common.sources.moreSaveOptions')"
               >
                 <ts-icon [name]="isSaveToMenuOpen() ? 'chevron-up' : 'chevron-down'" [size]="14" />
               </button>
             </div>
 
             <!-- Save To Menu (4 items in exact order) -->
-            @if (isSaveToMenuOpen()) {
-              <div class="save-to-menu-dropdown" role="menu">
+            @if (saveToMenu.rendered()) {
+              <div class="save-to-menu-dropdown" [class.is-closing]="saveToMenu.closing()" role="menu">
                 <!-- 1. Download to device -->
                 <button
                   type="button"
@@ -269,24 +280,26 @@
                   (click)="onSaveToDestination('device')"
                 >
                   <ts-icon name="download" [size]="16" class="item-icon" />
-                  <span class="item-label">Download to device</span>
+                  <span class="item-label">{{ t('common.sources.downloadToDevice') }}</span>
                 </button>
 
                 <!-- 2. Google Drive -->
                 <button
                   type="button"
                   role="menuitem"
-                  class="save-to-menu-item is-disabled"
-                  [title]="!isGoogleDriveConfigured ? 'Not set up yet' : 'Google Drive'"
+                  class="save-to-menu-item"
+                  [class.is-disabled]="!isGoogleDriveConfigured"
+                  [disabled]="!isGoogleDriveConfigured"
+                  [title]="!isGoogleDriveConfigured ? t('common.status.notSetUpYet') : t('common.sources.googleDrive')"
                   [attr.aria-disabled]="!isGoogleDriveConfigured"
                   (click)="onSaveToDestination('drive')"
                 >
                   <span class="item-icon-circle">
                     <img [src]="sourceIcons.googleDrive" alt="" aria-hidden="true" class="item-brand-logo" />
                   </span>
-                  <span class="item-label">Google Drive</span>
+                  <span class="item-label">{{ t('common.sources.googleDrive') }}</span>
                   @if (!isGoogleDriveConfigured) {
-                    <span class="not-set-up-badge">Not set up yet</span>
+                    <span class="not-set-up-badge">{{ t('common.status.notSetUpYet') }}</span>
                   }
                 </button>
 
@@ -294,17 +307,19 @@
                 <button
                   type="button"
                   role="menuitem"
-                  class="save-to-menu-item is-disabled"
-                  [title]="!isDropboxConfigured ? 'Not set up yet' : 'Dropbox'"
+                  class="save-to-menu-item"
+                  [class.is-disabled]="!isDropboxConfigured"
+                  [disabled]="!isDropboxConfigured"
+                  [title]="!isDropboxConfigured ? t('common.status.notSetUpYet') : t('common.sources.dropbox')"
                   [attr.aria-disabled]="!isDropboxConfigured"
                   (click)="onSaveToDestination('dropbox')"
                 >
                   <span class="item-icon-circle">
                     <img [src]="sourceIcons.dropbox" alt="" aria-hidden="true" class="item-brand-logo" />
                   </span>
-                  <span class="item-label">Dropbox</span>
+                  <span class="item-label">{{ t('common.sources.dropbox') }}</span>
                   @if (!isDropboxConfigured) {
-                    <span class="not-set-up-badge">Not set up yet</span>
+                    <span class="not-set-up-badge">{{ t('common.status.notSetUpYet') }}</span>
                   }
                 </button>
 
@@ -312,17 +327,19 @@
                 <button
                   type="button"
                   role="menuitem"
-                  class="save-to-menu-item is-disabled"
-                  [title]="!isOneDriveConfigured ? 'Not set up yet' : 'OneDrive'"
+                  class="save-to-menu-item"
+                  [class.is-disabled]="!isOneDriveConfigured"
+                  [disabled]="!isOneDriveConfigured"
+                  [title]="!isOneDriveConfigured ? t('common.status.notSetUpYet') : t('common.sources.oneDrive')"
                   [attr.aria-disabled]="!isOneDriveConfigured"
                   (click)="onSaveToDestination('onedrive')"
                 >
                   <span class="item-icon-circle">
                     <img [src]="sourceIcons.oneDrive" alt="" aria-hidden="true" class="item-brand-logo" />
                   </span>
-                  <span class="item-label">OneDrive</span>
+                  <span class="item-label">{{ t('common.sources.oneDrive') }}</span>
                   @if (!isOneDriveConfigured) {
-                    <span class="not-set-up-badge">Not set up yet</span>
+                    <span class="not-set-up-badge">{{ t('common.status.notSetUpYet') }}</span>
                   }
                 </button>
               </div>
@@ -332,7 +349,7 @@
       </header>
 
       <!-- Results Cards Grid -->
-      <main class="output-gallery-stage" aria-label="Converted images">
+      <main class="output-gallery-stage" [attr.aria-label]="t('image-converter.v2.convertedGalleryAria')">
         <div class="cards-grid">
           @for (job of state.completedJobs(); track job.id) {
             <app-converter-card-v2
@@ -344,6 +361,12 @@
           }
         </div>
       </main>
+
+      <ts-next-step-suggestions
+        [resultReady]="state.currentScreen() === 'output' && state.completedCount() > 0"
+        [context]="suggestionContext()"
+        [completionKey]="state.completedCount()"
+      />
     </div>
   }
 

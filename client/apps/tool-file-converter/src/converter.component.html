@@ -32,13 +32,13 @@
 
   <!-- SCREEN 1: MINIMAL HERO LANDING DROPZONE (When idle / files().length === 0) -->
   @if (files().length === 0 || currentScreen() === 'home') {
-    <div class="landing-hero-area" role="region" aria-label="File Converter landing">
+    <div class="landing-hero-area" role="region" [attr.aria-label]="'file-converter.converter.fileConverterLandingAria' | transloco">
       <!-- 1. Single Rotating Hero Headline -->
       <app-rotating-heading
         [headingId]="'file-converter-hero-heading'"
         [lines]="heroLines"
-        [interval]="5000"
-        [paused]="files().length > 0"
+        [interval]="activeOperation ? 0 : 5000"
+        [paused]="!!activeOperation || files().length > 0"
         class="hero-rotating-heading"
       ></app-rotating-heading>
 
@@ -62,10 +62,10 @@
                   type="button"
                   class="hero-select-btn"
                   (click)="openFilePicker()"
-                  aria-label="Select files to convert"
+                  [attr.aria-label]="'file-converter.converter.selectFilesToConvertAria' | transloco"
                 >
                   <ts-icon name="plus" [size]="16" class="btn-icon" />
-                  <span class="btn-label-text">Select files</span>
+                  <span class="btn-label-text">{{ 'file-converter.converter.selectFiles' | transloco }}</span>
                 </button>
 
                 <button
@@ -77,8 +77,8 @@
                   aria-haspopup="menu"
                   [attr.aria-expanded]="isMenuOpen()"
                   aria-controls="file-source-vertical-menu"
-                  aria-label="More upload options"
-                  title="More sources"
+                  [attr.aria-label]="'file-converter.converter.moreUploadOptionsAria' | transloco"
+                  [attr.title]="'file-converter.converter.moreSourcesTitle' | transloco"
                 >
                   <ts-icon name="chevron-down" [size]="14" class="hero-select-chevron" [class.is-rotated]="isMenuOpen()" />
                 </button>
@@ -93,7 +93,7 @@
                   [class.is-closing]="isMenuClosing()"
                   [class.reduced-motion]="isReducedMotion()"
                   role="menu"
-                  aria-label="File source options"
+                  [attr.aria-label]="'file-converter.converter.fileSourceOptionsAria' | transloco"
                   (click)="$event.stopPropagation()"
                   (keydown)="onMenuKeydown($event)"
                 >
@@ -103,22 +103,28 @@
                         type="button"
                         class="menu-item-btn"
                         role="menuitem"
-                        [attr.aria-label]="src.ariaLabel"
-                        [title]="src.isConfigured ? src.tooltip : 'Coming soon'"
+                        [attr.aria-label]="getSourceAriaLabel(src) | transloco"
+                        [title]="src.isConfigured ? (getSourceTooltip(src) | transloco) : ('shell.dropzone.comingSoon' | transloco)"
                         [class.is-unconfigured]="!src.isConfigured"
                         [attr.aria-disabled]="!src.isConfigured"
+                        (pointerenter)="hoveredSourceId.set(src.id)"
+                        (pointerleave)="hoveredSourceId.set(null)"
+                        (focusin)="hoveredSourceId.set(src.id)"
+                        (focusout)="hoveredSourceId.set(null)"
                         (click)="onSourceClick(src, $event)"
                       >
                         <span class="item-icon-circle">
                           @if (src.logo) {
                             <img [src]="src.logo" [alt]="" aria-hidden="true" class="item-brand-logo" />
+                          } @else if (src.id === 'clipboard') {
+                            <app-tool-mapped-icon toolId="clipboard" [size]="16" [active]="hoveredSourceId() === src.id" />
                           } @else {
                             <ts-icon [name]="src.icon" [size]="16" />
                           }
                         </span>
-                        <span class="item-label">{{ src.label }}</span>
+                        <span class="item-label">{{ getSourceLabel(src) | transloco }}</span>
                         @if (!src.isConfigured) {
-                          <span class="item-badge-coming-soon">Coming soon</span>
+                          <span class="item-badge-coming-soon">{{ 'file-converter.converter.comingSoon' | transloco }}</span>
                         }
                       </button>
                     </div>
@@ -129,13 +135,13 @@
           </div>
         </div>
 
-        <p class="hero-subtitle">Works with PDF, Word, Excel, PowerPoint, Images, and other formats.</p>
+        <p class="hero-subtitle">{{ 'file-converter.converter.worksWithPdfWordExcelPowerpoint' | transloco }}</p>
       </div>
 
       <!-- 3. Popular Conversions Crossfade Stage (Shared ChipGridComponent) -->
       <ts-chip-grid
-        label="POPULAR CONVERSIONS"
-        ariaLabel="Popular file conversions"
+        [label]="'shell.dropzone.popularConversions' | transloco"
+        [ariaLabel]="'file-converter.converter.popularFileConversionsAria' | transloco"
         [groups]="popularChipGroups()"
         [paused]="files().length > 0"
         (chipSelected)="onPresetChipSelected($event)"
@@ -148,7 +154,7 @@
     <div class="workspace-layout animate-fade-slide-up">
 
       <!-- LEFT COLUMN: Main Gallery Stage -->
-      <main class="workspace-stage-col" aria-label="File gallery and queue">
+      <main class="workspace-stage-col" [attr.aria-label]="'file-converter.converter.fileGalleryAndQueueAria' | transloco">
         <app-file-list
           [files]="files()"
           [isConverting]="isConverting()"
@@ -167,7 +173,7 @@
       </main>
 
       <!-- RIGHT COLUMN: Conversion Options Sidebar -->
-      <aside class="workspace-sidebar" aria-label="Conversion options">
+      <aside class="workspace-sidebar" [attr.aria-label]="'file-converter.converter.conversionOptionsAria' | transloco">
         <app-conversion-settings
           [files]="files()"
           [options]="options()"
@@ -193,7 +199,7 @@
       <!-- Output Header Bar -->
       <header class="output-header-bar">
         <div class="output-title-group">
-          <h2 class="output-title">Your files are converted.</h2>
+          <h2 class="output-title">{{ 'file-converter.converter.yourFilesAreConverted' | transloco }}</h2>
         </div>
 
         <div class="output-actions-group">
@@ -206,8 +212,8 @@
                   class="output-download-main-btn"
                   [disabled]="getGoogleDriveActionStatus()?.isBusy"
                   (click)="downloadAllToDevice()"
-                  aria-label="Download converted files"
-                  title="Download files"
+                  [attr.aria-label]="'file-converter.converter.downloadConvertedFilesAria' | transloco"
+                  [attr.title]="'file-converter.converter.downloadFilesTitle' | transloco"
                 >
                   @if (getGoogleDriveActionStatus(); as gDriveSt) {
                     @if (gDriveSt.isBusy) {
@@ -228,8 +234,8 @@
                   aria-haspopup="menu"
                   [attr.aria-expanded]="isDownloadSaveDropdownOpen()"
                   aria-controls="output-download-save-menu"
-                  aria-label="More download options"
-                  title="More download options"
+                  [attr.aria-label]="'file-converter.converter.moreDownloadOptionsAria' | transloco"
+                  [attr.title]="'file-converter.converter.moreDownloadOptionsAria' | transloco"
                 >
                   <ts-icon name="chevron-down" [size]="14" class="output-download-chevron-icon" [class.is-rotated]="isDownloadSaveDropdownOpen()" />
                 </button>
@@ -241,7 +247,7 @@
                   class="save-to-dropdown-panel"
                   [class.is-closing]="isDownloadSaveDropdownClosing()"
                   role="menu"
-                  aria-label="Save destinations"
+                  [attr.aria-label]="'file-converter.converter.saveDestinationsAria' | transloco"
                   (click)="$event.stopPropagation()"
                 >
                   <!-- 1. Download to device -->
@@ -256,7 +262,7 @@
                     <span class="item-icon-circle">
                       <ts-icon name="monitor-smartphone" [size]="16" />
                     </span>
-                    <span class="item-label">Download to device</span>
+                    <span class="item-label">{{ 'common.sources.downloadToDevice' | transloco }}</span>
                   </button>
 
                   <!-- 2. Download all as ZIP (Only show when there is more than 1 output!) -->
@@ -272,7 +278,7 @@
                       <span class="item-icon-circle">
                         <ts-icon name="folder-archive" [size]="16" />
                       </span>
-                      <span class="item-label">Download all as ZIP</span>
+                      <span class="item-label">{{ 'file-converter.converter.downloadAllAsZip' | transloco }}</span>
                     </button>
                   }
 
@@ -289,7 +295,7 @@
                       <span class="item-icon-circle">
                         <ts-icon name="download" [size]="16" />
                       </span>
-                      <span class="item-label">Download each file</span>
+                      <span class="item-label">{{ 'file-converter.converter.downloadEachFile' | transloco }}</span>
                     </button>
                   }
 
@@ -310,7 +316,7 @@
                     </span>
                     <span class="item-label">Google Drive</span>
                     @if (!isGoogleDriveConfigured) {
-                      <span class="not-set-up-tag">Not set up yet</span>
+                      <span class="not-set-up-tag">{{ 'common.status.notSetUpYet' | transloco }}</span>
                     }
                   </button>
 
@@ -331,7 +337,7 @@
                     </span>
                     <span class="item-label">Dropbox</span>
                     @if (!isDropboxConfigured) {
-                      <span class="not-set-up-tag">Not set up yet</span>
+                      <span class="not-set-up-tag">{{ 'common.status.notSetUpYet' | transloco }}</span>
                     }
                   </button>
 
@@ -361,10 +367,10 @@
               type="button"
               class="nav-text-btn"
               (click)="goBackToMain()"
-              title="Return to main screen"
+              [attr.title]="'file-converter.converter.returnToMainScreenTitle' | transloco"
             >
               <ts-icon name="arrow-left" [size]="13" />
-              <span>Back</span>
+              <span>{{ 'common.actions.back' | transloco }}</span>
             </button>
           </div>
         </div>
@@ -372,16 +378,16 @@
 
       <!-- Consent Confirmation Banner when triggered from main output screen -->
       @if (pendingConsentAction() && !previewingFile()) {
-        <div class="preview-consent-bar" role="alertdialog" aria-label="Confirm online copy">
+        <div class="preview-consent-bar" role="alertdialog" [attr.aria-label]="'file-converter.converter.confirmOnlineCopyAria' | transloco">
           <p class="preview-consent-text">
-            This copy is stored in your Google account. Acklet deletes its own copy after 1 hour.
+            {{ 'file-converter.converter.thisCopyIsStoredInYour' | transloco }}
           </p>
           <div class="preview-consent-actions">
             <button type="button" class="preview-action-btn preview-new-tab-btn" (click)="cancelPlatformConsent()">
-              Cancel
+              {{ 'common.actions.cancel' | transloco }}
             </button>
             <button type="button" class="preview-action-btn preview-dl-btn" (click)="acceptPlatformConsent()">
-              Accept &amp; Continue
+              {{ 'file-converter.converter.acceptAmpContinue' | transloco }}
             </button>
           </div>
         </div>
@@ -391,14 +397,14 @@
       @if (files().length > 6) {
         <div class="output-toolbar">
           <div class="output-results-count font-mono">
-            <span>Showing {{ filteredOutputFiles().length }} of {{ files().length }} results</span>
+            <span>{{ 'file-converter.converter.showingOfResults' | transloco : { v0: (filteredOutputFiles().length), v1: (files().length) } }}</span>
             @if (outputSearchQuery()) {
               <button
                 type="button"
                 class="output-clear-search-btn"
                 (click)="clearOutputSearch()"
               >
-                Show all
+                {{ 'file-converter.converter.showAll' | transloco }}
               </button>
             }
           </div>
@@ -410,15 +416,15 @@
               class="output-search-input"
               [value]="outputSearchQuery()"
               (input)="onOutputSearchInput($event)"
-              placeholder="Search converted files..."
-              aria-label="Search converted files"
+              [placeholder]="'file-converter.converter.searchConvertedFilesPlaceholder' | transloco"
+              [attr.aria-label]="'file-converter.converter.searchConvertedFilesAria' | transloco"
             />
             @if (outputSearchQuery()) {
               <button
                 type="button"
                 class="output-search-clear"
                 (click)="clearOutputSearch()"
-                aria-label="Clear search"
+                [attr.aria-label]="'file-converter.converter.clearSearchAria' | transloco"
               >
                 <ts-icon name="x" [size]="12" />
               </button>
@@ -459,14 +465,14 @@
           }
           @if (filteredOutputFiles().length === 0) {
             <div class="output-empty-search">
-              <p>No converted files match "{{ outputSearchQuery() }}".</p>
-              <button type="button" class="nav-text-btn" (click)="clearOutputSearch()">Clear search</button>
+              <p>{{ 'file-converter.converter.noConvertedFilesMatch' | transloco : { v0: (outputSearchQuery()) } }}</p>
+              <button type="button" class="nav-text-btn" (click)="clearOutputSearch()">{{ 'file-converter.converter.clearSearchAria' | transloco }}</button>
             </div>
           }
           <div class="output-cards-fade-cue" aria-hidden="true"></div>
         </div>
       } @else {
-        <div class="image-gallery-grid output-cards-grid" role="list" aria-label="Converted files list">
+        <div class="image-gallery-grid output-cards-grid" role="list" [attr.aria-label]="'file-converter.converter.convertedFilesListAria' | transloco">
           @for (file of filteredOutputFiles(); track file.fileId) {
             <app-file-card
               [file]="file"
@@ -486,6 +492,12 @@
           }
         </div>
       }
+
+      <ts-next-step-suggestions
+        [resultReady]="currentScreen() === 'output' && completedFilesCount() > 0"
+        [context]="suggestionContext()"
+        [completionKey]="completedFilesCount()"
+      />
     </div>
   }
 
@@ -530,7 +542,7 @@
                     (input)="onPreviewNameInputChange($event)"
                     (keydown.enter)="savePreviewName(pFile); $event.preventDefault(); $event.stopPropagation()"
                     (keydown.escape)="cancelPreviewNameEdit(); $event.preventDefault(); $event.stopPropagation()"
-                    aria-label="Edit preview output file name"
+                    [attr.aria-label]="'file-converter.converter.editPreviewOutputFileNameAria' | transloco"
                   />
                   @if (getEffectiveOutputFormat(pFile); as ext) {
                     <span class="preview-name-ext font-mono">.{{ ext }}</span>
@@ -539,8 +551,8 @@
                     type="button"
                     class="preview-name-save-btn"
                     (click)="savePreviewName(pFile)"
-                    title="Save file name"
-                    aria-label="Save file name"
+                    [attr.title]="'file-converter.converter.saveFileNameTitle' | transloco"
+                    [attr.aria-label]="'file-converter.converter.saveFileNameTitle' | transloco"
                   >
                     <ts-icon name="check" [size]="13" />
                   </button>
@@ -548,8 +560,8 @@
                     type="button"
                     class="preview-name-cancel-btn"
                     (click)="cancelPreviewNameEdit()"
-                    title="Cancel rename"
-                    aria-label="Cancel rename"
+                    [attr.title]="'file-converter.converter.cancelRenameTitle' | transloco"
+                    [attr.aria-label]="'file-converter.converter.cancelRenameTitle' | transloco"
                   >
                     <ts-icon name="x" [size]="13" />
                   </button>
@@ -571,8 +583,8 @@
                 type="button"
                 class="preview-rename-btn"
                 (click)="startPreviewNameEdit(pFile)"
-                title="Rename file"
-                aria-label="Rename file"
+                [attr.title]="'file-converter.converter.renameFileTitle' | transloco"
+                [attr.aria-label]="'file-converter.converter.renameFileTitle' | transloco"
               >
                 <ts-icon name="pencil" [size]="13" />
               </button>
@@ -593,7 +605,7 @@
               >
                 @if (postInsp.status === 'validating') {
                   <span class="preview-spinner-xs" aria-hidden="true"></span>
-                  <span>Validating…</span>
+                  <span>{{ 'file-converter.converter.validating' | transloco }}</span>
                 } @else if (postInsp.valid) {
                   <ts-icon [name]="postInsp.status === 'warning' ? 'alert-triangle' : 'check-circle'" [size]="12" />
                   <span>{{ getPostRecordBadge(postInsp) }}</span>
@@ -619,7 +631,7 @@
                   [title]="postInsp?.valid ? ((postInsp?.recordCount || 0) > 1 ? 'Download .ics and open Google Calendar Import' : 'Add event to Google Calendar') : (postInsp?.errors?.[0] || 'Validating converted file…')"
                 >
                   <ts-icon name="google-calendar" [size]="15" />
-                  <span>Add to Google Calendar</span>
+                  <span>{{ 'file-converter.converter.addToGoogleCalendar' | transloco }}</span>
                 </button>
               } @else if (pExt === 'vcf') {
                 <button
@@ -630,7 +642,7 @@
                   [title]="postInsp?.valid ? 'Download .vcf and open Google Contacts' : (postInsp?.errors?.[0] || 'Validating converted file…')"
                 >
                   <ts-icon name="google-contacts" [size]="15" />
-                  <span>Import to Google Contacts</span>
+                  <span>{{ 'file-converter.converter.importToGoogleContacts' | transloco }}</span>
                 </button>
               } @else if (pExt === 'geojson') {
                 @let selLoc = selectedGeoFeature();
@@ -646,7 +658,7 @@
                     [title]="postInsp?.valid ? 'Open GeoJSON in Google Maps or geojson.io' : (postInsp?.errors?.[0] || 'Validating converted file…')"
                   >
                     <ts-icon name="google-maps" [size]="15" />
-                    <span>Open in</span>
+                    <span>{{ 'file-converter.converter.openIn' | transloco }}</span>
                     <ts-icon name="chevron-down" [size]="12" class="preview-openin-chevron" [class.is-rotated]="isPreviewOpenInOpen()" />
                   </button>
 
@@ -665,7 +677,7 @@
                         (click)="openSelectedGeoInGoogleMaps(pFile); closePreviewOpenIn()"
                       >
                         <ts-icon name="google-maps" [size]="18" class="preview-openin-item-icon" />
-                        <span class="preview-openin-item-label">Open in Google Maps</span>
+                        <span class="preview-openin-item-label">{{ 'file-converter.converter.openInGoogleMaps' | transloco }}</span>
                       </button>
                       <button
                         type="button"
@@ -674,7 +686,7 @@
                         (click)="triggerPostConversionTarget('geojson-io', pFile); closePreviewOpenIn()"
                       >
                         <ts-icon name="globe" [size]="18" class="preview-openin-item-icon" />
-                        <span class="preview-openin-item-label">Open in geojson.io</span>
+                        <span class="preview-openin-item-label">{{ 'file-converter.converter.openInGeojsonIo' | transloco }}</span>
                       </button>
                     </div>
                   }
@@ -722,7 +734,7 @@
                   (click)="togglePreviewOpenIn($event)"
                   aria-haspopup="menu"
                   [attr.aria-expanded]="isPreviewOpenInOpen()"
-                  title="Open in compatible web app"
+                  [attr.title]="'file-converter.converter.openInCompatibleWebAppTitle' | transloco"
                 >
                   @if (activeOpen?.isBusy) {
                     <span class="preview-spinner-xs" aria-hidden="true"></span>
@@ -732,7 +744,7 @@
                     <span>{{ activeOpen?.label }}</span>
                   } @else {
                     <ts-icon name="external-link" [size]="14" />
-                    <span>Open in</span>
+                    <span>{{ 'file-converter.converter.openIn' | transloco }}</span>
                     <ts-icon name="chevron-down" [size]="12" class="preview-openin-chevron" [class.is-rotated]="isPreviewOpenInOpen()" />
                   }
                 </button>
@@ -775,7 +787,7 @@
                   class="output-download-main-btn"
                   [disabled]="getGoogleDriveActionStatus()?.isBusy"
                   (click)="downloadSingleFile(pFile.fileId)"
-                  title="Download this file"
+                  [attr.title]="'file-converter.converter.downloadThisFileTitle' | transloco"
                 >
                   @if (getGoogleDriveActionStatus(); as gDriveSt) {
                     @if (gDriveSt.isBusy) {
@@ -786,7 +798,7 @@
                     <span>{{ gDriveSt.label }}</span>
                   } @else {
                     <ts-icon name="download" [size]="14" />
-                    <span>Download</span>
+                    <span>{{ 'common.actions.download' | transloco }}</span>
                   }
                 </button>
                 <button
@@ -796,8 +808,8 @@
                   aria-haspopup="menu"
                   [attr.aria-expanded]="isPreviewSaveDropdownOpen()"
                   aria-controls="preview-download-save-menu"
-                  aria-label="More download options"
-                  title="More download options"
+                  [attr.aria-label]="'file-converter.converter.moreDownloadOptionsAria' | transloco"
+                  [attr.title]="'file-converter.converter.moreDownloadOptionsAria' | transloco"
                 >
                   <ts-icon name="chevron-down" [size]="12" class="output-download-chevron-icon" [class.is-rotated]="isPreviewSaveDropdownOpen()" />
                 </button>
@@ -809,7 +821,7 @@
                   class="save-to-dropdown-panel"
                   [class.is-closing]="isPreviewSaveDropdownClosing()"
                   role="menu"
-                  aria-label="Save destinations"
+                  [attr.aria-label]="'file-converter.converter.saveDestinationsAria' | transloco"
                   (click)="$event.stopPropagation()"
                 >
                   <button
@@ -823,7 +835,7 @@
                     <span class="item-icon-circle">
                       <ts-icon name="monitor-smartphone" [size]="16" />
                     </span>
-                    <span class="item-label">Download to device</span>
+                    <span class="item-label">{{ 'common.sources.downloadToDevice' | transloco }}</span>
                   </button>
 
                   <button
@@ -842,7 +854,7 @@
                     </span>
                     <span class="item-label">Google Drive</span>
                     @if (!isGoogleDriveConfigured) {
-                      <span class="not-set-up-tag">Not set up yet</span>
+                      <span class="not-set-up-tag">{{ 'common.status.notSetUpYet' | transloco }}</span>
                     }
                   </button>
 
@@ -862,7 +874,7 @@
                     </span>
                     <span class="item-label">Dropbox</span>
                     @if (!isDropboxConfigured) {
-                      <span class="not-set-up-tag">Not set up yet</span>
+                      <span class="not-set-up-tag">{{ 'common.status.notSetUpYet' | transloco }}</span>
                     }
                   </button>
 
@@ -890,8 +902,8 @@
               type="button"
               class="preview-close-btn"
               (click)="closePreview()"
-              aria-label="Close preview modal"
-              title="Close (Esc)"
+              [attr.aria-label]="'file-converter.converter.closePreviewModalAria' | transloco"
+              [attr.title]="'file-converter.converter.closeEscTitle' | transloco"
             >
               <ts-icon name="x" [size]="18" />
             </button>
@@ -920,7 +932,7 @@
               type="button"
               class="post-feedback-close"
               (click)="dismissPostActionFeedback()"
-              aria-label="Dismiss status message"
+              [attr.aria-label]="'file-converter.converter.dismissStatusMessageAria' | transloco"
             >
               <ts-icon name="x" [size]="14" />
             </button>
@@ -932,13 +944,13 @@
           @if (isPreviewLoading()) {
             <div class="preview-loading-spinner font-mono">
               <span class="spinner-circle-sm"></span>
-              <span>Loading preview...</span>
+              <span>{{ 'file-converter.converter.loadingPreview' | transloco }}</span>
             </div>
           } @else if (getEffectiveOutputFormat(pFile) === 'pdf' && safePreviewUrl()) {
             <iframe
               [src]="safePreviewUrl()!"
               class="preview-doc-frame"
-              title="PDF Document Preview"
+              [attr.title]="'file-converter.converter.pdfDocumentPreviewTitle' | transloco"
             ></iframe>
           } @else if (['png', 'jpg', 'jpeg', 'webp', 'gif', 'svg', 'avif', 'bmp', 'ico', 'tiff'].includes(getEffectiveOutputFormat(pFile))) {
             <div class="preview-image-container">
@@ -955,7 +967,7 @@
               [srcdoc]="previewHtmlContent()"
               sandbox=""
               class="preview-doc-frame"
-              title="Document Preview"
+              [attr.title]="'file-converter.converter.documentPreviewTitle' | transloco"
             ></iframe>
           } @else if (['md', 'markdown'].includes(getEffectiveOutputFormat(pFile))) {
             <div class="preview-markdown-container">
@@ -969,7 +981,7 @@
             <div class="preview-stage-shell" [class.has-geojson-locations]="showGeoLocations">
               @if (isPostActionFormat(modalFmt) && modalFmt !== 'geojson') {
                 <div class="post-stage-topbar">
-                  <div class="post-stage-tabs" role="tablist" aria-label="Preview display mode">
+                  <div class="post-stage-tabs" role="tablist" [attr.aria-label]="'file-converter.converter.previewDisplayModeAria' | transloco">
                     <button
                       type="button"
                       role="tab"
@@ -990,7 +1002,7 @@
                       (click)="setPreviewStageMode('code')"
                     >
                       <ts-icon name="code" [size]="13" />
-                      <span>Code</span>
+                      <span>{{ 'file-converter.converter.code' | transloco }}</span>
                     </button>
                   </div>
 
@@ -999,12 +1011,12 @@
                       @if (modalFmt === 'ics') {
                         <button type="button" class="post-quick-chip" (click)="triggerPostConversionTarget('gcal', pFile)">
                           <ts-icon name="google-calendar" [size]="12" />
-                          <span>Google Calendar</span>
+                          <span>{{ 'file-converter.converter.googleCalendar' | transloco }}</span>
                         </button>
                       } @else if (modalFmt === 'vcf') {
                         <button type="button" class="post-quick-chip" (click)="triggerPostConversionTarget('gcontacts', pFile)">
                           <ts-icon name="google-contacts" [size]="12" />
-                          <span>Google Contacts</span>
+                          <span>{{ 'file-converter.converter.googleContacts' | transloco }}</span>
                         </button>
                       }
                     }
@@ -1016,19 +1028,19 @@
                 @if (!postInsp || postInsp.status === 'validating') {
                   <div class="preview-loading-spinner font-mono">
                     <span class="spinner-circle-sm"></span>
-                    <span>Validating converted records…</span>
+                    <span>{{ 'file-converter.converter.validatingConvertedRecords' | transloco }}</span>
                   </div>
                 } @else if (!postInsp.valid) {
                   <div class="post-validation-error-panel">
                     <ts-icon name="alert-circle" [size]="32" class="post-val-error-icon" />
-                    <h4 class="post-val-error-title">Output validation failed — external import actions disabled</h4>
+                    <h4 class="post-val-error-title">{{ 'file-converter.converter.outputValidationFailedExternalImportActi' | transloco }}</h4>
                     <p class="post-val-error-text">{{ postInsp.errors[0] || postInsp.summary }}</p>
                     <div class="post-val-error-actions">
                       <button type="button" class="preview-action-btn preview-new-tab-btn" (click)="setPreviewStageMode('code')">
-                        Inspect Code
+                        {{ 'file-converter.converter.inspectCode' | transloco }}
                       </button>
                       <button type="button" class="preview-action-btn preview-dl-btn" (click)="onPreviewSaveItemClick('device', pFile)">
-                        Download File
+                        {{ 'file-converter.converter.downloadFile' | transloco }}
                       </button>
                     </div>
                   </div>
@@ -1057,7 +1069,7 @@
                               <span class="post-record-index font-mono">#{{ ev.index + 1 }}</span>
                               <h4 class="post-record-title">{{ ev.summary }}</h4>
                               @if (ev.componentType === 'VTODO') {
-                                <span class="post-mini-pill">Task</span>
+                                <span class="post-mini-pill">{{ 'file-converter.converter.task' | transloco }}</span>
                               }
                             </div>
                             <div class="post-record-inline-actions">
@@ -1065,17 +1077,17 @@
                                 type="button"
                                 class="post-mini-action-btn"
                                 (click)="triggerPostConversionTarget('gcal-single', pFile, ev.index)"
-                                title="Add just this event to Google Calendar"
+                                [attr.title]="'file-converter.converter.addJustThisEventToGoogle' | transloco"
                               >
                                 <ts-icon name="google-calendar" [size]="12" />
-                                <span>Add to Google Calendar</span>
+                                <span>{{ 'file-converter.converter.addToGoogleCalendar' | transloco }}</span>
                               </button>
                             </div>
                           </div>
 
                           <div class="post-record-grid">
                             <div class="post-record-field">
-                              <span class="post-field-label font-mono">When</span>
+                              <span class="post-field-label font-mono">{{ 'file-converter.converter.when' | transloco }}</span>
                               <span class="post-field-value">
                                 {{ ev.startDisplay }}
                                 @if (ev.endDisplay) {
@@ -1085,13 +1097,13 @@
                             </div>
                             @if (ev.location) {
                               <div class="post-record-field">
-                                <span class="post-field-label font-mono">Where</span>
+                                <span class="post-field-label font-mono">{{ 'file-converter.converter.where' | transloco }}</span>
                                 <span class="post-field-value">{{ ev.location }}</span>
                               </div>
                             }
                             @if (ev.organizerName || ev.organizerEmail) {
                               <div class="post-record-field">
-                                <span class="post-field-label font-mono">Organizer</span>
+                                <span class="post-field-label font-mono">{{ 'file-converter.converter.organizer' | transloco }}</span>
                                 <span class="post-field-value">
                                   {{ ev.organizerName }}{{ ev.organizerName && ev.organizerEmail && !ev.organizerEmail.endsWith('@acklet.invalid') ? ' · ' : '' }}{{ ev.organizerEmail && !ev.organizerEmail.endsWith('@acklet.invalid') ? ev.organizerEmail : '' }}
                                 </span>
@@ -1099,13 +1111,13 @@
                             }
                             @if (ev.description) {
                               <div class="post-record-field">
-                                <span class="post-field-label font-mono">Notes</span>
+                                <span class="post-field-label font-mono">{{ 'file-converter.converter.notes' | transloco }}</span>
                                 <span class="post-field-value">{{ ev.description }}</span>
                               </div>
                             }
                             @if (ev.attendees.length > 0) {
                               <div class="post-record-field">
-                                <span class="post-field-label font-mono">Attendees ({{ ev.attendees.length }})</span>
+                                <span class="post-field-label font-mono">{{ 'file-converter.converter.attendees' | transloco : { v0: (ev.attendees.length) } }}</span>
                                 <div class="post-chip-list">
                                   @for (att of ev.attendees; track $index) {
                                     <span class="post-data-chip font-mono">
@@ -1120,7 +1132,7 @@
                       }
                       @if ((postInsp.events?.length || 0) > visiblePreviewEvents().length) {
                         <button type="button" class="post-load-more-btn" (click)="showMorePreviewEvents()">
-                          Show more events ({{ visiblePreviewEvents().length }} of {{ postInsp.events!.length }})
+                          {{ 'file-converter.converter.showMoreEventsOf' | transloco : { v0: (visiblePreviewEvents().length), v1: (postInsp.events!.length) } }}
                         </button>
                       }
                     </div>
@@ -1139,8 +1151,8 @@
                             class="post-contacts-search-input"
                             [value]="previewContactsQuery()"
                             (input)="onPreviewContactsSearch($event)"
-                            placeholder="Filter contacts by name, email, org..."
-                            aria-label="Filter parsed contacts"
+                            [placeholder]="'file-converter.converter.filterContactsByNameEmailOrg' | transloco"
+                            [attr.aria-label]="'file-converter.converter.filterParsedContactsAria' | transloco"
                           />
                         </div>
                       }
@@ -1178,19 +1190,19 @@
                             }
                             @if (c.address) {
                               <div class="post-record-field">
-                                <span class="post-field-label font-mono">Address</span>
+                                <span class="post-field-label font-mono">{{ 'file-converter.converter.address' | transloco }}</span>
                                 <span class="post-field-value">{{ c.address }}</span>
                               </div>
                             }
                             @if (c.url) {
                               <div class="post-record-field">
-                                <span class="post-field-label font-mono">URL</span>
+                                <span class="post-field-label font-mono">{{ 'file-converter.converter.url' | transloco }}</span>
                                 <span class="post-field-value font-mono">{{ c.url }}</span>
                               </div>
                             }
                             @if (c.note) {
                               <div class="post-record-field">
-                                <span class="post-field-label font-mono">Note</span>
+                                <span class="post-field-label font-mono">{{ 'file-converter.converter.note' | transloco }}</span>
                                 <span class="post-field-value">{{ c.note }}</span>
                               </div>
                             }
@@ -1200,7 +1212,7 @@
                     </div>
                     @if (filteredPreviewContacts().length > visiblePreviewContacts().length) {
                       <button type="button" class="post-load-more-btn" (click)="showMorePreviewContacts()">
-                        Show more contacts ({{ visiblePreviewContacts().length }} of {{ filteredPreviewContacts().length }})
+                        {{ 'file-converter.converter.showMoreContactsOf' | transloco : { v0: (visiblePreviewContacts().length), v1: (filteredPreviewContacts().length) } }}
                       </button>
                     }
                   </div>
@@ -1212,7 +1224,7 @@
                       <div class="preview-editor-meta">
                         <span class="preview-editor-lang-badge">{{ modalFmt | uppercase }}</span>
                         @if (archiveSheets.length > 1) {
-                          <span class="post-modal-status-pill is-valid font-mono">{{ archiveSheets.length }} sheets</span>
+                          <span class="post-modal-status-pill is-valid font-mono">{{ 'file-converter.converter.sheets' | transloco : { v0: (archiveSheets.length) } }}</span>
                         }
                         <span class="preview-editor-line-count">{{ previewEditorLines().length }} {{ previewEditorLines().length === 1 ? 'line' : 'lines' }}</span>
                       </div>
@@ -1225,7 +1237,7 @@
                             [title]="'Download ' + selSheet.fileName + ' only'"
                           >
                             <ts-icon name="download" [size]="14" />
-                            <span>Save sheet</span>
+                            <span>{{ 'file-converter.converter.saveSheet' | transloco }}</span>
                           </button>
                         }
                         @if (modalFmt === 'geojson' && postInsp) {
@@ -1239,7 +1251,7 @@
                           >
                             @if (postInsp.status === 'validating') {
                               <span class="preview-spinner-xs" aria-hidden="true"></span>
-                              <span>Validating…</span>
+                              <span>{{ 'file-converter.converter.validating' | transloco }}</span>
                             } @else if (postInsp.valid) {
                               <ts-icon [name]="postInsp.status === 'warning' ? 'alert-triangle' : 'check-circle'" [size]="12" />
                               <span>{{ getPostRecordBadge(postInsp) }}</span>
@@ -1255,17 +1267,17 @@
                           [class.is-active]="previewCodeWrap()"
                           (click)="togglePreviewCodeWrap()"
                           [attr.aria-pressed]="previewCodeWrap()"
-                          title="Toggle word wrap"
+                          [attr.title]="'file-converter.converter.toggleWordWrapTitle' | transloco"
                         >
                           <ts-icon name="wrap-text" [size]="14" />
-                          <span>Wrap</span>
+                          <span>{{ 'file-converter.converter.wrap' | transloco }}</span>
                         </button>
                         <button
                           type="button"
                           class="preview-editor-btn"
                           [class.is-copied]="previewCodeCopied()"
                           (click)="copyPreviewCodeContent()"
-                          title="Copy code"
+                          [attr.title]="'file-converter.converter.copyCodeTitle' | transloco"
                         >
                           <ts-icon [name]="previewCodeCopied() ? 'check' : 'copy'" [size]="14" />
                           <span>{{ previewCodeCopied() ? 'Copied' : 'Copy' }}</span>
@@ -1273,7 +1285,7 @@
                       </div>
                     </div>
                     @if (archiveSheets.length > 1) {
-                      <div class="preview-sheet-tabs" role="tablist" aria-label="Converted worksheets">
+                      <div class="preview-sheet-tabs" role="tablist" [attr.aria-label]="'file-converter.converter.convertedWorksheetsAria' | transloco">
                         @for (sheet of archiveSheets; track sheet.fileName; let sIdx = $index) {
                           <button
                             type="button"
@@ -1290,7 +1302,7 @@
                       </div>
                     }
                     <div class="preview-editor-scroll" [class.is-wrapped]="previewCodeWrap()">
-                      <div class="preview-code-lines" role="region" aria-label="Formatted file code view">
+                      <div class="preview-code-lines" role="region" [attr.aria-label]="'file-converter.converter.formattedFileCodeViewAria' | transloco">
                         @for (lineHtml of previewEditorLines(); track $index) {
                           <div class="preview-code-row">
                             <code class="preview-code-line" [innerHTML]="lineHtml"></code>
@@ -1299,7 +1311,7 @@
                       </div>
                       @if (isTxtTruncated()) {
                         <div class="preview-notice-banner font-mono">
-                          Showing preview sample only &mdash; download or open in Google Sheets for the complete file.
+                          {{ 'file-converter.converter.showingPreviewSampleOnlyMdashDownload' | transloco }}
                         </div>
                       }
                     </div>
@@ -1307,9 +1319,9 @@
 
                   @if (showGeoLocations && postInsp) {
                     @let selGeo = selectedGeoFeature();
-                    <aside class="geojson-inspector-panel" aria-label="GeoJSON Locations">
+                    <aside class="geojson-inspector-panel" [attr.aria-label]="'file-converter.converter.geojsonLocationsAria' | transloco">
                       <div class="geojson-sidebar-head">
-                        <span class="geojson-sidebar-title">Locations</span>
+                        <span class="geojson-sidebar-title">{{ 'file-converter.converter.locations' | transloco }}</span>
                         <span class="geojson-sidebar-count font-mono">{{ postInsp.recordCount }}</span>
                       </div>
 
@@ -1321,13 +1333,13 @@
                             class="geojson-search-input"
                             [value]="geoLocationsQuery()"
                             (input)="onGeoLocationsSearch($event)"
-                            placeholder="Filter locations..."
-                            aria-label="Filter GeoJSON locations"
+                            [placeholder]="'file-converter.converter.filterLocationsPlaceholder' | transloco"
+                            [attr.aria-label]="'file-converter.converter.filterGeojsonLocationsAria' | transloco"
                           />
                         </div>
                       }
 
-                      <div class="geojson-loc-list" role="listbox" aria-label="Converted GeoJSON features">
+                      <div class="geojson-loc-list" role="listbox" [attr.aria-label]="'file-converter.converter.convertedGeojsonFeaturesAria' | transloco">
                         @for (feat of visibleGeoFeatures(); track feat.index) {
                           <button
                             type="button"
@@ -1341,12 +1353,12 @@
                             <div class="geojson-loc-meta">
                               <span class="geojson-loc-label">{{ feat.label }}</span>
                               <span class="geojson-loc-coords font-mono">
-                                {{ feat.geometryType }} &bull; {{ feat.centroid[1].toFixed(4) }}, {{ feat.centroid[0].toFixed(4) }}
+                                {{ 'file-converter.converter.bull' | transloco : { v0: (feat.geometryType), v1: (feat.centroid[1].toFixed(4)), v2: (feat.centroid[0].toFixed(4)) } }}
                               </span>
                             </div>
                           </button>
                         } @empty {
-                          <div class="geojson-empty-list font-mono">No matching locations</div>
+                          <div class="geojson-empty-list font-mono">{{ 'file-converter.converter.noMatchingLocations' | transloco }}</div>
                         }
                       </div>
 
@@ -1355,7 +1367,7 @@
                           <div class="geojson-detail-head">
                             <div class="geojson-detail-name">{{ selGeo.label }}</div>
                             <div class="geojson-detail-coords font-mono">
-                              Lat {{ selGeo.centroid[1].toFixed(5) }}, Lng {{ selGeo.centroid[0].toFixed(5) }}
+                              {{ 'file-converter.converter.latLng' | transloco : { v0: (selGeo.centroid[1].toFixed(5)), v1: (selGeo.centroid[0].toFixed(5)) } }}
                             </div>
                             <div class="geojson-detail-actions">
                               <button
@@ -1365,16 +1377,16 @@
                                 [title]="'Open ' + selGeo.label + ' in Google Maps'"
                               >
                                 <ts-icon name="google-maps" [size]="13" />
-                                <span>Open {{ selGeo.label }} in Google Maps</span>
+                                <span>{{ 'file-converter.converter.openInGoogleMaps2' | transloco : { v0: (selGeo.label) } }}</span>
                               </button>
                               <button
                                 type="button"
                                 class="geojson-detail-action-btn"
                                 (click)="triggerPostConversionTarget('geojson-io', pFile)"
-                                title="Open GeoJSON in geojson.io"
+                                [attr.title]="'file-converter.converter.openGeojsonInGeojsonIoTitle' | transloco"
                               >
                                 <ts-icon name="globe" [size]="13" />
-                                <span>Open in geojson.io</span>
+                                <span>{{ 'file-converter.converter.openInGeojsonIo' | transloco }}</span>
                               </button>
                             </div>
                           </div>
@@ -1414,7 +1426,7 @@
                       }
                     } @else {
                       <span class="ss-cell-ref font-mono">A1</span>
-                      <span class="ss-cell-expr font-mono">Select any cell to inspect formula and value</span>
+                      <span class="ss-cell-expr font-mono">{{ 'file-converter.converter.selectAnyCellToInspectFormula' | transloco }}</span>
                     }
                   </div>
                   <div class="ss-toolbar-controls">
@@ -1423,7 +1435,7 @@
                       class="preview-editor-btn"
                       [class.is-active]="spreadsheetShowFormulas()"
                       (click)="toggleSpreadsheetFormulaMode()"
-                      title="Toggle calculated values vs formula expressions"
+                      [attr.title]="'file-converter.converter.toggleCalculatedValuesVsFormulaExpressio' | transloco"
                     >
                       <ts-icon name="code" [size]="13" />
                       <span>{{ spreadsheetShowFormulas() ? 'Formulas' : 'Values' }}</span>
@@ -1432,7 +1444,7 @@
                 </div>
 
                 @if (ssPrev.worksheets.length > 0) {
-                  <div class="ss-tabs-bar" role="tablist" aria-label="Converted worksheets">
+                  <div class="ss-tabs-bar" role="tablist" [attr.aria-label]="'file-converter.converter.convertedWorksheetsAria' | transloco">
                     @for (tab of ssPrev.worksheets; track tab.index) {
                       <button
                         type="button"
@@ -1448,14 +1460,14 @@
                         }
                         <span>{{ tab.name }}</span>
                         @if (tab.hidden) {
-                          <span class="ss-tab-hidden font-mono">hidden</span>
+                          <span class="ss-tab-hidden font-mono">{{ 'file-converter.converter.hidden' | transloco }}</span>
                         }
                       </button>
                     }
                   </div>
                 }
 
-                <div class="ss-grid-scroll" role="region" aria-label="Converted worksheet preview" [attr.dir]="ssPrev.sheet.rightToLeft ? 'rtl' : 'ltr'">
+                <div class="ss-grid-scroll" role="region" [attr.aria-label]="'file-converter.converter.convertedWorksheetPreviewAria' | transloco" [attr.dir]="ssPrev.sheet.rightToLeft ? 'rtl' : 'ltr'">
                   <table class="ss-grid-table">
                     <thead>
                       <tr>
@@ -1525,8 +1537,8 @@
                   @if (ssPrev.sheet.totalRows > ssPrev.sheet.rows.length) {
                     <div class="ss-preview-limit-banner">
                       <span>
-                        Showing first <strong>{{ ssPrev.sheet.rows.length }}</strong> of
-                        <strong>{{ ssPrev.sheet.totalRows }}</strong> rows in preview. Use <strong>Download</strong> or <strong>Open in Google Sheets</strong> above for the complete file.
+                        {{ 'file-converter.converter.showingFirst' | transloco }} <strong>{{ ssPrev.sheet.rows.length }}</strong> {{ 'file-converter.converter.of' | transloco }}
+                        <strong>{{ ssPrev.sheet.totalRows }}</strong> {{ 'file-converter.converter.rowsInPreviewUse' | transloco }} <strong>{{ 'common.actions.download' | transloco }}</strong> {{ 'file-converter.converter.or' | transloco }} <strong>{{ 'file-converter.converter.openInGoogleSheets' | transloco }}</strong> {{ 'file-converter.converter.aboveForTheCompleteFile' | transloco }}
                       </span>
                     </div>
                   }
@@ -1565,7 +1577,7 @@
               </p>
               @if (!hasOpenInOptions(pFile)) {
                 <p class="preview-unsupported-message">
-                  This format opens only on your device. Use Download.
+                  {{ 'file-converter.converter.thisFormatOpensOnlyOnYour' | transloco }}
                 </p>
               }
             </div>
@@ -1574,16 +1586,16 @@
 
         <!-- Consent Confirmation Banner (shown on first platform open click) -->
         @if (pendingConsentAction(); as consent) {
-          <div class="preview-consent-bar" role="alertdialog" aria-label="Confirm online copy">
+          <div class="preview-consent-bar" role="alertdialog" [attr.aria-label]="'file-converter.converter.confirmOnlineCopyAria' | transloco">
             <p class="preview-consent-text">
-              This copy is stored in your Google account. Acklet deletes its own copy after 1 hour.
+              {{ 'file-converter.converter.thisCopyIsStoredInYour' | transloco }}
             </p>
             <div class="preview-consent-actions">
               <button type="button" class="preview-action-btn preview-new-tab-btn" (click)="cancelPlatformConsent()">
-                Cancel
+                {{ 'common.actions.cancel' | transloco }}
               </button>
               <button type="button" class="preview-action-btn preview-dl-btn" (click)="acceptPlatformConsent()">
-                Accept &amp; Continue
+                {{ 'file-converter.converter.acceptAmpContinue' | transloco }}
               </button>
             </div>
           </div>
@@ -1627,7 +1639,7 @@
                 @if (failurePopupFiles().length === 1) {
                   This file couldn't be converted to {{ (failurePopupFiles()[0].customOptions?.targetFormat || failurePopupFiles()[0].targetFormat || 'target') | uppercase }}.
                 } @else {
-                  Check why these files couldn't be converted and choose another format.
+                  {{ 'file-converter.converter.checkWhyTheseFilesCouldnT' | transloco }}
                 }
               </p>
             </div>
@@ -1636,8 +1648,8 @@
             type="button"
             class="failure-close-btn"
             (click)="closeFailurePopup()"
-            aria-label="Close message"
-            title="Close (Esc)"
+            [attr.aria-label]="'file-converter.converter.closeMessageAria' | transloco"
+            [attr.title]="'file-converter.converter.closeEscTitle' | transloco"
           >
             <ts-icon name="x" [size]="18" />
           </button>
@@ -1664,7 +1676,7 @@
             class="failure-btn-secondary"
             (click)="closeFailurePopup()"
           >
-            Close
+            {{ 'common.actions.close' | transloco }}
           </button>
           @if (hasRetryableFailure()) {
             <button
@@ -1672,7 +1684,7 @@
               class="failure-btn-secondary"
               (click)="retryFailedFromPopup()"
             >
-              Try again
+              {{ 'file-converter.converter.tryAgain' | transloco }}
             </button>
           }
           <button
@@ -1680,7 +1692,7 @@
             class="failure-btn-primary"
             (click)="chooseAnotherFormatFromFailurePopup()"
           >
-            Choose another format
+            {{ 'file-converter.converter.chooseAnotherFormat' | transloco }}
           </button>
         </footer>
       </div>
@@ -1691,8 +1703,7 @@
   <input
     #emptyFilePicker
     type="file"
-    multiple
-    [accept]="activePickerAccept() || allSupportedAcceptTypes()"
+    multiple [accept]="activePickerAccept() || allSupportedAcceptTypes()"
     class="hidden-file-input"
     (change)="onEmptyPickerChange($event)"
     aria-hidden="true"
@@ -1708,7 +1719,7 @@
 
 <!-- MOBILE FIXED BOTTOM ACTION BAR (Shown when files exist on narrow screens < 600px, on working screen) -->
 @if (files().length > 0 && currentScreen() === 'working') {
-  <div class="mobile-bottom-bar" role="toolbar" aria-label="Conversion actions">
+  <div class="mobile-bottom-bar" role="toolbar" [attr.aria-label]="'file-converter.converter.conversionActionsAria' | transloco">
     <div class="mobile-primary-action-wrap">
       @if (files().length > 0 && !isConverting()) {
         <button
@@ -1722,7 +1733,7 @@
       } @else if (isConverting()) {
         <button type="button" class="mobile-primary-cta is-converting" disabled>
           <span class="spinner-circle-sm"></span>
-          <span class="cta-label">Converting...</span>
+          <span class="cta-label">{{ 'file-converter.converter.converting' | transloco }}</span>
         </button>
       }
     </div>

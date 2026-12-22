@@ -14,23 +14,24 @@ import {
 } from '../../models/qr-generator.models';
 import { TsIconComponent } from '@acklet/tool-shell';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-error-correction-selector',
   standalone: true,
-  imports: [CommonModule, TsIconComponent],
+  imports: [CommonModule, TsIconComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="ec-selector-root">
       <div class="ec-header-row">
         <label class="ec-title-label">
           <ts-icon name="shield" class="section-icon" />
-          <span>Error Correction</span>
+          <span>{{ 'qr-generator.advancedModal.errorCorrection' | transloco }}</span>
         </label>
-        <span class="ec-active-badge">Level {{ errorCorrection() }} ({{ activeConfig().recovery }})</span>
+        <span class="ec-active-badge">{{ 'qr-generator.advancedModal.level' | transloco : { v0: (errorCorrection()), v1: (activeConfig().recovery) } }}</span>
       </div>
 
       <!-- Compact Segmented Control -->
-      <div class="ec-segmented-track" role="radiogroup" aria-label="Error Correction Level">
+      <div class="ec-segmented-track" role="radiogroup" [attr.aria-label]="'qr-generator.errorCorrectionSelector.errorCorrectionLevelAria' | transloco">
         @for (levelKey of levels; track levelKey) {
           <button
             type="button"
@@ -44,7 +45,7 @@ import { TsIconComponent } from '@acklet/tool-shell';
             <span class="level-code">{{ levelKey }}</span>
             <span class="recovery-tag">{{ ecConfigs[levelKey].recovery }}</span>
             @if (ecConfigs[levelKey].recommended) {
-              <span class="rec-star" title="Recommended">★</span>
+              <span class="rec-star" [attr.title]="'qr-generator.advancedModal.recommended' | transloco">★</span>
             }
           </button>
         }

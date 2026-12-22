@@ -10,6 +10,7 @@ import { ToolManifest, TOOL_REGISTRY } from '../../core/tool-registry';
 import { SeoService } from '../../core/services/seo.service';
 import { Tool } from '../../core/models/tool.model';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-tool-shell',
   standalone: true,
@@ -19,7 +20,7 @@ import { Tool } from '../../core/models/tool.model';
     FooterComponent,
     AdSlotComponent,
     IconComponent,
-    ToolCardComponent
+    ToolCardComponent, TranslocoPipe
   ],
   template: `
     <div class="tool-shell-root">
@@ -68,7 +69,7 @@ import { Tool } from '../../core/models/tool.model';
               <!-- Description Section -->
               @if (config().description) {
                 <article class="tool-section">
-                  <h2 class="section-title">About {{ config().name }}</h2>
+                  <h2 class="section-title">{{ 'portal.toolShell.about' | transloco : { v0: (config().name) } }}</h2>
                   <div class="section-body">
                     <p class="section-text">{{ config().description }}</p>
                   </div>
@@ -81,7 +82,7 @@ import { Tool } from '../../core/models/tool.model';
               <!-- Features Section -->
               @if (config().features && config().features!.length > 0) {
                 <article class="tool-section">
-                  <h2 class="section-title">Key Features</h2>
+                  <h2 class="section-title">{{ 'portal.toolShell.keyFeatures' | transloco }}</h2>
                   <div class="features-grid">
                     @for (feature of config().features; track $index) {
                       <div class="feature-item">
@@ -101,7 +102,7 @@ import { Tool } from '../../core/models/tool.model';
               <!-- How It Works (Brief) -->
               @if (config().howItWorks && config().howItWorks!.length > 0) {
                 <article class="tool-section">
-                  <h2 class="section-title">How It Works</h2>
+                  <h2 class="section-title">{{ 'portal.toolShell.howItWorks' | transloco }}</h2>
                   <ol class="how-it-works-list">
                     @for (step of config().howItWorks; track $index) {
                       <li class="step-item">
@@ -116,7 +117,7 @@ import { Tool } from '../../core/models/tool.model';
               <!-- FAQs (Accordion) -->
               @if (config().faqs && config().faqs!.length > 0) {
                 <article class="tool-section">
-                  <h2 class="section-title">Frequently Asked Questions</h2>
+                  <h2 class="section-title">{{ 'portal.toolShell.frequentlyAskedQuestions' | transloco }}</h2>
                   <div class="faq-accordion">
                     @for (faq of config().faqs; track $index) {
                       <div class="faq-item" [class.open]="openFaqIndex() === $index">
@@ -138,7 +139,7 @@ import { Tool } from '../../core/models/tool.model';
               <!-- Suggested Tools -->
               @if (suggestedToolItems().length > 0) {
                 <article class="tool-section suggested-section">
-                  <h2 class="section-title">Related Solutions</h2>
+                  <h2 class="section-title">{{ 'portal.toolShell.relatedSolutions' | transloco }}</h2>
                   <div class="suggested-grid">
                     @for (tool of suggestedToolItems(); track tool.slug) {
                       <app-tool-card [tool]="tool" />

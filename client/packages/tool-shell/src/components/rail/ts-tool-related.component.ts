@@ -1,35 +1,50 @@
-import { Component, input, computed, ChangeDetectionStrategy } from '@angular/core';
+import { Component, input, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ToolRegistryItem, getAllTools } from '@acklet/tool-registry';
 import { getToolUrl } from '@acklet/shared';
 import { HlmItemImports } from '../../helm/item';
 import { TsToolTileComponent } from '../primitive/ts-tool-tile.component';
 import { TsIconComponent } from '../icon/ts-icon.component';
+import { ToolI18nService } from '../../services/tool-i18n.service';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'ts-tool-related',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, HlmItemImports, TsToolTileComponent, TsIconComponent],
+  imports: [CommonModule, HlmItemImports, TsToolTileComponent, TsIconComponent, TranslocoPipe],
   template: `
     @if (relatedTools().length > 0) {
-      <div id="related" class="ts-related-panel" role="region" aria-label="Related tools">
-        <h3 class="ts-related-title">Related tools</h3>
+      <div id="related" class="ts-related-panel" role="region" [attr.aria-label]="i18n.t('aboutPanel.relatedTools')">
+        <h3 class="ts-related-title">{{ i18n.t('aboutPanel.relatedTools') }}</h3>
 
         <div class="ts-related-items-list" role="list">
           @for (relTool of relatedTools(); track relTool.slug; let idx = $index) {
+            @let relName = i18n.resolveToolName(relTool);
             <a 
               [href]="getToolSubdomainUrl(relTool.slug)" 
               class="ts-related-item-link"
               role="listitem"
-              [attr.aria-label]="relTool.name"
+              [attr.aria-label]="relName"
+              (pointerenter)="hoveredSlug.set(relTool.slug)"
+              (pointerleave)="clearHovered(relTool.slug)"
+              (focusin)="focusedSlug.set(relTool.slug)"
+              (focusout)="clearFocused(relTool.slug)"
             >
               <hlm-item variant="outline" class="ts-related-hlm-item">
                 <hlm-item-media>
-                  <ts-tool-tile [icon]="relTool.icon" [name]="relTool.name" [size]="32" />
+                  <ts-tool-tile
+                    [toolId]="relTool.slug"
+                    [icon]="relTool.icon"
+                    [name]="relName"
+                    [category]="relTool.category"
+                    [size]="32"
+                    variant="neutral"
+                    [active]="hoveredSlug() === relTool.slug || focusedSlug() === relTool.slug"
+                  />
                 </hlm-item-media>
                 <hlm-item-content>
-                  <span class="ts-related-name">{{ relTool.name }}</span>
+                  <span class="ts-related-name">{{ relName }}</span>
                 </hlm-item-content>
                 <hlm-item-actions>
                   <ts-icon name="arrow-up-right" [size]="14" class="ts-related-arrow" />
@@ -153,7 +168,18 @@ import { TsIconComponent } from '../icon/ts-icon.component';
   `]
 })
 export class TsToolRelatedComponent {
+  readonly i18n = inject(ToolI18nService);
   readonly tool = input<ToolRegistryItem | null>(null);
+  readonly hoveredSlug = signal<string | null>(null);
+  readonly focusedSlug = signal<string | null>(null);
+
+  clearHovered(slug: string): void {
+    if (this.hoveredSlug() === slug) this.hoveredSlug.set(null);
+  }
+
+  clearFocused(slug: string): void {
+    if (this.focusedSlug() === slug) this.focusedSlug.set(null);
+  }
 
   readonly relatedTools = computed<ToolRegistryItem[]>(() => {
     const current = this.tool();

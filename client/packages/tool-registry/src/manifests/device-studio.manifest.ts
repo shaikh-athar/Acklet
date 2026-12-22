@@ -4,22 +4,27 @@ import { BLUE_ACCENT } from '../accent-presets';
 
 export const DEVICE_STUDIO_MANIFEST: ToolRegistryItem = {
   id: 'devicestudio',
-  name: 'Device Studio',
-  slug: 'devicestudio',
+  name: 'tools.device-studio.name',
+  slug: 'device-studio',
   category: 'Diagnostics',
   categorySlug: 'diagnostics',
-  shortDescription: 'Unified browser diagnostic suite: webcam, microphone, speaker, internet speed, public IP, and screen sharing.',
-  about: 'Acklet Device Studio brings together six essential diagnostic tools into a cohesive, browser-side hardware and network testing workstation.\n\nTest and calibrate your webcam with live resolution and FPS detection; verify microphone sensitivity with a decibel meter, oscilloscope, and 5-second loopback playback; check speaker and headphone stereo channels, frequency sweeps, and noise profiles; measure real-time internet download, upload, ping, and jitter; inspect your public IP, ISP, and WebRTC leak safety; and test screen sharing surface capabilities—all processed 100% locally in your browser memory with zero tracking.',
-  description: 'Test, calibrate, and diagnose your camera, microphone, audio output, internet speed, public IP, and screen sharing with zero backend tracking. Features 6 independent testing modules, meeting readiness audit, device health score, and diagnostic reports.',
+  shortDescription: 'tools.device-studio.shortDescription',
+  about: 'tools.device-studio.about',
+  description: 'tools.device-studio.description',
   icon: 'activity',
   version: '1.0.0',
   status: 'live',
   badge: 'new',
   featured: true,
   order: 5,
-  subdomain: 'devicestudio',
   executionMode: 'browser',
   layout: 'fullBleed',
+  capabilities: {
+    accepts: ['none'],
+    produces: ['image', 'audio', 'text'],
+    tags: ['diagnostics', 'webcam', 'microphone', 'speaker', 'speed', 'network'],
+    intent: 'inspect'
+  },
   addedAt: '2026-11-12',
   updatedAt: '2026-11-12',
   accent: 'blue',
@@ -38,74 +43,74 @@ export const DEVICE_STUDIO_MANIFEST: ToolRegistryItem = {
     surfaceStyle: 'solid'
   },
   facts: [
-    { label: 'Execution', value: '100% Browser' },
-    { label: 'Hardware Tests', value: 'Zero Uploads' },
-    { label: 'Modules', value: '6 Independent' },
-    { label: 'Privacy', value: 'Zero Data Stored' }
+    { label: 'tools.device-studio.facts.0.label', value: 'tools.device-studio.facts.0.value' },
+    { label: 'tools.device-studio.facts.1.label', value: 'tools.device-studio.facts.1.value' },
+    { label: 'tools.device-studio.facts.2.label', value: 'tools.device-studio.facts.2.value' },
+    { label: 'tools.device-studio.facts.3.label', value: 'tools.device-studio.facts.3.value' }
   ],
   highlights: [
-    { label: 'Browser-Side', value: 'Native APIs', tooltip: 'Direct MediaDevices, Web Audio API, and getDisplayMedia testing.' },
-    { label: '6 Modules', value: 'Unified Suite', tooltip: 'Test camera, mic, speakers, network speed, IP, and screen share in one place.' },
-    { label: 'Meeting Ready', value: '1-Click Audit', tooltip: 'Verify complete hardware and network readiness for Zoom, Google Meet, and Teams.' }
+    { label: 'tools.device-studio.highlights.0.label', value: 'tools.device-studio.highlights.0.value', tooltip: 'tools.device-studio.highlights.0.tooltip' },
+    { label: 'tools.device-studio.highlights.1.label', value: 'tools.device-studio.highlights.1.value', tooltip: 'tools.device-studio.highlights.1.tooltip' },
+    { label: 'tools.device-studio.highlights.2.label', value: 'tools.device-studio.highlights.2.value', tooltip: 'tools.device-studio.highlights.2.tooltip' }
   ],
   tabs: [
-    { id: 'webcam', label: 'Webcam Test', icon: 'camera' },
-    { id: 'microphone', label: 'Microphone Test', icon: 'mic' },
-    { id: 'speaker', label: 'Speaker & Audio', icon: 'headphones' },
-    { id: 'speed', label: 'Internet Speed', icon: 'speed' },
-    { id: 'ip', label: 'Public IP Lookup', icon: 'globe' },
-    { id: 'screen', label: 'Screen Sharing', icon: 'screen' }
+    { id: 'webcam', label: 'tools.device-studio.tabs.webcam.label', icon: 'camera' },
+    { id: 'microphone', label: 'tools.device-studio.tabs.microphone.label', icon: 'mic' },
+    { id: 'speaker', label: 'tools.device-studio.tabs.speaker.label', icon: 'headphones' },
+    { id: 'speed', label: 'tools.device-studio.tabs.speed.label', icon: 'speed' },
+    { id: 'ip', label: 'tools.device-studio.tabs.ip.label', icon: 'globe' },
+    { id: 'screen', label: 'tools.device-studio.tabs.screen.label', icon: 'screen' }
   ],
   subItems: [
-    { id: 'webcam', label: 'Webcam Test', path: '/webcam', icon: 'camera' },
-    { id: 'microphone', label: 'Microphone Test', path: '/microphone', icon: 'mic' },
-    { id: 'speaker', label: 'Speaker & Audio', path: '/speaker', icon: 'headphones' },
-    { id: 'speed', label: 'Internet Speed', path: '/speed', icon: 'speed' },
-    { id: 'ip', label: 'Public IP Lookup', path: '/ip', icon: 'globe' },
-    { id: 'screen', label: 'Screen Sharing', path: '/screen', icon: 'screen' }
+    { id: 'webcam', label: 'tools.device-studio.subItems.webcam.label', path: '/webcam', icon: 'camera' },
+    { id: 'microphone', label: 'tools.device-studio.subItems.microphone.label', path: '/microphone', icon: 'mic' },
+    { id: 'speaker', label: 'tools.device-studio.subItems.speaker.label', path: '/speaker', icon: 'headphones' },
+    { id: 'speed', label: 'tools.device-studio.subItems.speed.label', path: '/speed', icon: 'speed' },
+    { id: 'ip', label: 'tools.device-studio.subItems.ip.label', path: '/ip', icon: 'globe' },
+    { id: 'screen', label: 'tools.device-studio.subItems.screen.label', path: '/screen', icon: 'screen' }
   ],
   features: [
-    'Live webcam test with resolution detection (4K/1080p/720p/VGA), FPS meter, brightness analyzer, and snapshot capture',
-    'Real-time microphone analyzer with decibel (dBFS) meter, audio oscilloscope, FFT frequency spectrum, and 5s loopback playback',
-    'Speaker and headphone diagnostic suite with left/right stereo channel isolation, 20Hz-20kHz frequency sweeps, and noise generators',
-    'Accurate browser-based internet speed test measuring download throughput, upload throughput, ping latency, and jitter',
-    'Public IP and network intelligence checker displaying IPv4/IPv6, ISP, ASN, geo-location, local LAN leak check, and network details',
-    'Screen sharing diagnostic verifying display surface selection, capture resolution, live frame rate, and system audio capture',
-    '1-click Meeting Readiness test verifying complete audiovisual and network health for Zoom, Google Meet, and Microsoft Teams',
-    '100% client-side privacy guarantee with zero video, audio, or recording data transmitted to external servers'
+    'tools.device-studio.features.0',
+    'tools.device-studio.features.1',
+    'tools.device-studio.features.2',
+    'tools.device-studio.features.3',
+    'tools.device-studio.features.4',
+    'tools.device-studio.features.5',
+    'tools.device-studio.features.6',
+    'tools.device-studio.features.7'
   ],
   howTo: [
-    'Select a hardware or network module from the top navigation tabs or landing page cards.',
-    'Grant browser permissions when prompted for Camera, Microphone, or Screen Sharing.',
-    'Follow the live testing guidelines to check hardware responsiveness, volume levels, or network speeds.',
-    'Run the Meeting Readiness Test before important video conferences for a comprehensive system check.'
+    'tools.device-studio.howTo.0',
+    'tools.device-studio.howTo.1',
+    'tools.device-studio.howTo.2',
+    'tools.device-studio.howTo.3'
   ],
   howItWorks: [
-    'Webcam and microphone tests communicate directly with your operating system drivers via the W3C MediaDevices API.',
-    'Audio diagnostics use the Web Audio API (OscillatorNode, AnalyserNode, StereoPannerNode) to synthesize precise audio frequencies locally.',
-    'Internet speed tests stream chunked payloads over HTTPS to high-throughput endpoints to measure exact network throughput and latency.',
-    'All camera video frames, microphone audio samples, and screen shares remain in volatile browser RAM and are immediately discarded.'
+    'tools.device-studio.howItWorks.0',
+    'tools.device-studio.howItWorks.1',
+    'tools.device-studio.howItWorks.2',
+    'tools.device-studio.howItWorks.3'
   ],
   faqs: [
     {
       id: 'faq-privacy',
-      question: 'Are my camera video or microphone audio streams saved or sent to a server?',
-      answer: 'No. Everything in Device Studio runs entirely inside your browser sandbox. No video frames, audio recordings, or screen captures are ever transmitted to any backend service or third party.'
+      question: 'tools.device-studio.faqs.0.question',
+      answer: 'tools.device-studio.faqs.0.answer'
     },
     {
       id: 'faq-permissions',
-      question: 'Why does my browser ask for camera, microphone, or screen sharing permissions?',
-      answer: 'Web browsers require explicit user permission before allowing web pages to access physical hardware or capture screen content. You can revoke these permissions at any time in your browser address bar settings.'
+      question: 'tools.device-studio.faqs.1.question',
+      answer: 'tools.device-studio.faqs.1.answer'
     },
     {
       id: 'faq-speed-accuracy',
-      question: 'How accurate is the browser-based internet speed test?',
-      answer: 'The speed test measures sustained throughput and Round-Trip Time (RTT) using standard HTTPS streaming against high-capacity global CDN endpoints, providing real-world bandwidth measurement without Flash or third-party plugins.'
+      question: 'tools.device-studio.faqs.2.question',
+      answer: 'tools.device-studio.faqs.2.answer'
     },
     {
       id: 'faq-loopback',
-      question: 'What is the microphone loopback test?',
-      answer: 'The loopback test records a 5-second sample of your voice and plays it back to you through your speakers or headphones. This lets you hear exactly how you sound to other participants in a conference call.'
+      question: 'tools.device-studio.faqs.3.question',
+      answer: 'tools.device-studio.faqs.3.answer'
     }
   ]
 };

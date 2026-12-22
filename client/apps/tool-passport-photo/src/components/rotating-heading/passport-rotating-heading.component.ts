@@ -12,8 +12,10 @@ import {
   HostListener
 } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
+import { ToolI18nService } from '@acklet/tool-shell';
 import { PassportHeroLine, PASSPORT_HERO_LINES } from '../../config/hero-lines.config';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 interface LineSegments {
   before: string;
   highlight?: string;
@@ -23,7 +25,7 @@ interface LineSegments {
 @Component({
   selector: 'app-passport-rotating-heading',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h1
@@ -168,8 +170,17 @@ export class PassportRotatingHeadingComponent implements OnInit, OnDestroy {
   readonly interval = input<number>(4200);
 
   readonly linesList = computed<PassportHeroLine[]>(() => {
+    this.i18n?.locale();
     const l = this.lines();
-    return l && l.length > 0 ? l : PASSPORT_HERO_LINES;
+    const rawList = l && l.length > 0 ? l : PASSPORT_HERO_LINES;
+    if (!this.i18n) return rawList;
+    return rawList.map((item) => ({
+      ...item,
+      text: this.i18n!.hasKey(item.text) ? this.i18n!.t(item.text) : item.text,
+      highlight: item.highlight
+        ? (this.i18n!.hasKey(item.highlight) ? this.i18n!.t(item.highlight) : item.highlight)
+        : undefined,
+    }));
   });
 
   readonly longestLineText = computed<string>(() => {
@@ -186,6 +197,7 @@ export class PassportRotatingHeadingComponent implements OnInit, OnDestroy {
   readonly isPaused = signal<boolean>(false);
 
   private readonly platformId = inject(PLATFORM_ID);
+  private readonly i18n = inject(ToolI18nService, { optional: true });
   private timerId: ReturnType<typeof setInterval> | null = null;
   private animTimerId: ReturnType<typeof setTimeout> | null = null;
 

@@ -16,6 +16,8 @@ import {
 import { CommonModule } from '@angular/common';
 import { DomSanitizer } from '@angular/platform-browser';
 import {
+  CloudDropboxService,
+  CloudGoogleDriveService,
   DropZoneDirective,
   DropZoneRejectedFile,
   FileTransferService,
@@ -24,13 +26,15 @@ import {
   PresetChipItem,
   ToolHeroComponent,
   ToolShellComponent,
+  TsDropboxButtonComponent,
   TsErrorBannerComponent,
   TsIconComponent,
+  TsNextStepSuggestionsComponent,
   TsProgressBarComponent,
   TsTooltipDirective
 } from '@acklet/tool-shell';
 import { TOOL_REGISTRY, ToolRegistryItem } from '@acklet/tool-registry';
-import { downloadBlob, formatBytes } from '@acklet/shared';
+import { downloadBlob, formatBytes, resolveActiveOperationFromLocation } from '@acklet/shared';
 import {
   PDF_MERGE_LANDING_CONFIG,
   PDF_TOOL_LIMITS,
@@ -80,6 +84,7 @@ import {
 } from '../components/pdf-system-preview-overlay.component';
 import { PDF_WORKSPACE_SHARED_STYLES } from './pdf-workspace.styles';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 export interface MergeFileItem extends ValidatedPdfEntry {
   thumbnailUrl: string | null;
   pagePlan: PdfPagePlanEntry[];
@@ -98,12 +103,14 @@ export interface MergeFileItem extends ValidatedPdfEntry {
     ToolHeroComponent,
     DropZoneDirective,
     TsIconComponent,
+    TsDropboxButtonComponent,
     TsErrorBannerComponent,
     TsProgressBarComponent,
     TsTooltipDirective,
     PdfSystemPreviewOverlayComponent,
     PdfPageEditorComponent,
-    PdfOutputOptionsComponent
+    PdfOutputOptionsComponent,
+    TsNextStepSuggestionsComponent, TranslocoPipe
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -115,8 +122,7 @@ export interface MergeFileItem extends ValidatedPdfEntry {
       <input
         #workspaceFileInput
         type="file"
-        multiple
-        [accept]="limits.acceptedFormatsAttr"
+        multiple [accept]="limits.acceptedFormatsAttr"
         class="pdf-hidden-input"
         (change)="onAddMoreInputChange($event)"
         aria-hidden="true"
@@ -127,13 +133,13 @@ export interface MergeFileItem extends ValidatedPdfEntry {
       @if (items().length === 0 && !result()) {
         <ts-tool-hero
           headingId="pdf-merge-hero-heading"
-          [headlines]="landing.headlines"
-          [headlineIntervalMs]="4000"
+          [headlines]="heroHeadlines"
+          [headlineIntervalMs]="activeOperation ? 0 : 4000"
           [fillViewport]="true"
           [subtext]="landing.subtext"
           [showPrivacyBadge]="false"
           [selectButtonLabel]="'Select files'"
-          [selectButtonAriaLabel]="'Select PDF files to merge'"
+          [selectButtonAriaLabel]="'pdf.pages.selectToMergeAria' | transloco"
           [multiple]="true"
           [acceptedFormats]="limits.acceptedFormatsAttr"
           [acceptedExtensions]="limits.acceptedExtensions"
@@ -142,7 +148,7 @@ export interface MergeFileItem extends ValidatedPdfEntry {
           [maxFiles]="limits.maxFiles"
           [dropOverlayText]="landing.dropOverlayText"
           [popularLabel]="landing.popularLabel"
-          popularAriaLabel="Popular PDF merge tasks"
+          [popularAriaLabel]="'pdf.pages.popularMergeAria' | transloco"
           [chipGroups]="landing.chipGroups"
           [chipCycleIntervalMs]="4000"
           [activeChipId]="selectedPresetId()"
@@ -157,18 +163,17 @@ export interface MergeFileItem extends ValidatedPdfEntry {
         <section
           class="pdf-result-view-card"
           role="region"
-          aria-label="Merged PDF result"
+          [attr.aria-label]="'pdf.pdfMergePage.mergedPdfResultAria' | transloco"
         >
           <div class="result-top-bar">
             <button
               type="button"
-              hlmBtn
-              variant="ghost"
+              hlmBtn variant="ghost"
               size="sm"
               (click)="backToWorkspace()"
             >
               <ts-icon name="arrow-left" [size]="15" />
-              <span>Back</span>
+              <span>{{ 'common.actions.back' | transloco }}</span>
             </button>
           </div>
 
@@ -177,18 +182,18 @@ export interface MergeFileItem extends ValidatedPdfEntry {
               type="button"
               class="result-cover-thumb"
               (click)="openMergedPreview()"
-              aria-label="Preview merged PDF"
-              title="Preview merged PDF"
+              [attr.aria-label]="'pdf.pdfMergePage.previewMergedPdfAria' | transloco"
+              [attr.title]="'pdf.pdfMergePage.previewMergedPdfAria' | transloco"
             >
               @if (mergedThumbnailUrl(); as thumb) {
-                <img [src]="thumb" alt="Page 1 of merged PDF" class="result-cover-img" />
+                <img [src]="thumb" [attr.alt]="'pdf.pdfMergePage.page1OfMergedPdf' | transloco" class="result-cover-img" />
               } @else {
                 <span class="file-thumb-fallback">PDF</span>
               }
             </button>
 
             <div class="result-heading-block">
-              <h2 class="result-ready-title">Your merged PDF is ready</h2>
+              <h2 class="result-ready-title">{{ 'pdf.pdfMergePage.yourMergedPdfIsReady' | transloco }}</h2>
               <div class="result-stats-line">
                 {{ res.totalPages }} {{ res.totalPages === 1 ? 'page' : 'pages' }} &middot; {{ formatSize(res.sizeBytes) }}
                 @if (res.removedBlankCount > 0) {
@@ -199,7 +204,7 @@ export interface MergeFileItem extends ValidatedPdfEntry {
           </div>
 
           <div class="control-section">
-            <label class="control-label" for="merged-output-filename">Output file name</label>
+            <label class="control-label" for="merged-output-filename">{{ 'pdf.pdfCompressPage.outputFileName' | transloco }}</label>
             <div class="output-filename-group" [class.is-invalid]="!!filenameError()">
               <input
                 id="merged-output-filename"
@@ -209,7 +214,7 @@ export interface MergeFileItem extends ValidatedPdfEntry {
                 [value]="outputFilenameBase()"
                 (input)="onOutputFilenameInput($any($event.target).value)"
                 (blur)="normalizeFilenameOnBlur()"
-                placeholder="merged"
+                [placeholder]="'pdf.pdfMergePage.mergedPlaceholder' | transloco"
                 aria-describedby="output-pdf-ext-addon"
               />
               <span id="output-pdf-ext-addon" class="output-filename-ext-addon">.pdf</span>
@@ -222,34 +227,49 @@ export interface MergeFileItem extends ValidatedPdfEntry {
           <div class="result-actions-row">
             <button
               type="button"
-              hlmBtn
-              variant="outline"
+              hlmBtn variant="outline"
               (click)="openMergedPreview()"
             >
               <ts-icon name="eye" [size]="16" />
-              <span>Preview</span>
+              <span>{{ 'pdf.pdfCompressPage.preview' | transloco }}</span>
             </button>
 
             <button
               type="button"
-              hlmBtn
-              variant="default"
+              hlmBtn variant="default"
               [disabled]="!!filenameError()"
               (click)="downloadResult()"
             >
               <ts-icon name="download" [size]="16" />
-              <span>Download</span>
+              <span>{{ 'common.actions.download' | transloco }}</span>
             </button>
+
+            @if (cloudDropbox?.isConfigured()) {
+              <ts-dropbox-button
+                mode="export"
+                label="Save to Dropbox"
+                [disabled]="!!filenameError()"
+                (exportRequested)="saveResultToCloud('dropbox')"
+              />
+            }
+            @if (cloudGoogleDrive?.isConfigured()) {
+              <ts-dropbox-button
+                provider="google"
+                mode="export"
+                label="Save to Drive"
+                [disabled]="!!filenameError()"
+                (exportRequested)="saveResultToCloud('google')"
+              />
+            }
 
             <button
               type="button"
-              hlmBtn
-              variant="ghost"
+              hlmBtn variant="ghost"
               class="pdf-danger-outline-btn"
               (click)="startOver()"
             >
               <ts-icon name="rotate-ccw" [size]="16" />
-              <span>Start over</span>
+              <span>{{ 'pdf.pdfCompressPage.startOver' | transloco }}</span>
             </button>
           </div>
 
@@ -257,34 +277,44 @@ export interface MergeFileItem extends ValidatedPdfEntry {
             <div class="downloaded-confirmation-box" role="status" aria-live="polite">
               <span class="downloaded-status-pill">
                 <ts-icon name="check-circle" [size]="16" />
-                <span>Downloaded</span>
+                <span>{{ 'pdf.pdfCompressPage.downloaded' | transloco }}</span>
               </span>
 
               <div class="downloaded-handoff-links">
                 <button
                   type="button"
-                  hlmBtn
-                  variant="outline"
+                  hlmBtn variant="outline"
                   size="sm"
                   (click)="handoffToTool('pdf-split')"
                 >
                   <ts-icon name="scissors" [size]="14" />
-                  <span>Split this PDF</span>
+                  <span>{{ 'pdf.pdfCompressPage.splitThisPdf' | transloco }}</span>
                 </button>
 
                 <button
                   type="button"
-                  hlmBtn
-                  variant="outline"
+                  hlmBtn variant="outline"
                   size="sm"
                   (click)="handoffToTool('pdf-compress')"
                 >
                   <ts-icon name="minimize-2" [size]="14" />
-                  <span>Compress this PDF</span>
+                  <span>{{ 'pdf.pdfCropPage.compressThisPdf' | transloco }}</span>
                 </button>
               </div>
             </div>
           }
+
+          <ts-next-step-suggestions
+            [resultReady]="!!result()"
+            [context]="{
+              sourceToolId: 'pdf-merge',
+              producedType: 'pdf',
+              outputSizeBytes: res.sizeBytes,
+              pageCount: res.totalPages,
+              completedIntent: 'edit'
+            }"
+            [completionKey]="res.outputFileName + ':' + res.sizeBytes"
+          />
         </section>
       } @else if (pickingTarget(); as pick) {
         <!-- CUSTOM MERGE PICK PAGES GRID -->
@@ -321,7 +351,7 @@ export interface MergeFileItem extends ValidatedPdfEntry {
           #workspaceCard
           class="pdf-workspace-card"
           role="region"
-          aria-label="PDF Merge workspace"
+          [attr.aria-label]="'pdf.pdfMergePage.pdfMergeWorkspaceAria' | transloco"
           [class.is-drag-over]="isWorkspaceDrag()"
           tsDropZone
           [acceptedExtensions]="limits.acceptedExtensions"
@@ -334,35 +364,33 @@ export interface MergeFileItem extends ValidatedPdfEntry {
         >
           <header class="workspace-header">
             <div class="workspace-title-group">
-              <h2 class="workspace-title">Merge PDF Workspace</h2>
+              <h2 class="workspace-title">{{ 'pdf.pdfMergePage.mergePdfWorkspace' | transloco }}</h2>
               <span class="workspace-meta-line">
-                {{ items().length }} of {{ limits.maxFiles }} files &middot; {{ totalInputPages() }} input pages &middot; {{ totalSizeLabel() }}
+                {{ 'pdf.pdfMergePage.ofFilesMiddotInputPagesMiddot' | transloco : { v0: (items().length), v1: (limits.maxFiles), v2: (totalInputPages()), v3: (totalSizeLabel()) } }}
               </span>
             </div>
 
             <div class="workspace-header-actions">
               <button
                 type="button"
-                hlmBtn
-                variant="outline"
+                hlmBtn variant="outline"
                 size="sm"
                 [disabled]="items().length >= limits.maxFiles || isProcessing()"
                 (click)="openAddMorePicker()"
               >
                 <ts-icon name="file-plus" [size]="14" />
-                <span>Add PDFs</span>
+                <span>{{ 'pdf.compressPanel.addPdfs' | transloco }}</span>
               </button>
               <button
                 type="button"
-                hlmBtn
-                variant="ghost"
+                hlmBtn variant="ghost"
                 size="sm"
                 class="pdf-danger-outline-btn"
                 [disabled]="isProcessing()"
                 (click)="startOver()"
               >
                 <ts-icon name="rotate-ccw" [size]="14" />
-                <span>Start over</span>
+                <span>{{ 'pdf.pdfCompressPage.startOver' | transloco }}</span>
               </button>
             </div>
           </header>
@@ -372,7 +400,7 @@ export interface MergeFileItem extends ValidatedPdfEntry {
             class="merge-mode-switch"
             [class.is-custom]="mergeMode() === 'custom'"
             role="tablist"
-            aria-label="Merge mode"
+            [attr.aria-label]="'pdf.pdfMergePage.mergeModeAria' | transloco"
           >
             <span class="merge-mode-indicator" aria-hidden="true"></span>
             <button
@@ -383,7 +411,7 @@ export interface MergeFileItem extends ValidatedPdfEntry {
               [attr.aria-selected]="mergeMode() === 'all'"
               (click)="setMergeMode('all')"
             >
-              All pages
+              {{ 'pdf.pdfCropPage.allPages' | transloco }}
             </button>
             <button
               type="button"
@@ -393,7 +421,7 @@ export interface MergeFileItem extends ValidatedPdfEntry {
               [attr.aria-selected]="mergeMode() === 'custom'"
               (click)="setMergeMode('custom')"
             >
-              Custom pages
+              {{ 'pdf.pdfMergePage.customPages' | transloco }}
             </button>
           </div>
 
@@ -402,7 +430,7 @@ export interface MergeFileItem extends ValidatedPdfEntry {
           }
 
           <!-- File List with Thumbnails, Order Numbers, Drag Handles & Move Up/Down -->
-          <div #fileQueueList class="file-queue-list" role="list" aria-label="PDF files to merge">
+          <div #fileQueueList class="file-queue-list" role="list" [attr.aria-label]="'pdf.mergePanel.pdfFilesToMergeAria' | transloco">
             @for (item of items(); track item.id; let i = $index) {
               <div
                 class="file-queue-row"
@@ -426,7 +454,7 @@ export interface MergeFileItem extends ValidatedPdfEntry {
                     (touchmove)="onTouchReorderMove($event)"
                     (touchend)="onTouchReorderEnd()"
                     aria-label="Drag to reorder file {{ i + 1 }}"
-                    tsTooltip="Drag to reorder"
+                    [tsTooltip]="'pdf.pdfPageEditor.dragToReorder' | transloco"
                   >
                     <ts-icon name="grip-vertical" [size]="16" />
                   </button>
@@ -438,7 +466,7 @@ export interface MergeFileItem extends ValidatedPdfEntry {
                     class="file-thumb-btn"
                     (click)="openInputPreview(item)"
                     [attr.aria-label]="'Preview ' + item.name"
-                    title="Click to preview PDF"
+                    [attr.title]="'pdf.pdfCompressPage.clickToPreviewPdfTitle' | transloco"
                   >
                     @if (item.thumbnailUrl) {
                       <img [src]="item.thumbnailUrl" [alt]="'Page 1 of ' + item.name" class="file-thumb-img" />
@@ -452,7 +480,7 @@ export interface MergeFileItem extends ValidatedPdfEntry {
                     <div class="file-row-title-row">
                       <span class="file-row-name" [title]="item.name">{{ item.name }}</span>
                       @if (editSummary.edited) {
-                        <span class="seq-syntax-tag">Edited</span>
+                        <span class="seq-syntax-tag">{{ 'pdf.pdfPageEditor.edited' | transloco }}</span>
                       }
                     </div>
                     <span class="file-row-meta">
@@ -464,8 +492,7 @@ export interface MergeFileItem extends ValidatedPdfEntry {
                 <div class="file-row-actions">
                   <button
                     type="button"
-                    hlmBtn
-                    variant="ghost"
+                    hlmBtn variant="ghost"
                     size="icon-sm"
                     [class.is-edited-btn]="editSummary.edited"
                     [disabled]="isProcessing()"
@@ -477,50 +504,46 @@ export interface MergeFileItem extends ValidatedPdfEntry {
                   </button>
                   <button
                     type="button"
-                    hlmBtn
-                    variant="ghost"
+                    hlmBtn variant="ghost"
                     size="icon-sm"
                     [disabled]="isProcessing()"
                     (click)="openInputPreview(item)"
                     [attr.aria-label]="'Preview ' + item.name"
-                    tsTooltip="Preview PDF"
+                    [tsTooltip]="'pdf.pdfCompressPage.previewPdf' | transloco"
                   >
                     <ts-icon name="eye" [size]="15" />
                   </button>
                   <button
                     type="button"
-                    hlmBtn
-                    variant="outline"
+                    hlmBtn variant="outline"
                     size="icon-sm"
                     [disabled]="i === 0 || isProcessing()"
                     (click)="moveUp(i)"
-                    aria-label="Move up"
-                    tsTooltip="Move up"
+                    [attr.aria-label]="'pdf.pdfMergePage.moveUpAria' | transloco"
+                    [tsTooltip]="'pdf.pdfMergePage.moveUpAria' | transloco"
                   >
                     <ts-icon name="arrow-up" [size]="15" />
                   </button>
                   <button
                     type="button"
-                    hlmBtn
-                    variant="outline"
+                    hlmBtn variant="outline"
                     size="icon-sm"
                     [disabled]="i === items().length - 1 || isProcessing()"
                     (click)="moveDown(i)"
-                    aria-label="Move down"
-                    tsTooltip="Move down"
+                    [attr.aria-label]="'pdf.pdfMergePage.moveDownAria' | transloco"
+                    [tsTooltip]="'pdf.pdfMergePage.moveDownAria' | transloco"
                   >
                     <ts-icon name="arrow-down" [size]="15" />
                   </button>
                   <button
                     type="button"
-                    hlmBtn
-                    variant="ghost"
+                    hlmBtn variant="ghost"
                     size="icon-sm"
                     class="pdf-danger-outline-btn is-icon-only"
                     [disabled]="isProcessing()"
                     (click)="removeFile(item.id)"
-                    aria-label="Remove file"
-                    tsTooltip="Remove file"
+                    [attr.aria-label]="'pdf.pdfCompressPage.removeFileAria' | transloco"
+                    [tsTooltip]="'pdf.pdfCompressPage.removeFileAria' | transloco"
                   >
                     <ts-icon name="x" [size]="15" />
                   </button>
@@ -535,42 +558,40 @@ export interface MergeFileItem extends ValidatedPdfEntry {
               class="custom-merge-panel"
               [class.is-closing]="isClosingCustomPanel()"
               role="region"
-              aria-label="Custom page sequence"
+              [attr.aria-label]="'pdf.pdfMergePage.customPageSequenceAria' | transloco"
             >
               <div class="custom-merge-header">
                 <div class="workspace-title-group">
-                  <span class="control-label">Page ranges in output order</span>
+                  <span class="control-label">{{ 'pdf.pdfMergePage.pageRangesInOutputOrder' | transloco }}</span>
                   @if (anyFileEdited()) {
-                    <span class="workspace-meta-line">Pages refer to the edited order.</span>
+                    <span class="workspace-meta-line">{{ 'pdf.pdfMergePage.pagesReferToTheEditedOrder' | transloco }}</span>
                   }
                 </div>
                 <div class="workspace-header-actions">
                   <button
                     type="button"
-                    hlmBtn
-                    variant="outline"
+                    hlmBtn variant="outline"
                     size="sm"
                     [disabled]="isProcessing()"
                     (click)="addCustomRow()"
                   >
                     <ts-icon name="plus" [size]="14" />
-                    <span>Add range</span>
+                    <span>{{ 'pdf.pdfMergePage.addRange' | transloco }}</span>
                   </button>
                   <button
                     type="button"
-                    hlmBtn
-                    variant="ghost"
+                    hlmBtn variant="ghost"
                     size="xs"
                     (click)="showAdvancedSequence.set(!showAdvancedSequence())"
                   >
                     <ts-icon name="sliders" [size]="13" />
-                    <span>Advanced</span>
+                    <span>{{ 'pdf.compressPanel.advanced' | transloco }}</span>
                   </button>
                 </div>
               </div>
 
               @if (customRows().length === 0) {
-                <p class="field-error-text" role="alert">Add at least one page range row.</p>
+                <p class="field-error-text" role="alert">{{ 'pdf.pdfMergePage.addAtLeastOnePageRange' | transloco }}</p>
               } @else {
                 <div class="custom-rows-list">
                   @for (row of evaluatedCustomRows(); track row.row.id; let rIdx = $index) {
@@ -593,7 +614,7 @@ export interface MergeFileItem extends ValidatedPdfEntry {
                                 <span class="custom-dropdown-name">{{ selectedMeta.item.name }}</span>
                                 <span class="custom-dropdown-meta">({{ activePageCountFor(selectedMeta.item) }}p)</span>
                               } @else {
-                                <span class="custom-dropdown-name">Select PDF file</span>
+                                <span class="custom-dropdown-name">{{ 'pdf.pdfMergePage.selectPdfFile' | transloco }}</span>
                               }
                             </span>
                             <span
@@ -639,22 +660,21 @@ export interface MergeFileItem extends ValidatedPdfEntry {
                               [value]="row.row.pageRange"
                               [disabled]="isProcessing()"
                               (input)="onCustomRowRangeInput(row.row.id, $any($event.target).value)"
-                              placeholder="Enter pages (e.g. 1-3, 5)"
+                              [placeholder]="'pdf.pdfMergePage.enterPagesEG13' | transloco"
                               [attr.aria-label]="'Pages for row ' + (rIdx + 1)"
                               [attr.aria-invalid]="!!row.validation.error"
                             />
                             <button
                               type="button"
-                              hlmBtn
-                              variant="outline"
+                              hlmBtn variant="outline"
                               size="sm"
                               [disabled]="isProcessing() || !getFileDisplayMeta(row.row.fileId)"
                               (click)="openPagePickerForRow(row.row.id)"
                               [attr.aria-label]="'Pick pages for row ' + (rIdx + 1)"
-                              title="Pick pages from thumbnail grid"
+                              [attr.title]="'pdf.pdfMergePage.pickPagesFromThumbnailGridTitle' | transloco"
                             >
                               <ts-icon name="grid" [size]="14" />
-                              <span>Pick pages</span>
+                              <span>{{ 'pdf.pdfCropPage.pickPages' | transloco }}</span>
                             </button>
                           </div>
                           @if (row.validation.error; as rowErr) {
@@ -664,14 +684,13 @@ export interface MergeFileItem extends ValidatedPdfEntry {
 
                         <button
                           type="button"
-                          hlmBtn
-                          variant="ghost"
+                          hlmBtn variant="ghost"
                           size="icon-sm"
                           class="pdf-danger-outline-btn is-icon-only"
                           [disabled]="isProcessing()"
                           (click)="removeCustomRow(row.row.id)"
                           [attr.aria-label]="'Remove range row ' + (rIdx + 1)"
-                          tsTooltip="Remove row"
+                          [tsTooltip]="'pdf.pdfMergePage.removeRow' | transloco"
                         >
                           <ts-icon name="x" [size]="15" />
                         </button>
@@ -686,17 +705,17 @@ export interface MergeFileItem extends ValidatedPdfEntry {
                   <div class="seq-header-row">
                     <div class="seq-title-group">
                       <label class="control-label" for="custom-advanced-seq">
-                        Sequence expression
+                        {{ 'pdf.pdfMergePage.sequenceExpression' | transloco }}
                       </label>
-                      <span class="seq-syntax-tag">file#:pages, ...</span>
+                      <span class="seq-syntax-tag">{{ 'pdf.pdfMergePage.filePages' | transloco }}</span>
                     </div>
 
                     <button
                       type="button"
                       class="seq-help-btn"
                       [attr.aria-expanded]="showSequenceHelp()"
-                      aria-label="How sequence expression works"
-                      tsTooltip="How sequence expression works"
+                      [attr.aria-label]="'pdf.pdfMergePage.howSequenceExpressionWorksAria' | transloco"
+                      [tsTooltip]="'pdf.pdfMergePage.howSequenceExpressionWorksAria' | transloco"
                       (click)="showSequenceHelp.set(!showSequenceHelp())"
                     >
                       ?
@@ -706,10 +725,10 @@ export interface MergeFileItem extends ValidatedPdfEntry {
                   @if (showSequenceHelp()) {
                     <div class="seq-help-panel" role="note">
                       <div>
-                        Write <strong>fileNumber:pages</strong> separated by commas. The merged PDF follows your exact left-to-right order, and files or pages can repeat. Type a file number (like <code>1</code> or <code>2</code>) to pick its file automatically.
+                        {{ 'pdf.pdfMergePage.write' | transloco }} <strong>{{ 'pdf.pdfMergePage.filenumberPages' | transloco }}</strong> {{ 'pdf.pdfMergePage.separatedByCommasTheMergedPdf' | transloco }} <code>1</code> {{ 'pdf.pdfMergePage.or' | transloco }} <code>2</code>) to pick its file automatically.
                       </div>
                       <div class="seq-help-examples">
-                        <span>Example:</span>
+                        <span>{{ 'pdf.pdfMergePage.example' | transloco }}</span>
                         <button
                           type="button"
                           class="seq-example-chip"
@@ -724,20 +743,19 @@ export interface MergeFileItem extends ValidatedPdfEntry {
                   <div class="seq-input-wrap">
                     <input
                       id="custom-advanced-seq"
-                      hlmInput
-                      type="text"
+                      hlmInput type="text"
                       [class.is-invalid]="!!advancedSequenceError()"
                       [value]="advancedSequenceText()"
                       [disabled]="isProcessing()"
                       (focus)="onSequenceFocus()"
                       (input)="onAdvancedSequenceInput($any($event.target).value)"
                       (keydown)="onSequenceKeydown($event)"
-                      placeholder="Type a file number (e.g. 1:1-3, 2:4-6)"
+                      [placeholder]="'pdf.pdfMergePage.typeAFileNumberEG' | transloco"
                       autocomplete="off"
                     />
 
                     @if (sequenceSuggestionsOpen() && sequenceSuggestions().length > 0) {
-                      <div class="seq-suggest-panel" role="listbox" aria-label="Matching PDF files">
+                      <div class="seq-suggest-panel" role="listbox" [attr.aria-label]="'pdf.pdfMergePage.matchingPdfFilesAria' | transloco">
                         @for (sug of sequenceSuggestions(); track sug.fileId; let sIdx = $index) {
                           <button
                             type="button"
@@ -750,7 +768,7 @@ export interface MergeFileItem extends ValidatedPdfEntry {
                             <span class="custom-dropdown-item-left">
                               <span class="custom-dropdown-badge">{{ sug.fileNumber }}</span>
                               <span class="seq-badge-name">{{ sug.fileName }}</span>
-                              <span class="custom-dropdown-meta">({{ sug.pageCount }} pages)</span>
+                              <span class="custom-dropdown-meta">{{ 'pdf.pdfMergePage.pages' | transloco : { v0: (sug.pageCount) } }}</span>
                             </span>
                             <span class="seq-suggest-code">{{ sug.suggestedExpression }}</span>
                           </button>
@@ -760,7 +778,7 @@ export interface MergeFileItem extends ValidatedPdfEntry {
                   </div>
 
                   @if (resolvedSequenceBadges().length > 0) {
-                    <div class="seq-badges-row" aria-label="Resolved files in sequence">
+                    <div class="seq-badges-row" [attr.aria-label]="'pdf.pdfMergePage.resolvedFilesInSequenceAria' | transloco">
                       @for (tok of resolvedSequenceBadges(); track $index) {
                         @if (tok.fileName) {
                           <span class="seq-file-badge" [class.is-invalid]="!tok.valid" [title]="tok.fileName">
@@ -791,7 +809,7 @@ export interface MergeFileItem extends ValidatedPdfEntry {
           }
 
           @if (mergeMode() === 'all' && items().length === 1) {
-            <p class="field-error-text" role="status">Add at least 2 PDF files to merge all pages.</p>
+            <p class="field-error-text" role="status">{{ 'pdf.pdfMergePage.addAtLeast2PdfFiles' | transloco }}</p>
           }
 
           <!-- Advanced: Output options (collapsed by default) -->
@@ -819,8 +837,7 @@ export interface MergeFileItem extends ValidatedPdfEntry {
 
             <button
               type="button"
-              hlmBtn
-              variant="default"
+              hlmBtn variant="default"
               [disabled]="!canMerge()"
               (click)="runMerge()"
             >
@@ -843,6 +860,13 @@ export interface MergeFileItem extends ValidatedPdfEntry {
 export class PdfMergePageComponent implements OnInit, OnDestroy {
   readonly manifest: ToolRegistryItem = TOOL_REGISTRY['pdf-merge'];
   readonly landing = PDF_MERGE_LANDING_CONFIG;
+  readonly activeOperation = (() => {
+    const op = resolveActiveOperationFromLocation();
+    return op?.toolSlug === 'pdf-merge' ? op : null;
+  })();
+  readonly heroHeadlines = this.activeOperation
+    ? [{ text: this.activeOperation.h1 }]
+    : this.landing.headlines;
   readonly limits = PDF_TOOL_LIMITS;
 
   readonly openToolWithFile = output<{ toolId: PdfToolId; file: File }>();
@@ -852,6 +876,8 @@ export class PdfMergePageComponent implements OnInit, OnDestroy {
   private readonly cdr = inject(ChangeDetectorRef, { optional: true });
   private readonly sanitizer = inject(DomSanitizer, { optional: true });
   private readonly fileTransfer = inject(FileTransferService, { optional: true });
+  readonly cloudDropbox = inject(CloudDropboxService, { optional: true });
+  readonly cloudGoogleDrive = inject(CloudGoogleDriveService, { optional: true });
   readonly previewController = new PdfSystemPreviewController(this.sanitizer);
 
   readonly items = signal<MergeFileItem[]>([]);
@@ -1070,7 +1096,17 @@ export class PdfMergePageComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    if (this.activeOperation?.toolSlug === 'pdf-merge') {
+      this.applyOperationPrefill(this.activeOperation.prefill);
+    }
     this.consumeTransferredFiles();
+  }
+
+  applyOperationPrefill(prefill: Record<string, unknown>): void {
+    if (!prefill) return;
+    if (prefill['mergeMode'] === 'all' || prefill['mergeMode'] === 'custom') {
+      this.mergeMode.set(prefill['mergeMode']);
+    }
   }
 
   consumeTransferredFiles(): void {
@@ -1691,6 +1727,18 @@ export class PdfMergePageComponent implements OnInit, OnDestroy {
     this.outputFilenameInput.set(check.filename);
     downloadBlob(res.blob, check.filename);
     this.hasDownloaded.set(true);
+  }
+
+  async saveResultToCloud(provider: 'dropbox' | 'google'): Promise<void> {
+    const cloud = provider === 'google' ? this.cloudGoogleDrive : this.cloudDropbox;
+    const providerLabel = provider === 'google' ? 'Google Drive' : 'Dropbox';
+    const res = this.result();
+    const check = this.filenameCheck();
+    if (!res || !check.filename || !cloud) return;
+    await cloud.openExportModal({
+      title: `Save merged PDF to ${providerLabel}`,
+      files: [{ blob: res.blob, fileName: check.filename }]
+    });
   }
 
   handoffToTool(targetTool: 'pdf-split' | 'pdf-compress'): void {

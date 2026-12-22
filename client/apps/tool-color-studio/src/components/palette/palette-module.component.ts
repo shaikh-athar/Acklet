@@ -34,6 +34,8 @@ import { TsIconComponent } from '@acklet/tool-shell';
 import { ThemeCardComponent } from './theme-card.component';
 import { ThemeDetailsComponent } from './theme-details.component';
 
+import { TranslocoPipe } from '@jsverse/transloco';
+import { tKey } from '@acklet/shared';
 @Component({
   selector: 'app-palette-module',
   standalone: true,
@@ -42,7 +44,7 @@ import { ThemeDetailsComponent } from './theme-details.component';
     FormsModule,
     TsIconComponent,
     ThemeCardComponent,
-    ThemeDetailsComponent
+    ThemeDetailsComponent, TranslocoPipe
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -51,8 +53,8 @@ import { ThemeDetailsComponent } from './theme-details.component';
       <!-- Top Workspace Module Header -->
       <div class="workspace-module-header">
         <div class="header-titles">
-          <h2 class="workspace-title">Color Palette Generator</h2>
-          <p class="workspace-subtitle">Create beautiful, ready-to-use color themes for your applications.</p>
+          <h2 class="workspace-title">{{ 'color-studio.paletteModule.colorPaletteGenerator' | transloco }}</h2>
+          <p class="workspace-subtitle">{{ 'color-studio.paletteModule.createBeautifulReadyToUseColor' | transloco }}</p>
         </div>
         
         <div class="workspace-actions">
@@ -60,30 +62,30 @@ import { ThemeDetailsComponent } from './theme-details.component';
             type="button" 
             class="toolbar-action-btn primary" 
             (click)="generateCurrentTheme()"
-            title="Generate fresh theme (Press Spacebar)"
+            [attr.title]="'color-studio.paletteModule.generateFreshThemePressSpacebarTitle' | transloco"
           >
             <ts-icon name="sparkles" [size]="14" />
-            <span>Generate Theme</span>
+            <span>{{ 'color-studio.paletteModule.generateTheme' | transloco }}</span>
           </button>
 
           <button 
             type="button" 
             class="toolbar-action-btn" 
             (click)="exploreThemes()"
-            title="Explore curated themes"
+            [attr.title]="'color-studio.paletteModule.exploreCuratedThemesTitle' | transloco"
           >
             <ts-icon name="compass" [size]="14" />
-            <span>Explore Themes</span>
+            <span>{{ 'color-studio.paletteModule.exploreThemes' | transloco }}</span>
           </button>
 
           <button 
             type="button" 
             class="toolbar-action-btn" 
             (click)="randomizeBaseColor()"
-            title="Randomize base color"
+            [attr.title]="'color-studio.paletteModule.randomizeBaseColorTitle' | transloco"
           >
             <ts-icon name="refresh-cw" [size]="14" />
-            <span>Randomize</span>
+            <span>{{ 'color-studio.paletteModule.randomize' | transloco }}</span>
           </button>
 
           <div class="saved-dropdown-wrap">
@@ -93,22 +95,22 @@ import { ThemeDetailsComponent } from './theme-details.component';
               [class.active]="savedDropdownOpen()"
               [class.saved-highlight]="savedLibraryHighlight()"
               (click)="toggleSavedDropdown()"
-              title="View saved application themes"
+              [attr.title]="'color-studio.paletteModule.viewSavedApplicationThemesTitle' | transloco"
             >
               <ts-icon name="bookmark" [size]="14" class="saved-lib-icon" />
-              <span>Saved Themes ({{ savedThemes().length }})</span>
+              <span>{{ 'color-studio.paletteModule.savedThemes' | transloco : { v0: (savedThemes().length) } }}</span>
               <ts-icon name="chevron-down" [size]="11" />
             </button>
 
             <!-- Saved Themes Dropdown Menu -->
             <div *ngIf="savedDropdownOpen()" class="saved-dropdown-menu">
               <div class="dropdown-head">
-                <span class="dropdown-title">Saved Library</span>
-                <span class="dropdown-count">{{ savedThemes().length }} themes</span>
+                <span class="dropdown-title">{{ 'color-studio.paletteModule.savedLibrary' | transloco }}</span>
+                <span class="dropdown-count">{{ 'color-studio.paletteModule.themes' | transloco : { v0: (savedThemes().length) } }}</span>
               </div>
 
               <div *ngIf="savedThemes().length === 0" class="dropdown-empty">
-                <span>No saved themes yet. Click the bookmark icon on any theme to save it.</span>
+                <span>{{ 'color-studio.paletteModule.noSavedThemesYetClickThe' | transloco }}</span>
               </div>
 
               <div class="dropdown-list">
@@ -122,7 +124,7 @@ import { ThemeDetailsComponent } from './theme-details.component';
                   </div>
 
                   <div class="saved-item-actions">
-                    <button type="button" class="s-action-btn" (click)="deleteSavedTheme(th.id)" title="Delete saved theme">
+                    <button type="button" class="s-action-btn" (click)="deleteSavedTheme(th.id)" [attr.title]="'color-studio.paletteModule.deleteSavedThemeTitle' | transloco">
                       <ts-icon name="trash-2" [size]="12" />
                     </button>
                   </div>
@@ -145,14 +147,14 @@ import { ThemeDetailsComponent } from './theme-details.component';
             
             <!-- 1. Base Color Input -->
             <div class="control-field base-color-field">
-              <label class="field-label">Base Color</label>
+              <label class="field-label">{{ 'color-studio.paletteModule.baseColor' | transloco }}</label>
               <div class="base-picker-box">
                 <input 
                   type="color" 
                   class="base-color-swatch"
                   [value]="selectedBaseColor()"
                   (input)="onBaseColorInput($event)"
-                  title="Pick base brand color"
+                  [attr.title]="'color-studio.paletteModule.pickBaseBrandColorTitle' | transloco"
                 />
                 <input 
                   type="text" 
@@ -165,7 +167,7 @@ import { ThemeDetailsComponent } from './theme-details.component';
                   type="button" 
                   class="field-icon-btn"
                   (click)="randomizeBaseColor()"
-                  title="Randomize color"
+                  [attr.title]="'color-studio.paletteModule.randomizeColorTitle' | transloco"
                 >
                   <ts-icon name="refresh-cw" [size]="12" />
                 </button>
@@ -174,25 +176,25 @@ import { ThemeDetailsComponent } from './theme-details.component';
 
             <!-- 2. Theme Style (12 options) -->
             <div class="control-field">
-              <label class="field-label">Theme Style</label>
+              <label class="field-label">{{ 'color-studio.paletteModule.themeStyle' | transloco }}</label>
               <div class="select-wrap">
                 <select 
                   class="styled-select" 
                   [ngModel]="selectedStyle()" 
                   (ngModelChange)="onStyleChange($event)"
                 >
-                  <option value="minimal">Minimal</option>
-                  <option value="modern">Modern</option>
-                  <option value="corporate">Corporate</option>
-                  <option value="elegant">Elegant</option>
-                  <option value="creative">Creative</option>
-                  <option value="vibrant">Vibrant</option>
-                  <option value="brutalist">Brutal</option>
-                  <option value="glass">Glass</option>
-                  <option value="editorial">Editorial</option>
-                  <option value="luxury">Luxury</option>
-                  <option value="dark-cinematic">Dark Cinematic</option>
-                  <option value="natural">Natural</option>
+                  <option value="minimal">{{ 'color-studio.paletteModule.minimal' | transloco }}</option>
+                  <option value="modern">{{ 'color-studio.paletteModule.modern' | transloco }}</option>
+                  <option value="corporate">{{ 'color-studio.paletteModule.corporate' | transloco }}</option>
+                  <option value="elegant">{{ 'color-studio.paletteModule.elegant' | transloco }}</option>
+                  <option value="creative">{{ 'color-studio.paletteModule.creative' | transloco }}</option>
+                  <option value="vibrant">{{ 'color-studio.paletteModule.vibrant' | transloco }}</option>
+                  <option value="brutalist">{{ 'color-studio.paletteModule.brutal' | transloco }}</option>
+                  <option value="glass">{{ 'color-studio.paletteModule.glass' | transloco }}</option>
+                  <option value="editorial">{{ 'color-studio.paletteModule.editorial' | transloco }}</option>
+                  <option value="luxury">{{ 'color-studio.paletteModule.luxury' | transloco }}</option>
+                  <option value="dark-cinematic">{{ 'color-studio.paletteModule.darkCinematic' | transloco }}</option>
+                  <option value="natural">{{ 'color-studio.paletteModule.natural' | transloco }}</option>
                 </select>
                 <ts-icon name="chevron-down" [size]="12" class="select-chevron" />
               </div>
@@ -200,21 +202,21 @@ import { ThemeDetailsComponent } from './theme-details.component';
 
             <!-- 3. Color Mood (8 options) -->
             <div class="control-field">
-              <label class="field-label">Color Mood</label>
+              <label class="field-label">{{ 'color-studio.paletteModule.colorMood' | transloco }}</label>
               <div class="select-wrap">
                 <select 
                   class="styled-select" 
                   [ngModel]="selectedMood()" 
                   (ngModelChange)="onMoodChange($event)"
                 >
-                  <option value="calm">Calm</option>
-                  <option value="warm">Warm</option>
-                  <option value="cool">Cool</option>
-                  <option value="bold">Bold</option>
-                  <option value="muted">Muted</option>
-                  <option value="pastel">Pastel</option>
-                  <option value="vibrant">Vibrant</option>
-                  <option value="neutral">Neutral</option>
+                  <option value="calm">{{ 'color-studio.paletteModule.calm' | transloco }}</option>
+                  <option value="warm">{{ 'color-studio.paletteModule.warm' | transloco }}</option>
+                  <option value="cool">{{ 'color-studio.paletteModule.cool' | transloco }}</option>
+                  <option value="bold">{{ 'color-studio.paletteModule.bold' | transloco }}</option>
+                  <option value="muted">{{ 'color-studio.paletteModule.muted' | transloco }}</option>
+                  <option value="pastel">{{ 'color-studio.paletteModule.pastel' | transloco }}</option>
+                  <option value="vibrant">{{ 'color-studio.paletteModule.vibrant' | transloco }}</option>
+                  <option value="neutral">{{ 'color-studio.paletteModule.neutral' | transloco }}</option>
                 </select>
                 <ts-icon name="chevron-down" [size]="12" class="select-chevron" />
               </div>
@@ -222,22 +224,22 @@ import { ThemeDetailsComponent } from './theme-details.component';
 
             <!-- 4. Application Type (9 options) -->
             <div class="control-field">
-              <label class="field-label">Application Type</label>
+              <label class="field-label">{{ 'color-studio.paletteModule.applicationType' | transloco }}</label>
               <div class="select-wrap">
                 <select 
                   class="styled-select" 
                   [ngModel]="selectedAppType()" 
                   (ngModelChange)="onAppTypeChange($event)"
                 >
-                  <option value="saas-dashboard">SaaS Dashboard</option>
-                  <option value="fintech">FinTech</option>
-                  <option value="developer-tool">Developer Tool</option>
-                  <option value="ecommerce">E-commerce</option>
-                  <option value="portfolio">Portfolio</option>
-                  <option value="productivity">Productivity</option>
-                  <option value="admin-panel">Admin Panel</option>
-                  <option value="landing-page">Landing Page</option>
-                  <option value="mobile-app">Mobile App</option>
+                  <option value="saas-dashboard">{{ 'color-studio.paletteModule.saasDashboard' | transloco }}</option>
+                  <option value="fintech">{{ 'color-studio.paletteModule.fintech' | transloco }}</option>
+                  <option value="developer-tool">{{ 'color-studio.paletteModule.developerTool' | transloco }}</option>
+                  <option value="ecommerce">{{ 'color-studio.paletteModule.eCommerce' | transloco }}</option>
+                  <option value="portfolio">{{ 'color-studio.paletteModule.portfolio' | transloco }}</option>
+                  <option value="productivity">{{ 'color-studio.paletteModule.productivity' | transloco }}</option>
+                  <option value="admin-panel">{{ 'color-studio.paletteModule.adminPanel' | transloco }}</option>
+                  <option value="landing-page">{{ 'color-studio.paletteModule.landingPage' | transloco }}</option>
+                  <option value="mobile-app">{{ 'color-studio.paletteModule.mobileApp' | transloco }}</option>
                 </select>
                 <ts-icon name="chevron-down" [size]="12" class="select-chevron" />
               </div>
@@ -245,7 +247,7 @@ import { ThemeDetailsComponent } from './theme-details.component';
 
             <!-- 5. Theme Mode (Light / Dark / Both) -->
             <div class="control-field mode-toggle-field">
-              <label class="field-label">Theme Mode</label>
+              <label class="field-label">{{ 'color-studio.paletteModule.themeMode' | transloco }}</label>
               <div class="segmented-control">
                 <button 
                   type="button" 
@@ -253,7 +255,7 @@ import { ThemeDetailsComponent } from './theme-details.component';
                   [class.active]="selectedMode() === 'light'"
                   (click)="onModeChange('light')"
                 >
-                  Light
+                  {{ 'color-studio.paletteModule.light' | transloco }}
                 </button>
                 <button 
                   type="button" 
@@ -261,7 +263,7 @@ import { ThemeDetailsComponent } from './theme-details.component';
                   [class.active]="selectedMode() === 'dark'"
                   (click)="onModeChange('dark')"
                 >
-                  Dark
+                  {{ 'color-studio.paletteModule.dark' | transloco }}
                 </button>
                 <button 
                   type="button" 
@@ -269,24 +271,24 @@ import { ThemeDetailsComponent } from './theme-details.component';
                   [class.active]="selectedMode() === 'both'"
                   (click)="onModeChange('both')"
                 >
-                  Both
+                  {{ 'color-studio.paletteModule.both' | transloco }}
                 </button>
               </div>
             </div>
 
             <!-- 6. Variations Count -->
             <div class="control-field variations-field">
-              <label class="field-label">Variations</label>
+              <label class="field-label">{{ 'color-studio.paletteModule.variations' | transloco }}</label>
               <div class="select-wrap">
                 <select 
                   class="styled-select" 
                   [ngModel]="selectedVariationsCount()" 
                   (ngModelChange)="onVariationsCountChange($event)"
                 >
-                  <option [value]="2">2 themes</option>
-                  <option [value]="4">4 themes</option>
-                  <option [value]="6">6 themes</option>
-                  <option [value]="8">8 themes</option>
+                  <option [value]="2">{{ 'color-studio.paletteModule.k2Themes' | transloco }}</option>
+                  <option [value]="4">{{ 'color-studio.paletteModule.k4Themes' | transloco }}</option>
+                  <option [value]="6">{{ 'color-studio.paletteModule.k6Themes' | transloco }}</option>
+                  <option [value]="8">{{ 'color-studio.paletteModule.k8Themes' | transloco }}</option>
                 </select>
                 <ts-icon name="chevron-down" [size]="12" class="select-chevron" />
               </div>
@@ -305,7 +307,7 @@ import { ThemeDetailsComponent } from './theme-details.component';
               [class.active]="selectedCategory() === cat"
               (click)="onCategorySelect(cat)"
             >
-              {{ cat }}
+              {{ getCategoryKey(cat) | transloco }}
             </button>
           </div>
 
@@ -315,7 +317,7 @@ import { ThemeDetailsComponent } from './theme-details.component';
             <input 
               type="text" 
               class="search-input" 
-              placeholder="Search themes by name or style..." 
+              [placeholder]="'color-studio.paletteModule.searchThemesByNameOrStyle' | transloco" 
               [ngModel]="searchQuery()"
               (ngModelChange)="searchQuery.set($event)"
             />
@@ -332,9 +334,9 @@ import { ThemeDetailsComponent } from './theme-details.component';
 
         <!-- Results Counter -->
         <div class="results-meta-row">
-          <span class="count-badge">Showing {{ filteredThemes().length }} unique themes</span>
+          <span class="count-badge">{{ 'color-studio.paletteModule.showingUniqueThemes' | transloco : { v0: (filteredThemes().length) } }}</span>
           <span *ngIf="selectedCategory() !== 'All'" class="filter-indicator">
-            in <strong>{{ selectedCategory() }}</strong>
+            {{ 'color-studio.paletteModule.in' | transloco }} <strong>{{ getCategoryKey(selectedCategory()) | transloco }}</strong>
           </span>
         </div>
 
@@ -358,20 +360,20 @@ import { ThemeDetailsComponent } from './theme-details.component';
             type="button" 
             class="show-more-link"
             (click)="loadMoreThemes()"
-            title="Generate and show more application themes"
+            [attr.title]="'color-studio.paletteModule.generateAndShowMoreApplicationThemes' | transloco"
           >
             <ts-icon name="loader" [size]="14" class="show-more-icon" />
-            <span>Show more...</span>
+            <span>{{ 'color-studio.paletteModule.showMore' | transloco }}</span>
           </button>
         </div>
 
         <!-- Empty State if search fails -->
         <div *ngIf="filteredThemes().length === 0" class="empty-search-state">
           <ts-icon name="compass" [size]="32" class="empty-icon" />
-          <h4 class="empty-title">No matching themes found</h4>
-          <p class="empty-desc">Try clearing your search query or selecting "All" categories to view all available themes.</p>
+          <h4 class="empty-title">{{ 'color-studio.paletteModule.noMatchingThemesFound' | transloco }}</h4>
+          <p class="empty-desc">{{ 'color-studio.paletteModule.tryClearingYourSearchQueryOr' | transloco }}</p>
           <button type="button" class="reset-filter-btn" (click)="resetFilters()">
-            <span>Reset Filters</span>
+            <span>{{ 'color-studio.paletteModule.resetFilters' | transloco }}</span>
           </button>
         </div>
 
@@ -396,7 +398,7 @@ import { ThemeDetailsComponent } from './theme-details.component';
               <h3 class="modal-title">Export Theme: {{ exportingTheme()?.name }}</h3>
               <span class="modal-subtitle">{{ exportingTheme()?.category }} • {{ exportingTheme()?.mode }} mode</span>
             </div>
-            <button type="button" class="close-btn" (click)="closeThemeExportModal()" title="Close dialog">
+            <button type="button" class="close-btn" (click)="closeThemeExportModal()" [attr.title]="'color-studio.paletteModule.closeDialogTitle' | transloco">
               <ts-icon name="x" [size]="16" />
             </button>
           </div>
@@ -409,7 +411,7 @@ import { ThemeDetailsComponent } from './theme-details.component';
               [class.active]="themeExportFormat() === 'css'"
               (click)="themeExportFormat.set('css')"
             >
-              CSS Variables
+              {{ 'color-studio.paletteModule.cssVariables' | transloco }}
             </button>
             <button 
               type="button" 
@@ -417,7 +419,7 @@ import { ThemeDetailsComponent } from './theme-details.component';
               [class.active]="themeExportFormat() === 'scss'"
               (click)="themeExportFormat.set('scss')"
             >
-              SCSS Variables
+              {{ 'color-studio.paletteModule.scssVariables' | transloco }}
             </button>
             <button 
               type="button" 
@@ -425,7 +427,7 @@ import { ThemeDetailsComponent } from './theme-details.component';
               [class.active]="themeExportFormat() === 'tailwind'"
               (click)="themeExportFormat.set('tailwind')"
             >
-              Tailwind
+              {{ 'color-studio.paletteModule.tailwind' | transloco }}
             </button>
             <button 
               type="button" 
@@ -433,7 +435,7 @@ import { ThemeDetailsComponent } from './theme-details.component';
               [class.active]="themeExportFormat() === 'json'"
               (click)="themeExportFormat.set('json')"
             >
-              JSON Tokens
+              {{ 'color-studio.paletteModule.jsonTokens' | transloco }}
             </button>
             <button 
               type="button" 
@@ -441,7 +443,7 @@ import { ThemeDetailsComponent } from './theme-details.component';
               [class.active]="themeExportFormat() === 'design-tokens'"
               (click)="themeExportFormat.set('design-tokens')"
             >
-              Design Tokens
+              {{ 'color-studio.paletteModule.designTokens' | transloco }}
             </button>
             <button 
               type="button" 
@@ -449,7 +451,7 @@ import { ThemeDetailsComponent } from './theme-details.component';
               [class.active]="themeExportFormat() === 'png'"
               (click)="themeExportFormat.set('png')"
             >
-              PNG Card
+              {{ 'color-studio.paletteModule.pngCard' | transloco }}
             </button>
           </div>
 
@@ -462,8 +464,8 @@ import { ThemeDetailsComponent } from './theme-details.component';
             <div class="png-info-card">
               <ts-icon name="image" [size]="28" class="png-icon" />
               <div class="png-info-text">
-                <span class="png-title">High-Resolution Palette Preview (1200 × 630 PNG)</span>
-                <span class="png-desc">Crisp, ready-to-share card with color composition swatches, contrast ratios, and semantic token metadata.</span>
+                <span class="png-title">{{ 'color-studio.paletteModule.highResolutionPalettePreview1200630' | transloco }}</span>
+                <span class="png-desc">{{ 'color-studio.paletteModule.crispReadyToShareCardWith' | transloco }}</span>
               </div>
             </div>
           </div>
@@ -477,7 +479,7 @@ import { ThemeDetailsComponent } from './theme-details.component';
               (click)="copyThemeExportCode()"
             >
               <ts-icon name="copy" [size]="13" />
-              <span>Copy Code</span>
+              <span>{{ 'color-studio.paletteModule.copyCode' | transloco }}</span>
             </button>
             <button 
               type="button" 
@@ -495,7 +497,7 @@ import { ThemeDetailsComponent } from './theme-details.component';
       <div *ngIf="showExport()" class="modal-backdrop" (click)="toggleExportDialog()">
         <div class="export-modal-box" (click)="$event.stopPropagation()">
           <div class="modal-head">
-            <h3 class="modal-title">Export Color Tokens</h3>
+            <h3 class="modal-title">{{ 'color-studio.paletteModule.exportColorTokens' | transloco }}</h3>
             <button type="button" class="close-btn" (click)="toggleExportDialog()">
               <ts-icon name="x" [size]="16" />
             </button>
@@ -509,7 +511,7 @@ import { ThemeDetailsComponent } from './theme-details.component';
               [class.active]="exportTab() === 'css'"
               (click)="exportTab.set('css')"
             >
-              CSS Variables
+              {{ 'color-studio.paletteModule.cssVariables' | transloco }}
             </button>
             <button 
               type="button" 
@@ -517,7 +519,7 @@ import { ThemeDetailsComponent } from './theme-details.component';
               [class.active]="exportTab() === 'tailwind'"
               (click)="exportTab.set('tailwind')"
             >
-              Tailwind
+              {{ 'color-studio.paletteModule.tailwind' | transloco }}
             </button>
             <button 
               type="button" 
@@ -533,7 +535,7 @@ import { ThemeDetailsComponent } from './theme-details.component';
               [class.active]="exportTab() === 'hex'"
               (click)="exportTab.set('hex')"
             >
-              HEX List
+              {{ 'color-studio.paletteModule.hexList' | transloco }}
             </button>
             <button 
               type="button" 
@@ -541,7 +543,7 @@ import { ThemeDetailsComponent } from './theme-details.component';
               [class.active]="exportTab() === 'gpl'"
               (click)="exportTab.set('gpl')"
             >
-              GIMP (.gpl)
+              {{ 'color-studio.paletteModule.gimpGpl' | transloco }}
             </button>
             <button 
               type="button" 
@@ -549,7 +551,7 @@ import { ThemeDetailsComponent } from './theme-details.component';
               [class.active]="exportTab() === 'ase'"
               (click)="exportTab.set('ase')"
             >
-              Adobe (.ase)
+              {{ 'color-studio.paletteModule.adobeAse' | transloco }}
             </button>
           </div>
 
@@ -562,11 +564,11 @@ import { ThemeDetailsComponent } from './theme-details.component';
           <div class="modal-actions-row">
             <button type="button" class="modal-btn" (click)="copyExportCode()">
               <ts-icon name="copy" [size]="13" />
-              <span>Copy Code</span>
+              <span>{{ 'color-studio.paletteModule.copyCode' | transloco }}</span>
             </button>
             <button type="button" class="modal-btn primary" (click)="downloadExportFile()">
               <ts-icon name="download" [size]="13" />
-              <span>Download File</span>
+              <span>{{ 'color-studio.paletteModule.downloadFile' | transloco }}</span>
             </button>
           </div>
         </div>
@@ -1789,6 +1791,11 @@ export class PaletteModuleComponent implements OnInit {
     'Warm & Neutral'
   ];
 
+  public getCategoryKey(cat: string): string {
+    const slug = cat.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    return `color-studio.paletteModule.categories.${slug}`;
+  }
+
   // ── Keyboard Shortcode: Spacebar triggers generation ─────────────────────
   @HostListener('window:keydown', ['$event'])
   public handleKeyboardEvent(event: KeyboardEvent): void {
@@ -1944,7 +1951,7 @@ export class PaletteModuleComponent implements OnInit {
       this.themeList.update(list => [...list, ...newThemes]);
       this.state.showToast(`Loaded ${newThemes.length} more themes.`);
     } else {
-      this.state.showToast('All distinct variations generated');
+      this.state.showToast(tKey('color-studio.paletteModule.allDistinctVariationsGenerated'));
     }
   }
 
@@ -1974,7 +1981,7 @@ export class PaletteModuleComponent implements OnInit {
     if (!code) return;
     if (typeof navigator !== 'undefined' && navigator.clipboard) {
       navigator.clipboard.writeText(code).then(() => {
-        this.state.showToast('Theme code copied to clipboard');
+        this.state.showToast(tKey('color-studio.paletteModule.themeCodeCopiedToClipboard'));
       });
     }
   }
@@ -2058,7 +2065,7 @@ export class PaletteModuleComponent implements OnInit {
     this.themeList.update(list =>
       list.map(t => t.id === id ? { ...t, favorite: false } : t)
     );
-    this.state.showToast('Theme removed from saved library');
+    this.state.showToast(tKey('color-studio.paletteModule.themeRemovedFromSavedLibrary'));
   }
 
   public toggleThemeFavorite(id: string): void {
@@ -2201,7 +2208,7 @@ export class PaletteModuleComponent implements OnInit {
 
   public removeColor(id: string): void {
     if (this.items().length <= 3) {
-      this.state.showToast('Palette must contain at least 3 colors');
+      this.state.showToast(tKey('color-studio.paletteModule.paletteMustContainAtLeast3'));
       return;
     }
     const updated = this.paletteService.removeColor(this.items(), id);
@@ -2211,7 +2218,7 @@ export class PaletteModuleComponent implements OnInit {
   public reversePalette(): void {
     const updated = this.paletteService.reversePalette(this.items());
     this.state.paletteItems.set(updated);
-    this.state.showToast('Reversed color order');
+    this.state.showToast(tKey('color-studio.paletteModule.reversedColorOrder'));
   }
 
   public copyColor(hex: string): void {
@@ -2332,30 +2339,30 @@ export class PaletteModuleComponent implements OnInit {
     if (tab === 'ase') {
       const buffer = this.paletteService.generateAse(items);
       this.exportService.downloadBinaryFile(buffer, 'palette.ase', 'application/octet-stream');
-      this.state.showToast('Downloaded palette.ase');
+      this.state.showToast(tKey('color-studio.paletteModule.downloadedPaletteAse'));
     } else if (tab === 'gpl') {
       const gpl = this.paletteService.generateGpl(items);
       this.exportService.downloadFile(gpl, 'palette.gpl', 'text/plain');
-      this.state.showToast('Downloaded palette.gpl');
+      this.state.showToast(tKey('color-studio.paletteModule.downloadedPaletteGpl'));
     } else if (tab === 'json') {
       const json = this.paletteService.generateJson(items);
       this.exportService.downloadFile(json, 'palette.json', 'application/json');
-      this.state.showToast('Downloaded palette.json');
+      this.state.showToast(tKey('color-studio.paletteModule.downloadedPaletteJson'));
     } else if (tab === 'tailwind') {
       const tw = this.paletteService.generateTailwind(items);
       this.exportService.downloadFile(tw, 'tailwind-palette.js', 'application/javascript');
-      this.state.showToast('Downloaded tailwind-palette.js');
+      this.state.showToast(tKey('color-studio.paletteModule.downloadedTailwindPaletteJs'));
     } else {
       const css = this.paletteService.generateCss(items);
       this.exportService.downloadFile(css, 'palette.css', 'text/css');
-      this.state.showToast('Downloaded palette.css');
+      this.state.showToast(tKey('color-studio.paletteModule.downloadedPaletteCss'));
     }
   }
 
   public downloadPngGraphic(): void {
     const canvas = this.paletteService.renderToCanvas(this.items(), 1200, 420);
     if (!canvas) {
-      this.state.showToast('Canvas rendering unavailable');
+      this.state.showToast(tKey('color-studio.gradientModule.canvasRenderingUnavailable'));
       return;
     }
 
@@ -2369,7 +2376,7 @@ export class PaletteModuleComponent implements OnInit {
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
-      this.state.showToast('Downloaded palette.png graphic');
+      this.state.showToast(tKey('color-studio.paletteModule.downloadedPalettePngGraphic'));
     }, 'image/png');
   }
 }

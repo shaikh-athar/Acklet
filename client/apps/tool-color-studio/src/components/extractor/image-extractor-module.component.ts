@@ -16,12 +16,14 @@ import { FormsModule } from '@angular/forms';
 import { ColorStudioStateService } from '../../services/color-studio-state.service';
 import { ColorEngineService } from '../../services/color-engine.service';
 import { ExtractedColor, SavedPalette, RgbColor } from '../../models/color.models';
-import { TsIconComponent } from '@acklet/tool-shell';
+import { CloudDropboxService, CloudGoogleDriveService, TsDropboxButtonComponent, TsIconComponent } from '@acklet/tool-shell';
 import {
   SavedPalettesPopoverComponent,
   WorkingPalettePopoverComponent
 } from '../popovers';
 
+import { TranslocoPipe } from '@jsverse/transloco';
+import { tKey } from '@acklet/shared';
 export interface ImageMetadata {
   name: string;
   width: number;
@@ -63,8 +65,9 @@ export const SAMPLE_IMAGES = [
     CommonModule,
     FormsModule,
     TsIconComponent,
+    TsDropboxButtonComponent,
     SavedPalettesPopoverComponent,
-    WorkingPalettePopoverComponent
+    WorkingPalettePopoverComponent, TranslocoPipe
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -81,8 +84,8 @@ export const SAMPLE_IMAGES = [
         <div class="workspace-drag-overlay animate-fade-in">
           <div class="drag-overlay-card">
             <ts-icon name="upload" [size]="40" class="drag-overlay-icon" />
-            <h3 class="drag-overlay-title">Drop image anywhere</h3>
-            <p class="drag-overlay-sub">Release to extract dominant colors</p>
+            <h3 class="drag-overlay-title">{{ 'color-studio.imageExtractorModule.dropImageAnywhere' | transloco }}</h3>
+            <p class="drag-overlay-sub">{{ 'color-studio.imageExtractorModule.releaseToExtractDominantColors' | transloco }}</p>
           </div>
         </div>
       }
@@ -90,16 +93,16 @@ export const SAMPLE_IMAGES = [
       <!-- Consolidated Workspace Module Header -->
       <div class="workspace-module-header">
         <div class="header-titles">
-          <h2 class="workspace-title">Image Color Extractor</h2>
-          <p class="workspace-subtitle">Extract dominant colors and inspect pixels directly from any image.</p>
+          <h2 class="workspace-title">{{ 'color-studio.imageExtractorModule.imageColorExtractor' | transloco }}</h2>
+          <p class="workspace-subtitle">{{ 'color-studio.imageExtractorModule.extractDominantColorsAndInspectPixels' | transloco }}</p>
         </div>
 
-        <div class="workspace-actions" role="toolbar" aria-label="Image Extractor Tools">
+        <div class="workspace-actions" role="toolbar" [attr.aria-label]="'color-studio.imageExtractorModule.imageExtractorToolsAria' | transloco">
           <!-- When image is loaded: Replace and Clear buttons -->
           @if (imageMetadata()) {
-            <label class="toolbar-action-btn primary" title="Replace current image">
+            <label class="toolbar-action-btn primary" [attr.title]="'color-studio.imageExtractorModule.replaceCurrentImageTitle' | transloco">
               <ts-icon name="refresh-cw" [size]="13" />
-              <span>Replace Image</span>
+              <span>{{ 'color-studio.imageExtractorModule.replaceImage' | transloco }}</span>
               <input 
                 #fileInput
                 type="file" 
@@ -114,11 +117,11 @@ export const SAMPLE_IMAGES = [
               type="button" 
               class="toolbar-action-btn" 
               (click)="clearImage()"
-              title="Remove image and reset stage"
-              aria-label="Remove image"
+              [attr.title]="'color-studio.imageExtractorModule.removeImageAndResetStageTitle' | transloco"
+              [attr.aria-label]="'color-studio.imageExtractorModule.removeImageAria' | transloco"
             >
               <ts-icon name="trash-2" [size]="13" />
-              <span>Clear</span>
+              <span>{{ 'common.actions.clear' | transloco }}</span>
             </button>
 
             <div class="toolbar-divider" aria-hidden="true"></div>
@@ -131,12 +134,12 @@ export const SAMPLE_IMAGES = [
               class="toolbar-action-btn"
               [class.active]="activePopover() === 'palettes'"
               (click)="togglePopover('palettes')"
-              title="Saved Palettes"
-              aria-label="Saved Palettes"
+              [attr.title]="'color-studio.imageExtractorModule.savedPalettesTitle' | transloco"
+              [attr.aria-label]="'color-studio.imageExtractorModule.savedPalettesTitle' | transloco"
               [attr.aria-expanded]="activePopover() === 'palettes'"
             >
               <ts-icon name="palette" [size]="14" />
-              <span>Saved Palettes</span>
+              <span>{{ 'color-studio.imageExtractorModule.savedPalettesTitle' | transloco }}</span>
               @if (state.savedPalettes().length > 0) {
                 <span class="btn-count-pill">{{ state.savedPalettes().length }}</span>
               }
@@ -153,12 +156,12 @@ export const SAMPLE_IMAGES = [
               class="toolbar-action-btn"
               [class.active]="activePopover() === 'palette'"
               (click)="togglePopover('palette')"
-              title="Shared Working Palette"
-              aria-label="Working palette"
+              [attr.title]="'color-studio.imageExtractorModule.sharedWorkingPaletteTitle' | transloco"
+              [attr.aria-label]="'color-studio.imageExtractorModule.workingPaletteAria' | transloco"
               [attr.aria-expanded]="activePopover() === 'palette'"
             >
               <ts-icon name="layers" [size]="14" />
-              <span>Working Palette</span>
+              <span>{{ 'color-studio.imageExtractorModule.workingPalette' | transloco }}</span>
               @if (state.sharedColorPalettes().length > 0) {
                 <span class="btn-count-pill">{{ state.sharedColorPalettes().length }}</span>
               }
@@ -176,21 +179,21 @@ export const SAMPLE_IMAGES = [
               type="button" 
               class="toolbar-action-btn" 
               (click)="applyAsPalette()" 
-              title="Transfer colors to Palette Generator"
+              [attr.title]="'color-studio.imageExtractorModule.transferColorsToPaletteGeneratorTitle' | transloco"
             >
               <ts-icon name="sparkles" [size]="13" />
-              <span>To Palette</span>
+              <span>{{ 'color-studio.imageExtractorModule.toPalette' | transloco }}</span>
             </button>
 
             <button 
               type="button" 
               class="toolbar-action-btn" 
               (click)="applyAsGradient()" 
-              title="Transfer colors to Gradient Builder"
+              [attr.title]="'color-studio.imageExtractorModule.transferColorsToGradientBuilderTitle' | transloco"
               [disabled]="colors().length < 2"
             >
               <ts-icon name="layers" [size]="13" />
-              <span>To Gradient</span>
+              <span>{{ 'color-studio.imageExtractorModule.toGradient' | transloco }}</span>
             </button>
           }
 
@@ -202,7 +205,7 @@ export const SAMPLE_IMAGES = [
         <div class="error-alert">
           <ts-icon name="alert-circle" [size]="16" />
           <span class="error-text">{{ errorMessage() }}</span>
-          <button type="button" class="dismiss-btn" (click)="setErrorMessage(null)" title="Dismiss">
+          <button type="button" class="dismiss-btn" (click)="setErrorMessage(null)" [attr.title]="'color-studio.imageExtractorModule.dismissTitle' | transloco">
             <ts-icon name="x" [size]="13" />
           </button>
         </div>
@@ -219,14 +222,14 @@ export const SAMPLE_IMAGES = [
           tabindex="0"
           (keydown.enter)="emptyFileInput.click()"
           (keydown.space)="emptyFileInput.click()"
-          aria-label="Upload an image to extract colors"
+          [attr.aria-label]="'color-studio.imageExtractorModule.uploadAnImageToExtractColors' | transloco"
         >
           <div class="upload-icon-wrapper">
             <ts-icon name="upload" [size]="36" class="upload-icon" />
           </div>
 
-          <h3 class="upload-title">Extract Colors from an Image</h3>
-          <p class="upload-instruction">Upload or drag an image here to extract its colors.</p>
+          <h3 class="upload-title">{{ 'color-studio.imageExtractorModule.extractColorsFromAnImage' | transloco }}</h3>
+          <p class="upload-instruction">{{ 'color-studio.imageExtractorModule.uploadOrDragAnImageHere' | transloco }}</p>
 
           <button 
             type="button" 
@@ -234,10 +237,35 @@ export const SAMPLE_IMAGES = [
             (click)="$event.stopPropagation(); emptyFileInput.click()"
           >
             <ts-icon name="upload" [size]="14" />
-            <span>Upload Image</span>
+            <span>{{ 'color-studio.imageExtractorModule.uploadImage' | transloco }}</span>
           </button>
 
-          <span class="upload-formats-hint">Supports PNG, JPG, JPEG, and WebP up to 25 MB</span>
+          @if (cloudDropbox?.isConfigured() || cloudGoogleDrive?.isPickerConfigured()) {
+            <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:8px" (click)="$event.stopPropagation()">
+              @if (cloudGoogleDrive?.isPickerConfigured()) {
+                <ts-cloud-button
+                  provider="google"
+                  mode="import"
+                  label="Google Drive"
+                  [acceptExtensions]="['png','jpg','jpeg','webp']"
+                  [multiple]="false"
+                  (filesImported)="onCloudFilesImported($event)"
+                />
+              }
+              @if (cloudDropbox?.isConfigured()) {
+                <ts-cloud-button
+                  provider="dropbox"
+                  mode="import"
+                  label="Dropbox"
+                  [acceptExtensions]="['png','jpg','jpeg','webp']"
+                  [multiple]="false"
+                  (filesImported)="onCloudFilesImported($event)"
+                />
+              }
+            </div>
+          }
+
+          <span class="upload-formats-hint">{{ 'color-studio.imageExtractorModule.supportsPngJpgJpegAndWebp' | transloco }}</span>
 
           <input 
             #emptyFileInput
@@ -269,19 +297,19 @@ export const SAMPLE_IMAGES = [
               <!-- Image Metadata Bar with Zoom Controls -->
               <div class="image-meta-bar">
                 <div class="meta-left">
-                  <span class="meta-filename" [title]="imageMetadata()?.name">{{ imageMetadata()?.name }}</span>
+                  <span class="meta-filename" [attr.title]="imageMetadata()?.name || null">{{ imageMetadata()?.name }}</span>
                   <span class="meta-pill">{{ imageMetadata()?.width }} × {{ imageMetadata()?.height }} px</span>
                   <span class="meta-pill">{{ formatBytes(imageMetadata()?.sizeBytes || 0) }}</span>
                   <span class="meta-pill format">{{ imageMetadata()?.mimeType?.replace('image/', '')?.toUpperCase() }}</span>
                 </div>
 
                 <!-- Zoom Controls -->
-                <div class="zoom-controls-group" role="toolbar" aria-label="Image zoom controls">
+                <div class="zoom-controls-group" role="toolbar" [attr.aria-label]="'color-studio.imageExtractorModule.imageZoomControlsAria' | transloco">
                   <button 
                     type="button" 
                     class="zoom-btn" 
                     (click)="zoomOut()" 
-                    title="Zoom Out (-25%)"
+                    [attr.title]="'color-studio.imageExtractorModule.zoomOut25Title' | transloco"
                     [disabled]="zoomLevel() <= 0.25"
                   >
                     <ts-icon name="zoom-out" [size]="13" />
@@ -293,7 +321,7 @@ export const SAMPLE_IMAGES = [
                     type="button" 
                     class="zoom-btn" 
                     (click)="zoomIn()" 
-                    title="Zoom In (+25%)"
+                    [attr.title]="'color-studio.imageExtractorModule.zoomIn25Title' | transloco"
                     [disabled]="zoomLevel() >= 5"
                   >
                     <ts-icon name="zoom-in" [size]="13" />
@@ -303,7 +331,7 @@ export const SAMPLE_IMAGES = [
                     type="button" 
                     class="zoom-btn" 
                     (click)="fitToScreen()" 
-                    title="Fit to Screen"
+                    [attr.title]="'color-studio.imageExtractorModule.fitToScreenTitle' | transloco"
                   >
                     <ts-icon name="maximize-2" [size]="12" />
                   </button>
@@ -312,7 +340,7 @@ export const SAMPLE_IMAGES = [
                     type="button" 
                     class="zoom-btn" 
                     (click)="resetZoom()" 
-                    title="Reset Zoom (100%)"
+                    [attr.title]="'color-studio.imageExtractorModule.resetZoom100Title' | transloco"
                   >
                     <ts-icon name="rotate-ccw" [size]="12" />
                   </button>
@@ -377,14 +405,14 @@ export const SAMPLE_IMAGES = [
                 @if (isLoading()) {
                   <div class="canvas-loading-overlay">
                     <div class="spinner"></div>
-                    <span>Analyzing image colors...</span>
+                    <span>{{ 'color-studio.imageExtractorModule.analyzingImageColors' | transloco }}</span>
                   </div>
                 }
               </div>
 
               <div class="canvas-hint">
                 <ts-icon name="info" [size]="13" />
-                <span>Click any pixel to sample. Mouse wheel zooms. Drag to pan when zoomed.</span>
+                <span>{{ 'color-studio.imageExtractorModule.clickAnyPixelToSampleMouse' | transloco }}</span>
               </div>
             </div>
 
@@ -397,14 +425,14 @@ export const SAMPLE_IMAGES = [
             @if (selectedPixel(); as pixel) {
               <div class="sampled-pixel-card animate-fade-in">
                 <div class="pixel-card-header">
-                  <span class="pixel-card-title">Sampled Pixel Color</span>
+                  <span class="pixel-card-title">{{ 'color-studio.imageExtractorModule.sampledPixelColor' | transloco }}</span>
                   <div class="pixel-header-right">
-                    <span class="pixel-coords font-mono">At {{ pixel.x }}, {{ pixel.y }} px</span>
+                    <span class="pixel-coords font-mono">{{ 'color-studio.imageExtractorModule.atPx' | transloco : { v0: (pixel.x), v1: (pixel.y) } }}</span>
                     <button 
                       type="button" 
                       class="icon-tiny-btn dismiss-pixel-btn" 
                       (click)="selectedPixel.set(null)" 
-                      title="Clear sampled pixel"
+                      [attr.title]="'color-studio.imageExtractorModule.clearSampledPixelTitle' | transloco"
                     >
                       <ts-icon name="x" [size]="12" />
                     </button>
@@ -422,7 +450,7 @@ export const SAMPLE_IMAGES = [
                         type="button" 
                         class="icon-tiny-btn" 
                         (click)="state.copyToClipboard(pixel.hex, 'HEX')" 
-                        title="Copy HEX"
+                        [attr.title]="'color-studio.imageExtractorModule.copyHexTitle' | transloco"
                       >
                         <ts-icon name="copy" [size]="12" />
                       </button>
@@ -435,7 +463,7 @@ export const SAMPLE_IMAGES = [
                         type="button" 
                         class="icon-tiny-btn" 
                         (click)="state.copyToClipboard(pixel.rgbString, 'RGB')" 
-                        title="Copy RGB"
+                        [attr.title]="'color-studio.imageExtractorModule.copyRgbTitle' | transloco"
                       >
                         <ts-icon name="copy" [size]="12" />
                       </button>
@@ -449,7 +477,7 @@ export const SAMPLE_IMAGES = [
                       (click)="state.setSelectedColor(pixel.hex)"
                     >
                       <ts-icon name="pipette" [size]="13" />
-                      <span>Select Color</span>
+                      <span>{{ 'color-studio.imageExtractorModule.selectColor' | transloco }}</span>
                     </button>
 
                     <button 
@@ -471,14 +499,14 @@ export const SAMPLE_IMAGES = [
               <!-- Header: Title + Palette Size Selector -->
               <div class="results-header">
                 <div>
-                  <h3 class="results-title">Extracted Palette</h3>
-                  <p class="results-subtitle">{{ colors().length }} dominant colors extracted</p>
+                  <h3 class="results-title">{{ 'color-studio.imageExtractorModule.extractedPalette' | transloco }}</h3>
+                  <p class="results-subtitle">{{ 'color-studio.imageExtractorModule.dominantColorsExtracted' | transloco : { v0: (colors().length) } }}</p>
                 </div>
 
                 <!-- Palette Size Selector with Clear Highlighting -->
                 <div class="palette-size-selector">
-                  <span class="size-label">Size:</span>
-                  <div class="size-pill-group" role="radiogroup" aria-label="Palette size selector">
+                  <span class="size-label">{{ 'color-studio.imageExtractorModule.size' | transloco }}</span>
+                  <div class="size-pill-group" role="radiogroup" [attr.aria-label]="'color-studio.imageExtractorModule.paletteSizeSelectorAria' | transloco">
                     @for (size of availableSizes; track size) {
                       <button 
                         type="button" 
@@ -487,7 +515,7 @@ export const SAMPLE_IMAGES = [
                         [class.active]="selectedSize() === size"
                         [attr.aria-checked]="selectedSize() === size"
                         (click)="changePaletteSize(size)"
-                        [title]="size + ' colors'"
+                        [title]="'color-studio.imageExtractorModule.sizeColorsTitle' | transloco : { v0: size }"
                       >
                         {{ size }}
                       </button>
@@ -506,23 +534,23 @@ export const SAMPLE_IMAGES = [
                     class="palette-tool-btn" 
                     (click)="copyMenuOpen.update(v => !v)"
                     [class.active]="copyMenuOpen()"
-                    title="Copy all extracted colors"
-                    aria-label="Copy palette"
+                    [attr.title]="'color-studio.imageExtractorModule.copyAllExtractedColorsTitle' | transloco"
+                    [attr.aria-label]="'color-studio.imageExtractorModule.copyPaletteAria' | transloco"
                   >
                     <ts-icon name="copy" [size]="13" />
-                    <span>Copy</span>
+                    <span>{{ 'common.actions.copy' | transloco }}</span>
                     <ts-icon name="chevron-down" [size]="11" />
                   </button>
 
                   @if (copyMenuOpen()) {
                     <div class="copy-dropdown animate-scale-in">
                       <button type="button" class="dropdown-item" (click)="copyAllHex(); copyMenuOpen.set(false)">
-                        <span class="dropdown-item-title">HEX Values</span>
+                        <span class="dropdown-item-title">{{ 'color-studio.imageExtractorModule.hexValues' | transloco }}</span>
                         <span class="dropdown-item-desc font-mono">#E11D48, #3B82F6...</span>
                       </button>
                       <button type="button" class="dropdown-item" (click)="copyAllRgb(); copyMenuOpen.set(false)">
-                        <span class="dropdown-item-title">RGB Values</span>
-                        <span class="dropdown-item-desc font-mono">rgb(225, 29, 72)...</span>
+                        <span class="dropdown-item-title">{{ 'color-studio.imageExtractorModule.rgbValues' | transloco }}</span>
+                        <span class="dropdown-item-desc font-mono">{{ 'color-studio.imageExtractorModule.rgb2252972' | transloco }}</span>
                       </button>
                     </div>
                   }
@@ -533,11 +561,11 @@ export const SAMPLE_IMAGES = [
                   type="button" 
                   class="palette-tool-btn" 
                   (click)="reExtract()" 
-                  title="Re-extract colors from image"
+                  [attr.title]="'color-studio.imageExtractorModule.reExtractColorsFromImageTitle' | transloco"
                   [disabled]="isLoading() || !loadedImage"
                 >
                   <ts-icon name="refresh-cw" [size]="12" />
-                  <span>Re-extract</span>
+                  <span>{{ 'color-studio.imageExtractorModule.reExtract' | transloco }}</span>
                 </button>
 
                 <div class="tool-spacer"></div>
@@ -548,7 +576,7 @@ export const SAMPLE_IMAGES = [
                     type="text" 
                     class="save-palette-input" 
                     [(ngModel)]="newPaletteName" 
-                    placeholder="Palette Name..." 
+                    [placeholder]="'color-studio.imageExtractorModule.paletteNamePlaceholder' | transloco" 
                     maxlength="30"
                     (keydown.enter)="saveCurrentPalette()"
                   />
@@ -557,10 +585,10 @@ export const SAMPLE_IMAGES = [
                     class="save-palette-btn" 
                     (click)="saveCurrentPalette()"
                     [disabled]="colors().length === 0"
-                    title="Save current extracted palette"
+                    [attr.title]="'color-studio.imageExtractorModule.saveCurrentExtractedPaletteTitle' | transloco"
                   >
                     <ts-icon name="plus" [size]="13" />
-                    <span>Save</span>
+                    <span>{{ 'common.actions.save' | transloco }}</span>
                   </button>
                 </div>
 
@@ -570,7 +598,7 @@ export const SAMPLE_IMAGES = [
               <div class="palette-cards-grid">
                 @if (colors().length === 0) {
                   <div class="empty-notice">
-                    <span>No colors extracted. Upload an image to analyze its palette.</span>
+                    <span>{{ 'color-studio.imageExtractorModule.noColorsExtractedUploadAnImage' | transloco }}</span>
                   </div>
                 } @else {
                   @for (c of colors(); track c.hex; let idx = $index) {
@@ -580,12 +608,12 @@ export const SAMPLE_IMAGES = [
                       (click)="state.setSelectedColor(c.hex)"
                       role="button"
                       tabindex="0"
-                      [title]="'Click to set as active color: ' + c.hex"
+                      [title]="'color-studio.imageExtractorModule.setActiveColorTitle' | transloco : { v0: c.hex }"
                     >
                       <!-- Swatch Area with Active Badge & Bookmark Save Button -->
                       <div class="card-swatch-box" [style.background-color]="c.hex">
                         @if (c.hex.toUpperCase() === state.activeColor().toUpperCase()) {
-                          <span class="active-badge">Active</span>
+                          <span class="active-badge">{{ 'color-studio.imageExtractorModule.active' | transloco }}</span>
                         }
 
                         <button 
@@ -593,8 +621,8 @@ export const SAMPLE_IMAGES = [
                           class="card-bookmark-btn" 
                           [class.saved]="state.isColorSaved(c.hex)"
                           (click)="toggleSaveColor(c, $event)"
-                          [title]="state.isColorSaved(c.hex) ? 'Remove bookmark' : 'Save to bookmarks'"
-                          aria-label="Bookmark color"
+                          [title]="(state.isColorSaved(c.hex) ? 'color-studio.imageExtractorModule.removeBookmarkTitle' : 'color-studio.imageExtractorModule.saveBookmarkTitle') | transloco"
+                          [attr.aria-label]="'color-studio.imageExtractorModule.bookmarkColorAria' | transloco"
                         >
                           <ts-icon name="bookmark" [size]="12" />
                         </button>
@@ -613,13 +641,13 @@ export const SAMPLE_IMAGES = [
                         </div>
 
                         <div class="card-rgb-line">
-                          <span class="card-rgb font-mono">rgb({{ c.rgb.r }}, {{ c.rgb.g }}, {{ c.rgb.b }})</span>
+                          <span class="card-rgb font-mono">{{ 'color-studio.imageExtractorModule.rgb' | transloco : { v0: (c.rgb.r), v1: (c.rgb.g), v2: (c.rgb.b) } }}</span>
                           <button 
                             type="button" 
                             class="card-copy-btn" 
                             (click)="copySingleColor(c, $event)"
-                            title="Copy HEX"
-                            aria-label="Copy HEX"
+                            [attr.title]="'color-studio.imageExtractorModule.copyHexTitle' | transloco"
+                            [attr.aria-label]="'color-studio.imageExtractorModule.copyHexTitle' | transloco"
                           >
                             <ts-icon name="copy" [size]="11" />
                           </button>
@@ -633,14 +661,14 @@ export const SAMPLE_IMAGES = [
 
               <!-- Export Actions Toolbar -->
               <div class="export-actions-bar">
-                <span class="export-bar-title">Export:</span>
+                <span class="export-bar-title">{{ 'color-studio.imageExtractorModule.export' | transloco }}</span>
                 <button type="button" class="export-btn" (click)="exportAsJson()" [disabled]="colors().length === 0">
                   <ts-icon name="file-code" [size]="12" />
                   <span>JSON</span>
                 </button>
                 <button type="button" class="export-btn" (click)="exportAsCss()" [disabled]="colors().length === 0">
                   <ts-icon name="file-text" [size]="12" />
-                  <span>CSS</span>
+                  <span>{{ 'color-studio.imageExtractorModule.css' | transloco }}</span>
                 </button>
                 <button type="button" class="export-btn" (click)="downloadAsPng()" [disabled]="colors().length === 0">
                   <ts-icon name="image" [size]="12" />
@@ -648,7 +676,7 @@ export const SAMPLE_IMAGES = [
                 </button>
                 <button type="button" class="export-btn" (click)="sendAllToSharedPalette()" [disabled]="colors().length === 0">
                   <ts-icon name="layers" [size]="12" />
-                  <span>To Working Palette</span>
+                  <span>{{ 'color-studio.imageExtractorModule.toWorkingPalette' | transloco }}</span>
                 </button>
               </div>
 
@@ -2226,6 +2254,8 @@ export const SAMPLE_IMAGES = [
   `]
 })
 export class ImageExtractorModuleComponent implements AfterViewInit, OnDestroy {
+  public readonly cloudDropbox = inject(CloudDropboxService, { optional: true });
+  public readonly cloudGoogleDrive = inject(CloudGoogleDriveService, { optional: true });
   private _canvasRef: ElementRef<HTMLCanvasElement> | null = null;
 
   @ViewChild('imageCanvas')
@@ -2436,6 +2466,12 @@ export class ImageExtractorModuleComponent implements AfterViewInit, OnDestroy {
     }
   }
 
+  public onCloudFilesImported(files: File[]): void {
+    if (files.length > 0) {
+      this.processFile(files[0]);
+    }
+  }
+
   public processFile(file: File): void {
     this.setErrorMessage(null);
 
@@ -2547,7 +2583,7 @@ export class ImageExtractorModuleComponent implements AfterViewInit, OnDestroy {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
       }
     }
-    this.state.showToast('Image cleared');
+    this.state.showToast(tKey('color-studio.imageExtractorModule.imageCleared'));
     this.cdr?.detectChanges();
   }
 
@@ -2615,7 +2651,7 @@ export class ImageExtractorModuleComponent implements AfterViewInit, OnDestroy {
   public reExtract(): void {
     if (this.loadedImage && this.canvasRef) {
       this.extractColors(this.selectedSize());
-      this.state.showToast('Re-extracted dominant colors');
+      this.state.showToast(tKey('color-studio.imageExtractorModule.reExtractedDominantColors'));
       this.cdr?.detectChanges();
     }
   }
@@ -2857,7 +2893,7 @@ export class ImageExtractorModuleComponent implements AfterViewInit, OnDestroy {
       }))
     };
     this.downloadFile(JSON.stringify(data, null, 2), 'palette.json', 'application/json');
-    this.state.showToast('Exported palette as JSON');
+    this.state.showToast(tKey('color-studio.imageExtractorModule.exportedPaletteAsJson'));
   }
 
   public exportAsCss(): void {
@@ -2871,7 +2907,7 @@ export class ImageExtractorModuleComponent implements AfterViewInit, OnDestroy {
     lines.push('}');
     const cssContent = lines.join('\n');
     this.downloadFile(cssContent, 'palette.css', 'text/css');
-    this.state.showToast('Exported palette as CSS');
+    this.state.showToast(tKey('color-studio.imageExtractorModule.exportedPaletteAsCss'));
   }
 
   public downloadAsPng(): void {
@@ -2924,7 +2960,7 @@ export class ImageExtractorModuleComponent implements AfterViewInit, OnDestroy {
       a.download = 'extracted-palette.png';
       a.click();
       URL.revokeObjectURL(url);
-      this.state.showToast('Downloaded palette as PNG');
+      this.state.showToast(tKey('color-studio.imageExtractorModule.downloadedPaletteAsPng'));
     });
   }
 
@@ -2963,14 +2999,14 @@ export class ImageExtractorModuleComponent implements AfterViewInit, OnDestroy {
 
     this.state.paletteItems.set(items);
     this.state.setActiveModule('palette');
-    this.state.showToast('Transferred colors to Palette Generator');
+    this.state.showToast(tKey('color-studio.imageExtractorModule.transferredColorsToPaletteGenerator'));
   }
 
   public sendAllToSharedPalette(): void {
     const extracted = this.colors().map(c => c.hex);
     if (extracted.length === 0) return;
     this.state.setSharedPalette(extracted.slice(0, 10));
-    this.state.showToast('Transferred colors to Shared Working Palette');
+    this.state.showToast(tKey('color-studio.imageExtractorModule.transferredColorsToSharedWorkingPalette'));
   }
 
   public applyAsGradient(): void {
@@ -2989,7 +3025,7 @@ export class ImageExtractorModuleComponent implements AfterViewInit, OnDestroy {
       stops
     });
     this.state.setActiveModule('gradient');
-    this.state.showToast('Transferred colors to Gradient Builder');
+    this.state.showToast(tKey('color-studio.imageExtractorModule.transferredColorsToGradientBuilder'));
   }
 
   public formatBytes(bytes: number): string {

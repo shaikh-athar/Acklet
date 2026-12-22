@@ -1,9 +1,11 @@
 // apps/tool-image-compressor/src/components/feedback-modal/feedback-modal.component.ts
-import { Component, ChangeDetectionStrategy, signal, output, HostListener } from '@angular/core';
+import { Component, ChangeDetectionStrategy, signal, computed, output, HostListener, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { TsIconComponent } from '@acklet/tool-shell';
+import { ToolI18nService, TsIconComponent } from '@acklet/tool-shell';
+import { tc } from '../../services/compressor-i18n.util';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 export interface FeedbackSubmission {
   rating: 'positive' | 'negative';
   category: 'feature' | 'bug' | 'quality' | 'general';
@@ -13,7 +15,7 @@ export interface FeedbackSubmission {
 @Component({
   selector: 'app-feedback-modal',
   standalone: true,
-  imports: [CommonModule, FormsModule, TsIconComponent],
+  imports: [CommonModule, FormsModule, TsIconComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div
@@ -21,7 +23,7 @@ export interface FeedbackSubmission {
       (click)="cancelled.emit()"
       role="dialog"
       aria-modal="true"
-      aria-label="Image Compressor Feedback"
+      [attr.aria-label]="t('image-compressor.feedbackModal.ariaLabel')"
     >
       <div class="modal-dialog animate-scale-up" (click)="$event.stopPropagation()">
         <!-- Header -->
@@ -30,15 +32,15 @@ export interface FeedbackSubmission {
             <ts-icon name="message-square" [size]="18" />
           </div>
           <div class="header-text-group">
-            <h3 class="modal-title">Share Feedback</h3>
-            <span class="modal-subtitle">Help us improve the Acklet Image Compressor</span>
+            <h3 class="modal-title">{{ t('image-compressor.feedbackModal.title') }}</h3>
+            <span class="modal-subtitle">{{ t('image-compressor.feedbackModal.subtitle') }}</span>
           </div>
           <button
             type="button"
             class="close-btn"
             (click)="cancelled.emit()"
-            title="Close"
-            aria-label="Close dialog"
+            [title]="t('common.actions.close')"
+            [attr.aria-label]="t('image-compressor.customizeModal.closeAria')"
           >
             <ts-icon name="x" [size]="16" />
           </button>
@@ -48,7 +50,7 @@ export interface FeedbackSubmission {
         <div class="modal-body">
           <!-- Experience Rating -->
           <div class="form-group">
-            <label class="form-label">How was your compression experience?</label>
+            <label class="form-label">{{ t('image-compressor.feedbackModal.ratingQuestion') }}</label>
             <div class="rating-buttons-row">
               <button
                 type="button"
@@ -57,7 +59,7 @@ export interface FeedbackSubmission {
                 (click)="selectedRating.set('positive')"
               >
                 <ts-icon name="thumbs-up" [size]="16" />
-                <span>Great</span>
+                <span>{{ t('image-compressor.feedbackModal.great') }}</span>
               </button>
               <button
                 type="button"
@@ -66,16 +68,16 @@ export interface FeedbackSubmission {
                 (click)="selectedRating.set('negative')"
               >
                 <ts-icon name="thumbs-down" [size]="16" />
-                <span>Needs Work</span>
+                <span>{{ t('image-compressor.feedbackModal.needsWork') }}</span>
               </button>
             </div>
           </div>
 
           <!-- Category Selector -->
           <div class="form-group">
-            <label class="form-label">What is this about?</label>
+            <label class="form-label">{{ t('image-compressor.feedbackModal.categoryQuestion') }}</label>
             <div class="category-pills-row">
-              @for (cat of categories; track cat.id) {
+              @for (cat of categories(); track cat.id) {
                 <button
                   type="button"
                   class="cat-pill-btn"
@@ -90,12 +92,12 @@ export interface FeedbackSubmission {
 
           <!-- Message Textarea -->
           <div class="form-group">
-            <label class="form-label" for="feedback-message">Details or Suggestions</label>
+            <label class="form-label" for="feedback-message">{{ t('image-compressor.feedbackModal.detailsLabel') }}</label>
             <textarea
               id="feedback-message"
               class="feedback-textarea"
               rows="3"
-              placeholder="Tell us about image formats you need, issues with visual quality, or feature ideas..."
+              [placeholder]="t('image-compressor.feedbackModal.placeholder')"
               [(ngModel)]="commentText"
               maxlength="1000"
             ></textarea>
@@ -110,7 +112,7 @@ export interface FeedbackSubmission {
             class="btn-cancel"
             (click)="cancelled.emit()"
           >
-            Cancel
+            {{ t('common.actions.cancel') }}
           </button>
           <button
             type="button"
@@ -119,7 +121,7 @@ export interface FeedbackSubmission {
             (click)="submit()"
           >
             <ts-icon name="send" [size]="14" />
-            <span>Send Feedback</span>
+            <span>{{ t('image-compressor.feedbackModal.sendBtn') }}</span>
           </button>
         </div>
       </div>
@@ -460,6 +462,8 @@ export interface FeedbackSubmission {
   `]
 })
 export class FeedbackModalComponent {
+  private readonly i18n = inject(ToolI18nService, { optional: true });
+
   readonly submitted = output<FeedbackSubmission>();
   readonly cancelled = output<void>();
 
@@ -467,12 +471,19 @@ export class FeedbackModalComponent {
   readonly selectedCategory = signal<'feature' | 'bug' | 'quality' | 'general'>('feature');
   commentText = '';
 
-  readonly categories = [
-    { id: 'feature' as const, label: 'Feature Request' },
-    { id: 'bug' as const, label: 'Bug Report' },
-    { id: 'quality' as const, label: 'Quality Feedback' },
-    { id: 'general' as const, label: 'General' }
-  ];
+  t(key: string): string {
+    return tc(this.i18n, key);
+  }
+
+  readonly categories = computed(() => {
+    this.i18n?.locale();
+    return [
+      { id: 'feature' as const, label: this.t('image-compressor.feedbackModal.cats.feature') },
+      { id: 'bug' as const, label: this.t('image-compressor.feedbackModal.cats.bug') },
+      { id: 'quality' as const, label: this.t('image-compressor.feedbackModal.cats.quality') },
+      { id: 'general' as const, label: this.t('image-compressor.feedbackModal.cats.general') }
+    ];
+  });
 
   canSubmit(): boolean {
     return this.selectedRating() !== null && this.commentText.trim().length > 0;

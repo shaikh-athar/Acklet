@@ -2,7 +2,15 @@
 import { Component, ChangeDetectionStrategy, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
-import { HlmButton, TsErrorBannerComponent, TsIconComponent } from '@acklet/tool-shell';
+import {
+  CloudDropboxService,
+  CloudGoogleDriveService,
+  FeedbackContextService,
+  HlmButton,
+  TsDropboxButtonComponent,
+  TsErrorBannerComponent,
+  TsIconComponent,
+} from '@acklet/tool-shell';
 import {
   BG_REMOVER_LIMITS,
   BgType,
@@ -11,10 +19,12 @@ import {
 } from '../models/bg-remover.models';
 import { BgRemoverStateService } from '../services/bg-remover-state.service';
 
+import { TranslocoPipe } from '@jsverse/transloco';
+import { tKey } from '@acklet/shared';
 @Component({
   selector: 'app-bg-remover-output',
   standalone: true,
-  imports: [CommonModule, HlmButton, TsIconComponent, TsErrorBannerComponent],
+  imports: [CommonModule, HlmButton, TsIconComponent, TsErrorBannerComponent, TsDropboxButtonComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (state.localSession(); as sess) {
@@ -22,7 +32,7 @@ import { BgRemoverStateService } from '../services/bg-remover-state.service';
         @if (state.errorMessage(); as err) {
           <ts-error-banner
             variant="error"
-            title="Could not update backdrop"
+            [title]="'background-remover.bgRemoverOutput.couldNotUpdateBackdropTitle' | transloco"
             [message]="err"
             (dismiss)="state.errorMessage.set(null)"
           />
@@ -30,22 +40,24 @@ import { BgRemoverStateService } from '../services/bg-remover-state.service';
 
         <div class="bg-output-grid">
           <!-- Left: Comparison Stage -->
-          <section class="bg-panel bg-compare-panel" aria-label="Before and after comparison">
+          <section class="bg-panel bg-compare-panel" [attr.aria-label]="'background-remover.bgRemoverOutput.beforeAndAfterComparisonAria' | transloco">
             <header class="bg-stage-header">
               <div class="bg-header-left">
                 <button type="button" hlmBtn variant="outline" size="sm" class="bg-btn-ghost" (click)="backToInput()">
                   <ts-icon name="arrow-left" [size]="15" />
-                  <span>Adjust</span>
+                  <span>{{ 'background-remover.bgRemoverOutput.adjust' | transloco }}</span>
                 </button>
                 <div class="bg-title-col">
-                  <h2 class="bg-title">Cutout Ready</h2>
+                  <h1 class="bg-title" tabindex="-1">
+                    <span class="sr-only">{{ 'background-remover.bgRemoverOutput.backgroundRemoverOutput' | transloco }} </span>{{ 'background-remover.bgRemoverOutput.cutoutReady' | transloco }}
+                  </h1>
                 </div>
               </div>
 
               <div class="bg-header-actions">
                 <button type="button" hlmBtn variant="outline" size="sm" class="bg-btn-ghost" (click)="startOver()">
                   <ts-icon name="rotate-ccw" [size]="14" />
-                  <span>Start Over</span>
+                  <span>{{ 'background-remover.bgRemoverOutput.startOver' | transloco }}</span>
                 </button>
 
                 @if (selectedItem()?.resultUrl; as resUrl) {
@@ -53,17 +65,40 @@ import { BgRemoverStateService } from '../services/bg-remover-state.service';
                     [href]="resUrl"
                     [download]="downloadFilename(selectedItem()!.originalFilename)"
                     class="bg-download-btn"
+                    (click)="onDownloadClick()"
                   >
                     <ts-icon name="download" [size]="15" />
-                    <span>Download PNG</span>
+                    <span>{{ 'background-remover.bgRemoverOutput.downloadPng' | transloco }}</span>
                   </a>
                 }
 
                 @if (sess.zipUrl) {
-                  <a [href]="sess.zipUrl" download="background-removed-batch.zip" class="bg-download-btn is-zip">
+                  <a
+                    [href]="sess.zipUrl"
+                    download="background-removed-batch.zip"
+                    class="bg-download-btn is-zip"
+                    (click)="onDownloadClick()"
+                  >
                     <ts-icon name="download" [size]="15" />
-                    <span>All (ZIP)</span>
+                    <span>{{ 'background-remover.bgRemoverOutput.allZip' | transloco }}</span>
                   </a>
+                }
+
+                @if (selectedItem()?.resultUrl && cloudGoogleDrive?.isPickerConfigured()) {
+                  <ts-cloud-button
+                    provider="google"
+                    mode="export"
+                    label="Drive"
+                    (exportRequested)="saveToCloud('google')"
+                  />
+                }
+                @if (selectedItem()?.resultUrl && cloudDropbox?.isConfigured()) {
+                  <ts-dropbox-button
+                    provider="dropbox"
+                    mode="export"
+                    label="Dropbox"
+                    (exportRequested)="saveToCloud('dropbox')"
+                  />
                 }
               </div>
             </header>
@@ -71,7 +106,7 @@ import { BgRemoverStateService } from '../services/bg-remover-state.service';
             @if (selectedItem(); as item) {
               @if (item.status === 'COMPLETED' && item.resultUrl && item.originalUrl) {
                 <div class="bg-compare-toolbar">
-                  <span class="bg-compare-label">Drag slider to compare Original vs Cutout</span>
+                  <span class="bg-compare-label">{{ 'background-remover.bgRemoverOutput.dragSliderToCompareOriginalVs' | transloco }}</span>
                   <span class="bg-value-chip font-mono">{{ sliderPct() }}%</span>
                 </div>
 
@@ -87,14 +122,14 @@ import { BgRemoverStateService } from '../services/bg-remover-state.service';
                     >
                       <img
                         [src]="item.resultUrl"
-                        alt="Background removed output"
+                        [attr.alt]="'background-remover.bgRemoverOutput.backgroundRemovedOutput' | transloco"
                         class="bg-compare-img"
                         draggable="false"
                       />
                       <div class="bg-before-clip" [style.clip-path]="'inset(0 ' + (100 - sliderPct()) + '% 0 0)'">
                         <img
                           [src]="item.originalUrl"
-                          alt="Original input image"
+                          [attr.alt]="'background-remover.bgRemoverOutput.originalInputImage' | transloco"
                           class="bg-compare-img"
                           draggable="false"
                         />
@@ -104,8 +139,8 @@ import { BgRemoverStateService } from '../services/bg-remover-state.service';
                           <ts-icon name="arrow-left-right" [size]="14" />
                         </div>
                       </div>
-                      <span class="bg-corner-tag is-left">Original</span>
-                      <span class="bg-corner-tag is-right">Cutout</span>
+                      <span class="bg-corner-tag is-left">{{ 'common.formats.original' | transloco }}</span>
+                      <span class="bg-corner-tag is-right">{{ 'background-remover.bgRemoverOutput.cutout' | transloco }}</span>
                     </div>
                   </div>
                 </div>
@@ -117,7 +152,7 @@ import { BgRemoverStateService } from '../services/bg-remover-state.service';
             }
 
             @if (sess.items.length > 1) {
-              <div class="bg-batch-strip" aria-label="Batch results">
+              <div class="bg-batch-strip" [attr.aria-label]="'background-remover.bgRemoverOutput.batchResultsAria' | transloco">
                 @for (it of sess.items; track it.fileId; let i = $index) {
                   <button
                     type="button"
@@ -125,7 +160,7 @@ import { BgRemoverStateService } from '../services/bg-remover-state.service';
                     [class.is-active]="state.selectedResultIndex() === i"
                     (click)="state.selectedResultIndex.set(i)"
                   >
-                    <span>{{ it.originalFilename }}</span>
+                    <span translate="no">{{ it.originalFilename }}</span>
                   </button>
                 }
               </div>
@@ -133,10 +168,10 @@ import { BgRemoverStateService } from '../services/bg-remover-state.service';
           </section>
 
           <!-- Right: Live Background Replacement Panel (Exact equal fixed height) -->
-          <aside class="bg-panel bg-backdrop-panel" aria-label="Replace background">
+          <aside class="bg-panel bg-backdrop-panel" [attr.aria-label]="'background-remover.bgRemoverOutput.replaceBackgroundAria' | transloco">
             <div class="bg-backdrop-body">
               <div>
-                <h3 class="bg-panel-title">Replace Background</h3>
+                <h3 class="bg-panel-title">{{ 'background-remover.bgRemoverOutput.replaceBackground' | transloco }}</h3>
               </div>
 
               <div class="bg-type-pills">
@@ -147,7 +182,7 @@ import { BgRemoverStateService } from '../services/bg-remover-state.service';
                   [disabled]="state.isRecomposing()"
                   (click)="applyBg('transparent', '')"
                 >
-                  Transparent
+                  {{ 'background-remover.bgRemoverOutput.transparent' | transloco }}
                 </button>
                 <button
                   type="button"
@@ -156,7 +191,7 @@ import { BgRemoverStateService } from '../services/bg-remover-state.service';
                   [disabled]="state.isRecomposing()"
                   (click)="applyBg('color', state.bgValue().startsWith('#') ? state.bgValue() : '#FFFFFF')"
                 >
-                  Solid Color
+                  {{ 'background-remover.bgRemoverOutput.solidColor' | transloco }}
                 </button>
                 <button
                   type="button"
@@ -165,7 +200,7 @@ import { BgRemoverStateService } from '../services/bg-remover-state.service';
                   [disabled]="state.isRecomposing()"
                   (click)="applyBg('gradient', gradientPresets[0].value)"
                 >
-                  Gradient
+                  {{ 'background-remover.bgRemoverOutput.gradient' | transloco }}
                 </button>
                 <button
                   type="button"
@@ -174,7 +209,7 @@ import { BgRemoverStateService } from '../services/bg-remover-state.service';
                   [disabled]="state.isRecomposing()"
                   (click)="bgFileInput.click()"
                 >
-                  Custom Image
+                  {{ 'background-remover.bgRemoverOutput.customImage' | transloco }}
                 </button>
               </div>
 
@@ -187,7 +222,7 @@ import { BgRemoverStateService } from '../services/bg-remover-state.service';
               />
 
               <div class="bg-sub-block">
-                <span class="bg-sub-label">Solid Colors</span>
+                <span class="bg-sub-label">{{ 'background-remover.bgRemoverOutput.solidColors' | transloco }}</span>
                 <div class="bg-swatches">
                   @for (c of colorPresets; track c) {
                     <button
@@ -200,7 +235,7 @@ import { BgRemoverStateService } from '../services/bg-remover-state.service';
                       [attr.aria-label]="'Solid color ' + c"
                     ></button>
                   }
-                  <label class="bg-color-picker-btn" title="Pick custom solid color">
+                  <label class="bg-color-picker-btn" [attr.title]="'background-remover.bgRemoverInput.pickCustomSolidColorTitle' | transloco">
                     <span class="bg-color-wheel" aria-hidden="true"></span>
                     <ts-icon name="pipette" [size]="13" />
                     <span class="bg-color-picker-label font-mono">{{ activeColorHex(sess.bgValue) }}</span>
@@ -209,14 +244,14 @@ import { BgRemoverStateService } from '../services/bg-remover-state.service';
                       class="bg-color-picker-native"
                       [value]="activeColorHex(sess.bgValue)"
                       (input)="applyBg('color', $any($event.target).value.toUpperCase())"
-                      aria-label="Pick custom solid color"
+                      [attr.aria-label]="'background-remover.bgRemoverInput.pickCustomSolidColorTitle' | transloco"
                     />
                   </label>
                 </div>
               </div>
 
               <div class="bg-sub-block">
-                <span class="bg-sub-label">Studio Gradients</span>
+                <span class="bg-sub-label">{{ 'background-remover.bgRemoverOutput.studioGradients' | transloco }}</span>
                 <div class="bg-swatches">
                   @for (g of gradientPresets; track g.id) {
                     <button
@@ -238,9 +273,10 @@ import { BgRemoverStateService } from '../services/bg-remover-state.service';
                 [href]="resUrl"
                 [download]="downloadFilename(selectedItem()!.originalFilename)"
                 class="bg-primary-cta"
+                (click)="onDownloadClick()"
               >
                 <ts-icon name="download" [size]="16" />
-                <span>Download PNG</span>
+                <span>{{ 'background-remover.bgRemoverOutput.downloadPng' | transloco }}</span>
               </a>
             }
           </aside>
@@ -324,6 +360,18 @@ import { BgRemoverStateService } from '../services/bg-remover-state.service';
       align-items: center;
       gap: 8px;
       flex-wrap: wrap;
+      outline: none;
+    }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
     }
     .bg-meta-badge {
       font-size: 11.5px;
@@ -613,6 +661,9 @@ import { BgRemoverStateService } from '../services/bg-remover-state.service';
 })
 export class BgRemoverOutputComponent implements OnInit {
   private readonly router = inject(Router);
+  private readonly feedbackCtx = inject(FeedbackContextService, { optional: true });
+  readonly cloudGoogleDrive = inject(CloudGoogleDriveService, { optional: true });
+  readonly cloudDropbox = inject(CloudDropboxService, { optional: true });
   readonly state = inject(BgRemoverStateService);
   readonly limits = BG_REMOVER_LIMITS;
   readonly colorPresets = SOLID_COLOR_PRESETS;
@@ -635,6 +686,28 @@ export class BgRemoverOutputComponent implements OnInit {
   downloadFilename(original: string): string {
     const base = original.replace(/\.[^.]+$/, '');
     return `${base}-no-bg.png`;
+  }
+
+  onDownloadClick(): void {
+    this.feedbackCtx?.triggerSuccessEvent('background_download_success');
+  }
+
+  async saveToCloud(provider: 'google' | 'dropbox'): Promise<void> {
+    const item = this.selectedItem();
+    if (!item?.resultUrl) return;
+    try {
+      const resp = await fetch(item.resultUrl);
+      if (!resp.ok) return;
+      const blob = await resp.blob();
+      const fileName = this.downloadFilename(item.originalFilename);
+      if (provider === 'google' && this.cloudGoogleDrive) {
+        await this.cloudGoogleDrive.openExportModal({ title: 'Save cutout to Google Drive', files: [{ blob, fileName }] });
+      } else if (provider === 'dropbox' && this.cloudDropbox) {
+        await this.cloudDropbox.openExportModal({ title: 'Save cutout to Dropbox', files: [{ blob, fileName }] });
+      }
+    } catch {
+      this.state.errorMessage.set(tKey('background-remover.bgRemoverOutput.couldNotPrepareImageForCloud'));
+    }
   }
 
   activeColorHex(val: string): string {

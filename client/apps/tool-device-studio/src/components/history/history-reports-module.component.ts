@@ -10,7 +10,8 @@ import {
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
-import { TsIconComponent } from '@acklet/tool-shell';
+import { ToolI18nService, TsIconComponent } from '@acklet/tool-shell';
+import { ToolMappedIconComponent } from '@acklet/icons';
 import { DiagnosticHistoryService } from '../../services/diagnostic-history.service';
 import { DiagnosticReportService } from '../../services/diagnostic-report.service';
 import { DeviceStudioStateService, resetDeviceStudioScroll } from '../../services/device-studio-state.service';
@@ -23,12 +24,22 @@ import {
   ReportTemplateType
 } from '../../models/device.models';
 
+import { TranslocoPipe } from '@jsverse/transloco';
+import { tKey } from '@acklet/shared';
+import {
+  translateDeviceEnum,
+  translateHistoryTimestamp,
+  translateHistoryMetricText,
+  translateComparisonMetricLabel,
+  translateModuleTypeName,
+  translateComparisonSummaryText,
+} from '../../utils/device-i18n';
 type DashboardTab = 'history' | 'compare' | 'reports';
 
 @Component({
   selector: 'app-history-reports-module',
   standalone: true,
-  imports: [CommonModule, FormsModule, TsIconComponent, AckletDropdownComponent],
+  imports: [CommonModule, FormsModule, TsIconComponent, ToolMappedIconComponent, AckletDropdownComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="history-module-root">
@@ -39,12 +50,16 @@ type DashboardTab = 'history' | 'compare' | 'reports';
       <header class="history-page-header">
         <!-- Row 1: History Icon, Title, Subtitle (No duplicate count badge) -->
         <div class="hdr-title-row">
-          <div class="hdr-icon-badge">
-            <ts-icon name="history" [size]="20" />
+          <div
+            class="hdr-icon-badge"
+            (pointerenter)="badgeHovered.set(true)"
+            (pointerleave)="badgeHovered.set(false)"
+          >
+            <app-tool-mapped-icon toolId="device-studio/history" [size]="20" [active]="badgeHovered()" />
           </div>
           <div class="hdr-title-meta">
-            <h1 class="hdr-title">History & Reports</h1>
-            <p class="hdr-desc">Review past test results, compare performance, and export diagnostic reports.</p>
+            <h1 class="hdr-title">{{ 'device-studio.historyReportsModule.historyReports' | transloco }}</h1>
+            <p class="hdr-desc">{{ 'device-studio.historyReportsModule.reviewPastTestResultsComparePerformance' | transloco }}</p>
           </div>
         </div>
 
@@ -54,11 +69,11 @@ type DashboardTab = 'history' | 'compare' | 'reports';
             type="button"
             class="btn-back-tools"
             (click)="goBackToStudio()"
-            title="All Tools"
-            aria-label="All Tools"
+            [attr.title]="'device-studio.historyReportsModule.allToolsTitle' | transloco"
+            [attr.aria-label]="'device-studio.historyReportsModule.allToolsTitle' | transloco"
           >
             <ts-icon name="arrow-left" [size]="15" />
-            <span>All Tools</span>
+            <span>{{ 'device-studio.historyReportsModule.allToolsTitle' | transloco }}</span>
           </button>
 
           @if (historyService.stats().totalCount > 0) {
@@ -66,10 +81,10 @@ type DashboardTab = 'history' | 'compare' | 'reports';
               type="button"
               class="btn-hdr-clear"
               (click)="showClearConfirm.set(true)"
-              title="Clear all recorded test history"
+              [attr.title]="'device-studio.historyReportsModule.clearAllRecordedTestHistoryTitle' | transloco"
             >
               <ts-icon name="trash" [size]="14" />
-              <span>Clear All</span>
+              <span>{{ 'device-studio.historyReportsModule.clearAll' | transloco }}</span>
             </button>
           }
         </div>
@@ -82,14 +97,14 @@ type DashboardTab = 'history' | 'compare' | 'reports';
             [attr.aria-checked]="historyService.isHistoryEnabled()"
             class="logging-toggle-btn"
             (click)="historyService.setHistoryEnabled(!historyService.isHistoryEnabled())"
-            [title]="historyService.isHistoryEnabled() ? 'Disable local history recording' : 'Enable local history recording'"
+            [title]="(historyService.isHistoryEnabled() ? 'device-studio.historyReportsModule.disableLocalHistory' : 'device-studio.historyReportsModule.enableLocalHistory') | transloco"
           >
             <span class="switch-track" [class.on]="historyService.isHistoryEnabled()">
               <span class="switch-thumb"></span>
             </span>
-            <span class="switch-text">Logging: <strong>{{ historyService.isHistoryEnabled() ? 'On' : 'Off' }}</strong></span>
+            <span class="switch-text">{{ 'device-studio.historyReportsModule.logging' | transloco }} <strong>{{ (historyService.isHistoryEnabled() ? 'datalens.dataLensEditor.matchOn' : 'datalens.dataLensEditor.matchOff') | transloco }}</strong></span>
           </button>
-          <span class="logging-description">Diagnostic results are stored locally in your browser memory.</span>
+          <span class="logging-description">{{ 'device-studio.historyReportsModule.diagnosticResultsAreStoredLocallyIn' | transloco }}</span>
         </div>
       </header>
 
@@ -98,32 +113,32 @@ type DashboardTab = 'history' | 'compare' | 'reports';
       <!-- ======================================================== -->
       <div class="stats-overview-row">
         <div class="stat-box">
-          <span class="stat-k">Total Tests Recorded</span>
+          <span class="stat-k">{{ 'device-studio.historyReportsModule.totalTestsRecorded' | transloco }}</span>
           <span class="stat-v">{{ historyService.stats().totalCount }}</span>
         </div>
         <div class="stat-box">
-          <span class="stat-k">Passed Diagnostics</span>
+          <span class="stat-k">{{ 'device-studio.historyReportsModule.passedDiagnostics' | transloco }}</span>
           <span class="stat-v pass">{{ historyService.stats().passCount }}</span>
         </div>
         <div class="stat-box">
-          <span class="stat-k">Warnings / Flags</span>
+          <span class="stat-k">{{ 'device-studio.historyReportsModule.warningsFlags' | transloco }}</span>
           <span class="stat-v warn">{{ historyService.stats().warnCount + historyService.stats().failCount }}</span>
         </div>
         <div class="stat-box">
-          <span class="stat-k">Device Health Score</span>
+          <span class="stat-k">{{ 'device-studio.historyReportsModule.deviceHealthScore' | transloco }}</span>
           <span class="stat-v score">{{ state.deviceHealthScore() }} / 100</span>
         </div>
       </div>
 
       <!-- Separate Section Labeled "Reports" with its own spacing -->
-      <section class="reports-section-card" aria-label="Reports">
+      <section class="reports-section-card" [attr.aria-label]="'device-studio.historyReportsModule.reportsAria' | transloco">
         <div class="reports-sec-info">
           <div class="reports-sec-icon">
             <ts-icon name="file-text" [size]="18" />
           </div>
           <div class="reports-sec-meta">
-            <h2 class="reports-sec-title">Diagnostic Reports</h2>
-            <p class="reports-sec-desc">Export verified audit documents, print/save PDF reports, and download JSON.</p>
+            <h2 class="reports-sec-title">{{ 'device-studio.historyReportsModule.diagnosticReports' | transloco }}</h2>
+            <p class="reports-sec-desc">{{ 'device-studio.historyReportsModule.exportVerifiedAuditDocumentsPrintSave' | transloco }}</p>
           </div>
         </div>
 
@@ -131,10 +146,10 @@ type DashboardTab = 'history' | 'compare' | 'reports';
           type="button"
           class="btn-generate-reports"
           (click)="activeTab.set('reports')"
-          title="Open Report Generator"
+          [attr.title]="'device-studio.historyReportsModule.openReportGeneratorTitle' | transloco"
         >
           <ts-icon name="file-text" [size]="15" />
-          <span>Generate Report</span>
+          <span>{{ 'device-studio.historyReportsModule.generateReport' | transloco }}</span>
         </button>
       </section>
 
@@ -151,7 +166,7 @@ type DashboardTab = 'history' | 'compare' | 'reports';
           (click)="activeTab.set('history')"
         >
           <ts-icon name="history" [size]="15" />
-          <span>Test History</span>
+          <span>{{ 'device-studio.historyReportsModule.testHistory' | transloco }}</span>
           <span class="tab-pill">{{ historyService.stats().totalCount }}</span>
         </button>
 
@@ -162,11 +177,11 @@ type DashboardTab = 'history' | 'compare' | 'reports';
           class="nav-tab-btn"
           [class.active]="activeTab() === 'compare'"
           (click)="activeTab.set('compare')"
-          title="Performance Comparison"
+          [attr.title]="'device-studio.historyReportsModule.performanceComparisonTitle' | transloco"
         >
           <ts-icon name="git-compare" [size]="15" />
-          <span class="tab-label-desktop">Performance Comparison</span>
-          <span class="tab-label-mobile">Compare</span>
+          <span class="tab-label-desktop">{{ 'device-studio.historyReportsModule.performanceComparisonTitle' | transloco }}</span>
+          <span class="tab-label-mobile">{{ 'device-studio.historyReportsModule.compare' | transloco }}</span>
         </button>
       </div>
 
@@ -184,18 +199,18 @@ type DashboardTab = 'history' | 'compare' | 'reports';
               <input
                 type="text"
                 class="search-input"
-                placeholder="Search history..."
+                [placeholder]="'device-studio.historyReportsModule.searchHistoryPlaceholder' | transloco"
                 [ngModel]="historyService.searchQuery()"
                 (ngModelChange)="historyService.searchQuery.set($event)"
-                aria-label="Search history"
+                [attr.aria-label]="'device-studio.historyReportsModule.searchHistoryAria' | transloco"
               />
               @if (historyService.searchQuery()) {
                 <button
                   type="button"
                   class="btn-clear-search"
                   (click)="historyService.searchQuery.set('')"
-                  title="Clear search"
-                  aria-label="Clear search"
+                  [attr.title]="'device-studio.historyReportsModule.clearSearchTitle' | transloco"
+                  [attr.aria-label]="'device-studio.historyReportsModule.clearSearchTitle' | transloco"
                 >✕</button>
               }
             </div>
@@ -207,7 +222,7 @@ type DashboardTab = 'history' | 'compare' | 'reports';
                   [options]="moduleFilterOptions"
                   [value]="historyService.selectedModuleFilter()"
                   (valueChange)="onModuleFilterChange($event)"
-                  placeholder="All Modules"
+                  [placeholder]="'device-studio.historyReportsModule.allModulesPlaceholder' | transloco"
                   icon="layers"
                 />
               </div>
@@ -217,7 +232,7 @@ type DashboardTab = 'history' | 'compare' | 'reports';
                   [options]="statusFilterOptions"
                   [value]="historyService.selectedStatusFilter()"
                   (valueChange)="onStatusFilterChange($event)"
-                  placeholder="All Statuses"
+                  [placeholder]="'device-studio.historyReportsModule.allStatusesPlaceholder' | transloco"
                   icon="filter"
                 />
               </div>
@@ -227,7 +242,7 @@ type DashboardTab = 'history' | 'compare' | 'reports';
                   [options]="sortOrderOptions"
                   [value]="historyService.sortOrder()"
                   (valueChange)="onSortOrderChange($event)"
-                  placeholder="Sort Order"
+                  [placeholder]="'device-studio.historyReportsModule.sortOrderPlaceholder' | transloco"
                   icon="calendar"
                 />
               </div>
@@ -248,17 +263,17 @@ type DashboardTab = 'history' | 'compare' | 'reports';
                       </div>
 
                       <div class="card-title-wrap">
-                        <h3 class="card-title" [title]="record.testTitle">{{ record.testTitle }}</h3>
+                        <h3 class="card-title" [title]="resolveTestTitle(record.testTitle)">{{ resolveTestTitle(record.testTitle) }}</h3>
                       </div>
 
                       <span class="status-badge-chip" [attr.data-status]="record.status">
-                        {{ record.status === 'pass' ? 'PASS' : (record.status === 'warn' ? 'WARNING' : 'FAIL') }}
+                        {{ (record.status === 'pass' ? 'device-studio.historyReportsModule.statusChip.pass' : (record.status === 'warn' ? 'device-studio.historyReportsModule.statusChip.warning' : 'device-studio.historyReportsModule.statusChip.fail')) | transloco }}
                       </span>
                     </div>
 
                     <!-- Row 2: Metadata line ("Earlier today · 17:16") -->
                     <div class="card-row-meta">
-                      <span class="meta-time">{{ record.timestampFormatted }}</span>
+                      <span class="meta-time">{{ translateHistoryTimestamp(record.timestampFormatted) }}</span>
                       <span class="meta-dot">·</span>
                       <span class="meta-tested-at">{{ formatTimeOnly(record.testedAt) }}</span>
                     </div>
@@ -267,10 +282,10 @@ type DashboardTab = 'history' | 'compare' | 'reports';
                     @if (record.primaryMetric || record.secondaryMetric) {
                       <div class="card-row-metrics">
                         @if (record.primaryMetric) {
-                          <span class="metric-chip primary">{{ record.primaryMetric }}</span>
+                          <span class="metric-chip primary">{{ translateHistoryMetricText(record.primaryMetric) }}</span>
                         }
                         @if (record.secondaryMetric) {
-                          <span class="metric-chip secondary">{{ record.secondaryMetric }}</span>
+                          <span class="metric-chip secondary">{{ translateHistoryMetricText(record.secondaryMetric) }}</span>
                         }
                       </div>
                     }
@@ -282,27 +297,27 @@ type DashboardTab = 'history' | 'compare' | 'reports';
                       type="button"
                       class="btn-card-action"
                       (click)="selectedDetailRecord.set(record)"
-                      title="View full diagnostic parameters and details"
+                      [attr.title]="'device-studio.historyReportsModule.viewFullDiagnosticParametersAndDetails' | transloco"
                     >
-                      <span>Details</span>
+                      <span>{{ 'device-studio.historyReportsModule.details' | transloco }}</span>
                     </button>
 
                     <button
                       type="button"
                       class="btn-card-action"
                       (click)="openComparisonWith(record)"
-                      title="Compare with another test session"
+                      [attr.title]="'device-studio.historyReportsModule.compareWithAnotherTestSessionTitle' | transloco"
                     >
                       <ts-icon name="git-compare" [size]="14" />
-                      <span>Compare</span>
+                      <span>{{ 'device-studio.historyReportsModule.compare' | transloco }}</span>
                     </button>
 
                     <button
                       type="button"
                       class="btn-card-delete"
                       (click)="recordToDelete.set(record)"
-                      title="Delete this test result"
-                      aria-label="Delete this test result"
+                      [attr.title]="'device-studio.historyReportsModule.deleteThisTestResultTitle' | transloco"
+                      [attr.aria-label]="'device-studio.historyReportsModule.deleteThisTestResultTitle' | transloco"
                     >
                       <ts-icon name="trash" [size]="15" />
                     </button>
@@ -318,13 +333,13 @@ type DashboardTab = 'history' | 'compare' | 'reports';
                 <div class="empty-icon-badge">
                   <ts-icon name="history" [size]="28" />
                 </div>
-                <h3 class="empty-title">No tests recorded yet</h3>
+                <h3 class="empty-title">{{ 'device-studio.historyReportsModule.noTestsRecordedYet' | transloco }}</h3>
                 <p class="empty-desc">
-                  Run any hardware or network test in Device Studio to start building your diagnostic history.
+                  {{ 'device-studio.historyReportsModule.runAnyHardwareOrNetworkTest' | transloco }}
                 </p>
                 <button type="button" class="btn-empty-action" (click)="goBackToStudio()">
                   <ts-icon name="arrow-left" [size]="14" />
-                  <span>Run a test</span>
+                  <span>{{ 'device-studio.historyReportsModule.runATest' | transloco }}</span>
                 </button>
               </div>
             } @else {
@@ -332,13 +347,13 @@ type DashboardTab = 'history' | 'compare' | 'reports';
                 <div class="empty-icon-badge">
                   <ts-icon name="filter" [size]="28" />
                 </div>
-                <h3 class="empty-title">No tests match these filters</h3>
+                <h3 class="empty-title">{{ 'device-studio.historyReportsModule.noTestsMatchTheseFilters' | transloco }}</h3>
                 <p class="empty-desc">
-                  Try adjusting or clearing your search term, module, or status filters.
+                  {{ 'device-studio.historyReportsModule.tryAdjustingOrClearingYourSearch' | transloco }}
                 </p>
                 <button type="button" class="btn-empty-action" (click)="clearFilters()">
                   <ts-icon name="rotate-ccw" [size]="14" />
-                  <span>Clear filters</span>
+                  <span>{{ 'device-studio.historyReportsModule.clearFilters' | transloco }}</span>
                 </button>
               </div>
             }
@@ -354,33 +369,33 @@ type DashboardTab = 'history' | 'compare' | 'reports';
         <div class="tab-pane">
 
           <div class="compare-selector-card">
-            <h3 class="card-heading">Select Diagnostic Sessions to Compare</h3>
+            <h3 class="card-heading">{{ 'device-studio.historyReportsModule.selectDiagnosticSessionsToCompare' | transloco }}</h3>
             <p class="card-desc">
-              Choose a baseline session and a subsequent session of the same module type to measure performance deltas and latency improvements.
+              {{ 'device-studio.historyReportsModule.chooseABaselineSessionAndA' | transloco }}
             </p>
 
             <div class="selector-grid">
               <div class="selector-box">
-                <label class="selector-label">Baseline Test (Session A)</label>
+                <label class="selector-label">{{ 'device-studio.historyReportsModule.baselineTestSessionA' | transloco }}</label>
                 <app-acklet-dropdown
                   [options]="compareRecordOptions()"
                   [value]="selectedBaseRecordId()"
                   (valueChange)="selectedBaseRecordId.set($event)"
-                  placeholder="Select Baseline Session..."
+                  [placeholder]="'device-studio.historyReportsModule.selectBaselineSessionPlaceholder' | transloco"
                   icon="git-compare"
-                  emptyText="No recorded tests found"
+                  [emptyText]="'device-studio.historyReportsModule.noRecordedTestsFound' | transloco"
                 />
               </div>
 
               <div class="selector-box">
-                <label class="selector-label">Comparison Test (Session B)</label>
+                <label class="selector-label">{{ 'device-studio.historyReportsModule.comparisonTestSessionB' | transloco }}</label>
                 <app-acklet-dropdown
                   [options]="compareRecordOptions()"
                   [value]="selectedTargetRecordId()"
                   (valueChange)="selectedTargetRecordId.set($event)"
-                  placeholder="Select Comparison Session..."
+                  [placeholder]="'device-studio.historyReportsModule.selectComparisonSessionPlaceholder' | transloco"
                   icon="git-compare"
-                  emptyText="No recorded tests found"
+                  [emptyText]="'device-studio.historyReportsModule.noRecordedTestsFound' | transloco"
                 />
               </div>
             </div>
@@ -393,23 +408,23 @@ type DashboardTab = 'history' | 'compare' | 'reports';
               <div class="comparison-header">
                 <div>
                   <div class="comp-title-row">
-                    <h3 class="comp-title">Comparison Analysis: {{ comparisonResult()!.moduleType | uppercase }}</h3>
+                    <h3 class="comp-title">{{ 'device-studio.historyReportsModule.comparisonAnalysisTitle' | transloco : { v0: translateModuleTypeName(comparisonResult()!.moduleType) } }}</h3>
                     <span class="verdict-pill" [attr.data-verdict]="comparisonResult()!.overallVerdict">
-                      {{ comparisonResult()!.overallVerdict | uppercase }}
+                      {{ translateDeviceEnum(comparisonResult()!.overallVerdict) | uppercase }}
                     </span>
                   </div>
-                  <p class="comp-summary">{{ comparisonResult()!.summaryText }}</p>
+                  <p class="comp-summary">{{ translateComparisonSummaryText(comparisonResult()!.summaryText) }}</p>
                 </div>
               </div>
 
               <div class="metrics-comparison-grid">
                 @for (m of comparisonResult()!.metrics; track m.label) {
                   <div class="metric-comp-card">
-                    <span class="metric-comp-label">{{ m.label }}</span>
+                    <span class="metric-comp-label">{{ translateComparisonMetricLabel(m.label) }}</span>
 
                     <div class="values-flow">
                       <div class="val-block">
-                        <span class="val-sub">Baseline (A)</span>
+                        <span class="val-sub">{{ 'device-studio.historyReportsModule.baselineA' | transloco }}</span>
                         <span class="val-text">{{ m.baseValue }}</span>
                       </div>
 
@@ -418,7 +433,7 @@ type DashboardTab = 'history' | 'compare' | 'reports';
                       </div>
 
                       <div class="val-block">
-                        <span class="val-sub">Comparison (B)</span>
+                        <span class="val-sub">{{ 'device-studio.historyReportsModule.comparisonB' | transloco }}</span>
                         <span class="val-text strong">{{ m.targetValue }}</span>
                       </div>
                     </div>
@@ -430,7 +445,7 @@ type DashboardTab = 'history' | 'compare' | 'reports';
                           {{ m.unit || '' }}
                           {{ m.deltaPercent !== undefined ? '(' + (m.deltaPercent > 0 ? '+' : '') + m.deltaPercent + '%)' : '' }}
                         </span>
-                        <span class="dir-text">({{ m.direction | uppercase }})</span>
+                        <span class="dir-text">({{ translateDeviceEnum(m.direction) | uppercase }})</span>
                       </div>
                     }
                   </div>
@@ -443,9 +458,9 @@ type DashboardTab = 'history' | 'compare' | 'reports';
               <div class="empty-icon-badge">
                 <ts-icon name="git-compare" [size]="28" />
               </div>
-              <h3 class="empty-title">Select two test runs to compare</h3>
+              <h3 class="empty-title">{{ 'device-studio.historyReportsModule.selectTwoTestRunsToCompare' | transloco }}</h3>
               <p class="empty-desc">
-                Choose any two tests from the dropdowns above (for example, two Internet Speed Tests or two Webcam checks) to view side-by-side performance changes.
+                {{ 'device-studio.historyReportsModule.chooseAnyTwoTestsFromThe' | transloco }}
               </p>
             </div>
           }
@@ -461,12 +476,12 @@ type DashboardTab = 'history' | 'compare' | 'reports';
 
           <div class="reports-header-bar">
             <div>
-              <h2 class="reports-title">Diagnostic Reports Generator</h2>
-              <p class="reports-desc">Generate printable audit certificates, PDF diagnostics, and structured JSON logs.</p>
+              <h2 class="reports-title">{{ 'device-studio.historyReportsModule.diagnosticReportsGenerator' | transloco }}</h2>
+              <p class="reports-desc">{{ 'device-studio.historyReportsModule.generatePrintableAuditCertificatesPdfDia' | transloco }}</p>
             </div>
             <button type="button" class="btn-back-history" (click)="activeTab.set('history')">
               <ts-icon name="arrow-left" [size]="14" />
-              <span>Back to Test History</span>
+              <span>{{ 'device-studio.historyReportsModule.backToTestHistory' | transloco }}</span>
             </button>
           </div>
 
@@ -474,54 +489,54 @@ type DashboardTab = 'history' | 'compare' | 'reports';
 
             <!-- Left: Report Configuration Form -->
             <div class="config-card">
-              <h3 class="card-heading">Report Configuration</h3>
+              <h3 class="card-heading">{{ 'device-studio.historyReportsModule.reportConfiguration' | transloco }}</h3>
 
               <!-- Template Selection -->
               <div class="form-group">
-                <label class="form-label">Report Template</label>
+                <label class="form-label">{{ 'device-studio.historyReportsModule.reportTemplate' | transloco }}</label>
                 <app-acklet-dropdown
                   [options]="reportTemplateOptions"
                   [value]="reportOptions().template"
                   (valueChange)="updateReportTemplate($event)"
-                  placeholder="Select Template..."
+                  [placeholder]="'device-studio.historyReportsModule.selectTemplatePlaceholder' | transloco"
                   icon="file-text"
                 />
               </div>
 
               <!-- Included Modules -->
               <div class="form-group">
-                <label class="form-label">Included Modules</label>
+                <label class="form-label">{{ 'device-studio.historyReportsModule.includedModules' | transloco }}</label>
                 <div class="checkbox-grid">
                   <label class="checkbox-label">
                     <input type="checkbox" [checked]="isModuleIncluded('speed')" (change)="toggleModuleInclusion('speed')" />
-                    <span>Internet Speed Test</span>
+                    <span>{{ 'device-studio.historyReportsModule.internetSpeedTest' | transloco }}</span>
                   </label>
                   <label class="checkbox-label">
                     <input type="checkbox" [checked]="isModuleIncluded('ip')" (change)="toggleModuleInclusion('ip')" />
-                    <span>Public IP & Network</span>
+                    <span>{{ 'device-studio.historyReportsModule.publicIpNetwork' | transloco }}</span>
                   </label>
                   <label class="checkbox-label">
                     <input type="checkbox" [checked]="isModuleIncluded('webcam')" (change)="toggleModuleInclusion('webcam')" />
-                    <span>Webcam Video</span>
+                    <span>{{ 'device-studio.historyReportsModule.webcamVideo' | transloco }}</span>
                   </label>
                   <label class="checkbox-label">
                     <input type="checkbox" [checked]="isModuleIncluded('microphone')" (change)="toggleModuleInclusion('microphone')" />
-                    <span>Microphone Audio</span>
+                    <span>{{ 'device-studio.historyReportsModule.microphoneAudio' | transloco }}</span>
                   </label>
                   <label class="checkbox-label">
                     <input type="checkbox" [checked]="isModuleIncluded('speaker')" (change)="toggleModuleInclusion('speaker')" />
-                    <span>Speaker & Headphones</span>
+                    <span>{{ 'device-studio.historyReportsModule.speakerHeadphones' | transloco }}</span>
                   </label>
                   <label class="checkbox-label">
                     <input type="checkbox" [checked]="isModuleIncluded('screen')" (change)="toggleModuleInclusion('screen')" />
-                    <span>Screen Sharing</span>
+                    <span>{{ 'device-studio.historyReportsModule.screenSharing' | transloco }}</span>
                   </label>
                 </div>
               </div>
 
               <!-- Privacy Controls -->
               <div class="form-group">
-                <label class="form-label">Privacy & Data Redaction</label>
+                <label class="form-label">{{ 'device-studio.historyReportsModule.privacyDataRedaction' | transloco }}</label>
                 <div class="checkbox-list">
                   <label class="checkbox-label">
                     <input
@@ -529,7 +544,7 @@ type DashboardTab = 'history' | 'compare' | 'reports';
                       [checked]="reportOptions().maskIp"
                       (change)="updateMaskIp($event)"
                     />
-                    <span>Mask Public IP Address (e.g. 27.56.xxx.xxx)</span>
+                    <span>{{ 'device-studio.historyReportsModule.maskPublicIpAddressEG' | transloco }}</span>
                   </label>
                   <label class="checkbox-label">
                     <input
@@ -537,7 +552,7 @@ type DashboardTab = 'history' | 'compare' | 'reports';
                       [checked]="reportOptions().includeLocation"
                       (change)="updateIncludeLocation($event)"
                     />
-                    <span>Include Approximate Geographic Point-of-Presence</span>
+                    <span>{{ 'device-studio.historyReportsModule.includeApproximateGeographicPointOfPrese' | transloco }}</span>
                   </label>
                 </div>
               </div>
@@ -548,42 +563,42 @@ type DashboardTab = 'history' | 'compare' | 'reports';
             <div class="preview-card">
               <div class="preview-header">
                 <div>
-                  <span class="preview-tag">Official Audit</span>
+                  <span class="preview-tag">{{ 'device-studio.historyReportsModule.officialAudit' | transloco }}</span>
                   <h3 class="preview-title">{{ resolveReportTitle() }}</h3>
-                  <p class="preview-subtitle">Client-Side Diagnostic Verification Document</p>
+                  <p class="preview-subtitle">{{ 'device-studio.historyReportsModule.clientSideDiagnosticVerificationDocument' | transloco }}</p>
                 </div>
               </div>
 
               <div class="export-actions-list">
                 <button type="button" class="btn-export primary" (click)="reportService.downloadReportPdf(reportOptions())">
                   <ts-icon name="printer" [size]="16" />
-                  <span>Print / Save as PDF</span>
+                  <span>{{ 'device-studio.historyReportsModule.printSaveAsPdf' | transloco }}</span>
                 </button>
 
                 <button type="button" class="btn-export" (click)="reportService.copyReportSummary(reportOptions())">
                   <ts-icon name="copy" [size]="16" />
-                  <span>Copy Markdown Summary</span>
+                  <span>{{ 'device-studio.historyReportsModule.copyMarkdownSummary' | transloco }}</span>
                 </button>
 
                 <button type="button" class="btn-export" (click)="reportService.downloadReportText(reportOptions())">
                   <ts-icon name="download" [size]="16" />
-                  <span>Download Text Report (.txt)</span>
+                  <span>{{ 'device-studio.historyReportsModule.downloadTextReportTxt' | transloco }}</span>
                 </button>
 
                 <button type="button" class="btn-export" (click)="reportService.downloadReportJson(reportOptions())">
                   <ts-icon name="download" [size]="16" />
-                  <span>Download Structured JSON</span>
+                  <span>{{ 'device-studio.historyReportsModule.downloadStructuredJson' | transloco }}</span>
                 </button>
 
                 <button type="button" class="btn-export" (click)="reportService.shareReport(reportOptions())">
                   <ts-icon name="share-2" [size]="16" />
-                  <span>Share Audit Report</span>
+                  <span>{{ 'device-studio.historyReportsModule.shareAuditReport' | transloco }}</span>
                 </button>
               </div>
 
               <div class="privacy-note">
                 <ts-icon name="shield-check" [size]="14" />
-                <span>Zero-Storage Guarantee: Diagnostic reports are generated on-demand in local browser memory. No telemetry or hardware identifiers are stored remotely.</span>
+                <span>{{ 'device-studio.historyReportsModule.zeroStorageGuaranteeDiagnosticReportsAre' | transloco }}</span>
               </div>
             </div>
 
@@ -600,7 +615,7 @@ type DashboardTab = 'history' | 'compare' | 'reports';
           <div class="modal-card" (click)="$event.stopPropagation()">
             <div class="modal-header">
               <div>
-                <span class="modal-tag">Diagnostic Record</span>
+                <span class="modal-tag">{{ 'device-studio.historyReportsModule.diagnosticRecord' | transloco }}</span>
                 <h3 class="modal-title">{{ selectedDetailRecord()!.testTitle }}</h3>
                 <span class="modal-time">{{ selectedDetailRecord()!.timestampFormatted }} ({{ selectedDetailRecord()!.testedAt }})</span>
               </div>
@@ -615,7 +630,7 @@ type DashboardTab = 'history' | 'compare' | 'reports';
                 <span class="detail-primary">{{ selectedDetailRecord()!.primaryMetric }}</span>
               </div>
 
-              <h4 class="subhead">Recorded Parameters</h4>
+              <h4 class="subhead">{{ 'device-studio.historyReportsModule.recordedParameters' | transloco }}</h4>
               <div class="params-table">
                 @for (entry of getDetailsEntries(selectedDetailRecord()!.details); track entry[0]) {
                   <div class="param-row">
@@ -638,13 +653,13 @@ type DashboardTab = 'history' | 'compare' | 'reports';
             <div class="confirm-icon-box danger">
               <ts-icon name="trash" [size]="20" />
             </div>
-            <h3 class="confirm-title">Delete this test?</h3>
+            <h3 class="confirm-title">{{ 'device-studio.historyReportsModule.deleteThisTest' | transloco }}</h3>
             <p class="confirm-desc">
-              Delete the <strong>{{ recordToDelete()!.testTitle }}</strong> result from {{ recordToDelete()!.timestampFormatted }}? This cannot be undone.
+              {{ 'device-studio.historyReportsModule.deleteThe' | transloco }} <strong>{{ recordToDelete()!.testTitle }}</strong> {{ 'device-studio.historyReportsModule.resultFromCannotUndo' | transloco : { time: recordToDelete()!.timestampFormatted } }}
             </p>
             <div class="confirm-actions-row">
-              <button type="button" class="btn-dialog-cancel" (click)="recordToDelete.set(null)">Cancel</button>
-              <button type="button" class="btn-dialog-danger" (click)="executeDeleteRecord()">Delete</button>
+              <button type="button" class="btn-dialog-cancel" (click)="recordToDelete.set(null)">{{ 'common.actions.cancel' | transloco }}</button>
+              <button type="button" class="btn-dialog-danger" (click)="executeDeleteRecord()">{{ 'device-studio.historyReportsModule.delete' | transloco }}</button>
             </div>
           </div>
         </div>
@@ -659,13 +674,13 @@ type DashboardTab = 'history' | 'compare' | 'reports';
             <div class="confirm-icon-box danger">
               <ts-icon name="trash" [size]="20" />
             </div>
-            <h3 class="confirm-title">Delete all {{ historyService.stats().totalCount }} tests?</h3>
+            <h3 class="confirm-title">{{ 'device-studio.historyReportsModule.deleteAllTests' | transloco : { v0: (historyService.stats().totalCount) } }}</h3>
             <p class="confirm-desc">
-              This cannot be undone. All recorded hardware, network, and audio test history will be permanently removed from your browser.
+              {{ 'device-studio.historyReportsModule.thisCannotBeUndoneAllRecorded' | transloco }}
             </p>
             <div class="confirm-actions-row">
-              <button type="button" class="btn-dialog-cancel" (click)="showClearConfirm.set(false)">Cancel</button>
-              <button type="button" class="btn-dialog-danger" (click)="executeClearAll()">Delete All</button>
+              <button type="button" class="btn-dialog-cancel" (click)="showClearConfirm.set(false)">{{ 'common.actions.cancel' | transloco }}</button>
+              <button type="button" class="btn-dialog-danger" (click)="executeClearAll()">{{ 'device-studio.historyReportsModule.deleteAll' | transloco }}</button>
             </div>
           </div>
         </div>
@@ -2592,43 +2607,59 @@ export class HistoryReportsModuleComponent implements OnInit {
   public historyService = inject(DiagnosticHistoryService);
   public reportService = inject(DiagnosticReportService);
   public state = inject(DeviceStudioStateService);
+  private readonly i18n = inject(ToolI18nService);
   private router = inject(Router);
+
+  public resolveTestTitle(title: string): string {
+    const map: Record<string, string> = {
+      'Internet Speed Test': 'device-studio.historyReportsModule.internetSpeedTest',
+      'Internet Speed Test (Baseline)': 'device-studio.historyReportsModule.titles.speedBaseline',
+      'Public IP & Network Privacy Audit': 'device-studio.historyReportsModule.titles.ipAudit',
+      'Webcam Diagnostic & Resolution': 'device-studio.historyReportsModule.titles.webcamDiagnostic',
+      'Microphone Acoustics & Clarity': 'device-studio.historyReportsModule.titles.microphoneAcoustics',
+      'Speaker & Headphone Stereo Test': 'device-studio.historyReportsModule.titles.speakerStereo',
+      'Meeting Readiness Audit': 'device-studio.historyReportsModule.titles.meetingReadiness',
+    };
+    const key = map[title];
+    return key ? this.i18n.t(key) : title;
+  }
 
   public readonly activeTab = signal<DashboardTab>('history');
   public readonly selectedDetailRecord = signal<DiagnosticHistoryRecord | null>(null);
   public readonly recordToDelete = signal<DiagnosticHistoryRecord | null>(null);
   public readonly showClearConfirm = signal<boolean>(false);
+  public readonly badgeHovered = signal<boolean>(false);
 
   // Filter option items
   public readonly moduleFilterOptions: DropdownOption[] = [
-    { value: 'all', label: 'All Modules', icon: 'layers' },
-    { value: 'speed', label: 'Speed Test', icon: 'speed' },
-    { value: 'ip', label: 'Public IP', icon: 'globe' },
-    { value: 'webcam', label: 'Webcam', icon: 'camera' },
-    { value: 'microphone', label: 'Microphone', icon: 'mic' },
-    { value: 'speaker', label: 'Speaker', icon: 'headphones' },
-    { value: 'screen', label: 'Screen Share', icon: 'screen' }
+    { value: 'all', label: 'device-studio.historyReportsModule.opts.allModules', icon: 'layers' },
+    { value: 'speed', label: 'device-studio.historyReportsModule.opts.speedTest', icon: 'speed' },
+    { value: 'ip', label: 'device-studio.historyReportsModule.opts.publicIp', icon: 'globe' },
+    { value: 'webcam', label: 'device-studio.historyReportsModule.opts.webcam', icon: 'camera' },
+    { value: 'microphone', label: 'device-studio.historyReportsModule.opts.microphone', icon: 'mic' },
+    { value: 'speaker', label: 'device-studio.historyReportsModule.opts.speaker', icon: 'headphones' },
+    { value: 'screen', label: 'device-studio.historyReportsModule.opts.screenShare', icon: 'screen' }
   ];
 
   public readonly statusFilterOptions: DropdownOption[] = [
-    { value: 'all', label: 'All Statuses', icon: 'filter' },
-    { value: 'pass', label: 'Passed Only', icon: 'check-circle' },
-    { value: 'warn', label: 'Warnings Only', icon: 'circle-alert' },
-    { value: 'fail', label: 'Failures Only', icon: 'alert-circle' }
+    { value: 'all', label: 'device-studio.historyReportsModule.opts.allStatuses', icon: 'filter' },
+    { value: 'pass', label: 'device-studio.historyReportsModule.opts.passedOnly', icon: 'check-circle' },
+    { value: 'warn', label: 'device-studio.historyReportsModule.opts.warningsOnly', icon: 'circle-alert' },
+    { value: 'fail', label: 'device-studio.historyReportsModule.opts.failuresOnly', icon: 'alert-circle' }
   ];
 
   public readonly sortOrderOptions: DropdownOption[] = [
-    { value: 'newest', label: 'Newest First', icon: 'calendar' },
-    { value: 'oldest', label: 'Oldest First', icon: 'calendar' },
-    { value: 'status', label: 'By Status', icon: 'award' }
+    { value: 'newest', label: 'device-studio.historyReportsModule.opts.newestFirst', icon: 'calendar' },
+    { value: 'oldest', label: 'device-studio.historyReportsModule.opts.oldestFirst', icon: 'calendar' },
+    { value: 'status', label: 'device-studio.historyReportsModule.opts.byStatus', icon: 'award' }
   ];
 
   public readonly reportTemplateOptions: DropdownOption[] = [
-    { value: 'full', label: 'Comprehensive Audit (Full)', description: 'Hardware & Network Audit' },
-    { value: 'network', label: 'Network Performance & Security', description: 'Speed, Ping, Jitter & IP' },
-    { value: 'audio', label: 'Audio Diagnostics & Acoustics', description: 'Microphone & Speaker tests' },
-    { value: 'camera', label: 'Camera Video & Resolution', description: 'Webcam capabilities & FPS' },
-    { value: 'readiness', label: 'Video Meeting Readiness', description: 'Work-from-home verification' }
+    { value: 'full', label: 'device-studio.historyReportsModule.opts.fullAudit', description: 'device-studio.historyReportsModule.opts.fullAuditDesc' },
+    { value: 'network', label: 'device-studio.historyReportsModule.opts.networkPerf', description: 'device-studio.historyReportsModule.opts.networkPerfDesc' },
+    { value: 'audio', label: 'device-studio.historyReportsModule.opts.audioDiag', description: 'device-studio.historyReportsModule.opts.audioDiagDesc' },
+    { value: 'camera', label: 'device-studio.historyReportsModule.opts.cameraVideo', description: 'device-studio.historyReportsModule.opts.cameraVideoDesc' },
+    { value: 'readiness', label: 'device-studio.historyReportsModule.opts.meetingReadiness', description: 'device-studio.historyReportsModule.opts.meetingReadinessDesc' }
   ];
 
   // Comparison selection
@@ -2636,10 +2667,11 @@ export class HistoryReportsModuleComponent implements OnInit {
   public readonly selectedTargetRecordId = signal<string>('');
 
   public readonly compareRecordOptions = computed<DropdownOption[]>(() => {
+    this.i18n.locale();
     return this.historyService.records().map(r => ({
       value: r.id,
-      label: `[${r.moduleType.toUpperCase()}] ${r.testTitle}`,
-      description: `${r.timestampFormatted} • ${r.primaryMetric}`,
+      label: `[${translateModuleTypeName(r.moduleType)}] ${this.resolveTestTitle(r.testTitle)}`,
+      description: `${translateHistoryTimestamp(r.timestampFormatted)} • ${translateHistoryMetricText(r.primaryMetric)}`,
       icon: this.getModuleIcon(r.moduleType)
     }));
   });
@@ -2673,9 +2705,16 @@ export class HistoryReportsModuleComponent implements OnInit {
     resetDeviceStudioScroll();
   }
 
+  public readonly translateDeviceEnum = translateDeviceEnum;
+  public readonly translateHistoryTimestamp = translateHistoryTimestamp;
+  public readonly translateHistoryMetricText = translateHistoryMetricText;
+  public readonly translateComparisonMetricLabel = translateComparisonMetricLabel;
+  public readonly translateModuleTypeName = translateModuleTypeName;
+  public readonly translateComparisonSummaryText = translateComparisonSummaryText;
+
   public goBackToStudio(): void {
     this.state.setActiveTab('landing');
-    this.router.navigate(['/devicestudio']);
+    this.router.navigate(['/device-studio']);
   }
 
   public getModuleIcon(moduleType: DiagnosticModuleType): string {
@@ -2707,7 +2746,7 @@ export class HistoryReportsModuleComponent implements OnInit {
 
   public executeClearAll(): void {
     this.historyService.clearHistory();
-    this.state.showToast('Diagnostic history cleared.');
+    this.state.showToast(tKey('device-studio.historyReportsModule.diagnosticHistoryCleared'));
     this.showClearConfirm.set(false);
   }
 
@@ -2715,7 +2754,7 @@ export class HistoryReportsModuleComponent implements OnInit {
     const r = this.recordToDelete();
     if (r) {
       this.historyService.deleteRecord(r.id);
-      this.state.showToast('Test record deleted.');
+      this.state.showToast(tKey('device-studio.historyReportsModule.testRecordDeleted'));
       this.recordToDelete.set(null);
     }
   }

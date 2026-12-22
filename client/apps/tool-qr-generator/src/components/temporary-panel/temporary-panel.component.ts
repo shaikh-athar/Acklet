@@ -23,6 +23,8 @@ import {
 import { QRGeneratorService } from '../../services/qr-generator.service';
 import { isLaunchableType, isLaunchableContent } from '../../utils/launchable.util';
 
+import { TranslocoPipe } from '@jsverse/transloco';
+import { tKey } from '@acklet/shared';
 export interface BatchGroup {
   batchId: string;
   name: string;
@@ -41,7 +43,7 @@ export type DashboardEntry =
 @Component({
   selector: 'app-qr-temporary-panel',
   standalone: true,
-  imports: [CommonModule, FormsModule, TsIconComponent],
+  imports: [CommonModule, FormsModule, TsIconComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="temporary-dashboard-container">
@@ -51,12 +53,12 @@ export type DashboardEntry =
       <header class="dashboard-header-row">
         <div class="header-left-col">
           <div class="title-with-badge">
-            <h2 class="dashboard-title">Temporary QR codes</h2>
+            <h2 class="dashboard-title">{{ 'qr-generator.temporaryPanel.temporaryQrCodes' | transloco }}</h2>
             <span class="total-count-badge">{{ totalCodesCount() }}</span>
           </div>
 
           <!-- Summary Chips with live status counts -->
-          <div class="summary-chips-row" role="group" aria-label="Status counts">
+          <div class="summary-chips-row" role="group" [attr.aria-label]="'qr-generator.temporaryPanel.statusCountsAria' | transloco">
             <button
               type="button"
               class="summary-chip active-chip"
@@ -64,7 +66,7 @@ export type DashboardEntry =
               (click)="onStatusSelect('ACTIVE')"
             >
               <span class="chip-dot live-dot"></span>
-              <span>Active</span>
+              <span>{{ 'qr-generator.designCustomizer.active' | transloco }}</span>
               <span class="chip-count">{{ activeCount() }}</span>
             </button>
 
@@ -75,7 +77,7 @@ export type DashboardEntry =
               (click)="onStatusSelect('EXPIRING_SOON')"
             >
               <span class="chip-dot expiring-dot"></span>
-              <span>Expiring soon</span>
+              <span>{{ 'qr-generator.temporaryPanel.expiringSoon' | transloco }}</span>
               <span class="chip-count">{{ expiringSoonCount() }}</span>
             </button>
 
@@ -86,7 +88,7 @@ export type DashboardEntry =
               (click)="onStatusSelect('EXPIRED')"
             >
               <span class="chip-dot expired-dot"></span>
-              <span>Expired</span>
+              <span>{{ 'qr-generator.temporaryPanel.expired' | transloco }}</span>
               <span class="chip-count">{{ expiredCount() }}</span>
             </button>
           </div>
@@ -97,10 +99,10 @@ export type DashboardEntry =
             type="button"
             class="primary-new-code-btn"
             (click)="newTemporaryCode.emit()"
-            aria-label="New temporary QR code"
+            [attr.aria-label]="'qr-generator.temporaryPanel.newTemporaryQrCodeAria' | transloco"
           >
             <ts-icon name="plus" [size]="15" />
-            <span>New temporary QR code</span>
+            <span>{{ 'qr-generator.temporaryPanel.newTemporaryQrCodeAria' | transloco }}</span>
           </button>
         </div>
       </header>
@@ -114,7 +116,7 @@ export type DashboardEntry =
           <input
             type="text"
             class="ts-input-field search-field"
-            placeholder="Search by name..."
+            [placeholder]="'qr-generator.temporaryPanel.searchByNamePlaceholder' | transloco"
             [ngModel]="searchTerm()"
             (ngModelChange)="onSearchChange($event)"
           />
@@ -123,7 +125,7 @@ export type DashboardEntry =
               type="button"
               class="clear-search-btn"
               (click)="onSearchChange('')"
-              aria-label="Clear search"
+              [attr.aria-label]="'qr-generator.temporaryPanel.clearSearchAria' | transloco"
             >
               <ts-icon name="x" [size]="13" />
             </button>
@@ -141,44 +143,44 @@ export type DashboardEntry =
 
           <!-- Status Dropdown -->
           <div class="filter-dropdown status-dropdown-wrap" [class.is-open]="isStatusDropdownOpen()">
-            <label class="filter-label">Status:</label>
+            <label class="filter-label">{{ 'qr-generator.dynamicLinks.status' | transloco }}</label>
             <button
               type="button"
               class="filter-trigger-btn"
               (click)="toggleStatusDropdown($event)"
               [attr.aria-expanded]="isStatusDropdownOpen()"
-              aria-label="Status filter"
+              [attr.aria-label]="'qr-generator.temporaryPanel.statusFilterAria' | transloco"
             >
               <span class="filter-active-val">{{ getStatusLabel(statusFilter()) }}</span>
               <ts-icon name="chevron-down" [size]="13" class="filter-chevron" [class.rotated]="isStatusDropdownOpen()" />
             </button>
 
-            <div class="filter-menu-popover" [class.is-open]="isStatusDropdownOpen()" role="menu" aria-label="Status filter options">
-              <button type="button" class="filter-menu-item" [class.selected]="statusFilter() === 'ALL'" (click)="onStatusSelect('ALL'); isStatusDropdownOpen.set(false)">All</button>
-              <button type="button" class="filter-menu-item" [class.selected]="statusFilter() === 'ACTIVE'" (click)="onStatusSelect('ACTIVE'); isStatusDropdownOpen.set(false)">Active</button>
-              <button type="button" class="filter-menu-item" [class.selected]="statusFilter() === 'EXPIRING_SOON'" (click)="onStatusSelect('EXPIRING_SOON'); isStatusDropdownOpen.set(false)">Expiring soon</button>
-              <button type="button" class="filter-menu-item" [class.selected]="statusFilter() === 'EXPIRED'" (click)="onStatusSelect('EXPIRED'); isStatusDropdownOpen.set(false)">Expired</button>
-              <button type="button" class="filter-menu-item" [class.selected]="statusFilter() === 'DEACTIVATED'" (click)="onStatusSelect('DEACTIVATED'); isStatusDropdownOpen.set(false)">Deactivated</button>
+            <div class="filter-menu-popover" [class.is-open]="isStatusDropdownOpen()" role="menu" [attr.aria-label]="'qr-generator.temporaryPanel.statusFilterOptionsAria' | transloco">
+              <button type="button" class="filter-menu-item" [class.selected]="statusFilter() === 'ALL'" (click)="onStatusSelect('ALL'); isStatusDropdownOpen.set(false)">{{ 'qr-generator.temporaryPanel.all' | transloco }}</button>
+              <button type="button" class="filter-menu-item" [class.selected]="statusFilter() === 'ACTIVE'" (click)="onStatusSelect('ACTIVE'); isStatusDropdownOpen.set(false)">{{ 'qr-generator.designCustomizer.active' | transloco }}</button>
+              <button type="button" class="filter-menu-item" [class.selected]="statusFilter() === 'EXPIRING_SOON'" (click)="onStatusSelect('EXPIRING_SOON'); isStatusDropdownOpen.set(false)">{{ 'qr-generator.temporaryPanel.expiringSoon' | transloco }}</button>
+              <button type="button" class="filter-menu-item" [class.selected]="statusFilter() === 'EXPIRED'" (click)="onStatusSelect('EXPIRED'); isStatusDropdownOpen.set(false)">{{ 'qr-generator.temporaryPanel.expired' | transloco }}</button>
+              <button type="button" class="filter-menu-item" [class.selected]="statusFilter() === 'DEACTIVATED'" (click)="onStatusSelect('DEACTIVATED'); isStatusDropdownOpen.set(false)">{{ 'qr-generator.temporaryPanel.deactivated' | transloco }}</button>
             </div>
           </div>
 
           <!-- Sort Dropdown -->
           <div class="filter-dropdown sort-dropdown-wrap" [class.is-open]="isSortDropdownOpen()">
-            <label class="filter-label">Sort:</label>
+            <label class="filter-label">{{ 'qr-generator.dynamicLinks.sort' | transloco }}</label>
             <button
               type="button"
               class="filter-trigger-btn"
               (click)="toggleSortDropdown($event)"
               [attr.aria-expanded]="isSortDropdownOpen()"
-              aria-label="Sort order"
+              [attr.aria-label]="'qr-generator.temporaryPanel.sortOrderAria' | transloco"
             >
               <span class="filter-active-val">{{ getSortLabel(sortFilter()) }}</span>
               <ts-icon name="chevron-down" [size]="13" class="filter-chevron" [class.rotated]="isSortDropdownOpen()" />
             </button>
 
-            <div class="filter-menu-popover" [class.is-open]="isSortDropdownOpen()" role="menu" aria-label="Sort options">
-              <button type="button" class="filter-menu-item" [class.selected]="sortFilter() === 'NEWEST'" (click)="onSortChange('NEWEST'); isSortDropdownOpen.set(false)">Newest first</button>
-              <button type="button" class="filter-menu-item" [class.selected]="sortFilter() === 'EXPIRING_SOON'" (click)="onSortChange('EXPIRING_SOON'); isSortDropdownOpen.set(false)">Expiring soon</button>
+            <div class="filter-menu-popover" [class.is-open]="isSortDropdownOpen()" role="menu" [attr.aria-label]="'qr-generator.temporaryPanel.sortOptionsAria' | transloco">
+              <button type="button" class="filter-menu-item" [class.selected]="sortFilter() === 'NEWEST'" (click)="onSortChange('NEWEST'); isSortDropdownOpen.set(false)">{{ 'qr-generator.temporaryPanel.newestFirst' | transloco }}</button>
+              <button type="button" class="filter-menu-item" [class.selected]="sortFilter() === 'EXPIRING_SOON'" (click)="onSortChange('EXPIRING_SOON'); isSortDropdownOpen.set(false)">{{ 'qr-generator.temporaryPanel.expiringSoon' | transloco }}</button>
             </div>
           </div>
 
@@ -188,8 +190,8 @@ export type DashboardEntry =
             class="refresh-icon-btn"
             [disabled]="isLoading()"
             (click)="loadCodes()"
-            title="Refresh codes"
-            aria-label="Refresh"
+            [attr.title]="'qr-generator.temporaryPanel.refreshCodesTitle' | transloco"
+            [attr.aria-label]="'qr-generator.dynamicLinks.refresh' | transloco"
           >
             <ts-icon name="refresh-cw" [size]="14" [class.spin-animation]="isLoading()" />
           </button>
@@ -202,19 +204,19 @@ export type DashboardEntry =
       @if (isLoading()) {
         <div class="dashboard-state-card" role="status">
           <div class="spinner-dot"></div>
-          <span class="state-text">Loading temporary QR codes...</span>
+          <span class="state-text">{{ 'qr-generator.temporaryPanel.loadingTemporaryQrCodes' | transloco }}</span>
         </div>
       } @else if (entries().length === 0) {
         <div class="dashboard-empty-card" role="status">
           <div class="empty-icon-wrap">
             <ts-icon name="clock" [size]="32" />
           </div>
-          <h3 class="empty-title">No temporary QR codes found</h3>
+          <h3 class="empty-title">{{ 'qr-generator.temporaryPanel.noTemporaryQrCodesFound' | transloco }}</h3>
           <p class="empty-desc">
             @if (searchTerm() || statusFilter() !== 'ALL') {
               No codes match your active filters. Try clearing search or status.
             } @else {
-              Temporary expiring QR codes created on this device will be listed here.
+              {{ 'qr-generator.temporaryPanel.temporaryExpiringQrCodesCreatedOn' | transloco }}
             }
           </p>
           @if (!searchTerm() && statusFilter() === 'ALL') {
@@ -224,7 +226,7 @@ export type DashboardEntry =
               (click)="newTemporaryCode.emit()"
             >
               <ts-icon name="plus" [size]="14" />
-              <span>Create temporary QR code</span>
+              <span>{{ 'qr-generator.previewPanel.createTemporaryQrCodeAria' | transloco }}</span>
             </button>
           }
         </div>
@@ -233,16 +235,16 @@ export type DashboardEntry =
         @if (!responsive.isSm()) {
           <!-- ── Desktop / Tablet Table View ────────────────────────────── -->
           <div class="table-container-card">
-            <table class="dashboard-table" aria-label="Temporary QR codes list">
+            <table class="dashboard-table" [attr.aria-label]="'qr-generator.temporaryPanel.temporaryQrCodesListAria' | transloco">
               <thead>
                 <tr>
                   <th class="col-expand"></th>
-                  <th class="col-name">Name</th>
-                  <th class="col-format">Type</th>
-                  <th class="col-payload">Content</th>
-                  <th class="col-expiry">Expires</th>
-                  <th class="col-status">Status</th>
-                  <th class="col-actions">Actions</th>
+                  <th class="col-name">{{ 'qr-generator.temporaryPanel.name' | transloco }}</th>
+                  <th class="col-format">{{ 'qr-generator.temporaryPanel.type' | transloco }}</th>
+                  <th class="col-payload">{{ 'qr-generator.temporaryPanel.content' | transloco }}</th>
+                  <th class="col-expiry">{{ 'qr-generator.temporaryPanel.expires' | transloco }}</th>
+                  <th class="col-status">{{ 'qr-generator.temporaryPanel.status' | transloco }}</th>
+                  <th class="col-actions">{{ 'qr-generator.dynamicLinks.actions' | transloco }}</th>
                 </tr>
               </thead>
               <tbody>
@@ -256,7 +258,7 @@ export type DashboardEntry =
                           class="expand-toggle-btn"
                           (click)="toggleBatchExpand(entry.batch.batchId)"
                           [attr.aria-expanded]="entry.batch.isExpanded"
-                          aria-label="Toggle batch items"
+                          [attr.aria-label]="'qr-generator.temporaryPanel.toggleBatchItemsAria' | transloco"
                         >
                           <ts-icon
                             [name]="entry.batch.isExpanded ? 'chevron-down' : 'chevron-right'"
@@ -268,14 +270,14 @@ export type DashboardEntry =
                         <div class="batch-name-wrap">
                           <ts-icon name="layers" [size]="15" class="batch-folder-icon" />
                           <span class="batch-name-text">{{ entry.batch.name }}</span>
-                          <span class="batch-count-pill">{{ entry.batch.count }} codes</span>
+                          <span class="batch-count-pill">{{ 'qr-generator.temporaryPanel.codes' | transloco : { v0: (entry.batch.count) } }}</span>
                         </div>
                       </td>
                       <td class="col-format">
-                        <span class="format-cell-pill">QR Code</span>
+                        <span class="format-cell-pill">{{ 'qr-generator.temporaryPanel.qrCode' | transloco }}</span>
                       </td>
                       <td class="col-payload">
-                        <span class="cell-subtext">Batch</span>
+                        <span class="cell-subtext">{{ 'qr-generator.temporaryPanel.batch' | transloco }}</span>
                       </td>
                       <td class="col-expiry">
                         <div class="expiry-cell-col">
@@ -295,24 +297,24 @@ export type DashboardEntry =
                             type="button"
                             class="action-subtle-btn"
                             (click)="openBatchExtendModal(entry.batch)"
-                            title="Extend all codes in batch"
+                            [attr.title]="'qr-generator.temporaryPanel.extendAllCodesInBatchTitle' | transloco"
                           >
-                            Extend all
+                            {{ 'qr-generator.temporaryPanel.extendAll' | transloco }}
                           </button>
                           <button
                             type="button"
                             class="action-subtle-btn text-danger"
                             (click)="onBatchExpireNow(entry.batch)"
-                            title="Expire all codes in batch immediately"
+                            [attr.title]="'qr-generator.temporaryPanel.expireAllCodesInBatchImmediately' | transloco"
                           >
-                            Expire all
+                            {{ 'qr-generator.temporaryPanel.expireAll' | transloco }}
                           </button>
                           <button
                             type="button"
                             class="action-icon-danger-btn"
                             (click)="onBatchDelete(entry.batch)"
-                            title="Delete batch"
-                            aria-label="Delete batch"
+                            [attr.title]="'qr-generator.temporaryPanel.deleteBatchTitle' | transloco"
+                            [attr.aria-label]="'qr-generator.temporaryPanel.deleteBatchTitle' | transloco"
                           >
                             <ts-icon name="trash-2" [size]="14" />
                           </button>
@@ -362,7 +364,7 @@ export type DashboardEntry =
                                   type="button"
                                   class="action-icon-btn"
                                   (click)="onOpenCheckPage(item)"
-                                  title="Open check page"
+                                  [attr.title]="'qr-generator.temporaryPanel.openCheckPageTitle' | transloco"
                                 >
                                   <ts-icon name="external-link" [size]="13" />
                                 </button>
@@ -371,7 +373,7 @@ export type DashboardEntry =
                                 type="button"
                                 class="action-icon-btn"
                                 (click)="onDownloadQr(item)"
-                                title="Download QR code"
+                                [attr.title]="'qr-generator.temporaryPanel.downloadQrCodeTitle' | transloco"
                               >
                                 <ts-icon name="download" [size]="13" />
                               </button>
@@ -421,9 +423,9 @@ export type DashboardEntry =
                             type="button"
                             class="action-subtle-btn"
                             (click)="openExtendModal(entry.item)"
-                            title="Extend QR code"
+                            [attr.title]="'qr-generator.temporaryPanel.extendQrCodeTitle' | transloco"
                           >
-                            Extend
+                            {{ 'qr-generator.temporaryPanel.extend' | transloco }}
                           </button>
                           <button
                             type="button"
@@ -438,7 +440,7 @@ export type DashboardEntry =
                               type="button"
                               class="action-icon-btn"
                               (click)="onOpenCheckPage(entry.item)"
-                              title="Open check page"
+                              [attr.title]="'qr-generator.temporaryPanel.openCheckPageTitle' | transloco"
                             >
                               <ts-icon name="external-link" [size]="14" />
                             </button>
@@ -447,7 +449,7 @@ export type DashboardEntry =
                             type="button"
                             class="action-icon-btn"
                             (click)="onDownloadQr(entry.item)"
-                            title="Download PNG"
+                            [attr.title]="'qr-generator.previewPanel.downloadPng' | transloco"
                           >
                             <ts-icon name="download" [size]="14" />
                           </button>
@@ -455,7 +457,7 @@ export type DashboardEntry =
                             type="button"
                             class="action-icon-btn"
                             (click)="openRenameModal(entry.item)"
-                            title="Rename"
+                            [attr.title]="'qr-generator.temporaryPanel.renameTitle' | transloco"
                           >
                             <ts-icon name="edit-2" [size]="14" />
                           </button>
@@ -463,7 +465,7 @@ export type DashboardEntry =
                             type="button"
                             class="action-icon-danger-btn"
                             (click)="onDelete(entry.item)"
-                            title="Delete"
+                            [attr.title]="'qr-generator.dynamicLinks.delete' | transloco"
                           >
                             <ts-icon name="trash-2" [size]="14" />
                           </button>
@@ -487,14 +489,14 @@ export type DashboardEntry =
                       <div class="card-title-line">
                         <ts-icon name="layers" [size]="15" class="batch-folder-icon" />
                         <span class="card-name font-bold">{{ entry.batch.name }}</span>
-                        <span class="batch-count-pill">{{ entry.batch.count }} codes</span>
+                        <span class="batch-count-pill">{{ 'qr-generator.temporaryPanel.codes' | transloco : { v0: (entry.batch.count) } }}</span>
                         <span class="status-cell-badge mini" [attr.data-status]="entry.batch.status">
                           <span class="badge-dot"></span>
                           <span>{{ formatStatusLabel(entry.batch.status) }}</span>
                         </span>
                       </div>
                       <div class="card-meta-line">
-                        <span class="meta-label">Expires</span>
+                        <span class="meta-label">{{ 'qr-generator.temporaryPanel.expires' | transloco }}</span>
                         <span class="expiry-date-text">{{ formatExpiryDate(entry.batch.expiresAt) }}</span>
                       </div>
                     </div>
@@ -507,7 +509,7 @@ export type DashboardEntry =
                         class="mobile-expand-btn"
                         (click)="toggleBatchExpand(entry.batch.batchId)"
                         [attr.aria-expanded]="entry.batch.isExpanded"
-                        aria-label="Toggle batch codes"
+                        [attr.aria-label]="'qr-generator.temporaryPanel.toggleBatchCodesAria' | transloco"
                       >
                         <ts-icon [name]="entry.batch.isExpanded ? 'chevron-up' : 'chevron-down'" [size]="16" />
                       </button>
@@ -518,7 +520,7 @@ export type DashboardEntry =
                           class="mobile-more-btn"
                           (click)="toggleMobileMenu('batch-' + entry.batch.batchId, $event)"
                           [attr.aria-expanded]="activeMobileMenuId() === 'batch-' + entry.batch.batchId"
-                          aria-label="Batch actions"
+                          [attr.aria-label]="'qr-generator.temporaryPanel.batchActionsAria' | transloco"
                         >
                           <ts-icon name="more-vertical" [size]="16" />
                         </button>
@@ -528,16 +530,16 @@ export type DashboardEntry =
                           <div class="mobile-action-menu-popover is-open" role="menu">
                             <button type="button" class="mobile-menu-item" (click)="openBatchExtendModal(entry.batch); closeMobileMenu()">
                               <ts-icon name="clock" [size]="14" />
-                              <span>Extend all</span>
+                              <span>{{ 'qr-generator.temporaryPanel.extendAll' | transloco }}</span>
                             </button>
                             <button type="button" class="mobile-menu-item" (click)="onBatchExpireNow(entry.batch); closeMobileMenu()">
                               <ts-icon name="slash" [size]="14" />
-                              <span>Expire all</span>
+                              <span>{{ 'qr-generator.temporaryPanel.expireAll' | transloco }}</span>
                             </button>
                             <div class="mobile-menu-divider"></div>
                             <button type="button" class="mobile-menu-item text-danger" (click)="onBatchDelete(entry.batch); closeMobileMenu()">
                               <ts-icon name="trash-2" [size]="14" />
-                              <span>Delete batch</span>
+                              <span>{{ 'qr-generator.temporaryPanel.deleteBatchTitle' | transloco }}</span>
                             </button>
                           </div>
                         }
@@ -571,7 +573,7 @@ export type DashboardEntry =
                                 type="button"
                                 class="mini-icon-btn"
                                 (click)="onOpenCheckPage(sub)"
-                                title="Open check page"
+                                [attr.title]="'qr-generator.temporaryPanel.openCheckPageTitle' | transloco"
                               >
                                 <ts-icon name="external-link" [size]="13" />
                               </button>
@@ -580,7 +582,7 @@ export type DashboardEntry =
                               type="button"
                               class="mini-icon-btn"
                               (click)="onDownloadQr(sub)"
-                              title="Download"
+                              [attr.title]="'common.actions.download' | transloco"
                             >
                               <ts-icon name="download" [size]="13" />
                             </button>
@@ -614,7 +616,7 @@ export type DashboardEntry =
                         </p>
                       }
                       <div class="card-meta-line">
-                        <span class="meta-label">Expires</span>
+                        <span class="meta-label">{{ 'qr-generator.temporaryPanel.expires' | transloco }}</span>
                         <span class="expiry-date-text">{{ formatExpiryDate(entry.item.expiresAt) }}</span>
                       </div>
                     </div>
@@ -628,7 +630,7 @@ export type DashboardEntry =
                           class="mobile-more-btn"
                           (click)="toggleMobileMenu(entry.item.id, $event)"
                           [attr.aria-expanded]="activeMobileMenuId() === entry.item.id"
-                          aria-label="More actions"
+                          [attr.aria-label]="'qr-generator.dynamicLinks.moreActionsTitle' | transloco"
                         >
                           <ts-icon name="more-vertical" [size]="16" />
                         </button>
@@ -643,29 +645,29 @@ export type DashboardEntry =
                             @if (isItemLaunchable(entry.item)) {
                               <button type="button" class="mobile-menu-item" (click)="onOpenCheckPage(entry.item); closeMobileMenu()">
                                 <ts-icon name="external-link" [size]="14" />
-                                <span>Check page</span>
+                                <span>{{ 'qr-generator.temporaryPanel.checkPage' | transloco }}</span>
                               </button>
                             }
                             <button type="button" class="mobile-menu-item" (click)="onDownloadQr(entry.item); closeMobileMenu()">
                               <ts-icon name="download" [size]="14" />
-                              <span>Download</span>
+                              <span>{{ 'common.actions.download' | transloco }}</span>
                             </button>
                             <button type="button" class="mobile-menu-item" (click)="openExtendModal(entry.item); closeMobileMenu()">
                               <ts-icon name="clock" [size]="14" />
-                              <span>Extend</span>
+                              <span>{{ 'qr-generator.temporaryPanel.extend' | transloco }}</span>
                             </button>
                             <button type="button" class="mobile-menu-item" (click)="openRenameModal(entry.item); closeMobileMenu()">
                               <ts-icon name="edit-2" [size]="14" />
-                              <span>Rename</span>
+                              <span>{{ 'qr-generator.temporaryPanel.renameTitle' | transloco }}</span>
                             </button>
                             <button type="button" class="mobile-menu-item" (click)="onExpireNow(entry.item); closeMobileMenu()">
                               <ts-icon name="slash" [size]="14" />
-                              <span>Expire now</span>
+                              <span>{{ 'qr-generator.temporaryPanel.expireNow' | transloco }}</span>
                             </button>
                             <div class="mobile-menu-divider"></div>
                             <button type="button" class="mobile-menu-item text-danger" (click)="onDelete(entry.item); closeMobileMenu()">
                               <ts-icon name="trash-2" [size]="14" />
-                              <span>Delete</span>
+                              <span>{{ 'qr-generator.dynamicLinks.delete' | transloco }}</span>
                             </button>
                           </div>
                         }
@@ -683,24 +685,24 @@ export type DashboardEntry =
       <!-- EXTEND MODAL (Single Item or Batch)                          -->
       <!-- ════════════════════════════════════════════════════════════ -->
       @if (extendingTarget()) {
-        <div class="dialog-backdrop" role="dialog" aria-modal="true" aria-label="Extend expiration">
+        <div class="dialog-backdrop" role="dialog" aria-modal="true" [attr.aria-label]="'qr-generator.temporaryPanel.extendExpirationAria' | transloco">
           <div class="dialog-card">
             <h3 class="dialog-title">
               {{ extendingBatch() ? 'Extend ' + extendingBatch()!.name : 'Extend ' + extendingTarget()!.name }}
             </h3>
-            <p class="dialog-desc">Choose how much additional time to add:</p>
+            <p class="dialog-desc">{{ 'qr-generator.temporaryPanel.chooseHowMuchAdditionalTimeTo' | transloco }}</p>
 
             <div class="presets-grid-dialog">
-              <button type="button" class="preset-dialog-btn" (click)="submitExtend(3600)">+1 hour</button>
-              <button type="button" class="preset-dialog-btn" (click)="submitExtend(6 * 3600)">+6 hours</button>
-              <button type="button" class="preset-dialog-btn" (click)="submitExtend(86400)">+24 hours</button>
-              <button type="button" class="preset-dialog-btn" (click)="submitExtend(7 * 86400)">+7 days</button>
-              <button type="button" class="preset-dialog-btn" (click)="submitExtend(30 * 86400)">+30 days</button>
+              <button type="button" class="preset-dialog-btn" (click)="submitExtend(3600)">{{ 'qr-generator.temporaryPanel.k1Hour' | transloco }}</button>
+              <button type="button" class="preset-dialog-btn" (click)="submitExtend(6 * 3600)">{{ 'qr-generator.temporaryPanel.k6Hours' | transloco }}</button>
+              <button type="button" class="preset-dialog-btn" (click)="submitExtend(86400)">{{ 'qr-generator.temporaryPanel.k24Hours' | transloco }}</button>
+              <button type="button" class="preset-dialog-btn" (click)="submitExtend(7 * 86400)">{{ 'qr-generator.temporaryPanel.k7Days' | transloco }}</button>
+              <button type="button" class="preset-dialog-btn" (click)="submitExtend(30 * 86400)">{{ 'qr-generator.temporaryPanel.k30Days' | transloco }}</button>
             </div>
 
             <div class="dialog-actions-row">
               <button type="button" class="dialog-cancel-btn" (click)="extendingTarget.set(null); extendingBatch.set(null)">
-                Cancel
+                {{ 'common.actions.cancel' | transloco }}
               </button>
             </div>
           </div>
@@ -711,23 +713,23 @@ export type DashboardEntry =
       <!-- RENAME MODAL                                                 -->
       <!-- ════════════════════════════════════════════════════════════ -->
       @if (renamingItem(); as target) {
-        <div class="dialog-backdrop" role="dialog" aria-modal="true" aria-label="Rename QR code">
+        <div class="dialog-backdrop" role="dialog" aria-modal="true" [attr.aria-label]="'qr-generator.temporaryPanel.renameQrCodeAria' | transloco">
           <div class="dialog-card">
-            <h3 class="dialog-title">Rename QR code</h3>
+            <h3 class="dialog-title">{{ 'qr-generator.temporaryPanel.renameQrCodeAria' | transloco }}</h3>
             <input
               type="text"
               class="ts-input-field rename-input"
               [ngModel]="renameValue()"
               (ngModelChange)="renameValue.set($event)"
               maxlength="100"
-              placeholder="QR code name"
+              [placeholder]="'qr-generator.temporaryPanel.qrCodeNamePlaceholder' | transloco"
             />
             <div class="dialog-actions-row">
               <button type="button" class="dialog-cancel-btn" (click)="renamingItem.set(null)">
-                Cancel
+                {{ 'common.actions.cancel' | transloco }}
               </button>
               <button type="button" class="dialog-confirm-btn" (click)="submitRename(target)">
-                Save
+                {{ 'common.actions.save' | transloco }}
               </button>
             </div>
           </div>
@@ -2082,18 +2084,18 @@ export class QrTemporaryPanelComponent implements OnInit, OnDestroy {
 
   getStatusLabel(status: string): string {
     switch (status) {
-      case 'ACTIVE': return 'Active';
-      case 'EXPIRING_SOON': return 'Expiring soon';
-      case 'EXPIRED': return 'Expired';
-      case 'DEACTIVATED': return 'Deactivated';
-      default: return 'All';
+      case 'ACTIVE': return tKey('qr-generator.dynamicLinks.statusActive');
+      case 'EXPIRING_SOON': return tKey('qr-generator.temporaryPanel.expiringSoon');
+      case 'EXPIRED': return tKey('qr-generator.temporaryPanel.expired');
+      case 'DEACTIVATED': return tKey('qr-generator.temporaryPanel.deactivated');
+      default: return tKey('qr-generator.temporaryPanel.all');
     }
   }
 
   getSortLabel(sort: string): string {
     switch (sort) {
-      case 'EXPIRING_SOON': return 'Expiring soon';
-      default: return 'Newest first';
+      case 'EXPIRING_SOON': return tKey('qr-generator.temporaryPanel.expiringSoon');
+      default: return tKey('qr-generator.temporaryPanel.newestFirst');
     }
   }
 

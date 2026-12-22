@@ -13,11 +13,12 @@ import {
 import { CommonModule } from '@angular/common';
 import { TsIconComponent } from '../icon/ts-icon.component';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'ts-bottom-sheet',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, TsIconComponent],
+  imports: [CommonModule, TsIconComponent, TranslocoPipe],
   template: `
     @if (isOpen()) {
       <div
@@ -44,7 +45,7 @@ import { TsIconComponent } from '../icon/ts-icon.component';
             (touchmove)="onTouchMove($event)"
             (touchend)="onTouchEnd()"
             (touchcancel)="onTouchEnd()"
-            aria-label="Drag down to close sheet"
+            [attr.aria-label]="'shell.bottomSheet.dragDownToCloseSheetAria' | transloco"
           >
             <div class="ts-sheet-handle-bar"></div>
           </div>
@@ -67,7 +68,7 @@ import { TsIconComponent } from '../icon/ts-icon.component';
             type="button"
             class="ts-sheet-close-btn"
             (click)="onClose()"
-            aria-label="Close bottom sheet"
+            [attr.aria-label]="'shell.bottomSheet.closeBottomSheetAria' | transloco"
           >
             <ts-icon name="x" [size]="18" />
           </button>

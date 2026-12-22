@@ -1,12 +1,12 @@
 /* packages/tool-shell/src/styles/tokens.css */
-@import url('https://fonts.googleapis.com/css2?family=Scoutie+Sans:ital,wght@0,200..800;1,200..800&display=swap');
+@import "../../../shared/src/i18n/script-fonts.css";
 
 :root,
 html[data-theme="dark"],
 .ts-root,
 .ts-root[data-theme="dark"] {
   /* ══ UNIFIED TOOL SUITE DESIGN TOKENS (Tool Standard) ══════════════ */
-  --tool-font-family: 'Scoutie Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --tool-font-family: var(--ts-font-sans, 'Scoutie Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif);
   --tool-font-mono: 'Geist Mono Variable', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
   /* Type Scale */
@@ -93,9 +93,19 @@ html[data-theme="dark"],
   --ts-modal-ease-out: cubic-bezier(0.4, 0, 0.2, 1);
   --ts-modal-dur-reduced: 80ms;
 
-  /* ══ TYPOGRAPHY (Single Unified Tool Font: Scoutie Sans) ═══════════ */
-  --ts-font-sans: 'Scoutie Sans', sans-serif;
-  --ts-font-heading: 'Scoutie Sans', sans-serif;
+  /* ══ TYPOGRAPHY (Shared Script Stacks — Latin & Per-Script) ═════════ */
+  --ts-font-latin: 'Scoutie Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --ts-font-devanagari: 'Noto Sans Devanagari', 'Kohinoor Devanagari', 'Devanagari Sangam MN', 'Nirmala UI', 'Scoutie Sans', system-ui, sans-serif;
+  --ts-font-arabic: 'Geeza Pro', 'Noto Naskh Arabic', 'Segoe UI', Tahoma, system-ui, sans-serif;
+  --ts-font-japanese: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic UI', Meiryo, system-ui, sans-serif;
+  --ts-font-korean: 'Apple SD Gothic Neo', 'Malgun Gothic', 'Nanum Gothic', system-ui, sans-serif;
+  --ts-font-cjk-sc: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', system-ui, sans-serif;
+  --ts-font-cjk-tc: 'PingFang TC', 'Hiragino Sans CNS', 'Microsoft JhengHei', system-ui, sans-serif;
+  --ts-font-thai: 'Thonburi', 'Sukhumvit Set', 'Leelawadee UI', Tahoma, system-ui, sans-serif;
+
+  --ts-font-sans: var(--ts-font-latin);
+  --ts-font-heading: var(--ts-font-latin);
+  --ts-font-active: var(--ts-font-latin);
   --ts-font-mono: 'Geist Mono Variable', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
   /* ══ TYPE SCALE ═════════════════════════════════════════════════════
@@ -277,6 +287,8 @@ html[data-theme="dark"],
   --text-3: #7D8796;
   --text-muted: #A1A8B5;
   --text-subtle: #7D8796;
+  --ts-nav-muted-ink: #A1A8B5;
+  --ts-nav-full-ink: #F3F4F6;
   --icon-muted: #A1A8B5;
   --ts-icon-stroke: 45;
 
@@ -456,6 +468,8 @@ html[data-theme="light"],
   --text-3: #6B7280;
   --text-muted: #52525B;
   --text-subtle: #6B7280;
+  --ts-nav-muted-ink: #52525B;
+  --ts-nav-full-ink: #09090B;
   --icon-muted: #52525B;
   --ts-icon-stroke: 45;
   /* ══ ACCENT DERIVATION DEFAULTS (Light Mode - Default: Acklet Blue) ══ */
@@ -1460,6 +1474,71 @@ html[data-theme="light"],
 }
 
 /* ============================================================
+   TOOL CATEGORY & ACCENT GRADIENT TOKENS (WCAG AA >= 4.5:1)
+   ============================================================ */
+:root {
+  --ts-logo-acklet-from: #1E40AF;
+  --ts-logo-acklet-mid: #2563EB;
+  --ts-logo-acklet-to: #60A5FA;
+
+  --cat-utilities-from: #2563EB;
+  --cat-utilities-to: #1E40AF;
+  --cat-utilities-ink: #FFFFFF;
+
+  --cat-developer-from: #0F766E;
+  --cat-developer-to: #115E59;
+  --cat-developer-ink: #FFFFFF;
+
+  --cat-design-from: #7C3AED;
+  --cat-design-to: #5B21B6;
+  --cat-design-ink: #FFFFFF;
+
+  --cat-diagnostics-from: #B45309;
+  --cat-diagnostics-to: #92400E;
+  --cat-diagnostics-ink: #FFFFFF;
+
+  --cat-security-from: #E11D48;
+  --cat-security-to: #9F1239;
+  --cat-security-ink: #FFFFFF;
+
+  --cat-blue-from: #2563EB;
+  --cat-blue-to: #1E40AF;
+  --cat-violet-from: #7C3AED;
+  --cat-violet-to: #5B21B6;
+  --cat-teal-from: #0F766E;
+  --cat-teal-to: #115E59;
+  --cat-green-from: #15803D;
+  --cat-green-to: #166534;
+  --cat-amber-from: #B45309;
+  --cat-amber-to: #92400E;
+  --cat-orange-from: #C2410C;
+  --cat-orange-to: #9A3412;
+  --cat-red-from: #DC2626;
+  --cat-red-to: #991B1B;
+  --cat-rose-from: #E11D48;
+  --cat-rose-to: #9F1239;
+
+  --cat-from: var(--cat-utilities-from);
+  --cat-to: var(--cat-utilities-to);
+  --cat-ink: var(--cat-utilities-ink);
+}
+
+[data-cat="utilities"]   { --cat-from: var(--cat-utilities-from);   --cat-to: var(--cat-utilities-to);   --cat-ink: var(--cat-utilities-ink); }
+[data-cat="developer"]   { --cat-from: var(--cat-developer-from);   --cat-to: var(--cat-developer-to);   --cat-ink: var(--cat-developer-ink); }
+[data-cat="design"]      { --cat-from: var(--cat-design-from);      --cat-to: var(--cat-design-to);      --cat-ink: var(--cat-design-ink); }
+[data-cat="diagnostics"] { --cat-from: var(--cat-diagnostics-from); --cat-to: var(--cat-diagnostics-to); --cat-ink: var(--cat-diagnostics-ink); }
+[data-cat="security"]    { --cat-from: var(--cat-security-from);    --cat-to: var(--cat-security-to);    --cat-ink: var(--cat-security-ink); }
+
+[data-cat-accent="blue"]   { --cat-from: var(--cat-blue-from);   --cat-to: var(--cat-blue-to);   --cat-ink: #FFFFFF; }
+[data-cat-accent="violet"] { --cat-from: var(--cat-violet-from); --cat-to: var(--cat-violet-to); --cat-ink: #FFFFFF; }
+[data-cat-accent="teal"]   { --cat-from: var(--cat-teal-from);   --cat-to: var(--cat-teal-to);   --cat-ink: #FFFFFF; }
+[data-cat-accent="green"]  { --cat-from: var(--cat-green-from);  --cat-to: var(--cat-green-to);  --cat-ink: #FFFFFF; }
+[data-cat-accent="amber"]  { --cat-from: var(--cat-amber-from);  --cat-to: var(--cat-amber-to);  --cat-ink: #FFFFFF; }
+[data-cat-accent="orange"] { --cat-from: var(--cat-orange-from); --cat-to: var(--cat-orange-to); --cat-ink: #FFFFFF; }
+[data-cat-accent="red"]    { --cat-from: var(--cat-red-from);    --cat-to: var(--cat-red-to);    --cat-ink: #FFFFFF; }
+[data-cat-accent="rose"]   { --cat-from: var(--cat-rose-from);   --cat-to: var(--cat-rose-to);   --cat-ink: #FFFFFF; }
+
+/* ============================================================
    TOOL SCOPED TYPOGRAPHY & UTILITIES (Tools & Tools Hub only)
    ============================================================ */
 .ts-root,
@@ -1469,13 +1548,13 @@ html[data-theme="light"],
 body.is-tool-page {
   font-family: var(--ts-font-sans, "Scoutie Sans", sans-serif);
   font-optical-sizing: auto;
-  --font-heading: "Scoutie Sans", sans-serif;
-  --font-body: "Scoutie Sans", sans-serif;
-  --font-sans: "Scoutie Sans", sans-serif;
+  --font-heading: var(--ts-font-heading);
+  --font-body: var(--ts-font-sans);
+  --font-sans: var(--ts-font-sans);
 }
 
 .scoutie-sans {
-  font-family: "Scoutie Sans", sans-serif;
+  font-family: var(--ts-font-sans, "Scoutie Sans", sans-serif);
   font-optical-sizing: auto;
   font-style: normal;
 }

@@ -2,7 +2,6 @@
 @import "tailwindcss";
 @import "../../../packages/tool-shell/src/styles/tokens.css";
 @import "../../../packages/tool-shell/src/styles/base.css";
-@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap');
 
 :root {
   /* Canonical Breakpoint Tokens */
@@ -98,7 +97,7 @@ html, body {
   height: 100%;
   background-color: var(--bg);
   color: var(--text);
-  font-family: 'Manrope', var(--ts-font-sans), sans-serif;
+  font-family: var(--ts-font-sans);
   transition: background-color var(--ts-dur-base, 200ms) var(--ts-ease),
               color var(--ts-dur-base, 200ms) var(--ts-ease);
 }

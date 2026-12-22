@@ -27,10 +27,11 @@ import {
 } from '../../models/watermark.models';
 import { CoordinateGeometryService, ViewportTransform } from '../../services/coordinate-geometry.service';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-canvas-workspace',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div 
@@ -70,23 +71,23 @@ import { CoordinateGeometryService, ViewportTransform } from '../../services/coo
 
       <!-- Floating Canvas Info Badge -->
       <div class="canvas-info-badge">
-        <span>{{ imageWidth() }} × {{ imageHeight() }}px</span>
+        <span>{{ 'watermark-remover.canvasWorkspace.px' | transloco : { v0: (imageWidth()), v1: (imageHeight()) } }}</span>
         <span class="zoom-pill">{{ Math.round(zoom() * 100) }}%</span>
         @if (regions().length > 0) {
           <span class="regions-pill">{{ regions().length }} {{ regions().length === 1 ? 'region' : 'regions' }}</span>
         }
         @if (protectedRegions().length > 0) {
-          <span class="protect-pill">{{ protectedRegions().length }} protected</span>
+          <span class="protect-pill">{{ 'watermark-remover.canvasWorkspace.protected' | transloco : { v0: (protectedRegions().length) } }}</span>
         }
       </div>
 
       <!-- Multiple Watermark Regions Quick Strip -->
       @if (regions().length > 0) {
-        <div class="regions-floating-strip animate-fade-in" role="list" aria-label="Selected Watermark Regions">
+        <div class="regions-floating-strip animate-fade-in" role="list" [attr.aria-label]="'watermark-remover.canvasWorkspace.selectedWatermarkRegionsAria' | transloco">
           <div class="strip-header">
-            <span class="strip-title">Regions ({{ regions().length }})</span>
-            <button type="button" class="strip-clear-all" (click)="clearAllRegions()" title="Clear all regions">
-              Clear All
+            <span class="strip-title">{{ 'watermark-remover.canvasWorkspace.regions' | transloco : { v0: (regions().length) } }}</span>
+            <button type="button" class="strip-clear-all" (click)="clearAllRegions()" [attr.title]="'watermark-remover.canvasWorkspace.clearAllRegionsTitle' | transloco">
+              {{ 'watermark-remover.canvasWorkspace.clearAll' | transloco }}
             </button>
           </div>
           <div class="regions-chips-row">
@@ -100,14 +101,14 @@ import { CoordinateGeometryService, ViewportTransform } from '../../services/coo
               >
                 <span class="region-name">{{ reg.name }}</span>
                 @if (reg.processed) {
-                  <span class="processed-tag" title="Inpainted">✓</span>
+                  <span class="processed-tag" [attr.title]="'watermark-remover.canvasWorkspace.inpaintedTitle' | transloco">✓</span>
                 }
                 <button 
                   type="button" 
                   class="region-del-btn" 
                   (click)="deleteRegion(reg.id, $event)"
-                  title="Remove this selection"
-                  aria-label="Remove region"
+                  [attr.title]="'watermark-remover.canvasWorkspace.removeThisSelectionTitle' | transloco"
+                  [attr.aria-label]="'watermark-remover.canvasWorkspace.removeRegionAria' | transloco"
                 >
                   ×
                 </button>

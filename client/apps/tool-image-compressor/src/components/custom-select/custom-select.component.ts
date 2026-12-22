@@ -11,9 +11,11 @@ import {
   inject
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { TsIconComponent } from '@acklet/tool-shell';
+import { ToolI18nService, TsIconComponent } from '@acklet/tool-shell';
 import { DropdownManagerService } from '../../services/dropdown-manager.service';
+import { tc } from '../../services/compressor-i18n.util';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 export interface CustomSelectOption {
   value: string;
   label: string;
@@ -28,7 +30,7 @@ let nextCustomSelectId = 0;
 @Component({
   selector: 'app-custom-select',
   standalone: true,
-  imports: [CommonModule, TsIconComponent],
+  imports: [CommonModule, TsIconComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div
@@ -47,14 +49,14 @@ let nextCustomSelectId = 0;
         (keydown)="onTriggerKeydown($event)"
         [attr.aria-expanded]="isOpen()"
         [attr.aria-haspopup]="'listbox'"
-        [attr.aria-label]="ariaLabel()"
+        [attr.aria-label]="resolvedAriaLabel()"
       >
         <div class="trigger-label-group">
           @if (selectedOption()?.icon; as iconName) {
             <ts-icon [name]="iconName" [size]="size() === 'sm' ? 12 : 14" class="trigger-icon" />
           }
           <span class="trigger-text">
-            {{ selectedOption()?.label || placeholder() }}
+            {{ selectedOption()?.label || resolvedPlaceholder() }}
           </span>
           @if (selectedOption()?.badge; as b) {
             <span class="trigger-badge font-mono">{{ b }}</span>
@@ -71,7 +73,7 @@ let nextCustomSelectId = 0;
         <div
           class="select-dropdown-menu animate-scale-up"
           role="listbox"
-          [attr.aria-label]="ariaLabel()"
+          [attr.aria-label]="resolvedAriaLabel()"
           tabindex="-1"
           (keydown)="onMenuKeydown($event)"
         >
@@ -426,14 +428,18 @@ let nextCustomSelectId = 0;
 export class CustomSelectComponent {
   private readonly elementRef = inject(ElementRef);
   private readonly dropdownManager = inject(DropdownManagerService);
+  private readonly i18n = inject(ToolI18nService, { optional: true });
   readonly selectId = `custom-select-${++nextCustomSelectId}`;
 
   readonly options = input.required<CustomSelectOption[]>();
   readonly value = input<string>('');
-  readonly placeholder = input<string>('Select an option');
+  readonly placeholder = input<string>('');
   readonly disabled = input<boolean>(false);
   readonly size = input<'sm' | 'md'>('md');
-  readonly ariaLabel = input<string>('Select option');
+  readonly ariaLabel = input<string>('');
+
+  readonly resolvedPlaceholder = computed(() => this.placeholder() || tc(this.i18n, 'common.status.selectOption'));
+  readonly resolvedAriaLabel = computed(() => this.ariaLabel() || tc(this.i18n, 'common.status.selectOption'));
 
   readonly valueChange = output<string>();
 

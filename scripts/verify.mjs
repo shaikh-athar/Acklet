@@ -156,6 +156,8 @@ console.log(`${colors.bold}▶ [Level A] Static, Architecture & Type Checks${col
 if (runFrontend) {
   allPassed = runStep('Glass Styling Constraints', 'node scripts/check-glass.mjs', repoRoot) && allPassed;
   allPassed = runStep('Tool Shell & Portal Isolation', 'node scripts/check-shell-isolation.mjs', repoRoot) && allPassed;
+  allPassed = runStep('i18n Dictionary & Placeholder Parity', 'node scripts/check-i18n.mjs', repoRoot) && allPassed;
+  allPassed = runStep('i18n Template Hardcoded String Guard', 'node scripts/check-template-i18n.mjs', repoRoot) && allPassed;
   allPassed = runStep('TypeScript Compilation (tsc -b --noEmit)', 'npx tsc -b --noEmit', clientDir) && allPassed;
   allPassed = runStep('Shared Package Unit Tests (vitest)', 'npx vitest run packages/shared/src/subdomain.util.spec.ts', clientDir) && allPassed;
 }

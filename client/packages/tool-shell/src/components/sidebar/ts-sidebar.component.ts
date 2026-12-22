@@ -1,16 +1,20 @@
 import { Component, input, inject, signal, computed, effect, HostListener, ElementRef, ChangeDetectionStrategy, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ToolRegistryItem } from '@acklet/tool-registry';
-import { getToolsHubUrl, getPortalUrl } from '@acklet/shared';
+import { getToolsHubUrl, getPortalUrl, hasI18nKey } from '@acklet/shared';
 import { ToolSidebarService } from '../../services/tool-sidebar.service';
 import { SidebarStateService } from '../../services/sidebar-state.service';
 import { TsIconComponent } from '../icon/ts-icon.component';
+import { TsAnimatedIconComponent } from '../icon/ts-animated-icon.component';
+import { TsAckletLogoComponent } from '../icon/ts-acklet-logo.component';
 import { TsToolListComponent, FAVORITES_KEY } from './ts-tool-list.component';
 import { TsSearchComponent } from '../search/ts-search.component';
 import { TsTooltipDirective } from '../primitive/ts-tooltip.directive';
 import { ToolSettingsService } from '../../services/tool-settings.service';
 import { DrawerGestureService } from '../../services/drawer-gesture.service';
+import { ToolI18nService } from '../../services/tool-i18n.service';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'ts-sidebar',
   standalone: true,
@@ -25,9 +29,11 @@ import { DrawerGestureService } from '../../services/drawer-gesture.service';
   imports: [
     CommonModule,
     TsIconComponent,
+    TsAnimatedIconComponent,
+    TsAckletLogoComponent,
     TsToolListComponent,
     TsSearchComponent,
-    TsTooltipDirective
+    TsTooltipDirective, TranslocoPipe
   ],
   template: `
     <!-- Desktop Left Sidebar (Floating / Pinned Card) -->
@@ -39,15 +45,29 @@ import { DrawerGestureService } from '../../services/drawer-gesture.service';
       [attr.aria-hidden]="sidebarState.isHidden()"
       [inert]="sidebarState.isHidden()"
       [style.width.px]="sidebarWidth()"
-      aria-label="Tool Navigation Directory"
+      [attr.aria-label]="i18n.t('shell.sidebar.directoryAria')"
     >
       <div class="ts-sidebar-inner">
         <!-- 1. Top Action Rows: All tools + Search tools -->
         <div class="ts-sidebar-top-actions">
-          <!-- Row 1: grid icon + All tools -->
-          <a [href]="hubUrl" class="ts-action-row" title="Browse all tools" aria-label="Browse all tools">
-            <ts-icon name="grid" [size]="20" class="ts-action-row-icon" />
-            <span class="ts-action-row-label">All tools</span>
+          <!-- Row 1: 3x3 animated grid icon + All tools -->
+          <a
+            [href]="hubUrl"
+            class="ts-action-row"
+            [title]="i18n.t('shell.sidebar.browseAllTools')"
+            [attr.aria-label]="i18n.t('shell.sidebar.browseAllTools')"
+            (pointerenter)="hoveredAction.set('all-tools')"
+            (pointerleave)="clearActionHover('all-tools')"
+            (focus)="hoveredAction.set('all-tools')"
+            (blur)="clearActionHover('all-tools')"
+          >
+            <ts-animated-icon
+              name="grid-3x3"
+              [size]="19"
+              class="ts-action-row-icon"
+              [active]="hoveredAction() === 'all-tools'"
+            />
+            <span class="ts-action-row-label">{{ i18n.t('shell.drawer.allToolsTitle') }}</span>
           </a>
 
           <!-- Row 2: search icon + Search tools OR Inline ts-search -->
@@ -64,11 +84,20 @@ import { DrawerGestureService } from '../../services/drawer-gesture.service';
             <button 
               type="button" 
               class="ts-action-row ts-action-search-btn"
+              (pointerenter)="hoveredAction.set('search-tools')"
+              (pointerleave)="clearActionHover('search-tools')"
+              (focus)="hoveredAction.set('search-tools')"
+              (blur)="clearActionHover('search-tools')"
               (click)="openSearch()"
-              aria-label="Search tools"
+              [attr.aria-label]="i18n.t('shell.sidebar.searchTools')"
             >
-              <ts-icon name="search" [size]="20" class="ts-action-row-icon" />
-              <span class="ts-action-row-label">Search tools</span>
+              <ts-animated-icon
+                name="search"
+                [size]="19"
+                class="ts-action-row-icon"
+                [active]="hoveredAction() === 'search-tools'"
+              />
+              <span class="ts-action-row-label">{{ i18n.t('shell.sidebar.searchTools') }}</span>
               <kbd class="ts-search-kbd">⌘K</kbd>
             </button>
           }
@@ -92,19 +121,35 @@ import { DrawerGestureService } from '../../services/drawer-gesture.service';
             class="ts-footer-btn" 
             target="_blank" 
             rel="noopener noreferrer" 
-            tsTooltip="Help & Support" 
-            aria-label="Help & Support"
+            [tsTooltip]="i18n.t('shell.sidebar.helpTooltip')"
+            [attr.aria-label]="i18n.t('shell.sidebar.helpTooltip')"
+            (pointerenter)="hoveredAction.set('footer-help')"
+            (pointerleave)="clearActionHover('footer-help')"
+            (focus)="hoveredAction.set('footer-help')"
+            (blur)="clearActionHover('footer-help')"
           >
-            <ts-icon name="help-circle" [size]="18" />
+            <ts-animated-icon
+              name="circle-question-mark"
+              [size]="18"
+              [active]="hoveredAction() === 'footer-help'"
+            />
           </a>
           <button
             type="button"
             class="ts-footer-btn ts-settings-footer-btn"
+            (pointerenter)="hoveredAction.set('footer-settings')"
+            (pointerleave)="clearActionHover('footer-settings')"
+            (focus)="hoveredAction.set('footer-settings')"
+            (blur)="clearActionHover('footer-settings')"
             (click)="toggleSettings()"
-            tsTooltip="Settings"
-            aria-label="Settings"
+            [tsTooltip]="i18n.t('shell.settings.title')"
+            [attr.aria-label]="i18n.t('shell.settings.title')"
           >
-            <ts-icon name="settings" [size]="18" />
+            <ts-animated-icon
+              name="settings"
+              [size]="18"
+              [active]="hoveredAction() === 'footer-settings'"
+            />
           </button>
         </div>
       </div>
@@ -121,7 +166,7 @@ import { DrawerGestureService } from '../../services/drawer-gesture.service';
         (pointerup)="onBackdropPointerUp($event)"
         role="dialog" 
         aria-modal="true" 
-        aria-label="Navigation Menu"
+        [attr.aria-label]="i18n.t('shell.sidebar.mobileMenuAria')"
       >
         <aside 
           class="ts-mobile-sheet-panel" 
@@ -136,14 +181,14 @@ import { DrawerGestureService } from '../../services/drawer-gesture.service';
         >
           <div class="ts-sheet-header">
             <a [href]="hubUrl" class="ts-brand-link" (click)="sidebarService.closeMobileDrawer()">
-              <ts-icon name="zap" [size]="18" />
-              <span class="ts-brand-wordmark">Acklet Tools</span>
+              <ts-acklet-logo [size]="20" class="ts-brand-mark" />
+              <span class="ts-brand-wordmark">Acklet</span>
             </a>
             <button 
               type="button" 
               class="ts-sheet-close-btn"
               (click)="onCloseButtonClick($event)"
-              aria-label="Close menu"
+              [attr.aria-label]="i18n.t('shell.drawer.shortcutClose')"
             >
               <ts-icon name="x" [size]="18" />
             </button>
@@ -151,9 +196,22 @@ import { DrawerGestureService } from '../../services/drawer-gesture.service';
           <div class="ts-sidebar-inner ts-mobile-sidebar-inner">
             <!-- 1. Top Action Rows: All tools + Search tools -->
             <div class="ts-sidebar-top-actions">
-              <a [href]="hubUrl" class="ts-action-row" (click)="sidebarService.closeMobileDrawer()" title="Browse all tools" aria-label="Browse all tools">
-                <ts-icon name="grid" [size]="20" class="ts-action-row-icon" />
-                <span class="ts-action-row-label">All tools</span>
+              <a
+                [href]="hubUrl"
+                class="ts-action-row"
+                (pointerenter)="hoveredAction.set('mobile-all-tools')"
+                (pointerleave)="clearActionHover('mobile-all-tools')"
+                (click)="sidebarService.closeMobileDrawer()"
+                [title]="i18n.t('shell.sidebar.browseAllTools')"
+                [attr.aria-label]="i18n.t('shell.sidebar.browseAllTools')"
+              >
+                <ts-animated-icon
+                  name="grid-3x3"
+                  [size]="19"
+                  class="ts-action-row-icon"
+                  [active]="hoveredAction() === 'mobile-all-tools'"
+                />
+                <span class="ts-action-row-label">{{ i18n.t('shell.drawer.allToolsTitle') }}</span>
               </a>
 
               @if (showInlineSearch()) {
@@ -169,11 +227,18 @@ import { DrawerGestureService } from '../../services/drawer-gesture.service';
                 <button 
                   type="button" 
                   class="ts-action-row ts-action-search-btn"
+                  (pointerenter)="hoveredAction.set('mobile-search')"
+                  (pointerleave)="clearActionHover('mobile-search')"
                   (click)="openSearch()"
-                  aria-label="Search tools"
+                  [attr.aria-label]="i18n.t('shell.sidebar.searchTools')"
                 >
-                  <ts-icon name="search" [size]="20" class="ts-action-row-icon" />
-                  <span class="ts-action-row-label">Search tools</span>
+                  <ts-animated-icon
+                    name="search"
+                    [size]="19"
+                    class="ts-action-row-icon"
+                    [active]="hoveredAction() === 'mobile-search'"
+                  />
+                  <span class="ts-action-row-label">{{ i18n.t('shell.sidebar.searchTools') }}</span>
                   <kbd class="ts-search-kbd">⌘K</kbd>
                 </button>
               }
@@ -196,20 +261,20 @@ import { DrawerGestureService } from '../../services/drawer-gesture.service';
                 class="ts-footer-btn" 
                 target="_blank" 
                 rel="noopener noreferrer" 
-                tsTooltip="Help & Support" 
-                aria-label="Help & Support"
+                [tsTooltip]="i18n.t('shell.sidebar.helpTooltip')"
+                [attr.aria-label]="i18n.t('shell.sidebar.helpTooltip')"
                 (click)="onHelpClick($event)"
               >
-                <ts-icon name="help-circle" [size]="18" />
+                <ts-animated-icon name="circle-question-mark" [size]="18" />
               </a>
               <button
                 type="button"
                 class="ts-footer-btn ts-settings-footer-btn"
                 (click)="onSettingsClick($event)"
-                tsTooltip="Settings"
-                aria-label="Settings"
+                [tsTooltip]="i18n.t('shell.settings.title')"
+                [attr.aria-label]="i18n.t('shell.settings.title')"
               >
-                <ts-icon name="settings" [size]="18" />
+                <ts-animated-icon name="settings" [size]="18" />
               </button>
             </div>
           </div>
@@ -223,7 +288,7 @@ import { DrawerGestureService } from '../../services/drawer-gesture.service';
       height: 100%;
       min-height: 0;
       position: absolute;
-      left: 0;
+      inset-inline-start: 0;
       top: 0;
       bottom: 0;
       width: var(--sidebar-width, 272px);
@@ -234,7 +299,7 @@ import { DrawerGestureService } from '../../services/drawer-gesture.service';
 
     :host(.is-pinned) {
       position: relative;
-      left: auto;
+      inset-inline-start: auto;
       top: auto;
       bottom: auto;
       width: 100%;
@@ -919,6 +984,7 @@ export class TsSidebarComponent implements OnDestroy {
   readonly sidebarState = inject(SidebarStateService);
   readonly sidebarService = inject(ToolSidebarService);
   readonly settingsService = inject(ToolSettingsService);
+  readonly i18n = inject(ToolI18nService);
   readonly sidebarWidth = computed(() => this.sidebarService.width());
   readonly portalUrl = getPortalUrl();
   readonly hubUrl = getToolsHubUrl();
@@ -931,6 +997,13 @@ export class TsSidebarComponent implements OnDestroy {
   readonly searchQuery = signal<string>('');
   readonly copiedLink = signal<boolean>(false);
   readonly isFavorited = signal<boolean>(false);
+  readonly hoveredAction = signal<string | null>(null);
+
+  clearActionHover(key: string): void {
+    if (this.hoveredAction() === key) {
+      this.hoveredAction.set(null);
+    }
+  }
 
   openSearch(): void {
     this.showInlineSearch.set(true);
@@ -1180,20 +1253,23 @@ export class TsSidebarComponent implements OnDestroy {
     const t = this.tool();
     if (!t) return [];
     if (t.navLinks && t.navLinks.length > 0) {
-      return t.navLinks;
+      return t.navLinks.map(l => ({
+        ...l,
+        label: l.label === 'Tool' ? this.i18n.t('shell.nav.tool') : (hasI18nKey(l.label) ? this.i18n.t(l.label) : l.label),
+      }));
     }
-    const links = [{ id: 'tool', label: 'Tool' }];
+    const links = [{ id: 'tool', label: this.i18n.t('shell.nav.tool') }];
     if (t.about || t.description || t.shortDescription || (t.features && t.features.length > 0)) {
-      links.push({ id: 'about', label: 'About' });
+      links.push({ id: 'about', label: this.i18n.t('shell.nav.about') });
     }
     if ((t.howTo && t.howTo.length > 0) || (t.howItWorks && t.howItWorks.length > 0)) {
-      links.push({ id: 'how-to-use', label: 'How to use' });
+      links.push({ id: 'how-to-use', label: this.i18n.t('shell.nav.howToUse') });
     }
     if (t.faqs && t.faqs.length > 0) {
-      links.push({ id: 'faq', label: 'FAQ' });
+      links.push({ id: 'faq', label: this.i18n.t('shell.nav.faq') });
     }
     if ((t.related && t.related.length > 0) || (t.suggestedTools && t.suggestedTools.length > 0)) {
-      links.push({ id: 'related', label: 'Related' });
+      links.push({ id: 'related', label: this.i18n.t('shell.nav.related') });
     }
     return links;
   });

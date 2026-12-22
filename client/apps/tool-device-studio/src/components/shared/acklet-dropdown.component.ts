@@ -11,8 +11,10 @@ import {
   inject
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { TsIconComponent } from '@acklet/tool-shell';
+import { hasI18nKey } from '@acklet/shared';
+import { ToolI18nService, TsIconComponent } from '@acklet/tool-shell';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 export interface DropdownOption {
   value: string;
   label: string;
@@ -20,17 +22,18 @@ export interface DropdownOption {
   badge?: string;
   description?: string;
   disabled?: boolean;
+  noTranslate?: boolean;
 }
 
 @Component({
   selector: 'app-acklet-dropdown',
   standalone: true,
-  imports: [CommonModule, TsIconComponent],
+  imports: [CommonModule, TsIconComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="acklet-dropdown-wrapper" [class.is-disabled]="disabled()" [class.is-open]="isOpen()">
       @if (label()) {
-        <label class="dropdown-label">{{ label() }}</label>
+        <label class="dropdown-label">{{ tr(label()) }}</label>
       }
 
       <!-- Trigger Button -->
@@ -40,7 +43,7 @@ export interface DropdownOption {
         [class.is-active]="isOpen()"
         [attr.aria-expanded]="isOpen()"
         [attr.aria-haspopup]="'listbox'"
-        [attr.aria-label]="label() || placeholder()"
+        [attr.aria-label]="tr(label() || placeholder())"
         [disabled]="disabled()"
         (click)="toggleOpen($event)"
         (keydown)="onTriggerKeydown($event)"
@@ -49,11 +52,11 @@ export interface DropdownOption {
           @if (selectedOption()?.icon || icon()) {
             <ts-icon [name]="selectedOption()?.icon || icon()" [size]="15" class="trigger-icon" />
           }
-          <span class="trigger-text" [class.is-placeholder]="!selectedOption()">
-            {{ selectedOption()?.label || placeholder() }}
+          <span class="trigger-text" [class.is-placeholder]="!selectedOption()" [attr.translate]="selectedOption()?.noTranslate ? 'no' : null">
+            {{ tr(selectedOption()?.label || placeholder()) }}
           </span>
           @if (selectedOption()?.badge) {
-            <span class="trigger-badge">{{ selectedOption()!.badge }}</span>
+            <span class="trigger-badge">{{ tr(selectedOption()!.badge) }}</span>
           }
         </div>
         <ts-icon name="chevron-down" [size]="14" class="trigger-chevron" [class.rotated]="isOpen()" />
@@ -64,13 +67,13 @@ export interface DropdownOption {
         <div
           class="dropdown-menu custom-scrollbar"
           role="listbox"
-          [attr.aria-label]="label() || placeholder()"
+          [attr.aria-label]="tr(label() || placeholder())"
           (click)="$event.stopPropagation()"
         >
           @if (options().length === 0) {
             <div class="dropdown-empty-state">
               <ts-icon name="alert-circle" [size]="14" />
-              <span>{{ emptyText() }}</span>
+              <span>{{ tr(emptyText()) }}</span>
             </div>
           } @else {
             <div class="dropdown-list">
@@ -91,13 +94,13 @@ export interface DropdownOption {
                       <ts-icon [name]="opt.icon" [size]="14" class="item-icon" />
                     }
                     <div class="item-text-group">
-                      <span class="item-label">{{ opt.label }}</span>
+                      <span class="item-label" [attr.translate]="opt.noTranslate ? 'no' : null">{{ tr(opt.label) }}</span>
                       @if (opt.description) {
-                        <span class="item-desc">{{ opt.description }}</span>
+                        <span class="item-desc">{{ tr(opt.description) }}</span>
                       }
                     </div>
                     @if (opt.badge) {
-                      <span class="item-badge">{{ opt.badge }}</span>
+                      <span class="item-badge">{{ tr(opt.badge) }}</span>
                     }
                   </div>
 
@@ -394,6 +397,12 @@ export interface DropdownOption {
 })
 export class AckletDropdownComponent {
   private readonly elRef = inject(ElementRef);
+  private readonly i18n = inject(ToolI18nService, { optional: true });
+
+  public tr(val?: string | null): string {
+    if (!val) return '';
+    return this.i18n && hasI18nKey(val) ? this.i18n.t(val) : val;
+  }
 
   public readonly options = input.required<DropdownOption[]>();
   public readonly value = input<string | null | undefined>('');

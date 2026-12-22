@@ -202,6 +202,8 @@ export class IconComponent {
     scissors: LucideScissors,
     'pdf-compress': LucideMinimize2,
     'minimize-2': LucideMinimize2,
+    'pdf-organize': LucideLayoutGrid,
+    'pdf-crop': LucideLayoutGrid,
     'arrow-up-right': LucideArrowUpRight,
     'chevron-down': LucideChevronDown,
     'chevron-right': LucideChevronRight,

@@ -94,6 +94,74 @@ export async function renderFirstPageThumbnail(
   return map.get(1) ?? null;
 }
 
+export interface RenderedPagePreview {
+  dataUrl: string;
+  width: number;
+  height: number;
+}
+
+/**
+ * Renders a single PDF page at high resolution for the visual Crop preview and Result before/after comparison.
+ */
+export async function renderPdfPagePreview(
+  bytes: Uint8Array,
+  pageNumber = 1,
+  targetWidth = 720,
+  signal?: AbortSignal,
+  rotationDelta = 0
+): Promise<RenderedPagePreview | null> {
+  if (!canRenderCanvas() || signal?.aborted) return null;
+
+  const pdfjs = await getPdfJs();
+  const loadingTask = pdfjs.getDocument({
+    data: new Uint8Array(bytes),
+    useWorkerFetch: false
+  });
+
+  let canvas: HTMLCanvasElement | null = null;
+  try {
+    const pdfDoc = await loadingTask.promise;
+    if (signal?.aborted || pageNumber < 1 || pageNumber > pdfDoc.numPages) return null;
+
+    const page = await pdfDoc.getPage(pageNumber);
+    try {
+      const totalRot = (((page.rotate || 0) + rotationDelta) % 360 + 360) % 360;
+      const baseViewport = page.getViewport({ scale: 1, rotation: totalRot });
+      const scale = Math.max(0.25, Math.min(2.4, targetWidth / Math.max(1, baseViewport.width)));
+      const viewport = page.getViewport({ scale, rotation: totalRot });
+
+      canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.floor(viewport.width));
+      canvas.height = Math.max(1, Math.floor(viewport.height));
+
+      const ctx = canvas.getContext('2d', { alpha: false });
+      if (!ctx) return null;
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      await page.render({ canvasContext: ctx, viewport, canvas }).promise;
+      if (signal?.aborted) return null;
+
+      return {
+        dataUrl: canvas.toDataURL('image/png'),
+        width: canvas.width,
+        height: canvas.height
+      };
+    } finally {
+      page.cleanup();
+    }
+  } catch {
+    return null;
+  } finally {
+    if (canvas) {
+      canvas.width = 0;
+      canvas.height = 0;
+    }
+    await loadingTask.destroy().catch(() => undefined);
+  }
+}
+
 /**
  * Cached single-document pdf.js session for lazy viewport-driven thumbnail rendering.
  * Keeps UI responsive on 30+ page PDFs and destroys the worker/document on close.

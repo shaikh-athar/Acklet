@@ -83,9 +83,13 @@ export class ShortenerSecurityService {
       }
     }
 
-    // Self-reference check (loops back to our shortener domain)
+    // Self-reference check (loops back to our shortener domain/host)
     const currentHost = typeof window !== 'undefined' ? window.location.host.toLowerCase() : environment.shortDomain.toLowerCase();
-    if (hostname === currentHost || hostname === environment.shortDomain.toLowerCase() || hostname.endsWith('.acklet.com') && hostname.startsWith('urlshortener.')) {
+    if (
+      hostname === currentHost ||
+      hostname === environment.shortDomain.toLowerCase() ||
+      (hostname.endsWith('.acklet.com') && (hostname.startsWith('urlshortener.') || hostname.startsWith('tools.')))
+    ) {
       return {
         isValid: false,
         error: "This link can't be shortened.",

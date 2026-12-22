@@ -5,10 +5,11 @@ import { IconComponent } from '../icon/icon';
 import { SpotlightDirective } from '../../directives/spotlight.directive';
 import { getToolsHubUrl } from '@acklet/shared';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-category-card',
   standalone: true,
-  imports: [IconComponent, SpotlightDirective],
+  imports: [IconComponent, SpotlightDirective, TranslocoPipe],
   template: `
     <a [href]="hubUrl + '?category=' + category().slug"
        class="cat-card-root shimmer-border" [style.--cat-color]="category().color" appSpotlight>
@@ -16,8 +17,8 @@ import { getToolsHubUrl } from '@acklet/shared';
         <app-icon [name]="category().icon" class="cat-icon size-6" />
       </div>
       <div class="cat-info">
-        <div class="cat-name">{{ category().name }}</div>
-        <div class="cat-count">{{ category().toolCount }} tools</div>
+        <div class="cat-name">{{ ('portal.categories.' + category().slug) | transloco }}</div>
+        <div class="cat-count">{{ 'portal.categoryCard.tools' | transloco : { v0: (category().toolCount) } }}</div>
       </div>
       <div class="cat-arrow">
         <app-icon name="arrow-right" class="size-3.5" />

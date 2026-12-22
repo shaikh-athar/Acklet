@@ -41,6 +41,7 @@ import { renderFirstPageThumbnail, renderPdfThumbnails } from '../core/pdf-thumb
 import { unlockPdfWithPassword } from '../core/pdf-crypto';
 import { PdfUnlockPromptComponent } from './pdf-unlock-prompt.component';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 const INITIAL_THUMBNAIL_LIMIT = 48;
 const MAX_SPLIT_BATCH_FILES = 20;
 
@@ -83,7 +84,7 @@ interface SplitResultView {
     TsErrorBannerComponent,
     TsResultCardComponent,
     PdfUnlockPromptComponent,
-    HlmButton
+    HlmButton, TranslocoPipe
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -109,28 +110,28 @@ interface SplitResultView {
         <div class="pdf-upload-stage">
           <ts-file-dropzone
             icon="scissors"
-            heading="Split PDF"
-            subtext="Drop one or more PDF files here"
-            buttonLabel="Select PDFs"
+            heading="pdf.splitPanel.heading"
+            subtext="pdf.splitPanel.subtext"
+            [buttonLabel]="'pdf.compressPanel.selectPdfs' | transloco"
             [multiple]="true"
-            [limitsText]="'Up to ' + maxFiles + ' files, ' + maxFileMb + ' MB each, ' + maxPages + ' pages max'"
+            [limitsText]="'pdf.compressPanel.limitsMaxPages' | transloco : { maxFiles: maxFiles, maxFileMb: maxFileMb, maxPages: maxPages }"
             [disabled]="isReadingFile() || isProcessing()"
             (filesSelected)="onFilesSelected($event)"
           />
           @if (isReadingFile()) {
-            <ts-progress-bar [indeterminate]="true" label="Reading PDF..." />
+            <ts-progress-bar [indeterminate]="true" [label]="'pdf.compressPanel.readingPdf' | transloco" />
           }
           @if (undoStack().length > 0) {
             <button type="button" class="pdf-undo-restore-btn" (click)="undo()">
               <ts-icon name="undo" [size]="15" />
-              <span>Undo last change</span>
+              <span>{{ 'pdf.compressPanel.undoLastChange' | transloco }}</span>
             </button>
           }
         </div>
       } @else {
         <div class="pdf-workspace-grid">
           <!-- Left: Single Document Thumbnails OR Batch List -->
-          <section class="pdf-stage-card" aria-label="PDF pages">
+          <section class="pdf-stage-card" [attr.aria-label]="'pdf.splitPanel.pdfPagesAria' | transloco">
             @if (singleDoc(); as doc) {
               @let activePages = activePageNumbers();
               <header class="pdf-stage-header">
@@ -155,7 +156,7 @@ interface SplitResultView {
                       (click)="undo()"
                     >
                       <ts-icon name="undo" [size]="15" />
-                      <span>Undo</span>
+                      <span>{{ 'pdf.compressPanel.undo' | transloco }}</span>
                     </button>
                   }
                   @if (mode() === 'range') {
@@ -165,7 +166,7 @@ interface SplitResultView {
                       [disabled]="isProcessing()"
                       (click)="selectAllPages()"
                     >
-                      Select all
+                      {{ 'pdf.splitPanel.selectAll' | transloco }}
                     </button>
                     <button
                       type="button"
@@ -173,7 +174,7 @@ interface SplitResultView {
                       [disabled]="isProcessing() || selectedPages().length === 0"
                       (click)="clearPageSelection()"
                     >
-                      Clear
+                      {{ 'common.actions.clear' | transloco }}
                     </button>
                   }
                   <button
@@ -183,7 +184,7 @@ interface SplitResultView {
                     (click)="addPicker.openPicker()"
                   >
                     <ts-icon name="plus" [size]="15" />
-                    <span>Add PDFs</span>
+                    <span>{{ 'pdf.compressPanel.addPdfs' | transloco }}</span>
                   </button>
                   <button
                     type="button"
@@ -192,12 +193,12 @@ interface SplitResultView {
                     (click)="resetAll()"
                   >
                     <ts-icon name="trash-2" [size]="15" />
-                    <span>Remove</span>
+                    <span>{{ 'pdf.splitPanel.remove' | transloco }}</span>
                   </button>
                 </div>
               </header>
 
-              <div class="pdf-pages-grid" role="list" aria-label="Document pages">
+              <div class="pdf-pages-grid" role="list" [attr.aria-label]="'pdf.splitPanel.documentPagesAria' | transloco">
                 @for (pageNum of visiblePageNumbers(); track pageNum) {
                   @let isSelected = mode() === 'range' && selectedPageSet().has(pageNum);
                   @let chunkNum = mode() === 'every-n' ? getChunkNumberForActive(pageNum) : (mode() === 'each-page' ? getActivePosition(pageNum) : null);
@@ -275,14 +276,14 @@ interface SplitResultView {
                   class="pdf-load-more-btn"
                   (click)="showMorePages()"
                 >
-                  Show more pages ({{ visibleLimit() }} of {{ activePages.length }})
+                  {{ 'pdf.splitPanel.showMorePagesOf' | transloco : { v0: (visibleLimit()), v1: (activePages.length) } }}
                 </button>
               }
             } @else {
               <!-- Batch Split File List (2+ PDFs) -->
               <header class="pdf-stage-header">
                 <div class="pdf-stage-title-wrap">
-                  <h2 class="pdf-stage-title">Batch split queue</h2>
+                  <h2 class="pdf-stage-title">{{ 'pdf.splitPanel.batchSplitQueue' | transloco }}</h2>
                   <span class="pdf-count-pill font-mono">{{ items().length }} / {{ maxFiles }}</span>
                 </div>
                 <div class="pdf-stage-actions">
@@ -294,7 +295,7 @@ interface SplitResultView {
                       (click)="undo()"
                     >
                       <ts-icon name="undo" [size]="15" />
-                      <span>Undo</span>
+                      <span>{{ 'pdf.compressPanel.undo' | transloco }}</span>
                     </button>
                   }
                   <button
@@ -304,7 +305,7 @@ interface SplitResultView {
                     (click)="addPicker.openPicker()"
                   >
                     <ts-icon name="plus" [size]="15" />
-                    <span>Add PDFs</span>
+                    <span>{{ 'pdf.compressPanel.addPdfs' | transloco }}</span>
                   </button>
                   <button
                     type="button"
@@ -313,7 +314,7 @@ interface SplitResultView {
                     (click)="resetAll()"
                   >
                     <ts-icon name="trash-2" [size]="15" />
-                    <span>Clear</span>
+                    <span>{{ 'common.actions.clear' | transloco }}</span>
                   </button>
                 </div>
               </header>
@@ -353,9 +354,9 @@ interface SplitResultView {
                 #addPicker
                 [multiple]="true"
                 [compact]="true"
-                heading="Add PDFs"
+                heading="pdf.compressPanel.addPdfs"
                 subtext=""
-                buttonLabel="Add PDFs"
+                [buttonLabel]="'pdf.compressPanel.addPdfs' | transloco"
                 [disabled]="isProcessing()"
                 (filesSelected)="onFilesSelected($event)"
               />
@@ -363,12 +364,12 @@ interface SplitResultView {
           </section>
 
           <!-- Right: Split Options + Action + Result -->
-          <aside class="pdf-options-card" aria-label="Split options">
+          <aside class="pdf-options-card" [attr.aria-label]="'pdf.splitPanel.splitOptionsAria' | transloco">
             <div class="pdf-options-header">
-              <h3 class="pdf-options-title">Split mode</h3>
+              <h3 class="pdf-options-title">{{ 'pdf.splitPanel.splitModeAria' | transloco }}</h3>
             </div>
 
-            <div class="pdf-mode-list" role="radiogroup" aria-label="Split mode">
+            <div class="pdf-mode-list" role="radiogroup" [attr.aria-label]="'pdf.splitPanel.splitModeAria' | transloco">
               <button
                 type="button"
                 role="radio"
@@ -378,7 +379,7 @@ interface SplitResultView {
                 [disabled]="isProcessing()"
                 (click)="setMode('range')"
               >
-                <span class="pdf-mode-name">Extract page range</span>
+                <span class="pdf-mode-name">{{ 'pdf.splitPanel.extractPageRange' | transloco }}</span>
                 <span class="pdf-mode-output font-mono">{{ items().length > 1 ? 'ZIP' : 'PDF' }}</span>
               </button>
 
@@ -391,7 +392,7 @@ interface SplitResultView {
                 [disabled]="isProcessing()"
                 (click)="setMode('every-n')"
               >
-                <span class="pdf-mode-name">Split every N pages</span>
+                <span class="pdf-mode-name">{{ 'pdf.splitPanel.splitEveryNPages' | transloco }}</span>
                 <span class="pdf-mode-output font-mono">ZIP</span>
               </button>
 
@@ -404,7 +405,7 @@ interface SplitResultView {
                 [disabled]="isProcessing()"
                 (click)="setMode('each-page')"
               >
-                <span class="pdf-mode-name">Extract every page</span>
+                <span class="pdf-mode-name">{{ 'pdf.splitPanel.extractEveryPage' | transloco }}</span>
                 <span class="pdf-mode-output font-mono">ZIP</span>
               </button>
             </div>
@@ -413,10 +414,10 @@ interface SplitResultView {
               <div class="pdf-field">
                 <div class="pdf-field-row">
                   <label class="pdf-field-label" for="splitRangeInput">
-                    Pages (1–{{ maxValidPage() }})
+                    {{ 'pdf.splitPanel.pages1' | transloco : { v0: (maxValidPage()) } }}
                   </label>
                   @if (singleDoc()) {
-                    <span class="pdf-field-count font-mono">{{ selectedPages().length }} selected</span>
+                    <span class="pdf-field-count font-mono">{{ 'pdf.splitPanel.selected' | transloco : { v0: (selectedPages().length) } }}</span>
                   }
                 </div>
                 <input
@@ -441,7 +442,7 @@ interface SplitResultView {
             @if (mode() === 'every-n') {
               <div class="pdf-field">
                 <label class="pdf-field-label" for="splitEveryNInput">
-                  Pages per file (1–{{ maxEveryN() }})
+                  {{ 'pdf.splitPanel.pagesPerFile1' | transloco : { v0: (maxEveryN()) } }}
                 </label>
                 <input
                   id="splitEveryNInput"
@@ -479,7 +480,7 @@ interface SplitResultView {
               [attr.aria-expanded]="showAdvanced()"
               (click)="showAdvanced.set(!showAdvanced())"
             >
-              <span>Advanced</span>
+              <span>{{ 'pdf.compressPanel.advanced' | transloco }}</span>
               <ts-icon [name]="showAdvanced() ? 'chevron-up' : 'chevron-down'" [size]="15" />
             </button>
 
@@ -492,18 +493,18 @@ interface SplitResultView {
                     (ngModelChange)="preserveMetadata.set($event)"
                     [disabled]="isProcessing()"
                   />
-                  <span>Keep document metadata</span>
+                  <span>{{ 'pdf.compressPanel.keepDocumentMetadata' | transloco }}</span>
                 </label>
 
                 <div class="pdf-field">
-                  <label class="pdf-field-label" for="splitPassword">Protect output (optional)</label>
+                  <label class="pdf-field-label" for="splitPassword">{{ 'pdf.compressPanel.protectOutputOptional' | transloco }}</label>
                   <input
                     id="splitPassword"
                     type="password"
                     class="pdf-text-input"
                     [ngModel]="outputPassword()"
                     (ngModelChange)="outputPassword.set($event)"
-                    placeholder="Optional password"
+                    [placeholder]="'pdf.compressPanel.optionalPasswordPlaceholder' | transloco"
                     autocomplete="new-password"
                     [disabled]="isProcessing()"
                   />
@@ -517,8 +518,7 @@ interface SplitResultView {
 
             <button
               type="button"
-              hlmBtn
-              class="pdf-primary-cta"
+              hlmBtn class="pdf-primary-cta"
               [disabled]="!canSplit()"
               (click)="runSplit()"
             >

@@ -2,38 +2,41 @@
 import { Component, inject, OnInit, OnDestroy, HostListener, ChangeDetectionStrategy, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
-import { TsIconComponent } from '@acklet/tool-shell';
+import { ToolI18nService, TsIconComponent } from '@acklet/tool-shell';
 import { SpeedTestService } from '../../services/speed-test.service';
 import { DeviceStudioStateService, resetDeviceStudioScroll } from '../../services/device-studio-state.service';
 import { DeviceModuleHeaderComponent } from '../shared/module-header.component';
 import { TechnicalDetailsComponent } from '../shared/technical-details.component';
 
+import { TranslocoPipe } from '@jsverse/transloco';
+import { tKey } from '@acklet/shared';
+import { translateDeviceEnum } from '../../utils/device-i18n';
 @Component({
   selector: 'app-speed-test-module',
   standalone: true,
-  imports: [CommonModule, TsIconComponent, DeviceModuleHeaderComponent, TechnicalDetailsComponent],
+  imports: [CommonModule, TsIconComponent, DeviceModuleHeaderComponent, TechnicalDetailsComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="speed-module-root">
 
       <!-- Module Header -->
       <app-device-module-header
-        title="Internet Speed Test"
+        [title]="'device-studio.historyReportsModule.internetSpeedTest' | transloco"
         icon="speed"
-        description="Measure your download speed, upload speed, and ping."
+        [description]="'tools.device-studio/speed.shortDescription' | transloco"
         [badge]="headerBadgeText()"
         [badgeType]="metrics().status === 'completed' ? 'active' : (isRunning() ? 'warn' : 'default')"
         (backClicked)="goBackToStudio()"
       >
         @if (isRunning()) {
-          <button type="button" class="btn-cancel" (click)="speed.cancelTest()" aria-label="Cancel speed test">
+          <button type="button" class="btn-cancel" (click)="speed.cancelTest()" [attr.aria-label]="'device-studio.speedTestModule.cancelSpeedTestAria' | transloco">
             <ts-icon name="alert-circle" [size]="14" />
-            <span>Cancel Test</span>
+            <span>{{ 'device-studio.speedTestModule.cancelTest' | transloco }}</span>
           </button>
         } @else {
-          <button type="button" class="btn-start" (click)="startTest()" aria-label="Start speed test">
+          <button type="button" class="btn-start" (click)="startTest()" [attr.aria-label]="'device-studio.speedTestModule.startSpeedTestAria' | transloco">
             <ts-icon [name]="metrics().status === 'completed' ? 'refresh-cw' : 'play'" [size]="15" />
-            <span>{{ metrics().status === 'completed' ? 'Run Again' : 'Start Speed Test' }}</span>
+            <span>{{ (metrics().status === 'completed' ? 'device-studio.common.runAgain' : 'device-studio.speedTestModule.startSpeedTest') | transloco }}</span>
           </button>
         }
       </app-device-module-header>
@@ -54,12 +57,12 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
                   type="button"
                   class="btn-go-action"
                   (click)="startTest()"
-                  aria-label="Start speed test"
+                  [attr.aria-label]="'device-studio.speedTestModule.startSpeedTestAria' | transloco"
                 >
                   <span class="go-pulse-ring" aria-hidden="true"></span>
-                  <span class="go-text">GO</span>
+                  <span class="go-text">{{ 'device-studio.speedTestModule.go' | transloco }}</span>
                 </button>
-                <div class="live-phase-text">{{ metrics().currentPhaseText }}</div>
+                <div class="live-phase-text">{{ translateDeviceEnum(metrics().currentPhaseText) }}</div>
               </div>
             } @else {
               <!-- Active / Completed Gauge Wrapper -->
@@ -105,7 +108,7 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
                 </svg>
 
                 <!-- Phase Status Subtitle -->
-                <div class="live-phase-text">{{ metrics().currentPhaseText }}</div>
+                <div class="live-phase-text">{{ translateDeviceEnum(metrics().currentPhaseText) }}</div>
               </div>
             }
 
@@ -118,8 +121,8 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
 
             <!-- Spacebar Shortcut Hint -->
             <div class="keyboard-hint">
-              <span class="kbd-badge">Space</span>
-              <span>to {{ isRunning() ? 'Cancel' : 'Start' }}</span>
+              <span class="kbd-badge">{{ 'device-studio.screenShareModule.space' | transloco }}</span>
+              <span>{{ (isRunning() ? 'device-studio.speedTestModule.toCancel' : 'device-studio.speedTestModule.toStart') | transloco }}</span>
             </div>
 
             <!-- Scorecard Grid (Download, Upload, Ping, Jitter) -->
@@ -129,19 +132,19 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
               <div class="score-box" [class.highlight]="metrics().status === 'download'">
                 <div class="score-icon-title">
                   <ts-icon name="download" [size]="15" />
-                  <span class="score-label">Download</span>
+                  <span class="score-label">{{ 'common.actions.download' | transloco }}</span>
                 </div>
                 <div class="score-val-wrap">
                   <span class="score-val">{{ metrics().downloadMbps !== null ? metrics().downloadMbps : '--' }}</span>
-                  <span class="unit">Mbps</span>
+                  <span class="unit">{{ 'device-studio.speedTestModule.mbps' | transloco }}</span>
                 </div>
                 <span class="score-subtext">
                   @if (metrics().status === 'download') {
                     Streaming payload...
                   } @else if (metrics().downloadMbps !== null) {
-                    Bandwidth measured
+                    {{ 'device-studio.speedTestModule.bandwidthMeasured' | transloco }}
                   } @else {
-                    Pending test
+                    {{ 'device-studio.speedTestModule.pendingTest' | transloco }}
                   }
                 </span>
               </div>
@@ -150,19 +153,19 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
               <div class="score-box" [class.highlight]="metrics().status === 'upload'">
                 <div class="score-icon-title">
                   <ts-icon name="upload" [size]="15" />
-                  <span class="score-label">Upload</span>
+                  <span class="score-label">{{ 'device-studio.speedTestModule.upload' | transloco }}</span>
                 </div>
                 <div class="score-val-wrap">
                   <span class="score-val">{{ metrics().uploadMbps !== null ? metrics().uploadMbps : '--' }}</span>
-                  <span class="unit">Mbps</span>
+                  <span class="unit">{{ 'device-studio.speedTestModule.mbps' | transloco }}</span>
                 </div>
                 <span class="score-subtext">
                   @if (metrics().status === 'upload') {
                     Uploading chunks...
                   } @else if (metrics().uploadMbps !== null) {
-                    Throughput measured
+                    {{ 'device-studio.speedTestModule.throughputMeasured' | transloco }}
                   } @else {
-                    Pending test
+                    {{ 'device-studio.speedTestModule.pendingTest' | transloco }}
                   }
                 </span>
               </div>
@@ -171,7 +174,7 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
               <div class="score-box" [class.highlight]="metrics().status === 'ping'">
                 <div class="score-icon-title">
                   <ts-icon name="activity" [size]="15" />
-                  <span class="score-label">Ping Latency</span>
+                  <span class="score-label">{{ 'device-studio.speedTestModule.pingLatency' | transloco }}</span>
                 </div>
                 <div class="score-val-wrap">
                   <span class="score-val">{{ metrics().pingMs !== null ? metrics().pingMs : '--' }}</span>
@@ -181,7 +184,7 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
                   @if (metrics().minPingMs !== null && metrics().maxPingMs !== null) {
                     {{ metrics().minPingMs }}ms – {{ metrics().maxPingMs }}ms range
                   } @else {
-                    Round-trip time
+                    {{ 'device-studio.speedTestModule.roundTripTime' | transloco }}
                   }
                 </span>
               </div>
@@ -190,7 +193,7 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
               <div class="score-box" [class.highlight]="metrics().status === 'ping'">
                 <div class="score-icon-title">
                   <ts-icon name="wifi" [size]="15" />
-                  <span class="score-label">Jitter</span>
+                  <span class="score-label">{{ 'device-studio.speedTestModule.jitter' | transloco }}</span>
                 </div>
                 <div class="score-val-wrap">
                   <span class="score-val">{{ metrics().jitterMs !== null ? metrics().jitterMs : '--' }}</span>
@@ -208,14 +211,14 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
             <div class="history-header">
               <div class="history-title-wrap">
                 <ts-icon name="history" [size]="16" />
-                <h3 class="history-title">Test History</h3>
+                <h3 class="history-title">{{ 'device-studio.historyReportsModule.testHistory' | transloco }}</h3>
                 <span class="history-count">({{ metrics().testHistory.length }})</span>
               </div>
 
               @if (metrics().testHistory.length > 0) {
-                <button type="button" class="btn-clear-history" (click)="speed.clearHistory()" aria-label="Clear all speed test history">
+                <button type="button" class="btn-clear-history" (click)="speed.clearHistory()" [attr.aria-label]="'device-studio.speedTestModule.clearAllSpeedTestHistoryAria' | transloco">
                   <ts-icon name="trash" [size]="13" />
-                  <span>Clear History</span>
+                  <span>{{ 'device-studio.speedTestModule.clearHistory' | transloco }}</span>
                 </button>
               }
             </div>
@@ -225,20 +228,20 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
                 <table class="history-table">
                   <thead>
                     <tr>
-                      <th>Time</th>
-                      <th>Download</th>
-                      <th>Upload</th>
-                      <th>Ping</th>
-                      <th>Jitter</th>
-                      <th>Rating</th>
+                      <th>{{ 'device-studio.speedTestModule.time' | transloco }}</th>
+                      <th>{{ 'common.actions.download' | transloco }}</th>
+                      <th>{{ 'device-studio.speedTestModule.upload' | transloco }}</th>
+                      <th>{{ 'device-studio.speedTestModule.ping' | transloco }}</th>
+                      <th>{{ 'device-studio.speedTestModule.jitter' | transloco }}</th>
+                      <th>{{ 'device-studio.speedTestModule.rating' | transloco }}</th>
                     </tr>
                   </thead>
                   <tbody>
                     @for (item of metrics().testHistory; track item.id) {
                       <tr>
                         <td class="cell-time">{{ item.timestamp }}</td>
-                        <td class="cell-speed"><strong>{{ item.downloadMbps }}</strong> Mbps</td>
-                        <td class="cell-speed"><strong>{{ item.uploadMbps }}</strong> Mbps</td>
+                        <td class="cell-speed"><strong>{{ item.downloadMbps }}</strong> {{ 'device-studio.speedTestModule.mbps' | transloco }}</td>
+                        <td class="cell-speed"><strong>{{ item.uploadMbps }}</strong> {{ 'device-studio.speedTestModule.mbps' | transloco }}</td>
                         <td>{{ item.pingMs }} ms</td>
                         <td>{{ item.jitterMs }} ms</td>
                         <td>
@@ -254,8 +257,8 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
             } @else {
               <div class="history-empty">
                 <ts-icon name="clock" [size]="22" />
-                <p class="empty-title">No test history recorded yet</p>
-                <p class="empty-desc">Completed speed test measurements will be saved locally in this browser for quick comparison.</p>
+                <p class="empty-title">{{ 'device-studio.speedTestModule.noTestHistoryRecordedYet' | transloco }}</p>
+                <p class="empty-desc">{{ 'device-studio.speedTestModule.completedSpeedTestMeasurementsWillBe' | transloco }}</p>
               </div>
             }
           </div>
@@ -268,7 +271,7 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
           <!-- Outcome Card: Connection Status -->
           <div class="side-card">
             <div class="card-header-row">
-              <h3 class="card-heading">Connection Status</h3>
+              <h3 class="card-heading">{{ 'device-studio.speedTestModule.connectionStatus' | transloco }}</h3>
               @if (metrics().status === 'completed') {
                 <span class="score-badge">{{ metrics().suitability.overallScore }}/100</span>
               }
@@ -289,45 +292,45 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
             } @else {
               <div class="quality-placeholder">
                 <ts-icon name="wifi" [size]="24" />
-                <span>Run the speed test to check your download, upload, and stability.</span>
+                <span>{{ 'device-studio.speedTestModule.runTheSpeedTestToCheck' | transloco }}</span>
               </div>
             }
 
             <div class="outcome-list" style="margin-top: 14px;">
               <div class="outcome-row">
-                <span class="outcome-k">Status</span>
+                <span class="outcome-k">{{ 'device-studio.microphoneModule.status' | transloco }}</span>
                 <span class="outcome-v" [class.working]="metrics().status === 'completed'">
-                  {{ metrics().status === 'completed' ? 'Working' : (isRunning() ? 'Testing...' : 'Ready') }}
+                  {{ (metrics().status === 'completed' ? 'device-studio.common.working' : (isRunning() ? 'device-studio.speedTestModule.testingEllipsis' : 'device-studio.common.ready')) | transloco }}
                 </span>
               </div>
               <div class="outcome-row">
-                <span class="outcome-k">Download</span>
+                <span class="outcome-k">{{ 'common.actions.download' | transloco }}</span>
                 <span class="outcome-v highlight">{{ metrics().downloadMbps !== null ? metrics().downloadMbps + ' Mbps' : '--' }}</span>
               </div>
               <div class="outcome-row">
-                <span class="outcome-k">Upload</span>
+                <span class="outcome-k">{{ 'device-studio.speedTestModule.upload' | transloco }}</span>
                 <span class="outcome-v highlight">{{ metrics().uploadMbps !== null ? metrics().uploadMbps + ' Mbps' : '--' }}</span>
               </div>
               <div class="outcome-row">
-                <span class="outcome-k">Latency (Ping)</span>
+                <span class="outcome-k">{{ 'device-studio.speedTestModule.latencyPing' | transloco }}</span>
                 <span class="outcome-v">{{ metrics().pingMs !== null ? metrics().pingMs + ' ms' : '--' }}</span>
               </div>
             </div>
           </div>
 
           <!-- Progressive Disclosure: App Suitability & Telemetry -->
-          <app-technical-details title="Technical Details & Apps" icon="sliders">
+          <app-technical-details [title]="'device-studio.speedTestModule.technicalDetailsAppsTitle' | transloco" icon="sliders">
               <!-- Application Suitability Checkpoints -->
-              <span class="cap-title">App Suitability:</span>
+              <span class="cap-title">{{ 'device-studio.speedTestModule.appSuitability' | transloco }}</span>
               <div class="suitability-list" style="margin-top: 8px;">
                 <div class="suit-item">
                   <div class="suit-title-row">
                     <div class="suit-title-left">
                       <span class="status-dot" [attr.data-status]="metrics().suitability.conferencing.status"></span>
-                      <span class="suit-name">Video Calls</span>
+                      <span class="suit-name">{{ 'device-studio.speedTestModule.videoCalls' | transloco }}</span>
                     </div>
                     <span class="suit-badge" [attr.data-status]="metrics().suitability.conferencing.status">
-                      {{ metrics().suitability.conferencing.status | uppercase }}
+                      {{ ('device-studio.speedTestModule.suitStatus.' + metrics().suitability.conferencing.status) | transloco | uppercase }}
                     </span>
                   </div>
                 </div>
@@ -336,10 +339,10 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
                   <div class="suit-title-row">
                     <div class="suit-title-left">
                       <span class="status-dot" [attr.data-status]="metrics().suitability.gaming.status"></span>
-                      <span class="suit-name">Online Gaming</span>
+                      <span class="suit-name">{{ 'device-studio.speedTestModule.onlineGaming' | transloco }}</span>
                     </div>
                     <span class="suit-badge" [attr.data-status]="metrics().suitability.gaming.status">
-                      {{ metrics().suitability.gaming.status | uppercase }}
+                      {{ ('device-studio.speedTestModule.suitStatus.' + metrics().suitability.gaming.status) | transloco | uppercase }}
                     </span>
                   </div>
                 </div>
@@ -348,10 +351,10 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
                   <div class="suit-title-row">
                     <div class="suit-title-left">
                       <span class="status-dot" [attr.data-status]="metrics().suitability.streaming4k.status"></span>
-                      <span class="suit-name">4K Streaming</span>
+                      <span class="suit-name">{{ 'device-studio.speedTestModule.k4kStreaming' | transloco }}</span>
                     </div>
                     <span class="suit-badge" [attr.data-status]="metrics().suitability.streaming4k.status">
-                      {{ metrics().suitability.streaming4k.status | uppercase }}
+                      {{ ('device-studio.speedTestModule.suitStatus.' + metrics().suitability.streaming4k.status) | transloco | uppercase }}
                     </span>
                   </div>
                 </div>
@@ -360,10 +363,10 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
                   <div class="suit-title-row">
                     <div class="suit-title-left">
                       <span class="status-dot" [attr.data-status]="metrics().suitability.browsing.status"></span>
-                      <span class="suit-name">Web Browsing</span>
+                      <span class="suit-name">{{ 'device-studio.speedTestModule.webBrowsing' | transloco }}</span>
                     </div>
                     <span class="suit-badge" [attr.data-status]="metrics().suitability.browsing.status">
-                      {{ metrics().suitability.browsing.status | uppercase }}
+                      {{ ('device-studio.speedTestModule.suitStatus.' + metrics().suitability.browsing.status) | transloco | uppercase }}
                     </span>
                   </div>
                 </div>
@@ -371,27 +374,27 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
 
               <!-- Connection Telemetry -->
               <div class="telemetry-section" style="margin-top: 16px;">
-                <span class="cap-title">Connection Telemetry:</span>
+                <span class="cap-title">{{ 'device-studio.speedTestModule.connectionTelemetry' | transloco }}</span>
                 <div class="specs-list" style="margin-top: 8px;">
                   <div class="spec-row">
-                    <span class="spec-k">Connection Type</span>
+                    <span class="spec-k">{{ 'device-studio.speedTestModule.connectionType' | transloco }}</span>
                     <span class="spec-v">{{ metrics().telemetry.effectiveType || 'Broadband / Wi-Fi' }}</span>
                   </div>
                   @if (metrics().telemetry.downlinkEstimatedMbps !== undefined) {
                     <div class="spec-row">
-                      <span class="spec-k">Browser Downlink</span>
-                      <span class="spec-v">{{ metrics().telemetry.downlinkEstimatedMbps }} Mbps</span>
+                      <span class="spec-k">{{ 'device-studio.speedTestModule.browserDownlink' | transloco }}</span>
+                      <span class="spec-v">{{ 'device-studio.speedTestModule.mbps2' | transloco : { v0: (metrics().telemetry.downlinkEstimatedMbps) } }}</span>
                     </div>
                   }
                   @if (metrics().telemetry.rttEstimatedMs !== undefined) {
                     <div class="spec-row">
-                      <span class="spec-k">Browser RTT</span>
+                      <span class="spec-k">{{ 'device-studio.speedTestModule.browserRtt' | transloco }}</span>
                       <span class="spec-v">{{ metrics().telemetry.rttEstimatedMs }} ms</span>
                     </div>
                   }
                   <div class="spec-row">
-                    <span class="spec-k">Edge Server</span>
-                    <span class="spec-v">Cloudflare Anycast</span>
+                    <span class="spec-k">{{ 'device-studio.speedTestModule.edgeServer' | transloco }}</span>
+                    <span class="spec-v">{{ 'device-studio.speedTestModule.cloudflareAnycast' | transloco }}</span>
                   </div>
                 </div>
               </div>
@@ -1481,6 +1484,7 @@ export class SpeedTestModuleComponent implements OnInit, OnDestroy {
   private router = inject(Router);
   public speed = inject(SpeedTestService);
   private state = inject(DeviceStudioStateService);
+  private readonly i18n = inject(ToolI18nService);
 
   public readonly metrics = this.speed.metrics;
 
@@ -1541,23 +1545,27 @@ export class SpeedTestModuleComponent implements OnInit, OnDestroy {
   });
 
   public readonly headerBadgeText = computed(() => {
+    this.i18n.locale();
     const m = this.metrics();
     if (m.status === 'completed') {
-      return `Test Complete • ${m.qualityRating.toUpperCase()}`;
+      return this.i18n.t('device-studio.speedTestModule.testCompleteRating', { v0: m.qualityRating.toUpperCase() });
     }
     if (this.isRunning()) {
-      return `Testing (${m.status})...`;
+      return this.i18n.t('device-studio.speedTestModule.testingStatus', { v0: m.status });
     }
-    return 'Ready';
+    return this.i18n.t('device-studio.common.ready');
   });
 
+  public readonly translateDeviceEnum = translateDeviceEnum;
+
   public readonly jitterStabilityLabel = computed(() => {
+    this.i18n?.locale();
     const j = this.metrics().jitterMs;
-    if (j === null) return 'Latency variance';
-    if (j <= 5) return 'Ultra-stable connection';
-    if (j <= 15) return 'Low variation';
-    if (j <= 30) return 'Moderate variation';
-    return 'High variance / jitter';
+    if (j === null) return tKey('device-studio.speedTestModule.latencyVariance');
+    if (j <= 5) return tKey('device-studio.speedTestModule.ultraStable');
+    if (j <= 15) return tKey('device-studio.speedTestModule.lowVariation');
+    if (j <= 30) return tKey('device-studio.speedTestModule.moderateVariation');
+    return tKey('device-studio.speedTestModule.highVariance');
   });
 
   @HostListener('window:keydown.space', ['$event'])
@@ -1588,13 +1596,13 @@ export class SpeedTestModuleComponent implements OnInit, OnDestroy {
     try {
       await this.speed.runFullTest();
       this.state.markModuleTested('speed');
-      this.state.showToast('Speed test complete!');
+      this.state.showToast(tKey('device-studio.speedTestModule.speedTestComplete'));
     } catch {}
   }
 
   public goBackToStudio(): void {
     this.speed.cancelTest();
     this.state.setActiveTab('landing');
-    this.router.navigate(['/devicestudio']);
+    this.router.navigate(['/device-studio']);
   }
 }

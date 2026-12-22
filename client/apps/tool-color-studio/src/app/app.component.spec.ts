@@ -9,7 +9,7 @@ describe('AppComponent (Color Studio)', () => {
     expect(comp).toBeTruthy();
     expect(comp.manifest).toBeDefined();
     expect(comp.manifest.id).toBe('colorstudio');
-    expect(comp.manifest.name).toBe('Color Studio');
+    expect(comp.manifest.name).toBe('tools.color-studio.name');
     expect(comp.manifest.accent).toBe('blue');
   });
 

@@ -4,7 +4,9 @@ import {
   ChangeDetectionStrategy,
   ElementRef,
   HostListener,
+  OnDestroy,
   computed,
+  inject,
   input,
   output,
   signal,
@@ -12,6 +14,14 @@ import {
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TsIconComponent } from '../icon/ts-icon.component';
+import { ToolMappedIconComponent } from '@acklet/icons';
+import { CLOUD_BRAND_ICONS } from '../icon/cloud-brand-icons';
+import { CloudDropboxService } from '../../services/cloud-dropbox.service';
+import { CloudGoogleDriveService } from '../../services/cloud-google-drive.service';
+import { CloudOneDriveService } from '../../services/cloud-onedrive.service';
+import { CloudClipboardService } from '../../services/cloud-clipboard.service';
+import { CloudProviderId, UnifiedCloudAccount } from '../../services/cloud-accept-filter';
+import { TsCloudSourceItemComponent } from '../cloud/ts-cloud-source-item.component';
 import {
   DropZoneDirective,
   DropZoneRejectedFile,
@@ -19,7 +29,10 @@ import {
 } from '../../directives/drop-zone.directive';
 import { HeroLine, RotatingHeadingComponent } from './rotating-heading.component';
 import { ChipGridComponent, PresetChipItem } from './chip-grid.component';
+import { createAnimatedDisclosure } from '../../utils/menu-motion';
+import { ToolI18nService } from '../../services/tool-i18n.service';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 export interface HeroSourceOption {
   id: string;
   label: string;
@@ -44,7 +57,8 @@ export const DEFAULT_HERO_SOURCES: HeroSourceOption[] = [
     label: 'Google Drive',
     ariaLabel: 'Add from Google Drive',
     tooltip: 'Coming soon',
-    icon: 'hard-drive',
+    logo: CLOUD_BRAND_ICONS.googleDrive,
+    icon: 'google-drive',
     isConfigured: false
   },
   {
@@ -52,16 +66,17 @@ export const DEFAULT_HERO_SOURCES: HeroSourceOption[] = [
     label: 'Dropbox',
     ariaLabel: 'Add from Dropbox',
     tooltip: 'Coming soon',
-    icon: 'folder-up',
+    logo: CLOUD_BRAND_ICONS.dropbox,
+    icon: 'dropbox',
     isConfigured: false
   },
   {
     id: 'clipboard',
     label: 'Clipboard',
-    ariaLabel: 'Paste from clipboard',
-    tooltip: 'Coming soon',
+    ariaLabel: 'Import from clipboard',
+    tooltip: 'Import from Acklet Clipboard or device clipboard',
     icon: 'clipboard-paste',
-    isConfigured: false
+    isConfigured: true
   }
 ];
 
@@ -71,9 +86,11 @@ export const DEFAULT_HERO_SOURCES: HeroSourceOption[] = [
   imports: [
     CommonModule,
     TsIconComponent,
+    ToolMappedIconComponent,
+    TsCloudSourceItemComponent,
     DropZoneDirective,
     RotatingHeadingComponent,
-    ChipGridComponent
+    ChipGridComponent, TranslocoPipe
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -81,8 +98,7 @@ export const DEFAULT_HERO_SOURCES: HeroSourceOption[] = [
       class="tool-hero-root"
       [class.is-drag-over]="showDropOverlay() && isDragActive()"
       [class.fill-viewport]="fillViewport()"
-      tsDropZone
-      [acceptedExtensions]="acceptedExtensions()"
+      tsDropZone [acceptedExtensions]="acceptedExtensions()"
       [acceptedMimeTypes]="acceptedMimeTypes()"
       [maxFileSizeBytes]="maxFileSizeBytes()"
       [maxFiles]="maxFiles()"
@@ -106,7 +122,7 @@ export const DEFAULT_HERO_SOURCES: HeroSourceOption[] = [
         <div class="hero-drop-overlay" aria-hidden="true">
           <div class="hero-drop-overlay-box">
             <ts-icon name="upload-cloud" [size]="36" class="drop-overlay-icon" />
-            <span class="drop-overlay-text">{{ dropOverlayText() }}</span>
+            <span class="drop-overlay-text">{{ resolvedDropOverlayText() }}</span>
           </div>
         </div>
       }
@@ -129,10 +145,10 @@ export const DEFAULT_HERO_SOURCES: HeroSourceOption[] = [
                 type="button"
                 class="hero-select-btn"
                 (click)="openFilePicker()"
-                [attr.aria-label]="selectButtonAriaLabel()"
+                [attr.aria-label]="resolvedSelectButtonAriaLabel()"
               >
                 <ts-icon name="plus" [size]="16" class="btn-icon" />
-                <span class="btn-label-text">{{ selectButtonLabel() }}</span>
+                <span class="btn-label-text">{{ resolvedSelectButtonLabel() }}</span>
               </button>
 
               @if (showSourceDropdown()) {
@@ -142,8 +158,8 @@ export const DEFAULT_HERO_SOURCES: HeroSourceOption[] = [
                   (click)="toggleSourceMenu($event)"
                   aria-haspopup="menu"
                   [attr.aria-expanded]="isMenuOpen()"
-                  aria-label="More upload options"
-                  title="More sources"
+                  [attr.aria-label]="i18n.t('shell.dropzone.moreUploadOptions')"
+                  [title]="i18n.t('shell.dropzone.moreSources')"
                 >
                   <ts-icon
                     name="chevron-down"
@@ -155,30 +171,61 @@ export const DEFAULT_HERO_SOURCES: HeroSourceOption[] = [
               }
             </div>
 
-            @if (showSourceDropdown() && isMenuOpen()) {
-              <div class="source-vertical-menu" role="menu" aria-label="File source options">
-                @for (src of sources(); track src.id) {
-                  <button
-                    type="button"
-                    role="menuitem"
-                    class="menu-item-btn"
-                    [class.is-unconfigured]="!src.isConfigured"
-                    [attr.aria-disabled]="!src.isConfigured"
-                    [title]="src.isConfigured ? (src.tooltip || src.label) : 'Coming soon'"
-                    (click)="onSourceOptionClick(src, $event)"
-                  >
-                    <span class="item-icon-circle">
-                      @if (src.logo) {
-                        <img [src]="src.logo" alt="" aria-hidden="true" class="item-brand-logo" />
-                      } @else {
-                        <ts-icon [name]="src.icon" [size]="16" />
+            @if (showSourceDropdown() && sourceMenu.rendered()) {
+              <div
+                class="source-vertical-menu"
+                [class.is-closing]="sourceMenu.closing()"
+                role="menu"
+                [attr.aria-label]="i18n.t('shell.dropzone.fileSourceOptions')"
+              >
+                @for (src of resolvedSources(); track src.id; let idx = $index) {
+                  @if (cloudProviderForSource(src.id); as cloudProvider) {
+                    <ts-cloud-source-item
+                      [provider]="cloudProvider"
+                      [label]="src.label"
+                      [logo]="src.logo || ''"
+                      [isConfigured]="src.isConfigured"
+                      [tooltip]="src.tooltip || src.label"
+                      [unconfiguredBadge]="i18n.t('shell.dropzone.comingSoon')"
+                      [itemIndex]="idx"
+                      (pickDefault)="onSourceOptionClick(src)"
+                      (pickAccount)="onCloudAccountPicked(src, $event)"
+                      (accountAdded)="onCloudAccountPicked(src, $event)"
+                    />
+                  } @else {
+                    <button
+                      type="button"
+                      role="menuitem"
+                      class="menu-item-btn"
+                      [style.--item-index]="idx"
+                      [class.is-unconfigured]="!src.isConfigured"
+                      [attr.aria-disabled]="!src.isConfigured"
+                      [title]="src.isConfigured ? (src.tooltip || src.label) : i18n.t('shell.dropzone.comingSoon')"
+                      (click)="onSourceOptionClick(src, $event)"
+                      (pointerenter)="hoveredSourceId.set(src.id)"
+                      (pointerleave)="clearHoveredSource(src.id)"
+                      (focusin)="hoveredSourceId.set(src.id)"
+                      (focusout)="clearHoveredSource(src.id)"
+                    >
+                      <span class="item-icon-circle">
+                        @if (src.id === 'clipboard') {
+                          <app-tool-mapped-icon
+                            toolId="clipboard"
+                            [size]="16"
+                            [active]="hoveredSourceId() === 'clipboard'"
+                          />
+                        } @else if (src.logo) {
+                          <img [src]="src.logo" alt="" aria-hidden="true" class="item-brand-logo" />
+                        } @else {
+                          <ts-icon [name]="src.icon" [size]="16" />
+                        }
+                      </span>
+                      <span class="item-label">{{ src.label }}</span>
+                      @if (!src.isConfigured) {
+                        <span class="item-badge-coming-soon">{{ i18n.t('shell.dropzone.comingSoon') }}</span>
                       }
-                    </span>
-                    <span class="item-label">{{ src.label }}</span>
-                    @if (!src.isConfigured) {
-                      <span class="item-badge-coming-soon">Coming soon</span>
-                    }
-                  </button>
+                    </button>
+                  }
                 }
               </div>
             }
@@ -186,32 +233,32 @@ export const DEFAULT_HERO_SOURCES: HeroSourceOption[] = [
         </div>
 
         @if (subtext()) {
-          <p class="hero-subtitle">{{ subtext() }}</p>
+          <p class="hero-subtitle">{{ resolveKey(subtext()) }}</p>
         }
 
         @if (limitsText()) {
-          <p class="hero-limits-line">{{ limitsText() }}</p>
+          <p class="hero-limits-line">{{ resolveKey(limitsText()) }}</p>
         }
 
-        @if (showPrivacyBadge() && privacyBadgeText()) {
+        @if (showPrivacyBadge() && resolvedPrivacyBadgeText()) {
           <div class="hero-privacy-badge" role="note">
             <ts-icon name="shield-check" [size]="14" class="privacy-icon" />
-            <span>{{ privacyBadgeText() }}</span>
+            <span>{{ resolvedPrivacyBadgeText() }}</span>
           </div>
         }
 
         @if (validationError()) {
           <div class="hero-validation-error" role="alert">
             <ts-icon name="alert-circle" [size]="14" />
-            <span>{{ validationError() }}</span>
+            <span>{{ resolveKey(validationError() || '') }}</span>
           </div>
         }
       </div>
 
       <!-- 3. Popular Presets / Chips Grid -->
       <ts-chip-grid
-        [label]="popularLabel()"
-        [ariaLabel]="popularAriaLabel()"
+        [label]="resolvedPopularLabel()"
+        [ariaLabel]="resolvedPopularAriaLabel()"
         [chips]="chips()"
         [groups]="chipGroups()"
         [cycleIntervalMs]="chipCycleIntervalMs()"
@@ -410,6 +457,46 @@ export const DEFAULT_HERO_SOURCES: HeroSourceOption[] = [
       display: flex;
       flex-direction: column;
       gap: 2px;
+      transform-origin: top right;
+      animation: tsHeroMenuIn 190ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .source-vertical-menu.is-closing {
+      pointer-events: none;
+      animation: tsHeroMenuOut 155ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    }
+
+    @keyframes tsHeroMenuIn {
+      from {
+        opacity: 0;
+        transform: translateY(-6px) scale(0.95);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes tsHeroMenuOut {
+      from {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+      to {
+        opacity: 0;
+        transform: translateY(-6px) scale(0.95);
+      }
+    }
+
+    @keyframes tsHeroMenuItemIn {
+      from {
+        opacity: 0;
+        transform: translateY(-4px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
     }
 
     :host-context([data-theme="dark"]) .source-vertical-menu,
@@ -432,7 +519,42 @@ export const DEFAULT_HERO_SOURCES: HeroSourceOption[] = [
       cursor: pointer;
       gap: 10px;
       text-align: left;
-      transition: background 150ms ease;
+      transition: background 150ms ease, transform 120ms cubic-bezier(0.22, 1, 0.36, 1);
+      animation: tsHeroMenuItemIn 210ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+      animation-delay: calc(var(--item-index, 0) * 20ms);
+    }
+
+    .source-vertical-menu.is-closing .menu-item-btn {
+      animation: none;
+    }
+
+    .menu-item-btn:active:not(.is-unconfigured) {
+      transform: scale(0.985);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .source-vertical-menu {
+        animation: tsHeroMenuFadeIn 80ms linear forwards !important;
+      }
+
+      .source-vertical-menu.is-closing {
+        animation: tsHeroMenuFadeOut 80ms linear forwards !important;
+      }
+
+      .menu-item-btn {
+        animation: none !important;
+        transition: background 80ms linear !important;
+      }
+    }
+
+    @keyframes tsHeroMenuFadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes tsHeroMenuFadeOut {
+      from { opacity: 1; }
+      to { opacity: 0; }
     }
 
     :host-context([data-theme="dark"]) .menu-item-btn,
@@ -487,6 +609,26 @@ export const DEFAULT_HERO_SOURCES: HeroSourceOption[] = [
     .item-badge-coming-soon {
       font-size: 11px;
       color: var(--text-3, #94A3B8);
+    }
+
+    .source-menu-divider {
+      height: 1px;
+      background: var(--border-subtle, #E2E8F0);
+      margin: 4px 6px;
+    }
+
+    :host-context([data-theme="dark"]) .source-menu-divider,
+    [data-theme="dark"] .source-menu-divider {
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .item-badge-count {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: rgba(37, 99, 235, 0.14);
+      color: var(--tool-accent, #2563EB);
     }
 
     .hero-subtitle {
@@ -565,7 +707,7 @@ export const DEFAULT_HERO_SOURCES: HeroSourceOption[] = [
     }
   `]
 })
-export class ToolHeroComponent {
+export class ToolHeroComponent implements OnDestroy {
   readonly headingId = input<string>('tool-hero-heading');
   readonly heading = input<string>('');
   readonly accentWord = input<string>('');
@@ -584,6 +726,11 @@ export class ToolHeroComponent {
   readonly selectButtonAriaLabel = input<string>('Select files');
   readonly showSourceDropdown = input<boolean>(true);
   readonly sources = input<HeroSourceOption[]>(DEFAULT_HERO_SOURCES);
+  readonly hoveredSourceId = signal<string | null>(null);
+
+  clearHoveredSource(id: string): void {
+    if (this.hoveredSourceId() === id) this.hoveredSourceId.set(null);
+  }
 
   readonly multiple = input<boolean>(true);
   readonly acceptedFormats = input<string>('*/*');
@@ -609,9 +756,119 @@ export class ToolHeroComponent {
 
   readonly fileInput = viewChild<ElementRef<HTMLInputElement>>('fileInput');
   readonly dropdownContainer = viewChild<ElementRef<HTMLElement>>('dropdownContainer');
+  readonly i18n = inject(ToolI18nService);
+  private readonly cloudDropbox = inject(CloudDropboxService, { optional: true });
+  private readonly cloudGoogleDrive = inject(CloudGoogleDriveService, { optional: true });
+  private readonly cloudOneDrive = inject(CloudOneDriveService, { optional: true });
+  private readonly cloudClipboard = inject(CloudClipboardService, { optional: true });
+
+  resolveKey(val: string): string {
+    if (!val) return '';
+    return this.i18n.hasKey(val) ? this.i18n.t(val) : val;
+  }
+
+  resolvedPrivacyBadgeText(): string {
+    const raw = this.privacyBadgeText();
+    return raw === 'Files are processed in your browser' ? this.i18n.t('shell.dropzone.privacyBadge') : this.resolveKey(raw);
+  }
+
+  resolvedSelectButtonLabel(): string {
+    const raw = this.selectButtonLabel();
+    return raw === 'Select files' ? this.i18n.t('shell.dropzone.selectFiles') : this.resolveKey(raw);
+  }
+
+  resolvedSelectButtonAriaLabel(): string {
+    const raw = this.selectButtonAriaLabel();
+    return raw === 'Select files' ? this.i18n.t('shell.dropzone.selectFiles') : this.resolveKey(raw);
+  }
+
+  resolvedDropOverlayText(): string {
+    const raw = this.dropOverlayText();
+    return raw === 'Drop PDFs here' ? this.i18n.t('shell.dropzone.dropPdfsOverlay') : this.resolveKey(raw);
+  }
+
+  resolvedPopularLabel(): string {
+    const raw = this.popularLabel();
+    return raw === 'POPULAR CONVERSIONS' ? this.i18n.t('shell.dropzone.popularConversions') : this.resolveKey(raw);
+  }
+
+  resolvedPopularAriaLabel(): string {
+    const raw = this.popularAriaLabel();
+    return raw === 'Popular options' ? this.i18n.t('shell.dropzone.popularOptionsAria') : this.resolveKey(raw);
+  }
+
+  readonly resolvedSources = computed<HeroSourceOption[]>(() => {
+    const dbxReady = Boolean(this.cloudDropbox?.isConfigured());
+    const driveReady = Boolean(this.cloudGoogleDrive?.isPickerConfigured());
+    const oneDriveReady = Boolean(this.cloudOneDrive?.isConfigured());
+    const mapped = this.sources().map((s) => {
+      if (s.id === 'device') {
+        return {
+          ...s,
+          label: s.label === 'This device' ? this.i18n.t('shell.dropzone.thisDevice') : s.label,
+          ariaLabel: s.ariaLabel === 'Upload from this device' ? this.i18n.t('shell.dropzone.uploadFromDeviceAria') : s.ariaLabel,
+          tooltip: s.tooltip === 'Choose files from this device' ? this.i18n.t('shell.dropzone.chooseFromDevice') : s.tooltip
+        };
+      }
+      if (s.id === 'dropbox') {
+        return {
+          ...s,
+          label: s.label === 'Dropbox' ? this.i18n.t('shell.cloud.dropbox') : s.label,
+          ariaLabel: s.ariaLabel === 'Add from Dropbox' ? this.i18n.t('shell.cloud.addFromDropboxAria') : s.ariaLabel,
+          tooltip: dbxReady ? this.i18n.t('shell.cloud.importFromDropbox') : this.i18n.t('shell.dropzone.comingSoon'),
+          isConfigured: dbxReady || s.isConfigured
+        };
+      }
+      if (s.id === 'drive') {
+        return {
+          ...s,
+          label: s.label === 'Google Drive' ? this.i18n.t('shell.cloud.googleDrive') : s.label,
+          ariaLabel: s.ariaLabel === 'Add from Google Drive' ? this.i18n.t('shell.cloud.addFromGoogleDriveAria') : s.ariaLabel,
+          tooltip: driveReady ? this.i18n.t('shell.cloud.importFromGoogleDrive') : this.i18n.t('shell.dropzone.comingSoon'),
+          isConfigured: driveReady || s.isConfigured
+        };
+      }
+      if (s.id === 'onedrive') {
+        return {
+          ...s,
+          label: s.label === 'OneDrive' || s.label === 'Microsoft OneDrive' ? this.i18n.t('shell.cloud.microsoftOneDrive') : s.label,
+          tooltip: oneDriveReady ? this.i18n.t('shell.cloud.importFromOneDrive') : this.i18n.t('shell.dropzone.comingSoon'),
+          isConfigured: oneDriveReady || s.isConfigured
+        };
+      }
+      if (s.id === 'clipboard') {
+        return {
+          ...s,
+          label: s.label === 'Clipboard' ? this.i18n.t('shell.dropzone.clipboard') : s.label,
+          ariaLabel: s.ariaLabel === 'Import from clipboard' ? this.i18n.t('shell.dropzone.importFromClipboard') : s.ariaLabel,
+          tooltip: s.tooltip === 'Import from Acklet Clipboard or device clipboard' ? this.i18n.t('shell.dropzone.importClipboardTooltip') : s.tooltip
+        };
+      }
+      return s;
+    });
+    if (oneDriveReady && !mapped.some((s) => s.id === 'onedrive')) {
+      const insertAt = mapped.findIndex((s) => s.id === 'clipboard');
+      const oneDriveOption: HeroSourceOption = {
+        id: 'onedrive',
+        label: this.i18n.t('shell.cloud.microsoftOneDrive'),
+        ariaLabel: this.i18n.t('shell.cloud.addFromOneDriveAria'),
+        tooltip: this.i18n.t('shell.cloud.importFromOneDrive'),
+        logo: CLOUD_BRAND_ICONS.oneDrive,
+        icon: 'onedrive',
+        isConfigured: true
+      };
+      if (insertAt >= 0) {
+        mapped.splice(insertAt, 0, oneDriveOption);
+      } else {
+        mapped.push(oneDriveOption);
+      }
+    }
+    return mapped;
+  });
 
   readonly isDragActive = signal<boolean>(false);
-  readonly isMenuOpen = signal<boolean>(false);
+  readonly sourceMenu = createAnimatedDisclosure(170);
+  readonly isMenuOpen = this.sourceMenu.open;
   readonly internalError = signal<string | null>(null);
 
   readonly validationError = computed<string | null>(() => {
@@ -619,27 +876,43 @@ export class ToolHeroComponent {
   });
 
   readonly resolvedHeadlines = computed<HeroLine[]>(() => {
+    this.i18n.locale();
     const hList = this.headlines();
-    if (hList.length > 0) return hList;
-    const h = this.heading();
+    if (hList.length > 0) {
+      return hList.map((item) => ({
+        ...item,
+        text: this.resolveKey(item.text),
+        highlight: item.highlight ? this.resolveKey(item.highlight) : undefined,
+      }));
+    }
+    const h = this.resolveKey(this.heading());
     if (h) {
-      return [{ text: h, highlight: this.accentWord() }];
+      return [{ text: h, highlight: this.resolveKey(this.accentWord()) }];
     }
     return [];
   });
+
+  ngOnDestroy(): void {
+    this.sourceMenu.destroy();
+  }
 
   @HostListener('document:click', ['$event'])
   onDocumentClick(event: MouseEvent): void {
     if (!this.isMenuOpen()) return;
     const container = this.dropdownContainer()?.nativeElement;
     if (container && !container.contains(event.target as Node)) {
-      this.isMenuOpen.set(false);
+      this.sourceMenu.close();
     }
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscapeKey(): void {
+    this.sourceMenu.close();
   }
 
   openFilePicker(): void {
     this.internalError.set(null);
-    this.isMenuOpen.set(false);
+    this.sourceMenu.close();
     const inputEl = this.fileInput()?.nativeElement;
     if (inputEl) {
       inputEl.value = '';
@@ -649,18 +922,94 @@ export class ToolHeroComponent {
 
   toggleSourceMenu(event: Event): void {
     event.stopPropagation();
-    this.isMenuOpen.set(!this.isMenuOpen());
+    this.sourceMenu.toggle();
   }
 
-  onSourceOptionClick(src: HeroSourceOption, event: Event): void {
-    event.stopPropagation();
+  cloudProviderForSource(sourceId: string): CloudProviderId | null {
+    if (sourceId === 'drive') return 'google';
+    if (sourceId === 'dropbox') return 'dropbox';
+    if (sourceId === 'onedrive') return 'onedrive';
+    return null;
+  }
+
+  onCloudAccountPicked(src: HeroSourceOption, account: UnifiedCloudAccount | null): void {
+    this.sourceMenu.close();
+    this.sourceSelected.emit(src);
+    if (src.id === 'dropbox' || src.id === 'drive' || src.id === 'onedrive') {
+      void this.openCloudPicker(src.id, account?.id);
+    }
+  }
+
+  onSourceOptionClick(src: HeroSourceOption, event?: Event): void {
+    event?.stopPropagation();
     if (!src.isConfigured) {
       return;
     }
-    this.isMenuOpen.set(false);
+    this.sourceMenu.close();
     this.sourceSelected.emit(src);
     if (src.id === 'device') {
       this.openFilePicker();
+    } else if (src.id === 'clipboard') {
+      void this.openClipboardPicker();
+    } else if (src.id === 'dropbox' || src.id === 'drive' || src.id === 'onedrive') {
+      void this.openCloudPicker(src.id);
+    }
+  }
+
+  private async openClipboardPicker(): Promise<void> {
+    this.internalError.set(null);
+    const files = await (this.cloudClipboard?.openImportPicker({
+      title: this.i18n.t('shell.dropzone.importFromClipboard'),
+      accept: this.acceptedMimeTypes(),
+      acceptExtensions: this.acceptedExtensions(),
+      multiple: this.multiple()
+    }) ?? Promise.resolve([]));
+    if (files.length === 0) return;
+
+    const result = validateDropZoneFiles(files, {
+      acceptedExtensions: this.acceptedExtensions(),
+      acceptedMimeTypes: this.acceptedMimeTypes(),
+      maxFileSizeBytes: this.maxFileSizeBytes(),
+      maxFiles: this.maxFiles()
+    });
+    if (result.rejected.length > 0) {
+      this.onFilesRejected(result.rejected);
+    }
+    if (result.accepted.length > 0) {
+      this.onFilesAccepted(result.accepted);
+    }
+  }
+
+  private async openCloudPicker(provider: 'dropbox' | 'drive' | 'onedrive', accountId?: string): Promise<void> {
+    this.internalError.set(null);
+    const pickerOpts = {
+      title: provider === 'drive'
+        ? this.i18n.t('shell.cloud.importFromGoogleDrive')
+        : provider === 'onedrive'
+          ? this.i18n.t('shell.cloud.importFromOneDrive')
+          : this.i18n.t('shell.cloud.importFromDropbox'),
+      acceptExtensions: this.acceptedExtensions(),
+      multiple: this.multiple(),
+      accountId
+    };
+    const files = provider === 'drive'
+      ? await (this.cloudGoogleDrive?.openImportPicker(pickerOpts) ?? Promise.resolve([]))
+      : provider === 'onedrive'
+        ? await (this.cloudOneDrive?.openImportPicker(pickerOpts, accountId) ?? Promise.resolve([]))
+        : await (this.cloudDropbox?.openImportPicker(pickerOpts) ?? Promise.resolve([]));
+    if (files.length === 0) return;
+
+    const result = validateDropZoneFiles(files, {
+      acceptedExtensions: this.acceptedExtensions(),
+      acceptedMimeTypes: this.acceptedMimeTypes(),
+      maxFileSizeBytes: this.maxFileSizeBytes(),
+      maxFiles: this.maxFiles()
+    });
+    if (result.rejected.length > 0) {
+      this.onFilesRejected(result.rejected);
+    }
+    if (result.accepted.length > 0) {
+      this.onFilesAccepted(result.accepted);
     }
   }
 

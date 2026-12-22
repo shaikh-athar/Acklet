@@ -1,5 +1,8 @@
 // apps/tool-image-compressor/src/services/honest-label.util.ts
 
+import type { CompressorI18nBridge } from './compressor-i18n.util';
+import { tc } from './compressor-i18n.util';
+
 export type HonestResultStatus = 'saved' | 'kept-original';
 
 export interface HonestResultLabel {
@@ -28,7 +31,10 @@ export interface HonestLabelInput {
  * 3. Never return or display 0% or negative percentages.
  * 4. No "Already optimized" or "Your file was already small" messages.
  */
-export function determineHonestResult(input: HonestLabelInput): HonestResultLabel {
+export function determineHonestResult(
+  input: HonestLabelInput,
+  i18n?: CompressorI18nBridge | null
+): HonestResultLabel {
   const orig = input.originalSize || 0;
   const comp = input.compressedSize || 0;
 
@@ -40,7 +46,7 @@ export function determineHonestResult(input: HonestLabelInput): HonestResultLabe
     return {
       status: 'kept-original',
       badgeText: null,
-      labelText: 'Kept original',
+      labelText: tc(i18n, 'image-compressor.card.keptOriginal'),
       explanationText: '',
       savedPercentage: null
     };
@@ -50,7 +56,7 @@ export function determineHonestResult(input: HonestLabelInput): HonestResultLabe
   return {
     status: 'saved',
     badgeText: `-${cleanPct}%`,
-    labelText: `Saved ${cleanPct}%`,
+    labelText: tc(i18n, 'image-compressor.card.savedPercentLabel', { percent: cleanPct }),
     explanationText: '',
     savedPercentage: cleanPct
   };

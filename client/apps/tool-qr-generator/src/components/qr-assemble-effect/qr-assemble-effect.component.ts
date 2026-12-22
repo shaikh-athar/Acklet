@@ -13,6 +13,7 @@ import {
 } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 /**
  * TUNABLE ANIMATION SPEC CONSTANTS
  * Adjust feel, speed, and grid density here.
@@ -69,7 +70,7 @@ function evaluateCubicBezier(t: number, p1x = 0.25, p1y = 0.8, p2x = 0.25, p2y =
 @Component({
   selector: 'app-qr-assemble-effect',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="qr-assemble-wrapper" [class.is-animating]="isAnimating()">
@@ -117,7 +118,7 @@ function evaluateCubicBezier(t: number, p1x = 0.25, p1y = 0.8, p2x = 0.25, p2y =
 
       <!-- Spinner badge if rendering takes > 300ms -->
       @if (isSlowRender()) {
-        <div class="qr-spinner-badge" role="status" aria-label="Updating QR Code">
+        <div class="qr-spinner-badge" role="status" [attr.aria-label]="'qr-generator.qrAssembleEffect.updatingQrCodeAria' | transloco">
           <div class="qr-spinner-ring"></div>
         </div>
       }

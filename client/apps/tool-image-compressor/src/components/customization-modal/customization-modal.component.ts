@@ -15,7 +15,7 @@ import {
 } from '@angular/core';
 import { CommonModule, DOCUMENT } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { TsIconComponent } from '@acklet/tool-shell';
+import { ToolI18nService, TsIconComponent } from '@acklet/tool-shell';
 import {
   ImageItem,
   CompressionSettings,
@@ -33,6 +33,7 @@ import {
   clampTargetBytes,
   formatBytes
 } from '../../services/target-suggestion.util';
+import { formatLocalizedBytes, tc } from '../../services/compressor-i18n.util';
 import {
   AchievableSizeDiscoveryService,
   AchievableSizeProfile,
@@ -41,10 +42,11 @@ import {
   QuickSizeOption
 } from '../../services/achievable-size-discovery.service';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-customization-modal',
   standalone: true,
-  imports: [CommonModule, FormsModule, TsIconComponent, CustomSelectComponent],
+  imports: [CommonModule, FormsModule, TsIconComponent, CustomSelectComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div
@@ -53,7 +55,7 @@ import {
       (click)="requestClose()"
       role="dialog"
       aria-modal="true"
-      [attr.aria-label]="'Customize ' + item().originalName"
+      [attr.aria-label]="t('image-compressor.customizeModal.ariaLabel', { name: item().originalName })"
     >
       <div
         class="customization-dialog"
@@ -69,14 +71,14 @@ import {
             </div>
             <div class="filename-header-row">
               <div class="modal-header-top-row">
-                <h2 class="modal-title modal-header-title-row">Customize Image</h2>
+                <h2 class="modal-title modal-header-title-row">{{ t('image-compressor.customizeModal.title') }}</h2>
                 @if (item().individualSettings.hasCustomSettings) {
                   <span class="customized-indicator-pill">
                     <span class="customized-dot"></span>
-                    <span>Customized</span>
+                    <span>{{ t('image-compressor.customizeModal.customized') }}</span>
                   </span>
                 } @else {
-                  <span class="global-inheriting-pill font-mono">Using Global Settings</span>
+                  <span class="global-inheriting-pill font-mono">{{ t('image-compressor.customizeModal.usingGlobal') }}</span>
                 }
               </div>
 
@@ -91,13 +93,13 @@ import {
                     (keydown.enter)="saveFileName()"
                     (keydown.escape)="cancelFileNameEdit()"
                     maxlength="100"
-                    aria-label="Edit file name"
+                    [attr.aria-label]="t('image-compressor.card.editNameAria')"
                   />
                   <span class="name-ext-static font-mono">.{{ headerExtension() }}</span>
-                  <button type="button" class="name-action-btn check" (click)="saveFileName()" title="Save name">
+                  <button type="button" class="name-action-btn check" (click)="saveFileName()" [title]="t('image-compressor.card.saveNameTitle')">
                     <ts-icon name="check" [size]="12" />
                   </button>
-                  <button type="button" class="name-action-btn cancel" (click)="cancelFileNameEdit()" title="Cancel">
+                  <button type="button" class="name-action-btn cancel" (click)="cancelFileNameEdit()" [title]="t('common.actions.cancel')">
                     <ts-icon name="x" [size]="12" />
                   </button>
                 </div>
@@ -107,7 +109,7 @@ import {
               } @else {
                 <div class="name-display-inline font-mono">
                   <span class="name-text modal-filename-base" [title]="item().originalName">{{ item().nameWithoutExt }}</span><span class="ext-text modal-filename-ext">.{{ headerExtension() }}</span>
-                  <button type="button" class="name-pencil-btn" (click)="startNameEdit()" title="Rename file" aria-label="Rename file">
+                  <button type="button" class="name-pencil-btn" (click)="startNameEdit()" [title]="t('image-compressor.card.renameFileTitle')" [attr.aria-label]="t('image-compressor.card.renameFileAria')">
                     <ts-icon name="edit-2" [size]="12" />
                   </button>
                 </div>
@@ -119,8 +121,8 @@ import {
             type="button"
             class="modal-close-btn"
             (click)="requestClose()"
-            title="Close dialog (Escape)"
-            aria-label="Close dialog"
+            [title]="t('image-compressor.customizeModal.closeTitle')"
+            [attr.aria-label]="t('image-compressor.customizeModal.closeAria')"
           >
             <ts-icon name="x" [size]="15" />
           </button>
@@ -133,7 +135,7 @@ import {
           <div class="preview-mini-card">
             <div class="preview-thumb-box">
               @if (previewError()) {
-                <div class="thumb-fallback-box" aria-label="Image preview">
+                <div class="thumb-fallback-box" [attr.aria-label]="t('image-compressor.customizeModal.previewFallbackAria')">
                   <ts-icon name="image" [size]="20" />
                 </div>
               } @else {
@@ -158,13 +160,13 @@ import {
             <div class="preview-info-box">
               <div class="preview-title-row">
                 <span class="preview-format-pill font-mono">{{ headerExtension() | uppercase }}</span>
-                <span class="preview-res font-mono">{{ headerWidth() }} &times; {{ headerHeight() }} px</span>
-                <span class="preview-size-tag font-mono">&bull; {{ formatBytes(headerSize()) }}</span>
+                <span class="preview-res font-mono">{{ t('image-compressor.customizeModal.dimensionsText', { width: headerWidth(), height: headerHeight() }) }}</span>
+                <span class="preview-size-tag font-mono">{{ 'image-compressor.customizationModal.bull' | transloco : { v0: (formatBytes(headerSize())) } }}</span>
               </div>
               @if (previewError()) {
                 <button type="button" class="btn-preview-retry font-mono" (click)="scheduleReEncode()">
                   <ts-icon name="rotate-ccw" [size]="10" />
-                  <span>Retry</span>
+                  <span>{{ t('common.actions.retry') }}</span>
                 </button>
               }
               @if (item().formatConversionWarning) {
@@ -178,9 +180,9 @@ import {
 
           <!-- Section 1: Output Format -->
           <section class="settings-group">
-            <label class="group-label">Output Format</label>
+            <label class="group-label">{{ t('image-compressor.customizeModal.outputFormat') }}</label>
             <div class="format-chips-grid">
-              @for (fmt of formatOptions; track fmt.value) {
+              @for (fmt of formatOptions(); track fmt.value) {
                 <button
                   type="button"
                   class="fmt-chip-btn"
@@ -198,12 +200,12 @@ import {
 
           <!-- Section 2: Target File Size -->
           <section class="settings-group">
-            <label class="group-label">Target File Size</label>
+            <label class="group-label">{{ t('image-compressor.customizeModal.targetFileSize') }}</label>
 
             <div class="sub-panel">
               <div class="target-slider-group">
                 <div class="group-label-row">
-                  <span class="dim-label">Target file size</span>
+                  <span class="dim-label">{{ t('image-compressor.customizeModal.targetSizeLabel') }}</span>
                   <span class="scale-val font-mono">{{ formatBytes(currentTargetBytes()) }}</span>
                 </div>
                 <div class="slider-wrapper">
@@ -214,11 +216,11 @@ import {
                     step="1"
                     class="quality-slider"
                     role="slider"
-                    aria-label="Target file size slider"
+                    [attr.aria-label]="t('image-compressor.customizeModal.targetSliderAria')"
                     [attr.aria-valuenow]="sliderCurrentIndex()"
                     [attr.aria-valuemin]="0"
                     [attr.aria-valuemax]="sliderMaxIndex()"
-                    [attr.aria-valuetext]="formatBytes(currentTargetBytes()) + ' target file size'"
+                    [attr.aria-valuetext]="t('image-compressor.customizeModal.targetSliderValuetext', { size: formatBytes(currentTargetBytes()) })"
                     [value]="sliderCurrentIndex()"
                     (input)="onCandidateSliderInput($event)"
                     [style.--slider-progress-ratio]="sliderProgressRatio()"
@@ -239,8 +241,8 @@ import {
                     (blur)="onTargetInputBlur()"
                     (input)="onTargetInput($event)"
                     (keydown)="onTargetInputKeydown($event)"
-                    placeholder="200"
-                    aria-label="Target file size value"
+                    [placeholder]="t('image-compressor.customizeModal.targetSizePlaceholder')"
+                    [attr.aria-label]="t('image-compressor.customizeModal.targetValueAria')"
                   />
                 </div>
                 <div class="target-unit-wrap">
@@ -248,6 +250,7 @@ import {
                     [options]="unitSelectOptions()"
                     [value]="draftTargetUnit()"
                     size="sm"
+                    [ariaLabel]="t('image-compressor.settings.targetUnitAria')"
                     (valueChange)="onTargetUnitSelected($event)"
                   />
                 </div>
@@ -255,7 +258,7 @@ import {
 
               <!-- Quality Quick Choices Row -->
               <div class="quality-pills-row font-mono">
-                <span class="quick-label">Quality:</span>
+                <span class="quick-label">{{ t('image-compressor.customizeModal.qualityLabel') }}</span>
                 <div class="quality-choices-group">
                   @for (q of qualityOptions(); track q.id) {
                     <button
@@ -282,19 +285,19 @@ import {
 
           <!-- Section 3: Transforms (Default Visible) -->
           <section class="settings-group">
-            <label class="group-label">Transforms</label>
+            <label class="group-label">{{ t('image-compressor.customizeModal.transforms') }}</label>
             <div class="transforms-grid font-mono">
-              <button type="button" class="transform-chip" (click)="rotateLeft()" title="Rotate 90° counter-clockwise">
+              <button type="button" class="transform-chip" (click)="rotateLeft()" [title]="t('image-compressor.settings.rotateLeftTitle')">
                 <ts-icon name="rotate-ccw" [size]="12" />
-                <span>90&deg; Left</span>
+                <span>{{ t('image-compressor.settings.rotateLeft') }}</span>
               </button>
-              <button type="button" class="transform-chip" (click)="rotateRight()" title="Rotate 90° clockwise">
+              <button type="button" class="transform-chip" (click)="rotateRight()" [title]="t('image-compressor.settings.rotateRightTitle')">
                 <ts-icon name="rotate-cw" [size]="12" />
-                <span>90&deg; Right</span>
+                <span>{{ t('image-compressor.settings.rotateRight') }}</span>
               </button>
-              <button type="button" class="transform-chip" (click)="flipHorizontal()" title="Flip horizontally">
+              <button type="button" class="transform-chip" (click)="flipHorizontal()" [title]="t('image-compressor.settings.flipHTitle')">
                 <ts-icon name="maximize-2" [size]="12" />
-                <span>Flip H</span>
+                <span>{{ t('image-compressor.settings.flipH') }}</span>
               </button>
             </div>
           </section>
@@ -309,10 +312,10 @@ import {
                 type="button"
                 class="btn-reset-global font-mono"
                 (click)="onResetToGlobalClick()"
-                title="Remove individual customization and inherit global settings"
+                [title]="t('image-compressor.customizeModal.resetToGlobalTitle')"
               >
                 <ts-icon name="rotate-ccw" [size]="12" />
-                <span>Reset to Global</span>
+                <span>{{ t('image-compressor.customizeModal.resetToGlobal') }}</span>
               </button>
             }
           </div>
@@ -323,7 +326,7 @@ import {
               class="btn-cancel font-mono"
               (click)="requestClose()"
             >
-              Cancel
+              {{ t('common.actions.cancel') }}
             </button>
             @if (isAlreadyCompressed()) {
               <button
@@ -334,10 +337,10 @@ import {
               >
                 @if (isReEncoding()) {
                   <span class="btn-spinner"></span>
-                  <span>Optimizing...</span>
+                  <span>{{ t('image-compressor.customizeModal.optimizing') }}</span>
                 } @else {
                   <ts-icon name="zap" [size]="13" />
-                  <span>Compress</span>
+                  <span>{{ t('image-compressor.customizeModal.compress') }}</span>
                 }
               </button>
             } @else {
@@ -349,10 +352,10 @@ import {
               >
                 @if (isReEncoding()) {
                   <span class="btn-spinner"></span>
-                  <span>Optimizing...</span>
+                  <span>{{ t('image-compressor.customizeModal.optimizing') }}</span>
                 } @else {
                   <ts-icon name="check" [size]="13" />
-                  <span>Apply</span>
+                  <span>{{ t('common.actions.apply') }}</span>
                 }
               </button>
             }
@@ -1710,6 +1713,11 @@ export class CustomizationModalComponent implements OnInit, OnDestroy {
   private readonly document = inject(DOCUMENT);
   private readonly state = inject(CompressorStateService, { optional: true });
   private readonly elementRef = inject(ElementRef);
+  private readonly i18n = inject(ToolI18nService, { optional: true });
+
+  t(key: string, params?: Record<string, string | number>): string {
+    return tc(this.i18n, key, params);
+  }
 
   readonly item = input.required<ImageItem>();
   readonly globalSettings = input.required<CompressionSettings>();
@@ -1725,30 +1733,41 @@ export class CustomizationModalComponent implements OnInit, OnDestroy {
   readonly nameError = signal<string>('');
 
   // Format options
-  readonly formatOptions: { value: OutputFormatOption; label: string; badge?: string }[] = [
-    { value: 'original', label: 'ORIGINAL' },
-    { value: 'webp', label: 'WEBP', badge: 'Best' },
-    { value: 'jpeg', label: 'JPG' },
-    { value: 'png', label: 'PNG' },
-    { value: 'avif', label: 'AVIF' },
-    { value: 'tiff', label: 'TIFF' }
-  ];
+  readonly formatOptions = computed<{ value: OutputFormatOption; label: string; badge?: string }[]>(() => {
+    this.i18n?.locale();
+    return [
+      { value: 'original', label: this.t('common.formats.original') },
+      { value: 'webp', label: this.t('common.formats.webp'), badge: this.t('image-compressor.settings.formats.bestBadge') },
+      { value: 'jpeg', label: this.t('common.formats.jpg') },
+      { value: 'png', label: this.t('common.formats.png') },
+      { value: 'avif', label: this.t('common.formats.avif') },
+      { value: 'tiff', label: this.t('common.formats.tiff') }
+    ];
+  });
 
-  readonly resizeSelectOptions: CustomSelectOption[] = [
-    { value: 'target-size', label: 'Target file size (KB / MB)', badge: 'Default' }
-  ];
+  readonly resizeSelectOptions = computed<CustomSelectOption[]>(() => {
+    this.i18n?.locale();
+    return [
+      {
+        value: 'target-size',
+        label: this.t('image-compressor.customizeModal.targetSizeOptionDefault'),
+        badge: this.t('image-compressor.customizeModal.defaultBadge')
+      }
+    ];
+  });
 
   readonly unitSelectOptions = computed<CustomSelectOption[]>(() => {
+    this.i18n?.locale();
     const ref = this.referenceBytes();
     if (ref < 2048) {
       return [
-        { value: 'B', label: 'B' },
-        { value: 'KB', label: 'KB' }
+        { value: 'B', label: this.t('common.units.b') },
+        { value: 'KB', label: this.t('common.units.kb') }
       ];
     }
     return [
-      { value: 'KB', label: 'KB' },
-      { value: 'MB', label: 'MB' }
+      { value: 'KB', label: this.t('common.units.kb') },
+      { value: 'MB', label: this.t('common.units.mb') }
     ];
   });
 
@@ -1770,7 +1789,7 @@ export class CustomizationModalComponent implements OnInit, OnDestroy {
 
   // Preview & Re-encode Signals
   readonly isReEncoding = signal<boolean>(false);
-  readonly processingStageMessage = signal<string>('Re-optimizing your image...');
+  readonly processingStageMessage = signal<string>(this.t('image-compressor.customizeModal.stages.reoptimizing'));
   readonly previewError = signal<boolean>(false);
   readonly liveVisualQualityScore = signal<number | null>(null);
   readonly liveCompressedSize = signal<number | null>(null);
@@ -1904,14 +1923,15 @@ export class CustomizationModalComponent implements OnInit, OnDestroy {
   });
 
   readonly targetUnavailableMessage = computed<string>(() => {
+    this.i18n?.locale();
     const feas = this.targetFeasibility();
     if (!feas || feas.isAchievable) return '';
-    const targetFmt = formatBytes(this.currentTargetBytes());
-    const minFmt = formatBytes(feas.minAchievableBytes);
+    const targetFmt = this.formatBytes(this.currentTargetBytes());
+    const minFmt = this.formatBytes(feas.minAchievableBytes);
     if (targetFmt === minFmt || this.currentTargetBytes() >= feas.minAchievableBytes) {
       return '';
     }
-    return feas.message || `Target of ${targetFmt} cannot be achieved (minimum achievable: ${minFmt}).`;
+    return feas.message || this.t('image-compressor.customizeModal.targetUnachievable', { target: targetFmt, min: minFmt });
   });
 
   readonly targetSliderPercent = computed<number>(() => {
@@ -2188,7 +2208,7 @@ export class CustomizationModalComponent implements OnInit, OnDestroy {
     if (!it) return;
     this.isDiscoveringSizes.set(true);
     this.isReEncoding.set(true);
-    this.processingStageMessage.set('Re-optimizing your image...');
+    this.processingStageMessage.set(this.t('image-compressor.customizeModal.stages.reoptimizing'));
     try {
       const prof = await this.discoveryService.discoverAchievableSizes(
         it,
@@ -2293,7 +2313,7 @@ export class CustomizationModalComponent implements OnInit, OnDestroy {
     }
 
     this.isReEncoding.set(true);
-    this.processingStageMessage.set('Preparing image...');
+    this.processingStageMessage.set(this.t('image-compressor.customizeModal.stages.preparing'));
     this.debounceTimer = setTimeout(() => {
       this.triggerReEncode();
     }, 250);
@@ -2309,19 +2329,19 @@ export class CustomizationModalComponent implements OnInit, OnDestroy {
     this.activeAbortController = controller;
     this.telemetry?.trackTargetSliderUsed();
 
-    this.processingStageMessage.set('Preparing image...');
+    this.processingStageMessage.set(this.t('image-compressor.customizeModal.stages.preparing'));
     clearTimeout(this.stageTimer1);
     clearTimeout(this.stageTimer2);
     clearTimeout(this.stageTimer3);
 
     this.stageTimer1 = setTimeout(() => {
-      if (this.isReEncoding()) this.processingStageMessage.set('Optimizing image...');
+      if (this.isReEncoding()) this.processingStageMessage.set(this.t('image-compressor.customizeModal.stages.optimizing'));
     }, 150);
     this.stageTimer2 = setTimeout(() => {
-      if (this.isReEncoding()) this.processingStageMessage.set('Evaluating quality...');
+      if (this.isReEncoding()) this.processingStageMessage.set(this.t('image-compressor.customizeModal.stages.evaluating'));
     }, 350);
     this.stageTimer3 = setTimeout(() => {
-      if (this.isReEncoding()) this.processingStageMessage.set('Finalizing output...');
+      if (this.isReEncoding()) this.processingStageMessage.set(this.t('image-compressor.customizeModal.stages.finalizing'));
     }, 550);
 
     const targetBytes = this.currentTargetBytes();
@@ -2456,7 +2476,7 @@ export class CustomizationModalComponent implements OnInit, OnDestroy {
   }
 
   formatBytes(bytes: number): string {
-    return formatBytes(bytes);
+    return formatLocalizedBytes(bytes, this.i18n);
   }
 
   onResetToGlobalClick(): void {
@@ -2489,7 +2509,7 @@ export class CustomizationModalComponent implements OnInit, OnDestroy {
   saveFileName(): void {
     const trimmed = this.editNameValue().trim();
     if (!trimmed) {
-      this.nameError.set("Name can't be empty.");
+      this.nameError.set(this.t('image-compressor.customizeModal.nameEmptyError'));
       return;
     }
     const sanitized = trimmed.slice(0, 100);

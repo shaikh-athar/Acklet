@@ -84,3 +84,11 @@ server/acklet/models/*.pt
 server/acklet/models/*.pth
 tests/vision-benchmark/data/
 tests/vision-benchmark/reports/*.png
+test-results/
+docs/i18n-reports/
+docs/i18n-complete-report.json
+docs/i18n-coverage.json
+docs/i18n-scan.json
+docs/i18n-sweep-report.json
+docs/i18n-extract-summary.json
+.i18n-nllb-checkpoint*.json

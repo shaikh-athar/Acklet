@@ -5,20 +5,21 @@ import { IconComponent } from '../../../shared/components/icon/icon';
 import { PreferenceService } from '../../../core/services/preference.service';
 import { Theme } from '../../../core/services/theme.service';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-workspace-profile',
   standalone: true,
-  imports: [CommonModule, IconComponent],
+  imports: [CommonModule, IconComponent, TranslocoPipe],
   template: `
     <div class="pf-root">
       <!-- Page Header -->
       <div class="pf-page-header">
         <div>
-          <h1 class="pf-page-title">Profile & Preferences</h1>
-          <p class="pf-page-subtitle">Manage your onboarding profile, interests, and workspace settings.</p>
+          <h1 class="pf-page-title">{{ 'portal.profile.profilePreferences' | transloco }}</h1>
+          <p class="pf-page-subtitle">{{ 'portal.profile.manageYourOnboardingProfileInterestsAnd' | transloco }}</p>
         </div>
         <button class="pf-update-btn" (click)="editOnboarding()">
-          Update Preferences
+          {{ 'portal.profile.updatePreferences' | transloco }}
         </button>
       </div>
 
@@ -28,23 +29,23 @@ import { Theme } from '../../../core/services/theme.service';
           <div class="pf-avatar-ring">
             <div class="pf-avatar-inner">A</div>
           </div>
-          <div class="pf-identity-name">Athar</div>
-          <div class="pf-identity-email">athar&#64;acklet.io</div>
+          <div class="pf-identity-name">{{ 'portal.profile.athar' | transloco }}</div>
+          <div class="pf-identity-email">{{ 'portal.profile.athar64AckletIo' | transloco }}</div>
 
           <div class="pf-divider"></div>
 
           <div class="pf-meta-list">
             <div class="pf-meta-row">
-              <span class="pf-meta-key">Member Since</span>
+              <span class="pf-meta-key">{{ 'portal.profile.memberSince' | transloco }}</span>
               <span class="pf-meta-val">2026</span>
             </div>
             <div class="pf-meta-row">
-              <span class="pf-meta-key">Plan</span>
-              <span class="pf-meta-val pf-plan-pro">Pro</span>
+              <span class="pf-meta-key">{{ 'portal.profile.plan' | transloco }}</span>
+              <span class="pf-meta-val pf-plan-pro">{{ 'portal.shell.pro' | transloco }}</span>
             </div>
             <div class="pf-meta-row">
-              <span class="pf-meta-key">Status</span>
-              <span class="pf-meta-val pf-status-active">● Active</span>
+              <span class="pf-meta-key">{{ 'portal.admin.status' | transloco }}</span>
+              <span class="pf-meta-val pf-status-active">{{ 'portal.profile.active' | transloco }}</span>
             </div>
           </div>
         </aside>
@@ -55,35 +56,35 @@ import { Theme } from '../../../core/services/theme.service';
           <!-- Professional Identity -->
           <div class="pf-section">
             <div class="pf-section-head">
-              <h2 class="pf-section-title">Professional Identity</h2>
+              <h2 class="pf-section-title">{{ 'portal.profile.professionalIdentity' | transloco }}</h2>
             </div>
 
             <div class="pf-field-group">
-              <div class="pf-field-label">MY ROLES</div>
+              <div class="pf-field-label">{{ 'portal.profile.myRoles' | transloco }}</div>
               <div class="pf-chip-wrap">
                 @for (role of roles(); track role) {
                   <span class="pf-chip pf-chip-role">{{ role }}</span>
                 }
                 @if (roles().length === 0) {
-                  <span class="pf-empty">No roles selected.</span>
+                  <span class="pf-empty">{{ 'portal.profile.noRolesSelected' | transloco }}</span>
                 }
               </div>
             </div>
 
             <div class="pf-field-group">
-              <div class="pf-field-label">MY INTERESTS</div>
+              <div class="pf-field-label">{{ 'portal.profile.myInterests' | transloco }}</div>
               <div class="pf-chip-wrap">
                 @for (interest of interests(); track interest) {
                   <span class="pf-chip pf-chip-interest">{{ interest }}</span>
                 }
                 @if (interests().length === 0) {
-                  <span class="pf-empty">No interests selected.</span>
+                  <span class="pf-empty">{{ 'portal.profile.noInterestsSelected' | transloco }}</span>
                 }
               </div>
             </div>
 
             <div class="pf-field-group">
-              <div class="pf-field-label">EXPERIENCE LEVEL</div>
+              <div class="pf-field-label">{{ 'portal.profile.experienceLevel' | transloco }}</div>
               <span class="pf-exp-badge">{{ expLevel() || 'Not Specified' }}</span>
             </div>
           </div>
@@ -91,17 +92,17 @@ import { Theme } from '../../../core/services/theme.service';
           <!-- Appearance -->
           <div class="pf-section">
             <div class="pf-section-head">
-              <h2 class="pf-section-title">Appearance</h2>
+              <h2 class="pf-section-title">{{ 'portal.profile.appearance' | transloco }}</h2>
             </div>
-            <div class="pf-field-label" style="margin-bottom: 10px;">THEME</div>
+            <div class="pf-field-label" style="margin-bottom: 10px;">{{ 'portal.profile.theme' | transloco }}</div>
             <div class="pf-theme-row">
               <button class="pf-theme-btn" [class.pf-theme-active]="theme() === 'light'" (click)="setTheme('light')">
                 <app-icon name="sun" class="pf-theme-icon" />
-                <span>Light</span>
+                <span>{{ 'portal.onboarding.light' | transloco }}</span>
               </button>
               <button class="pf-theme-btn" [class.pf-theme-active]="theme() === 'dark'" (click)="setTheme('dark')">
                 <app-icon name="moon" class="pf-theme-icon" />
-                <span>Dark</span>
+                <span>{{ 'portal.onboarding.dark' | transloco }}</span>
               </button>
             </div>
           </div>

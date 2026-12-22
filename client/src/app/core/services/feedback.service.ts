@@ -12,8 +12,8 @@ export interface FeedbackRequest {
   rating: number; // 1 - 5 stars
   message: string; // Required feedback content
   category?: string; // BUG, FEATURE_REQUEST, IMPROVEMENT, USABILITY, GENERAL, PERFORMANCE
-  toolId?: string; // e.g. 'json-lens', 'airvault', 'platform'
-  toolName?: string; // e.g. 'DataLens', 'AirVault', 'Acklet Platform'
+  toolId?: string; // e.g. 'json-lens', 'background-remover', 'platform'
+  toolName?: string; // e.g. 'DataLens', 'Background Remover', 'Acklet Platform'
   email?: string; // Optional contact email
   source?: string; // IN_APP, EMAIL, EXTERNAL, API, MANUAL
   pageUrl?: string; // Auto-captured or custom route URL
@@ -197,27 +197,12 @@ export class FeedbackService {
 
   private resolveToolName(toolId: string): string {
     if (!toolId || toolId === 'platform') return 'Acklet Platform';
-    if (toolId.includes('airvault')) return 'AirVault';
     if (toolId.includes('data-lens') || toolId.includes('json')) return 'DataLens';
     return toolId.charAt(0).toUpperCase() + toolId.slice(1);
   }
 
   private getLocalMockFeedback(): FeedbackResponse[] {
     return [
-      {
-        id: 'fb-001',
-        rating: 5,
-        message: 'The zero-knowledge E2EE clipboard synchronization in AirVault is incredibly smooth and fast across my phone and MacBook.',
-        category: 'GENERAL',
-        toolId: 'airvault',
-        toolName: 'AirVault',
-        email: 'developer@example.com',
-        source: 'IN_APP',
-        deviceType: 'desktop',
-        createdAt: new Date(Date.now() - 3600000 * 2).toISOString(),
-        status: 'RESOLVED',
-        adminNotes: 'Validated with latest WebRTC signaling deployment.'
-      },
       {
         id: 'fb-002',
         rating: 4,

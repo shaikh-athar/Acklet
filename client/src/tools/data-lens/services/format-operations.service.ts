@@ -19,127 +19,127 @@ export class FormatOperationsService {
   private readonly jsonOperations: OperationDefinition[] = [
     {
       id: 'format',
-      label: 'Format',
+      label: 'datalens.dataLensToolbar.format',
       icon: 'sparkles',
       category: 'transform',
-      tooltip: 'Format & Beautify JSON (⌘/Ctrl + Enter)',
+      tooltip: 'datalens.formatOperations.formatBeautifyJsonCtrlEnter',
       isPrimary: true,
       requiresValidPayload: true
     },
     {
       id: 'minify',
-      label: 'Minify',
+      label: 'datalens.dataLens.minify',
       icon: 'minimize-2',
       category: 'transform',
-      tooltip: 'Minify Payload (Remove Whitespace)',
+      tooltip: 'datalens.dataLens.minifyPayloadRemoveWhitespace',
       isPrimary: true,
       requiresValidPayload: true
     },
     {
       id: 'sortKeys',
-      label: 'Sort Keys',
+      label: 'datalens.dataLens.sortKeys',
       icon: 'arrow-up-down',
       category: 'transform',
-      tooltip: 'Sort Object Keys Alphabetically',
+      tooltip: 'datalens.dataLens.sortObjectKeysAlphabetically',
       isPrimary: true,
       requiresValidPayload: true
     },
     {
       id: 'stringify',
-      label: 'Stringify',
+      label: 'datalens.formatOperations.stringify',
       icon: 'quote',
       category: 'transform',
-      tooltip: 'Convert JSON Object to Escaped String',
+      tooltip: 'datalens.formatOperations.convertJsonObjectToEscapedString',
       isPrimary: true,
       requiresValidPayload: true
     },
     {
       id: 'escape',
-      label: 'Escape',
+      label: 'datalens.formatOperations.escape',
       icon: 'arrow-right-from-line',
       category: 'transform',
-      tooltip: 'Escape / Unescape JSON String Value',
+      tooltip: 'datalens.formatOperations.escapeUnescapeJsonStringValue',
       isPrimary: true,
       requiresValidPayload: true
     },
     {
       id: 'flatten',
-      label: 'Flatten',
+      label: 'datalens.formatOperations.flatten',
       icon: 'layers',
       category: 'transform',
-      tooltip: 'Flatten Nested Object Keys into Dot Notation',
+      tooltip: 'datalens.formatOperations.flattenNestedObjectKeysIntoDot',
       isPrimary: false,
       requiresValidPayload: true
     },
     {
       id: 'unflatten',
-      label: 'Unflatten',
+      label: 'datalens.formatOperations.unflatten',
       icon: 'layout-grid',
       category: 'transform',
-      tooltip: 'Unflatten Dot-Notation Keys into Nested Object',
+      tooltip: 'datalens.formatOperations.unflattenDotNotationKeysIntoNested',
       isPrimary: false,
       requiresValidPayload: true
     },
     {
       id: 'removeNulls',
-      label: 'Remove Nulls',
+      label: 'datalens.formatOperations.removeNulls',
       icon: 'filter-x',
       category: 'transform',
-      tooltip: 'Strip all null properties recursively',
+      tooltip: 'datalens.formatOperations.stripAllNullPropertiesRecursively',
       isPrimary: false,
       requiresValidPayload: true
     },
     {
       id: 'stripComments',
-      label: 'Remove Comments',
+      label: 'datalens.formatOperations.removeComments',
       icon: 'file-text',
       category: 'transform',
-      tooltip: 'Strip all // and /* */ comments from JSON',
+      tooltip: 'datalens.formatOperations.stripAllAndCommentsFromJson',
       isPrimary: false,
       requiresValidPayload: false
     },
     {
       id: 'removeEmpties',
-      label: 'Remove Empties',
+      label: 'datalens.formatOperations.removeEmpties',
       icon: 'trash-2',
       category: 'transform',
-      tooltip: 'Strip empty strings, objects, and arrays',
+      tooltip: 'datalens.formatOperations.stripEmptyStringsObjectsAndArrays',
       isPrimary: false,
       requiresValidPayload: true
     },
     {
       id: 'toCamelCase',
-      label: 'to camelCase',
+      label: 'datalens.formatOperations.toCamelcase',
       icon: 'case-lower',
       category: 'transform',
-      tooltip: 'Convert all key names to camelCase',
+      tooltip: 'datalens.formatOperations.convertAllKeyNamesToCamelcase',
       isPrimary: false,
       requiresValidPayload: true
     },
     {
       id: 'toSnakeCase',
-      label: 'to snake_case',
+      label: 'datalens.formatOperations.toSnakeCase',
       icon: 'variable',
       category: 'transform',
-      tooltip: 'Convert all key names to snake_case',
+      tooltip: 'datalens.formatOperations.convertAllKeyNamesToSnake',
       isPrimary: false,
       requiresValidPayload: true
     },
     {
       id: 'toKebabCase',
-      label: 'to kebab-case',
+      label: 'datalens.formatOperations.toKebabCase',
       icon: 'minus',
       category: 'transform',
-      tooltip: 'Convert all key names to kebab-case',
+      tooltip: 'datalens.formatOperations.convertAllKeyNamesToKebab',
       isPrimary: false,
       requiresValidPayload: true
     },
     {
       id: 'toPascalCase',
-      label: 'to PascalCase',
+      label: 'datalens.formatOperations.toPascalcase',
       icon: 'case-upper',
       category: 'transform',
-      tooltip: 'Convert all key names to PascalCase',
+      tooltip: 'datalens.formatOperations.convertAllKeyNamesToPascalcase',
       isPrimary: false,
       requiresValidPayload: true
     }
@@ -148,55 +148,55 @@ export class FormatOperationsService {
   private readonly yamlOperations: OperationDefinition[] = [
     {
       id: 'format',
-      label: 'Format',
+      label: 'datalens.dataLensToolbar.format',
       icon: 'sparkles',
       category: 'transform',
-      tooltip: 'Format & Beautify YAML',
+      tooltip: 'datalens.formatOperations.formatBeautifyYaml',
       isPrimary: true,
       requiresValidPayload: true
     },
     {
       id: 'sortKeys',
-      label: 'Sort Keys',
+      label: 'datalens.dataLens.sortKeys',
       icon: 'arrow-up-down',
       category: 'transform',
-      tooltip: 'Sort YAML Keys Alphabetically',
+      tooltip: 'datalens.formatOperations.sortYamlKeysAlphabetically',
       isPrimary: true,
       requiresValidPayload: true
     },
     {
       id: 'expandAnchors',
-      label: 'Expand Anchors & Aliases',
+      label: 'datalens.formatOperations.expandAnchorsAliases',
       icon: 'git-fork',
       category: 'transform',
-      tooltip: 'Resolve & Expand YAML &anchors and *aliases into full structure',
+      tooltip: 'datalens.formatOperations.resolveExpandYamlAnchorsAndAliases',
       isPrimary: false,
       requiresValidPayload: true
     },
     {
       id: 'stripComments',
-      label: 'Remove Comments',
+      label: 'datalens.formatOperations.removeComments',
       icon: 'file-text',
       category: 'transform',
-      tooltip: 'Strip all # comment lines from YAML',
+      tooltip: 'datalens.formatOperations.stripAllCommentLinesFromYaml',
       isPrimary: false,
       requiresValidPayload: false
     },
     {
       id: 'tabsToSpaces',
-      label: 'Convert Tabs to Spaces',
+      label: 'datalens.formatOperations.convertTabsToSpaces',
       icon: 'align-left',
       category: 'transform',
-      tooltip: 'Replace invalid tabs with 2 spaces for valid YAML indentation',
+      tooltip: 'datalens.formatOperations.replaceInvalidTabsWith2Spaces',
       isPrimary: false,
       requiresValidPayload: false
     },
     {
       id: 'normalizeBooleans',
-      label: 'Normalize Booleans & Nulls',
+      label: 'datalens.formatOperations.normalizeBooleansNulls',
       icon: 'check',
       category: 'transform',
-      tooltip: 'Normalize yes/no/on/off/true/false and null values',
+      tooltip: 'datalens.formatOperations.normalizeYesNoOnOffTrue',
       isPrimary: false,
       requiresValidPayload: true
     }
@@ -205,55 +205,55 @@ export class FormatOperationsService {
   private readonly xmlOperations: OperationDefinition[] = [
     {
       id: 'format',
-      label: 'Format',
+      label: 'datalens.dataLensToolbar.format',
       icon: 'sparkles',
       category: 'transform',
-      tooltip: 'Format & Pretty Print XML Document',
+      tooltip: 'datalens.formatOperations.formatPrettyPrintXmlDocument',
       isPrimary: true,
       requiresValidPayload: true
     },
     {
       id: 'minify',
-      label: 'Minify',
+      label: 'datalens.dataLens.minify',
       icon: 'minimize-2',
       category: 'transform',
-      tooltip: 'Minify XML (Remove Whitespace)',
+      tooltip: 'datalens.formatOperations.minifyXmlRemoveWhitespace',
       isPrimary: true,
       requiresValidPayload: true
     },
     {
       id: 'stripComments',
-      label: 'Remove Comments',
+      label: 'datalens.formatOperations.removeComments',
       icon: 'file-text',
       category: 'transform',
-      tooltip: 'Strip all <!-- comment --> blocks from XML',
+      tooltip: 'datalens.formatOperations.stripAllCommentBlocksFromXml',
       isPrimary: false,
       requiresValidPayload: false
     },
     {
       id: 'removePI',
-      label: 'Remove Processing Instructions',
+      label: 'datalens.formatOperations.removeProcessingInstructions',
       icon: 'code',
       category: 'transform',
-      tooltip: 'Strip <?xml-stylesheet ...?> processing instructions',
+      tooltip: 'datalens.formatOperations.stripXmlStylesheetProcessingInstructions',
       isPrimary: false,
       requiresValidPayload: false
     },
     {
       id: 'sortAttributes',
-      label: 'Sort Attributes',
+      label: 'datalens.formatOperations.sortAttributes',
       icon: 'arrow-up-down',
       category: 'transform',
-      tooltip: 'Sort XML tag attributes alphabetically',
+      tooltip: 'datalens.formatOperations.sortXmlTagAttributesAlphabetically',
       isPrimary: false,
       requiresValidPayload: true
     },
     {
       id: 'normalizeQuotes',
-      label: 'Normalize Attribute Quotes',
+      label: 'datalens.formatOperations.normalizeAttributeQuotes',
       icon: 'quote',
       category: 'transform',
-      tooltip: 'Convert single-quoted attributes to standard double quotes',
+      tooltip: 'datalens.formatOperations.convertSingleQuotedAttributesToStandard',
       isPrimary: false,
       requiresValidPayload: true
     }
@@ -262,46 +262,46 @@ export class FormatOperationsService {
   private readonly tomlOperations: OperationDefinition[] = [
     {
       id: 'format',
-      label: 'Format',
+      label: 'datalens.dataLensToolbar.format',
       icon: 'sparkles',
       category: 'transform',
-      tooltip: 'Format & Pretty Print TOML Document',
+      tooltip: 'datalens.formatOperations.formatPrettyPrintTomlDocument',
       isPrimary: true,
       requiresValidPayload: true
     },
     {
       id: 'sortKeys',
-      label: 'Sort Keys',
+      label: 'datalens.dataLens.sortKeys',
       icon: 'arrow-up-down',
       category: 'transform',
-      tooltip: 'Alphabetically sort keys inside TOML sections & tables',
+      tooltip: 'datalens.formatOperations.alphabeticallySortKeysInsideTomlSections',
       isPrimary: true,
       requiresValidPayload: true
     },
     {
       id: 'normalizeTables',
-      label: 'Normalize Tables & Sections',
+      label: 'datalens.formatOperations.normalizeTablesSections',
       icon: 'layout',
       category: 'transform',
-      tooltip: 'Clean spacing around [table] section headers',
+      tooltip: 'datalens.formatOperations.cleanSpacingAroundTableSectionHeaders',
       isPrimary: false,
       requiresValidPayload: false
     },
     {
       id: 'normalizeInlineTables',
-      label: 'Normalize Inline Tables & Arrays',
+      label: 'datalens.formatOperations.normalizeInlineTablesArrays',
       icon: 'brackets',
       category: 'transform',
-      tooltip: 'Clean inline table { a = 1 } and array [ 1, 2 ] spacing',
+      tooltip: 'datalens.formatOperations.cleanInlineTableA1And',
       isPrimary: false,
       requiresValidPayload: false
     },
     {
       id: 'removeEmpties',
-      label: 'Remove Empty Values',
+      label: 'datalens.formatOperations.removeEmptyValues',
       icon: 'trash-2',
       category: 'transform',
-      tooltip: 'Strip empty keys and empty table declarations',
+      tooltip: 'datalens.formatOperations.stripEmptyKeysAndEmptyTable',
       isPrimary: false,
       requiresValidPayload: true
     }
@@ -310,46 +310,46 @@ export class FormatOperationsService {
   private readonly csvOperations: OperationDefinition[] = [
     {
       id: 'format',
-      label: 'Format / Normalize',
+      label: 'datalens.formatOperations.formatNormalize',
       icon: 'sparkles',
       category: 'transform',
-      tooltip: 'Normalize CSV Delimiters & Column Alignment',
+      tooltip: 'datalens.formatOperations.normalizeCsvDelimitersColumnAlignment',
       isPrimary: true,
       requiresValidPayload: true
     },
     {
       id: 'trimWhitespace',
-      label: 'Trim Cell Whitespace',
+      label: 'datalens.formatOperations.trimCellWhitespace',
       icon: 'align-center',
       category: 'transform',
-      tooltip: 'Trim leading & trailing whitespace from all CSV cells',
+      tooltip: 'datalens.formatOperations.trimLeadingTrailingWhitespaceFromAll',
       isPrimary: false,
       requiresValidPayload: true
     },
     {
       id: 'removeEmptyRows',
-      label: 'Remove Empty Rows',
+      label: 'datalens.formatOperations.removeEmptyRows',
       icon: 'trash-2',
       category: 'transform',
-      tooltip: 'Strip completely empty CSV rows',
+      tooltip: 'datalens.formatOperations.stripCompletelyEmptyCsvRows',
       isPrimary: false,
       requiresValidPayload: false
     },
     {
       id: 'removeDuplicateRows',
-      label: 'Remove Duplicate Rows',
+      label: 'datalens.formatOperations.removeDuplicateRows',
       icon: 'copy-x',
       category: 'transform',
-      tooltip: 'Deduplicate identical CSV data rows',
+      tooltip: 'datalens.formatOperations.deduplicateIdenticalCsvDataRows',
       isPrimary: false,
       requiresValidPayload: true
     },
     {
       id: 'normalizeQuotes',
-      label: 'Normalize Quotes',
+      label: 'datalens.formatOperations.normalizeQuotes',
       icon: 'quote',
       category: 'transform',
-      tooltip: 'Standardize CSV quote escaping',
+      tooltip: 'datalens.formatOperations.standardizeCsvQuoteEscaping',
       isPrimary: false,
       requiresValidPayload: true
     }
@@ -358,46 +358,46 @@ export class FormatOperationsService {
   private readonly curlOperations: OperationDefinition[] = [
     {
       id: 'extractBody',
-      label: 'Extract Request Body (JSON)',
+      label: 'datalens.formatOperations.extractRequestBodyJson',
       icon: 'file-json',
       category: 'transform',
-      tooltip: 'Extract HTTP POST/PUT payload from cURL command',
+      tooltip: 'datalens.formatOperations.extractHttpPostPutPayloadFrom',
       isPrimary: true,
       requiresValidPayload: false
     },
     {
       id: 'extractHeaders',
-      label: 'Extract Headers (JSON)',
+      label: 'datalens.formatOperations.extractHeadersJson',
       icon: 'list',
       category: 'transform',
-      tooltip: 'Extract HTTP Headers as JSON Object',
+      tooltip: 'datalens.formatOperations.extractHttpHeadersAsJsonObject',
       isPrimary: false,
       requiresValidPayload: false
     },
     {
       id: 'extractUrl',
-      label: 'Extract URL & Query Params',
+      label: 'datalens.formatOperations.extractUrlQueryParams',
       icon: 'link',
       category: 'transform',
-      tooltip: 'Extract request URL and query string parameters',
+      tooltip: 'datalens.formatOperations.extractRequestUrlAndQueryString',
       isPrimary: false,
       requiresValidPayload: false
     },
     {
       id: 'extractAuth',
-      label: 'Extract Authentication',
+      label: 'datalens.formatOperations.extractAuthentication',
       icon: 'shield',
       category: 'transform',
-      tooltip: 'Extract Bearer tokens, Basic Auth, and API keys',
+      tooltip: 'datalens.formatOperations.extractBearerTokensBasicAuthAnd',
       isPrimary: false,
       requiresValidPayload: false
     },
     {
       id: 'securityScan',
-      label: 'Security Audit Scan',
+      label: 'datalens.formatOperations.securityAuditScan',
       icon: 'shield-alert',
       category: 'transform',
-      tooltip: 'Audit cURL command for exposed bearer tokens and secret keys',
+      tooltip: 'datalens.formatOperations.auditCurlCommandForExposedBearer',
       isPrimary: false,
       requiresValidPayload: false
     }

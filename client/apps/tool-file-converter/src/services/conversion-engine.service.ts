@@ -32,6 +32,7 @@ import { ExifMetadataHelper } from './image-codecs/exif-metadata.helper';
 import { PrivacyAuditService } from './privacy-audit.service';
 import { ImageAnalyzerService } from './image-analyzer.service';
 import { TOOL_CONFIG } from '../tool.config';
+import { getConverterI18n, tfc, tfcNum } from './converter-i18n.util';
 
 export const MAX_FILES_PER_BATCH = TOOL_CONFIG.maxBatchFiles;
 export const MAX_FILE_SIZE_BYTES = TOOL_CONFIG.maxFileSizeBytes;
@@ -182,14 +183,17 @@ export class ConversionEngineService {
     const remainingSlots = Math.max(0, MAX_FILES_PER_BATCH - currentCount);
 
     if (remainingSlots === 0) {
-      this.batchNotification.set(`Maximum batch limit reached (${MAX_FILES_PER_BATCH} images at one time). Please clear or download completed images before adding more.`);
+      this.batchNotification.set(tfc(getConverterI18n(), 'image-converter.errors.maxBatchReached', { max: MAX_FILES_PER_BATCH }));
       return;
     }
 
     let filesToAdd = uniqueFiles;
     if (uniqueFiles.length > remainingSlots) {
       filesToAdd = uniqueFiles.slice(0, remainingSlots);
-      this.batchNotification.set(`Added ${filesToAdd.length} images. Remaining files omitted to respect the ${MAX_FILES_PER_BATCH} images per batch limit.`);
+      this.batchNotification.set(tfc(getConverterI18n(), 'image-converter.errors.partialBatchAdded', {
+        added: filesToAdd.length,
+        max: MAX_FILES_PER_BATCH
+      }));
     }
 
     for (const file of filesToAdd) {
@@ -220,7 +224,9 @@ export class ConversionEngineService {
           options: { quality: this.batchQuality(), maxWidth: this.batchMaxWidth() },
           status: 'error',
           progress: 0,
-          errorMessage: `File exceeds 50 MB limit (${(file.size / (1024 * 1024)).toFixed(1)} MB). Maximum 50 MB per image supported.`
+          errorMessage: tfc(getConverterI18n(), 'image-converter.errors.fileExceeds50Mb', {
+            sizeMb: tfcNum(getConverterI18n(), file.size / (1024 * 1024), { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+          })
         };
         this.jobs.update(current => [...current, errorJob]);
         continue;
@@ -250,7 +256,7 @@ export class ConversionEngineService {
         options: this.getGlobalConversionOptions(),
         status: 'scanning',
         progress: 0,
-        progressStage: 'Inspecting image bytes...'
+        progressStage: tfc(getConverterI18n(), 'image-converter.stages.inspecting')
       };
 
       this.jobs.update(current => [...current, initialJob]);
@@ -270,13 +276,15 @@ export class ConversionEngineService {
 
         const availableOutputs = this.adapterRegistry.getAvailableOutputs(detected.format);
         if (availableOutputs.length === 0) {
-          let msg = `No active converter available for ${detected.format.toUpperCase()} files in this browser.`;
+          const i18n = getConverterI18n();
+          const fmt = detected.format.toUpperCase();
+          let msg = tfc(i18n, 'image-converter.errors.noConverterForFormat', { format: fmt });
           if (detected.category === 'document' || ['epub', 'odt', 'docx', 'pdf'].includes(detected.format)) {
-            msg = `${detected.format.toUpperCase()} document conversion is planned for Phase 3. Currently, Images (PNG, JPG, WebP, AVIF, SVG, GIF, BMP), Subtitles (SRT, VTT), and Contacts (VCF, CSV) are active.`;
+            msg = tfc(i18n, 'image-converter.errors.plannedDocPhase3', { format: fmt });
           } else if (detected.category === 'audio' || ['m4a', 'wav', 'mp3', 'flac'].includes(detected.format)) {
-            msg = `${detected.format.toUpperCase()} audio conversion is planned for Phase 6. Currently, Images, Subtitles, and Contacts are active.`;
+            msg = tfc(i18n, 'image-converter.errors.plannedAudioPhase6', { format: fmt });
           } else if (detected.category === 'video' || ['mov', 'mp4'].includes(detected.format)) {
-            msg = `${detected.format.toUpperCase()} video conversion is planned for Phase 7. Currently, Images, Subtitles, and Contacts are active.`;
+            msg = tfc(i18n, 'image-converter.errors.plannedVideoPhase7', { format: fmt });
           }
 
           this.updateJob(jobId, {
@@ -763,7 +771,10 @@ export class ConversionEngineService {
     if (!adapter) {
       this.updateJob(jobId, {
         status: 'error',
-        errorMessage: `No converter adapter found for ${job.detectedFormat.format} to ${job.targetFormat.format}.`
+        errorMessage: tfc(getConverterI18n(), 'image-converter.errors.noAdapterPair', {
+          source: job.detectedFormat.format,
+          target: job.targetFormat.format
+        })
       });
       return;
     }
@@ -776,7 +787,7 @@ export class ConversionEngineService {
     this.updateJob(jobId, {
       status: 'converting',
       progress: 0,
-      progressStage: 'Starting conversion...',
+      progressStage: tfc(getConverterI18n(), 'image-converter.stages.starting'),
       errorMessage: undefined,
       abortController,
       startTime: performance.now()
@@ -807,7 +818,7 @@ export class ConversionEngineService {
         this.updateJob(jobId, {
           status: 'completed',
           progress: 100,
-          progressStage: 'Finished',
+          progressStage: tfc(getConverterI18n(), 'image-converter.stages.finished'),
           resultBlob: result.blob,
           resultUrl,
           resultPreviewUrl,
@@ -821,20 +832,20 @@ export class ConversionEngineService {
           abortController: undefined
         });
       } else {
-        throw new Error(result.error || 'Conversion produced no output file.');
+        throw new Error(result.error || tfc(getConverterI18n(), 'image-converter.errors.noOutputProduced'));
       }
     } catch (err: any) {
       if (abortController.signal.aborted) {
         this.updateJob(jobId, {
           status: 'cancelled',
           progress: 0,
-          progressStage: 'Cancelled',
+          progressStage: tfc(getConverterI18n(), 'image-converter.stages.cancelled'),
           abortController: undefined
         });
       } else {
         this.updateJob(jobId, {
           status: 'error',
-          errorMessage: err.message || 'Conversion failed. Please verify the image file is valid.',
+          errorMessage: err.message || tfc(getConverterI18n(), 'image-converter.errors.conversionVerifyFile'),
           abortController: undefined
         });
       }
@@ -876,7 +887,10 @@ export class ConversionEngineService {
           finishedCount++;
           if (nextJob.options?.targetFileSize?.enabled) {
             this.updateJob(nextJob.id, {
-              progressStage: `Fitting ${finishedCount} of ${totalJobs}...`
+              progressStage: tfc(getConverterI18n(), 'image-converter.stages.fittingBatch', {
+                current: finishedCount,
+                total: totalJobs
+              })
             });
           }
           await this.convertJob(nextJob.id);

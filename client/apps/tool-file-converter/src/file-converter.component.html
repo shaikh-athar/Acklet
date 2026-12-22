@@ -26,7 +26,7 @@
     <div class="global-drag-overlay" aria-hidden="true">
       <div class="drag-outline-box">
         <ts-icon name="upload-cloud" [size]="40" class="drag-cloud-icon" />
-        <span class="drag-prompt-text">{{ engine.hasJobs() ? 'Drop to add images' : 'Drop to convert' }}</span>
+        <span class="drag-prompt-text">{{ t(engine.hasJobs() ? 'image-converter.hero.dragDropAddImages' : 'image-converter.hero.dragDropConvert') }}</span>
       </div>
     </div>
   }
@@ -37,23 +37,92 @@
       <!-- 1. Single Rotating Hero Headline -->
       <app-rotating-heading
         [headingId]="'image-converter-hero-heading'"
-        [lines]="heroLines"
-        [interval]="3000"
+        [lines]="heroLines()"
+        [interval]="activeOperation ? 0 : 3000"
         class="hero-rotating-heading"
       ></app-rotating-heading>
 
-      <!-- 2. Primary Select Button & Tagline -->
+      <!-- 2. Primary Select Button + Cloud Source Dropdown & Tagline -->
       <div class="hero-action-group">
-        <button
-          type="button"
-          class="hero-select-btn"
-          (click)="openFilePicker()"
-          aria-label="Select files to convert"
-        >
-          <ts-icon name="plus" [size]="16" class="btn-icon" />
-          <span>Select files</span>
-        </button>
-        <p class="hero-subtitle">Works with PNG, JPG, WebP, AVIF, HEIC and other formats.</p>
+        <div class="select-btn-anchor-wrapper">
+          <div class="hero-select-control-group">
+            <button
+              type="button"
+              class="hero-select-btn"
+              (click)="openFilePicker()"
+              [attr.aria-label]="t('image-converter.hero.selectFilesAria')"
+            >
+              <ts-icon name="plus" [size]="16" class="btn-icon" />
+              <span>{{ t('image-converter.hero.selectFiles') }}</span>
+            </button>
+            <button
+              type="button"
+              class="hero-select-chevron-btn"
+              (click)="toggleSourceMenu($event)"
+              aria-haspopup="menu"
+              [attr.aria-expanded]="isSourceMenuOpen()"
+              [attr.aria-label]="t('image-converter.hero.moreUploadOptionsAria')"
+              [title]="t('image-converter.hero.moreSourcesTitle')"
+            >
+              <ts-icon name="chevron-down" [size]="14" class="hero-select-chevron" [class.is-rotated]="isSourceMenuOpen()" />
+            </button>
+          </div>
+
+          @if (sourceMenu.rendered()) {
+            <div
+              class="source-vertical-menu"
+              [class.is-closing]="sourceMenu.closing()"
+              role="menu"
+              [attr.aria-label]="t('image-converter.hero.sourceMenuAria')"
+            >
+              @for (src of heroSources; track src.id; let idx = $index) {
+                @if (cloudProviderForSource(src.id); as cloudProvider) {
+                  <ts-cloud-source-item
+                    [provider]="cloudProvider"
+                    [label]="src.label"
+                    [logo]="src.logo || ''"
+                    [isConfigured]="src.isConfigured"
+                    [tooltip]="src.tooltip"
+                    [itemIndex]="idx"
+                    (pickDefault)="onHeroSourceClick(src)"
+                    (pickAccount)="onHeroCloudAccountPicked(src, $event)"
+                    (accountAdded)="onHeroCloudAccountPicked(src, $event)"
+                  />
+                } @else {
+                  <button
+                    type="button"
+                    role="menuitem"
+                    class="menu-item-btn"
+                    [class.is-unconfigured]="!src.isConfigured"
+                    [disabled]="!src.isConfigured"
+                    [attr.aria-disabled]="!src.isConfigured"
+                    [title]="src.tooltip"
+                    (pointerenter)="hoveredHeroSourceId.set(src.id)"
+                    (pointerleave)="hoveredHeroSourceId.set(null)"
+                    (focusin)="hoveredHeroSourceId.set(src.id)"
+                    (focusout)="hoveredHeroSourceId.set(null)"
+                    (click)="onHeroSourceClick(src, $event)"
+                  >
+                    <span class="item-icon-circle">
+                      @if (src.logo) {
+                        <img [src]="src.logo" alt="" aria-hidden="true" class="item-brand-logo" />
+                      } @else if (src.id === 'clipboard') {
+                        <app-tool-mapped-icon toolId="clipboard" [size]="16" [active]="hoveredHeroSourceId() === src.id" />
+                      } @else {
+                        <ts-icon [name]="src.icon" [size]="16" />
+                      }
+                    </span>
+                    <span class="item-label">{{ src.label }}</span>
+                    @if (!src.isConfigured) {
+                      <span class="item-badge-coming-soon">{{ t('image-converter.hero.comingSoon') }}</span>
+                    }
+                  </button>
+                }
+              }
+            </div>
+          }
+        </div>
+        <p class="hero-subtitle">{{ t('image-converter.hero.subtitle') }}</p>
       </div>
 
       <!-- 3. Popular Conversions Crossfade Stage (Synchronized 3-Second Cycle) -->
@@ -64,8 +133,8 @@
         (focusin)="onPopularFocusIn()"
         (focusout)="onPopularFocusOut()"
       >
-        <span class="popular-section-label">POPULAR CONVERSIONS</span>
-        <div class="popular-crossfade-stage" role="region" aria-label="Popular image conversions">
+        <span class="popular-section-label">{{ t('image-converter.hero.popularLabel') }}</span>
+        <div class="popular-crossfade-stage" role="region" [attr.aria-label]="t('image-converter.hero.popularRegionAria')">
           <!-- Previous Group (Fading & Drifting Out during transition) -->
           @if (previousGroupIndex() !== null && !isReducedMotion()) {
             <div class="popular-grid-group is-exiting" aria-hidden="true">
@@ -76,7 +145,7 @@
                   class="popular-pair-pill"
                 >
                   <span class="pair-source">{{ pair.source | uppercase }}</span>
-                  <span class="pair-arrow">&rarr;</span>
+                  <span class="pair-arrow">{{ 'file-converter.fileConverter.rarr' | transloco }}</span>
                   <span class="pair-target">{{ pair.target | uppercase }}</span>
                 </button>
               }
@@ -93,10 +162,10 @@
                 type="button"
                 class="popular-pair-pill"
                 (click)="onSelectPopularPair(pair)"
-                [title]="'Convert ' + (pair.source | uppercase) + ' to ' + (pair.target | uppercase)"
+                [title]="t('image-converter.hero.popularConvertTitle', { source: pair.source.toUpperCase(), target: pair.target.toUpperCase() })"
               >
                 <span class="pair-source">{{ pair.source | uppercase }}</span>
-                <span class="pair-arrow">&rarr;</span>
+                <span class="pair-arrow">{{ 'file-converter.fileConverter.rarr' | transloco }}</span>
                 <span class="pair-target">{{ pair.target | uppercase }}</span>
               </button>
             }
@@ -112,7 +181,7 @@
     <div class="workspace-layout animate-fade-slide-up">
 
       <!-- LEFT COLUMN: Main Gallery Stage -->
-      <main class="workspace-stage" aria-label="File gallery and queue">
+      <main class="workspace-stage" [attr.aria-label]="t('image-converter.workspace.stageAria')">
         <!-- Stage Header Bar: Transparent when idle, blur glass when scrolled -->
         <div class="stage-header-bar" [class.is-scrolled]="isHeaderScrolled()">
           <div class="stage-title-group">
@@ -126,13 +195,13 @@
               class="add-more-header-btn"
               (click)="openFilePicker()"
               [disabled]="engine.isConvertingAny() || engine.jobs().length >= maxFiles"
-              [title]="'Add more files to this batch'"
-              aria-label="Add Files"
+              [title]="t('image-converter.workspace.addMoreFilesTitle')"
+              [attr.aria-label]="t('image-converter.workspace.addFilesAria')"
             >
               <ts-icon name="plus" [size]="14" />
               <span class="btn-text">
-                <span class="text-desktop">Add Images</span>
-                <span class="text-mobile">Add</span>
+                <span class="text-desktop">{{ t('image-converter.workspace.addImagesBtn') }}</span>
+                <span class="text-mobile">{{ t('image-converter.workspace.addShortBtn') }}</span>
               </span>
             </button>
 
@@ -141,11 +210,11 @@
               class="clear-all-header-btn"
               (click)="engine.clearAll()"
               [disabled]="engine.isConvertingAny()"
-              title="Remove all files"
-              aria-label="Clear all files"
+              [title]="t('image-converter.workspace.clearAllTitle')"
+              [attr.aria-label]="t('image-converter.workspace.clearAllAria')"
             >
               <ts-icon name="trash-2" [size]="13" />
-              <span class="btn-text">Clear</span>
+              <span class="btn-text">{{ t('common.actions.clear') }}</span>
             </button>
           </div>
         </div>
@@ -172,14 +241,14 @@
               type="button"
               class="add-tile-card"
               (click)="openFilePicker()"
-              [title]="'Add more ' + fileCategoryLabel().toLowerCase()"
+              [title]="t('image-converter.workspace.addMoreTileTitle', { category: fileCategoryLabel().toLowerCase() })"
             >
               <div class="add-circle-icon">
                 <ts-icon name="plus" [size]="24" />
               </div>
               <span class="add-tile-text">
-                <span class="add-text-full">Add More</span>
-                <span class="add-text-short">Add</span>
+                <span class="add-text-full">{{ t('image-converter.workspace.addMoreText') }}</span>
+                <span class="add-text-short">{{ t('image-converter.workspace.addShortBtn') }}</span>
               </span>
             </button>
           }
@@ -187,10 +256,10 @@
       </main>
 
       <!-- RIGHT COLUMN: Conversion Options Sidebar -->
-      <aside class="workspace-sidebar" aria-label="Conversion options">
+      <aside class="workspace-sidebar" [attr.aria-label]="t('image-converter.workspace.sidebarAria')">
         <div class="sidebar-inner-card">
           <div class="sidebar-header">
-            <h3 class="sidebar-title">File Conversion</h3>
+            <h3 class="sidebar-title">{{ t('image-converter.workspace.sidebarTitle') }}</h3>
           </div>
 
           <!-- Scrollable Middle Body (Scrolls only if content exceeds first-screen height) -->
@@ -207,13 +276,13 @@
                 (click)="onConvertAll()"
                 [disabled]="engine.isConvertingAny()"
               >
-                <span>Convert {{ engine.readyJobsCount() }} {{ engine.readyJobsCount() === 1 ? (isImageConverterMode() ? 'image' : 'file') : (isImageConverterMode() ? 'images' : 'files') }}</span>
+                <span>{{ isImageConverterMode() ? tPlural(engine.readyJobsCount(), 'image-converter.workspace.convertImageCta') : tPlural(engine.readyJobsCount(), 'image-converter.workspace.convertFileCta') }}</span>
                 <ts-icon name="arrow-right" [size]="18" />
               </button>
             } @else if (engine.isConvertingAny()) {
               <button type="button" class="sidebar-primary-cta is-converting" disabled>
                 <span class="spinner-circle-sm"></span>
-                <span>Converting ({{ engine.convertingCount() }}/{{ engine.jobs().length }})...</span>
+                <span>{{ t('image-converter.workspace.convertingProgress', { current: engine.convertingCount(), total: engine.jobs().length }) }}</span>
               </button>
             } @else if (engine.completedCount() > 0) {
               @if (engine.completedCount() > 1) {
@@ -223,8 +292,27 @@
                   (click)="engine.downloadAllAsZip()"
                 >
                   <ts-icon name="download" [size]="18" />
-                  <span>Download All (ZIP)</span>
+                  <span>{{ t('image-converter.workspace.downloadAllZip') }}</span>
                 </button>
+              }
+              @if (cloudDropbox?.isConfigured() || cloudGoogleDrive?.isConfigured()) {
+                <div class="cloud-export-actions">
+                  @if (cloudDropbox?.isConfigured()) {
+                    <ts-dropbox-button
+                      mode="export"
+                      [label]="t('image-converter.workspace.saveToDropbox')"
+                      (exportRequested)="exportCompletedToCloud('dropbox')"
+                    />
+                  }
+                  @if (cloudGoogleDrive?.isConfigured()) {
+                    <ts-dropbox-button
+                      provider="google"
+                      mode="export"
+                      [label]="t('image-converter.workspace.saveToGoogleDrive')"
+                      (exportRequested)="exportCompletedToCloud('google')"
+                    />
+                  }
+                </div>
               }
               <button
                 type="button"
@@ -232,7 +320,7 @@
                 (click)="engine.clearAll(); openFilePicker()"
               >
                 <ts-icon name="refresh-cw" [size]="14" />
-                <span>Convert More Files</span>
+                <span>{{ t('image-converter.workspace.convertMoreFiles') }}</span>
               </button>
             }
           </div>
@@ -247,8 +335,7 @@
   <input
     #workspaceFileInput
     type="file"
-    multiple
-    [accept]="acceptTypes()"
+    multiple [accept]="acceptTypes()"
     class="hidden-workspace-input"
     (change)="onWorkspaceFileChange($event)"
     aria-hidden="true"
@@ -259,16 +346,16 @@
 
 <!-- MOBILE / TABLET FIXED BOTTOM ACTION BAR (Shown when engine.hasJobs() on screens < 1024px) -->
 @if (engine.hasJobs()) {
-  <div class="mobile-bottom-bar" role="toolbar" aria-label="Conversion actions">
+  <div class="mobile-bottom-bar" role="toolbar" [attr.aria-label]="t('image-converter.workspace.mobileActionsAria')">
     <button
       type="button"
       class="mobile-settings-btn"
       (click)="openMobileSettingsSheet()"
-      aria-label="Open conversion settings"
+      [attr.aria-label]="t('image-converter.workspace.mobileOpenSettingsAria')"
       [attr.aria-expanded]="isMobileSettingsSheetOpen()"
     >
       <ts-icon name="sliders" [size]="16" />
-      <span class="mobile-settings-label">Settings</span>
+      <span class="mobile-settings-label">{{ t('image-converter.workspace.mobileSettingsLabel') }}</span>
       <span class="mobile-format-pill font-mono">{{ getShortSelectedTargetLabel() }}</span>
     </button>
 
@@ -280,13 +367,13 @@
           (click)="onConvertAll()"
           [disabled]="engine.isConvertingAny()"
         >
-          <span class="cta-label">Convert {{ engine.readyJobsCount() }} {{ engine.readyJobsCount() === 1 ? (isImageConverterMode() ? 'image' : 'file') : (isImageConverterMode() ? 'images' : 'files') }}</span>
+          <span class="cta-label">{{ isImageConverterMode() ? tPlural(engine.readyJobsCount(), 'image-converter.workspace.convertImageCta') : tPlural(engine.readyJobsCount(), 'image-converter.workspace.convertFileCta') }}</span>
           <ts-icon name="arrow-right" [size]="16" class="cta-arrow" />
         </button>
       } @else if (engine.isConvertingAny()) {
         <button type="button" class="mobile-primary-cta is-converting" disabled>
           <span class="spinner-circle-sm"></span>
-          <span class="cta-label">Converting ({{ engine.convertingCount() }}/{{ engine.jobs().length }})...</span>
+          <span class="cta-label">{{ t('image-converter.workspace.convertingProgress', { current: engine.convertingCount(), total: engine.jobs().length }) }}</span>
         </button>
       } @else if (engine.completedCount() > 0) {
         @if (engine.completedCount() > 1) {
@@ -296,7 +383,7 @@
             (click)="engine.downloadAllAsZip()"
           >
             <ts-icon name="download" [size]="16" />
-            <span class="cta-label">Save All (ZIP)</span>
+            <span class="cta-label">{{ t('image-converter.workspace.saveAllZip') }}</span>
           </button>
         } @else {
           <button
@@ -305,7 +392,7 @@
             (click)="engine.clearAll(); openFilePicker()"
           >
             <ts-icon name="refresh-cw" [size]="15" />
-            <span class="cta-label">Convert More</span>
+            <span class="cta-label">{{ t('image-converter.workspace.convertMore') }}</span>
           </button>
         }
       }
@@ -337,13 +424,13 @@
       <div class="mobile-sheet-header">
         <div class="mobile-sheet-title-group">
           <ts-icon name="sliders" [size]="18" class="mobile-sheet-title-icon" />
-          <h3 id="mobileSettingsSheetTitle" class="mobile-sheet-title">File conversion</h3>
+          <h3 id="mobileSettingsSheetTitle" class="mobile-sheet-title">{{ t('image-converter.workspace.mobileSheetTitle') }}</h3>
         </div>
         <button
           type="button"
           class="mobile-sheet-close-btn"
           (click)="closeMobileSettingsSheet()"
-          aria-label="Close settings"
+          [attr.aria-label]="t('image-converter.workspace.mobileCloseSettingsAria')"
         >
           <ts-icon name="x" [size]="18" />
         </button>
@@ -361,7 +448,7 @@
           class="mobile-sheet-done-btn"
           (click)="closeMobileSettingsSheet()"
         >
-          Done
+          {{ t('common.status.done') }}
         </button>
         @if (engine.readyJobsCount() > 0) {
           <button
@@ -370,7 +457,7 @@
             (click)="onConvertAll(); closeMobileSettingsSheet()"
             [disabled]="engine.isConvertingAny()"
           >
-            <span>Convert {{ engine.readyJobsCount() }} {{ engine.readyJobsCount() === 1 ? 'File' : 'Files' }}</span>
+            <span>{{ tPlural(engine.readyJobsCount(), 'image-converter.workspace.mobileConvertFileCta') }}</span>
             <ts-icon name="arrow-right" [size]="16" />
           </button>
         }
@@ -394,7 +481,7 @@
   <!-- Section 1: Target Format Dropdown & Quick Selector (Compact, Space-Saving) -->
   <div class="sidebar-section">
     <div class="sidebar-section-header">
-      <label class="sidebar-section-label">TARGET FORMAT</label>
+      <label class="sidebar-section-label">{{ t('image-converter.settings.targetFormatLabel') }}</label>
       @if (currentSelectedTargetOption()?.format !== 'custom') {
         <span class="badge-recommended font-mono">{{ (currentSelectedTargetOption()?.extensions || currentSelectedTargetOption()?.format || '') | uppercase }}</span>
       }
@@ -402,7 +489,7 @@
 
     <!-- Conversion Mode Segmented Toggle (GLOBAL vs CUSTOM) -->
     <div class="conversion-mode-bar">
-      <div class="mode-segmented-control" role="radiogroup" aria-label="Conversion Mode">
+      <div class="mode-segmented-control" role="radiogroup" [attr.aria-label]="t('image-converter.settings.modeAria')">
         <button
           type="button"
           class="mode-segment-btn"
@@ -410,11 +497,11 @@
           (click)="setConversionMode('GLOBAL')"
           role="radio"
           [attr.aria-checked]="engine.conversionMode() === 'GLOBAL'"
-          title="Apply one target format to all images"
+          [title]="t('image-converter.settings.globalModeTitle')"
         >
           <ts-icon name="layers" [size]="12" />
-          <span class="mode-label-full">All Same (Global)</span>
-          <span class="mode-label-short">Global</span>
+          <span class="mode-label-full">{{ t('image-converter.settings.globalModeFull') }}</span>
+          <span class="mode-label-short">{{ t('image-converter.settings.globalModeShort') }}</span>
         </button>
 
         <button
@@ -424,11 +511,11 @@
           (click)="setConversionMode('CUSTOM')"
           role="radio"
           [attr.aria-checked]="engine.conversionMode() === 'CUSTOM'"
-          title="Allow an individual target format for each image"
+          [title]="t('image-converter.settings.customModeTitle')"
         >
           <ts-icon name="sliders" [size]="12" />
-          <span class="mode-label-full">Per Image (Custom)</span>
-          <span class="mode-label-short">Per image</span>
+          <span class="mode-label-full">{{ t('image-converter.settings.customModeFull') }}</span>
+          <span class="mode-label-short">{{ t('image-converter.settings.customModeShort') }}</span>
         </button>
       </div>
     </div>
@@ -450,7 +537,7 @@
             (click)="$event.stopPropagation(); toggleFormatDropdown()"
             [attr.aria-expanded]="isFormatDropdownOpen()"
             aria-haspopup="listbox"
-            aria-label="Select target format"
+            [attr.aria-label]="t('image-converter.settings.selectTargetFormatAria')"
           >
             <span class="selected-format-name">
               {{ getShortSelectedTargetLabel() }}
@@ -468,7 +555,7 @@
           <input
             type="text"
             class="dropdown-search-input font-mono"
-            placeholder="Search Format"
+            [placeholder]="t('image-converter.settings.searchFormatPlaceholder')"
             [ngModel]="formatSearchQuery()"
             (ngModelChange)="formatSearchQuery.set($event)"
             (click)="$event.stopPropagation()"
@@ -478,7 +565,7 @@
               type="button"
               class="search-clear-btn"
               (click)="formatSearchQuery.set(''); $event.stopPropagation()"
-              title="Clear search"
+              [title]="t('image-converter.settings.clearSearchTitle')"
             >
               <ts-icon name="x" [size]="12" />
             </button>
@@ -488,7 +575,7 @@
         <!-- Two Columns Container (Category Nav Left, Formats List Right) -->
         <div class="dropdown-columns-body">
           <!-- Left Navigation Column: Purpose Categories in Exact Order -->
-          <div class="dropdown-nav-column" role="tablist" aria-label="Format categories">
+          <div class="dropdown-nav-column" role="tablist" [attr.aria-label]="t('image-converter.settings.formatCategoriesAria')">
             @for (cat of dropdownCategories(); track cat.id) {
               <button
                 type="button"
@@ -530,12 +617,12 @@
                 <div class="grid-empty-state">
                   <ts-icon name="info" [size]="15" class="empty-notice-icon" />
                   <p class="empty-notice-title">
-                    {{ formatSearchQuery() ? 'No Matching Formats' : 'Input Only Category' }}
+                    {{ formatSearchQuery() ? t('image-converter.settings.noMatchingFormats') : t('image-converter.settings.inputOnlyCategory') }}
                   </p>
                   <p class="empty-notice-text">
                     {{ formatSearchQuery()
-                      ? 'No target format matches "' + formatSearchQuery() + '".'
-                      : 'Formats in ' + getSelectedCategoryName() + ' can be converted from, but are not available as output export targets.'
+                      ? t('image-converter.settings.noMatchingFormatsDesc', { query: formatSearchQuery() })
+                      : t('image-converter.settings.inputOnlyCategoryDesc', { category: getSelectedCategoryName() })
                     }}
                   </p>
                 </div>
@@ -546,7 +633,7 @@
       </div>
 
       <!-- Popular Quick-Select Format Pills -->
-      <div class="format-chips-grid font-mono" role="radiogroup" aria-label="Quick format selection">
+      <div class="format-chips-grid font-mono" role="radiogroup" [attr.aria-label]="t('image-converter.settings.quickFormatAria')">
         @for (pill of displayedQuickPills(); track pill.format) {
           <button
             type="button"
@@ -565,7 +652,7 @@
       @if (engine.conversionMode() === 'CUSTOM') {
         <div class="custom-mode-banner">
           <ts-icon name="sliders" [size]="13" />
-          <span>Custom mode active: each image has its own format selector below.</span>
+          <span>{{ t('image-converter.settings.customModeBanner') }}</span>
         </div>
       }
     </div>
@@ -577,17 +664,17 @@
       <div class="lossless-info-card" role="note">
         <div class="lossless-badge-row">
           <ts-icon name="shield-check" [size]="16" class="lossless-icon" />
-          <span class="lossless-title">Lossless Format (100% Quality)</span>
+          <span class="lossless-title">{{ t('image-converter.settings.losslessTitle') }}</span>
         </div>
         <p class="lossless-desc">
-          {{ engine.batchTargetFormat() | uppercase }} preserves complete data fidelity without lossy compression.
+          {{ t('image-converter.settings.losslessDesc', { format: engine.batchTargetFormat().toUpperCase() }) }}
         </p>
       </div>
     </div>
   } @else {
     <div class="sidebar-section">
       <div class="sidebar-section-header">
-        <label class="sidebar-section-label" for="qualitySlider">QUALITY & COMPRESSION</label>
+        <label class="sidebar-section-label" for="qualitySlider">{{ t('image-converter.settings.qualityLabel') }}</label>
         <div class="quality-badge-row">
           @if (qualityPresetLabel()) {
             <span class="quality-preset-inline font-mono">{{ qualityPresetLabel() }}</span>
@@ -608,12 +695,12 @@
           [style.background]="qualityTrackBackground()"
           (input)="onQualitySliderInput($event)"
           class="quality-range-slider"
-          aria-label="Compression quality percentage"
+          [attr.aria-label]="t('image-converter.settings.qualitySliderAria')"
         />
         <div class="slider-ticks-row font-mono">
-          <span (click)="setQualityPercent(10)" class="cursor-pointer">10% (Small)</span>
-          <span (click)="setQualityPercent(85)" class="cursor-pointer">85% (Balanced)</span>
-          <span (click)="setQualityPercent(100)" class="cursor-pointer">100% (Best)</span>
+          <span (click)="setQualityPercent(10)" class="cursor-pointer">{{ t('image-converter.settings.qualitySmallTick') }}</span>
+          <span (click)="setQualityPercent(85)" class="cursor-pointer">{{ t('image-converter.settings.qualityBalancedTick') }}</span>
+          <span (click)="setQualityPercent(100)" class="cursor-pointer">{{ t('image-converter.settings.qualityBestTick') }}</span>
         </div>
       </div>
     </div>
@@ -622,7 +709,7 @@
   <!-- Section 3: Resize (Optional, for image jobs only) -->
   @if (hasImageJobs()) {
     <div class="sidebar-section">
-      <label class="sidebar-section-label" for="resizeSelect">RESIZE DIMENSION (OPTIONAL)</label>
+      <label class="sidebar-section-label" for="resizeSelect">{{ t('image-converter.settings.resizeLabel') }}</label>
       <div class="select-wrapper">
         <select
           id="resizeSelect"
@@ -630,10 +717,10 @@
           [ngModel]="engine.batchMaxWidth() ?? ''"
           (ngModelChange)="onBatchResizeChange($event ? +$event : undefined)"
         >
-          <option value="">Original (No resize)</option>
-          <option value="1920">1920px (Full HD)</option>
-          <option value="1280">1280px (HD 720p)</option>
-          <option value="800">800px (Web Optimized)</option>
+          <option value="">{{ t('image-converter.settings.resizeOriginal') }}</option>
+          <option value="1920">{{ t('image-converter.settings.resizeFullHd') }}</option>
+          <option value="1280">{{ t('image-converter.settings.resizeHd') }}</option>
+          <option value="800">{{ t('image-converter.settings.resizeWeb') }}</option>
         </select>
         <ts-icon name="chevron-down" [size]="15" class="select-arrow-icon" />
       </div>
@@ -648,9 +735,9 @@
         class="advanced-settings-header-btn"
         (click)="isAdvancedSettingsOpen.update(v => !v)"
         [attr.aria-expanded]="isAdvancedSettingsOpen()"
-        aria-label="Toggle advanced settings"
+        [attr.aria-label]="t('image-converter.settings.toggleAdvancedAria')"
       >
-        <span class="advanced-settings-title">Advanced settings</span>
+        <span class="advanced-settings-title">{{ t('image-converter.settings.advancedTitle') }}</span>
         <ts-icon name="chevron-down" [size]="14" class="accordion-chevron" [class.rotated]="isAdvancedSettingsOpen()" />
       </button>
     </div>
@@ -668,7 +755,7 @@
             >
               <div class="accordion-header-left">
                 <ts-icon name="pencil" [size]="14" class="accordion-icon" />
-                <span class="accordion-title">Output filename</span>
+                <span class="accordion-title">{{ t('image-converter.settings.outputFilename') }}</span>
               </div>
               <ts-icon name="chevron-down" [size]="13" class="accordion-chevron" [class.rotated]="isNamingOpen()" />
             </button>
@@ -682,8 +769,8 @@
                     [value]="singleJobBaseName()"
                     (change)="onSingleJobNameChange($any($event.target).value)"
                     (keydown.enter)="onSingleJobNameChange($any($event.target).value)"
-                    placeholder="Output filename"
-                    aria-label="Output filename without extension"
+                    [placeholder]="t('image-converter.settings.outputFilenamePlaceholder')"
+                    [attr.aria-label]="t('image-converter.settings.outputFilenameAria')"
                   />
                   <span class="single-rename-ext font-mono">.{{ (engine.batchTargetFormat() || 'webp') | lowercase }}</span>
                 </div>
@@ -702,7 +789,7 @@
           >
             <div class="accordion-header-left">
               <ts-icon name="crop" [size]="14" class="accordion-icon" />
-              <span class="accordion-title">Crop, rotate & flip</span>
+              <span class="accordion-title">{{ t('image-converter.settings.cropRotateFlip') }}</span>
               @if (hasActiveTransforms()) {
                 <span class="accordion-active-dot"></span>
               }
@@ -714,30 +801,30 @@
             <div class="accordion-body-content">
               <!-- Rotation & Flip -->
               <div class="transform-actions-row">
-                <div class="btn-group-pill" role="group" aria-label="Rotate and flip">
-                  <button type="button" class="tool-mini-btn" (click)="rotate(90)" title="Rotate 90° Clockwise">
+                <div class="btn-group-pill" role="group" [attr.aria-label]="t('image-converter.settings.rotateFlipGroupAria')">
+                  <button type="button" class="tool-mini-btn" (click)="rotate(90)" [title]="t('image-converter.settings.rotate90Title')">
                     <ts-icon name="rotate-cw" [size]="12" />
-                    <span>90°</span>
+                    <span>{{ t('image-converter.settings.rotate90Label') }}</span>
                   </button>
-                  <button type="button" class="tool-mini-btn" (click)="rotate(180)" title="Rotate 180°">
-                    <span>180°</span>
+                  <button type="button" class="tool-mini-btn" (click)="rotate(180)" [title]="t('image-converter.settings.rotate180Title')">
+                    <span>{{ t('image-converter.settings.rotate180Label') }}</span>
                   </button>
-                  <button type="button" class="tool-mini-btn" (click)="flip('horizontal')" [class.is-active]="engine.batchTransformOptions().flipHorizontal" title="Flip Horizontal">
+                  <button type="button" class="tool-mini-btn" (click)="flip('horizontal')" [class.is-active]="engine.batchTransformOptions().flipHorizontal" [title]="t('image-converter.settings.flipHTitle')">
                     <ts-icon name="flip-horizontal" [size]="12" />
-                    <span>Flip H</span>
+                    <span>{{ t('image-converter.settings.flipHLabel') }}</span>
                   </button>
-                  <button type="button" class="tool-mini-btn" (click)="flip('vertical')" [class.is-active]="engine.batchTransformOptions().flipVertical" title="Flip Vertical">
+                  <button type="button" class="tool-mini-btn" (click)="flip('vertical')" [class.is-active]="engine.batchTransformOptions().flipVertical" [title]="t('image-converter.settings.flipVTitle')">
                     <ts-icon name="flip-vertical" [size]="12" />
-                    <span>Flip V</span>
+                    <span>{{ t('image-converter.settings.flipVLabel') }}</span>
                   </button>
                 </div>
               </div>
 
               <!-- Crop aspect ratios -->
               <div class="crop-ratios-subgroup">
-                <span class="subgroup-label">Crop Ratio</span>
+                <span class="subgroup-label">{{ t('image-converter.settings.cropRatioLabel') }}</span>
                 <div class="crop-ratios-pills" role="radiogroup">
-                  <button type="button" class="crop-ratio-btn" [class.is-active]="!engine.batchTransformOptions().crop" (click)="setCropAspect(undefined)">Free</button>
+                  <button type="button" class="crop-ratio-btn" [class.is-active]="!engine.batchTransformOptions().crop" (click)="setCropAspect(undefined)">{{ t('image-converter.settings.cropFree') }}</button>
                   <button type="button" class="crop-ratio-btn" [class.is-active]="engine.batchTransformOptions().crop?.aspectRatio === '1:1'" (click)="setCropAspect('1:1')">1:1</button>
                   <button type="button" class="crop-ratio-btn" [class.is-active]="engine.batchTransformOptions().crop?.aspectRatio === '4:3'" (click)="setCropAspect('4:3')">4:3</button>
                   <button type="button" class="crop-ratio-btn" [class.is-active]="engine.batchTransformOptions().crop?.aspectRatio === '16:9'" (click)="setCropAspect('16:9')">16:9</button>
@@ -749,7 +836,7 @@
                 <div class="reset-row">
                   <button type="button" class="accordion-reset-btn" (click)="resetTransforms()">
                     <ts-icon name="rotate-ccw" [size]="11" />
-                    <span>Reset transforms</span>
+                    <span>{{ t('image-converter.settings.resetTransforms') }}</span>
                   </button>
                 </div>
               }
@@ -767,7 +854,7 @@
           >
             <div class="accordion-header-left">
               <ts-icon name="swatch" [size]="14" class="accordion-icon" />
-              <span class="accordion-title">Background & transparency</span>
+              <span class="accordion-title">{{ t('image-converter.settings.backgroundTransparency') }}</span>
               @if (engine.batchBackgroundOptions().mode === 'solid') {
                 <span class="accordion-active-dot"></span>
               }
@@ -777,14 +864,14 @@
 
           @if (isBackgroundOpen()) {
             <div class="accordion-body-content">
-              <div class="bg-mode-segmented" role="radiogroup" aria-label="Background mode">
+              <div class="bg-mode-segmented" role="radiogroup" [attr.aria-label]="t('image-converter.settings.backgroundModeAria')">
                 <button
                   type="button"
                   class="bg-mode-btn"
                   [class.is-active]="engine.batchBackgroundOptions().mode === 'transparent'"
                   (click)="setBackgroundMode('transparent')"
                 >
-                  Transparent
+                  {{ t('image-converter.settings.transparentMode') }}
                 </button>
                 <button
                   type="button"
@@ -792,7 +879,7 @@
                   [class.is-active]="engine.batchBackgroundOptions().mode === 'solid'"
                   (click)="setBackgroundMode('solid')"
                 >
-                  Solid Color
+                  {{ t('image-converter.settings.solidColorMode') }}
                 </button>
               </div>
 
@@ -805,10 +892,10 @@
                       [style.background-color]="hex"
                       [class.is-active]="(engine.batchBackgroundOptions().color || '#FFFFFF').toUpperCase() === hex.toUpperCase()"
                       (click)="setBackgroundColor(hex)"
-                      [title]="'Set background to ' + hex"
+                      [title]="t('image-converter.settings.setBgTitle', { hex: hex })"
                     ></button>
                   }
-                  <label class="custom-color-picker-label" [class.is-active]="isCustomColorSelected()" title="Pick custom color">
+                  <label class="custom-color-picker-label" [class.is-active]="isCustomColorSelected()" [title]="t('image-converter.settings.pickCustomColorTitle')">
                     <ts-icon name="plus" [size]="11" />
                     <input
                       type="color"
@@ -821,7 +908,7 @@
               }
 
               <p class="accordion-footnote">
-                JPG/BMP output replaces transparent regions with the chosen background color.
+                {{ t('image-converter.settings.bgFootnote') }}
               </p>
             </div>
           }
@@ -837,9 +924,9 @@
           >
             <div class="accordion-header-left">
               <ts-icon name="shield" [size]="14" class="accordion-icon" />
-              <span class="accordion-title">Metadata & privacy</span>
+              <span class="accordion-title">{{ t('image-converter.settings.metadataPrivacy') }}</span>
               @if (engine.batchMetadataOptions().mode !== 'preserve') {
-                <span class="accordion-badge font-mono">Protected</span>
+                <span class="accordion-badge font-mono">{{ t('image-converter.settings.protectedBadge') }}</span>
               }
             </div>
             <ts-icon name="chevron-down" [size]="13" class="accordion-chevron" [class.rotated]="isMetadataOpen()" />
@@ -857,8 +944,8 @@
                     (change)="setMetadataMode('preserve')"
                   />
                   <div class="radio-text-col">
-                    <span class="radio-main-label">Preserve all metadata</span>
-                    <span class="radio-sub-label">Keeps camera EXIF, date/time and color tags.</span>
+                    <span class="radio-main-label">{{ t('image-converter.settings.metadataPreserveLabel') }}</span>
+                    <span class="radio-sub-label">{{ t('image-converter.settings.metadataPreserveDesc') }}</span>
                   </div>
                 </label>
 
@@ -871,8 +958,8 @@
                     (change)="setMetadataMode('strip-gps')"
                   />
                   <div class="radio-text-col">
-                    <span class="radio-main-label">Remove GPS only (Privacy protection)</span>
-                    <span class="radio-sub-label">Erases location coordinates, retains camera settings.</span>
+                    <span class="radio-main-label">{{ t('image-converter.settings.metadataStripGpsLabel') }}</span>
+                    <span class="radio-sub-label">{{ t('image-converter.settings.metadataStripGpsDesc') }}</span>
                   </div>
                 </label>
 
@@ -885,8 +972,8 @@
                     (change)="setMetadataMode('strip-all')"
                   />
                   <div class="radio-text-col">
-                    <span class="radio-main-label">Strip all metadata</span>
-                    <span class="radio-sub-label">Cleans all non-essential headers for smallest file size.</span>
+                    <span class="radio-main-label">{{ t('image-converter.settings.metadataStripAllLabel') }}</span>
+                    <span class="radio-sub-label">{{ t('image-converter.settings.metadataStripAllDesc') }}</span>
                   </div>
                 </label>
               </div>
@@ -904,8 +991,8 @@
           >
             <div class="accordion-header-left">
               <ts-icon name="printer" [size]="14" class="accordion-icon" />
-              <span class="accordion-title">DPI & print resolution</span>
-              <span class="accordion-badge font-mono">{{ engine.batchDpi() }} DPI</span>
+              <span class="accordion-title">{{ t('image-converter.settings.dpiPrint') }}</span>
+              <span class="accordion-badge font-mono">{{ t('image-converter.settings.dpiValue', { dpi: engine.batchDpi() }) }}</span>
             </div>
             <ts-icon name="chevron-down" [size]="13" class="accordion-chevron" [class.rotated]="isDpiOpen()" />
           </button>
@@ -920,14 +1007,14 @@
                     [class.is-active]="engine.batchDpi() === dpi"
                     (click)="setDpi(dpi)"
                   >
-                    {{ dpi }} DPI
+                    {{ t('image-converter.settings.dpiValue', { dpi: dpi }) }}
                   </button>
                 }
               </div>
 
               @if (printDimensionsSummary(); as printInfo) {
                 <div class="print-calc-card font-mono">
-                  <span class="print-calc-label">Print size (at {{ printInfo.dpi }} DPI):</span>
+                  <span class="print-calc-label">{{ t('image-converter.settings.printSizeLabel', { dpi: printInfo.dpi }) }}</span>
                   <span class="print-calc-val">{{ printInfo.inches }} ({{ printInfo.cm }})</span>
                 </div>
               }
@@ -945,9 +1032,9 @@
           >
             <div class="accordion-header-left">
               <ts-icon name="film" [size]="14" class="accordion-icon" />
-              <span class="accordion-title">Animation & frames</span>
+              <span class="accordion-title">{{ t('image-converter.settings.animationFrames') }}</span>
               @if ((engine.batchAnimationOptions().loopMode ?? 'auto') === 'infinite') {
-                <span class="accordion-badge font-mono">Looping</span>
+                <span class="accordion-badge font-mono">{{ t('image-converter.settings.loopingBadge') }}</span>
               }
             </div>
             <ts-icon name="chevron-down" [size]="13" class="accordion-chevron" [class.rotated]="isAnimationOpen()" />
@@ -966,8 +1053,8 @@
                       (change)="setAnimationMode('preserve')"
                     />
                     <div class="radio-text-col">
-                      <span class="radio-main-label">Preserve animation</span>
-                      <span class="radio-sub-label">Keeps all frames and motion timing.</span>
+                      <span class="radio-main-label">{{ t('image-converter.settings.preserveAnimationLabel') }}</span>
+                      <span class="radio-sub-label">{{ t('image-converter.settings.preserveAnimationDesc') }}</span>
                     </div>
                   </label>
 
@@ -980,25 +1067,25 @@
                       (change)="setAnimationMode('first-frame')"
                     />
                     <div class="radio-text-col">
-                      <span class="radio-main-label">Extract first frame only</span>
-                      <span class="radio-sub-label">Saves a static image from frame 1.</span>
+                      <span class="radio-main-label">{{ t('image-converter.settings.firstFrameLabel') }}</span>
+                      <span class="radio-sub-label">{{ t('image-converter.settings.firstFrameDesc') }}</span>
                     </div>
                   </label>
                 </div>
 
                 @if ((engine.batchAnimationOptions().mode ?? 'preserve') === 'preserve') {
                   <div class="animation-subgroup">
-                    <label class="subgroup-label font-mono">LOOP BEHAVIOR</label>
-                    <div class="animation-loop-segmented" role="radiogroup" aria-label="Loop behavior">
+                    <label class="subgroup-label font-mono">{{ t('image-converter.settings.loopBehaviorLabel') }}</label>
+                    <div class="animation-loop-segmented" role="radiogroup" [attr.aria-label]="t('image-converter.settings.loopBehaviorAria')">
                       <button
                         type="button"
                         class="loop-segment-btn"
                         [class.is-active]="(engine.batchAnimationOptions().loopMode ?? 'auto') === 'auto'"
                         (click)="setAnimationLoopMode('auto')"
-                        title="Match source file: single-play if original only played once, looping if original looped"
+                        [title]="t('image-converter.settings.loopAutoTitle')"
                       >
                         <ts-icon name="refresh-cw" [size]="11" />
-                        <span>Same as source</span>
+                        <span>{{ t('image-converter.settings.loopAutoLabel') }}</span>
                       </button>
 
                       <button
@@ -1006,10 +1093,10 @@
                         class="loop-segment-btn"
                         [class.is-active]="engine.batchAnimationOptions().loopMode === 'infinite'"
                         (click)="setAnimationLoopMode('infinite')"
-                        title="Keep animation looping continuously all the time"
+                        [title]="t('image-converter.settings.loopInfiniteTitle')"
                       >
                         <ts-icon name="repeat" [size]="11" />
-                        <span>Loop all time</span>
+                        <span>{{ t('image-converter.settings.loopInfiniteLabel') }}</span>
                       </button>
 
                       <button
@@ -1017,10 +1104,10 @@
                         class="loop-segment-btn"
                         [class.is-active]="engine.batchAnimationOptions().loopMode === 'once'"
                         (click)="setAnimationLoopMode('once')"
-                        title="Play initial animation once without repeating"
+                        [title]="t('image-converter.settings.loopOnceTitle')"
                       >
                         <ts-icon name="play" [size]="11" />
-                        <span>Play once</span>
+                        <span>{{ t('image-converter.settings.loopOnceLabel') }}</span>
                       </button>
                     </div>
                   </div>
@@ -1028,7 +1115,7 @@
               } @else {
                 <div class="static-animation-notice">
                   <ts-icon name="info" [size]="14" class="static-notice-icon" />
-                  <span>The target format ({{ engine.batchTargetFormat() | uppercase }}) is static. The first frame will be converted.</span>
+                  <span>{{ t('image-converter.settings.staticFormatNotice', { format: engine.batchTargetFormat().toUpperCase() }) }}</span>
                 </div>
               }
             </div>
@@ -1039,7 +1126,7 @@
         <div class="settings-accordion-item">
           <div class="accordion-body-content" style="border-top: none;">
             <div class="color-profile-row" style="border-top: none; padding-top: 0; margin-top: 0;">
-              <span class="subgroup-label">Color Profile</span>
+              <span class="subgroup-label">{{ t('image-converter.settings.colorProfileLabel') }}</span>
               <div class="profile-chips-row font-mono" role="radiogroup">
                 @for (prof of colorProfileOptions; track prof) {
                   <button
@@ -1048,7 +1135,7 @@
                     [class.is-active]="engine.batchColorProfile() === prof"
                     (click)="setColorProfile(prof)"
                   >
-                    {{ prof === 'srgb' ? 'sRGB' : (prof === 'display-p3' ? 'Display P3' : 'Preserve') }}
+                    {{ prof === 'srgb' ? 'sRGB' : (prof === 'display-p3' ? t('image-converter.settings.colorProfileDisplayP3') : t('image-converter.settings.colorProfilePreserve')) }}
                   </button>
                 }
               </div>

@@ -5,10 +5,11 @@ import { ViewportDirective } from '../../viewport/viewport.directive';
 import { gsap } from 'gsap';
 import { getToolsHubUrl } from '@acklet/shared';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-footer',
   standalone: true,
-  imports: [RouterLink, IconComponent, ViewportDirective],
+  imports: [RouterLink, IconComponent, ViewportDirective, TranslocoPipe],
   template: `
     <footer class="footer-root" appViewport viewportId="footer" (enter)="playFooter()">
       <div class="container-main footer-inner">
@@ -17,17 +18,17 @@ import { getToolsHubUrl } from '@acklet/shared';
           <a routerLink="/" class="logo-wrap">
             <span class="logo-text-shining-small">ACKLET</span>
           </a>
-          <p class="brand-desc">A digital solution platform for getting things done. Reliable, private, and free.</p>
+          <p class="brand-desc">{{ 'portal.footer.aDigitalSolutionPlatformForGetting' | transloco }}</p>
           
           <!-- Social links -->
           <div class="social-links">
             <a href="#" class="social-btn" aria-label="GitHub">
               <app-icon name="github" class="size-4" />
             </a>
-            <a href="#" class="social-btn" aria-label="Twitter">
+            <a href="#" class="social-btn" [attr.aria-label]="'portal.footer.twitterAria' | transloco">
               <app-icon name="twitter" class="size-4" />
             </a>
-            <a href="#" class="social-btn" aria-label="LinkedIn">
+            <a href="#" class="social-btn" [attr.aria-label]="'portal.footer.linkedinAria' | transloco">
               <app-icon name="linkedin" class="size-4" />
             </a>
           </div>
@@ -35,16 +36,16 @@ import { getToolsHubUrl } from '@acklet/shared';
 
         <!-- Horizontal navigation links row -->
         <div class="footer-nav-row">
-          <a routerLink="/">Home</a>
-          <a [href]="toolsHubUrl">Explore Tools</a>
-          <a [href]="toolsHubUrl">Categories</a>
-          <a [href]="toolsHubUrl">Trending</a>
-          <a [href]="toolsHubUrl">New Releases</a>
-          <a routerLink="/community/discussions">Community</a>
-          <a routerLink="/blog">Blog</a>
-          <a routerLink="/about">About</a>
-          <a routerLink="/contact">Contact</a>
-          <a routerLink="/auth/login">Sign In</a>
+          <a routerLink="/">{{ 'portal.toolDetail.home' | transloco }}</a>
+          <a [href]="toolsHubUrl">{{ 'portal.footer.exploreTools' | transloco }}</a>
+          <a [href]="toolsHubUrl">{{ 'portal.categories.categories' | transloco }}</a>
+          <a [href]="toolsHubUrl">{{ 'portal.toolDetail.trending' | transloco }}</a>
+          <a [href]="toolsHubUrl">{{ 'portal.newReleases.newReleases' | transloco }}</a>
+          <a routerLink="/community/discussions">{{ 'portal.footer.community' | transloco }}</a>
+          <a routerLink="/blog">{{ 'portal.footer.blog' | transloco }}</a>
+          <a routerLink="/about">{{ 'portal.notFound.about' | transloco }}</a>
+          <a routerLink="/contact">{{ 'portal.footer.contact' | transloco }}</a>
+          <a routerLink="/auth/login">{{ 'portal.footer.signIn' | transloco }}</a>
         </div>
 
         <!-- Giant full-width brand name with gradient shine on hover -->
@@ -56,7 +57,7 @@ import { getToolsHubUrl } from '@acklet/shared';
       <!-- Bottom bar -->
       <div class="footer-bottom">
         <div class="container-main footer-bottom-inner">
-          <p class="copyright">© 2026 Acklet — Solutions run locally in your browser.</p>
+          <p class="copyright">{{ 'portal.footer.k2026AckletSolutionsRunLocallyIn' | transloco }}</p>
         </div>
       </div>
     </footer>

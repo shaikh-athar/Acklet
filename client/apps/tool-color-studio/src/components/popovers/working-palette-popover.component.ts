@@ -4,18 +4,19 @@ import { CommonModule } from '@angular/common';
 import { ColorStudioStateService } from '../../services/color-studio-state.service';
 import { TsIconComponent } from '@acklet/tool-shell';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-working-palette-popover',
   standalone: true,
-  imports: [CommonModule, TsIconComponent],
+  imports: [CommonModule, TsIconComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="popover-backdrop" (click)="close.emit()"></div>
-    <div class="popover-panel animate-scale-in" role="dialog" aria-label="Studio Working Palette">
+    <div class="popover-panel animate-scale-in" role="dialog" [attr.aria-label]="'color-studio.workingPalettePopover.studioWorkingPaletteAria' | transloco">
       <div class="popover-header">
         <div class="popover-title-row">
           <ts-icon name="layers" [size]="15" class="popover-icon" />
-          <h4 class="popover-title">Working Palette</h4>
+          <h4 class="popover-title">{{ 'color-studio.imageExtractorModule.workingPalette' | transloco }}</h4>
           <span class="count-badge">{{ state.sharedColorPalettes().length }}/10</span>
         </div>
         <div class="header-actions">
@@ -23,15 +24,15 @@ import { TsIconComponent } from '@acklet/tool-shell';
             type="button" 
             class="text-action-btn" 
             (click)="addCurrentColor()"
-            title="Add active color to palette"
+            [attr.title]="'color-studio.workingPalettePopover.addActiveColorToPaletteTitle' | transloco"
           >
-            + Add Current
+            {{ 'color-studio.workingPalettePopover.addCurrent' | transloco }}
           </button>
           <button 
             type="button" 
             class="close-btn" 
             (click)="close.emit()" 
-            aria-label="Close popover"
+            [attr.aria-label]="'color-studio.colorHistoryPopover.closePopoverAria' | transloco"
           >
             <ts-icon name="x" [size]="14" />
           </button>
@@ -42,8 +43,8 @@ import { TsIconComponent } from '@acklet/tool-shell';
         @if (state.sharedColorPalettes().length === 0) {
           <div class="empty-state">
             <ts-icon name="layers" [size]="24" class="empty-icon" />
-            <p class="empty-text">Working palette is empty.</p>
-            <span class="empty-subtext">Add swatches to share them instantly across all 6 modules.</span>
+            <p class="empty-text">{{ 'color-studio.workingPalettePopover.workingPaletteIsEmpty' | transloco }}</p>
+            <span class="empty-subtext">{{ 'color-studio.workingPalettePopover.addSwatchesToShareThemInstantly' | transloco }}</span>
           </div>
         } @else {
           <!-- Swatches Grid -->
@@ -61,7 +62,7 @@ import { TsIconComponent } from '@acklet/tool-shell';
                   type="button" 
                   class="remove-swatch-btn" 
                   (click)="removeSwatch($index, $event)"
-                  title="Remove swatch"
+                  [attr.title]="'color-studio.workingPalettePopover.removeSwatchTitle' | transloco"
                 >
                   <ts-icon name="x" [size]="10" />
                 </button>
@@ -72,23 +73,23 @@ import { TsIconComponent } from '@acklet/tool-shell';
 
           <!-- Quick Cross-Module Transfers -->
           <div class="transfers-section">
-            <span class="section-label">Send Palette To:</span>
+            <span class="section-label">{{ 'color-studio.workingPalettePopover.sendPaletteTo' | transloco }}</span>
             <div class="transfers-grid">
               <button type="button" class="transfer-btn" (click)="sendToGradient()">
                 <ts-icon name="sliders" [size]="12" />
-                <span>Gradient</span>
+                <span>{{ 'color-studio.workingPalettePopover.gradient' | transloco }}</span>
               </button>
               <button type="button" class="transfer-btn" (click)="sendToPaletteGen()">
                 <ts-icon name="sparkles" [size]="12" />
-                <span>Harmonies</span>
+                <span>{{ 'color-studio.colorStudioHeader.harmoniesAria' | transloco }}</span>
               </button>
               <button type="button" class="transfer-btn" (click)="sendToSimulator()">
                 <ts-icon name="eye" [size]="12" />
-                <span>Simulator</span>
+                <span>{{ 'color-studio.workingPalettePopover.simulator' | transloco }}</span>
               </button>
               <button type="button" class="transfer-btn" (click)="copyAll()">
                 <ts-icon name="copy" [size]="12" />
-                <span>Copy List</span>
+                <span>{{ 'color-studio.workingPalettePopover.copyList' | transloco }}</span>
               </button>
             </div>
           </div>

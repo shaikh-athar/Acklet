@@ -13,6 +13,7 @@ import { FormsModule } from '@angular/forms';
 import { TsIconComponent } from '@acklet/tool-shell';
 import { parseMapCoordinates, buildGeoPayload } from '../../services/qr-payload-builders';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 export type LocationInputMode = 'link' | 'coordinates';
 
 export interface LocationInputValue {
@@ -31,12 +32,12 @@ export interface LocationInputValue {
 @Component({
   selector: 'app-location-input',
   standalone: true,
-  imports: [CommonModule, FormsModule, TsIconComponent],
+  imports: [CommonModule, FormsModule, TsIconComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="location-input-container">
       <!-- Mode Segmented Switch -->
-      <div class="mode-toggle-group" role="tablist" aria-label="Location input mode">
+      <div class="mode-toggle-group" role="tablist" [attr.aria-label]="'qr-generator.locationInput.locationInputModeAria' | transloco">
         <button
           type="button"
           class="mode-toggle-btn"
@@ -46,7 +47,7 @@ export interface LocationInputValue {
           [attr.aria-selected]="activeMode() === 'link'"
         >
           <ts-icon name="map-pinned" class="toggle-icon" />
-          <span>Map Link</span>
+          <span>{{ 'qr-generator.locationInput.mapLink' | transloco }}</span>
         </button>
         <button
           type="button"
@@ -57,7 +58,7 @@ export interface LocationInputValue {
           [attr.aria-selected]="activeMode() === 'coordinates'"
         >
           <ts-icon name="map-pin" class="toggle-icon" />
-          <span>Coordinates</span>
+          <span>{{ 'qr-generator.locationInput.coordinates' | transloco }}</span>
         </button>
       </div>
 
@@ -66,7 +67,7 @@ export interface LocationInputValue {
         <div class="link-mode-panel slide-fade-up">
           <div class="field-row">
             <div class="field-header">
-              <label for="loc-map-url" class="field-label">Google Maps, Apple Maps, or OpenStreetMap link</label>
+              <label for="loc-map-url" class="field-label">{{ 'qr-generator.locationInput.googleMapsAppleMapsOrOpenstreetmap' | transloco }}</label>
             </div>
 
             <div class="input-with-icon">
@@ -75,7 +76,7 @@ export interface LocationInputValue {
                 id="loc-map-url"
                 type="url"
                 class="field-input with-leading-icon"
-                placeholder="Paste link e.g. https://maps.google.com/?q=... or https://maps.app.goo.gl/..."
+                [placeholder]="'qr-generator.locationInput.pasteLinkEGHttpsMaps' | transloco"
                 [ngModel]="mapUrl()"
                 (ngModelChange)="onUrlChange($event)"
               />
@@ -91,7 +92,7 @@ export interface LocationInputValue {
           @if (mapUrl() && validation().isValid) {
             <div class="detected-coords-pill">
               <ts-icon name="check-circle" class="pill-icon success" />
-              <span>Location link ready. Scans will redirect directly to this link.</span>
+              <span>{{ 'qr-generator.locationInput.locationLinkReadyScansWillRedirect' | transloco }}</span>
             </div>
           } @else if (mapUrl() && validation().error) {
             <div class="detected-coords-pill note error">
@@ -101,12 +102,12 @@ export interface LocationInputValue {
           }
 
           <div class="field-row">
-            <label for="loc-place-label" class="field-label optional">Place name or label (optional)</label>
+            <label for="loc-place-label" class="field-label optional">{{ 'qr-generator.locationInput.placeNameOrLabelOptional' | transloco }}</label>
             <input
               id="loc-place-label"
               type="text"
               class="field-input"
-              placeholder="e.g. Acklet HQ, Conference Room A"
+              [placeholder]="'qr-generator.locationInput.eGAckletHqConferenceRoom' | transloco"
               [ngModel]="placeLabel()"
               (ngModelChange)="onLabelChange($event)"
             />
@@ -118,7 +119,7 @@ export interface LocationInputValue {
       @if (activeMode() === 'coordinates') {
         <div class="coordinates-mode-panel slide-fade-up">
           <div class="panel-top-actions">
-            <span class="section-hint">Enter exact GPS coordinates or auto-detect from your device:</span>
+            <span class="section-hint">{{ 'qr-generator.locationInput.enterExactGpsCoordinatesOrAuto' | transloco }}</span>
             <button
               type="button"
               class="quick-gps-btn highlight"
@@ -132,7 +133,7 @@ export interface LocationInputValue {
 
           <div class="coords-grid">
             <div class="field-row">
-              <label for="loc-lat" class="field-label">Latitude (-90 to 90) *</label>
+              <label for="loc-lat" class="field-label">{{ 'qr-generator.locationInput.latitude90To90' | transloco }}</label>
               <input
                 id="loc-lat"
                 type="number"
@@ -144,7 +145,7 @@ export interface LocationInputValue {
               />
             </div>
             <div class="field-row">
-              <label for="loc-lng" class="field-label">Longitude (-180 to 180) *</label>
+              <label for="loc-lng" class="field-label">{{ 'qr-generator.locationInput.longitude180To180' | transloco }}</label>
               <input
                 id="loc-lng"
                 type="number"
@@ -158,12 +159,12 @@ export interface LocationInputValue {
           </div>
 
           <div class="field-row">
-            <label for="loc-coords-label" class="field-label optional">Place name or label (optional)</label>
+            <label for="loc-coords-label" class="field-label optional">{{ 'qr-generator.locationInput.placeNameOrLabelOptional' | transloco }}</label>
             <input
               id="loc-coords-label"
               type="text"
               class="field-input"
-              placeholder="e.g. San Francisco, CA"
+              [placeholder]="'qr-generator.locationInput.eGSanFranciscoCaPlaceholder' | transloco"
               [ngModel]="placeLabel()"
               (ngModelChange)="onLabelChange($event)"
             />
@@ -176,7 +177,7 @@ export interface LocationInputValue {
         <div class="geo-error-notice">
           <ts-icon name="alert-circle" class="error-icon" />
           <span>{{ geoErrorNotice() }}</span>
-          <button type="button" class="dismiss-error-btn" (click)="geoErrorNotice.set('')">Dismiss</button>
+          <button type="button" class="dismiss-error-btn" (click)="geoErrorNotice.set('')">{{ 'qr-generator.locationInput.dismiss' | transloco }}</button>
         </div>
       }
     </div>

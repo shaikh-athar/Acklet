@@ -16,18 +16,20 @@ import {
 } from '@acklet/audio';
 import { AUDIO_CONVERTER_CONTENT } from '../config/audio-converter.content';
 import { AudioConverterStateService } from '../services/audio-converter-state.service';
+import { resolveActiveOperationFromLocation, applyOperationSeoTags } from '@acklet/shared';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-audio-converter-landing',
   standalone: true,
-  imports: [ToolHeroComponent, TsErrorBannerComponent],
+  imports: [ToolHeroComponent, TsErrorBannerComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (store.deepLinkNotice(); as notice) {
       <div style="max-width: 720px; margin: 12px auto 0; padding: 0 16px;">
         <ts-error-banner
           variant="info"
-          title="No Audio Loaded"
+          [title]="'audio-converter.audioConverterLanding.noAudioLoadedTitle' | transloco"
           [message]="notice"
           (dismiss)="store.clearDeepLinkNotice()"
         />
@@ -35,8 +37,8 @@ import { AudioConverterStateService } from '../services/audio-converter-state.se
     }
     <ts-tool-hero
       headingId="audio-converter-hero-heading"
-      [headlines]="content.landing.heroHeadlines"
-      [headlineIntervalMs]="4000"
+      [headlines]="heroHeadlines"
+      [headlineIntervalMs]="activeOperation ? 0 : 4000"
       [fillViewport]="true"
       [subtext]="content.landing.subtext"
       [showPrivacyBadge]="false"
@@ -70,6 +72,13 @@ export class AudioConverterLandingComponent implements OnInit {
 
   readonly content = AUDIO_CONVERTER_CONTENT;
   readonly limits = AUDIO_LIMITS;
+  readonly activeOperation = (() => {
+    const op = resolveActiveOperationFromLocation();
+    return op?.toolSlug === 'audio-converter' ? op : null;
+  })();
+  readonly heroHeadlines = this.activeOperation
+    ? [{ text: this.activeOperation.h1 }]
+    : this.content.landing.heroHeadlines;
 
   constructor() {
     effect(() => {
@@ -92,10 +101,24 @@ export class AudioConverterLandingComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    if (this.activeOperation?.toolSlug === 'audio-converter') {
+      applyOperationSeoTags(this.activeOperation);
+      this.applyOperationPrefill(this.activeOperation.id, this.activeOperation.h1, this.activeOperation.prefill);
+    }
+
     const handoff = this.store.consumeHandoffFile();
     if (handoff) {
       void this.handleIncomingFilesAndNavigate([handoff]);
     }
+  }
+
+  applyOperationPrefill(id: string, label: string, prefill: Record<string, unknown>): void {
+    if (!prefill) return;
+    this.state.applyPreset({
+      id,
+      label,
+      payload: prefill as AudioHeroPresetChip['payload'],
+    });
   }
 
   onPresetSelected(chip: PresetChipItem): void {

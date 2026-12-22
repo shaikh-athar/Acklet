@@ -10,21 +10,23 @@ import {
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import { TsIconComponent } from '@acklet/tool-shell';
+import { getPortalUrl } from '@acklet/shared';
 import { QrNotesService } from '../../services/qr-notes.service';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-qr-notes-viewer',
   standalone: true,
-  imports: [CommonModule, RouterModule, TsIconComponent],
+  imports: [CommonModule, RouterModule, TsIconComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="notes-page-root">
       <!-- Minimalist Header -->
       <header class="notes-header">
-        <a routerLink="/tools/qr-generator" class="notes-brand" title="Acklet QR Hub">
+        <a routerLink="/qr-generator" class="notes-brand" [attr.title]="'qr-generator.notesViewer.ackletQrHubTitle' | transloco">
           <span class="brand-badge">Acklet</span>
           <span class="brand-divider">/</span>
-          <span class="brand-title">Notes</span>
+          <span class="brand-title">{{ 'qr-generator.notesViewer.notes' | transloco }}</span>
         </a>
       </header>
 
@@ -33,8 +35,8 @@ import { QrNotesService } from '../../services/qr-notes.service';
         @if (isLoading()) {
           <div class="notes-card status-card">
             <div class="spinner" aria-hidden="true"></div>
-            <h2 class="status-title">Loading Note...</h2>
-            <p class="status-desc">Retrieving text content.</p>
+            <h2 class="status-title">{{ 'qr-generator.notesViewer.loadingNote' | transloco }}</h2>
+            <p class="status-desc">{{ 'qr-generator.notesViewer.retrievingTextContent' | transloco }}</p>
           </div>
         }
 
@@ -42,11 +44,11 @@ import { QrNotesService } from '../../services/qr-notes.service';
         @else if (error()) {
           <div class="notes-card status-card error-state">
             <ts-icon name="alert-circle" class="status-icon error-icon" />
-            <h2 class="status-title">Note Unavailable</h2>
+            <h2 class="status-title">{{ 'qr-generator.notesViewer.noteUnavailable' | transloco }}</h2>
             <p class="status-desc">{{ error() }}</p>
-            <a routerLink="/tools/qr-generator" class="btn-action btn-primary">
+            <a routerLink="/qr-generator" class="btn-action btn-primary">
               <ts-icon name="arrow-left" />
-              <span>Generate a QR Code</span>
+              <span>{{ 'qr-generator.notesViewer.generateAQrCode' | transloco }}</span>
             </a>
           </div>
         }
@@ -57,13 +59,13 @@ import { QrNotesService } from '../../services/qr-notes.service';
             <div class="note-card-meta">
               <div class="meta-left">
                 <ts-icon name="file-text" class="meta-icon" />
-                <span class="meta-label">Shared Text Note</span>
+                <span class="meta-label">{{ 'qr-generator.notesViewer.sharedTextNote' | transloco }}</span>
               </div>
-              <span class="meta-stats">{{ noteCharCount() }} characters &bull; {{ noteWordCount() }} words</span>
+              <span class="meta-stats">{{ 'qr-generator.notesViewer.charactersBullWords' | transloco : { v0: (noteCharCount()), v1: (noteWordCount()) } }}</span>
             </div>
 
             <!-- Readable Text Block -->
-            <div class="note-text-block custom-scrollbar" tabindex="0" role="region" aria-label="Note content">
+            <div class="note-text-block custom-scrollbar" tabindex="0" role="region" [attr.aria-label]="'qr-generator.notesViewer.noteContentAria' | transloco">
               <pre class="note-content">{{ noteText() }}</pre>
             </div>
 
@@ -76,10 +78,10 @@ import { QrNotesService } from '../../services/qr-notes.service';
                   id="btn-save-to-notes"
                   class="btn-action btn-primary"
                   (click)="saveToNotes()"
-                  title="Open system share sheet to save directly to Notes"
+                  [attr.title]="'qr-generator.notesViewer.openSystemShareSheetToSave' | transloco"
                 >
                   <ts-icon name="share-2" />
-                  <span>Save to Notes</span>
+                  <span>{{ 'qr-generator.notesViewer.saveToNotes' | transloco }}</span>
                 </button>
               }
 
@@ -90,7 +92,7 @@ import { QrNotesService } from '../../services/qr-notes.service';
                 class="btn-action btn-secondary"
                 (click)="copyText()"
                 [class.btn-copied]="isCopied()"
-                title="Copy note text to clipboard"
+                [attr.title]="'qr-generator.notesViewer.copyNoteTextToClipboardTitle' | transloco"
               >
                 <ts-icon [name]="isCopied() ? 'check' : 'copy'" />
                 <span>{{ isCopied() ? 'Copied!' : 'Copy' }}</span>
@@ -102,10 +104,10 @@ import { QrNotesService } from '../../services/qr-notes.service';
                 id="btn-download-note"
                 class="btn-action btn-secondary"
                 (click)="downloadTxt()"
-                title="Download note as a plain text file"
+                [attr.title]="'qr-generator.notesViewer.downloadNoteAsAPlainText' | transloco"
               >
                 <ts-icon name="download" />
-                <span>Download .txt</span>
+                <span>{{ 'qr-generator.notesViewer.downloadTxt' | transloco }}</span>
               </button>
             </div>
           </article>
@@ -113,7 +115,7 @@ import { QrNotesService } from '../../services/qr-notes.service';
       </main>
 
       <footer class="notes-footer">
-        <p>Private &amp; Instant &bull; Powered by <a routerLink="/" class="footer-link">Acklet</a></p>
+        <p>{{ 'qr-generator.notesViewer.privateAmpInstantBullPoweredBy' | transloco }} <a [href]="portalUrl" class="footer-link">Acklet</a></p>
       </footer>
     </div>
   `,
@@ -124,7 +126,7 @@ import { QrNotesService } from '../../services/qr-notes.service';
       min-height: 100vh;
       background: var(--bg-surface-canvas, #09090b);
       color: var(--text-color-primary, #f4f4f5);
-      font-family: var(--font-body, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif);
+      font-family: var(--ts-font-sans, 'Scoutie Sans', sans-serif);
       --accent: var(--accent-primary, #3b82f6);
       --accent-hover: #2563eb;
       --card-bg: var(--bg-surface-elevated, #18181b);
@@ -408,6 +410,7 @@ export class QrNotesViewerComponent implements OnInit {
   }
 
   readonly noteCode = signal<string>('');
+  readonly portalUrl = getPortalUrl();
   readonly noteText = signal<string>('');
   readonly isLoading = signal<boolean>(true);
   readonly error = signal<string | null>(null);

@@ -1,7 +1,8 @@
 // apps/tool-color-studio/src/components/color-studio.component.ts
-import { Component, inject, input, output, effect, computed, ChangeDetectionStrategy } from '@angular/core';
+import { Component, inject, input, output, effect, computed, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterOutlet } from '@angular/router';
+import { OperationConfig, applyOperationSeoTags, resolveActiveOperationFromLocation } from '@acklet/shared';
 import { ColorStudioStateService } from '../services/color-studio-state.service';
 import { ColorStudioTab } from '../models/color.models';
 import { ColorStudioLandingComponent } from './landing/color-studio-landing.component';
@@ -14,6 +15,7 @@ import { PaletteModuleComponent } from './palette/palette-module.component';
 import { SimulatorModuleComponent } from './simulator/simulator-module.component';
 import { TsIconComponent } from '@acklet/tool-shell';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-color-studio',
   standalone: true,
@@ -29,7 +31,7 @@ import { TsIconComponent } from '@acklet/tool-shell';
     ContrastModuleComponent,
     PaletteModuleComponent,
     SimulatorModuleComponent,
-    TsIconComponent
+    TsIconComponent, TranslocoPipe
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -42,6 +44,9 @@ import { TsIconComponent } from '@acklet/tool-shell';
 
       <!-- Centralized Main Workspace Container (Standardized Centered Layout) -->
       <main class="centralized-workspace-container" role="main">
+        @if (activeOperation) {
+          <h1 class="sr-only">{{ activeOperation.h1 | transloco }}</h1>
+        }
         <router-outlet #outlet="outlet" />
 
         <!-- Non-routed fallback for unit tests and direct embeds -->
@@ -194,10 +199,14 @@ import { TsIconComponent } from '@acklet/tool-shell';
     }
   `]
 })
-export class ColorStudioComponent {
+export class ColorStudioComponent implements OnInit {
   public state = inject(ColorStudioStateService);
   public adConfig = inject(AdConfigService);
   private router = inject(Router, { optional: true });
+  public readonly activeOperation: OperationConfig | null = (() => {
+    const op = resolveActiveOperationFromLocation();
+    return op?.toolSlug === 'color-studio' ? op : null;
+  })();
 
   public externalActiveTab = input<string | undefined>();
   public activeTabChange = output<ColorStudioTab>();
@@ -205,6 +214,21 @@ export class ColorStudioComponent {
   public isLanding = computed(() => {
     return this.state.activeTab() === 'landing';
   });
+
+  ngOnInit(): void {
+    if (this.activeOperation?.toolSlug === 'color-studio') {
+      applyOperationSeoTags(this.activeOperation);
+      this.applyOperationPrefill(this.activeOperation.prefill, false);
+    }
+  }
+
+  public applyOperationPrefill(prefill: Record<string, unknown>, navigateRouter = false): void {
+    if (!prefill) return;
+    const mod = prefill['module'];
+    if (typeof mod === 'string' && this.isKnownTab(mod)) {
+      this.state.setActiveModule(mod as ColorStudioTab, navigateRouter);
+    }
+  }
 
   constructor() {
     effect(() => {

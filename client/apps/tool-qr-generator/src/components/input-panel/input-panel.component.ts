@@ -50,6 +50,7 @@ import { LocationInputComponent, LocationInputValue } from '../location-input/lo
 import { SocialLinkInputComponent, SocialLinkInputValue, AddCenterIconEvent } from '../social-link-input/social-link-input.component';
 import { normalizeIosAppInput, normalizeAndroidAppInput } from '../../utils/store-link-normalizer';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-qr-input-panel',
   standalone: true,
@@ -60,7 +61,7 @@ import { normalizeIosAppInput, normalizeAndroidAppInput } from '../../utils/stor
     QrSelectComponent,
     PhoneInputComponent,
     LocationInputComponent,
-    SocialLinkInputComponent
+    SocialLinkInputComponent, TranslocoPipe
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -68,14 +69,14 @@ import { normalizeIosAppInput, normalizeAndroidAppInput } from '../../utils/stor
       <!-- Input Field Area -->
       <div class="qr-field-container">
         <div class="qr-field-header-row">
-          <span class="qr-active-type-label">{{ activeConfig().label }} Content</span>
+          <span class="qr-active-type-label">{{ 'qr-generator.inputPanel.content' | transloco : { v0: (activeConfig().label | transloco) } }}</span>
         </div>
 
         <!-- 1. WEBSITE / URL -->
         @if (selectedType() === 'url') {
           <div class="qr-structured-form">
             <div class="qr-form-row">
-              <label for="url-input" class="qr-sub-label">Website Link *</label>
+              <label for="url-input" class="qr-sub-label">{{ 'qr-generator.inputPanel.websiteLink' | transloco }}</label>
               <div class="qr-single-input-wrapper">
                 <ts-icon name="globe" class="input-leading-icon" />
                 <input
@@ -98,28 +99,28 @@ import { normalizeIosAppInput, normalizeAndroidAppInput } from '../../utils/stor
             <details class="more-options tracking-disclosure">
               <summary class="tracking-summary">
                 <ts-icon name="plus" class="summary-plus-icon" />
-                <span>Add tracking (UTM parameters)</span>
+                <span>{{ 'qr-generator.inputPanel.addTrackingUtmParameters' | transloco }}</span>
               </summary>
               <div class="options-content">
                 <div class="qr-input-grid">
                   <div class="qr-form-row">
-                    <label for="utm-source" class="qr-sub-label">Campaign Source (utm_source)</label>
+                    <label for="utm-source" class="qr-sub-label">{{ 'qr-generator.inputPanel.campaignSourceUtmSource' | transloco }}</label>
                     <input
                       id="utm-source"
                       type="text"
                       class="qr-input"
-                      placeholder="e.g. qr_stand, flyer"
+                      [placeholder]="'qr-generator.inputPanel.eGQrStandFlyerPlaceholder' | transloco"
                       [(ngModel)]="websiteData.utmSource"
                       (ngModelChange)="onWebsiteChange()"
                     />
                   </div>
                   <div class="qr-form-row">
-                    <label for="utm-medium" class="qr-sub-label">Campaign Medium (utm_medium)</label>
+                    <label for="utm-medium" class="qr-sub-label">{{ 'qr-generator.inputPanel.campaignMediumUtmMedium' | transloco }}</label>
                     <input
                       id="utm-medium"
                       type="text"
                       class="qr-input"
-                      placeholder="e.g. offline, print"
+                      [placeholder]="'qr-generator.inputPanel.eGOfflinePrintPlaceholder' | transloco"
                       [(ngModel)]="websiteData.utmMedium"
                       (ngModelChange)="onWebsiteChange()"
                     />
@@ -127,23 +128,23 @@ import { normalizeIosAppInput, normalizeAndroidAppInput } from '../../utils/stor
                 </div>
                 <div class="qr-input-grid">
                   <div class="qr-form-row">
-                    <label for="utm-campaign" class="qr-sub-label">Campaign Name (utm_campaign)</label>
+                    <label for="utm-campaign" class="qr-sub-label">{{ 'qr-generator.inputPanel.campaignNameUtmCampaign' | transloco }}</label>
                     <input
                       id="utm-campaign"
                       type="text"
                       class="qr-input"
-                      placeholder="e.g. spring_launch_2026"
+                      [placeholder]="'qr-generator.inputPanel.eGSpringLaunch2026Placeholder' | transloco"
                       [(ngModel)]="websiteData.utmCampaign"
                       (ngModelChange)="onWebsiteChange()"
                     />
                   </div>
                   <div class="qr-form-row">
-                    <label for="utm-content" class="qr-sub-label">Campaign Content (utm_content)</label>
+                    <label for="utm-content" class="qr-sub-label">{{ 'qr-generator.inputPanel.campaignContentUtmContent' | transloco }}</label>
                     <input
                       id="utm-content"
                       type="text"
                       class="qr-input"
-                      placeholder="e.g. front_desk_banner"
+                      [placeholder]="'qr-generator.inputPanel.eGFrontDeskBannerPlaceholder' | transloco"
                       [(ngModel)]="websiteData.utmContent"
                       (ngModelChange)="onWebsiteChange()"
                     />
@@ -156,31 +157,31 @@ import { normalizeIosAppInput, normalizeAndroidAppInput } from '../../utils/stor
                     <div class="dynamic-box-title">
                       <ts-icon name="graph-star" [size]="18" class="dyn-icon" />
                       <div>
-                        <h4 class="dyn-heading">Convert to Hosted Dynamic QR</h4>
-                        <p class="dyn-desc">Edit destination anytime without reprinting + privacy-friendly scan analytics.</p>
+                        <h4 class="dyn-heading">{{ 'qr-generator.dynamicLinks.convertToHostedDynamicQr' | transloco }}</h4>
+                        <p class="dyn-desc">{{ 'qr-generator.dynamicLinks.editDestinationAnytimeWithoutReprintingP' | transloco }}</p>
                       </div>
                     </div>
                   </div>
 
                   <div class="dynamic-fields-grid">
                     <div class="qr-form-row">
-                      <label for="dyn-title" class="qr-sub-label">Campaign Title (optional)</label>
+                      <label for="dyn-title" class="qr-sub-label">{{ 'qr-generator.dynamicLinks.campaignTitleOptional' | transloco }}</label>
                       <input
                         id="dyn-title"
                         type="text"
                         class="qr-input"
-                        placeholder="e.g. Summer Promo 2026"
+                        [placeholder]="'qr-generator.dynamicLinks.eGSummerPromo2026Placeholder' | transloco"
                         [value]="dynamicTitle()"
                         (input)="onDynamicTitleChange($event)"
                       />
                     </div>
                     <div class="qr-form-row">
-                      <label for="dyn-slug" class="qr-sub-label">Custom Slug (optional)</label>
+                      <label for="dyn-slug" class="qr-sub-label">{{ 'qr-generator.dynamicLinks.customSlugOptional' | transloco }}</label>
                       <input
                         id="dyn-slug"
                         type="text"
                         class="qr-input"
-                        placeholder="e.g. summer-promo"
+                        [placeholder]="'qr-generator.dynamicLinks.eGSummerPromoPlaceholder' | transloco"
                         [value]="dynamicSlug()"
                         (input)="onDynamicSlugChange($event)"
                       />
@@ -189,12 +190,12 @@ import { normalizeIosAppInput, normalizeAndroidAppInput } from '../../utils/stor
 
                   <div class="dynamic-fields-grid">
                     <div class="qr-form-row">
-                      <label for="dyn-pass" class="qr-sub-label">PIN / Password Protection (optional)</label>
+                      <label for="dyn-pass" class="qr-sub-label">{{ 'qr-generator.dynamicLinks.pinPasswordProtectionOptional' | transloco }}</label>
                       <input
                         id="dyn-pass"
                         type="password"
                         class="qr-input"
-                        placeholder="Leave blank for public redirect"
+                        [placeholder]="'qr-generator.dynamicLinks.leaveBlankForPublicRedirectPlaceholder' | transloco"
                         [value]="dynamicPassword()"
                         (input)="onDynamicPasswordChange($event)"
                       />
@@ -209,7 +210,7 @@ import { normalizeIosAppInput, normalizeAndroidAppInput } from '../../utils/stor
                       (click)="createDynamicLink()"
                     >
                       <ts-icon name="graph-star" />
-                      <span>{{ isCreatingDynamic() ? 'Creating Shortlink...' : 'Create Dynamic QR Shortlink' }}</span>
+                      <span>{{ (isCreatingDynamic() ? 'qr-generator.dynamicLinks.creatingShortlink' : 'qr-generator.dynamicLinks.createDynamicShortlink') | transloco }}</span>
                     </button>
                   </div>
 
@@ -221,9 +222,9 @@ import { normalizeIosAppInput, normalizeAndroidAppInput } from '../../utils/stor
                     <div class="dynamic-success-card">
                       <div class="success-header">
                         <ts-icon name="check-circle" class="success-icon" />
-                        <span class="success-title">Dynamic QR Generated!</span>
+                        <span class="success-title">{{ 'qr-generator.inputPanel.dynamicQrGenerated' | transloco }}</span>
                       </div>
-                      <p class="success-sub">The QR preview now encodes this shortlink:</p>
+                      <p class="success-sub">{{ 'qr-generator.inputPanel.theQrPreviewNowEncodesThis' | transloco }}</p>
                       <div class="dyn-url-display">
                         <code class="short-url-code">{{ dyn.shortUrl }}</code>
                         <button
@@ -232,14 +233,14 @@ import { normalizeIosAppInput, normalizeAndroidAppInput } from '../../utils/stor
                           (click)="copyText(dyn.shortUrl)"
                         >
                           <ts-icon name="copy" />
-                          <span>Copy</span>
+                          <span>{{ 'common.actions.copy' | transloco }}</span>
                         </button>
                       </div>
 
                       <div class="manage-key-alert">
                         <div class="key-alert-header">
                           <ts-icon name="key" />
-                          <strong>Private Manage Key:</strong>
+                          <strong>{{ 'qr-generator.inputPanel.privateManageKey' | transloco }}</strong>
                         </div>
                         <div class="key-box">
                           <code class="key-code">{{ dyn.manageKey }}</code>
@@ -248,11 +249,11 @@ import { normalizeIosAppInput, normalizeAndroidAppInput } from '../../utils/stor
                             class="copy-btn-sm"
                             (click)="copyText(dyn.manageKey || '')"
                           >
-                            Copy Key
+                            {{ 'qr-generator.inputPanel.copyKey' | transloco }}
                           </button>
                         </div>
                         <p class="key-note">
-                          Keep this secret key safe! It allows you to update the destination URL or pause the link anytime without an account. It is saved in your local management list.
+                          {{ 'qr-generator.inputPanel.keepThisSecretKeySafeIt' | transloco }}
                         </p>
                       </div>
                     </div>
@@ -269,11 +270,11 @@ import { normalizeIosAppInput, normalizeAndroidAppInput } from '../../utils/stor
             @if (textTypeNudge(); as nudge) {
               <div class="type-nudge-pill slide-fade-in">
                 <ts-icon name="info" class="nudge-icon" />
-                <span class="nudge-text">{{ nudge.message }}</span>
+                <span class="nudge-text">{{ nudge.message | transloco }}</span>
                 <button type="button" class="nudge-switch-btn" (click)="applyTextTypeSwitch(nudge.type)">
-                  Switch to {{ nudge.targetLabel }}
+                  {{ 'qr-generator.inputPanel.switchTo' | transloco : { v0: (nudge.targetLabel | transloco) } }}
                 </button>
-                <button type="button" class="nudge-dismiss-btn" (click)="dismissTextNudge()" title="Dismiss suggestion">
+                <button type="button" class="nudge-dismiss-btn" (click)="dismissTextNudge()" [attr.title]="'qr-generator.inputPanel.dismissSuggestionTitle' | transloco">
                   <ts-icon name="x" />
                 </button>
               </div>
@@ -281,7 +282,7 @@ import { normalizeIosAppInput, normalizeAndroidAppInput } from '../../utils/stor
 
             <div class="qr-form-row">
               <div class="text-input-header">
-                <label for="qr-text-input" class="qr-sub-label">Text Content *</label>
+                <label for="qr-text-input" class="qr-sub-label">{{ 'qr-generator.inputPanel.textContent' | transloco }}</label>
                 <span
                   class="text-live-counter"
                   [class.counter-warning]="isByteCapHitFirst()"
@@ -300,7 +301,7 @@ import { normalizeIosAppInput, normalizeAndroidAppInput } from '../../utils/stor
                 dir="auto"
                 [class.has-error]="isTextOverCharLimit() || isByteCapHitFirst()"
                 rows="5"
-                [placeholder]="activeConfig().placeholder"
+                [placeholder]="activeConfig().placeholder | transloco"
                 [ngModel]="content()"
                 (ngModelChange)="onContentInput($event)"
                 maxlength="5000"
@@ -311,7 +312,7 @@ import { normalizeIosAppInput, normalizeAndroidAppInput } from '../../utils/stor
               @if (isByteCapHitFirst()) {
                 <div id="qr-text-warning" class="text-warning-pill slide-fade-in" role="alert">
                   <ts-icon name="alert-triangle" class="status-pill-icon" />
-                  <span>Non-English text uses more space (limit: 10,000 bytes)</span>
+                  <span>{{ 'qr-generator.inputPanel.nonEnglishTextUsesMoreSpace' | transloco }}</span>
                 </div>
               }
 
@@ -319,7 +320,7 @@ import { normalizeIosAppInput, normalizeAndroidAppInput } from '../../utils/stor
               @if (isTextOverCharLimit()) {
                 <div id="qr-text-error" class="text-error-pill slide-fade-in" role="alert">
                   <ts-icon name="alert-circle" class="status-pill-icon" />
-                  <span>Maximum is 5,000 characters</span>
+                  <span>{{ 'qr-generator.inputPanel.maximumIs5000Characters' | transloco }}</span>
                 </div>
               }
             </div>
@@ -330,7 +331,7 @@ import { normalizeIosAppInput, normalizeAndroidAppInput } from '../../utils/stor
         @if (selectedType() === 'email') {
           <div class="qr-structured-form">
             <div class="qr-form-row">
-              <label for="email-to" class="qr-sub-label">Recipient Email *</label>
+              <label for="email-to" class="qr-sub-label">{{ 'qr-generator.inputPanel.recipientEmail' | transloco }}</label>
               <div class="qr-single-input-wrapper">
                 <ts-icon name="mail" class="input-leading-icon" />
                 <input
@@ -349,34 +350,34 @@ import { normalizeIosAppInput, normalizeAndroidAppInput } from '../../utils/stor
             </div>
 
             <details class="more-options">
-              <summary>More options (Subject, Message & CC/BCC)</summary>
+              <summary>{{ 'qr-generator.inputPanel.moreOptionsSubjectMessageCcBcc' | transloco }}</summary>
               <div class="options-content">
                 <div class="qr-form-row">
-                  <label for="email-subject" class="qr-sub-label">Subject Line</label>
+                  <label for="email-subject" class="qr-sub-label">{{ 'qr-generator.inputPanel.subjectLine' | transloco }}</label>
                   <input
                     id="email-subject"
                     type="text"
                     class="qr-input"
-                    placeholder="Inquiry from QR Scan"
+                    [placeholder]="'qr-generator.inputPanel.inquiryFromQrScanPlaceholder' | transloco"
                     [(ngModel)]="emailData.subject"
                     (ngModelChange)="onEmailChange()"
                   />
                 </div>
                 <div class="qr-form-row">
-                  <label for="email-body" class="qr-sub-label">Message Body</label>
+                  <label for="email-body" class="qr-sub-label">{{ 'qr-generator.inputPanel.messageBody' | transloco }}</label>
                   <textarea
                     id="email-body"
                     class="qr-textarea"
                     dir="auto"
                     rows="3"
-                    placeholder="Hello, I'd like to get more information about..."
+                    [placeholder]="'qr-generator.inputPanel.helloIDLikeToGet' | transloco"
                     [(ngModel)]="emailData.body"
                     (ngModelChange)="onEmailChange()"
                   ></textarea>
                 </div>
                 <div class="qr-input-grid">
                   <div class="qr-form-row">
-                    <label for="email-cc" class="qr-sub-label">CC Address</label>
+                    <label for="email-cc" class="qr-sub-label">{{ 'qr-generator.inputPanel.ccAddress' | transloco }}</label>
                     <input
                       id="email-cc"
                       type="email"
@@ -387,7 +388,7 @@ import { normalizeIosAppInput, normalizeAndroidAppInput } from '../../utils/stor
                     />
                   </div>
                   <div class="qr-form-row">
-                    <label for="email-bcc" class="qr-sub-label">BCC Address</label>
+                    <label for="email-bcc" class="qr-sub-label">{{ 'qr-generator.inputPanel.bccAddress' | transloco }}</label>
                     <input
                       id="email-bcc"
                       type="email"
@@ -403,7 +404,7 @@ import { normalizeIosAppInput, normalizeAndroidAppInput } from '../../utils/stor
 
             <div class="attachment-protocol-note">
               <ts-icon name="info" class="note-icon" />
-              <span>Standard QR codes cannot embed file attachments. To share documents, images, or PDFs, upload them to Google Drive or your website and use the <strong>Website Link</strong> option.</span>
+              <span>{{ 'qr-generator.inputPanel.standardQrCodesCannotEmbedFile' | transloco }} <strong>{{ 'qr-generator.inputPanel.websiteLink2' | transloco }}</strong> {{ 'qr-generator.inputPanel.option' | transloco }}</span>
             </div>
           </div>
         }
@@ -425,29 +426,29 @@ import { normalizeIosAppInput, normalizeAndroidAppInput } from '../../utils/stor
           <div class="qr-structured-form">
             <app-phone-input
               id="sms-phone-input"
-              label="Recipient Phone Number *"
+              [label]="'qr-generator.inputPanel.recipientPhoneRequired' | transloco"
               [initialValue]="smsData.phone || ''"
               [requireMobile]="true"
               (valueChange)="onSmsPhoneInputValueChange($event)"
             />
 
             <details class="more-options">
-              <summary>More options (Pre-filled Message & Format)</summary>
+              <summary>{{ 'qr-generator.inputPanel.moreOptionsPreFilledMessageFormat' | transloco }}</summary>
               <div class="options-content">
                 <div class="qr-form-row">
-                  <label for="sms-msg" class="qr-sub-label">Pre-filled Message</label>
+                  <label for="sms-msg" class="qr-sub-label">{{ 'qr-generator.inputPanel.preFilledMessage' | transloco }}</label>
                   <textarea
                     id="sms-msg"
                     class="qr-textarea"
                     dir="auto"
                     rows="3"
-                    placeholder="Hello, I scanned your QR code..."
+                    [placeholder]="'qr-generator.inputPanel.helloIScannedYourQrCode' | transloco"
                     [(ngModel)]="smsData.message"
                     (ngModelChange)="onSmsChange()"
                   ></textarea>
                 </div>
                 <div class="qr-form-row">
-                  <label for="sms-format" class="qr-sub-label">URI Scheme Format</label>
+                  <label for="sms-format" class="qr-sub-label">{{ 'qr-generator.inputPanel.uriSchemeFormat' | transloco }}</label>
                   <app-qr-select
                     id="sms-format"
                     [options]="smsFormatOptions"
@@ -460,7 +461,7 @@ import { normalizeIosAppInput, normalizeAndroidAppInput } from '../../utils/stor
 
             <div class="attachment-protocol-note">
               <ts-icon name="info" class="note-icon" />
-              <span>QR text messages cannot attach files (MMS). To share a document or image, paste a link to the file in your message or use the <strong>Website Link</strong> option.</span>
+              <span>{{ 'qr-generator.inputPanel.qrTextMessagesCannotAttachFiles' | transloco }} <strong>{{ 'qr-generator.inputPanel.websiteLink2' | transloco }}</strong> {{ 'qr-generator.inputPanel.option' | transloco }}</span>
             </div>
           </div>
         }
@@ -469,14 +470,14 @@ import { normalizeIosAppInput, normalizeAndroidAppInput } from '../../utils/stor
         @if (selectedType() === 'wifi') {
           <div class="qr-structured-form">
             <div class="qr-form-row">
-              <label for="wifi-ssid" class="qr-sub-label">Network Name (SSID) *</label>
+              <label for="wifi-ssid" class="qr-sub-label">{{ 'qr-generator.inputPanel.networkNameSsid' | transloco }}</label>
               <div class="qr-single-input-wrapper">
                 <ts-icon name="wifi" class="input-leading-icon" />
                 <input
                   id="wifi-ssid"
                   type="text"
                   class="qr-input"
-                  placeholder="e.g. Office-WiFi-5G"
+                  [placeholder]="'qr-generator.inputPanel.eGOfficeWifi5gPlaceholder' | transloco"
                   [(ngModel)]="wifiData.ssid"
                   (ngModelChange)="onWifiChange()"
                 />
@@ -485,7 +486,7 @@ import { normalizeIosAppInput, normalizeAndroidAppInput } from '../../utils/stor
 
             <div class="qr-input-grid">
               <div class="qr-form-row">
-                <label for="wifi-enc" class="qr-sub-label">Security Protocol</label>
+                <label for="wifi-enc" class="qr-sub-label">{{ 'qr-generator.inputPanel.securityProtocol' | transloco }}</label>
                 <app-qr-select
                   id="wifi-enc"
                   [options]="wifiEncryptionOptions"
@@ -496,14 +497,14 @@ import { normalizeIosAppInput, normalizeAndroidAppInput } from '../../utils/stor
 
               @if (wifiData.encryption !== 'nopass') {
                 <div class="qr-form-row">
-                  <label for="wifi-pass" class="qr-sub-label">Network Password *</label>
+                  <label for="wifi-pass" class="qr-sub-label">{{ 'qr-generator.inputPanel.networkPassword' | transloco }}</label>
                   <div class="qr-single-input-wrapper">
                     <ts-icon name="lock" class="input-leading-icon" />
                     <input
                       id="wifi-pass"
                       [type]="showPassword() ? 'text' : 'password'"
                       class="qr-input"
-                      placeholder="Security key"
+                      [placeholder]="'qr-generator.inputPanel.securityKeyPlaceholder' | transloco"
                       [(ngModel)]="wifiData.password"
                       (ngModelChange)="onWifiChange()"
                     />
@@ -511,7 +512,7 @@ import { normalizeIosAppInput, normalizeAndroidAppInput } from '../../utils/stor
                       type="button"
                       class="qr-input-action-btn"
                       (click)="showPassword.set(!showPassword())"
-                      [title]="showPassword() ? 'Hide password' : 'Show password'"
+                      [title]="(showPassword() ? 'url-shortener.urlShortener.hidePassword' : 'url-shortener.urlShortener.showPassword') | transloco"
                     >
                       <ts-icon [name]="showPassword() ? 'eye-off' : 'eye'" class="action-icon" />
                     </button>
@@ -521,7 +522,7 @@ import { normalizeIosAppInput, normalizeAndroidAppInput } from '../../utils/stor
             </div>
 
             <details class="more-options">
-              <summary>More options (Hidden SSID & Enterprise EAP)</summary>
+              <summary>{{ 'qr-generator.inputPanel.moreOptionsHiddenSsidEnterpriseEap' | transloco }}</summary>
               <div class="options-content">
                 <div class="qr-checkbox-row">
                   <label class="qr-checkbox-label">
@@ -531,12 +532,12 @@ import { normalizeIosAppInput, normalizeAndroidAppInput } from '../../utils/stor
                       [(ngModel)]="wifiData.hidden"
                       (ngModelChange)="onWifiChange()"
                     />
-                    <span>Hidden Network (SSID is not broadcasted)</span>
+                    <span>{{ 'qr-generator.inputPanel.hiddenNetworkSsidIsNotBroadcasted' | transloco }}</span>
                   </label>
                 </div>
                 <div class="qr-input-grid">
                   <div class="qr-form-row">
-                    <label for="wifi-eap" class="qr-sub-label">EAP Method (Enterprise)</label>
+                    <label for="wifi-eap" class="qr-sub-label">{{ 'qr-generator.inputPanel.eapMethodEnterprise' | transloco }}</label>
                     <app-qr-select
                       id="wifi-eap"
                       [options]="wifiEapOptions"
@@ -545,12 +546,12 @@ import { normalizeIosAppInput, normalizeAndroidAppInput } from '../../utils/stor
                     />
                   </div>
                   <div class="qr-form-row">
-                    <label for="wifi-identity" class="qr-sub-label">EAP Identity</label>
+                    <label for="wifi-identity" class="qr-sub-label">{{ 'qr-generator.inputPanel.eapIdentity' | transloco }}</label>
                     <input
                       id="wifi-identity"
                       type="text"
                       class="qr-input"
-                      placeholder="username@corp"
+                      [placeholder]="'qr-generator.inputPanel.usernameCorpPlaceholder' | transloco"
                       [(ngModel)]="wifiData.identity"
                       (ngModelChange)="onWifiChange()"
                     />
@@ -577,20 +578,20 @@ import { normalizeIosAppInput, normalizeAndroidAppInput } from '../../utils/stor
         @if (selectedType() === 'event') {
           <div class="qr-structured-form">
             <div class="event-form-top-bar">
-              <span class="form-section-tip">Creates an RFC 5545 calendar event that adds to Apple Calendar & Google Calendar in 1 tap.</span>
+              <span class="form-section-tip">{{ 'qr-generator.inputPanel.createsAnRfc5545CalendarEvent' | transloco }}</span>
               <button type="button" class="fill-example-btn" (click)="applyEventPreset()">
                 <ts-icon name="sparkles" />
-                <span> Fill example</span>
+                <span> {{ 'qr-generator.inputPanel.fillExample' | transloco }}</span>
               </button>
             </div>
 
             <div class="qr-form-row">
-              <label for="event-title" class="qr-sub-label">Event Title *</label>
+              <label for="event-title" class="qr-sub-label">{{ 'qr-generator.inputPanel.eventTitle' | transloco }}</label>
               <input
                 id="event-title"
                 type="text"
                 class="qr-input"
-                placeholder="Product Launch Keynote"
+                [placeholder]="'qr-generator.inputPanel.productLaunchKeynotePlaceholder' | transloco"
                 [(ngModel)]="eventData.title"
                 (ngModelChange)="onEventChange()"
               />
@@ -598,7 +599,7 @@ import { normalizeIosAppInput, normalizeAndroidAppInput } from '../../utils/stor
 
             <div class="qr-input-grid">
               <div class="qr-form-row">
-                <label for="event-sdate" class="qr-sub-label">Start Date *</label>
+                <label for="event-sdate" class="qr-sub-label">{{ 'qr-generator.inputPanel.startDate' | transloco }}</label>
                 <input
                   id="event-sdate"
                   type="date"
@@ -609,7 +610,7 @@ import { normalizeIosAppInput, normalizeAndroidAppInput } from '../../utils/stor
               </div>
               @if (!eventData.allDay) {
                 <div class="qr-form-row">
-                  <label for="event-stime" class="qr-sub-label">Start Time *</label>
+                  <label for="event-stime" class="qr-sub-label">{{ 'qr-generator.inputPanel.startTime' | transloco }}</label>
                   <input
                     id="event-stime"
                     type="time"
@@ -629,16 +630,16 @@ import { normalizeIosAppInput, normalizeAndroidAppInput } from '../../utils/stor
                   [(ngModel)]="eventData.allDay"
                   (ngModelChange)="onEventChange()"
                 />
-                <span>All-Day Event</span>
+                <span>{{ 'qr-generator.inputPanel.allDayEvent' | transloco }}</span>
               </label>
             </div>
 
             <details class="more-options">
-              <summary>More options (End Time, Location, Organizer & Recurrence)</summary>
+              <summary>{{ 'qr-generator.inputPanel.moreOptionsEndTimeLocationOrganizer' | transloco }}</summary>
               <div class="options-content">
                 <div class="qr-input-grid">
                   <div class="qr-form-row">
-                    <label for="event-edate" class="qr-sub-label">End Date</label>
+                    <label for="event-edate" class="qr-sub-label">{{ 'qr-generator.inputPanel.endDate' | transloco }}</label>
                     <input
                       id="event-edate"
                       type="date"
@@ -649,7 +650,7 @@ import { normalizeIosAppInput, normalizeAndroidAppInput } from '../../utils/stor
                   </div>
                   @if (!eventData.allDay) {
                     <div class="qr-form-row">
-                      <label for="event-etime" class="qr-sub-label">End Time (defaults to +1 hr if empty)</label>
+                      <label for="event-etime" class="qr-sub-label">{{ 'qr-generator.inputPanel.endTimeDefaultsTo1Hr' | transloco }}</label>
                       <input
                         id="event-etime"
                         type="time"
@@ -663,18 +664,18 @@ import { normalizeIosAppInput, normalizeAndroidAppInput } from '../../utils/stor
 
                 <div class="qr-input-grid">
                   <div class="qr-form-row">
-                    <label for="event-loc" class="qr-sub-label">Location / Room</label>
+                    <label for="event-loc" class="qr-sub-label">{{ 'qr-generator.inputPanel.locationRoom' | transloco }}</label>
                     <input
                       id="event-loc"
                       type="text"
                       class="qr-input"
-                      placeholder="Moscone Center, SF"
+                      [placeholder]="'qr-generator.inputPanel.mosconeCenterSfPlaceholder' | transloco"
                       [(ngModel)]="eventData.location"
                       (ngModelChange)="onEventChange()"
                     />
                   </div>
                   <div class="qr-form-row">
-                    <label for="event-org" class="qr-sub-label">Organizer Email</label>
+                    <label for="event-org" class="qr-sub-label">{{ 'qr-generator.inputPanel.organizerEmail' | transloco }}</label>
                     <input
                       id="event-org"
                       type="email"
@@ -688,7 +689,7 @@ import { normalizeIosAppInput, normalizeAndroidAppInput } from '../../utils/stor
 
                 <div class="qr-input-grid">
                   <div class="qr-form-row">
-                    <label for="event-repeat" class="qr-sub-label">Recurrence (RRULE)</label>
+                    <label for="event-repeat" class="qr-sub-label">{{ 'qr-generator.inputPanel.recurrenceRrule' | transloco }}</label>
                     <app-qr-select
                       id="event-repeat"
                       [options]="eventRepeatOptions"
@@ -697,7 +698,7 @@ import { normalizeIosAppInput, normalizeAndroidAppInput } from '../../utils/stor
                     />
                   </div>
                   <div class="qr-form-row">
-                    <label for="event-alarm" class="qr-sub-label">Reminder Notification</label>
+                    <label for="event-alarm" class="qr-sub-label">{{ 'qr-generator.inputPanel.reminderNotification' | transloco }}</label>
                     <app-qr-select
                       id="event-alarm"
                       [options]="eventReminderOptions"
@@ -708,13 +709,13 @@ import { normalizeIosAppInput, normalizeAndroidAppInput } from '../../utils/stor
                 </div>
 
                 <div class="qr-form-row">
-                  <label for="event-desc" class="qr-sub-label">Description / Agenda</label>
+                  <label for="event-desc" class="qr-sub-label">{{ 'qr-generator.inputPanel.descriptionAgenda' | transloco }}</label>
                   <textarea
                     id="event-desc"
                     class="qr-textarea"
                     dir="auto"
                     rows="3"
-                    placeholder="Keynote presentation, networking, and live demos."
+                    [placeholder]="'qr-generator.inputPanel.keynotePresentationNetworkingAndLiveDemo' | transloco"
                     [(ngModel)]="eventData.description"
                     (ngModelChange)="onEventChange()"
                   ></textarea>
@@ -729,23 +730,23 @@ import { normalizeIosAppInput, normalizeAndroidAppInput } from '../../utils/stor
           <div class="qr-structured-form">
             <div class="qr-input-grid">
               <div class="qr-form-row">
-                <label for="vcard-fn" class="qr-sub-label">First Name *</label>
+                <label for="vcard-fn" class="qr-sub-label">{{ 'qr-generator.inputPanel.firstName' | transloco }}</label>
                 <input
                   id="vcard-fn"
                   type="text"
                   class="qr-input"
-                  placeholder="Alex"
+                  [placeholder]="'qr-generator.inputPanel.alexPlaceholder' | transloco"
                   [(ngModel)]="vcardData.firstName"
                   (ngModelChange)="onVCardChange()"
                 />
               </div>
               <div class="qr-form-row">
-                <label for="vcard-ln" class="qr-sub-label">Last Name</label>
+                <label for="vcard-ln" class="qr-sub-label">{{ 'qr-generator.inputPanel.lastName' | transloco }}</label>
                 <input
                   id="vcard-ln"
                   type="text"
                   class="qr-input"
-                  placeholder="Mercer"
+                  [placeholder]="'qr-generator.inputPanel.mercerPlaceholder' | transloco"
                   [(ngModel)]="vcardData.lastName"
                   (ngModelChange)="onVCardChange()"
                 />
@@ -756,13 +757,13 @@ import { normalizeIosAppInput, normalizeAndroidAppInput } from '../../utils/stor
               <div class="qr-form-row">
                 <app-phone-input
                   id="vcard-phone-input"
-                  label="Mobile Phone"
+                  [label]="'qr-generator.inputPanel.mobilePhone' | transloco"
                   [initialValue]="vcardData.phone || ''"
                   (valueChange)="onVCardPhoneInputValueChange($event)"
                 />
               </div>
               <div class="qr-form-row">
-                <label for="vcard-email" class="qr-sub-label">Email Address</label>
+                <label for="vcard-email" class="qr-sub-label">{{ 'qr-generator.inputPanel.emailAddress' | transloco }}</label>
                 <input
                   id="vcard-email"
                   type="email"
@@ -775,11 +776,11 @@ import { normalizeIosAppInput, normalizeAndroidAppInput } from '../../utils/stor
             </div>
 
             <details class="more-options">
-              <summary>More options (Company, Address & Format)</summary>
+              <summary>{{ 'qr-generator.inputPanel.moreOptionsCompanyAddressFormat' | transloco }}</summary>
               <div class="options-content">
                 <div class="qr-input-grid">
                   <div class="qr-form-row">
-                    <label for="vcard-format" class="qr-sub-label">Format Standard</label>
+                    <label for="vcard-format" class="qr-sub-label">{{ 'qr-generator.inputPanel.formatStandard' | transloco }}</label>
                     <app-qr-select
                       id="vcard-format"
                       [options]="vcardFormatOptions"
@@ -788,12 +789,12 @@ import { normalizeIosAppInput, normalizeAndroidAppInput } from '../../utils/stor
                     />
                   </div>
                   <div class="qr-form-row">
-                    <label for="vcard-org" class="qr-sub-label">Org. / Company</label>
+                    <label for="vcard-org" class="qr-sub-label">{{ 'qr-generator.inputPanel.orgCompany' | transloco }}</label>
                     <input
                       id="vcard-org"
                       type="text"
                       class="qr-input"
-                      placeholder="Acklet Inc."
+                      [placeholder]="'qr-generator.inputPanel.ackletIncPlaceholder' | transloco"
                       [(ngModel)]="vcardData.company"
                       (ngModelChange)="onVCardChange()"
                     />
@@ -802,18 +803,18 @@ import { normalizeIosAppInput, normalizeAndroidAppInput } from '../../utils/stor
 
                 <div class="qr-input-grid">
                   <div class="qr-form-row">
-                    <label for="vcard-title" class="qr-sub-label">Job Title</label>
+                    <label for="vcard-title" class="qr-sub-label">{{ 'qr-generator.inputPanel.jobTitle' | transloco }}</label>
                     <input
                       id="vcard-title"
                       type="text"
                       class="qr-input"
-                      placeholder="Lead Architect"
+                      [placeholder]="'qr-generator.inputPanel.leadArchitectPlaceholder' | transloco"
                       [(ngModel)]="vcardData.title"
                       (ngModelChange)="onVCardChange()"
                     />
                   </div>
                   <div class="qr-form-row">
-                    <label for="vcard-web" class="qr-sub-label">Website</label>
+                    <label for="vcard-web" class="qr-sub-label">{{ 'qr-generator.dynamicManager.website' | transloco }}</label>
                     <input
                       id="vcard-web"
                       type="url"
@@ -827,23 +828,23 @@ import { normalizeIosAppInput, normalizeAndroidAppInput } from '../../utils/stor
 
                 <div class="qr-input-grid">
                   <div class="qr-form-row">
-                    <label for="vcard-street" class="qr-sub-label">Street Address</label>
+                    <label for="vcard-street" class="qr-sub-label">{{ 'qr-generator.inputPanel.streetAddress' | transloco }}</label>
                     <input
                       id="vcard-street"
                       type="text"
                       class="qr-input"
-                      placeholder="100 Market St"
+                      [placeholder]="'qr-generator.inputPanel.k100MarketStPlaceholder' | transloco"
                       [(ngModel)]="vcardData.street"
                       (ngModelChange)="onVCardChange()"
                     />
                   </div>
                   <div class="qr-form-row">
-                    <label for="vcard-city" class="qr-sub-label">City, State / Region</label>
+                    <label for="vcard-city" class="qr-sub-label">{{ 'qr-generator.inputPanel.cityStateRegion' | transloco }}</label>
                     <input
                       id="vcard-city"
                       type="text"
                       class="qr-input"
-                      placeholder="San Francisco, CA"
+                      [placeholder]="'qr-generator.inputPanel.sanFranciscoCaPlaceholder' | transloco"
                       [(ngModel)]="vcardData.city"
                       (ngModelChange)="onVCardChange()"
                     />
@@ -872,7 +873,7 @@ import { normalizeIosAppInput, normalizeAndroidAppInput } from '../../utils/stor
         @if (selectedType() === 'app') {
           <div class="qr-structured-form">
             <div class="qr-form-row">
-              <label for="app-platform" class="qr-sub-label">Mobile Store</label>
+              <label for="app-platform" class="qr-sub-label">{{ 'qr-generator.inputPanel.mobileStore' | transloco }}</label>
               <app-qr-select
                 id="app-platform"
                 [options]="appPlatformOptions"
@@ -884,19 +885,19 @@ import { normalizeIosAppInput, normalizeAndroidAppInput } from '../../utils/stor
             @if (appData.platform === 'both') {
               <div class="attachment-protocol-note">
                 <ts-icon name="info" class="note-icon" />
-                <span>Smart App Links that automatically redirect iPhone users to Apple App Store and Android users to Google Play require a hosted shortlink (coming in Stage 6). You can configure both stores below:</span>
+                <span>{{ 'qr-generator.inputPanel.smartAppLinksThatAutomaticallyRedirect' | transloco }}</span>
               </div>
             }
 
             @if (appData.platform === 'ios' || appData.platform === 'both') {
               <div class="qr-form-row">
-                <label for="app-ios" class="qr-sub-label">Apple App Store Link or ID *</label>
+                <label for="app-ios" class="qr-sub-label">{{ 'qr-generator.inputPanel.appleAppStoreLinkOrId' | transloco }}</label>
                 <input
                   id="app-ios"
                   type="text"
                   class="qr-input"
                   [class.invalid-input]="appIosError()"
-                  placeholder="e.g. apps.apple.com/... or numeric ID like 123456789"
+                  [placeholder]="'qr-generator.inputPanel.eGAppsAppleComOr' | transloco"
                   [ngModel]="appData.iosUrl"
                   (ngModelChange)="onIosAppInputChange($event)"
                 />
@@ -908,13 +909,13 @@ import { normalizeIosAppInput, normalizeAndroidAppInput } from '../../utils/stor
 
             @if (appData.platform === 'android' || appData.platform === 'both') {
               <div class="qr-form-row">
-                <label for="app-android" class="qr-sub-label">Google Play Store Link or Package *</label>
+                <label for="app-android" class="qr-sub-label">{{ 'qr-generator.inputPanel.googlePlayStoreLinkOrPackage' | transloco }}</label>
                 <input
                   id="app-android"
                   type="text"
                   class="qr-input"
                   [class.invalid-input]="appAndroidError()"
-                  placeholder="e.g. play.google.com/... or com.example.app"
+                  [placeholder]="'qr-generator.inputPanel.eGPlayGoogleComOr' | transloco"
                   [ngModel]="appData.androidUrl"
                   (ngModelChange)="onAndroidAppInputChange($event)"
                 />
@@ -925,10 +926,10 @@ import { normalizeIosAppInput, normalizeAndroidAppInput } from '../../utils/stor
             }
 
             <details class="more-options">
-              <summary>More options (Desktop Fallback Landing Page)</summary>
+              <summary>{{ 'qr-generator.inputPanel.moreOptionsDesktopFallbackLandingPage' | transloco }}</summary>
               <div class="options-content">
                 <div class="qr-form-row">
-                  <label for="app-fallback" class="qr-sub-label">Fallback URL (for desktop browsers)</label>
+                  <label for="app-fallback" class="qr-sub-label">{{ 'qr-generator.inputPanel.fallbackUrlForDesktopBrowsers' | transloco }}</label>
                   <input
                     id="app-fallback"
                     type="url"
@@ -948,7 +949,7 @@ import { normalizeIosAppInput, normalizeAndroidAppInput } from '../../utils/stor
           <div class="qr-structured-form">
             <div class="qr-input-grid">
               <div class="qr-form-row">
-                <label for="crypto-coin" class="qr-sub-label">Cryptocurrency</label>
+                <label for="crypto-coin" class="qr-sub-label">{{ 'qr-generator.inputPanel.cryptocurrency' | transloco }}</label>
                 <app-qr-select
                   id="crypto-coin"
                   [options]="cryptoCoinOptions"
@@ -958,7 +959,7 @@ import { normalizeIosAppInput, normalizeAndroidAppInput } from '../../utils/stor
               </div>
 
               <div class="qr-form-row">
-                <label for="crypto-amount" class="qr-sub-label">Requested Amount (Optional)</label>
+                <label for="crypto-amount" class="qr-sub-label">{{ 'qr-generator.inputPanel.requestedAmountOptional' | transloco }}</label>
                 <input
                   id="crypto-amount"
                   type="text"
@@ -971,14 +972,14 @@ import { normalizeIosAppInput, normalizeAndroidAppInput } from '../../utils/stor
             </div>
 
             <div class="qr-form-row">
-              <label for="crypto-addr" class="qr-sub-label">Receiving Wallet Address *</label>
+              <label for="crypto-addr" class="qr-sub-label">{{ 'qr-generator.inputPanel.receivingWalletAddress' | transloco }}</label>
               <div class="qr-single-input-wrapper">
                 <ts-icon name="wallet" class="input-leading-icon" />
                 <input
                   id="crypto-addr"
                   type="text"
                   class="qr-input"
-                  placeholder="e.g. 1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa"
+                  [placeholder]="'qr-generator.inputPanel.eG1a1zp1ep5qgefi2dmptftl5slmv7divfnaPlac' | transloco"
                   [(ngModel)]="cryptoData.address"
                   (ngModelChange)="onCryptoChange()"
                 />
@@ -986,27 +987,27 @@ import { normalizeIosAppInput, normalizeAndroidAppInput } from '../../utils/stor
             </div>
 
             <details class="more-options">
-              <summary>More options (Payment Label & Description)</summary>
+              <summary>{{ 'qr-generator.inputPanel.moreOptionsPaymentLabelDescription' | transloco }}</summary>
               <div class="options-content">
                 <div class="qr-input-grid">
                   <div class="qr-form-row">
-                    <label for="crypto-label" class="qr-sub-label">Payment Label</label>
+                    <label for="crypto-label" class="qr-sub-label">{{ 'qr-generator.inputPanel.paymentLabel' | transloco }}</label>
                     <input
                       id="crypto-label"
                       type="text"
                       class="qr-input"
-                      placeholder="Acklet Invoice #1024"
+                      [placeholder]="'qr-generator.inputPanel.ackletInvoice1024Placeholder' | transloco"
                       [(ngModel)]="cryptoData.label"
                       (ngModelChange)="onCryptoChange()"
                     />
                   </div>
                   <div class="qr-form-row">
-                    <label for="crypto-msg" class="qr-sub-label">Payment Message</label>
+                    <label for="crypto-msg" class="qr-sub-label">{{ 'qr-generator.inputPanel.paymentMessage' | transloco }}</label>
                     <input
                       id="crypto-msg"
                       type="text"
                       class="qr-input"
-                      placeholder="Thank you for your business"
+                      [placeholder]="'qr-generator.inputPanel.thankYouForYourBusinessPlaceholder' | transloco"
                       [(ngModel)]="cryptoData.message"
                       (ngModelChange)="onCryptoChange()"
                     />
@@ -1021,14 +1022,14 @@ import { normalizeIosAppInput, normalizeAndroidAppInput } from '../../utils/stor
         <div class="qr-field-footer">
           @if (activeConfig().helperText) {
             <p id="qr-input-helper" class="qr-field-helper">
-              {{ activeConfig().helperText }}
+              {{ activeConfig().helperText | transloco }}
             </p>
           }
 
           @if (!content().trim()) {
             <div class="status-line status-empty">
               <span class="status-dot empty-dot"></span>
-              <span class="status-text">Enter details above to generate your live QR code</span>
+              <span class="status-text">{{ 'qr-generator.inputPanel.enterDetailsAboveToGenerateYour' | transloco }}</span>
             </div>
           } @else if (validationError(); as errorMsg) {
             <div class="status-line status-error" role="alert">
@@ -1039,17 +1040,17 @@ import { normalizeIosAppInput, normalizeAndroidAppInput } from '../../utils/stor
                   type="button"
                   class="status-fix-link"
                   (click)="fixUrlProtocol()"
-                  title="Fix URL by prepending https://"
-                  aria-label="Fix URL by prepending https://"
+                  [attr.title]="'qr-generator.inputPanel.fixUrlByPrependingHttpsTitle' | transloco"
+                  [attr.aria-label]="'qr-generator.inputPanel.fixUrlByPrependingHttpsTitle' | transloco"
                 >
-                  Fix with https://
+                  {{ 'qr-generator.inputPanel.fixWithHttps' | transloco }}
                 </button>
               }
             </div>
           } @else {
             <div class="status-line status-ready">
               <span class="status-dot ready-dot"></span>
-              <span class="status-text">Ready to download</span>
+              <span class="status-text">{{ 'qr-generator.inputPanel.readyToDownload' | transloco }}</span>
             </div>
           }
         </div>
@@ -1062,9 +1063,9 @@ import { normalizeIosAppInput, normalizeAndroidAppInput } from '../../utils/stor
               type="button"
               class="guided-next-btn"
               (click)="switchTab.emit('design')"
-              title="Proceed to design & styling"
+              [attr.title]="'qr-generator.inputPanel.proceedToDesignStylingTitle' | transloco"
             >
-              <span>Customize Design</span>
+              <span>{{ 'qr-generator.inputPanel.customizeDesign' | transloco }}</span>
               <ts-icon name="arrow-right" class="guided-btn-icon" />
             </button>
           </div>
@@ -2558,22 +2559,22 @@ export class InputPanelComponent implements OnInit {
     if (detected === 'url') {
       return {
         type: 'url',
-        targetLabel: 'Website Link',
-        message: 'This text looks like a website link. Switch to Website Link for 1-tap browser opening?'
+        targetLabel: 'qr-generator.inputPanel.websiteLink2',
+        message: 'qr-generator.inputPanel.thisTextLooksLikeAWebsite'
       };
     }
     if (detected === 'email') {
       return {
         type: 'email',
-        targetLabel: 'Email',
-        message: 'This text looks like an email address. Switch to Email for 1-tap compose?'
+        targetLabel: 'qr-generator.dynamicManager.email',
+        message: 'qr-generator.inputPanel.thisTextLooksLikeAnEmail'
       };
     }
     if (detected === 'phone') {
       return {
         type: 'phone',
-        targetLabel: 'Phone',
-        message: 'This text looks like a phone number. Switch to Phone for 1-tap calling?'
+        targetLabel: 'qr-generator.landingViewer.phone',
+        message: 'qr-generator.inputPanel.thisTextLooksLikeAPhone'
       };
     }
     return null;
@@ -2677,85 +2678,85 @@ export class InputPanelComponent implements OnInit {
 
   // Dropdown Options
   readonly smsFormatOptions: QrSelectOption<string>[] = [
-    { value: 'sms', label: 'sms: (RFC 5724 standard - Recommended)' },
-    { value: 'SMSTO', label: 'SMSTO: (Legacy Android format)' }
+    { value: 'sms', label: 'qr-generator.inputPanel.smsRfc5724StandardRecommended' },
+    { value: 'SMSTO', label: 'qr-generator.inputPanel.smstoLegacyAndroidFormat' }
   ];
 
   readonly wifiEncryptionOptions: QrSelectOption<string>[] = [
-    { value: 'WPA', label: 'WPA / WPA2 / WPA3 (Recommended)' },
-    { value: 'WEP', label: 'WEP (Legacy)' },
-    { value: 'nopass', label: 'None (Open Network)' }
+    { value: 'WPA', label: 'qr-generator.inputPanel.wpaWpa2Wpa3Recommended' },
+    { value: 'WEP', label: 'qr-generator.inputPanel.wepLegacy' },
+    { value: 'nopass', label: 'qr-generator.inputPanel.noneOpenNetwork' }
   ];
 
   readonly wifiEapOptions: QrSelectOption<string>[] = [
-    { value: '', label: 'None (Personal)' },
-    { value: 'PEAP', label: 'PEAP' },
-    { value: 'TLS', label: 'TLS' },
-    { value: 'TTLS', label: 'TTLS' },
-    { value: 'PWD', label: 'PWD' }
+    { value: '', label: 'qr-generator.inputPanel.nonePersonal' },
+    { value: 'PEAP', label: 'qr-generator.inputPanel.peap' },
+    { value: 'TLS', label: 'qr-generator.inputPanel.tls' },
+    { value: 'TTLS', label: 'qr-generator.inputPanel.ttls' },
+    { value: 'PWD', label: 'qr-generator.inputPanel.pwd' }
   ];
 
   readonly geoProviderOptions: QrSelectOption<string>[] = [
-    { value: 'geo', label: 'RFC 5870 Geo URI (geo:lat,lng - Universal)' },
-    { value: 'google', label: 'Google Maps Web Link (https://google.com/maps?...)' },
-    { value: 'apple', label: 'Apple Maps Web Link (https://maps.apple.com/...)' }
+    { value: 'geo', label: 'qr-generator.inputPanel.rfc5870GeoUriGeoLat' },
+    { value: 'google', label: 'qr-generator.inputPanel.googleMapsWebLinkHttpsGoogle' },
+    { value: 'apple', label: 'qr-generator.inputPanel.appleMapsWebLinkHttpsMaps' }
   ];
 
   readonly eventRepeatOptions: QrSelectOption<string>[] = [
-    { value: 'none', label: 'One-time event' },
-    { value: 'DAILY', label: 'Daily' },
-    { value: 'WEEKLY', label: 'Weekly' },
-    { value: 'MONTHLY', label: 'Monthly' },
-    { value: 'YEARLY', label: 'Yearly' }
+    { value: 'none', label: 'qr-generator.inputPanel.oneTimeEvent' },
+    { value: 'DAILY', label: 'qr-generator.inputPanel.daily' },
+    { value: 'WEEKLY', label: 'qr-generator.inputPanel.weekly' },
+    { value: 'MONTHLY', label: 'qr-generator.inputPanel.monthly' },
+    { value: 'YEARLY', label: 'qr-generator.inputPanel.yearly' }
   ];
 
   readonly eventReminderOptions: QrSelectOption<number>[] = [
-    { value: 0, label: 'No alarm' },
-    { value: 15, label: '15 minutes before' },
-    { value: 30, label: '30 minutes before' },
-    { value: 60, label: '1 hour before' },
-    { value: 1440, label: '1 day before' }
+    { value: 0, label: 'qr-generator.inputPanel.noAlarm' },
+    { value: 15, label: 'qr-generator.inputPanel.k15MinutesBefore' },
+    { value: 30, label: 'qr-generator.inputPanel.k30MinutesBefore' },
+    { value: 60, label: 'qr-generator.inputPanel.k1HourBefore' },
+    { value: 1440, label: 'qr-generator.inputPanel.k1DayBefore' }
   ];
 
   readonly vcardFormatOptions: QrSelectOption<string>[] = [
-    { value: 'vcard3', label: 'vCard 3.0 (Full featured, universal standard)' },
-    { value: 'mecard', label: 'MECARD (Compact, NTT DoCoMo standard)' }
+    { value: 'vcard3', label: 'qr-generator.inputPanel.vcard30FullFeaturedUniversal' },
+    { value: 'mecard', label: 'qr-generator.inputPanel.mecardCompactNttDocomoStandard' }
   ];
 
   readonly socialPlatformOptions: QrSelectOption<SocialPlatform>[] = [
-    { value: 'instagram', label: 'Instagram', icon: 'instagram' },
-    { value: 'x', label: 'X (formerly Twitter)', icon: 'x' },
-    { value: 'linkedin', label: 'LinkedIn', icon: 'linkedin' },
-    { value: 'youtube', label: 'YouTube', icon: 'youtube' },
-    { value: 'facebook', label: 'Facebook', icon: 'facebook' },
-    { value: 'tiktok', label: 'TikTok', icon: 'tiktok' },
-    { value: 'whatsapp', label: 'WhatsApp', icon: 'whatsapp' },
-    { value: 'telegram', label: 'Telegram', icon: 'telegram' },
-    { value: 'github', label: 'GitHub', icon: 'github' },
-    { value: 'threads', label: 'Threads', icon: 'threads' },
-    { value: 'discord', label: 'Discord', icon: 'discord' },
-    { value: 'pinterest', label: 'Pinterest', icon: 'pinterest' },
-    { value: 'reddit', label: 'Reddit', icon: 'reddit' },
-    { value: 'snapchat', label: 'Snapchat', icon: 'snapchat' },
-    { value: 'spotify', label: 'Spotify', icon: 'spotify' },
-    { value: 'medium', label: 'Medium', icon: 'medium' },
-    { value: 'patreon', label: 'Patreon', icon: 'patreon' },
-    { value: 'substack', label: 'Substack', icon: 'substack' },
-    { value: 'behance', label: 'Behance', icon: 'behance' }
+    { value: 'instagram', label: 'qr-generator.inputPanel.instagram', icon: 'instagram' },
+    { value: 'x', label: 'qr-generator.inputPanel.xFormerlyTwitter', icon: 'x' },
+    { value: 'linkedin', label: 'qr-generator.inputPanel.linkedin', icon: 'linkedin' },
+    { value: 'youtube', label: 'qr-generator.inputPanel.youtube', icon: 'youtube' },
+    { value: 'facebook', label: 'qr-generator.inputPanel.facebook', icon: 'facebook' },
+    { value: 'tiktok', label: 'qr-generator.inputPanel.tiktok', icon: 'tiktok' },
+    { value: 'whatsapp', label: 'qr-generator.inputPanel.whatsapp', icon: 'whatsapp' },
+    { value: 'telegram', label: 'qr-generator.inputPanel.telegram', icon: 'telegram' },
+    { value: 'github', label: 'qr-generator.inputPanel.github', icon: 'github' },
+    { value: 'threads', label: 'qr-generator.inputPanel.threads', icon: 'threads' },
+    { value: 'discord', label: 'qr-generator.inputPanel.discord', icon: 'discord' },
+    { value: 'pinterest', label: 'qr-generator.inputPanel.pinterest', icon: 'pinterest' },
+    { value: 'reddit', label: 'qr-generator.inputPanel.reddit', icon: 'reddit' },
+    { value: 'snapchat', label: 'qr-generator.inputPanel.snapchat', icon: 'snapchat' },
+    { value: 'spotify', label: 'qr-generator.inputPanel.spotify', icon: 'spotify' },
+    { value: 'medium', label: 'qr-generator.inputPanel.medium', icon: 'medium' },
+    { value: 'patreon', label: 'qr-generator.inputPanel.patreon', icon: 'patreon' },
+    { value: 'substack', label: 'qr-generator.inputPanel.substack', icon: 'substack' },
+    { value: 'behance', label: 'qr-generator.inputPanel.behance', icon: 'behance' }
   ];
 
   readonly appPlatformOptions: QrSelectOption<string>[] = [
-    { value: 'both', label: 'Both (Smart Dual iOS & Android Fallback)', icon: 'smartphone' },
-    { value: 'ios', label: 'Apple App Store (iOS only)', icon: 'apple' },
-    { value: 'android', label: 'Google Play Store (Android only)', icon: 'android' }
+    { value: 'both', label: 'qr-generator.inputPanel.bothSmartDualIosAndroidFallback', icon: 'smartphone' },
+    { value: 'ios', label: 'qr-generator.inputPanel.appleAppStoreIosOnly', icon: 'apple' },
+    { value: 'android', label: 'qr-generator.inputPanel.googlePlayStoreAndroidOnly', icon: 'android' }
   ];
 
   readonly cryptoCoinOptions: QrSelectOption<CryptoCoin>[] = [
-    { value: 'bitcoin', label: 'Bitcoin (BTC)', icon: 'bitcoin' },
-    { value: 'ethereum', label: 'Ethereum (ETH / ERC-20)', icon: 'ethereum' },
-    { value: 'solana', label: 'Solana (SOL)', icon: 'solana' },
-    { value: 'litecoin', label: 'Litecoin (LTC)', icon: 'litecoin' },
-    { value: 'bitcoincash', label: 'Bitcoin Cash (BCH)', icon: 'bitcoincash' }
+    { value: 'bitcoin', label: 'qr-generator.inputPanel.bitcoinBtc', icon: 'bitcoin' },
+    { value: 'ethereum', label: 'qr-generator.inputPanel.ethereumEthErc20', icon: 'ethereum' },
+    { value: 'solana', label: 'qr-generator.inputPanel.solanaSol', icon: 'solana' },
+    { value: 'litecoin', label: 'qr-generator.inputPanel.litecoinLtc', icon: 'litecoin' },
+    { value: 'bitcoincash', label: 'qr-generator.inputPanel.bitcoinCashBch', icon: 'bitcoincash' }
   ];
 
   // Structured form states (empty-first flow)
@@ -3126,7 +3127,7 @@ export class InputPanelComponent implements OnInit {
       coin: 'bitcoin',
       address: '1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa',
       amount: '0.05',
-      label: 'Acklet Services'
+      label: 'qr-generator.inputPanel.ackletServices'
     };
     this.typeChange.emit('crypto');
     this.contentChange.emit(this.qrService.buildCryptoPayload(this.cryptoData));
@@ -3191,7 +3192,7 @@ export class InputPanelComponent implements OnInit {
         this.phoneData = { countryCode: '+1', number: '4155552671' };
         break;
       case 'sms':
-        this.smsData = { phone: '+14155552671', message: 'Hello from Acklet!' };
+        this.smsData = { phone: '+14155552671', message: 'qr-generator.inputPanel.helloFromAcklet' };
         break;
       case 'wifi':
         this.wifiData = { ssid: 'Acklet-HQ', encryption: 'WPA', password: 'security2026', hidden: false };
@@ -3230,7 +3231,7 @@ export class InputPanelComponent implements OnInit {
         this.appData = { platform: 'ios', iosUrl: 'https://apps.apple.com/app/id123456789' };
         break;
       case 'crypto':
-        this.cryptoData = { coin: 'bitcoin', address: '1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa', amount: '0.05', label: 'Acklet' };
+        this.cryptoData = { coin: 'bitcoin', address: '1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa', amount: '0.05', label: 'qr-generator.inputPanel.acklet' };
         break;
       case 'text':
       default:

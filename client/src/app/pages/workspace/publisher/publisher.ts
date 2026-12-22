@@ -8,7 +8,9 @@ import { Tool } from '../../../core/models/tool.model';
 import { IconComponent } from '../../../shared/components/icon/icon';
 import { LoadingSkeletonComponent } from '../../../shared/components/loading-skeleton/loading-skeleton';
 import { ToastService } from '../../../core/services/toast.service';
+import { ToolMappedIconComponent, resolveToolIconEntry } from '@acklet/icons';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-publisher-workspace',
   standalone: true,
@@ -18,7 +20,8 @@ import { ToastService } from '../../../core/services/toast.service';
     ReactiveFormsModule,
     RouterLink,
     IconComponent,
-    LoadingSkeletonComponent
+    LoadingSkeletonComponent,
+    ToolMappedIconComponent, TranslocoPipe
   ],
   template: `
     <div class="publisher-page page-enter space-y-8 pb-12">
@@ -27,18 +30,18 @@ import { ToastService } from '../../../core/services/toast.service';
         <div>
           <div class="flex items-center gap-3">
             <h1 class="text-2xl font-bold page-title">
-              Publisher Workspace
+              {{ 'portal.publisher.publisherWorkspace' | transloco }}
             </h1>
             <span class="badge badge-publisher">
-              Creator Portal
+              {{ 'portal.publisher.creatorPortal' | transloco }}
             </span>
           </div>
-          <p class="text-sm page-subtitle mt-1">Publish developer tools, SDKs, CLIs, manage releases, and monitor GitHub automated sync.</p>
+          <p class="text-sm page-subtitle mt-1">{{ 'portal.publisher.publishDeveloperToolsSdksClisManage' | transloco }}</p>
         </div>
 
         <button (click)="openCreateModal()" class="btn btn-primary text-xs font-bold flex items-center gap-2 cursor-pointer">
           <app-icon name="plus" class="size-4"></app-icon>
-          Submit New Tool
+          {{ 'portal.publisher.submitNewTool' | transloco }}
         </button>
       </div>
 
@@ -46,7 +49,7 @@ import { ToastService } from '../../../core/services/toast.service';
       <div class="grid-4-col gap-4">
         <div class="stat-card glass-card">
           <div class="stat-header">
-            <span class="stat-label">Total Published</span>
+            <span class="stat-label">{{ 'portal.publisher.totalPublished' | transloco }}</span>
             <app-icon name="box" class="size-5 text-cyan-500"></app-icon>
           </div>
           <p class="stat-value text-slate-900 dark:text-white">{{ myTools().length }}</p>
@@ -54,7 +57,7 @@ import { ToastService } from '../../../core/services/toast.service';
 
         <div class="stat-card glass-card">
           <div class="stat-header">
-            <span class="stat-label">Active Status</span>
+            <span class="stat-label">{{ 'portal.publisher.activeStatus' | transloco }}</span>
             <app-icon name="check-circle" class="size-5 text-emerald-500"></app-icon>
           </div>
           <p class="stat-value text-emerald-500">{{ activeCount() }}</p>
@@ -62,7 +65,7 @@ import { ToastService } from '../../../core/services/toast.service';
 
         <div class="stat-card glass-card">
           <div class="stat-header">
-            <span class="stat-label">Pending Review</span>
+            <span class="stat-label">{{ 'portal.publisher.pendingReview' | transloco }}</span>
             <app-icon name="clock" class="size-5 text-amber-500"></app-icon>
           </div>
           <p class="stat-value text-amber-500">{{ pendingCount() }}</p>
@@ -70,7 +73,7 @@ import { ToastService } from '../../../core/services/toast.service';
 
         <div class="stat-card glass-card">
           <div class="stat-header">
-            <span class="stat-label">GitHub Connected</span>
+            <span class="stat-label">{{ 'portal.publisher.githubConnected' | transloco }}</span>
             <app-icon name="github" class="size-5 text-violet-500"></app-icon>
           </div>
           <p class="stat-value text-violet-500">{{ githubConnectedCount() }}</p>
@@ -80,8 +83,8 @@ import { ToastService } from '../../../core/services/toast.service';
       <!-- Publisher Tools Management Section -->
       <div class="space-y-4">
         <div class="flex items-center justify-between">
-          <h2 class="text-lg font-bold section-heading">Your Tools & Submissions</h2>
-          <span class="text-xs page-subtitle">{{ myTools().length }} items</span>
+          <h2 class="text-lg font-bold section-heading">{{ 'portal.publisher.yourToolsSubmissions' | transloco }}</h2>
+          <span class="text-xs page-subtitle">{{ 'portal.admin.items' | transloco : { v0: (myTools().length) } }}</span>
         </div>
 
         @if (loading()) {
@@ -91,19 +94,28 @@ import { ToastService } from '../../../core/services/toast.service';
             <table class="w-full text-left text-sm data-table">
               <thead>
                 <tr>
-                  <th class="px-6 py-4">Tool</th>
-                  <th class="px-6 py-4">Category</th>
-                  <th class="px-6 py-4">Status</th>
-                  <th class="px-6 py-4">GitHub Sync</th>
-                  <th class="px-6 py-4 text-right">Actions</th>
+                  <th class="px-6 py-4">{{ 'portal.admin.tool' | transloco }}</th>
+                  <th class="px-6 py-4">{{ 'portal.toolDetail.category' | transloco }}</th>
+                  <th class="px-6 py-4">{{ 'portal.admin.status' | transloco }}</th>
+                  <th class="px-6 py-4">{{ 'portal.publisher.githubSync' | transloco }}</th>
+                  <th class="px-6 py-4 text-right">{{ 'portal.admin.actions' | transloco }}</th>
                 </tr>
               </thead>
               <tbody>
                 @for (t of myTools(); track t.id || t.slug) {
-                  <tr>
+                  <tr
+                    (pointerenter)="hoveredToolId.set(t.id || t.slug)"
+                    (pointerleave)="hoveredToolId.set(null)"
+                    (focusin)="hoveredToolId.set(t.id || t.slug)"
+                    (focusout)="hoveredToolId.set(null)"
+                  >
                     <td class="px-6 py-4 font-medium flex items-center gap-3">
                       <div class="tool-icon-box">
-                        <app-icon name="terminal" class="size-5 text-cyan-500"></app-icon>
+                        @if (hasMappedIcon(t.slug)) {
+                          <app-tool-mapped-icon [toolId]="t.slug" [size]="20" [active]="hoveredToolId() === (t.id || t.slug)" class="text-cyan-500" />
+                        } @else {
+                          <app-icon name="terminal" class="size-5 text-cyan-500"></app-icon>
+                        }
                       </div>
                       <div>
                         <a [routerLink]="['/tools', t.slug || t.id]" class="tool-link font-bold hover:underline">
@@ -131,23 +143,23 @@ import { ToastService } from '../../../core/services/toast.service';
                       @if (t.githubRepo || t.githubUrl) {
                         <button (click)="triggerSync(t.id)" [disabled]="syncingId() === t.id" class="btn btn-sm btn-secondary flex items-center gap-1.5 cursor-pointer">
                           <app-icon name="refresh-cw" class="size-3.5" [class.animate-spin]="syncingId() === t.id"></app-icon>
-                          Sync Now
+                          {{ 'portal.publisher.syncNow' | transloco }}
                         </button>
                       } @else {
-                        <span class="text-xs tool-sub">Not Linked</span>
+                        <span class="text-xs tool-sub">{{ 'portal.publisher.notLinked' | transloco }}</span>
                       }
                     </td>
 
                     <td class="px-6 py-4 text-right">
                       <a [routerLink]="['/tools', t.slug || t.id]" class="text-xs font-bold text-cyan-500 hover:underline">
-                        View Details
+                        {{ 'portal.publisher.viewDetails' | transloco }}
                       </a>
                     </td>
                   </tr>
                 } @empty {
                   <tr>
                     <td colspan="5" class="px-6 py-8 text-center text-sm empty-msg">
-                      No tools submitted yet. Click <strong>Submit New Tool</strong> to publish your first solution!
+                      {{ 'portal.publisher.noToolsSubmittedYetClick' | transloco }} <strong>{{ 'portal.publisher.submitNewTool' | transloco }}</strong> {{ 'portal.publisher.toPublishYourFirstSolution' | transloco }}
                     </td>
                   </tr>
                 }
@@ -164,7 +176,7 @@ import { ToastService } from '../../../core/services/toast.service';
             <div class="flex items-center justify-between border-b border-soft pb-4">
               <div class="flex items-center gap-2">
                 <app-icon name="box" class="size-5 text-cyan-500" />
-                <h3 class="text-lg font-bold modal-title">Publish New Tool</h3>
+                <h3 class="text-lg font-bold modal-title">{{ 'portal.publisher.publishNewTool' | transloco }}</h3>
               </div>
               <button (click)="closeCreateModal()" class="text-slate-400 hover:text-slate-200">
                 <app-icon name="x" class="size-5"></app-icon>
@@ -173,53 +185,53 @@ import { ToastService } from '../../../core/services/toast.service';
 
             <form [formGroup]="toolForm" (ngSubmit)="onSaveTool()" class="space-y-4">
               <div>
-                <label class="block text-xs font-bold field-label mb-1">Tool Name *</label>
-                <input formControlName="name" type="text" placeholder="e.g. Acklet Code Inspector" class="input" />
+                <label class="block text-xs font-bold field-label mb-1">{{ 'portal.publishPreview.toolName' | transloco }}</label>
+                <input formControlName="name" type="text" [placeholder]="'portal.publisher.eGAckletCodeInspectorPlaceholder' | transloco" class="input" />
                 @if (toolForm.get('name')?.invalid && toolForm.get('name')?.touched) {
-                  <span class="text-xs text-rose-500 mt-1 block">Name is required (min 3 chars).</span>
+                  <span class="text-xs text-rose-500 mt-1 block">{{ 'portal.publisher.nameIsRequiredMin3Chars' | transloco }}</span>
                 }
               </div>
 
               <div>
-                <label class="block text-xs font-bold field-label mb-1">Tagline / Short Summary *</label>
-                <input formControlName="tagline" type="text" placeholder="One-line summary of what it solves" class="input" />
+                <label class="block text-xs font-bold field-label mb-1">{{ 'portal.publisher.taglineShortSummary' | transloco }}</label>
+                <input formControlName="tagline" type="text" [placeholder]="'portal.publisher.oneLineSummaryOfWhatIt' | transloco" class="input" />
               </div>
 
               <div>
-                <label class="block text-xs font-bold field-label mb-1">Category *</label>
+                <label class="block text-xs font-bold field-label mb-1">{{ 'portal.discussions.category' | transloco }}</label>
                 <select formControlName="categorySlug" class="input">
-                  <option value="" disabled>Select category</option>
-                  <option value="developer-tools">Developer Tools</option>
-                  <option value="formatters">Formatters & Converters</option>
-                  <option value="api-testing">API & Network</option>
-                  <option value="security">Security & Crypto</option>
+                  <option value="" disabled>{{ 'portal.publisher.selectCategory' | transloco }}</option>
+                  <option value="developer-tools">{{ 'portal.publisher.developerTools' | transloco }}</option>
+                  <option value="formatters">{{ 'portal.publisher.formattersConverters' | transloco }}</option>
+                  <option value="api-testing">{{ 'portal.publisher.apiNetwork' | transloco }}</option>
+                  <option value="security">{{ 'portal.publisher.securityCrypto' | transloco }}</option>
                 </select>
               </div>
 
               <div>
-                <label class="block text-xs font-bold field-label mb-1">Full Description *</label>
-                <textarea formControlName="description" rows="3" placeholder="Detailed explanation of features and usage" class="input"></textarea>
+                <label class="block text-xs font-bold field-label mb-1">{{ 'portal.publisher.fullDescription' | transloco }}</label>
+                <textarea formControlName="description" rows="3" [placeholder]="'portal.publisher.detailedExplanationOfFeaturesAndUsage' | transloco" class="input"></textarea>
               </div>
 
               <div class="grid grid-cols-2 gap-3">
                 <div>
-                  <label class="block text-xs font-bold field-label mb-1">GitHub URL</label>
+                  <label class="block text-xs font-bold field-label mb-1">{{ 'portal.publishPreview.githubUrl' | transloco }}</label>
                   <input formControlName="githubUrl" type="text" placeholder="https://github.com/org/repo" class="input" />
                 </div>
                 <div>
-                  <label class="block text-xs font-bold field-label mb-1">Website URL</label>
+                  <label class="block text-xs font-bold field-label mb-1">{{ 'portal.publishWizard.websiteUrl' | transloco }}</label>
                   <input formControlName="websiteUrl" type="text" placeholder="https://mytool.dev" class="input" />
                 </div>
               </div>
 
               <div class="flex items-center justify-end gap-3 pt-4 border-t border-soft">
-                <button type="button" (click)="closeCreateModal()" class="px-4 py-2 text-xs font-semibold field-label">Cancel</button>
+                <button type="button" (click)="closeCreateModal()" class="px-4 py-2 text-xs font-semibold field-label">{{ 'common.actions.cancel' | transloco }}</button>
                 <button type="submit" [disabled]="toolForm.invalid || submitting()" class="btn btn-primary px-5 py-2.5 text-xs font-bold rounded-xl cursor-pointer">
                   @if (submitting()) {
                     <app-icon name="loader" class="size-4 animate-spin"></app-icon>
-                    Publishing...
+                    {{ 'portal.publisher.publishing' | transloco }}
                   } @else {
-                    Submit & Publish Tool
+                    {{ 'portal.publisher.submitPublishTool' | transloco }}
                   }
                 </button>
               </div>
@@ -461,6 +473,11 @@ export class PublisherWorkspaceComponent implements OnInit {
   readonly syncingId = signal<string | null>(null);
   readonly showModal = signal<boolean>(false);
   readonly submitting = signal<boolean>(false);
+  readonly hoveredToolId = signal<string | null>(null);
+
+  hasMappedIcon(slug?: string): boolean {
+    return Boolean(slug && resolveToolIconEntry(slug));
+  }
 
   toolForm!: FormGroup;
 

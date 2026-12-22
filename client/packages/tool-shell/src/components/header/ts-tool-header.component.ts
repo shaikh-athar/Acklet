@@ -1,52 +1,68 @@
 // packages/tool-shell/src/components/header/ts-tool-header.component.ts
-import { Component, input, output, signal } from '@angular/core';
+import { Component, inject, input, output, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ToolRegistryItem } from '@acklet/tool-registry';
 import { TsIconComponent } from '../icon/ts-icon.component';
+import { TsToolTileComponent } from '../primitive/ts-tool-tile.component';
 import { TsTooltipDirective } from '../primitive/ts-tooltip.directive';
+import { ToolI18nService } from '../../services/tool-i18n.service';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'ts-tool-header',
   standalone: true,
-  imports: [CommonModule, TsIconComponent, TsTooltipDirective],
+  imports: [CommonModule, TsIconComponent, TsToolTileComponent, TsTooltipDirective, TranslocoPipe],
   template: `
     @if (tool(); as currentTool) {
-      <header class="ts-tool-header-root" role="region" [attr.aria-label]="currentTool.name + ' header'">
+      <header class="ts-tool-header-root" role="region" [attr.aria-label]="i18n.t('shell.toolHeader.regionAria', { name: i18n.resolveToolName(currentTool) })">
         <!-- Soft Accent-Tinted Ambient Strip -->
         <div class="ts-header-tint-strip" aria-hidden="true"></div>
 
         <div class="ts-header-inner">
           <!-- Left: 56px Icon Tile + Titles -->
           <div class="ts-header-left">
-            <div class="ts-header-icon-tile" aria-hidden="true">
-              <ts-icon [name]="currentTool.icon" [size]="28" class="ts-header-icon" />
+            <div
+              class="ts-header-icon-tile"
+              aria-hidden="true"
+              (pointerenter)="iconHovered.set(true)"
+              (pointerleave)="iconHovered.set(false)"
+            >
+              <ts-tool-tile
+                [toolId]="currentTool.slug"
+                [icon]="currentTool.icon"
+                [name]="i18n.resolveToolName(currentTool)"
+                [size]="28"
+                [flat]="true"
+                [active]="iconHovered()"
+                class="ts-header-icon"
+              />
             </div>
 
             <div class="ts-header-text">
               <div class="ts-header-title-row">
-                <h1 class="ts-header-title">{{ currentTool.name }}</h1>
+                <h1 class="ts-header-title">{{ i18n.resolveToolName(currentTool) }}</h1>
                 @if (currentTool.badge) {
-                  <span class="ts-header-badge">{{ currentTool.badge }}</span>
+                  <span class="ts-header-badge">{{ i18n.t('shell.badges.' + currentTool.badge) }}</span>
                 }
               </div>
               @if (currentTool.shortDescription) {
-                <p class="ts-header-description">{{ currentTool.shortDescription }}</p>
+                <p class="ts-header-description">{{ i18n.resolveToolText(currentTool.slug, 'shortDescription', currentTool.shortDescription) }}</p>
               }
             </div>
           </div>
 
           <!-- Right: Small Outline Actions (Copy Link, Favorite, About) -->
-          <div class="ts-header-actions" role="toolbar" aria-label="Tool actions">
+          <div class="ts-header-actions" role="toolbar" [attr.aria-label]="i18n.t('shell.toolHeader.actionsAria')">
             <!-- Share / Copy Link -->
             <button 
               type="button" 
               class="ts-header-action-btn"
               (click)="copyShareLink()"
-              [attr.aria-label]="copiedLink() ? 'Link copied to clipboard' : 'Copy link to tool'"
-              [tsTooltip]="copiedLink() ? 'Copied!' : 'Copy link'"
+              [attr.aria-label]="copiedLink() ? i18n.t('shell.toolHeader.linkCopiedAria') : i18n.t('shell.toolHeader.copyLinkAria')"
+              [tsTooltip]="copiedLink() ? i18n.t('shell.share.copiedConfirm') : i18n.t('shell.share.copyLink')"
             >
               <ts-icon [name]="copiedLink() ? 'check' : 'link'" [size]="16" />
-              <span class="ts-action-btn-text">{{ copiedLink() ? 'Copied' : 'Share' }}</span>
+              <span class="ts-action-btn-text">{{ copiedLink() ? i18n.t('shell.share.copiedShort') : i18n.t('shell.drawer.shareTitle') }}</span>
             </button>
 
             <!-- Favorite / Bookmark -->
@@ -55,11 +71,11 @@ import { TsTooltipDirective } from '../primitive/ts-tooltip.directive';
               class="ts-header-action-btn"
               [class.is-favorited]="isFavorited()"
               (click)="toggleFavorite()"
-              [attr.aria-label]="isFavorited() ? 'Remove from favorites' : 'Add to favorites'"
-              [tsTooltip]="isFavorited() ? 'Favorited' : 'Favorite'"
+              [attr.aria-label]="isFavorited() ? i18n.t('shell.drawer.savedToggleRemove') : i18n.t('shell.drawer.savedToggleAdd')"
+              [tsTooltip]="isFavorited() ? i18n.t('shell.drawer.saved') : i18n.t('shell.drawer.saveTool')"
             >
               <ts-icon [name]="isFavorited() ? 'star' : 'star'" [size]="16" class="ts-star-icon" />
-              <span class="ts-action-btn-text hide-sm">{{ isFavorited() ? 'Saved' : 'Save' }}</span>
+              <span class="ts-action-btn-text hide-sm">{{ isFavorited() ? i18n.t('shell.drawer.saved') : i18n.t('shell.drawer.saveTool') }}</span>
             </button>
 
             <!-- About / Info Drawer Trigger -->
@@ -67,11 +83,11 @@ import { TsTooltipDirective } from '../primitive/ts-tooltip.directive';
               type="button" 
               class="ts-header-action-btn"
               (click)="openAbout.emit()"
-              aria-label="About this tool"
-              tsTooltip="About this tool"
+              [attr.aria-label]="i18n.t('shell.toolHeader.aboutAria')"
+              [tsTooltip]="i18n.t('shell.toolHeader.aboutAria')"
             >
               <ts-icon name="info" [size]="16" />
-              <span class="ts-action-btn-text hide-sm">About</span>
+              <span class="ts-action-btn-text hide-sm">{{ i18n.t('shell.nav.about') }}</span>
             </button>
           </div>
         </div>
@@ -117,7 +133,7 @@ import { TsTooltipDirective } from '../primitive/ts-tooltip.directive';
       flex: 1;
     }
 
-    /* Icon Tile: 56px, radius 16, accent-soft background, accent-strong icon */
+    /* Icon Tile: 56px, radius 16, solid accent background, crisp ink icon */
     .ts-header-icon-tile {
       display: flex;
       align-items: center;
@@ -127,16 +143,17 @@ import { TsTooltipDirective } from '../primitive/ts-tooltip.directive';
       min-width: 56px;
       min-height: 56px;
       border-radius: var(--ts-radius-inner, 16px);
-      background: var(--accent-soft);
-      color: var(--accent-strong);
-      border: 1px solid var(--accent-border);
+      background: var(--accent);
+      color: var(--accent-ink, #FFFFFF);
+      border: 1px solid transparent;
       flex-shrink: 0;
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
-      transition: box-shadow 220ms ease;
+      box-shadow: none;
+      transition: background-color 180ms ease;
     }
 
     .ts-header-card:hover .ts-header-icon-tile {
-      box-shadow: 0 0 0 6px var(--accent-soft), 0 8px 24px -8px var(--accent-glow);
+      background: var(--accent-strong);
+      box-shadow: none;
     }
 
     .ts-header-text {
@@ -270,11 +287,13 @@ import { TsTooltipDirective } from '../primitive/ts-tooltip.directive';
   `]
 })
 export class TsToolHeaderComponent {
+  readonly i18n = inject(ToolI18nService);
   readonly tool = input<ToolRegistryItem | null>(null);
   readonly openAbout = output<void>();
 
   readonly copiedLink = signal<boolean>(false);
   readonly isFavorited = signal<boolean>(false);
+  readonly iconHovered = signal<boolean>(false);
 
   copyShareLink(): void {
     if (typeof window === 'undefined' || typeof navigator === 'undefined') return;

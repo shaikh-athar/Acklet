@@ -2,6 +2,7 @@
 import {
   Component,
   ChangeDetectionStrategy,
+  inject,
   input,
   output,
   signal,
@@ -10,7 +11,9 @@ import {
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TsIconComponent } from '../icon/ts-icon.component';
+import { ToolI18nService } from '../../services/tool-i18n.service';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 export interface FileCardData {
   id: string;
   name: string;
@@ -30,7 +33,7 @@ export interface FileCardData {
 @Component({
   selector: 'app-file-card',
   standalone: true,
-  imports: [CommonModule, TsIconComponent],
+  imports: [CommonModule, TsIconComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <article
@@ -42,7 +45,7 @@ export interface FileCardData {
       <div
         class="card-thumb-frame"
         (click)="previewRequested.emit(item().id)"
-        [title]="'Preview ' + item().name"
+        [title]="i18n.t('shell.fileCard.previewTitle', { name: item().name })"
       >
         @if (item().previewUrl) {
           <img
@@ -71,8 +74,8 @@ export interface FileCardData {
           class="card-remove-btn"
           (click)="$event.stopPropagation(); removeRequested.emit(item().id)"
           [disabled]="item().status === 'processing'"
-          title="Remove file"
-          aria-label="Remove file"
+          [title]="i18n.t('shell.fileCard.removeFile')"
+          [attr.aria-label]="i18n.t('shell.fileCard.removeFile')"
         >
           <ts-icon name="x" [size]="13" />
         </button>
@@ -101,13 +104,13 @@ export interface FileCardData {
               (keydown.enter)="commitRename()"
               (keydown.escape)="cancelRename()"
               (click)="$event.stopPropagation()"
-              aria-label="Rename file"
+              [attr.aria-label]="i18n.t('shell.fileCard.renameFile')"
             />
           } @else {
             <span
               class="card-file-name"
               (click)="startRename()"
-              title="Click to rename file"
+              [title]="i18n.t('shell.fileCard.clickToRename')"
             >
               {{ item().name }}
             </span>
@@ -115,8 +118,8 @@ export interface FileCardData {
               type="button"
               class="card-rename-icon-btn"
               (click)="startRename()"
-              title="Rename file"
-              aria-label="Rename file"
+              [title]="i18n.t('shell.fileCard.renameFile')"
+              [attr.aria-label]="i18n.t('shell.fileCard.renameFile')"
             >
               <ts-icon name="edit-2" [size]="11" />
             </button>
@@ -126,15 +129,15 @@ export interface FileCardData {
         <!-- Metadata Row (Raw Bytes in font-mono) -->
         <div class="card-metadata-row">
           @if (item().status === 'error') {
-            <span class="card-error-text">{{ item().errorMessage || 'Failed' }}</span>
+            <span class="card-error-text">{{ item().errorMessage || i18n.t('shell.fileCard.failed') }}</span>
           } @else if (item().status === 'completed' && item().formattedOutputSize) {
             <span class="meta-size font-mono">{{ item().formattedOriginalSize }}</span>
-            <span class="meta-arrow">&rarr;</span>
+            <span class="meta-arrow">{{ 'shell.fileCard.rarr' | transloco }}</span>
             <span class="meta-new-size font-mono">{{ item().formattedOutputSize }}</span>
           } @else {
             <span class="meta-size font-mono">{{ item().formattedOriginalSize || '' }}</span>
             @if (item().dimensions) {
-              <span class="meta-sep">&bull;</span>
+              <span class="meta-sep">{{ 'shell.fileCard.bull' | transloco }}</span>
               <span class="meta-dim font-mono">{{ item().dimensions }}</span>
             }
           }
@@ -149,7 +152,7 @@ export interface FileCardData {
               (click)="retryRequested.emit(item().id)"
             >
               <ts-icon name="rotate-ccw" [size]="12" />
-              <span>Retry</span>
+              <span>{{ i18n.t('shell.fileCard.retry') }}</span>
             </button>
           } @else if (item().status === 'completed') {
             <button
@@ -158,7 +161,7 @@ export interface FileCardData {
               (click)="saveRequested.emit(item().id)"
             >
               <ts-icon name="download" [size]="12" />
-              <span>Save</span>
+              <span>{{ i18n.t('shell.fileCard.save') }}</span>
             </button>
             <button
               type="button"
@@ -166,7 +169,7 @@ export interface FileCardData {
               (click)="customActionRequested.emit(item().id)"
             >
               <ts-icon name="sliders" [size]="12" />
-              <span>Options</span>
+              <span>{{ i18n.t('shell.fileCard.options') }}</span>
             </button>
           } @else {
             <button
@@ -175,7 +178,7 @@ export interface FileCardData {
               (click)="customActionRequested.emit(item().id)"
             >
               <ts-icon name="sliders" [size]="12" />
-              <span>Options</span>
+              <span>{{ i18n.t('shell.fileCard.options') }}</span>
             </button>
           }
         </div>
@@ -475,6 +478,7 @@ export interface FileCardData {
   `]
 })
 export class FileCardComponent {
+  readonly i18n = inject(ToolI18nService);
   readonly item = input.required<FileCardData>();
 
   readonly removeRequested = output<string>();

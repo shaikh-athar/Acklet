@@ -1,6 +1,15 @@
 // apps/tool-image-compressor/src/services/compressor-state.service.ts
 import { Injectable, signal, computed, inject, OnDestroy } from '@angular/core';
 import {
+  getCompressorI18n,
+  tc,
+  tcNum,
+  tcPlural,
+  formatLocalizedBytes,
+  resolveDeveloperPresetLabel,
+  resolveSystemProfileName,
+} from './compressor-i18n.util';
+import {
   ImageItem,
   CompressionSettings,
   IndividualCompressionOverrides,
@@ -254,6 +263,14 @@ export class CompressorStateService implements OnDestroy {
     }
   }
 
+  private get i18n() {
+    return getCompressorI18n();
+  }
+
+  private t(key: string, params?: Record<string, string | number>): string {
+    return tc(this.i18n, key, params);
+  }
+
   // Core Reactive Signals
   readonly images = signal<ImageItem[]>([]);
   readonly selectedIds = signal<Set<string>>(new Set());
@@ -453,11 +470,11 @@ export class CompressorStateService implements OnDestroy {
     const remainingSlots = MAX_SESSION_FILES - currentImages.length;
 
     if (remainingSlots <= 0) {
-      this.showToast('warning', `Maximum ${MAX_SESSION_FILES} images reached. Remove some to add more.`);
+      this.showToast('warning', this.t('image-compressor.toast.maxFilesReached', { max: MAX_SESSION_FILES }));
       return {
         accepted: [],
         rejectedCount: fileArray.length,
-        errors: [`Maximum ${MAX_SESSION_FILES} images limit reached.`]
+        errors: [this.t('image-compressor.validation.maxFilesLimitError', { max: MAX_SESSION_FILES })]
       };
     }
 
@@ -469,7 +486,7 @@ export class CompressorStateService implements OnDestroy {
     if (fileArray.length > remainingSlots) {
       const omitted = fileArray.length - remainingSlots;
       rejectedCount += omitted;
-      errors.push(`Omitted ${omitted} file(s) because the 50-image session limit was reached.`);
+      errors.push(this.t('image-compressor.validation.omittedMaxFiles', { count: omitted, max: MAX_SESSION_FILES }));
     }
 
     const currentSettings = this.globalSettings();
@@ -477,7 +494,7 @@ export class CompressorStateService implements OnDestroy {
     for (const file of filesToProcess) {
       if (this.validator.isDuplicate(file, [...currentImages, ...accepted])) {
         rejectedCount++;
-        errors.push(`"${file.name}" was skipped because it is already in the batch.`);
+        errors.push(this.t('image-compressor.validation.duplicateSkipped', { name: file.name }));
         continue;
       }
 
@@ -541,7 +558,7 @@ export class CompressorStateService implements OnDestroy {
         accepted.push(item);
       } catch (err: any) {
         rejectedCount++;
-        errors.push(err.message || `Failed to process "${file.name}".`);
+        errors.push(err.message || this.t('image-compressor.validation.failedToProcess', { name: file.name }));
       }
     }
 
@@ -592,20 +609,20 @@ export class CompressorStateService implements OnDestroy {
         this.showToast(
           'success',
           accepted.length === 1
-            ? `Added "${accepted[0].originalName}"`
-            : `Added ${accepted.length} images`
+            ? this.t('image-compressor.toast.addedSingle', { name: accepted[0].originalName })
+            : this.t('image-compressor.toast.addedMultiple', { count: accepted.length })
         );
       } else {
         this.showToast(
           'info',
-          `Added ${accepted.length} image(s). ${rejectedCount} rejected.`,
+          `${this.t('image-compressor.toast.addedMultiple', { count: accepted.length })} (${rejectedCount})`,
           4000
         );
       }
     } else if (rejectedCount > 0) {
       this.showToast(
         'error',
-        errors[0] || `Failed to add ${rejectedCount} file(s).`,
+        errors[0] || this.t('image-compressor.toast.failedAddCount', { count: rejectedCount }),
         4500
       );
     }
@@ -682,7 +699,7 @@ export class CompressorStateService implements OnDestroy {
     }
 
     if (item) {
-      this.showToast('info', `Removed "${item.originalName}"`, 2000);
+      this.showToast('info', this.t('image-compressor.toast.removedItem', { name: item.originalName }), 2000);
     }
 
     const remaining = this.images();
@@ -734,7 +751,7 @@ export class CompressorStateService implements OnDestroy {
     this.previewModalIndex.set(null);
     this.activeSettingsDrawerItemId.set(null);
     if (count > 0) {
-      this.showToast('info', `Removed all ${count} images`, 2000);
+      this.showToast('info', this.t('image-compressor.toast.removedAll', { count }), 2000);
     }
   }
 
@@ -746,8 +763,8 @@ export class CompressorStateService implements OnDestroy {
     if (count === 0) return;
     this.confirmModalData.set({
       action: 'clear-all',
-      title: `Remove ${count} ${count === 1 ? 'image' : 'images'}?`,
-      message: "This can't be undone.",
+      title: tcPlural(this.i18n, count, 'image-compressor.confirmModal.removeTitle', { count: tcNum(this.i18n, count) }),
+      message: this.t('image-compressor.confirmModal.removeMessage'),
       isDanger: true
     });
   }
@@ -763,8 +780,8 @@ export class CompressorStateService implements OnDestroy {
     }
     this.confirmModalData.set({
       action: 'new-session',
-      title: 'Start New Session?',
-      message: 'This will reset all compression settings, clear your current images, and return you to the upload screen.',
+      title: this.t('image-compressor.confirmModal.newSessionTitle'),
+      message: this.t('image-compressor.confirmModal.newSessionMessage'),
       isDanger: false
     });
   }
@@ -802,7 +819,7 @@ export class CompressorStateService implements OnDestroy {
     this.previewModalIndex.set(null);
     this.activeSettingsDrawerItemId.set(null);
     this.globalSettings.set({ ...DEFAULT_COMPRESSION_SETTINGS });
-    this.showToast('info', 'Started a fresh compression session.', 2000);
+    this.showToast('info', this.t('image-compressor.toast.freshSession'), 2000);
   }
 
   // --- Feedback Modal Methods ---
@@ -818,7 +835,7 @@ export class CompressorStateService implements OnDestroy {
   submitFeedback(submission: { rating: 'positive' | 'negative'; category: string; comment: string }): void {
     this.telemetry.trackFeedbackSubmitted(submission.rating, submission.category, submission.comment.length);
     this.feedbackModalOpen.set(false);
-    this.showToast('success', 'Thank you for your feedback! Your input helps improve Image Compressor.', 3000);
+    this.showToast('success', this.t('image-compressor.toast.feedbackThanks'), 3000);
   }
 
   /**
@@ -889,7 +906,7 @@ export class CompressorStateService implements OnDestroy {
       }
     }
 
-    this.showToast('info', `Removed ${count} selected image(s)`, 2000);
+    this.showToast('info', this.t('image-compressor.toast.removedSelected', { count }), 2000);
 
     const remaining = this.images();
     if (!this.globalSettings().targetFileSize?.userDefined) {
@@ -1057,7 +1074,7 @@ export class CompressorStateService implements OnDestroy {
       } : img)
     );
 
-    this.showToast('success', `Applied recommendation: ${rec.suggestedFormat.toUpperCase()} at Q${rec.suggestedQuality}%`);
+    this.showToast('success', this.t('image-compressor.toast.appliedRec', { format: rec.suggestedFormat.toUpperCase(), quality: rec.suggestedQuality }));
   }
 
   /**
@@ -1075,9 +1092,9 @@ export class CompressorStateService implements OnDestroy {
     }
 
     if (appliedCount > 0) {
-      this.showToast('success', `Applied smart recommendations to ${appliedCount} image(s)`);
+      this.showToast('success', this.t('image-compressor.toast.appliedRecs', { count: appliedCount }));
     } else {
-      this.showToast('info', 'No uncustomized images have pending recommendations');
+      this.showToast('info', this.t('image-compressor.toast.noPendingRecs'));
     }
   }
 
@@ -1098,7 +1115,7 @@ export class CompressorStateService implements OnDestroy {
       })
     );
 
-    this.showToast('info', 'Restored global settings for image', 1500);
+    this.showToast('info', this.t('image-compressor.toast.restoredGlobalItem'), 1500);
   }
 
   /**
@@ -1127,13 +1144,13 @@ export class CompressorStateService implements OnDestroy {
       targetAchieved: false,
       targetUnreachable: false,
       reductionResult: savedBytes > 0 ? 'reduced' : 'not reduced',
-      reductionReason: 'Applied closest achievable result'
+      reductionReason: this.t('image-compressor.toast.appliedClosest', { size: this.formatBytes(closestSize) })
     };
 
     this.updateItemState(id, {
       result: updatedResult
     });
-    this.showToast('success', `Applied closest result (${this.formatBytes(closestSize)})`, 2500);
+    this.showToast('success', this.t('image-compressor.toast.appliedClosest', { size: this.formatBytes(closestSize) }), 2500);
   }
 
   /**
@@ -1156,7 +1173,7 @@ export class CompressorStateService implements OnDestroy {
       })
     );
 
-    this.showToast('success', `Applied global settings to ${selected.size} image(s)`, 2000);
+    this.showToast('success', this.t('image-compressor.toast.appliedGlobalSelected', { count: selected.size }), 2000);
   }
 
   // --- Non-destructive Transform Operations (Rotate, Flip, Crop) ---
@@ -1175,11 +1192,15 @@ export class CompressorStateService implements OnDestroy {
     await this.refreshTransformedPreview(id);
     this.telemetry.trackTransformApplied(op.type, op.type === 'crop' ? op.aspectPreset : undefined);
 
-    let desc = 'Transform applied';
-    if (op.type === 'rotate') desc = `Rotated ${op.angle > 0 ? (op.angle === 180 ? '180°' : '90° right') : '90° left'}`;
-    else if (op.type === 'flip') desc = `Flipped ${op.direction}`;
-    else if (op.type === 'crop') desc = `Cropped image (${op.aspectPreset || 'custom'})`;
-    this.showToast('info', desc, 1500);
+    let desc = '';
+    if (op.type === 'rotate') desc = this.t('image-compressor.toast.rotatedImage', { angle: op.angle });
+    else if (op.type === 'flip') {
+      desc = op.direction === 'vertical'
+        ? this.t('image-compressor.toast.flippedVertical')
+        : this.t('image-compressor.toast.flippedHorizontal');
+    }
+    else if (op.type === 'crop') desc = this.t('image-compressor.toast.croppedImage', { preset: op.aspectPreset || this.t('common.status.custom') });
+    if (desc) this.showToast('info', desc, 1500);
   }
 
   /**
@@ -1192,7 +1213,7 @@ export class CompressorStateService implements OnDestroy {
     const nextOps = item.transforms.slice(0, -1);
     this.updateItemState(id, { transforms: nextOps });
     await this.refreshTransformedPreview(id);
-    this.showToast('info', 'Undid last transform', 1500);
+    this.showToast('info', this.t('image-compressor.toast.undidTransform'), 1500);
   }
 
   /**
@@ -1211,7 +1232,7 @@ export class CompressorStateService implements OnDestroy {
       width: item.originalUploadedWidth || item.width,
       height: item.originalUploadedHeight || item.height
     });
-    this.showToast('info', 'Reset all transforms', 1500);
+    this.showToast('info', this.t('image-compressor.toast.resetTransforms'), 1500);
   }
 
   /**
@@ -1275,7 +1296,7 @@ export class CompressorStateService implements OnDestroy {
       this.itemCompletionResolvers.set(id, resolve);
       if (!this.pendingQueue.includes(id)) {
         this.pendingQueue.push(id);
-        this.updateItemState(id, { status: 'pending', progress: 0, progressStage: 'In queue...', error: undefined });
+        this.updateItemState(id, { status: 'pending', progress: 0, progressStage: this.t('image-compressor.validation.stageInQueue'), error: undefined });
         this.drainQueue();
       }
     });
@@ -1324,14 +1345,14 @@ export class CompressorStateService implements OnDestroy {
         this.updateItemState(item.id, {
           status: 'pending',
           progress: 0,
-          progressStage: 'In queue...',
+          progressStage: this.t('image-compressor.validation.stageInQueue'),
           error: undefined
         });
       }
     }
 
     if (allItems.length > 1) {
-      this.showToast('info', `Compressing ${allItems.length} images...`, 3000);
+      this.showToast('info', this.t('image-compressor.toast.compressingCount', { count: allItems.length }), 3000);
     }
     this.drainQueue();
     return promise;
@@ -1357,7 +1378,7 @@ export class CompressorStateService implements OnDestroy {
         this.updateItemState(item.id, {
           status: 'pending',
           progress: 0,
-          progressStage: 'In queue...'
+          progressStage: this.t('image-compressor.validation.stageInQueue')
         });
       }
     }
@@ -1380,11 +1401,11 @@ export class CompressorStateService implements OnDestroy {
     this.updateItemState(id, {
       status: 'cancelled',
       progress: 0,
-      progressStage: 'Cancelled',
+      progressStage: this.t('image-compressor.validation.stageCancelled'),
       abortController: undefined
     });
 
-    this.showToast('info', `Cancelled compression for "${item?.originalName || 'image'}"`, 1500);
+    this.showToast('info', this.t('image-compressor.toast.cancelledForItem', { name: item?.originalName || '' }), 1500);
   }
 
   /**
@@ -1407,7 +1428,7 @@ export class CompressorStateService implements OnDestroy {
         this.updateItemState(item.id, {
           status: 'cancelled',
           progress: 0,
-          progressStage: 'Cancelled',
+          progressStage: this.t('image-compressor.validation.stageCancelled'),
           abortController: undefined
         });
       }
@@ -1553,7 +1574,7 @@ export class CompressorStateService implements OnDestroy {
       capabilities: this.resolveCapabilities(origFormat)
     });
 
-    this.showToast('info', `Restored original "${origFile.name}"`, 2000);
+    this.showToast('info', this.t('image-compressor.toast.restoredOriginalFile', { name: origFile.name }), 2000);
   }
 
   /**
@@ -1591,7 +1612,7 @@ export class CompressorStateService implements OnDestroy {
     this.updateItemState(id, {
       status: 'completed',
       progress: 100,
-      progressStage: 'Completed',
+      progressStage: this.t('common.status.done'),
       result,
       error: undefined
     });
@@ -1614,7 +1635,7 @@ export class CompressorStateService implements OnDestroy {
       }
     });
     this.compressItem(id);
-    this.showToast('info', 'Re-compressing with adaptive resizing allowed...');
+    this.showToast('info', this.t('image-compressor.toast.recompressingAdaptive'));
   }
 
   /**
@@ -1627,7 +1648,7 @@ export class CompressorStateService implements OnDestroy {
       ...item.result,
       targetUnreachable: false
     });
-    this.showToast('info', 'Kept best full-resolution quality.');
+    this.showToast('info', this.t('image-compressor.toast.keptBestFullRes'));
   }
 
   /**
@@ -1636,15 +1657,15 @@ export class CompressorStateService implements OnDestroy {
   downloadItemResult(id: string): void {
     const item = this.images().find(img => img.id === id);
     if (!item || !item.result || !item.result.outputBlob || item.result.outputBlob.size === 0) {
-      this.telemetry.recordDiagnosticError('DOWNLOAD_EMPTY_BLOB', 'No valid compressed file available to download.', { itemId: id });
-      this.showToast('error', 'No valid compressed output file available to download.');
+      this.telemetry.recordDiagnosticError('DOWNLOAD_EMPTY_BLOB', this.t('image-compressor.toast.noValidCompressedDownload'), { itemId: id });
+      this.showToast('error', this.t('image-compressor.toast.noValidOutputDownload'));
       return;
     }
 
     downloadBlob(item.result.outputBlob, item.result.outputFilename);
     this.telemetry.trackDownloadCompleted('single', item.result.outputFormat);
     const savedPct = item.result.savedPercentage || 0;
-    this.showToast('success', `Done. Saved 1 image, ${savedPct}% smaller.`, 2500);
+    this.showToast('success', this.t('image-compressor.toast.doneSavedSingle', { percent: savedPct }), 2500);
   }
 
   /**
@@ -1698,7 +1719,15 @@ export class CompressorStateService implements OnDestroy {
       metadataPolicy: presetConfig.metadataPolicy
     });
 
-    this.showToast('success', `Applied preset: ${presetConfig.label} (${presetConfig.badge})`);
+    const localizedLabel = resolveDeveloperPresetLabel(null, key, presetConfig.label);
+    const localizedBadge = presetConfig.badge === 'Balanced • ~50% Savings'
+      ? this.t('image-compressor.presets.reduce-50-badge')
+      : presetConfig.badge === 'Compact • ~70% Savings'
+        ? this.t('image-compressor.presets.reduce-70-badge')
+        : presetConfig.badge === 'PNG • Lossless'
+          ? this.t('image-compressor.presets.png-lossless-badge')
+          : presetConfig.badge;
+    this.showToast('success', this.t('image-compressor.toast.appliedPreset', { label: localizedLabel, badge: localizedBadge }));
   }
 
   /**
@@ -1724,7 +1753,8 @@ export class CompressorStateService implements OnDestroy {
       });
     });
 
-    this.showToast('success', `Applied ${presetConfig.label} to ${selected.size} image(s)`);
+    const localizedLabel = resolveDeveloperPresetLabel(null, key, presetConfig.label);
+    this.showToast('success', this.t('image-compressor.toast.appliedPresetSelected', { label: localizedLabel, count: selected.size }));
   }
 
   /**
@@ -1733,7 +1763,7 @@ export class CompressorStateService implements OnDestroy {
   retryFailed(): void {
     const failed = this.images().filter(img => img.status === 'failed');
     if (failed.length === 0) {
-      this.showToast('info', 'No failed tasks to retry.');
+      this.showToast('info', this.t('image-compressor.toast.noFailedRetry'));
       return;
     }
 
@@ -1743,12 +1773,12 @@ export class CompressorStateService implements OnDestroy {
         this.updateItemState(item.id, {
           status: 'pending',
           progress: 0,
-          progressStage: 'In queue...',
+          progressStage: this.t('image-compressor.validation.stageInQueue'),
           error: undefined
         });
       }
     }
-    this.showToast('info', `Retrying ${failed.length} failed task(s)...`, 2000);
+    this.showToast('info', this.t('image-compressor.toast.retryingFailed', { count: failed.length }), 2000);
     this.drainQueue();
   }
 
@@ -1764,7 +1794,7 @@ export class CompressorStateService implements OnDestroy {
       this.updateItemState(id, {
         status: 'pending',
         progress: 0,
-        progressStage: 'In queue...',
+        progressStage: this.t('image-compressor.validation.stageInQueue'),
         error: undefined
       });
       this.drainQueue();
@@ -1777,7 +1807,7 @@ export class CompressorStateService implements OnDestroy {
   clearCompleted(): void {
     const completed = this.images().filter(img => img.status === 'completed');
     if (completed.length === 0) {
-      this.showToast('info', 'No completed images to clear.');
+      this.showToast('info', this.t('image-compressor.toast.noCompletedClear'));
       return;
     }
 
@@ -1792,7 +1822,7 @@ export class CompressorStateService implements OnDestroy {
       return next;
     });
 
-    this.showToast('info', `Cleared ${completed.length} completed image(s)`, 2000);
+    this.showToast('info', this.t('image-compressor.toast.clearedCompleted', { count: completed.length }), 2000);
   }
 
   /**
@@ -1802,13 +1832,13 @@ export class CompressorStateService implements OnDestroy {
     const item = this.images().find(img => img.id === imageId);
     const variant = item?.result?.variants?.find(v => v.variantId === variantId);
     if (!variant || !variant.outputBlob) {
-      this.showToast('error', 'Variant output not found.');
+      this.showToast('error', this.t('image-compressor.toast.variantNotFound'));
       return;
     }
 
     downloadBlob(variant.outputBlob, variant.outputFilename);
     this.telemetry.trackDownloadCompleted('variant', variant.format);
-    this.showToast('success', `Downloading "${variant.outputFilename}"...`, 2000);
+    this.showToast('success', this.t('image-compressor.toast.downloadingVariant', { filename: variant.outputFilename }), 2000);
   }
 
   // --- Modal Triggers ---
@@ -1839,13 +1869,13 @@ export class CompressorStateService implements OnDestroy {
   exportReportCsv(): void {
     const report = this.getOptimizationReport();
     this.reportService.exportToCsv(report);
-    this.showToast('success', 'Exported optimization report to CSV', 2000);
+    this.showToast('success', this.t('image-compressor.toast.exportedCsv'), 2000);
   }
 
   exportReportJson(): void {
     const report = this.getOptimizationReport();
     this.reportService.exportToJson(report);
-    this.showToast('success', 'Exported optimization report to JSON', 2000);
+    this.showToast('success', this.t('image-compressor.toast.exportedJson'), 2000);
   }
 
   /**
@@ -1894,12 +1924,12 @@ export class CompressorStateService implements OnDestroy {
     );
 
     if (completed.length === 0) {
-      this.showToast('warning', 'No compressed images to download yet.');
+      this.showToast('warning', this.t('image-compressor.toast.noCompressedDownloadYet'));
       return;
     }
 
     this.isPackagingZip.set(true);
-    this.showToast('info', `Building ZIP archive of ${completed.length} images...`, 2500);
+    this.showToast('info', this.t('image-compressor.toast.buildingZip', { count: completed.length }), 2500);
 
     const zipItems: { filename: string; blob: Blob; folder?: string }[] = [];
     for (const img of completed) {
@@ -1927,10 +1957,10 @@ export class CompressorStateService implements OnDestroy {
       this.telemetry.trackDownloadCompleted('zip');
       await downloadZip(zipItems, 'acklet-compressed-images.zip');
       const savedPct = this.totalSavedPercentage();
-      this.showToast('success', `Done. Saved ${completed.length} images, ${savedPct}% smaller.`, 3500);
+      this.showToast('success', this.t('image-compressor.toast.doneSavedMultiple', { count: completed.length, percent: savedPct }), 3500);
     } catch (err: any) {
-      this.telemetry.trackZipFailure(err.message || 'Failed to create ZIP download.');
-      this.showToast('error', err.message || 'Failed to create ZIP download.');
+      this.telemetry.trackZipFailure(err.message || this.t('image-compressor.toast.zipFailed'));
+      this.showToast('error', err.message || this.t('image-compressor.toast.zipFailed'));
     } finally {
       this.isPackagingZip.set(false);
     }
@@ -1969,10 +1999,11 @@ export class CompressorStateService implements OnDestroy {
           const completed = this.completedImages();
           if (completed.length > 0) {
             const savedPct = Math.floor(this.totalSavedPercentage());
+            const pctPart = savedPct >= 1 ? `, ${savedPct}%` : '';
             if (completed.length === 1) {
-              this.showToast('success', `Done. Saved 1 image${savedPct >= 1 ? `, ${savedPct}% smaller` : ''}.`, 2500);
+              this.showToast('success', this.t('image-compressor.toast.doneSavedSingleOpt', { pctPart }), 2500);
             } else {
-              this.showToast('success', `Done. Compressed ${completed.length} images${savedPct >= 1 ? `, ${savedPct}% smaller` : ''}.`, 3000);
+              this.showToast('success', this.t('image-compressor.toast.doneCompressedMultipleOpt', { count: completed.length, pctPart }), 3000);
             }
           }
         }
@@ -2031,7 +2062,7 @@ export class CompressorStateService implements OnDestroy {
     this.updateItemState(item.id, {
       status: 'decoding',
       progress: 10,
-      progressStage: 'Reading image...',
+      progressStage: this.t('image-compressor.validation.stageReading'),
       abortController,
       error: undefined
     });
@@ -2053,12 +2084,12 @@ export class CompressorStateService implements OnDestroy {
         this.updateItemState(item.id, {
           status: 'failed',
           progress: 0,
-          progressStage: 'Failed',
+          progressStage: this.t('image-compressor.validation.stageFailed'),
           result,
           abortController: undefined,
-          error: result.error || 'Compression failed. Please try again.'
+          error: result.error || this.t('image-compressor.toast.compressionFailedRetry')
         });
-        this.showToast('error', 'Compression failed. Please try again.', 4000);
+        this.showToast('error', this.t('image-compressor.toast.compressionFailedRetry'), 4000);
         return;
       }
 
@@ -2093,7 +2124,7 @@ export class CompressorStateService implements OnDestroy {
       this.updateItemState(item.id, {
         status: 'completed',
         progress: 100,
-        progressStage: 'Completed',
+        progressStage: this.t('common.status.done'),
         result,
         currentWorkingSource: nextWorkingSource,
         abortController: undefined,
@@ -2104,23 +2135,23 @@ export class CompressorStateService implements OnDestroy {
         this.updateItemState(item.id, {
           status: 'cancelled',
           progress: 0,
-          progressStage: 'Cancelled',
+          progressStage: this.t('image-compressor.validation.stageCancelled'),
           abortController: undefined
         });
       } else {
         const isMemErr = err.name === 'QuotaExceededError' || err.message?.includes('memory') || err.message?.includes('allocation');
         const code = isMemErr ? 'OUT_OF_MEMORY' : 'ENCODING_ERROR';
-        const diag = this.telemetry.recordDiagnosticError(code, err.message || 'Compression failed', { itemId: item.id });
+        const diag = this.telemetry.recordDiagnosticError(code, err.message || this.t('common.status.failed'), { itemId: item.id });
         const errorMsg = diag.actionableAdvice;
 
         this.updateItemState(item.id, {
           status: 'failed',
           progress: 0,
-          progressStage: 'Failed',
+          progressStage: this.t('image-compressor.validation.stageFailed'),
           error: errorMsg,
           abortController: undefined
         });
-        this.showToast('error', 'Compression failed. Please try again.', 4000);
+        this.showToast('error', this.t('image-compressor.toast.compressionFailedRetry'), 4000);
       }
     }
   }
@@ -2178,11 +2209,7 @@ export class CompressorStateService implements OnDestroy {
   }
 
   formatBytes(bytes: number): string {
-    if (!bytes || bytes <= 0) return '0 B';
-    const k = 1024;
-    const sizes = ['B', 'KB', 'MB', 'GB'];
-    const i = Math.floor(Math.log(bytes) / Math.log(k));
-    return `${(bytes / Math.pow(k, i)).toFixed(i === 0 ? 0 : 1)} ${sizes[i]}`;
+    return formatLocalizedBytes(bytes, this.i18n);
   }
 
   // --- Toast Notification System ---
@@ -2233,7 +2260,7 @@ export class CompressorStateService implements OnDestroy {
         appliedCount++;
       }
     }
-    this.showToast('info', `Applied adaptive recommendations to ${appliedCount} images.`);
+    this.showToast('info', this.t('image-compressor.toast.appliedAdaptiveBatch', { count: appliedCount }));
   }
 
   applyAdaptiveRecommendationToCategory(category: string): void {
@@ -2250,7 +2277,7 @@ export class CompressorStateService implements OnDestroy {
         appliedCount++;
       }
     }
-    this.showToast('info', `Applied adaptive tuning to ${appliedCount} ${category} images.`);
+    this.showToast('info', this.t('image-compressor.toast.appliedAdaptiveCategory', { count: appliedCount, category }));
   }
 
   // --- Phase 7: Profile Management Modal & Application ---
@@ -2275,7 +2302,8 @@ export class CompressorStateService implements OnDestroy {
         effectiveSettings: { ...profile.settings }
       }))
     );
-    this.showToast('info', `Applied "${profile.name}" profile to all images.`);
+    const profileName = resolveSystemProfileName(null, profile);
+    this.showToast('info', this.t('image-compressor.toast.appliedProfileAll', { name: profileName }));
   }
 
   applyProfileToSelected(profileId: string): void {
@@ -2298,7 +2326,8 @@ export class CompressorStateService implements OnDestroy {
         advancedOptimization: s.advancedOptimization ? { ...s.advancedOptimization } : undefined
       });
     });
-    this.showToast('info', `Applied "${profile.name}" profile to ${selected.size} selected images.`);
+    const profileName = resolveSystemProfileName(null, profile);
+    this.showToast('info', this.t('image-compressor.toast.appliedProfileSelected', { name: profileName, count: selected.size }));
   }
 
   getOperationalMetrics() {

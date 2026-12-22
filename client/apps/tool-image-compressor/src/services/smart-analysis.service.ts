@@ -1,5 +1,6 @@
 // apps/tool-image-compressor/src/services/smart-analysis.service.ts
 import { Injectable, inject } from '@angular/core';
+import { getCompressorI18n, tc } from './compressor-i18n.util';
 import {
   ImageCharacteristics,
   SmartRecommendation,
@@ -20,6 +21,10 @@ const ANALYSIS_SAMPLE_SIZE = 64;
 export class SmartAnalysisService {
   private readonly decoder: ImageDecoderService;
   private readonly capabilityService: ImageCapabilityService;
+
+  private get i18n() {
+    return getCompressorI18n();
+  }
 
   constructor() {
     try {
@@ -197,8 +202,8 @@ export class SmartAnalysisService {
         suggestedFormat = 'original';
         suggestedQuality = 85;
         estimatedSavings = 5;
-        reason = `Already heavily optimized (${characteristics.bitsPerPixel} bits/pixel). Recompression offers minimal savings and may increase file size.`;
-        tradeOff = 'Recommend keeping original file unless format conversion is required.';
+        reason = tc(this.i18n, 'image-compressor.analysis.alreadyOptimizedReason', { bpp: characteristics.bitsPerPixel ?? 0 });
+        tradeOff = tc(this.i18n, 'image-compressor.analysis.keepOriginalTradeOff');
         break;
 
       case 'screenshot':
@@ -222,7 +227,7 @@ export class SmartAnalysisService {
           suggestedFormat = supportsWebp ? 'webp' : 'jpeg';
           suggestedQuality = 80;
           estimatedSavings = 75;
-          reason = 'Photograph stored in uncompressed PNG format. Converting to WebP or JPEG drastically reduces file size.';
+          reason = tc(this.i18n, 'image-compressor.analysis.uncompressedPngReason');
           tradeOff = 'Up to 75% file size reduction with full photographic color depth.';
         } else {
           suggestedFormat = normFormat === 'jpg' || normFormat === 'jpeg' ? 'jpeg' : (supportsWebp ? 'webp' : 'original');

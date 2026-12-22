@@ -1,7 +1,8 @@
 import { Component, ChangeDetectionStrategy, signal, computed, ViewChild, HostListener, OnInit, inject, effect, input, output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { ToolThemeService } from '@acklet/tool-shell';
+import { ToolI18nService, ToolThemeService } from '@acklet/tool-shell';
+import { resolveActiveOperationFromLocation, applyOperationSeoTags } from '@acklet/shared';
 import { DataLensService, JsonLensOptions, JsonLensResult, DiffResult } from './services/data-lens.service';
 import { DataLensHistoryService, HistoryGroup, HistoryItem } from './services/data-lens-history.service';
 import { FormatRegistryService, FormatId, FormatDefinition, FormatCapabilities } from './services/format-registry.service';
@@ -20,6 +21,7 @@ import { JsonLensDiffComponent } from './components/data-lens-diff.component';
 
 import { DataLensFeedbackModalComponent as FeedbackModalComponent } from './components/data-lens-feedback-modal.component';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-json-lens',
   standalone: true,
@@ -36,7 +38,7 @@ import { DataLensFeedbackModalComponent as FeedbackModalComponent } from './comp
     JsonLensToastContainerComponent,
     JsonLensSettingsDrawerComponent,
     JsonLensSeoFooterComponent,
-    FeedbackModalComponent
+    FeedbackModalComponent, TranslocoPipe
   ],
   templateUrl: './data-lens.component.html',
   styleUrls: ['./data-lens.component.css'],
@@ -54,11 +56,18 @@ export class JsonLensComponent implements OnInit {
   readonly activeTabChange = output<string>();
 
   private readonly toolThemeService = inject(ToolThemeService, { optional: true });
+  private readonly i18n = inject(ToolI18nService, { optional: true });
   readonly localTheme = signal<'dark' | 'light'>('dark');
   readonly theme = computed<'dark' | 'light'>(() => {
     return this.toolThemeService ? this.toolThemeService.effectiveTheme() : this.localTheme();
   });
 
+
+  readonly activeOperation = (() => {
+    const op = resolveActiveOperationFromLocation();
+    return op?.toolSlug === 'datalens' ? op : null;
+  })();
+  readonly preferredConvertTarget = signal<'yaml' | 'xml' | 'csv' | null>(null);
 
   rawInput = signal<string>('');
   formattedOutput = signal<string>('');
@@ -69,9 +78,15 @@ export class JsonLensComponent implements OnInit {
 
   getIndentLabel(): string {
     const val = this.indent();
-    if (val === '\t') return 'Tabs';
-    if (typeof val === 'number') return `${val} ${val === 1 ? 'space' : 'spaces'}`;
-    return '2 spaces';
+    const tr = (k: string, fb: string, p?: Record<string, string | number>) =>
+      this.i18n ? this.i18n.t(k, p) : fb;
+    if (val === '\t') return tr('datalens.dataLens.indentTabs', 'Tabs');
+    if (typeof val === 'number') {
+      return val === 1
+        ? tr('datalens.dataLens.indentOneSpace', '1 space')
+        : tr('datalens.dataLens.indentSpaces', `${val} spaces`, { v0: val });
+    }
+    return tr('datalens.dataLens.indentTwoSpaces', '2 spaces');
   }
 
   selectIndent(val: number | string) {
@@ -93,13 +108,13 @@ export class JsonLensComponent implements OnInit {
   showFontSizeMenu = signal<boolean>(false);
 
   readonly fontSizes = [
-    { size: 11, label: '11px (Compact)' },
-    { size: 12, label: '12px (Small)' },
-    { size: 13, label: '13px (Default)' },
-    { size: 14, label: '14px (Medium)' },
-    { size: 15, label: '15px (Large)' },
-    { size: 16, label: '16px (Extra Large)' },
-    { size: 18, label: '18px (Huge)' }
+    { size: 11, label: 'datalens.dataLens.fontCompact' },
+    { size: 12, label: 'datalens.dataLens.fontSmall' },
+    { size: 13, label: 'datalens.dataLens.fontDefault' },
+    { size: 14, label: 'datalens.dataLens.fontMedium' },
+    { size: 15, label: 'datalens.dataLens.fontLarge' },
+    { size: 16, label: 'datalens.dataLens.fontExtraLarge' },
+    { size: 18, label: 'datalens.dataLens.fontHuge' }
   ];
 
   getFontSizeLabel(): string {
@@ -843,25 +858,25 @@ export class JsonLensComponent implements OnInit {
         this.triggerToast('⚡ Normalized YAML booleans and nulls');
         return;
       } else if (opId === 'yamlToJson') {
-        if (!res?.parsedData) throw new Error('Valid YAML payload required');
+        if (!res?.parsedData) throw new Error(this.i18n ? this.i18n.t('datalens.dataLens.validYamlRequired') : 'Valid YAML payload required');
         this.rawInput.set(JSON.stringify(res.parsedData, null, 2));
         this.setFormat('json');
         this.triggerToast('⚡ Converted YAML → JSON');
         return;
       } else if (opId === 'yamlToXml') {
-        if (!res?.parsedData) throw new Error('Valid YAML payload required');
+        if (!res?.parsedData) throw new Error(this.i18n ? this.i18n.t('datalens.dataLens.validYamlRequired') : 'Valid YAML payload required');
         this.rawInput.set(this.jsonLensService.jsonToXml(res.parsedData));
         this.setFormat('xml');
         this.triggerToast('⚡ Converted YAML → XML');
         return;
       } else if (opId === 'yamlToToml') {
-        if (!res?.parsedData) throw new Error('Valid YAML payload required');
+        if (!res?.parsedData) throw new Error(this.i18n ? this.i18n.t('datalens.dataLens.validYamlRequired') : 'Valid YAML payload required');
         this.rawInput.set(this.jsonLensService.jsonToToml(res.parsedData));
         this.setFormat('toml');
         this.triggerToast('⚡ Converted YAML → TOML');
         return;
       } else if (opId === 'yamlToCsv') {
-        if (!res?.parsedData) throw new Error('Valid YAML payload required');
+        if (!res?.parsedData) throw new Error(this.i18n ? this.i18n.t('datalens.dataLens.validYamlRequired') : 'Valid YAML payload required');
         this.rawInput.set(this.jsonLensService.jsonToCsv(res.parsedData));
         this.setFormat('csv');
         this.triggerToast('⚡ Converted YAML → CSV');
@@ -916,6 +931,11 @@ export class JsonLensComponent implements OnInit {
   }
 
   ngOnInit() {
+    if (this.activeOperation?.toolSlug === 'datalens') {
+      applyOperationSeoTags(this.activeOperation);
+      this.applyOperationPrefill(this.activeOperation.prefill);
+    }
+
     try {
       const savedSize = localStorage.getItem('datalens-font-size') || localStorage.getItem('json-lens-font-size');
       if (savedSize) {
@@ -926,6 +946,39 @@ export class JsonLensComponent implements OnInit {
       }
     } catch {}
     this.refreshHistory();
+  }
+
+  applyOperationPrefill(prefill: Record<string, unknown>): void {
+    if (!prefill) return;
+    if (
+      prefill['activeFormat'] === 'json' ||
+      prefill['activeFormat'] === 'yaml' ||
+      prefill['activeFormat'] === 'xml' ||
+      prefill['activeFormat'] === 'csv' ||
+      prefill['activeFormat'] === 'toml' ||
+      prefill['activeFormat'] === 'curl'
+    ) {
+      this.activeFormat.set(prefill['activeFormat']);
+    }
+    if (prefill['operation'] === 'minify') {
+      this.minify.set(true);
+    } else if (prefill['operation'] === 'format') {
+      this.minify.set(false);
+    }
+    if (prefill['inspectorTab'] === 'diff') {
+      this.isDiffMode.set(true);
+      this.activeTabChange.emit('diff');
+    }
+    if (
+      prefill['convertTo'] === 'yaml' ||
+      prefill['convertTo'] === 'xml' ||
+      prefill['convertTo'] === 'csv'
+    ) {
+      this.preferredConvertTarget.set(prefill['convertTo']);
+      if (this.result()?.parsedData) {
+        this.convertPayload(prefill['convertTo']);
+      }
+    }
   }
 
   toggleCommandPalette() {
@@ -1181,7 +1234,12 @@ export class JsonLensComponent implements OnInit {
     this.isProcessing.set(false);
 
     if (res.success && res.formattedJson) {
-      this.formattedOutput.set(res.formattedJson);
+      const target = this.preferredConvertTarget();
+      if (target && res.parsedData) {
+        this.formattedOutput.set(this.jsonLensService.convertTo(res.parsedData, target));
+      } else {
+        this.formattedOutput.set(res.formattedJson);
+      }
       if (res.extractedFromFormat) {
         this.triggerToast(`⚡ Extracted JSON from ${res.extractedFromFormat}`);
       }

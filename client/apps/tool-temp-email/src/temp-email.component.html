@@ -1,5 +1,8 @@
 <!-- apps/tool-temp-email/src/temp-email.component.html -->
 <div class="temp-email-root" role="main">
+  @if (activeOperation) {
+    <h1 class="sr-only">{{ activeOperation.h1 | transloco }}</h1>
+  }
 
   <!-- Toast Notification -->
   @if (emailService.successToast(); as toast) {
@@ -14,7 +17,7 @@
     <div class="temp-email-error-banner animate-fade-in" role="alert">
       <ts-icon name="alert-circle" [size]="18" class="error-alert-icon" />
       <span class="error-text">{{ err }}</span>
-      <button type="button" class="error-dismiss-btn" (click)="emailService.error.set(null)" aria-label="Dismiss error">
+      <button type="button" class="error-dismiss-btn" (click)="emailService.error.set(null)" [attr.aria-label]="i18n.t('shell.drawer.shortcutClose')">
         <ts-icon name="x" [size]="14" />
       </button>
     </div>

@@ -7,6 +7,7 @@
     "noFallthroughCasesInSwitch": true,
     "skipLibCheck": true,
     "isolatedModules": true,
+    "resolveJsonModule": true,
     "experimentalDecorators": true,
     "importHelpers": true,
     "target": "ES2022",
@@ -19,6 +20,8 @@
       "@acklet/tool-shell": ["packages/tool-shell/src/index.ts"],
       "@acklet/tool-shell/helm/*": ["packages/tool-shell/src/helm/*"],
       "@acklet/shared": ["packages/shared/src/index.ts"],
+      "@acklet/shared/i18n": ["packages/shared/src/i18n/index.ts"],
+      "@acklet/icons": ["src/app/shared/icons/index.ts"],
       "shared/ui/*": ["packages/shared/src/ui/*"],
       "@spartan-ng/helm/*": ["src/app/shared/helm/*"]
     }

@@ -11,9 +11,6 @@ export const environment = {
     }
     return 'http://localhost:4200';
   },
-  getAirVaultUrl(): string {
-    return `${this.getOrigin()}/tools/app/airvault`;
-  },
   features: {
     adsEnabled: false
   }

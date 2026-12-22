@@ -34,6 +34,7 @@ import { renderFirstPageThumbnail } from '../core/pdf-thumbnails';
 import { unlockPdfWithPassword } from '../core/pdf-crypto';
 import { PdfUnlockPromptComponent } from './pdf-unlock-prompt.component';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 const MAX_COMPRESS_BATCH_FILES = 20;
 
 interface CompressQueueItem {
@@ -75,7 +76,7 @@ const COMPRESSION_LEVELS: CompressionLevelOption[] = [
     TsErrorBannerComponent,
     TsResultCardComponent,
     PdfUnlockPromptComponent,
-    HlmButton
+    HlmButton, TranslocoPipe
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -101,28 +102,28 @@ const COMPRESSION_LEVELS: CompressionLevelOption[] = [
         <div class="pdf-upload-stage">
           <ts-file-dropzone
             icon="minimize-2"
-            heading="Compress PDF"
-            subtext="Drop one or more PDF files here"
-            buttonLabel="Select PDFs"
+            heading="pdf.compressPanel.heading"
+            subtext="pdf.compressPanel.subtext"
+            [buttonLabel]="'pdf.compressPanel.selectPdfs' | transloco"
             [multiple]="true"
-            [limitsText]="'Up to ' + maxFiles + ' files, ' + maxFileMb + ' MB each, ' + maxPages + ' pages max'"
+            [limitsText]="'pdf.compressPanel.limitsMaxPages' | transloco : { maxFiles: maxFiles, maxFileMb: maxFileMb, maxPages: maxPages }"
             [disabled]="isReadingFile() || isProcessing()"
             (filesSelected)="onFilesSelected($event)"
           />
           @if (isReadingFile()) {
-            <ts-progress-bar [indeterminate]="true" label="Reading PDF..." />
+            <ts-progress-bar [indeterminate]="true" [label]="'pdf.compressPanel.readingPdf' | transloco" />
           }
           @if (undoStack().length > 0) {
             <button type="button" class="pdf-undo-restore-btn" (click)="undo()">
               <ts-icon name="undo" [size]="15" />
-              <span>Undo last change</span>
+              <span>{{ 'pdf.compressPanel.undoLastChange' | transloco }}</span>
             </button>
           }
         </div>
       } @else {
         <div class="pdf-workspace-grid">
           <!-- Left: Single Document or Batch File List -->
-          <section class="pdf-stage-card" aria-label="PDFs to compress">
+          <section class="pdf-stage-card" [attr.aria-label]="'pdf.compressPanel.pdfsToCompressAria' | transloco">
             <header class="pdf-stage-header">
               <div class="pdf-stage-title-wrap">
                 <h2 class="pdf-stage-title">
@@ -142,7 +143,7 @@ const COMPRESSION_LEVELS: CompressionLevelOption[] = [
                     (click)="undo()"
                   >
                     <ts-icon name="undo" [size]="15" />
-                    <span>Undo</span>
+                    <span>{{ 'pdf.compressPanel.undo' | transloco }}</span>
                   </button>
                 }
                 <button
@@ -152,7 +153,7 @@ const COMPRESSION_LEVELS: CompressionLevelOption[] = [
                   (click)="addPicker.openPicker()"
                 >
                   <ts-icon name="plus" [size]="15" />
-                  <span>Add PDFs</span>
+                  <span>{{ 'pdf.compressPanel.addPdfs' | transloco }}</span>
                 </button>
                 <button
                   type="button"
@@ -161,7 +162,7 @@ const COMPRESSION_LEVELS: CompressionLevelOption[] = [
                   (click)="resetAll()"
                 >
                   <ts-icon name="trash-2" [size]="15" />
-                  <span>Clear</span>
+                  <span>{{ 'common.actions.clear' | transloco }}</span>
                 </button>
               </div>
             </header>
@@ -202,9 +203,9 @@ const COMPRESSION_LEVELS: CompressionLevelOption[] = [
                 #addPicker
                 [multiple]="true"
                 [compact]="true"
-                heading="Add PDFs"
+                heading="pdf.compressPanel.addPdfs"
                 subtext=""
-                buttonLabel="Add PDFs"
+                [buttonLabel]="'pdf.compressPanel.addPdfs' | transloco"
                 [disabled]="isProcessing()"
                 (filesSelected)="onFilesSelected($event)"
               />
@@ -212,12 +213,12 @@ const COMPRESSION_LEVELS: CompressionLevelOption[] = [
           </section>
 
           <!-- Right: Compression Options + Action + Result -->
-          <aside class="pdf-options-card" aria-label="Compression options">
+          <aside class="pdf-options-card" [attr.aria-label]="'pdf.compressPanel.compressionOptionsAria' | transloco">
             <div class="pdf-options-header">
-              <h3 class="pdf-options-title">Compression</h3>
+              <h3 class="pdf-options-title">{{ 'pdf.compressPanel.compression' | transloco }}</h3>
             </div>
 
-            <div class="pdf-level-grid" role="radiogroup" aria-label="Compression level">
+            <div class="pdf-level-grid" role="radiogroup" [attr.aria-label]="'pdf.compressPanel.compressionLevelAria' | transloco">
               @for (opt of levels; track opt.id) {
                 <button
                   type="button"
@@ -242,7 +243,7 @@ const COMPRESSION_LEVELS: CompressionLevelOption[] = [
                   (ngModelChange)="useTargetSize.set($event); result.set(null)"
                   [disabled]="isProcessing()"
                 />
-                <span>Target max size</span>
+                <span>{{ 'pdf.compressPanel.targetMaxSize' | transloco }}</span>
               </label>
 
               @if (useTargetSize()) {
@@ -254,14 +255,14 @@ const COMPRESSION_LEVELS: CompressionLevelOption[] = [
                     class="pdf-text-input font-mono"
                     [ngModel]="targetSizeValue()"
                     (ngModelChange)="targetSizeValue.set($event); result.set(null)"
-                    aria-label="Target maximum file size"
+                    [attr.aria-label]="'pdf.compressPanel.targetMaximumFileSizeAria' | transloco"
                     [disabled]="isProcessing()"
                   />
                   <select
                     class="pdf-unit-select font-mono"
                     [ngModel]="targetSizeUnit()"
                     (ngModelChange)="targetSizeUnit.set($event); result.set(null)"
-                    aria-label="Target size unit"
+                    [attr.aria-label]="'pdf.compressPanel.targetSizeUnitAria' | transloco"
                     [disabled]="isProcessing()"
                   >
                     <option value="KB">KB</option>
@@ -277,14 +278,14 @@ const COMPRESSION_LEVELS: CompressionLevelOption[] = [
               [attr.aria-expanded]="showAdvanced()"
               (click)="showAdvanced.set(!showAdvanced())"
             >
-              <span>Advanced</span>
+              <span>{{ 'pdf.compressPanel.advanced' | transloco }}</span>
               <ts-icon [name]="showAdvanced() ? 'chevron-up' : 'chevron-down'" [size]="15" />
             </button>
 
             @if (showAdvanced()) {
               <div class="pdf-advanced-stack">
                 <p class="pdf-tradeoff-note">
-                  Low keeps selectable text lossless. Medium, High, and target-size passes re-encode pages in your browser, which flattens text on rendered pages.
+                  {{ 'pdf.compressPanel.lowKeepsSelectableTextLosslessMedium' | transloco }}
                 </p>
 
                 <label class="pdf-checkbox-row">
@@ -294,18 +295,18 @@ const COMPRESSION_LEVELS: CompressionLevelOption[] = [
                     (ngModelChange)="preserveMetadata.set($event)"
                     [disabled]="isProcessing()"
                   />
-                  <span>Keep document metadata</span>
+                  <span>{{ 'pdf.compressPanel.keepDocumentMetadata' | transloco }}</span>
                 </label>
 
                 <div class="pdf-field">
-                  <label class="pdf-field-label" for="compressPassword">Protect output (optional)</label>
+                  <label class="pdf-field-label" for="compressPassword">{{ 'pdf.compressPanel.protectOutputOptional' | transloco }}</label>
                   <input
                     id="compressPassword"
                     type="password"
                     class="pdf-text-input"
                     [ngModel]="outputPassword()"
                     (ngModelChange)="outputPassword.set($event)"
-                    placeholder="Optional password"
+                    [placeholder]="'pdf.compressPanel.optionalPasswordPlaceholder' | transloco"
                     autocomplete="new-password"
                     [disabled]="isProcessing()"
                   />
@@ -319,8 +320,7 @@ const COMPRESSION_LEVELS: CompressionLevelOption[] = [
 
             <button
               type="button"
-              hlmBtn
-              class="pdf-primary-cta"
+              hlmBtn class="pdf-primary-cta"
               [disabled]="isProcessing() || isReadingFile()"
               (click)="runCompress()"
             >
@@ -343,7 +343,7 @@ const COMPRESSION_LEVELS: CompressionLevelOption[] = [
               >
                 <div class="pdf-size-compare font-mono">
                   <div class="pdf-compare-col">
-                    <span class="pdf-compare-label">Original</span>
+                    <span class="pdf-compare-label">{{ 'common.formats.original' | transloco }}</span>
                     <span class="pdf-compare-val">{{ formatBytes(batch.totalOriginalBytes) }}</span>
                   </div>
                   <ts-icon name="arrow-right" [size]="16" class="pdf-compare-arrow" />

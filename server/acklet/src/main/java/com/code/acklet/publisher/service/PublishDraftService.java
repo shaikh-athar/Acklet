@@ -234,7 +234,7 @@ public class PublishDraftService {
                 .isOpenSource(draft.isOpenSource())
                 .repositoryId(repo.getId())
                 .executionMode(mode)
-                .subdomain(slug + ".acklet.app")
+                .subdomain("tools.acklet.com/" + slug)
                 .runtime(runtime)
                 .buildCommand(buildCommand)
                 .startCommand(startCommand)

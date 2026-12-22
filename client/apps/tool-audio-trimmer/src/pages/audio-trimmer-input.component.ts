@@ -27,7 +27,7 @@ import {
   TsProgressBarComponent,
   TsTooltipDirective,
 } from '@acklet/tool-shell';
-import { formatBytes } from '@acklet/shared';
+import { formatBytes, tKey } from '@acklet/shared';
 import {
   AUDIO_LIMITS,
   AUDIO_WORKSPACE_SHARED_STYLES,
@@ -42,6 +42,7 @@ import {
 import { AUDIO_TRIMMER_CONTENT } from '../config/audio-trimmer.content';
 import { AudioTrimmerStateService, ZOOM_STEPS } from '../services/audio-trimmer-state.service';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-audio-trimmer-input',
   standalone: true,
@@ -53,7 +54,7 @@ import { AudioTrimmerStateService, ZOOM_STEPS } from '../services/audio-trimmer-
     TsProgressBarComponent,
     TsErrorBannerComponent,
     TsTooltipDirective,
-    AudioFormatSelectorComponent,
+    AudioFormatSelectorComponent, TranslocoPipe,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -71,15 +72,14 @@ import { AudioTrimmerStateService, ZOOM_STEPS } from '../services/audio-trimmer-
       <section
         class="aw-card"
         role="region"
-        aria-label="Audio Trimmer workspace"
+        [attr.aria-label]="'audio-trimmer.audioTrimmerInput.audioTrimmerWorkspaceAria' | transloco"
         (dragover)="onWorkspaceDragOver($event)"
         (drop)="onWorkspaceDrop($event)"
       >
         <div class="aw-top-nav">
           <button
             type="button"
-            hlmBtn
-            variant="outline"
+            hlmBtn variant="outline"
             size="sm"
             class="aw-back-btn"
             [disabled]="state.isProcessing()"
@@ -92,8 +92,7 @@ import { AudioTrimmerStateService, ZOOM_STEPS } from '../services/audio-trimmer-
           <div class="aw-header-actions">
             <button
               type="button"
-              hlmBtn
-              variant="outline"
+              hlmBtn variant="outline"
               size="sm"
               class="aw-secondary-btn"
               [disabled]="state.isProcessing()"
@@ -105,8 +104,7 @@ import { AudioTrimmerStateService, ZOOM_STEPS } from '../services/audio-trimmer-
 
             <button
               type="button"
-              hlmBtn
-              variant="outline"
+              hlmBtn variant="outline"
               size="sm"
               class="aw-danger-outline-btn"
               [disabled]="state.isProcessing()"
@@ -121,7 +119,7 @@ import { AudioTrimmerStateService, ZOOM_STEPS } from '../services/audio-trimmer-
         @if (state.errorMessage(); as err) {
           <ts-error-banner
             variant="error"
-            title="Audio Error"
+            [title]="'audio-trimmer.audioTrimmerInput.audioErrorTitle' | transloco"
             [message]="err"
             (dismiss)="state.errorMessage.set(null)"
           />
@@ -137,7 +135,7 @@ import { AudioTrimmerStateService, ZOOM_STEPS } from '../services/audio-trimmer-
               <div class="aw-file-stats">
                 <span class="aw-format-badge font-mono">{{ audio.extension | uppercase }}</span>
                 <span class="font-mono">{{ formatSize(audio.file.size) }}</span>
-                <span class="aw-meta-dot" aria-hidden="true">&middot;</span>
+                <span class="aw-meta-dot" aria-hidden="true">{{ 'audio-trimmer.audioTrimmerInput.middot' | transloco }}</span>
                 <span class="font-mono">{{ formattedTotalDuration() }}</span>
               </div>
             </div>
@@ -149,42 +147,39 @@ import { AudioTrimmerStateService, ZOOM_STEPS } from '../services/audio-trimmer-
           <div class="at-shortcut-group">
             <button
               type="button"
-              hlmBtn
-              variant="outline"
+              hlmBtn variant="outline"
               size="xs"
               class="at-toolbar-btn"
               [disabled]="isWaveformLoading() || state.isProcessing()"
               (click)="setInPointAtPlayhead()"
-              tsTooltip="Set start to playhead (I)"
-              aria-label="Set trim start to current playhead"
+              [tsTooltip]="'audio-trimmer.audioTrimmerInput.setStartToPlayheadI' | transloco"
+              [attr.aria-label]="'audio-trimmer.audioTrimmerInput.setTrimStartToCurrentPlayhead' | transloco"
             >
               <span>{{ content.input.setInLabel }}</span>
             </button>
 
             <button
               type="button"
-              hlmBtn
-              variant="outline"
+              hlmBtn variant="outline"
               size="xs"
               class="at-toolbar-btn"
               [disabled]="isWaveformLoading() || state.isProcessing()"
               (click)="setOutPointAtPlayhead()"
-              tsTooltip="Set end to playhead (O)"
-              aria-label="Set trim end to current playhead"
+              [tsTooltip]="'audio-trimmer.audioTrimmerInput.setEndToPlayheadO' | transloco"
+              [attr.aria-label]="'audio-trimmer.audioTrimmerInput.setTrimEndToCurrentPlayhead' | transloco"
             >
               <span>{{ content.input.setOutLabel }}</span>
             </button>
 
             <button
               type="button"
-              hlmBtn
-              variant="outline"
+              hlmBtn variant="outline"
               size="xs"
               class="at-toolbar-btn"
               [disabled]="!state.canUndo() || state.isProcessing()"
               (click)="undoTrim()"
-              tsTooltip="Undo trim (Ctrl+Z)"
-              aria-label="Undo trim change"
+              [tsTooltip]="'audio-trimmer.audioTrimmerInput.undoTrimCtrlZ' | transloco"
+              [attr.aria-label]="'audio-trimmer.audioTrimmerInput.undoTrimChangeAria' | transloco"
             >
               <ts-icon name="undo" [size]="14" />
               <span>{{ content.input.undoLabel }}</span>
@@ -192,14 +187,13 @@ import { AudioTrimmerStateService, ZOOM_STEPS } from '../services/audio-trimmer-
 
             <button
               type="button"
-              hlmBtn
-              variant="outline"
+              hlmBtn variant="outline"
               size="xs"
               class="at-toolbar-btn"
               [disabled]="!state.canRedo() || state.isProcessing()"
               (click)="redoTrim()"
-              tsTooltip="Redo trim (Ctrl+Y)"
-              aria-label="Redo trim change"
+              [tsTooltip]="'audio-trimmer.audioTrimmerInput.redoTrimCtrlY' | transloco"
+              [attr.aria-label]="'audio-trimmer.audioTrimmerInput.redoTrimChangeAria' | transloco"
             >
               <ts-icon name="redo" [size]="14" />
               <span>{{ content.input.redoLabel }}</span>
@@ -212,21 +206,21 @@ import { AudioTrimmerStateService, ZOOM_STEPS } from '../services/audio-trimmer-
               [attr.aria-pressed]="state.snapZeroCrossing()"
               [disabled]="state.isProcessing()"
               (click)="state.snapZeroCrossing.update(v => !v)"
-              tsTooltip="Snap handles to nearest zero crossing to prevent clicks"
+              [tsTooltip]="'audio-trimmer.audioTrimmerInput.snapHandlesToNearestZeroCrossing' | transloco"
             >
               <ts-icon name="zap" [size]="13" />
               <span>{{ content.input.snapLabel }}</span>
             </button>
           </div>
 
-          <div class="at-zoom-controls" aria-label="Waveform zoom">
+          <div class="at-zoom-controls" [attr.aria-label]="'audio-trimmer.audioTrimmerInput.waveformZoomAria' | transloco">
             <button
               type="button"
               class="at-icon-btn"
               [disabled]="isWaveformLoading() || state.zoomPxPerSec() <= 0"
               (click)="zoomOut()"
-              tsTooltip="Zoom out"
-              aria-label="Zoom out waveform"
+              [tsTooltip]="'audio-trimmer.audioTrimmerInput.zoomOut' | transloco"
+              [attr.aria-label]="'audio-trimmer.audioTrimmerInput.zoomOutWaveformAria' | transloco"
             >
               <ts-icon name="zoom-out" [size]="15" />
             </button>
@@ -241,7 +235,7 @@ import { AudioTrimmerStateService, ZOOM_STEPS } from '../services/audio-trimmer-
               [value]="state.zoomPxPerSec()"
               [disabled]="isWaveformLoading()"
               (input)="onZoomSliderChange($any($event.target).value)"
-              aria-label="Waveform zoom level"
+              [attr.aria-label]="'audio-trimmer.audioTrimmerInput.waveformZoomLevelAria' | transloco"
             />
 
             <button
@@ -249,8 +243,8 @@ import { AudioTrimmerStateService, ZOOM_STEPS } from '../services/audio-trimmer-
               class="at-icon-btn"
               [disabled]="isWaveformLoading() || state.zoomPxPerSec() >= maxZoomPxPerSec"
               (click)="zoomIn()"
-              tsTooltip="Zoom in"
-              aria-label="Zoom in waveform"
+              [tsTooltip]="'audio-trimmer.audioTrimmerInput.zoomIn' | transloco"
+              [attr.aria-label]="'audio-trimmer.audioTrimmerInput.zoomInWaveformAria' | transloco"
             >
               <ts-icon name="zoom-in" [size]="15" />
             </button>
@@ -260,7 +254,7 @@ import { AudioTrimmerStateService, ZOOM_STEPS } from '../services/audio-trimmer-
               class="at-zoom-fit-btn font-mono"
               [disabled]="isWaveformLoading() || state.zoomPxPerSec() === 0"
               (click)="resetZoom()"
-              aria-label="Reset waveform zoom to fit"
+              [attr.aria-label]="'audio-trimmer.audioTrimmerInput.resetWaveformZoomToFitAria' | transloco"
             >
               {{ zoomLabel() }}
             </button>
@@ -278,7 +272,7 @@ import { AudioTrimmerStateService, ZOOM_STEPS } from '../services/audio-trimmer-
             #waveformContainer
             class="at-waveform-host"
             role="region"
-            aria-label="Interactive audio waveform with draggable start and end trim handles"
+            [attr.aria-label]="'audio-trimmer.audioTrimmerInput.interactiveAudioWaveformWithDraggableSta' | transloco"
           ></div>
         </div>
 
@@ -287,14 +281,13 @@ import { AudioTrimmerStateService, ZOOM_STEPS } from '../services/audio-trimmer-
           <div class="at-transport-buttons">
             <button
               type="button"
-              hlmBtn
-              variant="outline"
+              hlmBtn variant="outline"
               size="sm"
               class="aw-secondary-btn at-transport-btn"
               [class.is-active]="isPlaying() && !isPreviewingSelection()"
               [disabled]="isWaveformLoading() || state.isProcessing()"
               (click)="togglePlayPause()"
-              tsTooltip="Play / Pause (Space)"
+              [tsTooltip]="'audio-trimmer.audioTrimmerInput.playPauseSpace' | transloco"
               [attr.aria-label]="isPlaying() && !isPreviewingSelection() ? content.input.pauseLabel : content.input.playLabel"
             >
               <ts-icon [name]="isPlaying() && !isPreviewingSelection() ? 'pause' : 'play'" [size]="15" />
@@ -304,8 +297,7 @@ import { AudioTrimmerStateService, ZOOM_STEPS } from '../services/audio-trimmer-
             <button
               #playSelectionBtn
               type="button"
-              hlmBtn
-              variant="outline"
+              hlmBtn variant="outline"
               size="sm"
               class="aw-secondary-btn at-transport-btn"
               [class.is-active]="isPlaying() && isPreviewingSelection()"
@@ -325,7 +317,7 @@ import { AudioTrimmerStateService, ZOOM_STEPS } from '../services/audio-trimmer-
               [attr.aria-pressed]="state.loopSelection()"
               [disabled]="isWaveformLoading() || state.isProcessing()"
               (click)="state.loopSelection.update(v => !v)"
-              aria-label="Loop selected region during preview"
+              [attr.aria-label]="'audio-trimmer.audioTrimmerInput.loopSelectedRegionDuringPreviewAria' | transloco"
             >
               <ts-icon name="refresh-cw" [size]="14" />
               <span>{{ content.input.loopLabel }}</span>
@@ -338,14 +330,14 @@ import { AudioTrimmerStateService, ZOOM_STEPS } from '../services/audio-trimmer-
               [attr.aria-pressed]="state.isRingtoneActive()"
               [disabled]="isWaveformLoading() || state.isProcessing()"
               (click)="onToggleRingtone()"
-              aria-label="Apply 30-second ringtone preset"
+              [attr.aria-label]="'audio-trimmer.audioTrimmerInput.apply30SecondRingtonePresetAria' | transloco"
             >
               <ts-icon name="bell" [size]="14" />
               <span>{{ content.input.ringtoneLabel }}</span>
             </button>
           </div>
 
-          <div class="at-time-readout font-mono" aria-label="Playback position">
+          <div class="at-time-readout font-mono" [attr.aria-label]="'audio-trimmer.audioTrimmerInput.playbackPositionAria' | transloco">
             <span>{{ formattedCurrentTime() }}</span>
             <span class="at-time-sep">/</span>
             <span>{{ formattedTotalDuration() }}</span>
@@ -353,8 +345,8 @@ import { AudioTrimmerStateService, ZOOM_STEPS } from '../services/audio-trimmer-
         </div>
 
         @if (state.isRingtoneActive()) {
-          <div class="at-ringtone-bar" role="radiogroup" aria-label="Ringtone platform format">
-            <span class="at-field-label">Ringtone target (max 30s):</span>
+          <div class="at-ringtone-bar" role="radiogroup" [attr.aria-label]="'audio-trimmer.audioTrimmerInput.ringtonePlatformFormatAria' | transloco">
+            <span class="at-field-label">{{ 'audio-trimmer.audioTrimmerInput.ringtoneTargetMax30s' | transloco }}</span>
             <button
               type="button"
               role="radio"
@@ -396,7 +388,7 @@ import { AudioTrimmerStateService, ZOOM_STEPS } from '../services/audio-trimmer-
               (blur)="commitTimeInputs('start')"
               (keydown.enter)="commitTimeInputs('start')"
               placeholder="00:00.00"
-              aria-label="Trim start time in mm:ss.ms"
+              [attr.aria-label]="'audio-trimmer.audioTrimmerInput.trimStartTimeInMmSs' | transloco"
             />
           </label>
 
@@ -416,7 +408,7 @@ import { AudioTrimmerStateService, ZOOM_STEPS } from '../services/audio-trimmer-
               (blur)="commitTimeInputs('end')"
               (keydown.enter)="commitTimeInputs('end')"
               placeholder="00:00.00"
-              aria-label="Trim end time in mm:ss.ms"
+              [attr.aria-label]="'audio-trimmer.audioTrimmerInput.trimEndTimeInMmSs' | transloco"
             />
           </label>
 
@@ -452,7 +444,7 @@ import { AudioTrimmerStateService, ZOOM_STEPS } from '../services/audio-trimmer-
             />
           }
 
-          <div class="at-effects-bar" aria-label="Audio adjustments">
+          <div class="at-effects-bar" [attr.aria-label]="'audio-trimmer.audioTrimmerInput.audioAdjustmentsAria' | transloco">
             <div class="at-effects-toggles">
               <div class="at-effect-chip">
                 <button
@@ -478,7 +470,7 @@ import { AudioTrimmerStateService, ZOOM_STEPS } from '../services/audio-trimmer-
                       (input)="onFadeInputChange('in', $any($event.target).value)"
                       (blur)="commitFadeInput('in')"
                       (keydown.enter)="commitFadeInput('in')"
-                      aria-label="Fade in duration in seconds"
+                      [attr.aria-label]="'audio-trimmer.audioTrimmerInput.fadeInDurationInSecondsAria' | transloco"
                     />
                     <span class="at-fade-unit">s</span>
                   </label>
@@ -509,7 +501,7 @@ import { AudioTrimmerStateService, ZOOM_STEPS } from '../services/audio-trimmer-
                       (input)="onFadeInputChange('out', $any($event.target).value)"
                       (blur)="commitFadeInput('out')"
                       (keydown.enter)="commitFadeInput('out')"
-                      aria-label="Fade out duration in seconds"
+                      [attr.aria-label]="'audio-trimmer.audioTrimmerInput.fadeOutDurationInSecondsAria' | transloco"
                     />
                     <span class="at-fade-unit">s</span>
                   </label>
@@ -553,7 +545,7 @@ import { AudioTrimmerStateService, ZOOM_STEPS } from '../services/audio-trimmer-
                 [value]="state.gainDb()"
                 [disabled]="state.isProcessing()"
                 (input)="onGainDbChange($any($event.target).value)"
-                aria-label="Audio gain in decibels"
+                [attr.aria-label]="'audio-trimmer.audioTrimmerInput.audioGainInDecibelsAria' | transloco"
               />
               <span class="at-gain-value font-mono">{{ formattedGainDb() }}</span>
             </label>
@@ -565,28 +557,26 @@ import { AudioTrimmerStateService, ZOOM_STEPS } from '../services/audio-trimmer-
                 <ts-progress-bar
                   [value]="state.progressPercent()"
                   [label]="state.progressLabel()"
-                  ariaLabel="Audio trim and export progress"
+                  [ariaLabel]="'audio-trimmer.audioTrimmerInput.audioTrimAndExportProgressAria' | transloco"
                 />
               </div>
               <button
                 type="button"
-                hlmBtn
-                variant="outline"
+                hlmBtn variant="outline"
                 size="sm"
                 class="aw-danger-outline-btn aw-cancel-btn"
                 (click)="state.cancelProcessing()"
-                aria-label="Cancel audio processing"
+                [attr.aria-label]="'audio-trimmer.audioTrimmerInput.cancelAudioProcessingAria' | transloco"
               >
                 <ts-icon name="x" [size]="14" />
-                <span>Cancel</span>
+                <span>{{ 'common.actions.cancel' | transloco }}</span>
               </button>
             </div>
           } @else {
             <div class="aw-cta-row">
               <button
                 type="button"
-                hlmBtn
-                class="aw-primary-cta"
+                hlmBtn class="aw-primary-cta"
                 [disabled]="isWaveformLoading() || state.hasValidationError() || state.selectedDurationSec() < limits.minClipDurationSec"
                 (click)="trimAndExport()"
               >
@@ -1699,7 +1689,7 @@ export class AudioTrimmerInputComponent implements OnInit, OnDestroy {
 
     ws.on('error', () => {
       this.isWaveformLoading.set(false);
-      this.state.errorMessage.set('Could not render audio waveform for this file.');
+      this.state.errorMessage.set(tKey('audio-trimmer.audioTrimmerInput.couldNotRenderAudioWaveformFor'));
     });
 
     regions.on('region-update', (region) => {

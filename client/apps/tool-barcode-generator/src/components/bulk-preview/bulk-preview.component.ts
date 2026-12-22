@@ -12,29 +12,31 @@ import {
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
-import { TsIconComponent, ResponsiveService } from '@acklet/tool-shell';
+import { TsIconComponent, ResponsiveService, ToolI18nService } from '@acklet/tool-shell';
+import { tKey } from '@acklet/shared';
 import { BulkStateService } from '../../services/bulk-state.service';
 import { SheetLayoutService, RollLabelModel } from '../../services/sheet-layout.service';
 import { PdfBuilderService } from '../../services/pdf-builder.service';
 import { BulkGeneratorService } from '../../services/bulk-generator.service';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-barcode-bulk-preview',
   standalone: true,
-  imports: [CommonModule, FormsModule, TsIconComponent],
+  imports: [CommonModule, FormsModule, TsIconComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="bulk-preview-wrapper" [attr.aria-label]="previewAriaLabel()">
       <!-- Preview Header Toolbar -->
       <div class="preview-toolbar">
         <div class="toolbar-title-wrap">
-          <span class="toolbar-title">Bulk Preview</span>
+          <span class="toolbar-title">{{ 'barcode-generator.bulkPreview.bulkPreview' | transloco }}</span>
           @if (isSheetMode()) {
             <span class="toolbar-badge" [attr.title]="state.currentPreset().name">{{ state.currentPreset().name }}</span>
           } @else if (isRollMode()) {
-            <span class="toolbar-badge" [attr.title]="'Roll: ' + state.currentRollPreset().name">Roll: {{ state.currentRollPreset().name }}</span>
+            <span class="toolbar-badge" [attr.title]="'Roll: ' + state.currentRollPreset().name">{{ 'barcode-generator.bulkPreview.roll' | transloco : { v0: (state.currentRollPreset().name) } }}</span>
           } @else {
-            <span class="toolbar-badge">First 6 barcodes</span>
+            <span class="toolbar-badge">{{ 'barcode-generator.bulkPreview.first6Barcodes' | transloco }}</span>
           }
         </div>
 
@@ -47,48 +49,48 @@ import { BulkGeneratorService } from '../../services/bulk-generator.service';
               class="toolbar-caption-pill"
               [class.is-active]="isCaptionToastOpen()"
               (click)="isCaptionToastOpen.update(v => !v)"
-              title="Caption styling toolbar"
-              aria-label="Toggle caption formatting popup"
+              [attr.title]="'barcode-generator.bulkPreview.captionStylingToolbarTitle' | transloco"
+              [attr.aria-label]="'barcode-generator.bulkPreview.toggleCaptionFormattingPopupAria' | transloco"
             >
               <ts-icon name="type" [size]="13" />
-              <span>Caption Style</span>
+              <span>{{ 'barcode-generator.bulkPreview.captionStyle' | transloco }}</span>
               <span class="caption-active-dot"></span>
             </button>
           }
 
           <!-- Zoom Dropdown for sm/md breakpoints (Finding F4 & Responsive Spec) -->
           <div class="zoom-dropdown-wrap">
-            <label for="bulkZoomSelect" class="sr-only">Zoom level</label>
+            <label for="bulkZoomSelect" class="sr-only">{{ 'barcode-generator.bulkPreview.zoomLevel' | transloco }}</label>
             <select
               id="bulkZoomSelect"
               class="zoom-dropdown-select"
               [value]="state.zoomMode()"
               (change)="onZoomSelectChange($event)"
-              aria-label="Preview zoom level"
+              [attr.aria-label]="'barcode-generator.bulkPreview.previewZoomLevelAria' | transloco"
             >
-              <option value="fit">Fit</option>
+              <option value="fit">{{ 'barcode-generator.bulkPreview.fit' | transloco }}</option>
               <option value="100">100%</option>
               <option value="150">150%</option>
             </select>
           </div>
 
           <!-- High-Contrast Zoom Segmented Control (Finding F4) -->
-          <div class="zoom-segmented-control" role="group" aria-label="Preview zoom level">
+          <div class="zoom-segmented-control" role="group" [attr.aria-label]="'barcode-generator.bulkPreview.previewZoomLevelAria' | transloco">
             <button
               type="button"
               class="zoom-btn"
               [class.is-active]="state.zoomMode() === 'fit'"
               (click)="setZoom('fit')"
-              aria-label="Fit preview to width"
+              [attr.aria-label]="'barcode-generator.bulkPreview.fitPreviewToWidthAria' | transloco"
             >
-              Fit
+              {{ 'barcode-generator.bulkPreview.fit' | transloco }}
             </button>
             <button
               type="button"
               class="zoom-btn"
               [class.is-active]="state.zoomMode() === '100'"
               (click)="setZoom('100')"
-              aria-label="Zoom to 100% actual print size"
+              [attr.aria-label]="'barcode-generator.bulkPreview.zoomTo100ActualPrintSize' | transloco"
             >
               100%
             </button>
@@ -97,7 +99,7 @@ import { BulkGeneratorService } from '../../services/bulk-generator.service';
               class="zoom-btn"
               [class.is-active]="state.zoomMode() === '150'"
               (click)="setZoom('150')"
-              aria-label="Zoom to 150%"
+              [attr.aria-label]="'barcode-generator.bulkPreview.zoomTo150Aria' | transloco"
             >
               150%
             </button>
@@ -111,19 +113,19 @@ import { BulkGeneratorService } from '../../services/bulk-generator.service';
                 class="page-nav-btn"
                 [disabled]="state.previewPage() <= 1"
                 (click)="state.prevPage()"
-                aria-label="Previous sheet page"
+                [attr.aria-label]="'barcode-generator.bulkPreview.previousSheetPageAria' | transloco"
               >
                 <ts-icon name="chevron-left" [size]="14" />
               </button>
               <span class="page-indicator">
-                Page {{ state.previewPage() }} of {{ state.totalPreviewPages() }}
+                {{ 'barcode-generator.bulkPreview.pageOf' | transloco : { v0: (state.previewPage()), v1: (state.totalPreviewPages()) } }}
               </span>
               <button
                 type="button"
                 class="page-nav-btn"
                 [disabled]="state.previewPage() >= state.totalPreviewPages()"
                 (click)="state.nextPage()"
-                aria-label="Next sheet page"
+                [attr.aria-label]="'barcode-generator.bulkPreview.nextSheetPageAria' | transloco"
               >
                 <ts-icon name="chevron-right" [size]="14" />
               </button>
@@ -134,31 +136,31 @@ import { BulkGeneratorService } from '../../services/bulk-generator.service';
 
       <!-- Caption Styling Toast / Bottom Sheet Popup (Runtime, does not affect barcodes) -->
       @if (state.hasCaptions() && isCaptionToastOpen()) {
-        <div class="caption-toast-overlay" (click)="onOverlayClick($event)" role="dialog" aria-label="Caption Formatting">
+        <div class="caption-toast-overlay" (click)="onOverlayClick($event)" role="dialog" [attr.aria-label]="'barcode-generator.bulkPreview.captionFormattingAria' | transloco">
           <div class="caption-toast-card">
             <div class="sheet-drag-handle" aria-hidden="true"></div>
             <!-- Toast Header -->
             <div class="caption-toast-header">
               <div class="toast-title-row">
                 <ts-icon name="type" [size]="13" class="toast-title-icon" />
-                <span class="toast-title">Caption Styling</span>
-                <span class="toast-live-chip">Live</span>
+                <span class="toast-title">{{ 'barcode-generator.bulkPreview.captionStyling' | transloco }}</span>
+                <span class="toast-live-chip">{{ 'barcode-generator.bulkPreview.live' | transloco }}</span>
               </div>
               <div class="toast-actions">
                 <button
                   type="button"
                   class="toast-reset-btn"
                   (click)="state.resetCaptionStyle()"
-                  title="Reset caption styles"
+                  [attr.title]="'barcode-generator.bulkPreview.resetCaptionStylesTitle' | transloco"
                 >
-                  Reset
+                  {{ 'barcode-generator.bulkPreview.reset' | transloco }}
                 </button>
                 <button
                   type="button"
                   class="toast-close-btn"
                   (click)="isCaptionToastOpen.set(false)"
-                  title="Close popup"
-                  aria-label="Close caption formatting popup"
+                  [attr.title]="'barcode-generator.bulkPreview.closePopupTitle' | transloco"
+                  [attr.aria-label]="'barcode-generator.bulkPreview.closeCaptionFormattingPopupAria' | transloco"
                 >
                   <ts-icon name="x" [size]="12" />
                 </button>
@@ -169,13 +171,13 @@ import { BulkGeneratorService } from '../../services/bulk-generator.service';
             <div class="caption-toast-body">
               <!-- Size Control: Dropdown on xs mobile, pill buttons on larger -->
               <div class="toast-field-row">
-                <span class="toast-field-label">Size</span>
+                <span class="toast-field-label">{{ 'barcode-generator.bulkPreview.size' | transloco }}</span>
                 @if (responsive.isXs()) {
                   <select
                     class="toast-size-select"
                     [ngModel]="state.captionFontSizePt()"
                     (ngModelChange)="state.captionFontSizePt.set($event)"
-                    aria-label="Caption font size"
+                    [attr.aria-label]="'barcode-generator.bulkPreview.captionFontSizeAria' | transloco"
                   >
                     @for (s of fontSizes; track s.id) {
                       <option [ngValue]="s.value">{{ s.label }}</option>
@@ -199,7 +201,7 @@ import { BulkGeneratorService } from '../../services/bulk-generator.service';
 
               <!-- Color Palette -->
               <div class="toast-field-row">
-                <span class="toast-field-label">Color</span>
+                <span class="toast-field-label">{{ 'barcode-generator.bulkPreview.color' | transloco }}</span>
                 <div class="toast-colors-row">
                   @for (c of colorPresets; track c.color) {
                     <button
@@ -215,7 +217,7 @@ import { BulkGeneratorService } from '../../services/bulk-generator.service';
                       }
                     </button>
                   }
-                  <label class="custom-color-btn" title="Choose custom color">
+                  <label class="custom-color-btn" [attr.title]="'barcode-generator.bulkPreview.chooseCustomColorTitle' | transloco">
                     <input
                       type="color"
                       class="hidden-color-input"
@@ -229,14 +231,14 @@ import { BulkGeneratorService } from '../../services/bulk-generator.service';
 
               <!-- Format (Bold, Mono, Case, Alignment) -->
               <div class="toast-field-row">
-                <span class="toast-field-label">Style</span>
+                <span class="toast-field-label">{{ 'barcode-generator.bulkPreview.style' | transloco }}</span>
                 <div class="toast-format-row">
                   <button
                     type="button"
                     class="toast-pill-btn is-icon"
                     [class.is-active]="state.captionBold()"
                     (click)="state.captionBold.update(b => !b)"
-                    title="Bold"
+                    [attr.title]="'barcode-generator.bulkPreview.boldTitle' | transloco"
                   >
                     <strong>B</strong>
                   </button>
@@ -246,9 +248,9 @@ import { BulkGeneratorService } from '../../services/bulk-generator.service';
                     class="toast-pill-btn"
                     [class.is-active]="state.captionFontFamily() === 'mono'"
                     (click)="toggleFontFamily()"
-                    title="Monospace"
+                    [attr.title]="'barcode-generator.bulkPreview.monospaceTitle' | transloco"
                   >
-                    Mono
+                    {{ 'barcode-generator.bulkPreview.mono' | transloco }}
                   </button>
 
                   <button
@@ -256,9 +258,9 @@ import { BulkGeneratorService } from '../../services/bulk-generator.service';
                     class="toast-pill-btn"
                     [class.is-active]="state.captionTransform() === 'uppercase'"
                     (click)="toggleTransform()"
-                    title="UPPERCASE"
+                    [attr.title]="'barcode-generator.bulkPreview.uppercaseTitle' | transloco"
                   >
-                    AA
+                    {{ 'barcode-generator.bulkPreview.aa' | transloco }}
                   </button>
 
                   <div class="toast-sep"></div>
@@ -269,7 +271,7 @@ import { BulkGeneratorService } from '../../services/bulk-generator.service';
                       class="toast-align-btn"
                       [class.is-active]="state.captionAlign() === 'left'"
                       (click)="state.captionAlign.set('left')"
-                      title="Align Left"
+                      [attr.title]="'barcode-generator.bulkPreview.alignLeftTitle' | transloco"
                     >
                       L
                     </button>
@@ -278,7 +280,7 @@ import { BulkGeneratorService } from '../../services/bulk-generator.service';
                       class="toast-align-btn"
                       [class.is-active]="state.captionAlign() === 'center'"
                       (click)="state.captionAlign.set('center')"
-                      title="Align Center"
+                      [attr.title]="'barcode-generator.bulkPreview.alignCenterTitle' | transloco"
                     >
                       C
                     </button>
@@ -287,7 +289,7 @@ import { BulkGeneratorService } from '../../services/bulk-generator.service';
                       class="toast-align-btn"
                       [class.is-active]="state.captionAlign() === 'right'"
                       (click)="state.captionAlign.set('right')"
-                      title="Align Right"
+                      [attr.title]="'barcode-generator.bulkPreview.alignRightTitle' | transloco"
                     >
                       R
                     </button>
@@ -298,7 +300,7 @@ import { BulkGeneratorService } from '../../services/bulk-generator.service';
 
             <!-- Toast Footer Note -->
             <div class="caption-toast-footer">
-              <span>Instant preview • Barcodes not affected</span>
+              <span>{{ 'barcode-generator.bulkPreview.instantPreviewBarcodesNotAffected' | transloco }}</span>
             </div>
           </div>
         </div>
@@ -308,13 +310,13 @@ import { BulkGeneratorService } from '../../services/bulk-generator.service';
       @if (isRollMode() && state.activeValidRecords().length > 0) {
         <div class="roll-series-meta-bar">
           <div class="roll-specs-text">
-            <span class="roll-specs-count">{{ state.activeValidRecords().length }} labels on roll</span>
-            <span class="roll-specs-dims">({{ state.currentRollPreset().widthMm }} × {{ state.currentRollPreset().heightMm }} mm · 203 / 300 DPI)</span>
+            <span class="roll-specs-count">{{ 'barcode-generator.bulkPreview.labelsOnRoll' | transloco : { v0: (state.activeValidRecords().length) } }}</span>
+            <span class="roll-specs-dims">{{ 'barcode-generator.bulkPreview.mm203300Dpi' | transloco : { v0: (state.currentRollPreset().widthMm), v1: (state.currentRollPreset().heightMm) } }}</span>
           </div>
           <div class="roll-tracker-wrap">
-            <span class="roll-tracker-text">Label {{ rollCurrentIndex() }} of {{ state.activeValidRecords().length }}</span>
+            <span class="roll-tracker-text">{{ 'barcode-generator.bulkPreview.labelOf' | transloco : { v0: (rollCurrentIndex()), v1: (state.activeValidRecords().length) } }}</span>
             <div class="roll-jump-wrap">
-              <label for="rollJumpInput" class="sr-only">Jump to label number</label>
+              <label for="rollJumpInput" class="sr-only">{{ 'barcode-generator.bulkPreview.jumpToLabelNumberTitle' | transloco }}</label>
               <input
                 id="rollJumpInput"
                 type="number"
@@ -323,7 +325,7 @@ import { BulkGeneratorService } from '../../services/bulk-generator.service';
                 min="1"
                 [max]="state.activeValidRecords().length"
                 (change)="onJumpToRollLabel($event)"
-                title="Jump to label number"
+                [attr.title]="'barcode-generator.bulkPreview.jumpToLabelNumberTitle' | transloco"
               />
             </div>
           </div>
@@ -333,8 +335,7 @@ import { BulkGeneratorService } from '../../services/bulk-generator.service';
       <!-- Preview Canvas Area -->
       <div
         class="preview-canvas-area custom-scrollbar"
-        #scrollContainer
-        (scroll)="onCanvasScroll()"
+        #scrollContainer (scroll)="onCanvasScroll()"
       >
         <!-- 1. Print Sheet Mode Preview (Single Page Model SVG) -->
         @if (isSheetMode()) {
@@ -348,7 +349,7 @@ import { BulkGeneratorService } from '../../services/bulk-generator.service';
                 (keydown.space)="sheetFileInput.click()"
                 tabindex="0"
                 role="button"
-                aria-label="Upload CSV or TSV file to populate preview"
+                [attr.aria-label]="'barcode-generator.bulkPreview.uploadCsvOrTsvFileTo' | transloco"
               >
                 <input
                   #sheetFileInput
@@ -358,15 +359,15 @@ import { BulkGeneratorService } from '../../services/bulk-generator.service';
                   (change)="onPreviewFileSelected($event)"
                 />
                 <ts-icon name="upload-cloud" [size]="40" class="empty-icon" />
-                <span class="empty-title">Sheet preview</span>
-                <span class="empty-desc">Drop a CSV, TSV or text file anywhere, or click to upload.</span>
-                <span class="empty-action-badge">Upload CSV / TSV</span>
+                <span class="empty-title">{{ 'barcode-generator.bulkPreview.sheetPreview' | transloco }}</span>
+                <span class="empty-desc">{{ 'barcode-generator.bulkPreview.dropACsvTsvOrText' | transloco }}</span>
+                <span class="empty-action-badge">{{ 'barcode-generator.bulkPreview.uploadCsvTsv' | transloco }}</span>
               </div>
             } @else {
               @if (!state.isGenerated()) {
                 <div class="un-generated-banner" role="status">
                   <ts-icon name="layers" [size]="15" />
-                  <span>Click Generate in the left panel to create barcodes</span>
+                  <span>{{ 'barcode-generator.bulkPreview.clickGenerateInTheLeftPanel' | transloco }}</span>
                 </div>
               }
 
@@ -382,7 +383,7 @@ import { BulkGeneratorService } from '../../services/bulk-generator.service';
 
               <div class="print-actual-size-notice">
                 <ts-icon name="info" [size]="13" />
-                <span>Print at 100%, actual size. Do not use Fit to page.</span>
+                <span>{{ 'barcode-generator.bulkPanel.printAt100ActualSizeDo' | transloco }}</span>
               </div>
             }
           </div>
@@ -399,7 +400,7 @@ import { BulkGeneratorService } from '../../services/bulk-generator.service';
                 (keydown.space)="rollFileInput.click()"
                 tabindex="0"
                 role="button"
-                aria-label="Upload CSV or TSV file to populate roll preview"
+                [attr.aria-label]="'barcode-generator.bulkPreview.uploadCsvOrTsvFileTo2' | transloco"
               >
                 <input
                   #rollFileInput
@@ -409,15 +410,15 @@ import { BulkGeneratorService } from '../../services/bulk-generator.service';
                   (change)="onPreviewFileSelected($event)"
                 />
                 <ts-icon name="upload-cloud" [size]="40" class="empty-icon" />
-                <span class="empty-title">Roll preview</span>
-                <span class="empty-desc">Drop a CSV, TSV or text file anywhere, or click to upload.</span>
-                <span class="empty-action-badge">Upload CSV / TSV</span>
+                <span class="empty-title">{{ 'barcode-generator.bulkPreview.rollPreview' | transloco }}</span>
+                <span class="empty-desc">{{ 'barcode-generator.bulkPreview.dropACsvTsvOrText' | transloco }}</span>
+                <span class="empty-action-badge">{{ 'barcode-generator.bulkPreview.uploadCsvTsv' | transloco }}</span>
               </div>
             } @else {
               @if (!state.isGenerated()) {
                 <div class="un-generated-banner" role="status">
                   <ts-icon name="layers" [size]="15" />
-                  <span>Click Generate in the left panel to create barcodes</span>
+                  <span>{{ 'barcode-generator.bulkPreview.clickGenerateInTheLeftPanel' | transloco }}</span>
                 </div>
               }
 
@@ -436,10 +437,10 @@ import { BulkGeneratorService } from '../../services/bulk-generator.service';
                     <div class="roll-item-header">
                       <span class="roll-item-num">#{{ item.model.index }}</span>
                       @if (item.model.effectiveXmm) {
-                        <span class="roll-item-x">{{ item.model.effectiveXmm.toFixed(2) }} mm module</span>
+                        <span class="roll-item-x">{{ 'barcode-generator.bulkPreview.mmModule' | transloco : { v0: (item.model.effectiveXmm.toFixed(2)) } }}</span>
                       }
                       @if (item.model.isReducedHeight) {
-                        <span class="roll-item-tag">truncated height</span>
+                        <span class="roll-item-tag">{{ 'barcode-generator.bulkPreview.truncatedHeight' | transloco }}</span>
                       }
                     </div>
 
@@ -479,7 +480,7 @@ import { BulkGeneratorService } from '../../services/bulk-generator.service';
             @if (!state.isGenerated() && state.activeValidRecords().length > 0) {
               <div class="un-generated-banner zip-banner" role="status">
                 <ts-icon name="layers" [size]="15" />
-                <span>Click Generate in the left panel to create barcodes</span>
+                <span>{{ 'barcode-generator.bulkPreview.clickGenerateInTheLeftPanel' | transloco }}</span>
               </div>
             }
 
@@ -504,7 +505,7 @@ import { BulkGeneratorService } from '../../services/bulk-generator.service';
             @if (zipPreviewItems().length === 0) {
               <div class="zip-empty-banner">
                 <ts-icon name="layers" [size]="24" />
-                <span>Enter valid barcode data in the left panel to preview outputs.</span>
+                <span>{{ 'barcode-generator.bulkPreview.enterValidBarcodeDataInThe' | transloco }}</span>
               </div>
             }
           </div>
@@ -520,12 +521,12 @@ import { BulkGeneratorService } from '../../services/bulk-generator.service';
               @if (vs.failed === 0) {
                 <span class="verification-badge is-verified">
                   <ts-icon name="check" [size]="12" />
-                  <span>{{ vs.verified }} of {{ vs.total }} verified</span>
+                  <span>{{ 'barcode-generator.bulkPreview.ofVerified' | transloco : { v0: (vs.verified), v1: (vs.total) } }}</span>
                 </span>
               } @else {
                 <span class="verification-badge is-warning">
                   <ts-icon name="circle-alert" [size]="12" />
-                  <span>{{ vs.verified }} of {{ vs.total }} verified, {{ vs.failed }} failed</span>
+                  <span>{{ 'barcode-generator.bulkPreview.ofVerifiedFailed' | transloco : { v0: (vs.verified), v1: (vs.total), v2: (vs.failed) } }}</span>
                 </span>
               }
             }
@@ -543,10 +544,10 @@ import { BulkGeneratorService } from '../../services/bulk-generator.service';
               class="action-btn is-outline is-warn"
               [disabled]="isActionDisabled()"
               (click)="onDownloadVerifiedOnly()"
-              title="Download only barcodes that passed decoder verification"
+              [attr.title]="'barcode-generator.bulkPreview.downloadOnlyBarcodesThatPassedDecoder' | transloco"
             >
               <ts-icon name="download" [size]="14" />
-              <span>Download verified only</span>
+              <span>{{ 'barcode-generator.bulkPreview.downloadVerifiedOnly' | transloco }}</span>
             </button>
           }
 
@@ -560,7 +561,7 @@ import { BulkGeneratorService } from '../../services/bulk-generator.service';
               [title]="actionButtonTooltip('Print only the labels (actual size, no browser headers/footers)')"
             >
               <ts-icon name="printer" [size]="14" />
-              <span>Print</span>
+              <span>{{ 'barcode-generator.bulkPreview.print' | transloco }}</span>
             </button>
           }
 
@@ -573,8 +574,8 @@ import { BulkGeneratorService } from '../../services/bulk-generator.service';
             [title]="actionButtonTooltip('Download generated barcodes')"
           >
             <ts-icon name="download" [size]="14" />
-            <span class="download-label-full">Download {{ state.activeValidRecords().length }} barcodes</span>
-            <span class="download-label-short">Download ({{ state.activeValidRecords().length }})</span>
+            <span class="download-label-full">{{ 'barcode-generator.bulkPreview.downloadBarcodes' | transloco : { v0: (state.activeValidRecords().length) } }}</span>
+            <span class="download-label-short">{{ 'barcode-generator.bulkPreview.download' | transloco : { v0: (state.activeValidRecords().length) } }}</span>
           </button>
 
           <!-- More Options Dropdown -->
@@ -584,7 +585,7 @@ import { BulkGeneratorService } from '../../services/bulk-generator.service';
               class="action-btn is-more"
               [disabled]="isActionDisabled()"
               (click)="toggleMoreMenu($event)"
-              aria-label="More export options"
+              [attr.aria-label]="'barcode-generator.bulkPreview.moreExportOptionsAria' | transloco"
             >
               <ts-icon name="ellipsis" [size]="14" />
             </button>
@@ -599,7 +600,7 @@ import { BulkGeneratorService } from '../../services/bulk-generator.service';
                     (click)="onPrintAlignment()"
                   >
                     <ts-icon name="crosshair" [size]="13" />
-                    <span>Print alignment test sheet</span>
+                    <span>{{ 'barcode-generator.bulkPreview.printAlignmentTestSheet' | transloco }}</span>
                   </button>
                 }
 
@@ -610,7 +611,7 @@ import { BulkGeneratorService } from '../../services/bulk-generator.service';
                   (click)="onExportManifest()"
                 >
                   <ts-icon name="file-text" [size]="13" />
-                  <span>Export manifest (CSV)</span>
+                  <span>{{ 'barcode-generator.bulkPreview.exportManifestCsv' | transloco }}</span>
                 </button>
 
                 @if (hasErrors()) {
@@ -621,7 +622,7 @@ import { BulkGeneratorService } from '../../services/bulk-generator.service';
                     (click)="onExportErrorReport()"
                   >
                     <ts-icon name="circle-alert" [size]="13" />
-                    <span>Export error report (CSV)</span>
+                    <span>{{ 'barcode-generator.bulkPreview.exportErrorReportCsv' | transloco }}</span>
                   </button>
                 }
               </div>
@@ -2436,13 +2437,22 @@ export class BarcodeBulkPreviewComponent {
     return o === 'zip-png' || o === 'zip-svg';
   });
 
+  private readonly i18n = inject(ToolI18nService, { optional: true });
+
   readonly previewAriaLabel = computed<string>(() => {
+    this.i18n?.locale();
     if (this.isSheetMode()) {
-      return `Page ${this.state.previewPage()} of ${this.state.totalPreviewPages()}, ${this.state.labelsPerPage()} labels`;
+      return tKey('barcode-generator.bulkPreview.pageLabelsAria', {
+        v0: this.state.previewPage(),
+        v1: this.state.totalPreviewPages(),
+        v2: this.state.labelsPerPage()
+      });
     } else if (this.isRollMode()) {
-      return `Label roll series, ${this.state.activeValidRecords().length} labels`;
+      return tKey('barcode-generator.bulkPreview.rollSeriesAria', {
+        v0: this.state.activeValidRecords().length
+      });
     }
-    return 'Bulk barcode preview';
+    return tKey('barcode-generator.bulkPreview.bulkBarcodePreviewAria');
   });
 
   setZoom(mode: 'fit' | '100' | '150'): void {
@@ -2531,7 +2541,7 @@ export class BarcodeBulkPreviewComponent {
 
   actionButtonTooltip(defaultTip: string): string {
     if (!this.state.isGenerated()) {
-      return 'Click Generate in the left panel to create barcodes.';
+      return tKey('barcode-generator.bulkPreview.clickGenerateHint');
     }
     return defaultTip;
   }
@@ -2558,18 +2568,25 @@ export class BarcodeBulkPreviewComponent {
   }
 
   readonly actionSummaryText = computed<string>(() => {
+    this.i18n?.locale();
     const total = this.state.activeValidRecords().length;
-    if (total === 0) return '0 labels ready';
+    if (total === 0) return tKey('barcode-generator.bulkPreview.zeroLabelsReady');
 
     if (this.isSheetMode()) {
       const pages = this.state.totalPreviewPages();
       const curr = this.state.previewPage();
-      return `${total} labels, ${pages} ${pages === 1 ? 'page' : 'pages'} (Page ${curr} of ${pages})`;
+      const pagesWord = tKey(pages === 1 ? 'barcode-generator.bulkPreview.pageSingular' : 'barcode-generator.bulkPreview.pagePlural');
+      return tKey('barcode-generator.bulkPreview.labelsPagesCount', {
+        v0: total,
+        v1: pages,
+        v2: pagesWord,
+        v3: curr
+      });
     } else if (this.isRollMode()) {
       const roll = this.state.currentRollPreset();
-      return `${total} labels on roll (${roll.name})`;
+      return tKey('barcode-generator.bulkPreview.labelsOnRollCount', { v0: total, v1: roll.name });
     }
-    return `${total} barcodes ready`;
+    return tKey('barcode-generator.bulkPreview.barcodesReady', { v0: total });
   });
 
   readonly hasFitWarning = computed<boolean>(() => {

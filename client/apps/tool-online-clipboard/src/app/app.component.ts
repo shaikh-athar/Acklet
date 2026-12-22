@@ -4,10 +4,11 @@ import { ToolLayoutComponent, ToolShellConfig } from '@acklet/tool-shell';
 import { TOOL_REGISTRY, ToolRegistryItem } from '@acklet/tool-registry';
 import { ClipboardComponent } from '../clipboard.component';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [CommonModule, ToolLayoutComponent, ClipboardComponent],
+  imports: [CommonModule, ToolLayoutComponent, ClipboardComponent, TranslocoPipe],
   template: `
     <ts-shell 
       [tool]="manifest" 

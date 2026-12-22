@@ -3,6 +3,8 @@ import { Component, inject, signal, computed, ChangeDetectionStrategy, OnInit } 
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { TsIconComponent } from '@acklet/tool-shell';
+import { ToolMappedIconComponent } from '@acklet/icons';
+import { PlatformBrandIconComponent } from '../shared/platform-brand-icon.component';
 import { DeviceStudioStateService, resetDeviceStudioScroll } from '../../services/device-studio-state.service';
 import { WebcamService } from '../../services/webcam.service';
 import { MicrophoneService } from '../../services/microphone.service';
@@ -11,18 +13,20 @@ import { SpeedTestService } from '../../services/speed-test.service';
 import { ScreenShareService } from '../../services/screen-share.service';
 import { CheckStatus, DeviceStudioTab, MeetingReadinessResult } from '../../models/device.models';
 
+import { TranslocoPipe } from '@jsverse/transloco';
+import { tKey } from '@acklet/shared';
 @Component({
   selector: 'app-meeting-readiness',
   standalone: true,
-  imports: [CommonModule, TsIconComponent],
+  imports: [CommonModule, TsIconComponent, ToolMappedIconComponent, PlatformBrandIconComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="readiness-card">
       <div class="readiness-header">
         <div class="header-info">
-          <h2 class="readiness-title">Meeting Readiness Test</h2>
+          <h2 class="readiness-title">{{ 'device-studio.meetingReadiness.meetingReadinessTest' | transloco }}</h2>
           <p class="readiness-subtitle">
-            Quickly check your camera, microphone, speakers, and connection before joining a call.
+            {{ 'device-studio.meetingReadiness.quicklyCheckYourCameraMicrophoneSpeakers' | transloco }}
           </p>
         </div>
 
@@ -31,14 +35,14 @@ import { CheckStatus, DeviceStudioTab, MeetingReadinessResult } from '../../mode
           class="run-audit-btn"
           [disabled]="isRunning()"
           (click)="runReadinessAudit()"
-          aria-label="Run quick meeting readiness test"
+          [attr.aria-label]="'device-studio.meetingReadiness.runQuickMeetingReadinessTestAria' | transloco"
         >
           @if (isRunning()) {
             <ts-icon name="loader" [size]="16" class="spin" />
-            <span>Checking {{ currentStepText() }}...</span>
+            <span>{{ 'device-studio.meetingReadiness.checking' | transloco : { v0: (currentStepText()) } }}</span>
           } @else {
             <ts-icon name="play" [size]="16" />
-            <span>Run Quick Check</span>
+            <span>{{ 'device-studio.meetingReadiness.runQuickCheck' | transloco }}</span>
           }
         </button>
       </div>
@@ -49,20 +53,28 @@ import { CheckStatus, DeviceStudioTab, MeetingReadinessResult } from '../../mode
         <div
           class="check-item"
           [attr.data-status]="result().camera"
-          (click)="openModule('webcam', '/devicestudio/webcam')"
+          (click)="openModule('webcam', '/device-studio/webcam')"
+          (pointerenter)="hoveredCheckId.set('webcam')"
+          (pointerleave)="clearHoveredCheck('webcam')"
+          (focusin)="focusedCheckId.set('webcam')"
+          (focusout)="clearFocusedCheck('webcam')"
           role="button"
           tabindex="0"
-          title="Click to open Webcam Test"
+          [attr.title]="'device-studio.meetingReadiness.clickToOpenWebcamTestTitle' | transloco"
         >
           <div class="check-icon-wrap">
-            <ts-icon name="camera" [size]="16" />
+            <app-tool-mapped-icon
+              toolId="device-studio/webcam"
+              [size]="17"
+              [active]="hoveredCheckId() === 'webcam' || focusedCheckId() === 'webcam'"
+            />
           </div>
           <div class="check-body">
             <div class="check-title-row">
-              <span class="check-name">Camera</span>
+              <span class="check-name">{{ 'device-studio.meetingReadiness.camera' | transloco }}</span>
               <span class="status-pill">{{ formatStatus(result().camera) }}</span>
             </div>
-            <p class="check-desc">{{ result().cameraDetail || 'Resolution & video stream' }}</p>
+            <p class="check-desc">{{ result().cameraDetail || ('device-studio.meetingReadiness.cameraDefaultDesc' | transloco) }}</p>
           </div>
         </div>
 
@@ -70,20 +82,28 @@ import { CheckStatus, DeviceStudioTab, MeetingReadinessResult } from '../../mode
         <div
           class="check-item"
           [attr.data-status]="result().mic"
-          (click)="openModule('microphone', '/devicestudio/microphone')"
+          (click)="openModule('microphone', '/device-studio/microphone')"
+          (pointerenter)="hoveredCheckId.set('microphone')"
+          (pointerleave)="clearHoveredCheck('microphone')"
+          (focusin)="focusedCheckId.set('microphone')"
+          (focusout)="clearFocusedCheck('microphone')"
           role="button"
           tabindex="0"
-          title="Click to open Microphone Test"
+          [attr.title]="'device-studio.meetingReadiness.clickToOpenMicrophoneTestTitle' | transloco"
         >
           <div class="check-icon-wrap">
-            <ts-icon name="mic" [size]="16" />
+            <app-tool-mapped-icon
+              toolId="device-studio/microphone"
+              [size]="17"
+              [active]="hoveredCheckId() === 'microphone' || focusedCheckId() === 'microphone'"
+            />
           </div>
           <div class="check-body">
             <div class="check-title-row">
-              <span class="check-name">Microphone</span>
+              <span class="check-name">{{ 'device-studio.meetingReadiness.microphone' | transloco }}</span>
               <span class="status-pill">{{ formatStatus(result().mic) }}</span>
             </div>
-            <p class="check-desc">{{ result().micDetail || 'Input level & voice response' }}</p>
+            <p class="check-desc">{{ result().micDetail || ('device-studio.meetingReadiness.micDefaultDesc' | transloco) }}</p>
           </div>
         </div>
 
@@ -91,20 +111,28 @@ import { CheckStatus, DeviceStudioTab, MeetingReadinessResult } from '../../mode
         <div
           class="check-item"
           [attr.data-status]="result().speaker"
-          (click)="openModule('speaker', '/devicestudio/speaker')"
+          (click)="openModule('speaker', '/device-studio/speaker')"
+          (pointerenter)="hoveredCheckId.set('speaker')"
+          (pointerleave)="clearHoveredCheck('speaker')"
+          (focusin)="focusedCheckId.set('speaker')"
+          (focusout)="clearFocusedCheck('speaker')"
           role="button"
           tabindex="0"
-          title="Click to open Speaker Test"
+          [attr.title]="'device-studio.meetingReadiness.clickToOpenSpeakerTestTitle' | transloco"
         >
           <div class="check-icon-wrap">
-            <ts-icon name="headphones" [size]="16" />
+            <app-tool-mapped-icon
+              toolId="device-studio/speaker"
+              [size]="17"
+              [active]="hoveredCheckId() === 'speaker' || focusedCheckId() === 'speaker'"
+            />
           </div>
           <div class="check-body">
             <div class="check-title-row">
-              <span class="check-name">Speaker & Output</span>
+              <span class="check-name">{{ 'device-studio.meetingReadiness.speakerOutput' | transloco }}</span>
               <span class="status-pill">{{ formatStatus(result().speaker) }}</span>
             </div>
-            <p class="check-desc">{{ result().speakerDetail || 'Sound playback' }}</p>
+            <p class="check-desc">{{ result().speakerDetail || ('device-studio.meetingReadiness.speakerDefaultDesc' | transloco) }}</p>
           </div>
         </div>
 
@@ -112,20 +140,28 @@ import { CheckStatus, DeviceStudioTab, MeetingReadinessResult } from '../../mode
         <div
           class="check-item"
           [attr.data-status]="result().network"
-          (click)="openModule('speed', '/devicestudio/speed')"
+          (click)="openModule('speed', '/device-studio/speed')"
+          (pointerenter)="hoveredCheckId.set('speed')"
+          (pointerleave)="clearHoveredCheck('speed')"
+          (focusin)="focusedCheckId.set('speed')"
+          (focusout)="clearFocusedCheck('speed')"
           role="button"
           tabindex="0"
-          title="Click to open Internet Speed Test"
+          [attr.title]="'device-studio.meetingReadiness.clickToOpenInternetSpeedTest' | transloco"
         >
           <div class="check-icon-wrap">
-            <ts-icon name="wifi" [size]="16" />
+            <app-tool-mapped-icon
+              toolId="device-studio/speed"
+              [size]="17"
+              [active]="hoveredCheckId() === 'speed' || focusedCheckId() === 'speed'"
+            />
           </div>
           <div class="check-body">
             <div class="check-title-row">
-              <span class="check-name">Connection Stability</span>
+              <span class="check-name">{{ 'device-studio.meetingReadiness.connectionStability' | transloco }}</span>
               <span class="status-pill">{{ formatStatus(result().network) }}</span>
             </div>
-            <p class="check-desc">{{ result().networkDetail || 'Latency & ping response' }}</p>
+            <p class="check-desc">{{ result().networkDetail || ('device-studio.meetingReadiness.networkDefaultDesc' | transloco) }}</p>
           </div>
         </div>
 
@@ -133,20 +169,28 @@ import { CheckStatus, DeviceStudioTab, MeetingReadinessResult } from '../../mode
         <div
           class="check-item"
           [attr.data-status]="result().screenShare"
-          (click)="openModule('screen', '/devicestudio/screen')"
+          (click)="openModule('screen', '/device-studio/screen')"
+          (pointerenter)="hoveredCheckId.set('screen')"
+          (pointerleave)="clearHoveredCheck('screen')"
+          (focusin)="focusedCheckId.set('screen')"
+          (focusout)="clearFocusedCheck('screen')"
           role="button"
           tabindex="0"
-          title="Click to open Screen Share Test"
+          [attr.title]="'device-studio.meetingReadiness.clickToOpenScreenShareTest' | transloco"
         >
           <div class="check-icon-wrap">
-            <ts-icon name="screen" [size]="16" />
+            <app-tool-mapped-icon
+              toolId="device-studio/screen"
+              [size]="17"
+              [active]="hoveredCheckId() === 'screen' || focusedCheckId() === 'screen'"
+            />
           </div>
           <div class="check-body">
             <div class="check-title-row">
-              <span class="check-name">Screen Sharing</span>
+              <span class="check-name">{{ 'device-studio.historyReportsModule.screenSharing' | transloco }}</span>
               <span class="status-pill">{{ formatStatus(result().screenShare) }}</span>
             </div>
-            <p class="check-desc">{{ result().screenShareDetail || 'Display sharing support' }}</p>
+            <p class="check-desc">{{ result().screenShareDetail || ('device-studio.meetingReadiness.screenDefaultDesc' | transloco) }}</p>
           </div>
         </div>
       </div>
@@ -161,10 +205,10 @@ import { CheckStatus, DeviceStudioTab, MeetingReadinessResult } from '../../mode
               </div>
               <div>
                 <h4 class="guidance-title">
-                  {{ activeIssues().length }} {{ activeIssues().length === 1 ? 'Component Needs' : 'Components Need' }} Attention
+                  {{ (activeIssues().length === 1 ? 'device-studio.meetingReadiness.componentNeedsAttentionOne' : 'device-studio.meetingReadiness.componentsNeedAttentionMany') | transloco : { count: activeIssues().length } }}
                 </h4>
                 <p class="guidance-subtitle">
-                  Review the causes and recommended steps below to optimize your meeting setup.
+                  {{ 'device-studio.meetingReadiness.reviewTheCausesAndRecommendedSteps' | transloco }}
                 </p>
               </div>
             </div>
@@ -180,15 +224,15 @@ import { CheckStatus, DeviceStudioTab, MeetingReadinessResult } from '../../mode
                   <div class="issue-name-row">
                     <span class="issue-name">{{ issue.name }}</span>
                     <span class="issue-badge" [class.fail]="issue.status === 'fail'" [class.warn]="issue.status === 'warn'">
-                      {{ issue.status === 'fail' ? 'Failed' : 'Warning' }}
+                      {{ (issue.status === 'fail' ? 'device-studio.meetingReadiness.statusFailed' : 'device-studio.meetingReadiness.statusWarning') | transloco }}
                     </span>
                   </div>
                   <div class="issue-cause">
-                    <span class="cause-label">Reason:</span>
+                    <span class="cause-label">{{ 'device-studio.meetingReadiness.reason' | transloco }}</span>
                     <span class="cause-text">{{ issue.reason }}</span>
                   </div>
                   <div class="issue-solution">
-                    <span class="solution-label">How to fix:</span>
+                    <span class="solution-label">{{ 'device-studio.meetingReadiness.howToFix' | transloco }}</span>
                     <span class="solution-text">{{ issue.recommendation }}</span>
                   </div>
                 </div>
@@ -206,23 +250,35 @@ import { CheckStatus, DeviceStudioTab, MeetingReadinessResult } from '../../mode
 
       <!-- App Compatibility Matrix Footer -->
       <div class="app-matrix-footer">
-        <span class="matrix-label">Platform Compatibility:</span>
+        <span class="matrix-label">{{ 'device-studio.meetingReadiness.platformCompatibility' | transloco }}</span>
         <div class="matrix-badges">
           <div class="app-pill" [class.ready]="result().appsReadiness.zoom">
-            <ts-icon [name]="result().appsReadiness.zoom ? 'check' : 'clock'" [size]="13" />
-            <span>Zoom</span>
+            <app-platform-brand-icon platform="zoom" [size]="15" />
+            <span>{{ 'device-studio.meetingReadiness.zoom' | transloco }}</span>
+            @if (result().appsReadiness.zoom) {
+              <ts-icon name="check" [size]="12" class="app-ready-check" />
+            }
           </div>
           <div class="app-pill" [class.ready]="result().appsReadiness.meet">
-            <ts-icon [name]="result().appsReadiness.meet ? 'check' : 'clock'" [size]="13" />
-            <span>Google Meet</span>
+            <app-platform-brand-icon platform="meet" [size]="15" />
+            <span>{{ 'device-studio.meetingReadiness.googleMeet' | transloco }}</span>
+            @if (result().appsReadiness.meet) {
+              <ts-icon name="check" [size]="12" class="app-ready-check" />
+            }
           </div>
           <div class="app-pill" [class.ready]="result().appsReadiness.teams">
-            <ts-icon [name]="result().appsReadiness.teams ? 'check' : 'clock'" [size]="13" />
-            <span>MS Teams</span>
+            <app-platform-brand-icon platform="teams" [size]="15" />
+            <span>{{ 'device-studio.meetingReadiness.msTeams' | transloco }}</span>
+            @if (result().appsReadiness.teams) {
+              <ts-icon name="check" [size]="12" class="app-ready-check" />
+            }
           </div>
           <div class="app-pill" [class.ready]="result().appsReadiness.webex">
-            <ts-icon [name]="result().appsReadiness.webex ? 'check' : 'clock'" [size]="13" />
-            <span>Cisco Webex</span>
+            <app-platform-brand-icon platform="webex" [size]="15" />
+            <span>{{ 'device-studio.meetingReadiness.ciscoWebex' | transloco }}</span>
+            @if (result().appsReadiness.webex) {
+              <ts-icon name="check" [size]="12" class="app-ready-check" />
+            }
           </div>
         </div>
       </div>
@@ -403,6 +459,16 @@ import { CheckStatus, DeviceStudioTab, MeetingReadinessResult } from '../../mode
       background: #FFFFFF;
       border-color: #E2E8F0;
       color: #2563EB;
+    }
+
+    .check-item:hover .check-icon-wrap {
+      background: rgba(59, 130, 246, 0.14);
+      border-color: rgba(59, 130, 246, 0.28);
+    }
+
+    :host-context([data-theme="light"]) .check-item:hover .check-icon-wrap {
+      background: #EFF6FF;
+      border-color: #BFDBFE;
     }
 
     .check-body {
@@ -840,6 +906,10 @@ import { CheckStatus, DeviceStudioTab, MeetingReadinessResult } from '../../mode
       border-color: rgba(5, 150, 105, 0.22);
       color: #059669;
     }
+
+    .app-ready-check {
+      flex-shrink: 0;
+    }
   `]
 })
 export class MeetingReadinessComponent implements OnInit {
@@ -854,6 +924,16 @@ export class MeetingReadinessComponent implements OnInit {
   public readonly isRunning = signal<boolean>(false);
   public readonly currentStepText = signal<string>('');
   public readonly result = this.state.meetingReadiness;
+  public readonly hoveredCheckId = signal<string | null>(null);
+  public readonly focusedCheckId = signal<string | null>(null);
+
+  public clearHoveredCheck(id: string): void {
+    if (this.hoveredCheckId() === id) this.hoveredCheckId.set(null);
+  }
+
+  public clearFocusedCheck(id: string): void {
+    if (this.focusedCheckId() === id) this.focusedCheckId.set(null);
+  }
 
   public async ngOnInit(): Promise<void> {
     resetDeviceStudioScroll();
@@ -869,13 +949,13 @@ export class MeetingReadinessComponent implements OnInit {
           if (camera === 'pending' || camera === 'untested') {
             if (this.state.webcamTested()) {
               camera = 'pass';
-              cameraDetail = 'Verified live stream';
+              cameraDetail = tKey('device-studio.meetingReadiness.camVerified');
             } else if (hasCam) {
               camera = 'detected';
-              cameraDetail = 'Hardware detected (live test not run)';
+              cameraDetail = tKey('device-studio.meetingReadiness.hardwareDetectedNotRun');
             } else {
               camera = 'untested';
-              cameraDetail = 'Not tested';
+              cameraDetail = tKey('device-studio.meetingReadiness.statusNotTested');
             }
           }
 
@@ -884,13 +964,13 @@ export class MeetingReadinessComponent implements OnInit {
           if (mic === 'pending' || mic === 'untested') {
             if (this.state.micTested()) {
               mic = 'pass';
-              micDetail = 'Verified microphone input';
+              micDetail = tKey('device-studio.meetingReadiness.micVerified');
             } else if (hasMic) {
               mic = 'detected';
-              micDetail = 'Hardware detected (live test not run)';
+              micDetail = tKey('device-studio.meetingReadiness.hardwareDetectedNotRun');
             } else {
               mic = 'untested';
-              micDetail = 'Not tested';
+              micDetail = tKey('device-studio.meetingReadiness.statusNotTested');
             }
           }
 
@@ -926,26 +1006,26 @@ export class MeetingReadinessComponent implements OnInit {
     if (res.network === 'fail') {
       list.push({
         id: 'network',
-        name: 'Connection Stability',
+        name: tKey('device-studio.meetingReadiness.connectionStability'),
         icon: 'wifi',
         status: 'fail',
         tab: 'speed',
-        route: '/devicestudio/speed',
-        reason: `${res.networkDetail || 'Connection needs attention'}. Latency above 200ms or packet loss causes audio stutter, voice delay, and frozen video in calls.`,
+        route: '/device-studio/speed',
+        reason: `${res.networkDetail || tKey('device-studio.meetingReadiness.netAttention')}. Latency above 200ms or packet loss causes audio stutter, voice delay, and frozen video in calls.`,
         recommendation: 'Switch to a 5GHz Wi-Fi band or plug in a wired Ethernet cable, move closer to your router, and pause heavy background downloads or streaming.',
-        actionLabel: 'Test Speed'
+        actionLabel: tKey('device-studio.meetingReadiness.testSpeedBtn')
       });
     } else if (res.network === 'warn') {
       list.push({
         id: 'network',
-        name: 'Connection Stability',
+        name: tKey('device-studio.meetingReadiness.connectionStability'),
         icon: 'wifi',
         status: 'warn',
         tab: 'speed',
-        route: '/devicestudio/speed',
-        reason: `${res.networkDetail || 'Connection is slower than ideal'}. May cause minor audio sync delays in multi-party meetings.`,
+        route: '/device-studio/speed',
+        reason: `${res.networkDetail || tKey('device-studio.meetingReadiness.netSlow')}. May cause minor audio sync delays in multi-party meetings.`,
         recommendation: 'Close bandwidth-heavy background applications or move closer to your Wi-Fi access point for lower latency.',
-        actionLabel: 'Test Speed'
+        actionLabel: tKey('device-studio.meetingReadiness.testSpeedBtn')
       });
     }
 
@@ -953,26 +1033,26 @@ export class MeetingReadinessComponent implements OnInit {
     if (res.camera === 'fail') {
       list.push({
         id: 'camera',
-        name: 'Camera',
+        name: tKey('device-studio.meetingReadiness.camera'),
         icon: 'camera',
         status: 'fail',
         tab: 'webcam',
-        route: '/devicestudio/webcam',
-        reason: `${res.cameraDetail || 'Camera permission blocked or in use'}. Meeting participants will not see your video stream.`,
+        route: '/device-studio/webcam',
+        reason: `${res.cameraDetail || tKey('device-studio.meetingReadiness.camBlocked')}. Meeting participants will not see your video stream.`,
         recommendation: 'Click the site permission settings in your browser address bar to allow camera access, and quit other apps using the camera (Zoom, Teams, FaceTime).',
-        actionLabel: 'Open Webcam'
+        actionLabel: tKey('device-studio.meetingReadiness.openWebcamBtn')
       });
     } else if (res.camera === 'warn') {
       list.push({
         id: 'camera',
-        name: 'Camera',
+        name: tKey('device-studio.meetingReadiness.camera'),
         icon: 'camera',
         status: 'warn',
         tab: 'webcam',
-        route: '/devicestudio/webcam',
-        reason: `${res.cameraDetail || 'No camera hardware detected'}. Video meetings will run in audio-only mode.`,
+        route: '/device-studio/webcam',
+        reason: `${res.cameraDetail || tKey('device-studio.meetingReadiness.camNone')}. Video meetings will run in audio-only mode.`,
         recommendation: 'Connect an external USB camera or ensure your webcam privacy shutter is open and hardware is recognized.',
-        actionLabel: 'Open Webcam'
+        actionLabel: tKey('device-studio.meetingReadiness.openWebcamBtn')
       });
     }
 
@@ -980,26 +1060,26 @@ export class MeetingReadinessComponent implements OnInit {
     if (res.mic === 'fail') {
       list.push({
         id: 'mic',
-        name: 'Microphone',
+        name: tKey('device-studio.meetingReadiness.microphone'),
         icon: 'mic',
         status: 'fail',
         tab: 'microphone',
-        route: '/devicestudio/microphone',
-        reason: `${res.micDetail || 'Microphone permission blocked or busy'}. Meeting participants will not be able to hear you speak.`,
+        route: '/device-studio/microphone',
+        reason: `${res.micDetail || tKey('device-studio.meetingReadiness.micBlocked')}. Meeting participants will not be able to hear you speak.`,
         recommendation: 'Allow microphone access in browser settings, verify your headset hardware mute switch is off, and select the correct input in audio settings.',
-        actionLabel: 'Open Mic Test'
+        actionLabel: tKey('device-studio.meetingReadiness.openMicBtn')
       });
     } else if (res.mic === 'warn') {
       list.push({
         id: 'mic',
-        name: 'Microphone',
+        name: tKey('device-studio.meetingReadiness.microphone'),
         icon: 'mic',
         status: 'warn',
         tab: 'microphone',
-        route: '/devicestudio/microphone',
-        reason: `${res.micDetail || 'No physical microphone detected'}.`,
+        route: '/device-studio/microphone',
+        reason: `${res.micDetail || tKey('device-studio.meetingReadiness.micNone')}.`,
         recommendation: 'Plug in a headset or microphone and verify sound input levels.',
-        actionLabel: 'Open Mic Test'
+        actionLabel: tKey('device-studio.meetingReadiness.openMicBtn')
       });
     }
 
@@ -1007,14 +1087,14 @@ export class MeetingReadinessComponent implements OnInit {
     if (res.speaker === 'fail' || res.speaker === 'warn') {
       list.push({
         id: 'speaker',
-        name: 'Speaker & Output',
+        name: tKey('device-studio.meetingReadiness.speakerOutput'),
         icon: 'headphones',
         status: res.speaker,
         tab: 'speaker',
-        route: '/devicestudio/speaker',
-        reason: `${res.speakerDetail || 'Audio output unverified or blocked'}. You may not hear meeting audio or other participants.`,
+        route: '/device-studio/speaker',
+        reason: `${res.speakerDetail || tKey('device-studio.meetingReadiness.speakerUnavailable')}. You may not hear meeting audio or other participants.`,
         recommendation: 'Ensure system audio is unmuted, verify your headphones/speakers are selected, and click to allow browser audio playback.',
-        actionLabel: 'Open Speaker Test'
+        actionLabel: tKey('device-studio.meetingReadiness.openSpeakerBtn')
       });
     }
 
@@ -1022,14 +1102,14 @@ export class MeetingReadinessComponent implements OnInit {
     if (res.screenShare === 'fail' || res.screenShare === 'warn') {
       list.push({
         id: 'screenShare',
-        name: 'Screen Sharing',
+        name: tKey('device-studio.meetingReadiness.stepScreen'),
         icon: 'screen',
         status: res.screenShare,
         tab: 'screen',
-        route: '/devicestudio/screen',
-        reason: `${res.screenShareDetail || 'Screen sharing not permitted'}. You cannot present your desktop or browser tabs.`,
+        route: '/device-studio/screen',
+        reason: `${res.screenShareDetail || tKey('device-studio.meetingReadiness.screenUnsupported')}. You cannot present your desktop or browser tabs.`,
         recommendation: 'On macOS, ensure Screen Recording permission is granted for your browser in System Settings > Privacy & Security.',
-        actionLabel: 'Open Screen Share'
+        actionLabel: tKey('device-studio.meetingReadiness.openScreenBtn')
       });
     }
 
@@ -1047,14 +1127,14 @@ export class MeetingReadinessComponent implements OnInit {
 
   public formatStatus(status: CheckStatus): string {
     switch (status) {
-      case 'pass': return 'Passed';
-      case 'detected': return 'Detected';
-      case 'warn': return 'Warning';
-      case 'fail': return 'Failed';
-      case 'testing': return 'Testing...';
+      case 'pass': return tKey('device-studio.meetingReadiness.statusPassed');
+      case 'detected': return tKey('device-studio.meetingReadiness.statusDetected');
+      case 'warn': return tKey('device-studio.meetingReadiness.statusWarning');
+      case 'fail': return tKey('device-studio.meetingReadiness.statusFailed');
+      case 'testing': return tKey('device-studio.meetingReadiness.statusTesting');
       case 'untested':
       case 'pending':
-      default: return 'Not tested';
+      default: return tKey('device-studio.meetingReadiness.statusNotTested');
     }
   }
 
@@ -1080,56 +1160,56 @@ export class MeetingReadinessComponent implements OnInit {
 
     try {
       // 1. Audio Check
-      this.currentStepText.set('Audio Output');
+      this.currentStepText.set(tKey('device-studio.meetingReadiness.stepAudio'));
       const audioSupported = this.speaker.isSupported();
       res.speaker = audioSupported ? 'pass' : 'warn';
-      res.speakerDetail = audioSupported ? 'AudioContext initialized & verified' : 'AudioContext unavailable';
+      res.speakerDetail = audioSupported ? tKey('device-studio.meetingReadiness.speakerVerified') : tKey('device-studio.meetingReadiness.speakerUnavailable');
       this.state.markModuleTested('speaker');
 
       // 2. Camera Check
-      this.currentStepText.set('Camera');
+      this.currentStepText.set(tKey('device-studio.meetingReadiness.stepCamera'));
       try {
         const camDevices = await this.webcam.loadDevices();
         if (camDevices.length > 0) {
           if (this.state.webcamTested()) {
             res.camera = 'pass';
-            res.cameraDetail = 'Verified live stream';
+            res.cameraDetail = tKey('device-studio.meetingReadiness.camVerified');
           } else {
             res.camera = 'detected';
-            res.cameraDetail = `${camDevices.length} camera(s) detected (live test not run)`;
+            res.cameraDetail = tKey('device-studio.meetingReadiness.camDetected', { count: camDevices.length });
           }
         } else {
           res.camera = 'warn';
-          res.cameraDetail = 'No physical camera detected';
+          res.cameraDetail = tKey('device-studio.meetingReadiness.camNone');
         }
       } catch {
         res.camera = 'fail';
-        res.cameraDetail = 'Camera permission blocked or busy';
+        res.cameraDetail = tKey('device-studio.meetingReadiness.camBlocked');
       }
 
       // 3. Microphone Check
-      this.currentStepText.set('Microphone');
+      this.currentStepText.set(tKey('device-studio.meetingReadiness.stepMic'));
       try {
         const micDevices = await this.mic.loadDevices();
         if (micDevices.length > 0) {
           if (this.state.micTested()) {
             res.mic = 'pass';
-            res.micDetail = 'Verified microphone input';
+            res.micDetail = tKey('device-studio.meetingReadiness.micVerified');
           } else {
             res.mic = 'detected';
-            res.micDetail = `${micDevices.length} microphone(s) detected (live test not run)`;
+            res.micDetail = tKey('device-studio.meetingReadiness.micDetected', { count: micDevices.length });
           }
         } else {
           res.mic = 'warn';
-          res.micDetail = 'No physical microphone detected';
+          res.micDetail = tKey('device-studio.meetingReadiness.micNone');
         }
       } catch {
         res.mic = 'fail';
-        res.micDetail = 'Microphone permission blocked or busy';
+        res.micDetail = tKey('device-studio.meetingReadiness.micBlocked');
       }
 
       // 4. Network Check (Median of >= 5 samples, packet loss, jitter)
-      this.currentStepText.set('Connection Stability');
+      this.currentStepText.set(tKey('device-studio.meetingReadiness.stepNetwork'));
       const samples: number[] = [];
       let failedSamples = 0;
       const totalSamples = 5;
@@ -1147,7 +1227,7 @@ export class MeetingReadinessComponent implements OnInit {
 
       if (samples.length === 0) {
         res.network = 'untested';
-        res.networkDetail = 'Not tested';
+        res.networkDetail = tKey('device-studio.meetingReadiness.statusNotTested');
       } else {
         const packetLoss = failedSamples / totalSamples;
         const sorted = [...samples].sort((a, b) => a - b);
@@ -1167,21 +1247,21 @@ export class MeetingReadinessComponent implements OnInit {
 
         if (packetLoss > 0.02 || medianLatency > 200 || jitter > 80) {
           res.network = 'fail';
-          res.networkDetail = 'Connection needs attention';
+          res.networkDetail = tKey('device-studio.meetingReadiness.netAttention');
         } else if ((medianLatency >= 100 && medianLatency <= 200) || (jitter >= 30 && jitter <= 80)) {
           res.network = 'warn';
-          res.networkDetail = 'Connection is slower than ideal';
+          res.networkDetail = tKey('device-studio.meetingReadiness.netSlow');
         } else {
           res.network = 'pass';
-          res.networkDetail = `Optimal connection (${medianLatency}ms latency, ${jitter}ms jitter)`;
+          res.networkDetail = tKey('device-studio.meetingReadiness.netOptimal', { lat: medianLatency, jit: jitter });
         }
         this.state.markModuleTested('speed');
       }
 
       // 5. Screen Share
-      this.currentStepText.set('Screen Sharing');
+      this.currentStepText.set(tKey('device-studio.meetingReadiness.stepScreen'));
       res.screenShare = this.screen.isSupported() ? 'pass' : 'warn';
-      res.screenShareDetail = this.screen.isSupported() ? 'getDisplayMedia supported' : 'Browser lacks screen sharing';
+      res.screenShareDetail = this.screen.isSupported() ? tKey('device-studio.meetingReadiness.screenSupported') : tKey('device-studio.meetingReadiness.screenUnsupported');
       this.state.markModuleTested('screen');
 
       // Overall status and score
@@ -1190,11 +1270,11 @@ export class MeetingReadinessComponent implements OnInit {
       const hasWarn = components.some(s => s === 'warn');
 
       if (hasFail) {
-        res.summaryText = 'Needs attention';
+        res.summaryText = tKey('device-studio.meetingReadiness.needsAttention');
       } else if (hasWarn) {
-        res.summaryText = 'Some issues';
+        res.summaryText = tKey('device-studio.meetingReadiness.someIssues');
       } else {
-        res.summaryText = 'All clear';
+        res.summaryText = tKey('device-studio.meetingReadiness.allClear');
       }
 
       let totalPoints = 0;
@@ -1229,7 +1309,7 @@ export class MeetingReadinessComponent implements OnInit {
       };
 
       this.state.meetingReadiness.set(res);
-      this.state.showToast('Meeting Readiness audit complete!');
+      this.state.showToast(tKey('device-studio.meetingReadiness.meetingReadinessAuditComplete'));
     } finally {
       this.isRunning.set(false);
       this.currentStepText.set('');

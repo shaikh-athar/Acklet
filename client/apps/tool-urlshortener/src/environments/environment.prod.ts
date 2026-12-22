@@ -5,7 +5,7 @@ export const environment = {
   baseDomain: 'acklet.com',
   protocol: 'https',
   port: null,
-  shortDomain: 'urlshortener.acklet.com',
+  shortDomain: 'tools.acklet.com',
   features: {
     adsEnabled: true
   }

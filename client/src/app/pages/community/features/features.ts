@@ -4,19 +4,20 @@ import { CommonModule } from '@angular/common';
 import { IconComponent } from '../../../shared/components/icon/icon';
 import { MOCK_FEATURES, FeatureRequest } from '../../../core/mock-data/community.data';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-community-features',
   standalone: true,
-  imports: [CommonModule, IconComponent],
+  imports: [CommonModule, IconComponent, TranslocoPipe],
   template: `
     <div class="features-root page-enter">
       <!-- Hero -->
       <section class="features-hero gradient-mesh">
         <div class="orb orb-brand" style="width:400px;height:400px;bottom:-10%;left:5%"></div>
         <div class="container-main hero-inner">
-          <span class="badge badge-brand mb-3">Acklet Feedback</span>
-          <h1 class="hero-title">Feature Requests</h1>
-          <p class="hero-subtitle">Help shape Acklet. Vote for upcoming tools or submit new requests.</p>
+          <span class="badge badge-brand mb-3">{{ 'portal.features.ackletFeedback' | transloco }}</span>
+          <h1 class="hero-title">{{ 'portal.features.featureRequests' | transloco }}</h1>
+          <p class="hero-subtitle">{{ 'portal.features.helpShapeAckletVoteForUpcoming' | transloco }}</p>
         </div>
       </section>
 
@@ -26,8 +27,8 @@ import { MOCK_FEATURES, FeatureRequest } from '../../../core/mock-data/community
           <!-- Request list -->
           <div class="list-pane">
             <div class="pane-header mb-6">
-              <h2 class="pane-title">Feature Backlog</h2>
-              <button class="btn btn-primary btn-sm">Request a Feature</button>
+              <h2 class="pane-title">{{ 'portal.features.featureBacklog' | transloco }}</h2>
+              <button class="btn btn-primary btn-sm">{{ 'portal.features.requestAFeature' | transloco }}</button>
             </div>
 
             <div class="requests-stack">
@@ -44,7 +45,7 @@ import { MOCK_FEATURES, FeatureRequest } from '../../../core/mock-data/community
                     <p class="req-desc">{{ req.description }}</p>
                     <div class="req-meta mt-3">
                       <span class="badge" [ngClass]="statusBadge(req.status)">{{ req.status | uppercase }}</span>
-                      <span class="meta-by">Requested by {{ req.requestedBy }}</span>
+                      <span class="meta-by">{{ 'portal.features.requestedBy' | transloco : { v0: (req.requestedBy) } }}</span>
                     </div>
                   </div>
                 </div>

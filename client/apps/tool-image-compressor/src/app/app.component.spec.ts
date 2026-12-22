@@ -12,7 +12,7 @@ describe('Image Compressor Tool Shell & Manifest Integrity', () => {
     expect(manifest.name).toBe('Image Compressor');
     expect(manifest.sidebarLabel).toBe('Image Compressor');
     expect(manifest.breadcrumbLabel).toBe('Image Compressor');
-    expect(manifest.subdomain).toBe('imagecompressor');
+    expect(manifest.subdomain).toBeUndefined();
     expect(manifest.category).toBe('Media');
     expect(manifest.accent).toBe('blue');
   });

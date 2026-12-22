@@ -3,14 +3,15 @@ import { Component, ChangeDetectionStrategy, input, signal } from '@angular/core
 import { CommonModule } from '@angular/common';
 import { StructureReport, StructureReviewItem } from '../../converter.models';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-structure-check',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (report(); as rep) {
-      <div class="structure-container" aria-label="Detected document structure and fidelity">
+      <div class="structure-container" [attr.aria-label]="'file-converter.structureCheck.detectedDocumentStructureAndFidelityAria' | transloco">
         <div class="structure-header-row">
           <!-- Fidelity Pill -->
           <div
@@ -25,33 +26,33 @@ import { StructureReport, StructureReviewItem } from '../../converter.models';
 
           <!-- Detected counts -->
           <div class="structure-list">
-            <span class="structure-label">Detected:</span>
+            <span class="structure-label">{{ 'file-converter.structureCheck.detected' | transloco }}</span>
             <ul class="items-list">
               <li class="structure-item" [class.needs-review]="isLowConfidence('headings')">
                 <span>{{ rep.headingsCount }} {{ rep.headingsCount === 1 ? 'heading' : 'headings' }}</span>
                 @if (isLowConfidence('headings')) {
-                  <span class="review-tag" title="Confidence is low; check after conversion">review</span>
+                  <span class="review-tag" [attr.title]="'file-converter.structureCheck.confidenceIsLowCheckAfterConversion' | transloco">{{ 'file-converter.structureCheck.review' | transloco }}</span>
                 }
               </li>
               <li class="separator" aria-hidden="true">•</li>
               <li class="structure-item" [class.needs-review]="isLowConfidence('tables')">
                 <span>{{ rep.tablesCount }} {{ rep.tablesCount === 1 ? 'table' : 'tables' }}</span>
                 @if (isLowConfidence('tables')) {
-                  <span class="review-tag" title="Confidence is low; check after conversion">review</span>
+                  <span class="review-tag" [attr.title]="'file-converter.structureCheck.confidenceIsLowCheckAfterConversion' | transloco">{{ 'file-converter.structureCheck.review' | transloco }}</span>
                 }
               </li>
               <li class="separator" aria-hidden="true">•</li>
               <li class="structure-item" [class.needs-review]="isLowConfidence('columns')">
                 <span>{{ rep.columnsCount }} {{ rep.columnsCount === 1 ? 'column' : 'columns' }}</span>
                 @if (isLowConfidence('columns')) {
-                  <span class="review-tag" title="Confidence is low; check after conversion">review</span>
+                  <span class="review-tag" [attr.title]="'file-converter.structureCheck.confidenceIsLowCheckAfterConversion' | transloco">{{ 'file-converter.structureCheck.review' | transloco }}</span>
                 }
               </li>
               <li class="separator" aria-hidden="true">•</li>
               <li class="structure-item" [class.needs-review]="isLowConfidence('images')">
                 <span>{{ rep.imagesCount }} {{ rep.imagesCount === 1 ? 'image' : 'images' }}</span>
                 @if (isLowConfidence('images')) {
-                  <span class="review-tag" title="Confidence is low; check after conversion">review</span>
+                  <span class="review-tag" [attr.title]="'file-converter.structureCheck.confidenceIsLowCheckAfterConversion' | transloco">{{ 'file-converter.structureCheck.review' | transloco }}</span>
                 }
               </li>
             </ul>
@@ -86,13 +87,13 @@ import { StructureReport, StructureReviewItem } from '../../converter.models';
 
         <!-- Collapsible Review Items list with page and block references -->
         @if (showReview() && rep.reviewItems && rep.reviewItems.length > 0) {
-          <div id="review-items-list" class="review-details-panel" role="region" aria-label="Flagged structure elements">
-            <h4 class="review-panel-title">Structure Review Items</h4>
+          <div id="review-items-list" class="review-details-panel" role="region" [attr.aria-label]="'file-converter.structureCheck.flaggedStructureElementsAria' | transloco">
+            <h4 class="review-panel-title">{{ 'file-converter.structureCheck.structureReviewItems' | transloco }}</h4>
             <div class="review-cards-list">
               @for (item of rep.reviewItems; track item.page + item.blockType + item.reason) {
                 <div class="review-card">
                   <div class="review-card-header">
-                    <span class="review-page-pill">Page {{ item.page }}</span>
+                    <span class="review-page-pill">{{ 'file-converter.structureCheck.page' | transloco : { v0: (item.page) } }}</span>
                     <span class="review-type-pill">{{ item.blockType }}</span>
                     <span class="review-conf">Confidence: {{ (item.confidence * 100) | number:'1.0-0' }}%</span>
                   </div>

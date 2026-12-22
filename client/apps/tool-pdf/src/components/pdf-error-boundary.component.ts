@@ -12,6 +12,7 @@ import {
 import { CommonModule } from '@angular/common';
 import { TsErrorStateComponent } from '@acklet/tool-shell';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Injectable()
 export class PdfToolErrorService {
   readonly fatalError = signal<string | null>(null);
@@ -43,13 +44,13 @@ export class PdfBoundaryErrorHandler implements ErrorHandler {
 @Component({
   selector: 'app-pdf-error-boundary',
   standalone: true,
-  imports: [CommonModule, TsErrorStateComponent],
+  imports: [CommonModule, TsErrorStateComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (errorService.fatalError(); as err) {
       <div class="pdf-boundary-card">
         <ts-error-state
-          title="PDF operation failed"
+          [title]="'pdf.pdfErrorBoundary.pdfOperationFailedTitle' | transloco"
           [message]="err"
           retryLabel="Reset workspace"
           (retry)="onReset()"

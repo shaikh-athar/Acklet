@@ -1,34 +1,36 @@
-import { Component, input, output, ChangeDetectionStrategy } from '@angular/core';
+import { Component, inject, input, output, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ToolRegistryItem } from '@acklet/tool-registry';
 import { TsIconComponent } from '../icon/ts-icon.component';
 import { RevealDirective } from '../../directives/reveal.directive';
+import { ToolI18nService } from '../../services/tool-i18n.service';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'ts-about-card',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, TsIconComponent, RevealDirective],
+  imports: [CommonModule, TsIconComponent, RevealDirective, TranslocoPipe],
   template: `
-    @if (tool()) {
+    @if (tool(); as currentTool) {
       <div class="ts-about-card-root" appReveal [revealDelay]="0">
         <div class="ts-about-card-header">
           <div class="ts-about-card-title-group">
-            <span class="ts-about-card-title">About {{ tool()?.name }}</span>
+            <span class="ts-about-card-title">{{ i18n.t('aboutPanel.aboutTool', { name: i18n.resolveToolName(currentTool) }) }}</span>
           </div>
           <button 
             type="button" 
             class="ts-about-action-btn"
             (click)="readMore.emit()"
-            aria-label="Read full documentation and FAQs"
+            [attr.aria-label]="i18n.t('shell.aboutCard.readMoreAria')"
           >
-            <span>Read more</span>
+            <span>{{ i18n.t('shell.aboutCard.readMore') }}</span>
             <ts-icon name="arrow-right" [size]="14" />
           </button>
         </div>
 
         <div class="ts-about-card-body">
-          <p class="ts-about-desc-text">{{ tool()?.shortDescription }}</p>
+          <p class="ts-about-desc-text">{{ i18n.resolveToolText(currentTool.slug, 'shortDescription', currentTool.shortDescription) }}</p>
         </div>
       </div>
     }
@@ -100,6 +102,7 @@ import { RevealDirective } from '../../directives/reveal.directive';
   `]
 })
 export class TsAboutCardComponent {
+  readonly i18n = inject(ToolI18nService);
   readonly tool = input<ToolRegistryItem | null>(null);
   readonly readMore = output<void>();
 }

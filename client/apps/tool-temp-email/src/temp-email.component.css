@@ -31,6 +31,7 @@
   position: fixed;
   top: 76px;
   right: 24px;
+  max-width: calc(100vw - 32px);
   z-index: 1200;
   display: flex;
   align-items: center;
@@ -43,6 +44,11 @@
   color: var(--text, #FCFCFC);
   font-size: 13px;
   font-weight: 600;
+}
+
+:host-context([dir="rtl"]) .temp-email-toast {
+  right: auto;
+  left: 24px;
 }
 
 :host-context([data-theme="light"]) .temp-email-toast,

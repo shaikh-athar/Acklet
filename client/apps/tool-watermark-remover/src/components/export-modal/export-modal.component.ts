@@ -2,14 +2,15 @@
 import { Component, input, output, signal, computed, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { TsIconComponent } from '@acklet/tool-shell';
+import { TsIconComponent, CloudDropboxService, CloudGoogleDriveService } from '@acklet/tool-shell';
 import { ExportFormat, ExportOptions } from '../../models/watermark.models';
 import { ExportService } from '../../services/export.service';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-export-modal',
   standalone: true,
-  imports: [CommonModule, FormsModule, TsIconComponent],
+  imports: [CommonModule, FormsModule, TsIconComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="modal-backdrop animate-fade-in" (click)="close.emit()" role="dialog" aria-modal="true" aria-labelledby="export-modal-title">
@@ -19,9 +20,9 @@ import { ExportService } from '../../services/export.service';
         <div class="modal-header">
           <div class="modal-title-group">
             <ts-icon name="download" [size]="20" class="header-icon" />
-            <h3 id="export-modal-title" class="modal-title">Export Cleaned Image</h3>
+            <h3 id="export-modal-title" class="modal-title">{{ 'watermark-remover.exportModal.exportCleanedImage' | transloco }}</h3>
           </div>
-          <button type="button" class="btn-close" (click)="close.emit()" aria-label="Close dialog">
+          <button type="button" class="btn-close" (click)="close.emit()" [attr.aria-label]="'watermark-remover.confirmModal.closeDialogAria' | transloco">
             <ts-icon name="x" [size]="18" />
           </button>
         </div>
@@ -31,12 +32,12 @@ import { ExportService } from '../../services/export.service';
           
           <!-- Dimensions & Estimated Size Preview -->
           <div class="spec-row">
-            <span class="spec-label">Resolution</span>
-            <span class="spec-value">{{ imageWidth() }} × {{ imageHeight() }} px (100% original)</span>
+            <span class="spec-label">{{ 'watermark-remover.exportModal.resolution' | transloco }}</span>
+            <span class="spec-value">{{ 'watermark-remover.exportModal.px100Original' | transloco : { v0: (imageWidth()), v1: (imageHeight()) } }}</span>
           </div>
 
           <div class="spec-row">
-            <span class="spec-label">Estimated File Size</span>
+            <span class="spec-label">{{ 'watermark-remover.exportModal.estimatedFileSize' | transloco }}</span>
             <span class="spec-value">{{ formattedEstimatedSize() }}</span>
           </div>
 
@@ -44,20 +45,20 @@ import { ExportService } from '../../services/export.service';
           @if (hasAlpha()) {
             <div class="transparency-notice">
               <ts-icon name="info" [size]="14" />
-              <span>Transparent alpha channel detected. PNG or WebP recommended to preserve transparency.</span>
+              <span>{{ 'watermark-remover.exportModal.transparentAlphaChannelDetectedPngOr' | transloco }}</span>
             </div>
             @if (selectedFormat() === 'jpg') {
               <div class="warning-notice">
                 <ts-icon name="alert-triangle" [size]="14" />
-                <span>JPEG does not support alpha channels; transparent background will be exported as solid white.</span>
+                <span>{{ 'watermark-remover.exportModal.jpegDoesNotSupportAlphaChannels' | transloco }}</span>
               </div>
             }
           }
 
           <!-- Format Selection -->
           <div class="form-group">
-            <label class="form-label" for="format-select">Format</label>
-            <div class="format-pills-row" id="format-select" role="radiogroup" aria-label="Export format">
+            <label class="form-label" for="format-select">{{ 'watermark-remover.exportModal.format' | transloco }}</label>
+            <div class="format-pills-row" id="format-select" role="radiogroup" [attr.aria-label]="'watermark-remover.exportModal.exportFormatAria' | transloco">
               <button 
                 type="button" 
                 class="format-pill" 
@@ -67,7 +68,7 @@ import { ExportService } from '../../services/export.service';
                 [attr.aria-checked]="selectedFormat() === 'png'"
               >
                 <span class="format-name">PNG</span>
-                <span class="format-sub">Lossless</span>
+                <span class="format-sub">{{ 'watermark-remover.exportModal.lossless' | transloco }}</span>
               </button>
 
               <button 
@@ -79,7 +80,7 @@ import { ExportService } from '../../services/export.service';
                 [attr.aria-checked]="selectedFormat() === 'jpg'"
               >
                 <span class="format-name">JPG</span>
-                <span class="format-sub">High Quality</span>
+                <span class="format-sub">{{ 'watermark-remover.exportModal.highQuality' | transloco }}</span>
               </button>
 
               <button 
@@ -91,7 +92,7 @@ import { ExportService } from '../../services/export.service';
                 [attr.aria-checked]="selectedFormat() === 'webp'"
               >
                 <span class="format-name">WebP</span>
-                <span class="format-sub">Modern Web</span>
+                <span class="format-sub">{{ 'watermark-remover.exportModal.modernWeb' | transloco }}</span>
               </button>
             </div>
           </div>
@@ -100,7 +101,7 @@ import { ExportService } from '../../services/export.service';
           @if (selectedFormat() !== 'png') {
             <div class="form-group">
               <div class="slider-header">
-                <label class="form-label" for="quality-slider">Quality</label>
+                <label class="form-label" for="quality-slider">{{ 'watermark-remover.exportModal.quality' | transloco }}</label>
                 <span class="slider-value">{{ Math.round(quality() * 100) }}%</span>
               </div>
               <input 
@@ -126,16 +127,16 @@ import { ExportService } from '../../services/export.service';
                 (change)="onMetadataToggle($event)"
                 class="modal-checkbox"
               />
-              <span>Preserve Camera & EXIF Metadata</span>
+              <span>{{ 'watermark-remover.exportModal.preserveCameraExifMetadata' | transloco }}</span>
             </label>
             @if (exifDetected()) {
-              <span class="exif-badge">EXIF Detected</span>
+              <span class="exif-badge">{{ 'watermark-remover.exportModal.exifDetected' | transloco }}</span>
             }
           </div>
 
           <!-- Filename Input -->
           <div class="form-group">
-            <label class="form-label" for="filename-input">Filename</label>
+            <label class="form-label" for="filename-input">{{ 'watermark-remover.batchDashboard.filename' | transloco }}</label>
             <div class="input-with-ext">
               <input 
                 id="filename-input" 
@@ -153,11 +154,23 @@ import { ExportService } from '../../services/export.service';
         <!-- Footer -->
         <div class="modal-footer">
           <button type="button" class="btn-cancel" (click)="close.emit()">
-            Cancel
+            {{ 'common.actions.cancel' | transloco }}
           </button>
+          @if (cloudDropbox?.isConfigured()) {
+            <button type="button" class="btn-cancel" (click)="onSaveDropbox()">
+              <ts-icon name="dropbox" [size]="15" />
+              <span>{{ 'watermark-remover.exportModal.saveToDropbox' | transloco }}</span>
+            </button>
+          }
+          @if (cloudGoogleDrive?.isConfigured()) {
+            <button type="button" class="btn-cancel" (click)="onSaveGoogleDrive()">
+              <ts-icon name="google-drive" [size]="15" />
+              <span>{{ 'watermark-remover.exportModal.saveToDrive' | transloco }}</span>
+            </button>
+          }
           <button type="button" class="btn-download" (click)="onDownload()">
             <ts-icon name="download" [size]="16" />
-            <span>Download Image</span>
+            <span>{{ 'watermark-remover.exportModal.downloadImage' | transloco }}</span>
           </button>
         </div>
 
@@ -486,6 +499,8 @@ import { ExportService } from '../../services/export.service';
 })
 export class ExportModalComponent {
   private readonly exportService = inject(ExportService);
+  readonly cloudDropbox = inject(CloudDropboxService, { optional: true });
+  readonly cloudGoogleDrive = inject(CloudGoogleDriveService, { optional: true });
 
   readonly imageWidth = input<number>(1000);
   readonly imageHeight = input<number>(1000);
@@ -494,6 +509,8 @@ export class ExportModalComponent {
   readonly exifDetected = input<boolean>(false);
 
   readonly download = output<ExportOptions>();
+  readonly saveDropbox = output<ExportOptions>();
+  readonly saveGoogleDrive = output<ExportOptions>();
   readonly close = output<void>();
 
   readonly Math = Math;
@@ -542,14 +559,26 @@ export class ExportModalComponent {
   }
 
   onDownload(): void {
-    this.download.emit({
+    this.download.emit(this.buildOptions());
+  }
+
+  onSaveDropbox(): void {
+    this.saveDropbox.emit(this.buildOptions());
+  }
+
+  onSaveGoogleDrive(): void {
+    this.saveGoogleDrive.emit(this.buildOptions());
+  }
+
+  private buildOptions(): ExportOptions {
+    return {
       format: this.selectedFormat(),
       quality: this.quality(),
       filename: `${this.filename().trim() || 'cleaned-image'}.${this.selectedFormat()}`,
       preserveMetadata: this.preserveMetadata(),
       estimatedSizeBytes: this.estimatedSizeBytes(),
       hasAlpha: this.hasAlpha()
-    });
+    };
   }
 }
 

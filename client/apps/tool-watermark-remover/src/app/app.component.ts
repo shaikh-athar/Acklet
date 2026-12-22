@@ -8,10 +8,12 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ToolLayoutComponent, ToolShellConfig } from '@acklet/tool-shell';
 import { TOOL_REGISTRY, ToolRegistryItem } from '@acklet/tool-registry';
 
+import { TranslocoPipe } from '@jsverse/transloco';
+import { tKey } from '@acklet/shared';
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [CommonModule, RouterOutlet, ToolLayoutComponent],
+  imports: [CommonModule, RouterOutlet, ToolLayoutComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <ts-shell [tool]="manifest" [config]="shellConfig">
@@ -60,15 +62,32 @@ export class AppComponent {
   };
 
   constructor() {
-    this.titleService.setTitle('Watermark Remover — Acklet');
+    this.titleService.setTitle(tKey('watermark-remover.wmRemover.watermarkRemoverAcklet'));
     this.router.events
       .pipe(
         filter((e): e is NavigationEnd => e instanceof NavigationEnd),
         takeUntilDestroyed(this.destroyRef)
       )
       .subscribe(() => {
+        let route = this.router.routerState.snapshot.root;
+        while (route.firstChild) {
+          route = route.firstChild;
+        }
+        const nextTitle = typeof route.title === 'string' && route.title.trim()
+          ? route.title
+          : 'Watermark Remover — Acklet';
+        this.titleService.setTitle(nextTitle);
         if (typeof document !== 'undefined') {
           document.querySelector('.ts-main-scroll-container')?.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+          requestAnimationFrame(() => {
+            const heading = document.querySelector('h1');
+            if (heading instanceof HTMLElement) {
+              if (!heading.hasAttribute('tabindex')) {
+                heading.setAttribute('tabindex', '-1');
+              }
+              heading.focus({ preventScroll: true });
+            }
+          });
         }
       });
   }

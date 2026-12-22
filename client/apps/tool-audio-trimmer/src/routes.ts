@@ -8,7 +8,7 @@ export const AUDIO_TRIMMER_SCREEN_ROUTES: Routes = [
       import('./pages/audio-trimmer-landing.component').then(
         (m) => m.AudioTrimmerLandingComponent
       ),
-    title: 'Audio Trimmer — Acklet',
+    title: 'audio-trimmer.audioTrimmer.audioTrimmerAcklet',
   },
   {
     path: 'input',
@@ -16,7 +16,7 @@ export const AUDIO_TRIMMER_SCREEN_ROUTES: Routes = [
       import('./pages/audio-trimmer-input.component').then(
         (m) => m.AudioTrimmerInputComponent
       ),
-    title: 'Audio Trimmer — Upload & Trim | Acklet',
+    title: 'audio-trimmer.routes.audioTrimmerUploadTrimAcklet',
   },
   {
     path: 'output',
@@ -24,7 +24,14 @@ export const AUDIO_TRIMMER_SCREEN_ROUTES: Routes = [
       import('./pages/audio-trimmer-output.component').then(
         (m) => m.AudioTrimmerOutputComponent
       ),
-    title: 'Audio Trimmer — Output | Acklet',
+    title: 'audio-trimmer.routes.audioTrimmerOutputAcklet',
+  },
+  {
+    path: ':operationSlug',
+    loadComponent: () =>
+      import('./pages/audio-trimmer-landing.component').then(
+        (m) => m.AudioTrimmerLandingComponent
+      ),
   },
 ];
 

@@ -5,28 +5,119 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="8cc24f72-cf76-4714-94a5-20cada12dd6d" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/../../client/angular.json" beforeDir="false" afterPath="$PROJECT_DIR$/../../client/angular.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../.env.example" beforeDir="false" afterPath="$PROJECT_DIR$/../../.env.example" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../README.md" beforeDir="false" afterPath="$PROJECT_DIR$/../../README.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../client/apps/tool-audio-converter/src/app/app.component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/../../client/apps/tool-audio-converter/src/app/app.component.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../client/apps/tool-audio-converter/src/pages/audio-converter-landing.component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/../../client/apps/tool-audio-converter/src/pages/audio-converter-landing.component.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../client/apps/tool-audio-converter/src/routes.ts" beforeDir="false" afterPath="$PROJECT_DIR$/../../client/apps/tool-audio-converter/src/routes.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../client/apps/tool-audio-trimmer/src/app/app.component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/../../client/apps/tool-audio-trimmer/src/app/app.component.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../client/apps/tool-audio-trimmer/src/pages/audio-trimmer-landing.component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/../../client/apps/tool-audio-trimmer/src/pages/audio-trimmer-landing.component.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../client/apps/tool-audio-trimmer/src/routes.ts" beforeDir="false" afterPath="$PROJECT_DIR$/../../client/apps/tool-audio-trimmer/src/routes.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../client/apps/tool-barcode-generator/src/app/app.component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/../../client/apps/tool-barcode-generator/src/app/app.component.ts" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/../../client/apps/tool-barcode-generator/src/components/barcode-generator.component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/../../client/apps/tool-barcode-generator/src/components/barcode-generator.component.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../../client/apps/tool-barcode-generator/src/components/bulk-panel/bulk-panel.component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/../../client/apps/tool-barcode-generator/src/components/bulk-panel/bulk-panel.component.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../../client/apps/tool-barcode-generator/src/components/bulk-preview/bulk-preview.component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/../../client/apps/tool-barcode-generator/src/components/bulk-preview/bulk-preview.component.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../../client/apps/tool-barcode-generator/src/components/content-panel/content-panel.component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/../../client/apps/tool-barcode-generator/src/components/content-panel/content-panel.component.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../../client/apps/tool-barcode-generator/src/components/format-picker/format-picker.component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/../../client/apps/tool-barcode-generator/src/components/format-picker/format-picker.component.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../../client/apps/tool-barcode-generator/src/components/preview-panel/preview-panel.component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/../../client/apps/tool-barcode-generator/src/components/preview-panel/preview-panel.component.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../../client/apps/tool-barcode-generator/src/config/barcode-catalog.config.ts" beforeDir="false" afterPath="$PROJECT_DIR$/../../client/apps/tool-barcode-generator/src/config/barcode-catalog.config.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../../client/apps/tool-barcode-generator/src/models/barcode.models.ts" beforeDir="false" afterPath="$PROJECT_DIR$/../../client/apps/tool-barcode-generator/src/models/barcode.models.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../../client/apps/tool-barcode-generator/src/services/bulk-generator.service.ts" beforeDir="false" afterPath="$PROJECT_DIR$/../../client/apps/tool-barcode-generator/src/services/bulk-generator.service.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../../client/apps/tool-barcode-generator/src/services/bulk-state.service.ts" beforeDir="false" afterPath="$PROJECT_DIR$/../../client/apps/tool-barcode-generator/src/services/bulk-state.service.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../../client/apps/tool-barcode-generator/src/services/format-registry.service.ts" beforeDir="false" afterPath="$PROJECT_DIR$/../../client/apps/tool-barcode-generator/src/services/format-registry.service.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../../client/apps/tool-qr-generator/src/components/preview-panel/preview-panel.component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/../../client/apps/tool-qr-generator/src/components/preview-panel/preview-panel.component.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../client/apps/tool-color-studio/src/app/color-studio.routes.ts" beforeDir="false" afterPath="$PROJECT_DIR$/../../client/apps/tool-color-studio/src/app/color-studio.routes.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../client/apps/tool-color-studio/src/components/color-studio.component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/../../client/apps/tool-color-studio/src/components/color-studio.component.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../client/apps/tool-color-studio/src/components/extractor/image-extractor-module.component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/../../client/apps/tool-color-studio/src/components/extractor/image-extractor-module.component.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../client/apps/tool-color-studio/src/services/color-state.service.ts" beforeDir="false" afterPath="$PROJECT_DIR$/../../client/apps/tool-color-studio/src/services/color-state.service.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../client/apps/tool-datalens/src/components/data-lens-editor.component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/../../client/apps/tool-datalens/src/components/data-lens-editor.component.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../client/apps/tool-datalens/src/components/data-lens-inspector.component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/../../client/apps/tool-datalens/src/components/data-lens-inspector.component.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../client/apps/tool-datalens/src/data-lens.component.html" beforeDir="false" afterPath="$PROJECT_DIR$/../../client/apps/tool-datalens/src/data-lens.component.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../client/apps/tool-datalens/src/data-lens.component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/../../client/apps/tool-datalens/src/data-lens.component.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../client/apps/tool-device-studio/src/app/device-studio.routes.ts" beforeDir="false" afterPath="$PROJECT_DIR$/../../client/apps/tool-device-studio/src/app/device-studio.routes.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../client/apps/tool-device-studio/src/components/device-studio.component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/../../client/apps/tool-device-studio/src/components/device-studio.component.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../client/apps/tool-device-studio/src/services/device-studio-state.service.ts" beforeDir="false" afterPath="$PROJECT_DIR$/../../client/apps/tool-device-studio/src/services/device-studio-state.service.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../client/apps/tool-file-converter/src/app/app.component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/../../client/apps/tool-file-converter/src/app/app.component.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../client/apps/tool-file-converter/src/components/converter-panel-v2/converter-panel-v2.component.css" beforeDir="false" afterPath="$PROJECT_DIR$/../../client/apps/tool-file-converter/src/components/converter-panel-v2/converter-panel-v2.component.css" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../client/apps/tool-file-converter/src/components/document-converter/file-list.component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/../../client/apps/tool-file-converter/src/components/document-converter/file-list.component.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../client/apps/tool-file-converter/src/converter.component.html" beforeDir="false" afterPath="$PROJECT_DIR$/../../client/apps/tool-file-converter/src/converter.component.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../client/apps/tool-file-converter/src/converter.component.spec.ts" beforeDir="false" afterPath="$PROJECT_DIR$/../../client/apps/tool-file-converter/src/converter.component.spec.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../client/apps/tool-file-converter/src/converter.component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/../../client/apps/tool-file-converter/src/converter.component.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../client/apps/tool-file-converter/src/file-converter.component.css" beforeDir="false" afterPath="$PROJECT_DIR$/../../client/apps/tool-file-converter/src/file-converter.component.css" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../client/apps/tool-file-converter/src/file-converter.component.html" beforeDir="false" afterPath="$PROJECT_DIR$/../../client/apps/tool-file-converter/src/file-converter.component.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../client/apps/tool-file-converter/src/file-converter.component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/../../client/apps/tool-file-converter/src/file-converter.component.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../client/apps/tool-file-converter/src/image-converter-v2.component.css" beforeDir="false" afterPath="$PROJECT_DIR$/../../client/apps/tool-file-converter/src/image-converter-v2.component.css" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../client/apps/tool-file-converter/src/image-converter-v2.component.html" beforeDir="false" afterPath="$PROJECT_DIR$/../../client/apps/tool-file-converter/src/image-converter-v2.component.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../client/apps/tool-file-converter/src/image-converter-v2.component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/../../client/apps/tool-file-converter/src/image-converter-v2.component.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../client/apps/tool-file-converter/src/image-converter.config.ts" beforeDir="false" afterPath="$PROJECT_DIR$/../../client/apps/tool-file-converter/src/image-converter.config.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../client/apps/tool-image-compressor/src/app/app.component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/../../client/apps/tool-image-compressor/src/app/app.component.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../client/apps/tool-image-compressor/src/components/upload-landing/source-row-v2.spec.ts" beforeDir="false" afterPath="$PROJECT_DIR$/../../client/apps/tool-image-compressor/src/components/upload-landing/source-row-v2.spec.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../client/apps/tool-image-compressor/src/components/upload-landing/upload-landing.component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/../../client/apps/tool-image-compressor/src/components/upload-landing/upload-landing.component.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../client/apps/tool-image-compressor/src/image-compressor.component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/../../client/apps/tool-image-compressor/src/image-compressor.component.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../client/apps/tool-online-clipboard/src/clipboard.component.css" beforeDir="false" afterPath="$PROJECT_DIR$/../../client/apps/tool-online-clipboard/src/clipboard.component.css" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../client/apps/tool-online-clipboard/src/clipboard.component.html" beforeDir="false" afterPath="$PROJECT_DIR$/../../client/apps/tool-online-clipboard/src/clipboard.component.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../client/apps/tool-online-clipboard/src/clipboard.component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/../../client/apps/tool-online-clipboard/src/clipboard.component.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../client/apps/tool-online-clipboard/src/clipboard.copy.ts" beforeDir="false" afterPath="$PROJECT_DIR$/../../client/apps/tool-online-clipboard/src/clipboard.copy.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../client/apps/tool-online-clipboard/src/services/clipboard-api.service.ts" beforeDir="false" afterPath="$PROJECT_DIR$/../../client/apps/tool-online-clipboard/src/services/clipboard-api.service.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../client/apps/tool-passport-photo/src/app/app.component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/../../client/apps/tool-passport-photo/src/app/app.component.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../client/apps/tool-passport-photo/src/components/upload-landing/passport-upload-landing.component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/../../client/apps/tool-passport-photo/src/components/upload-landing/passport-upload-landing.component.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../client/apps/tool-passport-photo/src/passport-photo.component.html" beforeDir="false" afterPath="$PROJECT_DIR$/../../client/apps/tool-passport-photo/src/passport-photo.component.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../client/apps/tool-passport-photo/src/passport-photo.component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/../../client/apps/tool-passport-photo/src/passport-photo.component.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../client/apps/tool-pdf/src/app/app.component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/../../client/apps/tool-pdf/src/app/app.component.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../client/apps/tool-pdf/src/pages/pdf-compress-page.component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/../../client/apps/tool-pdf/src/pages/pdf-compress-page.component.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../client/apps/tool-pdf/src/pages/pdf-merge-page.component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/../../client/apps/tool-pdf/src/pages/pdf-merge-page.component.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../client/apps/tool-pdf/src/pages/pdf-split-page.component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/../../client/apps/tool-pdf/src/pages/pdf-split-page.component.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../client/apps/tool-photo-metadata/src/app/app.component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/../../client/apps/tool-photo-metadata/src/app/app.component.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../client/apps/tool-photo-metadata/src/components/metadata-output/metadata-output.component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/../../client/apps/tool-photo-metadata/src/components/metadata-output/metadata-output.component.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../client/apps/tool-photo-metadata/src/components/upload-landing/metadata-upload-landing.component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/../../client/apps/tool-photo-metadata/src/components/upload-landing/metadata-upload-landing.component.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../client/apps/tool-photo-metadata/src/photo-metadata.component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/../../client/apps/tool-photo-metadata/src/photo-metadata.component.ts" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/../../client/apps/tool-qr-generator/src/qr-generator.component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/../../client/apps/tool-qr-generator/src/qr-generator.component.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../../client/packages/tool-registry/src/manifests/barcode.manifest.ts" beforeDir="false" afterPath="$PROJECT_DIR$/../../client/packages/tool-registry/src/manifests/barcode.manifest.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../../client/packages/tool-shell/src/styles/base.css" beforeDir="false" afterPath="$PROJECT_DIR$/../../client/packages/tool-shell/src/styles/base.css" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../../client/src/styles.css" beforeDir="false" afterPath="$PROJECT_DIR$/../../client/src/styles.css" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../../docs/Acklet Vault/Acklet/Tools/Barcode-Generator/3-Reference/faq.md" beforeDir="false" afterPath="$PROJECT_DIR$/../../docs/Acklet Vault/Acklet/Tools/Barcode-Generator/3-Reference/faq.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../../docs/Acklet Vault/Acklet/Tools/Barcode-Generator/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/../../docs/Acklet Vault/Acklet/Tools/Barcode-Generator/README.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../client/apps/tool-temp-email/src/temp-email.component.html" beforeDir="false" afterPath="$PROJECT_DIR$/../../client/apps/tool-temp-email/src/temp-email.component.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../client/apps/tool-temp-email/src/temp-email.component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/../../client/apps/tool-temp-email/src/temp-email.component.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../client/apps/tool-timezone-converter/src/components/timezone-converter.component.html" beforeDir="false" afterPath="$PROJECT_DIR$/../../client/apps/tool-timezone-converter/src/components/timezone-converter.component.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../client/apps/tool-timezone-converter/src/components/timezone-converter.component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/../../client/apps/tool-timezone-converter/src/components/timezone-converter.component.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../client/apps/tool-urlshortener/src/components/url-shortener.component.html" beforeDir="false" afterPath="$PROJECT_DIR$/../../client/apps/tool-urlshortener/src/components/url-shortener.component.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../client/apps/tool-urlshortener/src/components/url-shortener.component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/../../client/apps/tool-urlshortener/src/components/url-shortener.component.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../client/apps/tool-watermark-remover/src/components/export-modal/export-modal.component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/../../client/apps/tool-watermark-remover/src/components/export-modal/export-modal.component.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../client/apps/tool-watermark-remover/src/components/upload-zone/upload-zone.component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/../../client/apps/tool-watermark-remover/src/components/upload-zone/upload-zone.component.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../client/apps/tool-watermark-remover/src/watermark-remover.component.html" beforeDir="false" afterPath="$PROJECT_DIR$/../../client/apps/tool-watermark-remover/src/watermark-remover.component.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../client/apps/tool-watermark-remover/src/watermark-remover.component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/../../client/apps/tool-watermark-remover/src/watermark-remover.component.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../client/package-lock.json" beforeDir="false" afterPath="$PROJECT_DIR$/../../client/package-lock.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../client/package.json" beforeDir="false" afterPath="$PROJECT_DIR$/../../client/package.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../client/packages/audio/src/components/audio-output-view.component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/../../client/packages/audio/src/components/audio-output-view.component.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../client/packages/shared/src/index.ts" beforeDir="false" afterPath="$PROJECT_DIR$/../../client/packages/shared/src/index.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../client/packages/tool-shell/src/components/icon/ts-icon-map.ts" beforeDir="false" afterPath="$PROJECT_DIR$/../../client/packages/tool-shell/src/components/icon/ts-icon-map.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../client/packages/tool-shell/src/components/icon/ts-icon.component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/../../client/packages/tool-shell/src/components/icon/ts-icon.component.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../client/packages/tool-shell/src/components/primitive/ts-tool-tile.component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/../../client/packages/tool-shell/src/components/primitive/ts-tool-tile.component.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../client/packages/tool-shell/src/components/search/ts-command-palette.component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/../../client/packages/tool-shell/src/components/search/ts-command-palette.component.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../client/packages/tool-shell/src/components/shell/ts-shell.component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/../../client/packages/tool-shell/src/components/shell/ts-shell.component.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../client/packages/tool-shell/src/components/shell/ts-tool-shell.component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/../../client/packages/tool-shell/src/components/shell/ts-tool-shell.component.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../client/packages/tool-shell/src/components/tool-layout/tool-layout.component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/../../client/packages/tool-shell/src/components/tool-layout/tool-layout.component.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../client/packages/tool-shell/src/components/tool-suite/tool-header.component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/../../client/packages/tool-shell/src/components/tool-suite/tool-header.component.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../client/packages/tool-shell/src/components/tool-suite/tool-hero.component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/../../client/packages/tool-shell/src/components/tool-suite/tool-hero.component.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../client/packages/tool-shell/src/components/tool-suite/tool-info-tabs.component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/../../client/packages/tool-shell/src/components/tool-suite/tool-info-tabs.component.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../client/packages/tool-shell/src/components/ui/file-dropzone/file-dropzone.component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/../../client/packages/tool-shell/src/components/ui/file-dropzone/file-dropzone.component.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../client/packages/tool-shell/src/hub/hub-home.component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/../../client/packages/tool-shell/src/hub/hub-home.component.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../client/packages/tool-shell/src/index.ts" beforeDir="false" afterPath="$PROJECT_DIR$/../../client/packages/tool-shell/src/index.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../client/proxy.conf.json" beforeDir="false" afterPath="$PROJECT_DIR$/../../client/proxy.conf.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../client/public/sitemap.xml" beforeDir="false" afterPath="$PROJECT_DIR$/../../client/public/sitemap.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../client/src/app/app.config.ts" beforeDir="false" afterPath="$PROJECT_DIR$/../../client/src/app/app.config.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../client/src/app/core/services/auth.service.ts" beforeDir="false" afterPath="$PROJECT_DIR$/../../client/src/app/core/services/auth.service.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../client/src/main.ts" beforeDir="false" afterPath="$PROJECT_DIR$/../../client/src/main.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../client/tsconfig.json" beforeDir="false" afterPath="$PROJECT_DIR$/../../client/tsconfig.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../client/vite.config.ts" beforeDir="false" afterPath="$PROJECT_DIR$/../../client/vite.config.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../docs/00-index/operations-moc.md" beforeDir="false" afterPath="$PROJECT_DIR$/../../docs/00-index/operations-moc.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../docs/02-features/online-clipboard/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/../../docs/02-features/online-clipboard/README.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../docs/03-modules/backend-core.md" beforeDir="false" afterPath="$PROJECT_DIR$/../../docs/03-modules/backend-core.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../docs/03-modules/subdomain-routing.md" beforeDir="false" afterPath="$PROJECT_DIR$/../../docs/03-modules/subdomain-routing.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../docs/03-modules/tool-shell-and-registry.md" beforeDir="false" afterPath="$PROJECT_DIR$/../../docs/03-modules/tool-shell-and-registry.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../docs/05-changelog/CHANGELOG.md" beforeDir="false" afterPath="$PROJECT_DIR$/../../docs/05-changelog/CHANGELOG.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../docs/07-operations/google-workspace-integration.md" beforeDir="false" afterPath="$PROJECT_DIR$/../../docs/07-operations/google-workspace-integration.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../infra/Caddyfile.prod" beforeDir="false" afterPath="$PROJECT_DIR$/../../infra/Caddyfile.prod" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../scripts/generate-sitemap.mjs" beforeDir="false" afterPath="$PROJECT_DIR$/../../scripts/generate-sitemap.mjs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.env.example" beforeDir="false" afterPath="$PROJECT_DIR$/.env.example" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/code/acklet/shared/security/RateLimitingService.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/code/acklet/shared/security/RateLimitingService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/code/acklet/auth/controller/AuthController.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/code/acklet/auth/controller/AuthController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/code/acklet/auth/service/AuthService.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/code/acklet/auth/service/AuthService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/code/acklet/converter/generator/XlsxGenerator.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/code/acklet/converter/generator/XlsxGenerator.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/com/code/acklet/shared/security/SecurityConfig.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/code/acklet/shared/security/SecurityConfig.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/code/acklet/tool/tools/clipboard/controller/ClipboardController.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/code/acklet/tool/tools/clipboard/controller/ClipboardController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/code/acklet/tool/tools/clipboard/dto/ClipboardShareDto.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/code/acklet/tool/tools/clipboard/dto/ClipboardShareDto.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/code/acklet/tool/tools/clipboard/dto/CreateShareRequest.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/code/acklet/tool/tools/clipboard/dto/CreateShareRequest.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/code/acklet/tool/tools/clipboard/entity/ClipboardShareEntity.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/code/acklet/tool/tools/clipboard/entity/ClipboardShareEntity.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/code/acklet/tool/tools/clipboard/repository/ClipboardShareRepository.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/code/acklet/tool/tools/clipboard/repository/ClipboardShareRepository.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/code/acklet/tool/tools/clipboard/service/ClipboardService.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/code/acklet/tool/tools/clipboard/service/ClipboardService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/code/acklet/tool/tools/clipboard/util/ClipboardSecurityUtil.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/code/acklet/tool/tools/clipboard/util/ClipboardSecurityUtil.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/application-prod.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/application-prod.yaml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/resources/application.properties" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/application.properties" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/target/classes/application.properties" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/application.properties" afterDir="false" />
     </list>
@@ -54,23 +145,23 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent">{
-  &quot;keyToString&quot;: {
-    &quot;Application.Acklet.executor&quot;: &quot;Run&quot;,
-    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.typescript.service.memoryLimit.init&quot;: &quot;true&quot;,
-    &quot;Spring Boot.AckletApplication.executor&quot;: &quot;Run&quot;,
-    &quot;codeWithMe.voiceChat.enabledByDefault&quot;: &quot;false&quot;,
-    &quot;git-widget-placeholder&quot;: &quot;tools/barcode&quot;,
-    &quot;kotlin-language-version-configured&quot;: &quot;true&quot;,
-    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
-    &quot;ts.external.directory.path&quot;: &quot;/Applications/IntelliJ IDEA.app/Contents/plugins/javascript-plugin/jsLanguageServicesImpl/external&quot;,
-    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "Application.Acklet.executor": "Run",
+    "ModuleVcsDetector.initialDetectionPerformed": "true",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "RunOnceActivity.typescript.service.memoryLimit.init": "true",
+    "Spring Boot.AckletApplication.executor": "Run",
+    "codeWithMe.voiceChat.enabledByDefault": "false",
+    "git-widget-placeholder": "tools/polishEcosystem",
+    "kotlin-language-version-configured": "true",
+    "nodejs_package_manager_path": "npm",
+    "ts.external.directory.path": "/Applications/IntelliJ IDEA.app/Contents/plugins/javascript-plugin/jsLanguageServicesImpl/external",
+    "vue.rearranger.settings.migration": "true"
   }
-}</component>
+}]]></component>
   <component name="RunManager">
     <configuration name="Acklet" type="Application" factoryName="Application">
       <option name="MAIN_CLASS_NAME" value="com.code.acklet.AckletApplication" />

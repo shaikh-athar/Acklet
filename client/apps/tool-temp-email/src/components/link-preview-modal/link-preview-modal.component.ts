@@ -1,13 +1,14 @@
 // apps/tool-temp-email/src/components/link-preview-modal/link-preview-modal.component.ts
-import { Component, input, output, signal } from '@angular/core';
+import { Component, input, output, signal, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { TsIconComponent } from '@acklet/tool-shell';
+import { TsIconComponent, ToolI18nService } from '@acklet/tool-shell';
 import { LinkPreviewData } from '../../models/temp-email.models';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-link-preview-modal',
   standalone: true,
-  imports: [CommonModule, TsIconComponent],
+  imports: [CommonModule, TsIconComponent, TranslocoPipe],
   template: `
     <div class="modal-backdrop animate-fade-in" (click)="close.emit()" role="dialog" aria-modal="true" aria-labelledby="preview-title">
       <div class="modal-dialog" (click)="$event.stopPropagation()">
@@ -15,9 +16,9 @@ import { LinkPreviewData } from '../../models/temp-email.models';
         <div class="modal-header">
           <div class="modal-title-row">
             <ts-icon name="shield" [size]="18" class="shield-icon" />
-            <h3 id="preview-title" class="modal-title">Link Destination Inspector</h3>
+            <h3 id="preview-title" class="modal-title">{{ i18n.t('tempEmail.linkModal.title') }}</h3>
           </div>
-          <button type="button" class="modal-close-btn" (click)="close.emit()" aria-label="Close modal">
+          <button type="button" class="modal-close-btn" (click)="close.emit()" [attr.aria-label]="i18n.t('tempEmail.customModal.closeModal')">
             <ts-icon name="x" [size]="16" />
           </button>
         </div>
@@ -27,41 +28,41 @@ import { LinkPreviewData } from '../../models/temp-email.models';
             <div class="suspicious-alert-box animate-fade-in" role="alert">
               <ts-icon name="alert-triangle" [size]="18" class="alert-icon" />
               <div class="alert-text">
-                <span class="alert-heading">Potential Link Mismatch</span>
+                <span class="alert-heading">{{ i18n.t('tempEmail.linkModal.suspiciousTitle') }}</span>
                 <span class="alert-desc">
-                  The visible link text claims to be <strong>{{ data().visibleText }}</strong>, but the actual destination points to a different domain (<strong>{{ data().displayHost }}</strong>). Proceed with caution.
+                  {{ i18n.t('tempEmail.linkModal.suspiciousDesc', { visibleText: data().visibleText || '', displayHost: data().displayHost || '' }) }}
                 </span>
               </div>
             </div>
           }
 
           <div class="info-field-group">
-            <label class="field-label">Target Domain:</label>
-            <div class="domain-display font-mono">
+            <label class="field-label">{{ i18n.t('tempEmail.linkModal.targetDomain') }}</label>
+            <div class="domain-display font-mono" dir="ltr">
               <ts-icon name="globe" [size]="14" />
               <span>{{ data().displayHost }}</span>
             </div>
           </div>
 
           <div class="info-field-group">
-            <label class="field-label">Full Destination URL:</label>
-            <div class="url-display-box font-mono">
+            <label class="field-label">{{ i18n.t('tempEmail.linkModal.fullUrl') }}</label>
+            <div class="url-display-box font-mono" dir="ltr">
               {{ data().fullUrl }}
             </div>
           </div>
 
           <p class="privacy-note">
-            Acklet checks link destinations to protect against phishing and unwanted redirects before you leave this page.
+            {{ i18n.t('tempEmail.linkModal.privacyNote') }}
           </p>
         </div>
 
         <div class="modal-footer">
           <button type="button" class="btn-cancel" (click)="close.emit()">
-            Cancel
+            {{ i18n.t('tempEmail.linkModal.cancel') }}
           </button>
           <button type="button" class="btn-copy-link" (click)="copyLink()">
             <ts-icon [name]="copied() ? 'check' : 'copy'" [size]="14" />
-            <span>{{ copied() ? 'Copied' : 'Copy Link' }}</span>
+            <span>{{ copied() ? i18n.t('tempEmail.linkModal.copied') : i18n.t('tempEmail.linkModal.copyLink') }}</span>
           </button>
           <a
             [href]="data().fullUrl"
@@ -71,7 +72,7 @@ import { LinkPreviewData } from '../../models/temp-email.models';
             (click)="close.emit()"
           >
             <ts-icon name="external-link" [size]="14" />
-            <span>Open Link</span>
+            <span>{{ i18n.t('tempEmail.linkModal.openLink') }}</span>
           </a>
         </div>
 
@@ -413,6 +414,7 @@ import { LinkPreviewData } from '../../models/temp-email.models';
   `]
 })
 export class LinkPreviewModalComponent {
+  readonly i18n = inject(ToolI18nService);
   readonly data = input.required<LinkPreviewData>();
   readonly close = output<void>();
 

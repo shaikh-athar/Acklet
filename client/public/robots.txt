@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /workspace/
+Disallow: /auth/
+Disallow: /airvault
+
+Sitemap: https://tools.acklet.com/sitemap.xml

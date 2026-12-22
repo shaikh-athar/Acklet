@@ -17,8 +17,12 @@ import {
   TsIconComponent,
   HlmButtonImports,
   HlmBadgeImports,
-  HlmInputImports
+  HlmInputImports,
+  CloudDropboxService,
+  CloudGoogleDriveService,
+  CloudClipboardService
 } from '@acklet/tool-shell';
+import { resolveActiveOperationFromLocation, tKey } from '@acklet/shared';
 import {
   CropRect,
   CustomDimensionSpec,
@@ -72,6 +76,7 @@ import {
 import { PassportCropCanvasComponent } from './components/crop-canvas/passport-crop-canvas.component';
 import { PassportUploadLandingComponent } from './components/upload-landing/passport-upload-landing.component';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 export interface OutputPageSnapshot {
   output: RenderedOutputResult;
   baseName: string;
@@ -91,7 +96,7 @@ export interface OutputPageSnapshot {
     PassportUploadLandingComponent,
     ...HlmButtonImports,
     ...HlmBadgeImports,
-    ...HlmInputImports
+    ...HlmInputImports, TranslocoPipe
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './passport-photo.component.html',
@@ -100,6 +105,9 @@ export interface OutputPageSnapshot {
 export class PassportPhotoComponent implements OnDestroy {
   private readonly loader = inject(PassportImageLoaderService);
   private readonly exporter = inject(PassportExportService);
+  readonly cloudDropbox = inject(CloudDropboxService, { optional: true });
+  readonly cloudGoogleDrive = inject(CloudGoogleDriveService, { optional: true });
+  readonly cloudClipboard = inject(CloudClipboardService, { optional: true });
 
   readonly fileInput = viewChild<ElementRef<HTMLInputElement>>('fileInput');
   readonly renameInput = viewChild<ElementRef<HTMLInputElement>>('renameInput');
@@ -237,7 +245,7 @@ export class PassportPhotoComponent implements OnDestroy {
     if (preset.id === 'custom') {
       return `Custom Size · ${spec.physicalLabel} · Under ${maxKb} KB`;
     }
-    return `${preset.label} · ${preset.backgroundLabel} · Under ${maxKb} KB`;
+    return `${tKey(preset.label)} · ${preset.backgroundLabel} · Under ${maxKb} KB`;
   });
 
   readonly rotatedCanvas = computed<HTMLCanvasElement | null>(() => {
@@ -454,6 +462,18 @@ export class PassportPhotoComponent implements OnDestroy {
         diffMode ? extras : []
       );
     });
+
+    const activeOp = resolveActiveOperationFromLocation();
+    if (activeOp?.toolSlug === 'passport-photo') {
+      this.applyOperationPrefill(activeOp.prefill);
+    }
+  }
+
+  applyOperationPrefill(prefill: Record<string, unknown>): void {
+    if (!prefill) return;
+    if (typeof prefill['presetId'] === 'string') {
+      this.selectPreset(prefill['presetId'] as PresetId);
+    }
   }
 
   ngOnDestroy(): void {
@@ -490,8 +510,20 @@ export class PassportPhotoComponent implements OnDestroy {
 
   async pasteFromClipboard(): Promise<void> {
     this.errorMessage.set(null);
+    if (this.cloudClipboard) {
+      const files = await this.cloudClipboard.openImportPicker({
+        title: 'Import photo from Clipboard',
+        acceptExtensions: ['jpg', 'jpeg', 'png', 'webp', 'heic', 'heif'],
+        multiple: false
+      });
+      if (files.length > 0) {
+        await this.handleIncomingFiles(files);
+      }
+      return;
+    }
+
     if (typeof navigator === 'undefined' || !navigator.clipboard || typeof navigator.clipboard.read !== 'function') {
-      this.errorMessage.set('Press Ctrl+V (or Cmd+V on Mac) anywhere on this page to paste a photo.');
+      this.errorMessage.set(tKey('passport-photo.passportPhoto.pressCtrlVOrCmdV'));
       return;
     }
 
@@ -507,9 +539,9 @@ export class PassportPhotoComponent implements OnDestroy {
           return;
         }
       }
-      this.errorMessage.set('No image found in clipboard. Copy a photo first, then click Clipboard or press Ctrl+V (Cmd+V).');
+      this.errorMessage.set(tKey('passport-photo.passportPhoto.noImageFoundInClipboardCopy'));
     } catch {
-      this.errorMessage.set('Clipboard access blocked by browser permissions. Press Ctrl+V (or Cmd+V) directly to paste.');
+      this.errorMessage.set(tKey('passport-photo.passportPhoto.clipboardAccessBlockedByBrowserPermissio'));
     }
   }
 
@@ -931,6 +963,55 @@ export class PassportPhotoComponent implements OnDestroy {
       this.triggerBlobDownload(latest.output.objectUrl, fullName);
     }
     this.outputPageSnapshot.update(curr => (curr ? { ...curr, hasDownloaded: true } : curr));
+  }
+
+  async saveToDropboxFromOutputPage(): Promise<void> {
+    await this.saveToCloudFromOutputPage('dropbox');
+  }
+
+  async saveToGoogleDriveFromOutputPage(): Promise<void> {
+    await this.saveToCloudFromOutputPage('google');
+  }
+
+  private async saveToCloudFromOutputPage(provider: 'dropbox' | 'google'): Promise<void> {
+    const snap = this.outputPageSnapshot();
+    if (!snap) return;
+    if (this.isRenamingFile()) {
+      this.commitRename();
+    }
+    const latest = this.outputPageSnapshot();
+    if (!latest) return;
+
+    let blobUrl = latest.output.objectUrl;
+    let fileName = `${latest.baseName}.${latest.ext}`;
+
+    if (this.outputMode() === 'sheet') {
+      if (!this.sheetLayout().fits) return;
+      const keyNow = this.currentSheetKey();
+      let sheet = this.printSheetResult();
+      if (!sheet || this.renderedSheetKey() !== keyNow) {
+        sheet = await this.buildCurrentSheetImmediate();
+      }
+      if (!sheet) return;
+      blobUrl = sheet.objectUrl;
+      fileName = `${latest.baseName}-${this.sheetPaperId()}-${sheet.layout.resolvedOrientation}-sheet.${sheet.format}`;
+    }
+
+    const resp = await fetch(blobUrl);
+    if (!resp.ok) return;
+    const blob = await resp.blob();
+
+    if (provider === 'google' && this.cloudGoogleDrive) {
+      await this.cloudGoogleDrive.openExportModal({
+        title: 'Save passport photo to Google Drive',
+        files: [{ blob, fileName }]
+      });
+    } else if (provider === 'dropbox' && this.cloudDropbox) {
+      await this.cloudDropbox.openExportModal({
+        title: 'Save passport photo to Dropbox',
+        files: [{ blob, fileName }]
+      });
+    }
   }
 
   startRename(): void {

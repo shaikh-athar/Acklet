@@ -1,5 +1,7 @@
 // apps/tool-device-studio/src/services/device-studio-state.service.ts
-import { Injectable, signal, computed } from '@angular/core';
+import { Injectable, signal, computed, inject } from '@angular/core';
+import { ToolI18nService } from '@acklet/tool-shell';
+import { tKey } from '@acklet/shared';
 import { DeviceStudioTab, MeetingReadinessResult } from '../models/device.models';
 
 export function routeToModule(pathname: string): DeviceStudioTab {
@@ -21,28 +23,34 @@ export function routeToModule(pathname: string): DeviceStudioTab {
   switch (last) {
     case 'webcam':
     case 'webcam-test':
+    case 'online-webcam-test':
     case 'camera':
       return 'webcam';
     case 'microphone':
     case 'mic-test':
     case 'microphone-test':
+    case 'online-mic-test':
     case 'mic':
       return 'microphone';
     case 'speaker':
     case 'speaker-test':
+    case 'speaker-sound-test':
     case 'audio-test':
     case 'audio':
       return 'speaker';
     case 'speed':
     case 'speed-test':
+    case 'internet-speed-test':
       return 'speed';
     case 'ip':
     case 'ip-lookup':
     case 'ip-checker':
+    case 'check-my-ip-address':
       return 'ip';
     case 'screen':
     case 'screen-test':
     case 'screenshare-test':
+    case 'screen-share-test':
       return 'screen';
     case 'history':
     case 'reports':
@@ -146,6 +154,13 @@ export function resetDeviceStudioScroll(): void {
   providedIn: 'root'
 })
 export class DeviceStudioStateService {
+  private readonly i18n: ToolI18nService | null = (() => {
+    try {
+      return inject(ToolI18nService, { optional: true });
+    } catch {
+      return null;
+    }
+  })();
   private readonly _activeTab = signal<DeviceStudioTab>('landing');
   private readonly _toastMessage = signal<string | null>(null);
   private toastTimer: ReturnType<typeof setTimeout> | null = null;
@@ -161,17 +176,17 @@ export class DeviceStudioStateService {
   // Meeting Readiness State
   public readonly meetingReadiness = signal<MeetingReadinessResult>({
     camera: 'untested',
-    cameraDetail: 'Not tested',
+    cameraDetail: '',
     mic: 'untested',
-    micDetail: 'Not tested',
+    micDetail: '',
     speaker: 'untested',
-    speakerDetail: 'Not tested',
+    speakerDetail: '',
     network: 'untested',
-    networkDetail: 'Not tested',
+    networkDetail: '',
     screenShare: 'untested',
-    screenShareDetail: 'Not tested',
+    screenShareDetail: '',
     overallScore: 0,
-    summaryText: 'Click "Run Quick Check" to run a complete diagnostic.',
+    summaryText: '',
     appsReadiness: {
       zoom: false,
       meet: false,
@@ -185,15 +200,16 @@ export class DeviceStudioStateService {
 
   // Overall status based on component states
   public readonly overallStatus = computed<string>(() => {
+    this.i18n?.locale();
     const mr = this.meetingReadiness();
     const states = [mr.camera, mr.mic, mr.speaker, mr.network, mr.screenShare];
     if (states.some(s => s === 'fail')) {
-      return 'Needs attention';
+      return tKey('device-studio.meetingReadiness.needsAttention');
     }
     if (states.some(s => s === 'warn')) {
-      return 'Some issues';
+      return tKey('device-studio.meetingReadiness.someIssues');
     }
-    return 'All clear';
+    return tKey('device-studio.meetingReadiness.allClear');
   });
 
   // Dynamic Device Health Score (PASS = 100, WARNING = 50, FAIL = 0, untested excluded)

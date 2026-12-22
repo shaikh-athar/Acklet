@@ -1,16 +1,17 @@
 // apps/tool-temp-email/src/components/inbox-list/inbox-list.component.ts
-import { Component, input, output, signal } from '@angular/core';
+import { Component, input, output, signal, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { TsIconComponent, EmptyDropStateComponent } from '@acklet/tool-shell';
+import { TsIconComponent, EmptyDropStateComponent, ToolI18nService } from '@acklet/tool-shell';
 import { MessageSummary, InboxFilter, AutoRefreshInterval, ProviderStatus } from '../../models/temp-email.models';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-inbox-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, TsIconComponent, EmptyDropStateComponent],
+  imports: [CommonModule, FormsModule, TsIconComponent, EmptyDropStateComponent, TranslocoPipe],
   template: `
-    <div class="inbox-list-container" role="region" aria-label="Incoming Email List">
+    <div class="inbox-list-container" role="region" [attr.aria-label]="i18n.t('tempEmail.inbox.regionAria')">
       
       <!-- List Controls Toolbar -->
       <div class="list-controls-bar">
@@ -22,15 +23,15 @@ import { MessageSummary, InboxFilter, AutoRefreshInterval, ProviderStatus } from
             class="search-input"
             [ngModel]="searchQuery()"
             (ngModelChange)="searchChange.emit($event)"
-            placeholder="Search sender, subject, or code..."
-            aria-label="Search incoming messages"
+            [placeholder]="i18n.t('tempEmail.inbox.searchPlaceholder')"
+            [attr.aria-label]="i18n.t('tempEmail.inbox.searchAria')"
           />
           @if (searchQuery()) {
             <button
               type="button"
               class="clear-search-btn"
               (click)="searchChange.emit('')"
-              aria-label="Clear search"
+              [attr.aria-label]="i18n.t('tempEmail.inbox.clearSearch')"
             >
               <ts-icon name="x" [size]="12" />
             </button>
@@ -38,33 +39,33 @@ import { MessageSummary, InboxFilter, AutoRefreshInterval, ProviderStatus } from
         </div>
 
         <!-- Auto-Refresh Selector -->
-        <div class="interval-select-wrap" title="Auto-refresh interval">
+        <div class="interval-select-wrap" [title]="i18n.t('tempEmail.inbox.intervalTitle')">
           <ts-icon name="clock" [size]="13" class="interval-icon" />
           <select
             class="interval-select"
             [ngModel]="refreshInterval()"
             (ngModelChange)="intervalChange.emit($event)"
-            aria-label="Set auto-refresh frequency"
+            [attr.aria-label]="i18n.t('tempEmail.inbox.intervalAria')"
           >
-            <option [value]="5">5s auto-refresh</option>
-            <option [value]="10">10s auto-refresh</option>
-            <option [value]="15">15s auto-refresh</option>
-            <option [value]="30">30s auto-refresh</option>
-            <option [value]="0">Manual refresh</option>
+            <option [value]="5">{{ i18n.t('tempEmail.inbox.refresh5') }}</option>
+            <option [value]="10">{{ i18n.t('tempEmail.inbox.refresh10') }}</option>
+            <option [value]="15">{{ i18n.t('tempEmail.inbox.refresh15') }}</option>
+            <option [value]="30">{{ i18n.t('tempEmail.inbox.refresh30') }}</option>
+            <option [value]="0">{{ i18n.t('tempEmail.inbox.refreshManual') }}</option>
           </select>
         </div>
       </div>
 
       <!-- Filter Pills Row with Dynamic Counts -->
-      <div class="filter-pills-row" role="tablist" aria-label="Filter emails">
+      <div class="filter-pills-row" role="tablist" [attr.aria-label]="i18n.t('tempEmail.inbox.regionAria')">
         <button
           type="button"
           class="filter-pill"
           [class.is-active]="activeFilter() === 'all'"
           (click)="filterChange.emit('all')"
         >
-          <span>All</span>
-          <span class="count-tag">{{ allCount() || totalCount() }}</span>
+          <span>{{ i18n.t('tempEmail.inbox.all') }}</span>
+          <span class="count-tag">{{ i18n.formatNumber(allCount() || totalCount()) }}</span>
         </button>
 
         <button
@@ -73,8 +74,8 @@ import { MessageSummary, InboxFilter, AutoRefreshInterval, ProviderStatus } from
           [class.is-active]="activeFilter() === 'unread'"
           (click)="filterChange.emit('unread')"
         >
-          <span>Unread</span>
-          <span class="count-tag" [class.unread-tag]="unreadCount() > 0">{{ unreadCount() }}</span>
+          <span>{{ i18n.t('tempEmail.inbox.unread') }}</span>
+          <span class="count-tag" [class.unread-tag]="unreadCount() > 0">{{ i18n.formatNumber(unreadCount()) }}</span>
         </button>
 
         <button
@@ -84,8 +85,8 @@ import { MessageSummary, InboxFilter, AutoRefreshInterval, ProviderStatus } from
           (click)="filterChange.emit('otp')"
         >
           <ts-icon name="zap" [size]="12" />
-          <span>With OTP</span>
-          <span class="count-tag">{{ otpCount() }}</span>
+          <span>{{ i18n.t('tempEmail.inbox.withOtp') }}</span>
+          <span class="count-tag">{{ i18n.formatNumber(otpCount()) }}</span>
         </button>
 
         <button
@@ -95,8 +96,8 @@ import { MessageSummary, InboxFilter, AutoRefreshInterval, ProviderStatus } from
           (click)="filterChange.emit('links')"
         >
           <ts-icon name="link" [size]="12" />
-          <span>Has Link</span>
-          <span class="count-tag">{{ linkCount() }}</span>
+          <span>{{ i18n.t('tempEmail.inbox.hasLink') }}</span>
+          <span class="count-tag">{{ i18n.formatNumber(linkCount()) }}</span>
         </button>
 
         <button
@@ -106,8 +107,8 @@ import { MessageSummary, InboxFilter, AutoRefreshInterval, ProviderStatus } from
           (click)="filterChange.emit('attachments')"
         >
           <ts-icon name="folder" [size]="12" />
-          <span>Attachments</span>
-          <span class="count-tag">{{ attachmentCount() }}</span>
+          <span>{{ i18n.t('tempEmail.inbox.attachments') }}</span>
+          <span class="count-tag">{{ i18n.formatNumber(attachmentCount()) }}</span>
         </button>
       </div>
 
@@ -149,17 +150,17 @@ import { MessageSummary, InboxFilter, AutoRefreshInterval, ProviderStatus } from
               <div class="empty-icon-wrap">
                 <ts-icon name="inbox" [size]="36" />
               </div>
-              <h4 class="empty-title">No matching messages</h4>
-              <p class="empty-desc">Try clearing your search query or switching filters.</p>
+              <h4 class="empty-title">{{ i18n.t('tempEmail.inbox.noMatchesTitle') }}</h4>
+              <p class="empty-desc">{{ i18n.t('tempEmail.inbox.noMatchesDesc') }}</p>
             </div>
           } @else {
-            <!-- Shared Empty Drop State (Image 2 Style) -->
+            <!-- Shared Empty Drop State -->
             <shared-empty-drop-state
               leftIcon="mail"
               centerIcon="inbox"
               rightIcon="file-text"
-              heading="Add anything"
-              subtext="Drop files, folders or text to get started."
+              [heading]="i18n.t('tempEmail.inbox.emptyHeading')"
+              [subtext]="i18n.t('tempEmail.inbox.emptySubtext')"
             />
           }
         } @else {
@@ -173,7 +174,7 @@ import { MessageSummary, InboxFilter, AutoRefreshInterval, ProviderStatus } from
                 [class.is-unread]="!msg.seen"
                 (click)="selectMessage.emit(msg.id)"
                 tabindex="0"
-                [attr.aria-label]="'Email from ' + msg.from.name + ', subject: ' + msg.subject"
+                [attr.aria-label]="i18n.t('tempEmail.inbox.emailRowAria', { sender: msg.from.name || msg.from.address, subject: msg.subject || i18n.t('tempEmail.inbox.noSubject') })"
               >
                 <!-- Avatar -->
                 <div class="sender-avatar" [attr.data-initials]="getInitials(msg.from.name || msg.from.address)">
@@ -193,15 +194,15 @@ import { MessageSummary, InboxFilter, AutoRefreshInterval, ProviderStatus } from
 
                   <div class="card-subject-row text-truncate">
                     @if (!msg.seen) {
-                      <span class="unread-dot" title="Unread email"></span>
+                      <span class="unread-dot" [title]="i18n.t('tempEmail.inbox.unreadTooltip')"></span>
                     }
                     <span class="subject-text" [class.is-bold]="!msg.seen">
-                      {{ msg.subject || '(No subject)' }}
+                      {{ msg.subject || i18n.t('tempEmail.inbox.noSubject') }}
                     </span>
                   </div>
 
                   <p class="intro-preview-text text-truncate">
-                    {{ msg.intro || 'No preview available' }}
+                    {{ msg.intro || i18n.t('tempEmail.inbox.noPreview') }}
                   </p>
 
                   <!-- Standout VIP OTP Badge on Card -->
@@ -210,17 +211,17 @@ import { MessageSummary, InboxFilter, AutoRefreshInterval, ProviderStatus } from
                       <span class="otp-banner-icon">
                         <ts-icon name="zap" [size]="12" />
                       </span>
-                      <span class="otp-code-text font-mono">{{ msg.extractedOtp.code }}</span>
+                      <span class="otp-code-text font-mono" dir="ltr">{{ msg.extractedOtp.code }}</span>
                       <button
                         type="button"
                         class="copy-otp-chip-btn"
                         [class.is-copied]="copiedOtp() === msg.extractedOtp.code"
                         (click)="copyCode(msg.extractedOtp.code, $event)"
-                        title="Copy OTP verification code"
-                        aria-label="Copy OTP"
+                        [title]="i18n.t('tempEmail.inbox.copyCode')"
+                        [attr.aria-label]="i18n.t('tempEmail.inbox.copyCode')"
                       >
                         <ts-icon [name]="copiedOtp() === msg.extractedOtp.code ? 'check' : 'copy'" [size]="12" />
-                        <span>{{ copiedOtp() === msg.extractedOtp.code ? 'Copied' : 'Copy Code' }}</span>
+                        <span>{{ copiedOtp() === msg.extractedOtp.code ? i18n.t('tempEmail.inbox.copied') : i18n.t('tempEmail.inbox.copyCode') }}</span>
                       </button>
                     </div>
                   }
@@ -232,8 +233,8 @@ import { MessageSummary, InboxFilter, AutoRefreshInterval, ProviderStatus } from
                     type="button"
                     class="card-delete-btn"
                     (click)="deleteMessage.emit(msg.id)"
-                    title="Delete this message"
-                    aria-label="Delete message"
+                    [title]="i18n.t('tempEmail.inbox.deleteMessage')"
+                    [attr.aria-label]="i18n.t('tempEmail.inbox.deleteMessage')"
                   >
                     <ts-icon name="trash" [size]="14" />
                   </button>
@@ -282,9 +283,11 @@ import { MessageSummary, InboxFilter, AutoRefreshInterval, ProviderStatus } from
     .list-controls-bar {
       display: flex;
       align-items: center;
+      flex-wrap: wrap;
       gap: 10px;
       padding: 12px 16px;
       border-bottom: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.06));
+      min-width: 0;
     }
 
     :host-context([data-theme="light"]) .list-controls-bar,
@@ -293,7 +296,8 @@ import { MessageSummary, InboxFilter, AutoRefreshInterval, ProviderStatus } from
     }
 
     .search-wrap {
-      flex: 1;
+      flex: 1 1 180px;
+      min-width: 0;
       position: relative;
       display: flex;
       align-items: center;
@@ -301,7 +305,7 @@ import { MessageSummary, InboxFilter, AutoRefreshInterval, ProviderStatus } from
 
     .search-icon {
       position: absolute;
-      left: 10px;
+      inset-inline-start: 10px;
       color: var(--text-muted, #94A3B8);
       pointer-events: none;
     }
@@ -313,11 +317,14 @@ import { MessageSummary, InboxFilter, AutoRefreshInterval, ProviderStatus } from
 
     .search-input {
       width: 100%;
+      min-width: 0;
       height: 36px;
       background: var(--ts-surface-inset, #1A1B1E);
       border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
       border-radius: 8px;
-      padding: 0 28px 0 32px;
+      padding-block: 0;
+      padding-inline-start: 32px;
+      padding-inline-end: 28px;
       color: var(--text, #FCFCFC);
       font-size: 13px;
       outline: none;
@@ -349,7 +356,7 @@ import { MessageSummary, InboxFilter, AutoRefreshInterval, ProviderStatus } from
 
     .clear-search-btn {
       position: absolute;
-      right: 8px;
+      inset-inline-end: 8px;
       border: none;
       background: transparent;
       color: var(--text-muted, #94A3B8);
@@ -1072,6 +1079,7 @@ import { MessageSummary, InboxFilter, AutoRefreshInterval, ProviderStatus } from
   `]
 })
 export class InboxListComponent {
+  readonly i18n = inject(ToolI18nService);
   readonly messages = input<MessageSummary[]>([]);
   readonly selectedId = input<string | null>(null);
   readonly isLoading = input<boolean>(false);
@@ -1105,16 +1113,7 @@ export class InboxListComponent {
   }
 
   formatRelativeTime(isoDate: string): string {
-    if (!isoDate) return '';
-    try {
-      const diffSec = Math.floor((Date.now() - new Date(isoDate).getTime()) / 1000);
-      if (diffSec < 60) return 'Just now';
-      if (diffSec < 3600) return `${Math.floor(diffSec / 60)}m ago`;
-      if (diffSec < 86400) return `${Math.floor(diffSec / 3600)}h ago`;
-      return `${Math.floor(diffSec / 86400)}d ago`;
-    } catch {
-      return '';
-    }
+    return this.i18n.formatRelativeTime(isoDate);
   }
 
   async copyCode(code: string, event: Event): Promise<void> {

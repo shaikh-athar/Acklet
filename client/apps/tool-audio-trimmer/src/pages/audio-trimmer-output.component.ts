@@ -9,22 +9,23 @@ import {
   untracked,
 } from '@angular/core';
 import { Router } from '@angular/router';
-import { FileTransferService, TsErrorBannerComponent } from '@acklet/tool-shell';
+import { FileTransferService, TsErrorBannerComponent, TsNextStepSuggestionsComponent } from '@acklet/tool-shell';
 import { AudioFileStoreService, AudioOutputViewComponent, navigateToAudioScreen } from '@acklet/audio';
 import { AUDIO_TRIMMER_CONTENT } from '../config/audio-trimmer.content';
 import { AudioTrimmerStateService } from '../services/audio-trimmer-state.service';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-audio-trimmer-output',
   standalone: true,
-  imports: [AudioOutputViewComponent, TsErrorBannerComponent],
+  imports: [AudioOutputViewComponent, TsErrorBannerComponent, TsNextStepSuggestionsComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (state.errorMessage(); as err) {
       <div style="max-width: 780px; margin: 0 auto 12px;">
         <ts-error-banner
           variant="error"
-          title="Export Error"
+          [title]="'audio-trimmer.audioTrimmerOutput.exportErrorTitle' | transloco"
           [message]="err"
           (dismiss)="state.errorMessage.set(null)"
         />
@@ -32,7 +33,7 @@ import { AudioTrimmerStateService } from '../services/audio-trimmer-state.servic
     }
     @if (state.exportResult(); as res) {
       <acklet-audio-output-view
-        ariaLabel="Trimmed audio output"
+        [ariaLabel]="'audio-trimmer.audioTrimmerOutput.trimmedAudioOutputAria' | transloco"
         [heading]="content.output.heading"
         [subheading]="content.output.subheading"
         [downloadLabel]="content.output.downloadLabel"
@@ -51,6 +52,20 @@ import { AudioTrimmerStateService } from '../services/audio-trimmer-state.servic
         (openInOtherTool)="state.openOutputInConverter(router)"
         (renameOutput)="state.renameOutputFilename($event)"
       />
+      <div style="max-width: 780px; margin: 0 auto;">
+        <ts-next-step-suggestions
+          [resultReady]="!!state.exportResult()"
+          [context]="{
+            sourceToolId: 'audio-trimmer',
+            producedType: 'audio',
+            outputSizeBytes: res.sizeBytes,
+            outputFormat: res.format,
+            requestedFormat: state.outputFormat(),
+            completedIntent: 'edit'
+          }"
+          [completionKey]="res.filename + ':' + res.sizeBytes"
+        />
+      </div>
     }
   `,
 })

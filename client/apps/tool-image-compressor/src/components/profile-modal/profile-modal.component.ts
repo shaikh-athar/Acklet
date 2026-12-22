@@ -2,14 +2,20 @@
 import { Component, ChangeDetectionStrategy, input, output, signal, HostListener, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { TsIconComponent } from '@acklet/tool-shell';
+import { ToolI18nService, TsIconComponent } from '@acklet/tool-shell';
 import { ProfileManagerService } from '../../services/profile-manager.service';
 import { OptimizationProfile, CompressionSettings } from '../../models/compressor.models';
+import {
+  resolveSystemProfileDescription,
+  resolveSystemProfileName,
+  tc,
+} from '../../services/compressor-i18n.util';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-profile-modal',
   standalone: true,
-  imports: [CommonModule, FormsModule, TsIconComponent],
+  imports: [CommonModule, FormsModule, TsIconComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div
@@ -17,7 +23,7 @@ import { OptimizationProfile, CompressionSettings } from '../../models/compresso
       (click)="close.emit()"
       role="dialog"
       aria-modal="true"
-      aria-label="Optimization Profiles Manager"
+      [attr.aria-label]="t('image-compressor.profileModal.ariaLabel')"
     >
       <div class="modal-dialog animate-scale-up" (click)="$event.stopPropagation()">
         <!-- Header -->
@@ -26,15 +32,15 @@ import { OptimizationProfile, CompressionSettings } from '../../models/compresso
             <ts-icon name="bookmark" [size]="20" />
           </div>
           <div class="header-text-group">
-            <h3 class="modal-title">Optimization Profiles</h3>
-            <span class="modal-subtitle">Reusable compression presets & custom workflows</span>
+            <h3 class="modal-title">{{ t('image-compressor.profileModal.title') }}</h3>
+            <span class="modal-subtitle">{{ t('image-compressor.profileModal.subtitle') }}</span>
           </div>
           <button
             type="button"
             class="close-btn"
             (click)="close.emit()"
-            title="Close dialog (Escape)"
-            aria-label="Close dialog"
+            [title]="t('image-compressor.customizeModal.closeTitle')"
+            [attr.aria-label]="t('image-compressor.customizeModal.closeAria')"
           >
             <ts-icon name="x" [size]="16" />
           </button>
@@ -46,30 +52,30 @@ import { OptimizationProfile, CompressionSettings } from '../../models/compresso
           @if (isCreating()) {
             <div class="create-profile-box">
               <div class="create-box-header">
-                <span class="create-box-title">Save Current Settings as New Profile</span>
-                <button type="button" class="btn-text-subtle" (click)="isCreating.set(false)">Cancel</button>
+                <span class="create-box-title">{{ t('image-compressor.profileModal.createTitle') }}</span>
+                <button type="button" class="btn-text-subtle" (click)="isCreating.set(false)">{{ t('common.actions.cancel') }}</button>
               </div>
 
               <div class="form-group">
-                <label for="prof-name">Profile Name</label>
+                <label for="prof-name">{{ t('image-compressor.profileModal.profileNameLabel') }}</label>
                 <input
                   id="prof-name"
                   type="text"
                   class="text-input"
                   [(ngModel)]="newProfileName"
-                  placeholder="e.g., Marketing Hero Banners"
+                  [placeholder]="t('image-compressor.profileModal.profileNamePlaceholder')"
                   maxlength="40"
                 />
               </div>
 
               <div class="form-group">
-                <label for="prof-desc">Description</label>
+                <label for="prof-desc">{{ t('image-compressor.profileModal.profileDescLabel') }}</label>
                 <input
                   id="prof-desc"
                   type="text"
                   class="text-input"
                   [(ngModel)]="newProfileDesc"
-                  placeholder="e.g., WebP 85% quality with GPS stripped"
+                  [placeholder]="t('image-compressor.profileModal.profileDescPlaceholder')"
                   maxlength="100"
                 />
               </div>
@@ -82,14 +88,14 @@ import { OptimizationProfile, CompressionSettings } from '../../models/compresso
                   (click)="saveNewProfile()"
                 >
                   <ts-icon name="check" [size]="14" />
-                  <span>Save Profile</span>
+                  <span>{{ t('image-compressor.profileModal.saveProfileBtn') }}</span>
                 </button>
               </div>
             </div>
           } @else {
             <div class="modal-top-bar">
               <span class="profile-count-pill font-mono">
-                {{ profileManager.profiles().length }} Profiles ({{ profileManager.customProfiles().length }} Custom)
+                {{ t('image-compressor.profileModal.countSummary', { total: profileManager.profiles().length, custom: profileManager.customProfiles().length }) }}
               </span>
               <button
                 type="button"
@@ -97,7 +103,7 @@ import { OptimizationProfile, CompressionSettings } from '../../models/compresso
                 (click)="isCreating.set(true)"
               >
                 <ts-icon name="plus" [size]="14" />
-                <span>Save Current as Profile</span>
+                <span>{{ t('image-compressor.profileModal.saveCurrentBtn') }}</span>
               </button>
             </div>
           }
@@ -108,14 +114,14 @@ import { OptimizationProfile, CompressionSettings } from '../../models/compresso
               <div class="profile-card" [class.is-custom]="profile.isCustom">
                 <div class="profile-card-header">
                   <div class="profile-title-row">
-                    <span class="profile-name">{{ profile.name }}</span>
+                    <span class="profile-name">{{ getProfileName(profile) }}</span>
                     @if (profile.isCustom) {
-                      <span class="badge-custom font-mono">Custom</span>
+                      <span class="badge-custom font-mono">{{ t('common.status.custom') }}</span>
                     } @else {
-                      <span class="badge-system font-mono">System</span>
+                      <span class="badge-system font-mono">{{ t('common.status.system') }}</span>
                     }
                   </div>
-                  <p class="profile-desc">{{ profile.description }}</p>
+                  <p class="profile-desc">{{ getProfileDescription(profile) }}</p>
                 </div>
 
                 <!-- Settings Summary Pills -->
@@ -137,10 +143,10 @@ import { OptimizationProfile, CompressionSettings } from '../../models/compresso
                   }
                   <span class="spec-chip">
                     <ts-icon name="shield" [size]="10" />
-                    <span>{{ profile.settings.metadataPolicy === 'remove' ? 'Strip All' : (profile.settings.metadataPolicy === 'strip-gps' ? 'Strip GPS' : 'Preserve') }}</span>
+                    <span>{{ profile.settings.metadataPolicy === 'remove' ? t('image-compressor.profileModal.stripAll') : (profile.settings.metadataPolicy === 'strip-gps' ? t('image-compressor.profileModal.stripGps') : t('image-compressor.profileModal.preserve')) }}</span>
                   </span>
                   @if (profile.settings.advancedOptimization?.chromaSubsampling === '4:4:4') {
-                    <span class="spec-chip chip-pro">4:4:4 Chroma</span>
+                    <span class="spec-chip chip-pro">{{ t('image-compressor.profileModal.chroma444') }}</span>
                   }
                 </div>
 
@@ -151,20 +157,20 @@ import { OptimizationProfile, CompressionSettings } from '../../models/compresso
                       type="button"
                       class="btn-apply-all"
                       (click)="applyAll.emit(profile.id)"
-                      title="Apply profile to all images in workspace"
+                      [title]="t('image-compressor.profileModal.applyAllTitle')"
                     >
                       <ts-icon name="layers" [size]="12" />
-                      <span>Apply to All</span>
+                      <span>{{ t('image-compressor.profileModal.applyToAll') }}</span>
                     </button>
                     @if (selectedCount() > 0) {
                       <button
                         type="button"
                         class="btn-apply-selected"
                         (click)="applySelected.emit(profile.id)"
-                        title="Apply profile to selected images"
+                        [title]="t('image-compressor.profileModal.applySelected', { count: selectedCount() })"
                       >
                         <ts-icon name="check-square" [size]="12" />
-                        <span>Apply ({{ selectedCount() }})</span>
+                        <span>{{ t('image-compressor.profileModal.applySelected', { count: selectedCount() }) }}</span>
                       </button>
                     }
                   </div>
@@ -174,8 +180,8 @@ import { OptimizationProfile, CompressionSettings } from '../../models/compresso
                       type="button"
                       class="btn-icon-action"
                       (click)="duplicateProfile(profile.id)"
-                      title="Duplicate profile"
-                      aria-label="Duplicate profile"
+                      [title]="t('image-compressor.profileModal.duplicateProfileTitle')"
+                      [attr.aria-label]="t('image-compressor.profileModal.duplicateProfileAria', { name: getProfileName(profile) })"
                     >
                       <ts-icon name="copy" [size]="13" />
                     </button>
@@ -184,8 +190,8 @@ import { OptimizationProfile, CompressionSettings } from '../../models/compresso
                         type="button"
                         class="btn-icon-action danger-hover"
                         (click)="deleteProfile(profile.id)"
-                        title="Delete custom profile"
-                        aria-label="Delete profile"
+                        [title]="t('image-compressor.profileModal.deleteProfileTitle')"
+                        [attr.aria-label]="t('image-compressor.profileModal.deleteProfileAria', { name: getProfileName(profile) })"
                       >
                         <ts-icon name="trash-2" [size]="13" />
                       </button>
@@ -204,7 +210,7 @@ import { OptimizationProfile, CompressionSettings } from '../../models/compresso
             class="btn-done"
             (click)="close.emit()"
           >
-            Done
+            {{ t('common.status.done') }}
           </button>
         </div>
       </div>
@@ -781,7 +787,20 @@ import { OptimizationProfile, CompressionSettings } from '../../models/compresso
   `]
 })
 export class ProfileModalComponent {
+  private readonly i18n = inject(ToolI18nService, { optional: true });
   readonly profileManager: ProfileManagerService;
+
+  t(key: string, params?: Record<string, string | number>): string {
+    return tc(this.i18n, key, params);
+  }
+
+  getProfileName(profile: OptimizationProfile): string {
+    return resolveSystemProfileName(this.i18n, profile);
+  }
+
+  getProfileDescription(profile: OptimizationProfile): string {
+    return resolveSystemProfileDescription(this.i18n, profile);
+  }
 
   constructor() {
     try {
@@ -812,7 +831,7 @@ export class ProfileModalComponent {
 
     this.profileManager.createProfile(
       this.newProfileName,
-      this.newProfileDesc || 'Custom profile created from current workspace settings.',
+      this.newProfileDesc || this.t('image-compressor.profileModal.defaultCustomDesc'),
       this.currentSettings()
     );
 

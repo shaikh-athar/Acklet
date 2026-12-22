@@ -1,5 +1,5 @@
 // apps/tool-background-remover/src/pages/bg-remover-input.component.ts
-import { Component, ChangeDetectionStrategy, ElementRef, OnInit, computed, inject, viewChild } from '@angular/core';
+import { Component, ChangeDetectionStrategy, ElementRef, HostListener, OnInit, computed, inject, viewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import {
@@ -18,17 +18,17 @@ import {
 } from '../models/bg-remover.models';
 import { BgRemoverStateService } from '../services/bg-remover-state.service';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-bg-remover-input',
   standalone: true,
-  imports: [CommonModule, HlmButton, TsIconComponent, TsProgressBarComponent, TsErrorBannerComponent],
+  imports: [CommonModule, HlmButton, TsIconComponent, TsProgressBarComponent, TsErrorBannerComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <input
       #addImagesInput
       type="file"
-      multiple
-      [accept]="limits.acceptedFormatsAttr"
+      multiple [accept]="limits.acceptedFormatsAttr"
       class="bg-hidden-input"
       (change)="onAddFiles($event)"
       aria-hidden="true"
@@ -49,7 +49,7 @@ import { BgRemoverStateService } from '../services/bg-remover-state.service';
         @if (state.errorMessage(); as err) {
           <ts-error-banner
             variant="error"
-            title="Could not process image"
+            [title]="'background-remover.bgRemoverInput.couldNotProcessImageTitle' | transloco"
             [message]="err"
             (dismiss)="state.errorMessage.set(null)"
           />
@@ -60,30 +60,33 @@ import { BgRemoverStateService } from '../services/bg-remover-state.service';
           <section
             class="bg-panel bg-stage-panel"
             [class.is-batch]="state.files().length > 1"
-            aria-label="Uploaded images"
+            [attr.aria-label]="'background-remover.bgRemoverInput.uploadedImagesAria' | transloco"
           >
             <header class="bg-stage-header">
               <div class="bg-stage-header-left">
                 <button
                   type="button"
-                  hlmBtn
-                  variant="outline"
+                  hlmBtn variant="outline"
                   size="sm"
                   class="bg-btn-ghost"
                   [disabled]="state.isProcessing()"
                   (click)="goBack()"
                 >
                   <ts-icon name="arrow-left" [size]="15" />
-                  <span>Back</span>
+                  <span>{{ 'common.actions.back' | transloco }}</span>
                 </button>
                 <div class="bg-stage-title-wrap">
                   @if (primaryFile(); as first) {
                     @if (state.files().length === 1) {
-                      <h2 class="bg-stage-title" [title]="first.file.name">{{ first.file.name }}</h2>
+                      <h1 class="bg-stage-title" tabindex="-1" [title]="first.file.name">
+                        <span class="sr-only">{{ 'background-remover.bgRemoverInput.backgroundRemoverUpload' | transloco }} </span><span translate="no">{{ first.file.name }}</span>
+                      </h1>
                       <span class="bg-stage-meta font-mono">{{ formatSize(first.sizeBytes) }}</span>
                     } @else {
-                      <h2 class="bg-stage-title">{{ state.files().length }} images queued</h2>
-                      <span class="bg-stage-meta">Batch mode · ZIP download ready after processing</span>
+                      <h1 class="bg-stage-title" tabindex="-1">
+                        <span class="sr-only">{{ 'background-remover.bgRemoverInput.backgroundRemoverUpload' | transloco }} </span>{{ state.files().length }} {{ 'background-remover.input.imagesQueued' | transloco }}
+                      </h1>
+                      <span class="bg-stage-meta">{{ 'background-remover.bgRemoverInput.batchModeZipDownloadReadyAfter' | transloco }}</span>
                     }
                   }
                 </div>
@@ -92,27 +95,25 @@ import { BgRemoverStateService } from '../services/bg-remover-state.service';
               <div class="bg-stage-header-actions">
                 <button
                   type="button"
-                  hlmBtn
-                  variant="outline"
+                  hlmBtn variant="outline"
                   size="sm"
                   class="bg-btn-ghost"
                   [disabled]="state.isProcessing() || state.files().length >= limits.maxBatchFiles"
                   (click)="addImagesInput.click()"
                 >
                   <ts-icon name="plus" [size]="14" />
-                  <span>Add Images</span>
+                  <span>{{ 'background-remover.bgRemoverInput.addImages' | transloco }}</span>
                 </button>
                 <button
                   type="button"
-                  hlmBtn
-                  variant="outline"
+                  hlmBtn variant="outline"
                   size="sm"
                   class="bg-btn-ghost"
                   [disabled]="state.isProcessing()"
                   (click)="startOver()"
                 >
                   <ts-icon name="rotate-ccw" [size]="14" />
-                  <span>Reset</span>
+                  <span>{{ 'background-remover.bgRemoverInput.reset' | transloco }}</span>
                 </button>
               </div>
             </header>
@@ -136,14 +137,14 @@ import { BgRemoverStateService } from '../services/bg-remover-state.service';
                             class="bg-remove-btn"
                             (click)="removeFile(item.id)"
                             [attr.aria-label]="'Remove ' + item.file.name"
-                            title="Remove image"
+                            [attr.title]="'background-remover.bgRemoverInput.removeImageTitle' | transloco"
                           >
                             <ts-icon name="x" [size]="13" />
                           </button>
                         }
                       </div>
                       <div class="bg-thumb-meta">
-                        <span class="bg-thumb-name" [title]="item.file.name">{{ item.file.name }}</span>
+                        <span class="bg-thumb-name" translate="no" [title]="item.file.name">{{ item.file.name }}</span>
                         <span class="bg-thumb-specs font-mono">{{ formatSize(item.sizeBytes) }}</span>
                       </div>
                     </article>
@@ -154,10 +155,10 @@ import { BgRemoverStateService } from '../services/bg-remover-state.service';
           </section>
 
           <!-- Right Controls Panel (Exact equal fixed height) -->
-          <aside class="bg-panel bg-options-panel" aria-label="Background removal settings">
+          <aside class="bg-panel bg-options-panel" [attr.aria-label]="'background-remover.bgRemoverInput.backgroundRemovalSettingsAria' | transloco">
             <div class="bg-options-body">
               <div class="bg-option-block">
-                <span class="bg-section-label">Quality Mode</span>
+                <span class="bg-section-label">{{ 'background-remover.bgRemoverInput.qualityMode' | transloco }}</span>
                 <div class="bg-segmented">
                   <button
                     type="button"
@@ -168,9 +169,9 @@ import { BgRemoverStateService } from '../services/bg-remover-state.service';
                   >
                     <div class="bg-seg-top">
                       <ts-icon name="zap" [size]="14" />
-                      <strong>Fast</strong>
+                      <strong>{{ 'background-remover.bgRemoverInput.fast' | transloco }}</strong>
                     </div>
-                    <span>One-pass AI cutout</span>
+                    <span>{{ 'background-remover.bgRemoverInput.onePassAiCutout' | transloco }}</span>
                   </button>
                   <button
                     type="button"
@@ -181,9 +182,9 @@ import { BgRemoverStateService } from '../services/bg-remover-state.service';
                   >
                     <div class="bg-seg-top">
                       <ts-icon name="sparkles" [size]="14" />
-                      <strong>Precise</strong>
+                      <strong>{{ 'background-remover.bgRemoverInput.precise' | transloco }}</strong>
                     </div>
-                    <span>Hair &amp; fur alpha matting</span>
+                    <span>{{ 'background-remover.bgRemoverInput.hairAmpFurAlphaMatting' | transloco }}</span>
                   </button>
                 </div>
               </div>
@@ -192,7 +193,7 @@ import { BgRemoverStateService } from '../services/bg-remover-state.service';
 
               <div class="bg-option-block">
                 <div class="bg-label-row">
-                  <label for="bg-edge-slider" class="bg-section-label">Edge Cleanup</label>
+                  <label for="bg-edge-slider" class="bg-section-label">{{ 'background-remover.bgRemoverInput.edgeCleanup' | transloco }}</label>
                   <span class="bg-value-chip font-mono">{{ state.edgeCleanup() }}%</span>
                 </div>
                 <input
@@ -207,12 +208,12 @@ import { BgRemoverStateService } from '../services/bg-remover-state.service';
                   [disabled]="state.isProcessing()"
                   (input)="state.edgeCleanup.set(+$any($event.target).value)"
                 />
-                <p class="bg-hint">Smooths cutout borders and removes background bleed.</p>
+                <p class="bg-hint">{{ 'background-remover.bgRemoverInput.smoothsCutoutBordersAndRemovesBackground' | transloco }}</p>
 
                 <label class="bg-switch-row" [class.is-disabled]="state.isProcessing()">
                   <span class="bg-switch-text">
-                    <strong>Defringe Edges</strong>
-                    <span>Strip old background color halo</span>
+                    <strong>{{ 'background-remover.bgRemoverInput.defringeEdges' | transloco }}</strong>
+                    <span>{{ 'background-remover.bgRemoverInput.stripOldBackgroundColorHalo' | transloco }}</span>
                   </span>
                   <input
                     type="checkbox"
@@ -230,7 +231,7 @@ import { BgRemoverStateService } from '../services/bg-remover-state.service';
               <div class="bg-divider"></div>
 
               <div class="bg-option-block">
-                <span class="bg-section-label">Output Background</span>
+                <span class="bg-section-label">{{ 'background-remover.bgRemoverInput.outputBackground' | transloco }}</span>
                 <div class="bg-type-pills">
                   @for (t of bgTypeOptions; track t.id) {
                     <button
@@ -257,7 +258,7 @@ import { BgRemoverStateService } from '../services/bg-remover-state.service';
                         [attr.aria-label]="'Solid color ' + c"
                       ></button>
                     }
-                    <label class="bg-color-picker-btn" title="Pick custom solid color">
+                    <label class="bg-color-picker-btn" [attr.title]="'background-remover.bgRemoverInput.pickCustomSolidColorTitle' | transloco">
                       <span class="bg-color-wheel" aria-hidden="true"></span>
                       <ts-icon name="pipette" [size]="13" />
                       <span class="bg-color-picker-label font-mono">{{ activeColorHex() }}</span>
@@ -266,7 +267,7 @@ import { BgRemoverStateService } from '../services/bg-remover-state.service';
                         class="bg-color-picker-native"
                         [value]="activeColorHex()"
                         (input)="state.bgValue.set($any($event.target).value.toUpperCase())"
-                        aria-label="Custom solid background color"
+                        [attr.aria-label]="'background-remover.bgRemoverInput.customSolidBackgroundColorAria' | transloco"
                       />
                     </label>
                   </div>
@@ -291,8 +292,7 @@ import { BgRemoverStateService } from '../services/bg-remover-state.service';
                   <div class="bg-custom-bg-row">
                     <button
                       type="button"
-                      hlmBtn
-                      variant="outline"
+                      hlmBtn variant="outline"
                       size="sm"
                       class="bg-btn-ghost"
                       (click)="customBgInput.click()"
@@ -313,13 +313,12 @@ import { BgRemoverStateService } from '../services/bg-remover-state.service';
                 <ts-progress-bar
                   [value]="state.progress()"
                   [label]="state.mode() === 'precise' ? 'Segmenting & refining hair edges...' : 'Removing background...'"
-                  ariaLabel="Background removal progress"
+                  [ariaLabel]="'background-remover.bgRemoverInput.backgroundRemovalProgressAria' | transloco"
                 />
               } @else {
                 <button
                   type="button"
-                  hlmBtn
-                  class="bg-primary-cta"
+                  hlmBtn class="bg-primary-cta"
                   [disabled]="!state.hasFiles()"
                   (click)="processImages()"
                 >
@@ -419,6 +418,18 @@ import { BgRemoverStateService } from '../services/bg-remover-state.service';
       overflow: hidden;
       text-overflow: ellipsis;
       max-width: 320px;
+      outline: none;
+    }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
     }
     .bg-stage-meta {
       font-size: 12px;
@@ -803,6 +814,37 @@ export class BgRemoverInputComponent implements OnInit {
       return `linear-gradient(${parts[0]}, ${parts.slice(1).join(', ')})`;
     }
     return 'linear-gradient(135deg, #F8FAFC, #E0ECFF, #F3EDE2)';
+  }
+
+  @HostListener('window:paste', ['$event'])
+  onPaste(event: ClipboardEvent): void {
+    if (this.state.isProcessing()) return;
+    const target = event.target as HTMLElement | null;
+    if (
+      target &&
+      (target.tagName === 'INPUT' ||
+        target.tagName === 'TEXTAREA' ||
+        target.tagName === 'SELECT' ||
+        target.isContentEditable)
+    ) {
+      return;
+    }
+    const items = event.clipboardData?.items;
+    const files: File[] = [];
+    if (items) {
+      for (let i = 0; i < items.length; i++) {
+        if (items[i].kind === 'file') {
+          const f = items[i].getAsFile();
+          if (f) files.push(f);
+        }
+      }
+    } else if (event.clipboardData?.files?.length) {
+      files.push(...Array.from(event.clipboardData.files));
+    }
+    if (files.length > 0) {
+      event.preventDefault();
+      void this.state.addFiles(files, false);
+    }
   }
 
   onAddFiles(event: Event): void {

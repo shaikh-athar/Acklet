@@ -1,11 +1,15 @@
 // apps/tool-image-compressor/src/services/image-metadata.service.ts
 import { Injectable } from '@angular/core';
 import { ExifMetadataReport, MetadataPolicy } from '../models/compressor.models';
+import { getCompressorI18n, tc } from './compressor-i18n.util';
 
 @Injectable({
   providedIn: 'root'
 })
 export class ImageMetadataService {
+  private get i18n() {
+    return getCompressorI18n();
+  }
 
   /**
    * Reads raw bytes from a File and extracts EXIF metadata summary.
@@ -136,10 +140,10 @@ export class ImageMetadataService {
 
           if (tag === 0x9003 && !report.dateTime) {
             report.dateTime = this.readAscii(view, valOffset, count);
-            if (report.dateTime) report.fieldsDetected.push('Original Timestamp');
+            if (report.dateTime) report.fieldsDetected.push(tc(this.i18n, 'image-compressor.metadataModal.originalTimestampField'));
           } else if (tag === 0xA001) {
             const cs = view.getUint16(valOffset, isLe);
-            report.colorProfile = cs === 1 ? 'sRGB' : (cs === 0xFFFF ? 'Uncalibrated / Wide' : 'Adobe RGB');
+            report.colorProfile = cs === 1 ? 'sRGB' : (cs === 0xFFFF ? tc(this.i18n, 'image-compressor.metadataModal.uncalibratedColor') : 'Adobe RGB');
             report.fieldsDetected.push('Color Space');
           }
           subCur += 12;

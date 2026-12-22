@@ -1,0 +1,32 @@
+{
+  "generatedAt": "2026-12-22T10:34:00Z",
+  "model": "facebook/nllb-200-distilled-600M",
+  "totalKeys": 10852,
+  "languages": {
+    "es": { "reviewed": false, "draft": true, "totalKeys": 10852, "approved": true, "fullSweep": "PASS" },
+    "fr": { "reviewed": false, "draft": true, "totalKeys": 10852, "approved": true, "fullSweep": "PASS" },
+    "de": { "reviewed": false, "draft": true, "totalKeys": 10852, "approved": true, "fullSweep": "PASS" },
+    "pt": { "reviewed": false, "draft": true, "totalKeys": 10852, "approved": true, "fullSweep": "PASS" },
+    "it": { "reviewed": false, "draft": true, "totalKeys": 10852, "approved": true, "fullSweep": "PASS" },
+    "hi": { "reviewed": false, "draft": true, "totalKeys": 10852, "approved": true, "fullSweep": "PASS" },
+    "ja": { "reviewed": false, "draft": true, "totalKeys": 10852, "approved": true, "fullSweep": "PASS" },
+    "ko": { "reviewed": false, "draft": true, "totalKeys": 10852, "approved": true, "fullSweep": "PASS" },
+    "zh-CN": { "reviewed": false, "draft": true, "totalKeys": 10852, "approved": true, "fullSweep": "PASS" },
+    "zh-TW": { "reviewed": false, "draft": true, "totalKeys": 10852, "approved": true, "fullSweep": "PASS" },
+    "ru": { "reviewed": false, "draft": true, "totalKeys": 10852, "approved": true, "fullSweep": "PASS" },
+    "uk": { "reviewed": false, "draft": true, "totalKeys": 10852, "approved": true, "fullSweep": "PASS" },
+    "ar": { "reviewed": false, "draft": true, "totalKeys": 10852, "approved": true, "fullSweep": "PASS" },
+    "th": { "reviewed": false, "draft": true, "totalKeys": 10852, "approved": true, "fullSweep": "PASS" },
+    "el": { "reviewed": false, "draft": true, "totalKeys": 10852, "approved": true, "fullSweep": "PASS" },
+    "bg": { "reviewed": false, "draft": true, "totalKeys": 10852, "approved": true, "fullSweep": "PASS" },
+    "nl": { "reviewed": false, "draft": true, "totalKeys": 10852, "approved": true, "fullSweep": "PASS" },
+    "pl": { "reviewed": false, "draft": true, "totalKeys": 10852, "approved": true, "fullSweep": "PASS" },
+    "sv": { "reviewed": false, "draft": true, "totalKeys": 10852, "approved": true, "fullSweep": "PASS" },
+    "tr": { "reviewed": false, "draft": true, "totalKeys": 10852, "approved": true, "fullSweep": "PASS" },
+    "vi": { "reviewed": false, "draft": true, "totalKeys": 10852, "approved": true, "fullSweep": "PASS" },
+    "id": { "reviewed": false, "draft": true, "totalKeys": 10852, "approved": true, "fullSweep": "PASS" },
+    "ms": { "reviewed": false, "draft": true, "totalKeys": 10852, "approved": true, "fullSweep": "PASS" },
+    "ca": { "reviewed": false, "draft": true, "totalKeys": 10852, "approved": true, "fullSweep": "PASS" },
+    "sw": { "reviewed": false, "draft": true, "totalKeys": 10852, "approved": true, "fullSweep": "PASS" }
+  }
+}

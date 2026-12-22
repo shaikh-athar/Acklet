@@ -14,15 +14,17 @@ import {
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { ToolThemeService } from '../../services/tool-theme.service';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'ts-backdrop',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule],
+  imports: [CommonModule, TranslocoPipe],
   host: {
     'class': 'page-bg',
     '[attr.data-background]': 'themeService.currentBackground()',
-    '[attr.data-theme]': 'themeService.effectiveTheme()'
+    '[attr.data-theme]': 'themeService.effectiveTheme()',
+    '[attr.data-variant]': 'variant()'
   },
   template: `
     <div
@@ -178,6 +180,31 @@ import { ToolThemeService } from '../../services/tool-theme.service';
         linear-gradient(180deg, color-mix(in srgb, var(--tool-accent, var(--accent, #60A5FA)) 7%, transparent) 0%, transparent 40%);
     }
 
+    /* ── Hub Catalog Backdrop (4 corners + top/bottom + center mark) ─── */
+    :host([data-variant="hub"]) .ts-bg {
+      background:
+        radial-gradient(ellipse 920px 300px at 50% 0%, color-mix(in srgb, var(--accent, #2563EB) 11%, transparent) 0%, color-mix(in srgb, var(--accent, #3B82F6) 4%, transparent) 50%, transparent 78%),
+        radial-gradient(ellipse 900px 280px at 50% 100%, color-mix(in srgb, var(--accent, #2563EB) 10%, transparent) 0%, color-mix(in srgb, var(--accent, #3B82F6) 4%, transparent) 48%, transparent 76%),
+        radial-gradient(circle 660px at 6% 6%, color-mix(in srgb, var(--accent, #2563EB) 15%, transparent) 0%, color-mix(in srgb, var(--accent, #2563EB) 6%, transparent) 44%, transparent 72%),
+        radial-gradient(circle 620px at 94% 6%, color-mix(in srgb, var(--accent, #2563EB) 14%, transparent) 0%, transparent 70%),
+        radial-gradient(circle 600px at 6% 94%, color-mix(in srgb, var(--accent, #2563EB) 13%, transparent) 0%, transparent 70%),
+        radial-gradient(circle 680px at 94% 94%, color-mix(in srgb, var(--accent, #2563EB) 15%, transparent) 0%, color-mix(in srgb, var(--accent, #2563EB) 5%, transparent) 46%, transparent 72%),
+        radial-gradient(ellipse 680px 460px at 50% 46%, color-mix(in srgb, var(--accent, #2563EB) 10%, transparent) 0%, color-mix(in srgb, var(--accent, #2563EB) 4%, transparent) 48%, transparent 75%);
+    }
+
+    :host([data-variant="hub"][data-theme="dark"]) .ts-bg,
+    :host-context([data-theme="dark"]) :host([data-variant="hub"]) .ts-bg,
+    [data-theme="dark"] :host([data-variant="hub"]) .ts-bg {
+      background:
+        radial-gradient(ellipse 920px 300px at 50% 0%, color-mix(in srgb, var(--accent, #60A5FA) 12%, transparent) 0%, color-mix(in srgb, var(--accent, #3B82F6) 4%, transparent) 50%, transparent 78%),
+        radial-gradient(ellipse 900px 280px at 50% 100%, color-mix(in srgb, var(--accent, #60A5FA) 11%, transparent) 0%, color-mix(in srgb, var(--accent, #3B82F6) 4%, transparent) 48%, transparent 76%),
+        radial-gradient(circle 660px at 6% 6%, color-mix(in srgb, var(--accent, #60A5FA) 16%, transparent) 0%, color-mix(in srgb, var(--accent, #3B82F6) 6%, transparent) 44%, transparent 72%),
+        radial-gradient(circle 620px at 94% 6%, color-mix(in srgb, var(--accent, #60A5FA) 15%, transparent) 0%, transparent 70%),
+        radial-gradient(circle 600px at 6% 94%, color-mix(in srgb, var(--accent, #3B82F6) 14%, transparent) 0%, transparent 70%),
+        radial-gradient(circle 680px at 94% 94%, color-mix(in srgb, var(--accent, #60A5FA) 16%, transparent) 0%, color-mix(in srgb, var(--accent, #3B82F6) 5%, transparent) 46%, transparent 72%),
+        radial-gradient(ellipse 680px 460px at 50% 46%, color-mix(in srgb, var(--accent, #60A5FA) 11%, transparent) 0%, color-mix(in srgb, var(--accent, #3B82F6) 4%, transparent) 48%, transparent 75%);
+    }
+
     /* ── Pointer-based Grid overlay: reveals around cursor on hover (no glowing blob) ─── */
     .ts-bg-grid {
       position: absolute;
@@ -238,6 +265,7 @@ import { ToolThemeService } from '../../services/tool-theme.service';
 })
 export class TsBackdropComponent implements OnInit, OnDestroy {
   readonly accentHue = input<number | null>(null);
+  readonly variant = input<'hub' | null>(null);
   readonly bgGridRef = viewChild<ElementRef<HTMLElement>>('bgGrid');
   readonly themeService = inject(ToolThemeService);
 

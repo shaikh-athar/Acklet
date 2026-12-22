@@ -15,6 +15,7 @@ import { CommonModule } from '@angular/common';
 import { Subject, Subscription } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
 import { TsIconComponent, ResponsiveService } from '@acklet/tool-shell';
+import { OperationConfig, applyOperationSeoTags, resolveActiveOperationFromLocation } from '@acklet/shared';
 
 import {
   BarcodeFormat,
@@ -51,6 +52,7 @@ import { TempCodeRecord, CreateTempCodePayload, PayloadMode, TempContentType, Ex
 import { TEMP_CODE_CONFIG } from '../config/temp-code.config';
 import { firstValueFrom } from 'rxjs';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 export type GeneratorTab = 'content' | 'customize' | 'bulk' | 'temporary' | 'preview';
 
 @Component({
@@ -67,7 +69,7 @@ export type GeneratorTab = 'content' | 'customize' | 'bulk' | 'temporary' | 'pre
     BarcodeHistoryModalComponent,
     BarcodeSettingsModalComponent,
     BarcodeTemporaryPanelComponent,
-    TempCodeVerificationPageComponent
+    TempCodeVerificationPageComponent, TranslocoPipe
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -78,6 +80,9 @@ export type GeneratorTab = 'content' | 'customize' | 'bulk' | 'temporary' | 'pre
       />
     } @else {
       <div class="barcode-tool-workspace" [attr.data-view]="currentTab()" [class.is-drag-active]="isDragOverScreen()">
+        @if (activeOperation) {
+          <h1 class="sr-only">{{ activeOperation.h1 | transloco }}</h1>
+        }
         <!-- ════════════════════════════════════════════════════════════ -->
         <!-- Workspace Container (Two-column Desktop / Stacked Tablet & Phone) -->
         <!-- ════════════════════════════════════════════════════════════ -->
@@ -86,7 +91,7 @@ export type GeneratorTab = 'content' | 'customize' | 'bulk' | 'temporary' | 'pre
           @if (responsive.isSm() && currentTab() === 'preview') {
             <section
               class="workspace-card mobile-preview-card slide-fade-in"
-              [attr.aria-label]="lastFormTab() === 'bulk' ? 'Bulk live preview' : 'Barcode live preview'"
+              [attr.aria-label]="(lastFormTab() === 'bulk' ? 'barcode-generator.barcodeGenerator.bulkLivePreview' : 'barcode-generator.barcodeGenerator.barcodeLivePreview') | transloco"
             >
               <!-- Card Tab Navigation Strip (allows switching back to form tabs) -->
               <div class="card-tabs-header" role="tablist">
@@ -101,7 +106,7 @@ export type GeneratorTab = 'content' | 'customize' | 'bulk' | 'temporary' | 'pre
                   (click)="setTab('content')"
                 >
                   <ts-icon name="file-text" [size]="16" class="tab-icon" />
-                  <span class="tab-label">Content</span>
+                  <span class="tab-label">{{ 'barcode-generator.barcodeGenerator.content' | transloco }}</span>
                 </button>
 
                 <button
@@ -115,7 +120,7 @@ export type GeneratorTab = 'content' | 'customize' | 'bulk' | 'temporary' | 'pre
                   (click)="setTab('customize')"
                 >
                   <ts-icon name="sliders" [size]="16" class="tab-icon" />
-                  <span class="tab-label">Customize</span>
+                  <span class="tab-label">{{ 'barcode-generator.barcodeGenerator.customize' | transloco }}</span>
                 </button>
 
                 <button
@@ -129,7 +134,7 @@ export type GeneratorTab = 'content' | 'customize' | 'bulk' | 'temporary' | 'pre
                   (click)="setTab('bulk')"
                 >
                   <ts-icon name="layers" [size]="16" class="tab-icon" />
-                  <span class="tab-label">Bulk</span>
+                  <span class="tab-label">{{ 'barcode-generator.barcodeGenerator.bulk' | transloco }}</span>
                 </button>
 
                 <button
@@ -143,7 +148,7 @@ export type GeneratorTab = 'content' | 'customize' | 'bulk' | 'temporary' | 'pre
                   (click)="setTab('temporary')"
                 >
                   <ts-icon name="clock" [size]="16" class="tab-icon" />
-                  <span class="tab-label">Temporary</span>
+                  <span class="tab-label">{{ 'barcode-generator.barcodeGenerator.temporary' | transloco }}</span>
                 </button>
 
                 <button
@@ -157,7 +162,7 @@ export type GeneratorTab = 'content' | 'customize' | 'bulk' | 'temporary' | 'pre
                   (click)="setTab('preview')"
                 >
                   <ts-icon name="eye" [size]="16" class="tab-icon" />
-                  <span class="tab-label">Preview</span>
+                  <span class="tab-label">{{ 'barcode-generator.barcodeGenerator.preview' | transloco }}</span>
                 </button>
               </div>
 
@@ -207,7 +212,7 @@ export type GeneratorTab = 'content' | 'customize' | 'bulk' | 'temporary' | 'pre
             <!-- ══════════════════════════════════════════════════════════ -->
             <section
               class="workspace-card left-card"
-              aria-label="Barcode configuration"
+              [attr.aria-label]="'barcode-generator.barcodeGenerator.barcodeConfigurationAria' | transloco"
             >
               <!-- Card Tab Navigation Strip -->
               <div class="card-tabs-header" role="tablist">
@@ -222,7 +227,7 @@ export type GeneratorTab = 'content' | 'customize' | 'bulk' | 'temporary' | 'pre
                   (click)="setTab('content')"
                 >
                   <ts-icon name="file-text" [size]="16" class="tab-icon" />
-                  <span class="tab-label">Content</span>
+                  <span class="tab-label">{{ 'barcode-generator.barcodeGenerator.content' | transloco }}</span>
                 </button>
 
                 <button
@@ -236,7 +241,7 @@ export type GeneratorTab = 'content' | 'customize' | 'bulk' | 'temporary' | 'pre
                   (click)="setTab('customize')"
                 >
                   <ts-icon name="sliders" [size]="16" class="tab-icon" />
-                  <span class="tab-label">Customize</span>
+                  <span class="tab-label">{{ 'barcode-generator.barcodeGenerator.customize' | transloco }}</span>
                 </button>
 
                 <button
@@ -250,7 +255,7 @@ export type GeneratorTab = 'content' | 'customize' | 'bulk' | 'temporary' | 'pre
                   (click)="setTab('bulk')"
                 >
                   <ts-icon name="layers" [size]="16" class="tab-icon" />
-                  <span class="tab-label">Bulk</span>
+                  <span class="tab-label">{{ 'barcode-generator.barcodeGenerator.bulk' | transloco }}</span>
                 </button>
 
                 <button
@@ -264,7 +269,7 @@ export type GeneratorTab = 'content' | 'customize' | 'bulk' | 'temporary' | 'pre
                   (click)="setTab('temporary')"
                 >
                   <ts-icon name="clock" [size]="16" class="tab-icon" />
-                  <span class="tab-label">Temporary</span>
+                  <span class="tab-label">{{ 'barcode-generator.barcodeGenerator.temporary' | transloco }}</span>
                 </button>
 
                 <!-- Dedicated Preview Tab on small screens (<640px) -->
@@ -280,7 +285,7 @@ export type GeneratorTab = 'content' | 'customize' | 'bulk' | 'temporary' | 'pre
                     (click)="setTab('preview')"
                   >
                     <ts-icon name="eye" [size]="16" class="tab-icon" />
-                    <span class="tab-label">Preview</span>
+                    <span class="tab-label">{{ 'barcode-generator.barcodeGenerator.preview' | transloco }}</span>
                   </button>
                 }
               </div>
@@ -362,11 +367,11 @@ export type GeneratorTab = 'content' | 'customize' | 'bulk' | 'temporary' | 'pre
                       type="button"
                       class="mobile-show-preview-btn"
                       (click)="setTab('preview')"
-                      aria-label="Show barcode preview"
+                      [attr.aria-label]="'barcode-generator.barcodeGenerator.showBarcodePreviewAria' | transloco"
                     >
                       <span class="preview-btn-label-group">
                         <ts-icon name="eye" [size]="16" />
-                        <span>Show Preview</span>
+                        <span>{{ 'barcode-generator.barcodeGenerator.showPreview' | transloco }}</span>
                       </span>
                       <ts-icon name="chevron-right" [size]="14" />
                     </button>
@@ -377,10 +382,10 @@ export type GeneratorTab = 'content' | 'customize' | 'bulk' | 'temporary' | 'pre
                       class="mobile-generate-btn"
                       [disabled]="!validation().valid || !value().trim()"
                       (click)="onMobileGenerate()"
-                      aria-label="Generate barcode and view preview"
+                      [attr.aria-label]="'barcode-generator.barcodeGenerator.generateBarcodeAndViewPreviewAria' | transloco"
                     >
                       <ts-icon name="barcode" [size]="18" />
-                      <span>Generate</span>
+                      <span>{{ 'barcode-generator.barcodeGenerator.generate' | transloco }}</span>
                     </button>
                   }
                 </div>
@@ -417,10 +422,10 @@ export type GeneratorTab = 'content' | 'customize' | 'bulk' | 'temporary' | 'pre
                       class="md-generate-btn"
                       [disabled]="!validation().valid || !value().trim()"
                       (click)="onMdGenerate()"
-                      aria-label="Generate barcode and open preview"
+                      [attr.aria-label]="'barcode-generator.barcodeGenerator.generateBarcodeAndOpenPreviewAria' | transloco"
                     >
                       <ts-icon name="barcode" [size]="15" />
-                      <span>Generate</span>
+                      <span>{{ 'barcode-generator.barcodeGenerator.generate' | transloco }}</span>
                     </button>
                   }
                 </div>
@@ -429,7 +434,7 @@ export type GeneratorTab = 'content' | 'customize' | 'bulk' | 'temporary' | 'pre
               @if (!isMdPreviewCollapsed()) {
                 <section
                   class="workspace-card right-card md-preview-card slide-fade-in"
-                  [attr.aria-label]="currentTab() === 'bulk' ? 'Bulk live preview' : 'Barcode live preview'"
+                  [attr.aria-label]="(currentTab() === 'bulk' ? 'barcode-generator.barcodeGenerator.bulkLivePreview' : 'barcode-generator.barcodeGenerator.barcodeLivePreview') | transloco"
                 >
                   @if (currentTab() === 'bulk') {
                     <app-barcode-bulk-preview />
@@ -478,7 +483,7 @@ export type GeneratorTab = 'content' | 'customize' | 'bulk' | 'temporary' | 'pre
           @if (!responsive.isSm() && !responsive.isMd() && currentTab() !== 'temporary') {
             <section
               class="workspace-card right-card"
-              [attr.aria-label]="currentTab() === 'bulk' ? 'Bulk live preview' : 'Barcode live preview'"
+              [attr.aria-label]="(currentTab() === 'bulk' ? 'barcode-generator.barcodeGenerator.bulkLivePreview' : 'barcode-generator.barcodeGenerator.barcodeLivePreview') | transloco"
             >
               @if (currentTab() === 'bulk') {
                 <app-barcode-bulk-preview />
@@ -556,7 +561,7 @@ export type GeneratorTab = 'content' | 'customize' | 'bulk' | 'temporary' | 'pre
                   <h3 class="acklet-dialog-title">{{ alert.title }}</h3>
                   <p class="acklet-dialog-message">{{ alert.message }}</p>
                 </div>
-                <button type="button" class="acklet-dialog-close-btn" (click)="closeAlertDialog()" aria-label="Close dialog">
+                <button type="button" class="acklet-dialog-close-btn" (click)="closeAlertDialog()" [attr.aria-label]="'barcode-generator.barcodeGenerator.closeDialogAria' | transloco">
                   <ts-icon name="x" [size]="16" />
                 </button>
               </div>
@@ -1325,6 +1330,10 @@ export class BarcodeGeneratorComponent implements OnInit, OnDestroy {
   private formatRegistry = inject(FormatRegistryService);
   readonly bulkState = inject(BulkStateService);
   readonly tempCodeService = inject(TempCodeService);
+  readonly activeOperation: OperationConfig | null = (() => {
+    const op = resolveActiveOperationFromLocation();
+    return op?.toolSlug === 'barcode-generator' ? op : null;
+  })();
 
   // Temporary Barcode State & View Management
   readonly activeView = signal<'generator' | 'verify'>('generator');
@@ -1469,6 +1478,10 @@ export class BarcodeGeneratorComponent implements OnInit, OnDestroy {
     );
 
     this.readUrlParams();
+    if (this.activeOperation) {
+      applyOperationSeoTags(this.activeOperation);
+      this.applyOperationPrefill(this.activeOperation.prefill);
+    }
 
     this.countdownTimer = setInterval(() => {
       this.updateTemporaryCountdown();
@@ -1506,6 +1519,24 @@ export class BarcodeGeneratorComponent implements OnInit, OnDestroy {
       this.lastFormTab.set(tab);
     }
     this.currentTab.set(tab);
+  }
+
+  applyOperationPrefill(prefill: Record<string, unknown>): void {
+    const tab = prefill['tab'];
+    if (
+      tab === 'content' ||
+      tab === 'customize' ||
+      tab === 'bulk' ||
+      tab === 'temporary' ||
+      tab === 'preview'
+    ) {
+      this.setTab(tab);
+    }
+
+    const fmt = typeof prefill['format'] === 'string' ? prefill['format'] : null;
+    if (fmt && this.formatRegistry.getFormat(fmt)) {
+      this.format.set(fmt as BarcodeFormat);
+    }
   }
 
   @HostListener('window:dragenter', ['$event'])

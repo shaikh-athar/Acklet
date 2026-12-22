@@ -1,24 +1,26 @@
-import { Component, input } from '@angular/core';
+import { Component, inject, input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { getPortalUrl } from '@acklet/shared';
+import { ToolI18nService } from '../../services/tool-i18n.service';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'lib-tool-footer',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, TranslocoPipe],
   template: `
     <footer class="tool-footer-root">
       <div class="tool-footer-inner">
         <div class="footer-left">
-          <span class="tool-copy">&copy; {{ currentYear }} {{ toolName() }}.</span>
+          <span class="tool-copy">{{ 'shell.toolFooter.copy' | transloco : { v0: (currentYear), v1: (toolName()) } }}</span>
           <span class="tool-powered">
-            by <a [href]="portalUrl" target="_blank" rel="noopener noreferrer" class="acklet-brand-link">Acklet</a> • Icons by <a href="https://lordicon.com/" target="_blank" rel="noopener noreferrer" class="acklet-brand-link">Lordicon</a>
+            {{ i18n.t('shell.footer.by') }} <a [href]="portalUrl" target="_blank" rel="noopener noreferrer" class="acklet-brand-link">Acklet</a> • {{ i18n.t('shell.footer.iconsBy') }} <a href="https://lordicon.com/" target="_blank" rel="noopener noreferrer" class="acklet-brand-link">{{ 'shell.tsAboutPanel.lordicon' | transloco }}</a>
           </span>
         </div>
         <div class="footer-right">
-          <a [href]="portalUrl + '/privacy'" target="_blank" rel="noopener noreferrer" class="footer-link">Privacy</a>
-          <a [href]="portalUrl + '/terms'" target="_blank" rel="noopener noreferrer" class="footer-link">Terms</a>
-          <a [href]="portalUrl + '/contact'" target="_blank" rel="noopener noreferrer" class="footer-link">Feedback</a>
+          <a [href]="portalUrl + '/privacy'" target="_blank" rel="noopener noreferrer" class="footer-link">{{ i18n.t('shell.footer.privacy') }}</a>
+          <a [href]="portalUrl + '/terms'" target="_blank" rel="noopener noreferrer" class="footer-link">{{ i18n.t('shell.footer.terms') }}</a>
+          <a [href]="portalUrl + '/contact'" target="_blank" rel="noopener noreferrer" class="footer-link">{{ i18n.t('shell.footer.feedback') }}</a>
         </div>
       </div>
     </footer>
@@ -73,6 +75,7 @@ import { getPortalUrl } from '@acklet/shared';
   `]
 })
 export class ToolFooterComponent {
+  readonly i18n = inject(ToolI18nService);
   readonly toolName = input.required<string>();
   readonly currentYear = new Date().getFullYear();
 

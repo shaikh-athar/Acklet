@@ -3,6 +3,7 @@ import { Component, ChangeDetectionStrategy, input, output } from '@angular/core
 import { CommonModule } from '@angular/common';
 import { TsIconComponent } from '@acklet/tool-shell';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 export interface AudioOptionCardItem {
   id: string;
   icon: string;
@@ -13,7 +14,7 @@ export interface AudioOptionCardItem {
 @Component({
   selector: 'acklet-audio-landing-cards',
   standalone: true,
-  imports: [CommonModule, TsIconComponent],
+  imports: [CommonModule, TsIconComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="alc-stage" [attr.aria-labelledby]="headingId()">

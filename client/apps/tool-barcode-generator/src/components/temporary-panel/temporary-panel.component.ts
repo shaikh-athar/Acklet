@@ -13,7 +13,7 @@ import {
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { TsIconComponent, ResponsiveService } from '@acklet/tool-shell';
+import { TsIconComponent, ResponsiveService, ToolI18nService } from '@acklet/tool-shell';
 import JSZip from 'jszip';
 import { TempCodeService } from '../../services/temp-code.service';
 import {
@@ -28,6 +28,7 @@ import { BARCODE_CATALOG } from '../../config/barcode-catalog.config';
 import { DEFAULT_DESIGN_OPTIONS } from '../../models/barcode.models';
 import { isLaunchableContent } from '../../utils/launchable.util';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 export interface BatchGroup {
   batchId: string;
   name: string;
@@ -46,7 +47,7 @@ export type DashboardEntry =
 @Component({
   selector: 'app-barcode-temporary-panel',
   standalone: true,
-  imports: [CommonModule, FormsModule, TsIconComponent],
+  imports: [CommonModule, FormsModule, TsIconComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="temporary-dashboard-container">
@@ -56,12 +57,12 @@ export type DashboardEntry =
       <header class="dashboard-header-row">
         <div class="header-left-col">
           <div class="title-with-badge">
-            <h2 class="dashboard-title">Temporary codes</h2>
+            <h2 class="dashboard-title">{{ 'barcode-generator.temporaryPanel.temporaryCodes' | transloco }}</h2>
             <span class="total-count-badge">{{ totalCodesCount() }}</span>
           </div>
 
           <!-- Summary Chips with live status counts -->
-          <div class="summary-chips-row" role="group" aria-label="Status counts">
+          <div class="summary-chips-row" role="group" [attr.aria-label]="'barcode-generator.temporaryPanel.statusCountsAria' | transloco">
             <button
               type="button"
               class="summary-chip active-chip"
@@ -69,7 +70,7 @@ export type DashboardEntry =
               (click)="onStatusSelect('ACTIVE')"
             >
               <span class="chip-dot live-dot"></span>
-              <span>Active</span>
+              <span>{{ 'barcode-generator.previewPanel.active' | transloco }}</span>
               <span class="chip-count">{{ activeCount() }}</span>
             </button>
 
@@ -80,7 +81,7 @@ export type DashboardEntry =
               (click)="onStatusSelect('EXPIRING_SOON')"
             >
               <span class="chip-dot expiring-dot"></span>
-              <span>Expiring soon</span>
+              <span>{{ 'barcode-generator.temporaryPanel.expiringSoon' | transloco }}</span>
               <span class="chip-count">{{ expiringSoonCount() }}</span>
             </button>
 
@@ -91,7 +92,7 @@ export type DashboardEntry =
               (click)="onStatusSelect('EXPIRED')"
             >
               <span class="chip-dot expired-dot"></span>
-              <span>Expired</span>
+              <span>{{ 'barcode-generator.temporaryPanel.expired' | transloco }}</span>
               <span class="chip-count">{{ expiredCount() }}</span>
             </button>
           </div>
@@ -102,10 +103,10 @@ export type DashboardEntry =
             type="button"
             class="primary-new-code-btn"
             (click)="newTemporaryCode.emit()"
-            aria-label="New temporary code"
+            [attr.aria-label]="'barcode-generator.temporaryPanel.newTemporaryCodeAria' | transloco"
           >
             <ts-icon name="plus" [size]="15" />
-            <span>New temporary code</span>
+            <span>{{ 'barcode-generator.temporaryPanel.newTemporaryCodeAria' | transloco }}</span>
           </button>
         </div>
       </header>
@@ -119,7 +120,7 @@ export type DashboardEntry =
           <input
             type="text"
             class="ts-input-field search-field"
-            placeholder="Search by name..."
+            [placeholder]="'barcode-generator.temporaryPanel.searchByNamePlaceholder' | transloco"
             [ngModel]="searchTerm()"
             (ngModelChange)="onSearchChange($event)"
           />
@@ -128,7 +129,7 @@ export type DashboardEntry =
               type="button"
               class="clear-search-btn"
               (click)="onSearchChange('')"
-              aria-label="Clear search"
+              [attr.aria-label]="'barcode-generator.formatPicker.clearSearchAria' | transloco"
             >
               <ts-icon name="x" [size]="13" />
             </button>
@@ -146,44 +147,44 @@ export type DashboardEntry =
 
           <!-- Status Dropdown -->
           <div class="filter-dropdown status-dropdown-wrap" [class.is-open]="isStatusDropdownOpen()">
-            <label class="filter-label">Status:</label>
+            <label class="filter-label">{{ 'barcode-generator.temporaryPanel.status' | transloco }}</label>
             <button
               type="button"
               class="filter-trigger-btn"
               (click)="toggleStatusDropdown($event)"
               [attr.aria-expanded]="isStatusDropdownOpen()"
-              aria-label="Status filter"
+              [attr.aria-label]="'barcode-generator.temporaryPanel.statusFilterAria' | transloco"
             >
               <span class="filter-active-val">{{ getStatusLabel(statusFilter()) }}</span>
               <ts-icon name="chevron-down" [size]="13" class="filter-chevron" [class.rotated]="isStatusDropdownOpen()" />
             </button>
 
-            <div class="filter-menu-popover" [class.is-open]="isStatusDropdownOpen()" role="menu" aria-label="Status filter options">
-              <button type="button" class="filter-menu-item" [class.selected]="statusFilter() === 'ALL'" (click)="onStatusSelect('ALL'); isStatusDropdownOpen.set(false)">All</button>
-              <button type="button" class="filter-menu-item" [class.selected]="statusFilter() === 'ACTIVE'" (click)="onStatusSelect('ACTIVE'); isStatusDropdownOpen.set(false)">Active</button>
-              <button type="button" class="filter-menu-item" [class.selected]="statusFilter() === 'EXPIRING_SOON'" (click)="onStatusSelect('EXPIRING_SOON'); isStatusDropdownOpen.set(false)">Expiring soon</button>
-              <button type="button" class="filter-menu-item" [class.selected]="statusFilter() === 'EXPIRED'" (click)="onStatusSelect('EXPIRED'); isStatusDropdownOpen.set(false)">Expired</button>
-              <button type="button" class="filter-menu-item" [class.selected]="statusFilter() === 'DEACTIVATED'" (click)="onStatusSelect('DEACTIVATED'); isStatusDropdownOpen.set(false)">Deactivated</button>
+            <div class="filter-menu-popover" [class.is-open]="isStatusDropdownOpen()" role="menu" [attr.aria-label]="'barcode-generator.temporaryPanel.statusFilterOptionsAria' | transloco">
+              <button type="button" class="filter-menu-item" [class.selected]="statusFilter() === 'ALL'" (click)="onStatusSelect('ALL'); isStatusDropdownOpen.set(false)">{{ 'barcode-generator.temporaryPanel.all' | transloco }}</button>
+              <button type="button" class="filter-menu-item" [class.selected]="statusFilter() === 'ACTIVE'" (click)="onStatusSelect('ACTIVE'); isStatusDropdownOpen.set(false)">{{ 'barcode-generator.previewPanel.active' | transloco }}</button>
+              <button type="button" class="filter-menu-item" [class.selected]="statusFilter() === 'EXPIRING_SOON'" (click)="onStatusSelect('EXPIRING_SOON'); isStatusDropdownOpen.set(false)">{{ 'barcode-generator.temporaryPanel.expiringSoon' | transloco }}</button>
+              <button type="button" class="filter-menu-item" [class.selected]="statusFilter() === 'EXPIRED'" (click)="onStatusSelect('EXPIRED'); isStatusDropdownOpen.set(false)">{{ 'barcode-generator.temporaryPanel.expired' | transloco }}</button>
+              <button type="button" class="filter-menu-item" [class.selected]="statusFilter() === 'DEACTIVATED'" (click)="onStatusSelect('DEACTIVATED'); isStatusDropdownOpen.set(false)">{{ 'barcode-generator.temporaryPanel.deactivated' | transloco }}</button>
             </div>
           </div>
 
           <!-- Sort Dropdown -->
           <div class="filter-dropdown sort-dropdown-wrap" [class.is-open]="isSortDropdownOpen()">
-            <label class="filter-label">Sort:</label>
+            <label class="filter-label">{{ 'barcode-generator.temporaryPanel.sort' | transloco }}</label>
             <button
               type="button"
               class="filter-trigger-btn"
               (click)="toggleSortDropdown($event)"
               [attr.aria-expanded]="isSortDropdownOpen()"
-              aria-label="Sort order"
+              [attr.aria-label]="'barcode-generator.temporaryPanel.sortOrderAria' | transloco"
             >
               <span class="filter-active-val">{{ getSortLabel(sortFilter()) }}</span>
               <ts-icon name="chevron-down" [size]="13" class="filter-chevron" [class.rotated]="isSortDropdownOpen()" />
             </button>
 
-            <div class="filter-menu-popover" [class.is-open]="isSortDropdownOpen()" role="menu" aria-label="Sort options">
-              <button type="button" class="filter-menu-item" [class.selected]="sortFilter() === 'NEWEST'" (click)="onSortChange('NEWEST'); isSortDropdownOpen.set(false)">Newest first</button>
-              <button type="button" class="filter-menu-item" [class.selected]="sortFilter() === 'EXPIRING_SOON'" (click)="onSortChange('EXPIRING_SOON'); isSortDropdownOpen.set(false)">Expiring soon</button>
+            <div class="filter-menu-popover" [class.is-open]="isSortDropdownOpen()" role="menu" [attr.aria-label]="'barcode-generator.temporaryPanel.sortOptionsAria' | transloco">
+              <button type="button" class="filter-menu-item" [class.selected]="sortFilter() === 'NEWEST'" (click)="onSortChange('NEWEST'); isSortDropdownOpen.set(false)">{{ 'barcode-generator.temporaryPanel.newestFirst' | transloco }}</button>
+              <button type="button" class="filter-menu-item" [class.selected]="sortFilter() === 'EXPIRING_SOON'" (click)="onSortChange('EXPIRING_SOON'); isSortDropdownOpen.set(false)">{{ 'barcode-generator.temporaryPanel.expiringSoon' | transloco }}</button>
             </div>
           </div>
 
@@ -193,8 +194,8 @@ export type DashboardEntry =
             class="refresh-icon-btn"
             [disabled]="isLoading()"
             (click)="loadCodes()"
-            title="Refresh codes"
-            aria-label="Refresh"
+            [attr.title]="'barcode-generator.temporaryPanel.refreshCodesTitle' | transloco"
+            [attr.aria-label]="'barcode-generator.temporaryPanel.refreshAria' | transloco"
           >
             <ts-icon name="refresh-cw" [size]="14" [class.spin-animation]="isLoading()" />
           </button>
@@ -207,19 +208,19 @@ export type DashboardEntry =
       @if (isLoading()) {
         <div class="dashboard-state-card" role="status">
           <div class="spinner-dot"></div>
-          <span class="state-text">Loading temporary codes...</span>
+          <span class="state-text">{{ 'barcode-generator.temporaryPanel.loadingTemporaryCodes' | transloco }}</span>
         </div>
       } @else if (entries().length === 0) {
         <div class="dashboard-empty-card" role="status">
           <div class="empty-icon-wrap">
             <ts-icon name="clock" [size]="32" />
           </div>
-          <h3 class="empty-title">No temporary codes found</h3>
+          <h3 class="empty-title">{{ 'barcode-generator.temporaryPanel.noTemporaryCodesFound' | transloco }}</h3>
           <p class="empty-desc">
             @if (searchTerm() || statusFilter() !== 'ALL') {
               No codes match your active filters. Try clearing search or status.
             } @else {
-              Temporary expiring barcodes created on this device will be listed here.
+              {{ 'barcode-generator.temporaryPanel.temporaryExpiringBarcodesCreatedOnThis' | transloco }}
             }
           </p>
           @if (!searchTerm() && statusFilter() === 'ALL') {
@@ -229,7 +230,7 @@ export type DashboardEntry =
               (click)="newTemporaryCode.emit()"
             >
               <ts-icon name="plus" [size]="14" />
-              <span>Create temporary code</span>
+              <span>{{ 'barcode-generator.temporaryPanel.createTemporaryCode' | transloco }}</span>
             </button>
           }
         </div>
@@ -238,16 +239,16 @@ export type DashboardEntry =
         @if (!responsive.isSm()) {
           <!-- ── Desktop / Tablet Table View ────────────────────────────── -->
           <div class="table-container-card">
-            <table class="dashboard-table" aria-label="Temporary codes list">
+            <table class="dashboard-table" [attr.aria-label]="'barcode-generator.temporaryPanel.temporaryCodesListAria' | transloco">
               <thead>
                 <tr>
                   <th class="col-expand"></th>
-                  <th class="col-name">Name</th>
-                  <th class="col-format">Format</th>
-                  <th class="col-payload">Content</th>
-                  <th class="col-expiry">Expires</th>
-                  <th class="col-status">Status</th>
-                  <th class="col-actions">Actions</th>
+                  <th class="col-name">{{ 'barcode-generator.temporaryPanel.name' | transloco }}</th>
+                  <th class="col-format">{{ 'barcode-generator.bulkPanel.format' | transloco }}</th>
+                  <th class="col-payload">{{ 'barcode-generator.barcodeGenerator.content' | transloco }}</th>
+                  <th class="col-expiry">{{ 'barcode-generator.temporaryPanel.expires' | transloco }}</th>
+                  <th class="col-status">{{ 'barcode-generator.bulkPanel.status' | transloco }}</th>
+                  <th class="col-actions">{{ 'barcode-generator.temporaryPanel.actions' | transloco }}</th>
                 </tr>
               </thead>
               <tbody>
@@ -261,7 +262,7 @@ export type DashboardEntry =
                           class="expand-toggle-btn"
                           (click)="toggleBatchExpand(entry.batch.batchId)"
                           [attr.aria-expanded]="entry.batch.isExpanded"
-                          aria-label="Toggle batch items"
+                          [attr.aria-label]="'barcode-generator.temporaryPanel.toggleBatchItemsAria' | transloco"
                         >
                           <ts-icon
                             [name]="entry.batch.isExpanded ? 'chevron-down' : 'chevron-right'"
@@ -273,7 +274,7 @@ export type DashboardEntry =
                         <div class="batch-name-wrap">
                           <ts-icon name="layers" [size]="15" class="batch-folder-icon" />
                           <span class="batch-name-text">{{ entry.batch.name }}</span>
-                          <span class="batch-count-pill">{{ entry.batch.count }} codes</span>
+                          <span class="batch-count-pill">{{ 'barcode-generator.temporaryPanel.codes' | transloco : { v0: (entry.batch.count) } }}</span>
                         </div>
                       </td>
                       <td class="col-format">
@@ -285,7 +286,7 @@ export type DashboardEntry =
                         </span>
                       </td>
                       <td class="col-payload">
-                        <span class="cell-subtext">Bulk batch</span>
+                        <span class="cell-subtext">{{ 'barcode-generator.temporaryPanel.bulkBatch' | transloco }}</span>
                       </td>
                       <td class="col-expiry">
                         <div class="expiry-cell-col">
@@ -305,32 +306,32 @@ export type DashboardEntry =
                             type="button"
                             class="action-subtle-btn"
                             (click)="openBatchExtendModal(entry.batch)"
-                            title="Extend all codes in batch"
+                            [attr.title]="'barcode-generator.temporaryPanel.extendAllCodesInBatchTitle' | transloco"
                           >
-                            Extend all
+                            {{ 'barcode-generator.temporaryPanel.extendAll' | transloco }}
                           </button>
                           <button
                             type="button"
                             class="action-subtle-btn"
                             (click)="onBatchDownload(entry.batch)"
-                            title="Download batch ZIP"
+                            [attr.title]="'barcode-generator.temporaryPanel.downloadBatchZipTitle' | transloco"
                           >
-                            Download all
+                            {{ 'common.actions.downloadAll' | transloco }}
                           </button>
                           <button
                             type="button"
                             class="action-subtle-btn text-danger"
                             (click)="onBatchExpireNow(entry.batch)"
-                            title="Expire all codes in batch immediately"
+                            [attr.title]="'barcode-generator.temporaryPanel.expireAllCodesInBatchImmediately' | transloco"
                           >
-                            Expire all
+                            {{ 'barcode-generator.temporaryPanel.expireAll' | transloco }}
                           </button>
                           <button
                             type="button"
                             class="action-icon-danger-btn"
                             (click)="onBatchDelete(entry.batch)"
-                            title="Delete batch"
-                            aria-label="Delete batch"
+                            [attr.title]="'barcode-generator.temporaryPanel.deleteBatchTitle' | transloco"
+                            [attr.aria-label]="'barcode-generator.temporaryPanel.deleteBatchTitle' | transloco"
                           >
                             <ts-icon name="trash-2" [size]="14" />
                           </button>
@@ -385,7 +386,7 @@ export type DashboardEntry =
                                   type="button"
                                   class="action-icon-btn"
                                   (click)="onOpenCheckPage(item)"
-                                  title="Open check page"
+                                  [attr.title]="'barcode-generator.temporaryPanel.openCheckPageTitle' | transloco"
                                 >
                                   <ts-icon name="external-link" [size]="13" />
                                 </button>
@@ -394,7 +395,7 @@ export type DashboardEntry =
                                 type="button"
                                 class="action-icon-btn"
                                 (click)="onDownloadBarcode(item)"
-                                title="Download barcode"
+                                [attr.title]="'barcode-generator.temporaryPanel.downloadBarcodeTitle' | transloco"
                               >
                                 <ts-icon name="download" [size]="13" />
                               </button>
@@ -444,9 +445,9 @@ export type DashboardEntry =
                             type="button"
                             class="action-subtle-btn"
                             (click)="openExtendModal(entry.item)"
-                            title="Extend code"
+                            [attr.title]="'barcode-generator.temporaryPanel.extendCodeTitle' | transloco"
                           >
-                            Extend
+                            {{ 'barcode-generator.temporaryPanel.extend' | transloco }}
                           </button>
                           <button
                             type="button"
@@ -461,7 +462,7 @@ export type DashboardEntry =
                               type="button"
                               class="action-icon-btn"
                               (click)="onOpenCheckPage(entry.item)"
-                              title="Open check page"
+                              [attr.title]="'barcode-generator.temporaryPanel.openCheckPageTitle' | transloco"
                             >
                               <ts-icon name="external-link" [size]="14" />
                             </button>
@@ -470,7 +471,7 @@ export type DashboardEntry =
                             type="button"
                             class="action-icon-btn"
                             (click)="onDownloadBarcode(entry.item)"
-                            title="Download SVG"
+                            [attr.title]="'barcode-generator.previewPanel.downloadSvg' | transloco"
                           >
                             <ts-icon name="download" [size]="14" />
                           </button>
@@ -478,7 +479,7 @@ export type DashboardEntry =
                             type="button"
                             class="action-icon-btn"
                             (click)="openRenameModal(entry.item)"
-                            title="Rename"
+                            [attr.title]="'barcode-generator.temporaryPanel.renameTitle' | transloco"
                           >
                             <ts-icon name="edit-2" [size]="14" />
                           </button>
@@ -486,7 +487,7 @@ export type DashboardEntry =
                             type="button"
                             class="action-icon-danger-btn"
                             (click)="onDelete(entry.item)"
-                            title="Delete"
+                            [attr.title]="'barcode-generator.historyModal.deleteTitle' | transloco"
                           >
                             <ts-icon name="trash-2" [size]="14" />
                           </button>
@@ -510,14 +511,14 @@ export type DashboardEntry =
                       <div class="card-title-line">
                         <ts-icon name="layers" [size]="15" class="batch-folder-icon" />
                         <span class="card-name font-bold">{{ entry.batch.name }}</span>
-                        <span class="batch-count-pill">{{ entry.batch.count }} codes</span>
+                        <span class="batch-count-pill">{{ 'barcode-generator.temporaryPanel.codes' | transloco : { v0: (entry.batch.count) } }}</span>
                         <span class="status-cell-badge mini" [attr.data-status]="entry.batch.status">
                           <span class="badge-dot"></span>
                           <span>{{ formatStatusLabel(entry.batch.status) }}</span>
                         </span>
                       </div>
                       <div class="card-meta-line">
-                        <span class="meta-label">Expires</span>
+                        <span class="meta-label">{{ 'barcode-generator.temporaryPanel.expires' | transloco }}</span>
                         <span class="expiry-date-text">{{ formatExpiryDate(entry.batch.expiresAt) }}</span>
                       </div>
                     </div>
@@ -530,7 +531,7 @@ export type DashboardEntry =
                         class="mobile-expand-btn"
                         (click)="toggleBatchExpand(entry.batch.batchId)"
                         [attr.aria-expanded]="entry.batch.isExpanded"
-                        aria-label="Toggle batch codes"
+                        [attr.aria-label]="'barcode-generator.temporaryPanel.toggleBatchCodesAria' | transloco"
                       >
                         <ts-icon [name]="entry.batch.isExpanded ? 'chevron-up' : 'chevron-down'" [size]="16" />
                       </button>
@@ -541,7 +542,7 @@ export type DashboardEntry =
                           class="mobile-more-btn"
                           (click)="toggleMobileMenu('batch-' + entry.batch.batchId, $event)"
                           [attr.aria-expanded]="activeMobileMenuId() === 'batch-' + entry.batch.batchId"
-                          aria-label="Batch actions"
+                          [attr.aria-label]="'barcode-generator.temporaryPanel.batchActionsAria' | transloco"
                         >
                           <ts-icon name="more-vertical" [size]="16" />
                         </button>
@@ -551,20 +552,20 @@ export type DashboardEntry =
                           <div class="mobile-action-menu-popover is-open" role="menu">
                             <button type="button" class="mobile-menu-item" (click)="openBatchExtendModal(entry.batch); closeMobileMenu()">
                               <ts-icon name="clock" [size]="14" />
-                              <span>Extend all</span>
+                              <span>{{ 'barcode-generator.temporaryPanel.extendAll' | transloco }}</span>
                             </button>
                             <button type="button" class="mobile-menu-item" (click)="onBatchDownload(entry.batch); closeMobileMenu()">
                               <ts-icon name="download" [size]="14" />
-                              <span>Download all</span>
+                              <span>{{ 'common.actions.downloadAll' | transloco }}</span>
                             </button>
                             <button type="button" class="mobile-menu-item" (click)="onBatchExpireNow(entry.batch); closeMobileMenu()">
                               <ts-icon name="slash" [size]="14" />
-                              <span>Expire all</span>
+                              <span>{{ 'barcode-generator.temporaryPanel.expireAll' | transloco }}</span>
                             </button>
                             <div class="mobile-menu-divider"></div>
                             <button type="button" class="mobile-menu-item text-danger" (click)="onBatchDelete(entry.batch); closeMobileMenu()">
                               <ts-icon name="trash-2" [size]="14" />
-                              <span>Delete batch</span>
+                              <span>{{ 'barcode-generator.temporaryPanel.deleteBatchTitle' | transloco }}</span>
                             </button>
                           </div>
                         }
@@ -598,7 +599,7 @@ export type DashboardEntry =
                                 type="button"
                                 class="mini-icon-btn"
                                 (click)="onOpenCheckPage(sub)"
-                                title="Open check page"
+                                [attr.title]="'barcode-generator.temporaryPanel.openCheckPageTitle' | transloco"
                               >
                                 <ts-icon name="external-link" [size]="13" />
                               </button>
@@ -607,7 +608,7 @@ export type DashboardEntry =
                               type="button"
                               class="mini-icon-btn"
                               (click)="onDownloadBarcode(sub)"
-                              title="Download"
+                              [attr.title]="'common.actions.download' | transloco"
                             >
                               <ts-icon name="download" [size]="13" />
                             </button>
@@ -641,7 +642,7 @@ export type DashboardEntry =
                         </p>
                       }
                       <div class="card-meta-line">
-                        <span class="meta-label">Expires</span>
+                        <span class="meta-label">{{ 'barcode-generator.temporaryPanel.expires' | transloco }}</span>
                         <span class="expiry-date-text">{{ formatExpiryDate(entry.item.expiresAt) }}</span>
                       </div>
                     </div>
@@ -655,7 +656,7 @@ export type DashboardEntry =
                           class="mobile-more-btn"
                           (click)="toggleMobileMenu(entry.item.id, $event)"
                           [attr.aria-expanded]="activeMobileMenuId() === entry.item.id"
-                          aria-label="More actions"
+                          [attr.aria-label]="'barcode-generator.previewPanel.moreActionsTitle' | transloco"
                         >
                           <ts-icon name="more-vertical" [size]="16" />
                         </button>
@@ -670,29 +671,29 @@ export type DashboardEntry =
                             @if (isBarcodeLaunchable(entry.item)) {
                               <button type="button" class="mobile-menu-item" (click)="onOpenCheckPage(entry.item); closeMobileMenu()">
                                 <ts-icon name="external-link" [size]="14" />
-                                <span>Check page</span>
+                                <span>{{ 'barcode-generator.temporaryPanel.checkPage' | transloco }}</span>
                               </button>
                             }
                             <button type="button" class="mobile-menu-item" (click)="onDownloadBarcode(entry.item); closeMobileMenu()">
                               <ts-icon name="download" [size]="14" />
-                              <span>Download</span>
+                              <span>{{ 'common.actions.download' | transloco }}</span>
                             </button>
                             <button type="button" class="mobile-menu-item" (click)="openExtendModal(entry.item); closeMobileMenu()">
                               <ts-icon name="clock" [size]="14" />
-                              <span>Extend</span>
+                              <span>{{ 'barcode-generator.temporaryPanel.extend' | transloco }}</span>
                             </button>
                             <button type="button" class="mobile-menu-item" (click)="openRenameModal(entry.item); closeMobileMenu()">
                               <ts-icon name="edit-2" [size]="14" />
-                              <span>Rename</span>
+                              <span>{{ 'barcode-generator.temporaryPanel.renameTitle' | transloco }}</span>
                             </button>
                             <button type="button" class="mobile-menu-item" (click)="onExpireNow(entry.item); closeMobileMenu()">
                               <ts-icon name="slash" [size]="14" />
-                              <span>Expire now</span>
+                              <span>{{ 'barcode-generator.temporaryPanel.expireNow' | transloco }}</span>
                             </button>
                             <div class="mobile-menu-divider"></div>
                             <button type="button" class="mobile-menu-item text-danger" (click)="onDelete(entry.item); closeMobileMenu()">
                               <ts-icon name="trash-2" [size]="14" />
-                              <span>Delete</span>
+                              <span>{{ 'barcode-generator.historyModal.deleteTitle' | transloco }}</span>
                             </button>
                           </div>
                         }
@@ -710,24 +711,24 @@ export type DashboardEntry =
       <!-- EXTEND MODAL (Single Item or Batch)                          -->
       <!-- ════════════════════════════════════════════════════════════ -->
       @if (extendingTarget()) {
-        <div class="dialog-backdrop" role="dialog" aria-modal="true" aria-label="Extend expiration">
+        <div class="dialog-backdrop" role="dialog" aria-modal="true" [attr.aria-label]="'barcode-generator.temporaryPanel.extendExpirationAria' | transloco">
           <div class="dialog-card">
             <h3 class="dialog-title">
               {{ extendingBatch() ? 'Extend ' + extendingBatch()!.name : 'Extend ' + extendingTarget()!.name }}
             </h3>
-            <p class="dialog-desc">Choose how much additional time to add:</p>
+            <p class="dialog-desc">{{ 'barcode-generator.temporaryPanel.chooseHowMuchAdditionalTimeTo' | transloco }}</p>
 
             <div class="presets-grid-dialog">
-              <button type="button" class="preset-dialog-btn" (click)="submitExtend(3600)">+1 hour</button>
-              <button type="button" class="preset-dialog-btn" (click)="submitExtend(6 * 3600)">+6 hours</button>
-              <button type="button" class="preset-dialog-btn" (click)="submitExtend(86400)">+24 hours</button>
-              <button type="button" class="preset-dialog-btn" (click)="submitExtend(7 * 86400)">+7 days</button>
-              <button type="button" class="preset-dialog-btn" (click)="submitExtend(30 * 86400)">+30 days</button>
+              <button type="button" class="preset-dialog-btn" (click)="submitExtend(3600)">{{ 'barcode-generator.temporaryPanel.k1Hour' | transloco }}</button>
+              <button type="button" class="preset-dialog-btn" (click)="submitExtend(6 * 3600)">{{ 'barcode-generator.temporaryPanel.k6Hours' | transloco }}</button>
+              <button type="button" class="preset-dialog-btn" (click)="submitExtend(86400)">{{ 'barcode-generator.temporaryPanel.k24Hours' | transloco }}</button>
+              <button type="button" class="preset-dialog-btn" (click)="submitExtend(7 * 86400)">{{ 'barcode-generator.temporaryPanel.k7Days' | transloco }}</button>
+              <button type="button" class="preset-dialog-btn" (click)="submitExtend(30 * 86400)">{{ 'barcode-generator.temporaryPanel.k30Days' | transloco }}</button>
             </div>
 
             <div class="dialog-actions-row">
               <button type="button" class="dialog-cancel-btn" (click)="extendingTarget.set(null); extendingBatch.set(null)">
-                Cancel
+                {{ 'common.actions.cancel' | transloco }}
               </button>
             </div>
           </div>
@@ -738,23 +739,23 @@ export type DashboardEntry =
       <!-- RENAME MODAL                                                 -->
       <!-- ════════════════════════════════════════════════════════════ -->
       @if (renamingItem(); as target) {
-        <div class="dialog-backdrop" role="dialog" aria-modal="true" aria-label="Rename code">
+        <div class="dialog-backdrop" role="dialog" aria-modal="true" [attr.aria-label]="'barcode-generator.temporaryPanel.renameCodeAria' | transloco">
           <div class="dialog-card">
-            <h3 class="dialog-title">Rename barcode</h3>
+            <h3 class="dialog-title">{{ 'barcode-generator.temporaryPanel.renameBarcode' | transloco }}</h3>
             <input
               type="text"
               class="ts-input-field rename-input"
               [ngModel]="renameValue()"
               (ngModelChange)="renameValue.set($event)"
               maxlength="100"
-              placeholder="Barcode name"
+              [placeholder]="'barcode-generator.historyModal.barcodeNamePlaceholder' | transloco"
             />
             <div class="dialog-actions-row">
               <button type="button" class="dialog-cancel-btn" (click)="renamingItem.set(null)">
-                Cancel
+                {{ 'common.actions.cancel' | transloco }}
               </button>
               <button type="button" class="dialog-confirm-btn" (click)="submitRename(target)">
-                Save
+                {{ 'common.actions.save' | transloco }}
               </button>
             </div>
           </div>
@@ -2001,6 +2002,7 @@ export type DashboardEntry =
 })
 export class BarcodeTemporaryPanelComponent implements OnInit, OnDestroy {
   readonly responsive = inject(ResponsiveService);
+  private readonly i18n = inject(ToolI18nService);
   private tempCodeService = inject(TempCodeService);
   private renderService = inject(RenderService);
   private exportService = inject(BarcodeExportService);
@@ -2069,18 +2071,18 @@ export class BarcodeTemporaryPanelComponent implements OnInit, OnDestroy {
 
   getStatusLabel(status: string): string {
     switch (status) {
-      case 'ACTIVE': return 'Active';
-      case 'EXPIRING_SOON': return 'Expiring soon';
-      case 'EXPIRED': return 'Expired';
-      case 'DEACTIVATED': return 'Deactivated';
-      default: return 'All';
+      case 'ACTIVE': return this.i18n.t('barcode-generator.temporaryPanel.statusActive');
+      case 'EXPIRING_SOON': return this.i18n.t('barcode-generator.temporaryPanel.statusExpiringSoon');
+      case 'EXPIRED': return this.i18n.t('barcode-generator.temporaryPanel.statusExpired');
+      case 'DEACTIVATED': return this.i18n.t('barcode-generator.temporaryPanel.statusDeactivated');
+      default: return this.i18n.t('common.actions.all');
     }
   }
 
   getSortLabel(sort: string): string {
     switch (sort) {
-      case 'EXPIRING_SOON': return 'Expiring soon';
-      default: return 'Newest first';
+      case 'EXPIRING_SOON': return this.i18n.t('barcode-generator.temporaryPanel.statusExpiringSoon');
+      default: return this.i18n.t('barcode-generator.temporaryPanel.sortNewestFirst');
     }
   }
 
