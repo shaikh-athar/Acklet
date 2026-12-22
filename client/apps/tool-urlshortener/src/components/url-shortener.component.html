@@ -2117,14 +2117,6 @@
     </div>
   }
 
-  <!-- Toast Notification Feedback -->
-  @if (toastMessage()) {
-    <div class="shortener-toast animate-slide-up" role="status" aria-live="polite">
-      <ts-icon name="check" [size]="16" class="toast-check-icon" />
-      <span>{{ toastMessage() }}</span>
-    </div>
-  }
-
   <!-- Bulk Delete Confirmation Modal Dialog -->
   @if (isBulkDeleteModalOpen()) {
     <div class="delete-modal-backdrop" (click)="isBulkDeleteModalOpen.set(false)">

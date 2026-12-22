@@ -1,6 +1,6 @@
 // apps/tool-photo-metadata/src/services/photo-metadata-state.service.ts
-import { Injectable, computed, signal } from '@angular/core';
-import type { ToolToastData } from '@acklet/tool-shell';
+import { Injectable, computed, inject, signal } from '@angular/core';
+import { TOAST_DURATION_MS, ToastService, ToolToastType } from '@acklet/tool-shell';
 import {
   CleaningResult,
   ParsedMetadataResult,
@@ -51,14 +51,20 @@ export class PhotoMetadataStateService {
   readonly isCleaning = signal<boolean>(false);
   readonly isPackagingZip = signal<boolean>(false);
   readonly uploadErrors = signal<string[]>([]);
-  readonly toast = signal<ToolToastData | null>(null);
+
+  private readonly toastService: ToastService | null = (() => {
+    try {
+      return inject(ToastService, { optional: true });
+    } catch {
+      return null;
+    }
+  })();
 
   readonly options = signal<RemovalOptions>({
     mode: 'all',
     keepColorProfileAndOrientation: true,
   });
 
-  private toastTimer: ReturnType<typeof setTimeout> | null = null;
   private idCounter = 0;
 
   readonly hasItems = computed(() => this.items().length > 0);
@@ -431,11 +437,7 @@ export class PhotoMetadataStateService {
     setTimeout(() => URL.revokeObjectURL(url), 15000);
   }
 
-  showToast(message: string, type: ToolToastData['type'] = 'info'): void {
-    if (this.toastTimer) clearTimeout(this.toastTimer);
-    this.toast.set({ message, type });
-    this.toastTimer = setTimeout(() => {
-      this.toast.set(null);
-    }, 3600);
+  showToast(message: string, type: ToolToastType = 'info'): void {
+    this.toastService?.show(type, message, { durationMs: TOAST_DURATION_MS });
   }
 }

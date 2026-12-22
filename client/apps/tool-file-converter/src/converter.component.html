@@ -9,27 +9,6 @@
   (filesAccepted)="onFilesDropped($event)"
 >
 
-  <!-- Lightweight Bottom-Center Toast Notification (for alerts and errors; no completion toasts) -->
-  @if (toast(); as t) {
-    <div
-      class="acklet-toast"
-      [class.toast-success]="t.type === 'success'"
-      [class.toast-error]="t.type === 'error'"
-      [class.toast-warning]="t.type === 'warning'"
-      [class.toast-info]="t.type === 'info'"
-      [class.is-leaving]="t.isLeaving"
-      role="status"
-      aria-live="polite"
-    >
-      <ts-icon
-        [name]="t.type === 'success' ? 'check-circle' : (t.type === 'error' ? 'alert-circle' : (t.type === 'warning' ? 'alert-triangle' : 'info'))"
-        [size]="15"
-        class="toast-icon"
-      />
-      <span class="toast-message">{{ t.message }}</span>
-    </div>
-  }
-
   <!-- SCREEN 1: MINIMAL HERO LANDING DROPZONE (When idle / files().length === 0) -->
   @if (files().length === 0 || currentScreen() === 'home') {
     <div class="landing-hero-area" role="region" [attr.aria-label]="'file-converter.converter.fileConverterLandingAria' | transloco">

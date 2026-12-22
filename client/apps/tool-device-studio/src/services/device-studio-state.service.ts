@@ -1,6 +1,6 @@
 // apps/tool-device-studio/src/services/device-studio-state.service.ts
 import { Injectable, signal, computed, inject } from '@angular/core';
-import { ToolI18nService } from '@acklet/tool-shell';
+import { TOAST_DURATION_MS, ToastService, ToolI18nService } from '@acklet/tool-shell';
 import { tKey } from '@acklet/shared';
 import { DeviceStudioTab, MeetingReadinessResult } from '../models/device.models';
 
@@ -161,6 +161,13 @@ export class DeviceStudioStateService {
       return null;
     }
   })();
+  private readonly toastService: ToastService | null = (() => {
+    try {
+      return inject(ToastService, { optional: true });
+    } catch {
+      return null;
+    }
+  })();
   private readonly _activeTab = signal<DeviceStudioTab>('landing');
   private readonly _toastMessage = signal<string | null>(null);
   private toastTimer: ReturnType<typeof setTimeout> | null = null;
@@ -258,15 +265,16 @@ export class DeviceStudioStateService {
     this.setActiveTab(tab);
   }
 
-  public showToast(message: string, durationMs = 3000): void {
+  public showToast(message: string, _durationMs = TOAST_DURATION_MS): void {
     if (this.toastTimer) {
       clearTimeout(this.toastTimer);
     }
     this._toastMessage.set(message);
+    this.toastService?.info(message);
     this.toastTimer = setTimeout(() => {
       this._toastMessage.set(null);
       this.toastTimer = null;
-    }, durationMs);
+    }, TOAST_DURATION_MS);
   }
 
   public markModuleTested(module: 'webcam' | 'microphone' | 'speaker' | 'speed' | 'ip' | 'screen'): void {

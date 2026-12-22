@@ -5,8 +5,9 @@ import {
   DropZoneRejectedFile,
   FileTransferService,
   PresetChipItem,
+  ToastService,
   ToolHeroComponent,
-  TsErrorBannerComponent,
+  ToolI18nService,
   TsToolContentComponent,
 } from '@acklet/tool-shell';
 import { TOOL_REGISTRY } from '@acklet/tool-registry';
@@ -18,23 +19,10 @@ import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-bg-remover-landing',
   standalone: true,
-  imports: [ToolHeroComponent, TsErrorBannerComponent, TsToolContentComponent, TranslocoPipe],
+  imports: [ToolHeroComponent, TsToolContentComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="bg-landing-page">
-      <section class="bg-landing-notice-section" [attr.aria-label]="'background-remover.bgRemoverLanding.statusNoticeAria' | transloco">
-        @if (state.noticeMessage(); as notice) {
-          <div class="bg-notice-wrap">
-            <ts-error-banner
-              variant="info"
-              [title]="'background-remover.bgRemoverLanding.noImageLoadedTitle' | transloco"
-              [message]="notice"
-              (dismiss)="state.noticeMessage.set(null)"
-            />
-          </div>
-        }
-      </section>
-
       <section class="bg-landing-hero-section" [attr.aria-label]="'background-remover.bgRemoverLanding.uploadImageForBackgroundRemovalAria' | transloco">
         <ts-tool-hero
           headingId="bg-remover-hero-heading"
@@ -59,7 +47,6 @@ import { TranslocoPipe } from '@jsverse/transloco';
           [chipCycleIntervalMs]="4000"
           [activeChipId]="state.activeChipId()"
           [openPickerOnChipSelect]="true"
-          [externalError]="state.errorMessage()"
           (presetSelected)="onPresetSelected($event)"
           (filesSelected)="onFilesSelected($event)"
           (filesRejected)="onFilesRejected($event)"
@@ -87,13 +74,6 @@ import { TranslocoPipe } from '@jsverse/transloco';
       gap: 16px;
       width: 100%;
     }
-    .bg-notice-wrap {
-      max-width: 720px;
-      margin: 8px auto 0;
-      padding: 0 16px;
-      width: 100%;
-      box-sizing: border-box;
-    }
     .bg-landing-info-section {
       max-width: 1040px;
       width: 100%;
@@ -106,6 +86,8 @@ import { TranslocoPipe } from '@jsverse/transloco';
 export class BgRemoverLandingComponent {
   private readonly router = inject(Router);
   private readonly fileTransfer = inject(FileTransferService);
+  private readonly toast = inject(ToastService, { optional: true });
+  private readonly i18n = inject(ToolI18nService, { optional: true });
   readonly state = inject(BgRemoverStateService);
   readonly content = BG_REMOVER_CONTENT;
   readonly limits = BG_REMOVER_LIMITS;
@@ -117,6 +99,27 @@ export class BgRemoverLandingComponent {
       if (pending.length > 0) {
         untracked(() => {
           void this.handleFiles(pending);
+        });
+      }
+    });
+
+    effect(() => {
+      const notice = this.state.noticeMessage();
+      if (notice) {
+        untracked(() => {
+          const title = this.i18n?.t('background-remover.bgRemoverLanding.noImageLoadedTitle') || 'No Image Loaded';
+          this.toast?.info(notice, title);
+          this.state.noticeMessage.set(null);
+        });
+      }
+    });
+
+    effect(() => {
+      const err = this.state.errorMessage();
+      if (err) {
+        untracked(() => {
+          this.toast?.error(err);
+          this.state.errorMessage.set(null);
         });
       }
     });

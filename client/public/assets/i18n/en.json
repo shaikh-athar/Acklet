@@ -536,7 +536,9 @@
       "seeAll": "See all"
     },
     "tsToast": {
-      "closeNotificationAria": "Close notification"
+      "closeNotificationAria": "Close notification",
+      "clearAll": "Clear all",
+      "showLess": "Show less"
     },
     "tsToolRow": {
       "openToolAria": "Open tool",
@@ -4190,7 +4192,8 @@
       "copied": "Copied",
       "refresh": "Refresh",
       "yes": "Yes",
-      "no": "No"
+      "no": "No",
+      "dismiss": "Dismiss"
     },
     "status": {
       "done": "Done",
@@ -7791,16 +7794,29 @@
       "batchModeZipDownloadReadyAfter": "Batch mode · ZIP download ready after cleaning",
       "maskEditor": "Mask Editor",
       "removalMode": "Removal Mode",
-      "cropInpaint": "Crop Inpaint",
-      "lamaOnnxOnCropOnly": "LaMa ONNX on crop only",
-      "semiTransparent": "Semi-Transparent",
-      "invertSharedBatchMark": "Invert shared batch mark",
-      "ocrTextDetection": "OCR Text Detection",
-      "autoLocateTextWatermarks": "Auto-locate text watermarks",
-      "autoDetectSensitivity": "Auto-Detect Sensitivity",
       "downloadFormat": "Download Format",
       "queue": "Queue ({{v0}})",
-      "detectedRegionS": "Detected: {{v0}} region(s)"
+      "detectWatermark": "Detect Watermark",
+      "detecting": "Detecting...",
+      "noWatermarkDetectedTitle": "No Watermark Detected",
+      "noWatermarkFoundMessage": "No watermark found. Draw a mask to remove it manually.",
+      "smartFill": "Smart Fill",
+      "bestForMostWatermarks": "Best for most watermarks",
+      "batchClean": "Batch Clean",
+      "forManyImagesSameMark": "For many images with the same mark",
+      "findTextWatermarks": "Find text watermarks",
+      "clickToRemoveRegion": "Click to remove this detected region",
+      "batchImagesCount": "{{count}} images",
+      "batchSharedMarkHint": "Confirm the mark once on image 1 to clean all images.",
+      "batchFilesAria": "Batch images",
+      "startingRemoval": "Starting watermark removal...",
+      "batchPerImageHint": "Select any image below to edit its mask separately.",
+      "maskApplied": "Mask applied",
+      "zoomControlsAria": "Zoom controls",
+      "zoomIn": "Zoom in",
+      "zoomOut": "Zoom out",
+      "resetZoomFit": "Reset zoom to fit",
+      "zoomFit": "Fit"
     },
     "wmRemoverLanding": {
       "statusNoticeAria": "Status notice",
@@ -7815,24 +7831,17 @@
       "originalWatermarkedImageZoomed": "Original watermarked image zoomed",
       "cleanedImageZoomed": "Cleaned image zoomed",
       "batchResultsAria": "Batch results",
-      "watermarkCleaningDetailsAria": "Watermark cleaning details",
-      "inspectDetailTitle": "Inspect Detail",
-      "adjust": "Adjust",
       "watermarkRemoverOutput": "Watermark Remover: Output —",
       "watermarkCleaned": "Watermark Cleaned",
       "startOver": "Start Over",
       "allZip": "All (ZIP)",
       "zoomedSideBySide": "Zoomed Side-by-Side",
-      "cleaningSummary": "Cleaning Summary",
-      "processedCleanlyAndSavedInYour": "Processed cleanly and saved in your browser.",
-      "file": "File",
-      "pipeline": "Pipeline",
-      "batchCount": "Batch Count",
-      "needAnotherPass": "Need another pass?",
-      "adjustYourBrushOrRectangleMask": "Adjust your brush or rectangle mask and re-run without re-uploading.",
-      "adjustMaskAmpReRun": "Adjust Mask & Re-run",
-      "maskedRegions": "Masked Regions ({{v0}})",
-      "couldNotPrepareImageForCloud": "Could not prepare image for cloud export."
+      "couldNotPrepareImageForCloud": "Could not prepare image for cloud export.",
+      "cleanAgain": "Remove Another",
+      "cleanAgainTooltip": "Use this cleaned image to remove leftover or additional watermarks",
+      "singleQualityNotice": "Image may be unclear in the cleaned area. This tool can make mistakes. Please check the result before downloading.",
+      "batchQualityNotice": "{{failed}} of {{total}} images may need a check.",
+      "cleaningImage": "Cleaning image..."
     },
     "wmRemover": {
       "watermarkRemoverAcklet": "Watermark Remover — Acklet",
@@ -7842,9 +7851,9 @@
       "ocrRefineWithBrush": "OCR, refine with brush.",
       "invertSemiTransparentMarksAcrossBatches": "Invert semi-transparent marks across batches.",
       "semiTransparentMarks": "semi-transparent marks",
-      "supportsJpgPngAndWebpUp": "Supports JPG, PNG, and WebP up to 8000 px (25 MB).",
+      "supportsJpgPngAndWebpUp": "Supports JPG, PNG, WebP, HEIC, AVIF, GIF, BMP, TIFF, and SVG up to 8000 px (25 MB).",
       "selectImages": "Select Images",
-      "selectJpgPngOrWebpImages": "Select JPG, PNG, or WebP images to remove watermarks",
+      "selectJpgPngOrWebpImages": "Select images (JPG, PNG, WebP, HEIC, AVIF, GIF, BMP, TIFF, or SVG) to remove watermarks",
       "popularPresets": "POPULAR PRESETS",
       "popularWatermarkRemovalPresets": "Popular watermark removal presets",
       "textLogoAutoDetect": "Text & Logo Auto-Detect",
@@ -7901,6 +7910,14 @@
       "failedCount": "• {{count}} failed",
       "watermark": "watermark",
       "region": "region"
+    },
+    "library": {
+      "savedMarksBtn": "Saved Marks",
+      "savedMarkFound": "Saved mark found: {{name}}",
+      "apply": "Apply",
+      "title": "Saved Watermarks",
+      "empty": "No saved marks yet. Confirm a watermark to save it for one-click reuse.",
+      "deleteAria": "Delete saved mark"
     }
   },
   "audio-converter": {

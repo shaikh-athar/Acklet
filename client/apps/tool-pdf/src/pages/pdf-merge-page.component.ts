@@ -8,9 +8,11 @@ import {
   OnDestroy,
   OnInit,
   computed,
+  effect,
   inject,
   output,
   signal,
+  untracked,
   viewChild
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -26,8 +28,8 @@ import {
   PresetChipItem,
   ToolHeroComponent,
   ToolShellComponent,
+  ToastService,
   TsDropboxButtonComponent,
-  TsErrorBannerComponent,
   TsIconComponent,
   TsNextStepSuggestionsComponent,
   TsProgressBarComponent,
@@ -104,7 +106,6 @@ export interface MergeFileItem extends ValidatedPdfEntry {
     DropZoneDirective,
     TsIconComponent,
     TsDropboxButtonComponent,
-    TsErrorBannerComponent,
     TsProgressBarComponent,
     TsTooltipDirective,
     PdfSystemPreviewOverlayComponent,
@@ -153,7 +154,6 @@ export interface MergeFileItem extends ValidatedPdfEntry {
           [chipCycleIntervalMs]="4000"
           [activeChipId]="selectedPresetId()"
           [openPickerOnChipSelect]="true"
-          [externalError]="validationError()"
           (presetSelected)="onPresetSelected($event)"
           (filesSelected)="onFilesAdded($event)"
           (filesRejected)="onDropRejected($event)"
@@ -424,10 +424,6 @@ export interface MergeFileItem extends ValidatedPdfEntry {
               {{ 'pdf.pdfMergePage.customPages' | transloco }}
             </button>
           </div>
-
-          @if (operationError(); as err) {
-            <ts-error-banner [message]="err" (dismiss)="operationError.set(null)" />
-          }
 
           <!-- File List with Thumbnails, Order Numbers, Drag Handles & Move Up/Down -->
           <div #fileQueueList class="file-queue-list" role="list" [attr.aria-label]="'pdf.mergePanel.pdfFilesToMergeAria' | transloco">
@@ -876,6 +872,7 @@ export class PdfMergePageComponent implements OnInit, OnDestroy {
   private readonly cdr = inject(ChangeDetectorRef, { optional: true });
   private readonly sanitizer = inject(DomSanitizer, { optional: true });
   private readonly fileTransfer = inject(FileTransferService, { optional: true });
+  private readonly toast = inject(ToastService, { optional: true });
   readonly cloudDropbox = inject(CloudDropboxService, { optional: true });
   readonly cloudGoogleDrive = inject(CloudGoogleDriveService, { optional: true });
   readonly previewController = new PdfSystemPreviewController(this.sanitizer);
@@ -917,6 +914,26 @@ export class PdfMergePageComponent implements OnInit, OnDestroy {
   readonly progressLabel = signal<string>('');
   readonly validationError = signal<string | null>(null);
   readonly operationError = signal<string | null>(null);
+
+  constructor() {
+    let prevVal: string | null = null;
+    effect(() => {
+      const msg = this.validationError();
+      if (msg && msg !== prevVal) {
+        untracked(() => this.toast?.error(msg));
+      }
+      prevVal = msg;
+    });
+
+    let prevOp: string | null = null;
+    effect(() => {
+      const msg = this.operationError();
+      if (msg && msg !== prevOp) {
+        untracked(() => this.toast?.error(msg));
+      }
+      prevOp = msg;
+    });
+  }
 
   readonly result = signal<MergeServiceResult | null>(null);
   readonly mergedThumbnailUrl = signal<string | null>(null);

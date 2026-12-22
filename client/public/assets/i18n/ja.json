@@ -536,7 +536,9 @@
       "seeAll": "観る"
     },
     "tsToast": {
-      "closeNotificationAria": "密閉通知"
+      "closeNotificationAria": "密閉通知",
+      "clearAll": "Clear all",
+      "showLess": "Show less"
     },
     "tsToolRow": {
       "openToolAria": "オープンツール",
@@ -4190,7 +4192,8 @@
       "copied": "複製",
       "refresh": "更新する",
       "yes": "本当",
-      "no": "違う"
+      "no": "違う",
+      "dismiss": "Dismiss"
     },
     "status": {
       "done": "完成した",
@@ -7791,16 +7794,29 @@
       "batchModeZipDownloadReadyAfter": "配列モード · ZIPダウンロードは掃除後準備済み",
       "maskEditor": "マスク編集",
       "removalMode": "削除モード",
-      "cropInpaint": "収穫料",
-      "lamaOnnxOnCropOnly": "農作物のみで",
-      "semiTransparent": "半透明性",
-      "invertSharedBatchMark": "共有の配合標識を逆転する",
-      "ocrTextDetection": "OCRテキスト検出",
-      "autoLocateTextWatermarks": "テキストウォーターマークを自動位置付け",
-      "autoDetectSensitivity": "自律検知感性",
       "downloadFormat": "ダウンロード形式",
       "queue": "列 ({{v0}})",
-      "detectedRegionS": "検出: {{v0}}地域"
+      "detectWatermark": "透かしを検出",
+      "detecting": "検出中...",
+      "noWatermarkDetectedTitle": "透かしが見つかりません",
+      "noWatermarkFoundMessage": "透かしは見つかりませんでした。手動で削除するにはマスクを描いてください。",
+      "smartFill": "スマート塗りつぶし",
+      "bestForMostWatermarks": "ほとんどの透かしに最適",
+      "batchClean": "一括クリーン",
+      "forManyImagesSameMark": "同じ透かしが入った複数画像向け",
+      "findTextWatermarks": "テキスト透かしを検出",
+      "clickToRemoveRegion": "クリックして検出された領域を削除",
+      "batchImagesCount": "{{count}} images",
+      "batchSharedMarkHint": "Confirm the mark once on image 1 to clean all images.",
+      "batchFilesAria": "Batch images",
+      "startingRemoval": "Starting watermark removal...",
+      "batchPerImageHint": "Select any image below to edit its mask separately.",
+      "maskApplied": "Mask applied",
+      "zoomControlsAria": "Zoom controls",
+      "zoomIn": "Zoom in",
+      "zoomOut": "Zoom out",
+      "resetZoomFit": "Reset zoom to fit",
+      "zoomFit": "Fit"
     },
     "wmRemoverLanding": {
       "statusNoticeAria": "状態通知",
@@ -7815,24 +7831,17 @@
       "originalWatermarkedImageZoomed": "ウォーターマークのオリジナル画像を拡大した",
       "cleanedImageZoomed": "清掃された画像を拡大",
       "batchResultsAria": "バッチ結果",
-      "watermarkCleaningDetailsAria": "水印の清掃の詳細",
-      "inspectDetailTitle": "詳細を確認する",
-      "adjust": "調整する",
       "watermarkRemoverOutput": "ウォーターマーク除去器: 輸出",
       "watermarkCleaned": "水印が清掃された",
       "startOver": "再びスタート",
       "allZip": "すべて (ZIP)",
       "zoomedSideBySide": "横に拡大",
-      "cleaningSummary": "清掃 の 概要",
-      "processedCleanlyAndSavedInYour": "ブラウザで保存された",
-      "file": "ファイル",
-      "pipeline": "管道",
-      "batchCount": "配列数",
-      "needAnotherPass": "もう1回パスが必要か?",
-      "adjustYourBrushOrRectangleMask": "ブラシや長角マスクを調整して 再充電せずに再起動します",
-      "adjustMaskAmpReRun": "マスクを調整して再実行する",
-      "maskedRegions": "仮面を隠した地域 ({{v0}})",
-      "couldNotPrepareImageForCloud": "クラウド輸出の画像を準備できませんでした"
+      "couldNotPrepareImageForCloud": "クラウド輸出の画像を準備できませんでした",
+      "cleanAgain": "Remove Another",
+      "cleanAgainTooltip": "Use this cleaned image to remove leftover or additional watermarks",
+      "singleQualityNotice": "Image may be unclear in the cleaned area. This tool can make mistakes. Please check the result before downloading.",
+      "batchQualityNotice": "{{failed}} of {{total}} images may need a check.",
+      "cleaningImage": "Cleaning image..."
     },
     "wmRemover": {
       "watermarkRemoverAcklet": "ウォーターマーク除去器 アクレット",
@@ -7842,9 +7851,9 @@
       "ocrRefineWithBrush": "OCR,ブラシで洗浄する",
       "invertSemiTransparentMarksAcrossBatches": "半透明なマークをパッチに逆転させる",
       "semiTransparentMarks": "半透明なマーク",
-      "supportsJpgPngAndWebpUp": "JPG, PNG, WebPを最大 8000 px (25 MB) にサポートする.",
+      "supportsJpgPngAndWebpUp": "Supports JPG, PNG, WebP, HEIC, AVIF, GIF, BMP, TIFF, and SVG up to 8000 px (25 MB).",
       "selectImages": "画像を選択する",
-      "selectJpgPngOrWebpImages": "ウォーターマークを削除するには,JPG, PNG,または WebP 画像を選択します",
+      "selectJpgPngOrWebpImages": "Select images (JPG, PNG, WebP, HEIC, AVIF, GIF, BMP, TIFF, or SVG) to remove watermarks",
       "popularPresets": "人気 な プレス ツ",
       "popularWatermarkRemovalPresets": "流行水印除去プリセット",
       "textLogoAutoDetect": "テキストとロゴ自動検出",
@@ -7901,6 +7910,14 @@
       "failedCount": "失敗した {{count}}",
       "watermark": "水印",
       "region": "地域"
+    },
+    "library": {
+      "savedMarksBtn": "Saved Marks",
+      "savedMarkFound": "Saved mark found: {{name}}",
+      "apply": "Apply",
+      "title": "Saved Watermarks",
+      "empty": "No saved marks yet. Confirm a watermark to save it for one-click reuse.",
+      "deleteAria": "Delete saved mark"
     }
   },
   "audio-converter": {

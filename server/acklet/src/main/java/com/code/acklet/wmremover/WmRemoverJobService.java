@@ -44,7 +44,7 @@ public class WmRemoverJobService implements VisionCleanupScheduler.ExpirableJobR
     @PostConstruct
     public void init() {
         cleanupScheduler.register(this);
-        int threads = Math.max(1, properties.getWorkerThreads());
+        int threads = Math.max(2, properties.getWorkerThreads());
         this.executor = Executors.newFixedThreadPool(threads, new ThreadFactory() {
             private final AtomicInteger n = new AtomicInteger(1);
             @Override
@@ -64,19 +64,28 @@ public class WmRemoverJobService implements VisionCleanupScheduler.ExpirableJobR
         }
     }
 
+    public byte[] renderPreviewPng(MultipartFile image) throws IOException {
+        if (image == null || image.isEmpty()) {
+            throw new IllegalArgumentException("An image file is required for preview.");
+        }
+        ImageIoHelper.DecodedImage decoded = ImageIoHelper.readAndNormalizeExtended(image.getBytes(), properties);
+        BufferedImage srgb = ImageIoHelper.toSrgbPreservingProfile(decoded.image(), decoded.iccProfile());
+        return ImageIoHelper.encode(srgb, "png", 1.0f);
+    }
+
     public DetectResponse detect(MultipartFile image, MultipartFile template, boolean useOcr, Sensitivity sensitivity) throws IOException {
         if (image == null || image.isEmpty()) {
             throw new IllegalArgumentException("An image file is required for watermark detection.");
         }
         byte[] imgBytes = image.getBytes();
-        ImageIoHelper.DecodedImage decoded = ImageIoHelper.readAndNormalize(imgBytes, properties);
+        ImageIoHelper.DecodedImage decoded = ImageIoHelper.readAndNormalizeExtended(imgBytes, properties);
         BufferedImage srgb = ImageIoHelper.toSrgbPreservingProfile(decoded.image(), decoded.iccProfile());
 
         Mat imgMat = ImageIoHelper.bufferedImageToBgrMat(srgb);
         Mat tplMat = null;
         try {
             if (template != null && !template.isEmpty()) {
-                ImageIoHelper.DecodedImage tplDec = ImageIoHelper.readAndNormalize(template.getBytes(), properties);
+                ImageIoHelper.DecodedImage tplDec = ImageIoHelper.readAndNormalizeExtended(template.getBytes(), properties);
                 BufferedImage tplSrgb = ImageIoHelper.toSrgbPreservingProfile(tplDec.image(), tplDec.iccProfile());
                 tplMat = ImageIoHelper.bufferedImageToBgrMat(tplSrgb);
             }
@@ -94,6 +103,17 @@ public class WmRemoverJobService implements VisionCleanupScheduler.ExpirableJobR
             List<DetectedRegion> regions,
             WmRemoverOptions options
     ) throws IOException {
+        return createJob(files, maskFile, regions, null, null, options);
+    }
+
+    public WmRemoverJobResponse createJob(
+            List<MultipartFile> files,
+            MultipartFile maskFile,
+            List<DetectedRegion> regions,
+            List<MultipartFile> perImageMaskFiles,
+            List<List<DetectedRegion>> perImageRegions,
+            WmRemoverOptions options
+    ) throws IOException {
         if (files == null || files.isEmpty()) {
             throw new IllegalArgumentException("At least one image is required.");
         }
@@ -103,7 +123,20 @@ public class WmRemoverJobService implements VisionCleanupScheduler.ExpirableJobR
 
         byte[] maskBytes = (maskFile != null && !maskFile.isEmpty()) ? maskFile.getBytes() : null;
         if (maskBytes != null) {
-            ImageIoHelper.detectFormatByMagicBytes(maskBytes);
+            ImageIoHelper.detectExtendedFormatByMagicBytes(maskBytes);
+        }
+
+        List<byte[]> perImageMasks = null;
+        if (perImageMaskFiles != null) {
+            perImageMasks = new ArrayList<>(files.size());
+            for (int i = 0; i < files.size(); i++) {
+                MultipartFile mf = i < perImageMaskFiles.size() ? perImageMaskFiles.get(i) : null;
+                byte[] mBytes = (mf != null && !mf.isEmpty()) ? mf.getBytes() : null;
+                if (mBytes != null) {
+                    ImageIoHelper.detectExtendedFormatByMagicBytes(mBytes);
+                }
+                perImageMasks.add(mBytes);
+            }
         }
 
         String jobId = UUID.randomUUID().toString();
@@ -122,28 +155,33 @@ public class WmRemoverJobService implements VisionCleanupScheduler.ExpirableJobR
                 VisionCleanupScheduler.deleteDirectoryQuietly(jobDir);
                 throw new IllegalArgumentException("File '" + sanitizeFilename(mf.getOriginalFilename()) + "' exceeds max size.");
             }
-            String fmt = ImageIoHelper.detectFormatByMagicBytes(bytes);
+            String fmt = ImageIoHelper.detectExtendedFormatByMagicBytes(bytes);
             String fileId = "f-" + (i + 1);
             items.add(new ItemState(fileId, sanitizeFilename(mf.getOriginalFilename()), fmt));
             payloads.add(bytes);
         }
 
-        JobState state = new JobState(jobId, jobDir, options, maskBytes, regions, items, now, expiresAt);
+        JobState state = new JobState(jobId, jobDir, options, maskBytes, regions, perImageMasks, perImageRegions, items, now, expiresAt);
         jobs.put(jobId, state);
 
-        executor.submit(() -> executeJob(state, payloads));
+        // Start processing immediately in parallel without holding a queue
+        executor.submit(() -> executeBatchDirect(state, payloads));
         return toResponse(state);
     }
 
-    private void executeJob(JobState state, List<byte[]> payloads) {
-        boolean acquired = false;
+    private void executeBatchDirect(JobState state, List<byte[]> payloads) {
         try {
-            concurrencyGate.acquire();
-            acquired = true;
             state.status = JobStatus.PROCESSING;
 
-            if (state.options.mode() == RemovalMode.SEMI_TRANSPARENT && payloads.size() > 1) {
+            if (state.options.mode() == RemovalMode.SEMI_TRANSPARENT && payloads.size() >= 3) {
+                boolean acquired = false;
                 try {
+                    concurrencyGate.acquire();
+                    acquired = true;
+                    for (ItemState item : state.items) {
+                        item.status = JobStatus.PROCESSING;
+                        item.progress = 20;
+                    }
                     List<WmRemoverInpaintPipeline.ProcessedResult> batchRes = pipeline.processBatch(
                             payloads, state.maskBytes, state.regions, state.options
                     );
@@ -155,26 +193,59 @@ public class WmRemoverJobService implements VisionCleanupScheduler.ExpirableJobR
                     log.warn("Batch semi-transparent processing failed for job={}: {}", state.jobId, e.getMessage());
                     for (ItemState item : state.items) {
                         item.status = JobStatus.FAILED;
+                        item.progress = 100;
                         item.error = e.getMessage();
                     }
+                } finally {
+                    if (acquired) concurrencyGate.release();
                 }
             } else {
+                // Parallel per-image execution bounded by fixed concurrency limit; each item is exposed immediately upon completion
+                List<CompletableFuture<Void>> futures = new ArrayList<>(state.items.size());
                 for (int i = 0; i < state.items.size(); i++) {
-                    ItemState item = state.items.get(i);
-                    byte[] bytes = payloads.get(i);
-                    payloads.set(i, null);
+                    final int idx = i;
+                    final ItemState item = state.items.get(idx);
+                    final byte[] bytes = payloads.get(idx);
+                    payloads.set(idx, null);
                     item.status = JobStatus.PROCESSING;
-                    try {
-                        WmRemoverInpaintPipeline.ProcessedResult res = pipeline.processSingle(
-                                bytes, state.maskBytes, state.regions, state.options
-                        );
-                        saveItemResult(state, item, res);
-                    } catch (Exception e) {
-                        log.warn("Watermark removal failed for job={} file={}: {}", state.jobId, item.fileId, e.getMessage());
-                        item.status = JobStatus.FAILED;
-                        item.error = e.getMessage() != null ? e.getMessage() : "Processing failed";
-                    }
+                    item.progress = 10;
+
+                    final boolean hasPerImageOverrides = state.perImageMasks != null || state.perImageRegions != null;
+                    final byte[] itemMask = hasPerImageOverrides
+                            ? (state.perImageMasks != null && idx < state.perImageMasks.size() ? state.perImageMasks.get(idx) : null)
+                            : state.maskBytes;
+                    final List<DetectedRegion> itemRegions = hasPerImageOverrides
+                            ? (state.perImageRegions != null && idx < state.perImageRegions.size() && state.perImageRegions.get(idx) != null
+                                ? state.perImageRegions.get(idx) : List.of())
+                            : state.regions;
+
+                    futures.add(CompletableFuture.runAsync(() -> {
+                        boolean acquired = false;
+                        try {
+                            concurrencyGate.acquire();
+                            acquired = true;
+                            item.progress = 35;
+                            WmRemoverInpaintPipeline.ProcessedResult res = pipeline.processSingle(
+                                    bytes, itemMask, itemRegions, state.options
+                            );
+                            item.progress = 90;
+                            saveItemResult(state, item, res);
+                        } catch (InterruptedException ie) {
+                            Thread.currentThread().interrupt();
+                            item.status = JobStatus.FAILED;
+                            item.progress = 100;
+                            item.error = "Processing interrupted";
+                        } catch (Exception e) {
+                            log.warn("Watermark removal failed for job={} file={}: {}", state.jobId, item.fileId, e.getMessage());
+                            item.status = JobStatus.FAILED;
+                            item.progress = 100;
+                            item.error = e.getMessage() != null ? e.getMessage() : "Processing failed";
+                        } finally {
+                            if (acquired) concurrencyGate.release();
+                        }
+                    }, executor));
                 }
+                CompletableFuture.allOf(futures.toArray(new CompletableFuture[0])).join();
             }
 
             if (state.items.size() > 1) {
@@ -186,18 +257,10 @@ public class WmRemoverJobService implements VisionCleanupScheduler.ExpirableJobR
             if (completed == 0) {
                 state.error = state.items.stream().map(it -> it.error).filter(Objects::nonNull).findFirst().orElse("All items failed");
             }
-        } catch (InterruptedException ie) {
-            Thread.currentThread().interrupt();
-            state.status = JobStatus.FAILED;
-            state.error = "Job interrupted";
         } catch (Exception e) {
-            log.error("Watermark job {} crashed: {}", state.jobId, e.getMessage(), e);
+            log.error("Watermark batch {} crashed: {}", state.jobId, e.getMessage(), e);
             state.status = JobStatus.FAILED;
             state.error = e.getMessage();
-        } finally {
-            if (acquired) {
-                concurrencyGate.release();
-            }
         }
     }
 
@@ -219,10 +282,12 @@ public class WmRemoverJobService implements VisionCleanupScheduler.ExpirableJobR
         item.detectedRegions = res.regionsUsed();
         item.processingMs = res.processingMs();
         item.methodUsed = res.methodUsed();
+        item.needsReview = res.needsReview();
         item.warning = res.warning();
         item.originalPath = origPath;
         item.maskPath = maskPath;
         item.resultPath = resultPath;
+        item.progress = 100;
         item.status = JobStatus.COMPLETED;
     }
 
@@ -235,7 +300,7 @@ public class WmRemoverJobService implements VisionCleanupScheduler.ExpirableJobR
         ItemState item = state.items.stream()
                 .filter(it -> it.fileId.equals(fileId))
                 .findFirst()
-                .orElseThrow(() -> new ResourceNotFoundException("File not found in job: " + fileId));
+                .orElseThrow(() -> new ResourceNotFoundException("File not found in batch: " + fileId));
 
         Path target = switch (variant == null ? "result" : variant.toLowerCase()) {
             case "original" -> item.originalPath;
@@ -272,7 +337,7 @@ public class WmRemoverJobService implements VisionCleanupScheduler.ExpirableJobR
     public Resource getZipResource(String jobId) {
         JobState state = requireJob(jobId);
         if (state.zipPath == null || !Files.isRegularFile(state.zipPath)) {
-            throw new ResourceNotFoundException("ZIP archive not available for job: " + jobId);
+            throw new ResourceNotFoundException("ZIP archive not available for batch: " + jobId);
         }
         return new FileSystemResource(state.zipPath);
     }
@@ -322,7 +387,7 @@ public class WmRemoverJobService implements VisionCleanupScheduler.ExpirableJobR
     private JobState requireJob(String jobId) {
         JobState state = jobs.get(jobId);
         if (state == null) {
-            throw new ResourceNotFoundException("Watermark remover job not found or expired: " + jobId);
+            throw new ResourceNotFoundException("Watermark remover batch not found or expired: " + jobId);
         }
         return state;
     }
@@ -331,10 +396,16 @@ public class WmRemoverJobService implements VisionCleanupScheduler.ExpirableJobR
         int total = state.items.size();
         int done = 0;
         int failed = 0;
+        int reviewCount = 0;
+        int progressSum = 0;
         List<WmRemoverItemResponse> list = new ArrayList<>(total);
         for (ItemState it : state.items) {
-            if (it.status == JobStatus.COMPLETED) done++;
+            if (it.status == JobStatus.COMPLETED) {
+                done++;
+                if (it.needsReview) reviewCount++;
+            }
             if (it.status == JobStatus.FAILED) failed++;
+            progressSum += Math.max(0, Math.min(100, it.progress));
             String base = "/api/watermark-remover/jobs/" + state.jobId + "/files/" + it.fileId;
             boolean ready = it.status == JobStatus.COMPLETED;
             list.add(new WmRemoverItemResponse(
@@ -344,17 +415,19 @@ public class WmRemoverJobService implements VisionCleanupScheduler.ExpirableJobR
                     it.height,
                     it.outputFormat,
                     it.status,
+                    it.progress,
                     ready ? base + "?variant=result" : null,
                     ready ? base + "?variant=original" : null,
                     ready ? base + "?variant=mask" : null,
                     it.detectedRegions,
                     it.processingMs,
                     it.methodUsed,
+                    it.needsReview,
                     it.warning,
                     it.error
             ));
         }
-        int progress = total == 0 ? 0 : Math.round(((done + failed) * 100.0f) / total);
+        int progress = total == 0 ? 0 : Math.round((float) progressSum / total);
         if (state.status == JobStatus.COMPLETED || state.status == JobStatus.FAILED) {
             progress = 100;
         }
@@ -369,6 +442,7 @@ public class WmRemoverJobService implements VisionCleanupScheduler.ExpirableJobR
                 total,
                 done,
                 failed,
+                reviewCount,
                 state.options.mode().name().toLowerCase(),
                 state.options.useOcr(),
                 state.options.outputFormat(),
@@ -397,20 +471,26 @@ public class WmRemoverJobService implements VisionCleanupScheduler.ExpirableJobR
         final WmRemoverOptions options;
         final byte[] maskBytes;
         final List<DetectedRegion> regions;
+        final List<byte[]> perImageMasks;
+        final List<List<DetectedRegion>> perImageRegions;
         final List<ItemState> items;
         final Instant createdAt;
         final Instant expiresAt;
-        volatile JobStatus status = JobStatus.QUEUED;
+        volatile JobStatus status = JobStatus.PROCESSING;
         volatile Path zipPath;
         volatile String error;
 
         JobState(String jobId, Path jobDir, WmRemoverOptions options, byte[] maskBytes,
-                 List<DetectedRegion> regions, List<ItemState> items, Instant createdAt, Instant expiresAt) {
+                 List<DetectedRegion> regions, List<byte[]> perImageMasks,
+                 List<List<DetectedRegion>> perImageRegions,
+                 List<ItemState> items, Instant createdAt, Instant expiresAt) {
             this.jobId = jobId;
             this.jobDir = jobDir;
             this.options = options;
             this.maskBytes = maskBytes;
             this.regions = regions;
+            this.perImageMasks = perImageMasks;
+            this.perImageRegions = perImageRegions;
             this.items = items;
             this.createdAt = createdAt;
             this.expiresAt = expiresAt;
@@ -421,12 +501,14 @@ public class WmRemoverJobService implements VisionCleanupScheduler.ExpirableJobR
         final String fileId;
         final String originalFilename;
         volatile String outputFormat;
-        volatile JobStatus status = JobStatus.QUEUED;
+        volatile JobStatus status = JobStatus.PROCESSING;
+        volatile int progress = 0;
         volatile int width;
         volatile int height;
         volatile List<DetectedRegion> detectedRegions = List.of();
         volatile long processingMs;
         volatile String methodUsed;
+        volatile boolean needsReview;
         volatile String warning;
         volatile String error;
         volatile Path originalPath;

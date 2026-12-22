@@ -16,7 +16,7 @@ import {
   NgZone
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ToolI18nService, TsIconComponent, TsNextStepSuggestionsComponent, FileTransferService, CloudDropboxService, CloudGoogleDriveService, CloudClipboardService, FeedbackContextService, TsErrorReportLinkComponent, type SuggestionResultContext } from '@acklet/tool-shell';
+import { ToolI18nService, ToastService, TsIconComponent, TsNextStepSuggestionsComponent, FileTransferService, CloudDropboxService, CloudGoogleDriveService, CloudClipboardService, FeedbackContextService, type SuggestionResultContext } from '@acklet/tool-shell';
 import { ToolMappedIconComponent } from '@acklet/icons';
 import { resolveActiveOperationFromLocation } from '@acklet/shared';
 import { CompressorStateService } from './services/compressor-state.service';
@@ -66,7 +66,6 @@ export type CompressorScreen = 'home' | 'working' | 'output';
     FeedbackModalComponent,
     ProfileModalComponent,
     DownloadReportModalComponent,
-    TsErrorReportLinkComponent,
     TsNextStepSuggestionsComponent, TranslocoPipe
   ],
   host: {
@@ -84,6 +83,7 @@ export type CompressorScreen = 'home' | 'working' | 'output';
 })
 export class ImageCompressorComponent implements OnInit, AfterViewInit, OnDestroy {
   readonly state = inject(CompressorStateService);
+  private readonly toastService = inject(ToastService, { optional: true });
   readonly dropdownManager = inject(DropdownManagerService);
   private readonly fileTransfer = inject(FileTransferService);
   private readonly telemetry = inject(CompressorTelemetryService);
@@ -140,6 +140,7 @@ export class ImageCompressorComponent implements OnInit, AfterViewInit, OnDestro
   });
 
   constructor() {
+    this.state.registerToastService(this.toastService);
     registerCompressorI18n(this.i18n);
     effect(() => {
       const pending = this.fileTransfer.consumePendingFiles();

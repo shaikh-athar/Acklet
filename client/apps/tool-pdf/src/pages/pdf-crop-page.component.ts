@@ -26,8 +26,9 @@ import {
   PresetChipItem,
   ToolHeroComponent,
   ToolShellComponent,
+  ToastService,
+  bindToastSignal,
   TsDropboxButtonComponent,
-  TsErrorBannerComponent,
   TsIconComponent,
   TsNextStepSuggestionsComponent,
   TsProgressBarComponent,
@@ -116,7 +117,6 @@ const CROP_HERO_SOURCES: HeroSourceOption[] = DEFAULT_HERO_SOURCES;
     DropZoneDirective,
     TsIconComponent,
     TsDropboxButtonComponent,
-    TsErrorBannerComponent,
     TsProgressBarComponent,
     TsTooltipDirective,
     PdfSystemPreviewOverlayComponent,
@@ -166,7 +166,6 @@ const CROP_HERO_SOURCES: HeroSourceOption[] = DEFAULT_HERO_SOURCES;
           [chipCycleIntervalMs]="4000"
           [activeChipId]="selectedPresetId()"
           [openPickerOnChipSelect]="true"
-          [externalError]="fileValidationError()"
           (presetSelected)="onPresetSelected($event)"
           (filesSelected)="onFilesSelected($event)"
           (filesRejected)="onDropRejected($event)"
@@ -426,13 +425,6 @@ const CROP_HERO_SOURCES: HeroSourceOption[] = DEFAULT_HERO_SOURCES;
               </button>
             </div>
           </header>
-
-          @if (operationError(); as err) {
-            <ts-error-banner [message]="err" (dismiss)="operationError.set(null)" />
-          }
-          @if (fileValidationError(); as fErr) {
-            <ts-error-banner [message]="fErr" (dismiss)="fileValidationError.set(null)" />
-          }
 
           <!-- File Card -->
           <div class="file-queue-row">
@@ -1528,6 +1520,7 @@ export class PdfCropPageComponent implements OnInit, OnDestroy {
   readonly limits = PDF_TOOL_LIMITS;
 
   private readonly fileTransfer = inject(FileTransferService, { optional: true });
+  private readonly toast = inject(ToastService, { optional: true });
   readonly cloudDropbox = inject(CloudDropboxService, { optional: true });
   readonly cloudGoogleDrive = inject(CloudGoogleDriveService, { optional: true });
   private readonly sanitizer = inject(DomSanitizer, { optional: true });
@@ -1576,6 +1569,11 @@ export class PdfCropPageComponent implements OnInit, OnDestroy {
   private thumbAbortController: AbortController | null = null;
   private largePreviewAbortController: AbortController | null = null;
   private dragCleanup: (() => void) | null = null;
+
+  constructor() {
+    bindToastSignal(this.fileValidationError, (msg) => this.toast?.error(msg));
+    bindToastSignal(this.operationError, (msg) => this.toast?.error(msg));
+  }
 
   ngOnInit(): void {
     if (this.activeOperation?.toolSlug === 'pdf-crop') {

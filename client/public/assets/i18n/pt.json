@@ -536,7 +536,9 @@
       "seeAll": "Veja tudo ."
     },
     "tsToast": {
-      "closeNotificationAria": "Notificação de fechamento"
+      "closeNotificationAria": "Notificação de fechamento",
+      "clearAll": "Clear all",
+      "showLess": "Show less"
     },
     "tsToolRow": {
       "openToolAria": "Ferramenta aberta",
@@ -4190,7 +4192,8 @@
       "copied": "Copiado",
       "refresh": "Refrescamento",
       "yes": "Sim, sim.",
-      "no": "Não, não."
+      "no": "Não, não.",
+      "dismiss": "Dismiss"
     },
     "status": {
       "done": "Feito",
@@ -7791,16 +7794,29 @@
       "batchModeZipDownloadReadyAfter": "Modo de lote · Descarga ZIP pronta após a limpeza",
       "maskEditor": "Editor de máscara",
       "removalMode": "Modo de remoção",
-      "cropInpaint": "Tinturas de cultivo",
-      "lamaOnnxOnCropOnly": "LaMa ONNX apenas em culturas",
-      "semiTransparent": "Semitransacrescente",
-      "invertSharedBatchMark": "Inverter a marca de lote compartilhada",
-      "ocrTextDetection": "Detecção de texto OCR",
-      "autoLocateTextWatermarks": "Localização automática de marcas de água de texto",
-      "autoDetectSensitivity": "Sensibilidade de auto-detecção",
       "downloadFormat": "Formatos de download",
       "queue": "Coisas de ordem ({{v0}})",
-      "detectedRegionS": "Detetado: região {{v0}}"
+      "detectWatermark": "Detetar marca de água",
+      "detecting": "A detetar...",
+      "noWatermarkDetectedTitle": "Nenhuma marca de água detetada",
+      "noWatermarkFoundMessage": "Nenhuma marca d'água encontrada. Desenhe uma máscara para removê-la manualmente.",
+      "smartFill": "Preenchimento inteligente",
+      "bestForMostWatermarks": "Ideal para a maioria das marcas d'água",
+      "batchClean": "Limpeza em lote",
+      "forManyImagesSameMark": "Para várias imagens com a mesma marca",
+      "findTextWatermarks": "Encontrar marcas d'água de texto",
+      "clickToRemoveRegion": "Clique para remover esta região detectada",
+      "batchImagesCount": "{{count}} images",
+      "batchSharedMarkHint": "Confirm the mark once on image 1 to clean all images.",
+      "batchFilesAria": "Batch images",
+      "startingRemoval": "Starting watermark removal...",
+      "batchPerImageHint": "Select any image below to edit its mask separately.",
+      "maskApplied": "Mask applied",
+      "zoomControlsAria": "Zoom controls",
+      "zoomIn": "Zoom in",
+      "zoomOut": "Zoom out",
+      "resetZoomFit": "Reset zoom to fit",
+      "zoomFit": "Fit"
     },
     "wmRemoverLanding": {
       "statusNoticeAria": "Aviso de estado",
@@ -7815,24 +7831,17 @@
       "originalWatermarkedImageZoomed": "Imagem original com marca de água zoomada",
       "cleanedImageZoomed": "Imagem limpa, zoomada",
       "batchResultsAria": "Resultados dos lotes",
-      "watermarkCleaningDetailsAria": "Detalhes de limpeza de marcas de água",
-      "inspectDetailTitle": "Inspeção pormenorizada",
-      "adjust": "Ajustar",
       "watermarkRemoverOutput": "Remover de marcas de água: saída",
       "watermarkCleaned": "Marca de água limpa",
       "startOver": "Comece de novo",
       "allZip": "Todos (ZIP)",
       "zoomedSideBySide": "Zoomado lado a lado",
-      "cleaningSummary": "Resumo da limpeza",
-      "processedCleanlyAndSavedInYour": "Processo limpo e guardado no seu navegador.",
-      "file": "Arquivo",
-      "pipeline": "Pipeline",
-      "batchCount": "Contagem de lote",
-      "needAnotherPass": "Precisas de mais um passe?",
-      "adjustYourBrushOrRectangleMask": "Ajuste a sua máscara de pincel ou retângulo e refaça sem recarregar.",
-      "adjustMaskAmpReRun": "Ajustar a máscara e re-exercer",
-      "maskedRegions": "Regiões mascaradas ( {{v0}})",
-      "couldNotPrepareImageForCloud": "Não consegui preparar imagem para exportação de nuvem."
+      "couldNotPrepareImageForCloud": "Não consegui preparar imagem para exportação de nuvem.",
+      "cleanAgain": "Remove Another",
+      "cleanAgainTooltip": "Use this cleaned image to remove leftover or additional watermarks",
+      "singleQualityNotice": "Image may be unclear in the cleaned area. This tool can make mistakes. Please check the result before downloading.",
+      "batchQualityNotice": "{{failed}} of {{total}} images may need a check.",
+      "cleaningImage": "Cleaning image..."
     },
     "wmRemover": {
       "watermarkRemoverAcklet": "Remover de marcas de água Acessório",
@@ -7842,9 +7851,9 @@
       "ocrRefineWithBrush": "OCR, refina com pincel.",
       "invertSemiTransparentMarksAcrossBatches": "Inverter marcas semitransparentes entre lotes.",
       "semiTransparentMarks": "Marcas semitransparentes",
-      "supportsJpgPngAndWebpUp": "Suporta JPG, PNG e WebP até 8000 px (25 MB).",
+      "supportsJpgPngAndWebpUp": "Supports JPG, PNG, WebP, HEIC, AVIF, GIF, BMP, TIFF, and SVG up to 8000 px (25 MB).",
       "selectImages": "Selecionar imagens",
-      "selectJpgPngOrWebpImages": "Selecione imagens JPG, PNG ou WebP para remover marcas de água",
+      "selectJpgPngOrWebpImages": "Select images (JPG, PNG, WebP, HEIC, AVIF, GIF, BMP, TIFF, or SVG) to remove watermarks",
       "popularPresets": "PRESETOS populares",
       "popularWatermarkRemovalPresets": "Preconceitos populares para remoção de marcas de água",
       "textLogoAutoDetect": "Texto e logotipo Autodetectação",
@@ -7901,6 +7910,14 @@
       "failedCount": "• {{count}} falhou",
       "watermark": "Marca de água",
       "region": "Região"
+    },
+    "library": {
+      "savedMarksBtn": "Saved Marks",
+      "savedMarkFound": "Saved mark found: {{name}}",
+      "apply": "Apply",
+      "title": "Saved Watermarks",
+      "empty": "No saved marks yet. Confirm a watermark to save it for one-click reuse.",
+      "deleteAria": "Delete saved mark"
     }
   },
   "audio-converter": {

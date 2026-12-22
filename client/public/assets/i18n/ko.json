@@ -536,7 +536,9 @@
       "seeAll": "모든 것을 볼 수 있습니다"
     },
     "tsToast": {
-      "closeNotificationAria": "폐쇄적인 통지"
+      "closeNotificationAria": "폐쇄적인 통지",
+      "clearAll": "Clear all",
+      "showLess": "Show less"
     },
     "tsToolRow": {
       "openToolAria": "개방 도구",
@@ -4190,7 +4192,8 @@
       "copied": "복사",
       "refresh": "신선함",
       "yes": "그래",
-      "no": "아니"
+      "no": "아니",
+      "dismiss": "Dismiss"
     },
     "status": {
       "done": "완료",
@@ -7791,16 +7794,29 @@
       "batchModeZipDownloadReadyAfter": "배트 모드 · 청소 후 ZIP 다운로드 준비",
       "maskEditor": "마스크 편집자",
       "removalMode": "제거 방식",
-      "cropInpaint": "작물 염료",
-      "lamaOnnxOnCropOnly": "농작물에만 사용되는 라마 ONNX",
-      "semiTransparent": "반 투명",
-      "invertSharedBatchMark": "공유 배트 마크를 역전",
-      "ocrTextDetection": "OCR 텍스트 탐지",
-      "autoLocateTextWatermarks": "텍스트 워터마크를 자동으로 위치",
-      "autoDetectSensitivity": "자동 감지 감수성",
       "downloadFormat": "다운로드 형식",
       "queue": "순차 ({{v0}})",
-      "detectedRegionS": "발견: {{v0}} 지역 (s)"
+      "detectWatermark": "워터마크 감지",
+      "detecting": "감지 중...",
+      "noWatermarkDetectedTitle": "워터마크가 감지되지 않음",
+      "noWatermarkFoundMessage": "워터마크를 찾지 못했습니다. 수동으로 제거하려면 마스크를 그리세요.",
+      "smartFill": "스마트 채우기",
+      "bestForMostWatermarks": "대부분의 워터마크에 적합",
+      "batchClean": "일괄 정리",
+      "forManyImagesSameMark": "동일한 마크가 있는 여러 이미지용",
+      "findTextWatermarks": "텍스트 워터마크 찾기",
+      "clickToRemoveRegion": "감지된 영역을 제거하려면 클릭하세요",
+      "batchImagesCount": "{{count}} images",
+      "batchSharedMarkHint": "Confirm the mark once on image 1 to clean all images.",
+      "batchFilesAria": "Batch images",
+      "startingRemoval": "Starting watermark removal...",
+      "batchPerImageHint": "Select any image below to edit its mask separately.",
+      "maskApplied": "Mask applied",
+      "zoomControlsAria": "Zoom controls",
+      "zoomIn": "Zoom in",
+      "zoomOut": "Zoom out",
+      "resetZoomFit": "Reset zoom to fit",
+      "zoomFit": "Fit"
     },
     "wmRemoverLanding": {
       "statusNoticeAria": "상태 통지",
@@ -7815,24 +7831,17 @@
       "originalWatermarkedImageZoomed": "원래 물 표시 이미지가 확대되었습니다",
       "cleanedImageZoomed": "클린 이미지 확대",
       "batchResultsAria": "배트 결과",
-      "watermarkCleaningDetailsAria": "물표 청소 세부 사항",
-      "inspectDetailTitle": "세부사항 을 확인",
-      "adjust": "조정",
       "watermarkRemoverOutput": "워터마크 제거기: 출력",
       "watermarkCleaned": "물표 가 깨끗 해졌어요",
       "startOver": "다시 시작",
       "allZip": "모두 (ZIP)",
       "zoomedSideBySide": "한쪽 한쪽 더 확대",
-      "cleaningSummary": "청소 요약",
-      "processedCleanlyAndSavedInYour": "깨끗하게 처리하고 브라우저에 저장합니다.",
-      "file": "파일",
-      "pipeline": "파이프라인",
-      "batchCount": "배트 수",
-      "needAnotherPass": "또 한 번 필요해?",
-      "adjustYourBrushOrRectangleMask": "브러쉬나 직사각형 마스크를 조정하고 다시 업로드하지 않고 다시 실행하십시오.",
-      "adjustMaskAmpReRun": "마스크를 조정하고 다시 실행",
-      "maskedRegions": "마스크된 지역 ( {{v0}})",
-      "couldNotPrepareImageForCloud": "클라우드 수출을 위한 이미지를 준비할 수 없었습니다."
+      "couldNotPrepareImageForCloud": "클라우드 수출을 위한 이미지를 준비할 수 없었습니다.",
+      "cleanAgain": "Remove Another",
+      "cleanAgainTooltip": "Use this cleaned image to remove leftover or additional watermarks",
+      "singleQualityNotice": "Image may be unclear in the cleaned area. This tool can make mistakes. Please check the result before downloading.",
+      "batchQualityNotice": "{{failed}} of {{total}} images may need a check.",
+      "cleaningImage": "Cleaning image..."
     },
     "wmRemover": {
       "watermarkRemoverAcklet": "워터마크 제거기 아클레트",
@@ -7842,9 +7851,9 @@
       "ocrRefineWithBrush": "OCR, 브러쉬로 정제해",
       "invertSemiTransparentMarksAcrossBatches": "반 투명한 표를 대량으로 반전합니다.",
       "semiTransparentMarks": "반투명한 표지판",
-      "supportsJpgPngAndWebpUp": "JPG, PNG, WebP까지 8000 px (25 MB) 를 지원합니다.",
+      "supportsJpgPngAndWebpUp": "Supports JPG, PNG, WebP, HEIC, AVIF, GIF, BMP, TIFF, and SVG up to 8000 px (25 MB).",
       "selectImages": "이미지 를 선택",
-      "selectJpgPngOrWebpImages": "워터마크를 제거하기 위해 JPG, PNG, 또는 WebP 이미지를 선택하십시오",
+      "selectJpgPngOrWebpImages": "Select images (JPG, PNG, WebP, HEIC, AVIF, GIF, BMP, TIFF, or SVG) to remove watermarks",
       "popularPresets": "대중적 인 예제",
       "popularWatermarkRemovalPresets": "인기 있는 워터마크 제거 전 설정",
       "textLogoAutoDetect": "텍스트 & 로고 자동 탐지",
@@ -7901,6 +7910,14 @@
       "failedCount": "• {{count}} 실패",
       "watermark": "물표",
       "region": "지역"
+    },
+    "library": {
+      "savedMarksBtn": "Saved Marks",
+      "savedMarkFound": "Saved mark found: {{name}}",
+      "apply": "Apply",
+      "title": "Saved Watermarks",
+      "empty": "No saved marks yet. Confirm a watermark to save it for one-click reuse.",
+      "deleteAria": "Delete saved mark"
     }
   },
   "audio-converter": {

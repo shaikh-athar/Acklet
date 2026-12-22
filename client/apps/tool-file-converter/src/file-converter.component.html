@@ -1,26 +1,4 @@
 <div class="converter-page-wrapper" [class.is-active-workspace]="engine.hasJobs()">
-  
-  <!-- Lightweight Bottom-Center Toast Notification (Compact Pill Style) -->
-  @if (toast(); as t) {
-    <div
-      class="acklet-toast"
-      [class.toast-success]="t.type === 'success'"
-      [class.toast-error]="t.type === 'error'"
-      [class.toast-warning]="t.type === 'warning'"
-      [class.toast-info]="t.type === 'info'"
-      [class.is-leaving]="t.isLeaving"
-      role="status"
-      aria-live="polite"
-    >
-      <ts-icon
-        [name]="t.type === 'success' ? 'check-circle' : (t.type === 'error' ? 'alert-circle' : (t.type === 'warning' ? 'alert-triangle' : 'info'))"
-        [size]="15"
-        class="toast-icon"
-      />
-      <span class="toast-message">{{ t.message }}</span>
-    </div>
-  }
-
   <!-- Global Drag-and-Drop Active Overlay ("Drop to convert" / "Drop to add images") -->
   @if (isPageDragOver()) {
     <div class="global-drag-overlay" aria-hidden="true">

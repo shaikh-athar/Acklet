@@ -17,7 +17,8 @@ import { Router } from '@angular/router';
 import {
   FileTransferService,
   HlmButton,
-  TsErrorBannerComponent,
+  ToastService,
+  ToolI18nService,
   TsIconComponent,
   TsProgressBarComponent,
   TsTooltipDirective,
@@ -53,7 +54,6 @@ import { TranslocoPipe } from '@jsverse/transloco';
     HlmButton,
     TsIconComponent,
     TsProgressBarComponent,
-    TsErrorBannerComponent,
     TsTooltipDirective,
     AckletAudioPlayerComponent,
     AudioFormatSelectorComponent, TranslocoPipe,
@@ -160,15 +160,6 @@ import { TranslocoPipe } from '@jsverse/transloco';
               </button>
             </div>
           </div>
-
-          @if (state.errorMessage(); as err) {
-            <ts-error-banner
-              variant="error"
-              [title]="'audio-converter.audioConverterInput.audioErrorTitle' | transloco"
-              [message]="err"
-              (dismiss)="state.errorMessage.set(null)"
-            />
-          }
 
           @if (state.queue().length === 1) {
             @let audio = state.queue()[0];
@@ -1509,7 +1500,21 @@ export class AudioConverterInputComponent implements OnInit {
     );
   });
 
+  private readonly toast = inject(ToastService, { optional: true });
+  private readonly i18n = inject(ToolI18nService, { optional: true });
+
   constructor() {
+    effect(() => {
+      const err = this.state.errorMessage();
+      if (err) {
+        untracked(() => {
+          const title = this.i18n?.t('audio-converter.audioConverterInput.audioErrorTitle') || 'Audio Error';
+          this.toast?.error(err, title);
+          this.state.errorMessage.set(null);
+        });
+      }
+    });
+
     effect(() => {
       const pending = this.fileTransfer.consumePendingFiles();
       if (pending.length > 0) {

@@ -68,7 +68,8 @@ import {
   TsCloudSourceItemComponent,
   FeedbackContextService,
   TsErrorReportLinkComponent,
-  ToolI18nService
+  ToolI18nService,
+  ToastService
 } from '@acklet/tool-shell';
 
 import { TranslocoPipe } from '@jsverse/transloco';
@@ -91,13 +92,6 @@ export interface UploadingFileState {
   file?: File;
   fileHash?: string;
   isPaused?: boolean;
-}
-
-export interface ToastMessage {
-  id: string;
-  text: string;
-  actionText?: string;
-  onAction?: () => void;
 }
 
 @Component({
@@ -127,6 +121,7 @@ export class ClipboardComponent implements OnInit, OnDestroy {
   readonly cloudOneDrive = inject(CloudOneDriveService, { optional: true });
   private readonly feedbackCtx = inject(FeedbackContextService, { optional: true });
   readonly i18n = inject(ToolI18nService, { optional: true });
+  private readonly toastService = inject(ToastService, { optional: true });
 
   private readonly localizedCopy = computed(() => buildLocalizedClipboardCopy(this.i18n));
   get copy() {
@@ -142,7 +137,6 @@ export class ClipboardComponent implements OnInit, OnDestroy {
 
   private syncSub?: Subscription;
   private pollInterval?: any;
-  private toastTimeout?: any;
 
   // Active Main Tab: Text & Links vs Files
   readonly activeOperation: OperationConfig | null = (() => {
@@ -250,7 +244,6 @@ export class ClipboardComponent implements OnInit, OnDestroy {
   readonly copiedCode = signal<boolean>(false);
   readonly copiedLink = signal<boolean>(false);
   readonly copiedText = signal<boolean>(false);
-  readonly activeToast = signal<ToastMessage | null>(null);
 
   // -------------------------------------------------------------
   // TAB 1: TEXT & LINKS (Shared Single Textarea, Klipit Style)
@@ -699,7 +692,6 @@ export class ClipboardComponent implements OnInit, OnDestroy {
     this.syncSub?.unsubscribe();
     this.syncService.disconnect();
     if (this.pollInterval) clearInterval(this.pollInterval);
-    if (this.toastTimeout) clearTimeout(this.toastTimeout);
     if (this.cardClickTimer) clearTimeout(this.cardClickTimer);
   }
 
@@ -3559,22 +3551,11 @@ export class ClipboardComponent implements OnInit, OnDestroy {
   // TOAST & FEEDBACK UTILITIES
   // -------------------------------------------------------------
   showToast(text: string, actionText?: string, onAction?: () => void): void {
-    if (this.toastTimeout) clearTimeout(this.toastTimeout);
-    this.activeToast.set({
-      id: Math.random().toString(),
+    this.toastService?.info(
       text,
-      actionText,
-      onAction
-    });
-
-    this.toastTimeout = setTimeout(() => {
-      this.activeToast.set(null);
-    }, CLIPBOARD_CONFIG.toastDurationMs);
-  }
-
-  dismissToast(): void {
-    if (this.toastTimeout) clearTimeout(this.toastTimeout);
-    this.activeToast.set(null);
+      undefined,
+      actionText && onAction ? { action: { label: actionText, onAction } } : undefined
+    );
   }
 
   // -------------------------------------------------------------

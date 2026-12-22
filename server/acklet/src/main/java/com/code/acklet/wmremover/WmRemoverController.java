@@ -16,6 +16,7 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.multipart.MultipartHttpServletRequest;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -32,6 +33,17 @@ public class WmRemoverController {
 
     private final WmRemoverJobService jobService;
     private final ObjectMapper objectMapper;
+
+    @Operation(summary = "Render PNG preview for extended formats (HEIC, AVIF, TIFF, etc.)")
+    @PostMapping(value = "/preview", consumes = MediaType.MULTIPART_FORM_DATA_VALUE, produces = MediaType.IMAGE_PNG_VALUE)
+    public ResponseEntity<byte[]> preview(
+            @RequestParam("image") MultipartFile image
+    ) throws IOException {
+        return ResponseEntity.ok()
+                .cacheControl(CacheControl.noStore().mustRevalidate())
+                .contentType(MediaType.IMAGE_PNG)
+                .body(jobService.renderPreviewPng(image));
+    }
 
     @Operation(summary = "Auto-detect watermark boxes (OCR + logo/overlay edge/template)")
     @PostMapping(value = "/detect", consumes = MediaType.MULTIPART_FORM_DATA_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
@@ -54,7 +66,9 @@ public class WmRemoverController {
             @RequestParam(value = "mode", required = false, defaultValue = "inpaint") String mode,
             @RequestParam(value = "sensitivity", required = false, defaultValue = "medium") String sensitivity,
             @RequestParam(value = "useOcr", required = false, defaultValue = "true") boolean useOcr,
-            @RequestParam(value = "outputFormat", required = false, defaultValue = "original") String outputFormat
+            @RequestParam(value = "outputFormat", required = false, defaultValue = "original") String outputFormat,
+            @RequestParam(value = "itemRegions", required = false) String itemRegionsJson,
+            MultipartHttpServletRequest multipartRequest
     ) throws IOException {
         List<MultipartFile> files = new ArrayList<>();
         if (images != null) files.addAll(images);
@@ -69,13 +83,41 @@ public class WmRemoverController {
             }
         }
 
+        // Optional per-image masks (mask_0, mask_1, ...) and per-image regions array
+        List<MultipartFile> perImageMasks = null;
+        if (multipartRequest != null && !files.isEmpty()) {
+            boolean anyPerImageMask = false;
+            List<MultipartFile> foundMasks = new ArrayList<>(files.size());
+            for (int i = 0; i < files.size(); i++) {
+                MultipartFile mf = multipartRequest.getFile("mask_" + i);
+                if (mf != null && !mf.isEmpty()) {
+                    anyPerImageMask = true;
+                    foundMasks.add(mf);
+                } else {
+                    foundMasks.add(null);
+                }
+            }
+            if (anyPerImageMask) {
+                perImageMasks = foundMasks;
+            }
+        }
+
+        List<List<DetectedRegion>> perImageRegions = null;
+        if (itemRegionsJson != null && !itemRegionsJson.isBlank()) {
+            try {
+                perImageRegions = objectMapper.readValue(itemRegionsJson, new TypeReference<>() {});
+            } catch (Exception e) {
+                throw new IllegalArgumentException("Invalid itemRegions JSON payload: " + e.getMessage());
+            }
+        }
+
         WmRemoverOptions options = new WmRemoverOptions(
                 RemovalMode.from(mode),
                 Sensitivity.from(sensitivity),
                 useOcr,
                 outputFormat
         );
-        WmRemoverJobResponse job = jobService.createJob(files, mask, regions, options);
+        WmRemoverJobResponse job = jobService.createJob(files, mask, regions, perImageMasks, perImageRegions, options);
         return ResponseEntity.status(HttpStatus.ACCEPTED).body(job);
     }
 
@@ -101,6 +143,12 @@ public class WmRemoverController {
         MediaType mediaType = switch (fmt) {
             case "jpg", "jpeg" -> MediaType.IMAGE_JPEG;
             case "webp" -> MediaType.parseMediaType("image/webp");
+            case "gif" -> MediaType.IMAGE_GIF;
+            case "bmp" -> MediaType.parseMediaType("image/bmp");
+            case "tif", "tiff" -> MediaType.parseMediaType("image/tiff");
+            case "avif" -> MediaType.parseMediaType("image/avif");
+            case "heic" -> MediaType.parseMediaType("image/heic");
+            case "svg" -> MediaType.parseMediaType("image/svg+xml");
             default -> MediaType.IMAGE_PNG;
         };
         ContentDisposition disposition = (inline ? ContentDisposition.inline() : ContentDisposition.attachment())

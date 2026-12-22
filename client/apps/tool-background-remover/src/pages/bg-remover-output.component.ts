@@ -1,5 +1,5 @@
 // apps/tool-background-remover/src/pages/bg-remover-output.component.ts
-import { Component, ChangeDetectionStrategy, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, ChangeDetectionStrategy, OnInit, computed, effect, inject, signal, untracked } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import {
@@ -7,8 +7,9 @@ import {
   CloudGoogleDriveService,
   FeedbackContextService,
   HlmButton,
+  ToastService,
+  ToolI18nService,
   TsDropboxButtonComponent,
-  TsErrorBannerComponent,
   TsIconComponent,
 } from '@acklet/tool-shell';
 import {
@@ -24,20 +25,11 @@ import { tKey } from '@acklet/shared';
 @Component({
   selector: 'app-bg-remover-output',
   standalone: true,
-  imports: [CommonModule, HlmButton, TsIconComponent, TsErrorBannerComponent, TsDropboxButtonComponent, TranslocoPipe],
+  imports: [CommonModule, HlmButton, TsIconComponent, TsDropboxButtonComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (state.localSession(); as sess) {
       <div class="bg-output-layout">
-        @if (state.errorMessage(); as err) {
-          <ts-error-banner
-            variant="error"
-            [title]="'background-remover.bgRemoverOutput.couldNotUpdateBackdropTitle' | transloco"
-            [message]="err"
-            (dismiss)="state.errorMessage.set(null)"
-          />
-        }
-
         <div class="bg-output-grid">
           <!-- Left: Comparison Stage -->
           <section class="bg-panel bg-compare-panel" [attr.aria-label]="'background-remover.bgRemoverOutput.beforeAndAfterComparisonAria' | transloco">
@@ -662,6 +654,8 @@ import { tKey } from '@acklet/shared';
 export class BgRemoverOutputComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly feedbackCtx = inject(FeedbackContextService, { optional: true });
+  private readonly toast = inject(ToastService, { optional: true });
+  private readonly i18n = inject(ToolI18nService, { optional: true });
   readonly cloudGoogleDrive = inject(CloudGoogleDriveService, { optional: true });
   readonly cloudDropbox = inject(CloudDropboxService, { optional: true });
   readonly state = inject(BgRemoverStateService);
@@ -672,6 +666,19 @@ export class BgRemoverOutputComponent implements OnInit {
 
   readonly sliderPct = signal<number>(50);
   private isDraggingSlider = false;
+
+  constructor() {
+    effect(() => {
+      const err = this.state.errorMessage();
+      if (err) {
+        untracked(() => {
+          const title = this.i18n?.t('background-remover.bgRemoverOutput.couldNotUpdateBackdropTitle') || 'Could not update backdrop';
+          this.toast?.error(err, title);
+          this.state.errorMessage.set(null);
+        });
+      }
+    });
+  }
 
   async ngOnInit(): Promise<void> {
     if (!this.state.localSession()) {

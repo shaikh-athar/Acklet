@@ -35,7 +35,6 @@ public final class WmRemoverJobDto {
     }
 
     public enum JobStatus {
-        QUEUED,
         PROCESSING,
         COMPLETED,
         FAILED
@@ -70,12 +69,14 @@ public final class WmRemoverJobDto {
             int height,
             String outputFormat,
             JobStatus status,
+            int progress,
             String resultUrl,
             String originalUrl,
             String maskUrl,
             List<DetectedRegion> detectedRegions,
             long processingMs,
             String methodUsed,
+            boolean needsReview,
             String warning,
             String error
     ) {}
@@ -87,6 +88,7 @@ public final class WmRemoverJobDto {
             int totalFiles,
             int completedFiles,
             int failedFiles,
+            int qualityReviewCount,
             String mode,
             boolean useOcr,
             String outputFormat,

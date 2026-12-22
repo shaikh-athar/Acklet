@@ -10,7 +10,6 @@ import { QualityEvaluatorService } from './services/quality-evaluator.service';
 import { ExportService } from './services/export.service';
 import { SAMPLE_WATERMARK_IMAGES } from './models/sample-images.data';
 
-import { BatchProcessorService } from './services/batch-processor.service';
 import { ZipExportService } from './services/zip-export.service';
 import { MetadataPreservationService } from './services/metadata-preservation.service';
 import { SubjectProtectionService } from './services/subject-protection.service';
@@ -26,7 +25,6 @@ describe('WatermarkRemoverComponent', () => {
     MetadataPreservationService,
     SubjectProtectionService,
     ExportService,
-    BatchProcessorService,
     ZipExportService
   ]);
 
@@ -36,7 +34,6 @@ describe('WatermarkRemoverComponent', () => {
     runInInjectionContext(envInjector, () => {
       comp = new WatermarkRemoverComponent();
     });
-    comp.batchProcessor.clearQueue();
   });
 
   it('initializes in upload stage with default brush tool at 25px', () => {
@@ -160,60 +157,5 @@ describe('WatermarkRemoverComponent', () => {
     comp.onRetryWithUltra();
     expect(comp.inpaintingMode()).toBe('ultra');
     expect(comp.stage()).toBe('edit');
-  });
-
-  it('transitions to batch mode when multiple files are dropped', async () => {
-    const file1 = new File(['content1'], 'img1.png', { type: 'image/png' });
-    const file2 = new File(['content2'], 'img2.jpg', { type: 'image/jpeg' });
-
-    await comp.onFilesDropped([file1, file2]);
-
-    expect(comp.stage()).toBe('batch');
-    expect(comp.batchProcessor.totalCount()).toBe(2);
-  });
-
-  it('allows editing a batch item in the canvas workspace and returning to batch', () => {
-    comp.batchProcessor.addItem({
-      id: 'batch-test-1',
-      name: 'batch-img.png',
-      sizeBytes: 1000,
-      mimeType: 'image/png',
-      width: 800,
-      height: 600,
-      thumbnailUrl: 'data:image/png;base64,thumb',
-      originalDataUrl: 'data:image/png;base64,orig',
-      status: 'pending',
-      progress: 0,
-      regions: [],
-      selectedForExport: true
-    });
-
-    const item = comp.batchProcessor.items()[0];
-    comp.onEditBatchItem(item);
-
-    expect(comp.editingBatchItemId()).toBe('batch-test-1');
-    expect(comp.stage()).toBe('edit');
-
-    comp.onSaveBatchItemEdit();
-    expect(comp.editingBatchItemId()).toBeNull();
-    expect(comp.stage()).toBe('batch');
-  });
-
-  it('switches to batch mode manually from single-image workspace', () => {
-    comp.currentImage.set({
-      name: 'manual.png',
-      width: 800,
-      height: 600,
-      sizeBytes: 1200,
-      mimeType: 'image/png',
-      aspectRatio: 800 / 600,
-      dataUrl: 'data:image/png;base64,data'
-    });
-
-    comp.onSwitchToBatchMode();
-
-    expect(comp.stage()).toBe('batch');
-    expect(comp.batchProcessor.totalCount()).toBe(1);
-    expect(comp.batchProcessor.items()[0].name).toBe('manual.png');
   });
 });

@@ -15,7 +15,7 @@ import {
 } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { HlmButtonImports, HlmInputImports, HlmTooltipImports, TsIconComponent, TsNextStepSuggestionsComponent, EmptyDropStateComponent } from '@acklet/tool-shell';
+import { HlmButtonImports, HlmInputImports, HlmTooltipImports, TsIconComponent, TsNextStepSuggestionsComponent, EmptyDropStateComponent, ToastService } from '@acklet/tool-shell';
 import { ToolMappedIconComponent } from '@acklet/icons';
 import { ActionDropdownComponent, ActionMenuItem } from './action-dropdown/action-dropdown.component';
 import { OperationConfig,
@@ -70,6 +70,7 @@ export class UrlShortenerComponent implements OnInit, OnDestroy {
   private readonly shortener = inject(ShortenerService);
   private readonly security = inject(ShortenerSecurityService);
   private readonly storage = inject(ShortenerStorageService);
+  private readonly toastService = inject(ToastService, { optional: true });
 
   readonly hubUrl = getToolsHubUrl();
   readonly makeQrHovered = signal<boolean>(false);
@@ -316,10 +317,6 @@ export class UrlShortenerComponent implements OnInit, OnDestroy {
   readonly reportReason = signal<string>('phishing');
   readonly reportComment = signal<string>('');
 
-  // Toast State
-  readonly toastMessage = signal<string>('');
-  private toastTimer: any = null;
-
   // Popstate handler reference
   private popstateListener: (() => void) | null = null;
 
@@ -485,7 +482,6 @@ export class UrlShortenerComponent implements OnInit, OnDestroy {
       window.removeEventListener('popstate', this.popstateListener);
     }
     clearTimeout(this.aliasCheckDebounceTimer);
-    clearTimeout(this.toastTimer);
   }
 
   /**
@@ -1547,10 +1543,6 @@ export class UrlShortenerComponent implements OnInit, OnDestroy {
   }
 
   private showToast(msg: string): void {
-    this.toastMessage.set(msg);
-    clearTimeout(this.toastTimer);
-    this.toastTimer = setTimeout(() => {
-      this.toastMessage.set('');
-    }, SHORTENER_CONFIG.toastDurationMs);
+    this.toastService?.success(msg);
   }
 }

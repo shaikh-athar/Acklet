@@ -1,5 +1,8 @@
 // apps/tool-image-compressor/src/services/compressor-state.service.ts
 import { Injectable, signal, computed, inject, OnDestroy } from '@angular/core';
+import type { ToastService } from '@acklet/tool-shell';
+
+const OVERLAY_TOAST_DURATION_MS = 5000;
 import {
   getCompressorI18n,
   tc,
@@ -198,6 +201,7 @@ const MAX_CONCURRENT_COMPRESSIONS = COMPRESSOR_CONFIG.limits.workerConcurrency;
   providedIn: 'root'
 })
 export class CompressorStateService implements OnDestroy {
+  private toastService: ToastService | null = null;
   readonly config = COMPRESSOR_CONFIG;
   private readonly validator: CompressorValidationService;
   private readonly compressionEngine: ImageCompressionService;
@@ -2214,7 +2218,11 @@ export class CompressorStateService implements OnDestroy {
 
   // --- Toast Notification System ---
 
-  showToast(type: ToastMessage['type'], message: string, customDuration?: number): void {
+  registerToastService(service: ToastService | null): void {
+    this.toastService = service;
+  }
+
+  showToast(type: ToastMessage['type'], message: string, _customDuration?: number): void {
     if (this.toastTimer) {
       clearTimeout(this.toastTimer);
       this.toastTimer = null;
@@ -2224,20 +2232,15 @@ export class CompressorStateService implements OnDestroy {
       this.toastDismissTimer = null;
     }
 
-    const duration = customDuration ?? (type === 'error' ? 3500 : (type === 'warning' ? 3000 : 2500));
     const id = ++this.toastCounter;
     this.toast.set({ id, type, message, isLeaving: false });
+    this.toastService?.show(type, message);
 
     this.toastTimer = setTimeout(() => {
       if (this.toast()?.id === id) {
-        this.toast.update(curr => curr ? { ...curr, isLeaving: true } : null);
-        this.toastDismissTimer = setTimeout(() => {
-          if (this.toast()?.id === id) {
-            this.toast.set(null);
-          }
-        }, 200);
+        this.toast.set(null);
       }
-    }, duration);
+    }, OVERLAY_TOAST_DURATION_MS);
   }
 
   // --- Phase 7: Category Filtering & Adaptive Batch Optimization ---

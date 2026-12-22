@@ -9,7 +9,7 @@ import {
   untracked,
 } from '@angular/core';
 import { Router } from '@angular/router';
-import { FileTransferService, TsErrorBannerComponent, TsNextStepSuggestionsComponent } from '@acklet/tool-shell';
+import { FileTransferService, ToastService, ToolI18nService, TsNextStepSuggestionsComponent } from '@acklet/tool-shell';
 import { AudioFileStoreService, AudioOutputViewComponent, navigateToAudioScreen } from '@acklet/audio';
 import { AUDIO_TRIMMER_CONTENT } from '../config/audio-trimmer.content';
 import { AudioTrimmerStateService } from '../services/audio-trimmer-state.service';
@@ -18,19 +18,9 @@ import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-audio-trimmer-output',
   standalone: true,
-  imports: [AudioOutputViewComponent, TsErrorBannerComponent, TsNextStepSuggestionsComponent, TranslocoPipe],
+  imports: [AudioOutputViewComponent, TsNextStepSuggestionsComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    @if (state.errorMessage(); as err) {
-      <div style="max-width: 780px; margin: 0 auto 12px;">
-        <ts-error-banner
-          variant="error"
-          [title]="'audio-trimmer.audioTrimmerOutput.exportErrorTitle' | transloco"
-          [message]="err"
-          (dismiss)="state.errorMessage.set(null)"
-        />
-      </div>
-    }
     @if (state.exportResult(); as res) {
       <acklet-audio-output-view
         [ariaLabel]="'audio-trimmer.audioTrimmerOutput.trimmedAudioOutputAria' | transloco"
@@ -72,6 +62,8 @@ import { TranslocoPipe } from '@jsverse/transloco';
 export class AudioTrimmerOutputComponent implements OnInit, OnDestroy {
   private readonly fileTransfer = inject(FileTransferService);
   private readonly store = inject(AudioFileStoreService);
+  private readonly toast = inject(ToastService, { optional: true });
+  private readonly i18n = inject(ToolI18nService, { optional: true });
   readonly router = inject(Router);
   readonly state = inject(AudioTrimmerStateService);
   readonly content = AUDIO_TRIMMER_CONTENT;
@@ -84,6 +76,17 @@ export class AudioTrimmerOutputComponent implements OnInit, OnDestroy {
           void this.state.loadFile(pending[0]).then(() => {
             navigateToAudioScreen(this.router, 'audio-trimmer', 'input');
           });
+        });
+      }
+    });
+
+    effect(() => {
+      const err = this.state.errorMessage();
+      if (err) {
+        untracked(() => {
+          const title = this.i18n?.t('audio-trimmer.audioTrimmerOutput.exportErrorTitle') || 'Export Error';
+          this.toast?.error(err, title);
+          this.state.errorMessage.set(null);
         });
       }
     });

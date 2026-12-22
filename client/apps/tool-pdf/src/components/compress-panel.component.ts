@@ -4,7 +4,10 @@ import {
   ChangeDetectionStrategy,
   OnDestroy,
   computed,
-  signal
+  effect,
+  inject,
+  signal,
+  untracked
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -12,7 +15,7 @@ import {
   TsIconComponent,
   TsFileDropzoneComponent,
   TsProgressBarComponent,
-  TsErrorBannerComponent,
+  ToastService,
   TsResultCardComponent,
   HlmButton
 } from '@acklet/tool-shell';
@@ -73,7 +76,6 @@ const COMPRESSION_LEVELS: CompressionLevelOption[] = [
     TsIconComponent,
     TsFileDropzoneComponent,
     TsProgressBarComponent,
-    TsErrorBannerComponent,
     TsResultCardComponent,
     PdfUnlockPromptComponent,
     HlmButton, TranslocoPipe
@@ -81,14 +83,6 @@ const COMPRESSION_LEVELS: CompressionLevelOption[] = [
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="pdf-op-container">
-      @if (errorMessage(); as err) {
-        <ts-error-banner
-          variant="error"
-          [message]="err"
-          (dismiss)="errorMessage.set(null)"
-        />
-      }
-
       @if (pendingLocked(); as locked) {
         <app-pdf-unlock-prompt
           [filename]="locked.name"
@@ -811,7 +805,19 @@ export class PdfCompressPanelComponent implements OnDestroy {
   readonly result = signal<BatchCompressPdfResult | null>(null);
   readonly liveAnnouncement = signal<string>('');
 
+  private readonly toast = inject(ToastService, { optional: true });
   private thumbAbortController: AbortController | null = null;
+
+  constructor() {
+    let prevErr: string | null = null;
+    effect(() => {
+      const msg = this.errorMessage();
+      if (msg && msg !== prevErr) {
+        untracked(() => this.toast?.error(msg));
+      }
+      prevErr = msg;
+    });
+  }
 
   readonly targetBytes = computed<number | undefined>(() => {
     if (!this.useTargetSize()) return undefined;

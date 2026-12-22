@@ -6,9 +6,11 @@ import {
   OnDestroy,
   OnInit,
   computed,
+  effect,
   inject,
   output,
   signal,
+  untracked,
   viewChild
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -24,8 +26,8 @@ import {
   PresetChipItem,
   ToolHeroComponent,
   ToolShellComponent,
+  ToastService,
   TsDropboxButtonComponent,
-  TsErrorBannerComponent,
   TsIconComponent,
   TsNextStepSuggestionsComponent,
   TsProgressBarComponent,
@@ -91,7 +93,6 @@ import { TranslocoPipe } from '@jsverse/transloco';
     DropZoneDirective,
     TsIconComponent,
     TsDropboxButtonComponent,
-    TsErrorBannerComponent,
     TsProgressBarComponent,
     TsTooltipDirective,
     PdfSystemPreviewOverlayComponent,
@@ -141,7 +142,6 @@ import { TranslocoPipe } from '@jsverse/transloco';
           [chipCycleIntervalMs]="4000"
           [activeChipId]="selectedPresetId()"
           [openPickerOnChipSelect]="true"
-          [externalError]="fileValidationError()"
           (presetSelected)="onPresetSelected($event)"
           (filesSelected)="onFilesSelected($event)"
           (filesRejected)="onDropRejected($event)"
@@ -421,13 +421,6 @@ import { TranslocoPipe } from '@jsverse/transloco';
             </div>
           </header>
 
-          @if (operationError(); as err) {
-            <ts-error-banner [message]="err" (dismiss)="operationError.set(null)" />
-          }
-          @if (fileValidationError(); as fErr) {
-            <ts-error-banner [message]="fErr" (dismiss)="fileValidationError.set(null)" />
-          }
-
           <!-- Visible Input PDF Card with Thumbnail, Filename & Preview -->
           <div class="file-queue-row">
             <div class="file-row-main">
@@ -644,6 +637,7 @@ export class PdfSplitPageComponent implements OnInit, OnDestroy {
   readonly cloudDropbox = inject(CloudDropboxService, { optional: true });
   readonly cloudGoogleDrive = inject(CloudGoogleDriveService, { optional: true });
   private readonly sanitizer = inject(DomSanitizer, { optional: true });
+  private readonly toast = inject(ToastService, { optional: true });
   readonly previewController = new PdfSystemPreviewController(this.sanitizer);
 
   readonly openToolWithFile = output<{ toolId: PdfToolId; file: File }>();
@@ -679,6 +673,26 @@ export class PdfSplitPageComponent implements OnInit, OnDestroy {
   readonly pageThumbCache = new Map<number, string>();
   private thumbAbortController: AbortController | null = null;
   private blankScanAbortController: AbortController | null = null;
+
+  constructor() {
+    let prevVal: string | null = null;
+    effect(() => {
+      const msg = this.fileValidationError();
+      if (msg && msg !== prevVal) {
+        untracked(() => this.toast?.error(msg));
+      }
+      prevVal = msg;
+    });
+
+    let prevOp: string | null = null;
+    effect(() => {
+      const msg = this.operationError();
+      if (msg && msg !== prevOp) {
+        untracked(() => this.toast?.error(msg));
+      }
+      prevOp = msg;
+    });
+  }
 
   ngOnInit(): void {
     if (this.activeOperation?.toolSlug === 'pdf-split') {

@@ -1,7 +1,7 @@
 // apps/tool-image-compressor/src/components/upload-landing/upload-landing.component.ts
 import { Component, ChangeDetectionStrategy, output, ElementRef, viewChild, OnInit, OnDestroy, signal, computed, inject, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { TsIconComponent, TsCloudSourceItemComponent, ToolI18nService, CloudDropboxService, CloudGoogleDriveService, CloudOneDriveService, CloudClipboardService, CloudProviderId, UnifiedCloudAccount } from '@acklet/tool-shell';
+import { TsIconComponent, TsCloudSourceItemComponent, ToolI18nService, ToastService, CloudDropboxService, CloudGoogleDriveService, CloudOneDriveService, CloudClipboardService, CloudProviderId, UnifiedCloudAccount } from '@acklet/tool-shell';
 import { ToolMappedIconComponent } from '@acklet/icons';
 import { resolveActiveOperationFromLocation } from '@acklet/shared';
 import { RotatingHeadingComponent } from '../rotating-heading/rotating-heading.component';
@@ -151,12 +151,6 @@ export interface PopularPresetChip {
             </div>
           </div>
         </div>
-
-        @if (pasteToastMessage()) {
-          <div class="paste-toast" role="status" aria-live="polite">
-            {{ pasteToastMessage() }}
-          </div>
-        }
 
         <p class="hero-subtitle">{{ t('image-compressor.hero.subtitle') }}</p>
       </div>
@@ -719,23 +713,6 @@ export interface PopularPresetChip {
       opacity: 1 !important;
     }
 
-    .paste-toast {
-      position: absolute;
-      top: 52px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: #1E293B;
-      color: #FFFFFF;
-      font-size: 12px;
-      font-weight: 500;
-      padding: 6px 14px;
-      border-radius: 9999px;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
-      z-index: 50;
-      white-space: nowrap;
-      animation: fadeIn 0.2s ease-out;
-    }
-
     .hero-select-control-group {
       position: relative;
       display: inline-flex;
@@ -1196,6 +1173,7 @@ export class UploadLandingComponent implements OnInit, OnDestroy {
   private readonly cloudGoogleDrive = inject(CloudGoogleDriveService, { optional: true });
   private readonly cloudOneDrive = inject(CloudOneDriveService, { optional: true });
   private readonly cloudClipboard = inject(CloudClipboardService, { optional: true });
+  private readonly toastService = inject(ToastService, { optional: true });
 
   isConfigured(id: 'drive' | 'dropbox' | 'onedrive' | string): boolean {
     if (id === 'drive') {
@@ -1249,8 +1227,6 @@ export class UploadLandingComponent implements OnInit, OnDestroy {
   readonly isMenuOpen = signal<boolean>(false);
   readonly isMenuClosing = signal<boolean>(false);
   readonly isTouchDevice = signal<boolean>(false);
-  readonly pasteToastMessage = signal<string>('');
-  private pasteToastTimer: any = null;
   private hidePlusTimer: any = null;
   private closeMenuTimer: any = null;
 
@@ -1390,7 +1366,6 @@ export class UploadLandingComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.stopPopularCycle();
-    if (this.pasteToastTimer) clearTimeout(this.pasteToastTimer);
     if (this.closeMenuTimer) clearTimeout(this.closeMenuTimer);
     this.clearHidePlusTimer();
   }
@@ -1643,11 +1618,7 @@ export class UploadLandingComponent implements OnInit, OnDestroy {
   }
 
   private showPasteToast(msg: string): void {
-    this.pasteToastMessage.set(msg);
-    if (this.pasteToastTimer) clearTimeout(this.pasteToastTimer);
-    this.pasteToastTimer = setTimeout(() => {
-      this.pasteToastMessage.set('');
-    }, 3000);
+    this.toastService?.info(msg);
   }
 
   onPopularMouseEnter(): void { this.isPopularPaused = true; }

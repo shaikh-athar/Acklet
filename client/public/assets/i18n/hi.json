@@ -536,7 +536,9 @@
       "seeAll": "सबको देखो"
     },
     "tsToast": {
-      "closeNotificationAria": "बंद सूचना"
+      "closeNotificationAria": "बंद सूचना",
+      "clearAll": "सभी साफ़ करें",
+      "showLess": "कम दिखाएं"
     },
     "tsToolRow": {
       "openToolAria": "खुला उपकरण",
@@ -4190,7 +4192,8 @@
       "copied": "प्रतिलिपि",
       "refresh": "ताज़ा करना",
       "yes": "हाँ",
-      "no": "नहीं"
+      "no": "नहीं",
+      "dismiss": "बंद करें"
     },
     "status": {
       "done": "पूर्ण",
@@ -7792,16 +7795,29 @@
       "batchModeZipDownloadReadyAfter": "बैच मोड · ZIP डाउनलोड सफाई के बाद तैयार",
       "maskEditor": "मुखौटा संपादक",
       "removalMode": "हटाने का मोड",
-      "cropInpaint": "फसल पेंट",
-      "lamaOnnxOnCropOnly": "केवल फसल पर लामा ओएनएनएक्स",
-      "semiTransparent": "अर्ध पारदर्शी",
-      "invertSharedBatchMark": "साझा बैच मार्क को उलट दें",
-      "ocrTextDetection": "ओसीआर पाठ का पता लगाना",
-      "autoLocateTextWatermarks": "पाठ वॉटरमार्क को स्वचालित रूप से स्थान दें",
-      "autoDetectSensitivity": "ऑटो-डिटेक्ट संवेदनशीलता",
       "downloadFormat": "डाउनलोड प्रारूप",
       "queue": "कतार ( {{v0}})",
-      "detectedRegionS": "पता लगाया गयाः {{v0}} क्षेत्र(s)"
+      "detectWatermark": "वॉटरमार्क पहचानें",
+      "detecting": "पहचाना जा रहा है...",
+      "noWatermarkDetectedTitle": "कोई वॉटरमार्क नहीं मिला",
+      "noWatermarkFoundMessage": "कोई वॉटरमार्क नहीं मिला। इसे मैन्युअल रूप से हटाने के लिए मास्क बनाएं।",
+      "smartFill": "स्मार्ट फिल",
+      "bestForMostWatermarks": "अधिकांश वॉटरमार्क के लिए उपयुक्त",
+      "batchClean": "बैच क्लीन",
+      "forManyImagesSameMark": "एक जैसे निशान वाली कई छवियों के लिए",
+      "findTextWatermarks": "टेक्स्ट वॉटरमार्क खोजें",
+      "clickToRemoveRegion": "इस पहचाने गए क्षेत्र को हटाने के लिए क्लिक करें",
+      "batchImagesCount": "{{count}} छवियां",
+      "batchSharedMarkHint": "सभी छवियों को साफ़ करने के लिए छवि 1 पर एक बार मार्क की पुष्टि करें।",
+      "batchFilesAria": "बैच छवियां",
+      "startingRemoval": "वॉटरमार्क हटाना शुरू हो रहा है...",
+      "batchPerImageHint": "मास्क अलग से संपादित करने के लिए नीचे कोई भी छवि चुनें।",
+      "maskApplied": "मास्क लागू",
+      "zoomControlsAria": "ज़ूम नियंत्रण",
+      "zoomIn": "ज़ूम इन",
+      "zoomOut": "ज़ूम आउट",
+      "resetZoomFit": "ज़ूम रीसेट करें",
+      "zoomFit": "फ़िट"
     },
     "wmRemoverLanding": {
       "statusNoticeAria": "स्थिति सूचना",
@@ -7816,24 +7832,17 @@
       "originalWatermarkedImageZoomed": "मूल जल चिह्नित छवि ज़ूम",
       "cleanedImageZoomed": "साफ छवि ज़ूम",
       "batchResultsAria": "बैच परिणाम",
-      "watermarkCleaningDetailsAria": "जलचिह्न सफाई विवरण",
-      "inspectDetailTitle": "विवरण की जांच करें",
-      "adjust": "समायोजन",
       "watermarkRemoverOutput": "वॉटरमार्क रिमूवर: आउटपुट",
       "watermarkCleaned": "जलचिह्न साफ किया गया",
       "startOver": "पुनः आरंभ करें",
       "allZip": "सभी (ZIP)",
       "zoomedSideBySide": "एक-एक करके ज़ूम किया गया",
-      "cleaningSummary": "सफाई का सारांश",
-      "processedCleanlyAndSavedInYour": "साफ ढंग से संसाधित और आपके ब्राउज़र में सहेजा गया।",
-      "file": "फ़ाइल",
-      "pipeline": "पाइपलाइन",
-      "batchCount": "बैच गिनती",
-      "needAnotherPass": "एक और पास की जरूरत है?",
-      "adjustYourBrushOrRectangleMask": "अपने ब्रश या आयताकार मास्क को समायोजित करें और पुनः अपलोड किए बिना फिर से चलाएं।",
-      "adjustMaskAmpReRun": "मास्क को समायोजित करें और फिर से चलाएं",
-      "maskedRegions": "मुखौटा वाले क्षेत्र ( {{v0}})",
-      "couldNotPrepareImageForCloud": "बादल निर्यात के लिए छवि तैयार नहीं कर सका।"
+      "couldNotPrepareImageForCloud": "बादल निर्यात के लिए छवि तैयार नहीं कर सका।",
+      "cleanAgain": "एक और हटाएं",
+      "cleanAgainTooltip": "बचे हुए या अतिरिक्त वॉटरमार्क हटाने के लिए इस साफ़ की गई छवि का उपयोग करें",
+      "singleQualityNotice": "साफ़ किए गए क्षेत्र में छवि अस्पष्ट हो सकती है। यह टूल गलती कर सकता है। कृपया डाउनलोड करने से पहले परिणाम जांचें।",
+      "batchQualityNotice": "{{total}} में से {{failed}} छवियों की जांच करनी पड़ सकती है।",
+      "cleaningImage": "छवि साफ़ हो रही है..."
     },
     "wmRemover": {
       "watermarkRemoverAcklet": "वॉटरमार्क रिमूवर एक्लेट",
@@ -7843,9 +7852,9 @@
       "ocrRefineWithBrush": "OCR, ब्रश के साथ परिष्कृत.",
       "invertSemiTransparentMarksAcrossBatches": "बैचों के बीच अर्ध पारदर्शी निशान उलटें।",
       "semiTransparentMarks": "अर्ध पारदर्शी निशान",
-      "supportsJpgPngAndWebpUp": "8000 px (25 MB) तक JPG, PNG और WebP का समर्थन करता है।",
+      "supportsJpgPngAndWebpUp": "8000 px (25 MB) तक JPG, PNG, WebP, HEIC, AVIF, GIF, BMP, TIFF और SVG सपोर्ट करता है।",
       "selectImages": "छवियों का चयन करें",
-      "selectJpgPngOrWebpImages": "वॉटरमार्क हटाने के लिए JPG, PNG, या WebP छवियों का चयन करें",
+      "selectJpgPngOrWebpImages": "वॉटरमार्क हटाने के लिए छवियां (JPG, PNG, WebP, HEIC, AVIF, GIF, BMP, TIFF, या SVG) चुनें",
       "popularPresets": "लोकप्रिय प्रस्तुति",
       "popularWatermarkRemovalPresets": "लोकप्रिय वॉटरमार्क हटाने पूर्वनिर्धारित",
       "textLogoAutoDetect": "पाठ और लोगो ऑटो-डिटेक्ट",
@@ -7902,6 +7911,14 @@
       "failedCount": "• {{count}} विफल",
       "watermark": "वॉटरमार्क",
       "region": "क्षेत्र"
+    },
+    "library": {
+      "savedMarksBtn": "सहेजे गए मार्क",
+      "savedMarkFound": "सहेजा गया मार्क मिला: {{name}}",
+      "apply": "लागू करें",
+      "title": "सहेजे गए वॉटरमार्क",
+      "empty": "अभी कोई सहेजा गया मार्क नहीं है। एक-क्लिक पुनः उपयोग के लिए वॉटरमार्क की पुष्टि करें।",
+      "deleteAria": "सहेजा गया मार्क हटाएं"
     }
   },
   "audio-converter": {

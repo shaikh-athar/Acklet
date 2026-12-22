@@ -31,14 +31,6 @@
     </div>
   }
 
-  <!-- Toast Notification -->
-  @if (toastMessage()) {
-    <div class="wm-toast animate-slide-up" role="status" aria-live="polite">
-      <ts-icon name="check" [size]="16" class="toast-check-icon" />
-      <span>{{ toastMessage() }}</span>
-    </div>
-  }
-
   <!-- Main Content Workbench Area -->
   <div class="wm-workbench-content">
 
@@ -170,17 +162,6 @@
           (retryWithUltra)="onRetryWithUltra()"
           (resetOriginal)="onPromptResetOriginal()"
           (openExport)="onOpenExport()"
-        />
-      </div>
-    }
-
-    <!-- Stage 4: Batch Dashboard State -->
-    @if (stage() === 'batch') {
-      <div class="batch-workbench animate-fade-in">
-        <app-batch-dashboard
-          (editItemRequested)="onEditBatchItem($event)"
-          (addFilesRequested)="onFilesDropped($event)"
-          (toastRequested)="showToast($event)"
         />
       </div>
     }

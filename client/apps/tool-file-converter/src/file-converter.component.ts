@@ -11,6 +11,7 @@ import {
   CloudProviderId,
   FileTransferService,
   ToolI18nService,
+  ToastService,
   TsCloudSourceItemComponent,
   TsDropboxButtonComponent,
   TsIconComponent,
@@ -95,6 +96,7 @@ export class FileConverterComponent implements OnInit, OnDestroy {
   readonly cloudClipboard = inject(CloudClipboardService, { optional: true });
   readonly i18n = inject(ToolI18nService, { optional: true });
   private readonly capabilityRegistry = inject(ImageCapabilityRegistry);
+  private readonly toastService = inject(ToastService, { optional: true });
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly ngZone = inject(NgZone);
   readonly maxFiles = MAX_FILES_PER_BATCH;
@@ -116,15 +118,11 @@ export class FileConverterComponent implements OnInit, OnDestroy {
   });
   readonly conversionPair = signal<ConversionPair | null>(null);
 
-  // Bottom-center toast notification system with deduplication and smooth exit
-  readonly toast = signal<ConverterToast | null>(null);
-  private toastTimer: any = null;
-  private toastDismissTimer: any = null;
-  private toastCounter = 0;
+  // Overlay toast notification delegating to shared ToastService with deduplication
   private lastSuccessMessage = '';
   private lastSuccessTime = 0;
 
-  showToast(type: 'success' | 'error' | 'warning' | 'info', message: string, customDuration?: number): void {
+  showToast(type: 'success' | 'error' | 'warning' | 'info', message: string, _customDuration?: number): void {
     if (type === 'success') {
       const now = Date.now();
       if (this.lastSuccessMessage === message && now - this.lastSuccessTime < 2000) {
@@ -134,29 +132,7 @@ export class FileConverterComponent implements OnInit, OnDestroy {
       this.lastSuccessTime = now;
     }
 
-    if (this.toastTimer) {
-      clearTimeout(this.toastTimer);
-      this.toastTimer = null;
-    }
-    if (this.toastDismissTimer) {
-      clearTimeout(this.toastDismissTimer);
-      this.toastDismissTimer = null;
-    }
-
-    const duration = customDuration ?? (type === 'error' ? 3500 : (type === 'warning' ? 3000 : 2500));
-    const id = ++this.toastCounter;
-    this.toast.set({ id, type, message, isLeaving: false });
-
-    this.toastTimer = setTimeout(() => {
-      if (this.toast()?.id === id) {
-        this.toast.update(curr => curr ? { ...curr, isLeaving: true } : null);
-        this.toastDismissTimer = setTimeout(() => {
-          if (this.toast()?.id === id) {
-            this.toast.set(null);
-          }
-        }, 200);
-      }
-    }, duration);
+    this.toastService?.show(type, message);
   }
 
   @ViewChild('workspaceFileInput') private workspaceFileInput?: ElementRef<HTMLInputElement>;

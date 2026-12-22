@@ -4704,66 +4704,6 @@ input:checked+.toggle-slider:before {
   background: rgba(239, 68, 68, 0.08);
 }
 
-/* Toast Floating Pill Notification (Centered & Prominent) */
-.toast-floating-container {
-  position: fixed !important;
-  bottom: max(24px, env(safe-area-inset-bottom, 24px)) !important;
-  left: 50% !important;
-  right: auto !important;
-  transform: translateX(-50%) !important;
-  z-index: 1100 !important;
-  display: flex !important;
-  justify-content: center !important;
-  align-items: center !important;
-  width: max-content !important;
-  max-width: calc(100vw - 32px) !important;
-  pointer-events: none !important;
-  animation: tsToastSlideUp 220ms cubic-bezier(0.16, 1, 0.3, 1) both !important;
-}
-
-@keyframes tsToastSlideUp {
-  0% {
-    opacity: 0;
-    transform: translate(-50%, 20px) scale(0.95);
-  }
-  100% {
-    opacity: 1;
-    transform: translate(-50%, 0) scale(1);
-  }
-}
-
-.toast-pill-body {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 16px;
-  background: #0f172a;
-  color: #ffffff;
-  border-radius: 9999px;
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.2);
-  font-size: 13.5px;
-  font-weight: 600;
-}
-
-.toast-undo-action-btn {
-  background: var(--accent, #2563EB);
-  color: #ffffff;
-  border: none;
-  padding: 3px 10px;
-  border-radius: 9999px;
-  font-size: 12px;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.toast-dismiss-btn {
-  background: transparent;
-  border: none;
-  color: rgba(255, 255, 255, 0.6);
-  cursor: pointer;
-  display: flex;
-}
-
 /* Content Drag-Active Highlight (1px solid accent border, soft accent background) */
 .clipboard-container.is-drag-active,
 .files-pane-layout.is-drag-active {
@@ -5453,15 +5393,6 @@ input:checked+.toggle-slider:before {
     font-size: 12px;
   }
 
-  .toast-floating-container {
-    left: 50% !important;
-    right: auto !important;
-    bottom: max(16px, env(safe-area-inset-bottom, 16px)) !important;
-    transform: translateX(-50%) !important;
-    max-width: calc(100vw - 24px) !important;
-    width: max-content !important;
-  }
-
   .details-properties-grid {
     grid-template-columns: 1fr 1fr;
   }
@@ -5608,7 +5539,6 @@ input:checked+.toggle-slider:before {
   .tab-content-pane,
   .floating-selection-bar,
   .history-drawer-panel,
-  .toast-floating-container,
   .switching-stage-overlay {
     animation: none !important;
   }

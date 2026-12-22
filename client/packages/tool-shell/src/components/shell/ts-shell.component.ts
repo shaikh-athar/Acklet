@@ -23,6 +23,7 @@ import { TsDropboxModalComponent } from '../cloud/ts-dropbox-modal.component';
 import { TsSecondaryDrawerComponent } from '../topbar/ts-secondary-drawer.component';
 import { TsFeedbackDialogComponent } from '../feedback/ts-feedback-dialog.component';
 import { TsPostActionFeedbackToastComponent } from '../feedback/ts-post-action-feedback-toast.component';
+import { ToastContainerComponent } from '../primitive/ts-toast.component';
 import { ToolAuthService } from '../../services/tool-auth.service';
 import { FeedbackContextService } from '../../services/feedback-context.service';
 import { DrawerGestureService } from '../../services/drawer-gesture.service';
@@ -49,7 +50,8 @@ import { TranslocoPipe } from '@jsverse/transloco';
     TsDropboxModalComponent,
     TsSecondaryDrawerComponent,
     TsFeedbackDialogComponent,
-    TsPostActionFeedbackToastComponent, TranslocoPipe
+    TsPostActionFeedbackToastComponent,
+    ToastContainerComponent, TranslocoPipe
   ],
   template: `
     <div 
@@ -228,6 +230,9 @@ import { TranslocoPipe } from '@jsverse/transloco';
       <!-- Global Two-Scope Feedback Dialog & Post-Action Toast -->
       <ts-feedback-dialog />
       <ts-post-action-feedback-toast />
+
+      <!-- Global Shared Toast Overlay Container -->
+      <ts-toast-container />
 
       <!-- Universal Full-Screen Drag-and-Drop Overlay (ChatGPT exact match) -->
       @if (isUniversalDragActive()) {

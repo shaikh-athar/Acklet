@@ -1,0 +1,22 @@
+{
+  "tag": "before_fix",
+  "detection": {
+    "total_images": 50,
+    "clean_images": 30,
+    "watermarked_images": 20,
+    "false_positive_images": 0,
+    "false_positive_regions": 0,
+    "missed_watermarks": 0,
+    "fp_details": [],
+    "miss_details": []
+  },
+  "removal": {
+    "count": 20,
+    "avg_roi_psnr": 39.57,
+    "avg_roi_ssim": 0.9102,
+    "avg_full_psnr": 50.48,
+    "avg_full_ssim": 0.9932,
+    "max_outside_mask_diff_png": 0,
+    "avg_ms": 3768.2
+  }
+}

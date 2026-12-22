@@ -5,8 +5,9 @@ import {
   DropZoneRejectedFile,
   FileTransferService,
   PresetChipItem,
-  TsErrorBannerComponent,
+  ToastService,
   ToolHeroComponent,
+  ToolI18nService,
 } from '@acklet/tool-shell';
 import {
   AUDIO_LIMITS,
@@ -22,19 +23,9 @@ import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-audio-converter-landing',
   standalone: true,
-  imports: [ToolHeroComponent, TsErrorBannerComponent, TranslocoPipe],
+  imports: [ToolHeroComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    @if (store.deepLinkNotice(); as notice) {
-      <div style="max-width: 720px; margin: 12px auto 0; padding: 0 16px;">
-        <ts-error-banner
-          variant="info"
-          [title]="'audio-converter.audioConverterLanding.noAudioLoadedTitle' | transloco"
-          [message]="notice"
-          (dismiss)="store.clearDeepLinkNotice()"
-        />
-      </div>
-    }
     <ts-tool-hero
       headingId="audio-converter-hero-heading"
       [headlines]="heroHeadlines"
@@ -57,7 +48,6 @@ import { TranslocoPipe } from '@jsverse/transloco';
       [chipCycleIntervalMs]="4000"
       [activeChipId]="state.selectedChipId()"
       [openPickerOnChipSelect]="true"
-      [externalError]="state.errorMessage()"
       (presetSelected)="onPresetSelected($event)"
       (filesSelected)="onFilesSelected($event)"
       (filesRejected)="onFilesRejected($event)"
@@ -67,6 +57,8 @@ import { TranslocoPipe } from '@jsverse/transloco';
 export class AudioConverterLandingComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly fileTransfer = inject(FileTransferService);
+  private readonly toast = inject(ToastService, { optional: true });
+  private readonly i18n = inject(ToolI18nService, { optional: true });
   readonly store = inject(AudioFileStoreService);
   readonly state = inject(AudioConverterStateService);
 
@@ -95,6 +87,27 @@ export class AudioConverterLandingComponent implements OnInit {
       if (handoff) {
         untracked(() => {
           void this.handleIncomingFilesAndNavigate([handoff]);
+        });
+      }
+    });
+
+    effect(() => {
+      const notice = this.store.deepLinkNotice();
+      if (notice) {
+        untracked(() => {
+          const title = this.i18n?.t('audio-converter.audioConverterLanding.noAudioLoadedTitle') || 'No Audio Loaded';
+          this.toast?.info(notice, title);
+          this.store.clearDeepLinkNotice();
+        });
+      }
+    });
+
+    effect(() => {
+      const err = this.state.errorMessage();
+      if (err) {
+        untracked(() => {
+          this.toast?.error(err);
+          this.state.errorMessage.set(null);
         });
       }
     });

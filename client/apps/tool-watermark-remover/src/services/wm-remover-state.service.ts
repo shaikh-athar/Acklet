@@ -5,6 +5,7 @@ import {
   WM_REMOVER_LIMITS,
   WmDetectedRegion,
   WmInputFile,
+  WmJobItemResponse,
   WmJobResponse,
   WmJobStatus,
   WmOutputFormat,
@@ -20,9 +21,11 @@ export interface WmLocalResultItem {
   height: number;
   outputFormat: string;
   status: WmJobStatus;
+  progress: number;
   detectedRegions: WmDetectedRegion[];
   processingMs: number;
   methodUsed: string | null;
+  needsReview: boolean;
   warning: string | null;
   error: string | null;
   originalBlob: Blob | null;
@@ -41,6 +44,7 @@ export interface WmLocalSession {
   totalFiles: number;
   completedFiles: number;
   failedFiles: number;
+  qualityReviewCount: number;
   items: WmLocalResultItem[];
   zipBlob: Blob | null;
   zipUrl: string | null;
@@ -55,9 +59,10 @@ export class WmRemoverStateService {
   private readonly api = inject(WmRemoverApiService);
 
   readonly files = signal<WmInputFile[]>([]);
+  readonly activeFileId = signal<string | null>(null);
   readonly mode = signal<WmRemovalMode>('inpaint');
   readonly useOcr = signal<boolean>(true);
-  readonly sensitivity = signal<WmSensitivity>('medium');
+  readonly sensitivity = signal<WmSensitivity>('high');
   readonly outputFormat = signal<WmOutputFormat>('original');
 
   readonly detectedRegions = signal<WmDetectedRegion[]>([]);
@@ -71,8 +76,20 @@ export class WmRemoverStateService {
   readonly selectedResultIndex = signal<number>(0);
 
   readonly hasFiles = computed(() => this.files().length > 0);
-  readonly primaryFile = computed(() => this.files()[0] ?? null);
+  readonly primaryFile = computed(() => {
+    const list = this.files();
+    if (list.length === 0) return null;
+    const activeId = this.activeFileId();
+    return (activeId ? list.find((f) => f.id === activeId) : null) ?? list[0] ?? null;
+  });
+
+  setActiveFile(id: string): void {
+    if (this.files().some((f) => f.id === id)) {
+      this.activeFileId.set(id);
+    }
+  }
   readonly isBatch = computed(() => this.files().length > 1);
+  readonly canUseBatchClean = computed(() => this.files().length >= 3);
   readonly selectedResultItem = computed(() => {
     const sess = this.localSession();
     if (!sess || sess.items.length === 0) return null;
@@ -91,9 +108,12 @@ export class WmRemoverStateService {
   ): void {
     this.activeChipId.set(chipId);
     if (!payload) return;
-    if (payload.mode) this.mode.set(payload.mode);
+    if (payload.mode) {
+      this.mode.set(payload.mode === 'semi-transparent' && !this.canUseBatchClean() ? 'inpaint' : payload.mode);
+    }
     if (payload.useOcr !== undefined) this.useOcr.set(payload.useOcr);
-    if (payload.sensitivity) this.sensitivity.set(payload.sensitivity);
+    // Sensitivity remains fixed at High internally
+    this.sensitivity.set('high');
     if (payload.outputFormat) this.outputFormat.set(payload.outputFormat);
   }
 
@@ -120,9 +140,16 @@ export class WmRemoverStateService {
     if (replaceExisting) {
       this.revokePreviews();
       this.files.set(validated);
+      this.activeFileId.set(validated[0]?.id ?? null);
       this.detectedRegions.set([]);
     } else {
       this.files.update((prev) => [...prev, ...validated]);
+      if (!this.activeFileId() && validated[0]) {
+        this.activeFileId.set(validated[0].id);
+      }
+    }
+    if (this.files().length < 3 && this.mode() === 'semi-transparent') {
+      this.mode.set('inpaint');
     }
     return true;
   }
@@ -131,6 +158,12 @@ export class WmRemoverStateService {
     const target = this.files().find((f) => f.id === id);
     if (target) URL.revokeObjectURL(target.previewUrl);
     this.files.update((list) => list.filter((f) => f.id !== id));
+    if (this.activeFileId() === id) {
+      this.activeFileId.set(this.files()[0]?.id ?? null);
+    }
+    if (this.files().length < 3 && this.mode() === 'semi-transparent') {
+      this.mode.set('inpaint');
+    }
   }
 
   async runAutoDetect(): Promise<WmDetectedRegion[]> {
@@ -139,7 +172,7 @@ export class WmRemoverStateService {
     this.isDetecting.set(true);
     this.errorMessage.set(null);
     try {
-      const res = await this.api.detect(primary.file, this.useOcr(), this.sensitivity());
+      const res = await this.api.detect(primary.file, this.useOcr(), 'high');
       this.detectedRegions.set(res.regions);
       return res.regions;
     } catch (err: any) {
@@ -153,72 +186,82 @@ export class WmRemoverStateService {
     }
   }
 
-  async submitAndWait(router: Router, maskBlob: Blob | null, regions: WmDetectedRegion[]): Promise<void> {
+  /**
+   * Starts parallel removal with no queue screen: navigates immediately to the output view,
+   * renders per-image progress bars, and reveals each image as soon as it finishes.
+   */
+  async submitAndWait(
+    router: Router,
+    maskBlob: Blob | null,
+    regions: WmDetectedRegion[],
+    perImageEdits?: { masks: (Blob | null)[]; regions: WmDetectedRegion[][] }
+  ): Promise<void> {
     const list = this.files();
     if (list.length === 0 || this.isProcessing()) return;
 
     this.errorMessage.set(null);
     this.isProcessing.set(true);
-    this.progress.set(2);
-
-    const startedAt = Date.now();
-    let serverFloor = 8;
-    const progressTimer = setInterval(() => {
-      const elapsed = Date.now() - startedAt;
-      const curveTarget = 8 + 80 * (1 - Math.exp(-elapsed / 11000));
-      const target = Math.min(89, Math.max(serverFloor, curveTarget));
-      const current = this.progress();
-      if (current < target) {
-        const step = Math.max(0.35, (target - current) * 0.14);
-        this.progress.set(Math.min(target, +(current + step).toFixed(1)));
-      }
-    }, 80);
+    this.progress.set(5);
 
     let createdJobId: string | null = null;
+    const materializedIds = new Set<string>();
+    const pendingFetches: Promise<void>[] = [];
+
     try {
+      const effectiveMode: WmRemovalMode = list.length >= 3 ? this.mode() : 'inpaint';
+      const usePerImage = effectiveMode === 'inpaint' && !!perImageEdits;
       const created = await this.api.submitJob({
         files: list.map((f) => f.file),
         maskBlob,
         regions,
-        mode: this.mode(),
-        sensitivity: this.sensitivity(),
+        perImageMasks: usePerImage ? perImageEdits.masks : undefined,
+        perImageRegions: usePerImage ? perImageEdits.regions : undefined,
+        mode: effectiveMode,
+        sensitivity: 'high',
         useOcr: this.useOcr(),
         outputFormat: this.outputFormat(),
       });
       createdJobId = created.jobId;
-      serverFloor = Math.max(12, Math.min(88, created.progress * 0.88));
+
+      this.revokeResultSessionUrls();
+      this.localSession.set(this.toSkeletonSession(created));
+      this.selectedResultIndex.set(0);
+
+      // Navigate immediately to Output so per-image progress bars and completed previews stream in live
+      await this.navigate(router, 'result');
 
       const finalJob = await this.api.pollJobUntilDone(created.jobId, (job) => {
-        if (job.status === 'QUEUED' || job.status === 'PROCESSING') {
-          serverFloor = Math.max(serverFloor, Math.min(88, job.progress * 0.88));
-        }
+        this.progress.set(job.progress);
+        this.mergeJobProgress(job, materializedIds, pendingFetches);
       });
 
-      clearInterval(progressTimer);
+      this.mergeJobProgress(finalJob, materializedIds, pendingFetches);
+      await Promise.all(pendingFetches);
 
-      if (finalJob.status === 'FAILED') {
-        this.errorMessage.set(finalJob.error || 'Watermark removal failed.');
-        return;
+      if (finalJob.zipUrl) {
+        try {
+          const zipBlob = await this.fetchBlob(finalJob.zipUrl);
+          const zipUrl = URL.createObjectURL(zipBlob);
+          this.localSession.update((s) => (s ? { ...s, zipBlob, zipUrl } : s));
+        } catch {
+          // Individual downloads still work even if ZIP fetch fails
+        }
       }
 
-      // Download cleaned results into browser memory + IndexedDB, then purge server job immediately
-      await this.easeProgressTo(93, 220);
-      const local = await this.materializeLocally(finalJob);
-      this.revokeResultSessionUrls();
-      this.localSession.set(local);
-      this.selectedResultIndex.set(0);
-      await this.saveToIndexedDb(local);
-      await this.easeProgressTo(100, 320);
-
-      await this.navigate(router, 'result');
+      const finalSess = this.localSession();
+      if (finalSess) {
+        await this.saveToIndexedDb(finalSess);
+      }
+      if (finalJob.status === 'FAILED' && finalJob.completedFiles === 0) {
+        this.errorMessage.set(finalJob.error || 'Watermark removal failed.');
+      }
+      this.progress.set(100);
     } catch (err: any) {
-      clearInterval(progressTimer);
       const msg = err?.status === 403
         ? 'Server rejected the request (403 Forbidden). Make sure the Acklet 2 backend is running on port 8080.'
         : (err?.error?.message || err?.message || 'Watermark removal failed on server.');
       this.errorMessage.set(msg);
     } finally {
-      clearInterval(progressTimer);
       if (createdJobId) {
         try {
           await this.api.deleteJob(createdJobId);
@@ -230,27 +273,131 @@ export class WmRemoverStateService {
     }
   }
 
-  private easeProgressTo(target: number, durationMs: number): Promise<void> {
-    const start = this.progress();
-    if (start >= target) {
-      this.progress.set(target);
-      return Promise.resolve();
-    }
-    const steps = Math.max(4, Math.round(durationMs / 40));
-    let stepIdx = 0;
-    return new Promise((resolve) => {
-      const id = setInterval(() => {
-        stepIdx++;
-        const t = Math.min(1, stepIdx / steps);
-        const eased = 1 - Math.pow(1 - t, 2);
-        this.progress.set(Math.round(start + (target - start) * eased));
-        if (stepIdx >= steps) {
-          clearInterval(id);
-          this.progress.set(target);
-          resolve();
-        }
-      }, 40);
+  private toSkeletonSession(job: WmJobResponse): WmLocalSession {
+    return {
+      jobId: job.jobId,
+      mode: job.mode,
+      useOcr: job.useOcr,
+      outputFormat: job.outputFormat,
+      totalFiles: job.totalFiles,
+      completedFiles: job.completedFiles,
+      failedFiles: job.failedFiles,
+      qualityReviewCount: job.qualityReviewCount ?? 0,
+      zipBlob: null,
+      zipUrl: null,
+      items: job.items.map((it) => ({
+        fileId: it.fileId,
+        originalFilename: it.originalFilename,
+        width: it.width,
+        height: it.height,
+        outputFormat: it.outputFormat,
+        status: it.status,
+        progress: it.progress ?? 0,
+        detectedRegions: it.detectedRegions || [],
+        processingMs: it.processingMs,
+        methodUsed: it.methodUsed,
+        needsReview: Boolean(it.needsReview),
+        warning: it.warning,
+        error: it.error,
+        originalBlob: null,
+        maskBlob: null,
+        resultBlob: null,
+        originalUrl: null,
+        maskUrl: null,
+        resultUrl: null,
+      })),
+    };
+  }
+
+  private mergeJobProgress(
+    job: WmJobResponse,
+    materializedIds: Set<string>,
+    pendingFetches: Promise<void>[]
+  ): void {
+    this.localSession.update((sess) => {
+      if (!sess || sess.jobId !== job.jobId) return sess;
+      const items = sess.items.map((existing) => {
+        const next = job.items.find((j) => j.fileId === existing.fileId);
+        if (!next) return existing;
+        return {
+          ...existing,
+          width: next.width || existing.width,
+          height: next.height || existing.height,
+          outputFormat: next.outputFormat || existing.outputFormat,
+          status: next.status,
+          progress: next.progress ?? existing.progress,
+          detectedRegions: next.detectedRegions?.length ? next.detectedRegions : existing.detectedRegions,
+          processingMs: next.processingMs || existing.processingMs,
+          methodUsed: next.methodUsed ?? existing.methodUsed,
+          needsReview: Boolean(next.needsReview),
+          warning: next.warning ?? existing.warning,
+          error: next.error ?? existing.error,
+        };
+      });
+      return {
+        ...sess,
+        completedFiles: job.completedFiles,
+        failedFiles: job.failedFiles,
+        qualityReviewCount: job.qualityReviewCount ?? 0,
+        items,
+      };
     });
+
+    for (const it of job.items) {
+      if (it.status === 'COMPLETED' && !materializedIds.has(it.fileId)) {
+        materializedIds.add(it.fileId);
+        const task = this.materializeSingleItem(job.jobId, it);
+        pendingFetches.push(task);
+      }
+    }
+  }
+
+  private async materializeSingleItem(jobId: string, it: WmJobItemResponse): Promise<void> {
+    try {
+      const [origBlob, maskBlob, resBlob] = await Promise.all([
+        it.originalUrl ? this.fetchBlob(it.originalUrl) : Promise.resolve(null),
+        it.maskUrl ? this.fetchBlob(it.maskUrl) : Promise.resolve(null),
+        it.resultUrl ? this.fetchBlob(it.resultUrl) : Promise.resolve(null),
+      ]);
+      const originalUrl = origBlob ? URL.createObjectURL(origBlob) : null;
+      const maskUrl = maskBlob ? URL.createObjectURL(maskBlob) : null;
+      const resultUrl = resBlob ? URL.createObjectURL(resBlob) : null;
+
+      this.localSession.update((sess) => {
+        if (!sess || sess.jobId !== jobId) return sess;
+        return {
+          ...sess,
+          items: sess.items.map((cur) =>
+            cur.fileId === it.fileId
+              ? {
+                  ...cur,
+                  status: 'COMPLETED',
+                  progress: 100,
+                  needsReview: Boolean(it.needsReview),
+                  originalBlob: origBlob,
+                  maskBlob,
+                  resultBlob: resBlob,
+                  originalUrl,
+                  maskUrl,
+                  resultUrl,
+                }
+              : cur
+          ),
+        };
+      });
+    } catch (err: any) {
+      this.localSession.update((sess) => {
+        if (!sess || sess.jobId !== jobId) return sess;
+        return {
+          ...sess,
+          items: sess.items.map((cur) =>
+            cur.fileId === it.fileId
+              ? { ...cur, status: 'FAILED', progress: 100, error: err?.message || 'Failed to load result.' }
+              : cur
+          ),
+        };
+      });
+    }
   }
 
   async restoreFromIndexedDbIfEmpty(): Promise<boolean> {
@@ -268,6 +415,8 @@ export class WmRemoverStateService {
 
       const items: WmLocalResultItem[] = stored.items.map((it: any) => ({
         ...it,
+        progress: it.progress ?? 100,
+        needsReview: Boolean(it.needsReview),
         originalUrl: it.originalBlob ? URL.createObjectURL(it.originalBlob) : null,
         maskUrl: it.maskBlob ? URL.createObjectURL(it.maskBlob) : null,
         resultUrl: it.resultBlob ? URL.createObjectURL(it.resultBlob) : null,
@@ -281,6 +430,7 @@ export class WmRemoverStateService {
         totalFiles: stored.totalFiles,
         completedFiles: stored.completedFiles,
         failedFiles: stored.failedFiles,
+        qualityReviewCount: stored.qualityReviewCount ?? items.filter((i) => i.needsReview).length,
         items,
         zipBlob: stored.zipBlob ?? null,
         zipUrl,
@@ -291,10 +441,46 @@ export class WmRemoverStateService {
     }
   }
 
+  async continueCleaningFromResult(router: Router): Promise<void> {
+    const sess = this.localSession();
+    if (!sess || sess.items.length === 0) {
+      await this.navigate(router, this.hasFiles() ? 'upload' : '');
+      return;
+    }
+
+    const existingFiles = this.files();
+    const nextFiles: File[] = [];
+    for (let i = 0; i < sess.items.length; i++) {
+      const item = sess.items[i];
+      if (item.status === 'COMPLETED' && item.resultBlob) {
+        const fmt = (item.outputFormat || 'png').toLowerCase();
+        const ext = fmt === 'jpg' || fmt === 'jpeg' ? 'jpg' : fmt === 'webp' ? 'webp' : 'png';
+        const mime = ext === 'jpg' ? 'image/jpeg' : ext === 'webp' ? 'image/webp' : 'image/png';
+        const baseName = item.originalFilename.replace(/\.[^.]+$/, '') || `cleaned-${i + 1}`;
+        nextFiles.push(new File([item.resultBlob], `${baseName}.${ext}`, { type: mime }));
+      } else if (existingFiles[i]?.file) {
+        nextFiles.push(existingFiles[i].file);
+      }
+    }
+
+    if (nextFiles.length === 0) {
+      await this.navigate(router, this.hasFiles() ? 'upload' : '');
+      return;
+    }
+
+    const ok = await this.addFiles(nextFiles, true);
+    if (ok) {
+      this.progress.set(0);
+      this.errorMessage.set(null);
+      await this.navigate(router, 'upload');
+    }
+  }
+
   resetAll(): void {
     this.revokePreviews();
     this.revokeResultSessionUrls();
     this.files.set([]);
+    this.activeFileId.set(null);
     this.detectedRegions.set([]);
     this.localSession.set(null);
     this.selectedResultIndex.set(0);
@@ -309,80 +495,6 @@ export class WmRemoverStateService {
     const prefix = cur.startsWith('/tools/watermark-remover') ? '/tools/watermark-remover' : '/watermark-remover';
     const target = screen ? `${prefix}/${screen}` : prefix;
     await router.navigateByUrl(target);
-  }
-
-  private async materializeLocally(job: WmJobResponse): Promise<WmLocalSession> {
-    const items: WmLocalResultItem[] = [];
-    for (const it of job.items) {
-      if (it.status !== 'COMPLETED') {
-        items.push({
-          fileId: it.fileId,
-          originalFilename: it.originalFilename,
-          width: it.width,
-          height: it.height,
-          outputFormat: it.outputFormat,
-          status: it.status,
-          detectedRegions: it.detectedRegions || [],
-          processingMs: it.processingMs,
-          methodUsed: it.methodUsed,
-          warning: it.warning,
-          error: it.error,
-          originalBlob: null,
-          maskBlob: null,
-          resultBlob: null,
-          originalUrl: null,
-          maskUrl: null,
-          resultUrl: null,
-        });
-        continue;
-      }
-
-      const [origBlob, maskBlob, resBlob] = await Promise.all([
-        it.originalUrl ? this.fetchBlob(it.originalUrl) : Promise.resolve(null),
-        it.maskUrl ? this.fetchBlob(it.maskUrl) : Promise.resolve(null),
-        it.resultUrl ? this.fetchBlob(it.resultUrl) : Promise.resolve(null),
-      ]);
-
-      items.push({
-        fileId: it.fileId,
-        originalFilename: it.originalFilename,
-        width: it.width,
-        height: it.height,
-        outputFormat: it.outputFormat,
-        status: it.status,
-        detectedRegions: it.detectedRegions || [],
-        processingMs: it.processingMs,
-        methodUsed: it.methodUsed,
-        warning: it.warning,
-        error: it.error,
-        originalBlob: origBlob,
-        maskBlob,
-        resultBlob: resBlob,
-        originalUrl: origBlob ? URL.createObjectURL(origBlob) : null,
-        maskUrl: maskBlob ? URL.createObjectURL(maskBlob) : null,
-        resultUrl: resBlob ? URL.createObjectURL(resBlob) : null,
-      });
-    }
-
-    let zipBlob: Blob | null = null;
-    let zipUrl: string | null = null;
-    if (job.zipUrl) {
-      zipBlob = await this.fetchBlob(job.zipUrl);
-      zipUrl = URL.createObjectURL(zipBlob);
-    }
-
-    return {
-      jobId: job.jobId,
-      mode: job.mode,
-      useOcr: job.useOcr,
-      outputFormat: job.outputFormat,
-      totalFiles: job.totalFiles,
-      completedFiles: job.completedFiles,
-      failedFiles: job.failedFiles,
-      items,
-      zipBlob,
-      zipUrl,
-    };
   }
 
   private async fetchBlob(url: string): Promise<Blob> {
@@ -418,6 +530,7 @@ export class WmRemoverStateService {
         totalFiles: sess.totalFiles,
         completedFiles: sess.completedFiles,
         failedFiles: sess.failedFiles,
+        qualityReviewCount: sess.qualityReviewCount,
         zipBlob: sess.zipBlob,
         items: sess.items.map((it) => ({
           fileId: it.fileId,
@@ -426,9 +539,11 @@ export class WmRemoverStateService {
           height: it.height,
           outputFormat: it.outputFormat,
           status: it.status,
+          progress: it.progress,
           detectedRegions: it.detectedRegions,
           processingMs: it.processingMs,
           methodUsed: it.methodUsed,
+          needsReview: it.needsReview,
           warning: it.warning,
           error: it.error,
           originalBlob: it.originalBlob,
@@ -484,7 +599,9 @@ export class WmRemoverStateService {
     const validExt = (WM_REMOVER_LIMITS.acceptedExtensions as readonly string[]).includes(ext);
     const validMime = (WM_REMOVER_LIMITS.acceptedMimeTypes as readonly string[]).includes(file.type);
     if (!validExt && !validMime) {
-      this.errorMessage.set(`Unsupported file "${file.name}". Upload JPG, PNG, or WebP images.`);
+      this.errorMessage.set(
+        `Unsupported file "${file.name}". Upload JPG, PNG, WebP, HEIC, AVIF, GIF, BMP, TIFF, or SVG images.`
+      );
       return null;
     }
     if (file.size === 0) {
@@ -496,9 +613,18 @@ export class WmRemoverStateService {
       return null;
     }
 
-    const previewUrl = URL.createObjectURL(file);
+    let previewUrl = URL.createObjectURL(file);
     try {
-      const dims = await this.probeDimensions(previewUrl);
+      let dims: { width: number; height: number };
+      try {
+        dims = await this.probeDimensions(previewUrl);
+      } catch {
+        // Formats such as HEIC/TIFF may need server-side decode for browser <img> preview
+        URL.revokeObjectURL(previewUrl);
+        const pngBlob = await this.api.renderPreview(file);
+        previewUrl = URL.createObjectURL(pngBlob);
+        dims = await this.probeDimensions(previewUrl);
+      }
       if (Math.max(dims.width, dims.height) > WM_REMOVER_LIMITS.maxDimensionPx) {
         URL.revokeObjectURL(previewUrl);
         this.errorMessage.set(

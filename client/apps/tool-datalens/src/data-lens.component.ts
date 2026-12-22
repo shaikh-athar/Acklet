@@ -1,7 +1,7 @@
 import { Component, ChangeDetectionStrategy, signal, computed, ViewChild, HostListener, OnInit, inject, effect, input, output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { ToolI18nService, ToolThemeService } from '@acklet/tool-shell';
+import { ToastService, ToolI18nService, ToolThemeService } from '@acklet/tool-shell';
 import { resolveActiveOperationFromLocation, applyOperationSeoTags } from '@acklet/shared';
 import { DataLensService, JsonLensOptions, JsonLensResult, DiffResult } from './services/data-lens.service';
 import { DataLensHistoryService, HistoryGroup, HistoryItem } from './services/data-lens-history.service';
@@ -14,7 +14,6 @@ import { JsonLensInspectorComponent } from './components/data-lens-inspector.com
 import { JsonLensPrivacyModalComponent } from './components/data-lens-privacy-modal.component';
 import { JsonLensHistoryDrawerComponent } from './components/data-lens-history-drawer.component';
 import { JsonLensCommandPaletteComponent } from './components/data-lens-command-palette.component';
-import { JsonLensToastContainerComponent } from './components/data-lens-toast-container.component';
 import { JsonLensSettingsDrawerComponent, JsonLensSettings } from './components/data-lens-settings-drawer.component';
 import { JsonLensSeoFooterComponent } from './components/data-lens-seo-footer.component';
 import { JsonLensDiffComponent } from './components/data-lens-diff.component';
@@ -35,7 +34,6 @@ import { TranslocoPipe } from '@jsverse/transloco';
     JsonLensPrivacyModalComponent,
     JsonLensHistoryDrawerComponent,
     JsonLensCommandPaletteComponent,
-    JsonLensToastContainerComponent,
     JsonLensSettingsDrawerComponent,
     JsonLensSeoFooterComponent,
     FeedbackModalComponent, TranslocoPipe
@@ -49,13 +47,13 @@ export class JsonLensComponent implements OnInit {
   @ViewChild(JsonLensInspectorComponent) inspectorComponent!: JsonLensInspectorComponent;
   @ViewChild('inspectorComp') inspectorComp?: JsonLensInspectorComponent;
   @ViewChild('editorComp') editorComp?: JsonLensEditorComponent;
-  @ViewChild(JsonLensToastContainerComponent) toastContainer?: JsonLensToastContainerComponent;
   @ViewChild(JsonLensPrivacyModalComponent) privacyModal!: JsonLensPrivacyModalComponent;
 
   readonly externalActiveTab = input<string>('format');
   readonly activeTabChange = output<string>();
 
   private readonly toolThemeService = inject(ToolThemeService, { optional: true });
+  private readonly toastService = inject(ToastService, { optional: true });
   private readonly i18n = inject(ToolI18nService, { optional: true });
   readonly localTheme = signal<'dark' | 'light'>('dark');
   readonly theme = computed<'dark' | 'light'>(() => {
@@ -1450,9 +1448,7 @@ export class JsonLensComponent implements OnInit {
   }
 
   triggerToast(msg: string, type: 'success' | 'info' | 'warning' = 'success') {
-    if (this.toastContainer) {
-      this.toastContainer.showToast(msg, type);
-    }
+    this.toastService?.show(type, msg);
   }
 
   async restoreHistoryItem(item: HistoryItem) {

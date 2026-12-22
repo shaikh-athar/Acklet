@@ -5,8 +5,9 @@ import {
   DropZoneRejectedFile,
   FileTransferService,
   PresetChipItem,
+  ToastService,
   ToolHeroComponent,
-  TsErrorBannerComponent,
+  ToolI18nService,
   TsToolContentComponent,
 } from '@acklet/tool-shell';
 import { TOOL_REGISTRY } from '@acklet/tool-registry';
@@ -18,25 +19,11 @@ import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-wm-remover-landing',
   standalone: true,
-  imports: [ToolHeroComponent, TsErrorBannerComponent, TsToolContentComponent, TranslocoPipe],
+  imports: [ToolHeroComponent, TsToolContentComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="wm-landing-page">
-      <!-- Section 1: Deep-link / Validation Banner -->
-      <section class="wm-landing-notice-section" [attr.aria-label]="'watermark-remover.wmRemoverLanding.statusNoticeAria' | transloco">
-        @if (state.noticeMessage(); as notice) {
-          <div class="wm-notice-wrap">
-            <ts-error-banner
-              variant="info"
-              [title]="'watermark-remover.wmRemoverLanding.noImageLoadedTitle' | transloco"
-              [message]="notice"
-              (dismiss)="state.noticeMessage.set(null)"
-            />
-          </div>
-        }
-      </section>
-
-      <!-- Section 2: Hero Upload Workspace -->
+      <!-- Section 1: Hero Upload Workspace -->
       <section class="wm-landing-hero-section" [attr.aria-label]="'watermark-remover.wmRemoverLanding.uploadImageForWatermarkRemovalAria' | transloco">
         <ts-tool-hero
           headingId="wm-remover-hero-heading"
@@ -54,14 +41,13 @@ import { TranslocoPipe } from '@jsverse/transloco';
           [maxFileSizeBytes]="limits.maxFileSizeBytes"
           [maxFiles]="limits.maxBatchFiles"
           [showDropOverlay]="true"
-          dropOverlayText="Drop JPG, PNG, or WebP images here"
+          dropOverlayText="Drop JPG, PNG, WebP, HEIC, AVIF, GIF, BMP, TIFF, or SVG images here"
           [popularLabel]="content.landing.popularLabel"
           [popularAriaLabel]="content.landing.popularAriaLabel"
           [chipGroups]="content.landing.popularChipGroups"
           [chipCycleIntervalMs]="4000"
           [activeChipId]="state.activeChipId()"
           [openPickerOnChipSelect]="true"
-          [externalError]="state.errorMessage()"
           (presetSelected)="onPresetSelected($event)"
           (filesSelected)="onFilesSelected($event)"
           (filesRejected)="onFilesRejected($event)"
@@ -90,13 +76,6 @@ import { TranslocoPipe } from '@jsverse/transloco';
       gap: 16px;
       width: 100%;
     }
-    .wm-notice-wrap {
-      max-width: 720px;
-      margin: 8px auto 0;
-      padding: 0 16px;
-      width: 100%;
-      box-sizing: border-box;
-    }
     .wm-landing-info-section {
       max-width: 1040px;
       width: 100%;
@@ -109,6 +88,8 @@ import { TranslocoPipe } from '@jsverse/transloco';
 export class WmRemoverLandingComponent {
   private readonly router = inject(Router);
   private readonly fileTransfer = inject(FileTransferService);
+  private readonly toast = inject(ToastService, { optional: true });
+  private readonly i18n = inject(ToolI18nService, { optional: true });
   readonly state = inject(WmRemoverStateService);
   readonly content = WM_REMOVER_CONTENT;
   readonly limits = WM_REMOVER_LIMITS;
@@ -120,6 +101,27 @@ export class WmRemoverLandingComponent {
       if (pending.length > 0) {
         untracked(() => {
           void this.handleFiles(pending);
+        });
+      }
+    });
+
+    effect(() => {
+      const notice = this.state.noticeMessage();
+      if (notice) {
+        untracked(() => {
+          const title = this.i18n?.t('watermark-remover.wmRemoverLanding.noImageLoadedTitle') || 'No Image Loaded';
+          this.toast?.info(notice, title);
+          this.state.noticeMessage.set(null);
+        });
+      }
+    });
+
+    effect(() => {
+      const err = this.state.errorMessage();
+      if (err) {
+        untracked(() => {
+          this.toast?.error(err);
+          this.state.errorMessage.set(null);
         });
       }
     });

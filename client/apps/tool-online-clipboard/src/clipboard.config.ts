@@ -6,7 +6,6 @@ export const CLIPBOARD_CONFIG = {
   maxTotalShareSizeBytes: 500 * 1024 * 1024, // 500 MB total clipboard capacity
   textWarningThreshold: 0.9, // 90%
   chunkSize: 5 * 1024 * 1024, // 5 MB
-  toastDurationMs: 6000,
   syncHighlightDurationMs: 1500,
   defaultExpiryHours: 168, // 7 days default
   retentionOptions: [

@@ -21,8 +21,9 @@ import {
   FileTransferService,
   HlmButton,
   HlmInput,
+  ToastService,
+  ToolI18nService,
   ToolThemeService,
-  TsErrorBannerComponent,
   TsIconComponent,
   TsProgressBarComponent,
   TsTooltipDirective,
@@ -52,7 +53,6 @@ import { TranslocoPipe } from '@jsverse/transloco';
     HlmInput,
     TsIconComponent,
     TsProgressBarComponent,
-    TsErrorBannerComponent,
     TsTooltipDirective,
     AudioFormatSelectorComponent, TranslocoPipe,
   ],
@@ -115,15 +115,6 @@ import { TranslocoPipe } from '@jsverse/transloco';
             </button>
           </div>
         </div>
-
-        @if (state.errorMessage(); as err) {
-          <ts-error-banner
-            variant="error"
-            [title]="'audio-trimmer.audioTrimmerInput.audioErrorTitle' | transloco"
-            [message]="err"
-            (dismiss)="state.errorMessage.set(null)"
-          />
-        }
 
         <div class="aw-header-row">
           <div class="aw-file-identity">
@@ -1099,7 +1090,21 @@ export class AudioTrimmerInputComponent implements OnInit, OnDestroy {
   private pendingSelectionPreview = false;
   private previewTriggeredByPointer = false;
 
+  private readonly toast = inject(ToastService, { optional: true });
+  private readonly i18n = inject(ToolI18nService, { optional: true });
+
   constructor() {
+    effect(() => {
+      const err = this.state.errorMessage();
+      if (err) {
+        untracked(() => {
+          const title = this.i18n?.t('audio-trimmer.audioTrimmerInput.audioErrorTitle') || 'Audio Error';
+          this.toast?.error(err, title);
+          this.state.errorMessage.set(null);
+        });
+      }
+    });
+
     effect(() => {
       const pending = this.fileTransfer.consumePendingFiles();
       if (pending.length > 0) {

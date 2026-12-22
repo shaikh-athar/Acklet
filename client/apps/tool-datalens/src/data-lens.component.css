@@ -3933,30 +3933,6 @@ app-inspector-empty-state {
   color: var(--jl-text-secondary);
 }
 
-/* Section 38 Toast System Styling */
-.toast-container {
-  position: fixed;
-  bottom: 1.5rem;
-  right: 1.5rem;
-  z-index: 999999 !important;
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  pointer-events: none;
-}
-
-.toast-item {
-  background: var(--jl-surface-secondary);
-  border: 1px solid var(--jl-accent);
-  color: var(--jl-text-main);
-  padding: 0.55rem 1rem;
-  border-radius: 6px;
-  font-size: 0.78rem;
-  font-weight: 500;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
-  animation: slideInToast 0.2s ease-out forwards;
-}
-
 /* Section 41 Share Feature Modal Styling */
 .share-modal {
   width: 520px;

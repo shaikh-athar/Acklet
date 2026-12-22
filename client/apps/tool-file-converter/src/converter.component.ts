@@ -18,6 +18,7 @@ import {
   DropZoneDirective,
   FeedbackContextService,
   ToolI18nService,
+  ToastService,
   TsNextStepSuggestionsComponent,
   type SuggestionResultContext
 } from '@acklet/tool-shell';
@@ -359,6 +360,7 @@ export class FileConverterComponent implements OnInit, OnDestroy {
   readonly cloudGoogleDrive = inject(CloudGoogleDriveService, { optional: true });
   readonly cloudClipboard = inject(CloudClipboardService, { optional: true });
   private readonly feedbackCtx = inject(FeedbackContextService, { optional: true });
+  private readonly toastService = inject(ToastService, { optional: true });
   readonly sourceIcons = SOURCE_ICONS;
   readonly platformIcons = PLATFORM_ICONS;
   readonly platformStatus = signal<PlatformStatusResponse>({
@@ -822,7 +824,6 @@ export class FileConverterComponent implements OnInit, OnDestroy {
     return 'is-neutral';
   }
 
-  readonly toast = signal<ConverterToast | null>(null);
   readonly currentBatchJobId = signal<string | null>(null);
   readonly zipDownloadUrl = signal<string | null>(null);
   readonly screenReaderStatus = signal<string>('');
@@ -836,7 +837,6 @@ export class FileConverterComponent implements OnInit, OnDestroy {
   private readonly activeFileSubs = new Map<string, Subscription>();
   private readonly cancelledFileIds = new Set<string>();
   private readonly renamedFileIds = new Set<string>();
-  private toastTimer?: any;
 
   constructor() {
     if (typeof window !== 'undefined') {
@@ -1305,9 +1305,6 @@ export class FileConverterComponent implements OnInit, OnDestroy {
       clearTimeout(this.pollTimeoutId);
       this.pollTimeoutId = undefined;
     }
-    if (this.toastTimer) {
-      clearTimeout(this.toastTimer);
-    }
     if (this.closeMenuTimer) {
       clearTimeout(this.closeMenuTimer);
     }
@@ -1595,17 +1592,8 @@ export class FileConverterComponent implements OnInit, OnDestroy {
     }
   }
 
-  showToast(type: 'success' | 'error' | 'warning' | 'info', message: string, durationMs: number = 3200): void {
-    if (this.toastTimer) {
-      clearTimeout(this.toastTimer);
-    }
-    this.toast.set({ type, message, isLeaving: false });
-    this.toastTimer = setTimeout(() => {
-      this.toast.update(t => t ? { ...t, isLeaving: true } : null);
-      this.toastTimer = setTimeout(() => {
-        this.toast.set(null);
-      }, 250);
-    }, durationMs);
+  showToast(type: 'success' | 'error' | 'warning' | 'info', message: string, _durationMs?: number): void {
+    this.toastService?.show(type, message);
   }
 
   onEmptyPickerChange(event: Event): void {

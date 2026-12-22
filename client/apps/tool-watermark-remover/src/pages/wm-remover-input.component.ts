@@ -5,6 +5,7 @@ import {
   ElementRef,
   HostListener,
   OnInit,
+  computed,
   inject,
   signal,
   viewChild,
@@ -13,9 +14,11 @@ import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import {
   HlmButton,
-  TsErrorBannerComponent,
+  ToastService,
+  ToolI18nService,
   TsIconComponent,
   TsProgressBarComponent,
+  bindToastSignal,
 } from '@acklet/tool-shell';
 import { formatBytes } from '@acklet/shared';
 import {
@@ -24,15 +27,25 @@ import {
   WmMaskTool,
   WmOutputFormat,
   WmRemovalMode,
-  WmSensitivity,
+  WmSavedMarkMatch,
 } from '../models/wm-remover.models';
+
+interface PerImageEditorState {
+  fullMaskCanvas: HTMLCanvasElement | null;
+  undoStack: ImageData[];
+  detectedRegions: WmDetectedRegion[];
+  noWatermarkFound: boolean;
+  matchedMark: WmSavedMarkMatch | null;
+  hasMaskPixels: boolean;
+}
 import { WmRemoverStateService } from '../services/wm-remover-state.service';
+import { WmRemoverLibraryService } from '../services/wm-remover-library.service';
 
 import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-wm-remover-input',
   standalone: true,
-  imports: [CommonModule, HlmButton, TsIconComponent, TsProgressBarComponent, TsErrorBannerComponent, TranslocoPipe],
+  imports: [CommonModule, HlmButton, TsIconComponent, TsProgressBarComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <input
@@ -47,20 +60,10 @@ import { TranslocoPipe } from '@jsverse/transloco';
 
     @if (state.primaryFile(); as primary) {
       <div class="wm-input-layout" (dragover)="onDragOver($event)" (drop)="onDrop($event)">
-        @if (state.errorMessage(); as err) {
-          <ts-error-banner
-            variant="error"
-            [title]="'watermark-remover.wmRemoverInput.detectionProcessingErrorTitle' | transloco"
-            [message]="err"
-            (dismiss)="state.errorMessage.set(null)"
-          />
-        }
-
         <div class="wm-workspace-grid">
-          <!-- Left Studio Canvas / Batch Queue (Exact equal height in 100vh) -->
+          <!-- Left Studio Canvas (Shared mask directly on image 1 for single & batch — no queue screen) -->
           <section
             class="wm-panel wm-stage-panel"
-            [class.is-batch]="state.isBatch() && stageTab() === 'queue'"
             [attr.aria-label]="'watermark-remover.wmRemoverInput.watermarkMaskEditorAria' | transloco"
           >
             <header class="wm-stage-header">
@@ -79,9 +82,9 @@ import { TranslocoPipe } from '@jsverse/transloco';
                 <div class="wm-stage-title-wrap">
                   @if (state.isBatch()) {
                     <h1 class="wm-stage-title" tabindex="-1">
-                      <span class="sr-only">{{ 'watermark-remover.wmRemoverInput.watermarkRemoverUpload' | transloco }} </span>{{ state.files().length }} {{ 'watermark-remover.input.imagesQueued' | transloco }}
+                      <span class="sr-only">{{ 'watermark-remover.wmRemoverInput.watermarkRemoverUpload' | transloco }} </span>{{ 'watermark-remover.wmRemoverInput.batchImagesCount' | transloco : { count: state.files().length } }}
                     </h1>
-                    <span class="wm-stage-meta">{{ 'watermark-remover.wmRemoverInput.batchModeZipDownloadReadyAfter' | transloco }}</span>
+                    <span class="wm-stage-meta">{{ (state.mode() === 'semi-transparent' && state.canUseBatchClean() ? 'watermark-remover.wmRemoverInput.batchSharedMarkHint' : 'watermark-remover.wmRemoverInput.batchPerImageHint') | transloco }}</span>
                   } @else {
                     <h1 class="wm-stage-title" tabindex="-1" [title]="primary.file.name">
                       <span class="sr-only">{{ 'watermark-remover.wmRemoverInput.watermarkRemoverUpload' | transloco }} </span><span translate="no">{{ primary.file.name }}</span>
@@ -92,26 +95,20 @@ import { TranslocoPipe } from '@jsverse/transloco';
               </div>
 
               <div class="wm-stage-header-actions">
-                @if (state.isBatch()) {
-                  <div class="wm-stage-mode-tabs" role="tablist">
-                    <button
-                      type="button"
-                      class="wm-mini-tab"
-                      [class.is-active]="stageTab() === 'queue'"
-                      (click)="stageTab.set('queue')"
-                    >
-                      {{ 'watermark-remover.wmRemoverInput.queue' | transloco : { v0: (state.files().length) } }}
-                    </button>
-                    <button
-                      type="button"
-                      class="wm-mini-tab"
-                      [class.is-active]="stageTab() === 'canvas'"
-                      (click)="stageTab.set('canvas')"
-                    >
-                      {{ 'watermark-remover.wmRemoverInput.maskEditor' | transloco }}
-                    </button>
-                  </div>
-                }
+                <button
+                  type="button"
+                  hlmBtn variant="outline"
+                  size="sm"
+                  class="wm-btn-ghost"
+                  [disabled]="state.isProcessing()"
+                  (click)="openLibrary()"
+                >
+                  <ts-icon name="bookmark" [size]="14" />
+                  <span>{{ 'watermark-remover.library.savedMarksBtn' | transloco }}</span>
+                  @if (savedMarks().length > 0) {
+                    <span class="wm-badge-count font-mono">{{ savedMarks().length }}</span>
+                  }
+                </button>
 
                 <button
                   type="button"
@@ -122,8 +119,9 @@ import { TranslocoPipe } from '@jsverse/transloco';
                   (click)="detectAndPaint()"
                 >
                   <ts-icon name="wand-2" [size]="14" />
-                  <span>{{ state.isDetecting() ? 'Detecting...' : 'Auto-Detect' }}</span>
+                  <span>{{ (state.isDetecting() ? 'watermark-remover.wmRemoverInput.detecting' : 'watermark-remover.wmRemoverInput.detectWatermark') | transloco }}</span>
                 </button>
+
                 <button
                   type="button"
                   hlmBtn variant="outline"
@@ -135,6 +133,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
                   <ts-icon name="plus" [size]="14" />
                   <span>{{ 'watermark-remover.batchDashboard.addImages' | transloco }}</span>
                 </button>
+
                 <button
                   type="button"
                   hlmBtn variant="outline"
@@ -149,135 +148,219 @@ import { TranslocoPipe } from '@jsverse/transloco';
               </div>
             </header>
 
-            @if (state.isBatch() && stageTab() === 'queue') {
-              <div class="wm-gallery-scroll">
-                <div class="wm-gallery-grid">
-                  @for (item of state.files(); track item.id) {
-                    <article class="wm-thumb-card">
-                      <div class="wm-thumb-media">
-                        <img [src]="item.previewUrl" [alt]="item.file.name" class="wm-thumb-img" />
-                        @if (!state.isProcessing()) {
-                          <button
-                            type="button"
-                            class="wm-remove-btn"
-                            (click)="removeFile(item.id)"
-                            [attr.aria-label]="'Remove ' + item.file.name"
-                            [attr.title]="'watermark-remover.batchDashboard.removeImageTitle' | transloco"
-                          >
-                            <ts-icon name="x" [size]="13" />
-                          </button>
-                        }
-                      </div>
-                      <div class="wm-thumb-meta">
-                        <span class="wm-thumb-name" translate="no" [title]="item.file.name">{{ item.file.name }}</span>
-                        <span class="wm-thumb-specs font-mono">{{ formatSize(item.sizeBytes) }}</span>
-                      </div>
-                    </article>
-                  }
+            <!-- Saved Mark Auto-Match Banner -->
+            @if (matchedMark(); as m) {
+              <div class="wm-saved-match-banner" role="status">
+                <div class="wm-saved-match-info">
+                  <ts-icon name="bookmark" [size]="14" />
+                  <span>{{ 'watermark-remover.library.savedMarkFound' | transloco : { name: m.name } }}</span>
                 </div>
-              </div>
-            } @else {
-              <div class="wm-tool-bar">
-                <div class="wm-tool-group">
+                <div class="wm-saved-match-actions">
                   <button
                     type="button"
-                    class="wm-tool-btn"
-                    [class.is-active]="activeTool() === 'brush'"
-                    (click)="activeTool.set('brush')"
+                    class="wm-match-apply-btn"
+                    [disabled]="state.isProcessing()"
+                    (click)="applySavedMatch(m)"
                   >
-                    <ts-icon name="brush" [size]="14" />
-                    <span>{{ 'watermark-remover.watermarkToolbar.brush' | transloco }}</span>
+                    {{ 'watermark-remover.library.apply' | transloco }}
                   </button>
                   <button
                     type="button"
-                    class="wm-tool-btn"
-                    [class.is-active]="activeTool() === 'rect'"
-                    (click)="activeTool.set('rect')"
+                    class="wm-match-dismiss-btn"
+                    (click)="matchedMark.set(null)"
+                    [attr.aria-label]="'common.actions.dismiss' | transloco"
                   >
-                    <ts-icon name="square" [size]="14" />
-                    <span>{{ 'watermark-remover.watermarkToolbar.rectangle' | transloco }}</span>
-                  </button>
-                  <button
-                    type="button"
-                    class="wm-tool-btn"
-                    [class.is-active]="activeTool() === 'eraser'"
-                    (click)="activeTool.set('eraser')"
-                  >
-                    <ts-icon name="eraser" [size]="14" />
-                    <span>{{ 'watermark-remover.watermarkToolbar.eraser' | transloco }}</span>
-                  </button>
-                </div>
-
-                @if (activeTool() !== 'rect') {
-                  <label class="wm-brush-size">
-                    <span>{{ 'watermark-remover.batchDashboard.size' | transloco }}</span>
-                    <input
-                      type="range"
-                      min="8"
-                      max="120"
-                      [value]="brushSize()"
-                      (input)="brushSize.set(+$any($event.target).value)"
-                    />
-                    <span class="font-mono">{{ brushSize() }}px</span>
-                  </label>
-                }
-
-                <div class="wm-tool-group">
-                  <button
-                    type="button"
-                    class="wm-tool-btn"
-                    [disabled]="undoStack().length === 0"
-                    (click)="undo()"
-                  >
-                    <ts-icon name="undo" [size]="14" />
-                    <span>{{ 'watermark-remover.watermarkToolbar.undoAria' | transloco }}</span>
-                  </button>
-                  <button type="button" class="wm-tool-btn" (click)="clearMask()">
-                    <ts-icon name="trash-2" [size]="14" />
-                    <span>{{ 'common.actions.clear' | transloco }}</span>
+                    <ts-icon name="x" [size]="13" />
                   </button>
                 </div>
               </div>
+            }
 
-              <div class="wm-canvas-stage">
-                <div class="wm-stage-inner">
-                  <div class="wm-canvas-frame">
-                    <img
-                      #sourceImg
-                      [src]="primary.previewUrl"
-                      [attr.alt]="'watermark-remover.wmRemoverInput.imageToClean' | transloco"
-                      class="wm-source-img"
-                      (load)="onImageReady()"
-                    />
-                    <canvas
-                      #maskCanvas
-                      class="wm-mask-canvas"
-                      (pointerdown)="onPointerDown($event)"
-                      (pointermove)="onPointerMove($event)"
-                      (pointerup)="onPointerUp($event)"
-                      (pointercancel)="onPointerUp($event)"
-                    ></canvas>
-                  </div>
-                </div>
+            <div class="wm-tool-bar">
+              <div class="wm-tool-group">
+                <button
+                  type="button"
+                  class="wm-tool-btn"
+                  [class.is-active]="activeTool() === 'brush'"
+                  (click)="activeTool.set('brush')"
+                >
+                  <ts-icon name="brush" [size]="14" />
+                  <span>{{ 'watermark-remover.watermarkToolbar.brush' | transloco }}</span>
+                </button>
+                <button
+                  type="button"
+                  class="wm-tool-btn"
+                  [class.is-active]="activeTool() === 'rect'"
+                  (click)="activeTool.set('rect')"
+                >
+                  <ts-icon name="square" [size]="14" />
+                  <span>{{ 'watermark-remover.watermarkToolbar.rectangle' | transloco }}</span>
+                </button>
+                <button
+                  type="button"
+                  class="wm-tool-btn"
+                  [class.is-active]="activeTool() === 'eraser'"
+                  (click)="activeTool.set('eraser')"
+                >
+                  <ts-icon name="eraser" [size]="14" />
+                  <span>{{ 'watermark-remover.watermarkToolbar.eraser' | transloco }}</span>
+                </button>
               </div>
 
-              @if (state.detectedRegions().length > 0) {
-                <div class="wm-regions-strip">
-                  <span class="wm-regions-label">{{ 'watermark-remover.wmRemoverInput.detectedRegionS' | transloco : { v0: (state.detectedRegions().length) } }}</span>
-                  @for (reg of state.detectedRegions(); track $index) {
-                    <span class="wm-region-pill font-mono">{{ reg.source | uppercase }}</span>
-                  }
-                </div>
+              @if (activeTool() !== 'rect') {
+                <label class="wm-brush-size">
+                  <span>{{ 'watermark-remover.batchDashboard.size' | transloco }}</span>
+                  <input
+                    type="range"
+                    min="8"
+                    max="120"
+                    [value]="brushSize()"
+                    (input)="brushSize.set(+$any($event.target).value)"
+                  />
+                  <span class="font-mono">{{ brushSize() }}px</span>
+                </label>
               }
+
+              <div class="wm-tool-group">
+                <button
+                  type="button"
+                  class="wm-tool-btn"
+                  [disabled]="undoStack().length === 0"
+                  (click)="undo()"
+                >
+                  <ts-icon name="undo" [size]="14" />
+                  <span>{{ 'watermark-remover.watermarkToolbar.undoAria' | transloco }}</span>
+                </button>
+                <button type="button" class="wm-tool-btn" (click)="clearMask()">
+                  <ts-icon name="trash-2" [size]="14" />
+                  <span>{{ 'common.actions.clear' | transloco }}</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="wm-canvas-stage" (wheel)="onStageWheel($event)">
+              <div class="wm-stage-inner" [class.is-zoomed]="isZoomed()">
+                <div
+                  class="wm-canvas-frame"
+                  [class.is-zoomed]="isZoomed()"
+                  [style.width.px]="zoomedWidth()"
+                  [style.height.px]="zoomedHeight()"
+                >
+                  <img
+                    #sourceImg
+                    [src]="primary.previewUrl"
+                    [attr.alt]="'watermark-remover.wmRemoverInput.imageToClean' | transloco"
+                    class="wm-source-img"
+                    [class.is-pixelated]="effectiveZoom() > 1"
+                    (load)="onImageReady()"
+                  />
+                  <canvas
+                    #maskCanvas
+                    class="wm-mask-canvas"
+                    [style.cursor]="canvasCursor()"
+                    (pointerdown)="onPointerDown($event)"
+                    (pointermove)="onPointerMove($event)"
+                    (pointerup)="onPointerUp($event)"
+                    (pointercancel)="onPointerUp($event)"
+                  ></canvas>
+                  @for (r of state.detectedRegions(); track $index) {
+                    <button
+                      type="button"
+                      class="wm-region-outline"
+                      [style.left.%]="(r.x / primary.width) * 100"
+                      [style.top.%]="(r.y / primary.height) * 100"
+                      [style.width.%]="(r.width / primary.width) * 100"
+                      [style.height.%]="(r.height / primary.height) * 100"
+                      [disabled]="state.isProcessing()"
+                      [attr.aria-label]="'watermark-remover.wmRemoverInput.clickToRemoveRegion' | transloco"
+                      [attr.title]="'watermark-remover.wmRemoverInput.clickToRemoveRegion' | transloco"
+                      (pointerdown)="$event.stopPropagation()"
+                      (click)="removeDetectedRegion($index); $event.stopPropagation()"
+                    >
+                      <span class="wm-region-dismiss" aria-hidden="true">×</span>
+                    </button>
+                  }
+                </div>
+              </div>
+
+              <div class="wm-zoom-rail" role="group" [attr.aria-label]="'watermark-remover.wmRemoverInput.zoomControlsAria' | transloco">
+                <button
+                  type="button"
+                  class="wm-zoom-btn"
+                  [disabled]="!canZoomIn()"
+                  (click)="zoomIn()"
+                  [attr.aria-label]="'watermark-remover.wmRemoverInput.zoomIn' | transloco"
+                  [attr.title]="'watermark-remover.wmRemoverInput.zoomIn' | transloco"
+                >
+                  <ts-icon name="plus" [size]="14" />
+                </button>
+                <button
+                  type="button"
+                  class="wm-zoom-readout font-mono"
+                  (click)="resetZoom()"
+                  [attr.title]="'watermark-remover.wmRemoverInput.resetZoomFit' | transloco"
+                  [attr.aria-label]="'watermark-remover.wmRemoverInput.resetZoomFit' | transloco"
+                >
+                  {{ zoomLevel() === null ? ('watermark-remover.wmRemoverInput.zoomFit' | transloco) : zoomLabel() }}
+                </button>
+                <button
+                  type="button"
+                  class="wm-zoom-btn"
+                  [disabled]="!canZoomOut()"
+                  (click)="zoomOut()"
+                  [attr.aria-label]="'watermark-remover.wmRemoverInput.zoomOut' | transloco"
+                  [attr.title]="'watermark-remover.wmRemoverInput.zoomOut' | transloco"
+                >
+                  <ts-icon name="minus" [size]="14" />
+                </button>
+              </div>
+            </div>
+
+            @if (state.isBatch()) {
+              <div class="wm-batch-filmstrip" [attr.aria-label]="'watermark-remover.wmRemoverInput.batchFilesAria' | transloco">
+                @for (item of state.files(); track item.id) {
+                  <div
+                    class="wm-strip-item"
+                    [class.is-primary]="primary.id === item.id"
+                    role="button"
+                    tabindex="0"
+                    [attr.aria-pressed]="primary.id === item.id"
+                    [attr.aria-label]="item.file.name"
+                    (click)="selectFile(item.id)"
+                    (keydown.enter)="selectFile(item.id)"
+                    (keydown.space)="$event.preventDefault(); selectFile(item.id)"
+                  >
+                    <img [src]="item.previewUrl" [alt]="item.file.name" class="wm-strip-thumb" />
+                    <span class="wm-strip-name" translate="no" [title]="item.file.name">{{ item.file.name }}</span>
+                    @if (hasEditsFor(item.id)) {
+                      <span
+                        class="wm-strip-edited-dot"
+                        [attr.aria-label]="'watermark-remover.wmRemoverInput.maskApplied' | transloco"
+                        [attr.title]="'watermark-remover.wmRemoverInput.maskApplied' | transloco"
+                      ></span>
+                    }
+                    @if (!state.isProcessing()) {
+                      <button
+                        type="button"
+                        class="wm-strip-remove"
+                        (click)="$event.stopPropagation(); removeFile(item.id)"
+                        [attr.aria-label]="'Remove ' + item.file.name"
+                      >
+                        <ts-icon name="x" [size]="11" />
+                      </button>
+                    }
+                  </div>
+                }
+              </div>
             }
           </section>
 
-          <!-- Right Controls Panel (Exact equal fixed height) -->
+          <!-- Right Controls Panel -->
           <aside class="wm-panel wm-options-panel" [attr.aria-label]="'watermark-remover.wmRemoverInput.watermarkRemovalSettingsAria' | transloco">
             <div class="wm-options-body">
               <div class="wm-option-block">
                 <span class="wm-section-label">{{ 'watermark-remover.wmRemoverInput.removalMode' | transloco }}</span>
-                <div class="wm-segmented">
+                <div class="wm-segmented" [class.is-dual]="state.canUseBatchClean()">
                   <button
                     type="button"
                     class="wm-seg-btn"
@@ -285,19 +368,21 @@ import { TranslocoPipe } from '@jsverse/transloco';
                     [disabled]="state.isProcessing()"
                     (click)="setMode('inpaint')"
                   >
-                    <strong>{{ 'watermark-remover.wmRemoverInput.cropInpaint' | transloco }}</strong>
-                    <span>{{ 'watermark-remover.wmRemoverInput.lamaOnnxOnCropOnly' | transloco }}</span>
+                    <strong>{{ 'watermark-remover.wmRemoverInput.smartFill' | transloco }}</strong>
+                    <span>{{ 'watermark-remover.wmRemoverInput.bestForMostWatermarks' | transloco }}</span>
                   </button>
-                  <button
-                    type="button"
-                    class="wm-seg-btn"
-                    [class.is-active]="state.mode() === 'semi-transparent'"
-                    [disabled]="state.isProcessing()"
-                    (click)="setMode('semi-transparent')"
-                  >
-                    <strong>{{ 'watermark-remover.wmRemoverInput.semiTransparent' | transloco }}</strong>
-                    <span>{{ 'watermark-remover.wmRemoverInput.invertSharedBatchMark' | transloco }}</span>
-                  </button>
+                  @if (state.canUseBatchClean()) {
+                    <button
+                      type="button"
+                      class="wm-seg-btn"
+                      [class.is-active]="state.mode() === 'semi-transparent'"
+                      [disabled]="state.isProcessing()"
+                      (click)="setMode('semi-transparent')"
+                    >
+                      <strong>{{ 'watermark-remover.wmRemoverInput.batchClean' | transloco }}</strong>
+                      <span>{{ 'watermark-remover.wmRemoverInput.forManyImagesSameMark' | transloco }}</span>
+                    </button>
+                  }
                 </div>
               </div>
 
@@ -306,8 +391,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
               <div class="wm-option-block">
                 <label class="wm-switch-row" [class.is-disabled]="state.isProcessing()">
                   <span class="wm-switch-text">
-                    <strong>{{ 'watermark-remover.wmRemoverInput.ocrTextDetection' | transloco }}</strong>
-                    <span>{{ 'watermark-remover.wmRemoverInput.autoLocateTextWatermarks' | transloco }}</span>
+                    <strong>{{ 'watermark-remover.wmRemoverInput.findTextWatermarks' | transloco }}</strong>
                   </span>
                   <input
                     type="checkbox"
@@ -320,21 +404,6 @@ import { TranslocoPipe } from '@jsverse/transloco';
                     <span class="wm-switch-thumb"></span>
                   </span>
                 </label>
-
-                <span class="wm-section-label">{{ 'watermark-remover.wmRemoverInput.autoDetectSensitivity' | transloco }}</span>
-                <div class="wm-pills">
-                  @for (s of sensitivities; track s) {
-                    <button
-                      type="button"
-                      class="wm-pill"
-                      [class.is-active]="state.sensitivity() === s"
-                      [disabled]="state.isProcessing()"
-                      (click)="setSensitivity(s)"
-                    >
-                      {{ s | titlecase }}
-                    </button>
-                  }
-                </div>
               </div>
 
               <div class="wm-divider"></div>
@@ -361,7 +430,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
               @if (state.isProcessing()) {
                 <ts-progress-bar
                   [value]="state.progress()"
-                  label="Inpainting masked crops at full resolution..."
+                  [label]="'watermark-remover.wmRemoverInput.startingRemoval' | transloco"
                   [ariaLabel]="'watermark-remover.wmRemoverInput.watermarkRemovalProgressAria' | transloco"
                 />
               } @else {
@@ -377,6 +446,51 @@ import { TranslocoPipe } from '@jsverse/transloco';
             </div>
           </aside>
         </div>
+
+        <!-- Simple Per-User Saved Watermarks Library Dialog -->
+        @if (libraryOpen()) {
+          <div class="wm-lib-backdrop" (click)="libraryOpen.set(false)">
+            <div class="wm-lib-dialog" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+              <header class="wm-lib-header">
+                <h2>{{ 'watermark-remover.library.title' | transloco }}</h2>
+                <button type="button" class="wm-match-dismiss-btn" (click)="libraryOpen.set(false)">
+                  <ts-icon name="x" [size]="15" />
+                </button>
+              </header>
+
+              @if (savedMarks().length === 0) {
+                <p class="wm-lib-empty">{{ 'watermark-remover.library.empty' | transloco }}</p>
+              } @else {
+                <div class="wm-lib-list">
+                  @for (mark of savedMarks(); track mark.id) {
+                    <div class="wm-lib-row">
+                      <img [src]="mark.templateDataUrl" [alt]="mark.name" class="wm-lib-thumb" />
+                      <div class="wm-lib-meta">
+                        <input
+                          type="text"
+                          class="wm-lib-name-input"
+                          maxlength="80"
+                          [value]="mark.name"
+                          (keydown.enter)="renameSavedMark(mark.id, $any($event.target).value)"
+                          (blur)="renameSavedMark(mark.id, $any($event.target).value)"
+                        />
+                        <span class="wm-lib-dims font-mono">{{ mark.bboxW }}×{{ mark.bboxH }} px</span>
+                      </div>
+                      <button
+                        type="button"
+                        class="wm-lib-delete-btn"
+                        (click)="deleteSavedMark(mark.id)"
+                        [attr.aria-label]="'watermark-remover.library.deleteAria' | transloco"
+                      >
+                        <ts-icon name="trash-2" [size]="14" />
+                      </button>
+                    </div>
+                  }
+                </div>
+              }
+            </div>
+          </div>
+        }
       </div>
     }
   `,
@@ -424,102 +538,98 @@ import { TranslocoPipe } from '@jsverse/transloco';
       overflow: hidden;
     }
     .wm-stage-panel { gap: 10px; }
-    .wm-stage-panel.is-batch {
-      background: transparent;
-      border-color: transparent;
-      box-shadow: none;
-      padding: 6px 4px;
-    }
     .wm-stage-header {
       flex-shrink: 0;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
       flex-wrap: wrap;
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--border);
     }
-    .wm-stage-panel.is-batch .wm-stage-header {
-      border-bottom-color: color-mix(in srgb, var(--border) 65%, transparent);
-    }
-    .wm-stage-header-left,
-    .wm-stage-header-actions {
+    .wm-stage-header-left, .wm-stage-header-actions {
       display: flex;
       align-items: center;
       gap: 8px;
       min-width: 0;
       flex-wrap: wrap;
     }
-    .wm-stage-title-wrap {
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-    }
+    .wm-stage-title-wrap { min-width: 0; display: flex; flex-direction: column; }
     .wm-stage-title {
       margin: 0;
-      font-size: 14.5px;
+      font-size: 14px;
       font-weight: 700;
       color: var(--text);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      max-width: 280px;
+      max-width: 240px;
       outline: none;
     }
-    .sr-only {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      padding: 0;
-      margin: -1px;
-      overflow: hidden;
-      clip: rect(0, 0, 0, 0);
-      white-space: nowrap;
-      border: 0;
-    }
-    .wm-stage-meta {
-      font-size: 12px;
-      color: var(--text-2);
-    }
-    .wm-btn-ghost { border-radius: 10px !important; font-weight: 600 !important; }
-    .wm-stage-mode-tabs {
+    .wm-stage-meta { font-size: 11.5px; color: var(--text-2); }
+    .wm-btn-ghost { border-radius: 10px !important; font-weight: 600 !important; display: inline-flex; align-items: center; gap: 5px; }
+    .wm-badge-count {
       display: inline-flex;
-      padding: 2px;
-      border-radius: 10px;
-      background: var(--ts-surface-inset, var(--bg));
-      border: 1px solid var(--border);
-      gap: 2px;
+      align-items: center;
+      justify-content: center;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: var(--accent-soft, rgba(37, 99, 235, 0.14));
+      color: var(--accent);
+      font-size: 10.5px;
+      font-weight: 700;
     }
-    .wm-mini-tab {
-      padding: 4px 10px;
+    .wm-saved-match-banner {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 7px 12px;
+      border-radius: 11px;
+      background: color-mix(in srgb, var(--accent) 10%, transparent);
+      border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+    .wm-saved-match-info { display: flex; align-items: center; gap: 7px; color: var(--accent); }
+    .wm-saved-match-actions { display: flex; align-items: center; gap: 6px; }
+    .wm-match-apply-btn {
       border: none;
       border-radius: 8px;
-      background: transparent;
-      color: var(--text-2);
+      padding: 4px 10px;
+      background: var(--accent);
+      color: var(--accent-ink, #fff);
       font-size: 12px;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
     }
-    .wm-mini-tab.is-active {
-      background: var(--accent);
-      color: var(--accent-ink);
+    .wm-match-dismiss-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-2);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      padding: 4px;
+      border-radius: 6px;
     }
     .wm-tool-bar {
       flex-shrink: 0;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 10px;
       flex-wrap: wrap;
     }
-    .wm-tool-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .wm-tool-group { display: flex; align-items: center; gap: 6px; }
     .wm-tool-btn {
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      height: 30px;
-      padding: 0 10px;
+      padding: 6px 10px;
       border-radius: 9px;
       border: 1px solid var(--border);
       background: var(--ts-surface-inset, var(--bg));
@@ -531,223 +641,264 @@ import { TranslocoPipe } from '@jsverse/transloco';
     .wm-tool-btn.is-active {
       background: var(--accent);
       border-color: var(--accent);
-      color: var(--accent-ink);
+      color: var(--accent-ink, #fff);
     }
     .wm-tool-btn:disabled { opacity: 0.45; cursor: not-allowed; }
-    .wm-brush-size {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 12px;
-      color: var(--text-2);
-    }
-    .wm-brush-size input { width: 88px; accent-color: var(--accent); }
+    .wm-brush-size { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-2); }
     .wm-canvas-stage {
+      position: relative;
       flex: 1 1 0%;
       min-height: 0;
-      width: 100%;
-      box-sizing: border-box;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      padding: 10px;
       border-radius: 14px;
       background: var(--ts-surface-inset, var(--bg));
-      border: 1px solid var(--border);
+      border: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
       overflow: hidden;
     }
     .wm-stage-inner {
       width: 100%;
       height: 100%;
-      min-height: 0;
       display: flex;
       align-items: center;
       justify-content: center;
-      container-type: size;
+      min-height: 0;
+    }
+    .wm-stage-inner.is-zoomed {
+      overflow: auto;
+      align-items: flex-start;
+      justify-content: flex-start;
+      scrollbar-width: thin;
     }
     .wm-canvas-frame {
       position: relative;
-      display: inline-block;
+      display: inline-flex;
       max-width: 100%;
       max-height: 100%;
       line-height: 0;
       border-radius: 10px;
       overflow: hidden;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.14);
+    }
+    .wm-canvas-frame.is-zoomed {
+      max-width: none;
+      max-height: none;
+      flex-shrink: 0;
+      margin: auto;
     }
     .wm-source-img {
       display: block;
-      max-width: 100cqw;
-      max-height: 100cqh;
+      max-width: 100%;
+      max-height: 100%;
       width: auto;
       height: auto;
+      object-fit: contain;
       user-select: none;
-      pointer-events: none;
+      -webkit-user-drag: none;
+    }
+    .wm-canvas-frame.is-zoomed .wm-source-img {
+      width: 100%;
+      height: 100%;
+      max-width: none;
+      max-height: none;
+    }
+    .wm-source-img.is-pixelated { image-rendering: pixelated; }
+    .wm-zoom-rail {
+      position: absolute;
+      right: 12px;
+      bottom: 12px;
+      z-index: 6;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: 4px;
+      border-radius: 12px;
+      background: color-mix(in srgb, var(--ts-surface-raised, var(--bg-card)) 94%, transparent);
+      border: 1px solid var(--border);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
+      backdrop-filter: blur(8px);
+    }
+    .wm-zoom-btn {
+      width: 28px;
+      height: 28px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .wm-zoom-btn:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--accent) 12%, transparent);
+      color: var(--accent);
+    }
+    .wm-zoom-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    .wm-zoom-readout {
+      border: none;
+      background: transparent;
+      color: var(--text-2);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 4px;
+      border-radius: 6px;
+      cursor: pointer;
+      min-width: 34px;
+      text-align: center;
+    }
+    .wm-zoom-readout:hover {
+      background: color-mix(in srgb, var(--text-2) 12%, transparent);
+      color: var(--text);
     }
     .wm-mask-canvas {
       position: absolute;
       inset: 0;
       width: 100%;
       height: 100%;
-      cursor: crosshair;
       touch-action: none;
     }
-    .wm-regions-strip {
+    .wm-region-outline {
+      position: absolute;
+      border: 2px dashed #ef4444;
+      background: rgba(239, 68, 68, 0.12);
+      border-radius: 4px;
+      cursor: pointer;
+      padding: 0;
+      transition: background-color 140ms ease, border-color 140ms ease;
+    }
+    .wm-region-outline:hover { background: rgba(239, 68, 68, 0.25); }
+    .wm-region-dismiss {
+      position: absolute;
+      top: -9px;
+      right: -9px;
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      background: #ef4444;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+    .wm-batch-filmstrip {
       flex-shrink: 0;
       display: flex;
       align-items: center;
-      flex-wrap: wrap;
-      gap: 6px;
+      gap: 8px;
+      overflow-x: auto;
+      padding-top: 4px;
+      scrollbar-width: thin;
     }
-    .wm-regions-label { font-size: 11.5px; font-weight: 600; color: var(--text-2); }
-    .wm-region-pill {
-      font-size: 11px;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: var(--accent-soft);
-      border: 1px solid var(--accent-border);
-      color: var(--accent-strong);
-    }
-    .wm-gallery-scroll {
-      flex: 1 1 0%;
-      min-height: 0;
-      overflow-y: auto;
-      padding-right: 4px;
-    }
-    .wm-gallery-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(176px, 1fr));
-      gap: 12px;
-      align-content: start;
-    }
-    .wm-thumb-card {
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      overflow: hidden;
-      background: var(--ts-surface-raised, var(--bg-card));
-      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
-    }
-    .wm-thumb-media {
+    .wm-strip-item {
       position: relative;
-      height: 168px;
       display: flex;
       align-items: center;
-      justify-content: center;
-      padding: 10px;
-      background: var(--ts-surface-inset, var(--bg));
-      overflow: hidden;
-    }
-    .wm-thumb-img {
-      max-width: 100%;
-      max-height: 100%;
-      border-radius: 8px;
-      object-fit: contain;
-    }
-    .wm-remove-btn {
-      position: absolute;
-      top: 8px;
-      right: 8px;
-      width: 26px;
-      height: 26px;
-      border-radius: 999px;
+      gap: 6px;
+      padding: 4px 8px 4px 4px;
+      border-radius: 10px;
       border: 1px solid var(--border);
-      background: var(--ts-surface-raised);
-      color: var(--text);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
+      background: var(--ts-surface-inset, var(--bg));
+      flex-shrink: 0;
+      max-width: 196px;
       cursor: pointer;
+      transition: border-color 140ms ease, background-color 140ms ease;
     }
-    .wm-thumb-meta {
-      padding: 9px 11px;
+    .wm-strip-item:hover {
+      border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+    }
+    .wm-strip-item:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+    .wm-strip-item.is-primary {
+      border-color: var(--accent);
+      background: color-mix(in srgb, var(--accent) 9%, var(--ts-surface-inset, var(--bg)));
+    }
+    .wm-strip-thumb { width: 32px; height: 32px; border-radius: 6px; object-fit: cover; flex-shrink: 0; }
+    .wm-strip-name { font-size: 11.5px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .wm-strip-edited-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--accent);
+      flex-shrink: 0;
+    }
+    .wm-strip-remove {
+      border: none;
+      background: transparent;
+      color: var(--text-2);
+      cursor: pointer;
+      padding: 2px;
       display: flex;
-      flex-direction: column;
-      gap: 2px;
-      border-top: 1px solid var(--border);
+      align-items: center;
     }
-    .wm-thumb-name {
-      font-size: 12.5px;
-      font-weight: 600;
-      color: var(--text);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .wm-thumb-specs { font-size: 11.5px; color: var(--text-2); }
-    .wm-options-panel {
-      justify-content: space-between;
-      gap: 12px;
-    }
-    .wm-options-body {
-      flex: 1 1 0%;
-      min-height: 0;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      padding-right: 2px;
-    }
-    .wm-divider { height: 1px; flex-shrink: 0; background: var(--border); }
+    .wm-options-panel { justify-content: space-between; gap: 14px; }
+    .wm-options-body { flex: 1 1 0%; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
     .wm-option-block { display: flex; flex-direction: column; gap: 8px; }
-    .wm-section-label { font-size: 13px; font-weight: 700; color: var(--text); }
-    .wm-segmented { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .wm-section-label { font-size: 12px; font-weight: 700; color: var(--text); }
+    .wm-segmented { display: grid; grid-template-columns: 1fr; gap: 8px; }
+    .wm-segmented.is-dual { grid-template-columns: repeat(2, 1fr); }
     .wm-seg-btn {
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-      padding: 9px 11px;
+      padding: 10px 12px;
       border-radius: 12px;
       border: 1px solid var(--border);
       background: var(--ts-surface-inset, var(--bg));
       color: var(--text);
       text-align: left;
       cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
     }
-    .wm-seg-btn strong { font-size: 12.5px; }
+    .wm-seg-btn strong { font-size: 12.5px; font-weight: 700; }
     .wm-seg-btn span { font-size: 11px; color: var(--text-2); }
     .wm-seg-btn.is-active {
-      background: var(--accent-soft);
-      border-color: var(--accent-border);
-      color: var(--accent-strong);
+      border-color: var(--accent);
+      background: color-mix(in srgb, var(--accent) 10%, var(--ts-surface-inset, var(--bg)));
     }
+    .wm-seg-btn.is-active strong { color: var(--accent); }
+    .wm-divider { height: 1px; background: color-mix(in srgb, var(--border) 65%, transparent); }
     .wm-switch-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 9px 11px;
+      padding: 10px 12px;
       border-radius: 12px;
       border: 1px solid var(--border);
       background: var(--ts-surface-inset, var(--bg));
       cursor: pointer;
-      position: relative;
     }
-    .wm-switch-text { display: flex; flex-direction: column; gap: 1px; }
-    .wm-switch-text strong { font-size: 12.5px; color: var(--text); }
-    .wm-switch-text span { font-size: 11px; color: var(--text-2); }
+    .wm-switch-text { font-size: 12.5px; color: var(--text); }
     .wm-switch-input { position: absolute; opacity: 0; pointer-events: none; }
     .wm-switch-track {
+      position: relative;
       width: 38px;
       height: 22px;
       border-radius: 999px;
-      background: var(--border);
-      padding: 2px;
-      display: inline-flex;
-      align-items: center;
+      background: color-mix(in srgb, var(--text-2) 32%, transparent);
+      transition: background-color 160ms ease;
       flex-shrink: 0;
-      transition: background-color 150ms ease;
     }
     .wm-switch-thumb {
+      position: absolute;
+      top: 2px;
+      left: 2px;
       width: 18px;
       height: 18px;
       border-radius: 999px;
       background: #fff;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
-      transition: transform 150ms ease;
+      transition: transform 160ms ease;
     }
     .wm-switch-input:checked + .wm-switch-track { background: var(--accent); }
     .wm-switch-input:checked + .wm-switch-track .wm-switch-thumb { transform: translateX(16px); }
-    .wm-pills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
     .wm-format-pills { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
     .wm-pill {
       padding: 7px 10px;
@@ -779,6 +930,82 @@ import { TranslocoPipe } from '@jsverse/transloco';
       gap: 8px;
       border-radius: 12px !important;
     }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+    .wm-lib-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2000;
+      padding: 16px;
+    }
+    .wm-lib-dialog {
+      width: min(440px, 100%);
+      max-height: 75vh;
+      overflow-y: auto;
+      background: var(--ts-surface-raised, var(--bg-card));
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.28);
+    }
+    .wm-lib-header { display: flex; align-items: center; justify-content: space-between; }
+    .wm-lib-header h2 { margin: 0; font-size: 15px; font-weight: 700; color: var(--text); }
+    .wm-lib-empty { margin: 0; font-size: 13px; color: var(--text-2); padding: 12px 0; text-align: center; }
+    .wm-lib-list { display: flex; flex-direction: column; gap: 8px; }
+    .wm-lib-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--ts-surface-inset, var(--bg));
+    }
+    .wm-lib-thumb { width: 44px; height: 44px; border-radius: 8px; object-fit: cover; flex-shrink: 0; background: #fff; }
+    .wm-lib-meta { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+    .wm-lib-name-input {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 2px 4px;
+      border-radius: 6px;
+      width: 100%;
+    }
+    .wm-lib-name-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      background: var(--ts-surface-raised, var(--bg-card));
+    }
+    .wm-lib-dims { font-size: 11px; color: var(--text-2); padding-left: 4px; }
+    .wm-lib-delete-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-2);
+      cursor: pointer;
+      padding: 6px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+    }
+    .wm-lib-delete-btn:hover { color: #ef4444; background: rgba(239, 68, 68, 0.12); }
     @media (max-width: 960px) {
       .wm-input-layout { height: auto; overflow: visible; }
       .wm-workspace-grid { grid-template-columns: 1fr; grid-template-rows: auto; height: auto; }
@@ -790,17 +1017,79 @@ import { TranslocoPipe } from '@jsverse/transloco';
 })
 export class WmRemoverInputComponent implements OnInit {
   private readonly router = inject(Router);
+  private readonly toast = inject(ToastService, { optional: true });
+  private readonly i18n = inject(ToolI18nService, { optional: true });
+  private readonly library = inject(WmRemoverLibraryService, { optional: true });
   readonly state = inject(WmRemoverStateService);
   readonly limits = WM_REMOVER_LIMITS;
 
   readonly maskCanvas = viewChild<ElementRef<HTMLCanvasElement>>('maskCanvas');
-  readonly stageTab = signal<'canvas' | 'queue'>('canvas');
   readonly activeTool = signal<WmMaskTool>('brush');
   readonly brushSize = signal<number>(28);
   readonly undoStack = signal<ImageData[]>([]);
-  readonly manualRegions = signal<WmDetectedRegion[]>([]);
+  readonly noWatermarkFound = signal<boolean>(false);
 
-  readonly sensitivities: WmSensitivity[] = ['low', 'medium', 'high'];
+  readonly libraryOpen = signal<boolean>(false);
+  readonly savedMarks = computed(() => this.library?.marks() ?? []);
+  readonly matchedMark = signal<WmSavedMarkMatch | null>(null);
+
+  readonly zoomSteps = [0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4, 6, 8];
+  readonly zoomLevel = signal<number | null>(null); // null = Fit
+  readonly isZoomed = computed(() => this.zoomLevel() !== null);
+  readonly effectiveZoom = computed(() => this.zoomLevel() ?? 1);
+  readonly zoomedWidth = computed(() => {
+    const z = this.zoomLevel();
+    const p = this.state.primaryFile();
+    return z !== null && p ? Math.round(p.width * z) : null;
+  });
+  readonly zoomedHeight = computed(() => {
+    const z = this.zoomLevel();
+    const p = this.state.primaryFile();
+    return z !== null && p ? Math.round(p.height * z) : null;
+  });
+  readonly zoomLabel = computed(() => {
+    const z = this.zoomLevel();
+    return z === null ? 'Fit' : `${Math.round(z * 100)}%`;
+  });
+  readonly canZoomIn = computed(() => (this.zoomLevel() ?? 1) < this.zoomSteps[this.zoomSteps.length - 1]);
+  readonly canZoomOut = computed(() => (this.zoomLevel() ?? 1) > this.zoomSteps[0]);
+
+  zoomIn(): void {
+    const cur = this.zoomLevel() ?? 1;
+    const next = this.zoomSteps.find((s) => s > cur + 0.001) ?? this.zoomSteps[this.zoomSteps.length - 1];
+    this.zoomLevel.set(next);
+  }
+
+  zoomOut(): void {
+    const cur = this.zoomLevel() ?? 1;
+    const prev = [...this.zoomSteps].reverse().find((s) => s < cur - 0.001) ?? this.zoomSteps[0];
+    this.zoomLevel.set(prev);
+  }
+
+  resetZoom(): void {
+    this.zoomLevel.set(null);
+  }
+
+  onStageWheel(event: WheelEvent): void {
+    if (!event.ctrlKey && !event.metaKey) return;
+    event.preventDefault();
+    if (event.deltaY < 0) this.zoomIn();
+    else this.zoomOut();
+  }
+
+  readonly canvasCursor = computed(() => {
+    const tool = this.activeTool();
+    if (tool === 'rect') return 'crosshair';
+    const diameter = Math.max(16, Math.min(48, Math.round(this.brushSize() * 0.75)));
+    const size = diameter + 4;
+    const c = Math.floor(size / 2);
+    const r = Math.max(4, Math.floor(diameter / 2) - 1);
+    const stroke = tool === 'eraser' ? '#0f172a' : '#ef4444';
+    const fill = tool === 'eraser' ? 'rgba(255,255,255,0.35)' : 'rgba(239,68,68,0.18)';
+    const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='${size}' height='${size}' viewBox='0 0 ${size} ${size}'><circle cx='${c}' cy='${c}' r='${r + 0.5}' fill='none' stroke='rgba(255,255,255,0.92)' stroke-width='2'/><circle cx='${c}' cy='${c}' r='${r}' fill='${fill}' stroke='${stroke}' stroke-width='1.5'/></svg>`;
+    return `url("data:image/svg+xml,${encodeURIComponent(svg)}") ${c} ${c}, auto`;
+  });
+
   readonly formatOptions: { id: WmOutputFormat; label: string }[] = [
     { id: 'original', label: 'Original' },
     { id: 'png', label: 'PNG' },
@@ -808,20 +1097,75 @@ export class WmRemoverInputComponent implements OnInit {
     { id: 'webp', label: 'WebP' },
   ];
 
-  // Offscreen full-res binary mask (transparent background, white strokes)
+  // Offscreen full-res binary mask (transparent background, white strokes) & per-image editor cache
   private fullMaskCanvas: HTMLCanvasElement | null = null;
+  private lastPrimaryFileId: string | null = null;
+  private readonly perImageStates = new Map<string, PerImageEditorState>();
+  private readonly checkedMatchFileIds = new Set<string>();
+  readonly editedFileIds = signal<Set<string>>(new Set());
   private isDrawing = false;
   private lastPt: { x: number; y: number } | null = null;
   private rectStart: { x: number; y: number } | null = null;
   private preRectSnapshot: ImageData | null = null;
 
+  constructor() {
+    bindToastSignal(this.noWatermarkFound, () => {
+      const title = this.i18n?.t('watermark-remover.wmRemoverInput.noWatermarkDetectedTitle') || 'No Watermark Detected';
+      const msg = this.i18n?.t('watermark-remover.wmRemoverInput.noWatermarkFoundMessage') || 'No watermark found. Draw a mask to remove it manually.';
+      this.toast?.info(msg, title);
+    });
+
+    bindToastSignal(this.state.errorMessage, (err) => {
+      const title = this.i18n?.t('watermark-remover.wmRemoverInput.detectionProcessingErrorTitle') || 'Detection / Processing Error';
+      this.toast?.error(err, title);
+      this.state.errorMessage.set(null);
+    });
+  }
+
   ngOnInit(): void {
     if (!this.state.hasFiles()) {
-      this.state.noticeMessage.set('Please select one or more JPG, PNG, or WebP images first.');
+      this.state.noticeMessage.set('Please upload an image first to open the watermark remover.');
       void this.state.navigate(this.router, '');
-    } else if (this.state.isBatch()) {
-      this.stageTab.set('queue');
+      return;
     }
+    void this.library?.loadMarks(false);
+  }
+
+  hasEditsFor(fileId: string): boolean {
+    return this.editedFileIds().has(fileId);
+  }
+
+  private saveCurrentEditorState(): void {
+    const curId = this.lastPrimaryFileId;
+    if (!curId) return;
+    const hasMaskPixels = this.fullMaskCanvas ? this.hasPaintedPixels(this.fullMaskCanvas) : false;
+    const regions = this.state.detectedRegions();
+    this.perImageStates.set(curId, {
+      fullMaskCanvas: this.fullMaskCanvas,
+      undoStack: this.undoStack(),
+      detectedRegions: [...regions],
+      noWatermarkFound: this.noWatermarkFound(),
+      matchedMark: this.matchedMark(),
+      hasMaskPixels,
+    });
+    this.refreshEditedBadge(curId, hasMaskPixels || regions.length > 0);
+  }
+
+  private refreshEditedBadge(fileId: string, edited: boolean): void {
+    this.editedFileIds.update((prev) => {
+      if (prev.has(fileId) === edited) return prev;
+      const next = new Set(prev);
+      if (edited) next.add(fileId);
+      else next.delete(fileId);
+      return next;
+    });
+  }
+
+  selectFile(fileId: string): void {
+    const primary = this.state.primaryFile();
+    if (this.state.isProcessing() || !primary || primary.id === fileId) return;
+    this.saveCurrentEditorState();
+    this.state.setActiveFile(fileId);
   }
 
   onImageReady(): void {
@@ -832,39 +1176,128 @@ export class WmRemoverInputComponent implements OnInit {
     canvasEl.width = primary.width;
     canvasEl.height = primary.height;
 
-    if (!this.fullMaskCanvas || this.fullMaskCanvas.width !== primary.width || this.fullMaskCanvas.height !== primary.height) {
-      this.fullMaskCanvas = document.createElement('canvas');
-      this.fullMaskCanvas.width = primary.width;
-      this.fullMaskCanvas.height = primary.height;
-      if (this.state.useOcr()) {
-        void this.detectAndPaint();
-      } else {
-        this.redrawOverlay();
+    const switchedFile = this.lastPrimaryFileId !== primary.id;
+    const dimsChanged =
+      !this.fullMaskCanvas ||
+      this.fullMaskCanvas.width !== primary.width ||
+      this.fullMaskCanvas.height !== primary.height;
+
+    if (switchedFile || dimsChanged) {
+      if (switchedFile && this.lastPrimaryFileId) {
+        this.saveCurrentEditorState();
       }
-    } else {
-      this.redrawOverlay();
+      this.lastPrimaryFileId = primary.id;
+
+      const saved = this.perImageStates.get(primary.id);
+      if (
+        saved &&
+        saved.fullMaskCanvas &&
+        saved.fullMaskCanvas.width === primary.width &&
+        saved.fullMaskCanvas.height === primary.height
+      ) {
+        this.fullMaskCanvas = saved.fullMaskCanvas;
+        this.undoStack.set(saved.undoStack);
+        this.state.detectedRegions.set([...saved.detectedRegions]);
+        this.noWatermarkFound.set(saved.noWatermarkFound);
+        this.matchedMark.set(saved.matchedMark);
+      } else {
+        this.fullMaskCanvas = document.createElement('canvas');
+        this.fullMaskCanvas.width = primary.width;
+        this.fullMaskCanvas.height = primary.height;
+        this.undoStack.set([]);
+        this.state.detectedRegions.set(saved ? [...saved.detectedRegions] : []);
+        this.noWatermarkFound.set(saved ? saved.noWatermarkFound : false);
+        this.matchedMark.set(saved ? saved.matchedMark : null);
+      }
+    }
+    this.redrawOverlay();
+
+    // Check reusable watermark library once per uploaded image (uses cached fingerprints & downscaled coarse match)
+    if (this.library && !this.checkedMatchFileIds.has(primary.id)) {
+      this.checkedMatchFileIds.add(primary.id);
+      void this.checkSavedLibraryMatch(primary.file, primary.id);
     }
   }
 
+  private async checkSavedLibraryMatch(file: File, fileId: string): Promise<void> {
+    if (!this.library) return;
+    const match = await this.library.matchUpload(file);
+    if (match && this.state.primaryFile()?.id === fileId) {
+      this.matchedMark.set(match);
+    }
+  }
+
+  async applySavedMatch(match: WmSavedMarkMatch): Promise<void> {
+    this.state.detectedRegions.update((list) => [
+      ...list,
+      {
+        x: match.x,
+        y: match.y,
+        width: match.width,
+        height: match.height,
+        confidence: 1,
+        source: 'template',
+      },
+    ]);
+
+    if (match.maskDataUrl && this.fullMaskCanvas) {
+      const ctx = this.fullMaskCanvas.getContext('2d');
+      if (ctx) {
+        const img = new Image();
+        img.onload = () => {
+          this.pushUndo();
+          ctx.drawImage(img, match.x, match.y, match.width, match.height);
+          this.redrawOverlay();
+        };
+        img.src = match.maskDataUrl;
+      }
+    }
+    this.matchedMark.set(null);
+  }
+
+  openLibrary(): void {
+    this.libraryOpen.set(true);
+    void this.library?.loadMarks(false);
+  }
+
+  renameSavedMark(id: string, name: string): void {
+    void this.library?.renameMark(id, name);
+  }
+
+  deleteSavedMark(id: string): void {
+    void this.library?.deleteMark(id);
+  }
+
   async detectAndPaint(): Promise<void> {
-    if (this.stageTab() === 'queue') {
-      this.stageTab.set('canvas');
-    }
+    this.noWatermarkFound.set(false);
     const regions = await this.state.runAutoDetect();
-    if (!this.fullMaskCanvas) return;
-    this.pushUndo();
-    const ctx = this.fullMaskCanvas.getContext('2d');
-    if (!ctx) return;
-    ctx.fillStyle = '#FFFFFF';
-    for (const r of regions) {
-      ctx.fillRect(r.x, r.y, r.width, r.height);
+    const primary = this.state.primaryFile();
+    if (primary) {
+      this.refreshEditedBadge(
+        primary.id,
+        regions.length > 0 || (this.fullMaskCanvas ? this.hasPaintedPixels(this.fullMaskCanvas) : false)
+      );
     }
-    this.redrawOverlay();
+    if (regions.length === 0 && !this.state.errorMessage()) {
+      this.noWatermarkFound.set(true);
+    }
+  }
+
+  removeDetectedRegion(index: number): void {
+    this.state.detectedRegions.update((list) => list.filter((_, i) => i !== index));
+    const primary = this.state.primaryFile();
+    if (primary) {
+      this.refreshEditedBadge(
+        primary.id,
+        this.state.detectedRegions().length > 0 || (this.fullMaskCanvas ? this.hasPaintedPixels(this.fullMaskCanvas) : false)
+      );
+    }
   }
 
   onPointerDown(event: PointerEvent): void {
     const canvasEl = this.maskCanvas()?.nativeElement;
     if (!canvasEl || !this.fullMaskCanvas) return;
+    this.noWatermarkFound.set(false);
     canvasEl.setPointerCapture(event.pointerId);
     const pt = this.toNaturalCoords(event, canvasEl);
     this.pushUndo();
@@ -913,6 +1346,14 @@ export class WmRemoverInputComponent implements OnInit {
     this.lastPt = null;
     this.rectStart = null;
     this.preRectSnapshot = null;
+    const primary = this.state.primaryFile();
+    if (primary) {
+      this.refreshEditedBadge(
+        primary.id,
+        (this.fullMaskCanvas ? this.hasPaintedPixels(this.fullMaskCanvas) : false) ||
+          this.state.detectedRegions().length > 0
+      );
+    }
   }
 
   private paintStroke(ctx: CanvasRenderingContext2D, from: { x: number; y: number }, to: { x: number; y: number }): void {
@@ -969,6 +1410,13 @@ export class WmRemoverInputComponent implements OnInit {
     this.undoStack.set(stack.slice(0, -1));
     this.fullMaskCanvas.getContext('2d')?.putImageData(prev, 0, 0);
     this.redrawOverlay();
+    const primary = this.state.primaryFile();
+    if (primary) {
+      this.refreshEditedBadge(
+        primary.id,
+        this.hasPaintedPixels(this.fullMaskCanvas) || this.state.detectedRegions().length > 0
+      );
+    }
   }
 
   clearMask(): void {
@@ -977,7 +1425,12 @@ export class WmRemoverInputComponent implements OnInit {
     const ctx = this.fullMaskCanvas.getContext('2d');
     ctx?.clearRect(0, 0, this.fullMaskCanvas.width, this.fullMaskCanvas.height);
     this.state.detectedRegions.set([]);
+    this.noWatermarkFound.set(false);
     this.redrawOverlay();
+    const primary = this.state.primaryFile();
+    if (primary) {
+      this.refreshEditedBadge(primary.id, false);
+    }
   }
 
   private toNaturalCoords(event: PointerEvent, canvas: HTMLCanvasElement): { x: number; y: number } {
@@ -989,10 +1442,6 @@ export class WmRemoverInputComponent implements OnInit {
 
   setMode(mode: WmRemovalMode): void {
     this.state.mode.set(mode);
-  }
-
-  setSensitivity(s: WmSensitivity): void {
-    this.state.sensitivity.set(s);
   }
 
   @HostListener('window:paste', ['$event'])
@@ -1022,11 +1471,7 @@ export class WmRemoverInputComponent implements OnInit {
     }
     if (files.length > 0) {
       event.preventDefault();
-      void this.state.addFiles(files, false).then((ok) => {
-        if (ok && this.state.isBatch()) {
-          this.stageTab.set('queue');
-        }
-      });
+      void this.state.addFiles(files, false);
     }
   }
 
@@ -1035,11 +1480,7 @@ export class WmRemoverInputComponent implements OnInit {
     const files = input.files ? Array.from(input.files) : [];
     input.value = '';
     if (files.length > 0) {
-      void this.state.addFiles(files, false).then((ok) => {
-        if (ok && this.state.isBatch()) {
-          this.stageTab.set('queue');
-        }
-      });
+      void this.state.addFiles(files, false);
     }
   }
 
@@ -1051,20 +1492,21 @@ export class WmRemoverInputComponent implements OnInit {
     event.preventDefault();
     const files = event.dataTransfer?.files ? Array.from(event.dataTransfer.files) : [];
     if (files.length > 0) {
-      void this.state.addFiles(files, false).then((ok) => {
-        if (ok && this.state.isBatch()) {
-          this.stageTab.set('queue');
-        }
-      });
+      void this.state.addFiles(files, false);
     }
   }
 
   removeFile(id: string): void {
+    this.perImageStates.delete(id);
+    this.checkedMatchFileIds.delete(id);
+    this.refreshEditedBadge(id, false);
+    if (this.lastPrimaryFileId === id) {
+      this.lastPrimaryFileId = null;
+      this.fullMaskCanvas = null;
+    }
     this.state.removeFile(id);
     if (!this.state.hasFiles()) {
       void this.state.navigate(this.router, '');
-    } else if (!this.state.isBatch()) {
-      this.stageTab.set('canvas');
     }
   }
 
@@ -1077,18 +1519,61 @@ export class WmRemoverInputComponent implements OnInit {
   }
 
   startOver(): void {
+    this.perImageStates.clear();
+    this.checkedMatchFileIds.clear();
+    this.editedFileIds.set(new Set());
+    this.lastPrimaryFileId = null;
+    this.fullMaskCanvas = null;
+    this.noWatermarkFound.set(false);
+    this.matchedMark.set(null);
+    this.zoomLevel.set(null);
     this.state.resetAll();
     void this.state.navigate(this.router, '');
   }
 
+  private canvasToMaskBlob(canvas: HTMLCanvasElement | null): Promise<Blob | null> {
+    if (!canvas || !this.hasPaintedPixels(canvas)) return Promise.resolve(null);
+    return new Promise<Blob | null>((resolve) => canvas.toBlob((b) => resolve(b), 'image/png'));
+  }
+
   async submit(): Promise<void> {
-    let maskBlob: Blob | null = null;
-    if (this.fullMaskCanvas && this.hasPaintedPixels(this.fullMaskCanvas)) {
-      maskBlob = await new Promise<Blob | null>((resolve) =>
-        this.fullMaskCanvas!.toBlob((b) => resolve(b), 'image/png')
-      );
+    this.saveCurrentEditorState();
+    const maskBlob = await this.canvasToMaskBlob(this.fullMaskCanvas);
+    const regions = this.state.detectedRegions();
+    const primary = this.state.primaryFile();
+
+    if (primary && this.library && (maskBlob || regions.length > 0)) {
+      void this.library.saveConfirmedMark({
+        input: primary,
+        maskCanvas: maskBlob ? this.fullMaskCanvas : null,
+        maskBlob,
+        regions,
+      });
     }
-    await this.state.submitAndWait(this.router, maskBlob, this.manualRegions());
+
+    const allFiles = this.state.files();
+    let perImageEdits: { masks: (Blob | null)[]; regions: WmDetectedRegion[][] } | undefined;
+    if (this.state.mode() === 'inpaint' && allFiles.length > 1) {
+      const masks: (Blob | null)[] = [];
+      const allRegions: WmDetectedRegion[][] = [];
+      for (const f of allFiles) {
+        const entry = this.perImageStates.get(f.id);
+        if (entry) {
+          masks.push(await this.canvasToMaskBlob(entry.fullMaskCanvas));
+          allRegions.push([...entry.detectedRegions]);
+        } else {
+          masks.push(null);
+          allRegions.push([]);
+        }
+      }
+      perImageEdits = { masks, regions: allRegions };
+    }
+
+    if (perImageEdits) {
+      await this.state.submitAndWait(this.router, maskBlob, regions, perImageEdits);
+    } else {
+      await this.state.submitAndWait(this.router, maskBlob, regions);
+    }
   }
 
   private hasPaintedPixels(canvas: HTMLCanvasElement): boolean {

@@ -12,7 +12,6 @@ import {
 import { CommonModule } from '@angular/common';
 import {
   TsIconComponent,
-  ToolToastComponent,
   FileTransferService,
   CloudClipboardService,
 } from '@acklet/tool-shell';
@@ -32,7 +31,6 @@ import { TranslocoPipe } from '@jsverse/transloco';
   imports: [
     CommonModule,
     TsIconComponent,
-    ToolToastComponent,
     MetadataUploadLandingComponent,
     MetadataReviewComponent,
     RemovalPanelComponent,

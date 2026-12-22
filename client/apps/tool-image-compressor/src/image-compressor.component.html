@@ -7,30 +7,6 @@
     }
   </div>
 
-  <!-- Compact Toast Notification -->
-  @if (state.toast(); as t) {
-    <div
-      class="acklet-toast"
-      [class.toast-success]="t.type === 'success'"
-      [class.toast-error]="t.type === 'error'"
-      [class.toast-warning]="t.type === 'warning'"
-      [class.toast-info]="t.type === 'info'"
-      [class.is-leaving]="t.isLeaving"
-      role="status"
-      aria-live="polite"
-    >
-      <ts-icon
-        [name]="t.type === 'success' ? 'check' : (t.type === 'error' ? 'alert-circle' : (t.type === 'warning' ? 'alert-triangle' : 'info'))"
-        [size]="15"
-        class="toast-icon"
-      />
-      <span class="toast-message">{{ t.message }}</span>
-      @if (t.type === 'error') {
-        <ts-error-report-link errorCode="COMPRESSION_FAILED" />
-      }
-    </div>
-  }
-
   <!-- Hidden File Input for Workspace Adding -->
   <input
     #workspaceFileInput

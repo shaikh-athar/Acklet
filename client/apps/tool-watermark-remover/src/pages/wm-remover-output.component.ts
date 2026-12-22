@@ -1,5 +1,5 @@
 // apps/tool-watermark-remover/src/pages/wm-remover-output.component.ts
-import { Component, ChangeDetectionStrategy, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, ChangeDetectionStrategy, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import {
@@ -8,30 +8,28 @@ import {
   FeedbackContextService,
   HlmButton,
   TsDropboxButtonComponent,
-  TsErrorBannerComponent,
   TsIconComponent,
+  TsProgressBarComponent,
 } from '@acklet/tool-shell';
 import { WmRemoverStateService } from '../services/wm-remover-state.service';
 
 import { TranslocoPipe } from '@jsverse/transloco';
 import { tKey } from '@acklet/shared';
+
+const CLEAN_AGAIN_TOOLTIP_MS = 10_000;
+
 @Component({
   selector: 'app-wm-remover-output',
   standalone: true,
-  imports: [CommonModule, HlmButton, TsIconComponent, TsErrorBannerComponent, TsDropboxButtonComponent, TranslocoPipe],
+  imports: [CommonModule, HlmButton, TsIconComponent, TsDropboxButtonComponent, TsProgressBarComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (state.localSession(); as sess) {
       <div class="wm-output-layout">
         <div class="wm-output-grid">
-          <!-- Left: Comparison Stage -->
           <section class="wm-panel wm-compare-panel" [attr.aria-label]="'watermark-remover.wmRemoverOutput.beforeAndAfterInspectionAria' | transloco">
             <header class="wm-stage-header">
               <div class="wm-header-left">
-                <button type="button" hlmBtn variant="outline" size="sm" class="wm-btn-ghost" (click)="adjustMask()">
-                  <ts-icon name="arrow-left" [size]="15" />
-                  <span>{{ 'watermark-remover.wmRemoverOutput.adjust' | transloco }}</span>
-                </button>
                 <div class="wm-title-col">
                   <h1 class="wm-title" tabindex="-1">
                     <span class="sr-only">{{ 'watermark-remover.wmRemoverOutput.watermarkRemoverOutput' | transloco }} </span>{{ 'watermark-remover.wmRemoverOutput.watermarkCleaned' | transloco }}
@@ -40,6 +38,32 @@ import { tKey } from '@acklet/shared';
               </div>
 
               <div class="wm-header-actions">
+                <div
+                  class="wm-clean-again-wrap"
+                  (mouseenter)="isCleanAgainHovered.set(true)"
+                  (mouseleave)="isCleanAgainHovered.set(false)"
+                  (focusin)="isCleanAgainHovered.set(true)"
+                  (focusout)="isCleanAgainHovered.set(false)"
+                >
+                  <button
+                    type="button"
+                    hlmBtn variant="outline"
+                    size="sm"
+                    class="wm-btn-ghost"
+                    [disabled]="isPreparingNextPass() || state.isProcessing()"
+                    aria-describedby="wm-clean-again-hint"
+                    (click)="cleanAgain()"
+                  >
+                    <ts-icon name="broom-sparkles" [size]="14" />
+                    <span>{{ 'watermark-remover.wmRemoverOutput.cleanAgain' | transloco }}</span>
+                  </button>
+                  @if (showCleanAgainHint() || isCleanAgainHovered()) {
+                    <div id="wm-clean-again-hint" class="wm-clean-again-tooltip" role="tooltip">
+                      {{ 'watermark-remover.wmRemoverOutput.cleanAgainTooltip' | transloco }}
+                    </div>
+                  }
+                </div>
+
                 <button type="button" hlmBtn variant="outline" size="sm" class="wm-btn-ghost" (click)="startOver()">
                   <ts-icon name="rotate-ccw" [size]="14" />
                   <span>{{ 'watermark-remover.wmRemoverOutput.startOver' | transloco }}</span>
@@ -88,8 +112,30 @@ import { tKey } from '@acklet/shared';
               </div>
             </header>
 
+            <!-- Inline Non-Blocking Result Quality Notice (no scores or technical metrics shown) -->
+            @if (sess.items.length > 1 && sess.qualityReviewCount > 0) {
+              <div class="wm-quality-notice" role="status">
+                <ts-icon name="alert-triangle" [size]="14" />
+                <span>{{ 'watermark-remover.wmRemoverOutput.batchQualityNotice' | transloco : { failed: sess.qualityReviewCount, total: sess.items.length } }}</span>
+              </div>
+            } @else if (selectedItem()?.needsReview) {
+              <div class="wm-quality-notice" role="status">
+                <ts-icon name="alert-triangle" [size]="14" />
+                <span>{{ 'watermark-remover.wmRemoverOutput.singleQualityNotice' | transloco }}</span>
+              </div>
+            }
+
             @if (selectedItem(); as item) {
-              @if (item.status === 'COMPLETED' && item.resultUrl && item.originalUrl) {
+              @if (item.status === 'PROCESSING' || (item.status === 'COMPLETED' && (!item.resultUrl || !item.originalUrl))) {
+                <div class="wm-processing-box">
+                  <p class="wm-processing-name" translate="no">{{ item.originalFilename }}</p>
+                  <ts-progress-bar
+                    [value]="item.progress"
+                    [label]="'watermark-remover.wmRemoverOutput.cleaningImage' | transloco"
+                    [ariaLabel]="'watermark-remover.wmRemoverInput.watermarkRemovalProgressAria' | transloco"
+                  />
+                </div>
+              } @else if (item.status === 'COMPLETED' && item.resultUrl && item.originalUrl) {
                 <div class="wm-compare-toolbar">
                   <div class="wm-view-tabs">
                     <button
@@ -129,10 +175,13 @@ import { tKey } from '@acklet/shared';
                 </div>
 
                 @if (viewMode() === 'slider') {
-                  <div class="wm-stage-well">
-                    <div class="wm-stage-inner">
+                  <div class="wm-stage-well" (wheel)="onStageWheel($event)">
+                    <div class="wm-stage-inner" [class.is-zoomed]="isSliderZoomed()">
                       <div
                         class="wm-compare-frame"
+                        [class.is-zoomed]="isSliderZoomed()"
+                        [style.width.px]="sliderZoomedWidth()"
+                        [style.height.px]="sliderZoomedHeight()"
                         (pointerdown)="onSliderPointerDown($event)"
                         (pointermove)="onSliderPointerMove($event)"
                         (pointerup)="onSliderPointerUp()"
@@ -142,6 +191,7 @@ import { tKey } from '@acklet/shared';
                           [src]="item.resultUrl"
                           [attr.alt]="'watermark-remover.wmRemoverOutput.cleanedOutputImage' | transloco"
                           class="wm-compare-img"
+                          [class.is-pixelated]="(sliderZoom() ?? 1) > 1"
                           draggable="false"
                         />
                         <div class="wm-before-clip" [style.clip-path]="'inset(0 ' + (100 - sliderPct()) + '% 0 0)'">
@@ -149,6 +199,7 @@ import { tKey } from '@acklet/shared';
                             [src]="item.originalUrl"
                             [attr.alt]="'watermark-remover.wmRemoverOutput.originalWatermarkedImage' | transloco"
                             class="wm-compare-img"
+                            [class.is-pixelated]="(sliderZoom() ?? 1) > 1"
                             draggable="false"
                           />
                         </div>
@@ -157,9 +208,43 @@ import { tKey } from '@acklet/shared';
                             <ts-icon name="arrow-left-right" [size]="14" />
                           </div>
                         </div>
-                        <span class="wm-corner-tag is-left">{{ 'common.formats.original' | transloco }}</span>
-                        <span class="wm-corner-tag is-right">{{ 'watermark-remover.batchDashboard.cleaned' | transloco }}</span>
+                        @if (((sliderZoom() ?? 1) * item.width) >= 160) {
+                          <span class="wm-corner-tag is-left">{{ 'common.formats.original' | transloco }}</span>
+                          <span class="wm-corner-tag is-right">{{ 'watermark-remover.batchDashboard.cleaned' | transloco }}</span>
+                        }
                       </div>
+                    </div>
+
+                    <div class="wm-zoom-rail" role="group" [attr.aria-label]="'watermark-remover.wmRemoverInput.zoomControlsAria' | transloco">
+                      <button
+                        type="button"
+                        class="wm-zoom-btn"
+                        [disabled]="!canSliderZoomIn()"
+                        (click)="sliderZoomIn()"
+                        [attr.aria-label]="'watermark-remover.wmRemoverInput.zoomIn' | transloco"
+                        [attr.title]="'watermark-remover.wmRemoverInput.zoomIn' | transloco"
+                      >
+                        <ts-icon name="plus" [size]="14" />
+                      </button>
+                      <button
+                        type="button"
+                        class="wm-zoom-readout font-mono"
+                        (click)="resetSliderZoom()"
+                        [attr.title]="'watermark-remover.wmRemoverInput.resetZoomFit' | transloco"
+                        [attr.aria-label]="'watermark-remover.wmRemoverInput.resetZoomFit' | transloco"
+                      >
+                        {{ sliderZoom() === null ? ('watermark-remover.wmRemoverInput.zoomFit' | transloco) : sliderZoomLabel() }}
+                      </button>
+                      <button
+                        type="button"
+                        class="wm-zoom-btn"
+                        [disabled]="!canSliderZoomOut()"
+                        (click)="sliderZoomOut()"
+                        [attr.aria-label]="'watermark-remover.wmRemoverInput.zoomOut' | transloco"
+                        [attr.title]="'watermark-remover.wmRemoverInput.zoomOut' | transloco"
+                      >
+                        <ts-icon name="minus" [size]="14" />
+                      </button>
                     </div>
                   </div>
                 } @else {
@@ -198,7 +283,7 @@ import { tKey } from '@acklet/shared';
                     </div>
                   </div>
                 }
-              } @else {
+              } @else if (item.status === 'FAILED') {
                 <div class="wm-failed-box">
                   <p>{{ item.error || 'Processing failed for this image.' }}</p>
                 </div>
@@ -212,91 +297,38 @@ import { tKey } from '@acklet/shared';
                     type="button"
                     class="wm-batch-chip"
                     [class.is-active]="state.selectedResultIndex() === i"
+                    [class.is-warning]="it.needsReview"
                     (click)="state.selectedResultIndex.set(i)"
                   >
-                    <span translate="no">{{ it.originalFilename }}</span>
+                    @if (it.resultUrl || it.originalUrl; as thumbUrl) {
+                      <img [src]="thumbUrl" [alt]="it.originalFilename" class="wm-chip-thumb" />
+                    } @else {
+                      <span class="wm-chip-thumb-placeholder" aria-hidden="true">
+                        <ts-icon name="image" [size]="14" />
+                      </span>
+                    }
+                    <div class="wm-chip-info">
+                      <div class="wm-chip-top">
+                        <span class="wm-chip-name" translate="no">{{ it.originalFilename }}</span>
+                        @if (it.status === 'COMPLETED') {
+                          <ts-icon [name]="it.needsReview ? 'alert-triangle' : 'check'" [size]="12" />
+                        } @else if (it.status === 'FAILED') {
+                          <ts-icon name="x" [size]="12" />
+                        } @else {
+                          <span class="wm-chip-pct font-mono">{{ it.progress }}%</span>
+                        }
+                      </div>
+                      @if (it.status === 'PROCESSING') {
+                        <div class="wm-chip-progress-track">
+                          <div class="wm-chip-progress-fill" [style.width.%]="it.progress"></div>
+                        </div>
+                      }
+                    </div>
                   </button>
                 }
               </div>
             }
           </section>
-
-          <!-- Right: Details & Export Panel (Exact equal fixed height) -->
-          <aside class="wm-panel wm-details-panel" [attr.aria-label]="'watermark-remover.wmRemoverOutput.watermarkCleaningDetailsAria' | transloco">
-            <div class="wm-details-body">
-              <div>
-                <h3 class="wm-panel-title">{{ 'watermark-remover.wmRemoverOutput.cleaningSummary' | transloco }}</h3>
-                <p class="wm-subtitle">{{ 'watermark-remover.wmRemoverOutput.processedCleanlyAndSavedInYour' | transloco }}</p>
-              </div>
-
-              @if (selectedItem()?.warning; as warn) {
-                <ts-error-banner
-                  variant="warning"
-                  [title]="'watermark-remover.wmRemoverOutput.inspectDetailTitle' | transloco"
-                  [message]="warn"
-                />
-              }
-
-              @if (selectedItem(); as item) {
-                <div class="wm-info-list">
-                  <div class="wm-info-row">
-                    <span>{{ 'watermark-remover.wmRemoverOutput.file' | transloco }}</span>
-                    <strong class="wm-ellipsis" translate="no" [title]="item.originalFilename">{{ item.originalFilename }}</strong>
-                  </div>
-                  <div class="wm-info-row">
-                    <span>{{ 'watermark-remover.wmRemoverOutput.pipeline' | transloco }}</span>
-                    <strong>{{ item.methodUsed || sess.mode }}</strong>
-                  </div>
-                  <div class="wm-info-row">
-                    <span>{{ 'watermark-remover.exportModal.format' | transloco }}</span>
-                    <strong class="font-mono uppercase">{{ item.outputFormat }}</strong>
-                  </div>
-                  <div class="wm-info-row">
-                    <span>{{ 'watermark-remover.wmRemoverOutput.batchCount' | transloco }}</span>
-                    <strong class="font-mono">{{ sess.completedFiles }} / {{ sess.totalFiles }}</strong>
-                  </div>
-                </div>
-
-                @if (item.detectedRegions.length > 0) {
-                  <div class="wm-sub-block">
-                    <span class="wm-sub-label">{{ 'watermark-remover.wmRemoverOutput.maskedRegions' | transloco : { v0: (item.detectedRegions.length) } }}</span>
-                    <div class="wm-regions-wrap">
-                      @for (r of item.detectedRegions; track $index) {
-                        <span class="wm-region-pill font-mono">{{ r.source | uppercase }}</span>
-                      }
-                    </div>
-                  </div>
-                }
-              }
-
-              <div class="wm-reedit-box">
-                <span class="wm-sub-label">{{ 'watermark-remover.wmRemoverOutput.needAnotherPass' | transloco }}</span>
-                <p class="wm-subtitle">{{ 'watermark-remover.wmRemoverOutput.adjustYourBrushOrRectangleMask' | transloco }}</p>
-                <button
-                  type="button"
-                  hlmBtn variant="outline"
-                  size="sm"
-                  class="wm-btn-ghost"
-                  (click)="adjustMask()"
-                >
-                  <ts-icon name="brush" [size]="14" />
-                  <span>{{ 'watermark-remover.wmRemoverOutput.adjustMaskAmpReRun' | transloco }}</span>
-                </button>
-              </div>
-            </div>
-
-            @if (selectedItem()?.resultUrl; as resUrl) {
-              <a
-                [href]="resUrl"
-                [download]="downloadFilename(selectedItem()!.originalFilename, selectedItem()!.outputFormat)"
-                class="wm-primary-cta"
-                (click)="onDownloadClick()"
-              >
-                <ts-icon name="download" [size]="16" />
-                <span>{{ 'watermark-remover.output.downloadCount' | transloco : { count: (selectedItem()!.outputFormat | uppercase) } }}</span>
-              </a>
-            }
-          </aside>
         </div>
       </div>
     }
@@ -326,7 +358,7 @@ import { tKey } from '@acklet/shared';
       flex: 1 1 0%;
       min-height: 0;
       display: grid;
-      grid-template-columns: minmax(0, 1.55fr) 340px;
+      grid-template-columns: minmax(0, 1fr);
       grid-template-rows: minmax(0, 1fr);
       gap: 16px;
       align-items: stretch;
@@ -366,16 +398,54 @@ import { tKey } from '@acklet/shared';
       gap: 8px;
       flex-wrap: wrap;
     }
-    .wm-btn-ghost { border-radius: 10px !important; font-weight: 600 !important; }
+    .wm-btn-ghost { border-radius: 10px !important; font-weight: 600 !important; display: inline-flex; align-items: center; gap: 6px; }
+    .wm-clean-again-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+    .wm-clean-again-tooltip {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 40;
+      width: max-content;
+      max-width: 240px;
+      padding: 7px 11px;
+      border-radius: 9px;
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      font-size: 11.5px;
+      font-weight: 600;
+      line-height: 1.35;
+      text-align: center;
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.28);
+      pointer-events: none;
+      animation: wmHintIn 180ms ease-out;
+    }
+    .wm-clean-again-tooltip::before {
+      content: '';
+      position: absolute;
+      top: -5px;
+      left: 50%;
+      transform: translateX(-50%) rotate(45deg);
+      width: 9px;
+      height: 9px;
+      background: #0f172a;
+      border-top: 1px solid rgba(148, 163, 184, 0.28);
+      border-left: 1px solid rgba(148, 163, 184, 0.28);
+    }
+    @keyframes wmHintIn {
+      from { opacity: 0; transform: translateX(-50%) translateY(-4px); }
+      to { opacity: 1; transform: translateX(-50%) translateY(0); }
+    }
     .wm-title {
       margin: 0;
       font-size: 15px;
       font-weight: 700;
       color: var(--text);
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
       outline: none;
     }
     .sr-only {
@@ -389,15 +459,32 @@ import { tKey } from '@acklet/shared';
       white-space: nowrap;
       border: 0;
     }
-    .wm-meta-badge {
-      font-size: 11.5px;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: var(--ts-surface-inset, var(--bg));
-      border: 1px solid var(--border);
-      color: var(--text-2);
+    .wm-quality-notice {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 600;
     }
-    .wm-subtitle { margin: 3px 0 0; font-size: 12px; color: var(--text-2); line-height: 1.4; }
+    .wm-quality-notice ts-icon { color: #d97706; flex-shrink: 0; }
+    .wm-processing-box {
+      flex: 1 1 0%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      max-width: 420px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    .wm-processing-name { margin: 0; font-size: 13px; font-weight: 600; color: var(--text-2); }
     .wm-download-btn,
     .wm-download-btn:visited {
       display: inline-flex;
@@ -420,7 +507,6 @@ import { tKey } from '@acklet/shared';
       transform: translateY(-1px);
     }
     .wm-download-btn.is-zip { background: var(--accent-strong, #1d4ed8); }
-    .wm-download-btn.is-zip:hover { filter: brightness(0.92); color: var(--accent-ink, #ffffff) !important; }
     .wm-compare-toolbar {
       flex-shrink: 0;
       display: flex;
@@ -450,78 +536,125 @@ import { tKey } from '@acklet/shared';
       border-color: var(--accent);
       color: var(--accent-ink);
     }
-    .wm-value-chip {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--accent-strong);
-      background: var(--accent-soft);
-      padding: 2px 8px;
-      border-radius: 999px;
-    }
+    .wm-value-chip { font-size: 12px; color: var(--text-2); }
     .wm-stage-well {
+      position: relative;
       flex: 1 1 0%;
       min-height: 0;
-      width: 100%;
-      box-sizing: border-box;
-      padding: 14px;
-      border-radius: 14px;
-      border: 1px solid var(--border);
+      border-radius: 16px;
       background: var(--ts-surface-inset, var(--bg));
+      border: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
       display: flex;
       align-items: center;
       justify-content: center;
+      padding: 12px;
       overflow: hidden;
     }
     .wm-stage-inner {
       width: 100%;
       height: 100%;
-      min-height: 0;
       display: flex;
       align-items: center;
       justify-content: center;
-      container-type: size;
+      min-height: 0;
+    }
+    .wm-stage-inner.is-zoomed {
+      overflow: auto;
+      align-items: flex-start;
+      justify-content: flex-start;
+      scrollbar-width: thin;
     }
     .wm-compare-frame {
       position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      display: inline-flex;
       max-width: 100%;
       max-height: 100%;
+      line-height: 0;
       border-radius: 10px;
       overflow: hidden;
+      cursor: ew-resize;
       user-select: none;
       touch-action: none;
-      cursor: ew-resize;
-      box-shadow: 0 8px 26px rgba(0, 0, 0, 0.16);
-      line-height: 0;
+    }
+    .wm-compare-frame.is-zoomed {
+      max-width: none;
+      max-height: none;
+      flex-shrink: 0;
+      margin: auto;
     }
     .wm-compare-img {
       display: block;
-      max-width: 100cqw;
-      max-height: 100cqh;
+      max-width: 100%;
+      max-height: 100%;
       width: auto;
       height: auto;
       object-fit: contain;
-      pointer-events: none;
     }
-    .wm-before-clip {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-    }
-    .wm-before-clip .wm-compare-img {
+    .wm-compare-frame.is-zoomed .wm-compare-img {
       width: 100%;
       height: 100%;
+      max-width: none;
       max-height: none;
     }
+    .wm-compare-img.is-pixelated { image-rendering: pixelated; }
+    .wm-zoom-rail {
+      position: absolute;
+      right: 12px;
+      bottom: 12px;
+      z-index: 6;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: 4px;
+      border-radius: 12px;
+      background: color-mix(in srgb, var(--ts-surface-raised, var(--bg-card)) 94%, transparent);
+      border: 1px solid var(--border);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
+      backdrop-filter: blur(8px);
+    }
+    .wm-zoom-btn {
+      width: 28px;
+      height: 28px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .wm-zoom-btn:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--accent) 12%, transparent);
+      color: var(--accent);
+    }
+    .wm-zoom-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    .wm-zoom-readout {
+      border: none;
+      background: transparent;
+      color: var(--text-2);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 4px;
+      border-radius: 6px;
+      cursor: pointer;
+      min-width: 34px;
+      text-align: center;
+    }
+    .wm-zoom-readout:hover {
+      background: color-mix(in srgb, var(--text-2) 12%, transparent);
+      color: var(--text);
+    }
+    .wm-before-clip { position: absolute; inset: 0; overflow: hidden; }
+    .wm-before-clip .wm-compare-img { width: 100%; height: 100%; }
     .wm-slider-line {
       position: absolute;
       top: 0;
       bottom: 0;
       width: 2px;
       background: var(--accent);
-      transform: translateX(-50%);
+      transform: translateX(-1px);
       pointer-events: none;
     }
     .wm-slider-handle {
@@ -529,26 +662,27 @@ import { tKey } from '@acklet/shared';
       top: 50%;
       left: 50%;
       transform: translate(-50%, -50%);
-      width: 32px;
-      height: 32px;
+      width: 30px;
+      height: 30px;
       border-radius: 999px;
       background: var(--accent);
-      color: var(--accent-ink);
+      color: #fff;
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
     }
     .wm-corner-tag {
       position: absolute;
       top: 10px;
-      padding: 4px 10px;
+      padding: 3px 8px;
       border-radius: 999px;
-      font-size: 11px;
-      font-weight: 700;
-      line-height: 1.1;
       background: rgba(15, 23, 42, 0.72);
       color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1.2;
+      white-space: nowrap;
       pointer-events: none;
     }
     .wm-corner-tag.is-left { left: 10px; }
@@ -557,139 +691,129 @@ import { tKey } from '@acklet/shared';
       flex: 1 1 0%;
       min-height: 0;
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      grid-template-rows: minmax(0, 1fr);
-      gap: 12px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
     }
     .wm-zoom-pane {
+      position: relative;
       display: flex;
       flex-direction: column;
-      gap: 6px;
-      min-width: 0;
-      min-height: 0;
-      height: 100%;
-    }
-    .wm-pane-label { flex-shrink: 0; font-size: 12px; font-weight: 700; color: var(--text-2); }
-    .wm-scroll-viewport {
-      flex: 1 1 0%;
-      min-height: 0;
-      width: 100%;
-      overflow: auto;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      background: var(--ts-surface-inset, var(--bg));
-    }
-    .wm-pixel-img {
-      display: block;
-      max-width: none;
-      image-rendering: pixelated;
-    }
-    .wm-batch-strip { flex-shrink: 0; display: flex; flex-wrap: wrap; gap: 6px; }
-    .wm-batch-chip {
-      padding: 6px 10px;
-      border-radius: 8px;
+      border-radius: 12px;
       border: 1px solid var(--border);
       background: var(--ts-surface-inset, var(--bg));
-      color: var(--text);
-      font-size: 12px;
-      cursor: pointer;
+      overflow: hidden;
+      min-height: 0;
     }
-    .wm-batch-chip.is-active {
-      background: var(--accent-soft);
-      border-color: var(--accent-border);
-      color: var(--accent-strong);
+    .wm-pane-label {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      z-index: 2;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.7);
+      color: #fff;
+      font-size: 11px;
       font-weight: 700;
     }
-    .wm-details-panel { justify-content: space-between; gap: 14px; }
-    .wm-details-body {
+    .wm-scroll-viewport { flex: 1 1 0%; overflow: auto; min-height: 0; }
+    .wm-pixel-img { display: block; image-rendering: pixelated; }
+    .wm-failed-box {
       flex: 1 1 0%;
-      min-height: 0;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-    .wm-panel-title { margin: 0; font-size: 15px; font-weight: 700; color: var(--text); }
-    .wm-info-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      padding: 12px;
-      border-radius: 12px;
-      background: var(--ts-surface-inset, var(--bg));
-      border: 1px solid var(--border);
-    }
-    .wm-info-row {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      font-size: 12.5px;
-      color: var(--text-2);
+      justify-content: center;
+      padding: 24px;
+      color: #ef4444;
+      font-size: 13px;
+      font-weight: 600;
     }
-    .wm-info-row strong { color: var(--text); font-weight: 600; }
-    .wm-ellipsis {
-      max-width: 170px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .wm-sub-block { display: flex; flex-direction: column; gap: 8px; }
-    .wm-sub-label { font-size: 12.5px; font-weight: 700; color: var(--text); }
-    .wm-regions-wrap { display: flex; flex-wrap: wrap; gap: 6px; }
-    .wm-region-pill {
-      font-size: 11px;
-      padding: 3px 9px;
-      border-radius: 999px;
-      background: var(--accent-soft);
-      border: 1px solid var(--accent-border);
-      color: var(--accent-strong);
-    }
-    .wm-reedit-box {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 8px;
-      padding: 12px;
-      border-radius: 12px;
-      background: var(--ts-surface-inset, var(--bg));
-      border: 1px solid var(--border);
-    }
-    .wm-primary-cta,
-    .wm-primary-cta:visited {
+    .wm-batch-strip {
       flex-shrink: 0;
-      width: 100%;
-      height: 44px;
-      background: var(--accent);
-      color: var(--accent-ink, #ffffff) !important;
-      font-weight: 700;
-      font-size: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      padding-top: 6px;
+      scrollbar-width: thin;
+    }
+    .wm-batch-chip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 156px;
+      max-width: 220px;
+      flex-shrink: 0;
+      padding: 4px 10px 4px 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--ts-surface-raised, var(--bg-card));
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      transition: border-color 140ms ease, background-color 140ms ease;
+    }
+    .wm-batch-chip:hover {
+      border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+    }
+    .wm-batch-chip.is-active {
+      border-color: var(--accent);
+      background: color-mix(in srgb, var(--accent) 10%, var(--ts-surface-raised, var(--bg-card)));
+    }
+    .wm-batch-chip.is-warning { border-color: rgba(245, 158, 11, 0.5); }
+    .wm-chip-thumb {
+      width: 32px;
+      height: 32px;
+      border-radius: 6px;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+    .wm-chip-thumb-placeholder {
+      width: 32px;
+      height: 32px;
+      border-radius: 6px;
+      background: var(--ts-surface-inset, var(--bg));
+      color: var(--text-2);
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
-      border-radius: 12px;
-      text-decoration: none;
-      transition: background-color 140ms ease, transform 140ms ease;
+      flex-shrink: 0;
     }
-    .wm-primary-cta:hover,
-    .wm-primary-cta:focus-visible {
-      background: var(--accent-strong, #1d4ed8);
-      color: var(--accent-ink, #ffffff) !important;
-      transform: translateY(-1px);
+    .wm-chip-info {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+    .wm-chip-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-width: 0; }
+    .wm-chip-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1 1 auto; }
+    .wm-chip-pct { font-size: 10.5px; color: var(--text-2); }
+    .wm-chip-progress-track {
+      height: 4px;
+      width: 100%;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--text-2) 20%, transparent);
+      overflow: hidden;
+    }
+    .wm-chip-progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--accent);
+      transition: width 180ms ease;
     }
     @media (max-width: 960px) {
       .wm-output-layout { height: auto; overflow: visible; }
-      .wm-output-grid { grid-template-columns: 1fr; grid-template-rows: auto; height: auto; }
+      .wm-output-grid { grid-template-rows: auto; height: auto; }
       .wm-panel { height: auto; overflow: visible; }
-      .wm-stage-well { min-height: 280px; height: 360px; }
-      .wm-side-by-side { grid-template-columns: 1fr; height: auto; }
-      .wm-scroll-viewport { height: 280px; flex: none; }
-      .wm-details-body { overflow: visible; }
+      .wm-stage-well { min-height: 280px; height: 340px; }
+      .wm-side-by-side { grid-template-columns: 1fr; }
     }
   `],
 })
-export class WmRemoverOutputComponent implements OnInit {
+export class WmRemoverOutputComponent implements OnInit, OnDestroy {
   private readonly router = inject(Router);
   private readonly feedbackCtx = inject(FeedbackContextService, { optional: true });
   readonly cloudGoogleDrive = inject(CloudGoogleDriveService, { optional: true });
@@ -700,12 +824,46 @@ export class WmRemoverOutputComponent implements OnInit {
   readonly viewMode = signal<'slider' | 'zoom'>('slider');
   readonly sliderPct = signal<number>(50);
   readonly zoomFactor = signal<number>(2);
-  readonly zoomLevels = [1, 2, 4, 6];
+  readonly zoomLevels = [1, 2, 4, 6, 8];
+  readonly isPreparingNextPass = signal<boolean>(false);
+
+  // Show Remove Another tooltip by default for 10s, then on hover/focus
+  readonly showCleanAgainHint = signal<boolean>(true);
+  readonly isCleanAgainHovered = signal<boolean>(false);
+
+  readonly sliderZoomSteps = [0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4, 6, 8];
+  readonly sliderZoom = signal<number | null>(null); // null = Fit
+  readonly isSliderZoomed = computed(() => this.sliderZoom() !== null);
+  readonly sliderZoomedWidth = computed(() => {
+    const z = this.sliderZoom();
+    const it = this.selectedItem();
+    return z !== null && it ? Math.round(it.width * z) : null;
+  });
+  readonly sliderZoomedHeight = computed(() => {
+    const z = this.sliderZoom();
+    const it = this.selectedItem();
+    return z !== null && it ? Math.round(it.height * z) : null;
+  });
+  readonly sliderZoomLabel = computed(() => {
+    const z = this.sliderZoom();
+    return z === null ? 'Fit' : `${Math.round(z * 100)}%`;
+  });
+  readonly canSliderZoomIn = computed(
+    () => (this.sliderZoom() ?? 1) < this.sliderZoomSteps[this.sliderZoomSteps.length - 1]
+  );
+  readonly canSliderZoomOut = computed(() => (this.sliderZoom() ?? 1) > this.sliderZoomSteps[0]);
 
   private isDragging = false;
   private syncingScroll = false;
+  private cleanAgainTimer: ReturnType<typeof setTimeout> | null = null;
 
   async ngOnInit(): Promise<void> {
+    this.showCleanAgainHint.set(true);
+    this.clearCleanAgainTimer();
+    this.cleanAgainTimer = setTimeout(() => {
+      this.showCleanAgainHint.set(false);
+    }, CLEAN_AGAIN_TOOLTIP_MS);
+
     if (!this.state.localSession()) {
       const restored = await this.state.restoreFromIndexedDbIfEmpty();
       if (!restored) {
@@ -713,6 +871,40 @@ export class WmRemoverOutputComponent implements OnInit {
         void this.state.navigate(this.router, '');
       }
     }
+  }
+
+  ngOnDestroy(): void {
+    this.clearCleanAgainTimer();
+  }
+
+  private clearCleanAgainTimer(): void {
+    if (this.cleanAgainTimer !== null) {
+      clearTimeout(this.cleanAgainTimer);
+      this.cleanAgainTimer = null;
+    }
+  }
+
+  sliderZoomIn(): void {
+    const cur = this.sliderZoom() ?? 1;
+    const next = this.sliderZoomSteps.find((s) => s > cur + 0.001) ?? this.sliderZoomSteps[this.sliderZoomSteps.length - 1];
+    this.sliderZoom.set(next);
+  }
+
+  sliderZoomOut(): void {
+    const cur = this.sliderZoom() ?? 1;
+    const prev = [...this.sliderZoomSteps].reverse().find((s) => s < cur - 0.001) ?? this.sliderZoomSteps[0];
+    this.sliderZoom.set(prev);
+  }
+
+  resetSliderZoom(): void {
+    this.sliderZoom.set(null);
+  }
+
+  onStageWheel(event: WheelEvent): void {
+    if (!event.ctrlKey && !event.metaKey) return;
+    event.preventDefault();
+    if (event.deltaY < 0) this.sliderZoomIn();
+    else this.sliderZoomOut();
   }
 
   downloadFilename(original: string, fmt: string): string {
@@ -768,20 +960,22 @@ export class WmRemoverOutputComponent implements OnInit {
   syncScroll(source: 'left' | 'right', left: HTMLElement, right: HTMLElement): void {
     if (this.syncingScroll) return;
     this.syncingScroll = true;
-    const src = source === 'left' ? left : right;
-    const dst = source === 'left' ? right : left;
-    dst.scrollLeft = src.scrollLeft;
-    dst.scrollTop = src.scrollTop;
+    const from = source === 'left' ? left : right;
+    const to = source === 'left' ? right : left;
+    to.scrollLeft = from.scrollLeft;
+    to.scrollTop = from.scrollTop;
     requestAnimationFrame(() => {
       this.syncingScroll = false;
     });
   }
 
-  adjustMask(): void {
-    if (this.state.hasFiles()) {
-      void this.state.navigate(this.router, 'upload');
-    } else {
-      void this.state.navigate(this.router, '');
+  async cleanAgain(): Promise<void> {
+    if (this.isPreparingNextPass()) return;
+    this.isPreparingNextPass.set(true);
+    try {
+      await this.state.continueCleaningFromResult(this.router);
+    } finally {
+      this.isPreparingNextPass.set(false);
     }
   }
 

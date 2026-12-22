@@ -211,7 +211,8 @@ import {
   LucideEarth,
   LucideLandPlot,
   LucideThumbsUp,
-  LucideThumbsDown
+  LucideThumbsDown,
+  LucideBroomSparkles
 } from '@lucide/angular';
 import { FORMAT_ICONS_DATA } from '../icons/format-icons.data';
 
@@ -1406,6 +1407,9 @@ export const TS_ICON_MAP: Record<string, IconDefinition> = {
   },
   'wand-2': {
     lucide: LucideWand2
+  },
+  'broom-sparkles': {
+    lucide: LucideBroomSparkles
   },
   'zoom-in': {
     lucide: LucideZoomIn

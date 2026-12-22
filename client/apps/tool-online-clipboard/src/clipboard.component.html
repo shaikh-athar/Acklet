@@ -2051,25 +2051,6 @@
   }
 
   <!-- ═══════════════════════════════════════════════════════════ -->
-  <!-- TOAST NOTIFICATION                                         -->
-  <!-- ═══════════════════════════════════════════════════════════ -->
-  @if (activeToast(); as toast) {
-    <div class="toast-floating-container" role="status" aria-live="polite">
-      <div class="toast-pill-body">
-        <span class="toast-message-text">{{ toast.text }}</span>
-        @if (toast.actionText && toast.onAction) {
-          <button type="button" class="toast-undo-action-btn" (click)="toast.onAction(); dismissToast()">
-            {{ toast.actionText }}
-          </button>
-        }
-        <button type="button" class="toast-dismiss-btn" (click)="dismissToast()">
-          <ts-icon name="x" [size]="14" />
-        </button>
-      </div>
-    </div>
-  }
-
-  <!-- ═══════════════════════════════════════════════════════════ -->
   <!-- CUSTOM ACKLET-DESIGNED CONFIRMATION DIALOG (Non-Browser)    -->
   <!-- ═══════════════════════════════════════════════════════════ -->
   @if (confirmDialog(); as dialog) {

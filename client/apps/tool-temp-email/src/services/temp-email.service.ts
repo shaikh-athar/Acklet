@@ -1,7 +1,7 @@
 // apps/tool-temp-email/src/services/temp-email.service.ts
 import { Injectable, inject, signal, computed, effect } from '@angular/core';
 import { createToolLogger } from '@acklet/shared';
-import { ToolI18nService } from '@acklet/tool-shell';
+import { ToolI18nService, ToastService } from '@acklet/tool-shell';
 import { TempEmailApiService } from './temp-email-api.service';
 import { TempEmailStorageService } from './temp-email-storage.service';
 import { TempEmailOtpService } from './temp-email-otp.service';
@@ -38,6 +38,9 @@ export class TempEmailService {
   private readonly storage = inject(TempEmailStorageService);
   private readonly otpService = inject(TempEmailOtpService);
   private readonly i18n = inject(ToolI18nService);
+  private readonly toastService: ToastService | null = (() => {
+    try { return inject(ToastService, { optional: true }); } catch { return null; }
+  })();
 
   // Tab Sync & Polling Leader Election
   private readonly tabId = Math.random().toString(36).substring(2, 9);
@@ -62,7 +65,6 @@ export class TempEmailService {
   readonly isGeneratingAccount = signal<boolean>(false);
   readonly isRefreshing = signal<boolean>(false);
   readonly error = signal<string | null>(null);
-  readonly successToast = signal<string | null>(null);
   readonly providerStatus = signal<ProviderStatus | null>(null);
   readonly activeLinkPreview = signal<LinkPreviewData | null>(null);
 
@@ -88,7 +90,6 @@ export class TempEmailService {
   // Timers
   private countdownHandle: any = null;
   private expiryTimerHandle: any = null;
-  private toastTimeout: any = null;
   private rateLimitPauseTimeout: any = null;
 
   // Computed Filter Counts
@@ -197,7 +198,6 @@ export class TempEmailService {
     if (this.expiryTimerHandle) clearInterval(this.expiryTimerHandle);
     if (this.leaderCheckHandle) clearInterval(this.leaderCheckHandle);
     if (this.heartbeatSendHandle) clearInterval(this.heartbeatSendHandle);
-    if (this.toastTimeout) clearTimeout(this.toastTimeout);
     if (this.rateLimitPauseTimeout) clearTimeout(this.rateLimitPauseTimeout);
     if (this.syncChannel) {
       this.syncChannel.close();
@@ -1010,10 +1010,6 @@ export class TempEmailService {
   }
 
   showToast(msg: string): void {
-    this.successToast.set(msg);
-    if (this.toastTimeout) clearTimeout(this.toastTimeout);
-    this.toastTimeout = setTimeout(() => {
-      this.successToast.set(null);
-    }, 3000);
+    this.toastService?.success(msg);
   }
 }

@@ -3,7 +3,7 @@ title: "Background Remover"
 type: feature
 status: done
 created: 2026-12-17
-last_updated: 2026-12-20
+last_updated: 2026-12-22
 owner: "acklet-tools"
 related:
   - "[[00-index/features-moc]]"
@@ -61,6 +61,7 @@ tags:
 - `2026-12-17` — Exported `BiRefNet_lite` to ONNX, timed Java ORT inference, implemented `com.code.acklet.vision` + `com.code.acklet.bgremover`, built 3-page Angular app `tool-background-remover`, and added `tests/vision-benchmark/` dataset & PSNR/SSIM benchmark script.
 - `2026-12-18` — Refined `tool-background-remover` UI (6 cycling presets per group, removed 1-hour privacy banners & dimension ratio strings, transparent batch stage, strict 100dvh equal-height panels, instant browser canvas recompositing, IndexedDB session caching, immediate server `DELETE` after fetch, and 5-minute backend safety TTL).
 - `2026-12-20` — Integrated into `origin/develop` unified `tools.acklet.com` ecosystem: `tools.config.ts`, `Caddyfile`/`Caddyfile.prod` 301 subdomain redirects, Google Drive & Dropbox export on Output, `Ctrl+V` unsupported-file validation across Landing/Upload, route `<title>`/`<h1>` focus management, `FeedbackContextService` (`background_download_success`), and `tool-icon-map.ts` (`Layers`).
+- `2026-12-22` — Replaced inline `<ts-error-banner>` notices/errors in `BgRemoverLandingComponent`, `BgRemoverInputComponent`, and `BgRemoverOutputComponent` with shared `@acklet/tool-shell` `ToastService` (`5000ms` fixed overlay, zero layout push).
 
 ## 5. What Remains
 - Run full 60-image benchmark against live server when PostgreSQL/full runtime is started.
@@ -81,3 +82,4 @@ tags:
 | 2026-12-17 | Added standalone Background Remover backend (`bgremover` + `vision`), ONNX models (`birefnet-lite.onnx`, `u2netp.onnx`), 3-page Angular app (`tool-background-remover`), and benchmark suite | New Acklet Background Remover tool | `server/acklet/src/main/java/com/code/acklet/bgremover/`, `server/acklet/src/main/java/com/code/acklet/vision/`, `client/apps/tool-background-remover/`, `client/packages/tool-registry/`, `docs/02-features/background-remover/README.md` | Remove `bgremover` package, `tool-background-remover` app, and registry/route entries |
 | 2026-12-18 | Switched to immediate post-fetch server deletion + IndexedDB persistence + client-side canvas recompositing, 6 cycling landing presets, transparent batch view, and 100dvh equal-height panels | User UI/privacy/viewport refinements | `client/apps/tool-background-remover/`, `server/acklet/.../VisionProperties.java`, `application.yaml`, `background-remover.manifest.ts` | Revert affected `tool-background-remover` and `VisionProperties` edits |
 | 2026-12-20 | Made `Cutout Ready` panel & comparison stage transparent, bounded checkerboard inside image frame, fixed Download button hover text contrast & slider icon, added smooth eased progress, recognizable hex color picker, and 10 calm multicolor profile gradients | User visual polish & UX fixes | `client/apps/tool-background-remover/`, `server/acklet/.../BgRemoverPipeline.java`, `docs/02-features/background-remover/README.md` | Revert `bg-remover-*` components/models/state and `BgRemoverPipeline.java` gradient paint edits |
+| 2026-12-22 | Replaced inline `<ts-error-banner>` notices/errors in `bg-remover-{landing,input,output}.component.ts` with shared `@acklet/tool-shell` `ToastService` (`5000ms` fixed overlay) | Unify tool toasts as non-shifting global overlays with 5s auto-dismiss | `client/apps/tool-background-remover/src/pages/bg-remover-{landing,input,output}.component.ts`, `docs/02-features/background-remover/README.md` | Restore `<ts-error-banner>` templates and CSS wrappers in `bg-remover-{landing,input,output}.component.ts` |

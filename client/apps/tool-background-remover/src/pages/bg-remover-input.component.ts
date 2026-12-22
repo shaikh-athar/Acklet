@@ -1,10 +1,11 @@
 // apps/tool-background-remover/src/pages/bg-remover-input.component.ts
-import { Component, ChangeDetectionStrategy, ElementRef, HostListener, OnInit, computed, inject, viewChild } from '@angular/core';
+import { Component, ChangeDetectionStrategy, ElementRef, HostListener, OnInit, computed, effect, inject, untracked, viewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import {
   HlmButton,
-  TsErrorBannerComponent,
+  ToastService,
+  ToolI18nService,
   TsIconComponent,
   TsProgressBarComponent,
 } from '@acklet/tool-shell';
@@ -22,7 +23,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-bg-remover-input',
   standalone: true,
-  imports: [CommonModule, HlmButton, TsIconComponent, TsProgressBarComponent, TsErrorBannerComponent, TranslocoPipe],
+  imports: [CommonModule, HlmButton, TsIconComponent, TsProgressBarComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <input
@@ -46,15 +47,6 @@ import { TranslocoPipe } from '@jsverse/transloco';
 
     @if (state.hasFiles()) {
       <div class="bg-input-layout" (dragover)="onDragOver($event)" (drop)="onDrop($event)">
-        @if (state.errorMessage(); as err) {
-          <ts-error-banner
-            variant="error"
-            [title]="'background-remover.bgRemoverInput.couldNotProcessImageTitle' | transloco"
-            [message]="err"
-            (dismiss)="state.errorMessage.set(null)"
-          />
-        }
-
         <div class="bg-workspace-grid">
           <!-- Left Studio Canvas Card (Transparent container in batch mode) -->
           <section
@@ -754,6 +746,8 @@ import { TranslocoPipe } from '@jsverse/transloco';
 })
 export class BgRemoverInputComponent implements OnInit {
   private readonly router = inject(Router);
+  private readonly toast = inject(ToastService, { optional: true });
+  private readonly i18n = inject(ToolI18nService, { optional: true });
   readonly state = inject(BgRemoverStateService);
   readonly limits = BG_REMOVER_LIMITS;
   readonly colorPresets = SOLID_COLOR_PRESETS;
@@ -768,6 +762,19 @@ export class BgRemoverInputComponent implements OnInit {
     { id: 'gradient', label: 'Gradient' },
     { id: 'image', label: 'Custom Image' },
   ];
+
+  constructor() {
+    effect(() => {
+      const err = this.state.errorMessage();
+      if (err) {
+        untracked(() => {
+          const title = this.i18n?.t('background-remover.bgRemoverInput.couldNotProcessImageTitle') || 'Could not process image';
+          this.toast?.error(err, title);
+          this.state.errorMessage.set(null);
+        });
+      }
+    });
+  }
 
   ngOnInit(): void {
     if (!this.state.hasFiles()) {

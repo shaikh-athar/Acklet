@@ -10,7 +10,7 @@ import { CustomAddressModalComponent } from './components/custom-address-modal/c
 import { QrModalComponent } from './components/qr-modal/qr-modal.component';
 import { LinkPreviewModalComponent } from './components/link-preview-modal/link-preview-modal.component';
 import { WipeDataModalComponent } from './components/wipe-data-modal/wipe-data-modal.component';
-import { TsIconComponent, ToolI18nService } from '@acklet/tool-shell';
+import { TsIconComponent, ToolI18nService, ToastService } from '@acklet/tool-shell';
 import {
   OperationConfig,
   applyOperationSeoTags,
@@ -40,6 +40,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
 export class TempEmailComponent implements OnInit, OnDestroy {
   readonly emailService = inject(TempEmailService);
   readonly i18n = inject(ToolI18nService);
+  private readonly toastService = inject(ToastService, { optional: true });
   readonly activeOperation: OperationConfig | null = (() => {
     const op = resolveActiveOperationFromLocation();
     return op?.toolSlug === 'temp-email' ? op : null;
@@ -50,6 +51,14 @@ export class TempEmailComponent implements OnInit, OnDestroy {
   readonly showWipeModal = signal<boolean>(false);
 
   constructor() {
+    effect(() => {
+      const err = this.emailService.error();
+      if (err) {
+        this.toastService?.error(err);
+        this.emailService.error.set(null);
+      }
+    });
+
     effect(() => {
       this.i18n.locale();
       if (!this.activeOperation) {

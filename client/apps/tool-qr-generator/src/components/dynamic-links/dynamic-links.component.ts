@@ -11,7 +11,7 @@ import {
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { TsIconComponent, EmptyDropStateComponent } from '@acklet/tool-shell';
+import { TsIconComponent, EmptyDropStateComponent, TOAST_DURATION_MS, ToastService } from '@acklet/tool-shell';
 import { SmartLinkService, LiveSmartLink } from '../../services/smart-link.service';
 import { QrDynamicService } from '../../services/qr-dynamic.service';
 import { QrSelectComponent, QrSelectOption } from '../qr-select/qr-select.component';
@@ -73,14 +73,6 @@ import { tKey } from '@acklet/shared';
             <div class="alert-body">
               <strong>{{ 'qr-generator.dynamicLinks.offlineMode' | transloco }}</strong>: Displaying cached links from this device. Live scan stats will sync once connected.
             </div>
-          </div>
-        }
-
-        <!-- Toast Feedback Message -->
-        @if (toastMessage()) {
-          <div class="toast-banner slide-fade-up" [class.toast-error]="toastType() === 'error'" role="status">
-            <ts-icon [name]="toastType() === 'error' ? 'alert-triangle' : 'check-circle'" [size]="16" class="toast-icon" />
-            <span>{{ toastMessage() }}</span>
           </div>
         }
 
@@ -916,34 +908,6 @@ import { tKey } from '@acklet/shared';
     .alert-icon {
       color: var(--warning, #d97706);
       flex-shrink: 0;
-    }
-
-    /* Toast Banner */
-    .toast-banner {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 9px 14px;
-      border-radius: 8px;
-      background: var(--success-soft, color-mix(in srgb, #10b981 12%, transparent));
-      border: 1px solid var(--success-border, color-mix(in srgb, #10b981 30%, transparent));
-      color: var(--ts-text, #065f46);
-      font-size: 0.84rem;
-      font-weight: 500;
-    }
-
-    .toast-banner.toast-error {
-      background: var(--error-soft, color-mix(in srgb, #ef4444 12%, transparent));
-      border-color: var(--error-border, color-mix(in srgb, #ef4444 30%, transparent));
-      color: var(--error-text, #991b1b);
-    }
-
-    .toast-icon {
-      color: var(--success, #059669);
-    }
-
-    .toast-banner.toast-error .toast-icon {
-      color: var(--error, #ef4444);
     }
 
     /* Toolbar Card */
@@ -2436,6 +2400,7 @@ import { tKey } from '@acklet/shared';
   `]
 })
 export class DynamicLinksComponent implements OnInit {
+  private readonly toastService = inject(ToastService, { optional: true });
   readonly smartLinkService = inject(SmartLinkService);
   readonly dynamicService = inject(QrDynamicService);
 
@@ -2856,10 +2821,11 @@ export class DynamicLinksComponent implements OnInit {
   private showToast(msg: string, type: 'success' | 'error' = 'success'): void {
     this.toastMessage.set(msg);
     this.toastType.set(type);
+    this.toastService?.show(type, msg);
     setTimeout(() => {
       if (this.toastMessage() === msg) {
         this.toastMessage.set(null);
       }
-    }, 3500);
+    }, TOAST_DURATION_MS);
   }
 }

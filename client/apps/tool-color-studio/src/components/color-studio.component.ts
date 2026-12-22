@@ -85,14 +85,6 @@ import { TranslocoPipe } from '@jsverse/transloco';
         <app-bottom-banner-ad />
       }
 
-      <!-- Toast Feedback Notifications -->
-      @if (state.toastMessage()) {
-        <div class="studio-toast animate-slide-up" role="status" aria-live="polite">
-          <ts-icon name="check" [size]="14" class="toast-icon" />
-          <span class="toast-text">{{ state.toastMessage() }}</span>
-        </div>
-      }
-
     </div>
   `,
   styles: [`
@@ -144,49 +136,6 @@ import { TranslocoPipe } from '@jsverse/transloco';
         width: calc(100% - 32px);
         padding: 12px 0 24px;
       }
-
-      .studio-toast {
-        left: 16px;
-        right: 16px;
-        bottom: 16px;
-        justify-content: center;
-      }
-    }
-
-    /* Toast Notification */
-    .studio-toast {
-      position: fixed;
-      bottom: 24px;
-      right: 24px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 10px 16px;
-      background: var(--bg-surface, #18181B);
-      border: 1px solid var(--border-default, #27272A);
-      border-radius: 8px;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
-      z-index: 9999;
-    }
-
-    :host-context([data-theme="light"]) .studio-toast {
-      background: #FFFFFF;
-      border-color: #E2E8F0;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
-    }
-
-    .toast-icon {
-      color: var(--tool-accent, #2563EB);
-    }
-
-    .toast-text {
-      font-size: 13px;
-      font-weight: 500;
-      color: var(--text, #F4F4F5);
-    }
-
-    :host-context([data-theme="light"]) .toast-text {
-      color: #0F172A;
     }
 
     @keyframes slideUp {

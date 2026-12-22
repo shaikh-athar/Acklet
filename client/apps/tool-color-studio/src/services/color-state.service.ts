@@ -1,6 +1,7 @@
 // apps/tool-color-studio/src/services/color-state.service.ts
 import { Injectable, inject, signal, computed } from '@angular/core';
 import { Router, NavigationEnd } from '@angular/router';
+import { TOAST_DURATION_MS, ToastService } from '@acklet/tool-shell';
 import { resolveActiveOperationFromLocation, tKey } from '@acklet/shared';
 import { ColorEngineService } from './color-engine.service';
 import { GradientService } from './gradient.service';
@@ -205,6 +206,13 @@ export class ColorStateService {
   public readonly sidebarOpen = signal<boolean>(false);
 
   // ── 10. Transient Toast Notification ──────────────────────────────────────
+  private readonly toastService: ToastService | null = (() => {
+    try {
+      return inject(ToastService, { optional: true });
+    } catch {
+      return null;
+    }
+  })();
   public readonly toast = signal<{ message: string; sub?: string } | null>(null);
   public readonly toastMessage = computed(() => this.toast()?.message ?? null);
   private toastTimer: any = null;
@@ -792,9 +800,10 @@ export class ColorStateService {
   public showToast(message: string, sub?: string): void {
     if (this.toastTimer) clearTimeout(this.toastTimer);
     this.toast.set({ message, sub });
+    this.toastService?.success(sub ? `${message} (${sub})` : message);
     this.toastTimer = setTimeout(() => {
       this.toast.set(null);
-    }, 5000);
+    }, TOAST_DURATION_MS);
   }
 
   // ── LocalStorage Helpers ──────────────────────────────────────────────────

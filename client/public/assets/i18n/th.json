@@ -536,7 +536,9 @@
       "seeAll": "ดูทั้งหมด"
     },
     "tsToast": {
-      "closeNotificationAria": "การแจ้งให้ใกล้"
+      "closeNotificationAria": "การแจ้งให้ใกล้",
+      "clearAll": "Clear all",
+      "showLess": "Show less"
     },
     "tsToolRow": {
       "openToolAria": "เครื่องมือเปิด",
@@ -4190,7 +4192,8 @@
       "copied": "สําเนา",
       "refresh": "อารมณ์ใหม่",
       "yes": "ใช่",
-      "no": "ไม่"
+      "no": "ไม่",
+      "dismiss": "Dismiss"
     },
     "status": {
       "done": "ทําแล้ว",
@@ -7791,16 +7794,29 @@
       "batchModeZipDownloadReadyAfter": "รูปแบบแบตช์ · โหลด ZIP พร้อมหลังทําความสะอาด",
       "maskEditor": "ผู้อัดหน้ากาก",
       "removalMode": "รูปแบบการลบ",
-      "cropInpaint": "สีปักผลิต",
-      "lamaOnnxOnCropOnly": "ลามา ONNX สําหรับผลิตเฉพาะ",
-      "semiTransparent": "ภาพแพร่",
-      "invertSharedBatchMark": "ย้อนเครื่องหมายแบ่งชุด",
-      "ocrTextDetection": "การตรวจสอบข้อความ OCR",
-      "autoLocateTextWatermarks": "ติดตั้งน้ําหมายข้อความโดยอัตโนมัติ",
-      "autoDetectSensitivity": "ความรู้สึกในการตรวจสอบเอง",
       "downloadFormat": "รูปแบบดาวน์โหลด",
       "queue": "ตาราง ( {{v0}})",
-      "detectedRegionS": "สืบค้น: ภูมิภาค {{v0}}"
+      "detectWatermark": "ตรวจจับลายน้ำ",
+      "detecting": "กำลังตรวจจับ...",
+      "noWatermarkDetectedTitle": "ไม่พบลายน้ำ",
+      "noWatermarkFoundMessage": "ไม่พบลายน้ำ วาดมาสก์เพื่อลบด้วยตนเอง",
+      "smartFill": "เติมอัจฉริยะ",
+      "bestForMostWatermarks": "เหมาะสำหรับลายน้ำส่วนใหญ่",
+      "batchClean": "ล้างแบบกลุ่ม",
+      "forManyImagesSameMark": "สำหรับหลายภาพที่มีลายน้ำเดียวกัน",
+      "findTextWatermarks": "ค้นหาลายน้ำข้อความ",
+      "clickToRemoveRegion": "คลิกเพื่อลบพื้นที่ที่ตรวจพบนี้",
+      "batchImagesCount": "{{count}} images",
+      "batchSharedMarkHint": "Confirm the mark once on image 1 to clean all images.",
+      "batchFilesAria": "Batch images",
+      "startingRemoval": "Starting watermark removal...",
+      "batchPerImageHint": "Select any image below to edit its mask separately.",
+      "maskApplied": "Mask applied",
+      "zoomControlsAria": "Zoom controls",
+      "zoomIn": "Zoom in",
+      "zoomOut": "Zoom out",
+      "resetZoomFit": "Reset zoom to fit",
+      "zoomFit": "Fit"
     },
     "wmRemoverLanding": {
       "statusNoticeAria": "ประกาศสถานะ",
@@ -7815,24 +7831,17 @@
       "originalWatermarkedImageZoomed": "รูปภาพเดิมที่มีน้ําหมาย",
       "cleanedImageZoomed": "รูปที่สะอาด ผู้นํา",
       "batchResultsAria": "ผลผลแบตช์",
-      "watermarkCleaningDetailsAria": "รายละเอียดการทําความสะอาด watermark",
-      "inspectDetailTitle": "ตรวจสอบรายละเอียด",
-      "adjust": "ปรับ",
       "watermarkRemoverOutput": "เครื่องกําจัดน้ํา: ผลิตผล",
       "watermarkCleaned": "ปริศนาน้ํา ถูก ทํา ให้ สะอาด",
       "startOver": "เริ่มใหม่",
       "allZip": "ทั้งหมด (ZIP)",
       "zoomedSideBySide": "ผู้นํา",
-      "cleaningSummary": "สรุป การ ทําความ สะอาด",
-      "processedCleanlyAndSavedInYour": "การแปรรูปสะอาดและบันทึกใน trình duyệtของคุณ",
-      "file": "ไฟล์",
-      "pipeline": "โรงงานท่อ",
-      "batchCount": "จํานวนแบตช์",
-      "needAnotherPass": "ต้องผ่านอีกมั้ย",
-      "adjustYourBrushOrRectangleMask": "ปรับหน้ากากแปรงหรือเหลี่ยม และทํางานอีกครั้งโดยไม่ต้องโหลดใหม่",
-      "adjustMaskAmpReRun": "ปรับหน้ากาก & รี- run",
-      "maskedRegions": "แผ่นส่วน ( {{v0}})",
-      "couldNotPrepareImageForCloud": "ไม่สามารถเตรียมภาพให้ส่งออกในเมฆได้"
+      "couldNotPrepareImageForCloud": "ไม่สามารถเตรียมภาพให้ส่งออกในเมฆได้",
+      "cleanAgain": "Remove Another",
+      "cleanAgainTooltip": "Use this cleaned image to remove leftover or additional watermarks",
+      "singleQualityNotice": "Image may be unclear in the cleaned area. This tool can make mistakes. Please check the result before downloading.",
+      "batchQualityNotice": "{{failed}} of {{total}} images may need a check.",
+      "cleaningImage": "Cleaning image..."
     },
     "wmRemover": {
       "watermarkRemoverAcklet": "เครื่องกําจัดรอยน้ํา แคคเลต",
@@ -7842,9 +7851,9 @@
       "ocrRefineWithBrush": "OCR สะดวกด้วยแปรง",
       "invertSemiTransparentMarksAcrossBatches": "ย้อนรอยครึ่งโปร่งใสข้ามแบตช์",
       "semiTransparentMarks": "แผ่นครึ่งโปร่งใส",
-      "supportsJpgPngAndWebpUp": "รองรับ JPG, PNG, และ WebP ถึง 8000 px (25 MB)",
+      "supportsJpgPngAndWebpUp": "Supports JPG, PNG, WebP, HEIC, AVIF, GIF, BMP, TIFF, and SVG up to 8000 px (25 MB).",
       "selectImages": "เลือกภาพ",
-      "selectJpgPngOrWebpImages": "เลือกรูปภาพ JPG, PNG หรือ WebP เพื่อลบลายน้ำ",
+      "selectJpgPngOrWebpImages": "Select images (JPG, PNG, WebP, HEIC, AVIF, GIF, BMP, TIFF, or SVG) to remove watermarks",
       "popularPresets": "รายการที่ได้รับ ความนิยม",
       "popularWatermarkRemovalPresets": "ค่าที่ตั้งล่วงหน้ายอดนิยมสำหรับลบลายน้ำ",
       "textLogoAutoDetect": "ข้อความ & ล็อกโด้ ติดตามอัตโนมัติ",
@@ -7901,6 +7910,14 @@
       "failedCount": "• ผิดพลาด {{count}}",
       "watermark": "น้ํา",
       "region": "สถานที่"
+    },
+    "library": {
+      "savedMarksBtn": "Saved Marks",
+      "savedMarkFound": "Saved mark found: {{name}}",
+      "apply": "Apply",
+      "title": "Saved Watermarks",
+      "empty": "No saved marks yet. Confirm a watermark to save it for one-click reuse.",
+      "deleteAria": "Delete saved mark"
     }
   },
   "audio-converter": {
