@@ -14,3 +14,4 @@ export * from './pdf-organize-icon.component';
 export * from './pdf-crop-icon.component';
 export * from './image-extractor-icon.component';
 export * from './photo-metadata-icon.component';
+export * from './translate-files-icon.component';

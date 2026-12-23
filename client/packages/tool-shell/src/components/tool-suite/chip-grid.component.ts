@@ -6,6 +6,7 @@ import {
   output,
   signal,
   computed,
+  effect,
   OnInit,
   OnDestroy,
   PLATFORM_ID,
@@ -267,6 +268,7 @@ export class ChipGridComponent implements OnInit, OnDestroy {
   private readonly i18n = inject(ToolI18nService, { optional: true });
   private cycleTimer: ReturnType<typeof setInterval> | null = null;
   private animTimer: ReturnType<typeof setTimeout> | null = null;
+  private activeIntervalMs = 0;
 
   resolveText(val: string): string {
     if (!val || !this.i18n) return val || '';
@@ -287,6 +289,35 @@ export class ChipGridComponent implements OnInit, OnDestroy {
     return this.chips();
   });
 
+  constructor() {
+    effect(() => {
+      const groupCount = this.groups().length;
+      const intervalMs = this.cycleIntervalMs();
+      if (!isPlatformBrowser(this.platformId)) return;
+
+      if (this.currentGroupIndex() >= groupCount && groupCount > 0) {
+        this.currentGroupIndex.set(0);
+        this.previousGroupIndex.set(null);
+      }
+
+      if (groupCount > 1) {
+        if (!this.cycleTimer || this.activeIntervalMs !== intervalMs) {
+          if (this.cycleTimer) clearInterval(this.cycleTimer);
+          this.activeIntervalMs = intervalMs;
+          this.cycleTimer = setInterval(() => {
+            if (!this.paused() && !this.isHovered() && !this.isFocused()) {
+              this.advanceGroup();
+            }
+          }, intervalMs);
+        }
+      } else if (this.cycleTimer) {
+        clearInterval(this.cycleTimer);
+        this.cycleTimer = null;
+        this.activeIntervalMs = 0;
+      }
+    });
+  }
+
   ngOnInit(): void {
     if (!isPlatformBrowser(this.platformId)) return;
 
@@ -294,14 +325,6 @@ export class ChipGridComponent implements OnInit, OnDestroy {
       typeof window !== 'undefined' &&
       Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches)
     );
-
-    if (this.groups().length > 1) {
-      this.cycleTimer = setInterval(() => {
-        if (!this.paused() && !this.isHovered() && !this.isFocused()) {
-          this.advanceGroup();
-        }
-      }, this.cycleIntervalMs());
-    }
   }
 
   ngOnDestroy(): void {

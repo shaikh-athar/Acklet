@@ -118,6 +118,12 @@ audio-trimmer.acklet.com, trim-audio.acklet.com {
 audio-converter.acklet.com {
     redir https://tools.acklet.com/audio-converter{uri} permanent
 }
+translate-files.acklet.com, file-translator.acklet.com {
+    redir https://tools.acklet.com/translate-files{uri} permanent
+}
+tool.acklet.com {
+    redir https://tools.acklet.com{uri} permanent
+}
 
 # Unknown subdomains return 404, not home redirect
 *.acklet.com {

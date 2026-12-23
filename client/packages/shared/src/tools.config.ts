@@ -251,6 +251,15 @@ export const TOOLS_CONFIG: readonly ToolRouteConfig[] = [
     status: 'live',
     aliases: [],
   },
+  {
+    id: 'translate-files',
+    slug: 'translate-files',
+    route: '/translate-files',
+    title: 'Translate Files',
+    category: 'Documents',
+    status: 'live',
+    aliases: ['file-translator'],
+  },
 ];
 
 export function getActiveToolsConfig(): readonly ToolRouteConfig[] {

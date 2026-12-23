@@ -10,5 +10,6 @@ public enum AiTaskType {
     SEO,
     DOCUMENTATION,
     MODERATION,
-    EMBEDDING
+    EMBEDDING,
+    TRANSLATION
 }

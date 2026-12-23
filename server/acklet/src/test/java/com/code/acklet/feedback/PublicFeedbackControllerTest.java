@@ -5,8 +5,10 @@ import com.code.acklet.feedback.entity.ToolFeedback;
 import com.code.acklet.feedback.repository.ToolFeedbackRepository;
 import com.code.acklet.feedback.service.ToolFeedbackService;
 import com.code.acklet.shared.security.RateLimitingService;
+import com.code.acklet.user.entity.User;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -16,6 +18,9 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.MediaType;
 import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter;
 import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.web.method.annotation.AuthenticationPrincipalArgumentResolver;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
@@ -52,8 +57,18 @@ class PublicFeedbackControllerTest {
         );
         PublicFeedbackController controller = new PublicFeedbackController(service);
         mockMvc = MockMvcBuilders.standaloneSetup(controller)
+                .setCustomArgumentResolvers(new AuthenticationPrincipalArgumentResolver())
                 .setMessageConverters(new MappingJackson2HttpMessageConverter(objectMapper))
                 .build();
+
+        User mockUser = User.builder()
+                .id(UUID.randomUUID())
+                .email("reviewer@gmail.com")
+                .provider("GOOGLE")
+                .build();
+        SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken(mockUser, null, mockUser.getAuthorities())
+        );
 
         lenient().when(feedbackRepository.countByIpHashAndCreatedAtAfter(anyString(), any(Instant.class)))
                 .thenReturn(0L);
@@ -268,5 +283,38 @@ class PublicFeedbackControllerTest {
         );
         mockMvc.perform(multipart("/api/feedback/evidence").file(tooBig))
                 .andExpect(status().isBadRequest());
+    }
+
+    @AfterEach
+    void tearDown() {
+        SecurityContextHolder.clearContext();
+    }
+
+    @Test
+    void acceptsTranslateFilesToolFeedbackAndRejectsUnauthenticatedWith401() throws Exception {
+        Map<String, Object> translateBody = Map.of(
+                "scope", "tool",
+                "toolId", "translate-files",
+                "type", "Works well",
+                "message", "Gujarati to Hindi layout preservation worked cleanly."
+        );
+        mockMvc.perform(post("/api/feedback")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(translateBody)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.data.toolId").value("translate-files"));
+
+        SecurityContextHolder.clearContext();
+
+        mockMvc.perform(post("/api/feedback")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(translateBody)))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.success").value(false));
+
+        MockMultipartFile validPng = new MockMultipartFile("file", "issue.png", "image/png", new byte[]{1, 2});
+        mockMvc.perform(multipart("/api/feedback/evidence").file(validPng))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.success").value(false));
     }
 }

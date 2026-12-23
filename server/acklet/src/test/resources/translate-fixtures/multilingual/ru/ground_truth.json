@@ -1,0 +1,8 @@
+{
+  "code": "ru",
+  "name": "Russian",
+  "script": "CYRILLIC",
+  "text": "Этот документ сохраняет таблицы, заголовки и исходное оформление.",
+  "corrupt": "Этот документ � оформление .",
+  "ref_en": "This document preserves tables, headings, and original formatting."
+}

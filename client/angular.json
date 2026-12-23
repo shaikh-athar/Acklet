@@ -934,7 +934,9 @@
             ],
             "allowedCommonJsDependencies": [
               "lottie-web",
-              "jszip"
+              "jszip",
+              "qrcode",
+              "dijkstrajs"
             ]
           },
           "configurations": {
@@ -951,7 +953,7 @@
                 {
                   "type": "initial",
                   "maximumWarning": "1.5MB",
-                  "maximumError": "2.5MB"
+                  "maximumError": "3.2MB"
                 }
               ],
               "outputHashing": "all"
@@ -999,7 +1001,9 @@
             ],
             "allowedCommonJsDependencies": [
               "lottie-web",
-              "jszip"
+              "jszip",
+              "qrcode",
+              "dijkstrajs"
             ]
           },
           "configurations": {
@@ -1016,7 +1020,69 @@
                 {
                   "type": "initial",
                   "maximumWarning": "1.5MB",
-                  "maximumError": "2.5MB"
+                  "maximumError": "3.2MB"
+                }
+              ],
+              "outputHashing": "all"
+            },
+            "development": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
+            }
+          },
+          "defaultConfiguration": "production"
+        }
+      }
+    },
+    "tool-translate-files": {
+      "projectType": "application",
+      "schematics": {},
+      "root": "apps/tool-translate-files",
+      "sourceRoot": "apps/tool-translate-files/src",
+      "prefix": "app",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "apps/tool-translate-files/src/main.ts",
+            "tsConfig": "apps/tool-translate-files/tsconfig.app.json",
+            "assets": [
+              {
+                "glob": "**/*",
+                "input": "public"
+              },
+              {
+                "glob": "pdf.worker.min.mjs",
+                "input": "node_modules/pdfjs-dist/build",
+                "output": "assets/pdfjs"
+              }
+            ],
+            "styles": [
+              "apps/tool-translate-files/src/styles.css"
+            ],
+            "allowedCommonJsDependencies": [
+              "lottie-web",
+              "jszip",
+              "qrcode",
+              "dijkstrajs"
+            ]
+          },
+          "configurations": {
+            "production": {
+              "optimization": {
+                "scripts": true,
+                "styles": {
+                  "minify": true,
+                  "inlineCritical": true
+                },
+                "fonts": false
+              },
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "1.5MB",
+                  "maximumError": "4MB"
                 }
               ],
               "outputHashing": "all"

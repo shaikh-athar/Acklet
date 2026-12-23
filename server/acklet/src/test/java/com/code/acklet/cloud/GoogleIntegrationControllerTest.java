@@ -183,5 +183,11 @@ class GoogleIntegrationControllerTest {
                 .andExpect(jsonPath("$.activeSource").value("none"))
                 .andExpect(jsonPath("$.primary").doesNotExist())
                 .andExpect(jsonPath("$.temporary").doesNotExist());
+
+        // 9. Cloud export upload requires authenticated Google login (401 when anonymous)
+        SecurityContextHolder.clearContext();
+        mockMvc.perform(multipart("/integrations/google/upload").file(file).param("folderId", "folder-9"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.code").value("LOGIN_REQUIRED"));
     }
 }

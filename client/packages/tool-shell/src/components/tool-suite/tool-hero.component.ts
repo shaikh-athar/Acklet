@@ -98,7 +98,9 @@ export const DEFAULT_HERO_SOURCES: HeroSourceOption[] = [
       class="tool-hero-root"
       [class.is-drag-over]="showDropOverlay() && isDragActive()"
       [class.fill-viewport]="fillViewport()"
-      tsDropZone [acceptedExtensions]="acceptedExtensions()"
+      tsDropZone
+      [acceptPaste]="true"
+      [acceptedExtensions]="acceptedExtensions()"
       [acceptedMimeTypes]="acceptedMimeTypes()"
       [maxFileSizeBytes]="maxFileSizeBytes()"
       [maxFiles]="maxFiles()"

@@ -80,6 +80,12 @@ http://audio-trimmer.localhost:3000, http://trim-audio.localhost:3000 {
 http://audio-converter.localhost:3000 {
     redir http://tools.localhost:3000/audio-converter{uri} permanent
 }
+http://translate-files.localhost:3000, http://file-translator.localhost:3000 {
+    redir http://tools.localhost:3000/translate-files{uri} permanent
+}
+http://tool.localhost:3000 {
+    redir http://tools.localhost:3000{uri} permanent
+}
 
 # Unknown subdomains return 404, not a redirect to home
 http://*.localhost:3000 {

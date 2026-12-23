@@ -624,4 +624,34 @@ class PlatformOpenIntegrationTest {
         assertTrue(uploadedGoogleDriveBody.get().contains("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"),
                 "Single-sheet CSV opened in Google Sheets must also convert to XLSX to retain hyperlinks and formatting");
     }
+
+    @Test
+    void openUploadedBytesConvertsPptxToGoogleSlidesAndHandlesAuthAndEmptyFile() throws Exception {
+        int port = sandboxServer.getAddress().getPort();
+        properties.getPlatforms().getGoogle().setClientId("sandbox-g-client");
+        properties.getPlatforms().getGoogle().setClientSecret("sandbox-g-secret");
+        properties.getPlatforms().getGoogle().setDriveApiBaseUrl("http://127.0.0.1:" + port);
+
+        byte[] pptxBytes = "fake-translated-pptx-bytes".getBytes(java.nio.charset.StandardCharsets.UTF_8);
+
+        // Unauthenticated session asks for OAuth popup URL
+        PlatformOpenService.OpenResult unauth = platformOpenService.openUploadedBytes(
+                "google", "sess-new-upload", "gslides", "alankar_test_eng.pptx", null, pptxBytes, true);
+        assertTrue(unauth.needsAuth());
+        assertNotNull(unauth.authUrl());
+
+        // Empty payload is rejected cleanly
+        assertThrows(PlatformOpenService.PlatformOpenException.class, () ->
+                platformOpenService.openUploadedBytes(
+                        "google", "sess-new-upload", "gslides", "empty.pptx", null, new byte[0], true));
+
+        // Authenticated session uploads directly and converts to Google Slides
+        tokenStore.storeToken("sess-authed-upload", "google", "tok-upload", 3600L, "");
+        PlatformOpenService.OpenResult ok = platformOpenService.openUploadedBytes(
+                "google", "sess-authed-upload", "gslides", "alankar_test_eng.pptx", null, pptxBytes, true);
+        assertFalse(ok.needsAuth());
+        assertNotNull(ok.url());
+        assertTrue(uploadedGoogleDriveBody.get().contains("application/vnd.google-apps.presentation"));
+        assertTrue(uploadedGoogleDriveBody.get().contains("alankar_test_eng"));
+    }
 }

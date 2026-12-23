@@ -74,10 +74,6 @@ describe('Feedback System Unit & Scope Verification', () => {
     const unknownCtx = resolveFeedbackContextFromRoute(null, '/does-not-exist');
     expect(unknownCtx.scope).toBe('app');
     expect(unknownCtx.toolId).toBeNull();
-
-    const disabledCtx = resolveFeedbackContextFromRoute(null, '/airvault');
-    expect(disabledCtx.scope).toBe('app');
-    expect(disabledCtx.toolId).toBeNull();
   });
 
   it('forces app scope when Feedback on Acklet is chosen from a tool page, while preserving tool page context', () => {

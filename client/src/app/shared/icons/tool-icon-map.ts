@@ -39,6 +39,7 @@ import { PdfOrganizeIconComponent } from './pdf-organize-icon.component';
 import { PdfSplitIconComponent } from './pdf-split-icon.component';
 import { PhotoMetadataIconComponent } from './photo-metadata-icon.component';
 import { TimezoneConverterIconComponent } from './timezone-converter-icon.component';
+import { TranslateFilesIconComponent } from './translate-files-icon.component';
 
 export type ToolIconCategory = 'Utilities' | 'Developer' | 'Design' | 'Diagnostics' | 'Security';
 
@@ -598,6 +599,17 @@ export const TOOL_ICON_ENTRIES: readonly ToolIconEntry[] = [
     source: 'ng-animated-icons',
     composedComponent: PhotoMetadataIconComponent,
     aliases: ['photo-metadata-viewer', 'metadata-remover', 'exif-remover'],
+  },
+  {
+    toolId: 'translate-files',
+    displayName: 'Translate Files',
+    category: 'Utilities',
+    baseIcon: 'Languages',
+    compositionType: 'single',
+    accentColor: 'blue',
+    source: 'ng-animated-icons',
+    composedComponent: TranslateFilesIconComponent,
+    aliases: ['file-translator'],
   },
 ];
 

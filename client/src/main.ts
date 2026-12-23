@@ -1,14 +1,12 @@
 import { bootstrapApplication } from '@angular/platform-browser';
 import {
   isToolsHubHostname,
-  resolveToolSlugFromPath,
   resolveToolConfig,
   buildLegacySubdomainRedirectUrl,
   isUnknownToolSubdomain,
   resolveOperationRouteFromPath,
   applyOperationSeoTags,
 } from '@acklet/shared';
-import { environment } from './environments/environment';
 
 // Clear any stale static-data cache so all data is fetched live from the server
 try {
@@ -180,6 +178,16 @@ function bootstrapToolBySlug(slug: string): void {
         bootstrapWithAckletI18n(AppComponent, [provideRouter(audioSuiteRoutes)])
       )
       .catch((err) => console.error('[Audio Trimmer Suite Bootstrap Error]', err));
+  } else if (slug === 'translate-files') {
+    Promise.all([
+      import('../apps/tool-translate-files/src/app/app.component'),
+      import('../apps/tool-translate-files/src/routes'),
+      import('@angular/router'),
+    ])
+      .then(([{ AppComponent }, { translateFilesRoutes }, { provideRouter }]) =>
+        bootstrapWithAckletI18n(AppComponent, [provideRouter(translateFilesRoutes)])
+      )
+      .catch((err) => console.error('[Translate Files Bootstrap Error]', err));
   } else {
     bootstrapNotFound();
   }

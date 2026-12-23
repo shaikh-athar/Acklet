@@ -44,6 +44,7 @@ export interface FeedbackSubmitInput {
 
 export interface FeedbackEvidenceUploadResult {
   readonly ok: boolean;
+  readonly requiresAuth?: boolean;
   readonly evidenceId?: string;
   readonly filename?: string;
   readonly contentType?: string;
@@ -53,6 +54,7 @@ export interface FeedbackEvidenceUploadResult {
 
 export interface FeedbackApiResult {
   readonly ok: boolean;
+  readonly requiresAuth?: boolean;
   readonly message: string;
 }
 
@@ -511,6 +513,14 @@ export class FeedbackContextService {
         body: formData,
       });
 
+      if (response.status === 401) {
+        return {
+          ok: false,
+          requiresAuth: true,
+          message: this.i18n.t('shell.feedback.signInRequired'),
+        };
+      }
+
       if (response.status === 429) {
         return { ok: false, message: this.i18n.t('shell.feedback.rateLimited') };
       }
@@ -556,6 +566,14 @@ export class FeedbackContextService {
         credentials: 'include',
         body: JSON.stringify(payload),
       });
+
+      if (response.status === 401) {
+        return {
+          ok: false,
+          requiresAuth: true,
+          message: this.i18n.t('shell.feedback.signInRequired'),
+        };
+      }
 
       if (response.status === 429) {
         return {

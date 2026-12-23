@@ -335,8 +335,12 @@ public class CloudStorageController {
             HttpServletRequest request,
             HttpServletResponse response
     ) {
+        if (currentUser == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(Map.of("code", "LOGIN_REQUIRED", "message", "Please sign in with Google to export files to cloud storage."));
+        }
         String sessionId = httpSupport.getOrCreateSessionId(request, response);
-        UUID userId = currentUser != null ? currentUser.getId() : null;
+        UUID userId = currentUser.getId();
         try {
             String effectiveName = (fileName != null && !fileName.isBlank()) ? fileName : file.getOriginalFilename();
             DropboxApiClient.UploadedFile uploaded = CloudStorageService.PROVIDER_GOOGLE.equals(provider)
@@ -360,8 +364,12 @@ public class CloudStorageController {
             HttpServletRequest request,
             HttpServletResponse response
     ) {
+        if (currentUser == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(Map.of("code", "LOGIN_REQUIRED", "message", "Please sign in with Google to export files to cloud storage."));
+        }
         String sessionId = httpSupport.getOrCreateSessionId(request, response);
-        UUID userId = currentUser != null ? currentUser.getId() : null;
+        UUID userId = currentUser.getId();
         try {
             if (body == null || body.jobId() == null || body.fileId() == null) {
                 return ResponseEntity.badRequest().body(Map.of("message", "jobId and fileId are required."));

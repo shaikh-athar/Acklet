@@ -95,6 +95,35 @@ export function validateDropZoneFiles(
   return { accepted, rejected };
 }
 
+export function isEditablePasteTarget(target: EventTarget | null): boolean {
+  if (!target || typeof HTMLElement === 'undefined' || !(target instanceof HTMLElement)) {
+    return false;
+  }
+  const tag = target.tagName;
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') {
+    return true;
+  }
+  return Boolean(target.isContentEditable || target.closest('[contenteditable="true"], [contenteditable=""]'));
+}
+
+export function extractClipboardFiles(clipboardData: DataTransfer | null | undefined): File[] {
+  if (!clipboardData) return [];
+  if (clipboardData.files && clipboardData.files.length > 0) {
+    return Array.from(clipboardData.files);
+  }
+  const extracted: File[] = [];
+  if (clipboardData.items) {
+    for (let i = 0; i < clipboardData.items.length; i++) {
+      const item = clipboardData.items[i];
+      if (item.kind === 'file') {
+        const f = item.getAsFile();
+        if (f) extracted.push(f);
+      }
+    }
+  }
+  return extracted;
+}
+
 @Directive({
   selector: '[tsDropZone]',
   standalone: true,
@@ -108,6 +137,7 @@ export class DropZoneDirective {
   readonly maxFileSizeBytes = input<number>(0);
   readonly maxFiles = input<number>(0);
   readonly enabled = input<boolean>(true);
+  readonly acceptPaste = input<boolean>(false);
 
   readonly dragActiveChange = output<boolean>();
   readonly filesAccepted = output<File[]>();
@@ -167,6 +197,18 @@ export class DropZoneDirective {
     if (droppedFiles.length === 0) return;
 
     this.processFiles(droppedFiles);
+  }
+
+  @HostListener('window:paste', ['$event'])
+  onWindowPaste(event: ClipboardEvent): void {
+    if (!this.enabled() || !this.acceptPaste()) return;
+    if (isEditablePasteTarget(event.target)) return;
+
+    const pastedFiles = extractClipboardFiles(event.clipboardData);
+    if (pastedFiles.length === 0) return;
+
+    event.preventDefault();
+    this.processFiles(pastedFiles);
   }
 
   processFiles(files: readonly File[]): void {

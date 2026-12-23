@@ -28,6 +28,7 @@ import {
 } from '../../config/feedback.config';
 import { validateDropZoneFiles } from '../../directives/drop-zone.directive';
 import { FeedbackContextService } from '../../services/feedback-context.service';
+import { ToolAuthService } from '../../services/tool-auth.service';
 import { ToolI18nService } from '../../services/tool-i18n.service';
 import { TsIconComponent } from '../icon/ts-icon.component';
 import { TsAckletLogoComponent } from '../icon/ts-acklet-logo.component';
@@ -538,6 +539,15 @@ interface SubmittedSummary {
                 <div class="ts-fb-alert" role="alert">
                   <ts-icon name="alert-triangle" [size]="15" />
                   <span>{{ submitError() }}</span>
+                  @if (submitRequiresAuth()) {
+                    <button
+                      type="button"
+                      class="ts-fb-link-btn"
+                      (click)="toolAuth.signIn('google')"
+                    >
+                      {{ i18n.t('shell.feedback.signInCta') }}
+                    </button>
+                  }
                 </div>
               }
 
@@ -1298,6 +1308,7 @@ interface SubmittedSummary {
 })
 export class TsFeedbackDialogComponent {
   readonly feedbackCtx = inject(FeedbackContextService);
+  readonly toolAuth = inject(ToolAuthService);
   readonly i18n = inject(ToolI18nService);
 
   readonly dialogCard = viewChild<ElementRef<HTMLElement>>('dialogCard');
@@ -1320,6 +1331,7 @@ export class TsFeedbackDialogComponent {
   readonly microMessage = signal<string | null>(null);
   readonly validationError = signal<string | null>(null);
   readonly submitError = signal<string | null>(null);
+  readonly submitRequiresAuth = signal<boolean>(false);
   readonly submitting = signal<boolean>(false);
   readonly submittedSummary = signal<SubmittedSummary | null>(null);
 
@@ -1692,6 +1704,7 @@ export class TsFeedbackDialogComponent {
     this.resumedFromDraft.set(false);
     this.validationError.set(null);
     this.submitError.set(null);
+    this.submitRequiresAuth.set(false);
     this.microMessage.set(null);
   }
 
@@ -1709,6 +1722,7 @@ export class TsFeedbackDialogComponent {
     const derived = deriveFeedbackSubmissionPayload(d, scope);
     this.validationError.set(null);
     this.submitError.set(null);
+    this.submitRequiresAuth.set(false);
     this.submitting.set(true);
 
     try {
@@ -1733,6 +1747,7 @@ export class TsFeedbackDialogComponent {
         });
         setTimeout(() => this.successCloseBtn()?.nativeElement?.focus(), 0);
       } else {
+        this.submitRequiresAuth.set(Boolean(result.requiresAuth));
         this.submitError.set(result.message || this.i18n.t('shell.feedback.submitFailed'));
       }
     } finally {

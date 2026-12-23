@@ -1,0 +1,8 @@
+{
+  "code": "tr",
+  "name": "Turkish",
+  "script": "LATIN",
+  "text": "Bu belge çeviri sırasında tabloları ve düzeni korur.",
+  "corrupt": "Bu belge � düzeni .",
+  "ref_en": "This document preserves tables and layout during translation."
+}

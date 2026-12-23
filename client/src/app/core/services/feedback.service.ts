@@ -12,8 +12,8 @@ export interface FeedbackRequest {
   rating: number; // 1 - 5 stars
   message: string; // Required feedback content
   category?: string; // BUG, FEATURE_REQUEST, IMPROVEMENT, USABILITY, GENERAL, PERFORMANCE
-  toolId?: string; // e.g. 'json-lens', 'background-remover', 'platform'
-  toolName?: string; // e.g. 'DataLens', 'Background Remover', 'Acklet Platform'
+  toolId?: string; // e.g. 'json-lens', 'translate-files', 'background-remover', 'platform'
+  toolName?: string; // e.g. 'DataLens', 'Translate Files', 'Background Remover', 'Acklet Platform'
   email?: string; // Optional contact email
   source?: string; // IN_APP, EMAIL, EXTERNAL, API, MANUAL
   pageUrl?: string; // Auto-captured or custom route URL
@@ -197,12 +197,27 @@ export class FeedbackService {
 
   private resolveToolName(toolId: string): string {
     if (!toolId || toolId === 'platform') return 'Acklet Platform';
+    if (toolId.includes('translate-files') || toolId.includes('file-translator')) return 'Translate Files';
     if (toolId.includes('data-lens') || toolId.includes('json')) return 'DataLens';
     return toolId.charAt(0).toUpperCase() + toolId.slice(1);
   }
 
   private getLocalMockFeedback(): FeedbackResponse[] {
     return [
+      {
+        id: 'fb-001',
+        rating: 5,
+        message: 'Side-by-side PDF translation preserved the layout and mathematical formatting cleanly.',
+        category: 'GENERAL',
+        toolId: 'translate-files',
+        toolName: 'Translate Files',
+        email: 'developer@example.com',
+        source: 'IN_APP',
+        deviceType: 'desktop',
+        createdAt: new Date(Date.now() - 3600000 * 2).toISOString(),
+        status: 'RESOLVED',
+        adminNotes: 'Validated with NLLB CT2 int8 engine.'
+      },
       {
         id: 'fb-002',
         rating: 4,

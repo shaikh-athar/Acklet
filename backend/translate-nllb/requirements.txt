@@ -1,0 +1,8 @@
+# Top-level NLLB-200 CTranslate2 CPU dependencies (pinned versions in requirements.lock.txt)
+torch>=2.2,<2.9
+transformers>=4.40,<4.52
+sentencepiece>=0.2.0
+ctranslate2>=4.3.1,<4.6.0
+accelerate>=0.30.0
+huggingface_hub>=0.23.0
+pytest>=8.0.0

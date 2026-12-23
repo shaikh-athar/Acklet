@@ -204,7 +204,8 @@ export function resolveToolSlugFromPath(pathname: string): string | null {
 }
 
 /**
- * Builds a redirect target URL for legacy <toolname>.acklet.com / <toolname>.localhost:4200 hosts.
+ * Builds a redirect target URL for legacy <toolname>.acklet.com / <toolname>.localhost:4200
+ * or tool.acklet.com / tool.localhost hosts.
  * Returns null for unknown subdomains (which should 404) or non-legacy hosts.
  */
 export function buildLegacySubdomainRedirectUrl(
@@ -217,10 +218,13 @@ export function buildLegacySubdomainRedirectUrl(
   const legacySub = extractLegacyToolSubdomain(hostname);
   if (!legacySub) return null;
 
+  const cleanPath = pathname === '/' ? '' : pathname;
+  if (legacySub === 'tool') {
+    return `${getToolsHubUrl(undefined, config)}${cleanPath}${search}${hash}`;
+  }
   const tool = resolveToolConfig(legacySub);
   if (!tool) return null;
 
-  const cleanPath = pathname === '/' ? '' : pathname;
   return `${getToolsHubUrl(undefined, config)}${tool.route}${cleanPath}${search}${hash}`;
 }
 
@@ -230,6 +234,7 @@ export function buildLegacySubdomainRedirectUrl(
 export function isUnknownToolSubdomain(hostname: string): boolean {
   const legacySub = extractLegacyToolSubdomain(hostname);
   if (!legacySub) return false;
+  if (legacySub === 'tool') return false;
   return !resolveToolConfig(legacySub);
 }
 

@@ -85,6 +85,9 @@ export const routes: Routes = [
   { path: 'trim-audio', redirectTo: 'audio-trimmer', pathMatch: 'full' },
   { path: 'audio-converter', component: ToolsRedirectComponent },
   { path: 'audio-converter/:sub', component: ToolsRedirectComponent },
+  { path: 'translate-files', component: ToolsRedirectComponent },
+  { path: 'translate-files/:sub', component: ToolsRedirectComponent },
+  { path: 'file-translator', redirectTo: 'translate-files', pathMatch: 'full' },
 
   // --- Public Pages under main header/navbar layout ---
   {

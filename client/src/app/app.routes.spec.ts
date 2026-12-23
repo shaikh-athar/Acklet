@@ -23,7 +23,7 @@ describe('Portal routes & retired AirVault cleanup', () => {
     });
   });
 
-  it('excludes airvault from DEFAULT_WORKSPACE_TOOLS', () => {
+  it('excludes removed airvault from DEFAULT_WORKSPACE_TOOLS', () => {
     expect(DEFAULT_WORKSPACE_TOOLS.some(t => t.id === 'airvault')).toBe(false);
   });
 
@@ -42,5 +42,10 @@ describe('Portal routes & retired AirVault cleanup', () => {
       leaf = leaf.firstChild;
     }
     expect(leaf.component).toBe(ToolsRedirectComponent);
+  });
+  it('routes /translate-files and /file-translator to ToolsRedirectComponent', async () => {
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/translate-files');
+    expect(router.routerState.snapshot.root.firstChild?.component).toBe(ToolsRedirectComponent);
   });
 });

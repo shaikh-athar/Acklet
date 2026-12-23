@@ -1,0 +1,117 @@
+[
+  {
+    "code": "en",
+    "name": "English",
+    "script": "LATIN"
+  },
+  {
+    "code": "hi",
+    "name": "Hindi",
+    "script": "DEVANAGARI"
+  },
+  {
+    "code": "ar",
+    "name": "Arabic",
+    "script": "ARABIC"
+  },
+  {
+    "code": "es",
+    "name": "Spanish",
+    "script": "LATIN"
+  },
+  {
+    "code": "fr",
+    "name": "French",
+    "script": "LATIN"
+  },
+  {
+    "code": "gu",
+    "name": "Gujarati",
+    "script": "GUJARATI"
+  },
+  {
+    "code": "de",
+    "name": "German",
+    "script": "LATIN"
+  },
+  {
+    "code": "pt-BR",
+    "name": "Portuguese (Brazil)",
+    "script": "LATIN"
+  },
+  {
+    "code": "it",
+    "name": "Italian",
+    "script": "LATIN"
+  },
+  {
+    "code": "nl",
+    "name": "Dutch",
+    "script": "LATIN"
+  },
+  {
+    "code": "ru",
+    "name": "Russian",
+    "script": "CYRILLIC"
+  },
+  {
+    "code": "uk",
+    "name": "Ukrainian",
+    "script": "CYRILLIC"
+  },
+  {
+    "code": "pl",
+    "name": "Polish",
+    "script": "LATIN"
+  },
+  {
+    "code": "tr",
+    "name": "Turkish",
+    "script": "LATIN"
+  },
+  {
+    "code": "fa",
+    "name": "Persian",
+    "script": "ARABIC"
+  },
+  {
+    "code": "id",
+    "name": "Indonesian",
+    "script": "LATIN"
+  },
+  {
+    "code": "vi",
+    "name": "Vietnamese",
+    "script": "LATIN"
+  },
+  {
+    "code": "th",
+    "name": "Thai",
+    "script": "THAI"
+  },
+  {
+    "code": "ja",
+    "name": "Japanese",
+    "script": "CJK"
+  },
+  {
+    "code": "ko",
+    "name": "Korean",
+    "script": "CJK"
+  },
+  {
+    "code": "zh-Hans",
+    "name": "Chinese (Simplified)",
+    "script": "CJK"
+  },
+  {
+    "code": "zh-Hant",
+    "name": "Chinese (Traditional)",
+    "script": "CJK"
+  },
+  {
+    "code": "sv",
+    "name": "Swedish",
+    "script": "LATIN"
+  }
+]

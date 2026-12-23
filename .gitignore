@@ -70,11 +70,17 @@ tmp/
 
 # Python artifacts
 .venv/
+**/.venv/
 venv/
 __pycache__/
+**/__pycache__/
 *.pyc
 *.dist-info/
 site-packages/
+
+# Local ML Models (converted weights)
+models/
+**/models/
 
 # ML ONNX model weights (downloaded/exported locally; see docs/07-operations/third-party-notices-and-licenses.md)
 server/acklet/models/*.onnx
