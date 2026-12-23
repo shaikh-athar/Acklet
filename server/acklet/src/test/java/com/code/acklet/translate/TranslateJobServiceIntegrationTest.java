@@ -202,40 +202,54 @@ class TranslateJobServiceIntegrationTest {
     }
 
     @Test
-    void accepts500PagePdfRejects501PagePdfWithExactMessageAndProcessesReal219PagePdfInModeAAndModeB() throws Exception {
-        // 1. 500-page boundary: accepted at detect & job creation, header pageCount == 500
-        byte[] pdf500Bytes = buildSyntheticPdf(500);
-        MockMultipartFile pdf500 = new MockMultipartFile("files", "book-500.pdf", "application/pdf", pdf500Bytes);
-        DetectResult det500 = jobService.detectFile(pdf500);
-        assertThat(det500.getPageCount()).isEqualTo(500);
+    void accepts50PagePdfRejects51PagePdfWithExactMessageAndEmitsNoEtaWithPageLayoutHints() throws Exception {
+        // 1. 50-page boundary: accepted at detect & job creation, header pageCount == 50, pageLayoutHints populated
+        byte[] pdf50Bytes = buildSyntheticPdf(50);
+        MockMultipartFile pdf50 = new MockMultipartFile("files", "book-50.pdf", "application/pdf", pdf50Bytes);
+        DetectResult det50 = jobService.detectFile(pdf50);
+        assertThat(det50.getPageCount()).isEqualTo(50);
 
-        TranslationJob job500 = jobService.createJob(
-                new MultipartFile[]{pdf500},
+        TranslationJob job50 = jobService.createJob(
+                new MultipartFile[]{pdf50},
                 TranslateOptions.builder()
                         .sourceLanguage("en")
                         .targetLanguages(List.of("es"))
                         .outputMode(OutputMode.PRESERVE_LAYOUT)
                         .build()
         );
-        waitUntilSettled(job500.getJobId(), 30_000);
-        TranslationJob done500 = jobService.getJob(job500.getJobId());
-        assertThat(done500.getFiles().get(0).getPageCount()).isEqualTo(500);
-        TargetTranslationTask t500 = done500.getFiles().get(0).getTargets().get(0);
-        assertThat(t500.getStatus()).isEqualTo(TaskStatus.DONE);
-        assertThat(t500.getTotalPages()).isEqualTo(500);
-        assertThat(t500.getCompletedBatches()).isGreaterThan(0);
+        assertThat(job50.getFiles().get(0).getPageLayoutHints()).hasSize(50);
+        assertThat(job50.getFiles().get(0).getPageLayoutHints().get(0).getWidthPt()).isGreaterThan(0);
+        assertThat(job50.getFiles().get(0).getPageLayoutHints().get(0).getHeightPt()).isGreaterThan(0);
 
-        // 2. 501-page boundary: rejected immediately at detect & upload with exact error message
-        byte[] pdf501Bytes = buildSyntheticPdf(501);
-        MockMultipartFile pdf501 = new MockMultipartFile("files", "book-501.pdf", "application/pdf", pdf501Bytes);
-        assertThatThrownBy(() -> jobService.detectFile(pdf501))
-                .hasMessage("This PDF has 501 pages. The maximum is 500 pages.");
+        waitUntilSettled(job50.getJobId(), 30_000);
+        TranslationJob done50 = jobService.getJob(job50.getJobId());
+        assertThat(done50.getFiles().get(0).getPageCount()).isEqualTo(50);
+        TargetTranslationTask t50 = done50.getFiles().get(0).getTargets().get(0);
+        assertThat(t50.getStatus()).isEqualTo(TaskStatus.DONE);
+        assertThat(t50.getTotalPages()).isEqualTo(50);
+        assertThat(t50.getCompletedBatches()).isGreaterThan(0);
+        assertThat(t50.getFirstPageLatencyMs()).isNotNull();
+
+        // Serialized job JSON must contain zero ETA / time-estimate fields
+        String jobJson = new com.fasterxml.jackson.databind.ObjectMapper()
+                .findAndRegisterModules()
+                .writeValueAsString(jobService.getJobView(job50.getJobId()));
+        assertThat(jobJson).doesNotContain("etaMinSeconds");
+        assertThat(jobJson).doesNotContain("etaMaxSeconds");
+        assertThat(jobJson).doesNotContain("measuredPagesPerMin");
+        assertThat(jobJson).doesNotContain("remaining");
+
+        // 2. 51-page boundary: rejected immediately at detect & upload with exact error message
+        byte[] pdf51Bytes = buildSyntheticPdf(51);
+        MockMultipartFile pdf51 = new MockMultipartFile("files", "book-51.pdf", "application/pdf", pdf51Bytes);
+        assertThatThrownBy(() -> jobService.detectFile(pdf51))
+                .hasMessage("This PDF has 51 pages. The maximum is 50 pages.");
         assertThatThrownBy(() -> jobService.createJob(
-                new MultipartFile[]{pdf501},
+                new MultipartFile[]{pdf51},
                 TranslateOptions.builder().sourceLanguage("en").targetLanguages(List.of("es")).outputMode(OutputMode.TEXT_ONLY).build()
-        )).hasMessage("This PDF has 501 pages. The maximum is 500 pages.");
+        )).hasMessage("This PDF has 51 pages. The maximum is 50 pages.");
 
-        // 3. Gujarati sample (alankar.pdf) -> script-first GUJARATI detection (never pt-BR) & Mode B regression
+        // 3. Gujarati sample (alankar.pdf) -> script-first GUJARATI detection (never pt-BR)
         Path alankarPath = Path.of("/Users/ayaz/Downloads/alankar.pdf");
         if (Files.isRegularFile(alankarPath)) {
             byte[] aBytes = Files.readAllBytes(alankarPath);
@@ -244,58 +258,6 @@ class TranslateJobServiceIntegrationTest {
             assertThat(aDet.getDetectedLanguage()).isEqualTo("gu");
             assertThat(aDet.getDetectedScript()).isEqualTo("GUJARATI");
             assertThat(aDet.getDetectedLanguage()).isNotEqualTo("pt-BR");
-        }
-
-        // 4. Real 219-page PDF ("Rich Dad Poor Dad By Sabsastaa (1).pdf") -> <1s async start, clean Mode A & Mode B
-        Path real215 = Path.of("/Users/ayaz/Downloads/Rich Dad Poor Dad By Sabsastaa (1).pdf");
-        if (Files.isRegularFile(real215)) {
-            byte[] realBytes = Files.readAllBytes(real215);
-            MockMultipartFile realMf = new MockMultipartFile("files", "rich-dad.pdf", "application/pdf", realBytes);
-            DetectResult realDet = jobService.detectFile(realMf);
-            assertThat(realDet.getPageCount()).isEqualTo(219);
-
-            long tStart = System.currentTimeMillis();
-            TranslationJob realModeA = jobService.createJob(
-                    new MultipartFile[]{realMf},
-                    TranslateOptions.builder()
-                            .sourceLanguage("en")
-                            .targetLanguages(List.of("es"))
-                            .outputMode(OutputMode.TEXT_ONLY)
-                            .textExportFormat("txt")
-                            .acceptRiskyBlocks(true)
-                            .build()
-            );
-            long createLatencyMs = System.currentTimeMillis() - tStart;
-            assertThat(createLatencyMs).isLessThan(1000L);
-
-            waitUntilSettled(realModeA.getJobId(), 30_000);
-            TranslationJob doneRealA = jobService.getJob(realModeA.getJobId());
-            assertThat(doneRealA.getCurrentStage()).isEqualTo("DONE");
-            assertThat(doneRealA.getStageElapsedMs()).isNotEmpty();
-            assertThat(doneRealA.getFiles().get(0).getPageCount()).isEqualTo(219);
-            TargetTranslationTask taskRealA = doneRealA.getFiles().get(0).getTargets().get(0);
-            assertThat(taskRealA.getStatus()).isEqualTo(TaskStatus.DONE);
-            String modeAText = Files.readString(taskRealA.getOutputPath());
-            assertThat(modeAText).doesNotContain("(cid:");
-            assertThat(modeAText).doesNotContain("[Page ");
-
-            TranslationJob realModeB = jobService.createJob(
-                    new MultipartFile[]{realMf},
-                    TranslateOptions.builder()
-                            .sourceLanguage("gu")
-                            .targetLanguages(List.of("es"))
-                            .outputMode(OutputMode.PRESERVE_LAYOUT)
-                            .acceptRiskyBlocks(false)
-                            .build()
-            );
-            waitUntilSettled(realModeB.getJobId(), 120_000);
-            TranslationJob doneRealB = jobService.getJob(realModeB.getJobId());
-            TargetTranslationTask taskRealB = doneRealB.getFiles().get(0).getTargets().get(0);
-            assertThat(taskRealB.getStatus()).isEqualTo(TaskStatus.DONE);
-            assertThat(taskRealB.getOutputFileName()).endsWith(".pdf");
-            try (var checkOut = org.apache.pdfbox.Loader.loadPDF(taskRealB.getOutputPath().toFile())) {
-                assertThat(checkOut.getNumberOfPages()).isEqualTo(219);
-            }
         }
     }
 

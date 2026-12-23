@@ -40,6 +40,7 @@ from ocr_pipeline import (
     choose_better_source,
 )
 from pdf_detector import detect_pdf_fast
+from perf_log import cpu_ms, log_file, rss_mb
 from script_validator import (
     BlockValidationResult,
     classify_page_quality,
@@ -1483,10 +1484,12 @@ def extract_pdf_with_validation(
     progress_callback: Optional[Callable[[int, int, str], None]] = None,
     ocr_job_budget_seconds: float = DEFAULT_OCR_JOB_BUDGET_S,
     ocr_page_budget_seconds: float = DEFAULT_OCR_PAGE_BUDGET_S,
+    max_pages: Optional[int] = None,
 ) -> Dict[str, Any]:
     """
     Parallel page-range PDF extractor with STEP 1 quality gate, selective OCR retries & budgets,
-    FontFile2 GID fallback, 300 DPI ink-bound measurement, and exact input page ordering [1..N].
+    FontFile2 GID fallback, analytic text-layer bounds, and exact input page ordering [1..N].
+    Opens the PDF once via PyMuPDF for page count, limiting, and extraction.
     """
     global _ORIG_GROUP_WORDS_FN
     if _ORIG_GROUP_WORDS_FN is None:
@@ -1496,11 +1499,10 @@ def extract_pdf_with_validation(
     c0 = time.process_time()
     path = Path(pdf_path)
 
-    probe = pdfium.PdfDocument(str(path))
-    try:
-        total_page_count = len(probe)
-    finally:
-        probe.close()
+    with fitz.open(str(path)) as probe_doc:
+        total_page_count = len(probe_doc)
+    if max_pages is not None and total_page_count > max_pages:
+        return {"pageCount": total_page_count, "pageLimitExceeded": True}
 
     target_limit = min(total_page_count, sample_max_pages) if (sample_max_pages and sample_max_pages > 0) else total_page_count
     first_idx = max(0, (start_page or 1) - 1)
@@ -1599,6 +1601,7 @@ def extract_pdf_with_validation(
             merged_blocks.append(blk)
 
     wall_ms = int((time.perf_counter() - t0) * 1000)
+    total_cpu_ms = int((time.process_time() - c0) * 1000)
     font_summary = {
         "uniqueFonts": len(merged_font_meta),
         "repairedFonts": sum(1 for v in merged_font_meta.values() if v.get("repaired")),
@@ -1606,6 +1609,22 @@ def extract_pdf_with_validation(
         "ocrPages": sum(1 for pr in merged_results if pr.get("sourceMethod") in ("OCR", "OCR_FAILED")),
         "fontHashes": list(merged_font_meta.keys())[:16],
     }
+    log_file(
+        "EXTRACT_POOL",
+        "END",
+        file_ext="pdf",
+        durationMs=wall_ms,
+        cpuMs=total_cpu_ms,
+        rssMb=rss_mb(),
+        pages=span,
+        totalPages=total_page_count,
+        blocks=len(merged_blocks),
+        ocrPages=font_summary["ocrPages"],
+        uniqueFonts=font_summary["uniqueFonts"],
+        repairedFonts=font_summary["repairedFonts"],
+        workers=min(max_workers, len(tasks)),
+        pagesPerMin=round(span / max(0.001, wall_ms / 60000.0), 1),
+    )
     return {
         "pageCount": total_page_count,
         "imageCount": total_images,
@@ -1620,7 +1639,7 @@ def extract_pdf_with_validation(
         "fontMappingSummary": font_summary,
         "timings": {
             "wallMs": wall_ms,
-            "cpuMs": int((time.process_time() - c0) * 1000),
+            "cpuMs": total_cpu_ms,
             "extractWallMs": max(0, wall_ms - (total_ocr_ms // max(1, min(max_workers, len(tasks))))),
             "ocrWallMs": total_ocr_ms,
             "workers": min(max_workers, len(tasks)),

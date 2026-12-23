@@ -12,6 +12,7 @@ import com.code.acklet.translate.model.TranslateModels.TranslateOptions;
 import com.code.acklet.translate.model.TranslateModels.VectorDiagramWarning;
 import com.code.acklet.translate.service.NllbCt2TranslationEngine;
 import com.code.acklet.translate.service.OcrService;
+import com.code.acklet.translate.util.TranslatePerfLogger;
 import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.cos.COSName;
 import org.apache.pdfbox.pdmodel.PDDocument;
@@ -202,6 +203,25 @@ public class PdfTranslationHandler implements FormatTranslationHandler {
         double minOcrConf = 1.0;
         int segIdx = 0;
 
+        boolean workerAvailable = nllbEngine != null && nllbEngine.isWorkerReadyOrStartable();
+        if (workerAvailable) {
+            // STEP 3: Avoid an extra PDFBox full parse on large PDFs — PyMuPDF worker reports pageCount & imageCount directly
+            boolean approvedCloud = options != null && options.isUserApprovedCloudOcr();
+            String expectedScript = null;
+            if (options != null && options.getSourceLanguage() != null && !"auto".equalsIgnoreCase(options.getSourceLanguage())) {
+                var info = SupportedLanguages.find(options.getSourceLanguage()).orElse(null);
+                if (info != null) expectedScript = info.script().name().toUpperCase(Locale.ROOT);
+            }
+            Map<String, Object> workerRes = nllbEngine.extractPdfWithWorker(
+                    source, null, approvedCloud, expectedScript, sampleMaxPages,
+                    startPageParam, endPageParam);
+            if (workerRes != null && workerRes.get("blocks") instanceof List<?> rawBlocks
+                    && (!rawBlocks.isEmpty() || workerRes.get("pageResults") instanceof List<?>)) {
+                int workerPages = workerRes.get("pageCount") instanceof Number n ? n.intValue() : 1;
+                return buildFromWorkerBlocks(workerPages, 0, workerRes);
+            }
+        }
+
         try (PDDocument doc = Loader.loadPDF(source.toFile())) {
             int pages = doc.getNumberOfPages();
             int rangeStart = (startPageParam != null && startPageParam > 0) ? Math.min(pages, startPageParam) : 1;
@@ -211,38 +231,11 @@ public class PdfTranslationHandler implements FormatTranslationHandler {
             if (rangeEnd < rangeStart) {
                 rangeEnd = rangeStart;
             }
-            int pagesToInspect = rangeEnd - rangeStart + 1;
             PDFRenderer renderer = new PDFRenderer(doc);
             List<String> pdfboxPages = new ArrayList<>(pages);
             List<String> rawPdfboxPages = new ArrayList<>(pages);
             List<List<RawBlockBox>> pdfboxPageBlocks = new ArrayList<>(pages);
             List<Integer> failedPages = new ArrayList<>();
-
-            boolean workerAvailable = nllbEngine != null && nllbEngine.isWorkerReadyOrStartable();
-            if (workerAvailable) {
-                for (int p = rangeStart; p <= rangeEnd; p++) {
-                    try {
-                        PDPage page = doc.getPage(p - 1);
-                        imageCount += countImages(page.getResources());
-                    } catch (Exception ex) {
-                        failedPages.add(p);
-                    }
-                }
-                boolean approvedCloud = options != null && options.isUserApprovedCloudOcr();
-                String expectedScript = null;
-                if (options != null && options.getSourceLanguage() != null && !"auto".equalsIgnoreCase(options.getSourceLanguage())) {
-                    var info = SupportedLanguages.find(options.getSourceLanguage()).orElse(null);
-                    if (info != null) expectedScript = info.script().name().toUpperCase(Locale.ROOT);
-                }
-                Map<String, Object> workerRes = nllbEngine.extractPdfWithWorker(
-                        source, null, approvedCloud, expectedScript, sampleMaxPages,
-                        startPageParam, endPageParam);
-                if (workerRes != null && workerRes.get("blocks") instanceof List<?> rawBlocks
-                        && (!rawBlocks.isEmpty() || workerRes.get("pageResults") instanceof List<?>)) {
-                    return buildFromWorkerBlocks(pages, imageCount, workerRes);
-                }
-                imageCount = 0;
-            }
 
             for (int p = 1; p <= pages; p++) {
                 rawPdfboxPages.add("");
@@ -996,6 +989,7 @@ public class PdfTranslationHandler implements FormatTranslationHandler {
             }
 
             if (!items.isEmpty()) {
+                long tBuild0 = System.currentTimeMillis();
                 String workerUrl = nllbEngine != null ? nllbEngine.getActiveWorkerUrl() : null;
                 BoxRedactionResult result = pdfRenderer.redactAndReplaceBoxes(
                         source,
@@ -1005,6 +999,12 @@ public class PdfTranslationHandler implements FormatTranslationHandler {
                         extracted.getPageImageBoxes(),
                         workerUrl
                 );
+                TranslatePerfLogger.file("PDF_MODE_B_BUILD", "END",
+                        options != null ? options.getOutputMode() : null, null, null, "pdf", "- ->" + targetLanguage,
+                        "durationMs", System.currentTimeMillis() - tBuild0,
+                        "pages", extracted.getPageCount(), "replaced", result.replacedCount(),
+                        "overflow", result.overflowSegmentIds().size(),
+                        "verifySamplePages", result.verificationSamplePages());
                 extracted.setVerificationSamplePages(result.verificationSamplePages());
                 Map<String, Object> fms = extracted.getFontMappingSummary();
                 log.info(

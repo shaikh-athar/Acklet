@@ -4,6 +4,7 @@ import com.code.acklet.shared.dto.ApiResponse;
 import com.code.acklet.translate.model.TranslateModels.*;
 import com.code.acklet.translate.service.TranslateJobService;
 import com.code.acklet.translate.service.TranslationEngine;
+import com.code.acklet.translate.util.TranslatePerfLogger;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -55,7 +56,12 @@ public class TranslateController {
     @Operation(summary = "Detect source language, mixed segments, page count, and estimates before job submission")
     @PostMapping(value = "/detect", consumes = MediaType.MULTIPART_FORM_DATA_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<ApiResponse<DetectResult>> detect(@RequestParam("file") MultipartFile file) throws Exception {
+        long t0 = System.currentTimeMillis();
         DetectResult result = jobService.detectFile(file);
+        TranslatePerfLogger.text("HTTP_DETECT", "END", null, null, null, result.getFormat(),
+                result.getDetectedLanguage() + "->-",
+                "durationMs", System.currentTimeMillis() - t0, "pages", result.getPageCount(),
+                "cacheHit", result.isCacheHit());
         return ResponseEntity.ok(ApiResponse.success(result, "Language detection complete"));
     }
 
@@ -73,7 +79,11 @@ public class TranslateController {
                 throw new IllegalArgumentException("Invalid translation options payload.");
             }
         }
+        long t0 = System.currentTimeMillis();
         TranslationJob job = jobService.createJob(files, options);
+        String ext = job.getFiles().isEmpty() ? "-" : job.getFiles().get(0).getFormat();
+        TranslatePerfLogger.file("HTTP_UPLOAD_JOB", "END", job.getOutputMode(), job.getJobId(), null, ext, "-",
+                "durationMs", System.currentTimeMillis() - t0, "pages", job.getTotalPages(), "files", files.length);
         return ResponseEntity.status(HttpStatus.ACCEPTED)
                 .body(ApiResponse.success(job, "Translation job queued"));
     }
@@ -81,11 +91,30 @@ public class TranslateController {
     @Operation(summary = "Poll translation job status, previews, and QA reports")
     @GetMapping(value = "/jobs/{jobId}", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<ApiResponse<TranslationJob>> getJob(@PathVariable("jobId") String jobId) {
-        TranslationJob job = jobService.getJob(jobId);
+        TranslationJob job = jobService.getJobView(jobId);
         return ResponseEntity.ok()
                 .cacheControl(CacheControl.noStore().mustRevalidate())
                 .header(HttpHeaders.PRAGMA, "no-cache")
                 .body(ApiResponse.success(job, "Translation job status"));
+    }
+
+    @Operation(summary = "Fetch preview pairs for a target task once completed or on demand")
+    @GetMapping(value = "/jobs/{jobId}/files/{fileId}/targets/{taskId}/preview", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<ApiResponse<Map<String, Object>>> getTaskPreview(
+            @PathVariable("jobId") String jobId,
+            @PathVariable("fileId") String fileId,
+            @PathVariable("taskId") String taskId,
+            @RequestParam(value = "offset", defaultValue = "0") int offset,
+            @RequestParam(value = "limit", defaultValue = "2500") int limit
+    ) {
+        long t0 = System.currentTimeMillis();
+        Map<String, Object> payload = jobService.getTaskPreview(jobId, fileId, taskId, offset, limit);
+        TranslatePerfLogger.text("HTTP_PREVIEW", "END", null, jobId, taskId, null, null,
+                "durationMs", System.currentTimeMillis() - t0, "totalPairs", payload.get("total"),
+                "offset", offset, "limit", limit);
+        return ResponseEntity.ok()
+                .cacheControl(CacheControl.noStore().mustRevalidate())
+                .body(ApiResponse.success(payload, "Translation preview pairs"));
     }
 
     @Operation(summary = "Stream live translation job progress via SSE")

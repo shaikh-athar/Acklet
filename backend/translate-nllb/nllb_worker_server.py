@@ -21,6 +21,7 @@ from nllb_ct2_provider import NllbCt2Provider
 from ocr_pipeline import OcrPipeline
 from pdf_detector import detect_pdf_fast
 from pdf_extractor import extract_pdf_with_validation
+from perf_log import cpu_ms, log_file, log_text, rss_mb
 from provider_interface import TranslationProviderError, TranslationRequest
 from script_validator import validate_block
 from text_normalizer import normalize_text
@@ -33,7 +34,7 @@ logger = logging.getLogger("acklet.translate.nllb.server")
 
 
 DEFAULT_TIMEOUT_SECONDS = int(os.environ.get("TRANSLATE_TIMEOUT_SECONDS", "1800"))
-MAX_PDF_PAGES = int(os.environ.get("MAX_PDF_PAGES", "500"))
+MAX_PDF_PAGES = int(os.environ.get("MAX_PDF_PAGES", "50"))
 
 
 def create_handler(provider: NllbCt2Provider, ocr_pipeline: Optional[OcrPipeline] = None):
@@ -103,21 +104,9 @@ def create_handler(provider: NllbCt2Provider, ocr_pipeline: Optional[OcrPipeline
                         start_page = int(start_page)
                     if end_page is not None:
                         end_page = int(end_page)
-                    import pypdfium2 as pdfium
-                    probe = pdfium.PdfDocument(str(pdf_path))
-                    try:
-                        total_pages = len(probe)
-                    finally:
-                        probe.close()
-                    if total_pages > MAX_PDF_PAGES:
-                        self._send_json(
-                            400,
-                            {
-                                "code": "PDF_PAGE_LIMIT_EXCEEDED",
-                                "message": f"This PDF has {total_pages} pages. The maximum is {MAX_PDF_PAGES} pages.",
-                            },
-                        )
-                        return
+                    t_ext0 = time.monotonic()
+                    c_ext0 = cpu_ms()
+                    log_file("PY_EXTRACT_PDF", "START", file_ext="pdf", startPage=start_page, endPage=end_page)
                     result = extract_pdf_with_validation(
                         pdf_path,
                         ocr_pipeline=None,
@@ -127,7 +116,28 @@ def create_handler(provider: NllbCt2Provider, ocr_pipeline: Optional[OcrPipeline
                         sample_max_pages=sample_max_pages,
                         start_page=start_page,
                         end_page=end_page,
+                        max_pages=MAX_PDF_PAGES,
                     )
+                    log_file(
+                        "PY_EXTRACT_PDF",
+                        "END",
+                        file_ext="pdf",
+                        durationMs=int((time.monotonic() - t_ext0) * 1000),
+                        cpuMs=cpu_ms() - c_ext0,
+                        rssMb=rss_mb(),
+                        pages=result.get("pageCount"),
+                        blocks=len(result.get("blocks") or []),
+                        ocrUsed=bool(result.get("ocrUsed")),
+                    )
+                    if result.get("pageLimitExceeded"):
+                        self._send_json(
+                            400,
+                            {
+                                "code": "PDF_PAGE_LIMIT_EXCEEDED",
+                                "message": f"This PDF has {result['pageCount']} pages. The maximum is {MAX_PDF_PAGES} pages.",
+                            },
+                        )
+                        return
                     self._send_json(200, result)
                 except Exception as exc:
                     logger.error("PDF extraction failed: %s", exc)
@@ -187,16 +197,19 @@ def create_handler(provider: NllbCt2Provider, ocr_pipeline: Optional[OcrPipeline
                     glossary=data.get("glossary") or {},
                     max_segment_tokens=int(data.get("maxSegmentTokens") or provider.max_segment_tokens),
                     batch_size=int(data.get("batchSize") or provider.batch_size),
+                    beam_size=int(data["beamSize"]) if data.get("beamSize") is not None else provider.beam_size,
+                    max_new_tokens_mult=float(data["maxNewTokensMult"]) if data.get("maxNewTokensMult") is not None else provider.max_new_tokens_mult,
                     timeout_seconds=int(data.get("timeoutSeconds") or DEFAULT_TIMEOUT_SECONDS),
                 )
                 translations = provider.translate_segments(req)
                 elapsed_ms = int((time.monotonic() - t0) * 1000)
-                logger.info(
-                    "Translated batch src=%s tgt=%s segments=%d durationMs=%d",
-                    req.source_language,
-                    req.target_language,
-                    len(translations),
-                    elapsed_ms,
+                log_text(
+                    "HTTP_TRANSLATE",
+                    "END",
+                    lang_pair=f"{req.source_language}->{req.target_language}",
+                    durationMs=elapsed_ms,
+                    rssMb=rss_mb(),
+                    segments=len(translations),
                 )
                 self._send_json(200, {
                     "translations": translations,
@@ -221,6 +234,13 @@ def main() -> int:
     parser.add_argument("--port", type=int, default=int(os.environ.get("NLLB_WORKER_PORT", "8091")))
     parser.add_argument("--preload", action="store_true", default=True)
     args = parser.parse_args()
+
+    # Run translation worker at lower OS priority so API and browser remain responsive
+    try:
+        if hasattr(os, "nice"):
+            os.nice(10)
+    except Exception:
+        pass
 
     provider = NllbCt2Provider()
     ocr_pipeline = OcrPipeline()

@@ -22,6 +22,7 @@ import {
   getQuickChipLanguages,
   partitionDropdownLanguages,
 } from '../src/utils/language-registry.util';
+import { resolveCompatiblePlatform } from '../src/utils/platform-open.util';
 import type { LanguageInfo } from '../src/models/translate.models';
 
 describe('Translate Files pre-upload validation, glossary CSV, and registry', () => {
@@ -58,23 +59,41 @@ describe('Translate Files pre-upload validation, glossary CSV, and registry', ()
     expect(resBig.error).toContain('file size limit');
   });
 
-  it('estimates PDF page count and enforces the 500-page limit with exact boundary messages', async () => {
-    expect(DEFAULT_LIMITS.maxPages).toBe(500);
+  it('estimates PDF page count and enforces the 50-page limit with exact boundary messages', async () => {
+    expect(DEFAULT_LIMITS.maxPages).toBe(50);
 
     const fakePdf = '%PDF-1.4\n1 0 obj << /Type /Pages /Count 3 >> endobj\n2 0 obj << /Type /Page >>\n3 0 obj << /Type /Page >>\n4 0 obj << /Type /Page >>';
     const bytes = new TextEncoder().encode(fakePdf);
     expect(estimatePdfPageCountFromBytes(bytes)).toBe(3);
 
-    const pdf500 = new File(['%PDF-1.4\n1 0 obj << /Type /Pages /Count 500 >> endobj'], '500.pdf', { type: 'application/pdf' });
-    const ok500 = await precheckFileBeforeUpload(pdf500);
-    expect(ok500.valid).toBe(true);
-    expect(ok500.estimatedPages).toBe(500);
+    const pdf50 = new File(['%PDF-1.4\n1 0 obj << /Type /Pages /Count 50 >> endobj'], '50.pdf', { type: 'application/pdf' });
+    const ok50 = await precheckFileBeforeUpload(pdf50);
+    expect(ok50.valid).toBe(true);
+    expect(ok50.estimatedPages).toBe(50);
 
-    const pdf501 = new File(['%PDF-1.4\n1 0 obj << /Type /Pages /Count 501 >> endobj'], '501.pdf', { type: 'application/pdf' });
-    const over501 = await precheckFileBeforeUpload(pdf501);
-    expect(over501.valid).toBe(false);
-    expect(over501.estimatedPages).toBe(501);
-    expect(over501.error).toBe('This PDF has 501 pages. The maximum is 500 pages.');
+    const pdf51 = new File(['%PDF-1.4\n1 0 obj << /Type /Pages /Count 51 >> endobj'], '51.pdf', { type: 'application/pdf' });
+    const over51 = await precheckFileBeforeUpload(pdf51);
+    expect(over51.valid).toBe(false);
+    expect(over51.estimatedPages).toBe(51);
+    expect(over51.error).toBe('This PDF has 51 pages. The maximum is 50 pages.');
+  });
+
+  it('removes time estimates, shows status text in exactly one place, and configures accessible reduced-motion skeletons', () => {
+    const outSrc = readFileSync(resolve(__dirname, '../src/pages/translate-output.component.ts'), 'utf8');
+    // No time estimate / ETA anywhere on output page
+    expect(outSrc).not.toContain('formattedEtaRange');
+    expect(outSrc).not.toContain('Estimating...');
+    expect(outSrc).not.toContain('etaMinSeconds');
+    expect(outSrc).not.toContain('etaMaxSeconds');
+    // liveStage().text appears exactly once (inside the header status line, never repeated in preview)
+    const statusOccurrences = outSrc.match(/\{\{\s*liveStage\(\)\.text\s*\}\}/g) ?? [];
+    expect(statusOccurrences).toHaveLength(1);
+    // Page skeletons are non-focusable, hidden from screen readers, respect reduced motion, and announce completed pages once
+    expect(outSrc).toContain('aria-hidden="true"');
+    expect(outSrc).toContain('tabindex="-1"');
+    expect(outSrc).toContain('prefers-reduced-motion: reduce');
+    expect(outSrc).toContain('announcedPages');
+    expect(outSrc).toContain('aria-live="polite"');
   });
 
   it('parses quoted CSV glossaries and skips optional header rows', () => {
@@ -166,14 +185,27 @@ describe('Translate Files pre-upload validation, glossary CSV, and registry', ()
     expect(headerSlice).not.toContain('tf-route-badge');
     expect(headerSlice).not.toContain('tf-ready-pill');
     expect(outputSrc).not.toContain('blocks</span>');
-    const headLeftEnd = previewHeadSlice.indexOf('tf-preview-head-right');
-    const headLeftSlice = previewHeadSlice.slice(0, headLeftEnd);
-    expect(headLeftSlice).toContain('tf-route-badge');
+    const headRightStart = previewHeadSlice.indexOf('tf-preview-head-right');
+    const headLeftSlice = previewHeadSlice.slice(0, headRightStart);
+    const headRightSlice = previewHeadSlice.slice(headRightStart);
     expect(headLeftSlice).toContain("translateFiles.sideBySidePreview");
+    expect(headLeftSlice).toContain('tf-route-badge');
+    expect(headRightSlice).toContain('tf-header-status');
+    expect(headRightSlice).toContain("isSettled() && activeTask.status === 'DONE' && totalOutputPages() > 0");
+    expect(headRightSlice).toContain('tf-pager-count');
+    expect(headRightSlice).toContain('tf-jump-form');
+    // Verify right-side order: status -> page counter -> page jump (gated until done)
+    expect(headRightSlice.indexOf('tf-header-status')).toBeLessThan(headRightSlice.indexOf('tf-pager-count'));
+    expect(headRightSlice.indexOf('tf-pager-count')).toBeLessThan(headRightSlice.indexOf('tf-jump-form'));
+    expect(outputSrc).toContain('tf-back-to-top-btn');
+    expect(headerSlice).not.toContain('tf-progress-wrap');
     expect(previewHeadSlice).toContain("translateFiles.viewText");
     expect(previewHeadSlice).toContain("translateFiles.viewPages");
     expect(previewHeadSlice).not.toContain('>Blocks<');
     expect(previewHeadSlice).toContain("translateFiles.compare");
+
+    expect(inputSrc).not.toContain('acceptRiskyBlocks');
+    expect(inputSrc).not.toContain('Translate flagged blocks anyway');
 
     const enJson = JSON.parse(
       readFileSync(resolve(__dirname, '../../../public/assets/i18n/en.json'), 'utf8')
@@ -308,7 +340,7 @@ describe('Translate Files pre-upload validation, glossary CSV, and registry', ()
       resolve(__dirname, '../src/pages/translate-output.component.ts'),
       'utf8'
     );
-    expect(outputSrc).toContain('const spinning = ico === \'loader\';');
+    expect(outputSrc).toContain("spin: ico === 'loader'");
     expect(outputSrc).not.toContain("stage !== 'UPLOAD' && stage !== 'PAGE_COUNT' && stage !== 'DONE'");
     expect(outputSrc).toContain('this.state.stopWatchers();');
 
@@ -361,5 +393,26 @@ describe('Translate Files pre-upload validation, glossary CSV, and registry', ()
     expect(files).toHaveLength(1);
     expect(files[0].name).toBe('sample.txt');
     expect(isEditablePasteTarget(null)).toBe(false);
+  });
+
+  it('maps compatible output formats to Google Docs, Sheets, and Slides in place of Translate Another', () => {
+    expect(resolveCompatiblePlatform('pptx')?.label).toBe('Open in Google Slides');
+    expect(resolveCompatiblePlatform('.ppt')?.iconKey).toBe('google-slides');
+    expect(resolveCompatiblePlatform('odp')?.id).toBe('gslides');
+    expect(resolveCompatiblePlatform('docx')?.label).toBe('Open in Google Docs');
+    expect(resolveCompatiblePlatform('odt')?.iconKey).toBe('google-docs');
+    expect(resolveCompatiblePlatform('rtf')?.id).toBe('gdocs');
+    expect(resolveCompatiblePlatform('xlsx')?.label).toBe('Open in Google Sheets');
+    expect(resolveCompatiblePlatform('csv')?.iconKey).toBe('google-sheet');
+    expect(resolveCompatiblePlatform('ods')?.id).toBe('gsheets');
+    expect(resolveCompatiblePlatform('pdf')).toBeNull();
+    expect(resolveCompatiblePlatform('txt')).toBeNull();
+    expect(resolveCompatiblePlatform('md')).toBeNull();
+
+    const outputSrc = readFileSync(resolve(__dirname, '../src/pages/translate-output.component.ts'), 'utf8');
+    expect(outputSrc).toContain('primaryPlatformOption()');
+    expect(outputSrc).toContain('tf-openin-btn');
+    expect(outputSrc).toContain('tf-consent-bar');
+    expect(outputSrc).toContain('openInPlatformUpload');
   });
 });

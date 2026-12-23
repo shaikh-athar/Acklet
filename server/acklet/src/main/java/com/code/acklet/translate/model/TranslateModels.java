@@ -97,8 +97,6 @@ public final class TranslateModels {
         @Builder.Default
         private boolean bilingualOutput = false;
         @Builder.Default
-        private boolean acceptRiskyBlocks = false;
-        @Builder.Default
         private boolean userApprovedCloudOcr = false;
         @Builder.Default
         private Map<String, String> glossary = new LinkedHashMap<>();
@@ -151,6 +149,33 @@ public final class TranslateModels {
     }
 
     public record VectorDiagramWarning(int pageNumber, List<Double> bbox, String message) {}
+
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class PageBlockHint {
+        private double x; // 0..1 fraction of page width
+        private double y; // 0..1 fraction of page height
+        private double w; // 0..1 fraction of page width
+        private double h; // 0..1 fraction of page height
+        private boolean image;
+    }
+
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class PageLayoutHint {
+        private int pageNumber;
+        @Builder.Default
+        private double widthPt = 595.0;
+        @Builder.Default
+        private double heightPt = 842.0;
+        private boolean hasImage;
+        @Builder.Default
+        private List<PageBlockHint> blocks = new ArrayList<>();
+    }
 
     @Data
     @Builder
@@ -357,6 +382,10 @@ public final class TranslateModels {
         private int ocrUncertainCount;
         private int untranslatedMediaCount;
         private int blockedCount;
+        private int autoFallbackCount;
+        private int sourcePagesCount;
+        private int pagesSentCount;
+        private int pagesWrittenCount;
         private int driftCount;
         private int boxOverflowCount;
         private int translatedPageCount;
@@ -416,6 +445,9 @@ public final class TranslateModels {
         @Builder.Default
         private List<PageResultSummary> pageResults = new ArrayList<>();
         private Long firstPageLatencyMs;
+        private Integer lastCompletedPageNumber;
+        @Builder.Default
+        private List<PreviewPair> lastCompletedPagePairs = new ArrayList<>();
         @Builder.Default
         private List<PreviewPair> previewPairs = new ArrayList<>();
         private Instant startedAt;
@@ -444,6 +476,8 @@ public final class TranslateModels {
         private int unreliableBlockCount;
         @Builder.Default
         private List<TargetTranslationTask> targets = new ArrayList<>();
+        @Builder.Default
+        private List<PageLayoutHint> pageLayoutHints = new ArrayList<>();
         @JsonIgnore
         private Path sourcePath;
         @JsonIgnore
@@ -476,9 +510,6 @@ public final class TranslateModels {
         @Builder.Default
         private int pagesBuilt = 0;
         private Long firstPageLatencyMs;
-        private double measuredPagesPerMin;
-        private Integer etaMinSeconds;
-        private Integer etaMaxSeconds;
         @Builder.Default
         private Map<String, Long> stageElapsedMs = new LinkedHashMap<>();
         private TranslateOptions options;

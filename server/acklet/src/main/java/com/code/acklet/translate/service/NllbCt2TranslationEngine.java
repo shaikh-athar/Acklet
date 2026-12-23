@@ -3,6 +3,7 @@ package com.code.acklet.translate.service;
 import com.code.acklet.translate.config.TranslateProperties;
 import com.code.acklet.translate.model.TranslateModels.SegmentUnit;
 import com.code.acklet.translate.model.TranslateTone;
+import com.code.acklet.translate.util.TranslatePerfLogger;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.annotation.PreDestroy;
@@ -330,6 +331,8 @@ public class NllbCt2TranslationEngine implements TranslationEngine {
                 payload.put("glossary", Map.of());
                 payload.put("maxSegmentTokens", nllb.getMaxSegmentTokens());
                 payload.put("batchSize", nllb.getBatchSize());
+                payload.put("beamSize", Math.max(1, nllb.getBeamSize()));
+                payload.put("maxNewTokensMult", nllb.getMaxNewTokensMult());
                 payload.put("timeoutSeconds", properties.getTimeoutSeconds());
 
                 String json = objectMapper.writeValueAsString(payload);
@@ -339,7 +342,12 @@ public class NllbCt2TranslationEngine implements TranslationEngine {
                         .POST(HttpRequest.BodyPublishers.ofString(json, StandardCharsets.UTF_8))
                         .build();
 
+                long tReq0 = System.currentTimeMillis();
                 HttpResponse<String> resp = httpClient.send(req, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+                long reqMs = System.currentTimeMillis() - tReq0;
+                TranslatePerfLogger.text("WORKER_TRANSLATE_HTTP", "END", null, null, null, null,
+                        effectiveSrc + "->" + targetLang,
+                        "durationMs", reqMs, "segments", segmentTexts.size(), "status", resp.statusCode());
                 Map<String, Object> body = objectMapper.readValue(resp.body(), new TypeReference<>() {});
                 if (resp.statusCode() >= 400) {
                     String code = String.valueOf(body.getOrDefault("code", "TRANSLATION_FAILED"));
@@ -399,17 +407,33 @@ public class NllbCt2TranslationEngine implements TranslationEngine {
                     "--port", "0"
             );
             pb.directory(workerDir.toFile());
-            pb.redirectError(ProcessBuilder.Redirect.DISCARD);
+            pb.redirectErrorStream(false);
 
             Map<String, String> env = pb.environment();
             env.put("NLLB_MODEL_PATH", resolvedModel.toAbsolutePath().toString());
             env.put("NLLB_THREADS", String.valueOf(properties.getNllb().resolveThreads()));
             env.put("NLLB_MAX_SEGMENT_TOKENS", String.valueOf(properties.getNllb().getMaxSegmentTokens()));
             env.put("NLLB_BATCH_SIZE", String.valueOf(properties.getNllb().getBatchSize()));
+            env.put("NLLB_BEAM_SIZE", String.valueOf(Math.max(1, properties.getNllb().getBeamSize())));
+            env.put("NLLB_POOL_SIZE", String.valueOf(Math.max(1, properties.getNllb().getPoolSize())));
+            env.put("NLLB_MAX_NEW_TOKENS_MULT", String.valueOf(properties.getNllb().getMaxNewTokensMult()));
             env.put("NLLB_COMMERCIAL_MODE", String.valueOf(properties.getNllb().isCommercialMode()));
             env.put("NLLB_LICENSE_CLEARED", String.valueOf(properties.getNllb().isLicenseCleared()));
 
             workerProcess = pb.start();
+            final Process spawned = workerProcess;
+            Thread stderrForwarder = new Thread(() -> {
+                try (BufferedReader errReader = new BufferedReader(
+                        new InputStreamReader(spawned.getErrorStream(), StandardCharsets.UTF_8))) {
+                    String errLine;
+                    while ((errLine = errReader.readLine()) != null) {
+                        TranslatePerfLogger.forwardPythonLine(errLine);
+                    }
+                } catch (Exception ignored) {
+                }
+            }, "acklet-nllb-stderr-log");
+            stderrForwarder.setDaemon(true);
+            stderrForwarder.start();
             BufferedReader reader = new BufferedReader(new InputStreamReader(workerProcess.getInputStream(), StandardCharsets.UTF_8));
             long deadline = System.currentTimeMillis() + TimeUnit.SECONDS.toMillis(45);
             while (System.currentTimeMillis() < deadline) {

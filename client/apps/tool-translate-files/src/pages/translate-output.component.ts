@@ -28,8 +28,18 @@ import {
 import { formatBytes } from '@acklet/shared';
 import { PageResultSummary, TargetTranslationTask } from '../models/translate.models';
 import { TranslateStateService } from '../services/translate-state.service';
+import { TranslateApiService } from '../services/translate-api.service';
 import { LazyPdfRenderer } from '../utils/pdf-preview.util';
+import { logFilePerf, logTextPerf } from '../utils/translate-perf-log.util';
 import { formatLanguageFileTag, parseOutputFileName, validateOutputBaseName } from '../utils/output-filename.util';
+import {
+  TranslatePlatformButtonState,
+  TranslatePlatformSpec,
+  TranslatePlatformStatusResponse,
+  hasValidPlatformConsent,
+  resolveCompatiblePlatform,
+  savePlatformConsent,
+} from '../utils/platform-open.util';
 
 @Component({
   selector: 'app-translate-output',
@@ -146,40 +156,57 @@ import { formatLanguageFileTag, parseOutputFileName, validateOutputBaseName } fr
                   <span>{{ i18n.t('translateFiles.downloadZip') }}</span>
                 </a>
               }
-              <button type="button" hlmBtn variant="outline" (click)="state.startNewJob(router)">
-                <ts-icon name="plus" [size]="15" />
-                <span>{{ i18n.t('translateFiles.translateAnother') }}</span>
-              </button>
+              @if (job.files.length === 1 && primaryTask()?.status === 'DONE' && primaryPlatformOption(); as plat) {
+                <button
+                  type="button"
+                  class="tf-openin-btn"
+                  [class.is-busy]="isPlatformBusy()"
+                  [class.is-done]="platformBtnState() === 'opened'"
+                  [class.is-unconfigured]="!isPlatformConfigured()"
+                  [disabled]="!isPlatformConfigured() || isPlatformBusy()"
+                  [title]="isPlatformConfigured() ? plat.label : 'Setup needed'"
+                  (click)="openInCompatiblePlatform(plat)"
+                >
+                  @if (isPlatformBusy()) {
+                    <span class="tf-btn-spinner" aria-hidden="true"></span>
+                  } @else if (platformBtnState() === 'opened') {
+                    <ts-icon name="check" [size]="14" />
+                  } @else {
+                    <ts-icon [name]="plat.iconKey" [size]="15" />
+                  }
+                  <span>{{ platformButtonLabel(plat) }}</span>
+                </button>
+              } @else {
+                <button type="button" hlmBtn variant="outline" (click)="state.startNewJob(router)">
+                  <ts-icon name="plus" [size]="15" />
+                  <span>{{ i18n.t('translateFiles.translateAnother') }}</span>
+                </button>
+              }
             </div>
           </div>
 
+          @if (pendingPlatformConsent(); as consent) {
+            <div class="tf-consent-bar" role="alertdialog" aria-label="Confirm online copy">
+              <p class="tf-consent-text">
+                This copy is stored in your Google account. Acklet deletes its own copy after 1 hour.
+              </p>
+              <div class="tf-consent-actions">
+                <button type="button" hlmBtn variant="outline" (click)="cancelPlatformConsent()">
+                  Cancel
+                </button>
+                <button type="button" hlmBtn class="tf-download-btn" (click)="acceptPlatformConsent()">
+                  Accept &amp; Continue
+                </button>
+              </div>
+            </div>
+          }
+
           @if (!isSettled()) {
-            <div class="tf-progress-wrap" role="status" aria-live="polite">
-              <div class="tf-progress-meta">
-                @for (stagePhase of [liveStage().phase]; track stagePhase) {
-                  <span class="tf-stage-label tf-stage-swap">
-                    <ts-icon
-                      [name]="liveStage().icon"
-                      [size]="15"
-                      [class.tf-spin]="liveStage().spin"
-                      class="tf-stage-icon"
-                    />
-                    <span class="tf-stage-shimmer-text">{{ liveStage().text }}</span>
-                  </span>
-                }
-                <span class="tf-progress-meta">
-                  @if (formattedEtaRange(); as etaTxt) {
-                    <span class="tf-eta-range">{{ etaTxt }}</span>
-                  }
-                  <span class="tf-progress-pct font-mono">{{ roundedPercent() }}%</span>
-                </span>
-              </div>
-              <div class="tf-progress-track">
-                <div
-                  class="tf-progress-fill"
-                  [style.width.%]="smoothPercent()"
-                ></div>
-              </div>
+            <div class="tf-progress-track tf-progress-track-thin" role="progressbar" aria-valuemin="0" aria-valuemax="100" [attr.aria-valuenow]="roundedPercent()" aria-label="Translation progress">
+              <div
+                class="tf-progress-fill"
+                [style.width.%]="smoothPercent()"
+              ></div>
             </div>
           }
         </header>
@@ -282,12 +309,47 @@ import { formatLanguageFileTag, parseOutputFileName, validateOutputBaseName } fr
             <div class="tf-preview-card">
               <div class="tf-preview-head">
                 <div class="tf-preview-head-left">
-                  <h2 class="tf-section-title">{{ i18n.t('translateFiles.sideBySidePreview') }}</h2>
+                  <h2 id="tf-preview-heading" class="tf-section-title" tabindex="-1">{{ i18n.t('translateFiles.sideBySidePreview') }}</h2>
+                  @if ((activeTask.qaReport?.autoFallbackCount ?? 0) > 0) {
+                    <span class="tf-fallback-summary" title="Resolved automatically with validation fallback">
+                      {{ activeTask.qaReport!.autoFallbackCount }} auto-resolved
+                    </span>
+                  }
                   <span class="tf-route-badge">
                     {{ primarySourceCode().toUpperCase() }} → {{ activeTask.targetLanguage.toUpperCase() }}
                   </span>
                 </div>
                 <div class="tf-preview-head-right">
+                  @if (!isSettled()) {
+                    <span class="tf-header-status" role="status" aria-live="polite">
+                      <ts-icon
+                        [name]="liveStage().icon"
+                        [size]="13"
+                        [class.tf-spin]="liveStage().spin"
+                        class="tf-stage-icon"
+                      />
+                      <span>{{ liveStage().text }}</span>
+                    </span>
+                  }
+                  @if (isSettled() && activeTask.status === 'DONE' && totalOutputPages() > 0) {
+                    <span class="tf-pager-count">
+                      Showing {{ loadedPageCount() }} of {{ totalOutputPages() }}
+                    </span>
+                    <form class="tf-jump-form" (submit)="jumpToPage($event)">
+                      <input
+                        id="tf-jump-page-input"
+                        type="number"
+                        min="1"
+                        [max]="totalOutputPages()"
+                        class="tf-jump-input"
+                        aria-label="Jump to page number"
+                        placeholder="Page"
+                        [(ngModel)]="jumpPageValue"
+                        name="jumpPage"
+                      />
+                      <button type="submit" class="tf-pager-btn">Go</button>
+                    </form>
+                  }
                   @if (activeTask.status === 'DONE') {
                     <button
                       type="button"
@@ -323,55 +385,60 @@ import { formatLanguageFileTag, parseOutputFileName, validateOutputBaseName } fr
                 </div>
               </div>
 
+              <!-- Screen-reader live region announcing each completed page strictly once -->
+              <span class="tf-sr-only" aria-live="polite" aria-atomic="false">{{ pageAnnouncement() }}</span>
+
               @if (activeTask.status !== 'DONE') {
-                <div class="tf-live-placeholder">
-                  @for (stagePhase of [liveStage().phase]; track stagePhase) {
-                    <div class="tf-live-stage-row tf-stage-swap">
-                      <ts-icon
-                        [name]="liveStage().icon"
-                        [size]="18"
-                        [class.tf-spin]="liveStage().spin"
-                        class="tf-stage-icon"
-                      />
-                      <span class="tf-stage-shimmer-text">{{ liveStage().text }}</span>
-                    </div>
-                  }
-                  <div class="tf-skeleton-stack" aria-hidden="true">
-                    @for (row of [0, 1, 2, 3, 4]; track row) {
-                      <div class="tf-skeleton-pair">
-                        <div class="tf-skel-line" [style.animationDelay]="(row * 140) + 'ms'"></div>
-                        <div class="tf-skel-line" [style.animationDelay]="(row * 140 + 180) + 'ms'"></div>
+                <!-- Preview area shows ONLY pages/blocks and shape-matched skeletons (NO duplicate status text!) -->
+                <div class="tf-segments-list tf-live-pages-list" (scroll)="onPreviewScroll($event)">
+                  @for (slot of livePageSlots(); track slot.pageNumber) {
+                    @if (slot.completed) {
+                      <article class="tf-live-completed-page" [id]="'preview-page-' + slot.pageNumber" [attr.aria-label]="'Page ' + slot.pageNumber + ' completed'">
+                        <div class="tf-seg-head">
+                          <span class="tf-seg-label">Page {{ slot.pageNumber }} · {{ activeTask.targetLanguageName }}</span>
+                          @if (slot.pageResult && slot.pageResult.status === 'ORIGINAL_KEPT' && slot.pageResult.classification !== 'blank') {
+                            <span class="tf-val-badge is-warn">Original kept: {{ slot.pageResult.reason || 'OCR/validation failed' }}</span>
+                          }
+                        </div>
+                        <div class="tf-live-page-blocks">
+                          @for (pair of slot.pairs; track pair.segmentId) {
+                            <p class="tf-seg-text" [dir]="pair.rtl ? 'rtl' : 'ltr'">{{ pair.translatedText }}</p>
+                          }
+                        </div>
+                      </article>
+                    } @else {
+                      <div
+                        class="tf-page-skeleton-card"
+                        [style.aspect-ratio]="slot.aspectRatio"
+                        aria-hidden="true"
+                        tabindex="-1"
+                      >
+                        <span class="tf-page-skeleton-num">{{ slot.pageNumber }}</span>
+                        <div class="tf-page-skeleton-canvas">
+                          @for (blk of slot.blocks; track $index) {
+                            <div
+                              class="tf-skel-block"
+                              [class.is-image]="blk.image"
+                              [style.left.%]="blk.x * 100"
+                              [style.top.%]="blk.y * 100"
+                              [style.width.%]="blk.w * 100"
+                              [style.height.%]="blk.h * 100"
+                            ></div>
+                          }
+                        </div>
                       </div>
                     }
-                  </div>
+                  }
                 </div>
               } @else if (previewMode() === 'pages' && supportsPageRenderPreview()) {
-                @if (totalOutputPages() > 0) {
-                  <div class="tf-pager-bar">
-                    <span class="tf-pager-count">
-                      Showing {{ loadedPageCount() }} of {{ totalOutputPages() }}
-                    </span>
-                    <form class="tf-jump-form" (submit)="jumpToPage($event)">
-                      <label class="tf-jump-label" for="tf-jump-page-input">Page</label>
-                      <input
-                        id="tf-jump-page-input"
-                        type="number"
-                        min="1"
-                        [max]="totalOutputPages()"
-                        class="tf-jump-input"
-                        placeholder="Go to..."
-                        [(ngModel)]="jumpPageValue"
-                        name="jumpPage"
-                      />
-                      <button type="submit" class="tf-pager-btn">Go</button>
-                    </form>
-                  </div>
-                }
                 <div class="tf-segments-list" (scroll)="onPreviewScroll($event)">
                   @if (pagesLoading() && pageRenderPairs().length === 0) {
-                    <div class="tf-live-stage-row">
-                      <ts-icon name="loader" [size]="16" class="tf-spin tf-stage-icon" />
-                      <span>Rasterizing pages at 150 DPI...</span>
+                    <div class="tf-page-skeleton-card" aria-hidden="true" tabindex="-1" style="aspect-ratio: 595 / 842;">
+                      <div class="tf-page-skeleton-canvas">
+                        <div class="tf-skel-block" style="left:8%;top:9%;width:55%;height:4.5%"></div>
+                        <div class="tf-skel-block" style="left:8%;top:18%;width:84%;height:3%"></div>
+                        <div class="tf-skel-block" style="left:8%;top:24%;width:78%;height:3%"></div>
+                      </div>
                     </div>
                   } @else {
                     @for (pagePair of pageRenderPairs(); track pagePair.pageNumber) {
@@ -436,8 +503,8 @@ import { formatLanguageFileTag, parseOutputFileName, validateOutputBaseName } fr
                   }
                 </div>
               } @else {
-                <div class="tf-segments-list">
-                  @for (pair of activeTask.previewPairs; track pair.segmentId) {
+                <div class="tf-segments-list" (scroll)="onPreviewScroll($event)">
+                  @for (pair of orderedPreviewPairs(); track pair.segmentId) {
                     <div
                       [class]="compareMode() ? 'tf-segment-row' : 'tf-segment-single-row'"
                       [class.is-highlighted]="state.highlightedSegmentId() === pair.segmentId"
@@ -488,6 +555,19 @@ import { formatLanguageFileTag, parseOutputFileName, validateOutputBaseName } fr
                     </div>
                   }
                 </div>
+              }
+
+              @if (showBackToTop()) {
+                <button
+                  type="button"
+                  class="tf-back-to-top-btn"
+                  aria-label="Back to top"
+                  title="Back to top"
+                  (click)="scrollPreviewToTop()"
+                >
+                  <ts-icon name="arrow-up" [size]="15" />
+                  <span>Back to top</span>
+                </button>
               }
             </div>
           }
@@ -548,6 +628,61 @@ import { formatLanguageFileTag, parseOutputFileName, validateOutputBaseName } fr
       flex: 1;
       min-height: 0;
       overflow: hidden;
+      position: relative;
+    }
+
+    .tf-progress-track-thin {
+      height: 4px;
+      margin-top: 2px;
+    }
+
+    .tf-header-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-2);
+      white-space: nowrap;
+    }
+
+    .tf-fallback-summary {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--ts-surface-inset, var(--surface));
+      border: 1px solid var(--border);
+      color: var(--text-2);
+    }
+
+    .tf-back-to-top-btn {
+      position: absolute;
+      right: 22px;
+      bottom: 18px;
+      z-index: 6;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--ts-surface-raised, var(--shell-card));
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.14);
+      transition: border-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+    }
+
+    .tf-back-to-top-btn:hover,
+    .tf-back-to-top-btn:focus-visible {
+      border-color: var(--accent);
+      color: var(--accent-strong);
+      transform: translateY(-1px);
+      outline: 2px solid var(--accent-soft);
+      outline-offset: 2px;
     }
 
     .tf-summary-top {
@@ -888,6 +1023,90 @@ import { formatLanguageFileTag, parseOutputFileName, validateOutputBaseName } fr
       text-decoration: none;
     }
 
+    .tf-openin-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle, #cbd5e1);
+      background: var(--bg-surface, #ffffff);
+      color: var(--text-primary, #0f172a);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .tf-openin-btn:hover:not(:disabled) {
+      background: var(--bg-subtle, #f1f5f9);
+      border-color: var(--border-strong, #94a3b8);
+    }
+
+    .tf-openin-btn.is-busy {
+      cursor: wait;
+      border-color: var(--accent, #2563eb);
+      background: color-mix(in srgb, var(--accent, #2563eb) 10%, transparent);
+      color: var(--accent, #2563eb);
+    }
+
+    .tf-openin-btn.is-done {
+      border-color: #16a34a;
+      background: color-mix(in srgb, #16a34a 10%, transparent);
+      color: #15803d;
+    }
+
+    :host-context([data-theme="dark"]) .tf-openin-btn.is-done,
+    [data-theme="dark"] .tf-openin-btn.is-done {
+      color: #4ade80;
+    }
+
+    .tf-openin-btn.is-unconfigured,
+    .tf-openin-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .tf-btn-spinner {
+      width: 13px;
+      height: 13px;
+      border: 2px solid color-mix(in srgb, var(--accent, #2563eb) 28%, transparent);
+      border-top-color: var(--accent, #2563eb);
+      border-radius: 999px;
+      animation: tfBtnSpin 0.75s linear infinite;
+    }
+
+    @keyframes tfBtnSpin {
+      to { transform: rotate(360deg); }
+    }
+
+    .tf-consent-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle, #cbd5e1);
+      background: var(--bg-subtle, #f8fafc);
+    }
+
+    .tf-consent-text {
+      margin: 0;
+      font-size: 13px;
+      color: var(--text-secondary, #475569);
+    }
+
+    .tf-consent-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
     .tf-progress-wrap {
       display: flex;
       flex-direction: column;
@@ -1169,6 +1388,133 @@ import { formatLanguageFileTag, parseOutputFileName, validateOutputBaseName } fr
       font-weight: 600;
     }
 
+    .tf-sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .tf-live-pages-list {
+      gap: 14px;
+    }
+
+    .tf-live-completed-page {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 16px 18px;
+      border-radius: 12px;
+      background: var(--ts-surface-inset, var(--surface));
+      border: 1px solid var(--border);
+    }
+
+    .tf-live-page-blocks {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .tf-page-skeleton-card {
+      position: relative;
+      width: 100%;
+      max-width: 680px;
+      margin: 0 auto;
+      border-radius: 12px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      pointer-events: none;
+      user-select: none;
+      flex-shrink: 0;
+    }
+
+    :host-context([data-theme="dark"]) .tf-page-skeleton-card {
+      background: #171b24;
+    }
+
+    .tf-page-skeleton-num {
+      position: absolute;
+      top: 10px;
+      right: 12px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-3);
+      font-family: var(--ts-font-mono);
+      z-index: 2;
+    }
+
+    .tf-page-skeleton-canvas {
+      position: relative;
+      width: 100%;
+      height: 100%;
+    }
+
+    .tf-skel-block {
+      position: absolute;
+      border-radius: 6px;
+      background: #e9eef5;
+      overflow: hidden;
+    }
+
+    .tf-skel-block.is-image {
+      border-radius: 10px;
+      background: #e2e8f0;
+    }
+
+    .tf-skel-block::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        102deg,
+        rgba(255, 255, 255, 0) 0%,
+        rgba(255, 255, 255, 0.35) 35%,
+        rgba(255, 255, 255, 0.8) 50%,
+        rgba(255, 255, 255, 0.35) 65%,
+        rgba(255, 255, 255, 0) 100%
+      );
+      transform: translateX(-110%);
+      animation: tfSheenSweep 2.4s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+    }
+
+    :host-context([data-theme="dark"]) .tf-skel-block {
+      background: #232938;
+    }
+
+    :host-context([data-theme="dark"]) .tf-skel-block.is-image {
+      background: #283042;
+    }
+
+    :host-context([data-theme="dark"]) .tf-skel-block::after {
+      background: linear-gradient(
+        102deg,
+        rgba(255, 255, 255, 0) 0%,
+        rgba(255, 255, 255, 0.05) 35%,
+        rgba(255, 255, 255, 0.12) 50%,
+        rgba(255, 255, 255, 0.05) 65%,
+        rgba(255, 255, 255, 0) 100%
+      );
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .tf-skel-block::after,
+      .tf-skel-line::after,
+      .tf-stage-shimmer-text,
+      .tf-spin {
+        animation: none !important;
+      }
+      .tf-skel-block::after,
+      .tf-skel-line::after {
+        display: none;
+      }
+    }
+
     .tf-live-placeholder {
       flex: 1;
       min-height: 0;
@@ -1407,6 +1753,7 @@ export class TranslateOutputComponent implements OnInit, OnDestroy {
   readonly router = inject(Router);
   readonly route = inject(ActivatedRoute);
   readonly state = inject(TranslateStateService);
+  private readonly api = inject(TranslateApiService);
   readonly i18n = inject(ToolI18nService);
   readonly toolAuth = inject(ToolAuthService, { optional: true });
   readonly cloudGoogleDrive = inject(CloudGoogleDriveService, { optional: true });
@@ -1414,6 +1761,30 @@ export class TranslateOutputComponent implements OnInit, OnDestroy {
   private readonly fileTransfer = inject(FileTransferService, { optional: true });
 
   readonly cloudAuthPrompt = signal<boolean>(false);
+  readonly platformStatus = signal<TranslatePlatformStatusResponse>({
+    google: { configured: false, connected: false },
+  });
+  readonly platformBtnState = signal<TranslatePlatformButtonState>('idle');
+  readonly pendingPlatformConsent = signal<TranslatePlatformSpec | null>(null);
+  private platformStageTimer: ReturnType<typeof setTimeout> | null = null;
+  private platformAuthCleanup: (() => void) | null = null;
+
+  readonly isPlatformConfigured = computed<boolean>(() =>
+    Boolean(this.platformStatus().google?.configured)
+  );
+  readonly isPlatformBusy = computed<boolean>(() => {
+    const s = this.platformBtnState();
+    return s === 'preparing' || s === 'uploading' || s === 'ready_to_launch' || s === 'opening';
+  });
+  readonly primaryPlatformOption = computed<TranslatePlatformSpec | null>(() => {
+    const task = this.primaryTask();
+    const file = this.primaryFileItem();
+    if (!task || !file) return null;
+    const ext = task.outputMode === 'TEXT_ONLY'
+      ? (task.textExportFormat || 'txt')
+      : (parseOutputFileName(this.resolvedOutputFileName(task)).extension || file.format);
+    return resolveCompatiblePlatform(ext);
+  });
 
   readonly Math = Math;
   readonly customOutputFileName = signal<string | null>(null);
@@ -1490,9 +1861,31 @@ export class TranslateOutputComponent implements OnInit, OnDestroy {
     return this.primaryTask()?.totalPages ?? this.primaryFileItem()?.pageCount ?? 0;
   });
 
-  readonly loadedPageCount = computed(() =>
-    Math.min(this.visiblePageLimit(), this.totalOutputPages())
-  );
+  readonly showBackToTop = signal<boolean>(false);
+  private lastScrollEl: HTMLElement | null = null;
+
+  readonly orderedPreviewPairs = computed(() => {
+    const raw = this.state.selectedPreviewTask()?.previewPairs ?? [];
+    return [...raw].sort((a, b) => {
+      const pa = this.extractPageNumberFromPair(a);
+      const pb = this.extractPageNumberFromPair(b);
+      if (pa !== pb) return pa - pb;
+      return (a.index ?? 0) - (b.index ?? 0);
+    });
+  });
+
+  private extractPageNumberFromPair(pair: { locationHint?: string; nodeAddress?: string }): number {
+    const m = /page\s+(\d+)/i.exec(pair.locationHint || '') || /page=(\d+)/i.exec(pair.nodeAddress || '');
+    return m ? Number(m[1]) : 1;
+  }
+
+  readonly loadedPageCount = computed(() => {
+    const active = this.state.selectedPreviewTask();
+    if (active && active.status !== 'DONE') {
+      return this.livePageSlots().filter((s) => s.completed).length;
+    }
+    return Math.min(this.visiblePageLimit(), this.totalOutputPages());
+  });
 
   readonly hasMorePages = computed(() =>
     this.loadedPageCount() < this.totalOutputPages()
@@ -1559,22 +1952,83 @@ export class TranslateOutputComponent implements OnInit, OnDestroy {
     )
   );
 
+  private readonly announcedPages = new Set<number>();
+  readonly pageAnnouncement = signal<string>('');
+
+  readonly livePageSlots = computed(() => {
+    const file = this.primaryFileItem();
+    const task = this.state.selectedPreviewTask();
+    const total = Math.max(1, task?.totalPages || file?.pageCount || 1);
+    const hints = file?.pageLayoutHints ?? [];
+    const hintMap = new Map<number, (typeof hints)[number]>();
+    for (const h of hints) hintMap.set(h.pageNumber, h);
+
+    const byPagePairs = new Map<number, NonNullable<typeof task>['previewPairs']>();
+    for (const pair of task?.previewPairs ?? []) {
+      const m = /page\s+(\d+)/i.exec(pair.locationHint || '') || /page=(\d+)/i.exec(pair.nodeAddress || '');
+      const pNum = m ? Number(m[1]) : 1;
+      const list = byPagePairs.get(pNum) ?? [];
+      list.push(pair);
+      byPagePairs.set(pNum, list);
+    }
+
+    const byPageResult = new Map<number, PageResultSummary>();
+    for (const pr of task?.pageResults ?? []) byPageResult.set(pr.pageNumber, pr);
+
+    const fallbackBlocks = [
+      { x: 0.08, y: 0.09, w: 0.55, h: 0.045, image: false },
+      { x: 0.08, y: 0.18, w: 0.84, h: 0.03, image: false },
+      { x: 0.08, y: 0.24, w: 0.78, h: 0.03, image: false },
+      { x: 0.08, y: 0.30, w: 0.82, h: 0.03, image: false },
+      { x: 0.08, y: 0.40, w: 0.72, h: 0.03, image: false },
+      { x: 0.08, y: 0.46, w: 0.80, h: 0.03, image: false },
+    ];
+
+    const slots: Array<{
+      pageNumber: number;
+      aspectRatio: string;
+      blocks: typeof fallbackBlocks;
+      completed: boolean;
+      pairs: NonNullable<typeof task>['previewPairs'];
+      pageResult: PageResultSummary | null;
+    }> = [];
+
+    // Strict ascending contiguous order: hold page N until page N-1 is completed (or blank/image-only)
+    let contiguousAllowed = 0;
+    for (let p = 1; p <= total; p++) {
+      const hasPairs = (byPagePairs.get(p) ?? []).length > 0;
+      const pr = byPageResult.get(p);
+      const isBlankOrKept = pr?.classification === 'blank' || pr?.status === 'ORIGINAL_KEPT';
+      if (hasPairs || (isBlankOrKept && p <= (task?.completedPages ?? 0))) {
+        contiguousAllowed = p;
+      } else {
+        break;
+      }
+    }
+
+    for (let p = 1; p <= total; p++) {
+      const h = hintMap.get(p);
+      const w = h && h.widthPt > 0 ? h.widthPt : 595;
+      const ht = h && h.heightPt > 0 ? h.heightPt : 842;
+      const pairs = byPagePairs.get(p) ?? [];
+      const done = p <= contiguousAllowed && pairs.length > 0;
+      slots.push({
+        pageNumber: p,
+        aspectRatio: `${w} / ${ht}`,
+        blocks: h?.blocks && h.blocks.length > 0 ? h.blocks : fallbackBlocks,
+        completed: done,
+        pairs,
+        pageResult: byPageResult.get(p) ?? null,
+      });
+    }
+    return slots;
+  });
+
   readonly failedPageSummary = computed(() =>
     this.failedPageWarnings()
       .map((w) => w.locationHint || w.message)
       .join(' · ')
   );
-
-  readonly formattedEtaRange = computed<string | null>(() => {
-    const job = this.state.activeJob();
-    if (!job || this.isSettled()) return null;
-    const min = job.etaMinSeconds;
-    const max = job.etaMaxSeconds;
-    if (min == null || max == null || max <= 0) return null;
-    const fmt = (sec: number) =>
-      sec >= 60 ? `${Math.ceil(sec / 60)} min` : `${sec}s`;
-    return `~${fmt(min)}–${fmt(max)} remaining`;
-  });
 
   readonly liveStage = computed<{ phase: string; icon: string; text: string; spin: boolean }>(() => {
     const job = this.state.activeJob();
@@ -1593,6 +2047,16 @@ export class TranslateOutputComponent implements OnInit, OnDestroy {
       return { phase: 'ready', icon: 'check-circle', text: 'Translation ready', spin: false };
     }
     if (job?.stageMessage && job.stageMessage.trim().length > 0) {
+      const shortText =
+        stage === 'PAGE_COUNT' || stage === 'DETECTION' || stage === 'QUALITY_GATE' || stage === 'OCR'
+          ? 'Reading…'
+          : stage === 'PDF_BUILD'
+            ? 'Adjusting layout…'
+            : stage === 'VERIFICATION'
+              ? 'Finishing…'
+              : stage === 'TRANSLATION' && totalPages > 0 && completedPages > 0
+                ? `Translating page ${Math.min(totalPages, completedPages)} of ${totalPages}…`
+                : job.stageMessage;
       const ico =
         stage === 'VERIFICATION'
           ? 'shield'
@@ -1602,12 +2066,7 @@ export class TranslateOutputComponent implements OnInit, OnDestroy {
               ? 'file-text'
               : 'loader';
       // Only the active 'loader' icon rotates; document/shield/sparkles/check icons stay stationary.
-      const spinning = ico === 'loader';
-      const calmText =
-        stage === 'TRANSLATION' && totalPages >= 40 && completedPages > 0
-          ? `This is a large file. We are translating page ${completedPages} of ${totalPages} and will notify you when it is ready.`
-          : job.stageMessage;
-      return { phase: (stage || 'translate').toLowerCase(), icon: ico, text: calmText, spin: spinning };
+      return { phase: (stage || 'translate').toLowerCase(), icon: ico, text: shortText, spin: ico === 'loader' };
     }
     if (pct < 16) {
       return {
@@ -1670,6 +2129,16 @@ export class TranslateOutputComponent implements OnInit, OnDestroy {
     });
 
     effect(() => {
+      const task = this.state.selectedPreviewTask();
+      const total = Math.max(1, task?.totalPages || this.primaryFileItem()?.pageCount || 1);
+      const newlyDone = task?.lastCompletedPageNumber;
+      if (newlyDone && newlyDone >= 1 && !this.announcedPages.has(newlyDone)) {
+        this.announcedPages.add(newlyDone);
+        this.pageAnnouncement.set(`Page ${newlyDone} of ${total} translated.`);
+      }
+    });
+
+    effect(() => {
       const supported = this.supportsPageRenderPreview();
       if (supported && !this.previewModeManuallySet && this.previewMode() !== 'pages') {
         this.previewMode.set('pages');
@@ -1690,6 +2159,25 @@ export class TranslateOutputComponent implements OnInit, OnDestroy {
   setPreviewMode(mode: 'text' | 'pages'): void {
     this.previewModeManuallySet = true;
     this.previewMode.set(mode);
+    const job = this.state.activeJob();
+    const task = this.state.selectedPreviewTask();
+    if (mode === 'text') {
+      logTextPerf('TEXT_VIEW_SWITCH', 'EVENT', {
+        mode: job?.outputMode,
+        jobId: job?.jobId,
+        taskId: task?.taskId,
+        pairs: task?.previewPairs?.length ?? 0,
+      });
+      if (task && (!task.previewPairs || task.previewPairs.length === 0)) {
+        this.state.loadTaskPreview(task.taskId);
+      }
+    } else {
+      logFilePerf('PAGES_VIEW_SWITCH', 'EVENT', {
+        mode: job?.outputMode,
+        jobId: job?.jobId,
+        taskId: task?.taskId,
+      });
+    }
   }
 
   toggleCompareMode(): void {
@@ -1732,12 +2220,23 @@ export class TranslateOutputComponent implements OnInit, OnDestroy {
   }
 
   onPreviewScroll(event: Event): void {
-    if (this.pagesLoading() || !this.hasMorePages()) return;
     const el = event.target as HTMLElement | null;
     if (!el) return;
+    this.lastScrollEl = el;
+    this.showBackToTop.set(el.scrollTop > 220);
+    if (this.previewMode() !== 'pages' || this.pagesLoading() || !this.hasMorePages()) return;
     if (el.scrollTop + el.clientHeight >= el.scrollHeight - 220) {
       this.loadMorePages();
     }
+  }
+
+  scrollPreviewToTop(): void {
+    const el = this.lastScrollEl || document.querySelector<HTMLElement>('.tf-segments-list');
+    if (el) {
+      el.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    this.showBackToTop.set(false);
+    document.getElementById('tf-preview-heading')?.focus({ preventScroll: true });
   }
 
   private destroyRenderers(): void {
@@ -1815,33 +2314,42 @@ export class TranslateOutputComponent implements OnInit, OnDestroy {
       void this.router.navigateByUrl(this.state.buildScreenUrl(this.router, ''));
     });
 
+    this.api.getPlatformStatus().subscribe({
+      next: (status) => this.platformStatus.set(status),
+      error: () => {
+        // Keep unconfigured default if status endpoint is unreachable
+      },
+    });
+
     const initial = Math.max(6, this.state.activeJob()?.progress ?? 6);
     this.smoothPercent.set(initial);
 
-    // Smoothly ease displayed progress toward backend checkpoints and creep gently during active batches
+    // Smoothly ease displayed progress toward backend checkpoints with low main-thread churn (160ms tick)
     this.tickTimer = setInterval(() => {
       this.tickCount++;
       if (this.isSettled()) {
-        this.smoothPercent.set(100);
+        if (this.smoothPercent() < 100) this.smoothPercent.set(100);
         return;
       }
       const backendPct = this.state.activeJob()?.progress ?? 0;
       const cur = this.smoothPercent();
-      const creepCeiling = Math.min(92, Math.max(backendPct + 18, 22));
-
       if (cur < backendPct) {
-        const step = Math.max(0.8, (backendPct - cur) * 0.22);
-        this.smoothPercent.set(Math.min(backendPct, cur + step));
-      } else if (cur < creepCeiling && this.tickCount % 2 === 0) {
-        this.smoothPercent.set(Math.min(creepCeiling, cur + 0.35));
+        const step = Math.max(0.8, (backendPct - cur) * 0.28);
+        const next = Math.min(backendPct, cur + step);
+        if (next - cur >= 0.15 || next === backendPct) {
+          this.smoothPercent.set(next);
+        }
       }
-    }, 80);
+    }, 160);
   }
 
   ngOnDestroy(): void {
     if (this.tickTimer) {
       clearInterval(this.tickTimer);
     }
+    this.clearPlatformStageTimer();
+    this.platformAuthCleanup?.();
+    this.platformAuthCleanup = null;
     this.state.stopWatchers();
     this.destroyRenderers();
   }
@@ -1857,6 +2365,9 @@ export class TranslateOutputComponent implements OnInit, OnDestroy {
   selectPreview(task: TargetTranslationTask): void {
     this.state.selectedPreviewTaskId.set(task.taskId);
     this.state.highlightedSegmentId.set(null);
+    if (task.status === 'DONE' && (!task.previewPairs || task.previewPairs.length === 0)) {
+      this.state.loadTaskPreview(task.taskId);
+    }
   }
 
   resolvedOutputFileName(task: TargetTranslationTask): string {
@@ -1960,5 +2471,150 @@ export class TranslateOutputComponent implements OnInit, OnDestroy {
   cancelRename(): void {
     this.editingOutputName.set(false);
     this.renameError.set(null);
+  }
+
+  platformButtonLabel(plat: TranslatePlatformSpec): string {
+    const s = this.platformBtnState();
+    if (s === 'preparing') return 'Getting ready…';
+    if (s === 'uploading') return `Preparing in ${plat.targetName}…`;
+    if (s === 'ready_to_launch' || s === 'opening') return 'Ready to launch!';
+    if (s === 'opened') return 'Launched';
+    return plat.label;
+  }
+
+  openInCompatiblePlatform(plat: TranslatePlatformSpec): void {
+    if (!this.isPlatformConfigured() || this.isPlatformBusy()) return;
+    if (!hasValidPlatformConsent()) {
+      this.pendingPlatformConsent.set(plat);
+      return;
+    }
+    void this.executePlatformOpen(plat, false);
+  }
+
+  acceptPlatformConsent(): void {
+    const plat = this.pendingPlatformConsent();
+    savePlatformConsent();
+    this.pendingPlatformConsent.set(null);
+    if (plat) {
+      void this.executePlatformOpen(plat, false);
+    }
+  }
+
+  cancelPlatformConsent(): void {
+    this.pendingPlatformConsent.set(null);
+  }
+
+  private clearPlatformStageTimer(): void {
+    if (this.platformStageTimer) {
+      clearTimeout(this.platformStageTimer);
+      this.platformStageTimer = null;
+    }
+  }
+
+  private async executePlatformOpen(plat: TranslatePlatformSpec, isRetryAfterAuth: boolean): Promise<void> {
+    const task = this.primaryTask();
+    if (!task || task.status !== 'DONE') return;
+
+    this.clearPlatformStageTimer();
+    this.platformBtnState.set('preparing');
+    const blob = await this.resolveTaskBlob(task);
+    if (!blob) {
+      this.platformBtnState.set('failed');
+      this.state.errorMessage.set("We couldn't open this file on that service. You can still download it.");
+      return;
+    }
+
+    const fileName = this.resolvedOutputFileName(task);
+    this.platformStageTimer = setTimeout(() => {
+      if (this.platformBtnState() === 'preparing') {
+        this.platformBtnState.set('uploading');
+        this.platformStageTimer = setTimeout(() => {
+          if (this.platformBtnState() === 'uploading') {
+            this.platformBtnState.set('ready_to_launch');
+          }
+        }, 1000);
+      }
+    }, 350);
+
+    this.api.openInPlatformUpload(plat.provider, blob, fileName, plat.id, true).subscribe({
+      next: (body) => {
+        this.clearPlatformStageTimer();
+        if (body?.needsAuth && body.authUrl && !isRetryAfterAuth) {
+          this.platformBtnState.set('preparing');
+          this.launchPlatformOAuthPopup(plat.provider, body.authUrl, () => {
+            void this.executePlatformOpen(plat, true);
+          }, () => {
+            this.platformBtnState.set('failed');
+            this.state.errorMessage.set("We couldn't open this file on that service. You can still download it.");
+          });
+          return;
+        }
+        if (body?.url) {
+          this.platformBtnState.set('opening');
+          if (typeof window !== 'undefined') {
+            window.open(body.url, '_blank', 'noopener,noreferrer');
+          }
+          this.platformBtnState.set('opened');
+          this.platformStageTimer = setTimeout(() => {
+            if (this.platformBtnState() === 'opened') {
+              this.platformBtnState.set('idle');
+            }
+          }, 900);
+          return;
+        }
+        this.platformBtnState.set('failed');
+        this.state.errorMessage.set("We couldn't open this file on that service. You can still download it.");
+      },
+      error: () => {
+        this.clearPlatformStageTimer();
+        this.platformBtnState.set('failed');
+        this.state.errorMessage.set("We couldn't open this file on that service. You can still download it.");
+      },
+    });
+  }
+
+  private launchPlatformOAuthPopup(
+    provider: string,
+    authUrl: string,
+    onSuccess: () => void,
+    onFail: () => void
+  ): void {
+    if (typeof window === 'undefined') {
+      onFail();
+      return;
+    }
+    const popup = window.open(authUrl, 'acklet-platform-auth', 'width=540,height=680,noopener=no');
+    if (!popup) {
+      onFail();
+      return;
+    }
+    this.platformAuthCleanup?.();
+    let settled = false;
+    const cleanup = () => {
+      window.removeEventListener('message', onMsg);
+      clearInterval(pollClosed);
+      this.platformAuthCleanup = null;
+    };
+    const onMsg = (ev: MessageEvent) => {
+      if (ev.data?.type === 'acklet-platform-auth' && ev.data?.platform === provider) {
+        settled = true;
+        cleanup();
+        if (ev.data.ok) {
+          this.api.getPlatformStatus().subscribe({ next: (s) => this.platformStatus.set(s), error: () => {} });
+          onSuccess();
+        } else {
+          onFail();
+        }
+      }
+    };
+    const pollClosed = setInterval(() => {
+      if (popup.closed && !settled) {
+        settled = true;
+        cleanup();
+        onFail();
+      }
+    }, 500);
+    window.addEventListener('message', onMsg);
+    this.platformAuthCleanup = cleanup;
   }
 }

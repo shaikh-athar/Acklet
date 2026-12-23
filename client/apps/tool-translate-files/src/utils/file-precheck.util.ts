@@ -1,3 +1,5 @@
+import { logFilePerf } from './translate-perf-log.util';
+
 export const SUPPORTED_TRANSLATE_EXTENSIONS = [
   'pdf', 'docx', 'pptx', 'xlsx', 'md', 'markdown', 'txt', 'rtf', 'odt', 'html', 'htm', 'epub', 'srt', 'vtt', 'csv'
 ] as const;
@@ -5,7 +7,7 @@ export const SUPPORTED_TRANSLATE_EXTENSIONS = [
 export const DEFAULT_LIMITS = {
   maxFileSizeBytes: 26_214_400, // 25 MB
   maxFileCount: 10,
-  maxPages: 500,
+  maxPages: 50,
 };
 
 export interface FilePrecheckResult {
@@ -58,6 +60,7 @@ export function estimatePdfPageCountFromBytes(bytes: Uint8Array): number {
 }
 
 async function countPdfPagesAccurate(file: File): Promise<{ validHeader: boolean; pages: number }> {
+  const t0 = typeof performance !== 'undefined' ? performance.now() : Date.now();
   const fullBytes = new Uint8Array(await file.arrayBuffer());
   const header = new TextDecoder('ascii').decode(fullBytes.slice(0, 5));
   if (!header.startsWith('%PDF')) {
@@ -74,13 +77,27 @@ async function countPdfPagesAccurate(file: File): Promise<{ validHeader: boolean
       const numPages = doc.numPages;
       await loadingTask.destroy();
       if (numPages > 0) {
+        logFilePerf('PAGE_COUNT', 'END', {
+          fileExt: 'pdf',
+          durationMs: (typeof performance !== 'undefined' ? performance.now() : Date.now()) - t0,
+          pages: numPages,
+          sizeBytes: file.size,
+        });
         return { validHeader: true, pages: numPages };
       }
     } catch {
       // Fallback to byte-level object count below
     }
   }
-  return { validHeader: true, pages: estimatePdfPageCountFromBytes(fullBytes) };
+  const est = estimatePdfPageCountFromBytes(fullBytes);
+  logFilePerf('PAGE_COUNT', 'END', {
+    fileExt: 'pdf',
+    durationMs: (typeof performance !== 'undefined' ? performance.now() : Date.now()) - t0,
+    pages: est,
+    fallback: true,
+    sizeBytes: file.size,
+  });
+  return { validHeader: true, pages: est };
 }
 
 export async function precheckFileBeforeUpload(

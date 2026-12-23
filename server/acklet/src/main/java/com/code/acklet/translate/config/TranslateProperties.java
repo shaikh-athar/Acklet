@@ -27,7 +27,7 @@ public class TranslateProperties {
     private int maxFileCount = 10;
 
     /** Maximum page count per multi-page file (PDF/DOCX/PPTX/ODT/EPUB/XLSX). */
-    private int maxPages = 500;
+    private int maxPages = 50;
 
     /** Maximum extracted character count per job. */
     private int maxCharsPerJob = 10_000_000;
@@ -43,6 +43,9 @@ public class TranslateProperties {
 
     /** Retention window in minutes before uploaded and generated files are purged. */
     private int jobTtlMinutes = 30;
+
+    /** Persist job-state.json every N completed pages (plus stage changes and completion). */
+    private int statePersistEveryPages = 10;
 
     /** Cron expression for purging expired jobs. */
     private String cleanupCron = "0 */5 * * * *";
@@ -94,6 +97,15 @@ public class TranslateProperties {
         /** CPU batch size for translate_batch (16 optimal from CPU sweep). */
         private int batchSize = 16;
 
+        /** CTranslate2 beam size (configurable via NLLB_BEAM_SIZE; default tuned from benchmark). */
+        private int beamSize = 1;
+
+        /** Number of separate CTranslate2 model instances (1 + inter_threads=2 shares weights cleanly on 8 GB RAM). */
+        private int poolSize = 1;
+
+        /** Max decoding token multiplier relative to longest source sequence in batch. */
+        private double maxNewTokensMult = 2.0;
+
         /**
          * CC-BY-NC-4.0 license guard: when true, NLLB-200 is blocked unless licenseCleared=true.
          */
@@ -109,7 +121,10 @@ public class TranslateProperties {
         private String pythonExecutable = "";
 
         public int resolveThreads() {
-            return threads > 0 ? threads : Math.max(1, Runtime.getRuntime().availableProcessors());
+            if (threads > 0) return threads;
+            int cores = Runtime.getRuntime().availableProcessors();
+            // On 8-core M1 (4 P + 4 E cores), 6 threads measured fastest (13.27s vs 13.97s@4 & 16.90s@8) while leaving 2 cores free
+            return cores >= 8 ? Math.max(4, Math.min(6, cores - 2)) : Math.max(1, cores - 1);
         }
     }
 

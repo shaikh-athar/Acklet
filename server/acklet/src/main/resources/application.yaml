@@ -85,7 +85,7 @@ app:
     dev-fallback: false
     max-file-size-bytes: 26214400
     max-file-count: 10
-    max-pages: ${MAX_PDF_PAGES:500}
+    max-pages: ${MAX_PDF_PAGES:50}
     max-chars-per-job: ${MAX_CHARS_PER_JOB:10000000}
     max-concurrent-jobs: 4
     max-concurrent-target-languages: 8

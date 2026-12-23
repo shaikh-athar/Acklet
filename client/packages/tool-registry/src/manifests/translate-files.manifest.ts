@@ -12,7 +12,7 @@ export const TRANSLATE_FILES_MANIFEST: ToolRegistryItem = {
   categorySlug: 'converters',
   shortDescription: 'Translate PDF, DOCX, PPTX, Markdown, subtitles, and structured files with layout and glossary preservation.',
   about: 'Translate Files translates multi-format documents into multiple languages simultaneously while keeping layouts, tables, code blocks, timestamps, and locked glossary terms intact.\n\nIncludes per-segment language detection, RTL & Indic script PDF font embedding, automated QA mismatch checks, side-by-side preview, and automatic file purge after retention.',
-  description: 'Upload documents up to 25 MB (500 pages max), auto-detect source languages per segment, translate with whole-document context into 23 languages, inspect QA warnings side-by-side, and download files or a ZIP archive with automatic deletion.',
+  description: 'Upload documents up to 25 MB (50 pages max), auto-detect source languages per segment, translate with whole-document context into 23 languages, inspect QA warnings side-by-side, and download files or a ZIP archive with automatic deletion.',
   icon: 'globe',
   version: '1.0.0',
   status: 'live',
@@ -49,7 +49,7 @@ export const TRANSLATE_FILES_MANIFEST: ToolRegistryItem = {
   },
   facts: [
     { label: 'Formats', value: '12 Document Types' },
-    { label: 'Max File Size', value: '25 MB / 500 Pages' },
+    { label: 'Max File Size', value: '25 MB / 50 Pages' },
     { label: 'Auto-Delete', value: '30 Min TTL' },
     { label: 'Scripts', value: 'RTL & Indic Ready' },
   ],

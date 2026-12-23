@@ -9,12 +9,15 @@ text shape cleanly without relying on OS fallback AAT tables.
 from __future__ import annotations
 
 import os
+import time
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
 import uharfbuzz as hb
 from fontTools.ttLib import TTFont
+
+from perf_log import cpu_ms, log_file, rss_mb
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 BUNDLED_FONTS_DIR = REPO_ROOT / "server" / "acklet" / "src" / "main" / "resources" / "fonts"
@@ -152,6 +155,8 @@ def shape_text_run(
 
 def shape_batch(requests: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """Shape a batch of text requests in one IPC call."""
+    t0 = time.monotonic()
+    c0 = cpu_ms()
     results: list[dict[str, Any]] = []
     for item in requests:
         results.append(
@@ -163,4 +168,13 @@ def shape_batch(requests: list[dict[str, Any]]) -> list[dict[str, Any]]:
                 font_path=item.get("fontPath"),
             )
         )
+    log_file(
+        "HARFBUZZ_SHAPE",
+        "END",
+        file_ext="pdf",
+        durationMs=int((time.monotonic() - t0) * 1000),
+        cpuMs=cpu_ms() - c0,
+        rssMb=rss_mb(),
+        runs=len(results),
+    )
     return results

@@ -10,6 +10,7 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.time.Duration;
 import java.util.LinkedHashMap;
@@ -95,24 +96,7 @@ public class PlatformOpenController {
                     body.app(),
                     body.consentAccepted()
             );
-            Map<String, Object> payload = new LinkedHashMap<>();
-            payload.put("needsAuth", result.needsAuth());
-            if (result.authUrl() != null) {
-                payload.put("authUrl", result.authUrl());
-            }
-            if (result.url() != null) {
-                payload.put("url", result.url());
-            }
-            if (result.outputSha256() != null) {
-                payload.put("outputSha256", result.outputSha256());
-            }
-            if (result.fileName() != null) {
-                payload.put("fileName", result.fileName());
-            }
-            if (result.sizeBytes() > 0) {
-                payload.put("sizeBytes", result.sizeBytes());
-            }
-            return ResponseEntity.ok(payload);
+            return ResponseEntity.ok(toOpenPayload(result));
         } catch (PlatformOpenService.PlatformOpenException e) {
             return ResponseEntity.status(HttpStatus.BAD_GATEWAY)
                     .body(Map.of("message", e.getMessage()));
@@ -120,6 +104,59 @@ public class PlatformOpenController {
             return ResponseEntity.status(HttpStatus.BAD_GATEWAY)
                     .body(Map.of("message", PlatformOpenService.FAILURE_MESSAGE));
         }
+    }
+
+    @PostMapping(value = "/{platform}/open-upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<Map<String, Object>> openUploadedFile(
+            @PathVariable("platform") String platform,
+            @RequestPart("file") MultipartFile file,
+            @RequestParam("app") String app,
+            @RequestParam(value = "fileName", required = false) String fileName,
+            @RequestParam(value = "consentAccepted", defaultValue = "false") boolean consentAccepted,
+            HttpServletRequest request,
+            HttpServletResponse response) {
+        String sessionId = getOrCreateSessionId(request, response);
+        try {
+            String effectiveName = (fileName != null && !fileName.isBlank()) ? fileName : file.getOriginalFilename();
+            byte[] bytes = file != null ? file.getBytes() : new byte[0];
+            PlatformOpenService.OpenResult result = platformOpenService.openUploadedBytes(
+                    platform,
+                    sessionId,
+                    app,
+                    effectiveName,
+                    null,
+                    bytes,
+                    consentAccepted
+            );
+            return ResponseEntity.ok(toOpenPayload(result));
+        } catch (PlatformOpenService.PlatformOpenException e) {
+            return ResponseEntity.status(HttpStatus.BAD_GATEWAY)
+                    .body(Map.of("message", e.getMessage()));
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.BAD_GATEWAY)
+                    .body(Map.of("message", PlatformOpenService.FAILURE_MESSAGE));
+        }
+    }
+
+    private Map<String, Object> toOpenPayload(PlatformOpenService.OpenResult result) {
+        Map<String, Object> payload = new LinkedHashMap<>();
+        payload.put("needsAuth", result.needsAuth());
+        if (result.authUrl() != null) {
+            payload.put("authUrl", result.authUrl());
+        }
+        if (result.url() != null) {
+            payload.put("url", result.url());
+        }
+        if (result.outputSha256() != null) {
+            payload.put("outputSha256", result.outputSha256());
+        }
+        if (result.fileName() != null) {
+            payload.put("fileName", result.fileName());
+        }
+        if (result.sizeBytes() > 0) {
+            payload.put("sizeBytes", result.sizeBytes());
+        }
+        return payload;
     }
 
     private String getOrCreateSessionId(HttpServletRequest request, HttpServletResponse response) {

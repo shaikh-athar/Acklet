@@ -187,6 +187,34 @@ def validate_block(text: str, declared_script: Optional[str] = None, font_has_un
         "CONSECUTIVE_VIRAMA",
         "ISOLATED_THAI_COMBINING_MARK",
     }
+    # If an otherwise clean page/block (>= 80% valid letters in a known non-Latin script, zero CID/FFFD/PUA/missing-cmap)
+    # only has 1-2 stray control chars or a single stray Latin-extended glyph, keep it as usable with a soft warning
+    # instead of discarding the entire page.
+    severe_codes = {"UNMAPPED_CID_GLYPHS", "REPLACEMENT_CHAR_U_FFFD", "PRIVATE_USE_AREA_GLYPHS", "MISSING_UNICODE_CMAP"}
+    has_severe = any(issue.split("(")[0] in severe_codes for issue in issues)
+    soft_only_stray = (
+        not has_severe
+        and script in SCRIPT_RANGES
+        and ctrl_count <= 2
+        and len(RE_LATIN_EXT_IN_NON_LATIN.findall(nfc)) <= 1
+        and all(
+            issue.split("(")[0] in {"NOT_NFC_NORMALIZED", "CONTROL_CHAR_CORRUPTION", "CORRUPTED_LATIN_EXTENDED_MOJIBAKE"}
+            for issue in issues
+        )
+    )
+    if soft_only_stray:
+        rng = SCRIPT_RANGES[script]
+        alpha_chars = [c for c in nfc if c.isalpha()]
+        in_script = sum(1 for c in alpha_chars if rng[0] <= ord(c) <= rng[1])
+        if len(alpha_chars) >= 20 and (in_script / len(alpha_chars)) >= 0.85:
+            return BlockValidationResult(
+                valid=True,
+                confidence=max(0.75, confidence),
+                script=script,
+                issues=issues,
+                needs_ocr=False,
+            )
+
     valid = not any(issue.split("(")[0] in hard_fail_codes for issue in issues)
     needs_ocr = not valid or confidence < 0.72
 

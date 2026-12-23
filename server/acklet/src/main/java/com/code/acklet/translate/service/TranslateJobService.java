@@ -11,6 +11,7 @@ import com.code.acklet.translate.model.SupportedLanguages;
 import com.code.acklet.translate.model.TranslateFormat;
 import com.code.acklet.translate.model.TranslateModels.*;
 import com.code.acklet.translate.model.TranslateTone;
+import com.code.acklet.translate.util.TranslatePerfLogger;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.databind.json.JsonMapper;
@@ -55,7 +56,6 @@ public class TranslateJobService {
     private static final int MAX_PREVIEW_PAIRS = 2500;
     private static final int DETECT_SAMPLE_MAX_PAGES = 20;
     private static final int PIPELINE_CHUNK_PAGES = 16;
-    private static final int ETA_WINDOW_PAGES = 12;
     private static final ObjectMapper STATE_MAPPER = JsonMapper.builder()
             .addModule(new JavaTimeModule())
             .disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS)
@@ -71,6 +71,13 @@ public class TranslateJobService {
 
     @org.springframework.beans.factory.annotation.Autowired(required = false)
     private ModeBStructuralVerifier modeBStructuralVerifier;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private DocumentGlossaryBuilder documentGlossaryBuilder;
+
+    private DocumentGlossaryBuilder glossaryBuilder() {
+        return documentGlossaryBuilder != null ? documentGlossaryBuilder : new DocumentGlossaryBuilder();
+    }
 
     private final Map<String, TranslationJob> activeJobs = new ConcurrentHashMap<>();
     private final Map<String, DetectResult> detectResultCache = new ConcurrentHashMap<>();
@@ -348,13 +355,10 @@ public class TranslateJobService {
                 mf.transferTo(sourcePath);
 
                 int fastPages = 1;
+                List<PageLayoutHint> pageHints = List.of();
                 if (format == TranslateFormat.PDF) {
-                    fastPages = countPdfPagesFast(sourcePath);
-                    if (fastPages > properties.getMaxPages()) {
-                        throw new InvalidFileException(String.format(
-                                "This PDF has %d pages. The maximum is %d pages.",
-                                fastPages, properties.getMaxPages()));
-                    }
+                    pageHints = scanPdfPageLayoutHints(sourcePath, properties.getMaxPages());
+                    fastPages = Math.max(1, pageHints.size());
                 }
                 totalPagesAcrossJob += fastPages;
 
@@ -397,6 +401,7 @@ public class TranslateJobService {
                         .fileSizeBytes(mf.getSize())
                         .pageCount(fastPages)
                         .detectedSourceLanguage(initialSrc)
+                        .pageLayoutHints(pageHints)
                         .targets(targetTasks)
                         .sourcePath(sourcePath)
                         .build());
@@ -443,6 +448,9 @@ public class TranslateJobService {
         persistJobState(job);
         log.info("Queued async translation jobId={} files={} targets={} pages={}",
                 jobId, fileItems.size(), targets.size(), totalPagesAcrossJob);
+        TranslatePerfLogger.file("UPLOAD", "END", outputMode, jobId, null,
+                fileItems.get(0).getFormat(), "-",
+                "durationMs", stageMs.get("UPLOAD"), "pages", totalPagesAcrossJob, "files", fileItems.size());
 
         taskExecutor.submit(() -> prepareAndRunJobAsync(job));
         return job;
@@ -491,6 +499,10 @@ public class TranslateJobService {
                 synchronized (job) {
                     job.getStageElapsedMs().put(extracted.isOcrUsed() ? "OCR" : "QUALITY_GATE", extractMs);
                 }
+                TranslatePerfLogger.file(extracted.isOcrUsed() ? "OCR" : "EXTRACTION", "END",
+                        job.getOutputMode(), job.getJobId(), null, item.getFormat(), "-",
+                        "durationMs", extractMs, "pages", extracted.getPageCount(),
+                        "segments", extracted.getSegments().size(), "ocrUsed", extracted.isOcrUsed());
 
                 if (extracted.getPageCount() > properties.getMaxPages()) {
                     throw new InvalidFileException(format == TranslateFormat.PDF
@@ -525,6 +537,11 @@ public class TranslateJobService {
                         extracted.getSegments(), properties.getDefaultAccuracyThreshold());
                 detectionService.analyzeSegments(extracted.getSegments());
                 recordStageDuration(job, "DETECTION", detStart);
+                TranslatePerfLogger.text("DETECTION", "END", job.getOutputMode(), job.getJobId(), null,
+                        item.getFormat(), detection.primaryLanguage() + "->-",
+                        "durationMs", System.currentTimeMillis() - detStart,
+                        "confidence", Math.round(detection.confidence() * 1000.0) / 1000.0,
+                        "mixed", detection.mixedLanguageDocument());
 
                 String effectiveSource = (safeOptions.getSourceLanguage() != null
                         && !safeOptions.getSourceLanguage().isBlank()
@@ -601,70 +618,127 @@ public class TranslateJobService {
         pipelinedFileChunks.put(item.getFileId(), futures);
         pipelinedMergedDocs.put(item.getFileId(), mergedFuture);
 
-        List<ExtractedDocument> completedChunks = new ArrayList<>(ranges.size());
+        List<ExtractedDocument> completedChunks = new ArrayList<>(Collections.nCopies(ranges.size(), null));
         try {
             boolean dispatchedConsumers = false;
-            for (int c = 0; c < ranges.size(); c++) {
-                if (Thread.currentThread().isInterrupted()) {
-                    throw new InterruptedException("Extraction cancelled");
-                }
-                int[] r = ranges.get(c);
-                long chunkStart = System.currentTimeMillis();
-                ExtractedDocument chunkDoc = pdfHandler.extractPageRange(item.getSourcePath(), safeOptions, r[0], r[1]);
-                long chunkMs = Math.max(1L, System.currentTimeMillis() - chunkStart);
-                completedChunks.add(chunkDoc);
+            // Extract chunk 0 first to detect language once and begin translation immediately
+            long c0Start = System.currentTimeMillis();
+            ExtractedDocument firstChunk = pdfHandler.extractPageRange(item.getSourcePath(), safeOptions, ranges.get(0)[0], ranges.get(0)[1]);
+            long c0Ms = Math.max(1L, System.currentTimeMillis() - c0Start);
+            completedChunks.set(0, firstChunk);
 
+            synchronized (job) {
+                job.getStageElapsedMs().merge(firstChunk.isOcrUsed() ? "OCR" : "QUALITY_GATE", c0Ms, Long::sum);
+                job.setPagesExtracted(ranges.get(0)[1]);
+                job.setTotalPages(Math.max(job.getTotalPages(), totalPages));
+            }
+
+            // Cache detection once per file (never re-run detection inside extraction chunks)
+            long detStart = System.currentTimeMillis();
+            var detection = detectionService.analyzeSampleSegments(
+                    firstChunk.getSegments(), properties.getDefaultAccuracyThreshold());
+            recordStageDuration(job, "DETECTION", detStart);
+
+            String effectiveSource = (safeOptions.getSourceLanguage() != null
+                    && !safeOptions.getSourceLanguage().isBlank()
+                    && !"auto".equalsIgnoreCase(safeOptions.getSourceLanguage()))
+                    ? safeOptions.getSourceLanguage().toLowerCase(Locale.ROOT)
+                    : detection.primaryLanguage();
+
+            // Propagate resolved source language into chunk options so Python skips detect_pdf_fast inside extraction
+            TranslateOptions chunkOpts = copyOptionsWithSource(safeOptions, effectiveSource);
+
+            synchronized (job) {
+                item.setDetectedSourceLanguage(effectiveSource);
+                item.setDetectionConfidence(detection.confidence());
+                item.setMixedLanguage(detection.mixedLanguageDocument());
+                item.setHasScannedPages(firstChunk.isHasScannedPages());
+                item.setUnreliableBlockCount(firstChunk.getUnreliableBlockCount());
+                for (TargetTranslationTask task : item.getTargets()) {
+                    task.setTotalPages(totalPages);
+                }
+                job.setCurrentStage("TRANSLATION");
+                job.setCurrentPage(1);
+                job.setStageMessage(String.format("Reading page %d of %d...", ranges.get(0)[1], totalPages));
+                job.setProgress(computeUnitProgressPercent(job));
+                job.setVersion(job.getVersion() + 1);
+            }
+            futures.get(0).complete(firstChunk);
+            persistJobState(job);
+            emitSse(job);
+            dispatchPendingTasks(job);
+            dispatchedConsumers = true;
+
+            // Pipeline remaining chunks in a single full remaining-range call when large, avoiding repeated per-16p HTTP overhead
+            int lastPersistedExtPage = ranges.get(0)[1];
+            int nextGlobalSegIdx = firstChunk.getSegments() != null ? firstChunk.getSegments().size() : 0;
+            if (ranges.size() > 1) {
+                int remStart = ranges.get(1)[0];
+                int remEnd = totalPages;
+                long remT0 = System.currentTimeMillis();
+                ExtractedDocument remDoc = pdfHandler.extractPageRange(item.getSourcePath(), chunkOpts, remStart, remEnd);
+                long remMs = Math.max(1L, System.currentTimeMillis() - remT0);
+                // CRITICAL: Renumber remDoc segment IDs globally (continuing from firstChunk.size()) so
+                // remDoc's "seg-0..seg-N" NEVER overwrite firstChunk's "seg-0..seg-M" in SSE, previewPairs, or Mode B rebuild!
+                renumberExtractedSegments(remDoc.getSegments(), nextGlobalSegIdx);
+                Map<Integer, List<SegmentUnit>> segsByPage = new HashMap<>();
+                for (SegmentUnit s : remDoc.getSegments()) {
+                    segsByPage.computeIfAbsent(Math.max(1, s.getPageNumber()), k -> new ArrayList<>()).add(s);
+                }
+                Map<Integer, List<PageResultSummary>> prByPage = new HashMap<>();
+                if (remDoc.getPageResults() != null) {
+                    for (PageResultSummary pr : remDoc.getPageResults()) {
+                        prByPage.computeIfAbsent(pr.getPageNumber(), k -> new ArrayList<>()).add(pr);
+                    }
+                }
                 synchronized (job) {
-                    job.getStageElapsedMs().merge(chunkDoc.isOcrUsed() ? "OCR" : "QUALITY_GATE", chunkMs, Long::sum);
-                    job.setPagesExtracted(r[1]);
-                    job.setTotalPages(Math.max(job.getTotalPages(), totalPages));
+                    job.getStageElapsedMs().merge(remDoc.isOcrUsed() ? "OCR" : "QUALITY_GATE", remMs, Long::sum);
+                    if (remDoc.isHasScannedPages()) item.setHasScannedPages(true);
+                    item.setUnreliableBlockCount(item.getUnreliableBlockCount() + remDoc.getUnreliableBlockCount());
                 }
-
-                if (c == 0) {
-                    long detStart = System.currentTimeMillis();
-                    var detection = detectionService.analyzeSampleSegments(
-                            chunkDoc.getSegments(), properties.getDefaultAccuracyThreshold());
-                    detectionService.analyzeSegments(chunkDoc.getSegments());
-                    recordStageDuration(job, "DETECTION", detStart);
-
-                    String effectiveSource = (safeOptions.getSourceLanguage() != null
-                            && !safeOptions.getSourceLanguage().isBlank()
-                            && !"auto".equalsIgnoreCase(safeOptions.getSourceLanguage()))
-                            ? safeOptions.getSourceLanguage().toLowerCase(Locale.ROOT)
-                            : detection.primaryLanguage();
-
-                    synchronized (job) {
-                        item.setDetectedSourceLanguage(effectiveSource);
-                        item.setDetectionConfidence(detection.confidence());
-                        item.setMixedLanguage(detection.mixedLanguageDocument());
-                        item.setHasScannedPages(chunkDoc.isHasScannedPages());
-                        item.setUnreliableBlockCount(chunkDoc.getUnreliableBlockCount());
-                        for (TargetTranslationTask task : item.getTargets()) {
-                            task.setTotalPages(totalPages);
+                for (int c = 1; c < ranges.size(); c++) {
+                    int[] r = ranges.get(c);
+                    List<SegmentUnit> cSegs = new ArrayList<>();
+                    List<PageResultSummary> cPr = new ArrayList<>();
+                    Map<Integer, List<List<Double>>> cImg = new LinkedHashMap<>();
+                    int cChars = 0;
+                    for (int p = r[0]; p <= r[1]; p++) {
+                        List<SegmentUnit> ps = segsByPage.getOrDefault(p, List.of());
+                        cSegs.addAll(ps);
+                        for (SegmentUnit su : ps) cChars += (su.getText() == null ? 0 : su.getText().length());
+                        cPr.addAll(prByPage.getOrDefault(p, List.of()));
+                        if (remDoc.getPageImageBoxes() != null && remDoc.getPageImageBoxes().containsKey(p)) {
+                            cImg.put(p, remDoc.getPageImageBoxes().get(p));
                         }
-                        job.setCurrentStage("TRANSLATION");
-                        job.setCurrentPage(1);
-                        job.setStageMessage(String.format("Reading page %d of %d...", r[1], totalPages));
+                    }
+                    ExtractedDocument sliceDoc = ExtractedDocument.builder()
+                            .format(TranslateFormat.PDF)
+                            .pageCount(totalPages)
+                            .charCount(cChars)
+                            .segmentCount(cSegs.size())
+                            .imageCount(c == 1 ? remDoc.getImageCount() : 0)
+                            .hasScannedPages(c == 1 && remDoc.isHasScannedPages())
+                            .ocrUsed(c == 1 && remDoc.isOcrUsed())
+                            .minOcrConfidence(remDoc.getMinOcrConfidence())
+                            .unreliableBlockCount(c == 1 ? remDoc.getUnreliableBlockCount() : 0)
+                            .pageImageBoxes(cImg)
+                            .vectorDiagramWarnings(c == 1 ? remDoc.getVectorDiagramWarnings() : List.of())
+                            .failedPages(c == 1 ? remDoc.getFailedPages() : List.of())
+                            .pageResults(cPr)
+                            .fontMappingSummary(c == 1 ? remDoc.getFontMappingSummary() : Map.of())
+                            .segments(cSegs)
+                            .build();
+                    completedChunks.set(c, sliceDoc);
+                    futures.get(c).complete(sliceDoc);
+                    synchronized (job) {
+                        job.setPagesExtracted(r[1]);
                         job.setProgress(computeUnitProgressPercent(job));
                         job.setVersion(job.getVersion() + 1);
                     }
-                    futures.get(0).complete(chunkDoc);
-                    persistJobState(job);
-                    emitSse(job);
-                    // Start translating chunk 0 immediately while chunks 1..K continue extracting
-                    dispatchPendingTasks(job);
-                    dispatchedConsumers = true;
-                } else {
-                    futures.get(c).complete(chunkDoc);
-                    synchronized (job) {
-                        if (chunkDoc.isHasScannedPages()) {
-                            item.setHasScannedPages(true);
-                        }
-                        item.setUnreliableBlockCount(item.getUnreliableBlockCount() + chunkDoc.getUnreliableBlockCount());
-                        job.setProgress(computeUnitProgressPercent(job));
-                        job.setVersion(job.getVersion() + 1);
+                    if (r[1] - lastPersistedExtPage >= Math.max(10, properties.getStatePersistEveryPages()) || c == ranges.size() - 1) {
+                        lastPersistedExtPage = r[1];
+                        persistJobState(job);
                     }
-                    persistJobState(job);
                     emitSse(job);
                 }
             }
@@ -720,6 +794,8 @@ public class TranslateJobService {
         double minOcrConf = 1.0;
         int unreliable = 0;
 
+        int globalIdx = 0;
+        Set<String> seenIds = new HashSet<>();
         for (ExtractedDocument chunk : chunks) {
             if (chunk == null) continue;
             totalChars += chunk.getCharCount();
@@ -747,9 +823,21 @@ public class TranslateJobService {
                 }
             }
             if (chunk.getSegments() != null) {
+                boolean hasCollision = false;
+                for (SegmentUnit s : chunk.getSegments()) {
+                    if (s.getId() == null || seenIds.contains(s.getId())) {
+                        hasCollision = true;
+                        break;
+                    }
+                }
+                if (hasCollision) {
+                    renumberExtractedSegments(chunk.getSegments(), globalIdx);
+                }
                 for (SegmentUnit s : chunk.getSegments()) {
                     s.setIndex(allSegs.size());
+                    seenIds.add(s.getId());
                     allSegs.add(s);
+                    globalIdx++;
                 }
             }
         }
@@ -890,11 +978,12 @@ public class TranslateJobService {
         }
         try {
             boolean settled = isJobSettled(job);
+            TranslationJob snapshot = toProgressSnapshot(job, !settled);
             if (lastSeenVer == null || job.getVersion() > lastSeenVer || settled) {
                 emitter.send(SseEmitter.event()
                         .id(String.valueOf(job.getVersion()))
                         .name("job")
-                        .data(job));
+                        .data(snapshot));
             }
             if (settled) {
                 emitter.complete();
@@ -903,6 +992,34 @@ public class TranslateJobService {
             removeEmitter(jobId, emitter);
         }
         return emitter;
+    }
+
+    public TranslationJob getJobView(String jobId) {
+        TranslationJob job = getJob(jobId);
+        return isJobSettled(job) ? job : toProgressSnapshot(job, true);
+    }
+
+    public Map<String, Object> getTaskPreview(String jobId, String fileId, String taskId, int offset, int limit) {
+        TranslationJob job = getJob(jobId);
+        FileTranslationItem file = job.getFiles().stream()
+                .filter(f -> f.getFileId().equals(fileId))
+                .findFirst()
+                .orElseThrow(() -> new JobNotFoundException("File item not found."));
+        TargetTranslationTask task = file.getTargets().stream()
+                .filter(t -> t.getTaskId().equals(taskId))
+                .findFirst()
+                .orElseThrow(() -> new JobNotFoundException("Translation target not found."));
+        List<PreviewPair> all = task.getPreviewPairs() != null ? task.getPreviewPairs() : List.of();
+        int safeOffset = Math.max(0, Math.min(all.size(), offset));
+        int safeLimit = Math.max(1, Math.min(MAX_PREVIEW_PAIRS, limit));
+        int end = Math.min(all.size(), safeOffset + safeLimit);
+        List<PreviewPair> slice = new ArrayList<>(all.subList(safeOffset, end));
+        Map<String, Object> payload = new LinkedHashMap<>();
+        payload.put("pairs", slice);
+        payload.put("total", all.size());
+        payload.put("offset", safeOffset);
+        payload.put("limit", safeLimit);
+        return payload;
     }
 
     public record DownloadPayload(Resource resource, String fileName, String contentType, String sha256) {}
@@ -1047,11 +1164,13 @@ public class TranslateJobService {
             boolean pipelined = chunkFutures != null && !chunkFutures.isEmpty();
             int totalPages = Math.max(1, item.getPageCount() > 0 ? item.getPageCount()
                     : (item.getExtracted() != null ? item.getExtracted().getPageCount() : 1));
+            // Cross-page HTTP batching: send up to 64 segments per call so Python length-sorts & dedups efficiently
+            // while still running CTranslate2 in optimal micro-batches of NLLB_BATCH_SIZE (16).
             int maxSegsPerBatch = "nllb_ct2".equals(translationEngine.getActiveProviderName())
-                    ? Math.max(16, properties.getNllb().getBatchSize())
+                    ? Math.max(48, properties.getNllb().getBatchSize() * 4)
                     : BATCH_MAX_SEGMENTS;
             int maxCharsPerBatch = "nllb_ct2".equals(translationEngine.getActiveProviderName())
-                    ? 24_000
+                    ? 48_000
                     : BATCH_MAX_CHARS;
 
             TranslateOptions opts = job.getOptions();
@@ -1064,14 +1183,24 @@ public class TranslateJobService {
             List<SegmentUnit> allSegments = new ArrayList<>();
             List<String> allTranslated = new ArrayList<>();
             List<PreviewPair> rollingPreviews = new ArrayList<>();
+            Map<Integer, List<PreviewPair>> pairsByPage = new LinkedHashMap<>();
             Map<String, String> rollingEntities = new LinkedHashMap<>();
-            Deque<long[]> recentPageWindow = new ArrayDeque<>();
             long jobCreatedMs = job.getCreatedAt() != null ? job.getCreatedAt().toEpochMilli() : System.currentTimeMillis();
             long translationStageStart = System.currentTimeMillis();
             AtomicInteger totalSegsSoFar = new AtomicInteger(0);
             AtomicInteger translatedSegsSoFar = new AtomicInteger(0);
             AtomicInteger completedBatches = new AtomicInteger(0);
+            int lastEmittedCompletedPage = 0;
+            int persistEveryPages = Math.max(1, Math.min(5, properties.getStatePersistEveryPages()));
+            int lastPersistedPage = 0;
             String docContext = null;
+            Map<String, String> jobGlossary = new LinkedHashMap<>();
+            if (opts.getGlossary() != null) {
+                jobGlossary.putAll(opts.getGlossary());
+            }
+            Set<Integer> pagesSentToTranslation = new TreeSet<>();
+            Set<Integer> pagesTranslatedSet = new TreeSet<>();
+            int autoFallbackBlocks = 0;
 
             int numChunks = pipelined ? chunkFutures.size() : 1;
             for (int c = 0; c < numChunks; c++) {
@@ -1088,21 +1217,26 @@ public class TranslateJobService {
                 if (docContext == null) {
                     docContext = translationEngine.buildDocumentContext(chunkDoc.getSegments(), sourceLang, targetLang, tone);
                 }
+                // STEP 4: Build/update consistent per-job glossary (proper names, honorifics, ISBNs)
+                Map<String, String> chunkGlossary = glossaryBuilder().buildJobGlossary(
+                        chunkDoc.getSegments(), sourceLang, targetLang, opts.getGlossary()
+                );
+                chunkGlossary.forEach(jobGlossary::putIfAbsent);
+                if (opts.getGlossary() != null) {
+                    jobGlossary.putAll(opts.getGlossary());
+                }
 
                 List<SegmentUnit> chunkSegs = chunkDoc.getSegments();
                 List<String> chunkOut = new ArrayList<>(Collections.nCopies(chunkSegs.size(), ""));
                 List<SegmentUnit> translatable = new ArrayList<>();
                 List<Integer> translatableIndices = new ArrayList<>();
+                // STEP 1 & STEP 2: Never skip or drop any extracted block — user risk prompt removed.
                 for (int idx = 0; idx < chunkSegs.size(); idx++) {
                     SegmentUnit seg = chunkSegs.get(idx);
-                    if (!seg.isValidationPassed() && !opts.isAcceptRiskyBlocks()) {
-                        seg.setBlocked(true);
-                        chunkOut.set(idx, seg.getText() == null ? "" : seg.getText());
-                    } else {
-                        seg.setBlocked(false);
-                        translatable.add(seg);
-                        translatableIndices.add(idx);
-                    }
+                    seg.setBlocked(false);
+                    translatable.add(seg);
+                    translatableIndices.add(idx);
+                    pagesSentToTranslation.add(Math.max(1, seg.getPageNumber()));
                 }
                 totalSegsSoFar.addAndGet(chunkSegs.size());
 
@@ -1127,13 +1261,39 @@ public class TranslateJobService {
                     }
 
                     List<String> batchOut = translationEngine.translateBatch(
-                            batch, docContext, rollingEntities, sourceLang, targetLang, tone, opts.getGlossary()
+                            batch, docContext, rollingEntities, sourceLang, targetLang, tone, jobGlossary
                     );
+                    TranslatePerfLogger.text("TRANSLATION_BATCH", "END", job.getOutputMode(), job.getJobId(),
+                            task.getTaskId(), item.getFormat(), sourceLang + "->" + targetLang,
+                            "segments", batch.size(), "chars", batchChars,
+                            "pagesDone", Math.min(totalPages, maxBatchPage(batch)), "totalPages", totalPages);
                     int maxBatchPage = 0;
                     for (int b = 0; b < batchIndices.size(); b++) {
+                        SegmentUnit srcSeg = batch.get(b);
                         String outTxt = b < batchOut.size() ? batchOut.get(b) : "";
+                        // STEP 2 automatic 3-stage fallback for invalid-flagged or empty/untranslated segments
+                        boolean needsFallback = !srcSeg.isValidationPassed()
+                                || isUntranslatedWhenScriptDiffers(srcSeg.getText(), outTxt, sourceLang, targetLang);
+                        if (needsFallback && !sourceLang.equalsIgnoreCase(targetLang)) {
+                            String recovered = runAutomaticFallbackTranslation(
+                                    srcSeg, outTxt, docContext, rollingEntities, sourceLang, targetLang, tone, jobGlossary
+                            );
+                            if (recovered != null && !recovered.isBlank()) {
+                                outTxt = recovered;
+                            }
+                            if (srcSeg.getValidationIssues() == null) {
+                                srcSeg.setValidationIssues(new ArrayList<>());
+                            }
+                            if (!srcSeg.getValidationIssues().contains("AUTO_FALLBACK_USED")) {
+                                srcSeg.getValidationIssues().add("AUTO_FALLBACK_USED");
+                            }
+                            autoFallbackBlocks++;
+                        }
+                        outTxt = glossaryBuilder().enforceGlossaryConsistency(srcSeg.getText(), outTxt, jobGlossary);
                         chunkOut.set(batchIndices.get(b), outTxt);
-                        maxBatchPage = Math.max(maxBatchPage, batch.get(b).getPageNumber());
+                        int pNum = Math.max(1, srcSeg.getPageNumber());
+                        maxBatchPage = Math.max(maxBatchPage, pNum);
+                        pagesTranslatedSet.add(pNum);
                     }
                     int trNow = translatedSegsSoFar.addAndGet(batch.size());
                     int batchesNow = completedBatches.incrementAndGet();
@@ -1142,28 +1302,81 @@ public class TranslateJobService {
                             : Math.min(totalPages, Math.max(1, (int) Math.round((trNow * (double) totalPages) / Math.max(1, totalSegsSoFar.get()))));
 
                     long nowMs = System.currentTimeMillis();
-                    recordPageFinishAndEstimate(job, task, compPages, totalPages, nowMs, jobCreatedMs, recentPageWindow);
+                    recordFirstPageLatency(job, task, compPages, nowMs, jobCreatedMs);
 
-                    // Persist partial previews incrementally so refresh keeps progress
+                    // Group newly translated segments by page so SSE events carry only newly completed pages
+                    Map<Integer, List<PreviewPair>> batchPairsByPage = new LinkedHashMap<>();
                     for (int b = 0; b < batchIndices.size() && rollingPreviews.size() < MAX_PREVIEW_PAIRS; b++) {
                         SegmentUnit srcSeg = batch.get(b);
                         String tgtTxt = chunkOut.get(batchIndices.get(b));
-                        rollingPreviews.add(buildSinglePreviewPair(srcSeg, tgtTxt, task.isRtl(), 1.0, false));
+                        PreviewPair pair = buildSinglePreviewPair(srcSeg, tgtTxt, task.isRtl(), 1.0, false);
+                        rollingPreviews.add(pair);
+                        int pNum = Math.max(1, srcSeg.getPageNumber());
+                        pairsByPage.computeIfAbsent(pNum, k -> new ArrayList<>()).add(pair);
+                        batchPairsByPage.computeIfAbsent(pNum, k -> new ArrayList<>()).add(pair);
+                    }
+
+                    // STEP 6: Emit completed pages strictly in ascending contiguous order (hold page 4 until page 3 is ready)
+                    int maxEligiblePage = (i >= translatable.size() && c == numChunks - 1)
+                            ? totalPages
+                            : Math.max(0, maxBatchPage - 1);
+                    List<Integer> newlyReadyPages = new ArrayList<>();
+                    while (lastEmittedCompletedPage < maxEligiblePage) {
+                        int candidate = lastEmittedCompletedPage + 1;
+                        if (pairsByPage.containsKey(candidate)) {
+                            newlyReadyPages.add(candidate);
+                            lastEmittedCompletedPage = candidate;
+                        } else if (!pagesSentToTranslation.contains(candidate) && candidate < maxBatchPage) {
+                            // Image-only / blank page with zero extracted blocks advances cleanly
+                            lastEmittedCompletedPage = candidate;
+                        } else {
+                            break;
+                        }
                     }
 
                     int estBatches = Math.max(batchesNow, (int) Math.ceil(totalSegsSoFar.get() / (double) maxSegsPerBatch));
                     int unitPct;
-                    synchronized (job) {
-                        job.setCurrentStage("TRANSLATION");
-                        job.setCurrentPage(compPages);
-                        job.setPagesTranslated(Math.max(job.getPagesTranslated(), compPages));
-                        job.setTotalPages(Math.max(job.getTotalPages(), totalPages));
-                        job.setStageMessage(String.format("Translating page %d of %d...", Math.max(1, compPages), totalPages));
-                        task.setPreviewPairs(new ArrayList<>(rollingPreviews));
-                        unitPct = computeUnitProgressPercent(job);
+                    boolean shouldPersist = !newlyReadyPages.isEmpty()
+                            || (compPages - lastPersistedPage) >= persistEveryPages
+                            || compPages >= totalPages;
+
+                    if (newlyReadyPages.isEmpty()) {
+                        synchronized (job) {
+                            job.setCurrentStage("TRANSLATION");
+                            job.setCurrentPage(compPages);
+                            job.setPagesTranslated(Math.max(job.getPagesTranslated(), lastEmittedCompletedPage));
+                            job.setTotalPages(Math.max(job.getTotalPages(), totalPages));
+                            task.setTotalSegments(Math.max(task.getTotalSegments(), totalSegsSoFar.get()));
+                            job.setStageMessage(String.format("Translating page %d of %d…", Math.max(1, compPages), totalPages));
+                            task.setPreviewPairs(new ArrayList<>(rollingPreviews));
+                            unitPct = computeUnitProgressPercent(job);
+                        }
+                        updateTaskProgress(job, task, unitPct, trNow, lastEmittedCompletedPage, batchesNow, estBatches);
+                    } else {
+                        for (int readyPg : newlyReadyPages) {
+                            List<PreviewPair> readyPairs = new ArrayList<>(pairsByPage.getOrDefault(readyPg, List.of()));
+                            synchronized (job) {
+                                job.setCurrentStage("TRANSLATION");
+                                job.setCurrentPage(readyPg);
+                                job.setPagesTranslated(Math.max(job.getPagesTranslated(), readyPg));
+                                job.setTotalPages(Math.max(job.getTotalPages(), totalPages));
+                                task.setTotalSegments(Math.max(task.getTotalSegments(), totalSegsSoFar.get()));
+                                job.setStageMessage(String.format("Translating page %d of %d…", readyPg, totalPages));
+                                task.setPreviewPairs(new ArrayList<>(rollingPreviews));
+                                task.setLastCompletedPageNumber(readyPg);
+                                task.setLastCompletedPagePairs(readyPairs);
+                                unitPct = computeUnitProgressPercent(job);
+                            }
+                            updateTaskProgress(job, task, unitPct, trNow, readyPg, batchesNow, estBatches);
+                            synchronized (job) {
+                                task.setLastCompletedPagePairs(List.of());
+                            }
+                        }
                     }
-                    updateTaskProgress(job, task, unitPct, trNow, compPages, batchesNow, estBatches);
-                    persistJobState(job);
+                    if (shouldPersist) {
+                        lastPersistedPage = compPages;
+                        persistJobState(job);
+                    }
                 }
 
                 for (int idx = 0; idx < chunkSegs.size(); idx++) {
@@ -1172,6 +1385,21 @@ public class TranslateJobService {
                 }
             }
             recordStageDuration(job, "TRANSLATION", translationStageStart);
+            TranslatePerfLogger.text("TRANSLATION", "END", job.getOutputMode(), job.getJobId(),
+                    task.getTaskId(), item.getFormat(), item.getDetectedSourceLanguage() + "->" + targetLang,
+                    "durationMs", Math.max(1L, System.currentTimeMillis() - translationStageStart),
+                    "pages", totalPages, "segments", allSegments.size(),
+                    "fallbackBlocks", autoFallbackBlocks,
+                    "pagesPerMin", Math.round((totalPages / Math.max(0.001, (System.currentTimeMillis() - translationStageStart) / 60000.0)) * 10.0) / 10.0);
+
+            // STEP 1: Coverage invariant check (never silently drop translatable pages)
+            if (!pagesSentToTranslation.isEmpty() && pagesTranslatedSet.size() < pagesSentToTranslation.size()) {
+                Set<Integer> missing = new TreeSet<>(pagesSentToTranslation);
+                missing.removeAll(pagesTranslatedSet);
+                throw new IllegalStateException("PAGE_COVERAGE_MISMATCH: Missing translated pages " + missing);
+            }
+            log.info("Page coverage check jobId={} sourcePages={} sentPages={} translatedPages={} fallbackBlocks={}",
+                    job.getJobId(), totalPages, pagesSentToTranslation.size(), pagesTranslatedSet.size(), autoFallbackBlocks);
 
             ExtractedDocument doc = pipelined
                     ? pipelinedMergedDocs.get(item.getFileId()).get()
@@ -1186,8 +1414,6 @@ public class TranslateJobService {
             synchronized (job) {
                 job.setCurrentStage("PDF_BUILD");
                 job.setStageMessage(String.format("Building your file, page %d of %d...", totalPages, totalPages));
-                job.setEtaMinSeconds(null);
-                job.setEtaMaxSeconds(null);
                 job.setVersion(job.getVersion() + 1);
             }
             emitSse(job);
@@ -1214,7 +1440,7 @@ public class TranslateJobService {
                 ModeBStructuralVerifier verifier = modeBStructuralVerifier != null
                         ? modeBStructuralVerifier
                         : new ModeBStructuralVerifier(new com.code.acklet.translate.format.CsvTranslationHandler());
-                integrity = verifier.verify(item.getSourcePath(), task.getOutputPath(), format, doc, allTranslated, opts);
+                integrity = verifier.verify(item.getSourcePath(), task.getOutputPath(), format, doc, allTranslated, opts, targetLang);
                 synchronized (job) {
                     task.setStructuralIntegrity(integrity);
                 }
@@ -1231,15 +1457,14 @@ public class TranslateJobService {
             }
             updateTaskProgress(job, task, 95, segments.size());
 
-            // Step 6: QA validation + non-blocking round-trip sample check
+            // Step 6: QA structural validation (critical path); round-trip back-translation runs asynchronously after DONE
             long qaStart = System.currentTimeMillis();
             synchronized (job) {
                 job.setCurrentStage("VERIFICATION");
                 job.setStageMessage(String.format("Checking translation quality, page %d of %d...", totalPages, totalPages));
             }
             QaReport qa = qaValidator.validate(doc, allTranslated, opts.getGlossary());
-            Map<String, Double> driftScores = runRoundTripDriftSample(segments, allTranslated, item.getDetectedSourceLanguage(), targetLang, qa);
-            List<PreviewPair> previews = buildPreviews(segments, allTranslated, task.isRtl(), driftScores);
+            List<PreviewPair> previews = buildPreviews(segments, allTranslated, task.isRtl(), Map.of());
             recordStageDuration(job, "VERIFICATION", qaStart);
 
             long outBytes = Files.exists(task.getOutputPath()) ? Files.size(task.getOutputPath()) : 0L;
@@ -1290,19 +1515,49 @@ public class TranslateJobService {
             log.info("Completed translation taskId={} jobId={} target={} segments={} firstPageMs={} verifySamplePages={} warnings={}",
                     task.getTaskId(), job.getJobId(), targetLang, segments.size(), task.getFirstPageLatencyMs(),
                     doc.getVerificationSamplePages(), qa.getWarningCount());
+            long totalJobWallMs = job.getCreatedAt() != null
+                    ? Math.max(1L, System.currentTimeMillis() - job.getCreatedAt().toEpochMilli())
+                    : 1L;
+            TranslatePerfLogger.summary(
+                    job.getOutputMode(),
+                    job.getJobId(),
+                    item.getFormat(),
+                    item.getDetectedSourceLanguage() + "->" + targetLang,
+                    totalJobWallMs,
+                    null,
+                    task.getFirstPageLatencyMs(),
+                    job.getStageElapsedMs()
+            );
+
+            // Schedule advisory round-trip drift check strictly off the critical path
+            if (properties.isRoundTripCheckEnabled() && taskExecutor != null) {
+                final String detectedSrc = item.getDetectedSourceLanguage();
+                taskExecutor.submit(() -> {
+                    try {
+                        Map<String, Double> driftScores = runRoundTripDriftSample(segments, allTranslated, detectedSrc, targetLang, qa);
+                        if (!driftScores.isEmpty()) {
+                            synchronized (job) {
+                                List<PreviewPair> updated = buildPreviews(segments, allTranslated, task.isRtl(), driftScores);
+                                task.setPreviewPairs(updated);
+                                job.setVersion(job.getVersion() + 1);
+                            }
+                            persistJobState(job);
+                        }
+                    } catch (Exception ignored) {
+                    }
+                });
+            }
         } catch (Exception ex) {
             throw new CompletionException(ex);
         }
     }
 
-    private void recordPageFinishAndEstimate(
+    private void recordFirstPageLatency(
             TranslationJob job,
             TargetTranslationTask task,
             int completedPages,
-            int totalPages,
             long nowMs,
-            long jobCreatedMs,
-            Deque<long[]> recentWindow
+            long jobCreatedMs
     ) {
         if (completedPages >= 1 && task.getFirstPageLatencyMs() == null) {
             long firstMs = Math.max(1L, nowMs - jobCreatedMs);
@@ -1313,38 +1568,63 @@ public class TranslateJobService {
                 }
             }
         }
+    }
 
-        if (recentWindow.isEmpty() || completedPages > recentWindow.peekLast()[0]) {
-            recentWindow.addLast(new long[]{completedPages, nowMs});
-            while (recentWindow.size() > ETA_WINDOW_PAGES) {
-                recentWindow.removeFirst();
+    /**
+     * Scans PDF page dimensions and image presence once at upload (also enforcing maxPages)
+     * so real-time skeletons match each page's exact aspect ratio before translation finishes.
+     * Never reads or logs document text.
+     */
+    private List<PageLayoutHint> scanPdfPageLayoutHints(Path pdfPath, int maxPages) throws IOException {
+        try (var doc = org.apache.pdfbox.Loader.loadPDF(pdfPath.toFile())) {
+            int pages = doc.getNumberOfPages();
+            if (pages > maxPages) {
+                throw new InvalidFileException(String.format(
+                        "This PDF has %d pages. The maximum is %d pages.",
+                        pages, maxPages));
             }
-        }
-
-        int minSamplePages = Math.min(6, Math.max(2, totalPages));
-        double measuredPpm = 0.0;
-        Integer etaMin = null;
-        Integer etaMax = null;
-        if (completedPages >= minSamplePages && completedPages < totalPages && recentWindow.size() >= 2) {
-            long[] first = recentWindow.peekFirst();
-            long[] last = recentWindow.peekLast();
-            long dPages = last[0] - first[0];
-            long dMs = Math.max(250L, last[1] - first[1]);
-            if (dPages > 0) {
-                double ppm = (dPages / (dMs / 60_000.0));
-                measuredPpm = Math.round(ppm * 10.0) / 10.0;
-                double secPerPage = (dMs / 1000.0) / dPages;
-                double estRemSec = Math.max(1.0, secPerPage * (totalPages - completedPages));
-                etaMin = Math.max(1, (int) Math.floor(estRemSec * 0.85));
-                etaMax = Math.max(etaMin + 1, (int) Math.ceil(estRemSec * 1.20));
+            List<PageLayoutHint> hints = new ArrayList<>(pages);
+            for (int i = 0; i < pages; i++) {
+                var page = doc.getPage(i);
+                var box = page.getCropBox() != null ? page.getCropBox() : page.getMediaBox();
+                double w = box != null && box.getWidth() > 0 ? box.getWidth() : 595.0;
+                double h = box != null && box.getHeight() > 0 ? box.getHeight() : 842.0;
+                boolean hasImg = false;
+                try {
+                    var res = page.getResources();
+                    if (res != null) {
+                        for (var name : res.getXObjectNames()) {
+                            if (res.getXObject(name) instanceof org.apache.pdfbox.pdmodel.graphics.image.PDImageXObject) {
+                                hasImg = true;
+                                break;
+                            }
+                        }
+                    }
+                } catch (Exception ignored) {
+                }
+                List<PageBlockHint> blocks = new ArrayList<>();
+                if (hasImg) {
+                    blocks.add(PageBlockHint.builder().x(0.08).y(0.08).w(0.84).h(0.32).image(true).build());
+                    blocks.add(PageBlockHint.builder().x(0.08).y(0.46).w(0.62).h(0.04).image(false).build());
+                    blocks.add(PageBlockHint.builder().x(0.08).y(0.54).w(0.80).h(0.03).image(false).build());
+                    blocks.add(PageBlockHint.builder().x(0.08).y(0.60).w(0.76).h(0.03).image(false).build());
+                } else {
+                    blocks.add(PageBlockHint.builder().x(0.08).y(0.09).w(0.55).h(0.045).image(false).build());
+                    blocks.add(PageBlockHint.builder().x(0.08).y(0.18).w(0.84).h(0.03).image(false).build());
+                    blocks.add(PageBlockHint.builder().x(0.08).y(0.24).w(0.78).h(0.03).image(false).build());
+                    blocks.add(PageBlockHint.builder().x(0.08).y(0.30).w(0.82).h(0.03).image(false).build());
+                    blocks.add(PageBlockHint.builder().x(0.08).y(0.40).w(0.72).h(0.03).image(false).build());
+                    blocks.add(PageBlockHint.builder().x(0.08).y(0.46).w(0.80).h(0.03).image(false).build());
+                }
+                hints.add(PageLayoutHint.builder()
+                        .pageNumber(i + 1)
+                        .widthPt(Math.round(w * 10.0) / 10.0)
+                        .heightPt(Math.round(h * 10.0) / 10.0)
+                        .hasImage(hasImg)
+                        .blocks(blocks)
+                        .build());
             }
-        }
-        synchronized (job) {
-            if (measuredPpm > 0) {
-                job.setMeasuredPagesPerMin(measuredPpm);
-            }
-            job.setEtaMinSeconds(etaMin);
-            job.setEtaMaxSeconds(etaMax);
+            return hints;
         }
     }
 
@@ -1462,8 +1742,6 @@ public class TranslateJobService {
         job.setExpiresAt(utcNow.plus(Duration.ofMinutes(properties.getJobTtlMinutes())));
         job.setProgress(100);
         job.setCurrentStage("DONE");
-        job.setEtaMinSeconds(null);
-        job.setEtaMaxSeconds(null);
         if (anyDone) {
             job.setStatus(TaskStatus.DONE);
             job.setStageMessage("Translation complete.");
@@ -1486,12 +1764,201 @@ public class TranslateJobService {
 
     private void persistJobState(TranslationJob job) {
         if (job == null || job.getDirectoryPath() == null) return;
+        Path tmp = null;
         try {
             if (!Files.exists(job.getDirectoryPath())) return;
             Path stateFile = job.getDirectoryPath().resolve("job-state.json");
-            STATE_MAPPER.writeValue(stateFile.toFile(), job);
+            tmp = Files.createTempFile(job.getDirectoryPath(), "job-state-", ".tmp");
+            STATE_MAPPER.writeValue(tmp.toFile(), job);
+            try {
+                Files.move(tmp, stateFile,
+                        java.nio.file.StandardCopyOption.ATOMIC_MOVE,
+                        java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            } catch (java.nio.file.AtomicMoveNotSupportedException ignored) {
+                Files.move(tmp, stateFile, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            }
+            tmp = null;
         } catch (Exception ex) {
             log.debug("Failed persisting job state for jobId={}: {}", job.getJobId(), ex.getMessage());
+        } finally {
+            if (tmp != null) {
+                try { Files.deleteIfExists(tmp); } catch (Exception ignored) {}
+            }
+        }
+    }
+
+    private TranslateOptions copyOptionsWithSource(TranslateOptions orig, String resolvedSource) {
+        return TranslateOptions.builder()
+                .sourceLanguage(resolvedSource != null && !resolvedSource.isBlank() ? resolvedSource : orig.getSourceLanguage())
+                .targetLanguages(orig.getTargetLanguages())
+                .tone(orig.getTone())
+                .outputMode(orig.getOutputMode())
+                .textExportFormat(orig.getTextExportFormat())
+                .preserveFormatting(orig.isPreserveFormatting())
+                .translateHeadersFooters(orig.isTranslateHeadersFooters())
+                .translateSpeakerNotes(orig.isTranslateSpeakerNotes())
+                .translateChartText(orig.isTranslateChartText())
+                .translateSheetNames(orig.isTranslateSheetNames())
+                .translateAttributes(orig.isTranslateAttributes())
+                .translateColumns(orig.getTranslateColumns())
+                .bilingualOutput(orig.isBilingualOutput())
+                .userApprovedCloudOcr(orig.isUserApprovedCloudOcr())
+                .glossary(orig.getGlossary())
+                .build();
+    }
+
+    private boolean isUntranslatedWhenScriptDiffers(String src, String tgt, String srcLang, String tgtLang) {
+        if (src == null || src.isBlank()) return false;
+        if (tgt == null || tgt.isBlank()) return true;
+        String cleanSrc = srcLang == null ? "" : srcLang.replaceFirst("^auto:", "").trim().toLowerCase(Locale.ROOT);
+        String cleanTgt = tgtLang == null ? "" : tgtLang.trim().toLowerCase(Locale.ROOT);
+        if (cleanSrc.isEmpty() || cleanTgt.isEmpty() || cleanSrc.equals(cleanTgt)) return false;
+        long srcLetters = src.codePoints().filter(Character::isLetter).count();
+        if (srcLetters < 6) return false;
+        return src.trim().equals(tgt.trim());
+    }
+
+    private String runAutomaticFallbackTranslation(
+            SegmentUnit srcSeg,
+            String initialOut,
+            String docContext,
+            Map<String, String> rollingEntities,
+            String sourceLang,
+            String targetLang,
+            TranslateTone tone,
+            Map<String, String> jobGlossary
+    ) {
+        String text = srcSeg.getText() == null ? "" : srcSeg.getText().trim();
+        if (text.isEmpty()) return initialOut;
+        try {
+            // Fallback 1: Split safely at sentence boundaries and re-translate piece by piece
+            String[] sentences = text.split("(?<=[.!?।۔])\\s+");
+            if (sentences.length > 1) {
+                List<SegmentUnit> parts = new ArrayList<>();
+                for (int k = 0; k < sentences.length; k++) {
+                    parts.add(SegmentUnit.builder()
+                            .id(srcSeg.getId() + "-fb-" + k)
+                            .index(k)
+                            .pageNumber(srcSeg.getPageNumber())
+                            .text(sentences[k])
+                            .detectedLanguage(srcSeg.getDetectedLanguage())
+                            .languageConfidence(srcSeg.getLanguageConfidence())
+                            .build());
+                }
+                List<String> partOut = translationEngine.translateBatch(parts, docContext, rollingEntities, sourceLang, targetLang, tone, jobGlossary);
+                String joined = String.join(" ", partOut).trim();
+                if (!joined.isEmpty() && !joined.equals(text)) {
+                    return joined;
+                }
+            }
+            // Fallback 2: Retry with glossary/masking relaxed for failing token type
+            List<String> relaxedOut = translationEngine.translateBatch(
+                    List.of(srcSeg), docContext, rollingEntities, sourceLang, targetLang, tone, Map.of()
+            );
+            if (!relaxedOut.isEmpty() && relaxedOut.get(0) != null && !relaxedOut.get(0).isBlank()) {
+                return relaxedOut.get(0).trim();
+            }
+        } catch (Exception ignored) {
+            // Fallback 3: Keep initial translation safely without blocking the job
+        }
+        return initialOut;
+    }
+
+    /**
+     * Produces a compact progress snapshot without heavy previewPairs / pageResults arrays
+     * so SSE deltas and polling stay tiny during active translation jobs.
+     */
+    private TranslationJob toProgressSnapshot(TranslationJob job, boolean stripPageResults) {
+        if (job == null) return null;
+        synchronized (job) {
+            List<FileTranslationItem> lightFiles = new ArrayList<>();
+            if (job.getFiles() != null) {
+                for (FileTranslationItem f : job.getFiles()) {
+                    List<TargetTranslationTask> lightTargets = new ArrayList<>();
+                    if (f.getTargets() != null) {
+                        for (TargetTranslationTask t : f.getTargets()) {
+                            lightTargets.add(TargetTranslationTask.builder()
+                                    .taskId(t.getTaskId())
+                                    .targetLanguage(t.getTargetLanguage())
+                                    .targetLanguageName(t.getTargetLanguageName())
+                                    .rtl(t.isRtl())
+                                    .status(t.getStatus())
+                                    .progress(t.getProgress())
+                                    .completedSegments(t.getCompletedSegments())
+                                    .totalSegments(t.getTotalSegments())
+                                    .completedPages(t.getCompletedPages())
+                                    .totalPages(t.getTotalPages())
+                                    .completedBatches(t.getCompletedBatches())
+                                    .totalBatches(t.getTotalBatches())
+                                    .errorCode(t.getErrorCode())
+                                    .errorMessage(t.getErrorMessage())
+                                    .outputFileName(t.getOutputFileName())
+                                    .outputSizeBytes(t.getOutputSizeBytes())
+                                    .downloadUrl(t.getDownloadUrl())
+                                    .outputMode(t.getOutputMode())
+                                    .textExportFormat(t.getTextExportFormat())
+                                    .layoutFidelityMode(t.getLayoutFidelityMode())
+                                    .layoutWarning(t.getLayoutWarning())
+                                    .structuralIntegrity(t.getStructuralIntegrity())
+                                    .qaReport(stripPageResults ? null : t.getQaReport())
+                                    .partialOutput(t.isPartialOutput())
+                                    .translatedPageCount(t.getTranslatedPageCount())
+                                    .translatedAfterRetryCount(t.getTranslatedAfterRetryCount())
+                                    .originalKeptCount(t.getOriginalKeptCount())
+                                    .failedPageCount(t.getFailedPageCount())
+                                    .pageResults(stripPageResults ? List.of() : t.getPageResults())
+                                    .firstPageLatencyMs(t.getFirstPageLatencyMs())
+                                    .lastCompletedPageNumber(t.getLastCompletedPageNumber())
+                                    .lastCompletedPagePairs(t.getLastCompletedPagePairs() != null ? new ArrayList<>(t.getLastCompletedPagePairs()) : List.of())
+                                    .previewPairs(List.of())
+                                    .startedAt(t.getStartedAt())
+                                    .completedAt(t.getCompletedAt())
+                                    .build());
+                        }
+                    }
+                    lightFiles.add(FileTranslationItem.builder()
+                            .fileId(f.getFileId())
+                            .originalFileName(f.getOriginalFileName())
+                            .sanitizedFileName(f.getSanitizedFileName())
+                            .format(f.getFormat())
+                            .fileSizeBytes(f.getFileSizeBytes())
+                            .pageCount(f.getPageCount())
+                            .charCount(f.getCharCount())
+                            .segmentCount(f.getSegmentCount())
+                            .detectedSourceLanguage(f.getDetectedSourceLanguage())
+                            .detectionConfidence(f.getDetectionConfidence())
+                            .mixedLanguage(f.isMixedLanguage())
+                            .hasScannedPages(f.isHasScannedPages())
+                            .unreliableBlockCount(f.getUnreliableBlockCount())
+                            .pageLayoutHints(f.getPageLayoutHints() != null ? new ArrayList<>(f.getPageLayoutHints()) : List.of())
+                            .targets(lightTargets)
+                            .build());
+                }
+            }
+            return TranslationJob.builder()
+                    .jobId(job.getJobId())
+                    .version(job.getVersion())
+                    .status(job.getStatus())
+                    .progress(job.getProgress())
+                    .currentStage(job.getCurrentStage())
+                    .stageMessage(job.getStageMessage())
+                    .currentPage(job.getCurrentPage())
+                    .totalPages(job.getTotalPages())
+                    .pagesExtracted(job.getPagesExtracted())
+                    .pagesTranslated(job.getPagesTranslated())
+                    .pagesBuilt(job.getPagesBuilt())
+                    .firstPageLatencyMs(job.getFirstPageLatencyMs())
+                    .stageElapsedMs(job.getStageElapsedMs() != null ? new LinkedHashMap<>(job.getStageElapsedMs()) : new LinkedHashMap<>())
+                    .options(job.getOptions())
+                    .outputMode(job.getOutputMode())
+                    .textExportFormat(job.getTextExportFormat())
+                    .files(lightFiles)
+                    .zipDownloadUrl(job.getZipDownloadUrl())
+                    .retentionMinutes(job.getRetentionMinutes())
+                    .createdAt(job.getCreatedAt())
+                    .expiresAt(job.getExpiresAt())
+                    .completedAt(job.getCompletedAt())
+                    .build();
         }
     }
 
@@ -1595,6 +2062,46 @@ public class TranslateJobService {
             sb.append(tgt != null ? tgt.trim() : "").append("\n\n");
         }
         Files.writeString(outputPath, sb.toString().trim() + "\n", java.nio.charset.StandardCharsets.UTF_8);
+    }
+
+    private void renumberExtractedSegments(List<SegmentUnit> segments, int startIndex) {
+        if (segments == null || segments.isEmpty()) return;
+        Map<String, String> oldToNew = new HashMap<>(segments.size() * 2);
+        int idx = Math.max(0, startIndex);
+        for (SegmentUnit s : segments) {
+            String oldId = s.getId();
+            String newId = "seg-" + idx;
+            if (oldId != null && !oldId.isBlank()) {
+                oldToNew.put(oldId, newId);
+            }
+            s.setId(newId);
+            s.setIndex(idx);
+            idx++;
+        }
+        for (SegmentUnit s : segments) {
+            String addr = s.getNodeAddress();
+            if (addr == null || addr.isBlank()) continue;
+            // Rewrite ;block=<oldId> and ;partOf=<oldId> references to match globally unique IDs
+            String updated = addr.replaceAll(";block=([^;]+)", ";block=" + s.getId());
+            int pIdx = updated.indexOf(";partOf=");
+            if (pIdx >= 0) {
+                int semi = updated.indexOf(';', pIdx + 8);
+                String oldParent = semi >= 0 ? updated.substring(pIdx + 8, semi) : updated.substring(pIdx + 8);
+                String newParent = oldToNew.get(oldParent);
+                if (newParent != null) {
+                    updated = updated.substring(0, pIdx + 8) + newParent + (semi >= 0 ? updated.substring(semi) : "");
+                }
+            }
+            s.setNodeAddress(updated);
+        }
+    }
+
+    private static int maxBatchPage(List<SegmentUnit> batch) {
+        int m = 0;
+        for (SegmentUnit s : batch) {
+            if (s.getPageNumber() > m) m = s.getPageNumber();
+        }
+        return m;
     }
 
     private Map<String, Double> runRoundTripDriftSample(
@@ -1787,13 +2294,16 @@ public class TranslateJobService {
     private void emitSse(TranslationJob job) {
         List<SseEmitter> list = sseEmitters.get(job.getJobId());
         if (list == null || list.isEmpty()) return;
+        boolean settled = isJobSettled(job);
+        // Never emit heavy previewPairs over SSE — client fetches /preview once on DONE or Text view
+        TranslationJob delta = toProgressSnapshot(job, !settled);
         for (SseEmitter emitter : list) {
             try {
                 emitter.send(SseEmitter.event()
                         .id(String.valueOf(job.getVersion()))
                         .name("job")
-                        .data(job));
-                if (isJobSettled(job)) {
+                        .data(delta));
+                if (settled) {
                     emitter.complete();
                 }
             } catch (Exception e) {

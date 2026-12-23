@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable, map } from 'rxjs';
+import { logTextPerf } from '../utils/translate-perf-log.util';
 import {
   ApiResponseEnvelope,
   CapabilitiesInfo,
@@ -8,6 +9,12 @@ import {
   TranslateOptionsPayload,
   TranslationJob,
 } from '../models/translate.models';
+import {
+  TranslatePlatformAppId,
+  TranslatePlatformOpenResponse,
+  TranslatePlatformProvider,
+  TranslatePlatformStatusResponse,
+} from '../utils/platform-open.util';
 
 @Injectable({ providedIn: 'root' })
 export class TranslateApiService {
@@ -45,6 +52,24 @@ export class TranslateApiService {
       .pipe(map((res) => res.data));
   }
 
+  getTaskPreview(
+    jobId: string,
+    fileId: string,
+    taskId: string,
+    offset = 0,
+    limit = 200
+  ): Observable<{ pairs: import('../models/translate.models').PreviewPair[]; total: number; offset: number; limit: number }> {
+    const params = new HttpParams()
+      .set('offset', String(Math.max(0, offset)))
+      .set('limit', String(Math.max(1, Math.min(2500, limit))));
+    return this.http
+      .get<ApiResponseEnvelope<{ pairs: import('../models/translate.models').PreviewPair[]; total: number; offset: number; limit: number }>>(
+        `${this.baseUrl}/jobs/${encodeURIComponent(jobId)}/files/${encodeURIComponent(fileId)}/targets/${encodeURIComponent(taskId)}/preview`,
+        { params }
+      )
+      .pipe(map((res) => res.data));
+  }
+
   retryFailed(jobId: string, taskId?: string): Observable<TranslationJob> {
     let params = new HttpParams();
     if (taskId) {
@@ -65,6 +90,31 @@ export class TranslateApiService {
       .pipe(map(() => void 0));
   }
 
+  getPlatformStatus(): Observable<TranslatePlatformStatusResponse> {
+    return this.http.get<TranslatePlatformStatusResponse>('/api/file-converter/platforms/status', {
+      withCredentials: true,
+    });
+  }
+
+  openInPlatformUpload(
+    platform: TranslatePlatformProvider,
+    blob: Blob,
+    fileName: string,
+    app: TranslatePlatformAppId,
+    consentAccepted: boolean
+  ): Observable<TranslatePlatformOpenResponse> {
+    const form = new FormData();
+    form.append('file', blob, fileName);
+    form.append('fileName', fileName);
+    form.append('app', app);
+    form.append('consentAccepted', String(consentAccepted));
+    return this.http.post<TranslatePlatformOpenResponse>(
+      `/api/file-converter/platforms/${encodeURIComponent(platform)}/open-upload`,
+      form,
+      { withCredentials: true }
+    );
+  }
+
   streamJobEvents(jobId: string, getLastEventId?: () => string | null): Observable<TranslationJob> {
     return new Observable<TranslationJob>((subscriber) => {
       if (typeof EventSource === 'undefined') {
@@ -82,6 +132,7 @@ export class TranslateApiService {
         if (closed) return;
         const base = `${this.baseUrl}/jobs/${encodeURIComponent(jobId)}/events`;
         const url = lastId ? `${base}?lastEventId=${encodeURIComponent(lastId)}` : base;
+        logTextPerf('SSE_CONNECT', 'START', { jobId, lastEventId: lastId || '-' });
         es = new EventSource(url);
         es.addEventListener('job', (event: MessageEvent) => {
           reconnectAttempts = 0;

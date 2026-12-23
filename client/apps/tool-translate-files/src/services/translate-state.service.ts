@@ -1,6 +1,6 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { Subscription, interval, switchMap } from 'rxjs';
+import { Subscription, interval, retry, switchMap } from 'rxjs';
 import {
   CapabilitiesInfo,
   GlossaryEntry,
@@ -14,6 +14,7 @@ import {
 import { TranslateApiService } from './translate-api.service';
 import { DEFAULT_LIMITS, parseGlossaryCsv, precheckFileBeforeUpload } from '../utils/file-precheck.util';
 import { getQuickChipLanguages } from '../utils/language-registry.util';
+import { logFilePerf, logSummaryPerf, logTextPerf } from '../utils/translate-perf-log.util';
 
 @Injectable({ providedIn: 'root' })
 export class TranslateStateService {
@@ -44,7 +45,6 @@ export class TranslateStateService {
   readonly translateSheetNames = signal<boolean>(false);
   readonly translateAttributes = signal<boolean>(false);
   readonly bilingualOutput = signal<boolean>(false);
-  readonly acceptRiskyBlocks = signal<boolean>(false);
   readonly userApprovedCloudOcr = signal<boolean>(false);
   readonly glossary = signal<GlossaryEntry[]>([]);
 
@@ -58,6 +58,10 @@ export class TranslateStateService {
   readonly readyNotification = signal<string | null>(null);
   private cachingJobId: string | null = null;
   private notifiedJobId: string | null = null;
+  private summaryLoggedJobId: string | null = null;
+  private sseStartMs: number | null = null;
+  private firstSseLatencyMs: number | null = null;
+  private previewFetchInflight = new Set<string>();
   private static readonly ACTIVE_JOB_STORAGE_KEY = 'acklet_translate_active_job_id';
 
   readonly languages = computed<LanguageInfo[]>(
@@ -170,10 +174,10 @@ export class TranslateStateService {
 
   loadCapabilities(): void {
     if (this.capabilities()) return;
-    this.api.getCapabilities().subscribe({
+    this.api.getCapabilities().pipe(retry({ count: 2, delay: 750 })).subscribe({
       next: (caps) => this.capabilities.set(caps),
       error: () => {
-        // Keep local fallback language catalog if backend is offline
+        // Retry automatically on next navigation if backend is temporarily unreachable
       },
     });
   }
@@ -230,8 +234,17 @@ export class TranslateStateService {
     };
     this.files.set([entry]);
 
+    const tDetect0 = typeof performance !== 'undefined' ? performance.now() : Date.now();
+    logTextPerf('DETECTION', 'START', { fileExt: check.extension, sizeBytes: file.size });
     this.api.detectFile(file).subscribe({
       next: (det) => {
+        logTextPerf('DETECTION', 'END', {
+          fileExt: check.extension,
+          durationMs: (typeof performance !== 'undefined' ? performance.now() : Date.now()) - tDetect0,
+          langPair: `${det.detectedLanguage}->-`,
+          pages: det.pageCount,
+          cacheHit: Boolean(det.cacheHit),
+        });
         this.files.update((list) =>
           list.map((item) =>
             item.localId === localId ? { ...item, detecting: false, detection: det } : item
@@ -307,6 +320,13 @@ export class TranslateStateService {
     }
 
     const rawFiles = this.files().map((f) => f.file);
+    const tUpload0 = typeof performance !== 'undefined' ? performance.now() : Date.now();
+    logFilePerf('UPLOAD', 'START', {
+      mode,
+      fileExt: rawFiles[0] ? rawFiles[0].name.split('.').pop()?.toLowerCase() : '-',
+      langPair: `${this.sourceLanguage()}->${target}`,
+      files: rawFiles.length,
+    });
     this.api
       .createJob(rawFiles, {
         sourceLanguage: this.sourceLanguage(),
@@ -321,16 +341,26 @@ export class TranslateStateService {
         translateSheetNames: this.translateSheetNames(),
         translateAttributes: this.translateAttributes(),
         bilingualOutput: this.bilingualOutput(),
-        acceptRiskyBlocks: this.acceptRiskyBlocks(),
         userApprovedCloudOcr: this.userApprovedCloudOcr(),
         glossary: glossaryMap,
       })
       .subscribe({
         next: (job) => {
+          logFilePerf('UPLOAD', 'END', {
+            mode: job.outputMode,
+            jobId: job.jobId,
+            fileExt: job.files[0]?.format,
+            langPair: `${this.sourceLanguage()}->${target}`,
+            durationMs: (typeof performance !== 'undefined' ? performance.now() : Date.now()) - tUpload0,
+            pages: job.totalPages,
+          });
           this.submitting.set(false);
           this.persistActiveJobId(job.jobId);
           this.readyNotification.set(null);
           this.notifiedJobId = null;
+          this.summaryLoggedJobId = null;
+          this.sseStartMs = typeof performance !== 'undefined' ? performance.now() : Date.now();
+          this.firstSseLatencyMs = null;
           this.lastSeenVersion = job.version ?? 0;
           this.activeJob.set(job);
           this.selectedPreviewTaskId.set(job.files[0]?.targets[0]?.taskId ?? null);
@@ -376,7 +406,6 @@ export class TranslateStateService {
     this.revokeCachedUrls();
     this.targetLanguage.set(null);
     this.outputMode.set(null);
-    this.acceptRiskyBlocks.set(false);
     this.userApprovedCloudOcr.set(false);
     this.clearFiles();
     void router.navigateByUrl(this.buildScreenUrl(router, ''));
@@ -414,7 +443,6 @@ export class TranslateStateService {
     this.revokeCachedUrls();
     this.targetLanguage.set(null);
     this.outputMode.set(null);
-    this.acceptRiskyBlocks.set(false);
     this.userApprovedCloudOcr.set(false);
     this.clearFiles();
     void router.navigateByUrl(this.buildScreenUrl(router, ''));
@@ -548,31 +576,158 @@ export class TranslateStateService {
   }
 
   private applyJobUpdate(job: TranslationJob): void {
-    const prevStatus = this.activeJob()?.status;
+    const prevJob = this.activeJob();
+    const prevStatus = prevJob?.status;
+    if (this.firstSseLatencyMs == null && this.sseStartMs != null) {
+      this.firstSseLatencyMs = (typeof performance !== 'undefined' ? performance.now() : Date.now()) - this.sseStartMs;
+      logTextPerf('SSE_FIRST_EVENT', 'EVENT', {
+        mode: job.outputMode,
+        jobId: job.jobId,
+        fileExt: job.files[0]?.format,
+        durationMs: this.firstSseLatencyMs,
+        jobStage: job.currentStage,
+      });
+    }
     this.lastSeenVersion = Math.max(this.lastSeenVersion, job.version ?? 0);
-    this.activeJob.set(job);
+
+    // Merge incremental per-page SSE payloads cleanly without clobbering earlier completed pages
+    let mergedJob = job;
+    if (prevJob && prevJob.jobId === job.jobId) {
+      const prevPreviews = new Map<string, TargetTranslationTask['previewPairs']>();
+      for (const f of prevJob.files) {
+        for (const t of f.targets) {
+          if (t.previewPairs && t.previewPairs.length > 0) {
+            prevPreviews.set(t.taskId, t.previewPairs);
+          }
+        }
+      }
+      mergedJob = {
+        ...job,
+        files: job.files.map((f) => ({
+          ...f,
+          targets: f.targets.map((t) => {
+            const existing = prevPreviews.get(t.taskId) ?? [];
+            const incomingFull = t.previewPairs && t.previewPairs.length > 0 ? t.previewPairs : null;
+            const incomingDelta = t.lastCompletedPagePairs && t.lastCompletedPagePairs.length > 0
+              ? t.lastCompletedPagePairs
+              : null;
+            if (incomingFull) {
+              return t;
+            }
+            if (incomingDelta) {
+              // Key defensively by locationHint + segmentId so distinct pages can never overwrite each other
+              const byKey = new Map<string, TargetTranslationTask['previewPairs'][number]>();
+              const keyOf = (p: TargetTranslationTask['previewPairs'][number]) =>
+                `${p.locationHint || ''}|${p.segmentId}`;
+              for (const p of existing) byKey.set(keyOf(p), p);
+              for (const p of incomingDelta) byKey.set(keyOf(p), p);
+              const mergedPairs = Array.from(byKey.values()).sort((a, b) => {
+                const ma = /page\s+(\d+)/i.exec(a.locationHint || '') || /page=(\d+)/i.exec(a.nodeAddress || '');
+                const mb = /page\s+(\d+)/i.exec(b.locationHint || '') || /page=(\d+)/i.exec(b.nodeAddress || '');
+                const pa = ma ? Number(ma[1]) : 1;
+                const pb = mb ? Number(mb[1]) : 1;
+                return pa !== pb ? pa - pb : a.index - b.index;
+              });
+              return { ...t, previewPairs: mergedPairs };
+            }
+            if (existing.length > 0) {
+              return { ...t, previewPairs: existing };
+            }
+            return t;
+          }),
+        })),
+      };
+    } else {
+      // Initial rehydrate / first SSE event: if delta exists without previewPairs, seed it
+      mergedJob = {
+        ...job,
+        files: job.files.map((f) => ({
+          ...f,
+          targets: f.targets.map((t) =>
+            (!t.previewPairs || t.previewPairs.length === 0) &&
+            t.lastCompletedPagePairs &&
+            t.lastCompletedPagePairs.length > 0
+              ? { ...t, previewPairs: [...t.lastCompletedPagePairs].sort((a, b) => a.index - b.index) }
+              : t
+          ),
+        })),
+      };
+    }
+
+    this.activeJob.set(mergedJob);
     const currentPreview = this.selectedPreviewTaskId();
     if (!currentPreview) {
-      const firstDone = job.files.flatMap((f) => f.targets).find((t) => t.status === 'DONE');
+      const firstDone = mergedJob.files.flatMap((f) => f.targets).find((t) => t.status === 'DONE');
       if (firstDone) {
         this.selectedPreviewTaskId.set(firstDone.taskId);
       }
     }
 
-    const allSettled = job.files.every((f) =>
+    const allSettled = mergedJob.files.every((f) =>
       f.targets.every((t) => t.status === 'DONE' || t.status === 'FAILED')
     );
     if (allSettled) {
-      if (prevStatus && prevStatus !== 'DONE' && job.status === 'DONE' && this.notifiedJobId !== job.jobId) {
-        this.notifiedJobId = job.jobId;
-        const fname = job.files[0]?.targets[0]?.outputFileName || job.files[0]?.originalFileName || 'Translation';
+      if (prevStatus && prevStatus !== 'DONE' && mergedJob.status === 'DONE' && this.notifiedJobId !== mergedJob.jobId) {
+        this.notifiedJobId = mergedJob.jobId;
+        const fname = mergedJob.files[0]?.targets[0]?.outputFileName || mergedJob.files[0]?.originalFileName || 'Translation';
         this.readyNotification.set(`${fname} is ready to download.`);
       }
-      if (this.cachingJobId !== job.jobId) {
-        this.cachingJobId = job.jobId;
-        void this.cacheOutputsLocally(job);
+      if (this.cachingJobId !== mergedJob.jobId) {
+        this.cachingJobId = mergedJob.jobId;
+        void this.cacheOutputsLocally(mergedJob);
+      }
+      if (this.summaryLoggedJobId !== mergedJob.jobId) {
+        this.summaryLoggedJobId = mergedJob.jobId;
+        logSummaryPerf(mergedJob, this.firstSseLatencyMs);
+      }
+      // Fetch full preview pairs once on completion if not included in the SSE delta
+      const activeTask = this.selectedPreviewTask();
+      if (activeTask && activeTask.status === 'DONE' && (!activeTask.previewPairs || activeTask.previewPairs.length === 0)) {
+        this.loadTaskPreview(activeTask.taskId);
       }
     }
+  }
+
+  loadTaskPreview(taskId: string, offset = 0, limit = 2500): void {
+    const job = this.activeJob();
+    if (!job || this.previewFetchInflight.has(taskId)) return;
+    const owner = job.files.find((f) => f.targets.some((t) => t.taskId === taskId));
+    if (!owner) return;
+    this.previewFetchInflight.add(taskId);
+    const tPrev0 = typeof performance !== 'undefined' ? performance.now() : Date.now();
+    this.api.getTaskPreview(job.jobId, owner.fileId, taskId, offset, limit).subscribe({
+      next: (res) => {
+        logTextPerf('PREVIEW_FETCH', 'END', {
+          mode: job.outputMode,
+          jobId: job.jobId,
+          taskId,
+          fileExt: owner.format,
+          durationMs: (typeof performance !== 'undefined' ? performance.now() : Date.now()) - tPrev0,
+          pairs: res.pairs.length,
+          total: res.total,
+        });
+        this.previewFetchInflight.delete(taskId);
+        this.activeJob.update((cur) => {
+          if (!cur || cur.jobId !== job.jobId) return cur;
+          return {
+            ...cur,
+            files: cur.files.map((f) =>
+              f.fileId !== owner.fileId
+                ? f
+                : {
+                    ...f,
+                    targets: f.targets.map((t) =>
+                      t.taskId === taskId ? { ...t, previewPairs: res.pairs } : t
+                    ),
+                  }
+            ),
+          };
+        });
+      },
+      error: () => {
+        this.previewFetchInflight.delete(taskId);
+      },
+    });
   }
 
   private async cacheOutputsLocally(job: TranslationJob): Promise<void> {
@@ -584,11 +739,20 @@ export class TranslateStateService {
       const blobMap: Record<string, Blob> = {};
       for (const task of doneTasks) {
         if (!task.downloadUrl) continue;
+        const tBlob0 = typeof performance !== 'undefined' ? performance.now() : Date.now();
         const resp = await fetch(task.downloadUrl, { cache: 'no-store' });
         if (resp.ok) {
           const blob = await resp.blob();
           blobMap[task.taskId] = blob;
           urlMap[task.taskId] = URL.createObjectURL(blob);
+          logFilePerf('OUTPUT_BLOB_FETCH', 'END', {
+            mode: job.outputMode || task.outputMode,
+            jobId: job.jobId,
+            taskId: task.taskId,
+            fileExt: job.files[0]?.format,
+            durationMs: (typeof performance !== 'undefined' ? performance.now() : Date.now()) - tBlob0,
+            sizeBytes: blob.size,
+          });
         }
       }
       if (Object.keys(urlMap).length > 0) {

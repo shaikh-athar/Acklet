@@ -179,6 +179,63 @@ public class PlatformOpenService {
             throw new PlatformOpenException(FAILURE_MESSAGE);
         }
 
+        return uploadWithTokenRetry(platform, sessionId, displayName, targetFormat, app, fileBytes, actualSha256);
+    }
+
+    /**
+     * Uploads caller-provided output bytes (e.g. translated browser-cached files) directly
+     * to Google Drive and converts them to Google Docs/Sheets/Slides using the shared OAuth session.
+     */
+    public OpenResult openUploadedBytes(
+            String platform,
+            String sessionId,
+            String app,
+            String filename,
+            String targetFormat,
+            byte[] fileBytes,
+            boolean consentAccepted
+    ) {
+        if (!consentAccepted) {
+            throw new PlatformOpenException("Please accept consent before uploading.");
+        }
+        if (!isPlatformConfigured(platform)) {
+            throw new PlatformOpenException("Setup needed.");
+        }
+        if (fileBytes == null || fileBytes.length == 0) {
+            throw new PlatformOpenException("Uploaded file is empty.");
+        }
+        if (fileBytes.length > 26_214_400) {
+            throw new PlatformOpenException("File exceeds the 25 MB online preview limit.");
+        }
+
+        String accessToken = resolveUsableAccessToken(platform, sessionId);
+        if (accessToken == null || accessToken.isBlank()) {
+            return new OpenResult(true, buildAuthorizationUrl(platform, sessionId), null, null, null, 0L);
+        }
+
+        String displayName = (filename == null || filename.isBlank())
+                ? "translated-document"
+                : filename.replaceAll("[\\\\/\\r\\n\\t]+", "_").trim();
+        String resolvedFormat = (targetFormat != null && !targetFormat.isBlank())
+                ? targetFormat.toLowerCase().trim()
+                : extractExtension(displayName);
+        String actualSha256 = sha256Hex(fileBytes);
+        return uploadWithTokenRetry(platform, sessionId, displayName, resolvedFormat, app, fileBytes, actualSha256);
+    }
+
+    private OpenResult uploadWithTokenRetry(
+            String platform,
+            String sessionId,
+            String displayName,
+            String targetFormat,
+            String app,
+            byte[] fileBytes,
+            String actualSha256
+    ) {
+        String accessToken = resolveUsableAccessToken(platform, sessionId);
+        if (accessToken == null || accessToken.isBlank()) {
+            return new OpenResult(true, buildAuthorizationUrl(platform, sessionId), null, null, null, 0L);
+        }
         try {
             if ("google".equalsIgnoreCase(platform)) {
                 String webViewLink = uploadToGoogleDrive(accessToken, displayName, targetFormat, app, fileBytes);

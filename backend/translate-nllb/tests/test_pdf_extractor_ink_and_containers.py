@@ -195,16 +195,16 @@ def test_500_page_accepted_501_page_rejected_and_single_page_failure_isolated(tm
     assert not cid_val.valid and cid_val.needs_ocr
     assert any(i.startswith("UNMAPPED_CID_GLYPHS") for i in cid_val.issues)
 
-    # 2. 500-page PDF accepted; 501-page PDF rejected with exact STEP 2 message via /extract-pdf
-    p500 = tmp_path / "p500.pdf"
-    p501 = tmp_path / "p501.pdf"
-    _write_multipage_text_pdf(p500, 500)
-    _write_multipage_text_pdf(p501, 501)
+    # 2. 50-page PDF accepted; 51-page PDF rejected with exact STEP 1 message via /extract-pdf
+    p50 = tmp_path / "p50.pdf"
+    p51 = tmp_path / "p51.pdf"
+    _write_multipage_text_pdf(p50, 50)
+    _write_multipage_text_pdf(p51, 51)
 
-    res500 = extract_pdf_with_validation(p500, batch_pages=25)
-    assert res500["pageCount"] == 500
-    assert len(res500["blocks"]) == 500
-    assert res500["failedPages"] == []
+    res50 = extract_pdf_with_validation(p50, batch_pages=25)
+    assert res50["pageCount"] == 50
+    assert len(res50["blocks"]) == 50
+    assert res50["failedPages"] == []
 
     server = ThreadingHTTPServer(("127.0.0.1", 0), create_handler(NllbCt2Provider(model_path="/nonexistent")))
     port = server.server_address[1]
@@ -213,7 +213,7 @@ def test_500_page_accepted_501_page_rejected_and_single_page_failure_isolated(tm
     try:
         req = urllib.request.Request(
             f"http://127.0.0.1:{port}/extract-pdf",
-            data=json.dumps({"pdfPath": str(p501)}).encode("utf-8"),
+            data=json.dumps({"pdfPath": str(p51)}).encode("utf-8"),
             headers={"Content-Type": "application/json"},
             method="POST",
         )
@@ -224,7 +224,7 @@ def test_500_page_accepted_501_page_rejected_and_single_page_failure_isolated(tm
             raised = json.loads(err.read().decode("utf-8"))
             assert err.code == 400
         assert raised is not None
-        assert raised["message"] == "This PDF has 501 pages. The maximum is 500 pages."
+        assert raised["message"] == "This PDF has 51 pages. The maximum is 50 pages."
     finally:
         server.shutdown()
         server.server_close()

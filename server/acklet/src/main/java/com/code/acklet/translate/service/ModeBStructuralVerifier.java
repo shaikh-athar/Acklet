@@ -8,6 +8,7 @@ import com.code.acklet.translate.model.TranslateModels.ExtractedDocument;
 import com.code.acklet.translate.model.TranslateModels.SegmentUnit;
 import com.code.acklet.translate.model.TranslateModels.StructuralCheckResult;
 import com.code.acklet.translate.model.TranslateModels.TranslateOptions;
+import com.code.acklet.translate.util.TranslatePerfLogger;
 import lombok.RequiredArgsConstructor;
 import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.cos.COSName;
@@ -64,6 +65,19 @@ public class ModeBStructuralVerifier {
             List<String> translatedSegments,
             TranslateOptions options
     ) {
+        return verify(source, target, format, extracted, translatedSegments, options, null);
+    }
+
+    public StructuralCheckResult verify(
+            Path source,
+            Path target,
+            TranslateFormat format,
+            ExtractedDocument extracted,
+            List<String> translatedSegments,
+            TranslateOptions options,
+            String targetLanguage
+    ) {
+        long tVerify0 = System.currentTimeMillis();
         List<String> checks = new ArrayList<>();
         List<String> failures = new ArrayList<>();
         boolean bilingual = options != null && options.isBilingualOutput();
@@ -88,7 +102,7 @@ public class ModeBStructuralVerifier {
                 case DOCX -> verifyDocx(source, target, bilingual, checks, failures);
                 case PPTX -> verifyPptx(source, target, bilingual, checks, failures);
                 case XLSX -> verifyXlsx(source, target, checks, failures);
-                case PDF -> verifyPdf(source, target, checks, failures);
+                case PDF -> verifyPdf(source, target, extracted, translatedSegments, targetLanguage, checks, failures);
                 case ODT -> verifyOdt(source, target, checks, failures);
                 case EPUB -> verifyEpub(source, target, checks, failures);
                 case HTML -> verifyHtml(source, target, checks, failures);
@@ -103,6 +117,11 @@ public class ModeBStructuralVerifier {
         }
 
         boolean passed = failures.isEmpty();
+        TranslatePerfLogger.file("STRUCTURAL_VERIFY", "END",
+                options != null ? options.getOutputMode() : null, null, null,
+                format.getExtension(), targetLanguage != null ? ("- ->" + targetLanguage) : "-",
+                "durationMs", System.currentTimeMillis() - tVerify0,
+                "passed", passed, "checks", checks.size(), "failures", failures.size());
         String summary = passed
                 ? String.format("All %d structural integrity checks passed (%s, %d node(s) updated).",
                 checks.size(), format.getDisplayName(), changedNodes.size())
@@ -212,7 +231,15 @@ public class ModeBStructuralVerifier {
         }
     }
 
-    private void verifyPdf(Path source, Path target, List<String> checks, List<String> failures) throws Exception {
+    private void verifyPdf(
+            Path source,
+            Path target,
+            ExtractedDocument extracted,
+            List<String> translatedSegments,
+            String targetLanguage,
+            List<String> checks,
+            List<String> failures
+    ) throws Exception {
         try (PDDocument sDoc = Loader.loadPDF(source.toFile());
              PDDocument tDoc = Loader.loadPDF(target.toFile())) {
             checks.add("PDF opened cleanly in Apache PDFBox");
@@ -226,7 +253,76 @@ public class ModeBStructuralVerifier {
             boolean srcForm = sDoc.getDocumentCatalog().getAcroForm() != null;
             boolean tgtForm = tDoc.getDocumentCatalog().getAcroForm() != null;
             assertEqual("AcroForm preservation", srcForm, tgtForm, checks, failures);
+
+            // STEP 3 & STEP 8: Verify written PDF actually contains target script on translated pages
+            // and image-only pages stayed untouched.
+            if (targetLanguage != null && !targetLanguage.isBlank() && extracted != null && extracted.getSegments() != null) {
+                var targetInfo = com.code.acklet.translate.model.SupportedLanguages.find(targetLanguage).orElse(null);
+                if (targetInfo != null && targetInfo.script() != com.code.acklet.translate.model.SupportedLanguages.ScriptFamily.LATIN) {
+                    Set<Integer> pagesWithTargetTranslation = new TreeSet<>();
+                    Set<Integer> keptPages = new HashSet<>();
+                    if (extracted.getPageResults() != null) {
+                        for (var pr : extracted.getPageResults()) {
+                            if ("ORIGINAL_KEPT".equals(pr.getStatus()) || "FAILED".equals(pr.getStatus())) {
+                                keptPages.add(pr.getPageNumber());
+                            }
+                        }
+                    }
+                    List<SegmentUnit> segs = extracted.getSegments();
+                    for (int i = 0; i < segs.size(); i++) {
+                        SegmentUnit s = segs.get(i);
+                        int p = Math.max(1, s.getPageNumber());
+                        if (keptPages.contains(p) || s.isOverflowFlagged()) continue;
+                        String tgt = translatedSegments != null && i < translatedSegments.size() ? translatedSegments.get(i) : "";
+                        if (countScriptLetters(tgt, targetInfo.script()) >= 4) {
+                            pagesWithTargetTranslation.add(p);
+                        }
+                    }
+                    if (!pagesWithTargetTranslation.isEmpty()) {
+                        org.apache.pdfbox.text.PDFTextStripper stripper = new org.apache.pdfbox.text.PDFTextStripper();
+                        int verifiedPages = 0;
+                        int missingScriptPages = 0;
+                        for (int p : pagesWithTargetTranslation) {
+                            if (p < 1 || p > tDoc.getNumberOfPages()) continue;
+                            stripper.setStartPage(p);
+                            stripper.setEndPage(p);
+                            String outTxt = stripper.getText(tDoc);
+                            if (countScriptLetters(outTxt, targetInfo.script()) > 0) {
+                                verifiedPages++;
+                            } else {
+                                missingScriptPages++;
+                            }
+                        }
+                        if (verifiedPages > 0) {
+                            checks.add("Target-script (" + targetInfo.script().name() + ") present in " + verifiedPages + " written PDF page(s)");
+                        }
+                        if (missingScriptPages > 0) {
+                            failures.add("Output PDF is missing target script (" + targetInfo.script().name() + ") on "
+                                    + missingScriptPages + " of " + pagesWithTargetTranslation.size() + " translated page(s).");
+                        }
+                    }
+                }
+            }
         }
+    }
+
+    private static int countScriptLetters(String text, com.code.acklet.translate.model.SupportedLanguages.ScriptFamily script) {
+        if (text == null || text.isEmpty() || script == null) return 0;
+        int count = 0;
+        for (int i = 0; i < text.length(); i++) {
+            char c = text.charAt(i);
+            boolean hit = switch (script) {
+                case DEVANAGARI -> c >= 0x0900 && c <= 0x097F;
+                case GUJARATI -> c >= 0x0A80 && c <= 0x0AFF;
+                case ARABIC -> c >= 0x0600 && c <= 0x06FF;
+                case CYRILLIC -> c >= 0x0400 && c <= 0x04FF;
+                case THAI -> c >= 0x0E00 && c <= 0x0E7F;
+                case CJK -> (c >= 0x4E00 && c <= 0x9FFF) || (c >= 0x3040 && c <= 0x30FF) || (c >= 0xAC00 && c <= 0xD7AF);
+                default -> (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z');
+            };
+            if (hit) count++;
+        }
+        return count;
     }
 
     private void verifyOdt(Path source, Path target, List<String> checks, List<String> failures) throws Exception {

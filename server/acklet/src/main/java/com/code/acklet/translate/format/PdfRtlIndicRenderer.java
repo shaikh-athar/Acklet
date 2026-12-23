@@ -7,6 +7,7 @@ import com.code.acklet.translate.format.PdfLayoutVerifier.LayoutVerificationResu
 import com.code.acklet.translate.format.PdfLayoutVerifier.PlacedBox;
 import com.code.acklet.translate.model.SupportedLanguages;
 import com.code.acklet.translate.model.SupportedLanguages.ScriptFamily;
+import com.code.acklet.translate.util.TranslatePerfLogger;
 import com.ibm.icu.text.ArabicShaping;
 import com.ibm.icu.text.ArabicShapingException;
 import com.ibm.icu.text.Bidi;
@@ -462,12 +463,21 @@ public class PdfRtlIndicRenderer {
                 }
             }
         }
+        long tSave0 = System.currentTimeMillis();
         if (!toUnicodeOverridesByFont.isEmpty()) {
             patchSavedPdfToUnicodeCMaps(targetPdf, toUnicodeOverridesByFont);
         }
+        TranslatePerfLogger.file("PDF_TOUNICODE_PATCH", "END", null, null, null, "pdf", "- ->" + langInfo.code(),
+                "durationMs", System.currentTimeMillis() - tSave0,
+                "fonts", toUnicodeOverridesByFont.size());
+        long tVer0 = System.currentTimeMillis();
         LayoutVerificationResult verification = layoutVerifier.verifyPdfLayout(
                 sourcePdf, targetPdf, placedBoxes, unredactedBoxes, nonTextImageBoxes
         );
+        TranslatePerfLogger.file("PDF_LAYOUT_VERIFY", "END", null, null, null, "pdf", "- ->" + langInfo.code(),
+                "durationMs", System.currentTimeMillis() - tVer0,
+                "samplePages", verification.verificationSamplePages(),
+                "passed", verification.passed());
         if (!verification.passed()) {
             for (String fid : verification.failedSegmentIds()) {
                 if (!overflowIds.contains(fid)) {
@@ -1592,14 +1602,46 @@ public class PdfRtlIndicRenderer {
                     Map<Integer, String> glyphUniMap = toUnicodeOverridesByFont
                             .computeIfAbsent(fontKey, k -> new LinkedHashMap<>());
                     recordClusterToUnicode(seg.text(), shaped.glyphs(), hbFont, glyphUniMap);
+                    // Batch consecutive glyphs with zero baseline/x-offset adjustment into a single TJ/Tj run
+                    // while preserving exact HarfBuzz positioning whenever dx != 0 or dy != 0.
+                    StringBuilder tjRun = new StringBuilder();
+                    float runStartX = penX;
+                    boolean runOpen = false;
+                    float expectedPenX = penX;
                     for (ShapedGlyph g : shaped.glyphs()) {
-                        float gx = penX + (g.dx() * scale);
-                        float gy = baselineY + (g.dy() * scale);
-                        cs.setTextMatrix(Matrix.getTranslateInstance(gx, gy));
                         byte[] encoded = hbFont.encodeGlyphId(g.gid());
                         gidSet.add(g.gid());
-                        cs.appendRawCommands("<" + bytesToHex(encoded) + "> Tj\n");
-                        penX += g.ax() * scale;
+                        boolean exactZeroOffset = Math.abs(g.dx()) < 0.01f && Math.abs(g.dy()) < 0.01f;
+                        boolean contiguousX = Math.abs(penX - expectedPenX) < 0.05f;
+                        if (exactZeroOffset && runOpen && contiguousX) {
+                            tjRun.append(bytesToHex(encoded));
+                        } else {
+                            if (runOpen && tjRun.length() > 0) {
+                                cs.setTextMatrix(Matrix.getTranslateInstance(runStartX, baselineY));
+                                cs.appendRawCommands("<" + tjRun + "> Tj\n");
+                                tjRun.setLength(0);
+                                runOpen = false;
+                            }
+                            if (exactZeroOffset) {
+                                runStartX = penX;
+                                tjRun.append(bytesToHex(encoded));
+                                runOpen = true;
+                            } else {
+                                float gx = penX + (g.dx() * scale);
+                                float gy = baselineY + (g.dy() * scale);
+                                cs.setTextMatrix(Matrix.getTranslateInstance(gx, gy));
+                                cs.appendRawCommands("<" + bytesToHex(encoded) + "> Tj\n");
+                            }
+                        }
+                        float adv = g.ax() * scale;
+                        penX += adv;
+                        if (exactZeroOffset) {
+                            expectedPenX = penX;
+                        }
+                    }
+                    if (runOpen && tjRun.length() > 0) {
+                        cs.setTextMatrix(Matrix.getTranslateInstance(runStartX, baselineY));
+                        cs.appendRawCommands("<" + tjRun + "> Tj\n");
                     }
                     continue;
                 }
@@ -1697,6 +1739,7 @@ public class PdfRtlIndicRenderer {
 
         try (PDDocument savedDoc = Loader.loadPDF(pdfPath.toFile())) {
             boolean modified = false;
+            Set<COSStream> patchedStreams = Collections.newSetFromMap(new IdentityHashMap<>());
             for (PDPage page : savedDoc.getPages()) {
                 var resources = page.getResources();
                 if (resources == null) continue;
@@ -1707,7 +1750,7 @@ public class PdfRtlIndicRenderer {
                     Map<Integer, String> extras = findMatchingOverrides(base, overridesByBaseFont);
                     if (extras == null || extras.isEmpty()) continue;
                     COSStream existing = t0.getCOSObject().getCOSStream(COSName.TO_UNICODE);
-                    if (existing == null) continue;
+                    if (existing == null || !patchedStreams.add(existing)) continue;
                     String cmapText;
                     try (InputStream is = existing.createInputStream()) {
                         cmapText = new String(is.readAllBytes(), StandardCharsets.ISO_8859_1);

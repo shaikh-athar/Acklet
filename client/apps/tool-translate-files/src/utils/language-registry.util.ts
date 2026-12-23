@@ -111,14 +111,16 @@ export function partitionDropdownLanguages(
 }
 
 /**
- * Builds Landing preset chip rows dynamically from popular supported global registry entries.
+ * Builds rotating Landing preset chip rows dynamically from the canonical registry.
+ * Group 1 contains the popular supported global languages; subsequent groups cycle
+ * through the remaining supported global languages so presets change smoothly (6 per row).
  */
 export function buildLandingChipGroups(
   languages: LanguageInfo[],
   groupSize = 6
 ): DynamicPresetChip[][] {
-  const popular = getQuickChipLanguages(languages, null);
-  const chips: DynamicPresetChip[] = popular.map((l) => {
+  const size = Math.max(1, groupSize);
+  const toChip = (l: LanguageInfo): DynamicPresetChip => {
     const name = labelOf(l);
     return {
       id: `to-${l.code}`,
@@ -126,10 +128,34 @@ export function buildLandingChipGroups(
       title: `Translate document to ${name}${l.rtl ? ' (RTL)' : ''}`,
       targetLang: l.code,
     };
-  });
+  };
+
+  const popular = getQuickChipLanguages(languages, null);
+  const popularCodes = new Set(popular.map((l) => l.code.toLowerCase()));
+  const others = languages.filter(
+    (l) =>
+      !popularCodes.has(l.code.toLowerCase()) &&
+      !isRegional(l) &&
+      tierOf(l) === 'supported'
+  );
+
+  const ordered = [...popular, ...others];
+  if (ordered.length === 0) return [];
+
   const rows: DynamicPresetChip[][] = [];
-  for (let i = 0; i < chips.length; i += Math.max(1, groupSize)) {
-    rows.push(chips.slice(i, i + Math.max(1, groupSize)));
+  for (let i = 0; i < ordered.length; i += size) {
+    const slice = ordered.slice(i, i + size).map(toChip);
+    if (slice.length > 0 && slice.length < size && rows.length > 0) {
+      // Pad final rotating row with distinct popular entries so the 3x2 grid stays balanced
+      for (const fallback of popular) {
+        if (slice.length >= size) break;
+        const id = `to-${fallback.code}`;
+        if (!slice.some((c) => c.id === id)) {
+          slice.push(toChip(fallback));
+        }
+      }
+    }
+    rows.push(slice);
   }
   return rows;
 }

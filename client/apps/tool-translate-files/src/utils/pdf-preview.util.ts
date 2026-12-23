@@ -1,3 +1,5 @@
+import { logFilePerf } from './translate-perf-log.util';
+
 let workerConfigured = false;
 
 /**
@@ -26,9 +28,9 @@ export class LazyPdfRenderer {
 
   static async open(source: File | Blob | string, dpi = 140): Promise<LazyPdfRenderer> {
     const pdfjsLib = await import('pdfjs-dist');
-    const workerBase = (pdfjsLib as any).GlobalWorkerOptions;
-    if (workerBase && !workerBase.workerSrc) {
-      workerBase.workerSrc = `https://cdn.jsdelivr.net/npm/pdfjs-dist@${pdfjsLib.version}/build/pdf.worker.min.mjs`;
+    if (!workerConfigured && pdfjsLib.GlobalWorkerOptions) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = '/assets/pdfjs/pdf.worker.min.mjs';
+      workerConfigured = true;
     }
     const bytes = typeof source === 'string'
       ? new Uint8Array(await (await fetch(source)).arrayBuffer())
@@ -41,11 +43,20 @@ export class LazyPdfRenderer {
     if (!this.pdfDoc) return new Map();
     const lo = Math.max(1, startPage);
     const hi = Math.min(this.totalPagesCount, endPage);
+    const t0 = typeof performance !== 'undefined' ? performance.now() : Date.now();
     const results = new Map<number, string>();
     for (let p = lo; p <= hi; p++) {
       const url = await this.renderPage(p);
       if (url) results.set(p, url);
     }
+    logFilePerf('PREVIEW_RASTER_RANGE', 'END', {
+      fileExt: 'pdf',
+      durationMs: (typeof performance !== 'undefined' ? performance.now() : Date.now()) - t0,
+      startPage: lo,
+      endPage: hi,
+      pages: results.size,
+      dpi: this.dpi,
+    });
     return results;
   }
 

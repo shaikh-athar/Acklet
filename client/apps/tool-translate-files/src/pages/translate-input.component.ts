@@ -26,6 +26,7 @@ import { QueuedLocalFile, TranslateTone } from '../models/translate.models';
 import { TranslateStateService } from '../services/translate-state.service';
 import { partitionDropdownLanguages } from '../utils/language-registry.util';
 import { renderPdfToPageImages } from '../utils/pdf-preview.util';
+import { logFilePerf } from '../utils/translate-perf-log.util';
 
 const CLIENT_TEXT_PREVIEW_FORMATS = new Set([
   'txt',
@@ -214,9 +215,6 @@ const CLIENT_TEXT_PREVIEW_FORMATS = new Set([
                           <span class="tf-menu-item-main">
                             <span class="tf-menu-name">{{ lang.displayName || lang.name }}</span>
                             <span class="tf-menu-native">{{ lang.nativeName }}</span>
-                            @if (lang.qualityTier === 'experimental' || lang.experimental) {
-                              <span class="tf-exp-badge" title="Lower accuracy on some inputs">Experimental · Lower accuracy</span>
-                            }
                           </span>
                           @if (state.sourceLanguage() === lang.code) {
                             <ts-icon name="check" [size]="15" class="tf-menu-check" />
@@ -421,28 +419,6 @@ const CLIENT_TEXT_PREVIEW_FORMATS = new Set([
                   </div>
                 }
               </div>
-
-              @if (state.unreliableSummary().unreliable > 0) {
-                <div class="tf-gate-warning" role="alert">
-                  <div class="tf-gate-top">
-                    <ts-icon name="alert-triangle" [size]="15" />
-                    <span>
-                      {{ state.unreliableSummary().unreliable }} text block(s) failed validation
-                    </span>
-                  </div>
-                  <p class="tf-gate-msg">
-                    Flagged blocks are skipped unless you accept the risk below.
-                  </p>
-                  <label class="tf-check">
-                    <input
-                      type="checkbox"
-                      [ngModel]="state.acceptRiskyBlocks()"
-                      (ngModelChange)="state.acceptRiskyBlocks.set($event)"
-                    />
-                    <span>Translate flagged blocks anyway</span>
-                  </label>
-                </div>
-              }
 
               @if (state.capabilities()?.cloudOcrEnabled && state.unreliableSummary().scanned) {
                 <label class="tf-check tf-cloud-opt">
@@ -1590,8 +1566,16 @@ export class TranslateInputComponent implements OnInit {
   private async renderPdfPages(file: File, token: number): Promise<void> {
     if (typeof window === 'undefined' || typeof document === 'undefined') return;
     this.pdfLoading.set(true);
+    const t0 = typeof performance !== 'undefined' ? performance.now() : Date.now();
     try {
-      const imgs = await renderPdfToPageImages(file, 15);
+      // Render only the first few pages upfront so language detection stays snappy on large PDFs
+      const imgs = await renderPdfToPageImages(file, 3, 120);
+      logFilePerf('INPUT_PREVIEW_RASTER', 'END', {
+        fileExt: 'pdf',
+        durationMs: (typeof performance !== 'undefined' ? performance.now() : Date.now()) - t0,
+        pages: imgs.length,
+        dpi: 120,
+      });
       if (this.previewRenderToken === token) {
         this.pdfPageImages.set(imgs);
       }

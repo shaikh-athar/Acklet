@@ -32,6 +32,7 @@ DEFAULT_OCR_JOB_BUDGET_S = float(os.environ.get("OCR_JOB_BUDGET_SECONDS", "90.0"
 from PIL import Image
 
 from language_codes import SCRIPT_TO_TESSERACT
+from perf_log import cpu_ms, log_file, rss_mb
 from script_validator import BlockValidationResult, validate_block
 from text_normalizer import normalize_text
 
@@ -298,6 +299,9 @@ class OcrPipeline:
                     out = self._ocr_cache.get(cache_key)
                     if out is not None:
                         self._ocr_cache.move_to_end(cache_key)
+                cache_hit = out is not None
+                t_ocr0 = time.monotonic()
+                c_ocr0 = cpu_ms()
                 if out is None:
                     out = self._run_engine(eng_name, img, img_bytes, script_key, lang_set, timeout_seconds=max(1.0, min(30.0, rem)))
                     if out is not None:
@@ -305,6 +309,20 @@ class OcrPipeline:
                             self._ocr_cache[cache_key] = out
                             while len(self._ocr_cache) > self._cache_max_entries:
                                 self._ocr_cache.popitem(last=False)
+                log_file(
+                    "OCR_ENGINE",
+                    "END",
+                    file_ext="pdf",
+                    durationMs=int((time.monotonic() - t_ocr0) * 1000),
+                    cpuMs=cpu_ms() - c_ocr0,
+                    rssMb=rss_mb(),
+                    engine=eng_name,
+                    dpi=dpi,
+                    script=script_key,
+                    cacheHit=cache_hit,
+                    valid=bool(out and out.validation.valid),
+                    confidence=round(out.confidence, 3) if out else 0.0,
+                )
                 attempt = {
                     "engine": eng_name,
                     "dpi": dpi,

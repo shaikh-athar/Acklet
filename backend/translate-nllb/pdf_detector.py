@@ -22,6 +22,7 @@ from typing import Any, Dict, List, Optional
 import fitz
 
 from font_glyph_repair import parse_ttf_gid_to_char
+from perf_log import cpu_ms, log_text, rss_mb
 from script_validator import classify_page_quality, detect_dominant_script
 from text_normalizer import normalize_text
 
@@ -170,6 +171,7 @@ def detect_pdf_fast(
     avg_chars_per_page = (sample_chars / max(1, clean_pages)) if clean_pages > 0 else 0.0
     char_count_est = int(round(avg_chars_per_page * total_pages))
 
+    dur_ms = max(1, int((time.perf_counter() - t0) * 1000))
     result = {
         "fileSha256": sha,
         "pageCount": total_pages,
@@ -182,8 +184,21 @@ def detect_pdf_fast(
         "charCountEstimate": char_count_est,
         "ocrUsed": False,
         "cacheHit": False,
-        "durationMs": max(1, int((time.perf_counter() - t0) * 1000)),
+        "durationMs": dur_ms,
     }
+    log_text(
+        "DETECTION",
+        "END",
+        file_ext="pdf",
+        durationMs=dur_ms,
+        cpuMs=cpu_ms(),
+        rssMb=rss_mb(),
+        pages=total_pages,
+        samplePages=clean_pages,
+        skippedPages=skipped_unusable,
+        script=detected_script,
+        cacheHit=False,
+    )
 
     with _cache_lock:
         _detection_cache[sha] = dict(result)

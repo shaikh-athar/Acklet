@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { LanguageInfo } from '../models/translate.models';
 import {
+  buildLandingChipGroups,
   compareLanguagesForDropdown,
   getQuickChipLanguages,
   partitionDropdownLanguages,
@@ -100,5 +101,22 @@ describe('language-registry STEP 7 dropdown & quick chips rules', () => {
     expect(sorted[0].code).toBe('ar');
     expect(sorted[1].code).toBe('xx-fail');
     expect(sorted[2].code).toBe('zh-Hans');
+  });
+
+  it('buildLandingChipGroups creates rotating groups of supported global languages starting with popular', () => {
+    const extended: LanguageInfo[] = [
+      ...SAMPLE_REGISTRY,
+      { code: 'de', name: 'German', displayName: 'German', nativeName: 'Deutsch', script: 'LATIN', rtl: false, popular: false, qualityTier: 'supported' },
+      { code: 'ja', name: 'Japanese', displayName: 'Japanese', nativeName: '日本語', script: 'CJK', rtl: false, popular: false, qualityTier: 'supported' },
+      { code: 'fr', name: 'French', displayName: 'French', nativeName: 'Français', script: 'LATIN', rtl: false, popular: true, qualityTier: 'supported' },
+      { code: 'es', name: 'Spanish', displayName: 'Spanish', nativeName: 'Español', script: 'LATIN', rtl: false, popular: true, qualityTier: 'supported' },
+    ];
+    const groups = buildLandingChipGroups(extended, 6);
+    expect(groups.length).toBeGreaterThan(1);
+    expect(groups[0]).toHaveLength(6);
+    expect(groups[0].map((c) => c.targetLang)).toEqual(['hi', 'ar', 'en', 'gu', 'fr', 'es']);
+    expect(groups[1].some((c) => c.targetLang === 'zh-Hans')).toBe(true);
+    expect(groups.flat().some((c) => c.targetLang === 'th')).toBe(false);
+    expect(groups.flat().some((c) => c.targetLang === 'xx-fail')).toBe(false);
   });
 });

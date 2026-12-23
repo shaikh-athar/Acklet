@@ -25,7 +25,9 @@ class TranslationRequest:
     target_language: str
     glossary: Dict[str, str] = field(default_factory=dict)
     max_segment_tokens: int = 256
-    batch_size: int = 24
+    batch_size: int = 16
+    beam_size: Optional[int] = None
+    max_new_tokens_mult: Optional[float] = None
     timeout_seconds: int = DEFAULT_TIMEOUT_SECONDS
 
 
