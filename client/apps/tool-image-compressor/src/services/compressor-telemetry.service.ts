@@ -1,5 +1,6 @@
 // apps/tool-image-compressor/src/services/compressor-telemetry.service.ts
 import { Injectable, signal, computed } from '@angular/core';
+import { getCompressorI18n, tc } from './compressor-i18n.util';
 
 export interface TelemetryEvent {
   eventName: string;
@@ -117,6 +118,18 @@ const DIAGNOSTIC_ADVICE: Record<
   providedIn: 'root'
 })
 export class CompressorTelemetryService {
+  private get i18n() {
+    return getCompressorI18n();
+  }
+
+  private readonly diagnosticAdviceKeys: Partial<Record<DiagnosticErrorCode, string>> = {
+    DECODING_ERROR: 'image-compressor.telemetryAdvice.decodingError',
+    WORKER_FAILURE: 'image-compressor.telemetryAdvice.workerFailure',
+    OUT_OF_MEMORY: 'image-compressor.telemetryAdvice.outOfMemory',
+    OPTIMIZATION_TARGET_FAILED: 'image-compressor.telemetryAdvice.targetUnreachable',
+    ZIP_GENERATION_FAILED: 'image-compressor.telemetryAdvice.zipFailed',
+    METADATA_PARSE_FAILED: 'image-compressor.telemetryAdvice.exifStripped'
+  };
   readonly isEnabled = signal<boolean>(true);
   private readonly _recentDiagnostics = signal<DiagnosticErrorReport[]>([]);
   private readonly _metrics = signal<OperationalMetricsSummary>({
@@ -248,12 +261,15 @@ export class CompressorTelemetryService {
       recoverable: true
     };
 
+    const adviceKey = this.diagnosticAdviceKeys[code];
+    const resolvedAdvice = adviceKey ? tc(this.i18n, adviceKey) : meta.advice;
+
     const report: DiagnosticErrorReport = {
       id: `diag-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       code,
       category: meta.category,
       message,
-      actionableAdvice: meta.advice,
+      actionableAdvice: resolvedAdvice,
       recoverable: meta.recoverable,
       timestamp: Date.now(),
       context

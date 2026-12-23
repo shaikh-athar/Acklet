@@ -1,0 +1,22 @@
+{
+  "tag": "optA_poisson_tex0",
+  "detection": {
+    "total_images": 50,
+    "clean_images": 30,
+    "watermarked_images": 20,
+    "false_positive_images": 0,
+    "false_positive_regions": 0,
+    "missed_watermarks": 0,
+    "fp_details": [],
+    "miss_details": []
+  },
+  "removal": {
+    "count": 20,
+    "avg_roi_psnr": 18.73,
+    "avg_roi_ssim": 0.7151,
+    "avg_full_psnr": 31.79,
+    "avg_full_ssim": 0.9839,
+    "max_outside_mask_diff_png": 0,
+    "avg_ms": 4370.5
+  }
+}

@@ -14,15 +14,16 @@ import { AudioFileStoreService, AudioOutputViewComponent, navigateToAudioScreen 
 import { AUDIO_CONVERTER_CONTENT } from '../config/audio-converter.content';
 import { AudioConverterStateService } from '../services/audio-converter-state.service';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-audio-converter-output',
   standalone: true,
-  imports: [AudioOutputViewComponent, TsNextStepSuggestionsComponent],
+  imports: [AudioOutputViewComponent, TsNextStepSuggestionsComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (state.exportResult(); as res) {
       <acklet-audio-output-view
-        ariaLabel="Converted audio output"
+        [ariaLabel]="'audio-converter.audioConverterOutput.convertedAudioOutputAria' | transloco"
         [heading]="state.batchOutputs().length > 1 ? content.output.batchHeading : content.output.heading"
         [subheading]="state.batchOutputs().length > 1 ? content.output.batchSubheading : content.output.subheading"
         [downloadLabel]="state.batchOutputs().length > 1 ? content.output.downloadZipLabel : content.output.downloadLabel"

@@ -3,10 +3,11 @@ import { Component, output, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TsIconComponent, ToolI18nService } from '@acklet/tool-shell';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-wipe-data-modal',
   standalone: true,
-  imports: [CommonModule, TsIconComponent],
+  imports: [CommonModule, TsIconComponent, TranslocoPipe],
   template: `
     <div class="modal-backdrop animate-fade-in" (click)="close.emit()" role="dialog" aria-modal="true" aria-labelledby="wipe-title">
       <div class="modal-dialog" (click)="$event.stopPropagation()">

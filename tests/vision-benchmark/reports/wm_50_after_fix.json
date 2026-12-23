@@ -1,0 +1,46 @@
+{
+  "tag": "after_fix",
+  "detection": {
+    "total_images": 50,
+    "clean_images": 30,
+    "watermarked_images": 20,
+    "false_positive_images": 0,
+    "false_positive_regions": 0,
+    "missed_watermarks": 1,
+    "fp_details": [],
+    "miss_details": [
+      {
+        "id": "pos_sea_02",
+        "category": "sea",
+        "coverage": 0.485,
+        "regions": [
+          {
+            "x": 347,
+            "y": 261,
+            "width": 111,
+            "height": 37,
+            "confidence": 0.99,
+            "source": "ocr"
+          },
+          {
+            "x": 495,
+            "y": 261,
+            "width": 53,
+            "height": 37,
+            "confidence": 0.9044759114331422,
+            "source": "ocr"
+          }
+        ]
+      }
+    ]
+  },
+  "removal": {
+    "count": 20,
+    "avg_roi_psnr": 39.61,
+    "avg_roi_ssim": 0.9237,
+    "avg_full_psnr": 50.01,
+    "avg_full_ssim": 0.9938,
+    "max_outside_mask_diff_png": 0,
+    "avg_ms": 5937.7
+  }
+}

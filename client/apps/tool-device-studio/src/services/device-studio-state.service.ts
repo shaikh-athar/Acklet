@@ -1,5 +1,7 @@
 // apps/tool-device-studio/src/services/device-studio-state.service.ts
-import { Injectable, signal, computed } from '@angular/core';
+import { Injectable, signal, computed, inject } from '@angular/core';
+import { TOAST_DURATION_MS, ToastService, ToolI18nService } from '@acklet/tool-shell';
+import { tKey } from '@acklet/shared';
 import { DeviceStudioTab, MeetingReadinessResult } from '../models/device.models';
 
 export function routeToModule(pathname: string): DeviceStudioTab {
@@ -152,6 +154,20 @@ export function resetDeviceStudioScroll(): void {
   providedIn: 'root'
 })
 export class DeviceStudioStateService {
+  private readonly i18n: ToolI18nService | null = (() => {
+    try {
+      return inject(ToolI18nService, { optional: true });
+    } catch {
+      return null;
+    }
+  })();
+  private readonly toastService: ToastService | null = (() => {
+    try {
+      return inject(ToastService, { optional: true });
+    } catch {
+      return null;
+    }
+  })();
   private readonly _activeTab = signal<DeviceStudioTab>('landing');
   private readonly _toastMessage = signal<string | null>(null);
   private toastTimer: ReturnType<typeof setTimeout> | null = null;
@@ -167,17 +183,17 @@ export class DeviceStudioStateService {
   // Meeting Readiness State
   public readonly meetingReadiness = signal<MeetingReadinessResult>({
     camera: 'untested',
-    cameraDetail: 'Not tested',
+    cameraDetail: '',
     mic: 'untested',
-    micDetail: 'Not tested',
+    micDetail: '',
     speaker: 'untested',
-    speakerDetail: 'Not tested',
+    speakerDetail: '',
     network: 'untested',
-    networkDetail: 'Not tested',
+    networkDetail: '',
     screenShare: 'untested',
-    screenShareDetail: 'Not tested',
+    screenShareDetail: '',
     overallScore: 0,
-    summaryText: 'Click "Run Quick Check" to run a complete diagnostic.',
+    summaryText: '',
     appsReadiness: {
       zoom: false,
       meet: false,
@@ -191,15 +207,16 @@ export class DeviceStudioStateService {
 
   // Overall status based on component states
   public readonly overallStatus = computed<string>(() => {
+    this.i18n?.locale();
     const mr = this.meetingReadiness();
     const states = [mr.camera, mr.mic, mr.speaker, mr.network, mr.screenShare];
     if (states.some(s => s === 'fail')) {
-      return 'Needs attention';
+      return tKey('device-studio.meetingReadiness.needsAttention');
     }
     if (states.some(s => s === 'warn')) {
-      return 'Some issues';
+      return tKey('device-studio.meetingReadiness.someIssues');
     }
-    return 'All clear';
+    return tKey('device-studio.meetingReadiness.allClear');
   });
 
   // Dynamic Device Health Score (PASS = 100, WARNING = 50, FAIL = 0, untested excluded)
@@ -248,15 +265,16 @@ export class DeviceStudioStateService {
     this.setActiveTab(tab);
   }
 
-  public showToast(message: string, durationMs = 3000): void {
+  public showToast(message: string, _durationMs = TOAST_DURATION_MS): void {
     if (this.toastTimer) {
       clearTimeout(this.toastTimer);
     }
     this._toastMessage.set(message);
+    this.toastService?.info(message);
     this.toastTimer = setTimeout(() => {
       this._toastMessage.set(null);
       this.toastTimer = null;
-    }, durationMs);
+    }, TOAST_DURATION_MS);
   }
 
   public markModuleTested(module: 'webcam' | 'microphone' | 'speaker' | 'speed' | 'ip' | 'screen'): void {

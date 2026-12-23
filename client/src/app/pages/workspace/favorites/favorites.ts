@@ -8,23 +8,23 @@ import { SpotlightDirective } from '../../../shared/directives/spotlight.directi
 import { ToolsService } from '../../../core/services/tools.service';
 import { Tool } from '../../../core/models/tool.model';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-workspace-favorites',
   standalone: true,
-  imports: [RouterLink, CommonModule, IconComponent, ToolMappedIconComponent, SpotlightDirective],
+  imports: [RouterLink, CommonModule, IconComponent, ToolMappedIconComponent, SpotlightDirective, TranslocoPipe],
   template: `
     <div class="favorites-root page-enter">
       <header class="mb-8">
-        <h1 class="page-title">Favorite Tools</h1>
-        <p class="page-subtitle">Your pinned tools for quick access. Launch or unpin tools instantly.</p>
+        <h1 class="page-title">{{ 'portal.favorites.favoriteTools' | transloco }}</h1>
+        <p class="page-subtitle">{{ 'portal.favorites.yourPinnedToolsForQuickAccess' | transloco }}</p>
       </header>
 
       <div class="favorites-grid">
         @for (tool of favorites(); track tool.id) {
           <div
             class="fav-card card-spotlight"
-            appSpotlight
-            [style.--tool-color]="tool.color"
+            appSpotlight [style.--tool-color]="tool.color"
             (pointerenter)="hoveredSlug.set(tool.slug)"
             (pointerleave)="clearHovered(tool.slug)"
           >
@@ -40,8 +40,8 @@ import { Tool } from '../../../core/models/tool.model';
               <p class="fav-desc">{{ tool.shortDescription }}</p>
             </div>
             <div class="fav-actions mt-4">
-              <a [routerLink]="['/tools', tool.slug]" class="btn btn-secondary btn-sm">Launch Tool</a>
-              <button class="icon-btn btn-unpin" (click)="unpin(tool)" aria-label="Unpin tool">
+              <a [routerLink]="['/tools', tool.slug]" class="btn btn-secondary btn-sm">{{ 'portal.favorites.launchTool' | transloco }}</a>
+              <button class="icon-btn btn-unpin" (click)="unpin(tool)" [attr.aria-label]="'portal.favorites.unpinToolAria' | transloco">
                 <app-icon name="star" class="size-4 text-warning-500 fill-warning-500" />
               </button>
             </div>
@@ -49,9 +49,9 @@ import { Tool } from '../../../core/models/tool.model';
         } @empty {
           <div class="empty-state glass p-8 text-center">
             <app-icon name="star" class="size-8 text-neutral-500 mb-2" />
-            <h3 class="empty-title">No favorites yet</h3>
-            <p class="empty-desc mb-4">Go to the solutions page and pin your most used tools.</p>
-            <a routerLink="/tools" class="btn btn-primary">Browse Solutions</a>
+            <h3 class="empty-title">{{ 'portal.favorites.noFavoritesYet' | transloco }}</h3>
+            <p class="empty-desc mb-4">{{ 'portal.favorites.goToTheSolutionsPageAnd' | transloco }}</p>
+            <a routerLink="/tools" class="btn btn-primary">{{ 'portal.favorites.browseSolutions' | transloco }}</a>
           </div>
         }
       </div>

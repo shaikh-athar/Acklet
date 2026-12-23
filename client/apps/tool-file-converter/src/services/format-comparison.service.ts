@@ -1,5 +1,6 @@
 // client/apps/tool-file-converter/src/services/format-comparison.service.ts
 import { Injectable, signal } from '@angular/core';
+import { getConverterI18n, tfc, tfcNum } from './converter-i18n.util';
 
 export interface FormatTileResult {
   format: 'webp' | 'avif' | 'png' | 'jpg';
@@ -117,10 +118,13 @@ export class FormatComparisonService {
   }
 
   formatBytes(bytes: number): string {
+    const i18n = getConverterI18n();
     if (bytes >= 1024 * 1024) {
-      return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+      const val = tfcNum(i18n, bytes / (1024 * 1024), { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+      return `${val} ${tfc(i18n, 'common.units.mb')}`;
     }
-    return `${Math.round(bytes / 1024)} KB`;
+    const val = tfcNum(i18n, Math.round(bytes / 1024), { maximumFractionDigits: 0 });
+    return `${val} ${tfc(i18n, 'common.units.kb')}`;
   }
 }
 

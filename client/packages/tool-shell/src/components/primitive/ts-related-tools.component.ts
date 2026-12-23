@@ -6,14 +6,15 @@ import { getToolUrl } from '@acklet/shared';
 import { TsIconComponent } from '../icon/ts-icon.component';
 import { TsToolTileComponent } from './ts-tool-tile.component';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'ts-related-tools',
   standalone: true,
-  imports: [CommonModule, TsIconComponent, TsToolTileComponent],
+  imports: [CommonModule, TsIconComponent, TsToolTileComponent, TranslocoPipe],
   template: `
     @if (tools() && tools()!.length > 0) {
       <div class="ts-related-card-root">
-        <h4 class="ts-related-heading">Related tools</h4>
+        <h4 class="ts-related-heading">{{ 'shell.tsRelatedTools.relatedTools' | transloco }}</h4>
         <div class="ts-related-list">
           @for (tool of tools()!.slice(0, 3); track tool.slug) {
             <a

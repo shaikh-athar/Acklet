@@ -26,8 +26,9 @@ import {
   PresetChipItem,
   ToolHeroComponent,
   ToolShellComponent,
+  ToastService,
+  bindToastSignal,
   TsDropboxButtonComponent,
-  TsErrorBannerComponent,
   TsIconComponent,
   TsNextStepSuggestionsComponent,
   TsProgressBarComponent,
@@ -88,6 +89,7 @@ import {
 } from '../components/pdf-system-preview-overlay.component';
 import { PDF_WORKSPACE_SHARED_STYLES } from './pdf-workspace.styles';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 type CropHandleId = 'body' | 'nw' | 'n' | 'ne' | 'e' | 'se' | 's' | 'sw' | 'w';
 
 const CROP_HANDLES: ReadonlyArray<{ id: Exclude<CropHandleId, 'body'>; label: string }> = [
@@ -101,11 +103,7 @@ const CROP_HANDLES: ReadonlyArray<{ id: Exclude<CropHandleId, 'body'>; label: st
   { id: 'w', label: 'Left crop handle' }
 ];
 
-const CROP_HERO_SOURCES: HeroSourceOption[] = DEFAULT_HERO_SOURCES.map((src) => {
-  if (src.id === 'drive') return { ...src, label: 'Choose from Drive' };
-  if (src.id === 'dropbox') return { ...src, label: 'Choose from Dropbox' };
-  return src;
-});
+const CROP_HERO_SOURCES: HeroSourceOption[] = DEFAULT_HERO_SOURCES;
 
 @Component({
   selector: 'app-pdf-crop-page',
@@ -119,12 +117,11 @@ const CROP_HERO_SOURCES: HeroSourceOption[] = DEFAULT_HERO_SOURCES.map((src) => 
     DropZoneDirective,
     TsIconComponent,
     TsDropboxButtonComponent,
-    TsErrorBannerComponent,
     TsProgressBarComponent,
     TsTooltipDirective,
     PdfSystemPreviewOverlayComponent,
     PdfPageEditorComponent,
-    TsNextStepSuggestionsComponent
+    TsNextStepSuggestionsComponent, TranslocoPipe
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -154,7 +151,7 @@ const CROP_HERO_SOURCES: HeroSourceOption[] = DEFAULT_HERO_SOURCES.map((src) => 
           [subtext]="landing.subtext"
           [showPrivacyBadge]="false"
           [selectButtonLabel]="'Select files'"
-          [selectButtonAriaLabel]="'Select a PDF file to crop or rotate'"
+          [selectButtonAriaLabel]="'pdf.pages.selectToCropAria' | transloco"
           [sources]="heroSources"
           [multiple]="false"
           [acceptedFormats]="limits.acceptedFormatsAttr"
@@ -164,12 +161,11 @@ const CROP_HERO_SOURCES: HeroSourceOption[] = DEFAULT_HERO_SOURCES.map((src) => 
           [maxFiles]="1"
           [dropOverlayText]="landing.dropOverlayText"
           [popularLabel]="landing.popularLabel"
-          popularAriaLabel="Popular PDF crop and rotate tasks"
+          [popularAriaLabel]="'pdf.pages.popularCropAria' | transloco"
           [chipGroups]="landing.chipGroups"
           [chipCycleIntervalMs]="4000"
           [activeChipId]="selectedPresetId()"
           [openPickerOnChipSelect]="true"
-          [externalError]="fileValidationError()"
           (presetSelected)="onPresetSelected($event)"
           (filesSelected)="onFilesSelected($event)"
           (filesRejected)="onDropRejected($event)"
@@ -179,65 +175,64 @@ const CROP_HERO_SOURCES: HeroSourceOption[] = DEFAULT_HERO_SOURCES.map((src) => 
         <section
           class="pdf-result-view-card crop-result-card"
           role="region"
-          aria-label="Cropped PDF result"
+          [attr.aria-label]="'pdf.pdfCropPage.croppedPdfResultAria' | transloco"
         >
           <div class="result-top-bar">
             <button
               type="button"
-              hlmBtn
-              variant="ghost"
+              hlmBtn variant="ghost"
               size="sm"
               (click)="backToWorkspace()"
             >
               <ts-icon name="arrow-left" [size]="15" />
-              <span>Back</span>
+              <span>{{ 'common.actions.back' | transloco }}</span>
             </button>
           </div>
 
           <div class="result-heading-block">
-            <h2 class="result-ready-title">Your cropped PDF is ready</h2>
+            <h2 class="result-ready-title">{{ 'pdf.pdfCropPage.yourCroppedPdfIsReady' | transloco }}</h2>
             <div class="result-stats-line">
-              {{ res.summaryLine }} &middot; {{ formatSize(res.sizeBytes) }}
+              {{ 'pdf.pdfCropPage.middot' | transloco : { v0: (res.summaryLine), v1: (formatSize(res.sizeBytes)) } }}
             </div>
           </div>
 
           <!-- Before & After First-Page Comparison -->
-          <div class="crop-before-after-grid" aria-label="Before and after comparison">
+          <div class="crop-before-after-grid" [attr.aria-label]="'pdf.pdfCropPage.beforeAndAfterComparisonAria' | transloco">
             <div class="crop-ba-card">
-              <span class="crop-ba-label">Before</span>
+              <span class="crop-ba-label">{{ 'pdf.pdfCompressPage.before' | transloco }}</span>
               <button
                 type="button"
                 class="crop-ba-frame"
                 (click)="openInputPreview()"
-                aria-label="Preview original PDF"
+                [attr.aria-label]="'pdf.pdfCropPage.previewOriginalPdfAria' | transloco"
               >
                 @if (beforeThumbUrl(); as beforeThumb) {
-                  <img [src]="beforeThumb" alt="Original page 1" class="crop-ba-img" />
+                  <img [src]="beforeThumb" [attr.alt]="'pdf.pdfCropPage.originalPage1' | transloco" class="crop-ba-img" />
                 } @else {
-                  <span class="file-thumb-fallback">Original</span>
+                  <span class="file-thumb-fallback">{{ 'common.formats.original' | transloco }}</span>
                 }
               </button>
             </div>
 
             <div class="crop-ba-card">
-              <span class="crop-ba-label">After</span>
+              <span class="crop-ba-label">{{ 'pdf.pdfCompressPage.after' | transloco }}</span>
               <button
                 type="button"
                 class="crop-ba-frame is-after"
                 (click)="openOutputPreview()"
-                aria-label="Preview cropped PDF"
+                [attr.aria-label]="'pdf.pdfCropPage.previewCroppedPdfAria' | transloco"
               >
                 @if (afterThumbUrl(); as afterThumb) {
-                  <img [src]="afterThumb" alt="Cropped page 1" class="crop-ba-img" />
+                  <img [src]="afterThumb" [attr.alt]="'pdf.pdfCropPage.croppedPage1' | transloco" class="crop-ba-img" />
                 } @else {
-                  <span class="file-thumb-fallback">Cropped</span>
+                  <span class="file-thumb-fallback">{{ 'pdf.pdfCropPage.cropped' | transloco }}</span>
                 }
               </button>
             </div>
           </div>
 
           <div class="control-section">
-            <label class="control-label" for="crop-output-filename">Output file name</label>
+            <label class="control-label" for="crop-output-filename">{{ 'pdf.pdfCompressPage.outputFileName' | transloco }}</label>
             <div class="output-filename-group" [class.is-invalid]="!!filenameError()">
               <input
                 id="crop-output-filename"
@@ -247,7 +242,7 @@ const CROP_HERO_SOURCES: HeroSourceOption[] = DEFAULT_HERO_SOURCES.map((src) => 
                 [value]="outputFilenameBase()"
                 (input)="onOutputFilenameInput($any($event.target).value)"
                 (blur)="normalizeFilenameOnBlur()"
-                placeholder="cropped"
+                [placeholder]="'pdf.pdfCropPage.croppedPlaceholder' | transloco"
                 aria-describedby="crop-output-ext-addon"
               />
               <span id="crop-output-ext-addon" class="output-filename-ext-addon">.pdf</span>
@@ -260,23 +255,21 @@ const CROP_HERO_SOURCES: HeroSourceOption[] = DEFAULT_HERO_SOURCES.map((src) => 
           <div class="result-actions-row">
             <button
               type="button"
-              hlmBtn
-              variant="outline"
+              hlmBtn variant="outline"
               (click)="openOutputPreview()"
             >
               <ts-icon name="eye" [size]="16" />
-              <span>Preview</span>
+              <span>{{ 'pdf.pdfCompressPage.preview' | transloco }}</span>
             </button>
 
             <button
               type="button"
-              hlmBtn
-              variant="default"
+              hlmBtn variant="default"
               [disabled]="!!filenameError()"
               (click)="downloadResult()"
             >
               <ts-icon name="download" [size]="16" />
-              <span>Download</span>
+              <span>{{ 'common.actions.download' | transloco }}</span>
             </button>
 
             @if (cloudDropbox?.isConfigured()) {
@@ -299,23 +292,21 @@ const CROP_HERO_SOURCES: HeroSourceOption[] = DEFAULT_HERO_SOURCES.map((src) => 
 
             <button
               type="button"
-              hlmBtn
-              variant="outline"
+              hlmBtn variant="outline"
               (click)="cropAgain()"
             >
               <ts-icon name="crop" [size]="16" />
-              <span>Crop again</span>
+              <span>{{ 'pdf.pdfCropPage.cropAgain' | transloco }}</span>
             </button>
 
             <button
               type="button"
-              hlmBtn
-              variant="ghost"
+              hlmBtn variant="ghost"
               class="pdf-danger-outline-btn"
               (click)="startOver()"
             >
               <ts-icon name="rotate-ccw" [size]="16" />
-              <span>Start over</span>
+              <span>{{ 'pdf.pdfCompressPage.startOver' | transloco }}</span>
             </button>
           </div>
 
@@ -323,41 +314,38 @@ const CROP_HERO_SOURCES: HeroSourceOption[] = DEFAULT_HERO_SOURCES.map((src) => 
             <div class="downloaded-confirmation-box" role="status" aria-live="polite">
               <span class="downloaded-status-pill">
                 <ts-icon name="check-circle" [size]="16" />
-                <span>Downloaded</span>
+                <span>{{ 'pdf.pdfCompressPage.downloaded' | transloco }}</span>
               </span>
 
               <div class="downloaded-handoff-links">
                 <button
                   type="button"
-                  hlmBtn
-                  variant="outline"
+                  hlmBtn variant="outline"
                   size="sm"
                   (click)="handoffToTool('pdf-compress')"
                 >
                   <ts-icon name="minimize-2" [size]="14" />
-                  <span>Compress this PDF</span>
+                  <span>{{ 'pdf.pdfCropPage.compressThisPdf' | transloco }}</span>
                 </button>
 
                 <button
                   type="button"
-                  hlmBtn
-                  variant="outline"
+                  hlmBtn variant="outline"
                   size="sm"
                   (click)="handoffToTool('pdf-split')"
                 >
                   <ts-icon name="scissors" [size]="14" />
-                  <span>Split this PDF</span>
+                  <span>{{ 'pdf.pdfCompressPage.splitThisPdf' | transloco }}</span>
                 </button>
 
                 <button
                   type="button"
-                  hlmBtn
-                  variant="outline"
+                  hlmBtn variant="outline"
                   size="sm"
                   (click)="handoffToTool('pdf-organize')"
                 >
                   <ts-icon name="layout-grid" [size]="14" />
-                  <span>Organize this PDF</span>
+                  <span>{{ 'pdf.pdfCropPage.organizeThisPdf' | transloco }}</span>
                 </button>
               </div>
             </div>
@@ -394,7 +382,7 @@ const CROP_HERO_SOURCES: HeroSourceOption[] = DEFAULT_HERO_SOURCES.map((src) => 
         <section
           class="pdf-workspace-card crop-workspace-card"
           role="region"
-          aria-label="PDF Crop workspace"
+          [attr.aria-label]="'pdf.pdfCropPage.pdfCropWorkspaceAria' | transloco"
           [class.is-drag-over]="isWorkspaceDrag()"
           tsDropZone
           [acceptedExtensions]="limits.acceptedExtensions"
@@ -407,7 +395,7 @@ const CROP_HERO_SOURCES: HeroSourceOption[] = DEFAULT_HERO_SOURCES.map((src) => 
         >
           <header class="workspace-header">
             <div class="workspace-title-group">
-              <h2 class="workspace-title">Crop &amp; Rotate PDF</h2>
+              <h2 class="workspace-title">{{ 'pdf.pdfCropPage.cropAmpRotatePdf' | transloco }}</h2>
               <span class="workspace-meta-line">
                 {{ doc.name }} &middot; {{ doc.sizeLabel }} &middot; {{ doc.pageCount }} {{ doc.pageCount === 1 ? 'page' : 'pages' }}
               </span>
@@ -416,36 +404,27 @@ const CROP_HERO_SOURCES: HeroSourceOption[] = DEFAULT_HERO_SOURCES.map((src) => 
             <div class="workspace-header-actions">
               <button
                 type="button"
-                hlmBtn
-                variant="outline"
+                hlmBtn variant="outline"
                 size="sm"
                 [disabled]="isProcessing()"
                 (click)="openReplacePicker()"
               >
                 <ts-icon name="file-plus" [size]="14" />
-                <span>Change file</span>
+                <span>{{ 'pdf.pdfCompressPage.changeFile' | transloco }}</span>
               </button>
               <button
                 type="button"
-                hlmBtn
-                variant="ghost"
+                hlmBtn variant="ghost"
                 size="sm"
                 class="pdf-danger-outline-btn"
                 [disabled]="isProcessing()"
                 (click)="startOver()"
               >
                 <ts-icon name="rotate-ccw" [size]="14" />
-                <span>Start over</span>
+                <span>{{ 'pdf.pdfCompressPage.startOver' | transloco }}</span>
               </button>
             </div>
           </header>
-
-          @if (operationError(); as err) {
-            <ts-error-banner [message]="err" (dismiss)="operationError.set(null)" />
-          }
-          @if (fileValidationError(); as fErr) {
-            <ts-error-banner [message]="fErr" (dismiss)="fileValidationError.set(null)" />
-          }
 
           <!-- File Card -->
           <div class="file-queue-row">
@@ -455,7 +434,7 @@ const CROP_HERO_SOURCES: HeroSourceOption[] = DEFAULT_HERO_SOURCES.map((src) => 
                 class="file-thumb-btn"
                 (click)="openInputPreview()"
                 [attr.aria-label]="'Preview ' + doc.name"
-                title="Click to preview PDF"
+                [attr.title]="'pdf.pdfCompressPage.clickToPreviewPdfTitle' | transloco"
               >
                 @if (inputThumbnailUrl(); as thumb) {
                   <img [src]="thumb" [alt]="'Page 1 of ' + doc.name" class="file-thumb-img" />
@@ -473,26 +452,24 @@ const CROP_HERO_SOURCES: HeroSourceOption[] = DEFAULT_HERO_SOURCES.map((src) => 
             <div class="file-row-actions">
               <button
                 type="button"
-                hlmBtn
-                variant="ghost"
+                hlmBtn variant="ghost"
                 size="icon-sm"
                 [disabled]="isProcessing()"
                 (click)="openInputPreview()"
                 [attr.aria-label]="'Preview ' + doc.name"
-                tsTooltip="Preview PDF"
+                [tsTooltip]="'pdf.pdfCompressPage.previewPdf' | transloco"
               >
                 <ts-icon name="eye" [size]="15" />
               </button>
               <button
                 type="button"
-                hlmBtn
-                variant="ghost"
+                hlmBtn variant="ghost"
                 size="icon-sm"
                 class="pdf-danger-outline-btn is-icon-only"
                 [disabled]="isProcessing()"
                 (click)="clearFile()"
-                aria-label="Remove file"
-                tsTooltip="Remove file"
+                [attr.aria-label]="'pdf.pdfCompressPage.removeFileAria' | transloco"
+                [tsTooltip]="'pdf.pdfCompressPage.removeFileAria' | transloco"
               >
                 <ts-icon name="x" [size]="15" />
               </button>
@@ -506,7 +483,7 @@ const CROP_HERO_SOURCES: HeroSourceOption[] = DEFAULT_HERO_SOURCES.map((src) => 
               [class.is-rotate]="activeSection() === 'rotate'"
               [class.is-fine-tune]="activeSection() === 'fine-tune'"
               role="tablist"
-              aria-label="Crop, Rotate, and Fine-tune sections"
+              [attr.aria-label]="'pdf.pdfCropPage.cropRotateAndFineTuneSections' | transloco"
             >
               <span class="merge-mode-indicator" aria-hidden="true"></span>
               <button
@@ -518,7 +495,7 @@ const CROP_HERO_SOURCES: HeroSourceOption[] = DEFAULT_HERO_SOURCES.map((src) => 
                 (click)="activeSection.set('crop')"
               >
                 <ts-icon name="crop" [size]="14" />
-                <span>Crop</span>
+                <span>{{ 'pdf.pdfCropPage.crop' | transloco }}</span>
               </button>
               <button
                 type="button"
@@ -529,7 +506,7 @@ const CROP_HERO_SOURCES: HeroSourceOption[] = DEFAULT_HERO_SOURCES.map((src) => 
                 (click)="activeSection.set('rotate')"
               >
                 <ts-icon name="rotate-cw" [size]="14" />
-                <span>Rotate</span>
+                <span>{{ 'pdf.pdfCropPage.rotate' | transloco }}</span>
               </button>
               <button
                 type="button"
@@ -540,7 +517,7 @@ const CROP_HERO_SOURCES: HeroSourceOption[] = DEFAULT_HERO_SOURCES.map((src) => 
                 (click)="activeSection.set('fine-tune')"
               >
                 <ts-icon name="sliders-horizontal" [size]="14" />
-                <span>Fine-tune</span>
+                <span>{{ 'pdf.pdfCropPage.fineTune' | transloco }}</span>
                 @if (perPageOverrideCount() > 0) {
                   <span class="crop-tab-badge">{{ perPageOverrideCount() }}</span>
                 }
@@ -550,12 +527,12 @@ const CROP_HERO_SOURCES: HeroSourceOption[] = DEFAULT_HERO_SOURCES.map((src) => 
 
           @if (activeSection() === 'fine-tune') {
             <!-- Dedicated Full-Width Per-Page Fine-Tune View -->
-            <div class="crop-finetune-panel" role="tabpanel" aria-label="Fine-tune per page">
+            <div class="crop-finetune-panel" role="tabpanel" [attr.aria-label]="'pdf.pdfCropPage.fineTunePerPageAria' | transloco">
               <div class="crop-finetune-header">
                 <div class="crop-finetune-heading">
-                  <h3 class="crop-finetune-title">Fine-tune per page</h3>
+                  <h3 class="crop-finetune-title">{{ 'pdf.pdfCropPage.fineTunePerPageAria' | transloco }}</h3>
                   <p class="crop-finetune-subtitle">
-                    Rotate individual pages independently on top of your global rotation rule.
+                    {{ 'pdf.pdfCropPage.rotateIndividualPagesIndependentlyOnTop' | transloco }}
                     @if (perPageOverrideCount() > 0) {
                       <strong>{{ perPageOverrideCount() }} {{ perPageOverrideCount() === 1 ? 'page' : 'pages' }} customized.</strong>
                     }
@@ -564,24 +541,22 @@ const CROP_HERO_SOURCES: HeroSourceOption[] = DEFAULT_HERO_SOURCES.map((src) => 
                 <div class="crop-finetune-actions">
                   <button
                     type="button"
-                    hlmBtn
-                    variant="outline"
+                    hlmBtn variant="outline"
                     size="sm"
                     [disabled]="perPageOverrideCount() === 0"
                     (click)="resetPerPageOverrides()"
                   >
                     <ts-icon name="rotate-ccw" [size]="14" />
-                    <span>Reset overrides</span>
+                    <span>{{ 'pdf.pdfCropPage.resetOverrides' | transloco }}</span>
                   </button>
                   <button
                     type="button"
-                    hlmBtn
-                    variant="outline"
+                    hlmBtn variant="outline"
                     size="sm"
                     (click)="activeSection.set('rotate')"
                   >
                     <ts-icon name="arrow-left" [size]="14" />
-                    <span>Back to Rotate</span>
+                    <span>{{ 'pdf.pdfCropPage.backToRotate' | transloco }}</span>
                   </button>
                 </div>
               </div>
@@ -606,7 +581,7 @@ const CROP_HERO_SOURCES: HeroSourceOption[] = DEFAULT_HERO_SOURCES.map((src) => 
                 <span class="control-label">
                   Page {{ previewPageNumber() }} of {{ doc.pageCount }}
                   @if (previewAppliedRotation() !== 0) {
-                    <span class="seq-syntax-tag">Rotated {{ previewAppliedRotation() }}&deg;</span>
+                    <span class="seq-syntax-tag">{{ 'pdf.pdfCropPage.rotatedDeg' | transloco : { v0: (previewAppliedRotation()) } }}</span>
                   }
                 </span>
 
@@ -614,23 +589,21 @@ const CROP_HERO_SOURCES: HeroSourceOption[] = DEFAULT_HERO_SOURCES.map((src) => 
                   <div class="crop-page-pager">
                     <button
                       type="button"
-                      hlmBtn
-                      variant="outline"
+                      hlmBtn variant="outline"
                       size="icon-sm"
                       [disabled]="previewPageNumber() <= 1"
                       (click)="setPreviewPage(previewPageNumber() - 1)"
-                      aria-label="Previous preview page"
+                      [attr.aria-label]="'pdf.pdfCropPage.previousPreviewPageAria' | transloco"
                     >
                       <ts-icon name="chevron-left" [size]="14" />
                     </button>
                     <button
                       type="button"
-                      hlmBtn
-                      variant="outline"
+                      hlmBtn variant="outline"
                       size="icon-sm"
                       [disabled]="previewPageNumber() >= doc.pageCount"
                       (click)="setPreviewPage(previewPageNumber() + 1)"
-                      aria-label="Next preview page"
+                      [attr.aria-label]="'pdf.pdfCropPage.nextPreviewPageAria' | transloco"
                     >
                       <ts-icon name="chevron-right" [size]="14" />
                     </button>
@@ -652,7 +625,7 @@ const CROP_HERO_SOURCES: HeroSourceOption[] = DEFAULT_HERO_SOURCES.map((src) => 
                       draggable="false"
                     />
                   } @else {
-                    <div class="crop-stage-loading">Rendering page preview...</div>
+                    <div class="crop-stage-loading">{{ 'pdf.pdfCropPage.renderingPagePreview' | transloco }}</div>
                   }
 
                   <!-- Crop Rectangle Overlay -->
@@ -665,13 +638,13 @@ const CROP_HERO_SOURCES: HeroSourceOption[] = DEFAULT_HERO_SOURCES.map((src) => 
                       [style.width.%]="boxPct.width"
                       [style.height.%]="boxPct.height"
                       role="region"
-                      aria-label="Crop selection box"
+                      [attr.aria-label]="'pdf.pdfCropPage.cropSelectionBoxAria' | transloco"
                     >
                       <div
                         class="crop-rect-body"
                         tabindex="0"
                         role="slider"
-                        aria-label="Move crop box. Use arrow keys to move, Shift+Arrow for 10 units."
+                        [attr.aria-label]="'pdf.pdfCropPage.moveCropBoxUseArrowKeys' | transloco"
                         (pointerdown)="onCropPointerDown($event, 'body')"
                         (keydown)="onCropKeydown($event, 'body')"
                       ></div>
@@ -695,17 +668,17 @@ const CROP_HERO_SOURCES: HeroSourceOption[] = DEFAULT_HERO_SOURCES.map((src) => 
             <!-- Right / Bottom: Crop / Rotate Controls -->
             <div class="crop-controls-pane">
               @if (activeSection() === 'crop') {
-                <div class="crop-controls-panel" role="tabpanel" aria-label="Crop controls">
+                <div class="crop-controls-panel" role="tabpanel" [attr.aria-label]="'pdf.pdfCropPage.cropControlsAria' | transloco">
                   <!-- Unit & Preset Row -->
                   <div class="crop-unit-preset-row">
-                    <div class="output-opt-pills" role="group" aria-label="Margin unit">
+                    <div class="output-opt-pills" role="group" [attr.aria-label]="'pdf.pdfCropPage.marginUnitAria' | transloco">
                       <button
                         type="button"
                         class="output-opt-pill-btn"
                         [class.is-active]="unit() === 'mm'"
                         (click)="setUnit('mm')"
                       >
-                        mm
+                        {{ 'pdf.pdfCropPage.mm' | transloco }}
                       </button>
                       <button
                         type="button"
@@ -719,25 +692,23 @@ const CROP_HERO_SOURCES: HeroSourceOption[] = DEFAULT_HERO_SOURCES.map((src) => 
 
                     <button
                       type="button"
-                      hlmBtn
-                      variant="outline"
+                      hlmBtn variant="outline"
                       size="sm"
                       [disabled]="!hasCropMargins()"
                       (click)="resetCropMargins()"
                     >
                       <ts-icon name="rotate-ccw" [size]="14" />
-                      <span>Reset</span>
+                      <span>{{ 'pdf.pdfCropPage.reset' | transloco }}</span>
                     </button>
                   </div>
 
                   <!-- Equal margins preset (0-20 mm) -->
                   <div class="crop-equal-row">
-                    <label class="control-label" for="crop-equal-mm">Equal margins (0–20 mm)</label>
+                    <label class="control-label" for="crop-equal-mm">{{ 'pdf.pdfCropPage.equalMargins020Mm' | transloco }}</label>
                     <div class="crop-equal-controls">
                       <input
                         id="crop-equal-mm"
-                        hlmInput
-                        type="number"
+                        hlmInput type="number"
                         min="0"
                         max="20"
                         step="1"
@@ -746,13 +717,12 @@ const CROP_HERO_SOURCES: HeroSourceOption[] = DEFAULT_HERO_SOURCES.map((src) => 
                       />
                       <button
                         type="button"
-                        hlmBtn
-                        variant="outline"
+                        hlmBtn variant="outline"
                         size="sm"
                         (click)="applyEqualMargins()"
                       >
                         <ts-icon name="crop" [size]="14" />
-                        <span>Equal margins</span>
+                        <span>{{ 'pdf.pdfCropPage.equalMargins' | transloco }}</span>
                       </button>
                     </div>
                   </div>
@@ -760,11 +730,10 @@ const CROP_HERO_SOURCES: HeroSourceOption[] = DEFAULT_HERO_SOURCES.map((src) => 
                   <!-- Numeric Margin Inputs -->
                   <div class="crop-margins-grid">
                     <div class="crop-margin-field">
-                      <label class="control-label" for="crop-top-input">Top ({{ unit() }})</label>
+                      <label class="control-label" for="crop-top-input">{{ 'pdf.pdfCropPage.top' | transloco : { v0: (unit()) } }}</label>
                       <input
                         id="crop-top-input"
-                        hlmInput
-                        type="number"
+                        hlmInput type="number"
                         min="0"
                         step="0.5"
                         [class.is-invalid]="!!cropValidationError()"
@@ -773,11 +742,10 @@ const CROP_HERO_SOURCES: HeroSourceOption[] = DEFAULT_HERO_SOURCES.map((src) => 
                       />
                     </div>
                     <div class="crop-margin-field">
-                      <label class="control-label" for="crop-right-input">Right ({{ unit() }})</label>
+                      <label class="control-label" for="crop-right-input">{{ 'pdf.pdfCropPage.right' | transloco : { v0: (unit()) } }}</label>
                       <input
                         id="crop-right-input"
-                        hlmInput
-                        type="number"
+                        hlmInput type="number"
                         min="0"
                         step="0.5"
                         [class.is-invalid]="!!cropValidationError()"
@@ -786,11 +754,10 @@ const CROP_HERO_SOURCES: HeroSourceOption[] = DEFAULT_HERO_SOURCES.map((src) => 
                       />
                     </div>
                     <div class="crop-margin-field">
-                      <label class="control-label" for="crop-bottom-input">Bottom ({{ unit() }})</label>
+                      <label class="control-label" for="crop-bottom-input">{{ 'pdf.pdfCropPage.bottom' | transloco : { v0: (unit()) } }}</label>
                       <input
                         id="crop-bottom-input"
-                        hlmInput
-                        type="number"
+                        hlmInput type="number"
                         min="0"
                         step="0.5"
                         [class.is-invalid]="!!cropValidationError()"
@@ -799,11 +766,10 @@ const CROP_HERO_SOURCES: HeroSourceOption[] = DEFAULT_HERO_SOURCES.map((src) => 
                       />
                     </div>
                     <div class="crop-margin-field">
-                      <label class="control-label" for="crop-left-input">Left ({{ unit() }})</label>
+                      <label class="control-label" for="crop-left-input">{{ 'pdf.pdfCropPage.left' | transloco : { v0: (unit()) } }}</label>
                       <input
                         id="crop-left-input"
-                        hlmInput
-                        type="number"
+                        hlmInput type="number"
                         min="0"
                         step="0.5"
                         [class.is-invalid]="!!cropValidationError()"
@@ -819,15 +785,15 @@ const CROP_HERO_SOURCES: HeroSourceOption[] = DEFAULT_HERO_SOURCES.map((src) => 
 
                   <!-- Crop Scope Selector -->
                   <div class="control-section">
-                    <span class="control-label">Apply crop to</span>
-                    <div class="output-opt-pills" role="radiogroup" aria-label="Crop scope">
+                    <span class="control-label">{{ 'pdf.pdfCropPage.applyCropTo' | transloco }}</span>
+                    <div class="output-opt-pills" role="radiogroup" [attr.aria-label]="'pdf.pdfCropPage.cropScopeAria' | transloco">
                       <button
                         type="button"
                         class="output-opt-pill-btn"
                         [class.is-active]="cropScope() === 'all'"
                         (click)="cropScope.set('all')"
                       >
-                        All pages
+                        {{ 'pdf.pdfCropPage.allPages' | transloco }}
                       </button>
                       <button
                         type="button"
@@ -835,7 +801,7 @@ const CROP_HERO_SOURCES: HeroSourceOption[] = DEFAULT_HERO_SOURCES.map((src) => 
                         [class.is-active]="cropScope() === 'selected'"
                         (click)="cropScope.set('selected')"
                       >
-                        Selected pages
+                        {{ 'pdf.pdfPageEditor.selectedPages' | transloco }}
                       </button>
                     </div>
 
@@ -846,13 +812,12 @@ const CROP_HERO_SOURCES: HeroSourceOption[] = DEFAULT_HERO_SOURCES.map((src) => 
                         </span>
                         <button
                           type="button"
-                          hlmBtn
-                          variant="outline"
+                          hlmBtn variant="outline"
                           size="sm"
                           (click)="pickingScopeTarget.set('crop')"
                         >
                           <ts-icon name="layout-grid" [size]="14" />
-                          <span>Pick pages</span>
+                          <span>{{ 'pdf.pdfCropPage.pickPages' | transloco }}</span>
                         </button>
                       </div>
                     }
@@ -860,10 +825,10 @@ const CROP_HERO_SOURCES: HeroSourceOption[] = DEFAULT_HERO_SOURCES.map((src) => 
                 </div>
               } @else {
                 <!-- ROTATE SECTION -->
-                <div class="crop-controls-panel" role="tabpanel" aria-label="Rotate controls">
+                <div class="crop-controls-panel" role="tabpanel" [attr.aria-label]="'pdf.pdfCropPage.rotateControlsAria' | transloco">
                   <div class="control-section">
-                    <span class="control-label">Rotation</span>
-                    <div class="crop-rotate-btns-grid" role="group" aria-label="Rotation angle">
+                    <span class="control-label">{{ 'pdf.pdfOutputOptions.rotation' | transloco }}</span>
+                    <div class="crop-rotate-btns-grid" role="group" [attr.aria-label]="'pdf.pdfCropPage.rotationAngleAria' | transloco">
                       <button
                         type="button"
                         class="option-card-btn crop-rotate-card"
@@ -871,7 +836,7 @@ const CROP_HERO_SOURCES: HeroSourceOption[] = DEFAULT_HERO_SOURCES.map((src) => 
                         (click)="toggleGlobalRotation(270)"
                       >
                         <ts-icon name="rotate-ccw" [size]="16" />
-                        <span class="option-title">90&deg; left</span>
+                        <span class="option-title">{{ 'pdf.pdfCropPage.k90DegLeft' | transloco }}</span>
                       </button>
                       <button
                         type="button"
@@ -880,7 +845,7 @@ const CROP_HERO_SOURCES: HeroSourceOption[] = DEFAULT_HERO_SOURCES.map((src) => 
                         (click)="toggleGlobalRotation(90)"
                       >
                         <ts-icon name="rotate-cw" [size]="16" />
-                        <span class="option-title">90&deg; right</span>
+                        <span class="option-title">{{ 'pdf.pdfCropPage.k90DegRight' | transloco }}</span>
                       </button>
                       <button
                         type="button"
@@ -889,21 +854,21 @@ const CROP_HERO_SOURCES: HeroSourceOption[] = DEFAULT_HERO_SOURCES.map((src) => 
                         (click)="toggleGlobalRotation(180)"
                       >
                         <ts-icon name="refresh-cw" [size]="16" />
-                        <span class="option-title">180&deg;</span>
+                        <span class="option-title">{{ 'pdf.pdfCropPage.k180Deg' | transloco }}</span>
                       </button>
                     </div>
                   </div>
 
                   <div class="control-section">
-                    <span class="control-label">Apply rotation to</span>
-                    <div class="output-opt-pills" role="radiogroup" aria-label="Rotate scope">
+                    <span class="control-label">{{ 'pdf.pdfCropPage.applyRotationTo' | transloco }}</span>
+                    <div class="output-opt-pills" role="radiogroup" [attr.aria-label]="'pdf.pdfCropPage.rotateScopeAria' | transloco">
                       <button
                         type="button"
                         class="output-opt-pill-btn"
                         [class.is-active]="rotateScope() === 'all'"
                         (click)="rotateScope.set('all')"
                       >
-                        All pages
+                        {{ 'pdf.pdfCropPage.allPages' | transloco }}
                       </button>
                       <button
                         type="button"
@@ -911,7 +876,7 @@ const CROP_HERO_SOURCES: HeroSourceOption[] = DEFAULT_HERO_SOURCES.map((src) => 
                         [class.is-active]="rotateScope() === 'selected'"
                         (click)="rotateScope.set('selected')"
                       >
-                        Selected pages
+                        {{ 'pdf.pdfPageEditor.selectedPages' | transloco }}
                       </button>
                       <button
                         type="button"
@@ -919,7 +884,7 @@ const CROP_HERO_SOURCES: HeroSourceOption[] = DEFAULT_HERO_SOURCES.map((src) => 
                         [class.is-active]="rotateScope() === 'odd'"
                         (click)="rotateScope.set('odd')"
                       >
-                        Odd pages
+                        {{ 'pdf.pdfCropPage.oddPages' | transloco }}
                       </button>
                       <button
                         type="button"
@@ -927,7 +892,7 @@ const CROP_HERO_SOURCES: HeroSourceOption[] = DEFAULT_HERO_SOURCES.map((src) => 
                         [class.is-active]="rotateScope() === 'even'"
                         (click)="rotateScope.set('even')"
                       >
-                        Even pages
+                        {{ 'pdf.pdfCropPage.evenPages' | transloco }}
                       </button>
                       <button
                         type="button"
@@ -935,7 +900,7 @@ const CROP_HERO_SOURCES: HeroSourceOption[] = DEFAULT_HERO_SOURCES.map((src) => 
                         [class.is-active]="rotateScope() === 'landscape'"
                         (click)="rotateScope.set('landscape')"
                       >
-                        Landscape pages only ({{ landscapePageNumbers().length }})
+                        {{ 'pdf.pdfCropPage.landscapePagesOnly' | transloco : { v0: (landscapePageNumbers().length) } }}
                       </button>
                     </div>
 
@@ -946,13 +911,12 @@ const CROP_HERO_SOURCES: HeroSourceOption[] = DEFAULT_HERO_SOURCES.map((src) => 
                         </span>
                         <button
                           type="button"
-                          hlmBtn
-                          variant="outline"
+                          hlmBtn variant="outline"
                           size="sm"
                           (click)="pickingScopeTarget.set('rotate')"
                         >
                           <ts-icon name="layout-grid" [size]="14" />
-                          <span>Pick pages</span>
+                          <span>{{ 'pdf.pdfCropPage.pickPages' | transloco }}</span>
                         </button>
                       </div>
                     }
@@ -962,15 +926,14 @@ const CROP_HERO_SOURCES: HeroSourceOption[] = DEFAULT_HERO_SOURCES.map((src) => 
                   <div class="crop-finetune-cta">
                     <button
                       type="button"
-                      hlmBtn
-                      variant="outline"
+                      hlmBtn variant="outline"
                       size="sm"
                       class="crop-finetune-link-btn"
                       (click)="activeSection.set('fine-tune')"
                     >
                       <span class="crop-finetune-link-left">
                         <ts-icon name="sliders-horizontal" [size]="14" />
-                        <span>Fine-tune per page</span>
+                        <span>{{ 'pdf.pdfCropPage.fineTunePerPageAria' | transloco }}</span>
                         @if (perPageOverrideCount() > 0) {
                           <span class="crop-tab-badge">{{ perPageOverrideCount() }}</span>
                         }
@@ -997,14 +960,13 @@ const CROP_HERO_SOURCES: HeroSourceOption[] = DEFAULT_HERO_SOURCES.map((src) => 
                 {{ activeSection() === 'crop' ? cropFooterLine() : rotateFooterLine() }}
               </span>
               @if (!hasAnyChange()) {
-                <span class="crop-no-change-hint">Set a crop or a rotation first.</span>
+                <span class="crop-no-change-hint">{{ 'pdf.pdfCropPage.setACropOrARotation' | transloco }}</span>
               }
             </div>
 
             <button
               type="button"
-              hlmBtn
-              variant="default"
+              hlmBtn variant="default"
               class="crop-primary-btn"
               [disabled]="!canSubmit()"
               (click)="runCrop()"
@@ -1558,6 +1520,7 @@ export class PdfCropPageComponent implements OnInit, OnDestroy {
   readonly limits = PDF_TOOL_LIMITS;
 
   private readonly fileTransfer = inject(FileTransferService, { optional: true });
+  private readonly toast = inject(ToastService, { optional: true });
   readonly cloudDropbox = inject(CloudDropboxService, { optional: true });
   readonly cloudGoogleDrive = inject(CloudGoogleDriveService, { optional: true });
   private readonly sanitizer = inject(DomSanitizer, { optional: true });
@@ -1606,6 +1569,11 @@ export class PdfCropPageComponent implements OnInit, OnDestroy {
   private thumbAbortController: AbortController | null = null;
   private largePreviewAbortController: AbortController | null = null;
   private dragCleanup: (() => void) | null = null;
+
+  constructor() {
+    bindToastSignal(this.fileValidationError, (msg) => this.toast?.error(msg));
+    bindToastSignal(this.operationError, (msg) => this.toast?.error(msg));
+  }
 
   ngOnInit(): void {
     if (this.activeOperation?.toolSlug === 'pdf-crop') {

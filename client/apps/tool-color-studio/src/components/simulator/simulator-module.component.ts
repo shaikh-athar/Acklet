@@ -27,10 +27,13 @@ import {
 } from '../../models/color.models';
 import { TsIconComponent } from '@acklet/tool-shell';
 
+import { TranslocoPipe } from '@jsverse/transloco';
+import { tKey } from '@acklet/shared';
+import { translateCvdField } from '../../utils/color-i18n';
 @Component({
   selector: 'app-simulator-module',
   standalone: true,
-  imports: [CommonModule, FormsModule, TsIconComponent],
+  imports: [CommonModule, FormsModule, TsIconComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="simulator-layout">
@@ -39,13 +42,13 @@ import { TsIconComponent } from '@acklet/tool-shell';
       <header class="workspace-header">
         <div class="header-titles">
           <div class="title-row">
-            <h2 class="workspace-title">Vision Simulator</h2>
+            <h2 class="workspace-title">{{ 'color-studio.simulatorModule.visionSimulator' | transloco }}</h2>
             <span class="category-pill hide-on-mobile" [class.anomalous]="activeProfile().category === 'anomalous'">
-              {{ activeProfile().title }} • {{ activeProfile().subtitle }}
+              {{ translateCvdField(activeProfile().type, 'title', activeProfile().title) }} • {{ translateCvdField(activeProfile().type, 'subtitle', activeProfile().subtitle) }}
             </span>
           </div>
           <p class="workspace-subtitle">
-            Simulate color vision deficiencies across images and evaluate accessibility in real-world scenarios.
+            {{ 'color-studio.simulatorModule.simulateColorVisionDeficienciesAcrossIma' | transloco }}
           </p>
         </div>
 
@@ -59,7 +62,7 @@ import { TsIconComponent } from '@acklet/tool-shell';
               (click)="activeTab.set('image')"
             >
               <ts-icon name="image" [size]="13" />
-              <span>Image Simulator</span>
+              <span>{{ 'color-studio.simulatorModule.imageSimulator' | transloco }}</span>
             </button>
             <button
               type="button"
@@ -68,7 +71,7 @@ import { TsIconComponent } from '@acklet/tool-shell';
               (click)="activeTab.set('palette')"
             >
               <ts-icon name="sliders-horizontal" [size]="13" />
-              <span>Palette Audit</span>
+              <span>{{ 'color-studio.simulatorModule.paletteAudit' | transloco }}</span>
               @if (simulationResult().riskCount > 0) {
                 <span class="risk-badge">{{ simulationResult().riskCount }}</span>
               }
@@ -82,7 +85,7 @@ import { TsIconComponent } from '@acklet/tool-shell';
         <div class="error-alert-banner">
           <ts-icon name="alert-circle" [size]="16" />
           <span class="error-msg">{{ errorMessage() }}</span>
-          <button type="button" class="dismiss-alert-btn" (click)="setErrorMessage(null)" title="Dismiss">
+          <button type="button" class="dismiss-alert-btn" (click)="setErrorMessage(null)" [attr.title]="'color-studio.imageExtractorModule.dismissTitle' | transloco">
             <ts-icon name="x" [size]="14" />
           </button>
         </div>
@@ -97,7 +100,7 @@ import { TsIconComponent } from '@acklet/tool-shell';
         <div class="deficiency-selector-card" [class.compact-mode]="!currentImageName()">
           <!-- Desktop & Tablet Chips Row -->
           <div class="deficiency-chips-row hide-on-mobile">
-            <span class="chips-label">Deficiency:</span>
+            <span class="chips-label">{{ 'color-studio.simulatorModule.deficiency' | transloco }}</span>
 
             <!-- Main 5 Conditions -->
             @for (profile of primaryProfiles(); track profile.type) {
@@ -106,10 +109,10 @@ import { TsIconComponent } from '@acklet/tool-shell';
                 class="deficiency-chip"
                 [class.active]="selectedType() === profile.type"
                 (click)="onTypeSelect(profile.type)"
-                [title]="profile.title + ': ' + profile.description"
+                [title]="translateCvdField(profile.type, 'title', profile.title) + ': ' + translateCvdField(profile.type, 'description', profile.description)"
               >
-                <span class="chip-title">{{ profile.title }}</span>
-                <span class="chip-sub">{{ profile.subtitle }}</span>
+                <span class="chip-title">{{ translateCvdField(profile.type, 'title', profile.title) }}</span>
+                <span class="chip-sub">{{ translateCvdField(profile.type, 'subtitle', profile.subtitle) }}</span>
               </button>
             }
 
@@ -119,9 +122,9 @@ import { TsIconComponent } from '@acklet/tool-shell';
               class="anomalous-toggle-chip"
               [class.active]="showAnomalous()"
               (click)="showAnomalous.update(v => !v)"
-              title="Toggle anomalous trichromacy conditions"
+              [attr.title]="'color-studio.simulatorModule.toggleAnomalousTrichromacyConditionsTitl' | transloco"
             >
-              <span>{{ showAnomalous() ? 'Hide Anomalous (-4)' : '+4 Anomalous Shifts' }}</span>
+              <span>{{ (showAnomalous() ? 'color-studio.simulatorModule.hideAnomalousShifts' : 'color-studio.simulatorModule.plus4AnomalousShifts') | transloco }}</span>
               <ts-icon [name]="showAnomalous() ? 'chevron-up' : 'chevron-down'" [size]="12" />
             </button>
           </div>
@@ -135,10 +138,10 @@ import { TsIconComponent } from '@acklet/tool-shell';
                   class="deficiency-chip anomalous-chip"
                   [class.active]="selectedType() === profile.type"
                   (click)="onTypeSelect(profile.type)"
-                  [title]="profile.title + ': ' + profile.description"
+                  [title]="translateCvdField(profile.type, 'title', profile.title) + ': ' + translateCvdField(profile.type, 'description', profile.description)"
                 >
-                  <span class="chip-title">{{ profile.title }}</span>
-                  <span class="chip-sub">{{ profile.subtitle }}</span>
+                  <span class="chip-title">{{ translateCvdField(profile.type, 'title', profile.title) }}</span>
+                  <span class="chip-sub">{{ translateCvdField(profile.type, 'subtitle', profile.subtitle) }}</span>
                 </button>
               }
             </div>
@@ -150,28 +153,28 @@ import { TsIconComponent } from '@acklet/tool-shell';
               type="button"
               class="mobile-deficiency-trigger"
               (click)="showMobileDeficiencySheet.set(!showMobileDeficiencySheet())"
-              aria-label="Select vision deficiency"
+              [attr.aria-label]="'color-studio.simulatorModule.selectVisionDeficiencyAria' | transloco"
             >
               <div class="trigger-meta">
-                <span class="trigger-label">Vision Condition</span>
-                <span class="trigger-title">{{ activeProfile().title }} • {{ activeProfile().subtitle }}</span>
+                <span class="trigger-label">{{ 'color-studio.simulatorModule.visionCondition' | transloco }}</span>
+                <span class="trigger-title">{{ translateCvdField(activeProfile().type, 'title', activeProfile().title) }} • {{ translateCvdField(activeProfile().type, 'subtitle', activeProfile().subtitle) }}</span>
               </div>
               <ts-icon [name]="showMobileDeficiencySheet() ? 'chevron-up' : 'chevron-down'" [size]="16" class="trigger-chevron" />
             </button>
 
             @if (showMobileDeficiencySheet()) {
               <div class="mobile-sheet-backdrop" (click)="showMobileDeficiencySheet.set(false)" aria-hidden="true"></div>
-              <div class="mobile-deficiency-sheet slide-fade-up" role="dialog" aria-label="Select Color Vision Condition">
+              <div class="mobile-deficiency-sheet slide-fade-up" role="dialog" [attr.aria-label]="'color-studio.simulatorModule.selectColorVisionConditionAria' | transloco">
                 <div class="sheet-head">
-                  <span class="sheet-heading">Select Vision Condition</span>
-                  <button type="button" class="sheet-close-btn" (click)="showMobileDeficiencySheet.set(false)" aria-label="Close">
+                  <span class="sheet-heading">{{ 'color-studio.simulatorModule.selectVisionCondition' | transloco }}</span>
+                  <button type="button" class="sheet-close-btn" (click)="showMobileDeficiencySheet.set(false)" [attr.aria-label]="'common.actions.close' | transloco">
                     <ts-icon name="x" [size]="16" />
                   </button>
                 </div>
 
                 <div class="sheet-scroll-content">
                   <!-- Group 1: Common / Standard -->
-                  <div class="sheet-group-label">Standard & Dichromacy (Common)</div>
+                  <div class="sheet-group-label">{{ 'color-studio.simulatorModule.standardDichromacyCommon' | transloco }}</div>
                   <div class="sheet-options-grid">
                     @for (profile of primaryProfiles(); track profile.type) {
                       <button
@@ -181,8 +184,8 @@ import { TsIconComponent } from '@acklet/tool-shell';
                         (click)="onTypeSelect(profile.type); showMobileDeficiencySheet.set(false)"
                       >
                         <div class="option-text-col">
-                          <span class="opt-title">{{ profile.title }}</span>
-                          <span class="opt-sub">{{ profile.subtitle }}</span>
+                          <span class="opt-title">{{ translateCvdField(profile.type, 'title', profile.title) }}</span>
+                          <span class="opt-sub">{{ translateCvdField(profile.type, 'subtitle', profile.subtitle) }}</span>
                         </div>
                         @if (selectedType() === profile.type) {
                           <ts-icon name="check" [size]="16" class="opt-check" />
@@ -192,7 +195,7 @@ import { TsIconComponent } from '@acklet/tool-shell';
                   </div>
 
                   <!-- Group 2: Anomalous Trichromacy -->
-                  <div class="sheet-group-label">Anomalous Trichromacy (Shifted Cones)</div>
+                  <div class="sheet-group-label">{{ 'color-studio.simulatorModule.anomalousTrichromacyShiftedCones' | transloco }}</div>
                   <div class="sheet-options-grid">
                     @for (profile of anomalousProfiles(); track profile.type) {
                       <button
@@ -202,8 +205,8 @@ import { TsIconComponent } from '@acklet/tool-shell';
                         (click)="onTypeSelect(profile.type); showMobileDeficiencySheet.set(false)"
                       >
                         <div class="option-text-col">
-                          <span class="opt-title">{{ profile.title }}</span>
-                          <span class="opt-sub">{{ profile.subtitle }}</span>
+                          <span class="opt-title">{{ translateCvdField(profile.type, 'title', profile.title) }}</span>
+                          <span class="opt-sub">{{ translateCvdField(profile.type, 'subtitle', profile.subtitle) }}</span>
                         </div>
                         @if (selectedType() === profile.type) {
                           <ts-icon name="check" [size]="16" class="opt-check" />
@@ -250,9 +253,9 @@ import { TsIconComponent } from '@acklet/tool-shell';
                 <div class="upload-icon-circle">
                   <ts-icon name="upload-cloud" [size]="36" />
                 </div>
-                <h3 class="upload-main-title">Upload an image to get started</h3>
+                <h3 class="upload-main-title">{{ 'color-studio.simulatorModule.uploadAnImageToGetStarted' | transloco }}</h3>
                 <p class="upload-instruction">
-                  Choose an image to see how its colors appear under different types of color vision.
+                  {{ 'color-studio.simulatorModule.chooseAnImageToSeeHow' | transloco }}
                 </p>
 
                 <button
@@ -261,11 +264,11 @@ import { TsIconComponent } from '@acklet/tool-shell';
                   (click)="$event.stopPropagation(); fileInput.click()"
                 >
                   <ts-icon name="upload-cloud" [size]="15" />
-                  <span>Upload Image</span>
+                  <span>{{ 'color-studio.imageExtractorModule.uploadImage' | transloco }}</span>
                 </button>
 
                 <div class="upload-specs-pill">
-                  <span>PNG, JPG, JPEG, and WebP • Up to 25 MB</span>
+                  <span>{{ 'color-studio.simulatorModule.pngJpgJpegAndWebpUp' | transloco }}</span>
                 </div>
               </div>
             </div>
@@ -282,10 +285,10 @@ import { TsIconComponent } from '@acklet/tool-shell';
                   type="button"
                   class="tb-btn tb-replace-btn"
                   (click)="fileInput.click()"
-                  title="Replace current image"
+                  [attr.title]="'color-studio.imageExtractorModule.replaceCurrentImageTitle' | transloco"
                 >
                   <ts-icon name="upload-cloud" [size]="13" />
-                  <span>Replace Image</span>
+                  <span>{{ 'color-studio.imageExtractorModule.replaceImage' | transloco }}</span>
                 </button>
 
                 @if (currentImageName()) {
@@ -306,16 +309,16 @@ import { TsIconComponent } from '@acklet/tool-shell';
               <!-- Center: Mode Switcher & Zoom Controls -->
               <div class="tb-group-center">
                 <!-- Comparison Mode Switcher -->
-                <div class="segmented-modes" role="group" aria-label="Comparison mode" data-no-swipe>
+                <div class="segmented-modes" role="group" [attr.aria-label]="'color-studio.simulatorModule.comparisonModeAria' | transloco" data-no-swipe>
                   <button
                     type="button"
                     class="segment-mode-btn"
                     [class.active]="viewMode() === 'split-slider'"
                     (click)="setViewMode('split-slider')"
-                    title="Interactive Split Slider (Original vs Simulation)"
+                    [attr.title]="'color-studio.simulatorModule.interactiveSplitSliderOriginalVsSimulati' | transloco"
                   >
                     <ts-icon name="sliders-horizontal" [size]="13" />
-                    <span>Split View</span>
+                    <span>{{ 'color-studio.simulatorModule.splitView' | transloco }}</span>
                   </button>
 
                   <button
@@ -323,10 +326,10 @@ import { TsIconComponent } from '@acklet/tool-shell';
                     class="segment-mode-btn"
                     [class.active]="viewMode() === 'side-by-side'"
                     (click)="setViewMode('side-by-side')"
-                    title="Side-by-Side Synchronized View"
+                    [attr.title]="'color-studio.simulatorModule.sideBySideSynchronizedViewTitle' | transloco"
                   >
                     <ts-icon name="git-compare" [size]="13" />
-                    <span>Side-by-Side</span>
+                    <span>{{ 'color-studio.simulatorModule.sideBySide' | transloco }}</span>
                   </button>
 
                   <button
@@ -334,22 +337,22 @@ import { TsIconComponent } from '@acklet/tool-shell';
                     class="segment-mode-btn"
                     [class.active]="viewMode() === 'simulated-only'"
                     (click)="setViewMode('simulated-only')"
-                    title="Full Simulation View"
+                    [attr.title]="'color-studio.simulatorModule.fullSimulationViewTitle' | transloco"
                   >
                     <ts-icon name="scan-eye" [size]="13" />
-                    <span>Simulated Only</span>
+                    <span>{{ 'color-studio.simulatorModule.simulatedOnly' | transloco }}</span>
                   </button>
                 </div>
 
                 <div class="tb-divider"></div>
 
                 <!-- Zoom Controls -->
-                <div class="zoom-controls" role="group" aria-label="Zoom controls">
+                <div class="zoom-controls" role="group" [attr.aria-label]="'color-studio.simulatorModule.zoomControlsAria' | transloco">
                   <button
                     type="button"
                     class="zoom-action-btn"
                     (click)="zoomOut()"
-                    title="Zoom Out (-25%)"
+                    [attr.title]="'color-studio.imageExtractorModule.zoomOut25Title' | transloco"
                     [disabled]="zoomLevel() <= 0.25"
                   >
                     <ts-icon name="zoom-out" [size]="13" />
@@ -361,7 +364,7 @@ import { TsIconComponent } from '@acklet/tool-shell';
                     type="button"
                     class="zoom-action-btn"
                     (click)="zoomIn()"
-                    title="Zoom In (+25%)"
+                    [attr.title]="'color-studio.imageExtractorModule.zoomIn25Title' | transloco"
                     [disabled]="zoomLevel() >= 5"
                   >
                     <ts-icon name="zoom-in" [size]="13" />
@@ -371,7 +374,7 @@ import { TsIconComponent } from '@acklet/tool-shell';
                     type="button"
                     class="zoom-action-btn"
                     (click)="fitToScreen()"
-                    title="Fit to Screen"
+                    [attr.title]="'color-studio.imageExtractorModule.fitToScreenTitle' | transloco"
                   >
                     <ts-icon name="maximize-2" [size]="12" />
                   </button>
@@ -380,7 +383,7 @@ import { TsIconComponent } from '@acklet/tool-shell';
                     type="button"
                     class="zoom-action-btn"
                     (click)="resetZoom()"
-                    title="Reset Zoom (100%)"
+                    [attr.title]="'color-studio.imageExtractorModule.resetZoom100Title' | transloco"
                   >
                     <ts-icon name="rotate-ccw" [size]="12" />
                   </button>
@@ -395,10 +398,10 @@ import { TsIconComponent } from '@acklet/tool-shell';
                   class="tb-btn tb-inspector-btn"
                   [class.active]="isInspectorActive()"
                   (click)="toggleInspector()"
-                  title="Toggle Color Inspector (Inspect pixels for original vs simulated HEX/RGB and Delta-E)"
+                  [attr.title]="'color-studio.simulatorModule.toggleColorInspectorInspectPixelsFor' | transloco"
                 >
                   <ts-icon name="search-code" [size]="13" />
-                  <span>Inspector</span>
+                  <span>{{ 'color-studio.simulatorModule.inspector' | transloco }}</span>
                 </button>
 
                 <!-- Export Menu Trigger -->
@@ -408,37 +411,37 @@ import { TsIconComponent } from '@acklet/tool-shell';
                     class="tb-btn tb-export-btn"
                     [class.active]="showExportMenu()"
                     (click)="toggleExportMenu($event)"
-                    title="Export simulation visuals"
+                    [attr.title]="'color-studio.simulatorModule.exportSimulationVisualsTitle' | transloco"
                   >
                     <ts-icon name="download-cloud" [size]="13" />
-                    <span>Export</span>
+                    <span>{{ 'common.actions.export' | transloco }}</span>
                     <ts-icon name="chevron-down" [size]="11" />
                   </button>
 
                   @if (showExportMenu()) {
                     <div class="export-backdrop" (click)="showExportMenu.set(false)"></div>
                     <div class="export-popover-menu" (click)="$event.stopPropagation()">
-                      <div class="popover-heading">Export ({{ activeProfile().title }})</div>
+                      <div class="popover-heading">{{ 'color-studio.simulatorModule.export' | transloco : { v0: (activeProfile().title) } }}</div>
                       <button type="button" class="popover-item" (click)="downloadSimulatedImage('image/png')">
                         <ts-icon name="download-cloud" [size]="13" />
-                        <span>Simulated PNG</span>
+                        <span>{{ 'color-studio.simulatorModule.simulatedPng' | transloco }}</span>
                       </button>
                       <button type="button" class="popover-item" (click)="downloadSimulatedImage('image/jpeg')">
                         <ts-icon name="download-cloud" [size]="13" />
-                        <span>Simulated JPEG</span>
+                        <span>{{ 'color-studio.simulatorModule.simulatedJpeg' | transloco }}</span>
                       </button>
                       <button type="button" class="popover-item" (click)="downloadSplitSnapshot()">
                         <ts-icon name="sliders-horizontal" [size]="13" />
-                        <span>Split Comparison Snapshot</span>
+                        <span>{{ 'color-studio.simulatorModule.splitComparisonSnapshot' | transloco }}</span>
                       </button>
                       <button type="button" class="popover-item" (click)="downloadComparisonSnapshot()">
                         <ts-icon name="git-compare" [size]="13" />
-                        <span>Side-by-Side Comparison</span>
+                        <span>{{ 'color-studio.simulatorModule.sideBySideComparison' | transloco }}</span>
                       </button>
                       <div class="popover-sep"></div>
                       <button type="button" class="popover-item" (click)="downloadOriginalImage()">
                         <ts-icon name="file-code" [size]="13" />
-                        <span>Original Image (PNG)</span>
+                        <span>{{ 'color-studio.simulatorModule.originalImagePng' | transloco }}</span>
                       </button>
                     </div>
                   }
@@ -449,7 +452,7 @@ import { TsIconComponent } from '@acklet/tool-shell';
                   type="button"
                   class="tb-btn tb-danger-btn"
                   (click)="clearImage()"
-                  title="Remove image and return to upload"
+                  [attr.title]="'color-studio.simulatorModule.removeImageAndReturnToUpload' | transloco"
                 >
                   <ts-icon name="trash-2" [size]="13" />
                 </button>
@@ -472,8 +475,8 @@ import { TsIconComponent } from '@acklet/tool-shell';
               @if (isDraggingOver()) {
                 <div class="drag-hover-overlay">
                   <ts-icon name="upload-cloud" [size]="48" />
-                  <span class="overlay-title">Drop new image to replace</span>
-                  <span class="overlay-sub">PNG, JPG, JPEG, WebP</span>
+                  <span class="overlay-title">{{ 'color-studio.simulatorModule.dropNewImageToReplace' | transloco }}</span>
+                  <span class="overlay-sub">{{ 'color-studio.simulatorModule.pngJpgJpegWebp' | transloco }}</span>
                 </div>
               }
 
@@ -501,7 +504,7 @@ import { TsIconComponent } from '@acklet/tool-shell';
 
                     <!-- Split Interactive HUD Handle -->
                     <div class="split-hud-bar" (mousedown)="$event.stopPropagation()">
-                      <span class="hud-label">Normal {{ Math.round(splitRatio() * 100) }}%</span>
+                      <span class="hud-label">{{ 'color-studio.simulatorModule.normal' | transloco : { v0: (Math.round(splitRatio() * 100)) } }}</span>
                       <input
                         type="range"
                         min="0"
@@ -509,7 +512,7 @@ import { TsIconComponent } from '@acklet/tool-shell';
                         [value]="Math.round(splitRatio() * 100)"
                         (input)="onSplitSliderInput($event)"
                         class="hud-slider-input"
-                        aria-label="Split comparison ratio"
+                        [attr.aria-label]="'color-studio.simulatorModule.splitComparisonRatioAria' | transloco"
                       />
                       <span class="hud-label">{{ activeProfile().title }} {{ 100 - Math.round(splitRatio() * 100) }}%</span>
                     </div>
@@ -520,7 +523,7 @@ import { TsIconComponent } from '@acklet/tool-shell';
                 @if (viewMode() === 'side-by-side') {
                   <div class="side-by-side-canvas-row">
                     <div class="side-col">
-                      <div class="side-col-header">Original Vision (Trichromacy)</div>
+                      <div class="side-col-header">{{ 'color-studio.simulatorModule.originalVisionTrichromacy' | transloco }}</div>
                       <canvas
                         #sideOriginalCanvas
                         class="rendered-canvas"
@@ -530,7 +533,7 @@ import { TsIconComponent } from '@acklet/tool-shell';
                     </div>
 
                     <div class="side-col">
-                      <div class="side-col-header header-simulated">{{ activeProfile().title }} Simulation</div>
+                      <div class="side-col-header header-simulated">{{ 'color-studio.simulatorModule.simulation' | transloco : { v0: (activeProfile().title) } }}</div>
                       <canvas
                         #sideSimulatedCanvas
                         class="rendered-canvas"
@@ -582,8 +585,8 @@ import { TsIconComponent } from '@acklet/tool-shell';
                   [style.top.px]="p.screenY - 80"
                 >
                   <div class="inspector-card-header show-on-mobile">
-                    <span class="inspector-mobile-title">Sampled Pixel Details</span>
-                    <button type="button" class="inspector-close-btn" (click)="hoverPixelData.set(null)" aria-label="Dismiss inspector card">
+                    <span class="inspector-mobile-title">{{ 'color-studio.simulatorModule.sampledPixelDetails' | transloco }}</span>
+                    <button type="button" class="inspector-close-btn" (click)="hoverPixelData.set(null)" [attr.aria-label]="'color-studio.simulatorModule.dismissInspectorCardAria' | transloco">
                       <ts-icon name="x" [size]="14" />
                     </button>
                   </div>
@@ -592,7 +595,7 @@ import { TsIconComponent } from '@acklet/tool-shell';
                     <div class="color-preview-block">
                       <span class="preview-swatch" [style.background-color]="p.origHex"></span>
                       <div class="preview-meta">
-                        <span class="tag">Original</span>
+                        <span class="tag">{{ 'common.formats.original' | transloco }}</span>
                         <span class="hex font-mono">{{ p.origHex }}</span>
                         <span class="rgb font-mono">{{ p.origRgb }}</span>
                       </div>
@@ -613,7 +616,7 @@ import { TsIconComponent } from '@acklet/tool-shell';
                   </div>
 
                   <div class="loupe-delta-row">
-                    <span class="delta-label">Color Shift (CIE76 ΔE):</span>
+                    <span class="delta-label">{{ 'color-studio.simulatorModule.colorShiftCie76E' | transloco }}</span>
                     <span class="delta-val font-mono" [class.high-shift]="p.deltaE > 15">{{ p.deltaE }}</span>
                   </div>
                 </div>
@@ -628,12 +631,12 @@ import { TsIconComponent } from '@acklet/tool-shell';
                     <ts-icon name="alert-triangle" [size]="15" class="icon-warning" />
                     <span class="insights-text">
                       <strong>{{ insights.riskCount }} Similar Color {{ insights.riskCount === 1 ? 'Pair' : 'Pairs' }} Detected under {{ activeProfile().title }}.</strong>
-                      People with this condition may struggle to tell these elements apart. Suggestion: Add icons, secondary text, or patterns.
+                      {{ 'color-studio.simulatorModule.peopleWithThisConditionMayStruggle' | transloco }}
                     </span>
                   } @else {
                     <ts-icon name="check-circle" [size]="15" class="icon-success" />
                     <span class="insights-text">
-                      <strong>Good Contrast:</strong> Sampled image colors maintain distinct separation under {{ activeProfile().title }}.
+                      <strong>{{ 'color-studio.simulatorModule.goodContrast' | transloco }}</strong> Sampled image colors maintain distinct separation under {{ activeProfile().title }}.
                     </span>
                   }
                 </div>
@@ -641,7 +644,7 @@ import { TsIconComponent } from '@acklet/tool-shell';
                 @if (insights.confusionPairs.length > 0) {
                   <div class="confusable-swatches-row">
                     @for (pair of insights.confusionPairs.slice(0, 3); track pair.color1 + pair.color2) {
-                      <div class="confusable-mini-pair" [title]="'Simulated difference: ΔE ' + pair.simulatedDeltaE">
+                      <div class="confusable-mini-pair" [title]="'color-studio.simulatorModule.simulatedDiffTitle' | transloco : { v0: pair.simulatedDeltaE }">
                         <span class="swatch-mini" [style.background-color]="pair.color1"></span>
                         <span class="swatch-mini" [style.background-color]="pair.color2"></span>
                         <span class="pair-hex font-mono">{{ pair.color1 }}↔{{ pair.color2 }}</span>
@@ -665,9 +668,9 @@ import { TsIconComponent } from '@acklet/tool-shell';
           <!-- Palette Action Header -->
           <div class="palette-header-row">
             <div class="palette-intro">
-              <h3 class="card-title">Color Palette Accessibility Audit</h3>
+              <h3 class="card-title">{{ 'color-studio.simulatorModule.colorPaletteAccessibilityAudit' | transloco }}</h3>
               <p class="card-subtitle">
-                Evaluate how each swatch in your palette transforms and detect colors that become difficult to distinguish under {{ activeProfile().title }}.
+                {{ 'color-studio.simulatorModule.evaluateHowEachSwatchInYour' | transloco : { v0: translateCvdField(activeProfile().type, 'title', activeProfile().title) } }}
               </p>
             </div>
 
@@ -676,20 +679,20 @@ import { TsIconComponent } from '@acklet/tool-shell';
                 type="button"
                 class="palette-btn"
                 (click)="importFromActiveColor()"
-                title="Add current active color to palette"
+                [attr.title]="'color-studio.simulatorModule.addCurrentActiveColorToPalette' | transloco"
               >
                 <ts-icon name="plus" [size]="13" />
-                <span>Add Active ({{ state.activeColor() }})</span>
+                <span>{{ 'color-studio.simulatorModule.addActive' | transloco : { v0: (state.activeColor()) } }}</span>
               </button>
 
               <button
                 type="button"
                 class="palette-btn"
                 (click)="importSharedPalette()"
-                title="Reload studio shared palette"
+                [attr.title]="'color-studio.simulatorModule.reloadStudioSharedPaletteTitle' | transloco"
               >
                 <ts-icon name="refresh-cw" [size]="13" />
-                <span>Reset to Shared Palette</span>
+                <span>{{ 'color-studio.simulatorModule.resetToSharedPalette' | transloco }}</span>
               </button>
 
               <button
@@ -698,7 +701,7 @@ import { TsIconComponent } from '@acklet/tool-shell';
                 (click)="exportPaletteJson()"
               >
                 <ts-icon name="download-cloud" [size]="13" />
-                <span>Export JSON</span>
+                <span>{{ 'color-studio.simulatorModule.exportJson' | transloco }}</span>
               </button>
 
               <button
@@ -707,7 +710,7 @@ import { TsIconComponent } from '@acklet/tool-shell';
                 (click)="exportReportMarkdown()"
               >
                 <ts-icon name="file-text" [size]="13" />
-                <span>Export Report (.md)</span>
+                <span>{{ 'color-studio.simulatorModule.exportReportMd' | transloco }}</span>
               </button>
             </div>
           </div>
@@ -723,7 +726,7 @@ import { TsIconComponent } from '@acklet/tool-shell';
                   {{ simulationResult().riskCount }} Similar Color {{ simulationResult().riskCount === 1 ? 'Pair' : 'Pairs' }} Detected under {{ activeProfile().title }}
                 </h4>
                 <p class="conflict-desc">
-                  People with {{ activeProfile().title }} may struggle to tell these color pairs apart.
+                  {{ 'color-studio.simulatorModule.peopleWithMayStruggleToTell' | transloco : { v0: (activeProfile().title) } }}
                 </p>
 
                 <div class="confusion-pairs-list">
@@ -734,7 +737,7 @@ import { TsIconComponent } from '@acklet/tool-shell';
                         <span class="swatch-mini" [style.background-color]="pair.color2"></span>
                       </div>
                       <span class="pair-hexes font-mono">{{ pair.color1 }} ↔ {{ pair.color2 }}</span>
-                      <span class="pair-delta">Difference: {{ pair.simulatedDeltaE }}</span>
+                      <span class="pair-delta">{{ 'color-studio.simulatorModule.difference' | transloco : { v0: (pair.simulatedDeltaE) } }}</span>
                       <span class="pair-severity-tag">{{ pair.severity === 'severe' ? 'Hard to distinguish' : 'Low separation' }}</span>
                     </div>
                   }
@@ -744,7 +747,7 @@ import { TsIconComponent } from '@acklet/tool-shell';
           } @else {
             <div class="healthy-audit-card">
               <ts-icon name="check-circle" [size]="18" />
-              <span>All {{ simulationResult().items.length }} palette colors maintain clear distinction under {{ activeProfile().title }}.</span>
+              <span>{{ 'color-studio.simulatorModule.allPaletteColorsMaintainClearDistinction' | transloco : { v0: (simulationResult().items.length), v1: (activeProfile().title) } }}</span>
             </div>
           }
 
@@ -756,17 +759,17 @@ import { TsIconComponent } from '@acklet/tool-shell';
                   <div
                     class="bar-half original-half"
                     [style.background-color]="item.originalHex"
-                    [title]="'Original: ' + item.originalHex"
+                    [title]="'color-studio.simulatorModule.originalHexTitle' | transloco : { v0: item.originalHex }"
                   >
-                    <span class="bar-label" [style.color]="isDarkColor(item.originalHex) ? '#FFFFFF' : '#0F172A'">Original</span>
+                    <span class="bar-label" [style.color]="isDarkColor(item.originalHex) ? '#FFFFFF' : '#0F172A'">{{ 'common.formats.original' | transloco }}</span>
                   </div>
 
                   <div
                     class="bar-half simulated-half"
                     [style.background-color]="item.simulatedHex"
-                    [title]="'Simulated: ' + item.simulatedHex"
+                    [title]="'color-studio.simulatorModule.simulatedHexTitle' | transloco : { v0: item.simulatedHex }"
                   >
-                    <span class="bar-label" [style.color]="isDarkColor(item.simulatedHex) ? '#FFFFFF' : '#0F172A'">Simulated</span>
+                    <span class="bar-label" [style.color]="isDarkColor(item.simulatedHex) ? '#FFFFFF' : '#0F172A'">{{ 'color-studio.simulatorModule.simulated' | transloco }}</span>
                   </div>
                 </div>
 
@@ -789,19 +792,19 @@ import { TsIconComponent } from '@acklet/tool-shell';
                       type="button"
                       class="mini-action-btn"
                       (click)="copySimulatedHex(item.simulatedHex)"
-                      title="Copy Simulated HEX"
+                      [attr.title]="'color-studio.simulatorModule.copySimulatedHexTitle' | transloco"
                     >
                       <ts-icon name="copy" [size]="12" />
-                      <span>Copy</span>
+                      <span>{{ 'common.actions.copy' | transloco }}</span>
                     </button>
                     <button
                       type="button"
                       class="mini-action-btn"
                       (click)="setAsActiveColor(item.simulatedHex)"
-                      title="Use in Studio"
+                      [attr.title]="'color-studio.simulatorModule.useInStudioTitle' | transloco"
                     >
                       <ts-icon name="crosshair" [size]="12" />
-                      <span>Select</span>
+                      <span>{{ 'color-studio.simulatorModule.select' | transloco }}</span>
                     </button>
                   </div>
                 </div>
@@ -817,7 +820,7 @@ import { TsIconComponent } from '@acklet/tool-shell';
               (click)="sendSimulatedPaletteToSharedBar()"
             >
               <ts-icon name="arrow-right" [size]="14" />
-              <span>Send Simulated Palette to Shared Bar</span>
+              <span>{{ 'color-studio.simulatorModule.sendSimulatedPaletteToSharedBar' | transloco }}</span>
             </button>
             <button
               type="button"
@@ -825,7 +828,7 @@ import { TsIconComponent } from '@acklet/tool-shell';
               (click)="sendSimulatedPaletteToGenerator()"
             >
               <ts-icon name="sliders-horizontal" [size]="14" />
-              <span>Send Simulated Palette to Theme Generator</span>
+              <span>{{ 'color-studio.simulatorModule.sendSimulatedPaletteToThemeGenerator' | transloco }}</span>
             </button>
           </div>
 
@@ -3278,6 +3281,7 @@ import { TsIconComponent } from '@acklet/tool-shell';
   `]
 })
 export class SimulatorModuleComponent implements AfterViewInit, OnDestroy {
+  public readonly translateCvdField = translateCvdField;
   public state = inject(ColorStudioStateService);
   private engine = inject(ColorEngineService);
   public cvdService = inject(ColorBlindnessService);
@@ -3711,7 +3715,7 @@ export class SimulatorModuleComponent implements AfterViewInit, OnDestroy {
     this.imageInsights.set(null);
     this.resetZoom();
     this.redrawCanvasView();
-    this.state.showToast('Image cleared');
+    this.state.showToast(tKey('color-studio.imageExtractorModule.imageCleared'));
   }
 
   // ── Split Slider Drag Interactions ────────────────────────────────────────

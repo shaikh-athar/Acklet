@@ -4,11 +4,12 @@ import { ToolRegistryItem } from '@acklet/tool-registry';
 import { ToolTab } from '../models/tool-shell.models';
 import { ToolThemeService } from './tool-theme.service';
 import { ToolI18nService } from './tool-i18n.service';
+import { TOAST_DURATION_MS, ToastService, ToolToastType } from './toast.service';
 import { getToolUrl, getToolsHubUrl, getPortalUrl } from '@acklet/shared';
 
 export interface ToastMessage {
   id: string;
-  type: 'info' | 'success' | 'warning' | 'error';
+  type: ToolToastType;
   title?: string;
   message: string;
   durationMs?: number;
@@ -28,6 +29,7 @@ export interface ConfirmDialogOptions {
 export class ToolContextService {
   private readonly themeService = inject(ToolThemeService);
   private readonly i18n = inject(ToolI18nService, { optional: true });
+  private readonly toastService = inject(ToastService);
 
   readonly currentTool = signal<ToolRegistryItem | null>(null);
   readonly currentTabId = signal<string>('');
@@ -39,8 +41,8 @@ export class ToolContextService {
   readonly isBackendHealthy = signal<boolean>(true);
   readonly isSlowLoading = signal<boolean>(false);
 
-  // Global toasts
-  readonly toasts = signal<ToastMessage[]>([]);
+  // Global toasts (backed by single ToastService)
+  readonly toasts = this.toastService.toasts;
 
   constructor() {
     if (typeof window !== 'undefined') {
@@ -77,18 +79,12 @@ export class ToolContextService {
     this.badgeCount.set(count);
   }
 
-  toast(type: ToastMessage['type'], message: string, title?: string, durationMs = 5000): void {
-    const id = `toast-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`;
-    const newToast: ToastMessage = { id, type, title, message, durationMs };
-    this.toasts.update(list => [...list, newToast]);
-
-    if (durationMs > 0) {
-      setTimeout(() => this.removeToast(id), durationMs);
-    }
+  toast(type: ToastMessage['type'], message: string, title?: string, durationMs = TOAST_DURATION_MS): void {
+    this.toastService.show(type, message, { title, durationMs });
   }
 
   removeToast(id: string): void {
-    this.toasts.update(list => list.filter(t => t.id !== id));
+    this.toastService.dismiss(id);
   }
 
   getToolUrl(slug: string): string {

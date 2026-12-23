@@ -3,6 +3,7 @@ import { Component, ChangeDetectionStrategy, input, output, computed, signal, Ho
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TsIconComponent } from '@acklet/tool-shell';
+import { hasI18nKey, tKey } from '@acklet/shared';
 import { ConversionCapability, ConversionOptions, FileJobItem, ConversionTransforms } from '../../converter.models';
 import { isLossyConversion, getInaccuracyHelp, InaccuracyHelpInfo } from '../../config/inaccuracy-help.config';
 import {
@@ -20,6 +21,7 @@ import {
   filterAllowedTargetsForSource
 } from '../../converter.config';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 interface QualityPreset {
   label: string;
   value: number;
@@ -40,13 +42,13 @@ const EMBEDDED_IMAGE_OUTPUTS = new Set(['docx', 'md', 'html', 'pptx']);
 @Component({
   selector: 'app-conversion-settings',
   standalone: true,
-  imports: [CommonModule, FormsModule, TsIconComponent],
+  imports: [CommonModule, FormsModule, TsIconComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <aside class="sidebar-inner-card" aria-label="Conversion settings">
+    <aside class="sidebar-inner-card" [attr.aria-label]="'file-converter.conversionSettings.conversionSettingsAria' | transloco">
       <!-- Sidebar Header (Matches Image Compressor) -->
       <div class="sidebar-header">
-        <h3 class="sidebar-title">Conversion Settings</h3>
+        <h3 class="sidebar-title">{{ 'file-converter.conversionSettings.conversionSettings' | transloco }}</h3>
       </div>
 
       <!-- Scrollable Settings Body -->
@@ -56,14 +58,14 @@ const EMBEDDED_IMAGE_OUTPUTS = new Set(['docx', 'md', 'html', 'pptx']);
         @if (files().length > 0) {
           <div class="sidebar-section" id="section-convert-each-file">
             <div class="sidebar-section-header">
-              <label class="sidebar-section-label">CONVERT EACH FILE</label>
+              <label class="sidebar-section-label">{{ 'file-converter.conversionSettings.convertEachFile' | transloco }}</label>
             </div>
 
             <!-- Single "Apply to all" control above list when multiple files share common targets (e.g. mixed images -> PDF/DOCX/PPTX) -->
             @if (allFilesShareType() && sharedTypeTargets().length > 0) {
               <div class="apply-all-control">
                 <div class="apply-all-header">
-                  <span class="apply-all-label">Apply to all ({{ sharedSourceType() ? (sharedSourceType() | uppercase) : 'Common' }})</span>
+                  <span class="apply-all-label">{{ 'file-converter.conversionSettings.applyToAllLabel' | transloco : { type: (sharedSourceType() ? (sharedSourceType() | uppercase) : ('file-converter.conversionSettings.commonType' | transloco)) } }}</span>
                 </div>
                 <div class="custom-dropdown-container" (click)="$event.stopPropagation()">
                   <button
@@ -91,7 +93,7 @@ const EMBEDDED_IMAGE_OUTPUTS = new Set(['docx', 'md', 'html', 'pptx']);
                           <span class="item-format-name">{{ opt.label }}</span>
                           <span class="item-badges-group">
                             @if (opt.isRecommended) {
-                              <span class="item-recommended-badge font-mono">Recommended</span>
+                              <span class="item-recommended-badge font-mono">{{ 'file-converter.conversionSettings.recommended' | transloco }}</span>
                             }
                           </span>
                         </button>
@@ -103,7 +105,7 @@ const EMBEDDED_IMAGE_OUTPUTS = new Set(['docx', 'md', 'html', 'pptx']);
             }
 
             <!-- Scrollable list of file rows (expands to fill available sidebar height) -->
-            <div class="file-targets-scroll-list" role="list" aria-label="Target format for each file">
+            <div class="file-targets-scroll-list" role="list" [attr.aria-label]="'file-converter.conversionSettings.targetFormatForEachFileAria' | transloco">
               @for (f of files(); track f.fileId) {
                 <div class="file-target-row" [class.has-open-dropdown]="openDropdownId() === f.fileId" role="listitem">
                   <div class="file-target-row-header">
@@ -117,7 +119,7 @@ const EMBEDDED_IMAGE_OUTPUTS = new Set(['docx', 'md', 'html', 'pptx']);
                   </div>
 
                   <div class="file-target-select-wrap">
-                    <label class="file-target-label" [id]="'label-target-' + f.fileId">Convert to</label>
+                    <label class="file-target-label" [id]="'label-target-' + f.fileId">{{ 'file-converter.conversionSettings.convertTo' | transloco }}</label>
                     <div [id]="'dropdown-wrap-' + f.fileId" class="custom-dropdown-container" (click)="$event.stopPropagation()">
                       <button
                         type="button"
@@ -148,7 +150,7 @@ const EMBEDDED_IMAGE_OUTPUTS = new Set(['docx', 'md', 'html', 'pptx']);
                               <span class="item-format-name">{{ opt.label }}</span>
                               <span class="item-badges-group">
                                 @if (opt.isRecommended) {
-                                  <span class="item-recommended-badge font-mono">Recommended</span>
+                                  <span class="item-recommended-badge font-mono">{{ 'file-converter.conversionSettings.recommended' | transloco }}</span>
                                 }
                               </span>
                             </button>
@@ -159,7 +161,7 @@ const EMBEDDED_IMAGE_OUTPUTS = new Set(['docx', 'md', 'html', 'pptx']);
                   </div>
 
                   @if (!getFileTarget(f)) {
-                    <div class="file-target-missing-hint">Choose a format for this file.</div>
+                    <div class="file-target-missing-hint">{{ 'file-converter.conversionSettings.chooseAFormatForThisFile' | transloco }}</div>
                   }
                 </div>
               }
@@ -169,10 +171,10 @@ const EMBEDDED_IMAGE_OUTPUTS = new Set(['docx', 'md', 'html', 'pptx']);
           @if (showImageCombinePrompt()) {
             <div class="sidebar-section" id="section-image-combine-mode">
               <div class="sidebar-section-header">
-                <label class="sidebar-section-label">MULTIPLE IMAGES</label>
+                <label class="sidebar-section-label">{{ 'file-converter.conversionSettings.multipleImages' | transloco }}</label>
               </div>
-              <p class="combine-mode-question">All images in one file, or one per image?</p>
-              <div class="combine-mode-segmented" role="group" aria-label="Multiple images output mode">
+              <p class="combine-mode-question">{{ 'file-converter.conversionSettings.allImagesInOneFileOr' | transloco }}</p>
+              <div class="combine-mode-segmented" role="group" [attr.aria-label]="'file-converter.conversionSettings.multipleImagesOutputModeAria' | transloco">
                 <button
                   type="button"
                   class="page-size-pill"
@@ -180,7 +182,7 @@ const EMBEDDED_IMAGE_OUTPUTS = new Set(['docx', 'md', 'html', 'pptx']);
                   [attr.aria-pressed]="currentImageCombineMode() === 'per-image'"
                   [disabled]="isConverting()"
                   (click)="onImageCombineModeSelect('per-image')"
-                >One per image</button>
+                >{{ 'file-converter.conversionSettings.onePerImage' | transloco }}</button>
                 <button
                   type="button"
                   class="page-size-pill"
@@ -188,10 +190,10 @@ const EMBEDDED_IMAGE_OUTPUTS = new Set(['docx', 'md', 'html', 'pptx']);
                   [attr.aria-pressed]="currentImageCombineMode() === 'combine'"
                   [disabled]="isConverting()"
                   (click)="onImageCombineModeSelect('combine')"
-                >All in one file</button>
+                >{{ 'file-converter.conversionSettings.allInOneFile' | transloco }}</button>
               </div>
               @if (currentImageCombineMode() === 'combine') {
-                <p class="combine-mode-hint">Uses card order. Click &lt; &gt; on cards to reorder.</p>
+                <p class="combine-mode-hint">{{ 'file-converter.conversionSettings.usesCardOrderClickLtGt' | transloco }}</p>
               }
             </div>
           }
@@ -199,9 +201,9 @@ const EMBEDDED_IMAGE_OUTPUTS = new Set(['docx', 'md', 'html', 'pptx']);
           @if (showImageToPdfPageSizeControl()) {
             <div class="sidebar-section" id="section-pdf-page-size">
               <div class="sidebar-section-header">
-                <label class="sidebar-section-label">PDF PAGE SIZE</label>
+                <label class="sidebar-section-label">{{ 'file-converter.conversionSettings.pdfPageSize' | transloco }}</label>
               </div>
-              <div class="page-size-segmented" role="group" aria-label="PDF page size">
+              <div class="page-size-segmented" role="group" [attr.aria-label]="'file-converter.conversionSettings.pdfPageSizeAria' | transloco">
                 @for (sz of pdfPageSizeOptions; track sz.id) {
                   <button
                     type="button"
@@ -229,15 +231,15 @@ const EMBEDDED_IMAGE_OUTPUTS = new Set(['docx', 'md', 'html', 'pptx']);
             [disabled]="!allFilesHaveValidTarget()"
           >
             @if (showImageCombinePrompt() && currentImageCombineMode() === 'combine') {
-              <span>Combine {{ files().length }} into 1 file &rarr;</span>
+              <span>{{ 'file-converter.conversionSettings.combineInto1FileRarr' | transloco : { v0: (files().length) } }}</span>
             } @else {
-              <span>Convert {{ files().length }} {{ files().length === 1 ? 'file' : 'files' }} &rarr;</span>
+              <span>{{ 'file-converter.conversionSettings.convertCountBtn' | transloco : { count: files().length, noun: ((files().length === 1 ? 'shell.ctaBar.file' : 'shell.ctaBar.files') | transloco) } }} &rarr;</span>
             }
           </button>
         } @else if (isConverting()) {
           <button type="button" class="sidebar-primary-cta is-converting" disabled>
             <span class="spinner-circle-sm"></span>
-            <span>Converting ({{ convertingCount() }}/{{ files().length }})...</span>
+            <span>{{ 'file-converter.conversionSettings.converting' | transloco : { v0: (convertingCount()), v1: (files().length) } }}</span>
           </button>
         } @else {
           <button
@@ -245,20 +247,20 @@ const EMBEDDED_IMAGE_OUTPUTS = new Set(['docx', 'md', 'html', 'pptx']);
             class="sidebar-primary-cta"
             disabled
           >
-            <span>Convert 0 files &rarr;</span>
+            <span>{{ 'file-converter.conversionSettings.convert0FilesRarr' | transloco }}</span>
           </button>
         }
 
         <!-- Inaccuracy Helper row when lossy conversion is detected -->
         @if (hasLossyConversion()) {
           <div class="inaccuracy-notice-row">
-            <span class="inaccuracy-notice-text">This format may not keep the exact layout.</span>
+            <span class="inaccuracy-notice-text">{{ 'file-converter.conversionSettings.thisFormatMayNotKeepThe' | transloco }}</span>
             <button
               type="button"
               class="inaccuracy-help-btn"
               (click)="toggleInaccuracyHelp($event)"
-              aria-label="Format layout information"
-              title="Learn what may change"
+              [attr.aria-label]="'file-converter.conversionSettings.formatLayoutInformationAria' | transloco"
+              [attr.title]="'file-converter.conversionSettings.learnWhatMayChangeTitle' | transloco"
             >?</button>
           </div>
         }
@@ -271,7 +273,7 @@ const EMBEDDED_IMAGE_OUTPUTS = new Set(['docx', 'md', 'html', 'pptx']);
         <div class="inaccuracy-help-dialog" [class.is-closing]="isInaccuracyHelpClosing()" (click)="$event.stopPropagation()" role="dialog" aria-modal="true" [attr.aria-label]="help.title">
           <div class="inaccuracy-dialog-header">
             <h4 class="inaccuracy-dialog-title">{{ help.title }}</h4>
-            <button type="button" class="inaccuracy-dialog-close" (click)="closeInaccuracyHelp()" aria-label="Close dialog">
+            <button type="button" class="inaccuracy-dialog-close" (click)="closeInaccuracyHelp()" [attr.aria-label]="'file-converter.conversionSettings.closeDialogAria' | transloco">
               <ts-icon name="x" [size]="16" />
             </button>
           </div>
@@ -280,7 +282,7 @@ const EMBEDDED_IMAGE_OUTPUTS = new Set(['docx', 'md', 'html', 'pptx']);
 
             @if (help.whatMayChange.length > 0) {
               <div class="inaccuracy-section">
-                <span class="inaccuracy-section-title">What may change:</span>
+                <span class="inaccuracy-section-title">{{ 'file-converter.conversionSettings.whatMayChange' | transloco }}</span>
                 <ul class="inaccuracy-list">
                   @for (item of help.whatMayChange; track item) {
                     <li>{{ item }}</li>
@@ -291,7 +293,7 @@ const EMBEDDED_IMAGE_OUTPUTS = new Set(['docx', 'md', 'html', 'pptx']);
 
             @if (help.recommendations.length > 0) {
               <div class="inaccuracy-section">
-                <span class="inaccuracy-section-title">Recommendations:</span>
+                <span class="inaccuracy-section-title">{{ 'file-converter.conversionSettings.recommendations' | transloco }}</span>
                 <ul class="inaccuracy-list">
                   @for (item of help.recommendations; track item) {
                     <li>{{ item }}</li>
@@ -301,7 +303,7 @@ const EMBEDDED_IMAGE_OUTPUTS = new Set(['docx', 'md', 'html', 'pptx']);
             }
           </div>
           <div class="inaccuracy-dialog-footer">
-            <button type="button" class="inaccuracy-done-btn" (click)="closeInaccuracyHelp()">Got it</button>
+            <button type="button" class="inaccuracy-done-btn" (click)="closeInaccuracyHelp()">{{ 'file-converter.conversionSettings.gotIt' | transloco }}</button>
           </div>
         </div>
       </div>
@@ -2134,7 +2136,7 @@ export class ConversionSettingsComponent {
 
       map[src] = targetFormats.map(fmt => {
         const meta = TARGET_FORMAT_METADATA[fmt];
-        const label = meta ? meta.label : `${fmt.toUpperCase()} (.${fmt})`;
+        const label = meta ? (hasI18nKey(meta.label) ? tKey(meta.label) : meta.label) : `${fmt.toUpperCase()} (.${fmt})`;
         const cap = matching.find(c => c.outputType.toLowerCase() === fmt);
         const isBeta = Boolean(cap?.tier === 'beta' || cap?.status === 'beta' || this.isKnownBetaPair(src, fmt));
         return {
@@ -2167,7 +2169,7 @@ export class ConversionSettingsComponent {
 
     return targetFormats.map(fmt => {
       const meta = TARGET_FORMAT_METADATA[fmt];
-      const label = meta ? meta.label : `${fmt.toUpperCase()} (.${fmt})`;
+      const label = meta ? (hasI18nKey(meta.label) ? tKey(meta.label) : meta.label) : `${fmt.toUpperCase()} (.${fmt})`;
       const cap = matching.find(c => c.outputType.toLowerCase() === fmt);
       const isBeta = Boolean(cap?.tier === 'beta' || cap?.status === 'beta' || this.isKnownBetaPair(src, fmt));
       return {
@@ -2220,7 +2222,7 @@ export class ConversionSettingsComponent {
       const meta = TARGET_FORMAT_METADATA[fmt];
       return {
         format: fmt,
-        label: meta ? meta.label : `${fmt.toUpperCase()} (.${fmt})`,
+        label: meta ? (hasI18nKey(meta.label) ? tKey(meta.label) : meta.label) : `${fmt.toUpperCase()} (.${fmt})`,
         isRecommended: fmt === recTarget,
         isBeta: false
       };
@@ -2298,7 +2300,7 @@ export class ConversionSettingsComponent {
     const tgt = this.getFileTarget(file);
     if (!tgt) return 'Select target...';
     const meta = TARGET_FORMAT_METADATA[tgt];
-    return meta ? meta.label : `${tgt.toUpperCase()} (.${tgt})`;
+    return meta ? (hasI18nKey(meta.label) ? tKey(meta.label) : meta.label) : `${tgt.toUpperCase()} (.${tgt})`;
   }
 
   getApplyAllDisplayLabel(): string {

@@ -16,148 +16,148 @@ export interface TargetFormatOption {
 
 export const TARGET_FORMAT_METADATA: Record<string, { label: string; description: string; icon: string }> = {
   pdf: {
-    label: 'PDF Document (.pdf)',
-    description: 'Universal vector-accurate PDF with font preservation',
+    label: 'file-converter.converter.pdfDocumentPdf',
+    description: 'file-converter.converter.universalVectorAccuratePdfWithFont',
     icon: 'pdf'
   },
   docx: {
-    label: 'Word (.docx)',
-    description: 'Editable Microsoft Word document with flowed typography',
+    label: 'file-converter.converter.wordDocx',
+    description: 'file-converter.converter.editableMicrosoftWordDocumentWithFlowed',
     icon: 'docx'
   },
   doc: {
-    label: 'Word (.doc)',
-    description: 'Legacy Microsoft Word binary document format',
+    label: 'file-converter.converter.wordDoc',
+    description: 'file-converter.converter.legacyMicrosoftWordBinaryDocumentFormat',
     icon: 'doc'
   },
   md: {
-    label: 'Markdown (.md)',
-    description: 'Lightweight formatted text with headings and clean tables',
+    label: 'file-converter.converter.markdownMd',
+    description: 'file-converter.converter.lightweightFormattedTextWithHeadingsAnd',
     icon: 'markdown'
   },
   xlsx: {
-    label: 'Excel (.xlsx)',
-    description: 'Structured spreadsheet workbook with formula cells',
+    label: 'file-converter.converter.excelXlsx',
+    description: 'file-converter.converter.structuredSpreadsheetWorkbookWithFormula',
     icon: 'excel'
   },
   txt: {
-    label: 'Plain Text (.txt)',
-    description: 'Clean extracted text content without layout artifacts',
+    label: 'file-converter.converter.plainTextTxt',
+    description: 'file-converter.converter.cleanExtractedTextContentWithoutLayout',
     icon: 'txt'
   },
   png: {
-    label: 'PNG Image (.png)',
-    description: 'Lossless raster graphic with transparency support',
+    label: 'file-converter.converter.pngImagePng',
+    description: 'file-converter.converter.losslessRasterGraphicWithTransparencySup',
     icon: 'image'
   },
   jpg: {
-    label: 'JPEG Image (.jpg)',
-    description: 'Compressed image format optimized for photographs',
+    label: 'file-converter.converter.jpegImageJpg',
+    description: 'file-converter.converter.compressedImageFormatOptimizedForPhotogr',
     icon: 'image'
   },
   jpeg: {
-    label: 'JPEG Image (.jpeg)',
-    description: 'Compressed image format optimized for photographs',
+    label: 'file-converter.converter.jpegImageJpeg',
+    description: 'file-converter.converter.compressedImageFormatOptimizedForPhotogr',
     icon: 'image'
   },
   webp: {
-    label: 'WebP Image (.webp)',
-    description: 'Modern lightweight image format with superior compression',
+    label: 'file-converter.converter.webpImageWebp',
+    description: 'file-converter.converter.modernLightweightImageFormatWithSuperior',
     icon: 'image'
   },
   odt: {
-    label: 'OpenDocument (.odt)',
-    description: 'Open standard editable text document format',
+    label: 'file-converter.converter.opendocumentOdt',
+    description: 'file-converter.converter.openStandardEditableTextDocumentFormat',
     icon: 'odt'
   },
   rtf: {
-    label: 'Rich Text (.rtf)',
-    description: 'Cross-platform rich text formatting standard',
+    label: 'file-converter.converter.richTextRtf',
+    description: 'file-converter.converter.crossPlatformRichTextFormattingStandard',
     icon: 'rtf'
   },
   ods: {
-    label: 'OpenDocument Sheet (.ods)',
-    description: 'Open standard spreadsheet workbook format',
+    label: 'file-converter.converter.opendocumentSheetOds',
+    description: 'file-converter.converter.openStandardSpreadsheetWorkbookFormat',
     icon: 'ods'
   },
   csv: {
-    label: 'CSV Data (.csv)',
-    description: 'Universal comma-delimited tabular text format',
+    label: 'file-converter.converter.csvDataCsv',
+    description: 'file-converter.converter.universalCommaDelimitedTabularTextFormat',
     icon: 'csv'
   },
   tsv: {
-    label: 'TSV Data (.tsv)',
-    description: 'Tab-delimited tabular data format',
+    label: 'file-converter.converter.tsvDataTsv',
+    description: 'file-converter.converter.tabDelimitedTabularDataFormat',
     icon: 'csv'
   },
   pptx: {
-    label: 'PowerPoint (.pptx)',
-    description: 'Editable Microsoft PowerPoint presentation slides',
+    label: 'file-converter.converter.powerpointPptx',
+    description: 'file-converter.converter.editableMicrosoftPowerpointPresentationS',
     icon: 'powerpoint'
   },
   odp: {
-    label: 'OpenDocument Slides (.odp)',
-    description: 'Open standard presentation document format',
+    label: 'file-converter.converter.opendocumentSlidesOdp',
+    description: 'file-converter.converter.openStandardPresentationDocumentFormat',
     icon: 'odp'
   },
   html: {
-    label: 'HTML Document (.html)',
-    description: 'Web-standard markup with structured styling',
+    label: 'file-converter.converter.htmlDocumentHtml',
+    description: 'file-converter.converter.webStandardMarkupWithStructuredStyling',
     icon: 'code-xml'
   },
   json: {
-    label: 'JSON (.json)',
-    description: 'Standard JavaScript Object Notation data structure',
+    label: 'file-converter.converter.jsonJson',
+    description: 'file-converter.converter.standardJavascriptObjectNotationDataStru',
     icon: 'file-braces'
   },
   yaml: {
-    label: 'YAML (.yaml)',
-    description: 'Human-readable structured data serialization',
+    label: 'file-converter.converter.yamlYaml',
+    description: 'file-converter.converter.humanReadableStructuredDataSerialization',
     icon: 'file-sliders'
   },
   xml: {
-    label: 'XML (.xml)',
-    description: 'Extensible markup language structured hierarchy',
+    label: 'file-converter.converter.xmlXml',
+    description: 'file-converter.converter.extensibleMarkupLanguageStructuredHierar',
     icon: 'xml'
   },
   vtt: {
-    label: 'WebVTT Subtitles (.vtt)',
-    description: 'Standard Web Video Text Tracks caption format',
+    label: 'file-converter.converter.webvttSubtitlesVtt',
+    description: 'file-converter.converter.standardWebVideoTextTracksCaption',
     icon: 'vtt'
   },
   srt: {
-    label: 'SubRip Subtitles (.srt)',
-    description: 'SubRip subtitle text file format',
+    label: 'file-converter.converter.subripSubtitlesSrt',
+    description: 'file-converter.converter.subripSubtitleTextFileFormat',
     icon: 'srt'
   },
   vcf: {
-    label: 'vCard Contact (.vcf)',
-    description: 'Electronic business card contact format',
+    label: 'file-converter.converter.vcardContactVcf',
+    description: 'file-converter.converter.electronicBusinessCardContactFormat',
     icon: 'vcf'
   },
   geojson: {
-    label: 'GeoJSON (.geojson)',
-    description: 'Geographic FeatureCollection with geometry and properties',
+    label: 'file-converter.converter.geojsonGeojson',
+    description: 'file-converter.converter.geographicFeaturecollectionWithGeometryA',
     icon: 'geojson'
   },
   gpx: {
-    label: 'GPX (.gpx)',
-    description: 'GPS Exchange Format with waypoints, tracks, and routes',
+    label: 'file-converter.converter.gpxGpx',
+    description: 'file-converter.converter.gpsExchangeFormatWithWaypointsTracks',
     icon: 'land-plot'
   },
   kml: {
-    label: 'KML (.kml)',
-    description: 'Keyhole Markup Language geographic annotations and shapes',
+    label: 'file-converter.converter.kmlKml',
+    description: 'file-converter.converter.keyholeMarkupLanguageGeographicAnnotatio',
     icon: 'earth'
   },
   ics: {
-    label: 'iCalendar (.ics)',
-    description: 'Standard calendar events and schedule format (RFC 5545)',
+    label: 'file-converter.converter.icalendarIcs',
+    description: 'file-converter.converter.standardCalendarEventsAndScheduleFormat',
     icon: 'ics'
   },
   epub: {
-    label: 'EPUB eBook (.epub)',
-    description: 'Standard flowable electronic book container',
+    label: 'file-converter.converter.epubEbookEpub',
+    description: 'file-converter.converter.standardFlowableElectronicBookContainer',
     icon: 'epub'
   }
 };
@@ -283,22 +283,22 @@ export interface PopularConversionItem {
 }
 
 export const POPULAR_CONVERSIONS_LIST: PopularConversionItem[] = [
-  { inputFormats: ['pdf'], target: 'docx', label: 'PDF → Word', usage: 100, isBeta: true, limitDescription: 'Formatting and complex tables may require manual adjustment.' },
-  { inputFormats: ['docx', 'doc', 'odt', 'rtf'], target: 'pdf', label: 'Word → PDF', usage: 99 },
-  { inputFormats: ['pdf'], target: 'jpg', label: 'PDF → JPG', usage: 98 },
-  { inputFormats: ['xlsx', 'xls', 'ods', 'csv'], target: 'csv', label: 'Excel → CSV', usage: 97 },
-  { inputFormats: ['pptx', 'ppt', 'odp'], target: 'pdf', label: 'PowerPoint → PDF', usage: 96 },
-  { inputFormats: ['md'], target: 'pdf', label: 'Markdown → PDF', usage: 95 },
-  { inputFormats: ['json'], target: 'csv', label: 'JSON → CSV', usage: 94 },
-  { inputFormats: ['srt'], target: 'vtt', label: 'SRT → VTT', usage: 93 },
-  { inputFormats: ['xlsx', 'xls', 'ods', 'csv'], target: 'pdf', label: 'Excel → PDF', usage: 92 },
-  { inputFormats: ['csv'], target: 'xlsx', label: 'CSV → Excel', usage: 91 },
-  { inputFormats: ['vcf'], target: 'csv', label: 'VCF → CSV', usage: 90 },
-  { inputFormats: ['png', 'jpg', 'jpeg', 'webp', 'bmp', 'gif', 'tiff', 'heic'], target: 'pdf', label: 'Image → PDF', usage: 86 },
-  { inputFormats: ['png', 'jpg', 'jpeg', 'webp', 'bmp', 'gif', 'tiff', 'heic'], target: 'docx', label: 'Image → Word', usage: 85 },
-  { inputFormats: ['png', 'jpg', 'jpeg', 'webp', 'bmp', 'gif', 'tiff', 'heic'], target: 'pptx', label: 'Image → PowerPoint', usage: 84 },
-  { inputFormats: ['png', 'jpg', 'jpeg', 'webp', 'bmp', 'gif', 'tiff', 'heic'], target: 'odt', label: 'Image → OpenDocument', usage: 82 },
-  { inputFormats: ['png', 'jpg', 'jpeg', 'webp', 'bmp', 'gif', 'tiff', 'heic'], target: 'odp', label: 'Image → ODP Slides', usage: 80 }
+  { inputFormats: ['pdf'], target: 'docx', label: 'file-converter.converter.pdfWord', usage: 100, isBeta: true, limitDescription: 'Formatting and complex tables may require manual adjustment.' },
+  { inputFormats: ['docx', 'doc', 'odt', 'rtf'], target: 'pdf', label: 'file-converter.converter.wordPdf', usage: 99 },
+  { inputFormats: ['pdf'], target: 'jpg', label: 'file-converter.converter.pdfJpg', usage: 98 },
+  { inputFormats: ['xlsx', 'xls', 'ods', 'csv'], target: 'csv', label: 'file-converter.converter.excelCsv', usage: 97 },
+  { inputFormats: ['pptx', 'ppt', 'odp'], target: 'pdf', label: 'file-converter.converter.powerpointPdf', usage: 96 },
+  { inputFormats: ['md'], target: 'pdf', label: 'file-converter.converter.markdownPdf', usage: 95 },
+  { inputFormats: ['json'], target: 'csv', label: 'file-converter.converter.jsonCsv', usage: 94 },
+  { inputFormats: ['srt'], target: 'vtt', label: 'file-converter.converter.srtVtt', usage: 93 },
+  { inputFormats: ['xlsx', 'xls', 'ods', 'csv'], target: 'pdf', label: 'file-converter.converter.excelPdf', usage: 92 },
+  { inputFormats: ['csv'], target: 'xlsx', label: 'file-converter.converter.csvExcel', usage: 91 },
+  { inputFormats: ['vcf'], target: 'csv', label: 'file-converter.converter.vcfCsv', usage: 90 },
+  { inputFormats: ['png', 'jpg', 'jpeg', 'webp', 'bmp', 'gif', 'tiff', 'heic'], target: 'pdf', label: 'file-converter.converter.imagePdf', usage: 86 },
+  { inputFormats: ['png', 'jpg', 'jpeg', 'webp', 'bmp', 'gif', 'tiff', 'heic'], target: 'docx', label: 'file-converter.converter.imageWord', usage: 85 },
+  { inputFormats: ['png', 'jpg', 'jpeg', 'webp', 'bmp', 'gif', 'tiff', 'heic'], target: 'pptx', label: 'file-converter.converter.imagePowerpoint', usage: 84 },
+  { inputFormats: ['png', 'jpg', 'jpeg', 'webp', 'bmp', 'gif', 'tiff', 'heic'], target: 'odt', label: 'file-converter.converter.imageOpendocument', usage: 82 },
+  { inputFormats: ['png', 'jpg', 'jpeg', 'webp', 'bmp', 'gif', 'tiff', 'heic'], target: 'odp', label: 'file-converter.converter.imageOdpSlides', usage: 80 }
 ];
 
 export const IMAGE_INPUT_FORMATS = new Set(['png', 'jpg', 'jpeg', 'webp', 'bmp', 'gif', 'tiff', 'tif', 'svg', 'avif', 'heic', 'heif']);
@@ -477,22 +477,22 @@ export const DOCUMENT_CONVERTER_CONFIG: DocumentConverterConfig = {
   supportedTargetFormats: [
     {
       format: 'pdf',
-      label: 'PDF Document',
-      description: 'Universal vector-accurate PDF with font preservation',
+      label: 'file-converter.converter.pdfDocument',
+      description: 'file-converter.converter.universalVectorAccuratePdfWithFont',
       icon: 'pdf',
       applicableSourceCategories: ['DOCUMENT', 'SPREADSHEET', 'PRESENTATION', 'DRAWING']
     },
     {
       format: 'docx',
-      label: 'Word (.docx)',
-      description: 'Editable Microsoft Word document with flowed typography',
+      label: 'file-converter.converter.wordDocx',
+      description: 'file-converter.converter.editableMicrosoftWordDocumentWithFlowed',
       icon: 'docx',
       applicableSourceCategories: ['DOCUMENT']
     },
     {
       format: 'xlsx',
-      label: 'Excel (.xlsx)',
-      description: 'Structured spreadsheet workbook with formula cells',
+      label: 'file-converter.converter.excelXlsx',
+      description: 'file-converter.converter.structuredSpreadsheetWorkbookWithFormula',
       icon: 'excel',
       applicableSourceCategories: ['SPREADSHEET']
     }
@@ -500,17 +500,17 @@ export const DOCUMENT_CONVERTER_CONFIG: DocumentConverterConfig = {
   fidelityOptions: [
     {
       id: 'editable',
-      label: 'Editable text',
+      label: 'file-converter.converter.editableText',
       helperText: 'Reflows paragraphs and optimizes headings for seamless re-editing.'
     },
     {
       id: 'balanced',
-      label: 'Balanced',
+      label: 'file-converter.converter.balanced',
       helperText: 'Balanced: Preserves layout structure while keeping typography editable.'
     },
     {
       id: 'exact',
-      label: 'Exact layout',
+      label: 'file-converter.converter.exactLayout',
       helperText: 'Maximum visual accuracy preserving tables, margins, and embedded media.'
     }
   ]

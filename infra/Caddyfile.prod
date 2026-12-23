@@ -21,6 +21,10 @@ acklet.com {
     handle /s/* {
         reverse_proxy backend:8080
     }
+    # Removed AirVault returns 404
+    handle /airvault* {
+        respond "Not Found" 404
+    }
     handle {
         root * /srv/acklet-portal/browser
         try_files {path} {path}/index.html /index.html
@@ -38,6 +42,10 @@ tools.acklet.com {
     }
     handle /s/* {
         reverse_proxy backend:8080
+    }
+    # Removed AirVault returns 404
+    handle /airvault* {
+        respond "Not Found" 404
     }
     handle {
         root * /srv/acklet-portal/browser
@@ -82,6 +90,9 @@ image-converter.acklet.com, img-converter.acklet.com {
 }
 imagecompressor.acklet.com, image-compressor.acklet.com, img-compressor.acklet.com {
     redir https://tools.acklet.com/image-compressor{uri} permanent
+}
+background-remover.acklet.com, remove-bg.acklet.com {
+    redir https://tools.acklet.com/background-remover{uri} permanent
 }
 watermark-remover.acklet.com, watermark.acklet.com {
     redir https://tools.acklet.com/watermark-remover{uri} permanent

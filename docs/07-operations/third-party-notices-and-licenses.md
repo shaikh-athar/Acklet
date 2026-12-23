@@ -3,7 +3,7 @@ title: "Third-Party Notices & Commercial Licensing Audit"
 type: operations
 status: done
 created: 2026-11-13
-last_updated: 2026-12-09
+last_updated: 2026-12-17
 owner: "Acklet Platform Engineering"
 related:
   - "[[00-index/operations-moc]]"
@@ -54,9 +54,15 @@ Custom-engineered cleanroom TypeScript codecs (MIT-equivalent, zero external dep
 - `@angular/*` (`^22.0.0`, MIT), `@angular/cdk` (`^22.1.2`, MIT), `@spartan-ng/brain` (`^1.3.1`, MIT), `@lucide/angular` (`^1.61.0`, ISC), `jszip` (`^3.10.1`, MIT / dual GPLv3 — used strictly under **MIT**), `pdf-lib` (`^1.17.1`, MIT), `pdfjs-dist` (`^6.5.438`, Apache-2.0), `@ffmpeg/ffmpeg` (`^0.12.15`, MIT), `bwip-js` (`^4.11.4`, MIT), `qr-code-styling` (`^1.9.2`, MIT), `jsqr` (`^1.4.0`, Apache-2.0).
 
 ### 2.4 Security & Decompression Safeguards
-- **Max File Size:** 50 MB per file enforced by [image-validation.service.ts](../../client/apps/tool-file-converter/src/services/image-validation.service.ts).
-- **Decompression Bomb Protection:** `MAX_PIXEL_COUNT = 100_000_000` (100 MP) and max edge 16,384 px.
+- **Max File Size:** 50 MB per file enforced by [image-validation.service.ts](../../client/apps/tool-file-converter/src/services/image-validation.service.ts) (25 MB / 8000 px on Background Remover & Watermark Remover).
+- **Decompression Bomb Protection:** `MAX_PIXEL_COUNT = 100_000_000` (100 MP) and max edge 16,384 px (64 MP / 8000 px in Vision tools).
 - **Magic-Byte Inspection:** Rejects executable binaries (`MZ`, `ELF`, Mach-O) before decoding.
+
+### 2.5 Server ONNX & Computer Vision Stack (`server/acklet/pom.xml`, `server/acklet/models/LICENSES.md`)
+- **Microsoft ONNX Runtime (`1.32.0`, MIT)** — Java inference engine.
+- **OpenCV (`org.openpnp:opencv:4.9.0-0`, Apache-2.0)** — Image preprocessing, Joint Guided Filter alpha matting, mask morphology, and feathered crop blending.
+- **BiRefNet-lite (`ZhengPeng7/BiRefNet_lite`, MIT)** & **U2-Netp (`xuebinqin/U-2-Net`, Apache-2.0)** — Background segmentation.
+- **LaMa (`saic-mdal/lama`, Apache-2.0)** & **PaddleOCR DBNet (`PP-OCRv3`, Apache-2.0)** — Crop inpainting and text watermark detection.
 
 ## 3. Goals
 - Keep 100% of Acklet client and server dependencies under permissive licenses (MIT, Apache-2.0, BSD, ISC).

@@ -4,12 +4,13 @@ import { CommonModule } from '@angular/common';
 import { TsIconComponent } from '../../icon/ts-icon.component';
 import { TsErrorReportLinkComponent } from '../../feedback/ts-error-report-link.component';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 export type ErrorBannerVariant = 'error' | 'warning' | 'info';
 
 @Component({
   selector: 'ts-error-banner',
   standalone: true,
-  imports: [CommonModule, TsIconComponent, TsErrorReportLinkComponent],
+  imports: [CommonModule, TsIconComponent, TsErrorReportLinkComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div
@@ -44,7 +45,7 @@ export type ErrorBannerVariant = 'error' | 'warning' | 'info';
           type="button"
           class="ts-banner-close"
           (click)="dismiss.emit()"
-          aria-label="Dismiss message"
+          [attr.aria-label]="'shell.errorBanner.dismissMessageAria' | transloco"
         >
           <ts-icon name="x" [size]="15" />
         </button>

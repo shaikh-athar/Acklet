@@ -1,11 +1,12 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { FileStackIcon } from 'ng-animated-icons';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 /** PDF Merge: ng-animated-icons `file-stack` animated icon. */
 @Component({
   selector: 'app-pdf-merge-icon',
   standalone: true,
-  imports: [FileStackIcon],
+  imports: [FileStackIcon, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <i-file-stack

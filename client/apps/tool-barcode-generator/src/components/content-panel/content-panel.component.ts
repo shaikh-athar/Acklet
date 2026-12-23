@@ -6,12 +6,13 @@ import {
   model,
   computed,
   signal,
+  inject,
   ChangeDetectionStrategy
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { TsIconComponent } from '@acklet/tool-shell';
-import { getToolUrl } from '@acklet/shared';
+import { TsIconComponent, ToolI18nService } from '@acklet/tool-shell';
+import { getToolUrl, hasI18nKey, tKey } from '@acklet/shared';
 import {
   BarcodeFormat,
   FormatPerOptions,
@@ -28,10 +29,11 @@ import {
 } from '../../models/temp-code.models';
 import { TEMP_CODE_CONFIG } from '../../config/temp-code.config';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-barcode-content-panel',
   standalone: true,
-  imports: [CommonModule, FormsModule, TsIconComponent, BarcodeFormatPickerComponent],
+  imports: [CommonModule, FormsModule, TsIconComponent, BarcodeFormatPickerComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="content-panel-body">
@@ -39,8 +41,8 @@ import { TEMP_CODE_CONFIG } from '../../config/temp-code.config';
       <div class="form-row">
         <div class="form-label-row">
           <label for="barcode-name-input" class="form-label">
-            <span>Barcode Name</span>
-            <span class="label-hint">For export files</span>
+            <span>{{ 'barcode-generator.contentPanel.barcodeName' | transloco }}</span>
+            <span class="label-hint">{{ 'barcode-generator.contentPanel.forExportFiles' | transloco }}</span>
           </label>
         </div>
         <div class="input-wrapper">
@@ -49,7 +51,7 @@ import { TEMP_CODE_CONFIG } from '../../config/temp-code.config';
             id="barcode-name-input"
             type="text"
             class="ts-input-field"
-            placeholder="Barcode 1"
+            [placeholder]="'barcode-generator.contentPanel.barcode1Placeholder' | transloco"
             [ngModel]="barcodeName()"
             (ngModelChange)="barcodeName.set($event)"
             maxlength="60"
@@ -59,7 +61,7 @@ import { TEMP_CODE_CONFIG } from '../../config/temp-code.config';
               type="button"
               class="clear-input-btn"
               (click)="barcodeName.set('')"
-              aria-label="Clear barcode name"
+              [attr.aria-label]="'barcode-generator.contentPanel.clearBarcodeNameAria' | transloco"
             >
               <ts-icon name="x" [size]="14" />
             </button>
@@ -70,8 +72,8 @@ import { TEMP_CODE_CONFIG } from '../../config/temp-code.config';
       <!-- 2. Symbology Format Picker -->
       <div class="form-row">
         <label class="form-label">
-          <span>Format</span>
-          <span class="label-hint">{{ formatItem()?.category || 'Standard' }}</span>
+          <span>{{ 'barcode-generator.bulkPanel.format' | transloco }}</span>
+          <span class="label-hint">{{ categoryKey(formatItem()?.category || 'Standard') | transloco }}</span>
         </label>
         <app-format-picker
           [value]="format()"
@@ -85,8 +87,8 @@ import { TEMP_CODE_CONFIG } from '../../config/temp-code.config';
       <!-- 2b. Temporary code switch row -->
       <div class="temporary-toggle-row">
         <div class="toggle-text-col">
-          <label for="temp-code-toggle" class="toggle-title-label">Temporary code</label>
-          <span class="toggle-helper-text">Stops working after the time you set. Stored on Acklet until it expires.</span>
+          <label for="temp-code-toggle" class="toggle-title-label">{{ 'barcode-generator.contentPanel.temporaryCode' | transloco }}</label>
+          <span class="toggle-helper-text">{{ 'barcode-generator.bulkPanel.stopsWorkingAfterTheTimeYou' | transloco }}</span>
         </div>
         <label class="ts-switch">
           <input
@@ -106,16 +108,16 @@ import { TEMP_CODE_CONFIG } from '../../config/temp-code.config';
           <div class="form-row">
             <div class="form-label-row">
               <label class="form-label">
-                <span>Expires after</span>
+                <span>{{ 'barcode-generator.bulkPanel.expiresAfter' | transloco }}</span>
               </label>
-              <div class="expiry-mode-toggle" role="radiogroup" aria-label="Expiry style">
+              <div class="expiry-mode-toggle" role="radiogroup" [attr.aria-label]="'barcode-generator.bulkPanel.expiryStyleAria' | transloco">
                 <button
                   type="button"
                   class="mini-seg-btn"
                   [class.active]="tempExpiryMode() === 'preset'"
                   (click)="tempExpiryMode.set('preset')"
                 >
-                  Presets
+                  {{ 'barcode-generator.bulkPanel.presets' | transloco }}
                 </button>
                 <button
                   type="button"
@@ -123,13 +125,13 @@ import { TEMP_CODE_CONFIG } from '../../config/temp-code.config';
                   [class.active]="tempExpiryMode() === 'custom'"
                   (click)="tempExpiryMode.set('custom')"
                 >
-                  Custom
+                  {{ 'common.status.custom' | transloco }}
                 </button>
               </div>
             </div>
 
             @if (tempExpiryMode() === 'preset') {
-              <div class="presets-grid" role="radiogroup" aria-label="Expires after presets">
+              <div class="presets-grid" role="radiogroup" [attr.aria-label]="'barcode-generator.bulkPanel.expiresAfterPresetsAria' | transloco">
                 @for (preset of presets; track preset.id) {
                   <button
                     type="button"
@@ -146,7 +148,7 @@ import { TEMP_CODE_CONFIG } from '../../config/temp-code.config';
             } @else {
               <!-- Custom: Duration vs Until -->
               <div class="custom-expiry-wrap">
-                <div class="segmented-control" role="radiogroup" aria-label="Custom expiry style">
+                <div class="segmented-control" role="radiogroup" [attr.aria-label]="'barcode-generator.bulkPanel.customExpiryStyleAria' | transloco">
                   <button
                     type="button"
                     role="radio"
@@ -155,7 +157,7 @@ import { TEMP_CODE_CONFIG } from '../../config/temp-code.config';
                     [attr.aria-checked]="tempCustomStyle() === 'duration'"
                     (click)="tempCustomStyle.set('duration')"
                   >
-                    <span>Duration</span>
+                    <span>{{ 'barcode-generator.bulkPanel.duration' | transloco }}</span>
                   </button>
                   <button
                     type="button"
@@ -165,7 +167,7 @@ import { TEMP_CODE_CONFIG } from '../../config/temp-code.config';
                     [attr.aria-checked]="tempCustomStyle() === 'until'"
                     (click)="tempCustomStyle.set('until')"
                   >
-                    <span>Until</span>
+                    <span>{{ 'barcode-generator.bulkPanel.until' | transloco }}</span>
                   </button>
                 </div>
 
@@ -184,9 +186,9 @@ import { TEMP_CODE_CONFIG } from '../../config/temp-code.config';
                       [ngModel]="tempCustomDurationUnit()"
                       (ngModelChange)="onDurationUnitChange($event)"
                     >
-                      <option value="minutes">Minutes</option>
-                      <option value="hours">Hours</option>
-                      <option value="days">Days</option>
+                      <option value="minutes">{{ 'barcode-generator.bulkPanel.minutes' | transloco }}</option>
+                      <option value="hours">{{ 'barcode-generator.bulkPanel.hours' | transloco }}</option>
+                      <option value="days">{{ 'barcode-generator.bulkPanel.days' | transloco }}</option>
                     </select>
                   </div>
                 } @else {
@@ -227,10 +229,10 @@ import { TEMP_CODE_CONFIG } from '../../config/temp-code.config';
                 [checked]="tempShowExpiryOnLabel()"
                 (change)="toggleShowExpiryOnLabel()"
               />
-              <span class="toggle-text">Show expiry on the label</span>
+              <span class="toggle-text">{{ 'barcode-generator.contentPanel.showExpiryOnTheLabel' | transloco }}</span>
             </label>
             <span class="label-subnote">
-              Adds "Valid until ..." under the barcode. If you extend the code later, the printed text does not change.
+              {{ 'barcode-generator.contentPanel.addsValidUntilUnderTheBarcode' | transloco }}
             </span>
           </div>
 
@@ -248,7 +250,7 @@ import { TEMP_CODE_CONFIG } from '../../config/temp-code.config';
                 (click)="createAnother.emit()"
               >
                 <ts-icon name="plus" [size]="15" />
-                <span>Create another temporary barcode</span>
+                <span>{{ 'barcode-generator.contentPanel.createAnotherTemporaryBarcode' | transloco }}</span>
               </button>
             </div>
           }
@@ -259,7 +261,7 @@ import { TEMP_CODE_CONFIG } from '../../config/temp-code.config';
       <div class="form-row">
         <div class="form-label-row">
           <label for="barcode-value-input" class="form-label">
-            <span>Value</span>
+            <span>{{ 'barcode-generator.bulkPanel.value' | transloco }}</span>
             @if (formatRuleSummary(); as rule) {
               <span class="format-rule-badge">{{ rule }}</span>
             }
@@ -302,7 +304,7 @@ import { TEMP_CODE_CONFIG } from '../../config/temp-code.config';
               type="button"
               class="clear-input-btn"
               (click)="value.set('')"
-              aria-label="Clear value"
+              [attr.aria-label]="'barcode-generator.contentPanel.clearValueAria' | transloco"
             >
               <ts-icon name="x" [size]="14" />
             </button>
@@ -321,7 +323,7 @@ import { TEMP_CODE_CONFIG } from '../../config/temp-code.config';
         @if (validation().checkDigitAdded) {
           <div class="check-digit-notice">
             <ts-icon name="check" [size]="14" class="notice-icon" />
-            <span>Check digit {{ validation().checkDigitAdded }} added.</span>
+            <span>{{ 'barcode-generator.contentPanel.checkDigitAdded' | transloco : { v0: (validation().checkDigitAdded) } }}</span>
           </div>
         }
 
@@ -331,34 +333,34 @@ import { TEMP_CODE_CONFIG } from '../../config/temp-code.config';
             @if (validation().suggestedAction === 'fix-check-digit' && validation().suggestedCheckDigit) {
               <button type="button" class="action-prompt-btn" (click)="onFixCheckDigit()">
                 <ts-icon name="check" [size]="13" />
-                <span>Fix check digit to {{ validation().suggestedCheckDigit }}</span>
+                <span>{{ 'barcode-generator.contentPanel.fixCheckDigitTo' | transloco : { v0: (validation().suggestedCheckDigit) } }}</span>
               </button>
             }
             @if (validation().suggestedAction === 'strip-non-digits') {
               <button type="button" class="action-prompt-btn" (click)="onStripNonDigits()">
                 <ts-icon name="wand" [size]="13" />
-                <span>Remove non-digits</span>
+                <span>{{ 'barcode-generator.contentPanel.removeNonDigits' | transloco }}</span>
               </button>
             }
             @if (validation().suggestedAction === 'prepend-zero') {
               <button type="button" class="action-prompt-btn" (click)="onPrependZero()">
-                <span>Add leading 0</span>
+                <span>{{ 'barcode-generator.contentPanel.addLeading0' | transloco }}</span>
               </button>
             }
             @if (validation().suggestedAction === 'uppercase') {
               <button type="button" class="action-prompt-btn" (click)="onUppercase()">
-                <span>Convert to uppercase</span>
+                <span>{{ 'barcode-generator.contentPanel.convertToUppercase' | transloco }}</span>
               </button>
             }
             @if (validation().suggestedAction === 'convert-upce') {
               <button type="button" class="action-prompt-btn" (click)="onConvertUpce()">
-                <span>Convert to UPC-E</span>
+                <span>{{ 'barcode-generator.contentPanel.convertToUpcE' | transloco }}</span>
               </button>
             }
             @if (!validation().valid && exampleValueForVariant() && value() !== exampleValueForVariant()) {
               <button type="button" class="action-prompt-btn-secondary" (click)="onUseExample()">
                 <ts-icon name="sparkles" [size]="13" />
-                <span>Try example: {{ exampleValueForVariant() }}</span>
+                <span>{{ 'barcode-generator.contentPanel.tryExample' | transloco : { v0: (exampleValueForVariant()) } }}</span>
               </button>
             }
           </div>
@@ -368,21 +370,21 @@ import { TEMP_CODE_CONFIG } from '../../config/temp-code.config';
         @if (formatSuggestion(); as suggested) {
           @if (!dismissedSuggestions().has(suggested)) {
             <div class="suggestion-chip-banner">
-              <span class="suggestion-text">Value matches {{ formatLabel(suggested) }}</span>
+              <span class="suggestion-text">{{ 'barcode-generator.contentPanel.valueMatches' | transloco : { v0: (formatLabel(suggested)) } }}</span>
               <div class="suggestion-btn-group">
                 <button
                   type="button"
                   class="suggestion-switch-btn"
                   (click)="onFormatSelect(suggested)"
                 >
-                  Switch to {{ formatLabel(suggested) }}
+                  {{ 'barcode-generator.contentPanel.switchTo' | transloco : { v0: (formatLabel(suggested)) } }}
                 </button>
                 <button
                   type="button"
                   class="suggestion-dismiss-btn"
                   (click)="onDismissSuggestion(suggested)"
-                  aria-label="Dismiss suggestion"
-                  title="Dismiss"
+                  [attr.aria-label]="'barcode-generator.contentPanel.dismissSuggestionAria' | transloco"
+                  [attr.title]="'barcode-generator.contentPanel.dismissTitle' | transloco"
                 >
                   <ts-icon name="x" [size]="12" />
                 </button>
@@ -395,9 +397,9 @@ import { TEMP_CODE_CONFIG } from '../../config/temp-code.config';
         @if (validation().suggestQr) {
           <div class="qr-suggestion-banner">
             <ts-icon name="qr-code" [size]="14" class="qr-icon" />
-            <span>This content works better as a QR code.</span>
+            <span>{{ 'barcode-generator.contentPanel.thisContentWorksBetterAsA' | transloco }}</span>
             <a [href]="qrToolUrl()" target="_blank" rel="noopener" class="qr-link">
-              Open QR Generator
+              {{ 'barcode-generator.contentPanel.openQrGenerator' | transloco }}
             </a>
           </div>
         }
@@ -409,7 +411,7 @@ import { TEMP_CODE_CONFIG } from '../../config/temp-code.config';
         @if (formatItem()?.category === 'Retail') {
           <div class="retail-compliance-box">
             <ts-icon name="info" [size]="13" class="retail-info-icon" />
-            <span>{{ retailNotice }}</span>
+            <span>{{ retailNotice | transloco }}</span>
           </div>
         }
       </div>
@@ -417,17 +419,17 @@ import { TEMP_CODE_CONFIG } from '../../config/temp-code.config';
       <!-- 4. Format-Specific Options -->
       @if (hasFormatSpecificOptions()) {
         <div class="format-options-section">
-          <span class="options-section-title">Format Options</span>
+          <span class="options-section-title">{{ 'barcode-generator.contentPanel.formatOptions' | transloco }}</span>
 
           <!-- Retail Add-On (EAN-13, UPC-A, ISSN) -->
           @if (supportsAddon()) {
             <div class="sub-form-row">
-              <label class="sub-label" for="addon-input">Add-on (Optional 2 or 5 digits)</label>
+              <label class="sub-label" for="addon-input">{{ 'barcode-generator.contentPanel.addOnOptional2Or5' | transloco }}</label>
               <input
                 id="addon-input"
                 type="text"
                 class="ts-input-field mono-input sub-input"
-                placeholder="e.g. 02 or 54321"
+                [placeholder]="'barcode-generator.contentPanel.eG02Or54321Placeholder' | transloco"
                 maxlength="5"
                 inputmode="numeric"
                 [ngModel]="formatOptions().addon || ''"
@@ -446,14 +448,14 @@ import { TEMP_CODE_CONFIG } from '../../config/temp-code.config';
                 [ngModel]="formatOptions().includeCheckDigit"
                 (ngModelChange)="updateFormatOption('includeCheckDigit', $event)"
               />
-              <span class="toggle-text">Calculate Modulo-43 check digit</span>
+              <span class="toggle-text">{{ 'barcode-generator.contentPanel.calculateModulo43CheckDigit' | transloco }}</span>
             </label>
           }
 
           <!-- ITF-14: Bearer Bars -->
           @if (format() === 'itf14') {
             <div class="sub-form-row">
-              <label class="sub-label">Bearer bars</label>
+              <label class="sub-label">{{ 'barcode-generator.contentPanel.bearerBars' | transloco }}</label>
               <div class="pill-group">
                 <button
                   type="button"
@@ -461,7 +463,7 @@ import { TEMP_CODE_CONFIG } from '../../config/temp-code.config';
                   [class.active]="(formatOptions().bearerBars || 'top-bottom') === 'top-bottom'"
                   (click)="updateFormatOption('bearerBars', 'top-bottom')"
                 >
-                  Top and bottom
+                  {{ 'barcode-generator.contentPanel.topAndBottom' | transloco }}
                 </button>
                 <button
                   type="button"
@@ -469,7 +471,7 @@ import { TEMP_CODE_CONFIG } from '../../config/temp-code.config';
                   [class.active]="formatOptions().bearerBars === 'frame'"
                   (click)="updateFormatOption('bearerBars', 'frame')"
                 >
-                  Full frame
+                  {{ 'barcode-generator.contentPanel.fullFrame' | transloco }}
                 </button>
                 <button
                   type="button"
@@ -477,7 +479,7 @@ import { TEMP_CODE_CONFIG } from '../../config/temp-code.config';
                   [class.active]="formatOptions().bearerBars === 'none'"
                   (click)="updateFormatOption('bearerBars', 'none')"
                 >
-                  None
+                  {{ 'common.status.none' | transloco }}
                 </button>
               </div>
             </div>
@@ -492,7 +494,7 @@ import { TEMP_CODE_CONFIG } from '../../config/temp-code.config';
                 [ngModel]="formatOptions().autoPrependZero !== false"
                 (ngModelChange)="updateFormatOption('autoPrependZero', $event)"
               />
-              <span class="toggle-text">Add leading 0 when length is odd</span>
+              <span class="toggle-text">{{ 'barcode-generator.contentPanel.addLeading0WhenLengthIs' | transloco }}</span>
             </label>
           }
 
@@ -500,7 +502,7 @@ import { TEMP_CODE_CONFIG } from '../../config/temp-code.config';
           @if (format() === 'codabar') {
             <div class="codabar-guards-row">
               <div class="sub-field">
-                <label class="sub-label">Start character</label>
+                <label class="sub-label">{{ 'barcode-generator.contentPanel.startCharacter' | transloco }}</label>
                 <select
                   class="ts-select-small"
                   [ngModel]="formatOptions().codabarStart || 'A'"
@@ -513,7 +515,7 @@ import { TEMP_CODE_CONFIG } from '../../config/temp-code.config';
                 </select>
               </div>
               <div class="sub-field">
-                <label class="sub-label">Stop character</label>
+                <label class="sub-label">{{ 'barcode-generator.contentPanel.stopCharacter' | transloco }}</label>
                 <select
                   class="ts-select-small"
                   [ngModel]="formatOptions().codabarStop || 'B'"
@@ -531,7 +533,7 @@ import { TEMP_CODE_CONFIG } from '../../config/temp-code.config';
           <!-- Data Matrix (Phase B): Shape -->
           @if (format() === 'datamatrix') {
             <div class="sub-form-row">
-              <label class="sub-label">Shape</label>
+              <label class="sub-label">{{ 'barcode-generator.contentPanel.shape' | transloco }}</label>
               <div class="pill-group">
                 <button
                   type="button"
@@ -539,7 +541,7 @@ import { TEMP_CODE_CONFIG } from '../../config/temp-code.config';
                   [class.active]="(formatOptions().shape || 'square') === 'square'"
                   (click)="updateFormatOption('shape', 'square')"
                 >
-                  Square
+                  {{ 'barcode-generator.contentPanel.square' | transloco }}
                 </button>
                 <button
                   type="button"
@@ -547,7 +549,7 @@ import { TEMP_CODE_CONFIG } from '../../config/temp-code.config';
                   [class.active]="formatOptions().shape === 'rectangular'"
                   (click)="updateFormatOption('shape', 'rectangular')"
                 >
-                  Rectangular
+                  {{ 'barcode-generator.contentPanel.rectangular' | transloco }}
                 </button>
               </div>
             </div>
@@ -556,7 +558,7 @@ import { TEMP_CODE_CONFIG } from '../../config/temp-code.config';
           <!-- PDF417 (Phase B): Security Level -->
           @if (format() === 'pdf417') {
             <div class="sub-form-row">
-              <label class="sub-label">Security level</label>
+              <label class="sub-label">{{ 'barcode-generator.contentPanel.securityLevel' | transloco }}</label>
               <div class="pill-group">
                 <button
                   type="button"
@@ -564,7 +566,7 @@ import { TEMP_CODE_CONFIG } from '../../config/temp-code.config';
                   [class.active]="formatOptions().securityLevel === undefined || formatOptions().securityLevel === null"
                   (click)="updateFormatOption('securityLevel', undefined)"
                 >
-                  Auto
+                  {{ 'barcode-generator.contentPanel.auto' | transloco }}
                 </button>
                 @for (lvl of [0, 1, 2, 3, 4, 5, 6, 7, 8]; track lvl) {
                   <button
@@ -573,18 +575,18 @@ import { TEMP_CODE_CONFIG } from '../../config/temp-code.config';
                     [class.active]="formatOptions().securityLevel === lvl"
                     (click)="updateFormatOption('securityLevel', lvl)"
                   >
-                    Level {{ lvl }}
+                    {{ 'barcode-generator.contentPanel.level' | transloco : { v0: (lvl) } }}
                   </button>
                 }
               </div>
-              <p class="field-hint-text">Higher levels survive more damage and make the barcode larger.</p>
+              <p class="field-hint-text">{{ 'barcode-generator.contentPanel.higherLevelsSurviveMoreDamageAnd' | transloco }}</p>
             </div>
           }
 
           <!-- Aztec (Phase B): Error Correction -->
           @if (format() === 'aztec') {
             <div class="sub-form-row">
-              <label class="sub-label">Error correction</label>
+              <label class="sub-label">{{ 'barcode-generator.contentPanel.errorCorrection' | transloco }}</label>
               <div class="pill-group">
                 @for (ec of [10, 30, 50]; track ec) {
                   <button
@@ -597,14 +599,14 @@ import { TEMP_CODE_CONFIG } from '../../config/temp-code.config';
                   </button>
                 }
               </div>
-              <p class="field-hint-text">Higher error correction survives more damage and makes the barcode larger.</p>
+              <p class="field-hint-text">{{ 'barcode-generator.contentPanel.higherErrorCorrectionSurvivesMoreDamage' | transloco }}</p>
             </div>
           }
 
           <!-- MSI Plessey (Phase B): Check Digit Algorithm -->
           @if (format() === 'msi') {
             <div class="sub-form-row">
-              <label class="sub-label">Check digit algorithm</label>
+              <label class="sub-label">{{ 'barcode-generator.contentPanel.checkDigitAlgorithm' | transloco }}</label>
               <div class="pill-group">
                 <button
                   type="button"
@@ -612,7 +614,7 @@ import { TEMP_CODE_CONFIG } from '../../config/temp-code.config';
                   [class.active]="(formatOptions().msiCheck || 'mod10') === 'mod10'"
                   (click)="updateFormatOption('msiCheck', 'mod10')"
                 >
-                  Mod 10
+                  {{ 'barcode-generator.contentPanel.mod10' | transloco }}
                 </button>
                 <button
                   type="button"
@@ -620,7 +622,7 @@ import { TEMP_CODE_CONFIG } from '../../config/temp-code.config';
                   [class.active]="formatOptions().msiCheck === 'mod11'"
                   (click)="updateFormatOption('msiCheck', 'mod11')"
                 >
-                  Mod 11
+                  {{ 'barcode-generator.contentPanel.mod11' | transloco }}
                 </button>
                 <button
                   type="button"
@@ -628,7 +630,7 @@ import { TEMP_CODE_CONFIG } from '../../config/temp-code.config';
                   [class.active]="formatOptions().msiCheck === 'mod1010'"
                   (click)="updateFormatOption('msiCheck', 'mod1010')"
                 >
-                  Mod 10/10
+                  {{ 'barcode-generator.contentPanel.mod1010' | transloco }}
                 </button>
                 <button
                   type="button"
@@ -636,7 +638,7 @@ import { TEMP_CODE_CONFIG } from '../../config/temp-code.config';
                   [class.active]="formatOptions().msiCheck === 'none'"
                   (click)="updateFormatOption('msiCheck', 'none')"
                 >
-                  None
+                  {{ 'common.status.none' | transloco }}
                 </button>
               </div>
             </div>
@@ -645,7 +647,7 @@ import { TEMP_CODE_CONFIG } from '../../config/temp-code.config';
           <!-- GS1 DataBar Expanded Stacked: Segments per row -->
           @if (format() === 'gs1-databar' && formatOptions().variant === 'expanded-stacked') {
             <div class="sub-form-row">
-              <label class="sub-label">Segments per row</label>
+              <label class="sub-label">{{ 'barcode-generator.contentPanel.segmentsPerRow' | transloco }}</label>
               <div class="pill-group">
                 @for (seg of [2, 4, 6, 8]; track seg) {
                   <button
@@ -665,7 +667,7 @@ import { TEMP_CODE_CONFIG } from '../../config/temp-code.config';
           @if (format() === 'gs1-databar' && formatOptions().variant === 'limited') {
             <div class="plain-hint-box">
               <ts-icon name="info" [size]="13" />
-              <span>Limited accepts GTINs starting with 0 or 1.</span>
+              <span>{{ 'barcode-generator.contentPanel.limitedAcceptsGtinsStartingWith0' | transloco }}</span>
             </div>
           }
 
@@ -673,7 +675,7 @@ import { TEMP_CODE_CONFIG } from '../../config/temp-code.config';
           @if (format() === 'gs1-databar' && (formatOptions().variant === 'expanded' || formatOptions().variant === 'expanded-stacked')) {
             <div class="plain-hint-box">
               <ts-icon name="info" [size]="13" />
-              <span>Use parentheses for Application Identifiers, for example (01)00012345678905(10)ABC123</span>
+              <span>{{ 'barcode-generator.contentPanel.useParenthesesForApplicationIdentifiersF' | transloco }}</span>
             </div>
           }
         </div>
@@ -687,7 +689,7 @@ import { TEMP_CODE_CONFIG } from '../../config/temp-code.config';
           (click)="customizeClick.emit()"
         >
           <ts-icon name="sliders" [size]="16" />
-          <span>Customize Design</span>
+          <span>{{ 'barcode-generator.contentPanel.customizeDesign' | transloco }}</span>
         </button>
       </div>
     </div>
@@ -2013,13 +2015,21 @@ export class BarcodeContentPanelComponent {
     return undefined;
   });
 
+  private readonly i18n = inject(ToolI18nService, { optional: true });
+
   readonly formatPlaceholder = computed<string>(() => {
+    this.i18n?.locale();
     const item = this.formatItem();
-    if (!item) return 'Enter value';
+    if (!item) return tKey('barcode-generator.contentPanel.enterValuePlaceholder');
     if (item.length?.fixed) {
-      return `e.g. ${item.exampleValue} (${item.length.fixed} digits)`;
+      return tKey('barcode-generator.contentPanel.exampleDigitsPlaceholder', {
+        v0: item.exampleValue,
+        v1: item.length.fixed
+      });
     }
-    return `e.g. ${item.exampleValue}`;
+    return tKey('barcode-generator.contentPanel.exampleOnlyPlaceholder', {
+      v0: item.exampleValue
+    });
   });
 
   readonly formatRuleSummary = computed<string>(() => {
@@ -2035,47 +2045,74 @@ export class BarcodeContentPanelComponent {
     }
     switch (f) {
       case 'ean13':
-        return '12 or 13 digits · GS1 checksum';
+        return tKey('barcode-generator.contentPanel.ruleEan13');
       case 'ean8':
-        return '7 or 8 digits · GS1 checksum';
+        return tKey('barcode-generator.contentPanel.ruleEan8');
       case 'upca':
-        return '11 or 12 digits · GS1 checksum';
+        return tKey('barcode-generator.contentPanel.ruleUpca');
       case 'upce':
-        return '6, 7 or 8 digits';
+        return tKey('barcode-generator.contentPanel.ruleUpce');
       case 'itf14':
-        return '13 or 14 digits · Bearer bars';
+        return tKey('barcode-generator.contentPanel.ruleItf14');
       case 'itf':
-        return 'Even number of digits';
+        return tKey('barcode-generator.contentPanel.ruleItf');
       case 'isbn':
-        return '10 or 13 digits (978 or 979)';
+        return tKey('barcode-generator.contentPanel.ruleIsbn');
       case 'code39':
-        return 'A-Z, 0-9, - . $ / + % · Max 43';
+        return tKey('barcode-generator.contentPanel.ruleCode39');
       case 'code93':
-        return 'A-Z, 0-9, - . $ / + % · Max 50';
+        return tKey('barcode-generator.contentPanel.ruleCode93');
       case 'codabar':
-        return '0-9, - $ : / . + · Guards A-D';
+        return tKey('barcode-generator.contentPanel.ruleCodabar');
       case 'code128':
-        return 'Any ASCII text · Max 80';
+        return tKey('barcode-generator.contentPanel.ruleCode128');
       default:
         if (item.length?.fixed) {
-          return `${item.length.fixed} ${item.inputMode === 'numeric' ? 'digits' : 'characters'}`;
+          return tKey(
+            item.inputMode === 'numeric'
+              ? 'barcode-generator.contentPanel.ruleFixedDigits'
+              : 'barcode-generator.contentPanel.ruleFixedChars',
+            { count: item.length.fixed }
+          );
         }
-        return `${item.length?.min || 1} to ${item.length?.max || 80} ${item.inputMode === 'numeric' ? 'digits' : 'characters'}`;
+        return tKey(
+          item.inputMode === 'numeric'
+            ? 'barcode-generator.contentPanel.ruleRangeDigits'
+            : 'barcode-generator.contentPanel.ruleRangeChars',
+          { min: item.length?.min || 1, max: item.length?.max || 80 }
+        );
     }
   });
 
   readonly formatHelperLine = computed<string>(() => {
     const item = this.formatItem();
-    if (!item) return 'Barcode data';
+    if (!item) return tKey('barcode-generator.contentPanel.barcodeData');
     const vId = this.formatOptions().variant;
     if (item.variants?.length && vId) {
       const variant = item.variants.find(v => v.id === vId);
       if (variant?.helperLine) {
-        return variant.helperLine;
+        return hasI18nKey(variant.helperLine) ? tKey(variant.helperLine) : variant.helperLine;
       }
     }
-    return item.description || 'Barcode data';
+    const raw = item.description || tKey('barcode-generator.contentPanel.barcodeData');
+    return hasI18nKey(raw) ? tKey(raw) : raw;
   });
+
+  categoryKey(cat: string): string {
+    switch (cat) {
+      case 'Popular': return 'barcode-generator.categories.popular';
+      case 'Retail': return 'barcode-generator.categories.retail';
+      case 'General and logistics': return 'barcode-generator.categories.generalAndLogistics';
+      case 'Industrial': return 'barcode-generator.categories.industrial';
+      case '2D': return 'barcode-generator.categories.2d';
+      case 'GS1 DataBar': return 'barcode-generator.categories.gs1Databar';
+      case 'Healthcare': return 'barcode-generator.categories.healthcare';
+      case 'Postal': return 'barcode-generator.categories.postal';
+      case 'Payments': return 'barcode-generator.categories.payments';
+      case 'General': return 'barcode-generator.categories.general';
+      default: return 'barcode-generator.categories.standard';
+    }
+  }
 
   readonly charCounter = computed<{ text: string; isComplete: boolean; isUnder: boolean; isOver: boolean } | null>(() => {
     const item = this.formatItem();

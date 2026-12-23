@@ -7,27 +7,28 @@ import { AuthService } from '../../../core/services/auth.service';
 import { ToastService } from '../../../core/services/toast.service';
 import { IconComponent } from '../../../shared/components/icon/icon';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-auth-callback',
   standalone: true,
-  imports: [CommonModule, IconComponent],
+  imports: [CommonModule, IconComponent, TranslocoPipe],
   template: `
     <div class="callback-root gradient-mesh">
       <div class="callback-card glass-strong text-center">
         @if (isProcessing()) {
           <div class="flex flex-col items-center justify-center gap-4 py-8">
             <app-icon name="loader-2" class="size-10 text-indigo-500 animate-spin" />
-            <h2 class="text-xl font-bold text-neutral-100">Authenticating with Google...</h2>
-            <p class="text-sm text-neutral-400">Verifying authorization code and securing your session.</p>
+            <h2 class="text-xl font-bold text-neutral-100">{{ 'portal.callback.authenticatingWithGoogle' | transloco }}</h2>
+            <p class="text-sm text-neutral-400">{{ 'portal.callback.verifyingAuthorizationCodeAndSecuringYou' | transloco }}</p>
           </div>
         } @else if (errorMsg()) {
           <div class="flex flex-col items-center justify-center gap-4 py-8">
             <div class="w-12 h-12 rounded-full bg-red-500/10 text-red-400 flex items-center justify-center">
               <app-icon name="alert-circle" class="size-6" />
             </div>
-            <h2 class="text-xl font-bold text-neutral-100">Authentication Failed</h2>
+            <h2 class="text-xl font-bold text-neutral-100">{{ 'portal.callback.authenticationFailed' | transloco }}</h2>
             <p class="text-sm text-red-400 max-w-sm">{{ errorMsg() }}</p>
-            <button class="btn btn-primary mt-4" (click)="redirectToLogin()">Return to Login</button>
+            <button class="btn btn-primary mt-4" (click)="redirectToLogin()">{{ 'portal.callback.returnToLogin' | transloco }}</button>
           </div>
         }
       </div>

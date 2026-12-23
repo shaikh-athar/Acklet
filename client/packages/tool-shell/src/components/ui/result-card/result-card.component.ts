@@ -4,10 +4,11 @@ import { CommonModule } from '@angular/common';
 import { TsIconComponent } from '../../icon/ts-icon.component';
 import { HlmButton } from '../../../helm/button/hlm-button';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'ts-result-card',
   standalone: true,
-  imports: [CommonModule, TsIconComponent, HlmButton],
+  imports: [CommonModule, TsIconComponent, HlmButton, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section
@@ -38,8 +39,7 @@ import { HlmButton } from '../../../helm/button/hlm-button';
       <div class="ts-result-actions">
         <button
           type="button"
-          hlmBtn
-          class="ts-result-primary-btn"
+          hlmBtn class="ts-result-primary-btn"
           [disabled]="downloadDisabled()"
           (click)="download.emit()"
         >

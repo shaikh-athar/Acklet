@@ -2,6 +2,7 @@
 import { Injectable, signal, computed } from '@angular/core';
 import { OptimizationProfile, CompressionSettings } from '../models/compressor.models';
 import { COMPRESSOR_CONFIG } from '../config/compressor.config';
+import { getCompressorI18n, tc } from './compressor-i18n.util';
 
 export const STORAGE_KEY_PROFILES = 'acklet:compressor:profiles';
 
@@ -11,6 +12,10 @@ export const SYSTEM_PROFILES: OptimizationProfile[] = COMPRESSOR_CONFIG.profiles
   providedIn: 'root'
 })
 export class ProfileManagerService {
+  private get _i18nRef() {
+    return getCompressorI18n();
+  }
+
   private readonly _customProfiles = signal<OptimizationProfile[]>(this.loadStoredProfiles());
 
   readonly profiles = computed<OptimizationProfile[]>(() => [
@@ -35,8 +40,8 @@ export class ProfileManagerService {
   ): OptimizationProfile {
     const newProfile: OptimizationProfile = {
       id: `custom-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-      name: name.trim() || 'Custom Profile',
-      description: description.trim() || 'Custom user-defined compression profile.',
+      name: name.trim() || tc(this._i18nRef, 'image-compressor.profileModal.defaultCustomName'),
+      description: description.trim() || tc(this._i18nRef, 'image-compressor.profileModal.defaultCustomDesc'),
       isCustom: true,
       createdAt: Date.now(),
       settings: JSON.parse(JSON.stringify(settings))
@@ -75,7 +80,7 @@ export class ProfileManagerService {
     const source = this.getProfileById(id);
     if (!source) return undefined;
 
-    const name = newName || `${source.name} (Copy)`;
+    const name = newName || tc(this._i18nRef, 'image-compressor.profileModal.copyName', { name: source.name });
     return this.createProfile(name, source.description, source.settings);
   }
 

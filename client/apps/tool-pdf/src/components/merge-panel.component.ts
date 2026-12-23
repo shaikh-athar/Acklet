@@ -4,7 +4,10 @@ import {
   ChangeDetectionStrategy,
   OnDestroy,
   computed,
-  signal
+  effect,
+  inject,
+  signal,
+  untracked
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -12,7 +15,7 @@ import {
   TsIconComponent,
   TsFileDropzoneComponent,
   TsProgressBarComponent,
-  TsErrorBannerComponent,
+  ToastService,
   TsResultCardComponent,
   HlmButton
 } from '@acklet/tool-shell';
@@ -30,6 +33,7 @@ import { renderFirstPageThumbnail, renderPdfThumbnails } from '../core/pdf-thumb
 import { unlockPdfWithPassword } from '../core/pdf-crypto';
 import { PdfUnlockPromptComponent } from './pdf-unlock-prompt.component';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 interface MergeQueueItem {
   id: string;
   fingerprint: string;
@@ -59,22 +63,13 @@ interface PendingLockedPdf {
     TsIconComponent,
     TsFileDropzoneComponent,
     TsProgressBarComponent,
-    TsErrorBannerComponent,
     TsResultCardComponent,
     PdfUnlockPromptComponent,
-    HlmButton
+    HlmButton, TranslocoPipe
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="pdf-op-container">
-      @if (errorMessage(); as err) {
-        <ts-error-banner
-          variant="error"
-          [message]="err"
-          (dismiss)="errorMessage.set(null)"
-        />
-      }
-
       @if (pendingLocked(); as locked) {
         <app-pdf-unlock-prompt
           [filename]="locked.name"
@@ -88,21 +83,21 @@ interface PendingLockedPdf {
         <div class="pdf-upload-stage">
           <ts-file-dropzone
             icon="merge"
-            heading="Merge PDFs"
-            subtext="Drop 2 or more PDF files here"
-            buttonLabel="Select PDFs"
+            heading="pdf.mergePanel.heading"
+            subtext="pdf.mergePanel.subtext"
+            [buttonLabel]="'pdf.compressPanel.selectPdfs' | transloco"
             [multiple]="true"
-            [limitsText]="'Up to ' + maxFiles + ' files, ' + maxFileMb + ' MB each, ' + maxPages + ' pages total'"
+            [limitsText]="'pdf.mergePanel.limitsTotalPages' | transloco : { maxFiles: maxFiles, maxFileMb: maxFileMb, maxPages: maxPages }"
             [disabled]="isReadingFiles() || isProcessing()"
             (filesSelected)="onFilesSelected($event)"
           />
           @if (isReadingFiles()) {
-            <ts-progress-bar [indeterminate]="true" label="Reading PDF files..." />
+            <ts-progress-bar [indeterminate]="true" [label]="'pdf.mergePanel.readingPdfFiles' | transloco" />
           }
           @if (undoStack().length > 0) {
             <button type="button" class="pdf-undo-restore-btn" (click)="undo()">
               <ts-icon name="undo" [size]="15" />
-              <span>Undo last change</span>
+              <span>{{ 'pdf.compressPanel.undoLastChange' | transloco }}</span>
             </button>
           }
         </div>
@@ -111,13 +106,13 @@ interface PendingLockedPdf {
           <!-- Left: File List with Thumbnails, Page Edit & Drag Reorder -->
           <section
             class="pdf-stage-card"
-            aria-label="PDF files to merge"
+            [attr.aria-label]="'pdf.mergePanel.pdfFilesToMergeAria' | transloco"
             (dragover)="onStageDragOver($event)"
             (drop)="onStageDrop($event)"
           >
             <header class="pdf-stage-header">
               <div class="pdf-stage-title-wrap">
-                <h2 class="pdf-stage-title">Files to merge</h2>
+                <h2 class="pdf-stage-title">{{ 'pdf.mergePanel.filesToMerge' | transloco }}</h2>
                 <span class="pdf-count-pill font-mono">{{ items().length }} / {{ maxFiles }}</span>
               </div>
               <div class="pdf-stage-actions">
@@ -129,7 +124,7 @@ interface PendingLockedPdf {
                     (click)="undo()"
                   >
                     <ts-icon name="undo" [size]="15" />
-                    <span>Undo</span>
+                    <span>{{ 'pdf.compressPanel.undo' | transloco }}</span>
                   </button>
                 }
                 <button
@@ -139,7 +134,7 @@ interface PendingLockedPdf {
                   (click)="addDropzone.openPicker()"
                 >
                   <ts-icon name="plus" [size]="15" />
-                  <span>Add PDFs</span>
+                  <span>{{ 'pdf.compressPanel.addPdfs' | transloco }}</span>
                 </button>
                 <button
                   type="button"
@@ -148,7 +143,7 @@ interface PendingLockedPdf {
                   (click)="clearAll()"
                 >
                   <ts-icon name="trash-2" [size]="15" />
-                  <span>Clear</span>
+                  <span>{{ 'common.actions.clear' | transloco }}</span>
                 </button>
               </div>
             </header>
@@ -158,9 +153,9 @@ interface PendingLockedPdf {
                 #addDropzone
                 [multiple]="true"
                 [compact]="true"
-                heading="Add more PDFs"
+                heading="pdf.mergePanel.addMorePdfs"
                 subtext=""
-                buttonLabel="Add PDFs"
+                [buttonLabel]="'pdf.compressPanel.addPdfs' | transloco"
                 [disabled]="isProcessing() || items().length >= maxFiles"
                 (filesSelected)="onFilesSelected($event)"
               />
@@ -213,7 +208,7 @@ interface PendingLockedPdf {
                         (click)="togglePagesEditor(item)"
                         [attr.aria-expanded]="isExpanded"
                       >
-                        <span>Pages</span>
+                        <span>{{ 'pdf.mergePanel.pages' | transloco }}</span>
                         <ts-icon [name]="isExpanded ? 'chevron-up' : 'chevron-down'" [size]="14" />
                       </button>
                       <button
@@ -247,7 +242,7 @@ interface PendingLockedPdf {
                   </div>
 
                   @if (isExpanded) {
-                    <div class="pdf-inline-pages-grid" role="list" aria-label="Edit pages">
+                    <div class="pdf-inline-pages-grid" role="list" [attr.aria-label]="'pdf.mergePanel.editPagesAria' | transloco">
                       @for (pNum of getActivePageNumbers(item); track pNum) {
                         @let angle = item.pageRotations[pNum] || 0;
                         @let thumb = item.pageThumbnails[pNum];
@@ -301,18 +296,18 @@ interface PendingLockedPdf {
           </section>
 
           <!-- Right: Options + Action + Result -->
-          <aside class="pdf-options-card" aria-label="Merge options">
+          <aside class="pdf-options-card" [attr.aria-label]="'pdf.mergePanel.mergeOptionsAria' | transloco">
             <div class="pdf-options-header">
-              <h3 class="pdf-options-title">Merge options</h3>
+              <h3 class="pdf-options-title">{{ 'pdf.mergePanel.mergeOptionsAria' | transloco }}</h3>
             </div>
 
             <div class="pdf-summary-stats font-mono">
               <div class="pdf-stat-row">
-                <span class="pdf-stat-label">Files</span>
+                <span class="pdf-stat-label">{{ 'pdf.mergePanel.files' | transloco }}</span>
                 <span class="pdf-stat-value">{{ items().length }}</span>
               </div>
               <div class="pdf-stat-row">
-                <span class="pdf-stat-label">Total pages</span>
+                <span class="pdf-stat-label">{{ 'pdf.mergePanel.totalPages' | transloco }}</span>
                 <span class="pdf-stat-value" [class.is-over]="totalPages() > maxPages">
                   {{ totalPages() }} / {{ maxPages }}
                 </span>
@@ -325,14 +320,14 @@ interface PendingLockedPdf {
               [attr.aria-expanded]="showAdvanced()"
               (click)="showAdvanced.set(!showAdvanced())"
             >
-              <span>Advanced</span>
+              <span>{{ 'pdf.compressPanel.advanced' | transloco }}</span>
               <ts-icon [name]="showAdvanced() ? 'chevron-up' : 'chevron-down'" [size]="15" />
             </button>
 
             @if (showAdvanced()) {
               <div class="pdf-advanced-stack">
                 <div class="pdf-field">
-                  <label class="pdf-field-label" for="mergeOutputName">Output filename</label>
+                  <label class="pdf-field-label" for="mergeOutputName">{{ 'pdf.mergePanel.outputFilename' | transloco }}</label>
                   <input
                     id="mergeOutputName"
                     type="text"
@@ -351,18 +346,18 @@ interface PendingLockedPdf {
                     (ngModelChange)="preserveMetadata.set($event)"
                     [disabled]="isProcessing()"
                   />
-                  <span>Keep document metadata</span>
+                  <span>{{ 'pdf.compressPanel.keepDocumentMetadata' | transloco }}</span>
                 </label>
 
                 <div class="pdf-field">
-                  <label class="pdf-field-label" for="mergePassword">Protect output (optional)</label>
+                  <label class="pdf-field-label" for="mergePassword">{{ 'pdf.compressPanel.protectOutputOptional' | transloco }}</label>
                   <input
                     id="mergePassword"
                     type="password"
                     class="pdf-text-input"
                     [ngModel]="outputPassword()"
                     (ngModelChange)="outputPassword.set($event)"
-                    placeholder="Optional password"
+                    [placeholder]="'pdf.compressPanel.optionalPasswordPlaceholder' | transloco"
                     autocomplete="new-password"
                     [disabled]="isProcessing()"
                   />
@@ -376,8 +371,7 @@ interface PendingLockedPdf {
 
             <button
               type="button"
-              hlmBtn
-              class="pdf-primary-cta"
+              hlmBtn class="pdf-primary-cta"
               [disabled]="!canMerge()"
               (click)="runMerge()"
             >
@@ -386,12 +380,12 @@ interface PendingLockedPdf {
             </button>
 
             @if (items().length < 2) {
-              <p class="pdf-inline-hint">Add 1 more PDF to merge.</p>
+              <p class="pdf-inline-hint">{{ 'pdf.mergePanel.add1MorePdfToMerge' | transloco }}</p>
             }
 
             @if (result(); as res) {
               <ts-result-card
-                title="Merged PDF ready"
+                [title]="'pdf.mergePanel.mergedPdfReadyTitle' | transloco"
                 [subtitle]="res.filename + ' · ' + res.pageCount + ' pages · ' + formatBytes(res.sizeBytes)"
                 downloadLabel="Download merged PDF"
                 secondaryLabel="Start over"
@@ -979,7 +973,19 @@ export class PdfMergePanelComponent implements OnDestroy {
   readonly dragOverIndex = signal<number | null>(null);
   readonly liveAnnouncement = signal<string>('');
 
+  private readonly toast = inject(ToastService, { optional: true });
   private thumbAbortController: AbortController | null = null;
+
+  constructor() {
+    let prevErr: string | null = null;
+    effect(() => {
+      const msg = this.errorMessage();
+      if (msg && msg !== prevErr) {
+        untracked(() => this.toast?.error(msg));
+      }
+      prevErr = msg;
+    });
+  }
 
   readonly totalPages = computed(() =>
     this.items().reduce((sum, it) => sum + (it.pageCount - it.excludedPages.length), 0)

@@ -3,10 +3,11 @@ import { Component, input, inject, ChangeDetectionStrategy, computed } from '@an
 import { CommonModule } from '@angular/common';
 import { AdConfigService, AdSlotPlacement } from './ad-config.service';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-device-ad-slot',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (isActive()) {
@@ -14,16 +15,16 @@ import { AdConfigService, AdSlotPlacement } from './ad-config.service';
         class="ad-slot-container" 
         [attr.data-placement]="placement()"
         [class.has-placeholder]="adService.showPlaceholders()"
-        aria-label="Advertisement"
+        [attr.aria-label]="'device-studio.adSlot.advertisementAria' | transloco"
       >
-        <div class="ad-label" aria-hidden="true">Advertisement</div>
+        <div class="ad-label" aria-hidden="true">{{ 'device-studio.adSlot.advertisementAria' | transloco }}</div>
         
         <div class="ad-frame-wrapper" [style.max-width.px]="maxWidth()">
           <div class="ad-inner-content" [attr.id]="'ad-slot-' + placement()">
             @if (adService.showPlaceholders()) {
               <div class="ad-placeholder-badge">
                 <span class="ad-spec-label">{{ slotConfig()?.label }}</span>
-                <span class="ad-notice">Ad placement reserved — zero layout shift guaranteed</span>
+                <span class="ad-notice">{{ 'device-studio.adSlot.adPlacementReservedZeroLayoutShift' | transloco }}</span>
               </div>
             }
           </div>

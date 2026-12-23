@@ -7,13 +7,14 @@ import { TsToolTileComponent } from '../primitive/ts-tool-tile.component';
 import { TsTooltipDirective } from '../primitive/ts-tooltip.directive';
 import { ToolI18nService } from '../../services/tool-i18n.service';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'ts-tool-header',
   standalone: true,
-  imports: [CommonModule, TsIconComponent, TsToolTileComponent, TsTooltipDirective],
+  imports: [CommonModule, TsIconComponent, TsToolTileComponent, TsTooltipDirective, TranslocoPipe],
   template: `
     @if (tool(); as currentTool) {
-      <header class="ts-tool-header-root" role="region" [attr.aria-label]="currentTool.name + ' header'">
+      <header class="ts-tool-header-root" role="region" [attr.aria-label]="i18n.t('shell.toolHeader.regionAria', { name: i18n.resolveToolName(currentTool) })">
         <!-- Soft Accent-Tinted Ambient Strip -->
         <div class="ts-header-tint-strip" aria-hidden="true"></div>
 
@@ -29,7 +30,7 @@ import { ToolI18nService } from '../../services/tool-i18n.service';
               <ts-tool-tile
                 [toolId]="currentTool.slug"
                 [icon]="currentTool.icon"
-                [name]="currentTool.name"
+                [name]="i18n.resolveToolName(currentTool)"
                 [size]="28"
                 [flat]="true"
                 [active]="iconHovered()"
@@ -41,7 +42,7 @@ import { ToolI18nService } from '../../services/tool-i18n.service';
               <div class="ts-header-title-row">
                 <h1 class="ts-header-title">{{ i18n.resolveToolName(currentTool) }}</h1>
                 @if (currentTool.badge) {
-                  <span class="ts-header-badge">{{ currentTool.badge }}</span>
+                  <span class="ts-header-badge">{{ i18n.t('shell.badges.' + currentTool.badge) }}</span>
                 }
               </div>
               @if (currentTool.shortDescription) {

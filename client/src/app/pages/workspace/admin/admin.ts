@@ -9,6 +9,7 @@ import { LoadingSkeletonComponent } from '../../../shared/components/loading-ske
 import { ToastService } from '../../../core/services/toast.service';
 import { FeatureService } from '../../../core/services/feature.service';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-admin-workspace',
   standalone: true,
@@ -16,7 +17,7 @@ import { FeatureService } from '../../../core/services/feature.service';
     CommonModule,
     FormsModule,
     IconComponent,
-    LoadingSkeletonComponent
+    LoadingSkeletonComponent, TranslocoPipe
   ],
   template: `
     <div class="admin-page page-enter space-y-8 pb-12">
@@ -25,18 +26,18 @@ import { FeatureService } from '../../../core/services/feature.service';
         <div>
           <div class="flex items-center gap-3">
             <h1 class="text-2xl font-bold page-title">
-              Admin Workspace
+              {{ 'portal.admin.adminWorkspace' | transloco }}
             </h1>
             <span class="badge badge-admin">
-              System Admin
+              {{ 'portal.admin.systemAdmin' | transloco }}
             </span>
           </div>
-          <p class="text-sm page-subtitle mt-1">Manage unified user feedback, moderate publisher tool submissions, and audit system health.</p>
+          <p class="text-sm page-subtitle mt-1">{{ 'portal.admin.manageUnifiedUserFeedbackModeratePublish' | transloco }}</p>
         </div>
 
         <button (click)="loadAllData()" class="btn btn-secondary text-xs font-bold flex items-center gap-2">
           <app-icon name="refresh-cw" class="size-4"></app-icon>
-          Refresh All
+          {{ 'portal.admin.refreshAll' | transloco }}
         </button>
       </div>
 
@@ -48,9 +49,9 @@ import { FeatureService } from '../../../core/services/feature.service';
           (click)="activeTab.set('feedback')"
         >
           <app-icon name="message-square" class="size-4"></app-icon>
-          <span>Unified Feedback ({{ feedbackList().length }})</span>
+          <span>{{ 'portal.admin.unifiedFeedback' | transloco : { v0: (feedbackList().length) } }}</span>
           @if (newFeedbackCount() > 0) {
-            <span class="tab-badge-pill">{{ newFeedbackCount() }} New</span>
+            <span class="tab-badge-pill">{{ 'portal.admin.new' | transloco : { v0: (newFeedbackCount()) } }}</span>
           }
         </button>
         <button
@@ -59,7 +60,7 @@ import { FeatureService } from '../../../core/services/feature.service';
           (click)="activeTab.set('tools')"
         >
           <app-icon name="box" class="size-4"></app-icon>
-          <span>Tool Moderation ({{ pendingTools().length }})</span>
+          <span>{{ 'portal.admin.toolModeration' | transloco : { v0: (pendingTools().length) } }}</span>
         </button>
         <button
           class="admin-tab-btn"
@@ -67,7 +68,7 @@ import { FeatureService } from '../../../core/services/feature.service';
           (click)="activeTab.set('system')"
         >
           <app-icon name="activity" class="size-4"></app-icon>
-          <span>Infrastructure & AI</span>
+          <span>{{ 'portal.admin.infrastructureAi' | transloco }}</span>
         </button>
       </div>
 
@@ -82,7 +83,7 @@ import { FeatureService } from '../../../core/services/feature.service';
                 <app-icon name="search" class="search-icon size-4"></app-icon>
                 <input
                   type="text"
-                  placeholder="Search feedback, email, tool..."
+                  [placeholder]="'portal.admin.searchFeedbackEmailToolPlaceholder' | transloco"
                   class="fb-search-input"
                   [ngModel]="searchQuery()"
                   (ngModelChange)="onSearchChange($event)"
@@ -98,10 +99,10 @@ import { FeatureService } from '../../../core/services/feature.service';
                 [ngModel]="selectedToolFilter()"
                 (ngModelChange)="selectedToolFilter.set($event); loadFeedbackData()"
               >
-                <option value="">All Tools & Platform</option>
-                <option value="platform">Acklet Platform</option>
+                <option value="">{{ 'portal.admin.allToolsPlatform' | transloco }}</option>
+                <option value="platform">{{ 'portal.admin.ackletPlatform' | transloco }}</option>
                 <option value="datalens">DataLens</option>
-                <option value="json-lens">JSONLens</option>
+                <option value="json-lens">{{ 'portal.admin.jsonlens' | transloco }}</option>
               </select>
 
               <!-- Category Filter Dropdown -->
@@ -110,13 +111,13 @@ import { FeatureService } from '../../../core/services/feature.service';
                 [ngModel]="selectedCategoryFilter()"
                 (ngModelChange)="selectedCategoryFilter.set($event); loadFeedbackData()"
               >
-                <option value="">All Categories</option>
-                <option value="BUG">Bug Report</option>
-                <option value="FEATURE_REQUEST">Feature Request</option>
-                <option value="IMPROVEMENT">Improvement</option>
-                <option value="USABILITY">Usability</option>
-                <option value="PERFORMANCE">Performance</option>
-                <option value="GENERAL">General</option>
+                <option value="">{{ 'portal.categories.allCategories' | transloco }}</option>
+                <option value="BUG">{{ 'portal.contact.bugReport' | transloco }}</option>
+                <option value="FEATURE_REQUEST">{{ 'portal.admin.featureRequest' | transloco }}</option>
+                <option value="IMPROVEMENT">{{ 'portal.admin.improvement' | transloco }}</option>
+                <option value="USABILITY">{{ 'portal.admin.usability' | transloco }}</option>
+                <option value="PERFORMANCE">{{ 'portal.admin.performance' | transloco }}</option>
+                <option value="GENERAL">{{ 'portal.discussions.general' | transloco }}</option>
               </select>
 
               <!-- Status Filter Dropdown -->
@@ -125,12 +126,12 @@ import { FeatureService } from '../../../core/services/feature.service';
                 [ngModel]="selectedStatusFilter()"
                 (ngModelChange)="selectedStatusFilter.set($event); loadFeedbackData()"
               >
-                <option value="">All Statuses</option>
-                <option value="NEW">New</option>
-                <option value="REVIEWING">Reviewing</option>
-                <option value="PLANNED">Planned</option>
-                <option value="RESOLVED">Resolved</option>
-                <option value="REJECTED">Rejected</option>
+                <option value="">{{ 'portal.admin.allStatuses' | transloco }}</option>
+                <option value="NEW">{{ 'portal.toolDetail.new' | transloco }}</option>
+                <option value="REVIEWING">{{ 'portal.admin.reviewing' | transloco }}</option>
+                <option value="PLANNED">{{ 'portal.admin.planned' | transloco }}</option>
+                <option value="RESOLVED">{{ 'portal.admin.resolved' | transloco }}</option>
+                <option value="REJECTED">{{ 'portal.admin.rejected' | transloco }}</option>
               </select>
 
               <!-- Source Filter Dropdown -->
@@ -139,18 +140,18 @@ import { FeatureService } from '../../../core/services/feature.service';
                 [ngModel]="selectedSourceFilter()"
                 (ngModelChange)="selectedSourceFilter.set($event); loadFeedbackData()"
               >
-                <option value="">All Sources</option>
-                <option value="IN_APP">In-App</option>
-                <option value="EMAIL">Email</option>
-                <option value="EXTERNAL">External</option>
-                <option value="API">API</option>
-                <option value="MANUAL">Manual</option>
+                <option value="">{{ 'portal.admin.allSources' | transloco }}</option>
+                <option value="IN_APP">{{ 'portal.admin.inApp' | transloco }}</option>
+                <option value="EMAIL">{{ 'portal.admin.email' | transloco }}</option>
+                <option value="EXTERNAL">{{ 'portal.admin.external' | transloco }}</option>
+                <option value="API">{{ 'portal.admin.api' | transloco }}</option>
+                <option value="MANUAL">{{ 'portal.admin.manual' | transloco }}</option>
               </select>
             </div>
 
             <!-- Stats Summary Pill -->
             <div class="filter-count-badge">
-              <span>{{ feedbackList().length }} items</span>
+              <span>{{ 'portal.admin.items' | transloco : { v0: (feedbackList().length) } }}</span>
             </div>
           </div>
 
@@ -164,12 +165,12 @@ import { FeatureService } from '../../../core/services/feature.service';
                 <table class="w-full text-left text-sm data-table">
                   <thead>
                     <tr>
-                      <th class="px-5 py-3.5">Rating & Category</th>
-                      <th class="px-5 py-3.5">Tool Association</th>
-                      <th class="px-5 py-3.5">Message Snippet</th>
-                      <th class="px-5 py-3.5">Source & User</th>
-                      <th class="px-5 py-3.5">Status</th>
-                      <th class="px-5 py-3.5 text-right">Actions</th>
+                      <th class="px-5 py-3.5">{{ 'portal.admin.ratingCategory' | transloco }}</th>
+                      <th class="px-5 py-3.5">{{ 'portal.admin.toolAssociation' | transloco }}</th>
+                      <th class="px-5 py-3.5">{{ 'portal.admin.messageSnippet' | transloco }}</th>
+                      <th class="px-5 py-3.5">{{ 'portal.admin.sourceUser' | transloco }}</th>
+                      <th class="px-5 py-3.5">{{ 'portal.admin.status' | transloco }}</th>
+                      <th class="px-5 py-3.5 text-right">{{ 'portal.admin.actions' | transloco }}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -205,7 +206,7 @@ import { FeatureService } from '../../../core/services/feature.service';
                           @if (item.adminNotes) {
                             <span class="admin-notes-tag flex items-center gap-1 mt-1 text-xs text-cyan-400">
                               <app-icon name="file-text" class="size-3"></app-icon>
-                              <span>Note attached</span>
+                              <span>{{ 'portal.admin.noteAttached' | transloco }}</span>
                             </span>
                           }
                         </td>
@@ -234,9 +235,9 @@ import { FeatureService } from '../../../core/services/feature.service';
                           <button
                             (click)="selectFeedback(item)"
                             class="btn btn-sm btn-secondary text-xs"
-                            title="View / Edit details"
+                            [attr.title]="'portal.admin.viewEditDetailsTitle' | transloco"
                           >
-                            Inspect
+                            {{ 'portal.admin.inspect' | transloco }}
                           </button>
                         </td>
                       </tr>
@@ -245,8 +246,8 @@ import { FeatureService } from '../../../core/services/feature.service';
                         <td colspan="6" class="px-6 py-12 text-center text-sm empty-msg">
                           <div class="flex flex-col items-center justify-center gap-2">
                             <app-icon name="inbox" class="size-8 text-slate-500"></app-icon>
-                            <span class="font-bold text-slate-300">No feedback items match your filters</span>
-                            <p class="text-xs text-slate-500">Try adjusting your search query, tool selection, or status filter.</p>
+                            <span class="font-bold text-slate-300">{{ 'portal.admin.noFeedbackItemsMatchYourFilters' | transloco }}</span>
+                            <p class="text-xs text-slate-500">{{ 'portal.admin.tryAdjustingYourSearchQueryTool' | transloco }}</p>
                           </div>
                         </td>
                       </tr>
@@ -261,7 +262,7 @@ import { FeatureService } from '../../../core/services/feature.service';
                   <!-- Header with close button -->
                   <div class="flex items-center justify-between border-b pb-3">
                     <div class="flex items-center gap-2">
-                      <span class="font-bold text-base text-slate-100">Feedback Details</span>
+                      <span class="font-bold text-base text-slate-100">{{ 'portal.admin.feedbackDetails' | transloco }}</span>
                       <span class="badge" [ngClass]="getStatusBadgeClass(fb.status)">{{ fb.status }}</span>
                     </div>
                     <button class="icon-close-btn" (click)="selectedFeedback.set(null)">×</button>
@@ -270,40 +271,40 @@ import { FeatureService } from '../../../core/services/feature.service';
                   <!-- Metadata Attributes Grid -->
                   <div class="fb-meta-grid grid grid-cols-2 gap-3 text-xs">
                     <div class="meta-item">
-                      <span class="meta-label">Tool</span>
+                      <span class="meta-label">{{ 'portal.admin.tool' | transloco }}</span>
                       <span class="meta-val font-semibold text-slate-200">{{ fb.toolName || fb.toolId }}</span>
                     </div>
                     <div class="meta-item">
-                      <span class="meta-label">Source</span>
+                      <span class="meta-label">{{ 'portal.admin.source' | transloco }}</span>
                       <span class="meta-val font-semibold text-slate-200">{{ fb.source }}</span>
                     </div>
                     <div class="meta-item">
-                      <span class="meta-label">Category</span>
+                      <span class="meta-label">{{ 'portal.toolDetail.category' | transloco }}</span>
                       <span class="meta-val font-semibold text-slate-200">{{ formatCategory(fb.category) }}</span>
                     </div>
                     <div class="meta-item">
-                      <span class="meta-label">Rating</span>
+                      <span class="meta-label">{{ 'portal.admin.rating' | transloco }}</span>
                       <span class="meta-val font-bold text-amber-500">★ {{ fb.rating }}/5</span>
                     </div>
                     <div class="meta-item col-span-2">
-                      <span class="meta-label">User / Contact</span>
+                      <span class="meta-label">{{ 'portal.admin.userContact' | transloco }}</span>
                       <span class="meta-val text-slate-300">{{ fb.email || fb.userDisplayName || 'Anonymous' }}</span>
                     </div>
                     @if (fb.pageUrl) {
                       <div class="meta-item col-span-2">
-                        <span class="meta-label">Page URL</span>
+                        <span class="meta-label">{{ 'portal.admin.pageUrl' | transloco }}</span>
                         <span class="meta-val text-slate-400 font-mono text-xs break-all">{{ fb.pageUrl }}</span>
                       </div>
                     }
                     <div class="meta-item col-span-2">
-                      <span class="meta-label">Submitted</span>
+                      <span class="meta-label">{{ 'portal.admin.submitted' | transloco }}</span>
                       <span class="meta-val text-slate-400">{{ fb.createdAt | date:'medium' }}</span>
                     </div>
                   </div>
 
                   <!-- Full User Message Box -->
                   <div class="space-y-1.5">
-                    <label class="section-label-sm">User Message</label>
+                    <label class="section-label-sm">{{ 'portal.admin.userMessage' | transloco }}</label>
                     <div class="user-message-box p-3 rounded-lg bg-slate-900 border text-sm text-slate-100 leading-relaxed">
                       {{ fb.message }}
                     </div>
@@ -311,7 +312,7 @@ import { FeatureService } from '../../../core/services/feature.service';
 
                   <!-- Admin Status Lifecycle Update -->
                   <div class="space-y-1.5">
-                    <label class="section-label-sm">Lifecycle Status</label>
+                    <label class="section-label-sm">{{ 'portal.admin.lifecycleStatus' | transloco }}</label>
                     <div class="status-btn-group flex flex-wrap gap-2">
                       @for (st of ['NEW', 'REVIEWING', 'PLANNED', 'RESOLVED', 'REJECTED']; track st) {
                         <button
@@ -328,32 +329,32 @@ import { FeatureService } from '../../../core/services/feature.service';
 
                   <!-- Tool Association Reassignment -->
                   <div class="space-y-1.5">
-                    <label class="section-label-sm">Reassign Tool</label>
+                    <label class="section-label-sm">{{ 'portal.admin.reassignTool' | transloco }}</label>
                     <select class="filter-select w-full" [(ngModel)]="editToolId">
-                      <option value="platform">Acklet Platform</option>
+                      <option value="platform">{{ 'portal.admin.ackletPlatform' | transloco }}</option>
                       <option value="datalens">DataLens</option>
-                      <option value="json-lens">JSONLens</option>
+                      <option value="json-lens">{{ 'portal.admin.jsonlens' | transloco }}</option>
                     </select>
                   </div>
 
                   <!-- Internal Admin Notes (Not visible to users) -->
                   <div class="space-y-1.5">
                     <div class="flex items-center justify-between">
-                      <label class="section-label-sm">Internal Admin Notes</label>
-                      <span class="text-xs text-slate-500">Private to Admins</span>
+                      <label class="section-label-sm">{{ 'portal.admin.internalAdminNotes' | transloco }}</label>
+                      <span class="text-xs text-slate-500">{{ 'portal.admin.privateToAdmins' | transloco }}</span>
                     </div>
                     <textarea
                       class="admin-notes-textarea"
                       rows="3"
                       [(ngModel)]="editAdminNotes"
-                      placeholder="Add internal engineering notes, task links, or triage status..."
+                      [placeholder]="'portal.admin.addInternalEngineeringNotesTaskLinks' | transloco"
                     ></textarea>
                   </div>
 
                   <!-- Save Button -->
                   <div class="pt-2 border-t flex justify-end gap-2">
                     <button class="btn btn-secondary text-xs font-semibold" (click)="selectedFeedback.set(null)">
-                      Cancel
+                      {{ 'common.actions.cancel' | transloco }}
                     </button>
                     <button
                       class="btn btn-primary text-xs font-bold"
@@ -387,10 +388,10 @@ import { FeatureService } from '../../../core/services/feature.service';
               <table class="w-full text-left text-sm data-table">
                 <thead>
                   <tr>
-                    <th class="px-6 py-4">Tool</th>
-                    <th class="px-6 py-4">Publisher</th>
-                    <th class="px-6 py-4">Status</th>
-                    <th class="px-6 py-4 text-right">Moderation Actions</th>
+                    <th class="px-6 py-4">{{ 'portal.admin.tool' | transloco }}</th>
+                    <th class="px-6 py-4">{{ 'portal.toolDetail.publisher' | transloco }}</th>
+                    <th class="px-6 py-4">{{ 'portal.admin.status' | transloco }}</th>
+                    <th class="px-6 py-4 text-right">{{ 'portal.admin.moderationActions' | transloco }}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -409,23 +410,23 @@ import { FeatureService } from '../../../core/services/feature.service';
 
                       <td class="px-6 py-4">
                         <span class="badge badge-warning">
-                          PENDING
+                          {{ 'portal.admin.pending' | transloco }}
                         </span>
                       </td>
 
                       <td class="px-6 py-4 text-right space-x-2">
                         <button (click)="approveTool(t.id)" class="btn btn-sm btn-approve">
-                          Approve
+                          {{ 'portal.admin.approve' | transloco }}
                         </button>
                         <button (click)="rejectTool(t.id)" class="btn btn-sm btn-reject">
-                          Reject
+                          {{ 'portal.admin.reject' | transloco }}
                         </button>
                       </td>
                     </tr>
                   } @empty {
                     <tr>
                       <td colspan="4" class="px-6 py-8 text-center text-sm empty-msg">
-                        No submissions awaiting moderation. All publisher submissions have been reviewed!
+                        {{ 'portal.admin.noSubmissionsAwaitingModerationAllPublis' | transloco }}
                       </td>
                     </tr>
                   }
@@ -443,7 +444,7 @@ import { FeatureService } from '../../../core/services/feature.service';
           <div class="grid-4-col gap-4">
             <div class="stat-card glass-card">
               <div class="stat-header">
-                <span class="stat-label">System Status</span>
+                <span class="stat-label">{{ 'portal.admin.systemStatus' | transloco }}</span>
                 <app-icon name="activity" class="size-5 text-emerald-500"></app-icon>
               </div>
               <p class="stat-value text-emerald-500">{{ systemHealth()?.status || 'UP' }}</p>
@@ -451,7 +452,7 @@ import { FeatureService } from '../../../core/services/feature.service';
 
             <div class="stat-card glass-card">
               <div class="stat-header">
-                <span class="stat-label">Database</span>
+                <span class="stat-label">{{ 'portal.admin.database' | transloco }}</span>
                 <app-icon name="database" class="size-5 text-cyan-500"></app-icon>
               </div>
               <p class="stat-value text-cyan-500">{{ systemHealth()?.database || 'CONNECTED' }}</p>
@@ -459,7 +460,7 @@ import { FeatureService } from '../../../core/services/feature.service';
 
             <div class="stat-card glass-card">
               <div class="stat-header">
-                <span class="stat-label">Redis Cache</span>
+                <span class="stat-label">{{ 'portal.admin.redisCache' | transloco }}</span>
                 <app-icon name="zap" class="size-5 text-amber-500"></app-icon>
               </div>
               <p class="stat-value text-amber-500">{{ systemHealth()?.redis || 'ACTIVE' }}</p>
@@ -467,7 +468,7 @@ import { FeatureService } from '../../../core/services/feature.service';
 
             <div class="stat-card glass-card">
               <div class="stat-header">
-                <span class="stat-label">RabbitMQ</span>
+                <span class="stat-label">{{ 'portal.admin.rabbitmq' | transloco }}</span>
                 <app-icon name="layers" class="size-5 text-violet-500"></app-icon>
               </div>
               <p class="stat-value text-violet-500">{{ systemHealth()?.rabbitmq || 'ACTIVE' }}</p>
@@ -479,22 +480,22 @@ import { FeatureService } from '../../../core/services/feature.service';
             <div class="panel-card glass-card space-y-4">
               <h3 class="text-base font-bold section-heading flex items-center gap-2">
                 <app-icon name="cpu" class="size-5 text-purple-500"></app-icon>
-                AI Gateway Provider Status
+                {{ 'portal.admin.aiGatewayProviderStatus' | transloco }}
               </h3>
               <div class="space-y-3">
                 <div class="item-row">
                   <div>
-                    <span class="item-title">Gemini 1.5 Pro</span>
-                    <p class="item-sub">Default AST & LLM pipeline</p>
+                    <span class="item-title">{{ 'portal.admin.gemini15Pro' | transloco }}</span>
+                    <p class="item-sub">{{ 'portal.admin.defaultAstLlmPipeline' | transloco }}</p>
                   </div>
-                  <span class="badge badge-success">READY</span>
+                  <span class="badge badge-success">{{ 'portal.admin.ready' | transloco }}</span>
                 </div>
                 <div class="item-row">
                   <div>
-                    <span class="item-title">OpenAI GPT-4o</span>
-                    <p class="item-sub">Secondary semantic pipeline</p>
+                    <span class="item-title">{{ 'portal.admin.openaiGpt4o' | transloco }}</span>
+                    <p class="item-sub">{{ 'portal.admin.secondarySemanticPipeline' | transloco }}</p>
                   </div>
-                  <span class="badge badge-success">READY</span>
+                  <span class="badge badge-success">{{ 'portal.admin.ready' | transloco }}</span>
                 </div>
               </div>
             </div>
@@ -502,7 +503,7 @@ import { FeatureService } from '../../../core/services/feature.service';
             <div class="panel-card glass-card space-y-4">
               <h3 class="text-base font-bold section-heading flex items-center gap-2">
                 <app-icon name="sparkles" class="size-5 text-cyan-500"></app-icon>
-                Recent AI Execution Jobs
+                {{ 'portal.admin.recentAiExecutionJobs' | transloco }}
               </h3>
               <div class="space-y-3">
                 @for (job of aiJobs(); track job.id) {
@@ -514,7 +515,7 @@ import { FeatureService } from '../../../core/services/feature.service';
                     <span class="badge badge-success">{{ job.status || 'DONE' }}</span>
                   </div>
                 } @empty {
-                  <div class="text-center py-6 text-sm text-slate-500">No active AI pipeline jobs running</div>
+                  <div class="text-center py-6 text-sm text-slate-500">{{ 'portal.admin.noActiveAiPipelineJobsRunning' | transloco }}</div>
                 }
               </div>
             </div>

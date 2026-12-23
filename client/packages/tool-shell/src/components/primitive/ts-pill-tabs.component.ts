@@ -17,6 +17,7 @@ import {
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 export interface PillTabItem {
   id: string;
   label: string;
@@ -26,7 +27,7 @@ export interface PillTabItem {
 @Component({
   selector: 'ts-pill-tabs',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, TranslocoPipe],
   template: `
     <div class="ts-pill-tabs-wrapper">
       <div class="ts-pill-tabs-container" #scrollContainer (scroll)="onContainerScroll()">

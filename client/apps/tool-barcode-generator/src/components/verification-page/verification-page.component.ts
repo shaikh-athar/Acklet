@@ -16,10 +16,11 @@ import { TsIconComponent } from '@acklet/tool-shell';
 import { TempCodeService } from '../../services/temp-code.service';
 import { TempCodeVerifyResult } from '../../models/temp-code.models';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-temp-code-verification-page',
   standalone: true,
-  imports: [CommonModule, FormsModule, TsIconComponent],
+  imports: [CommonModule, FormsModule, TsIconComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <main class="verify-page-container">
@@ -28,14 +29,14 @@ import { TempCodeVerifyResult } from '../../models/temp-code.models';
         <div class="brand-row">
           <div class="brand-pill">
             <ts-icon name="shield-check" [size]="16" />
-            <span>Acklet Verified Barcode</span>
+            <span>{{ 'barcode-generator.verificationPage.ackletVerifiedBarcode' | transloco }}</span>
           </div>
         </div>
 
         @if (isLoading()) {
           <div class="loading-wrap">
             <div class="spinner-circle"></div>
-            <span>Checking code status...</span>
+            <span>{{ 'barcode-generator.verificationPage.checkingCodeStatus' | transloco }}</span>
           </div>
         } @else {
           <!-- STATE 1: VALID -->
@@ -45,11 +46,11 @@ import { TempCodeVerifyResult } from '../../models/temp-code.models';
                 <ts-icon name="check-circle" [size]="32" class="text-emerald" />
               </div>
 
-              <h1 class="state-headline">Valid</h1>
+              <h1 class="state-headline">{{ 'barcode-generator.bulkPanel.valid' | transloco }}</h1>
 
               <div class="countdown-chip">
                 <ts-icon name="clock" [size]="14" />
-                <span>Expires in {{ formattedCountdown() }}</span>
+                <span>{{ 'barcode-generator.verificationPage.expiresIn' | transloco : { v0: (formattedCountdown()) } }}</span>
               </div>
 
               @if (result()?.name; as name) {
@@ -61,7 +62,7 @@ import { TempCodeVerifyResult } from '../../models/temp-code.models';
                 <div class="message-content-box">
                   <div class="message-box-header">
                     <ts-icon name="message-square" [size]="14" />
-                    <span>Message from creator</span>
+                    <span>{{ 'barcode-generator.verificationPage.messageFromCreator' | transloco }}</span>
                   </div>
                   <p class="message-text">{{ result()?.content }}</p>
                 </div>
@@ -72,10 +73,10 @@ import { TempCodeVerifyResult } from '../../models/temp-code.models';
                 <div class="link-confirmation-box">
                   <div class="link-box-header">
                     <ts-icon name="external-link" [size]="14" />
-                    <span>External destination</span>
+                    <span>{{ 'barcode-generator.verificationPage.externalDestination' | transloco }}</span>
                   </div>
                   <p class="link-dest-text">
-                    This code points to <strong>{{ getDomainFromUrl(result()?.content) }}</strong>
+                    {{ 'barcode-generator.verificationPage.thisCodePointsTo' | transloco }} <strong>{{ getDomainFromUrl(result()?.content) }}</strong>
                   </p>
                   <p class="link-full-url" [title]="result()?.content">{{ result()?.content }}</p>
                   <a
@@ -84,7 +85,7 @@ import { TempCodeVerifyResult } from '../../models/temp-code.models';
                     rel="noopener noreferrer nofollow"
                     class="continue-btn"
                   >
-                    <span>Continue to link</span>
+                    <span>{{ 'barcode-generator.verificationPage.continueToLink' | transloco }}</span>
                     <ts-icon name="arrow-right" [size]="16" />
                   </a>
                 </div>
@@ -95,10 +96,10 @@ import { TempCodeVerifyResult } from '../../models/temp-code.models';
                 <div class="reference-box">
                   <div class="ref-badge">
                     <ts-icon name="check" [size]="14" />
-                    <span>Verified Authenticity</span>
+                    <span>{{ 'barcode-generator.verificationPage.verifiedAuthenticity' | transloco }}</span>
                   </div>
                   @if (result()?.reference) {
-                    <p class="reference-val">Ref: <strong>{{ result()?.reference }}</strong></p>
+                    <p class="reference-val">{{ 'barcode-generator.verificationPage.ref' | transloco }} <strong>{{ result()?.reference }}</strong></p>
                   }
                 </div>
               }
@@ -111,12 +112,12 @@ import { TempCodeVerifyResult } from '../../models/temp-code.models';
               <div class="state-icon-circle bg-gray">
                 <ts-icon name="clock" [size]="32" class="text-gray" />
               </div>
-              <h1 class="state-headline">This code has expired.</h1>
+              <h1 class="state-headline">{{ 'barcode-generator.verificationPage.thisCodeHasExpired' | transloco }}</h1>
               <p class="state-subline">
                 @if (result()?.expiresAt) {
                   Expired on {{ formatExpiryDate(result()?.expiresAt) }}
                 } @else {
-                  The validity period for this code has ended.
+                  {{ 'barcode-generator.verificationPage.theValidityPeriodForThisCode' | transloco }}
                 }
               </p>
             </div>
@@ -128,8 +129,8 @@ import { TempCodeVerifyResult } from '../../models/temp-code.models';
               <div class="state-icon-circle bg-amber">
                 <ts-icon name="slash" [size]="32" class="text-amber" />
               </div>
-              <h1 class="state-headline">This code was deactivated by its owner.</h1>
-              <p class="state-subline">The creator has disabled access to this temporary barcode.</p>
+              <h1 class="state-headline">{{ 'barcode-generator.verificationPage.thisCodeWasDeactivatedByIts' | transloco }}</h1>
+              <p class="state-subline">{{ 'barcode-generator.verificationPage.theCreatorHasDisabledAccessTo' | transloco }}</p>
             </div>
           }
 
@@ -139,8 +140,8 @@ import { TempCodeVerifyResult } from '../../models/temp-code.models';
               <div class="state-icon-circle bg-red">
                 <ts-icon name="help-circle" [size]="32" class="text-red" />
               </div>
-              <h1 class="state-headline">This code was not found.</h1>
-              <p class="state-subline">The token does not exist or was deleted.</p>
+              <h1 class="state-headline">{{ 'barcode-generator.verificationPage.thisCodeWasNotFound' | transloco }}</h1>
+              <p class="state-subline">{{ 'barcode-generator.verificationPage.theTokenDoesNotExistOr' | transloco }}</p>
             </div>
           }
 
@@ -150,8 +151,8 @@ import { TempCodeVerifyResult } from '../../models/temp-code.models';
               <div class="state-icon-circle bg-amber">
                 <ts-icon name="alert-triangle" [size]="32" class="text-amber" />
               </div>
-              <h1 class="state-headline">Too many checks. Try again in a minute.</h1>
-              <p class="state-subline">Rate limit exceeded for verification requests.</p>
+              <h1 class="state-headline">{{ 'barcode-generator.verificationPage.tooManyChecksTryAgainIn' | transloco }}</h1>
+              <p class="state-subline">{{ 'barcode-generator.verificationPage.rateLimitExceededForVerificationRequests' | transloco }}</p>
             </div>
           }
 
@@ -161,8 +162,8 @@ import { TempCodeVerifyResult } from '../../models/temp-code.models';
               <div class="state-icon-circle bg-red">
                 <ts-icon name="alert-circle" [size]="32" class="text-red" />
               </div>
-              <h1 class="state-headline">Something went wrong. Try again later.</h1>
-              <p class="state-subline">We could not verify the status of this code right now.</p>
+              <h1 class="state-headline">{{ 'barcode-generator.verificationPage.somethingWentWrongTryAgainLater' | transloco }}</h1>
+              <p class="state-subline">{{ 'barcode-generator.verificationPage.weCouldNotVerifyTheStatus' | transloco }}</p>
             </div>
           }
         }
@@ -175,7 +176,7 @@ import { TempCodeVerifyResult } from '../../models/temp-code.models';
             (click)="openReportModal.set(true)"
           >
             <ts-icon name="flag" [size]="13" />
-            <span>Report this code</span>
+            <span>{{ 'barcode-generator.verificationPage.reportThisCode' | transloco }}</span>
           </button>
 
           <button
@@ -183,7 +184,7 @@ import { TempCodeVerifyResult } from '../../models/temp-code.models';
             class="create-own-btn"
             (click)="navigateToGenerator.emit()"
           >
-            <span>Create your own barcode</span>
+            <span>{{ 'barcode-generator.verificationPage.createYourOwnBarcode' | transloco }}</span>
             <ts-icon name="arrow-right" [size]="13" />
           </button>
         </div>
@@ -191,22 +192,22 @@ import { TempCodeVerifyResult } from '../../models/temp-code.models';
 
       <!-- Report Modal Dialog -->
       @if (openReportModal()) {
-        <div class="dialog-backdrop" role="dialog" aria-modal="true" aria-label="Report code abuse">
+        <div class="dialog-backdrop" role="dialog" aria-modal="true" [attr.aria-label]="'barcode-generator.verificationPage.reportCodeAbuseAria' | transloco">
           <div class="dialog-card">
-            <h3 class="dialog-title">Report this code</h3>
-            <p class="dialog-desc">Select a reason for reporting this temporary barcode:</p>
+            <h3 class="dialog-title">{{ 'barcode-generator.verificationPage.reportThisCode' | transloco }}</h3>
+            <p class="dialog-desc">{{ 'barcode-generator.verificationPage.selectAReasonForReportingThis' | transloco }}</p>
 
             <select class="ts-select-field" [(ngModel)]="reportReason">
-              <option value="Malware or Phishing">Malware or Phishing</option>
-              <option value="Spam or Unwanted Ads">Spam or Unwanted</option>
-              <option value="Illegal or Dangerous Content">Illegal content</option>
-              <option value="Other">Other</option>
+              <option value="Malware or Phishing">{{ 'barcode-generator.verificationPage.malwareOrPhishing' | transloco }}</option>
+              <option value="Spam or Unwanted Ads">{{ 'barcode-generator.verificationPage.spamOrUnwanted' | transloco }}</option>
+              <option value="Illegal or Dangerous Content">{{ 'barcode-generator.verificationPage.illegalContent' | transloco }}</option>
+              <option value="Other">{{ 'barcode-generator.verificationPage.other' | transloco }}</option>
             </select>
 
             <textarea
               class="ts-textarea-field"
               rows="3"
-              placeholder="Optional comment (max 500 characters)"
+              [placeholder]="'barcode-generator.verificationPage.optionalCommentMax500CharactersPlacehold' | transloco"
               [(ngModel)]="reportComment"
               maxlength="500"
             ></textarea>
@@ -222,7 +223,7 @@ import { TempCodeVerifyResult } from '../../models/temp-code.models';
                 [disabled]="isSubmittingReport()"
                 (click)="openReportModal.set(false)"
               >
-                Cancel
+                {{ 'common.actions.cancel' | transloco }}
               </button>
               <button
                 type="button"

@@ -1,35 +1,36 @@
 import { Component, ChangeDetectionStrategy, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-json-lens-privacy-modal',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, TranslocoPipe],
   template: `
     @if (isOpen()) {
       <div class="modal-overlay" (click)="closeModal()">
         <div class="privacy-modal" (click)="$event.stopPropagation()">
           <div class="modal-header">
-            <h3>🔒 Client-Side Privacy Guarantee</h3>
+            <h3>{{ 'datalens.dataLensPrivacyModal.clientSidePrivacyGuarantee' | transloco }}</h3>
             <button class="icon-nav-btn" (click)="closeModal()">✕</button>
           </div>
           <div class="modal-body">
             <p class="privacy-main-text">
-              <strong>Processed entirely in your browser.</strong> Your JSON is never uploaded to Acklet servers or third-party cloud services.
+              <strong>{{ 'datalens.dataLensPrivacyModal.processedEntirelyInYourBrowser' | transloco }}</strong> {{ 'datalens.dataLensPrivacyModal.yourJsonIsNeverUploadedTo' | transloco }}
             </p>
             <div class="privacy-explanation-box">
-              <strong>How it works:</strong>
+              <strong>{{ 'datalens.dataLensPrivacyModal.howItWorks' | transloco }}</strong>
               <ul>
-                <li>Formatting, validation, AST tree parsing, analytics, and converters happen 100% locally on your device.</li>
-                <li>Your payloads stay in your local browser memory and are lost when you close or clear your workspace.</li>
+                <li>{{ 'datalens.dataLensPrivacyModal.formattingValidationAstTreeParsingAnalyt' | transloco }}</li>
+                <li>{{ 'datalens.dataLensPrivacyModal.yourPayloadsStayInYourLocal' | transloco }}</li>
               </ul>
             </div>
             <div class="privacy-notice">
-              Only features clearly labeled as cloud/AI operations use server API endpoints. JSONLens formatting and inspection operations are strictly local.
+              {{ 'datalens.dataLensPrivacyModal.onlyFeaturesClearlyLabeledAsCloud' | transloco }}
             </div>
           </div>
           <div class="modal-footer">
-            <button class="action-btn btn-primary" (click)="closeModal()">Got it</button>
+            <button class="action-btn btn-primary" (click)="closeModal()">{{ 'datalens.dataLensPrivacyModal.gotIt' | transloco }}</button>
           </div>
         </div>
       </div>

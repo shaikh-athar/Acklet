@@ -4,13 +4,14 @@ import { CommonModule } from '@angular/common';
 import { ColorStudioStateService } from '../../services/color-studio-state.service';
 import { TsIconComponent } from '@acklet/tool-shell';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-shared-color-bar',
   standalone: true,
-  imports: [CommonModule, TsIconComponent],
+  imports: [CommonModule, TsIconComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="shared-color-bar-root" role="region" aria-label="Shared Color and Working Palette">
+    <div class="shared-color-bar-root" role="region" [attr.aria-label]="'color-studio.sharedColorBar.sharedColorAndWorkingPaletteAria' | transloco">
       
       <!-- Left: Active Color Display & Quick Copy -->
       <div class="active-swatch-cluster">
@@ -20,7 +21,7 @@ import { TsIconComponent } from '@acklet/tool-shell';
           <div 
             class="swatch-preview"
             [style.background-color]="state.activeColor()"
-            [title]="'Active: ' + state.activeColor()"
+            [title]="'color-studio.sharedColorBar.activeTooltip' | transloco : { v0: state.activeColor() }"
           ></div>
         </div>
 
@@ -30,8 +31,8 @@ import { TsIconComponent } from '@acklet/tool-shell';
             <button 
               type="button" 
               class="quick-copy-icon-btn" 
-              title="Copy HEX"
-              aria-label="Copy HEX code"
+              [attr.title]="'color-studio.imageExtractorModule.copyHexTitle' | transloco"
+              [attr.aria-label]="'color-studio.themeDetails.copyHexCodeTitle' | transloco"
               (click)="state.copyToClipboard(state.activeColor(), 'HEX')"
             >
               <ts-icon name="copy" [size]="13" />
@@ -49,7 +50,7 @@ import { TsIconComponent } from '@acklet/tool-shell';
       <!-- Center: Shared Working Palette Strip -->
       <div class="shared-palette-strip">
         <div class="palette-header-row">
-          <span class="palette-title">Working Palette</span>
+          <span class="palette-title">{{ 'color-studio.imageExtractorModule.workingPalette' | transloco }}</span>
           <span class="palette-count">{{ state.sharedWorkingPalette().length }}/10</span>
         </div>
 
@@ -59,14 +60,14 @@ import { TsIconComponent } from '@acklet/tool-shell';
               class="working-swatch-slot" 
               [class.active]="state.activeColor().toUpperCase() === hex.toUpperCase()"
               [style.background-color]="hex"
-              [title]="'Select ' + hex"
+              [title]="'color-studio.sharedColorBar.selectColorTooltip' | transloco : { v0: hex }"
               (click)="state.setActiveColor(hex)"
             >
               <button 
                 type="button" 
                 class="remove-slot-btn" 
-                title="Remove swatch"
-                aria-label="Remove color from palette"
+                [attr.title]="'color-studio.workingPalettePopover.removeSwatchTitle' | transloco"
+                [attr.aria-label]="'color-studio.sharedColorBar.removeColorFromPaletteAria' | transloco"
                 (click)="$event.stopPropagation(); state.removeFromSharedPalette(idx)"
               >
                 <ts-icon name="x" [size]="10" />
@@ -78,7 +79,7 @@ import { TsIconComponent } from '@acklet/tool-shell';
           <button 
             type="button" 
             class="add-swatch-slot-btn" 
-            title="Add active color to working palette"
+            [attr.title]="'color-studio.sharedColorBar.addActiveColorToWorkingPalette' | transloco"
             (click)="state.addToSharedPalette(state.activeColor())"
           >
             <ts-icon name="plus" [size]="14" />
@@ -90,7 +91,7 @@ import { TsIconComponent } from '@acklet/tool-shell';
       <div class="cross-module-actions">
         
         <div class="actions-header-row">
-          <span class="actions-label">Cross-Module Actions</span>
+          <span class="actions-label">{{ 'color-studio.sharedColorBar.crossModuleActions' | transloco }}</span>
         </div>
 
         <div class="action-buttons-row">
@@ -99,55 +100,55 @@ import { TsIconComponent } from '@acklet/tool-shell';
           <button 
             type="button" 
             class="action-pill-btn" 
-            title="Use as text in Contrast Checker"
+            [attr.title]="'color-studio.sharedColorBar.useAsTextInContrastChecker' | transloco"
             (click)="state.sendToContrast(state.activeColor(), 'fg')"
           >
             <ts-icon name="check-circle" [size]="13" />
-            <span>Contrast Text</span>
+            <span>{{ 'color-studio.colorSwatch.contrastText' | transloco }}</span>
           </button>
 
           <!-- Send to Contrast (BG) -->
           <button 
             type="button" 
             class="action-pill-btn" 
-            title="Use as background in Contrast Checker"
+            [attr.title]="'color-studio.sharedColorBar.useAsBackgroundInContrastChecker' | transloco"
             (click)="state.sendToContrast(state.activeColor(), 'bg')"
           >
             <ts-icon name="square" [size]="13" />
-            <span>Contrast BG</span>
+            <span>{{ 'color-studio.colorSwatch.contrastBg' | transloco }}</span>
           </button>
 
           <!-- Add to Gradient -->
           <button 
             type="button" 
             class="action-pill-btn" 
-            title="Add color stop to CSS Gradient"
+            [attr.title]="'color-studio.sharedColorBar.addColorStopToCssGradient' | transloco"
             (click)="state.sendToGradient(state.activeColor())"
           >
             <ts-icon name="layers" [size]="13" />
-            <span>+ Gradient</span>
+            <span>{{ 'color-studio.sharedColorBar.gradient' | transloco }}</span>
           </button>
 
           <!-- Add to Palette Generator -->
           <button 
             type="button" 
             class="action-pill-btn" 
-            title="Add to Palette Generator"
+            [attr.title]="'color-studio.sharedColorBar.addToPaletteGeneratorTitle' | transloco"
             (click)="state.sendToPalette(state.activeColor())"
           >
             <ts-icon name="palette" [size]="13" />
-            <span>+ Harmonies</span>
+            <span>{{ 'color-studio.sharedColorBar.harmonies' | transloco }}</span>
           </button>
 
           <!-- Simulate in Vision -->
           <button 
             type="button" 
             class="action-pill-btn" 
-            title="Simulate vision in Vision Simulator"
+            [attr.title]="'color-studio.sharedColorBar.simulateVisionInVisionSimulatorTitle' | transloco"
             (click)="state.sendToSimulator(state.activeColor())"
           >
             <ts-icon name="eye" [size]="13" />
-            <span>Simulate</span>
+            <span>{{ 'color-studio.sharedColorBar.simulate' | transloco }}</span>
           </button>
 
         </div>

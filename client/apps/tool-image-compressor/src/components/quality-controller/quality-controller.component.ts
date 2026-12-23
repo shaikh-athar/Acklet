@@ -1,33 +1,35 @@
 // apps/tool-image-compressor/src/components/quality-controller/quality-controller.component.ts
-import { Component, ChangeDetectionStrategy, input, output, computed } from '@angular/core';
+import { Component, ChangeDetectionStrategy, input, output, computed, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { TsIconComponent } from '@acklet/tool-shell';
+import { ToolI18nService, TsIconComponent } from '@acklet/tool-shell';
+import { tc } from '../../services/compressor-i18n.util';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-quality-controller',
   standalone: true,
-  imports: [CommonModule, TsIconComponent],
+  imports: [CommonModule, TsIconComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div
       class="quality-controller-card animate-fade-slide-up"
       [class.is-disabled]="isCompressing()"
       role="region"
-      aria-label="Quality and compression controller"
+      [attr.aria-label]="t('image-compressor.settings.quality.regionAria')"
     >
       <!-- Top Row: Title, Scope Indicator, and Prominent Percentage Badge -->
       <div class="controller-header-row">
         <div class="controller-title-group">
           <ts-icon name="sliders" [size]="14" class="controller-icon" />
-          <span class="controller-title">Quality & Compression</span>
+          <span class="controller-title">{{ t('image-compressor.settings.quality.title') }}</span>
 
-          <span class="scope-pill global-scope" title="Applying to all images">
-            <span>All Images</span>
+          <span class="scope-pill global-scope" [title]="t('image-compressor.settings.quality.allImagesTitle')">
+            <span>{{ t('image-compressor.settings.quality.allImages') }}</span>
           </span>
         </div>
 
         <!-- Prominent Percentage Badge -->
-        <div class="quality-display-badge font-mono" [attr.aria-label]="'Selected quality: ' + currentQuality() + ' percent'">
+        <div class="quality-display-badge font-mono" [attr.aria-label]="t('image-compressor.settings.quality.selectedBadgeAria', { percent: currentQuality() })">
           <span class="quality-number">{{ currentQuality() }}</span>
           <span class="quality-percent">%</span>
         </div>
@@ -46,7 +48,7 @@ import { TsIconComponent } from '@acklet/tool-shell';
           [disabled]="isCompressing()"
           (input)="onSliderInput($event)"
           [style.--slider-progress.%]="currentQuality()"
-          aria-label="Global image compression quality percentage"
+          [attr.aria-label]="t('image-compressor.settings.quality.sliderAria')"
           [attr.aria-valuenow]="currentQuality()"
           aria-valuemin="1"
           aria-valuemax="100"
@@ -55,9 +57,9 @@ import { TsIconComponent } from '@acklet/tool-shell';
 
       <!-- Bottom Row: Dynamic Context Guide -->
       <div class="controller-footer-row font-mono" aria-hidden="true">
-        <span class="hint-label start-hint">Smaller file</span>
+        <span class="hint-label start-hint">{{ t('image-compressor.settings.quality.smallerFile') }}</span>
         <span class="quality-tier-tag">{{ qualityTierLabel() }}</span>
-        <span class="hint-label end-hint">Sharper image</span>
+        <span class="hint-label end-hint">{{ t('image-compressor.settings.quality.sharperImage') }}</span>
       </div>
     </div>
   `,
@@ -333,10 +335,15 @@ import { TsIconComponent } from '@acklet/tool-shell';
   `]
 })
 export class QualityControllerComponent {
+  private readonly i18n = inject(ToolI18nService, { optional: true });
   readonly quality = input<number>(80);
   readonly isCompressing = input<boolean>(false);
 
   readonly qualityChange = output<number>();
+
+  t(key: string, params?: Record<string, string | number>): string {
+    return tc(this.i18n, key, params);
+  }
 
   readonly currentQuality = computed(() => {
     const q = this.quality();
@@ -344,12 +351,13 @@ export class QualityControllerComponent {
   });
 
   readonly qualityTierLabel = computed(() => {
+    this.i18n?.locale();
     const q = this.currentQuality();
-    if (q >= 92) return 'Maximum Quality (Lossless / Crisp)';
-    if (q >= 82) return 'Balanced (Recommended)';
-    if (q >= 68) return 'Compact (Web Optimized)';
-    if (q >= 45) return 'Aggressive Shrink';
-    return 'Ultra Small (High Compression)';
+    if (q >= 92) return this.t('image-compressor.settings.quality.tierMax');
+    if (q >= 82) return this.t('image-compressor.settings.quality.tierBalanced');
+    if (q >= 68) return this.t('image-compressor.settings.quality.tierCompact');
+    if (q >= 45) return this.t('image-compressor.settings.quality.tierAggressive');
+    return this.t('image-compressor.settings.quality.tierUltraSmall');
   });
 
   onSliderInput(event: Event): void {

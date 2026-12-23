@@ -5,6 +5,7 @@ import { ColorStudioStateService } from '../../services/color-studio-state.servi
 import { ColorEngineService } from '../../services/color-engine.service';
 import { TsIconComponent } from '@acklet/tool-shell';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 interface HarmonyScheme {
   name: string;
   colors: string[];
@@ -13,30 +14,30 @@ interface HarmonyScheme {
 @Component({
   selector: 'app-harmony-popover',
   standalone: true,
-  imports: [CommonModule, TsIconComponent],
+  imports: [CommonModule, TsIconComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="popover-backdrop" (click)="close.emit()"></div>
-    <div class="popover-panel animate-scale-in" role="dialog" aria-label="Color Harmonies">
+    <div class="popover-panel animate-scale-in" role="dialog" [attr.aria-label]="'color-studio.harmonyPopover.colorHarmoniesAria' | transloco">
       <div class="popover-header">
         <div class="popover-title-row">
           <ts-icon name="sparkles" [size]="15" class="popover-icon" />
-          <h4 class="popover-title">Active Harmonies</h4>
+          <h4 class="popover-title">{{ 'color-studio.colorStudioSidebar.activeHarmonies' | transloco }}</h4>
         </div>
         <div class="header-actions">
           <button 
             type="button" 
             class="text-action-btn" 
             (click)="openPaletteGen()"
-            title="Open in Palette Generator"
+            [attr.title]="'color-studio.harmonyPopover.openInPaletteGeneratorTitle' | transloco"
           >
-            Full Generator →
+            {{ 'color-studio.harmonyPopover.fullGenerator' | transloco }}
           </button>
           <button 
             type="button" 
             class="close-btn" 
             (click)="close.emit()" 
-            aria-label="Close popover"
+            [attr.aria-label]="'color-studio.colorHistoryPopover.closePopoverAria' | transloco"
           >
             <ts-icon name="x" [size]="14" />
           </button>
@@ -55,7 +56,7 @@ interface HarmonyScheme {
                     [class.active]="c.toUpperCase() === state.activeColor().toUpperCase()"
                     [style.background-color]="c"
                     (click)="selectColor(c)"
-                    [title]="c + ' (Click to select)'"
+                    [title]="'color-studio.harmonyPopover.colorClickToSelectTitle' | transloco : { v0: c }"
                     role="button"
                     tabindex="0"
                   ></div>

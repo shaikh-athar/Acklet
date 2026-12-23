@@ -6,10 +6,11 @@ import { getToolUrl } from '@acklet/shared';
 import { TsToolTileComponent } from '../components/primitive/ts-tool-tile.component';
 import { ToolI18nService } from '../services/tool-i18n.service';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'hub-tool-card',
   standalone: true,
-  imports: [CommonModule, TsToolTileComponent],
+  imports: [CommonModule, TsToolTileComponent, TranslocoPipe],
   template: `
     <a
       [href]="getToolUrl(tool().slug)"

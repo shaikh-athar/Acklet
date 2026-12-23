@@ -1,13 +1,15 @@
 // apps/tool-image-compressor/src/components/metadata-modal/metadata-modal.component.ts
-import { Component, ChangeDetectionStrategy, input, output, computed, HostListener } from '@angular/core';
+import { Component, ChangeDetectionStrategy, input, output, computed, HostListener, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { TsIconComponent } from '@acklet/tool-shell';
+import { ToolI18nService, TsIconComponent } from '@acklet/tool-shell';
 import { ImageItem } from '../../models/compressor.models';
+import { tc } from '../../services/compressor-i18n.util';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-metadata-modal',
   standalone: true,
-  imports: [CommonModule, TsIconComponent],
+  imports: [CommonModule, TsIconComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (item(); as image) {
@@ -16,7 +18,7 @@ import { ImageItem } from '../../models/compressor.models';
         (click)="close.emit()"
         role="dialog"
         aria-modal="true"
-        aria-label="Metadata Inspection"
+        [attr.aria-label]="t('image-compressor.metadataModal.ariaLabel')"
       >
         <div class="modal-dialog" (click)="$event.stopPropagation()">
           <!-- Header -->
@@ -24,7 +26,7 @@ import { ImageItem } from '../../models/compressor.models';
             <div class="header-titles">
               <div class="header-badge font-mono">
                 <ts-icon name="shield" [size]="12" />
-                <span>EXIF & PRIVACY INSPECTOR</span>
+                <span>{{ t('image-compressor.metadataModal.badge') }}</span>
               </div>
               <h3 class="modal-title" [title]="image.originalName">{{ image.originalName }}</h3>
             </div>
@@ -32,7 +34,7 @@ import { ImageItem } from '../../models/compressor.models';
               type="button"
               class="close-btn"
               (click)="close.emit()"
-              aria-label="Close metadata modal"
+              [attr.aria-label]="t('image-compressor.metadataModal.closeAria')"
             >
               <ts-icon name="x" [size]="18" />
             </button>
@@ -46,13 +48,13 @@ import { ImageItem } from '../../models/compressor.models';
                 <div class="gps-privacy-alert">
                   <ts-icon name="map-pin" [size]="16" class="alert-icon" />
                   <div class="alert-content">
-                    <span class="alert-title">GPS Coordinates Detected</span>
+                    <span class="alert-title">{{ t('image-compressor.metadataModal.gpsDetected') }}</span>
                     <span class="alert-desc">
-                      Latitude: <strong>{{ meta.latitude }}</strong>, Longitude: <strong>{{ meta.longitude }}</strong>
-                      @if (meta.altitude) { • Altitude: <strong>{{ meta.altitude }}m</strong> }
+                      {{ t('image-compressor.metadataModal.latitude') }} <strong>{{ meta.latitude }}</strong>, {{ t('image-compressor.metadataModal.longitude') }} <strong>{{ meta.longitude }}</strong>
+                      @if (meta.altitude) { • {{ t('image-compressor.metadataModal.altitude') }} <strong>{{ meta.altitude }}m</strong> }
                     </span>
                     <span class="alert-hint">
-                      This photo contains location metadata that reveals exactly where it was taken.
+                      {{ t('image-compressor.metadataModal.gpsHint') }}
                     </span>
                   </div>
                 </div>
@@ -60,31 +62,31 @@ import { ImageItem } from '../../models/compressor.models';
 
               <!-- Detected Metadata Grid -->
               <div class="meta-section">
-                <h4 class="section-heading">Camera & Technical Properties</h4>
+                <h4 class="section-heading">{{ t('image-compressor.metadataModal.cameraSection') }}</h4>
                 <div class="properties-grid font-mono">
                   <div class="prop-item">
-                    <span class="prop-label">Camera Make:</span>
-                    <span class="prop-val">{{ meta.make || 'Not recorded' }}</span>
+                    <span class="prop-label">{{ t('image-compressor.metadataModal.cameraMake') }}</span>
+                    <span class="prop-val">{{ meta.make || t('image-compressor.metadataModal.notRecorded') }}</span>
                   </div>
                   <div class="prop-item">
-                    <span class="prop-label">Camera Model:</span>
-                    <span class="prop-val">{{ meta.model || 'Not recorded' }}</span>
+                    <span class="prop-label">{{ t('image-compressor.metadataModal.cameraModel') }}</span>
+                    <span class="prop-val">{{ meta.model || t('image-compressor.metadataModal.notRecorded') }}</span>
                   </div>
                   <div class="prop-item">
-                    <span class="prop-label">Timestamp:</span>
-                    <span class="prop-val">{{ meta.dateTime || 'Not recorded' }}</span>
+                    <span class="prop-label">{{ t('image-compressor.metadataModal.timestamp') }}</span>
+                    <span class="prop-val">{{ meta.dateTime || t('image-compressor.metadataModal.notRecorded') }}</span>
                   </div>
                   <div class="prop-item">
-                    <span class="prop-label">Resolution / DPI:</span>
-                    <span class="prop-val">{{ meta.dpi ? meta.dpi + ' DPI' : '96 DPI' }}</span>
+                    <span class="prop-label">{{ t('image-compressor.metadataModal.resolutionDpi') }}</span>
+                    <span class="prop-val">{{ (meta.dpi || 96) + ' ' + t('common.units.dpi') }}</span>
                   </div>
                   <div class="prop-item">
-                    <span class="prop-label">Color Space:</span>
+                    <span class="prop-label">{{ t('image-compressor.metadataModal.colorSpace') }}</span>
                     <span class="prop-val">{{ meta.colorProfile || 'sRGB' }}</span>
                   </div>
                   <div class="prop-item">
-                    <span class="prop-label">EXIF Orientation:</span>
-                    <span class="prop-val">{{ meta.orientation || '1 (Normal)' }}</span>
+                    <span class="prop-label">{{ t('image-compressor.metadataModal.exifOrientation') }}</span>
+                    <span class="prop-val">{{ meta.orientation || t('image-compressor.metadataModal.normalOrientation') }}</span>
                   </div>
                 </div>
               </div>
@@ -92,12 +94,12 @@ import { ImageItem } from '../../models/compressor.models';
               <!-- Metadata Policy Outcome -->
               <div class="meta-section policy-outcome-section">
                 <h4 class="section-heading">
-                  Active Policy: <span class="policy-name font-mono">{{ activePolicyLabel() }}</span>
+                  {{ t('image-compressor.metadataModal.activePolicy') }} <span class="policy-name font-mono">{{ activePolicyLabel() }}</span>
                 </h4>
 
                 <div class="policy-pills-row">
                   <div class="policy-col">
-                    <span class="sub-label">Fields Removed:</span>
+                    <span class="sub-label">{{ t('image-compressor.metadataModal.fieldsRemoved') }}</span>
                     @if (meta.fieldsRemoved && meta.fieldsRemoved.length > 0) {
                       <div class="tags-cluster">
                         @for (f of meta.fieldsRemoved; track f) {
@@ -108,12 +110,12 @@ import { ImageItem } from '../../models/compressor.models';
                         }
                       </div>
                     } @else {
-                      <span class="empty-field-text font-mono">None</span>
+                      <span class="empty-field-text font-mono">{{ t('common.status.none') }}</span>
                     }
                   </div>
 
                   <div class="policy-col">
-                    <span class="sub-label">Fields Retained:</span>
+                    <span class="sub-label">{{ t('image-compressor.metadataModal.fieldsRetained') }}</span>
                     @if (meta.fieldsRetained && meta.fieldsRetained.length > 0) {
                       <div class="tags-cluster">
                         @for (f of meta.fieldsRetained; track f) {
@@ -124,7 +126,7 @@ import { ImageItem } from '../../models/compressor.models';
                         }
                       </div>
                     } @else {
-                      <span class="empty-field-text font-mono">None (Stripped for privacy)</span>
+                      <span class="empty-field-text font-mono">{{ t('image-compressor.metadataModal.noneStripped') }}</span>
                     }
                   </div>
                 </div>
@@ -133,8 +135,8 @@ import { ImageItem } from '../../models/compressor.models';
             } @else {
               <div class="no-meta-state">
                 <ts-icon name="shield-check" [size]="32" class="shield-icon" />
-                <h4>No EXIF Metadata Detected</h4>
-                <p>This image contains no camera tags, timestamps, or GPS location data.</p>
+                <h4>{{ t('image-compressor.metadataModal.emptyTitle') }}</h4>
+                <p>{{ t('image-compressor.metadataModal.emptyDesc') }}</p>
               </div>
             }
           </div>
@@ -146,7 +148,7 @@ import { ImageItem } from '../../models/compressor.models';
               class="primary-modal-btn"
               (click)="close.emit()"
             >
-              <span>Close</span>
+              <span>{{ t('common.actions.close') }}</span>
             </button>
           </div>
         </div>
@@ -488,8 +490,13 @@ import { ImageItem } from '../../models/compressor.models';
   `]
 })
 export class MetadataModalComponent {
+  private readonly i18n = inject(ToolI18nService, { optional: true });
   readonly item = input.required<ImageItem | null>();
   readonly close = output<void>();
+
+  t(key: string): string {
+    return tc(this.i18n, key);
+  }
 
   @HostListener('window:keydown.escape')
   onEscape(): void {
@@ -497,11 +504,12 @@ export class MetadataModalComponent {
   }
 
   readonly activePolicyLabel = computed(() => {
+    this.i18n?.locale();
     const item = this.item();
     const policy = item?.effectiveSettings?.metadataPolicy || 'remove';
-    if (policy === 'preserve') return 'Preserve Camera EXIF';
-    if (policy === 'strip-gps') return 'Strip GPS Location Only';
-    return 'Strip All Metadata (Maximum Privacy)';
+    if (policy === 'preserve') return this.t('image-compressor.metadataModal.policies.preserve');
+    if (policy === 'strip-gps') return this.t('image-compressor.metadataModal.policies.stripGps');
+    return this.t('image-compressor.metadataModal.policies.remove');
   });
 }
 

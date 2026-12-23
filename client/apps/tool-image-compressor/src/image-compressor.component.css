@@ -76,92 +76,6 @@
   border: 0;
 }
 
-/* ── 1. Compact Toast Notification ── */
-.acklet-toast {
-  position: fixed;
-  bottom: max(28px, env(safe-area-inset-bottom, 28px));
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 10000;
-  max-width: min(90vw, 420px);
-  min-width: 220px;
-  width: auto;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  padding: 10px 18px;
-  border-radius: 9999px;
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 1.4;
-  text-align: center;
-  word-break: break-word;
-  background: #FFFFFF;
-  border: 1px solid #E2E8F0;
-  color: #0F172A;
-  box-shadow: 0 10px 25px rgba(15, 23, 42, 0.12), 0 0 0 1px rgba(15, 23, 42, 0.04);
-  animation: toastSlideUp 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-  pointer-events: none;
-  box-sizing: border-box;
-}
-
-.acklet-toast .toast-icon {
-  flex-shrink: 0;
-}
-
-:host-context([data-theme="dark"]) .acklet-toast,
-[data-theme="dark"] .acklet-toast {
-  background: #18181B;
-  border-color: rgba(255, 255, 255, 0.12);
-  color: #F8FAFC;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.05);
-}
-
-.acklet-toast.is-leaving {
-  animation: toastSlideDown 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards !important;
-}
-
-.acklet-toast.toast-success {
-  border-color: #A7F3D0;
-}
-.acklet-toast.toast-success .toast-icon {
-  color: #059669;
-}
-
-.acklet-toast.toast-warning {
-  border-color: #FDE68A;
-}
-.acklet-toast.toast-warning .toast-icon {
-  color: #D97706;
-}
-
-.acklet-toast.toast-error {
-  border-color: #FECACA;
-}
-.acklet-toast.toast-error .toast-icon {
-  color: #DC2626;
-}
-
-.acklet-toast.toast-info {
-  border-color: #BFDBFE;
-}
-.acklet-toast.toast-info .toast-icon {
-  color: #2563EB;
-}
-
-@keyframes toastSlideUp {
-  from { opacity: 0; transform: translate(-50%, 14px) scale(0.96); }
-  to { opacity: 1; transform: translate(-50%, 0) scale(1); }
-}
-
-@keyframes toastSlideDown {
-  from { opacity: 1; transform: translate(-50%, 0) scale(1); }
-  to { opacity: 0; transform: translate(-50%, 14px) scale(0.96); }
-}
-
-
-
 /* ── 3. STATE 1: Landing Stage ── */
 .landing-stage {
   display: flex;
@@ -229,10 +143,6 @@
 
   .image-gallery-grid {
     padding-bottom: calc(84px + env(safe-area-inset-bottom, 16px));
-  }
-
-  .is-active-workspace .acklet-toast {
-    bottom: calc(148px + env(safe-area-inset-bottom, 16px));
   }
 }
 

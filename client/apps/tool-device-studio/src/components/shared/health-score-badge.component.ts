@@ -1,11 +1,14 @@
 // apps/tool-device-studio/src/components/shared/health-score-badge.component.ts
-import { Component, input, ChangeDetectionStrategy, computed } from '@angular/core';
+import { Component, input, ChangeDetectionStrategy, computed, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { ToolI18nService } from '@acklet/tool-shell';
+import { tKey } from '@acklet/shared';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-health-score-badge',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="score-badge" [attr.data-tier]="scoreTier()">
@@ -24,7 +27,7 @@ import { CommonModule } from '@angular/common';
         <span class="score-num">{{ score() }}</span>
       </div>
       <div class="score-info">
-        <span class="score-label">Device Health</span>
+        <span class="score-label">{{ 'device-studio.healthScoreBadge.deviceHealth' | transloco }}</span>
         <span class="score-rating">{{ ratingText() }}</span>
       </div>
     </div>
@@ -122,6 +125,7 @@ import { CommonModule } from '@angular/common';
   `]
 })
 export class HealthScoreBadgeComponent {
+  private readonly i18n = inject(ToolI18nService, { optional: true });
   public readonly score = input.required<number>();
   public readonly overallStatus = input<string>();
 
@@ -133,12 +137,13 @@ export class HealthScoreBadgeComponent {
   });
 
   public readonly ratingText = computed(() => {
+    this.i18n?.locale();
     if (this.overallStatus()) {
       return this.overallStatus()!;
     }
     const s = this.score();
-    if (s >= 90) return 'All clear';
-    if (s >= 50) return 'Some issues';
-    return 'Needs attention';
+    if (s >= 90) return tKey('device-studio.meetingReadiness.allClear');
+    if (s >= 50) return tKey('device-studio.meetingReadiness.someIssues');
+    return tKey('device-studio.meetingReadiness.needsAttention');
   });
 }

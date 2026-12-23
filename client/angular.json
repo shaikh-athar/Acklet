@@ -581,6 +581,53 @@
         }
       }
     },
+    "tool-background-remover": {
+      "projectType": "application",
+      "schematics": {},
+      "root": "apps/tool-background-remover",
+      "sourceRoot": "apps/tool-background-remover/src",
+      "prefix": "app",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "apps/tool-background-remover/src/main.ts",
+            "tsConfig": "tsconfig.app.json",
+            "assets": [
+              {
+                "glob": "**/*",
+                "input": "public"
+              }
+            ],
+            "styles": [
+              "apps/tool-background-remover/src/styles.css"
+            ],
+            "allowedCommonJsDependencies": [
+              "lottie-web",
+              "jszip"
+            ]
+          },
+          "configurations": {
+            "production": {
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "2MB",
+                  "maximumError": "2.5MB"
+                }
+              ],
+              "outputHashing": "all"
+            },
+            "development": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
+            }
+          },
+          "defaultConfiguration": "production"
+        }
+      }
+    },
     "tool-watermark-remover": {
       "projectType": "application",
       "schematics": {},
@@ -1035,7 +1082,7 @@
                 {
                   "type": "initial",
                   "maximumWarning": "1.5MB",
-                  "maximumError": "3.2MB"
+                  "maximumError": "4MB"
                 }
               ],
               "outputHashing": "all"

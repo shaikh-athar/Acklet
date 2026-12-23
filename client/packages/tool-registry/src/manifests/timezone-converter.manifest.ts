@@ -4,15 +4,15 @@ import { BLUE_ACCENT } from '../accent-presets';
 
 export const TIMEZONE_CONVERTER_MANIFEST: ToolRegistryItem = {
   id: 'timezone-converter',
-  name: 'Time Zone Converter',
-  sidebarLabel: 'Time Zone Converter',
-  breadcrumbLabel: 'Time Zone Converter',
+  name: 'tools.timezone-converter.name',
+  sidebarLabel: 'tools.timezone-converter.sidebarLabel',
+  breadcrumbLabel: 'tools.timezone-converter.breadcrumbLabel',
   slug: 'timezone-converter',
   category: 'Utilities',
   categorySlug: 'utilities',
-  shortDescription: 'Convert dates and times across IANA time zones with DST awareness and live local clocks.',
-  about: 'Time Zone Converter lets you convert any date and time across global IANA time zones with accurate Daylight Saving Time (DST) handling, multi-zone comparisons, and live local clocks — computed 100% locally in your browser.',
-  description: 'Convert dates and times between global IANA time zones without manual offset math. Search by city, zone name, or abbreviation, compare multiple targets at once, toggle 12h/24h formats, and handle DST transitions, date line crossings, and half-hour/45-minute zones reliably.',
+  shortDescription: 'tools.timezone-converter.shortDescription',
+  about: 'tools.timezone-converter.about',
+  description: 'tools.timezone-converter.description',
   icon: 'clock',
   version: '1.0.0',
   status: 'live',
@@ -46,50 +46,50 @@ export const TIMEZONE_CONVERTER_MANIFEST: ToolRegistryItem = {
     surfaceStyle: 'solid'
   },
   facts: [
-    { label: 'Database', value: 'IANA Time Zones' },
-    { label: 'DST Aware', value: 'Automatic' },
-    { label: 'Privacy', value: '100% In-Browser' }
+    { label: 'tools.timezone-converter.facts.0.label', value: 'tools.timezone-converter.facts.0.value' },
+    { label: 'tools.timezone-converter.facts.1.label', value: 'tools.timezone-converter.facts.1.value' },
+    { label: 'tools.timezone-converter.facts.2.label', value: 'tools.timezone-converter.facts.2.value' }
   ],
   highlights: [
-    { label: 'IANA Accurate', value: 'Zero Hardcoding', tooltip: 'Uses the browser Intl API and IANA database for exact DST transitions' },
-    { label: 'Multi-Target', value: 'Compare Zones', tooltip: 'Convert a single source time to multiple destination time zones at once' },
-    { label: 'Edge Cases', value: 'DST & Half-Hours', tooltip: 'Handles 30/45-minute zones, date line crossings, and skipped/repeated hours' }
+    { label: 'tools.timezone-converter.highlights.0.label', value: 'tools.timezone-converter.highlights.0.value', tooltip: 'tools.timezone-converter.highlights.0.tooltip' },
+    { label: 'tools.timezone-converter.highlights.1.label', value: 'tools.timezone-converter.highlights.1.value', tooltip: 'tools.timezone-converter.highlights.1.tooltip' },
+    { label: 'tools.timezone-converter.highlights.2.label', value: 'tools.timezone-converter.highlights.2.value', tooltip: 'tools.timezone-converter.highlights.2.tooltip' }
   ],
   tabs: [
-    { id: 'convert', label: 'Convert', icon: 'arrow-left-right' },
-    { id: 'clock', label: 'World Clock', icon: 'globe' },
-    { id: 'planner', label: 'Meeting Planner', icon: 'calendar' }
+    { id: 'convert', label: 'tools.timezone-converter.tabs.convert.label', icon: 'arrow-left-right' },
+    { id: 'clock', label: 'tools.timezone-converter.tabs.clock.label', icon: 'globe' },
+    { id: 'planner', label: 'tools.timezone-converter.tabs.planner.label', icon: 'calendar' }
   ],
   features: [
-    'Searchable IANA time zone picker supporting cities, zone IDs, and abbreviations',
-    'Convert a single source date & time into multiple target zones simultaneously',
-    'One-click swap between source and target time zones while preserving the date',
-    'Automatic Daylight Saving Time (DST) handling and transition detection',
-    '12-hour and 24-hour display format toggle',
-    'Live local time readout and difference from your own time zone'
+    'tools.timezone-converter.features.0',
+    'tools.timezone-converter.features.1',
+    'tools.timezone-converter.features.2',
+    'tools.timezone-converter.features.3',
+    'tools.timezone-converter.features.4',
+    'tools.timezone-converter.features.5'
   ],
   howTo: [
-    'Select your source time zone, date, and time.',
-    'Add one or more target time zones to compare.',
-    'Review converted times, UTC offsets, day changes, and difference from your local zone.',
-    'Copy any converted result to your clipboard with one click.'
+    'tools.timezone-converter.howTo.0',
+    'tools.timezone-converter.howTo.1',
+    'tools.timezone-converter.howTo.2',
+    'tools.timezone-converter.howTo.3'
   ],
   faqs: [
     {
       id: 'faq-dst',
-      question: 'How does Daylight Saving Time (DST) work?',
-      answer: 'All conversions evaluate the exact date and time against the browser IANA time zone database, automatically adjusting offsets for DST transitions and flagging skipped or repeated hours.'
+      question: 'tools.timezone-converter.faqs.0.question',
+      answer: 'tools.timezone-converter.faqs.0.answer'
     },
     {
       id: 'faq-privacy',
-      question: 'Does this tool send any data to a server?',
-      answer: 'No. Every time zone lookup and conversion runs locally in your browser memory.'
+      question: 'tools.timezone-converter.faqs.1.question',
+      answer: 'tools.timezone-converter.faqs.1.answer'
     }
   ],
   related: ['datalens', 'clipboard', 'urlshortener', 'qr'],
   seo: {
-    title: 'Time Zone Converter — DST-Aware World Time Conversion | Acklet',
-    description: 'Convert dates and times across global IANA time zones with automatic DST handling, multi-zone targets, and 12h/24h formats.',
+    title: 'tools.timezone-converter.seo.title',
+    description: 'tools.timezone-converter.seo.description',
     keywords: ['time zone converter', 'world clock', 'dst converter', 'iana time zone', 'ist to est']
   }
 };

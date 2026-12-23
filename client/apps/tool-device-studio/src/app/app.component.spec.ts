@@ -9,7 +9,7 @@ describe('AppComponent (Device Studio)', () => {
     expect(comp).toBeTruthy();
     expect(comp.manifest).toBeDefined();
     expect(comp.manifest.id).toBe('devicestudio');
-    expect(comp.manifest.name).toBe('Device Studio');
+    expect(comp.manifest.name).toBe('tools.device-studio.name');
     expect(comp.manifest.accent).toBe('blue');
     expect(comp.manifest.accentHue).toBe(217);
   });

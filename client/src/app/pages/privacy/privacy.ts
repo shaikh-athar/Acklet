@@ -3,20 +3,21 @@ import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { IconComponent } from '../../shared/components/icon/icon';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-privacy',
   standalone: true,
-  imports: [CommonModule, RouterLink, IconComponent],
+  imports: [CommonModule, RouterLink, IconComponent, TranslocoPipe],
   template: `
     <div class="legal-page page-enter">
       <div class="legal-hero gradient-mesh">
         <div class="container-main legal-hero-inner">
           <span class="badge badge-brand">
             <app-icon name="shield" class="size-3.5 mr-1.5" />
-            Security & Privacy
+            {{ 'portal.privacy.securityPrivacy' | transloco }}
           </span>
-          <h1 class="legal-title">Privacy Policy</h1>
-          <p class="legal-subtitle">Last updated: October 2026</p>
+          <h1 class="legal-title">{{ 'portal.login.privacyPolicy' | transloco }}</h1>
+          <p class="legal-subtitle">{{ 'portal.privacy.lastUpdatedOctober2026' | transloco }}</p>
         </div>
       </div>
 
@@ -25,42 +26,42 @@ import { IconComponent } from '../../shared/components/icon/icon';
           <div class="highlight-callout">
             <app-icon name="check-circle" class="size-5 text-emerald-400 flex-shrink-0" />
             <div>
-              <strong>Core Privacy Principle:</strong> All user input is processed strictly for the requested operation and is never stored, logged, or shared. Client-side tools execute 100% in your local browser sandbox.
+              <strong>{{ 'portal.privacy.corePrivacyPrinciple' | transloco }}</strong> {{ 'portal.privacy.allUserInputIsProcessedStrictly' | transloco }}
             </div>
           </div>
 
           <section class="legal-section">
-            <h2>1. Information We Do Not Collect</h2>
+            <h2>{{ 'portal.privacy.k1InformationWeDoNotCollect' | transloco }}</h2>
             <p>
-              Acklet was engineered with an offline-first, zero-persistence philosophy. When you paste or input data into any tool on Acklet (such as tokens, code, JSON, documents, or keys), that data is processed solely within your browser runtime or in an ephemeral backend proxy request solely to execute the operation. We do not store your payloads, parameters, or file inputs on any database or persistent storage system.
+              {{ 'portal.privacy.ackletWasEngineeredWithAnOffline' | transloco }}
             </p>
           </section>
 
           <section class="legal-section">
-            <h2>2. User Input Processing</h2>
+            <h2>{{ 'portal.privacy.k2UserInputProcessing' | transloco }}</h2>
             <p>
-              Your input data is held in memory only for the duration of the tool execution. Once execution completes or your browser tab is closed, that data is completely discarded. We do not use user inputs to train AI models or aggregate analytics.
+              {{ 'portal.privacy.yourInputDataIsHeldIn' | transloco }}
             </p>
           </section>
 
           <section class="legal-section">
-            <h2>3. Account & Authentication</h2>
+            <h2>{{ 'portal.privacy.k3AccountAuthentication' | transloco }}</h2>
             <p>
-              If you optionally create an Acklet account, we only retain your authenticated profile information (such as email address and display name) necessary to manage your preferences and workspace.
+              {{ 'portal.privacy.ifYouOptionallyCreateAnAcklet' | transloco }}
             </p>
           </section>
 
           <section class="legal-section">
-            <h2>4. Security & Third Parties</h2>
+            <h2>{{ 'portal.privacy.k4SecurityThirdParties' | transloco }}</h2>
             <p>
-              Acklet utilizes HTTPS, secure HTTP-only cookies, and encrypted proxies for any necessary backend requests. Third-party integrations (such as OAuth providers) adhere to industry standard cryptographic flows (PKCE).
+              {{ 'portal.privacy.ackletUtilizesHttpsSecureHttpOnly' | transloco }}
             </p>
           </section>
 
           <section class="legal-section">
-            <h2>5. Contact Us</h2>
+            <h2>{{ 'portal.privacy.k5ContactUs' | transloco }}</h2>
             <p>
-              If you have any questions or security concerns regarding our privacy practices, please contact us via our <a routerLink="/contact">Contact Page</a>.
+              {{ 'portal.privacy.ifYouHaveAnyQuestionsOr' | transloco }} <a routerLink="/contact">{{ 'portal.privacy.contactPage' | transloco }}</a>.
             </p>
           </section>
         </div>

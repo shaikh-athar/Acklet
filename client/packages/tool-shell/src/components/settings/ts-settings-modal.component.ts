@@ -7,6 +7,7 @@ import { ToolI18nService } from '../../services/tool-i18n.service';
 import { ToolSuggestionsService } from '../../services/tool-suggestions.service';
 import { TsIconComponent } from '../icon/ts-icon.component';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 const INTEREST_OPTIONS: ReadonlyArray<{ id: string; token: string; labelKey: string }> = [
   { id: 'documents', token: 'pdf', labelKey: 'suggestions.interests.documents' },
   { id: 'images', token: 'image', labelKey: 'suggestions.interests.images' },
@@ -19,7 +20,7 @@ const INTEREST_OPTIONS: ReadonlyArray<{ id: string; token: string; labelKey: str
   selector: 'ts-settings-modal',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, TsIconComponent],
+  imports: [CommonModule, TsIconComponent, TranslocoPipe],
   template: `
     @if (settingsService.isOpen()) {
       <div 

@@ -19,6 +19,7 @@ import {
   applyZoomToCropRect
 } from '../../utils/crop-math.util';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 type DragMode =
   | { type: 'move'; startX: number; startY: number; startRect: CropRect }
   | { type: 'resize'; handle: CropHandle; startX: number; startY: number; startRect: CropRect };
@@ -26,7 +27,7 @@ type DragMode =
 @Component({
   selector: 'app-passport-crop-canvas',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="crop-stage-outer">
@@ -47,7 +48,7 @@ type DragMode =
           class="crop-box"
           tabindex="0"
           role="application"
-          aria-label="Passport crop frame. Use arrow keys to move, Shift plus arrows to move faster, plus and minus to zoom."
+          [attr.aria-label]="'passport-photo.passportCropCanvas.passportCropFrameUseArrowKeys' | transloco"
           aria-describedby="crop-keyboard-hint"
           [style.left.%]="leftPct()"
           [style.top.%]="topPct()"
@@ -92,7 +93,7 @@ type DragMode =
           <button
             type="button"
             class="crop-handle handle-nw"
-            aria-label="Resize crop frame from top-left corner"
+            [attr.aria-label]="'passport-photo.passportCropCanvas.resizeCropFrameFromTopLeft' | transloco"
             (pointerdown)="onResizeStart($event, 'nw')"
           >
             <span class="handle-bracket"></span>
@@ -100,7 +101,7 @@ type DragMode =
           <button
             type="button"
             class="crop-handle handle-ne"
-            aria-label="Resize crop frame from top-right corner"
+            [attr.aria-label]="'passport-photo.passportCropCanvas.resizeCropFrameFromTopRight' | transloco"
             (pointerdown)="onResizeStart($event, 'ne')"
           >
             <span class="handle-bracket"></span>
@@ -108,7 +109,7 @@ type DragMode =
           <button
             type="button"
             class="crop-handle handle-sw"
-            aria-label="Resize crop frame from bottom-left corner"
+            [attr.aria-label]="'passport-photo.passportCropCanvas.resizeCropFrameFromBottomLeft' | transloco"
             (pointerdown)="onResizeStart($event, 'sw')"
           >
             <span class="handle-bracket"></span>
@@ -116,7 +117,7 @@ type DragMode =
           <button
             type="button"
             class="crop-handle handle-se"
-            aria-label="Resize crop frame from bottom-right corner"
+            [attr.aria-label]="'passport-photo.passportCropCanvas.resizeCropFrameFromBottomRight' | transloco"
             (pointerdown)="onResizeStart($event, 'se')"
           >
             <span class="handle-bracket"></span>
@@ -124,7 +125,7 @@ type DragMode =
         </div>
       </div>
       <p id="crop-keyboard-hint" class="sr-only">
-        Drag inside the box to position your face inside the oval. Drag corner handles to resize. With the box focused, use Arrow keys to nudge and Plus or Minus keys to zoom.
+        {{ 'passport-photo.passportCropCanvas.dragInsideTheBoxToPosition' | transloco }}
       </p>
     </div>
   `,

@@ -2,13 +2,13 @@
 import { ToolConfig } from '@acklet/tool-shell';
 
 export const IMAGE_COMPRESSOR_TOOL_CONFIG: ToolConfig = {
-  name: 'Image Compressor',
+  name: 'tools.image-compressor.name',
   slug: 'image-compressor',
   noun: {
-    singular: 'image',
-    plural: 'images'
+    singular: 'image-compressor.settings.summary.imageCount_one',
+    plural: 'image-compressor.settings.summary.imageCount_other'
   },
-  ctaVerb: 'Compress',
+  ctaVerb: 'image-compressor.hero.selectImages',
   limit: 50,
   accent: {
     primary: '#2563EB',
@@ -17,25 +17,25 @@ export const IMAGE_COMPRESSOR_TOOL_CONFIG: ToolConfig = {
   },
   bgPreset: 'radial-gradient(circle at 50% 0%, rgba(37, 99, 235, 0.05) 0%, transparent 70%)',
   headlines: [
-    'Shrink it. Keep it sharp. Share it.',
-    'Make it under 200 KB in one click.',
-    'Compress photos with zero quality loss.',
-    'Fast in-browser compression with total privacy.'
+    'image-compressor.hero.lines.0.text',
+    'image-compressor.hero.lines.1.text',
+    'image-compressor.hero.lines.2.text',
+    'image-compressor.hero.lines.3.text'
   ],
   popular: [
-    { label: 'Under 200 KB', target: '200kb', presetKey: 'web-standard' },
-    { label: 'Under 100 KB', target: '100kb', presetKey: 'email' },
-    { label: 'WebP 80%', target: 'webp', presetKey: 'avatar' },
-    { label: 'Smallest file', target: 'smallest', presetKey: 'thumbnail' }
+    { label: 'image-compressor.hero.popularChips.website', target: '200kb', presetKey: 'web-standard' },
+    { label: 'image-compressor.hero.popularChips.under100kb', target: '100kb', presetKey: 'email' },
+    { label: 'image-compressor.hero.popularChips.webpLossy', target: 'webp', presetKey: 'avatar' },
+    { label: 'image-compressor.settings.quality.tierPanelSmallest', target: 'smallest', presetKey: 'thumbnail' }
   ],
   formats: {
     acceptedInputs: 'image/*,.jpg,.jpeg,.png,.webp,.gif,.bmp,.avif,.svg,.svgz,.heic,.heif,.jxl,.tiff,.tif',
     availableOutputs: [
-      { value: 'original', label: 'ORIGINAL', badge: 'ORIGINAL' },
-      { value: 'webp', label: 'WEBP', badge: 'Best' },
-      { value: 'jpg', label: 'JPG' },
-      { value: 'png', label: 'PNG' },
-      { value: 'avif', label: 'AVIF' }
+      { value: 'original', label: 'common.formats.original', badge: 'common.formats.original' },
+      { value: 'webp', label: 'common.formats.webp', badge: 'image-compressor.settings.formats.webpTitle' },
+      { value: 'jpg', label: 'common.formats.jpg' },
+      { value: 'png', label: 'common.formats.png' },
+      { value: 'avif', label: 'common.formats.avif' }
     ]
   },
   settingsSections: ['TARGET', 'QUALITY', 'RESIZE', 'OPTIONS']

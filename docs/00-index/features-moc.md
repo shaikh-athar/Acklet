@@ -22,16 +22,17 @@ tags:
 # Features Map of Content (MOC)
 
 ## 1. Basic Information
-- **Summary:** Authoritative index of all **18 feature documentation folders** under `02-features/`, covering all **23 live `TOOL_REGISTRY` IDs** in Acklet.
-- **Purpose:** Replace the outdated `Acklet Vault/Acklet/Tools/README.md` index with a complete map grounded in the live codebase.
+- **Summary:** Authoritative index of all **19 feature documentation folders** under `02-features/`, covering all **24 live `TOOL_REGISTRY` / `TOOLS_CONFIG` entries** in Acklet.
+- **Purpose:** Replace the outdated `Acklet Vault/Acklet/Tools/README.md` index (which listed only 9 tools including retired AirVault) with a complete map grounded in the live codebase.
 - **Scope:** Every active tool in `client/apps/tool-*` and `client/packages/tool-registry/`. Returned to [[00-index/README]] for platform navigation.
 
 ## 2. Advanced Information
-### 2.1 Live Tool Catalog (17 Feature Folders / 22 Registry IDs)
+### 2.1 Live Tool Catalog (17 Feature Folders / 23 Live Tools)
 
 | Tool / Suite | Registry `id` (`aliases`) | Subdomain / Origin | Angular App | Execution Mode | Primary Doc & Key Specs |
 |---|---|---|---|---|---|
 | **Audio Tools** | `audio-converter`, `audio-trimmer` (`trim-audio`) | Same-origin portal (`/<slug>`) | `tool-audio-converter`, `tool-audio-trimmer` | `browser` | [[02-features/audio-tools/README]] |
+| **Background Remover** | `background-remover` (`remove-bg`) | `tools.acklet.com/background-remover` | `tool-background-remover` | `cloud` | [[02-features/background-remover/README]] |
 | **Barcode Generator** | `barcode` (`barcode-generator`) | `barcode.acklet.com` | `tool-barcode-generator` | `hybrid` | [[02-features/barcode-generator/README]], [[02-features/barcode-generator/spec]], [[02-features/barcode-generator/bulk-spec]], [[02-features/barcode-generator/temporary-codes]], [[02-features/barcode-generator/responsive-architecture]], [[02-features/barcode-generator/changelog]] |
 | **Color Studio** | `colorstudio` (`color-studio`) | `colorstudio.acklet.com` | `tool-color-studio` | `browser` | [[02-features/color-studio/README]] |
 | **DataLens** | `datalens` (`json-formatter`, `data-lens`) | `datalens.acklet.com` | `tool-datalens` | `browser` | [[02-features/data-lens/README]], [[02-features/data-lens/feature]], [[02-features/data-lens/multi-format]], [[02-features/data-lens/UI_REFERENCE]], [[02-features/data-lens/LEGEND]] |
@@ -48,10 +49,10 @@ tags:
 | **Time Zone Converter** | `timezone-converter` (`timezone`, `tz`) | `timezone-converter.acklet.com` | `tool-timezone-converter` | `browser` | [[02-features/timezone-converter/README]] |
 | **Translate Files** | `translate-files` (`file-translator`) | `tools.acklet.com/translate-files` (`translate-files.*` -> 301) | `tool-translate-files` | `cloud` | [[02-features/translate-files/README]], [[02-features/translate-files/merge-report]] |
 | **URL Shortener** | `urlshortener` (`short`) | `urlshortener.acklet.com` | `tool-urlshortener` | `hybrid` | [[02-features/url-shortener/README]], [[02-features/url-shortener/dev-notes]], [[02-features/url-shortener/2-Implementation/service-design]] |
-| **Watermark Remover** | `watermark-remover` (`watermark`) | `watermark-remover.acklet.com` | `tool-watermark-remover` | `browser` | [[02-features/watermark-remover/README]] |
+| **Watermark Remover** | `watermark-remover` (`watermark`) | `tools.acklet.com/watermark-remover` | `tool-watermark-remover` | `cloud` | [[02-features/watermark-remover/README]] |
 
 ### 2.2 Retired Tool Note
-- **AirVault** (`/tools/app/airvault`) was retired and redirects to `/tools/clipboard` ([[02-features/online-clipboard/README]]). Historical AirVault documentation is preserved in `08-archive/tools/airvault/` and documented in [[04-decisions/ADR-002-retire-airvault-to-online-clipboard]] (indexed in [[08-archive/README]]).
+- **AirVault** (`/airvault`, `/tools/app/airvault`) was removed from code, routes, navigation, and configuration (superseded by [[02-features/online-clipboard/README]]; historical Flyway migrations `V31`–`V50` remain dormant on disk for database history preservation per [[04-decisions/ADR-002-retire-airvault-to-online-clipboard]] and [[08-archive/README]]).
 
 ## 3. Goals
 - Ensure every active tool in `TOOL_REGISTRY` has an up-to-date Master Template `README.md` hub reachable in one click from this MOC.
@@ -59,6 +60,7 @@ tags:
 ## 4. What We Have Done
 - `2026-12-09` — Indexed all 17 active feature folders (including previously unvaulted root tools and newly added `timezone-converter`).
 - `2026-12-17` — Added `translate-files` (`tool-translate-files`, `[[02-features/translate-files/README]]`) to the live tool catalog.
+- `2026-12-20` — Merged `origin/develop` into `tools/Watermark&BGRemover`: standardized `tools.acklet.com/<slug>` URLs, added `background-remover` + `watermark-remover`, and removed AirVault runtime code/config/tests while preserving Flyway history `V31`–`V50`.
 
 ## 5. What Remains
 - Keep sub-file links and registry aliases aligned as new tools or sub-features ship.
@@ -79,3 +81,4 @@ tags:
 | 2026-12-20 | Updated Translate Files entry to `tools.acklet.com/translate-files` and linked merge report after `origin/develop` merge + AirVault code removal | Post-merge platform alignment | `00-index/features-moc.md` | Restore `translate-files.acklet.com` row |
 | 2026-12-17 | Added Translate Files to Features MOC | New `tool-translate-files` feature | `00-index/features-moc.md` | Remove `translate-files` row from table |
 | 2026-12-09 | Created unified Features MOC covering all 20 live tools | Phase 2 vault restructuring | `00-index/features-moc.md` | Restore `08-archive/platform/legacy-tools-readme.md` |
+| 2026-12-20 | Updated catalog count (`23` live tools), `tools.acklet.com` origins for Background/Watermark Remover, and full AirVault code removal note | Post-merge platform synchronization | `docs/00-index/features-moc.md` | Revert `features-moc.md` row and counts |

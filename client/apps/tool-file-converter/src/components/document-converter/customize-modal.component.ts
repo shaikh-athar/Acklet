@@ -19,6 +19,7 @@ import { TsIconComponent } from '@acklet/tool-shell';
 import { FileJobItem, ConversionOptions } from '../../converter.models';
 import { DOCUMENT_CONVERTER_CONFIG } from '../../converter.config';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 interface QualityPreset {
   label: string;
   value: number;
@@ -64,7 +65,7 @@ const VCF_FIELD_OPTIONS: Array<{ id: string; label: string }> = [
 @Component({
   selector: 'app-customize-modal',
   standalone: true,
-  imports: [CommonModule, FormsModule, TsIconComponent],
+  imports: [CommonModule, FormsModule, TsIconComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (isOpen() || isAnimatingOut()) {
@@ -95,11 +96,11 @@ const VCF_FIELD_OPTIONS: Array<{ id: string; label: string }> = [
               </div>
               <div class="modal-title-group">
                 <h2 id="customize-modal-title" class="modal-title" [title]="file().originalFileName">
-                  Customize {{ file().originalFileName }}
+                  {{ 'file-converter.customizeModal.customize' | transloco : { v0: (file().originalFileName) } }}
                 </h2>
                 <div class="trajectory-badge font-mono">
                   <span class="badge-pill source">{{ (file().sourceFormat || 'FILE') | uppercase }}</span>
-                  <span class="badge-arrow">&rarr;</span>
+                  <span class="badge-arrow">{{ 'file-converter.fileConverter.rarr' | transloco }}</span>
                   <span class="badge-pill target">{{ currentTarget() | uppercase }}</span>
                 </div>
               </div>
@@ -109,8 +110,8 @@ const VCF_FIELD_OPTIONS: Array<{ id: string; label: string }> = [
               type="button"
               class="modal-close-btn"
               (click)="onCloseClick()"
-              aria-label="Close dialog"
-              title="Close"
+              [attr.aria-label]="'file-converter.conversionSettings.closeDialogAria' | transloco"
+              [attr.title]="'common.actions.close' | transloco"
             >
               <ts-icon name="x" [size]="14" />
             </button>
@@ -123,10 +124,10 @@ const VCF_FIELD_OPTIONS: Array<{ id: string; label: string }> = [
             @if (showLayoutSection()) {
               <div class="compact-section" id="section-fidelity">
                 <div class="compact-section-header">
-                  <label class="compact-section-label">LAYOUT FIDELITY</label>
-                  <span class="compact-section-desc">Document preservation mode</span>
+                  <label class="compact-section-label">{{ 'file-converter.customizeModal.layoutFidelity' | transloco }}</label>
+                  <span class="compact-section-desc">{{ 'file-converter.customizeModal.documentPreservationMode' | transloco }}</span>
                 </div>
-                <div class="mode-segmented-control" role="radiogroup" aria-label="Layout fidelity">
+                <div class="mode-segmented-control" role="radiogroup" [attr.aria-label]="'file-converter.customizeModal.layoutFidelityAria' | transloco">
                   @for (opt of fidelityOptions; track opt.id) {
                     <button
                       type="button"
@@ -146,7 +147,7 @@ const VCF_FIELD_OPTIONS: Array<{ id: string; label: string }> = [
             @if (showImagesSection() || showOcrSection()) {
               <div class="compact-section" id="section-options">
                 <div class="compact-section-header">
-                  <label class="compact-section-label">OPTIONS</label>
+                  <label class="compact-section-label">{{ 'file-converter.customizeModal.options' | transloco }}</label>
                 </div>
                 <div class="compact-checkboxes-stack">
                   @if (showImagesSection()) {
@@ -158,8 +159,8 @@ const VCF_FIELD_OPTIONS: Array<{ id: string; label: string }> = [
                         (change)="updateOption('keepImages', $any($event.target).checked)"
                       />
                       <div class="checkbox-label-group">
-                        <span class="checkbox-title">Keep embedded images</span>
-                        <span class="checkbox-hint">Extract and preserve high-resolution graphics</span>
+                        <span class="checkbox-title">{{ 'file-converter.customizeModal.keepEmbeddedImages' | transloco }}</span>
+                        <span class="checkbox-hint">{{ 'file-converter.customizeModal.extractAndPreserveHighResolutionGraphics' | transloco }}</span>
                       </div>
                     </label>
                   }
@@ -173,8 +174,8 @@ const VCF_FIELD_OPTIONS: Array<{ id: string; label: string }> = [
                         (change)="updateOption('ocr', $any($event.target).checked)"
                       />
                       <div class="checkbox-label-group">
-                        <span class="checkbox-title">OCR for scanned pages</span>
-                        <span class="checkbox-hint">Recognize selectable text from scanned paper pages</span>
+                        <span class="checkbox-title">{{ 'file-converter.customizeModal.ocrForScannedPages' | transloco }}</span>
+                        <span class="checkbox-hint">{{ 'file-converter.customizeModal.recognizeSelectableTextFromScannedPaper' | transloco }}</span>
                       </div>
                     </label>
                   }
@@ -186,8 +187,8 @@ const VCF_FIELD_OPTIONS: Array<{ id: string; label: string }> = [
             @if (showPagesSection()) {
               <div class="compact-section" id="section-pages">
                 <div class="compact-section-header">
-                  <label class="compact-section-label" for="modalPageRangeInput">PAGE RANGE</label>
-                  <span class="compact-section-desc">Leave blank for all pages</span>
+                  <label class="compact-section-label" for="modalPageRangeInput">{{ 'file-converter.customizeModal.pageRange' | transloco }}</label>
+                  <span class="compact-section-desc">{{ 'file-converter.customizeModal.leaveBlankForAllPages' | transloco }}</span>
                 </div>
                 <div class="page-range-input-wrap">
                   <input
@@ -197,7 +198,7 @@ const VCF_FIELD_OPTIONS: Array<{ id: string; label: string }> = [
                     placeholder="e.g. 1-5, 8, 11-14"
                     [value]="localOptions().pageRange || ''"
                     (input)="onPageRangeInput($any($event.target).value)"
-                    aria-label="Page range selection"
+                    [attr.aria-label]="'file-converter.customizeModal.pageRangeSelectionAria' | transloco"
                   />
                   @if (pageRangeError()) {
                     <span class="field-error-msg font-mono">{{ pageRangeError() }}</span>
@@ -210,25 +211,25 @@ const VCF_FIELD_OPTIONS: Array<{ id: string; label: string }> = [
             @if (showSheetsSection()) {
               <div class="compact-section" id="section-sheets">
                 <div class="compact-section-header">
-                  <label class="compact-section-label">WORKSHEET SELECTION</label>
+                  <label class="compact-section-label">{{ 'file-converter.customizeModal.worksheetSelection' | transloco }}</label>
                   @if (detectedSheets().length > 0) {
-                    <span class="compact-section-desc">{{ detectedSheets().length }} sheet{{ detectedSheets().length === 1 ? '' : 's' }} detected</span>
+                    <span class="compact-section-desc">{{ (detectedSheets().length === 1 ? 'file-converter.customizeModal.sheetsDetectedOne' : 'file-converter.customizeModal.sheetsDetectedMany') | transloco : { count: detectedSheets().length } }}</span>
                   }
                 </div>
-                <div class="mode-segmented-control" role="radiogroup" aria-label="Worksheet selection">
-                  @for (sheet of [{ id: 'all', label: 'All sheets' }, { id: 'first', label: 'First sheet' }, { id: 'active', label: 'Active sheet' }]; track sheet.id) {
+                <div class="mode-segmented-control" role="radiogroup" [attr.aria-label]="'file-converter.customizeModal.worksheetSelectionAria' | transloco">
+                  @for (sheet of [{ id: 'all', label: 'file-converter.customizeModal.allSheets' }, { id: 'first', label: 'file-converter.customizeModal.firstSheet' }, { id: 'active', label: 'file-converter.customizeModal.activeSheet' }]; track sheet.id) {
                     <button
                       type="button"
                       class="mode-segment-btn"
                       [class.is-active]="(localOptions().sheetSelection || 'all') === sheet.id"
                       (click)="updateOption('sheetSelection', sheet.id)"
                     >
-                      {{ sheet.label }}
+                      {{ sheet.label | transloco }}
                     </button>
                   }
                 </div>
                 @if (detectedSheets().length > 1) {
-                  <div class="sheet-chip-list" aria-label="Detected worksheets">
+                  <div class="sheet-chip-list" [attr.aria-label]="'file-converter.customizeModal.detectedWorksheetsAria' | transloco">
                     @for (s of detectedSheets(); track s.index) {
                       <button
                         type="button"
@@ -246,18 +247,18 @@ const VCF_FIELD_OPTIONS: Array<{ id: string; label: string }> = [
                 @if (showMultiSheetDelimitedNotice()) {
                   <div class="multi-sheet-mode-wrap">
                     <div class="compact-section-header">
-                      <label class="compact-section-label">MULTI-SHEET {{ currentTarget() | uppercase }} EXPORT</label>
-                      <span class="compact-section-desc">{{ (localOptions().multiSheetMode || 'zip') === 'zip' ? 'Exports each sheet as its own file inside a ZIP archive' : 'Exports only the first selected worksheet' }}</span>
+                      <label class="compact-section-label">{{ 'file-converter.customizeModal.multiSheetExport' | transloco : { fmt: (currentTarget() | uppercase) } }}</label>
+                      <span class="compact-section-desc">{{ ((localOptions().multiSheetMode || 'zip') === 'zip' ? 'file-converter.customizeModal.exportsEachSheetAsIts' : 'file-converter.customizeModal.exportsOnlyTheFirstSelected') | transloco }}</span>
                     </div>
-                    <div class="mode-segmented-control" role="radiogroup" aria-label="Multi-sheet export mode">
-                      @for (m of [{ id: 'zip', label: 'All sheets (ZIP)' }, { id: 'single', label: 'Single sheet only' }]; track m.id) {
+                    <div class="mode-segmented-control" role="radiogroup" [attr.aria-label]="'file-converter.customizeModal.multiSheetExportModeAria' | transloco">
+                      @for (m of [{ id: 'zip', label: 'file-converter.customizeModal.allSheetsZip' }, { id: 'single', label: 'file-converter.customizeModal.singleSheetOnly' }]; track m.id) {
                         <button
                           type="button"
                           class="mode-segment-btn"
                           [class.is-active]="(localOptions().multiSheetMode || 'zip') === m.id"
                           (click)="updateOption('multiSheetMode', m.id)"
                         >
-                          {{ m.label }}
+                          {{ m.label | transloco }}
                         </button>
                       }
                     </div>
@@ -270,7 +271,7 @@ const VCF_FIELD_OPTIONS: Array<{ id: string; label: string }> = [
             @if (showDelimitedSafetySection()) {
               <div class="compact-section" id="section-delimited-safety">
                 <div class="compact-section-header">
-                  <label class="compact-section-label">DELIMITED SAFETY</label>
+                  <label class="compact-section-label">{{ 'file-converter.customizeModal.delimitedSafety' | transloco }}</label>
                 </div>
                 <div class="compact-checkboxes-stack">
                   <label class="compact-checkbox-row">
@@ -281,8 +282,8 @@ const VCF_FIELD_OPTIONS: Array<{ id: string; label: string }> = [
                       (change)="updateOption('sanitizeFormulas', $any($event.target).checked)"
                     />
                     <div class="checkbox-label-group">
-                      <span class="checkbox-title">Protect against CSV formula injection</span>
-                      <span class="checkbox-hint">Escapes leading =, +, -, @ characters in text cells</span>
+                      <span class="checkbox-title">{{ 'file-converter.customizeModal.protectAgainstCsvFormulaInjection' | transloco }}</span>
+                      <span class="checkbox-hint">{{ 'file-converter.customizeModal.formulaGuardHint' | transloco }}</span>
                     </div>
                   </label>
                 </div>
@@ -293,30 +294,30 @@ const VCF_FIELD_OPTIONS: Array<{ id: string; label: string }> = [
             @if (showPageFitSection()) {
               <div class="compact-section" id="section-pagefit">
                 <div class="compact-section-header">
-                  <label class="compact-section-label">PAGE FIT &amp; ORIENTATION</label>
-                  <span class="compact-section-desc">PDF table scaling &amp; page layout</span>
+                  <label class="compact-section-label">{{ 'file-converter.customizeModal.pageFitAmpOrientation' | transloco }}</label>
+                  <span class="compact-section-desc">{{ 'file-converter.customizeModal.pdfTableScalingAmpPageLayout' | transloco }}</span>
                 </div>
-                <div class="mode-segmented-control" role="radiogroup" aria-label="Page fit">
-                  @for (fit of [{ id: 'auto', label: 'Auto' }, { id: 'fitWidth', label: 'Fit width' }, { id: 'onePage', label: 'Compact' }, { id: 'actual', label: 'Actual size' }]; track fit.id) {
+                <div class="mode-segmented-control" role="radiogroup" [attr.aria-label]="'file-converter.customizeModal.pageFitAria' | transloco">
+                  @for (fit of [{ id: 'auto', label: 'file-converter.customizeModal.fitAuto' }, { id: 'fitWidth', label: 'file-converter.customizeModal.fitWidth' }, { id: 'onePage', label: 'file-converter.customizeModal.fitCompact' }, { id: 'actual', label: 'file-converter.customizeModal.fitActual' }]; track fit.id) {
                     <button
                       type="button"
                       class="mode-segment-btn"
                       [class.is-active]="(localOptions().pageFit || 'auto') === fit.id"
                       (click)="updateOption('pageFit', fit.id)"
                     >
-                      {{ fit.label }}
+                      {{ fit.label | transloco }}
                     </button>
                   }
                 </div>
-                <div class="mode-segmented-control" role="radiogroup" aria-label="Page orientation" style="margin-top: 6px;">
-                  @for (orient of [{ id: 'auto', label: 'Auto orient' }, { id: 'portrait', label: 'Portrait' }, { id: 'landscape', label: 'Landscape' }]; track orient.id) {
+                <div class="mode-segmented-control" role="radiogroup" [attr.aria-label]="'file-converter.customizeModal.pageOrientationAria' | transloco" style="margin-top: 6px;">
+                  @for (orient of [{ id: 'auto', label: 'file-converter.customizeModal.orientAuto' }, { id: 'portrait', label: 'file-converter.customizeModal.orientPortrait' }, { id: 'landscape', label: 'file-converter.customizeModal.orientLandscape' }]; track orient.id) {
                     <button
                       type="button"
                       class="mode-segment-btn"
                       [class.is-active]="(localOptions().orientation || 'auto') === orient.id"
                       (click)="updateOption('orientation', orient.id)"
                     >
-                      {{ orient.label }}
+                      {{ orient.label | transloco }}
                     </button>
                   }
                 </div>
@@ -327,10 +328,10 @@ const VCF_FIELD_OPTIONS: Array<{ id: string; label: string }> = [
             @if (showVcfMappingSection()) {
               <div class="compact-section" id="section-vcf-mapping">
                 <div class="compact-section-header">
-                  <label class="compact-section-label">VCARD FORMAT &amp; COLUMN MAPPING</label>
-                  <span class="compact-section-desc">Map CSV columns to contact fields</span>
+                  <label class="compact-section-label">{{ 'file-converter.customizeModal.vcardFormatAmpColumnMapping' | transloco }}</label>
+                  <span class="compact-section-desc">{{ 'file-converter.customizeModal.mapCsvColumnsToContactFields' | transloco }}</span>
                 </div>
-                <div class="mode-segmented-control font-mono" role="radiogroup" aria-label="vCard version">
+                <div class="mode-segmented-control font-mono" role="radiogroup" [attr.aria-label]="'file-converter.customizeModal.vcardVersionAria' | transloco">
                   @for (ver of [{ id: '3.0', label: 'vCard 3.0' }, { id: '4.0', label: 'vCard 4.0' }]; track ver.id) {
                     <button
                       type="button"
@@ -361,7 +362,7 @@ const VCF_FIELD_OPTIONS: Array<{ id: string; label: string }> = [
                     }
                   </div>
                 } @else {
-                  <p class="checkbox-hint">Contact columns (name, email, phone, company) are auto-detected on conversion.</p>
+                  <p class="checkbox-hint">{{ 'file-converter.customizeModal.contactColumnsNameEmailPhoneCompany' | transloco }}</p>
                 }
               </div>
             }
@@ -370,7 +371,7 @@ const VCF_FIELD_OPTIONS: Array<{ id: string; label: string }> = [
             @if (showFlattenSection()) {
               <div class="compact-section" id="section-flatten">
                 <div class="compact-section-header">
-                  <label class="compact-section-label">DATA STRUCTURE</label>
+                  <label class="compact-section-label">{{ 'file-converter.customizeModal.dataStructure' | transloco }}</label>
                 </div>
                 <div class="compact-checkboxes-stack">
                   <label class="compact-checkbox-row">
@@ -381,8 +382,8 @@ const VCF_FIELD_OPTIONS: Array<{ id: string; label: string }> = [
                       (change)="updateOption('flatten', $any($event.target).checked)"
                     />
                     <div class="checkbox-label-group">
-                      <span class="checkbox-title">Flatten nested fields</span>
-                      <span class="checkbox-hint">Nested fields become separate columns in the resulting CSV</span>
+                      <span class="checkbox-title">{{ 'file-converter.customizeModal.flattenNestedFields' | transloco }}</span>
+                      <span class="checkbox-hint">{{ 'file-converter.customizeModal.nestedFieldsBecomeSeparateColumnsIn' | transloco }}</span>
                     </div>
                   </label>
                 </div>
@@ -393,9 +394,9 @@ const VCF_FIELD_OPTIONS: Array<{ id: string; label: string }> = [
             @if (showAudioSection()) {
               <div class="compact-section" id="section-audio">
                 <div class="compact-section-header">
-                  <label class="compact-section-label">AUDIO BITRATE</label>
+                  <label class="compact-section-label">{{ 'file-converter.customizeModal.audioBitrate' | transloco }}</label>
                 </div>
-                <div class="mode-segmented-control font-mono" role="radiogroup" aria-label="Audio bitrate">
+                <div class="mode-segmented-control font-mono" role="radiogroup" [attr.aria-label]="'file-converter.customizeModal.audioBitrateAria' | transloco">
                   @for (rate of [{ id: '128', label: '128 kbps' }, { id: '192', label: '192 kbps' }, { id: '320', label: '320 kbps' }]; track rate.id) {
                     <button
                       type="button"
@@ -414,9 +415,9 @@ const VCF_FIELD_OPTIONS: Array<{ id: string; label: string }> = [
             @if (showVideoSection()) {
               <div class="compact-section" id="section-video">
                 <div class="compact-section-header">
-                  <label class="compact-section-label">VIDEO RESOLUTION</label>
+                  <label class="compact-section-label">{{ 'file-converter.customizeModal.videoResolution' | transloco }}</label>
                 </div>
-                <div class="mode-segmented-control font-mono" role="radiogroup" aria-label="Video resolution">
+                <div class="mode-segmented-control font-mono" role="radiogroup" [attr.aria-label]="'file-converter.customizeModal.videoResolutionAria' | transloco">
                   @for (res of [{ id: '720p', label: '720p HD' }, { id: '1080p', label: '1080p FHD' }]; track res.id) {
                     <button
                       type="button"
@@ -435,9 +436,9 @@ const VCF_FIELD_OPTIONS: Array<{ id: string; label: string }> = [
             @if (showFormatSection()) {
               <div class="compact-section" id="section-indent">
                 <div class="compact-section-header">
-                  <label class="compact-section-label">FORMAT INDENTATION</label>
+                  <label class="compact-section-label">{{ 'file-converter.customizeModal.formatIndentation' | transloco }}</label>
                 </div>
-                <div class="mode-segmented-control" role="radiogroup" aria-label="Format indentation">
+                <div class="mode-segmented-control" role="radiogroup" [attr.aria-label]="'file-converter.customizeModal.formatIndentationAria' | transloco">
                   @for (indent of [{ id: '2', label: '2 Spaces' }, { id: '4', label: '4 Spaces' }, { id: 'compact', label: 'Minified' }]; track indent.id) {
                     <button
                       type="button"
@@ -456,9 +457,9 @@ const VCF_FIELD_OPTIONS: Array<{ id: string; label: string }> = [
             @if (showDpiSection()) {
               <div class="compact-section" id="section-dpi">
                 <div class="compact-section-header">
-                  <label class="compact-section-label">IMAGE RESOLUTION (DPI)</label>
+                  <label class="compact-section-label">{{ 'file-converter.customizeModal.imageResolutionDpi' | transloco }}</label>
                 </div>
-                <div class="mode-segmented-control font-mono" role="radiogroup" aria-label="Resolution DPI">
+                <div class="mode-segmented-control font-mono" role="radiogroup" [attr.aria-label]="'file-converter.customizeModal.resolutionDpiAria' | transloco">
                   @for (dpiVal of [150, 200, 300]; track dpiVal) {
                     <button
                       type="button"
@@ -477,7 +478,7 @@ const VCF_FIELD_OPTIONS: Array<{ id: string; label: string }> = [
             @if (showQualitySection()) {
               <div class="compact-section" id="section-quality">
                 <div class="compact-section-header">
-                  <label class="compact-section-label">IMAGE QUALITY</label>
+                  <label class="compact-section-label">{{ 'file-converter.customizeModal.imageQuality' | transloco }}</label>
                   <span class="selected-quality-badge font-mono">{{ currentQuality() }}%</span>
                 </div>
                 <div class="slider-wrapper">
@@ -489,7 +490,7 @@ const VCF_FIELD_OPTIONS: Array<{ id: string; label: string }> = [
                     [value]="currentQuality()"
                     (input)="onQualitySliderChange($any($event.target).value)"
                     class="quality-slider"
-                    aria-label="Quality level"
+                    [attr.aria-label]="'file-converter.customizeModal.qualityLevelAria' | transloco"
                   />
                 </div>
                 <div class="preset-pill-group">
@@ -511,9 +512,9 @@ const VCF_FIELD_OPTIONS: Array<{ id: string; label: string }> = [
             @if (showResizeSection()) {
               <div class="compact-section" id="section-resize">
                 <div class="compact-section-header">
-                  <label class="compact-section-label">RESIZE</label>
+                  <label class="compact-section-label">{{ 'file-converter.customizeModal.resize' | transloco }}</label>
                 </div>
-                <div class="mode-segmented-control" role="radiogroup" aria-label="Resize mode">
+                <div class="mode-segmented-control" role="radiogroup" [attr.aria-label]="'file-converter.customizeModal.resizeModeAria' | transloco">
                   @for (m of [{ id: 'none', label: 'Original' }, { id: 'maxWidth', label: 'Max 1920px' }, { id: 'maxHeight', label: 'Max 1080px' }, { id: 'custom', label: 'Custom' }]; track m.id) {
                     <button
                       type="button"
@@ -540,7 +541,7 @@ const VCF_FIELD_OPTIONS: Array<{ id: string; label: string }> = [
                       />
                       <span class="dim-unit font-mono">px</span>
                     </div>
-                    <span class="dim-sep">&times;</span>
+                    <span class="dim-sep">{{ 'file-converter.customizeModal.times' | transloco }}</span>
                     <div class="dim-input-wrap">
                       <span class="dim-prefix">H</span>
                       <input
@@ -570,7 +571,7 @@ const VCF_FIELD_OPTIONS: Array<{ id: string; label: string }> = [
                     No extra options to customize for {{ (file().sourceFormat || 'file') | uppercase }} &rarr; {{ currentTarget() | uppercase }}
                   </p>
                   <p class="empty-options-desc">
-                    Optimal layout and formatting defaults are applied automatically for this conversion. You can go ahead and convert right away.
+                    {{ 'file-converter.customizeModal.optimalLayoutAndFormattingDefaultsAre' | transloco }}
                   </p>
                 </div>
               </div>
@@ -585,27 +586,27 @@ const VCF_FIELD_OPTIONS: Array<{ id: string; label: string }> = [
                 type="button"
                 class="footer-btn btn-ghost"
                 (click)="onResetClick()"
-                title="Reset options to default"
+                [attr.title]="'file-converter.customizeModal.resetOptionsToDefaultTitle' | transloco"
               >
-                Reset
+                {{ 'file-converter.customizeModal.reset' | transloco }}
               </button>
               <button
                 #doneBtnRef
                 type="button"
                 class="footer-btn btn-primary"
                 (click)="onDoneClick()"
-                title="Apply options and close"
+                [attr.title]="'file-converter.customizeModal.applyOptionsAndCloseTitle' | transloco"
               >
-                Done
+                {{ 'common.status.done' | transloco }}
               </button>
             } @else {
               <button
                 type="button"
                 class="footer-btn btn-primary"
                 (click)="onCloseClick()"
-                title="Close dialog"
+                [attr.title]="'file-converter.conversionSettings.closeDialogAria' | transloco"
               >
-                Close
+                {{ 'common.actions.close' | transloco }}
               </button>
             }
           </footer>

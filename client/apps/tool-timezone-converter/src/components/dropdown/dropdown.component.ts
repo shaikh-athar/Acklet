@@ -24,6 +24,7 @@ import {
 } from '@acklet/tool-shell';
 import { TimezoneBadgeComponent } from '../tz-badge/tz-badge.component';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 export interface DropdownOption {
   value: string;
   label: string;
@@ -44,7 +45,7 @@ let nextDropdownId = 0;
     HlmInputImports,
     HlmTooltipImports,
     TsIconComponent,
-    TimezoneBadgeComponent,
+    TimezoneBadgeComponent, TranslocoPipe,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -53,8 +54,7 @@ let nextDropdownId = 0;
         <button
           #triggerBtn
           type="button"
-          hlmBtn
-          variant="outline"
+          hlmBtn variant="outline"
           size="sm"
           role="combobox"
           class="dd-action-trigger"
@@ -140,8 +140,7 @@ let nextDropdownId = 0;
               <input
                 #searchInput
                 type="text"
-                hlmInput
-                class="dd-search-input"
+                hlmInput class="dd-search-input"
                 [ngModel]="query()"
                 (ngModelChange)="onQueryChange($event)"
                 (keydown)="onPanelKeydown($event)"
@@ -183,8 +182,7 @@ let nextDropdownId = 0;
                   @if (query()) {
                     <button
                       type="button"
-                      hlmBtn
-                      variant="outline"
+                      hlmBtn variant="outline"
                       size="sm"
                       (click)="clearSearch()"
                     >

@@ -12,8 +12,8 @@ export interface FeedbackRequest {
   rating: number; // 1 - 5 stars
   message: string; // Required feedback content
   category?: string; // BUG, FEATURE_REQUEST, IMPROVEMENT, USABILITY, GENERAL, PERFORMANCE
-  toolId?: string; // e.g. 'json-lens', 'translate-files', 'platform'
-  toolName?: string; // e.g. 'DataLens', 'Translate Files', 'Acklet Platform'
+  toolId?: string; // e.g. 'json-lens', 'translate-files', 'background-remover', 'platform'
+  toolName?: string; // e.g. 'DataLens', 'Translate Files', 'Background Remover', 'Acklet Platform'
   email?: string; // Optional contact email
   source?: string; // IN_APP, EMAIL, EXTERNAL, API, MANUAL
   pageUrl?: string; // Auto-captured or custom route URL

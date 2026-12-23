@@ -8,19 +8,20 @@ import { ToolCardComponent } from '../../../shared/components/tool-card/tool-car
 import { IconComponent } from '../../../shared/components/icon/icon';
 import { Tool } from '../../../core/models/tool.model';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-tools-search-results',
   standalone: true,
-  imports: [CommonModule, RouterLink, ToolCardComponent, IconComponent],
+  imports: [CommonModule, RouterLink, ToolCardComponent, IconComponent, TranslocoPipe],
   template: `
     <div class="search-results-page page-enter">
       <!-- Page Header -->
       <div class="search-hero gradient-mesh">
         <div class="container-main hero-inner">
-          <span class="badge badge-brand mb-3">Search Catalog</span>
-          <h1 class="hero-title">Search Results</h1>
+          <span class="badge badge-brand mb-3">{{ 'portal.searchResults.searchCatalog' | transloco }}</span>
+          <h1 class="hero-title">{{ 'portal.searchResults.searchResults' | transloco }}</h1>
           <p class="hero-subtitle">
-            Showing results for <span class="search-query-highlight">"{{ query() || '' }}"</span>
+            {{ 'portal.searchResults.showingResultsFor' | transloco }} <span class="search-query-highlight">"{{ query() || '' }}"</span>
           </p>
         </div>
       </div>
@@ -34,9 +35,9 @@ import { Tool } from '../../../core/models/tool.model';
             } @empty {
               <div class="empty-state glass">
                 <app-icon name="search" class="size-8 text-neutral-500 mb-2" />
-                <h3 class="empty-title">No matches found</h3>
-                <p class="empty-desc">Try checking your spelling or searching for a different keyword.</p>
-                <a routerLink="/tools/explore" class="btn btn-primary btn-sm mt-4">Browse All Solutions</a>
+                <h3 class="empty-title">{{ 'portal.searchResults.noMatchesFound' | transloco }}</h3>
+                <p class="empty-desc">{{ 'portal.searchResults.tryCheckingYourSpellingOrSearching' | transloco }}</p>
+                <a routerLink="/tools/explore" class="btn btn-primary btn-sm mt-4">{{ 'portal.searchResults.browseAllSolutions' | transloco }}</a>
               </div>
             }
           </div>

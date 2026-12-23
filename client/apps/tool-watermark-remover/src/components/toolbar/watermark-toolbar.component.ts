@@ -10,27 +10,28 @@ import {
   WatermarkRegion
 } from '../../models/watermark.models';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-watermark-toolbar',
   standalone: true,
-  imports: [CommonModule, FormsModule, TsIconComponent],
+  imports: [CommonModule, FormsModule, TsIconComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="wm-toolbar" role="toolbar" aria-label="Watermark Remover Tools">
+    <div class="wm-toolbar" role="toolbar" [attr.aria-label]="'watermark-remover.watermarkToolbar.watermarkRemoverToolsAria' | transloco">
       
       <!-- Group 1: Detection & Sensitivity -->
       <div class="toolbar-section">
-        <div class="toolbar-tool-group" role="group" aria-label="Detection Tools">
+        <div class="toolbar-tool-group" role="group" [attr.aria-label]="'watermark-remover.watermarkToolbar.detectionToolsAria' | transloco">
           <!-- AI Auto Detect Button -->
           <button 
             type="button" 
             class="toolbar-btn auto-detect-btn" 
             (click)="autoDetect.emit()"
             [disabled]="isProcessing()"
-            title="Automatically detect visible watermark regions"
+            [attr.title]="'watermark-remover.watermarkToolbar.automaticallyDetectVisibleWatermarkRegio' | transloco"
           >
             <ts-icon name="wand-2" [size]="15" class="auto-detect-icon" />
-            <span class="btn-label">AI Auto-Detect</span>
+            <span class="btn-label">{{ 'watermark-remover.watermarkToolbar.aiAutoDetect' | transloco }}</span>
           </button>
 
           <!-- Auto Protect Subjects Button (Phase 5) -->
@@ -39,24 +40,24 @@ import {
             class="toolbar-btn auto-protect-btn hide-compact" 
             (click)="autoProtect.emit()"
             [disabled]="isProcessing()"
-            title="Auto-detect and protect faces/subjects near watermarks"
+            [attr.title]="'watermark-remover.watermarkToolbar.autoDetectAndProtectFacesSubjects' | transloco"
           >
             <ts-icon name="shield" [size]="14" />
-            <span class="btn-label">Protect Subject</span>
+            <span class="btn-label">{{ 'watermark-remover.watermarkToolbar.protectSubject' | transloco }}</span>
           </button>
 
           <!-- Sensitivity Toggle Pills -->
-          <div class="sensitivity-group hide-compact" role="group" aria-label="Detection Sensitivity">
-            <span class="ctrl-sublabel">Sensitivity:</span>
+          <div class="sensitivity-group hide-compact" role="group" [attr.aria-label]="'watermark-remover.watermarkToolbar.detectionSensitivityAria' | transloco">
+            <span class="ctrl-sublabel">{{ 'watermark-remover.batchDashboard.sensitivity' | transloco }}</span>
             <button 
               type="button" 
               class="mini-pill" 
               [class.active]="sensitivity() === 'low'"
               (click)="sensitivityChange.emit('low')"
               [disabled]="isProcessing()"
-              title="Low sensitivity (stricter detection, avoids false alarms)"
+              [attr.title]="'watermark-remover.watermarkToolbar.lowSensitivityStricterDetectionAvoidsFal' | transloco"
             >
-              Low
+              {{ 'watermark-remover.watermarkToolbar.low' | transloco }}
             </button>
             <button 
               type="button" 
@@ -64,9 +65,9 @@ import {
               [class.active]="sensitivity() === 'medium'"
               (click)="sensitivityChange.emit('medium')"
               [disabled]="isProcessing()"
-              title="Medium sensitivity (balanced detection)"
+              [attr.title]="'watermark-remover.watermarkToolbar.mediumSensitivityBalancedDetectionTitle' | transloco"
             >
-              Med
+              {{ 'watermark-remover.watermarkToolbar.med' | transloco }}
             </button>
             <button 
               type="button" 
@@ -74,9 +75,9 @@ import {
               [class.active]="sensitivity() === 'high'"
               (click)="sensitivityChange.emit('high')"
               [disabled]="isProcessing()"
-              title="High sensitivity (catches faint and transparent watermarks)"
+              [attr.title]="'watermark-remover.watermarkToolbar.highSensitivityCatchesFaintAndTransparen' | transloco"
             >
-              High
+              {{ 'watermark-remover.watermarkToolbar.high' | transloco }}
             </button>
           </div>
 
@@ -89,11 +90,11 @@ import {
             [class.active]="activeTool() === 'brush'"
             (click)="selectTool('brush')"
             [disabled]="isProcessing()"
-            title="Brush selection (B)"
-            aria-label="Brush tool"
+            [attr.title]="'watermark-remover.watermarkToolbar.brushSelectionBTitle' | transloco"
+            [attr.aria-label]="'watermark-remover.watermarkToolbar.brushToolAria' | transloco"
           >
             <ts-icon name="brush" [size]="15" />
-            <span class="btn-label hide-mobile">Brush</span>
+            <span class="btn-label hide-mobile">{{ 'watermark-remover.watermarkToolbar.brush' | transloco }}</span>
             <kbd class="shortcut-key hide-compact">B</kbd>
           </button>
 
@@ -104,11 +105,11 @@ import {
             [class.active]="activeTool() === 'rectangle'"
             (click)="selectTool('rectangle')"
             [disabled]="isProcessing()"
-            title="Rectangle selection tool with resize & move (R)"
-            aria-label="Rectangle selection tool"
+            [attr.title]="'watermark-remover.watermarkToolbar.rectangleSelectionToolWithResizeMove' | transloco"
+            [attr.aria-label]="'watermark-remover.watermarkToolbar.rectangleSelectionToolAria' | transloco"
           >
             <ts-icon name="square" [size]="15" />
-            <span class="btn-label hide-mobile">Rectangle</span>
+            <span class="btn-label hide-mobile">{{ 'watermark-remover.watermarkToolbar.rectangle' | transloco }}</span>
             <kbd class="shortcut-key hide-compact">R</kbd>
           </button>
 
@@ -119,11 +120,11 @@ import {
             [class.active]="activeTool() === 'eraser'"
             (click)="selectTool('eraser')"
             [disabled]="isProcessing()"
-            title="Eraser to remove selection marks (E)"
-            aria-label="Eraser tool"
+            [attr.title]="'watermark-remover.watermarkToolbar.eraserToRemoveSelectionMarksE' | transloco"
+            [attr.aria-label]="'watermark-remover.watermarkToolbar.eraserToolAria' | transloco"
           >
             <ts-icon name="eraser" [size]="15" />
-            <span class="btn-label hide-mobile">Eraser</span>
+            <span class="btn-label hide-mobile">{{ 'watermark-remover.watermarkToolbar.eraser' | transloco }}</span>
             <kbd class="shortcut-key hide-compact">E</kbd>
           </button>
 
@@ -134,11 +135,11 @@ import {
             [class.active]="activeTool() === 'protect'"
             (click)="selectTool('protect')"
             [disabled]="isProcessing()"
-            title="Protect subject/face area from modification (P)"
-            aria-label="Protect tool"
+            [attr.title]="'watermark-remover.watermarkToolbar.protectSubjectFaceAreaFromModification' | transloco"
+            [attr.aria-label]="'watermark-remover.watermarkToolbar.protectToolAria' | transloco"
           >
             <ts-icon name="shield" [size]="15" />
-            <span class="btn-label hide-mobile">Protect</span>
+            <span class="btn-label hide-mobile">{{ 'watermark-remover.watermarkToolbar.protect' | transloco }}</span>
             <kbd class="shortcut-key hide-compact">P</kbd>
           </button>
 
@@ -149,11 +150,11 @@ import {
             [class.active]="activeTool() === 'pan'"
             (click)="selectTool('pan')"
             [disabled]="isProcessing()"
-            title="Hand tool: Click and drag to pan image (H or Spacebar)"
-            aria-label="Pan tool"
+            [attr.title]="'watermark-remover.watermarkToolbar.handToolClickAndDragTo' | transloco"
+            [attr.aria-label]="'watermark-remover.watermarkToolbar.panToolAria' | transloco"
           >
             <ts-icon name="hand" [size]="15" />
-            <span class="btn-label hide-mobile">Pan</span>
+            <span class="btn-label hide-mobile">{{ 'watermark-remover.watermarkToolbar.pan' | transloco }}</span>
             <kbd class="shortcut-key hide-compact">H</kbd>
           </button>
         </div>
@@ -164,7 +165,7 @@ import {
         @if (activeTool() === 'brush' || activeTool() === 'eraser' || activeTool() === 'protect') {
           <div class="toolbar-brush-controls animate-fade-in">
             <label class="control-label" for="brush-slider">
-              <span>Brush</span>
+              <span>{{ 'watermark-remover.watermarkToolbar.brush' | transloco }}</span>
               <span class="val-mono">{{ brushSize() }}px</span>
             </label>
             <input 
@@ -176,7 +177,7 @@ import {
               (input)="onBrushSizeInput($event)"
               class="range-slider"
               [disabled]="isProcessing()"
-              aria-label="Brush size"
+              [attr.aria-label]="'watermark-remover.watermarkToolbar.brushSizeAria' | transloco"
             />
             <div class="presets-row hide-compact">
               <button type="button" class="preset-pill" [class.active]="brushSize() === 10" (click)="setBrushSize(10)">10</button>
@@ -188,7 +189,7 @@ import {
 
         <!-- Mask Opacity Slider -->
         <div class="toolbar-opacity-controls hide-compact">
-          <label class="control-label" for="opacity-slider" title="Adjust watermark mask overlay opacity">
+          <label class="control-label" for="opacity-slider" [attr.title]="'watermark-remover.watermarkToolbar.adjustWatermarkMaskOverlayOpacityTitle' | transloco">
             <ts-icon name="sliders" [size]="13" />
             <span class="val-mono">{{ Math.round(maskOpacity() * 100) }}%</span>
           </label>
@@ -202,7 +203,7 @@ import {
             (input)="onOpacityInput($event)"
             class="range-slider opacity-slider"
             [disabled]="isProcessing()"
-            aria-label="Mask overlay opacity"
+            [attr.aria-label]="'watermark-remover.watermarkToolbar.maskOverlayOpacityAria' | transloco"
           />
         </div>
       </div>
@@ -210,17 +211,17 @@ import {
       <!-- Group 3: Zoom & Inpainting Quality Mode -->
       <div class="toolbar-section">
         <!-- Inpainting Quality & Restoration Mode Selector -->
-        <div class="mode-select-group hide-compact" role="group" aria-label="AI Inpainting Quality Mode">
-          <span class="ctrl-sublabel">Mode:</span>
+        <div class="mode-select-group hide-compact" role="group" [attr.aria-label]="'watermark-remover.watermarkToolbar.aiInpaintingQualityModeAria' | transloco">
+          <span class="ctrl-sublabel">{{ 'watermark-remover.watermarkToolbar.mode' | transloco }}</span>
           <button 
             type="button" 
             class="mini-pill" 
             [class.active]="inpaintingMode() === 'standard' || inpaintingMode() === 'balanced' || inpaintingMode() === 'fast'"
             (click)="inpaintingModeChange.emit('standard')"
             [disabled]="isProcessing()"
-            title="Standard mode (balanced speed and texture synthesis)"
+            [attr.title]="'watermark-remover.watermarkToolbar.standardModeBalancedSpeedAndTexture' | transloco"
           >
-            Standard
+            {{ 'watermark-remover.watermarkToolbar.standard' | transloco }}
           </button>
           <button 
             type="button" 
@@ -228,9 +229,9 @@ import {
             [class.active]="inpaintingMode() === 'high-quality' || inpaintingMode() === 'ultra'"
             (click)="inpaintingModeChange.emit('high-quality')"
             [disabled]="isProcessing()"
-            title="High Quality (multi-scale pyramid with 3-pass smoothing)"
+            [attr.title]="'watermark-remover.watermarkToolbar.highQualityMultiScalePyramidWith' | transloco"
           >
-            High Quality
+            {{ 'watermark-remover.exportModal.highQuality' | transloco }}
           </button>
           <button 
             type="button" 
@@ -238,9 +239,9 @@ import {
             [class.active]="inpaintingMode() === 'detail-preservation'"
             (click)="inpaintingModeChange.emit('detail-preservation')"
             [disabled]="isProcessing()"
-            title="Detail Preservation (micro-grain matching & strict contour preservation)"
+            [attr.title]="'watermark-remover.watermarkToolbar.detailPreservationMicroGrainMatchingStri' | transloco"
           >
-            Detail
+            {{ 'watermark-remover.watermarkToolbar.detail' | transloco }}
           </button>
           <button 
             type="button" 
@@ -248,9 +249,9 @@ import {
             [class.active]="inpaintingMode() === 'large-image'"
             (click)="inpaintingModeChange.emit('large-image')"
             [disabled]="isProcessing()"
-            title="Large Image (Hann-window tiled inpainting for up to 8K resolution)"
+            [attr.title]="'watermark-remover.watermarkToolbar.largeImageHannWindowTiledInpainting' | transloco"
           >
-            Tiled 8K
+            {{ 'watermark-remover.watermarkToolbar.tiled8k' | transloco }}
           </button>
         </div>
 
@@ -263,8 +264,8 @@ import {
             class="toolbar-btn icon-only-btn" 
             (click)="zoomOut.emit()"
             [disabled]="zoom() <= 0.25 || isProcessing()"
-            title="Zoom Out (-)"
-            aria-label="Zoom out"
+            [attr.title]="'watermark-remover.watermarkToolbar.zoomOutTitle' | transloco"
+            [attr.aria-label]="'watermark-remover.watermarkToolbar.zoomOutAria' | transloco"
           >
             <ts-icon name="zoom-out" [size]="14" />
           </button>
@@ -273,7 +274,7 @@ import {
             type="button" 
             class="zoom-level-pill" 
             (click)="resetZoom.emit()"
-            title="Click to reset to 100% zoom (⌘1)"
+            [attr.title]="'watermark-remover.watermarkToolbar.clickToResetTo100Zoom' | transloco"
           >
             {{ Math.round(zoom() * 100) }}%
           </button>
@@ -283,8 +284,8 @@ import {
             class="toolbar-btn icon-only-btn" 
             (click)="zoomIn.emit()"
             [disabled]="zoom() >= 5.0 || isProcessing()"
-            title="Zoom In (+)"
-            aria-label="Zoom in"
+            [attr.title]="'watermark-remover.watermarkToolbar.zoomInTitle' | transloco"
+            [attr.aria-label]="'watermark-remover.watermarkToolbar.zoomInAria' | transloco"
           >
             <ts-icon name="zoom-in" [size]="14" />
           </button>
@@ -294,10 +295,10 @@ import {
             class="toolbar-btn fit-btn" 
             (click)="fitScreen.emit()"
             [disabled]="isProcessing()"
-            title="Fit image to screen (⌘0)"
+            [attr.title]="'watermark-remover.watermarkToolbar.fitImageToScreen0Title' | transloco"
           >
             <ts-icon name="maximize-2" [size]="13" />
-            <span class="btn-label hide-mobile">Fit</span>
+            <span class="btn-label hide-mobile">{{ 'watermark-remover.comparisonSlider.fit' | transloco }}</span>
           </button>
         </div>
       </div>
@@ -311,8 +312,8 @@ import {
             class="toolbar-btn icon-only-btn" 
             (click)="undo.emit()" 
             [disabled]="!canUndo() || isProcessing()" 
-            title="Undo last change (⌘Z)"
-            aria-label="Undo"
+            [attr.title]="'watermark-remover.watermarkToolbar.undoLastChangeZTitle' | transloco"
+            [attr.aria-label]="'watermark-remover.watermarkToolbar.undoAria' | transloco"
           >
             <ts-icon name="undo" [size]="15" />
           </button>
@@ -323,8 +324,8 @@ import {
             class="toolbar-btn icon-only-btn" 
             (click)="redo.emit()" 
             [disabled]="!canRedo() || isProcessing()" 
-            title="Redo (⇧⌘Z)"
-            aria-label="Redo"
+            [attr.title]="'watermark-remover.watermarkToolbar.redoZTitle' | transloco"
+            [attr.aria-label]="'watermark-remover.watermarkToolbar.redoAria' | transloco"
           >
             <ts-icon name="redo" [size]="15" />
           </button>
@@ -335,11 +336,11 @@ import {
             class="toolbar-btn text-destructive" 
             (click)="clearMask.emit()" 
             [disabled]="!hasMask() || isProcessing()" 
-            title="Clear all selections and masks"
-            aria-label="Clear selections"
+            [attr.title]="'watermark-remover.watermarkToolbar.clearAllSelectionsAndMasksTitle' | transloco"
+            [attr.aria-label]="'watermark-remover.watermarkToolbar.clearSelectionsAria' | transloco"
           >
             <ts-icon name="trash-2" [size]="14" />
-            <span class="btn-label hide-mobile">Clear</span>
+            <span class="btn-label hide-mobile">{{ 'common.actions.clear' | transloco }}</span>
           </button>
 
           <div class="toolbar-divider" aria-hidden="true"></div>
@@ -350,10 +351,10 @@ import {
             class="toolbar-btn" 
             (click)="replaceImage.emit()" 
             [disabled]="isProcessing()"
-            title="Upload a different image"
+            [attr.title]="'watermark-remover.watermarkToolbar.uploadADifferentImageTitle' | transloco"
           >
             <ts-icon name="refresh-cw" [size]="14" />
-            <span class="btn-label hide-mobile">Replace</span>
+            <span class="btn-label hide-mobile">{{ 'watermark-remover.watermarkToolbar.replace' | transloco }}</span>
           </button>
 
           <!-- Single Region Process Button -->
@@ -363,10 +364,10 @@ import {
               class="toolbar-btn single-region-btn" 
               (click)="removeSingleRegion.emit(selectedRegionId()!)"
               [disabled]="isProcessing()"
-              title="Remove only the active selected watermark region"
+              [attr.title]="'watermark-remover.watermarkToolbar.removeOnlyTheActiveSelectedWatermark' | transloco"
             >
               <ts-icon name="wand-2" [size]="14" />
-              <span class="btn-label">Process Active</span>
+              <span class="btn-label">{{ 'watermark-remover.watermarkToolbar.processActive' | transloco }}</span>
             </button>
           }
 
@@ -376,7 +377,7 @@ import {
             class="toolbar-btn primary-cta-btn" 
             [disabled]="!hasMask() || isProcessing()" 
             (click)="removeWatermark.emit()"
-            title="Remove watermark using AI inpainting"
+            [attr.title]="'watermark-remover.watermarkToolbar.removeWatermarkUsingAiInpaintingTitle' | transloco"
           >
             <ts-icon name="wand-2" [size]="15" />
             <span class="btn-label">

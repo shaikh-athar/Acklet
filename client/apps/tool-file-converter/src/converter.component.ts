@@ -17,11 +17,13 @@ import {
   PresetChipItem,
   DropZoneDirective,
   FeedbackContextService,
+  ToolI18nService,
+  ToastService,
   TsNextStepSuggestionsComponent,
   type SuggestionResultContext
 } from '@acklet/tool-shell';
 import { ToolMappedIconComponent } from '@acklet/icons';
-import { resolveActiveOperationFromLocation } from '@acklet/shared';
+import { resolveActiveOperationFromLocation, tKey } from '@acklet/shared';
 import { RotatingHeadingComponent } from './components/rotating-heading/rotating-heading.component';
 import { FILE_CONVERTER_HERO_LINES } from './config/converter-hero-lines.config';
 import { SOURCE_ICONS, PLATFORM_ICONS } from './config/source-icons.config';
@@ -76,6 +78,7 @@ import {
   isPostConversionActionFormat
 } from './services/post-conversion-actions.service';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 export interface ConverterToast {
   type: 'success' | 'error' | 'warning' | 'info';
   message: string;
@@ -96,7 +99,7 @@ export interface ConverterToast {
     ConversionSettingsComponent,
     FileCardComponent,
     CustomizeModalComponent,
-    TsNextStepSuggestionsComponent
+    TsNextStepSuggestionsComponent, TranslocoPipe
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './converter.component.html',
@@ -266,17 +269,44 @@ export class FileConverterComponent implements OnInit, OnDestroy {
     return groups.length > 0 ? groups : [formatted.slice(0, 6)];
   });
 
-  readonly popularChipGroups = computed<PresetChipItem[][]>(() =>
-    this.popularGroups().map(group =>
+  readonly popularChipGroups = computed<PresetChipItem[][]>(() => {
+    this.i18n?.locale();
+    return this.popularGroups().map(group =>
       group.map(pair => ({
         id: `${pair.source}-${pair.target}`,
         label: pair.label,
-        title: `Apply ${pair.label} conversion preset and choose files`,
-        ariaLabel: `${pair.label} conversion preset`,
+        title: tKey('file-converter.converter.applyPresetTitle', { v0: pair.label }),
+        ariaLabel: tKey('file-converter.converter.conversionPresetAria', { v0: pair.label }),
         payload: pair
       }))
-    )
-  );
+    );
+  });
+
+  private readonly i18n = inject(ToolI18nService, { optional: true });
+
+  getSourceLabel(src: { id: string; label: string }): string {
+    if (src.id === 'device') return 'common.sources.thisDevice';
+    if (src.id === 'drive') return 'common.sources.googleDrive';
+    if (src.id === 'dropbox') return 'common.sources.dropbox';
+    if (src.id === 'clipboard') return 'common.sources.clipboard';
+    return src.label;
+  }
+
+  getSourceAriaLabel(src: { id: string; ariaLabel: string }): string {
+    if (src.id === 'device') return 'common.sources.thisDeviceUploadAria';
+    if (src.id === 'drive') return 'common.sources.googleDriveAddAria';
+    if (src.id === 'dropbox') return 'common.sources.dropboxAddAria';
+    if (src.id === 'clipboard') return 'common.sources.clipboardPasteAria';
+    return src.ariaLabel;
+  }
+
+  getSourceTooltip(src: { id: string; tooltip: string }): string {
+    if (src.id === 'device') return 'common.sources.thisDeviceTooltip';
+    if (src.id === 'drive') return 'common.sources.googleDriveTooltip';
+    if (src.id === 'dropbox') return 'common.sources.dropboxTooltip';
+    if (src.id === 'clipboard') return 'common.sources.clipboardPasteTooltip';
+    return src.tooltip;
+  }
 
   readonly currentGroupIndex = signal<number>(0);
   readonly previousGroupIndex = signal<number | null>(null);
@@ -330,6 +360,7 @@ export class FileConverterComponent implements OnInit, OnDestroy {
   readonly cloudGoogleDrive = inject(CloudGoogleDriveService, { optional: true });
   readonly cloudClipboard = inject(CloudClipboardService, { optional: true });
   private readonly feedbackCtx = inject(FeedbackContextService, { optional: true });
+  private readonly toastService = inject(ToastService, { optional: true });
   readonly sourceIcons = SOURCE_ICONS;
   readonly platformIcons = PLATFORM_ICONS;
   readonly platformStatus = signal<PlatformStatusResponse>({
@@ -793,7 +824,6 @@ export class FileConverterComponent implements OnInit, OnDestroy {
     return 'is-neutral';
   }
 
-  readonly toast = signal<ConverterToast | null>(null);
   readonly currentBatchJobId = signal<string | null>(null);
   readonly zipDownloadUrl = signal<string | null>(null);
   readonly screenReaderStatus = signal<string>('');
@@ -807,7 +837,6 @@ export class FileConverterComponent implements OnInit, OnDestroy {
   private readonly activeFileSubs = new Map<string, Subscription>();
   private readonly cancelledFileIds = new Set<string>();
   private readonly renamedFileIds = new Set<string>();
-  private toastTimer?: any;
 
   constructor() {
     if (typeof window !== 'undefined') {
@@ -1276,9 +1305,6 @@ export class FileConverterComponent implements OnInit, OnDestroy {
       clearTimeout(this.pollTimeoutId);
       this.pollTimeoutId = undefined;
     }
-    if (this.toastTimer) {
-      clearTimeout(this.toastTimer);
-    }
     if (this.closeMenuTimer) {
       clearTimeout(this.closeMenuTimer);
     }
@@ -1566,17 +1592,8 @@ export class FileConverterComponent implements OnInit, OnDestroy {
     }
   }
 
-  showToast(type: 'success' | 'error' | 'warning' | 'info', message: string, durationMs: number = 3200): void {
-    if (this.toastTimer) {
-      clearTimeout(this.toastTimer);
-    }
-    this.toast.set({ type, message, isLeaving: false });
-    this.toastTimer = setTimeout(() => {
-      this.toast.update(t => t ? { ...t, isLeaving: true } : null);
-      this.toastTimer = setTimeout(() => {
-        this.toast.set(null);
-      }, 250);
-    }, durationMs);
+  showToast(type: 'success' | 'error' | 'warning' | 'info', message: string, _durationMs?: number): void {
+    this.toastService?.show(type, message);
   }
 
   onEmptyPickerChange(event: Event): void {
@@ -3367,7 +3384,7 @@ export class FileConverterComponent implements OnInit, OnDestroy {
       if (this.previewCopyTimer) clearTimeout(this.previewCopyTimer);
       this.previewCopyTimer = setTimeout(() => this.previewCodeCopied.set(false), 1800);
     } catch {
-      this.showToast('error', 'Could not copy content to clipboard');
+      this.showToast('error', tKey('file-converter.converter.couldNotCopyContentToClipboard'));
     }
   }
 
@@ -3953,7 +3970,7 @@ export class FileConverterComponent implements OnInit, OnDestroy {
   onShareCardItem(fileId: string): void {
     const file = this.files().find(f => f.fileId === fileId);
     if (!file) return;
-    this.showToast('success', 'File ready to share');
+    this.showToast('success', tKey('file-converter.converter.fileReadyToShare'));
   }
 
   @HostListener('window:keydown.escape', ['$event'])
@@ -4047,7 +4064,7 @@ export class FileConverterComponent implements OnInit, OnDestroy {
           ? [this.selectedOutputFile()!]
           : this.files().filter(f => f.status === 'ready'));
     if (targetList.length === 0) {
-      this.showToast('info', 'No converted file available to save.');
+      this.showToast('info', tKey('file-converter.converter.noConvertedFileAvailableToSave'));
       return;
     }
 
@@ -4068,7 +4085,7 @@ export class FileConverterComponent implements OnInit, OnDestroy {
       }
     }
     if (payloads.length === 0) {
-      this.showToast('warning', 'Unable to prepare converted files for cloud export.');
+      this.showToast('warning', tKey('file-converter.converter.unableToPrepareConvertedFilesFor'));
       return;
     }
 
@@ -4347,7 +4364,7 @@ export class FileConverterComponent implements OnInit, OnDestroy {
               window.open(body.url, '_blank', 'noopener,noreferrer');
             }
             if (app === 'gdrive') {
-              this.showToast('success', 'Saved to Google Drive');
+              this.showToast('success', tKey('file-converter.converter.savedToGoogleDrive'));
             }
             this.setPlatformButtonState(app, 'opened', 100);
             this.platformStageTimers.set(app, setTimeout(() => {
@@ -4431,14 +4448,14 @@ export class FileConverterComponent implements OnInit, OnDestroy {
         if (blob.type === 'image/png' && typeof ClipboardItem !== 'undefined' && navigator.clipboard?.write) {
           await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
           this.isOutputCopiedToClipboard.set(true);
-          this.showToast('success', 'Image copied to clipboard');
+          this.showToast('success', tKey('file-converter.converter.imageCopiedToClipboard'));
           setTimeout(() => this.isOutputCopiedToClipboard.set(false), 2000);
           return;
         } else if (blob.type.startsWith('text/') || ['txt', 'md', 'csv', 'json'].includes(file.targetFormat?.toLowerCase() || '')) {
           const text = await blob.text();
           await navigator.clipboard.writeText(text);
           this.isOutputCopiedToClipboard.set(true);
-          this.showToast('success', 'Content copied to clipboard');
+          this.showToast('success', tKey('file-converter.converter.contentCopiedToClipboard'));
           setTimeout(() => this.isOutputCopiedToClipboard.set(false), 2000);
           return;
         } else {
@@ -4446,12 +4463,12 @@ export class FileConverterComponent implements OnInit, OnDestroy {
           const name = `${file.originalFileName.replace(/\.[^/.]+$/, '')}.${ext}`;
           await navigator.clipboard.writeText(name);
           this.isOutputCopiedToClipboard.set(true);
-          this.showToast('success', 'File name copied to clipboard');
+          this.showToast('success', tKey('file-converter.converter.fileNameCopiedToClipboard'));
           setTimeout(() => this.isOutputCopiedToClipboard.set(false), 2000);
           return;
         }
       } catch {
-        this.showToast('info', 'Unable to copy binary file to clipboard. Use Download.');
+        this.showToast('info', tKey('file-converter.converter.unableToCopyBinaryFileTo'));
       }
     } else {
       const names = ready.map(f => {
@@ -4461,10 +4478,10 @@ export class FileConverterComponent implements OnInit, OnDestroy {
       try {
         await navigator.clipboard.writeText(names);
         this.isOutputCopiedToClipboard.set(true);
-        this.showToast('success', 'File list copied to clipboard');
+        this.showToast('success', tKey('file-converter.converter.fileListCopiedToClipboard'));
         setTimeout(() => this.isOutputCopiedToClipboard.set(false), 2000);
       } catch {
-        this.showToast('info', 'Clipboard unavailable');
+        this.showToast('info', tKey('file-converter.converter.clipboardUnavailable'));
       }
     }
   }
@@ -4634,7 +4651,7 @@ export class FileConverterComponent implements OnInit, OnDestroy {
               providerLabel: 'Google Calendar',
               message: `Your browser blocked opening Google Calendar in a new tab. Downloaded ${displayName} so you can import it manually.`
             });
-            this.showToast('warning', 'Popup blocked — downloaded .ics file instead.');
+            this.showToast('warning', tKey('file-converter.converter.popupBlockedDownloadedIcsFileInstead'));
             return;
           }
           this.postActionFeedback.set({
@@ -4682,7 +4699,7 @@ export class FileConverterComponent implements OnInit, OnDestroy {
             providerLabel: 'Google Maps',
             message: `Your browser blocked opening Google Maps in a new tab for "${selected.label}" (${selected.centroid[1].toFixed(5)}, ${selected.centroid[0].toFixed(5)}).`
           });
-          this.showToast('warning', 'Popup blocked while opening Google Maps.');
+          this.showToast('warning', tKey('file-converter.converter.popupBlockedWhileOpeningGoogleMaps'));
           return;
         }
         this.postActionFeedback.set({

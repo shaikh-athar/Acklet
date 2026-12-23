@@ -22,10 +22,13 @@ import {
 } from '../../models/color.models';
 import { TsIconComponent } from '@acklet/tool-shell';
 
+import { TranslocoPipe } from '@jsverse/transloco';
+import { tKey } from '@acklet/shared';
+import { translateContrastRating, translateGrade, translateSuggestionLabel } from '../../utils/color-i18n';
 @Component({
   selector: 'app-contrast-module',
   standalone: true,
-  imports: [CommonModule, FormsModule, TsIconComponent],
+  imports: [CommonModule, FormsModule, TsIconComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="contrast-stage-container">
@@ -33,29 +36,29 @@ import { TsIconComponent } from '@acklet/tool-shell';
       <!-- Single Workspace Module Header -->
       <div class="workspace-module-header">
         <div class="header-titles">
-          <h2 class="workspace-title">Contrast Checker</h2>
-          <p class="workspace-subtitle">Check readability between foreground and background colors.</p>
+          <h2 class="workspace-title">{{ 'color-studio.contrastModule.contrastChecker' | transloco }}</h2>
+          <p class="workspace-subtitle">{{ 'color-studio.contrastModule.checkReadabilityBetweenForegroundAndBack' | transloco }}</p>
         </div>
         <div class="workspace-actions">
           <button 
             type="button" 
             class="toolbar-action-btn" 
             (click)="swapColors()"
-            title="Swap foreground and background colors"
+            [attr.title]="'color-studio.contrastModule.swapForegroundAndBackgroundColorsTitle' | transloco"
           >
             <ts-icon name="repeat" [size]="14" />
-            <span class="label-full">Swap Colors</span>
-            <span class="label-short">Swap</span>
+            <span class="label-full">{{ 'color-studio.contrastModule.swapColors' | transloco }}</span>
+            <span class="label-short">{{ 'color-studio.contrastModule.swap' | transloco }}</span>
           </button>
           <button 
             type="button" 
             class="toolbar-action-btn" 
             (click)="copyRatio()"
-            title="Copy contrast ratio to clipboard"
+            [attr.title]="'color-studio.contrastModule.copyContrastRatioToClipboardTitle' | transloco"
           >
             <ts-icon name="copy" [size]="14" />
-            <span class="label-full">Copy Ratio</span>
-            <span class="label-short">Copy ratio</span>
+            <span class="label-full">{{ 'color-studio.contrastModule.copyRatio' | transloco }}</span>
+            <span class="label-short">{{ 'color-studio.contrastModule.copyRatio2' | transloco }}</span>
           </button>
           <!-- Export & Share Dropdown Menu -->
           <div class="export-dropdown-container">
@@ -63,52 +66,52 @@ import { TsIconComponent } from '@acklet/tool-shell';
               type="button" 
               class="toolbar-action-btn primary" 
               (click)="toggleExportDropdown()"
-              title="Export and share contrast evaluation reports"
+              [attr.title]="'color-studio.contrastModule.exportAndShareContrastEvaluationReports' | transloco"
               aria-haspopup="true"
               [attr.aria-expanded]="exportDropdownOpen()"
             >
               <ts-icon name="download" [size]="14" />
-              <span class="label-full">Export & Share</span>
-              <span class="label-short">Export</span>
+              <span class="label-full">{{ 'color-studio.contrastModule.exportShare' | transloco }}</span>
+              <span class="label-short">{{ 'common.actions.export' | transloco }}</span>
               <ts-icon name="chevron-down" [size]="12" class="dropdown-arrow" [class.open]="exportDropdownOpen()" />
             </button>
 
             @if (exportDropdownOpen()) {
               <div class="export-dropdown-backdrop" (click)="closeExportDropdown()"></div>
               <div class="export-dropdown-menu animate-scale-in" role="menu">
-                <div class="dropdown-section-title">Quick Copy</div>
+                <div class="dropdown-section-title">{{ 'color-studio.contrastModule.quickCopy' | transloco }}</div>
                 <button type="button" class="dropdown-item-btn" (click)="copyRatio(); closeExportDropdown()" role="menuitem">
                   <ts-icon name="copy" [size]="13" />
-                  <span>Copy Ratio ({{ result().ratioString }})</span>
+                  <span>{{ 'color-studio.contrastModule.copyRatio3' | transloco : { v0: (result().ratioString) } }}</span>
                 </button>
                 <button type="button" class="dropdown-item-btn" (click)="copyFgHex(); closeExportDropdown()" role="menuitem">
                   <ts-icon name="copy" [size]="13" />
-                  <span>Copy Text HEX ({{ state.contrastFg() }})</span>
+                  <span>{{ 'color-studio.contrastModule.copyTextHex' | transloco : { v0: (state.contrastFg()) } }}</span>
                 </button>
                 <button type="button" class="dropdown-item-btn" (click)="copyBgHex(); closeExportDropdown()" role="menuitem">
                   <ts-icon name="copy" [size]="13" />
-                  <span>Copy BG HEX ({{ state.contrastBg() }})</span>
+                  <span>{{ 'color-studio.contrastModule.copyBgHex' | transloco : { v0: (state.contrastBg()) } }}</span>
                 </button>
 
                 <div class="dropdown-divider"></div>
-                <div class="dropdown-section-title">Download Reports</div>
+                <div class="dropdown-section-title">{{ 'color-studio.contrastModule.downloadReports' | transloco }}</div>
                 <button type="button" class="dropdown-item-btn" (click)="exportJson(); closeExportDropdown()" role="menuitem">
                   <ts-icon name="download" [size]="13" />
-                  <span>JSON Report (.json)</span>
+                  <span>{{ 'color-studio.contrastModule.jsonReportJson' | transloco }}</span>
                 </button>
                 <button type="button" class="dropdown-item-btn" (click)="exportCss(); closeExportDropdown()" role="menuitem">
                   <ts-icon name="file-text" [size]="13" />
-                  <span>CSS Tokens (.css)</span>
+                  <span>{{ 'color-studio.contrastModule.cssTokensCss' | transloco }}</span>
                 </button>
                 <button type="button" class="dropdown-item-btn" (click)="exportMarkdownReport(); closeExportDropdown()" role="menuitem">
                   <ts-icon name="file-text" [size]="13" />
-                  <span>Markdown Summary (.md)</span>
+                  <span>{{ 'color-studio.contrastModule.markdownSummaryMd' | transloco }}</span>
                 </button>
 
                 <div class="dropdown-divider"></div>
                 <button type="button" class="dropdown-item-btn highlight" (click)="exportReportPdf(); closeExportDropdown()" role="menuitem">
                   <ts-icon name="printer" [size]="13" />
-                  <span>Print / PDF Report</span>
+                  <span>{{ 'color-studio.contrastModule.printPdfReport' | transloco }}</span>
                 </button>
               </div>
             }
@@ -130,7 +133,7 @@ import { TsIconComponent } from '@acklet/tool-shell';
               <!-- Section 1: Color Selection -->
               <div class="panel-section selection-section">
               <div class="section-header-row">
-                <h3 class="section-title">Color Selection</h3>
+                <h3 class="section-title">{{ 'color-studio.contrastModule.colorSelection' | transloco }}</h3>
                 <div class="format-pills">
                   <button 
                     type="button" 
@@ -165,18 +168,17 @@ import { TsIconComponent } from '@acklet/tool-shell';
                 <!-- Foreground (Text) Card -->
                 <div class="color-picker-box">
                   <div class="picker-header">
-                    <span class="picker-label">Foreground</span>
-                    <span class="lum-tag" title="WCAG Relative Luminance">L:&nbsp;{{ fgLuminance() }}</span>
+                    <span class="picker-label">{{ 'color-studio.contrastModule.foreground' | transloco }}</span>
+                    <span class="lum-tag" [attr.title]="'color-studio.contrastModule.wcagRelativeLuminanceTitle' | transloco">{{ 'color-studio.contrastModule.lNbsp' | transloco : { v0: (fgLuminance()) } }}</span>
                   </div>
 
                   <div class="picker-row">
                     <input 
                       type="color" 
-                      #fgPicker
-                      class="swatch-color-input" 
+                      #fgPicker class="swatch-color-input" 
                       [ngModel]="state.contrastFg()" 
                       (ngModelChange)="onFgChange($event)"
-                      aria-label="Foreground text color picker"
+                      [attr.aria-label]="'color-studio.contrastModule.foregroundTextColorPickerAria' | transloco"
                     />
                     <div class="hex-input-wrapper">
                       <span class="hex-symbol">#</span>
@@ -187,15 +189,15 @@ import { TsIconComponent } from '@acklet/tool-shell';
                         (change)="onManualFgChange($event)"
                         maxlength="8"
                         spellcheck="false"
-                        aria-label="Foreground color hex"
+                        [attr.aria-label]="'color-studio.contrastModule.foregroundColorHexAria' | transloco"
                       />
                     </div>
                     <button 
                       type="button" 
                       class="picker-link-btn" 
                       (click)="triggerNativePicker(fgPicker)"
-                      title="Edit color"
-                      aria-label="Edit foreground color"
+                      [attr.title]="'color-studio.contrastModule.editColorTitle' | transloco"
+                      [attr.aria-label]="'color-studio.contrastModule.editForegroundColorAria' | transloco"
                     >
                       <ts-icon name="palette" [size]="13" />
                     </button>
@@ -285,8 +287,8 @@ import { TsIconComponent } from '@acklet/tool-shell';
                     type="button" 
                     class="center-swap-btn" 
                     (click)="swapColors()"
-                    title="Swap foreground and background colors"
-                    aria-label="Swap colors"
+                    [attr.title]="'color-studio.contrastModule.swapForegroundAndBackgroundColorsTitle' | transloco"
+                    [attr.aria-label]="'color-studio.contrastModule.swapColorsAria' | transloco"
                   >
                     <ts-icon name="repeat" [size]="16" />
                   </button>
@@ -295,18 +297,17 @@ import { TsIconComponent } from '@acklet/tool-shell';
                 <!-- Background Card -->
                 <div class="color-picker-box">
                   <div class="picker-header">
-                    <span class="picker-label">Background</span>
-                    <span class="lum-tag" title="WCAG Relative Luminance">L:&nbsp;{{ bgLuminance() }}</span>
+                    <span class="picker-label">{{ 'color-studio.contrastModule.background' | transloco }}</span>
+                    <span class="lum-tag" [attr.title]="'color-studio.contrastModule.wcagRelativeLuminanceTitle' | transloco">{{ 'color-studio.contrastModule.lNbsp' | transloco : { v0: (bgLuminance()) } }}</span>
                   </div>
 
                   <div class="picker-row">
                     <input 
                       type="color" 
-                      #bgPicker
-                      class="swatch-color-input" 
+                      #bgPicker class="swatch-color-input" 
                       [ngModel]="state.contrastBg()" 
                       (ngModelChange)="onBgChange($event)"
-                      aria-label="Background color picker"
+                      [attr.aria-label]="'color-studio.contrastModule.backgroundColorPickerAria' | transloco"
                     />
                     <div class="hex-input-wrapper">
                       <span class="hex-symbol">#</span>
@@ -317,15 +318,15 @@ import { TsIconComponent } from '@acklet/tool-shell';
                         (change)="onManualBgChange($event)"
                         maxlength="8"
                         spellcheck="false"
-                        aria-label="Background color hex"
+                        [attr.aria-label]="'color-studio.contrastModule.backgroundColorHexAria' | transloco"
                       />
                     </div>
                     <button 
                       type="button" 
                       class="picker-link-btn" 
                       (click)="triggerNativePicker(bgPicker)"
-                      title="Edit color"
-                      aria-label="Edit background color"
+                      [attr.title]="'color-studio.contrastModule.editColorTitle' | transloco"
+                      [attr.aria-label]="'color-studio.contrastModule.editBackgroundColorAria' | transloco"
                     >
                       <ts-icon name="palette" [size]="13" />
                     </button>
@@ -415,10 +416,10 @@ import { TsIconComponent } from '@acklet/tool-shell';
               @if (quickColors().length > 0) {
                 <div class="quick-swatches-bar">
                   <div class="quick-swatches-header">
-                    <span class="quick-label">Quick Swatches:</span>
+                    <span class="quick-label">{{ 'color-studio.contrastModule.quickSwatches' | transloco }}</span>
                     @if (showAllSwatches() && allQuickColors().length > 8) {
                       <button type="button" class="swatch-collapse-btn" (click)="toggleShowAllSwatches()">
-                        Show Less
+                        {{ 'color-studio.contrastModule.showLess' | transloco }}
                       </button>
                     }
                   </div>
@@ -430,17 +431,17 @@ import { TsIconComponent } from '@acklet/tool-shell';
                           class="quick-dot-btn"
                           [style.background-color]="col"
                           (click)="state.setContrastFg(col)"
-                          [title]="'Set ' + col + ' as Foreground'"
-                          aria-label="Set as foreground"
+                          [title]="'color-studio.contrastModule.setAsForegroundHexTitle' | transloco : { v0: col }"
+                          [attr.aria-label]="'color-studio.contrastModule.setAsForegroundAria' | transloco"
                         ></button>
                         <button 
                           type="button" 
                           class="mini-role-pill"
                           (click)="state.setContrastBg(col)"
-                          [title]="'Set ' + col + ' as Background'"
-                          aria-label="Set as background"
+                          [title]="'color-studio.contrastModule.setAsBackgroundHexTitle' | transloco : { v0: col }"
+                          [attr.aria-label]="'color-studio.contrastModule.setAsBackgroundAria' | transloco"
                         >
-                          BG
+                          {{ 'color-studio.contrastModule.bg' | transloco }}
                         </button>
                       </div>
                     }
@@ -449,8 +450,8 @@ import { TsIconComponent } from '@acklet/tool-shell';
                         type="button" 
                         class="swatch-overflow-btn" 
                         (click)="toggleShowAllSwatches()"
-                        title="Show remaining swatches"
-                        aria-label="Show more swatches"
+                        [attr.title]="'color-studio.contrastModule.showRemainingSwatchesTitle' | transloco"
+                        [attr.aria-label]="'color-studio.contrastModule.showMoreSwatchesAria' | transloco"
                       >
                         +{{ remainingSwatchesCount() }}
                       </button>
@@ -468,19 +469,19 @@ import { TsIconComponent } from '@acklet/tool-shell';
                 [class.hero-fail]="!result().aaNormal"
               >
                 <div class="ratio-details">
-                  <span class="ratio-subtitle">Contrast Ratio</span>
+                  <span class="ratio-subtitle">{{ 'color-studio.contrastModule.contrastRatio' | transloco }}</span>
                   <div class="ratio-value-row">
                     <span class="huge-ratio-number">{{ result().ratioString }}</span>
                     <button 
                       type="button" 
                       class="copy-ratio-ghost" 
                       (click)="copyRatio()"
-                      title="Copy ratio to clipboard"
+                      [attr.title]="'color-studio.contrastModule.copyRatioToClipboardTitle' | transloco"
                     >
                       <ts-icon name="copy" [size]="14" />
                     </button>
                   </div>
-                  <span class="human-rating-badge">{{ result().ratingLabel }}</span>
+                  <span class="human-rating-badge">{{ translateContrastRating(result().ratingLabel) }}</span>
                 </div>
 
                 <div class="grade-badge-box">
@@ -491,10 +492,10 @@ import { TsIconComponent } from '@acklet/tool-shell';
                     [class.grade-fail]="result().grade === 'Fail'"
                   >
                     <ts-icon [name]="result().grade === 'Fail' ? 'circle-alert' : 'shield-check'" [size]="15" />
-                    <span>Level {{ result().grade }}</span>
+                    <span>{{ 'color-studio.contrastModule.level' | transloco : { v0: translateGrade(result().grade) } }}</span>
                   </div>
                   <span class="grade-subtext">
-                    {{ result().aaaNormal ? 'Meets highest contrast standards' : result().aaNormal ? 'Meets minimum web standards' : 'Fails minimum body contrast' }}
+                    {{ (result().aaaNormal ? 'color-studio.contrastModule.meetsHighestContrastStandards' : result().aaNormal ? 'color-studio.contrastModule.meetsMinimumWebStandards' : 'color-studio.contrastModule.failsMinimumBodyContrast') | transloco }}
                   </span>
                 </div>
               </div>
@@ -507,7 +508,7 @@ import { TsIconComponent } from '@acklet/tool-shell';
           <!-- Section 3: WCAG 2.2 Conformance Matrix -->
           <div class="panel-section criteria-section">
               <div class="section-header-row">
-                <h3 class="section-title">WCAG 2.2 Criteria</h3>
+                <h3 class="section-title">{{ 'color-studio.contrastModule.wcag22Criteria' | transloco }}</h3>
 
                 <!-- Filter Tabs -->
                 <div class="criterion-filter-pills" data-no-swipe>
@@ -517,7 +518,7 @@ import { TsIconComponent } from '@acklet/tool-shell';
                     [class.active]="selectedCriterion() === 'all'"
                     (click)="selectedCriterion.set('all')"
                   >
-                    All
+                    {{ 'color-studio.contrastModule.all' | transloco }}
                   </button>
                   <button 
                     type="button" 
@@ -525,7 +526,7 @@ import { TsIconComponent } from '@acklet/tool-shell';
                     [class.active]="selectedCriterion() === 'aa'"
                     (click)="selectedCriterion.set('aa')"
                   >
-                    AA
+                    {{ 'color-studio.contrastModule.aa' | transloco }}
                   </button>
                   <button 
                     type="button" 
@@ -533,7 +534,7 @@ import { TsIconComponent } from '@acklet/tool-shell';
                     [class.active]="selectedCriterion() === 'aaa'"
                     (click)="selectedCriterion.set('aaa')"
                   >
-                    AAA
+                    {{ 'color-studio.contrastModule.aaa' | transloco }}
                   </button>
                   <button 
                     type="button" 
@@ -541,7 +542,7 @@ import { TsIconComponent } from '@acklet/tool-shell';
                     [class.active]="selectedCriterion() === 'normal'"
                     (click)="selectedCriterion.set('normal')"
                   >
-                    Normal
+                    {{ 'color-studio.contrastModule.normal' | transloco }}
                   </button>
                   <button 
                     type="button" 
@@ -549,7 +550,7 @@ import { TsIconComponent } from '@acklet/tool-shell';
                     [class.active]="selectedCriterion() === 'large'"
                     (click)="selectedCriterion.set('large')"
                   >
-                    Large
+                    {{ 'color-studio.contrastModule.large' | transloco }}
                   </button>
                   <button 
                     type="button" 
@@ -557,7 +558,7 @@ import { TsIconComponent } from '@acklet/tool-shell';
                     [class.active]="selectedCriterion() === 'ui'"
                     (click)="selectedCriterion.set('ui')"
                   >
-                    UI
+                    {{ 'color-studio.contrastModule.ui' | transloco }}
                   </button>
                 </div>
               </div>
@@ -567,13 +568,13 @@ import { TsIconComponent } from '@acklet/tool-shell';
                 @if (shouldShowCriterion('normal-aa')) {
                   <div class="criterion-item-row">
                     <div class="crit-title-line">
-                      <span class="crit-name">Normal Text (AA)</span>
-                      <span class="crit-req-badge">&ge; 4.5:1</span>
+                      <span class="crit-name">{{ 'color-studio.contrastModule.normalTextAa' | transloco }}</span>
+                      <span class="crit-req-badge">{{ 'color-studio.contrastModule.ge451' | transloco }}</span>
                     </div>
                     <div class="crit-status-cell">
                       <span class="status-badge" [class.badge-pass]="result().aaNormal" [class.badge-fail]="!result().aaNormal">
                         <ts-icon [name]="result().aaNormal ? 'check' : 'x'" [size]="12" />
-                        <span>{{ result().aaNormal ? 'PASS' : 'FAIL' }}</span>
+                        <span>{{ (result().aaNormal ? 'color-studio.contrastModule.pass' : 'color-studio.contrastModule.fail') | transloco }}</span>
                       </span>
                     </div>
                   </div>
@@ -582,13 +583,13 @@ import { TsIconComponent } from '@acklet/tool-shell';
                 @if (shouldShowCriterion('large-aa')) {
                   <div class="criterion-item-row">
                     <div class="crit-title-line">
-                      <span class="crit-name">Large Text (AA)</span>
-                      <span class="crit-req-badge">&ge; 3.0:1</span>
+                      <span class="crit-name">{{ 'color-studio.contrastModule.largeTextAa' | transloco }}</span>
+                      <span class="crit-req-badge">{{ 'color-studio.contrastModule.ge301' | transloco }}</span>
                     </div>
                     <div class="crit-status-cell">
                       <span class="status-badge" [class.badge-pass]="result().aaLarge" [class.badge-fail]="!result().aaLarge">
                         <ts-icon [name]="result().aaLarge ? 'check' : 'x'" [size]="12" />
-                        <span>{{ result().aaLarge ? 'PASS' : 'FAIL' }}</span>
+                        <span>{{ (result().aaLarge ? 'color-studio.contrastModule.pass' : 'color-studio.contrastModule.fail') | transloco }}</span>
                       </span>
                     </div>
                   </div>
@@ -597,13 +598,13 @@ import { TsIconComponent } from '@acklet/tool-shell';
                 @if (shouldShowCriterion('normal-aaa')) {
                   <div class="criterion-item-row">
                     <div class="crit-title-line">
-                      <span class="crit-name">Normal Text (AAA)</span>
-                      <span class="crit-req-badge">&ge; 7.0:1</span>
+                      <span class="crit-name">{{ 'color-studio.contrastModule.normalTextAaa' | transloco }}</span>
+                      <span class="crit-req-badge">{{ 'color-studio.contrastModule.ge701' | transloco }}</span>
                     </div>
                     <div class="crit-status-cell">
                       <span class="status-badge" [class.badge-pass]="result().aaaNormal" [class.badge-fail]="!result().aaaNormal">
                         <ts-icon [name]="result().aaaNormal ? 'check' : 'x'" [size]="12" />
-                        <span>{{ result().aaaNormal ? 'PASS' : 'FAIL' }}</span>
+                        <span>{{ (result().aaaNormal ? 'color-studio.contrastModule.pass' : 'color-studio.contrastModule.fail') | transloco }}</span>
                       </span>
                     </div>
                   </div>
@@ -612,13 +613,13 @@ import { TsIconComponent } from '@acklet/tool-shell';
                 @if (shouldShowCriterion('large-aaa')) {
                   <div class="criterion-item-row">
                     <div class="crit-title-line">
-                      <span class="crit-name">Large Text (AAA)</span>
-                      <span class="crit-req-badge">&ge; 4.5:1</span>
+                      <span class="crit-name">{{ 'color-studio.contrastModule.largeTextAaa' | transloco }}</span>
+                      <span class="crit-req-badge">{{ 'color-studio.contrastModule.ge451' | transloco }}</span>
                     </div>
                     <div class="crit-status-cell">
                       <span class="status-badge" [class.badge-pass]="result().aaaLarge" [class.badge-fail]="!result().aaaLarge">
                         <ts-icon [name]="result().aaaLarge ? 'check' : 'x'" [size]="12" />
-                        <span>{{ result().aaaLarge ? 'PASS' : 'FAIL' }}</span>
+                        <span>{{ (result().aaaLarge ? 'color-studio.contrastModule.pass' : 'color-studio.contrastModule.fail') | transloco }}</span>
                       </span>
                     </div>
                   </div>
@@ -627,13 +628,13 @@ import { TsIconComponent } from '@acklet/tool-shell';
                 @if (shouldShowCriterion('ui-component')) {
                   <div class="criterion-item-row">
                     <div class="crit-title-line">
-                      <span class="crit-name">UI Components & Borders (AA)</span>
-                      <span class="crit-req-badge">&ge; 3.0:1</span>
+                      <span class="crit-name">{{ 'color-studio.contrastModule.uiComponentsBordersAa' | transloco }}</span>
+                      <span class="crit-req-badge">{{ 'color-studio.contrastModule.ge301' | transloco }}</span>
                     </div>
                     <div class="crit-status-cell">
                       <span class="status-badge" [class.badge-pass]="result().uiComponent" [class.badge-fail]="!result().uiComponent">
                         <ts-icon [name]="result().uiComponent ? 'check' : 'x'" [size]="12" />
-                        <span>{{ result().uiComponent ? 'PASS' : 'FAIL' }}</span>
+                        <span>{{ (result().uiComponent ? 'color-studio.contrastModule.pass' : 'color-studio.contrastModule.fail') | transloco }}</span>
                       </span>
                     </div>
                   </div>
@@ -647,8 +648,8 @@ import { TsIconComponent } from '@acklet/tool-shell';
           <div class="controls-card sugg-card">
             <div class="card-header-simple">
               <div>
-                <h3 class="card-section-title">Color Suggestions</h3>
-                <span class="section-subtext">Adjusted tones meeting target readability standards</span>
+                <h3 class="card-section-title">{{ 'color-studio.contrastModule.colorSuggestions' | transloco }}</h3>
+                <span class="section-subtext">{{ 'color-studio.contrastModule.adjustedTonesMeetingTargetReadabilitySta' | transloco }}</span>
               </div>
 
               <div class="suggestion-target-pills">
@@ -658,7 +659,7 @@ import { TsIconComponent } from '@acklet/tool-shell';
                   [class.active]="suggestionTarget() === 'AA'"
                   (click)="setSuggestionTarget('AA')"
                 >
-                  Target AA (4.5:1)
+                  {{ 'color-studio.contrastModule.targetAa451' | transloco }}
                 </button>
                 <button 
                   type="button" 
@@ -666,7 +667,7 @@ import { TsIconComponent } from '@acklet/tool-shell';
                   [class.active]="suggestionTarget() === 'AAA'"
                   (click)="setSuggestionTarget('AAA')"
                 >
-                  Target AAA (7.0:1)
+                  {{ 'color-studio.contrastModule.targetAaa701' | transloco }}
                 </button>
               </div>
             </div>
@@ -675,8 +676,8 @@ import { TsIconComponent } from '@acklet/tool-shell';
               <div class="suggestions-satisfied-box">
                 <ts-icon name="shield-check" [size]="18" />
                 <div>
-                  <span class="sat-title">No Adjustments Needed</span>
-                  <p class="sat-text">Current colors satisfy {{ suggestionTarget() }} contrast requirements ({{ result().ratioString }}).</p>
+                  <span class="sat-title">{{ 'color-studio.contrastModule.noAdjustmentsNeeded' | transloco }}</span>
+                  <p class="sat-text">{{ 'color-studio.contrastModule.currentColorsSatisfyContrastRequirements' | transloco : { v0: (suggestionTarget()), v1: (result().ratioString) } }}</p>
                 </div>
               </div>
             } @else {
@@ -688,16 +689,16 @@ import { TsIconComponent } from '@acklet/tool-shell';
                     role="button"
                     tabindex="0"
                     (keydown.enter)="applySuggestion(item)"
-                    [title]="'Click to apply ' + item.hex + ' as ' + item.targetRole"
+                    [title]="'color-studio.contrastModule.clickApplyAsRoleTitle' | transloco : { v0: item.hex, v1: ((item.targetRole === 'fg' ? 'color-studio.contrastModule.roleFg' : 'color-studio.contrastModule.roleBg') | transloco) }"
                   >
                     <div class="sugg-preview-row">
                       <div class="sugg-swatch" [style.background-color]="item.hex"></div>
                       <div class="sugg-meta">
-                        <span class="sugg-name">{{ item.label }}</span>
+                        <span class="sugg-name">{{ translateSuggestionLabel(item.label) }}</span>
                         <div class="sugg-tags">
                           <code class="sugg-hex">{{ item.hex.toUpperCase() }}</code>
                           <span class="sugg-ratio-badge">{{ item.ratioString }}</span>
-                          <span class="sugg-grade-badge">Level {{ item.grade }}</span>
+                          <span class="sugg-grade-badge">{{ 'color-studio.contrastModule.level' | transloco : { v0: translateGrade(item.grade) } }}</span>
                         </div>
                       </div>
                     </div>
@@ -706,9 +707,9 @@ import { TsIconComponent } from '@acklet/tool-shell';
                       type="button" 
                       class="apply-sugg-btn"
                       (click)="applySuggestion(item); $event.stopPropagation()"
-                      [title]="'Apply ' + item.hex + ' as ' + item.targetRole"
+                      [title]="'color-studio.contrastModule.applyAsRoleTitle' | transloco : { v0: item.hex, v1: ((item.targetRole === 'fg' ? 'color-studio.contrastModule.roleFg' : 'color-studio.contrastModule.roleBg') | transloco) }"
                     >
-                      <span>Apply {{ item.targetRole === 'fg' ? 'Text' : 'Background' }}</span>
+                      <span>{{ (item.targetRole === 'fg' ? 'color-studio.contrastModule.applyText' : 'color-studio.contrastModule.applyBackground') | transloco }}</span>
                       <ts-icon name="arrow-right" [size]="12" />
                     </button>
                   </div>
@@ -725,25 +726,25 @@ import { TsIconComponent } from '@acklet/tool-shell';
           <!-- Live Accessibility Preview Surface -->
           <div class="preview-card-wrapper">
             <div class="preview-card-top-bar">
-              <span class="preview-top-title">Realistic Accessibility Preview</span>
+              <span class="preview-top-title">{{ 'color-studio.contrastModule.realisticAccessibilityPreview' | transloco }}</span>
               <div class="context-toggles">
                 <button 
                   type="button" 
                   class="ctx-btn"
                   [class.active]="previewContext() === 'dark'"
                   (click)="previewContext.set('dark')"
-                  title="Dark Frame Background"
+                  [attr.title]="'color-studio.contrastModule.darkFrameBackgroundTitle' | transloco"
                 >
-                  Dark Frame
+                  {{ 'color-studio.contrastModule.darkFrame' | transloco }}
                 </button>
                 <button 
                   type="button" 
                   class="ctx-btn"
                   [class.active]="previewContext() === 'light'"
                   (click)="previewContext.set('light')"
-                  title="Light Frame Background"
+                  [attr.title]="'color-studio.contrastModule.lightFrameBackgroundTitle' | transloco"
                 >
-                  Light Frame
+                  {{ 'color-studio.contrastModule.lightFrame' | transloco }}
                 </button>
               </div>
             </div>
@@ -763,7 +764,7 @@ import { TsIconComponent } from '@acklet/tool-shell';
                 <!-- Category Tag -->
                 <div class="canvas-header-row">
                   <span class="canvas-badge" [style.border-color]="state.contrastFg()">
-                    WCAG 2.2 Preview
+                    {{ 'color-studio.contrastModule.wcag22Preview' | transloco }}
                   </span>
                   <span class="canvas-ratio-pill" [style.border-color]="state.contrastFg()">
                     {{ result().ratioString }}
@@ -772,12 +773,12 @@ import { TsIconComponent } from '@acklet/tool-shell';
 
                 <!-- Large Text / Heading -->
                 <h2 class="canvas-large-heading" [style.color]="state.contrastFg()">
-                  Clear Information Hierarchy
+                  {{ 'color-studio.contrastModule.clearInformationHierarchy' | transloco }}
                 </h2>
 
                 <!-- Normal Body Text -->
                 <p class="canvas-body-paragraph" [style.color]="state.contrastFg()">
-                  Good contrast ensures text is comfortable to read for all users across different screens and lighting conditions.
+                  {{ 'color-studio.contrastModule.goodContrastEnsuresTextIsComfortable' | transloco }}
                 </p>
 
                 <!-- UI Components: Primary and Secondary Buttons -->
@@ -788,7 +789,7 @@ import { TsIconComponent } from '@acklet/tool-shell';
                     [style.background-color]="state.contrastFg()"
                     [style.color]="state.contrastBg()"
                   >
-                    Primary Action
+                    {{ 'color-studio.contrastModule.primaryAction' | transloco }}
                   </button>
 
                   <button 
@@ -797,15 +798,15 @@ import { TsIconComponent } from '@acklet/tool-shell';
                     [style.border-color]="state.contrastFg()"
                     [style.color]="state.contrastFg()"
                   >
-                    Secondary Outline
+                    {{ 'color-studio.contrastModule.secondaryOutline' | transloco }}
                   </button>
                 </div>
 
                 <!-- Form Control Component -->
                 <div class="canvas-form-group">
-                  <label class="canvas-form-label" [style.color]="state.contrastFg()">Sample Form Input</label>
+                  <label class="canvas-form-label" [style.color]="state.contrastFg()">{{ 'color-studio.contrastModule.sampleFormInput' | transloco }}</label>
                   <div class="canvas-input-mock" [style.border-color]="state.contrastFg()">
-                    <span class="mock-input-text" [style.color]="state.contrastFg()">user&#64;example.com</span>
+                    <span class="mock-input-text" [style.color]="state.contrastFg()">{{ 'color-studio.contrastModule.user64ExampleCom' | transloco }}</span>
                   </div>
                 </div>
 
@@ -813,10 +814,10 @@ import { TsIconComponent } from '@acklet/tool-shell';
                 <div class="canvas-card-component" [style.border-color]="state.contrastFg()">
                   <div class="component-header">
                     <ts-icon name="shield-check" [size]="14" />
-                    <span class="comp-title">Interactive Elements</span>
+                    <span class="comp-title">{{ 'color-studio.contrastModule.interactiveElements' | transloco }}</span>
                   </div>
                   <p class="comp-desc">
-                    Buttons, borders, and input fields need clear contrast against the background so users can easily distinguish active controls.
+                    {{ 'color-studio.contrastModule.buttonsBordersAndInputFieldsNeed' | transloco }}
                   </p>
                 </div>
               </div>
@@ -829,7 +830,7 @@ import { TsIconComponent } from '@acklet/tool-shell';
               <div class="card-header-simple">
                 <div class="grad-title-row">
                   <ts-icon name="sliders-horizontal" [size]="15" />
-                  <h3 class="card-section-title">Gradient Background Contrast</h3>
+                  <h3 class="card-section-title">{{ 'color-studio.contrastModule.gradientBackgroundContrast' | transloco }}</h3>
                 </div>
                 <button 
                   type="button" 
@@ -837,7 +838,7 @@ import { TsIconComponent } from '@acklet/tool-shell';
                   (click)="evaluateActiveGradient()"
                 >
                   <ts-icon name="refresh-cw" [size]="12" />
-                  <span>Re-check</span>
+                  <span>{{ 'color-studio.contrastModule.reCheck' | transloco }}</span>
                 </button>
               </div>
 
@@ -845,16 +846,16 @@ import { TsIconComponent } from '@acklet/tool-shell';
                 <div class="gradient-warning-banner">
                   <ts-icon name="circle-alert" [size]="16" />
                   <div class="warning-content">
-                    <span class="warning-title">Low Contrast on Some Stops</span>
-                    <p class="warning-text">Text contrast drops to {{ grad.minRatio.toFixed(2) }}:1 on parts of this gradient.</p>
+                    <span class="warning-title">{{ 'color-studio.contrastModule.lowContrastOnSomeStops' | transloco }}</span>
+                    <p class="warning-text">{{ 'color-studio.contrastModule.textContrastDropsTo1On' | transloco : { v0: (grad.minRatio.toFixed(2)) } }}</p>
                   </div>
                 </div>
               } @else {
                 <div class="gradient-pass-banner">
                   <ts-icon name="shield-check" [size]="16" />
                   <div class="warning-content">
-                    <span class="pass-title">Gradient Contrast Safe</span>
-                    <p class="pass-text">Text is legible across all {{ grad.stopResults.length }} stops (lowest: {{ grad.minRatio.toFixed(2) }}:1).</p>
+                    <span class="pass-title">{{ 'color-studio.contrastModule.gradientContrastSafe' | transloco }}</span>
+                    <p class="pass-text">{{ 'color-studio.contrastModule.textIsLegibleAcrossAllStops' | transloco : { v0: (grad.stopResults.length), v1: (grad.minRatio.toFixed(2)) } }}</p>
                   </div>
                 </div>
               }
@@ -871,7 +872,7 @@ import { TsIconComponent } from '@acklet/tool-shell';
                     <div class="stop-right-group">
                       <span class="stop-ratio">{{ st.ratio.toFixed(2) }}:1</span>
                       <span class="stop-status" [class.pass]="st.passAA" [class.fail]="!st.passAA">
-                        {{ st.passAA ? 'PASS' : 'FAIL' }}
+                        {{ (st.passAA ? 'color-studio.contrastModule.pass' : 'color-studio.contrastModule.fail') | transloco }}
                       </span>
                     </div>
                   </div>
@@ -2867,6 +2868,9 @@ import { TsIconComponent } from '@acklet/tool-shell';
 })
 export class ContrastModuleComponent {
   public state = inject(ColorStudioStateService);
+  public readonly translateContrastRating = translateContrastRating;
+  public readonly translateGrade = translateGrade;
+  public readonly translateSuggestionLabel = translateSuggestionLabel;
   private engine = inject(ColorEngineService);
   public contrastService = inject(ContrastService);
   public exportService = inject(ExportService);
@@ -3035,7 +3039,7 @@ export class ContrastModuleComponent {
 
   public evaluateActiveGradient(): void {
     // Forces re-evaluation of gradientReport
-    this.state.showToast('Re-evaluated contrast against studio gradient stops');
+    this.state.showToast(tKey('color-studio.contrastModule.reEvaluatedContrastAgainstStudioGradient'));
   }
 
   // ── Export Suite ──────────────────────────────────────────────────────────
@@ -3060,20 +3064,20 @@ export class ContrastModuleComponent {
   public exportJson(): void {
     const json = this.exportService.generateContrastJson(this.result());
     this.exportService.downloadFile(json, 'contrast-report.json', 'application/json');
-    this.state.showToast('Downloaded contrast-report.json');
+    this.state.showToast(tKey('color-studio.contrastModule.downloadedContrastReportJson'));
   }
 
   public exportCss(): void {
     const r = this.result();
     const css = this.exportService.generateContrastCss(r.fgHex, r.bgHex, r.ratio, r.grade);
     this.exportService.downloadFile(css, 'contrast-tokens.css', 'text/css');
-    this.state.showToast('Downloaded contrast-tokens.css');
+    this.state.showToast(tKey('color-studio.contrastModule.downloadedContrastTokensCss'));
   }
 
   public exportMarkdownReport(): void {
     const md = this.exportService.generateContrastReport(this.result());
     this.exportService.downloadFile(md, 'contrast-accessibility-report.md', 'text/markdown');
-    this.state.showToast('Downloaded contrast-accessibility-report.md');
+    this.state.showToast(tKey('color-studio.contrastModule.downloadedContrastAccessibilityReportMd'));
   }
 
   public exportReportPdf(): void {

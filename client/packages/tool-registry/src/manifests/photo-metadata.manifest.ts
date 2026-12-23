@@ -4,15 +4,15 @@ import { BLUE_ACCENT } from '../accent-presets';
 
 export const PHOTO_METADATA_MANIFEST: ToolRegistryItem = {
   id: 'photo-metadata',
-  name: 'Photo Metadata Viewer & Remover',
-  sidebarLabel: 'Photo Metadata',
-  breadcrumbLabel: 'Photo Metadata',
+  name: 'tools.photo-metadata.name',
+  sidebarLabel: 'tools.photo-metadata.sidebarLabel',
+  breadcrumbLabel: 'tools.photo-metadata.breadcrumbLabel',
   slug: 'photo-metadata',
   category: 'Media',
   categorySlug: 'media',
-  shortDescription: 'View hidden camera, date, and GPS location data in photos and remove it losslessly in your browser.',
-  about: 'Photo Metadata Viewer & Remover lets you inspect hidden EXIF, XMP, IPTC, and comment data inside JPEG, PNG, APNG, WebP, GIF, BMP, SVG, TIFF, AVIF, HEIC, JPEG XL, ICO, and Camera RAW files and remove it cleanly without re-encoding your pixels.\n\nEverything runs 100% locally in your browser. Your original files are never uploaded or modified, and cleaned downloads are re-verified automatically to confirm no hidden metadata remains.',
-  description: 'Inspect camera, exposure, date, software, and GPS location metadata across JPEG, PNG, APNG, WebP, GIF, BMP, SVG, TIFF, AVIF, HEIC, JXL, ICO, and Camera RAW photos in your browser and strip metadata losslessly.',
+  shortDescription: 'tools.photo-metadata.shortDescription',
+  about: 'tools.photo-metadata.about',
+  description: 'tools.photo-metadata.description',
   icon: 'shield-check',
   version: '1.0.0',
   status: 'live',
@@ -46,63 +46,63 @@ export const PHOTO_METADATA_MANIFEST: ToolRegistryItem = {
     surfaceStyle: 'solid'
   },
   facts: [
-    { label: 'Formats', value: 'JPEG, PNG, WebP, GIF, SVG, TIFF, AVIF, HEIC, JXL, BMP, ICO, RAW' },
-    { label: 'Max File Size', value: '100 MB / File' },
-    { label: 'Processing', value: 'Lossless · In-Browser' },
-    { label: 'Privacy', value: 'Zero Uploads' }
+    { label: 'tools.photo-metadata.facts.0.label', value: 'tools.photo-metadata.facts.0.value' },
+    { label: 'tools.photo-metadata.facts.1.label', value: 'tools.photo-metadata.facts.1.value' },
+    { label: 'tools.photo-metadata.facts.2.label', value: 'tools.photo-metadata.facts.2.value' },
+    { label: 'tools.photo-metadata.facts.3.label', value: 'tools.photo-metadata.facts.3.value' }
   ],
   highlights: [
-    { label: 'Lossless Cleaning', value: 'Zero Re-encode', tooltip: 'Removes metadata segments directly without altering pixel data' },
-    { label: 'Plain Language', value: '7 Clear Groups', tooltip: 'Camera, Exposure, Date & Time, Image Info, Location, Software, and Other' },
-    { label: 'GPS Detection', value: 'Location Warning', tooltip: 'Highlights embedded coordinates with a direct OpenStreetMap link' },
-    { label: 'Verified Output', value: 'Double-Checked', tooltip: 'Re-reads every cleaned file to confirm EXIF, XMP, and IPTC are gone' }
+    { label: 'tools.photo-metadata.highlights.0.label', value: 'tools.photo-metadata.highlights.0.value', tooltip: 'tools.photo-metadata.highlights.0.tooltip' },
+    { label: 'tools.photo-metadata.highlights.1.label', value: 'tools.photo-metadata.highlights.1.value', tooltip: 'tools.photo-metadata.highlights.1.tooltip' },
+    { label: 'tools.photo-metadata.highlights.2.label', value: 'tools.photo-metadata.highlights.2.value', tooltip: 'tools.photo-metadata.highlights.2.tooltip' },
+    { label: 'tools.photo-metadata.highlights.3.label', value: 'tools.photo-metadata.highlights.3.value', tooltip: 'tools.photo-metadata.highlights.3.tooltip' }
   ],
   tabs: [
-    { id: 'inspector', label: 'Metadata Viewer & Remover', icon: 'shield-check' }
+    { id: 'inspector', label: 'tools.photo-metadata.tabs.inspector.label', icon: 'shield-check' }
   ],
   features: [
-    'Drag-and-drop and multi-file upload for JPEG, PNG, APNG, WebP, GIF, BMP, SVG, TIFF, AVIF, HEIC, JXL, ICO, and Camera RAW (DNG, CR2, CR3, NEF, ARW, RAF, ORF, RW2, PEF, SRW) up to 100 MB each',
-    'Plain-language metadata grouping: Camera & Device, Exposure, Date & Time, Image Info, Location, Software, and Other',
-    'Automatic GPS location detection with latitude, longitude, altitude, warning alert, and OpenStreetMap link',
-    'Searchable full technical tag table for inspecting raw EXIF, XMP, IPTC, and chunk details',
-    'Lossless metadata segment removal without re-encoding image pixels (plus optional clean JPEG preview export for RAW)',
-    'Choose between "Remove all metadata" or "Remove location only"',
-    'Option to keep ICC color profile and orientation',
-    'Automatic post-clean verification before offering single-file or batch ZIP downloads'
+    'tools.photo-metadata.features.0',
+    'tools.photo-metadata.features.1',
+    'tools.photo-metadata.features.2',
+    'tools.photo-metadata.features.3',
+    'tools.photo-metadata.features.4',
+    'tools.photo-metadata.features.5',
+    'tools.photo-metadata.features.6',
+    'tools.photo-metadata.features.7'
   ],
   howTo: [
-    'Drag and drop photos (JPEG, PNG, WebP, GIF, SVG, TIFF, AVIF, HEIC, RAW, and more), or click Select files.',
-    'Review the plain-language summary, location warnings, or searchable All Tags table.',
-    'Choose "Remove all metadata" or "Remove location only", and whether to keep the color profile and orientation.',
-    'Click Remove Metadata to verify and download your clean photo or ZIP archive.'
+    'tools.photo-metadata.howTo.0',
+    'tools.photo-metadata.howTo.1',
+    'tools.photo-metadata.howTo.2',
+    'tools.photo-metadata.howTo.3'
   ],
   faqs: [
     {
       id: 'privacy',
-      question: 'Are my photos uploaded to any server?',
-      answer: 'No. All metadata inspection, segment removal, verification, and ZIP packaging happen 100% locally in your browser. Nothing leaves your device or is stored after your session ends.'
+      question: 'tools.photo-metadata.faqs.0.question',
+      answer: 'tools.photo-metadata.faqs.0.answer'
     },
     {
       id: 'lossless',
-      question: 'Does removing metadata reduce image quality?',
-      answer: 'No. By default, metadata segments, chunks, boxes, and tags are removed directly at the binary level without decoding or re-encoding the image pixels.'
+      question: 'tools.photo-metadata.faqs.1.question',
+      answer: 'tools.photo-metadata.faqs.1.answer'
     },
     {
       id: 'verification',
-      question: 'How do I know the metadata is really gone?',
-      answer: 'After cleaning each file, the tool automatically re-reads the output file from scratch to confirm no EXIF, XMP, IPTC, or GPS tags remain before letting you download it.'
+      question: 'tools.photo-metadata.faqs.2.question',
+      answer: 'tools.photo-metadata.faqs.2.answer'
     },
     {
       id: 'formats',
-      question: 'Which image formats and file sizes are supported?',
-      answer: 'JPEG, PNG, APNG, WebP, GIF, BMP, SVG, TIFF, AVIF, HEIC/HEIF, JPEG XL (JXL), ICO/CUR, and Camera RAW (DNG, CR2, CR3, NEF, ARW, RAF, ORF, RW2, PEF, SRW) up to 100 MB per file are supported.'
+      question: 'tools.photo-metadata.faqs.3.question',
+      answer: 'tools.photo-metadata.faqs.3.answer'
     }
   ],
   related: ['image-compressor', 'image-converter', 'passport-photo', 'file-converter'],
   suggestedTools: ['image-compressor', 'image-converter', 'passport-photo'],
   seo: {
-    title: 'Photo Metadata Viewer & Remover — View & Strip EXIF Privately | Acklet',
-    description: 'Inspect camera, date, and GPS location metadata in JPEG, PNG, and WebP photos and remove it losslessly in your browser with zero server uploads.',
+    title: 'tools.photo-metadata.seo.title',
+    description: 'tools.photo-metadata.seo.description',
     keywords: [
       'photo metadata viewer',
       'exif remover',

@@ -6,9 +6,11 @@ import {
   OnDestroy,
   OnInit,
   computed,
+  effect,
   inject,
   output,
   signal,
+  untracked,
   viewChild
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -24,8 +26,8 @@ import {
   PresetChipItem,
   ToolHeroComponent,
   ToolShellComponent,
+  ToastService,
   TsDropboxButtonComponent,
-  TsErrorBannerComponent,
   TsIconComponent,
   TsNextStepSuggestionsComponent,
   TsProgressBarComponent,
@@ -78,6 +80,7 @@ import {
 } from '../components/pdf-system-preview-overlay.component';
 import { PDF_WORKSPACE_SHARED_STYLES } from './pdf-workspace.styles';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-pdf-split-page',
   standalone: true,
@@ -90,13 +93,12 @@ import { PDF_WORKSPACE_SHARED_STYLES } from './pdf-workspace.styles';
     DropZoneDirective,
     TsIconComponent,
     TsDropboxButtonComponent,
-    TsErrorBannerComponent,
     TsProgressBarComponent,
     TsTooltipDirective,
     PdfSystemPreviewOverlayComponent,
     PdfPageEditorComponent,
     PdfOutputOptionsComponent,
-    TsNextStepSuggestionsComponent
+    TsNextStepSuggestionsComponent, TranslocoPipe
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -126,7 +128,7 @@ import { PDF_WORKSPACE_SHARED_STYLES } from './pdf-workspace.styles';
           [subtext]="landing.subtext"
           [showPrivacyBadge]="false"
           [selectButtonLabel]="'Select files'"
-          [selectButtonAriaLabel]="'Select a PDF file to split'"
+          [selectButtonAriaLabel]="'pdf.pages.selectToSplitAria' | transloco"
           [multiple]="false"
           [acceptedFormats]="limits.acceptedFormatsAttr"
           [acceptedExtensions]="limits.acceptedExtensions"
@@ -135,12 +137,11 @@ import { PDF_WORKSPACE_SHARED_STYLES } from './pdf-workspace.styles';
           [maxFiles]="1"
           [dropOverlayText]="landing.dropOverlayText"
           [popularLabel]="landing.popularLabel"
-          popularAriaLabel="Popular PDF split tasks"
+          [popularAriaLabel]="'pdf.pages.popularSplitAria' | transloco"
           [chipGroups]="landing.chipGroups"
           [chipCycleIntervalMs]="4000"
           [activeChipId]="selectedPresetId()"
           [openPickerOnChipSelect]="true"
-          [externalError]="fileValidationError()"
           (presetSelected)="onPresetSelected($event)"
           (filesSelected)="onFilesSelected($event)"
           (filesRejected)="onDropRejected($event)"
@@ -150,18 +151,17 @@ import { PDF_WORKSPACE_SHARED_STYLES } from './pdf-workspace.styles';
         <section
           class="pdf-result-view-card"
           role="region"
-          aria-label="Split PDF result"
+          [attr.aria-label]="'pdf.pdfSplitPage.splitPdfResultAria' | transloco"
         >
           <div class="result-top-bar">
             <button
               type="button"
-              hlmBtn
-              variant="ghost"
+              hlmBtn variant="ghost"
               size="sm"
               (click)="backToWorkspace()"
             >
               <ts-icon name="arrow-left" [size]="15" />
-              <span>Back</span>
+              <span>{{ 'common.actions.back' | transloco }}</span>
             </button>
           </div>
 
@@ -171,11 +171,11 @@ import { PDF_WORKSPACE_SHARED_STYLES } from './pdf-workspace.styles';
                 type="button"
                 class="result-cover-thumb"
                 (click)="openOutputPreview()"
-                aria-label="Preview split PDF"
-                title="Preview split PDF"
+                [attr.aria-label]="'pdf.pdfSplitPage.previewSplitPdfAria' | transloco"
+                [attr.title]="'pdf.pdfSplitPage.previewSplitPdfAria' | transloco"
               >
                 @if (outputThumbnailUrl(); as thumb) {
-                  <img [src]="thumb" alt="Page 1 of split PDF" class="result-cover-img" />
+                  <img [src]="thumb" [attr.alt]="'pdf.pdfSplitPage.page1OfSplitPdf' | transloco" class="result-cover-img" />
                 } @else {
                   <span class="file-thumb-fallback">PDF</span>
                 }
@@ -185,11 +185,11 @@ import { PDF_WORKSPACE_SHARED_STYLES } from './pdf-workspace.styles';
                 type="button"
                 class="zip-cover-badge"
                 (click)="openOutputPreview()"
-                aria-label="Preview first split PDF part"
-                title="Preview first split PDF part"
+                [attr.aria-label]="'pdf.pdfSplitPage.previewFirstSplitPdfPartAria' | transloco"
+                [attr.title]="'pdf.pdfSplitPage.previewFirstSplitPdfPartAria' | transloco"
               >
                 <ts-icon name="file-archive" [size]="24" />
-                <span>{{ res.partCount }} PDFs</span>
+                <span>{{ 'pdf.pdfSplitPage.pdfs' | transloco : { v0: (res.partCount) } }}</span>
               </button>
             }
 
@@ -207,7 +207,7 @@ import { PDF_WORKSPACE_SHARED_STYLES } from './pdf-workspace.styles';
           </div>
 
           @if (res.outputFormat === 'zip' && res.outputs.length > 0) {
-            <div class="split-parts-list" role="list" aria-label="Extracted PDF parts">
+            <div class="split-parts-list" role="list" [attr.aria-label]="'pdf.pdfSplitPage.extractedPdfPartsAria' | transloco">
               @for (part of res.outputs; track part.filename) {
                 <div class="split-part-row" role="listitem">
                   <div class="split-part-info">
@@ -218,12 +218,11 @@ import { PDF_WORKSPACE_SHARED_STYLES } from './pdf-workspace.styles';
                   </div>
                   <button
                     type="button"
-                    hlmBtn
-                    variant="ghost"
+                    hlmBtn variant="ghost"
                     size="icon-sm"
                     (click)="openPartPreview(part)"
                     [attr.aria-label]="'Preview ' + part.filename"
-                    tsTooltip="Preview PDF"
+                    [tsTooltip]="'pdf.pdfCompressPage.previewPdf' | transloco"
                   >
                     <ts-icon name="eye" [size]="15" />
                   </button>
@@ -233,7 +232,7 @@ import { PDF_WORKSPACE_SHARED_STYLES } from './pdf-workspace.styles';
           }
 
           <div class="control-section">
-            <label class="control-label" for="split-output-filename">Output file name</label>
+            <label class="control-label" for="split-output-filename">{{ 'pdf.pdfCompressPage.outputFileName' | transloco }}</label>
             <div class="output-filename-group" [class.is-invalid]="!!filenameError()">
               <input
                 id="split-output-filename"
@@ -243,7 +242,7 @@ import { PDF_WORKSPACE_SHARED_STYLES } from './pdf-workspace.styles';
                 [value]="outputFilenameBase()"
                 (input)="onOutputFilenameInput($any($event.target).value)"
                 (blur)="normalizeFilenameOnBlur()"
-                placeholder="split"
+                [placeholder]="'pdf.pdfSplitPage.splitPlaceholder' | transloco"
                 aria-describedby="split-output-ext-addon"
               />
               <span id="split-output-ext-addon" class="output-filename-ext-addon">.{{ res.outputFormat }}</span>
@@ -257,8 +256,7 @@ import { PDF_WORKSPACE_SHARED_STYLES } from './pdf-workspace.styles';
             @if (res.primaryBytes) {
               <button
                 type="button"
-                hlmBtn
-                variant="outline"
+                hlmBtn variant="outline"
                 (click)="openOutputPreview()"
               >
                 <ts-icon name="eye" [size]="16" />
@@ -268,8 +266,7 @@ import { PDF_WORKSPACE_SHARED_STYLES } from './pdf-workspace.styles';
 
             <button
               type="button"
-              hlmBtn
-              variant="default"
+              hlmBtn variant="default"
               [disabled]="!!filenameError()"
               (click)="downloadResult()"
             >
@@ -297,23 +294,21 @@ import { PDF_WORKSPACE_SHARED_STYLES } from './pdf-workspace.styles';
 
             <button
               type="button"
-              hlmBtn
-              variant="outline"
+              hlmBtn variant="outline"
               (click)="splitAgain()"
             >
               <ts-icon name="scissors" [size]="16" />
-              <span>Split again</span>
+              <span>{{ 'pdf.pdfSplitPage.splitAgain' | transloco }}</span>
             </button>
 
             <button
               type="button"
-              hlmBtn
-              variant="ghost"
+              hlmBtn variant="ghost"
               class="pdf-danger-outline-btn"
               (click)="startOver()"
             >
               <ts-icon name="rotate-ccw" [size]="16" />
-              <span>Start over</span>
+              <span>{{ 'pdf.pdfCompressPage.startOver' | transloco }}</span>
             </button>
           </div>
 
@@ -321,31 +316,29 @@ import { PDF_WORKSPACE_SHARED_STYLES } from './pdf-workspace.styles';
             <div class="downloaded-confirmation-box" role="status" aria-live="polite">
               <span class="downloaded-status-pill">
                 <ts-icon name="check-circle" [size]="16" />
-                <span>Downloaded</span>
+                <span>{{ 'pdf.pdfCompressPage.downloaded' | transloco }}</span>
               </span>
 
               @if (res.outputFormat === 'pdf' && res.primaryBytes) {
                 <div class="downloaded-handoff-links">
                   <button
                     type="button"
-                    hlmBtn
-                    variant="outline"
+                    hlmBtn variant="outline"
                     size="sm"
                     (click)="handoffToTool('pdf-compress')"
                   >
                     <ts-icon name="minimize-2" [size]="14" />
-                    <span>Compress this PDF</span>
+                    <span>{{ 'pdf.pdfCropPage.compressThisPdf' | transloco }}</span>
                   </button>
 
                   <button
                     type="button"
-                    hlmBtn
-                    variant="outline"
+                    hlmBtn variant="outline"
                     size="sm"
                     (click)="handoffToTool('pdf-merge')"
                   >
                     <ts-icon name="merge" [size]="14" />
-                    <span>Merge with PDFs</span>
+                    <span>{{ 'pdf.pdfCompressPage.mergeWithPdfs' | transloco }}</span>
                   </button>
                 </div>
               }
@@ -384,7 +377,7 @@ import { PDF_WORKSPACE_SHARED_STYLES } from './pdf-workspace.styles';
         <section
           class="pdf-workspace-card"
           role="region"
-          aria-label="PDF Split workspace"
+          [attr.aria-label]="'pdf.pdfSplitPage.pdfSplitWorkspaceAria' | transloco"
           [class.is-drag-over]="isWorkspaceDrag()"
           tsDropZone
           [acceptedExtensions]="limits.acceptedExtensions"
@@ -397,45 +390,36 @@ import { PDF_WORKSPACE_SHARED_STYLES } from './pdf-workspace.styles';
         >
           <header class="workspace-header">
             <div class="workspace-title-group">
-              <h2 class="workspace-title">Split PDF Workspace</h2>
+              <h2 class="workspace-title">{{ 'pdf.pdfSplitPage.splitPdfWorkspace' | transloco }}</h2>
               <span class="workspace-meta-line">
-                {{ doc.name }} &middot; {{ doc.sizeLabel }} &middot; {{ editedPageCount() }} {{ hasPageEdits() ? 'of ' + doc.pageCount + ' ' : '' }}pages@if (hasPageEdits()) { &middot; edited }
+                {{ doc.name }} &middot; {{ doc.sizeLabel }} &middot; {{ editedPageCount() }} {{ hasPageEdits() ? 'of ' + doc.pageCount + ' ' : '' }}pages@if (hasPageEdits()) { {{ 'pdf.pdfSplitPage.middotEdited' | transloco }} }
               </span>
             </div>
 
             <div class="workspace-header-actions">
               <button
                 type="button"
-                hlmBtn
-                variant="outline"
+                hlmBtn variant="outline"
                 size="sm"
                 [disabled]="isProcessing()"
                 (click)="openReplacePicker()"
               >
                 <ts-icon name="file-plus" [size]="14" />
-                <span>Change file</span>
+                <span>{{ 'pdf.pdfCompressPage.changeFile' | transloco }}</span>
               </button>
               <button
                 type="button"
-                hlmBtn
-                variant="ghost"
+                hlmBtn variant="ghost"
                 size="sm"
                 class="pdf-danger-outline-btn"
                 [disabled]="isProcessing()"
                 (click)="clearFile()"
               >
                 <ts-icon name="rotate-ccw" [size]="14" />
-                <span>Start over</span>
+                <span>{{ 'pdf.pdfCompressPage.startOver' | transloco }}</span>
               </button>
             </div>
           </header>
-
-          @if (operationError(); as err) {
-            <ts-error-banner [message]="err" (dismiss)="operationError.set(null)" />
-          }
-          @if (fileValidationError(); as fErr) {
-            <ts-error-banner [message]="fErr" (dismiss)="fileValidationError.set(null)" />
-          }
 
           <!-- Visible Input PDF Card with Thumbnail, Filename & Preview -->
           <div class="file-queue-row">
@@ -445,7 +429,7 @@ import { PDF_WORKSPACE_SHARED_STYLES } from './pdf-workspace.styles';
                 class="file-thumb-btn"
                 (click)="openInputPreview()"
                 [attr.aria-label]="'Preview ' + doc.name"
-                title="Click to preview PDF"
+                [attr.title]="'pdf.pdfCompressPage.clickToPreviewPdfTitle' | transloco"
               >
                 @if (inputThumbnailUrl(); as thumb) {
                   <img [src]="thumb" [alt]="'Page 1 of ' + doc.name" class="file-thumb-img" />
@@ -459,7 +443,7 @@ import { PDF_WORKSPACE_SHARED_STYLES } from './pdf-workspace.styles';
                 <div class="file-row-title-row">
                   <span class="file-row-name" [title]="doc.name">{{ doc.name }}</span>
                   @if (editInfo.edited) {
-                    <span class="seq-syntax-tag">Edited</span>
+                    <span class="seq-syntax-tag">{{ 'pdf.pdfPageEditor.edited' | transloco }}</span>
                   }
                 </div>
                 <span class="file-row-meta">
@@ -471,8 +455,7 @@ import { PDF_WORKSPACE_SHARED_STYLES } from './pdf-workspace.styles';
             <div class="file-row-actions">
               <button
                 type="button"
-                hlmBtn
-                variant="ghost"
+                hlmBtn variant="ghost"
                 size="icon-sm"
                 [class.is-edited-btn]="editInfo.edited"
                 [disabled]="isProcessing()"
@@ -484,26 +467,24 @@ import { PDF_WORKSPACE_SHARED_STYLES } from './pdf-workspace.styles';
               </button>
               <button
                 type="button"
-                hlmBtn
-                variant="ghost"
+                hlmBtn variant="ghost"
                 size="icon-sm"
                 [disabled]="isProcessing()"
                 (click)="openInputPreview()"
                 [attr.aria-label]="'Preview ' + doc.name"
-                tsTooltip="Preview PDF"
+                [tsTooltip]="'pdf.pdfCompressPage.previewPdf' | transloco"
               >
                 <ts-icon name="eye" [size]="15" />
               </button>
               <button
                 type="button"
-                hlmBtn
-                variant="ghost"
+                hlmBtn variant="ghost"
                 size="icon-sm"
                 class="pdf-danger-outline-btn is-icon-only"
                 [disabled]="isProcessing()"
                 (click)="clearFile()"
-                aria-label="Remove file"
-                tsTooltip="Remove file"
+                [attr.aria-label]="'pdf.pdfCompressPage.removeFileAria' | transloco"
+                [tsTooltip]="'pdf.pdfCompressPage.removeFileAria' | transloco"
               >
                 <ts-icon name="x" [size]="15" />
               </button>
@@ -511,16 +492,16 @@ import { PDF_WORKSPACE_SHARED_STYLES } from './pdf-workspace.styles';
           </div>
 
           <div class="control-section">
-            <span class="control-label">Split Mode</span>
-            <div class="segmented-options-grid" role="radiogroup" aria-label="Split mode">
+            <span class="control-label">{{ 'pdf.pdfSplitPage.splitMode' | transloco }}</span>
+            <div class="segmented-options-grid" role="radiogroup" [attr.aria-label]="'pdf.splitPanel.splitModeAria' | transloco">
               <button
                 type="button"
                 class="option-card-btn"
                 [class.is-selected]="mode() === 'range'"
                 (click)="setMode('range')"
               >
-                <span class="option-title">Range</span>
-                <span class="option-subtitle">Single extracted PDF</span>
+                <span class="option-title">{{ 'pdf.pdfSplitPage.range' | transloco }}</span>
+                <span class="option-subtitle">{{ 'pdf.pdfSplitPage.singleExtractedPdf' | transloco }}</span>
               </button>
               <button
                 type="button"
@@ -528,8 +509,8 @@ import { PDF_WORKSPACE_SHARED_STYLES } from './pdf-workspace.styles';
                 [class.is-selected]="mode() === 'every-n'"
                 (click)="setMode('every-n')"
               >
-                <span class="option-title">Every N pages</span>
-                <span class="option-subtitle">Multiple PDFs (ZIP)</span>
+                <span class="option-title">{{ 'pdf.pdfSplitPage.everyNPages' | transloco }}</span>
+                <span class="option-subtitle">{{ 'pdf.pdfSplitPage.multiplePdfsZip' | transloco }}</span>
               </button>
               <button
                 type="button"
@@ -537,8 +518,8 @@ import { PDF_WORKSPACE_SHARED_STYLES } from './pdf-workspace.styles';
                 [class.is-selected]="mode() === 'each-page'"
                 (click)="setMode('each-page')"
               >
-                <span class="option-title">Each page</span>
-                <span class="option-subtitle">1 PDF per page (ZIP)</span>
+                <span class="option-title">{{ 'pdf.pdfSplitPage.eachPage' | transloco }}</span>
+                <span class="option-subtitle">{{ 'pdf.pdfSplitPage.k1PdfPerPageZip' | transloco }}</span>
               </button>
             </div>
           </div>
@@ -546,15 +527,14 @@ import { PDF_WORKSPACE_SHARED_STYLES } from './pdf-workspace.styles';
           @if (mode() === 'range') {
             <div class="control-section">
               <label class="control-label" for="split-range-input">
-                Page range (e.g. 1-3, 5, 8-10 &middot; max {{ editedPageCount() }})
+                {{ 'pdf.pdfSplitPage.pageRangeEG13' | transloco : { v0: (editedPageCount()) } }}
               </label>
               @if (hasPageEdits()) {
-                <span class="workspace-meta-line">Pages refer to the edited order.</span>
+                <span class="workspace-meta-line">{{ 'pdf.pdfMergePage.pagesReferToTheEditedOrder' | transloco }}</span>
               }
               <input
                 id="split-range-input"
-                hlmInput
-                type="text"
+                hlmInput type="text"
                 [class.is-invalid]="!!rangeError()"
                 [value]="rangeExpression()"
                 (input)="onRangeInput($any($event.target).value)"
@@ -582,12 +562,11 @@ import { PDF_WORKSPACE_SHARED_STYLES } from './pdf-workspace.styles';
           @if (mode() === 'every-n') {
             <div class="control-section">
               <label class="control-label" for="split-interval-input">
-                Pages per part (1 to {{ editedPageCount() }})
+                {{ 'pdf.pdfSplitPage.pagesPerPart1To' | transloco : { v0: (editedPageCount()) } }}
               </label>
               <input
                 id="split-interval-input"
-                hlmInput
-                type="number"
+                hlmInput type="number"
                 min="1"
                 [max]="editedPageCount()"
                 [class.is-invalid]="!!intervalError()"
@@ -623,8 +602,7 @@ import { PDF_WORKSPACE_SHARED_STYLES } from './pdf-workspace.styles';
 
             <button
               type="button"
-              hlmBtn
-              variant="default"
+              hlmBtn variant="default"
               [disabled]="!canSplit()"
               (click)="runSplit()"
             >
@@ -659,6 +637,7 @@ export class PdfSplitPageComponent implements OnInit, OnDestroy {
   readonly cloudDropbox = inject(CloudDropboxService, { optional: true });
   readonly cloudGoogleDrive = inject(CloudGoogleDriveService, { optional: true });
   private readonly sanitizer = inject(DomSanitizer, { optional: true });
+  private readonly toast = inject(ToastService, { optional: true });
   readonly previewController = new PdfSystemPreviewController(this.sanitizer);
 
   readonly openToolWithFile = output<{ toolId: PdfToolId; file: File }>();
@@ -694,6 +673,26 @@ export class PdfSplitPageComponent implements OnInit, OnDestroy {
   readonly pageThumbCache = new Map<number, string>();
   private thumbAbortController: AbortController | null = null;
   private blankScanAbortController: AbortController | null = null;
+
+  constructor() {
+    let prevVal: string | null = null;
+    effect(() => {
+      const msg = this.fileValidationError();
+      if (msg && msg !== prevVal) {
+        untracked(() => this.toast?.error(msg));
+      }
+      prevVal = msg;
+    });
+
+    let prevOp: string | null = null;
+    effect(() => {
+      const msg = this.operationError();
+      if (msg && msg !== prevOp) {
+        untracked(() => this.toast?.error(msg));
+      }
+      prevOp = msg;
+    });
+  }
 
   ngOnInit(): void {
     if (this.activeOperation?.toolSlug === 'pdf-split') {

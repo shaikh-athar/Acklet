@@ -1,19 +1,20 @@
-import { Component, ChangeDetectionStrategy, input, output, signal, computed } from '@angular/core';
+import { Component, ChangeDetectionStrategy, input, output, signal, computed, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { ToolI18nService } from '@acklet/tool-shell';
 import { IconComponent } from './icon.component';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 export interface TabEmptyConfig {
   icon: string;
-  title: string;
-  subtitle: string;
-  quote: string;
+  titleKey: string;
+  subtitleKey: string;
   accentColor: string;
 }
 
 @Component({
   selector: 'app-inspector-empty-state',
   standalone: true,
-  imports: [CommonModule, IconComponent],
+  imports: [CommonModule, IconComponent, TranslocoPipe],
   template: `
     <div
       class="inspector-empty-dropzone"
@@ -35,6 +36,8 @@ export interface TabEmptyConfig {
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class InspectorEmptyStateComponent {
+  private readonly i18n = inject(ToolI18nService, { optional: true });
+
   tab = input<string>('tree');
   activeFormat = input<string>('json');
   customTitle = input<string>('');
@@ -45,68 +48,66 @@ export class InspectorEmptyStateComponent {
   isDraggingOver = signal<boolean>(false);
 
   readonly formatLabel = computed(() => {
+    this.i18n?.locale();
     const fmt = this.activeFormat();
     if (fmt === 'yaml') return 'YAML';
     if (fmt === 'xml') return 'XML';
     if (fmt === 'csv') return 'CSV';
     if (fmt === 'toml') return 'TOML';
-    if (fmt === 'curl') return 'cURL command';
+    if (fmt === 'curl') return this.i18n ? this.i18n.t('datalens.dataLensEditor.formatCurl') : 'cURL command';
     return 'JSON';
   });
 
   readonly tabConfigs: Record<string, TabEmptyConfig> = {
     tree: {
       icon: 'folder-tree',
-      title: 'Add data on the left to start inspecting',
-      subtitle: 'Paste or import data in the editor to explore structure',
-      quote: '',
+      titleKey: 'datalens.inspectorEmpty.treeTitle',
+      subtitleKey: 'datalens.inspectorEmpty.treeSubtitle',
       accentColor: 'var(--tool-accent, rgba(37, 99, 235, 0.4))'
     },
     table: {
       icon: 'table-2',
-      title: 'Add table array on the left',
-      subtitle: 'Paste or import an array of records to view rows',
-      quote: '',
+      titleKey: 'datalens.inspectorEmpty.tableTitle',
+      subtitleKey: 'datalens.inspectorEmpty.tableSubtitle',
       accentColor: 'rgba(59, 130, 246, 0.4)'
     },
     stats: {
       icon: 'bar-chart-2',
-      title: 'Add data on the left to view metrics',
-      subtitle: 'Paste or import data to calculate schema statistics',
-      quote: '',
+      titleKey: 'datalens.inspectorEmpty.statsTitle',
+      subtitleKey: 'datalens.inspectorEmpty.statsSubtitle',
       accentColor: 'rgba(139, 92, 246, 0.4)'
     },
     graph: {
       icon: 'network',
-      title: 'Add data on the left to render graph',
-      subtitle: 'Paste or import data to explore node relations',
-      quote: '',
+      titleKey: 'datalens.inspectorEmpty.graphTitle',
+      subtitleKey: 'datalens.inspectorEmpty.graphSubtitle',
       accentColor: 'rgba(16, 185, 129, 0.4)'
     },
     jsonpath: {
       icon: 'search-code',
-      title: 'Add data on the left to query paths',
-      subtitle: 'Paste or import data to query JSONPath expressions',
-      quote: '',
+      titleKey: 'datalens.inspectorEmpty.jsonpathTitle',
+      subtitleKey: 'datalens.inspectorEmpty.jsonpathSubtitle',
       accentColor: 'rgba(245, 158, 11, 0.4)'
     },
     codegen: {
       icon: 'code-2',
-      title: 'Add JSON on the left to generate code',
-      subtitle: 'Paste or import a JSON payload in the Input editor to generate TypeScript, Python & Go types',
-      quote: '',
+      titleKey: 'datalens.inspectorEmpty.codegenTitle',
+      subtitleKey: 'datalens.inspectorEmpty.codegenSubtitle',
       accentColor: 'rgba(236, 72, 153, 0.4)'
     }
   };
 
   readonly activeConfig = computed(() => {
+    this.i18n?.locale();
     const key = this.tab().toLowerCase();
     const base = this.tabConfigs[key] || this.tabConfigs['tree'];
     const fmt = this.formatLabel();
+    const rawTitle = this.i18n ? this.i18n.t(base.titleKey) : '';
+    const rawSubtitle = this.i18n ? this.i18n.t(base.subtitleKey) : '';
     return {
       ...base,
-      title: base.title.replace('JSON', fmt),
-      subtitle: base.subtitle.replace('a JSON payload', `${fmt} content`).replace('JSON payload', `${fmt} content`)
+      title: rawTitle.replace('JSON', fmt),
+      subtitle: rawSubtitle.replace('JSON', fmt)
     };
   });
 

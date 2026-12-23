@@ -11,6 +11,7 @@ import { ToolMappedIconComponent } from '@acklet/icons';
 import { HealthScoreBadgeComponent } from '../shared/health-score-badge.component';
 import { MeetingReadinessComponent } from '../readiness/meeting-readiness.component';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 interface DiagnosticModuleCard {
   id: DeviceStudioTab;
   route: string;
@@ -27,7 +28,7 @@ interface DiagnosticModuleCard {
     TsIconComponent,
     ToolMappedIconComponent,
     HealthScoreBadgeComponent, 
-    MeetingReadinessComponent
+    MeetingReadinessComponent, TranslocoPipe
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -36,9 +37,9 @@ interface DiagnosticModuleCard {
       <!-- Studio Header with Telemetry & Health Score -->
       <header class="landing-header">
         <div class="header-content">
-          <h1 class="landing-title">Device Studio</h1>
+          <h1 class="landing-title">{{ 'device-studio.deviceStudioLanding.deviceStudio' | transloco }}</h1>
           <p class="landing-description">
-            Test and calibrate your camera, microphone, speakers, internet speed, IP address, and screen sharing.
+            {{ 'device-studio.deviceStudioLanding.testAndCalibrateYourCameraMicrophone' | transloco }}
           </p>
         </div>
 
@@ -50,19 +51,19 @@ interface DiagnosticModuleCard {
               type="button" 
               class="report-btn history-accent" 
               (click)="navigateToHistory()"
-              title="View diagnostic history and reports"
+              [attr.title]="'device-studio.deviceStudioLanding.viewDiagnosticHistoryAndReportsTitle' | transloco"
             >
               <ts-icon name="history" [size]="14" />
-              <span>History</span>
+              <span>{{ 'device-studio.deviceStudioLanding.history' | transloco }}</span>
             </button>
             <button 
               type="button" 
               class="report-btn" 
               (click)="reportService.printReport()"
-              title="Print or save PDF diagnostic report"
+              [attr.title]="'device-studio.deviceStudioLanding.printOrSavePdfDiagnosticReport' | transloco"
             >
               <ts-icon name="printer" [size]="14" />
-              <span>Print / PDF</span>
+              <span>{{ 'device-studio.deviceStudioLanding.printPdf' | transloco }}</span>
             </button>
           </div>
         </div>
@@ -74,10 +75,10 @@ interface DiagnosticModuleCard {
       <!-- Six Core Diagnostic Module Cards -->
       <section class="modules-section" aria-labelledby="tools-heading">
         <div class="section-header">
-          <h2 id="tools-heading" class="section-title">Diagnostic Tools</h2>
+          <h2 id="tools-heading" class="section-title">{{ 'device-studio.deviceStudioLanding.diagnosticTools' | transloco }}</h2>
         </div>
 
-        <div class="modules-grid" role="list" aria-label="Device Studio Diagnostic Tools">
+        <div class="modules-grid" role="list" [attr.aria-label]="'device-studio.deviceStudioLanding.deviceStudioDiagnosticToolsAria' | transloco">
           @for (card of modules; track card.id) {
             <article 
               class="module-card"
@@ -100,17 +101,17 @@ interface DiagnosticModuleCard {
                   />
                 </div>
                 @if (isCardTested(card.id)) {
-                  <span class="card-status-indicator tested">Tested</span>
+                  <span class="card-status-indicator tested">{{ 'device-studio.deviceStudioLanding.tested' | transloco }}</span>
                 }
               </div>
 
               <div class="card-content">
-                <h3 class="card-title">{{ card.title }}</h3>
-                <p class="card-desc">{{ card.description }}</p>
+                <h3 class="card-title">{{ card.title | transloco }}</h3>
+                <p class="card-desc">{{ card.description | transloco }}</p>
               </div>
 
               <div class="card-action">
-                <span class="action-text">Open {{ card.title }}</span>
+                <span class="action-text">{{ 'device-studio.deviceStudioLanding.open' | transloco : { v0: (card.title | transloco) } }}</span>
                 <ts-icon name="arrow-right" [size]="14" class="action-icon" />
               </div>
             </article>
@@ -119,19 +120,19 @@ interface DiagnosticModuleCard {
       </section>
 
       <!-- System Telemetry & Capabilities Footer Bar (Clean Single-Line Info) -->
-      <footer class="system-info-bar" aria-label="System Capabilities">
+      <footer class="system-info-bar" [attr.aria-label]="'device-studio.deviceStudioLanding.systemCapabilitiesAria' | transloco">
         <span class="info-group">
-          <span class="info-label">Browser:</span>
+          <span class="info-label">{{ 'device-studio.deviceStudioLanding.browser' | transloco }}</span>
           <span class="info-val">{{ sysInfo.browserName }}</span>
         </span>
         <span class="info-divider" aria-hidden="true">•</span>
         <span class="info-group">
-          <span class="info-label">Operating System:</span>
+          <span class="info-label">{{ 'device-studio.deviceStudioLanding.operatingSystem' | transloco }}</span>
           <span class="info-val">{{ sysInfo.osName }}</span>
         </span>
         <span class="info-divider" aria-hidden="true">•</span>
         <span class="info-group">
-          <span class="info-label">Display Screen:</span>
+          <span class="info-label">{{ 'device-studio.deviceStudioLanding.displayScreen' | transloco }}</span>
           <span class="info-val">{{ sysInfo.screenResolution }}</span>
         </span>
       </footer>
@@ -630,44 +631,44 @@ export class DeviceStudioLandingComponent implements OnInit {
     {
       id: 'webcam',
       route: 'webcam',
-      title: 'Webcam Test',
+      title: 'tools.device-studio/webcam.name',
       icon: 'camera',
-      description: 'Check your camera video, resolution, and lighting.'
+      description: 'tools.device-studio/webcam.shortDescription'
     },
     {
       id: 'microphone',
       route: 'microphone',
-      title: 'Microphone Test',
+      title: 'tools.device-studio/microphone.name',
       icon: 'mic',
-      description: 'Test your microphone input level and sound clarity.'
+      description: 'tools.device-studio/microphone.shortDescription'
     },
     {
       id: 'speaker',
       route: 'speaker',
-      title: 'Speaker & Headphone Test',
+      title: 'tools.device-studio/speaker.name',
       icon: 'headphones',
-      description: 'Test left and right stereo sound and volume.'
+      description: 'tools.device-studio/speaker.shortDescription'
     },
     {
       id: 'speed',
       route: 'speed',
-      title: 'Internet Speed Test',
+      title: 'tools.device-studio/speed.name',
       icon: 'speed',
-      description: 'Measure your download speed, upload speed, and ping.'
+      description: 'tools.device-studio/speed.shortDescription'
     },
     {
       id: 'ip',
       route: 'ip',
-      title: 'Public IP Checker',
+      title: 'tools.device-studio/ip.name',
       icon: 'globe',
-      description: 'Find your public IP address, provider, and location.'
+      description: 'tools.device-studio/ip.shortDescription'
     },
     {
       id: 'screen',
       route: 'screen',
-      title: 'Screen Sharing Test',
+      title: 'tools.device-studio/screen.name',
       icon: 'screen',
-      description: 'Test sharing your screen, window, or browser tab.'
+      description: 'tools.device-studio/screen.shortDescription'
     }
   ];
 

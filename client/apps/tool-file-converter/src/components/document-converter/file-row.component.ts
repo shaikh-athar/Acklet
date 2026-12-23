@@ -6,10 +6,11 @@ import { FileJobItem } from '../../converter.models';
 import { ConverterApiService } from '../../converter.service';
 import { StructureCheckComponent } from './structure-check.component';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-file-row',
   standalone: true,
-  imports: [CommonModule, TsIconComponent, TsProgressBarComponent, StructureCheckComponent],
+  imports: [CommonModule, TsIconComponent, TsProgressBarComponent, StructureCheckComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div
@@ -40,7 +41,7 @@ import { StructureCheckComponent } from './structure-check.component';
               <span class="meta-dot" aria-hidden="true">•</span>
             </span>
             @if (file().status === 'queued') {
-              <span class="badge-queued">Queued</span>
+              <span class="badge-queued">{{ 'file-converter.fileRow.queued' | transloco }}</span>
               @if (file().queueMessage) {
                 <span class="queue-msg">{{ file().queueMessage }}</span>
               }
@@ -55,18 +56,18 @@ import { StructureCheckComponent } from './structure-check.component';
                   type="button"
                   class="change-format-btn"
                   (click)="changeFormat.emit(file().fileId)"
-                  aria-label="Change target format"
+                  [attr.aria-label]="'file-converter.fileRow.changeTargetFormatAria' | transloco"
                 >
-                  Change format
+                  {{ 'file-converter.fileRow.changeFormat' | transloco }}
                 </button>
               } @else if (isRetryable(file().errorCode)) {
                 <button
                   type="button"
                   class="retry-btn"
                   (click)="retry.emit(file().fileId)"
-                  aria-label="Retry converting this file"
+                  [attr.aria-label]="'file-converter.fileRow.retryConvertingThisFileAria' | transloco"
                 >
-                  Retry
+                  {{ 'common.actions.retry' | transloco }}
                 </button>
               }
             }
@@ -76,9 +77,9 @@ import { StructureCheckComponent } from './structure-check.component';
         <!-- Action / Remove Button -->
         <div class="row-actions">
           @if (file().status === 'ready' && file().runtime === 'browser') {
-            <span class="privacy-note" title="Processed entirely in your browser without leaving your device">
+            <span class="privacy-note" [attr.title]="'file-converter.fileRow.processedEntirelyInYourBrowserWithout' | transloco">
               <ts-icon name="shield-check" [size]="14" />
-              <span>Processed on your device</span>
+              <span>{{ 'file-converter.fileRow.processedOnYourDevice' | transloco }}</span>
             </span>
           }
 
@@ -87,8 +88,8 @@ import { StructureCheckComponent } from './structure-check.component';
               [href]="file().downloadUrl"
               [download]="file().sanitizedFileName + '.' + file().targetFormat"
               class="download-icon-btn"
-              title="Download file"
-              aria-label="Download converted file"
+              [attr.title]="'file-converter.fileRow.downloadFileTitle' | transloco"
+              [attr.aria-label]="'file-converter.fileRow.downloadConvertedFileAria' | transloco"
             >
               <ts-icon name="download" [size]="16" />
             </a>
@@ -98,8 +99,8 @@ import { StructureCheckComponent } from './structure-check.component';
             type="button"
             class="remove-btn"
             (click)="remove.emit(file().fileId)"
-            title="Remove file"
-            aria-label="Remove file"
+            [attr.title]="'file-converter.fileRow.removeFileTitle' | transloco"
+            [attr.aria-label]="'file-converter.fileRow.removeFileTitle' | transloco"
           >
             <ts-icon name="x" [size]="16" />
           </button>

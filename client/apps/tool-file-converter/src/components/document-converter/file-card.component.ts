@@ -11,6 +11,7 @@ import {
   isPostConversionActionFormat
 } from '../../services/post-conversion-actions.service';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 const PERMANENT_ERROR_CODES = new Set([
   'CORRUPT_FILE',
   'CORRUPTED_FILE',
@@ -31,7 +32,7 @@ const PERMANENT_ERROR_CODES = new Set([
 @Component({
   selector: 'app-file-card',
   standalone: true,
-  imports: [CommonModule, TsIconComponent],
+  imports: [CommonModule, TsIconComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <article
@@ -73,13 +74,13 @@ const PERMANENT_ERROR_CODES = new Set([
                 (keydown.space)="$event.stopPropagation()"
                 (keydown.escape)="cancelFileNameEdit()"
                 maxlength="100"
-                aria-label="Edit file name"
+                [attr.aria-label]="'file-converter.fileCard.editFileNameAria' | transloco"
               />
               <span class="header-name-ext font-mono">.{{ fileExtension() }}</span>
-              <button type="button" class="header-edit-btn check" (click)="$event.stopPropagation(); saveFileName()" title="Save name">
+              <button type="button" class="header-edit-btn check" (click)="$event.stopPropagation(); saveFileName()" [attr.title]="'file-converter.fileCard.saveNameTitle' | transloco">
                 <ts-icon name="check" [size]="13" />
               </button>
-              <button type="button" class="header-edit-btn cancel" (click)="$event.stopPropagation(); cancelFileNameEdit()" title="Cancel">
+              <button type="button" class="header-edit-btn cancel" (click)="$event.stopPropagation(); cancelFileNameEdit()" [attr.title]="'common.actions.cancel' | transloco">
                 <ts-icon name="x" [size]="13" />
               </button>
             </div>
@@ -104,8 +105,8 @@ const PERMANENT_ERROR_CODES = new Set([
                 (click)="$event.stopPropagation(); startNameEdit()"
                 (keydown.enter)="$event.stopPropagation()"
                 (keydown.space)="$event.stopPropagation()"
-                title="Edit file name"
-                aria-label="Edit file name"
+                [attr.title]="'file-converter.fileCard.editFileNameAria' | transloco"
+                [attr.aria-label]="'file-converter.fileCard.editFileNameAria' | transloco"
               >
                 <ts-icon name="pencil" [size]="13" />
               </button>
@@ -177,11 +178,11 @@ const PERMANENT_ERROR_CODES = new Set([
               type="button"
               class="card-btn-action btn-change-format"
               (click)="$event.stopPropagation(); changeFormat.emit(file().fileId)"
-              title="Choose another format"
-              aria-label="Choose another format"
+              [attr.title]="'file-converter.converter.chooseAnotherFormat' | transloco"
+              [attr.aria-label]="'file-converter.converter.chooseAnotherFormat' | transloco"
             >
               <ts-icon name="refresh-cw" [size]="15" />
-              <span>Choose another format</span>
+              <span>{{ 'file-converter.converter.chooseAnotherFormat' | transloco }}</span>
             </button>
           </div>
         } @else if (!isOutputScreen()) {
@@ -212,7 +213,7 @@ const PERMANENT_ERROR_CODES = new Set([
                   [disabled]="positionIndex() <= 0"
                   (click)="$event.stopPropagation(); move.emit({ fileId: file().fileId, direction: 'up' })"
                   [attr.aria-label]="'Move ' + file().originalFileName + ' earlier'"
-                  title="Move earlier"
+                  [attr.title]="'file-converter.fileCard.moveEarlierTitle' | transloco"
                 >
                   <ts-icon name="chevron-left" [size]="14" />
                 </button>
@@ -222,7 +223,7 @@ const PERMANENT_ERROR_CODES = new Set([
                   [disabled]="positionIndex() >= totalCount() - 1"
                   (click)="$event.stopPropagation(); move.emit({ fileId: file().fileId, direction: 'down' })"
                   [attr.aria-label]="'Move ' + file().originalFileName + ' later'"
-                  title="Move later"
+                  [attr.title]="'file-converter.fileCard.moveLaterTitle' | transloco"
                 >
                   <ts-icon name="chevron-right" [size]="14" />
                 </button>
@@ -237,9 +238,8 @@ const PERMANENT_ERROR_CODES = new Set([
                 type="button"
                 class="card-btn-customize"
                 [class.has-custom]="hasCustomOptions()"
-                disabled
-                title="Wait for this file to finish."
-                aria-label="Customize this file"
+                disabled [attr.title]="'file-converter.fileCard.waitForThisFileToFinish' | transloco"
+                [attr.aria-label]="'file-converter.fileCard.customizeThisFileAria' | transloco"
               >
                 <ts-icon name="sliders-horizontal" [size]="15" />
                 @if (hasCustomOptions()) {
@@ -256,8 +256,8 @@ const PERMANENT_ERROR_CODES = new Set([
                 class="card-btn-customize"
                 [class.has-custom]="hasCustomOptions()"
                 (click)="$event.stopPropagation(); customize.emit(file().fileId)"
-                title="Customize this file"
-                aria-label="Customize this file"
+                [attr.title]="'file-converter.fileCard.customizeThisFileAria' | transloco"
+                [attr.aria-label]="'file-converter.fileCard.customizeThisFileAria' | transloco"
               >
                 <ts-icon name="sliders-horizontal" [size]="15" />
                 @if (hasCustomOptions()) {
@@ -268,9 +268,9 @@ const PERMANENT_ERROR_CODES = new Set([
                 type="button"
                 class="card-btn-action btn-primary"
                 (click)="$event.stopPropagation(); convert.emit(file().fileId)"
-                title="Convert this file"
+                [attr.title]="'file-converter.fileCard.convertThisFileTitle' | transloco"
               >
-                <span>Convert</span>
+                <span>{{ 'file-converter.fileCard.convert' | transloco }}</span>
               </button>
             }
           </div>
@@ -288,7 +288,7 @@ const PERMANENT_ERROR_CODES = new Set([
               >
                 @if (!insp || insp.status === 'validating') {
                   <span class="spinner-circle-xs"></span>
-                  <span>Validating…</span>
+                  <span>{{ 'file-converter.converter.validating' | transloco }}</span>
                 } @else if (insp.valid) {
                   <ts-icon [name]="insp.status === 'warning' ? 'alert-triangle' : 'check-circle'" [size]="12" />
                   <span>{{ postValidationBadge() }}</span>
@@ -321,11 +321,11 @@ const PERMANENT_ERROR_CODES = new Set([
               (click)="$event.stopPropagation(); convertAgain.emit(file().fileId)"
               (keydown.enter)="$event.stopPropagation()"
               (keydown.space)="$event.stopPropagation()"
-              title="Convert this file again"
-              aria-label="Convert again"
+              [attr.title]="'file-converter.fileCard.convertThisFileAgainTitle' | transloco"
+              [attr.aria-label]="'file-converter.fileCard.convertAgainAria' | transloco"
             >
               <ts-icon name="rotate-ccw" [size]="14" />
-              <span>Convert again</span>
+              <span>{{ 'file-converter.fileCard.convertAgainAria' | transloco }}</span>
             </button>
 
             <!-- 2. Save (primary blue icon button, icon only) -->
@@ -335,8 +335,8 @@ const PERMANENT_ERROR_CODES = new Set([
               (click)="$event.stopPropagation(); onSaveClick()"
               (keydown.enter)="$event.stopPropagation()"
               (keydown.space)="$event.stopPropagation()"
-              title="Save converted file"
-              aria-label="Save file"
+              [attr.title]="'file-converter.fileCard.saveConvertedFileTitle' | transloco"
+              [attr.aria-label]="'file-converter.fileCard.saveFileAria' | transloco"
             >
               <ts-icon name="download" [size]="16" />
             </button>
@@ -348,8 +348,8 @@ const PERMANENT_ERROR_CODES = new Set([
               (click)="$event.stopPropagation(); shareCardItem($event)"
               (keydown.enter)="$event.stopPropagation()"
               (keydown.space)="$event.stopPropagation()"
-              title="Share file"
-              aria-label="Share file"
+              [attr.title]="'file-converter.fileCard.shareFileTitle' | transloco"
+              [attr.aria-label]="'file-converter.fileCard.shareFileTitle' | transloco"
             >
               <ts-icon [name]="isShareSuccess() ? 'check' : 'share-2'" [size]="15" />
             </button>

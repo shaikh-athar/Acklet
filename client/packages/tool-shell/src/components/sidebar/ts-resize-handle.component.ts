@@ -6,10 +6,11 @@ import {
   SIDEBAR_MAX_WIDTH 
 } from '../../services/tool-sidebar.service';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'ts-resize-handle',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div
@@ -20,7 +21,7 @@ import {
       [attr.aria-valuemin]="minWidth"
       [attr.aria-valuemax]="maxWidth"
       [attr.aria-valuenow]="sidebarService.width()"
-      aria-label="Sidebar resize handle"
+      [attr.aria-label]="'shell.tsResizeHandle.sidebarResizeHandleAria' | transloco"
       (pointerdown)="onPointerDown($event)"
       (dblclick)="onDoubleClick()"
       (keydown)="onKeyDown($event)"

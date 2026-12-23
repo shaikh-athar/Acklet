@@ -5,10 +5,11 @@ import { ToolLayoutComponent, ToolShellConfig } from '@acklet/tool-shell';
 import { TOOL_REGISTRY, ToolRegistryItem } from '@acklet/tool-registry';
 import { QRGeneratorComponent } from '../qr-generator.component';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [CommonModule, ToolLayoutComponent, QRGeneratorComponent],
+  imports: [CommonModule, ToolLayoutComponent, QRGeneratorComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <ts-shell [tool]="manifest" [config]="shellConfig">

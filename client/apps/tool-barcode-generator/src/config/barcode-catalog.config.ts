@@ -39,10 +39,10 @@ export const BARCODE_SYSTEM_LIMITS = {
 };
 
 export const RETAIL_NOTICE =
-  'Numbers used on products sold in stores must be issued by GS1. Codes made here are suitable for testing and internal use.';
+  'barcode-generator.notices.retailNotice';
 
 export const ENCRYPTION_NOTICE =
-  'Barcodes are not encrypted. Anyone who scans one can read its value.';
+  'barcode-generator.notices.encryptionNotice';
 
 export const SEQUENCE_PROFILES: Record<string, SequenceProfile> = {
   code128: {
@@ -53,7 +53,7 @@ export const SEQUENCE_PROFILES: Record<string, SequenceProfile> = {
     defaultStart: 1001,
     counterLengthRule: 'variable',
     defaultPadding: 4,
-    structureHelperText: 'Prefix + counter + suffix'
+    structureHelperText: 'barcode-generator.catalog.prefixCounterSuffix'
   },
   ean13: {
     sequenceSupport: 'full',
@@ -64,7 +64,7 @@ export const SEQUENCE_PROFILES: Record<string, SequenceProfile> = {
     defaultStart: 1,
     counterLengthRule: 'exact',
     defaultPadding: 10,
-    structureHelperText: 'Prefix (2) + counter (10) + check digit (1) = 13 digits'
+    structureHelperText: 'barcode-generator.catalog.prefix2Counter10CheckDigit'
   },
   ean8: {
     sequenceSupport: 'full',
@@ -75,7 +75,7 @@ export const SEQUENCE_PROFILES: Record<string, SequenceProfile> = {
     defaultStart: 1,
     counterLengthRule: 'exact',
     defaultPadding: 6,
-    structureHelperText: 'Prefix (1) + counter (6) + check digit (1) = 8 digits'
+    structureHelperText: 'barcode-generator.catalog.prefix1Counter6CheckDigit'
   },
   upca: {
     sequenceSupport: 'full',
@@ -86,7 +86,7 @@ export const SEQUENCE_PROFILES: Record<string, SequenceProfile> = {
     defaultStart: 1,
     counterLengthRule: 'exact',
     defaultPadding: 9,
-    structureHelperText: 'Prefix (2) + counter (9) + check digit (1) = 12 digits'
+    structureHelperText: 'barcode-generator.catalog.prefix2Counter9CheckDigit'
   },
   upce: {
     sequenceSupport: 'full',
@@ -97,7 +97,7 @@ export const SEQUENCE_PROFILES: Record<string, SequenceProfile> = {
     defaultStart: 1,
     counterLengthRule: 'exact',
     defaultPadding: 6,
-    structureHelperText: 'Prefix (1) + counter (6) + check digit (1) = 8 digits'
+    structureHelperText: 'barcode-generator.catalog.prefix1Counter6CheckDigit'
   },
   isbn: {
     sequenceSupport: 'full',
@@ -109,7 +109,7 @@ export const SEQUENCE_PROFILES: Record<string, SequenceProfile> = {
     defaultStart: 1,
     counterLengthRule: 'exact',
     defaultPadding: 9,
-    structureHelperText: 'Bookland (3) + counter (9) + check digit (1) = 13 digits'
+    structureHelperText: 'barcode-generator.catalog.bookland3Counter9CheckDigit'
   },
   issn: {
     sequenceSupport: 'full',
@@ -120,7 +120,7 @@ export const SEQUENCE_PROFILES: Record<string, SequenceProfile> = {
     defaultStart: 1,
     counterLengthRule: 'exact',
     defaultPadding: 7,
-    structureHelperText: 'Counter (7) + check digit (1) = 8 digits'
+    structureHelperText: 'barcode-generator.catalog.counter7CheckDigit18'
   },
   ismn: {
     sequenceSupport: 'full',
@@ -132,7 +132,7 @@ export const SEQUENCE_PROFILES: Record<string, SequenceProfile> = {
     defaultStart: 1,
     counterLengthRule: 'exact',
     defaultPadding: 8,
-    structureHelperText: 'Music prefix (4) + counter (8) + check digit (1) = 13 digits'
+    structureHelperText: 'barcode-generator.catalog.musicPrefix4Counter8Check'
   },
   itf14: {
     sequenceSupport: 'full',
@@ -143,7 +143,7 @@ export const SEQUENCE_PROFILES: Record<string, SequenceProfile> = {
     defaultStart: 1,
     counterLengthRule: 'exact',
     defaultPadding: 11,
-    structureHelperText: 'Indicator (1) + prefix (1) + counter (11) + check digit (1) = 14 digits'
+    structureHelperText: 'barcode-generator.catalog.indicator1Prefix1Counter11'
   },
   itf: {
     sequenceSupport: 'full',
@@ -153,7 +153,7 @@ export const SEQUENCE_PROFILES: Record<string, SequenceProfile> = {
     defaultPrefix: '',
     defaultStart: 1000,
     defaultPadding: 6,
-    structureHelperText: 'Numeric only (even number of total digits required)'
+    structureHelperText: 'barcode-generator.catalog.numericOnlyEvenNumberOfTotal'
   },
   code39: {
     sequenceSupport: 'full',
@@ -163,7 +163,7 @@ export const SEQUENCE_PROFILES: Record<string, SequenceProfile> = {
     defaultPrefix: 'A',
     defaultStart: 1001,
     defaultPadding: 4,
-    structureHelperText: 'Uppercase letters, digits, and symbols'
+    structureHelperText: 'barcode-generator.catalog.uppercaseLettersDigitsAndSymbols'
   },
   code39ext: {
     sequenceSupport: 'full',
@@ -173,7 +173,7 @@ export const SEQUENCE_PROFILES: Record<string, SequenceProfile> = {
     defaultPrefix: 'A',
     defaultStart: 1001,
     defaultPadding: 4,
-    structureHelperText: 'Full ASCII support'
+    structureHelperText: 'barcode-generator.catalog.fullAsciiSupport'
   },
   code93: {
     sequenceSupport: 'full',
@@ -183,7 +183,7 @@ export const SEQUENCE_PROFILES: Record<string, SequenceProfile> = {
     defaultPrefix: 'C93-',
     defaultStart: 1001,
     defaultPadding: 4,
-    structureHelperText: 'Alphanumeric with dual check characters'
+    structureHelperText: 'barcode-generator.catalog.alphanumericWithDualCheckCharacters'
   },
   codabar: {
     sequenceSupport: 'full',
@@ -193,7 +193,7 @@ export const SEQUENCE_PROFILES: Record<string, SequenceProfile> = {
     defaultPrefix: '',
     defaultStart: 10001,
     defaultPadding: 6,
-    structureHelperText: 'Digits and -$:/+. Guards (A..D) added automatically'
+    structureHelperText: 'barcode-generator.catalog.digitsAndGuardsADAdded'
   },
   datamatrix: {
     sequenceSupport: 'full',
@@ -203,7 +203,7 @@ export const SEQUENCE_PROFILES: Record<string, SequenceProfile> = {
     defaultPrefix: 'DM-',
     defaultStart: 1001,
     defaultPadding: 4,
-    structureHelperText: '2D matrix barcode'
+    structureHelperText: 'barcode-generator.catalog.k2dMatrixBarcode'
   },
   pdf417: {
     sequenceSupport: 'full',
@@ -213,7 +213,7 @@ export const SEQUENCE_PROFILES: Record<string, SequenceProfile> = {
     defaultPrefix: 'PDF-',
     defaultStart: 1001,
     defaultPadding: 4,
-    structureHelperText: 'Stacked 2D barcode'
+    structureHelperText: 'barcode-generator.catalog.stacked2dBarcode'
   },
   aztec: {
     sequenceSupport: 'full',
@@ -223,7 +223,7 @@ export const SEQUENCE_PROFILES: Record<string, SequenceProfile> = {
     defaultPrefix: 'AZ-',
     defaultStart: 1001,
     defaultPadding: 4,
-    structureHelperText: '2D matrix barcode'
+    structureHelperText: 'barcode-generator.catalog.k2dMatrixBarcode'
   },
   'gs1-databar': {
     sequenceSupport: 'full',
@@ -234,7 +234,7 @@ export const SEQUENCE_PROFILES: Record<string, SequenceProfile> = {
     defaultStart: 1,
     counterLengthRule: 'exact',
     defaultPadding: 11,
-    structureHelperText: 'GTIN-14: Prefix (2) + counter (11) + check digit (1) = 14 digits'
+    structureHelperText: 'barcode-generator.catalog.gtin14Prefix2Counter11'
   },
   msi: {
     sequenceSupport: 'full',
@@ -244,7 +244,7 @@ export const SEQUENCE_PROFILES: Record<string, SequenceProfile> = {
     defaultPrefix: '9',
     defaultStart: 1001,
     defaultPadding: 5,
-    structureHelperText: 'Numeric barcode'
+    structureHelperText: 'barcode-generator.catalog.numericBarcode'
   },
   code11: {
     sequenceSupport: 'full',
@@ -254,7 +254,7 @@ export const SEQUENCE_PROFILES: Record<string, SequenceProfile> = {
     defaultPrefix: '11-',
     defaultStart: 1001,
     defaultPadding: 4,
-    structureHelperText: 'Digits and dashes'
+    structureHelperText: 'barcode-generator.catalog.digitsAndDashes'
   },
   standard2of5: {
     sequenceSupport: 'full',
@@ -264,7 +264,7 @@ export const SEQUENCE_PROFILES: Record<string, SequenceProfile> = {
     defaultPrefix: '',
     defaultStart: 1001,
     defaultPadding: 5,
-    structureHelperText: 'Industrial numeric'
+    structureHelperText: 'barcode-generator.catalog.industrialNumeric'
   },
   telepen: {
     sequenceSupport: 'full',
@@ -274,7 +274,7 @@ export const SEQUENCE_PROFILES: Record<string, SequenceProfile> = {
     defaultPrefix: 'TLP-',
     defaultStart: 1001,
     defaultPadding: 4,
-    structureHelperText: 'ASCII character set'
+    structureHelperText: 'barcode-generator.catalog.asciiCharacterSet'
   },
   'gs1-128': {
     sequenceSupport: 'full',
@@ -284,7 +284,7 @@ export const SEQUENCE_PROFILES: Record<string, SequenceProfile> = {
     defaultPrefix: '(01)00000000',
     defaultStart: 1,
     defaultPadding: 5,
-    structureHelperText: 'GS1 Application Identifiers'
+    structureHelperText: 'barcode-generator.catalog.gs1ApplicationIdentifiers'
   },
   'gs1-datamatrix': {
     sequenceSupport: 'full',
@@ -294,7 +294,7 @@ export const SEQUENCE_PROFILES: Record<string, SequenceProfile> = {
     defaultPrefix: '(01)00000000',
     defaultStart: 1,
     defaultPadding: 5,
-    structureHelperText: 'GS1 2D Data Matrix'
+    structureHelperText: 'barcode-generator.catalog.gs12dDataMatrix'
   },
   'digital-link': {
     sequenceSupport: 'full',
@@ -304,7 +304,7 @@ export const SEQUENCE_PROFILES: Record<string, SequenceProfile> = {
     defaultPrefix: 'https://id.gs1.org/01/00000000',
     defaultStart: 1,
     defaultPadding: 5,
-    structureHelperText: 'GS1 Digital Link URI'
+    structureHelperText: 'barcode-generator.catalog.gs1DigitalLinkUri'
   },
   pharmacode: {
     sequenceSupport: 'full',
@@ -314,7 +314,7 @@ export const SEQUENCE_PROFILES: Record<string, SequenceProfile> = {
     defaultPrefix: '',
     defaultStart: 1001,
     defaultPadding: 4,
-    structureHelperText: 'Numeric value between 3 and 131070'
+    structureHelperText: 'barcode-generator.catalog.numericValueBetween3And131070'
   },
   postnet: {
     sequenceSupport: 'full',
@@ -324,7 +324,7 @@ export const SEQUENCE_PROFILES: Record<string, SequenceProfile> = {
     defaultPrefix: '',
     defaultStart: 90210,
     defaultPadding: 5,
-    structureHelperText: '5, 9, or 11 digits'
+    structureHelperText: 'barcode-generator.catalog.k59Or11Digits'
   },
   'royal-mail': {
     sequenceSupport: 'full',
@@ -334,7 +334,7 @@ export const SEQUENCE_PROFILES: Record<string, SequenceProfile> = {
     defaultPrefix: 'SW1A',
     defaultStart: 101,
     defaultPadding: 4,
-    structureHelperText: 'UK postal alphanumeric'
+    structureHelperText: 'barcode-generator.catalog.ukPostalAlphanumeric'
   },
   'usps-intelligent-mail': {
     sequenceSupport: 'full',
@@ -345,7 +345,7 @@ export const SEQUENCE_PROFILES: Record<string, SequenceProfile> = {
     defaultStart: 1,
     counterLengthRule: 'exact',
     defaultPadding: 10,
-    structureHelperText: '20, 25, 29, or 31 digits'
+    structureHelperText: 'barcode-generator.catalog.k202529Or31Digits'
   },
   maxicode: {
     sequenceSupport: 'full',
@@ -355,14 +355,14 @@ export const SEQUENCE_PROFILES: Record<string, SequenceProfile> = {
     defaultPrefix: 'MAXI-',
     defaultStart: 1001,
     defaultPadding: 4,
-    structureHelperText: 'MaxiCode matrix'
+    structureHelperText: 'barcode-generator.catalog.maxicodeMatrix'
   },
   'epc-qr': {
     sequenceSupport: 'none',
     suffixAllowed: false,
     defaultPrefix: '',
     defaultStart: 1,
-    structureHelperText: 'EPC payments require structured banking data'
+    structureHelperText: 'barcode-generator.catalog.epcPaymentsRequireStructuredBankingData'
   }
 };
 
@@ -690,7 +690,7 @@ export const BARCODE_CATALOG: Record<string, BarcodeCatalogItem> = {
     family: 'Linear',
     tier: 1,
     enabled: true,
-    description: 'General purpose, any text',
+    description: 'barcode-generator.catalog.generalPurposeAnyText',
     inputMode: 'text',
     charset: 'ASCII 0 to 127',
     charsetRegex: /^[\x00-\x7F]{1,80}$/,
@@ -746,7 +746,7 @@ export const BARCODE_CATALOG: Record<string, BarcodeCatalogItem> = {
     family: 'EAN/UPC',
     tier: 1,
     enabled: true,
-    description: 'Retail products, 13 digits',
+    description: 'barcode-generator.catalog.retailProducts13Digits',
     inputMode: 'numeric',
     charset: 'Digits 0 to 9',
     charsetRegex: /^\d{12,13}$/,
@@ -800,7 +800,7 @@ export const BARCODE_CATALOG: Record<string, BarcodeCatalogItem> = {
     family: 'EAN/UPC',
     tier: 1,
     enabled: true,
-    description: 'Compact retail products, 8 digits',
+    description: 'barcode-generator.catalog.compactRetailProducts8Digits',
     inputMode: 'numeric',
     charset: 'Digits 0 to 9',
     charsetRegex: /^\d{7,8}$/,
@@ -854,7 +854,7 @@ export const BARCODE_CATALOG: Record<string, BarcodeCatalogItem> = {
     family: 'EAN/UPC',
     tier: 1,
     enabled: true,
-    description: 'North American retail products, 12 digits',
+    description: 'barcode-generator.catalog.northAmericanRetailProducts12Digits',
     inputMode: 'numeric',
     charset: 'Digits 0 to 9',
     charsetRegex: /^\d{11,12}$/,
@@ -908,7 +908,7 @@ export const BARCODE_CATALOG: Record<string, BarcodeCatalogItem> = {
     family: 'EAN/UPC',
     tier: 1,
     enabled: true,
-    description: 'Compressed retail products, 6 to 8 digits',
+    description: 'barcode-generator.catalog.compressedRetailProducts6To8',
     inputMode: 'numeric',
     charset: 'Digits 0 to 9',
     charsetRegex: /^\d{6,8}$/,
@@ -964,7 +964,7 @@ export const BARCODE_CATALOG: Record<string, BarcodeCatalogItem> = {
     family: 'EAN/UPC',
     tier: 1,
     enabled: true,
-    description: 'Books with 978 or 979 prefix',
+    description: 'barcode-generator.catalog.booksWith978Or979Prefix',
     inputMode: 'numeric',
     charset: 'Digits with hyphens or spaces, 978/979 prefix',
     charsetRegex: /^(97[89][\s-]?)?\d{1,5}[\s-]?\d{1,7}[\s-]?\d{1,7}[\s-]?[\dX]$/i,
@@ -1020,7 +1020,7 @@ export const BARCODE_CATALOG: Record<string, BarcodeCatalogItem> = {
     family: 'Linear',
     tier: 1,
     enabled: true,
-    description: 'Alphanumeric inventory and asset tags',
+    description: 'barcode-generator.catalog.alphanumericInventoryAndAssetTags',
     inputMode: 'text',
     charset: '0-9, A-Z, space, and - . $ / + %',
     charsetRegex: /^[0-9A-Z\s\-\.\$\/\+\%]{1,43}$/i,
@@ -1041,7 +1041,7 @@ export const BARCODE_CATALOG: Record<string, BarcodeCatalogItem> = {
         default: false,
         engineOption: 'includecheck',
         affectsOutput: true,
-        description: 'Optional Modulo 43 check character'
+        description: 'barcode-generator.catalog.optionalModulo43CheckCharacter'
       }
     ],
     engineId: 'code39',
@@ -1087,7 +1087,7 @@ export const BARCODE_CATALOG: Record<string, BarcodeCatalogItem> = {
     family: 'Linear',
     tier: 1,
     enabled: true,
-    description: 'High density alphanumeric data',
+    description: 'barcode-generator.catalog.highDensityAlphanumericData',
     inputMode: 'text',
     charset: '0-9, A-Z, space, and - . $ / + %',
     charsetRegex: /^[0-9A-Z\s\-\.\$\/\+\%]{1,50}$/i,
@@ -1142,7 +1142,7 @@ export const BARCODE_CATALOG: Record<string, BarcodeCatalogItem> = {
     family: 'Interleaved 2 of 5',
     tier: 1,
     enabled: true,
-    description: 'Shipping containers, 14 digits',
+    description: 'barcode-generator.catalog.shippingContainers14Digits',
     inputMode: 'numeric',
     charset: 'Digits 0 to 9',
     charsetRegex: /^\d{13,14}$/,
@@ -1196,7 +1196,7 @@ export const BARCODE_CATALOG: Record<string, BarcodeCatalogItem> = {
     family: 'Interleaved 2 of 5',
     tier: 1,
     enabled: true,
-    description: 'Interleaved numeric pairs, even length',
+    description: 'barcode-generator.catalog.interleavedNumericPairsEvenLength',
     inputMode: 'numeric',
     charset: 'Digits 0 to 9, even number of characters',
     charsetRegex: /^\d+$/,
@@ -1216,7 +1216,7 @@ export const BARCODE_CATALOG: Record<string, BarcodeCatalogItem> = {
         default: true,
         engineOption: 'prependzero',
         affectsOutput: true,
-        description: 'Prepend leading zero when odd number of digits entered'
+        description: 'barcode-generator.catalog.prependLeadingZeroWhenOddNumber'
       }
     ],
     engineId: 'interleaved2of5',
@@ -1262,7 +1262,7 @@ export const BARCODE_CATALOG: Record<string, BarcodeCatalogItem> = {
     family: 'Linear',
     tier: 1,
     enabled: true,
-    description: 'Libraries, blood banks and airbills',
+    description: 'barcode-generator.catalog.librariesBloodBanksAndAirbills',
     inputMode: 'structured',
     charset: 'Digits, symbols - $ : / . +, guards A-D',
     charsetRegex: /^[A-D]?[0-9\-\$\:\/\.\+]+[A-D]?$/i,
@@ -1284,7 +1284,7 @@ export const BARCODE_CATALOG: Record<string, BarcodeCatalogItem> = {
         default: 'A',
         engineOption: 'start',
         affectsOutput: true,
-        description: 'Codabar starting guard symbol'
+        description: 'barcode-generator.catalog.codabarStartingGuardSymbol'
       },
       {
         id: 'codabarStop',
@@ -1294,7 +1294,7 @@ export const BARCODE_CATALOG: Record<string, BarcodeCatalogItem> = {
         default: 'B',
         engineOption: 'stop',
         affectsOutput: true,
-        description: 'Codabar stopping guard symbol'
+        description: 'barcode-generator.catalog.codabarStoppingGuardSymbol'
       }
     ],
     engineId: 'codabar',
@@ -1345,7 +1345,7 @@ export const BARCODE_CATALOG: Record<string, BarcodeCatalogItem> = {
     family: '2D Matrix',
     tier: 2,
     enabled: true,
-    description: 'Compact 2D matrix for small items',
+    description: 'barcode-generator.catalog.compact2dMatrixForSmallItems',
     inputMode: 'text',
     charset: 'Full ASCII, binary and Unicode',
     charsetRegex: /^[\x00-\xFF]{1,500}$/,
@@ -1366,7 +1366,7 @@ export const BARCODE_CATALOG: Record<string, BarcodeCatalogItem> = {
         default: 'square',
         engineOption: 'format',
         affectsOutput: true,
-        description: 'Matrix symbol geometry: square or compact rectangular'
+        description: 'barcode-generator.catalog.matrixSymbolGeometrySquareOrCompact'
       }
     ],
     engineId: 'datamatrix',
@@ -1412,7 +1412,7 @@ export const BARCODE_CATALOG: Record<string, BarcodeCatalogItem> = {
     family: '2D Stacked',
     tier: 2,
     enabled: true,
-    description: 'High capacity 2D stacked barcode',
+    description: 'barcode-generator.catalog.highCapacity2dStackedBarcode',
     inputMode: 'text',
     charset: 'Full ASCII and binary bytes',
     charsetRegex: /^[\x00-\xFF]{1,1100}$/,
@@ -1433,7 +1433,7 @@ export const BARCODE_CATALOG: Record<string, BarcodeCatalogItem> = {
         default: 2,
         engineOption: 'eclevel',
         affectsOutput: true,
-        description: 'Reed-Solomon error correction level (0 to 8)'
+        description: 'barcode-generator.catalog.reedSolomonErrorCorrectionLevel0'
       }
     ],
     engineId: 'pdf417',
@@ -1479,7 +1479,7 @@ export const BARCODE_CATALOG: Record<string, BarcodeCatalogItem> = {
     family: '2D Matrix',
     tier: 2,
     enabled: true,
-    description: 'High density 2D matrix without quiet zone',
+    description: 'barcode-generator.catalog.highDensity2dMatrixWithoutQuiet',
     inputMode: 'text',
     charset: 'Full ASCII and binary data',
     charsetRegex: /^[\x00-\xFF]{1,800}$/,
@@ -1500,7 +1500,7 @@ export const BARCODE_CATALOG: Record<string, BarcodeCatalogItem> = {
         default: 30,
         engineOption: 'eclevel',
         affectsOutput: true,
-        description: 'Error correction redundancy percentage'
+        description: 'barcode-generator.catalog.errorCorrectionRedundancyPercentage'
       }
     ],
     engineId: 'azteccode',
@@ -1544,7 +1544,7 @@ export const BARCODE_CATALOG: Record<string, BarcodeCatalogItem> = {
     tier: 1,
     enabled: false,
     supportsTemporary: true,
-    description: 'Quick Response 2D matrix',
+    description: 'barcode-generator.catalog.quickResponse2dMatrix',
     inputMode: 'text',
     charset: 'Full ASCII, binary and Unicode',
     charsetRegex: /^[\x00-\xFF]{1,2048}$/,
@@ -1588,7 +1588,7 @@ export const BARCODE_CATALOG: Record<string, BarcodeCatalogItem> = {
     family: 'EAN/UPC',
     tier: 2,
     enabled: true,
-    description: 'Serial publications, 8 digits',
+    description: 'barcode-generator.catalog.serialPublications8Digits',
     inputMode: 'numeric',
     charset: 'Digits with optional 2-digit add-on',
     charsetRegex: /^\d{7,8}(\d{2})?$/,
@@ -1642,7 +1642,7 @@ export const BARCODE_CATALOG: Record<string, BarcodeCatalogItem> = {
     family: 'EAN/UPC',
     tier: 2,
     enabled: true,
-    description: 'Printed music, 13 digits',
+    description: 'barcode-generator.catalog.printedMusic13Digits',
     inputMode: 'numeric',
     charset: 'Digits starting with 979-0',
     charsetRegex: /^9790\d{8,9}$/,
@@ -1698,7 +1698,7 @@ export const BARCODE_CATALOG: Record<string, BarcodeCatalogItem> = {
     family: 'GS1 DataBar',
     tier: 2,
     enabled: true,
-    description: 'Fresh food and coupons, 14 digits',
+    description: 'barcode-generator.catalog.freshFoodAndCoupons14Digits',
     inputMode: 'numeric',
     charset: 'Digits 0 to 9',
     charsetRegex: /^\d{8,14}$/,
@@ -1718,7 +1718,7 @@ export const BARCODE_CATALOG: Record<string, BarcodeCatalogItem> = {
         default: 'omni',
         engineOption: 'symbology',
         affectsOutput: true,
-        description: 'GS1 DataBar symbology variation'
+        description: 'barcode-generator.catalog.gs1DatabarSymbologyVariation'
       },
       {
         id: 'segments',
@@ -1728,7 +1728,7 @@ export const BARCODE_CATALOG: Record<string, BarcodeCatalogItem> = {
         default: 4,
         engineOption: 'segments',
         affectsOutput: true,
-        description: 'Segments per row for Expanded Stacked'
+        description: 'barcode-generator.catalog.segmentsPerRowForExpandedStacked'
       }
     ],
     engineId: 'databaromni',
@@ -1736,7 +1736,7 @@ export const BARCODE_CATALOG: Record<string, BarcodeCatalogItem> = {
       {
         id: 'omni',
         label: 'Omnidirectional',
-        description: 'Full omnidirectional POS scanning',
+        description: 'barcode-generator.catalog.fullOmnidirectionalPosScanning',
         exactLengths: [8, 12, 13, 14],
         helperChip: 'GTIN-8, 12, 13 or 14 digits',
         helperLine: 'Full omnidirectional POS scanning, 8 to 14 digit GTIN',
@@ -1749,7 +1749,7 @@ export const BARCODE_CATALOG: Record<string, BarcodeCatalogItem> = {
       {
         id: 'truncated',
         label: 'Truncated',
-        description: 'Reduced height for small tags',
+        description: 'barcode-generator.catalog.reducedHeightForSmallTags',
         exactLengths: [8, 12, 13, 14],
         helperChip: 'GTIN-8, 12, 13 or 14 digits',
         helperLine: 'Reduced height for small tags, 8 to 14 digit GTIN',
@@ -1762,7 +1762,7 @@ export const BARCODE_CATALOG: Record<string, BarcodeCatalogItem> = {
       {
         id: 'stacked',
         label: 'Stacked',
-        description: 'Two row narrow packaging format',
+        description: 'barcode-generator.catalog.twoRowNarrowPackagingFormat',
         exactLengths: [8, 12, 13, 14],
         helperChip: 'GTIN-8, 12, 13 or 14 digits',
         helperLine: 'Two row narrow packaging format, 8 to 14 digit GTIN',
@@ -1775,7 +1775,7 @@ export const BARCODE_CATALOG: Record<string, BarcodeCatalogItem> = {
       {
         id: 'stacked-omni',
         label: 'Stacked Omnidirectional',
-        description: 'Two row full POS scan format',
+        description: 'barcode-generator.catalog.twoRowFullPosScanFormat',
         exactLengths: [8, 12, 13, 14],
         helperChip: 'GTIN-8, 12, 13 or 14 digits',
         helperLine: 'Two row full POS scan format, 8 to 14 digit GTIN',
@@ -1788,7 +1788,7 @@ export const BARCODE_CATALOG: Record<string, BarcodeCatalogItem> = {
       {
         id: 'limited',
         label: 'Limited',
-        description: 'Small items starting with 0 or 1',
+        description: 'barcode-generator.catalog.smallItemsStartingWith0Or',
         exactLengths: [8, 12, 13, 14],
         helperChip: 'GTIN starting with 0 or 1',
         helperLine: 'Small items; padded 14-digit GTIN must start with 0 or 1',
@@ -1802,7 +1802,7 @@ export const BARCODE_CATALOG: Record<string, BarcodeCatalogItem> = {
       {
         id: 'expanded',
         label: 'Expanded',
-        description: 'Variable weight, price and date data',
+        description: 'barcode-generator.catalog.variableWeightPriceAndDateData',
         minLength: 1,
         maxLength: 90,
         helperChip: 'AIs in parens e.g. (01)...',
@@ -1816,7 +1816,7 @@ export const BARCODE_CATALOG: Record<string, BarcodeCatalogItem> = {
       {
         id: 'expanded-stacked',
         label: 'Expanded Stacked',
-        description: 'Multi-row variable data format',
+        description: 'barcode-generator.catalog.multiRowVariableDataFormat',
         minLength: 1,
         maxLength: 90,
         helperChip: 'AIs in parens e.g. (01)...',
@@ -1870,7 +1870,7 @@ export const BARCODE_CATALOG: Record<string, BarcodeCatalogItem> = {
     family: 'Linear',
     tier: 2,
     enabled: true,
-    description: 'Full ASCII character set',
+    description: 'barcode-generator.catalog.fullAsciiCharacterSet',
     inputMode: 'text',
     charset: 'All 128 ASCII characters',
     charsetRegex: /^[\x00-\x7F]{1,40}$/,
@@ -1924,7 +1924,7 @@ export const BARCODE_CATALOG: Record<string, BarcodeCatalogItem> = {
     family: 'Linear',
     tier: 2,
     enabled: true,
-    description: 'Warehouse shelves and storage tags',
+    description: 'barcode-generator.catalog.warehouseShelvesAndStorageTags',
     inputMode: 'numeric',
     charset: 'Digits 0 to 9',
     charsetRegex: /^\d{1,40}$/,
@@ -1944,7 +1944,7 @@ export const BARCODE_CATALOG: Record<string, BarcodeCatalogItem> = {
         default: 'mod10',
         engineOption: 'checktype',
         affectsOutput: true,
-        description: 'MSI checksum calculation algorithm'
+        description: 'barcode-generator.catalog.msiChecksumCalculationAlgorithm'
       }
     ],
     engineId: 'msi',
@@ -1990,7 +1990,7 @@ export const BARCODE_CATALOG: Record<string, BarcodeCatalogItem> = {
     family: 'Linear',
     tier: 2,
     enabled: true,
-    description: 'Telecommunications equipment labeling',
+    description: 'barcode-generator.catalog.telecommunicationsEquipmentLabeling',
     inputMode: 'numeric',
     charset: 'Digits 0 to 9 and dash (-)',
     charsetRegex: /^[0-9\-]{1,30}$/,
@@ -2045,7 +2045,7 @@ export const BARCODE_CATALOG: Record<string, BarcodeCatalogItem> = {
     family: 'Linear',
     tier: 2,
     enabled: true,
-    description: 'Industrial warehouse identification',
+    description: 'barcode-generator.catalog.industrialWarehouseIdentification',
     inputMode: 'numeric',
     charset: 'Digits 0 to 9',
     charsetRegex: /^\d{1,40}$/,
@@ -2099,7 +2099,7 @@ export const BARCODE_CATALOG: Record<string, BarcodeCatalogItem> = {
     family: 'Linear',
     tier: 2,
     enabled: true,
-    description: 'Full ASCII encoding with compact size',
+    description: 'barcode-generator.catalog.fullAsciiEncodingWithCompactSize',
     inputMode: 'text',
     charset: 'Full 128 ASCII character set',
     charsetRegex: /^[\x00-\x7F]{1,60}$/,
@@ -2154,7 +2154,7 @@ export const BARCODE_CATALOG: Record<string, BarcodeCatalogItem> = {
     family: 'Linear',
     tier: 3,
     enabled: false,
-    description: 'Logistics containers with application identifiers',
+    description: 'barcode-generator.catalog.logisticsContainersWithApplicationIdenti',
     inputMode: 'structured',
     charset: 'ASCII with FNC1',
     charsetRegex: /^.+$/,
@@ -2184,7 +2184,7 @@ export const BARCODE_CATALOG: Record<string, BarcodeCatalogItem> = {
     family: '2D Matrix',
     tier: 3,
     enabled: false,
-    description: 'Healthcare and pharmaceutical serialization',
+    description: 'barcode-generator.catalog.healthcareAndPharmaceuticalSerialization',
     inputMode: 'structured',
     charset: 'ASCII with FNC1',
     charsetRegex: /^.+$/,
@@ -2214,7 +2214,7 @@ export const BARCODE_CATALOG: Record<string, BarcodeCatalogItem> = {
     family: '2D Matrix',
     tier: 3,
     enabled: false,
-    description: 'Web URI consumer product connection',
+    description: 'barcode-generator.catalog.webUriConsumerProductConnection',
     inputMode: 'text',
     charset: 'Web URI string',
     charsetRegex: /^https?:\/\/.+$/,
@@ -2244,7 +2244,7 @@ export const BARCODE_CATALOG: Record<string, BarcodeCatalogItem> = {
     family: 'Linear',
     tier: 3,
     enabled: false,
-    description: 'Pharmaceutical packaging quality control',
+    description: 'barcode-generator.catalog.pharmaceuticalPackagingQualityControl',
     inputMode: 'numeric',
     charset: 'Numbers 3 to 131070',
     charsetRegex: /^\d{1,6}$/,
@@ -2274,7 +2274,7 @@ export const BARCODE_CATALOG: Record<string, BarcodeCatalogItem> = {
     family: 'Postal',
     tier: 3,
     enabled: false,
-    description: 'Postal zip code routing',
+    description: 'barcode-generator.catalog.postalZipCodeRouting',
     inputMode: 'numeric',
     charset: 'Digits 0 to 9',
     charsetRegex: /^\d{5,11}$/,
@@ -2304,7 +2304,7 @@ export const BARCODE_CATALOG: Record<string, BarcodeCatalogItem> = {
     family: 'Postal',
     tier: 3,
     enabled: false,
-    description: 'United Kingdom postal automated sorting',
+    description: 'barcode-generator.catalog.unitedKingdomPostalAutomatedSorting',
     inputMode: 'text',
     charset: 'Alphanumeric postcode',
     charsetRegex: /^[0-9A-Z]+$/,
@@ -2334,7 +2334,7 @@ export const BARCODE_CATALOG: Record<string, BarcodeCatalogItem> = {
     family: 'Postal',
     tier: 3,
     enabled: false,
-    description: 'United States postal tracking',
+    description: 'barcode-generator.catalog.unitedStatesPostalTracking',
     inputMode: 'numeric',
     charset: 'Digits 0 to 9',
     charsetRegex: /^\d{20,31}$/,
@@ -2364,7 +2364,7 @@ export const BARCODE_CATALOG: Record<string, BarcodeCatalogItem> = {
     family: '2D Matrix',
     tier: 3,
     enabled: false,
-    description: 'High speed parcel sorting code',
+    description: 'barcode-generator.catalog.highSpeedParcelSortingCode',
     inputMode: 'structured',
     charset: 'ASCII table',
     charsetRegex: /^.+$/,
@@ -2394,7 +2394,7 @@ export const BARCODE_CATALOG: Record<string, BarcodeCatalogItem> = {
     family: '2D Matrix',
     tier: 3,
     enabled: false,
-    description: 'European SEPA payment transfer code',
+    description: 'barcode-generator.catalog.europeanSepaPaymentTransferCode',
     inputMode: 'structured',
     charset: 'Structured text with IBAN and BIC',
     charsetRegex: /^BCD.+$/,

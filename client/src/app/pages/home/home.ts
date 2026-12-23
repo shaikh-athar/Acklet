@@ -11,10 +11,11 @@ import { ViewportDirective } from '../../shared/viewport/viewport.directive';
 import { ThemeService } from '../../core/services/theme.service';
 import { gsap } from 'gsap';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [RouterLink, CommonModule, ToolCardComponent, CategoryCardComponent, SectionHeaderComponent, IconComponent, ViewportDirective],
+  imports: [RouterLink, CommonModule, ToolCardComponent, CategoryCardComponent, SectionHeaderComponent, IconComponent, ViewportDirective, TranslocoPipe],
   template: `
     <div class="home-root page-enter">
 
@@ -27,24 +28,23 @@ import { gsap } from 'gsap';
           <!-- Eyebrow -->
           <div class="hero-eyebrow">
             <span class="badge badge-brand">
-              Digital Solution Platform
+              {{ 'portal.home.digitalSolutionPlatform' | transloco }}
             </span>
           </div>
 
           <!-- Headline — outcome first, not product-first -->
           <h1 class="hero-title">
-            Stop searching.<br>
-            <span class="gradient-text-brand">Start solving.</span>
+            {{ 'portal.home.stopSearching' | transloco }}<br>
+            <span class="gradient-text-brand">{{ 'portal.home.startSolving' | transloco }}</span>
           </h1>
           <p class="hero-subtitle">
-            Acklet brings reliable, thoughtfully designed digital solutions to one place.
-            No subscriptions. No ads. No data collection. Just answers.
+            {{ 'portal.home.ackletBringsReliableThoughtfullyDesigned' | transloco }}
           </p>
 
           <!-- CTAs -->
           <div class="hero-ctas">
-            <a [href]="toolsHubUrl" class="btn btn-primary btn-lg">Browse solutions</a>
-            <a [href]="toolsHubUrl" class="btn btn-secondary btn-lg">Explore categories</a>
+            <a [href]="toolsHubUrl" class="btn btn-primary btn-lg">{{ 'portal.about.browseSolutions' | transloco }}</a>
+            <a [href]="toolsHubUrl" class="btn btn-secondary btn-lg">{{ 'portal.about.exploreCategories' | transloco }}</a>
           </div>
 
           <!-- Quick category pills -->
@@ -52,7 +52,7 @@ import { gsap } from 'gsap';
             @for (cat of toolsSvc.featuredCategories().slice(0, 5); track cat.id) {
               <a [href]="toolsHubUrl + '?category=' + cat.slug" class="hero-pill">
                 <app-icon [name]="cat.icon" class="size-3.5 mr-1.5" />
-                {{ cat.name }}
+                {{ ('portal.categories.' + cat.slug) | transloco }}
               </a>
             }
           </div>
@@ -64,7 +64,7 @@ import { gsap } from 'gsap';
       <!-- ══ CATEGORIES ════════════════════════════════════════ -->
       <section class="section popular-categories-sec" appViewport viewportId="categories" (enter)="playCategories()">
         <div class="container-main">
-          <app-section-header eyebrow="Categories" title="Organized around what you need to do" subtitle="Browse solutions by the type of problem you're solving — not by how they're built." [centered]="true" />
+          <app-section-header [eyebrow]="'portal.home.categoriesEyebrow' | transloco" [title]="'portal.home.organizedAroundWhatYouNeedTo' | transloco" [subtitle]="'portal.home.categoriesSubtitle' | transloco" [centered]="true" />
           <div class="cats-grid mt-12">
             @for (cat of toolsSvc.featuredCategories(); track cat.id) {
               <app-category-card [category]="cat" />
@@ -72,7 +72,7 @@ import { gsap } from 'gsap';
           </div>
           <div class="text-center mt-10">
             <a routerLink="/categories" class="btn btn-secondary">
-              All categories
+              {{ 'portal.home.allCategories' | transloco }}
               <app-icon name="arrow-right" class="size-3.5" />
             </a>
           </div>
@@ -84,7 +84,7 @@ import { gsap } from 'gsap';
       <section class="section why-section" appViewport viewportId="philosophy" (enter)="playPhilosophy()">
         <div class="orb orb-brand" style="width:400px;height:400px;top:0;right:-100px;opacity:0.25"></div>
         <div class="container-main">
-          <app-section-header eyebrow="Philosophy" title="Technology should feel helpful, not overwhelming" subtitle="Every decision we make is guided by one question: does this genuinely help someone accomplish something?" [centered]="true" />
+          <app-section-header [eyebrow]="'portal.home.philosophyEyebrow' | transloco" [title]="'portal.home.technologyShouldFeelHelpfulNotOverwhelmi' | transloco" [subtitle]="'portal.home.philosophySubtitle' | transloco" [centered]="true" />
           
           <!-- Interactive Story & Content Viewer -->
           <div class="story-viewer mt-14">
@@ -95,7 +95,7 @@ import { gsap } from 'gsap';
                         [class.active]="activeStoryIdx() === idx" 
                         (click)="activeStoryIdx.set(idx)">
                   <span class="tab-num">0{{ idx + 1 }}</span>
-                  <span class="tab-title">{{ f.title }}</span>
+                  <span class="tab-title">{{ f.title | transloco }}</span>
                 </button>
               }
             </div>
@@ -106,11 +106,11 @@ import { gsap } from 'gsap';
                 <div class="story-icon-box" [style.--feat-color]="whyAcklet[activeStoryIdx()].color">
                   <app-icon [name]="whyAcklet[activeStoryIdx()].icon" class="story-icon size-8" />
                 </div>
-                <h3 class="story-panel-title">{{ whyAcklet[activeStoryIdx()].title }}</h3>
-                <p class="story-panel-desc">{{ whyAcklet[activeStoryIdx()].desc }}</p>
+                <h3 class="story-panel-title">{{ whyAcklet[activeStoryIdx()].title | transloco }}</h3>
+                <p class="story-panel-desc">{{ whyAcklet[activeStoryIdx()].desc | transloco }}</p>
                 <div class="story-panel-footer">
-                  <span class="story-badge">Core Principle</span>
-                  <span class="story-badge">Verified Offline</span>
+                  <span class="story-badge">{{ 'portal.home.corePrinciple' | transloco }}</span>
+                  <span class="story-badge">{{ 'portal.home.verifiedOffline' | transloco }}</span>
                 </div>
               </div>
               <div class="story-panel-right">
@@ -120,7 +120,7 @@ import { gsap } from 'gsap';
                     <span class="mock-dot red"></span>
                     <span class="mock-dot yellow"></span>
                     <span class="mock-dot green"></span>
-                    <span class="mock-title">acklet-runtime-sandbox</span>
+                    <span class="mock-title" translate="no">acklet-runtime-sandbox</span>
                   </div>
                   <div class="mock-body">
                     <pre><code><span class="code-comment">// Verified Safe Browser Processing</span>
@@ -128,7 +128,7 @@ import { gsap } from 'gsap';
 
 <span class="code-keyword">async function</span> <span class="code-function">runOffline</span>() &#123;
   <span class="code-keyword">const</span> data = <span class="code-keyword">await</span> sandbox.process(&#123;
-    action: <span class="code-string">'{{ whyAcklet[activeStoryIdx()].title }}'</span>,
+    action: <span class="code-string">'{{ whyAcklet[activeStoryIdx()].title | transloco }}'</span>,
     scope: <span class="code-string">'client-only'</span>,
     offline: <span class="code-literal">true</span>
   &#125;);
@@ -147,9 +147,9 @@ import { gsap } from 'gsap';
       <section class="section recently-added-sec" appViewport viewportId="recentlyAdded" (enter)="playRecentlyAdded()">
         <div class="container-main">
           <div class="section-header-row">
-            <app-section-header eyebrow="New" title="Recently added solutions" subtitle="The latest additions to our catalog — quality-checked and ready to use." />
+            <app-section-header [eyebrow]="'portal.home.newEyebrow' | transloco" [title]="'portal.home.recentlyAddedSolutionsTitle' | transloco" [subtitle]="'portal.home.newSubtitle' | transloco" />
             <a [href]="toolsHubUrl" class="btn btn-secondary">
-              See all new
+              {{ 'portal.home.seeAllNew' | transloco }}
               <app-icon name="arrow-right" class="size-3.5" />
             </a>
           </div>
@@ -164,7 +164,7 @@ import { gsap } from 'gsap';
       <!-- ══ REVIEWS ════════════════════════════════════════════ -->
       <section class="section reviews-section" appViewport viewportId="reviews" (enter)="playReviews()">
         <div class="container-main">
-          <app-section-header eyebrow="Reviews" title="Trusted by digital builders" subtitle="Here is what creators and developers think about their new workspace." [centered]="true" />
+          <app-section-header [eyebrow]="'portal.home.reviewsEyebrow' | transloco" [title]="'portal.home.trustedByDigitalBuildersTitle' | transloco" [subtitle]="'portal.home.reviewsSubtitle' | transloco" [centered]="true" />
           
           <div class="reviews-grid mt-14">
             @for (r of reviews; track r.author; let idx = $index) {
@@ -174,12 +174,12 @@ import { gsap } from 'gsap';
                     <app-icon name="star" class="size-3.5 star-icon" />
                   }
                 </div>
-                <p class="review-quote">"{{ r.quote }}"</p>
+                <p class="review-quote">"{{ r.quote | transloco }}"</p>
                 <div class="review-author-row">
                   <div class="author-avatar">{{ r.avatarInitials }}</div>
                   <div>
-                    <div class="author-name">{{ r.author }}</div>
-                    <div class="author-role">{{ r.role }}</div>
+                    <div class="author-name">{{ r.author | transloco }}</div>
+                    <div class="author-role">{{ r.role | transloco }}</div>
                   </div>
                 </div>
               </div>
@@ -194,11 +194,11 @@ import { gsap } from 'gsap';
           <div class="orb orb-brand" style="width:300px;height:300px;left:10%;top:-50%;opacity:0.25"></div>
           <div class="orb orb-accent" style="width:250px;height:250px;right:10%;top:20%;opacity:0.2"></div>
           <div class="cta-content">
-            <h2 class="cta-title">Your problem has a solution.<br><span class="gradient-text-brand">Find it here.</span></h2>
-            <p class="cta-subtitle">One place for the digital work that used to take five websites. Fast, private, and free.</p>
+            <h2 class="cta-title">{{ 'portal.home.yourProblemHasASolution' | transloco }}<br><span class="gradient-text-brand">{{ 'portal.home.findItHere' | transloco }}</span></h2>
+            <p class="cta-subtitle">{{ 'portal.home.onePlaceForTheDigitalWork' | transloco }}</p>
             <div class="cta-actions">
-              <a [href]="toolsHubUrl" class="btn btn-primary btn-lg">Browse solutions</a>
-              <a routerLink="/about" class="btn btn-secondary btn-lg">Learn about Acklet</a>
+              <a [href]="toolsHubUrl" class="btn btn-primary btn-lg">{{ 'portal.about.browseSolutions' | transloco }}</a>
+              <a routerLink="/about" class="btn btn-secondary btn-lg">{{ 'portal.home.learnAboutAcklet' | transloco }}</a>
             </div>
           </div>
         </div>
@@ -206,7 +206,7 @@ import { gsap } from 'gsap';
 
       <!-- ══ SCROLL TO TOP ══════════════════════════════════════ -->
       @if (showScrollTop()) {
-        <button class="scroll-top-btn" (click)="scrollToTop()" aria-label="Scroll to top">
+        <button class="scroll-top-btn" (click)="scrollToTop()" [attr.aria-label]="'portal.home.scrollToTopAria' | transloco">
           <app-icon name="arrow-up" class="size-5" />
         </button>
       }
@@ -1031,12 +1031,12 @@ export class HomeComponent {
 
 
   readonly reviews = [
-    { quote: "Acklet has completely changed my daily workflow. Having all these offline utilities in one clean, fast interface without ads is a dream come true.", author: "Sarah Jenkins", role: "Frontend Engineer", avatarInitials: "SJ", rating: 5 },
-    { quote: "The design is gorgeous. It feels like a premium native desktop app. I use the formatters and converters every single day.", author: "David Chen", role: "UI Designer", avatarInitials: "DC", rating: 5 },
-    { quote: "No subscriptions, no trackers, no BS. Just solid offline-first tools that work instantly. This is what the web should be.", author: "Alex Kovalev", role: "Fullstack Developer", avatarInitials: "AK", rating: 5 },
-    { quote: "I was skeptical at first, but the performance is mind-blowing. GSAP animations are fluid and the tools load in milliseconds.", author: "Elena Rostova", role: "Technical Writer", avatarInitials: "ER", rating: 5 },
-    { quote: "The FHIR validator alone saved me hours of debugging. Acklet is a must-have bookmark for any developer.", author: "Marcus Thompson", role: "Healthcare IT Consultant", avatarInitials: "MT", rating: 5 },
-    { quote: "A masterclass in modern web design and utility. The attention to detail is stunning, and it respects user privacy completely.", author: "Clara Dupont", role: "DevOps Engineer", avatarInitials: "CD", rating: 5 }
+    { quote: 'portal.home.reviews.r1.quote', author: 'portal.home.reviews.r1.author', role: 'portal.home.reviews.r1.role', avatarInitials: 'SJ', rating: 5 },
+    { quote: 'portal.home.reviews.r2.quote', author: 'portal.home.reviews.r2.author', role: 'portal.home.reviews.r2.role', avatarInitials: 'DC', rating: 5 },
+    { quote: 'portal.home.reviews.r3.quote', author: 'portal.home.reviews.r3.author', role: 'portal.home.reviews.r3.role', avatarInitials: 'AK', rating: 5 },
+    { quote: 'portal.home.reviews.r4.quote', author: 'portal.home.reviews.r4.author', role: 'portal.home.reviews.r4.role', avatarInitials: 'ER', rating: 5 },
+    { quote: 'portal.home.reviews.r5.quote', author: 'portal.home.reviews.r5.author', role: 'portal.home.reviews.r5.role', avatarInitials: 'MT', rating: 5 },
+    { quote: 'portal.home.reviews.r6.quote', author: 'portal.home.reviews.r6.author', role: 'portal.home.reviews.r6.role', avatarInitials: 'CD', rating: 5 }
   ];
 
   /**
@@ -1046,38 +1046,38 @@ export class HomeComponent {
   readonly whyAcklet = [
     {
       icon: 'target',
-      title: 'Problems before features',
-      desc: "Every solution exists because a real person had a real problem. We don't build features because competitors have them.",
+      title: 'portal.home.why.w1.title',
+      desc: 'portal.home.why.w1.desc',
       color: '#6366f1',
     },
     {
       icon: 'lock',
-      title: 'Privacy is the default',
-      desc: "Wherever possible, your inputs stay on your device. We collect only what we genuinely need — which is very little.",
+      title: 'portal.home.why.w2.title',
+      desc: 'portal.home.why.w2.desc',
       color: '#10b981',
     },
     {
       icon: 'zap',
-      title: 'Speed is a feature',
-      desc: 'Every second you wait is time stolen from meaningful work. We optimize for the fastest path from problem to solution.',
+      title: 'portal.home.why.w3.title',
+      desc: 'portal.home.why.w3.desc',
       color: '#f59e0b',
     },
     {
       icon: 'check-circle',
-      title: 'Quality before quantity',
-      desc: "Ten exceptional solutions create more trust than one hundred average ones. We ship only what we're proud of.",
+      title: 'portal.home.why.w4.title',
+      desc: 'portal.home.why.w4.desc',
       color: '#06b6d4',
     },
     {
       icon: 'layers',
-      title: 'Consistency builds confidence',
-      desc: 'Learn one solution and you understand every other. Predictable patterns reduce the time you spend figuring things out.',
+      title: 'portal.home.why.w5.title',
+      desc: 'portal.home.why.w5.desc',
       color: '#8b5cf6',
     },
     {
       icon: 'accessibility',
-      title: 'Built for everyone',
-      desc: 'Accessibility is not an optional enhancement. It is part of quality. Acklet should work for every person, on every device.',
+      title: 'portal.home.why.w6.title',
+      desc: 'portal.home.why.w6.desc',
       color: '#ec4899',
     },
   ];

@@ -14,6 +14,6 @@
     "packages/**/*.spec.ts",
     "packages/**/tests/**/*.ts",
     "apps/**/*.spec.ts",
-    "apps/**/tests/**/*.ts"
+    "apps/**/tests/**"
   ]
 }

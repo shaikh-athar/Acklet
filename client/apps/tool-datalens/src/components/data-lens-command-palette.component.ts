@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { IconComponent } from './icon.component';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 export interface CommandItem {
   id: string;
   label: string;
@@ -15,7 +16,7 @@ export interface CommandItem {
 @Component({
   selector: 'app-json-lens-command-palette',
   standalone: true,
-  imports: [CommonModule, FormsModule, IconComponent],
+  imports: [CommonModule, FormsModule, IconComponent, TranslocoPipe],
   template: `
     @if (isOpen()) {
       <div class="command-palette-overlay" (click)="closePalette.emit()">
@@ -28,10 +29,10 @@ export interface CommandItem {
               [value]="searchQuery()"
               (input)="searchQuery.set($any($event.target).value)"
               (keydown)="onKeyDown($event)"
-              placeholder="Type a command or search (Cmd/Ctrl + K)..."
+              [placeholder]="'datalens.dataLensCommandPalette.typeACommandOrSearchCmd' | transloco"
               spellcheck="false"
             />
-            <span class="shortcut-hint">Esc to close</span>
+            <span class="shortcut-hint">{{ 'datalens.dataLensCommandPalette.escToClose' | transloco }}</span>
           </div>
 
           <div class="palette-results-list">
@@ -52,7 +53,7 @@ export interface CommandItem {
                 }
               </div>
             } @empty {
-              <div class="empty-palette">No matching commands found.</div>
+              <div class="empty-palette">{{ 'datalens.dataLensCommandPalette.noMatchingCommandsFound' | transloco }}</div>
             }
           </div>
         </div>

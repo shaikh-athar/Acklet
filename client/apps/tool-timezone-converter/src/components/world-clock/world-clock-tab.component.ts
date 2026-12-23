@@ -22,6 +22,7 @@ import { computeSunTimesForZone } from '../../services/timezone-extras';
 import { ZonePickerComponent } from '../zone-picker/zone-picker.component';
 import { TimezoneBadgeComponent } from '../tz-badge/tz-badge.component';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-world-clock-tab',
   standalone: true,
@@ -33,7 +34,7 @@ import { TimezoneBadgeComponent } from '../tz-badge/tz-badge.component';
     HlmTooltipImports,
     TsIconComponent,
     ZonePickerComponent,
-    TimezoneBadgeComponent,
+    TimezoneBadgeComponent, TranslocoPipe,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -97,7 +98,7 @@ import { TimezoneBadgeComponent } from '../tz-badge/tz-badge.component';
                       [tooltip]="card.isDaytime ? t('timezone.worldClock.daytimeTooltip', 'Daytime (06:00–17:59 local)') : t('timezone.worldClock.nighttimeTooltip', 'Nighttime (18:00–05:59 local)')"
                     />
                   </div>
-                  <span class="wc-zone-id">{{ card.zoneId }}</span>
+                  <span class="wc-zone-id">{{ card.abbreviation }} · {{ card.offsetLabel }}</span>
                 </div>
 
                 <div class="wc-card-actions">
@@ -486,6 +487,7 @@ export class WorldClockTabComponent {
   }
 
   readonly cards = computed<WorldClockCardData[]>(() => {
+    this.i18n?.locale();
     const now = this.nowMs();
     const user = this.userZone();
     const fmt = this.format();

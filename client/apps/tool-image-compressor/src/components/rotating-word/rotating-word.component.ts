@@ -13,10 +13,11 @@ import {
 } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-rotating-word',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <span class="rotating-word-host" aria-live="off">

@@ -53,6 +53,9 @@ http://image-converter.localhost:3000, http://img-converter.localhost:3000 {
 http://imagecompressor.localhost:3000, http://image-compressor.localhost:3000, http://img-compressor.localhost:3000 {
     redir http://tools.localhost:3000/image-compressor{uri} permanent
 }
+http://background-remover.localhost:3000, http://remove-bg.localhost:3000 {
+    redir http://tools.localhost:3000/background-remover{uri} permanent
+}
 http://watermark-remover.localhost:3000, http://watermark.localhost:3000 {
     redir http://tools.localhost:3000/watermark-remover{uri} permanent
 }

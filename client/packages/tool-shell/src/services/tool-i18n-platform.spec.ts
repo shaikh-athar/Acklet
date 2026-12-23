@@ -35,9 +35,11 @@ describe('Platform & Hub i18n reactivity', () => {
   });
 
   it('localizes categories, tool names, and ToolContextService titles when switching languages', async () => {
-    const esDict = JSON.parse(readFileSync(resolve(I18N_DIR, 'es.json'), 'utf8'));
-    const jaDict = JSON.parse(readFileSync(resolve(I18N_DIR, 'ja.json'), 'utf8'));
-    const arDict = JSON.parse(readFileSync(resolve(I18N_DIR, 'ar.json'), 'utf8'));
+    const readLocale = (code: string) =>
+      JSON.parse(readFileSync(resolve(I18N_DIR, `${code}.json`), 'utf8'));
+    const esDict = readLocale('es');
+    const jaDict = readLocale('ja');
+    const arDict = readLocale('ar');
 
     const injector = createEnvironmentInjector(
       [

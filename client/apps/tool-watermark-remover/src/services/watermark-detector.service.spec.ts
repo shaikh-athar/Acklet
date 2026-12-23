@@ -90,4 +90,66 @@ describe('WatermarkDetectorService (Phase 3 Intelligent Detection)', () => {
     expect(result.regions.length).toBe(0);
     expect(result.confidence).toBe(0);
   });
+
+  it('produces zero false positives on a clean portrait with skin, eyes, dark shirt, and bright desk edge', () => {
+    const width = 128;
+    const height = 128;
+    const portrait = createTestImageData(width, height, [140, 142, 145, 255]);
+
+    // Smooth gradient studio background
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        const idx = (y * width + x) * 4;
+        portrait.data[idx] = Math.round(130 + (x / width) * 30);
+        portrait.data[idx + 1] = Math.round(132 + (y / height) * 20);
+        portrait.data[idx + 2] = Math.round(138 + (x / width) * 25);
+      }
+    }
+
+    // Warm skin-tone face region (center) with dark eye ellipses
+    for (let y = 26; y < 58; y++) {
+      for (let x = 48; x < 80; x++) {
+        const idx = (y * width + x) * 4;
+        portrait.data[idx] = 198;
+        portrait.data[idx + 1] = 148;
+        portrait.data[idx + 2] = 122;
+      }
+    }
+    for (const ex of [56, 70]) {
+      for (let y = 38; y < 42; y++) {
+        for (let x = ex - 3; x <= ex + 3; x++) {
+          const idx = (y * width + x) * 4;
+          portrait.data[idx] = 35;
+          portrait.data[idx + 1] = 28;
+          portrait.data[idx + 2] = 24;
+        }
+      }
+    }
+
+    // Navy polo shirt torso/sleeves
+    for (let y = 60; y < 104; y++) {
+      for (let x = 32; x < 96; x++) {
+        const idx = (y * width + x) * 4;
+        portrait.data[idx] = 16;
+        portrait.data[idx + 1] = 32;
+        portrait.data[idx + 2] = 64;
+      }
+    }
+
+    // Bright light-gray desk edge along bottom 24px
+    for (let y = 104; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        const idx = (y * width + x) * 4;
+        portrait.data[idx] = 228;
+        portrait.data[idx + 1] = 230;
+        portrait.data[idx + 2] = 234;
+      }
+    }
+
+    for (const sensitivity of ['low', 'medium', 'high'] as const) {
+      const res = service.detectWatermarks(portrait, { sensitivity });
+      expect(res.detected).toBe(false);
+      expect(res.regionsCount).toBe(0);
+    }
+  });
 });

@@ -219,31 +219,6 @@
   background: rgba(255, 255, 255, 0.15);
 }
 
-/* Toast */
-.wm-toast {
-  position: absolute;
-  bottom: var(--ts-space-20, 20px);
-  left: 50%;
-  transform: translateX(-50%);
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 16px;
-  border-radius: 9999px;
-  background: var(--ts-surface-raised, var(--surface));
-  border: 1px solid var(--accent, #3B82F6);
-  color: var(--text, #F3F4F6);
-  font-size: 13px;
-  font-weight: 500;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
-  z-index: 60;
-  pointer-events: none;
-}
-
-.toast-check-icon {
-  color: var(--accent, #3B82F6);
-}
-
 /* Animations */
 .animate-fade-in {
   animation: fadeIn 200ms ease-out forwards;

@@ -10,6 +10,7 @@ import { TsAnimatedIconComponent } from '../icon/ts-animated-icon.component';
 import { TsToolTileComponent } from '../primitive/ts-tool-tile.component';
 import { TsTooltipDirective } from '../primitive/ts-tooltip.directive';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 export const FAVORITES_KEY = 'acklet.tools.favorites';
 export const RECENT_KEY = 'acklet.tools.recent';
 
@@ -17,7 +18,7 @@ export const RECENT_KEY = 'acklet.tools.recent';
   selector: 'ts-tool-list',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, TsIconComponent, TsAnimatedIconComponent, TsToolTileComponent, TsTooltipDirective],
+  imports: [CommonModule, TsIconComponent, TsAnimatedIconComponent, TsToolTileComponent, TsTooltipDirective, TranslocoPipe],
   template: `
     <nav class="ts-tool-list-container" [class.is-rail]="isRail()" [attr.aria-label]="i18n.t('shell.sidebar.toolsNavAria')">
       
@@ -436,7 +437,7 @@ export const RECENT_KEY = 'acklet.tools.recent';
       background: var(--ts-surface-inset, rgba(255, 255, 255, 0.08));
       color: var(--text-3, #71717A);
       border: 1px solid var(--border, rgba(255, 255, 255, 0.08));
-      margin-left: 6px;
+      margin-inline-start: 6px;
     }
 
     .ts-categories-label {
@@ -614,14 +615,14 @@ export const RECENT_KEY = 'acklet.tools.recent';
     */
     .ts-tree-sub-menu {
       margin-top: 8px;
-      margin-left: 20px;
-      padding-left: 10px;
-      border-left: 1px solid var(--ts-tree-line, rgba(15, 23, 42, 0.08));
+      margin-inline-start: 20px;
+      padding-inline-start: 10px;
+      border-inline-start: 1px solid var(--ts-tree-line, rgba(15, 23, 42, 0.08));
       position: relative;
     }
 
     .ts-tree-sub-menu.has-active {
-      border-left-color: var(--accent-border);
+      border-inline-start-color: var(--accent-border);
     }
 
     .ts-tree-sub-menu > li {

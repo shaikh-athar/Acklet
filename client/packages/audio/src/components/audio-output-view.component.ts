@@ -23,6 +23,7 @@ import {
 } from '../audio-time.util';
 import { AckletAudioPlayerComponent } from './acklet-audio-player.component';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 export interface AudioDownloadOption {
   id: 'trimmed' | 'full';
   label: string;
@@ -33,7 +34,7 @@ export interface AudioDownloadOption {
 @Component({
   selector: 'acklet-audio-output-view',
   standalone: true,
-  imports: [CommonModule, HlmButton, TsIconComponent, TsTooltipDirective, TsDropboxButtonComponent, AckletAudioPlayerComponent],
+  imports: [CommonModule, HlmButton, TsIconComponent, TsTooltipDirective, TsDropboxButtonComponent, AckletAudioPlayerComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section
@@ -60,9 +61,9 @@ export interface AudioDownloadOption {
         </div>
       </div>
 
-      <div class="ao-summary-grid" aria-label="Output audio summary">
+      <div class="ao-summary-grid" [attr.aria-label]="'audioShared.audioOutputView.outputAudioSummaryAria' | transloco">
         <div class="ao-stat ao-stat-wide">
-          <span class="ao-stat-label">File name</span>
+          <span class="ao-stat-label">{{ 'audioShared.audioOutputView.fileName' | transloco }}</span>
           @if (isRenamingMain()) {
             <div class="ao-rename-row">
               <input
@@ -72,7 +73,7 @@ export interface AudioDownloadOption {
                 (input)="renameMainDraft.set($any($event.target).value)"
                 (keydown.enter)="commitMainRename()"
                 (keydown.escape)="cancelMainRename()"
-                aria-label="New file name"
+                [attr.aria-label]="'audioShared.audioOutputView.newFileNameAria' | transloco"
               />
               @if (mainExt()) {
                 <span class="ao-rename-ext font-mono">.{{ mainExt() }}</span>
@@ -81,8 +82,8 @@ export interface AudioDownloadOption {
                 type="button"
                 class="ao-inline-icon-btn is-confirm"
                 (click)="commitMainRename()"
-                tsTooltip="Save name"
-                aria-label="Save file name"
+                [tsTooltip]="'audioShared.audioOutputView.saveName' | transloco"
+                [attr.aria-label]="'audioShared.audioOutputView.saveFileNameAria' | transloco"
               >
                 <ts-icon name="check" [size]="14" />
               </button>
@@ -90,8 +91,8 @@ export interface AudioDownloadOption {
                 type="button"
                 class="ao-inline-icon-btn"
                 (click)="cancelMainRename()"
-                tsTooltip="Cancel"
-                aria-label="Cancel rename"
+                [tsTooltip]="'common.actions.cancel' | transloco"
+                [attr.aria-label]="'audioShared.audioOutputView.cancelRenameAria' | transloco"
               >
                 <ts-icon name="x" [size]="14" />
               </button>
@@ -103,8 +104,8 @@ export interface AudioDownloadOption {
                 type="button"
                 class="ao-inline-icon-btn"
                 (click)="startMainRename()"
-                tsTooltip="Rename file"
-                aria-label="Rename converted file"
+                [tsTooltip]="'audioShared.audioOutputView.renameFile' | transloco"
+                [attr.aria-label]="'audioShared.audioOutputView.renameConvertedFileAria' | transloco"
               >
                 <ts-icon name="pencil" [size]="13" />
               </button>
@@ -112,11 +113,11 @@ export interface AudioDownloadOption {
           }
         </div>
         <div class="ao-stat">
-          <span class="ao-stat-label">Format</span>
+          <span class="ao-stat-label">{{ 'audioShared.audioOutputView.format' | transloco }}</span>
           <span class="ao-stat-value">{{ result().formatLabel }}</span>
         </div>
         <div class="ao-stat">
-          <span class="ao-stat-label">Size</span>
+          <span class="ao-stat-label">{{ 'audioShared.audioOutputView.size' | transloco }}</span>
           <span class="ao-stat-value font-mono">{{ formattedSize() }}</span>
         </div>
         <div class="ao-stat">
@@ -130,18 +131,18 @@ export interface AudioDownloadOption {
       @if (previewUrl(); as srcUrl) {
         @if (batchItems().length <= 1) {
           <div class="ao-preview-box">
-            <span class="ao-stat-label">Preview</span>
+            <span class="ao-stat-label">{{ 'audioShared.audioOutputView.preview' | transloco }}</span>
             <acklet-audio-player
               [src]="srcUrl"
               [durationHintSec]="result().durationSec"
-              ariaLabel="Preview processed audio output"
+              [ariaLabel]="'audioShared.audioOutputView.previewProcessedAudioOutputAria' | transloco"
             />
           </div>
         }
       }
 
       @if (batchItems().length > 1) {
-        <div class="ao-batch-list" aria-label="Converted batch tracks">
+        <div class="ao-batch-list" [attr.aria-label]="'audioShared.audioOutputView.convertedBatchTracksAria' | transloco">
           @for (item of batchItems(); track item.filename + '_' + $index; let i = $index) {
             <div class="ao-batch-item-row">
               @if (renamingBatchIndex() === i) {
@@ -153,7 +154,7 @@ export interface AudioDownloadOption {
                     (input)="renameBatchDraft.set($any($event.target).value)"
                     (keydown.enter)="commitBatchRename(i)"
                     (keydown.escape)="cancelBatchRename()"
-                    aria-label="Rename track"
+                    [attr.aria-label]="'audioShared.audioOutputView.renameTrackAria' | transloco"
                   />
                   @if (batchItemExt(item.filename)) {
                     <span class="ao-rename-ext font-mono">.{{ batchItemExt(item.filename) }}</span>
@@ -162,8 +163,8 @@ export interface AudioDownloadOption {
                     type="button"
                     class="ao-inline-icon-btn is-confirm"
                     (click)="commitBatchRename(i)"
-                    tsTooltip="Save name"
-                    aria-label="Save track name"
+                    [tsTooltip]="'audioShared.audioOutputView.saveName' | transloco"
+                    [attr.aria-label]="'audioShared.audioOutputView.saveTrackNameAria' | transloco"
                   >
                     <ts-icon name="check" [size]="14" />
                   </button>
@@ -171,8 +172,8 @@ export interface AudioDownloadOption {
                     type="button"
                     class="ao-inline-icon-btn"
                     (click)="cancelBatchRename()"
-                    tsTooltip="Cancel"
-                    aria-label="Cancel rename"
+                    [tsTooltip]="'common.actions.cancel' | transloco"
+                    [attr.aria-label]="'audioShared.audioOutputView.cancelRenameAria' | transloco"
                   >
                     <ts-icon name="x" [size]="14" />
                   </button>
@@ -186,7 +187,7 @@ export interface AudioDownloadOption {
                       <span class="ao-batch-detail-pill font-mono">{{ badge }}</span>
                     }
                     <span class="font-mono ao-batch-meta">{{ formatSize(item.sizeBytes) }}</span>
-                    <span class="ao-batch-dot" aria-hidden="true">&middot;</span>
+                    <span class="ao-batch-dot" aria-hidden="true">{{ 'audioShared.audioOutputView.middot' | transloco }}</span>
                     <span class="font-mono ao-batch-meta">{{ formatItemDuration(item.durationSec) }}</span>
                   </div>
                 </div>
@@ -195,7 +196,7 @@ export interface AudioDownloadOption {
                     type="button"
                     class="ao-inline-icon-btn"
                     (click)="startBatchRename(i, item.filename)"
-                    tsTooltip="Rename file"
+                    [tsTooltip]="'audioShared.audioOutputView.renameFile' | transloco"
                     [attr.aria-label]="'Rename ' + item.filename"
                   >
                     <ts-icon name="pencil" [size]="14" />
@@ -204,7 +205,7 @@ export interface AudioDownloadOption {
                     type="button"
                     class="ao-batch-dl-btn"
                     (click)="downloadBatchItem.emit(item)"
-                    tsTooltip="Download file"
+                    [tsTooltip]="'audioShared.audioOutputView.downloadFile' | transloco"
                     [attr.aria-label]="'Download ' + item.filename"
                   >
                     <ts-icon name="download" [size]="15" />
@@ -237,7 +238,7 @@ export interface AudioDownloadOption {
                 (click)="toggleMenu($event)"
                 aria-haspopup="menu"
                 [attr.aria-expanded]="isMenuOpen()"
-                aria-label="More download options"
+                [attr.aria-label]="'audioShared.audioOutputView.moreDownloadOptionsAria' | transloco"
               >
                 <ts-icon [name]="isMenuOpen() ? 'chevron-up' : 'chevron-down'" [size]="14" />
               </button>
@@ -248,7 +249,7 @@ export interface AudioDownloadOption {
                 class="ao-dropdown-menu"
                 [class.is-closing]="downloadMenu.closing()"
                 role="menu"
-                aria-label="Download options"
+                [attr.aria-label]="'audioShared.audioOutputView.downloadOptionsAria' | transloco"
               >
                 @for (opt of downloadOptions(); track opt.id) {
                   <button
@@ -270,8 +271,7 @@ export interface AudioDownloadOption {
         } @else {
           <button
             type="button"
-            hlmBtn
-            variant="default"
+            hlmBtn variant="default"
             class="ao-primary-btn"
             (click)="download.emit()"
           >
@@ -300,8 +300,7 @@ export interface AudioDownloadOption {
         @if (convertAgainLabel()) {
           <button
             type="button"
-            hlmBtn
-            variant="outline"
+            hlmBtn variant="outline"
             class="ao-again-btn"
             (click)="convertAgain.emit()"
           >
@@ -312,8 +311,7 @@ export interface AudioDownloadOption {
 
         <button
           type="button"
-          hlmBtn
-          variant="outline"
+          hlmBtn variant="outline"
           class="ao-danger-outline-btn"
           (click)="startOver.emit()"
         >
@@ -324,8 +322,7 @@ export interface AudioDownloadOption {
         @if (crossToolLabel() && batchItems().length <= 1) {
           <button
             type="button"
-            hlmBtn
-            variant="outline"
+            hlmBtn variant="outline"
             class="ao-handoff-btn"
             (click)="openInOtherTool.emit()"
           >

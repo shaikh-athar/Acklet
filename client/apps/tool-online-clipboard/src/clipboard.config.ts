@@ -6,13 +6,12 @@ export const CLIPBOARD_CONFIG = {
   maxTotalShareSizeBytes: 500 * 1024 * 1024, // 500 MB total clipboard capacity
   textWarningThreshold: 0.9, // 90%
   chunkSize: 5 * 1024 * 1024, // 5 MB
-  toastDurationMs: 6000,
   syncHighlightDurationMs: 1500,
   defaultExpiryHours: 168, // 7 days default
   retentionOptions: [
-    { label: '7 Days', hours: 168 },
-    { label: '10 Days', hours: 240 },
-    { label: '20 Days', hours: 480 }
+    { label: 'clipboard.settingsModal.retention7Days', hours: 168 },
+    { label: 'clipboard.settingsModal.retention10Days', hours: 240 },
+    { label: 'clipboard.settingsModal.retention20Days', hours: 480 }
   ]
 } as const;
 
@@ -38,74 +37,74 @@ export interface FileTypeMetadata {
 
 export const FILE_TYPE_MAP: Record<string, FileTypeMetadata> = {
   // Images
-  jpg: { category: 'images', label: 'JPEG Image', icon: 'image', color: '#10B981', bgTint: 'rgba(16, 185, 129, 0.08)' },
-  jpeg: { category: 'images', label: 'JPEG Image', icon: 'image', color: '#10B981', bgTint: 'rgba(16, 185, 129, 0.08)' },
-  png: { category: 'images', label: 'PNG Image', icon: 'image', color: '#10B981', bgTint: 'rgba(16, 185, 129, 0.08)' },
-  gif: { category: 'images', label: 'GIF Image', icon: 'image', color: '#10B981', bgTint: 'rgba(16, 185, 129, 0.08)' },
-  webp: { category: 'images', label: 'WebP Image', icon: 'image', color: '#10B981', bgTint: 'rgba(16, 185, 129, 0.08)' },
-  svg: { category: 'images', label: 'SVG Vector', icon: 'image', color: '#10B981', bgTint: 'rgba(16, 185, 129, 0.08)' },
-  bmp: { category: 'images', label: 'BMP Image', icon: 'image', color: '#10B981', bgTint: 'rgba(16, 185, 129, 0.08)' },
-  avif: { category: 'images', label: 'AVIF Image', icon: 'image', color: '#10B981', bgTint: 'rgba(16, 185, 129, 0.08)' },
+  jpg: { category: 'images', label: 'clipboard.clipboard.jpegImage', icon: 'image', color: '#10B981', bgTint: 'rgba(16, 185, 129, 0.08)' },
+  jpeg: { category: 'images', label: 'clipboard.clipboard.jpegImage', icon: 'image', color: '#10B981', bgTint: 'rgba(16, 185, 129, 0.08)' },
+  png: { category: 'images', label: 'clipboard.clipboard.pngImage', icon: 'image', color: '#10B981', bgTint: 'rgba(16, 185, 129, 0.08)' },
+  gif: { category: 'images', label: 'clipboard.clipboard.gifImage', icon: 'image', color: '#10B981', bgTint: 'rgba(16, 185, 129, 0.08)' },
+  webp: { category: 'images', label: 'clipboard.clipboard.webpImage', icon: 'image', color: '#10B981', bgTint: 'rgba(16, 185, 129, 0.08)' },
+  svg: { category: 'images', label: 'clipboard.clipboard.svgVector', icon: 'image', color: '#10B981', bgTint: 'rgba(16, 185, 129, 0.08)' },
+  bmp: { category: 'images', label: 'clipboard.clipboard.bmpImage', icon: 'image', color: '#10B981', bgTint: 'rgba(16, 185, 129, 0.08)' },
+  avif: { category: 'images', label: 'clipboard.clipboard.avifImage', icon: 'image', color: '#10B981', bgTint: 'rgba(16, 185, 129, 0.08)' },
 
   // PDFs
-  pdf: { category: 'pdfs', label: 'PDF Document', icon: 'file-text', color: '#EF4444', bgTint: 'rgba(239, 68, 68, 0.08)' },
+  pdf: { category: 'pdfs', label: 'clipboard.clipboard.pdfDocument', icon: 'file-text', color: '#EF4444', bgTint: 'rgba(239, 68, 68, 0.08)' },
 
   // Documents (Word / Rich Text)
-  doc: { category: 'documents', label: 'Word Document', icon: 'file-text', color: '#2563EB', bgTint: 'rgba(37, 99, 235, 0.08)' },
-  docx: { category: 'documents', label: 'Word Document', icon: 'file-text', color: '#2563EB', bgTint: 'rgba(37, 99, 235, 0.08)' },
-  odt: { category: 'documents', label: 'OpenDocument Text', icon: 'file-text', color: '#2563EB', bgTint: 'rgba(37, 99, 235, 0.08)' },
-  rtf: { category: 'documents', label: 'Rich Text', icon: 'file-text', color: '#2563EB', bgTint: 'rgba(37, 99, 235, 0.08)' },
+  doc: { category: 'documents', label: 'clipboard.clipboard.wordDocument', icon: 'file-text', color: '#2563EB', bgTint: 'rgba(37, 99, 235, 0.08)' },
+  docx: { category: 'documents', label: 'clipboard.clipboard.wordDocument', icon: 'file-text', color: '#2563EB', bgTint: 'rgba(37, 99, 235, 0.08)' },
+  odt: { category: 'documents', label: 'clipboard.clipboard.opendocumentText', icon: 'file-text', color: '#2563EB', bgTint: 'rgba(37, 99, 235, 0.08)' },
+  rtf: { category: 'documents', label: 'clipboard.clipboard.richText', icon: 'file-text', color: '#2563EB', bgTint: 'rgba(37, 99, 235, 0.08)' },
 
   // Spreadsheets
-  xls: { category: 'spreadsheets', label: 'Excel Spreadsheet', icon: 'table', color: '#059669', bgTint: 'rgba(5, 150, 105, 0.08)' },
-  xlsx: { category: 'spreadsheets', label: 'Excel Spreadsheet', icon: 'table', color: '#059669', bgTint: 'rgba(5, 150, 105, 0.08)' },
-  csv: { category: 'spreadsheets', label: 'CSV Spreadsheet', icon: 'table', color: '#059669', bgTint: 'rgba(5, 150, 105, 0.08)' },
-  ods: { category: 'spreadsheets', label: 'OpenDocument Spreadsheet', icon: 'table', color: '#059669', bgTint: 'rgba(5, 150, 105, 0.08)' },
+  xls: { category: 'spreadsheets', label: 'clipboard.clipboard.excelSpreadsheet', icon: 'table', color: '#059669', bgTint: 'rgba(5, 150, 105, 0.08)' },
+  xlsx: { category: 'spreadsheets', label: 'clipboard.clipboard.excelSpreadsheet', icon: 'table', color: '#059669', bgTint: 'rgba(5, 150, 105, 0.08)' },
+  csv: { category: 'spreadsheets', label: 'clipboard.clipboard.csvSpreadsheet', icon: 'table', color: '#059669', bgTint: 'rgba(5, 150, 105, 0.08)' },
+  ods: { category: 'spreadsheets', label: 'clipboard.clipboard.opendocumentSpreadsheet', icon: 'table', color: '#059669', bgTint: 'rgba(5, 150, 105, 0.08)' },
 
   // Presentations
-  ppt: { category: 'presentations', label: 'PowerPoint Presentation', icon: 'presentation', color: '#EA580C', bgTint: 'rgba(234, 88, 12, 0.08)' },
-  pptx: { category: 'presentations', label: 'PowerPoint Presentation', icon: 'presentation', color: '#EA580C', bgTint: 'rgba(234, 88, 12, 0.08)' },
-  key: { category: 'presentations', label: 'Keynote Presentation', icon: 'presentation', color: '#EA580C', bgTint: 'rgba(234, 88, 12, 0.08)' },
-  odp: { category: 'presentations', label: 'OpenDocument Presentation', icon: 'presentation', color: '#EA580C', bgTint: 'rgba(234, 88, 12, 0.08)' },
+  ppt: { category: 'presentations', label: 'clipboard.clipboard.powerpointPresentation', icon: 'presentation', color: '#EA580C', bgTint: 'rgba(234, 88, 12, 0.08)' },
+  pptx: { category: 'presentations', label: 'clipboard.clipboard.powerpointPresentation', icon: 'presentation', color: '#EA580C', bgTint: 'rgba(234, 88, 12, 0.08)' },
+  key: { category: 'presentations', label: 'clipboard.clipboard.keynotePresentation', icon: 'presentation', color: '#EA580C', bgTint: 'rgba(234, 88, 12, 0.08)' },
+  odp: { category: 'presentations', label: 'clipboard.clipboard.opendocumentPresentation', icon: 'presentation', color: '#EA580C', bgTint: 'rgba(234, 88, 12, 0.08)' },
 
   // Videos
-  mp4: { category: 'videos', label: 'MP4 Video', icon: 'video', color: '#9333EA', bgTint: 'rgba(147, 51, 234, 0.08)' },
-  mov: { category: 'videos', label: 'QuickTime Video', icon: 'video', color: '#9333EA', bgTint: 'rgba(147, 51, 234, 0.08)' },
-  mkv: { category: 'videos', label: 'MKV Video', icon: 'video', color: '#9333EA', bgTint: 'rgba(147, 51, 234, 0.08)' },
-  webm: { category: 'videos', label: 'WebM Video', icon: 'video', color: '#9333EA', bgTint: 'rgba(147, 51, 234, 0.08)' },
-  avi: { category: 'videos', label: 'AVI Video', icon: 'video', color: '#9333EA', bgTint: 'rgba(147, 51, 234, 0.08)' },
+  mp4: { category: 'videos', label: 'clipboard.clipboard.mp4Video', icon: 'video', color: '#9333EA', bgTint: 'rgba(147, 51, 234, 0.08)' },
+  mov: { category: 'videos', label: 'clipboard.clipboard.quicktimeVideo', icon: 'video', color: '#9333EA', bgTint: 'rgba(147, 51, 234, 0.08)' },
+  mkv: { category: 'videos', label: 'clipboard.clipboard.mkvVideo', icon: 'video', color: '#9333EA', bgTint: 'rgba(147, 51, 234, 0.08)' },
+  webm: { category: 'videos', label: 'clipboard.clipboard.webmVideo', icon: 'video', color: '#9333EA', bgTint: 'rgba(147, 51, 234, 0.08)' },
+  avi: { category: 'videos', label: 'clipboard.clipboard.aviVideo', icon: 'video', color: '#9333EA', bgTint: 'rgba(147, 51, 234, 0.08)' },
 
   // Audio
-  mp3: { category: 'audio', label: 'MP3 Audio', icon: 'music', color: '#DB2777', bgTint: 'rgba(219, 39, 119, 0.08)' },
-  wav: { category: 'audio', label: 'WAV Audio', icon: 'music', color: '#DB2777', bgTint: 'rgba(219, 39, 119, 0.08)' },
-  m4a: { category: 'audio', label: 'M4A Audio', icon: 'music', color: '#DB2777', bgTint: 'rgba(219, 39, 119, 0.08)' },
-  flac: { category: 'audio', label: 'FLAC Audio', icon: 'music', color: '#DB2777', bgTint: 'rgba(219, 39, 119, 0.08)' },
-  aac: { category: 'audio', label: 'AAC Audio', icon: 'music', color: '#DB2777', bgTint: 'rgba(219, 39, 119, 0.08)' },
+  mp3: { category: 'audio', label: 'clipboard.clipboard.mp3Audio', icon: 'music', color: '#DB2777', bgTint: 'rgba(219, 39, 119, 0.08)' },
+  wav: { category: 'audio', label: 'clipboard.clipboard.wavAudio', icon: 'music', color: '#DB2777', bgTint: 'rgba(219, 39, 119, 0.08)' },
+  m4a: { category: 'audio', label: 'clipboard.clipboard.m4aAudio', icon: 'music', color: '#DB2777', bgTint: 'rgba(219, 39, 119, 0.08)' },
+  flac: { category: 'audio', label: 'clipboard.clipboard.flacAudio', icon: 'music', color: '#DB2777', bgTint: 'rgba(219, 39, 119, 0.08)' },
+  aac: { category: 'audio', label: 'clipboard.clipboard.aacAudio', icon: 'music', color: '#DB2777', bgTint: 'rgba(219, 39, 119, 0.08)' },
 
   // Archives
-  zip: { category: 'archives', label: 'ZIP Archive', icon: 'folder-archive', color: '#D97706', bgTint: 'rgba(217, 119, 6, 0.08)' },
-  rar: { category: 'archives', label: 'RAR Archive', icon: 'folder-archive', color: '#D97706', bgTint: 'rgba(217, 119, 6, 0.08)' },
-  '7z': { category: 'archives', label: '7-Zip Archive', icon: 'folder-archive', color: '#D97706', bgTint: 'rgba(217, 119, 6, 0.08)' },
-  tar: { category: 'archives', label: 'TAR Archive', icon: 'folder-archive', color: '#D97706', bgTint: 'rgba(217, 119, 6, 0.08)' },
-  gz: { category: 'archives', label: 'GZip Archive', icon: 'folder-archive', color: '#D97706', bgTint: 'rgba(217, 119, 6, 0.08)' },
+  zip: { category: 'archives', label: 'clipboard.clipboard.zipArchive', icon: 'folder-archive', color: '#D97706', bgTint: 'rgba(217, 119, 6, 0.08)' },
+  rar: { category: 'archives', label: 'clipboard.clipboard.rarArchive', icon: 'folder-archive', color: '#D97706', bgTint: 'rgba(217, 119, 6, 0.08)' },
+  '7z': { category: 'archives', label: 'clipboard.clipboard.k7ZipArchive', icon: 'folder-archive', color: '#D97706', bgTint: 'rgba(217, 119, 6, 0.08)' },
+  tar: { category: 'archives', label: 'clipboard.clipboard.tarArchive', icon: 'folder-archive', color: '#D97706', bgTint: 'rgba(217, 119, 6, 0.08)' },
+  gz: { category: 'archives', label: 'clipboard.clipboard.gzipArchive', icon: 'folder-archive', color: '#D97706', bgTint: 'rgba(217, 119, 6, 0.08)' },
 
   // Code & text
-  txt: { category: 'code', label: 'Plain Text', icon: 'file-code', color: '#64748B', bgTint: 'rgba(100, 116, 139, 0.08)' },
-  md: { category: 'code', label: 'Markdown', icon: 'file-code', color: '#64748B', bgTint: 'rgba(100, 116, 139, 0.08)' },
-  json: { category: 'code', label: 'JSON Document', icon: 'file-code', color: '#64748B', bgTint: 'rgba(100, 116, 139, 0.08)' },
-  xml: { category: 'code', label: 'XML File', icon: 'file-code', color: '#64748B', bgTint: 'rgba(100, 116, 139, 0.08)' },
-  js: { category: 'code', label: 'JavaScript', icon: 'file-code', color: '#64748B', bgTint: 'rgba(100, 116, 139, 0.08)' },
-  ts: { category: 'code', label: 'TypeScript', icon: 'file-code', color: '#64748B', bgTint: 'rgba(100, 116, 139, 0.08)' },
-  py: { category: 'code', label: 'Python Script', icon: 'file-code', color: '#64748B', bgTint: 'rgba(100, 116, 139, 0.08)' },
-  java: { category: 'code', label: 'Java File', icon: 'file-code', color: '#64748B', bgTint: 'rgba(100, 116, 139, 0.08)' },
-  html: { category: 'code', label: 'HTML File', icon: 'file-code', color: '#64748B', bgTint: 'rgba(100, 116, 139, 0.08)' },
-  css: { category: 'code', label: 'CSS Stylesheet', icon: 'file-code', color: '#64748B', bgTint: 'rgba(100, 116, 139, 0.08)' },
-  sql: { category: 'code', label: 'SQL Script', icon: 'file-code', color: '#64748B', bgTint: 'rgba(100, 116, 139, 0.08)' }
+  txt: { category: 'code', label: 'clipboard.device.plainText', icon: 'file-code', color: '#64748B', bgTint: 'rgba(100, 116, 139, 0.08)' },
+  md: { category: 'code', label: 'clipboard.clipboard.markdown', icon: 'file-code', color: '#64748B', bgTint: 'rgba(100, 116, 139, 0.08)' },
+  json: { category: 'code', label: 'clipboard.clipboard.jsonDocument', icon: 'file-code', color: '#64748B', bgTint: 'rgba(100, 116, 139, 0.08)' },
+  xml: { category: 'code', label: 'clipboard.clipboard.xmlFile', icon: 'file-code', color: '#64748B', bgTint: 'rgba(100, 116, 139, 0.08)' },
+  js: { category: 'code', label: 'clipboard.clipboard.javascript', icon: 'file-code', color: '#64748B', bgTint: 'rgba(100, 116, 139, 0.08)' },
+  ts: { category: 'code', label: 'clipboard.clipboard.typescript', icon: 'file-code', color: '#64748B', bgTint: 'rgba(100, 116, 139, 0.08)' },
+  py: { category: 'code', label: 'clipboard.clipboard.pythonScript', icon: 'file-code', color: '#64748B', bgTint: 'rgba(100, 116, 139, 0.08)' },
+  java: { category: 'code', label: 'clipboard.clipboard.javaFile', icon: 'file-code', color: '#64748B', bgTint: 'rgba(100, 116, 139, 0.08)' },
+  html: { category: 'code', label: 'clipboard.clipboard.htmlFile', icon: 'file-code', color: '#64748B', bgTint: 'rgba(100, 116, 139, 0.08)' },
+  css: { category: 'code', label: 'clipboard.clipboard.cssStylesheet', icon: 'file-code', color: '#64748B', bgTint: 'rgba(100, 116, 139, 0.08)' },
+  sql: { category: 'code', label: 'clipboard.clipboard.sqlScript', icon: 'file-code', color: '#64748B', bgTint: 'rgba(100, 116, 139, 0.08)' }
 };
 
 export const FALLBACK_FILE_METADATA: FileTypeMetadata = {
   category: 'other',
-  label: 'File',
+  label: 'clipboard.clipboard.file',
   icon: 'file',
   color: '#6B7280',
   bgTint: 'rgba(107, 114, 128, 0.08)'
@@ -114,7 +113,7 @@ export const FALLBACK_FILE_METADATA: FileTypeMetadata = {
 export function resolveFileMetadata(filename: string, mime?: string): FileTypeMetadata {
   if (mime && mime.startsWith('image/')) {
     const ext = filename?.split('.').pop()?.toLowerCase() || 'png';
-    return FILE_TYPE_MAP[ext] || { ...FILE_TYPE_MAP['png'], label: 'Image' };
+    return FILE_TYPE_MAP[ext] || { ...FILE_TYPE_MAP['png'], label: 'clipboard.clipboard.image' };
   }
 
   const ext = filename?.split('.').pop()?.toLowerCase();

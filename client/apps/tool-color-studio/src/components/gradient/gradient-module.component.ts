@@ -26,10 +26,13 @@ import {
 import { TsIconComponent } from '@acklet/tool-shell';
 import { GradientRepairComponent } from './gradient-repair.component';
 
+import { TranslocoPipe } from '@jsverse/transloco';
+import { tKey } from '@acklet/shared';
+import { translateDirectionLabel, translateGradientName } from '../../utils/color-i18n';
 @Component({
   selector: 'app-gradient-module',
   standalone: true,
-  imports: [CommonModule, FormsModule, TsIconComponent, GradientRepairComponent],
+  imports: [CommonModule, FormsModule, TsIconComponent, GradientRepairComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="gradient-stage-container">
@@ -37,8 +40,8 @@ import { GradientRepairComponent } from './gradient-repair.component';
       <!-- Single Workspace Module Header -->
       <div class="workspace-module-header">
         <div class="header-titles">
-          <h2 class="workspace-title">Gradient Generator</h2>
-          <p class="workspace-subtitle">Design linear, radial, and conic CSS gradients with multiple color stops.</p>
+          <h2 class="workspace-title">{{ 'color-studio.gradientModule.gradientGenerator' | transloco }}</h2>
+          <p class="workspace-subtitle">{{ 'color-studio.gradientModule.designLinearRadialAndConicCss' | transloco }}</p>
         </div>
         <div class="workspace-actions">
           <!-- Intelligent Repair Action -->
@@ -46,11 +49,11 @@ import { GradientRepairComponent } from './gradient-repair.component';
             type="button" 
             class="toolbar-action-btn repair-btn" 
             (click)="openRepairModal()"
-            title="Intelligent Gradient Repair & Auto Improve"
-            aria-label="Repair Gradient"
+            [attr.title]="'color-studio.gradientModule.intelligentGradientRepairAutoImproveTitl' | transloco"
+            [attr.aria-label]="'color-studio.gradientModule.repairGradientAria' | transloco"
           >
             <ts-icon name="wand-2" [size]="14" />
-            <span>Repair Gradient</span>
+            <span>{{ 'color-studio.gradientModule.repairGradientAria' | transloco }}</span>
           </button>
 
           <!-- Undo Gradient Change -->
@@ -59,11 +62,11 @@ import { GradientRepairComponent } from './gradient-repair.component';
             class="toolbar-action-btn" 
             [disabled]="!state.canUndoGradient()"
             (click)="state.undoGradient()"
-            title="Undo gradient change"
-            aria-label="Undo"
+            [attr.title]="'color-studio.gradientModule.undoGradientChangeTitle' | transloco"
+            [attr.aria-label]="'color-studio.gradientModule.undoAria' | transloco"
           >
             <ts-icon name="rotate-ccw" [size]="14" />
-            <span>Undo</span>
+            <span>{{ 'color-studio.gradientModule.undoAria' | transloco }}</span>
           </button>
 
           <!-- Redo Gradient Change -->
@@ -72,66 +75,66 @@ import { GradientRepairComponent } from './gradient-repair.component';
             class="toolbar-action-btn" 
             [disabled]="!state.canRedoGradient()"
             (click)="state.redoGradient()"
-            title="Redo gradient change"
-            aria-label="Redo"
+            [attr.title]="'color-studio.gradientModule.redoGradientChangeTitle' | transloco"
+            [attr.aria-label]="'color-studio.gradientModule.redoAria' | transloco"
           >
             <ts-icon name="rotate-cw" [size]="14" />
-            <span>Redo</span>
+            <span>{{ 'color-studio.gradientModule.redoAria' | transloco }}</span>
           </button>
 
           <button 
             type="button" 
             class="toolbar-action-btn" 
             (click)="reverseStops()"
-            title="Reverse color stops order"
+            [attr.title]="'color-studio.gradientModule.reverseColorStopsOrderTitle' | transloco"
           >
             <ts-icon name="refresh-cw" [size]="14" />
-            <span>Reverse</span>
+            <span>{{ 'color-studio.gradientModule.reverse' | transloco }}</span>
           </button>
           <button 
             type="button" 
             class="toolbar-action-btn" 
             (click)="distributeStops()"
-            title="Distribute unlocked stops evenly"
+            [attr.title]="'color-studio.gradientModule.distributeUnlockedStopsEvenlyTitle' | transloco"
           >
             <ts-icon name="sliders" [size]="14" />
-            <span>Distribute</span>
+            <span>{{ 'color-studio.gradientModule.distribute' | transloco }}</span>
           </button>
           <button 
             type="button" 
             class="toolbar-action-btn" 
             (click)="randomizeGradient()"
-            title="Generate random gradient"
+            [attr.title]="'color-studio.gradientModule.generateRandomGradientTitle' | transloco"
           >
             <ts-icon name="sparkles" [size]="14" />
-            <span>Random</span>
+            <span>{{ 'color-studio.gradientModule.random' | transloco }}</span>
           </button>
           <button 
             type="button" 
             class="toolbar-action-btn" 
             (click)="resetToDefaults()"
-            title="Reset to default gradient"
+            [attr.title]="'color-studio.gradientModule.resetToDefaultGradientTitle' | transloco"
           >
             <ts-icon name="rotate-ccw" [size]="14" />
-            <span>Reset</span>
+            <span>{{ 'color-studio.gradientModule.reset' | transloco }}</span>
           </button>
           <button 
             type="button" 
             class="toolbar-action-btn" 
             (click)="saveCurrentGradient()"
-            title="Save gradient to bookmarks"
+            [attr.title]="'color-studio.gradientModule.saveGradientToBookmarksTitle' | transloco"
           >
             <ts-icon name="bookmark" [size]="14" />
-            <span>Save</span>
+            <span>{{ 'common.actions.save' | transloco }}</span>
           </button>
           <button 
             type="button" 
             class="toolbar-action-btn primary" 
             (click)="copyCss()"
-            title="Copy CSS to clipboard"
+            [attr.title]="'color-studio.gradientModule.copyCssToClipboardTitle' | transloco"
           >
             <ts-icon name="copy" [size]="14" />
-            <span>Copy CSS</span>
+            <span>{{ 'color-studio.gradientModule.copyCss' | transloco }}</span>
           </button>
         </div>
       </div>
@@ -146,7 +149,7 @@ import { GradientRepairComponent } from './gradient-repair.component';
           <div class="viewport-card">
             <div class="viewport-card-header">
               <div class="viewport-meta-badge">
-                <span class="type-pill">{{ currentType() | uppercase }}</span>
+                <span class="type-pill">{{ ('color-studio.gradientModule.types.' + currentType()) | transloco }}</span>
                 <span class="details-pill">{{ getGradientSummary() }}</span>
               </div>
 
@@ -157,9 +160,9 @@ import { GradientRepairComponent } from './gradient-repair.component';
                   class="backdrop-pill" 
                   [class.active]="previewBackdrop() === 'checkerboard'"
                   (click)="setBackdrop('checkerboard')"
-                  data-tooltip="Checkerboard transparency"
-                  title="Checkerboard (Transparency)"
-                  aria-label="Checkerboard transparency backdrop"
+                  [attr.data-tooltip]="'color-studio.gradientModule.checkerboardTransparency' | transloco"
+                  [attr.title]="'color-studio.gradientModule.checkerboardTransparencyTitle' | transloco"
+                  [attr.aria-label]="'color-studio.gradientModule.checkerboardTransparencyBackdropAria' | transloco"
                 >
                   <span class="checkerboard-icon-tile"></span>
                 </button>
@@ -168,9 +171,9 @@ import { GradientRepairComponent } from './gradient-repair.component';
                   class="backdrop-pill" 
                   [class.active]="previewBackdrop() === 'dark'"
                   (click)="setBackdrop('dark')"
-                  data-tooltip="Dark background"
-                  title="Dark Background"
-                  aria-label="Dark background backdrop"
+                  [attr.data-tooltip]="'color-studio.gradientModule.darkBackground' | transloco"
+                  [attr.title]="'color-studio.gradientModule.darkBackgroundTitle' | transloco"
+                  [attr.aria-label]="'color-studio.gradientModule.darkBackgroundBackdropAria' | transloco"
                 >
                   <span class="color-dot dot-dark"></span>
                 </button>
@@ -179,9 +182,9 @@ import { GradientRepairComponent } from './gradient-repair.component';
                   class="backdrop-pill" 
                   [class.active]="previewBackdrop() === 'light'"
                   (click)="setBackdrop('light')"
-                  data-tooltip="Light background"
-                  title="Light Background"
-                  aria-label="Light background backdrop"
+                  [attr.data-tooltip]="'color-studio.gradientModule.lightBackground' | transloco"
+                  [attr.title]="'color-studio.gradientModule.lightBackgroundTitle' | transloco"
+                  [attr.aria-label]="'color-studio.gradientModule.lightBackgroundBackdropAria' | transloco"
                 >
                   <span class="color-dot dot-light"></span>
                 </button>
@@ -204,8 +207,8 @@ import { GradientRepairComponent } from './gradient-repair.component';
             <!-- Interactive Gradient Rail Track -->
             <div class="rail-container">
               <div class="rail-header">
-                <span class="rail-title">Interactive Gradient Rail</span>
-                <span class="rail-hint">Click rail to add a stop</span>
+                <span class="rail-title">{{ 'color-studio.gradientModule.interactiveGradientRail' | transloco }}</span>
+                <span class="rail-hint">{{ 'color-studio.gradientModule.clickRailToAddAStop' | transloco }}</span>
               </div>
               <div 
                 #railElement
@@ -222,8 +225,8 @@ import { GradientRepairComponent } from './gradient-repair.component';
                     (mousedown)="startStopDrag($event, stop.id, idx)"
                     (touchstart)="startStopDrag($event, stop.id, idx)"
                     (click)="$event.stopPropagation(); selectStop(stop.id)"
-                    [attr.title]="stop.color + ' at ' + stop.position + '% (drag to adjust)'"
-                    [attr.aria-label]="'Gradient stop ' + (idx + 1) + ': ' + stop.color + ' at ' + stop.position + '%'"
+                    [attr.title]="'color-studio.gradientModule.railMarkerTitle' | transloco : { v0: stop.color, v1: stop.position }"
+                    [attr.aria-label]="'color-studio.gradientModule.railMarkerAria' | transloco : { v0: (idx + 1), v1: stop.color, v2: stop.position }"
                   ></div>
                 }
               </div>
@@ -233,29 +236,29 @@ import { GradientRepairComponent } from './gradient-repair.component';
             <div class="stops-management-section">
               <div class="stops-section-header">
                 <div class="stops-title-wrap">
-                  <h3 class="card-section-title">Color Stops ({{ stops().length }})</h3>
-                  <span class="stops-subtext">Drag or edit stop positions (0–100%)</span>
+                  <h3 class="card-section-title">{{ 'color-studio.gradientModule.colorStops' | transloco : { v0: (stops().length) } }}</h3>
+                  <span class="stops-subtext">{{ 'color-studio.gradientModule.dragOrEditStopPositions0' | transloco }}</span>
                 </div>
                 <div class="stops-section-actions">
                   <button 
                     type="button" 
                     class="action-btn-sm" 
                     (click)="addStop()"
-                    title="Add new color stop"
-                    aria-label="Add new color stop"
+                    [attr.title]="'color-studio.gradientModule.addNewColorStopTitle' | transloco"
+                    [attr.aria-label]="'color-studio.gradientModule.addNewColorStopTitle' | transloco"
                   >
                     <ts-icon name="plus" [size]="13" />
-                    <span>Add Stop</span>
+                    <span>{{ 'color-studio.gradientModule.addStop' | transloco }}</span>
                   </button>
                   <button 
                     type="button" 
                     class="action-btn-sm" 
                     (click)="populateFromSharedPalette()"
-                    title="Replace stops with shared palette"
-                    aria-label="Import palette from shared colors"
+                    [attr.title]="'color-studio.gradientModule.replaceStopsWithSharedPaletteTitle' | transloco"
+                    [attr.aria-label]="'color-studio.gradientModule.importPaletteFromSharedColorsAria' | transloco"
                   >
                     <ts-icon name="layers" [size]="13" />
-                    <span>Import Palette</span>
+                    <span>{{ 'color-studio.gradientModule.importPalette' | transloco }}</span>
                   </button>
                 </div>
               </div>
@@ -275,12 +278,11 @@ import { GradientRepairComponent } from './gradient-repair.component';
                     <div class="stop-color-input-wrapper">
                       <input 
                         type="color" 
-                        #stopColorPicker
-                        class="native-color-picker" 
+                        #stopColorPicker class="native-color-picker" 
                         [ngModel]="stop.color" 
                         (ngModelChange)="updateStopColor(stop.id, $event)"
-                        title="Select stop color"
-                        aria-label="Select stop color"
+                        [attr.title]="'color-studio.gradientModule.selectStopColorTitle' | transloco"
+                        [attr.aria-label]="'color-studio.gradientModule.selectStopColorTitle' | transloco"
                       />
                       <input 
                         type="text" 
@@ -289,8 +291,8 @@ import { GradientRepairComponent } from './gradient-repair.component';
                         (change)="onHexInputBlur(stop.id, $event)"
                         maxlength="7"
                         spellcheck="false"
-                        title="Edit stop HEX color"
-                        aria-label="Stop HEX color value"
+                        [attr.title]="'color-studio.gradientModule.editStopHexColorTitle' | transloco"
+                        [attr.aria-label]="'color-studio.gradientModule.stopHexColorValueAria' | transloco"
                       />
                     </div>
 
@@ -303,8 +305,8 @@ import { GradientRepairComponent } from './gradient-repair.component';
                         class="stop-range-slider"
                         [ngModel]="stop.position" 
                         (ngModelChange)="onPositionSliderChange(stop.id, $event, idx)"
-                        [attr.title]="'Stop position: ' + stop.position + '%'"
-                        aria-label="Stop position percentage slider"
+                        [attr.title]="'color-studio.gradientModule.stopPositionTitle' | transloco : { v0: stop.position }"
+                        [attr.aria-label]="'color-studio.gradientModule.stopPositionPercentageSliderAria' | transloco"
                       />
                       <div class="position-input-box" [class.has-error]="isStopPositionInvalid(stop.id)">
                         <input 
@@ -315,8 +317,8 @@ import { GradientRepairComponent } from './gradient-repair.component';
                           [ngModel]="stop.position"
                           (ngModelChange)="onPositionNumberChange(stop.id, $event, idx)"
                           (blur)="onPositionNumberBlur(stop.id, $event, idx)"
-                          [attr.title]="'Stop position: ' + stop.position + '% (valid range: ' + getStopMinBound(idx) + '% – ' + getStopMaxBound(idx) + '%)'"
-                          aria-label="Stop position percentage number"
+                          [attr.title]="'color-studio.gradientModule.stopPositionRangeTitle' | transloco : { v0: stop.position, v1: getStopMinBound(idx), v2: getStopMaxBound(idx) }"
+                          [attr.aria-label]="'color-studio.gradientModule.stopPositionPercentageNumberAria' | transloco"
                         />
                         <span class="percent-sym">%</span>
                       </div>
@@ -329,10 +331,10 @@ import { GradientRepairComponent } from './gradient-repair.component';
                         class="row-action-icon"
                         [class.locked]="stop.locked"
                         (click)="$event.stopPropagation(); toggleLock(stop.id)"
-                        [attr.data-tooltip]="stop.locked ? 'Unlock color stop' : 'Lock color stop'"
+                        [attr.data-tooltip]="(stop.locked ? 'color-studio.gradientModule.unlockColorStop' : 'color-studio.gradientModule.lockColorStop') | transloco"
                         data-tooltip-pos="left"
-                        [title]="stop.locked ? 'Unlock color stop' : 'Lock color stop'"
-                        [attr.aria-label]="stop.locked ? 'Unlock color stop' : 'Lock color stop'"
+                        [title]="(stop.locked ? 'color-studio.gradientModule.unlockColorStop' : 'color-studio.gradientModule.lockColorStop') | transloco"
+                        [attr.aria-label]="(stop.locked ? 'color-studio.gradientModule.unlockColorStop' : 'color-studio.gradientModule.lockColorStop') | transloco"
                       >
                         <ts-icon [name]="stop.locked ? 'lock' : 'unlock'" [size]="13" />
                       </button>
@@ -341,10 +343,10 @@ import { GradientRepairComponent } from './gradient-repair.component';
                         type="button" 
                         class="row-action-icon" 
                         (click)="$event.stopPropagation(); triggerNativePicker(stopColorPicker)"
-                        data-tooltip="Edit color stop"
+                        [attr.data-tooltip]="'color-studio.gradientModule.editColorStop' | transloco"
                         data-tooltip-pos="left"
-                        title="Edit color stop"
-                        aria-label="Edit color stop"
+                        [attr.title]="'color-studio.gradientModule.editColorStop' | transloco"
+                        [attr.aria-label]="'color-studio.gradientModule.editColorStop' | transloco"
                       >
                         <ts-icon name="palette" [size]="13" />
                       </button>
@@ -353,10 +355,10 @@ import { GradientRepairComponent } from './gradient-repair.component';
                         type="button" 
                         class="row-action-icon" 
                         (click)="$event.stopPropagation(); saveStopColor(stop.color)"
-                        data-tooltip="Save color stop"
+                        [attr.data-tooltip]="'color-studio.gradientModule.saveColorStop' | transloco"
                         data-tooltip-pos="left"
-                        title="Save color stop"
-                        aria-label="Save color stop"
+                        [attr.title]="'color-studio.gradientModule.saveColorStop' | transloco"
+                        [attr.aria-label]="'color-studio.gradientModule.saveColorStop' | transloco"
                       >
                         <ts-icon name="bookmark" [size]="13" />
                       </button>
@@ -366,10 +368,10 @@ import { GradientRepairComponent } from './gradient-repair.component';
                           type="button" 
                           class="row-action-icon delete-icon" 
                           (click)="$event.stopPropagation(); removeStop(stop.id)" 
-                          data-tooltip="Remove color stop"
+                          [attr.data-tooltip]="'color-studio.gradientModule.removeColorStop' | transloco"
                           data-tooltip-pos="left"
-                          title="Remove color stop"
-                          aria-label="Remove color stop"
+                          [attr.title]="'color-studio.gradientModule.removeColorStop' | transloco"
+                          [attr.aria-label]="'color-studio.gradientModule.removeColorStop' | transloco"
                         >
                           <ts-icon name="trash-2" [size]="13" />
                         </button>
@@ -385,11 +387,11 @@ import { GradientRepairComponent } from './gradient-repair.component';
                   type="button" 
                   class="secondary-outline-btn"
                   (click)="sendStopsToSharedPalette()"
-                  title="Send all stop colors to shared workspace palette"
-                  aria-label="Send all stop colors to shared workspace palette"
+                  [attr.title]="'color-studio.gradientModule.sendAllStopColorsToShared' | transloco"
+                  [attr.aria-label]="'color-studio.gradientModule.sendAllStopColorsToShared' | transloco"
                 >
                   <ts-icon name="send" [size]="13" />
-                  <span>Send All Stops to Shared Palette</span>
+                  <span>{{ 'color-studio.gradientModule.sendAllStopsToSharedPalette' | transloco }}</span>
                 </button>
               </div>
             </div>
@@ -402,7 +404,7 @@ import { GradientRepairComponent } from './gradient-repair.component';
 
           <!-- Type Selector & Orientation Controls -->
           <div class="control-card">
-            <h3 class="card-section-title">Gradient Parameters</h3>
+            <h3 class="card-section-title">{{ 'color-studio.gradientModule.gradientParameters' | transloco }}</h3>
 
             <!-- 3 Gradient Types: Linear, Radial, Conic -->
             <div class="type-segmented-control">
@@ -413,7 +415,7 @@ import { GradientRepairComponent } from './gradient-repair.component';
                 (click)="setType('linear')"
               >
                 <ts-icon name="sliders-horizontal" [size]="14" />
-                <span>Linear</span>
+                <span>{{ 'color-studio.gradientModule.linear' | transloco }}</span>
               </button>
               <button 
                 type="button" 
@@ -422,7 +424,7 @@ import { GradientRepairComponent } from './gradient-repair.component';
                 (click)="setType('radial')"
               >
                 <ts-icon name="compass" [size]="14" />
-                <span>Radial</span>
+                <span>{{ 'color-studio.gradientModule.radial' | transloco }}</span>
               </button>
               <button 
                 type="button" 
@@ -431,7 +433,7 @@ import { GradientRepairComponent } from './gradient-repair.component';
                 (click)="setType('conic')"
               >
                 <ts-icon name="refresh-cw" [size]="14" />
-                <span>Conic</span>
+                <span>{{ 'color-studio.gradientModule.conic' | transloco }}</span>
               </button>
             </div>
 
@@ -439,7 +441,7 @@ import { GradientRepairComponent } from './gradient-repair.component';
             @if (currentType() === 'linear') {
               <div class="parameter-group">
                 <div class="param-header">
-                  <label class="param-label" for="angle-slider">Angle</label>
+                  <label class="param-label" for="angle-slider">{{ 'color-studio.gradientModule.angle' | transloco }}</label>
                   <div class="param-value-wrap">
                     <input 
                       type="number" 
@@ -449,7 +451,7 @@ import { GradientRepairComponent } from './gradient-repair.component';
                       [ngModel]="currentAngle()" 
                       (ngModelChange)="onAngleChange($event)"
                       id="angle-slider"
-                      aria-label="Linear gradient angle"
+                      [attr.aria-label]="'color-studio.gradientModule.linearGradientAngleAria' | transloco"
                     />
                     <span class="unit-deg">°</span>
                   </div>
@@ -462,7 +464,7 @@ import { GradientRepairComponent } from './gradient-repair.component';
                   class="styled-range-slider"
                   [ngModel]="currentAngle()" 
                   (ngModelChange)="onAngleChange($event)"
-                  aria-label="Angle range slider"
+                  [attr.aria-label]="'color-studio.gradientModule.angleRangeSliderAria' | transloco"
                 />
 
                 <!-- Direction Presets Grid -->
@@ -473,7 +475,7 @@ import { GradientRepairComponent } from './gradient-repair.component';
                       class="dir-preset-btn"
                       [class.active]="currentAngle() === preset.angle"
                       (click)="onAngleChange(preset.angle)"
-                      [title]="preset.label + ' (' + preset.angle + '°)'"
+                      [title]="translateDirectionLabel(preset.label) + ' (' + preset.angle + '°)'"
                     >
                       {{ preset.angle }}°
                     </button>
@@ -486,7 +488,7 @@ import { GradientRepairComponent } from './gradient-repair.component';
             @if (currentType() === 'radial') {
               <div class="parameter-group">
                 <div class="subparam-row">
-                  <span class="subparam-label">Shape</span>
+                  <span class="subparam-label">{{ 'color-studio.gradientModule.shape' | transloco }}</span>
                   <div class="toggle-pill-group">
                     <button 
                       type="button" 
@@ -494,7 +496,7 @@ import { GradientRepairComponent } from './gradient-repair.component';
                       [class.active]="currentShape() === 'circle'"
                       (click)="setShape('circle')"
                     >
-                      Circle
+                      {{ 'color-studio.gradientModule.circle' | transloco }}
                     </button>
                     <button 
                       type="button" 
@@ -502,18 +504,18 @@ import { GradientRepairComponent } from './gradient-repair.component';
                       [class.active]="currentShape() === 'ellipse'"
                       (click)="setShape('ellipse')"
                     >
-                      Ellipse
+                      {{ 'color-studio.gradientModule.ellipse' | transloco }}
                     </button>
                   </div>
                 </div>
 
                 <div class="subparam-row">
-                  <span class="subparam-label">Extent</span>
+                  <span class="subparam-label">{{ 'color-studio.gradientModule.extent' | transloco }}</span>
                   <select 
                     class="styled-select"
                     [ngModel]="currentExtent()"
                     (ngModelChange)="setExtent($event)"
-                    aria-label="Radial gradient extent"
+                    [attr.aria-label]="'color-studio.gradientModule.radialGradientExtentAria' | transloco"
                   >
                     <option value="farthest-corner">farthest-corner</option>
                     <option value="closest-side">closest-side</option>
@@ -525,7 +527,7 @@ import { GradientRepairComponent } from './gradient-repair.component';
                 <!-- Center Position Presets -->
                 <div class="subparam-block">
                   <div class="param-header">
-                    <span class="subparam-label">Center Position</span>
+                    <span class="subparam-label">{{ 'color-studio.gradientModule.centerPosition' | transloco }}</span>
                     <span class="coord-label">{{ currentPosX() }}% , {{ currentPosY() }}%</span>
                   </div>
 
@@ -554,7 +556,7 @@ import { GradientRepairComponent } from './gradient-repair.component';
                         class="styled-range-slider"
                         [ngModel]="currentPosX()" 
                         (ngModelChange)="onPosXChange($event)"
-                        aria-label="Position X percent"
+                        [attr.aria-label]="'color-studio.gradientModule.positionXPercentAria' | transloco"
                       />
                       <span class="axis-val">{{ currentPosX() }}%</span>
                     </div>
@@ -568,7 +570,7 @@ import { GradientRepairComponent } from './gradient-repair.component';
                         class="styled-range-slider"
                         [ngModel]="currentPosY()" 
                         (ngModelChange)="onPosYChange($event)"
-                        aria-label="Position Y percent"
+                        [attr.aria-label]="'color-studio.gradientModule.positionYPercentAria' | transloco"
                       />
                       <span class="axis-val">{{ currentPosY() }}%</span>
                     </div>
@@ -581,7 +583,7 @@ import { GradientRepairComponent } from './gradient-repair.component';
             @if (currentType() === 'conic') {
               <div class="parameter-group">
                 <div class="param-header">
-                  <label class="param-label" for="conic-angle-slider">Starting Angle</label>
+                  <label class="param-label" for="conic-angle-slider">{{ 'color-studio.gradientModule.startingAngle' | transloco }}</label>
                   <div class="param-value-wrap">
                     <input 
                       type="number" 
@@ -591,7 +593,7 @@ import { GradientRepairComponent } from './gradient-repair.component';
                       [ngModel]="currentAngle()" 
                       (ngModelChange)="onAngleChange($event)"
                       id="conic-angle-slider"
-                      aria-label="Conic starting angle"
+                      [attr.aria-label]="'color-studio.gradientModule.conicStartingAngleAria' | transloco"
                     />
                     <span class="unit-deg">°</span>
                   </div>
@@ -604,13 +606,13 @@ import { GradientRepairComponent } from './gradient-repair.component';
                   class="styled-range-slider"
                   [ngModel]="currentAngle()" 
                   (ngModelChange)="onAngleChange($event)"
-                  aria-label="Conic starting angle slider"
+                  [attr.aria-label]="'color-studio.gradientModule.conicStartingAngleSliderAria' | transloco"
                 />
 
                 <!-- Conic Center Position -->
                 <div class="subparam-block">
                   <div class="param-header">
-                    <span class="subparam-label">Center Point</span>
+                    <span class="subparam-label">{{ 'color-studio.gradientModule.centerPoint' | transloco }}</span>
                     <span class="coord-label">{{ currentPosX() }}% , {{ currentPosY() }}%</span>
                   </div>
 
@@ -639,7 +641,7 @@ import { GradientRepairComponent } from './gradient-repair.component';
                         class="styled-range-slider"
                         [ngModel]="currentPosX()" 
                         (ngModelChange)="onPosXChange($event)"
-                        aria-label="Conic center X percent"
+                        [attr.aria-label]="'color-studio.gradientModule.conicCenterXPercentAria' | transloco"
                       />
                       <span class="axis-val">{{ currentPosX() }}%</span>
                     </div>
@@ -653,7 +655,7 @@ import { GradientRepairComponent } from './gradient-repair.component';
                         class="styled-range-slider"
                         [ngModel]="currentPosY()" 
                         (ngModelChange)="onPosYChange($event)"
-                        aria-label="Conic center Y percent"
+                        [attr.aria-label]="'color-studio.gradientModule.conicCenterYPercentAria' | transloco"
                       />
                       <span class="axis-val">{{ currentPosY() }}%</span>
                     </div>
@@ -667,7 +669,7 @@ import { GradientRepairComponent } from './gradient-repair.component';
           <!-- Generated CSS Output & Export Suite -->
           <div class="control-card">
             <div class="card-header-with-action">
-              <h3 class="card-section-title">CSS Code & Export</h3>
+              <h3 class="card-section-title">{{ 'color-studio.gradientModule.cssCodeExport' | transloco }}</h3>
               <div class="rule-mode-toggles">
                 <button 
                   type="button" 
@@ -675,7 +677,7 @@ import { GradientRepairComponent } from './gradient-repair.component';
                   [class.active]="!fullRuleMode()"
                   (click)="fullRuleMode.set(false)"
                 >
-                  Property
+                  {{ 'color-studio.gradientModule.property' | transloco }}
                 </button>
                 <button 
                   type="button" 
@@ -683,7 +685,7 @@ import { GradientRepairComponent } from './gradient-repair.component';
                   [class.active]="fullRuleMode()"
                   (click)="fullRuleMode.set(true)"
                 >
-                  Full Rule
+                  {{ 'color-studio.gradientModule.fullRule' | transloco }}
                 </button>
               </div>
             </div>
@@ -699,17 +701,17 @@ import { GradientRepairComponent } from './gradient-repair.component';
                 type="button" 
                 class="export-btn export-btn-accent" 
                 (click)="copyCss()"
-                title="Copy CSS to clipboard"
+                [attr.title]="'color-studio.gradientModule.copyCssToClipboardTitle' | transloco"
               >
                 <ts-icon name="copy" [size]="14" />
-                <span>Copy CSS</span>
+                <span>{{ 'color-studio.gradientModule.copyCss' | transloco }}</span>
               </button>
 
               <button 
                 type="button" 
                 class="export-btn" 
                 (click)="downloadCssFile()"
-                title="Download standalone CSS stylesheet"
+                [attr.title]="'color-studio.gradientModule.downloadStandaloneCssStylesheetTitle' | transloco"
               >
                 <ts-icon name="file-text" [size]="14" />
                 <span>.CSS</span>
@@ -719,7 +721,7 @@ import { GradientRepairComponent } from './gradient-repair.component';
                 type="button" 
                 class="export-btn" 
                 (click)="exportJsonFile()"
-                title="Export JSON configuration"
+                [attr.title]="'color-studio.gradientModule.exportJsonConfigurationTitle' | transloco"
               >
                 <ts-icon name="download" [size]="14" />
                 <span>JSON</span>
@@ -729,7 +731,7 @@ import { GradientRepairComponent } from './gradient-repair.component';
                 type="button" 
                 class="export-btn" 
                 (click)="downloadPng()"
-                title="Download high-resolution 1200x800 PNG image"
+                [attr.title]="'color-studio.gradientModule.downloadHighResolution1200x800PngImage' | transloco"
               >
                 <ts-icon name="image" [size]="14" />
                 <span>PNG</span>
@@ -740,20 +742,20 @@ import { GradientRepairComponent } from './gradient-repair.component';
           <!-- Saved Custom Gradients -->
           <div class="control-card">
             <div class="card-header-with-action">
-              <h3 class="card-section-title">Saved Gradients ({{ state.savedGradients().length }})</h3>
+              <h3 class="card-section-title">{{ 'color-studio.gradientModule.savedGradients' | transloco : { v0: (state.savedGradients().length) } }}</h3>
               <button 
                 type="button" 
                 class="save-inline-btn"
                 (click)="saveCurrentGradient()"
               >
                 <ts-icon name="plus" [size]="13" />
-                <span>Save</span>
+                <span>{{ 'common.actions.save' | transloco }}</span>
               </button>
             </div>
 
             @if (state.savedGradients().length === 0) {
               <div class="empty-saved-msg">
-                No saved gradients yet. Click "Save Gradient" to store your favorite gradients in LocalStorage.
+                {{ 'color-studio.gradientModule.noSavedGradientsYetClickSave' | transloco }}
               </div>
             } @else {
               <div class="saved-gradients-list">
@@ -766,7 +768,7 @@ import { GradientRepairComponent } from './gradient-repair.component';
                     tabindex="0"
                     (keydown.enter)="applySavedGradient(item)"
                     (keydown.space)="applySavedGradient(item); $event.preventDefault()"
-                    [title]="'Apply ' + item.name"
+                    [title]="'color-studio.gradientModule.applyItemTitle' | transloco : { v0: translateGradientName(item.name) }"
                   >
                     <div 
                       class="saved-item-thumb" 
@@ -788,10 +790,10 @@ import { GradientRepairComponent } from './gradient-repair.component';
                         <span 
                           class="saved-item-name" 
                         >
-                          {{ item.name }}
+                          {{ translateGradientName(item.name) }}
                         </span>
                       }
-                      <span class="saved-item-meta">{{ item.config.type | uppercase }} • {{ item.config.stops.length }} stops</span>
+                      <span class="saved-item-meta">{{ ('color-studio.gradientModule.types.' + item.config.type) | transloco }} • {{ 'color-studio.gradientModule.stops' | transloco : { v0: item.config.stops.length } }}</span>
                     </div>
 
                     <div class="saved-item-actions">
@@ -799,8 +801,8 @@ import { GradientRepairComponent } from './gradient-repair.component';
                         type="button" 
                         class="icon-ghost-btn" 
                         (click)="startRenaming(item.id, $event)"
-                        title="Rename gradient"
-                        aria-label="Rename gradient"
+                        [attr.title]="'color-studio.gradientModule.renameGradientTitle' | transloco"
+                        [attr.aria-label]="'color-studio.gradientModule.renameGradientTitle' | transloco"
                       >
                         <ts-icon name="edit" [size]="13" />
                       </button>
@@ -808,8 +810,8 @@ import { GradientRepairComponent } from './gradient-repair.component';
                         type="button" 
                         class="icon-ghost-btn delete-ghost" 
                         (click)="deleteSaved(item.id, $event)"
-                        title="Delete saved gradient"
-                        aria-label="Delete saved gradient"
+                        [attr.title]="'color-studio.gradientModule.deleteSavedGradientTitle' | transloco"
+                        [attr.aria-label]="'color-studio.gradientModule.deleteSavedGradientTitle' | transloco"
                       >
                         <ts-icon name="trash-2" [size]="13" />
                       </button>
@@ -833,10 +835,10 @@ import { GradientRepairComponent } from './gradient-repair.component';
             </div>
             <div class="inspiration-titles">
               <div class="inspiration-heading-row">
-                <h3 class="card-section-title">Inspiration Presets</h3>
-                <span class="inspiration-count-badge">{{ filteredPresets().length }} presets</span>
+                <h3 class="card-section-title">{{ 'color-studio.gradientModule.inspirationPresets' | transloco }}</h3>
+                <span class="inspiration-count-badge">{{ 'color-studio.gradientModule.presets' | transloco : { v0: (filteredPresets().length) } }}</span>
               </div>
-              <p class="inspiration-subtitle">Curated linear, radial, and conic gradients ready for modern UI design.</p>
+              <p class="inspiration-subtitle">{{ 'color-studio.gradientModule.curatedLinearRadialAndConicGradients' | transloco }}</p>
             </div>
           </div>
 
@@ -848,7 +850,7 @@ import { GradientRepairComponent } from './gradient-repair.component';
                 [class.active]="presetFilter() === cat.id"
                 (click)="presetFilter.set(cat.id)"
               >
-                {{ cat.label }}
+                {{ cat.label | transloco }}
               </button>
             }
           </div>
@@ -859,7 +861,7 @@ import { GradientRepairComponent } from './gradient-repair.component';
             <div 
               class="landscape-preset-card" 
               (click)="applyPreset(preset)"
-              [title]="'Apply preset: ' + preset.name"
+              [title]="'color-studio.gradientModule.applyPresetTitle' | transloco : { v0: translateGradientName(preset.name) }"
               role="button"
               tabindex="0"
               (keydown.enter)="applyPreset(preset)"
@@ -872,14 +874,14 @@ import { GradientRepairComponent } from './gradient-repair.component';
                 <div class="swatch-hover-overlay">
                   <span class="apply-pill">
                     <ts-icon name="check" [size]="12" />
-                    <span>Apply Gradient</span>
+                    <span>{{ 'color-studio.gradientModule.applyGradient' | transloco }}</span>
                   </span>
                 </div>
               </div>
               <div class="landscape-preset-footer">
                 <div class="preset-info-row">
-                  <span class="preset-name">{{ preset.name }}</span>
-                  <span class="preset-type-tag" [attr.data-type]="preset.config.type">{{ preset.config.type }}</span>
+                  <span class="preset-name">{{ translateGradientName(preset.name) }}</span>
+                  <span class="preset-type-tag" [attr.data-type]="preset.config.type">{{ ('color-studio.gradientModule.types.' + preset.config.type) | transloco }}</span>
                 </div>
                 <div class="preset-meta-row">
                   <div class="preset-stops-preview">
@@ -887,7 +889,7 @@ import { GradientRepairComponent } from './gradient-repair.component';
                       <span class="preset-stop-dot" [style.background]="s.color" [title]="s.color"></span>
                     }
                   </div>
-                  <span class="preset-stops-count">{{ preset.config.stops.length }} stops</span>
+                  <span class="preset-stops-count">{{ 'color-studio.gradientModule.stops' | transloco : { v0: (preset.config.stops.length) } }}</span>
                 </div>
               </div>
             </div>
@@ -2723,6 +2725,8 @@ import { GradientRepairComponent } from './gradient-repair.component';
 export class GradientModuleComponent implements OnDestroy {
   public state = inject(ColorStudioStateService);
   public gradientService = inject(GradientService);
+  public readonly translateDirectionLabel = translateDirectionLabel;
+  public readonly translateGradientName = translateGradientName;
 
   @ViewChild('railElement') public railElement?: ElementRef<HTMLDivElement>;
 
@@ -2747,15 +2751,15 @@ export class GradientModuleComponent implements OnDestroy {
   public directionPresets = DIRECTION_PRESETS;
   public radialPositions = RADIAL_POSITIONS;
   public inspirationCategories = [
-    { id: 'all', label: 'All' },
-    { id: 'popular', label: 'Popular' },
-    { id: 'nature', label: 'Nature' },
-    { id: 'modern', label: 'Modern' },
-    { id: 'warm', label: 'Warm' },
-    { id: 'cool', label: 'Cool' },
-    { id: 'dark', label: 'Dark' },
-    { id: 'radial', label: 'Radial' },
-    { id: 'conic', label: 'Conic' }
+    { id: 'all', label: 'color-studio.gradientModule.categories.all' },
+    { id: 'popular', label: 'color-studio.gradientModule.categories.popular' },
+    { id: 'nature', label: 'color-studio.gradientModule.categories.nature' },
+    { id: 'modern', label: 'color-studio.gradientModule.categories.modern' },
+    { id: 'warm', label: 'color-studio.gradientModule.categories.warm' },
+    { id: 'cool', label: 'color-studio.gradientModule.categories.cool' },
+    { id: 'dark', label: 'color-studio.gradientModule.categories.dark' },
+    { id: 'radial', label: 'color-studio.gradientModule.categories.radial' },
+    { id: 'conic', label: 'color-studio.gradientModule.categories.conic' }
   ];
 
   // ── Computed Values ──
@@ -2861,7 +2865,7 @@ export class GradientModuleComponent implements OnDestroy {
 
   public removeStop(id: string): void {
     if (this.stops().length <= 2) {
-      this.state.showToast('Gradients must contain at least 2 stops');
+      this.state.showToast(tKey('color-studio.gradientModule.gradientsMustContainAtLeast2'));
       return;
     }
     const updated = this.gradientService.removeStop(this.state.gradientConfig(), id);
@@ -3054,7 +3058,7 @@ export class GradientModuleComponent implements OnDestroy {
     this.state.pushGradientUndo();
     this.state.gradientConfig.set(repaired);
     this.closeRepairModal();
-    this.state.showToast('Applied intelligent gradient repair');
+    this.state.showToast(tKey('color-studio.gradientModule.appliedIntelligentGradientRepair'));
   }
 
   // ── Global Actions ────────────────────────────────────────────────────────
@@ -3089,7 +3093,7 @@ export class GradientModuleComponent implements OnDestroy {
         { id: 'stop-3', color: '#3B82F6', position: 100, locked: false }
       ]
     });
-    this.state.showToast('Reset gradient to defaults');
+    this.state.showToast(tKey('color-studio.gradientModule.resetGradientToDefaults'));
   }
 
   public setBackdrop(mode: 'checkerboard' | 'dark' | 'light'): void {
@@ -3188,27 +3192,27 @@ export class GradientModuleComponent implements OnDestroy {
     const config = this.state.gradientConfig();
     const content = this.gradientService.generateCssFile(config);
     this.triggerDownload(content, 'gradient.css', 'text/css');
-    this.state.showToast('Downloaded gradient.css');
+    this.state.showToast(tKey('color-studio.gradientModule.downloadedGradientCss'));
   }
 
   public exportJsonFile(): void {
     const config = this.state.gradientConfig();
     const json = this.gradientService.generateJsonExport(config);
     this.triggerDownload(json, 'gradient.json', 'application/json');
-    this.state.showToast('Exported gradient.json');
+    this.state.showToast(tKey('color-studio.gradientModule.exportedGradientJson'));
   }
 
   public downloadPng(): void {
     const config = this.state.gradientConfig();
     const canvas = this.gradientService.renderToCanvas(config, 1200, 800);
     if (!canvas) {
-      this.state.showToast('Canvas rendering unavailable');
+      this.state.showToast(tKey('color-studio.gradientModule.canvasRenderingUnavailable'));
       return;
     }
 
     canvas.toBlob(blob => {
       if (!blob) {
-        this.state.showToast('Failed to generate PNG blob');
+        this.state.showToast(tKey('color-studio.gradientModule.failedToGeneratePngBlob'));
         return;
       }
       const url = URL.createObjectURL(blob);
@@ -3219,7 +3223,7 @@ export class GradientModuleComponent implements OnDestroy {
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
-      this.state.showToast('Downloaded gradient.png (1200x800)');
+      this.state.showToast(tKey('color-studio.gradientModule.downloadedGradientPng1200x800'));
     }, 'image/png');
   }
 

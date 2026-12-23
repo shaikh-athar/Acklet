@@ -4,19 +4,20 @@ import { CommonModule } from '@angular/common';
 import { IconComponent } from '../../../shared/components/icon/icon';
 import { MOCK_SHOWCASE, ShowcaseProject } from '../../../core/mock-data/community.data';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-community-showcase',
   standalone: true,
-  imports: [CommonModule, IconComponent],
+  imports: [CommonModule, IconComponent, TranslocoPipe],
   template: `
     <div class="showcase-root page-enter">
       <!-- Hero -->
       <section class="showcase-hero gradient-mesh">
         <div class="orb orb-brand" style="width:500px;height:500px;top:-10%;right:5%"></div>
         <div class="container-main hero-inner">
-          <span class="badge badge-accent mb-3">Community Gallery</span>
-          <h1 class="hero-title">Developer Showcase</h1>
-          <p class="hero-subtitle">See how developers automate workflows and customize tools built on Acklet.</p>
+          <span class="badge badge-accent mb-3">{{ 'portal.showcase.communityGallery' | transloco }}</span>
+          <h1 class="hero-title">{{ 'portal.showcase.developerShowcase' | transloco }}</h1>
+          <p class="hero-subtitle">{{ 'portal.showcase.seeHowDevelopersAutomateWorkflowsAnd' | transloco }}</p>
         </div>
       </section>
 
@@ -24,8 +25,8 @@ import { MOCK_SHOWCASE, ShowcaseProject } from '../../../core/mock-data/communit
       <section class="section">
         <div class="container-main">
           <div class="header-row mb-8">
-            <h2 class="section-title">Submitted Workflows</h2>
-            <button class="btn btn-primary btn-sm">Share Your Workflow</button>
+            <h2 class="section-title">{{ 'portal.showcase.submittedWorkflows' | transloco }}</h2>
+            <button class="btn btn-primary btn-sm">{{ 'portal.showcase.shareYourWorkflow' | transloco }}</button>
           </div>
 
           <div class="projects-grid">
@@ -35,7 +36,7 @@ import { MOCK_SHOWCASE, ShowcaseProject } from '../../../core/mock-data/communit
                   <img [src]="p.imageUrl" class="project-img" alt="{{ p.title }}" />
                 </div>
                 <div class="card-body">
-                  <div class="author-meta mb-2">By {{ p.author }}</div>
+                  <div class="author-meta mb-2">{{ 'portal.showcase.by' | transloco : { v0: (p.author) } }}</div>
                   <h3 class="project-title">{{ p.title }}</h3>
                   <p class="project-desc">{{ p.description }}</p>
                   
@@ -48,7 +49,7 @@ import { MOCK_SHOWCASE, ShowcaseProject } from '../../../core/mock-data/communit
                   <div class="card-footer mt-6">
                     <button class="like-btn" (click)="like(p)">
                       <app-icon name="heart" class="size-4" />
-                      <span>{{ p.likesCount }} Likes</span>
+                      <span>{{ 'portal.showcase.likes' | transloco : { v0: (p.likesCount) } }}</span>
                     </button>
                   </div>
                 </div>

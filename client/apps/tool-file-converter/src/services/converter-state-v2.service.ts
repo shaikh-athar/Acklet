@@ -9,27 +9,29 @@ import {
   decodeConverterSettingsFromHash
 } from './converter-settings-hash.util';
 import { copyBlobToClipboard } from '../../../tool-image-compressor/src/services/save-destination.util';
+import { formatConverterBytes, getConverterI18n, tfc } from './converter-i18n.util';
 
 export type ConverterScreen = 'home' | 'working' | 'output';
 
 export interface PopularConversionChip {
   id: string;
+  labelKey: string;
   label: string;
   sourceExt: string;
   targetFormat: string;
 }
 
 export const POPULAR_CONVERTER_CHIPS: PopularConversionChip[] = [
-  { id: 'png-jpg', label: 'PNG to JPG', sourceExt: 'png', targetFormat: 'jpg' },
-  { id: 'jpg-webp', label: 'JPG to WebP', sourceExt: 'jpg', targetFormat: 'webp' },
-  { id: 'png-webp', label: 'PNG to WebP', sourceExt: 'png', targetFormat: 'webp' },
-  { id: 'heic-jpg', label: 'HEIC to JPG', sourceExt: 'heic', targetFormat: 'jpg' },
-  { id: 'avif-png', label: 'AVIF to PNG', sourceExt: 'avif', targetFormat: 'png' },
-  { id: 'webp-png', label: 'WebP to PNG', sourceExt: 'webp', targetFormat: 'png' }
+  { id: 'png-jpg', labelKey: 'image-converter.v2.popularChips.pngJpg', label: 'PNG to JPG', sourceExt: 'png', targetFormat: 'jpg' },
+  { id: 'jpg-webp', labelKey: 'image-converter.v2.popularChips.jpgWebp', label: 'JPG to WebP', sourceExt: 'jpg', targetFormat: 'webp' },
+  { id: 'png-webp', labelKey: 'image-converter.v2.popularChips.pngWebp', label: 'PNG to WebP', sourceExt: 'png', targetFormat: 'webp' },
+  { id: 'heic-jpg', labelKey: 'image-converter.v2.popularChips.heicJpg', label: 'HEIC to JPG', sourceExt: 'heic', targetFormat: 'jpg' },
+  { id: 'avif-png', labelKey: 'image-converter.v2.popularChips.avifPng', label: 'AVIF to PNG', sourceExt: 'avif', targetFormat: 'png' },
+  { id: 'webp-png', labelKey: 'image-converter.v2.popularChips.webpPng', label: 'WebP to PNG', sourceExt: 'webp', targetFormat: 'png' }
 ];
 
-export const AVAILABLE_OUTPUT_FORMATS: { value: string; label: string; badge?: string }[] = [
-  { value: 'webp', label: 'WEBP', badge: 'RECOMMENDED' },
+export const AVAILABLE_OUTPUT_FORMATS: { value: string; label: string; isRecommended?: boolean }[] = [
+  { value: 'webp', label: 'WEBP', isRecommended: true },
   { value: 'jpg', label: 'JPG' },
   { value: 'png', label: 'PNG' },
   { value: 'avif', label: 'AVIF' },
@@ -237,7 +239,7 @@ export class ConverterStateV2Service {
   async copyJobBlobToClipboard(jobId: string): Promise<{ success: boolean; message?: string }> {
     const job = this.jobs().find(j => j.id === jobId);
     if (!job || !job.resultBlob) {
-      return { success: false, message: 'No result available to copy' };
+      return { success: false, message: tfc(getConverterI18n(), 'image-converter.errors.noCopyResult') };
     }
     return copyBlobToClipboard(job.resultBlob);
   }
@@ -300,10 +302,7 @@ export class ConverterStateV2Service {
   }
 
   formatBytes(bytes: number): string {
-    if (bytes <= 0) return '0 B';
-    if (bytes < 1024) return `${bytes} B`;
-    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+    return formatConverterBytes(bytes, getConverterI18n());
   }
 
   // Adapter mapping ConversionJob to ImageItem for compressor's PreviewModalComponent

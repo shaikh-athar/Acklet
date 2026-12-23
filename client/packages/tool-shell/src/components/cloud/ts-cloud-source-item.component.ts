@@ -15,6 +15,7 @@ import { CloudOneDriveService } from '../../services/cloud-onedrive.service';
 import { CloudProviderId, UnifiedCloudAccount } from '../../services/cloud-accept-filter';
 import { ToolI18nService } from '../../services/tool-i18n.service';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 /**
  * Simple single-row dropdown item for cloud storage providers (`Google Drive`, `Dropbox`, `Microsoft OneDrive`).
  * Displays only the provider brand logo and name cleanly inside source dropdowns and opens the provider popup on click.
@@ -22,7 +23,7 @@ import { ToolI18nService } from '../../services/tool-i18n.service';
 @Component({
   selector: 'ts-cloud-source-item',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'csi-host',
@@ -201,7 +202,9 @@ export class TsCloudSourceItemComponent {
 
   resolvedUnconfiguredBadge(): string {
     const raw = this._unconfiguredBadge();
-    return !raw || raw === 'Coming soon' ? this.i18n.t('shell.dropzone.comingSoon') : raw;
+    if (!raw || raw === 'Coming soon') return this.i18n.t('shell.dropzone.comingSoon');
+    if (raw === 'Setup needed') return this.i18n.t('common.status.setupNeeded');
+    return raw;
   }
 
   @Input('itemIndex') set itemIndexInput(value: number) {

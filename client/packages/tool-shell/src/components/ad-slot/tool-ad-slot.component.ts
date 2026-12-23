@@ -3,10 +3,11 @@ import { Component, ChangeDetectionStrategy, computed, inject, input } from '@an
 import { CommonModule } from '@angular/common';
 import { ToolAdService } from '../../services/tool-ad.service';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'ts-ad-slot, lib-tool-ad-slot',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (isRendered()) {
@@ -16,10 +17,10 @@ import { ToolAdService } from '../../services/tool-ad.service';
         [attr.data-size]="size()"
         [attr.data-slot-id]="slotId()"
       >
-        <div class="tool-ad-label">Advertisement</div>
+        <div class="tool-ad-label">{{ 'shell.toolAdSlot.advertisement' | transloco }}</div>
         <div class="tool-ad-render-box">
           <div class="tool-ad-placeholder">
-            <span>Sponsored Slot ({{ size() }})</span>
+            <span>{{ 'shell.toolAdSlot.sponsoredSlot' | transloco : { v0: (size()) } }}</span>
           </div>
         </div>
       </div>

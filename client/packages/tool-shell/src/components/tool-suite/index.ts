@@ -1,6 +1,5 @@
 // packages/tool-shell/src/components/tool-suite/index.ts
 
-export * from './tool-toast.component';
 export * from './tool-chip.component';
 export * from './target-selector.component';
 export * from './tool-slider.component';

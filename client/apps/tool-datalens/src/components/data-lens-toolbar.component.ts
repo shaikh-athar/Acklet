@@ -2,10 +2,11 @@ import { Component, ChangeDetectionStrategy, input, output, signal, computed } f
 import { CommonModule } from '@angular/common';
 import { IconComponent } from './icon.component';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-json-lens-toolbar',
   standalone: true,
-  imports: [CommonModule, IconComponent],
+  imports: [CommonModule, IconComponent, TranslocoPipe],
   template: `
     <header class="app-shell-nav">
       <!-- Left side: Clean Brand Breadcrumb with DataLens Motif -->
@@ -23,11 +24,11 @@ import { IconComponent } from './icon.component';
         <div class="nav-tabs-pill-group">
           <button class="nav-tab-btn" [class.active]="!isDiffMode()" (click)="tabSelect.emit('formatted')">
             <app-icon name="file-code" class="icon-xs"></app-icon>
-            <span>Format</span>
+            <span>{{ 'datalens.dataLensToolbar.format' | transloco }}</span>
           </button>
           <button class="nav-tab-btn diff-highlight-tab-btn" [class.active]="isDiffMode()" (click)="diffToggle.emit()">
             <app-icon name="git-diff" class="icon-xs"></app-icon>
-            <span>Compare</span>
+            <span>{{ 'datalens.dataLensToolbar.compare' | transloco }}</span>
           </button>
         </div>
       </div>

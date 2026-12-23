@@ -2,7 +2,7 @@
 import { Injectable } from '@angular/core';
 import { ToolRegistryItem, resolveToolAccent, ToolThemeColorVariants } from '@acklet/tool-registry';
 
-export const SHARED_DEFAULT_FONT = "'Scoutie Sans', sans-serif";
+export const SHARED_DEFAULT_FONT = "var(--ts-font-active, 'Scoutie Sans', sans-serif)";
 
 export interface ToolThemeStyles {
   '--tool-accent': string;
@@ -44,7 +44,7 @@ export class ToolThemeProviderService {
     overrideAccent?: string
   ): Record<string, string> {
     const colors: ToolThemeColorVariants = resolveToolAccent(tool, mode, overrideAccent);
-    const fontStr = tool?.theme?.font?.fontFamily || SHARED_DEFAULT_FONT;
+    const fontStr = SHARED_DEFAULT_FONT;
 
     const styles: Record<string, string> = {
       '--tool-accent': colors.base,

@@ -26,6 +26,7 @@ import {
 import { formatByteSize } from '../../engine/binary-reader.util';
 import { PhotoMetadataItem } from '../../services/photo-metadata-state.service';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 export type ReviewTab = 'overview' | 'raw';
 
 interface GroupSection {
@@ -47,11 +48,11 @@ const GROUP_ICONS: Record<MetadataGroup, string> = {
 @Component({
   selector: 'app-metadata-review',
   standalone: true,
-  imports: [CommonModule, FormsModule, TsIconComponent, HlmBadge, HlmInput],
+  imports: [CommonModule, FormsModule, TsIconComponent, HlmBadge, HlmInput, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (item(); as photo) {
-      <section class="pm-inspector-card" aria-label="Photo metadata details">
+      <section class="pm-inspector-card" [attr.aria-label]="'photo-metadata.metadataReview.photoMetadataDetailsAria' | transloco">
         <!-- Unified Card Header: Photo Identity + Animated Segmented View Switcher -->
         <header class="pm-card-header">
           <div class="pm-photo-identity">
@@ -73,12 +74,12 @@ const GROUP_ICONS: Record<MetadataGroup, string> = {
                 @if (photo.parsed.gps) {
                   <span class="pm-status-pill is-warn">
                     <ts-icon name="map-pin" [size]="12" />
-                    <span>Location found</span>
+                    <span>{{ 'photo-metadata.metadataReview.locationFound' | transloco }}</span>
                   </span>
                 } @else if (!photo.parsed.hasHiddenMetadata) {
                   <span class="pm-status-pill is-clean">
                     <ts-icon name="shield-check" [size]="12" />
-                    <span>No hidden data</span>
+                    <span>{{ 'photo-metadata.photoMetadata.noHiddenData' | transloco }}</span>
                   </span>
                 } @else {
                   <span class="pm-status-pill is-info">
@@ -90,7 +91,7 @@ const GROUP_ICONS: Record<MetadataGroup, string> = {
 
               <div class="pm-photo-specs">
                 @if (photo.parsed.width > 0 && photo.parsed.height > 0) {
-                  <span>{{ photo.parsed.width }} × {{ photo.parsed.height }} px</span>
+                  <span>{{ 'photo-metadata.metadataReview.px' | transloco : { v0: (photo.parsed.width), v1: (photo.parsed.height) } }}</span>
                   <span aria-hidden="true">·</span>
                 }
                 <span>{{ formatBytes(photo.fileSize) }}</span>
@@ -100,7 +101,7 @@ const GROUP_ICONS: Record<MetadataGroup, string> = {
                 }
                 @if (photo.parsed.hasThumbnail) {
                   <span aria-hidden="true">·</span>
-                  <span>Embedded thumbnail</span>
+                  <span>{{ 'photo-metadata.metadataReview.embeddedThumbnail' | transloco }}</span>
                 }
               </div>
             </div>
@@ -110,8 +111,8 @@ const GROUP_ICONS: Record<MetadataGroup, string> = {
                 type="button"
                 class="pm-remove-photo-btn"
                 (click)="removeRequested.emit(photo.id)"
-                title="Remove this photo"
-                aria-label="Remove this photo"
+                [attr.title]="'photo-metadata.metadataReview.removeThisPhotoTitle' | transloco"
+                [attr.aria-label]="'photo-metadata.metadataReview.removeThisPhotoTitle' | transloco"
               >
                 <ts-icon name="x" [size]="15" />
               </button>
@@ -123,7 +124,7 @@ const GROUP_ICONS: Record<MetadataGroup, string> = {
             #tabNav
             class="pm-segmented-tabs"
             role="tablist"
-            aria-label="Metadata views"
+            [attr.aria-label]="'photo-metadata.metadataReview.metadataViewsAria' | transloco"
             (keydown)="onTabKeydown($event)"
           >
             <div
@@ -146,7 +147,7 @@ const GROUP_ICONS: Record<MetadataGroup, string> = {
               (click)="selectTab('overview')"
             >
               <ts-icon name="eye" [size]="14" />
-              <span>Overview</span>
+              <span>{{ 'photo-metadata.metadataReview.overview' | transloco }}</span>
             </button>
 
             <button
@@ -161,7 +162,7 @@ const GROUP_ICONS: Record<MetadataGroup, string> = {
               (click)="selectTab('raw')"
             >
               <ts-icon name="list" [size]="14" />
-              <span>All Tags (Raw)</span>
+              <span>{{ 'photo-metadata.metadataReview.allTagsRaw' | transloco }}</span>
               <span class="pm-tab-count">{{ photo.parsed.tags.length }}</span>
             </button>
           </div>
@@ -177,24 +178,24 @@ const GROUP_ICONS: Record<MetadataGroup, string> = {
               </div>
               <div class="pm-location-alert-body">
                 <div class="pm-location-alert-head">
-                  <strong>Location data found in this photo</strong>
+                  <strong>{{ 'photo-metadata.metadataReview.locationDataFoundInThisPhoto' | transloco }}</strong>
                   <span class="pm-location-sub">
-                    Embedded GPS coordinates reveal where this photo was taken.
+                    {{ 'photo-metadata.metadataReview.embeddedGpsCoordinatesRevealWhereThis' | transloco }}
                   </span>
                 </div>
 
                 <div class="pm-gps-coords-row">
                   <div class="pm-gps-coord">
-                    <span class="pm-gps-label">Latitude</span>
+                    <span class="pm-gps-label">{{ 'photo-metadata.metadataReview.latitude' | transloco }}</span>
                     <span class="pm-gps-val font-mono">{{ gps.latitude.toFixed(6) }}° ({{ gps.latitudeDms }})</span>
                   </div>
                   <div class="pm-gps-coord">
-                    <span class="pm-gps-label">Longitude</span>
+                    <span class="pm-gps-label">{{ 'photo-metadata.metadataReview.longitude' | transloco }}</span>
                     <span class="pm-gps-val font-mono">{{ gps.longitude.toFixed(6) }}° ({{ gps.longitudeDms }})</span>
                   </div>
                   @if (gps.altitude !== undefined) {
                     <div class="pm-gps-coord">
-                      <span class="pm-gps-label">Altitude</span>
+                      <span class="pm-gps-label">{{ 'photo-metadata.metadataReview.altitude' | transloco }}</span>
                       <span class="pm-gps-val font-mono">{{ gps.altitude }} m</span>
                     </div>
                   }
@@ -208,7 +209,7 @@ const GROUP_ICONS: Record<MetadataGroup, string> = {
                     class="pm-osm-link"
                   >
                     <ts-icon name="map-pin" [size]="14" />
-                    <span>Open in OpenStreetMap</span>
+                    <span>{{ 'photo-metadata.metadataReview.openInOpenstreetmap' | transloco }}</span>
                     <ts-icon name="external-link" [size]="13" />
                   </a>
                 </div>
@@ -228,13 +229,13 @@ const GROUP_ICONS: Record<MetadataGroup, string> = {
                   <div class="pm-no-meta-icon">
                     <ts-icon name="shield-check" [size]="28" />
                   </div>
-                  <h4 class="pm-no-meta-title">No hidden data found</h4>
+                  <h4 class="pm-no-meta-title">{{ 'photo-metadata.metadataReview.noHiddenDataFound' | transloco }}</h4>
                   <p class="pm-no-meta-desc">
                     This {{ photo.parsed.formatLabel || (photo.parsed.format | uppercase) }} image doesn't carry hidden camera, date, location, XMP, IPTC, or comment metadata.
                   </p>
                   <div class="pm-clean-facts-row">
                     @if (photo.parsed.width > 0 && photo.parsed.height > 0) {
-                      <span class="pm-fact-pill">{{ photo.parsed.width }} × {{ photo.parsed.height }} px</span>
+                      <span class="pm-fact-pill">{{ 'photo-metadata.metadataReview.px' | transloco : { v0: (photo.parsed.width), v1: (photo.parsed.height) } }}</span>
                     }
                     <span class="pm-fact-pill">{{ formatBytes(photo.fileSize) }}</span>
                     @if (photo.parsed.hasColorProfile) {
@@ -261,10 +262,10 @@ const GROUP_ICONS: Record<MetadataGroup, string> = {
                             <input
                               type="search"
                               class="pm-other-filter-input"
-                              placeholder="Filter other fields…"
+                              [placeholder]="'photo-metadata.metadataReview.filterOtherFieldsPlaceholder' | transloco"
                               [ngModel]="otherFilter()"
                               (ngModelChange)="otherFilter.set($event)"
-                              aria-label="Filter Other metadata fields"
+                              [attr.aria-label]="'photo-metadata.metadataReview.filterOtherMetadataFieldsAria' | transloco"
                             />
                           </div>
                           <button
@@ -272,7 +273,7 @@ const GROUP_ICONS: Record<MetadataGroup, string> = {
                             class="pm-link-btn"
                             (click)="selectTab('raw')"
                           >
-                            Search full table →
+                            {{ 'photo-metadata.metadataReview.searchFullTable' | transloco }}
                           </button>
                         </div>
                       }
@@ -342,24 +343,24 @@ const GROUP_ICONS: Record<MetadataGroup, string> = {
                     hlmInput
                     type="search"
                     class="pm-raw-search-input"
-                    placeholder="Search tag name, hex ID, source, or value…"
+                    [placeholder]="'photo-metadata.metadataReview.searchTagNameHexIdSource' | transloco"
                     [ngModel]="rawQuery()"
                     (ngModelChange)="rawQuery.set($event)"
-                    aria-label="Search all metadata tags"
+                    [attr.aria-label]="'photo-metadata.metadataReview.searchAllMetadataTagsAria' | transloco"
                   />
                   @if (rawQuery()) {
                     <button
                       type="button"
                       class="pm-raw-clear-btn"
                       (click)="rawQuery.set('')"
-                      aria-label="Clear search"
+                      [attr.aria-label]="'photo-metadata.metadataReview.clearSearchAria' | transloco"
                     >
                       <ts-icon name="x" [size]="14" />
                     </button>
                   }
                 </div>
 
-                <div class="pm-segments-strip" aria-label="File segments and chunks">
+                <div class="pm-segments-strip" [attr.aria-label]="'photo-metadata.metadataReview.fileSegmentsAndChunksAria' | transloco">
                   @for (seg of photo.parsed.segments; track $index) {
                     <span
                       class="pm-seg-pill"
@@ -376,23 +377,23 @@ const GROUP_ICONS: Record<MetadataGroup, string> = {
                 <div class="pm-raw-empty">
                   <ts-icon name="shield-check" [size]="22" class="pm-raw-empty-icon" />
                   @if (photo.parsed.tags.length === 0) {
-                    <strong>No hidden metadata tags found</strong>
-                    <span>Only standard image frame segments ({{ photo.parsed.segments.length }}) are present in this file.</span>
+                    <strong>{{ 'photo-metadata.metadataReview.noHiddenMetadataTagsFound' | transloco }}</strong>
+                    <span>{{ 'photo-metadata.metadataReview.onlyStandardImageFrameSegmentsAre' | transloco : { v0: (photo.parsed.segments.length) } }}</span>
                   } @else {
-                    <strong>No tags match "{{ rawQuery() }}"</strong>
-                    <span>Try clearing the search query to see all {{ photo.parsed.tags.length }} tags.</span>
+                    <strong>{{ 'photo-metadata.metadataReview.noTagsMatch' | transloco : { v0: (rawQuery()) } }}</strong>
+                    <span>{{ 'photo-metadata.metadataReview.tryClearingTheSearchQueryTo' | transloco : { v0: (photo.parsed.tags.length) } }}</span>
                   }
                 </div>
               } @else {
-                <div class="pm-table-wrapper" tabindex="0" role="region" aria-label="All metadata tags">
+                <div class="pm-table-wrapper" tabindex="0" role="region" [attr.aria-label]="'photo-metadata.metadataReview.allMetadataTagsAria' | transloco">
                   <table class="pm-tags-table">
                     <thead>
                       <tr>
-                        <th scope="col">Field</th>
-                        <th scope="col">Technical Tag</th>
-                        <th scope="col">Group</th>
-                        <th scope="col">Source</th>
-                        <th scope="col">Value</th>
+                        <th scope="col">{{ 'photo-metadata.metadataReview.field' | transloco }}</th>
+                        <th scope="col">{{ 'photo-metadata.metadataReview.technicalTag' | transloco }}</th>
+                        <th scope="col">{{ 'photo-metadata.metadataReview.group' | transloco }}</th>
+                        <th scope="col">{{ 'photo-metadata.metadataReview.source' | transloco }}</th>
+                        <th scope="col">{{ 'photo-metadata.metadataReview.value' | transloco }}</th>
                       </tr>
                     </thead>
                     <tbody>

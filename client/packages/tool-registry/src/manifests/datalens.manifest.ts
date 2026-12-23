@@ -4,13 +4,13 @@ import { BLUE_ACCENT } from '../accent-presets';
 
 export const DATALENS_MANIFEST: ToolRegistryItem = {
   id: 'datalens',
-  name: 'DataLens',
+  name: 'tools.datalens.name',
   slug: 'datalens',
   category: 'Formatters',
   categorySlug: 'formatters',
-  shortDescription: 'Multi-format structured data workbench to format, inspect, validate, compare, and visualize JSON, YAML, XML, and more.',
-  about: 'DataLens is a fast, keyboard-friendly structured data workbench to format, validate, inspect, compare, and transform JSON, YAML, XML, CSV, TOML, and cURL payloads with zero server transmission.\n\nAll parsing, AST validation, schema flattening, graph rendering, and diffing execute strictly within your local browser runtime memory, providing complete privacy for your sensitive data structures.',
-  description: 'Clean up messy payloads, validate syntax with line-level error indicators, compare documents with split or unified diffs, flatten hierarchical data into tables, explore interactive AST trees, and generate type contract models in 9 programming languages.\n\nDataLens works with JSON, YAML, XML, CSV, TOML, and cURL commands, with live format conversions and auto-repair for common formatting mistakes.',
+  shortDescription: 'tools.datalens.shortDescription',
+  about: 'tools.datalens.about',
+  description: 'tools.datalens.description',
   icon: 'braces',
   version: '1.0.0',
   status: 'live',
@@ -33,8 +33,8 @@ export const DATALENS_MANIFEST: ToolRegistryItem = {
   theme: {
     accent: BLUE_ACCENT,
     font: {
-      family: 'Nunito',
-      fontFamily: "'Nunito', system-ui, -apple-system, sans-serif",
+      family: 'Scoutie Sans',
+      fontFamily: "'Scoutie Sans', sans-serif",
       fallback: 'system-ui, -apple-system, sans-serif',
       source: 'google'
     },
@@ -43,54 +43,54 @@ export const DATALENS_MANIFEST: ToolRegistryItem = {
     surfaceStyle: 'solid'
   },
   facts: [
-    { label: 'Privacy', value: '100% Client-Side' },
-    { label: 'Formats', value: '6 Formats' },
-    { label: 'CodeGen', value: '9 Languages' }
+    { label: 'tools.datalens.facts.0.label', value: 'tools.datalens.facts.0.value' },
+    { label: 'tools.datalens.facts.1.label', value: 'tools.datalens.facts.1.value' },
+    { label: 'tools.datalens.facts.2.label', value: 'tools.datalens.facts.2.value' }
   ],
   highlights: [
-    { label: 'Privacy', value: '100% In-Browser', tooltip: 'Zero server uploads. Your data never leaves browser memory.' },
-    { label: 'Multi-Format', value: '6 Formats', tooltip: 'JSON, YAML, XML, CSV, TOML, and cURL commands supported.' },
-    { label: 'Inspector', value: '6 Visualizers', tooltip: 'Code, AST Tree, Table, Interactive Graph, Statistics, and CodeGen.' }
+    { label: 'tools.datalens.highlights.0.label', value: 'tools.datalens.highlights.0.value', tooltip: 'tools.datalens.highlights.0.tooltip' },
+    { label: 'tools.datalens.highlights.1.label', value: 'tools.datalens.highlights.1.value', tooltip: 'tools.datalens.highlights.1.tooltip' },
+    { label: 'tools.datalens.highlights.2.label', value: 'tools.datalens.highlights.2.value', tooltip: 'tools.datalens.highlights.2.tooltip' }
   ],
   tabs: [
-    { id: 'format', label: 'Format', icon: 'file-code' },
-    { id: 'diff', label: 'Compare', icon: 'git-diff' }
+    { id: 'format', label: 'tools.datalens.tabs.format.label', icon: 'file-code' },
+    { id: 'diff', label: 'tools.datalens.tabs.diff.label', icon: 'git-diff' }
   ],
   navLinks: [
-    { id: 'format', label: 'Format' },
-    { id: 'diff', label: 'Compare' }
+    { id: 'format', label: 'tools.datalens.tabs.format.label' },
+    { id: 'diff', label: 'tools.datalens.tabs.diff.label' }
   ],
   features: [
-    '100% client-side offline execution — zero server transmission',
-    'Multi-format support for JSON, YAML, XML, CSV, TOML, and cURL',
-    'Instant format beautify, minify, sort keys, escape/unescape, and repair',
-    'Interactive AST tree visualizer with node search and copy tools',
-    'Flattened tabular view with sortable columns and CSV/HTML export',
-    'Advanced split & unified diffing engine with word-level tokenization',
-    '9-language type contract code generator (TypeScript, Python, Go, Rust, Java, etc.)'
+    'tools.datalens.features.0',
+    'tools.datalens.features.1',
+    'tools.datalens.features.2',
+    'tools.datalens.features.3',
+    'tools.datalens.features.4',
+    'tools.datalens.features.5',
+    'tools.datalens.features.6'
   ],
   howTo: [
-    'Paste raw JSON, YAML, XML, CSV, TOML, or cURL into the editor.',
-    'Click Format to beautify or use secondary transformation tools.',
-    'Inspect data across Tree, Table, Graph, Stats, or CodeGen views.',
-    'Switch to Compare & Diff to review changes between two payloads.'
+    'tools.datalens.howTo.0',
+    'tools.datalens.howTo.1',
+    'tools.datalens.howTo.2',
+    'tools.datalens.howTo.3'
   ],
   faqs: [
     {
       id: 'privacy',
-      question: 'Is my data transmitted or stored remotely?',
-      answer: 'No. All parsing, validation, transformation, and diffing execute strictly in your local browser runtime memory.'
+      question: 'tools.datalens.faqs.0.question',
+      answer: 'tools.datalens.faqs.0.answer'
     },
     {
       id: 'formats',
-      question: 'Which data formats are supported?',
-      answer: 'DataLens natively parses and converts between JSON, YAML, XML, CSV, TOML, and cURL commands.'
+      question: 'tools.datalens.faqs.1.question',
+      answer: 'tools.datalens.faqs.1.answer'
     }
   ],
   related: ['clipboard', 'qr', 'barcode', 'image-converter'],
   seo: {
-    title: 'DataLens — Multi-Format JSON Formatter & Structured Data Workbench | Acklet',
-    description: 'Format, validate, query, compare, and convert JSON, YAML, XML, CSV, TOML, and cURL payloads in your browser with zero latency.',
+    title: 'tools.datalens.seo.title',
+    description: 'tools.datalens.seo.description',
     keywords: ['json formatter', 'json validator', 'beautify json', 'yaml to json', 'xml to json', 'json diff']
   }
 };

@@ -1,13 +1,15 @@
 // apps/tool-image-compressor/src/components/report-modal/report-modal.component.ts
-import { Component, ChangeDetectionStrategy, input, output, computed, signal, HostListener } from '@angular/core';
+import { Component, ChangeDetectionStrategy, input, output, computed, signal, HostListener, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { TsIconComponent } from '@acklet/tool-shell';
+import { ToolI18nService, TsIconComponent } from '@acklet/tool-shell';
 import { OptimizationReport } from '../../models/compressor.models';
+import { formatLocalizedBytes, tc, tcPlural } from '../../services/compressor-i18n.util';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-report-modal',
   standalone: true,
-  imports: [CommonModule, TsIconComponent],
+  imports: [CommonModule, TsIconComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div
@@ -15,7 +17,7 @@ import { OptimizationReport } from '../../models/compressor.models';
       (click)="close.emit()"
       role="dialog"
       aria-modal="true"
-      aria-label="Optimization Report"
+      [attr.aria-label]="t('image-compressor.reportModal.ariaLabel')"
     >
       <div class="modal-dialog" (click)="$event.stopPropagation()">
         <!-- Header -->
@@ -23,15 +25,15 @@ import { OptimizationReport } from '../../models/compressor.models';
           <div class="header-titles">
             <div class="header-badge font-mono">
               <ts-icon name="file-text" [size]="12" />
-              <span>DEVELOPER OPTIMIZATION AUDIT</span>
+              <span>{{ t('image-compressor.reportModal.badge') }}</span>
             </div>
-            <h3 class="modal-title">Compression & Space Savings Report</h3>
+            <h3 class="modal-title">{{ t('image-compressor.reportModal.title') }}</h3>
           </div>
           <button
             type="button"
             class="close-btn"
             (click)="close.emit()"
-            aria-label="Close report modal"
+            [attr.aria-label]="t('image-compressor.reportModal.closeAria')"
           >
             <ts-icon name="x" [size]="18" />
           </button>
@@ -43,28 +45,28 @@ import { OptimizationReport } from '../../models/compressor.models';
             <!-- Top Metrics Grid -->
             <div class="report-summary-grid">
               <div class="summary-stat-box">
-                <span class="stat-label">Processed Images</span>
+                <span class="stat-label">{{ t('image-compressor.reportModal.processedImages') }}</span>
                 <span class="stat-value font-mono">{{ rep.completedCount }} / {{ rep.totalImages }}</span>
-                <span class="stat-sub font-mono">{{ rep.failedCount }} failed • {{ rep.skippedCount }} skipped</span>
+                <span class="stat-sub font-mono">{{ t('image-compressor.reportModal.processedSub', { failed: rep.failedCount, skipped: rep.skippedCount }) }}</span>
               </div>
 
               <div class="summary-stat-box">
-                <span class="stat-label">Total Space Saved</span>
+                <span class="stat-label">{{ t('image-compressor.reportModal.totalSpaceSaved') }}</span>
                 <span class="stat-value font-mono success-val">{{ formatBytes(rep.totalSavedBytes) }}</span>
-                <span class="stat-sub font-mono success-val">-{{ rep.overallSavingsPercentage }}% net reduction</span>
+                <span class="stat-sub font-mono success-val">{{ t('image-compressor.reportModal.netReduction', { percent: rep.overallSavingsPercentage }) }}</span>
               </div>
 
               <div class="summary-stat-box">
-                <span class="stat-label">Variants & Fidelity</span>
+                <span class="stat-label">{{ t('image-compressor.reportModal.variantsFidelity') }}</span>
                 <span class="stat-value font-mono accent-val">
-                  {{ rep.totalVariantsGenerated }} variant{{ rep.totalVariantsGenerated === 1 ? '' : 's' }}
+                  {{ tPlural(rep.totalVariantsGenerated, 'image-compressor.reportModal.variantCount') }}
                 </span>
               </div>
 
               <div class="summary-stat-box">
-                <span class="stat-label">Processing Time</span>
+                <span class="stat-label">{{ t('image-compressor.reportModal.processingTime') }}</span>
                 <span class="stat-value font-mono">{{ (rep.totalProcessingTimeMs / 1000).toFixed(2) }}s</span>
-                <span class="stat-sub font-mono">Client-side browser engine</span>
+                <span class="stat-sub font-mono">{{ t('image-compressor.reportModal.clientEngine') }}</span>
               </div>
             </div>
 
@@ -73,14 +75,14 @@ import { OptimizationReport } from '../../models/compressor.models';
               <table class="report-table">
                 <thead>
                   <tr>
-                    <th>Filename</th>
-                    <th>Format</th>
-                    <th>Dimensions</th>
-                    <th>Original</th>
-                    <th>Optimized</th>
-                    <th>Saved</th>
-                    <th>SSIM</th>
-                    <th>Variants</th>
+                    <th>{{ t('image-compressor.reportModal.colFilename') }}</th>
+                    <th>{{ t('image-compressor.reportModal.colFormat') }}</th>
+                    <th>{{ t('image-compressor.reportModal.colDimensions') }}</th>
+                    <th>{{ t('image-compressor.reportModal.colOriginal') }}</th>
+                    <th>{{ t('image-compressor.reportModal.colOptimized') }}</th>
+                    <th>{{ t('image-compressor.reportModal.colSaved') }}</th>
+                    <th>{{ t('image-compressor.reportModal.colSsim') }}</th>
+                    <th>{{ t('image-compressor.reportModal.colVariants') }}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -94,8 +96,8 @@ import { OptimizationReport } from '../../models/compressor.models';
                       </td>
                       <td class="col-dim font-mono">
                         @if (item.outputWidth > 0 && (item.outputWidth !== item.originalWidth || item.outputHeight !== item.originalHeight)) {
-                          <span class="report-resized-note" [title]="'Resized: ' + item.originalWidth + ' × ' + item.originalHeight + ' to ' + item.outputWidth + ' × ' + item.outputHeight">
-                            Resized: {{ item.originalWidth }} × {{ item.originalHeight }} to {{ item.outputWidth }} × {{ item.outputHeight }}
+                          <span class="report-resized-note" [title]="t('image-compressor.reportModal.resizedCell', { origW: item.originalWidth, origH: item.originalHeight, outW: item.outputWidth, outH: item.outputHeight })">
+                            {{ t('image-compressor.reportModal.resizedCell', { origW: item.originalWidth, origH: item.originalHeight, outW: item.outputWidth, outH: item.outputHeight }) }}
                           </span>
                         } @else {
                           {{ item.outputWidth > 0 ? item.outputWidth + '×' + item.outputHeight : '—' }}
@@ -128,12 +130,12 @@ import { OptimizationReport } from '../../models/compressor.models';
                 type="button"
                 class="export-btn export-trigger-btn"
                 (click)="toggleExportMenu()"
-                title="Export report data"
+                [title]="t('image-compressor.reportModal.exportTitle')"
                 aria-haspopup="true"
                 [attr.aria-expanded]="isExportOpen()"
               >
                 <ts-icon name="download" [size]="14" />
-                <span>Export</span>
+                <span>{{ t('common.actions.export') }}</span>
                 <ts-icon [name]="isExportOpen() ? 'chevron-up' : 'chevron-down'" [size]="12" />
               </button>
 
@@ -146,7 +148,7 @@ import { OptimizationReport } from '../../models/compressor.models';
                     (click)="onExportCsv()"
                   >
                     <ts-icon name="file-text" [size]="13" />
-                    <span>Export CSV (.csv)</span>
+                    <span>{{ t('image-compressor.reportModal.exportCsv') }}</span>
                   </button>
                   <button
                     type="button"
@@ -155,7 +157,7 @@ import { OptimizationReport } from '../../models/compressor.models';
                     (click)="onExportJson()"
                   >
                     <ts-icon name="code" [size]="13" />
-                    <span>Export JSON (.json)</span>
+                    <span>{{ t('image-compressor.reportModal.exportJson') }}</span>
                   </button>
                 </div>
               }
@@ -167,7 +169,7 @@ import { OptimizationReport } from '../../models/compressor.models';
             class="close-action-btn"
             (click)="close.emit()"
           >
-            Done
+            {{ t('common.status.done') }}
           </button>
         </div>
       </div>
@@ -578,12 +580,21 @@ import { OptimizationReport } from '../../models/compressor.models';
   `]
 })
 export class ReportModalComponent {
+  private readonly i18n = inject(ToolI18nService, { optional: true });
   readonly report = input.required<OptimizationReport>();
   readonly close = output<void>();
   readonly exportCsv = output<void>();
   readonly exportJson = output<void>();
 
   readonly isExportOpen = signal<boolean>(false);
+
+  t(key: string, params?: Record<string, string | number>): string {
+    return tc(this.i18n, key, params);
+  }
+
+  tPlural(count: number, keyPrefix: string, params?: Record<string, string | number>): string {
+    return tcPlural(this.i18n, count, keyPrefix, params);
+  }
 
   toggleExportMenu(): void {
     this.isExportOpen.update(v => !v);
@@ -615,11 +626,7 @@ export class ReportModalComponent {
   readonly Math = Math;
 
   formatBytes(bytes: number): string {
-    if (!bytes || bytes === 0) return '0 B';
-    const k = 1024;
-    const sizes = ['B', 'KB', 'MB', 'GB'];
-    const i = Math.floor(Math.log(bytes) / Math.log(k));
-    return `${(bytes / Math.pow(k, i)).toFixed(i === 0 ? 0 : 1)} ${sizes[i]}`;
+    return formatLocalizedBytes(bytes, this.i18n);
   }
 }
 

@@ -1,5 +1,6 @@
 // apps/tool-image-compressor/src/services/image-compression.service.ts
 import { Injectable, inject } from '@angular/core';
+import { getCompressorI18n, tc } from './compressor-i18n.util';
 import {
   ImageItem,
   CompressionResult,
@@ -64,6 +65,10 @@ export class ImageCompressionService {
   private readonly metadataService: ImageMetadataService;
   private readonly transformService: TransformService;
   private readonly formatStrategySelector: FormatStrategySelectorService;
+
+  private get i18n() {
+    return getCompressorI18n();
+  }
 
   constructor(
     decoder?: ImageDecoderService,
@@ -482,7 +487,7 @@ export class ImageCompressionService {
                   extension: 'png',
                   isLossless: true,
                   method: 'lossless',
-                  reason: `Lossless chunk & metadata optimization (-${pct}%)`
+                  reason: tc(this.i18n, 'image-compressor.validation.losslessOptReason', { pct })
                 });
                 if (optBuf.byteLength <= targetReductionBytes) {
                   reachedReduction = true;
@@ -492,7 +497,7 @@ export class ImageCompressionService {
                   resolvedExtension = 'png';
                   isLossless = true;
                   reductionMethod = 'lossless';
-                  reductionReason = `Lossless chunk & metadata optimization (-${pct}%)`;
+                  reductionReason = tc(this.i18n, 'image-compressor.validation.losslessOptReason', { pct });
                 }
               }
             }
@@ -518,7 +523,7 @@ export class ImageCompressionService {
                 extension: 'svg',
                 isLossless: true,
                 method: 'lossless',
-                reason: `Vector SVG minification (-${pct}%)`
+                reason: tc(this.i18n, 'image-compressor.validation.svgMinifiedReason', { pct })
               });
               if (minBlob.size <= targetReductionBytes) {
                 reachedReduction = true;
@@ -528,7 +533,7 @@ export class ImageCompressionService {
                 resolvedExtension = 'svg';
                 isLossless = true;
                 reductionMethod = 'lossless';
-                reductionReason = `Vector SVG minification (-${pct}%)`;
+                reductionReason = tc(this.i18n, 'image-compressor.validation.svgMinifiedReason', { pct });
               }
             }
           } catch (_) {}
@@ -551,7 +556,7 @@ export class ImageCompressionService {
               extension: 'png',
               isLossless: true,
               method: 'lossless',
-              reason: `Converted BMP to lossless PNG (-${pct}%)`
+              reason: tc(this.i18n, 'image-compressor.validation.bmpToPngReason', { pct })
             });
             if (bmpPngSize <= targetReductionBytes) {
               reachedReduction = true;
@@ -561,7 +566,7 @@ export class ImageCompressionService {
               resolvedExtension = 'png';
               isLossless = true;
               reductionMethod = 'lossless';
-              reductionReason = `Converted BMP to lossless PNG (-${pct}%)`;
+              reductionReason = tc(this.i18n, 'image-compressor.validation.bmpToPngReason', { pct });
             }
           }
         } catch (_) {}
@@ -581,7 +586,7 @@ export class ImageCompressionService {
               mimeType: 'image/jpeg',
               extension: 'jpg',
               method: 'lossless',
-              reason: 'Optimized Huffman tables'
+              reason: tc(this.i18n, 'image-compressor.validation.huffmanOptimized')
             });
             if (jpgSize <= targetReductionBytes) {
               reachedReduction = true;
@@ -654,7 +659,11 @@ export class ImageCompressionService {
                   extension: 'png',
                   isLossless: idxPng.ssim >= 0.999,
                   method: 'palette',
-                  reason: `Palette reduced to ${idxPng.colors} colors (SSIM ${idxPng.ssim.toFixed(3)}, -${pct}%)`
+                  reason: tc(this.i18n, 'image-compressor.validation.paletteReducedReason', {
+                    colors: idxPng.colors,
+                    ssim: idxPng.ssim.toFixed(3),
+                    pct
+                  })
                 });
                 if (idxPng.length <= targetReductionBytes) {
                   reachedReduction = true;
@@ -664,7 +673,11 @@ export class ImageCompressionService {
                   resolvedExtension = 'png';
                   isLossless = idxPng.ssim >= 0.999;
                   reductionMethod = 'palette';
-                  reductionReason = `Palette reduced to ${idxPng.colors} colors (SSIM ${idxPng.ssim.toFixed(3)}, -${pct}%)`;
+                  reductionReason = tc(this.i18n, 'image-compressor.validation.paletteReducedReason', {
+                    colors: idxPng.colors,
+                    ssim: idxPng.ssim.toFixed(3),
+                    pct
+                  });
                   break;
                 }
               }
@@ -722,7 +735,7 @@ export class ImageCompressionService {
               extension: target.extension,
               effectiveQuality: q,
               method: hasTargetSize ? 'target' : 'quality',
-              reason: `Quality adjusted to Q${q}`,
+              reason: tc(this.i18n, 'image-compressor.validation.qualityAdjusted', { q }),
               ssim: 0.75 + (q / 100) * 0.23
             });
           }
@@ -734,7 +747,7 @@ export class ImageCompressionService {
             resolvedMimeType = target.mimeType;
             resolvedExtension = target.extension;
             reductionMethod = hasTargetSize ? 'target' : 'quality';
-            reductionReason = `Quality adjusted to Q${q}`;
+            reductionReason = tc(this.i18n, 'image-compressor.validation.qualityAdjusted', { q });
             break;
           }
           if (q === qFloor) break;
@@ -760,7 +773,7 @@ export class ImageCompressionService {
               extension: target.extension,
               effectiveQuality: qFloor,
               method: 'target',
-              reason: `Quality adjusted to Q${qFloor}`,
+              reason: tc(this.i18n, 'image-compressor.validation.qualityAdjusted', { q: qFloor }),
               ssim: 0.70 + (qFloor / 100) * 0.23
             });
             if (encSize <= strictTargetBytes!) {
@@ -771,7 +784,7 @@ export class ImageCompressionService {
               resolvedMimeType = target.mimeType;
               resolvedExtension = target.extension;
               reductionMethod = 'target';
-              reductionReason = `Quality adjusted to Q${qFloor}`;
+              reductionReason = tc(this.i18n, 'image-compressor.validation.qualityAdjusted', { q: qFloor });
             }
           }
         }
@@ -804,8 +817,8 @@ export class ImageCompressionService {
                 effectiveQuality: optRes.optimalQuality,
                 method: 'target',
                 reason: optRes.targetAchieved
-                  ? `Target achieved at Q${optRes.optimalQuality}`
-                  : `Target not reached. Closest: ${this.formatBytes(optRes.optimalSize)}`,
+                  ? tc(this.i18n, 'image-compressor.validation.qualityAdjusted', { q: optRes.optimalQuality })
+                  : tc(this.i18n, 'image-compressor.validation.targetClosest', { size: this.formatBytes(optRes.optimalSize) }),
                 ssim: optRes.optimalQuality / 100
               });
               if (optRes.targetAchieved) {
@@ -819,7 +832,7 @@ export class ImageCompressionService {
                 if (optRes.optimalWidth) outputWidth = optRes.optimalWidth;
                 if (optRes.optimalHeight) outputHeight = optRes.optimalHeight;
                 reductionMethod = 'target';
-                reductionReason = `Target achieved at Q${optRes.optimalQuality}`;
+                reductionReason = tc(this.i18n, 'image-compressor.validation.qualityAdjusted', { q: optRes.optimalQuality });
               }
             }
           } catch (_) {}
@@ -889,9 +902,9 @@ export class ImageCompressionService {
               width: scaledRes.width,
               height: scaledRes.height,
               resizedToPercent: scalePct,
-              resizedNote: `Resized to ${scalePct}% (${scaledRes.width}×${scaledRes.height})`,
+              resizedNote: tc(this.i18n, 'image-compressor.validation.resizedToPct', { pct: scalePct, width: scaledRes.width, height: scaledRes.height }),
               method: isCustomTargetMode ? 'target' : 'resize',
-              reason: `Resized to ${scalePct}% (${scaledRes.width}×${scaledRes.height})`,
+              reason: tc(this.i18n, 'image-compressor.validation.resizedToPct', { pct: scalePct, width: scaledRes.width, height: scaledRes.height }),
               ssim: (scalePct / 100) * 0.95
             });
           }
@@ -903,9 +916,9 @@ export class ImageCompressionService {
             outputWidth = scaledRes.width;
             outputHeight = scaledRes.height;
             resizedToPercent = scalePct;
-            resizedNote = `Resized to ${scalePct}% (${scaledRes.width}×${scaledRes.height})`;
+            resizedNote = tc(this.i18n, 'image-compressor.validation.resizedToPct', { pct: scalePct, width: scaledRes.width, height: scaledRes.height });
             reductionMethod = isCustomTargetMode ? 'target' : 'resize';
-            reductionReason = `Resized to ${scalePct}% (${scaledRes.width}×${scaledRes.height})`;
+            reductionReason = tc(this.i18n, 'image-compressor.validation.resizedToPct', { pct: scalePct, width: scaledRes.width, height: scaledRes.height });
             break;
           }
         }
@@ -971,7 +984,9 @@ export class ImageCompressionService {
           if (best.resizedToPercent) resizedToPercent = best.resizedToPercent;
           if (best.resizedNote) resizedNote = best.resizedNote;
           if (effectiveQuality <= 20 || (best.ssim !== undefined && best.ssim < 0.70)) {
-            optimizationWarning = `Aggressive compression applied to reach target size (${this.formatBytes(strictTargetBytes!)}). Visible degradation may be present.`;
+            optimizationWarning = tc(this.i18n, 'image-compressor.validation.aggressiveDegradationWarning', {
+              target: this.formatBytes(strictTargetBytes!)
+            });
           }
         } else {
           // Target could NOT be reached: NEVER deliver an oversized file as success!
@@ -985,7 +1000,7 @@ export class ImageCompressionService {
             outputBlob = candidateRef.smallest.blob;
             reductionResult = 'reduced';
             reductionMethod = candidateRef.smallest.method || 'target';
-            reductionReason = `Target not reached. Closest: ${this.formatBytes(compressedSize)}`;
+            reductionReason = tc(this.i18n, 'image-compressor.validation.targetClosest', { size: this.formatBytes(compressedSize) });
             resolvedFormat = candidateRef.smallest.format || target.resolvedFormat;
             resolvedMimeType = candidateRef.smallest.mimeType || target.mimeType;
             resolvedExtension = candidateRef.smallest.extension || target.extension;
@@ -1042,7 +1057,7 @@ export class ImageCompressionService {
             compressedSize = originalSize;
             reductionResult = 'not reduced';
             reductionMethod = 'none';
-            reductionReason = 'Already optimal. Try a target or a format.';
+            reductionReason = tc(this.i18n, 'image-compressor.card.alreadyOptimalReason');
             resolvedFormat = item.detectedFormat;
             resolvedExtension = item.originalExtension;
             resolvedMimeType = item.mimeType;
@@ -1051,14 +1066,14 @@ export class ImageCompressionService {
           compressedSize = outputBlob.size;
           reductionResult = compressedSize <= originalSize ? 'reduced' : 'not reduced';
           reductionMethod = 'format';
-          reductionReason = `Converted to ${resolvedFormat.toUpperCase()}`;
+          reductionReason = tc(this.i18n, 'image-compressor.card.convertedTo', { ext: resolvedFormat.toUpperCase() });
         } else {
           // File could not be reduced: keep original bytes. Never return a file that is larger than the original.
           outputBlob = item.file;
           compressedSize = originalSize;
           reductionResult = 'not reduced';
           reductionMethod = 'none';
-          reductionReason = 'Already optimal. Try a target or a format.';
+          reductionReason = tc(this.i18n, 'image-compressor.card.alreadyOptimalReason');
           resolvedFormat = item.detectedFormat;
           resolvedExtension = item.originalExtension;
           resolvedMimeType = item.mimeType;
@@ -1136,10 +1151,14 @@ export class ImageCompressionService {
 
       // Validate integrity of compressed output
       if (!outputBlob || outputBlob.size === 0) {
-        throw new Error(`Compression produced an empty file (0 bytes) for "${item.originalName}".`);
+        throw new Error(tc(this.i18n, 'image-compressor.validation.emptyOutputError', { name: item.originalName }));
       }
       if (resized.width <= 0 || resized.height <= 0) {
-        throw new Error(`Invalid output dimensions (${resized.width}×${resized.height}) for "${item.originalName}".`);
+        throw new Error(tc(this.i18n, 'image-compressor.validation.invalidOutputDimsError', {
+          width: resized.width,
+          height: resized.height,
+          name: item.originalName
+        }));
       }
 
       // 8. Stage: Multi-Variant Generation (if enabled)
@@ -1155,7 +1174,7 @@ export class ImageCompressionService {
           onProgress?.({
             progress: Math.min(98, 90 + Math.round(((i + 1) / enabledVariants.length) * 8)),
             stage: 'encoding',
-            statusText: `Generating ${v.name} variant (${v.width}px)...`
+            statusText: tc(this.i18n, 'image-compressor.validation.generatingVariant', { name: v.name, width: v.width })
           });
 
           const vResizeSettings = {
@@ -1228,7 +1247,7 @@ export class ImageCompressionService {
         alreadyOptimized,
         isLosslessOrFormatPreserved: isLossless || effectiveSettings.outputFormat === 'original',
         userRequestedLosslessOrOriginal: (effectiveSettings.outputFormat === 'original' || isLossless) && (compressedSize >= originalSize || alreadyOptimized)
-      });
+      }, this.i18n);
 
       // Step 6: Log in console if real result differs by > 20% from estimate:
       // [estimate-gap] <name> differed by X% (est: ..., real: ...) | reason: ... (NOT in UI).

@@ -12,16 +12,17 @@ import { RemovalMode, RemovalOptions } from '../../engine/metadata.models';
 import { formatByteSize } from '../../engine/binary-reader.util';
 import { PhotoMetadataItem } from '../../services/photo-metadata-state.service';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-removal-panel',
   standalone: true,
-  imports: [CommonModule, TsIconComponent, HlmButton],
+  imports: [CommonModule, TsIconComponent, HlmButton, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="pm-sidebar-card" [class.is-sheet]="isMobileSheet()">
       @if (!isMobileSheet()) {
         <div class="pm-sidebar-header">
-          <h3 class="pm-sidebar-title">Removal Settings</h3>
+          <h3 class="pm-sidebar-title">{{ 'photo-metadata.removalPanel.removalSettings' | transloco }}</h3>
           <span class="pm-sidebar-subtitle">Applies to all {{ items().length === 1 ? 'photo' : items().length + ' photos' }} · Lossless</span>
         </div>
       }
@@ -29,8 +30,8 @@ import { PhotoMetadataItem } from '../../services/photo-metadata-state.service';
       <div class="pm-sidebar-body">
         <!-- Removal Mode -->
         <div class="pm-section">
-          <label class="pm-section-label">WHAT TO REMOVE</label>
-          <div class="pm-radio-stack" role="radiogroup" aria-label="Metadata removal mode">
+          <label class="pm-section-label">{{ 'photo-metadata.removalPanel.whatToRemove' | transloco }}</label>
+          <div class="pm-radio-stack" role="radiogroup" [attr.aria-label]="'photo-metadata.removalPanel.metadataRemovalModeAria' | transloco">
             <button
               type="button"
               role="radio"
@@ -43,8 +44,8 @@ import { PhotoMetadataItem } from '../../services/photo-metadata-state.service';
                 <span class="pm-radio-dot"></span>
               </span>
               <span class="pm-mode-copy">
-                <strong>Remove all metadata</strong>
-                <small>Strips EXIF, XMP, IPTC, GPS, comments, and embedded thumbnails.</small>
+                <strong>{{ 'photo-metadata.removalPanel.removeAllMetadata' | transloco }}</strong>
+                <small>{{ 'photo-metadata.removalPanel.stripsExifXmpIptcGpsComments' | transloco }}</small>
               </span>
             </button>
 
@@ -60,8 +61,8 @@ import { PhotoMetadataItem } from '../../services/photo-metadata-state.service';
                 <span class="pm-radio-dot"></span>
               </span>
               <span class="pm-mode-copy">
-                <strong>Remove location only</strong>
-                <small>Removes GPS coordinates and location tags while keeping camera &amp; date info.</small>
+                <strong>{{ 'photo-metadata.removalPanel.removeLocationOnly' | transloco }}</strong>
+                <small>{{ 'photo-metadata.removalPanel.removesGpsCoordinatesAndLocationTags' | transloco }}</small>
               </span>
             </button>
           </div>
@@ -69,7 +70,7 @@ import { PhotoMetadataItem } from '../../services/photo-metadata-state.service';
 
         <!-- Keep Color Profile & Orientation -->
         <div class="pm-section">
-          <label class="pm-section-label">PRESERVE</label>
+          <label class="pm-section-label">{{ 'photo-metadata.removalPanel.preserve' | transloco }}</label>
           <label class="pm-checkbox-card">
             <input
               type="checkbox"
@@ -78,8 +79,8 @@ import { PhotoMetadataItem } from '../../services/photo-metadata-state.service';
               (change)="keepColorChanged.emit($any($event.target).checked)"
             />
             <span class="pm-checkbox-copy">
-              <strong>Keep color profile and orientation</strong>
-              <small>Preserves embedded ICC color profiles (sRGB / Display P3) without re-encoding.</small>
+              <strong>{{ 'photo-metadata.removalPanel.keepColorProfileAndOrientation' | transloco }}</strong>
+              <small>{{ 'photo-metadata.removalPanel.preservesEmbeddedIccColorProfilesSrgb' | transloco }}</small>
             </span>
           </label>
         </div>
@@ -107,7 +108,7 @@ import { PhotoMetadataItem } from '../../services/photo-metadata-state.service';
         >
           @if (isCleaning()) {
             <span class="pm-btn-spinner" aria-hidden="true"></span>
-            <span>Cleaning &amp; Verifying…</span>
+            <span>{{ 'photo-metadata.removalPanel.cleaningAmpVerifying' | transloco }}</span>
           } @else {
             <span>
               {{ items().length === 1 ? 'Remove Metadata' : 'Clean ' + items().length + ' Photos' }}

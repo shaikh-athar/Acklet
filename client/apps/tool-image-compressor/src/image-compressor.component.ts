@@ -16,7 +16,7 @@ import {
   NgZone
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { TsIconComponent, TsNextStepSuggestionsComponent, FileTransferService, CloudDropboxService, CloudGoogleDriveService, CloudClipboardService, FeedbackContextService, TsErrorReportLinkComponent, type SuggestionResultContext } from '@acklet/tool-shell';
+import { ToolI18nService, ToastService, TsIconComponent, TsNextStepSuggestionsComponent, FileTransferService, CloudDropboxService, CloudGoogleDriveService, CloudClipboardService, FeedbackContextService, type SuggestionResultContext } from '@acklet/tool-shell';
 import { ToolMappedIconComponent } from '@acklet/icons';
 import { resolveActiveOperationFromLocation } from '@acklet/shared';
 import { CompressorStateService } from './services/compressor-state.service';
@@ -43,7 +43,9 @@ import { DEFAULT_COMPRESSION_SETTINGS } from './services/compressor-state.servic
 import { COMPRESSOR_CONFIG } from './config/compressor.config';
 import { copyBlobToClipboard } from './services/save-destination.util';
 import { CompressorTelemetryService } from './services/compressor-telemetry.service';
+import { formatLocalizedBytes, registerCompressorI18n, tc, tcPlural } from './services/compressor-i18n.util';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 export type CompressorScreen = 'home' | 'working' | 'output';
 
 @Component({
@@ -64,8 +66,7 @@ export type CompressorScreen = 'home' | 'working' | 'output';
     FeedbackModalComponent,
     ProfileModalComponent,
     DownloadReportModalComponent,
-    TsErrorReportLinkComponent,
-    TsNextStepSuggestionsComponent
+    TsNextStepSuggestionsComponent, TranslocoPipe
   ],
   host: {
     '[class.has-images]': 'state.hasImages()',
@@ -82,6 +83,7 @@ export type CompressorScreen = 'home' | 'working' | 'output';
 })
 export class ImageCompressorComponent implements OnInit, AfterViewInit, OnDestroy {
   readonly state = inject(CompressorStateService);
+  private readonly toastService = inject(ToastService, { optional: true });
   readonly dropdownManager = inject(DropdownManagerService);
   private readonly fileTransfer = inject(FileTransferService);
   private readonly telemetry = inject(CompressorTelemetryService);
@@ -92,6 +94,15 @@ export class ImageCompressorComponent implements OnInit, AfterViewInit, OnDestro
   private readonly cloudGoogleDrive = inject(CloudGoogleDriveService, { optional: true });
   private readonly cloudClipboard = inject(CloudClipboardService, { optional: true });
   private readonly feedbackCtx = inject(FeedbackContextService, { optional: true });
+  private readonly i18n = inject(ToolI18nService, { optional: true });
+
+  t(key: string, params?: Record<string, string | number>): string {
+    return tc(this.i18n, key, params);
+  }
+
+  tPlural(count: number, keyPrefix: string, params?: Record<string, string | number>): string {
+    return tcPlural(this.i18n, count, keyPrefix, params);
+  }
 
   readonly currentScreen = signal<CompressorScreen>('home');
 
@@ -129,6 +140,8 @@ export class ImageCompressorComponent implements OnInit, AfterViewInit, OnDestro
   });
 
   constructor() {
+    this.state.registerToastService(this.toastService);
+    registerCompressorI18n(this.i18n);
     effect(() => {
       const pending = this.fileTransfer.consumePendingFiles();
       if (pending && pending.length > 0) {
@@ -271,62 +284,59 @@ export class ImageCompressorComponent implements OnInit, AfterViewInit, OnDestro
   // Computed for backward compatibility
   readonly isAddImagesSourceMenuOpen = computed(() => this.activeAddSourceMenu() === 'header');
 
-  readonly workingSourceOptions = ((self) => [
-    {
-      id: 'device',
-      label: 'This device',
-      ariaLabel: 'Upload from this device',
-      tooltip: 'Choose files from this device',
-      icon: 'monitor-smartphone',
-      isConfigured: true
-    },
-    {
-      id: 'drive',
-      label: 'Google Drive',
-      ariaLabel: 'Add from Google Drive',
-      tooltip: 'Google Drive',
-      logo: SOURCE_ICONS.googleDrive,
-      icon: 'google-drive',
-      get isConfigured(): boolean {
-        return Boolean(COMPRESSOR_CONFIG.cloudSources?.googleDrive?.apiKey && COMPRESSOR_CONFIG.cloudSources?.googleDrive?.clientId)
-          || Boolean(self.cloudGoogleDrive?.isPickerConfigured());
+  readonly workingSourceOptions = computed(() => {
+    this.i18n?.locale();
+    return [
+      {
+        id: 'device',
+        label: this.t('common.sources.thisDevice'),
+        ariaLabel: this.t('common.sources.thisDeviceUploadAria'),
+        tooltip: this.t('common.sources.thisDeviceTooltip'),
+        icon: 'monitor-smartphone',
+        isConfigured: true
+      },
+      {
+        id: 'drive',
+        label: this.t('common.sources.googleDrive'),
+        ariaLabel: this.t('common.sources.googleDriveAddAria'),
+        tooltip: this.t('common.sources.googleDrive'),
+        logo: SOURCE_ICONS.googleDrive,
+        icon: 'google-drive',
+        isConfigured: Boolean(COMPRESSOR_CONFIG.cloudSources?.googleDrive?.apiKey && COMPRESSOR_CONFIG.cloudSources?.googleDrive?.clientId)
+          || Boolean(this.cloudGoogleDrive?.isPickerConfigured())
+      },
+      {
+        id: 'dropbox',
+        label: this.t('common.sources.dropbox'),
+        ariaLabel: this.t('common.sources.dropboxAddAria'),
+        tooltip: this.t('common.sources.dropbox'),
+        logo: SOURCE_ICONS.dropbox,
+        icon: 'dropbox',
+        isConfigured: this.isDropboxConfigured
+      },
+      {
+        id: 'onedrive',
+        label: this.t('common.sources.oneDrive'),
+        ariaLabel: this.t('common.sources.oneDriveAddAria'),
+        tooltip: this.t('common.sources.oneDrive'),
+        logo: SOURCE_ICONS.oneDrive,
+        icon: 'cloud',
+        isConfigured: Boolean(COMPRESSOR_CONFIG.cloudSources?.oneDrive?.clientId)
+      },
+      {
+        id: 'clipboard',
+        label: this.t('common.sources.clipboard'),
+        ariaLabel: this.t('common.sources.clipboardPasteAria'),
+        tooltip: this.t('common.sources.clipboardPasteTooltip'),
+        icon: 'clipboard-paste',
+        isConfigured: true
       }
-    },
-    {
-      id: 'dropbox',
-      label: 'Dropbox',
-      ariaLabel: 'Add from Dropbox',
-      tooltip: 'Dropbox',
-      logo: SOURCE_ICONS.dropbox,
-      icon: 'dropbox',
-      get isConfigured(): boolean {
-        return self.isDropboxConfigured;
-      }
-    },
-    {
-      id: 'onedrive',
-      label: 'OneDrive',
-      ariaLabel: 'Add from OneDrive',
-      tooltip: 'OneDrive',
-      logo: SOURCE_ICONS.oneDrive,
-      icon: 'cloud',
-      get isConfigured(): boolean {
-        return Boolean(COMPRESSOR_CONFIG.cloudSources?.oneDrive?.clientId);
-      }
-    },
-    {
-      id: 'clipboard',
-      label: 'Clipboard',
-      ariaLabel: 'Paste from clipboard',
-      tooltip: 'Paste from clipboard',
-      icon: 'clipboard-paste',
-      isConfigured: true
-    }
-  ])(this);
+    ];
+  });
 
   // Alias for backward compatibility
   get availableSources() {
-    return this.workingSourceOptions;
+    return this.workingSourceOptions();
   }
 
   toggleAddSourceMenu(target: 'header' | 'tile', event: Event): void {
@@ -362,7 +372,7 @@ export class ImageCompressorComponent implements OnInit, AfterViewInit, OnDestro
     } else if (src.id === 'clipboard') {
       if (this.cloudClipboard) {
         const files = await this.cloudClipboard.openImportPicker({
-          title: 'Import images from Clipboard',
+          title: this.t('image-compressor.toast.importClipboardTitle'),
           acceptExtensions: ['png', 'jpg', 'jpeg', 'webp', 'avif', 'heic', 'svg', 'gif', 'tiff', 'bmp'],
           multiple: true
         });
@@ -374,7 +384,9 @@ export class ImageCompressorComponent implements OnInit, AfterViewInit, OnDestro
       }
     } else if ((src.id === 'dropbox' && this.cloudDropbox) || (src.id === 'drive' && this.cloudGoogleDrive)) {
       const opts = {
-        title: src.id === 'drive' ? 'Import images from Google Drive' : 'Import images from Dropbox',
+        title: src.id === 'drive'
+          ? this.t('image-compressor.toast.importDriveTitle')
+          : this.t('image-compressor.toast.importDropboxTitle'),
         acceptExtensions: ['png', 'jpg', 'jpeg', 'webp', 'avif', 'heic', 'svg', 'gif', 'tiff', 'bmp'],
         multiple: true
       };
@@ -385,14 +397,14 @@ export class ImageCompressorComponent implements OnInit, AfterViewInit, OnDestro
         await this.onFilesSelected(files);
       }
     } else if (src.id === 'onedrive') {
-      this.state.showToast('info', `Connecting to ${src.label}...`, 2500);
+      this.state.showToast('info', this.t('common.status.connectingTo', { provider: src.label }), 2500);
     }
   }
 
   async handleWorkingClipboardPaste(): Promise<void> {
     try {
       if (typeof navigator === 'undefined' || !navigator.clipboard?.read) {
-        this.state.showToast('warning', 'Clipboard access not supported', 3000);
+        this.state.showToast('warning', this.t('image-compressor.toast.clipboardUnsupported'), 3000);
         return;
       }
       const items = await navigator.clipboard.read();
@@ -409,10 +421,10 @@ export class ImageCompressorComponent implements OnInit, AfterViewInit, OnDestro
       if (files.length > 0) {
         await this.state.addFiles(files);
       } else {
-        this.state.showToast('info', 'No image found in clipboard', 3000);
+        this.state.showToast('info', this.t('image-compressor.toast.clipboardEmpty'), 3000);
       }
     } catch {
-      this.state.showToast('info', 'No image found in clipboard', 3000);
+      this.state.showToast('info', this.t('image-compressor.toast.clipboardEmpty'), 3000);
     }
   }
 
@@ -533,15 +545,16 @@ export class ImageCompressorComponent implements OnInit, AfterViewInit, OnDestro
   });
 
   readonly outputHeadline = computed<string>(() => {
+    this.i18n?.locale();
     const isProcessing = this.state.images().some(img => img.status === 'processing' || img.status === 'pending');
     if (isProcessing) {
-      return 'Optimizing your image...';
+      return this.t('image-compressor.output.headlineOptimizing');
     }
     const { reducedCount, savedPercentage } = this.reducedFilesStatus();
     if (reducedCount > 0) {
-      return `Your images are now ${savedPercentage}% smaller.`;
+      return this.t('image-compressor.output.headlineSaved', { percent: savedPercentage });
     }
-    return 'Your images are ready.';
+    return this.t('image-compressor.output.headlineReady');
   });
 
   readonly outputSummaryLine = computed<string>(() => {
@@ -638,11 +651,11 @@ export class ImageCompressorComponent implements OnInit, AfterViewInit, OnDestro
           fileName: img.result!.outputFilename || img.file.name
         }));
       if (files.length === 0) {
-        this.state.showToast('info', 'No compressed images ready to save.', 2500);
+        this.state.showToast('info', this.t('image-compressor.output.noReadyToSave'), 2500);
         return;
       }
       await this.cloudGoogleDrive.openExportModal({
-        title: 'Save compressed images to Google Drive',
+        title: this.t('image-compressor.output.exportDriveTitle'),
         files
       });
       return;
@@ -659,11 +672,11 @@ export class ImageCompressorComponent implements OnInit, AfterViewInit, OnDestro
           fileName: img.result!.outputFilename || img.file.name
         }));
       if (files.length === 0) {
-        this.state.showToast('info', 'No compressed images ready to save.', 2500);
+        this.state.showToast('info', this.t('image-compressor.output.noReadyToSave'), 2500);
         return;
       }
       await this.cloudDropbox.openExportModal({
-        title: 'Save compressed images to Dropbox',
+        title: this.t('image-compressor.output.exportDropboxTitle'),
         files
       });
       return;
@@ -673,7 +686,7 @@ export class ImageCompressorComponent implements OnInit, AfterViewInit, OnDestro
         return; // Disabled: do nothing, dropdown stays open
       }
       this.closeDownloadSaveDropdown();
-      this.state.showToast('info', 'Connecting to OneDrive...', 2500);
+      this.state.showToast('info', this.t('common.status.connectingTo', { provider: this.t('common.sources.oneDrive') }), 2500);
       return;
     }
     if (destination === 'clipboard') {
@@ -704,30 +717,30 @@ export class ImageCompressorComponent implements OnInit, AfterViewInit, OnDestro
       const item = completed[0];
       const blob = item.result?.outputBlob;
       if (!blob) {
-        this.showClipboardAlert('Your browser cannot copy this. Use Download.');
+        this.showClipboardAlert(this.t('image-compressor.toast.browserCannotCopy'));
         return;
       }
-      const res = await copyBlobToClipboard(blob);
+      const res = await copyBlobToClipboard(blob, this.i18n);
       if (res.success) {
         this.isOutputCopiedToClipboard.set(true);
-        this.state.showToast('success', 'Image copied to clipboard!', 2500);
+        this.state.showToast('success', this.t('image-compressor.toast.imageCopied'), 2500);
         setTimeout(() => this.isOutputCopiedToClipboard.set(false), 2000);
       } else {
-        this.showClipboardAlert(res.message || 'Your browser cannot copy this. Use Download.');
+        this.showClipboardAlert(res.message || this.t('image-compressor.toast.browserCannotCopy'));
       }
     } else {
       const zipBlob = await this.state.generateZipBlobOfCompleted();
       if (!zipBlob) {
-        this.showClipboardAlert('Your browser cannot copy this. Use Download.');
+        this.showClipboardAlert(this.t('image-compressor.toast.browserCannotCopy'));
         return;
       }
-      const res = await copyBlobToClipboard(zipBlob);
+      const res = await copyBlobToClipboard(zipBlob, this.i18n);
       if (res.success) {
         this.isOutputCopiedToClipboard.set(true);
-        this.state.showToast('success', 'ZIP copied to clipboard!', 2500);
+        this.state.showToast('success', this.t('image-compressor.toast.zipCopied'), 2500);
         setTimeout(() => this.isOutputCopiedToClipboard.set(false), 2000);
       } else {
-        this.showClipboardAlert(res.message || 'Your browser cannot copy this. Use Download.');
+        this.showClipboardAlert(res.message || this.t('image-compressor.toast.browserCannotCopy'));
       }
     }
   }
@@ -749,12 +762,12 @@ export class ImageCompressorComponent implements OnInit, AfterViewInit, OnDestro
 
   onGlobalSettingsChanged(settings: Partial<CompressionSettings>): void {
     this.state.updateGlobalSettings(settings);
-    this.state.showToast('info', 'Updated global compression settings', 1500);
+    this.state.showToast('info', this.t('image-compressor.toast.updatedGlobalSettings'), 1500);
   }
 
   onIndividualSettingsChanged(event: { id: string; settings: Partial<CompressionSettings> }): void {
     this.state.updateIndividualSettings(event.id, event.settings);
-    this.state.showToast('info', 'Updated settings for image', 1500);
+    this.state.showToast('info', this.t('image-compressor.toast.updatedImageSettings'), 1500);
   }
 
   onResetIndividualSettings(id: string): void {
@@ -779,7 +792,7 @@ export class ImageCompressorComponent implements OnInit, AfterViewInit, OnDestro
   onBeforeUnload(event: BeforeUnloadEvent): void {
     if (this.state.isCompressingAny()) {
       event.preventDefault();
-      event.returnValue = 'Active image compressions are running. Are you sure you want to leave?';
+      event.returnValue = this.t('image-compressor.toast.beforeUnloadWarning');
     }
   }
 
@@ -794,10 +807,6 @@ export class ImageCompressorComponent implements OnInit, AfterViewInit, OnDestro
   }
 
   formatBytes(bytes: number): string {
-    if (!bytes || bytes === 0) return '0 B';
-    const k = 1024;
-    const sizes = ['B', 'KB', 'MB', 'GB'];
-    const i = Math.floor(Math.log(bytes) / Math.log(k));
-    return `${(bytes / Math.pow(k, i)).toFixed(i === 0 ? 0 : 1)} ${sizes[i]}`;
+    return formatLocalizedBytes(bytes, this.i18n);
   }
 }

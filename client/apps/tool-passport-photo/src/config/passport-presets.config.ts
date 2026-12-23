@@ -4,7 +4,7 @@ import { PassportPreset } from '../models/passport-photo.models';
 export const PASSPORT_PRESETS: PassportPreset[] = [
   {
     id: 'india-passport',
-    label: 'India Passport',
+    label: 'passport-photo.heroLines.indiaPassport',
     subtitle: 'Passport Seva · White background',
     shortLabel: 'India',
     countryOrRegion: 'India',
@@ -21,7 +21,7 @@ export const PASSPORT_PRESETS: PassportPreset[] = [
   },
   {
     id: 'india-oci-visa',
-    label: 'India OCI / e-Visa',
+    label: 'passport-photo.passportPresets.indiaOciEVisa',
     subtitle: 'OCI & Visa · White background',
     shortLabel: 'India OCI',
     countryOrRegion: 'India',
@@ -38,7 +38,7 @@ export const PASSPORT_PRESETS: PassportPreset[] = [
   },
   {
     id: 'india-pan-form',
-    label: 'India PAN Card Photo',
+    label: 'passport-photo.passportPresets.indiaPanCardPhoto',
     subtitle: 'NSDL / UTIITSL PAN · White background',
     shortLabel: 'PAN Photo',
     countryOrRegion: 'India',
@@ -55,7 +55,7 @@ export const PASSPORT_PRESETS: PassportPreset[] = [
   },
   {
     id: 'india-upsc-ssc',
-    label: 'India UPSC / SSC / NEET / JEE',
+    label: 'passport-photo.passportPresets.indiaUpscSscNeetJee',
     subtitle: 'Exam Portals · White background',
     shortLabel: 'UPSC / NEET',
     countryOrRegion: 'India',
@@ -72,7 +72,7 @@ export const PASSPORT_PRESETS: PassportPreset[] = [
   },
   {
     id: 'india-stamp',
-    label: 'India Stamp Size Photo',
+    label: 'passport-photo.passportPresets.indiaStampSizePhoto',
     subtitle: '2 × 2.5 cm Stamp · White background',
     shortLabel: 'Stamp Size',
     countryOrRegion: 'India',
@@ -89,7 +89,7 @@ export const PASSPORT_PRESETS: PassportPreset[] = [
   },
   {
     id: 'india-signature',
-    label: 'India Form Signature Strip',
+    label: 'passport-photo.passportPresets.indiaFormSignatureStrip',
     subtitle: 'PAN / SSC / UPSC Sign · White background',
     shortLabel: 'Signature',
     countryOrRegion: 'India',
@@ -107,7 +107,7 @@ export const PASSPORT_PRESETS: PassportPreset[] = [
   },
   {
     id: 'us-passport',
-    label: 'US Passport / Visa',
+    label: 'passport-photo.heroLines.usPassportVisa',
     subtitle: 'Passport & DS-160 · White background',
     shortLabel: 'United States',
     countryOrRegion: 'United States',
@@ -124,7 +124,7 @@ export const PASSPORT_PRESETS: PassportPreset[] = [
   },
   {
     id: 'us-dv-lottery',
-    label: 'US Green Card (DV Lottery)',
+    label: 'passport-photo.passportPresets.usGreenCardDvLottery',
     subtitle: '600 × 600 px · White background',
     shortLabel: 'US DV Lottery',
     countryOrRegion: 'United States',
@@ -141,7 +141,7 @@ export const PASSPORT_PRESETS: PassportPreset[] = [
   },
   {
     id: 'uk-passport',
-    label: 'UK Passport',
+    label: 'passport-photo.heroLines.ukPassport',
     subtitle: 'HM Passport · Light background',
     shortLabel: 'United Kingdom',
     countryOrRegion: 'United Kingdom',
@@ -158,7 +158,7 @@ export const PASSPORT_PRESETS: PassportPreset[] = [
   },
   {
     id: 'schengen-visa',
-    label: 'Schengen Visa',
+    label: 'passport-photo.heroLines.schengenVisa',
     subtitle: 'EU Schengen · Light background',
     shortLabel: 'Schengen',
     countryOrRegion: 'Europe (Schengen)',
@@ -175,7 +175,7 @@ export const PASSPORT_PRESETS: PassportPreset[] = [
   },
   {
     id: 'canada-passport',
-    label: 'Canada Passport',
+    label: 'passport-photo.heroLines.canadaPassport',
     subtitle: 'IRCC Passport · White background',
     shortLabel: 'Canada',
     countryOrRegion: 'Canada',
@@ -192,7 +192,7 @@ export const PASSPORT_PRESETS: PassportPreset[] = [
   },
   {
     id: 'australia-passport',
-    label: 'Australia Passport',
+    label: 'passport-photo.passportPresets.australiaPassport',
     subtitle: 'Passport & Visa · Light background',
     shortLabel: 'Australia',
     countryOrRegion: 'Australia',
@@ -209,7 +209,7 @@ export const PASSPORT_PRESETS: PassportPreset[] = [
   },
   {
     id: 'uae-visa',
-    label: 'UAE / Dubai Visa',
+    label: 'passport-photo.heroLines.uaeDubaiVisa',
     subtitle: 'Emirates Visa · White background',
     shortLabel: 'UAE',
     countryOrRegion: 'United Arab Emirates',
@@ -226,7 +226,7 @@ export const PASSPORT_PRESETS: PassportPreset[] = [
   },
   {
     id: 'singapore-passport',
-    label: 'Singapore Passport / ICA',
+    label: 'passport-photo.passportPresets.singaporePassportIca',
     subtitle: 'ICA Photo · White background',
     shortLabel: 'Singapore',
     countryOrRegion: 'Singapore',
@@ -243,7 +243,7 @@ export const PASSPORT_PRESETS: PassportPreset[] = [
   },
   {
     id: 'malaysia-passport',
-    label: 'Malaysia Passport',
+    label: 'passport-photo.passportPresets.malaysiaPassport',
     subtitle: 'Immigration · White background',
     shortLabel: 'Malaysia',
     countryOrRegion: 'Malaysia',
@@ -260,7 +260,7 @@ export const PASSPORT_PRESETS: PassportPreset[] = [
   },
   {
     id: 'indonesia-passport',
-    label: 'Indonesia Passport / KTP',
+    label: 'passport-photo.passportPresets.indonesiaPassportKtp',
     subtitle: '3 × 4 cm Portrait · White background',
     shortLabel: 'Indonesia',
     countryOrRegion: 'Indonesia',
@@ -277,7 +277,7 @@ export const PASSPORT_PRESETS: PassportPreset[] = [
   },
   {
     id: 'vietnam-visa',
-    label: 'Vietnam / Thailand Visa',
+    label: 'passport-photo.passportPresets.vietnamThailandVisa',
     subtitle: '4 × 6 cm SEA Visa · White background',
     shortLabel: 'Vietnam / Thai',
     countryOrRegion: 'Vietnam & Thailand',
@@ -294,7 +294,7 @@ export const PASSPORT_PRESETS: PassportPreset[] = [
   },
   {
     id: 'philippines-passport',
-    label: 'Philippines Passport / PRC',
+    label: 'passport-photo.passportPresets.philippinesPassportPrc',
     subtitle: 'DFA & PRC · White background',
     shortLabel: 'Philippines',
     countryOrRegion: 'Philippines',
@@ -311,7 +311,7 @@ export const PASSPORT_PRESETS: PassportPreset[] = [
   },
   {
     id: 'hong-kong-passport',
-    label: 'Hong Kong Passport / ID',
+    label: 'passport-photo.passportPresets.hongKongPassportId',
     subtitle: 'HKSAR Immigration · White background',
     shortLabel: 'Hong Kong',
     countryOrRegion: 'Hong Kong',
@@ -328,7 +328,7 @@ export const PASSPORT_PRESETS: PassportPreset[] = [
   },
   {
     id: 'china-visa',
-    label: 'China Passport / Visa',
+    label: 'passport-photo.passportPresets.chinaPassportVisa',
     subtitle: 'Consulate · White background',
     shortLabel: 'China',
     countryOrRegion: 'China',
@@ -345,7 +345,7 @@ export const PASSPORT_PRESETS: PassportPreset[] = [
   },
   {
     id: 'japan-passport',
-    label: 'Japan Passport / Visa',
+    label: 'passport-photo.passportPresets.japanPassportVisa',
     subtitle: 'Standard ID · Light background',
     shortLabel: 'Japan',
     countryOrRegion: 'Japan',
@@ -362,7 +362,7 @@ export const PASSPORT_PRESETS: PassportPreset[] = [
   },
   {
     id: 'germany-passport',
-    label: 'Germany Passport / ID',
+    label: 'passport-photo.passportPresets.germanyPassportId',
     subtitle: 'Biometric · Light background',
     shortLabel: 'Germany',
     countryOrRegion: 'Germany',
@@ -379,7 +379,7 @@ export const PASSPORT_PRESETS: PassportPreset[] = [
   },
   {
     id: 'france-passport',
-    label: 'France Passport / ID',
+    label: 'passport-photo.passportPresets.francePassportId',
     subtitle: 'Biometric ANTS · Light background',
     shortLabel: 'France',
     countryOrRegion: 'France',
@@ -396,7 +396,7 @@ export const PASSPORT_PRESETS: PassportPreset[] = [
   },
   {
     id: 'ireland-passport',
-    label: 'Ireland Passport / Visa',
+    label: 'passport-photo.passportPresets.irelandPassportVisa',
     subtitle: 'DFA Online · Light background',
     shortLabel: 'Ireland',
     countryOrRegion: 'Ireland',
@@ -413,7 +413,7 @@ export const PASSPORT_PRESETS: PassportPreset[] = [
   },
   {
     id: 'south-korea-passport',
-    label: 'South Korea Passport',
+    label: 'passport-photo.passportPresets.southKoreaPassport',
     subtitle: 'Biometric · White background',
     shortLabel: 'South Korea',
     countryOrRegion: 'South Korea',
@@ -430,7 +430,7 @@ export const PASSPORT_PRESETS: PassportPreset[] = [
   },
   {
     id: 'saudi-visa',
-    label: 'Saudi Arabia Visa',
+    label: 'passport-photo.passportPresets.saudiArabiaVisa',
     subtitle: 'Visa & Umrah · White background',
     shortLabel: 'Saudi Arabia',
     countryOrRegion: 'Saudi Arabia',
@@ -447,7 +447,7 @@ export const PASSPORT_PRESETS: PassportPreset[] = [
   },
   {
     id: 'turkey-biometric',
-    label: 'Turkey Biometric / ID',
+    label: 'passport-photo.passportPresets.turkeyBiometricId',
     subtitle: '50 × 60 mm Biometric · White background',
     shortLabel: 'Turkey',
     countryOrRegion: 'Turkey',
@@ -464,7 +464,7 @@ export const PASSPORT_PRESETS: PassportPreset[] = [
   },
   {
     id: 'pakistan-cnic-passport',
-    label: 'Pakistan Passport / CNIC',
+    label: 'passport-photo.passportPresets.pakistanPassportCnic',
     subtitle: 'DGIP & NADRA · White background',
     shortLabel: 'Pakistan',
     countryOrRegion: 'Pakistan',
@@ -481,7 +481,7 @@ export const PASSPORT_PRESETS: PassportPreset[] = [
   },
   {
     id: 'bangladesh-passport',
-    label: 'Bangladesh e-Passport / NID',
+    label: 'passport-photo.passportPresets.bangladeshEPassportNid',
     subtitle: 'DIP & NID · White background',
     shortLabel: 'Bangladesh',
     countryOrRegion: 'Bangladesh',
@@ -498,7 +498,7 @@ export const PASSPORT_PRESETS: PassportPreset[] = [
   },
   {
     id: 'new-zealand-passport',
-    label: 'New Zealand Passport',
+    label: 'passport-photo.passportPresets.newZealandPassport',
     subtitle: 'Passport · Light background',
     shortLabel: 'New Zealand',
     countryOrRegion: 'New Zealand',
@@ -515,7 +515,7 @@ export const PASSPORT_PRESETS: PassportPreset[] = [
   },
   {
     id: 'brazil-visa',
-    label: 'Brazil Visa / Passport',
+    label: 'passport-photo.passportPresets.brazilVisaPassport',
     subtitle: 'Consulate · White background',
     shortLabel: 'Brazil',
     countryOrRegion: 'Brazil',
@@ -532,7 +532,7 @@ export const PASSPORT_PRESETS: PassportPreset[] = [
   },
   {
     id: 'nigeria-passport',
-    label: 'Nigeria e-Passport / NIN',
+    label: 'passport-photo.passportPresets.nigeriaEPassportNin',
     subtitle: 'NIS & NIMC · White background',
     shortLabel: 'Nigeria',
     countryOrRegion: 'Nigeria',
@@ -549,7 +549,7 @@ export const PASSPORT_PRESETS: PassportPreset[] = [
   },
   {
     id: 'south-africa-passport',
-    label: 'South Africa Passport / ID',
+    label: 'passport-photo.passportPresets.southAfricaPassportId',
     subtitle: 'DHA Passport · White background',
     shortLabel: 'South Africa',
     countryOrRegion: 'South Africa',
@@ -566,7 +566,7 @@ export const PASSPORT_PRESETS: PassportPreset[] = [
   },
   {
     id: 'standard-id',
-    label: 'Driving License / National ID',
+    label: 'passport-photo.passportPresets.drivingLicenseNationalId',
     subtitle: 'General ID card · Light background',
     shortLabel: 'ID Card',
     countryOrRegion: 'Global',
@@ -583,7 +583,7 @@ export const PASSPORT_PRESETS: PassportPreset[] = [
   },
   {
     id: 'custom',
-    label: 'Custom Size',
+    label: 'passport-photo.heroLines.customSize',
     subtitle: 'Enter your own dimensions',
     shortLabel: 'Custom',
     countryOrRegion: 'Custom',

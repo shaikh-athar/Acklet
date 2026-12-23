@@ -391,10 +391,10 @@ export interface SizePreset {
 }
 
 export const SIZE_PRESETS: SizePreset[] = [
-  { id: 'small', label: 'Small', size: 256, description: 'Thumbnails & digital signatures' },
-  { id: 'medium', label: 'Medium', size: 512, description: 'Standard mobile scanning (Default)' },
-  { id: 'large', label: 'Large', size: 1024, description: 'Flyers & documents' },
-  { id: 'print', label: 'Print', size: 2048, description: 'High-res posters & signage' }
+  { id: 'small', label: 'qr-generator.qrGenerator.small', size: 256, description: 'Thumbnails & digital signatures' },
+  { id: 'medium', label: 'qr-generator.inputPanel.medium', size: 512, description: 'Standard mobile scanning (Default)' },
+  { id: 'large', label: 'qr-generator.qrGenerator.large', size: 1024, description: 'Flyers & documents' },
+  { id: 'print', label: 'qr-generator.qrGenerator.print', size: 2048, description: 'High-res posters & signage' }
 ];
 
 export interface ECLevelConfig {
@@ -408,26 +408,26 @@ export interface ECLevelConfig {
 export const EC_LEVEL_CONFIGS: Record<ErrorCorrectionLevel, ECLevelConfig> = {
   L: {
     level: 'L',
-    label: 'Low (L)',
+    label: 'qr-generator.qrGenerator.lowL',
     recovery: '~7%',
     description: 'Recovers up to 7% damaged data. Minimal visual module density.'
   },
   M: {
     level: 'M',
-    label: 'Medium (M)',
+    label: 'qr-generator.qrGenerator.mediumM',
     recovery: '~15%',
     description: 'Recovers up to 15% damaged data. Recommended balance of density & reliability.',
     recommended: true
   },
   Q: {
     level: 'Q',
-    label: 'Quartile (Q)',
+    label: 'qr-generator.qrGenerator.quartileQ',
     recovery: '~25%',
     description: 'Recovers up to 25% damaged data. High reliability for print materials.'
   },
   H: {
     level: 'H',
-    label: 'High (H)',
+    label: 'qr-generator.qrGenerator.highH',
     recovery: '~30%',
     description: 'Recovers up to 30% damaged data. Maximum robustness with denser module grid.'
   }
@@ -446,7 +446,7 @@ export interface ContentTypeConfig {
 export const CONTENT_TYPE_CONFIGS: Record<ContentType, ContentTypeConfig> = {
   url: {
     type: 'url',
-    label: 'Website URL',
+    label: 'qr-generator.qrGenerator.websiteUrl',
     icon: 'globe',
     placeholder: 'https://example.com/page',
     helperText: '',
@@ -454,90 +454,90 @@ export const CONTENT_TYPE_CONFIGS: Record<ContentType, ContentTypeConfig> = {
   },
   text: {
     type: 'text',
-    label: 'Plain Text',
+    label: 'qr-generator.qrGenerator.plainText',
     icon: 'type',
-    placeholder: 'Enter any text message, note, or code snippet...',
+    placeholder: 'qr-generator.qrGenerator.enterAnyTextMessageNoteOr',
     helperText: '',
     example: 'Hello World from Acklet'
   },
   email: {
     type: 'email',
-    label: 'Email',
+    label: 'qr-generator.dynamicManager.email',
     icon: 'mail',
-    placeholder: 'user@example.com',
-    helperText: 'Pre-addressed email draft with subject, body, and CC/BCC.',
+    placeholder: 'qr-generator.qrGenerator.userExampleCom',
+    helperText: 'qr-generator.qrGenerator.preAddressedEmailDraftWithSubject',
     example: 'hello@acklet.com'
   },
   phone: {
     type: 'phone',
-    label: 'Phone',
+    label: 'qr-generator.landingViewer.phone',
     icon: 'phone',
     placeholder: '+1 234 567 8900',
-    helperText: 'Direct dial prompt on mobile devices (tel:).',
+    helperText: 'qr-generator.qrGenerator.directDialPromptOnMobileDevices',
     example: '+14155552671'
   },
   sms: {
     type: 'sms',
-    label: 'SMS',
+    label: 'qr-generator.qrGenerator.sms',
     icon: 'message-square',
     placeholder: '+1 234 567 8900',
-    helperText: 'Pre-filled text message to mobile recipient.',
+    helperText: 'qr-generator.qrGenerator.preFilledTextMessageToMobile',
     example: 'SMSTO:+14155552671:Hello from Acklet'
   },
   wifi: {
     type: 'wifi',
-    label: 'Wi-Fi',
+    label: 'qr-generator.qrGenerator.wiFi',
     icon: 'wifi',
-    placeholder: 'Network SSID',
-    helperText: 'Connects devices automatically without manual password entry.',
+    placeholder: 'qr-generator.qrGenerator.networkSsid',
+    helperText: 'qr-generator.qrGenerator.connectsDevicesAutomaticallyWithoutManua',
     example: 'WIFI:S:Office-Wifi;T:WPA;P:Secret2026;;'
   },
   geo: {
     type: 'geo',
-    label: 'Location',
+    label: 'qr-generator.qrGenerator.location',
     icon: 'map-pin',
     placeholder: '37.7749, -122.4194',
-    helperText: 'Coordinates opened in Google Maps or Apple Maps.',
+    helperText: 'qr-generator.qrGenerator.coordinatesOpenedInGoogleMapsOr',
     example: 'geo:37.7749,-122.4194?q=37.7749,-122.4194(Acklet)'
   },
   event: {
     type: 'event',
-    label: 'Event (iCal)',
+    label: 'qr-generator.qrGenerator.eventIcal',
     icon: 'calendar',
-    placeholder: 'Team Sync / Product Launch',
-    helperText: 'Imports event directly into Apple Calendar, Google, or Outlook.',
+    placeholder: 'qr-generator.qrGenerator.teamSyncProductLaunch',
+    helperText: 'qr-generator.qrGenerator.importsEventDirectlyIntoAppleCalendar',
     example: 'BEGIN:VCALENDAR\nVERSION:2.0\nBEGIN:VEVENT\nSUMMARY:Acklet Launch\nEND:VEVENT\nEND:VCALENDAR'
   },
   vcard: {
     type: 'vcard',
-    label: 'vCard 3.0',
+    label: 'qr-generator.qrGenerator.vcard30',
     icon: 'user',
-    placeholder: 'Full Name or Company',
-    helperText: 'Rich digital business card imported into mobile contacts.',
+    placeholder: 'qr-generator.qrGenerator.fullNameOrCompany',
+    helperText: 'qr-generator.qrGenerator.richDigitalBusinessCardImportedInto',
     example: 'BEGIN:VCARD\nVERSION:3.0\nFN:Alex Mercer\nORG:Acklet\nEND:VCARD'
   },
   social: {
     type: 'social',
-    label: 'Social Profile',
+    label: 'qr-generator.qrGenerator.socialProfile',
     icon: 'share-2',
-    placeholder: '@username or profile URL',
-    helperText: 'Links directly to social media profiles and channels.',
+    placeholder: 'qr-generator.qrGenerator.usernameOrProfileUrl',
+    helperText: 'qr-generator.qrGenerator.linksDirectlyToSocialMediaProfiles',
     example: 'https://instagram.com/acklet'
   },
   app: {
     type: 'app',
-    label: 'App Store',
+    label: 'qr-generator.qrGenerator.appStore',
     icon: 'smartphone',
     placeholder: 'https://apps.apple.com/...',
-    helperText: 'Direct store download link for mobile applications.',
+    helperText: 'qr-generator.qrGenerator.directStoreDownloadLinkForMobile',
     example: 'https://apps.apple.com/app/id123456789'
   },
   crypto: {
     type: 'crypto',
-    label: 'Crypto Wallet',
+    label: 'qr-generator.qrGenerator.cryptoWallet',
     icon: 'wallet',
-    placeholder: 'Wallet address',
-    helperText: 'Direct transfer request for Bitcoin, Ethereum, Solana, and more.',
+    placeholder: 'qr-generator.qrGenerator.walletAddress',
+    helperText: 'qr-generator.qrGenerator.directTransferRequestForBitcoinEthereum',
     example: 'bitcoin:1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa?amount=0.005'
   }
 };
@@ -558,8 +558,8 @@ export interface DesignPreset {
 export const DESIGN_PRESETS: DesignPreset[] = [
   {
     id: 'classic',
-    name: 'Classic Black',
-    description: 'Standard square matrix with universal compatibility',
+    name: 'qr-generator.designPresets.classic.name',
+    description: 'qr-generator.designPresets.classic.description',
     dotType: 'square',
     cornerSquareType: 'square',
     cornerDotType: 'square',
@@ -570,8 +570,8 @@ export const DESIGN_PRESETS: DesignPreset[] = [
   },
   {
     id: 'modern-dots',
-    name: 'Modern Dots',
-    description: 'Smooth circular modules and rounded locators in blue',
+    name: 'qr-generator.designPresets.modern-dots.name',
+    description: 'qr-generator.designPresets.modern-dots.description',
     dotType: 'dots',
     cornerSquareType: 'dot',
     cornerDotType: 'dot',
@@ -582,8 +582,8 @@ export const DESIGN_PRESETS: DesignPreset[] = [
   },
   {
     id: 'classy-navy',
-    name: 'Classy Navy',
-    description: 'Sophisticated dual-corner accents with curved leaves',
+    name: 'qr-generator.designPresets.classy-navy.name',
+    description: 'qr-generator.designPresets.classy-navy.description',
     dotType: 'rounded',
     cornerSquareType: 'extra-rounded',
     cornerDotType: 'dot',
@@ -594,8 +594,8 @@ export const DESIGN_PRESETS: DesignPreset[] = [
   },
   {
     id: 'minimal-soft',
-    name: 'Minimal Soft',
-    description: 'Soft rounded modules with dark neutral tones',
+    name: 'qr-generator.designPresets.minimal-soft.name',
+    description: 'qr-generator.designPresets.minimal-soft.description',
     dotType: 'rounded',
     cornerSquareType: 'extra-rounded',
     cornerDotType: 'square',
@@ -606,8 +606,8 @@ export const DESIGN_PRESETS: DesignPreset[] = [
   },
   {
     id: 'diamond-luxe',
-    name: 'Diamond Luxe',
-    description: 'Jeweled diamond modules with leaf locator frames',
+    name: 'qr-generator.designPresets.diamond-luxe.name',
+    description: 'qr-generator.designPresets.diamond-luxe.description',
     dotType: 'diamond',
     cornerSquareType: 'extra-rounded',
     cornerDotType: 'diamond',
@@ -618,8 +618,8 @@ export const DESIGN_PRESETS: DesignPreset[] = [
   },
   {
     id: 'starlight',
-    name: 'Starlight',
-    description: 'Stellar four-point sparkles with rounded corners',
+    name: 'qr-generator.designPresets.starlight.name',
+    description: 'qr-generator.designPresets.starlight.description',
     dotType: 'star',
     cornerSquareType: 'extra-rounded',
     cornerDotType: 'star',

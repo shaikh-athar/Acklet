@@ -2,10 +2,11 @@ import { Component, ChangeDetectionStrategy, input, output } from '@angular/core
 import { CommonModule } from '@angular/common';
 import { IconComponent } from '../icon/icon';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-fallback-state',
   standalone: true,
-  imports: [CommonModule, IconComponent],
+  imports: [CommonModule, IconComponent, TranslocoPipe],
   template: `
     <div class="fallback-state-container" role="alert" aria-live="polite">
       <div class="fallback-card">
@@ -28,7 +29,7 @@ import { IconComponent } from '../icon/icon';
           @if (showFeedback()) {
             <button class="fallback-btn secondary" (click)="feedback.emit()">
               <app-icon name="message-square" class="icon-xs"></app-icon>
-              <span>Report this issue</span>
+              <span>{{ 'portal.fallbackState.reportThisIssue' | transloco }}</span>
             </button>
           }
         </div>

@@ -12,7 +12,9 @@ import {
   HostListener
 } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
+import { ToolI18nService } from '../../services/tool-i18n.service';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 export interface HeroLine {
   text: string;
   highlight?: string;
@@ -32,7 +34,7 @@ const DEFAULT_HERO_LINES: HeroLine[] = [
 @Component({
   selector: 'ts-rotating-heading, app-rotating-heading',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h1
@@ -211,8 +213,17 @@ export class RotatingHeadingComponent implements OnInit, OnDestroy {
   readonly paused = input<boolean>(false);
 
   readonly linesList = computed<HeroLine[]>(() => {
+    this.i18n?.locale();
     const l = this.lines();
-    return l && l.length > 0 ? l : DEFAULT_HERO_LINES;
+    const source = l && l.length > 0 ? l : DEFAULT_HERO_LINES;
+    if (!this.i18n) return source;
+    return source.map((item) => ({
+      ...item,
+      text: this.i18n!.hasKey(item.text) ? this.i18n!.t(item.text) : item.text,
+      highlight: item.highlight
+        ? (this.i18n!.hasKey(item.highlight) ? this.i18n!.t(item.highlight) : item.highlight)
+        : undefined,
+    }));
   });
 
   readonly longestLineText = computed<string>(() => {
@@ -226,6 +237,7 @@ export class RotatingHeadingComponent implements OnInit, OnDestroy {
   readonly isInteractionPaused = signal<boolean>(false);
 
   private readonly platformId = inject(PLATFORM_ID);
+  private readonly i18n = inject(ToolI18nService, { optional: true });
   private timerId: ReturnType<typeof setInterval> | null = null;
   private animTimerId: ReturnType<typeof setTimeout> | null = null;
 

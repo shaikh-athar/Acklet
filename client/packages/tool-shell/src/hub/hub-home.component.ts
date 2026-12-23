@@ -14,7 +14,7 @@ import {
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { getAllTools, ToolRegistryItem } from '@acklet/tool-registry';
-import { getToolUrl, matchOperationSearch, OperationSearchDecision } from '@acklet/shared';
+import { getToolUrl, matchOperationSearch, OperationSearchDecision, tKey } from '@acklet/shared';
 import { getCategoryAccent, resolveToolIconEntry } from '@acklet/icons';
 import { TsIconComponent } from '../components/icon/ts-icon.component';
 import { TsPillTabsComponent, PillTabItem } from '../components/primitive/ts-pill-tabs.component';
@@ -30,48 +30,50 @@ import { HlmKbdImports } from '../helm/kbd';
 import { HlmSkeletonImports } from '../helm/skeleton';
 import { HlmInputGroupImports } from '../helm/input-group';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 const FAVORITES_KEY = 'acklet.tools.favorites';
 const RECENT_KEY = 'acklet.tools.recent';
 const STUDIO_PARENT_SLUGS = new Set(['color-studio', 'device-studio']);
 
 const COMPACT_HUB_DESCRIPTIONS: Readonly<Record<string, string>> = {
-  clipboard: 'Share text, links, images, and files across devices with a 5-digit code.',
-  'qr-generator': 'Create, customize, and download high-resolution QR codes locally.',
-  'barcode-generator': 'Generate standards-compliant 1D and 2D barcodes locally in your browser.',
-  datalens: 'Format, inspect, validate, and compare JSON, YAML, XML, and CSV data.',
-  'color-studio': 'Six browser-side color tools for picking, palettes, gradients, and WCAG.',
-  'device-studio': 'Test webcam, microphone, speakers, internet speed, public IP, and screen.',
-  'temp-email': 'Create disposable temporary inboxes and extract OTPs in real time.',
-  'file-converter': 'Convert documents, spreadsheets, presentations, and files privately.',
-  'url-shortener': 'Shorten a long link into a compact URL you can share.',
-  'timezone-converter': 'Convert times across IANA time zones with DST and live clocks.',
-  'watermark-remover': 'Remove watermarks, logos, and unwanted stamps from images locally.',
-  'image-converter': 'Convert, compress, and resize images in your browser with zero uploads.',
-  'image-compressor': 'Compress and optimize images in your browser with zero server uploads.',
-  'passport-photo': 'Crop, resize, and format passport and ID photos in your browser.',
-  'pdf-merge': 'Combine up to 20 PDF files in the order you choose.',
-  'pdf-split': 'Extract page ranges or save individual PDF pages cleanly.',
-  'photo-metadata': 'View hidden EXIF and GPS metadata in photos and strip it locally.',
-  'pdf-compress': 'Reduce PDF file size cleanly with before-and-after comparison.',
-  'pdf-organize': 'Reorder, rotate, and delete PDF pages in a visual grid.',
-  'pdf-crop': 'Crop PDF page margins visually or by size and rotate pages.',
-  'audio-trimmer': 'Trim audio clips on an interactive waveform and export locally.',
-  'audio-converter': 'Convert audio between MP3, OGG, Opus, M4A, WAV, FLAC, and AIFF.',
+  clipboard: 'tools.clipboard.hubDescription',
+  'qr-generator': 'tools.qr-generator.hubDescription',
+  'barcode-generator': 'tools.barcode-generator.hubDescription',
+  datalens: 'tools.datalens.hubDescription',
+  'color-studio': 'tools.color-studio.hubDescription',
+  'device-studio': 'tools.device-studio.hubDescription',
+  'temp-email': 'tools.temp-email.hubDescription',
+  'file-converter': 'tools.file-converter.hubDescription',
+  'url-shortener': 'tools.url-shortener.hubDescription',
+  'timezone-converter': 'tools.timezone-converter.hubDescription',
+  'background-remover': 'tools.background-remover.hubDescription',
+  'watermark-remover': 'tools.watermark-remover.hubDescription',
+  'image-converter': 'tools.image-converter.hubDescription',
+  'image-compressor': 'tools.image-compressor.hubDescription',
+  'passport-photo': 'tools.passport-photo.hubDescription',
+  'pdf-merge': 'tools.pdf-merge.hubDescription',
+  'pdf-split': 'tools.pdf-split.hubDescription',
+  'photo-metadata': 'tools.photo-metadata.hubDescription',
+  'pdf-compress': 'tools.pdf-compress.hubDescription',
+  'pdf-organize': 'tools.pdf-organize.hubDescription',
+  'pdf-crop': 'tools.pdf-crop.hubDescription',
+  'audio-trimmer': 'tools.audio-trimmer.hubDescription',
+  'audio-converter': 'tools.audio-converter.hubDescription',
 };
 
 const STUDIO_SUBTOOL_DESCRIPTIONS: Readonly<Record<string, string>> = {
-  'color-studio/color-picker': 'Choose a color and adjust its brightness and transparency.',
-  'color-studio/image-extractor': 'Upload an image to extract its main colors.',
-  'color-studio/gradient-generator': 'Create linear, radial, and conic CSS gradients.',
-  'color-studio/contrast-checker': 'Check color contrast and evaluate WCAG accessibility compliance.',
-  'color-studio/palette-generator': 'Generate color palettes using color wheel harmony rules.',
-  'color-studio/vision-simulator': 'Simulate color vision deficiencies on images and palettes.',
-  'device-studio/webcam': 'Check your camera video, resolution, and lighting.',
-  'device-studio/microphone': 'Test your microphone input level and sound clarity.',
-  'device-studio/speaker': 'Test left and right stereo sound and volume.',
-  'device-studio/speed': 'Measure your download speed, upload speed, and ping.',
-  'device-studio/ip': 'Find your public IP address, provider, and location.',
-  'device-studio/screen': 'Test sharing your screen, window, or browser tab.',
+  'color-studio/color-picker': 'tools.color-studio/color-picker.shortDescription',
+  'color-studio/image-extractor': 'tools.color-studio/image-extractor.shortDescription',
+  'color-studio/gradient-generator': 'tools.color-studio/gradient-generator.shortDescription',
+  'color-studio/contrast-checker': 'tools.color-studio/contrast-checker.shortDescription',
+  'color-studio/palette-generator': 'tools.color-studio/palette-generator.shortDescription',
+  'color-studio/vision-simulator': 'tools.color-studio/vision-simulator.shortDescription',
+  'device-studio/webcam': 'tools.device-studio/webcam.shortDescription',
+  'device-studio/microphone': 'tools.device-studio/microphone.shortDescription',
+  'device-studio/speaker': 'tools.device-studio/speaker.shortDescription',
+  'device-studio/speed': 'tools.device-studio/speed.shortDescription',
+  'device-studio/ip': 'tools.device-studio/ip.shortDescription',
+  'device-studio/screen': 'tools.device-studio/screen.shortDescription',
 };
 
 function expandStudioSubTools(parent: ToolRegistryItem): ToolRegistryItem[] {
@@ -90,9 +92,9 @@ function expandStudioSubTools(parent: ToolRegistryItem): ToolRegistryItem[] {
       order: Number((baseOrder + (idx + 1) * 0.01).toFixed(2)),
       subItems: undefined,
       seo: {
-        title: sub.label,
+        title: `tools.${slug}.name`,
         description: shortDescription,
-        keywords: [sub.label.toLowerCase(), parent.name.toLowerCase(), parent.category.toLowerCase()],
+        keywords: [tKey(sub.label).toLowerCase(), tKey(parent.name).toLowerCase(), parent.category.toLowerCase()],
       },
     };
   });
@@ -113,7 +115,7 @@ function expandStudioSubTools(parent: ToolRegistryItem): ToolRegistryItem[] {
     HlmBadgeImports,
     HlmKbdImports,
     HlmSkeletonImports,
-    HlmInputGroupImports
+    HlmInputGroupImports, TranslocoPipe
   ],
   template: `
     <div class="hub-page-root" [class.is-navigating]="isNavigating()">
@@ -220,6 +222,7 @@ function expandStudioSubTools(parent: ToolRegistryItem): ToolRegistryItem[] {
       <!-- B) SCROLLABLE AREA: Flat Container-Queried Grid (Max 2) -->
       <!-- ══════════════════════════════════════════════════════ -->
       <section class="hub-content-scrollable" #gridContainer>
+        <div class="hub-content-inner">
         @if (isLoading()) {
           <!-- Skeleton Loading State (Only on first initial load) -->
           <div class="hub-tools-grid" aria-busy="true">
@@ -355,21 +358,25 @@ function expandStudioSubTools(parent: ToolRegistryItem): ToolRegistryItem[] {
             }
           </div>
         }
+        </div>
       </section>
     </div>
   `,
   styles: [`
     :host {
-      display: block;
+      display: flex;
+      flex-direction: column;
       width: 100%;
+      height: 100%;
       color: var(--text, #18181B);
       font-family: var(--font-body, "Scoutie Sans", sans-serif);
       position: relative;
-      background-color: var(--page-bg, #F7F8F8);
-      min-height: 100%;
+      background-color: transparent;
+      min-height: 0;
+      overflow: hidden;
 
       /* ══ Theme Tokens ══════════════════════════════════ */
-      --bg-base: var(--page-bg, #F7F8F8);
+      --bg-base: var(--page-bg, #F8FAFC);
       --grid-line: rgba(0, 0, 0, 0.06);
     }
 
@@ -377,8 +384,8 @@ function expandStudioSubTools(parent: ToolRegistryItem): ToolRegistryItem[] {
     :host-context([data-theme="dark"]),
     [data-theme="dark"] :host,
     :host([data-theme="dark"]) {
-      background-color: var(--page-bg, #0F1011);
-      --bg-base: var(--page-bg, #0F1011);
+      background-color: transparent;
+      --bg-base: var(--page-bg, #090D16);
       --grid-line: rgba(255, 255, 255, 0.07);
     }
 
@@ -396,12 +403,14 @@ function expandStudioSubTools(parent: ToolRegistryItem): ToolRegistryItem[] {
 
     .hub-page-root {
       width: 100%;
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: 24px 24px 48px;
+      height: 100%;
+      min-height: 0;
+      margin: 0;
+      padding: 0;
       display: flex;
       flex-direction: column;
-      gap: 24px;
+      gap: 0px;
+      overflow: hidden;
       box-sizing: border-box;
       transition: opacity 200ms ease-out;
       position: relative;
@@ -414,24 +423,24 @@ function expandStudioSubTools(parent: ToolRegistryItem): ToolRegistryItem[] {
     }
 
     /* ══════════════════════════════════════════════════════════ */
-    /* A) FIXED TOP AREA (Sticky Header)                         */
+    /* A) FIXED TOP AREA (Non-scrolling transparent header)      */
     /* ══════════════════════════════════════════════════════════ */
     .hub-header-sticky {
-      position: sticky;
-      top: 0;
-      z-index: 25;
-      background: color-mix(in srgb, var(--bg-base) 85%, transparent);
-      padding: 12px 0 16px;
-      border-bottom: 1px solid var(--grid-line, rgba(0, 0, 0, 0.06));
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      transition: background-color var(--ts-dur-base, 200ms) var(--ts-ease),
-                  border-color var(--ts-dur-base, 200ms) var(--ts-ease);
+      position: relative;
+      z-index: 2;
+      flex-shrink: 0;
+      width: 100%;
+      background: transparent;
+      padding: 0;
+      margin: 0;
+      border: none;
+      border-radius: 0;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
     }
 
     :host-context([data-theme="dark"]) .hub-header-sticky {
-      background: color-mix(in srgb, var(--bg-base) 85%, transparent);
-      border-bottom-color: var(--grid-line, rgba(255, 255, 255, 0.07));
+      background: transparent;
     }
 
     .hub-header-inner {
@@ -439,6 +448,10 @@ function expandStudioSubTools(parent: ToolRegistryItem): ToolRegistryItem[] {
       flex-direction: column;
       gap: 16px;
       width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 24px 24px 2px;
+      box-sizing: border-box;
     }
 
     .hub-header-top-row {
@@ -497,8 +510,8 @@ function expandStudioSubTools(parent: ToolRegistryItem): ToolRegistryItem[] {
     .hub-input-group {
       width: 100%;
       height: 44px;
-      background: var(--surface-hover, #F4F4F5);
-      border: 1px solid var(--border, rgba(0, 0, 0, 0.08));
+      background: rgba(241, 245, 255, 0.86);
+      border: 1px solid rgba(59, 130, 246, 0.16);
       border-radius: var(--ts-radius-full, 9999px);
       box-shadow: none;
       display: flex;
@@ -508,17 +521,19 @@ function expandStudioSubTools(parent: ToolRegistryItem): ToolRegistryItem[] {
     }
 
     :host-context([data-theme="dark"]) .hub-input-group {
-      background: var(--surface-hover, #1E1E22);
-      border-color: var(--border, rgba(255, 255, 255, 0.08));
+      background: rgba(19, 27, 45, 0.78);
+      border-color: rgba(96, 165, 250, 0.18);
     }
 
     .hub-input-group:focus-within {
       outline: none !important;
-      border-color: var(--border-accent, #18181B);
+      background: #FFFFFF;
+      border-color: rgba(37, 99, 235, 0.42);
     }
 
     :host-context([data-theme="dark"]) .hub-input-group:focus-within {
-      border-color: var(--border-accent, #71717A);
+      background: rgba(24, 34, 56, 0.94);
+      border-color: rgba(96, 165, 250, 0.44);
     }
 
     .hub-search-input {
@@ -709,7 +724,45 @@ function expandStudioSubTools(parent: ToolRegistryItem): ToolRegistryItem[] {
     /* ══════════════════════════════════════════════════════════ */
     .hub-content-scrollable {
       width: 100%;
-      min-height: 360px;
+      flex: 1 1 0%;
+      min-height: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 36px 0 44px;
+      margin: 0;
+      box-sizing: border-box;
+      scrollbar-gutter: stable both-edges;
+      scrollbar-width: thin;
+      scrollbar-color: var(--ts-scrollbar-thumb, rgba(148, 163, 184, 0.35)) transparent;
+      -webkit-overflow-scrolling: touch;
+      -webkit-mask-image: linear-gradient(
+        to bottom,
+        transparent 0px,
+        rgba(0, 0, 0, 0.32) 14px,
+        rgba(0, 0, 0, 0.78) 26px,
+        #000 38px,
+        #000 calc(100% - 30px),
+        rgba(0, 0, 0, 0.4) calc(100% - 12px),
+        transparent 100%
+      );
+      mask-image: linear-gradient(
+        to bottom,
+        transparent 0px,
+        rgba(0, 0, 0, 0.32) 14px,
+        rgba(0, 0, 0, 0.78) 26px,
+        #000 38px,
+        #000 calc(100% - 30px),
+        rgba(0, 0, 0, 0.4) calc(100% - 12px),
+        transparent 100%
+      );
+    }
+
+    .hub-content-inner {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 24px;
+      box-sizing: border-box;
       container-type: inline-size;
       container-name: hub-grid-wrapper;
     }
@@ -720,7 +773,7 @@ function expandStudioSubTools(parent: ToolRegistryItem): ToolRegistryItem[] {
       gap: 16px;
       width: 100%;
       position: relative;
-      padding-top: 4px;
+      padding-top: 0;
     }
 
     @container hub-grid-wrapper (min-width: 600px) {
@@ -782,29 +835,32 @@ function expandStudioSubTools(parent: ToolRegistryItem): ToolRegistryItem[] {
       pointer-events: none;
     }
 
-    /* Hover state: card gently pops up without any colored border */
+    /* Hover state: brighten tile cleanly without shadows or dimming */
     @media (hover: hover) {
       .hub-tool-row-link:hover {
         transform: translateY(-4px);
+        background: #FFFFFF !important;
         border-color: var(--border, rgba(15, 23, 42, 0.1)) !important;
-        box-shadow: 0 14px 28px -10px rgba(15, 23, 42, 0.14),
-                    0 4px 10px -2px rgba(15, 23, 42, 0.06);
+        box-shadow: none !important;
+        filter: brightness(1.03);
       }
 
       :host-context([data-theme="dark"]) .hub-tool-row-link:hover {
         transform: translateY(-4px);
+        background: #1F2838 !important;
         border-color: var(--border, rgba(255, 255, 255, 0.14)) !important;
-        box-shadow: 0 16px 32px -10px rgba(0, 0, 0, 0.55),
-                    0 4px 12px -2px rgba(0, 0, 0, 0.3);
+        box-shadow: none !important;
+        filter: brightness(1.06);
       }
 
       .hub-tool-row-link:hover .hub-row-icon-tile > :first-child {
         background: var(--row-tile-bg, #1D4ED8) !important;
         border-color: transparent !important;
         color: #FFFFFF !important;
-        box-shadow: 0 4px 10px -3px rgba(15, 23, 42, 0.14) !important;
+        box-shadow: none !important;
+        filter: brightness(1.12);
         transform: translateY(-1px) scale(1.03);
-        transition: box-shadow 180ms ease, transform 200ms cubic-bezier(0.22, 1, 0.36, 1) !important;
+        transition: filter 180ms ease, transform 200ms cubic-bezier(0.22, 1, 0.36, 1) !important;
       }
 
       .hub-tool-row-link:hover .hub-star-btn {
@@ -1173,8 +1229,11 @@ function expandStudioSubTools(parent: ToolRegistryItem): ToolRegistryItem[] {
       .hide-mobile {
         display: none !important;
       }
-      .hub-header-sticky {
-        top: -16px;
+      .hub-header-inner {
+        padding: 16px 16px 2px;
+      }
+      .hub-content-inner {
+        padding: 0 16px;
       }
     }
   `]
@@ -1372,8 +1431,8 @@ export class HubHomeComponent implements OnInit, OnDestroy {
       const localDesc = this.getToolShortDescription(tool).toLowerCase();
       const localCat = (this.i18n ? this.i18n.resolveCategory(tool.category) : tool.category).toLowerCase();
       return (
-        tool.name.toLowerCase().includes(q) ||
-        tool.shortDescription.toLowerCase().includes(q) ||
+        tKey(tool.name).toLowerCase().includes(q) ||
+        tKey(tool.shortDescription).toLowerCase().includes(q) ||
         tool.category.toLowerCase().includes(q) ||
         localName.includes(q) ||
         localDesc.includes(q) ||

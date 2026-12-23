@@ -487,7 +487,7 @@ describe('Compression Fixes — Steps 1 through 8', () => {
         'utf-8'
       );
       expect(panelSource).toContain('@else if (totalCount() > 0)');
-      expect(panelSource).toContain('Compress {{ totalCount() }}');
+      expect(panelSource).toContain("tPlural(totalCount(), 'image-compressor.workspace.mobile.compressCta')");
     });
   });
 });

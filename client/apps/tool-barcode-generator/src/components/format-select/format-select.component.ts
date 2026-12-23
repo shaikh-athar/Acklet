@@ -16,10 +16,11 @@ import { TsIconComponent } from '@acklet/tool-shell';
 import { BarcodeFormat, FormatRegistryItem, SymbologyCategory } from '../../models/barcode.models';
 import { BARCODE_REGISTRY, getActiveFormatsGrouped } from '../../config/barcode-registry';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-format-select',
   standalone: true,
-  imports: [CommonModule, FormsModule, TsIconComponent],
+  imports: [CommonModule, FormsModule, TsIconComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div
@@ -60,7 +61,7 @@ import { BARCODE_REGISTRY, getActiveFormatsGrouped } from '../../config/barcode-
             <input
               type="text"
               class="menu-search-input"
-              placeholder="Search symbology (e.g. EAN, Code 128, UPC)..."
+              [placeholder]="'barcode-generator.formatSelect.searchSymbologyEGEanCode' | transloco"
               [ngModel]="searchQuery()"
               (ngModelChange)="searchQuery.set($event)"
               (keydown)="onSearchKeydown($event)"
@@ -71,7 +72,7 @@ import { BARCODE_REGISTRY, getActiveFormatsGrouped } from '../../config/barcode-
                 type="button"
                 class="search-clear-btn"
                 (click)="searchQuery.set('')"
-                aria-label="Clear search"
+                [attr.aria-label]="'barcode-generator.formatPicker.clearSearchAria' | transloco"
               >
                 <ts-icon name="x" [size]="14" />
               </button>
@@ -99,7 +100,7 @@ import { BARCODE_REGISTRY, getActiveFormatsGrouped } from '../../config/barcode-
                       <div class="item-title-row">
                         <span class="item-name">{{ item.label }}</span>
                         @if (item.fixedLength) {
-                          <span class="item-length-badge">{{ item.fixedLength }} digits</span>
+                          <span class="item-length-badge">{{ 'barcode-generator.formatPicker.digits' | transloco : { v0: (item.fixedLength) } }}</span>
                         }
                       </div>
                       <span class="item-desc">{{ item.shortHelper }}</span>
@@ -116,7 +117,7 @@ import { BARCODE_REGISTRY, getActiveFormatsGrouped } from '../../config/barcode-
             @if (visibleCategories().length === 0) {
               <div class="empty-search-state">
                 <ts-icon name="search" class="empty-icon" />
-                <p>No barcode formats found matching "{{ searchQuery() }}"</p>
+                <p>{{ 'barcode-generator.formatSelect.noBarcodeFormatsFoundMatching' | transloco : { v0: (searchQuery()) } }}</p>
               </div>
             }
           </div>

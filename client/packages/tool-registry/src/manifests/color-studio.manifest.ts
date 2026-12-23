@@ -4,13 +4,13 @@ import { BLUE_ACCENT } from '../accent-presets';
 
 export const COLOR_STUDIO_MANIFEST: ToolRegistryItem = {
   id: 'colorstudio',
-  name: 'Color Studio',
+  name: 'tools.color-studio.name',
   slug: 'color-studio',
   category: 'Design',
   categorySlug: 'design',
-  shortDescription: 'Unified color suite: advanced picker, image extractor, gradient builder, WCAG contrast checker, palette generator, and vision simulator.',
-  about: 'Acklet Color Studio brings together six essential color tools into a cohesive, browser-side creative workstation.\n\nConvert formats in real time across HEX, RGB, HSL, HSV, and CMYK; sample dominant colors from images; compose smooth multi-stop CSS gradients; audit accessibility with WCAG 2.1 compliance; synthesize harmonious palettes; and simulate eight color vision deficiencies—all processed 100% locally in your browser memory.',
-  description: 'Design, extract, test, and export accessible color systems with zero server uploads. Features an Advanced Picker, Image Extractor, CSS Gradient Generator, WCAG Contrast Checker, Harmonic Palette Generator, and Color Blindness Simulator.',
+  shortDescription: 'tools.color-studio.shortDescription',
+  about: 'tools.color-studio.about',
+  description: 'tools.color-studio.description',
   icon: 'palette',
   version: '1.0.0',
   status: 'live',
@@ -43,76 +43,76 @@ export const COLOR_STUDIO_MANIFEST: ToolRegistryItem = {
     surfaceStyle: 'solid'
   },
   facts: [
-    { label: 'Processing', value: '100% Browser' },
-    { label: 'Modules', value: '6 Integrated' },
-    { label: 'WCAG Standard', value: '2.1 AA / AAA' },
-    { label: 'Privacy', value: 'Zero Uploads' }
+    { label: 'tools.color-studio.facts.0.label', value: 'tools.color-studio.facts.0.value' },
+    { label: 'tools.color-studio.facts.1.label', value: 'tools.color-studio.facts.1.value' },
+    { label: 'tools.color-studio.facts.2.label', value: 'tools.color-studio.facts.2.value' },
+    { label: 'tools.color-studio.facts.3.label', value: 'tools.color-studio.facts.3.value' }
   ],
   highlights: [
-    { label: 'Browser-Side', value: 'Zero Latency', tooltip: 'All conversions and image extractions execute entirely in your browser.' },
-    { label: '6 Modules', value: 'Unified Suite', tooltip: 'Picker, Image Extractor, CSS Gradients, Contrast Checker, Palettes, and Vision Simulator share colors seamlessly.' },
-    { label: 'WCAG 2.1', value: 'AA & AAA', tooltip: 'Live contrast ratio calculation with intelligent auto-fix recommendations.' }
+    { label: 'tools.color-studio.highlights.0.label', value: 'tools.color-studio.highlights.0.value', tooltip: 'tools.color-studio.highlights.0.tooltip' },
+    { label: 'tools.color-studio.highlights.1.label', value: 'tools.color-studio.highlights.1.value', tooltip: 'tools.color-studio.highlights.1.tooltip' },
+    { label: 'tools.color-studio.highlights.2.label', value: 'tools.color-studio.highlights.2.value', tooltip: 'tools.color-studio.highlights.2.tooltip' }
   ],
   tabs: [
-    { id: 'picker', label: 'Color Picker', icon: 'pipette' },
-    { id: 'extractor', label: 'Image Extractor', icon: 'image' },
-    { id: 'gradient', label: 'Gradient Generator', icon: 'layers' },
-    { id: 'contrast', label: 'Contrast Checker', icon: 'check-circle' },
-    { id: 'palette', label: 'Palette Generator', icon: 'palette' },
-    { id: 'simulator', label: 'Vision Simulator', icon: 'eye' }
+    { id: 'picker', label: 'tools.color-studio.tabs.picker.label', icon: 'pipette' },
+    { id: 'extractor', label: 'tools.color-studio.tabs.extractor.label', icon: 'image' },
+    { id: 'gradient', label: 'tools.color-studio.tabs.gradient.label', icon: 'layers' },
+    { id: 'contrast', label: 'tools.color-studio.tabs.contrast.label', icon: 'check-circle' },
+    { id: 'palette', label: 'tools.color-studio.tabs.palette.label', icon: 'palette' },
+    { id: 'simulator', label: 'tools.color-studio.tabs.simulator.label', icon: 'eye' }
   ],
   subItems: [
-    { id: 'picker', label: 'Color Picker', path: '/color-picker', icon: 'pipette' },
-    { id: 'extractor', label: 'Image Extractor', path: '/image-extractor', icon: 'image' },
-    { id: 'gradient', label: 'Gradient Generator', path: '/gradient-generator', icon: 'layers' },
-    { id: 'contrast', label: 'Contrast Checker', path: '/contrast-checker', icon: 'check-circle' },
-    { id: 'palette', label: 'Palette Generator', path: '/palette-generator', icon: 'palette' },
-    { id: 'simulator', label: 'Vision Simulator', path: '/vision-simulator', icon: 'eye' }
+    { id: 'picker', label: 'tools.color-studio.subItems.picker.label', path: '/color-picker', icon: 'pipette' },
+    { id: 'extractor', label: 'tools.color-studio.subItems.extractor.label', path: '/image-extractor', icon: 'image' },
+    { id: 'gradient', label: 'tools.color-studio.subItems.gradient.label', path: '/gradient-generator', icon: 'layers' },
+    { id: 'contrast', label: 'tools.color-studio.subItems.contrast.label', path: '/contrast-checker', icon: 'check-circle' },
+    { id: 'palette', label: 'tools.color-studio.subItems.palette.label', path: '/palette-generator', icon: 'palette' },
+    { id: 'simulator', label: 'tools.color-studio.subItems.simulator.label', path: '/vision-simulator', icon: 'eye' }
   ],
   features: [
-    'Advanced color picker with 2D spectrum canvas, hue and alpha sliders',
-    'Real-time conversion across HEX, RGB, HSL, HSV, and CMYK formats',
-    'Browser-side image color extraction via HTML5 canvas with interactive loupe',
-    'Interactive CSS gradient generator with angle dial and draggable color stops',
-    'WCAG 2.1 AA & AAA contrast checker with instant smart lightness adjustment',
-    'Harmonic color palette generator (Analogous, Complementary, Triadic, Tetradic)',
-    'Color blindness simulation for all 8 deficiencies using Brettel & Vienot matrices',
-    '100% private, client-side memory execution with zero tracking'
+    'tools.color-studio.features.0',
+    'tools.color-studio.features.1',
+    'tools.color-studio.features.2',
+    'tools.color-studio.features.3',
+    'tools.color-studio.features.4',
+    'tools.color-studio.features.5',
+    'tools.color-studio.features.6',
+    'tools.color-studio.features.7'
   ],
   howTo: [
-    'Select a module from the top navigation bar or segmented switch.',
-    'Pick, extract, or generate colors using the interactive controls.',
-    'Click any color swatch to copy its value in HEX, RGB, or HSL.',
-    'Share colors across modules with one click to test contrast or generate gradients.'
+    'tools.color-studio.howTo.0',
+    'tools.color-studio.howTo.1',
+    'tools.color-studio.howTo.2',
+    'tools.color-studio.howTo.3'
   ],
   howItWorks: [
-    'All color conversions utilize high-precision sRGB matrix transformations.',
-    'Image extraction analyzes canvas pixel data using median-cut quantization in local memory.',
-    'Contrast compliance implements the official W3C WCAG 2.1 relative luminance formula.',
-    'Color blindness simulation applies peer-reviewed spectral transformation matrices.'
+    'tools.color-studio.howItWorks.0',
+    'tools.color-studio.howItWorks.1',
+    'tools.color-studio.howItWorks.2',
+    'tools.color-studio.howItWorks.3'
   ],
   faqs: [
     {
       id: 'faq-privacy',
-      question: 'Are my uploaded images or colors sent to a server?',
-      answer: 'No. Everything in Color Studio runs entirely on your device inside browser memory. Images are decoded locally onto an HTML5 canvas and never leave your computer.'
+      question: 'tools.color-studio.faqs.0.question',
+      answer: 'tools.color-studio.faqs.0.answer'
     },
     {
       id: 'faq-wcag',
-      question: 'What contrast ratios are required for accessibility?',
-      answer: 'WCAG 2.1 requires a minimum contrast ratio of 4.5:1 for regular text and 3:1 for large text (18pt or 14pt bold) to meet Level AA. Level AAA requires 7:1 for normal text and 4.5:1 for large text.'
+      question: 'tools.color-studio.faqs.1.question',
+      answer: 'tools.color-studio.faqs.1.answer'
     },
     {
       id: 'faq-sharing',
-      question: 'Can I transfer colors between different modules?',
-      answer: 'Yes. Every color swatch includes quick-action buttons to instantly send that color to the Contrast Checker, Gradient Builder, Palette Generator, or Color Picker.'
+      question: 'tools.color-studio.faqs.2.question',
+      answer: 'tools.color-studio.faqs.2.answer'
     }
   ],
   related: ['datalens', 'barcode', 'qr'],
   suggestedTools: ['datalens', 'barcode', 'qr'],
   seo: {
-    title: 'Acklet Color Studio — Advanced Color Suite & Contrast Checker',
-    description: 'Unified color tools: advanced picker, image color extractor, CSS gradient builder, WCAG contrast checker, palette generator, and vision simulator.',
+    title: 'tools.color-studio.seo.title',
+    description: 'tools.color-studio.seo.description',
     keywords: ['color studio', 'color picker', 'image color extractor', 'css gradient generator', 'contrast checker', 'wcag contrast', 'palette generator', 'color blindness simulator']
   }
 };

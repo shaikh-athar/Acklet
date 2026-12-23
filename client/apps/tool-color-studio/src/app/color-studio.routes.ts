@@ -8,7 +8,7 @@ export const COLOR_STUDIO_MODULE_ROUTES: Routes = [
       import('../components/picker/color-picker-module.component').then(
         m => m.ColorPickerModuleComponent
       ),
-    title: 'Color Picker — Acklet Color Studio'
+    title: 'color-studio.routes.colorPickerAckletColorStudio'
   },
   {
     path: 'image-extractor',
@@ -16,7 +16,7 @@ export const COLOR_STUDIO_MODULE_ROUTES: Routes = [
       import('../components/extractor/image-extractor-module.component').then(
         m => m.ImageExtractorModuleComponent
       ),
-    title: 'Image Extractor — Acklet Color Studio'
+    title: 'color-studio.routes.imageExtractorAckletColorStudio'
   },
   {
     path: 'gradient-generator',
@@ -24,7 +24,7 @@ export const COLOR_STUDIO_MODULE_ROUTES: Routes = [
       import('../components/gradient/gradient-module.component').then(
         m => m.GradientModuleComponent
       ),
-    title: 'Gradient Generator — Acklet Color Studio'
+    title: 'color-studio.routes.gradientGeneratorAckletColorStudio'
   },
   {
     path: 'contrast-checker',
@@ -32,7 +32,7 @@ export const COLOR_STUDIO_MODULE_ROUTES: Routes = [
       import('../components/contrast/contrast-module.component').then(
         m => m.ContrastModuleComponent
       ),
-    title: 'Contrast Checker — Acklet Color Studio'
+    title: 'color-studio.routes.contrastCheckerAckletColorStudio'
   },
   {
     path: 'palette-generator',
@@ -40,7 +40,7 @@ export const COLOR_STUDIO_MODULE_ROUTES: Routes = [
       import('../components/palette/palette-module.component').then(
         m => m.PaletteModuleComponent
       ),
-    title: 'Palette Generator — Acklet Color Studio'
+    title: 'color-studio.routes.paletteGeneratorAckletColorStudio'
   },
   {
     path: 'vision-simulator',
@@ -48,7 +48,7 @@ export const COLOR_STUDIO_MODULE_ROUTES: Routes = [
       import('../components/simulator/simulator-module.component').then(
         m => m.SimulatorModuleComponent
       ),
-    title: 'Vision Simulator — Acklet Color Studio'
+    title: 'color-studio.routes.visionSimulatorAckletColorStudio'
   },
   // Operation pages (canonical English slugs, no "Acklet" in title)
   {
@@ -57,7 +57,7 @@ export const COLOR_STUDIO_MODULE_ROUTES: Routes = [
       import('../components/picker/color-picker-module.component').then(
         m => m.ColorPickerModuleComponent
       ),
-    title: 'HEX to RGB Color Converter | Color Studio'
+    title: 'color-studio.routes.hexToRgbColorConverterColor'
   },
   {
     path: 'extract-colors-from-image',
@@ -65,7 +65,7 @@ export const COLOR_STUDIO_MODULE_ROUTES: Routes = [
       import('../components/extractor/image-extractor-module.component').then(
         m => m.ImageExtractorModuleComponent
       ),
-    title: 'Extract Colors from Image | Color Studio'
+    title: 'color-studio.routes.extractColorsFromImageColorStudio'
   },
   {
     path: 'css-gradient-generator',
@@ -73,7 +73,7 @@ export const COLOR_STUDIO_MODULE_ROUTES: Routes = [
       import('../components/gradient/gradient-module.component').then(
         m => m.GradientModuleComponent
       ),
-    title: 'CSS Gradient Generator | Color Studio'
+    title: 'color-studio.routes.cssGradientGeneratorColorStudio'
   },
   {
     path: 'wcag-contrast-checker',
@@ -81,7 +81,7 @@ export const COLOR_STUDIO_MODULE_ROUTES: Routes = [
       import('../components/contrast/contrast-module.component').then(
         m => m.ContrastModuleComponent
       ),
-    title: 'WCAG Color Contrast Checker | Color Studio'
+    title: 'color-studio.routes.wcagColorContrastCheckerColorStudio'
   },
   {
     path: 'color-palette-generator',
@@ -89,7 +89,7 @@ export const COLOR_STUDIO_MODULE_ROUTES: Routes = [
       import('../components/palette/palette-module.component').then(
         m => m.PaletteModuleComponent
       ),
-    title: 'Color Palette Generator | Color Studio'
+    title: 'color-studio.routes.colorPaletteGeneratorColorStudio'
   },
   // Shorthand aliases
   { path: 'picker', redirectTo: 'color-picker', pathMatch: 'full' },
@@ -107,7 +107,7 @@ export const colorStudioRoutes: Routes = [
       import('../components/landing/color-studio-landing.component').then(
         m => m.ColorStudioLandingComponent
       ),
-    title: 'Acklet Color Studio — Professional Color Tools'
+    title: 'color-studio.routes.ackletColorStudioProfessionalColorTools'
   },
   {
     path: 'landing',
@@ -125,7 +125,7 @@ export const colorStudioRoutes: Routes = [
           import('../components/landing/color-studio-landing.component').then(
             m => m.ColorStudioLandingComponent
           ),
-        title: 'Acklet Color Studio — Professional Color Tools'
+        title: 'color-studio.routes.ackletColorStudioProfessionalColorTools'
       },
       ...COLOR_STUDIO_MODULE_ROUTES
     ]

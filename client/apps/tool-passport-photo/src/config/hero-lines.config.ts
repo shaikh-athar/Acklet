@@ -16,28 +16,28 @@ export interface PopularResizerChip {
  */
 export const PASSPORT_HERO_LINES: PassportHeroLine[] = [
   {
-    text: 'Need a compliant passport photo?',
-    highlight: 'passport photo?'
+    text: 'passport-photo.heroLines.needACompliantPassportPhoto',
+    highlight: 'passport-photo.heroLines.passportPhoto'
   },
   {
-    text: 'Your ID photo, sized in seconds.',
-    highlight: 'sized in seconds.'
+    text: 'passport-photo.heroLines.yourIdPhotoSizedInSeconds',
+    highlight: 'passport-photo.heroLines.sizedInSeconds'
   },
   {
-    text: 'Perfect fit for every visa & form.',
-    highlight: 'every visa & form.'
+    text: 'passport-photo.heroLines.perfectFitForEveryVisaForm',
+    highlight: 'passport-photo.heroLines.everyVisaForm'
   },
   {
-    text: 'Ready for India, US, UK & EU?',
-    highlight: 'India, US, UK & EU?'
+    text: 'passport-photo.heroLines.readyForIndiaUsUkEu',
+    highlight: 'passport-photo.heroLines.indiaUsUkEu'
   },
   {
-    text: 'Hit strict portal KB limits easily.',
-    highlight: 'portal KB limits'
+    text: 'passport-photo.heroLines.hitStrictPortalKbLimitsEasily',
+    highlight: 'passport-photo.heroLines.portalKbLimits'
   },
   {
-    text: 'Crop it. Size it. Download sharp.',
-    highlight: 'Download sharp.'
+    text: 'passport-photo.heroLines.cropItSizeItDownloadSharp',
+    highlight: 'passport-photo.heroLines.downloadSharp'
   }
 ];
 
@@ -46,19 +46,19 @@ export const PASSPORT_HERO_LINES: PassportHeroLine[] = [
  */
 export const POPULAR_RESIZER_GROUPS: PopularResizerChip[][] = [
   [
-    { presetId: 'india-passport', label: 'India Passport' },
-    { presetId: 'us-passport', label: 'US Passport / Visa' },
-    { presetId: 'uk-passport', label: 'UK Passport' },
-    { presetId: 'schengen-visa', label: 'Schengen Visa' },
-    { presetId: 'canada-passport', label: 'Canada Passport' },
-    { presetId: 'india-upsc-ssc', label: 'UPSC / NEET / SSC' }
+    { presetId: 'india-passport', label: 'passport-photo.heroLines.indiaPassport' },
+    { presetId: 'us-passport', label: 'passport-photo.heroLines.usPassportVisa' },
+    { presetId: 'uk-passport', label: 'passport-photo.heroLines.ukPassport' },
+    { presetId: 'schengen-visa', label: 'passport-photo.heroLines.schengenVisa' },
+    { presetId: 'canada-passport', label: 'passport-photo.heroLines.canadaPassport' },
+    { presetId: 'india-upsc-ssc', label: 'passport-photo.heroLines.upscNeetSsc' }
   ],
   [
-    { presetId: 'us-dv-lottery', label: 'US Green Card (DV)' },
-    { presetId: 'india-pan-form', label: 'India PAN Photo' },
-    { presetId: 'india-stamp', label: 'Stamp Size (2×2.5cm)' },
-    { presetId: 'india-signature', label: 'Form Signature' },
-    { presetId: 'uae-visa', label: 'UAE / Dubai Visa' },
-    { presetId: 'custom', label: 'Custom Size' }
+    { presetId: 'us-dv-lottery', label: 'passport-photo.heroLines.usGreenCardDv' },
+    { presetId: 'india-pan-form', label: 'passport-photo.heroLines.indiaPanPhoto' },
+    { presetId: 'india-stamp', label: 'passport-photo.heroLines.stampSize225cm' },
+    { presetId: 'india-signature', label: 'passport-photo.heroLines.formSignature' },
+    { presetId: 'uae-visa', label: 'passport-photo.heroLines.uaeDubaiVisa' },
+    { presetId: 'custom', label: 'passport-photo.heroLines.customSize' }
   ]
 ];

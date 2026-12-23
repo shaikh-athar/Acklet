@@ -1,7 +1,6 @@
 import { Injectable, signal, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
-import { DEFAULT_FEATURE_FLAGS } from '../config/features.config';
 
 export interface RepositoryItem {
   id: string;

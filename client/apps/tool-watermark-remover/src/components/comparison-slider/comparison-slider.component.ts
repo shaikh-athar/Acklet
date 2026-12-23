@@ -17,17 +17,18 @@ import { TsIconComponent } from '@acklet/tool-shell';
 import { CoordinateGeometryService } from '../../services/coordinate-geometry.service';
 import { InpaintingQualityMetrics } from '../../models/watermark.models';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-comparison-slider',
   standalone: true,
-  imports: [CommonModule, TsIconComponent],
+  imports: [CommonModule, TsIconComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="comparison-wrapper" [class.is-fullscreen]="isFullscreen()">
       
       <!-- Top Action & Navigation Bar -->
       <div class="comparison-bar">
-        <div class="view-mode-tabs" role="tablist" aria-label="Comparison View Mode">
+        <div class="view-mode-tabs" role="tablist" [attr.aria-label]="'watermark-remover.comparisonSlider.comparisonViewModeAria' | transloco">
           <!-- Split Slider Tab -->
           <button 
             type="button" 
@@ -36,7 +37,7 @@ import { InpaintingQualityMetrics } from '../../models/watermark.models';
             (click)="setViewMode('slider')"
           >
             <ts-icon name="arrow-left-right" [size]="14" />
-            <span>Split Slider</span>
+            <span>{{ 'watermark-remover.comparisonSlider.splitSlider' | transloco }}</span>
           </button>
 
           <!-- Side by Side Tab -->
@@ -47,7 +48,7 @@ import { InpaintingQualityMetrics } from '../../models/watermark.models';
             (click)="setViewMode('side-by-side')"
           >
             <ts-icon name="columns" [size]="14" />
-            <span>Side by Side</span>
+            <span>{{ 'watermark-remover.comparisonSlider.sideBySide' | transloco }}</span>
           </button>
 
           <!-- Inspect Changes / Heatmap Tab (Phase 5) -->
@@ -56,10 +57,10 @@ import { InpaintingQualityMetrics } from '../../models/watermark.models';
             class="mode-tab-btn" 
             [class.active]="viewMode() === 'heatmap'"
             (click)="setViewMode('heatmap')"
-            title="Inspect modified areas and pixel diff heatmap"
+            [attr.title]="'watermark-remover.comparisonSlider.inspectModifiedAreasAndPixelDiff' | transloco"
           >
             <ts-icon name="activity" [size]="14" />
-            <span>Inspect Changes</span>
+            <span>{{ 'watermark-remover.comparisonSlider.inspectChanges' | transloco }}</span>
           </button>
 
           <!-- Peek Original Button -->
@@ -69,10 +70,10 @@ import { InpaintingQualityMetrics } from '../../models/watermark.models';
             (pointerdown)="isPeeking.set(true)"
             (pointerup)="isPeeking.set(false)"
             (pointerleave)="isPeeking.set(false)"
-            title="Press and hold to view original"
+            [attr.title]="'watermark-remover.comparisonSlider.pressAndHoldToViewOriginal' | transloco"
           >
             <ts-icon name="eye" [size]="14" />
-            <span>Hold for Original</span>
+            <span>{{ 'watermark-remover.comparisonSlider.holdForOriginal' | transloco }}</span>
           </button>
 
           <!-- Reset Slider Position -->
@@ -81,10 +82,10 @@ import { InpaintingQualityMetrics } from '../../models/watermark.models';
               type="button" 
               class="mode-tab-btn" 
               (click)="sliderPercent.set(50)"
-              title="Reset slider position to 50%"
+              [attr.title]="'watermark-remover.comparisonSlider.resetSliderPositionTo50Title' | transloco"
             >
               <ts-icon name="rotate-ccw" [size]="13" />
-              <span>Center (50%)</span>
+              <span>{{ 'watermark-remover.comparisonSlider.center50' | transloco }}</span>
             </button>
           }
         </div>
@@ -100,10 +101,10 @@ import { InpaintingQualityMetrics } from '../../models/watermark.models';
               [title]="'Seam Continuity: ' + qualityMetrics()!.boundaryContinuity + '%, Color Delta: ' + qualityMetrics()!.colorInconsistencyDelta + ', Processing Time: ' + qualityMetrics()!.processingTimeMs + 'ms'"
             >
               <ts-icon name="check-circle" [size]="13" class="metric-icon" />
-              <span class="metric-score">{{ qualityMetrics()!.overallScore }}% Quality</span>
+              <span class="metric-score">{{ 'watermark-remover.comparisonSlider.quality' | transloco : { v0: (qualityMetrics()!.overallScore) } }}</span>
               <span class="metric-time hide-mobile">{{ qualityMetrics()!.processingTimeMs }}ms</span>
             </div>
-            <span class="drift-pill" title="Unmasked pixel drift: 0 indicates bit-exact preservation">
+            <span class="drift-pill" [attr.title]="'watermark-remover.comparisonSlider.unmaskedPixelDrift0IndicatesBit' | transloco">
               Drift: {{ qualityMetrics()!.unmaskedDrift ?? 0 }}
             </span>
           </div>
@@ -116,7 +117,7 @@ import { InpaintingQualityMetrics } from '../../models/watermark.models';
             class="tool-btn icon-only" 
             (click)="zoomOut()" 
             [disabled]="compZoom() <= 0.25"
-            title="Zoom Out"
+            [attr.title]="'watermark-remover.comparisonSlider.zoomOutTitle' | transloco"
           >
             <ts-icon name="zoom-out" [size]="14" />
           </button>
@@ -128,7 +129,7 @@ import { InpaintingQualityMetrics } from '../../models/watermark.models';
             class="tool-btn icon-only" 
             (click)="zoomIn()" 
             [disabled]="compZoom() >= 4.0"
-            title="Zoom In"
+            [attr.title]="'watermark-remover.comparisonSlider.zoomInTitle' | transloco"
           >
             <ts-icon name="zoom-in" [size]="14" />
           </button>
@@ -137,9 +138,9 @@ import { InpaintingQualityMetrics } from '../../models/watermark.models';
             type="button" 
             class="tool-btn" 
             (click)="resetComparisonZoom()"
-            title="Reset Zoom to Fit"
+            [attr.title]="'watermark-remover.comparisonSlider.resetZoomToFitTitle' | transloco"
           >
-            <span>Fit</span>
+            <span>{{ 'watermark-remover.comparisonSlider.fit' | transloco }}</span>
           </button>
 
           <!-- Fullscreen Toggle -->
@@ -159,40 +160,40 @@ import { InpaintingQualityMetrics } from '../../models/watermark.models';
             type="button" 
             class="btn-secondary" 
             (click)="reEdit.emit()" 
-            title="Adjust mask selections and re-process"
+            [attr.title]="'watermark-remover.comparisonSlider.adjustMaskSelectionsAndReProcess' | transloco"
           >
             <ts-icon name="brush" [size]="14" />
-            <span class="hide-mobile">Re-edit Mask</span>
+            <span class="hide-mobile">{{ 'watermark-remover.comparisonSlider.reEditMask' | transloco }}</span>
           </button>
 
           <button 
             type="button" 
             class="btn-secondary" 
             (click)="retryWithUltra.emit()"
-            title="Reprocess with Ultra-Quality multi-scale pyramid synthesis"
+            [attr.title]="'watermark-remover.comparisonSlider.reprocessWithUltraQualityMultiScale' | transloco"
           >
             <ts-icon name="sparkles" [size]="14" />
-            <span class="hide-mobile">Retry (Ultra)</span>
+            <span class="hide-mobile">{{ 'watermark-remover.comparisonSlider.retryUltra' | transloco }}</span>
           </button>
 
           <button 
             type="button" 
             class="btn-secondary" 
             (click)="resetOriginal.emit()" 
-            title="Revert back to original image"
+            [attr.title]="'watermark-remover.comparisonSlider.revertBackToOriginalImageTitle' | transloco"
           >
             <ts-icon name="rotate-ccw" [size]="14" />
-            <span class="hide-mobile">Reset</span>
+            <span class="hide-mobile">{{ 'watermark-remover.comparisonSlider.reset' | transloco }}</span>
           </button>
 
           <button 
             type="button" 
             class="btn-primary" 
             (click)="openExport.emit()"
-            title="Export and download cleaned image"
+            [attr.title]="'watermark-remover.comparisonSlider.exportAndDownloadCleanedImageTitle' | transloco"
           >
             <ts-icon name="download" [size]="15" />
-            <span>Download</span>
+            <span>{{ 'common.actions.download' | transloco }}</span>
           </button>
         </div>
       </div>
@@ -221,7 +222,7 @@ import { InpaintingQualityMetrics } from '../../models/watermark.models';
             <!-- Processed / Inpainted Base Layer -->
             <img 
               [src]="processedDataUrl()" 
-              alt="Cleaned Image" 
+              [attr.alt]="'watermark-remover.comparisonSlider.cleanedImage' | transloco" 
               class="comparison-image base-layer" 
             />
 
@@ -232,7 +233,7 @@ import { InpaintingQualityMetrics } from '../../models/watermark.models';
             >
               <img 
                 [src]="originalDataUrl()" 
-                alt="Original Watermarked Image" 
+                [attr.alt]="'watermark-remover.comparisonSlider.originalWatermarkedImage' | transloco" 
                 class="comparison-image original-clipped"
                 [style.width.px]="imageWidth()"
                 [style.height.px]="imageHeight()"
@@ -253,8 +254,8 @@ import { InpaintingQualityMetrics } from '../../models/watermark.models';
             }
 
             <!-- Badges -->
-            <span class="comparison-badge badge-left">Original</span>
-            <span class="comparison-badge badge-right">Cleaned</span>
+            <span class="comparison-badge badge-left">{{ 'common.formats.original' | transloco }}</span>
+            <span class="comparison-badge badge-right">{{ 'watermark-remover.batchDashboard.cleaned' | transloco }}</span>
           </div>
 
         } @else if (viewMode() === 'heatmap') {
@@ -267,35 +268,35 @@ import { InpaintingQualityMetrics } from '../../models/watermark.models';
           >
             <canvas #heatmapCanvas class="heatmap-canvas"></canvas>
             <div class="heatmap-legend">
-              <span class="legend-item"><span class="legend-dot unchanged"></span> Bit-exact original</span>
-              <span class="legend-item"><span class="legend-dot modified"></span> Reconstructed area</span>
+              <span class="legend-item"><span class="legend-dot unchanged"></span> {{ 'watermark-remover.comparisonSlider.bitExactOriginal' | transloco }}</span>
+              <span class="legend-item"><span class="legend-dot modified"></span> {{ 'watermark-remover.comparisonSlider.reconstructedArea' | transloco }}</span>
             </div>
-            <span class="telemetry-badge">Telemetry: unmasked pixel drift = 0</span>
+            <span class="telemetry-badge">{{ 'watermark-remover.comparisonSlider.telemetryUnmaskedPixelDrift0' | transloco }}</span>
           </div>
 
         } @else {
           <!-- Synchronized Side-by-Side View -->
           <div class="side-by-side-stage">
             <div class="side-panel">
-              <span class="side-panel-title">Original (Watermarked)</span>
+              <span class="side-panel-title">{{ 'watermark-remover.comparisonSlider.originalWatermarked' | transloco }}</span>
               <div class="side-image-card">
                 <div 
                   class="synchronized-viewport" 
                   [style.transform]="stageTransform()"
                 >
-                  <img [src]="originalDataUrl()" alt="Original" class="side-image" />
+                  <img [src]="originalDataUrl()" [attr.alt]="'common.formats.original' | transloco" class="side-image" />
                 </div>
               </div>
             </div>
 
             <div class="side-panel">
-              <span class="side-panel-title">Cleaned (Watermark Removed)</span>
+              <span class="side-panel-title">{{ 'watermark-remover.comparisonSlider.cleanedWatermarkRemoved' | transloco }}</span>
               <div class="side-image-card">
                 <div 
                   class="synchronized-viewport" 
                   [style.transform]="stageTransform()"
                 >
-                  <img [src]="processedDataUrl()" alt="Cleaned" class="side-image" />
+                  <img [src]="processedDataUrl()" [attr.alt]="'watermark-remover.batchDashboard.cleaned' | transloco" class="side-image" />
                 </div>
               </div>
             </div>

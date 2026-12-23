@@ -2,18 +2,18 @@
 @import "tailwindcss";
 @import "../../../packages/tool-shell/src/styles/tokens.css";
 @import "../../../packages/tool-shell/src/styles/base.css";
+@source "../../../packages/tool-shell/src";
+@source "../src";
 
 html, body {
   margin: 0;
   padding: 0;
   width: 100%;
   height: 100%;
-  overflow: hidden;
   background-color: var(--bg);
   color: var(--text);
   font-family: var(--ts-font-sans);
-  transition: background-color var(--ts-dur-base, 200ms) var(--ts-ease),
-              color var(--ts-dur-base, 200ms) var(--ts-ease);
+  overflow: hidden;
 }
 
 app-root {
@@ -47,6 +47,10 @@ ts-shell {
   max-height: 100% !important;
   min-height: 0 !important;
   flex: 1 1 0% !important;
-  overflow: hidden !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
 }
 
+* {
+  box-sizing: border-box;
+}

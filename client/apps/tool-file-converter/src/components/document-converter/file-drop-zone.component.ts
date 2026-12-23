@@ -4,16 +4,17 @@ import { CommonModule } from '@angular/common';
 import { TsIconComponent } from '@acklet/tool-shell';
 import { DOCUMENT_CONVERTER_CONFIG } from '../../converter.config';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-file-drop-zone',
   standalone: true,
-  imports: [CommonModule, TsIconComponent],
+  imports: [CommonModule, TsIconComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="idle-container">
       <div class="idle-header">
-        <h1 class="idle-title">Convert documents</h1>
-        <p class="idle-subtext">Word, Excel, PowerPoint, PDF and more.</p>
+        <h1 class="idle-title">{{ 'file-converter.fileDropZone.convertDocuments' | transloco }}</h1>
+        <p class="idle-subtext">{{ 'file-converter.fileDropZone.wordExcelPowerpointPdfAndMore' | transloco }}</p>
       </div>
 
       <!-- One Drop Card -->
@@ -22,7 +23,7 @@ import { DOCUMENT_CONVERTER_CONFIG } from '../../converter.config';
         [class.is-drag-over]="isDragging()"
         tabindex="0"
         role="button"
-        aria-label="Drop files here or press Enter or Space to browse files"
+        [attr.aria-label]="'file-converter.fileDropZone.dropFilesHereOrPressEnter' | transloco"
         (dragover)="onDragOver($event)"
         (dragleave)="onDragLeave($event)"
         (drop)="onDrop($event)"
@@ -37,19 +38,19 @@ import { DOCUMENT_CONVERTER_CONFIG } from '../../converter.config';
 
         <!-- Row: "Drop files here, or" + Primary Button -->
         <div class="drop-row">
-          <span class="drop-prompt">Drop files here, or</span>
+          <span class="drop-prompt">{{ 'file-converter.fileDropZone.dropFilesHereOr' | transloco }}</span>
           <button
             type="button"
             class="browse-btn"
             (click)="$event.stopPropagation(); openPicker()"
-            aria-label="Browse files from your device"
+            [attr.aria-label]="'file-converter.fileDropZone.browseFilesFromYourDeviceAria' | transloco"
           >
-            <span>Browse files</span>
+            <span>{{ 'file-converter.fileDropZone.browseFiles' | transloco }}</span>
           </button>
         </div>
 
         <!-- Below: Up to 20 files, 50 MB each -->
-        <p class="drop-limits">Up to 20 files, 50 MB each</p>
+        <p class="drop-limits">{{ 'file-converter.fileDropZone.upTo20Files50Mb' | transloco }}</p>
 
         <input
           #fileInput

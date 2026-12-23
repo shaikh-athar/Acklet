@@ -22,10 +22,11 @@ import { BARCODE_REGISTRY } from '../../config/barcode-registry';
 import { ShareService, SHARE_PRIVACY_NOTICE } from '../../services/share.service';
 import { TempCodeRecord } from '../../models/temp-code.models';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-barcode-preview-panel',
   standalone: true,
-  imports: [CommonModule, TsIconComponent, AdaptiveDropdownComponent],
+  imports: [CommonModule, TsIconComponent, AdaptiveDropdownComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="barcode-preview-container">
@@ -38,21 +39,21 @@ import { TempCodeRecord } from '../../models/temp-code.models';
             <ts-icon name="barcode" class="header-icon" />
             <div class="header-title-group">
               <span class="preview-title">{{ displayTitle() }}</span>
-              <span class="preview-subtitle">Live preview</span>
+              <span class="preview-subtitle">{{ 'barcode-generator.previewPanel.livePreview' | transloco }}</span>
             </div>
 
             <!-- Status Pill: None while empty, Incomplete while invalid, Ready only after non-empty render, Error only for engine failure -->
             @if (renderError()) {
               <div class="status-pill-wrap">
                 <span class="status-pill error-pill">
-                  <span class="error-dot"></span> Error
+                  <span class="error-dot"></span> {{ 'barcode-generator.previewPanel.error' | transloco }}
                 </span>
               </div>
             } @else if (isTemporary()) {
               <div class="status-pill-wrap">
                 @if (temporaryRecord()) {
                   <span class="status-pill">
-                    <span class="live-dot"></span> Active
+                    <span class="live-dot"></span> {{ 'barcode-generator.previewPanel.active' | transloco }}
                   </span>
                   @if (temporaryCountdown()) {
                     <span class="countdown-chip">
@@ -62,20 +63,20 @@ import { TempCodeRecord } from '../../models/temp-code.models';
                   }
                 } @else if (hasValidRender() && !isGenerating()) {
                   <span class="status-pill">
-                    <span class="live-dot"></span> Ready
+                    <span class="live-dot"></span> {{ 'barcode-generator.previewPanel.ready' | transloco }}
                   </span>
                 }
               </div>
             } @else if (hasValidRender() && !isGenerating()) {
               <div class="status-pill-wrap">
                 <span class="status-pill">
-                  <span class="live-dot"></span> Ready
+                  <span class="live-dot"></span> {{ 'barcode-generator.previewPanel.ready' | transloco }}
                 </span>
               </div>
             } @else if (isInvalidState()) {
               <div class="status-pill-wrap">
                 <span class="status-pill incomplete-pill">
-                  <span class="incomplete-dot"></span> Incomplete
+                  <span class="incomplete-dot"></span> {{ 'barcode-generator.previewPanel.incomplete' | transloco }}
                 </span>
               </div>
             }
@@ -89,8 +90,8 @@ import { TempCodeRecord } from '../../models/temp-code.models';
                 type="button"
                 class="header-icon-btn"
                 (click)="openHistory.emit()"
-                title="Saved barcodes"
-                aria-label="Saved barcodes"
+                [attr.title]="'barcode-generator.historyModal.savedBarcodesTitle' | transloco"
+                [attr.aria-label]="'barcode-generator.historyModal.savedBarcodesTitle' | transloco"
               >
                 <ts-icon name="history" [size]="18" />
                 @if (historyCount() > 0) {
@@ -104,8 +105,8 @@ import { TempCodeRecord } from '../../models/temp-code.models';
               type="button"
               class="header-icon-btn"
               (click)="openSettings.emit()"
-              title="Settings"
-              aria-label="Settings"
+              [attr.title]="'barcode-generator.previewPanel.settingsTitle' | transloco"
+              [attr.aria-label]="'barcode-generator.previewPanel.settingsTitle' | transloco"
             >
               <ts-icon name="settings" [size]="18" />
             </button>
@@ -121,7 +122,7 @@ import { TempCodeRecord } from '../../models/temp-code.models';
               <!-- Render Error State Message -->
               <div class="render-error-card" role="alert">
                 <ts-icon name="circle-alert" [size]="20" class="error-state-icon" />
-                <p class="render-error-message">The barcode could not be drawn. Change the value or format and try again.</p>
+                <p class="render-error-message">{{ 'barcode-generator.previewPanel.theBarcodeCouldNotBeDrawn' | transloco }}</p>
               </div>
             } @else if (hasValidRender()) {
               <!-- Save Separate Action on top of the barcode -->
@@ -131,10 +132,10 @@ import { TempCodeRecord } from '../../models/temp-code.models';
                     type="button"
                     class="save-separate-btn"
                     (click)="saveSeparate.emit()"
-                    title="Save modified input as a separate new barcode"
+                    [attr.title]="'barcode-generator.previewPanel.saveModifiedInputAsASeparate' | transloco"
                   >
                     <ts-icon name="plus" [size]="13" />
-                    <span>Save separate</span>
+                    <span>{{ 'barcode-generator.previewPanel.saveSeparate' | transloco }}</span>
                   </button>
                 </div>
               }
@@ -173,7 +174,7 @@ import { TempCodeRecord } from '../../models/temp-code.models';
               @if (verification()?.mismatch && !verification()?.skipped) {
                 <div class="quiet-verify-warning" role="status">
                   <ts-icon name="circle-alert" [size]="13" />
-                  <span>Scan verification differs from input value.</span>
+                  <span>{{ 'barcode-generator.previewPanel.scanVerificationDiffersFromInputValue' | transloco }}</span>
                 </div>
               }
             } @else if (validationError()) {
@@ -182,7 +183,7 @@ import { TempCodeRecord } from '../../models/temp-code.models';
                 <div class="empty-illustration">
                   <ts-icon name="circle-alert" [size]="32" class="not-ready-icon" />
                 </div>
-                <p class="empty-caption">Barcode not ready</p>
+                <p class="empty-caption">{{ 'barcode-generator.previewPanel.barcodeNotReady' | transloco }}</p>
                 <span class="empty-subcaption">{{ validationError() }}</span>
               </div>
             } @else {
@@ -206,8 +207,8 @@ import { TempCodeRecord } from '../../models/temp-code.models';
                     <rect x="140" y="10" width="7" height="60" rx="1" fill="currentColor" opacity="0.3" />
                   </svg>
                 </div>
-                <p class="empty-caption">Barcode preview</p>
-                <span class="empty-subcaption">Enter a value to see the barcode.</span>
+                <p class="empty-caption">{{ 'barcode-generator.historyModal.barcodePreview' | transloco }}</p>
+                <span class="empty-subcaption">{{ 'barcode-generator.previewPanel.enterAValueToSeeThe' | transloco }}</span>
               </div>
             }
           </div>
@@ -224,10 +225,10 @@ import { TempCodeRecord } from '../../models/temp-code.models';
                 class="primary-create-temp-btn"
                 [disabled]="!canCreateTemporary() || isCreatingTemporary()"
                 (click)="createTemporary.emit()"
-                aria-label="Create temporary barcode"
+                [attr.aria-label]="'barcode-generator.previewPanel.createTemporaryBarcodeAria' | transloco"
               >
                 <ts-icon [name]="isCreatingTemporary() ? 'loader' : 'clock'" [class.spin-animation]="isCreatingTemporary()" class="btn-icon" />
-                <span>{{ isCreatingTemporary() ? 'Creating...' : 'Create temporary barcode' }}</span>
+                <span>{{ (isCreatingTemporary() ? 'barcode-generator.previewPanel.creatingTemp' : 'barcode-generator.previewPanel.createTemporaryBarcode') | transloco }}</span>
               </button>
             </div>
           } @else {
@@ -238,30 +239,29 @@ import { TempCodeRecord } from '../../models/temp-code.models';
                 class="primary-download-btn"
                 [disabled]="(!isValid() && !isTemporary()) || isGenerating()"
                 (click)="onDownload('png')"
-                aria-label="Download"
+                [attr.aria-label]="'common.actions.download' | transloco"
               >
                 <ts-icon name="download" class="btn-icon" />
-                <span>Download</span>
+                <span>{{ 'common.actions.download' | transloco }}</span>
               </button>
 
               <!-- More Adaptive Dropdown (Popover on desktop, bottom sheet on phone) -->
               <ts-adaptive-dropdown
                 [isOpen]="isMoreOpen()"
                 (isOpenChange)="isMoreOpen.set($event)"
-                title="More actions"
+                [title]="'barcode-generator.previewPanel.moreActionsTitle' | transloco"
                 menuWidth="240px"
                 placement="top"
                 align="right"
               >
                 <button
                   type="button"
-                  trigger
-                  class="more-action-trigger"
+                  trigger class="more-action-trigger"
                   [disabled]="(!isValid() && !isTemporary()) || isGenerating()"
-                  aria-label="More"
+                  [attr.aria-label]="'barcode-generator.previewPanel.moreAria' | transloco"
                   (click)="toggleMore($event)"
                 >
-                  <span>More</span>
+                  <span>{{ 'barcode-generator.previewPanel.moreAria' | transloco }}</span>
                   <ts-icon name="chevron-down" [size]="14" [class.rotated]="isMoreOpen()" />
                 </button>
 
@@ -273,7 +273,7 @@ import { TempCodeRecord } from '../../models/temp-code.models';
                     (click)="onDownload('svg'); isMoreOpen.set(false)"
                   >
                     <ts-icon name="file-code" [size]="16" />
-                    <span>Download SVG</span>
+                    <span>{{ 'barcode-generator.previewPanel.downloadSvg' | transloco }}</span>
                   </button>
 
                   <button
@@ -283,7 +283,7 @@ import { TempCodeRecord } from '../../models/temp-code.models';
                     (click)="onDownload('pdf'); isMoreOpen.set(false)"
                   >
                     <ts-icon name="file-down" [size]="16" />
-                    <span>Download PDF</span>
+                    <span>{{ 'barcode-generator.previewPanel.downloadPdf' | transloco }}</span>
                   </button>
 
                   <button
@@ -293,7 +293,7 @@ import { TempCodeRecord } from '../../models/temp-code.models';
                     (click)="copyImage(); isMoreOpen.set(false)"
                   >
                     <ts-icon [name]="copiedImage() ? 'check' : 'copy'" [size]="16" />
-                    <span>{{ copiedImage() ? 'Image copied' : 'Copy image' }}</span>
+                    <span>{{ (copiedImage() ? 'barcode-generator.previewPanel.imageCopied' : 'barcode-generator.previewPanel.copyImage') | transloco }}</span>
                   </button>
 
                   <button
@@ -303,7 +303,7 @@ import { TempCodeRecord } from '../../models/temp-code.models';
                     (click)="onPrint(); isMoreOpen.set(false)"
                   >
                     <ts-icon name="printer" [size]="16" />
-                    <span>Print</span>
+                    <span>{{ 'barcode-generator.bulkPreview.print' | transloco }}</span>
                   </button>
 
                   @if (!isTemporary()) {
@@ -314,7 +314,7 @@ import { TempCodeRecord } from '../../models/temp-code.models';
                       (click)="onSave(); isMoreOpen.set(false)"
                     >
                       <ts-icon [name]="savedBarcode() ? 'check' : 'bookmark'" [size]="16" />
-                      <span>{{ savedBarcode() ? 'Saved to history' : 'Save' }}</span>
+                      <span>{{ (savedBarcode() ? 'barcode-generator.previewPanel.savedToHistory' : 'barcode-generator.previewPanel.saveAction') | transloco }}</span>
                     </button>
 
                     <div class="menu-divider"></div>
@@ -328,7 +328,7 @@ import { TempCodeRecord } from '../../models/temp-code.models';
                         (click)="onShare(); isMoreOpen.set(false)"
                       >
                         <ts-icon [name]="copiedLink() ? 'check' : 'share-2'" [size]="16" />
-                        <span>{{ copiedLink() ? 'Link copied' : 'Share' }}</span>
+                        <span>{{ (copiedLink() ? 'barcode-generator.previewPanel.linkCopied' : 'barcode-generator.previewPanel.shareAction') | transloco }}</span>
                       </button>
                       <span class="share-privacy-line">{{ sharePrivacyNotice }}</span>
                     </div>
@@ -341,10 +341,10 @@ import { TempCodeRecord } from '../../models/temp-code.models';
                   type="button"
                   class="view-dashboard-btn"
                   (click)="viewInDashboard.emit()"
-                  title="View in dashboard"
+                  [attr.title]="'barcode-generator.previewPanel.viewInDashboardTitle' | transloco"
                 >
                   <ts-icon name="layout-dashboard" [size]="15" />
-                  <span>View in dashboard</span>
+                  <span>{{ 'barcode-generator.previewPanel.viewInDashboardTitle' | transloco }}</span>
                 </button>
               }
             </div>

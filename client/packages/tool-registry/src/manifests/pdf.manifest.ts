@@ -18,14 +18,14 @@ const SHARED_PDF_THEME = {
 
 export const PDF_MERGE_MANIFEST: ToolRegistryItem = {
   id: 'pdf-merge',
-  name: 'PDF Merge',
-  sidebarLabel: 'PDF Merge',
-  breadcrumbLabel: 'PDF Merge',
+  name: 'tools.pdf-merge.name',
+  sidebarLabel: 'tools.pdf-merge.sidebarLabel',
+  breadcrumbLabel: 'tools.pdf-merge.breadcrumbLabel',
   slug: 'pdf-merge',
   category: 'Documents',
   categorySlug: 'documents',
-  shortDescription: 'Combine up to 20 PDF files in the order you choose.',
-  description: 'Combine up to 20 PDF files in the order you choose directly in your browser.',
+  shortDescription: 'tools.pdf-merge.shortDescription',
+  description: 'tools.pdf-merge.description',
   icon: 'merge',
   version: '1.0.0',
   status: 'live',
@@ -52,22 +52,22 @@ export const PDF_MERGE_MANIFEST: ToolRegistryItem = {
   related: ['pdf-split', 'pdf-compress', 'file-converter'],
   suggestedTools: ['pdf-split', 'pdf-compress', 'file-converter'],
   seo: {
-    title: 'PDF Merge — Combine PDFs in Order | Acklet',
-    description: 'Combine up to 20 PDF files in the order you choose directly in your browser.',
+    title: 'tools.pdf-merge.seo.title',
+    description: 'tools.pdf-merge.seo.description',
     keywords: ['pdf merge', 'merge pdf', 'combine pdf', 'join pdf files']
   }
 };
 
 export const PDF_SPLIT_MANIFEST: ToolRegistryItem = {
   id: 'pdf-split',
-  name: 'PDF Split',
-  sidebarLabel: 'PDF Split',
-  breadcrumbLabel: 'PDF Split',
+  name: 'tools.pdf-split.name',
+  sidebarLabel: 'tools.pdf-split.sidebarLabel',
+  breadcrumbLabel: 'tools.pdf-split.breadcrumbLabel',
   slug: 'pdf-split',
   category: 'Documents',
   categorySlug: 'documents',
-  shortDescription: 'Extract page ranges, split every N pages, or save each page separately.',
-  description: 'Extract page ranges, split every N pages, or save each page separately directly in your browser.',
+  shortDescription: 'tools.pdf-split.shortDescription',
+  description: 'tools.pdf-split.description',
   icon: 'scissors',
   version: '1.0.0',
   status: 'live',
@@ -94,22 +94,22 @@ export const PDF_SPLIT_MANIFEST: ToolRegistryItem = {
   related: ['pdf-merge', 'pdf-compress', 'file-converter'],
   suggestedTools: ['pdf-merge', 'pdf-compress', 'file-converter'],
   seo: {
-    title: 'PDF Split — Extract & Split PDF Pages | Acklet',
-    description: 'Extract page ranges, split every N pages, or save each page separately directly in your browser.',
+    title: 'tools.pdf-split.seo.title',
+    description: 'tools.pdf-split.seo.description',
     keywords: ['pdf split', 'split pdf', 'extract pdf pages', 'pdf page extractor']
   }
 };
 
 export const PDF_COMPRESS_MANIFEST: ToolRegistryItem = {
   id: 'pdf-compress',
-  name: 'PDF Compress',
-  sidebarLabel: 'PDF Compress',
-  breadcrumbLabel: 'PDF Compress',
+  name: 'tools.pdf-compress.name',
+  sidebarLabel: 'tools.pdf-compress.sidebarLabel',
+  breadcrumbLabel: 'tools.pdf-compress.breadcrumbLabel',
   slug: 'pdf-compress',
   category: 'Documents',
   categorySlug: 'documents',
-  shortDescription: 'Choose a compression level and see the size before and after.',
-  description: 'Choose a compression level and see the size before and after directly in your browser.',
+  shortDescription: 'tools.pdf-compress.shortDescription',
+  description: 'tools.pdf-compress.description',
   icon: 'minimize-2',
   version: '1.0.0',
   status: 'live',
@@ -136,22 +136,22 @@ export const PDF_COMPRESS_MANIFEST: ToolRegistryItem = {
   related: ['pdf-merge', 'pdf-split', 'file-converter'],
   suggestedTools: ['pdf-merge', 'pdf-split', 'file-converter'],
   seo: {
-    title: 'PDF Compress — Make PDFs Smaller | Acklet',
-    description: 'Make your PDFs smaller with Low, Medium, or High compression and see before-and-after file sizes in your browser.',
+    title: 'tools.pdf-compress.seo.title',
+    description: 'tools.pdf-compress.seo.description',
     keywords: ['pdf compress', 'compress pdf', 'reduce pdf size', 'shrink pdf']
   }
 };
 
 export const PDF_ORGANIZE_MANIFEST: ToolRegistryItem = {
   id: 'pdf-organize',
-  name: 'PDF Organize',
-  sidebarLabel: 'PDF Organize',
-  breadcrumbLabel: 'PDF Organize',
+  name: 'tools.pdf-organize.name',
+  sidebarLabel: 'tools.pdf-organize.sidebarLabel',
+  breadcrumbLabel: 'tools.pdf-organize.breadcrumbLabel',
   slug: 'pdf-organize',
   category: 'Documents',
   categorySlug: 'documents',
-  shortDescription: 'Reorder, rotate, and delete PDF pages in a visual grid.',
-  description: 'Reorder, rotate, and delete pages in your PDF directly in your browser without uploading files.',
+  shortDescription: 'tools.pdf-organize.shortDescription',
+  description: 'tools.pdf-organize.description',
   icon: 'pdf-organize',
   version: '1.0.0',
   status: 'live',
@@ -172,53 +172,53 @@ export const PDF_ORGANIZE_MANIFEST: ToolRegistryItem = {
   accent: 'blue',
   accentHue: 221,
   theme: SHARED_PDF_THEME,
-  about: 'PDF Organize lets you visually rearrange, rotate, and remove pages inside any PDF document directly in your browser without uploading confidential files to a server.',
+  about: 'tools.pdf-organize.about',
   howTo: [
-    'Select or drop a single PDF file (up to 500 pages, 50 MB).',
-    'Drag pages to reorder them, rotate individual or all pages, or delete unwanted pages with per-card undo.',
-    'Click Organize PDF to build your updated document, preview the result, and download.'
+    'tools.pdf-organize.howTo.0',
+    'tools.pdf-organize.howTo.1',
+    'tools.pdf-organize.howTo.2'
   ],
   faqs: [
     {
       id: 'organize-upload',
-      question: 'Does it upload my file?',
-      answer: 'No. Page thumbnails, edits, and PDF assembly run 100% locally in your browser memory—your file never leaves your device.'
+      question: 'tools.pdf-organize.faqs.0.question',
+      answer: 'tools.pdf-organize.faqs.0.answer'
     },
     {
       id: 'organize-undo',
-      question: 'Can I undo?',
-      answer: 'Yes. Deleted pages remain visible in the grid with an Undo button on each card, and Reset edits restores the original page order and orientation.'
+      question: 'tools.pdf-organize.faqs.1.question',
+      answer: 'tools.pdf-organize.faqs.1.answer'
     },
     {
       id: 'organize-original',
-      question: 'Does it change the original?',
-      answer: 'No. Your original file bytes are never modified. All changes live in a non-destructive edit plan and produce a new organized PDF.'
+      question: 'tools.pdf-organize.faqs.2.question',
+      answer: 'tools.pdf-organize.faqs.2.answer'
     },
     {
       id: 'organize-missing',
-      question: 'Why is a page missing?',
-      answer: 'Deleted pages are removed from the output only. Any page marked as deleted in the grid is omitted when generating the organized PDF.'
+      question: 'tools.pdf-organize.faqs.3.question',
+      answer: 'tools.pdf-organize.faqs.3.answer'
     }
   ],
   related: ['pdf-merge', 'pdf-split', 'pdf-compress'],
   suggestedTools: ['pdf-merge', 'pdf-split', 'pdf-compress'],
   seo: {
-    title: 'PDF Organize — Reorder, Rotate & Delete PDF Pages | Acklet',
-    description: 'Reorder, rotate, and delete pages in your PDF in a visual grid directly in your browser.',
+    title: 'tools.pdf-organize.seo.title',
+    description: 'tools.pdf-organize.seo.description',
     keywords: ['pdf organize', 'organize pdf pages', 'reorder pdf pages', 'rotate pdf pages', 'delete pdf pages']
   }
 };
 
 export const PDF_CROP_MANIFEST: ToolRegistryItem = {
   id: 'pdf-crop',
-  name: 'PDF Crop',
-  sidebarLabel: 'PDF Crop',
-  breadcrumbLabel: 'PDF Crop',
+  name: 'tools.pdf-crop.name',
+  sidebarLabel: 'tools.pdf-crop.sidebarLabel',
+  breadcrumbLabel: 'tools.pdf-crop.breadcrumbLabel',
   slug: 'pdf-crop',
   category: 'Documents',
   categorySlug: 'documents',
-  shortDescription: 'Crop PDF margins visually or by mm/% and rotate pages in your browser.',
-  description: 'Crop PDF page margins and rotate pages directly in your browser without uploading files.',
+  shortDescription: 'tools.pdf-crop.shortDescription',
+  description: 'tools.pdf-crop.description',
   icon: 'pdf-crop',
   version: '1.0.0',
   status: 'live',
@@ -239,39 +239,39 @@ export const PDF_CROP_MANIFEST: ToolRegistryItem = {
   accent: 'blue',
   accentHue: 221,
   theme: SHARED_PDF_THEME,
-  about: 'PDF Crop lets you trim unwanted margins visually or with exact millimeter and percentage measurements, and rotate pages cleanly inside your browser without uploading files.',
+  about: 'tools.pdf-crop.about',
   howTo: [
-    'Upload or drop a single PDF file (up to 500 pages, 50 MB).',
-    'Drag the crop box handles or enter Top, Right, Bottom, and Left margins in mm or %, and optionally choose pages or a 90°/180° rotation in the Rotate tab.',
-    'Click Crop PDF to update the page boxes, compare the before-and-after preview, and download.'
+    'tools.pdf-crop.howTo.0',
+    'tools.pdf-crop.howTo.1',
+    'tools.pdf-crop.howTo.2'
   ],
   faqs: [
     {
       id: 'crop-delete-content',
-      question: 'Does cropping delete content?',
-      answer: 'No. Content outside the crop box is hidden rather than removed. Note that viewers that ignore CropBox may still show it, though PDF Crop sets both CropBox and MediaBox.'
+      question: 'tools.pdf-crop.faqs.0.question',
+      answer: 'tools.pdf-crop.faqs.0.answer'
     },
     {
       id: 'crop-rotate-original',
-      question: 'Does rotate change the original?',
-      answer: 'No. Your original file bytes are never modified—rotations and crops are written only to the newly downloaded PDF.'
+      question: 'tools.pdf-crop.faqs.1.question',
+      answer: 'tools.pdf-crop.faqs.1.answer'
     },
     {
       id: 'crop-viewers',
-      question: 'Why do some viewers show the full page?',
-      answer: 'PDF files store multiple page boxes (MediaBox and CropBox). Some lightweight viewers ignore CropBox; PDF Crop updates both CropBox and MediaBox to match so modern browsers and desktop viewers show the cropped region.'
+      question: 'tools.pdf-crop.faqs.2.question',
+      answer: 'tools.pdf-crop.faqs.2.answer'
     },
     {
       id: 'crop-some-pages',
-      question: 'Can I crop only some pages?',
-      answer: 'Yes. Switch the scope selector to Selected pages to pick specific pages or enter a page range for cropping or rotation.'
+      question: 'tools.pdf-crop.faqs.3.question',
+      answer: 'tools.pdf-crop.faqs.3.answer'
     }
   ],
   related: ['pdf-organize', 'pdf-compress', 'pdf-split'],
   suggestedTools: ['pdf-organize', 'pdf-compress', 'pdf-split'],
   seo: {
-    title: 'PDF Crop — Trim Margins & Rotate PDF Pages | Acklet',
-    description: 'Crop PDF margins visually or by exact measurements and rotate pages directly in your browser.',
+    title: 'tools.pdf-crop.seo.title',
+    description: 'tools.pdf-crop.seo.description',
     keywords: ['pdf crop', 'crop pdf', 'trim pdf margins', 'rotate pdf pages', 'crop pdf online']
   }
 };

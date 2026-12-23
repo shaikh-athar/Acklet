@@ -9,6 +9,8 @@ import {
   ToolRouteConfig,
 } from './tools.config';
 import { getToolUrl, SubdomainConfig } from './subdomain.util';
+import { lookupI18nPath, tKey } from './i18n/translate.util';
+import { EN_TRANSLATIONS } from './i18n/en';
 
 export interface OperationMatchCandidate {
   operation: OperationConfig;
@@ -88,7 +90,10 @@ function scoreOperation(
 ): OperationMatchCandidate | null {
   const candidates = new Set<string>();
   candidates.add(normalizeSearchQuery(op.operationSlug.replace(/-/g, ' ')));
-  candidates.add(normalizeSearchQuery(op.h1));
+  const resolvedH1 = tKey(op.h1);
+  if (resolvedH1) candidates.add(normalizeSearchQuery(resolvedH1));
+  const enH1 = lookupI18nPath(EN_TRANSLATIONS as unknown as Record<string, unknown>, op.h1);
+  if (typeof enH1 === 'string' && enH1 !== resolvedH1) candidates.add(normalizeSearchQuery(enH1));
   for (const kw of op.keywords) {
     const n = normalizeSearchQuery(kw);
     if (n) candidates.add(n);
@@ -187,8 +192,10 @@ function findMatchingTool(normQuery: string, tools: readonly ToolRouteConfig[]):
 
   for (const tool of tools) {
     if (tool.status === 'hidden') continue;
+    const enTitle = lookupI18nPath(EN_TRANSLATIONS as unknown as Record<string, unknown>, tool.title);
     const terms = [
-      normalizeSearchQuery(tool.title),
+      normalizeSearchQuery(tKey(tool.title)),
+      ...(typeof enTitle === 'string' ? [normalizeSearchQuery(enTitle)] : []),
       normalizeSearchQuery(tool.slug.replace(/-/g, ' ')),
       normalizeSearchQuery(tool.id.replace(/-/g, ' ')),
       ...tool.aliases.map(a => normalizeSearchQuery(a.replace(/-/g, ' '))),

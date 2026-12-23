@@ -6,10 +6,11 @@ import { resolveActiveOperationFromLocation } from '@acklet/shared';
 import { SAMPLE_WATERMARK_IMAGES } from '../../models/sample-images.data';
 import { SampleWatermarkImage } from '../../models/watermark.models';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-upload-zone',
   standalone: true,
-  imports: [CommonModule, TsIconComponent, TsDropboxButtonComponent],
+  imports: [CommonModule, TsIconComponent, TsDropboxButtonComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div 
@@ -26,19 +27,19 @@ import { SampleWatermarkImage } from '../../models/watermark.models';
         </div>
 
         @if (activeOperation) {
-          <h1 class="upload-title">{{ activeOperation.h1 }}</h1>
+          <h1 class="upload-title">{{ activeOperation.h1 | transloco }}</h1>
         } @else {
-          <h2 class="upload-title">Drop images here to remove watermarks</h2>
+          <h2 class="upload-title">{{ 'watermark-remover.uploadZone.dropImagesHereToRemoveWatermarks' | transloco }}</h2>
         }
         <p class="upload-subtitle">
-          Supports single or bulk image uploads (JPG, PNG, and WebP up to 50 MB each). Zero server uploads — 100% private in-browser AI.
+          {{ 'watermark-remover.uploadZone.supportsSingleOrBulkImageUploads' | transloco }}
         </p>
 
         <!-- Browse Files Button -->
         <div class="upload-action-row">
           <label class="ts-browse-btn" for="wm-file-input" tabindex="0" (keydown.enter)="fileInput.click()">
             <ts-icon name="upload" [size]="18" />
-            <span>Browse Images (Single or Batch)</span>
+            <span>{{ 'watermark-remover.uploadZone.browseImagesSingleOrBatch' | transloco }}</span>
             <input 
               #fileInput
               id="wm-file-input" 
@@ -73,13 +74,13 @@ import { SampleWatermarkImage } from '../../models/watermark.models';
         <!-- Clipboard Paste & Quick Specs -->
         <div class="upload-paste-hint">
           <ts-icon name="clipboard" [size]="14" />
-          <span>Or press <kbd class="upload-kbd">⌘V</kbd> / <kbd class="upload-kbd">Ctrl+V</kbd> anywhere to paste</span>
+          <span>{{ 'watermark-remover.uploadZone.orPress' | transloco }} <kbd class="upload-kbd">⌘V</kbd> / <kbd class="upload-kbd">{{ 'watermark-remover.uploadZone.ctrlV' | transloco }}</kbd> {{ 'watermark-remover.uploadZone.anywhereToPaste' | transloco }}</span>
         </div>
 
         <!-- Sample Images Section -->
         <div class="sample-images-section">
           <div class="sample-header">
-            <span class="sample-label">Or try with an example watermarked image:</span>
+            <span class="sample-label">{{ 'watermark-remover.uploadZone.orTryWithAnExampleWatermarked' | transloco }}</span>
           </div>
           <div class="sample-pills-row">
             @for (sample of sampleImages; track sample.id) {

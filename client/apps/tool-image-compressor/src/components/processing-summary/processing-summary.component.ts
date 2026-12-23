@@ -1,13 +1,15 @@
 // apps/tool-image-compressor/src/components/processing-summary/processing-summary.component.ts
-import { Component, ChangeDetectionStrategy, input, output, computed } from '@angular/core';
+import { Component, ChangeDetectionStrategy, input, output, computed, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { TsIconComponent } from '@acklet/tool-shell';
+import { ToolI18nService, TsIconComponent } from '@acklet/tool-shell';
 import { SmartPreset } from '../../models/compressor.models';
+import { formatLocalizedBytes, tc, tcPlural } from '../../services/compressor-i18n.util';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-processing-summary',
   standalone: true,
-  imports: [CommonModule, TsIconComponent],
+  imports: [CommonModule, TsIconComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="summary-card" [class.is-completed]="hasCompletedImages()">
@@ -17,25 +19,25 @@ import { SmartPreset } from '../../models/compressor.models';
           <div class="stats-headline">
             <span class="total-saved-pill font-mono">
               @if (totalSavedPercentage() > 0) {
-                {{ totalSavedPercentage() }}% smaller
+                {{ t('image-compressor.settings.summary.smallerBadge', { percent: totalSavedPercentage() }) }}
               } @else {
-                Done
+                {{ t('common.status.done') }}
               }
             </span>
             <span class="size-comparison font-mono">
               {{ formattedOriginalSize() }} → {{ formattedCompressedSize() }}
               @if (totalSavedBytes() > 0) {
-                (saved {{ formattedSavedBytes() }})
+                {{ t('image-compressor.settings.summary.savedParen', { size: formattedSavedBytes() }) }}
               }
             </span>
           </div>
         } @else {
           <div class="stats-headline">
             <span class="image-count-tag font-mono">
-              {{ totalCount() }} {{ totalCount() === 1 ? 'image' : 'images' }}
+              {{ tPlural(totalCount(), 'image-compressor.settings.summary.imageCount') }}
             </span>
             <span class="size-comparison font-mono">
-              Total size: {{ formattedOriginalSize() }}
+              {{ t('image-compressor.settings.summary.totalSize', { size: formattedOriginalSize() }) }}
             </span>
           </div>
         }
@@ -50,7 +52,7 @@ import { SmartPreset } from '../../models/compressor.models';
             (click)="cancelAllRequested.emit()"
           >
             <ts-icon name="x" [size]="16" />
-            <span>Cancel</span>
+            <span>{{ t('image-compressor.settings.summary.cancelAll') }}</span>
           </button>
         } @else if (hasCompletedImages()) {
           <!-- Single filled primary action -->
@@ -61,7 +63,7 @@ import { SmartPreset } from '../../models/compressor.models';
             [disabled]="isPackagingZip()"
           >
             <ts-icon [name]="isPackagingZip() ? 'refresh-cw' : 'download'" [size]="16" [class.spin-icon]="isPackagingZip()" />
-            <span>{{ isPackagingZip() ? 'Packaging...' : (totalCount() > 1 ? 'Download all (ZIP)' : 'Download image') }}</span>
+            <span>{{ isPackagingZip() ? t('image-compressor.settings.summary.packaging') : (totalCount() > 1 ? t('image-compressor.settings.summary.downloadAllZip') : t('image-compressor.settings.summary.downloadImage')) }}</span>
           </button>
 
           <!-- Secondary recompress outline action -->
@@ -69,10 +71,10 @@ import { SmartPreset } from '../../models/compressor.models';
             type="button"
             class="secondary-action-btn recompress-btn"
             (click)="compressAllRequested.emit()"
-            title="Recompress with current settings"
+            [title]="t('image-compressor.settings.summary.recompressTitle')"
           >
             <ts-icon name="rotate-ccw" [size]="14" />
-            <span>Recompress</span>
+            <span>{{ t('image-compressor.settings.summary.recompress') }}</span>
           </button>
         } @else {
           <!-- Single filled primary action -->
@@ -83,13 +85,13 @@ import { SmartPreset } from '../../models/compressor.models';
             [disabled]="totalCount() === 0"
           >
             <ts-icon name="minimize-2" [size]="16" />
-            <span>Compress all</span>
+            <span>{{ t('image-compressor.settings.summary.compressAll') }}</span>
           </button>
         }
       </div>
 
       <!-- Privacy Helper Line -->
-      <p class="privacy-helper-line">Your images stay on your device.</p>
+      <p class="privacy-helper-line">{{ t('image-compressor.settings.summary.privacyNote') }}</p>
     </div>
   `,
   styles: [`
@@ -339,6 +341,7 @@ import { SmartPreset } from '../../models/compressor.models';
   `]
 })
 export class ProcessingSummaryComponent {
+  private readonly i18n = inject(ToolI18nService, { optional: true });
   readonly totalOriginalSize = input.required<number>();
   readonly totalCompressedSize = input.required<number>();
   readonly totalSavedBytes = input.required<number>();
@@ -362,15 +365,28 @@ export class ProcessingSummaryComponent {
 
   readonly Math = Math;
 
-  readonly formattedOriginalSize = computed(() => this.formatBytes(this.totalOriginalSize()));
-  readonly formattedCompressedSize = computed(() => this.formatBytes(this.totalCompressedSize()));
-  readonly formattedSavedBytes = computed(() => this.formatBytes(this.totalSavedBytes()));
+  t(key: string, params?: Record<string, string | number>): string {
+    return tc(this.i18n, key, params);
+  }
+
+  tPlural(count: number, keyPrefix: string, params?: Record<string, string | number>): string {
+    return tcPlural(this.i18n, count, keyPrefix, params);
+  }
+
+  readonly formattedOriginalSize = computed(() => {
+    this.i18n?.locale();
+    return this.formatBytes(this.totalOriginalSize());
+  });
+  readonly formattedCompressedSize = computed(() => {
+    this.i18n?.locale();
+    return this.formatBytes(this.totalCompressedSize());
+  });
+  readonly formattedSavedBytes = computed(() => {
+    this.i18n?.locale();
+    return this.formatBytes(this.totalSavedBytes());
+  });
 
   formatBytes(bytes: number): string {
-    if (bytes === 0) return '0 B';
-    const k = 1024;
-    const sizes = ['B', 'KB', 'MB', 'GB'];
-    const i = Math.floor(Math.log(bytes) / Math.log(k));
-    return `${(bytes / Math.pow(k, i)).toFixed(i === 0 ? 0 : 1)} ${sizes[i]}`;
+    return formatLocalizedBytes(bytes, this.i18n);
   }
 }

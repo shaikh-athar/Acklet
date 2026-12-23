@@ -1,11 +1,11 @@
 // apps/tool-watermark-remover/src/main.ts
 import { bootstrapApplication } from '@angular/platform-browser';
+import { provideAckletI18n } from '@acklet/tool-shell';
 import { provideHttpClient, withFetch } from '@angular/common/http';
+import { provideRouter } from '@angular/router';
 import { AppComponent } from './app/app.component';
+import { watermarkRemoverRoutes } from './routes';
 
 bootstrapApplication(AppComponent, {
-  providers: [
-    provideHttpClient(withFetch())
-  ]
-}).catch(err => console.error('[Tool Watermark Remover Bootstrap Error]', err));
-
+  providers: [...provideAckletI18n(), provideHttpClient(withFetch()), provideRouter(watermarkRemoverRoutes)],
+}).catch((err) => console.error('[Tool Watermark Remover Bootstrap Error]', err));

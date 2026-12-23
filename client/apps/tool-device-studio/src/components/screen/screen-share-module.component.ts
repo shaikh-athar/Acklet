@@ -12,25 +12,28 @@ import {
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
-import { TsIconComponent, TsErrorReportLinkComponent } from '@acklet/tool-shell';
+import { ToolI18nService, TsIconComponent, TsErrorReportLinkComponent } from '@acklet/tool-shell';
 import { ScreenShareService } from '../../services/screen-share.service';
 import { DeviceStudioStateService, resetDeviceStudioScroll } from '../../services/device-studio-state.service';
 import { DeviceModuleHeaderComponent } from '../shared/module-header.component';
 import { TechnicalDetailsComponent } from '../shared/technical-details.component';
 
+import { TranslocoPipe } from '@jsverse/transloco';
+import { tKey } from '@acklet/shared';
+import { translateDeviceEnum } from '../../utils/device-i18n';
 @Component({
   selector: 'app-screen-share-module',
   standalone: true,
-  imports: [CommonModule, TsIconComponent, TsErrorReportLinkComponent, DeviceModuleHeaderComponent, TechnicalDetailsComponent],
+  imports: [CommonModule, TsIconComponent, TsErrorReportLinkComponent, DeviceModuleHeaderComponent, TechnicalDetailsComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="screen-module-root">
 
       <!-- Module Header -->
       <app-device-module-header
-        title="Screen Sharing Test"
+        [title]="'device-studio.screenShareModule.screenSharingTestTitle' | transloco"
         icon="screen"
-        description="Test sharing your screen, window, or browser tab."
+        [description]="'tools.device-studio/screen.shortDescription' | transloco"
         [badge]="headerBadgeText()"
         [badgeType]="metrics().isSharing ? 'active' : (metrics().diagnosticSummary.verdict !== 'untested' ? 'warn' : 'default')"
         (backClicked)="goBackToStudio()"
@@ -40,22 +43,22 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
             type="button"
             class="btn-stop-share"
             (click)="stopSharing()"
-            title="Stop Screen Sharing"
-            aria-label="Stop screen sharing"
+            [attr.title]="'device-studio.screenShareModule.stopScreenSharingTitle' | transloco"
+            [attr.aria-label]="'device-studio.screenShareModule.stopScreenSharingAria' | transloco"
           >
             <ts-icon name="power" [size]="14" />
-            <span class="btn-text">Stop Sharing</span>
+            <span class="btn-text">{{ 'device-studio.screenShareModule.stopSharing' | transloco }}</span>
           </button>
         } @else {
           <button
             type="button"
             class="btn-start-share"
             (click)="startSharing()"
-            [title]="metrics().diagnosticSummary.verdict !== 'untested' ? 'Run Again' : 'Start Test'"
-            [attr.aria-label]="metrics().diagnosticSummary.verdict !== 'untested' ? 'Run Again' : 'Start Test'"
+            [title]="(metrics().diagnosticSummary.verdict !== 'untested' ? 'device-studio.common.runAgain' : 'device-studio.screenShareModule.startTest') | transloco"
+            [attr.aria-label]="(metrics().diagnosticSummary.verdict !== 'untested' ? 'device-studio.common.runAgain' : 'device-studio.screenShareModule.startTest') | transloco"
           >
             <ts-icon name="play" [size]="15" />
-            <span class="btn-text">{{ metrics().diagnosticSummary.verdict !== 'untested' ? 'Run Again' : 'Start Test' }}</span>
+            <span class="btn-text">{{ (metrics().diagnosticSummary.verdict !== 'untested' ? 'device-studio.common.runAgain' : 'device-studio.screenShareModule.startTest') | transloco }}</span>
           </button>
         }
       </app-device-module-header>
@@ -72,7 +75,7 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
             <!-- Viewport Toolbar -->
             <div class="viewport-toolbar">
               <div class="surface-badge-wrap">
-                <span class="toolbar-label">Surface:</span>
+                <span class="toolbar-label">{{ 'device-studio.screenShareModule.surface' | transloco }}</span>
                 <span class="surface-tag" [attr.data-surface]="metrics().surfaceType">
                   {{ formatSurfaceType(metrics().surfaceType) }}
                 </span>
@@ -89,19 +92,19 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
                     type="button"
                     class="tool-btn btn-snap"
                     (click)="takeSnapshot()"
-                    title="Capture frame snapshot"
-                    aria-label="Capture frame snapshot"
+                    [attr.title]="'device-studio.screenShareModule.captureFrameSnapshotTitle' | transloco"
+                    [attr.aria-label]="'device-studio.screenShareModule.captureFrameSnapshotTitle' | transloco"
                   >
                     <ts-icon name="camera" [size]="14" />
-                    <span class="btn-text">Snapshot</span>
+                    <span class="btn-text">{{ 'device-studio.screenShareModule.snapshot' | transloco }}</span>
                   </button>
 
                   <button
                     type="button"
                     class="tool-btn btn-full"
                     (click)="toggleFullscreen()"
-                    title="Toggle fullscreen view"
-                    aria-label="Toggle fullscreen view"
+                    [attr.title]="'device-studio.screenShareModule.toggleFullscreenViewTitle' | transloco"
+                    [attr.aria-label]="'device-studio.screenShareModule.toggleFullscreenViewTitle' | transloco"
                   >
                     <ts-icon name="maximize-2" [size]="14" />
                   </button>
@@ -125,7 +128,7 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
               @if (metrics().isSharing && metrics().isMuted) {
                 <div class="interruption-banner">
                   <ts-icon name="circle-alert" [size]="16" />
-                  <span>Stream Paused: Window minimized or screen locked by OS</span>
+                  <span>{{ 'device-studio.screenShareModule.streamPausedWindowMinimizedOrScreen' | transloco }}</span>
                 </div>
               }
 
@@ -143,7 +146,7 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
 
                   <div class="hud-tag" [class.has-audio]="metrics().hasAudio">
                     <ts-icon [name]="metrics().hasAudio ? 'volume' : 'volume-x'" [size]="13" />
-                    <span>{{ metrics().hasAudio ? 'Tab / System Audio' : 'Video Only' }}</span>
+                    <span>{{ (metrics().hasAudio ? 'device-studio.screenShareModule.tabSystemAudio' : 'device-studio.screenShareModule.videoOnly') | transloco }}</span>
                   </div>
                 </div>
               } @else {
@@ -153,11 +156,11 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
                     <ts-icon [name]="metrics().permissionStatus === 'denied' ? 'circle-alert' : 'screen'" [size]="36" />
                   </div>
 
-                  <h3 class="idle-title">{{ metrics().permissionStatus === 'denied' ? 'Screen Sharing Permission Needed' : 'Screen Sharing Ready' }}</h3>
+                  <h3 class="idle-title">{{ (metrics().permissionStatus === 'denied' ? 'device-studio.screenShareModule.permissionNeededTitle' : 'device-studio.screenShareModule.readyTitle') | transloco }}</h3>
                   <p class="idle-desc">
-                    {{ metrics().permissionStatus === 'denied'
-                      ? 'Screen sharing permission was cancelled or blocked. Please select a screen, window, or tab to share.'
-                      : 'Select your entire screen, an application window, or a browser tab to start the test.' }}
+                    {{ (metrics().permissionStatus === 'denied'
+                      ? 'device-studio.screenShareModule.permissionNeededDesc'
+                      : 'device-studio.screenShareModule.readyDesc') | transloco }}
                   </p>
 
                   @if (metrics().errorMessage) {
@@ -170,7 +173,7 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
 
                   <button type="button" class="btn-primary-start" (click)="startSharing()">
                     <ts-icon [name]="metrics().permissionStatus === 'denied' ? 'refresh-cw' : 'play'" [size]="16" />
-                    <span>{{ metrics().permissionStatus === 'denied' ? 'Try Again' : 'Select Screen & Test' }}</span>
+                    <span>{{ (metrics().permissionStatus === 'denied' ? 'device-studio.common.tryAgain' : 'device-studio.screenShareModule.selectScreenTest') | transloco }}</span>
                   </button>
                 </div>
               }
@@ -178,8 +181,8 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
 
             <!-- Keyboard shortcut hint -->
             <div class="keyboard-hint">
-              <span class="kbd-badge">Space</span>
-              <span>to {{ metrics().isSharing ? 'Stop' : 'Start' }} Sharing</span>
+              <span class="kbd-badge">{{ 'device-studio.screenShareModule.space' | transloco }}</span>
+              <span>{{ (metrics().isSharing ? 'device-studio.screenShareModule.toStopSharing' : 'device-studio.screenShareModule.toStartSharing') | transloco }}</span>
             </div>
 
           </div>
@@ -190,25 +193,25 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
               <div class="gallery-header">
                 <div class="gallery-title-wrap">
                   <ts-icon name="camera" [size]="15" />
-                  <span class="gallery-title">Captured Screen Snapshots ({{ metrics().capturedFrames.length }})</span>
+                  <span class="gallery-title">{{ 'device-studio.screenShareModule.capturedScreenSnapshots' | transloco : { v0: (metrics().capturedFrames.length) } }}</span>
                 </div>
-                <button type="button" class="btn-clear-snaps" (click)="screen.clearAllSnapshots()" title="Clear all snapshots">
-                  <span>Clear All</span>
+                <button type="button" class="btn-clear-snaps" (click)="screen.clearAllSnapshots()" [attr.title]="'device-studio.screenShareModule.clearAllSnapshotsTitle' | transloco">
+                  <span>{{ 'device-studio.historyReportsModule.clearAll' | transloco }}</span>
                 </button>
               </div>
 
               <div class="gallery-strip">
                 @for (snap of metrics().capturedFrames; track snap; let idx = $index) {
                   <div class="snap-thumbnail-wrap">
-                    <img [src]="snap" alt="Captured screen snapshot" class="snap-thumb" (click)="openLightbox(snap)" />
+                    <img [src]="snap" [attr.alt]="'device-studio.screenShareModule.capturedScreenSnapshot' | transloco" class="snap-thumb" (click)="openLightbox(snap)" />
                     <div class="snap-actions">
-                      <button type="button" class="btn-thumb-action" (click)="copySnapshot(idx)" title="Copy to clipboard">
+                      <button type="button" class="btn-thumb-action" (click)="copySnapshot(idx)" [attr.title]="'common.actions.copyToClipboard' | transloco">
                         <ts-icon name="copy" [size]="12" />
                       </button>
-                      <a [href]="snap" [download]="'acklet-screen-snap-' + (idx + 1) + '.png'" class="btn-thumb-action" title="Download PNG">
+                      <a [href]="snap" [download]="'acklet-screen-snap-' + (idx + 1) + '.png'" class="btn-thumb-action" [attr.title]="'device-studio.screenShareModule.downloadPngTitle' | transloco">
                         <ts-icon name="download" [size]="12" />
                       </a>
-                      <button type="button" class="btn-thumb-action delete" (click)="screen.deleteSnapshot(idx)" title="Delete snapshot">
+                      <button type="button" class="btn-thumb-action delete" (click)="screen.deleteSnapshot(idx)" [attr.title]="'device-studio.screenShareModule.deleteSnapshotTitle' | transloco">
                         <ts-icon name="trash" [size]="12" />
                       </button>
                     </div>
@@ -225,33 +228,33 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
 
           <!-- Outcome Card: Screen Status -->
           <div class="side-card">
-            <h3 class="card-heading">Screen Share Status</h3>
+            <h3 class="card-heading">{{ 'device-studio.screenShareModule.screenShareStatus' | transloco }}</h3>
 
             <div class="outcome-list" style="margin-top: 14px;">
               <div class="outcome-row">
-                <span class="outcome-k">Status</span>
+                <span class="outcome-k">{{ 'device-studio.microphoneModule.status' | transloco }}</span>
                 <span class="outcome-v" [class.working]="metrics().isSharing && !metrics().isMuted">
-                  {{ metrics().isSharing ? (metrics().isMuted ? 'Muted' : 'Working') : 'Idle' }}
+                  {{ (metrics().isSharing ? (metrics().isMuted ? 'device-studio.common.muted' : 'device-studio.common.working') : 'device-studio.common.idle') | transloco }}
                 </span>
               </div>
               <div class="outcome-row">
-                <span class="outcome-k">Resolution</span>
+                <span class="outcome-k">{{ 'device-studio.screenShareModule.resolution' | transloco }}</span>
                 <span class="outcome-v highlight">
                   {{ metrics().resolution.width ? metrics().resolution.width + ' × ' + metrics().resolution.height : '--' }}
                 </span>
               </div>
               <div class="outcome-row">
-                <span class="outcome-k">Frame Rate</span>
+                <span class="outcome-k">{{ 'device-studio.screenShareModule.frameRate' | transloco }}</span>
                 <span class="outcome-v">
                   {{ metrics().isSharing ? metrics().measuredFps + ' FPS' : (metrics().diagnosticSummary.averageFps ? metrics().diagnosticSummary.averageFps + ' FPS (Avg)' : '--') }}
                 </span>
               </div>
               <div class="outcome-row">
-                <span class="outcome-k">Audio Captured</span>
-                <span class="outcome-v">{{ metrics().hasAudio ? 'Yes' : 'No' }}</span>
+                <span class="outcome-k">{{ 'device-studio.screenShareModule.audioCaptured' | transloco }}</span>
+                <span class="outcome-v">{{ (metrics().hasAudio ? 'common.actions.yes' : 'common.actions.no') | transloco }}</span>
               </div>
               <div class="outcome-row">
-                <span class="outcome-k">Surface</span>
+                <span class="outcome-k">{{ 'device-studio.screenShareModule.surface2' | transloco }}</span>
                 <span class="outcome-v capitalize">{{ formatSurfaceType(metrics().surfaceType) }}</span>
               </div>
             </div>
@@ -261,7 +264,7 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
           @if (metrics().diagnosticSummary.verdict !== 'untested' && !metrics().isSharing) {
             <div class="side-card summary-card">
               <div class="card-header-row">
-                <h3 class="card-heading">Last Test Summary</h3>
+                <h3 class="card-heading">{{ 'device-studio.screenShareModule.lastTestSummary' | transloco }}</h3>
                 <span class="verdict-badge" [attr.data-verdict]="metrics().diagnosticSummary.verdict">
                   {{ metrics().diagnosticSummary.verdict | uppercase }}
                 </span>
@@ -269,15 +272,15 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
 
               <div class="summary-specs">
                 <div class="sum-row">
-                  <span class="sum-k">Duration</span>
+                  <span class="sum-k">{{ 'device-studio.screenShareModule.duration' | transloco }}</span>
                   <span class="sum-v">{{ metrics().diagnosticSummary.durationSeconds }}s</span>
                 </div>
                 <div class="sum-row">
-                  <span class="sum-k">Max Resolution</span>
+                  <span class="sum-k">{{ 'device-studio.screenShareModule.maxResolution' | transloco }}</span>
                   <span class="sum-v">{{ metrics().diagnosticSummary.maxResolution }}</span>
                 </div>
                 <div class="sum-row">
-                  <span class="sum-k">Average FPS</span>
+                  <span class="sum-k">{{ 'device-studio.screenShareModule.averageFps' | transloco }}</span>
                   <span class="sum-v">{{ metrics().diagnosticSummary.averageFps }} FPS</span>
                 </div>
               </div>
@@ -285,38 +288,38 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
           }
 
           <!-- Progressive Disclosure: Technical Details & Troubleshooting -->
-          <app-technical-details title="Technical Details & Guide" icon="sliders">
+          <app-technical-details [title]="'device-studio.screenShareModule.technicalDetailsGuideTitle' | transloco" icon="sliders">
               <div class="specs-list">
                 <div class="spec-row">
-                  <span class="spec-k">Aspect Ratio</span>
+                  <span class="spec-k">{{ 'device-studio.screenShareModule.aspectRatio' | transloco }}</span>
                   <span class="spec-v">{{ metrics().resolution.aspectRatio }}</span>
                 </div>
                 <div class="spec-row">
-                  <span class="spec-k">Target FPS</span>
+                  <span class="spec-k">{{ 'device-studio.screenShareModule.targetFps' | transloco }}</span>
                   <span class="spec-v">{{ metrics().frameRate ? metrics().frameRate + ' FPS' : '--' }}</span>
                 </div>
                 <div class="spec-row">
-                  <span class="spec-k">Text Clarity</span>
-                  <span class="spec-v capitalize">{{ metrics().qualityAssessment.textClarity }}</span>
+                  <span class="spec-k">{{ 'device-studio.screenShareModule.textClarity' | transloco }}</span>
+                  <span class="spec-v capitalize">{{ translateDeviceEnum(metrics().qualityAssessment.textClarity) }}</span>
                 </div>
               </div>
 
               <!-- Surface Guidance -->
               <div class="troubleshoot-sub">
-                <span class="cap-title">Sharing Surface Tips:</span>
+                <span class="cap-title">{{ 'device-studio.screenShareModule.sharingSurfaceTips' | transloco }}</span>
                 <ul class="tip-list-simple">
-                  <li><strong>Entire Screen:</strong> Best for multi-window workflows and code demos.</li>
-                  <li><strong>Application Window:</strong> Keeps personal notifications and desktop private.</li>
-                  <li><strong>Browser Tab:</strong> Supports tab audio for presentations and YouTube video.</li>
+                  <li><strong>{{ 'device-studio.screenShareModule.entireScreen' | transloco }}</strong> {{ 'device-studio.screenShareModule.bestForMultiWindowWorkflowsAnd' | transloco }}</li>
+                  <li><strong>{{ 'device-studio.screenShareModule.applicationWindow' | transloco }}</strong> {{ 'device-studio.screenShareModule.keepsPersonalNotificationsAndDesktopPriv' | transloco }}</li>
+                  <li><strong>{{ 'device-studio.screenShareModule.browserTab' | transloco }}</strong> {{ 'device-studio.screenShareModule.supportsTabAudioForPresentationsAnd' | transloco }}</li>
                 </ul>
               </div>
 
               <!-- OS Permissions -->
               <div class="troubleshoot-sub">
-                <span class="cap-title">Troubleshooting:</span>
+                <span class="cap-title">{{ 'device-studio.microphoneModule.troubleshooting' | transloco }}</span>
                 <ul class="tip-list-simple">
-                  <li><strong>macOS:</strong> Open <em>System Settings → Privacy & Security → Screen Recording</em>.</li>
-                  <li><strong>Browser prompt:</strong> Ensure you select the target window and click Share.</li>
+                  <li><strong>{{ 'device-studio.screenShareModule.macos' | transloco }}</strong> {{ 'device-studio.screenShareModule.open' | transloco }} <em>{{ 'device-studio.screenShareModule.systemSettingsPrivacySecurityScreenRecor' | transloco }}</em>.</li>
+                  <li><strong>{{ 'device-studio.screenShareModule.browserPrompt' | transloco }}</strong> {{ 'device-studio.screenShareModule.ensureYouSelectTheTargetWindow' | transloco }}</li>
                 </ul>
               </div>
           </app-technical-details>
@@ -329,7 +332,7 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
       @if (lightboxUrl) {
         <div class="lightbox-backdrop" (click)="closeLightbox()">
           <div class="lightbox-modal" (click)="$event.stopPropagation()">
-            <img [src]="lightboxUrl" alt="Screenshot detail" class="lightbox-img" />
+            <img [src]="lightboxUrl" [attr.alt]="'device-studio.screenShareModule.screenshotDetail' | transloco" class="lightbox-img" />
             <button type="button" class="btn-close-lightbox" (click)="closeLightbox()">✕</button>
           </div>
         </div>
@@ -1407,6 +1410,7 @@ export class ScreenShareModuleComponent implements OnInit, OnDestroy {
   private router = inject(Router);
   public screen = inject(ScreenShareService);
   private state = inject(DeviceStudioStateService);
+  private readonly i18n = inject(ToolI18nService);
 
   @ViewChild('videoEl') videoElementRef!: ElementRef<HTMLVideoElement>;
   @ViewChild('viewportContainer') viewportContainerRef!: ElementRef<HTMLDivElement>;
@@ -1415,14 +1419,15 @@ export class ScreenShareModuleComponent implements OnInit, OnDestroy {
   public lightboxUrl: string | null = null;
 
   public readonly headerBadgeText = computed(() => {
+    this.i18n.locale();
     const m = this.metrics();
     if (m.isSharing) {
-      return `Transmitting (${m.measuredFps} FPS)`;
+      return this.i18n.t('device-studio.screenShareModule.transmittingFps', { v0: m.measuredFps });
     }
     if (m.diagnosticSummary.verdict !== 'untested') {
-      return 'Test Completed';
+      return this.i18n.t('device-studio.common.testCompleted');
     }
-    return 'Ready';
+    return this.i18n.t('device-studio.common.ready');
   });
 
   @HostListener('window:keydown.space', ['$event'])
@@ -1458,7 +1463,7 @@ export class ScreenShareModuleComponent implements OnInit, OnDestroy {
         this.screen.attachFpsMonitoring(videoEl);
       }
       this.state.markModuleTested('screen');
-      this.state.showToast('Screen sharing active.');
+      this.state.showToast(tKey('device-studio.screenShareModule.screenSharingActive'));
     } catch {}
   }
 
@@ -1482,14 +1487,14 @@ export class ScreenShareModuleComponent implements OnInit, OnDestroy {
     if (!this.videoElementRef?.nativeElement) return;
     const snap = this.screen.captureSnapshot(this.videoElementRef.nativeElement);
     if (snap) {
-      this.state.showToast('Screen frame snapshot captured!');
+      this.state.showToast(tKey('device-studio.screenShareModule.screenFrameSnapshotCaptured'));
     }
   }
 
   public async copySnapshot(index: number): Promise<void> {
     const success = await this.screen.copySnapshotToClipboard(index);
     if (success) {
-      this.state.showToast('Snapshot copied to clipboard!');
+      this.state.showToast(tKey('device-studio.screenShareModule.snapshotCopiedToClipboard'));
     }
   }
 
@@ -1511,12 +1516,14 @@ export class ScreenShareModuleComponent implements OnInit, OnDestroy {
     }
   }
 
+  public readonly translateDeviceEnum = translateDeviceEnum;
+
   public formatSurfaceType(surface: string): string {
     switch (surface) {
-      case 'monitor': return 'Entire Screen';
-      case 'window': return 'Application Window';
-      case 'browser': return 'Browser Tab';
-      default: return 'Display';
+      case 'monitor': return tKey('device-studio.screenShareModule.entireScreen');
+      case 'window': return tKey('device-studio.screenShareModule.applicationWindow');
+      case 'browser': return tKey('device-studio.screenShareModule.browserTab');
+      default: return tKey('device-studio.screenShareModule.display');
     }
   }
 

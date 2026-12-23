@@ -25,9 +25,9 @@ public class FeedbackRequest {
 
     private String category; // 'BUG', 'FEATURE_REQUEST', 'IMPROVEMENT', 'USABILITY', 'GENERAL', 'PERFORMANCE'
 
-    private String toolId; // e.g. 'json-lens', 'translate-files', 'platform'
+    private String toolId; // e.g. 'json-lens', 'translate-files', 'background-remover', 'platform'
 
-    private String toolName; // e.g. 'DataLens', 'Translate Files', 'Acklet Platform'
+    private String toolName; // e.g. 'DataLens', 'Translate Files', 'Background Remover', 'Acklet Platform'
 
     private String email; // Optional contact email for response
 

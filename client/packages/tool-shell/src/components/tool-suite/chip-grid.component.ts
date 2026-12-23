@@ -14,7 +14,9 @@ import {
 } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { TsTooltipDirective } from '../primitive/ts-tooltip.directive';
+import { ToolI18nService } from '../../services/tool-i18n.service';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 export interface PresetChipItem {
   id: string;
   label: string;
@@ -27,7 +29,7 @@ export interface PresetChipItem {
 @Component({
   selector: 'ts-chip-grid',
   standalone: true,
-  imports: [CommonModule, TsTooltipDirective],
+  imports: [CommonModule, TsTooltipDirective, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (activeChips().length > 0) {
@@ -39,20 +41,20 @@ export interface PresetChipItem {
         (focusout)="isFocused.set(false)"
       >
         @if (label()) {
-          <span class="popular-section-label">{{ label() }}</span>
+          <span class="popular-section-label">{{ resolveText(label()) }}</span>
         }
 
         <div
           class="popular-crossfade-stage"
           [class.is-static]="!hasMultipleGroups()"
           role="region"
-          [attr.aria-label]="ariaLabel()"
+          [attr.aria-label]="resolveText(ariaLabel())"
         >
           @if (hasMultipleGroups() && previousGroupIndex() !== null && !isReducedMotion()) {
             <div class="popular-grid-group is-cycling is-exiting" aria-hidden="true">
               @for (chip of groups()[previousGroupIndex()!]; track chip.id) {
                 <button type="button" tabindex="-1" class="popular-chip-btn">
-                  <span class="popular-chip-name">{{ chip.label }}</span>
+                  <span class="popular-chip-name">{{ resolveText(chip.label) }}</span>
                 </button>
               }
             </div>
@@ -68,12 +70,12 @@ export interface PresetChipItem {
                 type="button"
                 class="popular-chip-btn"
                 [class.is-active]="activeChipId() === chip.id"
-                [tsTooltip]="chip.title || ''"
-                [attr.aria-label]="chip.ariaLabel || chip.label"
+                [tsTooltip]="resolveText(chip.title || '')"
+                [attr.aria-label]="resolveText(chip.ariaLabel || chip.label)"
                 [attr.aria-pressed]="activeChipId() === chip.id"
                 (click)="chipSelected.emit(chip)"
               >
-                <span class="popular-chip-name">{{ chip.label }}</span>
+                <span class="popular-chip-name">{{ resolveText(chip.label) }}</span>
               </button>
             }
           </div>
@@ -263,9 +265,19 @@ export class ChipGridComponent implements OnInit, OnDestroy {
   readonly isReducedMotion = signal<boolean>(false);
 
   private readonly platformId = inject(PLATFORM_ID);
+  private readonly i18n = inject(ToolI18nService, { optional: true });
   private cycleTimer: ReturnType<typeof setInterval> | null = null;
   private animTimer: ReturnType<typeof setTimeout> | null = null;
   private activeIntervalMs = 0;
+
+  resolveText(val: string): string {
+    if (!val || !this.i18n) return val || '';
+    this.i18n.locale();
+    if (this.i18n.hasKey(val)) return this.i18n.t(val);
+    if (val === 'POPULAR CONVERSIONS') return this.i18n.t('shell.chipGrid.popularConversions');
+    if (val === 'Popular options') return this.i18n.t('shell.chipGrid.popularOptions');
+    return val;
+  }
 
   readonly hasMultipleGroups = computed(() => this.groups().length > 1);
 

@@ -3,6 +3,6 @@ import { Routes } from '@angular/router';
 import { FileConverterComponent } from './file-converter.component';
 
 export const converterRoutes: Routes = [
-  { path: '', component: FileConverterComponent, title: 'File Converter | Acklet' },
+  { path: '', component: FileConverterComponent },
   { path: '**', redirectTo: '' }
 ];

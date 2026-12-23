@@ -119,7 +119,7 @@ export const DEFAULT_AUDIO_EFFECTS: AudioEffectsOptions = {
 export const AUDIO_OUTPUT_FORMATS: readonly AudioFormatDefinition[] = [
   {
     id: 'mp3',
-    label: 'MP3',
+    label: 'audioShared.audioFormats.mp3',
     extension: 'mp3',
     mimeType: 'audio/mpeg',
     kind: 'lossy',
@@ -128,7 +128,7 @@ export const AUDIO_OUTPUT_FORMATS: readonly AudioFormatDefinition[] = [
   },
   {
     id: 'ogg',
-    label: 'OGG (Vorbis)',
+    label: 'audioShared.audioFormats.oggVorbis',
     extension: 'ogg',
     mimeType: 'audio/ogg',
     kind: 'lossy',
@@ -137,7 +137,7 @@ export const AUDIO_OUTPUT_FORMATS: readonly AudioFormatDefinition[] = [
   },
   {
     id: 'opus',
-    label: 'Opus',
+    label: 'audioShared.audioFormats.opus',
     extension: 'opus',
     mimeType: 'audio/opus',
     kind: 'lossy',
@@ -146,7 +146,7 @@ export const AUDIO_OUTPUT_FORMATS: readonly AudioFormatDefinition[] = [
   },
   {
     id: 'm4a',
-    label: 'M4A (AAC)',
+    label: 'audioShared.audioFormats.m4aAac',
     extension: 'm4a',
     mimeType: 'audio/mp4',
     kind: 'lossy',
@@ -155,7 +155,7 @@ export const AUDIO_OUTPUT_FORMATS: readonly AudioFormatDefinition[] = [
   },
   {
     id: 'm4r',
-    label: 'M4R (iPhone)',
+    label: 'audioShared.audioFormats.m4rIphone',
     extension: 'm4r',
     mimeType: 'audio/mp4',
     kind: 'lossy',
@@ -165,7 +165,7 @@ export const AUDIO_OUTPUT_FORMATS: readonly AudioFormatDefinition[] = [
   },
   {
     id: 'wav',
-    label: 'WAV',
+    label: 'audioShared.audioFormats.wav',
     extension: 'wav',
     mimeType: 'audio/wav',
     kind: 'lossless',
@@ -174,7 +174,7 @@ export const AUDIO_OUTPUT_FORMATS: readonly AudioFormatDefinition[] = [
   },
   {
     id: 'flac',
-    label: 'FLAC',
+    label: 'audioShared.audioFormats.flac',
     extension: 'flac',
     mimeType: 'audio/flac',
     kind: 'lossless',
@@ -183,7 +183,7 @@ export const AUDIO_OUTPUT_FORMATS: readonly AudioFormatDefinition[] = [
   },
   {
     id: 'aiff',
-    label: 'AIFF',
+    label: 'audioShared.audioFormats.aiff',
     extension: 'aiff',
     mimeType: 'audio/aiff',
     kind: 'lossless',
@@ -192,7 +192,7 @@ export const AUDIO_OUTPUT_FORMATS: readonly AudioFormatDefinition[] = [
   },
   {
     id: 'alac',
-    label: 'M4A (ALAC)',
+    label: 'audioShared.audioFormats.m4aAlac',
     extension: 'm4a',
     mimeType: 'audio/mp4',
     kind: 'lossless',
@@ -212,8 +212,8 @@ export const AUDIO_LOSSLESS_FORMATS: readonly AudioFormatDefinition[] = AUDIO_OU
 export const AUDIO_LOSSY_BITRATES: readonly AudioLossyBitrateKbps[] = [128, 192, 320] as const;
 export const AUDIO_LOSSLESS_BIT_DEPTHS: readonly AudioLosslessBitDepth[] = [16, 24] as const;
 export const AUDIO_LOSSLESS_SAMPLE_RATES: readonly { value: AudioLosslessSampleRateHz; label: string }[] = [
-  { value: 44100, label: '44.1 kHz' },
-  { value: 48000, label: '48 kHz' },
+  { value: 44100, label: 'audioShared.audioFormats.k441Khz' },
+  { value: 48000, label: 'audioShared.audioFormats.k48Khz' },
 ] as const;
 
 export const DEFAULT_AUDIO_FORMAT: AudioOutputFormatId = 'mp3';

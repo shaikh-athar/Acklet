@@ -9,6 +9,7 @@ import {
   buildCloudFetchInitAsync
 } from './cloud-accept-filter';
 
+import { tKey } from '@acklet/shared';
 export interface PickerSessionPayload {
   accountId: string;
   provider: CloudProviderId;
@@ -152,7 +153,7 @@ export class CloudAccountsService {
     this.errorMessage.set('');
     const preOpened = this.openAuthPopupWindow(provider);
     if (!preOpened) {
-      this.errorMessage.set('Pop-up blocked by your browser. Please allow pop-ups to connect your account.');
+      this.errorMessage.set(tKey('shell.cloudAccounts.popUpBlockedByYourBrowser'));
       return { ok: false };
     }
 
@@ -195,7 +196,7 @@ export class CloudAccountsService {
     this.errorMessage.set('');
     const preOpened = this.openAuthPopupWindow(provider);
     if (!preOpened) {
-      this.errorMessage.set('Pop-up blocked by your browser. Please allow pop-ups to reconnect your account.');
+      this.errorMessage.set(tKey('shell.cloudAccounts.popUpBlockedByYourBrowser2'));
       return { ok: false };
     }
 
@@ -222,7 +223,7 @@ export class CloudAccountsService {
       return this.runPopupFlow(provider, authUrl, preOpened);
     } catch {
       this.closePopupSafely(preOpened);
-      this.errorMessage.set('Network error while reconnecting account.');
+      this.errorMessage.set(tKey('shell.cloudAccounts.networkErrorWhileReconnectingAccount'));
       return { ok: false };
     }
   }
@@ -244,7 +245,7 @@ export class CloudAccountsService {
       await this.refresh(true);
       return true;
     } catch {
-      this.errorMessage.set('Network error while activating account.');
+      this.errorMessage.set(tKey('shell.cloudAccounts.networkErrorWhileActivatingAccount'));
       return false;
     }
   }
@@ -260,7 +261,7 @@ export class CloudAccountsService {
       await this.refresh(true);
       return resp.ok;
     } catch {
-      this.errorMessage.set('Failed to disconnect cloud account.');
+      this.errorMessage.set(tKey('shell.cloudAccounts.failedToDisconnectCloudAccount'));
       return false;
     }
   }
@@ -281,7 +282,7 @@ export class CloudAccountsService {
       }
       return (await resp.json()) as PickerSessionPayload;
     } catch {
-      this.errorMessage.set('Unable to initialize provider file picker.');
+      this.errorMessage.set(tKey('shell.cloudAccounts.unableToInitializeProviderFilePicker'));
       return null;
     }
   }
@@ -313,7 +314,7 @@ export class CloudAccountsService {
   ): Promise<{ ok: boolean; accountId?: string }> {
     const popup = existingPopup ?? this.openAuthPopupWindow(provider);
     if (!popup) {
-      this.errorMessage.set('Pop-up blocked by your browser. Please allow pop-ups to connect your account.');
+      this.errorMessage.set(tKey('shell.cloudAccounts.popUpBlockedByYourBrowser'));
       return { ok: false };
     }
     try {
@@ -322,7 +323,7 @@ export class CloudAccountsService {
       const reopened = window.open(authUrl, `acklet-${provider}-auth`, 'noopener=no');
       if (!reopened) {
         this.closePopupSafely(popup);
-        this.errorMessage.set('Pop-up blocked by your browser. Please allow pop-ups to connect your account.');
+        this.errorMessage.set(tKey('shell.cloudAccounts.popUpBlockedByYourBrowser'));
         return { ok: false };
       }
     }
@@ -355,7 +356,7 @@ export class CloudAccountsService {
 
     await this.refresh(true);
     if (!result.ok && !this.errorMessage()) {
-      this.errorMessage.set('Account authorization was cancelled or did not complete.');
+      this.errorMessage.set(tKey('shell.cloudAccounts.accountAuthorizationWasCancelledOrDid'));
     }
     return result;
   }

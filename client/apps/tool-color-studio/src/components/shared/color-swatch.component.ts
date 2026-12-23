@@ -5,10 +5,11 @@ import { ColorStudioStateService } from '../../services/color-studio-state.servi
 import { ColorEngineService } from '../../services/color-engine.service';
 import { TsIconComponent } from '@acklet/tool-shell';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-color-swatch',
   standalone: true,
-  imports: [CommonModule, TsIconComponent],
+  imports: [CommonModule, TsIconComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div 
@@ -36,8 +37,8 @@ import { TsIconComponent } from '@acklet/tool-shell';
               <button 
                 type="button" 
                 class="swatch-btn" 
-                title="Copy HEX"
-                aria-label="Copy color HEX"
+                [attr.title]="'color-studio.imageExtractorModule.copyHexTitle' | transloco"
+                [attr.aria-label]="'color-studio.colorSwatch.copyColorHexAria' | transloco"
                 (click)="$event.stopPropagation(); copyHex()"
               >
                 <ts-icon name="copy" [size]="14" />
@@ -48,8 +49,8 @@ import { TsIconComponent } from '@acklet/tool-shell';
               <button 
                 type="button" 
                 class="swatch-btn" 
-                title="Color Actions"
-                aria-label="Color actions"
+                [attr.title]="'color-studio.colorSwatch.colorActionsTitle' | transloco"
+                [attr.aria-label]="'color-studio.colorSwatch.colorActionsAria' | transloco"
                 (click)="$event.stopPropagation(); toggleMenu()"
               >
                 <ts-icon name="more-horizontal" [size]="14" />
@@ -69,7 +70,7 @@ import { TsIconComponent } from '@acklet/tool-shell';
                 type="button" 
                 class="bookmark-icon-btn" 
                 [class.saved]="state.isColorSaved(hex())"
-                [title]="state.isColorSaved(hex()) ? 'Remove from saved' : 'Bookmark color'"
+                [title]="(state.isColorSaved(hex()) ? 'color-studio.colorSwatch.removeFromSavedTitle' : 'color-studio.colorSwatch.bookmarkColorTitle') | transloco"
                 (click)="$event.stopPropagation(); state.toggleSavedColor(hex())"
               >
                 <ts-icon [name]="state.isColorSaved(hex()) ? 'check' : 'plus'" [size]="12" />
@@ -87,36 +88,36 @@ import { TsIconComponent } from '@acklet/tool-shell';
         <div class="swatch-dropdown" (click)="$event.stopPropagation()">
           <button type="button" class="dropdown-item" (click)="sendTo('picker')">
             <ts-icon name="pipette" [size]="13" />
-            <span>Open in Picker</span>
+            <span>{{ 'color-studio.colorSwatch.openInPicker' | transloco }}</span>
           </button>
           <button type="button" class="dropdown-item" (click)="sendTo('contrast-fg')">
             <ts-icon name="check-circle" [size]="13" />
-            <span>Contrast Text</span>
+            <span>{{ 'color-studio.colorSwatch.contrastText' | transloco }}</span>
           </button>
           <button type="button" class="dropdown-item" (click)="sendTo('contrast-bg')">
             <ts-icon name="square" [size]="13" />
-            <span>Contrast BG</span>
+            <span>{{ 'color-studio.colorSwatch.contrastBg' | transloco }}</span>
           </button>
           <button type="button" class="dropdown-item" (click)="sendTo('gradient')">
             <ts-icon name="layers" [size]="13" />
-            <span>Add to Gradient</span>
+            <span>{{ 'color-studio.colorSwatch.addToGradient' | transloco }}</span>
           </button>
           <button type="button" class="dropdown-item" (click)="sendTo('palette')">
             <ts-icon name="palette" [size]="13" />
-            <span>Add to Palette</span>
+            <span>{{ 'color-studio.colorSwatch.addToPalette' | transloco }}</span>
           </button>
           <button type="button" class="dropdown-item" (click)="sendTo('simulator')">
             <ts-icon name="eye" [size]="13" />
-            <span>Simulate Vision</span>
+            <span>{{ 'color-studio.colorSwatch.simulateVision' | transloco }}</span>
           </button>
           <div class="dropdown-divider"></div>
           <button type="button" class="dropdown-item" (click)="copyFormat('rgb')">
             <ts-icon name="copy" [size]="13" />
-            <span>Copy RGB</span>
+            <span>{{ 'color-studio.imageExtractorModule.copyRgbTitle' | transloco }}</span>
           </button>
           <button type="button" class="dropdown-item" (click)="copyFormat('hsl')">
             <ts-icon name="copy" [size]="13" />
-            <span>Copy HSL</span>
+            <span>{{ 'color-studio.colorSwatch.copyHsl' | transloco }}</span>
           </button>
           <button type="button" class="dropdown-item" (click)="state.toggleSavedColor(hex()); showDropdown.set(false)">
             <ts-icon [name]="state.isColorSaved(hex()) ? 'x' : 'plus'" [size]="13" />

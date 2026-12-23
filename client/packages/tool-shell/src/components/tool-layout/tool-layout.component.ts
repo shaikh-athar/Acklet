@@ -1,4 +1,4 @@
-import { Component, input, signal, computed, inject, OnInit } from '@angular/core';
+import { Component, input, signal, computed, inject, effect, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ToolRegistryItem, getToolsByCategory } from '@acklet/tool-registry';
 import { getToolUrl, resolveActiveOperationFromLocation, applyOperationSeoTags } from '@acklet/shared';
@@ -7,8 +7,10 @@ import { ExploreDrawerComponent } from '../explore-drawer/explore-drawer.compone
 import { ToolAdSlotComponent } from '../ad-slot/tool-ad-slot.component';
 import { ToolFooterComponent } from '../tool-footer/tool-footer.component';
 import { ResponsiveService } from '../../services/responsive.service';
+import { ToolI18nService } from '../../services/tool-i18n.service';
 import { TsHelpfulRatingRowComponent } from '../feedback/ts-helpful-rating-row.component';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 export type ToolViewTab = 'tool' | 'about' | 'how-it-works' | 'faq' | 'related';
 
 @Component({
@@ -20,7 +22,7 @@ export type ToolViewTab = 'tool' | 'about' | 'how-it-works' | 'faq' | 'related';
     ExploreDrawerComponent,
     ToolAdSlotComponent,
     ToolFooterComponent,
-    TsHelpfulRatingRowComponent
+    TsHelpfulRatingRowComponent, TranslocoPipe
   ],
   template: `
     <div class="tool-shell-container">
@@ -67,7 +69,7 @@ export type ToolViewTab = 'tool' | 'about' | 'how-it-works' | 'faq' | 'related';
 
           <!-- Mobile & Tablet Segmented Tool Tabs (replaces 4000px vertical stack on phone) -->
           @if (responsive.isPhone() || responsive.isTabletPortrait()) {
-            <nav class="tool-tabs-bar custom-scrollbar" role="tablist" aria-label="Tool sections">
+            <nav class="tool-tabs-bar custom-scrollbar" role="tablist" [attr.aria-label]="'shell.topbar.sectionsAria' | transloco">
               <button
                 type="button"
                 role="tab"
@@ -76,7 +78,7 @@ export type ToolViewTab = 'tool' | 'about' | 'how-it-works' | 'faq' | 'related';
                 [attr.aria-selected]="activeToolTab() === 'tool'"
                 (click)="activeToolTab.set('tool')"
               >
-                Tool
+                {{ 'shell.nav.tool' | transloco }}
               </button>
               <button
                 type="button"
@@ -86,7 +88,7 @@ export type ToolViewTab = 'tool' | 'about' | 'how-it-works' | 'faq' | 'related';
                 [attr.aria-selected]="activeToolTab() === 'about'"
                 (click)="activeToolTab.set('about')"
               >
-                About
+                {{ 'shell.nav.about' | transloco }}
               </button>
               <button
                 type="button"
@@ -96,7 +98,7 @@ export type ToolViewTab = 'tool' | 'about' | 'how-it-works' | 'faq' | 'related';
                 [attr.aria-selected]="activeToolTab() === 'how-it-works'"
                 (click)="activeToolTab.set('how-it-works')"
               >
-                How to use
+                {{ 'shell.nav.howToUse' | transloco }}
               </button>
               <button
                 type="button"
@@ -106,7 +108,7 @@ export type ToolViewTab = 'tool' | 'about' | 'how-it-works' | 'faq' | 'related';
                 [attr.aria-selected]="activeToolTab() === 'faq'"
                 (click)="activeToolTab.set('faq')"
               >
-                FAQ
+                {{ 'shell.nav.faq' | transloco }}
               </button>
               <button
                 type="button"
@@ -116,7 +118,7 @@ export type ToolViewTab = 'tool' | 'about' | 'how-it-works' | 'faq' | 'related';
                 [attr.aria-selected]="activeToolTab() === 'related'"
                 (click)="activeToolTab.set('related')"
               >
-                Related
+                {{ 'shell.nav.related' | transloco }}
               </button>
             </nav>
           }
@@ -134,13 +136,13 @@ export type ToolViewTab = 'tool' | 'about' | 'how-it-works' | 'faq' | 'related';
               <div class="mobile-section-card slide-fade-up">
                 @if (tool().description) {
                   <article class="scroll-article">
-                    <h2 class="scroll-section-title">About {{ tool().name }}</h2>
+                    <h2 class="scroll-section-title">{{ 'shell.toolLayout.about' | transloco : { v0: (tool().name) } }}</h2>
                     <p class="scroll-text">{{ tool().description }}</p>
                   </article>
                 }
                 @if (tool().features && tool().features!.length > 0) {
                   <article class="scroll-article mt-4">
-                    <h2 class="scroll-section-title">Features & Capabilities</h2>
+                    <h2 class="scroll-section-title">{{ 'shell.toolLayout.featuresCapabilities' | transloco }}</h2>
                     <div class="features-list-grid">
                       @for (feat of tool().features; track feat) {
                         <div class="feature-chip">
@@ -158,7 +160,7 @@ export type ToolViewTab = 'tool' | 'about' | 'how-it-works' | 'faq' | 'related';
               <div class="mobile-section-card slide-fade-up">
                 @if (tool().howItWorks && tool().howItWorks!.length > 0) {
                   <article class="scroll-article">
-                    <h2 class="scroll-section-title">How To Use {{ tool().name }}</h2>
+                    <h2 class="scroll-section-title">{{ 'shell.toolLayout.howToUse' | transloco : { v0: (tool().name) } }}</h2>
                     <ol class="how-to-steps">
                       @for (step of tool().howItWorks; track step; let idx = $index) {
                         <li class="step-card">
@@ -177,7 +179,7 @@ export type ToolViewTab = 'tool' | 'about' | 'how-it-works' | 'faq' | 'related';
               <div class="mobile-section-card slide-fade-up">
                 @if (tool().faqs && tool().faqs!.length > 0) {
                   <article class="scroll-article">
-                    <h2 class="scroll-section-title">Frequently Asked Questions</h2>
+                    <h2 class="scroll-section-title">{{ 'shell.tsFaq.frequentlyAskedQuestionsAria' | transloco }}</h2>
                     <div class="faq-accordion-list">
                       @for (faq of tool().faqs; track faq.question; let fIdx = $index) {
                         <div class="faq-card" [class.open]="openFaqIndex() === fIdx">
@@ -208,7 +210,7 @@ export type ToolViewTab = 'tool' | 'about' | 'how-it-works' | 'faq' | 'related';
               <div class="mobile-section-card slide-fade-up">
                 @if (suggestedCategoryTools().length > 0) {
                   <article class="scroll-article">
-                    <h2 class="scroll-section-title">Suggested Tools</h2>
+                    <h2 class="scroll-section-title">{{ 'shell.toolLayout.suggestedTools' | transloco }}</h2>
                     <div class="suggested-cards-grid">
                       @for (sTool of suggestedCategoryTools(); track sTool.slug) {
                         <a [href]="getToolUrl(sTool)" class="suggested-card-link">
@@ -232,7 +234,7 @@ export type ToolViewTab = 'tool' | 'about' | 'how-it-works' | 'faq' | 'related';
               <!-- Description -->
               @if (tool().description) {
                 <article class="scroll-article">
-                  <h2 class="scroll-section-title">About {{ tool().name }}</h2>
+                  <h2 class="scroll-section-title">{{ 'shell.toolLayout.about' | transloco : { v0: (tool().name) } }}</h2>
                   <p class="scroll-text">{{ tool().description }}</p>
                 </article>
               }
@@ -242,7 +244,7 @@ export type ToolViewTab = 'tool' | 'about' | 'how-it-works' | 'faq' | 'related';
               <!-- Features -->
               @if (tool().features && tool().features!.length > 0) {
                 <article class="scroll-article">
-                  <h2 class="scroll-section-title">Features & Capabilities</h2>
+                  <h2 class="scroll-section-title">{{ 'shell.toolLayout.featuresCapabilities' | transloco }}</h2>
                   <div class="features-list-grid">
                     @for (feat of tool().features; track feat) {
                       <div class="feature-chip">
@@ -259,7 +261,7 @@ export type ToolViewTab = 'tool' | 'about' | 'how-it-works' | 'faq' | 'related';
               <!-- How To Use -->
               @if (tool().howItWorks && tool().howItWorks!.length > 0) {
                 <article class="scroll-article">
-                  <h2 class="scroll-section-title">How To Use {{ tool().name }}</h2>
+                  <h2 class="scroll-section-title">{{ 'shell.toolLayout.howToUse' | transloco : { v0: (tool().name) } }}</h2>
                   <ol class="how-to-steps">
                     @for (step of tool().howItWorks; track step; let idx = $index) {
                       <li class="step-card">
@@ -275,7 +277,7 @@ export type ToolViewTab = 'tool' | 'about' | 'how-it-works' | 'faq' | 'related';
               <!-- FAQs Accordion -->
               @if (tool().faqs && tool().faqs!.length > 0) {
                 <article class="scroll-article">
-                  <h2 class="scroll-section-title">Frequently Asked Questions</h2>
+                  <h2 class="scroll-section-title">{{ 'shell.tsFaq.frequentlyAskedQuestionsAria' | transloco }}</h2>
                   <div class="faq-accordion-list">
                     @for (faq of tool().faqs; track faq.question; let fIdx = $index) {
                       <div class="faq-card" [class.open]="openFaqIndex() === fIdx">
@@ -303,7 +305,7 @@ export type ToolViewTab = 'tool' | 'about' | 'how-it-works' | 'faq' | 'related';
               <!-- Suggested Tools from Category -->
               @if (suggestedCategoryTools().length > 0) {
                 <article class="scroll-article">
-                  <h2 class="scroll-section-title">Suggested Tools</h2>
+                  <h2 class="scroll-section-title">{{ 'shell.toolLayout.suggestedTools' | transloco }}</h2>
                   <div class="suggested-cards-grid">
                     @for (sTool of suggestedCategoryTools(); track sTool.slug) {
                       <a [href]="getToolUrl(sTool)" class="suggested-card-link">
@@ -732,6 +734,32 @@ export class ToolLayoutComponent implements OnInit {
   readonly tool = input.required<ToolRegistryItem>();
 
   readonly responsive = inject(ResponsiveService);
+  readonly i18n = inject(ToolI18nService);
+
+  constructor() {
+    effect(() => {
+      this.i18n.locale();
+      this.syncTitle();
+    });
+  }
+
+  private syncTitle(): void {
+    if (typeof document === 'undefined') return;
+    const activeOperation = resolveActiveOperationFromLocation();
+    if (activeOperation) {
+      applyOperationSeoTags(this.i18n.resolveOperationSeo(activeOperation), document);
+      return;
+    }
+    const t = this.tool();
+    const rawTitle = t.seo?.title;
+    if (rawTitle && this.i18n.hasKey(rawTitle)) {
+      document.title = this.i18n.t(rawTitle);
+    } else if (rawTitle && !rawTitle.startsWith('tools.')) {
+      document.title = rawTitle;
+    } else {
+      document.title = `${this.i18n.resolveToolName(t)} — Acklet`;
+    }
+  }
 
   readonly isDrawerOpen = signal<boolean>(false);
   readonly openFaqIndex = signal<number | null>(null);
@@ -744,14 +772,11 @@ export class ToolLayoutComponent implements OnInit {
 
   ngOnInit(): void {
     if (typeof document !== 'undefined') {
+      this.syncTitle();
       const activeOperation = resolveActiveOperationFromLocation();
       if (activeOperation) {
-        applyOperationSeoTags(activeOperation, document);
         return;
       }
-
-      const seoTitle = this.tool().seo?.title || `${this.tool().name} — Free Online Tool`;
-      document.title = seoTitle;
 
       const canonicalUrl = getToolUrl(this.tool().slug, {
         isProduction: true,

@@ -26,11 +26,12 @@ import { ToolI18nService } from '../../services/tool-i18n.service';
 import { TsIconComponent } from '../icon/ts-icon.component';
 import { TsToolTileComponent } from '../primitive/ts-tool-tile.component';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'ts-next-step-suggestions',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, TsIconComponent, TsToolTileComponent],
+  imports: [CommonModule, TsIconComponent, TsToolTileComponent, TranslocoPipe],
   template: `
     @if (shouldRender()) {
       <section

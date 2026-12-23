@@ -13,6 +13,7 @@ import {
   HarmonyPopoverComponent
 } from '../popovers';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 interface ModuleItem {
   id: ColorStudioTab;
   route: string;
@@ -30,7 +31,7 @@ interface ModuleItem {
     ColorHistoryPopoverComponent,
     SavedColorsPopoverComponent,
     WorkingPalettePopoverComponent,
-    HarmonyPopoverComponent
+    HarmonyPopoverComponent, TranslocoPipe
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -45,7 +46,7 @@ interface ModuleItem {
             (click)="toggleSwitcher()"
             [class.open]="showSwitcher()"
             [attr.aria-expanded]="showSwitcher()"
-            title="Switch Color Studio tool"
+            [attr.title]="'color-studio.colorStudioHeader.switchColorStudioToolTitle' | transloco"
             (pointerenter)="triggerHovered.set(true)"
             (pointerleave)="triggerHovered.set(false)"
             (focusin)="triggerFocused.set(true)"
@@ -57,7 +58,7 @@ interface ModuleItem {
               [active]="triggerHovered() || triggerFocused()"
               class="module-icon"
             />
-            <span class="module-current-name">{{ currentTitle() }}</span>
+            <span class="module-current-name">{{ currentTitle() | transloco }}</span>
             <ts-icon name="chevron-down" [size]="12" class="chevron-icon" />
           </button>
 
@@ -82,7 +83,7 @@ interface ModuleItem {
                     [active]="hoveredMenuModule() === m.id || focusedMenuModule() === m.id"
                     class="switcher-item-icon"
                   />
-                  <span class="switcher-item-title">{{ m.title }}</span>
+                  <span class="switcher-item-title">{{ m.title | transloco }}</span>
                   @if (m.id === state.activeTab()) {
                     <ts-icon name="check" [size]="13" class="check-icon" />
                   }
@@ -98,7 +99,7 @@ interface ModuleItem {
           <!-- Active Color Pill -->
           <div 
             class="active-color-pill" 
-            [title]="'Active color: ' + state.activeColor() + ' (Click to copy HEX)'"
+            [title]="'color-studio.colorStudioHeader.activeColorTitle' | transloco : { v0: state.activeColor() }"
             role="button"
             tabindex="0"
             (keydown.enter)="state.copyToClipboard(state.activeColor(), 'HEX')"
@@ -112,7 +113,7 @@ interface ModuleItem {
           <div class="header-separator"></div>
 
           <!-- Contextual Popovers Group -->
-          <div class="popovers-btn-group" role="group" aria-label="Color Tools">
+          <div class="popovers-btn-group" role="group" [attr.aria-label]="'color-studio.colorStudioHeader.colorToolsAria' | transloco">
             
             <!-- 1. Color History Popover (Clock) -->
             <div class="popover-anchor">
@@ -121,8 +122,8 @@ interface ModuleItem {
                 class="header-icon-btn"
                 [class.active]="activePopover() === 'history'"
                 (click)="togglePopover('history')"
-                title="Recent colors"
-                aria-label="Recent colors"
+                [attr.title]="'color-studio.colorStudioHeader.recentColorsTitle' | transloco"
+                [attr.aria-label]="'color-studio.colorStudioHeader.recentColorsTitle' | transloco"
               >
                 <ts-icon name="clock" [size]="15" />
               </button>
@@ -139,8 +140,8 @@ interface ModuleItem {
                 [class.active]="activePopover() === 'saved'"
                 [class.ping-highlight]="state.savedPing()"
                 (click)="togglePopover('saved')"
-                title="Saved colors"
-                aria-label="Saved colors"
+                [attr.title]="'color-studio.colorStudioHeader.savedColorsTitle' | transloco"
+                [attr.aria-label]="'color-studio.colorStudioHeader.savedColorsTitle' | transloco"
               >
                 <ts-icon name="bookmark" [size]="15" />
               </button>
@@ -156,8 +157,8 @@ interface ModuleItem {
                 class="header-icon-btn"
                 [class.active]="activePopover() === 'palette'"
                 (click)="togglePopover('palette')"
-                title="Working palette"
-                aria-label="Working palette"
+                [attr.title]="'color-studio.imageExtractorModule.workingPaletteAria' | transloco"
+                [attr.aria-label]="'color-studio.imageExtractorModule.workingPaletteAria' | transloco"
               >
                 <ts-icon name="layers" [size]="15" />
               </button>
@@ -173,8 +174,8 @@ interface ModuleItem {
                 class="header-icon-btn"
                 [class.active]="activePopover() === 'harmony'"
                 (click)="togglePopover('harmony')"
-                title="Color harmonies"
-                aria-label="Harmonies"
+                [attr.title]="'color-studio.colorStudioHeader.colorHarmoniesTitle' | transloco"
+                [attr.aria-label]="'color-studio.colorStudioHeader.harmoniesAria' | transloco"
               >
                 <ts-icon name="sparkles" [size]="15" />
               </button>
@@ -505,12 +506,12 @@ export class ColorStudioHeaderComponent {
   }
 
   public readonly modules: ModuleItem[] = [
-    { id: 'picker', route: 'color-picker', title: 'Color Picker', icon: 'pipette' },
-    { id: 'extractor', route: 'image-extractor', title: 'Image Extractor', icon: 'image' },
-    { id: 'gradient', route: 'gradient-generator', title: 'Gradient Generator', icon: 'layers' },
-    { id: 'contrast', route: 'contrast-checker', title: 'Contrast Checker', icon: 'check-circle' },
-    { id: 'palette', route: 'palette-generator', title: 'Palette Generator', icon: 'sliders' },
-    { id: 'simulator', route: 'vision-simulator', title: 'Vision Simulator', icon: 'eye' }
+    { id: 'picker', route: 'color-picker', title: 'tools.color-studio/color-picker.name', icon: 'pipette' },
+    { id: 'extractor', route: 'image-extractor', title: 'tools.color-studio/image-extractor.name', icon: 'image' },
+    { id: 'gradient', route: 'gradient-generator', title: 'tools.color-studio/gradient-generator.name', icon: 'layers' },
+    { id: 'contrast', route: 'contrast-checker', title: 'tools.color-studio/contrast-checker.name', icon: 'check-circle' },
+    { id: 'palette', route: 'palette-generator', title: 'tools.color-studio/palette-generator.name', icon: 'sliders' },
+    { id: 'simulator', route: 'vision-simulator', title: 'tools.color-studio/vision-simulator.name', icon: 'eye' }
   ];
 
   public isLanding = computed(() => {
@@ -520,7 +521,7 @@ export class ColorStudioHeaderComponent {
   public currentTitle = computed(() => {
     const tab = this.state.activeTab();
     const match = this.modules.find(m => m.id === tab);
-    return match ? match.title : 'Color Picker';
+    return match ? match.title : 'tools.color-studio/color-picker.name';
   });
 
   public currentModuleRoute = computed(() => {

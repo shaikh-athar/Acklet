@@ -1,6 +1,7 @@
 // apps/tool-file-converter/src/services/file-signature.service.ts
 import { Injectable } from '@angular/core';
 import { DetectedFormat, FileCategory } from '../models/converter.models';
+import { getConverterI18n, tfc } from './converter-i18n.util';
 
 @Injectable({
   providedIn: 'root'
@@ -24,7 +25,7 @@ export class FileSignatureService {
         category: 'archive',
         signatureVerified: false,
         confidence: 1.0,
-        spoofWarning: 'Dangerous binary/executable file detected. File conversion rejected for security.'
+        spoofWarning: tfc(getConverterI18n(), 'image-converter.errors.dangerousExecutable')
       };
     }
 

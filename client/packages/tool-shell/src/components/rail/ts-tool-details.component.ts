@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { ToolRegistryItem } from '@acklet/tool-registry';
 import { ToolI18nService } from '../../services/tool-i18n.service';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 interface DetailRow {
   label: string;
   value: string;
@@ -12,7 +13,7 @@ interface DetailRow {
   selector: 'ts-tool-details',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule],
+  imports: [CommonModule, TranslocoPipe],
   template: `
     @if (tool(); as currentTool) {
       <div class="ts-details-panel" role="region" [attr.aria-label]="i18n.t('shell.details.aria')">
@@ -116,16 +117,20 @@ export class TsToolDetailsComponent {
     // Tool facts from registry (e.g., Max file size, Auto delete, Encryption)
     if (t.facts && t.facts.length > 0) {
       for (const fact of t.facts) {
+        const label = this.i18n.hasKey(fact.label) ? this.i18n.t(fact.label) : fact.label;
+        const value = this.i18n.hasKey(fact.value) ? this.i18n.t(fact.value) : fact.value;
         // Avoid duplicate label if already present in standard rows
-        if (!rows.some(r => r.label.toLowerCase() === fact.label.toLowerCase())) {
-          rows.push({ label: fact.label, value: fact.value });
+        if (!rows.some(r => r.label.toLowerCase() === label.toLowerCase())) {
+          rows.push({ label, value });
         }
       }
     } else if (t.highlights && t.highlights.length > 0) {
       // Fallback to highlights if facts not explicitly passed
       for (const h of t.highlights) {
-        if (!rows.some(r => r.label.toLowerCase() === h.label.toLowerCase())) {
-          rows.push({ label: h.label, value: h.value });
+        const label = this.i18n.hasKey(h.label) ? this.i18n.t(h.label) : h.label;
+        const value = this.i18n.hasKey(h.value) ? this.i18n.t(h.value) : h.value;
+        if (!rows.some(r => r.label.toLowerCase() === label.toLowerCase())) {
+          rows.push({ label, value });
         }
       }
     }

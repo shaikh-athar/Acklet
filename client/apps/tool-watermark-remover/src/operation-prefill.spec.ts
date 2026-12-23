@@ -12,7 +12,6 @@ import { InpaintingEngineService } from './services/inpainting-engine.service';
 import { ExportService } from './services/export.service';
 import { SubjectProtectionService } from './services/subject-protection.service';
 import { MetadataPreservationService } from './services/metadata-preservation.service';
-import { BatchProcessorService } from './services/batch-processor.service';
 
 describe('Batch 3 Operation Prefill Controls (Watermark Remover)', () => {
   beforeAll(() => {
@@ -35,7 +34,6 @@ describe('Batch 3 Operation Prefill Controls (Watermark Remover)', () => {
         { provide: ExportService, useValue: {} },
         { provide: SubjectProtectionService, useValue: {} },
         { provide: MetadataPreservationService, useValue: {} },
-        { provide: BatchProcessorService, useValue: {} },
       ],
       getTestBed().inject(EnvironmentInjector)
     );

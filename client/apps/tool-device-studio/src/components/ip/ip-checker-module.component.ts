@@ -2,25 +2,28 @@
 import { Component, inject, OnInit, ChangeDetectionStrategy, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
-import { TsIconComponent } from '@acklet/tool-shell';
+import { ToolI18nService, TsIconComponent } from '@acklet/tool-shell';
 import { IpCheckerService } from '../../services/ip-checker.service';
 import { DeviceStudioStateService, resetDeviceStudioScroll } from '../../services/device-studio-state.service';
 import { DeviceModuleHeaderComponent } from '../shared/module-header.component';
 import { TechnicalDetailsComponent } from '../shared/technical-details.component';
 
+import { TranslocoPipe } from '@jsverse/transloco';
+import { tKey } from '@acklet/shared';
+import { translateDeviceEnum } from '../../utils/device-i18n';
 @Component({
   selector: 'app-ip-checker-module',
   standalone: true,
-  imports: [CommonModule, TsIconComponent, DeviceModuleHeaderComponent, TechnicalDetailsComponent],
+  imports: [CommonModule, TsIconComponent, DeviceModuleHeaderComponent, TechnicalDetailsComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="ip-module-root">
       
       <!-- Module Header -->
       <app-device-module-header
-        title="Public IP Checker"
+        [title]="'device-studio.ipCheckerModule.publicIpCheckerTitle' | transloco"
         icon="globe"
-        description="Find your public IP address, internet provider, and location."
+        [description]="'tools.device-studio/ip.shortDescription' | transloco"
         [badge]="headerBadgeText()"
         [badgeType]="metrics().ip ? 'active' : 'default'"
         (backClicked)="goBackToStudio()"
@@ -30,10 +33,10 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
           class="btn-refresh" 
           [disabled]="metrics().isLoading" 
           (click)="refreshIp()"
-          aria-label="Refresh public IP address"
+          [attr.aria-label]="'device-studio.ipCheckerModule.refreshPublicIpAddressAria' | transloco"
         >
           <ts-icon name="refresh-cw" [size]="14" [class.spin]="metrics().isLoading" />
-          <span>{{ metrics().isLoading ? 'Detecting...' : 'Refresh' }}</span>
+          <span>{{ (metrics().isLoading ? 'device-studio.ipCheckerModule.detecting' : 'common.actions.refresh') | transloco }}</span>
         </button>
       </app-device-module-header>
 
@@ -48,46 +51,46 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
             <div class="ip-hero-top">
               <div class="ip-hero-label-wrap">
                 <span class="flag-icon">{{ metrics().flagEmoji || '🌐' }}</span>
-                <span class="ip-hero-label">Your Public IP Address</span>
+                <span class="ip-hero-label">{{ 'device-studio.ipCheckerModule.yourPublicIpAddress' | transloco }}</span>
               </div>
               <div class="version-badges">
                 <span class="version-tag" [class.ipv6]="metrics().version === 'IPv6'">
-                  {{ metrics().version }}
+                  {{ translateDeviceEnum(metrics().version) }}
                 </span>
                 <span class="dual-stack-tag" [attr.data-status]="metrics().dualStackStatus">
-                  {{ metrics().dualStackStatus | uppercase }}
+                  {{ translateDeviceEnum(metrics().dualStackStatus) | uppercase }}
                 </span>
               </div>
             </div>
 
             <div class="ip-address-display">
-              <span class="ip-mono">{{ metrics().ip || (metrics().isLoading ? 'Detecting network address...' : 'Address Unavailable') }}</span>
+              <span class="ip-mono" [attr.translate]="metrics().ip ? 'no' : null">{{ metrics().ip || ((metrics().isLoading ? 'device-studio.ipCheckerModule.detectingNetworkAddress' : 'device-studio.ipCheckerModule.addressUnavailable') | transloco) }}</span>
               
               @if (metrics().ip) {
-                <button type="button" class="btn-copy-ip" (click)="copyIp(metrics().ip)" aria-label="Copy public IP to clipboard">
+                <button type="button" class="btn-copy-ip" (click)="copyIp(metrics().ip)" [attr.aria-label]="'device-studio.ipCheckerModule.copyPublicIpToClipboardAria' | transloco">
                   <ts-icon name="copy" [size]="14" />
-                  <span>Copy IP</span>
+                  <span>{{ 'device-studio.ipCheckerModule.copyIp' | transloco }}</span>
                 </button>
               }
             </div>
 
             <div class="ip-summary-row">
               <div class="summary-item">
-                <span class="k">ISP</span>
-                <span class="v">{{ metrics().isp || '--' }}</span>
+                <span class="k">{{ 'device-studio.ipCheckerModule.isp' | transloco }}</span>
+                <span class="v" [attr.translate]="metrics().isp ? 'no' : null">{{ metrics().isp || '--' }}</span>
               </div>
               <div class="summary-item">
-                <span class="k">Location</span>
-                <span class="v">{{ metrics().city || '--' }}, {{ metrics().country || '--' }}</span>
+                <span class="k">{{ 'device-studio.ipCheckerModule.location' | transloco }}</span>
+                <span class="v" [attr.translate]="(metrics().city || metrics().country) ? 'no' : null">{{ metrics().city || '--' }}, {{ metrics().country || '--' }}</span>
               </div>
               <div class="summary-item">
-                <span class="k">Autonomous System</span>
-                <span class="v">{{ metrics().asn || '--' }}</span>
+                <span class="k">{{ 'device-studio.ipCheckerModule.autonomousSystem' | transloco }}</span>
+                <span class="v" [attr.translate]="metrics().asn ? 'no' : null">{{ metrics().asn || '--' }}</span>
               </div>
               <div class="summary-item">
-                <span class="k">Network Privacy</span>
+                <span class="k">{{ 'device-studio.ipCheckerModule.networkPrivacy' | transloco }}</span>
                 <span class="v status-pill" [attr.data-rating]="metrics().privacyRating">
-                  {{ metrics().privacyRating | uppercase }} ({{ metrics().privacyScore }}/100)
+                  {{ translateDeviceEnum(metrics().privacyRating) | uppercase }} ({{ metrics().privacyScore }}/100)
                 </span>
               </div>
             </div>
@@ -101,19 +104,19 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
               <div class="protocol-header">
                 <div class="protocol-title-wrap">
                   <ts-icon name="globe" [size]="16" />
-                  <span class="protocol-title">IPv4 Address</span>
+                  <span class="protocol-title">{{ 'device-studio.ipCheckerModule.ipv4Address' | transloco }}</span>
                 </div>
                 <span class="protocol-badge" [class.online]="metrics().ipv4 !== null">
-                  {{ metrics().ipv4 !== null ? 'Reachable' : 'Not Detected' }}
+                  {{ (metrics().ipv4 !== null ? 'device-studio.ipCheckerModule.reachable' : 'device-studio.ipCheckerModule.notDetected') | transloco }}
                 </span>
               </div>
 
               <div class="protocol-body">
-                <span class="protocol-ip-mono">{{ metrics().ipv4 || 'No IPv4 address detected' }}</span>
+                <span class="protocol-ip-mono" [attr.translate]="metrics().ipv4 ? 'no' : null">{{ metrics().ipv4 || ('device-studio.ipCheckerModule.noIpv4Detected' | transloco) }}</span>
                 @if (metrics().ipv4) {
-                  <button type="button" class="btn-protocol-copy" (click)="copyIp(metrics().ipv4!)" title="Copy IPv4">
+                  <button type="button" class="btn-protocol-copy" (click)="copyIp(metrics().ipv4!)" [attr.title]="'device-studio.ipCheckerModule.copyIpv4Title' | transloco">
                     <ts-icon name="copy" [size]="13" />
-                    <span class="copy-text">Copy IPv4</span>
+                    <span class="copy-text">{{ 'device-studio.ipCheckerModule.copyIpv4Title' | transloco }}</span>
                   </button>
                 }
               </div>
@@ -124,21 +127,21 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
               <div class="protocol-header">
                 <div class="protocol-title-wrap">
                   <ts-icon name="globe" [size]="16" />
-                  <span class="protocol-title">IPv6 Address</span>
+                  <span class="protocol-title">{{ 'device-studio.ipCheckerModule.ipv6Address' | transloco }}</span>
                 </div>
                 <span class="protocol-badge" [class.online]="metrics().ipv6 !== null">
-                  {{ metrics().ipv6 !== null ? 'Reachable' : 'Not Configured' }}
+                  {{ (metrics().ipv6 !== null ? 'device-studio.ipCheckerModule.reachable' : 'device-studio.ipCheckerModule.notConfigured') | transloco }}
                 </span>
               </div>
 
               <div class="protocol-body">
-                <span class="protocol-ip-mono" [class.long]="Boolean(metrics().ipv6)">
-                  {{ metrics().ipv6 || 'Not assigned on your network' }}
+                <span class="protocol-ip-mono" [class.long]="Boolean(metrics().ipv6)" [attr.translate]="metrics().ipv6 ? 'no' : null">
+                  {{ metrics().ipv6 || ('device-studio.ipCheckerModule.notAssignedNetwork' | transloco) }}
                 </span>
                 @if (metrics().ipv6) {
-                  <button type="button" class="btn-protocol-copy" (click)="copyIp(metrics().ipv6!)" title="Copy IPv6">
+                  <button type="button" class="btn-protocol-copy" (click)="copyIp(metrics().ipv6!)" [attr.title]="'device-studio.ipCheckerModule.copyIpv6Title' | transloco">
                     <ts-icon name="copy" [size]="13" />
-                    <span class="copy-text">Copy IPv6</span>
+                    <span class="copy-text">{{ 'device-studio.ipCheckerModule.copyIpv6Title' | transloco }}</span>
                   </button>
                 }
               </div>
@@ -147,13 +150,13 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
           </div>
 
           <!-- Progressive Disclosure: Technical Details & Audit -->
-          <app-technical-details title="Technical Details & WebRTC Audit" icon="sliders">
+          <app-technical-details [title]="'device-studio.ipCheckerModule.technicalDetailsWebrtcAuditTitle' | transloco" icon="sliders">
               <!-- Geolocation Info -->
-              <span class="cap-title">Network Routing Location:</span>
+              <span class="cap-title">{{ 'device-studio.ipCheckerModule.networkRoutingLocation' | transloco }}</span>
               <div class="geo-grid" style="margin-top: 8px;">
                 <div class="geo-item">
-                  <span class="geo-k">Country</span>
-                  <span class="geo-v">
+                  <span class="geo-k">{{ 'device-studio.ipCheckerModule.country' | transloco }}</span>
+                  <span class="geo-v" [attr.translate]="metrics().country ? 'no' : null">
                     {{ metrics().country }}
                     @if (metrics().countryCode) {
                       <span class="country-pill">{{ metrics().countryCode }}</span>
@@ -161,19 +164,19 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
                   </span>
                 </div>
                 <div class="geo-item">
-                  <span class="geo-k">Region</span>
-                  <span class="geo-v">{{ metrics().region || '--' }}</span>
+                  <span class="geo-k">{{ 'device-studio.ipCheckerModule.region' | transloco }}</span>
+                  <span class="geo-v" [attr.translate]="metrics().region ? 'no' : null">{{ metrics().region || '--' }}</span>
                 </div>
                 <div class="geo-item">
-                  <span class="geo-k">City</span>
-                  <span class="geo-v">{{ metrics().city || '--' }}</span>
+                  <span class="geo-k">{{ 'device-studio.ipCheckerModule.city' | transloco }}</span>
+                  <span class="geo-v" [attr.translate]="metrics().city ? 'no' : null">{{ metrics().city || '--' }}</span>
                 </div>
                 <div class="geo-item">
-                  <span class="geo-k">Postal Code</span>
-                  <span class="geo-v">{{ metrics().postal || '--' }}</span>
+                  <span class="geo-k">{{ 'device-studio.ipCheckerModule.postalCode' | transloco }}</span>
+                  <span class="geo-v" [attr.translate]="metrics().postal && metrics().postal !== '--' ? 'no' : null">{{ metrics().postal || '--' }}</span>
                 </div>
                 <div class="geo-item">
-                  <span class="geo-k">Coordinates</span>
+                  <span class="geo-k">{{ 'device-studio.ipCheckerModule.coordinates' | transloco }}</span>
                   <span class="geo-v">
                     @if (metrics().latitude !== null && metrics().longitude !== null) {
                       {{ metrics().latitude }}, {{ metrics().longitude }}
@@ -182,7 +185,7 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
                         target="_blank" 
                         rel="noopener noreferrer"
                         class="map-link"
-                        title="View on Google Maps"
+                        [attr.title]="'device-studio.ipCheckerModule.viewOnGoogleMapsTitle' | transloco"
                       >
                         <ts-icon name="external-link" [size]="12" />
                       </a>
@@ -192,35 +195,34 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
                   </span>
                 </div>
                 <div class="geo-item">
-                  <span class="geo-k">Timezone</span>
-                  <span class="geo-v">{{ metrics().timezone }} ({{ metrics().localTime }})</span>
+                  <span class="geo-k">{{ 'device-studio.ipCheckerModule.timezone' | transloco }}</span>
+                  <span class="geo-v" [attr.translate]="metrics().timezone ? 'no' : null">{{ metrics().timezone }} ({{ metrics().localTime }})</span>
                 </div>
               </div>
 
               <!-- WebRTC Local IP Leak Audit -->
               <div class="leak-audit-section" style="margin-top: 18px;">
-                <span class="cap-title">WebRTC Leak Audit:</span>
+                <span class="cap-title">{{ 'device-studio.ipCheckerModule.webrtcLeakAudit' | transloco }}</span>
                 <div class="leak-status-row" [class.secure]="metrics().isWebRtcLeakProtected" style="margin-top: 8px;">
                   <ts-icon [name]="metrics().isWebRtcLeakProtected ? 'shield-check' : 'circle-alert'" [size]="18" />
                   <div>
                     <span class="status-head">
-                      {{ metrics().isWebRtcLeakProtected ? 'Protected: Zero Private IP Leaks' : 'Notice: Local LAN IP Exposed' }}
+                      {{ (metrics().isWebRtcLeakProtected ? 'device-studio.ipCheckerModule.leakProtectedTitle' : 'device-studio.ipCheckerModule.leakExposedTitle') | transloco }}
                     </span>
                     <p class="status-desc" style="font-size: 11.5px; margin: 2px 0 0;">
-                      {{ metrics().isWebRtcLeakProtected 
-                        ? 'Your browser uses mDNS masking (.local candidates) to hide internal LAN network topology.' 
-                        : 'WebRTC returned active network interface addresses.' 
-                      }}
+                      {{ (metrics().isWebRtcLeakProtected
+                        ? 'device-studio.ipCheckerModule.leakProtectedDesc'
+                        : 'device-studio.ipCheckerModule.leakExposedDesc') | transloco }}
                     </p>
                   </div>
                 </div>
 
                 @if (metrics().localIps.length > 0) {
                   <div class="local-ips-wrap" style="margin-top: 8px;">
-                    <span class="local-ips-label">Detected Candidates:</span>
+                    <span class="local-ips-label">{{ 'device-studio.ipCheckerModule.detectedCandidates' | transloco }}</span>
                     <div class="ips-tags">
                       @for (lip of metrics().localIps; track lip) {
-                        <span class="ip-chip">{{ lip }}</span>
+                        <span class="ip-chip" translate="no">{{ lip }}</span>
                       }
                     </div>
                   </div>
@@ -229,23 +231,23 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
 
               <!-- Export Diagnostic Reports -->
               <div class="export-section" style="margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border, rgba(255, 255, 255, 0.08));">
-                <span class="cap-title">Export Diagnostics:</span>
+                <span class="cap-title">{{ 'device-studio.ipCheckerModule.exportDiagnostics' | transloco }}</span>
                 <div class="report-actions-grid" style="margin-top: 8px;">
                   <button type="button" class="btn-report-action" (click)="copyAllDetails()">
                     <ts-icon name="copy" [size]="13" />
-                    <span>Copy Summary</span>
+                    <span>{{ 'device-studio.ipCheckerModule.copySummary' | transloco }}</span>
                   </button>
                   <button type="button" class="btn-report-action" (click)="copyJsonDetails()">
                     <ts-icon name="file-code" [size]="13" />
-                    <span>Copy JSON</span>
+                    <span>{{ 'device-studio.ipCheckerModule.copyJson' | transloco }}</span>
                   </button>
                   <button type="button" class="btn-report-action" (click)="downloadReport('txt')">
                     <ts-icon name="download" [size]="13" />
-                    <span>Download TXT</span>
+                    <span>{{ 'device-studio.ipCheckerModule.downloadTxt' | transloco }}</span>
                   </button>
                   <button type="button" class="btn-report-action" (click)="downloadReport('json')">
                     <ts-icon name="download" [size]="13" />
-                    <span>Download JSON</span>
+                    <span>{{ 'device-studio.ipCheckerModule.downloadJson' | transloco }}</span>
                   </button>
                 </div>
               </div>
@@ -259,7 +261,7 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
           <!-- IP Privacy Score & Exposure Analysis -->
           <div class="side-card">
             <div class="card-header-row">
-              <h3 class="card-heading">Privacy Score</h3>
+              <h3 class="card-heading">{{ 'device-studio.ipCheckerModule.privacyScore' | transloco }}</h3>
               <span class="score-badge" [attr.data-rating]="metrics().privacyRating">
                 {{ metrics().privacyScore }}/100
               </span>
@@ -267,7 +269,7 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
 
             <div class="privacy-hero">
               <span class="privacy-pill" [attr.data-rating]="metrics().privacyRating">
-                {{ metrics().privacyRating | uppercase }} PRIVACY
+                {{ 'device-studio.ipCheckerModule.privacyBadge' | transloco : { v0: (translateDeviceEnum(metrics().privacyRating) | uppercase) } }}
               </span>
             </div>
 
@@ -277,7 +279,7 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
                 <div class="factor-item">
                   <div class="factor-title-row">
                     <span class="factor-name">{{ factor.label }}</span>
-                    <span class="factor-pts">+{{ factor.score }} pts</span>
+                    <span class="factor-pts">{{ 'device-studio.ipCheckerModule.pts' | transloco : { v0: (factor.score) } }}</span>
                   </div>
                 </div>
               }
@@ -286,29 +288,29 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
 
           <!-- ISP & Routing Organization Card -->
           <div class="side-card">
-            <h3 class="card-heading">Provider & Network</h3>
+            <h3 class="card-heading">{{ 'device-studio.ipCheckerModule.providerNetwork' | transloco }}</h3>
             
             <div class="specs-list">
               <div class="spec-row">
-                <span class="spec-k">ISP Name</span>
-                <span class="spec-v">{{ metrics().isp || '--' }}</span>
+                <span class="spec-k">{{ 'device-studio.ipCheckerModule.ispName' | transloco }}</span>
+                <span class="spec-v" [attr.translate]="metrics().isp ? 'no' : null">{{ metrics().isp || '--' }}</span>
               </div>
               <div class="spec-row">
-                <span class="spec-k">Organization</span>
-                <span class="spec-v">{{ metrics().org || '--' }}</span>
+                <span class="spec-k">{{ 'device-studio.ipCheckerModule.organization' | transloco }}</span>
+                <span class="spec-v" [attr.translate]="metrics().org ? 'no' : null">{{ metrics().org || '--' }}</span>
               </div>
               <div class="spec-row">
-                <span class="spec-k">ASN</span>
-                <span class="spec-v">{{ metrics().asn || '--' }}</span>
+                <span class="spec-k">{{ 'device-studio.ipCheckerModule.asn' | transloco }}</span>
+                <span class="spec-v" [attr.translate]="metrics().asn ? 'no' : null">{{ metrics().asn || '--' }}</span>
               </div>
               <div class="spec-row">
-                <span class="spec-k">Network Type</span>
-                <span class="spec-v">{{ metrics().proxyDetection.type }}</span>
+                <span class="spec-k">{{ 'device-studio.ipCheckerModule.networkType' | transloco }}</span>
+                <span class="spec-v">{{ translateDeviceEnum(metrics().proxyDetection.type) }}</span>
               </div>
               <div class="spec-row">
-                <span class="spec-k">VPN / Proxy</span>
+                <span class="spec-k">{{ 'device-studio.ipCheckerModule.vpnProxy' | transloco }}</span>
                 <span class="spec-v" [class.detected]="metrics().isProxyOrVpn">
-                  {{ metrics().isProxyOrVpn ? 'Detected' : 'Not Detected' }}
+                  {{ (metrics().isProxyOrVpn ? 'device-studio.ipCheckerModule.detected' : 'device-studio.ipCheckerModule.notDetected') | transloco }}
                 </span>
               </div>
             </div>
@@ -1332,15 +1334,17 @@ export class IpCheckerModuleComponent implements OnInit {
   private router = inject(Router);
   public ipChecker = inject(IpCheckerService);
   private state = inject(DeviceStudioStateService);
+  private readonly i18n = inject(ToolI18nService);
 
   public readonly metrics = this.ipChecker.metrics;
 
   public readonly headerBadgeText = computed(() => {
+    this.i18n.locale();
     const m = this.metrics();
-    if (m.isLoading) return 'Checking...';
-    if (m.dualStackStatus === 'dual-stack') return 'Dual-Stack Active';
-    if (m.ip) return `${m.version} Identified`;
-    return 'Ready';
+    if (m.isLoading) return this.i18n.t('device-studio.ipCheckerModule.checking');
+    if (m.dualStackStatus === 'dual-stack') return this.i18n.t('device-studio.ipCheckerModule.dualStackActive');
+    if (m.ip) return this.i18n.t('device-studio.ipCheckerModule.versionIdentified', { v0: m.version });
+    return this.i18n.t('device-studio.common.ready');
   });
 
   public readonly privacySummaryText = computed(() => {
@@ -1366,11 +1370,13 @@ export class IpCheckerModuleComponent implements OnInit {
     resetDeviceStudioScroll();
   }
 
+  public readonly translateDeviceEnum = translateDeviceEnum;
+
   public async refreshIp(): Promise<void> {
     try {
       await this.ipChecker.fetchIpDetails();
       this.state.markModuleTested('ip');
-      this.state.showToast('Public IP & network details refreshed.');
+      this.state.showToast(tKey('device-studio.ipCheckerModule.publicIpNetworkDetailsRefreshed'));
     } catch {}
   }
 
@@ -1385,7 +1391,7 @@ export class IpCheckerModuleComponent implements OnInit {
     const text = this.ipChecker.generateReportText();
     if (typeof navigator !== 'undefined') {
       navigator.clipboard.writeText(text);
-      this.state.showToast('Full network intelligence summary copied!');
+      this.state.showToast(tKey('device-studio.ipCheckerModule.fullNetworkIntelligenceSummaryCopied'));
     }
   }
 
@@ -1393,7 +1399,7 @@ export class IpCheckerModuleComponent implements OnInit {
     const json = JSON.stringify(this.ipChecker.generateReportJson(), null, 2);
     if (typeof navigator !== 'undefined') {
       navigator.clipboard.writeText(json);
-      this.state.showToast('Network JSON payload copied to clipboard!');
+      this.state.showToast(tKey('device-studio.ipCheckerModule.networkJsonPayloadCopiedToClipboard'));
     }
   }
 

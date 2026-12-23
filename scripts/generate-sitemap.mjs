@@ -4,7 +4,7 @@
  * - client/packages/shared/src/tools.config.ts (TOOLS_CONFIG)
  * - client/packages/shared/src/operations.config.ts (OPERATIONS_CONFIG where status === 'ready')
  *
- * Excludes disabled tools (such as AirVault while AIRVAULT_ENABLED=false) and non-ready operations.
+ * Excludes hidden tools and non-ready operations.
  */
 import fs from 'node:fs';
 import path from 'node:path';

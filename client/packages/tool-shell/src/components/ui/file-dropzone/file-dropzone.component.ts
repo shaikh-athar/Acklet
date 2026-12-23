@@ -21,10 +21,11 @@ import { CloudClipboardService } from '../../../services/cloud-clipboard.service
 import { TsDropboxButtonComponent } from '../../cloud/ts-dropbox-button.component';
 import { ToolI18nService } from '../../../services/tool-i18n.service';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'ts-file-dropzone',
   standalone: true,
-  imports: [CommonModule, TsIconComponent, ToolMappedIconComponent, HlmButton, TsDropboxButtonComponent],
+  imports: [CommonModule, TsIconComponent, ToolMappedIconComponent, HlmButton, TsDropboxButtonComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <input
@@ -69,8 +70,7 @@ import { ToolI18nService } from '../../../services/tool-i18n.service';
       <div class="ts-dropzone-actions" (click)="$event.stopPropagation()">
         <button
           type="button"
-          hlmBtn
-          class="ts-dropzone-btn"
+          hlmBtn class="ts-dropzone-btn"
           [disabled]="disabled()"
           (click)="$event.stopPropagation(); openPicker()"
         >
@@ -115,8 +115,7 @@ import { ToolI18nService } from '../../../services/tool-i18n.service';
 
         <button
           type="button"
-          hlmBtn
-          variant="outline"
+          hlmBtn variant="outline"
           class="ts-dropzone-btn ts-dropzone-clipboard-btn"
           [disabled]="disabled()"
           (click)="$event.stopPropagation(); openClipboardImport()"
@@ -333,6 +332,7 @@ export class TsFileDropzoneComponent {
   readonly compact = input<boolean>(false);
 
   readonly filesSelected = output<File[]>();
+  readonly filesRejected = output<Array<{ file: File; reason: string }>>();
 
   readonly fileInput = viewChild<ElementRef<HTMLInputElement>>('fileInput');
   readonly isDragOver = signal<boolean>(false);
@@ -343,24 +343,28 @@ export class TsFileDropzoneComponent {
   readonly cloudOneDrive = inject(CloudOneDriveService, { optional: true });
   readonly cloudClipboard = inject(CloudClipboardService, { optional: true });
 
+  private trInput(raw: string, fallbackDefault: string, fallbackKey: string): string {
+    this.i18n.locale();
+    if (!raw) return '';
+    if (this.i18n.hasKey(raw)) return this.i18n.t(raw);
+    if (raw === fallbackDefault) return this.i18n.t(fallbackKey);
+    return raw;
+  }
+
   resolvedHeading(): string {
-    const raw = this.heading();
-    return raw === 'Drop PDF here' ? this.i18n.t('shell.dropzone.dropPdfHeading') : raw;
+    return this.trInput(this.heading(), 'Drop PDF here', 'shell.dropzone.dropPdfHeading');
   }
 
   resolvedSubtext(): string {
-    const raw = this.subtext();
-    return raw === 'Or choose a file from your device' ? this.i18n.t('shell.dropzone.deviceSubtext') : raw;
+    return this.trInput(this.subtext(), 'Or choose a file from your device', 'shell.dropzone.deviceSubtext');
   }
 
   resolvedButtonLabel(): string {
-    const raw = this.buttonLabel();
-    return raw === 'Select PDF' ? this.i18n.t('shell.dropzone.selectPdf') : raw;
+    return this.trInput(this.buttonLabel(), 'Select PDF', 'shell.dropzone.selectPdf');
   }
 
   resolvedAriaLabel(): string {
-    const raw = this.ariaLabel();
-    return raw === 'Drop PDF files here or press Enter to browse' ? this.i18n.t('shell.dropzone.dropPdfAria') : raw;
+    return this.trInput(this.ariaLabel(), 'Drop PDF files here or press Enter to browse', 'shell.dropzone.dropPdfAria');
   }
 
   async openClipboardImport(): Promise<void> {
@@ -424,6 +428,73 @@ export class TsFileDropzoneComponent {
     if (files.length > 0) {
       this.filesSelected.emit(files);
     }
+  }
+
+  @HostListener('window:paste', ['$event'])
+  onWindowPaste(event: ClipboardEvent): void {
+    if (this.disabled()) return;
+    const target = event.target as HTMLElement | null;
+    if (
+      target &&
+      (target.tagName === 'INPUT' ||
+        target.tagName === 'TEXTAREA' ||
+        target.tagName === 'SELECT' ||
+        target.isContentEditable)
+    ) {
+      return;
+    }
+
+    const items = event.clipboardData?.items;
+    const pastedFiles: File[] = [];
+    if (items) {
+      for (let i = 0; i < items.length; i++) {
+        if (items[i].kind === 'file') {
+          const file = items[i].getAsFile();
+          if (file) pastedFiles.push(file);
+        }
+      }
+    } else if (event.clipboardData?.files?.length) {
+      pastedFiles.push(...Array.from(event.clipboardData.files));
+    }
+
+    if (pastedFiles.length === 0) {
+      return; // Leave text-only pastes to normal text handlers
+    }
+
+    event.preventDefault();
+    const accepted: File[] = [];
+    const rejected: Array<{ file: File; reason: string }> = [];
+    for (const file of pastedFiles) {
+      if (this.matchesAccept(file)) {
+        accepted.push(file);
+      } else {
+        rejected.push({
+          file,
+          reason: `Unsupported file type "${file.name || file.type || 'unknown'}".`,
+        });
+      }
+    }
+    if (rejected.length > 0) {
+      this.filesRejected.emit(rejected);
+    }
+    if (accepted.length > 0) {
+      this.filesSelected.emit(accepted);
+    }
+  }
+
+  private matchesAccept(file: File): boolean {
+    const tokens = this.accept()
+      .split(',')
+      .map((s) => s.trim().toLowerCase())
+      .filter(Boolean);
+    if (tokens.length === 0) return true;
+    const nameLower = (file.name || '').toLowerCase();
+    const typeLower = (file.type || '').toLowerCase();
+    return tokens.some((tok) => {
+      if (tok.startsWith('.')) return nameLower.endsWith(tok);
+      if (tok.endsWith('/*')) return typeLower.startsWith(tok.slice(0, -1));
+      return typeLower === tok;
+    });
   }
 
   @HostListener('window:dragend')

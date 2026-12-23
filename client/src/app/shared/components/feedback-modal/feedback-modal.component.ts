@@ -4,10 +4,11 @@ import { FormsModule } from '@angular/forms';
 import { IconComponent } from '../icon/icon';
 import { FeedbackService } from '../../../core/services/feedback.service';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-feedback-modal',
   standalone: true,
-  imports: [CommonModule, FormsModule, IconComponent],
+  imports: [CommonModule, FormsModule, IconComponent, TranslocoPipe],
   template: `
     @if (isOpen()) {
       <div class="feedback-modal-overlay" [class.closing]="isClosing()" (click)="onClose()">
@@ -16,9 +17,9 @@ import { FeedbackService } from '../../../core/services/feedback.service';
           <div class="feedback-modal-header">
             <div class="header-title-box">
               <app-icon name="message-square" class="icon-sm text-accent"></app-icon>
-              <h3>Share Tool Feedback</h3>
+              <h3>{{ 'portal.feedbackModal.shareToolFeedback' | transloco }}</h3>
             </div>
-            <button class="close-btn" (click)="onClose()" title="Close (Esc)">
+            <button class="close-btn" (click)="onClose()" [attr.title]="'portal.feedbackModal.closeEscTitle' | transloco">
               <app-icon name="x" class="icon-xs"></app-icon>
             </button>
           </div>
@@ -30,14 +31,14 @@ import { FeedbackService } from '../../../core/services/feedback.service';
                 <div class="success-icon-box">
                   <app-icon name="shield-check" class="icon-lg text-accent"></app-icon>
                 </div>
-                <h4>Thank You for Your Feedback!</h4>
-                <p>Your input helps us improve Acklet tools and build better experiences.</p>
-                <button class="feedback-btn-primary" (click)="onClose()">Done</button>
+                <h4>{{ 'portal.feedbackModal.thankYouForYourFeedback' | transloco }}</h4>
+                <p>{{ 'portal.feedbackModal.yourInputHelpsUsImproveAcklet' | transloco }}</p>
+                <button class="feedback-btn-primary" (click)="onClose()">{{ 'common.status.done' | transloco }}</button>
               </div>
             } @else {
               <!-- Star Rating Selection -->
               <div class="feedback-section">
-                <label class="section-label">How was your experience with {{ toolName() }}?</label>
+                <label class="section-label">{{ 'portal.feedbackModal.howWasYourExperienceWith' | transloco : { v0: (toolName()) } }}</label>
                 <div class="star-rating-row">
                   @for (star of [1, 2, 3, 4, 5]; track star) {
                     <button
@@ -56,7 +57,7 @@ import { FeedbackService } from '../../../core/services/feedback.service';
 
               <!-- Feedback Category Chips -->
               <div class="feedback-section">
-                <label class="section-label">Category</label>
+                <label class="section-label">{{ 'portal.toolDetail.category' | transloco }}</label>
                 <div class="category-chips">
                   @for (cat of categories; track cat.id) {
                     <button
@@ -73,19 +74,19 @@ import { FeedbackService } from '../../../core/services/feedback.service';
 
               <!-- Message Textarea -->
               <div class="feedback-section">
-                <label class="section-label">Your Feedback <span class="required-asterisk">*</span></label>
+                <label class="section-label">{{ 'portal.feedbackModal.yourFeedback' | transloco }} <span class="required-asterisk">*</span></label>
                 <textarea
                   class="feedback-textarea"
                   rows="4"
                   [value]="message()"
                   (input)="message.set($any($event.target).value)"
-                  placeholder="Tell us what you liked, what went wrong, or what feature you'd love to see..."
+                  [placeholder]="'portal.feedbackModal.tellUsWhatYouLikedWhat' | transloco"
                 ></textarea>
               </div>
 
               <!-- Optional Email Input -->
               <div class="feedback-section">
-                <label class="section-label">Contact Email <span class="optional-badge">(Optional - if you'd like a response)</span></label>
+                <label class="section-label">{{ 'portal.feedbackModal.contactEmail' | transloco }} <span class="optional-badge">(Optional - if you'd like a response)</span></label>
                 <input
                   type="email"
                   class="feedback-input"
@@ -98,7 +99,7 @@ import { FeedbackService } from '../../../core/services/feedback.service';
               <!-- Auto Metadata Badge -->
               <div class="metadata-badge">
                 <app-icon name="info" class="icon-xs"></app-icon>
-                <span>Auto-captured: <strong>{{ deviceType }}</strong> · <strong>{{ toolId() }}</strong></span>
+                <span>{{ 'portal.feedbackModal.autoCaptured' | transloco }} <strong>{{ deviceType }}</strong> · <strong>{{ toolId() }}</strong></span>
               </div>
             }
           </div>
@@ -106,7 +107,7 @@ import { FeedbackService } from '../../../core/services/feedback.service';
           <!-- Modal Footer -->
           @if (!submittedSuccess()) {
             <div class="feedback-modal-footer">
-              <button class="feedback-btn-secondary" (click)="onClose()">Cancel</button>
+              <button class="feedback-btn-secondary" (click)="onClose()">{{ 'common.actions.cancel' | transloco }}</button>
               <button
                 class="feedback-btn-primary"
                 [disabled]="!message().trim() || isSubmitting()"

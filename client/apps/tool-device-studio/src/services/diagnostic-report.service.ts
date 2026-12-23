@@ -14,6 +14,7 @@ import { IpCheckerService } from './ip-checker.service';
 import { ScreenShareService } from './screen-share.service';
 import { DeviceStudioStateService } from './device-studio-state.service';
 
+import { tKey } from '@acklet/shared';
 const DEFAULT_OPTIONS: ReportExportOptions = {
   template: 'full',
   includeModules: ['webcam', 'microphone', 'speaker', 'speed', 'ip', 'screen', 'readiness'],
@@ -167,13 +168,13 @@ export class DiagnosticReportService {
         }
       }, 350);
     } else {
-      this.state.showToast('Popup was blocked. Please allow popups to print or save your PDF report.');
+      this.state.showToast(tKey('device-studio.diagnosticReport.popupWasBlockedPleaseAllowPopups'));
     }
   }
 
   public downloadReportPdf(options: Partial<ReportExportOptions> = {}): void {
     this.printReport(options);
-    this.state.showToast("In the print dialog, select 'Save as PDF' to save your official PDF report.");
+    this.state.showToast(tKey('device-studio.diagnosticReport.inThePrintDialogSelectSave'));
   }
 
   public downloadReportJson(options: Partial<ReportExportOptions> = {}): void {
@@ -195,7 +196,7 @@ export class DiagnosticReportService {
     const text = this.formatReportAsText(report);
     if (typeof navigator !== 'undefined' && navigator.clipboard) {
       await navigator.clipboard.writeText(text);
-      this.state.showToast('Diagnostic report summary copied to clipboard!');
+      this.state.showToast(tKey('device-studio.diagnosticReport.diagnosticReportSummaryCopiedToClipboard'));
     }
   }
 

@@ -20,20 +20,23 @@ import { DeviceModuleHeaderComponent } from '../shared/module-header.component';
 import { AckletDropdownComponent, DropdownOption } from '../shared/acklet-dropdown.component';
 import { TechnicalDetailsComponent } from '../shared/technical-details.component';
 
+import { TranslocoPipe } from '@jsverse/transloco';
+import { tKey } from '@acklet/shared';
+import { translateDeviceEnum } from '../../utils/device-i18n';
 @Component({
   selector: 'app-microphone-module',
   standalone: true,
-  imports: [CommonModule, TsIconComponent, TsErrorReportLinkComponent, DeviceModuleHeaderComponent, AckletDropdownComponent, TechnicalDetailsComponent],
+  imports: [CommonModule, TsIconComponent, TsErrorReportLinkComponent, DeviceModuleHeaderComponent, AckletDropdownComponent, TechnicalDetailsComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="mic-module-root">
 
       <!-- Top Module Header -->
       <app-device-module-header
-        title="Microphone Test"
+        [title]="'device-studio.microphoneModule.microphoneTestTitle' | transloco"
         icon="mic"
-        description="Test your microphone input level and sound clarity."
-        [badge]="metrics().isStreaming ? (metrics().isMuted ? 'Muted' : 'Working') : 'Offline'"
+        [description]="'tools.device-studio/microphone.shortDescription' | transloco"
+        [badge]="(metrics().isStreaming ? (metrics().isMuted ? 'device-studio.common.muted' : 'device-studio.common.working') : 'device-studio.common.offline') | transloco"
         [badgeType]="metrics().isStreaming && !metrics().isMuted ? 'active' : 'default'"
         (backClicked)="goBackToStudio()"
       >
@@ -43,33 +46,33 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
             class="btn-mute"
             [class.muted]="metrics().isMuted"
             (click)="toggleMute()"
-            [title]="metrics().isMuted ? 'Unmute microphone' : 'Mute microphone'"
-            [attr.aria-label]="metrics().isMuted ? 'Unmute microphone' : 'Mute microphone'"
+            [title]="(metrics().isMuted ? 'device-studio.microphoneModule.unmuteMicrophone' : 'device-studio.microphoneModule.muteMicrophone') | transloco"
+            [attr.aria-label]="(metrics().isMuted ? 'device-studio.microphoneModule.unmuteMicrophone' : 'device-studio.microphoneModule.muteMicrophone') | transloco"
           >
             <ts-icon [name]="metrics().isMuted ? 'mic-off' : 'mic'" [size]="14" />
-            <span class="btn-text">{{ metrics().isMuted ? 'Unmute' : 'Mute Mic' }}</span>
+            <span class="btn-text">{{ (metrics().isMuted ? 'device-studio.microphoneModule.unmute' : 'device-studio.microphoneModule.muteMic') | transloco }}</span>
           </button>
 
           <button
             type="button"
             class="btn-stop-header"
             (click)="stopMic()"
-            title="Stop microphone"
-            aria-label="Stop microphone"
+            [attr.title]="'device-studio.microphoneModule.stopMicrophoneTitle' | transloco"
+            [attr.aria-label]="'device-studio.microphoneModule.stopMicrophoneTitle' | transloco"
           >
             <ts-icon name="power-off" [size]="14" />
-            <span class="btn-text">Stop Mic</span>
+            <span class="btn-text">{{ 'device-studio.microphoneModule.stopMic' | transloco }}</span>
           </button>
         } @else {
           <button
             type="button"
             class="btn-start-header"
             (click)="startMic()"
-            [title]="metrics().permissionStatus === 'denied' ? 'Try Again' : 'Start Mic'"
-            [attr.aria-label]="metrics().permissionStatus === 'denied' ? 'Try Again' : 'Start Mic'"
+            [title]="(metrics().permissionStatus === 'denied' ? 'device-studio.common.tryAgain' : 'device-studio.microphoneModule.startMic') | transloco"
+            [attr.aria-label]="(metrics().permissionStatus === 'denied' ? 'device-studio.common.tryAgain' : 'device-studio.microphoneModule.startMic') | transloco"
           >
             <ts-icon [name]="metrics().permissionStatus === 'denied' ? 'refresh-cw' : 'mic'" [size]="15" />
-            <span class="btn-text">{{ metrics().permissionStatus === 'denied' ? 'Try Again' : 'Start Mic' }}</span>
+            <span class="btn-text">{{ (metrics().permissionStatus === 'denied' ? 'device-studio.common.tryAgain' : 'device-studio.microphoneModule.startMic') | transloco }}</span>
           </button>
         }
       </app-device-module-header>
@@ -92,14 +95,14 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
                   [options]="micOptions()"
                   [value]="metrics().activeDeviceId"
                   (valueChange)="onMicDeviceChange($event)"
-                  placeholder="Select microphone..."
+                  [placeholder]="'device-studio.microphoneModule.selectMicrophonePlaceholder' | transloco"
                   icon="mic"
                   emptyText="No microphones detected"
                 />
               </div>
 
               <!-- Mode Switch: Oscilloscope vs Frequency Spectrum -->
-              <div class="vis-mode-switch" role="tablist" aria-label="Visualizer Mode">
+              <div class="vis-mode-switch" role="tablist" [attr.aria-label]="'device-studio.microphoneModule.visualizerModeAria' | transloco">
                 <button
                   type="button"
                   role="tab"
@@ -108,7 +111,7 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
                   [attr.aria-selected]="visMode() === 'wave'"
                   (click)="setVisMode('wave')"
                 >
-                  Oscilloscope
+                  {{ 'device-studio.microphoneModule.oscilloscope' | transloco }}
                 </button>
                 <button
                   type="button"
@@ -118,7 +121,7 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
                   [attr.aria-selected]="visMode() === 'freq'"
                   (click)="setVisMode('freq')"
                 >
-                  Frequency
+                  {{ 'device-studio.microphoneModule.frequency' | transloco }}
                 </button>
               </div>
             </div>
@@ -137,13 +140,13 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
 
                   @if (metrics().isClipping) {
                     <div class="hud-pill clip" role="alert">
-                      <span>CLIPPING</span>
+                      <span>{{ 'device-studio.microphoneModule.clipping' | transloco }}</span>
                     </div>
                   }
 
                   @if (metrics().isSilent && !metrics().isMuted) {
                     <div class="hud-pill silent">
-                      <span>Silent Input</span>
+                      <span>{{ 'device-studio.microphoneModule.silentInput' | transloco }}</span>
                     </div>
                   }
                 </div>
@@ -153,11 +156,11 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
                   <div class="idle-icon-wrap">
                     <ts-icon [name]="metrics().permissionStatus === 'denied' ? 'circle-alert' : 'mic'" [size]="26" />
                   </div>
-                  <h3 class="idle-title">{{ metrics().permissionStatus === 'denied' ? 'Microphone Permission Blocked' : 'Microphone Ready to Test' }}</h3>
+                  <h3 class="idle-title">{{ (metrics().permissionStatus === 'denied' ? 'device-studio.microphoneModule.permissionBlockedTitle' : 'device-studio.microphoneModule.readyTitle') | transloco }}</h3>
                   <p class="idle-desc">
-                    {{ metrics().permissionStatus === 'denied'
-                      ? 'Microphone access was blocked by your browser. Please allow microphone permissions in your address bar to continue.'
-                      : 'Start the microphone to check your input level, sound clarity, and run a voice loopback test.' }}
+                    {{ (metrics().permissionStatus === 'denied'
+                      ? 'device-studio.microphoneModule.permissionBlockedDesc'
+                      : 'device-studio.microphoneModule.readyDesc') | transloco }}
                   </p>
 
                   <!-- Error Banner if permissions were denied or hardware failed -->
@@ -165,7 +168,7 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
                     <div class="error-banner" role="alert">
                       <ts-icon name="circle-alert" [size]="18" class="error-icon" />
                       <div class="error-content">
-                        <strong class="error-title">Microphone Access Notice</strong>
+                        <strong class="error-title">{{ 'device-studio.microphoneModule.microphoneAccessNotice' | transloco }}</strong>
                         <p class="error-msg">{{ metrics().errorMessage }}</p>
                         <ts-error-report-link errorCode="MICROPHONE_DENIED" />
                       </div>
@@ -174,7 +177,7 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
 
                   <button type="button" class="btn-primary-start" (click)="startMic()">
                     <ts-icon [name]="metrics().permissionStatus === 'denied' ? 'refresh-cw' : 'mic'" [size]="16" />
-                    <span>{{ metrics().permissionStatus === 'denied' ? 'Try Again' : 'Start Microphone' }}</span>
+                    <span>{{ (metrics().permissionStatus === 'denied' ? 'device-studio.common.tryAgain' : 'device-studio.microphoneModule.startMic') | transloco }}</span>
                   </button>
                 </div>
               }
@@ -183,9 +186,9 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
               @if (metrics().isStreaming && metrics().isMuted) {
                 <div class="muted-banner">
                   <ts-icon name="mic-off" [size]="20" />
-                  <span>Microphone Muted — Audio Track Inactive</span>
+                  <span>{{ 'device-studio.microphoneModule.microphoneMutedAudioTrackInactive' | transloco }}</span>
                   <button type="button" class="btn-unmute-quick" (click)="toggleMute()">
-                    Unmute
+                    {{ 'device-studio.microphoneModule.unmute' | transloco }}
                   </button>
                 </div>
               }
@@ -197,20 +200,20 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
                 <div class="stream-status">
                   <span class="pulse-indicator" [class.muted]="metrics().isMuted"></span>
                   <span>
-                    {{ metrics().isMuted ? 'Muted' : 'Live Hardware Stream' }} •
-                    {{ metrics().channelCount === 1 ? 'Mono' : 'Stereo' }} •
-                    Peak: {{ metrics().peakDb }} dBFS
+                    {{ (metrics().isMuted ? 'device-studio.common.muted' : 'device-studio.microphoneModule.liveHardwareStream') | transloco }} •
+                    {{ (metrics().channelCount === 1 ? 'device-studio.microphoneModule.monoLabel' : 'device-studio.microphoneModule.stereoLabel') | transloco }} •
+                    {{ 'device-studio.microphoneModule.peakPrefix' | transloco : { v0: metrics().peakDb } }}
                   </span>
                 </div>
 
                 <div class="action-row">
                   <button type="button" class="btn-action-mute" (click)="toggleMute()">
                     <ts-icon [name]="metrics().isMuted ? 'mic' : 'mic-off'" [size]="14" />
-                    <span>{{ metrics().isMuted ? 'Unmute' : 'Mute' }}</span>
+                    <span>{{ (metrics().isMuted ? 'device-studio.microphoneModule.unmute' : 'device-studio.microphoneModule.muteAction') | transloco }}</span>
                   </button>
                   <button type="button" class="btn-action-stop" (click)="stopMic()">
                     <ts-icon name="power-off" [size]="14" />
-                    <span>Stop Mic</span>
+                    <span>{{ 'device-studio.microphoneModule.stopMic' | transloco }}</span>
                   </button>
                 </div>
               </div>
@@ -221,14 +224,14 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
           <div class="meter-card">
             <div class="meter-info-row">
               <div class="meter-label-wrap">
-                <span class="meter-label">Live Input Level</span>
+                <span class="meter-label">{{ 'device-studio.microphoneModule.liveInputLevel' | transloco }}</span>
                 <span class="meter-val">{{ metrics().volumeRms }}%</span>
               </div>
               <div class="db-meter-wrap">
-                <span class="db-val">{{ metrics().peakDb }} dBFS</span>
-                <span class="db-hold">(Peak Hold: {{ metrics().peakHoldDb }} dBFS)</span>
+                <span class="db-val">{{ 'device-studio.microphoneModule.dbfs' | transloco : { v0: (metrics().peakDb) } }}</span>
+                <span class="db-hold">{{ 'device-studio.microphoneModule.peakHoldDbfs' | transloco : { v0: (metrics().peakHoldDb) } }}</span>
                 @if (metrics().isClipping) {
-                  <span class="clip-badge">CLIPPING</span>
+                  <span class="clip-badge">{{ 'device-studio.microphoneModule.clipping' | transloco }}</span>
                 }
               </div>
             </div>
@@ -244,22 +247,22 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
               <div
                 class="peak-hold-marker"
                 [style.left.%]="computeDbPercent(metrics().peakHoldDb)"
-                [title]="'Peak Hold: ' + metrics().peakHoldDb + ' dBFS'"
+                [title]="'device-studio.microphoneModule.peakHoldDbfs' | transloco : { v0: metrics().peakHoldDb }"
               ></div>
             </div>
 
             <div class="meter-scale">
-              <span>-60 dB (Silent)</span>
-              <span>-30 dB</span>
-              <span>-12 dB (Optimal)</span>
-              <span>-3 dB</span>
-              <span>0 dB (Clip)</span>
+              <span>{{ 'device-studio.microphoneModule.k60DbSilent' | transloco }}</span>
+              <span>{{ 'device-studio.microphoneModule.k30Db' | transloco }}</span>
+              <span>{{ 'device-studio.microphoneModule.k12DbOptimal' | transloco }}</span>
+              <span>{{ 'device-studio.microphoneModule.k3Db' | transloco }}</span>
+              <span>{{ 'device-studio.microphoneModule.k0DbClip' | transloco }}</span>
             </div>
 
             <!-- Rolling Volume Sparkline History -->
             @if (metrics().isStreaming) {
               <div class="sparkline-section">
-                <span class="sparkline-title">Audio Dynamic History (Recent Speech Levels):</span>
+                <span class="sparkline-title">{{ 'device-studio.microphoneModule.audioDynamicHistoryRecentSpeechLevels' | transloco }}</span>
                 <div class="sparkline-bars">
                   @for (val of metrics().levelHistory; track $index) {
                     <div
@@ -278,8 +281,8 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
           <div class="recording-card">
             <div class="rec-header">
               <div class="rec-title-wrap">
-                <h3 class="card-heading">Voice Recording & Playback Check</h3>
-                <p class="rec-desc">Record your voice to test clarity and hear exactly how others hear you in meetings.</p>
+                <h3 class="card-heading">{{ 'device-studio.microphoneModule.voiceRecordingPlaybackCheck' | transloco }}</h3>
+                <p class="rec-desc">{{ 'device-studio.microphoneModule.recordYourVoiceToTestClarity' | transloco }}</p>
               </div>
 
               <!-- Duration Segmented Control -->
@@ -287,7 +290,7 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
                 <div
                   class="rec-dur-segmented"
                   role="group"
-                  aria-label="Recording Duration"
+                  [attr.aria-label]="'device-studio.microphoneModule.recordingDurationAria' | transloco"
                   [class.disabled]="!metrics().isStreaming"
                 >
                   <button
@@ -324,13 +327,13 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
                     class="btn-start-record"
                     [disabled]="!metrics().isStreaming"
                     (click)="startRecording()"
-                    title="Record voice sample"
+                    [attr.title]="'device-studio.microphoneModule.recordVoiceSampleTitle' | transloco"
                   >
                     <span class="record-red-dot"></span>
-                    <span>Record {{ selectedDuration() }}s Voice Sample</span>
+                    <span>{{ 'device-studio.microphoneModule.recordSVoiceSample' | transloco : { v0: (selectedDuration()) } }}</span>
                   </button>
                   @if (!metrics().isStreaming) {
-                    <span class="rec-hint">Start microphone above to enable voice recording.</span>
+                    <span class="rec-hint">{{ 'device-studio.microphoneModule.startMicrophoneAboveToEnableVoice' | transloco }}</span>
                   }
                 </div>
               }
@@ -344,7 +347,7 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
                   </div>
                   <button type="button" class="btn-stop-record" (click)="stopRecording()">
                     <ts-icon name="square" [size]="13" />
-                    <span>Stop Recording</span>
+                    <span>{{ 'device-studio.microphoneModule.stopRecording' | transloco }}</span>
                   </button>
                 </div>
               }
@@ -354,14 +357,14 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
                 <div class="rec-player-row">
                   <div class="player-controls">
                     @if (metrics().recording.status === 'playing') {
-                      <button type="button" class="btn-play-toggle playing" (click)="pauseRecording()" title="Pause audio">
+                      <button type="button" class="btn-play-toggle playing" (click)="pauseRecording()" [attr.title]="'device-studio.microphoneModule.pauseAudioTitle' | transloco">
                         <ts-icon name="pause" [size]="15" />
-                        <span>Pause</span>
+                        <span>{{ 'device-studio.microphoneModule.pause' | transloco }}</span>
                       </button>
                     } @else {
-                      <button type="button" class="btn-play-toggle" (click)="playRecording()" title="Play audio">
+                      <button type="button" class="btn-play-toggle" (click)="playRecording()" [attr.title]="'device-studio.microphoneModule.playAudioTitle' | transloco">
                         <ts-icon name="play" [size]="15" />
-                        <span>Play Audio</span>
+                        <span>{{ 'device-studio.microphoneModule.playAudio' | transloco }}</span>
                       </button>
                     }
 
@@ -372,13 +375,13 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
                   </div>
 
                   <div class="player-actions">
-                    <button type="button" class="btn-rec-action download" (click)="downloadRecording()" title="Download audio">
+                    <button type="button" class="btn-rec-action download" (click)="downloadRecording()" [attr.title]="'device-studio.microphoneModule.downloadAudioTitle' | transloco">
                       <ts-icon name="download" [size]="14" />
-                      <span>Download</span>
+                      <span>{{ 'common.actions.download' | transloco }}</span>
                     </button>
-                    <button type="button" class="btn-rec-action retake" (click)="retakeRecording()" title="Retake sample">
+                    <button type="button" class="btn-rec-action retake" (click)="retakeRecording()" [attr.title]="'device-studio.microphoneModule.retakeSampleTitle' | transloco">
                       <ts-icon name="rotate-ccw" [size]="14" />
-                      <span>Retake</span>
+                      <span>{{ 'device-studio.microphoneModule.retake' | transloco }}</span>
                     </button>
                   </div>
                 </div>
@@ -395,25 +398,25 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
 
           <!-- Outcome Card: Microphone Status -->
           <div class="spec-card">
-            <h3 class="card-heading">Microphone Status</h3>
+            <h3 class="card-heading">{{ 'device-studio.microphoneModule.microphoneStatus' | transloco }}</h3>
 
             <div class="outcome-list">
               <div class="outcome-row">
-                <span class="outcome-k">Status</span>
+                <span class="outcome-k">{{ 'device-studio.microphoneModule.status' | transloco }}</span>
                 <span class="outcome-v" [class.working]="metrics().isStreaming && !metrics().isMuted">
-                  {{ metrics().isStreaming ? (metrics().isMuted ? 'Muted' : 'Working') : 'Offline' }}
+                  {{ (metrics().isStreaming ? (metrics().isMuted ? 'device-studio.common.muted' : 'device-studio.common.working') : 'device-studio.common.offline') | transloco }}
                 </span>
               </div>
               <div class="outcome-row">
-                <span class="outcome-k">Volume Level</span>
+                <span class="outcome-k">{{ 'device-studio.microphoneModule.volumeLevel' | transloco }}</span>
                 <span class="outcome-v highlight">{{ metrics().isStreaming ? metrics().volumeRms + '%' : '--' }}</span>
               </div>
               <div class="outcome-row">
-                <span class="outcome-k">Peak Loudness</span>
+                <span class="outcome-k">{{ 'device-studio.microphoneModule.peakLoudness' | transloco }}</span>
                 <span class="outcome-v">{{ metrics().isStreaming ? metrics().peakDb + ' dBFS' : '--' }}</span>
               </div>
               <div class="outcome-row">
-                <span class="outcome-k">Sound Quality</span>
+                <span class="outcome-k">{{ 'device-studio.microphoneModule.soundQuality' | transloco }}</span>
                 <span class="outcome-v">
                   {{ metrics().isStreaming ? (metrics().isSilent ? 'Silent' : (metrics().isClipping ? 'Clipping' : 'Clear')) : '--' }}
                 </span>
@@ -422,33 +425,33 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
           </div>
 
           <!-- Progressive Disclosure: Technical Details -->
-          <app-technical-details title="Technical Details" icon="sliders">
+          <app-technical-details [title]="'device-studio.microphoneModule.technicalDetailsTitle' | transloco" icon="sliders">
               <div class="specs-list">
                 <div class="spec-row">
-                  <span class="spec-k">Microphone Name</span>
-                  <span class="spec-v device-name-val" [title]="metrics().activeDeviceLabel">
-                    {{ metrics().activeDeviceLabel || 'Default Microphone' }}
+                  <span class="spec-k">{{ 'device-studio.microphoneModule.microphoneName' | transloco }}</span>
+                  <span class="spec-v device-name-val" [title]="(!metrics().activeDeviceLabel || metrics().activeDeviceLabel === 'Default Microphone') ? ('device-studio.microphoneModule.defaultMicrophone' | transloco) : metrics().activeDeviceLabel">
+                    {{ (!metrics().activeDeviceLabel || metrics().activeDeviceLabel === 'Default Microphone') ? ('device-studio.microphoneModule.defaultMicrophone' | transloco) : metrics().activeDeviceLabel }}
                   </span>
                 </div>
                 <div class="spec-row">
-                  <span class="spec-k">Sample Rate</span>
+                  <span class="spec-k">{{ 'device-studio.microphoneModule.sampleRate' | transloco }}</span>
                   <span class="spec-v">{{ metrics().sampleRate }} Hz</span>
                 </div>
                 <div class="spec-row">
-                  <span class="spec-k">Channels</span>
-                  <span class="spec-v">{{ metrics().channelCount === 1 ? 'Mono (1 Ch)' : 'Stereo (2 Ch)' }}</span>
+                  <span class="spec-k">{{ 'device-studio.microphoneModule.channels' | transloco }}</span>
+                  <span class="spec-v">{{ (metrics().channelCount === 1 ? 'device-studio.microphoneModule.monoChannel' : 'device-studio.microphoneModule.stereoChannel') | transloco }}</span>
                 </div>
                 <div class="spec-row">
-                  <span class="spec-k">Echo Cancellation</span>
-                  <span class="spec-v">{{ metrics().echoCancellation ? 'Enabled' : 'Disabled' }}</span>
+                  <span class="spec-k">{{ 'device-studio.microphoneModule.echoCancellation' | transloco }}</span>
+                  <span class="spec-v">{{ (metrics().echoCancellation ? 'device-studio.common.enabled' : 'device-studio.common.disabled') | transloco }}</span>
                 </div>
                 <div class="spec-row">
-                  <span class="spec-k">Noise Suppression</span>
-                  <span class="spec-v">{{ metrics().noiseSuppression ? 'Enabled' : 'Disabled' }}</span>
+                  <span class="spec-k">{{ 'device-studio.microphoneModule.noiseSuppression' | transloco }}</span>
+                  <span class="spec-v">{{ (metrics().noiseSuppression ? 'device-studio.common.enabled' : 'device-studio.common.disabled') | transloco }}</span>
                 </div>
                 <div class="spec-row">
-                  <span class="spec-k">Auto Gain</span>
-                  <span class="spec-v">{{ metrics().autoGainControl ? 'Enabled' : 'Disabled' }}</span>
+                  <span class="spec-k">{{ 'device-studio.microphoneModule.autoGain' | transloco }}</span>
+                  <span class="spec-v">{{ (metrics().autoGainControl ? 'device-studio.common.enabled' : 'device-studio.common.disabled') | transloco }}</span>
                 </div>
               </div>
 
@@ -456,8 +459,8 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
               <div class="intel-meters">
                 <div class="meter-block">
                   <div class="meter-label-row">
-                    <span class="meter-name">Voice Clarity</span>
-                    <span class="meter-val capitalize">{{ metrics().qualityAssessment.clarityRating }} ({{ metrics().qualityAssessment.clarityPercent }}%)</span>
+                    <span class="meter-name">{{ 'device-studio.microphoneModule.voiceClarity' | transloco }}</span>
+                    <span class="meter-val capitalize">{{ translateDeviceEnum(metrics().qualityAssessment.clarityRating) }} ({{ metrics().qualityAssessment.clarityPercent }}%)</span>
                   </div>
                   <div class="meter-track">
                     <div class="meter-fill clarity-bar" [style.width.%]="metrics().qualityAssessment.clarityPercent"></div>
@@ -466,8 +469,8 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
 
                 <div class="meter-block">
                   <div class="meter-label-row">
-                    <span class="meter-name">Noise Floor</span>
-                    <span class="meter-val capitalize">{{ metrics().qualityAssessment.noiseFloorDb }} dBFS</span>
+                    <span class="meter-name">{{ 'device-studio.microphoneModule.noiseFloor' | transloco }}</span>
+                    <span class="meter-val capitalize">{{ 'device-studio.microphoneModule.dbfs' | transloco : { v0: (metrics().qualityAssessment.noiseFloorDb) } }}</span>
                   </div>
                   <div class="meter-track">
                     <div class="meter-fill noise-bar" [style.width.%]="computeNoiseFloorPercent(metrics().qualityAssessment.noiseFloorDb)"></div>
@@ -477,21 +480,21 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
 
               <!-- Speaking Loudness Guidance -->
               <div class="troubleshoot-sub">
-                <span class="cap-title">Recommended Speaking Levels:</span>
+                <span class="cap-title">{{ 'device-studio.microphoneModule.recommendedSpeakingLevels' | transloco }}</span>
                 <ul class="tip-list-simple">
-                  <li><strong>40% – 75%:</strong> Optimal vocal level for Zoom, Meet, and Teams.</li>
-                  <li><strong>&lt; 30%:</strong> Too quiet. Speak closer to the mic or raise input volume.</li>
-                  <li><strong>&gt; 90%:</strong> Clipping / distortion. Lower your microphone level.</li>
+                  <li><strong>40% – 75%:</strong> {{ 'device-studio.microphoneModule.optimalVocalLevelForZoomMeet' | transloco }}</li>
+                  <li><strong>{{ 'device-studio.microphoneModule.lt30' | transloco }}</strong> {{ 'device-studio.microphoneModule.tooQuietSpeakCloserToThe' | transloco }}</li>
+                  <li><strong>{{ 'device-studio.microphoneModule.gt90' | transloco }}</strong> {{ 'device-studio.microphoneModule.clippingDistortionLowerYourMicrophoneLev' | transloco }}</li>
                 </ul>
               </div>
 
               <!-- Troubleshooting -->
               <div class="troubleshoot-sub">
-                <span class="cap-title">Troubleshooting:</span>
+                <span class="cap-title">{{ 'device-studio.microphoneModule.troubleshooting' | transloco }}</span>
                 <ul class="tip-list-simple">
-                  <li>Check the hardware mute switch on your headset or microphone boom.</li>
-                  <li>Click the lock icon in your browser address bar to allow microphone access.</li>
-                  <li>If you hear echo or feedback, wear headphones to isolate the audio output.</li>
+                  <li>{{ 'device-studio.microphoneModule.checkTheHardwareMuteSwitchOn' | transloco }}</li>
+                  <li>{{ 'device-studio.microphoneModule.clickTheLockIconInYour' | transloco }}</li>
+                  <li>{{ 'device-studio.microphoneModule.ifYouHearEchoOrFeedback' | transloco }}</li>
                 </ul>
               </div>
           </app-technical-details>
@@ -2105,7 +2108,7 @@ export class MicrophoneModuleComponent implements OnInit, OnDestroy {
   public readonly micOptions = computed<DropdownOption[]>(() => {
     const devs = this.devices();
     if (devs.length === 0 || this.metrics().permissionStatus !== 'granted') {
-      return [{ value: '', label: 'Default Microphone', icon: 'mic' }];
+      return [{ value: '', label: 'device-studio.microphoneModule.defaultMicrophone', icon: 'mic' }];
     }
     return devs.map((d, index) => ({
       value: d.deviceId,
@@ -2158,7 +2161,7 @@ export class MicrophoneModuleComponent implements OnInit, OnDestroy {
       await this.mic.startStream(deviceId);
       this.state.markModuleTested('microphone');
       this.startCanvasRendering();
-      this.state.showToast('Microphone stream active.');
+      this.state.showToast(tKey('device-studio.microphoneModule.microphoneStreamActive'));
     } catch {
       // Handled inside MicrophoneService
     }
@@ -2171,7 +2174,7 @@ export class MicrophoneModuleComponent implements OnInit, OnDestroy {
     }
     this.clearCanvas();
     this.mic.stopStream();
-    this.state.showToast('Microphone stream stopped.');
+    this.state.showToast(tKey('device-studio.microphoneModule.microphoneStreamStopped'));
   }
 
   private clearCanvas(): void {
@@ -2210,13 +2213,13 @@ export class MicrophoneModuleComponent implements OnInit, OnDestroy {
     this.mic.startRecording(this.selectedDuration()).then(() => {
       this.state.showToast(`Recording ${this.selectedDuration()}s voice sample...`);
     }).catch(() => {
-      this.state.showToast('Failed to start recording.');
+      this.state.showToast(tKey('device-studio.microphoneModule.failedToStartRecording'));
     });
   }
 
   public stopRecording(): void {
     this.mic.stopRecording().then(() => {
-      this.state.showToast('Voice sample recorded! Click Play to listen.');
+      this.state.showToast(tKey('device-studio.microphoneModule.voiceSampleRecordedClickPlayTo'));
     });
   }
 
@@ -2230,18 +2233,20 @@ export class MicrophoneModuleComponent implements OnInit, OnDestroy {
 
   public retakeRecording(): void {
     this.mic.retakeRecording();
-    this.state.showToast('Recording cleared. Ready to retake.');
+    this.state.showToast(tKey('device-studio.microphoneModule.recordingClearedReadyToRetake'));
   }
 
   public downloadRecording(): void {
     this.mic.downloadRecording();
-    this.state.showToast('Recording downloaded.');
+    this.state.showToast(tKey('device-studio.microphoneModule.recordingDownloaded'));
   }
 
   public goBackToStudio(): void {
     this.state.setActiveTab('landing');
     this.router.navigate(['/device-studio']);
   }
+
+  public readonly translateDeviceEnum = translateDeviceEnum;
 
   public computeDbPercent(db: number): number {
     // Maps -60 dBFS .. 0 dBFS to 0% .. 100%

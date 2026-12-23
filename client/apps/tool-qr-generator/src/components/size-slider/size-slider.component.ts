@@ -10,17 +10,18 @@ import { FormsModule } from '@angular/forms';
 import { SIZE_PRESETS, SizePreset } from '../../models/qr-generator.models';
 import { TsIconComponent } from '@acklet/tool-shell';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-size-slider',
   standalone: true,
-  imports: [CommonModule, FormsModule, TsIconComponent],
+  imports: [CommonModule, FormsModule, TsIconComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="size-slider-root">
       <div class="slider-header-row">
         <label for="qr-size-number" class="slider-title-label">
           <ts-icon name="maximize-2" class="section-icon" />
-          <span>Export Resolution</span>
+          <span>{{ 'qr-generator.advancedModal.exportResolution' | transloco }}</span>
         </label>
         <div class="numeric-input-wrapper">
           <input
@@ -33,14 +34,14 @@ import { TsIconComponent } from '@acklet/tool-shell';
             [value]="size()"
             (input)="onNumberInput($event)"
             (blur)="onNumberBlur($event)"
-            aria-label="Export resolution in pixels"
+            [attr.aria-label]="'qr-generator.sizeSlider.exportResolutionInPixelsAria' | transloco"
           />
           <span class="input-unit">px</span>
         </div>
       </div>
 
       <!-- Compact Segmented Presets (Small 256, Medium 512, Large 1024, Print 2048) -->
-      <div class="size-segmented-track" role="radiogroup" aria-label="Resolution Presets">
+      <div class="size-segmented-track" role="radiogroup" [attr.aria-label]="'qr-generator.advancedModal.resolutionPresetsAria' | transloco">
         @for (preset of presets; track preset.id) {
           <button
             type="button"
@@ -69,13 +70,13 @@ import { TsIconComponent } from '@acklet/tool-shell';
           step="32"
           [value]="size()"
           (input)="onSliderInput($event)"
-          aria-label="QR Code export resolution in pixels"
+          [attr.aria-label]="'qr-generator.sizeSlider.qrCodeExportResolutionInPixels' | transloco"
         />
         <div class="range-scale-labels">
-          <span>128px</span>
-          <span>1,024px</span>
-          <span>2,048px</span>
-          <span>4,096px</span>
+          <span>{{ 'qr-generator.sizeSlider.k128px' | transloco }}</span>
+          <span>{{ 'qr-generator.sizeSlider.k1024px' | transloco }}</span>
+          <span>{{ 'qr-generator.sizeSlider.k2048px' | transloco }}</span>
+          <span>{{ 'qr-generator.sizeSlider.k4096px' | transloco }}</span>
         </div>
       </div>
     </div>

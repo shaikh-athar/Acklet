@@ -5,6 +5,7 @@ import { ConversionOptions, ConversionResult, ExecutionMode, FileCategory, Forma
 import { ImageCapabilityRegistry } from '../image-capability.registry';
 import { ImageValidationService } from '../image-validation.service';
 import { ImageOutputValidatorService } from '../image-output-validator.service';
+import { getConverterI18n, tfc } from '../converter-i18n.util';
 import { BmpCodec } from '../image-codecs/bmp.codec';
 import { TgaCodec } from '../image-codecs/tga.codec';
 import { IcoCodec } from '../image-codecs/ico.codec';
@@ -126,13 +127,13 @@ export class ImageConversionAdapter implements IConversionAdapter {
     const tgt = targetFormat.toLowerCase();
 
     if (abortSignal?.aborted) {
-      throw new Error('Conversion cancelled by user.');
+      throw new Error(tfc(getConverterI18n(), 'image-converter.errors.cancelledByUser'));
     }
 
     // 1. Validate file constraints
     this.validatorService.validateFileSize(file);
 
-    onProgress?.(10, `Reading ${src.toUpperCase()} binary structure...`);
+    onProgress?.(10, tfc(getConverterI18n(), 'image-converter.stages.readingBinary', { format: src.toUpperCase() }));
 
     let canvas: HTMLCanvasElement | OffscreenCanvas | null = null;
     let ctx: CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D | null = null;
@@ -146,10 +147,10 @@ export class ImageConversionAdapter implements IConversionAdapter {
       objectUrlToRevoke = decoded.objectUrlToRevoke;
 
       if (abortSignal?.aborted) {
-        throw new Error('Conversion cancelled by user.');
+        throw new Error(tfc(getConverterI18n(), 'image-converter.errors.cancelledByUser'));
       }
 
-      onProgress?.(50, 'Applying transformations, resizing and color adjustments...');
+      onProgress?.(50, tfc(getConverterI18n(), 'image-converter.stages.applyingTransforms'));
 
       const appliedTransforms: string[] = [];
 
@@ -306,7 +307,7 @@ export class ImageConversionAdapter implements IConversionAdapter {
 
       this.validatorService.validateDimensions(width, height);
 
-      onProgress?.(75, `Encoding ${tgt.toUpperCase()} binary container...`);
+      onProgress?.(75, tfc(getConverterI18n(), 'image-converter.stages.encodingBinary', { format: tgt.toUpperCase() }));
 
       // E. Filename Management
       let baseName = this.extractBaseName(file.name);
@@ -325,7 +326,9 @@ export class ImageConversionAdapter implements IConversionAdapter {
       const isLossyFormat = ['jpg', 'jpeg', 'webp', 'avif'].includes(tgt);
 
       if (hasTargetSize && isLossyFormat) {
-        onProgress?.(70, `Fitting quality to ≤ ${this.formatBytes(options!.targetFileSize!.targetBytes)}...`);
+        onProgress?.(70, tfc(getConverterI18n(), 'image-converter.stages.fittingQuality', {
+          size: this.formatBytes(options!.targetFileSize!.targetBytes)
+        }));
         const targetMime = (tgt === 'jpg' || tgt === 'jpeg') ? 'image/jpeg' : (tgt === 'avif' ? 'image/avif' : 'image/webp');
         const fitResult = await this.searchOptimalQuality(canvas, targetMime, options!.targetFileSize!.targetBytes);
         fittedQuality = fitResult.optimalQuality;
@@ -634,10 +637,10 @@ export class ImageConversionAdapter implements IConversionAdapter {
       // 4. Validate output file integrity
       const validation = await this.outputValidator.validateOutputBlob(outputBlob, tgt);
       if (!validation.valid) {
-        throw new Error(validation.error || `Output file validation failed for ${tgt.toUpperCase()}.`);
+        throw new Error(validation.error || tfc(getConverterI18n(), 'image-converter.errors.outputValidationFailed', { format: tgt.toUpperCase() }));
       }
 
-      onProgress?.(100, 'Conversion complete!');
+      onProgress?.(100, tfc(getConverterI18n(), 'image-converter.stages.complete'));
 
       const outputExtension = tgt === 'tif' ? 'tiff' : tgt;
       const outputFileName = `${baseName}.${outputExtension}`;
@@ -690,7 +693,7 @@ export class ImageConversionAdapter implements IConversionAdapter {
 
     // Vector SVG
     if (src === 'svg') {
-      onProgress?.(25, 'Parsing vector SVG structure...');
+      onProgress?.(25, tfc(getConverterI18n(), 'image-converter.stages.decodingSvg'));
       let svgText = await file.text();
       let w = 800;
       let h = 600;
@@ -730,7 +733,7 @@ export class ImageConversionAdapter implements IConversionAdapter {
 
     // Windows ICO
     if (src === 'ico') {
-      onProgress?.(25, 'Decoding Windows ICO directory...');
+      onProgress?.(25, tfc(getConverterI18n(), 'image-converter.stages.decodingIco'));
       const buffer = await file.arrayBuffer();
       const icoResult = IcoCodec.decodeBestEntry(buffer);
       if (icoResult.pngBlob) {
@@ -749,7 +752,7 @@ export class ImageConversionAdapter implements IConversionAdapter {
 
     // BMP
     if (src === 'bmp') {
-      onProgress?.(25, 'Decoding BMP pixel array...');
+      onProgress?.(25, tfc(getConverterI18n(), 'image-converter.stages.decodingBmp'));
       try {
         const buffer = await file.arrayBuffer();
         const bmpResult = BmpCodec.decode(buffer);
@@ -763,7 +766,7 @@ export class ImageConversionAdapter implements IConversionAdapter {
 
     // TIFF / TIF
     if (src === 'tiff' || src === 'tif') {
-      onProgress?.(25, 'Decoding Baseline TIFF directory...');
+      onProgress?.(25, tfc(getConverterI18n(), 'image-converter.stages.decodingTiff'));
       const buffer = await file.arrayBuffer();
       const tiffResult = TiffCodec.decode(buffer);
       if (tiffResult.embeddedJpegBlob) {
@@ -782,7 +785,7 @@ export class ImageConversionAdapter implements IConversionAdapter {
 
     // Truevision TGA
     if (src === 'tga') {
-      onProgress?.(25, 'Decoding Truevision TGA raster...');
+      onProgress?.(25, tfc(getConverterI18n(), 'image-converter.stages.decodingTga'));
       const buffer = await file.arrayBuffer();
       const tgaResult = TgaCodec.decode(buffer);
       const { canvas, ctx } = this.createCanvas(tgaResult.width, tgaResult.height);
@@ -792,7 +795,7 @@ export class ImageConversionAdapter implements IConversionAdapter {
 
     // Photoshop PSD / PSB
     if (src === 'psd' || src === 'psb') {
-      onProgress?.(25, 'Decoding Photoshop composite artwork...');
+      onProgress?.(25, tfc(getConverterI18n(), 'image-converter.stages.decodingPsd'));
       const buffer = await file.arrayBuffer();
       const psdResult = PsdCodec.decode(buffer);
       const { canvas, ctx } = this.createCanvas(psdResult.width, psdResult.height);
@@ -802,7 +805,7 @@ export class ImageConversionAdapter implements IConversionAdapter {
 
     // ZSoft PCX
     if (src === 'pcx') {
-      onProgress?.(25, 'Decoding ZSoft PCX scanlines...');
+      onProgress?.(25, tfc(getConverterI18n(), 'image-converter.stages.decodingPcx'));
       const buffer = await file.arrayBuffer();
       const pcxResult = PcxCodec.decode(buffer);
       const { canvas, ctx } = this.createCanvas(pcxResult.width, pcxResult.height);
@@ -812,7 +815,7 @@ export class ImageConversionAdapter implements IConversionAdapter {
 
     // Netpbm (PPM, PGM, PBM, PNM)
     if (['ppm', 'pgm', 'pbm', 'pnm'].includes(src)) {
-      onProgress?.(25, 'Decoding Netpbm binary pixmap...');
+      onProgress?.(25, tfc(getConverterI18n(), 'image-converter.stages.decodingNetpbm'));
       const buffer = await file.arrayBuffer();
       const pnmResult = NetpbmCodec.decode(buffer);
       const { canvas, ctx } = this.createCanvas(pnmResult.width, pnmResult.height);
@@ -822,7 +825,7 @@ export class ImageConversionAdapter implements IConversionAdapter {
 
     // Radiance HDR
     if (src === 'hdr') {
-      onProgress?.(25, 'Decoding Radiance RGBE & applying Reinhard tone mapping...');
+      onProgress?.(25, tfc(getConverterI18n(), 'image-converter.stages.decodingRgbe'));
       const buffer = await file.arrayBuffer();
       const hdrResult = HdrCodec.decode(buffer);
       const { canvas, ctx } = this.createCanvas(hdrResult.width, hdrResult.height);
@@ -832,7 +835,7 @@ export class ImageConversionAdapter implements IConversionAdapter {
 
     // FITS Astronomical Image
     if (src === 'fits' || src === 'fit') {
-      onProgress?.(25, 'Decoding FITS 2880-byte header & scaling scientific contrast...');
+      onProgress?.(25, tfc(getConverterI18n(), 'image-converter.stages.decodingFits'));
       const buffer = await file.arrayBuffer();
       const fitsResult = FitsCodec.decode(buffer);
       const { canvas, ctx } = this.createCanvas(fitsResult.width, fitsResult.height);
@@ -843,7 +846,7 @@ export class ImageConversionAdapter implements IConversionAdapter {
     // Camera RAW (DNG, CR2, CR3, NEF, ARW, RAF, ORF, RW2, PEF)
     const rawFormats = ['raw', 'dng', 'cr2', 'cr3', 'nef', 'arw', 'raf', 'orf', 'rw2', 'pef'];
     if (rawFormats.includes(src)) {
-      onProgress?.(25, `Developing camera RAW / DNG raster from ${src.toUpperCase()}...`);
+      onProgress?.(25, tfc(getConverterI18n(), 'image-converter.stages.developingRaw', { format: src.toUpperCase() }));
       const buffer = await file.arrayBuffer();
       const rawResult = RawCameraCodec.extractAuthenticRaster(buffer);
       if (rawResult.data) {
@@ -862,7 +865,7 @@ export class ImageConversionAdapter implements IConversionAdapter {
 
     // Genuine GIF Decoding & Frame Compositing
     if (src === 'gif') {
-      onProgress?.(25, 'Decoding GIF animation frames & compositing primary artwork...');
+      onProgress?.(25, tfc(getConverterI18n(), 'image-converter.stages.decodingGif'));
       const buffer = await file.arrayBuffer();
       try {
         const gifResult = GifCodec.decode(buffer);
@@ -876,7 +879,7 @@ export class ImageConversionAdapter implements IConversionAdapter {
 
     // Apple ICNS
     if (src === 'icns') {
-      onProgress?.(25, 'Decoding Apple ICNS icon elements...');
+      onProgress?.(25, tfc(getConverterI18n(), 'image-converter.stages.decodingIcns'));
       const buffer = await file.arrayBuffer();
       const icnsResult = IcnsCodec.decode(buffer);
       if (icnsResult.pngBlob) {
@@ -895,7 +898,7 @@ export class ImageConversionAdapter implements IConversionAdapter {
 
     // DirectDraw Surface (DDS)
     if (src === 'dds') {
-      onProgress?.(25, 'Decompressing DirectDraw Surface (DDS) texture...');
+      onProgress?.(25, tfc(getConverterI18n(), 'image-converter.stages.decodingDds'));
       const buffer = await file.arrayBuffer();
       const ddsResult = DdsCodec.decode(buffer);
       const { canvas, ctx } = this.createCanvas(ddsResult.width, ddsResult.height);
@@ -905,7 +908,7 @@ export class ImageConversionAdapter implements IConversionAdapter {
 
     // X11 Bitmap (XBM)
     if (src === 'xbm') {
-      onProgress?.(25, 'Parsing X11 Bitmap (XBM) C-source array...');
+      onProgress?.(25, tfc(getConverterI18n(), 'image-converter.stages.decodingXbm'));
       const text = await file.text();
       const xbmResult = XbmXpmCodec.decodeXbm(text);
       const { canvas, ctx } = this.createCanvas(xbmResult.width, xbmResult.height);
@@ -915,7 +918,7 @@ export class ImageConversionAdapter implements IConversionAdapter {
 
     // X11 Pixmap (XPM)
     if (src === 'xpm') {
-      onProgress?.(25, 'Parsing X11 Pixmap (XPM) ASCII colormap...');
+      onProgress?.(25, tfc(getConverterI18n(), 'image-converter.stages.decodingXpm'));
       const text = await file.text();
       const xpmResult = XbmXpmCodec.decodeXpm(text);
       const { canvas, ctx } = this.createCanvas(xpmResult.width, xpmResult.height);
@@ -925,7 +928,7 @@ export class ImageConversionAdapter implements IConversionAdapter {
 
     // OpenEXR (EXR)
     if (src === 'exr') {
-      onProgress?.(25, 'Decoding OpenEXR header & tone-mapping float channels...');
+      onProgress?.(25, tfc(getConverterI18n(), 'image-converter.stages.decodingExr'));
       const buffer = await file.arrayBuffer();
       const exrResult = ExrCodec.decode(buffer);
       const { canvas, ctx } = this.createCanvas(exrResult.width, exrResult.height);
@@ -935,7 +938,7 @@ export class ImageConversionAdapter implements IConversionAdapter {
 
     // Encapsulated PostScript (EPS) & Adobe Illustrator (AI)
     if (src === 'eps' || src === 'ai') {
-      onProgress?.(25, 'Parsing Encapsulated PostScript structure...');
+      onProgress?.(25, tfc(getConverterI18n(), 'image-converter.stages.decodingEps'));
       const buffer = await file.arrayBuffer();
       const bytes = new Uint8Array(buffer);
       // Binary EPS header: C5 D0 D3 C6
@@ -957,7 +960,7 @@ export class ImageConversionAdapter implements IConversionAdapter {
 
     // Quite OK Image (QOI)
     if (src === 'qoi') {
-      onProgress?.(25, 'Decoding Quite OK Image (QOI) pixel stream...');
+      onProgress?.(25, tfc(getConverterI18n(), 'image-converter.stages.decodingQoi'));
       const buffer = await file.arrayBuffer();
       const qoiResult = QoiCodec.decode(buffer);
       const { canvas, ctx } = this.createCanvas(qoiResult.width, qoiResult.height);
@@ -967,7 +970,7 @@ export class ImageConversionAdapter implements IConversionAdapter {
 
     // Windows Cursor (CUR)
     if (src === 'cur') {
-      onProgress?.(25, 'Decoding Windows Cursor (CUR) bitmap...');
+      onProgress?.(25, tfc(getConverterI18n(), 'image-converter.stages.decodingCur'));
       const buffer = await file.arrayBuffer();
       const curResult = CurCodec.decode(buffer);
       if (curResult.pngBlob) {
@@ -986,7 +989,7 @@ export class ImageConversionAdapter implements IConversionAdapter {
 
     // Khronos Texture (KTX / KTX2)
     if (src === 'ktx' || src === 'ktx2') {
-      onProgress?.(25, `Decoding Khronos Texture ${src.toUpperCase()} container...`);
+      onProgress?.(25, tfc(getConverterI18n(), 'image-converter.stages.decodingKtx', { format: src.toUpperCase() }));
       const buffer = await file.arrayBuffer();
       const ktxResult = KtxCodec.decode(buffer);
       const { canvas, ctx } = this.createCanvas(ktxResult.width, ktxResult.height);
@@ -996,7 +999,7 @@ export class ImageConversionAdapter implements IConversionAdapter {
 
     // PowerVR Texture (PVR)
     if (src === 'pvr') {
-      onProgress?.(25, 'Decoding PowerVR Texture (PVR)...');
+      onProgress?.(25, tfc(getConverterI18n(), 'image-converter.stages.decodingPvr'));
       const buffer = await file.arrayBuffer();
       const pvrResult = PvrCodec.decode(buffer);
       const { canvas, ctx } = this.createCanvas(pvrResult.width, pvrResult.height);
@@ -1006,7 +1009,7 @@ export class ImageConversionAdapter implements IConversionAdapter {
 
     // CorelDRAW (CDR / CMX) & Corel Photo-Paint (CPT)
     if (src === 'cdr' || src === 'cmx' || src === 'cpt') {
-      onProgress?.(25, `Decoding Corel document (${src.toUpperCase()})...`);
+      onProgress?.(25, tfc(getConverterI18n(), 'image-converter.stages.decodingCorel', { format: src.toUpperCase() }));
       const buffer = await file.arrayBuffer();
       const corelResult = await CorelCodec.decode(buffer, src);
       if (corelResult.pngBlob) {
@@ -1025,7 +1028,7 @@ export class ImageConversionAdapter implements IConversionAdapter {
 
     // GIMP XCF
     if (src === 'xcf') {
-      onProgress?.(25, 'Decoding GIMP XCF composite artwork...');
+      onProgress?.(25, tfc(getConverterI18n(), 'image-converter.stages.decodingXcf'));
       const buffer = await file.arrayBuffer();
       const xcfResult = XcfCodec.decode(buffer);
       const { canvas, ctx } = this.createCanvas(xcfResult.width, xcfResult.height);
@@ -1035,7 +1038,7 @@ export class ImageConversionAdapter implements IConversionAdapter {
 
     // OpenRaster (ORA)
     if (src === 'ora') {
-      onProgress?.(25, 'Extracting OpenRaster composite artwork (mergedimage.png)...');
+      onProgress?.(25, tfc(getConverterI18n(), 'image-converter.stages.decodingOra'));
       const buffer = await file.arrayBuffer();
       const oraResult = OraCodec.decode(buffer);
       const url = URL.createObjectURL(oraResult.pngBlob);
@@ -1048,7 +1051,7 @@ export class ImageConversionAdapter implements IConversionAdapter {
 
     // Windows Metafile (WMF) & Enhanced Metafile (EMF)
     if (src === 'wmf' || src === 'emf') {
-      onProgress?.(25, `Decoding Windows Metafile (${src.toUpperCase()})...`);
+      onProgress?.(25, tfc(getConverterI18n(), 'image-converter.stages.decodingWmf', { format: src.toUpperCase() }));
       const buffer = await file.arrayBuffer();
       const mfResult = WmfEmfCodec.decode(buffer);
       const { canvas, ctx } = this.createCanvas(mfResult.width, mfResult.height);
@@ -1058,7 +1061,7 @@ export class ImageConversionAdapter implements IConversionAdapter {
 
     // Compressed SVG (SVGZ)
     if (src === 'svgz') {
-      onProgress?.(25, 'Decompressing gzip SVGZ stream...');
+      onProgress?.(25, tfc(getConverterI18n(), 'image-converter.stages.decodingSvgz'));
       const buffer = await file.arrayBuffer();
       let svgText = await SvgzCodec.decompressToSvgText(buffer);
       let w = 800;
@@ -1087,7 +1090,7 @@ export class ImageConversionAdapter implements IConversionAdapter {
 
     // Animated Portable Network Graphics (APNG)
     if (src === 'apng') {
-      onProgress?.(25, 'Parsing APNG animation control & primary frame...');
+      onProgress?.(25, tfc(getConverterI18n(), 'image-converter.stages.decodingApng'));
       const buffer = await file.arrayBuffer();
       const apngRes = ApngCodec.parseFrames(buffer);
       const url = URL.createObjectURL(apngRes.defaultImageBlob);
@@ -1100,7 +1103,7 @@ export class ImageConversionAdapter implements IConversionAdapter {
 
     // JPEG XL (JXL)
     if (src === 'jxl') {
-      onProgress?.(25, 'Decoding JPEG XL codestream...');
+      onProgress?.(25, tfc(getConverterI18n(), 'image-converter.stages.decodingJxl'));
       const buffer = await file.arrayBuffer();
       const jxlRes = JxlCodec.decode(buffer);
       if (jxlRes.embeddedJpegBlob) {
@@ -1119,7 +1122,7 @@ export class ImageConversionAdapter implements IConversionAdapter {
 
     // Krita Document (.kra)
     if (src === 'kra') {
-      onProgress?.(25, 'Extracting Krita composite artwork (mergedimage.png)...');
+      onProgress?.(25, tfc(getConverterI18n(), 'image-converter.stages.decodingKra'));
       const buffer = await file.arrayBuffer();
       const kraRes = await KraCodec.decode(buffer);
       const url = URL.createObjectURL(kraRes.pngBlob);
@@ -1132,7 +1135,7 @@ export class ImageConversionAdapter implements IConversionAdapter {
 
     // Adobe InDesign Package (.idml)
     if (src === 'idml') {
-      onProgress?.(25, 'Rendering Adobe InDesign spread layout...');
+      onProgress?.(25, tfc(getConverterI18n(), 'image-converter.stages.decodingIdml'));
       const buffer = await file.arrayBuffer();
       const idmlRes = await IdmlCodec.decode(buffer);
       const svgBlob = new Blob([idmlRes.svgText], { type: 'image/svg+xml;charset=utf-8' });
@@ -1145,7 +1148,7 @@ export class ImageConversionAdapter implements IConversionAdapter {
 
     // AutoCAD DXF
     if (src === 'dxf') {
-      onProgress?.(25, 'Parsing AutoCAD DXF vector geometry...');
+      onProgress?.(25, tfc(getConverterI18n(), 'image-converter.stages.decodingDxf'));
       const buffer = await file.arrayBuffer();
       const svgText = DxfCodec.toSvg(buffer);
       const svgBlob = new Blob([svgText], { type: 'image/svg+xml;charset=utf-8' });
@@ -1158,7 +1161,7 @@ export class ImageConversionAdapter implements IConversionAdapter {
 
     // AutoCAD DWG
     if (src === 'dwg') {
-      onProgress?.(25, 'Decoding AutoCAD DWG binary drawing...');
+      onProgress?.(25, tfc(getConverterI18n(), 'image-converter.stages.decodingDwg'));
       const buffer = await file.arrayBuffer();
       const dwgRes = DwgCodec.decode(buffer);
       if (dwgRes.thumbnailBlob) {
@@ -1184,7 +1187,7 @@ export class ImageConversionAdapter implements IConversionAdapter {
 
     // Computer Graphics Metafile (CGM)
     if (src === 'cgm') {
-      onProgress?.(25, 'Parsing CGM vector metafile...');
+      onProgress?.(25, tfc(getConverterI18n(), 'image-converter.stages.decodingCgm'));
       const buffer = await file.arrayBuffer();
       const svgText = CgmCodec.toSvg(buffer);
       const svgBlob = new Blob([svgText], { type: 'image/svg+xml;charset=utf-8' });
@@ -1196,7 +1199,7 @@ export class ImageConversionAdapter implements IConversionAdapter {
     }
 
     // Native Browser Image Formats (JPG, PNG, WebP, AVIF, GIF, HEIC, HEIF, JP2)
-    onProgress?.(25, `Decoding ${src.toUpperCase()} raster stream...`);
+    onProgress?.(25, tfc(getConverterI18n(), 'image-converter.stages.decodingRaster', { format: src.toUpperCase() }));
     let bitmap: ImageBitmap | HTMLImageElement | null = null;
 
     if (typeof createImageBitmap !== 'undefined') {

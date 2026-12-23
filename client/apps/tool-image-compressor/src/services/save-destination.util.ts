@@ -1,4 +1,6 @@
 // apps/tool-image-compressor/src/services/save-destination.util.ts
+import type { CompressorI18nBridge } from './compressor-i18n.util';
+import { tc } from './compressor-i18n.util';
 
 /** Result of a clipboard copy operation */
 export interface ClipboardCopyResult {
@@ -11,11 +13,14 @@ export interface ClipboardCopyResult {
  * If clipboard writing is unsupported or rejected by the browser environment,
  * returns { success: false, message: "Your browser cannot copy this. Use Download." }.
  */
-export async function copyBlobToClipboard(blob: Blob): Promise<ClipboardCopyResult> {
+export async function copyBlobToClipboard(
+  blob: Blob,
+  i18n?: CompressorI18nBridge | null
+): Promise<ClipboardCopyResult> {
   if (typeof navigator === 'undefined' || !navigator.clipboard || typeof navigator.clipboard.write !== 'function') {
     return {
       success: false,
-      message: 'Your browser cannot copy this. Use Download.'
+      message: tc(i18n, 'image-compressor.toast.browserCannotCopy')
     };
   }
 
@@ -42,12 +47,12 @@ export async function copyBlobToClipboard(blob: Blob): Promise<ClipboardCopyResu
       }
       return {
         success: false,
-        message: 'Your browser cannot copy this. Use Download.'
+        message: tc(i18n, 'image-compressor.toast.browserCannotCopy')
       };
     } catch {
       return {
         success: false,
-        message: 'Your browser cannot copy this. Use Download.'
+        message: tc(i18n, 'image-compressor.toast.browserCannotCopy')
       };
     }
   }
@@ -62,12 +67,12 @@ export async function copyBlobToClipboard(blob: Blob): Promise<ClipboardCopyResu
     }
     return {
       success: false,
-      message: 'Your browser cannot copy this. Use Download.'
+      message: tc(i18n, 'image-compressor.toast.browserCannotCopy')
     };
   } catch {
     return {
       success: false,
-      message: 'Your browser cannot copy this. Use Download.'
+      message: tc(i18n, 'image-compressor.toast.browserCannotCopy')
     };
   }
 }

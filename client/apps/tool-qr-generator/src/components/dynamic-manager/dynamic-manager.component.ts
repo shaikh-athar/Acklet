@@ -22,20 +22,21 @@ import {
   DynamicMultiUrlContent
 } from '../../models/qr-generator.models';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-qr-dynamic-manager',
   standalone: true,
-  imports: [CommonModule, FormsModule, TsIconComponent],
+  imports: [CommonModule, FormsModule, TsIconComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="dynamic-manager-overlay" (click)="onBackdropClick($event)">
-      <aside class="dynamic-manager-drawer" role="dialog" aria-label="Dynamic QR Codes Manager">
+      <aside class="dynamic-manager-drawer" role="dialog" [attr.aria-label]="'qr-generator.dynamicManager.dynamicQrCodesManagerAria' | transloco">
         <header class="drawer-header">
           <div class="header-left">
             <ts-icon name="activity" class="drawer-icon" />
             <div>
-              <h2 class="drawer-title">Dynamic QR Codes</h2>
-              <p class="drawer-subtitle">Edit destination URLs anytime and inspect scan analytics</p>
+              <h2 class="drawer-title">{{ 'qr-generator.dynamicManager.dynamicQrCodes' | transloco }}</h2>
+              <p class="drawer-subtitle">{{ 'qr-generator.dynamicManager.editDestinationUrlsAnytimeAndInspect' | transloco }}</p>
             </div>
           </div>
           <div class="header-right-actions">
@@ -51,7 +52,7 @@ import {
               type="button"
               class="close-btn"
               (click)="close.emit()"
-              aria-label="Close manager"
+              [attr.aria-label]="'qr-generator.dynamicManager.closeManagerAria' | transloco"
             >
               <ts-icon name="x" />
             </button>
@@ -61,7 +62,7 @@ import {
         <!-- New Dynamic QR Creator Section -->
         @if (isCreateMode()) {
           <section class="creator-section">
-            <h3 class="creator-title">Create Hosted Dynamic QR</h3>
+            <h3 class="creator-title">{{ 'qr-generator.dynamicManager.createHostedDynamicQr' | transloco }}</h3>
 
             <!-- Type Tabs -->
             <div class="creator-type-tabs">
@@ -72,7 +73,7 @@ import {
                 (click)="selectedDynamicType.set('DYNAMIC_URL')"
               >
                 <ts-icon name="globe" />
-                <span>Website</span>
+                <span>{{ 'qr-generator.dynamicManager.website' | transloco }}</span>
               </button>
               <button
                 type="button"
@@ -81,7 +82,7 @@ import {
                 (click)="selectedDynamicType.set('DYNAMIC_PDF')"
               >
                 <ts-icon name="file-text" />
-                <span>PDF Document</span>
+                <span>{{ 'qr-generator.dynamicManager.pdfDocument' | transloco }}</span>
               </button>
               <button
                 type="button"
@@ -90,7 +91,7 @@ import {
                 (click)="selectedDynamicType.set('DYNAMIC_MENU')"
               >
                 <ts-icon name="coffee" />
-                <span>Menu</span>
+                <span>{{ 'qr-generator.dynamicManager.menu' | transloco }}</span>
               </button>
               <button
                 type="button"
@@ -99,7 +100,7 @@ import {
                 (click)="selectedDynamicType.set('DYNAMIC_COUPON')"
               >
                 <ts-icon name="tag" />
-                <span>Coupon</span>
+                <span>{{ 'qr-generator.dynamicManager.coupon' | transloco }}</span>
               </button>
               <button
                 type="button"
@@ -108,7 +109,7 @@ import {
                 (click)="selectedDynamicType.set('DYNAMIC_VCARD')"
               >
                 <ts-icon name="user" />
-                <span>vCard</span>
+                <span>{{ 'qr-generator.dynamicManager.vcard' | transloco }}</span>
               </button>
               <button
                 type="button"
@@ -117,18 +118,18 @@ import {
                 (click)="selectedDynamicType.set('DYNAMIC_MULTI_URL')"
               >
                 <ts-icon name="share-2" />
-                <span>Multi-Links</span>
+                <span>{{ 'qr-generator.dynamicManager.multiLinks' | transloco }}</span>
               </button>
             </div>
 
             <!-- Form Body -->
             <div class="creator-form-body">
               <div class="form-group">
-                <label class="form-label">QR Title / Campaign Name *</label>
+                <label class="form-label">{{ 'qr-generator.dynamicManager.qrTitleCampaignName' | transloco }}</label>
                 <input
                   type="text"
                   class="form-input"
-                  placeholder="e.g. Summer Promo 2026"
+                  [placeholder]="'qr-generator.dynamicLinks.eGSummerPromo2026Placeholder' | transloco"
                   [value]="createTitle()"
                   (input)="createTitle.set($any($event.target).value)"
                 />
@@ -137,7 +138,7 @@ import {
               <!-- TYPE SPECIFIC: 1. URL -->
               @if (selectedDynamicType() === 'DYNAMIC_URL') {
                 <div class="form-group">
-                  <label class="form-label">Target Destination URL *</label>
+                  <label class="form-label">{{ 'qr-generator.dynamicManager.targetDestinationUrl' | transloco }}</label>
                   <input
                     type="url"
                     class="form-input"
@@ -151,7 +152,7 @@ import {
               <!-- TYPE SPECIFIC: 2. PDF -->
               @if (selectedDynamicType() === 'DYNAMIC_PDF') {
                 <div class="form-group">
-                  <label class="form-label">Attach PDF File *</label>
+                  <label class="form-label">{{ 'qr-generator.dynamicManager.attachPdfFile' | transloco }}</label>
                   <input
                     type="file"
                     class="form-file-input"
@@ -160,11 +161,11 @@ import {
                   />
                 </div>
                 <div class="form-group">
-                  <label class="form-label">Document Description (optional)</label>
+                  <label class="form-label">{{ 'qr-generator.dynamicManager.documentDescriptionOptional' | transloco }}</label>
                   <input
                     type="text"
                     class="form-input"
-                    placeholder="e.g. Complete product brochure & specs"
+                    [placeholder]="'qr-generator.dynamicManager.eGCompleteProductBrochureSpecs' | transloco"
                     [value]="pdfDesc()"
                     (input)="pdfDesc.set($any($event.target).value)"
                   />
@@ -175,17 +176,17 @@ import {
               @if (selectedDynamicType() === 'DYNAMIC_MENU') {
                 <div class="form-row-2">
                   <div class="form-group">
-                    <label class="form-label">Restaurant / Cafe Name *</label>
+                    <label class="form-label">{{ 'qr-generator.dynamicManager.restaurantCafeName' | transloco }}</label>
                     <input
                       type="text"
                       class="form-input"
-                      placeholder="e.g. Artisan Bistro"
+                      [placeholder]="'qr-generator.dynamicManager.eGArtisanBistroPlaceholder' | transloco"
                       [value]="menuRestaurant()"
                       (input)="menuRestaurant.set($any($event.target).value)"
                     />
                   </div>
                   <div class="form-group">
-                    <label class="form-label">Currency Symbol</label>
+                    <label class="form-label">{{ 'qr-generator.dynamicManager.currencySymbol' | transloco }}</label>
                     <input
                       type="text"
                       class="form-input"
@@ -197,27 +198,27 @@ import {
                 </div>
                 <div class="form-row-3">
                   <div class="form-group">
-                    <label class="form-label">Category</label>
+                    <label class="form-label">{{ 'qr-generator.dynamicManager.category' | transloco }}</label>
                     <input
                       type="text"
                       class="form-input"
-                      placeholder="e.g. Mains"
+                      [placeholder]="'qr-generator.dynamicManager.eGMainsPlaceholder' | transloco"
                       [value]="menuCategory()"
                       (input)="menuCategory.set($any($event.target).value)"
                     />
                   </div>
                   <div class="form-group">
-                    <label class="form-label">Sample Dish</label>
+                    <label class="form-label">{{ 'qr-generator.dynamicManager.sampleDish' | transloco }}</label>
                     <input
                       type="text"
                       class="form-input"
-                      placeholder="e.g. Truffle Pasta"
+                      [placeholder]="'qr-generator.dynamicManager.eGTrufflePastaPlaceholder' | transloco"
                       [value]="menuItemName()"
                       (input)="menuItemName.set($any($event.target).value)"
                     />
                   </div>
                   <div class="form-group">
-                    <label class="form-label">Price</label>
+                    <label class="form-label">{{ 'qr-generator.dynamicManager.price' | transloco }}</label>
                     <input
                       type="text"
                       class="form-input"
@@ -233,28 +234,28 @@ import {
               @if (selectedDynamicType() === 'DYNAMIC_COUPON') {
                 <div class="form-row-2">
                   <div class="form-group">
-                    <label class="form-label">Discount Badge *</label>
+                    <label class="form-label">{{ 'qr-generator.dynamicManager.discountBadge' | transloco }}</label>
                     <input
                       type="text"
                       class="form-input"
-                      placeholder="e.g. 25% OFF"
+                      [placeholder]="'qr-generator.dynamicManager.eG25OffPlaceholder' | transloco"
                       [value]="couponDiscount()"
                       (input)="couponDiscount.set($any($event.target).value)"
                     />
                   </div>
                   <div class="form-group">
-                    <label class="form-label">Promo Code *</label>
+                    <label class="form-label">{{ 'qr-generator.dynamicManager.promoCode' | transloco }}</label>
                     <input
                       type="text"
                       class="form-input"
-                      placeholder="e.g. SAVE25"
+                      [placeholder]="'qr-generator.dynamicManager.eGSave25Placeholder' | transloco"
                       [value]="couponCode()"
                       (input)="couponCode.set($any($event.target).value)"
                     />
                   </div>
                 </div>
                 <div class="form-group">
-                  <label class="form-label">Redemption CTA URL (optional)</label>
+                  <label class="form-label">{{ 'qr-generator.dynamicManager.redemptionCtaUrlOptional' | transloco }}</label>
                   <input
                     type="url"
                     class="form-input"
@@ -269,17 +270,17 @@ import {
               @if (selectedDynamicType() === 'DYNAMIC_VCARD') {
                 <div class="form-row-2">
                   <div class="form-group">
-                    <label class="form-label">Full Name *</label>
+                    <label class="form-label">{{ 'qr-generator.dynamicManager.fullName' | transloco }}</label>
                     <input
                       type="text"
                       class="form-input"
-                      placeholder="e.g. Sarah Jenkins"
+                      [placeholder]="'qr-generator.dynamicManager.eGSarahJenkinsPlaceholder' | transloco"
                       [value]="vcardFullName()"
                       (input)="vcardFullName.set($any($event.target).value)"
                     />
                   </div>
                   <div class="form-group">
-                    <label class="form-label">Phone *</label>
+                    <label class="form-label">{{ 'qr-generator.dynamicManager.phone' | transloco }}</label>
                     <input
                       type="tel"
                       class="form-input"
@@ -291,7 +292,7 @@ import {
                 </div>
                 <div class="form-row-2">
                   <div class="form-group">
-                    <label class="form-label">Email</label>
+                    <label class="form-label">{{ 'qr-generator.dynamicManager.email' | transloco }}</label>
                     <input
                       type="email"
                       class="form-input"
@@ -301,11 +302,11 @@ import {
                     />
                   </div>
                   <div class="form-group">
-                    <label class="form-label">Company</label>
+                    <label class="form-label">{{ 'qr-generator.dynamicManager.company' | transloco }}</label>
                     <input
                       type="text"
                       class="form-input"
-                      placeholder="Acme Innovations"
+                      [placeholder]="'qr-generator.dynamicManager.acmeInnovationsPlaceholder' | transloco"
                       [value]="vcardCompany()"
                       (input)="vcardCompany.set($any($event.target).value)"
                     />
@@ -316,28 +317,28 @@ import {
               <!-- TYPE SPECIFIC: 6. MULTI-URL -->
               @if (selectedDynamicType() === 'DYNAMIC_MULTI_URL') {
                 <div class="form-group">
-                  <label class="form-label">Profile / Bio</label>
+                  <label class="form-label">{{ 'qr-generator.dynamicManager.profileBio' | transloco }}</label>
                   <input
                     type="text"
                     class="form-input"
-                    placeholder="Designer, Creator & Engineer"
+                    [placeholder]="'qr-generator.dynamicManager.designerCreatorEngineerPlaceholder' | transloco"
                     [value]="multiBio()"
                     (input)="multiBio.set($any($event.target).value)"
                   />
                 </div>
                 <div class="form-row-2">
                   <div class="form-group">
-                    <label class="form-label">Link 1 Title</label>
+                    <label class="form-label">{{ 'qr-generator.dynamicManager.link1Title' | transloco }}</label>
                     <input
                       type="text"
                       class="form-input"
-                      placeholder="My Portfolio"
+                      [placeholder]="'qr-generator.dynamicManager.myPortfolioPlaceholder' | transloco"
                       [value]="link1Title()"
                       (input)="link1Title.set($any($event.target).value)"
                     />
                   </div>
                   <div class="form-group">
-                    <label class="form-label">Link 1 URL</label>
+                    <label class="form-label">{{ 'qr-generator.dynamicManager.link1Url' | transloco }}</label>
                     <input
                       type="url"
                       class="form-input"
@@ -351,24 +352,24 @@ import {
 
               <!-- Advanced Options -->
               <details class="advanced-details">
-                <summary>Security & Custom Slug Options</summary>
+                <summary>{{ 'qr-generator.dynamicManager.securityCustomSlugOptions' | transloco }}</summary>
                 <div class="advanced-grid">
                   <div class="form-group">
-                    <label class="form-label">Custom Slug (optional)</label>
+                    <label class="form-label">{{ 'qr-generator.dynamicLinks.customSlugOptional' | transloco }}</label>
                     <input
                       type="text"
                       class="form-input"
-                      placeholder="e.g. spring-sale"
+                      [placeholder]="'qr-generator.dynamicManager.eGSpringSalePlaceholder' | transloco"
                       [value]="createSlug()"
                       (input)="createSlug.set($any($event.target).value)"
                     />
                   </div>
                   <div class="form-group">
-                    <label class="form-label">PIN / Passcode Protection (optional)</label>
+                    <label class="form-label">{{ 'qr-generator.dynamicManager.pinPasscodeProtectionOptional' | transloco }}</label>
                     <input
                       type="password"
                       class="form-input"
-                      placeholder="Leave blank for open access"
+                      [placeholder]="'qr-generator.dynamicManager.leaveBlankForOpenAccessPlaceholder' | transloco"
                       [value]="createPassword()"
                       (input)="createPassword.set($any($event.target).value)"
                     />
@@ -398,13 +399,13 @@ import {
           <details class="import-details">
             <summary class="import-summary">
               <ts-icon name="key" class="summary-icon" />
-              <span>Import Existing Dynamic QR with Manage Key</span>
+              <span>{{ 'qr-generator.dynamicManager.importExistingDynamicQrWithManage' | transloco }}</span>
             </summary>
             <div class="import-form">
               <input
                 type="text"
                 class="form-input"
-                placeholder="Paste 32-character Manage Key..."
+                [placeholder]="'qr-generator.dynamicManager.paste32CharacterManageKeyPlaceholder' | transloco"
                 [value]="importKeyInput()"
                 (input)="onImportKeyChange($event)"
               />
@@ -429,9 +430,9 @@ import {
           @if (items().length === 0) {
             <div class="empty-state">
               <ts-icon name="link-2" class="empty-icon" />
-              <h3 class="empty-title">No Dynamic QRs Yet</h3>
+              <h3 class="empty-title">{{ 'qr-generator.dynamicManager.noDynamicQrsYet' | transloco }}</h3>
               <p class="empty-desc">
-                Create a dynamic QR code to change its destination anytime without re-printing and to view scan counts.
+                {{ 'qr-generator.dynamicManager.createADynamicQrCodeTo' | transloco }}
               </p>
             </div>
           } @else {
@@ -450,14 +451,14 @@ import {
                     </div>
                     <div class="item-scans-badge">
                       <ts-icon name="eye" class="scans-icon" />
-                      <span class="scans-count">{{ item.scanCount }} scans</span>
+                      <span class="scans-count">{{ 'qr-generator.dynamicManager.scans' | transloco : { v0: (item.scanCount) } }}</span>
                     </div>
                   </div>
 
                   <!-- URLs Row -->
                   <div class="urls-box">
                     <div class="url-line">
-                      <span class="url-label">Short link:</span>
+                      <span class="url-label">{{ 'qr-generator.dynamicManager.shortLink' | transloco }}</span>
                       <a [href]="item.shortUrl" target="_blank" rel="noopener noreferrer" class="url-val short">
                         {{ item.shortUrl }}
                       </a>
@@ -465,7 +466,7 @@ import {
                         type="button"
                         class="icon-action-btn"
                         (click)="copyText(item.shortUrl)"
-                        title="Copy short link"
+                        [attr.title]="'qr-generator.dynamicManager.copyShortLinkTitle' | transloco"
                       >
                         <ts-icon name="copy" />
                       </button>
@@ -473,7 +474,7 @@ import {
 
                     @if (item.targetUrl) {
                       <div class="url-line">
-                        <span class="url-label">Redirects to:</span>
+                        <span class="url-label">{{ 'qr-generator.dynamicManager.redirectsTo' | transloco }}</span>
                         <span class="url-val target" [title]="item.targetUrl">
                           {{ item.targetUrl }}
                         </span>
@@ -484,7 +485,7 @@ import {
                   <!-- Edit Destination Inline -->
                   @if (editingCode() === item.code) {
                     <div class="edit-box">
-                      <label class="edit-label">New Destination URL:</label>
+                      <label class="edit-label">{{ 'qr-generator.dynamicManager.newDestinationUrl' | transloco }}</label>
                       <div class="edit-input-row">
                         <input
                           type="url"
@@ -499,14 +500,14 @@ import {
                           [disabled]="!newTargetUrl().trim() || isUpdating()"
                           (click)="saveTargetUrl(item)"
                         >
-                          Save
+                          {{ 'common.actions.save' | transloco }}
                         </button>
                         <button
                           type="button"
                           class="btn-secondary"
                           (click)="cancelEditing()"
                         >
-                          Cancel
+                          {{ 'common.actions.cancel' | transloco }}
                         </button>
                       </div>
                       @if (updateError()) {
@@ -523,7 +524,7 @@ import {
                       (click)="startEditing(item)"
                     >
                       <ts-icon name="edit" />
-                      <span>Edit Destination</span>
+                      <span>{{ 'qr-generator.dynamicLinks.editDestination' | transloco }}</span>
                     </button>
 
                     <button
@@ -541,14 +542,14 @@ import {
                       (click)="inspectAnalytics(item)"
                     >
                       <ts-icon name="bar-chart-2" />
-                      <span>Analytics</span>
+                      <span>{{ 'qr-generator.dynamicManager.analytics' | transloco }}</span>
                     </button>
 
                     <button
                       type="button"
                       class="action-btn danger"
                       (click)="removeItem(item)"
-                      title="Remove from local list"
+                      [attr.title]="'qr-generator.dynamicManager.removeFromLocalListTitle' | transloco"
                     >
                       <ts-icon name="trash-2" />
                     </button>
@@ -565,8 +566,8 @@ import {
             <div class="analytics-card" (click)="$event.stopPropagation()">
               <div class="analytics-header">
                 <div>
-                  <h3 class="analytics-title">Scan Telemetry: {{ analytics.code }}</h3>
-                  <p class="analytics-subtitle">Aggregated privacy-preserving metrics</p>
+                  <h3 class="analytics-title">{{ 'qr-generator.dynamicManager.scanTelemetry' | transloco : { v0: (analytics.code) } }}</h3>
+                  <p class="analytics-subtitle">{{ 'qr-generator.dynamicManager.aggregatedPrivacyPreservingMetrics' | transloco }}</p>
                 </div>
                 <button type="button" class="close-btn" (click)="closeAnalytics()">
                   <ts-icon name="x" />
@@ -576,18 +577,18 @@ import {
               <div class="metric-summary-grid">
                 <div class="metric-stat-card">
                   <span class="stat-number">{{ analytics.totalScans }}</span>
-                  <span class="stat-label">Total Scans</span>
+                  <span class="stat-label">{{ 'qr-generator.dynamicManager.totalScans' | transloco }}</span>
                 </div>
                 <div class="metric-stat-card">
                   <span class="stat-number">{{ analytics.uniqueVisitors }}</span>
-                  <span class="stat-label">Unique Devices</span>
+                  <span class="stat-label">{{ 'qr-generator.dynamicManager.uniqueDevices' | transloco }}</span>
                 </div>
               </div>
 
               <!-- Breakdown Sections -->
               <div class="breakdown-columns">
                 <div class="breakdown-card">
-                  <h4 class="breakdown-title">Device Types</h4>
+                  <h4 class="breakdown-title">{{ 'qr-generator.dynamicManager.deviceTypes' | transloco }}</h4>
                   <ul class="breakdown-list">
                     @for (m of analytics.byDevice; track m.key) {
                       <li class="breakdown-item">
@@ -596,13 +597,13 @@ import {
                       </li>
                     }
                     @if (analytics.byDevice.length === 0) {
-                      <li class="empty-li">No device data yet</li>
+                      <li class="empty-li">{{ 'qr-generator.dynamicManager.noDeviceDataYet' | transloco }}</li>
                     }
                   </ul>
                 </div>
 
                 <div class="breakdown-card">
-                  <h4 class="breakdown-title">Operating System</h4>
+                  <h4 class="breakdown-title">{{ 'qr-generator.dynamicManager.operatingSystem' | transloco }}</h4>
                   <ul class="breakdown-list">
                     @for (m of analytics.byOs; track m.key) {
                       <li class="breakdown-item">
@@ -611,13 +612,13 @@ import {
                       </li>
                     }
                     @if (analytics.byOs.length === 0) {
-                      <li class="empty-li">No OS data yet</li>
+                      <li class="empty-li">{{ 'qr-generator.dynamicManager.noOsDataYet' | transloco }}</li>
                     }
                   </ul>
                 </div>
 
                 <div class="breakdown-card">
-                  <h4 class="breakdown-title">Countries</h4>
+                  <h4 class="breakdown-title">{{ 'qr-generator.dynamicManager.countries' | transloco }}</h4>
                   <ul class="breakdown-list">
                     @for (m of analytics.byCountry; track m.key) {
                       <li class="breakdown-item">
@@ -626,7 +627,7 @@ import {
                       </li>
                     }
                     @if (analytics.byCountry.length === 0) {
-                      <li class="empty-li">No country data yet</li>
+                      <li class="empty-li">{{ 'qr-generator.dynamicManager.noCountryDataYet' | transloco }}</li>
                     }
                   </ul>
                 </div>

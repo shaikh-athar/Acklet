@@ -9,7 +9,7 @@ import { DEFAULT_WORKSPACE_TOOLS } from './core/services/workspace-state.service
 import { NotFoundComponent } from './pages/not-found/not-found';
 import { ToolsRedirectComponent } from './pages/tools-redirect/tools-redirect';
 
-describe('AirVault removal & portal tool redirect routing', () => {
+describe('Portal routes & retired AirVault cleanup', () => {
   beforeAll(() => {
     const testBed = getTestBed();
     if (!testBed.platform) {
@@ -43,7 +43,6 @@ describe('AirVault removal & portal tool redirect routing', () => {
     }
     expect(leaf.component).toBe(ToolsRedirectComponent);
   });
-
   it('routes /translate-files and /file-translator to ToolsRedirectComponent', async () => {
     const router = TestBed.inject(Router);
     await router.navigateByUrl('/translate-files');

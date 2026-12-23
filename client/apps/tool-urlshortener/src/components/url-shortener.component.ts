@@ -15,15 +15,13 @@ import {
 } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { HlmButtonImports, HlmInputImports, HlmTooltipImports, TsIconComponent, TsNextStepSuggestionsComponent, EmptyDropStateComponent } from '@acklet/tool-shell';
+import { HlmButtonImports, HlmInputImports, HlmTooltipImports, TsIconComponent, TsNextStepSuggestionsComponent, EmptyDropStateComponent, ToastService } from '@acklet/tool-shell';
 import { ToolMappedIconComponent } from '@acklet/icons';
 import { ActionDropdownComponent, ActionMenuItem } from './action-dropdown/action-dropdown.component';
-import {
-  OperationConfig,
+import { OperationConfig,
   applyOperationSeoTags,
   getToolsHubUrl,
-  resolveActiveOperationFromLocation,
-} from '@acklet/shared';
+  resolveActiveOperationFromLocation, tKey } from '@acklet/shared';
 import { ShortenerService, ShortenResult, ResolutionStatus } from '../services/shortener.service';
 import { ShortenerSecurityService } from '../services/shortener-security.service';
 import { ShortenerStorageService, ShortLinkRecord, LinkStatus, computeLinkStatus } from '../services/shortener-storage.service';
@@ -42,6 +40,7 @@ import { SHORTENER_CONFIG, ExpiryPreset, ExpiryOption } from '../services/shorte
 import { SHORTENER_MESSAGE_CATALOG, sanitizeErrorMessage } from '../services/shortener-messages';
 import { environment } from '../environments/environment';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 export type ToolPage = 'MAIN' | 'LINKS' | 'REDIRECT' | 'PREVIEW' | 'UNLOCK';
 export type SortOption = 'newest' | 'oldest' | 'clicks' | 'expiry';
 export type FilterStatus = 'ALL' | LinkStatus;
@@ -60,7 +59,7 @@ export type FilterStatus = 'ALL' | LinkStatus;
     ToolMappedIconComponent,
     EmptyDropStateComponent,
     ActionDropdownComponent,
-    TsNextStepSuggestionsComponent
+    TsNextStepSuggestionsComponent, TranslocoPipe
   ],
   templateUrl: './url-shortener.component.html',
   styleUrls: ['./url-shortener.component.css']
@@ -71,6 +70,7 @@ export class UrlShortenerComponent implements OnInit, OnDestroy {
   private readonly shortener = inject(ShortenerService);
   private readonly security = inject(ShortenerSecurityService);
   private readonly storage = inject(ShortenerStorageService);
+  private readonly toastService = inject(ToastService, { optional: true });
 
   readonly hubUrl = getToolsHubUrl();
   readonly makeQrHovered = signal<boolean>(false);
@@ -317,10 +317,6 @@ export class UrlShortenerComponent implements OnInit, OnDestroy {
   readonly reportReason = signal<string>('phishing');
   readonly reportComment = signal<string>('');
 
-  // Toast State
-  readonly toastMessage = signal<string>('');
-  private toastTimer: any = null;
-
   // Popstate handler reference
   private popstateListener: (() => void) | null = null;
 
@@ -486,7 +482,6 @@ export class UrlShortenerComponent implements OnInit, OnDestroy {
       window.removeEventListener('popstate', this.popstateListener);
     }
     clearTimeout(this.aliasCheckDebounceTimer);
-    clearTimeout(this.toastTimer);
   }
 
   /**
@@ -681,8 +676,7 @@ export class UrlShortenerComponent implements OnInit, OnDestroy {
   }
 
   getExpiryLabel(preset: ExpiryPreset): string {
-    const found = this.expiryOptions.find(o => o.id === preset);
-    return found ? found.label : '30 days (default)';
+    return tKey(`url-shortener.expiry.${preset}`);
   }
 
   clearUrlInput(): void {
@@ -696,7 +690,7 @@ export class UrlShortenerComponent implements OnInit, OnDestroy {
         const text = await navigator.clipboard.readText();
         if (text) {
           this.longUrl.set(text.trim());
-          this.showToast('Link pasted');
+          this.showToast(tKey('url-shortener.urlShortener.linkPasted'));
         }
       } catch {
         this.urlInputRef()?.nativeElement.focus();
@@ -735,7 +729,7 @@ export class UrlShortenerComponent implements OnInit, OnDestroy {
         this.lastResult.set(res);
         // Clear password immediately from memory & component state after submission
         this.formPassword.set('');
-        this.showToast('Link shortened');
+        this.showToast(tKey('url-shortener.urlShortener.linkShortened'));
         await this.refreshMyLinks();
       } else {
         this.showToast(sanitizeErrorMessage(res.error, "Something went wrong on our end. Please try again in a few moments."));
@@ -1014,7 +1008,7 @@ export class UrlShortenerComponent implements OnInit, OnDestroy {
       this.editNewPassword.set('');
       await this.refreshMyLinks();
       this.closeEditDrawer();
-      this.showToast('Link updated');
+      this.showToast(tKey('url-shortener.urlShortener.linkUpdated'));
     } catch (err: any) {
       this.showToast(sanitizeErrorMessage(err, "Your changes weren't saved. Please try again."));
     } finally {
@@ -1072,7 +1066,7 @@ export class UrlShortenerComponent implements OnInit, OnDestroy {
       if (this.lastResult()?.code === code) {
         this.lastResult.set(null);
       }
-      this.showToast('Link deleted');
+      this.showToast(tKey('url-shortener.urlShortener.linkDeleted'));
     } catch (err: any) {
       this.showToast(sanitizeErrorMessage(err, "Something went wrong on our end. Please try again in a few moments."));
     }
@@ -1140,19 +1134,19 @@ export class UrlShortenerComponent implements OnInit, OnDestroy {
   exportCsv(): void {
     const list = this.filteredLinks();
     if (list.length === 0) {
-      this.showToast('No links to export');
+      this.showToast(tKey('url-shortener.urlShortener.noLinksToExport'));
       return;
     }
     const baseUrl = this.buildShortUrl('').replace(/\/$/, '');
     const csvContent = this.storage.exportToCsv(list, baseUrl);
     this.triggerDownload(csvContent, `acklet-links-${new Date().toISOString().slice(0, 10)}.csv`, 'text/csv');
-    this.showToast('CSV exported');
+    this.showToast(tKey('url-shortener.urlShortener.csvExported'));
   }
 
   async exportRecoveryJson(): Promise<void> {
     const json = await this.storage.exportRecoveryFile(this.myLinks());
     this.triggerDownload(json, `acklet-recovery-${new Date().toISOString().slice(0, 10)}.json`, 'application/json');
-    this.showToast('Recovery file exported');
+    this.showToast(tKey('url-shortener.urlShortener.recoveryFileExported'));
   }
 
   async onRecoveryFileSelected(event: Event): Promise<void> {
@@ -1223,7 +1217,7 @@ export class UrlShortenerComponent implements OnInit, OnDestroy {
         this.copiedCode.set(code);
       }
       this.isCopied.set(true);
-      this.showToast('Link copied');
+      this.showToast(tKey('url-shortener.urlShortener.linkCopied'));
       setTimeout(() => {
         if (code && this.copiedCode() === code) {
           this.copiedCode.set(null);
@@ -1231,7 +1225,7 @@ export class UrlShortenerComponent implements OnInit, OnDestroy {
         this.isCopied.set(false);
       }, 1500);
     } catch {
-      this.showToast("Couldn't copy. Select the link and copy it manually.");
+      this.showToast(tKey('url-shortener.urlShortener.couldnTCopySelectTheLink'));
     }
   }
 
@@ -1279,7 +1273,7 @@ export class UrlShortenerComponent implements OnInit, OnDestroy {
       if (code) {
         await this.shortener.reportLink(code, reason, comment);
       }
-      this.showToast('Report received. Thank you.');
+      this.showToast(tKey('url-shortener.urlShortener.reportReceivedThankYou'));
     } catch (err: any) {
       this.showToast(err?.message || 'Report received. Thank you.');
     }
@@ -1549,10 +1543,6 @@ export class UrlShortenerComponent implements OnInit, OnDestroy {
   }
 
   private showToast(msg: string): void {
-    this.toastMessage.set(msg);
-    clearTimeout(this.toastTimer);
-    this.toastTimer = setTimeout(() => {
-      this.toastMessage.set('');
-    }, SHORTENER_CONFIG.toastDurationMs);
+    this.toastService?.success(msg);
   }
 }

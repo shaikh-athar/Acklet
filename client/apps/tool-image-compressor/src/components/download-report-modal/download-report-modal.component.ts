@@ -12,15 +12,17 @@ import {
   HostListener
 } from '@angular/core';
 import { CommonModule, DOCUMENT } from '@angular/common';
-import { TsIconComponent } from '@acklet/tool-shell';
+import { ToolI18nService, TsIconComponent } from '@acklet/tool-shell';
 import { ImageItem } from '../../models/compressor.models';
 import { calculateBeforeDownloadReport, BeforeDownloadReportData } from '../../services/download-report.util';
 import { CompressorTelemetryService } from '../../services/compressor-telemetry.service';
+import { tc } from '../../services/compressor-i18n.util';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-download-report-modal',
   standalone: true,
-  imports: [CommonModule, TsIconComponent],
+  imports: [CommonModule, TsIconComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div
@@ -29,7 +31,7 @@ import { CompressorTelemetryService } from '../../services/compressor-telemetry.
       (click)="onBackClick()"
       role="dialog"
       aria-modal="true"
-      aria-label="Download Summary Report"
+      [attr.aria-label]="t('image-compressor.downloadReportModal.ariaLabel')"
     >
       <div
         class="report-dialog"
@@ -43,14 +45,14 @@ import { CompressorTelemetryService } from '../../services/compressor-telemetry.
             <div class="header-icon-wrap">
               <ts-icon name="check-circle" [size]="16" />
             </div>
-            <h3 class="report-title">Ready to Download</h3>
+            <h3 class="report-title">{{ t('image-compressor.downloadReportModal.title') }}</h3>
           </div>
           <button
             type="button"
             class="report-close-btn"
             (click)="onBackClick()"
-            aria-label="Back"
-            title="Back (Escape)"
+            [attr.aria-label]="t('common.actions.back')"
+            [title]="t('image-compressor.downloadReportModal.backTitle')"
           >
             <ts-icon name="x" [size]="16" />
           </button>
@@ -96,7 +98,7 @@ import { CompressorTelemetryService } from '../../services/compressor-telemetry.
             class="btn-back font-mono"
             (click)="onBackClick()"
           >
-            Back
+            {{ t('common.actions.back') }}
           </button>
           <button
             type="button"
@@ -104,7 +106,7 @@ import { CompressorTelemetryService } from '../../services/compressor-telemetry.
             (click)="onDownloadClick()"
           >
             <ts-icon name="download" [size]="14" />
-            <span>Download</span>
+            <span>{{ t('common.actions.download') }}</span>
           </button>
         </footer>
       </div>
@@ -400,6 +402,7 @@ import { CompressorTelemetryService } from '../../services/compressor-telemetry.
 export class DownloadReportModalComponent implements OnInit, OnDestroy {
   private readonly document = inject(DOCUMENT);
   private readonly telemetry = inject(CompressorTelemetryService, { optional: true });
+  private readonly i18n = inject(ToolI18nService, { optional: true });
 
   readonly items = input.required<ImageItem[]>();
   readonly downloadConfirmed = output<void>();
@@ -407,8 +410,13 @@ export class DownloadReportModalComponent implements OnInit, OnDestroy {
 
   readonly isClosing = signal<boolean>(false);
 
+  t(key: string): string {
+    return tc(this.i18n, key);
+  }
+
   readonly report = computed<BeforeDownloadReportData>(() => {
-    return calculateBeforeDownloadReport(this.items());
+    this.i18n?.locale();
+    return calculateBeforeDownloadReport(this.items(), this.i18n);
   });
 
   ngOnInit(): void {

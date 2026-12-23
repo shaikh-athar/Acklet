@@ -15,14 +15,16 @@ import {
   SUPPORTED_LANGUAGES,
   SupportedLocale,
   TextDirection,
+  TranslationDictionary,
   resolveSupportedLanguage,
 } from '../i18n/languages.config';
 import { EN_TRANSLATIONS } from '../i18n/en';
-
-export type TranslationDictionary = Record<string, unknown>;
+import { LanguageService } from './language.service';
+import { setActiveI18nState } from '../../../shared/src/i18n/translate.util';
 
 @Injectable({ providedIn: 'root' })
 export class ToolI18nService {
+  private readonly langSvc = inject(LanguageService, { optional: true });
   private readonly platformId = inject(PLATFORM_ID);
   private readonly document =
     inject(DOCUMENT, { optional: true }) ??
@@ -32,9 +34,19 @@ export class ToolI18nService {
     en: EN_TRANSLATIONS as unknown as TranslationDictionary,
   });
 
-  readonly locale = signal<SupportedLocale>(DEFAULT_LOCALE);
+  private readonly fallbackLocale = signal<SupportedLocale>(DEFAULT_LOCALE);
+  private readonly fallbackLoading = signal<boolean>(false);
+
+  readonly locale = computed<SupportedLocale>(() =>
+    this.langSvc ? this.langSvc.locale() : this.fallbackLocale()
+  );
   readonly languages: readonly LanguageOption[] = SUPPORTED_LANGUAGES;
-  readonly isLoadingLocale = signal<boolean>(false);
+  readonly visibleLanguages = computed<readonly LanguageOption[]>(() =>
+    this.langSvc ? this.langSvc.visibleLanguages() : SUPPORTED_LANGUAGES.filter((l) => l.approved)
+  );
+  readonly isLoadingLocale = computed<boolean>(() =>
+    this.langSvc ? this.langSvc.isLoading() : this.fallbackLoading()
+  );
 
   readonly activeLanguage = computed<LanguageOption>(() => resolveSupportedLanguage(this.locale()));
   readonly dir = computed<TextDirection>(() => this.activeLanguage().dir);
@@ -44,12 +56,12 @@ export class ToolI18nService {
   private inFlightLoads = new Map<SupportedLocale, Promise<void>>();
 
   constructor() {
+    if (this.langSvc) return;
     if (isPlatformBrowser(this.platformId)) {
       const saved = this.readSavedLocale();
       if (saved) {
         const resolved = resolveSupportedLanguage(saved);
         if (resolved.code !== DEFAULT_LOCALE) {
-          // Set dir/lang immediately from persisted preference before runtime JSON finishes loading.
           this.applyDocumentAttributes(resolved.code);
           void this.setLocale(resolved.code, false);
           return;
@@ -63,18 +75,28 @@ export class ToolI18nService {
    * Registers a dictionary synchronously (used for unit tests or preloaded SSR bundles).
    */
   registerDictionary(code: SupportedLocale, dict: TranslationDictionary): void {
+    if (this.langSvc) {
+      this.langSvc.registerDictionary(code, dict);
+    }
     this.loadedDictionaries.update((prev) => ({ ...prev, [code]: dict }));
+    if (!this.langSvc && code === this.fallbackLocale()) {
+      setActiveI18nState(code, dict, resolveSupportedLanguage(code).intlLocale);
+    }
   }
 
   /**
    * Switches active interface language in-place (loads runtime JSON when needed, preserves all app state).
    */
   async setLocale(rawCode: string, persist = true): Promise<SupportedLocale> {
+    if (this.langSvc) {
+      return this.langSvc.setLanguage(rawCode, persist);
+    }
     const lang = resolveSupportedLanguage(rawCode);
     if (lang.code !== 'en' && !this.loadedDictionaries()[lang.code]) {
       await this.loadRuntimeLocaleJson(lang.code);
     }
-    this.locale.set(lang.code);
+    this.fallbackLocale.set(lang.code);
+    setActiveI18nState(lang.code, this.loadedDictionaries()[lang.code], lang.intlLocale);
     this.applyDocumentAttributes(lang.code);
     if (persist) {
       this.saveLocale(lang.code);
@@ -86,6 +108,9 @@ export class ToolI18nService {
    * Translates a dot-separated key with {{param}} interpolation and English fallback.
    */
   t(key: string, params?: Record<string, string | number>): string {
+    if (this.langSvc) {
+      return this.langSvc.translate(key, params);
+    }
     const code = this.locale();
     const activeDict = this.loadedDictionaries()[code];
     let resolved = this.lookupPath(activeDict, key);
@@ -114,6 +139,9 @@ export class ToolI18nService {
    * Formats a pluralized translation using Intl.PluralRules (`<keyPrefix>_one`, `_few`, `_many`, `_other`, ...).
    */
   plural(count: number, keyPrefix: string, params?: Record<string, string | number>): string {
+    if (this.langSvc) {
+      return this.langSvc.plural(count, keyPrefix, params);
+    }
     let category: Intl.LDMLPluralRule = 'other';
     try {
       category = new Intl.PluralRules(this.intlLocale()).select(count);
@@ -164,6 +192,9 @@ export class ToolI18nService {
    * Reads a translated array (e.g., features, howTo steps, or FAQ items) with English fallback.
    */
   getArray<T = unknown>(key: string): readonly T[] {
+    if (this.langSvc) {
+      return this.langSvc.getArray<T>(key);
+    }
     const code = this.locale();
     const activeDict = this.loadedDictionaries()[code];
     const resolved = this.lookupPath(activeDict, key);
@@ -187,6 +218,9 @@ export class ToolI18nService {
    */
   hasKey(key: string): boolean {
     if (!key) return false;
+    if (this.langSvc) {
+      return this.langSvc.hasKey(key);
+    }
     const code = this.locale();
     const activeVal = this.lookupPath(this.loadedDictionaries()[code], key);
     if (typeof activeVal === 'string' || Array.isArray(activeVal)) {
@@ -216,7 +250,12 @@ export class ToolI18nService {
         return this.t('tempEmail.manifest.name');
       }
     }
-    if (preferShortLabel && tool.sidebarLabel) return tool.sidebarLabel;
+    if (preferShortLabel && tool.sidebarLabel) {
+      return this.hasKey(tool.sidebarLabel) ? this.t(tool.sidebarLabel) : tool.sidebarLabel;
+    }
+    if (tool.name && this.hasKey(tool.name)) {
+      return this.t(tool.name);
+    }
     return tool.name || '';
   }
 
@@ -243,7 +282,7 @@ export class ToolI18nService {
         }
       }
     }
-    return fallback;
+    return fallback && this.hasKey(fallback) ? this.t(fallback) : fallback;
   }
 
   /**
@@ -251,12 +290,15 @@ export class ToolI18nService {
    */
   resolveToolArray<T = unknown>(
     slug: string | null | undefined,
-    field: 'features' | 'howTo' | 'faqs',
+    field: 'features' | 'howTo' | 'howItWorks' | 'faqs',
     fallback: readonly T[] = []
   ): readonly T[] {
     if (slug) {
       const key = `tools.${slug}.${field}`;
       if (this.hasKey(key)) return this.getArray<T>(key);
+      if (field === 'howTo' && this.hasKey(`tools.${slug}.howItWorks`)) {
+        return this.getArray<T>(`tools.${slug}.howItWorks`);
+      }
       if (slug === 'temp-email' && this.hasKey(`tempEmail.manifest.${field}`)) {
         return this.getArray<T>(`tempEmail.manifest.${field}`);
       }
@@ -302,11 +344,33 @@ export class ToolI18nService {
   }
 
   /**
+   * Resolves localized SEO metadata (`title`, `h1`, `metaDescription`) for an operation page.
+   */
+  resolveOperationSeo<
+    T extends { toolSlug: string; operationSlug: string; title: string; h1: string; metaDescription: string }
+  >(op: T): T {
+    const base = `operations.${op.toolSlug}.${op.operationSlug}`;
+    const titleKey = `${base}.title`;
+    const h1Key = `${base}.h1`;
+    const descKey = `${base}.metaDescription`;
+    return {
+      ...op,
+      title: this.hasKey(titleKey) ? this.t(titleKey) : op.title,
+      h1: this.hasKey(h1Key) ? this.t(h1Key) : op.h1,
+      metaDescription: this.hasKey(descKey) ? this.t(descKey) : op.metaDescription,
+    };
+  }
+
+  /**
    * Updates document title and meta description using active locale translations.
    */
-  applyDocumentMeta(titleKey: string, descriptionKey: string): void {
-    const title = this.t(titleKey);
-    const description = this.t(descriptionKey);
+  applyDocumentMeta(titleKey: string, descriptionKey: string, params?: Record<string, string | number>): void {
+    if (this.langSvc) {
+      this.langSvc.applyDocumentMeta(titleKey, descriptionKey, params);
+      return;
+    }
+    const title = this.t(titleKey, params);
+    const description = this.t(descriptionKey, params);
     if (this.document) {
       if (title && title !== titleKey) {
         this.document.title = title;
@@ -405,7 +469,7 @@ export class ToolI18nService {
     if (pending) return pending;
 
     const task = (async () => {
-      this.isLoadingLocale.set(true);
+      this.fallbackLoading.set(true);
       try {
         const res = await fetch(`/assets/i18n/${encodeURIComponent(code)}.json`, {
           headers: { Accept: 'application/json' },
@@ -418,7 +482,7 @@ export class ToolI18nService {
       } catch {
         // Fallback to English happens cleanly in t()
       } finally {
-        this.isLoadingLocale.set(false);
+        this.fallbackLoading.set(false);
         this.inFlightLoads.delete(code);
       }
     })();

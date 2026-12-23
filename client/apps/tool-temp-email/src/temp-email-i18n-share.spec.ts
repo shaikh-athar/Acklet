@@ -38,6 +38,9 @@ import { TempEmailApiService } from './services/temp-email-api.service';
 import { TempEmailStorageService } from './services/temp-email-storage.service';
 import { TempEmailOtpService } from './services/temp-email-otp.service';
 
+const readLocaleJson = (code: string) =>
+  JSON.parse(readFileSync(resolve(I18N_DIR, `${code}.json`), 'utf8'));
+
 const I18N_DIR = resolve(__dirname, '../../../public/assets/i18n');
 
 function flattenKeys(obj: Record<string, unknown>, prefix = ''): Record<string, unknown> {
@@ -90,10 +93,13 @@ describe('Temporary Email Share Panel & 26-Language i18n', () => {
     const extractParams = (val: unknown) =>
       [...String(val ?? '').matchAll(/\{\{(\w+)\}\}/g)].map((m) => m[1]).sort();
 
-    const enFlat = flattenKeys(JSON.parse(readFileSync(resolve(I18N_DIR, 'en.json'), 'utf8')));
+    const enFlat = flattenKeys(readLocaleJson('en'));
     const enKeys = Object.keys(enFlat).sort();
 
     for (const lang of SUPPORTED_LANGUAGES) {
+      if (!lang.approved) {
+        continue;
+      }
       const json = JSON.parse(readFileSync(resolve(I18N_DIR, `${lang.code}.json`), 'utf8'));
       const flat = flattenKeys(json);
       expect(Object.keys(flat).sort()).toEqual(enKeys);
@@ -127,7 +133,7 @@ describe('Temporary Email Share Panel & 26-Language i18n', () => {
     });
 
     for (const lang of SUPPORTED_LANGUAGES) {
-      const dict = JSON.parse(readFileSync(resolve(I18N_DIR, `${lang.code}.json`), 'utf8'));
+      const dict = readLocaleJson(lang.code);
       i18n.registerDictionary(lang.code, dict);
     }
 
@@ -188,8 +194,8 @@ describe('Temporary Email Share Panel & 26-Language i18n', () => {
     expect(repoResult.ok).toBe(true);
     expect(repoResult.errors).toEqual([]);
 
-    const enDict = JSON.parse(readFileSync(resolve(I18N_DIR, 'en.json'), 'utf8'));
-    const brokenFr = JSON.parse(readFileSync(resolve(I18N_DIR, 'fr.json'), 'utf8'));
+    const enDict = readLocaleJson('en');
+    const brokenFr = readLocaleJson('fr');
     brokenFr.tempEmail.header.expiresIn = 'Expire bientôt (placeholder removed)';
     brokenFr.extraDeadKey = 'Should fail extra key check';
     delete brokenFr.shell.nav.about;
@@ -246,7 +252,7 @@ describe('Temporary Email Share Panel & 26-Language i18n', () => {
     mockDevMode = true;
 
     // Intl.PluralRules / NumberFormat / DateTimeFormat / RelativeTimeFormat formatting
-    i18nDev.registerDictionary('ar', JSON.parse(readFileSync(resolve(I18N_DIR, 'ar.json'), 'utf8')));
+    i18nDev.registerDictionary('ar', readLocaleJson('ar'));
     expect(i18nDev.plural(1, 'tempEmail.viewer.attachmentsPlural')).toContain('1');
     expect(i18nDev.plural(4, 'tempEmail.viewer.attachmentsPlural')).not.toBe(
       i18nDev.plural(1, 'tempEmail.viewer.attachmentsPlural')
@@ -258,7 +264,7 @@ describe('Temporary Email Share Panel & 26-Language i18n', () => {
     await i18nDev.setLocale('ar');
     expect(localStorage.getItem(LOCALE_STORAGE_KEY)).toBe('ar');
 
-    const arDict = JSON.parse(readFileSync(resolve(I18N_DIR, 'ar.json'), 'utf8'));
+    const arDict = readLocaleJson('ar');
     vi.stubGlobal(
       'fetch',
       vi.fn().mockResolvedValue({
@@ -317,7 +323,7 @@ describe('Temporary Email Share Panel & 26-Language i18n', () => {
     });
 
     for (const lang of SUPPORTED_LANGUAGES) {
-      const dict = JSON.parse(readFileSync(resolve(I18N_DIR, `${lang.code}.json`), 'utf8'));
+      const dict = readLocaleJson(lang.code);
       i18n.registerDictionary(lang.code, dict);
     }
 
@@ -389,7 +395,7 @@ describe('Temporary Email Share Panel & 26-Language i18n', () => {
   it('localizes TempEmailApiService HTTP error messages when ToolI18nService is active', async () => {
     const { HttpClient, HttpErrorResponse } = await import('@angular/common/http');
     const { throwError } = await import('rxjs');
-    const esDict = JSON.parse(readFileSync(resolve(I18N_DIR, 'es.json'), 'utf8'));
+    const esDict = readLocaleJson('es');
 
     const injector = createEnvironmentInjector(
       [

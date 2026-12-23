@@ -16,10 +16,11 @@ import { TsIconComponent } from '@acklet/tool-shell';
 import { TempQrService } from '../../services/temp-qr.service';
 import { TempCodeVerifyResult } from '../../models/temp-qr.models';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-qr-verification-page',
   standalone: true,
-  imports: [CommonModule, FormsModule, TsIconComponent],
+  imports: [CommonModule, FormsModule, TsIconComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <main class="verify-page-container">
@@ -28,14 +29,14 @@ import { TempCodeVerifyResult } from '../../models/temp-qr.models';
         <div class="brand-row">
           <div class="brand-pill">
             <ts-icon name="shield-check" [size]="16" />
-            <span>Acklet Verified QR Code</span>
+            <span>{{ 'qr-generator.verificationPage.ackletVerifiedQrCode' | transloco }}</span>
           </div>
         </div>
 
         @if (isLoading()) {
           <div class="loading-wrap">
             <div class="spinner-circle"></div>
-            <span>Checking QR status...</span>
+            <span>{{ 'qr-generator.verificationPage.checkingQrStatus' | transloco }}</span>
           </div>
         } @else {
           <!-- STATE 1: VALID -->
@@ -45,11 +46,11 @@ import { TempCodeVerifyResult } from '../../models/temp-qr.models';
                 <ts-icon name="check-circle" [size]="32" class="text-emerald" />
               </div>
 
-              <h1 class="state-headline">Valid</h1>
+              <h1 class="state-headline">{{ 'qr-generator.verificationPage.valid' | transloco }}</h1>
 
               <div class="countdown-chip">
                 <ts-icon name="clock" [size]="14" />
-                <span>Expires in {{ formattedCountdown() }}</span>
+                <span>{{ 'qr-generator.verificationPage.expiresIn' | transloco : { v0: (formattedCountdown()) } }}</span>
               </div>
 
               @if (result()?.name; as name) {
@@ -61,7 +62,7 @@ import { TempCodeVerifyResult } from '../../models/temp-qr.models';
                 <div class="message-content-box">
                   <div class="message-box-header">
                     <ts-icon name="message-square" [size]="14" />
-                    <span>Message from creator</span>
+                    <span>{{ 'qr-generator.verificationPage.messageFromCreator' | transloco }}</span>
                   </div>
                   <p class="message-text">{{ result()?.content }}</p>
                 </div>
@@ -72,10 +73,10 @@ import { TempCodeVerifyResult } from '../../models/temp-qr.models';
                 <div class="link-confirmation-box">
                   <div class="link-box-header">
                     <ts-icon name="external-link" [size]="14" />
-                    <span>External destination</span>
+                    <span>{{ 'qr-generator.verificationPage.externalDestination' | transloco }}</span>
                   </div>
                   <p class="link-dest-text">
-                    This QR code points to <strong>{{ getDomainFromUrl(result()?.content) }}</strong>
+                    {{ 'qr-generator.verificationPage.thisQrCodePointsTo' | transloco }} <strong>{{ getDomainFromUrl(result()?.content) }}</strong>
                   </p>
                   <p class="link-full-url" [title]="result()?.content">{{ result()?.content }}</p>
                   <a
@@ -84,7 +85,7 @@ import { TempCodeVerifyResult } from '../../models/temp-qr.models';
                     rel="noopener noreferrer nofollow"
                     class="continue-btn"
                   >
-                    <span>Continue to link</span>
+                    <span>{{ 'qr-generator.verificationPage.continueToLink' | transloco }}</span>
                     <ts-icon name="arrow-right" [size]="16" />
                   </a>
                 </div>
@@ -95,10 +96,10 @@ import { TempCodeVerifyResult } from '../../models/temp-qr.models';
                 <div class="reference-box">
                   <div class="ref-badge">
                     <ts-icon name="check" [size]="14" />
-                    <span>Verified Authenticity</span>
+                    <span>{{ 'qr-generator.verificationPage.verifiedAuthenticity' | transloco }}</span>
                   </div>
                   @if (result()?.reference) {
-                    <p class="reference-val">Ref: <strong>{{ result()?.reference }}</strong></p>
+                    <p class="reference-val">{{ 'qr-generator.verificationPage.ref' | transloco }} <strong>{{ result()?.reference }}</strong></p>
                   }
                 </div>
               }
@@ -111,12 +112,12 @@ import { TempCodeVerifyResult } from '../../models/temp-qr.models';
               <div class="state-icon-circle bg-gray">
                 <ts-icon name="clock" [size]="32" class="text-gray" />
               </div>
-              <h1 class="state-headline">This QR code has expired.</h1>
+              <h1 class="state-headline">{{ 'qr-generator.verificationPage.thisQrCodeHasExpired' | transloco }}</h1>
               <p class="state-subline">
                 @if (result()?.expiresAt) {
                   Expired on {{ formatExpiryDate(result()?.expiresAt) }}
                 } @else {
-                  The validity period for this temporary QR code has ended.
+                  {{ 'qr-generator.verificationPage.theValidityPeriodForThisTemporary' | transloco }}
                 }
               </p>
             </div>
@@ -128,8 +129,8 @@ import { TempCodeVerifyResult } from '../../models/temp-qr.models';
               <div class="state-icon-circle bg-amber">
                 <ts-icon name="slash" [size]="32" class="text-amber" />
               </div>
-              <h1 class="state-headline">This code was deactivated by its creator.</h1>
-              <p class="state-subline">The creator has disabled access to this temporary QR code.</p>
+              <h1 class="state-headline">{{ 'qr-generator.verificationPage.thisCodeWasDeactivatedByIts' | transloco }}</h1>
+              <p class="state-subline">{{ 'qr-generator.verificationPage.theCreatorHasDisabledAccessTo' | transloco }}</p>
             </div>
           }
 
@@ -139,8 +140,8 @@ import { TempCodeVerifyResult } from '../../models/temp-qr.models';
               <div class="state-icon-circle bg-red">
                 <ts-icon name="help-circle" [size]="32" class="text-red" />
               </div>
-              <h1 class="state-headline">This QR code was not found.</h1>
-              <p class="state-subline">The token does not exist or was deleted.</p>
+              <h1 class="state-headline">{{ 'qr-generator.verificationPage.thisQrCodeWasNotFound' | transloco }}</h1>
+              <p class="state-subline">{{ 'qr-generator.verificationPage.theTokenDoesNotExistOr' | transloco }}</p>
             </div>
           }
 
@@ -150,8 +151,8 @@ import { TempCodeVerifyResult } from '../../models/temp-qr.models';
               <div class="state-icon-circle bg-amber">
                 <ts-icon name="alert-triangle" [size]="32" class="text-amber" />
               </div>
-              <h1 class="state-headline">Too many checks. Try again in a minute.</h1>
-              <p class="state-subline">Rate limit exceeded for verification requests.</p>
+              <h1 class="state-headline">{{ 'qr-generator.verificationPage.tooManyChecksTryAgainIn' | transloco }}</h1>
+              <p class="state-subline">{{ 'qr-generator.verificationPage.rateLimitExceededForVerificationRequests' | transloco }}</p>
             </div>
           }
 
@@ -161,8 +162,8 @@ import { TempCodeVerifyResult } from '../../models/temp-qr.models';
               <div class="state-icon-circle bg-red">
                 <ts-icon name="alert-circle" [size]="32" class="text-red" />
               </div>
-              <h1 class="state-headline">Something went wrong. Try again later.</h1>
-              <p class="state-subline">We could not verify the status of this QR code right now.</p>
+              <h1 class="state-headline">{{ 'qr-generator.verificationPage.somethingWentWrongTryAgainLater' | transloco }}</h1>
+              <p class="state-subline">{{ 'qr-generator.verificationPage.weCouldNotVerifyTheStatus' | transloco }}</p>
             </div>
           }
         }
@@ -175,7 +176,7 @@ import { TempCodeVerifyResult } from '../../models/temp-qr.models';
             (click)="openReportModal.set(true)"
           >
             <ts-icon name="flag" [size]="13" />
-            <span>Report this code</span>
+            <span>{{ 'qr-generator.verificationPage.reportThisCode' | transloco }}</span>
           </button>
 
           <button
@@ -183,7 +184,7 @@ import { TempCodeVerifyResult } from '../../models/temp-qr.models';
             class="create-own-btn"
             (click)="navigateToGenerator.emit()"
           >
-            <span>Create your own QR code</span>
+            <span>{{ 'qr-generator.verificationPage.createYourOwnQrCode' | transloco }}</span>
             <ts-icon name="arrow-right" [size]="13" />
           </button>
         </div>
@@ -191,22 +192,22 @@ import { TempCodeVerifyResult } from '../../models/temp-qr.models';
 
       <!-- Report Modal Dialog -->
       @if (openReportModal()) {
-        <div class="dialog-backdrop" role="dialog" aria-modal="true" aria-label="Report code abuse">
+        <div class="dialog-backdrop" role="dialog" aria-modal="true" [attr.aria-label]="'qr-generator.verificationPage.reportCodeAbuseAria' | transloco">
           <div class="dialog-card">
-            <h3 class="dialog-title">Report this code</h3>
-            <p class="dialog-desc">Select a reason for reporting this temporary QR code:</p>
+            <h3 class="dialog-title">{{ 'qr-generator.verificationPage.reportThisCode' | transloco }}</h3>
+            <p class="dialog-desc">{{ 'qr-generator.verificationPage.selectAReasonForReportingThis' | transloco }}</p>
 
             <select class="ts-select-field" [(ngModel)]="reportReason">
-              <option value="Malware or Phishing">Malware or Phishing</option>
-              <option value="Spam or Unwanted Ads">Spam or Unwanted</option>
-              <option value="Illegal or Dangerous Content">Illegal content</option>
-              <option value="Other">Other</option>
+              <option value="Malware or Phishing">{{ 'qr-generator.verificationPage.malwareOrPhishing' | transloco }}</option>
+              <option value="Spam or Unwanted Ads">{{ 'qr-generator.verificationPage.spamOrUnwanted' | transloco }}</option>
+              <option value="Illegal or Dangerous Content">{{ 'qr-generator.verificationPage.illegalContent' | transloco }}</option>
+              <option value="Other">{{ 'qr-generator.verificationPage.other' | transloco }}</option>
             </select>
 
             <textarea
               class="ts-textarea-field"
               rows="3"
-              placeholder="Optional comment (max 500 characters)"
+              [placeholder]="'qr-generator.verificationPage.optionalCommentMax500CharactersPlacehold' | transloco"
               [(ngModel)]="reportComment"
               maxlength="500"
             ></textarea>
@@ -222,7 +223,7 @@ import { TempCodeVerifyResult } from '../../models/temp-qr.models';
                 [disabled]="isSubmittingReport()"
                 (click)="openReportModal.set(false)"
               >
-                Cancel
+                {{ 'common.actions.cancel' | transloco }}
               </button>
               <button
                 type="button"

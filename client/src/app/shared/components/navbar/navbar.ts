@@ -3,10 +3,12 @@ import { RouterLink, RouterLinkActive, Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { getToolsHubUrl } from '@acklet/shared';
 import { IconComponent } from '../icon/icon';
+import { PortalMoreMenuComponent } from '../more-menu/portal-more-menu';
 import { MagneticDirective } from '../../directives/magnetic.directive';
 import { ThemeService } from '../../../core/services/theme.service';
 import { AuthService } from '../../../core/services/auth.service';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 interface NavLink {
   label: string;
   path?: string;
@@ -17,7 +19,7 @@ interface NavLink {
 @Component({
   selector: 'app-navbar',
   standalone: true,
-  imports: [RouterLink, RouterLinkActive, CommonModule, IconComponent, MagneticDirective],
+  imports: [RouterLink, RouterLinkActive, CommonModule, IconComponent, MagneticDirective, PortalMoreMenuComponent, TranslocoPipe],
   template: `
     <nav class="navbar-root" [class.scrolled]="isScrolled()">
       <div class="container-main navbar-inner">
@@ -30,12 +32,12 @@ interface NavLink {
           @for (link of navLinks; track link.label) {
             @if (link.externalHref) {
               <a [href]="link.externalHref" class="nav-link">
-                {{ link.label }}
+                {{ link.label | transloco }}
               </a>
             } @else if (link.children) {
               <div class="nav-item-dropdown" [class.open]="activeDropdown() === link.label">
                 <button class="nav-dropdown-trigger" (click)="toggleDropdown(link.label, $event)">
-                  {{ link.label }}
+                  {{ link.label | transloco }}
                   <app-icon name="chevron-down" class="size-3 text-neutral-400" />
                 </button>
                 <div class="dropdown-pane glass-strong">
@@ -48,8 +50,8 @@ interface NavLink {
                           </div>
                         }
                         <div class="dropdown-item-info">
-                           <div class="dropdown-item-label">{{ child.label }}</div>
-                           <div class="dropdown-item-desc">{{ child.desc }}</div>
+                           <div class="dropdown-item-label">{{ child.label | transloco }}</div>
+                           <div class="dropdown-item-desc">{{ (child.desc || '') | transloco }}</div>
                         </div>
                       </a>
                     }
@@ -58,7 +60,7 @@ interface NavLink {
               </div>
             } @else {
               <a [routerLink]="link.path" routerLinkActive="nav-link-active" [routerLinkActiveOptions]="{exact: link.path === '/'}" class="nav-link">
-                {{ link.label }}
+                {{ link.label | transloco }}
               </a>
             }
           }
@@ -67,7 +69,7 @@ interface NavLink {
         <!-- Actions -->
         <div class="nav-actions">
           <!-- Theme Toggle (always visible) -->
-          <button class="theme-toggle-btn" (click)="themeSvc.toggle()" aria-label="Toggle theme">
+          <button class="theme-toggle-btn" (click)="themeSvc.toggle()" [attr.aria-label]="'portal.navbar.toggleThemeAria' | transloco">
             @if (themeSvc.theme() === 'dark') {
               <app-icon name="sun" class="size-4 text-neutral-300" />
             } @else {
@@ -77,11 +79,14 @@ interface NavLink {
 
           <!-- CTA: Workspace if logged in, Launch if not -->
           <a routerLink="/workspace" class="btn btn-primary btn-sm hide-mobile nav-workspace-btn" appMagnetic [appMagnetic]="0.45">
-            {{ currentUser() ? 'Your Workspace' : 'Launch App' }}
+            {{ (currentUser() ? 'portal.navbar.yourWorkspace' : 'portal.navbar.launchApp') | transloco }}
           </a>
 
+          <!-- More Menu (Language selector inside) -->
+          <app-portal-more-menu />
+
           <!-- Mobile hamburger -->
-          <button class="icon-btn mobile-menu-btn" (click)="toggleMobileMenu()" aria-label="Toggle menu">
+          <button class="icon-btn mobile-menu-btn" (click)="toggleMobileMenu()" [attr.aria-label]="'portal.navbar.toggleMenuAria' | transloco">
             @if (!mobileMenuOpen()) {
               <app-icon name="menu" class="size-5 text-neutral-300" />
             } @else {
@@ -97,19 +102,19 @@ interface NavLink {
           @for (link of navLinks; track link.label) {
             @if (link.externalHref) {
               <a [href]="link.externalHref" class="mobile-link" (click)="closeMobileMenu()">
-                {{ link.label }}
+                {{ link.label | transloco }}
               </a>
             } @else if (link.children) {
-              <div class="mobile-section-heading">{{ link.label }}</div>
+              <div class="mobile-section-heading">{{ link.label | transloco }}</div>
               @for (child of link.children; track child.path) {
                 <a [routerLink]="child.path" routerLinkActive="mobile-link-active" class="mobile-link" (click)="closeMobileMenu()">
-                  {{ child.label }}
+                  {{ child.label | transloco }}
                 </a>
               }
               <div class="mobile-drawer-divider"></div>
             } @else {
               <a [routerLink]="link.path" routerLinkActive="mobile-link-active" [routerLinkActiveOptions]="{exact: link.path === '/'}" class="mobile-link" (click)="closeMobileMenu()">
-                {{ link.label }}
+                {{ link.label | transloco }}
               </a>
             }
           }
@@ -463,20 +468,20 @@ export class NavbarComponent {
   }
 
   readonly navLinks: NavLink[] = [
-    { label: 'Home', path: '/' },
-    { label: 'Tools', externalHref: getToolsHubUrl() },
+    { label: 'portal.toolDetail.home', path: '/' },
+    { label: 'portal.tools.tools', externalHref: getToolsHubUrl() },
     {
-      label: 'Community',
+      label: 'portal.footer.community',
       children: [
-        { label: 'Discussions', path: '/community/discussions', icon: 'message-square', desc: 'Help others or discuss offline features.' },
-        { label: 'Developer Showcase', path: '/community/showcase', icon: 'award', desc: 'See custom projects built on top of Acklet.' },
-        { label: 'Feature Requests', path: '/community/features', icon: 'lightbulb', desc: 'Upvote upcoming tools and ideas.' },
-        { label: 'Help & Support', path: '/community/help', icon: 'help-circle', desc: 'Read FAQs or get dev team support.' }
+        { label: 'portal.navbar.discussions', path: '/community/discussions', icon: 'message-square', desc: 'portal.navbar.helpOthersOrDiscussOfflineFeatures' },
+        { label: 'portal.showcase.developerShowcase', path: '/community/showcase', icon: 'award', desc: 'portal.navbar.seeCustomProjectsBuiltOnTop' },
+        { label: 'portal.features.featureRequests', path: '/community/features', icon: 'lightbulb', desc: 'portal.navbar.upvoteUpcomingToolsAndIdeas' },
+        { label: 'portal.discussions.helpSupport', path: '/community/help', icon: 'help-circle', desc: 'portal.navbar.readFaqsOrGetDevTeam' }
       ]
     },
-    { label: 'Blog', path: '/blog' },
-    { label: 'About', path: '/about' },
-    { label: 'Contact', path: '/contact' }
+    { label: 'portal.footer.blog', path: '/blog' },
+    { label: 'portal.notFound.about', path: '/about' },
+    { label: 'portal.footer.contact', path: '/contact' }
   ];
 
   @HostListener('window:scroll')

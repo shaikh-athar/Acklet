@@ -4,15 +4,15 @@ import { BLUE_ACCENT } from '../accent-presets';
 
 export const CONVERTER_MANIFEST: ToolRegistryItem = {
   id: 'file-converter',
-  name: 'File Converter',
-  sidebarLabel: 'File Converter',
-  breadcrumbLabel: 'File Converter',
+  name: 'tools.file-converter.name',
+  sidebarLabel: 'tools.file-converter.sidebarLabel',
+  breadcrumbLabel: 'tools.file-converter.breadcrumbLabel',
   slug: 'file-converter',
   category: 'Converters',
   categorySlug: 'converters',
-  shortDescription: 'Convert documents, spreadsheets, presentations, and files with fidelity, structure checks, and privacy.',
-  about: 'File Converter provides batch multi-format document transformation across DOCX, XLSX, PDF, and popular formats.\n\nFeatures deep structure inspection, layout fidelity presets, optical character recognition support, and scheduled automatic cleanup.',
-  description: 'Upload up to 20 documents, inspect structural elements, configure layout fidelity and page ranges, and download individual files or a unified ZIP archive with zero watermarks.',
+  shortDescription: 'tools.file-converter.shortDescription',
+  about: 'tools.file-converter.about',
+  description: 'tools.file-converter.description',
   icon: 'file-text',
   version: '1.0.0',
   status: 'live',
@@ -45,50 +45,50 @@ export const CONVERTER_MANIFEST: ToolRegistryItem = {
     surfaceStyle: 'solid'
   },
   facts: [
-    { label: 'Batch Limit', value: '20 Documents' },
-    { label: 'Max File Size', value: '50 MB / File' },
-    { label: 'Auto-Purge', value: '1 Hour TTL' },
-    { label: 'Output', value: 'No Watermark' }
+    { label: 'tools.file-converter.facts.0.label', value: 'tools.file-converter.facts.0.value' },
+    { label: 'tools.file-converter.facts.1.label', value: 'tools.file-converter.facts.1.value' },
+    { label: 'tools.file-converter.facts.2.label', value: 'tools.file-converter.facts.2.value' },
+    { label: 'tools.file-converter.facts.3.label', value: 'tools.file-converter.facts.3.value' }
   ],
   highlights: [
-    { label: 'Structure Check', value: 'Live Analysis', tooltip: 'Detects headings, tables, columns, and graphics with confidence scoring.' },
-    { label: 'Layout Fidelity', value: '3 Modes', tooltip: 'Choose between Editable Text, Balanced flow, or Exact Layout preservation.' },
-    { label: 'Auto-Purge Privacy', value: '1 Hour', tooltip: 'All uploaded and converted files are automatically destroyed after 1 hour.' }
+    { label: 'tools.file-converter.highlights.0.label', value: 'tools.file-converter.highlights.0.value', tooltip: 'tools.file-converter.highlights.0.tooltip' },
+    { label: 'tools.file-converter.highlights.1.label', value: 'tools.file-converter.highlights.1.value', tooltip: 'tools.file-converter.highlights.1.tooltip' },
+    { label: 'tools.file-converter.highlights.2.label', value: 'tools.file-converter.highlights.2.value', tooltip: 'tools.file-converter.highlights.2.tooltip' }
   ],
   features: [
-    'Convert up to 20 documents simultaneously with batch queuing',
-    'Structure check detects headings, tables, columns, and embedded graphics',
-    'Layout fidelity presets: Editable Text, Balanced flow, and Exact Layout',
-    'Selective page range conversion (e.g., 1-3, 5)',
-    'Single ZIP archive generation or individual document downloads',
-    'Deleted automatically after 1 hour with zero tracking or watermarks'
+    'tools.file-converter.features.0',
+    'tools.file-converter.features.1',
+    'tools.file-converter.features.2',
+    'tools.file-converter.features.3',
+    'tools.file-converter.features.4',
+    'tools.file-converter.features.5'
   ],
   howTo: [
-    'Choose or drop up to 20 documents into the upload zone.',
-    'Select target format, layout fidelity, and optional page ranges.',
-    'Click Convert to process your files asynchronously and download when ready.'
+    'tools.file-converter.howTo.0',
+    'tools.file-converter.howTo.1',
+    'tools.file-converter.howTo.2'
   ],
   faqs: [
     {
       id: 'formats',
-      question: 'Which formats are supported?',
-      answer: 'Microsoft Word (.docx, .doc), Excel (.xlsx, .xls, .csv), PowerPoint (.pptx, .ppt), OpenDocument (.odt, .ods, .odp), Plain Text (.txt), and PDF output.'
+      question: 'tools.file-converter.faqs.0.question',
+      answer: 'tools.file-converter.faqs.0.answer'
     },
     {
       id: 'structure-check',
-      question: 'What is the Structure Check feature?',
-      answer: 'Structure Check automatically inspects your document to detect headings, tables, columns, and graphics, displaying them as informative visual chips before conversion.'
+      question: 'tools.file-converter.faqs.1.question',
+      answer: 'tools.file-converter.faqs.1.answer'
     },
     {
       id: 'retention',
-      question: 'How long are uploaded files kept?',
-      answer: 'All uploaded files and converted outputs are automatically deleted from server storage after 1 hour.'
+      question: 'tools.file-converter.faqs.2.question',
+      answer: 'tools.file-converter.faqs.2.answer'
     }
   ],
   related: ['clipboard', 'datalens', 'qr'],
   seo: {
-    title: 'File Converter — Multi-Format Document Converter | Acklet',
-    description: 'Convert DOCX, XLSX, PPTX, and other documents to PDF and other formats cleanly with Acklet File Converter.',
+    title: 'tools.file-converter.seo.title',
+    description: 'tools.file-converter.seo.description',
     keywords: ['file converter', 'docx to pdf', 'xlsx to pdf', 'document conversion', 'office converter']
   }
 };

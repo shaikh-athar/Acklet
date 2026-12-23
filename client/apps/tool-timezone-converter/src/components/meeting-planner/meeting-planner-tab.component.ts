@@ -42,6 +42,7 @@ import { ZonePickerComponent } from '../zone-picker/zone-picker.component';
 import { TimezoneBadgeComponent } from '../tz-badge/tz-badge.component';
 import { DropdownComponent, DropdownOption } from '../dropdown/dropdown.component';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 interface TimelineBarSegment {
   leftPct: number;
   widthPct: number;
@@ -112,7 +113,7 @@ function formatDurationCompact(minutes: number): string {
     TsIconComponent,
     ZonePickerComponent,
     TimezoneBadgeComponent,
-    DropdownComponent,
+    DropdownComponent, TranslocoPipe,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -181,8 +182,7 @@ function formatDurationCompact(minutes: number): string {
           <div hlmEmptyContent>
             <button
               type="button"
-              hlmBtn
-              variant="outline"
+              hlmBtn variant="outline"
               size="sm"
               (click)="addDefaultSet.emit()"
             >
@@ -206,7 +206,7 @@ function formatDurationCompact(minutes: number): string {
                       [tooltip]="offsetOf(p.zoneId)"
                     />
                   </div>
-                  <span class="mp-p-meta">{{ p.zoneId }} · {{ offsetOf(p.zoneId) }}</span>
+                  <span class="mp-p-meta">{{ abbrOf(p.zoneId) }} · {{ offsetOf(p.zoneId) }}</span>
                 </div>
 
                 <div class="mp-p-controls">
@@ -451,8 +451,7 @@ function formatDurationCompact(minutes: number): string {
                     <div class="mp-slot-actions">
                       <button
                         type="button"
-                        hlmBtn
-                        variant="outline"
+                        hlmBtn variant="outline"
                         size="sm"
                         [hlmTooltip]="t('timezone.planner.exportIcsTooltip', 'Export slot as .ics calendar file')"
                         [attr.aria-label]="t('timezone.planner.exportIcsAria', 'Export slot {range} as .ics', { range: row.window.baseTimeRange })"
@@ -464,8 +463,7 @@ function formatDurationCompact(minutes: number): string {
 
                       <button
                         type="button"
-                        hlmBtn
-                        variant="outline"
+                        hlmBtn variant="outline"
                         size="sm"
                         [hlmTooltip]="t('timezone.planner.copySlotTooltip', 'Copy slot times')"
                         [attr.aria-label]="t('timezone.planner.copySlotAria', 'Copy slot {range}', { range: row.window.baseTimeRange })"
@@ -497,8 +495,7 @@ function formatDurationCompact(minutes: number): string {
                   <div class="mp-best-actions">
                     <button
                       type="button"
-                      hlmBtn
-                      variant="outline"
+                      hlmBtn variant="outline"
                       size="sm"
                       [hlmTooltip]="t('timezone.planner.exportBestTooltip', 'Export this meeting slot as an .ics calendar file')"
                       [attr.aria-label]="t('timezone.planner.exportBestAria', 'Export best meeting slot as .ics calendar file')"
@@ -510,8 +507,7 @@ function formatDurationCompact(minutes: number): string {
 
                     <button
                       type="button"
-                      hlmBtn
-                      variant="outline"
+                      hlmBtn variant="outline"
                       size="sm"
                       [hlmTooltip]="t('timezone.planner.copyBestTooltip', 'Copy best meeting slot summary')"
                       (click)="copyWindow(best)"
@@ -1355,6 +1351,7 @@ export class MeetingPlannerTabComponent {
   readonly excludedZones = computed(() => this.participants().map((p) => p.zoneId));
 
   readonly baseZoneDropdownOptions = computed<DropdownOption[]>(() => {
+    this.i18n?.locale();
     const now = this.nowMs();
     return this.participants().map((p) => ({
       value: p.zoneId,
@@ -1387,6 +1384,7 @@ export class MeetingPlannerTabComponent {
   });
 
   readonly plan = computed(() => {
+    this.i18n?.locale();
     return computeMeetingPlan(
       this.meetingDate(),
       this.baseZone(),

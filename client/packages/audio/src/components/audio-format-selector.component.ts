@@ -14,17 +14,18 @@ import {
   getAudioFormatMeta,
 } from '../audio-formats';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'acklet-audio-format-selector',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="afs-grid" [class.is-stacked]="stacked()">
       <!-- Format Selector -->
       <div class="afs-card">
         <div class="afs-label-row">
-          <span class="afs-label" id="afs-format-label">Output format</span>
+          <span class="afs-label" id="afs-format-label">{{ 'audioShared.audioFormatSelector.outputFormat' | transloco }}</span>
           <span class="afs-kind-tag font-mono">
             {{ isLossy() ? 'Lossy' : 'Lossless' }}
           </span>
@@ -69,7 +70,7 @@ import {
       <div class="afs-card">
         @if (isLossy()) {
           <div class="afs-label-row afs-label-between">
-            <span class="afs-label" id="afs-bitrate-label">Bitrate</span>
+            <span class="afs-label" id="afs-bitrate-label">{{ 'audioShared.audioFormatSelector.bitrate' | transloco }}</span>
             <span class="afs-hint">
               {{ showKeepOriginalBitrate() && keepOriginalBitrate() && sourceBitrateHint() ? ('Source: ' + sourceBitrateHint()) : 'Default sample rate' }}
             </span>
@@ -105,7 +106,7 @@ import {
                 (change)="onKeepBitrateToggle($event)"
               />
               <span>
-                Keep original bitrate
+                {{ 'audioShared.audioFormatSelector.keepOriginalBitrate' | transloco }}
                 @if (sourceBitrateHint()) {
                   <span class="afs-keep-hint font-mono">({{ sourceBitrateHint() }})</span>
                 }
@@ -115,7 +116,7 @@ import {
         } @else {
           <div class="afs-lossless-controls">
             <div class="afs-sub-block">
-              <span class="afs-label" id="afs-depth-label">Bit depth</span>
+              <span class="afs-label" id="afs-depth-label">{{ 'audioShared.audioFormatSelector.bitDepth' | transloco }}</span>
               <div class="afs-pill-group" role="radiogroup" aria-labelledby="afs-depth-label">
                 @for (depth of losslessBitDepths; track depth) {
                   <button
@@ -134,7 +135,7 @@ import {
             </div>
 
             <div class="afs-sub-block">
-              <span class="afs-label" id="afs-sr-label">Sample rate</span>
+              <span class="afs-label" id="afs-sr-label">{{ 'audioShared.audioFormatSelector.sampleRate' | transloco }}</span>
               <div class="afs-pill-group" role="radiogroup" aria-labelledby="afs-sr-label">
                 @for (sr of losslessSampleRates; track sr.value) {
                   <button

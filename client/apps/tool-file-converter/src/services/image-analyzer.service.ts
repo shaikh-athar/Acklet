@@ -1,5 +1,6 @@
 // client/apps/tool-file-converter/src/services/image-analyzer.service.ts
 import { Injectable } from '@angular/core';
+import { getConverterI18n, tfc } from './converter-i18n.util';
 
 export interface ImageAnalysisResult {
   hasAlpha: boolean;
@@ -62,18 +63,19 @@ export class ImageAnalyzerService {
     let rawSuggestedFormat = '';
     let reason = '';
 
+    const i18n = getConverterI18n();
     if (hasAlpha) {
       // Rule 1: Alpha present, graphic or photo with transparency -> suggest WebP
       rawSuggestedFormat = 'webp';
-      reason = 'Has transparency. WebP keeps it at a smaller size.';
+      reason = tfc(i18n, 'image-converter.analyzer.hasTransparencyReason');
     } else if (isPhoto) {
       // Rule 2: No alpha, photo -> suggest WebP
       rawSuggestedFormat = 'webp';
-      reason = 'Photo with no transparency. WebP is usually much smaller than PNG.';
+      reason = tfc(i18n, 'image-converter.analyzer.photoNoTransparencyReason');
     } else {
       // Rule 3: No alpha, graphic or screenshot -> suggest PNG
       rawSuggestedFormat = 'png';
-      reason = 'Flat colors and sharp edges. PNG keeps them crisp.';
+      reason = tfc(i18n, 'image-converter.analyzer.flatColorsReason');
     }
 
     // Rule 4: Already in the suggested format -> show nothing
@@ -110,7 +112,7 @@ export class ImageAnalyzerService {
       isPhoto: false,
       uniqueColorCount: 50,
       suggestedFormat: 'webp',
-      reason: 'Photo with no transparency. WebP is usually much smaller than PNG.'
+      reason: tfc(getConverterI18n(), 'image-converter.analyzer.photoNoTransparencyReason')
     };
 
     if (typeof window === 'undefined') return defaultGraphic;

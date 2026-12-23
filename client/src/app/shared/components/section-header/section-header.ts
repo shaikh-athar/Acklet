@@ -1,7 +1,9 @@
 // src/app/shared/components/section-header/section-header.ts
 import { Component, input } from '@angular/core';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
+  imports: [TranslocoPipe],
   selector: 'app-section-header',
   standalone: true,
   template: `

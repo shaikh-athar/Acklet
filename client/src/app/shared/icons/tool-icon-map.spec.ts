@@ -29,7 +29,6 @@ describe('tool-icon-map uniqueness & coverage', () => {
         expect(subEntry, `Missing icon entry for sub-tool ${subKey}`).not.toBeNull();
       }
     }
-
     expect(resolveToolIconEntry('airvault')).toBeNull();
     expect(resolveToolIconEntry('translate-files')?.baseIcon).toBe('Languages');
   });

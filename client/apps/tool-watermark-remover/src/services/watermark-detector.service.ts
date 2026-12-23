@@ -65,11 +65,9 @@ export class WatermarkDetectorService {
     const gradX = new Float32Array(width * height);
     const gradY = new Float32Array(width * height);
     const gradMag = new Float32Array(width * height);
+    const lapMag = new Float32Array(width * height);
 
     let totalGrad = 0;
-    let diagonalEdgeCount = 0;
-    let horizontalEdgeCount = 0;
-    let totalNonZeroEdges = 0;
 
     for (let y = 1; y < height - 1; y++) {
       const rowPrev = (y - 1) * width;
@@ -86,36 +84,40 @@ export class WatermarkDetectorService {
           -gray[rowPrev + x - 1] - 2 * gray[rowPrev + x] - gray[rowPrev + x + 1] +
           gray[rowNext + x - 1] + 2 * gray[rowNext + x] + gray[rowNext + x + 1];
 
+        const lap = Math.abs(
+          4 * gray[rowCurr + x] -
+          gray[rowCurr + x - 1] -
+          gray[rowCurr + x + 1] -
+          gray[rowPrev + x] -
+          gray[rowNext + x]
+        );
+
         const mag = Math.hypot(gx, gy);
         const idx = rowCurr + x;
         gradX[idx] = gx;
         gradY[idx] = gy;
         gradMag[idx] = mag;
+        lapMag[idx] = lap;
         totalGrad += mag;
-
-        if (mag > 18) {
-          totalNonZeroEdges++;
-          // Check directional orientation (diagonal vs horizontal)
-          const angle = Math.abs(Math.atan2(gy, gx) * (180 / Math.PI));
-          if (angle >= 30 && angle <= 60) {
-            diagonalEdgeCount++;
-          } else if (angle <= 20 || angle >= 160) {
-            horizontalEdgeCount++;
-          }
-        }
       }
     }
 
     const avgGrad = totalGrad / (width * height);
 
-    // 2. Adjust thresholds based on user-selected sensitivity
-    let sensitivityMultiplier = 1.6;
-    if (options.sensitivity === 'low') sensitivityMultiplier = 2.2;
-    if (options.sensitivity === 'high') sensitivityMultiplier = 1.2;
+    // 2. Adjust thresholds based on user-selected sensitivity (with contrast floor to avoid smooth-portrait noise)
+    let sensitivityMultiplier = 1.85;
+    let contrastFloor = 28;
+    if (options.sensitivity === 'low') {
+      sensitivityMultiplier = 2.4;
+      contrastFloor = 42;
+    } else if (options.sensitivity === 'high') {
+      sensitivityMultiplier = 1.35;
+      contrastFloor = 20;
+    }
 
-    const edgeThreshold = Math.max(16, avgGrad * sensitivityMultiplier);
+    const edgeThreshold = Math.max(contrastFloor, avgGrad * sensitivityMultiplier);
 
-    // 3. Grid-based block variance and spatial classification
+    // 3. Grid-based block variance, opposing-stroke verification, and spatial classification
     const blockSize = Math.max(16, Math.min(32, Math.floor(Math.min(width, height) / 16)));
     const gridCols = Math.ceil(width / blockSize);
     const gridRows = Math.ceil(height / blockSize);
@@ -123,7 +125,6 @@ export class WatermarkDetectorService {
     const blockTypes: WatermarkType[] = new Array(gridCols * gridRows);
 
     let maxBlockScore = 0;
-    const candidateBlocks: { bx: number; by: number; score: number; type: WatermarkType }[] = [];
 
     for (let by = 0; by < gridRows; by++) {
       for (let bx = 0; bx < gridCols; bx++) {
@@ -133,17 +134,69 @@ export class WatermarkDetectorService {
         const endY = Math.min(startY + blockSize, height);
 
         let highEdgePixels = 0;
+        let highLapPixels = 0;
+        let skinPixels = 0;
+        let strokeTransitions = 0;
+        let multiStrokeRows = 0;
+        let multiStrokeCols = 0;
         let blockGradSum = 0;
         let blockDiagCount = 0;
         let blockHorizCount = 0;
         let count = 0;
 
+        const blockW = endX - startX;
+        const blockH = endY - startY;
+        const colTransitions = new Int32Array(blockW);
+        const colPrevSign = new Int8Array(blockW);
+        const contrastStep = Math.max(12, edgeThreshold * 0.35);
+
         for (let y = startY; y < endY; y++) {
           const rowOffset = y * width;
+          let prevRowSign = 0;
+          let rowTransitions = 0;
           for (let x = startX; x < endX; x++) {
             const idx = rowOffset + x;
+            const pOff = idx * 4;
+            const r = src[pOff];
+            const g = src[pOff + 1];
+            const b = src[pOff + 2];
+            if (
+              r > 95 && g > 40 && b > 20 &&
+              Math.max(r, g, b) - Math.min(r, g, b) > 15 &&
+              Math.abs(r - g) > 15 && r > g && r > b
+            ) {
+              skinPixels++;
+            }
+
+            if (x > startX) {
+              const diffX = gray[idx] - gray[idx - 1];
+              if (Math.abs(diffX) >= contrastStep) {
+                const signX = diffX > 0 ? 1 : -1;
+                if (prevRowSign !== 0 && signX !== prevRowSign) {
+                  rowTransitions++;
+                }
+                prevRowSign = signX;
+              }
+            }
+            if (y > startY) {
+              const diffY = gray[idx] - gray[idx - width];
+              if (Math.abs(diffY) >= contrastStep) {
+                const signY = diffY > 0 ? 1 : -1;
+                const cx = x - startX;
+                if (colPrevSign[cx] !== 0 && signY !== colPrevSign[cx]) {
+                  colTransitions[cx]++;
+                }
+                colPrevSign[cx] = signY;
+              }
+            }
+
             const mag = gradMag[idx];
+            const lap = lapMag[idx];
             blockGradSum += mag;
+            if (lap > edgeThreshold * 0.85) {
+              highLapPixels++;
+            }
+
             if (mag > edgeThreshold) {
               highEdgePixels++;
               const angle = Math.abs(Math.atan2(gradY[idx], gradX[idx]) * (180 / Math.PI));
@@ -152,10 +205,37 @@ export class WatermarkDetectorService {
             }
             count++;
           }
+          strokeTransitions += rowTransitions;
+          if (rowTransitions >= 1) multiStrokeRows++;
+        }
+
+        for (let cx = 0; cx < blockW; cx++) {
+          strokeTransitions += colTransitions[cx];
+          if (colTransitions[cx] >= 1) multiStrokeCols++;
         }
 
         if (count > 0) {
           const edgeDensity = highEdgePixels / count;
+          const lapDensity = highLapPixels / count;
+          const skinRatio = skinPixels / count;
+          const minMultiScanlines = Math.max(4, Math.floor(Math.min(blockW, blockH) * 0.25));
+          const minTransitions = Math.max(6, Math.round(count * 0.03));
+
+          // Reject single monotonic edges (desk/wall/shirt boundaries) and soft skin/portrait features
+          const hasMultiStrokeStructure =
+            multiStrokeRows + multiStrokeCols >= minMultiScanlines &&
+            strokeTransitions >= minTransitions &&
+            (lapDensity >= 0.04 || edgeDensity >= 0.05);
+          const isSkinFeatureWithoutDenseText =
+            skinRatio > 0.3 && (strokeTransitions < count * 0.14 || lapDensity < 0.08);
+
+          if (!hasMultiStrokeStructure || isSkinFeatureWithoutDenseText) {
+            const bIdx = by * gridCols + bx;
+            blockScores[bIdx] = 0;
+            blockTypes[bIdx] = 'general';
+            continue;
+          }
+
           const avgBlockGrad = blockGradSum / count;
 
           // Spatial weight bonus for frequent watermark zones
@@ -187,7 +267,8 @@ export class WatermarkDetectorService {
             blockType = 'semi-transparent';
           }
 
-          const score = (edgeDensity * 0.65 + (avgBlockGrad / 255) * 0.35) * locationWeight;
+          const effectiveDensity = Math.max(edgeDensity, lapDensity * 0.7);
+          const score = (effectiveDensity * 0.65 + (avgBlockGrad / 255) * 0.35) * locationWeight;
           const bIdx = by * gridCols + bx;
           blockScores[bIdx] = score;
           blockTypes[bIdx] = blockType;
@@ -249,7 +330,7 @@ export class WatermarkDetectorService {
               const rOff = y * width;
               for (let x = cMinX; x < cMaxX; x++) {
                 const pIdx = rOff + x;
-                if (gradMag[pIdx] > edgeThreshold * 0.65) {
+                if (gradMag[pIdx] > edgeThreshold * 0.65 || lapMag[pIdx] > edgeThreshold * 0.9) {
                   candidateMask[pIdx] = 1;
                 }
               }

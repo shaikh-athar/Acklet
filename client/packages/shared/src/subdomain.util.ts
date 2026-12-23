@@ -222,7 +222,6 @@ export function buildLegacySubdomainRedirectUrl(
   if (legacySub === 'tool') {
     return `${getToolsHubUrl(undefined, config)}${cleanPath}${search}${hash}`;
   }
-
   const tool = resolveToolConfig(legacySub);
   if (!tool) return null;
 

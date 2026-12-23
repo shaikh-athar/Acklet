@@ -3,10 +3,11 @@ import { Component, input, output, signal, OnInit, inject } from '@angular/core'
 import { CommonModule } from '@angular/common';
 import { TsIconComponent, ToolI18nService } from '@acklet/tool-shell';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-qr-modal',
   standalone: true,
-  imports: [CommonModule, TsIconComponent],
+  imports: [CommonModule, TsIconComponent, TranslocoPipe],
   template: `
     <div class="modal-backdrop" (click)="close.emit()" role="dialog" aria-modal="true" aria-labelledby="qr-modal-title">
       <div class="modal-card animate-scale-in" (click)="$event.stopPropagation()">

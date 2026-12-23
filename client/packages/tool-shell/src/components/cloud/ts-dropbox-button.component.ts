@@ -6,10 +6,11 @@ import { CloudOneDriveService } from '../../services/cloud-onedrive.service';
 import { CLOUD_BRAND_ICONS } from '../icon/cloud-brand-icons';
 import { ToolI18nService } from '../../services/tool-i18n.service';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'ts-dropbox-button, ts-cloud-button',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <button

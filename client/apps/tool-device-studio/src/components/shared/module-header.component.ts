@@ -4,6 +4,7 @@ import { CommonModule } from '@angular/common';
 import { TsIconComponent } from '@acklet/tool-shell';
 import { ToolMappedIconComponent } from '@acklet/icons';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 const DEVICE_ICON_TO_TOOL_ID: Readonly<Record<string, string>> = {
   camera: 'device-studio/webcam',
   mic: 'device-studio/microphone',
@@ -17,7 +18,7 @@ const DEVICE_ICON_TO_TOOL_ID: Readonly<Record<string, string>> = {
 @Component({
   selector: 'app-device-module-header',
   standalone: true,
-  imports: [CommonModule, TsIconComponent, ToolMappedIconComponent],
+  imports: [CommonModule, TsIconComponent, ToolMappedIconComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <header
@@ -52,11 +53,11 @@ const DEVICE_ICON_TO_TOOL_ID: Readonly<Record<string, string>> = {
         type="button"
         class="back-btn"
         (click)="backClicked.emit()"
-        title="All Tools"
-        aria-label="All Tools"
+        [attr.title]="'device-studio.historyReportsModule.allToolsTitle' | transloco"
+        [attr.aria-label]="'device-studio.historyReportsModule.allToolsTitle' | transloco"
       >
         <ts-icon name="arrow-left" [size]="16" />
-        <span class="back-text">All Tools</span>
+        <span class="back-text">{{ 'device-studio.historyReportsModule.allToolsTitle' | transloco }}</span>
       </button>
 
       <div class="header-actions">

@@ -33,6 +33,7 @@ import {
 import { PdfThumbnailSession } from '../core/pdf-thumbnails';
 import { PdfPointerDragSession } from '../core/pdf-drag-reorder';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 /**
  * In-place PDF Page Editor (used inside Merge & Split Input Workspaces).
  * Non-destructive: stores { sourcePageIndex, rotation, deleted } plan without mutating original bytes.
@@ -40,7 +41,7 @@ import { PdfPointerDragSession } from '../core/pdf-drag-reorder';
 @Component({
   selector: 'app-pdf-page-editor',
   standalone: true,
-  imports: [CommonModule, HlmButtonImports, HlmInputImports, TsIconComponent, TsTooltipDirective],
+  imports: [CommonModule, HlmButtonImports, HlmInputImports, TsIconComponent, TsTooltipDirective, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section
@@ -54,21 +55,20 @@ import { PdfPointerDragSession } from '../core/pdf-drag-reorder';
           <div class="page-editor-header-left">
             <button
               type="button"
-              hlmBtn
-              variant="ghost"
+              hlmBtn variant="ghost"
               size="sm"
               (click)="back.emit()"
-              tsTooltip="Return to workspace"
+              [tsTooltip]="'pdf.pdfPageEditor.returnToWorkspace' | transloco"
             >
               <ts-icon name="arrow-left" [size]="15" />
-              <span>Back</span>
+              <span>{{ 'common.actions.back' | transloco }}</span>
             </button>
 
             <div class="workspace-title-group">
               <div class="file-row-title-row">
                 <h2 class="workspace-title page-editor-title" [title]="fileName()">{{ fileName() }}</h2>
                 @if (!pickerMode() && hasEdits()) {
-                  <span class="seq-syntax-tag">Edited</span>
+                  <span class="seq-syntax-tag">{{ 'pdf.pdfPageEditor.edited' | transloco }}</span>
                 }
               </div>
               <span class="workspace-meta-line">
@@ -83,16 +83,16 @@ import { PdfPointerDragSession } from '../core/pdf-drag-reorder';
 
           <div class="page-editor-header-hints">
             @if (!pickerMode()) {
-              <span class="pdf-hint-chip">Drag handle to reorder</span>
+              <span class="pdf-hint-chip">{{ 'pdf.pdfPageEditor.dragHandleToReorder' | transloco }}</span>
             }
-            <span class="pdf-hint-chip">Click or Shift+click to select</span>
+            <span class="pdf-hint-chip">{{ 'pdf.pdfPageEditor.clickOrShiftClickToSelect' | transloco }}</span>
           </div>
         </header>
 
         <!-- Item 2: Two-way synced range bar + single crisp selection count -->
         <div class="page-selection-panel">
           <div class="page-selection-meta-row">
-            <label class="control-label" [attr.for]="rangeInputId">Selected pages</label>
+            <label class="control-label" [attr.for]="rangeInputId">{{ 'pdf.pdfPageEditor.selectedPages' | transloco }}</label>
             <div class="page-selection-meta-right">
               <span class="seq-file-badge" aria-live="polite">
                 <span>{{ selectionCountText() }}</span>
@@ -100,31 +100,29 @@ import { PdfPointerDragSession } from '../core/pdf-drag-reorder';
               @if (selectedPages().size > 0) {
                 <button
                   type="button"
-                  hlmBtn
-                  variant="ghost"
+                  hlmBtn variant="ghost"
                   size="xs"
                   (click)="clearSelection()"
                 >
-                  Clear
+                  {{ 'common.actions.clear' | transloco }}
                 </button>
               }
             </div>
           </div>
           <input
             [id]="rangeInputId"
-            hlmInput
-            type="text"
+            hlmInput type="text"
             [value]="rangeInputText()"
             (input)="onRangeTextInput($any($event.target).value)"
-            placeholder="Click thumbnails below or type ranges (e.g. 1-3, 5)"
-            aria-label="Selected page range"
+            [placeholder]="'pdf.pdfPageEditor.clickThumbnailsBelowOrTypeRanges' | transloco"
+            [attr.aria-label]="'pdf.pdfPageEditor.selectedPageRangeAria' | transloco"
           />
         </div>
       } @else if (inlineRangeMode()) {
         <div class="inline-range-status-row">
           <div class="page-editor-header-hints">
-            <span class="pdf-hint-chip">Click or Shift+click thumbnails</span>
-            <span class="pdf-hint-chip">Tab + Space</span>
+            <span class="pdf-hint-chip">{{ 'pdf.pdfPageEditor.clickOrShiftClickThumbnails' | transloco }}</span>
+            <span class="pdf-hint-chip">{{ 'pdf.pdfPageEditor.tabSpace' | transloco }}</span>
           </div>
           <span class="seq-file-badge" aria-live="polite">
             <span>{{ selectionCountText() }}</span>
@@ -144,7 +142,7 @@ import { PdfPointerDragSession } from '../core/pdf-drag-reorder';
         [class.is-inline-compact]="inlineRangeMode()"
         [class.is-organize-grid]="organizeMode()"
         role="list"
-        aria-label="PDF pages grid"
+        [attr.aria-label]="'pdf.pdfPageEditor.pdfPagesGridAria' | transloco"
       >
         @for (entry of visibleEntries(); track entry.sourcePageIndex; let i = $index) {
           @let activePos = activePositionMap().get(entry.sourcePageIndex) ?? null;
@@ -173,24 +171,24 @@ import { PdfPointerDragSession } from '../core/pdf-drag-reorder';
             >
               @if (organizeMode()) {
                 @if (entry.deleted) {
-                  <span class="page-card-deleted-label">Original page {{ entry.sourcePageIndex }} &middot; Deleted</span>
+                  <span class="page-card-deleted-label">{{ 'pdf.pdfPageEditor.originalPageMiddotDeleted' | transloco : { v0: (entry.sourcePageIndex) } }}</span>
                 } @else {
                   <span class="file-index-badge" [attr.aria-label]="'Position ' + activePos">{{ activePos }}</span>
-                  <span class="page-card-orig-label">Original page {{ entry.sourcePageIndex }}</span>
+                  <span class="page-card-orig-label">{{ 'pdf.pdfPageEditor.originalPage' | transloco : { v0: (entry.sourcePageIndex) } }}</span>
                 }
               } @else {
                 @if (entry.deleted) {
-                  <span class="page-card-deleted-label">Orig #{{ entry.sourcePageIndex }} &middot; Deleted</span>
+                  <span class="page-card-deleted-label">{{ 'pdf.pdfPageEditor.origMiddotDeleted' | transloco : { v0: (entry.sourcePageIndex) } }}</span>
                 } @else if (isBlankExcluded) {
-                  <span class="page-card-blank-label">Orig #{{ entry.sourcePageIndex }}</span>
-                  <span class="page-blank-badge">Blank</span>
+                  <span class="page-card-blank-label">{{ 'pdf.pdfPageEditor.orig' | transloco : { v0: (entry.sourcePageIndex) } }}</span>
+                  <span class="page-blank-badge">{{ 'pdf.pdfPageEditor.blank' | transloco }}</span>
                 } @else {
                   <span class="file-index-badge" [attr.aria-label]="'Edited page ' + activePos">{{ activePos }}</span>
                 }
               }
 
               @if (entry.rotation !== 0 && !isInactive) {
-                <span class="page-rotation-badge">{{ entry.rotation }}&deg;</span>
+                <span class="page-rotation-badge">{{ 'pdf.pdfPageEditor.deg' | transloco : { v0: (entry.rotation) } }}</span>
               }
             </div>
 
@@ -225,25 +223,23 @@ import { PdfPointerDragSession } from '../core/pdf-drag-reorder';
                 @if (entry.deleted) {
                   <button
                     type="button"
-                    hlmBtn
-                    variant="outline"
+                    hlmBtn variant="outline"
                     size="xs"
                     (click)="undoDelete(i)"
                   >
                     <ts-icon name="rotate-ccw" [size]="13" />
-                    <span>Undo</span>
+                    <span>{{ 'pdf.compressPanel.undo' | transloco }}</span>
                   </button>
                 } @else if (isBlankExcluded) {
                   <button
                     type="button"
-                    hlmBtn
-                    variant="outline"
+                    hlmBtn variant="outline"
                     size="xs"
-                    tsTooltip="Keep this blank page in output"
+                    [tsTooltip]="'pdf.pdfPageEditor.keepThisBlankPageInOutput' | transloco"
                     (click)="restoreBlankPage(i)"
                   >
                     <ts-icon name="rotate-ccw" [size]="13" />
-                    <span>Restore</span>
+                    <span>{{ 'pdf.pdfPageEditor.restore' | transloco }}</span>
                   </button>
                 } @else {
                   @if (!rotateOnlyMode()) {
@@ -255,7 +251,7 @@ import { PdfPointerDragSession } from '../core/pdf-drag-reorder';
                       (touchmove)="onTouchDragMove($event)"
                       (touchend)="onTouchDragEnd()"
                       [attr.aria-label]="'Drag original page ' + entry.sourcePageIndex + ' to reorder'"
-                      tsTooltip="Drag to reorder"
+                      [tsTooltip]="'pdf.pdfPageEditor.dragToReorder' | transloco"
                     >
                       <ts-icon name="grip-vertical" [size]="14" />
                     </button>
@@ -264,28 +260,26 @@ import { PdfPointerDragSession } from '../core/pdf-drag-reorder';
                   @if (organizeMode()) {
                     <button
                       type="button"
-                      hlmBtn
-                      variant="outline"
+                      hlmBtn variant="outline"
                       size="icon-sm"
                       class="page-touch-move-btn"
                       [disabled]="i === 0"
                       (click)="moveEarlier(i)"
                       [attr.aria-label]="'Move original page ' + entry.sourcePageIndex + ' up'"
-                      tsTooltip="Move earlier"
+                      [tsTooltip]="'pdf.pdfPageEditor.moveEarlier' | transloco"
                     >
                       <ts-icon name="arrow-up" [size]="14" />
                     </button>
 
                     <button
                       type="button"
-                      hlmBtn
-                      variant="outline"
+                      hlmBtn variant="outline"
                       size="icon-sm"
                       class="page-touch-move-btn"
                       [disabled]="i === visibleEntries().length - 1"
                       (click)="moveLater(i)"
                       [attr.aria-label]="'Move original page ' + entry.sourcePageIndex + ' down'"
-                      tsTooltip="Move later"
+                      [tsTooltip]="'pdf.pdfPageEditor.moveLater' | transloco"
                     >
                       <ts-icon name="arrow-down" [size]="14" />
                     </button>
@@ -293,24 +287,22 @@ import { PdfPointerDragSession } from '../core/pdf-drag-reorder';
 
                   <button
                     type="button"
-                    hlmBtn
-                    variant="outline"
+                    hlmBtn variant="outline"
                     size="icon-sm"
                     (click)="rotateLeft(i)"
                     [attr.aria-label]="'Rotate page ' + entry.sourcePageIndex + ' left'"
-                    tsTooltip="Rotate left 90°"
+                    [tsTooltip]="'pdf.pdfPageEditor.rotateLeft90' | transloco"
                   >
                     <ts-icon name="rotate-ccw" [size]="14" />
                   </button>
 
                   <button
                     type="button"
-                    hlmBtn
-                    variant="outline"
+                    hlmBtn variant="outline"
                     size="icon-sm"
                     (click)="rotateRight(i)"
                     [attr.aria-label]="'Rotate page ' + entry.sourcePageIndex + ' right'"
-                    tsTooltip="Rotate right 90°"
+                    [tsTooltip]="'pdf.pdfPageEditor.rotateRight90' | transloco"
                   >
                     <ts-icon name="rotate-cw" [size]="14" />
                   </button>
@@ -318,8 +310,7 @@ import { PdfPointerDragSession } from '../core/pdf-drag-reorder';
                   @if (!rotateOnlyMode()) {
                     <button
                       type="button"
-                      hlmBtn
-                      variant="ghost"
+                      hlmBtn variant="ghost"
                       size="icon-sm"
                       class="pdf-danger-outline-btn is-icon-only"
                       [disabled]="activeCount() <= 1"
@@ -342,46 +333,42 @@ import { PdfPointerDragSession } from '../core/pdf-drag-reorder';
           @if (pickerMode()) {
             <button
               type="button"
-              hlmBtn
-              variant="ghost"
+              hlmBtn variant="ghost"
               size="sm"
               (click)="back.emit()"
             >
-              <span>Cancel</span>
+              <span>{{ 'common.actions.cancel' | transloco }}</span>
             </button>
 
             <button
               type="button"
-              hlmBtn
-              variant="default"
+              hlmBtn variant="default"
               [disabled]="selectedPages().size === 0"
               (click)="confirmPickedRange()"
             >
               <ts-icon name="check" [size]="16" />
-              <span>Confirm selection</span>
+              <span>{{ 'pdf.pdfPageEditor.confirmSelection' | transloco }}</span>
             </button>
           } @else {
             <button
               type="button"
-              hlmBtn
-              variant="ghost"
+              hlmBtn variant="ghost"
               size="sm"
               class="pdf-danger-outline-btn"
               [disabled]="!hasEdits()"
               (click)="resetEdits()"
             >
               <ts-icon name="rotate-ccw" [size]="14" />
-              <span>Reset edits</span>
+              <span>{{ 'pdf.pdfPageEditor.resetEdits' | transloco }}</span>
             </button>
 
             <button
               type="button"
-              hlmBtn
-              variant="default"
+              hlmBtn variant="default"
               (click)="done.emit()"
             >
               <ts-icon name="check" [size]="16" />
-              <span>Done</span>
+              <span>{{ 'common.status.done' | transloco }}</span>
             </button>
           }
         </footer>

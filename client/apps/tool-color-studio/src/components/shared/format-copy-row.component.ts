@@ -4,10 +4,11 @@ import { CommonModule } from '@angular/common';
 import { ColorStudioStateService } from '../../services/color-studio-state.service';
 import { TsIconComponent } from '@acklet/tool-shell';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-format-copy-row',
   standalone: true,
-  imports: [CommonModule, TsIconComponent],
+  imports: [CommonModule, TsIconComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="format-row">
@@ -16,7 +17,7 @@ import { TsIconComponent } from '@acklet/tool-shell';
       <button 
         type="button" 
         class="format-copy-btn" 
-        [attr.aria-label]="'Copy ' + label() + ' value'"
+        [attr.aria-label]="'color-studio.formatCopyRow.copyFormatValueAria' | transloco : { v0: label() }"
         (click)="copyValue()"
       >
         <ts-icon name="copy" [size]="14" />
